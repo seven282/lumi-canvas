@@ -1,5 +1,11 @@
 # 变更记录
 
+## 0.2.0 - 2026-12-19
+- 仓库工程化: GitHub Actions CI、Issue/PR 模板、贡献指南、安全策略
+- docs 文档: 架构/功能/开发/设计/发布
+- 版本号管理: VERSION + package.json
+
+
 ## 2026-12-18
 - UI 设计模式（iOS HIG、anti-slop 去 AI 味、设计令牌编辑）
 - 导出精简、选中卡导出修复、SVG 图标内嵌
