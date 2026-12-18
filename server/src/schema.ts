@@ -1,0 +1,219 @@
+import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+export const boards = sqliteTable("boards", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export const nodes = sqliteTable("nodes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  boardId: integer("board_id").notNull(),
+  kind: text("kind", {
+    enum: [
+      "text",
+      "character",
+      "image",
+      "prompt",
+      "shot",
+      "note",
+      "ipadapter",
+      "instantid",
+      "frame",
+      "comment",
+      "shape",
+      "audio",
+      "subject",
+      "ui",
+      "lottie",
+    ],
+  }).notNull(),
+  title: text("title").notNull().default(""),
+  x: real("x").notNull().default(0),
+  y: real("y").notNull().default(0),
+  w: real("w").notNull().default(260),
+  h: real("h").notNull().default(320),
+  z: integer("z").notNull().default(1),
+  color: text("color").notNull().default("orange"),
+  /** JSON object of string fields, interpreted per node kind on the client. */
+  data: text("data").notNull().default("{}"),
+  imageBlobKey: text("image_blob_key"),
+  thumbBlobKey: text("thumb_blob_key"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+}, (table) => [
+  index("idx_nodes_board").on(table.boardId, table.z, table.id),
+  index("idx_nodes_image_blob").on(table.imageBlobKey),
+  index("idx_nodes_thumb_blob").on(table.thumbBlobKey),
+]);
+
+export const edges = sqliteTable("edges", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  boardId: integer("board_id").notNull(),
+  fromId: integer("from_id").notNull(),
+  toId: integer("to_id").notNull(),
+  label: text("label").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+}, (table) => [
+  index("idx_edges_board").on(table.boardId, table.id),
+]);
+
+/** Whole-board version snapshots (auto / manual / before-restore). */
+export const snapshots = sqliteTable("snapshots", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  boardId: integer("board_id").notNull(),
+  name: text("name").notNull().default(""),
+  kind: text("kind", { enum: ["auto", "manual", "before-restore"] })
+    .notNull()
+    .default("auto"),
+  /** JSON { nodes: [...full rows incl. imageBlobKey], edges: [...] } */
+  payload: text("payload").notNull(),
+  nodeCount: integer("node_count").notNull().default(0),
+  edgeCount: integer("edge_count").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+}, (table) => [
+  index("idx_snapshots_board").on(table.boardId, table.createdAt),
+]);
+
+/** AI generation history: every generated image, kept per source card. */
+export const generations = sqliteTable("generations", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  boardId: integer("board_id").notNull(),
+  sourceNodeId: integer("source_node_id"),
+  resultNodeId: integer("result_node_id"),
+  instruction: text("instruction").notNull().default(""),
+  prompt: text("prompt").notNull().default(""),
+  orientation: text("orientation", {
+    enum: ["square", "landscape", "portrait"],
+  })
+    .notNull()
+    .default("square"),
+  imageBlobKey: text("image_blob_key").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+}, (table) => [
+  index("idx_generations_board").on(table.boardId, table.createdAt),
+  index("idx_generations_source").on(table.sourceNodeId, table.createdAt),
+]);
+
+/** Card templates saved from any board, reusable across projects. */
+export const cardTemplates = sqliteTable("card_templates", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull().default(""),
+  kind: text("kind", {
+    enum: [
+      "text",
+      "character",
+      "image",
+      "prompt",
+      "shot",
+      "note",
+      "ipadapter",
+      "instantid",
+      "frame",
+      "comment",
+      "shape",
+      "audio",
+      "subject",
+      "ui",
+      "lottie",
+    ],
+  }).notNull(),
+  title: text("title").notNull().default(""),
+  w: real("w").notNull().default(272),
+  h: real("h").notNull().default(320),
+  color: text("color").notNull().default("orange"),
+  data: text("data").notNull().default("{}"),
+  imageBlobKey: text("image_blob_key"),
+  thumbBlobKey: text("thumb_blob_key"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+/** Saved viewport bookmarks per board （书签视角）: name + pan/zoom. */
+export const viewBookmarks = sqliteTable("view_bookmarks", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  boardId: integer("board_id").notNull(),
+  name: text("name").notNull().default(""),
+  x: real("x").notNull().default(0),
+  y: real("y").notNull().default(0),
+  k: real("k").notNull().default(1),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+}, (table) => [
+  index("idx_bookmarks_board").on(table.boardId, table.id),
+]);
+
+/** Recycle bin: deleted cards / whole boards, restorable until purged. */
+export const trashItems = sqliteTable("trash_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  /** Board the cards came from (for a deleted board: its old id). */
+  boardId: integer("board_id"),
+  boardName: text("board_name").notNull().default(""),
+  kind: text("kind", { enum: ["nodes", "board"] }).notNull().default("nodes"),
+  title: text("title").notNull().default(""),
+  /** JSON { nodes: FullNode[], edges: FullEdge[] } (+ name for boards). */
+  payload: text("payload").notNull(),
+  nodeCount: integer("node_count").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+}, (table) => [
+  index("idx_trash_created").on(table.createdAt),
+]);
+
+/** Activity log: who/what changed, newest first in the UI. */
+export const activityLog = sqliteTable("activity_log", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  boardId: integer("board_id"),
+  boardName: text("board_name").notNull().default(""),
+  action: text("action").notNull().default(""),
+  detail: text("detail").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+}, (table) => [
+  index("idx_activity_board").on(table.boardId, table.createdAt),
+]);
+
+/** Observability + rate limiting: expensive-action hits (bucket),
+ *  rate-limit rejections, client-reported errors and slow ops.
+ *  Bounded + pruned server-side; no card content, no PII. */
+export const opsLog = sqliteTable("ops_log", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  kind: text("kind", {
+    enum: ["rate", "rate-rejected", "error", "slow", "conflict"],
+  })
+    .notNull()
+    .default("rate"),
+  bucket: text("bucket").notNull().default(""),
+  action: text("action").notNull().default(""),
+  boardId: integer("board_id"),
+  detail: text("detail").notNull().default(""),
+  durationMs: integer("duration_ms").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+}, (table) => [
+  index("idx_ops_log_bucket_created").on(table.bucket, table.createdAt),
+  index("idx_ops_log_created").on(table.createdAt),
+]);

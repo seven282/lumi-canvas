@@ -1,0 +1,286 @@
+// Pure server core: input validation at the action boundary.
+// No DB, no ctx — everything here is unit/security-tested in
+// tests/ (bun test). actions.ts wires these into handlers.
+import { z } from "@hatch/space-sdk";
+
+/** Canvas coordinates: generous for an infinite canvas, finite so
+ *  a crafted 1e308 cannot poison layout math / rendering. */
+export const coordSchema = z.number().min(-100_000).max(100_000);
+export const deltaSchema = z.number().min(-10_000).max(10_000);
+export const zOrderSchema = z.number().int().min(-1_000_000).max(1_000_000);
+
+/** Card data as accepted from the client: bounded keys and count
+ *  (a real card uses a few dozen fields; 128 leaves headroom)
+ *  so one request cannot store megabytes of junk per card.
+ *  The response schema stays looser so existing cards always load. */
+/** UI design cards store their whole design.json in data.uiDesign;
+ *  it gets a larger but still hard bound (200 elements max client-side). */
+export const UI_DESIGN_MAX = 120_000;
+export const dataInSchema = z
+  .record(z.string().max(64), z.string().max(UI_DESIGN_MAX))
+  .refine((d) => Object.keys(d).length <= 128, {
+    message: "卡片字段太多了。",
+  })
+  .refine(
+    (d) =>
+      Object.entries(d).every(
+        ([k, v]) => v.length <= (k === "uiDesign" ? UI_DESIGN_MAX : 4000),
+      ),
+    { message: "卡片字段内容太长了。" },
+  );
+
+/** Blob keys ride along in undo/clone/import payloads. They must
+ *  stay plain relative keys — no traversal segments, no leading
+ *  slash, no control characters. */
+export const blobKeySchema = z
+  .string()
+  .max(500)
+  .refine(
+    (k) =>
+      k.length > 0 &&
+      !k.startsWith("/") &&
+      !/[\u0000-\u001f\u007f]/.test(k) &&
+      !k.split("/").includes(".."),
+    { message: "图片引用不合法。" },
+  );
+
+/** Strict base64 decode: invalid input returns null instead of
+ *  throwing a raw atob DOMException at the user. */
+export function decodeBase64Strict(input: string): Uint8Array | null {
+  const compact = input.replace(/\s+/g, "");
+  if (compact.length === 0 || compact.length % 4 !== 0) return null;
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(compact)) return null;
+  try {
+    return Uint8Array.from(atob(compact), (c) => c.charCodeAt(0));
+  } catch {
+    return null;
+  }
+}
+
+function startsWith(bytes: Uint8Array, sig: number[], offset = 0): boolean {
+  if (bytes.length < offset + sig.length) return false;
+  return sig.every((b, i) => bytes[offset + i] === b);
+}
+
+function asciiAt(bytes: Uint8Array, offset: number, text: string): boolean {
+  if (bytes.length < offset + text.length) return false;
+  for (let i = 0; i < text.length; i++) {
+    if (bytes[offset + i] !== text.charCodeAt(i)) return false;
+  }
+  return true;
+}
+
+/** Magic-byte image sniffing: the declared MIME type is never
+ *  trusted on its own (a renamed HTML/SVG must not be stored and
+ *  later served as an "image"). Returns the real MIME or null. */
+export function sniffImageMime(bytes: Uint8Array): string | null {
+  if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    return "image/png";
+  if (startsWith(bytes, [0xff, 0xd8, 0xff])) return "image/jpeg";
+  if (asciiAt(bytes, 0, "GIF87a") || asciiAt(bytes, 0, "GIF89a"))
+    return "image/gif";
+  if (asciiAt(bytes, 0, "RIFF") && asciiAt(bytes, 8, "WEBP"))
+    return "image/webp";
+  return null;
+}
+
+export const IMAGE_MIMES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+
+/** Magic-byte audio sniffing for the formats the client accepts.
+ *  Returns a canonical MIME (stored as the blob content type, so
+ *  a client-supplied string never reaches the response headers). */
+export function sniffAudioMime(bytes: Uint8Array): string | null {
+  if (asciiAt(bytes, 0, "ID3")) return "audio/mpeg";
+  // MP3 frame sync / ADTS AAC share the 0xFFEx sync; layer bits split them.
+  if (bytes.length >= 2 && bytes[0] === 0xff && ((bytes[1] ?? 0) & 0xe0) === 0xe0) {
+    const layer = ((bytes[1] ?? 0) >> 1) & 0x03;
+    return layer === 0 ? "audio/aac" : "audio/mpeg";
+  }
+  if (asciiAt(bytes, 0, "RIFF") && asciiAt(bytes, 8, "WAVE")) return "audio/wav";
+  if (asciiAt(bytes, 0, "OggS")) return "audio/ogg";
+  if (asciiAt(bytes, 0, "fLaC")) return "audio/flac";
+  if (startsWith(bytes, [0x1a, 0x45, 0xdf, 0xa3])) return "audio/webm";
+  // ISO-BMFF (m4a / mp4 audio): ftyp box with an audio-ish brand.
+  if (asciiAt(bytes, 4, "ftyp")) {
+    const brand = String.fromCharCode(
+      bytes[8] ?? 0, bytes[9] ?? 0, bytes[10] ?? 0, bytes[11] ?? 0,
+    );
+    if (/^(M4A |M4B |M4P |isom|iso2|mp41|mp42|avc1|dash|3gp)/.test(brand))
+      return "audio/mp4";
+  }
+  return null;
+}
+
+/** Declared audio MIME -> canonical family it must sniff as. */
+const AUDIO_DECLARED: Record<string, string> = {
+  "audio/mpeg": "audio/mpeg",
+  "audio/mp3": "audio/mpeg",
+  "audio/wav": "audio/wav",
+  "audio/x-wav": "audio/wav",
+  "audio/wave": "audio/wav",
+  "audio/vnd.wave": "audio/wav",
+  "audio/ogg": "audio/ogg",
+  "audio/flac": "audio/flac",
+  "audio/x-flac": "audio/flac",
+  "audio/mp4": "audio/mp4",
+  "audio/x-m4a": "audio/mp4",
+  "audio/m4a": "audio/mp4",
+  "audio/aac": "audio/aac",
+  "audio/x-aac": "audio/aac",
+  "audio/webm": "audio/webm",
+  "audio/3gpp": "audio/mp4",
+};
+
+export function audioFamilyOf(declaredMime: string): string | null {
+  return AUDIO_DECLARED[declaredMime.trim().toLowerCase()] ?? null;
+}
+
+export function parseData(raw: string): Record<string, string> {
+  try {
+    const v: unknown = JSON.parse(raw);
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      const out: Record<string, string> = {};
+      for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+        if (typeof val === "string") out[k] = val;
+      }
+      return out;
+    }
+  } catch {
+    /* fall through */
+  }
+  return {};
+}
+
+export function defaultEdgeLabel(fromKind: string, toKind: string): string {
+  const pair = `${fromKind}->${toKind}`;
+  const table: Record<string, string> = {
+    "character->shot": "出场",
+    "shot->character": "出场人物",
+    "character->ipadapter": "参考人物",
+    "character->instantid": "锁定身份",
+    "image->ipadapter": "参考图",
+    "image->instantid": "人脸参考",
+    "image->character": "定妆参考",
+    "character->image": "参考图",
+    "prompt->shot": "提示词",
+    "prompt->character": "提示词",
+    "prompt->ipadapter": "提示词",
+    "prompt->instantid": "提示词",
+    "shot->prompt": "镜头提示词",
+    "shot->image": "分镜图",
+    "image->shot": "首尾帧参考",
+    "note->shot": "备注",
+    "note->character": "备注",
+    "comment->character": "批注",
+    "comment->shot": "批注",
+    "comment->image": "批注",
+    "character->comment": "批注",
+    "shot->comment": "批注",
+    "image->comment": "批注",
+    "audio->shot": "配音/音效",
+    "shot->audio": "配音/音效",
+    "subject->shot": "主体出场",
+    "shot->subject": "出场主体",
+    "image->subject": "主体参考",
+    "subject->image": "主体参考",
+    "subject->ipadapter": "主体参考",
+    "subject->instantid": "锁定主体",
+    "character->subject": "同一主体",
+    "subject->character": "同一主体",
+  };
+  return table[pair] ?? "引用";
+}
+
+/** Reference-image payload for generation: the client downscales the
+ *  subject's finalized picture to JPEG/PNG and sends it so the server
+ *  can vision-describe it into the prompt (generate_media itself is
+ *  text-only). Bounded so a crafted payload cannot balloon. */
+export const referenceImageSchema = z.object({
+  dataBase64: z.string().min(100).max(2_800_000),
+  mimeType: z.enum(["image/jpeg", "image/png"]),
+  title: z.string().max(80).default(""),
+});
+
+/** Merge a vision description of the reference picture into a
+ *  generation prompt. Pure + tested: description is trimmed/capped,
+ *  empty description leaves the prompt untouched. */
+export function withReferenceDescription(
+  prompt: string,
+  description: string,
+  title: string,
+): string {
+  const desc = description.replace(/\s+/g, " ").trim().slice(0, 900);
+  if (!desc) return prompt;
+  const who = title.trim() ? ` of "${title.trim().slice(0, 60)}"` : "";
+  return `${prompt}, exact same character as the reference picture${who}: ${desc}, keep identical face, proportions, colours, outfit and markings, do not redesign the character`;
+}
+
+/** Batch rename/tag payload bounds (integration-tested). */
+export const batchTitleSchema = z.string().trim().min(1).max(80);
+
+/** ---- Shipwright round: rate limiting + optimistic locking ---- */
+
+/** Expensive buckets (image generation / AI text) get a per-minute
+ *  and per-hour ceiling so a stuck client loop or a crafted caller
+ *  cannot burn generation quota. Limits are generous for real use:
+ *  a 9-variant pick or a batch of shots stays well under them. */
+export const RATE_LIMITS: Record<
+  string,
+  { perMinute: number; perHour: number; label: string }
+> = {
+  generate: { perMinute: 60, perHour: 300, label: "图片生成" },
+  ai: { perMinute: 60, perHour: 300, label: "AI 助手" },
+  upload: { perMinute: 120, perHour: 600, label: "上传" },
+};
+
+export interface RateDecision {
+  allowed: boolean;
+  /** Seconds until the oldest in-window hit leaves the window. */
+  retryAfterSec: number;
+  window: "minute" | "hour" | null;
+}
+
+/** Pure sliding-window decision over hit timestamps (ms). */
+export function rateLimitDecision(
+  bucket: string,
+  hitTimesMs: number[],
+  nowMs: number,
+): RateDecision {
+  const limit = RATE_LIMITS[bucket];
+  if (!limit) return { allowed: true, retryAfterSec: 0, window: null };
+  const minuteHits = hitTimesMs.filter((t) => nowMs - t < 60_000);
+  if (minuteHits.length >= limit.perMinute) {
+    const oldest = Math.min(...minuteHits);
+    return {
+      allowed: false,
+      retryAfterSec: Math.max(1, Math.ceil((oldest + 60_000 - nowMs) / 1000)),
+      window: "minute",
+    };
+  }
+  const hourHits = hitTimesMs.filter((t) => nowMs - t < 3_600_000);
+  if (hourHits.length >= limit.perHour) {
+    const oldest = Math.min(...hourHits);
+    return {
+      allowed: false,
+      retryAfterSec: Math.max(1, Math.ceil((oldest + 3_600_000 - nowMs) / 1000)),
+      window: "hour",
+    };
+  }
+  return { allowed: true, retryAfterSec: 0, window: null };
+}
+
+/** Optimistic lock: the client sends the updatedAt it based its edit
+ *  on. A mismatch beyond clock/serialisation slack means another
+ *  device saved in between — refuse instead of silently overwriting.
+ *  Missing/invalid expected value = legacy caller, allow. */
+export function optimisticLockConflict(
+  expectedUpdatedAt: string | undefined,
+  currentUpdatedAtMs: number,
+): boolean {
+  if (!expectedUpdatedAt) return false;
+  const expectedMs = Date.parse(expectedUpdatedAt);
+  if (!Number.isFinite(expectedMs)) return false;
+  return Math.abs(currentUpdatedAtMs - expectedMs) > 1;
+}
+
+export const expectedUpdatedAtSchema = z.string().max(40).optional();

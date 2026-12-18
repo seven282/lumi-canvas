@@ -1,4 +1,25 @@
 # 贡献指南
 
-流程: 给方案 -> 确认 -> 执行 -> 测试 -> 升版本 -> 更新 CHANGELOG -> 同步仓库。
-设计对齐即梦/Figma/Apple, 一个功能一个入口, 弹窗精简。
+无限画布工作台是个人项目，仓库私有。改动遵循下面的约定，
+对齐大厂工程习惯，但不搞形式主义。
+
+## 开发流程
+1. 从 `main` 开分支：`feat/xxx`、`fix/xxx`、`docs/xxx`。
+2. 改代码时同步补测试：纯逻辑进 `client/src/lib/` 或
+   `server/src/core.ts`，测试放 `tests/`（bun:test）。
+3. 提交前跑：`bun test tests`。
+4. 提 PR 用模板写清改了什么、怎么验证、怎么回滚。
+5. CI（GitHub Actions）自动跑版本检查 + 全部测试，红了不合并。
+
+## 版本与发布
+- 语义化版本：功能 `0.x.0`，修复 `0.0.x`。
+- 每次发布同步四处：`VERSION`、`package.json`、
+  `client/src/lib/core.ts` 的 `APP_VERSION`、`CHANGELOG.md`，
+  `bun scripts/check-version.mjs` 会校验一致。
+- 打 tag `vX.Y.Z` 后 Release 工作流自动生成发布说明。
+
+## 代码约定
+- 一个功能一个入口，不重复堆按钮（Figma/即梦标准）。
+- 手机优先：触摸目标、旧 WebView 兼容（无 CSS translate 属性依赖）。
+- 不虚构数据：成本、时间、状态只显示真实测得的值。
+- 用户数据不进仓库：`app.db`、图片资产、密钥都不提交。

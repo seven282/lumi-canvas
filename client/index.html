@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the space's routes and fails auth. -->
+    <link rel="icon" href="data:," />
+    <title>无限画布工作台</title>
+    <script src="./src/main.tsx" type="module"></script>
+  </head>
+  <body>
+    <div data-generated-space-root="">
+      <!-- Boot fallback: shown until the app bundle loads and mounts
+           (main.tsx clears it), so a slow open never looks like a
+           blank, broken page. -->
+      <div
+        style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#ececee;color:#6f6f78;font:14px -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif"
+      >
+        <div
+          style="width:26px;height:26px;border-radius:50%;border:3px solid rgba(249,99,2,.25);border-top-color:#f96302;animation:boot-spin .8s linear infinite"
+        ></div>
+        <div>打开画布中…</div>
+        <!-- Revealed by CSS only if the bundle still hasn't mounted
+             after 12s (slow network), so a stall explains itself. -->
+        <div
+          style="max-width:280px;text-align:center;line-height:1.6;opacity:0;animation:boot-slow .4s ease 12s forwards"
+        >
+          打开得有点慢，可能是网络不稳。等一会儿还没好，就退出重进，或换个网络再试。
+        </div>
+        <style>
+          @keyframes boot-spin { to { transform: rotate(360deg); } }
+          @keyframes boot-slow { to { opacity: 1; } }
+          @media (prefers-color-scheme: dark) {
+            div[data-generated-space-root] > div { background:#171719 !important; color:#a3a3ad !important; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            div[data-generated-space-root] > div > div { animation: none !important; }
+          }
+        </style>
+      </div>
+    </div>
+  </body>
+</html>

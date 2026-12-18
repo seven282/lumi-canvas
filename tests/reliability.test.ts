@@ -1,0 +1,178 @@
+// Shipwright round: offline queue, retry policy, crash drafts,
+// search index, ops log (client core) + rate limiting and optimistic
+// locking (server core). These pin the decision logic the App and
+// actions wire into network/DB calls.
+import { describe, expect, test } from "bun:test";
+import {
+  appendOpsLog,
+  buildSearchIndex,
+  enqueueOffline,
+  isDraftFresh,
+  isRetryableFailure,
+  OFFLINE_QUEUE_CAP,
+  parseOfflineQueue,
+  parseOpsLog,
+  retryDelayMs,
+  searchIndexQuery,
+  summarizeOps,
+  type OfflineQueueEntry,
+} from "../client/src/lib/core";
+import {
+  expectedUpdatedAtSchema,
+  optimisticLockConflict,
+  rateLimitDecision,
+} from "../server/src/core";
+
+const entry = (
+  action: OfflineQueueEntry["action"],
+  args: Record<string, unknown>,
+  id = Math.random().toString(36).slice(2),
+): OfflineQueueEntry => ({ id, action, args, queuedAt: 1000, label: "编辑" });
+
+describe("offline queue coalescing", () => {
+  test("drag after text edit keeps both halves", () => {
+    let q = enqueueOffline([], entry("updateNode", { id: 7, data: { prompt: "a" }, title: "小鹿" }));
+    q = enqueueOffline(q, entry("updateNode", { id: 7, x: 10, y: 20 }));
+    expect(q.length).toBe(1);
+    expect(q[0]?.args).toMatchObject({ id: 7, x: 10, title: "小鹿" });
+    expect((q[0]?.args.data as { prompt: string }).prompt).toBe("a");
+  });
+  test("newer text edit wins over older", () => {
+    let q = enqueueOffline([], entry("updateNode", { id: 7, data: { prompt: "old" } }));
+    q = enqueueOffline(q, entry("updateNode", { id: 7, data: { prompt: "new" } }));
+    expect(q.length).toBe(1);
+    expect((q[0]?.args.data as { prompt: string }).prompt).toBe("new");
+  });
+  test("batch merge keeps untouched cards", () => {
+    let q = enqueueOffline([], entry("batchUpdateNodes", { updates: [{ id: 1, x: 1 }, { id: 2, x: 2 }] }));
+    q = enqueueOffline(q, entry("batchUpdateNodes", { updates: [{ id: 2, x: 99 }] }));
+    expect(q.length).toBe(1);
+    const updates = q[0]?.args.updates as { id: number; x: number }[];
+    expect(updates).toContainEqual({ id: 1, x: 1 });
+    expect(updates).toContainEqual({ id: 2, x: 99 });
+  });
+  test("deletes dedupe and queue is capped", () => {
+    let q = enqueueOffline([], entry("deleteNode", { id: 3 }));
+    q = enqueueOffline(q, entry("deleteNode", { id: 3 }));
+    expect(q.length).toBe(1);
+    for (let i = 0; i < OFFLINE_QUEUE_CAP + 20; i++) {
+      q = enqueueOffline(q, entry("deleteEdge", { id: i }));
+    }
+    expect(q.length).toBe(OFFLINE_QUEUE_CAP);
+  });
+  test("persisted queue parsing rejects crafted entries", () => {
+    const raw = JSON.stringify([
+      { id: "a", action: "updateNode", args: { id: 1 }, queuedAt: 1, label: "x" },
+      { id: "b", action: "generateFromCard", args: {}, queuedAt: 1, label: "evil" },
+      { id: "c", action: "deleteNode", args: "nope", queuedAt: 1 },
+      "junk",
+      null,
+    ]);
+    const parsed = parseOfflineQueue(raw);
+    expect(parsed.length).toBe(1);
+    expect(parsed[0]?.action).toBe("updateNode");
+    expect(parseOfflineQueue("not json")).toEqual([]);
+    expect(parseOfflineQueue(null)).toEqual([]);
+  });
+});
+
+describe("retry policy", () => {
+  test("backoff grows and caps", () => {
+    expect(retryDelayMs(0)).toBe(600);
+    expect(retryDelayMs(1)).toBe(1500);
+    expect(retryDelayMs(9)).toBe(3500);
+  });
+  test("only transient failures retry", () => {
+    expect(isRetryableFailure("network error", true)).toBe(true);
+    expect(isRetryableFailure("fetch timeout", true)).toBe(true);
+    expect(isRetryableFailure("network error", false)).toBe(false);
+    expect(isRetryableFailure("这张卡已锁定一致性提示词", true)).toBe(false);
+    expect(isRetryableFailure("图片生成太频繁了，请等 30 秒再试", true)).toBe(false);
+    expect(isRetryableFailure("这张卡已在其他设备修改", true)).toBe(false);
+  });
+});
+
+describe("crash draft freshness", () => {
+  test("fresh within 7 days, stale after, future rejected", () => {
+    const now = 1_800_000_000_000;
+    expect(isDraftFresh(now - 3600_000, now)).toBe(true);
+    expect(isDraftFresh(now - 8 * 24 * 3600_000, now)).toBe(false);
+    expect(isDraftFresh(now + 3600_000, now)).toBe(false);
+    expect(isDraftFresh(0, now)).toBe(false);
+  });
+});
+
+describe("search index", () => {
+  const index = buildSearchIndex([
+    { id: 1, title: "小鹿定稿", tags: "定稿 主体", kindLabel: "参考图", fieldValues: ["治愈乖巧", "fluffy deer"] },
+    { id: 2, title: "镜头 01", tags: "", kindLabel: "镜头", fieldValues: ["小鹿走进森林"] },
+    { id: 3, title: "森林背景", tags: "场景", kindLabel: "参考图", fieldValues: [""] },
+  ]);
+  test("title prefix beats field hit", () => {
+    const hits = searchIndexQuery(index, "小鹿");
+    expect(hits.map((h) => h.id)).toEqual([1, 2]);
+    expect(hits[0]?.score).toBe(0);
+    expect(hits[1]?.score).toBe(4);
+  });
+  test("tags and kind match, empty query matches nothing", () => {
+    expect(searchIndexQuery(index, "场景").map((h) => h.id)).toEqual([3]);
+    expect(searchIndexQuery(index, "镜头").map((h) => h.id)).toEqual([2]);
+    expect(searchIndexQuery(index, "  ")).toEqual([]);
+    expect(searchIndexQuery(index, "不存在的词")).toEqual([]);
+  });
+});
+
+describe("ops log", () => {
+  test("append caps, trims and summarises", () => {
+    let log = appendOpsLog([], { kind: "error", action: "updateNode", message: "x".repeat(300), durationMs: 12.6, at: 1 });
+    expect(log[0]?.message.length).toBe(160);
+    expect(log[0]?.durationMs).toBe(13);
+    log = appendOpsLog(log, { kind: "slow", action: "batchUpdateNodes", message: "慢", durationMs: 5200, at: 2 });
+    log = appendOpsLog(log, { kind: "offline", action: "updateNode", message: "排队", durationMs: 0, at: 3 });
+    const summary = summarizeOps(log);
+    expect(summary).toMatchObject({ errors: 1, slow: 1, offline: 1, slowestMs: 5200 });
+    expect(parseOpsLog(JSON.stringify(log)).length).toBe(3);
+    expect(parseOpsLog("{broken")).toEqual([]);
+  });
+});
+
+describe("rate limiting (server)", () => {
+  const now = 1_800_000_000_000;
+  test("under the ceiling is allowed", () => {
+    expect(rateLimitDecision("generate", [now - 1000, now - 2000], now).allowed).toBe(true);
+    expect(rateLimitDecision("unknown-bucket", [now], now).allowed).toBe(true);
+  });
+  test("minute ceiling rejects with retry-after", () => {
+    const hits = Array.from({ length: 60 }, (_, i) => now - i * 500);
+    const decision = rateLimitDecision("generate", hits, now);
+    expect(decision.allowed).toBe(false);
+    expect(decision.window).toBe("minute");
+    expect(decision.retryAfterSec).toBeGreaterThan(0);
+    expect(decision.retryAfterSec).toBeLessThanOrEqual(60);
+  });
+  test("hour ceiling rejects even when minute is fine", () => {
+    // 300 hits spread over the last hour, none in the last minute.
+    const hits = Array.from({ length: 300 }, (_, i) => now - 61_000 - i * 10_000);
+    const decision = rateLimitDecision("ai", hits, now);
+    expect(decision.allowed).toBe(false);
+    expect(decision.window).toBe("hour");
+  });
+  test("old hits expire out of both windows", () => {
+    const hits = Array.from({ length: 400 }, () => now - 7_200_000);
+    expect(rateLimitDecision("generate", hits, now).allowed).toBe(true);
+  });
+});
+
+describe("optimistic locking (server)", () => {
+  test("matching token passes, stale token conflicts", () => {
+    const current = Date.parse("2026-12-18T12:00:00.000Z");
+    expect(optimisticLockConflict("2026-12-18T12:00:00.000Z", current)).toBe(false);
+    expect(optimisticLockConflict("2026-12-18T11:59:00.000Z", current)).toBe(true);
+  });
+  test("missing or invalid token is a legacy caller, allowed", () => {
+    expect(optimisticLockConflict(undefined, Date.now())).toBe(false);
+    expect(optimisticLockConflict("not-a-date", Date.now())).toBe(false);
+    expect(expectedUpdatedAtSchema.safeParse(undefined).success).toBe(true);
+    expect(expectedUpdatedAtSchema.safeParse("x".repeat(41)).success).toBe(false);
+  });
+});
