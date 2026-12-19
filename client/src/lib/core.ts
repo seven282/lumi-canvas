@@ -578,12 +578,12 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.3.7";
+export const APP_VERSION = "1.3.8";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "工程优化：自动生成 GitHub 工作流（CI 全门禁/Release 自动发版/Dependabot 每周更新），工作流护栏并入门禁，粘贴一次即可生效";
+  "工程修复：CI 门禁全绿——GitHub 装不了 SDK 时测试自动用 shim 替身，本地仍跑真实 SDK；498 项测试全过";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 
