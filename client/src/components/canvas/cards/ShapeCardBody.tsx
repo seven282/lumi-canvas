@@ -1,15 +1,14 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { type ShapeStyle } from "../../../lib/core";
+import { type CardLayer, type ShapeStyle } from "../../../lib/core";
 import { ShapeSvg } from "../OverlaySvg";
-import { type CardLayer } from "../../../lib/core";
 import { type CanvasNode } from "../../../lib/types";
 
 export function ShapeCardBody(props: {
   layerMap: Map<string, CardLayer>;
   node: CanvasNode;
   shapeStyle: ShapeStyle;
-  strokeLayer: any;
+  strokeLayer: CardLayer | undefined;
   zOf: (id: string) => number;
 }) {
   const { layerMap, node, shapeStyle, strokeLayer, zOf } = props;

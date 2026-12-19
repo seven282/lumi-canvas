@@ -3,6 +3,43 @@
 本项目遵循语义化版本。每次优化同步更新 `VERSION`、`package.json`、
 画布内 `APP_VERSION` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.1.0] - 2026-12-19
+
+### 工程化 — 生产标准全部落地（功能不变）
+- 代码规范：零依赖 lint/format 门禁（`scripts/lint.mjs` /
+  `format-check.mjs`，CI 无法安装 file: 依赖故不用 ESLint
+  二进制；`eslint.config.mjs` + `.prettierrc.json` +
+  `.editorconfig` 镜像同规则供编辑器）。禁 any/console/
+  TODO/密钥模式，图片 alt+懒加载守卫，文件行数棘轮。
+  pre-commit 钩子（`.githooks/`）与 CI 跑同一套
+  `bun scripts/check.mjs`。
+- 类型安全：strict 全开再加 `noUncheckedSideEffectImports`；
+  最后一处 `any` 清零（ShapeCardBody strokeLayer 精确类型）。
+- 测试覆盖：覆盖率门槛行/函数 ≥90%（实测约 95%/97%）；
+  新增可观测与冒烟测试（启动路径、60 个 action 全部有
+  描述+请求/响应 schema、迁移序号、门禁文件齐全）。
+- 性能预算：JS ≤1.4MB / CSS ≤110KB 门禁（实测 1.25MB/77KB）；
+  全部 `<img>` 补 `loading` + `decoding="async"`；
+  慢首屏（>4s）记运行状态。
+- 安全：依赖卫生门禁 + Dependabot 每周更新/漏洞告警；
+  日志脱敏 `redactLogText`（邮箱/token/data URL/长串 ID，
+  client/server 双镜像同测试）落库前掩盖。
+- 可观测：全局错误/未处理异常上报（去重、每会话 ≤5 条、
+  脱敏）进运行状态日志，数据面板可见。
+- 文档：`docs/ENGINEERING.md` 总览、`docs/API.md` 自动
+  生成（60 个 action，新鲜度门禁）、`docs/RUNBOOK.md`
+  运维手册；README/CONTRIBUTING/SECURITY 同步。
+- 移除冗余：未用依赖 recharts 与直连 zod 删除（lint+
+  依赖门禁防回潮）；死导出扫描删除 6 个完全未用导出
+  （AngleKey/KindMeta/lottiePeriodSec/MOTION_MS/RADIUS/
+  QC_VERDICTS）；package.json 恢复 version + scripts
+  入口，版本一致性检查恢复全绿。
+
+### 检查位置
+- 画布外观与操作与 v1.0.0 一致；数据与安全面板的运行
+  记录会多出页面错误/慢首屏（若有）。仓库里看
+  `docs/ENGINEERING.md` 与 `scripts/check.mjs` 一条命令。
+
 ## [1.0.0] - 2026-12-19
 
 ### 重构（功能不变）— 组件工程化完整计划第 4–6 轮

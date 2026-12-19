@@ -53,7 +53,7 @@ export function MoreCardMenu(input: {
                   {hasCardImage(node) && (
                     <MenuItem type="button" role="menuitem" aria-label="放大预览图片"  onClick={() => { setMoreOpen(false); props.onPreview(); }}>
                       <Expand size={15} className="shrink-0" /> 放大预览
-                      
+
                     </MenuItem>
                   )}
                   {ANIMATABLE_KINDS.includes(node.kind) && hasCardImage(node) && (
@@ -76,7 +76,7 @@ export function MoreCardMenu(input: {
                     role="menuitem"
                     aria-label={favorite ? "取消收藏" : "收藏这张卡"}
                     aria-pressed={favorite}
-                    
+
                     onClick={() => { setMoreOpen(false); props.onToggleFavorite(); }}
                   >
                     <Star
@@ -123,7 +123,7 @@ export function MoreCardMenu(input: {
                   )}
                   <MenuItem type="button" role="menuitem" aria-label="把这张卡存为模板"  onClick={() => { setMoreOpen(false); props.onSaveTemplate(); }}>
                     <BookmarkPlus size={15} className="shrink-0" /> 存为模板
-                    
+
                   </MenuItem>
                   <MenuDivider />
                   <MenuGroup>卡片层级</MenuGroup>
@@ -155,7 +155,7 @@ export function MoreCardMenu(input: {
                       role="menuitem"
                       aria-label={isPinned(node) ? "取消置顶" : "置顶这张卡"}
                       aria-pressed={isPinned(node)}
-                      
+
                       onClick={() => { setMoreOpen(false); props.onTogglePin(); }}
                     >
                       <Pin size={15} className="shrink-0" /> {isPinned(node) ? "取消置顶" : "置顶"}
@@ -174,7 +174,7 @@ export function MoreCardMenu(input: {
                       }}
                     >
                       <Trash2 size={15} className="shrink-0" /> {isFrame ? "确认删框（留卡）？" : "确认删除？"}
-                      
+
                     </MenuItem>
                   ) : (
                     <MenuItem
@@ -200,7 +200,7 @@ export function MoreCardMenu(input: {
                         }}
                       >
                         <Trash2 size={15} className="shrink-0" /> 确认删组 + {props.memberCount} 张卡？
-                        
+
                       </MenuItem>
                     ) : (
                       <MenuItem

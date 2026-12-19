@@ -103,7 +103,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     aria-label="文字预设：标题、正文、字幕、标注"
                     aria-expanded={textMenu === "preset"}
                     title="预设样式"
-                    
+
                     onClick={() =>
                       setTextMenu((m) => (m === "preset" ? null : "preset"))
                     }
@@ -234,7 +234,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     aria-label={textStyle.stroke ? "关闭描边" : "开启描边"}
                     aria-pressed={textStyle.stroke}
                     title="描边（压图更清楚）"
-                    
+
                     onClick={() =>
                       props.onTextStyle({
                         stroke: !textStyle.stroke,
@@ -342,7 +342,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   type="button"
                   aria-label="打开 UI 设计编辑器"
                   title="UI 设计（组件库 / 图层 / 令牌 / AI 改稿品评 / 导出）"
-                  
+
                   onClick={props.onOpenUiDesign}
                 >
                   <LayoutDashboard size={16} className="text-[#ff8a3d]" />
@@ -354,7 +354,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   type="button"
                   aria-label="原型预览：点元素跳转多画板流程"
                   title="原型预览（点元素跳转；连线也是流程）"
-                  
+
                   onClick={props.onOpenPrototype}
                 >
                   <Play size={15} className="text-[#ff8a3d]" />

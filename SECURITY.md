@@ -13,3 +13,9 @@
 - 导出 HTML 字段转义、颜色白名单、CSV 公式注入中和。
 - SQL 全参数化（Drizzle），无硬编码密钥。
 - 生成/AI 接口有速率限制与操作日志（画布内「运行状态」可查）。
+- 60 个 action 全部有 Zod 请求/响应 schema，边界校验全覆盖
+  （冒烟测试守卫）；lint 禁硬编码密钥模式与原始 HTML 注入。
+- 日志脱敏：邮箱、token/bearer、data URL、长串 ID 掩盖后
+  才落 ops/activity 日志（`redactLogText` 双镜像 + 测试）。
+- 依赖卫生门禁（声明必在用、版本锁定）+ Dependabot 每周
+  更新与漏洞告警；未用依赖 recharts/直连 zod 已移除。

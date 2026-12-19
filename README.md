@@ -11,20 +11,27 @@ UI 设计、Lottie 等卡片自由排布连线，AI 生成、时间线预览、
 server actions + SQLite）。本地可跑纯逻辑测试：
 
 ```bash
-bun test tests                  # 全部单元 + 安全测试
-bun scripts/check-version.mjs   # 版本一致性检查
+bun scripts/check.mjs   # 全部生产门禁（lint/format/依赖/文档/测试/覆盖率）
+bun test tests          # 只跑测试
 ```
 
 ## 文档
+- `docs/ENGINEERING.md`：生产工程化总览（规范/类型/覆盖率/预算/安全/可观测）
 - `docs/COMPONENTS.md`：组件工程化规范（目录、组件库、令牌、护栏）
-- `docs/`：架构、功能、开发、设计规范、发布流程
+- `docs/API.md`：API 文档（自动生成，60 个 action）
+- `docs/RUNBOOK.md`：运维手册（日常检查、故障、发布与回滚）
 - `CONTRIBUTING.md`：分支、测试、版本与发布约定
 - `SECURITY.md`：安全策略与已有防护
 - `TEST-REPORT.md`：质量审计与测试报告
 
 ## 工程化
-- GitHub Actions：push/PR 自动跑版本检查 + 测试；
-  打 `vX.Y.Z` tag 自动发 Release（说明取自 CHANGELOG）。
+- 零依赖门禁 `scripts/*.mjs`：lint（禁 any/console/密钥、
+  图片 alt+懒加载、文件行数棘轮）、format、依赖卫生、
+  API 文档新鲜度、性能预算、覆盖率门槛 ≥90%。
+- pre-commit 钩子：`git config core.hooksPath .githooks`。
+- GitHub Actions：push/PR 自动跑全部生产门禁；
+  打 `vX.Y.Z` tag 自动发 Release（说明取自 CHANGELOG）；
+  Dependabot 每周依赖更新。
 - Issue/PR 模板在 `.github/` 下。
 
 ## 源码结构

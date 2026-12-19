@@ -33,7 +33,7 @@ export function ShapeCardMenu(input: {
                       role="menuitem"
                       aria-label={`改为${t.label}`}
                       aria-pressed={shapeStyle.shapeType === t.key}
-                      
+
                       onClick={() => { setShapeMenu(null); props.onShapeStyle({ shapeType: t.key }); }}
                     >
                       {t.key === "ellipse" ? <Circle size={15} /> : t.key === "triangle" ? <Triangle size={15} /> : t.key === "diamond" ? <Diamond size={15} /> : t.key === "arrow" ? <MoveUpRight size={15} /> : t.key === "line" ? <Minus size={15} /> : <Square size={15} />}

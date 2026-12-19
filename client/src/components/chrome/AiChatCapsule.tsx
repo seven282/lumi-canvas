@@ -42,8 +42,7 @@ export function AiChatCapsule(props: {
                 }
                 alt=""
                 className="h-6 w-6 shrink-0 rounded-full object-cover"
-                style={{ background: "var(--surface-2)" }}
-              />
+                style={{ background: "var(--surface-2)" }} loading="lazy" decoding="async" />
             ) : (
               <Sparkles size={14} className="ml-1.5 text-[var(--info)]" />
             )}

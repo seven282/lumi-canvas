@@ -44,7 +44,7 @@ export function TextCardMenu(input: {
                       role="menuitem"
                       aria-label={`套用${preset.label}预设`}
                       aria-pressed={textStyle.preset === preset.key}
-                      
+
                       onClick={() => {
                         setTextMenu(null);
                         props.onTextStyle({
