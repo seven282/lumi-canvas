@@ -30,6 +30,7 @@ import { PromptAbTest } from "./PromptAbTest"; // v1.3.0
 import { GenerationHistory } from "./GenerationHistory";
 import { PromptVersionCompare } from "./PromptVersionCompare";
 import { PromptTranslate } from "./PromptTranslate";
+import { PromptStructured } from "./PromptStructured";
 import { GenerateReference } from "./GenerateReference";
 import { genOrientationOf } from "../../lib/gen-size";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
@@ -316,6 +317,7 @@ export function GeneratePanel(props: {
         <TemplateVarsField vars={templateVars} values={varValues} missing={missingVars}
           onChange={(name, value) => setVarValues((cur) => ({ ...cur, [name]: value }))}
           onInsertExample={() => setGenInstruction((cur) => `${cur ? `${cur}，` : ""}{{表情:挥手打招呼}}，{{背景:浅色纯背景}}`)} />
+        <PromptStructured instruction={genInstruction} onReplace={setGenInstruction} />
         <div className="mt-2 flex gap-1.5">
           <select
             aria-label="生成图片方向"

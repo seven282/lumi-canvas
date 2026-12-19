@@ -3,24 +3,35 @@
 // styles/components.css; callers pass layout classes only
 // (margin / shrink), never a re-invented button style.
 import type { ButtonHTMLAttributes } from "react";
+import { Loader2 } from "lucide-react";
 
 type NativeButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
 export type ButtonVariant = "primary" | "ghost" | "danger";
 
-/** Pill button for dialogs and panels （主按钮 / 次按钮 / 危险按钮）. */
+/** Pill button for dialogs and panels （主按钮 / 次按钮 / 危险按钮）.
+ *  `loading` is the loading state of the 8-state system: spinner,
+ *  disabled and aria-busy together, label kept for context. */
 export function Button({
   variant = "ghost",
   className = "",
   type = "button",
+  loading = false,
+  disabled,
+  children,
   ...rest
-}: NativeButtonProps & { variant?: ButtonVariant }) {
+}: NativeButtonProps & { variant?: ButtonVariant; loading?: boolean }) {
   return (
     <button
       type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={`ui-btn ui-btn-${variant}${className ? ` ${className}` : ""}`}
       {...rest}
-    />
+    >
+      {loading && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+      {children}
+    </button>
   );
 }
 
@@ -31,8 +42,11 @@ export function IconButton({
   variant = "ghost",
   className = "",
   type = "button",
+  loading = false,
+  disabled,
+  children,
   ...rest
-}: NativeButtonProps & { variant?: "ghost" | "plain" }) {
+}: NativeButtonProps & { variant?: "ghost" | "plain"; loading?: boolean }) {
   const base =
     variant === "plain"
       ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
@@ -40,9 +54,17 @@ export function IconButton({
   return (
     <button
       type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={`${base}${className ? ` ${className}` : ""}`}
       {...rest}
-    />
+    >
+      {loading ? (
+        <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+      ) : (
+        children
+      )}
+    </button>
   );
 }
 

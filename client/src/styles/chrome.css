@@ -174,4 +174,11 @@
   .ui-icon-btn { width: 44px; height: 44px; }
   .dark-bar-btn { height: 44px; }
   .dark-bar-icon { width: 44px; }
+  /* v1.3.4 HIG walk: form controls + summaries reach 44px on
+     touch; filter chips grow to 36px (dense rows stay scannable,
+     primary/icon/menu targets above already meet 44). */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  summary { min-height: 44px; }
+  .ui-chip { min-height: 36px; }
 }

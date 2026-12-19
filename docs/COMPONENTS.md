@@ -440,3 +440,39 @@ hooks 不再内联重复声明同一形状。
   LayersPanel（810）。
 - 护栏：新模块全部进 lint 棘轮；目录上限 components
   1450→950、hooks 1100→980、lib 1400→900、server 950→910。
+
+## 审查拆分：全部文件下 800 + 状态/HIG 走查（v1.3.4）
+
+- `hooks/useCanvasPointer.ts` 958→773：吸附几何拆纯函数
+  `lib/canvas-snap.ts`（nodes/guides 显式传参，测试钉几何），
+  滚轮/按钮缩放拆 `hooks/useCanvasZoom.ts`。
+- `panels/UiDesign.tsx` 927→736：状态/自动保存/撤销重做/
+  元素拖拽/AI 改稿品评拆 `hooks/useUiDesignEditor.ts`
+  （Props 导出为 `UiDesignEditorProps`），组件只留 JSX。
+- `server/src/shared.ts` 888→744：KIND_LABELS/活动日志/
+  观测/限流拆 `server/src/shared-ops.ts`，shared re-export
+  兼容 action 导入，内部回收站直引新文件。
+- `lib/core.ts` 873→787：ZIP 写入拆 `lib/zip.ts`，
+  core 以 `export *` re-export（与既有拆分同模式）。
+- `lib/ui-design.ts` 820→707：parse/serialize/design.json
+  拆 `lib/ui-design-io.ts`（纯函数模块，与 ui-design 的
+  循环导入不触碰求值期绑定），ui-design re-export 兼容。
+- `panels/AssetPanels.tsx` 815→650：跨项目资产库拆
+  `panels/LibraryPanel.tsx`；`panels/LayersPanel.tsx`
+  810→741：色板/类型标签拆 `panels/LayerSwatches.tsx`。
+  全仓源文件至此无一超过 800 行（测试逐文件钉住）。
+- 交互状态：`styles/components.css` 全局补禁用/加载
+  （aria-busy）/错误（aria-invalid）态，`ui/Button.tsx`
+  原语加 `loading`（spinner+禁用+aria-busy），Chip/
+  Segmented 补 disabled；lint 新增交互状态样式门。
+- HIG：浅色令牌 accent `#b54502`、success `#047857`、
+  info `#0369a1`、danger `#c81e1e`、selection `#0878c8`
+  （小字 ≥4.5:1、选中 ≥3:1，测试按令牌实测）；粗指针
+  表单/summary 44px、芯片 36px（`styles/chrome.css`）。
+- 新功能各自成件：提示词结构化编辑
+  `panels/PromptStructured.tsx` + 纯逻辑
+  `lib/prompt-structured.ts`（只在生成面板折叠区）；
+  智能相册 `panels/SmartAlbumGrid.tsx` + 纯逻辑
+  `lib/smart-album.ts`（只在资产面板筛选区）。不新增入口。
+- 护栏：lint 目录上限全降 800（actions 650），新模块
+  全部进棘轮。

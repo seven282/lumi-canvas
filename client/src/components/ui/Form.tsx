@@ -27,6 +27,7 @@ export function Chip(props: {
   pressed: boolean;
   onClick: () => void;
   title?: string;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -34,8 +35,9 @@ export function Chip(props: {
       aria-label={props.ariaLabel ?? props.label}
       aria-pressed={props.pressed}
       title={props.title}
+      disabled={props.disabled}
       onClick={props.onClick}
-      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+      className={`ui-chip shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
         props.pressed
           ? "bg-[var(--accent)] text-[var(--on-accent)]"
           : "bg-[var(--surface-2)] text-[var(--dim)]"

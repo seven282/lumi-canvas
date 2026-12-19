@@ -3,6 +3,46 @@
 本项目遵循语义化版本。每次优化同步更新 `VERSION`、`package.json`、
 画布内 `APP_VERSION` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.3.4] - 2026-12-19
+
+### 审查优化（按审查方案执行）
+- 拆分：审查点名的六个文件全部拆到 800 行内——
+  `useCanvasPointer.ts` 958→773（吸附几何拆纯函数
+  `lib/canvas-snap.ts` 并由测试钉住、滚轮/按钮缩放拆
+  `hooks/useCanvasZoom.ts`）、`UiDesign.tsx` 927→736（状态/
+  自动保存/撤销/拖拽/AI 改稿拆 `hooks/useUiDesignEditor.ts`，
+  组件只留 JSX）、`server/src/shared.ts` 888→744（活动日志/
+  观测/限流拆 `server/src/shared-ops.ts`）、`lib/core.ts`
+  873→787（ZIP 写入拆 `lib/zip.ts`）、`lib/ui-design.ts`
+  820→707（设计 JSON 解析/序列化拆 `lib/ui-design-io.ts`）、
+  `AssetPanels.tsx` 815→650（跨项目资产库拆
+  `panels/LibraryPanel.tsx`）；顺带 `LayersPanel.tsx` 810→741
+  （色板/图层标签拆 `panels/LayerSwatches.tsx`）。至此全仓
+  源文件无一超过 800 行，全部为原样搬移、行为不变，
+  原入口保留 re-export。
+- 交互状态全覆盖（anti-slop 8 状态）：全局补齐禁用态
+  （所有 button/aria-disabled、表单控件）、加载态
+  （aria-busy + 按钮原语 loading：spinner/禁用/aria-busy
+  一起）、错误态（aria-invalid 红框）；焦点环、按下缩放、
+  减动效原有规则由 lint 新加的样式门钉住，删了就红。
+  Chip/Segmented 原语补 disabled，Chip 补 hover。
+- HIG 走查修复：浅色主题 accent/success/info/danger 小字
+  对比度实测不足 4.5:1（accent 在 surface-2 上 4.10、
+  success 3.77），令牌加深至全部 ≥4.5:1，选中蓝 2.99→
+  ≥3:1（深色主题保持亮蓝）；粗指针触控区扩到表单控件/
+  summary 44px、筛选芯片 36px（菜单/主按钮/图标按钮
+  原已 44px）。
+- 功能（只加两项，不新增入口）：提示词结构化编辑
+  （生成面板折叠区，主体/场景/动作/风格/光线/镜头六格，
+  填哪格拼哪格直接写回要求输入，无标签文本整段作主体
+  往返不变，负向词不重复）；智能相册（资产面板筛选区
+  芯片，带图卡按今天/本周/本月/更早成册，2×2 封面拼贴，
+  点相册在同一列表里只看其图片，可一键退出筛选）。
+- 护栏收紧：lint 目录上限 components/hooks/lib/server
+  全部降到 800（actions 700→650），拆分文件棘轮同步下调，
+  新模块全部进棘轮；新增交互状态样式门。包体积实测
+  JS 1.523MB，预算保持 1.53MB 不涨。
+
 ## [1.3.3] - 2026-12-19
 
 ### 审查优化（按审查方案执行）

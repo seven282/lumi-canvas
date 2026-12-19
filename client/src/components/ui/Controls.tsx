@@ -9,6 +9,7 @@ export function Segmented<T extends string | number>(props: {
   value: T;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
+  disabled?: boolean;
 }) {
   return (
     <div className="mt-2.5 flex items-center gap-2">
@@ -20,6 +21,7 @@ export function Segmented<T extends string | number>(props: {
             type="button"
             aria-label={`${props.label}：${o.label}`}
             aria-pressed={props.value === o.value}
+            disabled={props.disabled}
             onClick={() => props.onChange(o.value)}
             className={`min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-[13px] font-medium ${
               props.value === o.value

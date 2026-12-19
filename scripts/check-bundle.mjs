@@ -16,7 +16,9 @@
 // that deferral is now a platform fact, not a choice. Real weight
 // removed instead: unused recharts/zod declarations dropped.
 // JS measured 1.514MB after critical-path/milestone UI; budget
-// held at 1.53MB rather than raised. Skips (with a
+// held at 1.53MB rather than raised. v1.3.4 review round:
+// measured 1.523MB after structured-prompt/smart-album UI and
+// the state/HIG CSS; budget still held at 1.53MB. Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
 import { existsSync, readdirSync, statSync } from "node:fs";

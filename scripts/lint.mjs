@@ -56,8 +56,8 @@ const BANNED = [
 // split modules stay split; new code goes in a new module.
 const RATCHETS = [
   ["client/src/App.tsx", 590], // v1.3.0 usePresentation split
-  ["client/src/lib/core.ts", 950],
-  ["client/src/lib/ui-design.ts", 850],
+  ["client/src/lib/core.ts", 800], // v1.3.4 zip split
+  ["client/src/lib/ui-design.ts", 720], // v1.3.4 io split
   ["client/src/lib/ui-design-export.ts", 650],
   ["client/src/lib/layout-smart.ts", 250],
   ["client/src/lib/primitives.ts", 90],
@@ -77,7 +77,7 @@ const RATCHETS = [
   ["client/src/components/panels/Inspector.tsx", 560],
   ["client/src/components/panels/AiPanels.tsx", 545], // v1.3.1 GenerationHistory split
   ["client/src/components/panels/AiChatComposer.tsx", 680],
-  ["client/src/components/panels/UiDesign.tsx", 930], // v1.3.0 UiTokensTab split
+  ["client/src/components/panels/UiDesign.tsx", 750], // v1.3.4 useUiDesignEditor split
   ["client/src/components/panels/UiPreview.tsx", 220],
   ["client/src/components/panels/UiGenerate.tsx", 280],
   ["client/src/components/panels/inspector/FieldRow.tsx", 120],
@@ -115,7 +115,7 @@ const RATCHETS = [
   ["client/src/lib/ui-docs.ts", 100],
   // v1.2.8 splits + domain modules stay split; caps tightened.
   ["client/src/components/panels/GenerateDialogs.tsx", 470], // v1.3.2 BatchEditDialog split
-  ["client/src/components/panels/AssetPanels.tsx", 830], // v1.2.9 BookmarkMenu split
+  ["client/src/components/panels/AssetPanels.tsx", 665], // v1.3.4 LibraryPanel split + smart album
   ["client/src/components/panels/TimelinePanel.tsx", 620],
   ["client/src/components/panels/StoryProjectDialog.tsx", 130],
   ["client/src/components/panels/GenerateFavorites.tsx", 160],
@@ -223,17 +223,34 @@ const RATCHETS = [
   ["client/src/hooks/useBoardFocus.ts", 340],
   ["client/src/hooks/useImageEditor.ts", 660],
   ["client/src/lib/card-critical.ts", 170],
+  // v1.3.4 review splits: every file under 800 lines, new modules
+  // ratcheted at birth so the split cannot regrow.
+  ["client/src/hooks/useCanvasPointer.ts", 790],
+  ["client/src/hooks/useCanvasZoom.ts", 75],
+  ["client/src/hooks/useUiDesignEditor.ts", 250],
+  ["client/src/lib/canvas-snap.ts", 180],
+  ["client/src/lib/zip.ts", 100],
+  ["client/src/lib/ui-design-io.ts", 140],
+  ["client/src/lib/prompt-structured.ts", 85],
+  ["client/src/lib/smart-album.ts", 90],
+  ["client/src/components/panels/LibraryPanel.tsx", 235],
+  ["client/src/components/panels/LayerSwatches.tsx", 90],
+  ["client/src/components/panels/LayersPanel.tsx", 755],
+  ["client/src/components/panels/PromptStructured.tsx", 60],
+  ["client/src/components/panels/SmartAlbumGrid.tsx", 80],
+  ["server/src/shared.ts", 760],
+  ["server/src/shared-ops.ts", 170],
 ];
-// v1.3.3: caps tightened to just above today's largest file per
-// directory (UiDesign 927 / useCanvasPointer 958 / core 873 /
-// shared 888) so nothing regrows toward the old ceilings; the
-// remaining >800 files are next round's split list.
+// v1.3.4: the review split list is done — every source file is
+// under 800 lines, so every directory cap is 800 (actions tighter:
+// its largest file is 608). A file that wants to grow past 800
+// splits into a new module instead.
 const DIR_CAPS = [
-  ["client/src/components/", 950],
-  ["client/src/hooks/", 980],
-  ["client/src/lib/", 900],
-  ["server/src/actions/", 700],
-  ["server/src/", 910],
+  ["client/src/components/", 800],
+  ["client/src/hooks/", 800],
+  ["client/src/lib/", 800],
+  ["server/src/actions/", 650],
+  ["server/src/", 800],
 ];
 
 for (const file of srcFiles) {
@@ -297,6 +314,27 @@ for (const file of srcFiles) {
     DIR_CAPS.find(([d]) => file.startsWith(d))?.[1];
   if (cap && lines.length > cap) {
     fail(file, lines.length, "file-size", `${lines.length} 行超过上限 ${cap}，拆模块而不是继续堆`);
+  }
+}
+
+// Interaction-state gate (v1.3.4, anti-slop 8-state + HIG walk):
+// the global state rules must stay defined once in the stylesheets
+// — visible keyboard focus, disabled, loading (aria-busy), error
+// (aria-invalid), reduced motion and coarse-pointer 44px targets.
+const stylesText = ["base", "motion", "components", "chrome"]
+  .map((name) => readFileSync(join(root, `client/src/styles/${name}.css`), "utf8"))
+  .join("\n");
+for (const [needle, detail] of [
+  [":focus-visible", "键盘焦点环"],
+  ["button:disabled", "禁用态"],
+  ['[aria-busy="true"]', "加载态"],
+  ['[aria-invalid="true"]', "错误态"],
+  ["prefers-reduced-motion", "减动效"],
+  ["pointer: coarse", "粗指针触控区"],
+  ["min-height: 44px", "44px 触控目标"],
+]) {
+  if (!stylesText.includes(needle)) {
+    fail("client/src/styles", 0, "interaction-states", `缺少${detail}全局规则（${needle}）`);
   }
 }
 

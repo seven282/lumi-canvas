@@ -30,11 +30,11 @@
   --text: #17171a;
   --dim: #5f5f69;
   --border: rgba(20, 20, 25, 0.09);
-  --accent: #cc4e02;
+  --accent: #b54502;
   --accent-soft: rgba(249, 99, 2, 0.1);
   /* Selection outline (Figma/Jimeng blue), distinct from the orange
      brand accent so a selected card reads instantly. */
-  --selection: #0d99ff;
+  --selection: #0878c8;
   --on-accent: #ffffff;
   --edge: #a8a8b3;
   --shadow-panel: 0 12px 36px rgba(20, 20, 30, 0.14), 0 2px 8px rgba(20, 20, 30, 0.08);
@@ -71,6 +71,7 @@
     --dim: #a3a3ad;
     --border: rgba(255, 255, 255, 0.09);
     --accent: #ff7a1a;
+    --selection: #0d99ff;
     --accent-soft: rgba(255, 122, 26, 0.14);
     --on-accent: #1d0e00;
     --edge: #5c5c66;
@@ -89,13 +90,13 @@
   --radius-md: 14px;
   --radius-lg: 20px;
   --radius-xl: 24px;
-  --danger: #dc2626;
+  --danger: #c81e1e;
   --danger-soft: rgba(220, 38, 38, 0.1);
-  --success: #059669;
+  --success: #047857;
   --success-soft: rgba(5, 150, 105, 0.12);
   --warning: #b45309;
   --warning-soft: rgba(217, 119, 6, 0.14);
-  --info: #0284c7;
+  --info: #0369a1;
   --info-soft: rgba(2, 132, 199, 0.12);
 }
 @media (prefers-color-scheme: dark) {
@@ -128,6 +129,7 @@
   --dim: #a6a6b0;
   --border: rgba(255, 255, 255, 0.09);
   --accent: #ff7a1a;
+  --selection: #0d99ff;
   --accent-soft: rgba(255, 122, 26, 0.15);
   --on-accent: #1d0e00;
   --edge: #5c5c66;
@@ -153,19 +155,19 @@
   --text: #17171a;
   --dim: #5f5f69;
   --border: rgba(20, 20, 25, 0.09);
-  --accent: #cc4e02;
+  --accent: #b54502;
   --accent-soft: rgba(249, 99, 2, 0.1);
   --on-accent: #ffffff;
   --edge: #a8a8b3;
   --shadow-panel: 0 12px 36px rgba(20, 20, 30, 0.14), 0 2px 8px rgba(20, 20, 30, 0.08);
   --shadow-node: 0 10px 28px rgba(20, 20, 30, 0.13), 0 1px 4px rgba(20, 20, 30, 0.08);
-  --danger: #dc2626;
+  --danger: #c81e1e;
   --danger-soft: rgba(220, 38, 38, 0.1);
-  --success: #059669;
+  --success: #047857;
   --success-soft: rgba(5, 150, 105, 0.12);
   --warning: #b45309;
   --warning-soft: rgba(217, 119, 6, 0.14);
-  --info: #0284c7;
+  --info: #0369a1;
   --info-soft: rgba(2, 132, 199, 0.12);
 }
 
