@@ -23,7 +23,7 @@ export function Segmented<T extends string | number>(props: {
             aria-pressed={props.value === o.value}
             disabled={props.disabled}
             onClick={() => props.onChange(o.value)}
-            className={`min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-[13px] font-medium ${
+            className={`min-w-0 flex-1 truncate min-h-9 rounded-full px-2 py-2 text-[13px] font-medium ${
               props.value === o.value
                 ? "bg-[var(--accent)] text-[var(--on-accent)]"
                 : "bg-[var(--surface-2)] text-[var(--dim)]"

@@ -9,6 +9,7 @@ export { Input, Textarea } from "./Input";
 export { Spinner, EmptyState, SkeletonRows, Toast } from "./Feedback";
 export type { ToastNotice } from "./Feedback";
 export { Segmented, AdvancedFold, HelpSection } from "./Controls";
+export { Switch, Checkbox, Radio, Slider } from "./Toggles";
 export { Field, Chip, ChipRow } from "./Form";
 export { LinkifiedText, BLOCKED_LINK_NOTICE } from "./LinkifiedText";
 export { DateField } from "./DateField";

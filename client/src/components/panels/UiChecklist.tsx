@@ -7,6 +7,7 @@ designChecklist,
 toggleChecklistItem,
 } from "../../lib/ui-checklist";
 import type { UiDesign } from "../../lib/ui-design";
+import { Checkbox } from "../ui";
 
 export function UiChecklistPanel(props: {
   design: UiDesign;
@@ -30,23 +31,20 @@ export function UiChecklistPanel(props: {
         />
       </div>
       {items.map((item) => (
-        <label
+        <Checkbox
           key={item.key}
-          className={`flex items-start gap-2.5 r-md p-3 ${item.pass ? "bg-[var(--success-soft)]" : "bg-[var(--surface-2)]"}`}
+          align="start"
+          label={`走查项：${item.label}${item.auto ? "（自动检查）" : ""}`}
+          checked={item.pass}
+          disabled={item.auto || props.readOnly}
+          onChange={() =>
+            props.onChange({
+              ...props.design,
+              checklist: toggleChecklistItem(props.design.checklist ?? {}, item.key),
+            })
+          }
+          className={`r-md p-3 ${item.pass ? "bg-[var(--success-soft)]" : "bg-[var(--surface-2)]"}`}
         >
-          <input
-            type="checkbox"
-            aria-label={`走查项：${item.label}${item.auto ? "（自动检查）" : ""}`}
-            checked={item.pass}
-            disabled={item.auto || props.readOnly}
-            onChange={() =>
-              props.onChange({
-                ...props.design,
-                checklist: toggleChecklistItem(props.design.checklist ?? {}, item.key),
-              })
-            }
-            className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
-          />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium">
               {item.label}
@@ -56,7 +54,7 @@ export function UiChecklistPanel(props: {
             </span>
             <span className="block text-xs leading-relaxed text-[var(--dim)]">{item.detail}</span>
           </span>
-        </label>
+        </Checkbox>
       ))}
       <p className="text-xs leading-relaxed text-[var(--dim)]">
         自动项随设计实时变；手动项勾选会存进这张画板，下次打开接着走查。

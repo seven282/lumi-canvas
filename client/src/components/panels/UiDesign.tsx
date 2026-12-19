@@ -5,7 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";
 
 import { useUiDesignEditor, type UiDesignEditorProps } from "../../hooks/useUiDesignEditor";
-import { Chip, ChipRow } from "../ui";
+import { Checkbox, Chip, ChipRow } from "../ui";
 import { activeVariantKey, applyVariantToSameType, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
 import { addStateVariants, designSummary, FRAME_PRESETS, IOS_TYPE_SCALE, makeElement, parseDesign, serializeDesign, UI_ELEMENT_STATES, UI_STATE_LABELS, type UiElement } from "../../lib/ui-design";
 import { exportHtml } from "../../lib/ui-design-export";
@@ -167,11 +167,11 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 </>
               )}
               {(selected.type === "toggle" || selected.type === "checkbox") && (
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" aria-label="选中状态" checked={selected.checked}
-                    onChange={(e) => patchElement(selected.id, { checked: e.target.checked })} />
+                <Checkbox label="选中状态" checked={selected.checked}
+                  onChange={(checked) => patchElement(selected.id, { checked })}
+                  className="text-sm">
                   已选中
-                </label>
+                </Checkbox>
               )}
               <div className="flex gap-2">
                 {numField("字号", selected.fontSize, (v) => patchElement(selected.id, { fontSize: Math.min(96, Math.max(8, v)) }, false))}
