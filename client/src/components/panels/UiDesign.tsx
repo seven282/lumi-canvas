@@ -18,6 +18,8 @@ import { iconGroups, measureGaps, snapToStep } from "../../lib/ui-glyphs";
 import { UiElementView } from "./UiPreview";
 import { UiChecklistPanel } from "./UiChecklist";
 import { UiStateMatrix } from "./UiStateMatrix";
+import { UiVariantMatrix } from "./UiVariantMatrix";
+import { UiReviewBar } from "./UiReviewBar";
 import { UiExportTab } from "./UiExportTab";
 import { TOKEN_LABELS, UiTokensTab } from "./UiTokensTab";
 import { UiUsageStats } from "./UiUsageStats";
@@ -68,6 +70,7 @@ export function UiDesignEditor(props: {
   const [gridKey, setGridKey] = useState("off");
   const [showSafeArea, setShowSafeArea] = useState(false);
   const [showTouchCheck, setShowTouchCheck] = useState(false);
+  const [reviewMode, setReviewMode] = useState(false); // 设计评审模式 v1.3.2
   const gridSpec = gridPresetOf(gridKey);
   const previewDesign = previewDark ? darkPreviewDesign(design) : design;
   const [saveState, setSaveState] = useState<"saved" | "pending" | "saving" | "error">("saved");
@@ -711,6 +714,7 @@ export function UiDesignEditor(props: {
             />
             <UiUsageStats design={design} />
             <UiStateMatrix design={design} />
+            <UiVariantMatrix design={design} />
             <UiChecklistPanel design={design} readOnly={props.readOnly} onChange={commit} />
           </div>
         )}
@@ -740,6 +744,9 @@ export function UiDesignEditor(props: {
           <button type="button" aria-label="放大画板" className="rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-[13px]" onClick={() => setScale((s) => Math.min(3, s * 1.25))}>+</button>
           <button type="button" aria-label="适应画板" className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px]" onClick={fit}>适应</button>
         </div>
+        <button type="button" aria-label={reviewMode ? "退出设计评审模式" : "进入设计评审模式：隐藏编辑面板，逐条走评审问题"} aria-pressed={reviewMode}
+          className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium ${reviewMode ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+          onClick={() => setReviewMode((v) => !v)}>{reviewMode ? "退出评审" : "评审模式"}</button>
         <button type="button" aria-label="关闭 UI 设计编辑器"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)]"
           onClick={props.onClose}>
@@ -755,7 +762,7 @@ export function UiDesignEditor(props: {
           </button>
         ))}
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-1.5" role="group" aria-label="响应式断点预览">
+      {!reviewMode && (<div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-1.5" role="group" aria-label="响应式断点预览">
         <span className="text-[11px] font-medium text-[var(--dim)]">断点预览</span>
         {UI_BREAKPOINTS.map((bp) => (
           <Chip
@@ -829,14 +836,14 @@ export function UiDesignEditor(props: {
             </button>
           </>
         )}
-      </div>
+      </div>)}
       <div className="flex min-h-0 flex-1">
         <aside aria-label="组件与图层"
-          className={`${mobileView === "left" ? "flex" : "hidden"} w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:flex sm:w-[240px]`}>
+          className={`${reviewMode ? "hidden" : mobileView === "left" ? "flex" : "hidden"} w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] ${reviewMode ? "" : "sm:flex"} sm:w-[240px]`}>
           {leftPanel}
         </aside>
         <div ref={stageRef}
-          className={`${mobileView === "canvas" ? "flex" : "hidden"} canvas-dots relative min-w-0 flex-1 items-start justify-center overflow-auto p-6 sm:flex`}
+          className={`${reviewMode || mobileView === "canvas" ? "flex" : "hidden"} canvas-dots relative min-w-0 flex-1 items-start justify-center overflow-auto p-6 sm:flex`}
           style={{ backgroundSize: "22px 22px" }}
           onPointerDown={() => setSelectedId(null)}>
           <div className="relative shrink-0 shadow-[var(--shadow-panel)]"
@@ -907,10 +914,11 @@ export function UiDesignEditor(props: {
           </div>
         </div>
         <aside aria-label="属性与导出"
-          className={`${mobileView === "right" ? "flex" : "hidden"} w-full shrink-0 flex-col border-l border-[var(--border)] bg-[var(--surface)] sm:flex sm:w-[300px]`}>
+          className={`${reviewMode ? "hidden" : mobileView === "right" ? "flex" : "hidden"} w-full shrink-0 flex-col border-l border-[var(--border)] bg-[var(--surface)] ${reviewMode ? "" : "sm:flex"} sm:w-[300px]`}>
           {rightPanel}
         </aside>
       </div>
+      {reviewMode && <UiReviewBar design={design} title={props.title} onSelectElement={setSelectedId} downloadText={downloadText} showNotice={props.showNotice} />}
     </div>
   );
 }

@@ -17,6 +17,7 @@ import { EmotionCurve, ExportNamingPicker } from "./TimelineInsights";
 import { TimelineDialogue } from "./TimelineDialogue";
 import { TimelineDeps } from "./TimelineDeps";
 import { TimelineVoice } from "./TimelineVoice";
+import { TimelineCheck } from "./TimelineCheck";
 import { useQuery } from "@tanstack/react-query";
 import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Film, Fingerprint, Pause, Play, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -162,6 +163,7 @@ export function TimelinePanel(props: {
       <TimelineDialogue shots={props.shots} nodes={props.nodes} edges={props.edges} boardName={props.boardName} showNotice={props.showNotice} />
       <TimelineDeps shots={props.shots} nodes={props.nodes} edges={props.edges} onSelect={props.onSelect} />
       <TimelineVoice shots={props.shots} boardName={props.boardName} showNotice={props.showNotice} />
+      <TimelineCheck shots={props.shots} boardName={props.boardName} readOnly={props.readOnly} onSelect={props.onSelect} onUpdateShotData={props.onUpdateShotData} showNotice={props.showNotice} />
       {props.shots.length > 0 && (
         <ExportNamingPicker boardName={props.boardName} showNotice={props.showNotice} />
       )}
