@@ -10,7 +10,7 @@ import { groupIdOf } from "../../lib/canvas-groups";
 import { type CardStatusKey } from "../../lib/card-status";
 import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
 import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
-import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, Minimize2, Wand2, X } from "lucide-react";
+import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function MultiSelectBar(props: {
@@ -357,6 +357,7 @@ export function MultiSelectBar(props: {
                             <MenuItem type="button" role="menuitem" aria-label="批量调整所选卡片尺寸"  onClick={() => { setShowBatchMore(false); setBatchDialog("resize"); }}>
                               <Scaling size={15} className="shrink-0" /> 尺寸批量调整
                             </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="批量套版尺寸延展：所选卡一次延展到小红书抖音等平台尺寸"  onClick={() => { setShowBatchMore(false); setBatchDialog("extend"); }}><LayoutTemplate size={15} className="shrink-0" /> 批量套版 / 尺寸延展</MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="把所选卡片加入收藏夹"  onClick={() => { setShowBatchMore(false); setBatchDialog("collection"); }}>
                               <FolderHeart size={15} className="shrink-0" /> 加入收藏夹
                             </MenuItem>

@@ -199,6 +199,11 @@ export function CanvasDialogs(props: {
             nodes={selectedNodes}
             collections={collectionCounts(nodes).map((c) => c.name)}
             onClose={() => setBatchDialog(null)}
+            onExtended={(count) => {
+              invalidateBoard();
+              showNotice(`已延展出 ${count} 张平台尺寸副本，排在选区右侧`);
+              logClient("批量套版/尺寸延展", `${count} 张副本`);
+            }}
             onApply={(updates) => {
               batchUpdateNodes.mutate({ updates });
               const label = batchDialog === "smart-name" ? "智能命名" : batchDialog === "rename" ? "批量重命名" : batchDialog === "collection" ? "加入收藏夹" : batchDialog === "color" ? "颜色标记" : batchDialog === "resize" ? "尺寸批量调整" : "批量打标签";
