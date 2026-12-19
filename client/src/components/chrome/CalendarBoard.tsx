@@ -3,7 +3,7 @@
 // date inline, or give an undated card the selected day. Opens
 // only from 顶栏「更多 → 日历视图」or the reminder banner.
 import { useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { KIND_META } from "../../lib/kind-meta";
 import {
 calendarMonth,
@@ -16,7 +16,7 @@ undatedCards,
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { DialogShell, IconButton } from "../ui";
+import { DateField, DialogHeader, DialogShell } from "../ui";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -60,12 +60,10 @@ export function CalendarBoard(props: {
           )}
         </button>
         {!props.readOnly && action === "date" && (
-          <input
-            type="date"
-            aria-label={`改 ${node.title || "卡片"} 的截止日期`}
-            className="w-[118px] shrink-0 rounded-lg bg-[var(--surface-2)] px-1.5 py-1 text-[11px] outline-none"
+          <DateField
+            ariaLabel={`改 ${node.title || "卡片"} 的截止日期`}
             value={dueOf(node.data)}
-            onChange={(e) => props.onSetDue(node, e.target.value)}
+            onChange={(v) => props.onSetDue(node, v)}
           />
         )}
         {!props.readOnly && action === "assign" && (
@@ -86,23 +84,20 @@ export function CalendarBoard(props: {
       <div
         role="dialog"
         aria-label="日历视图"
-        className="glass-panel dialog-in flex max-h-[88%] w-full max-w-3xl flex-col rounded-t-[24px] px-4 pb-safe-offset-4 pt-4 sm:rounded-[24px] sm:px-5"
+        className="glass-panel dialog-in flex max-h-[88%] w-full max-w-3xl flex-col r-t-xl px-4 pb-safe-offset-4 pt-4 sm:r-xl sm:px-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+        <DialogHeader
+          title={
+            <>
               <CalendarDays size={18} className="shrink-0 text-[var(--accent)]" />
               日历视图
-            </h2>
-            <p className="mt-0.5 text-xs text-[var(--dim)]">
-              {calendarSummary(props.nodes, month, today)}。点日期看当天的卡，点卡名定位。
-            </p>
-          </div>
-          <IconButton type="button" aria-label="关闭日历视图" onClick={props.onClose} variant="plain">
-            <X size={18} />
-          </IconButton>
-        </div>
+            </>
+          }
+          subtitle={calendarSummary(props.nodes, month, today)}
+          onClose={props.onClose}
+          closeLabel="关闭日历视图"
+        />
         <div className="mt-3 flex items-center gap-1.5">
           <button type="button" aria-label="上个月"
             className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-2)]"

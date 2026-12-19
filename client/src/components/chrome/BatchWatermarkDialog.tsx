@@ -2,7 +2,7 @@
 // selected picture, exported as a ZIP of PNGs. Opens only from the
 // multi-select bar's 更多 menu; canvas originals are never changed.
 import { useState } from "react";
-import { Stamp, X } from "lucide-react";
+import { Stamp } from "lucide-react";
 import {
 exportBatchWatermark,
 watermarkTargets,
@@ -12,7 +12,7 @@ WATERMARK_POSITIONS,
 type WatermarkPosition,
 } from "../../lib/watermark";
 import type { CanvasNode } from "../../lib/types";
-import { Chip, DialogShell, IconButton, Spinner } from "../ui";
+import { Chip, DialogHeader, DialogShell, Spinner } from "../ui";
 
 export function BatchWatermarkDialog(props: {
   targets: CanvasNode[];
@@ -49,24 +49,18 @@ export function BatchWatermarkDialog(props: {
       <div
         role="dialog"
         aria-label="批量打水印"
-        className="glass-panel dialog-in w-full max-w-md rounded-t-[24px] px-4 pb-safe-offset-4 pt-4 sm:rounded-[24px] sm:px-5"
+        className="glass-panel dialog-in w-full max-w-md r-t-xl px-4 pb-safe-offset-4 pt-4 sm:r-xl sm:px-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-              <Stamp size={18} className="shrink-0 text-[var(--accent)]" />
-              批量打水印
-            </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-[var(--dim)]">
-              所选 {props.targets.length} 张里有 {images.length} 张有图，
-              同一个水印烧进导出图打包 ZIP，画布原图不动。
-            </p>
-          </div>
-          <IconButton type="button" aria-label="关闭批量打水印" onClick={props.onClose} variant="plain">
-            <X size={18} />
-          </IconButton>
-        </div>
+        <DialogHeader
+          title={<>
+            <Stamp size={18} className="shrink-0 text-[var(--accent)]" />
+            批量打水印
+          </>}
+          subtitle={`所选 ${props.targets.length} 张 · ${images.length} 张有图 · 打包 ZIP，原图不动`}
+          onClose={props.onClose}
+          closeLabel="关闭批量打水印"
+        />
         <input
           aria-label="批量水印文字"
           value={text}

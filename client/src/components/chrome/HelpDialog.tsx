@@ -24,7 +24,7 @@ export function HelpDialog(props: {
             <div
               role="dialog"
               aria-label="使用帮助"
-              className={`glass-panel ${helpPresence.leaving ? "dialog-out" : "dialog-in"} max-h-[86%] w-full max-w-lg overflow-y-auto rounded-t-[24px] px-6 pb-safe-offset-6 pt-6 sm:rounded-[24px]`}
+              className={`glass-panel ${helpPresence.leaving ? "dialog-out" : "dialog-in"} max-h-[86%] w-full max-w-lg overflow-y-auto r-t-xl px-6 pb-safe-offset-6 pt-6 sm:r-xl`}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between">

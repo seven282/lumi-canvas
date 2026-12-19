@@ -3,7 +3,7 @@
 // as one ZIP with the size saving reported. Opens only from the
 // multi-select bar's 更多 menu; canvas originals are never changed.
 import { useState } from "react";
-import { Minimize2, X } from "lucide-react";
+import { Minimize2 } from "lucide-react";
 import {
 COMPRESS_MAX_EDGES,
 COMPRESS_PRESETS,
@@ -13,7 +13,7 @@ type CompressSettings,
 } from "../../lib/batch-compress";
 import { IMAGE_FORMATS, type ImageFormat } from "../../lib/image-format";
 import type { CanvasNode } from "../../lib/types";
-import { Chip, DialogShell, IconButton, Spinner } from "../ui";
+import { Chip, DialogHeader, DialogShell, Spinner } from "../ui";
 
 export function BatchCompressDialog(props: {
   targets: CanvasNode[];
@@ -48,25 +48,19 @@ export function BatchCompressDialog(props: {
       <div
         role="dialog"
         aria-label="批量压缩"
-        className="glass-panel dialog-in w-full max-w-md rounded-t-[24px] px-4 pb-safe-offset-4 pt-4 sm:rounded-[24px] sm:px-5"
+        className="glass-panel dialog-in w-full max-w-md r-t-xl px-4 pb-safe-offset-4 pt-4 sm:r-xl sm:px-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-              <Minimize2 size={18} className="shrink-0 text-[var(--accent)]" />
-              批量压缩
-            </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-[var(--dim)]">
-              所选 {props.targets.length} 张里有 {images.length} 张有图，
-              同一套参数重编码打包 ZIP 并报体积变化，画布原图不动。
-              JPEG 不保留透明（垫白底），透明图选 WebP/PNG。
-            </p>
-          </div>
-          <IconButton type="button" aria-label="关闭批量压缩" onClick={props.onClose} variant="plain">
-            <X size={18} />
-          </IconButton>
-        </div>
+        <DialogHeader
+          title={<>
+            <Minimize2 size={18} className="shrink-0 text-[var(--accent)]" />
+            批量压缩
+          </>}
+          subtitle={`所选 ${props.targets.length} 张 · ${images.length} 张有图 · 打包 ZIP，原图不动`}
+          onClose={props.onClose}
+          closeLabel="关闭批量压缩"
+        />
+        <p className="mt-1 text-[11px] text-[var(--dim)]">JPEG 不保留透明（垫白底），透明图选 WebP/PNG。</p>
         <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="批量压缩预设">
           {COMPRESS_PRESETS.map((preset) => (
             <Chip

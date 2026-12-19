@@ -5,6 +5,9 @@ import { type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 import { type CanvasNode } from "../../../lib/types";
 import { LinkifiedText } from "../../ui";
+import { parseTaskLine, taskStats, toggleTaskLine } from "../../../lib/task-list";
+import { isLayerLocked } from "../../../lib/node-utils";
+import { Check } from "lucide-react";
 
 export function TextCardBody(input: {
   layerVis: (id: string) => CSSProperties;
@@ -85,8 +88,14 @@ export function TextCardBody(input: {
               }}
             >
               {(node.data.text ?? "").trim() ? (
-                <LinkifiedText
+                <TaskListText
                   text={node.data.text ?? ""}
+                  disabled={props.readOnly || isLayerLocked(node)}
+                  onToggle={(lineIndex) =>
+                    props.onCommitText(
+                      toggleTaskLine(node.data.text ?? "", lineIndex),
+                    )
+                  }
                   onBlocked={props.onNotice}
                 />
               ) : (
@@ -94,6 +103,82 @@ export function TextCardBody(input: {
               )}
             </div>
           )}
+    </>
+  );
+}
+
+/** Card text with task-list lines (v1.5.0): "- [ ] 事项" renders
+ *  as a checkbox + label, done items struck through and dimmed;
+ *  tapping the box rewrites that line's marker through the same
+ *  commit path as inline editing (undo/sync unchanged). Plain
+ *  lines keep the exact LinkifiedText rendering, links inside a
+ *  task label stay tappable without toggling, and a small
+ *  done/total count sits under lists of 2+ items. */
+function TaskListText(props: {
+  text: string;
+  disabled: boolean;
+  onToggle: (lineIndex: number) => void;
+  onBlocked: (message: string) => void;
+}) {
+  const stats = taskStats(props.text);
+  if (stats.total === 0) {
+    return <LinkifiedText text={props.text} onBlocked={props.onBlocked} />;
+  }
+  const lines = props.text.split("\n");
+  return (
+    <>
+      {lines.map((line, i) => {
+        const task = parseTaskLine(line);
+        if (!task) {
+          return (
+            <div key={i} style={{ minHeight: `${TEXT_LINE_HEIGHT}em` }}>
+              <LinkifiedText text={line} onBlocked={props.onBlocked} />
+            </div>
+          );
+        }
+        return (
+          <div
+            key={i}
+            className="flex items-start gap-[0.45em]"
+            style={{ paddingLeft: `${task.indent.length * 0.5}em` }}
+          >
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={task.done}
+              aria-label={`${task.done ? "取消完成" : "标记完成"}：${task.label || "事项"}`}
+              disabled={props.disabled}
+              onPointerDown={(e) => e.stopPropagation()}
+              onDoubleClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                props.onToggle(i);
+              }}
+              className={`mt-[0.18em] flex h-[1.05em] min-h-0 w-[1.05em] shrink-0 items-center justify-center rounded-[0.3em] border disabled:opacity-50 ${
+                task.done
+                  ? "border-transparent bg-[var(--accent)] text-[var(--on-accent)]"
+                  : "border-[var(--dim)] text-transparent"
+              }`}
+              style={{ fontSize: "inherit" }}
+            >
+              <Check size="0.85em" strokeWidth={3} aria-hidden="true" />
+            </button>
+            <span
+              className={`min-w-0 flex-1 ${task.done ? "line-through opacity-55" : ""}`}
+            >
+              <LinkifiedText text={task.label} onBlocked={props.onBlocked} />
+            </span>
+          </div>
+        );
+      })}
+      {stats.total >= 2 && (
+        <div
+          aria-label={`清单进度 ${stats.done}/${stats.total}`}
+          className="mt-[0.3em] text-[0.78em] tabular-nums text-[var(--dim)]"
+        >
+          {stats.done}/{stats.total} 已完成
+        </div>
+      )}
     </>
   );
 }

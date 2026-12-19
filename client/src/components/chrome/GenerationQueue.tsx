@@ -37,7 +37,7 @@ export function GenerationQueue(props: {
           <div
             role="status"
             aria-label="生成队列"
-            className="glass-panel banner-in absolute left-2 right-2 top-[72px] z-40 mx-auto w-[min(420px,calc(100%-16px))] rounded-[20px] px-4 py-3"
+            className="glass-panel banner-in absolute left-2 right-2 top-[72px] z-40 mx-auto w-[min(420px,calc(100%-16px))] r-lg px-4 py-3"
           >
             <div className="flex items-center gap-2.5">
               {batchGen.finished ? (

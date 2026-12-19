@@ -28,7 +28,7 @@ export function DuplicateCleanup(props: {
         {duplicateGroups != null && (
           <aside
             aria-label="重复图片检测结果"
-            className="glass-panel list-in absolute inset-x-3 top-[72px] z-40 flex max-h-[74%] flex-col rounded-[24px] sm:inset-x-auto sm:right-4 sm:top-[72px] sm:w-[360px]"
+            className="glass-panel list-in absolute inset-x-3 top-[72px] z-40 flex max-h-[74%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-[72px] sm:w-[360px]"
           >
             <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
               <CopyCheck size={17} className="text-[#fb7185]" />

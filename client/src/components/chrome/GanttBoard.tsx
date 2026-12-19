@@ -7,7 +7,6 @@ import { ChartGantt, Diamond, Link2, X } from "lucide-react";
 import {
 depCandidates,
 depStateOf,
-depSummary,
 dependentsOf,
 serializeDeps,
 } from "../../lib/card-deps";
@@ -22,7 +21,7 @@ import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import { KIND_META } from "../../lib/kind-meta";
 import type { CanvasNode } from "../../lib/types";
-import { DialogShell, IconButton } from "../ui";
+import { DateField, DialogHeader, DialogShell } from "../ui";
 
 export function GanttBoard(props: {
   nodes: CanvasNode[];
@@ -38,43 +37,48 @@ export function GanttBoard(props: {
   const milestones = milestoneState(props.nodes, today);
   const titleOf = (node: CanvasNode) => node.title || KIND_META[node.kind].label;
   const dateInput = (node: CanvasNode, field: "start" | "due", value: string) => (
-    <label className="flex items-center gap-1 text-[11px] text-[var(--dim)]">
+    <span className="flex items-center gap-1 text-[11px] text-[var(--dim)]">
       {field === "start" ? "开始" : "截止"}
-      <input
-        type="date"
-        aria-label={`改 ${titleOf(node)} 的${field === "start" ? "开始" : "截止"}日期`}
-        className="w-[118px] rounded-lg bg-[var(--surface-2)] px-1.5 py-1 text-[11px] outline-none"
+      <DateField
+        ariaLabel={`改 ${titleOf(node)} 的${field === "start" ? "开始" : "截止"}日期`}
         value={value}
-        onChange={(e) => props.onSetData(node, { [field]: e.target.value })}
+        onChange={(v) => props.onSetData(node, { [field]: v })}
       />
-    </label>
+    </span>
   );
+  // Header subtitle: live stats only. The "还没有…" guidance
+  // sentences the summary libs return stay out of the header —
+  // the empty state below says the next step in one line.
+  const subtitle = [
+    model.rows.length && model.summary,
+    critical.ids.size && critical.summary,
+    milestones.milestones.length && milestones.summary,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <DialogShell onClose={props.onClose}>
       <div
         role="dialog"
         aria-label="甘特图"
-        className="glass-panel dialog-in flex max-h-[88%] w-full max-w-3xl flex-col rounded-t-[24px] px-4 pb-safe-offset-4 pt-4 sm:rounded-[24px] sm:px-5"
+        className="glass-panel dialog-in flex max-h-[88%] w-full max-w-3xl flex-col r-t-xl px-4 pb-safe-offset-4 pt-4 sm:r-xl sm:px-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+        <DialogHeader
+          title={
+            <>
               <ChartGantt size={18} className="shrink-0 text-[var(--accent)]" />
               甘特图
-            </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-[var(--dim)]">
-              {model.summary}。{depSummary(props.nodes)}。{critical.summary}。{milestones.summary}。点卡名定位，日期和依赖直接改。
-            </p>
-          </div>
-          <IconButton type="button" aria-label="关闭甘特图" onClick={props.onClose} variant="plain">
-            <X size={18} />
-          </IconButton>
-        </div>
+            </>
+          }
+          subtitle={subtitle || undefined}
+          onClose={props.onClose}
+          closeLabel="关闭甘特图"
+        />
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto pb-1">
           {model.rows.length === 0 ? (
-            <p className="py-3 text-sm text-[var(--dim)]">
-              还没有排期的卡。在日历视图或右键菜单给卡设截止日期，这里就会出现时间条；开始日期在每行里补。
+            <p className="py-2 text-[13px] text-[var(--dim)]">
+              还没有排期的卡，给下方卡片设截止日期即可。
             </p>
           ) : (
             <>
@@ -244,7 +248,7 @@ export function GanttBoard(props: {
               <h3 className="mt-3 text-[13px] font-semibold">未排期 · {model.unscheduled.length} 张</h3>
               <ul className="mt-1.5 flex flex-col gap-1.5">
                 {model.unscheduled.slice(0, 20).map((node) => (
-                  <li key={node.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-[var(--surface)] p-2 shadow-sm">
+                  <li key={node.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-[var(--surface)] px-2.5 py-1.5 shadow-sm">
                     <button
                       type="button"
                       aria-label={`定位到卡片 ${titleOf(node)}`}
