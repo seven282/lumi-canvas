@@ -17,10 +17,17 @@ client/src/
       Feedback.tsx         Spinner / EmptyState / Toast
       Controls.tsx         Segmented / AdvancedFold / HelpSection
       index.ts             统一出口：从 "../ui" 导入，不深挖文件
-    canvas/                画布专属组件（SafeImage / OverlaySvg …）
-    panels/                面板组件（SidePanelHeader / OnboardingGuide /
-                           ExportMenuItem / UiDesign / Minimap /
-                           GlobalSearch …）
+    canvas/                画布专属组件（NodeCard 卡片 / SafeImage /
+                           OverlaySvg …）
+    panels/                面板组件（Inspector 属性 / AiPanels 生成与
+                           AI 对话 / BoardMenu 项目菜单 / LayersPanel
+                           图层 / TimelinePanel 时间线 / AssetPanels
+                           资产与书签 / HistoryPanel 历史 / AnimSections
+                           动画与 Lottie / GenerateDialogs 生成弹窗 /
+                           ImageEditor 图片编辑 / PngExportDialog /
+                           DataPanel 数据 / SidePanelHeader /
+                           OnboardingGuide / ExportMenuItem / UiDesign /
+                           Minimap / GlobalSearch …）
   hooks/                   React hooks（usePresence …）
   lib/                     纯逻辑与数据（core / ui-design / animation /
                            video / lottie / tokens / types / motion / prefs /
@@ -28,7 +35,10 @@ client/src/
                            摘要与排序 / text-style 文字卡 / prompt-pack
                            提示词包 / export-pack 导出包 / comfy-workflow /
                            save-file 保存对话框 / overlay-canvas /
-                           image-canvas / drop-files）
+                           image-canvas / drop-files / fields 表单字段
+                           宏（唯一来源）/ canvas-png 画布导出图 /
+                           image-tools 图片处理与抠图 / anim-export
+                           动画导出 / app-shared 共享类型与小工具）
   styles/                  CSS 分层（见下）
     index.css              入口：按级联顺序导入各层
     tokens.css             设计令牌：颜色 / 圆角 / 动效 / 状态色（唯一来源）
@@ -36,8 +46,9 @@ client/src/
     motion.css             动效系统：关键帧与进出场类
     components.css         ui 组件规格（.ui-btn / .menu-* / .dark-bar-* / .ui-input）
     chrome.css             应用框架：工具条、资产栏、提示、触控区
-server/src/                actions / schema / core（服务端纯逻辑）/
-                           ui-design-build（UI 设计构建器）
+server/src/                actions（接口面）/ shared（schema 与
+                           helper，唯一来源）/ schema / core（服务端
+                           纯逻辑）/ ui-design-build（UI 设计构建器）
 tests/                     单元 + 安全 + 组件护栏测试
 ```
 
@@ -96,6 +107,12 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `Minimap` | 画布小地图，点击/拖动跳转 | `nodes/viewport/onJump` |
 | `GlobalSearch` | Ctrl+K 全局搜索面板 | `nodes/boards/onJump/commands` |
 | `KIND_META` | 卡片类型注册表（标签/图标/默认尺寸/字段，唯一来源） | `lib/kind-meta.tsx` |
+| `NodeCard` | 画布卡片（按 kind 渲染） | `components/canvas/NodeCard.tsx` |
+| `Inspector` | 右侧属性面板 | `components/panels/Inspector.tsx` |
+| `GeneratePanel` / `AiChatComposer` | 生成面板 / AI 对话输入 | `components/panels/AiPanels.tsx` |
+| `LayersPanel` / `TimelinePanel` / `AssetList` | 图层 / 时间线 / 资产列表 | `components/panels/` |
+| `ImageEditor` / `PngExportDialog` / `DataPanel` | 图片编辑 / PNG 导出 / 数据面板 | `components/panels/` |
+| `FIELDS` | 表单字段限制（镜像服务端 schema，唯一来源） | `lib/fields.ts` |
 
 ## 验证
 
@@ -107,19 +124,20 @@ bun scripts/check-version.mjs   # 版本一致性
 
 ## 剩余拆分路线（按方案逐轮推进，每轮跑测试防回归）
 
-App.tsx 仍约 22900 行，主要是组合层 + 大组件。后续轮次顺序：
+第3轮（v0.11.0）已完成：App.tsx 22937→9672 行。NodeCard、
+Inspector、全部面板与弹窗、图片/动画工具、FIELDS 宏、服务端
+shared.ts 均已独立成文件，App.tsx 只剩组合层（画布状态与拼装）。
 
-1. 卡片组件：`NodeCard`（约 2000 行）按 kind 拆
-   `components/canvas/cards/`（人物/镜头/图片/UI/音频…）。
-2. 面板：`Inspector`（属性）、`AssetList`/`LibraryPanel`（资产）、
-   `GeneratePanel`/`AiChatComposer`（AI）、`TimelinePanel`、
-   `LayersPanel`、`HistoryPanel`、`BoardMenu` 逐个独立文件。
-3. 弹窗：`ImageEditor`、`PngExportDialog`、`StoryProjectDialog`、
-   `BatchEditDialog`、`MultiAngleDialog`、`VariantPicker`。
-4. hooks：拖拽/缩放/框选/快捷键/生成队列从 App 抽到 `hooks/`。
-5. 服务端：`server/src/actions.ts` 按域拆
+后续轮次顺序：
+
+1. App 组合层内部再拆 hooks：拖拽/缩放/框选/快捷键/生成队列
+   从 App 抽到 `hooks/`（useCanvasDrag、useSelection、
+   useShortcuts、useGenerationQueue）。
+2. 服务端：`server/src/actions.ts`（约 2970 行）按域拆
    `actions/boards.ts`、`actions/nodes.ts`、
-   `actions/generation.ts`、`actions/export.ts` 后在入口合并；
-   共享 helper 先抽 `server/src/shared.ts`。
-6. 每拆一轮：App.tsx 行数棘轮只降不升，`bun test tests` +
+   `actions/generation.ts`、`actions/export.ts` 后在入口合并
+   （shared.ts 已先行抽出）。
+3. NodeCard 按 kind 再拆 `components/canvas/cards/`
+   （人物/镜头/图片/UI/音频…）；Inspector 按 kind 拆字段组。
+4. 每拆一轮：App.tsx 行数棘轮只降不升，`bun test tests` +
    typecheck 全过才升版本同步仓库。
