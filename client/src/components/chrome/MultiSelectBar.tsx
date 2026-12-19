@@ -86,7 +86,7 @@ export function MultiSelectBar(props: {
                 const flipped =
                   minY * k + viewport.y < 72 &&
                   maxY * k + viewport.y < canvasSize.h - 64;
-                const menuCls = `dark-menu menu-panel absolute right-0 z-30 whitespace-normal ${
+                const menuCls = `dark-menu menu-panel scroll-fade-y absolute right-0 z-30 whitespace-normal ${
                   flipped
                     ? "menu-up-in bottom-full mb-1.5"
                     : "menu-in top-full mt-1.5"
@@ -124,7 +124,7 @@ export function MultiSelectBar(props: {
                       className="dark-bar node-toolbar-in relative flex items-center gap-0.5 whitespace-nowrap rounded-2xl p-1"
                       style={{ maxWidth: (canvasSize.w - 80) / (k * counter) }}
                     >
-                      <div className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto">
+                      <div className="no-scrollbar scroll-fade-x flex min-w-0 items-center gap-0.5 overflow-x-auto">
                         {(() => {
                           const stats = selectionStats(selectedNodes);
                           const kinds = stats.byKind

@@ -75,7 +75,7 @@ export function GanttBoard(props: {
           onClose={props.onClose}
           closeLabel="关闭甘特图"
         />
-        <div className="mt-3 min-h-0 flex-1 overflow-y-auto pb-1">
+        <div className="scroll-fade-y mt-3 min-h-0 flex-1 overflow-y-auto pb-1">
           {model.rows.length === 0 ? (
             <p className="py-2 text-[13px] text-[var(--dim)]">
               还没有排期的卡，给下方卡片设截止日期即可。

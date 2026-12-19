@@ -58,7 +58,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 (props.canvasW - 80) / (props.viewportK * barCounter),
             }}
           >
-            <div className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto">
+            <div className="no-scrollbar scroll-fade-x flex min-w-0 items-center gap-0.5 overflow-x-auto">
               {isText && (
                 <>
                   <DarkBarButton

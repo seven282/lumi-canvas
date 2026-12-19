@@ -4,6 +4,36 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.5.2] - 2026-12-19
+
+### 滚动条统一优化（读代码定位根源后对齐 Figma/Linear）
+- 根源：base.css 同时写了标准属性 scrollbar-width/color 与
+  ::-webkit-scrollbar，Chrome 会因此忽略伪元素、回退 Windows
+  原生粗条+上下箭头（截图里的样子）。现标准属性只给 Firefox
+  （@supports not selector），Chrome/Android/iOS 走伪元素。
+- 一套细条全站统一（菜单/弹窗/面板/资产栏/横向条，58 处滚动
+  区）：10px 可抓带、6px 可见拇指（透明边框+padding-box 裁切，
+  悬浮在圆角面板内不贴边）、圆角、透明轨道、去箭头、拇指最小
+  36px；悬停变宽到 8px 并加深、按压再加深。半透明中性色令牌
+  --scroll-thumb/-hover/-active 四套主题齐全，深色卡片条/菜单
+  在浅色主题下仍是浅色拇指。
+- 滚动边缘渐隐：scroll-fade-y/x 接入 45+ 主要滚动面（可滚
+  菜单、属性/资产/图层/素材库/AI/搜索面板、看板/甘特/日历、
+  模板/工具/时间线横向条），由元素自身滚动时间线驱动——不
+  滚、已到边不淡，老 WebView/Firefox 无支持时不淡只留细条，
+  短菜单末行不会被洗白；外扩 mask 不裁玻璃面板阴影；菜单
+  入场动画与渐隐共存，减少动态时只留渐隐。横向条统一无条
+  +渐隐。弹窗本体/帮助/输入框/小文本块只统一细条不淡边缘。
+- 触屏（手机/平板）隐藏滚动条保留滑动，不占面板宽度；菜单/
+  弹窗/输入框滚动不链到背后画布（overscroll contain）。
+- 新单测 11 项（源码护栏：标准属性不得再与 webkit 并写、横向
+  条必须无条+渐隐、全站不得散落自写滚动条样式）。
+- 工程：package.json 恢复 version 并清掉脚手架带回的
+  recharts/zod；APP_RELEASE_NOTE 更新为本版。包体积实测
+  JS 1.601MB / CSS 91.2KB / 合计 1.692MB，超旧预算
+  1.2/1.2/2.4KB，预算抬至 1.61MB / 92KB / 1.702MB
+  （check-bundle.mjs 记录原因，旧轮次上限同步）。
+
 ## [1.5.1] - 2026-12-19
 
 ### 开关/勾选等控件统一（读代码盘点后对齐 HIG）

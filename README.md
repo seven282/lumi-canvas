@@ -4,9 +4,9 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.5.1-blue)
-![测试](https://img.shields.io/badge/tests-641%20passing-brightgreen)
-![覆盖率](https://img.shields.io/badge/coverage-93.49%25%20lines-brightgreen)
+![版本](https://img.shields.io/badge/version-1.5.2-blue)
+![测试](https://img.shields.io/badge/tests-660%20passing-brightgreen)
+![覆盖率](https://img.shields.io/badge/coverage-93.55%25%20lines-brightgreen)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 
 > 私有个人项目。当前版本见 `VERSION`（与本页徽章、

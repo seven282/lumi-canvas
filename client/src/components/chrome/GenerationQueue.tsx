@@ -111,7 +111,7 @@ export function GenerationQueue(props: {
               />
             </div>
             {queueExpanded && (
-              <ul className="mt-2 max-h-44 space-y-0.5 overflow-y-auto" aria-label="生成队列明细">
+              <ul className="scroll-fade-y mt-2 max-h-44 space-y-0.5 overflow-y-auto" aria-label="生成队列明细">
                 {batchGen.items.map((it, idx) => (
                   <li key={it.key} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-[13px] hover:bg-[var(--surface-2)]">
                     <span className="w-5 shrink-0 text-center text-xs tabular-nums text-[var(--dim)]">{idx + 1}</span>

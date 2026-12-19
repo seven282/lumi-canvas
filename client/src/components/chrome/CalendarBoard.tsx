@@ -148,7 +148,7 @@ export function CalendarBoard(props: {
             </button>
           ))}
         </div>
-        <div className="mt-3 min-h-0 flex-1 overflow-y-auto pb-1">
+        <div className="scroll-fade-y mt-3 min-h-0 flex-1 overflow-y-auto pb-1">
           <h3 className="text-[13px] font-semibold">
             {selectedDay}{selectedDay === today ? "（今天）" : ""} · {dayCards.length} 张
           </h3>

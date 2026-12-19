@@ -223,7 +223,7 @@ export function LeftRail(props: {
                       data-popup
                       role="menu"
                       aria-label="更多工具菜单"
-                      className={`glass-panel menu-panel absolute left-16 top-16 z-50 max-h-[86dvh] overflow-y-auto ${moreToolsPresence.leaving ? "menu-out leaving" : "menu-in"}`}
+                      className={`glass-panel menu-panel scroll-fade-y absolute left-16 top-16 z-50 max-h-[86dvh] overflow-y-auto ${moreToolsPresence.leaving ? "menu-out leaving" : "menu-in"}`}
                       style={{ transformOrigin: "0 0" }}
                     >
                       <MenuGroup>添加</MenuGroup>

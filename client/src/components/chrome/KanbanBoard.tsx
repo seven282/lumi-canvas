@@ -47,7 +47,7 @@ export function KanbanBoard(props: {
             画布上还没有卡片，先加几张卡再来看板。
           </p>
         ) : (
-          <div className="mt-3 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto pb-1 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="scroll-fade-y mt-3 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto pb-1 sm:grid-cols-3 lg:grid-cols-5">
             {columns.map((column) => (
               <section
                 key={column.key}
@@ -72,7 +72,7 @@ export function KanbanBoard(props: {
                     </span>
                   )}
                 </header>
-                <ul className="flex flex-col gap-1.5 overflow-y-auto">
+                <ul className="scroll-fade-y flex flex-col gap-1.5 overflow-y-auto">
                   {column.cards.map((node) => {
                     const state = dueState(node.data);
                     const left = kanbanMoveTarget(node.data, -1);
