@@ -25,8 +25,14 @@ import { CanvasBanners } from "./components/chrome/CanvasBanners";
 import { SearchNavCapsule } from "./components/chrome/SearchNavCapsule";
 import { AiChatCapsule } from "./components/chrome/AiChatCapsule";
 import { PresentationBar } from "./components/chrome/PresentationBar";
-import { presentationOrder, presentationStep } from "./lib/presentation";
-import { sortedShots } from "./lib/node-utils";
+import { KanbanBoard } from "./components/chrome/KanbanBoard";
+import { backupReminder, backupSnoozeUntil } from "./lib/backup-reminder";
+import {
+  readBackupReminderDays,
+  readBackupSnoozeUntil,
+  writeBackupSnoozeUntil,
+} from "./lib/prefs";
+import { useState } from "react";
 import { MultiSelectBar } from "./components/chrome/MultiSelectBar";
 import { CanvasWorld } from "./components/chrome/CanvasWorld";
 import { GenerationQueue } from "./components/chrome/GenerationQueue";
@@ -56,6 +62,7 @@ import { useAnimatedViewport } from "./hooks/useAnimatedViewport";
 import { useAutoSnapshots } from "./hooks/useAutoSnapshots";
 import { useWorkspaceData } from "./hooks/useWorkspaceData";
 import { useCanvasUiState } from "./hooks/useCanvasUiState";
+import { usePresentation } from "./hooks/usePresentation";
 
 // Component engineering round 3 (v0.11.0): NodeCard, Inspector,
 // panels, dialogs and image/anim helpers live in components/ and
@@ -180,7 +187,7 @@ export function App() {
     showNotice,
   });
   const {
-    runGenerationQueue, runBatchGenerate, runBatchVariants,
+    runGenerationQueue, runBatchGenerate, runBatchVariants, runBatchOutpaint, runPromptAb,
   } = useGenerationQueue({
     batchCancelRef, batchGen, batchSkipRef, edges, invalidateBoard, logClient,
     markFreshNode, nodeById, nodes, setBatchGen, setGeneratingId, setQueueExpanded,
@@ -188,7 +195,7 @@ export function App() {
   });
   const {
     selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection,
-    toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize,
+    toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize, setCardDue,
   } = useSelectionActions({
     activeBoardId, batchBarRef, clipboardRef, cloneNodes, deleteNode, deleteNodes,
     edges, nodeById, nodes, pasteCountRef, selectedId, selectedIds, setActiveLayerId,
@@ -262,34 +269,23 @@ export function App() {
     inspectorWidth, invalidateBoard, lastSavedUpdatedAtRef, linkedAudioOf, linkedCharactersOf, linkedPromptsOf,
     nodes, pickLottieFor, readOnly, registerInspectorFlush, selected, selectedIds,
     selectedImageRefs, setInspectorWidth, setOpenPanel, setSelectedId, setShowAiChat, setUiEditorId,
-    setVariantInstruction, setVariantNodeId, showNotice, toggleShotLink, updateNode,
+    setVariantInstruction, setVariantNodeId, showNotice, toggleShotLink, updateNode, runPromptAb,
   });
-  // Presentation mode （演示模式， v1.2.9): shots in timeline order
-  // first, then the rest in reading order; chrome hides below.
-  const presentOrder = presentationOrder(nodes, sortedShots(nodes));
-  const presentAt = (index: number) => {
-    const node = presentOrder[index];
-    if (!node) return;
-    setPresentIndex(index);
-    // No selection while presenting: the card top bar stays hidden.
-    setSelectedId(null);
-    focusNode(node);
-  };
-  const startPresentation = () => {
-    if (presentOrder.length === 0) {
-      showNotice("画布上还没有可演示的卡片，先加几张卡");
-      return;
-    }
-    closeMenus();
-    closePanels();
-    setPresenting(true);
-    const selectedIndex = presentOrder.findIndex((n) => n.id === selectedId);
-    presentAt(selectedIndex >= 0 ? selectedIndex : 0);
-  };
-  const stepPresentation = (delta: number) => {
-    const next = presentationStep(presentIndex, delta, presentOrder.length);
-    if (next >= 0) presentAt(next);
-  };
+  const { presentOrder, startPresentation, stepPresentation } =
+    usePresentation({
+      nodes, selectedId, presentIndex, setPresenting, setPresentIndex,
+      setSelectedId, focusNode, closeMenus, closePanels, showNotice,
+    });
+  // Kanban board （看板视图， v1.3.0) + backup reminder banner state.
+  const [showKanban, setShowKanban] = useState(false);
+  const [, setBackupTick] = useState(0);
+  const backupState = backupReminder({
+    intervalDays: readBackupReminderDays(),
+    lastAt: autoBackup.lastAt,
+    snoozedUntil: readBackupSnoozeUntil(),
+    autoEnabled: autoBackup.enabled,
+    now: Date.now(),
+  });
   return (
     <div
       data-app-mounted="true"
@@ -418,7 +414,7 @@ export function App() {
             <MultiSelectBar
               alignSelection={alignSelection} batchBarRef={batchBarRef} canvasSize={canvasSize} closeMenus={closeMenus} createFrameAround={createFrameAround}
               deleteSelection={deleteSelection} duplicateSelection={duplicateSelection} exportAnimatedZip={exportAnimatedZip} groupSelection={groupSelection} ungroupSelection={ungroupSelection} exportTransparentZip={exportTransparentZip} readOnly={readOnly}
-              runBatchGenerate={runBatchGenerate} runBatchVariants={runBatchVariants} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
+              runBatchGenerate={runBatchGenerate} runBatchVariants={runBatchVariants} runBatchOutpaint={runBatchOutpaint} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
               setShowBatchAlign={setShowBatchAlign} setShowBatchMore={setShowBatchMore} showBatchAlign={showBatchAlign} showBatchMore={showBatchMore} stackSelection={stackSelection} toggleFavorite={toggleFavorite}
               toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} setCardStatus={setCardStatus} setGenSize={setGenSize} viewport={viewport}
             />
@@ -443,7 +439,7 @@ export function App() {
         offlineQueue={offlineQueue} openError={openError} openPngExport={openPngExport} pastRef={pastRef} perfNow={perfNow}
         readOnly={readOnly} readOnlyManual={readOnlyManual} redo={redo} runBatchGenerate={runBatchGenerate} selectedUiFrame={selectedUiFrame}
         setBoardId={setBoardId} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel} setGuideStep={setGuideStep}
-        setReadOnly={setReadOnly} onStartPresentation={startPresentation} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
+        setReadOnly={setReadOnly} onStartPresentation={startPresentation} onOpenKanban={() => setShowKanban(true)} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
         setShowExportMenu={setShowExportMenu} setShowExportMore={setShowExportMore} setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory}
         setShowLayers={setShowLayers} setShowSearch={setShowSearch} setShowStory={setShowStory} setShowTidyMenu={setShowTidyMenu} setShowTimeline={setShowTimeline}
         setShowTopMore={setShowTopMore} setTheme={setTheme} showAssets={showAssets} showBoards={showBoards} showExportMenu={showExportMenu}
@@ -454,6 +450,13 @@ export function App() {
         <CanvasBanners
           bannerNode={bannerNode} bannerPresence={bannerPresence} isOnline={isOnline} offlineQueue={offlineQueue} replayQueue={replayQueue}
           retryOpen={retryOpen} setConnectFromId={setConnectFromId} setTextToolArmed={setTextToolArmed} textToolArmed={textToolArmed} usingCache={usingCache}
+          backupReminderLabel={backupState.due ? backupState.label : null}
+          onOpenBackup={() => setDataPanel("backup")}
+          onDismissBackupReminder={() => {
+            writeBackupSnoozeUntil(backupSnoozeUntil(Date.now()));
+            setBackupTick((t) => t + 1);
+            showNotice("明天再提醒备份");
+          }}
         />
         <LeftRail
           addNode={addNode} batchInputRef={batchInputRef} closeMenus={closeMenus} closePanels={closePanels} connectFromId={connectFromId}
@@ -494,7 +497,7 @@ export function App() {
           selectedIds={selectedIds} selectedNodes={selectedNodes} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel}
           setPreviewId={setPreviewId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setSelection={setSelection} setShowStory={setShowStory}
           setVariantInstruction={setVariantInstruction} setVariantNodeId={setVariantNodeId} showNotice={showNotice} tidyLayout={tidyLayout} toggleFavorite={toggleFavorite}
-          toggleLayerLock={toggleLayerLock} togglePin={togglePin} setCardStatus={setCardStatus} uploadSpotRef={uploadSpotRef}
+          toggleLayerLock={toggleLayerLock} togglePin={togglePin} setCardStatus={setCardStatus} setCardDue={setCardDue} uploadSpotRef={uploadSpotRef}
         />
         <GenerationQueue
           batchCancelRef={batchCancelRef} batchGen={batchGen} batchSkipRef={batchSkipRef} queueExpanded={queueExpanded} queueNow={queueNow}
@@ -535,6 +538,19 @@ export function App() {
           setTheme={setTheme} showGuide={showGuide} showMinimap={showMinimap} showNotice={showNotice} showSearch={showSearch}
           showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} canvasBg={canvasBg} setCanvasBg={setCanvasBg} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode}
         />
+        {showKanban && (
+          <KanbanBoard
+            nodes={nodes}
+            readOnly={readOnly}
+            onClose={() => setShowKanban(false)}
+            onLocate={(node) => {
+              setShowKanban(false);
+              focusNode(node);
+            }}
+            onSetStatus={(node, status) => setCardStatus([node], status)}
+            onSetDue={(node, due) => setCardDue([node], due)}
+          />
+        )}
       </div>
       {presenting && (
         <PresentationBar

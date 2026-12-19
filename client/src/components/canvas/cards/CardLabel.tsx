@@ -6,6 +6,7 @@ import { KIND_META } from "../../../lib/kind-meta";
 import { colorOf } from "../../../lib/node-utils";
 import { colorMarkLabel } from "../../../lib/batch-edit";
 import { cardStatusOf } from "../../../lib/card-status";
+import { DUE_STATE_COLORS, dueLabel, dueState } from "../../../lib/card-due";
 import type { CanvasNode } from "../../../lib/types";
 
 export function CardLabel(props: {
@@ -56,6 +57,21 @@ export function CardLabel(props: {
           }}
         >
           {cardStatusOf(node.data)?.label}
+        </span>
+      )}
+      {dueLabel(node.data) && node.data.status !== "done" && (
+        <span
+          className="shrink-0 rounded-full px-1.5 font-semibold text-white"
+          style={{
+            background:
+              dueState(node.data) === "none"
+                ? "#8e8e93"
+                : DUE_STATE_COLORS[dueState(node.data) as keyof typeof DUE_STATE_COLORS],
+            fontSize: Math.max(9, fontSize * 0.82),
+            lineHeight: 1.5,
+          }}
+        >
+          {dueLabel(node.data)}
         </span>
       )}
     </div>

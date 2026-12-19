@@ -6,6 +6,7 @@ import { referencePayloadFor, referenceNodeFor } from "../../lib/image-tools";
 import { KIND_META } from "../../lib/kind-meta";
 import { isFavorite, isPinned, isLayerLocked } from "../../lib/node-utils";
 import { cardStatusOf, nextCardStatus, type CardStatusKey } from "../../lib/card-status";
+import { dueLabel, duePresets } from "../../lib/card-due";
 import { ContextMenuItem } from "../ui";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -58,6 +59,7 @@ export function ContextMenu(props: {
   toggleLayerLock: (node: CanvasNode) => void;
   togglePin: (targets: CanvasNode[]) => void;
   setCardStatus: (targets: CanvasNode[], status: CardStatusKey | "") => void;
+  setCardDue: (targets: CanvasNode[], due: string) => void;
   uploadSpotRef: RefObject<{ x: number; y: number; } | null>;
 }) {
   const {
@@ -67,7 +69,7 @@ export function ContextMenu(props: {
     nodeById, nodes, openImageEditor, openPngExport, pasteClipboard, pickImageFor,
     runBatchGenerate, selectedIds, selectedNodes, setConnectFromId, setContextMenu, setDataPanel,
     setPreviewId, setSelectedEdgeId, setSelectedId, setSelection, setShowStory, setVariantInstruction,
-    setVariantNodeId, showNotice, tidyLayout, toggleFavorite, toggleLayerLock, togglePin, setCardStatus,
+    setVariantNodeId, showNotice, tidyLayout, toggleFavorite, toggleLayerLock, togglePin, setCardStatus, setCardDue,
     uploadSpotRef,
   } = props;
   return (
@@ -338,6 +340,28 @@ export function ContextMenu(props: {
                           close();
                         }}
                       />
+                      <p className="px-3 pb-0.5 pt-1.5 text-xs font-medium text-[var(--dim)]">
+                        截止日期{dueLabel(targetNode.data) ? `：${dueLabel(targetNode.data)}` : ""}
+                      </p>
+                      {duePresets().map((preset) => (
+                        <ContextMenuItem
+                          key={preset.key}
+                          label={`截止：${preset.label}（${preset.due}）`}
+                          onClick={() => {
+                            setCardDue(multi ? selectedNodes : [targetNode], preset.due);
+                            close();
+                          }}
+                        />
+                      ))}
+                      {dueLabel(targetNode.data) && (
+                        <ContextMenuItem
+                          label="清除截止日期"
+                          onClick={() => {
+                            setCardDue(multi ? selectedNodes : [targetNode], "");
+                            close();
+                          }}
+                        />
+                      )}
                       <ContextMenuItem
                         label={multi ? "删除所选卡片" : "删除这张卡"}
                         hint="Del"
