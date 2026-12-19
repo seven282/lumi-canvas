@@ -6,7 +6,7 @@ import { type OverlayLayer, type ShapeStyle, blendCss, builtinStateOf, cardLayer
 
 import { KIND_META } from "../../lib/kind-meta";
 
-import { colorOf, isFavorite, isLayerLocked, isLocked, isPinned, rotationOf, summaryLines, tagsOf } from "../../lib/node-utils";
+import { isFavorite, isLayerLocked, isLocked, isPinned, rotationOf, summaryLines, tagsOf } from "../../lib/node-utils";
 
 import { type TextStyle, hexToRgba, measureTextHeight, textBgAlpha, textStyleOf } from "../../lib/text-style";
 import { tintOf } from "../../lib/tokens";
@@ -16,6 +16,8 @@ import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, 
 import { CardTopBar } from "./cards/CardTopBar";
 import { CardBody } from "./cards/CardBody";
 import { CardOverlays } from "./cards/CardOverlays";
+import { CardLabel } from "./cards/CardLabel";
+import { CardPorts } from "./cards/CardPorts";
 
 export interface NodeCardProps {
   node: CanvasNode;
@@ -336,29 +338,7 @@ export function NodeCard(props: NodeCardProps) {
           own content and get no label; UI boards keep their in-design
           headings untouched. */}
       {!isText && !isShape && (
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute bottom-full left-0 flex max-w-full items-center truncate ${
-            props.primary
-              ? "font-semibold text-[var(--text)]"
-              : "font-medium text-[var(--dim)]"
-          }`}
-          style={{
-            fontSize: Math.min(30, 12 / props.viewportK),
-            marginBottom: 6 / clamp(props.viewportK, 0.35, 2.5),
-            gap: 5 / clamp(props.viewportK, 0.35, 2.5),
-          }}
-        >
-          <span
-            className="flex shrink-0 items-center"
-            style={{
-              transform: `scale(${Math.min(30, 12 / props.viewportK) / 12})`,
-            }}
-          >
-            {meta.icon}
-          </span>
-          <span className="truncate">{node.title || meta.label}</span>
-        </div>
+        <CardLabel node={node} primary={props.primary} viewportK={props.viewportK} />
       )}
       <CardTopBar barCounter={barCounter} barFlipped={barFlipped} barRef={barRef} barShift={barShift} canGenerate={canGenerate} confirmDelete={confirmDelete} confirmDeleteGroup={confirmDeleteGroup} copyInBar={copyInBar} favorite={favorite} hasImage={hasImage} isAdapterKind={isAdapterKind} isAudio={isAudio} isFrame={isFrame} isLottie={isLottie} isShape={isShape} isText={isText} isUi={isUi} layerLocked={layerLocked} lockedCard={lockedCard} moreOpen={moreOpen} moreRef={moreRef} node={node} props={props} setConfirmDelete={setConfirmDelete} setConfirmDeleteGroup={setConfirmDeleteGroup} setMoreOpen={setMoreOpen} setShapeMenu={setShapeMenu} setTextMenu={setTextMenu} shapeMenu={shapeMenu} shapeStyle={shapeStyle} showBar={showBar} textMenu={textMenu} textStyle={textStyle} />
       <div
@@ -425,45 +405,8 @@ export function NodeCard(props: NodeCardProps) {
         <CardOverlays cardLayers={cardLayers} isFrame={isFrame} isShape={isShape} layerLocked={layerLocked} node={node} overlayDrag={overlayDrag} overlayDragRef={overlayDragRef} props={props} setOverlayDrag={setOverlayDrag} strokeLayer={strokeLayer} strokeState={strokeState} zOf={zOf} />
       </div>
 
-      {/* Connection ports: hidden until hover / selection / connecting */}
       {!props.readOnly && !isFrame && !isText && !isShape && (
-      <>
-      <span
-        aria-hidden="true"
-        className={`port ${props.connectTarget ? "port-target port-visible" : ""} ${props.selected ? "port-visible" : ""} absolute top-1/2 z-10 h-3 w-3 rounded-full border-2 bg-[var(--surface)]`}
-        style={{
-          left: 0,
-          borderColor: props.connectTarget ? "var(--accent)" : colorOf(node),
-          transform: `translate(-50%, -50%) scale(${props.connectTarget ? 1.5 : 1})`,
-        }}
-      />
-      {hovered || props.selected || props.connectSource ? (
-        <button
-          type="button"
-          aria-label={`从「${node.title || meta.label}」拉出连线`}
-          title="拉出连线"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={props.onConnect}
-          className={`port no-press port-visible ${props.connectSource ? "port-source" : ""} absolute top-1/2 z-10 h-3.5 w-3.5 rounded-full border-2 bg-[var(--surface)]`}
-          style={{
-            right: 0,
-            borderColor: props.connectSource ? "var(--accent)" : colorOf(node),
-            transform: `translate(50%, -50%) scale(${props.connectSource ? 1.4 : 1})`,
-            minHeight: 0,
-          }}
-        />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="port absolute top-1/2 z-10 h-3.5 w-3.5 rounded-full border-2 bg-[var(--surface)]"
-          style={{
-            right: 0,
-            borderColor: colorOf(node),
-            transform: "translate(50%, -50%)",
-          }}
-        />
-      )}
-      </>
+        <CardPorts node={node} hovered={hovered} selected={props.selected} connectSource={props.connectSource} connectTarget={props.connectTarget} onConnect={props.onConnect} />
       )}
     </div>
   );

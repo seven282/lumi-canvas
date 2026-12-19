@@ -23,7 +23,7 @@ export function CanvasDialogs(props: {
   angleNodeId: number | null;
   autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastKey: string; };
   batchDialog: BatchDialogMode | null;
-  batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
+  batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; color?: "orange" | "lime" | "blue" | "rose" | "violet" | "sand" | "teal" | "indigo" | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
   boardOpenMs: number | null;
   centerWorld: () => { x: number; y: number; };
   copyNodePack: (node: CanvasNode) => Promise<void>;
@@ -198,8 +198,9 @@ export function CanvasDialogs(props: {
             onClose={() => setBatchDialog(null)}
             onApply={(updates) => {
               batchUpdateNodes.mutate({ updates });
-              showNotice(batchDialog === "rename" ? `已重命名 ${updates.length} 张卡` : batchDialog === "collection" ? `已把 ${updates.length} 张卡加入收藏夹` : `已更新 ${updates.length} 张卡的标签`);
-              logClient(batchDialog === "rename" ? "批量重命名" : batchDialog === "collection" ? "加入收藏夹" : "批量打标签", `${updates.length} 张卡`);
+              const label = batchDialog === "rename" ? "批量重命名" : batchDialog === "collection" ? "加入收藏夹" : batchDialog === "color" ? "颜色标记" : batchDialog === "resize" ? "尺寸批量调整" : "批量打标签";
+              showNotice(batchDialog === "rename" ? `已重命名 ${updates.length} 张卡` : batchDialog === "collection" ? `已把 ${updates.length} 张卡加入收藏夹` : batchDialog === "color" ? `已给 ${updates.length} 张卡打颜色标记，看卡片标题前的色点` : batchDialog === "resize" ? `已调整 ${updates.length} 张卡的尺寸` : `已更新 ${updates.length} 张卡的标签`);
+              logClient(label, `${updates.length} 张卡`);
             }}
           />
         )}
