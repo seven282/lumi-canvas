@@ -70,6 +70,7 @@ export function TopBar(props: {
   onStartPresentation: () => void;
   onOpenKanban: () => void;
   onOpenCalendar: () => void;
+  onOpenGantt: () => void;
   setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
   setSelectedId: (id: number | null) => void;
   setShowAssets: Dispatch<SetStateAction<boolean>>;
@@ -113,7 +114,7 @@ export function TopBar(props: {
     invalidateBoard, isOnline, mutating, nodes, numberShots, offlineQueue,
     openError, openPngExport, pastRef, perfNow, readOnly, readOnlyManual,
     redo, runBatchGenerate, selectedUiFrame, setBoardId, setConnectFromId, setContextMenu,
-    setDataPanel, setGuideStep, setReadOnly, onStartPresentation, onOpenKanban, onOpenCalendar, setSelectedEdgeId, setSelectedId, setShowAssets,
+    setDataPanel, setGuideStep, setReadOnly, onStartPresentation, onOpenKanban, onOpenCalendar, onOpenGantt, setSelectedEdgeId, setSelectedId, setShowAssets,
     setShowBoards, setShowExportMenu, setShowExportMore, setShowGuide, setShowHelp, setShowHistory,
     setShowLayers, setShowSearch, setShowStory, setShowTidyMenu, setShowTimeline, setShowTopMore,
     setTheme, showAssets, showBoards, showExportMenu, showExportMore, showHistory,
@@ -658,6 +659,7 @@ export function TopBar(props: {
                   onStartPresentation={onStartPresentation}
                   onOpenKanban={onOpenKanban}
                   onOpenCalendar={onOpenCalendar}
+                  onOpenGantt={onOpenGantt}
                 />
                 <MenuItem
                   type="button"

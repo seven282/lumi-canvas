@@ -14,6 +14,7 @@ import {
   toggleArchivedBoard,
 } from "../../lib/board-archive";
 import { readArchivedBoards, writeArchivedBoards } from "../../lib/prefs";
+import { PROJECT_TEMPLATES, type ProjectTemplateKey } from "../../lib/project-templates";
 
 /** Project popup, Jimeng-style: just the project list + 新建画布.
  *  Rename is inline (pencil beside the name, or double-click it);
@@ -94,7 +95,7 @@ export function BoardMenu(props: {
   });
   const createFromTemplate = useMutation({
     mutationFn: (args: {
-      template: "short-drama" | "sticker-pack" | "character-ip";
+      template: ProjectTemplateKey;
       name: string;
     }) => api.createBoardFromTemplate(args),
     onSuccess: ({ id, nodeCount }, args) => {
@@ -390,17 +391,11 @@ export function BoardMenu(props: {
             从模板新建
           </p>
           <div className="grid grid-cols-3 gap-1.5">
-            {(
-              [
-                ["short-drama", "短剧项目"],
-                ["sticker-pack", "IP 表情包"],
-                ["character-ip", "人物 IP"],
-              ] as const
-            ).map(([template, label]) => (
+            {PROJECT_TEMPLATES.map(({ key: template, label, desc, cardCount }) => (
               <button
                 key={template}
                 type="button"
-                aria-label={`用${label}模板新建项目`}
+                aria-label={`用${label}模板新建项目：${desc}，${cardCount} 张预置卡`}
                 disabled={createFromTemplate.isPending}
                 onClick={() =>
                   createFromTemplate.mutate({
@@ -412,6 +407,9 @@ export function BoardMenu(props: {
               >
                 <span className="block text-[13px] font-medium leading-snug">
                   {label}
+                </span>
+                <span className="mt-0.5 block text-[11px] leading-snug text-[var(--dim)]">
+                  {desc} · {cardCount} 卡
                 </span>
               </button>
             ))}

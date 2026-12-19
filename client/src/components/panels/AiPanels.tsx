@@ -29,6 +29,7 @@ import { PromptScore } from "./PromptScore";
 import { PromptAbTest } from "./PromptAbTest"; // v1.3.0
 import { GenerationHistory } from "./GenerationHistory";
 import { PromptVersionCompare } from "./PromptVersionCompare";
+import { PromptTranslate } from "./PromptTranslate";
 import { GenerateReference } from "./GenerateReference";
 import { genOrientationOf } from "../../lib/gen-size";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
@@ -307,6 +308,7 @@ export function GeneratePanel(props: {
             );
           }}
         />
+        <PromptTranslate instruction={genInstruction} onReplace={setGenInstruction} showNotice={props.showNotice} />
         <PromptVersionCompare
           instruction={genInstruction} history={promptHistory}
           favorites={promptFavorites} onRestore={setGenInstruction}

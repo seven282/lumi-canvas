@@ -2,7 +2,7 @@
 // from TopBar): the three ways to look at the same cards without
 // editing them. One entry each, no duplicates elsewhere.
 import type { ReactNode } from "react";
-import { CalendarDays, Presentation, SquareKanban } from "lucide-react";
+import { CalendarDays, ChartGantt, Presentation, SquareKanban } from "lucide-react";
 import { MenuItem } from "../ui";
 
 export function TopBarViewMenu(props: {
@@ -10,6 +10,7 @@ export function TopBarViewMenu(props: {
   onStartPresentation: () => void;
   onOpenKanban: () => void;
   onOpenCalendar: () => void;
+  onOpenGantt: () => void;
 }) {
   const item = (
     label: string,
@@ -55,6 +56,13 @@ export function TopBarViewMenu(props: {
         "截止排期",
         <CalendarDays size={17} className={iconCls} />,
         props.onOpenCalendar,
+      )}
+      {item(
+        "甘特图",
+        "甘特图：按开始和截止日期看时间条与卡片依赖",
+        "排期依赖",
+        <ChartGantt size={17} className={iconCls} />,
+        props.onOpenGantt,
       )}
     </>
   );
