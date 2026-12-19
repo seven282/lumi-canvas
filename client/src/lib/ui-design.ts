@@ -36,6 +36,9 @@ export interface UiElement {
   /** Prototype flow: canvas node id of the UI board this element jumps
    *  to when tapped in prototype preview; 0 = no jump. */
   linkNodeId: number;
+  /** Component note （组件注释）: intent / handoff remark, exported
+   *  as a code comment and design.json props.note. */
+  note: string;
 }
 export const UI_ELEMENT_STATES = ["default", "pressed", "disabled"] as const;
 export type UiElementState = (typeof UI_ELEMENT_STATES)[number];
@@ -59,6 +62,8 @@ export interface UiDesign {
   frame: { preset: string; w: number; h: number };
   theme: UiTheme;
   elements: UiElement[];
+  /** Manual walkthrough ticks （设计走查清单）, keyed by item key. */
+  checklist?: Record<string, boolean>;
 }
 
 export const FRAME_PRESETS = [
@@ -216,6 +221,7 @@ export function makeElement(partial: Partial<UiElement> & { type: UiElementType 
     icon: str(partial.icon ?? d.icon ?? "", 24),
     state: partial.state === "pressed" || partial.state === "disabled" ? partial.state : "default",
     linkNodeId: Math.max(0, Math.round(clampNum(partial.linkNodeId, 0, 0, 100000000))),
+    note: str(partial.note, 300),
   };
 }
 
@@ -311,12 +317,18 @@ export function parseDesign(raw: string | undefined, fallbackPreset = "phone"): 
         }
         return [el];
       });
+    const checklistRaw = (o.checklist ?? {}) as Record<string, unknown>;
+    const checklist: Record<string, boolean> = {};
+    for (const [k, v] of Object.entries(checklistRaw).slice(0, 32)) {
+      if (v === true && /^[a-z-]{1,32}$/.test(k)) checklist[k] = true;
+    }
     return {
       version: 1,
       name: str(o.name, 60) || "UI 设计",
       frame: { preset: preset?.key ?? "custom", w, h },
       theme,
       elements,
+      ...(Object.keys(checklist).length ? { checklist } : {}),
     };
   } catch {
     return defaultDesign(fallbackPreset);
@@ -360,6 +372,7 @@ export function toSkillDesignJson(design: UiDesign): string {
         checked: e.checked,
         ...(e.state !== "default" ? { state: e.state } : {}),
         ...(e.linkNodeId > 0 ? { prototypeTargetNodeId: e.linkNodeId } : {}),
+        ...(e.note ? { note: e.note } : {}),
       },
     };
   }

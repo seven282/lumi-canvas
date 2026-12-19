@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 61 个 action，按域拆分：
+共 57 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -35,7 +35,7 @@
 | `createEdge` | 在两张卡片之间连一条线（例如人物 → 镜头）。 |
 | `deleteEdge` | 删除一条连线。 |
 | `updateEdgeLabel` | 修改一条连线的标签文字（说明引用关系）。 |
-| `batchUpdateNodes` | 批量更新多张卡片的位置/大小/层级/字段（框选拖动、对齐、图层排序、时间线调序）。 |
+| `batchUpdateNodes` | 批量更新多张卡片的位置/大小/层级/字段/颜色标记（框选拖动、对齐、图层排序、时间线调序、颜色标记、尺寸批量调整）。 |
 | `deleteNodes` | 批量删除多张卡片和它们身上的连线；先进回收站，可恢复。 |
 | `cloneNodes` | 把一组卡片（含组内连线和图片引用）复制到画布上，带偏移落位（复制粘贴/批量复制）。 |
 
@@ -71,10 +71,6 @@
 | `createBoardFromTemplate` | 用项目模板新建项目：短剧项目 / IP 表情包 / 人物 IP，预置卡片结构与连线。 |
 | `listLibrary` | 跨项目资产库：列出所有项目里的人物/参考图/提示词/镜头等资产，可按分类和关键词找，拖入或放入当前画布复用。 |
 | `insertFromLibrary` | 把资产库里的一张卡复制到当前画布（图片引用同一份），原项目里的卡不受影响。 |
-| `listBookmarks` | 列出这个项目保存的书签视角（常用区域一键跳回）。 |
-| `createBookmark` | 把当前画布视角存为书签，之后一键跳回这块区域。 |
-| `renameBookmark` | 给已保存的书签视角改名（画布书签命名，v1.2.4）。 |
-| `deleteBookmark` | 删除一个书签视角。 |
 
 ## AI 助手（`server/src/actions/ai.ts`）
 

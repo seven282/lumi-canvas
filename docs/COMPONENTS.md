@@ -245,3 +245,19 @@ hooks 不再内联重复声明同一形状。
   `lib/asset-compare.ts`（重复分类/版本对比）、
   `lib/ui-glyphs.ts`（图标库/间距标尺）、
   `lib/video-rhythm.ts`（节奏分析/导出预检）。
+
+## 工具归档与再拆分（v1.2.5）
+
+- NodeCard 再拆：`cards/CardLabel.tsx`（标题+颜色标记色点）、
+  `cards/CardPorts.tsx`（连线端口）；生成面板的模板变量与
+  风格/构图预设折叠拆 `panels/GenerateExtras.tsx`，设计
+  走查面板拆 `panels/UiChecklist.tsx`。
+- 服务端按域再细：书签视角动作独立为
+  `server/src/actions/bookmarks.ts`，`library.ts` 只留
+  模板与资产库。
+- 工具函数归档（纯逻辑一域一文件，core 只转发）：
+  `lib/batch-edit.ts`（批量重命名/颜色/尺寸）、
+  `lib/prompt-template.ts`（模板变量/构图预设）、
+  `lib/watermark.ts`（水印几何/绘制）、
+  `lib/ui-checklist.ts`（走查清单）、
+  `lib/music-suggest.ts`（配乐建议/分镜包清单）。

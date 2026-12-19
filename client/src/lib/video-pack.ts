@@ -1,0 +1,103 @@
+// One-click video pack for a shot （单镜视频包， v1.2.5 split from
+// useExports): generate missing first/last frames (with subject
+// reference), then ZIP prompt, negative prompt, frames and linked
+// subject references.
+import { api } from "../api";
+import { hasCardImage, makeZipBlob, sanitizeFileBase, type ZipEntry } from "../lib/core";
+import { referenceNodeFor, referencePayloadFor } from "../lib/image-tools";
+import { shotVideoPrompt } from "../lib/prompt-pack";
+import { saveBlob, saveNoticeText } from "../lib/save-file";
+import type { CanvasEdge, CanvasNode } from "../lib/types";
+import { videoModelOf } from "../lib/video";
+
+export async function exportVideoPackFile(args: {
+  shot: CanvasNode;
+  nodes: CanvasNode[];
+  edges: CanvasEdge[];
+  exportBusy: string | null;
+  invalidateBoard: () => void;
+  logClient: (action: string, detail: string) => void;
+  showNotice: (text: string) => void;
+}): Promise<void> {
+  const { shot } = args;
+  if (args.exportBusy) { args.showNotice("正在导出，等一下再点"); return; }
+  const byId = new Map(args.nodes.map((n) => [n.id, n]));
+  const frameNode = (raw: string | undefined) => {
+    const id = Number(raw);
+    const n = Number.isFinite(id) && id > 0 ? byId.get(id) : undefined;
+    return n && hasCardImage(n) ? n : null;
+  };
+  let first = frameNode(shot.data.firstFrameId);
+  let last = frameNode(shot.data.lastFrameId);
+  const dataPatch: Record<string, string> = {};
+  try {
+    const reference = await referencePayloadFor(referenceNodeFor(shot, args.nodes, args.edges));
+    if (!first) {
+      args.showNotice("正在生成首帧（带参考图）…");
+      const r = await api.generateFromCard({
+        sourceNodeId: shot.id,
+        instruction: "opening frame of this shot, the exact first moment, establish the scene and character position",
+        orientation: "landscape",
+        reference,
+        titleOverride: `${shot.title || "镜头"} · 首帧`,
+      });
+      first = r.node;
+      dataPatch.firstFrameId = String(r.node.id);
+    }
+    if (!last) {
+      args.showNotice("正在生成尾帧（带参考图）…");
+      const r = await api.generateFromCard({
+        sourceNodeId: shot.id,
+        instruction: "closing frame of this shot, the exact final moment after the action completes",
+        orientation: "landscape",
+        reference,
+        titleOverride: `${shot.title || "镜头"} · 尾帧`,
+      });
+      last = r.node;
+      dataPatch.lastFrameId = String(r.node.id);
+    }
+    if (Object.keys(dataPatch).length > 0) {
+      await api.updateNode({ id: shot.id, data: { ...shot.data, ...dataPatch } });
+      args.invalidateBoard();
+    }
+  } catch (e) {
+    args.showNotice(e instanceof Error ? `首尾帧生成失败：${e.message}` : "首尾帧生成失败，仍打包已有内容");
+  }
+  const linked = args.nodes.filter((n) => (n.kind === "subject" || n.kind === "character") && args.edges.some((e) => (e.fromId === shot.id && e.toId === n.id) || (e.toId === shot.id && e.fromId === n.id)));
+  const promptText = shotVideoPrompt(shot, linked, [], { first: first?.title, last: last?.title });
+  const enc = new TextEncoder();
+  const entries: ZipEntry[] = [
+    { name: "视频提示词.txt", data: enc.encode(`${promptText}\n`) },
+    { name: "负面提示词.txt", data: enc.encode(`${shot.data.negative ?? ""}\n`) },
+    { name: "分镜说明.md", data: enc.encode([
+      `# ${shot.title || "镜头"} 视频包`, "",
+      `- 景别：${shot.data.shotSize ?? ""}`, `- 机位：${shot.data.angle ?? ""}`, `- 场景：${shot.data.scene ?? ""}`,
+      `- 动作：${shot.data.action ?? ""}`, `- 运镜：${shot.data.camera ?? ""}`, `- 焦段：${shot.data.lens ?? ""}`,
+      `- 光线：${shot.data.lighting ?? ""}`, `- 节拍：${shot.data.beats ?? ""}`,
+      `- 台词：${shot.data.dialogue ?? ""}`, `- 时长：${shot.data.duration ?? ""}`,
+      `- 音效/配乐：${shot.data.sound ?? ""}`, `- 转场：${shot.data.transition ?? ""}`,
+      `- 目标模型：${videoModelOf(shot.data.model).label}`, `- 质检结论：${shot.data.qcVerdict || "未检"}`,
+      `- 出场主体：${linked.map((c) => c.title || "未命名").join("、") || "无"}`,
+      "", "用法：图生视频工具选首帧图为起始帧、尾帧图为结束帧，粘贴《视频提示词.txt》，负面词填《负面提示词.txt》。",
+    ].join("\n")) },
+  ];
+  const addImage = async (node: CanvasNode | null, name: string) => {
+    if (!node?.imageUrl) return;
+    try {
+      const res = await fetch(node.imageUrl);
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const ext = blob.type.includes("jpeg") ? "jpg" : blob.type.includes("webp") ? "webp" : "png";
+      entries.push({ name: `${name}.${ext}`, data: new Uint8Array(await blob.arrayBuffer()) });
+    } catch { /* frame image unavailable: prompt still packs */ }
+  };
+  await addImage(first, "首帧");
+  await addImage(last, "尾帧");
+  for (const c of linked) {
+    if (hasCardImage(c)) await addImage(c, `参考图-${sanitizeFileBase(c.title || "主体", "主体")}`);
+  }
+  const filename = `${sanitizeFileBase(shot.title || "镜头", "镜头")}-视频包.zip`;
+  const result = await saveBlob(makeZipBlob(entries), filename);
+  args.logClient("导出视频包", `${shot.title || "镜头"} · ${entries.length} 个文件`);
+  args.showNotice(saveNoticeText(result, "提示词、首尾帧和参考图都在 ZIP 里"));
+}

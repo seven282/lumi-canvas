@@ -275,7 +275,7 @@ export function exportHtml(design: UiDesign): string {
     const extra = e.type === "tabs" ? "\n      display: flex; align-items: center; gap: 20px;"
       : e.type === "checkbox" ? "\n      display: flex; align-items: center; gap: 8px; cursor: pointer;"
       : "";
-    return `    /* ${e.type} · ${commentSafeText(e.name)} */\n    .el-${i + 1} {\n${decls}${extra}\n    }`;
+    return `    /* ${e.type} · ${commentSafeText(e.name)}${e.note ? ` — ${commentSafeText(e.note)}` : ""} */\n    .el-${i + 1} {\n${decls}${extra}\n    }`;
   }).join("\n");
   const els = visible.map((e, i) => elementHtml(design, e, `el-${i + 1}`)).join("\n");
   const hasLottie = visible.some((e) => e.type === "lottie");
@@ -507,7 +507,7 @@ function LottiePlayer({ src }: { src: string }) {
     if (e.type === "checkbox") { style.display = "flex"; style.alignItems = "center"; style.gap = "8px"; }
     const styleJs = Object.entries(style).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ");
     const tag = semanticTag(e);
-    const comment = `      {/* ${e.type} · ${commentSafeText(e.name)} */}`;
+    const comment = `      {/* ${e.type} · ${commentSafeText(e.name)}${e.note ? ` — ${commentSafeText(e.note)}` : ""} */}`;
     const stateJsx = `${e.state !== "default" ? ` data-state="${e.state}"` : ""}${e.linkNodeId > 0 ? ` data-prototype-target={${e.linkNodeId}}` : ""}`;
     if (tag === "input") {
       return `${comment}\n      <input className="absolute" style={{ ${styleJs} }} type="text" placeholder=${JSON.stringify(e.text)} aria-label=${JSON.stringify(e.name)}${stateJsx}${e.state === "disabled" ? " disabled" : ""} />`;

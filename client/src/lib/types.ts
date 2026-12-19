@@ -33,8 +33,8 @@ export interface FieldDef {
  *  contract (v1.2.3 type centralisation). */
 export type GenOrientation = "portrait" | "square" | "landscape";
 
-/** Batch-edit dialog modes （批量重命名 / 打标签 / 加入收藏夹）. */
-export type BatchDialogMode = "rename" | "tags" | "collection";
+/** Batch-edit dialog modes （批量重命名 / 打标签 / 收藏夹 / 颜色标记 / 尺寸）. */
+export type BatchDialogMode = "rename" | "tags" | "collection" | "color" | "resize";
 
 /** One live gap measurement drawn beside a dragging card. */
 export interface SnapMeasure {

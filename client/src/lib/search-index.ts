@@ -10,6 +10,8 @@ export interface SearchIndexEntry {
   id: number;
   title: string;
   tags: string;
+  /** Canonical card kind for type:/类型: filters ("" when unknown). */
+  kind: string;
   kindLabel: string;
   fields: string;
   snippetSource: string;
@@ -19,6 +21,7 @@ export function buildSearchIndex(
     id: number;
     title: string;
     tags: string;
+    kind?: string;
     kindLabel: string;
     fieldValues: string[];
   }[],
@@ -27,6 +30,7 @@ export function buildSearchIndex(
     id: item.id,
     title: item.title.toLowerCase(),
     tags: item.tags.toLowerCase(),
+    kind: (item.kind ?? "").toLowerCase(),
     kindLabel: item.kindLabel.toLowerCase(),
     fields: item.fieldValues.join("\n").toLowerCase(),
     snippetSource: item.fieldValues.find((v) => v.trim()) ?? "",
@@ -49,15 +53,47 @@ export function splitSearchTerms(rawQuery: string): string[] {
  *  phrase, Chinese curly quotes “…” work too). Lone `#` / `-` tokens
  *  and empty quotes are ignored; an unclosed quote degrades to plain
  *  terms with the quote dropped, so search never breaks mid-typing.
- *  This is the one parser shared by global search (Ctrl+K) and the
- *  asset-list search. */
+ *  `type:shot` / `类型:镜头` filters by card kind (Chinese labels
+ *  and aliases resolve; unknown types degrade to plain keywords,
+ *  empty `type:` is ignored) and combines with the rest, e.g.
+ *  `类型:镜头 #夜景 -"特写"`. This is the one parser shared by
+ *  global search (Ctrl+K), the card list and the asset library. */
 export interface ParsedSearchQuery {
   include: string[];
   tags: string[];
   exclude: string[];
+  /** Canonical kinds from type:/类型: filters (v1.2.6). Multiple
+   *  type tokens union: type:shot type:audio = either kind. */
+  kinds: string[];
+}
+
+/** type:/类型: value -> canonical card kind. Keys are the real kind
+ *  ids plus their Chinese labels and common aliases （文本=文字卡）;
+ *  anything else is not a kind and degrades to a plain keyword. */
+export const SEARCH_KIND_ALIASES: Record<string, string> = {
+  text: "text", "文字": "text", "文本": "text",
+  character: "character", "人物": "character", "角色": "character",
+  image: "image", "参考图": "image", "图片": "image", "图像": "image",
+  prompt: "prompt", "提示词": "prompt",
+  shot: "shot", "镜头": "shot", "分镜": "shot",
+  note: "note", "便签": "note", "笔记": "note",
+  ipadapter: "ipadapter", "ip-adapter": "ipadapter",
+  instantid: "instantid", "instant-id": "instantid",
+  comment: "comment", "批注": "comment", "评论": "comment",
+  shape: "shape", "图形": "shape", "形状": "shape",
+  audio: "audio", "音频": "audio", "声音": "audio",
+  subject: "subject", "主体": "subject",
+  ui: "ui", "ui设计": "ui", "界面": "ui",
+  lottie: "lottie", "动画": "lottie",
+  frame: "frame", "分组框": "frame", "分组": "frame",
+};
+
+/** Resolve a type:/类型: value to a canonical kind, or null. */
+export function searchKindOf(value: string): string | null {
+  return SEARCH_KIND_ALIASES[value.trim().toLowerCase()] ?? null;
 }
 export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
-  const parsed: ParsedSearchQuery = { include: [], tags: [], exclude: [] };
+  const parsed: ParsedSearchQuery = { include: [], tags: [], exclude: [], kinds: [] };
   const s = rawQuery.toLowerCase();
   const push = (prefix: string, term: string) => {
     const clean = term.replace(/\s+/g, " ").trim();
@@ -96,13 +132,26 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
     // Stray quote characters inside a plain token are dropped; a lone
     // `#` / `-` (no term attached) is ignored, as before.
     const token = s.slice(i, j).replace(/["“”]/g, "");
-    if (token !== "#" && token !== "-") push(prefix, token);
+    const typeMatch = !prefix ? /^(?:type|类型)[:：](.*)$/.exec(token) : null;
+    if (typeMatch) {
+      const value = (typeMatch[1] ?? "").trim();
+      const kind = value ? searchKindOf(value) : null;
+      if (kind) {
+        if (!parsed.kinds.includes(kind)) parsed.kinds.push(kind);
+      } else if (value) {
+        // Unknown type degrades to a plain keyword search for the
+        // whole token — never an error, never an empty result set
+        // just because the filter was unrecognised. Empty type:
+        // is ignored entirely.
+        push("", token);
+      }
+    } else if (token !== "#" && token !== "-") push(prefix, token);
     i = j;
   }
   // Cap total terms so a pasted paragraph can't turn one keystroke
   // into hundreds of scans (same cap as splitSearchTerms).
   let budget = 8;
-  for (const bucket of [parsed.include, parsed.tags, parsed.exclude]) {
+  for (const bucket of [parsed.include, parsed.tags, parsed.exclude, parsed.kinds]) {
     bucket.splice(Math.max(0, budget));
     budget -= bucket.length;
   }
@@ -119,9 +168,15 @@ export function matchesAllTerms(
   haystack: string,
   rawQuery: string,
   tagsText?: string,
+  kind?: string,
 ): boolean {
-  const { include, tags, exclude } = parseSearchQuery(rawQuery);
-  if (include.length + tags.length + exclude.length === 0) return true;
+  const { include, tags, exclude, kinds } = parseSearchQuery(rawQuery);
+  if (include.length + tags.length + exclude.length + kinds.length === 0)
+    return true;
+  // A type filter only matches items of that kind; items with no
+  // kind (projects) never match a type-filtered query.
+  if (kinds.length > 0 && (!kind || !kinds.includes(kind.toLowerCase())))
+    return false;
   const text = haystack.toLowerCase();
   const tagText = (tagsText ?? haystack).toLowerCase();
   return (
@@ -135,10 +190,12 @@ export function searchIndexQuery(
   rawQuery: string,
   limit = 12,
 ): { id: number; score: number; snippet: string }[] {
-  const { include: terms, tags, exclude } = parseSearchQuery(rawQuery);
-  if (terms.length + tags.length + exclude.length === 0) return [];
+  const { include: terms, tags, exclude, kinds } = parseSearchQuery(rawQuery);
+  if (terms.length + tags.length + exclude.length + kinds.length === 0)
+    return [];
   const hits: { id: number; score: number; snippet: string }[] = [];
   for (const entry of index) {
+    if (kinds.length > 0 && !kinds.includes(entry.kind)) continue;
     // `#tag` terms must hit the tags field itself, not just any text;
     // `-term` drops the card if the term appears anywhere on it.
     if (!tags.every((term) => entry.tags.includes(term))) continue;
