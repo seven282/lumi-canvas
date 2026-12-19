@@ -10,6 +10,8 @@ import { ArrowUp, Bot, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 import { AiChatResult, type AiChatResultData } from "./AiChatResult";
+import { ChatTemplateLibrary } from "./ChatTemplateLibrary";
+import { chatTemplateContextOf } from "../../lib/chat-templates";
 
 /** 与 AI 对话 (Jimeng-style composer): a floating input box at the
  *  bottom-right. Whatever picture(s) are selected on the canvas ride
@@ -19,9 +21,11 @@ import { AiChatResult, type AiChatResultData } from "./AiChatResult";
  *  main chat together; Muse edits there and puts the result back as
  *  a new card. Chips come off with their ×, changing the selection
  *  updates them live, multi-select carries several, and with nothing
- *  selected it is a plain message to the main chat. The AI-assistant
- *  quick tags （改提示词 / 想台词 / 拆镜头） live here too when one
- *  card is selected; their results write back on tap. */
+ *  selected it is a plain message to the main chat. The template
+ *  library (v1.4.1) sits under the input, grouped by the referenced
+ *  card's kind with favourites/recents; picking fills the input.
+ *  The AI-assistant quick tags （改提示词 / 想台词 / 拆镜头） live
+ *  here too when one card is selected; results write back on tap. */
 export function AiChatComposer(props: {
   leaving: boolean;
   boardId: number | null;
@@ -449,41 +453,31 @@ export function AiChatComposer(props: {
         <p className="mt-1.5 px-3 text-[13px] text-[var(--danger)]">{error}</p>
       )}
 
-      {(activeRefs.length > 0 || (aiNode && !props.readOnly)) && (
+      {/* Template library (v1.4.1): grouped by the referenced
+          card's kind, favourites/recents first; picking fills the
+          input for editing before send. */}
+      <ChatTemplateLibrary
+        context={chatTemplateContextOf(
+          aiNode?.kind ?? null,
+          activeRefs.length > 0,
+        )}
+        onPick={fillInput}
+      />
+
+      {aiNode && !props.readOnly && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
-          {activeRefs.length > 0 &&
-            (
+          {(
+            [
               [
-                ["换表情", "换一个表情，其他不变"],
-                ["加字幕", "加字幕："],
-                ["换背景", "换个背景"],
-                ["抠干净", "去掉白边，抠干净"],
-              ] as const
-            ).map(([label, q]) => (
-              <button
-                key={q}
-                type="button"
-                aria-label={`填入要求：${q}`}
-                onClick={() => fillInput(q)}
-                className={chipBtn}
-              >
-                {label}
-              </button>
-            ))}
-          {aiNode &&
-            !props.readOnly &&
-            (
-              [
-                [
-                  "rewrite-prompt",
-                  aiNode.kind === "note" || aiNode.kind === "comment"
-                    ? "改写文字"
-                    : "改提示词",
-                ],
-                ["dialogue", "想台词"],
-                ["split-shots", "拆镜头"],
-              ] as const
-            ).map(([mode, label]) => (
+                "rewrite-prompt",
+                aiNode.kind === "note" || aiNode.kind === "comment"
+                  ? "改写文字"
+                  : "改提示词",
+              ],
+              ["dialogue", "想台词"],
+              ["split-shots", "拆镜头"],
+            ] as const
+          ).map(([mode, label]) => (
               <button
                 key={mode}
                 type="button"

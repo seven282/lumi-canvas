@@ -76,7 +76,7 @@ const RATCHETS = [
   ["client/src/components/canvas/NodeCard.tsx", 470],
   ["client/src/components/panels/Inspector.tsx", 560],
   ["client/src/components/panels/AiPanels.tsx", 545], // v1.3.1 GenerationHistory split
-  ["client/src/components/panels/AiChatComposer.tsx", 525],
+  ["client/src/components/panels/AiChatComposer.tsx", 515],
   ["client/src/components/panels/UiDesign.tsx", 600], // v1.3.9 left-panel split
   ["client/src/components/panels/UiPreview.tsx", 220],
   ["client/src/components/panels/UiGenerate.tsx", 280],
@@ -274,6 +274,9 @@ const RATCHETS = [
   ["server/src/actions/ai-ui.ts", 240],
   ["server/src/generation-stats.ts", 90],
   ["client/src/hooks/useCanvasPointerAux.ts", 285],
+  // v1.4.1 chat template library: catalogue + panel module ratcheted.
+  ["client/src/lib/chat-templates.ts", 200],
+  ["client/src/components/panels/ChatTemplateLibrary.tsx", 190],
 ];
 // v1.4.0: the review split list is done again at the tighter cap —
 // every source file is under 600 lines (largest 599), so every

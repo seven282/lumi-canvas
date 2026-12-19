@@ -196,12 +196,12 @@ export function contrastRatio(fg: string, bg: string): number {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.4.0";
+export const APP_VERSION = "1.4.1";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "审查优化：10 个大文件拆到 700 行内、护栏收紧；参考图标注生成时自动带上，多选新增批量压缩；512 项测试全过";
+  "对话面板模板库：按引用卡类型出模板（改图/镜头/UI/提示词/通用），点选填入可改再发，收藏与最近使用存本机";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 

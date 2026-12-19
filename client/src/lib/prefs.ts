@@ -340,6 +340,63 @@ export function togglePromptFavoriteStored(instruction: string): string[] {
   return next;
 }
 
+/** Chat template library （对话模板收藏/最近， v1.4.1): template ids
+ *  only, parsed against the catalogue in chat-templates.ts. */
+import {
+parseTemplateIds,
+pushTemplateRecent,
+toggleTemplateFavorite,
+} from "./chat-templates";
+
+const CHAT_TEMPLATE_FAVORITES_KEY = "canvas-chat-template-favorites";
+const CHAT_TEMPLATE_RECENTS_KEY = "canvas-chat-template-recents";
+
+export function readChatTemplateFavorites(): string[] {
+  try {
+    return parseTemplateIds(
+      window.localStorage.getItem(CHAT_TEMPLATE_FAVORITES_KEY),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function toggleChatTemplateFavoriteStored(id: string): string[] {
+  const next = toggleTemplateFavorite(readChatTemplateFavorites(), id);
+  try {
+    window.localStorage.setItem(
+      CHAT_TEMPLATE_FAVORITES_KEY,
+      JSON.stringify(next),
+    );
+  } catch {
+    /* storage unavailable; favourite just won't persist */
+  }
+  return next;
+}
+
+export function readChatTemplateRecents(): string[] {
+  try {
+    return parseTemplateIds(
+      window.localStorage.getItem(CHAT_TEMPLATE_RECENTS_KEY),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function recordChatTemplateUse(id: string): string[] {
+  const next = pushTemplateRecent(readChatTemplateRecents(), id);
+  try {
+    window.localStorage.setItem(
+      CHAT_TEMPLATE_RECENTS_KEY,
+      JSON.stringify(next),
+    );
+  } catch {
+    /* storage unavailable; recents just won't persist */
+  }
+  return next;
+}
+
 export function readExportNaming(): ExportNamingKey {
   try {
     return exportNamingOf(window.localStorage.getItem(EXPORT_NAMING_KEY));

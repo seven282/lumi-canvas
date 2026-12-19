@@ -4,7 +4,7 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.4.0-blue)
+![版本](https://img.shields.io/badge/version-1.4.1-blue)
 ![测试](https://img.shields.io/badge/tests-524%20passing-brightgreen)
 ![覆盖率](https://img.shields.io/badge/coverage-93.02%25%20lines-brightgreen)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
@@ -39,6 +39,9 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   副本、意见拼进提示词，导出资产包同步列出
 - 生成成本统计：运行状态里按生成次数看今天/近 7 天/
   近 30 天、近 14 天趋势、方向与项目排行（不估算金额）
+- 对话模板库：「与 AI 对话」按引用卡类型出模板
+  （改图/镜头/UI/提示词/通用），点选填入输入框可改再发，
+  收藏与最近使用存本机，快捷标签优先显示
 
 ### UI 设计
 - UI 画板编辑：iOS/HIG 与 anti-slop 设计模式、走查检查与
