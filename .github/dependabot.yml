@@ -1,16 +1,36 @@
-# Dependency updates + vulnerability alerts (v1.1.0).
-# file: dependencies (Space SDK, lucide/lottie tarballs) are not on
-# npm and are skipped by Dependabot; the npm-published ones below
-# get weekly update PRs. Enable Dependabot alerts in repo settings
-# (Security tab) for CVE notifications.
+# 依赖自动更新（每周一上午，上海时间）。
+# file: 依赖（Space SDK、lucide/lottie tarball）不在 npm
+# 上，Dependabot 自动跳过；npm 上的依赖走下面的更新 PR。
+# minor/patch 合并成一个 PR 减少噪音，major 单独提 PR
+# 人工确认。漏洞告警在仓库 Settings -> Security 里开启
+# Dependabot alerts。
 version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Shanghai"
     open-pull-requests-limit: 5
+    labels: ["dependencies"]
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      npm-minor-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Shanghai"
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "ci"]
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions-all:
+        patterns: ["*"]

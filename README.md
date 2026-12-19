@@ -4,8 +4,8 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.3.6-blue)
-![测试](https://img.shields.io/badge/tests-479%20passing-brightgreen)
+![版本](https://img.shields.io/badge/version-1.3.7-blue)
+![测试](https://img.shields.io/badge/tests-487%20passing-brightgreen)
 ![覆盖率](https://img.shields.io/badge/coverage-92.41%25%20lines-brightgreen)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 
@@ -61,7 +61,7 @@ server actions + SQLite + blob 存储），不在本地起服务。
 
 ```bash
 bun scripts/check.mjs   # 全部生产门禁（版本/README 同步/lint/format/依赖/API 文档/包体积/测试/覆盖率）
-bun test tests          # 只跑测试（479 项）
+bun test tests          # 只跑测试（487 项）
 git config core.hooksPath .githooks   # 启用 pre-commit 门禁（每 clone 一次）
 ```
 
@@ -82,7 +82,7 @@ server/src/
                        generation/library/ai/ops/bookmarks，共 58 个 action）
   schema.ts            Drizzle 数据模型（见下）
   shared.ts / core.ts  校验、限流、日志脱敏与服务端纯逻辑
-tests/                 单元 + 安全 + 组件护栏测试（bun:test，30 文件）
+tests/                 单元 + 安全 + 组件护栏测试（bun:test，31 文件）
 scripts/               零依赖生产门禁（check.mjs 串联全部）
 drizzle/               数据库迁移（只向前，不改已应用迁移）
 ```
@@ -119,10 +119,12 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
   （如 1.2.9 → 1.3.0）；每轮优化同步 `VERSION`、
   `package.json`、`APP_VERSION`、`CHANGELOG.md` 与本 README
   的版本徽章和功能总览，门禁校验一致后打 `vX.Y.Z` tag。
-- **工作流**：本地门禁 + pre-commit 为权威检查；
-  `.github/workflows/` 下有 CI/Release 工作流与 Dependabot
-  配置，因 GitHub App 无 Workflows 权限暂未推送生效，
-  仓库侧以 Dependabot 每周依赖更新为准。
+- **工作流**：CI（推送/PR 跑全门禁，只读权限）、
+  Release（打 tag 校验版本后自动发版，说明取自
+  CHANGELOG）、Dependabot（每周一依赖更新 PR）三套
+  已自动生成并由门禁护栏维护；因 GitHub App 无
+  Workflows 权限，CI/Release 需在仓库网页粘贴一次
+  生效，步骤见 [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md)。
 
 ## 文档索引
 
@@ -132,6 +134,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | 组件工程化规范（目录、组件库、令牌、护栏、拆分记录） |
 | [`docs/API.md`](docs/API.md) | API 文档（自动生成，58 个 action，勿手改） |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | 运维手册（日常检查、故障、发布与回滚） |
+| [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md) | GitHub 工作流（CI/Release/Dependabot 与粘贴生效步骤） |
 | [`CHANGELOG.md`](CHANGELOG.md) | 变更记录（每版功能、拆分与门禁实测） |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 分支、测试、版本与发布约定 |
 | [`SECURITY.md`](SECURITY.md) | 安全策略与已有防护 |

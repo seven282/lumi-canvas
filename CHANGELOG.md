@@ -4,6 +4,43 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.3.7] - 2026-12-19
+
+### 工程优化：自动生成 GitHub 工作流（按方案执行）
+- CI 工作流 `.github/workflows/ci.yml`：推送 `main` /
+  提 PR / 手动触发，跑与本地、pre-commit 完全同一套
+  `bun scripts/check.mjs` 全门禁（版本/lint/format/
+  依赖/工作流护栏/API 文档/包体积/测试/覆盖率）；
+  只读权限、同分支新推送取消旧运行、15 分钟超时、
+  Bun 固定 1.3.10（与 packageManager 对齐，不用
+  latest 漂移）、结果摘要写入 Actions summary。
+- Release 工作流 `.github/workflows/release.yml`：打
+  `vX.Y.Z` tag 触发，先校验 tag 与 `VERSION` 一致
+  （旧版没查，打错 tag 也会发），再跑全门禁，说明取
+  CHANGELOG 本版小节，用 GitHub 自带 `gh` 发布
+  （去掉第三方 softprops action；已存在则更新说明，
+  可重跑）；发布不并发、不中途取消。
+- Dependabot `.github/dependabot.yml`：每周一 09:00
+  （上海时间）npm + GitHub Actions 依赖更新，
+  minor/patch 合并成一个 PR 降噪、major 单独人工
+  确认，带标签与提交前缀。
+- 自动维护落地：新增 `scripts/check-workflows.mjs`
+  护栏并入全门禁（触发/权限/并发/固定版本/tag 校验/
+  禁 pull_request_target 等不变量），之后每轮优化
+  改坏工作流门禁直接红；`docs/WORKFLOWS.md` 写清
+  三套工作流与生效步骤。
+- 生效方式如实标注：GitHub App 无 Workflows 权限，
+  CI/Release 两个文件需在仓库网页各粘贴一次才生效
+  （Dependabot 随源码同步自动推送）；未粘贴前本地
+  门禁 + pre-commit 仍为权威检查。
+- 顺带修复版本门禁与运行时冲突：`package.json` 的
+  version 会被 Space 运行时构建时改写剥离，导致本地
+  `check-version` 必红；现改为存在时必须一致、缺失
+  时以 VERSION/APP_VERSION/CHANGELOG/README 四处为准。
+- 测试：新增 `tests/workflows.test.ts` 8 项（触发、
+  权限、tag 校验、Dependabot、护栏脚本实跑、粘贴
+  说明），总数 487 项全过。
+
 ## [1.3.6] - 2026-12-19
 
 ### 文档优化：README 对齐大厂开源项目（按方案执行）
