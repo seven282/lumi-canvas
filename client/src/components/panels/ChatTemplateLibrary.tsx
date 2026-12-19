@@ -8,18 +8,18 @@
 // （换表情/加字幕/换背景/抠干净） live in the catalogue now: one
 // function, one entry.
 import {
-  CHAT_TEMPLATE_CONTEXTS,
-  quickTemplates,
-  resolveTemplates,
-  templatesForContext,
-  type ChatTemplate,
-  type ChatTemplateContext,
+CHAT_TEMPLATE_CONTEXTS,
+quickTemplates,
+resolveTemplates,
+templatesForContext,
+type ChatTemplate,
+type ChatTemplateContext,
 } from "../../lib/chat-templates";
 import {
-  readChatTemplateFavorites,
-  readChatTemplateRecents,
-  recordChatTemplateUse,
-  toggleChatTemplateFavoriteStored,
+readChatTemplateFavorites,
+readChatTemplateRecents,
+recordChatTemplateUse,
+toggleChatTemplateFavoriteStored,
 } from "../../lib/prefs";
 import { LayoutTemplate, Star } from "lucide-react";
 import { useEffect, useState } from "react";

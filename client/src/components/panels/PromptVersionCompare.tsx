@@ -5,8 +5,8 @@
 import { useState } from "react";
 import { GitCompareArrows } from "lucide-react";
 import {
-  comparePromptVersions,
-  promptVersionCandidates,
+comparePromptVersions,
+promptVersionCandidates,
 } from "../../lib/prompt-versions";
 import { AdvancedFold, Chip } from "../ui";
 

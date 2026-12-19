@@ -8,8 +8,8 @@ import { Star } from "lucide-react";
 import { Chip } from "../ui";
 import { isPromptFavorite } from "../../lib/prompt-history";
 import {
-  compareGenPresets,
-  type GenPreset,
+compareGenPresets,
+type GenPreset,
 } from "../../lib/generation-presets";
 
 const short = (entry: string) =>

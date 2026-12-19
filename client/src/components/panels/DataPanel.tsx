@@ -7,13 +7,13 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, Archive, RotateCcw, ShieldCheck, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import {
-  BACKUP_REMINDER_OPTIONS,
-  backupReminder,
+BACKUP_REMINDER_OPTIONS,
+backupReminder,
 } from "../../lib/backup-reminder";
 import {
-  readBackupReminderDays,
-  readBackupSnoozeUntil,
-  writeBackupReminderDays,
+readBackupReminderDays,
+readBackupSnoozeUntil,
+writeBackupReminderDays,
 } from "../../lib/prefs";
 
 export function DataPanel(props: {

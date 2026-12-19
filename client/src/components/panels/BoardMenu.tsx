@@ -8,9 +8,9 @@ import { Archive, ArchiveRestore, Bot, Check, ChevronDown, LayoutGrid, PenLine, 
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
 import {
-  nextBoardAfterArchive,
-  partitionBoards,
-  toggleArchivedBoard,
+nextBoardAfterArchive,
+partitionBoards,
+toggleArchivedBoard,
 } from "../../lib/board-archive";
 import { readArchivedBoards, writeArchivedBoards } from "../../lib/prefs";
 import { PROJECT_TEMPLATES, type ProjectTemplateKey } from "../../lib/project-templates";

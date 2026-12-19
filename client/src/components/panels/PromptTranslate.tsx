@@ -7,11 +7,11 @@ import { useMutation } from "@tanstack/react-query";
 import { Languages } from "lucide-react";
 import { api } from "../../api";
 import {
-  TRANSLATE_TARGETS,
-  canTranslate,
-  defaultTranslateTarget,
-  translateTargetLabel,
-  type TranslateTarget,
+TRANSLATE_TARGETS,
+canTranslate,
+defaultTranslateTarget,
+translateTargetLabel,
+type TranslateTarget,
 } from "../../lib/prompt-translate";
 import { AdvancedFold, Chip, Spinner } from "../ui";
 

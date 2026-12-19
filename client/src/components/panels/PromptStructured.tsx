@@ -3,11 +3,11 @@
 // the generate panel. Editing a field rewrites the instruction
 // itself, so the input above, history and generation stay in sync.
 import {
-  PROMPT_FIELDS,
-  composeStructuredPrompt,
-  parseStructuredPrompt,
-  structuredSummary,
-  type PromptFieldKey,
+PROMPT_FIELDS,
+composeStructuredPrompt,
+parseStructuredPrompt,
+structuredSummary,
+type PromptFieldKey,
 } from "../../lib/prompt-structured";
 import { AdvancedFold } from "../ui";
 

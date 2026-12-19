@@ -57,11 +57,14 @@ export function GeneratePanel(props: {
   invalidate: () => void;
   showNotice: (t: string) => void;
   referenceNode: CanvasNode | null;
+  styleCandidates: CanvasNode[];
   onGenerateFromCard: (
     instruction: string,
     orientation: "portrait" | "square" | "landscape",
     useReference: boolean,
     seed: string,
+    styleRefNode: CanvasNode | null,
+    styleRefWeight: number,
   ) => void;
   onOpenVariants: (instruction: string) => void;
   onRunAbTest: (a: string, b: string, o: "portrait" | "square" | "landscape") => void;
@@ -79,6 +82,8 @@ export function GeneratePanel(props: {
   const [strength, setStrengthState] = useState<GenStrength>(readGenStrength);
   const setStrength = (next: GenStrength) => { setStrengthState(next); writeGenStrength(next); };
   const [useReference, setUseReference] = useState(true);
+  const [styleRefId, setStyleRefId] = useState<number | null>(null);
+  const styleRefNode = props.styleCandidates.find((n) => n.id === styleRefId) ?? null;
   const effectiveInstruction = applyGenStrength(fillTemplate(genInstruction, varValues), strength, useReference);
   const missingVars = missingTemplateVars(genInstruction, varValues);
   const [promptHistory, setPromptHistory] = useState<string[]>(readPromptHistory);
@@ -100,7 +105,7 @@ export function GeneratePanel(props: {
     setOrientation(preset.orientation);
     setSeed(preset.seed);
     setUseReference(preset.useReference);
-    if (preset.referenceWeight != null || preset.styleStrength != null) setStrength({ referenceWeight: preset.referenceWeight ?? strength.referenceWeight, styleStrength: preset.styleStrength ?? strength.styleStrength });
+    if (preset.referenceWeight != null || preset.styleStrength != null) setStrength({ ...strength, referenceWeight: preset.referenceWeight ?? strength.referenceWeight, styleStrength: preset.styleStrength ?? strength.styleStrength });
     props.showNotice(`已套用预设「${preset.name}」`);
   };
   const savePreset = () => {
@@ -352,7 +357,7 @@ export function GeneratePanel(props: {
               void props
                 .flushBefore()
                 .then(() =>
-                  props.onGenerateFromCard(effectiveInstruction.trim(), orientation, useReference, normalizeSeed(seed)),
+                  props.onGenerateFromCard(effectiveInstruction.trim(), orientation, useReference, normalizeSeed(seed), styleRefNode, strength.styleRefWeight),
                 );
             }}
             className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
@@ -439,7 +444,7 @@ export function GeneratePanel(props: {
           }
         />
         <SuffixPresetFolds instruction={genInstruction} onInstruction={setGenInstruction} />
-        <StrengthSliders strength={strength} useReference={useReference} hasReference={!!props.referenceNode?.imageUrl} onChange={setStrength} />
+        <StrengthSliders strength={strength} useReference={useReference} hasReference={!!props.referenceNode?.imageUrl} onChange={setStrength} styleCandidates={props.styleCandidates} styleRefId={styleRefId} onStyleRefChange={setStyleRefId} />
         <AdvancedFold hint={`负向词库${negativeTerms.length ? ` · 已选 ${negativeTerms.length}` : ""}`}>
           <div className="space-y-2">
             {NEGATIVE_GROUPS.map((group) => (

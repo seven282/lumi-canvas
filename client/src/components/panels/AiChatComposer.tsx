@@ -12,20 +12,14 @@ import { FIELDS } from "../../lib/fields";
 import { AiChatResult, type AiChatResultData } from "./AiChatResult";
 import { ChatTemplateLibrary } from "./ChatTemplateLibrary";
 import { chatTemplateContextOf } from "../../lib/chat-templates";
+import { useAtMention } from "../../hooks/useAtMention";
+import { MentionChips, MentionPicker } from "./MentionPicker";
 
-/** 与 AI 对话 (Jimeng-style composer): a floating input box at the
- *  bottom-right. Whatever picture(s) are selected on the canvas ride
- *  along as reference chips above the input — click a picture and it
- *  is already sensed here, no separate send step or confirm dialog.
- *  Typing + send hands the words and the referenced originals to the
- *  main chat together; Muse edits there and puts the result back as
- *  a new card. Chips come off with their ×, changing the selection
- *  updates them live, multi-select carries several, and with nothing
- *  selected it is a plain message to the main chat. The template
- *  library (v1.4.1) sits under the input, grouped by the referenced
- *  card's kind with favourites/recents; picking fills the input.
- *  The AI-assistant quick tags （改提示词 / 想台词 / 拆镜头） live
- *  here too when one card is selected; results write back on tap. */
+/** 与 AI 对话 composer: selected pictures ride along as reference
+ *  chips; typing @引用 picks any board card (subjects by @名，带主图
+ *  与辅助图）; template library (v1.4.1) under the input; AI quick
+ *  tags when one card is selected. Send hands words + referenced
+ *  originals to the main chat; results return as new cards. */
 export function AiChatComposer(props: {
   leaving: boolean;
   boardId: number | null;
@@ -33,6 +27,8 @@ export function AiChatComposer(props: {
   refs: CanvasNode[];
   /** The one selected card (any kind), or null on multi / none. */
   singleNode: CanvasNode | null;
+  /** All cards on this board, for @引用 picking. */
+  nodes: CanvasNode[];
   readOnly: boolean;
   onClose: () => void;
   flushBefore: () => Promise<boolean>;
@@ -43,9 +39,7 @@ export function AiChatComposer(props: {
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
   const [dismissedIds, setDismissedIds] = useState<number[]>([]);
-  const [sentLog, setSentLog] = useState<{ text: string; note: string }[]>(
-    [],
-  );
+  const [sentLog, setSentLog] = useState<{ text: string; note: string }[]>([]);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const single = props.singleNode;
 
@@ -76,9 +70,10 @@ export function AiChatComposer(props: {
   const activeRefs = props.refs.filter((n) => !dismissedIds.includes(n.id));
   // One selected card drives the quick tags; removing its chip (or
   // its picture reference) drops that context too.
-  const aiNode =
-    single && !dismissedIds.includes(single.id) ? single : null;
+  const aiNode = single && !dismissedIds.includes(single.id) ? single : null;
   const nodeChip = aiNode && !hasCardImage(aiNode) ? aiNode : null;
+
+  const at = useAtMention({ nodes: props.nodes, input, setInput, inputRef });
 
   const [aiResult, setAiResult] = useState<AiChatResultData | null>(null);
   const [aiCreatingShots, setAiCreatingShots] = useState(false);
@@ -91,8 +86,8 @@ export function AiChatComposer(props: {
     mutationFn: () =>
       api.sendToChat({
         boardId: props.boardId ?? 0,
-        nodeIds: activeRefs.slice(0, 12).map((n) => n.id),
-        contextNodeId: nodeChip?.id ?? null,
+        nodeIds: [...new Set([...activeRefs.map((n) => n.id), ...at.imageIds])].slice(0, 12),
+        contextNodeId: nodeChip?.id ?? at.context?.id ?? null,
         instruction: input.trim(),
       }),
     onSuccess: ({ count }) => {
@@ -104,6 +99,7 @@ export function AiChatComposer(props: {
             : "已发到主对话，去对话里看回复";
       setSentLog((prev) => [...prev, { text: input.trim(), note }].slice(-3));
       setInput("");
+      at.clear();
       setError("");
       inputRef.current?.focus();
     },
@@ -114,9 +110,7 @@ export function AiChatComposer(props: {
     input.trim().length > 0 && !send.isPending && props.boardId != null;
 
   const aiAssist = useMutation({
-    mutationFn: async (
-      mode: "rewrite-prompt" | "dialogue" | "split-shots" | "ask",
-    ) => {
+    mutationFn: async (mode: "rewrite-prompt" | "dialogue" | "split-shots" | "ask") => {
       if (!aiNode) throw new Error("先选中一张卡");
       // The assistant reads the card server-side; save first so it
       // sees what is on screen.
@@ -138,11 +132,7 @@ export function AiChatComposer(props: {
       ),
   });
 
-  const saveData = async (
-    node: CanvasNode,
-    patch: Record<string, string>,
-    notice: string,
-  ) => {
+  const saveData = async (node: CanvasNode, patch: Record<string, string>, notice: string) => {
     try {
       await props.flushBefore();
       await api.updateNode({ id: node.id, data: { ...node.data, ...patch } });
@@ -316,7 +306,7 @@ export function AiChatComposer(props: {
               ? `已引用 ${activeRefs.length} 张图`
               : nodeChip
                 ? `已引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」`
-                : "选中图片会自动带上引用"}
+                : "选中图片或输入 @引用主体"}
           </span>
         </p>
         <button
@@ -341,7 +331,7 @@ export function AiChatComposer(props: {
         showNotice={props.showNotice}
       />
 
-      {(activeRefs.length > 0 || nodeChip) && (
+      {(activeRefs.length > 0 || nodeChip || at.mentioned.length > 0) && (
         <div className="mt-2 flex flex-wrap gap-1.5 px-1">
           {activeRefs.map((n) => (
             <span
@@ -390,12 +380,21 @@ export function AiChatComposer(props: {
               </button>
             </span>
           )}
+          <MentionChips
+            mentioned={at.mentioned}
+            excludeIds={[...activeRefs.map((r) => r.id), ...(nodeChip ? [nodeChip.id] : [])]}
+            onRemove={at.remove}
+          />
           {activeRefs.length > 12 && (
             <span className="self-center text-[11px] text-[var(--dim)]">
               一次最多带 12 张
             </span>
           )}
         </div>
+      )}
+
+      {at.pickerOpen && (
+        <MentionPicker candidates={at.candidates} nodesById={at.nodesById} onPick={at.pick} />
       )}
 
       {/* Capsule input (theme-adapted): pill shell in the panel's
@@ -411,8 +410,21 @@ export function AiChatComposer(props: {
           onChange={(e) => {
             setInput(e.target.value);
             setError("");
+            at.onInputChange(e.target.value, e.target.selectionStart ?? e.target.value.length);
           }}
           onKeyDown={(e) => {
+            if (at.pickerOpen && e.key === "Escape") {
+              at.closePicker();
+              return;
+            }
+            if (at.pickerOpen && e.key === "Enter" && !e.nativeEvent.isComposing) {
+              const first = at.candidates[0];
+              if (first) {
+                e.preventDefault();
+                at.pick(first);
+                return;
+              }
+            }
             if (
               e.key === "Enter" &&
               !e.shiftKey &&
@@ -497,9 +509,3 @@ export function AiChatComposer(props: {
   );
 }
 
-/** Project popup, Jimeng-style: just the project list + 新建画布.
- *  Rename is inline (pencil beside the name, or double-click it);
- *  creating expands in place (blank / one-sentence AI / project
- *  templates). Card templates live in 更多工具 → 卡片模板 and
- *  trash / activity / backup in the top-right 更多 menu — one
- *  function, one entry. */

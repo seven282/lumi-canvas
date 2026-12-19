@@ -5,9 +5,9 @@
 // the user decides what to fix, nothing auto-deletes.
 import { Sparkles, X } from "lucide-react";
 import {
-  tagCloudFontSize,
-  type CleanupSuggestion,
-  type TagCloudEntry,
+tagCloudFontSize,
+type CleanupSuggestion,
+type TagCloudEntry,
 } from "../../lib/asset-insights";
 
 export function TagCloud(props: {
