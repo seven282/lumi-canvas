@@ -16,6 +16,7 @@ import { darkPreviewDesign, isDarkDesign } from "../../lib/ui-font";
 import { iconGroups, measureGaps, snapToStep } from "../../lib/ui-glyphs";
 
 import { UiElementView } from "./UiPreview";
+import { UiChecklistPanel } from "./UiChecklist";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -56,7 +57,7 @@ export function UiDesignEditor(props: {
   const [design, setDesign] = useState<UiDesign>(() => parseDesign(props.designJson));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [leftTab, setLeftTab] = useState<"components" | "layers">("components");
-  const [rightTab, setRightTab] = useState<"props" | "tokens" | "ai" | "export">("props");
+  const [rightTab, setRightTab] = useState<"props" | "tokens" | "ai" | "checklist" | "export">("props");
   const [mobileView, setMobileView] = useState<"canvas" | "left" | "right">("canvas");
   const [scale, setScale] = useState(0.7);
   const [breakpointKey, setBreakpointKey] = useState("frame");
@@ -330,6 +331,7 @@ export function UiDesignEditor(props: {
                   onClick={() => { setSelectedId(el.id); setMobileView("canvas"); }}>
                   {el.name}
                   <span className="ml-1.5 text-[11px] font-normal text-[var(--dim)]">{ELEMENT_LABELS[el.type]}</span>
+                  {el.note.trim() && <span className="ml-1.5 text-[11px] font-normal text-[var(--accent)]" title={el.note}>注</span>}
                 </button>
                 <button type="button" aria-label={`${el.hidden ? "显示" : "隐藏"}图层「${el.name}」`} className="shrink-0 rounded-md p-1 text-[var(--dim)]"
                   onClick={() => patchElement(el.id, { hidden: !el.hidden })}>
@@ -373,7 +375,7 @@ export function UiDesignEditor(props: {
   const rightPanel = (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex gap-1 p-2" role="tablist" aria-label="右侧面板">
-        {([["props", "属性"], ["tokens", "令牌"], ["ai", "AI"], ["export", "导出"]] as const).map(([tab, label]) => (
+        {([["props", "属性"], ["tokens", "令牌"], ["ai", "AI"], ["checklist", "走查"], ["export", "导出"]] as const).map(([tab, label]) => (
           <button key={tab} type="button" role="tab" aria-selected={rightTab === tab}
             className={`flex-1 rounded-full px-2 py-1.5 text-[13px] font-medium ${rightTab === tab ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
             onClick={() => setRightTab(tab)}>
@@ -389,6 +391,12 @@ export function UiDesignEditor(props: {
                 图层名
                 <input aria-label="图层名" className={inputCls} value={selected.name}
                   onChange={(e) => patchElement(selected.id, { name: e.target.value }, false)} />
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
+                组件注释（交接说明，导出代码带注释）
+                <textarea aria-label="组件注释" rows={2} maxLength={300} className={inputCls} value={selected.note}
+                  placeholder="如：点击进详情，禁用态文案待产品确认"
+                  onChange={(e) => patchElement(selected.id, { note: e.target.value }, false)} />
               </label>
               <div className="flex gap-2">
                 {numField("X", selected.x, (v) => patchElement(selected.id, { x: v }, false))}
@@ -813,6 +821,9 @@ export function UiDesignEditor(props: {
             ))}
             {renderFindings()}
           </div>
+        )}
+        {rightTab === "checklist" && (
+          <UiChecklistPanel design={design} readOnly={props.readOnly} onChange={commit} />
         )}
         {rightTab === "export" && (
           <div className="flex flex-col gap-2 pt-1">
