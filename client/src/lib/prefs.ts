@@ -448,3 +448,23 @@ export function writeBackupSnoozeUntil(until: number): void {
     /* storage unavailable */
   }
 }
+
+/** Card reminder snooze （卡片提醒， v1.3.1): local date key through
+ *  which the overdue/today banner stays quiet. */
+const CARD_REMINDER_SNOOZE_KEY = "canvas-card-reminder-snooze";
+
+export function readCardReminderSnooze(): string {
+  try {
+    return window.localStorage.getItem(CARD_REMINDER_SNOOZE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function writeCardReminderSnooze(dayKey: string): void {
+  try {
+    window.localStorage.setItem(CARD_REMINDER_SNOOZE_KEY, dayKey);
+  } catch {
+    /* storage unavailable */
+  }
+}
