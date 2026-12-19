@@ -80,6 +80,7 @@ export function GlobalSearch(props: {
           id: n.id,
           title: n.title || "",
           tags: tagsOf(n).join(" "),
+          kind: n.kind,
           kindLabel: KIND_META[n.kind].label,
           fieldValues: Object.entries(n.data).filter(([k]) => k !== "uiDesign" && k !== "layers").map(([, v]) => v),
         })),
@@ -197,6 +198,7 @@ export function GlobalSearch(props: {
           [item.title, item.boardName, item.category, item.tags, item.summary].join(" "),
           q,
           item.tags,
+          item.kind,
         ),
       )
       .slice(0, 8)

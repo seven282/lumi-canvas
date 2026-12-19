@@ -12,6 +12,7 @@ import { Chip, Input } from "../ui";
 import { KEYFRAME_EASINGS, KEYFRAME_STOPS, TRANSITION_PRESETS, keyframeEasingOf, parseKeyframes, resamplePeaks, SUBTITLE_SIZES, SUBTITLE_STYLES, subtitleStyleOf, toggleKeyframe, transitionPresetOf } from "../../lib/timeline-keyframes";
 import { AssetsHeader } from "./BoardMenu";
 import { analyzeShotRhythm } from "../../lib/video-rhythm";
+import { suggestMusic } from "../../lib/music-suggest";
 import { useQuery } from "@tanstack/react-query";
 import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Film, Fingerprint, Pause, Play, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -43,6 +44,8 @@ export function TimelinePanel(props: {
   onApplySubtitleStyle: (styleKey: string) => void;
   onApplySubtitleSize: (sizeKey: string) => void;
   onExportEditList: () => void;
+  onExportStoryboardBatch: () => void;
+  onApplyMusic: (targets: CanvasNode[], soundLine: string) => void;
   onAddShot: () => void;
   onClose: () => void;
 }) {
@@ -97,6 +100,14 @@ export function TimelinePanel(props: {
             </button>
             <button
               type="button"
+              aria-label="分镜批量导出 ZIP：分镜表、提示词包、说明和分镜图打包"
+              onClick={props.onExportStoryboardBatch}
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium"
+            >
+              分镜批量导出
+            </button>
+            <button
+              type="button"
               aria-label="预览播放时间线"
               onClick={props.onPreview}
               className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)]"
@@ -120,6 +131,25 @@ export function TimelinePanel(props: {
           <p aria-label="镜头节奏分析" className="px-3.5 pt-1 text-xs leading-relaxed text-[var(--dim)]">
             节奏分析：平均 {rhythm.avgSec}s · 中位 {rhythm.medianSec}s · 最长第 {rhythm.longestIndex + 1} 镜 {rhythm.longestSec}s · 最短 {rhythm.shortestSec}s — {rhythm.verdict}
           </p>
+        );
+      })()}
+      {props.shots.length > 0 && (() => {
+        const music = suggestMusic(props.shots, props.shots.map((s) => parseDurationSeconds(s.data.duration)));
+        const emptySound = props.shots.filter((s) => !(s.data.sound ?? "").trim());
+        return (
+          <div aria-label="配乐建议" className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3.5 pt-1 text-xs leading-relaxed text-[var(--dim)]">
+            <span className="min-w-0">
+              配乐建议：{music.mood} · {music.style} · {music.bpm} BPM · {music.instruments}（{music.reason}）
+            </span>
+            {!props.readOnly && emptySound.length > 0 && (
+              <button type="button"
+                aria-label={`把配乐建议写入 ${emptySound.length} 个还没填音效配乐的镜头`}
+                onClick={() => props.onApplyMusic(emptySound, music.soundLine)}
+                className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent)]">
+                写入空缺镜（{emptySound.length}）
+              </button>
+            )}
+          </div>
         );
       })()}
       {props.shots.length === 0 ? (

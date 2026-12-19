@@ -89,6 +89,7 @@ export function AssetList(props: {
           id: n.id,
           title: n.title || "",
           tags: [...tagsOf(n), ...smartTagsOf(n)].join(" "),
+          kind: n.kind,
           kindLabel: KIND_META[n.kind].label,
           fieldValues: Object.entries(n.data).filter(([k]) => k !== "uiDesign" && k !== "layers").map(([, v]) => v),
         })),
@@ -609,6 +610,7 @@ export function LibraryPanel(props: {
       [item.title, item.boardName, item.category, item.tags, item.summary].join(" "),
       query,
       item.tags,
+      item.kind,
     );
   });
   return (

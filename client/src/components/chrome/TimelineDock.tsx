@@ -13,6 +13,8 @@ export function TimelineDock(props: {
   canvasSize: { w: number; h: number; };
   edges: CanvasEdge[];
   exportEditList: () => Promise<void>;
+  exportStoryboardBatch: () => Promise<void>;
+  showNotice: (t: string) => void;
   exportSubtitles: () => Promise<void>;
   exportSubtitlesAss: () => Promise<void>;
   updateNode: { mutate: (args: { id: number; data: Record<string, string> }) => void };
@@ -32,7 +34,7 @@ export function TimelineDock(props: {
   viewport: Viewport;
 }) {
   const {
-    addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList,
+    addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList, exportStoryboardBatch, showNotice,
     exportSubtitles, exportSubtitlesAss, updateNode, batchUpdateNodes, focusNode, moveShotInTimeline, nodes, readOnly, reorderShots,
     selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
     timelinePreview, viewport,
@@ -69,6 +71,13 @@ export function TimelineDock(props: {
                 })),
               })}
             onExportEditList={() => void exportEditList()}
+            onExportStoryboardBatch={() => void exportStoryboardBatch()}
+            onApplyMusic={(targets, soundLine) => {
+              batchUpdateNodes.mutate({
+                updates: targets.map((s) => ({ id: s.id, data: { ...s.data, sound: soundLine } })),
+              });
+              showNotice(`配乐建议已写入 ${targets.length} 个镜头的音效/配乐，分镜导出会带上`);
+            }}
             onAddShot={() => addNode("shot")}
             onClose={() => setShowTimeline(false)}
           />

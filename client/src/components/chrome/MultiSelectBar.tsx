@@ -8,7 +8,7 @@ import { selectionStats } from "../../lib/selection-stats";
 import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/types";
 import { groupIdOf } from "../../lib/canvas-groups";
 import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
-import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, SquarePen, Bookmark, X } from "lucide-react";
+import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, SquarePen, Bookmark, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function MultiSelectBar(props: {
@@ -323,6 +323,12 @@ export function MultiSelectBar(props: {
                             )}
                             <MenuItem type="button" role="menuitem" aria-label="批量变体：每张所选卡生成两版不同构图光线"  onClick={() => { setShowBatchMore(false); void runBatchVariants(selectedNodes); }}>
                               <Layers2 size={15} className="shrink-0" /> 批量变体（每张 2 版）
+                            </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="给所选卡片打颜色标记"  onClick={() => { setShowBatchMore(false); setBatchDialog("color"); }}>
+                              <Palette size={15} className="shrink-0" /> 颜色标记
+                            </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="批量调整所选卡片尺寸"  onClick={() => { setShowBatchMore(false); setBatchDialog("resize"); }}>
+                              <Scaling size={15} className="shrink-0" /> 尺寸批量调整
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="把所选卡片加入收藏夹"  onClick={() => { setShowBatchMore(false); setBatchDialog("collection"); }}>
                               <FolderHeart size={15} className="shrink-0" /> 加入收藏夹

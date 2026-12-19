@@ -19,7 +19,8 @@ import {
   type GenPreset,
 } from "../../lib/generation-presets";
 import { KIND_META } from "../../lib/kind-meta";
-import { STYLE_PRESETS, activeStylePreset, applyStylePreset } from "../../lib/style-presets";
+import { fillTemplate, missingTemplateVars, templateVarsOf } from "../../lib/prompt-template";
+import { SuffixPresetFolds, TemplateVarsField } from "./GenerateExtras";
 import { type CanvasNode } from "../../lib/types";
 import { AdvancedFold, Chip, Spinner } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
@@ -58,6 +59,12 @@ export function GeneratePanel(props: {
     "portrait" | "square" | "landscape"
   >(node.kind === "shot" ? "landscape" : "portrait");
   const [genInstruction, setGenInstruction] = useState("");
+  // Template variables （提示词模板变量）: {{变量}} / {{变量:默认值}}
+  // in the instruction render one input each; generation fills them.
+  const [varValues, setVarValues] = useState<Record<string, string>>({});
+  const templateVars = templateVarsOf(genInstruction);
+  const effectiveInstruction = fillTemplate(genInstruction, varValues);
+  const missingVars = missingTemplateVars(genInstruction, varValues);
   const [promptHistory, setPromptHistory] = useState<string[]>(() =>
     readPromptHistory(),
   );
@@ -151,7 +158,7 @@ export function GeneratePanel(props: {
         node.title.trim() !== "参考图"
           ? node.title.trim()
           : ""),
-      genInstruction.trim(),
+      effectiveInstruction.trim(),
     ]
       .filter(Boolean)
       .join(", ");
@@ -283,6 +290,9 @@ export function GeneratePanel(props: {
             ))}
           </div>
         )}
+        <TemplateVarsField vars={templateVars} values={varValues} missing={missingVars}
+          onChange={(name, value) => setVarValues((cur) => ({ ...cur, [name]: value }))}
+          onInsertExample={() => setGenInstruction((cur) => `${cur ? `${cur}，` : ""}{{表情:挥手打招呼}}，{{背景:浅色纯背景}}`)} />
         <div className="mt-2 flex gap-1.5">
           <select
             aria-label="生成图片方向"
@@ -309,11 +319,15 @@ export function GeneratePanel(props: {
             }
             disabled={props.generating}
             onClick={() => {
+              if (missingVars.length > 0) {
+                props.showNotice(`先填模板变量：${missingVars.join("、")}`);
+                return;
+              }
               rememberInstruction();
               void props
                 .flushBefore()
                 .then(() =>
-                  props.onGenerateFromCard(genInstruction.trim(), orientation, useReference, normalizeSeed(seed)),
+                  props.onGenerateFromCard(effectiveInstruction.trim(), orientation, useReference, normalizeSeed(seed)),
                 );
             }}
             className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
@@ -358,11 +372,15 @@ export function GeneratePanel(props: {
           <button
             type="button"
             aria-label="多版本生成九宫格挑选"
-            onClick={() =>
+            onClick={() => {
+              if (missingVars.length > 0) {
+                props.showNotice(`先填模板变量：${missingVars.join("、")}`);
+                return;
+              }
               void props
                 .flushBefore()
-                .then(() => props.onOpenVariants(genInstruction.trim()))
-            }
+                .then(() => props.onOpenVariants(effectiveInstruction.trim()));
+            }}
             className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)]"
           >
             <LayoutGrid size={13} /> 多版本 4 / 9
@@ -402,22 +420,7 @@ export function GeneratePanel(props: {
           )}
         </div>
         </AdvancedFold>
-        <AdvancedFold hint={`风格预设库${activeStylePreset(genInstruction) ? ` · ${activeStylePreset(genInstruction)?.label}` : ""}`}>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="风格预设库">
-            {STYLE_PRESETS.map((preset) => (
-              <Chip
-                key={preset.key}
-                label={preset.label}
-                ariaLabel={`${activeStylePreset(genInstruction)?.key === preset.key ? "移除" : "套用"}风格预设：${preset.label}`}
-                pressed={activeStylePreset(genInstruction)?.key === preset.key}
-                onClick={() => setGenInstruction((cur) => applyStylePreset(cur, preset))}
-              />
-            ))}
-          </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">
-            点选把风格词缀加到补充要求末尾，换一个自动替换，再点一次移除。
-          </p>
-        </AdvancedFold>
+        <SuffixPresetFolds instruction={genInstruction} onInstruction={setGenInstruction} />
         <AdvancedFold hint={`负向词库${negativeTerms.length ? ` · 已选 ${negativeTerms.length}` : ""}`}>
           <div className="space-y-2">
             {NEGATIVE_GROUPS.map((group) => (

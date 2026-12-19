@@ -7,6 +7,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { drawOverlaysOnCanvas } from "../../lib/overlay-canvas";
 import { requestSaveTarget, saveBlob, saveNoticeText } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
+import { WATERMARK_POSITIONS, drawWatermark, normalizeWatermark, type WatermarkPosition } from "../../lib/watermark";
 import { AdvancedFold, DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
 import { CutoutSlider } from "./ImageEditor";
 import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
@@ -46,6 +47,12 @@ export function PngExportDialog(props: {
     "dark",
   );
   const [zoom, setZoom] = useState<"fit" | 1 | 2>("fit");
+  // Watermark preview （水印预览）: text/position/opacity previewed
+  // over the picture and burned into the downloaded PNG only.
+  const [wmText, setWmText] = useState("");
+  const [wmPos, setWmPos] = useState<WatermarkPosition>("bottom-right");
+  const [wmOpacity, setWmOpacity] = useState(45);
+  const watermark = normalizeWatermark({ text: wmText, position: wmPos, opacity: wmOpacity });
   const [computing, setComputing] = useState(false);
   const [busy, setBusy] = useState<"download" | "save" | null>(null);
   const [result, setResult] = useState<CutoutResult | null>(null);
@@ -208,6 +215,7 @@ export function PngExportDialog(props: {
       }
       // Added text/shape layers merge here, at export only.
       drawOverlaysOnCanvas(ctx, node, 0, 0, canvas.width, canvas.height);
+      if (!ignoreSize) drawWatermark(ctx, canvas.width, canvas.height, watermark);
       return resizeCanvasToLongEdge(canvas, longEdge);
     }
     if (!result) return null;
@@ -218,10 +226,14 @@ export function PngExportDialog(props: {
       const bbox = cutoutBBox(result, overrideRef.current);
       if (bbox) canvas = cropCanvas(canvas, bbox, 8);
     }
+    if (!ignoreSize) {
+      const wctx = canvas.getContext("2d");
+      if (wctx) drawWatermark(wctx, canvas.width, canvas.height, watermark);
+    }
     return resizeCanvasToLongEdge(canvas, longEdge);
   };
 
-  const filename = `${sanitizeFileBase(node.title || KIND_META[node.kind].label, "图片")}${mode === "transparent" ? "-透明" : ""}${size ? `-${size}` : ""}.png`;
+  const filename = `${sanitizeFileBase(node.title || KIND_META[node.kind].label, "图片")}${mode === "transparent" ? "-透明" : ""}${watermark.text ? "-水印" : ""}${size ? `-${size}` : ""}.png`;
 
   const download = async () => {
     if (busy) return;
@@ -409,6 +421,29 @@ export function PngExportDialog(props: {
                 draggable={false}
                 className="block h-auto w-full" loading="lazy" decoding="async" />
             ) : null}
+            {watermark.text && (
+              <div aria-label={`水印预览：${watermark.text}`} className="pointer-events-none absolute inset-0 overflow-hidden">
+                {watermark.position === "tile" ? (
+                  <div className="absolute inset-[-30%] grid grid-cols-3 items-center justify-items-center" style={{ transform: "rotate(-24deg)", opacity: watermark.opacity / 100 }}>
+                    {Array.from({ length: 9 }).map((_, i) => (
+                      <span key={i} className="whitespace-nowrap text-sm font-semibold text-white" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.6)" }}>{watermark.text}</span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="absolute whitespace-nowrap text-sm font-semibold text-white"
+                    style={{
+                      opacity: watermark.opacity / 100,
+                      textShadow: "0 1px 4px rgba(0,0,0,0.6)",
+                      ...(watermark.position === "bottom-right" ? { right: 12, bottom: 10 }
+                        : watermark.position === "bottom-left" ? { left: 12, bottom: 10 }
+                        : watermark.position === "top-right" ? { right: 12, top: 10 }
+                        : { left: "50%", top: "50%", transform: "translate(-50%,-50%)" }),
+                    }}>
+                    {watermark.text}
+                  </span>
+                )}
+              </div>
+            )}
             {brushActive && (
               <div
                 role="application"
@@ -693,6 +728,28 @@ export function PngExportDialog(props: {
             </label>
           )}
         </div>
+
+        <AdvancedFold hint={`水印预览${watermark.text ? ` · ${watermark.text}` : ""}`}>
+          <div className="space-y-2.5">
+            <input aria-label="水印文字，留空不加水印" value={wmText} maxLength={40}
+              onChange={(e) => setWmText(e.target.value)}
+              placeholder="水印文字，如：小鹿 lumi · 样张（留空不加）"
+              className="w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]" />
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="水印位置">
+              <span className="text-xs font-medium text-[var(--dim)]">位置</span>
+              {WATERMARK_POSITIONS.map((pos) => (
+                <button key={pos.key} type="button" aria-label={`水印位置 ${pos.label}`}
+                  aria-pressed={wmPos === pos.key} onClick={() => setWmPos(pos.key)}
+                  className={chipBtn(wmPos === pos.key)}>
+                  {pos.label}
+                </button>
+              ))}
+            </div>
+            <CutoutSlider label="水印不透明度" valueLabel={`${wmOpacity}%`} min={10} max={90} step={5}
+              value={wmOpacity} onChange={setWmOpacity} />
+            <p className="text-xs leading-relaxed text-[var(--dim)]">预览就在图上；下载 PNG 时烧录进图，「存为新卡」不带水印。</p>
+          </div>
+        </AdvancedFold>
 
         <div className="mt-4 flex flex-wrap gap-2">
           <button
