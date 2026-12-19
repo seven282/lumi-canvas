@@ -21,6 +21,7 @@ import { UiStateMatrix } from "./UiStateMatrix";
 import { UiExportTab } from "./UiExportTab";
 import { TOKEN_LABELS, UiTokensTab } from "./UiTokensTab";
 import { UiUsageStats } from "./UiUsageStats";
+import { UiFlowCheck } from "./UiFlowCheck";
 import { UiSafeAreaControls, UiSafeAreaOverlay } from "./UiSafeArea";
 import { UI_GRID_PRESETS, gridColumns, gridPresetOf, offGridCount, snapDesignToGrid } from "../../lib/ui-grid";
 
@@ -50,7 +51,7 @@ export function UiDesignEditor(props: {
   designJson: string;
   readOnly: boolean;
   /** Other UI boards on the canvas: prototype jump targets. */
-  flowTargets?: { nodeId: number; title: string }[];
+  flowTargets?: { nodeId: number; title: string; design: UiDesign }[];
   onSave: (design: UiDesign) => Promise<void>;
   onClose: () => void;
   showNotice: (t: string) => void;
@@ -703,6 +704,11 @@ export function UiDesignEditor(props: {
         )}
         {rightTab === "checklist" && (
           <div className="space-y-3">
+            <UiFlowCheck
+              design={design} nodeId={props.nodeId} title={props.title}
+              flowTargets={props.flowTargets ?? []}
+              onSelectElement={(id) => { setSelectedId(id); setRightTab("props"); }}
+            />
             <UiUsageStats design={design} />
             <UiStateMatrix design={design} />
             <UiChecklistPanel design={design} readOnly={props.readOnly} onChange={commit} />
