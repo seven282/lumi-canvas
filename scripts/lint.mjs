@@ -55,7 +55,7 @@ const BANNED = [
 // File-size ratchets: only ever lowered. App/composition and the
 // split modules stay split; new code goes in a new module.
 const RATCHETS = [
-  ["client/src/App.tsx", 600],
+  ["client/src/App.tsx", 590], // v1.3.0 usePresentation split
   ["client/src/lib/core.ts", 950],
   ["client/src/lib/ui-design.ts", 850],
   ["client/src/lib/ui-design-export.ts", 650],
@@ -77,7 +77,7 @@ const RATCHETS = [
   ["client/src/components/panels/Inspector.tsx", 560],
   ["client/src/components/panels/AiPanels.tsx", 700],
   ["client/src/components/panels/AiChatComposer.tsx", 680],
-  ["client/src/components/panels/UiDesign.tsx", 1045],
+  ["client/src/components/panels/UiDesign.tsx", 930], // v1.3.0 UiTokensTab split
   ["client/src/components/panels/UiPreview.tsx", 220],
   ["client/src/components/panels/UiGenerate.tsx", 280],
   ["client/src/components/panels/inspector/FieldRow.tsx", 120],
@@ -146,6 +146,31 @@ const RATCHETS = [
   ["server/src/validation.ts", 60],
   ["client/src/components/panels/GenerateReference.tsx", 45],
   ["client/src/components/panels/UiPreflight.tsx", 45],
+  // v1.3.0 splits + domain modules stay split.
+  ["client/src/components/chrome/KanbanBoard.tsx", 185],
+  ["client/src/components/panels/PromptAbTest.tsx", 95],
+  ["client/src/components/panels/UiUsageStats.tsx", 60],
+  ["client/src/components/panels/TimelineDeps.tsx", 165],
+  ["client/src/components/panels/UiTokensTab.tsx", 175],
+  ["client/src/hooks/usePresentation.ts", 65],
+  ["client/src/lib/card-due.ts", 145],
+  ["client/src/lib/kanban.ts", 115],
+  ["client/src/lib/prompt-ab.ts", 105],
+  ["client/src/lib/outpaint.ts", 95],
+  ["client/src/lib/board-archive.ts", 80],
+  ["client/src/lib/backup-reminder.ts", 75],
+  ["client/src/lib/ui-usage.ts", 90],
+  ["client/src/lib/ui-tokens-export.ts", 100],
+  ["client/src/lib/shot-deps.ts", 140],
+  ["client/src/lib/final-checklist.ts", 130],
+  ["client/src/components/panels/BoardMenu.tsx", 650],
+  ["client/src/components/panels/DataPanel.tsx", 685],
+  ["client/src/components/chrome/ContextMenu.tsx", 505],
+  ["client/src/components/chrome/MultiSelectBar.tsx", 405],
+  ["client/src/components/chrome/TopBar.tsx", 965],
+  ["client/src/components/chrome/CanvasBanners.tsx", 135],
+  ["client/src/hooks/useGenerationQueue.ts", 290],
+  ["client/src/hooks/useSelectionActions.ts", 325],
 ];
 const DIR_CAPS = [
   ["client/src/components/", 1450],

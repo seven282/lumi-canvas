@@ -326,3 +326,26 @@ hooks 不再内联重复声明同一形状。
   定义，`server/src/actions/*` 与 `shared.ts` 全部引用；
   域内专属形状仍留在各 actions 文件，坐标/blob key/数据上限
   等纯守卫仍在 `server/src/core.ts`。
+
+## 大面板再拆与 hooks 归档（v1.3.0）
+
+- UI 编辑器令牌页签从 `panels/UiDesign.tsx`（1041→913 行）拆
+  `panels/UiTokensTab.tsx`，`TOKEN_LABELS` 随迁并回供属性
+  页签的填充/文字色下拉。新功能各自成件：看板
+  `chrome/KanbanBoard.tsx`、A/B 测试 `panels/PromptAbTest.tsx`、
+  使用统计 `panels/UiUsageStats.tsx`、依赖图/成片清单
+  `panels/TimelineDeps.tsx`。
+- 纯逻辑按域一文件：`lib/card-due.ts`（截止日期）、
+  `lib/kanban.ts`（看板分组）、`lib/prompt-ab.ts`（A/B 对比）、
+  `lib/outpaint.ts`（扩图预设）、`lib/board-archive.ts`
+  （项目归档）、`lib/backup-reminder.ts`（备份提醒）、
+  `lib/ui-usage.ts`（使用统计）、`lib/ui-tokens-export.ts`
+  （令牌多格式）、`lib/shot-deps.ts`（依赖图）、
+  `lib/final-checklist.ts`（成片清单）；本机偏好（归档集合、
+  提醒间隔/延后）统一走 `lib/prefs.ts`。
+- hooks 归档：演示模式从 App 抽 `hooks/usePresentation.ts`；
+  批量扩图与 A/B 测试进 `hooks/useGenerationQueue.ts`，
+  与批量出图/变体共用队列引擎，不另起生成通道。
+- 护栏：新模块全部进 lint 棘轮，UiDesign 1045→930、
+  App 600→590；package.json version 与依赖卫生以
+  `scripts/check.mjs` 全量验证为准。
