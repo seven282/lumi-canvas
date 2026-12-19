@@ -51,7 +51,7 @@ describe("action registry smoke", () => {
       expect(responses).toBe(actions);
       total += actions;
     }
-    expect(total).toBe(60);
+    expect(total).toBe(61);
   });
 
   test("entry merges all domains; API docs list every action", () => {

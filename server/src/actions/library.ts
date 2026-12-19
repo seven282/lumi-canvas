@@ -466,6 +466,30 @@ export const libraryActions = {
       return { id: row.id, name: row.name };
     },
   }),
+  renameBookmark: defineAction({
+    description: "给已保存的书签视角改名（画布书签命名，v1.2.4）。",
+    request: z.object({
+      id: z.number().int(),
+      name: z.string().trim().min(1).max(40),
+    }),
+    response: z.object({ id: z.number(), name: z.string() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [bm] = await db
+        .select()
+        .from(schema.viewBookmarks)
+        .where(eq(schema.viewBookmarks.id, args.id))
+        .limit(1);
+      if (!bm) throw new Error("这个书签已经不在了，请刷新再试。");
+      await db
+        .update(schema.viewBookmarks)
+        .set({ name: args.name })
+        .where(eq(schema.viewBookmarks.id, args.id));
+      await logActivity(ctx, bm.boardId, "书签改名", `「${bm.name}」→「${args.name}」`);
+      ctx.invalidateQueries();
+      return { id: args.id, name: args.name };
+    },
+  }),
   deleteBookmark: defineAction({
     description: "删除一个书签视角。",
     request: z.object({ id: z.number().int() }),

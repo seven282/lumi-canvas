@@ -242,13 +242,27 @@ describe("no duplicated chrome outside the library", () => {
       expect(existsSync(join(root, f))).toBe(true);
     }
     expect(lineCount("client/src/components/panels/AiPanels.tsx")).toBeLessThanOrEqual(720);
-    expect(lineCount("client/src/components/panels/UiDesign.tsx")).toBeLessThanOrEqual(1220);
+    // v1.2.4 splits: UI generate/prototype + inspector field row
+    // out, constants centralised, new pure libs in.
+    for (const f of [
+      "client/src/components/panels/UiGenerate.tsx",
+      "client/src/components/panels/inspector/FieldRow.tsx",
+      "client/src/lib/constants.ts",
+      "client/src/lib/style-presets.ts",
+      "client/src/lib/asset-compare.ts",
+      "client/src/lib/video-rhythm.ts",
+      "client/src/lib/ui-glyphs.ts",
+      "client/src/lib/minimap.ts",
+    ]) {
+      expect(existsSync(join(root, f))).toBe(true);
+    }
+    expect(lineCount("client/src/components/panels/UiDesign.tsx")).toBeLessThanOrEqual(1050);
     // Types are centralised: snap-guide shape declared once.
     const types = read("client/src/lib/types.ts");
     expect(types).toContain("export interface SnapGuides");
     expect(types).toContain("export type BatchDialogMode");
     expect(lineCount("client/src/components/canvas/NodeCard.tsx")).toBeLessThanOrEqual(600);
-    expect(lineCount("client/src/components/panels/Inspector.tsx")).toBeLessThanOrEqual(700);
+    expect(lineCount("client/src/components/panels/Inspector.tsx")).toBeLessThanOrEqual(560);
     expect(lineCount("server/src/actions.ts")).toBeLessThanOrEqual(40);
     for (const d of ["boards", "nodes", "media", "generation", "library", "ai", "ops"]) {
       expect(lineCount(`server/src/actions/${d}.ts`)).toBeLessThanOrEqual(700);
