@@ -34,7 +34,7 @@ export function UiExportTab(props: {
           key={label}
           type="button"
           aria-label={label}
-          className="flex items-center gap-2.5 rounded-[14px] bg-[var(--surface-2)] px-3.5 py-3 text-left hover:bg-[var(--accent-soft)]"
+          className="flex items-center gap-2.5 r-md bg-[var(--surface-2)] px-3.5 py-3 text-left hover:bg-[var(--accent-soft)]"
           onClick={run}
         >
           <Download size={17} className="shrink-0 text-[var(--accent)]" />

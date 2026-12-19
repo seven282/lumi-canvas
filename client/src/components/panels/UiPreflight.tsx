@@ -9,7 +9,7 @@ export function UiPreflight(props: { design: UiDesign }) {
   const issues = exportPreflight(props.design);
   return (
     <div
-      className="rounded-[14px] bg-[var(--surface-2)] px-3.5 py-3"
+      className="r-md bg-[var(--surface-2)] px-3.5 py-3"
       role="group"
       aria-label="导出预检"
     >

@@ -127,8 +127,8 @@ export function DialogPanel(props: {
         props.column ? "flex flex-col" : ""
       } ${props.scroll ? "overflow-y-auto" : ""} ${
         props.flush
-          ? "overflow-hidden rounded-[24px]"
-          : "rounded-t-[24px] sm:rounded-[24px]"
+          ? "overflow-hidden r-xl"
+          : "r-t-xl sm:r-xl"
       } ${pad}`}
       style={props.maxHeight ? { maxHeight: props.maxHeight } : undefined}
       onClick={(e) => e.stopPropagation()}

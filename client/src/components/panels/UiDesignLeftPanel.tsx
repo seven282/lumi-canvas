@@ -101,7 +101,7 @@ export function UiDesignLeftPanel(props: {
         <div className="flex flex-col gap-0.5 pt-1">
           {[...design.elements].reverse().map((el) => (
             <div key={el.id}
-              className={`flex items-center gap-1 rounded-[10px] px-2 py-1.5 text-[13px] ${selectedId === el.id ? "bg-[var(--accent-soft)] font-semibold" : "hover:bg-[var(--surface-2)]"}`}>
+              className={`flex items-center gap-1 r-sm px-2 py-1.5 text-[13px] ${selectedId === el.id ? "bg-[var(--accent-soft)] font-semibold" : "hover:bg-[var(--surface-2)]"}`}>
               <button type="button" aria-label={`选中图层「${el.name}」`} className="min-w-0 flex-1 truncate text-left"
                 onClick={() => { setSelectedId(el.id); setMobileView("canvas"); }}>
                 {el.name}

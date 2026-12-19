@@ -68,12 +68,12 @@ export function UiTokensTab(props: {
     <p className="text-[11px] font-semibold text-[var(--dim)]">颜色（点色块选，或直接改色值）</p>
     {TOKEN_LABELS.map(([key, label]) => (
       <div key={key} className="flex items-center gap-2.5 text-sm">
-        <input aria-label={`${label}颜色`} type="color" className="h-9 w-12 shrink-0 cursor-pointer rounded-[10px] border border-[var(--border)] bg-transparent p-0.5"
+        <input aria-label={`${label}颜色`} type="color" className="h-9 w-12 shrink-0 cursor-pointer r-sm border border-[var(--border)] bg-transparent p-0.5"
           value={design.theme[key] as string}
           onChange={(e) => setDesign({ ...design, theme: { ...design.theme, [key]: e.target.value } })} />
         <span className="flex-1">{label}</span>
         <input key={design.theme[key] as string} aria-label={`${label}色值`}
-          className="w-[92px] rounded-[10px] border border-transparent bg-[var(--surface-2)] px-2 py-1.5 text-xs tabular-nums outline-none focus:border-[var(--accent)]"
+          className="w-[92px] r-sm border border-transparent bg-[var(--surface-2)] px-2 py-1.5 text-xs tabular-nums outline-none focus:border-[var(--accent)]"
           defaultValue={design.theme[key] as string}
           onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
           onBlur={(e) => {

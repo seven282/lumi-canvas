@@ -53,7 +53,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
     onElementPointerDown, onElementPointerMove, onElementPointerUp,
     runCritique, applyFix,
   } = ed;
-  const inputCls = "w-full rounded-[10px] border border-transparent bg-[var(--surface-2)] px-2.5 py-1.5 text-sm outline-none focus:border-[var(--accent)]";
+  const inputCls = "w-full r-sm border border-transparent bg-[var(--surface-2)] px-2.5 py-1.5 text-sm outline-none focus:border-[var(--accent)]";
   const numField = (label: string, value: number, onChange: (v: number) => void) => (
     <label className="flex min-w-0 flex-1 flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
       {label}
@@ -66,7 +66,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
     <UiDesignLeftPanel ed={ed} showNotice={props.showNotice} />
   );
   const renderFindings = () => findings.map((f) => (
-    <div key={f.id} className="rounded-[14px] bg-[var(--surface-2)] p-3">
+    <div key={f.id} className="r-md bg-[var(--surface-2)] p-3">
       <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">
         <span className={f.severity === "high" ? "text-[var(--danger)]" : f.severity === "medium" ? "text-[var(--warning)]" : "text-[var(--dim)]"}>
           {f.severity === "high" ? "重要" : f.severity === "medium" ? "建议" : "打磨"}

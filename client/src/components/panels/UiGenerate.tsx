@@ -44,7 +44,7 @@ export function UiGenerateDialog(props: {
     <div role="dialog" aria-modal="true" aria-label="AI 生成 UI 界面"
       className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center"
       onPointerDown={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
-      <div className="dialog-in w-full max-w-[480px] rounded-[24px] bg-[var(--surface)] p-5 shadow-[var(--shadow-panel)]">
+      <div className="dialog-in w-full max-w-[480px] r-xl bg-[var(--surface)] p-5 shadow-[var(--shadow-panel)]">
         <div className="flex items-center gap-2">
           <Sparkles size={19} className="text-[var(--accent)]" />
           <h2 className="flex-1 text-base font-semibold">AI 生成 UI 界面</h2>

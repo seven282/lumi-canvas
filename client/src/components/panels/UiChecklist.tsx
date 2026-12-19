@@ -32,7 +32,7 @@ export function UiChecklistPanel(props: {
       {items.map((item) => (
         <label
           key={item.key}
-          className={`flex items-start gap-2.5 rounded-[14px] p-3 ${item.pass ? "bg-[var(--success-soft)]" : "bg-[var(--surface-2)]"}`}
+          className={`flex items-start gap-2.5 r-md p-3 ${item.pass ? "bg-[var(--success-soft)]" : "bg-[var(--surface-2)]"}`}
         >
           <input
             type="checkbox"

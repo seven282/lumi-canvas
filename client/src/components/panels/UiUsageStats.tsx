@@ -7,7 +7,7 @@ import type { UiDesign } from "../../lib/ui-design";
 export function UiUsageStats(props: { design: UiDesign }) {
   const stats = uiUsageStats(props.design);
   return (
-    <section aria-label="组件使用统计" className="rounded-[14px] bg-[var(--surface-2)] p-3">
+    <section aria-label="组件使用统计" className="r-md bg-[var(--surface-2)] p-3">
       <p className="text-sm font-semibold">组件使用统计</p>
       <p className="mt-0.5 text-xs leading-relaxed text-[var(--dim)]">
         {stats.summary}

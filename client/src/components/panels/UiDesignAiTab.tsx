@@ -37,9 +37,9 @@ export function UiDesignAiTab(props: {
             <button type="button" aria-label="规则品评检查" className="rounded-full bg-[var(--surface-2)] px-4 py-2.5 text-sm font-medium" onClick={runCritique}>
               规则检查（iOS HIG + 去 AI 味）
             </button>
-            {aiSummary && <p className="rounded-[14px] bg-[var(--accent-soft)] p-3 text-sm leading-relaxed">{aiSummary}</p>}
+            {aiSummary && <p className="r-md bg-[var(--accent-soft)] p-3 text-sm leading-relaxed">{aiSummary}</p>}
             {aiFindings.map((f, i) => (
-              <div key={i} className="rounded-[14px] bg-[var(--surface-2)] p-3">
+              <div key={i} className="r-md bg-[var(--surface-2)] p-3">
                 <p className="text-sm font-semibold">
                   <span className={f.severity === "high" ? "text-[var(--danger)]" : f.severity === "medium" ? "text-[var(--warning)]" : "text-[var(--dim)]"}>
                     {f.severity === "high" ? "重要" : f.severity === "medium" ? "建议" : "打磨"}

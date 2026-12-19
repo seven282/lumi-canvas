@@ -69,7 +69,7 @@ export function TimelinePanel(props: {
     <>
     <section
       aria-label="时间线"
-      className="glass-panel banner-in absolute inset-x-2 bottom-safe-offset-20 z-30 max-h-[64%] overflow-y-auto rounded-[20px] sm:inset-x-4 sm:bottom-[64px]"
+      className="glass-panel banner-in absolute inset-x-2 bottom-safe-offset-20 z-30 max-h-[64%] overflow-y-auto r-lg sm:inset-x-4 sm:bottom-[64px]"
     >
       <div className="flex items-center gap-1.5 px-3 sm:gap-2 sm:px-3.5 pt-2.5">
         <Film size={15} className="shrink-0 text-[var(--accent)]" />

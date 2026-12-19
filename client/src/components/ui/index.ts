@@ -11,3 +11,4 @@ export type { ToastNotice } from "./Feedback";
 export { Segmented, AdvancedFold, HelpSection } from "./Controls";
 export { Field, Chip, ChipRow } from "./Form";
 export { LinkifiedText, BLOCKED_LINK_NOTICE } from "./LinkifiedText";
+export { DateField } from "./DateField";
