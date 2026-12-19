@@ -6,9 +6,6 @@ import { shouldAutoRetryGeneration } from "../lib/core";
 import { classifyGenerationFailure } from "../lib/generation-failure";
 import { generationPriorityLabel, prioritizeGenerationTargets } from "../lib/generation-queue";
 import { batchVariantJobs } from "../lib/style-presets";
-import { outpaintJobs, outpaintPresetOf } from "../lib/outpaint";
-import { promptAbJobs } from "../lib/prompt-ab";
-import { hasCardImage } from "../lib/core";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
@@ -207,70 +204,6 @@ export function useGenerationQueue(props: {
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
 
-  // Batch outpaint （批量扩图预设， v1.3.0): every selected card with
-  // a picture extends in the preset direction, own image as reference.
-  const runBatchOutpaint = useCallback(
-    async (targets: CanvasNode[], presetKey: string) => {
-      const preset = outpaintPresetOf(presetKey);
-      if (!preset) return;
-      const queue = prioritizeGenerationTargets(
-        targets.filter(
-          (n) => GENERATABLE_KINDS.includes(n.kind) && hasCardImage(n),
-        ),
-      );
-      if (queue.length === 0) {
-        showNotice("扩图要选有图的卡（人物/主体/图片，或已生成图的镜头）");
-        return;
-      }
-      if (batchGen && !batchGen.finished) {
-        showNotice("生成队列正在跑，等这一批跑完");
-        return;
-      }
-      const jobs = outpaintJobs(
-        queue.map((n) => ({ id: n.id, title: n.title || KIND_META[n.kind].label })),
-        presetKey,
-      );
-      const results = await runGenerationQueue(`批量扩图 · ${preset.label}`, jobs);
-      logClient("批量扩图", `${preset.label} ${queue.length} 张卡，成功 ${results.size}`);
-      showNotice(
-        batchCancelRef.current
-          ? `批量扩图已取消，完成 ${results.size}/${jobs.length}`
-          : results.size < jobs.length
-            ? `批量扩图完成，${jobs.length - results.size} 张失败可在队列里重试`
-            : `批量扩图完成，${results.size} 张扩好的图已落到画布`,
-      );
-    },
-    [batchGen, runGenerationQueue, logClient, showNotice],
-  );
 
-  // Prompt A/B test （提示词 A/B 测试， v1.3.0): two variants of one
-  // card through the same queue, titled A 版 / B 版 for comparison.
-  const runPromptAb = useCallback(
-    async (
-      node: CanvasNode,
-      instructionA: string,
-      instructionB: string,
-      orientation: "portrait" | "square" | "landscape",
-    ) => {
-      if (batchGen && !batchGen.finished) {
-        showNotice("生成队列正在跑，等这一批跑完");
-        return;
-      }
-      const jobs = promptAbJobs(
-        { id: node.id, title: node.title || KIND_META[node.kind].label },
-        instructionA,
-        instructionB,
-      ).map((job) => ({ ...job, orientation }));
-      const results = await runGenerationQueue("提示词 A/B 测试", jobs);
-      logClient("提示词 A/B", `${node.title}，成功 ${results.size}/2`);
-      showNotice(
-        results.size === 2
-          ? "A、B 两版都生成好了，在画布上挨着比，留好的那张"
-          : `A/B 测试完成 ${results.size}/2，失败的可在队列里重试`,
-      );
-    },
-    [batchGen, runGenerationQueue, logClient, showNotice],
-  );
-
-  return { runGenerationQueue, runBatchGenerate, runBatchVariants, runBatchOutpaint, runPromptAb };
+  return { runGenerationQueue, runBatchGenerate, runBatchVariants };
 }
