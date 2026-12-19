@@ -11,6 +11,7 @@ export * from "./card-layers";
 export * from "./cutout";
 export * from "./search-index";
 export * from "./layout-smart";
+export * from "./batch-edit";
 import { IMPORT_BATCH_CAP, MAX_AUTO_RETRIES, OFFLINE_QUEUE_CAP, OPS_LOG_CAP, RECENT_SEARCH_CAP, SLOW_OP_MS } from "./constants";
 export { IMPORT_BATCH_CAP, MAX_AUTO_RETRIES, OFFLINE_QUEUE_CAP, OPS_LOG_CAP, RECENT_SEARCH_CAP, SLOW_OP_MS };
 import { escapeHtml, parseTags } from "./primitives";
@@ -150,19 +151,7 @@ export const ANGLE_DEFS = [
   { key: "expressions", label: "表情集", slot: "slotExpressions", instruction: "expression sheet, same character head in a 3x3 grid with nine different expressions, plain clean background" },
 ] as const;
 
-// ---- Batch rename / tags -------------------------------------------
-/** "前缀 01" style titles, or find/replace when find is given. */
-export function batchRenameTitles(
-  titles: string[],
-  opts: { prefix: string; start: number; find: string; replace: string },
-): string[] {
-  const find = opts.find;
-  return titles.map((title, i) => {
-    if (find) return title.split(find).join(opts.replace).slice(0, 80) || title;
-    const n = String(Math.max(0, Math.floor(opts.start)) + i).padStart(2, "0");
-    return `${opts.prefix.trim()} ${n}`.trim().slice(0, 80) || title;
-  });
-}
+// ---- Batch tags (rename/resize/color live in lib/batch-edit) ----
 export function batchTags(existing: string[], add: string[], remove: string[]): string[] {
   const drop = new Set(remove);
   const out: string[] = [];
@@ -671,12 +660,12 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.2.4";
+export const APP_VERSION = "1.2.6";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "功能优化：小地图方向键跳转与书签改名、风格预设库与批量变体、重复检测分类与版本对比、UI 图标库与间距标尺、镜头节奏分析与导出预检；UiDesign/Inspector 继续拆分，常量集中到 lib/constants";
+  "功能优化：批量重命名增强与颜色标记、尺寸批量调整、提示词模板变量与构图预设、水印预览、组件注释与设计走查清单、分镜批量导出与配乐建议、搜索 type:/类型: 类型过滤；NodeCard 标签/端口拆分，服务端书签独立，工具函数归档到 lib";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 
