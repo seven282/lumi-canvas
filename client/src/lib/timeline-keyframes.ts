@@ -3,6 +3,7 @@
 // 尾帧), stored as node.data.keyframes = "0,50,100". Subtitle
 // styles are named presets stored per shot (data.subtitleStyle)
 // and honoured by the ASS export (SRT carries no styling).
+import { applySubOffset, subOffsetOf } from "./subtitle-timing";
 
 export const KEYFRAME_STOPS = [0, 25, 50, 75, 100] as const;
 
@@ -168,9 +169,10 @@ export function subtitleCuesOf(
     if (!text || !range) return [];
     const linkedVoice = shot.audios.find((a) => (a.data.speaker ?? "").trim());
     const translation = (shot.data.dialogueEn ?? "").trim();
+    const timed = applySubOffset(range, subOffsetOf(shot.data));
     return [{
-      start: range.start,
-      end: range.end,
+      start: timed.start,
+      end: timed.end,
       text,
       speaker: linkedVoice?.data.speaker?.trim(),
       ...(translation ? { translation } : {}),
