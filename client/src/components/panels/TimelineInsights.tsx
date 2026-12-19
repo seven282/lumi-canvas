@@ -7,13 +7,13 @@ import { useState } from "react";
 import { Chip } from "../ui";
 import type { CanvasNode } from "../../lib/types";
 import {
-  emotionCurve,
-  emotionPolyline,
-  emotionSummary,
+emotionCurve,
+emotionPolyline,
+emotionSummary,
 } from "../../lib/emotion-curve";
 import {
-  EXPORT_NAMING_RULES,
-  type ExportNamingKey,
+EXPORT_NAMING_RULES,
+type ExportNamingKey,
 } from "../../lib/export-naming";
 import { readExportNaming, writeExportNaming } from "../../lib/prefs";
 import { exportFileName } from "../../lib/save-file";

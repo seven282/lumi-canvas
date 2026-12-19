@@ -5,9 +5,9 @@ import { designSummary, toSkillDesignJson, type UiDesign } from "../../lib/ui-de
 import { exportHtml, exportReact, exportTokens } from "../../lib/ui-design-export";
 import { buildComponentDocs } from "../../lib/ui-docs";
 import {
-  exportTokensJson,
-  exportTokensScss,
-  exportTokensTailwind,
+exportTokensJson,
+exportTokensScss,
+exportTokensTailwind,
 } from "../../lib/ui-tokens-export";
 import { UiPreflight } from "./UiPreflight";
 

@@ -409,4 +409,5 @@ export function TimelinePanel(props: {
   );
 }
 
-export { SubjectPanel, TimelinePreview } from "./TimelinePreview";
+export { TimelinePreview } from "./TimelinePreview";
+export { SubjectPanel } from "./SubjectPanel";

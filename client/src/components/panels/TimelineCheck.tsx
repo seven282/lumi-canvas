@@ -8,11 +8,11 @@ import { parseDurationSeconds } from "../../lib/core";
 import { shotSeqLabel } from "../../lib/node-utils";
 import { buildShotCheckSheet, shotCheck } from "../../lib/shot-check";
 import {
-  SUB_OFFSET_STEPS,
-  serializeSubOffset,
-  subOffsetLabel,
-  subOffsetOf,
-  subTimingSummary,
+SUB_OFFSET_STEPS,
+serializeSubOffset,
+subOffsetLabel,
+subOffsetOf,
+subTimingSummary,
 } from "../../lib/subtitle-timing";
 import { formatTimecode, shotTimeRanges } from "../../lib/video";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";

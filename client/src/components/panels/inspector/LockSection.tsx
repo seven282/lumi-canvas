@@ -1,6 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { SLOT_DEFS } from "../../../lib/node-utils";
+import { SUBJECT_AUX_MAX, parseRefIds, toggleRefId } from "../../../lib/subject-asset";
 import { type InspectorProps } from "../Inspector";
 import { Lock, Check, ImagePlus } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
@@ -26,7 +27,7 @@ export function LockSection(input: {
         {(node.kind === "character" || node.kind === "subject") && (
           <InspectorSection
             title={node.kind === "subject" ? "主体参考图与一致性锁定" : "一致性锁定与多角度槽"}
-            hint={node.kind === "subject" ? `${locked ? "已锁定" : "未锁定"} · 参考图 ${(data.refIds ?? "").split(",").filter(Boolean).length} 张` : `${locked ? "已锁定" : "未锁定"} · 角度 ${SLOT_DEFS.filter((slot) => nodeTitle(data[slot.key])).length}/4`}
+            hint={node.kind === "subject" ? `${locked ? "已锁定" : "未锁定"} · 辅助图 ${parseRefIds(data.refIds).length}/${SUBJECT_AUX_MAX}` : `${locked ? "已锁定" : "未锁定"} · 角度 ${SLOT_DEFS.filter((slot) => nodeTitle(data[slot.key])).length}/4`}
             open={lockOpen}
             onToggle={() => setLockOpen((o) => !o)}
           >
@@ -50,14 +51,14 @@ export function LockSection(input: {
             {node.kind === "subject" && (
               <div className="mt-3 border-t border-[var(--border)] pt-3">
                 <p className="text-xs font-medium text-[var(--dim)]">
-                  参考图库 · 已挂 {(data.refIds ?? "").split(",").filter(Boolean).length} 张（点选挂上/摘下）
+                  辅助参考图 · 已挂 {parseRefIds(data.refIds).length}/{SUBJECT_AUX_MAX} 张（主图在本卡上，点选挂上/摘下）
                 </p>
                 {imageOptions.length === 0 ? (
                   <p className="mt-2 text-sm text-[var(--dim)]">画布上还没有图片卡，先上传定稿图再回来挂。</p>
                 ) : (
                   <div className="mt-2 grid grid-cols-4 gap-2">
                     {imageOptions.map((img) => {
-                      const refIds = (data.refIds ?? "").split(",").map(Number).filter((v) => v > 0);
+                      const refIds = parseRefIds(data.refIds);
                       const active = refIds.includes(img.id);
                       return (
                         <button
@@ -67,11 +68,10 @@ export function LockSection(input: {
                           aria-pressed={active}
                           title={img.title || "未命名"}
                           onClick={() =>
-                            setData((d) => {
-                              const ids = (d.refIds ?? "").split(",").map(Number).filter((v) => v > 0);
-                              const next = active ? ids.filter((id) => id !== img.id) : [...ids, img.id];
-                              return { ...d, refIds: next.join(",") };
-                            })
+                            setData((d) => ({
+                              ...d,
+                              refIds: toggleRefId(parseRefIds(d.refIds), img.id).join(","),
+                            }))
                           }
                           className={`relative overflow-hidden rounded-xl ${active ? "shadow-[0_0_0_2px_var(--selection)]" : "opacity-75"}`}
                         >
@@ -86,7 +86,7 @@ export function LockSection(input: {
                   </div>
                 )}
                 <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
-                  镜头引用这个主体后，生成与导出会自动带上一致性提示词、负面词和参考图清单。
+                  镜头引用后生成自动带一致性提示词。卡片「更多 → 存为主体资产包」整包存入主体库跨项目复用。
                 </p>
               </div>
             )}

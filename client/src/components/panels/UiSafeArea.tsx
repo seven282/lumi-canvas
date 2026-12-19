@@ -5,10 +5,10 @@
 import { Chip } from "../ui";
 import type { UiDesign } from "../../lib/ui-design";
 import {
-  isPhoneFrame,
-  safeAreaIntrusions,
-  safeAreaZones,
-  touchTargetIssues,
+isPhoneFrame,
+safeAreaIntrusions,
+safeAreaZones,
+touchTargetIssues,
 } from "../../lib/ui-safe-area";
 
 export function UiSafeAreaControls(props: {

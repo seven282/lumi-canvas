@@ -3,11 +3,11 @@
 // file stays under the 700-line cap. Receives the editor hook state.
 import { Eye, EyeOff, Lock, LockOpen } from "lucide-react";
 import {
-  UI_COMPONENTS,
-  UI_ELEMENT_TYPES,
-  insertComponent,
-  makeElement,
-  type UiElementType,
+UI_COMPONENTS,
+UI_ELEMENT_TYPES,
+insertComponent,
+makeElement,
+type UiElementType,
 } from "../../lib/ui-design";
 import { iconGroups } from "../../lib/ui-glyphs";
 import type { useUiDesignEditor } from "../../hooks/useUiDesignEditor";
