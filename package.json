@@ -25,6 +25,5 @@
     "build:server": "cd server && bun build ./src/actions.ts --target=bun --outfile=./dist/actions.js",
     "typecheck": "bun x tsc --noEmit -p client/tsconfig.json && bun x tsc --noEmit -p server/tsconfig.json"
   },
-  "type": "module",
-  "version": "1.3.9"
+  "type": "module"
 }

@@ -36,7 +36,7 @@ describe("boot smoke", () => {
 });
 
 describe("action registry smoke", () => {
-  const domains = ["boards", "nodes", "media", "generation", "library", "ai", "ops", "bookmarks"];
+  const domains = ["boards", "nodes", "media", "generation", "library", "ai", "ai-ui", "ops", "bookmarks"];
 
   test("every action has description + request schema (input boundary)", () => {
     let total = 0;
@@ -51,12 +51,13 @@ describe("action registry smoke", () => {
       expect(responses).toBe(actions);
       total += actions;
     }
-    expect(total).toBe(62); // +translatePrompt v1.3.2
+    expect(total).toBe(63); // +generationStats v1.4.0 (ai-ui split out of ai)
   });
 
   test("entry merges all domains; API docs list every action", () => {
     const entry = read("server/src/actions.ts");
-    for (const domain of domains) {
+    // ai-ui merges through ai.ts (v1.4.0 split), not the entry.
+    for (const domain of domains.filter((d) => d !== "ai-ui")) {
       expect(entry).toContain(`./actions/${domain}`);
     }
     const apiDoc = read("docs/API.md");

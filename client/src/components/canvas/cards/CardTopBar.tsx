@@ -2,53 +2,16 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { ANIMATABLE_KINDS } from "../../../lib/anim-export";
 import { animSettingsOf, animLabel } from "../../../lib/animation";
-import { clamp, type ShapeStyle } from "../../../lib/core";
+import { clamp } from "../../../lib/core";
 
-import { type TextStyle } from "../../../lib/text-style";
 import { DarkBarButton, DarkBarDivider, Spinner } from "../../ui";
-import { type NodeCardProps } from "../NodeCard";
 import { ChevronDown, Minus, Plus, Bold, AlignLeft, AlignCenter, AlignRight, Shapes, RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, ScissorsLineDashed, Scaling, SquarePen, Copy, Lock, LockOpen, SlidersHorizontal, MoreHorizontal } from "lucide-react";
-import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { ShapeCardMenu } from "./ShapeCardMenu";
 import { TextCardMenu } from "./TextCardMenu";
 import { MoreCardMenu } from "./MoreCardMenu";
-import { type CanvasNode } from "../../../lib/types";
 
-export interface CardTopBarProps {
-  barCounter: number;
-  barFlipped: boolean;
-  barRef: RefObject<HTMLDivElement | null>;
-  barShift: number;
-  canGenerate: boolean;
-  confirmDelete: boolean;
-  confirmDeleteGroup: boolean;
-  copyInBar: boolean;
-  favorite: boolean;
-  hasImage: boolean;
-  isAdapterKind: boolean;
-  isAudio: boolean;
-  isFrame: boolean;
-  isLottie: boolean;
-  isShape: boolean;
-  isText: boolean;
-  isUi: boolean;
-  layerLocked: boolean;
-  lockedCard: boolean;
-  moreOpen: boolean;
-  moreRef: RefObject<HTMLDivElement | null>;
-  node: CanvasNode;
-  props: NodeCardProps;
-  setConfirmDelete: Dispatch<SetStateAction<boolean>>;
-  setConfirmDeleteGroup: Dispatch<SetStateAction<boolean>>;
-  setMoreOpen: Dispatch<SetStateAction<boolean>>;
-  setShapeMenu: Dispatch<SetStateAction<"type" | "fill" | "stroke" | null>>;
-  setTextMenu: Dispatch<SetStateAction<"color" | "preset" | "bg" | null>>;
-  shapeMenu: "type" | "fill" | "stroke" | null;
-  shapeStyle: ShapeStyle;
-  showBar: boolean;
-  textMenu: "color" | "preset" | "bg" | null;
-  textStyle: TextStyle;
-}
+export type { CardTopBarProps } from "./CardTopBarProps";
+import type { CardTopBarProps } from "./CardTopBarProps";
 
 export function CardTopBar(input: CardTopBarProps) {
   const {

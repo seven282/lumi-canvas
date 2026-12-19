@@ -283,7 +283,7 @@ describe("no duplicated chrome outside the library", () => {
     expect(lineCount("client/src/components/panels/Inspector.tsx")).toBeLessThanOrEqual(560);
     expect(lineCount("server/src/actions.ts")).toBeLessThanOrEqual(40);
     for (const d of ["boards", "nodes", "media", "generation", "library", "ai", "ops", "bookmarks"]) {
-      expect(lineCount(`server/src/actions/${d}.ts`)).toBeLessThanOrEqual(700);
+      expect(lineCount(`server/src/actions/${d}.ts`)).toBeLessThanOrEqual(600);
     }
     // App composes chrome + hooks; it defines no card/panel itself.
     const app = read("client/src/App.tsx");

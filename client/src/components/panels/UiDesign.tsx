@@ -2,12 +2,10 @@
 // Figma-style editor dialog (component library / layer tree /
 // inspector / theme tokens / AI generate-revise-critique / export).
 import type { PointerEvent as ReactPointerEvent } from "react";
-import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Sparkles, Trash2, Wand2, X } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
-import type { Actions } from "../../../../server/src/actions";
+import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";
 
 import { useUiDesignEditor, type UiDesignEditorProps } from "../../hooks/useUiDesignEditor";
-import { Chip, ChipRow, Spinner } from "../ui";
+import { Chip, ChipRow } from "../ui";
 import { activeVariantKey, applyVariantToSameType, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
 import { addStateVariants, designSummary, FRAME_PRESETS, IOS_TYPE_SCALE, makeElement, parseDesign, serializeDesign, UI_ELEMENT_STATES, UI_STATE_LABELS, type UiElement } from "../../lib/ui-design";
 import { exportHtml } from "../../lib/ui-design-export";
@@ -17,6 +15,7 @@ import { measureGaps, snapToStep } from "../../lib/ui-glyphs";
 import { UiElementView } from "./UiPreview";
 import { UiChecklistPanel } from "./UiChecklist";
 import { UiDesignLeftPanel } from "./UiDesignLeftPanel";
+import { UiDesignAiTab } from "./UiDesignAiTab";
 import { UiStateMatrix } from "./UiStateMatrix";
 import { UiVariantMatrix } from "./UiVariantMatrix";
 import { UiReviewBar } from "./UiReviewBar";
@@ -26,8 +25,6 @@ import { UiUsageStats } from "./UiUsageStats";
 import { UiFlowCheck } from "./UiFlowCheck";
 import { UiSafeAreaControls, UiSafeAreaOverlay } from "./UiSafeArea";
 import { UI_GRID_PRESETS, gridColumns, offGridCount, snapDesignToGrid } from "../../lib/ui-grid";
-
-const FIELDS = actionFields<typeof Actions>();
 
 export { UiDesignPreview, UiElementView } from "./UiPreview";
 
@@ -51,10 +48,10 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
     gridKey, setGridKey, gridSpec,
     showSafeArea, setShowSafeArea, showTouchCheck, setShowTouchCheck,
     reviewMode, setReviewMode, saveState, stageRef,
-    aiText, setAiText, aiError, setAiError, aiBusy, aiFindings, aiSummary, findings,
+    findings,
     commit, patchElement, fit, undo, redo,
     onElementPointerDown, onElementPointerMove, onElementPointerUp,
-    runCritique, applyFix, runAiRevise, runAiCritique,
+    runCritique, applyFix,
   } = ed;
   const inputCls = "w-full rounded-[10px] border border-transparent bg-[var(--surface-2)] px-2.5 py-1.5 text-sm outline-none focus:border-[var(--accent)]";
   const numField = (label: string, value: number, onChange: (v: number) => void) => (
@@ -378,42 +375,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           />
         )}
         {rightTab === "ai" && (
-          <div className="flex flex-col gap-3 pt-1">
-            <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
-              一句话改稿
-              <textarea {...FIELDS.reviseUiDesign.instruction} aria-label="AI 改稿要求" rows={3} className={inputCls} value={aiText}
-                placeholder="如：改成记账 App 首页，主色换绿色，加本月支出图表和底部标签栏"
-                onChange={(e) => { setAiText(e.target.value); setAiError(""); }} />
-            {aiError && <p role="alert" className="text-xs text-[var(--danger)]">{aiError}</p>}
-            </label>
-            <button type="button" aria-label="AI 改稿" disabled={!aiText.trim() || aiBusy != null}
-              className="flex items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
-              onClick={() => void runAiRevise()}>
-              {aiBusy === "revise" ? <Spinner size={15} /> : <Wand2 size={15} />}
-              AI 改稿
-            </button>
-            <button type="button" aria-label="AI 品评" disabled={aiBusy != null}
-              className="flex items-center justify-center gap-1.5 rounded-full bg-[var(--surface-2)] px-4 py-2.5 text-sm font-medium disabled:opacity-50"
-              onClick={() => void runAiCritique()}>
-              {aiBusy === "critique" ? <Spinner size={15} /> : <Sparkles size={15} />}
-              AI 品评
-            </button>
-            <button type="button" aria-label="规则品评检查" className="rounded-full bg-[var(--surface-2)] px-4 py-2.5 text-sm font-medium" onClick={runCritique}>
-              规则检查（iOS HIG + 去 AI 味）
-            </button>
-            {aiSummary && <p className="rounded-[14px] bg-[var(--accent-soft)] p-3 text-sm leading-relaxed">{aiSummary}</p>}
-            {aiFindings.map((f, i) => (
-              <div key={i} className="rounded-[14px] bg-[var(--surface-2)] p-3">
-                <p className="text-sm font-semibold">
-                  <span className={f.severity === "high" ? "text-[var(--danger)]" : f.severity === "medium" ? "text-[var(--warning)]" : "text-[var(--dim)]"}>
-                    {f.severity === "high" ? "重要" : f.severity === "medium" ? "建议" : "打磨"}
-                  </span>{" "}{f.title}
-                </p>
-                <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">{f.detail}</p>
-              </div>
-            ))}
-            {renderFindings()}
-          </div>
+          <UiDesignAiTab ed={ed} inputCls={inputCls} renderFindings={renderFindings} />
         )}
         {rightTab === "checklist" && (
           <div className="space-y-3">

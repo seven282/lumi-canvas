@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 58 个 action，按域拆分：
+共 55 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -55,6 +55,7 @@
 | `generateImage` | 按提示词 AI 生成一张人物参考图，存到卡片上。 |
 | `generateFromCard` | 从人物/镜头/参考图/提示词卡直接 AI 生成一张新图，结果自动落回画布成新卡并记入生成历史。 |
 | `listGenerations` | 列出一张卡的 AI 生成历史（新到旧），可对比挑选。 |
+| `generationStats` | 生成成本统计：按生成次数汇总今天/近7天/近30天、方向、近14天趋势与项目排行（不估算金额）。 |
 | `placeGeneration` | 把生成历史里的一张图重新放回画布成卡片。 |
 | `applyGeneration` | 把生成历史里的一张图设为某张卡的参考图。 |
 | `deleteGeneration` | 删除一条生成历史记录（画布上的卡片不受影响）。 |
@@ -80,10 +81,6 @@
 | `createProjectFromStory` | 一句话建项目：输入剧情梗概，AI 自动生成人物卡和分镜镜头卡并排好、连好线，新建一个项目。 |
 | `expandPrompt` | 把人物卡的中文设定扩写成可直接用于视频/图像生成的英文提示词与负面提示词，返回草稿供用户修改。 |
 | `translatePrompt` | 提示词翻译：把生成提示词在中/英/日/韩之间互译，保留构图、光线、风格等生成术语的准确对应，返回译文草稿供用户替换或复制。 |
-| `generateUiDesign` | AI 一句话生成 UI 界面设计稿（默认 iOS 规范 + 去 AI 味：大标题/语义色/安全区/标签栏/字阶，禁紫蓝渐变、emoji 图标、三等分功能卡和虚荣指标，参考 Apple 健康/微信/支付宝/Linear 的真实布局；手机/平板/桌面尺寸、主题令牌），返回 design JSON 供客户端落成 UI 设计卡。 |
-| `reviseUiDesign` | AI 改稿：按一句话要求修改选中 UI 设计卡的界面（保留未提及部分），返回新 design JSON 供客户端写回卡片。 |
-| `critiqueUiDesign` | AI 品评 UI 设计卡：按 iOS HIG（层级/安全区/字阶/对比度/点击区）+ 去 AI 味（紫蓝配色/emoji 图标/三等分卡/虚荣指标/徽章堆砌）给出 3-6 条可执行建议（不直接改稿）。 |
-| `sendToChat` | 画布「与 AI 对话」输入框发送：选中的图片作为引用和用户的话一起发到主对话，Muse 在对话里收到卡片名和原图位置直接改图，改好的新图放回画布新卡；没引用图片时就是一句普通对话。 |
 
 ## 回收站、运行状态与健康检查（`server/src/actions/ops.ts`）
 

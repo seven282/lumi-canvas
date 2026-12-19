@@ -1,10 +1,10 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api";
-import { parseOpsLog, perfAssessment, summarizeOps } from "../../lib/core";
 import { Button, DialogPanel, DialogShell, IconButton, Spinner } from "../ui";
+import { OpsTab } from "./OpsTab";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Activity, Archive, Gauge, RotateCcw, ShieldCheck, Trash2, X } from "lucide-react";
+import { Activity, Archive, RotateCcw, ShieldCheck, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import {
   BACKUP_REMINDER_OPTIONS,
@@ -70,26 +70,6 @@ export function DataPanel(props: {
     retry: 1,
   });
 
-  const opsQuery = useQuery({
-    queryKey: ["ops"],
-    queryFn: () => api.listOps({ limit: 80 }),
-    enabled: props.tab === "ops",
-    retry: 1,
-  });
-  const healthQuery = useQuery({
-    queryKey: ["health"],
-    queryFn: () => api.getHealth({}),
-    enabled: props.tab === "ops",
-    retry: 1,
-  });
-  const localOps = (() => {
-    try {
-      return parseOpsLog(window.localStorage.getItem("canvas-ops-log-v1"));
-    } catch {
-      return [];
-    }
-  })();
-  const localSummary = summarizeOps(localOps);
 
   const restore = useMutation({
     mutationFn: (id: number) => api.restoreTrash({ id }),
@@ -358,182 +338,13 @@ export function DataPanel(props: {
           )}
 
           {props.tab === "ops" && (
-            <>
-              {(() => {
-                const mem = (performance as unknown as {
-                  memory?: { usedJSHeapSize: number; jsHeapSizeLimit: number };
-                }).memory;
-                const heapUsedMb = mem ? mem.usedJSHeapSize / 1048576 : null;
-                const heapLimitMb = mem ? mem.jsHeapSizeLimit / 1048576 : null;
-                const deviceMemoryGb =
-                  (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? null;
-                const assessment = perfAssessment({
-                  nodeCount: props.perf.nodeCount,
-                  imageCount: props.perf.imageCount,
-                  visibleCount: props.perf.visibleCount,
-                  heapUsedMb, heapLimitMb, deviceMemoryGb,
-                });
-                return (
-                  <div aria-label="画布性能" className="mb-2 rounded-2xl bg-[var(--surface-2)] p-3.5">
-                    <p className="flex items-center gap-1.5 text-sm font-semibold">
-                      <Gauge size={16} className="text-[var(--accent)]" /> 画布性能
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${assessment.level === "high" ? "bg-[var(--danger-soft)] text-[var(--danger)]" : assessment.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
-                        {assessment.level === "high" ? "偏重" : assessment.level === "warn" ? "略重" : "流畅"}
-                      </span>
-                    </p>
-                    <div className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
-                      <p>打开耗时<br /><span className="font-semibold tabular-nums">{props.perf.openMs != null ? `${props.perf.openMs} ms` : "测量中…"}</span></p>
-                      <p>卡片 / 图片卡<br /><span className="font-semibold tabular-nums">{props.perf.nodeCount} / {props.perf.imageCount} 张</span></p>
-                      <p>当前渲染<br /><span className="font-semibold tabular-nums">{props.perf.visibleCount} 张</span><span className="text-[var(--dim)]">（画布外不渲染）</span></p>
-                      <p>页面内存<br /><span className="font-semibold tabular-nums">{heapUsedMb != null ? `${Math.round(heapUsedMb)} MB` : "浏览器不提供"}</span>{deviceMemoryGb != null && <span className="text-[var(--dim)]"> · 设备约 {deviceMemoryGb}GB</span>}</p>
-                    </div>
-                    {assessment.reasons.length > 0 && (
-                      <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[13px] leading-relaxed text-[var(--dim)]">
-                        {assessment.reasons.map((r) => <li key={r}>{r}</li>)}
-                      </ul>
-                    )}
-                    <div className="mt-2.5 flex items-center gap-2">
-                      <button type="button" role="switch" aria-checked={props.perf.smoothMode}
-                        aria-label="流畅模式开关"
-                        onClick={() => props.onToggleSmoothMode(!props.perf.smoothMode)}
-                        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${props.perf.smoothMode ? "bg-emerald-500" : "bg-[var(--border)]"}`}>
-                        <span className="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all"
-                          style={{ left: props.perf.smoothMode ? 22 : 2 }} />
-                      </button>
-                      <p className="min-w-0 flex-1 text-[13px]">
-                        流畅模式<span className="block text-xs text-[var(--dim)]">画布外的卡更早卸载、图片渐进加载（先缩略图后大图）</span>
-                      </p>
-                    </div>
-                    {assessment.level !== "ok" && (
-                      <button type="button" aria-label="检测重复图片并合并减负"
-                        onClick={props.onDetectDuplicates}
-                        className="mt-2.5 w-full rounded-full bg-[var(--surface)] px-3 py-2 text-[13px] font-medium">
-                        检测重复图片并合并（少加载大图）
-                      </button>
-                    )}
-                  </div>
-                );
-              })()}
-              <div className="grid grid-cols-2 gap-2" role="status" aria-label="运行状态概览">
-                <div className="rounded-2xl bg-[var(--surface-2)] p-3">
-                  <p className="text-xs text-[var(--dim)]">服务状态</p>
-                  <p className="mt-1 text-sm font-semibold">
-                    {healthQuery.isPending
-                      ? "检查中…"
-                      : healthQuery.isError
-                        ? "连不上服务"
-                        : `正常 · ${healthQuery.data?.boards ?? 0} 个项目 / ${healthQuery.data?.nodes ?? 0} 张卡`}
-                  </p>
-                  {healthQuery.isError && (
-                    <button
-                      type="button"
-                      aria-label="重新检查服务状态"
-                      onClick={() => void healthQuery.refetch()}
-                      className="mt-2 rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium"
-                    >
-                      重新检查
-                    </button>
-                  )}
-                </div>
-                <div className="rounded-2xl bg-[var(--surface-2)] p-3">
-                  <p className="text-xs text-[var(--dim)]">待同步离线编辑</p>
-                  <p className="mt-1 text-sm font-semibold">
-                    {props.offlineQueueCount} 项
-                  </p>
-                  {props.offlineQueueCount > 0 && (
-                    <button
-                      type="button"
-                      aria-label="立即同步离线编辑"
-                      onClick={props.onSyncNow}
-                      className="mt-2 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)]"
-                    >
-                      立即同步
-                    </button>
-                  )}
-                </div>
-                <div className="rounded-2xl bg-[var(--surface-2)] p-3">
-                  <p className="text-xs text-[var(--dim)]">近 1 小时生成 / AI</p>
-                  <p className="mt-1 text-sm font-semibold">
-                    {opsQuery.data
-                      ? `${opsQuery.data.counts.generateLastHour} 次生成 · ${opsQuery.data.counts.aiLastHour} 次 AI`
-                      : "—"}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--dim)]">
-                    防刷上限：每分钟 60 次
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-[var(--surface-2)] p-3">
-                  <p className="text-xs text-[var(--dim)]">本机记录</p>
-                  <p className="mt-1 text-sm font-semibold">
-                    错误 {localSummary.errors} · 慢操作 {localSummary.slow} ·
-                    离线排队 {localSummary.offline}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--dim)]">
-                    保存冲突 {localSummary.conflicts} 次
-                    {localSummary.slowestMs > 0
-                      ? ` · 最慢 ${(localSummary.slowestMs / 1000).toFixed(1)} 秒`
-                      : ""}
-                  </p>
-                </div>
-              </div>
-              {opsQuery.isPending && (
-                <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-                  <Spinner size={16} /> 读取运行记录…
-                </p>
-              )}
-              {opsQuery.isError && (
-                <div className="py-8 text-center">
-                  <p className="text-sm text-[var(--dim)]">
-                    运行记录没读出来，画布数据不受影响。
-                  </p>
-                  <Button
-                    type="button"
-                    aria-label="重新读取运行记录"
-                    onClick={() => void opsQuery.refetch()}
-                    variant="ghost" className="mt-3"
-                  >
-                    重新读取
-                  </Button>
-                </div>
-              )}
-              {!opsQuery.isPending &&
-                !opsQuery.isError &&
-                (opsQuery.data?.entries.length ?? 0) === 0 && (
-                  <p className="py-8 text-center text-sm text-[var(--dim)]">
-                    还没有异常记录：没触发限流、没保存冲突、没慢操作。
-                  </p>
-                )}
-              <ul className="mt-2 divide-y divide-[var(--border)]">
-                {(opsQuery.data?.entries ?? []).map((entry) => (
-                  <li key={entry.id} className="py-2.5">
-                    <p className="text-sm">
-                      <span className="font-medium">
-                        {entry.kind === "rate-rejected"
-                          ? "触发限流"
-                          : entry.kind === "conflict"
-                            ? "保存冲突"
-                            : entry.kind === "slow"
-                              ? "慢操作"
-                              : "错误"}
-                      </span>
-                      <span className="text-[var(--dim)]">
-                        {" "}
-                        · {entry.action}
-                        {entry.detail ? ` · ${entry.detail}` : ""}
-                        {entry.durationMs > 0
-                          ? ` · ${(entry.durationMs / 1000).toFixed(1)} 秒`
-                          : ""}
-                      </span>
-                    </p>
-                    <p className="mt-0.5 text-xs text-[var(--dim)]">
-                      {new Date(entry.createdAt).toLocaleString("zh-CN", {
-                        hour12: false,
-                      })}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </>
+            <OpsTab
+              offlineQueueCount={props.offlineQueueCount}
+              onSyncNow={props.onSyncNow}
+              perf={props.perf}
+              onToggleSmoothMode={props.onToggleSmoothMode}
+              onDetectDuplicates={props.onDetectDuplicates}
+            />
           )}
 
           {props.tab === "backup" && (

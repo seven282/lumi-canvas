@@ -58,11 +58,11 @@ const RATCHETS = [
   ["client/src/App.tsx", 590], // v1.3.0 usePresentation split
   ["client/src/lib/core.ts", 420], // v1.3.9 reliability split
   ["client/src/lib/ui-design.ts", 365], // v1.3.9 ui-components split
-  ["client/src/lib/ui-design-export.ts", 650],
+  ["client/src/lib/ui-design-export.ts", 600],
   ["client/src/lib/layout-smart.ts", 250],
   ["client/src/lib/primitives.ts", 90],
   ["client/src/lib/card-layers.ts", 480],
-  ["client/src/lib/ui-critique.ts", 620],
+  ["client/src/lib/ui-critique.ts", 395],
   ["client/src/lib/edge-routing.ts", 170],
   ["client/src/lib/prompt-history.ts", 130], // v1.2.8 favourites
   ["client/src/lib/selection-stats.ts", 80],
@@ -76,8 +76,8 @@ const RATCHETS = [
   ["client/src/components/canvas/NodeCard.tsx", 470],
   ["client/src/components/panels/Inspector.tsx", 560],
   ["client/src/components/panels/AiPanels.tsx", 545], // v1.3.1 GenerationHistory split
-  ["client/src/components/panels/AiChatComposer.tsx", 680],
-  ["client/src/components/panels/UiDesign.tsx", 650], // v1.3.9 left-panel split
+  ["client/src/components/panels/AiChatComposer.tsx", 525],
+  ["client/src/components/panels/UiDesign.tsx", 600], // v1.3.9 left-panel split
   ["client/src/components/panels/UiPreview.tsx", 220],
   ["client/src/components/panels/UiGenerate.tsx", 280],
   ["client/src/components/panels/inspector/FieldRow.tsx", 120],
@@ -115,8 +115,8 @@ const RATCHETS = [
   ["client/src/lib/ui-docs.ts", 100],
   // v1.2.8 splits + domain modules stay split; caps tightened.
   ["client/src/components/panels/GenerateDialogs.tsx", 470], // v1.3.2 BatchEditDialog split
-  ["client/src/components/panels/AssetPanels.tsx", 665], // v1.3.4 LibraryPanel split + smart album
-  ["client/src/components/panels/TimelinePanel.tsx", 620],
+  ["client/src/components/panels/AssetPanels.tsx", 590], // v1.3.4 LibraryPanel split + smart album
+  ["client/src/components/panels/TimelinePanel.tsx", 425],
   ["client/src/components/panels/StoryProjectDialog.tsx", 130],
   ["client/src/components/panels/GenerateFavorites.tsx", 160],
   ["client/src/components/panels/AssetInsights.tsx", 110],
@@ -163,8 +163,8 @@ const RATCHETS = [
   ["client/src/lib/ui-tokens-export.ts", 100],
   ["client/src/lib/shot-deps.ts", 140],
   ["client/src/lib/final-checklist.ts", 130],
-  ["client/src/components/panels/BoardMenu.tsx", 640],
-  ["client/src/components/panels/DataPanel.tsx", 685],
+  ["client/src/components/panels/BoardMenu.tsx", 435],
+  ["client/src/components/panels/DataPanel.tsx", 495],
   ["client/src/components/chrome/ContextMenu.tsx", 505],
   ["client/src/components/chrome/MultiSelectBar.tsx", 385], // v1.3.2 batch groups split
   ["client/src/components/chrome/TopBar.tsx", 275], // v1.3.3 export/more menu split
@@ -214,18 +214,18 @@ const RATCHETS = [
   ["client/src/components/panels/CutoutSlider.tsx", 50],
   ["client/src/components/chrome/TopBarExportMenu.tsx", 420],
   ["client/src/components/chrome/TopBarMoreMenu.tsx", 360],
-  ["client/src/hooks/useExports.ts", 610],
+  ["client/src/hooks/useExports.ts", 600],
   ["client/src/hooks/useExportDocs.ts", 340],
   ["client/src/hooks/useExportCode.ts", 200],
   ["client/src/hooks/useBoardActions.ts", 90],
   ["client/src/hooks/useBoardMutations.ts", 420],
   ["client/src/hooks/useBoardLayout.ts", 340],
   ["client/src/hooks/useBoardFocus.ts", 340],
-  ["client/src/hooks/useImageEditor.ts", 660],
+  ["client/src/hooks/useImageEditor.ts", 600],
   ["client/src/lib/card-critical.ts", 170],
   // v1.3.4 review splits: every file under 800 lines, new modules
   // ratcheted at birth so the split cannot regrow.
-  ["client/src/hooks/useCanvasPointer.ts", 660], // v1.3.9 aux-hooks split
+  ["client/src/hooks/useCanvasPointer.ts", 600], // v1.3.9 aux-hooks split
   ["client/src/hooks/useCanvasZoom.ts", 75],
   ["client/src/hooks/useUiDesignEditor.ts", 250],
   ["client/src/lib/canvas-snap.ts", 180],
@@ -248,7 +248,6 @@ const RATCHETS = [
   ["client/src/components/panels/AnimSections.tsx", 465],
   ["client/src/components/panels/AnimLottieSections.tsx", 280],
   ["client/src/hooks/usePngExport.ts", 380],
-  ["client/src/hooks/useCanvasPointerAux.ts", 210],
   ["client/src/components/panels/ImageTextPanel.tsx", 295],
   ["client/src/components/panels/LayerEditor.tsx", 435],
   ["client/src/components/panels/UiDesignLeftPanel.tsx", 140],
@@ -258,17 +257,34 @@ const RATCHETS = [
   ["client/src/lib/reference-annotations.ts", 135],
   ["client/src/lib/batch-compress.ts", 215],
   ["client/src/components/chrome/BatchCompressDialog.tsx", 145],
+  // v1.4.0 review splits + features: 600 cap, new modules ratcheted.
+  ["client/src/lib/anim-encode.ts", 335],
+  ["client/src/lib/video-audio.ts", 155],
+  ["client/src/lib/ui-critique-fix.ts", 375],
+  ["client/src/lib/kind-meta-adapter.tsx", 295],
+  ["client/src/lib/brush-paint.ts", 40],
+  ["client/src/lib/perf-profile.ts", 75],
+  ["client/src/components/panels/CardTemplatesPanel.tsx", 235],
+  ["client/src/components/panels/TimelinePreview.tsx", 230],
+  ["client/src/components/panels/OpsTab.tsx", 430],
+  ["client/src/components/panels/AssetRow.tsx", 135],
+  ["client/src/components/panels/UiDesignAiTab.tsx", 70],
+  ["client/src/components/panels/AiChatResult.tsx", 160],
+  ["client/src/components/canvas/cards/CardTopBarProps.ts", 55],
+  ["server/src/actions/ai-ui.ts", 240],
+  ["server/src/generation-stats.ts", 90],
+  ["client/src/hooks/useCanvasPointerAux.ts", 285],
 ];
-// v1.3.9: the review split list is done again at the tighter cap —
-// every source file is under 700 lines (largest 670), so every
-// directory cap is 700 (actions tighter: its largest file is 608).
-// A file that wants to grow past 700 splits into a new module.
+// v1.4.0: the review split list is done again at the tighter cap —
+// every source file is under 600 lines (largest 599), so every
+// directory cap is 600. A file that wants to grow past 600 splits
+// into a new module.
 const DIR_CAPS = [
-  ["client/src/components/", 700],
-  ["client/src/hooks/", 700],
-  ["client/src/lib/", 700],
-  ["server/src/actions/", 650],
-  ["server/src/", 700],
+  ["client/src/components/", 600],
+  ["client/src/hooks/", 600],
+  ["client/src/lib/", 600],
+  ["server/src/actions/", 600],
+  ["server/src/", 600],
 ];
 
 for (const file of srcFiles) {

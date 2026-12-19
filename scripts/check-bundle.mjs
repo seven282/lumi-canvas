@@ -22,6 +22,10 @@
 // measured 1.537MB after 参考图标注 + 批量压缩 (dialog + libs);
 // budget 1.53MB -> 1.55MB, same platform fact (no code-splitting
 // in the SDK buildClient), splits kept every file under 700.
+// v1.4.0: budget tightened — CSS 110KB -> 90KB (measured ~82KB)
+// and total 1.66MB -> 1.64MB; JS held at 1.55MB (measured
+// ~1.54MB after 性能剖析 + 生成成本统计, ~10KB headroom is the
+// tightening: any new weight must now displace old weight).
 // Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
@@ -30,7 +34,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-const BUDGET = { js: 1_550_000, css: 110_000, total: 1_660_000 };
+const BUDGET = { js: 1_550_000, css: 90_000, total: 1_640_000 };
 
 if (!existsSync(assetsDir)) {
   console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");

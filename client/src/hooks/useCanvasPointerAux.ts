@@ -4,7 +4,9 @@
 // main hook's drag ref; behaviour unchanged.
 import { type ContextMenuState } from "../lib/app-shared";
 import { edgeScrollSpeed, smoothVelocity } from "../lib/core";
-import { type CanvasNode, type Viewport } from "../lib/types";
+import { type CanvasNode, type SnapGuides, type Viewport } from "../lib/types";
+import { type LockedGuide } from "../lib/canvas-groups";
+import { type UseMutationResult } from "@tanstack/react-query";
 import {
   useCallback,
   useEffect,
@@ -41,6 +43,49 @@ export interface CanvasDrag {
   /** Pan started via hand tool / space / middle button: a click
    *  without movement must not deselect (Figma hand behaviour). */
   viaHand?: boolean;
+}
+
+/** Props of useCanvasPointer (v1.4.0: moved here so the main
+ *  hook file stays under the 600-line cap). */
+export interface CanvasPointerProps {
+  activeBoardId: number | null;
+  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+  animateViewport: (target: Viewport, baseMs?: number) => void;
+  batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
+  cancelViewportAnim: () => void;
+  canvasRef: RefObject<HTMLDivElement | null>;
+  closeMenus: (except?: string | undefined) => void;
+  connectFromId: number | null;
+  createEdge: UseMutationResult<{ id: number; }, Error, { boardId: number; fromId: number; toId: number; label?: string | undefined; }, unknown>;
+  handToolRef: RefObject<boolean>;
+  lockedGuides: LockedGuide[];
+  nodeById: Map<number, CanvasNode>;
+  nodes: CanvasNode[];
+  overrides: Record<number, { x: number; y: number; w: number; h: number; }>;
+  readOnly: boolean;
+  selectedIds: number[];
+  setConnectFromId: Dispatch<SetStateAction<number | null>>;
+  setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
+  setDraggingId: Dispatch<SetStateAction<number | null>>;
+  setLayoutAnimating: Dispatch<SetStateAction<boolean>>;
+  setMarquee: Dispatch<SetStateAction<{ x1: number; y1: number; x2: number; y2: number; } | null>>;
+  setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
+  setPanning: Dispatch<SetStateAction<boolean>>;
+  setPointerWorld: Dispatch<SetStateAction<{ x: number; y: number; } | null>>;
+  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
+  setSelectedId: (id: number | null) => void;
+  setSelectedIdState: Dispatch<SetStateAction<number | null>>;
+  setSelection: (ids: number[], primary?: number | null | undefined) => void;
+  setSnapGuides: Dispatch<SetStateAction<SnapGuides>>;
+  setTextToolArmed: Dispatch<SetStateAction<boolean>>;
+  setViewport: Dispatch<SetStateAction<Viewport>>;
+  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  spaceDownRef: RefObject<boolean>;
+  textToolArmed: boolean;
+  updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
+  viewport: Viewport;
+  viewportAnimRef: RefObject<number | null>;
+  viewportRef: RefObject<Viewport>;
 }
 
 export function useLongPressMenu(args: {
@@ -193,4 +238,35 @@ export function useEdgeAutoScroll(args: {
   useEffect(() => stopEdgeScroll, [stopEdgeScroll]);
 
   return { stopEdgeScroll, ensureEdgeScroll };
+}
+
+/** Pan-drag record factory (v1.4.0 split from useCanvasPointer). */
+export function makePanDrag(args: {
+  pointerId: number;
+  clientX: number;
+  clientY: number;
+  viaHand: boolean;
+  startViewport: Viewport;
+  baseSelection: number[];
+}): CanvasDrag {
+  return {
+    type: "pan",
+    viaHand: args.viaHand,
+    pointerId: args.pointerId,
+    startClientX: args.clientX,
+    startClientY: args.clientY,
+    startViewport: args.startViewport,
+    dragIds: [],
+    startPositions: {},
+    baseSelection: args.baseSelection,
+    additive: false,
+    moved: false,
+    lastClientX: args.clientX,
+    lastClientY: args.clientY,
+    lastMoveAt: performance.now(),
+    velX: 0,
+    velY: 0,
+    autoDx: 0,
+    autoDy: 0,
+  };
 }

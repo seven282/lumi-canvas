@@ -1,11 +1,12 @@
 // Component engineering (v1.0.0): generation actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { desc, eq } from "drizzle-orm";
+import { count, desc, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { coordSchema, referenceImageSchema } from "../core";
 import { nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, logActivity, enforceRateLimit } from "../shared";
 import { idSchema, instructionSchema, orientationSchema } from "../validation";
+import { aggregateGenerationStats } from "../generation-stats";
 
 /** Seed reuse （种子复用， v1.2.3): the hosted model takes no seed
  *  parameter, so the seed rides in the prompt and is recorded on
@@ -229,6 +230,64 @@ export const generationActions = {
           })),
         ),
       };
+    },
+  }),
+  generationStats: defineAction({
+    description:
+      "生成成本统计：按生成次数汇总今天/近7天/近30天、方向、近14天趋势与项目排行（不估算金额）。",
+    request: z.object({
+      tzOffsetMin: z.number().int().min(-720).max(840).default(480),
+    }),
+    response: z.object({
+      total: z.number(),
+      sampled: z.number(),
+      truncated: z.boolean(),
+      today: z.number(),
+      last7Days: z.number(),
+      last30Days: z.number(),
+      byOrientation: z.array(
+        z.object({ orientation: z.string(), count: z.number() }),
+      ),
+      byDay: z.array(z.object({ day: z.string(), count: z.number() })),
+      byBoard: z.array(
+        z.object({
+          boardId: z.number(),
+          boardName: z.string(),
+          count: z.number(),
+        }),
+      ),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [totalRow] = await db
+        .select({ n: count() })
+        .from(schema.generations);
+      const rows = await db
+        .select({
+          createdAt: schema.generations.createdAt,
+          orientation: schema.generations.orientation,
+          boardId: schema.generations.boardId,
+        })
+        .from(schema.generations)
+        .orderBy(desc(schema.generations.createdAt), desc(schema.generations.id))
+        .limit(10001);
+      const truncated = rows.length > 10000;
+      const boards = await db
+        .select({ id: schema.boards.id, name: schema.boards.name })
+        .from(schema.boards);
+      const boardNames: Record<number, string> = {};
+      for (const b of boards) boardNames[b.id] = b.name;
+      const stats = aggregateGenerationStats(
+        rows.slice(0, 10000).map((r) => ({
+          createdAtMs: r.createdAt.getTime(),
+          orientation: r.orientation,
+          boardId: r.boardId,
+        })),
+        boardNames,
+        Date.now(),
+        args.tzOffsetMin,
+      );
+      return { total: totalRow?.n ?? 0, truncated, ...stats };
     },
   }),
   placeGeneration: defineAction({

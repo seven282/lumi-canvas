@@ -4,6 +4,39 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.4.0] - 2026-12-19
+
+### 审查优化：14 个大文件拆到 600 内 + 性能剖析 + 生成成本统计
+- 工程组件化：审查实测 14 个源文件超 600 行（最大 670），
+  全部拆到 600 内（最大 599）：kind-meta→kind-meta-adapter、
+  DataPanel→OpsTab、AssetPanels→AssetRow、
+  useCanvasPointer→aux 类型/平移工厂、UiDesign→UiDesignAiTab、
+  BoardMenu→CardTemplatesPanel、AiChatComposer→AiChatResult、
+  video→video-audio、animation→anim-encode、
+  ui-critique→ui-critique-fix、TimelinePanel→TimelinePreview、
+  useImageEditor→brush-paint、server ai→ai-ui、
+  CardTopBar→CardTopBarProps。lint 目录护栏 700→600
+  （actions 650→600），新模块进棘轮，行为不变。
+- 画布性能剖析面板：「更多 → 运行状态」同页新增（不另开
+  入口）：点开始后拖动画布/缩放 3 秒，rAF 真实帧采样算
+  FPS、平均/P95/最慢帧、卡顿帧（>50ms）与长任务数，
+  给流畅/略卡/卡顿判定和建议，卡顿时一键开流畅模式。
+  纯统计在 lib/perf-profile.ts，单测覆盖。
+- 生成成本统计：同页按生成次数统计（服务端新动作
+  generationStats，纯聚合 server/generation-stats.ts）：
+  今天/近 7 天/近 30 天/累计、近 14 天趋势柱、方向
+  （竖版/横版/方图）与项目排行；日界按客户端时区，
+  超 10000 次按最近 10000 次统计并明示。托管模型无可
+  核实单价，不估算金额。
+- 包体积预算收紧：CSS 110KB→90KB（实测约 82KB）、
+  合计 1.66MB→1.64MB；JS 守 1.55MB（实测约 1.546MB，
+  新增两功能后余量约 4KB，新重量须挤掉旧重量）。
+- 验证：`bun scripts/check.mjs` 全过，524 项测试全过
+  （新增 tests/optimize-140.test.ts 12 项），覆盖率
+  行 93.02% / 函数 94.80%；package.json 再次
+  清掉运行时脚手架带回的 recharts/zod 残留。工作流文件
+  未改动，同步本版源码推送后 CI 自动重跑应全绿。
+
 ## [1.3.9] - 2026-12-19
 
 ### 审查优化：10 个大文件拆到 700 内 + 参考图标注 + 批量压缩

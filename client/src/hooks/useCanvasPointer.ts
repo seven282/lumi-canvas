@@ -1,11 +1,12 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { type ContextMenuState } from "../lib/app-shared";
 import { clamp } from "../lib/core";
 import { snapDelta } from "../lib/canvas-snap";
 import { useCanvasZoom } from "./useCanvasZoom";
 import {
   type CanvasDrag,
+  type CanvasPointerProps,
+  makePanDrag,
   useEdgeAutoScroll,
   useLongPressMenu,
 } from "./useCanvasPointerAux";
@@ -13,51 +14,11 @@ import { recordGapUse } from "../lib/prefs";
 import { prefersReducedMotion } from "../lib/motion";
 import { isLayerLocked, frameMembers } from "../lib/node-utils";
 import { measureTextHeight, textStyleOf } from "../lib/text-style";
-import { expandSelectionToGroups, groupIdOf, type LockedGuide } from "../lib/canvas-groups";
-import { EMPTY_SNAP_GUIDES, type CanvasNode, type SnapGuides, type Viewport } from "../lib/types";
-import { type UseMutationResult } from "@tanstack/react-query";
-import { useRef, useCallback, type PointerEvent as ReactPointerEvent, type RefObject, type Dispatch, type SetStateAction } from "react";
+import { expandSelectionToGroups, groupIdOf } from "../lib/canvas-groups";
+import { EMPTY_SNAP_GUIDES, type CanvasNode, type Viewport } from "../lib/types";
+import { useRef, useCallback, type PointerEvent as ReactPointerEvent } from "react";
 
-export function useCanvasPointer(props: {
-  activeBoardId: number | null;
-  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
-  animateViewport: (target: Viewport, baseMs?: number) => void;
-  batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
-  cancelViewportAnim: () => void;
-  canvasRef: RefObject<HTMLDivElement | null>;
-  closeMenus: (except?: string | undefined) => void;
-  connectFromId: number | null;
-  createEdge: UseMutationResult<{ id: number; }, Error, { boardId: number; fromId: number; toId: number; label?: string | undefined; }, unknown>;
-  handToolRef: RefObject<boolean>;
-  lockedGuides: LockedGuide[];
-  nodeById: Map<number, CanvasNode>;
-  nodes: CanvasNode[];
-  overrides: Record<number, { x: number; y: number; w: number; h: number; }>;
-  readOnly: boolean;
-  selectedIds: number[];
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
-  setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
-  setDraggingId: Dispatch<SetStateAction<number | null>>;
-  setLayoutAnimating: Dispatch<SetStateAction<boolean>>;
-  setMarquee: Dispatch<SetStateAction<{ x1: number; y1: number; x2: number; y2: number; } | null>>;
-  setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
-  setPanning: Dispatch<SetStateAction<boolean>>;
-  setPointerWorld: Dispatch<SetStateAction<{ x: number; y: number; } | null>>;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setSelectedId: (id: number | null) => void;
-  setSelectedIdState: Dispatch<SetStateAction<number | null>>;
-  setSelection: (ids: number[], primary?: number | null | undefined) => void;
-  setSnapGuides: Dispatch<SetStateAction<SnapGuides>>;
-  setTextToolArmed: Dispatch<SetStateAction<boolean>>;
-  setViewport: Dispatch<SetStateAction<Viewport>>;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
-  spaceDownRef: RefObject<boolean>;
-  textToolArmed: boolean;
-  updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
-  viewport: Viewport;
-  viewportAnimRef: RefObject<number | null>;
-  viewportRef: RefObject<Viewport>;
-}) {
+export function useCanvasPointer(props: CanvasPointerProps) {
   const {
     activeBoardId, addNode, animateViewport, batchUpdateNodes, cancelViewportAnim, canvasRef,
     closeMenus, connectFromId, createEdge, handToolRef, lockedGuides, nodeById, nodes,
@@ -100,27 +61,11 @@ export function useCanvasPointer(props: {
 
   const startPan = (e: ReactPointerEvent<HTMLDivElement>) => {
     setPanning(true);
-    dragRef.current = {
-      type: "pan",
-      viaHand:
-        handToolRef.current || spaceDownRef.current || e.button === 1,
-      pointerId: e.pointerId,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      startViewport: viewport,
-      dragIds: [],
-      startPositions: {},
-      baseSelection: selectedIds,
-      additive: false,
-      moved: false,
-      lastClientX: e.clientX,
-      lastClientY: e.clientY,
-      lastMoveAt: performance.now(),
-      velX: 0,
-      velY: 0,
-      autoDx: 0,
-      autoDy: 0,
-    };
+    dragRef.current = makePanDrag({
+      pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY,
+      viaHand: handToolRef.current || spaceDownRef.current || e.button === 1,
+      startViewport: viewport, baseSelection: selectedIds,
+    });
   };
 
   const { longPressRef, cancelLongPress, startLongPress } =

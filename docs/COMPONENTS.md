@@ -515,3 +515,46 @@ AnimSections 701 也在列），逐个拆到 700 内，lint 目录上限
   `chrome/BatchCompressDialog.tsx`（入口只在多选「更多」
   菜单，与批量水印共用 App 的 batchImageTool 状态，
   App 行数不涨）。
+
+## 审查拆分：全部文件下 600 + 性能剖析/生成成本统计（v1.4.0）
+
+审查发现 14 个源文件在 600 行以上（最大 kind-meta 670），
+逐个拆到 600 内（最大 UiDesign 599），lint 目录上限
+700→600（actions 650→600），新模块全部进棘轮：
+
+- `lib/kind-meta.tsx` 670→395：IP-Adapter/InstantID 条目拆
+  `lib/kind-meta-adapter.tsx`，KIND_META spread 合并，
+  条目类型导出为 KindMetaEntry。
+- `panels/DataPanel.tsx` 668→479：运行状态页签拆
+  `panels/OpsTab.tsx`（含本轮性能剖析/生成成本统计）。
+- `panels/AssetPanels.tsx` 650→577：资产行拆
+  `panels/AssetRow.tsx`。
+- `hooks/useCanvasPointer.ts` 647→592：Props 类型与平移
+  拖拽工厂进 `hooks/useCanvasPointerAux.ts`。
+- `panels/UiDesign.tsx` 637→599：AI 页签拆
+  `panels/UiDesignAiTab.tsx`（收 ed 状态对象，同左面板）。
+- `panels/BoardMenu.tsx` 632→422：卡片模板/资产头拆
+  `panels/CardTemplatesPanel.tsx`，BoardMenu re-export。
+- `panels/AiChatComposer.tsx` 622→511：发送记录/AI 结果拆
+  `panels/AiChatResult.tsx`，结果类型导出为 AiChatResultData。
+- `lib/video.ts` 620→488：台词/字幕/音频拆
+  `lib/video-audio.ts`，video re-export。
+- `lib/animation.ts` 619→304：GIF/WebP 编码拆
+  `lib/anim-encode.ts`，animation re-export。
+- `lib/ui-critique.ts` 617→288：助手函数/一键修复/间距
+  检查拆 `lib/ui-critique-fix.ts`，ui-critique re-export。
+- `panels/TimelinePanel.tsx` 617→412：预览/主体面板拆
+  `panels/TimelinePreview.tsx`，TimelinePanel re-export。
+- `hooks/useImageEditor.ts` 611→592：画笔栅格化拆
+  `lib/brush-paint.ts`。
+- `server/src/actions/ai.ts` 608→397：UI 设计/发到对话拆
+  `server/src/actions/ai-ui.ts`，aiActions spread 合并。
+- `canvas/cards/CardTopBar.tsx` 602→565：Props 类型拆
+  `canvas/cards/CardTopBarProps.ts`，CardTopBar re-export。
+- 新功能各自成件：性能剖析纯统计 `lib/perf-profile.ts`
+  + OpsTab 内 3 秒 rAF 采样（入口只在运行状态，与画布
+  性能同页）；生成成本统计纯聚合
+  `server/src/generation-stats.ts` + generationStats 动作
+  + OpsTab 展示（按生成次数，不估算金额）。
+- 包体积预算收紧：CSS 110KB→90KB、合计 1.66MB→1.64MB，
+  JS 守 1.55MB。

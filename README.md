@@ -4,9 +4,9 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.3.9-blue)
-![测试](https://img.shields.io/badge/tests-512%20passing-brightgreen)
-![覆盖率](https://img.shields.io/badge/coverage-92.96%25%20lines-brightgreen)
+![版本](https://img.shields.io/badge/version-1.4.0-blue)
+![测试](https://img.shields.io/badge/tests-524%20passing-brightgreen)
+![覆盖率](https://img.shields.io/badge/coverage-93.02%25%20lines-brightgreen)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 
 > 私有个人项目。当前版本见 `VERSION`（与本页徽章、
@@ -26,6 +26,8 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   截止日期、卡片依赖）
 - 安全网：撤销/重做、版本快照（自动/手动/恢复前备份）、
   回收站、活动日志；选中只显示描边与顶栏，不自动弹窗
+- 性能剖析：运行状态里 3 秒帧采样算 FPS/P95/卡顿帧，
+  给流畅模式建议；与画布性能、生成成本统计同一入口
 
 ### AI 生成
 - 文生图生成与生成队列、生成历史、失败重试、批量生成
@@ -35,6 +37,8 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   扩图预设、ComfyUI 工作流导出
 - 参考图标注：定稿图上圈注写意见，生成时编号圈烧进参考图
   副本、意见拼进提示词，导出资产包同步列出
+- 生成成本统计：运行状态里按生成次数看今天/近 7 天/
+  近 30 天、近 14 天趋势、方向与项目排行（不估算金额）
 
 ### UI 设计
 - UI 画板编辑：iOS/HIG 与 anti-slop 设计模式、走查检查与
@@ -64,7 +68,7 @@ server actions + SQLite + blob 存储），不在本地起服务。
 
 ```bash
 bun scripts/check.mjs   # 全部生产门禁（版本/README 同步/lint/format/依赖/API 文档/包体积/测试/覆盖率）
-bun test tests          # 只跑测试（512 项）
+bun test tests          # 只跑测试（524 项）
 git config core.hooksPath .githooks   # 启用 pre-commit 门禁（每 clone 一次）
 ```
 

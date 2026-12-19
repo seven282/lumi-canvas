@@ -29,8 +29,8 @@ import {
 const read = (path: string) =>
   readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-describe("工程：700 行上限", () => {
-  test("全部源文件 ≤700 行，目录护栏已收紧到 700", () => {
+describe("工程：行数上限（v1.4.0 再收紧到 600）", () => {
+  test("全部源文件 ≤600 行，目录护栏已收紧到 600", () => {
     const root = new URL("..", import.meta.url).pathname;
     const walk = (dir: string): string[] =>
       readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
@@ -41,13 +41,14 @@ describe("工程：700 行上限", () => {
     );
     expect(files.length).toBeGreaterThan(290);
     for (const f of files) {
-      expect(read(f).split("\n").length - 1, f).toBeLessThanOrEqual(700);
+      expect(read(f).split("\n").length - 1, f).toBeLessThanOrEqual(600);
     }
     const lint = read("scripts/lint.mjs");
-    expect(lint).toContain('["client/src/components/", 700]');
-    expect(lint).toContain('["client/src/hooks/", 700]');
-    expect(lint).toContain('["client/src/lib/", 700]');
-    expect(lint).toContain('["server/src/", 700]');
+    expect(lint).toContain('["client/src/components/", 600]');
+    expect(lint).toContain('["client/src/hooks/", 600]');
+    expect(lint).toContain('["client/src/lib/", 600]');
+    expect(lint).toContain('["server/src/", 600]');
+    expect(lint).not.toContain(", 700]");
     expect(lint).not.toContain(", 800]");
   });
 
