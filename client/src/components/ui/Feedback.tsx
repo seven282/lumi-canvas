@@ -38,7 +38,7 @@ export function SkeletonRows(props: { rows?: number; label: string }) {
  *  `compact` for menus / small panels where the full medallion
  *  would outweigh the surface. */
 export function EmptyState(props: {
-  icon: ReactNode;
+  icon?: ReactNode;
   title: string;
   hint: string;
   compact?: boolean;

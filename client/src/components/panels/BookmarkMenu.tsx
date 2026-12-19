@@ -127,9 +127,8 @@ export function BookmarkMenu(props: {
         ) : bookmarks.length === 0 ? (
           <EmptyState
             compact
-            icon={<Bookmark size={18} />}
             title="还没有书签"
-            hint="保存视角，下次一键跳回。"
+            hint="保存视角，一键跳回。"
           />
         ) : (
           bookmarks.map((b) => (

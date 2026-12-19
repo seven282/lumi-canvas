@@ -59,9 +59,11 @@ export function DialogShell(props: {
         const first = items[0];
         const last = items[items.length - 1];
         if (!first || !last) return;
+        const at = document.activeElement as HTMLElement;
+        const inside = items.includes(at);
         const wrap = e.shiftKey
-          ? document.activeElement === first && last
-          : document.activeElement === last && first;
+          ? (!inside || at === first) && last
+          : (!inside || at === last) && first;
         if (wrap) {
           e.preventDefault();
           wrap.focus();
