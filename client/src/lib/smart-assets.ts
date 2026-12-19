@@ -1,4 +1,5 @@
-// Smart asset tags + similar-card recommendation (v1.2.0).
+// Smart asset tags + similar-card recommendation (v1.2.0;
+// v1.4.6 multi-signal 找相似：主体/收藏夹/来源/提示词）。
 // Derived on the fly from title / fields — never written back to
 // the card, so a user's own tags stay exactly as they typed them.
 // The asset panel merges these into search + filter chips and uses
@@ -8,6 +9,7 @@ export interface SmartAssetNode {
   id: number;
   kind: string;
   title: string;
+  color?: string;
   data: Record<string, string>;
   imageBlobKey?: string | null;
 }
@@ -118,7 +120,40 @@ export function similarNodes<T extends SmartAssetNode>(
       reasons.push("标题相近");
     }
     if (node.kind === target.kind) score += 1;
-    if (score > 0) scored.push({ node, score, reasons });
+    // v1.4.6 找相似增强 (Figma AI search 式多信号): same subject,
+    // same collection, same generation lineage and overlapping
+    // prompt wording all count, each with its own reason label.
+    const subjectOf = (n: SmartAssetNode) =>
+      (n.data.subjectName || n.data.atName || "").trim();
+    if (subjectOf(target) && subjectOf(node) === subjectOf(target)) {
+      score += 4;
+      reasons.push(`同主体 ${subjectOf(target)}`);
+    }
+    const collectionOf = (n: SmartAssetNode) => (n.data.collection || "").trim();
+    if (collectionOf(target) && collectionOf(node) === collectionOf(target)) {
+      score += 2;
+      reasons.push(`同收藏夹 ${collectionOf(target)}`);
+    }
+    const lineageOf = (n: SmartAssetNode) =>
+      n.data.generatedFrom || n.data.extendedFrom || "";
+    if (
+      lineageOf(node) === String(target.id) ||
+      lineageOf(target) === String(node.id) ||
+      (lineageOf(target) && lineageOf(node) === lineageOf(target))
+    ) {
+      score += 3;
+      reasons.push("同来源生成/延展");
+    }
+    const promptTokens = (n: SmartAssetNode) =>
+      titleTokens(`${n.data.prompt || ""} ${n.data.caption || ""}`);
+    const targetPrompt = promptTokens(target);
+    const sharedPrompt = [...promptTokens(node)].filter((t) => targetPrompt.has(t));
+    if (sharedPrompt.length >= 2) {
+      score += Math.min(sharedPrompt.length, 3);
+      reasons.push("提示词相近");
+    }
+    if (target.color && node.color === target.color) score += 1;
+    if (score > 1) scored.push({ node, score, reasons });
   }
   return scored
     .sort((a, b) => b.score - a.score || a.node.id - b.node.id)
