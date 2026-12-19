@@ -7,9 +7,9 @@ import { KIND_META } from "../../lib/kind-meta";
 import { drawOverlaysOnCanvas } from "../../lib/overlay-canvas";
 import { requestSaveTarget, saveBlob, saveNoticeText } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
-import { AdvancedFold, DialogShell, IconButton, Spinner } from "../ui";
+import { AdvancedFold, DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
 import { CutoutSlider } from "./ImageEditor";
-import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed, X } from "lucide-react";
+import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 
 export function PngExportDialog(props: {
@@ -355,34 +355,13 @@ export function PngExportDialog(props: {
 
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label={`导出 PNG：${node.title || "未命名"}`}
-        className="glass-panel dialog-in max-h-[94%] w-full max-w-xl overflow-y-auto rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold tracking-tight">
-              导出 PNG · {node.title || "未命名"}
-            </h2>
-            <p className="mt-0.5 text-xs text-[var(--dim)]">
-              {img
-                ? `原图 ${img.naturalWidth} × ${img.naturalHeight}`
-                : loadError
-                  ? "图片加载失败，关掉重试"
-                  : "图片加载中…"}
-            </p>
-          </div>
-          <IconButton
-            type="button"
-            aria-label="关闭导出 PNG"
-            onClick={props.onClose}
-            variant="plain"
-          >
-            <X size={18} />
-          </IconButton>
-        </div>
+      <DialogPanel label={`导出 PNG：${node.title || "未命名"}`} size="xl" scroll maxHeight="94%">
+        <DialogHeader
+          title={`导出 PNG · ${node.title || "未命名"}`}
+          subtitle={img ? `原图 ${img.naturalWidth} × ${img.naturalHeight}` : loadError ? "图片加载失败，关掉重试" : "图片加载中…"}
+          onClose={props.onClose}
+          closeLabel="关闭导出 PNG"
+        />
 
         <div className="mt-3 flex gap-1.5" role="tablist" aria-label="导出模式">
           <button
@@ -746,7 +725,7 @@ export function PngExportDialog(props: {
             </button>
           )}
         </div>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }

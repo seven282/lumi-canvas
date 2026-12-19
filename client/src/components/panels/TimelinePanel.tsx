@@ -4,12 +4,12 @@ import { api } from "../../api";
 import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation";
 import { clamp, parseDurationSeconds } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
-import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl } from "../../lib/node-utils";
+import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl, waveformPeaks } from "../../lib/node-utils";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
 import { Chip, Input } from "../ui";
-import { KEYFRAME_EASINGS, KEYFRAME_STOPS, keyframeEasingOf, parseKeyframes, SUBTITLE_SIZES, SUBTITLE_STYLES, subtitleStyleOf, toggleKeyframe } from "../../lib/timeline-keyframes";
+import { KEYFRAME_EASINGS, KEYFRAME_STOPS, TRANSITION_PRESETS, keyframeEasingOf, parseKeyframes, resamplePeaks, SUBTITLE_SIZES, SUBTITLE_STYLES, subtitleStyleOf, toggleKeyframe, transitionPresetOf } from "../../lib/timeline-keyframes";
 import { AssetsHeader } from "./BoardMenu";
 import { useQuery } from "@tanstack/react-query";
 import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Film, Fingerprint, Pause, Play, Plus, Search, X } from "lucide-react";
@@ -254,6 +254,13 @@ export function TimelinePanel(props: {
                   title={audios.length ? audios.map((a) => audioMixHint(a.data)).join("；") : "还没连音频卡"}
                 >
                   <AudioLines size={11} className="shrink-0" />
+                  {audios[0] && (audios[0].data.waveform ?? "").split(",").filter(Boolean).length >= 8 && (
+                    <span aria-hidden="true" className="flex h-4 shrink-0 items-center gap-[1.5px]" title={`音频波形：${audios[0].title || "音频"}`}>
+                      {resamplePeaks(waveformPeaks(audios[0]), 18).map((peak, bi) => (
+                        <span key={bi} className="w-[2px] rounded-full bg-[var(--accent)]" style={{ height: `${Math.max(18, peak)}%` }} />
+                      ))}
+                    </span>
+                  )}
                   <span className="truncate">
                     {audios.length
                       ? audios
@@ -301,6 +308,20 @@ export function TimelinePanel(props: {
                       pressed={keyframeEasingOf(selectedShot.data.keyframeEasing) === easing.key}
                       onClick={() => props.onUpdateShotData(selectedShot, {
                         keyframeEasing: easing.key,
+                      })}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="转场预设">
+                  <span className="text-[11px] font-medium text-[var(--dim)]">转场</span>
+                  {TRANSITION_PRESETS.map((preset) => (
+                    <Chip
+                      key={preset.key}
+                      label={preset.label}
+                      ariaLabel={`转场预设：${preset.label}（剪辑清单导出带转场）`}
+                      pressed={transitionPresetOf(selectedShot.data.transition)?.key === preset.key}
+                      onClick={() => props.onUpdateShotData(selectedShot, {
+                        transition: preset.label,
                       })}
                     />
                   ))}

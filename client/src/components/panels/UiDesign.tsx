@@ -55,8 +55,6 @@ import { Chip, ChipRow, Spinner } from "../ui";
 import { activeVariantKey, applyVariantToSameType, breakpointOverflow, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
 import {
 addStateVariants,
-applyFindingFix,
-critiqueDesign,
 defaultDesign,
 designSummary,
 FRAME_PRESETS,
@@ -70,15 +68,14 @@ THEME_PRESETS,
 UI_ELEMENT_STATES,
 UI_STATE_LABELS,
 toSkillDesignJson,
-uiContrast,
 UI_COMPONENTS,
 UI_ELEMENT_TYPES,
 type UiDesign,
 type UiElement,
 type UiElementType,
-type UiFinding,
 } from "../../lib/ui-design";
 import { exportHtml, exportReact, exportTokens } from "../../lib/ui-design-export";
+import { applyFindingFix, contrastReport, critiqueDesign, type UiFinding } from "../../lib/ui-critique";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -883,24 +880,17 @@ export function UiDesignEditor(props: {
                     }} />
                 </div>
               ))}
-              <div className="flex flex-col gap-1 pt-1">
-                {([
-                  ["正文 / 背景", design.theme.text, design.theme.bg, 4.5],
-                  ["次要文字 / 背景", design.theme.muted, design.theme.bg, 4.5],
-                  ["主按钮字 / 主色", design.theme.onPrimary, design.theme.primary, 3],
-                ] as const).map(([label, fg, bg, need]) => {
-                  const ratio = uiContrast(fg, bg);
-                  const pass = ratio >= need;
-                  return (
-                    <p key={label} className="flex items-center gap-2 text-[13px]">
-                      <span className="flex-1 text-[var(--dim)]">{label}对比度</span>
-                      <span className="tabular-nums font-medium">{ratio.toFixed(1)}:1</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${pass ? "bg-[var(--success-soft)] text-[var(--success)]" : "bg-[var(--danger-soft)] text-[var(--danger)]"}`}>
-                        {pass ? "达标" : `低于 ${need}:1`}
-                      </span>
-                    </p>
-                  );
-                })}
+              <div className="flex flex-col gap-1 pt-1" aria-label="无障碍对比度报告">
+                <p className="text-[11px] font-semibold text-[var(--dim)]">无障碍对比度（WCAG AA）</p>
+                {contrastReport(design).map(({ label, ratio, need, pass }) => (
+                  <p key={label} className="flex items-center gap-2 text-[13px]">
+                    <span className="flex-1 text-[var(--dim)]">{label}对比度</span>
+                    <span className="tabular-nums font-medium">{ratio.toFixed(1)}:1</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${pass ? "bg-[var(--success-soft)] text-[var(--success)]" : "bg-[var(--danger-soft)] text-[var(--danger)]"}`}>
+                      {pass ? "达标" : `低于 ${need}:1`}
+                    </span>
+                  </p>
+                ))}
               </div>
             </div>
 
