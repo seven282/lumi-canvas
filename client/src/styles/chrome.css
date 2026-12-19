@@ -1,0 +1,177 @@
+/* App chrome: tool rail, tooltips, asset column, dialogs folds,
+   AI capsule, touch targets. */
+/* Left icon rail: floats over the canvas area; when the asset
+   column opens the whole canvas area (rail included) shifts
+   right of it, like Jimeng. */
+.tool-rail {
+  left: 12px;
+  transition: left var(--dur-panel) var(--ease-standard);
+}
+@media (min-width: 640px) {
+  .tool-rail { left: 16px; }
+}
+/* Rail tooltips: pure icons, name appears on hover / keyboard focus */
+.tool-tip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(26, 26, 30, 0.94);
+  color: #f4f4f6;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-micro) var(--ease-standard),
+    transform var(--dur-micro) var(--ease-standard);
+  z-index: 60;
+}
+.tool-rail-btn:hover .tool-tip,
+.tool-rail-btn:focus-visible .tool-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-rail, .tool-tip { transition: none; }
+}
+/* Zoom-bar tooltips （时间线 / 图层 / 书签）: pure icons in the
+   bottom-left capsule, name floats above the button on hover /
+   keyboard focus, same spec as the rail tooltips. */
+.zoom-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(3px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(26, 26, 30, 0.94);
+  color: #f4f4f6;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-micro) var(--ease-standard),
+    transform var(--dur-micro) var(--ease-standard);
+  z-index: 60;
+}
+.zoom-tip-btn:hover .zoom-tip,
+.zoom-tip-btn:focus-visible .zoom-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+/* While its menu/panel is open the name would sit under it — hide. */
+.zoom-tip-btn[aria-expanded="true"] .zoom-tip,
+.zoom-tip-btn[aria-pressed="true"] .zoom-tip {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zoom-tip { transition: none; }
+}
+
+/* Floating property panel width (drag-resizable, remembered) */
+@media (min-width: 640px) {
+  .inspector-float {
+    width: var(--insp-w, 320px);
+    max-width: calc(100vw - 32px);
+  }
+}
+
+/* ---- Round 11: docked asset column + on-demand panels ----------
+   资产管理 expands as its own column left of the canvas (Jimeng):
+   the canvas area shrinks instead of being covered. The column
+   pushes in via negative margin so the canvas glides narrower;
+   on phones it takes the full screen. Selecting a card shows
+   only its icon top bar — 属性 / 生成 / AI panels appear on
+   demand from the right. */
+@keyframes asset-column-in {
+  from { margin-left: -100vw; }
+  to { margin-left: 0; }
+}
+@keyframes asset-column-out {
+  from { margin-left: 0; }
+  to { margin-left: -100vw; }
+}
+@media (min-width: 640px) {
+  @keyframes asset-column-in {
+    from { margin-left: -340px; }
+    to { margin-left: 0; }
+  }
+  @keyframes asset-column-out {
+    from { margin-left: 0; }
+    to { margin-left: -340px; }
+  }
+}
+.asset-column-in {
+  animation: asset-column-in var(--dur-panel) var(--ease-enter) both;
+}
+.asset-column-out {
+  animation: asset-column-out var(--dur-exit) var(--ease-exit) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .asset-column-in, .asset-column-out { animation: none; }
+}
+
+/* ---- Round 12: slim dialogs ---------------------------------------
+   Every dialog/panel: preview + necessary options + one primary
+   button. Explanatory paragraphs are gone; advanced parameters
+   fold into 高级设置 (collapsed by default), help sections fold
+   the same way. */
+.help-section summary {
+  list-style: none;
+  cursor: pointer;
+}
+.help-section summary::-webkit-details-marker {
+  display: none;
+}
+.help-section .help-chevron {
+  transition: transform var(--dur-standard) var(--ease-standard);
+}
+.help-section[open ] .help-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-section .help-chevron { transition: none; }
+}
+
+/* ---- Round 13: capsule AI input ----------------------------------
+   The 与 AI 对话 input is a pill in the panel's own surface tones
+   (light panel = pale grey pill, dark panel = charcoal pill). The
+   focus ring follows the capsule; the textarea itself shows no
+   rectangular outline. */
+.ai-capsule {
+  transition:
+    border-color var(--dur-micro) var(--ease-standard),
+    box-shadow var(--dur-micro) var(--ease-standard);
+}
+.ai-capsule:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.capsule-input:focus,
+.capsule-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-capsule { transition: none; }
+}
+
+/* ---- Shipwright round: accessibility touch targets ----
+   Coarse pointers get WCAG-sized targets without bloating the
+   desktop chrome: menu rows, dialog buttons and the card top bar
+   grow to 44px tall on touch devices only. */
+@media (pointer: coarse) {
+  .menu-item { min-height: 44px; }
+  .ui-btn { min-height: 44px; }
+  .ui-icon-btn { width: 44px; height: 44px; }
+  .dark-bar-btn { height: 44px; }
+  .dark-bar-icon { width: 44px; }
+}

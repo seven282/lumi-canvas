@@ -1,0 +1,77 @@
+/* Base layer: document, shell, glass chrome, canvas dots,
+   older-WebView fallbacks. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+  html, body, #root {
+    height: 100%;
+    overscroll-behavior: none;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--edge);
+    border-radius: 999px;
+  }
+}
+
+/* Full-screen shell. 100vh first: older Android WebViews don't know
+   dvh, and a dropped height collapses this all-absolute layout to a
+   blank page. Supporting browsers take the dvh line. */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.font-display {
+  font-family: inherit;
+  letter-spacing: -0.01em;
+}
+
+/* Floating glass chrome: top bar, tool rail, zoom, panels */
+.glass-panel {
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-panel);
+}
+
+.canvas-dots {
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+}
+
+.no-touch-action {
+  touch-action: none;
+}
+
+/* Older Android WebViews (pre-Chrome 104) ignore the CSS `translate`
+   property Tailwind v4's translate utilities compile to, which left
+   centred chrome shifted half its width right, off the screen edge.
+   Chrome here centres with margins instead; the desktop tool rail
+   still needs a vertical nudge, done with classic transform. The two
+   utility overrides are a safety net for any future -translate-*
+   class so it degrades to transform instead of doing nothing. */
+.-translate-x-1\/2 {
+  transform: translateX(-50%);
+}
+.-translate-y-1\/2 {
+  transform: translateY(-50%);
+}
+

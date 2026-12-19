@@ -1,0 +1,336 @@
+/* Motion system: keyframes + entrance/exit classes.
+   Only transform / opacity / box-shadow animate. */
+/* ---- Motion system -------------------------------------------------
+   Only transform / opacity / box-shadow animate (compositor-friendly
+   and understood by older Android WebViews — no standalone
+   translate/scale properties, no color-mix). Entrances decelerate
+   and run longer; exits accelerate at ~65% of the entrance time. */
+
+/* Press feedback (Corporate: scale 0.97, ~60ms in, settle on release).
+   Buttons carrying an inline transform (ports, edge delete) keep
+   theirs — inline style wins over this rule, nothing jumps. */
+button {
+  transition:
+    transform var(--dur-micro) var(--ease-standard),
+    background-color var(--dur-micro) var(--ease-standard),
+    color var(--dur-micro) var(--ease-standard),
+    opacity var(--dur-micro) var(--ease-standard);
+}
+button:active:not(:disabled):not(.no-press) {
+  transform: scale(0.97);
+}
+button[aria-expanded] .chevron-rotate {
+  transition: transform var(--dur-standard) var(--ease-standard);
+}
+button[aria-expanded="true"] .chevron-rotate {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .icon-lift:hover svg {
+    transform: translateY(-1px);
+  }
+  .icon-lift svg {
+    transition: transform var(--dur-micro) var(--ease-standard);
+  }
+}
+
+/* Form fields: border + soft ring arrive together on focus */
+input, textarea, select {
+  transition:
+    border-color 150ms var(--ease-standard),
+    background-color 150ms var(--ease-standard),
+    box-shadow 150ms var(--ease-standard);
+}
+input:focus, textarea:focus, select:focus {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.color-swatch[aria-pressed="true"] {
+  transform: scale(1.18);
+}
+
+/* Cards: shadow/border ease on select; lift while dragging, settle
+   back on release (follow-through). */
+.node-card {
+  transition:
+    box-shadow var(--dur-standard) var(--ease-standard),
+    border-color var(--dur-micro) var(--ease-standard),
+    transform var(--dur-standard) var(--ease-standard);
+}
+.node-card--dragging {
+  transform: scale(1.015);
+  transition-duration: var(--dur-micro);
+}
+/* Tidy-up glide: left/top only transition while arranging, never
+   while dragging (that would lag behind the finger). */
+.node-layout-anim {
+  transition:
+    left 450ms var(--ease-standard),
+    top 450ms var(--ease-standard);
+}
+/* New / first-seen card: rises 14px, scales 0.94 -> 1.015 -> 1
+   (paper material, ~3% overshoot, shadow arrives with it). */
+@keyframes node-enter {
+  0% { opacity: 0; transform: translateY(14px) scale(0.94); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.015); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.node-enter {
+  animation: node-enter 300ms var(--ease-enter) both;
+  transform-origin: 50% 60%;
+}
+
+/* Connection ports: grow toward the pointer state; the connect
+   source breathes a ring (ambient layer) while targets pulse once
+   in sympathy. Box-shadow only — inline transform stays untouched. */
+.port {
+  opacity: 0;
+  transition:
+    opacity var(--dur-micro) var(--ease-standard),
+    transform var(--dur-standard) var(--ease-standard),
+    border-color var(--dur-micro) var(--ease-standard),
+    box-shadow var(--dur-standard) var(--ease-standard);
+}
+/* Ports stay out of the picture until the card is hovered,
+   keyboard-focused, selected or part of a connection in flight. */
+.node-wrap:hover .port,
+.node-wrap:focus-within .port,
+.port.port-visible {
+  opacity: 1;
+}
+@keyframes port-ring {
+  0% { box-shadow: 0 0 0 0 var(--accent-soft); }
+  70% { box-shadow: 0 0 0 9px rgba(0, 0, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+}
+.port-source {
+  animation: port-ring 1.4s ease-out infinite;
+}
+.port-target {
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+/* Selected-card toolbar pops from the card's top edge */
+@keyframes toolbar-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.node-toolbar-in {
+  animation: toolbar-pop var(--dur-standard) var(--ease-enter) both;
+  transform-origin: 50% 100%;
+}
+
+/* Menus emerge from their trigger (scale 0.96 + 4px drift) and
+   collapse back toward it, faster, on exit. Origin set per menu. */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes menu-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-3px) scale(0.97); }
+}
+.menu-in { animation: menu-in var(--dur-standard) var(--ease-enter) both; }
+.menu-out { animation: menu-out var(--dur-exit) var(--ease-exit) both; }
+@keyframes menu-up-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.menu-up-in { animation: menu-up-in var(--dur-standard) var(--ease-enter) both; }
+@keyframes menu-up-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(3px) scale(0.97); }
+}
+.menu-up-out { animation: menu-up-out var(--dur-exit) var(--ease-exit) both; }
+/* Adapter menu: pops up from the dock on phones, out from the
+   left rail on desktop — origin follows the trigger. */
+.adapter-menu { transform-origin: 100% 100%; }
+@media (min-width: 640px) {
+  .adapter-menu { transform-origin: 0 0; }
+}
+
+/* Inspector: bottom sheet on phones (arrives from below), side
+   panel on desktop (arrives from the right edge it docks to). */
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sheet-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(24px); }
+}
+.inspector-in { animation: sheet-in var(--dur-panel) var(--ease-enter) both; }
+.inspector-out { animation: sheet-out var(--dur-exit) var(--ease-exit) both; }
+@media (min-width: 640px) {
+  @keyframes sheet-in {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes sheet-out {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(20px); }
+  }
+}
+
+/* Asset list slides from the header corner it hangs under */
+@keyframes list-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes list-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+.list-in {
+  animation: list-in var(--dur-panel) var(--ease-enter) both;
+  transform-origin: 0 0;
+}
+.list-out {
+  animation: list-out var(--dur-exit) var(--ease-exit) both;
+  transform-origin: 0 0;
+}
+
+/* Help dialog: sheet on phones, centred scale-in on desktop;
+   backdrop fades in step (secondary layer). */
+.dialog-in { animation: sheet-in var(--dur-panel) var(--ease-enter) both; }
+.dialog-out { animation: sheet-out var(--dur-exit) var(--ease-exit) both; }
+@media (min-width: 640px) {
+  @keyframes dialog-pop {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes dialog-pop-out {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(6px) scale(0.97); }
+  }
+  .dialog-in { animation: dialog-pop var(--dur-panel) var(--ease-enter) both; }
+  .dialog-out { animation: dialog-pop-out 200ms var(--ease-exit) both; }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.backdrop-in { animation: backdrop-in var(--dur-standard) var(--ease-standard) both; }
+.backdrop-out { animation: backdrop-out var(--dur-exit) var(--ease-exit) both; }
+
+/* Toast: rises from the dock with a small settle; the check pops
+   60ms after the pill lands (secondary layer). Exit drops away. */
+@keyframes toast-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+.toast-in { animation: toast-in 280ms var(--ease-enter) both; }
+.toast-out { animation: toast-out var(--dur-exit) var(--ease-exit) both; }
+@keyframes check-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  70% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.toast-check {
+  animation: check-pop 240ms var(--ease-enter) 60ms both;
+}
+
+/* Connect banner drops from the header; leaves the same way */
+@keyframes banner-in {
+  from { opacity: 0; transform: translateY(-14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes banner-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-10px) scale(0.98); }
+}
+.banner-in { animation: banner-in var(--dur-standard) var(--ease-enter) both; }
+.banner-out { animation: banner-out var(--dur-exit) var(--ease-exit) both; }
+
+/* Anything on its way out stops taking taps */
+.leaving { pointer-events: none; }
+
+/* Staggered entrances (list rows, empty-state choreography).
+   Delay comes inline; total budget stays under 500ms. */
+@keyframes stagger-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stagger-in {
+  animation: stagger-in var(--dur-standard) var(--ease-enter) both;
+}
+@keyframes link-grow {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+.empty-link {
+  transform-origin: 0 50%;
+  animation: link-grow 380ms var(--ease-enter) both;
+}
+
+/* Save indicator breathes while a mutation is in flight */
+@keyframes save-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+.save-dot-busy {
+  animation: save-pulse 1s ease-in-out infinite;
+}
+
+/* Generic gentle rise (empty state, legacy panels) */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise-in {
+  animation: rise-in var(--dur-panel) var(--ease-enter) both;
+}
+
+/* Selected / preview edge: dashes flow toward the target node */
+@keyframes edge-flow {
+  to { stroke-dashoffset: -24; }
+}
+.edge-flow {
+  animation: edge-flow 0.9s linear infinite;
+}
+/* A just-connected edge draws itself from source to target
+   (pathLength=1 normalises the dash math for any curve). */
+@keyframes edge-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.edge-draw {
+  stroke-dasharray: 1;
+  animation: edge-draw 420ms var(--ease-enter) both;
+}
+
+/* Search-locate highlight: accent ring pulses around the found card */
+@keyframes node-highlight {
+  0% { box-shadow: 0 0 0 2px var(--selection), 0 0 0 6px rgba(13, 153, 255, 0.18), var(--shadow-node); }
+  50% { box-shadow: 0 0 0 2px var(--selection), 0 0 0 14px transparent, var(--shadow-node); }
+  100% { box-shadow: 0 0 0 2px var(--selection), 0 0 0 6px rgba(13, 153, 255, 0.18), var(--shadow-node); }
+}
+.node-highlight {
+  animation: node-highlight 0.95s var(--ease-standard) 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in, .edge-flow, .edge-draw, .node-enter, .node-toolbar-in,
+  .menu-in, .menu-out, .menu-up-in, .menu-up-out,
+  .inspector-in, .inspector-out, .list-in, .list-out,
+  .dialog-in, .dialog-out, .backdrop-in, .backdrop-out,
+  .toast-in, .toast-out, .toast-check, .banner-in, .banner-out,
+  .stagger-in, .empty-link, .save-dot-busy, .port-source, .node-highlight {
+    animation: none;
+  }
+  .node-card, .node-layout-anim, .port, button, input, textarea, select {
+    transition: none;
+  }
+  button:active:not(:disabled):not(.no-press) {
+    transform: none;
+  }
+}
+

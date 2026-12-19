@@ -1883,12 +1883,12 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "0.7.0";
+export const APP_VERSION = "0.8.0";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "卡片锁定直达顶栏：单卡/多选一键锁定防误拖，整理、对齐、方向键不移动锁定卡，复制出的新卡默认未锁定";
+  "组件工程化：按钮/菜单/弹窗/输入统一组件库，样式分层、设计令牌一处管理，功能不变";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 

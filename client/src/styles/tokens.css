@@ -1,0 +1,171 @@
+/* Design tokens — the single source for colour, radius, motion
+   and status values (light / dark / forced themes). JS mirror:
+   lib/tokens.ts. Change a value here, it changes everywhere. */
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+}
+
+:root {
+  color-scheme: light dark;
+  /* Neutral studio canvas (light), modelled on pro node-canvas tools */
+  --bg: #ececee;
+  --canvas: #ececee;
+  --dot: #c6c6cd;
+  --surface: #ffffff;
+  --surface-2: #f4f4f6;
+  --panel: rgba(255, 255, 255, 0.86);
+  --text: #17171a;
+  --dim: #5f5f69;
+  --border: rgba(20, 20, 25, 0.09);
+  --accent: #cc4e02;
+  --accent-soft: rgba(249, 99, 2, 0.1);
+  /* Selection outline (Figma/Jimeng blue), distinct from the orange
+     brand accent so a selected card reads instantly. */
+  --selection: #0d99ff;
+  --on-accent: #ffffff;
+  --edge: #a8a8b3;
+  --shadow-panel: 0 12px 36px rgba(20, 20, 30, 0.14), 0 2px 8px rgba(20, 20, 30, 0.08);
+  --shadow-node: 0 10px 28px rgba(20, 20, 30, 0.13), 0 1px 4px rgba(20, 20, 30, 0.08);
+  --radius: 14px;
+  /* Motion identity (motion-design skill, Corporate archetype for a pro
+     tool; cards are "paper" so they alone get a 3% overshoot):
+     one signature easing for on-screen moves, decelerate to enter,
+     accelerate to exit, three durations — micro / standard / panel. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --dur-micro: 120ms;
+  --dur-standard: 220ms;
+  --dur-panel: 320ms;
+  --dur-exit: 180ms;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Charcoal editing canvas (dark), like Jimeng / tldraw dark */
+    --bg: #171719;
+    --canvas: #171719;
+    --dot: #2f2f34;
+    --surface: #232327;
+    --surface-2: #2c2c31;
+    --panel: rgba(35, 35, 39, 0.88);
+    --text: #f4f4f6;
+    --dim: #a3a3ad;
+    --border: rgba(255, 255, 255, 0.09);
+    --accent: #ff7a1a;
+    --accent-soft: rgba(255, 122, 26, 0.14);
+    --on-accent: #1d0e00;
+    --edge: #5c5c66;
+    --shadow-panel: 0 16px 44px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.4);
+    --shadow-node: 0 14px 36px rgba(0, 0, 0, 0.45), 0 1px 5px rgba(0, 0, 0, 0.35);
+  }
+}
+
+
+/* ---- Round 5: one visual spec ------------------------------------
+   Radius scale, semantic status colours and shared control styles so
+   every panel/menu/dialog speaks the same language in light + dark.
+   sm = chips/thumbs, md = cards/inputs, lg = menus, xl = dialogs. */
+:root {
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.12);
+  --warning: #b45309;
+  --warning-soft: rgba(217, 119, 6, 0.14);
+  --info: #0284c7;
+  --info-soft: rgba(2, 132, 199, 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.14);
+    --warning: #fbbf24;
+    --warning-soft: rgba(251, 191, 36, 0.14);
+    --info: #38bdf8;
+    --info-soft: rgba(56, 189, 248, 0.14);
+  }
+}
+
+/* ---- Round 10: Jimeng immersive layout ---------------------------
+   Full-screen canvas, no docked columns. Dark is the default theme
+   (class on <html>, remembered per device); light is one tap away
+   in the top bar. All chrome floats: top bar, left icon rail,
+   asset drawer, right property panel, zoom + AI capsules. */
+:root.theme-dark {
+  color-scheme: dark;
+  --bg: #101012;
+  --canvas: #101012;
+  --dot: #26262c;
+  --surface: #1e1e23;
+  --surface-2: #2a2a31;
+  --panel: rgba(30, 30, 36, 0.9);
+  --text: #f4f4f6;
+  --dim: #a6a6b0;
+  --border: rgba(255, 255, 255, 0.09);
+  --accent: #ff7a1a;
+  --accent-soft: rgba(255, 122, 26, 0.15);
+  --on-accent: #1d0e00;
+  --edge: #5c5c66;
+  --shadow-panel: 0 16px 44px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow-node: 0 14px 36px rgba(0, 0, 0, 0.5), 0 1px 5px rgba(0, 0, 0, 0.35);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.14);
+}
+:root.theme-light {
+  color-scheme: light;
+  --bg: #ececee;
+  --canvas: #ececee;
+  --dot: #c6c6cd;
+  --surface: #ffffff;
+  --surface-2: #f4f4f6;
+  --panel: rgba(255, 255, 255, 0.88);
+  --text: #17171a;
+  --dim: #5f5f69;
+  --border: rgba(20, 20, 25, 0.09);
+  --accent: #cc4e02;
+  --accent-soft: rgba(249, 99, 2, 0.1);
+  --on-accent: #ffffff;
+  --edge: #a8a8b3;
+  --shadow-panel: 0 12px 36px rgba(20, 20, 30, 0.14), 0 2px 8px rgba(20, 20, 30, 0.08);
+  --shadow-node: 0 10px 28px rgba(20, 20, 30, 0.13), 0 1px 4px rgba(20, 20, 30, 0.08);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.12);
+  --warning: #b45309;
+  --warning-soft: rgba(217, 119, 6, 0.14);
+  --info: #0284c7;
+  --info-soft: rgba(2, 132, 199, 0.12);
+}
+
