@@ -5,7 +5,7 @@ import { buildSearchIndex, hasCardImage, matchesAllTerms, orderSearchHits, searc
 import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, frameMembers, isFavorite, isHidden, summaryLines, tagsOf } from "../../lib/node-utils";
 import { tintOf } from "../../lib/tokens";
-import { similarNodes, smartTagCounts, smartTagsOf } from "../../lib/smart-assets";
+import { similarNodes, smartGroupsOf, smartTagCounts, smartTagsOf } from "../../lib/smart-assets";
 import { type CanvasNode, type Kind, type Viewport } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { Chip, EmptyState, Input, Spinner } from "../ui";
@@ -47,6 +47,7 @@ export function AssetList(props: {
   const [favOnly, setFavOnly] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [similarForId, setSimilarForId] = useState<number | null>(null);
+  const [smartGroup, setSmartGroup] = useState(false);
   // Big boards: render in slices so opening the list stays instant.
   const [visibleLimit, setVisibleLimit] = useState(150);
   const order: Kind[] = [
@@ -394,6 +395,12 @@ export function AssetList(props: {
             {tag}
           </button>
         ))}
+        <Chip
+          label="智能分组"
+          ariaLabel="按智能标签分组显示资产（收藏在前）"
+          pressed={smartGroup}
+          onClick={() => setSmartGroup((v) => !v)}
+        />
         {smartTags.map(({ tag, count }) => (
           <Chip
             key={`smart-${tag}`}
@@ -458,6 +465,16 @@ export function AssetList(props: {
               }}
             />
           ))}
+        {smartGroup
+          ? smartGroupsOf(shown).map((group) => (
+              <div key={group.label} className="mb-1">
+                <p className="px-2 pb-0.5 pt-1.5 text-[11px] font-medium text-[var(--dim)]">
+                  {group.label} · {group.nodes.length}
+                </p>
+                {group.nodes.map((n, i) => renderRow(n, i))}
+              </div>
+            ))
+          : (<>
         {frames.map((frame) => (
           <div key={frame.id} className="mb-1">
             {renderRow(frame, 0)}
@@ -478,6 +495,7 @@ export function AssetList(props: {
               </div>
             );
           })}
+          </>)}
       </div>
       {filtered.length > visibleLimit && (
         <button

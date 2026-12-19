@@ -4,16 +4,16 @@ import { queueEtaMs, generationCostHint, formatDurationMs } from "../../lib/core
 import { Spinner } from "../ui";
 import { Check, ChevronDown, Square, RefreshCw, X, AlertTriangle, Clock } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
-import { type GenJob } from "../../lib/app-shared";
+import { type GenJob, type BatchGenState } from "../../lib/app-shared";
 
 export function GenerationQueue(props: {
   batchCancelRef: RefObject<boolean>;
-  batchGen: { label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; errorLabel?: string; errorHint?: string; }[]; } | null;
+  batchGen: BatchGenState | null;
   batchSkipRef: RefObject<Set<string>>;
   queueExpanded: boolean;
   queueNow: number;
   runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number>>;
-  setBatchGen: Dispatch<SetStateAction<{ label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; errorLabel?: string; errorHint?: string; }[]; } | null>>;
+  setBatchGen: Dispatch<SetStateAction<BatchGenState | null>>;
   setQueueExpanded: Dispatch<SetStateAction<boolean>>;
 }) {
   const { batchCancelRef, batchGen, batchSkipRef, queueExpanded, queueNow, runGenerationQueue, setBatchGen, setQueueExpanded } = props;
@@ -123,10 +123,18 @@ export function GenerationQueue(props: {
                           ? <AlertTriangle size={14} className="shrink-0 text-[var(--danger)]" />
                           : <Clock size={14} className="shrink-0 text-[var(--dim)]" />}
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate">{it.title}</span>
+                      <span className="block truncate">
+                        {it.title}
+                        {it.priority && (
+                          <span className="ml-1.5 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
+                            {it.priority}
+                          </span>
+                        )}
+                      </span>
                       {it.status === "failed" && it.errorLabel && (
-                        <span className="block truncate text-xs text-[var(--danger)]">
+                        <span className="block text-xs leading-relaxed text-[var(--danger)]">
                           {it.errorLabel}{it.errorHint ? ` · ${it.errorHint}` : ""}
+                          {it.errorFallback ? ` ${it.errorFallback}` : ""}
                         </span>
                       )}
                     </span>

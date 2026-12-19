@@ -61,6 +61,13 @@ export function TimelineDock(props: {
                   data: { ...s.data, subtitleStyle: styleKey },
                 })),
               })}
+            onApplySubtitleSize={(sizeKey) =>
+              batchUpdateNodes.mutate({
+                updates: sortedShots(nodes).map((s) => ({
+                  id: s.id,
+                  data: { ...s.data, subtitleSize: sizeKey },
+                })),
+              })}
             onExportEditList={() => void exportEditList()}
             onAddShot={() => addNode("shot")}
             onClose={() => setShowTimeline(false)}

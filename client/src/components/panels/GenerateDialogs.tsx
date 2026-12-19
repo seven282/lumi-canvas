@@ -5,8 +5,9 @@ import { api } from "../../api";
 import { ANGLE_DEFS, batchRenameTitles, batchTags, parseTags } from "../../lib/core";
 import { referencePayloadFor } from "../../lib/image-tools";
 import { tagsOf } from "../../lib/node-utils";
+import { suggestedBatchTags } from "../../lib/smart-assets";
 import { type CanvasNode } from "../../lib/types";
-import { DialogShell, IconButton, Input, Spinner } from "../ui";
+import { Chip, DialogShell, IconButton, Input, Spinner } from "../ui";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Check, LayoutGrid, Loader2, Play, RefreshCw, Sparkles, Square, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
@@ -206,6 +207,26 @@ export function BatchEditDialog(props: {
           <div className="mt-4 space-y-2.5">
             <input aria-label="要添加的标签，空格分隔" value={addTags} onChange={(e) => setAddTags(e.target.value)} placeholder="添加标签，空格分隔，如：定稿 表情包" className={inputCls} />
             <input aria-label="要移除的标签，空格分隔" value={removeTags} onChange={(e) => setRemoveTags(e.target.value)} placeholder="移除标签（可选），空格分隔" className={inputCls} />
+            {suggestedBatchTags(props.nodes).length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="智能标签建议">
+                <span className="text-[11px] font-medium text-[var(--dim)]">智能建议</span>
+                {suggestedBatchTags(props.nodes).map((tag) => (
+                  <Chip
+                    key={tag}
+                    label={tag}
+                    ariaLabel={`把智能标签「${tag}」加入批量添加`}
+                    pressed={parseTags(addTags).includes(tag)}
+                    onClick={() =>
+                      setAddTags((cur) =>
+                        parseTags(cur).includes(tag)
+                          ? parseTags(cur).filter((t) => t !== tag).join(" ")
+                          : [...parseTags(cur), tag].join(" "),
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            )}
             <p className="text-xs leading-relaxed text-[var(--dim)]">现有标签：{[...new Set(props.nodes.flatMap((n) => tagsOf(n)))].join("、") || "无"}。添加会去重，每张最多 12 个标签。</p>
           </div>
         )}

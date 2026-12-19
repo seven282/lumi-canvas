@@ -208,8 +208,9 @@ export function MultiSelectBar(props: {
                             {([
                               ["distribute-x", "横向等距分布", <AlignHorizontalDistributeCenter key="dx" size={15} className="shrink-0" />],
                               ["distribute-y", "纵向等距分布", <AlignVerticalDistributeCenter key="dy" size={15} className="shrink-0" />],
-                              ["row-gap", "横排等距 24", <Columns3 key="rg" size={15} className="shrink-0" />],
-                              ["column-gap", "竖排等距 24", <Rows3 key="cg" size={15} className="shrink-0" />],
+                              ["smart", "智能分布（认行列）", <Sparkles key="sm" size={15} className="shrink-0" />],
+                              ["row-gap", "横排等距排列", <Columns3 key="rg" size={15} className="shrink-0" />],
+                              ["column-gap", "竖排等距排列", <Rows3 key="cg" size={15} className="shrink-0" />],
                             ] as [AlignMode, string, ReactNode][]).map(([mode, label, icon]) => (
                               <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`}  onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
                                 {icon} {label}
