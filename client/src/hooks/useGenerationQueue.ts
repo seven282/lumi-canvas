@@ -5,6 +5,7 @@ import { type GenJob, type BatchGenState, GENERATABLE_KINDS } from "../lib/app-s
 import { shouldAutoRetryGeneration } from "../lib/core";
 import { classifyGenerationFailure } from "../lib/generation-failure";
 import { generationPriorityLabel, prioritizeGenerationTargets } from "../lib/generation-queue";
+import { batchVariantJobs } from "../lib/style-presets";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
@@ -163,5 +164,45 @@ export function useGenerationQueue(props: {
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
 
-  return { runGenerationQueue, runBatchGenerate };
+  // Batch variants （批量变体）: every selected card fans out into
+  // directed variations (composition / light / ...) in one queue.
+  const runBatchVariants = useCallback(
+    async (targets: CanvasNode[]) => {
+      const queue = prioritizeGenerationTargets(
+        targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),
+      );
+      if (queue.length === 0) {
+        showNotice("选中的卡里没有可生成的（人物/镜头/参考图/提示词）");
+        return;
+      }
+      if (batchGen && !batchGen.finished) {
+        showNotice("生成队列正在跑，等这一批跑完");
+        return;
+      }
+      const jobs = batchVariantJobs(
+        queue.map((n) => ({ id: n.id, title: n.title || KIND_META[n.kind].label })),
+      );
+      const results = await runGenerationQueue(
+        "批量变体",
+        jobs.map((job) => ({
+          key: `variant-${job.nodeId}-${job.axisLabel}`,
+          nodeId: job.nodeId,
+          title: job.title,
+          instruction: job.instruction,
+          titleOverride: job.title,
+        })),
+      );
+      logClient("批量变体", `${queue.length} 张卡 ${jobs.length} 版，成功 ${results.size}`);
+      showNotice(
+        batchCancelRef.current
+          ? `批量变体已取消，完成 ${results.size}/${jobs.length}`
+          : results.size < jobs.length
+            ? `批量变体完成，${jobs.length - results.size} 版失败可在队列里重试`
+            : `批量变体完成，${results.size} 版新图已落到画布`,
+      );
+    },
+    [batchGen, runGenerationQueue, logClient, showNotice],
+  );
+
+  return { runGenerationQueue, runBatchGenerate, runBatchVariants };
 }

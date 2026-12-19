@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { parseDesign } from "../components/panels/UiDesign";
+import { parseDesign } from "../lib/ui-design";
 import { renderAnimatedBlob } from "../lib/anim-export";
 import { animSettingsOf, STICKER_SETTINGS, animPresetOf } from "../lib/animation";
 import { copyText, type ExportScope, boardStateKey } from "../lib/app-shared";

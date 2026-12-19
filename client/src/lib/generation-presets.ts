@@ -9,6 +9,8 @@
 // orientation + seed + reference toggle under a name, saved on
 // this device (prefs.ts).
 
+import { GEN_PRESETS_CAP } from "./constants";
+export { GEN_PRESETS_CAP };
 export type GenOrientation = "portrait" | "square" | "landscape";
 
 export interface GenPreset {
@@ -19,7 +21,6 @@ export interface GenPreset {
   useReference: boolean;
 }
 
-export const GEN_PRESETS_CAP = 12;
 
 /** Normalise a typed seed: digits only, up to 10 of them (the
  *  ComfyUI seed range), empty stays empty (= no seed). */

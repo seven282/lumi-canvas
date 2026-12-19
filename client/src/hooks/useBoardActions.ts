@@ -2,14 +2,16 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
 import { type CardSearchNav } from "../components/panels/AssetPanels";
-import { serializeDesign, blankUiDesign } from "../components/panels/UiDesign";
+import { serializeDesign, defaultDesign } from "../lib/ui-design";
 import { clamp, hasCardImage, mergeDuplicateData, nextSearchHitId } from "../lib/core";
 import { imageAverageHash, hashDistance } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { prefersReducedMotion } from "../lib/motion";
 import { frameMembers, isLayerLocked, isHidden } from "../lib/node-utils";
 import { textStyleOf, measureTextHeight, type TextStyle, textStyleData } from "../lib/text-style";
-import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../lib/types";
+import { type CanvasEdge, type CanvasNode, type DuplicateGroup, type Kind, type Viewport } from "../lib/types";
+import { duplicateGroupInfo } from "../lib/asset-compare";
+import { DUPLICATE_NEAR_DISTANCE } from "../lib/constants";
 import { useQuery, useMutation, type UseQueryResult, type QueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 
@@ -38,7 +40,7 @@ export function useBoardActions(props: {
   setCardSearchNav: Dispatch<SetStateAction<CardSearchNav | null>>;
   setConnectFromId: Dispatch<SetStateAction<number | null>>;
   setDuplicateBusy: Dispatch<SetStateAction<boolean>>;
-  setDuplicateGroups: Dispatch<SetStateAction<CanvasNode[][] | null>>;
+  setDuplicateGroups: Dispatch<SetStateAction<DuplicateGroup[] | null>>;
   setDuplicateMerging: Dispatch<SetStateAction<boolean>>;
   setEditingTextId: Dispatch<SetStateAction<number | null>>;
   setFreshEdgeId: Dispatch<SetStateAction<number | null>>;
@@ -479,7 +481,7 @@ export function useBoardActions(props: {
         data: {
           ...(meta.defaultData ?? {}),
           ...(kind === "ui" && !opts?.data?.uiDesign
-            ? { uiDesign: serializeDesign(blankUiDesign()) }
+            ? { uiDesign: serializeDesign(defaultDesign("phone", "ios-light")) }
             : {}),
           ...(opts?.data ?? {}),
         },
@@ -758,7 +760,9 @@ export function useBoardActions(props: {
           n,
         ]);
       }
+      const sharedBlobIds = new Set<number>();
       for (const group of byBlob.values()) {
+        if (group.length > 1) for (const n of group) sharedBlobIds.add(n.id);
         for (let i = 1; i < group.length; i++) {
           const first = group[0];
           const cur = group[i];
@@ -774,14 +778,17 @@ export function useBoardActions(props: {
         if (hash) hashes.set(n.id, hash);
       }
       const hashed = imageNodes.filter((n) => hashes.has(n.id));
+      const pairDistances: { a: number; b: number; d: number }[] = [];
       for (let i = 0; i < hashed.length; i++) {
         for (let j = i + 1; j < hashed.length; j++) {
           const a = hashed[i];
           const b = hashed[j];
           if (!a || !b) continue;
-          const ha = hashes.get(a.id) ?? "";
-          const hb = hashes.get(b.id) ?? "";
-          if (hashDistance(ha, hb) <= 4) union(a.id, b.id);
+          const d = hashDistance(hashes.get(a.id) ?? "", hashes.get(b.id) ?? "");
+          if (d <= DUPLICATE_NEAR_DISTANCE) {
+            union(a.id, b.id);
+            pairDistances.push({ a: a.id, b: b.id, d });
+          }
         }
       }
       const groups = new Map<number, CanvasNode[]>();
@@ -789,7 +796,22 @@ export function useBoardActions(props: {
         const root = find(n.id);
         groups.set(root, [...(groups.get(root) ?? []), n]);
       }
-      const dupes = [...groups.values()].filter((g) => g.length > 1);
+      // Classify each group （重复检测升级）: same file / same
+      // picture / near-duplicate, with a similarity figure.
+      const dupes: DuplicateGroup[] = [...groups.values()]
+        .filter((g) => g.length > 1)
+        .map((nodes) => {
+          const ids = new Set(nodes.map((n) => n.id));
+          const distances = pairDistances
+            .filter((p) => ids.has(p.a) && ids.has(p.b))
+            .map((p) => p.d);
+          const info = duplicateGroupInfo({
+            hasSharedBlob: nodes.some((n) => sharedBlobIds.has(n.id)),
+            minHashDistance: distances.length ? Math.min(...distances) : null,
+          });
+          return { nodes, ...info };
+        })
+        .sort((a, b) => b.similarity - a.similarity);
       setDuplicateGroups(dupes);
       showNotice(
         dupes.length > 0
@@ -842,7 +864,7 @@ export function useBoardActions(props: {
         }
         await api.deleteNodes({ ids: extras.map((n) => n.id) });
         setDuplicateGroups((prev) =>
-          prev ? prev.filter((g) => g !== group) : prev,
+          prev ? prev.filter((g) => g.nodes !== group) : prev,
         );
         invalidateBoard();
         logClient("合并重复图片", `保留「${keeper.title || "未命名"}」，合并 ${extras.length} 张`);

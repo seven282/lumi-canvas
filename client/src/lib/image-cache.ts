@@ -4,8 +4,9 @@
 // instead of re-decoding + crossfading every tile again. Pure
 // bookkeeping — SafeImage owns the actual <img>.
 
-export const DECODE_CACHE_CAP = 160;
 
+import { DECODE_CACHE_CAP } from "./constants";
+export { DECODE_CACHE_CAP };
 const decoded = new Map<string, true>();
 
 /** Remember a decoded URL; oldest entries fall out past the cap. */

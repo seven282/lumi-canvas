@@ -2,6 +2,8 @@
 // lib/core.ts): shape style, overlay/builtin layers, blend modes,
 // font presets and curved-text layout. Pure logic, unit-tested;
 // core.ts re-exports everything here so existing imports hold.
+import { MAX_OVERLAY_LAYERS } from "./constants";
+export { MAX_OVERLAY_LAYERS };
 import { clamp, safeColor } from "./primitives";
 
 /** Structural minimum the layer logic needs from a card. */
@@ -138,7 +140,6 @@ export interface CardLayer {
 }
 
 /** data values cap at 4000 chars server-side; overlays stay compact. */
-export const MAX_OVERLAY_LAYERS = 12;
 
 export function overlayDefaults(type: "text" | "shape"): Omit<OverlayLayer, "id" | "type"> {
   return type === "text"

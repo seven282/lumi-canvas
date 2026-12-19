@@ -8,6 +8,8 @@
 // and they stay drawn on the canvas until cleared. Pure logic —
 // persistence lives in prefs.ts, rendering in CanvasWorld.
 
+import { LOCKED_GUIDES_CAP } from "./constants";
+export { LOCKED_GUIDES_CAP };
 export interface GroupableNode {
   id: number;
   data: Record<string, string>;
@@ -98,7 +100,6 @@ export interface LockedGuide {
   pos: number;
 }
 
-export const LOCKED_GUIDES_CAP = 24;
 
 /** Guides pinned from a card: its left/right edges (vertical
  *  lines) and top/bottom edges (horizontal lines). */

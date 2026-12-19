@@ -11,6 +11,8 @@ export * from "./card-layers";
 export * from "./cutout";
 export * from "./search-index";
 export * from "./layout-smart";
+import { IMPORT_BATCH_CAP, MAX_AUTO_RETRIES, OFFLINE_QUEUE_CAP, OPS_LOG_CAP, RECENT_SEARCH_CAP, SLOW_OP_MS } from "./constants";
+export { IMPORT_BATCH_CAP, MAX_AUTO_RETRIES, OFFLINE_QUEUE_CAP, OPS_LOG_CAP, RECENT_SEARCH_CAP, SLOW_OP_MS };
 import { escapeHtml, parseTags } from "./primitives";
 
 /** A card's title lives only above the card （顶部标题）; the card body
@@ -310,7 +312,6 @@ export interface OfflineQueueEntry {
   label: string;
 }
 
-export const OFFLINE_QUEUE_CAP = 200;
 
 /** Enqueue with coalescing: repeated edits of the same card collapse
  *  into the newest payload (position drags / typing bursts offline
@@ -422,7 +423,6 @@ export function parseOfflineQueue(raw: string | null): OfflineQueueEntry[] {
 export function retryDelayMs(attempt: number): number {
   return [600, 1500, 3500][attempt] ?? 3500;
 }
-export const MAX_AUTO_RETRIES = 2;
 
 /** Only transient failures auto-retry. Validation / lock / rate-limit
  *  / conflict errors would fail identically on retry — surface them. */
@@ -457,8 +457,6 @@ export interface OpsLogEntry {
   durationMs: number;
   at: number;
 }
-export const OPS_LOG_CAP = 100;
-export const SLOW_OP_MS = 4000;
 /** Log desensitization: ops/activity logs keep action + short
  *  message only. Emails, bearer/token-like strings, data URLs and
  *  long opaque ids are masked before anything is stored or sent.
@@ -673,12 +671,12 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.2.3";
+export const APP_VERSION = "1.2.4";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "功能优化：编组与参考线锁定、种子复用与参数预设、收藏夹与批量导出、UI 暗色预览与字体层级检查、配音对齐与镜头时长建议；AiPanels/UiDesign 继续拆分，类型集中到 lib/types";
+  "功能优化：小地图方向键跳转与书签改名、风格预设库与批量变体、重复检测分类与版本对比、UI 图标库与间距标尺、镜头节奏分析与导出预检；UiDesign/Inspector 继续拆分，常量集中到 lib/constants";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 
@@ -698,7 +696,6 @@ export function classifyImportFile(name: string, mime: string): ImportFileKind |
 
 /** One batch import is capped so a whole photo library dropped by
  *  accident cannot flood the board / upload queue. */
-export const IMPORT_BATCH_CAP = 60;
 
 export interface ImportPlan<T> {
   accepted: { file: T; kind: ImportFileKind }[];
@@ -762,7 +759,6 @@ export function shouldAutoRetryGeneration(message: string, attempt: number): boo
 /** Recent searches for the global search palette: newest first,
  *  de-duplicated case-insensitively, capped. Command queries
  *  (leading ">") and blanks are never recorded. */
-export const RECENT_SEARCH_CAP = 8;
 
 export function pushRecentSearch(list: string[], rawQuery: string): string[] {
   const query = rawQuery.trim().replace(/\s+/g, " ");

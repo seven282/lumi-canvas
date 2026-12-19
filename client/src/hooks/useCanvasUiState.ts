@@ -7,7 +7,7 @@ import { clamp } from "../lib/core";
 import { prefersReducedMotion } from "../lib/motion";
 import { readLockedGuides, readSavedBoardId, readSavedInspectorWidth, INSPECTOR_MIN_W, INSPECTOR_MAX_W, writeLockedGuides, writeSavedInspectorWidth } from "../lib/prefs";
 import { guidesFromRect, mergeGuides, type LockedGuide } from "../lib/canvas-groups";
-import { EMPTY_SNAP_GUIDES, type BatchDialogMode, type SnapGuides, type Viewport, type Kind, type CanvasNode } from "../lib/types";
+import { EMPTY_SNAP_GUIDES, type BatchDialogMode, type SnapGuides, type Viewport, type Kind, type CanvasNode, type DuplicateGroup } from "../lib/types";
 import { useQueryClient, useIsMutating } from "@tanstack/react-query";
 import { useState, useCallback, useRef, useEffect } from "react";
 
@@ -369,7 +369,7 @@ export function useCanvasUiState() {
     [],
   );
   const [duplicateGroups, setDuplicateGroups] = useState<
-    CanvasNode[][] | null
+    DuplicateGroup[] | null
   >(null);
   const [duplicateBusy, setDuplicateBusy] = useState(false);
   const [duplicateKeeper, setDuplicateKeeper] = useState<Record<number, number>>({});
