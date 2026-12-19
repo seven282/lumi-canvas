@@ -57,6 +57,13 @@
 // under 1KB, single-bundle platform fact unchanged, so total
 // budget 1.68MB -> 1.69MB; JS/CSS held. Exact pin in
 // optimize-146, older rounds guard caps only.
+// v1.5.2: unified scrollbar system (thumb states, touch-hide,
+// scroll-timeline edge fade on 45+ surfaces) measured JS
+// 1.601MB / CSS 91.2KB / total 1.692MB, over by 1.2/1.2/2.4KB
+// after combining the entrance-animation rules; budgets
+// JS 1.60MB -> 1.61MB, CSS 90KB -> 92KB, total 1.69MB ->
+// 1.702MB, same single-bundle platform fact. Exact pin moved
+// to optimize-152, older rounds guard caps only.
 // Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
@@ -65,7 +72,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-const BUDGET = { js: 1_600_000, css: 90_000, total: 1_690_000 };
+const BUDGET = { js: 1_610_000, css: 92_000, total: 1_702_000 };
 
 if (!existsSync(assetsDir)) {
   console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");

@@ -30,7 +30,7 @@ describe("对话框：提示词在输入框上面", () => {
   });
   test("模板 chips 一行横滑不换行，高度统一", () => {
     const lib = read("client/src/components/panels/ChatTemplateLibrary.tsx");
-    expect(lib).toContain("no-scrollbar flex items-center gap-2 overflow-x-auto");
+    expect(lib).toContain("no-scrollbar scroll-fade-x flex items-center gap-2 overflow-x-auto");
     expect(lib).not.toContain("flex flex-wrap items-center gap-1.5");
     expect(lib).toContain("flex h-8 min-h-0 shrink-0");
     expect(lib).not.toContain("星标收藏和最近使用存在本机");
