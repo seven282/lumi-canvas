@@ -5,7 +5,7 @@ import { z, type Ctx } from "@hatch/space-sdk";
 import { and, asc, desc, eq, gt, inArray, or } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
-import { blobKeySchema, coordSchema, dataInSchema, parseData, withReferenceDescription, zOrderSchema, RATE_LIMITS, rateLimitDecision } from "./core";
+import { blobKeySchema, coordSchema, dataInSchema, parseData, redactLogText, withReferenceDescription, zOrderSchema, RATE_LIMITS, rateLimitDecision } from "./core";
 
 
 export const kindSchema = z.enum([
@@ -606,7 +606,7 @@ export async function logActivity(
       boardId,
       boardName: await boardNameOf(ctx, boardId),
       action: action.slice(0, 40),
-      detail: detail.slice(0, 200),
+      detail: redactLogText(detail).slice(0, 200),
     });
     const rows = await db
       .select({ id: schema.activityLog.id })
@@ -646,7 +646,7 @@ export async function recordOps(
       bucket: bucket.slice(0, 24),
       action: action.slice(0, 40),
       boardId,
-      detail: detail.replace(/\s+/g, " ").slice(0, 200),
+      detail: redactLogText(detail).slice(0, 200),
       durationMs: Math.max(0, Math.round(durationMs)),
     });
     const rows = await db

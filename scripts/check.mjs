@@ -1,0 +1,27 @@
+// One-command production gate (v1.1.0): version consistency,
+// lint, format, dependency hygiene, API-docs freshness, bundle
+// budget and the full test suite with coverage floor. This is
+// what the pre-commit hook and CI run; typecheck/build run in the
+// Space runtime (SDK is file:-only, CI cannot install it).
+import { spawnSync } from "node:child_process";
+
+const root = new URL("..", import.meta.url).pathname;
+const steps = [
+  ["版本一致性", ["scripts/check-version.mjs"]],
+  ["lint", ["scripts/lint.mjs"]],
+  ["format", ["scripts/format-check.mjs"]],
+  ["依赖卫生", ["scripts/check-deps.mjs"]],
+  ["API 文档新鲜度", ["scripts/gen-api-docs.mjs", "--check"]],
+  ["性能预算", ["scripts/check-bundle.mjs"]],
+  ["测试 + 覆盖率", ["scripts/check-coverage.mjs"]],
+];
+
+for (const [label, args] of steps) {
+  console.log(`\n== ${label} ==`);
+  const run = spawnSync("bun", args, { cwd: root, stdio: "inherit" });
+  if (run.status !== 0) {
+    console.error(`\n检查未通过：${label}`);
+    process.exit(run.status ?? 1);
+  }
+}
+console.log("\n全部检查通过");

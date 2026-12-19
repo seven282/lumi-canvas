@@ -1,0 +1,140 @@
+// Zero-dependency lint gate (v1.1.0 production engineering).
+//
+// Why not ESLint in CI: this repo's dependencies include file: paths
+// (the Space SDK is not published to npm), so GitHub CI cannot
+// `bun install` and therefore cannot run ESLint/Prettier binaries.
+// The authoritative gate is this script — it runs anywhere with just
+// Bun/Node, locally, in the pre-commit hook and in CI. Editor-side
+// ESLint/Prettier configs (eslint.config.mjs / .prettierrc.json)
+// mirror the same rules for developers who have the tools installed.
+//
+// Rules: no `any`, no ts-ignore/nocheck, no console/debugger, no
+// eval/Function/dangerouslySetInnerHTML, no TODO/FIXME in src, no
+// hard-coded secrets, every <img> has alt + decoding, icons only
+// from lucide-react, no direct recharts/zod imports (z comes from
+// the SDK), and file-size ratchets so split modules cannot regrow.
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const root = new URL("..", import.meta.url).pathname;
+
+function walk(dir) {
+  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
+    const rel = `${dir}/${e.name}`;
+    return e.isDirectory() ? walk(rel) : [rel];
+  });
+}
+
+const srcFiles = [
+  ...walk("client/src"),
+  ...walk("server/src"),
+].filter((f) => /\.(ts|tsx)$/.test(f));
+
+const problems = [];
+const fail = (file, line, rule, detail) =>
+  problems.push(`${file}:${line} [${rule}] ${detail}`);
+
+const BANNED = [
+  [/:\s*any\b|as\s+any\b|<any>|\bany\[\]|Array<any>|Record<[^>]*,\s*any>/, "no-any", "禁止 any，用精确类型或 unknown + 收窄"],
+  [/@ts-ignore|@ts-nocheck/, "no-ts-suppress", "禁止 @ts-ignore/@ts-nocheck"],
+  [/\bconsole\.(log|debug|info|warn|error)\s*\(/, "no-console", "禁止 console，错误走运行状态日志（reportOps）"],
+  [/\bdebugger\b/, "no-debugger", "禁止 debugger"],
+  [/\beval\s*\(|new\s+Function\s*\(/, "no-eval", "禁止 eval / new Function"],
+  [/dangerouslySetInnerHTML|document\.write\s*\(/, "no-raw-html", "禁止原始 HTML 注入"],
+  [/\b(TODO|FIXME|XXX|HACK)\b/, "no-todo", "src 里不留 TODO/FIXME，记到 docs 或 issue"],
+  [/from\s+["']recharts["']/, "no-unused-dep", "recharts 未使用，已移除依赖"],
+  [/from\s+["']zod["']/, "sdk-zod", "z 统一从 @hatch/space-sdk 导入"],
+  [
+    /(api[_-]?key|secret|password|passwd|access[_-]?token)\s*[:=]\s*["'][^"']{8,}["']/i,
+    "no-secret",
+    "疑似硬编码密钥",
+  ],
+  [/\b(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})\b/, "no-secret", "疑似密钥字面量"],
+];
+
+// File-size ratchets: only ever lowered. App/composition and the
+// split modules stay split; new code goes in a new module.
+const RATCHETS = [
+  ["client/src/App.tsx", 600],
+  ["client/src/components/canvas/NodeCard.tsx", 600],
+  ["client/src/components/panels/Inspector.tsx", 700],
+  ["server/src/actions.ts", 40],
+];
+const DIR_CAPS = [
+  ["client/src/components/", 1500],
+  ["client/src/hooks/", 1100],
+  ["client/src/lib/", 2200],
+  ["server/src/actions/", 700],
+  ["server/src/", 950],
+];
+
+for (const file of srcFiles) {
+  const text = readFileSync(join(root, file), "utf8");
+  const lines = text.split("\n");
+  let inBlockComment = false;
+  lines.forEach((line, i) => {
+    // Comments and string literals may mention banned words (docs,
+    // placeholder-copy detection lists); only code counts. Secret
+    // patterns still scan the raw line.
+    let code = line;
+    if (inBlockComment) {
+      const end = code.indexOf("*/");
+      if (end === -1) code = "";
+      else {
+        code = code.slice(end + 2);
+        inBlockComment = false;
+      }
+    }
+    const blockStart = code.indexOf("/*");
+    if (blockStart !== -1 && code.indexOf("*/", blockStart) === -1) {
+      code = code.slice(0, blockStart);
+      inBlockComment = true;
+    }
+    code = code
+      .replace(/\/\/.*$/, "")
+      .replace(/"(?:[^"\\]|\\.)*"/g, '""')
+      .replace(/'(?:[^'\\]|\\.)*'/g, "''")
+      .replace(/`(?:[^`\\]|\\.)*`/g, "``");
+    if (/(api[_-]?key|secret|password|passwd|access[_-]?token)\s*[:=]\s*["'][^"']{8,}["']/i.test(line) ||
+        /\b(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})\b/.test(line)) {
+      fail(file, i + 1, "no-secret", "疑似硬编码密钥");
+    }
+    for (const [re, rule, detail] of BANNED) {
+      if (re.test(code)) fail(file, i + 1, rule, detail);
+    }
+    if (/from\s+["']recharts["']/.test(line)) {
+      fail(file, i + 1, "no-unused-dep", "recharts 未使用，已移除依赖");
+    }
+    if (/from\s+["']zod["']/.test(line)) {
+      fail(file, i + 1, "sdk-zod", "z 统一从 @hatch/space-sdk 导入");
+    }
+    const iconImport = line.match(/from\s+"([^"]*(?:icon|Icon)[^"]*)"/);
+    if (iconImport && iconImport[1] !== "lucide-react") {
+      fail(file, i + 1, "lucide-only", `图标只用 lucide-react，发现 ${iconImport[1]}`);
+    }
+  });
+
+  // Every <img> needs alt (a11y) and decoding="async" (perf: never
+  // block the main thread decoding a thumbnail).
+  for (const m of text.matchAll(/<img\b[\s\S]*?\/>/g)) {
+    const tag = m[0];
+    const line = text.slice(0, m.index).split("\n").length;
+    if (!/\balt=/.test(tag)) fail(file, line, "img-alt", "<img> 缺 alt");
+    if (!/\bdecoding=/.test(tag)) fail(file, line, "img-decoding", '<img> 缺 decoding="async"');
+    if (!/\bloading=/.test(tag)) fail(file, line, "img-loading", '<img> 缺 loading（lazy/eager）');
+  }
+
+  const cap =
+    RATCHETS.find(([f]) => f === file)?.[1] ??
+    DIR_CAPS.find(([d]) => file.startsWith(d))?.[1];
+  if (cap && lines.length > cap) {
+    fail(file, lines.length, "file-size", `${lines.length} 行超过上限 ${cap}，拆模块而不是继续堆`);
+  }
+}
+
+if (problems.length > 0) {
+  console.error(`lint 未通过（${problems.length} 处）：`);
+  for (const p of problems) console.error("  " + p);
+  process.exit(1);
+}
+console.log(`lint 通过：${srcFiles.length} 个源文件，0 处违规`);

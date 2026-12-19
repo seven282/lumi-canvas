@@ -1,0 +1,38 @@
+// Performance budget gate (v1.1.0): first-paint bundle sizes.
+// Budgets are set from the measured v1.0.0 build (JS 1.25MB,
+// CSS 77KB) with headroom; exceeding one means code-split or
+// remove weight, not raise the budget silently. Skips (with a
+// notice) when there is no local build, e.g. GitHub CI which
+// cannot install the file: dependencies to build.
+import { existsSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+const root = new URL("..", import.meta.url).pathname;
+const assetsDir = join(root, "client/dist/assets");
+const BUDGET = { js: 1_400_000, css: 110_000, total: 1_550_000 };
+
+if (!existsSync(assetsDir)) {
+  console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");
+  process.exit(0);
+}
+let js = 0;
+let css = 0;
+for (const name of readdirSync(assetsDir)) {
+  const size = statSync(join(assetsDir, name)).size;
+  if (name.endsWith(".js")) js += size;
+  if (name.endsWith(".css")) css += size;
+}
+const total = js + css;
+const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
+const problems = [];
+if (js > BUDGET.js) problems.push(`JS ${fmt(js)} 超预算 ${fmt(BUDGET.js)}`);
+if (css > BUDGET.css) problems.push(`CSS ${fmt(css)} 超预算 ${fmt(BUDGET.css)}`);
+if (total > BUDGET.total) problems.push(`合计 ${fmt(total)} 超预算 ${fmt(BUDGET.total)}`);
+if (problems.length > 0) {
+  console.error("性能预算未通过：");
+  for (const p of problems) console.error("  " + p);
+  process.exit(1);
+}
+console.log(
+  `性能预算通过：JS ${fmt(js)}/${fmt(BUDGET.js)}，CSS ${fmt(css)}/${fmt(BUDGET.css)}`,
+);

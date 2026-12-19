@@ -3,6 +3,21 @@
 // tests/ (bun test). actions.ts wires these into handlers.
 import { z } from "@hatch/space-sdk";
 
+/** Log desensitization: ops/activity logs keep action + short
+ *  message only. Emails, bearer/token-like strings, data URLs and
+ *  long opaque ids are masked before storage. Mirrored in
+ *  client/src/lib/core.ts (separate bundles, same rules, both
+ *  unit-tested). */
+export function redactLogText(text: string): string {
+  return text
+    .replace(/data:[^\s"']+/gi, "data:[已脱敏]")
+    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[邮箱已脱敏]")
+    .replace(/\b(bearer|token|api[_-]?key|secret|password)\b\s*[:=]?\s*\S+/gi, "$1 [已脱敏]")
+    .replace(/\b[A-Za-z0-9_-]{32,}\b/g, "[长串已脱敏]")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Canvas coordinates: generous for an infinite canvas, finite so
  *  a crafted 1e308 cannot poison layout math / rendering. */
 export const coordSchema = z.number().min(-100_000).max(100_000);

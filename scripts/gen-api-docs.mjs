@@ -1,0 +1,70 @@
+// API docs generator (v1.1.0): docs/API.md is generated from the
+// defineAction descriptions in server/src/actions/*.ts — never
+// hand-edit it. `bun scripts/gen-api-docs.mjs` rewrites it;
+// `--check` fails when it is stale (CI / pre-commit gate).
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const root = new URL("..", import.meta.url).pathname;
+const DOMAINS = [
+  ["boards", "项目与版本"],
+  ["nodes", "卡片与连线"],
+  ["media", "图片与媒体"],
+  ["generation", "AI 生成"],
+  ["library", "素材库与模板"],
+  ["ai", "AI 助手"],
+  ["ops", "回收站、运行状态与健康检查"],
+];
+
+let total = 0;
+const sections = [];
+for (const [domain, title] of DOMAINS) {
+  const src = readFileSync(join(root, `server/src/actions/${domain}.ts`), "utf8");
+  const rows = [];
+  const re =
+    /^\s{2}(\w+): defineAction\(\{\s*\n\s*description:\s*(?:"([^"]*)"|\n\s*"([^"]*)")/gm;
+  for (const m of src.matchAll(re)) {
+    rows.push(`| \`${m[1]}\` | ${m[2] ?? m[3]} |`);
+    total += 1;
+  }
+  const declared = (src.match(/defineAction\(\{/g) ?? []).length;
+  if (rows.length !== declared) {
+    console.error(
+      `${domain}.ts: ${declared} 个 action 只解析到 ${rows.length} 个描述，检查 description 写法`,
+    );
+    process.exit(1);
+  }
+  sections.push(
+    `## ${title}（\`server/src/actions/${domain}.ts\`）\n\n| Action | 说明 |\n| --- | --- |\n${rows.join("\n")}`,
+  );
+}
+
+const doc = `# API 文档（自动生成）
+
+> 本文件由 \`bun scripts/gen-api-docs.mjs\` 从
+> \`server/src/actions/*.ts\` 的 defineAction 描述生成，不要手改。
+> 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
+> 边界执行）；客户端经 \`client/src/api.ts\` 类型化调用。
+
+共 ${total} 个 action，按域拆分：
+
+${sections.join("\n\n")}
+`;
+
+const path = join(root, "docs/API.md");
+if (process.argv.includes("--check")) {
+  let current = "";
+  try {
+    current = readFileSync(path, "utf8");
+  } catch {
+    /* missing counts as stale */
+  }
+  if (current !== doc) {
+    console.error("docs/API.md 已过期，跑 bun scripts/gen-api-docs.mjs 重新生成");
+    process.exit(1);
+  }
+  console.log(`API 文档最新：${total} 个 action`);
+} else {
+  writeFileSync(path, doc);
+  console.log(`docs/API.md 已生成：${total} 个 action`);
+}

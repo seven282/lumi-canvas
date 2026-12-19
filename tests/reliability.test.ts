@@ -218,8 +218,11 @@ describe("search index", () => {
 
 describe("ops log", () => {
   test("append caps, trims and summarises", () => {
-    let log = appendOpsLog([], { kind: "error", action: "updateNode", message: "x".repeat(300), durationMs: 12.6, at: 1 });
+    let log = appendOpsLog([], { kind: "error", action: "updateNode", message: "错误 ".repeat(100), durationMs: 12.6, at: 1 });
     expect(log[0]?.message.length).toBe(160);
+    // Long opaque strings are redacted, not stored (v1.1.0).
+    const redacted = appendOpsLog([], { kind: "error", action: "updateNode", message: "x".repeat(300), durationMs: 0, at: 1 });
+    expect(redacted[0]?.message).toBe("[长串已脱敏]");
     expect(log[0]?.durationMs).toBe(13);
     log = appendOpsLog(log, { kind: "slow", action: "batchUpdateNodes", message: "慢", durationMs: 5200, at: 2 });
     log = appendOpsLog(log, { kind: "offline", action: "updateNode", message: "排队", durationMs: 0, at: 3 });
