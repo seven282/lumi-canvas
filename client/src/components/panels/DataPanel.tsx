@@ -6,6 +6,15 @@ import { Button, DialogPanel, DialogShell, IconButton, Spinner } from "../ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, Archive, Gauge, RotateCcw, ShieldCheck, Trash2, X } from "lucide-react";
 import { useState } from "react";
+import {
+  BACKUP_REMINDER_OPTIONS,
+  backupReminder,
+} from "../../lib/backup-reminder";
+import {
+  readBackupReminderDays,
+  readBackupSnoozeUntil,
+  writeBackupReminderDays,
+} from "../../lib/prefs";
 
 export function DataPanel(props: {
   tab: "trash" | "activity" | "backup" | "ops";
@@ -35,6 +44,15 @@ export function DataPanel(props: {
   const [confirmPurgeId, setConfirmPurgeId] = useState<number | null>(null);
   const [confirmEmpty, setConfirmEmpty] = useState(false);
   const [activityScope, setActivityScope] = useState<"board" | "all">("board");
+  // Backup reminder （备份提醒， v1.3.0): interval stored per device.
+  const [reminderDays, setReminderDays] = useState<number>(readBackupReminderDays);
+  const reminderState = backupReminder({
+    intervalDays: reminderDays,
+    lastAt: props.autoBackup.lastAt,
+    snoozedUntil: readBackupSnoozeUntil(),
+    autoEnabled: props.autoBackup.enabled,
+    now: Date.now(),
+  });
 
   const trashQuery = useQuery({
     queryKey: ["trash"],
@@ -585,6 +603,47 @@ export function DataPanel(props: {
                       )
                     : "还没有"}
                 </p>
+              </div>
+              <div className="mt-3 rounded-2xl bg-[var(--surface-2)] p-3.5">
+                <p className="text-sm font-semibold">备份提醒</p>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">
+                  {props.autoBackup.enabled
+                    ? "自动备份开着，不用提醒；关掉自动备份后按下面间隔提醒。"
+                    : `${reminderState.label}。超过间隔没备份，画布顶部会提醒一次，点掉可延后一天。`}
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-medium text-[var(--dim)]">
+                    每
+                  </span>
+                  {BACKUP_REMINDER_OPTIONS.map((option) => (
+                    <button
+                      key={option.days}
+                      type="button"
+                      aria-label={
+                        option.days === 0
+                          ? "关闭备份提醒"
+                          : `每 ${option.days} 天提醒备份`
+                      }
+                      aria-pressed={reminderDays === option.days}
+                      onClick={() => {
+                        setReminderDays(option.days);
+                        writeBackupReminderDays(option.days);
+                        props.showNotice(
+                          option.days === 0
+                            ? "备份提醒已关"
+                            : `备份提醒：每 ${option.days} 天没备份就提醒`,
+                        );
+                      }}
+                      className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${
+                        reminderDays === option.days
+                          ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                          : "bg-[var(--surface)]"
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
               </div>
               <button
                 type="button"

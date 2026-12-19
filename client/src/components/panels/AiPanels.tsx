@@ -26,6 +26,7 @@ import { SuffixPresetFolds, TemplateVarsField } from "./GenerateExtras";
 import { StrengthSliders } from "./GenerateStrength";
 import { PresetCompare, PromptHistoryFavorites } from "./GenerateFavorites";
 import { PromptScore } from "./PromptScore";
+import { PromptAbTest } from "./PromptAbTest"; // v1.3.0
 import { GenerateReference } from "./GenerateReference";
 import { genOrientationOf } from "../../lib/gen-size";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
@@ -59,6 +60,7 @@ export function GeneratePanel(props: {
     seed: string,
   ) => void;
   onOpenVariants: (instruction: string) => void;
+  onRunAbTest: (a: string, b: string, o: "portrait" | "square" | "landscape") => void;
   onSelectNode: (id: number) => void;
 }) {
   const { node } = props;
@@ -419,6 +421,13 @@ export function GeneratePanel(props: {
           )}
         </div>
         </AdvancedFold>
+        <PromptAbTest
+          instructionA={genInstruction}
+          busy={props.generating}
+          onRun={(instructionB) =>
+            props.onRunAbTest(genInstruction.trim(), instructionB, orientation)
+          }
+        />
         <SuffixPresetFolds instruction={genInstruction} onInstruction={setGenInstruction} />
         <StrengthSliders strength={strength} useReference={useReference} hasReference={!!props.referenceNode?.imageUrl} onChange={setStrength} />
         <AdvancedFold hint={`负向词库${negativeTerms.length ? ` · 已选 ${negativeTerms.length}` : ""}`}>

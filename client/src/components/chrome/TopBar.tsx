@@ -10,7 +10,7 @@ import { BoardMenu } from "../panels/BoardMenu";
 import { ExportMenuItem } from "../panels/ExportMenuItem";
 import { Spinner, MenuDivider, MenuGroup, MenuItem } from "../ui";
 import { type UseQueryResult } from "@tanstack/react-query";
-import { ChevronDown, LayoutGrid, Search, Download, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow, Eye, History, Sun, Moon, Undo2, Redo2, Trash2, Activity, HelpCircle, Info, MousePointerClick, Presentation } from "lucide-react";
+import { ChevronDown, LayoutGrid, Search, Download, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow, Eye, History, Sun, Moon, Undo2, Redo2, Trash2, Activity, HelpCircle, Info, MousePointerClick, Presentation, SquareKanban } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 
@@ -67,6 +67,7 @@ export function TopBar(props: {
   setGuideStep: Dispatch<SetStateAction<number>>;
   setReadOnly: Dispatch<SetStateAction<boolean>>;
   onStartPresentation: () => void;
+  onOpenKanban: () => void;
   setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
   setSelectedId: (id: number | null) => void;
   setShowAssets: Dispatch<SetStateAction<boolean>>;
@@ -110,7 +111,7 @@ export function TopBar(props: {
     invalidateBoard, isOnline, mutating, nodes, numberShots, offlineQueue,
     openError, openPngExport, pastRef, perfNow, readOnly, readOnlyManual,
     redo, runBatchGenerate, selectedUiFrame, setBoardId, setConnectFromId, setContextMenu,
-    setDataPanel, setGuideStep, setReadOnly, onStartPresentation, setSelectedEdgeId, setSelectedId, setShowAssets,
+    setDataPanel, setGuideStep, setReadOnly, onStartPresentation, onOpenKanban, setSelectedEdgeId, setSelectedId, setShowAssets,
     setShowBoards, setShowExportMenu, setShowExportMore, setShowGuide, setShowHelp, setShowHistory,
     setShowLayers, setShowSearch, setShowStory, setShowTidyMenu, setShowTimeline, setShowTopMore,
     setTheme, showAssets, showBoards, showExportMenu, showExportMore, showHistory,
@@ -662,6 +663,19 @@ export function TopBar(props: {
                   <Presentation size={17} className="shrink-0 text-[var(--dim)]" />
                   演示模式
                   <span className="menu-hint">逐张走卡</span>
+                </MenuItem>
+                <MenuItem
+                  type="button"
+                  role="menuitem"
+                  aria-label="看板视图：按状态分列管理卡片和截止日期"
+                  onClick={() => {
+                    setShowTopMore(false);
+                    onOpenKanban();
+                  }}
+                >
+                  <SquareKanban size={17} className="shrink-0 text-[var(--dim)]" />
+                  看板视图
+                  <span className="menu-hint">状态分列</span>
                 </MenuItem>
                 <MenuItem
                   type="button"

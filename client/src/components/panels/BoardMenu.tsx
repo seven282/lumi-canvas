@@ -5,9 +5,15 @@ import { KIND_META } from "../../lib/kind-meta";
 import { type Board, type CanvasNode } from "../../lib/types";
 import { Button, DialogPanel, DialogShell, IconButton, MenuDivider, MenuGroup, MenuItem, Spinner } from "../ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Bot, Check, LayoutGrid, PenLine, Plus, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Bot, Check, ChevronDown, LayoutGrid, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
+import {
+  nextBoardAfterArchive,
+  partitionBoards,
+  toggleArchivedBoard,
+} from "../../lib/board-archive";
+import { readArchivedBoards, writeArchivedBoards } from "../../lib/prefs";
 
 /** Project popup, Jimeng-style: just the project list + 新建画布.
  *  Rename is inline (pencil beside the name, or double-click it);
@@ -30,6 +36,30 @@ export function BoardMenu(props: {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  // Project archive （项目归档， v1.3.0): folded-away finished
+  // projects, per device; the open board never hides.
+  const [archivedIds, setArchivedIds] = useState<number[]>(readArchivedBoards);
+  const [showArchived, setShowArchived] = useState(false);
+  const { active: activeBoards, archived: archivedBoards } = partitionBoards(
+    props.boards,
+    archivedIds,
+    props.activeId,
+  );
+  const toggleArchive = (b: Board) => {
+    const archiving = !archivedIds.includes(b.id);
+    const next = toggleArchivedBoard(archivedIds, b.id);
+    setArchivedIds(next);
+    writeArchivedBoards(next);
+    if (archiving && b.id === props.activeId) {
+      const landing = nextBoardAfterArchive(props.boards, archivedIds, b.id);
+      if (landing !== null) props.onSwitch(landing);
+    }
+    props.showNotice(
+      archiving
+        ? `「${b.name}」已归档，收在项目菜单底部的「已归档」里，随时可恢复`
+        : `「${b.name}」已取消归档，回到项目列表`,
+    );
+  };
 
   const create = useMutation({
     mutationFn: (name: string) => api.createBoard({ name }),
@@ -105,7 +135,7 @@ export function BoardMenu(props: {
     >
       <MenuGroup>项目</MenuGroup>
       <ul className="max-h-64 overflow-y-auto">
-        {props.boards.map((b, i) => {
+        {activeBoards.map((b, i) => {
           const isActive = b.id === props.activeId;
           return (
             <li
@@ -201,6 +231,27 @@ export function BoardMenu(props: {
                   >
                     <PenLine size={14} />
                   </button>
+                  <button
+                    type="button"
+                    aria-label={
+                      archivedIds.includes(b.id)
+                        ? `取消归档项目 ${b.name}`
+                        : `归档项目 ${b.name}`
+                    }
+                    title={
+                      archivedIds.includes(b.id)
+                        ? "取消归档"
+                        : "归档（收起，不删除）"
+                    }
+                    onClick={() => toggleArchive(b)}
+                    className={`${iconBtn} hover:text-[var(--text)]`}
+                  >
+                    {archivedIds.includes(b.id) ? (
+                      <ArchiveRestore size={14} />
+                    ) : (
+                      <Archive size={14} />
+                    )}
+                  </button>
                   {props.boards.length > 1 &&
                     (confirmDeleteId === b.id ? (
                       <button
@@ -228,6 +279,55 @@ export function BoardMenu(props: {
           );
         })}
       </ul>
+      {archivedBoards.length > 0 && (
+        <>
+          <button
+            type="button"
+            aria-expanded={showArchived}
+            aria-label={`${showArchived ? "收起" : "展开"}已归档项目，共 ${archivedBoards.length} 个`}
+            onClick={() => setShowArchived((v) => !v)}
+            className="flex w-full items-center gap-1.5 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium text-[var(--dim)] hover:bg-[var(--surface-2)]"
+          >
+            <Archive size={14} className="shrink-0" />
+            已归档 · {archivedBoards.length}
+            <ChevronDown
+              size={14}
+              className={`chevron-rotate ml-auto shrink-0 ${showArchived ? "rotate-180" : ""}`}
+            />
+          </button>
+          {showArchived && (
+            <ul className="max-h-48 overflow-y-auto">
+              {archivedBoards.map((b) => (
+                <li key={b.id} className="flex items-center gap-0.5 opacity-75">
+                  <button
+                    type="button"
+                    aria-label={`打开已归档项目 ${b.name}`}
+                    onClick={() => props.onSwitch(b.id)}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-[var(--surface-2)]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--dim)]"
+                    >
+                      <LayoutGrid size={15} />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`取消归档项目 ${b.name}`}
+                    title="取消归档"
+                    onClick={() => toggleArchive(b)}
+                    className={`${iconBtn} hover:text-[var(--text)]`}
+                  >
+                    <ArchiveRestore size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
 
       <MenuDivider />
       <MenuItem
