@@ -17,6 +17,7 @@ import { iconGroups, measureGaps, snapToStep } from "../../lib/ui-glyphs";
 
 import { UiElementView } from "./UiPreview";
 import { UiChecklistPanel } from "./UiChecklist";
+import { UiStateMatrix } from "./UiStateMatrix";
 import { UiExportTab } from "./UiExportTab";
 import { UiSafeAreaControls, UiSafeAreaOverlay } from "./UiSafeArea";
 import { UI_GRID_PRESETS, gridColumns, gridPresetOf, offGridCount, snapDesignToGrid } from "../../lib/ui-grid";
@@ -830,7 +831,10 @@ export function UiDesignEditor(props: {
           </div>
         )}
         {rightTab === "checklist" && (
-          <UiChecklistPanel design={design} readOnly={props.readOnly} onChange={commit} />
+          <div className="space-y-3">
+            <UiStateMatrix design={design} />
+            <UiChecklistPanel design={design} readOnly={props.readOnly} onChange={commit} />
+          </div>
         )}
         {rightTab === "export" && (
           <UiExportTab design={design} downloadText={downloadText} />

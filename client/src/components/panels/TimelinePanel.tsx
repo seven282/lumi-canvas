@@ -14,6 +14,7 @@ import { AssetsHeader } from "./BoardMenu";
 import { analyzeShotRhythm } from "../../lib/video-rhythm";
 import { suggestMusic } from "../../lib/music-suggest";
 import { EmotionCurve, ExportNamingPicker } from "./TimelineInsights";
+import { TimelineDialogue } from "./TimelineDialogue";
 import { useQuery } from "@tanstack/react-query";
 import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Film, Fingerprint, Pause, Play, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -156,6 +157,7 @@ export function TimelinePanel(props: {
         );
       })()}
       <EmotionCurve shots={props.shots} selectedId={props.selectedId} onSelect={props.onSelect} />
+      <TimelineDialogue shots={props.shots} nodes={props.nodes} edges={props.edges} boardName={props.boardName} showNotice={props.showNotice} />
       {props.shots.length > 0 && (
         <ExportNamingPicker boardName={props.boardName} showNotice={props.showNotice} />
       )}

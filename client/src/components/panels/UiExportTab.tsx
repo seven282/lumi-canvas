@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import { designSummary, toSkillDesignJson, type UiDesign } from "../../lib/ui-design";
 import { exportHtml, exportReact, exportTokens } from "../../lib/ui-design-export";
 import { buildComponentDocs } from "../../lib/ui-docs";
+import { UiPreflight } from "./UiPreflight";
 
 export function UiExportTab(props: {
   design: UiDesign;
@@ -19,6 +20,7 @@ export function UiExportTab(props: {
   ];
   return (
     <div className="flex flex-col gap-2 pt-1">
+      <UiPreflight design={design} />
       {items.map(([label, hint, run]) => (
         <button
           key={label}
