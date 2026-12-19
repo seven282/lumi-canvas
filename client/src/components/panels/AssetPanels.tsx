@@ -6,12 +6,14 @@ import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, frameMembers, isFavorite, isHidden, summaryLines, tagsOf } from "../../lib/node-utils";
 import { tintOf } from "../../lib/tokens";
 import { assetUsageCounts, similarNodes, smartGroupsOf, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
+import { assetListMarkdown, collectionCounts, collectionOf } from "../../lib/collections";
+import { exportStamp, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { Chip, EmptyState, Input, Spinner } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, ChevronDown, ChevronUp, Eye, EyeOff, Layers, Library, Maximize, Search, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
+import { Bookmark, ChevronDown, ChevronUp, Download, Eye, EyeOff, FolderHeart, Layers, Library, Maximize, Search, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 
@@ -46,6 +48,8 @@ export function AssetList(props: {
   const [kindFilter, setKindFilter] = useState<Kind | "all">("all");
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [favOnly, setFavOnly] = useState(false);
+  const [collectionFilter, setCollectionFilter] = useState<string | null>(null);
+  const [exportMsg, setExportMsg] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [similarForId, setSimilarForId] = useState<number | null>(null);
   const [smartGroup, setSmartGroup] = useState(false);
@@ -102,6 +106,7 @@ export function AssetList(props: {
     if (kindFilter !== "all" && n.kind !== kindFilter) return false;
     if (tagFilter && !tagsOf(n).includes(tagFilter) && !smartTagsOf(n).includes(tagFilter)) return false;
     if (favOnly && !isFavorite(n)) return false;
+    if (collectionFilter && collectionOf(n) !== collectionFilter) return false;
     return matchedIds == null || matchedIds.has(n.id);
   });
 
@@ -299,7 +304,7 @@ export function AssetList(props: {
           className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)] ${showFilters ? "bg-[var(--surface-2)] text-[var(--accent)]" : "text-[var(--dim)]"}`}
         >
           <SlidersHorizontal size={16} />
-          {(kindFilter !== "all" || tagFilter != null || favOnly) && (
+          {(kindFilter !== "all" || tagFilter != null || favOnly || collectionFilter != null) && (
             <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
           )}
         </button>
@@ -386,6 +391,43 @@ export function AssetList(props: {
           <Star size={11} fill={favOnly ? "currentColor" : "none"} /> 收藏
           {favCount > 0 ? ` ${favCount}` : ""}
         </button>
+        {collectionCounts(props.nodes).map(({ name, count }) => (
+          <button
+            key={`collection-${name}`}
+            type="button"
+            aria-label={`只看收藏夹「${name}」`}
+            aria-pressed={collectionFilter === name}
+            onClick={() =>
+              setCollectionFilter((cur) => (cur === name ? null : name))
+            }
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${collectionFilter === name ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+          >
+            <FolderHeart size={11} /> {name} {count}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-label={`批量导出当前列表 ${filtered.length} 张卡为 Markdown`}
+          disabled={filtered.length === 0}
+          onClick={() => {
+            const heading = collectionFilter
+              ? `收藏夹「${collectionFilter}」`
+              : favOnly
+                ? "我的收藏"
+                : "资产列表";
+            void saveTextFile(
+              assetListMarkdown(filtered, heading, (kind) => KIND_META[kind as Kind]?.label ?? kind),
+              `${heading}-${exportStamp()}.md`,
+              "text/markdown;charset=utf-8",
+            ).then((result) => setExportMsg(saveNoticeText(result, `共 ${filtered.length} 张卡`)));
+          }}
+          className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] disabled:opacity-40"
+        >
+          <Download size={11} /> 批量导出当前列表 {filtered.length} 张
+        </button>
+        {exportMsg && (
+          <span role="status" className="w-full text-xs text-[var(--dim)]">{exportMsg}</span>
+        )}
         {allTags.map((tag) => (
           <button
             key={tag}
@@ -479,6 +521,7 @@ export function AssetList(props: {
                 setKindFilter("all");
                 setTagFilter(null);
                 setFavOnly(false);
+                setCollectionFilter(null);
               }}
             />
           ))}

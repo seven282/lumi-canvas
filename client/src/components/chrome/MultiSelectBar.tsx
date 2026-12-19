@@ -5,9 +5,10 @@ import { clamp, hasCardImage, type AlignMode } from "../../lib/core";
 import { isLayerLocked } from "../../lib/node-utils";
 import { KIND_META } from "../../lib/kind-meta";
 import { selectionStats } from "../../lib/selection-stats";
-import { type CanvasNode, type Viewport } from "../../lib/types";
+import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/types";
+import { groupIdOf } from "../../lib/canvas-groups";
 import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
-import { Sparkles, Download, Play, Group, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, SquarePen, Bookmark, X } from "lucide-react";
+import { Sparkles, Download, Play, Group, Ungroup, FolderHeart, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, SquarePen, Bookmark, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function MultiSelectBar(props: {
@@ -18,13 +19,15 @@ export function MultiSelectBar(props: {
   createFrameAround: (targets: CanvasNode[]) => void;
   deleteSelection: () => void;
   duplicateSelection: () => void;
+  groupSelection: (targets: CanvasNode[]) => void;
+  ungroupSelection: (targets: CanvasNode[]) => void;
   exportAnimatedZip: (targets: CanvasNode[]) => Promise<void>;
   exportTransparentZip: (targets: CanvasNode[]) => Promise<void>;
   readOnly: boolean;
   runBatchGenerate: (targets: CanvasNode[]) => Promise<void>;
   selectedIds: number[];
   selectedNodes: CanvasNode[];
-  setBatchDialog: Dispatch<SetStateAction<"tags" | "rename" | null>>;
+  setBatchDialog: Dispatch<SetStateAction<BatchDialogMode | null>>;
   setSelectedId: (id: number | null) => void;
   setShowBatchAlign: Dispatch<SetStateAction<boolean>>;
   setShowBatchMore: Dispatch<SetStateAction<boolean>>;
@@ -37,9 +40,9 @@ export function MultiSelectBar(props: {
 }) {
   const {
     alignSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection,
-    duplicateSelection, exportAnimatedZip, exportTransparentZip, readOnly, runBatchGenerate, selectedIds,
+    duplicateSelection, exportAnimatedZip, exportTransparentZip, groupSelection, readOnly, runBatchGenerate, selectedIds,
     selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign,
-    showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, viewport,
+    showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, ungroupSelection, viewport,
   } = props;
   return (
     <>
@@ -308,6 +311,17 @@ export function MultiSelectBar(props: {
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="批量打标签所选卡片"  onClick={() => { setShowBatchMore(false); setBatchDialog("tags"); }}>
                               <Bookmark size={15} className="shrink-0" /> 批量打标签
+                            </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="把所选卡片编成一组，整组选中一起拖动"  onClick={() => { setShowBatchMore(false); groupSelection(selectedNodes); }}>
+                              <Group size={15} className="shrink-0" /> 编组（整组拖动）
+                            </MenuItem>
+                            {selectedNodes.some((n) => groupIdOf(n)) && (
+                              <MenuItem type="button" role="menuitem" aria-label="解散所选卡片所在的编组"  onClick={() => { setShowBatchMore(false); ungroupSelection(selectedNodes); }}>
+                                <Ungroup size={15} className="shrink-0" /> 解组
+                              </MenuItem>
+                            )}
+                            <MenuItem type="button" role="menuitem" aria-label="把所选卡片加入收藏夹"  onClick={() => { setShowBatchMore(false); setBatchDialog("collection"); }}>
+                              <FolderHeart size={15} className="shrink-0" /> 加入收藏夹
                             </MenuItem>
                           </div>
                         )}

@@ -6,7 +6,8 @@ import { ANGLE_DEFS, batchRenameTitles, batchTags, parseTags } from "../../lib/c
 import { referencePayloadFor } from "../../lib/image-tools";
 import { tagsOf } from "../../lib/node-utils";
 import { suggestedBatchTags } from "../../lib/smart-assets";
-import { type CanvasNode } from "../../lib/types";
+import { collectionPatches } from "../../lib/collections";
+import { type BatchDialogMode, type CanvasNode } from "../../lib/types";
 import { Chip, DialogHeader, DialogPanel, DialogShell, Input, Spinner } from "../ui";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Check, LayoutGrid, Loader2, Play, RefreshCw, Sparkles, Square } from "lucide-react";
@@ -133,8 +134,10 @@ export interface VariantSlot {
 
 
 export function BatchEditDialog(props: {
-  mode: "rename" | "tags";
+  mode: BatchDialogMode;
   nodes: CanvasNode[];
+  /** Existing collection names on this board （收藏夹）. */
+  collections?: string[];
   onClose: () => void;
   onApply: (updates: { id: number; title?: string; data?: Record<string, string> }[]) => void;
 }) {
@@ -144,11 +147,14 @@ export function BatchEditDialog(props: {
   const [replace, setReplace] = useState("");
   const [addTags, setAddTags] = useState("");
   const [removeTags, setRemoveTags] = useState("");
+  const [collectionName, setCollectionName] = useState("");
   const titles = batchRenameTitles(props.nodes.map((n) => n.title), { prefix, start, find, replace });
   const inputCls = "w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]";
   const apply = () => {
     if (props.mode === "rename") {
       props.onApply(props.nodes.map((n, i) => ({ id: n.id, title: titles[i] ?? n.title })));
+    } else if (props.mode === "collection") {
+      props.onApply(collectionPatches(props.nodes, collectionName));
     } else {
       const add = parseTags(addTags);
       const remove = parseTags(removeTags);
@@ -161,9 +167,9 @@ export function BatchEditDialog(props: {
   };
   return (
     <DialogShell onClose={props.onClose}>
-      <DialogPanel label={props.mode === "rename" ? "批量重命名" : "批量打标签"}>
+      <DialogPanel label={props.mode === "rename" ? "批量重命名" : props.mode === "collection" ? "加入收藏夹" : "批量打标签"}>
         <DialogHeader
-          title={props.mode === "rename" ? "批量重命名" : "批量打标签"}
+          title={props.mode === "rename" ? "批量重命名" : props.mode === "collection" ? "加入收藏夹" : "批量打标签"}
           subtitle={`已选 ${props.nodes.length} 张卡`}
           onClose={props.onClose}
           closeLabel="关闭批量编辑"
@@ -185,6 +191,19 @@ export function BatchEditDialog(props: {
               ))}
               {props.nodes.length > 8 && <li className="text-[var(--dim)]">…共 {props.nodes.length} 张</li>}
             </ul>
+          </div>
+        ) : props.mode === "collection" ? (
+          <div className="mt-4 space-y-2.5">
+            <input aria-label="收藏夹名称" value={collectionName} onChange={(e) => setCollectionName(e.target.value)} placeholder="收藏夹名，如：定稿 / 表情包 / 参考" className={inputCls} />
+            {(props.collections ?? []).length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="已有收藏夹">
+                <span className="text-[11px] font-medium text-[var(--dim)]">已有</span>
+                {(props.collections ?? []).map((name) => (
+                  <Chip key={name} label={name} ariaLabel={`加入收藏夹「${name}」`} pressed={collectionName.trim() === name} onClick={() => setCollectionName(name)} />
+                ))}
+              </div>
+            )}
+            <p className="text-xs leading-relaxed text-[var(--dim)]">加入收藏夹的卡会自动收藏；在资产管理筛选里按收藏夹查看，并可批量导出。留空应用则移出收藏夹。</p>
           </div>
         ) : (
           <div className="mt-4 space-y-2.5">
@@ -213,8 +232,8 @@ export function BatchEditDialog(props: {
             <p className="text-xs leading-relaxed text-[var(--dim)]">现有标签：{[...new Set(props.nodes.flatMap((n) => tagsOf(n)))].join("、") || "无"}。添加会去重，每张最多 12 个标签。</p>
           </div>
         )}
-        <button type="button" aria-label={props.mode === "rename" ? "应用批量重命名" : "应用批量标签"}
-          disabled={props.mode === "rename" ? !prefix.trim() && !find : !addTags.trim() && !removeTags.trim()}
+        <button type="button" aria-label={props.mode === "rename" ? "应用批量重命名" : props.mode === "collection" ? "应用加入收藏夹" : "应用批量标签"}
+          disabled={props.mode === "rename" ? !prefix.trim() && !find : props.mode === "collection" ? false : !addTags.trim() && !removeTags.trim()}
           onClick={apply}
           className="mt-4 w-full rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50">
           应用到 {props.nodes.length} 张卡
