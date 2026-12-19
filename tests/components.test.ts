@@ -1,0 +1,130 @@
+// Component-engineering guardrails (v0.8.0): one UI library, one
+// token source, Lucide-only icons, layered styles, App.tsx ratchet.
+// These read source files so duplicated chrome cannot creep back.
+import { describe, expect, test } from "bun:test";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { CARD_COLORS, CARD_COLOR_RGB, ICON_SIZE, tintOf } from "../client/src/lib/tokens";
+
+const root = join(import.meta.dir, "..");
+const read = (rel: string) => readFileSync(join(root, rel), "utf8");
+
+function walk(dir: string): string[] {
+  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
+    const rel = `${dir}/${e.name}`;
+    return e.isDirectory() ? walk(rel) : [rel];
+  });
+}
+
+const UI_COMPONENTS = [
+  "Button", "IconButton", "DarkBarButton", "DarkBarDivider",
+  "MenuItem", "MenuGroup", "MenuDivider", "ContextMenuItem",
+  "DialogShell", "Input", "Textarea", "Spinner", "EmptyState",
+  "Toast", "Segmented", "AdvancedFold", "HelpSection",
+];
+
+describe("component library structure", () => {
+  test("ui / canvas / panels / hooks / styles directories exist", () => {
+    for (const dir of [
+      "client/src/components/ui",
+      "client/src/components/canvas",
+      "client/src/components/panels",
+      "client/src/hooks",
+      "client/src/styles",
+    ]) {
+      expect(existsSync(join(root, dir))).toBe(true);
+    }
+    for (const f of ["tokens.css", "base.css", "motion.css", "components.css", "chrome.css", "index.css"]) {
+      expect(existsSync(join(root, "client/src/styles", f))).toBe(true);
+    }
+    // The old single-file stylesheet is gone; styles/ is the entry.
+    expect(existsSync(join(root, "client/src/theme.css"))).toBe(false);
+    expect(read("client/src/main.tsx")).toContain("./styles/index.css");
+  });
+
+  test("styles entry imports layers in cascade order", () => {
+    const index = read("client/src/styles/index.css");
+    const order = ["tokens.css", "base.css", "motion.css", "components.css", "chrome.css"]
+      .map((f) => index.indexOf(f));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  test("barrel exports every ui component and docs list them", () => {
+    const barrel = read("client/src/components/ui/index.ts");
+    const docs = read("docs/COMPONENTS.md");
+    for (const name of UI_COMPONENTS) {
+      expect(barrel).toContain(name);
+      expect(docs).toContain(name);
+    }
+  });
+});
+
+describe("no duplicated chrome outside the library", () => {
+  const appSide = [
+    "client/src/App.tsx",
+    ...walk("client/src/components/panels"),
+    ...walk("client/src/components/canvas"),
+  ].filter((f) => f.endsWith(".tsx"));
+
+  test("callers use components, not raw ui class strings", () => {
+    for (const file of appSide) {
+      const src = read(file);
+      for (const raw of [
+        'className="ui-btn',
+        'className="ui-icon-btn',
+        'className="menu-item',
+        'className="dark-bar-btn',
+        'className="help-section',
+        'className="menu-group"',
+        'className="menu-divider"',
+        "animate-spin",
+      ]) {
+        expect(src.includes(raw)).toBe(false);
+      }
+    }
+  });
+
+  test("App.tsx stays composition-sized (ratchet: only down)", () => {
+    const lines = read("client/src/App.tsx").split("\n").length;
+    expect(lines).toBeLessThanOrEqual(26200);
+  });
+});
+
+describe("tokens and icons are single-source", () => {
+  test("card palette defined once, rgb mirror complete", () => {
+    const all = walk("client/src").filter((f) => /\.(ts|tsx)$/.test(f));
+    const defs = all.filter((f) => read(f).includes("export const CARD_COLORS"));
+    expect(defs).toEqual(["client/src/lib/tokens.ts"]);
+    expect(Object.keys(CARD_COLOR_RGB).sort()).toEqual(Object.keys(CARD_COLORS).sort());
+    expect(tintOf("orange", 0.5)).toBe("rgba(232,93,4, 0.5)");
+    expect(tintOf("nope", 1)).toBe("rgba(232,93,4, 1)");
+    expect(ICON_SIZE).toEqual({ xs: 13, sm: 15, md: 18, lg: 22 });
+  });
+
+  test("CSS variables live in tokens.css only", () => {
+    for (const layer of ["base.css", "motion.css", "components.css", "chrome.css"]) {
+      const src = read(`client/src/styles/${layer}`);
+      expect(/--accent\s*:/.test(src)).toBe(false);
+      expect(/--radius-md\s*:/.test(src)).toBe(false);
+    }
+    const tokens = read("client/src/styles/tokens.css");
+    for (const v of ["--accent:", "--radius-md:", "--dur-standard:", ":root.theme-dark", ":root.theme-light"]) {
+      expect(tokens).toContain(v);
+    }
+  });
+
+  test("icons come from lucide-react only", () => {
+    const all = walk("client/src").filter((f) => f.endsWith(".tsx"));
+    for (const file of all) {
+      const src = read(file);
+      for (const m of src.matchAll(/from "([^"]*(?:icon|Icon)[^"]*)"/g)) {
+        expect(m[1]).toBe("lucide-react");
+      }
+    }
+    // No hand-written SVG icons inside the ui library.
+    for (const file of walk("client/src/components/ui")) {
+      expect(read(file).includes("<svg")).toBe(false);
+    }
+  });
+});
