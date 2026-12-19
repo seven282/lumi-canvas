@@ -414,6 +414,7 @@ export function AiChatComposer(props: {
           }}
           onKeyDown={(e) => {
             if (at.pickerOpen && e.key === "Escape") {
+              e.stopPropagation();
               at.closePicker();
               return;
             }

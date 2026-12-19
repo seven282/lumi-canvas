@@ -79,6 +79,7 @@ export interface TopBarProps {
   setShowHistory: Dispatch<SetStateAction<boolean>>;
   setShowLayers: Dispatch<SetStateAction<boolean>>;
   setShowSearch: Dispatch<SetStateAction<boolean>>;
+  setShowShortcuts: Dispatch<SetStateAction<boolean>>;
   setShowStory: Dispatch<SetStateAction<boolean>>;
   setShowTidyMenu: Dispatch<SetStateAction<boolean>>;
   setShowTimeline: Dispatch<SetStateAction<boolean>>;

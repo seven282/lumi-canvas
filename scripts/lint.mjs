@@ -301,6 +301,8 @@ const RATCHETS = [
   ["client/src/lib/gen-reuse.ts", 60],
   ["server/src/ai-rename.ts", 85],
   ["client/src/components/panels/BatchEditExtras.tsx", 85],
+  // v1.4.7 polish round: unified feedback rules stay a small lib.
+  ["client/src/lib/polish.ts", 60],
 ];
 // v1.4.0: the review split list is done again at the tighter cap —
 // every source file is under 600 lines (largest 599), so every

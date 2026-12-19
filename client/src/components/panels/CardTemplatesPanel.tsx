@@ -3,9 +3,9 @@
 import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
-import { Button, DialogPanel, DialogShell, IconButton, Spinner } from "../ui";
+import { Button, DialogPanel, DialogShell, EmptyState, IconButton, SkeletonRows } from "../ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Trash2, X } from "lucide-react";
+import { LayoutTemplate, Trash2, X } from "lucide-react";
 
 /** Saved card templates （更多工具 → 卡片模板）: click one to drop
  *  it on the current canvas, trash to delete the template. */
@@ -73,9 +73,7 @@ export function CardTemplatesPanel(props: {
         </div>
         <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
           {templatesQuery.isPending ? (
-            <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-              <Spinner size={16} /> 读取模板…
-            </p>
+<SkeletonRows rows={3} label="正在读取卡片模板" />
           ) : templatesQuery.isError ? (
             <div className="py-8 text-center">
               <p className="text-sm text-[var(--dim)]">模板没读出来，模板还在。</p>
@@ -89,11 +87,11 @@ export function CardTemplatesPanel(props: {
               </Button>
             </div>
           ) : templates.length === 0 ? (
-            <p className="py-8 text-center text-sm leading-relaxed text-[var(--dim)]">
-              还没有模板。
-              <br />
-              选中任意卡，在卡片顶栏「更多」里存为模板。
-            </p>
+            <EmptyState
+              icon={<LayoutTemplate size={22} />}
+              title="还没有模板"
+              hint="选中任意卡，在卡片顶栏「更多」里存为模板，之后一键复用到任何项目。"
+            />
           ) : (
             <ul>
               {templates.map((tpl) => (

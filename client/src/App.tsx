@@ -450,7 +450,7 @@ export function App() {
         setBoardId={setBoardId} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel} setGuideStep={setGuideStep}
         setReadOnly={setReadOnly} onStartPresentation={startPresentation} onOpenKanban={() => setBoardView("kanban")} onOpenCalendar={() => setBoardView("calendar")} onOpenGantt={() => setBoardView("gantt")} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
         setShowExportMenu={setShowExportMenu} setShowExportMore={setShowExportMore} setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory}
-        setShowLayers={setShowLayers} setShowSearch={setShowSearch} setShowStory={setShowStory} setShowTidyMenu={setShowTidyMenu} setShowTimeline={setShowTimeline}
+        setShowLayers={setShowLayers} setShowSearch={setShowSearch} setShowShortcuts={setShowShortcuts} setShowStory={setShowStory} setShowTidyMenu={setShowTidyMenu} setShowTimeline={setShowTimeline}
         setShowTopMore={setShowTopMore} setTheme={setTheme} showAssets={showAssets} showBoards={showBoards} showExportMenu={showExportMenu}
         showExportMore={showExportMore} showHistory={showHistory} showNotice={showNotice} showSearch={showSearch} showTidyMenu={showTidyMenu}
         showTopMore={showTopMore} syncConflict={syncConflict} syncQuery={syncQuery} theme={theme} tidyLayout={tidyLayout}

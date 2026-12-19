@@ -33,6 +33,7 @@ export function TextCardBody(input: {
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
                   e.preventDefault();
+                  e.stopPropagation();
                   e.currentTarget.blur();
                 } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                   e.preventDefault();

@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, Check, SquarePen, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
+import { EmptyState, SkeletonRows } from "../ui";
 
 /** Saved viewport bookmarks hanging off the zoom cluster. */
 export function BookmarkMenu(props: {
@@ -110,7 +111,7 @@ export function BookmarkMenu(props: {
       </form>
       <div className="mt-2 max-h-56 overflow-y-auto">
         {bookmarksQuery.isPending ? (
-          <p className="px-2.5 py-3 text-sm text-[var(--dim)]">加载中…</p>
+          <SkeletonRows rows={2} label="正在读取书签视角" />
         ) : bookmarksQuery.isError ? (
           <div className="px-2.5 py-3">
             <p className="text-sm text-[var(--dim)]">书签没读出来。</p>
@@ -124,9 +125,12 @@ export function BookmarkMenu(props: {
             </button>
           </div>
         ) : bookmarks.length === 0 ? (
-          <p className="px-2.5 py-3 text-sm leading-relaxed text-[var(--dim)]">
-            还没有书签。
-          </p>
+          <EmptyState
+            compact
+            icon={<Bookmark size={18} />}
+            title="还没有书签"
+            hint="把画布移到常用位置，在上面保存当前视角，下次一键跳回。"
+          />
         ) : (
           bookmarks.map((b) => (
             <div key={b.id} className="flex items-center gap-1">

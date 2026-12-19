@@ -57,6 +57,7 @@ input:focus, textarea:focus, select:focus {
     transform var(--dur-standard) var(--ease-standard);
 }
 .node-card--dragging {
+  will-change: transform;
   transform: scale(1.015);
   transition-duration: var(--dur-micro);
 }

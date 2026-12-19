@@ -6,7 +6,7 @@ import { NUMBERING_PRESETS } from "../../lib/shot-numbering";
 import { writeNumberingRule } from "../../lib/prefs";
 import { TopBarViewMenu } from "./TopBarViewMenu";
 import { Spinner, MenuGroup, MenuItem } from "../ui";
-import { ChevronDown, LayoutGrid, ShieldCheck, Eye, History, Sun, Moon, Undo2, Redo2, Trash2, Activity, HelpCircle, Info, MousePointerClick } from "lucide-react";
+import { ChevronDown, LayoutGrid, ShieldCheck, Eye, History, Sun, Moon, Undo2, Redo2, Trash2, Activity, ScrollText, Keyboard, HelpCircle, Info, MousePointerClick } from "lucide-react";
 
 import type { TopBarProps } from "./TopBar";
 
@@ -15,7 +15,7 @@ export function TopBarMoreMenu(props: TopBarProps) {
     autoBackup, detectDuplicates, duplicateBusy, futureRef, historyBusy, nodes, numberShots,
     offlineQueue, pastRef, perfNow, readOnly, readOnlyManual, redo, runBatchGenerate, setConnectFromId,
     setContextMenu, setDataPanel, setGuideStep, setReadOnly, onStartPresentation, onOpenKanban,
-    onOpenCalendar, onOpenGantt, setShowGuide, setShowHelp, setShowHistory, setShowTidyMenu,
+    onOpenCalendar, onOpenGantt, setShowGuide, setShowHelp, setShowHistory, setShowShortcuts, setShowTidyMenu,
     setShowTopMore, setTheme, showHistory, showNotice, showTidyMenu, theme, tidyLayout,
     topMorePresence, undo, usingCache,
   } = props;
@@ -104,6 +104,7 @@ export function TopBarMoreMenu(props: TopBarProps) {
                 >
                   <Undo2 size={17} className="shrink-0 text-[var(--dim)]" />
                   撤销
+                  <span className="menu-hint">Ctrl+Z</span>
                 </MenuItem>
                 <MenuItem
                   type="button"
@@ -118,6 +119,7 @@ export function TopBarMoreMenu(props: TopBarProps) {
                 >
                   <Redo2 size={17} className="shrink-0 text-[var(--dim)]" />
                   重做
+                  <span className="menu-hint">Ctrl+Shift+Z</span>
                 </MenuItem>
                 {!readOnly && (
                   <>
@@ -240,7 +242,7 @@ export function TopBarMoreMenu(props: TopBarProps) {
                     setDataPanel("activity");
                   }}
                 >
-                  <Activity size={17} className="shrink-0 text-[var(--dim)]" />
+                  <ScrollText size={17} className="shrink-0 text-[var(--dim)]" />
                   操作记录
                 </MenuItem>
                 <MenuItem
@@ -283,6 +285,19 @@ export function TopBarMoreMenu(props: TopBarProps) {
                   )}
                 </MenuItem>
                 <MenuGroup>帮助</MenuGroup>
+                <MenuItem
+                  type="button"
+                  role="menuitem"
+                  aria-label="打开快捷键面板"
+                  onClick={() => {
+                    setShowTopMore(false);
+                    setShowShortcuts(true);
+                  }}
+                >
+                  <Keyboard size={17} className="shrink-0 text-[var(--dim)]" />
+                  快捷键
+                  <span className="menu-hint">?</span>
+                </MenuItem>
                 <MenuItem
                   type="button"
                   role="menuitem"

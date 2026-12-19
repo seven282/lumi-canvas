@@ -17,7 +17,7 @@ client/src/
                            （弹窗统一基类：遮罩 / sheet / 标题行，
                            全部弹窗只用这一套，v1.2.2）
       Input.tsx            Input（field / pill）/ Textarea
-      Feedback.tsx         Spinner / EmptyState / Toast
+      Feedback.tsx         Spinner / SkeletonRows / EmptyState / Toast
       LinkifiedText.tsx    用户文本里的链接唯一渲染（v1.3.5：
                            安全策略在 lib/link-safety，拦截 toast）
       Controls.tsx         Segmented / AdvancedFold / HelpSection
@@ -146,10 +146,11 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `MenuItem` | 菜单行 | `sub` 缩进、`tone: danger/confirm` |
 | `MenuGroup` / `MenuDivider` | 菜单分组标题 / 分隔线 | — |
 | `ContextMenuItem` | 右键菜单行 | `label / hint / danger` |
-| `DialogShell` | 弹窗遮罩壳 | `onClose`，子节点为面板 |
+| `DialogShell` | 弹窗遮罩壳（Esc 关最上层、Tab 陷阱、焦点进出） | `onClose`，`closeOnEscape` 可关 Esc，子节点为面板 |
 | `Input` / `Textarea` | 文本输入 | `variant: field/pill` |
 | `Spinner` | 加载圈（全站唯一旋转图标） | `size` |
-| `EmptyState` | 空状态（徽章+标题+提示+下一步） | `icon/title/hint/actionLabel` |
+| `EmptyState` | 空状态（徽章+标题+提示+下一步，`compact` 菜单版） | `icon/title/hint/compact/actionLabel` |
+| `SkeletonRows` | 面板加载骨架行 | `rows/label` |
 | `Toast` | 类型化提示（成功/错误/信息+动作） | `notice/leaving/onDismiss` |
 | `Segmented` | 分段选择行（速度/循环…） | `label/value/options/onChange` |
 | `AdvancedFold` | 高级设置折叠（默认收起） | `label/hint` |

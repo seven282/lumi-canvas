@@ -5,6 +5,7 @@ import { type ToastNotice } from "../components/ui";
 import { type ContextMenuState, type BoardStateSnapshot, type BatchGenState } from "../lib/app-shared";
 import { clamp } from "../lib/core";
 import { prefersReducedMotion } from "../lib/motion";
+import { noticeKindOf, noticeStayMs } from "../lib/polish";
 import { readCanvasBg, writeCanvasBg, readGridDensity, readLockedGuides, readSavedBoardId, readSavedInspectorWidth, INSPECTOR_MIN_W, INSPECTOR_MAX_W, writeGridDensity, writeLockedGuides, writeSavedInspectorWidth } from "../lib/prefs";
 import { type GridDensity } from "../lib/shortcuts";
 import { guidesFromRect, mergeGuides, type LockedGuide } from "../lib/canvas-groups";
@@ -463,17 +464,19 @@ export function useCanvasUiState() {
         onAction?: () => void;
       },
     ) => {
+      // v1.4.7: failure copy is an error toast even when the call
+      // site forgot kind (lib/polish noticeKindOf) — no more
+      // green-check "删除失败，请再试一次".
+      const kind = noticeKindOf(text, opts?.kind);
       setNotice({
         text,
-        kind: opts?.kind ?? "success",
+        kind,
         actionLabel: opts?.actionLabel,
         onAction: opts?.onAction,
       });
       setNoticeLeaving(false);
       window.clearTimeout(noticeTimer.current);
-      // Action toasts stay long enough to reach the button; errors
-      // linger a little longer than confirmations.
-      const stay = opts?.onAction ? 6500 : opts?.kind === "error" ? 4600 : 2600;
+      const stay = noticeStayMs(kind, opts?.onAction != null);
       noticeTimer.current = window.setTimeout(dismissNotice, stay);
     },
     [dismissNotice],

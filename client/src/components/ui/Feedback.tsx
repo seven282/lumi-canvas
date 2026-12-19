@@ -14,14 +14,57 @@ export function Spinner(props: { size?: number; className?: string }) {
   );
 }
 
-/** One empty-state shape everywhere: medallion, title, hint, next step. */
+/** Skeleton list rows while a panel reads its data — same shape
+ *  as the rows that replace them, instead of a lone "加载中…"
+ *  line or spinner (v1.4.7 polish). */
+export function SkeletonRows(props: { rows?: number; label: string }) {
+  const rows = props.rows ?? 3;
+  return (
+    <div role="status" aria-label={props.label} className="space-y-2 px-2.5 py-3">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} aria-hidden="true" className="flex items-center gap-2.5">
+          <div className="skeleton h-9 w-9 shrink-0" style={{ borderRadius: 10 }} />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="skeleton h-3" style={{ width: `${72 - i * 14}%`, borderRadius: 6 }} />
+            <div className="skeleton h-2.5" style={{ width: `${44 - i * 8}%`, borderRadius: 6 }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One empty-state shape everywhere: medallion, title, hint, next step.
+ *  `compact` for menus / small panels where the full medallion
+ *  would outweigh the surface. */
 export function EmptyState(props: {
   icon: ReactNode;
   title: string;
   hint: string;
+  compact?: boolean;
   actionLabel?: string;
   onAction?: () => void;
 }) {
+  if (props.compact) {
+    return (
+      <div className="rise-in px-2.5 py-4 text-center">
+        <p className="text-sm font-medium">{props.title}</p>
+        <p className="mx-auto mt-1 max-w-[260px] text-xs leading-relaxed text-[var(--dim)]">
+          {props.hint}
+        </p>
+        {props.actionLabel && props.onAction && (
+          <Button
+            variant="ghost"
+            aria-label={props.actionLabel}
+            onClick={props.onAction}
+            className="mt-3"
+          >
+            {props.actionLabel}
+          </Button>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="rise-in flex flex-col items-center px-4 py-8 text-center">
       <span className="empty-medallion" aria-hidden="true">

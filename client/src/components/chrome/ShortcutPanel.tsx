@@ -80,7 +80,7 @@ export function ShortcutPanel(props: {
   };
 
   return (
-    <DialogShell onClose={props.onClose}>
+    <DialogShell onClose={props.onClose} closeOnEscape={!listening}>
       <DialogPanel label="快捷键面板" size="lg" scroll maxHeight="88%">
         <DialogHeader
           title={

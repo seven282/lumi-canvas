@@ -6,7 +6,7 @@ export type { ButtonVariant } from "./Button";
 export { MenuItem, MenuGroup, MenuDivider, ContextMenuItem } from "./Menu";
 export { DialogShell, DialogPanel, DialogHeader } from "./Dialog";
 export { Input, Textarea } from "./Input";
-export { Spinner, EmptyState, Toast } from "./Feedback";
+export { Spinner, EmptyState, SkeletonRows, Toast } from "./Feedback";
 export type { ToastNotice } from "./Feedback";
 export { Segmented, AdvancedFold, HelpSection } from "./Controls";
 export { Field, Chip, ChipRow } from "./Form";
