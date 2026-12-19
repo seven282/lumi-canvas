@@ -165,7 +165,7 @@ export function App() {
   const {
     linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow,
     exportCsv, exportStoryboard, exportShotPack, exportSubtitles, exportEditList, exportQcReport,
-    exportProjectJson, uiFrameNodes, exportSelection, codeTarget, selectedUiFrame, exportSelectedImageHtml,
+    exportProjectJson, exportSubtitlesAss, uiFrameNodes, exportSelection, codeTarget, selectedUiFrame, exportSelectedImageHtml,
     exportUiCode, exportCanvasPng, exportZip, onImportFile, exportTransparentZip, exportAnimatedZip,
     exportVideoPack,
   } = useExports({
@@ -435,7 +435,7 @@ export function App() {
         />
         <TimelineDock
           addNode={addNode} animateViewport={animateViewport} canvasRef={canvasRef} canvasSize={canvasSize} edges={edges}
-          exportEditList={exportEditList} exportSubtitles={exportSubtitles} focusNode={focusNode} moveShotInTimeline={moveShotInTimeline} nodes={nodes}
+          batchUpdateNodes={batchUpdateNodes} exportEditList={exportEditList} exportSubtitles={exportSubtitles} exportSubtitlesAss={exportSubtitlesAss} focusNode={focusNode} moveShotInTimeline={moveShotInTimeline} nodes={nodes} updateNode={updateNode}
           readOnly={readOnly} reorderShots={reorderShots} selectedId={selectedId} selectedIds={selectedIds} setShowTimeline={setShowTimeline}
           setTimelinePreview={setTimelinePreview} showMinimap={showMinimap} showTimeline={showTimeline} timelinePreview={timelinePreview} viewport={viewport}
         />

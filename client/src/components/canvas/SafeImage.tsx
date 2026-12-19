@@ -1,6 +1,7 @@
 // Canvas image tile with resilient loading (see below).
 import { useEffect, useRef, useState } from "react";
 import { Image as ImageIcon, RefreshCw } from "lucide-react";
+import { isDecoded, markDecoded } from "../../lib/image-cache";
 
 /** Image with automatic retry: transient network drops reload the
  *  picture (cache-busted, twice, backing off) instead of leaving a
@@ -19,12 +20,14 @@ export function SafeImage(props: {
 }) {
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  // Already-decoded tiles (panned back into view) paint instantly,
+  // no placeholder crossfade again.
+  const [loaded, setLoaded] = useState(() => isDecoded(props.src));
   const timerRef = useRef<number | undefined>(undefined);
   useEffect(() => {
     setAttempt(0);
     setFailed(false);
-    setLoaded(false);
+    setLoaded(isDecoded(props.src));
     return () => window.clearTimeout(timerRef.current);
   }, [props.src]);
   if (!props.src || failed) {
@@ -76,7 +79,7 @@ export function SafeImage(props: {
       style={showPlaceholder || (props.placeholderSrc && props.placeholderSrc !== props.src)
         ? { opacity: loaded ? 1 : 0, transition: "opacity 240ms ease" }
         : undefined}
-      onLoad={() => setLoaded(true)}
+      onLoad={() => { markDecoded(props.src); setLoaded(true); }}
       onError={() => {
         if (attempt >= 2) {
           setFailed(true);
