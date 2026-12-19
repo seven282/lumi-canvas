@@ -1,54 +1,140 @@
 # 无限画布工作台（lumi-canvas）
 
-为视频生成组织角色资产的无限画布：人物、镜头、参考图、主体、
-UI 设计、Lottie 等卡片自由排布连线，AI 生成、时间线预览、
-资产包与 ComfyUI 工作流导出。
+为视频生成组织角色资产、并做 App/Web UI 设计的无限画布工作台：
+人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
+AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-当前版本见 `VERSION`，变更记录见 `CHANGELOG.md`。
+![版本](https://img.shields.io/badge/version-1.3.6-blue)
+![测试](https://img.shields.io/badge/tests-479%20passing-brightgreen)
+![覆盖率](https://img.shields.io/badge/coverage-92.41%25%20lines-brightgreen)
+![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
+
+> 私有个人项目。当前版本见 `VERSION`（与本页徽章、
+> `package.json`、画布内 `APP_VERSION`、`CHANGELOG.md` 由
+> `scripts/check-version.mjs` 强制一致）；变更记录见
+> [`CHANGELOG.md`](CHANGELOG.md)。
+
+## 功能总览
+
+### 画布
+- 多项目无限画布：平移/缩放、框选多选、分组、对齐吸附、
+  书签视角、小地图、全局搜索、命令面板
+- 15 种卡片：文字、人物、图片、提示词、镜头、备注、主体、
+  画框、形状、音频、UI 画板、Lottie、评论及参考图类卡片，
+  卡片间连线表达关系；卡内图层（文字/图片/背景/描边/形状）
+- 视图：画布、看板、日历、甘特图（关键路径、里程碑、
+  截止日期、卡片依赖）
+- 安全网：撤销/重做、版本快照（自动/手动/恢复前备份）、
+  回收站、活动日志；选中只显示描边与顶栏，不自动弹窗
+
+### AI 生成
+- 文生图生成与生成队列、生成历史、失败重试、批量生成
+- 提示词工程：结构化编辑（主体/场景/动作/风格/光线/镜头）、
+  版本对比、A/B 测试、翻译、评分、模板与收藏
+- 参考图与主体一致性卡片、风格预设/迁移/批量统一、
+  扩图预设、ComfyUI 工作流导出
+
+### UI 设计
+- UI 画板编辑：iOS/HIG 与 anti-slop 设计模式、走查检查与
+  自动修复建议、安全区/状态矩阵/变体矩阵
+- 设计令牌管理与导出、组件使用统计、原型流程跳转检查
+- 代码导出：只导出选中卡片，图标内联 SVG，产物可直接改
+
+### 视频
+- 镜头时间线：排序、时长分布、镜头依赖、转场、配音稿与
+  字幕时间轴、成片检查清单
+- 图片动画：12 种预设，导出 GIF/WebP/MP4；Lottie 播放与导出
+- 镜头清单核对、音频响度检查、视频资产包导出
+
+### 资产
+- 资产列与跨项目素材库、卡片模板、智能相册、智能命名、
+  智能搜索建议、重复资产清理、资产健康检查
+- 图片工具：透明 PNG 精细抠图（去贴纸描边）、批量水印/
+  压缩、格式转换；导出可选保存文件夹（浏览器支持时）
+- 项目归档与模板、备份提醒、整项目 JSON 导入导出
 
 ## 快速开始
+
 画布运行在 Muse Space 运行时中（React 客户端 + 类型化
-server actions + SQLite）。本地可跑纯逻辑测试：
+server actions + SQLite + blob 存储），不在本地起服务。
+本地可跑全部生产门禁与纯逻辑测试（零依赖脚本，只需 Bun）：
 
 ```bash
-bun scripts/check.mjs   # 全部生产门禁（lint/format/依赖/文档/测试/覆盖率）
-bun test tests          # 只跑测试
+bun scripts/check.mjs   # 全部生产门禁（版本/README 同步/lint/format/依赖/API 文档/包体积/测试/覆盖率）
+bun test tests          # 只跑测试（479 项）
+git config core.hooksPath .githooks   # 启用 pre-commit 门禁（每 clone 一次）
 ```
 
-## 文档
-- `docs/ENGINEERING.md`：生产工程化总览（规范/类型/覆盖率/预算/安全/可观测）
-- `docs/COMPONENTS.md`：组件工程化规范（目录、组件库、令牌、护栏）
-- `docs/API.md`：API 文档（自动生成，60 个 action）
-- `docs/RUNBOOK.md`：运维手册（日常检查、故障、发布与回滚）
-- `CONTRIBUTING.md`：分支、测试、版本与发布约定
-- `SECURITY.md`：安全策略与已有防护
-- `TEST-REPORT.md`：质量审计与测试报告
-
-## 工程化
-- 零依赖门禁 `scripts/*.mjs`：lint（禁 any/console/密钥、
-  图片 alt+懒加载、文件行数棘轮）、format、依赖卫生、
-  API 文档新鲜度、性能预算、覆盖率门槛 ≥90%。
-- pre-commit 钩子：`git config core.hooksPath .githooks`。
-- GitHub Actions：push/PR 自动跑全部生产门禁；
-  打 `vX.Y.Z` tag 自动发 Release（说明取自 CHANGELOG）；
-  Dependabot 每周依赖更新。
-- Issue/PR 模板在 `.github/` 下。
-
-## 源码结构
+## 架构
 
 ```
 client/src/
-  App.tsx            组合层（508 行）：hooks 调用 + 页面拼装
-  components/ui/     基础组件库（按钮/菜单/弹窗/输入/反馈，只写一份）
-  components/chrome/ 应用框架（顶栏/左栏/缩放栏/右键菜单/画布层）
-  components/canvas/ 画布专属组件（cards/ 按 kind 拆卡片）
-  components/panels/ 面板组件（属性/生成/UI 设计…，inspector/ 按字段组）
-  hooks/             状态与逻辑 hooks（拖拽/快捷键/生成队列…）
-  lib/               纯逻辑、令牌、类型
-  styles/            CSS 分层：tokens/base/motion/components/chrome
-server/src/          actions 入口 + actions/ 按域拆 / schema / shared / core
-tests/               单元 + 安全 + 组件护栏测试
+  App.tsx              组合层：hooks 调用 + 页面拼装，不写业务
+  components/ui/       基础组件库（按钮/菜单/弹窗/输入/反馈，只写一份）
+  components/chrome/   应用框架（顶栏/左栏/缩放栏/右键菜单/画布层/视图）
+  components/canvas/   画布专属组件（cards/ 按 kind 拆卡片）
+  components/panels/   面板组件（属性/生成/UI 设计…，inspector/ 按字段组）
+  hooks/               状态与逻辑 hooks（拖拽/快捷键/生成队列/导出…）
+  lib/                 纯逻辑、设计令牌、类型（可单测，无 DOM 依赖为主）
+  styles/              CSS 分层：tokens/base/motion/components/chrome
+server/src/
+  actions.ts           入口：合并 actions/ 八个域（boards/nodes/media/
+                       generation/library/ai/ops/bookmarks，共 58 个 action）
+  schema.ts            Drizzle 数据模型（见下）
+  shared.ts / core.ts  校验、限流、日志脱敏与服务端纯逻辑
+tests/                 单元 + 安全 + 组件护栏测试（bun:test，30 文件）
+scripts/               零依赖生产门禁（check.mjs 串联全部）
+drizzle/               数据库迁移（只向前，不改已应用迁移）
 ```
 
-规则见 `docs/COMPONENTS.md`：基础组件只写一份、设计令牌一处
-管理、图标只用 Lucide、App.tsx 只做组合。
+**数据模型**（SQLite，`server/src/schema.ts`）：`boards` 项目、
+`nodes` 卡片（kind + 位置尺寸 + JSON 字段 + 图片 blob key）、
+`edges` 连线、`snapshots` 版本快照、`generations` 生成历史、
+`card_templates` 模板、`view_bookmarks` 书签视角、
+`trash_items` 回收站、`activity_log` 活动日志、
+`ops_log` 可观测/限流。图片与音频字节存 blob 存储，
+数据库只存 key；用户数据（`app.db`、资产图片）不进仓库。
+
+**分层规则**：基础组件只写一份、设计令牌一处管理、图标只用
+Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
+并配测试。细节见 [`docs/COMPONENTS.md`](docs/COMPONENTS.md)。
+
+## 工程化
+
+- **门禁**：`bun scripts/check.mjs` 一条命令跑完版本一致性
+  （含本 README 徽章同步）、lint（禁 any/console/密钥、
+  图片 alt+懒加载、交互状态样式、文件行数棘轮）、format、
+  依赖卫生、API 文档新鲜度、包体积预算（JS ≤1.53MB）、
+  全部测试与覆盖率门槛（核心逻辑行/函数均 ≥90%，
+  v1.3.5 实测 92.41% / 93.27%）。任一红，整体红。
+- **文件上限**：全仓源文件 ≤800 行（v1.3.4 达成），棘轮只降不升。
+- **类型安全**：TypeScript strict + noUncheckedIndexedAccess
+  等全开；58 个 action 全部有 Zod 请求/响应 schema，
+  客户端经 `client/src/api.ts` 类型化调用。
+- **安全**：上传魔数校验、坐标/blob key 边界校验、导出转义
+  与 CSV 公式注入中和、外链打开策略（只允许 http/https/
+  邮箱/电话，不安全 scheme 拦截）、生成接口限流、日志脱敏。
+  见 [`SECURITY.md`](SECURITY.md)。
+- **版本规则**：语义化版本，修订号满 10 进次版本
+  （如 1.2.9 → 1.3.0）；每轮优化同步 `VERSION`、
+  `package.json`、`APP_VERSION`、`CHANGELOG.md` 与本 README
+  的版本徽章和功能总览，门禁校验一致后打 `vX.Y.Z` tag。
+- **工作流**：本地门禁 + pre-commit 为权威检查；
+  `.github/workflows/` 下有 CI/Release 工作流与 Dependabot
+  配置，因 GitHub App 无 Workflows 权限暂未推送生效，
+  仓库侧以 Dependabot 每周依赖更新为准。
+
+## 文档索引
+
+| 文档 | 内容 |
+| --- | --- |
+| [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | 生产工程化总览（规范/类型/覆盖率/预算/安全/可观测） |
+| [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | 组件工程化规范（目录、组件库、令牌、护栏、拆分记录） |
+| [`docs/API.md`](docs/API.md) | API 文档（自动生成，58 个 action，勿手改） |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | 运维手册（日常检查、故障、发布与回滚） |
+| [`CHANGELOG.md`](CHANGELOG.md) | 变更记录（每版功能、拆分与门禁实测） |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | 分支、测试、版本与发布约定 |
+| [`SECURITY.md`](SECURITY.md) | 安全策略与已有防护 |
+| [`TEST-REPORT.md`](TEST-REPORT.md) | 质量审计与测试报告 |
+
+Issue/PR 模板在 `.github/` 下。

@@ -1,7 +1,30 @@
 # 变更记录
 
-本项目遵循语义化版本。每次优化同步更新 `VERSION`、`package.json`、
-画布内 `APP_VERSION` 与本文件，并打 `vX.Y.Z` tag 发 Release。
+本项目遵循语义化版本（修订号满 10 进次版本）。每次优化同步
+更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
+`README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
+
+## [1.3.6] - 2026-12-19
+
+### 文档优化：README 对齐大厂开源项目（按方案执行）
+- `README.md` 重写：头部一句话定位 + 版本/测试/覆盖率/
+  运行时徽章；功能总览按画布/生成/UI/视频/资产五组；
+  快速开始（门禁/测试/pre-commit）；架构（目录分层、
+  58 个 action 八域、数据模型表）；工程化（门禁、文件
+  ≤800 行、覆盖率 ≥90%、包体积预算、安全、版本规则
+  10 进 1、工作流现状）；文档索引表 + 本文件链接。
+- 数字全部实测对齐：版本 1.3.6、测试 479 项、覆盖率
+  行 92.41% / 函数 93.27%（v1.3.5 门禁实测）；顺带纠正
+  旧文档「60 个 action」为自动生成 API 文档的实际
+  58 个（README/SECURITY/ENGINEERING 三处）。
+- 同步机制落地：`scripts/check-version.mjs` 新增 README
+  版本徽章校验，与 VERSION/package.json/APP_VERSION/
+  CHANGELOG 五处强制一致——之后每轮优化漏同步 README
+  门禁直接红，不靠自觉。
+- 工作流如实标注：本地门禁 + pre-commit 为权威检查；
+  `.github/workflows/` 的 CI/Release 因 GitHub App 无
+  Workflows 权限暂未推送生效，仓库侧以 Dependabot 为准
+  （旧 README 声称 Actions 自动跑门禁，与实际不符，已改）。
 
 ## [1.3.5] - 2026-12-19
 
