@@ -13,7 +13,8 @@ import { PngExportDialog } from "../panels/PngExportDialog";
 import { UiDesignEditor, serializeDesign, UiGenerateDialog, PrototypePreview, parseDesign } from "../panels/UiDesign";
 import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode, type CanvasEdge } from "../../lib/types";
+import { collectionCounts } from "../../lib/collections";
+import { type BatchDialogMode, type CanvasNode, type CanvasEdge } from "../../lib/types";
 
 export function CanvasDialogs(props: {
   activeBoard: { id: number; name: string; nodeCount: number; updatedAt: string; } | null;
@@ -21,7 +22,7 @@ export function CanvasDialogs(props: {
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
   angleNodeId: number | null;
   autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastKey: string; };
-  batchDialog: "tags" | "rename" | null;
+  batchDialog: BatchDialogMode | null;
   batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
   boardOpenMs: number | null;
   centerWorld: () => { x: number; y: number; };
@@ -58,7 +59,7 @@ export function CanvasDialogs(props: {
   selectedNodes: CanvasNode[];
   serverNodes: CanvasNode[];
   setAngleNodeId: Dispatch<SetStateAction<number | null>>;
-  setBatchDialog: Dispatch<SetStateAction<"tags" | "rename" | null>>;
+  setBatchDialog: Dispatch<SetStateAction<BatchDialogMode | null>>;
   setBoardId: Dispatch<SetStateAction<number | null>>;
   setDataPanel: Dispatch<SetStateAction<"trash" | "activity" | "backup" | "ops" | null>>;
   setImageEditId: Dispatch<SetStateAction<number | null>>;
@@ -193,11 +194,12 @@ export function CanvasDialogs(props: {
           <BatchEditDialog
             mode={batchDialog}
             nodes={selectedNodes}
+            collections={collectionCounts(nodes).map((c) => c.name)}
             onClose={() => setBatchDialog(null)}
             onApply={(updates) => {
               batchUpdateNodes.mutate({ updates });
-              showNotice(batchDialog === "rename" ? `已重命名 ${updates.length} 张卡` : `已更新 ${updates.length} 张卡的标签`);
-              logClient(batchDialog === "rename" ? "批量重命名" : "批量打标签", `${updates.length} 张卡`);
+              showNotice(batchDialog === "rename" ? `已重命名 ${updates.length} 张卡` : batchDialog === "collection" ? `已把 ${updates.length} 张卡加入收藏夹` : `已更新 ${updates.length} 张卡的标签`);
+              logClient(batchDialog === "rename" ? "批量重命名" : batchDialog === "collection" ? "加入收藏夹" : "批量打标签", `${updates.length} 张卡`);
             }}
           />
         )}

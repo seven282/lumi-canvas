@@ -67,7 +67,7 @@ export function App() {
     setSelectedEdgeId, openPanel, setOpenPanel, inspectorWidth, setInspectorWidth, registerInspectorFlush,
     flushInspector, highlightId, setHighlightId, spaceDown, setSpaceDown, spaceDownRef,
     handTool, handToolRef, setHandTool, panning, setPanning, marquee,
-    setMarquee, snapGuides, setSnapGuides, contextMenu, setContextMenu, previewId,
+    setMarquee, snapGuides, setSnapGuides, lockedGuides, lockGuidesFor, clearLockedGuides, contextMenu, setContextMenu, previewId,
     setPreviewId, showHistory, setShowHistory, edgeLabelDraft, setEdgeLabelDraft, historyBusy,
     setHistoryBusy, setHistoryVersion, clipboardRef, pasteCountRef, connectFromId, setConnectFromId,
     textToolArmed, setTextToolArmed, editingTextId, setEditingTextId, notice, noticeLeaving,
@@ -149,7 +149,7 @@ export function App() {
     endPointer,
   } = useCanvasPointer({
     activeBoardId, addNode, animateViewport, batchUpdateNodes, cancelViewportAnim, canvasRef,
-    closeMenus, connectFromId, createEdge, handToolRef, nodeById, nodes,
+    closeMenus, connectFromId, createEdge, handToolRef, lockedGuides, nodeById, nodes,
     overrides, readOnly, selectedIds, setConnectFromId, setContextMenu, setDraggingId,
     setLayoutAnimating, setMarquee, setOverrides, setPanning, setPointerWorld, setSelectedEdgeId,
     setSelectedId, setSelectedIdState, setSelection, setSnapGuides, setTextToolArmed, setViewport,
@@ -183,10 +183,10 @@ export function App() {
   });
   const {
     selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection,
-    toggleFavorite, togglePin, toggleLock, toggleHidden,
+    toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection,
   } = useSelectionActions({
     activeBoardId, batchBarRef, clipboardRef, cloneNodes, deleteNode, deleteNodes,
-    edges, nodeById, pasteCountRef, selectedId, selectedIds, setActiveLayerId,
+    edges, nodeById, nodes, pasteCountRef, selectedId, selectedIds, setActiveLayerId,
     setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore, showNotice,
     updateNode,
   });
@@ -364,7 +364,7 @@ export function App() {
               draggingId={draggingId} duplicateNode={duplicateNode} edgeInsertId={edgeInsertId} edgeLabelDraft={edgeLabelDraft} edgePath={edgePath}
               editingTextId={editingTextId} exportCanvasPng={exportCanvasPng} exportLottieCard={exportLottieCard} exportMarkdown={exportMarkdown} exportWorkflow={exportWorkflow}
               exportZip={exportZip} flushInspector={flushInspector} freshEdgeId={freshEdgeId} freshNodeId={freshNodeId} generatingId={generatingId}
-              groupScopeOf={groupScopeOf} handToolRef={handToolRef} highlightId={highlightId} insertOnEdge={insertOnEdge} layoutAnimating={layoutAnimating}
+              groupScopeOf={groupScopeOf} handToolRef={handToolRef} highlightId={highlightId} lockedGuides={lockedGuides} insertOnEdge={insertOnEdge} layoutAnimating={layoutAnimating}
               marquee={marquee} moveLayer={moveLayer} nodeById={nodeById} nodes={nodes} onNodePointerDown={onNodePointerDown}
               onResizePointerDown={onResizePointerDown} openImageEditor={openImageEditor} openPanel={openPanel} openPngExport={openPngExport} patchOverlayLayer={patchOverlayLayer}
               pickAudioFor={pickAudioFor} pickImageFor={pickImageFor} pickLottieFor={pickLottieFor} readOnly={readOnly} removeNodeImage={removeNodeImage}
@@ -379,7 +379,7 @@ export function App() {
             />
             <MultiSelectBar
               alignSelection={alignSelection} batchBarRef={batchBarRef} canvasSize={canvasSize} closeMenus={closeMenus} createFrameAround={createFrameAround}
-              deleteSelection={deleteSelection} duplicateSelection={duplicateSelection} exportAnimatedZip={exportAnimatedZip} exportTransparentZip={exportTransparentZip} readOnly={readOnly}
+              deleteSelection={deleteSelection} duplicateSelection={duplicateSelection} exportAnimatedZip={exportAnimatedZip} groupSelection={groupSelection} ungroupSelection={ungroupSelection} exportTransparentZip={exportTransparentZip} readOnly={readOnly}
               runBatchGenerate={runBatchGenerate} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
               setShowBatchAlign={setShowBatchAlign} setShowBatchMore={setShowBatchMore} showBatchAlign={showBatchAlign} showBatchMore={showBatchMore} toggleFavorite={toggleFavorite}
               toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} viewport={viewport}
@@ -450,7 +450,7 @@ export function App() {
           addCommentFor={addCommentFor} addNode={addNode} canvasRef={canvasRef} canvasSize={canvasSize} contextMenu={contextMenu}
           copyNodePack={copyNodePack} createFrameAround={createFrameAround} deleteEdge={deleteEdge} deleteSelection={deleteSelection} detectDuplicates={detectDuplicates}
           duplicateSelection={duplicateSelection} edges={edges} exportTransparentZip={exportTransparentZip} exportZip={exportZip} fitAll={fitAll}
-          generateFromCard={generateFromCard} groupScopeOf={groupScopeOf} moveLayer={moveLayer} nodeById={nodeById} nodes={nodes}
+          generateFromCard={generateFromCard} groupScopeOf={groupScopeOf} lockGuidesFor={lockGuidesFor} clearLockedGuides={clearLockedGuides} lockedGuideCount={lockedGuides.length} moveLayer={moveLayer} nodeById={nodeById} nodes={nodes}
           openImageEditor={openImageEditor} openPngExport={openPngExport} pasteClipboard={pasteClipboard} pickImageFor={pickImageFor} runBatchGenerate={runBatchGenerate}
           selectedIds={selectedIds} selectedNodes={selectedNodes} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel}
           setPreviewId={setPreviewId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setSelection={setSelection} setShowStory={setShowStory}

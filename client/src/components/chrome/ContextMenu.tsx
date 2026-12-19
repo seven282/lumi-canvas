@@ -28,6 +28,9 @@ export function ContextMenu(props: {
   fitAll: (animate?: boolean) => void;
   generateFromCard: UseMutationResult<{ node: CanvasNode; generationId: number; referenceUsed: boolean; }, Error, { sourceNodeId: number; instruction?: string | undefined; orientation?: "square" | "landscape" | "portrait" | undefined; reference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; titleOverride?: string | undefined; }, void>;
   groupScopeOf: (frame: CanvasNode) => ExportScope;
+  lockGuidesFor: (node: CanvasNode) => void;
+  clearLockedGuides: () => void;
+  lockedGuideCount: number;
   moveLayer: (node: CanvasNode, mode: "top" | "up" | "down" | "bottom") => void;
   nodeById: Map<number, CanvasNode>;
   nodes: CanvasNode[];
@@ -58,7 +61,7 @@ export function ContextMenu(props: {
   const {
     addCommentFor, addNode, canvasRef, canvasSize, contextMenu, copyNodePack,
     createFrameAround, deleteEdge, deleteSelection, detectDuplicates, duplicateSelection, edges,
-    exportTransparentZip, exportZip, fitAll, generateFromCard, groupScopeOf, moveLayer,
+    clearLockedGuides, exportTransparentZip, exportZip, fitAll, generateFromCard, groupScopeOf, lockGuidesFor, lockedGuideCount, moveLayer,
     nodeById, nodes, openImageEditor, openPngExport, pasteClipboard, pickImageFor,
     runBatchGenerate, selectedIds, selectedNodes, setConnectFromId, setContextMenu, setDataPanel,
     setPreviewId, setSelectedEdgeId, setSelectedId, setSelection, setShowStory, setVariantInstruction,
@@ -294,6 +297,12 @@ export function ContextMenu(props: {
                           }}
                         />
                       )}
+                      {!multi && (
+                        <ContextMenuItem
+                          label="锁定参考线（此卡四边）"
+                          onClick={() => { lockGuidesFor(targetNode); close(); }}
+                        />
+                      )}
                       {!multi && targetNode.kind !== "frame" && (
                         <ContextMenuItem
                           label="连线到另一张卡"
@@ -397,6 +406,12 @@ export function ContextMenu(props: {
                             close();
                           }}
                         />
+                        {lockedGuideCount > 0 && (
+                          <ContextMenuItem
+                            label={`清除锁定参考线（${lockedGuideCount} 条）`}
+                            onClick={() => { clearLockedGuides(); close(); }}
+                          />
+                        )}
                         <ContextMenuItem
                           label="检测重复图片"
                           onClick={() => {

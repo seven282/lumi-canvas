@@ -6,7 +6,8 @@ import { FIELDS } from "../../lib/fields";
 import { KIND_META } from "../../lib/kind-meta";
 import { edgeDisplayLabel, isPinned, frameMembers, slotFilledCount, sortedShots } from "../../lib/node-utils";
 import { type TextStyle } from "../../lib/text-style";
-import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../../lib/types";
+import { type LockedGuide } from "../../lib/canvas-groups";
+import { type CanvasEdge, type CanvasNode, type Kind, type SnapGuides, type Viewport } from "../../lib/types";
 import { NodeCard } from "../canvas/NodeCard";
 import { MenuItem } from "../ui";
 import { type UseMutationResult } from "@tanstack/react-query";
@@ -42,6 +43,7 @@ export function CanvasWorld(props: {
   groupScopeOf: (frame: CanvasNode) => ExportScope;
   handToolRef: RefObject<boolean>;
   highlightId: number | null;
+  lockedGuides: LockedGuide[];
   insertOnEdge: (edge: CanvasEdge, kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie") => Promise<void>;
   layoutAnimating: boolean;
   marquee: { x1: number; y1: number; x2: number; y2: number; } | null;
@@ -82,7 +84,7 @@ export function CanvasWorld(props: {
   setSelectedIdState: Dispatch<SetStateAction<number | null>>;
   setUiEditorId: Dispatch<SetStateAction<number | null>>;
   showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
-  snapGuides: { x: number | null; y: number | null; labelX: string | null; labelY: string | null; atX: number; atY: number; measures: { x1: number; y1: number; x2: number; y2: number; label: string; vertical: boolean; }[]; };
+  snapGuides: SnapGuides;
   spaceDownRef: RefObject<boolean>;
   staggerBoardId: number | null;
   toggleFavorite: (targets: CanvasNode[]) => void;
@@ -101,7 +103,7 @@ export function CanvasWorld(props: {
     copyNodePack, deleteEdge, deleteNode, deleteNodes, draggingId, duplicateNode,
     edgeInsertId, edgeLabelDraft, edgePath, editingTextId, exportCanvasPng, exportLottieCard,
     exportMarkdown, exportWorkflow, exportZip, flushInspector, freshEdgeId, freshNodeId,
-    generatingId, groupScopeOf, handToolRef, highlightId, insertOnEdge, layoutAnimating,
+    generatingId, groupScopeOf, handToolRef, highlightId, insertOnEdge, layoutAnimating, lockedGuides,
     marquee, moveLayer, nodeById, nodes, onNodePointerDown, onResizePointerDown,
     openImageEditor, openPanel, openPngExport, patchOverlayLayer, pickAudioFor, pickImageFor,
     pickLottieFor, readOnly, removeNodeImage, saveNodeTemplate, screenToWorld, selectCardLayer,
@@ -323,6 +325,19 @@ export function CanvasWorld(props: {
                   </div>
                 );
               })}
+
+            {/* Locked reference guides （参考线锁定）: dashed teal,
+                always drawn, drags snap to them with priority. */}
+            {lockedGuides.map((guide, i) => (
+              <div
+                key={`${guide.axis}-${guide.pos}-${i}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute"
+                style={guide.axis === "x"
+                  ? { zIndex: 5, left: guide.pos, top: -100000, width: 0, height: 200000, borderLeft: `${1.2 / viewport.k}px dashed rgba(13,148,136,0.75)` }
+                  : { zIndex: 5, top: guide.pos, left: -100000, height: 0, width: 200000, borderTop: `${1.2 / viewport.k}px dashed rgba(13,148,136,0.75)` }}
+              />
+            ))}
 
             {/* Alignment snap guides (Figma pink) + spacing labels */}
             {snapGuides.x != null && (
