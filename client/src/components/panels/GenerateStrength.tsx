@@ -48,7 +48,8 @@ export function StrengthSliders(props: {
     props.styleRefId != null;
   return (
     <AdvancedFold
-      hint={`参考权重与风格参考${changed ? ` · 参考 ${strength.referenceWeight} / 风格 ${strength.styleStrength}${props.styleRefId != null ? ` / 风格参考 ${strength.styleRefWeight}` : ""}` : ""}`}
+      label="参考权重与风格参考"
+      hint={changed ? `参考 ${strength.referenceWeight} / 风格 ${strength.styleStrength}${props.styleRefId != null ? ` / 风格参考 ${strength.styleRefWeight}` : ""}` : "70"}
     >
       <div className="space-y-3">
         <StrengthSlider

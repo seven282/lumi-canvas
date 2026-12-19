@@ -102,7 +102,7 @@ export function ZoomBar(props: {
           <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-[var(--border)]" />
           <button
             type="button"
-            aria-label={showTimeline ? "关闭时间线" : "打开时间线"}
+            aria-label={showTimeline ? "收起时间线面板" : "打开时间线"}
             aria-pressed={showTimeline}
             className={`zoom-tip-btn relative flex h-8 w-[30px] min-h-0 sm:h-7 sm:w-7 items-center justify-center rounded-full hover:bg-[var(--surface-2)] hover:text-[var(--text)] ${showTimeline ? "bg-[var(--surface-2)] text-[var(--accent)]" : "text-[var(--dim)]"}`}
             onClick={() => { closeMenus(); setShowLayers(false); setShowAssets(false); setShowTimeline((v) => !v); }}

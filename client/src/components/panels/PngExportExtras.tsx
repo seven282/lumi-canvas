@@ -75,7 +75,7 @@ export function WatermarkFold(props: {
   onOpacity: (opacity: number) => void;
 }) {
   return (
-    <AdvancedFold hint={`水印预览${props.text ? ` · ${props.text}` : ""}`}>
+    <AdvancedFold label="水印预览" hint={props.text || "可空"}>
       <div className="space-y-2.5">
         <input
           aria-label="水印文字，留空不加水印"

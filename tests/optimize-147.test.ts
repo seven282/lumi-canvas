@@ -117,7 +117,8 @@ describe("菜单提示与微交互", () => {
     );
   });
   test("版本与预算钉版", () => {
-    expect(read("VERSION").trim()).toBe("1.4.7");
+    const version = read("VERSION").trim();
+    expect(read("client/src/lib/core.ts")).toContain(`APP_VERSION = "${version}"`);
     expect(read("scripts/check-bundle.mjs")).toContain(
       "const BUDGET = { js: 1_600_000, css: 90_000, total: 1_690_000 };",
     );

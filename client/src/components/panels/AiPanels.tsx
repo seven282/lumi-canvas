@@ -384,7 +384,7 @@ export function GeneratePanel(props: {
           useReference={useReference}
           onToggle={() => setUseReference((v) => !v)}
         />
-        <AdvancedFold hint="多版本 · 换到本卡">
+        <AdvancedFold label="多版本/换到本卡" hint="选">
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -446,7 +446,7 @@ export function GeneratePanel(props: {
         />
         <SuffixPresetFolds instruction={genInstruction} onInstruction={setGenInstruction} />
         <StrengthSliders strength={strength} useReference={useReference} hasReference={!!props.referenceNode?.imageUrl} onChange={setStrength} styleCandidates={props.styleCandidates} styleRefId={styleRefId} onStyleRefChange={setStyleRefId} />
-        <AdvancedFold hint={`负向词库${negativeTerms.length ? ` · 已选 ${negativeTerms.length}` : ""}`}>
+        <AdvancedFold label="负向词库" hint={negativeTerms.length ? `已选 ${negativeTerms.length}` : "防崩坏"}>
           <div className="space-y-2">
             {NEGATIVE_GROUPS.map((group) => (
               <div key={group.label} className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`负向词：${group.label}`}>
@@ -467,7 +467,7 @@ export function GeneratePanel(props: {
             </p>
           </div>
         </AdvancedFold>
-        <AdvancedFold hint={`种子与参数预设${normalizeSeed(seed) ? ` · 种子 ${normalizeSeed(seed)}` : ""}`}>
+        <AdvancedFold label="种子与参数预设" hint={normalizeSeed(seed) ? `种子 ${normalizeSeed(seed)}` : "随机"}>
           <div className="space-y-2">
             <div className="flex items-center gap-1.5">
               <input

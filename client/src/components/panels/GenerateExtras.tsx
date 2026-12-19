@@ -60,7 +60,7 @@ export function SuffixPresetFolds(props: {
   const { instruction, onInstruction } = props;
   return (
     <>
-      <AdvancedFold hint={`风格预设库${activeStylePreset(instruction) ? ` · ${activeStylePreset(instruction)?.label}` : ""}`}>
+      <AdvancedFold label="风格预设库" hint={activeStylePreset(instruction)?.label ?? "套用"}>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="风格预设库">
           {STYLE_PRESETS.map((preset) => (
             <Chip
@@ -76,7 +76,7 @@ export function SuffixPresetFolds(props: {
           点选把风格词缀加到补充要求末尾，换一个自动替换，再点一次移除。
         </p>
       </AdvancedFold>
-      <AdvancedFold hint={`风格迁移预设${activeStyleTransfer(instruction) ? ` · ${activeStyleTransfer(instruction)?.label}` : ""}`}>
+      <AdvancedFold label="风格迁移预设" hint={activeStyleTransfer(instruction)?.label ?? "换画风"}>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="风格迁移预设">
           {STYLE_TRANSFER_PRESETS.map((preset) => (
             <Chip
@@ -92,7 +92,7 @@ export function SuffixPresetFolds(props: {
           保持主体、构图、姿势不变，只换画风介质；换一个自动替换，再点一次移除。
         </p>
       </AdvancedFold>
-      <AdvancedFold hint={`构图预设${activeCompositionPreset(instruction) ? ` · ${activeCompositionPreset(instruction)?.label}` : ""}`}>
+      <AdvancedFold label="构图预设" hint={activeCompositionPreset(instruction)?.label ?? "特写/全身"}>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="构图预设">
           {COMPOSITION_PRESETS.map((preset) => (
             <Chip

@@ -95,7 +95,7 @@ export function MultiSelectBar(props: {
                   width: 224,
                   // Tall menus (align has 10 items) must stay on a
                   // phone screen: cap height and scroll inside.
-                  maxHeight: "min(70vh, 520px)",
+                  maxHeight: "min(82dvh, 640px)",
                   overflowY: "auto",
                   transformOrigin: flipped ? "100% 100%" : "100% 0",
                 } as CSSProperties;

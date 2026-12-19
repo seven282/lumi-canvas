@@ -230,7 +230,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
         )}
 
         {mode === "transparent" && (
-          <AdvancedFold hint="滑杆 · 描边 · 修补笔刷">
+          <AdvancedFold label="抠图高级设置" hint="滑杆/描边/笔刷">
             <div className="grid gap-2.5 sm:grid-cols-2">
               <div className="flex items-center gap-1.5">
                 <div className="min-w-0 flex-1">
