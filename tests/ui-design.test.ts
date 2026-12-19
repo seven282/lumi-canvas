@@ -2,23 +2,18 @@
 // rubric critique + one-tap fixes, HTML/React/token export.
 import { describe, expect, test } from "bun:test";
 import {
-  applyFindingFix,
-  critiqueDesign,
   defaultDesign,
-  hasEmoji,
   insertComponent,
   IOS_FONT_SIZES,
   IOS_LAYOUT,
-  isIndigoPurple,
   makeElement,
   THEME_PRESETS,
   parseDesign,
   serializeDesign,
-  stripEmojiText,
   toSkillDesignJson,
   UI_COMPONENTS,
-  uiContrast,
 } from "../client/src/lib/ui-design";
+import { applyFindingFix, critiqueDesign, hasEmoji, isIndigoPurple, stripEmojiText, uiContrast } from "../client/src/lib/ui-critique";
 import { codeExportFiles, cssColorValue, exportHtml, exportReact, exportTokens } from "../client/src/lib/ui-design-export";
 import { dataInSchema } from "../server/src/core";
 

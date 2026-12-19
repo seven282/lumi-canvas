@@ -56,10 +56,16 @@ const BANNED = [
 // split modules stay split; new code goes in a new module.
 const RATCHETS = [
   ["client/src/App.tsx", 600],
-  ["client/src/lib/core.ts", 1400],
-  ["client/src/lib/ui-design.ts", 1300],
+  ["client/src/lib/core.ts", 950],
+  ["client/src/lib/ui-design.ts", 850],
   ["client/src/lib/ui-design-export.ts", 650],
   ["client/src/lib/layout-smart.ts", 250],
+  ["client/src/lib/primitives.ts", 90],
+  ["client/src/lib/card-layers.ts", 480],
+  ["client/src/lib/ui-critique.ts", 620],
+  ["client/src/lib/edge-routing.ts", 170],
+  ["client/src/lib/prompt-history.ts", 110],
+  ["client/src/lib/selection-stats.ts", 80],
   ["client/src/lib/cutout.ts", 600],
   ["client/src/lib/search-index.ts", 250],
   ["client/src/components/canvas/NodeCard.tsx", 600],
