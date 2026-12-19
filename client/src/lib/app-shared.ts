@@ -1,6 +1,7 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CanvasEdge, type CanvasNode, type Kind } from "./types";
+import type { referencePayloadFor } from "./image-tools";
 
 export const GENERATABLE_KINDS: Kind[] = ["subject", "character", "shot", "image", "prompt"];
 
@@ -79,4 +80,15 @@ export function nodeToFull(n: CanvasNode) {
     imageBlobKey: n.imageBlobKey,
     thumbBlobKey: n.thumbBlobKey,
   };
+}
+
+/** One queued AI generation job (batch queue / variant runs). */
+export interface GenJob {
+  key: string;
+  nodeId: number;
+  title: string;
+  instruction: string;
+  orientation?: "square" | "landscape" | "portrait";
+  titleOverride?: string;
+  reference?: Awaited<ReturnType<typeof referencePayloadFor>>;
 }

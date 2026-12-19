@@ -1,0 +1,214 @@
+// Component engineering (v1.0.0): extracted verbatim from App.tsx
+// — see docs/COMPONENTS.md. Behaviour unchanged.
+import { type BoardStateSnapshot, nodeToFull } from "../lib/app-shared";
+import { hasCardImage, withoutCardLock } from "../lib/core";
+import { KIND_META } from "../lib/kind-meta";
+import { isFavorite, isPinned, isHidden } from "../lib/node-utils";
+import { type CanvasEdge, type CanvasNode } from "../lib/types";
+import { type UseMutationResult } from "@tanstack/react-query";
+import { useMemo, useCallback, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
+
+export function useSelectionActions(props: {
+  activeBoardId: number | null;
+  batchBarRef: RefObject<HTMLDivElement | null>;
+  clipboardRef: RefObject<BoardStateSnapshot | null>;
+  cloneNodes: UseMutationResult<{ nodes: CanvasNode[]; }, Error, { boardId: number; nodes: { id: number; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; title: string; x: number; y: number; w: number; h: number; z: number; color: string; data: Record<string, string>; imageBlobKey: string | null; sourceId: number; thumbBlobKey?: string | null | undefined; }[]; edges?: { fromId: number; toId: number; label?: string | undefined; }[] | undefined; dx?: number | undefined; dy?: number | undefined; }, unknown>;
+  deleteNode: UseMutationResult<{ ok: true; }, Error, number, unknown>;
+  deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
+  edges: CanvasEdge[];
+  nodeById: Map<number, CanvasNode>;
+  pasteCountRef: RefObject<number>;
+  selectedId: number | null;
+  selectedIds: number[];
+  setActiveLayerId: Dispatch<SetStateAction<string | null>>;
+  setSelectedId: (id: number | null) => void;
+  setShowBatchAlign: Dispatch<SetStateAction<boolean>>;
+  setShowBatchMore: Dispatch<SetStateAction<boolean>>;
+  showBatchAlign: boolean;
+  showBatchMore: boolean;
+  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
+}) {
+  const {
+    activeBoardId, batchBarRef, clipboardRef, cloneNodes, deleteNode, deleteNodes,
+    edges, nodeById, pasteCountRef, selectedId, selectedIds, setActiveLayerId,
+    setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore, showNotice,
+    updateNode,
+  } = props;
+  const selectedNodes = useMemo(
+    () =>
+      selectedIds
+        .map((id) => nodeById.get(id))
+        .filter((n): n is CanvasNode => n != null),
+    [selectedIds, nodeById],
+  );
+
+  // Pictures in the current selection: the AI composer's reference
+  // chips and the capsule's sensed-thumbnail both read this.
+  const selectedImageRefs = useMemo(
+    () => selectedNodes.filter((n) => hasCardImage(n)),
+    [selectedNodes],
+  );
+
+  const copySelectionToClipboard = useCallback(() => {
+    if (selectedNodes.length === 0) return false;
+    const ids = new Set(selectedNodes.map((n) => n.id));
+    clipboardRef.current = {
+      nodes: selectedNodes,
+      edges: edges.filter((e) => ids.has(e.fromId) && ids.has(e.toId)),
+    };
+    pasteCountRef.current = 0;
+    return true;
+  }, [selectedNodes, edges]);
+
+  const cloneSelection = useCallback(
+    (source: BoardStateSnapshot, dx: number, dy: number) => {
+      if (activeBoardId == null || source.nodes.length === 0) return;
+      cloneNodes.mutate({
+        boardId: activeBoardId,
+        nodes: source.nodes.map((n) => ({
+          ...nodeToFull(n),
+          data: withoutCardLock(n.data),
+          sourceId: n.id,
+        })),
+        edges: source.edges.map((e) => ({
+          fromId: e.fromId,
+          toId: e.toId,
+          label: e.label ?? "",
+        })),
+        dx,
+        dy,
+      });
+    },
+    [activeBoardId, cloneNodes],
+  );
+
+  const pasteClipboard = useCallback(() => {
+    const clip = clipboardRef.current;
+    if (!clip || clip.nodes.length === 0) {
+      showNotice("剪贴板是空的，先选中卡片按 Ctrl+C");
+      return;
+    }
+    pasteCountRef.current += 1;
+    const offset = 36 * pasteCountRef.current;
+    cloneSelection(clip, offset, offset);
+  }, [cloneSelection, showNotice]);
+
+  const duplicateSelection = useCallback(() => {
+    if (selectedNodes.length === 0) return;
+    const ids = new Set(selectedNodes.map((n) => n.id));
+    cloneSelection(
+      {
+        nodes: selectedNodes,
+        edges: edges.filter((e) => ids.has(e.fromId) && ids.has(e.toId)),
+      },
+      36,
+      36,
+    );
+  }, [selectedNodes, edges, cloneSelection]);
+
+  const deleteSelection = useCallback(() => {
+    if (selectedIds.length === 0) return;
+    // Locked cards delete through the same trash flow as any card
+    // (recoverable); the lock only guards dragging / resizing.
+    if (selectedIds.length === 1 && selectedIds[0] != null) {
+      deleteNode.mutate(selectedIds[0]);
+    } else {
+      deleteNodes.mutate(selectedIds);
+    }
+  }, [selectedIds, deleteNode, deleteNodes]);
+
+  const toggleFavorite = useCallback(
+    (targets: CanvasNode[]) => {
+      if (targets.length === 0) return;
+      const makeFav = targets.some((n) => !isFavorite(n));
+      for (const n of targets) {
+        updateNode.mutate({
+          id: n.id,
+          data: { ...n.data, favorite: makeFav ? "1" : "" },
+        });
+      }
+      showNotice(makeFav ? "已收藏" : "已取消收藏");
+    },
+    [updateNode, showNotice],
+  );
+
+  const togglePin = useCallback(
+    (targets: CanvasNode[]) => {
+      if (targets.length === 0) return;
+      const makePinned = targets.some((n) => !isPinned(n));
+      for (const n of targets) {
+        updateNode.mutate({
+          id: n.id,
+          data: { ...n.data, pinned: makePinned ? "1" : "" },
+        });
+      }
+      showNotice(makePinned ? "已置顶，重要卡始终在最上面" : "已取消置顶");
+    },
+    [updateNode, showNotice],
+  );
+
+  /** Card top bar 锁定/解锁: same data.locked the inspector toggles. */
+  const toggleLock = useCallback(
+    (node: CanvasNode) => {
+      const locking = node.data.locked !== "1";
+      updateNode.mutate({
+        id: node.id,
+        data: { ...node.data, locked: locking ? "1" : "" },
+      });
+      showNotice(
+        locking
+          ? "已锁定参考图与一致性提示词，生成时自动带上"
+          : "已解锁，可以改参考图和提示词了",
+      );
+    },
+    [updateNode, showNotice],
+  );
+
+  // Batch top-bar dropdowns （对齐 / 更多） close on outside tap and
+  // when the multi-selection ends.
+  useEffect(() => {
+    if (!showBatchMore && !showBatchAlign) return;
+    const onDown = (e: PointerEvent) => {
+      if (
+        batchBarRef.current &&
+        !batchBarRef.current.contains(e.target as Node)
+      ) {
+        setShowBatchMore(false);
+        setShowBatchAlign(false);
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [showBatchMore, showBatchAlign]);
+  useEffect(() => {
+    if (selectedIds.length <= 1) {
+      setShowBatchMore(false);
+      setShowBatchAlign(false);
+    }
+  }, [selectedIds.length]);
+
+  useEffect(() => {
+    setActiveLayerId(null);
+  }, [selectedId]);
+
+  /** Layers eye: hide/show a card on the canvas (persisted in data). */
+  const toggleHidden = useCallback(
+    (node: CanvasNode) => {
+      const hidden = !isHidden(node);
+      updateNode.mutate({
+        id: node.id,
+        data: { ...node.data, hidden: hidden ? "1" : "" },
+      });
+      if (hidden && selectedId === node.id) setSelectedId(null);
+      showNotice(
+        hidden
+          ? `已隐藏「${node.title || KIND_META[node.kind].label}」，在资产管理里点眼睛恢复`
+          : `已显示「${node.title || KIND_META[node.kind].label}」`,
+      );
+    },
+    [updateNode, selectedId, setSelectedId, showNotice],
+  );
+
+  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleLock, toggleHidden };
+}
