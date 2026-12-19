@@ -127,8 +127,8 @@ export function MoreCardMenu(input: {
                       </MenuItem>
                     </>
                   )}
-                  <MenuItem type="button" role="menuitem" aria-label="把这张卡存为模板"  onClick={() => { setMoreOpen(false); props.onSaveTemplate(); }}>
-                    <BookmarkPlus size={15} className="shrink-0" /> 存为模板
+                  <MenuItem type="button" role="menuitem" aria-label={node.kind === "subject" ? "把主体整包存入主体资产库（主图、辅助图、音色）" : "把这张卡存为模板"}  onClick={() => { setMoreOpen(false); props.onSaveTemplate(); }}>
+                    <BookmarkPlus size={15} className="shrink-0" /> {node.kind === "subject" ? "存为主体资产包" : "存为模板"}
 
                   </MenuItem>
                   <MenuDivider />

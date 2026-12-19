@@ -21,6 +21,7 @@ export function AssetColumn(props: {
   focusNode: (node: CanvasNode) => void;
   insertFromLibrary: (sourceNodeId: number, at?: { x: number; y: number; } | undefined) => Promise<void>;
   insertSubjectAndLink: (sourceNodeId: number) => Promise<void>;
+  applySubjectAsset: (assetId: number) => Promise<void>;
   layerOrder: () => CanvasNode[];
   moveLayer: (node: CanvasNode, mode: "top" | "up" | "down" | "bottom") => void;
   nodes: CanvasNode[];
@@ -50,7 +51,7 @@ export function AssetColumn(props: {
 }) {
   const {
     edges, activeBoardId, activeLayerId, addNode, addOverlayLayer, assetsPresence, assetsTab,
-    cardSearchNav, deleteOverlayLayer, duplicateOverlayLayer, focusNode, insertFromLibrary, insertSubjectAndLink,
+    cardSearchNav, deleteOverlayLayer, duplicateOverlayLayer, focusNode, insertFromLibrary, insertSubjectAndLink, applySubjectAsset,
     layerOrder, moveLayer, nodes, openImageEditor, openPngExport, patchBuiltinLayer,
     patchOverlayLayer, pickImageFor, readOnly, reorderCardLayers, reorderLayersTopFirst, saveCardLayerData,
     selected, selectedId, selectedIds, setActiveLayerId, setAssetsTab, setCardSearchNav,
@@ -109,6 +110,7 @@ export function AssetColumn(props: {
             }
             onInsert={(id) => void insertFromLibrary(id)}
             onInsertAndLink={(id) => void insertSubjectAndLink(id)}
+            onApplyAsset={(id) => void applySubjectAsset(id)}
             onCreateSubject={() => {
               if (window.innerWidth < 640) setShowAssets(false);
               if (!readOnly) addNode("subject");

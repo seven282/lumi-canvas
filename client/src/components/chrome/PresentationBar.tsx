@@ -4,8 +4,8 @@
 import { useEffect } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
-  presentationLabel,
-  presentationProgress,
+presentationLabel,
+presentationProgress,
 } from "../../lib/presentation";
 
 export function PresentationBar(props: {

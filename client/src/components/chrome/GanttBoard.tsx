@@ -5,18 +5,18 @@
 // Opens only from 顶栏「更多 → 甘特图」.
 import { ChartGantt, Diamond, Link2, X } from "lucide-react";
 import {
-  depCandidates,
-  depStateOf,
-  depSummary,
-  dependentsOf,
-  serializeDeps,
+depCandidates,
+depStateOf,
+depSummary,
+dependentsOf,
+serializeDeps,
 } from "../../lib/card-deps";
 import { ganttModel, ganttRangeLabel, startOf } from "../../lib/card-gantt";
 import {
-  criticalPath,
-  isMilestone,
-  milestonePatch,
-  milestoneState,
+criticalPath,
+isMilestone,
+milestonePatch,
+milestoneState,
 } from "../../lib/card-critical";
 import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";

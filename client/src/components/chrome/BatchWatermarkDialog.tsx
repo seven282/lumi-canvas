@@ -4,12 +4,12 @@
 import { useState } from "react";
 import { Stamp, X } from "lucide-react";
 import {
-  exportBatchWatermark,
-  watermarkTargets,
+exportBatchWatermark,
+watermarkTargets,
 } from "../../lib/batch-watermark";
 import {
-  WATERMARK_POSITIONS,
-  type WatermarkPosition,
+WATERMARK_POSITIONS,
+type WatermarkPosition,
 } from "../../lib/watermark";
 import type { CanvasNode } from "../../lib/types";
 import { Chip, DialogShell, IconButton, Spinner } from "../ui";

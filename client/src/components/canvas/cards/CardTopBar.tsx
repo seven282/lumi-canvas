@@ -9,9 +9,9 @@ import { ChevronDown, Minus, Plus, Bold, AlignLeft, AlignCenter, AlignRight, Sha
 import { ShapeCardMenu } from "./ShapeCardMenu";
 import { TextCardMenu } from "./TextCardMenu";
 import { MoreCardMenu } from "./MoreCardMenu";
+import type { CardTopBarProps } from "./CardTopBarProps";
 
 export type { CardTopBarProps } from "./CardTopBarProps";
-import type { CardTopBarProps } from "./CardTopBarProps";
 
 export function CardTopBar(input: CardTopBarProps) {
   const {

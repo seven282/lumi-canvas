@@ -30,11 +30,11 @@ import { cardReminders, reminderSnoozed } from "./lib/card-calendar";
 import { todayKey } from "./lib/card-due";
 import { backupReminder, backupSnoozeUntil } from "./lib/backup-reminder";
 import {
-  readBackupReminderDays,
-  readBackupSnoozeUntil,
-  readCardReminderSnooze,
-  writeBackupSnoozeUntil,
-  writeCardReminderSnooze,
+readBackupReminderDays,
+readBackupSnoozeUntil,
+readCardReminderSnooze,
+writeBackupSnoozeUntil,
+writeCardReminderSnooze,
 } from "./lib/prefs";
 import { useState } from "react";
 import { MultiSelectBar } from "./components/chrome/MultiSelectBar";
@@ -53,7 +53,8 @@ import { useReliability } from "./hooks/useReliability";
 import { useHistory } from "./hooks/useHistory";
 import { useLayers } from "./hooks/useLayers";
 import { useBoardActions } from "./hooks/useBoardActions";
-import { useGenerationQueue } from "./hooks/useGenerationQueue"; import { useBatchGeneration } from "./hooks/useBatchGeneration";
+import { useGenerationQueue } from "./hooks/useGenerationQueue";
+import { useBatchGeneration } from "./hooks/useBatchGeneration";
 import { useSelectionActions } from "./hooks/useSelectionActions";
 import { useTimelineActions } from "./hooks/useTimelineActions";
 import { useAudioUpload } from "./hooks/useAudioUpload";
@@ -99,7 +100,7 @@ export function App() {
     showBoards, setShowBoards, showExportMenu, setShowExportMenu, showExportMore, setShowExportMore,
     exportBusy, setExportBusy, showTidyMenu, setShowTidyMenu, readOnlyManual, setReadOnly,
     showBookmarks, setShowBookmarks, closeMenus, closePanels, isOnline, generatingId,
-    setGeneratingId, showStory, setShowStory, variantNodeId, setVariantNodeId, angleNodeId,
+    setGeneratingId, showStory, setShowStory, variantNodeId, setVariantNodeId, angleNodeId, refineNodeId, setRefineNodeId,
     setAngleNodeId, batchDialog, setBatchDialog, showShortcuts, setShowShortcuts, variantInstruction,
     setVariantInstruction, imageEditId, setImageEditId, imageEditTab, pngExportId, setPngExportId,
     pngExportMode, showAiChat, setShowAiChat, presenting, setPresenting, presentIndex, setPresentIndex, inspectorFocus, setInspectorFocus, openImageEditor,
@@ -235,7 +236,7 @@ export function App() {
     readOnly, revealSpot, setSelectedId, showNotice, uploadTargetRef,
   });
   const {
-    numberShots, insertFromLibrary, insertSubjectAndLink, createAngleSlots, runMultiAngle, createFrameAround,
+    numberShots, insertFromLibrary, insertSubjectAndLink, applySubjectAsset, createAngleSlots, runMultiAngle, createFrameAround,
     addCommentFor, groupScopeOf, alignSelection,
   } = useLibraryActions({
     activeBoardId, addNode, batchCancelRef, batchGen, batchUpdateNodes, centerWorld,
@@ -305,7 +306,7 @@ export function App() {
         edges={edges}
         activeBoardId={activeBoardId} activeLayerId={activeLayerId} addNode={addNode} addOverlayLayer={addOverlayLayer} assetsPresence={assetsPresence}
         assetsTab={assetsTab} cardSearchNav={cardSearchNav} deleteOverlayLayer={deleteOverlayLayer} duplicateOverlayLayer={duplicateOverlayLayer} focusNode={focusNode}
-        insertFromLibrary={insertFromLibrary} insertSubjectAndLink={insertSubjectAndLink} layerOrder={layerOrder} moveLayer={moveLayer} nodes={nodes}
+        insertFromLibrary={insertFromLibrary} insertSubjectAndLink={insertSubjectAndLink} applySubjectAsset={applySubjectAsset} layerOrder={layerOrder} moveLayer={moveLayer} nodes={nodes}
         openImageEditor={openImageEditor} openPngExport={openPngExport} patchBuiltinLayer={patchBuiltinLayer} patchOverlayLayer={patchOverlayLayer} pickImageFor={pickImageFor}
         readOnly={readOnly} reorderCardLayers={reorderCardLayers} reorderLayersTopFirst={reorderLayersTopFirst} saveCardLayerData={saveCardLayerData} selected={selected}
         selectedId={selectedId} selectedIds={selectedIds} setActiveLayerId={setActiveLayerId} setAssetsTab={setAssetsTab} setCardSearchNav={setCardSearchNav}
@@ -413,7 +414,7 @@ export function App() {
               onResizePointerDown={onResizePointerDown} openImageEditor={openImageEditor} openPanel={openPanel} openPngExport={openPngExport} patchOverlayLayer={patchOverlayLayer}
               pickAudioFor={pickAudioFor} pickImageFor={pickImageFor} pickLottieFor={pickLottieFor} readOnly={readOnly} removeNodeImage={removeNodeImage}
               saveNodeTemplate={saveNodeTemplate} screenToWorld={screenToWorld} selectCardLayer={selectCardLayer} selectedEdge={selectedEdge} selectedEdgeGeom={selectedEdgeGeom}
-              selectedEdgeId={selectedEdgeId} selectedId={selectedId} selectedIds={selectedIds} setAngleNodeId={setAngleNodeId} setConnectFromId={setConnectFromId}
+              selectedEdgeId={selectedEdgeId} selectedId={selectedId} selectedIds={selectedIds} setAngleNodeId={setAngleNodeId} setRefineNodeId={setRefineNodeId} setConnectFromId={setConnectFromId}
               setContextMenu={setContextMenu} setEdgeInsertId={setEdgeInsertId} setEdgeLabelDraft={setEdgeLabelDraft} setEditingTextId={setEditingTextId} setInspectorFocus={setInspectorFocus}
               setOpenPanel={setOpenPanel} setPreviewId={setPreviewId} setPrototypeStartId={setPrototypeStartId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId}
               setSelectedIdState={setSelectedIdState} setUiEditorId={setUiEditorId} showNotice={showNotice} snapGuides={snapGuides} spaceDownRef={spaceDownRef}
@@ -525,7 +526,7 @@ export function App() {
           focusNode={focusNode} mergeDuplicateGroup={mergeDuplicateGroup} setDuplicateGroups={setDuplicateGroups} setDuplicateKeeper={setDuplicateKeeper}
         />
         <CanvasDialogs
-          activeBoard={activeBoard} activeBoardId={activeBoardId} addNode={addNode} angleNodeId={angleNodeId} autoBackup={autoBackup}
+          activeBoard={activeBoard} activeBoardId={activeBoardId} addNode={addNode} angleNodeId={angleNodeId} refineNodeId={refineNodeId} setRefineNodeId={setRefineNodeId} autoBackup={autoBackup}
           batchDialog={batchDialog} batchUpdateNodes={batchUpdateNodes} boardOpenMs={boardOpenMs} centerWorld={centerWorld} copyNodePack={copyNodePack}
           createAngleSlots={createAngleSlots} createSnapshot={createSnapshot} dataPanel={dataPanel} deleteSnapshot={deleteSnapshot} detectDuplicates={detectDuplicates}
           edges={edges} exportBusy={exportBusy} exportZip={exportZip} focusNode={focusNode} imageEditId={imageEditId}

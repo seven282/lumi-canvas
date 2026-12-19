@@ -5,11 +5,11 @@
 import { useState } from "react";
 import { Minimize2, X } from "lucide-react";
 import {
-  COMPRESS_MAX_EDGES,
-  COMPRESS_PRESETS,
-  compressTargets,
-  exportBatchCompress,
-  type CompressSettings,
+COMPRESS_MAX_EDGES,
+COMPRESS_PRESETS,
+compressTargets,
+exportBatchCompress,
+type CompressSettings,
 } from "../../lib/batch-compress";
 import { IMAGE_FORMATS, type ImageFormat } from "../../lib/image-format";
 import type { CanvasNode } from "../../lib/types";
