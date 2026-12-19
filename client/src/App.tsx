@@ -175,7 +175,7 @@ export function App() {
     showNotice,
   });
   const {
-    runGenerationQueue, runBatchGenerate,
+    runGenerationQueue, runBatchGenerate, runBatchVariants,
   } = useGenerationQueue({
     batchCancelRef, batchGen, batchSkipRef, edges, invalidateBoard, logClient,
     markFreshNode, nodeById, nodes, setBatchGen, setGeneratingId, setQueueExpanded,
@@ -380,7 +380,7 @@ export function App() {
             <MultiSelectBar
               alignSelection={alignSelection} batchBarRef={batchBarRef} canvasSize={canvasSize} closeMenus={closeMenus} createFrameAround={createFrameAround}
               deleteSelection={deleteSelection} duplicateSelection={duplicateSelection} exportAnimatedZip={exportAnimatedZip} groupSelection={groupSelection} ungroupSelection={ungroupSelection} exportTransparentZip={exportTransparentZip} readOnly={readOnly}
-              runBatchGenerate={runBatchGenerate} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
+              runBatchGenerate={runBatchGenerate} runBatchVariants={runBatchVariants} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
               setShowBatchAlign={setShowBatchAlign} setShowBatchMore={setShowBatchMore} showBatchAlign={showBatchAlign} showBatchMore={showBatchMore} toggleFavorite={toggleFavorite}
               toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} viewport={viewport}
             />

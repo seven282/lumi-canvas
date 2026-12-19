@@ -4,17 +4,18 @@ import { duplicateKeeperScore } from "../../lib/core";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { CopyCheck, X } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode, type CanvasEdge } from "../../lib/types";
+import { type CanvasNode, type CanvasEdge, type DuplicateGroup } from "../../lib/types";
+import { diffCardVersions, diffSummary } from "../../lib/asset-compare";
 
 export function DuplicateCleanup(props: {
   deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
-  duplicateGroups: CanvasNode[][] | null;
+  duplicateGroups: DuplicateGroup[] | null;
   duplicateKeeper: Record<number, number>;
   duplicateMerging: boolean;
   edges: CanvasEdge[];
   focusNode: (node: CanvasNode) => void;
   mergeDuplicateGroup: (group: CanvasNode[], keeperId: number) => Promise<void>;
-  setDuplicateGroups: Dispatch<SetStateAction<CanvasNode[][] | null>>;
+  setDuplicateGroups: Dispatch<SetStateAction<DuplicateGroup[] | null>>;
   setDuplicateKeeper: Dispatch<SetStateAction<Record<number, number>>>;
 }) {
   const {
@@ -52,7 +53,8 @@ export function DuplicateCleanup(props: {
                   没有发现重复图片，画布很干净。
                 </p>
               ) : (
-                duplicateGroups.map((group, gi) => {
+                duplicateGroups.map((dupGroup, gi) => {
+                  const group = dupGroup.nodes;
                   // Precomputed once per group render instead of
                   // scanning every edge for every card in the sort.
                   const edgeCounts = new Map<number, number>();
@@ -73,8 +75,22 @@ export function DuplicateCleanup(props: {
                     className="mb-3 rounded-2xl bg-[var(--surface-2)] p-3"
                   >
                     <p className="text-xs font-medium text-[var(--dim)]">
-                      第 {gi + 1} 组 · {group.length} 张相同/近似图片 · 点「保留」选合并到哪张
+                      第 {gi + 1} 组 · {group.length} 张 · {dupGroup.label} · 相似度 {dupGroup.similarity}% · 点「保留」选合并到哪张
                     </p>
+                    {(() => {
+                      const keeper = group.find((n) => n.id === keeperId) ?? group[0];
+                      if (!keeper) return null;
+                      const others = group.filter((n) => n.id !== keeper.id);
+                      return (
+                        <div aria-label={`第 ${gi + 1} 组版本对比`} className="mt-1.5 space-y-0.5">
+                          {others.map((n) => (
+                            <p key={n.id} className="text-[11px] leading-relaxed text-[var(--dim)]">
+                              版本对比「{keeper.title || "未命名"}」vs「{n.title || "未命名"}」：{diffSummary(diffCardVersions(keeper, n))}
+                            </p>
+                          ))}
+                        </div>
+                      );
+                    })()}
                     <div className="mt-2 flex flex-wrap gap-2">
                       {group.map((n) => (
                         <div key={n.id} className="w-[76px]">

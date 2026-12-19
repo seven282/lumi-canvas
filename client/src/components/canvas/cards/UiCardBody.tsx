@@ -1,6 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { UiDesignPreview, parseDesign } from "../../panels/UiDesign";
+import { UiDesignPreview } from "../../panels/UiPreview";
+import { parseDesign } from "../../../lib/ui-design";
 import { type CSSProperties } from "react";
 import { type CanvasNode } from "../../../lib/types";
 
