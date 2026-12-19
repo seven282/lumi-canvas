@@ -1,0 +1,206 @@
+// Test-only stand-in for `@hatch/space-sdk` (v1.3.8 CI fix).
+//
+// Why: the SDK is a `file:` dependency that is not published to
+// npm, so GitHub Actions cannot install it. Tests import
+// server/src/core.ts and server/src/validation.ts, which import
+// `{ z }` from the SDK — in CI that import failed and 8 test
+// files errored before running. scripts/sdk-stub.mjs stubs
+// the SDK package with this shim ONLY when no SDK is installed
+// (CI); locally and in the Space runtime the real SDK (real
+// zod) is used, so production behaviour is untouched and
+// local tests stay authoritative.
+//
+// Scope: exactly what test-reachable modules import — the zod
+// subset core.ts / validation.ts use (string/number/enum/
+// object/record plus trim/min/max/int/optional/nullable/
+// default/refine and parse/safeParse, with zod's semantics:
+// trim before length checks, NaN rejected, unknown object
+// keys stripped, defaults fill undefined) and `fileToBase64`
+// from the `/client` subpath (client/src/lib/image-tools.ts,
+// reached via batch-watermark). tests/sdk-shim.test.ts pins
+// the semantics and fails if those modules start using an SDK
+// API this shim does not implement, so the subset cannot
+// silently drift and re-break CI.
+
+export type ParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: Error };
+
+const ok = <T>(data: T): ParseResult<T> => ({ success: true, data });
+const fail = (message: string): ParseResult<never> => ({
+  success: false,
+  error: new Error(message),
+});
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+export class Schema<T> {
+  constructor(
+    protected readonly run: (input: unknown) => ParseResult<T>,
+  ) {}
+
+  safeParse(input: unknown): ParseResult<T> {
+    return this.run(input);
+  }
+
+  parse(input: unknown): T {
+    const r = this.run(input);
+    if (!r.success) throw r.error;
+    return r.data;
+  }
+
+  optional(): Schema<T | undefined> {
+    return new Schema((input) =>
+      input === undefined ? ok(undefined) : this.run(input),
+    );
+  }
+
+  nullable(): Schema<T | null> {
+    return new Schema((input) =>
+      input === null ? ok(null) : this.run(input),
+    );
+  }
+
+  default(value: T): Schema<T> {
+    return new Schema((input) =>
+      input === undefined ? ok(value) : this.run(input),
+    );
+  }
+
+  refine(
+    check: (data: T) => boolean,
+    opts: { message: string },
+  ): Schema<T> {
+    return new Schema((input) => {
+      const r = this.run(input);
+      if (!r.success) return r;
+      return check(r.data) ? r : fail(opts.message);
+    });
+  }
+}
+
+interface StringChecks {
+  trim: boolean;
+  min?: number;
+  max?: number;
+}
+
+export class StringSchema extends Schema<string> {
+  constructor(private readonly checks: StringChecks) {
+    super((input) => {
+      if (typeof input !== "string") return fail("Expected string");
+      const value = checks.trim ? input.trim() : input;
+      if (checks.min !== undefined && value.length < checks.min) {
+        return fail(`String must contain at least ${checks.min} character(s)`);
+      }
+      if (checks.max !== undefined && value.length > checks.max) {
+        return fail(`String must contain at most ${checks.max} character(s)`);
+      }
+      return ok(value);
+    });
+  }
+
+  trim(): StringSchema {
+    return new StringSchema({ ...this.checks, trim: true });
+  }
+
+  min(n: number): StringSchema {
+    return new StringSchema({ ...this.checks, min: n });
+  }
+
+  max(n: number): StringSchema {
+    return new StringSchema({ ...this.checks, max: n });
+  }
+}
+
+interface NumberChecks {
+  int: boolean;
+  min?: number;
+  max?: number;
+}
+
+export class NumberSchema extends Schema<number> {
+  constructor(private readonly checks: NumberChecks) {
+    super((input) => {
+      if (typeof input !== "number" || Number.isNaN(input)) {
+        return fail("Expected number");
+      }
+      if (checks.int && !Number.isInteger(input)) {
+        return fail("Expected integer");
+      }
+      if (checks.min !== undefined && input < checks.min) {
+        return fail(`Number must be greater than or equal to ${checks.min}`);
+      }
+      if (checks.max !== undefined && input > checks.max) {
+        return fail(`Number must be less than or equal to ${checks.max}`);
+      }
+      return ok(input);
+    });
+  }
+
+  int(): NumberSchema {
+    return new NumberSchema({ ...this.checks, int: true });
+  }
+
+  min(n: number): NumberSchema {
+    return new NumberSchema({ ...this.checks, min: n });
+  }
+
+  max(n: number): NumberSchema {
+    return new NumberSchema({ ...this.checks, max: n });
+  }
+}
+
+export const z = {
+  string: (): StringSchema => new StringSchema({ trim: false }),
+  number: (): NumberSchema => new NumberSchema({ int: false }),
+  enum: (values: readonly string[]): Schema<string> =>
+    new Schema((input) =>
+      typeof input === "string" && values.includes(input)
+        ? ok(input)
+        : fail(`Invalid enum value: ${String(input)}`),
+    ),
+  object: (
+    shape: Record<string, Schema<unknown>>,
+  ): Schema<Record<string, unknown>> =>
+    new Schema((input) => {
+      if (!isPlainObject(input)) return fail("Expected object");
+      const out: Record<string, unknown> = {};
+      for (const [key, schema] of Object.entries(shape)) {
+        const r = schema.safeParse(input[key]);
+        if (!r.success) return r;
+        out[key] = r.data;
+      }
+      return ok(out);
+    }),
+  record: (
+    keySchema: Schema<string>,
+    valueSchema: Schema<string>,
+  ): Schema<Record<string, string>> =>
+    new Schema((input) => {
+      if (!isPlainObject(input)) return fail("Expected record");
+      const out: Record<string, string> = {};
+      for (const [key, value] of Object.entries(input)) {
+        const kr = keySchema.safeParse(key);
+        if (!kr.success) return kr;
+        const vr = valueSchema.safeParse(value);
+        if (!vr.success) return vr;
+        out[kr.data] = vr.data;
+      }
+      return ok(out);
+    }),
+};
+
+/** `/client` subpath: same contract as the SDK helper —
+ *  resolves the file's base64 payload and declared MIME type. */
+export async function fileToBase64(
+  file: File,
+): Promise<{ dataBase64: string; mimeType: string }> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  return {
+    dataBase64: Buffer.from(bytes).toString("base64"),
+    mimeType: file.type,
+  };
+}

@@ -3,11 +3,18 @@
 // floor. Ratchet only up: raise the floor when coverage improves,
 // never lower it to make a red build green.
 import { spawnSync } from "node:child_process";
+import { ensureSdkStub } from "./sdk-stub.mjs";
 
 const FLOOR = { lines: 90, funcs: 90 };
+const root = new URL("..", import.meta.url).pathname;
+
+// CI cannot install @hatch/space-sdk (file: dependency); stub
+// it with tests/sdk-shim.ts before the test graph resolves.
+// No-op when the real SDK is installed (local / Space runtime).
+ensureSdkStub(root);
 
 const run = spawnSync("bun", ["test", "--coverage", "tests"], {
-  cwd: new URL("..", import.meta.url).pathname,
+  cwd: root,
   encoding: "utf8",
 });
 const out = `${run.stdout ?? ""}\n${run.stderr ?? ""}`;

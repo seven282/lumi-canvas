@@ -15,6 +15,11 @@
 - 门禁零依赖（`scripts/*.mjs` + `bun:test`），CI 无需
   install。typecheck/build 在 Muse Space 运行时跑，
   因为 SDK 是 `file:` 依赖、未发布到 npm，CI 装不了。
+  测试经服务端 core/validation 导入 SDK 的 `z`：
+  v1.3.8 起 SDK 未安装时门禁自动生成转发到
+  `tests/sdk-shim.ts` 的 stub 跑同一套用例，本地装有
+  真实 SDK 时不生成、跑真实 zod。工作流文件本身
+  未因此改动，已粘贴的无需重新粘贴。
 - Bun 版本在工作流里固定（与 `package.json` 的
   `packageManager` 对齐），不用 `latest`，保证 CI 与
   本地结果一致。
