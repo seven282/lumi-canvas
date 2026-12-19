@@ -5,9 +5,10 @@ import { AssetList, LibraryPanel, type CardSearchNav } from "../panels/AssetPane
 import { LayersPanel } from "../panels/LayersPanel";
 import { SubjectPanel } from "../panels/TimelinePanel";
 import { type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode } from "../../lib/types";
+import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 
 export function AssetColumn(props: {
+  edges: CanvasEdge[];
   activeBoardId: number | null;
   activeLayerId: string | null;
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
@@ -48,7 +49,7 @@ export function AssetColumn(props: {
   toggleLayerLock: (node: CanvasNode) => void;
 }) {
   const {
-    activeBoardId, activeLayerId, addNode, addOverlayLayer, assetsPresence, assetsTab,
+    edges, activeBoardId, activeLayerId, addNode, addOverlayLayer, assetsPresence, assetsTab,
     cardSearchNav, deleteOverlayLayer, duplicateOverlayLayer, focusNode, insertFromLibrary, insertSubjectAndLink,
     layerOrder, moveLayer, nodes, openImageEditor, openPngExport, patchBuiltinLayer,
     patchOverlayLayer, pickImageFor, readOnly, reorderCardLayers, reorderLayersTopFirst, saveCardLayerData,
@@ -120,6 +121,7 @@ export function AssetColumn(props: {
             tab={assetsTab}
             onTabChange={setAssetsTab}
             nodes={nodes}
+            edges={edges}
             boardId={activeBoardId}
             searchNav={cardSearchNav}
             onSearchNavChange={setCardSearchNav}

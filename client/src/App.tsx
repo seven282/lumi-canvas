@@ -265,6 +265,7 @@ export function App() {
       className="app-shell relative flex overflow-hidden bg-[var(--bg)] text-[var(--text)]"
     >
       <AssetColumn
+        edges={edges}
         activeBoardId={activeBoardId} activeLayerId={activeLayerId} addNode={addNode} addOverlayLayer={addOverlayLayer} assetsPresence={assetsPresence}
         assetsTab={assetsTab} cardSearchNav={cardSearchNav} deleteOverlayLayer={deleteOverlayLayer} duplicateOverlayLayer={duplicateOverlayLayer} focusNode={focusNode}
         insertFromLibrary={insertFromLibrary} insertSubjectAndLink={insertSubjectAndLink} layerOrder={layerOrder} moveLayer={moveLayer} nodes={nodes}
