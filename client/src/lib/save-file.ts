@@ -2,9 +2,9 @@
 // download fallback) plus export filename helpers.
 import { sanitizeFileBase } from "./core";
 import {
-  buildExportFileName,
-  exportNamingOf,
-  type ExportNamingKey,
+buildExportFileName,
+exportNamingOf,
+type ExportNamingKey,
 } from "./export-naming";
 
 // ---- Saving an export where the user chooses ----

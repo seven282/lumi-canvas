@@ -4,9 +4,9 @@
 // module, so the ui-design <-> ui-design-io import cycle never
 // touches a binding at evaluation time.
 import {
-  FRAME_PRESETS, HEX, IOS_TYPE_SCALE, TOKEN_KEYS, UI_ELEMENT_TYPES,
-  clampNum, defaultDesign, makeElement, newElementId, safeHex, str,
-  type UiDesign, type UiElement, type UiTheme,
+FRAME_PRESETS, HEX, IOS_TYPE_SCALE, TOKEN_KEYS, UI_ELEMENT_TYPES,
+clampNum, defaultDesign, makeElement, newElementId, safeHex, str,
+type UiDesign, type UiElement, type UiTheme,
 } from "./ui-design";
 
 /** Parse + sanitise stored/AI design JSON. Never throws. */

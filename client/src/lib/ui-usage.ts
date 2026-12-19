@@ -3,9 +3,9 @@
 // never used, and hygiene counts (hidden / locked / unnamed) so a
 // walkthrough can spot bloat at a glance.
 import {
-  UI_ELEMENT_TYPES,
-  type UiDesign,
-  type UiElementType,
+UI_ELEMENT_TYPES,
+type UiDesign,
+type UiElementType,
 } from "./ui-design";
 
 export const UI_ELEMENT_LABELS: Record<UiElementType, string> = {

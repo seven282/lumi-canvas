@@ -334,6 +334,8 @@ color: "orange",
 defaultTitle: "新主体",
 fields: [
 { key: "role", label: "定位", placeholder: "如：主角小鹿 / 产品主体 / 吉祥物"},
+{ key: "alias", label: "@名（对话里 @引用）", placeholder: "如：lumi（对话里输入 @lumi 引用）"},
+{ key: "voice", label: "音色", placeholder: "如：软糯童声，语速慢（全片锁定）"},
 {
 key: "category",
 label: "资产分类",

@@ -13,11 +13,11 @@ type UiElement,
 } from "./ui-design";
 import { fontHierarchyIssues } from "./ui-font";
 import {
-  hasEmoji,
-  isIndigoPurple,
-  slopCopyIn,
-  spacingIssues,
-  uiContrast,
+hasEmoji,
+isIndigoPurple,
+slopCopyIn,
+spacingIssues,
+uiContrast,
 } from "./ui-critique-fix";
 export {
   applyFindingFix,

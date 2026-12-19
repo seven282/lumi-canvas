@@ -5,11 +5,11 @@
 // unnamed, empty-text, duplicate names, safe-area intrusions and
 // small touch targets, split into errors and warnings.
 import {
-  UI_ELEMENT_STATES,
-  UI_STATE_LABELS,
-  type UiDesign,
-  type UiElementState,
-  type UiElementType,
+UI_ELEMENT_STATES,
+UI_STATE_LABELS,
+type UiDesign,
+type UiElementState,
+type UiElementType,
 } from "./ui-design";
 import { safeAreaIntrusions, touchTargetIssues } from "./ui-safe-area";
 

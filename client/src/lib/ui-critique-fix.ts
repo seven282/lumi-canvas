@@ -3,15 +3,15 @@
 // critiqueDesign / spacing / contrast. UiFinding is type-only
 // here, so there is no runtime import cycle.
 import {
-  HEX,
-  IOS_LAYOUT,
-  IOS_TYPE_SCALE,
-  TOKEN_KEYS,
-  resolveColor,
-  safeHex,
-  type ThemeColorKey,
-  type UiDesign,
-  type UiElement,
+HEX,
+IOS_LAYOUT,
+IOS_TYPE_SCALE,
+TOKEN_KEYS,
+resolveColor,
+safeHex,
+type ThemeColorKey,
+type UiDesign,
+type UiElement,
 } from "./ui-design";
 import { fontHierarchyIssues } from "./ui-font";
 import type { UiFinding } from "./ui-critique";
