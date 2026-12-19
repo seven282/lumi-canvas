@@ -75,7 +75,7 @@ const RATCHETS = [
   ["client/src/lib/ui-font.ts", 130],
   ["client/src/components/canvas/NodeCard.tsx", 470],
   ["client/src/components/panels/Inspector.tsx", 560],
-  ["client/src/components/panels/AiPanels.tsx", 700],
+  ["client/src/components/panels/AiPanels.tsx", 545], // v1.3.1 GenerationHistory split
   ["client/src/components/panels/AiChatComposer.tsx", 680],
   ["client/src/components/panels/UiDesign.tsx", 930], // v1.3.0 UiTokensTab split
   ["client/src/components/panels/UiPreview.tsx", 220],
@@ -166,11 +166,28 @@ const RATCHETS = [
   ["client/src/components/panels/BoardMenu.tsx", 650],
   ["client/src/components/panels/DataPanel.tsx", 685],
   ["client/src/components/chrome/ContextMenu.tsx", 505],
-  ["client/src/components/chrome/MultiSelectBar.tsx", 405],
-  ["client/src/components/chrome/TopBar.tsx", 965],
-  ["client/src/components/chrome/CanvasBanners.tsx", 135],
+  ["client/src/components/chrome/MultiSelectBar.tsx", 400],
+  ["client/src/components/chrome/TopBar.tsx", 940], // v1.3.1 TopBarViewMenu split
+  ["client/src/components/chrome/CanvasBanners.tsx", 165], // v1.3.1 card reminder banner
   ["client/src/hooks/useGenerationQueue.ts", 290],
   ["client/src/hooks/useSelectionActions.ts", 325],
+  // v1.3.1 splits + domain modules stay split.
+  ["client/src/components/chrome/CalendarBoard.tsx", 195],
+  ["client/src/components/chrome/BatchWatermarkDialog.tsx", 130],
+  ["client/src/components/chrome/BoardDialogs.tsx", 70],
+  ["client/src/components/chrome/TopBarViewMenu.tsx", 75],
+  ["client/src/components/panels/PromptVersionCompare.tsx", 90],
+  ["client/src/components/panels/UiFlowCheck.tsx", 120],
+  ["client/src/components/panels/TimelineVoice.tsx", 125],
+  ["client/src/components/panels/GenerationHistory.tsx", 240],
+  ["client/src/lib/card-calendar.ts", 145],
+  ["client/src/lib/prompt-versions.ts", 100],
+  ["client/src/lib/style-transfer.ts", 70],
+  ["client/src/lib/search-suggest.ts", 135],
+  ["client/src/lib/batch-watermark.ts", 120],
+  ["client/src/lib/ui-flow.ts", 145],
+  ["client/src/lib/shot-duration.ts", 85],
+  ["client/src/lib/voice-script.ts", 100],
 ];
 const DIR_CAPS = [
   ["client/src/components/", 1450],

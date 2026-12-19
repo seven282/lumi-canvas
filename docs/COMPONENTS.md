@@ -349,3 +349,29 @@ hooks 不再内联重复声明同一形状。
 - 护栏：新模块全部进 lint 棘轮，UiDesign 1045→930、
   App 600→590；package.json version 与依赖卫生以
   `scripts/check.mjs` 全量验证为准。
+
+## 看板/日历独立与生成历史拆分（v1.3.1）
+
+- 顶栏「更多」的视图入口（演示/看板/日历）从
+  `chrome/TopBar.tsx`（951→933 行）拆 `chrome/TopBarViewMenu.tsx`；
+  看板/日历/批量水印三个弹窗的渲染从 App 拆
+  `chrome/BoardDialogs.tsx`，App 只持 boardView / 水印目标状态。
+- 生成历史条（缩略图/并排对比/放回/设为本卡/首尾帧/删记录）
+  从 `panels/AiPanels.tsx`（696→523 行）拆
+  `panels/GenerationHistory.tsx`，状态与 mutation 留在生成面板。
+- 新功能各自成件：日历 `chrome/CalendarBoard.tsx`、批量水印
+  `chrome/BatchWatermarkDialog.tsx`、版本对比
+  `panels/PromptVersionCompare.tsx`、流程检查
+  `panels/UiFlowCheck.tsx`、时长分布/配音稿
+  `panels/TimelineVoice.tsx`。
+- 纯逻辑按域一文件：`lib/card-calendar.ts`（月格/提醒）、
+  `lib/prompt-versions.ts`（版本 diff）、
+  `lib/style-transfer.ts`（迁移预设）、
+  `lib/search-suggest.ts`（搜索建议）、
+  `lib/batch-watermark.ts`（批量水印导出）、
+  `lib/ui-flow.ts`（流程图/跳转检查）、
+  `lib/shot-duration.ts`（时长分布）、
+  `lib/voice-script.ts`（配音稿）；提醒延后走 `lib/prefs.ts`。
+- 护栏：新模块全部进 lint 棘轮，TopBar 965→940、
+  AiPanels 700→545、MultiSelectBar 405→400；package.json
+  version 与依赖卫生以 `scripts/check.mjs` 全量验证为准。
