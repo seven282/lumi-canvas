@@ -11,6 +11,7 @@ import { setFailureNoticeText } from "@hatch/space-sdk/client";
 // in their own modules — see docs/COMPONENTS.md.
 
 import { collectDroppedFiles } from "./lib/drop-files";
+import { gridSpacing } from "./lib/shortcuts";
 
 import { ZoomBar } from "./components/chrome/ZoomBar";
 import { TopBar } from "./components/chrome/TopBar";
@@ -75,7 +76,7 @@ export function App() {
     layoutAnimating, setLayoutAnimating, staggerBoardId, setStaggerBoardId, showAssets, setShowAssets,
     assetsTab, setAssetsTab, cardSearchNav, setCardSearchNav, showLayers, setShowLayers,
     activeLayerId, setActiveLayerId, showTimeline, setShowTimeline, timelinePreview, setTimelinePreview,
-    showMinimap, setShowMinimap, toggleMinimap, theme, setTheme, edgeInsertId,
+    showMinimap, setShowMinimap, toggleMinimap, theme, setTheme, gridDensity, setGridDensity, edgeInsertId,
     setEdgeInsertId, showTopMore, setShowTopMore, showMoreTools, setShowMoreTools, showShapeMenu,
     setShowShapeMenu, showBatchMore, setShowBatchMore, showBatchAlign, setShowBatchAlign, batchBarRef,
     showHelp, setShowHelp, showGuide, setShowGuide, guideStep, setGuideStep,
@@ -284,8 +285,9 @@ export function App() {
           aria-label="无限画布：选择工具拖空白框选，抓手工具或按住空格拖动画布，滚轮或双指缩放，拖动卡片移动位置"
           className={`canvas-dots no-touch-action absolute inset-0 select-none ${panning ? "cursor-grabbing" : connectFromId != null || textToolArmed ? "cursor-crosshair" : handTool || spaceDown ? "cursor-grab" : "cursor-default"}`}
           style={{
-            backgroundSize: `${26 * viewport.k}px ${26 * viewport.k}px`,
+            backgroundSize: `${Math.max(1, gridSpacing(gridDensity)) * viewport.k}px ${Math.max(1, gridSpacing(gridDensity)) * viewport.k}px`,
             backgroundPosition: `${viewport.x}px ${viewport.y}px`,
+            ...(gridDensity === "off" ? { backgroundImage: "none" } : {}),
           }}
           onDragOver={(e) => {
             if (
@@ -494,7 +496,7 @@ export function App() {
           setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory} setShowLayers={setShowLayers} setShowMinimap={setShowMinimap}
           setShowSearch={setShowSearch} setShowShortcuts={setShowShortcuts} setShowTimeline={setShowTimeline} setShowUiGenerate={setShowUiGenerate} setTextToolArmed={setTextToolArmed}
           setTheme={setTheme} showGuide={showGuide} showMinimap={showMinimap} showNotice={showNotice} showSearch={showSearch}
-          showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode}
+          showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode}
         />
       </main>
 
