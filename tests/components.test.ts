@@ -117,9 +117,56 @@ describe("no duplicated chrome outside the library", () => {
     expect(parsers).toEqual(["client/src/lib/core.ts"]);
   });
 
+  test("round-3 modules exist and App imports them (no re-inlining)", () => {
+    for (const f of [
+      "client/src/lib/fields.ts",
+      "client/src/lib/canvas-png.ts",
+      "client/src/lib/image-tools.ts",
+      "client/src/lib/anim-export.ts",
+      "client/src/lib/app-shared.ts",
+      "client/src/components/canvas/NodeCard.tsx",
+      "client/src/components/panels/AnimSections.tsx",
+      "client/src/components/panels/Inspector.tsx",
+      "client/src/components/panels/AiPanels.tsx",
+      "client/src/components/panels/BoardMenu.tsx",
+      "client/src/components/panels/LayersPanel.tsx",
+      "client/src/components/panels/TimelinePanel.tsx",
+      "client/src/components/panels/AssetPanels.tsx",
+      "client/src/components/panels/HistoryPanel.tsx",
+      "client/src/components/panels/GenerateDialogs.tsx",
+      "client/src/components/panels/ImageEditor.tsx",
+      "client/src/components/panels/PngExportDialog.tsx",
+      "client/src/components/panels/DataPanel.tsx",
+      "server/src/shared.ts",
+    ]) {
+      expect(existsSync(join(root, f))).toBe(true);
+    }
+    const app = read("client/src/App.tsx");
+    for (const spec of [
+      "./components/canvas/NodeCard",
+      "./components/panels/Inspector",
+      "./lib/fields",
+    ]) {
+      expect(app).toContain(spec);
+    }
+    // Big components and the form-fields macro live in exactly one place.
+    const all = walk("client/src").filter((f) => /\.(ts|tsx)$/.test(f));
+    for (const [needle, where] of [
+      ["export function NodeCard", "client/src/components/canvas/NodeCard.tsx"],
+      ["export function Inspector(", "client/src/components/panels/Inspector.tsx"],
+      ["export function ImageEditor", "client/src/components/panels/ImageEditor.tsx"],
+      ["export const FIELDS", "client/src/lib/fields.ts"],
+    ] as const) {
+      expect(all.filter((f) => read(f).includes(needle))).toEqual([where]);
+    }
+    // Server helpers live in shared.ts; actions.ts keeps the API surface.
+    expect(read("server/src/actions.ts")).toContain('from "./shared"');
+    expect(read("server/src/shared.ts")).toContain("export async function nodeToOut");
+  });
+
   test("App.tsx stays composition-sized (ratchet: only down)", () => {
     const lines = read("client/src/App.tsx").split("\n").length;
-    expect(lines).toBeLessThanOrEqual(23100);
+    expect(lines).toBeLessThanOrEqual(9800);
   });
 });
 
