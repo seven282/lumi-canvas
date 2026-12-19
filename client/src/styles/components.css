@@ -335,12 +335,169 @@ select[aria-invalid="true"] {
 .dark-menu .menu-item.menu-confirm:hover {
   background: var(--danger);
 }
-/* Top bar scrolls sideways on phones instead of squeezing. */
+/* Dark chrome (card top bar / its 更多 menu / multi-select bar)
+   keeps a light thumb in both themes — the theme tokens would
+   paint a near-invisible dark thumb on the dark surface in
+   light mode (v1.5.2). */
+.dark-bar,
+.dark-menu {
+  --scroll-thumb: rgba(255, 255, 255, 0.28);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.45);
+  --scroll-thumb-active: rgba(255, 255, 255, 0.6);
+}
+
+/* Horizontal strips (chips / toolbars / timeline) scroll
+   sideways without a bar; the edge fade is the affordance. */
 .no-scrollbar {
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Scroll-edge fade (v1.5.2): content dissolves at the edge it
+   can still scroll toward, hinting there is more (iOS sheets /
+   ChatGPT chip rows). Driven by the element's own scroll
+   timeline, so a surface that fits — or is already at that
+   edge — shows no fade at all; engines without scroll-driven
+   animations (older Android WebViews, Firefox) keep the plain
+   thin scrollbar and no fade, never a washed-out last row.
+   The mask box is expanded 48px past the element with the
+   shadow region painted opaque: a plain mask clips the glass
+   panel's box-shadow off entirely (mask-clip: no-clip lets the
+   expanded area paint; older engines ignore it and simply
+   lose the shadow, fade intact). */
+@property --scroll-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-fade-top {
+  from { --scroll-fade-top: 0px; }
+  to { --scroll-fade-top: 10px; }
+}
+@keyframes scroll-fade-bottom {
+  from { --scroll-fade-bottom: 16px; }
+  to { --scroll-fade-bottom: 0px; }
+}
+@keyframes scroll-fade-left {
+  from { --scroll-fade-left: 0px; }
+  to { --scroll-fade-left: 24px; }
+}
+@keyframes scroll-fade-right {
+  from { --scroll-fade-right: 24px; }
+  to { --scroll-fade-right: 0px; }
+}
+.scroll-fade-y {
+  mask-repeat: no-repeat;
+  -webkit-mask-size: calc(100% + 96px) calc(100% + 96px);
+  mask-size: calc(100% + 96px) calc(100% + 96px);
+  -webkit-mask-position: -48px -48px;
+  mask-position: -48px -48px;
+  mask-clip: no-clip;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 48px,
+    transparent 48px,
+    black calc(48px + var(--scroll-fade-top)),
+    black calc(100% - 48px - var(--scroll-fade-bottom)),
+    transparent calc(100% - 48px),
+    black calc(100% - 48px)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    black 48px,
+    transparent 48px,
+    black calc(48px + var(--scroll-fade-top)),
+    black calc(100% - 48px - var(--scroll-fade-bottom)),
+    transparent calc(100% - 48px),
+    black calc(100% - 48px)
+  );
+}
+.scroll-fade-x {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--scroll-fade-left),
+    black calc(100% - var(--scroll-fade-right)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--scroll-fade-left),
+    black calc(100% - var(--scroll-fade-right)),
+    transparent
+  );
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-fade-y {
+    animation:
+      scroll-fade-top linear both,
+      scroll-fade-bottom linear both;
+    animation-timeline: scroll(self block), scroll(self block);
+    animation-range: 0 16px, calc(100% - 16px) 100%;
+  }
+  .scroll-fade-x {
+    animation:
+      scroll-fade-left linear both,
+      scroll-fade-right linear both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range: 0 24px, calc(100% - 24px) 100%;
+  }
+  /* Scrollable menus / timeline carry their entrance on the
+     same element; list it first so neither animation clobbers
+     the other. */
+  .scroll-fade-y.menu-in {
+    --fade-entrance: menu-in var(--dur-standard) var(--ease-enter) both;
+  }
+  .scroll-fade-y.menu-up-in {
+    --fade-entrance: menu-up-in var(--dur-standard) var(--ease-enter) both;
+  }
+  .scroll-fade-y.menu-out {
+    --fade-entrance: menu-out var(--dur-exit) var(--ease-exit) both;
+  }
+  .scroll-fade-y.banner-in {
+    --fade-entrance: banner-in var(--dur-standard) var(--ease-enter) both;
+  }
+  .scroll-fade-y:is(.menu-in, .menu-up-in, .menu-out, .banner-in) {
+    animation:
+      var(--fade-entrance),
+      scroll-fade-top linear both,
+      scroll-fade-bottom linear both;
+    animation-timeline: auto, scroll(self block), scroll(self block);
+    animation-range: normal, 0 16px, calc(100% - 16px) 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-fade-y.menu-in,
+    .scroll-fade-y.menu-up-in,
+    .scroll-fade-y.menu-out,
+    .scroll-fade-y.banner-in {
+      animation:
+        scroll-fade-top linear both,
+        scroll-fade-bottom linear both;
+      animation-timeline: scroll(self block), scroll(self block);
+      animation-range: 0 16px, calc(100% - 16px) 100%;
+    }
+  }
 }
 
 
