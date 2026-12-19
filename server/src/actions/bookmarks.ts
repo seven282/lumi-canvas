@@ -5,11 +5,12 @@ import { asc, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { coordSchema } from "../core";
 import { okResponse, logActivity } from "../shared";
+import { idSchema, labelSchema } from "../validation";
 
 export const bookmarkActions = {
   listBookmarks: defineAction({
     description: "列出这个项目保存的书签视角（常用区域一键跳回）。",
-    request: z.object({ boardId: z.number().int() }),
+    request: z.object({ boardId: idSchema }),
     response: z.object({
       bookmarks: z.array(
         z.object({
@@ -44,7 +45,7 @@ export const bookmarkActions = {
   createBookmark: defineAction({
     description: "把当前画布视角存为书签，之后一键跳回这块区域。",
     request: z.object({
-      boardId: z.number().int(),
+      boardId: idSchema,
       name: z.string().trim().max(40).default(""),
       x: coordSchema,
       y: coordSchema,
@@ -77,8 +78,8 @@ export const bookmarkActions = {
   renameBookmark: defineAction({
     description: "给已保存的书签视角改名（画布书签命名，v1.2.4）。",
     request: z.object({
-      id: z.number().int(),
-      name: z.string().trim().min(1).max(40),
+      id: idSchema,
+      name: labelSchema,
     }),
     response: z.object({ id: z.number(), name: z.string() }),
     async handler(ctx, args) {
@@ -100,7 +101,7 @@ export const bookmarkActions = {
   }),
   deleteBookmark: defineAction({
     description: "删除一个书签视角。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();

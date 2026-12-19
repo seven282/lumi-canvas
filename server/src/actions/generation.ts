@@ -5,6 +5,7 @@ import { desc, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { coordSchema, referenceImageSchema } from "../core";
 import { nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, logActivity, enforceRateLimit } from "../shared";
+import { idSchema, instructionSchema, orientationSchema } from "../validation";
 
 /** Seed reuse （种子复用， v1.2.3): the hosted model takes no seed
  *  parameter, so the seed rides in the prompt and is recorded on
@@ -23,9 +24,9 @@ export const generationActions = {
   generateImage: defineAction({
     description: "按提示词 AI 生成一张人物参考图，存到卡片上。",
     request: z.object({
-      nodeId: z.number().int(),
+      nodeId: idSchema,
       prompt: z.string().trim().min(1).max(2000),
-      orientation: z.enum(["square", "landscape", "portrait"]).default("portrait"),
+      orientation: orientationSchema.default("portrait"),
       reference: referenceImageSchema.optional(),
       seed: z.string().trim().max(10).optional(),
     }),
@@ -73,8 +74,8 @@ export const generationActions = {
     description:
       "从人物/镜头/参考图/提示词卡直接 AI 生成一张新图，结果自动落回画布成新卡并记入生成历史。",
     request: z.object({
-      sourceNodeId: z.number().int(),
-      instruction: z.string().trim().max(500).default(""),
+      sourceNodeId: idSchema,
+      instruction: instructionSchema,
       orientation: z
         .enum(["square", "landscape", "portrait"])
         .optional(),
@@ -193,7 +194,7 @@ export const generationActions = {
   }),
   listGenerations: defineAction({
     description: "列出一张卡的 AI 生成历史（新到旧），可对比挑选。",
-    request: z.object({ nodeId: z.number().int() }),
+    request: z.object({ nodeId: idSchema }),
     response: z.object({
       generations: z.array(
         z.object({
@@ -233,7 +234,7 @@ export const generationActions = {
   placeGeneration: defineAction({
     description: "把生成历史里的一张图重新放回画布成卡片。",
     request: z.object({
-      generationId: z.number().int(),
+      generationId: idSchema,
       x: coordSchema,
       y: coordSchema,
     }),
@@ -292,8 +293,8 @@ export const generationActions = {
   applyGeneration: defineAction({
     description: "把生成历史里的一张图设为某张卡的参考图。",
     request: z.object({
-      generationId: z.number().int(),
-      nodeId: z.number().int(),
+      generationId: idSchema,
+      nodeId: idSchema,
     }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
@@ -320,7 +321,7 @@ export const generationActions = {
   }),
   deleteGeneration: defineAction({
     description: "删除一条生成历史记录（画布上的卡片不受影响）。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
@@ -335,8 +336,8 @@ export const generationActions = {
     description:
       "同一张卡多版本生成：只生成一张候选图记入生成历史，不落卡，供九宫格挑选后再放回画布或设为参考图。",
     request: z.object({
-      sourceNodeId: z.number().int(),
-      instruction: z.string().trim().max(500).default(""),
+      sourceNodeId: idSchema,
+      instruction: instructionSchema,
       orientation: z
         .enum(["square", "landscape", "portrait"])
         .optional(),

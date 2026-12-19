@@ -6,6 +6,7 @@ import { and, asc, desc, eq, gt, inArray, or } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
 import { blobKeySchema, coordSchema, dataInSchema, parseData, redactLogText, withReferenceDescription, zOrderSchema, RATE_LIMITS, rateLimitDecision } from "./core";
+import { idSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "./validation";
 
 
 export const kindSchema = z.enum([
@@ -127,13 +128,13 @@ export const snapshotOut = z.object({
 
 /** A full node as carried by undo/redo, clone and snapshot payloads. */
 export const fullNodeSchema = z.object({
-  id: z.number().int(),
+  id: idSchema,
   kind: kindSchema,
-  title: z.string().max(80),
+  title: titleSchema,
   x: coordSchema,
   y: coordSchema,
-  w: z.number().min(40).max(3000),
-  h: z.number().min(24).max(3000),
+  w: cardWidthSchema,
+  h: cardHeightSchema,
   z: zOrderSchema,
   color: z.string().max(20),
   data: dataInSchema,
@@ -141,9 +142,9 @@ export const fullNodeSchema = z.object({
   thumbBlobKey: blobKeySchema.nullable().optional().default(null),
 });
 export const fullEdgeSchema = z.object({
-  id: z.number().int(),
-  fromId: z.number().int(),
-  toId: z.number().int(),
+  id: idSchema,
+  fromId: idSchema,
+  toId: idSchema,
   label: z.string().max(60).default(""),
 });
 export type FullNode = z.infer<typeof fullNodeSchema>;

@@ -6,19 +6,20 @@ import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { coordSchema, dataInSchema, defaultEdgeLabel, deltaSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, expectedUpdatedAtSchema, stripCardLock } from "../core";
 import { kindSchema, nodeOut, type NodeRow, nodeToOut, touchBoard, getNodeRow, okResponse, fullNodeSchema, KIND_LABELS, logActivity, recordOps, moveNodesToTrash } from "../shared";
+import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 export const nodeActions = {
   createNode: defineAction({
     description:
       "在画布上新建一张卡片（文字/图形/音频/主体/UI 设计/人物/参考图/提示词/镜头/便签/IP-Adapter/InstantID）。",
     request: z.object({
-      boardId: z.number().int(),
+      boardId: idSchema,
       kind: kindSchema,
-      title: z.string().max(80).default(""),
+      title: titleDefaultSchema,
       x: coordSchema,
       y: coordSchema,
-      w: z.number().min(40).max(3000),
-      h: z.number().min(24).max(3000),
+      w: cardWidthSchema,
+      h: cardHeightSchema,
       color: z.string().max(20).default("orange"),
       data: dataInSchema.default({}),
       z: zOrderSchema.optional(),
@@ -62,12 +63,12 @@ export const nodeActions = {
   updateNode: defineAction({
     description: "更新卡片的位置、大小、标题、颜色或字段内容。",
     request: z.object({
-      id: z.number().int(),
+      id: idSchema,
       title: z.string().max(80).optional(),
       x: coordSchema.optional(),
       y: coordSchema.optional(),
-      w: z.number().min(40).max(3000).optional(),
-      h: z.number().min(24).max(3000).optional(),
+      w: cardWidthSchema.optional(),
+      h: cardHeightSchema.optional(),
       z: zOrderSchema.optional(),
       color: z.string().max(20).optional(),
       data: dataInSchema.optional(),
@@ -160,7 +161,7 @@ export const nodeActions = {
   }),
   duplicateNode: defineAction({
     description: "复制一张卡片（图片引用同一份，不重复占空间）。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: z.object({ node: nodeOut }),
     async handler(ctx, args) {
       const src = await getNodeRow(ctx, args.id);
@@ -195,7 +196,7 @@ export const nodeActions = {
   }),
   deleteNode: defineAction({
     description: "删除一张卡片和它身上的连线；卡片先进回收站，可恢复。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
@@ -219,9 +220,9 @@ export const nodeActions = {
   createEdge: defineAction({
     description: "在两张卡片之间连一条线（例如人物 → 镜头）。",
     request: z.object({
-      boardId: z.number().int(),
-      fromId: z.number().int(),
-      toId: z.number().int(),
+      boardId: idSchema,
+      fromId: idSchema,
+      toId: idSchema,
       label: z.string().max(60).optional(),
     }),
     response: z.object({ id: z.number() }),
@@ -259,7 +260,7 @@ export const nodeActions = {
   }),
   deleteEdge: defineAction({
     description: "删除一条连线。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
@@ -273,7 +274,7 @@ export const nodeActions = {
   updateEdgeLabel: defineAction({
     description: "修改一条连线的标签文字（说明引用关系）。",
     request: z.object({
-      id: z.number().int(),
+      id: idSchema,
       label: z.string().trim().max(60),
     }),
     response: okResponse,
@@ -292,11 +293,11 @@ export const nodeActions = {
       updates: z
         .array(
           z.object({
-            id: z.number().int(),
+            id: idSchema,
             x: coordSchema.optional(),
             y: coordSchema.optional(),
-            w: z.number().min(40).max(3000).optional(),
-            h: z.number().min(24).max(3000).optional(),
+            w: cardWidthSchema.optional(),
+            h: cardHeightSchema.optional(),
             z: zOrderSchema.optional(),
             title: batchTitleSchema.optional(),
             color: z.enum(["orange", "lime", "blue", "rose", "violet", "sand", "teal", "indigo"]).optional(),
@@ -377,7 +378,7 @@ export const nodeActions = {
   deleteNodes: defineAction({
     description: "批量删除多张卡片和它们身上的连线；先进回收站，可恢复。",
     request: z.object({
-      ids: z.array(z.number().int()).min(1).max(500),
+      ids: z.array(idSchema).min(1).max(500),
     }),
     response: z.object({ deleted: z.number() }),
     async handler(ctx, args) {
@@ -412,18 +413,18 @@ export const nodeActions = {
     description:
       "把一组卡片（含组内连线和图片引用）复制到画布上，带偏移落位（复制粘贴/批量复制）。",
     request: z.object({
-      boardId: z.number().int(),
+      boardId: idSchema,
       nodes: z
         .array(
-          fullNodeSchema.extend({ sourceId: z.number().int() }),
+          fullNodeSchema.extend({ sourceId: idSchema }),
         )
         .min(1)
         .max(500),
       edges: z
         .array(
           z.object({
-            fromId: z.number().int(),
-            toId: z.number().int(),
+            fromId: idSchema,
+            toId: idSchema,
             label: z.string().max(60).default(""),
           }),
         )

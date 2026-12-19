@@ -6,15 +6,16 @@ import * as schema from "../schema";
 import { buildUiDesign, uiDesignPrompt, uiFrameOf, uiPlanSchema, uiThemeKeyOf, uiThemeOf, UI_FRAMES, type UiFrame } from "../ui-design-build";
 import { parseData } from "../core";
 import { type NodeRow, getNodeRow, KIND_LABELS, boardNameOf, logActivity, enforceRateLimit } from "../shared";
+import { idSchema, optionalIdSchema, optionalBoardNameSchema, instructionSchema, longTextSchema } from "../validation";
 
 export const aiActions = {
   aiAssist: defineAction({
     description:
       "AI 助手进画布：选中卡片改提示词、想台词、拆镜头或直接提问，结果返回草稿供用户写回卡片。",
     request: z.object({
-      nodeId: z.number().int(),
+      nodeId: idSchema,
       mode: z.enum(["rewrite-prompt", "dialogue", "split-shots", "ask"]),
-      instruction: z.string().trim().max(500).default(""),
+      instruction: instructionSchema,
     }),
     response: z.object({
       text: z.string(),
@@ -153,7 +154,7 @@ export const aiActions = {
       "一句话建项目：输入剧情梗概，AI 自动生成人物卡和分镜镜头卡并排好、连好线，新建一个项目。",
     request: z.object({
       story: z.string().trim().min(4).max(2000),
-      name: z.string().trim().max(60).default(""),
+      name: optionalBoardNameSchema,
     }),
     response: z.object({
       id: z.number(),
@@ -328,9 +329,9 @@ export const aiActions = {
       "把人物卡的中文设定扩写成可直接用于视频/图像生成的英文提示词与负面提示词，返回草稿供用户修改。",
     request: z.object({
       name: z.string().max(80).default(""),
-      appearance: z.string().max(1000).default(""),
-      outfit: z.string().max(1000).default(""),
-      vibe: z.string().max(1000).default(""),
+      appearance: longTextSchema,
+      outfit: longTextSchema,
+      vibe: longTextSchema,
       style: z.string().max(200).default(""),
     }),
     response: z.object({ prompt: z.string(), negative: z.string() }),
@@ -388,7 +389,7 @@ export const aiActions = {
     description:
       "AI 改稿：按一句话要求修改选中 UI 设计卡的界面（保留未提及部分），返回新 design JSON 供客户端写回卡片。",
     request: z.object({
-      nodeId: z.number().int(),
+      nodeId: idSchema,
       instruction: z.string().trim().min(2).max(1000),
     }),
     response: z.object({ title: z.string(), designJson: z.string(), elementCount: z.number() }),
@@ -410,7 +411,7 @@ export const aiActions = {
   critiqueUiDesign: defineAction({
     description:
       "AI 品评 UI 设计卡：按 iOS HIG（层级/安全区/字阶/对比度/点击区）+ 去 AI 味（紫蓝配色/emoji 图标/三等分卡/虚荣指标/徽章堆砌）给出 3-6 条可执行建议（不直接改稿）。",
-    request: z.object({ nodeId: z.number().int() }),
+    request: z.object({ nodeId: idSchema }),
     response: z.object({
       summary: z.string(),
       findings: z.array(z.object({
@@ -453,10 +454,10 @@ export const aiActions = {
     description:
       "画布「与 AI 对话」输入框发送：选中的图片作为引用和用户的话一起发到主对话，Muse 在对话里收到卡片名和原图位置直接改图，改好的新图放回画布新卡；没引用图片时就是一句普通对话。",
     request: z.object({
-      boardId: z.number().int(),
-      nodeIds: z.array(z.number().int()).max(12).default([]),
+      boardId: idSchema,
+      nodeIds: z.array(idSchema).max(12).default([]),
       // One selected non-picture card referenced as context.
-      contextNodeId: z.number().int().nullable().default(null),
+      contextNodeId: optionalIdSchema,
       instruction: z.string().trim().max(2000).default(""),
     }),
     response: z.object({ ok: z.literal(true), count: z.number(), titles: z.array(z.string()) }),

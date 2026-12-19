@@ -5,12 +5,13 @@ import { eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { audioFamilyOf, decodeBase64Strict, IMAGE_MIMES, parseData, sniffAudioMime, sniffImageMime } from "../core";
 import { getNodeRow, okResponse, KIND_LABELS, logActivity, enforceRateLimit } from "../shared";
+import { idSchema } from "../validation";
 
 export const mediaActions = {
   uploadImage: defineAction({
     description: "把用户上传的图片存为卡片的参考图。",
     request: z.object({
-      nodeId: z.number().int(),
+      nodeId: idSchema,
       dataBase64: z.string().min(1).max(16_000_000),
       mimeType: z.string().max(60),
       thumbBase64: z.string().max(2_000_000).optional(),
@@ -102,7 +103,7 @@ export const mediaActions = {
   uploadAudio: defineAction({
     description: "把用户上传的音频存到音频卡上（配音/音效/配乐），带时长与波形峰值。",
     request: z.object({
-      nodeId: z.number().int(),
+      nodeId: idSchema,
       dataBase64: z.string().min(1).max(28_000_000),
       mimeType: z.string().max(60),
       fileName: z.string().max(120).default(""),
@@ -153,7 +154,7 @@ export const mediaActions = {
   uploadLottie: defineAction({
     description: "把用户上传的 Lottie JSON 动画存到 Lottie 卡上，校验格式并记录帧率/时长/图层数。",
     request: z.object({
-      nodeId: z.number().int(),
+      nodeId: idSchema,
       dataBase64: z.string().min(1).max(12_000_000),
       fileName: z.string().max(120).default(""),
     }),
@@ -217,7 +218,7 @@ export const mediaActions = {
   }),
   clearImage: defineAction({
     description: "移除卡片上的参考图（不删其他卡片共用的图片）。",
-    request: z.object({ nodeId: z.number().int() }),
+    request: z.object({ nodeId: idSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const node = await getNodeRow(ctx, args.nodeId);

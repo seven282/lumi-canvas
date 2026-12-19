@@ -115,7 +115,7 @@ const RATCHETS = [
   ["client/src/lib/ui-docs.ts", 100],
   // v1.2.8 splits + domain modules stay split; caps tightened.
   ["client/src/components/panels/GenerateDialogs.tsx", 660],
-  ["client/src/components/panels/AssetPanels.tsx", 1000],
+  ["client/src/components/panels/AssetPanels.tsx", 830], // v1.2.9 BookmarkMenu split
   ["client/src/components/panels/TimelinePanel.tsx", 620],
   ["client/src/components/panels/StoryProjectDialog.tsx", 130],
   ["client/src/components/panels/GenerateFavorites.tsx", 160],
@@ -128,6 +128,24 @@ const RATCHETS = [
   ["client/src/lib/ui-safe-area.ts", 100],
   ["client/src/lib/emotion-curve.ts", 120],
   ["client/src/lib/export-naming.ts", 60],
+  // v1.2.9 splits + domain modules stay split.
+  ["client/src/components/panels/BookmarkMenu.tsx", 205],
+  ["client/src/components/panels/AssetHealth.tsx", 175],
+  ["client/src/components/panels/PromptScore.tsx", 45],
+  ["client/src/components/panels/UiStateMatrix.tsx", 75],
+  ["client/src/components/panels/TimelineDialogue.tsx", 135],
+  ["client/src/components/chrome/PresentationBar.tsx", 95],
+  ["client/src/lib/card-status.ts", 95],
+  ["client/src/lib/presentation.ts", 70],
+  ["client/src/lib/prompt-score.ts", 125],
+  ["client/src/lib/gen-size.ts", 60],
+  ["client/src/lib/project-health.ts", 140],
+  ["client/src/lib/ui-state-matrix.ts", 170],
+  ["client/src/lib/dialogue-stats.ts", 90],
+  ["client/src/lib/shot-list-print.ts", 95],
+  ["server/src/validation.ts", 60],
+  ["client/src/components/panels/GenerateReference.tsx", 45],
+  ["client/src/components/panels/UiPreflight.tsx", 45],
 ];
 const DIR_CAPS = [
   ["client/src/components/", 1450],

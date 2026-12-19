@@ -4,6 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { desc, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { touchBoard, okResponse, fullNodeSchema, fullEdgeSchema, type BoardPayload, logActivity, recordOps, trashOut, activityOut, purgeTrashInternal } from "../shared";
+import { idSchema, optionalIdSchema, labelSchema } from "../validation";
 
 export const opsActions = {
   listTrash: defineAction({
@@ -32,7 +33,7 @@ export const opsActions = {
   restoreTrash: defineAction({
     description:
       "从回收站恢复卡片或整个项目：图片与连线一起回来，卡片回到原项目（原项目不在了就新建一个）。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: z.object({
       boardId: z.number(),
       nodeCount: z.number(),
@@ -177,7 +178,7 @@ export const opsActions = {
   }),
   purgeTrash: defineAction({
     description: "彻底删除回收站里的一项，图片一并清理，无法再恢复。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const [item] = await ctx
@@ -220,7 +221,7 @@ export const opsActions = {
   listActivity: defineAction({
     description: "列出操作记录（谁改了什么），可只看当前项目或全部，新到旧。",
     request: z.object({
-      boardId: z.number().int().nullable().default(null),
+      boardId: optionalIdSchema,
     }),
     response: z.object({ entries: z.array(activityOut) }),
     async handler(ctx, args) {
@@ -260,8 +261,8 @@ export const opsActions = {
     description:
       "把客户端发生的操作（导出、自动备份、批量生成等）记入操作记录。",
     request: z.object({
-      boardId: z.number().int().nullable().default(null),
-      action: z.string().trim().min(1).max(40),
+      boardId: optionalIdSchema,
+      action: labelSchema,
       detail: z.string().trim().max(200).default(""),
     }),
     response: okResponse,
@@ -272,7 +273,7 @@ export const opsActions = {
   }),
   getSyncStatus: defineAction({
     description: "查询项目同步状态：服务端更新时间、卡片数，供客户端显示已同步/冲突提示。",
-    request: z.object({ boardId: z.number().int() }),
+    request: z.object({ boardId: idSchema }),
     response: z.object({
       boardId: z.number(),
       updatedAt: z.string(),
@@ -297,10 +298,10 @@ export const opsActions = {
     description: "客户端上报一条错误/慢操作记录到运行状态日志（不含卡片内容）。",
     request: z.object({
       kind: z.enum(["error", "slow"]),
-      action: z.string().trim().min(1).max(40),
+      action: labelSchema,
       message: z.string().max(200).default(""),
       durationMs: z.number().min(0).max(600_000).default(0),
-      boardId: z.number().int().nullable().default(null),
+      boardId: optionalIdSchema,
     }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {

@@ -5,6 +5,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { coordSchema, dataInSchema, zOrderSchema } from "../core";
 import { kindSchema, nodeOut, boardOut, nodeToOut, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity } from "../shared";
+import { idSchema, boardNameSchema, optionalBoardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
 
 export const boardActions = {
   getWorkspace: defineAction({
@@ -34,7 +35,7 @@ export const boardActions = {
   }),
   createBoard: defineAction({
     description: "新建一个项目画布。",
-    request: z.object({ name: z.string().trim().min(1).max(60) }),
+    request: z.object({ name: boardNameSchema }),
     response: z.object({ id: z.number() }),
     async handler(ctx, args) {
       const [row] = await ctx
@@ -50,7 +51,7 @@ export const boardActions = {
   }),
   renameBoard: defineAction({
     description: "给项目画布改名。",
-    request: z.object({ id: z.number().int(), name: z.string().trim().min(1).max(60) }),
+    request: z.object({ id: idSchema, name: boardNameSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       await ctx
@@ -65,7 +66,7 @@ export const boardActions = {
   }),
   deleteBoard: defineAction({
     description: "删除一个项目画布；整项目先进回收站，可恢复，彻底删除才清图片。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
@@ -103,7 +104,7 @@ export const boardActions = {
   }),
   getBoard: defineAction({
     description: "读取一个画布的全部卡片与连线。",
-    request: z.object({ boardId: z.number().int() }),
+    request: z.object({ boardId: idSchema }),
     response: z.object({
       nodes: z.array(nodeOut),
       edges: z.array(edgeOut),
@@ -135,7 +136,7 @@ export const boardActions = {
     description:
       "把画布恢复成一份完整状态（撤销/重做用，保留卡片 id 与图片）。",
     request: z.object({
-      boardId: z.number().int(),
+      boardId: idSchema,
       nodes: z.array(fullNodeSchema).max(500),
       edges: z.array(fullEdgeSchema).max(1000),
     }),
@@ -152,7 +153,7 @@ export const boardActions = {
   }),
   listSnapshots: defineAction({
     description: "列出一个项目的版本快照（自动/手动），新到旧。",
-    request: z.object({ boardId: z.number().int() }),
+    request: z.object({ boardId: idSchema }),
     response: z.object({ snapshots: z.array(snapshotOut) }),
     async handler(ctx, args) {
       const rows = await ctx
@@ -168,7 +169,7 @@ export const boardActions = {
   getSnapshotPreview: defineAction({
     description:
       "读取某个版本快照的预览（卡片清单、缩略图、内容哈希），用于恢复前与当前画布或另一版本对比，不改变画布。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: z.object({
       snapshot: snapshotOut,
       nodes: z.array(z.object({
@@ -220,8 +221,8 @@ export const boardActions = {
     description:
       "给当前画布存一个版本快照；自动快照会去重并按间隔节流。",
     request: z.object({
-      boardId: z.number().int(),
-      name: z.string().trim().max(60).default(""),
+      boardId: idSchema,
+      name: optionalBoardNameSchema,
       kind: z.enum(["auto", "manual"]).default("manual"),
       minIntervalMinutes: z.number().min(0).max(1440).default(0),
     }),
@@ -247,7 +248,7 @@ export const boardActions = {
   restoreSnapshot: defineAction({
     description:
       "把画布恢复到某个版本快照；恢复前会自动备份当前状态。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: z.object({ nodeCount: z.number(), edgeCount: z.number() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
@@ -292,7 +293,7 @@ export const boardActions = {
   }),
   deleteSnapshot: defineAction({
     description: "删除一个版本快照。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
@@ -307,17 +308,17 @@ export const boardActions = {
     description:
       "导入导出的项目 JSON，新建一个项目画布并恢复卡片与连线（图片不随 JSON 导入，需按资产包重新上传）。",
     request: z.object({
-      name: z.string().trim().min(1).max(60),
+      name: boardNameSchema,
       nodes: z
         .array(
           z.object({
-            id: z.number().int(),
+            id: idSchema,
             kind: kindSchema,
-            title: z.string().max(80),
+            title: titleSchema,
             x: coordSchema,
             y: coordSchema,
-            w: z.number().min(40).max(3000),
-            h: z.number().min(24).max(3000),
+            w: cardWidthSchema,
+            h: cardHeightSchema,
             z: zOrderSchema,
             color: z.string().max(20),
             data: dataInSchema,
@@ -327,8 +328,8 @@ export const boardActions = {
       edges: z
         .array(
           z.object({
-            fromId: z.number().int(),
-            toId: z.number().int(),
+            fromId: idSchema,
+            toId: idSchema,
             label: z.string().max(60).default(""),
           }),
         )

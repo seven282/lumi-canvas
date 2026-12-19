@@ -5,6 +5,7 @@ import { desc, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { coordSchema, parseData, stripCardLockJson } from "../core";
 import { kindSchema, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, logActivity } from "../shared";
+import { idSchema, boardNameSchema, optionalBoardNameSchema } from "../validation";
 
 export const libraryActions = {
   listTemplates: defineAction({
@@ -50,8 +51,8 @@ export const libraryActions = {
   saveTemplate: defineAction({
     description: "把一张卡存为模板，之后在任何项目里一键复用（含图片引用）。",
     request: z.object({
-      nodeId: z.number().int(),
-      name: z.string().trim().max(60).default(""),
+      nodeId: idSchema,
+      name: optionalBoardNameSchema,
     }),
     response: z.object({ id: z.number() }),
     async handler(ctx, args) {
@@ -80,8 +81,8 @@ export const libraryActions = {
   applyTemplate: defineAction({
     description: "把卡片模板放到当前画布上成一张新卡。",
     request: z.object({
-      templateId: z.number().int(),
-      boardId: z.number().int(),
+      templateId: idSchema,
+      boardId: idSchema,
       x: coordSchema,
       y: coordSchema,
     }),
@@ -127,7 +128,7 @@ export const libraryActions = {
   }),
   deleteTemplate: defineAction({
     description: "删除一个卡片模板（已放上画布的卡不受影响）。",
-    request: z.object({ id: z.number().int() }),
+    request: z.object({ id: idSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
@@ -143,7 +144,7 @@ export const libraryActions = {
       "用项目模板新建项目：短剧项目 / IP 表情包 / 人物 IP，预置卡片结构与连线。",
     request: z.object({
       template: z.enum(["short-drama", "sticker-pack", "character-ip"]),
-      name: z.string().trim().min(1).max(60),
+      name: boardNameSchema,
     }),
     response: z.object({ id: z.number(), nodeCount: z.number() }),
     async handler(ctx, args) {
@@ -343,8 +344,8 @@ export const libraryActions = {
     description:
       "把资产库里的一张卡复制到当前画布（图片引用同一份），原项目里的卡不受影响。",
     request: z.object({
-      sourceNodeId: z.number().int(),
-      boardId: z.number().int(),
+      sourceNodeId: idSchema,
+      boardId: idSchema,
       x: coordSchema,
       y: coordSchema,
     }),
