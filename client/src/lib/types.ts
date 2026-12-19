@@ -67,3 +67,12 @@ export const EMPTY_SNAP_GUIDES: SnapGuides = {
   atY: 0,
   measures: [],
 };
+
+/** One duplicate-image group with its classification （重复检测
+ *  升级， v1.2.4): why these cards grouped and how alike they are. */
+export interface DuplicateGroup {
+  nodes: CanvasNode[];
+  kind: "same-file" | "same-picture" | "near";
+  similarity: number;
+  label: string;
+}

@@ -2,6 +2,8 @@
 // sandboxed iframe on phones, where touching localStorage can throw
 // a SecurityError — remembering is a nicety, never a render blocker.
 import { clamp, rememberedGap } from "./core";
+import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "./constants";
+export { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W };
 import { parsePromptHistory, pushPromptHistory } from "./prompt-history";
 import {
   parseLockedGuides,
@@ -33,9 +35,6 @@ export function writeSavedBoardId(id: number): void {
 }
 
 /** Docked inspector width: drag-resizable, remembered per device. */
-export const INSPECTOR_MIN_W = 260;
-export const INSPECTOR_MAX_W = 480;
-export const INSPECTOR_DEFAULT_W = 320;
 
 export function readSavedInspectorWidth(): number {
   try {

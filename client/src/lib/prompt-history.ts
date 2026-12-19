@@ -7,8 +7,9 @@
 // (the same field the inspector, prompt pack, ComfyUI workflow
 // and video prompts already read).
 
-export const PROMPT_HISTORY_CAP = 12;
 
+import { PROMPT_HISTORY_CAP } from "./constants";
+export { PROMPT_HISTORY_CAP };
 /** Most-recent-first, de-duplicated (case-insensitive), capped.
  *  Blank instructions are never recorded. */
 export function pushPromptHistory(

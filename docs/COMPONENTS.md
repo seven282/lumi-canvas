@@ -230,3 +230,18 @@ typecheck 全过才升版本同步仓库。
 共享类型集中在 `lib/types.ts`（CanvasNode / Viewport /
 SnapGuides / BatchDialogMode / GenOrientation 等），组件与
 hooks 不再内联重复声明同一形状。
+
+## 常量集中与继续拆分（v1.2.4）
+
+- 上限/阈值常量统一定义在 `lib/constants.ts`（预设/历史/
+  参考线/图层/缓存等 cap、Inspector 宽度、重复检测距离），
+  原模块转发导出，现有导入不变；新常量先进 constants。
+- `UiDesign.tsx` 1165→993 行：AI 生成对话框与原型预览拆到
+  `UiGenerate.tsx`；`Inspector.tsx` 570→513 行：字段行拆到
+  `inspector/FieldRow.tsx`。lib 不再反向依赖组件
+  （parseDesign 等直指 `lib/ui-design`）。
+- 新功能纯逻辑各归其位：`lib/minimap.ts`（小地图几何）、
+  `lib/style-presets.ts`（风格库/批量变体）、
+  `lib/asset-compare.ts`（重复分类/版本对比）、
+  `lib/ui-glyphs.ts`（图标库/间距标尺）、
+  `lib/video-rhythm.ts`（节奏分析/导出预检）。

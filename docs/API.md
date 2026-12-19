@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 60 个 action，按域拆分：
+共 61 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -73,6 +73,7 @@
 | `insertFromLibrary` | 把资产库里的一张卡复制到当前画布（图片引用同一份），原项目里的卡不受影响。 |
 | `listBookmarks` | 列出这个项目保存的书签视角（常用区域一键跳回）。 |
 | `createBookmark` | 把当前画布视角存为书签，之后一键跳回这块区域。 |
+| `renameBookmark` | 给已保存的书签视角改名（画布书签命名，v1.2.4）。 |
 | `deleteBookmark` | 删除一个书签视角。 |
 
 ## AI 助手（`server/src/actions/ai.ts`）

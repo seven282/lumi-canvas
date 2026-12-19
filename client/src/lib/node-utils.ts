@@ -7,7 +7,7 @@ import { CARD_COLORS } from "./tokens";
 import type { CanvasEdge, CanvasNode, Kind } from "./types";
 import { designSummary } from "./ui-design";
 import { hasCardImage } from "./core";
-import { parseDesign } from "../components/panels/UiDesign";
+import { parseDesign } from "./ui-design";
 
 export function colorOf(node: CanvasNode): string {
 return CARD_COLORS[node.color] ?? CARD_COLORS.orange ?? "#ff7a1a";

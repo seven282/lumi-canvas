@@ -3,6 +3,8 @@
 // wires it to window events and the reportOps action. Reports are
 // deduped and capped per session so a render loop cannot flood the
 // ops log, and messages are redacted before they leave the device.
+import { MAX_ERROR_REPORTS_PER_SESSION } from "./constants";
+export { MAX_ERROR_REPORTS_PER_SESSION };
 import { redactLogText, SLOW_OP_MS } from "./core";
 
 export interface ErrorReport {
@@ -12,7 +14,6 @@ export interface ErrorReport {
   durationMs: number;
 }
 
-export const MAX_ERROR_REPORTS_PER_SESSION = 5;
 
 /** Session-scoped reporter: same message once, hard cap overall. */
 export function createErrorReporter(
