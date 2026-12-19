@@ -3,9 +3,9 @@
 import { csvCell, parseDurationSeconds, stripLeadingTitle } from "./core";
 import { KIND_META } from "./kind-meta";
 import {
-  audioLabel, edgeDisplayLabel,
-  frameMembers, isFavorite, linkedOfKind, shotSeqLabel, slotFilledCount, SLOT_DEFS,
-  sortedShots, summaryLines, tagsOf, type LinkedCharacters,
+audioLabel, edgeDisplayLabel,
+frameMembers, isFavorite, linkedOfKind, shotSeqLabel, slotFilledCount, SLOT_DEFS,
+sortedShots, summaryLines, tagsOf, type LinkedCharacters,
 } from "./node-utils";
 import { adapterPack, characterPack, frameTitlesOf, shotVideoPrompt } from "./prompt-pack";
 import type { CanvasEdge, CanvasNode, Kind } from "./types";

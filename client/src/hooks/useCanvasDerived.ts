@@ -5,6 +5,7 @@ import { perfAssessment, hasCardImage } from "../lib/core";
 import { KIND_META } from "../lib/kind-meta";
 import { preloadDecoded } from "../lib/image-cache";
 import { edgeDisplayLabel, isHidden } from "../lib/node-utils";
+import { routeEdge } from "../lib/edge-routing";
 import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../lib/types";
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 
@@ -44,22 +45,19 @@ export function useCanvasDerived(props: {
     const a = nodeById.get(edge.fromId);
     const b = nodeById.get(edge.toId);
     if (!a || !b) return null;
-    const aCx = a.x + a.w / 2;
-    const bCx = b.x + b.w / 2;
-    const forward = bCx >= aCx;
-    const x1 = forward ? a.x + a.w : a.x;
-    const y1 = a.y + a.h / 2;
-    const x2 = forward ? b.x : b.x + b.w;
-    const y2 = b.y + b.h / 2;
-    const bend = Math.max(50, Math.abs(x2 - x1) / 2);
-    const dir = forward ? 1 : -1;
+    // 连线自动避让： detour around cards sitting between the ends
+    // so the line and its label stay in empty canvas.
+    const obstacles = nodes.filter(
+      (n) => n.id !== a.id && n.id !== b.id && !isHidden(n),
+    );
+    const routed = routeEdge(a, b, obstacles);
     return {
-      d: `M ${x1} ${y1} C ${x1 + bend * dir} ${y1}, ${x2 - bend * dir} ${y2}, ${x2} ${y2}`,
-      midX: (x1 + x2) / 2,
-      midY: (y1 + y2) / 2,
-      x2,
-      y2,
-      dir,
+      d: routed.d,
+      midX: routed.midX,
+      midY: routed.midY,
+      x2: routed.x2,
+      y2: routed.y2,
+      dir: routed.dir,
     };
   };
 

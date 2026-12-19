@@ -2,6 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { builtinStateOf, cardLayerOf, hasCardImage, shapeStyleOf } from "./core";
 import { roundRectPath, truncateToWidth, wrapToLines } from "./image-canvas";
+import { routeEdge } from "./edge-routing";
 import { KIND_META } from "./kind-meta";
 import { colorOf, edgeDisplayLabel, summaryLines } from "./node-utils";
 import { drawOverlaysOnCanvas, fontFamily } from "./overlay-canvas";
@@ -79,16 +80,27 @@ export async function renderCanvasPng(
     const a = byId.get(edge.fromId);
     const b = byId.get(edge.toId);
     if (!a || !b) continue;
-    const forward = b.x + b.w / 2 >= a.x + a.w / 2;
-    const x1 = ox + (forward ? a.x + a.w : a.x);
-    const y1 = oy + a.y + a.h / 2;
-    const x2 = ox + (forward ? b.x : b.x + b.w);
-    const y2 = oy + b.y + b.h / 2;
-    const bend = Math.max(50, Math.abs(x2 - x1) / 2);
-    const dir = forward ? 1 : -1;
+    // Same obstacle avoidance as the live canvas （连线自动避让）.
+    const routed = routeEdge(
+      a,
+      b,
+      nodes.filter((n) => n.id !== a.id && n.id !== b.id),
+    );
+    const x2 = ox + routed.x2;
+    const y2 = oy + routed.y2;
+    const dir = routed.dir;
     ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.bezierCurveTo(x1 + bend * dir, y1, x2 - bend * dir, y2, x2, y2);
+    for (const curve of routed.curves) {
+      ctx.moveTo(ox + curve.x1, oy + curve.y1);
+      ctx.bezierCurveTo(
+        ox + curve.c1x,
+        oy + curve.c1y,
+        ox + curve.c2x,
+        oy + curve.c2y,
+        ox + curve.x2,
+        oy + curve.y2,
+      );
+    }
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(x2, y2);
@@ -100,8 +112,8 @@ export async function renderCanvasPng(
     if (label) {
       ctx.font = `11px ${fontFamily}`;
       const tw = ctx.measureText(label).width;
-      const mx = (x1 + x2) / 2;
-      const my = (y1 + y2) / 2;
+      const mx = ox + routed.midX;
+      const my = oy + routed.midY;
       roundRectPath(ctx, mx - tw / 2 - 7, my - 10, tw + 14, 20, 10);
       ctx.fillStyle = surface;
       ctx.fill();
