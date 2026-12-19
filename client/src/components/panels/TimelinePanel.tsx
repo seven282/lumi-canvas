@@ -13,6 +13,7 @@ import { KEYFRAME_EASINGS, KEYFRAME_STOPS, TRANSITION_PRESETS, keyframeEasingOf,
 import { AssetsHeader } from "./BoardMenu";
 import { analyzeShotRhythm } from "../../lib/video-rhythm";
 import { suggestMusic } from "../../lib/music-suggest";
+import { EmotionCurve, ExportNamingPicker } from "./TimelineInsights";
 import { useQuery } from "@tanstack/react-query";
 import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Film, Fingerprint, Pause, Play, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -46,6 +47,8 @@ export function TimelinePanel(props: {
   onExportEditList: () => void;
   onExportStoryboardBatch: () => void;
   onApplyMusic: (targets: CanvasNode[], soundLine: string) => void;
+  boardName: string;
+  showNotice: (t: string) => void;
   onAddShot: () => void;
   onClose: () => void;
 }) {
@@ -152,6 +155,10 @@ export function TimelinePanel(props: {
           </div>
         );
       })()}
+      <EmotionCurve shots={props.shots} selectedId={props.selectedId} onSelect={props.onSelect} />
+      {props.shots.length > 0 && (
+        <ExportNamingPicker boardName={props.boardName} showNotice={props.showNotice} />
+      )}
       {props.shots.length === 0 ? (
         <p className="px-3.5 pb-3.5 pt-1 text-sm text-[var(--dim)]">
           还没有镜头卡。建镜头卡后会按镜号排成视频/字幕/音频三轨，可拖动调序、预览播放。

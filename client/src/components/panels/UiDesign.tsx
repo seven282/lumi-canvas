@@ -18,6 +18,7 @@ import { iconGroups, measureGaps, snapToStep } from "../../lib/ui-glyphs";
 import { UiElementView } from "./UiPreview";
 import { UiChecklistPanel } from "./UiChecklist";
 import { UiExportTab } from "./UiExportTab";
+import { UiSafeAreaControls, UiSafeAreaOverlay } from "./UiSafeArea";
 import { UI_GRID_PRESETS, gridColumns, gridPresetOf, offGridCount, snapDesignToGrid } from "../../lib/ui-grid";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -66,6 +67,8 @@ export function UiDesignEditor(props: {
   // Dark-mode preview （暗色模式预览）: render-only theme swap.
   const [previewDark, setPreviewDark] = useState(false);
   const [gridKey, setGridKey] = useState("off");
+  const [showSafeArea, setShowSafeArea] = useState(false);
+  const [showTouchCheck, setShowTouchCheck] = useState(false);
   const gridSpec = gridPresetOf(gridKey);
   const previewDesign = previewDark ? darkPreviewDesign(design) : design;
   const [saveState, setSaveState] = useState<"saved" | "pending" | "saving" | "error">("saved");
@@ -921,6 +924,7 @@ export function UiDesignEditor(props: {
             </button>
           </>
         )}
+        <UiSafeAreaControls design={design} showSafeArea={showSafeArea} onToggleSafeArea={() => setShowSafeArea((v) => !v)} showTouchCheck={showTouchCheck} onToggleTouchCheck={() => setShowTouchCheck((v) => !v)} />
         {breakpoint?.width != null && (
           <>
             <span role="status" className={`text-xs ${overflowCount > 0 ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}>
@@ -1011,6 +1015,7 @@ export function UiDesignEditor(props: {
                   ))}
                 </div>
               )}
+              <UiSafeAreaOverlay design={design} previewW={previewW} showSafeArea={showSafeArea} showTouchCheck={showTouchCheck} />
               {design.elements.length === 0 && (
                 <div className="flex h-full items-center justify-center p-8 text-center text-sm" style={{ color: previewDesign.theme.muted }}>
                   空画板：从组件库插入模块，或在 AI 页一句话生成。
