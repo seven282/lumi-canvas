@@ -1,0 +1,42 @@
+// UI design export tab （导出页签， v1.2.7 split from UiDesign):
+// HTML / React / tokens / design.json / component docs, one list.
+import { Download } from "lucide-react";
+import { designSummary, toSkillDesignJson, type UiDesign } from "../../lib/ui-design";
+import { exportHtml, exportReact, exportTokens } from "../../lib/ui-design-export";
+import { buildComponentDocs } from "../../lib/ui-docs";
+
+export function UiExportTab(props: {
+  design: UiDesign;
+  downloadText: (filename: string, text: string, mime?: string) => void;
+}) {
+  const { design, downloadText } = props;
+  const items: [string, string, () => void][] = [
+    ["导出 HTML", "语义化标签 + CSS 变量，双击预览、可直接改", () => downloadText(`${design.name || "ui-design"}.html`, exportHtml(design), "text/html")],
+    ["导出 React + Tailwind", "独立组件 + 变量令牌，接入项目继续开发", () => downloadText(`${design.name || "UiDesign"}.tsx`, exportReact(design))],
+    ["导出设计令牌 CSS", ":root 变量，并入全局样式", () => downloadText("tokens.css", exportTokens(design), "text/css")],
+    ["导出 design.json", "ui-designer 格式，可被 Agent 读写", () => downloadText("design.json", toSkillDesignJson(design), "application/json")],
+    ["导出组件文档", "Markdown 交接文档：令牌、字阶、组件清单与注释", () => downloadText(`${design.name || "ui-design"}-组件文档.md`, buildComponentDocs(design), "text/markdown")],
+  ];
+  return (
+    <div className="flex flex-col gap-2 pt-1">
+      {items.map(([label, hint, run]) => (
+        <button
+          key={label}
+          type="button"
+          aria-label={label}
+          className="flex items-center gap-2.5 rounded-[14px] bg-[var(--surface-2)] px-3.5 py-3 text-left hover:bg-[var(--accent-soft)]"
+          onClick={run}
+        >
+          <Download size={17} className="shrink-0 text-[var(--accent)]" />
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">{label}</span>
+            <span className="block text-xs text-[var(--dim)]">{hint}</span>
+          </span>
+        </button>
+      ))}
+      <p className="pt-1 text-[13px] leading-relaxed text-[var(--dim)]">
+        {designSummary(design)}。交互状态（hover/加载/空态）建议多建几张画板分别表达。
+      </p>
+    </div>
+  );
+}

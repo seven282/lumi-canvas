@@ -2,21 +2,23 @@
 // Figma-style editor dialog (component library / layer tree /
 // inspector / theme tokens / AI generate-revise-critique / export).
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ArrowDown, ArrowUp, Copy, Download, Eye, EyeOff, LayoutDashboard, Lock, LockOpen, Sparkles, Trash2, Wand2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, LayoutDashboard, Lock, LockOpen, Sparkles, Trash2, Wand2, X } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
 import { Chip, ChipRow, Spinner } from "../ui";
 import { activeVariantKey, applyVariantToSameType, breakpointOverflow, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
-import { addStateVariants, designSummary, FRAME_PRESETS, insertComponent, IOS_TYPE_SCALE, makeElement, parseDesign, serializeDesign, THEME_PRESETS, UI_ELEMENT_STATES, UI_STATE_LABELS, toSkillDesignJson, UI_COMPONENTS, UI_ELEMENT_TYPES, type UiDesign, type UiElement, type UiElementType } from "../../lib/ui-design";
-import { exportHtml, exportReact, exportTokens } from "../../lib/ui-design-export";
+import { addStateVariants, designSummary, FRAME_PRESETS, insertComponent, IOS_TYPE_SCALE, makeElement, parseDesign, serializeDesign, THEME_PRESETS, UI_ELEMENT_STATES, UI_STATE_LABELS, UI_COMPONENTS, UI_ELEMENT_TYPES, type UiDesign, type UiElement, type UiElementType } from "../../lib/ui-design";
+import { exportHtml, exportTokens } from "../../lib/ui-design-export";
 import { applyFindingFix, contrastReport, critiqueDesign, type UiFinding } from "../../lib/ui-critique";
 import { darkPreviewDesign, isDarkDesign } from "../../lib/ui-font";
 import { iconGroups, measureGaps, snapToStep } from "../../lib/ui-glyphs";
 
 import { UiElementView } from "./UiPreview";
 import { UiChecklistPanel } from "./UiChecklist";
+import { UiExportTab } from "./UiExportTab";
+import { UI_GRID_PRESETS, gridColumns, gridPresetOf, offGridCount, snapDesignToGrid } from "../../lib/ui-grid";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -63,6 +65,8 @@ export function UiDesignEditor(props: {
   const [breakpointKey, setBreakpointKey] = useState("frame");
   // Dark-mode preview （暗色模式预览）: render-only theme swap.
   const [previewDark, setPreviewDark] = useState(false);
+  const [gridKey, setGridKey] = useState("off");
+  const gridSpec = gridPresetOf(gridKey);
   const previewDesign = previewDark ? darkPreviewDesign(design) : design;
   const [saveState, setSaveState] = useState<"saved" | "pending" | "saving" | "error">("saved");
   const [aiText, setAiText] = useState("");
@@ -826,25 +830,7 @@ export function UiDesignEditor(props: {
           <UiChecklistPanel design={design} readOnly={props.readOnly} onChange={commit} />
         )}
         {rightTab === "export" && (
-          <div className="flex flex-col gap-2 pt-1">
-            {([
-              ["导出 HTML", "语义化标签 + CSS 变量，双击预览、可直接改", () => downloadText(`${design.name || "ui-design"}.html`, exportHtml(design), "text/html")],
-              ["导出 React + Tailwind", "独立组件 + 变量令牌，接入项目继续开发", () => downloadText(`${design.name || "UiDesign"}.tsx`, exportReact(design))],
-              ["导出设计令牌 CSS", ":root 变量，并入全局样式", () => downloadText("tokens.css", exportTokens(design), "text/css")],
-              ["导出 design.json", "ui-designer 格式，可被 Agent 读写", () => downloadText("design.json", toSkillDesignJson(design), "application/json")],
-            ] as const).map(([label, hint, run]) => (
-              <button key={label} type="button" aria-label={label}
-                className="flex items-center gap-2.5 rounded-[14px] bg-[var(--surface-2)] px-3.5 py-3 text-left hover:bg-[var(--accent-soft)]"
-                onClick={run}>
-                <Download size={17} className="shrink-0 text-[var(--accent)]" />
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{label}</span>
-                  <span className="block text-xs text-[var(--dim)]">{hint}</span>
-                </span>
-              </button>
-            ))}
-            <p className="pt-1 text-[13px] leading-relaxed text-[var(--dim)]">{designSummary(design)}。交互状态（hover/加载/空态）建议多建几张画板分别表达。</p>
-          </div>
+          <UiExportTab design={design} downloadText={downloadText} />
         )}
       </div>
     </div>
@@ -903,6 +889,37 @@ export function UiDesignEditor(props: {
         />
         {previewDark && (
           <span role="status" className="text-xs text-[var(--dim)]">暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来</span>
+        )}
+        <span className="ml-1 text-[11px] font-medium text-[var(--dim)]">栅格</span>
+        {UI_GRID_PRESETS.map((preset) => (
+          <Chip
+            key={preset.key}
+            label={preset.label}
+            ariaLabel={`栅格系统：${preset.label}`}
+            pressed={gridKey === preset.key}
+            onClick={() => setGridKey(preset.key)}
+          />
+        ))}
+        {gridSpec.columns > 0 && (
+          <>
+            <span role="status" className="text-xs text-[var(--dim)]">
+              {offGridCount(design, gridSpec) > 0
+                ? `${offGridCount(design, gridSpec)} 个元素未对齐栅格`
+                : "全部元素已对齐栅格"}
+            </span>
+            <button
+              type="button"
+              aria-label="把全部元素吸附到栅格"
+              disabled={props.readOnly}
+              className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium disabled:opacity-40"
+              onClick={() => {
+                commit(snapDesignToGrid(design, gridSpec));
+                props.showNotice(`已吸附到 ${gridSpec.columns} 列栅格（锁定/隐藏元素不动）`);
+              }}
+            >
+              吸附到栅格
+            </button>
+          </>
         )}
         {breakpoint?.width != null && (
           <>
@@ -983,6 +1000,17 @@ export function UiDesignEditor(props: {
                   </div>
                 </div>
               ))}
+              {gridSpec.columns > 0 && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                  {gridColumns(previewW, gridSpec).map((col, i) => (
+                    <div
+                      key={i}
+                      className="absolute top-0 h-full bg-[var(--accent)] opacity-10 outline outline-1 outline-[var(--accent)]"
+                      style={{ left: col.x, width: col.w }}
+                    />
+                  ))}
+                </div>
+              )}
               {design.elements.length === 0 && (
                 <div className="flex h-full items-center justify-center p-8 text-center text-sm" style={{ color: previewDesign.theme.muted }}>
                   空画板：从组件库插入模块，或在 AI 页一句话生成。
