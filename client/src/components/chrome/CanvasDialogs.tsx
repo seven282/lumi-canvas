@@ -331,7 +331,7 @@ export function CanvasDialogs(props: {
             readOnly={readOnly}
             flowTargets={nodes
               .filter((n) => n.kind === "ui" && n.id !== uiEditorId)
-              .map((n) => ({ nodeId: n.id, title: n.title || "UI 画板" }))}
+              .map((n) => ({ nodeId: n.id, title: n.title || "UI 画板", design: parseDesign(n.data.uiDesign ?? "") }))}
             onSave={async (design) => {
               const node = nodeById.get(uiEditorId);
               if (!node) return;

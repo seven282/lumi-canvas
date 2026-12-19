@@ -25,12 +25,16 @@ import { CanvasBanners } from "./components/chrome/CanvasBanners";
 import { SearchNavCapsule } from "./components/chrome/SearchNavCapsule";
 import { AiChatCapsule } from "./components/chrome/AiChatCapsule";
 import { PresentationBar } from "./components/chrome/PresentationBar";
-import { KanbanBoard } from "./components/chrome/KanbanBoard";
+import { BoardDialogs, type BoardView } from "./components/chrome/BoardDialogs";
+import { cardReminders, reminderSnoozed } from "./lib/card-calendar";
+import { todayKey } from "./lib/card-due";
 import { backupReminder, backupSnoozeUntil } from "./lib/backup-reminder";
 import {
   readBackupReminderDays,
   readBackupSnoozeUntil,
+  readCardReminderSnooze,
   writeBackupSnoozeUntil,
+  writeCardReminderSnooze,
 } from "./lib/prefs";
 import { useState } from "react";
 import { MultiSelectBar } from "./components/chrome/MultiSelectBar";
@@ -276,8 +280,9 @@ export function App() {
       nodes, selectedId, presentIndex, setPresenting, setPresentIndex,
       setSelectedId, focusNode, closeMenus, closePanels, showNotice,
     });
-  // Kanban board （看板视图， v1.3.0) + backup reminder banner state.
-  const [showKanban, setShowKanban] = useState(false);
+  // Board views （看板 v1.3.0 / 日历 v1.3.1) + reminder banners.
+  const [boardView, setBoardView] = useState<BoardView>(null);
+  const [watermarkTargets, setWatermarkTargets] = useState<typeof nodes | null>(null);
   const [, setBackupTick] = useState(0);
   const backupState = backupReminder({
     intervalDays: readBackupReminderDays(),
@@ -286,6 +291,11 @@ export function App() {
     autoEnabled: autoBackup.enabled,
     now: Date.now(),
   });
+  const cardReminder = cardReminders(nodes);
+  const cardReminderLabel =
+    cardReminder.label && !reminderSnoozed(readCardReminderSnooze())
+      ? cardReminder.label
+      : null;
   return (
     <div
       data-app-mounted="true"
@@ -416,7 +426,7 @@ export function App() {
               deleteSelection={deleteSelection} duplicateSelection={duplicateSelection} exportAnimatedZip={exportAnimatedZip} groupSelection={groupSelection} ungroupSelection={ungroupSelection} exportTransparentZip={exportTransparentZip} readOnly={readOnly}
               runBatchGenerate={runBatchGenerate} runBatchVariants={runBatchVariants} runBatchOutpaint={runBatchOutpaint} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
               setShowBatchAlign={setShowBatchAlign} setShowBatchMore={setShowBatchMore} showBatchAlign={showBatchAlign} showBatchMore={showBatchMore} stackSelection={stackSelection} toggleFavorite={toggleFavorite}
-              toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} setCardStatus={setCardStatus} setGenSize={setGenSize} viewport={viewport}
+              toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} setCardStatus={setCardStatus} setGenSize={setGenSize} viewport={viewport} onBatchWatermark={setWatermarkTargets}
             />
           </div>
 
@@ -439,7 +449,7 @@ export function App() {
         offlineQueue={offlineQueue} openError={openError} openPngExport={openPngExport} pastRef={pastRef} perfNow={perfNow}
         readOnly={readOnly} readOnlyManual={readOnlyManual} redo={redo} runBatchGenerate={runBatchGenerate} selectedUiFrame={selectedUiFrame}
         setBoardId={setBoardId} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel} setGuideStep={setGuideStep}
-        setReadOnly={setReadOnly} onStartPresentation={startPresentation} onOpenKanban={() => setShowKanban(true)} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
+        setReadOnly={setReadOnly} onStartPresentation={startPresentation} onOpenKanban={() => setBoardView("kanban")} onOpenCalendar={() => setBoardView("calendar")} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
         setShowExportMenu={setShowExportMenu} setShowExportMore={setShowExportMore} setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory}
         setShowLayers={setShowLayers} setShowSearch={setShowSearch} setShowStory={setShowStory} setShowTidyMenu={setShowTidyMenu} setShowTimeline={setShowTimeline}
         setShowTopMore={setShowTopMore} setTheme={setTheme} showAssets={showAssets} showBoards={showBoards} showExportMenu={showExportMenu}
@@ -456,6 +466,13 @@ export function App() {
             writeBackupSnoozeUntil(backupSnoozeUntil(Date.now()));
             setBackupTick((t) => t + 1);
             showNotice("明天再提醒备份");
+          }}
+          cardReminderLabel={cardReminderLabel}
+          onOpenCalendar={() => setBoardView("calendar")}
+          onDismissCardReminder={() => {
+            writeCardReminderSnooze(todayKey());
+            setBackupTick((t) => t + 1);
+            showNotice("明天再提醒卡片截止");
           }}
         />
         <LeftRail
@@ -538,19 +555,16 @@ export function App() {
           setTheme={setTheme} showGuide={showGuide} showMinimap={showMinimap} showNotice={showNotice} showSearch={showSearch}
           showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} canvasBg={canvasBg} setCanvasBg={setCanvasBg} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode}
         />
-        {showKanban && (
-          <KanbanBoard
-            nodes={nodes}
-            readOnly={readOnly}
-            onClose={() => setShowKanban(false)}
-            onLocate={(node) => {
-              setShowKanban(false);
-              focusNode(node);
-            }}
-            onSetStatus={(node, status) => setCardStatus([node], status)}
-            onSetDue={(node, due) => setCardDue([node], due)}
-          />
-        )}
+        <BoardDialogs
+          boardView={boardView} watermarkTargets={watermarkTargets} nodes={nodes}
+          readOnly={readOnly} boardName={activeBoard?.name ?? ""}
+          onCloseBoardView={() => setBoardView(null)}
+          onCloseWatermark={() => setWatermarkTargets(null)}
+          onLocate={(node) => { setBoardView(null); focusNode(node); }}
+          onSetStatus={(node, status) => setCardStatus([node], status)}
+          onSetDue={(node, due) => setCardDue([node], due)}
+          showNotice={showNotice}
+        />
       </div>
       {presenting && (
         <PresentationBar
