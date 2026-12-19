@@ -1,6 +1,7 @@
 // Text-card styling: presets, colours, style <-> node.data mapping and
 // content-derived height measurement.
 import { clamp } from "./core";
+import { taskStats } from "./task-list";
 
 // ---- Text cards （文字编辑） ----------------------------------------
 // A text card is pure styled text on the canvas — no card chrome.
@@ -174,5 +175,8 @@ export function measureTextHeight(
       if (!rest) break;
     }
   }
+  // Task lists of 2+ render a done/total progress line under the
+  // items (v1.5.0) — reserve its height so it never clips.
+  if (taskStats(text).total >= 2) lines += 1;
   return Math.max(minH, Math.ceil(lines * lineH + TEXT_PAD_Y * 2));
 }

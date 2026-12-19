@@ -1,6 +1,18 @@
 /* Component specs for components/ui primitives: buttons, menus,
    dark bars, inputs, empty states, skeletons. */
 
+/* Radius scale utilities (v1.4.9): r-sm/md/lg/xl bind the
+   --radius-* tokens so markup never hard-codes a px radius;
+   sm:r-xl etc. work like any Tailwind utility. */
+@utility r-sm { border-radius: var(--radius-sm); }
+@utility r-md { border-radius: var(--radius-md); }
+@utility r-lg { border-radius: var(--radius-lg); }
+@utility r-xl { border-radius: var(--radius-xl); }
+@utility r-t-xl {
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+}
+
 /* Dialog panel takes programmatic focus on open (v1.4.7); the
    panel itself never shows a ring, controls inside still do. */
 [role="dialog"]:focus {
