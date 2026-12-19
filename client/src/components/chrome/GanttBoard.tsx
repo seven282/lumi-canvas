@@ -3,7 +3,7 @@
 // marker, overdue colouring, and per-row dependency editing —
 // add a prerequisite card, see who blocks whom, cycles refused.
 // Opens only from 顶栏「更多 → 甘特图」.
-import { ChartGantt, Link2, X } from "lucide-react";
+import { ChartGantt, Diamond, Link2, X } from "lucide-react";
 import {
   depCandidates,
   depStateOf,
@@ -12,6 +12,12 @@ import {
   serializeDeps,
 } from "../../lib/card-deps";
 import { ganttModel, ganttRangeLabel, startOf } from "../../lib/card-gantt";
+import {
+  criticalPath,
+  isMilestone,
+  milestonePatch,
+  milestoneState,
+} from "../../lib/card-critical";
 import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import { KIND_META } from "../../lib/kind-meta";
@@ -28,6 +34,8 @@ export function GanttBoard(props: {
 }) {
   const today = todayKey();
   const model = ganttModel(props.nodes, today);
+  const critical = criticalPath(props.nodes);
+  const milestones = milestoneState(props.nodes, today);
   const titleOf = (node: CanvasNode) => node.title || KIND_META[node.kind].label;
   const dateInput = (node: CanvasNode, field: "start" | "due", value: string) => (
     <label className="flex items-center gap-1 text-[11px] text-[var(--dim)]">
@@ -56,7 +64,7 @@ export function GanttBoard(props: {
               甘特图
             </h2>
             <p className="mt-0.5 text-xs leading-relaxed text-[var(--dim)]">
-              {model.summary}。{depSummary(props.nodes)}。点卡名定位，日期和依赖直接改。
+              {model.summary}。{depSummary(props.nodes)}。{critical.summary}。{milestones.summary}。点卡名定位，日期和依赖直接改。
             </p>
           </div>
           <IconButton type="button" aria-label="关闭甘特图" onClick={props.onClose} variant="plain">
@@ -114,9 +122,20 @@ export function GanttBoard(props: {
                             {waiting.length} 张卡等它
                           </span>
                         )}
+                        {critical.ids.has(node.id) && (
+                          <span className="rounded-full bg-[#ff453a]/12 px-2 py-0.5 text-[11px] font-medium text-[#d70015]">
+                            关键路径
+                          </span>
+                        )}
+                        {isMilestone(node.data) && (
+                          <span className="flex items-center gap-0.5 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]">
+                            <Diamond size={10} aria-hidden="true" />
+                            里程碑{row.done ? " · 已达成" : row.overdue ? " · 已逾期" : ""}
+                          </span>
+                        )}
                       </div>
                       <div
-                        className="relative mt-1.5 h-4 rounded-full bg-[var(--surface-2)]"
+                        className={`relative mt-1.5 h-4 rounded-full bg-[var(--surface-2)] ${critical.ids.has(node.id) ? "ring-1 ring-[#ff453a]/60" : ""}`}
                         role="img"
                         aria-label={`${titleOf(node)} ${ganttRangeLabel(row)}，进度 ${Math.round(row.progress * 100)}%`}
                       >
@@ -142,6 +161,18 @@ export function GanttBoard(props: {
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                           {dateInput(node, "start", startOf(node.data))}
                           {dateInput(node, "due", dueOf(node.data))}
+                          <button
+                            type="button"
+                            aria-label={`${isMilestone(node.data) ? "取消" : "标记"} ${titleOf(node)} 为里程碑`}
+                            aria-pressed={isMilestone(node.data)}
+                            className={`flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium ${isMilestone(node.data) ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+                            onClick={() =>
+                              props.onSetData(node, milestonePatch(!isMilestone(node.data)))
+                            }
+                          >
+                            <Diamond size={11} aria-hidden="true" />
+                            里程碑
+                          </button>
                           <span className="flex flex-wrap items-center gap-1">
                             <Link2 size={12} className="shrink-0 text-[var(--dim)]" aria-hidden="true" />
                             {dep.deps.map((d) => (

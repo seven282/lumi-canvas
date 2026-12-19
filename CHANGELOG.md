@@ -3,6 +3,33 @@
 本项目遵循语义化版本。每次优化同步更新 `VERSION`、`package.json`、
 画布内 `APP_VERSION` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.3.3] - 2026-12-19
+
+### 审查优化（按审查方案执行）
+- 拆分：审查点名的四个最大文件全部拆到 800 行内——
+  `ImageEditor.tsx` 1389→769（状态与画布操作拆
+  `hooks/useImageEditor.ts`，抠图滑杆拆 `CutoutSlider.tsx`）、
+  `useExports.ts` 1041→596（文档导出拆 `useExportDocs.ts`、
+  UI 代码导出拆 `useExportCode.ts`）、`useBoardActions.ts`
+  1015→67（拆 `useBoardMutations/useBoardLayout/useBoardFocus`
+  三段）、`TopBar.tsx` 935→254（导出菜单/更多菜单各成文件）。
+  全部为原样搬移，行为不变，lint 行数棘轮同步收紧
+  （目录上限 components 1450→950、hooks 1100→980、
+  lib 1400→900）。
+- 包体积：实测 SDK 构建不开 code-splitting，动态 import 会被
+  内联，懒加载弹窗/编辑器压不了包——不做假懒加载。改为真
+  减重：移除已声明未使用的 `recharts`、`zod` 依赖声明
+  （依赖卫生检查由红转绿），预算门保持不涨。剩余大文件
+  （useCanvasPointer 958、UiDesign 927 等）列入下一轮拆分。
+- 入口去冗余审计：全站重复 aria-label 逐项核对——撤销/重做
+  是桌面 ZoomBar 与移动端「更多」菜单互补、版本历史/使用帮助
+  是入口与对话框本身、主体卡/UI 编辑器是上下文入口，均非
+  冗余，保留；本轮新功能不新增任何入口。
+- 功能（只加两项）：甘特图内关键路径（按排期天数算最长依赖
+  链，链上卡标「关键路径」红徽标+时间条红圈，标题行汇总
+  共几天）与里程碑（甘特每行标记/取消，菱形徽标显示
+  已达成/已逾期，标题行汇总达成数与下一个里程碑）。
+
 ## [1.3.2] - 2026-12-19
 
 ### 功能优化（按方案）
