@@ -8,8 +8,8 @@
 // and video prompts already read).
 
 
-import { PROMPT_HISTORY_CAP } from "./constants";
-export { PROMPT_HISTORY_CAP };
+import { PROMPT_FAVORITES_CAP, PROMPT_HISTORY_CAP } from "./constants";
+export { PROMPT_FAVORITES_CAP, PROMPT_HISTORY_CAP };
 /** Most-recent-first, de-duplicated (case-insensitive), capped.
  *  Blank instructions are never recorded. */
 export function pushPromptHistory(
@@ -78,4 +78,48 @@ export function toggleNegativeTerm(
     ? terms.filter((t) => t !== term)
     : [...terms, term];
   return [...new Set(next)].join(", ");
+}
+
+/** Prompt favourites （提示词收藏， v1.2.8): starred instructions
+ *  kept apart from history, so a good recipe is never pushed out
+ *  by newer generations. Same normalisation as history. */
+export function normalizePromptEntry(raw: string): string {
+  return raw.trim().replace(/\s+/g, " ").slice(0, 200);
+}
+
+export function isPromptFavorite(list: string[], raw: string): boolean {
+  const entry = normalizePromptEntry(raw).toLowerCase();
+  return entry.length > 0 && list.some((i) => i.toLowerCase() === entry);
+}
+
+export function togglePromptFavorite(list: string[], raw: string): string[] {
+  const entry = normalizePromptEntry(raw);
+  if (!entry) return list;
+  if (isPromptFavorite(list, entry)) {
+    return list.filter((i) => i.toLowerCase() !== entry.toLowerCase());
+  }
+  return [entry, ...list].slice(0, PROMPT_FAVORITES_CAP);
+}
+
+export function parsePromptFavorites(raw: string | null): string[] {
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    return parsed
+      .filter(
+        (item): item is string =>
+          typeof item === "string" && item.trim().length > 0,
+      )
+      .map((item) => normalizePromptEntry(item))
+      .filter((item) => {
+        const key = item.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, PROMPT_FAVORITES_CAP);
+  } catch {
+    return [];
+  }
 }

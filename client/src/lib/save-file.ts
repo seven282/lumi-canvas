@@ -1,6 +1,11 @@
 // Saving an export where the user chooses (system save dialog with
 // download fallback) plus export filename helpers.
 import { sanitizeFileBase } from "./core";
+import {
+  buildExportFileName,
+  exportNamingOf,
+  type ExportNamingKey,
+} from "./export-naming";
 
 // ---- Saving an export where the user chooses ----
 // Chromium (Chrome / Edge / the Windows desktop app) offers the
@@ -159,6 +164,28 @@ export function exportStamp(d = new Date()): string {
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
 }
 
-export function exportFileName(boardName: string, label: string, ext: string): string {
-  return `${sanitizeFileBase(boardName, "未命名项目")}-${label}-${exportStamp()}.${ext}`;
+/** The user's naming rule (v1.2.8), read at export time so a
+ *  change in the timeline applies to the very next export. */
+export function currentExportNaming(): ExportNamingKey {
+  try {
+    return exportNamingOf(window.localStorage.getItem("canvas-export-naming"));
+  } catch {
+    return exportNamingOf(null);
+  }
+}
+
+export function exportFileName(
+  boardName: string,
+  label: string,
+  ext: string,
+  rule: ExportNamingKey = currentExportNaming(),
+  stamp: string = exportStamp(),
+): string {
+  return buildExportFileName({
+    project: sanitizeFileBase(boardName, "未命名项目"),
+    label: sanitizeFileBase(label, "导出"),
+    ext,
+    stamp,
+    rule,
+  });
 }

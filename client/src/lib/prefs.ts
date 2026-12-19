@@ -288,3 +288,68 @@ export function writeGenStrength(strength: GenStrength): void {
     /* storage unavailable */
   }
 }
+
+/** Canvas background + prompt favourites + export naming
+ *  (v1.2.8): per-device, parsed defensively in their lib modules. */
+import { canvasBgOf } from "./canvas-appearance";
+import {
+parsePromptFavorites,
+togglePromptFavorite,
+} from "./prompt-history";
+import { exportNamingOf, type ExportNamingKey } from "./export-naming";
+
+const CANVAS_BG_KEY = "canvas-bg";
+const PROMPT_FAVORITES_KEY = "canvas-prompt-favorites";
+const EXPORT_NAMING_KEY = "canvas-export-naming";
+
+export function readCanvasBg(): string {
+  try {
+    return canvasBgOf(window.localStorage.getItem(CANVAS_BG_KEY)).key;
+  } catch {
+    return "default";
+  }
+}
+
+export function writeCanvasBg(key: string): void {
+  try {
+    window.localStorage.setItem(CANVAS_BG_KEY, canvasBgOf(key).key);
+  } catch {
+    /* storage unavailable; background just won't persist */
+  }
+}
+
+export function readPromptFavorites(): string[] {
+  try {
+    return parsePromptFavorites(
+      window.localStorage.getItem(PROMPT_FAVORITES_KEY),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function togglePromptFavoriteStored(instruction: string): string[] {
+  const next = togglePromptFavorite(readPromptFavorites(), instruction);
+  try {
+    window.localStorage.setItem(PROMPT_FAVORITES_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable; favourite just won't persist */
+  }
+  return next;
+}
+
+export function readExportNaming(): ExportNamingKey {
+  try {
+    return exportNamingOf(window.localStorage.getItem(EXPORT_NAMING_KEY));
+  } catch {
+    return exportNamingOf(null);
+  }
+}
+
+export function writeExportNaming(rule: ExportNamingKey): void {
+  try {
+    window.localStorage.setItem(EXPORT_NAMING_KEY, exportNamingOf(rule));
+  } catch {
+    /* storage unavailable */
+  }
+}

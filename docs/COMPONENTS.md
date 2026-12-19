@@ -279,3 +279,26 @@ hooks 不再内联重复声明同一形状。
 - 样式分层进护栏：`scripts/check-tokens.mjs` 校验
   index.css 导入顺序、tokens.css 无类选择器、base.css
   无 keyframes、motion.css 只动画合成器属性。
+
+## 弹窗再拆与 lib 按域归档（v1.2.8）
+
+- 一句话建项目弹窗从 `panels/GenerateDialogs.tsx`（750→644
+  行）拆 `panels/StoryProjectDialog.tsx`，原文件转发导出，
+  调用方导入不变。生成面板的提示词收藏/参数对比拆
+  `panels/GenerateFavorites.tsx`；资产标签云/智能清理拆
+  `panels/AssetInsights.tsx`；UI 安全区/触控检查拆
+  `panels/UiSafeArea.tsx`；时间线情绪曲线/导出命名拆
+  `panels/TimelineInsights.tsx`；快捷键面板的网格+背景色
+  控件拆 `chrome/CanvasAppearanceControls.tsx`。
+- lib 按域一文件：画布外观与批量叠放
+  `lib/canvas-appearance.ts`、资产洞察
+  `lib/asset-insights.ts`、UI 安全区
+  `lib/ui-safe-area.ts`、镜头情绪 `lib/emotion-curve.ts`、
+  导出命名 `lib/export-naming.ts`；提示词收藏归
+  `lib/prompt-history.ts`、参数对比归
+  `lib/generation-presets.ts`，偏好读写统一走
+  `lib/prefs.ts`。
+- 护栏：新模块全部进 `scripts/lint.mjs` 行数棘轮；
+  `package.json` 补 version 字段，版本一致性检查
+  （VERSION / package.json / APP_VERSION / CHANGELOG）
+  真正四方对齐。
