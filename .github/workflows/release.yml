@@ -1,0 +1,60 @@
+name: Release
+
+# 打 vX.Y.Z tag 后自动发 Release：先校验 tag 与 VERSION
+# 一致，再跑全部生产门禁，最后取 CHANGELOG 对应小节作
+# 发布说明。用 GitHub 自带 gh CLI 发布，不引入第三方
+# action，减少供应链面。
+on:
+  push:
+    tags: ["v*.*.*"]
+
+# 只有这个工作流能写仓库（创建 Release），CI 只读。
+permissions:
+  contents: write
+
+# 同一 tag 的发布不并发、不取消，避免发一半被打断。
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: 发布 Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.10
+      - name: 校验 tag 与 VERSION 一致
+        run: |
+          expected="v$(cat VERSION)"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "tag $GITHUB_REF_NAME 与 VERSION $expected 不一致，先升版本再打 tag" >&2
+            exit 1
+          fi
+      - name: 生产门禁（版本/lint/format/依赖/工作流/文档/测试/覆盖率）
+        run: bun scripts/check.mjs
+      - name: 提取 CHANGELOG 本版说明
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { capture=1; next }
+            capture && /^## \[/ { exit }
+            capture { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md
+      - name: 发布 Release（已存在则更新说明，可重跑）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="无限画布工作台 ${GITHUB_REF_NAME}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" \
+              --title "$title" --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              --title "$title" --notes-file release-notes.md \
+              --verify-tag
+          fi
