@@ -5,6 +5,7 @@ import { hasCardImage, withoutCardLock } from "../lib/core";
 import { KIND_META } from "../lib/kind-meta";
 import { isFavorite, isPinned, isHidden } from "../lib/node-utils";
 import { groupPatches, ungroupPatches } from "../lib/canvas-groups";
+import { batchStackPatches, type StackMode } from "../lib/canvas-appearance";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useMemo, useCallback, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -234,5 +235,25 @@ export function useSelectionActions(props: {
     [nodes, updateNode, showNotice],
   );
 
-  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection };
+  /** Batch stacking （置顶/置底批量）: move the whole selection
+   *  above/below every other card, relative order kept. Distinct
+   *  from pin （置顶标记）, which only flags importance. */
+  const stackSelection = useCallback(
+    (targets: CanvasNode[], mode: StackMode) => {
+      const patches = batchStackPatches(nodes, targets, mode);
+      if (patches.length === 0) {
+        showNotice(mode === "front" ? "所选卡已经在最上面了" : "所选卡已经在最下面了");
+        return;
+      }
+      for (const patch of patches) updateNode.mutate(patch);
+      showNotice(
+        mode === "front"
+          ? `已把 ${targets.length} 张卡移到最上面`
+          : `已把 ${targets.length} 张卡移到最下面`,
+      );
+    },
+    [nodes, updateNode, showNotice],
+  );
+
+  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection };
 }

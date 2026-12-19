@@ -664,12 +664,12 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.2.7";
+export const APP_VERSION = "1.2.8";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "功能优化：快捷键自定义与画布网格密度、参考图权重与风格强度滑杆、按颜色筛选（颜色:玫红）与 PNG/JPEG/WebP 格式转换、UI 栅格系统与组件文档导出、字幕翻译预留（双语字幕）与镜头编号规则；最大面板继续拆分，样式分层检查进护栏";
+  "功能优化：卡片移到最上/最下批量与画布背景色、提示词收藏与参数预设对比、标签云与智能清理建议、UI 安全区预览与触控区检查、镜头情绪曲线与导出命名规则；弹窗再拆、lib 按域归档、护栏棘轮收紧";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 

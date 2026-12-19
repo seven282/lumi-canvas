@@ -8,6 +8,9 @@
 export const GEN_PRESETS_CAP = 12;
 /** Prompt-history entries kept per device. */
 export const PROMPT_HISTORY_CAP = 12;
+/** Favourite prompt entries kept per device (never auto-evicted
+ *  by history; only the user's own star toggles change them). */
+export const PROMPT_FAVORITES_CAP = 24;
 /** Locked reference guides kept per board. */
 export const LOCKED_GUIDES_CAP = 24;
 /** Overlay layers a single card may carry. */

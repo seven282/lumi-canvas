@@ -126,3 +126,52 @@ export function parseGenPresets(raw: string | null): GenPreset[] {
     return [];
   }
 }
+
+/** Model-parameter comparison （模型参数对比， v1.2.8): two saved
+ *  parameter presets side by side, one row per parameter, with
+ *  differing rows flagged so the recipe difference is obvious
+ *  before applying either. */
+export interface PresetCompareRow {
+  key: string;
+  label: string;
+  a: string;
+  b: string;
+  differs: boolean;
+}
+
+const ORIENTATION_LABEL: Record<GenOrientation, string> = {
+  portrait: "竖版",
+  square: "方形",
+  landscape: "横版",
+};
+
+export function compareGenPresets(
+  a: GenPreset,
+  b: GenPreset,
+): PresetCompareRow[] {
+  const rows: [string, string, string, string][] = [
+    ["instruction", "补充要求", a.instruction || "（空）", b.instruction || "（空）"],
+    ["orientation", "方向", ORIENTATION_LABEL[a.orientation], ORIENTATION_LABEL[b.orientation]],
+    ["seed", "种子", a.seed || "随机", b.seed || "随机"],
+    ["reference", "带参考图", a.useReference ? "开" : "关", b.useReference ? "开" : "关"],
+    [
+      "referenceWeight",
+      "参考图权重",
+      a.referenceWeight != null ? String(a.referenceWeight) : "默认 70",
+      b.referenceWeight != null ? String(b.referenceWeight) : "默认 70",
+    ],
+    [
+      "styleStrength",
+      "风格强度",
+      a.styleStrength != null ? String(a.styleStrength) : "默认 50",
+      b.styleStrength != null ? String(b.styleStrength) : "默认 50",
+    ],
+  ];
+  return rows.map(([key, label, va, vb]) => ({
+    key,
+    label,
+    a: va,
+    b: vb,
+    differs: va !== vb,
+  }));
+}
