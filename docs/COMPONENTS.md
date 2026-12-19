@@ -23,6 +23,8 @@ client/src/
       DateField.tsx        日期唯一控件（v1.4.9：空值「设日期」chip，
                            不露 yyyy-mm-dd 占位；编辑时才出原生选择器）
       Controls.tsx         Segmented / AdvancedFold / HelpSection
+      Toggles.tsx          Switch / Checkbox / Radio / Slider（v1.5.1：
+                           HIG 几何统一，禁止手写开关/原生勾选）
       Form.tsx             Field / Chip / ChipRow（表单统一）
       index.ts             统一出口：从 "../ui" 导入，不深挖文件
     chrome/                应用框架（TopBar 顶栏 / LeftRail 左栏 /
@@ -155,6 +157,9 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `SkeletonRows` | 面板加载骨架行 | `rows/label` |
 | `Toast` | 类型化提示（成功/错误/信息+动作） | `notice/leaving/onDismiss` |
 | `Segmented` | 分段选择行（速度/循环…） | `label/value/options/onChange` |
+| `Switch` | 开关（51x31 轨道、44 触控） | `checked/onChange/label` |
+| `Checkbox` / `Radio` | 勾选/单选行（22px 盒、整行 >=44） | `checked/onChange/label` |
+| `Slider` | 滑杆（与全局 range CSS 同一规格） | `value/onChange/label/min/max/step` |
 | `AdvancedFold` | 高级设置折叠（默认收起） | `label/hint` |
 | `HelpSection` | 帮助折叠节 | `title` |
 | `SafeImage` | 画布图片（重试/渐进加载） | `src/alt/placeholderSrc/priority` |

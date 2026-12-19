@@ -98,6 +98,8 @@
   --warning-soft: rgba(217, 119, 6, 0.14);
   --info: #0369a1;
   --info-soft: rgba(2, 132, 199, 0.12);
+  --switch-on: #34c759;
+  --switch-off: rgba(120, 120, 128, 0.32);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -109,6 +111,8 @@
     --warning-soft: rgba(251, 191, 36, 0.14);
     --info: #38bdf8;
     --info-soft: rgba(56, 189, 248, 0.14);
+    --switch-on: #30d158;
+    --switch-off: rgba(120, 120, 128, 0.36);
   }
 }
 
@@ -143,6 +147,8 @@
   --warning-soft: rgba(251, 191, 36, 0.14);
   --info: #38bdf8;
   --info-soft: rgba(56, 189, 248, 0.14);
+  --switch-on: #30d158;
+  --switch-off: rgba(120, 120, 128, 0.36);
 }
 :root.theme-light {
   color-scheme: light;
@@ -169,5 +175,7 @@
   --warning-soft: rgba(217, 119, 6, 0.14);
   --info: #0369a1;
   --info-soft: rgba(2, 132, 199, 0.12);
+  --switch-on: #34c759;
+  --switch-off: rgba(120, 120, 128, 0.32);
 }
 
