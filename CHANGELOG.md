@@ -3,6 +3,37 @@
 本项目遵循语义化版本。每次优化同步更新 `VERSION`、`package.json`、
 画布内 `APP_VERSION` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [0.11.0] - 2026-12-19
+
+### 重构（功能不变）
+- 第3轮组件工程化：App.tsx 从 22937 行降到 9672 行，只剩组合层
+  （画布状态与页面拼装）。新拆模块：`components/canvas/NodeCard.tsx`
+  （卡片）、`components/panels/Inspector.tsx`（属性）、
+  `AiPanels.tsx`（生成/AI 对话）、`BoardMenu.tsx`（项目菜单/模板）、
+  `LayersPanel.tsx`（图层）、`TimelinePanel.tsx`（时间线/主体）、
+  `AssetPanels.tsx`（资产/素材库/书签）、`HistoryPanel.tsx`
+  （历史/图片预览）、`AnimSections.tsx`（Lottie/图片动画）、
+  `GenerateDialogs.tsx`（故事/批量/多角度/变体弹窗）、
+  `ImageEditor.tsx`、`PngExportDialog.tsx`、`DataPanel.tsx`；
+  逻辑层 `lib/fields.ts`（表单字段宏，唯一来源）、
+  `lib/canvas-png.ts`（画布导出图）、`lib/image-tools.ts`
+  （上传处理/抠图/裁剪）、`lib/anim-export.ts`（动画导出）、
+  `lib/app-shared.ts`（共享类型与小工具）。全部逐字搬移，
+  行为与外观不变。
+- 服务端：schema 与 helper 从 `server/src/actions.ts`（3868 行）
+  拆到 `server/src/shared.ts`，actions.ts 只留接口定义（约
+  2970 行），为下一轮按域拆分做准备。
+- 护栏测试：App.tsx 行数棘轮 23100→9800；新增第3轮模块
+  存在性与 NodeCard/Inspector/ImageEditor/FIELDS 单一来源检查。
+  组件文档 `docs/COMPONENTS.md` 同步目录与剩余路线
+  （hooks 抽取、server actions 按域拆、NodeCard 按 kind 拆）。
+
+### 检查位置
+- 画布外观与操作应与 v0.10.0 完全一致：选中卡顶栏、属性面板、
+  图层、时间线、资产列表、Ctrl+K 搜索、生成面板、图片编辑、
+  PNG 导出逐个点一遍即可；仓库里看 `docs/COMPONENTS.md` 与
+  `client/src/components/` 新模块。
+
 ## [0.10.0] - 2026-12-19
 
 ### 新增
