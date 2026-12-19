@@ -3,6 +3,41 @@
 本项目遵循语义化版本。每次优化同步更新 `VERSION`、`package.json`、
 画布内 `APP_VERSION` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [0.8.0] - 2026-12-19
+
+### 重构（功能不变）
+- 组件工程化：HTML/CSS/JS 分别统一管理。新建
+  `components/ui` 基础组件库（Button/IconButton/DarkBarButton、
+  MenuItem/MenuGroup/MenuDivider/ContextMenuItem、DialogShell、
+  Input/Textarea、Spinner/EmptyState/Toast、Segmented/
+  AdvancedFold/HelpSection，统一出口 `components/ui/index.ts`），
+  全站 128 处手写按钮类名、66 处菜单行、44 处深色顶栏按钮、
+  25 处帮助折叠、9 处弹窗遮罩、32 处加载圈全部迁移到组件，
+  调用方只传布局类，外观差异走 variant/tone 等语义参数。
+- 目录拆分：`components/canvas`（SafeImage）、
+  `components/panels`（SidePanelHeader/OnboardingGuide/
+  ExportMenuItem/UiDesign）、`hooks`（usePresence）、
+  `lib/tokens.ts`（卡片色板/图标尺寸/动效令牌 JS 镜像）、
+  `lib/types.ts`（共享类型）、`lib/motion.ts`、`lib/prefs.ts`。
+  App.tsx 从 26836 行降到约 26070 行，只做组合与画布逻辑。
+- CSS 分层：单文件 `theme.css`（1046 行）拆为 `styles/`
+  下 tokens/base/motion/components/chrome 五层，入口
+  `styles/index.css` 按级联顺序导入；设计令牌（颜色/圆角/
+  动效/状态色/深浅主题）只在 `styles/tokens.css` 一处定义，
+  新增 `.ui-input` 统一输入框规格。图标全站只用 Lucide 一套，
+  UI 设计模式导出令牌与画布共用命名。
+- 组件文档 `docs/COMPONENTS.md`（目录、规则、组件目录表）；
+  护栏测试 `tests/components.test.ts`（8 个）：禁止调用方再手写
+  重复类名串、令牌单一来源、图标只用 Lucide、样式分层顺序、
+  App.tsx 行数棘轮（只降不升）。
+- `package.json` 的 `version` 再次被包管理覆盖丢失，已补回
+  并随本版升至 0.8.0，四处版本源重新对齐。
+
+### 检查位置
+- 画布外观与操作应与 v0.7.0 完全一致：选中卡顶栏、菜单、
+  弹窗、帮助折叠、Toast、搜索框逐个点一遍即可。
+- 仓库里看 `docs/COMPONENTS.md` 与 `client/src/components/ui/`。
+
 ## [0.7.0] - 2026-12-19
 
 ### 新增

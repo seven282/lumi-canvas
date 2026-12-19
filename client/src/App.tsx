@@ -149,7 +149,7 @@ PrototypePreview,
 UiDesignEditor,
 UiDesignPreview,
 UiGenerateDialog,
-} from "./UiDesign";
+} from "./components/panels/UiDesign";
 import {
 codeExportFiles,
 designSummary,
@@ -301,37 +301,62 @@ parseLottieJson,
 type LottieLoop,
 type LottieSettings,
 } from "./lib/lottie";
+// Component engineering (v0.8.0): UI primitives, canvas/panel
+// components, hooks and tokens live in their own modules — see
+// docs/COMPONENTS.md. App.tsx is composition + canvas logic only.
+import {
+  AdvancedFold,
+  Button,
+  ContextMenuItem,
+  DarkBarButton,
+  DarkBarDivider,
+  DialogShell,
+  EmptyState,
+  HelpSection,
+  IconButton,
+  Input,
+  MenuDivider,
+  MenuGroup,
+  MenuItem,
+  Segmented,
+  Spinner,
+  Toast,
+  type ToastNotice,
+} from "./components/ui";
+import { SafeImage } from "./components/canvas/SafeImage";
+import { ExportMenuItem } from "./components/panels/ExportMenuItem";
+import { OnboardingGuide } from "./components/panels/OnboardingGuide";
+import {
+  SIDE_PANEL_CLS,
+  SidePanelHeader,
+} from "./components/panels/SidePanelHeader";
+import { usePresence } from "./hooks/usePresence";
+import { easeStandard, prefersReducedMotion } from "./lib/motion";
+import {
+  INSPECTOR_DEFAULT_W,
+  INSPECTOR_MAX_W,
+  INSPECTOR_MIN_W,
+  readSavedBoardId,
+  readSavedInspectorWidth,
+  writeSavedBoardId,
+  writeSavedInspectorWidth,
+} from "./lib/prefs";
+import { CARD_COLORS, tintOf } from "./lib/tokens";
+import type {
+  Board,
+  BoardData,
+  CanvasEdge,
+  CanvasNode,
+  FieldDef,
+  Kind,
+  Viewport,
+} from "./lib/types";
 
 const FIELDS = actionFields<typeof Actions>();
 
 setFailureNoticeText(
 () => "刚才的操作没成功，内容还在，请再试一次。",
 );
-
-type Board = ApiResponse<typeof api, "getWorkspace">["boards"][number];
-type BoardData = ApiResponse<typeof api, "getBoard">;
-type CanvasNode = BoardData["nodes"][number];
-type CanvasEdge = BoardData["edges"][number];
-type Kind = CanvasNode["kind"];
-
-interface Viewport {
-x: number;
-y: number;
-k: number;
-}
-
-interface FieldDef {
-key: string;
-label: string;
-placeholder: string;
-rows?: number;
-type?: "text" | "number" | "select";
-options?: { value: string; label: string }[];
-min?: number;
-max?: number;
-step?: number;
-hint?: string;
-}
 
 const KIND_META: Record<
 Kind,
@@ -990,34 +1015,6 @@ fields: [
 },
 };
 
-// Restrained palette (round 5): deeper, less saturated than the first
-// cut so type badges read as labels, not stickers, in both themes.
-// The card title/image carries the emphasis; colour only sorts.
-const COLORS: Record<string, string> = {
-orange: "#e85d04",
-lime: "#6d9c2e",
-blue: "#2f8fc4",
-rose: "#d94f70",
-violet: "#8a6fd6",
-sand: "#c98a2d",
-teal: "#1a9e8f",
-indigo: "#5b63c9",
-};
-
-// Same palette as rgb triplets for rgba() tints. color-mix() would be
-// tidier, but older Android WebViews (the ones that also lack the CSS
-// `translate` property and dvh) drop it, leaving cards see-through.
-const COLOR_RGB: Record<string, string> = {
-orange: "232,93,4",
-lime: "109,156,46",
-blue: "47,143,196",
-rose: "217,79,112",
-violet: "138,111,214",
-sand: "201,138,45",
-teal: "26,158,143",
-indigo: "91,99,201",
-};
-
 /** Files from a drop, walking dropped folders recursively when the
  *  browser exposes directory entries (webkitGetAsEntry). Falls back
  *  to the flat files list; depth/size bounded so a huge tree cannot
@@ -1055,12 +1052,8 @@ async function collectDroppedFiles(dt: DataTransfer): Promise<File[]> {
   return out;
 }
 
-function tintOf(colorKey: string, alpha: number): string {
-return `rgba(${COLOR_RGB[colorKey] ?? COLOR_RGB.orange}, ${alpha})`;
-}
-
 function colorOf(node: CanvasNode): string {
-return COLORS[node.color]?? COLORS.orange?? "#ff7a1a";
+return CARD_COLORS[node.color] ?? CARD_COLORS.orange ?? "#ff7a1a";
 }
 
 function tagsOf(node: CanvasNode): string[] {
@@ -4232,116 +4225,6 @@ return ok;
 }
 
 
-// ---- Motion helpers (motion-design skill) ----
-// JS-driven motion (viewport glides, pan inertia) honours the same
-// reduced-motion setting the CSS animations do.
-function prefersReducedMotion(): boolean {
-  try {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch {
-    return false;
-  }
-}
-
-// Cubic-bezier solver so rAF viewport glides use the exact signature
-// easing the CSS side uses: --ease-standard cubic-bezier(0.2,0,0,1).
-function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
-  const cx = 3 * x1;
-  const bx = 3 * (x2 - x1) - cx;
-  const ax = 1 - cx - bx;
-  const cy = 3 * y1;
-  const by = 3 * (y2 - y1) - cy;
-  const ay = 1 - cy - by;
-  const sampleX = (t: number) => ((ax * t + bx) * t + cx) * t;
-  const sampleY = (t: number) => ((ay * t + by) * t + cy) * t;
-  const sampleDX = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
-  return (x: number): number => {
-    if (x <= 0) return 0;
-    if (x >= 1) return 1;
-    let t = x;
-    for (let i = 0; i < 5; i++) {
-      const err = sampleX(t) - x;
-      if (Math.abs(err) < 1e-4) break;
-      const d = sampleDX(t);
-      if (Math.abs(d) < 1e-6) break;
-      t -= err / d;
-    }
-    return sampleY(clamp(t, 0, 1));
-  };
-}
-const easeStandard = cubicBezier(0.2, 0, 0, 1);
-
-// Keep a panel mounted for its exit animation after `open` flips
-// false. Entrances run 220-320ms; exits ~180ms (65-75% rule).
-function usePresence(open: boolean, exitMs = 190): { mounted: boolean; leaving: boolean } {
-  const [mounted, setMounted] = useState(open);
-  const [leaving, setLeaving] = useState(false);
-  useEffect(() => {
-    if (open) {
-      setMounted(true);
-      setLeaving(false);
-      return;
-    }
-    if (!mounted) return;
-    if (prefersReducedMotion()) {
-      setMounted(false);
-      setLeaving(false);
-      return;
-    }
-    setLeaving(true);
-    const t = window.setTimeout(() => {
-      setMounted(false);
-      setLeaving(false);
-    }, exitMs);
-    return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, exitMs]);
-  return { mounted, leaving };
-}
-
-// The canvas runs in a sandboxed iframe on phones, where touching
-// localStorage can throw a SecurityError (opaque origin / storage
-// blocked). Remembering the last project is a nicety — it must never
-// take the whole first render down with it, which reads as a blank page.
-function readSavedBoardId(): number | null {
-try {
-const saved = Number(window.localStorage.getItem("canvas-board-id"));
-return Number.isFinite(saved) && saved > 0 ? saved : null;
-} catch {
-return null;
-}
-}
-
-function writeSavedBoardId(id: number): void {
-try {
-window.localStorage.setItem("canvas-board-id", String(id));
-} catch {
-/* storage unavailable in this shell; the canvas still works */
-}
-}
-
-/** Docked inspector width: drag-resizable, remembered per device. */
-const INSPECTOR_MIN_W = 260;
-const INSPECTOR_MAX_W = 480;
-const INSPECTOR_DEFAULT_W = 320;
-function readSavedInspectorWidth(): number {
-try {
-const saved = Number(window.localStorage.getItem("canvas-inspector-width"));
-return Number.isFinite(saved) && saved > 0
-? clamp(saved, INSPECTOR_MIN_W, INSPECTOR_MAX_W)
-: INSPECTOR_DEFAULT_W;
-} catch {
-return INSPECTOR_DEFAULT_W;
-}
-}
-function writeSavedInspectorWidth(w: number): void {
-try {
-window.localStorage.setItem("canvas-inspector-width", String(Math.round(w)));
-} catch {
-/* storage unavailable; width just won't persist */
-}
-}
-
 interface BoardStateSnapshot {
   nodes: CanvasNode[];
   edges: CanvasEdge[];
@@ -4487,12 +4370,7 @@ export function App() {
   const [editingTextId, setEditingTextId] = useState<number | null>(null);
   // Typed toast (round 5): success / error / info, with an optional
   // action button — 撤销 after a delete, 重试 after a failure.
-  const [notice, setNotice] = useState<{
-    text: string;
-    kind: "success" | "error" | "info";
-    actionLabel?: string;
-    onAction?: () => void;
-  } | null>(null);
+  const [notice, setNotice] = useState<ToastNotice | null>(null);
   const [noticeLeaving, setNoticeLeaving] = useState(false);
   // Motion state: which card just landed (entrance pop), which is
   // being dragged (lift), whether tidy-up is gliding cards, and
@@ -10525,16 +10403,16 @@ export function App() {
                             ["note", "便签卡"],
                           ] as [Kind, string][]
                         ).map(([kind, label2]) => (
-                          <button
+                          <MenuItem
                             key={kind}
                             type="button"
                             role="menuitem"
                             aria-label={`插入${label2}到连线中间`}
-                            className="menu-item"
+                            
                             onClick={() => void insertOnEdge(edge, kind)}
                           >
                             {KIND_META[kind].icon} {label2}
-                          </button>
+                          </MenuItem>
                         ))}
                       </div>
                     )}
@@ -10976,65 +10854,65 @@ export function App() {
                         {selectedNodes.some((n) =>
                           GENERATABLE_KINDS.includes(n.kind),
                         ) && (
-                          <button
+                          <DarkBarButton
                             type="button"
                             aria-label="批量出图所选卡片"
                             title="批量出图"
-                            className="dark-bar-btn dark-bar-icon"
+                            iconOnly
                             onClick={() =>
                               void runBatchGenerate(selectedNodes)
                             }
                           >
                             <Sparkles size={16} className="text-[#ff8a3d]" />
-                          </button>
+                          </DarkBarButton>
                         )}
                         {selectedNodes.some((n) => hasCardImage(n)) && (
-                          <button
+                          <DarkBarButton
                             type="button"
                             aria-label="批量导出透明 PNG 打包 ZIP"
                             title="批量导出透明 PNG（ZIP）"
-                            className="dark-bar-btn dark-bar-icon"
+                            iconOnly
                             onClick={() =>
                               void exportTransparentZip(selectedNodes)
                             }
                           >
                             <Download size={16} />
-                          </button>
+                          </DarkBarButton>
                         )}
                         {selectedNodes.some((n) => hasCardImage(n)) && (
-                          <button
+                          <DarkBarButton
                             type="button"
                             aria-label="批量导出动态表情包 GIF 打包 ZIP"
                             title="批量动态表情包（每张按自己的动画导出 GIF，没设的按弹跳）"
-                            className="dark-bar-btn dark-bar-icon"
+                            iconOnly
                             onClick={() =>
                               void exportAnimatedZip(selectedNodes)
                             }
                           >
                             <Play size={16} className="text-[#ff8a3d]" />
-                          </button>
+                          </DarkBarButton>
                         )}
-                        <button
+                        <DarkBarButton
                           type="button"
                           aria-label="把所选卡片框成一组"
                           title="框成一组"
-                          className="dark-bar-btn dark-bar-icon"
+                          iconOnly
                           onClick={() => createFrameAround(selectedNodes)}
                         >
                           <Group size={16} />
-                        </button>
+                        </DarkBarButton>
                       </div>
                       <span
                         aria-hidden="true"
                         className="dark-bar-divider"
                       />
                       <div className="relative shrink-0">
-                        <button
+                        <DarkBarButton
                           type="button"
                           aria-label="对齐所选卡片"
                           aria-expanded={showBatchAlign}
                           title="对齐 / 等距分布"
-                          className="dark-bar-btn dark-bar-icon"
+                          iconOnly
                           onClick={() => {
                             closeMenus("batch");
                             setShowBatchAlign((v) => !v);
@@ -11042,7 +10920,7 @@ export function App() {
                           }}
                         >
 <AlignStartVertical size={16} />
-                        </button>
+                        </DarkBarButton>
                         {showBatchAlign && (
                           <div
                             role="menu"
@@ -11050,7 +10928,7 @@ export function App() {
                             className={menuCls}
                             style={menuStyle}
                           >
-                            <p className="menu-group">对齐</p>
+                            <MenuGroup>对齐</MenuGroup>
                             {([
                               ["left", "左对齐", <AlignStartVertical key="l" size={15} className="shrink-0" />],
                               ["center-x", "水平居中", <AlignCenterVertical key="cx" size={15} className="shrink-0" />],
@@ -11059,20 +10937,20 @@ export function App() {
                               ["middle-y", "垂直居中", <AlignCenterHorizontal key="my" size={15} className="shrink-0" />],
                               ["bottom", "底对齐", <AlignEndHorizontal key="b" size={15} className="shrink-0" />],
                             ] as [AlignMode, string, ReactNode][]).map(([mode, label, icon]) => (
-                              <button key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`} className="menu-item" onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
+                              <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`}  onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
                                 {icon} {label}
-                              </button>
+                              </MenuItem>
                             ))}
-                            <p className="menu-group">分布与等距排列</p>
+                            <MenuGroup>分布与等距排列</MenuGroup>
                             {([
                               ["distribute-x", "横向等距分布", <AlignHorizontalDistributeCenter key="dx" size={15} className="shrink-0" />],
                               ["distribute-y", "纵向等距分布", <AlignVerticalDistributeCenter key="dy" size={15} className="shrink-0" />],
                               ["row-gap", "横排等距 24", <Columns3 key="rg" size={15} className="shrink-0" />],
                               ["column-gap", "竖排等距 24", <Rows3 key="cg" size={15} className="shrink-0" />],
                             ] as [AlignMode, string, ReactNode][]).map(([mode, label, icon]) => (
-                              <button key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`} className="menu-item" onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
+                              <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`}  onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
                                 {icon} {label}
-                              </button>
+                              </MenuItem>
                             ))}
                           </div>
                         )}
@@ -11082,7 +10960,7 @@ export function App() {
                           isLayerLocked(n),
                         );
                         return (
-                          <button
+                          <DarkBarButton
                             type="button"
                             aria-label={
                               allLocked
@@ -11095,7 +10973,7 @@ export function App() {
                                 ? "所选卡片已锁定，点全部解锁"
                                 : "锁定所选卡片（防误拖/缩放）"
                             }
-                            className="dark-bar-btn dark-bar-icon shrink-0"
+                            iconOnly className="shrink-0"
                             onClick={() => toggleLayerLocks(selectedNodes)}
                           >
                             {allLocked ? (
@@ -11103,25 +10981,25 @@ export function App() {
                             ) : (
                               <LockOpen size={16} />
                             )}
-                          </button>
+                          </DarkBarButton>
                         );
                       })()}
-                      <button
+                      <DarkBarButton
                         type="button"
                         aria-label="删除所选卡片"
                         title="删除（进回收站，可撤销）"
-                        className="dark-bar-btn dark-bar-icon shrink-0 text-[#ff8a7a]"
+                        iconOnly className="shrink-0 text-[#ff8a7a]"
                         onClick={() => deleteSelection()}
                       >
                         <Trash2 size={16} />
-                      </button>
+                      </DarkBarButton>
                       <div className="relative shrink-0">
-                        <button
+                        <DarkBarButton
                           type="button"
                           aria-label="更多批量操作"
                           aria-expanded={showBatchMore}
                           title="更多：复制、收藏、置顶"
-                          className="dark-bar-btn dark-bar-icon"
+                          iconOnly
                           onClick={() => {
                             closeMenus("batch");
                             setShowBatchMore((v) => !v);
@@ -11129,7 +11007,7 @@ export function App() {
                           }}
                         >
 <MoreHorizontal size={16} />
-                        </button>
+                        </DarkBarButton>
                         {showBatchMore && (
                           <div
                             role="menu"
@@ -11137,33 +11015,33 @@ export function App() {
                             className={menuCls}
                             style={menuStyle}
                           >
-                            <button type="button" role="menuitem" aria-label="复制所选卡片" className="menu-item" onClick={() => { setShowBatchMore(false); duplicateSelection(); }}>
+                            <MenuItem type="button" role="menuitem" aria-label="复制所选卡片"  onClick={() => { setShowBatchMore(false); duplicateSelection(); }}>
                               <Copy size={15} className="shrink-0" /> 复制
-                            </button>
-                            <button type="button" role="menuitem" aria-label="收藏所选卡片" className="menu-item" onClick={() => { setShowBatchMore(false); toggleFavorite(selectedNodes); }}>
+                            </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="收藏所选卡片"  onClick={() => { setShowBatchMore(false); toggleFavorite(selectedNodes); }}>
                               <Star size={15} className="shrink-0" /> 收藏
-                            </button>
-                            <button type="button" role="menuitem" aria-label="置顶所选卡片" className="menu-item" onClick={() => { setShowBatchMore(false); togglePin(selectedNodes); }}>
+                            </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="置顶所选卡片"  onClick={() => { setShowBatchMore(false); togglePin(selectedNodes); }}>
                               <Pin size={15} className="shrink-0" /> 置顶
-                            </button>
-                            <button type="button" role="menuitem" aria-label="批量重命名所选卡片" className="menu-item" onClick={() => { setShowBatchMore(false); setBatchDialog("rename"); }}>
+                            </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="批量重命名所选卡片"  onClick={() => { setShowBatchMore(false); setBatchDialog("rename"); }}>
                               <SquarePen size={15} className="shrink-0" /> 批量重命名
-                            </button>
-                            <button type="button" role="menuitem" aria-label="批量打标签所选卡片" className="menu-item" onClick={() => { setShowBatchMore(false); setBatchDialog("tags"); }}>
+                            </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="批量打标签所选卡片"  onClick={() => { setShowBatchMore(false); setBatchDialog("tags"); }}>
                               <Bookmark size={15} className="shrink-0" /> 批量打标签
-                            </button>
+                            </MenuItem>
                           </div>
                         )}
                       </div>
-                      <button
+                      <DarkBarButton
                         type="button"
                         aria-label="取消多选"
                         title="取消多选"
-                        className="dark-bar-btn dark-bar-icon shrink-0"
+                        iconOnly className="shrink-0"
                         onClick={() => setSelectedId(null)}
                       >
                         <X size={15} />
-                      </button>
+                      </DarkBarButton>
                     </div>
                   </div>
                 );
@@ -11263,7 +11141,7 @@ export function App() {
                 />
               </div>
               <p className="flex items-center text-sm text-[var(--dim)]">
-                <Loader2 size={16} className="mr-2 animate-spin" /> 打开画布中…
+                <Spinner size={16} className="mr-2" /> 打开画布中…
               </p>
               {slowOpen && (
                 <>
@@ -11402,7 +11280,7 @@ export function App() {
               className="flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-[var(--on-accent)]"
             >
               {exportBusy ? (
-                <Loader2 size={15} className="animate-spin" />
+                <Spinner size={15} />
               ) : (
                 <Download size={15} />
               )}
@@ -11589,7 +11467,7 @@ export function App() {
                     importInputRef.current?.click();
                   }}
                 />
-                <div className="menu-divider" />
+                <MenuDivider />
                 <button
                   type="button"
                   aria-label="更多格式"
@@ -11794,14 +11672,14 @@ export function App() {
                 className={`glass-panel menu-panel absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-96px)] overflow-y-auto ${topMorePresence.leaving ? "menu-out leaving" : "menu-in"}`}
                 style={{ transformOrigin: "100% 0" }}
               >
-                <p className="menu-group">画布</p>
-                <button
+                <MenuGroup>画布</MenuGroup>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label={readOnlyManual ? "退出只读预览" : "只读预览"}
                   aria-pressed={readOnlyManual}
                   disabled={usingCache}
-                  className="menu-item"
+                  
                   onClick={() => {
                     setShowTopMore(false);
                     setReadOnly((v) => !v);
@@ -11817,13 +11695,13 @@ export function App() {
                   <Eye size={17} className="shrink-0 text-[var(--dim)]" />
                   {readOnlyManual ? "退出只读预览" : "只读预览"}
                   {readOnlyManual && <span className="menu-hint">开</span>}
-                </button>
-                <button
+                </MenuItem>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label="版本历史"
                   aria-pressed={showHistory}
-                  className="menu-item"
+                  
                   onClick={() => {
                     setShowTopMore(false);
                     setShowHistory(true);
@@ -11831,12 +11709,12 @@ export function App() {
                 >
                   <History size={17} className="shrink-0 text-[var(--dim)]" />
                   版本历史
-                </button>
-                <button
+                </MenuItem>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label={theme === "dark" ? "切换浅色主题" : "切换深色主题"}
-                  className="menu-item"
+                  
                   onClick={() => {
                     setShowTopMore(false);
                     setTheme((t) => (t === "dark" ? "light" : "dark"));
@@ -11848,13 +11726,13 @@ export function App() {
                     <Moon size={17} className="shrink-0 text-[var(--dim)]" />
                   )}
                   {theme === "dark" ? "浅色主题" : "深色主题"}
-                </button>
-                <button
+                </MenuItem>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label="撤销"
                   disabled={pastRef.current.length === 0 || historyBusy}
-                  className="menu-item sm:hidden"
+                  className="sm:hidden"
                   onClick={() => {
                     setShowTopMore(false);
                     undo();
@@ -11862,13 +11740,13 @@ export function App() {
                 >
                   <Undo2 size={17} className="shrink-0 text-[var(--dim)]" />
                   撤销
-                </button>
-                <button
+                </MenuItem>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label="重做"
                   disabled={futureRef.current.length === 0 || historyBusy}
-                  className="menu-item sm:hidden"
+                  className="sm:hidden"
                   onClick={() => {
                     setShowTopMore(false);
                     redo();
@@ -11876,26 +11754,26 @@ export function App() {
                 >
                   <Redo2 size={17} className="shrink-0 text-[var(--dim)]" />
                   重做
-                </button>
+                </MenuItem>
                 {!readOnly && (
                   <>
-                    <p className="menu-group">整理</p>
-                    <button
+                    <MenuGroup>整理</MenuGroup>
+                    <MenuItem
                       type="button"
                       role="menuitem"
                       aria-label="智能整理"
                       aria-expanded={showTidyMenu}
-                      className="menu-item"
+                      
                       onClick={() => setShowTidyMenu((v) => !v)}
                     >
                       {duplicateBusy ? (
-                        <Loader2 size={17} className="shrink-0 animate-spin text-[var(--dim)]" />
+                        <Spinner size={17} className="shrink-0 text-[var(--dim)]" />
                       ) : (
                         <LayoutGrid size={17} className="shrink-0 text-[var(--dim)]" />
                       )}
                       智能整理
                       <ChevronDown size={15} className="chevron-rotate menu-hint" />
-                    </button>
+                    </MenuItem>
                     {showTidyMenu && (
                       <>
                         {(
@@ -11905,37 +11783,37 @@ export function App() {
                             ["grid", "网格排版"],
                           ] as const
                         ).map(([mode, label]) => (
-                          <button
+                          <MenuItem
                             key={mode}
                             type="button"
                             role="menuitem"
                             aria-label={label}
-                            className="menu-item menu-subitem"
+                            sub
                             onClick={() => {
                               setShowTopMore(false);
                               tidyLayout(mode);
                             }}
                           >
                             {label}
-                          </button>
+                          </MenuItem>
                         ))}
-                        <button
+                        <MenuItem
                           type="button"
                           role="menuitem"
                           aria-label="镜头一键编号"
-                          className="menu-item menu-subitem"
+                          sub
                           onClick={() => {
                             setShowTopMore(false);
                             numberShots();
                           }}
                         >
                           镜头一键编号
-                        </button>
-                        <button
+                        </MenuItem>
+                        <MenuItem
                           type="button"
                           role="menuitem"
                           aria-label="全部镜头批量出图"
-                          className="menu-item menu-subitem"
+                          sub
                           onClick={() => {
                             setShowTopMore(false);
                             void runBatchGenerate(sortedShots(nodes));
@@ -11943,27 +11821,27 @@ export function App() {
                         >
                           全部镜头批量出图
                           <span className="menu-hint">{sortedShots(nodes).length} 镜</span>
-                        </button>
-                        <button
+                        </MenuItem>
+                        <MenuItem
                           type="button"
                           role="menuitem"
                           aria-label="检测重复图片"
                           disabled={duplicateBusy}
-                          className="menu-item menu-subitem"
+                          sub
                           onClick={() => void detectDuplicates()}
                         >
                           检测重复图片
-                        </button>
+                        </MenuItem>
                       </>
                     )}
                   </>
                 )}
-                <p className="menu-group">数据</p>
-                <button
+                <MenuGroup>数据</MenuGroup>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label="打开回收站"
-                  className="menu-item"
+                  
                   onClick={() => {
                     setShowTopMore(false);
                     setDataPanel("trash");
@@ -11971,12 +11849,12 @@ export function App() {
                 >
                   <Trash2 size={17} className="shrink-0 text-[var(--dim)]" />
                   回收站
-                </button>
-                <button
+                </MenuItem>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label="打开操作记录"
-                  className="menu-item"
+                  
                   onClick={() => {
                     setShowTopMore(false);
                     setDataPanel("activity");
@@ -11984,12 +11862,12 @@ export function App() {
                 >
                   <Activity size={17} className="shrink-0 text-[var(--dim)]" />
                   操作记录
-                </button>
-                <button
+                </MenuItem>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label="自动备份设置"
-                  className="menu-item"
+                  
                   onClick={() => {
                     setShowTopMore(false);
                     setDataPanel("backup");
@@ -12002,12 +11880,12 @@ export function App() {
                       ? `已开启 · ${autoBackup.intervalMin} 分钟`
                       : "已关闭"}
                   </span>
-                </button>
-                <button
+                </MenuItem>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label="打开运行状态"
-                  className="menu-item"
+                  
                   onClick={() => {
                     setShowTopMore(false);
                     setDataPanel("ops");
@@ -12023,13 +11901,13 @@ export function App() {
                       待同步 {offlineQueue.length} 项
                     </span>
                   )}
-                </button>
-                <p className="menu-group">帮助</p>
-                <button
+                </MenuItem>
+                <MenuGroup>帮助</MenuGroup>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label="使用帮助"
-                  className="menu-item"
+                  
                   onClick={() => {
                     setShowTopMore(false);
                     setShowHelp(true);
@@ -12037,12 +11915,12 @@ export function App() {
                 >
                   <HelpCircle size={17} className="shrink-0 text-[var(--dim)]" />
                   使用帮助
-                </button>
-                <button
+                </MenuItem>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label={`关于无限画布工作台，版本 ${APP_VERSION}`}
-                  className="menu-item"
+                  
                   onClick={() => {
                     setShowTopMore(false);
                     showNotice(`无限画布工作台 v${APP_VERSION} · 本版：${APP_RELEASE_NOTE}`);
@@ -12051,12 +11929,12 @@ export function App() {
                   <Info size={17} className="shrink-0 text-[var(--dim)]" />
                   关于
                   <span className="menu-hint">v{APP_VERSION}</span>
-                </button>
-                <button
+                </MenuItem>
+                <MenuItem
                   type="button"
                   role="menuitem"
                   aria-label="三步新手引导"
-                  className="menu-item"
+                  
                   onClick={() => {
                     setShowTopMore(false);
                     setGuideStep(0);
@@ -12065,7 +11943,7 @@ export function App() {
                 >
                   <MousePointerClick size={17} className="shrink-0 text-[var(--dim)]" />
                   三步新手引导
-                </button>
+                </MenuItem>
               </div>
             )}
           </div>
@@ -12207,14 +12085,14 @@ export function App() {
             </button>
             {showShapeMenu && (
               <div data-popup role="menu" aria-label="图形菜单" className="glass-panel menu-panel menu-in absolute left-full top-0 z-50 ml-2.5" style={{ transformOrigin: "0 0" }}>
-                <p className="menu-group">图形</p>
+                <MenuGroup>图形</MenuGroup>
                 {SHAPE_TYPES.map((t) => (
-                  <button
+                  <MenuItem
                     key={t.key}
                     type="button"
                     role="menuitem"
                     aria-label={`新建${t.label}图形`}
-                    className="menu-item"
+                    
                     onClick={() => {
                       setShowShapeMenu(false);
                       const slim = t.key === "line" || t.key === "arrow";
@@ -12228,7 +12106,7 @@ export function App() {
                   >
                     {t.key === "ellipse" ? <Circle size={16} /> : t.key === "triangle" ? <Triangle size={16} /> : t.key === "diamond" ? <Diamond size={16} /> : t.key === "arrow" ? <MoveUpRight size={16} /> : t.key === "line" ? <Minus size={16} /> : <Square size={16} />}
                     {t.label}
-                  </button>
+                  </MenuItem>
                 ))}
               </div>
             )}
@@ -12310,63 +12188,63 @@ export function App() {
                 className={`glass-panel menu-panel absolute bottom-0 left-full z-50 ml-2.5 max-h-[calc(100vh-24px)] overflow-y-auto ${moreToolsPresence.leaving ? "menu-out leaving" : "menu-in"}`}
                 style={{ transformOrigin: "0 100%" }}
               >
-                <p className="menu-group">添加</p>
-                <button type="button" role="menuitem" aria-label="新建主体卡" className="menu-item" onClick={() => { setShowMoreTools(false); addNode("subject"); }}>
+                <MenuGroup>添加</MenuGroup>
+                <MenuItem type="button" role="menuitem" aria-label="新建主体卡"  onClick={() => { setShowMoreTools(false); addNode("subject"); }}>
                   <Fingerprint size={17} className="shrink-0 text-[var(--accent)]" /> 主体
                   <span className="menu-hint">多参考图 · 一致性</span>
-                </button>
-                <button type="button" role="menuitem" aria-label="新建 UI 设计画板" className="menu-item" onClick={() => { setShowMoreTools(false); addNode("ui"); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="新建 UI 设计画板"  onClick={() => { setShowMoreTools(false); addNode("ui"); }}>
                   <LayoutDashboard size={17} className="shrink-0 text-[#6366f1]" /> UI 设计
                   <span className="menu-hint">画板 · 组件 · 令牌</span>
-                </button>
-                <button type="button" role="menuitem" aria-label="AI 一句话生成 UI 界面" className="menu-item" onClick={() => { closeMenus(); setShowUiGenerate(true); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="AI 一句话生成 UI 界面"  onClick={() => { closeMenus(); setShowUiGenerate(true); }}>
                   <Sparkles size={17} className="shrink-0 text-[var(--accent)]" /> AI 生成 UI
                   <span className="menu-hint">一句话出界面</span>
-                </button>
-                <button type="button" role="menuitem" aria-label="上传音频新建音频卡" className="menu-item" onClick={() => { setShowMoreTools(false); pickAudioFor(null); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="上传音频新建音频卡"  onClick={() => { setShowMoreTools(false); pickAudioFor(null); }}>
                   <AudioLines size={17} className="shrink-0 text-[#14b8a6]" /> 音频
                   <span className="menu-hint">配音 / 音效 / 配乐</span>
-                </button>
-                <button type="button" role="menuitem" aria-label="导入 Lottie JSON 新建动画卡" className="menu-item" onClick={() => { setShowMoreTools(false); pickLottieFor(null); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="导入 Lottie JSON 新建动画卡"  onClick={() => { setShowMoreTools(false); pickLottieFor(null); }}>
                   <CirclePlay size={17} className="shrink-0 text-[#d94f70]" /> Lottie 动画
                   <span className="menu-hint">导入 JSON · 画布播放</span>
-                </button>
-                <button type="button" role="menuitem" aria-label="批量导入图片音频 Lottie" className="menu-item" onClick={() => { setShowMoreTools(false); batchInputRef.current?.click(); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="批量导入图片音频 Lottie"  onClick={() => { setShowMoreTools(false); batchInputRef.current?.click(); }}>
                   <Files size={17} className="shrink-0 text-[var(--accent)]" /> 批量导入
                   <span className="menu-hint">多选图片 / 音频 / Lottie</span>
-                </button>
-                <button type="button" role="menuitem" aria-label="导入整个文件夹" className="menu-item" onClick={() => { setShowMoreTools(false); folderInputRef.current?.click(); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="导入整个文件夹"  onClick={() => { setShowMoreTools(false); folderInputRef.current?.click(); }}>
                   <FolderUp size={17} className="shrink-0 text-[var(--accent)]" /> 导入文件夹
                   <span className="menu-hint">整文件夹资产一次进画布</span>
-                </button>
-                <button type="button" role="menuitem" aria-label="打开卡片模板" className="menu-item" onClick={() => { closeMenus(); setShowTemplates(true); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="打开卡片模板"  onClick={() => { closeMenus(); setShowTemplates(true); }}>
                   <LayoutTemplate size={17} className="shrink-0 text-[var(--accent)]" /> 卡片模板
                   <span className="menu-hint">存好的卡一键复用</span>
-                </button>
-                <button type="button" role="menuitem" aria-label="打开图层面板" className="menu-item" onClick={() => { closeMenus(); setShowAssets(false); setShowTimeline(false); setShowLayers(true); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="打开图层面板"  onClick={() => { closeMenus(); setShowAssets(false); setShowTimeline(false); setShowLayers(true); }}>
                   <Layers size={17} className="shrink-0 text-[var(--dim)]" /> 图层
                   <span className="menu-hint">排序 · 锁定 · 隐藏</span>
-                </button>
-                <button type="button" role="menuitem" aria-label="打开时间线" className="menu-item" onClick={() => { closeMenus(); setShowAssets(false); setShowLayers(false); setShowTimeline(true); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="打开时间线"  onClick={() => { closeMenus(); setShowAssets(false); setShowLayers(false); setShowTimeline(true); }}>
                   <Film size={17} className="shrink-0 text-[var(--dim)]" /> 时间线
                   <span className="menu-hint">镜头轨道 · 预览</span>
-                </button>
-                <button type="button" role="menuitem" aria-label="新建便签" className="menu-item" onClick={() => { setShowMoreTools(false); addNode("note"); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="新建便签"  onClick={() => { setShowMoreTools(false); addNode("note"); }}>
                   <StickyNote size={17} className="shrink-0 text-[var(--dim)]" /> 便签
-                </button>
-                <button type="button" role="menuitem" aria-label="新建批注卡" className="menu-item" onClick={() => { setShowMoreTools(false); addNode("comment"); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="新建批注卡"  onClick={() => { setShowMoreTools(false); addNode("comment"); }}>
                   <MessageSquarePlus size={17} className="shrink-0 text-[var(--dim)]" /> 批注
                   
-                </button>
-                <p className="menu-group">适配器（ComfyUI）</p>
-                <button type="button" role="menuitem" aria-label="新建 IP-Adapter 节点" className="menu-item" onClick={() => { setShowMoreTools(false); addNode("ipadapter"); }}>
+                </MenuItem>
+                <MenuGroup>适配器（ComfyUI）</MenuGroup>
+                <MenuItem type="button" role="menuitem" aria-label="新建 IP-Adapter 节点"  onClick={() => { setShowMoreTools(false); addNode("ipadapter"); }}>
                   <Blend size={17} className="shrink-0 text-[#14b8a6]" /> IP-Adapter
                   
-                </button>
-                <button type="button" role="menuitem" aria-label="新建 InstantID 节点" className="menu-item" onClick={() => { setShowMoreTools(false); addNode("instantid"); }}>
+                </MenuItem>
+                <MenuItem type="button" role="menuitem" aria-label="新建 InstantID 节点"  onClick={() => { setShowMoreTools(false); addNode("instantid"); }}>
                   <ScanFace size={17} className="shrink-0 text-[#6366f1]" /> InstantID
                   
-                </button>
+                </MenuItem>
               </div>
             )}
           </div>
@@ -13061,7 +12939,7 @@ export function App() {
               {batchGen.finished ? (
                 <Check size={16} className="shrink-0 text-emerald-500" />
               ) : (
-                <Loader2 size={16} className="shrink-0 animate-spin text-[var(--accent)]" />
+                <Spinner size={16} className="shrink-0 text-[var(--accent)]" />
               )}
               <p className="min-w-0 flex-1 text-sm font-medium">
                 {batchGen.finished
@@ -13134,7 +13012,7 @@ export function App() {
                   <li key={it.key} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-[13px] hover:bg-[var(--surface-2)]">
                     <span className="w-5 shrink-0 text-center text-xs tabular-nums text-[var(--dim)]">{idx + 1}</span>
                     {it.status === "running"
-                      ? <Loader2 size={14} className="shrink-0 animate-spin text-[var(--accent)]" />
+                      ? <Spinner size={14} className="shrink-0 text-[var(--accent)]" />
                       : it.status === "done"
                         ? <Check size={14} className="shrink-0 text-[var(--success)]" />
                         : it.status === "failed"
@@ -13611,7 +13489,7 @@ export function App() {
                 </button>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button
+                <Button
                   type="button"
                   aria-label="重新看三步新手引导"
                   onClick={() => {
@@ -13619,29 +13497,25 @@ export function App() {
                     setGuideStep(0);
                     setShowGuide(true);
                   }}
-                  className="ui-btn ui-btn-primary"
+                  variant="primary"
                 >
                   <MousePointerClick size={15} /> 三步新手引导
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   aria-label="打开全局搜索"
                   onClick={() => {
                     setShowHelp(false);
                     setShowSearch(true);
                   }}
-                  className="ui-btn ui-btn-ghost"
+                  variant="ghost"
                 >
                   <Search size={15} /> 全局搜索
                   <span className="kbd">Ctrl K</span>
-                </button>
+                </Button>
               </div>
               <div className="mt-2 divide-y divide-[var(--border)] text-sm leading-relaxed">
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    图形、层级、音频、时间线、主体
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                <HelpSection title="图形、层级、音频、时间线、主体">
                   <p className="pb-3 text-[var(--dim)]">
                     图形：左侧工具条图形按钮建矩形/圆形/三角/菱形/线条/箭头，选中顶栏改类型、填充、描边、圆角、透明度和旋转，拖拽缩放，属性里可写图形内文字。
                     图层：选中一张卡，左下角图层按钮打开的是这张卡内部的图层——背景、图片、文字、图形、描边各一层，可显示隐藏、锁定、调透明度、拖动排序，点文字层直接改字、点图片层换图或抠图；还能添加独立的文字层和图形层，在卡上拖动定位，不烧进图片，导出时自动合并。没选中卡时同一面板是卡片列表，管画布上卡片的叠放顺序，也可拖动排序、隐藏、锁定卡片防误拖；选中卡顶栏「更多 → 卡片层级」也能移到最上/上移/下移/最下，点选卡片不会自动置顶。
@@ -13649,21 +13523,13 @@ export function App() {
                     时间线：左下角时间线按钮打开底部三轨（视频/字幕/音频对齐），镜头按镜号排、宽度按时长，带转场与质检标记，拖动或左右箭头调序，点镜头定位画布，点预览按顺序播图片加字幕（连了音频会按混音音量一起播），轨头可导出字幕 SRT 和剪辑清单。图片动画：选中图片/人物/主体/镜头卡点顶栏播放图标，选推拉摇移、呼吸、弹跳等预设，调时长速度循环幅度，预览播放后导出 GIF、WebP 动图、MP4 短片或 Lottie JSON（预设转关键帧、图片内嵌）；一键动态表情包套弹跳透明 GIF，多选卡片可批量打包表情包 ZIP；设了动画的图在时间线预览里和字幕、音频同轨对齐播放，剪辑清单也会标注。Lottie：左侧「更多工具 → Lottie 动画」导入 AE Bodymovin / LottieFiles 的 .json（也可直接拖进画布），画布上自动播放，属性面板调速度与循环（循环/往返/单次），可导出 Lottie JSON 或 HTML 播放页；资产包 ZIP 收进 lottie/ 文件夹。UI 设计组件库有 Lottie 动画占位组件，导出代码带 lottie-web 播放器引用和占位 animation.json，换成自己的文件同名替换即可。
                     主体：「更多工具 → 主体」建主体卡，挂多张参考图、写一致性提示词并可锁定；资产管理「主体库」汇总所有项目的主体，镜头属性里点选引用或主体库里「引用到镜头」，生成和导出自动带主体提示词。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    UI 设计（App / Web 界面）
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="UI 设计（App / Web 界面）">
                   <p className="pb-3 text-[var(--dim)]">
                     左侧「更多工具 → UI 设计」建一张画板卡（手机 390×844 等尺寸），或「AI 生成 UI」一句话出界面（如「记账 App 首页深色」）。选中卡点顶栏「UI 设计」或双击卡片打开编辑器：左侧组件库 30 个模块（导航栏、表单、指标行、定价、聊天、表格等）和图层树，中间拖拽缩放元素，右侧改属性、主题令牌（主色/背景/圆角全局生效）、AI 改稿与品评（对比度/越界/点击区可一键修复），导出 HTML、React+Tailwind、设计令牌 CSS 和 design.json。编辑器里 Ctrl+Z 撤销、Delete 删除、Ctrl+D 复制、方向键微移。选中元素可切组件状态（默认/按下/禁用），一键生成三状态变体行并排评审，导出带 data-state 和 disabled。多画板流程：在编辑器属性里给按钮设置「点击跳转」目标画板，或在画布上用连线连两张 UI 画板，选中卡点顶栏「原型」预览，点蓝框区域跳转、可返回，底部流程条也能沿连线走。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    全局搜索与最近使用
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="全局搜索与最近使用">
                   <p className="pb-3 text-[var(--dim)]">
                     按 Ctrl+K（或点右上角搜索）打开全局搜索：卡片名、提示词、标签、项目名一起搜，
                     本项目和其他项目的卡都能找到，点结果直接飞过去并高亮；上下方向键选、回车打开。
@@ -13671,82 +13537,50 @@ export function App() {
                     -词排除（如「小鹿 -森林」）；节点列表和资产库搜索同样支持。
                     不输入时显示最近搜索、最近用过的卡和收藏/置顶的常用卡。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    反馈、撤销与防误操作
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="反馈、撤销与防误操作">
                   <p className="pb-3 text-[var(--dim)]">
                     保存、生成、导出都有明确状态提示；操作失败会说明原因并给「重试」按钮。
                     删除卡片后提示里有「撤销」，点一下就恢复；删除项目、彻底删除回收站、
                     恢复旧版本这类危险操作都要二次确认，不会一碰就没。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    画布操作
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="画布操作">
                   <p className="pb-3 text-[var(--dim)]">
                     鼠标拖动空白处框选多张卡（Shift 加选）；左侧抓手工具（H）按住任意位置拖动画布，选择模式下按住空格或中键临时抓手，触摸拖动平移、双指捏合缩放；滚轮、双指捏合缩放；双击空白处在该位置新建卡片，右键打开菜单；拖卡片时粉色参考线吸附对齐，间距会吸附到 8/16/24/32 等常用值并标注与邻居的实时距离；拖到屏幕边缘画布平滑自动滚动，越往边越快；双击图片卡放大预览，可左右切换。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    快捷键与批量操作
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="快捷键与批量操作">
                   <p className="pb-3 text-[var(--dim)]">
                     Ctrl+Z 撤销、Ctrl+Shift+Z 重做；Ctrl+C / Ctrl+V 复制粘贴卡片（也能直接粘贴剪贴板里的图片）；Ctrl+D
                     复制所选；Ctrl+A 全选；Delete 删除；方向键微调位置（Shift 加速）；F
                     把所选框成一组；0 适应全部；Tab 依次选卡、回车打开属性、? 打开快捷键面板；Ctrl+K 是搜索加命令面板（输入 &gt; 只看命令，如新建卡、图层、主题、导出）。框选后选区上方会出现批量顶栏，可批量出图、导出、分组、对齐（左/中/右/顶/中/底、横纵等距分布、横排/竖排等距 24）、删除，更多里有批量重命名（前缀加编号或查找替换）和批量打标签。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    分组框、标签与收藏
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="分组框、标签与收藏">
                   <p className="pb-3 text-[var(--dim)]">
                     选中几张卡点多选工具条「框成一组」或按 F，就能框成一组：拖分组框整组移动，选中分组框可单独导出这一组（ZIP / PNG /
                     Markdown）。每张卡在属性面板「属性」组里打标签（分类和标签在同一行），收藏在卡片顶栏「更多」菜单里；顶部「资产管理 → 画布资产」按分组和类型列出全部卡，可按类型、标签、收藏筛选，点结果会飞过去并高亮，点眼睛隐藏/显示。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    版本历史
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="版本历史">
                   <p className="pb-3 text-[var(--dim)]">
                     画布会自动保存版本快照（打开时和编辑过程中），点右上角「更多 → 版本历史」查看；也可以手动保存一个命名版本。每个版本可「预览对比」：看该版本图片缩略图，并与当前画布对比新增/删除/改动/移动，恢复前先看清会发生什么；选入两个版本还能互相对比。恢复旧版本前会自动备份当前状态，不怕恢复错。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    人物资产怎么做
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="人物资产怎么做">
                   <p className="pb-3 text-[var(--dim)]">
                     一张人物卡 = 一个角色的底稿：外貌、服装、气质写具体，点「AI
                     扩写英文提示词」生成一致性提示词，再上传或 AI
                     生成定妆参考图。之后每集生成视频，都粘贴同一段提示词、用同一张参考图，人物就不容易变脸。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    镜头与连线
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="镜头与连线">
                   <p className="pb-3 text-[var(--dim)]">
                     新建镜头卡写场景、动作、运镜；选中人物卡点「连线」再点镜头卡，复制镜头提示词时会自动带上出场人物和连线提示词卡的内容，检查器「首尾帧与视频提示词」里能预览拼好的全文。连线中间有关系标签（如「出场」「参考图」），点标签可改文字或删除连线。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    IP-Adapter / InstantID 节点
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="IP-Adapter / InstantID 节点">
                   <p className="pb-3 text-[var(--dim)]">
                     点左侧工具条「更多工具」里的适配器可以加两种节点：IP-Adapter
                     用参考图锁人物外观、服装与风格；InstantID
@@ -13754,138 +13588,82 @@ export function App() {
                     多个适配器按画布上从左到右的顺序串联。节点上可以上传参考图预览，
                     参数（权重、强度、噪声等）选中后点顶栏属性图标，在面板里改。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    卡片上直接生成
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="卡片上直接生成">
                   <p className="pb-3 text-[var(--dim)]">
                     选中人物卡，点顶栏的生成图标打开生成面板，写想要的表情/动作（如「挥手打招呼」），按人物一致性提示词出图，结果自动落成新卡并连回来；镜头卡在生成面板点「生成分镜图」会拼出场人物和镜头字段。参考图卡没有备注框，在生成面板写一句想生成什么即可（不写就按卡名生成）。资产批量导入：左侧「更多工具 → 批量导入 / 导入文件夹」，或把多个文件、整个文件夹直接拖进画布（单批最多 60 个，图片/音频/Lottie 混选也行，不支持的自动跳过并计数），导入的卡按网格排在落点周围；复制多个文件粘贴进来同样批量导入。生成历史也在生成面板里，点一张可和本卡图对比、放回画布、设为本卡图或删记录；点两张的「对比」可并排选优，多版本挑选里同样可选两版并排对比。批量出图和多角度共用生成队列：顶部逐项显示排队/生成中/完成/失败、将消耗几次生成和预计剩余时间，排队的可单独取消，网络等临时失败会自动重试 1 次，再失败可单独或整批手动重试；「多版本 4 / 9」「换到本卡」「扩写提示词」收在生成面板的「高级设置」里。当前生成通道按文字提示词出图，不直接传参考图，提示词越具体越像。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    模板与复用
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="模板与复用">
                   <p className="pb-3 text-[var(--dim)]">
                     点顶部项目名切换项目，名字旁的铅笔可改名；「新建画布」里可建空白画布、一句话
                     AI 建项目，或从「短剧项目 / IP 表情包 / 人物
                     IP」模板新建带预置卡片的项目。选中任意卡，在卡片顶栏「更多」菜单点「存为模板」，之后在左侧「更多工具
                     → 卡片模板」里一键放到任何项目，图片和字段一起带过去。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    批注与只读预览
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="批注与只读预览">
                   <p className="pb-3 text-[var(--dim)]">
                     左侧工具条「更多工具 → 批注」或右键卡片「加批注」，把修改意见连到具体卡上，可标待处理/已解决。右上角「更多 → 只读预览」进入只读模式：只能平移、缩放、看图，选中卡还能加批注，演示时防误改；想发给别人看，导出资产包 ZIP 或画布 PNG。顶栏会显示同步状态；画布在别处被更新时会提示刷新，不会悄悄覆盖。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    智能整理与性能
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="智能整理与性能">
                   <p className="pb-3 text-[var(--dim)]">
                     右上角「更多 → 智能整理」可按类型分列、按类型横排（人物一排、镜头一排）或网格排版，还能检测重复图片：选保留哪张（默认推荐信息最全的），合并时标签、字段和连线都并到保留卡再删多余的，不丢东西。上传的大图会自动压缩并生成缩略图，图片渐进加载（先模糊缩略图、大图淡入），卡片放大显示时才加载原图；卡很多时画布外面的卡不渲染。「更多 → 运行状态」有画布性能：打开耗时、卡/图片数、当前渲染数、页面内存（浏览器提供时）和流畅模式开关，画布偏重时还会主动提示。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    视频分镜工作流
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="视频分镜工作流">
                   <p className="pb-3 text-[var(--dim)]">
                     镜头卡有镜号、景别、机位、运镜、焦段、光线、节拍、时长、台词、音效/配乐、转场、运动方向、目标模型（可灵/即梦/Veo 等）和负面词，复制与导出时按目标模型格式自动拼提示词；检查器里有镜头质检清单（景别/运镜/光线/台词时长/主体/首尾帧/接缝方向），看完片段下通过/需修复/废弃结论。音频卡有说话人音色、开始偏移、音量 dB、淡入淡出和节拍点；图片卡有用途（首帧/尾帧/参考）、一致性锚点和衔接提示。右上角「更多 → 智能整理」里可一键给镜头编号；镜头检查器「首尾帧与视频提示词」里能挂首帧/尾帧图片卡（生成历史里也能一键设为首尾帧）。导出菜单「更多格式」里有分镜表
                     CSV 和逐镜提示词包，资产包 ZIP 里也会带上。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    角色一致性与多角度槽位
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="角色一致性与多角度槽位">
                   <p className="pb-3 text-[var(--dim)]">
                     人物卡面板可锁定参考图与一致性提示词：锁定后不能改，生成新表情和镜头出图时自动带上提示词、负面词和一致性备注。生成面板默认带参考图生成：自动用主体定稿图（或连线的主体图）锁定长相比例，开关就在生成按钮下面。卡片顶栏「多角度」可选正面/侧面/背面/俯视/表情集真生成，每个角度一张卡并自动填进资产槽；也可以只建槽位卡手动放图。镜头卡属性「首尾帧与视频提示词」里有导出视频包：缺首尾帧先带参考图自动生成，再把提示词、负面词、首尾帧和主体参考图打成 ZIP。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    跨项目资产库
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="跨项目资产库">
                   <p className="pb-3 text-[var(--dim)]">
                     顶部「资产管理 → 全部资产」汇总所有项目的人物、参考图、提示词和镜头，按分类（背景/道具/场景/表情等）和关键词搜索；点「放入画布」或直接拖到画布上，就能在当前项目复用，原项目不受影响。图片卡在属性面板「属性」组里选素材分类，资产库里就按分类找。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    书签视角、置顶与离线
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="书签视角、置顶与离线">
                   <p className="pb-3 text-[var(--dim)]">
                     左下角缩放条里的书签按钮可保存当前视角，常用区域一键跳回；小地图图标点一下开关小地图，小地图可点击或拖动跳转。重要卡在卡片顶栏「更多」菜单或右键菜单置顶，始终在最上面；分类、标签、标记色和封面图在属性面板「属性」组里改，收藏也在顶栏「更多」菜单里。网络断开时画布切到离线缓存，编辑已有卡片会保存在本机排队，恢复网络后自动同步（顶部横幅显示待同步数量）；新建卡、生成和上传需要联网。同一张卡在其他设备改过时，旧版本保存会被拦下并提示刷新，不会互相覆盖；没保存完的编辑也会留草稿，异常关闭后重开这张卡自动恢复。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    AI 助手与一句话建项目
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="AI 助手与一句话建项目">
                   <p className="pb-3 text-[var(--dim)]">
                     沉浸式全屏画布：顶部细栏左边是项目名和「资产管理」，右边是搜索、导出、更多（历史和主题收在「更多」里）；左侧浮动竖工具条是纯图标（悬停看名称）：选择、抓手、文字、图片、人物、镜头、连线、分组框、上传，更多工具里有便签、批注和适配器；左下角是缩放条，右下角是「与 AI 对话」。点「资产管理」，左侧展开独立的资产栏（不在画布里，画布自动让位）：画布资产按分组列缩略图和名称、点定位、点眼睛隐藏，全部资产汇总所有项目；收起后画布恢复全宽。选中卡片只出现蓝色描边和顶栏，不弹窗；点顶栏的属性图标才在右侧打开属性面板（名称、字段、分类标签，每组可折叠，左边缘可拖动调整宽度，双击恢复默认），点空白处收起。右下角「与 AI 对话」打开悬浮输入框：选中图片会自动作为引用出现在输入框上方（胶囊上也能看到缩略图），打字点发送，图和要求一起发到主对话，改好的新图放回画布新卡；引用可点叉去掉，换一张选中自动更新，多选带多张，没选中就是普通对话。选中一张卡时输入框里还有改提示词、想台词、拆镜头三个快捷标签，结果可一键写回卡片。深色是默认主题，顶部「更多」里可切浅色。手机上属性是底部面板，资产栏占满屏、点卡自动收起并飞过去。连线中间的加号可在两张卡之间插入新卡。改动会自动保存，顶部小字显示节点数和保存状态。动作都在选中卡片上方浮出的深色顶栏里，一排（悬停看名称）：生成、多角度、抠图、超清、编辑、导出、锁定、属性，人物卡多一个参考锁定（锁参考图和一致性提示词），镜头卡多一个首尾帧；点了哪个功能才出现对应面板或弹窗；复制、连线、收藏、替换/移除图片、存模板、置顶和删除收在顶栏「更多」菜单里，防误点；同一个功能只出现一处。选中框是蓝色，卡片名字显示在左上角；多选时顶栏变成批量操作（批量出图、批量导出、分组、对齐、锁定、删除），跟着选区走。空白画布上的「一句话
                     AI 建项目」，输入剧情梗概，人物卡和分镜卡会自动生成并排好。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    批量生成与多版本挑选
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="批量生成与多版本挑选">
                   <p className="pb-3 text-[var(--dim)]">
                     框选多张镜头/人物卡，批量顶栏点批量出图图标排队逐个生成，顶部有进度，失败的可单独重试；右上角「更多 → 智能整理」里也能全部镜头批量出图。单张卡在生成面板「高级设置」里点「多版本 4 / 9」一次生成
                     4 或 9 版候选，九宫格里挑中意的放回画布或设为参考图。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    图片编辑与标注
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="图片编辑与标注">
                   <p className="pb-3 text-[var(--dim)]">
                     有图片的卡可点顶栏的编辑图标，做裁剪（可选比例）、文字（点图加字、添加图形、拖动定位、字体选择、弯曲字、字幕/标题/标注预设，保存为独立图层不烧进原图，导出时自动合并）、涂抹（画笔直接画、橡皮擦除）和局部重绘（涂抹选区加一句话，AI 只换涂抹区域）、圈注（在图上画圈写意见，可生成批注卡）；图层面板每层还能调混合模式和阴影，文字层可调描边颜色与宽度；画布上加文字点左侧工具条的 T（或按 T 键）再点任意位置，双击文字再编辑，选中后顶栏可改预设、字号、加粗、对齐、颜色、背景和描边，拖右下角改宽度、高度自动跟随；抠图点顶栏剪刀图标，超清（2
                     倍放大锐化）点顶栏超清图标，同一个功能只有一个入口。编辑结果点「应用」写回本卡，或「存为新卡」保留原图。单张保存到电脑点卡片顶栏的导出图标存原图 PNG，或点抠图图标（剪刀虚线）存透明 PNG（右键卡片或大图预览里也有）：抠图默认去贴纸描边（白色描边和阴影圈一起去掉），默认深色底预览检查白边；羽化、收边、去描边开关和擦除/补回笔刷收在「高级设置」里，再选原尺寸/1024/512
                     下载。多选图片卡后点多选顶栏的批量导出图标，批量抠图打包 ZIP。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    回收站、操作记录、自动备份与运行状态
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="回收站、操作记录、自动备份与运行状态">
                   <p className="pb-3 text-[var(--dim)]">
                     删除的卡片和整个项目先进回收站（右上角「更多」里），图片和连线可一起恢复，彻底删除才真正清理。「操作记录」能看谁改了什么（连线、版本、模板、书签、批量编辑都记）。「运行状态」看服务是否正常、待同步离线编辑、近一小时生成/AI 次数（防刷上限每分钟 60 次）、保存冲突和慢操作记录。自动备份开启后，画布有改动且到了间隔，会自动把资产包
                     ZIP 下载到你的设备；间隔和开关也在「更多」里设置。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    手机手势
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="手机手势">
                   <p className="pb-3 text-[var(--dim)]">
                     双指捏合缩放、单指拖动平移；长按卡片或空白处弹出菜单（和右键一样）；拖卡到屏幕边缘，画布会自动滚动，方便把卡拖到远处。左侧竖工具条是纯图标：选择、抓手、文字、图片、人物、镜头、连线、分组框、上传，便签、批注和适配器收在「更多工具」里。
                   </p>
-                </details>
-                <details className="help-section">
-                  <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-                    导出与导入
-                    <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
-                  </summary>
+                </HelpSection>
+                <HelpSection title="导出与导入">
                   <p className="pb-3 text-[var(--dim)]">
                     右上角「导出」只列常用项：资产包 ZIP
                     把全部卡片图片、提示词文本和项目数据打包成一个压缩包，最适合存电脑备份；画布
@@ -13903,7 +13681,7 @@ export function App() {
                     ComfyUI_IPAdapter_plus / ComfyUI_InstantID
                     插件和对应模型）。所有导出文件名都带项目名和日期。
                   </p>
-                </details>
+                </HelpSection>
               </div>
             </div>
           </div>
@@ -13911,53 +13689,7 @@ export function App() {
 
         {/* Notice: typed toast, optional 撤销/重试 action */}
         {notice && (
-          <div
-            role={notice.kind === "error" ? "alert" : "status"}
-            aria-live={notice.kind === "error" ? "assertive" : "polite"}
-            className={`${noticeLeaving ? "toast-out leaving" : "toast-in"} absolute bottom-[152px] left-2 right-2 z-[60] mx-auto flex w-fit max-w-[calc(100%-16px)] items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-sm font-medium shadow-xl sm:bottom-24 ${
-              notice.kind === "error"
-                ? "bg-[var(--danger)] text-white"
-                : "bg-[var(--text)] text-[var(--bg)]"
-            }`}
-          >
-            {notice.kind === "error" ? (
-              <AlertTriangle size={15} className="toast-check shrink-0" />
-            ) : (
-              <Check size={15} className="toast-check shrink-0" />
-            )}
-            <span className="min-w-0">{notice.text}</span>
-            {notice.onAction && (
-              <button
-                type="button"
-                aria-label={notice.actionLabel ?? "执行"}
-                onClick={() => {
-                  const act = notice.onAction;
-                  dismissNotice();
-                  act?.();
-                }}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${
-                  notice.kind === "error"
-                    ? "bg-white/20 text-white hover:bg-white/30"
-                    : "bg-[var(--accent)] text-[var(--on-accent)]"
-                }`}
-              >
-                {notice.actionLabel}
-              </button>
-            )}
-            <button
-              type="button"
-              aria-label="关闭提示"
-              onClick={dismissNotice}
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                notice.kind === "error"
-                  ? "text-white/85 hover:bg-white/20"
-                  : "opacity-70 hover:opacity-100"
-              }`}
-              style={{ minHeight: 0 }}
-            >
-              <X size={15} />
-            </button>
-          </div>
+          <Toast notice={notice} leaving={noticeLeaving} onDismiss={dismissNotice} />
         )}
 
         {/* Onboarding guide */}
@@ -13975,11 +13707,11 @@ export function App() {
         )}
 
         {showShortcuts && (
-          <div className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6" style={{ background: "rgba(0,0,0,0.5)" }} onClick={() => setShowShortcuts(false)}>
+          <DialogShell onClose={() => setShowShortcuts(false)}>
             <div role="dialog" aria-label="快捷键面板" className="glass-panel dialog-in max-h-[88%] w-full max-w-lg overflow-y-auto rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-start justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight"><Keyboard size={19} className="text-[var(--accent)]" /> 快捷键</h2>
-                <button type="button" aria-label="关闭快捷键面板" onClick={() => setShowShortcuts(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"><X size={18} /></button>
+                <IconButton type="button" aria-label="关闭快捷键面板" onClick={() => setShowShortcuts(false)} variant="plain"><X size={18} /></IconButton>
               </div>
               <dl className="mt-3 space-y-1 text-sm">
                 {[
@@ -14006,7 +13738,7 @@ export function App() {
               </dl>
               <p className="mt-3 text-xs leading-relaxed text-[var(--dim)]">键盘选中卡后，顶栏、图层方向键和属性面板都可用键盘操作；焦点环在深浅主题下都可见。</p>
             </div>
-          </div>
+          </DialogShell>
         )}
 
         {/* Global search palette */}
@@ -14145,93 +13877,6 @@ export function App() {
         }}
       />
     </div>
-  );
-}
-
-/** Advanced parameters fold: collapsed by default so dialogs open
- *  on preview + necessary options + the primary button only. */
-function AdvancedFold(props: {
-  label?: string;
-  hint?: string;
-  children: ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-  const label = props.label ?? "高级设置";
-  return (
-    <div className="mt-2.5 border-t border-[var(--border)] pt-1">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-label={`${open ? "收起" : "展开"}${label}`}
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-1.5 py-1.5 text-left text-[13px] font-medium text-[var(--dim)]"
-      >
-        <SlidersHorizontal size={14} className="shrink-0" />
-        {label}
-        {props.hint && (
-          <span className="min-w-0 flex-1 truncate text-right text-[11px] font-normal">
-            {props.hint}
-          </span>
-        )}
-        <ChevronDown size={15} className="chevron-rotate shrink-0" />
-      </button>
-      {open && <div className="pb-1 pt-1">{props.children}</div>}
-    </div>
-  );
-}
-
-function ExportMenuItem(props: {
-  icon: ReactNode;
-  iconBg: string;
-  iconColor: string;
-  title: string;
-  subtitle?: string;
-  ext?: string;
-  badge?: string;
-  busy?: boolean;
-  disabled?: boolean;
-  ariaLabel?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={props.ariaLabel ?? `导出${props.title}`}
-      disabled={props.disabled}
-      onClick={props.onClick}
-      className="flex w-full items-center gap-2.5 rounded-2xl px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--surface-2)] focus-visible:bg-[var(--surface-2)] focus-visible:outline-none disabled:opacity-50"
-    >
-      <span
-        aria-hidden="true"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-        style={{ background: props.iconBg, color: props.iconColor }}
-      >
-        {props.busy ? <Loader2 size={18} className="animate-spin" /> : props.icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-sm font-medium leading-snug">
-          <span className="truncate">{props.title}</span>
-          {props.badge && (
-            <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-1.5 py-px text-[10px] font-semibold text-[var(--accent)]">
-              {props.badge}
-            </span>
-          )}
-        </span>
-        {props.subtitle && (
-          <span className="mt-0.5 block truncate text-xs leading-snug text-[var(--dim)]">
-            {props.subtitle}
-          </span>
-        )}
-      </span>
-      {props.ext && (
-        <span
-          aria-hidden="true"
-          className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-[var(--dim)]"
-        >
-          {props.ext}
-        </span>
-      )}
-    </button>
   );
 }
 
@@ -14613,25 +14258,25 @@ function NodeCard(props: {
             <div className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto">
               {isText && (
                 <>
-                  <button
+                  <DarkBarButton
                     type="button"
                     aria-label="文字预设：标题、正文、字幕、标注"
                     aria-expanded={textMenu === "preset"}
                     title="预设样式"
-                    className="dark-bar-btn"
+                    
                     onClick={() =>
                       setTextMenu((m) => (m === "preset" ? null : "preset"))
                     }
                   >
                     预设
                     <ChevronDown size={13} />
-                  </button>
-                  <span aria-hidden="true" className="dark-bar-divider" />
-                  <button
+                  </DarkBarButton>
+                  <DarkBarDivider />
+                  <DarkBarButton
                     type="button"
                     aria-label="减小字号"
                     title="减小字号"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() =>
                       props.onTextStyle({
                         fontSize: clamp(textStyle.fontSize - 2, 12, 96),
@@ -14640,18 +14285,18 @@ function NodeCard(props: {
                     }
                   >
                     <Minus size={15} />
-                  </button>
+                  </DarkBarButton>
                   <span
                     aria-label={`当前字号 ${Math.round(textStyle.fontSize)}`}
                     className="min-w-[30px] text-center text-[13px] font-medium tabular-nums"
                   >
                     {Math.round(textStyle.fontSize)}
                   </span>
-                  <button
+                  <DarkBarButton
                     type="button"
                     aria-label="加大字号"
                     title="加大字号"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() =>
                       props.onTextStyle({
                         fontSize: clamp(textStyle.fontSize + 2, 12, 96),
@@ -14660,20 +14305,20 @@ function NodeCard(props: {
                     }
                   >
                     <Plus size={15} />
-                  </button>
-                  <button
+                  </DarkBarButton>
+                  <DarkBarButton
                     type="button"
                     aria-label={textStyle.bold ? "取消加粗" : "加粗"}
                     aria-pressed={textStyle.bold}
                     title="加粗"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() =>
                       props.onTextStyle({ bold: !textStyle.bold, preset: "" })
                     }
                   >
                     <Bold size={16} />
-                  </button>
-                  <button
+                  </DarkBarButton>
+                  <DarkBarButton
                     type="button"
                     aria-label={`对齐方式：${
                       textStyle.align === "left"
@@ -14683,7 +14328,7 @@ function NodeCard(props: {
                           : "右对齐"
                     }，点击切换`}
                     title="对齐（左 / 中 / 右）"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() =>
                       props.onTextStyle({
                         align:
@@ -14703,14 +14348,14 @@ function NodeCard(props: {
                     ) : (
                       <AlignRight size={16} />
                     )}
-                  </button>
-                  <span aria-hidden="true" className="dark-bar-divider" />
-                  <button
+                  </DarkBarButton>
+                  <DarkBarDivider />
+                  <DarkBarButton
                     type="button"
                     aria-label="文字颜色"
                     aria-expanded={textMenu === "color"}
                     title="文字颜色"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() =>
                       setTextMenu((m) => (m === "color" ? null : "color"))
                     }
@@ -14722,13 +14367,13 @@ function NodeCard(props: {
                         background: textStyle.color || "var(--text)",
                       }}
                     />
-                  </button>
-                  <button
+                  </DarkBarButton>
+                  <DarkBarButton
                     type="button"
                     aria-label="文字背景色"
                     aria-expanded={textMenu === "bg"}
                     title="背景色"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() =>
                       setTextMenu((m) => (m === "bg" ? null : "bg"))
                     }
@@ -14743,13 +14388,13 @@ function NodeCard(props: {
                     >
                       A
                     </span>
-                  </button>
-                  <button
+                  </DarkBarButton>
+                  <DarkBarButton
                     type="button"
                     aria-label={textStyle.stroke ? "关闭描边" : "开启描边"}
                     aria-pressed={textStyle.stroke}
                     title="描边（压图更清楚）"
-                    className="dark-bar-btn"
+                    
                     onClick={() =>
                       props.onTextStyle({
                         stroke: !textStyle.stroke,
@@ -14758,126 +14403,126 @@ function NodeCard(props: {
                     }
                   >
                     描边
-                  </button>
-                  <span aria-hidden="true" className="dark-bar-divider" />
+                  </DarkBarButton>
+                  <DarkBarDivider />
                 </>
               )}
               {isShape && (
                 <>
-                  <button
+                  <DarkBarButton
                     type="button"
                     aria-label="图形类型：矩形、圆形、三角、菱形、线条、箭头"
                     aria-expanded={shapeMenu === "type"}
                     title="图形类型"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() => setShapeMenu((m) => (m === "type" ? null : "type"))}
                   >
                     <Shapes size={16} />
-                  </button>
-                  <button
+                  </DarkBarButton>
+                  <DarkBarButton
                     type="button"
                     aria-label="图形填充色"
                     aria-expanded={shapeMenu === "fill"}
                     title="填充色"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() => setShapeMenu((m) => (m === "fill" ? null : "fill"))}
                   >
                     <span aria-hidden="true" className="h-[18px] w-[18px] rounded-[5px] border border-white/40" style={{ background: shapeStyle.fill || "transparent" }} />
-                  </button>
-                  <button
+                  </DarkBarButton>
+                  <DarkBarButton
                     type="button"
                     aria-label="图形描边色"
                     aria-expanded={shapeMenu === "stroke"}
                     title="描边色"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() => setShapeMenu((m) => (m === "stroke" ? null : "stroke"))}
                   >
                     <span aria-hidden="true" className="flex h-[18px] w-[18px] items-center justify-center rounded-full border-2" style={{ borderColor: shapeStyle.stroke || "rgba(255,255,255,0.5)" }} />
-                  </button>
-                  <span aria-hidden="true" className="dark-bar-divider" />
-                  <button
+                  </DarkBarButton>
+                  <DarkBarDivider />
+                  <DarkBarButton
                     type="button"
                     aria-label="逆时针旋转 15 度"
                     title="旋转 -15°"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() => props.onShapeStyle({ rotation: ((shapeStyle.rotation - 15 + 540) % 360) - 180 })}
                   >
                     <RotateCcw size={15} />
-                  </button>
+                  </DarkBarButton>
                   <span aria-label={`当前旋转 ${Math.round(shapeStyle.rotation)} 度`} className="min-w-[34px] text-center text-[12px] font-medium tabular-nums">
                     {Math.round(shapeStyle.rotation)}°
                   </span>
-                  <button
+                  <DarkBarButton
                     type="button"
                     aria-label="顺时针旋转 15 度"
                     title="旋转 +15°"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() => props.onShapeStyle({ rotation: ((shapeStyle.rotation + 15 + 540) % 360) - 180 })}
                   >
                     <RotateCw size={15} />
-                  </button>
-                  <span aria-hidden="true" className="dark-bar-divider" />
+                  </DarkBarButton>
+                  <DarkBarDivider />
                 </>
               )}
               {isAudio && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label={node.imageUrl ? "替换音频文件" : "上传音频文件"}
                   title={node.imageUrl ? "替换音频" : "上传音频（MP3/WAV/M4A）"}
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onPickAudio}
                 >
                   <Upload size={16} />
-                </button>
+                </DarkBarButton>
               )}
               {isLottie && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label={node.imageUrl ? "替换 Lottie 动画文件" : "上传 Lottie JSON 动画文件"}
                   title={node.imageUrl ? "替换动画" : "上传 Lottie JSON（AE / LottieFiles 导出）"}
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onPickLottie}
                 >
                   <Upload size={16} />
-                </button>
+                </DarkBarButton>
               )}
               {isLottie && node.imageUrl && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label="导出这张卡的 Lottie JSON"
                   title="导出 Lottie JSON"
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onExportLottie}
                 >
                   <Download size={16} />
-                </button>
+                </DarkBarButton>
               )}
               {isUi && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label="打开 UI 设计编辑器"
                   title="UI 设计（组件库 / 图层 / 令牌 / AI 改稿品评 / 导出）"
-                  className="dark-bar-btn"
+                  
                   onClick={props.onOpenUiDesign}
                 >
                   <LayoutDashboard size={16} className="text-[#ff8a3d]" />
                   UI 设计
-                </button>
+                </DarkBarButton>
               )}
               {isUi && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label="原型预览：点元素跳转多画板流程"
                   title="原型预览（点元素跳转；连线也是流程）"
-                  className="dark-bar-btn"
+                  
                   onClick={props.onOpenPrototype}
                 >
                   <Play size={15} className="text-[#ff8a3d]" />
                   原型
-                </button>
+                </DarkBarButton>
               )}
               {canGenerate && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label={
                     props.generating
@@ -14894,94 +14539,94 @@ function NodeCard(props: {
                         : "生成新图（点开写补充要求）"
                   }
                   disabled={props.generating}
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onGenerate}
                 >
                   {props.generating ? (
-                    <Loader2 size={16} className="animate-spin" />
+                    <Spinner size={16} />
                   ) : (
                     <Sparkles size={16} className="text-[#ff8a3d]" />
                   )}
-                </button>
+                </DarkBarButton>
               )}
               {node.kind === "character" && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label="多角度资产槽：正面、侧面、背面、表情集"
                   title="多角度资产槽（正面 / 侧面 / 背面 / 表情集）"
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onMultiAngle}
                 >
                   <Rotate3d size={16} />
-                </button>
+                </DarkBarButton>
               )}
               {(node.kind === "image" || node.kind === "subject") && node.imageUrl && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label="多角度生成：同一主体换不同视角"
                   title="多角度生成（同一主体，换视角出多版挑选）"
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onMultiAngle}
                 >
                   <Rotate3d size={16} />
-                </button>
+                </DarkBarButton>
               )}
               {node.kind === "shot" && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label="首尾帧：挂首帧图和尾帧图"
                   title="首尾帧（在属性面板挂首帧 / 尾帧图）"
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onOpenFrames}
                 >
                   <Film size={16} />
-                </button>
+                </DarkBarButton>
               )}
               {hasImage && !node.imageUrl && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label="上传图片到这张卡"
                   title={lockedCard ? "已锁定，先解锁" : "上传图片"}
                   disabled={lockedCard}
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onPickImage}
                 >
                   <Upload size={16} />
-                </button>
+                </DarkBarButton>
               )}
               {hasImage && node.imageUrl && (
                 <>
-                  <button
+                  <DarkBarButton
                     type="button"
                     aria-label="抠图：精细去除背景，导出透明 PNG"
                     title="抠图（精细去背景，透明 PNG）"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() => props.onExportPng("transparent")}
                   >
                     <ScissorsLineDashed size={16} />
-                  </button>
-                  <button
+                  </DarkBarButton>
+                  <DarkBarButton
                     type="button"
                     aria-label="超清：2 倍放大锐化这张图"
                     title="超清（2 倍放大锐化）"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() => props.onEditImage("upscale")}
                   >
                     <Scaling size={16} />
-                  </button>
-                  <button
+                  </DarkBarButton>
+                  <DarkBarButton
                     type="button"
                     aria-label="编辑图片：裁剪、文字、圈注"
                     title="编辑图片（裁剪 / 文字 / 圈注）"
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={() => props.onEditImage("crop")}
                   >
                     <SquarePen size={16} />
-                  </button>
+                  </DarkBarButton>
                 </>
               )}
               {ANIMATABLE_KINDS.includes(node.kind) && node.imageUrl && (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label={
                     animSettingsOf(node.data).preset === "none"
@@ -14989,44 +14634,44 @@ function NodeCard(props: {
                       : `图片动画：${animLabel(animSettingsOf(node.data)) ?? ""}，点开调整或导出`
                   }
                   title="图片动画（预设 / 预览 / 导出 GIF·WebP·MP4）"
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onOpenAnim}
                 >
                   <Play size={16} className="text-[#ff8a3d]" />
-                </button>
+                </DarkBarButton>
               )}
               {isFrame ? (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label="导出这一组为 ZIP"
                   title="导出这一组（ZIP）"
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onExportGroup}
                 >
                   <Download size={16} />
-                </button>
+                </DarkBarButton>
               ) : isAdapterKind ? (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label="导出 ComfyUI 工作流 JSON"
                   title="导出 ComfyUI 工作流 JSON"
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onExportWorkflow}
                 >
                   <Download size={16} />
-                </button>
+                </DarkBarButton>
               ) : hasImage && node.imageUrl ? (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label="导出这张卡的图片为原图 PNG"
                   title="导出原图 PNG（抠图版点「抠图」）"
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={() => props.onExportPng("original")}
                 >
                   <Download size={16} />
-                </button>
+                </DarkBarButton>
               ) : copyInBar ? (
-                <button
+                <DarkBarButton
                   type="button"
                   aria-label={
                     node.kind === "shot"
@@ -15034,16 +14679,16 @@ function NodeCard(props: {
                       : "复制提示词"
                   }
                   title="复制提示词"
-                  className="dark-bar-btn dark-bar-icon"
+                  iconOnly
                   onClick={props.onCopy}
                 >
                   <Copy size={16} />
-                </button>
+                </DarkBarButton>
               ) : null}
               {(node.kind === "character" || node.kind === "subject") && (
                 <>
-                  <span aria-hidden="true" className="dark-bar-divider" />
-                  <button
+                  <DarkBarDivider />
+                  <DarkBarButton
                     type="button"
                     aria-label={
                       lockedCard
@@ -15056,11 +14701,11 @@ function NodeCard(props: {
                         ? "已锁定，点解锁"
                         : "锁定参考图与一致性提示词"
                     }
-                    className="dark-bar-btn dark-bar-icon"
+                    iconOnly
                     onClick={props.onToggleLock}
                   >
                     {lockedCard ? <Lock size={16} /> : <LockOpen size={16} />}
-                  </button>
+                  </DarkBarButton>
                 </>
               )}
             </div>
@@ -15086,13 +14731,13 @@ function NodeCard(props: {
               >
                 {textMenu === "preset" &&
                   TEXT_PRESETS.map((preset) => (
-                    <button
+                    <MenuItem
                       key={preset.key}
                       type="button"
                       role="menuitem"
                       aria-label={`套用${preset.label}预设`}
                       aria-pressed={textStyle.preset === preset.key}
-                      className="menu-item"
+                      
                       onClick={() => {
                         setTextMenu(null);
                         props.onTextStyle({
@@ -15129,7 +14774,7 @@ function NodeCard(props: {
                         {preset.style.fontSize}px
                         {preset.style.bold ? " · 粗" : ""}
                       </span>
-                    </button>
+                    </MenuItem>
                   ))}
                 {textMenu !== "preset" && (
                   <div className="p-1.5">
@@ -15240,18 +14885,18 @@ function NodeCard(props: {
               >
                 {shapeMenu === "type" &&
                   SHAPE_TYPES.map((t) => (
-                    <button
+                    <MenuItem
                       key={t.key}
                       type="button"
                       role="menuitem"
                       aria-label={`改为${t.label}`}
                       aria-pressed={shapeStyle.shapeType === t.key}
-                      className="menu-item"
+                      
                       onClick={() => { setShapeMenu(null); props.onShapeStyle({ shapeType: t.key }); }}
                     >
                       {t.key === "ellipse" ? <Circle size={15} /> : t.key === "triangle" ? <Triangle size={15} /> : t.key === "diamond" ? <Diamond size={15} /> : t.key === "arrow" ? <MoveUpRight size={15} /> : t.key === "line" ? <Minus size={15} /> : <Square size={15} />}
                       {t.label}
-                    </button>
+                    </MenuItem>
                   ))}
                 {shapeMenu !== "type" && (
                   <div className="p-1.5">
@@ -15309,34 +14954,34 @@ function NodeCard(props: {
                 )}
               </div>
             )}
-            <span aria-hidden="true" className="dark-bar-divider" />
-            <button
+            <DarkBarDivider />
+            <DarkBarButton
               type="button"
               aria-label={layerLocked ? "解锁卡片" : "锁定卡片，防误拖"}
               aria-pressed={layerLocked}
               title={layerLocked ? "卡片已锁定，点解锁" : "锁定卡片（防误拖/缩放）"}
-              className="dark-bar-btn dark-bar-icon shrink-0"
+              iconOnly className="shrink-0"
               onClick={props.onToggleLayerLock}
             >
               {layerLocked ? <Lock size={16} /> : <LockOpen size={16} />}
-            </button>
-            <button
+            </DarkBarButton>
+            <DarkBarButton
               type="button"
               aria-label={props.inspectorOpen ? "收起属性面板" : "编辑属性"}
               aria-pressed={props.inspectorOpen}
               title="属性（名称、字段、分类、标签）"
-              className="dark-bar-btn dark-bar-icon shrink-0"
+              iconOnly className="shrink-0"
               onClick={props.onToggleInspector}
             >
               <SlidersHorizontal size={16} />
-            </button>
+            </DarkBarButton>
             <div ref={moreRef} className="relative shrink-0">
-              <button
+              <DarkBarButton
                 type="button"
                 aria-label="更多操作"
                 aria-expanded={moreOpen}
                 title="更多：复制、连线、收藏、存模板、置顶、删除"
-                className="dark-bar-btn dark-bar-icon"
+                iconOnly
                 onClick={() => {
                   setMoreOpen((o) => !o);
                   setConfirmDelete(false);
@@ -15344,7 +14989,7 @@ function NodeCard(props: {
                 }}
               >
                 <MoreHorizontal size={16} />
-              </button>
+              </DarkBarButton>
               {moreOpen && (
                 <div
                   role="menu"
@@ -15360,32 +15005,32 @@ function NodeCard(props: {
                   }}
                 >
                   {hasCardImage(node) && (
-                    <button type="button" role="menuitem" aria-label="放大预览图片" className="menu-item" onClick={() => { setMoreOpen(false); props.onPreview(); }}>
+                    <MenuItem type="button" role="menuitem" aria-label="放大预览图片"  onClick={() => { setMoreOpen(false); props.onPreview(); }}>
                       <Expand size={15} className="shrink-0" /> 放大预览
                       
-                    </button>
+                    </MenuItem>
                   )}
                   {ANIMATABLE_KINDS.includes(node.kind) && hasCardImage(node) && (
-                    <button type="button" role="menuitem" aria-label="图片动画：预设、预览、导出 GIF 动图" className="menu-item" onClick={() => { setMoreOpen(false); props.onOpenAnim(); }}>
+                    <MenuItem type="button" role="menuitem" aria-label="图片动画：预设、预览、导出 GIF 动图"  onClick={() => { setMoreOpen(false); props.onOpenAnim(); }}>
                       <Play size={15} className="shrink-0" /> 图片动画
                       <span className="menu-hint">{animLabel(animSettingsOf(node.data)) ?? "GIF / MP4"}</span>
-                    </button>
+                    </MenuItem>
                   )}
-                  <button type="button" role="menuitem" aria-label="复制这张卡" className="menu-item" onClick={() => { setMoreOpen(false); props.onDuplicate(); }}>
+                  <MenuItem type="button" role="menuitem" aria-label="复制这张卡"  onClick={() => { setMoreOpen(false); props.onDuplicate(); }}>
                     <Copy size={15} className="shrink-0" /> 复制这张卡
                     <span className="menu-hint">Ctrl+D</span>
-                  </button>
+                  </MenuItem>
                   {!isFrame && (
-                    <button type="button" role="menuitem" aria-label="连线到另一张卡" className="menu-item" onClick={() => { setMoreOpen(false); props.onConnect(); }}>
+                    <MenuItem type="button" role="menuitem" aria-label="连线到另一张卡"  onClick={() => { setMoreOpen(false); props.onConnect(); }}>
                       <Link2 size={15} className="shrink-0" /> 连线
-                    </button>
+                    </MenuItem>
                   )}
-                  <button
+                  <MenuItem
                     type="button"
                     role="menuitem"
                     aria-label={favorite ? "取消收藏" : "收藏这张卡"}
                     aria-pressed={favorite}
-                    className="menu-item"
+                    
                     onClick={() => { setMoreOpen(false); props.onToggleFavorite(); }}
                   >
                     <Star
@@ -15395,88 +15040,88 @@ function NodeCard(props: {
                       color={favorite ? "#f59e0b" : undefined}
                     />{" "}
                     {favorite ? "取消收藏" : "收藏"}
-                  </button>
+                  </MenuItem>
                   {!isFrame && !copyInBar && (
-                    <button type="button" role="menuitem" aria-label="复制提示词" className="menu-item" onClick={() => { setMoreOpen(false); props.onCopy(); }}>
+                    <MenuItem type="button" role="menuitem" aria-label="复制提示词"  onClick={() => { setMoreOpen(false); props.onCopy(); }}>
                       <CopyCheck size={15} className="shrink-0" /> 复制提示词
-                    </button>
+                    </MenuItem>
                   )}
                   {isFrame && (
                     <>
-                      <button type="button" role="menuitem" aria-label="导出这一组为 PNG" className="menu-item" onClick={() => { setMoreOpen(false); props.onExportGroupPng(); }}>
+                      <MenuItem type="button" role="menuitem" aria-label="导出这一组为 PNG"  onClick={() => { setMoreOpen(false); props.onExportGroupPng(); }}>
                         <ImageIcon size={15} className="shrink-0" /> 导出这一组
                         <span className="menu-hint">PNG</span>
-                      </button>
-                      <button type="button" role="menuitem" aria-label="导出这一组为 Markdown" className="menu-item" onClick={() => { setMoreOpen(false); props.onExportGroupMarkdown(); }}>
+                      </MenuItem>
+                      <MenuItem type="button" role="menuitem" aria-label="导出这一组为 Markdown"  onClick={() => { setMoreOpen(false); props.onExportGroupMarkdown(); }}>
                         <FileText size={15} className="shrink-0" /> 导出这一组
                         <span className="menu-hint">Markdown</span>
-                      </button>
+                      </MenuItem>
                     </>
                   )}
                   {isAdapterKind && node.imageUrl && (
-                    <button type="button" role="menuitem" aria-label="导出这张卡的图片为 PNG，原图或透明抠图" className="menu-item" onClick={() => { setMoreOpen(false); props.onExportPng("transparent"); }}>
+                    <MenuItem type="button" role="menuitem" aria-label="导出这张卡的图片为 PNG，原图或透明抠图"  onClick={() => { setMoreOpen(false); props.onExportPng("transparent"); }}>
                       <ScissorsLineDashed size={15} className="shrink-0" /> 导出 PNG
-                    </button>
+                    </MenuItem>
                   )}
                   {hasImage && node.imageUrl && (
                     <>
-                      <button type="button" role="menuitem" aria-label="上传图片替换这张图" disabled={lockedCard} className="menu-item" onClick={() => { setMoreOpen(false); props.onPickImage(); }}>
+                      <MenuItem type="button" role="menuitem" aria-label="上传图片替换这张图" disabled={lockedCard}  onClick={() => { setMoreOpen(false); props.onPickImage(); }}>
                         <Upload size={15} className="shrink-0" /> 替换图片
                         {lockedCard && <span className="menu-hint">已锁定</span>}
-                      </button>
-                      <button type="button" role="menuitem" aria-label="移除这张卡的图片" disabled={lockedCard} className="menu-item" onClick={() => { setMoreOpen(false); props.onRemoveImage(); }}>
+                      </MenuItem>
+                      <MenuItem type="button" role="menuitem" aria-label="移除这张卡的图片" disabled={lockedCard}  onClick={() => { setMoreOpen(false); props.onRemoveImage(); }}>
                         <Trash2 size={15} className="shrink-0" /> 移除图片
                         {lockedCard && <span className="menu-hint">已锁定</span>}
-                      </button>
+                      </MenuItem>
                     </>
                   )}
-                  <button type="button" role="menuitem" aria-label="把这张卡存为模板" className="menu-item" onClick={() => { setMoreOpen(false); props.onSaveTemplate(); }}>
+                  <MenuItem type="button" role="menuitem" aria-label="把这张卡存为模板"  onClick={() => { setMoreOpen(false); props.onSaveTemplate(); }}>
                     <BookmarkPlus size={15} className="shrink-0" /> 存为模板
                     
-                  </button>
-                  <div aria-hidden="true" className="menu-divider" />
-                  <p className="menu-group">卡片层级</p>
-                  <button type="button" role="menuitem" aria-label="卡片移到最上层" className="menu-item" onClick={() => { setMoreOpen(false); props.onLayerAction("top"); }}>
+                  </MenuItem>
+                  <MenuDivider />
+                  <MenuGroup>卡片层级</MenuGroup>
+                  <MenuItem type="button" role="menuitem" aria-label="卡片移到最上层"  onClick={() => { setMoreOpen(false); props.onLayerAction("top"); }}>
                     <ChevronsUp size={15} className="shrink-0" /> 移到最上层
-                  </button>
-                  <button type="button" role="menuitem" aria-label="卡片上移一层" className="menu-item" onClick={() => { setMoreOpen(false); props.onLayerAction("up"); }}>
+                  </MenuItem>
+                  <MenuItem type="button" role="menuitem" aria-label="卡片上移一层"  onClick={() => { setMoreOpen(false); props.onLayerAction("up"); }}>
                     <ArrowUp size={15} className="shrink-0" /> 上移一层
-                  </button>
-                  <button type="button" role="menuitem" aria-label="卡片下移一层" className="menu-item" onClick={() => { setMoreOpen(false); props.onLayerAction("down"); }}>
+                  </MenuItem>
+                  <MenuItem type="button" role="menuitem" aria-label="卡片下移一层"  onClick={() => { setMoreOpen(false); props.onLayerAction("down"); }}>
                     <ArrowDown size={15} className="shrink-0" /> 下移一层
-                  </button>
-                  <button type="button" role="menuitem" aria-label="卡片移到最下层" className="menu-item" onClick={() => { setMoreOpen(false); props.onLayerAction("bottom"); }}>
+                  </MenuItem>
+                  <MenuItem type="button" role="menuitem" aria-label="卡片移到最下层"  onClick={() => { setMoreOpen(false); props.onLayerAction("bottom"); }}>
                     <ChevronsDown size={15} className="shrink-0" /> 移到最下层
-                  </button>
+                  </MenuItem>
                   {isAudio && node.imageUrl && (
-                    <button type="button" role="menuitem" aria-label="移除这张卡的音频" className="menu-item" onClick={() => { setMoreOpen(false); props.onRemoveImage(); }}>
+                    <MenuItem type="button" role="menuitem" aria-label="移除这张卡的音频"  onClick={() => { setMoreOpen(false); props.onRemoveImage(); }}>
                       <Trash2 size={15} className="shrink-0" /> 移除音频
-                    </button>
+                    </MenuItem>
                   )}
                   {isLottie && node.imageUrl && (
-                    <button type="button" role="menuitem" aria-label="移除这张卡的 Lottie 动画" className="menu-item" onClick={() => { setMoreOpen(false); props.onRemoveImage(); }}>
+                    <MenuItem type="button" role="menuitem" aria-label="移除这张卡的 Lottie 动画"  onClick={() => { setMoreOpen(false); props.onRemoveImage(); }}>
                       <Trash2 size={15} className="shrink-0" /> 移除动画
-                    </button>
+                    </MenuItem>
                   )}
                   {!isFrame && (
-                    <button
+                    <MenuItem
                       type="button"
                       role="menuitem"
                       aria-label={isPinned(node) ? "取消置顶" : "置顶这张卡"}
                       aria-pressed={isPinned(node)}
-                      className="menu-item"
+                      
                       onClick={() => { setMoreOpen(false); props.onTogglePin(); }}
                     >
                       <Pin size={15} className="shrink-0" /> {isPinned(node) ? "取消置顶" : "置顶"}
-                    </button>
+                    </MenuItem>
                   )}
-                  <div aria-hidden="true" className="menu-divider" />
+                  <MenuDivider />
                   {confirmDelete ? (
-                    <button
+                    <MenuItem
                       type="button"
                       role="menuitem"
                       aria-label={isFrame ? "确认删除分组框，保留组内卡片" : "确认删除这张卡"}
-                      className="menu-item menu-confirm bg-[var(--danger)] font-medium"
+                      tone="confirm" className="bg-[var(--danger)] font-medium"
                       onClick={() => {
                         setMoreOpen(false);
                         props.onDelete();
@@ -15484,25 +15129,25 @@ function NodeCard(props: {
                     >
                       <Trash2 size={15} className="shrink-0" /> {isFrame ? "确认删框（留卡）？" : "确认删除？"}
                       
-                    </button>
+                    </MenuItem>
                   ) : (
-                    <button
+                    <MenuItem
                       type="button"
                       role="menuitem"
                       aria-label={isFrame ? "删除分组框，保留组内卡片" : "删除这张卡"}
-                      className="menu-item menu-danger"
+                      tone="danger"
                       onClick={() => setConfirmDelete(true)}
                     >
                       <Trash2 size={15} className="shrink-0" /> {isFrame ? "删除分组框（留卡）" : "删除这张卡"}
-                    </button>
+                    </MenuItem>
                   )}
                   {isFrame &&
                     (confirmDeleteGroup ? (
-                      <button
+                      <MenuItem
                         type="button"
                         role="menuitem"
                         aria-label="确认删除分组和组内全部卡片"
-                        className="menu-item menu-confirm bg-[var(--danger)] font-medium"
+                        tone="confirm" className="bg-[var(--danger)] font-medium"
                         onClick={() => {
                           setMoreOpen(false);
                           props.onDeleteGroupContents();
@@ -15510,17 +15155,17 @@ function NodeCard(props: {
                       >
                         <Trash2 size={15} className="shrink-0" /> 确认删组 + {props.memberCount} 张卡？
                         
-                      </button>
+                      </MenuItem>
                     ) : (
-                      <button
+                      <MenuItem
                         type="button"
                         role="menuitem"
                         aria-label="删除分组和组内全部卡片"
-                        className="menu-item menu-danger"
+                        tone="danger"
                         onClick={() => setConfirmDeleteGroup(true)}
                       >
                         <Trash2 size={15} className="shrink-0" /> 删除分组和组内卡片
-                      </button>
+                      </MenuItem>
                     ))}
                 </div>
               )}
@@ -15910,7 +15555,7 @@ function NodeCard(props: {
         )}
         {props.generating && (
           <div className="mx-3.5 mt-2.5 flex items-center gap-2 rounded-xl bg-[var(--accent-soft)] px-3 py-2 text-xs font-medium text-[var(--accent)]">
-            <Loader2 size={14} className="animate-spin" />
+            <Spinner size={14} />
             AI 生成中，结果会自动落成新卡…
           </div>
         )}
@@ -16240,46 +15885,6 @@ function NodeCard(props: {
   );
 }
 
-/** Figma-style property group: flat divider + group title row, no
- *  boxed card. Every group in the sidebar (图片 / 属性 / 生成 / …)
- *  uses this one shape and folds away from its title row. */
-/** Segmented control row for the animation panel （速度/循环/背景…). */
-function AnimSegmented<T extends string | number>(props: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div className="mt-2.5 flex items-center gap-2">
-      <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">{props.label}</span>
-      <div className="flex min-w-0 flex-1 gap-1" role="group" aria-label={props.label}>
-        {props.options.map((o) => (
-          <button
-            key={String(o.value)}
-            type="button"
-            aria-label={`${props.label}：${o.label}`}
-            aria-pressed={props.value === o.value}
-            onClick={() => props.onChange(o.value)}
-            className={`min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-[13px] font-medium ${
-              props.value === o.value
-                ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                : "bg-[var(--surface-2)] text-[var(--dim)]"
-            }`}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** Lottie player (official lottie-web, SVG renderer): fetches the
- *  card's stored JSON once (cached by URL), plays it in place.
- *  Speed / loop / play-pause are driven through the animation
- *  instance without remounting; pingpong flips direction on each
- *  loopComplete, the way AE preview does. */
 interface LottieAnimHandle {
   play: () => void;
   pause: () => void;
@@ -16483,13 +16088,13 @@ function LottieSection(props: {
             : ""}
         </span>
       </div>
-      <AnimSegmented
+      <Segmented
         label="速度"
         value={s.speed}
         options={LOTTIE_SPEEDS.map((v) => ({ value: v, label: `${v}×` }))}
         onChange={(v) => patch({ ...s, speed: v })}
       />
-      <AnimSegmented<LottieLoop>
+      <Segmented<LottieLoop>
         label="循环"
         value={s.loop}
         options={[
@@ -16507,7 +16112,7 @@ function LottieSection(props: {
           onClick={() => void runExport("json")}
           className="flex items-center justify-center gap-1 rounded-full bg-[var(--surface-2)] px-2 py-2.5 text-[13px] font-semibold disabled:opacity-40"
         >
-          {busy === "json" ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+          {busy === "json" ? <Spinner size={14} /> : <Download size={14} />}
           Lottie JSON
         </button>
         <button
@@ -16517,7 +16122,7 @@ function LottieSection(props: {
           onClick={() => void runExport("html")}
           className="flex items-center justify-center gap-1 rounded-full bg-[var(--surface-2)] px-2 py-2.5 text-[13px] font-semibold disabled:opacity-40"
         >
-          {busy === "html" ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+          {busy === "html" ? <Spinner size={14} /> : <Download size={14} />}
           HTML 播放页
         </button>
       </div>
@@ -16855,13 +16460,13 @@ function ImageAnimSection(props: {
           {Math.round(s.intensity * 100)}%
         </span>
       </div>
-      <AnimSegmented
+      <Segmented
         label="速度"
         value={s.speed}
         options={ANIM_SPEEDS.map((v) => ({ value: v, label: `${v}×` }))}
         onChange={(v) => patch({ ...s, speed: v })}
       />
-      <AnimSegmented<AnimLoop>
+      <Segmented<AnimLoop>
         label="循环"
         value={s.loop}
         options={[
@@ -16871,7 +16476,7 @@ function ImageAnimSection(props: {
         ]}
         onChange={(v) => patch({ ...s, loop: v })}
       />
-      <AnimSegmented<AnimEasing>
+      <Segmented<AnimEasing>
         label="缓动"
         value={s.easing}
         options={[
@@ -16880,7 +16485,7 @@ function ImageAnimSection(props: {
         ]}
         onChange={(v) => patch({ ...s, easing: v })}
       />
-      <AnimSegmented<AnimBg>
+      <Segmented<AnimBg>
         label="背景"
         value={s.bg}
         options={[
@@ -16890,7 +16495,7 @@ function ImageAnimSection(props: {
         ]}
         onChange={(v) => patch({ ...s, bg: v })}
       />
-      <AnimSegmented
+      <Segmented
         label="尺寸"
         value={s.size}
         options={ANIM_SIZES.map((v) => ({ value: v, label: String(v) }))}
@@ -16921,7 +16526,7 @@ function ImageAnimSection(props: {
           >
             {exporting === format ? (
               <>
-                <Loader2 size={14} className="animate-spin" /> {pct}%
+                <Spinner size={14} /> {pct}%
               </>
             ) : (
               <>
@@ -16938,7 +16543,7 @@ function ImageAnimSection(props: {
           className="flex items-center justify-center gap-1 rounded-full bg-[var(--surface-2)] px-2 py-2.5 text-[13px] font-semibold disabled:opacity-40"
         >
           {exporting === "lottie" ? (
-            <Loader2 size={14} className="animate-spin" />
+            <Spinner size={14} />
           ) : (
             <CirclePlay size={14} />
           )}
@@ -17445,7 +17050,7 @@ function Inspector(props: {
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]"
           style={{
             background: tintOf(color, 0.16),
-            color: COLORS[color] ?? COLORS.orange,
+            color: CARD_COLORS[color] ?? CARD_COLORS.orange,
           }}
         >
           {meta.icon}
@@ -17475,17 +17080,17 @@ function Inspector(props: {
             </span>
           )}
         </p>
-        <button
+        <IconButton
           type="button"
           aria-label="关闭编辑面板"
           onClick={() => {
             void flushSave();
             props.onClose();
           }}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+          variant="plain"
         >
           <X size={18} />
-        </button>
+        </IconButton>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-4 pt-3">
@@ -17801,7 +17406,7 @@ function Inspector(props: {
             <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">
               标记色
             </span>
-            {Object.entries(COLORS).map(([key, hex]) => (
+            {Object.entries(CARD_COLORS).map(([key, hex]) => (
               <button
                 key={key}
                 type="button"
@@ -18416,43 +18021,6 @@ function Inspector(props: {
   );
 }
 
-/** Shared shell for the on-demand right panels （生成 / AI): floating
- *  card on desktop, bottom sheet on phones — same spec as the
- *  property panel, but each appears only when its function is
- *  picked, never on selection. */
-const SIDE_PANEL_CLS =
-  "glass-panel absolute inset-x-0 bottom-0 z-40 flex max-h-[68%] flex-col rounded-t-[24px] sm:inset-x-auto sm:bottom-[76px] sm:right-4 sm:top-[76px] sm:max-h-none sm:w-[340px] sm:rounded-[24px]";
-
-function SidePanelHeader(props: {
-  icon: ReactNode;
-  title: string;
-  subtitle: string;
-  onClose: () => void;
-  closeLabel: string;
-}) {
-  return (
-    <div className="flex items-center gap-2 border-b border-[var(--border)] px-3.5 py-2.5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--accent-soft)] text-[var(--accent)]">
-        {props.icon}
-      </span>
-      <p className="min-w-0 flex-1 truncate text-sm font-medium">
-        {props.title}
-        <span className="ml-2 text-xs font-normal text-[var(--dim)]">
-          {props.subtitle}
-        </span>
-      </p>
-      <button
-        type="button"
-        aria-label={props.closeLabel}
-        onClick={props.onClose}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
-      >
-        <X size={18} />
-      </button>
-    </div>
-  );
-}
-
 /** Generate panel: opens only from the card top-bar 生成 icon.
  *  Instruction + orientation + the one generate button, with
  *  多版本 / 换到本卡 / 扩写提示词 as small options and the
@@ -18679,7 +18247,7 @@ function GeneratePanel(props: {
           >
             {props.generating ? (
               <>
-                <Loader2 size={15} className="animate-spin" /> 生成中…
+                <Spinner size={15} /> 生成中…
               </>
             ) : (
               <>
@@ -18736,7 +18304,7 @@ function GeneratePanel(props: {
               className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] disabled:opacity-50"
             >
               {generate.isPending ? (
-                <Loader2 size={13} className="animate-spin" />
+                <Spinner size={13} />
               ) : (
                 <RefreshCw size={13} />
               )}
@@ -18752,7 +18320,7 @@ function GeneratePanel(props: {
               className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] disabled:opacity-50"
             >
               {expand.isPending ? (
-                <Loader2 size={13} className="animate-spin" />
+                <Spinner size={13} />
               ) : (
                 <Wand2 size={13} />
               )}
@@ -19301,7 +18869,7 @@ function AiChatComposer(props: {
           ))}
           {aiAssist.isPending && (
             <p className="flex items-center gap-1.5 text-xs text-[var(--dim)]">
-              <Loader2 size={13} className="animate-spin" /> AI 正在看这张卡…
+              <Spinner size={13} /> AI 正在看这张卡…
             </p>
           )}
           {aiResult && aiNode && aiResult.nodeId === aiNode.id && (
@@ -19355,7 +18923,7 @@ function AiChatComposer(props: {
                       className="flex min-h-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] disabled:opacity-50"
                     >
                       {aiCreatingShots ? (
-                        <Loader2 size={13} className="animate-spin" />
+                        <Spinner size={13} />
                       ) : (
                         <Clapperboard size={13} />
                       )}
@@ -19497,7 +19065,7 @@ function AiChatComposer(props: {
           }`}
         >
           {send.isPending ? (
-            <Loader2 size={17} className="animate-spin" />
+            <Spinner size={17} />
           ) : (
             <ArrowUp size={18} />
           )}
@@ -19655,7 +19223,7 @@ function BoardMenu(props: {
       className={`glass-panel menu-panel menu-panel-wide absolute left-0 top-full z-50 mt-2 max-h-[calc(100vh-96px)] overflow-y-auto ${props.leaving ? "menu-out leaving" : "menu-in"}`}
       style={{ transformOrigin: "0 0" }}
     >
-      <p className="menu-group">项目</p>
+      <MenuGroup>项目</MenuGroup>
       <ul className="max-h-64 overflow-y-auto">
         {props.boards.map((b, i) => {
           const isActive = b.id === props.activeId;
@@ -19781,13 +19349,13 @@ function BoardMenu(props: {
         })}
       </ul>
 
-      <div aria-hidden="true" className="menu-divider" />
-      <button
+      <MenuDivider />
+      <MenuItem
         type="button"
         aria-label="新建画布"
         aria-expanded={creating}
         onClick={() => setCreating((v) => !v)}
-        className="menu-item"
+        
       >
         <span className="flex-1 font-medium">新建画布</span>
         <Plus
@@ -19796,7 +19364,7 @@ function BoardMenu(props: {
             creating ? "rotate-45" : ""
           }`}
         />
-      </button>
+      </MenuItem>
       {creating && (
         <form
           className="px-1 pb-1 pt-1"
@@ -19821,7 +19389,7 @@ function BoardMenu(props: {
             className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-[var(--on-accent)] disabled:opacity-50"
           >
             {create.isPending ? (
-              <Loader2 size={15} className="animate-spin" />
+              <Spinner size={15} />
             ) : (
               <Plus size={15} />
             )}
@@ -19918,11 +19486,7 @@ function CardTemplatesPanel(props: {
   });
 
   return (
-    <div
-      className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6"
-      style={{ background: "rgba(0,0,0,0.5)" }}
-      onClick={props.onClose}
-    >
+    <DialogShell onClose={props.onClose}>
       <div
         role="dialog"
         aria-label="卡片模板"
@@ -19938,31 +19502,31 @@ function CardTemplatesPanel(props: {
               </span>
             )}
           </h2>
-          <button
+          <IconButton
             type="button"
             aria-label="关闭卡片模板"
             onClick={props.onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+            variant="plain"
           >
             <X size={18} />
-          </button>
+          </IconButton>
         </div>
         <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
           {templatesQuery.isPending ? (
             <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-              <Loader2 size={16} className="animate-spin" /> 读取模板…
+              <Spinner size={16} /> 读取模板…
             </p>
           ) : templatesQuery.isError ? (
             <div className="py-8 text-center">
               <p className="text-sm text-[var(--dim)]">模板没读出来，模板还在。</p>
-              <button
+              <Button
                 type="button"
                 aria-label="重新读取卡片模板"
                 onClick={() => void templatesQuery.refetch()}
-                className="ui-btn ui-btn-ghost mt-3"
+                variant="ghost" className="mt-3"
               >
                 重新读取
-              </button>
+              </Button>
             </div>
           ) : templates.length === 0 ? (
             <p className="py-8 text-center text-sm leading-relaxed text-[var(--dim)]">
@@ -20017,7 +19581,7 @@ function CardTemplatesPanel(props: {
           )}
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }
 
@@ -21288,9 +20852,9 @@ function SubjectPanel(props: {
       <div className="flex items-center gap-1.5 px-3 pt-2.5">
         <div className="relative min-w-0 flex-1">
           <Search size={15} className="pointer-events-none absolute left-3 top-1/2 text-[var(--dim)]" style={{ transform: "translateY(-50%)" }} />
-          <input
+          <Input
             aria-label="搜索主体"
-            className="w-full rounded-full border border-transparent bg-[var(--surface-2)] py-1.5 pl-9 pr-3 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]"
+            variant="pill" className="pl-9"
             value={query}
             placeholder="搜索主体…"
             onChange={(e) => setQuery(e.target.value)}
@@ -21582,9 +21146,9 @@ function AssetList(props: {
             className="pointer-events-none absolute left-3 top-1/2 text-[var(--dim)]"
             style={{ transform: "translateY(-50%)" }}
           />
-          <input
+          <Input
             aria-label="搜索卡片"
-            className="w-full rounded-full border border-transparent bg-[var(--surface-2)] py-1.5 pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
+            variant="pill" className="pl-9"
             value={query}
             placeholder="搜索节点（空格分词，#标签，-排除）…"
             onChange={(e) => setQuery(e.target.value)}
@@ -21826,12 +21390,12 @@ function LibraryPanel(props: {
               size={15}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--dim)]"
             />
-            <input
+            <Input
               aria-label="搜索资产"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜名称、标签、项目（#标签，-排除）…"
-              className="w-full rounded-full border border-transparent bg-[var(--surface-2)] py-1.5 pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
+              variant="pill" className="pl-9"
             />
           </div>
           <button
@@ -21872,7 +21436,7 @@ function LibraryPanel(props: {
       <div className="min-h-0 flex-1 overflow-y-auto px-2.5 py-2.5">
         {library.isPending ? (
           <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-            <Loader2 size={16} className="animate-spin" /> 正在汇总各项目资产…
+            <Spinner size={16} /> 正在汇总各项目资产…
           </p>
         ) : library.isError ? (
           <div className="py-8 text-center">
@@ -22207,32 +21771,6 @@ function Minimap(props: {
   );
 }
 
-function ContextMenuItem(props: {
-  label: string;
-  hint?: string;
-  danger?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      aria-label={props.label}
-      onClick={props.onClick}
-      className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-[var(--surface-2)] ${
-        props.danger ? "text-[var(--danger)]" : ""
-      }`}
-    >
-      <span className="min-w-0 flex-1 truncate">{props.label}</span>
-      {props.hint && (
-        <span className="shrink-0 text-[11px] text-[var(--dim)]">
-          {props.hint}
-        </span>
-      )}
-    </button>
-  );
-}
-
 type SnapshotItem = ApiResponse<typeof api, "listSnapshots">["snapshots"][number];
 
 type SnapshotPreview = ApiResponse<typeof api, "getSnapshotPreview">;
@@ -22419,20 +21957,20 @@ function HistoryPanel(props: {
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
         {props.loading && (
           <p className="flex items-center justify-center gap-2 px-2 py-6 text-sm text-[var(--dim)]">
-            <Loader2 size={16} className="animate-spin" /> 读取版本中…
+            <Spinner size={16} /> 读取版本中…
           </p>
         )}
         {!props.loading && props.loadError && (
           <div className="px-2 py-6 text-center">
             <p className="text-sm text-[var(--dim)]">版本没读出来，版本还在。</p>
-            <button
+            <Button
               type="button"
               aria-label="重新读取版本历史"
               onClick={props.onRetryLoad}
-              className="ui-btn ui-btn-ghost mt-3"
+              variant="ghost" className="mt-3"
             >
               重新读取
-            </button>
+            </Button>
           </div>
         )}
         {!props.loading && !props.loadError && props.snapshots.length === 0 && (
@@ -22474,7 +22012,7 @@ function HistoryPanel(props: {
                 onClick={() => void loadPreview(snap.id)}
                 className="flex items-center gap-1 rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium disabled:opacity-50"
               >
-                {previewBusy === snap.id ? <Loader2 size={12} className="animate-spin" /> : <Eye size={12} />}
+                {previewBusy === snap.id ? <Spinner size={12} /> : <Eye size={12} />}
                 预览对比
               </button>
               <button
@@ -22750,11 +22288,7 @@ function StoryProjectDialog(props: {
     "机器人管家学会做奶奶的拿手菜，家里人从嫌弃到感动",
   ];
   return (
-    <div
-      className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6"
-      style={{ background: "rgba(0,0,0,0.5)" }}
-      onClick={props.onClose}
-    >
+    <DialogShell onClose={props.onClose}>
       <div
         role="dialog"
         aria-label="一句话 AI 建项目"
@@ -22768,14 +22302,14 @@ function StoryProjectDialog(props: {
               一句话 AI 建项目
             </h2>
           </div>
-          <button
+          <IconButton
             type="button"
             aria-label="关闭一句话建项目"
             onClick={props.onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+            variant="plain"
           >
             <X size={18} />
-          </button>
+          </IconButton>
         </div>
         <label
           className="mt-4 block text-xs font-medium text-[var(--dim)]"
@@ -22815,10 +22349,10 @@ function StoryProjectDialog(props: {
         >
           项目名（可选）
         </label>
-        <input
+        <Input
           id="story-name"
           aria-label="项目名可选"
-          className="mt-1 w-full rounded-2xl border border-transparent bg-[var(--surface-2)] px-3.5 py-2.5 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
+          className="mt-1"
           {...FIELDS.createProjectFromStory.name}
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -22840,7 +22374,7 @@ function StoryProjectDialog(props: {
         >
           {create.isPending ? (
             <>
-              <Loader2 size={16} className="animate-spin" />
+              <Spinner size={16} />
               AI 正在拆人物和分镜，稍等…
             </>
           ) : (
@@ -22850,7 +22384,7 @@ function StoryProjectDialog(props: {
           )}
         </button>
       </div>
-    </div>
+    </DialogShell>
   );
 }
 
@@ -22891,14 +22425,14 @@ function BatchEditDialog(props: {
     props.onClose();
   };
   return (
-    <div className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6" style={{ background: "rgba(0,0,0,0.5)" }} onClick={props.onClose}>
+    <DialogShell onClose={props.onClose}>
       <div role="dialog" aria-label={props.mode === "rename" ? "批量重命名" : "批量打标签"} className="glass-panel dialog-in w-full max-w-md rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 className="text-lg font-semibold tracking-tight">{props.mode === "rename" ? "批量重命名" : "批量打标签"}</h2>
             <p className="mt-0.5 text-xs text-[var(--dim)]">已选 {props.nodes.length} 张卡</p>
           </div>
-          <button type="button" aria-label="关闭批量编辑" onClick={props.onClose} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"><X size={18} /></button>
+          <IconButton type="button" aria-label="关闭批量编辑" onClick={props.onClose} variant="plain"><X size={18} /></IconButton>
         </div>
         {props.mode === "rename" ? (
           <div className="mt-4 space-y-2.5">
@@ -22932,7 +22466,7 @@ function BatchEditDialog(props: {
           应用到 {props.nodes.length} 张卡
         </button>
       </div>
-    </div>
+    </DialogShell>
   );
 }
 
@@ -22947,7 +22481,7 @@ function MultiAngleDialog(props: {
   const toggle = (key: string) =>
     setPicked((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
   return (
-    <div className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6" style={{ background: "rgba(0,0,0,0.5)" }} onClick={props.onClose}>
+    <DialogShell onClose={props.onClose}>
       <div role="dialog" aria-label={`多角度生成：${props.node.title || "主体"}`} className="glass-panel dialog-in w-full max-w-md rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -22956,7 +22490,7 @@ function MultiAngleDialog(props: {
               {props.node.title || "主体"}{props.referenceNode ? ` · 带参考图「${props.referenceNode.title || "定稿图"}」` : " · 还没有参考图，建议先放定稿图"}
             </p>
           </div>
-          <button type="button" aria-label="关闭多角度生成" onClick={props.onClose} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"><X size={18} /></button>
+          <IconButton type="button" aria-label="关闭多角度生成" onClick={props.onClose} variant="plain"><X size={18} /></IconButton>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="选择要生成的角度">
           {ANGLE_DEFS.map((def) => (
@@ -22981,7 +22515,7 @@ function MultiAngleDialog(props: {
           )}
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }
 
@@ -23146,11 +22680,7 @@ function VariantPicker(props: {
   const canApply = node.kind === "character" || node.kind === "image";
 
   return (
-    <div
-      className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6"
-      style={{ background: "rgba(0,0,0,0.5)" }}
-      onClick={props.onClose}
-    >
+    <DialogShell onClose={props.onClose}>
       <div
         role="dialog"
         aria-label={`多版本生成挑选：${node.title || "未命名"}`}
@@ -23167,14 +22697,14 @@ function VariantPicker(props: {
               {node.title || "未命名"}
             </p>
           </div>
-          <button
+          <IconButton
             type="button"
             aria-label="关闭多版本挑选"
             onClick={props.onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+            variant="plain"
           >
             <X size={18} />
-          </button>
+          </IconButton>
         </div>
 
         <label
@@ -23183,10 +22713,10 @@ function VariantPicker(props: {
         >
           {node.kind === "character" ? "想要的表情 / 动作" : "补充要求（可选）"}
         </label>
-        <input
+        <Input
           id="variant-instruction"
           aria-label="多版本生成补充要求"
-          className="mt-1 w-full rounded-2xl border border-transparent bg-[var(--surface-2)] px-3.5 py-2.5 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
+          className="mt-1"
           {...FIELDS.generateVariant.instruction}
           value={instruction}
           onChange={(e) => setInstruction(e.target.value)}
@@ -23316,14 +22846,11 @@ function VariantPicker(props: {
                           </>
                         ) : (
                           <>
-                            <Loader2
-                              size={16}
-                              className={
-                                slot.status === "loading"
-                                  ? "animate-spin text-[var(--accent)]"
-                                  : ""
-                              }
-                            />
+                            {slot.status === "loading" ? (
+                              <Spinner size={16} className="text-[var(--accent)]" />
+                            ) : (
+                              <Loader2 size={16} />
+                            )}
                             {slot.status === "loading" ? "生成中…" : "排队中"}
                           </>
                         )}
@@ -23391,7 +22918,7 @@ function VariantPicker(props: {
           </>
         )}
       </div>
-    </div>
+    </DialogShell>
   );
 }
 
@@ -24008,11 +23535,7 @@ function ImageEditor(props: {
   ] as const;
 
   return (
-    <div
-      className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6"
-      style={{ background: "rgba(0,0,0,0.5)" }}
-      onClick={props.onClose}
-    >
+    <DialogShell onClose={props.onClose}>
       <div
         role="dialog"
         aria-label={`${upscaleOnly ? "超清" : "编辑图片"}：${node.title || "未命名"}`}
@@ -24033,14 +23556,14 @@ function ImageEditor(props: {
               {props.locked ? " · 已锁定，只能存为新卡" : ""}
             </p>
           </div>
-          <button
+          <IconButton
             type="button"
             aria-label={upscaleOnly ? "关闭超清" : "关闭图片编辑"}
             onClick={props.onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+            variant="plain"
           >
             <X size={18} />
-          </button>
+          </IconButton>
         </div>
 
         {!upscaleOnly && (
@@ -24354,7 +23877,7 @@ function ImageEditor(props: {
                 "图片加载失败"
               ) : (
                 <>
-                  <Loader2 size={16} className="animate-spin" /> 加载图片中…
+                  <Spinner size={16} /> 加载图片中…
                 </>
               )}
             </p>
@@ -24757,7 +24280,7 @@ function ImageEditor(props: {
           )}
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }
 
@@ -25139,11 +24662,7 @@ function PngExportDialog(props: {
     }`;
 
   return (
-    <div
-      className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6"
-      style={{ background: "rgba(0,0,0,0.5)" }}
-      onClick={props.onClose}
-    >
+    <DialogShell onClose={props.onClose}>
       <div
         role="dialog"
         aria-label={`导出 PNG：${node.title || "未命名"}`}
@@ -25163,14 +24682,14 @@ function PngExportDialog(props: {
                   : "图片加载中…"}
             </p>
           </div>
-          <button
+          <IconButton
             type="button"
             aria-label="关闭导出 PNG"
             onClick={props.onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+            variant="plain"
           >
             <X size={18} />
-          </button>
+          </IconButton>
         </div>
 
         <div className="mt-3 flex gap-1.5" role="tablist" aria-label="导出模式">
@@ -25273,14 +24792,14 @@ function PngExportDialog(props: {
                 "图片加载失败"
               ) : (
                 <>
-                  <Loader2 size={16} className="animate-spin" /> 加载图片中…
+                  <Spinner size={16} /> 加载图片中…
                 </>
               )}
             </p>
           )}
           {computing && (
             <p className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white">
-              <Loader2 size={13} className="animate-spin" /> 精细抠图中…
+              <Spinner size={13} /> 精细抠图中…
             </p>
           )}
         </div>
@@ -25514,7 +25033,7 @@ function PngExportDialog(props: {
             className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
           >
             {busy === "download" ? (
-              <Loader2 size={15} className="animate-spin" />
+              <Spinner size={15} />
             ) : (
               <Download size={15} />
             )}
@@ -25537,7 +25056,7 @@ function PngExportDialog(props: {
           )}
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }
 
@@ -25652,11 +25171,7 @@ function DataPanel(props: {
   ] as const;
 
   return (
-    <div
-      className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6"
-      style={{ background: "rgba(0,0,0,0.5)" }}
-      onClick={props.onClose}
-    >
+    <DialogShell onClose={props.onClose}>
       <div
         role="dialog"
         aria-label="回收站、操作记录、自动备份与运行状态"
@@ -25683,14 +25198,14 @@ function DataPanel(props: {
               </button>
             ))}
           </div>
-          <button
+          <IconButton
             type="button"
             aria-label="关闭数据面板"
             onClick={props.onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+            variant="plain"
           >
             <X size={18} />
-          </button>
+          </IconButton>
         </div>
 
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
@@ -25698,7 +25213,7 @@ function DataPanel(props: {
             <>
               {trashQuery.isPending && (
                 <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-                  <Loader2 size={16} className="animate-spin" /> 读取回收站…
+                  <Spinner size={16} /> 读取回收站…
                 </p>
               )}
               {trashQuery.isError && (
@@ -25706,14 +25221,14 @@ function DataPanel(props: {
                   <p className="text-sm text-[var(--dim)]">
                     回收站没读出来，里面的卡还在。
                   </p>
-                  <button
+                  <Button
                     type="button"
                     aria-label="重新读取回收站"
                     onClick={() => void trashQuery.refetch()}
-                    className="ui-btn ui-btn-ghost mt-3"
+                    variant="ghost" className="mt-3"
                   >
                     重新读取
-                  </button>
+                  </Button>
                 </div>
               )}
               {!trashQuery.isPending && !trashQuery.isError && trashItems.length === 0 && (
@@ -25833,7 +25348,7 @@ function DataPanel(props: {
               </div>
               {activityQuery.isPending && (
                 <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-                  <Loader2 size={16} className="animate-spin" /> 读取记录…
+                  <Spinner size={16} /> 读取记录…
                 </p>
               )}
               {activityQuery.isError && (
@@ -25841,14 +25356,14 @@ function DataPanel(props: {
                   <p className="text-sm text-[var(--dim)]">
                     操作记录没读出来。
                   </p>
-                  <button
+                  <Button
                     type="button"
                     aria-label="重新读取操作记录"
                     onClick={() => void activityQuery.refetch()}
-                    className="ui-btn ui-btn-ghost mt-3"
+                    variant="ghost" className="mt-3"
                   >
                     重新读取
-                  </button>
+                  </Button>
                 </div>
               )}
               {!activityQuery.isPending && !activityQuery.isError && entries.length === 0 && (
@@ -26003,7 +25518,7 @@ function DataPanel(props: {
               </div>
               {opsQuery.isPending && (
                 <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-                  <Loader2 size={16} className="animate-spin" /> 读取运行记录…
+                  <Spinner size={16} /> 读取运行记录…
                 </p>
               )}
               {opsQuery.isError && (
@@ -26011,14 +25526,14 @@ function DataPanel(props: {
                   <p className="text-sm text-[var(--dim)]">
                     运行记录没读出来，画布数据不受影响。
                   </p>
-                  <button
+                  <Button
                     type="button"
                     aria-label="重新读取运行记录"
                     onClick={() => void opsQuery.refetch()}
-                    className="ui-btn ui-btn-ghost mt-3"
+                    variant="ghost" className="mt-3"
                   >
                     重新读取
-                  </button>
+                  </Button>
                 </div>
               )}
               {!opsQuery.isPending &&
@@ -26137,7 +25652,7 @@ function DataPanel(props: {
                 className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
               >
                 {props.backupBusy ? (
-                  <Loader2 size={15} className="animate-spin" />
+                  <Spinner size={15} />
                 ) : (
                   <Archive size={15} />
                 )}
@@ -26147,297 +25662,12 @@ function DataPanel(props: {
           )}
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }
 
 /* ---- Round 5 components: onboarding, global search, empty states,
    resilient images ---- */
-
-/** Image with automatic retry: transient network drops reload the
- *  picture (cache-busted, twice, backing off) instead of leaving a
- *  broken tile; a persistent failure offers a manual retry. */
-function SafeImage(props: {
-  src: string;
-  alt: string;
-  className?: string;
-  compact?: boolean;
-  /** Progressive loading: thumbnail shown blurred underneath while
-   *  the full image loads, then crossfades in (no blank tile). */
-  placeholderSrc?: string;
-  /** Preview/hero images load eagerly; card thumbnails stay lazy
-   *  so a big board opens on thumbnails first, full images on demand. */
-  priority?: boolean;
-}) {
-  const [attempt, setAttempt] = useState(0);
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const timerRef = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    setAttempt(0);
-    setFailed(false);
-    setLoaded(false);
-    return () => window.clearTimeout(timerRef.current);
-  }, [props.src]);
-  if (!props.src || failed) {
-    return (
-      <div
-        className={`${props.className ?? ""} flex flex-col items-center justify-center gap-1.5 bg-[var(--surface-2)] px-2 text-center text-[var(--dim)]`}
-        style={{ minHeight: props.compact ? 40 : 120 }}
-        role="img"
-        aria-label={props.alt || "图片没加载出来"}
-      >
-        <ImageIcon size={props.compact ? 16 : 22} strokeWidth={1.6} />
-        {!props.compact && (
-          <>
-            <span className="text-xs">图片没加载出来</span>
-            <button
-              type="button"
-              aria-label="重新加载这张图片"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                setFailed(false);
-                setAttempt((a) => a + 1);
-              }}
-              className="flex items-center gap-1 rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)]"
-              style={{ minHeight: 0 }}
-            >
-              <RefreshCw size={12} /> 重新加载
-            </button>
-          </>
-        )}
-      </div>
-    );
-  }
-  const src =
-    attempt === 0
-      ? props.src
-      : `${props.src}${props.src.includes("?") ? "&" : "?"}retry=${attempt}`;
-  const showPlaceholder =
-    !!props.placeholderSrc && props.placeholderSrc !== props.src && !loaded;
-  const img = (
-    <img
-      src={src}
-      alt={props.alt}
-      loading={props.priority ? "eager" : "lazy"}
-      fetchPriority={props.priority ? "high" : "low"}
-      decoding="async"
-      draggable={false}
-      className={props.className}
-      style={showPlaceholder || (props.placeholderSrc && props.placeholderSrc !== props.src)
-        ? { opacity: loaded ? 1 : 0, transition: "opacity 240ms ease" }
-        : undefined}
-      onLoad={() => setLoaded(true)}
-      onError={() => {
-        if (attempt >= 2) {
-          setFailed(true);
-          return;
-        }
-        timerRef.current = window.setTimeout(
-          () => setAttempt((a) => a + 1),
-          700 * (attempt + 1),
-        );
-      }}
-    />
-  );
-  if (!props.placeholderSrc || props.placeholderSrc === props.src) return img;
-  return (
-    <span className="relative block h-full w-full overflow-hidden">
-      {showPlaceholder && (
-        <img
-          src={props.placeholderSrc}
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          decoding="async"
-          draggable={false}
-          className={props.className}
-          style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", filter: "blur(10px)", transform: "scale(1.04)" }}
-        />
-      )}
-      {img}
-    </span>
-  );
-}
-
-/** One empty-state shape everywhere: medallion, title, hint, next step. */
-function EmptyState(props: {
-  icon: ReactNode;
-  title: string;
-  hint: string;
-  actionLabel?: string;
-  onAction?: () => void;
-}) {
-  return (
-    <div className="rise-in flex flex-col items-center px-4 py-8 text-center">
-      <span className="empty-medallion" aria-hidden="true">
-        {props.icon}
-      </span>
-      <p className="mt-3 text-sm font-semibold tracking-tight">{props.title}</p>
-      <p className="mt-1 max-w-[260px] text-xs leading-relaxed text-[var(--dim)]">
-        {props.hint}
-      </p>
-      {props.actionLabel && props.onAction && (
-        <button
-          type="button"
-          aria-label={props.actionLabel}
-          onClick={props.onAction}
-          className="ui-btn ui-btn-primary mt-4"
-        >
-          {props.actionLabel}
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** Three-step onboarding: 建卡 → 连线 → 生成. Shown once, skippable,
- *  reopenable from help and the empty canvas. */
-function OnboardingGuide(props: {
-  step: number;
-  onStep: (n: number) => void;
-  onSkip: () => void;
-  onFinish: () => void;
-  onCreateCharacter: () => void;
-}) {
-  const steps = [
-    {
-      icon: <PersonStanding size={26} />,
-      title: "第一步：建人物卡",
-      body: "一张人物卡就是一个角色的底稿：外貌、服装、气质写具体，再上传或 AI 生成定妆参考图。之后每集都用同一张卡，人物就不容易变脸。",
-      tip: "双击画布空白处，也能在那个位置直接新建卡片。",
-    },
-    {
-      icon: <Link2 size={26} />,
-      title: "第二步：连到镜头卡",
-      body: "新建镜头卡写场景、动作、运镜，选中人物卡点「连线」再点镜头卡。复制镜头提示词时，会自动带上出场人物的一致性提示词。",
-      tip: "连线中间有关系标签，点标签能改文字或删线。",
-    },
-    {
-      icon: <Sparkles size={26} />,
-      title: "第三步：生成与导出",
-      body: "选中卡片点「生成」，新图自动落回画布成新卡；做完点右上角「导出」，资产包 ZIP、单张透明 PNG、分镜表都能带走存电脑。",
-      tip: "按 Ctrl+K 全局搜索卡片、提示词和标签，资产再多也找得到。",
-    },
-  ];
-  const step = steps[props.step] ?? steps[0] ?? {
-    icon: null,
-    title: "",
-    body: "",
-    tip: "",
-  };
-  const last = props.step >= steps.length - 1;
-  return (
-    <div
-      className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6"
-      style={{ background: "rgba(0,0,0,0.5)" }}
-      onClick={props.onSkip}
-    >
-      <div
-        role="dialog"
-        aria-label="三步新手引导"
-        className="glass-panel dialog-in w-full max-w-md rounded-t-[24px] px-6 pb-safe-offset-6 pt-6 sm:rounded-[24px]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between">
-          <span className="text-xs font-medium text-[var(--dim)]">
-            新手引导 · {props.step + 1} / {steps.length}
-          </span>
-          <button
-            type="button"
-            aria-label="跳过新手引导"
-            onClick={props.onSkip}
-            className="ui-icon-btn -mr-2 -mt-2"
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div key={props.step} className="rise-in flex flex-col items-center text-center">
-          <span
-            className="empty-medallion mt-2"
-            style={{ width: 64, height: 64, borderRadius: 22 }}
-            aria-hidden="true"
-          >
-            {step.icon}
-          </span>
-          <h2 className="mt-4 text-lg font-semibold tracking-tight">
-            {step.title}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
-            {step.body}
-          </p>
-        </div>
-        <div
-          className="mt-6 flex items-center justify-center gap-1.5"
-          aria-hidden="true"
-        >
-          {steps.map((_, i) => (
-            <span
-              key={i}
-              className="h-1.5 rounded-full transition-all"
-              style={{
-                width: i === props.step ? 20 : 6,
-                background:
-                  i === props.step ? "var(--accent)" : "var(--border)",
-              }}
-            />
-          ))}
-        </div>
-        <div className="mt-5 flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="跳过引导，直接开始"
-            onClick={props.onSkip}
-            className="px-2 py-2 text-sm font-medium text-[var(--dim)] hover:text-[var(--text)]"
-          >
-            跳过
-          </button>
-          <span className="flex-1" />
-          {props.step > 0 && (
-            <button
-              type="button"
-              aria-label="上一步"
-              onClick={() => props.onStep(props.step - 1)}
-              className="ui-btn ui-btn-ghost"
-            >
-              上一步
-            </button>
-          )}
-          {last ? (
-            <>
-              <button
-                type="button"
-                aria-label="新建人物卡并开始"
-                onClick={props.onCreateCharacter}
-                className="ui-btn ui-btn-ghost"
-              >
-                <PersonStanding size={15} /> 新建人物卡
-              </button>
-              <button
-                type="button"
-                aria-label="完成引导，开始使用"
-                onClick={props.onFinish}
-                className="ui-btn ui-btn-primary"
-              >
-                开始使用
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              aria-label="下一步"
-              onClick={() => props.onStep(props.step + 1)}
-              className="ui-btn ui-btn-primary"
-            >
-              下一步
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 interface SearchItem {
   key: string;
@@ -26698,14 +25928,14 @@ function GlobalSearch(props: {
             className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[var(--dim)]"
             style={{ boxShadow: "none" }}
           />
-          <button
+          <IconButton
             type="button"
             aria-label="关闭全局搜索"
             onClick={props.onClose}
-            className="ui-icon-btn shrink-0"
+            className="shrink-0"
           >
             <X size={17} />
-          </button>
+          </IconButton>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
           {flat.length === 0 ? (
@@ -26772,7 +26002,7 @@ function GlobalSearch(props: {
                                 ? tintOf(item.colorKey, 0.15)
                                 : "var(--surface-2)",
                               color: item.colorKey
-                                ? (COLORS[item.colorKey] ?? "var(--dim)")
+                                ? (CARD_COLORS[item.colorKey] ?? "var(--dim)")
                                 : "var(--dim)",
                             }}
                           >
@@ -26810,7 +26040,7 @@ function GlobalSearch(props: {
           )}
           {q && library.isPending && flat.length > 0 && (
             <p className="flex items-center gap-2 px-3 py-2 text-xs text-[var(--dim)]">
-              <Loader2 size={13} className="animate-spin" />
+              <Spinner size={13} />
               正在汇总其他项目资产…
             </p>
           )}

@@ -1,0 +1,11 @@
+// UI component library barrel — import primitives from here, never
+// re-implement button / menu / dialog / input chrome inline.
+// Catalog + usage rules: docs/COMPONENTS.md.
+export { Button, IconButton, DarkBarButton, DarkBarDivider } from "./Button";
+export type { ButtonVariant } from "./Button";
+export { MenuItem, MenuGroup, MenuDivider, ContextMenuItem } from "./Menu";
+export { DialogShell } from "./Dialog";
+export { Input, Textarea } from "./Input";
+export { Spinner, EmptyState, Toast } from "./Feedback";
+export type { ToastNotice } from "./Feedback";
+export { Segmented, AdvancedFold, HelpSection } from "./Controls";

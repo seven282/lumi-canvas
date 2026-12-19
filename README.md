@@ -16,6 +16,7 @@ bun scripts/check-version.mjs   # 版本一致性检查
 ```
 
 ## 文档
+- `docs/COMPONENTS.md`：组件工程化规范（目录、组件库、令牌、护栏）
 - `docs/`：架构、功能、开发、设计规范、发布流程
 - `CONTRIBUTING.md`：分支、测试、版本与发布约定
 - `SECURITY.md`：安全策略与已有防护
@@ -25,3 +26,21 @@ bun scripts/check-version.mjs   # 版本一致性检查
 - GitHub Actions：push/PR 自动跑版本检查 + 测试；
   打 `vX.Y.Z` tag 自动发 Release（说明取自 CHANGELOG）。
 - Issue/PR 模板在 `.github/` 下。
+
+## 源码结构
+
+```
+client/src/
+  App.tsx            组合层：画布逻辑 + 页面拼装
+  components/ui/     基础组件库（按钮/菜单/弹窗/输入/反馈，只写一份）
+  components/canvas/ 画布专属组件
+  components/panels/ 面板组件（属性/生成/UI 设计…）
+  hooks/             React hooks
+  lib/               纯逻辑、令牌、类型
+  styles/            CSS 分层：tokens/base/motion/components/chrome
+server/src/          actions / schema / core
+tests/               单元 + 安全 + 组件护栏测试
+```
+
+规则见 `docs/COMPONENTS.md`：基础组件只写一份、设计令牌一处
+管理、图标只用 Lucide、App.tsx 只做组合。
