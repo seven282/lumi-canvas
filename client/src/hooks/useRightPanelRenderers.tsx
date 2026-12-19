@@ -45,6 +45,12 @@ export function useRightPanelRenderers(props: {
   setVariantNodeId: Dispatch<SetStateAction<number | null>>;
   showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
   toggleShotLink: (shot: CanvasNode, target: CanvasNode) => Promise<void>;
+  runPromptAb: (
+    node: CanvasNode,
+    instructionA: string,
+    instructionB: string,
+    orientation: "portrait" | "square" | "landscape",
+  ) => Promise<void>;
   updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
 }) {
   const {
@@ -53,7 +59,7 @@ export function useRightPanelRenderers(props: {
     inspectorWidth, invalidateBoard, lastSavedUpdatedAtRef, linkedAudioOf, linkedCharactersOf, linkedPromptsOf,
     nodes, pickLottieFor, readOnly, registerInspectorFlush, selected, selectedIds,
     selectedImageRefs, setInspectorWidth, setOpenPanel, setSelectedId, setShowAiChat, setUiEditorId,
-    setVariantInstruction, setVariantNodeId, showNotice, toggleShotLink, updateNode,
+    setVariantInstruction, setVariantNodeId, showNotice, toggleShotLink, updateNode, runPromptAb,
   } = props;
   const renderInspector = () => {
     const node = inspectorNode;
@@ -151,6 +157,9 @@ export function useRightPanelRenderers(props: {
         onOpenVariants={(instruction) => {
           setVariantInstruction(instruction);
           setVariantNodeId(node.id);
+        }}
+        onRunAbTest={(instructionA, instructionB, orientation) => {
+          void runPromptAb(node, instructionA, instructionB, orientation);
         }}
         onSelectNode={(id) => setSelectedId(id)}
       />

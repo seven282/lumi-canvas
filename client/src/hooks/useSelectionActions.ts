@@ -289,5 +289,22 @@ export function useSelectionActions(props: {
     [updateNode, showNotice],
   );
 
-  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize };
+  /** Card due dates （卡片截止日期， v1.3.0): one deadline for the
+   *  whole selection; "" clears it. Badge + kanban read data.due. */
+  const setCardDue = useCallback(
+    (targets: CanvasNode[], due: string) => {
+      if (targets.length === 0) return;
+      for (const n of targets) {
+        updateNode.mutate({ id: n.id, data: { ...n.data, due } });
+      }
+      showNotice(
+        due
+          ? `已把 ${targets.length} 张卡的截止日期设为 ${due}，看卡片标题旁的标记`
+          : `已清除 ${targets.length} 张卡的截止日期`,
+      );
+    },
+    [updateNode, showNotice],
+  );
+
+  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize, setCardDue };
 }
