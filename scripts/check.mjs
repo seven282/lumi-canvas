@@ -9,6 +9,7 @@ const root = new URL("..", import.meta.url).pathname;
 const steps = [
   ["版本一致性", ["scripts/check-version.mjs"]],
   ["lint", ["scripts/lint.mjs"]],
+  ["令牌覆盖", ["scripts/check-tokens.mjs"]],
   ["format", ["scripts/format-check.mjs"]],
   ["依赖卫生", ["scripts/check-deps.mjs"]],
   ["API 文档新鲜度", ["scripts/gen-api-docs.mjs", "--check"]],

@@ -21,6 +21,7 @@ const UI_COMPONENTS = [
   "MenuItem", "MenuGroup", "MenuDivider", "ContextMenuItem",
   "DialogShell", "Input", "Textarea", "Spinner", "EmptyState",
   "Toast", "Segmented", "AdvancedFold", "HelpSection",
+  "Field", "Chip", "ChipRow",
 ];
 
 describe("component library structure", () => {
@@ -102,6 +103,16 @@ describe("no duplicated chrome outside the library", () => {
       "client/src/components/panels/Minimap.tsx",
       "client/src/components/panels/GlobalSearch.tsx",
       "server/src/ui-design-build.ts",
+      // v1.2.0 optimization modules: one home each, no re-inlining.
+      "client/src/lib/cutout.ts",
+      "client/src/lib/search-index.ts",
+      "client/src/lib/image-cache.ts",
+      "client/src/lib/generation-failure.ts",
+      "client/src/lib/smart-assets.ts",
+      "client/src/lib/ui-variants.ts",
+      "client/src/lib/timeline-keyframes.ts",
+      "client/src/components/ui/Form.tsx",
+      "scripts/check-tokens.mjs",
     ]) {
       expect(existsSync(join(root, f))).toBe(true);
     }
@@ -120,7 +131,7 @@ describe("no duplicated chrome outside the library", () => {
     expect(defs).toEqual(["client/src/lib/kind-meta.tsx"]);
     // Search syntax has one parser, shared by both search surfaces.
     const parsers = all.filter((f) => read(f).includes("export function parseSearchQuery"));
-    expect(parsers).toEqual(["client/src/lib/core.ts"]);
+    expect(parsers).toEqual(["client/src/lib/search-index.ts"]);
   });
 
   test("round-3 modules exist and App imports them (no re-inlining)", () => {

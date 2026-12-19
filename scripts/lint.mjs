@@ -56,14 +56,17 @@ const BANNED = [
 // split modules stay split; new code goes in a new module.
 const RATCHETS = [
   ["client/src/App.tsx", 600],
+  ["client/src/lib/core.ts", 1500],
+  ["client/src/lib/cutout.ts", 600],
+  ["client/src/lib/search-index.ts", 250],
   ["client/src/components/canvas/NodeCard.tsx", 600],
   ["client/src/components/panels/Inspector.tsx", 700],
   ["server/src/actions.ts", 40],
 ];
 const DIR_CAPS = [
-  ["client/src/components/", 1500],
+  ["client/src/components/", 1450],
   ["client/src/hooks/", 1100],
-  ["client/src/lib/", 2200],
+  ["client/src/lib/", 1900],
   ["server/src/actions/", 700],
   ["server/src/", 950],
 ];
