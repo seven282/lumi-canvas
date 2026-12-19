@@ -56,8 +56,8 @@ const BANNED = [
 // split modules stay split; new code goes in a new module.
 const RATCHETS = [
   ["client/src/App.tsx", 590], // v1.3.0 usePresentation split
-  ["client/src/lib/core.ts", 800], // v1.3.4 zip split
-  ["client/src/lib/ui-design.ts", 720], // v1.3.4 io split
+  ["client/src/lib/core.ts", 420], // v1.3.9 reliability split
+  ["client/src/lib/ui-design.ts", 365], // v1.3.9 ui-components split
   ["client/src/lib/ui-design-export.ts", 650],
   ["client/src/lib/layout-smart.ts", 250],
   ["client/src/lib/primitives.ts", 90],
@@ -77,7 +77,7 @@ const RATCHETS = [
   ["client/src/components/panels/Inspector.tsx", 560],
   ["client/src/components/panels/AiPanels.tsx", 545], // v1.3.1 GenerationHistory split
   ["client/src/components/panels/AiChatComposer.tsx", 680],
-  ["client/src/components/panels/UiDesign.tsx", 750], // v1.3.4 useUiDesignEditor split
+  ["client/src/components/panels/UiDesign.tsx", 650], // v1.3.9 left-panel split
   ["client/src/components/panels/UiPreview.tsx", 220],
   ["client/src/components/panels/UiGenerate.tsx", 280],
   ["client/src/components/panels/inspector/FieldRow.tsx", 120],
@@ -105,7 +105,7 @@ const RATCHETS = [
   ["client/src/components/chrome/TailOverlays.tsx", 190],
   ["client/src/components/panels/GenerateStrength.tsx", 110],
   ["client/src/components/panels/PngExportExtras.tsx", 140],
-  ["client/src/components/panels/PngExportDialog.tsx", 800],
+  ["client/src/components/panels/PngExportDialog.tsx", 455], // v1.3.9 usePngExport split
   ["client/src/components/panels/UiExportTab.tsx", 60],
   ["client/src/lib/shortcuts.ts", 150],
   ["client/src/lib/gen-strength.ts", 145],
@@ -210,11 +210,11 @@ const RATCHETS = [
   ["server/src/actions/library.ts", 360],
   ["client/src/hooks/useBatchGeneration.ts", 135],
   // v1.3.3 review splits: the four largest files under 800 lines.
-  ["client/src/components/panels/ImageEditor.tsx", 800],
+  ["client/src/components/panels/ImageEditor.tsx", 520], // v1.3.9 text-panel split
   ["client/src/components/panels/CutoutSlider.tsx", 50],
   ["client/src/components/chrome/TopBarExportMenu.tsx", 420],
   ["client/src/components/chrome/TopBarMoreMenu.tsx", 360],
-  ["client/src/hooks/useExports.ts", 800],
+  ["client/src/hooks/useExports.ts", 610],
   ["client/src/hooks/useExportDocs.ts", 340],
   ["client/src/hooks/useExportCode.ts", 200],
   ["client/src/hooks/useBoardActions.ts", 90],
@@ -225,7 +225,7 @@ const RATCHETS = [
   ["client/src/lib/card-critical.ts", 170],
   // v1.3.4 review splits: every file under 800 lines, new modules
   // ratcheted at birth so the split cannot regrow.
-  ["client/src/hooks/useCanvasPointer.ts", 790],
+  ["client/src/hooks/useCanvasPointer.ts", 660], // v1.3.9 aux-hooks split
   ["client/src/hooks/useCanvasZoom.ts", 75],
   ["client/src/hooks/useUiDesignEditor.ts", 250],
   ["client/src/lib/canvas-snap.ts", 180],
@@ -235,22 +235,40 @@ const RATCHETS = [
   ["client/src/lib/smart-album.ts", 90],
   ["client/src/components/panels/LibraryPanel.tsx", 235],
   ["client/src/components/panels/LayerSwatches.tsx", 90],
-  ["client/src/components/panels/LayersPanel.tsx", 755],
+  ["client/src/components/panels/LayersPanel.tsx", 380], // v1.3.9 LayerEditor split
   ["client/src/components/panels/PromptStructured.tsx", 60],
   ["client/src/components/panels/SmartAlbumGrid.tsx", 80],
-  ["server/src/shared.ts", 760],
+  ["server/src/shared.ts", 560], // v1.3.9 shared-generation split
   ["server/src/shared-ops.ts", 170],
+  // v1.3.9 review splits: the ten >700-line files split under the
+  // new 700 cap; new modules ratcheted at birth.
+  ["client/src/lib/reliability.ts", 405],
+  ["client/src/lib/ui-components.ts", 380],
+  ["server/src/shared-generation.ts", 250],
+  ["client/src/components/panels/AnimSections.tsx", 465],
+  ["client/src/components/panels/AnimLottieSections.tsx", 280],
+  ["client/src/hooks/usePngExport.ts", 380],
+  ["client/src/hooks/useCanvasPointerAux.ts", 210],
+  ["client/src/components/panels/ImageTextPanel.tsx", 295],
+  ["client/src/components/panels/LayerEditor.tsx", 435],
+  ["client/src/components/panels/UiDesignLeftPanel.tsx", 140],
+  ["client/src/components/chrome/CanvasWorld.tsx", 510],
+  ["client/src/components/chrome/CanvasEdgeLayer.tsx", 245],
+  // v1.3.9 features: reference annotations + batch compress.
+  ["client/src/lib/reference-annotations.ts", 135],
+  ["client/src/lib/batch-compress.ts", 215],
+  ["client/src/components/chrome/BatchCompressDialog.tsx", 145],
 ];
-// v1.3.4: the review split list is done — every source file is
-// under 800 lines, so every directory cap is 800 (actions tighter:
-// its largest file is 608). A file that wants to grow past 800
-// splits into a new module instead.
+// v1.3.9: the review split list is done again at the tighter cap —
+// every source file is under 700 lines (largest 670), so every
+// directory cap is 700 (actions tighter: its largest file is 608).
+// A file that wants to grow past 700 splits into a new module.
 const DIR_CAPS = [
-  ["client/src/components/", 800],
-  ["client/src/hooks/", 800],
-  ["client/src/lib/", 800],
+  ["client/src/components/", 700],
+  ["client/src/hooks/", 700],
+  ["client/src/lib/", 700],
   ["server/src/actions/", 650],
-  ["server/src/", 800],
+  ["server/src/", 700],
 ];
 
 for (const file of srcFiles) {

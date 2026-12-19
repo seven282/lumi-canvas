@@ -479,3 +479,39 @@ hooks 不再内联重复声明同一形状。
   `lib/smart-album.ts`（只在资产面板筛选区）。不新增入口。
 - 护栏：lint 目录上限全降 800（actions 650），新模块
   全部进棘轮。
+
+## 审查拆分：全部文件下 700 + 参考图标注/批量压缩（v1.3.9）
+
+审查发现 10 个源文件在 700 行以上（方案估 9 个，实测
+AnimSections 701 也在列），逐个拆到 700 内，lint 目录上限
+800→700（actions 650 不变），新模块全部进棘轮：
+
+- `lib/core.ts` 787→405：离线队列/重试/ops 日志/看板 diff/
+  性能评估拆 `lib/reliability.ts`，core re-export。
+- `lib/ui-design.ts` 707→351：30 个组件库模块拆
+  `lib/ui-components.ts`，ui-design re-export。
+- `server/src/shared.ts` 744→545：生成提示词拼装/参考图
+  视觉描述拆 `server/src/shared-generation.ts`，shared
+  re-export。
+- `panels/AnimSections.tsx` 701→453：Lottie 播放器/面板拆
+  `panels/AnimLottieSections.tsx`，AnimSections re-export。
+- `panels/PngExportDialog.tsx` 787→442：状态与画布操作拆
+  `hooks/usePngExport.ts`（同 useImageEditor 模式）。
+- `hooks/useCanvasPointer.ts` 773→647：长按菜单/边缘自动
+  滚动拆 `hooks/useCanvasPointerAux.ts`，共享 CanvasDrag 类型。
+- `panels/ImageEditor.tsx` 769→506：文字/图形层面板拆
+  `panels/ImageTextPanel.tsx`（收 hook 状态对象）。
+- `panels/LayersPanel.tsx` 741→366：单层编辑器拆
+  `panels/LayerEditor.tsx`，Props 类型导出为 LayersPanelProps。
+- `panels/UiDesign.tsx` 737→637：左面板（组件库/图层树）拆
+  `panels/UiDesignLeftPanel.tsx`。
+- `chrome/CanvasWorld.tsx` 703→494：连线层（路径/标签/插入
+  菜单）拆 `chrome/CanvasEdgeLayer.tsx`，Props 导出为
+  CanvasWorldProps。
+- 新功能各自成件：参考图标注纯逻辑
+  `lib/reference-annotations.ts`（位置词/编号行/圈注绘制，
+  生成链路在 image-tools + server core/shared-generation
+  接入，不新增入口）；批量压缩 `lib/batch-compress.ts` +
+  `chrome/BatchCompressDialog.tsx`（入口只在多选「更多」
+  菜单，与批量水印共用 App 的 batchImageTool 状态，
+  App 行数不涨）。

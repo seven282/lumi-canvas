@@ -2,6 +2,10 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CutoutOptions, type CutoutResult, clamp, cutoutFromPixels, hasCardImage } from "./core";
 import { type CanvasEdge, type CanvasNode } from "./types";
+import {
+  drawAnnotationMarks,
+  referenceAnnotationInstruction,
+} from "./reference-annotations";
 import { fileToBase64 } from "@hatch/space-sdk/client";
 
 // ---- Image upload processing (performance) ----
@@ -68,12 +72,20 @@ export function referenceNodeFor(
   );
 }
 
-export const referencePayloadCache = new Map<string, { dataBase64: string; mimeType: "image/jpeg"; title: string }>();
+export interface ReferencePayload {
+  dataBase64: string;
+  mimeType: "image/jpeg";
+  title: string;
+  /** 参考图标注 instruction (v1.3.9): "" when the card is unmarked. */
+  annotations: string;
+}
+export const referencePayloadCache = new Map<string, ReferencePayload>();
 export async function referencePayloadFor(
   ref: CanvasNode | null,
-): Promise<{ dataBase64: string; mimeType: "image/jpeg"; title: string } | undefined> {
+): Promise<ReferencePayload | undefined> {
   if (!ref?.imageUrl) return undefined;
-  const key = `${ref.id}:${ref.updatedAt}`;
+  const marks = parseAnnotations(ref.data);
+  const key = `${ref.id}:${ref.updatedAt}:${ref.data.annotations ?? ""}`;
   const cached = referencePayloadCache.get(key);
   if (cached) return cached;
   try {
@@ -92,9 +104,17 @@ export async function referencePayloadFor(
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      // 参考图标注： burn the numbered circles into this copy so the
+      // vision description can tie each note to its spot.
+      if (marks.length) drawAnnotationMarks(ctx, canvas.width, canvas.height, marks);
       const out = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
       if (!out) return undefined;
-      const payload = { dataBase64: await blobToBase64(out), mimeType: "image/jpeg" as const, title: ref.title || "" };
+      const payload: ReferencePayload = {
+        dataBase64: await blobToBase64(out),
+        mimeType: "image/jpeg",
+        title: ref.title || "",
+        annotations: referenceAnnotationInstruction(ref.title || "", marks),
+      };
       if (referencePayloadCache.size > 24) referencePayloadCache.clear();
       referencePayloadCache.set(key, payload);
       return payload;

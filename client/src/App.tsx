@@ -282,7 +282,7 @@ export function App() {
       setSelectedId, focusNode, closeMenus, closePanels, showNotice,
     });
   const [boardView, setBoardView] = useState<BoardView>(null); // 看板/日历/甘特
-  const [watermarkTargets, setWatermarkTargets] = useState<typeof nodes | null>(null);
+  const [batchImageTool, setBatchImageTool] = useState<{ kind: "watermark" | "compress"; targets: typeof nodes } | null>(null);
   const [, setBackupTick] = useState(0);
   const backupState = backupReminder({
     intervalDays: readBackupReminderDays(),
@@ -426,7 +426,7 @@ export function App() {
               deleteSelection={deleteSelection} duplicateSelection={duplicateSelection} exportAnimatedZip={exportAnimatedZip} groupSelection={groupSelection} ungroupSelection={ungroupSelection} exportTransparentZip={exportTransparentZip} readOnly={readOnly}
               runBatchGenerate={runBatchGenerate} runBatchVariants={runBatchVariants} runBatchOutpaint={runBatchOutpaint} runBatchStyleUnify={runBatchStyleUnify} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
               setShowBatchAlign={setShowBatchAlign} setShowBatchMore={setShowBatchMore} showBatchAlign={showBatchAlign} showBatchMore={showBatchMore} stackSelection={stackSelection} toggleFavorite={toggleFavorite}
-              toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} setCardStatus={setCardStatus} setGenSize={setGenSize} viewport={viewport} onBatchWatermark={setWatermarkTargets}
+              toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} setCardStatus={setCardStatus} setGenSize={setGenSize} viewport={viewport} onBatchImageTool={(kind, targets) => setBatchImageTool({ kind, targets })}
             />
           </div>
 
@@ -556,10 +556,10 @@ export function App() {
           showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} canvasBg={canvasBg} setCanvasBg={setCanvasBg} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode}
         />
         <BoardDialogs
-          boardView={boardView} watermarkTargets={watermarkTargets} nodes={nodes}
+          boardView={boardView} batchImageTool={batchImageTool} nodes={nodes}
           readOnly={readOnly} boardName={activeBoard?.name ?? ""}
           onCloseBoardView={() => setBoardView(null)}
-          onCloseWatermark={() => setWatermarkTargets(null)}
+          onCloseBatchImageTool={() => setBatchImageTool(null)}
           onLocate={(node) => { setBoardView(null); focusNode(node); }}
           onSetStatus={(node, status) => setCardStatus([node], status)}
           onSetDue={(node, due) => setCardDue([node], due)}

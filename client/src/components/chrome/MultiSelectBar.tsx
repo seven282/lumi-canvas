@@ -10,7 +10,7 @@ import { groupIdOf } from "../../lib/canvas-groups";
 import { type CardStatusKey } from "../../lib/card-status";
 import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
 import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
-import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, Wand2, X } from "lucide-react";
+import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, Minimize2, Wand2, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function MultiSelectBar(props: {
@@ -44,14 +44,14 @@ export function MultiSelectBar(props: {
   stackSelection: (targets: CanvasNode[], mode: "front" | "back") => void;
   setCardStatus: (targets: CanvasNode[], status: CardStatusKey | "") => void;
   setGenSize: (targets: CanvasNode[], key: string) => void;
-  onBatchWatermark: (targets: CanvasNode[]) => void;
+  onBatchImageTool: (kind: "watermark" | "compress", targets: CanvasNode[]) => void;
   viewport: Viewport;
 }) {
   const {
     alignSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection,
     duplicateSelection, exportAnimatedZip, exportTransparentZip, groupSelection, readOnly, runBatchGenerate, runBatchVariants, runBatchOutpaint, runBatchStyleUnify, selectedIds,
     selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign,
-    showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, stackSelection, setCardStatus, setGenSize, onBatchWatermark, ungroupSelection, viewport,
+    showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, stackSelection, setCardStatus, setGenSize, onBatchImageTool, ungroupSelection, viewport,
   } = props;
   return (
     <>
@@ -339,9 +339,14 @@ export function MultiSelectBar(props: {
                               </MenuItem>
                             )}
                             {selectedNodes.some((n) => hasCardImage(n)) && (
-                              <MenuItem type="button" role="menuitem" aria-label="批量打水印：给所选有图卡加同一个水印导出 ZIP"  onClick={() => { setShowBatchMore(false); onBatchWatermark(selectedNodes); }}>
-                                <Stamp size={15} className="shrink-0" /> 批量打水印
-                              </MenuItem>
+                              <>
+                                <MenuItem type="button" role="menuitem" aria-label="批量打水印：给所选有图卡加同一个水印导出 ZIP"  onClick={() => { setShowBatchMore(false); onBatchImageTool("watermark", selectedNodes); }}>
+                                  <Stamp size={15} className="shrink-0" /> 批量打水印
+                                </MenuItem>
+                                <MenuItem type="button" role="menuitem" aria-label="批量压缩：给所选有图卡按同一套参数压缩导出 ZIP"  onClick={() => { setShowBatchMore(false); onBatchImageTool("compress", selectedNodes); }}>
+                                  <Minimize2 size={15} className="shrink-0" /> 批量压缩
+                                </MenuItem>
+                              </>
                             )}
                             <MenuItem type="button" role="menuitem" aria-label="批量变体：每张所选卡生成两版不同构图光线"  onClick={() => { setShowBatchMore(false); void runBatchVariants(selectedNodes); }}>
                               <Layers2 size={15} className="shrink-0" /> 批量变体（每张 2 版）

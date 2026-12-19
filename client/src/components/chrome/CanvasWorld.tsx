@@ -3,18 +3,17 @@
 import { type ExportScope, type ContextMenuState } from "../../lib/app-shared";
 import { clamp, hasCardImage, type OverlayLayer, type ShapeStyle } from "../../lib/core";
 import { FIELDS } from "../../lib/fields";
-import { KIND_META } from "../../lib/kind-meta";
-import { edgeDisplayLabel, isPinned, frameMembers, slotFilledCount, sortedShots } from "../../lib/node-utils";
+import { isPinned, frameMembers, slotFilledCount, sortedShots } from "../../lib/node-utils";
 import { type TextStyle } from "../../lib/text-style";
 import { type LockedGuide } from "../../lib/canvas-groups";
-import { type CanvasEdge, type CanvasNode, type Kind, type SnapGuides, type Viewport } from "../../lib/types";
+import { type CanvasEdge, type CanvasNode, type SnapGuides, type Viewport } from "../../lib/types";
 import { NodeCard } from "../canvas/NodeCard";
-import { MenuItem } from "../ui";
+import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
 import { type UseMutationResult } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { type RefObject, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 
-export function CanvasWorld(props: {
+export interface CanvasWorldProps {
   activeBoardId: number | null;
   activeLayerId: string | null;
   canvasSize: { w: number; h: number; };
@@ -97,235 +96,27 @@ export function CanvasWorld(props: {
   viewport: Viewport;
   visibleEdges: CanvasEdge[];
   visibleNodes: CanvasNode[];
-}) {
+}
+
+export function CanvasWorld(props: CanvasWorldProps) {
   const {
-    activeBoardId, activeLayerId, canvasSize, commitTextEdit, connectFromId, connectPreview,
-    copyNodePack, deleteEdge, deleteNode, deleteNodes, draggingId, duplicateNode,
-    edgeInsertId, edgeLabelDraft, edgePath, editingTextId, exportCanvasPng, exportLottieCard,
-    exportMarkdown, exportWorkflow, exportZip, flushInspector, freshEdgeId, freshNodeId,
-    generatingId, groupScopeOf, handToolRef, highlightId, insertOnEdge, layoutAnimating, lockedGuides,
+    activeBoardId, activeLayerId, canvasSize, commitTextEdit, connectFromId,     copyNodePack, deleteEdge, deleteNode, deleteNodes, draggingId, duplicateNode,
+    edgeLabelDraft, editingTextId, exportCanvasPng, exportLottieCard,
+    exportMarkdown, exportWorkflow, exportZip, flushInspector, freshNodeId,
+    generatingId, groupScopeOf, handToolRef, highlightId, layoutAnimating, lockedGuides,
     marquee, moveLayer, nodeById, nodes, onNodePointerDown, onResizePointerDown,
     openImageEditor, openPanel, openPngExport, patchOverlayLayer, pickAudioFor, pickImageFor,
     pickLottieFor, readOnly, removeNodeImage, saveNodeTemplate, screenToWorld, selectCardLayer,
-    selectedEdge, selectedEdgeGeom, selectedEdgeId, selectedId, selectedIds, setAngleNodeId,
-    setConnectFromId, setContextMenu, setEdgeInsertId, setEdgeLabelDraft, setEditingTextId, setInspectorFocus,
+    selectedEdge, selectedEdgeGeom, selectedId, selectedIds, setAngleNodeId,
+    setConnectFromId, setContextMenu, setEdgeLabelDraft, setEditingTextId, setInspectorFocus,
     setOpenPanel, setPreviewId, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setSelectedIdState,
-    setUiEditorId, showNotice, snapGuides, spaceDownRef, staggerBoardId, toggleFavorite,
+    setUiEditorId, showNotice, snapGuides, staggerBoardId, toggleFavorite,
     toggleLayerLock, toggleLock, togglePin, updateEdgeLabel, updateShapeStyle, updateTextStyle,
-    viewport, visibleEdges, visibleNodes,
+    viewport, visibleNodes,
   } = props;
   return (
     <>
-            {/* Edges */}
-            <svg
-              className="pointer-events-none absolute left-0 top-0 overflow-visible"
-              width={1}
-              height={1}
-              aria-hidden="true"
-            >
-              <defs>
-                <marker
-                  id="edge-arrow"
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge)" />
-                </marker>
-              </defs>
-              {visibleEdges.map((edge) => {
-                const g = edgePath(edge);
-                if (!g) return null;
-                const isSel = edge.id === selectedEdgeId;
-                return (
-                  <g key={edge.id}>
-                    <path
-                      d={g.d}
-                      fill="none"
-                      stroke="transparent"
-                      strokeWidth={18 / viewport.k}
-                      className="pointer-events-auto cursor-pointer"
-                      onPointerDown={(e) => {
-                        if (
-                          handToolRef.current ||
-                          spaceDownRef.current ||
-                          e.button === 1
-                        )
-                          return; // bubble to canvas: pan, don't select
-                        e.stopPropagation();
-                        setSelectedEdgeId(edge.id);
-                        setSelectedId(null);
-                      }}
-                      onContextMenu={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        const w = screenToWorld(e.clientX, e.clientY);
-                        setSelectedEdgeId(edge.id);
-                        setSelectedId(null);
-                        setContextMenu({
-                          x: e.clientX,
-                          y: e.clientY,
-                          worldX: w.x,
-                          worldY: w.y,
-                          nodeId: null,
-                          edgeId: edge.id,
-                          createOnly: false,
-                        });
-                      }}
-                    />
-                    <path
-                      d={g.d}
-                      fill="none"
-                      stroke={isSel ? "var(--accent)" : "var(--edge)"}
-                      strokeWidth={(isSel ? 2.4 : 1.6) / Math.sqrt(viewport.k)}
-                      strokeDasharray={isSel ? "6 6" : undefined}
-                      pathLength={edge.id === freshEdgeId ? 1 : undefined}
-                      className={
-                        isSel
-                          ? "edge-flow"
-                          : edge.id === freshEdgeId
-                            ? "edge-draw"
-                            : undefined
-                      }
-                      markerEnd="url(#edge-arrow)"
-                    />
-                  </g>
-                );
-              })}
-              {connectPreview && (
-                <g>
-                  <path
-                    d={connectPreview.d}
-                    fill="none"
-                    stroke="var(--accent)"
-                    strokeWidth={2 / Math.sqrt(viewport.k)}
-                    strokeDasharray="6 6"
-                    className="edge-flow"
-                  />
-                  <circle
-                    cx={connectPreview.x2}
-                    cy={connectPreview.y2}
-                    r={5 / viewport.k}
-                    fill="var(--surface)"
-                    stroke="var(--accent)"
-                    strokeWidth={2 / viewport.k}
-                  />
-                </g>
-              )}
-            </svg>
-
-            {/* Edge relation labels */}
-            {visibleEdges.map((edge) => {
-              const g = edgePath(edge);
-              if (!g || edge.id === selectedEdgeId) return null;
-              const label = edgeDisplayLabel(
-                edge,
-                nodeById.get(edge.fromId),
-                nodeById.get(edge.toId),
-              );
-              if (!label) return null;
-              return (
-                <button
-                  key={`label-${edge.id}`}
-                  type="button"
-                  aria-label={`连线标签：${label}，点击编辑`}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => {
-                    setSelectedEdgeId(edge.id);
-                    setSelectedId(null);
-                  }}
-                  className="absolute whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--dim)] shadow-sm"
-                  style={{
-                    zIndex: 150000,
-                    left: g.midX,
-                    top: g.midY,
-                    transform: `translate(-50%, -50%) scale(${clamp(1 / viewport.k, 0.6, 1.6)})`,
-                  }}
-                >
-                  {label}
-                </button>
-              );
-            })}
-
-            {/* Edge "+" insert (Jimeng): on the selected edge or an
-                edge touching the selected card, a plus at the
-                midpoint inserts a new card between the two ends. */}
-            {!readOnly &&
-              visibleEdges.map((edge) => {
-                const active =
-                  edge.id === selectedEdgeId ||
-                  edge.fromId === selectedId ||
-                  edge.toId === selectedId;
-                if (!active) return null;
-                const g = edgePath(edge);
-                if (!g) return null;
-                const label = edgeDisplayLabel(
-                  edge,
-                  nodeById.get(edge.fromId),
-                  nodeById.get(edge.toId),
-                );
-                const counter = clamp(1 / viewport.k, 0.4, 3.5);
-                return (
-                  <div
-                    key={`insert-${edge.id}`}
-                    className="absolute"
-                    style={{
-                      zIndex: 300000,
-                      left: g.midX,
-                      top: g.midY + (label ? 20 / viewport.k : 0),
-                      transform: `translate(-50%, -50%) scale(${counter})`,
-                    }}
-                    onPointerDown={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      aria-label="在连线中间插入新卡片"
-                      aria-expanded={edgeInsertId === edge.id}
-                      title="在连线中间插入新卡"
-                      onClick={() =>
-                        setEdgeInsertId((cur) =>
-                          cur === edge.id ? null : edge.id,
-                        )
-                      }
-                      className="flex h-6 w-6 min-h-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--dim)] shadow-md hover:text-[var(--accent)]"
-                    >
-                      <Plus size={14} />
-                    </button>
-                    {edgeInsertId === edge.id && (
-                      <div
-                        role="menu"
-                        aria-label="插入卡片类型"
-                        className="dark-menu menu-in absolute left-1/2 top-full z-40 mt-1.5 w-40 rounded-2xl p-1.5"
-                        style={{ transformOrigin: "50% 0", marginLeft: -80 }}
-                      >
-                        {(
-                          [
-                            ["prompt", "提示词卡"],
-                            ["shot", "镜头卡"],
-                            ["image", "参考图卡"],
-                            ["note", "便签卡"],
-                          ] as [Kind, string][]
-                        ).map(([kind, label2]) => (
-                          <MenuItem
-                            key={kind}
-                            type="button"
-                            role="menuitem"
-                            aria-label={`插入${label2}到连线中间`}
-
-                            onClick={() => void insertOnEdge(edge, kind)}
-                          >
-                            {KIND_META[kind].icon} {label2}
-                          </MenuItem>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-
+            <CanvasEdgeLayer {...props} />
             {/* Locked reference guides （参考线锁定）: dashed teal,
                 always drawn, drags snap to them with priority. */}
             {lockedGuides.map((guide, i) => (

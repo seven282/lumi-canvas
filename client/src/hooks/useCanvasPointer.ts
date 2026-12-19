@@ -1,9 +1,14 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type ContextMenuState } from "../lib/app-shared";
-import { clamp, edgeScrollSpeed, smoothVelocity } from "../lib/core";
+import { clamp } from "../lib/core";
 import { snapDelta } from "../lib/canvas-snap";
 import { useCanvasZoom } from "./useCanvasZoom";
+import {
+  type CanvasDrag,
+  useEdgeAutoScroll,
+  useLongPressMenu,
+} from "./useCanvasPointerAux";
 import { recordGapUse } from "../lib/prefs";
 import { prefersReducedMotion } from "../lib/motion";
 import { isLayerLocked, frameMembers } from "../lib/node-utils";
@@ -11,7 +16,7 @@ import { measureTextHeight, textStyleOf } from "../lib/text-style";
 import { expandSelectionToGroups, groupIdOf, type LockedGuide } from "../lib/canvas-groups";
 import { EMPTY_SNAP_GUIDES, type CanvasNode, type SnapGuides, type Viewport } from "../lib/types";
 import { type UseMutationResult } from "@tanstack/react-query";
-import { useRef, useCallback, useEffect, type PointerEvent as ReactPointerEvent, type RefObject, type Dispatch, type SetStateAction } from "react";
+import { useRef, useCallback, type PointerEvent as ReactPointerEvent, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useCanvasPointer(props: {
   activeBoardId: number | null;
@@ -63,39 +68,7 @@ export function useCanvasPointer(props: {
     viewportRef,
   } = props;
   // ---- pointer interaction: pan / drag node / resize / pinch ----
-  const dragRef = useRef<{
-    type: "pan" | "node" | "resize" | "marquee";
-    pointerId: number;
-    startClientX: number;
-    startClientY: number;
-    startViewport: Viewport;
-    nodeId?: number;
-    startNode?: { x: number; y: number; w: number; h: number };
-    /** Every card moving with this drag (multi-select / frame group). */
-    dragIds: number[];
-    startPositions: Record<number, { x: number; y: number; w: number; h: number }>;
-    baseSelection: number[];
-    additive: boolean;
-    moved: boolean;
-    lastClientX: number;
-    lastClientY: number;
-    lastMoveAt: number;
-    velX: number;
-    velY: number;
-    /** World offset accumulated by edge auto-scroll while dragging. */
-    autoDx: number;
-    autoDy: number;
-    /** Pan started via hand tool / space / middle button: a click
-     *  without movement must not deselect (Figma hand behaviour). */
-    viaHand?: boolean;
-  } | null>(null);
-  const longPressRef = useRef<{
-    timer: number;
-    x: number;
-    y: number;
-    fired: boolean;
-  } | null>(null);
-  const edgeScrollRef = useRef<number | null>(null);
+  const dragRef = useRef<CanvasDrag | null>(null);
   // Last spacing-snap label recorded into gap memory, so one drag
   // holding a snap records the gap once, not per pointer move.
   const recordedSnapRef = useRef<string | null>(null);
@@ -150,54 +123,12 @@ export function useCanvasPointer(props: {
     };
   };
 
-  const cancelLongPress = useCallback(() => {
-    if (longPressRef.current) {
-      window.clearTimeout(longPressRef.current.timer);
-      longPressRef.current = null;
-    }
-  }, []);
-
-  // Long-press (touch) opens the same menu as right-click, on cards
-  // and on blank canvas. Movement or a second finger cancels it.
-  const startLongPress = (
-    e: ReactPointerEvent<HTMLDivElement>,
-    node: CanvasNode | null,
-  ) => {
-    if (e.pointerType !== "touch" || readOnly) return;
-    cancelLongPress();
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const timer = window.setTimeout(() => {
-      const lp = longPressRef.current;
-      if (!lp) return;
-      lp.fired = true;
-      dragRef.current = null;
-      setPanning(false);
-      setDraggingId(null);
-      setMarquee(null);
-      try {
-        navigator.vibrate?.(12);
-      } catch {
-        /* ignore */
-      }
-      const w = screenToWorld(startX, startY);
-      if (node) {
-        if (!selectedIds.includes(node.id)) setSelectedId(node.id);
-        else setSelectedIdState(node.id);
-        setSelectedEdgeId(null);
-      }
-      setContextMenu({
-        x: startX,
-        y: startY,
-        worldX: w.x,
-        worldY: w.y,
-        nodeId: node?.id ?? null,
-        edgeId: null,
-        createOnly: false,
-      });
-    }, 550);
-    longPressRef.current = { timer, x: startX, y: startY, fired: false };
-  };
+  const { longPressRef, cancelLongPress, startLongPress } =
+    useLongPressMenu({
+      dragRef, readOnly, screenToWorld, selectedIds, setContextMenu,
+      setDraggingId, setMarquee, setPanning, setSelectedEdgeId,
+      setSelectedId, setSelectedIdState,
+    });
 
   const applyNodeDrag = useCallback(
     (clientX: number, clientY: number) => {
@@ -245,66 +176,9 @@ export function useCanvasPointer(props: {
   );
 
   // Dragging a card against the screen edge auto-scrolls the canvas,
-  // so cards can be carried further than one screen on a phone.
-  // requestAnimationFrame + eased target speed + velocity smoothing:
-  // entering the edge zone starts gentle, pushing deeper goes faster,
-  // leaving the zone glides to a stop instead of lurching.
-  const edgeVelRef = useRef({ vx: 0, vy: 0, last: 0 });
-  const stopEdgeScroll = useCallback(() => {
-    if (edgeScrollRef.current != null) {
-      window.cancelAnimationFrame(edgeScrollRef.current);
-      edgeScrollRef.current = null;
-    }
-    edgeVelRef.current = { vx: 0, vy: 0, last: 0 };
-  }, []);
-  const ensureEdgeScroll = useCallback(() => {
-    if (edgeScrollRef.current != null) return;
-    edgeVelRef.current = { vx: 0, vy: 0, last: performance.now() };
-    const tick = (now: number) => {
-      const drag = dragRef.current;
-      const el = canvasRef.current;
-      if (!drag || drag.type !== "node" || !el) {
-        edgeScrollRef.current = null;
-        edgeVelRef.current = { vx: 0, vy: 0, last: 0 };
-        return;
-      }
-      const dt = Math.min(50, Math.max(1, now - edgeVelRef.current.last));
-      edgeVelRef.current.last = now;
-      const rect = el.getBoundingClientRect();
-      const marginX = 56;
-      const marginTop = 88;
-      const marginBottom = 112;
-      const cx = drag.lastClientX;
-      const cy = drag.lastClientY;
-      let targetX = 0;
-      let targetY = 0;
-      if (cx < rect.left + marginX)
-        targetX = -edgeScrollSpeed(rect.left + marginX - cx, marginX, 18);
-      else if (cx > rect.right - marginX)
-        targetX = edgeScrollSpeed(cx - (rect.right - marginX), marginX, 18);
-      if (cy < rect.top + marginTop)
-        targetY = -edgeScrollSpeed(rect.top + marginTop - cy, marginTop, 18);
-      else if (cy > rect.bottom - marginBottom)
-        targetY = edgeScrollSpeed(cy - (rect.bottom - marginBottom), marginBottom, 18);
-      const vel = edgeVelRef.current;
-      vel.vx = smoothVelocity(vel.vx, targetX, dt);
-      vel.vy = smoothVelocity(vel.vy, targetY, dt);
-      // Speeds are px per 60fps frame; scale by real frame time.
-      const stepX = (vel.vx * dt) / 16.7;
-      const stepY = (vel.vy * dt) / 16.7;
-      if (Math.abs(stepX) > 0.01 || Math.abs(stepY) > 0.01) {
-        const k = drag.startViewport.k;
-        drag.autoDx += stepX / k;
-        drag.autoDy += stepY / k;
-        drag.moved = true;
-        setViewport((v) => ({ ...v, x: v.x - stepX, y: v.y - stepY }));
-        applyNodeDrag(cx, cy);
-      }
-      edgeScrollRef.current = window.requestAnimationFrame(tick);
-    };
-    edgeScrollRef.current = window.requestAnimationFrame(tick);
-  }, [applyNodeDrag]);
-  useEffect(() => stopEdgeScroll, [stopEdgeScroll]);
+  const { stopEdgeScroll, ensureEdgeScroll } = useEdgeAutoScroll({
+    dragRef, canvasRef, setViewport, applyNodeDrag,
+  });
 
   const onCanvasPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button === 2) return; // context menu

@@ -29,8 +29,8 @@ git config core.hooksPath .githooks
   模式；每个 `<img>` 必须有 `alt` + `loading` + `decoding`；
   图标只用 lucide-react；禁直连已移除的 recharts/zod；
   文件行数棘轮（App ≤600、NodeCard ≤600、Inspector ≤700、
-  actions 入口 ≤40、各域 ≤700、组件 ≤1500、hooks ≤1100、
-  lib ≤2200），只降不升。
+  actions 入口 ≤40、各域 ≤650、全仓源文件 ≤700（v1.3.9）），
+  只降不升。
 - `scripts/format-check.mjs`：LF、无行尾空白、无 Tab 缩进、
   文件末尾换行；`--fix` 自动修复。
 - 编辑器侧：`.editorconfig` + `.prettierrc.json` +

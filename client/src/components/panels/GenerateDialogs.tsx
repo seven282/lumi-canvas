@@ -3,7 +3,7 @@
 import { api } from "../../api";
 
 import { ANGLE_DEFS } from "../../lib/core";
-import { referencePayloadFor } from "../../lib/image-tools";
+import { parseAnnotations, referencePayloadFor } from "../../lib/image-tools";
 import { type CanvasNode } from "../../lib/types";
 import { DialogHeader, DialogPanel, DialogShell, Input, Spinner } from "../ui";
 import { Check, LayoutGrid, Loader2, Play, RefreshCw, Square } from "lucide-react";
@@ -40,7 +40,7 @@ export function MultiAngleDialog(props: {
       <DialogPanel label={`多角度生成：${props.node.title || "主体"}`}>
         <DialogHeader
           title="多角度生成"
-          subtitle={`${props.node.title || "主体"}${props.referenceNode ? ` · 带参考图「${props.referenceNode.title || "定稿图"}」` : " · 还没有参考图，建议先放定稿图"}`}
+          subtitle={`${props.node.title || "主体"}${props.referenceNode ? ` · 带参考图「${props.referenceNode.title || "定稿图"}」${parseAnnotations(props.referenceNode.data).length ? `（含 ${parseAnnotations(props.referenceNode.data).length} 处标注，生成时自动带上）` : ""}` : " · 还没有参考图，建议先放定稿图"}`}
           onClose={props.onClose}
           closeLabel="关闭多角度生成"
         />

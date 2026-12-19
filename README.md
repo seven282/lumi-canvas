@@ -4,9 +4,9 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.3.8-blue)
-![测试](https://img.shields.io/badge/tests-498%20passing-brightgreen)
-![覆盖率](https://img.shields.io/badge/coverage-91.81%25%20lines-brightgreen)
+![版本](https://img.shields.io/badge/version-1.3.9-blue)
+![测试](https://img.shields.io/badge/tests-512%20passing-brightgreen)
+![覆盖率](https://img.shields.io/badge/coverage-92.96%25%20lines-brightgreen)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 
 > 私有个人项目。当前版本见 `VERSION`（与本页徽章、
@@ -33,6 +33,8 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   版本对比、A/B 测试、翻译、评分、模板与收藏
 - 参考图与主体一致性卡片、风格预设/迁移/批量统一、
   扩图预设、ComfyUI 工作流导出
+- 参考图标注：定稿图上圈注写意见，生成时编号圈烧进参考图
+  副本、意见拼进提示词，导出资产包同步列出
 
 ### UI 设计
 - UI 画板编辑：iOS/HIG 与 anti-slop 设计模式、走查检查与
@@ -49,8 +51,9 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
 ### 资产
 - 资产列与跨项目素材库、卡片模板、智能相册、智能命名、
   智能搜索建议、重复资产清理、资产健康检查
-- 图片工具：透明 PNG 精细抠图（去贴纸描边）、批量水印/
-  压缩、格式转换；导出可选保存文件夹（浏览器支持时）
+- 图片工具：透明 PNG 精细抠图（去贴纸描边）、批量水印、
+  批量压缩（预设/长边/格式/质量，报体积节省）、格式转换；
+  导出可选保存文件夹（浏览器支持时）
 - 项目归档与模板、备份提醒、整项目 JSON 导入导出
 
 ## 快速开始
@@ -61,7 +64,7 @@ server actions + SQLite + blob 存储），不在本地起服务。
 
 ```bash
 bun scripts/check.mjs   # 全部生产门禁（版本/README 同步/lint/format/依赖/API 文档/包体积/测试/覆盖率）
-bun test tests          # 只跑测试（498 项）
+bun test tests          # 只跑测试（512 项）
 git config core.hooksPath .githooks   # 启用 pre-commit 门禁（每 clone 一次）
 ```
 
@@ -104,10 +107,11 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 - **门禁**：`bun scripts/check.mjs` 一条命令跑完版本一致性
   （含本 README 徽章同步）、lint（禁 any/console/密钥、
   图片 alt+懒加载、交互状态样式、文件行数棘轮）、format、
-  依赖卫生、API 文档新鲜度、包体积预算（JS ≤1.53MB）、
+  依赖卫生、API 文档新鲜度、包体积预算（JS ≤1.55MB，v1.3.9 实测 1.537MB）、
   全部测试与覆盖率门槛（核心逻辑行/函数均 ≥90%，
-  v1.3.8 实测 91.81% / 93.47%）。任一红，整体红。
-- **文件上限**：全仓源文件 ≤800 行（v1.3.4 达成），棘轮只降不升。
+  v1.3.9 实测 92.96% / 94.57%）。任一红，整体红。
+- **文件上限**：全仓源文件 ≤700 行（v1.3.9 达成，最大 670），
+  目录护栏同步收紧到 700，棘轮只降不升。
 - **类型安全**：TypeScript strict + noUncheckedIndexedAccess
   等全开；58 个 action 全部有 Zod 请求/响应 schema，
   客户端经 `client/src/api.ts` 类型化调用。

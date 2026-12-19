@@ -4,6 +4,39 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.3.9] - 2026-12-19
+
+### 审查优化：10 个大文件拆到 700 内 + 参考图标注 + 批量压缩
+- 工程组件化：审查实测 10 个源文件超 700 行（方案估 9 个，
+  AnimSections 701 一并拆），全部拆到 700 内（最大 670）：
+  core→reliability、ui-design→ui-components、
+  server shared→shared-generation、AnimSections→
+  AnimLottieSections、PngExportDialog→usePngExport、
+  useCanvasPointer→useCanvasPointerAux、ImageEditor→
+  ImageTextPanel、LayersPanel→LayerEditor、UiDesign→
+  UiDesignLeftPanel、CanvasWorld→CanvasEdgeLayer。
+  lint 目录护栏 800→700，新模块进棘轮，行为不变。
+- 参考图标注：定稿图/参考图上的圈注不再只停在批注卡——
+  生成时编号橙圈烧进参考图副本（原图不动）、意见按
+  九宫格位置拼进提示词（服务端 schema 新增 annotations
+  字段，视觉描述失败时意见仍生效）；生成面板副标题提示
+  标注处数，导出资产包参考图段列出标注。无标注时与从前
+  完全一致。
+- 批量压缩：多选「更多 → 批量压缩」，预设（发微信/小红书
+  1600 JPEG、高清存档 2560 WebP、极小体积 1024 JPEG）或
+  自选长边/格式/质量，整批重编码打包 ZIP 并报
+  体积变化（省/大如实），原图不动；与批量水印共用
+  batchImageTool 状态，App 不新增行。WebP 编码回退 PNG
+  时条目扩展名与实际字节一致。
+- 验证：`bun scripts/check.mjs` 全过，512 项测试全过
+  （新增 tests/optimize-139.test.ts 14 项），覆盖率
+  行 92.96% / 函数 94.57%（CI shim 下 92.97% / 94.66%）；package.json 再次清掉运行时
+  脚手架带回的 recharts/zod 残留。包体积 JS 实测
+  1.537MB（参考图标注+批量压缩新增对话框与库，平台无
+  代码分割），预算 1.53→1.55MB 并在 check-bundle 写明。
+  工作流文件未改动，
+  同步本版源码推送后 CI 自动重跑应全绿。
+
 ## [1.3.8] - 2026-12-19
 
 ### 工程修复：CI 门禁在 GitHub Actions 全绿

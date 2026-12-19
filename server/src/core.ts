@@ -214,6 +214,9 @@ export const referenceImageSchema = z.object({
   dataBase64: z.string().min(100).max(2_800_000),
   mimeType: z.enum(["image/jpeg", "image/png"]),
   title: z.string().max(80).default(""),
+  /** 参考图标注 (v1.3.9): numbered-circle notes from the reference
+   *  card, appended to the prompt verbatim (capped). */
+  annotations: z.string().max(2000).default(""),
 });
 
 /** Merge a vision description of the reference picture into a
@@ -228,6 +231,19 @@ export function withReferenceDescription(
   if (!desc) return prompt;
   const who = title.trim() ? ` of "${title.trim().slice(0, 60)}"` : "";
   return `${prompt}, exact same character as the reference picture${who}: ${desc}, keep identical face, proportions, colours, outfit and markings, do not redesign the character`;
+}
+
+/** Append reference-annotation notes to a generation prompt. Pure +
+ *  tested: whitespace collapsed, capped, empty notes leave the
+ *  prompt untouched. The numbered circles are burned into the
+ *  reference picture client-side; this text says what each means. */
+export function withReferenceAnnotations(
+  prompt: string,
+  annotations: string,
+): string {
+  const notes = annotations.replace(/\s+/g, " ").trim().slice(0, 1200);
+  if (!notes) return prompt;
+  return `${prompt}. ${notes}`;
 }
 
 /** Batch rename/tag payload bounds (integration-tested). */

@@ -10,6 +10,8 @@ sortedShots, summaryLines, tagsOf, type LinkedCharacters,
 import { adapterPack, characterPack, frameTitlesOf, shotVideoPrompt } from "./prompt-pack";
 import type { CanvasEdge, CanvasNode, Kind } from "./types";
 import { videoModelOf } from "./video";
+import { parseAnnotations } from "./image-tools";
+import { annotationNoteLines } from "./reference-annotations";
 
 export function buildMarkdownPack(
   boardName: string,
@@ -69,6 +71,11 @@ export function buildMarkdownPack(
       lines.push(`### ${n.title || "参考图"}`);
       if (stripLeadingTitle(n.data.caption, n.title).trim()) lines.push(`说明：${stripLeadingTitle(n.data.caption, n.title).trim()}`);
       if (stripLeadingTitle(n.data.prompt, n.title).trim()) lines.push(`生成提示词：${stripLeadingTitle(n.data.prompt, n.title).trim()}`);
+      const marks = parseAnnotations(n.data);
+      if (marks.length) {
+        lines.push(`参考图标注（${marks.length} 处，编号与图上圈注对应）：`);
+        for (const line of annotationNoteLines(marks)) lines.push(`- ${line}`);
+      }
       const img = imageFileByNodeId?.get(n.id);
       if (img) lines.push(`图片文件：${img}`);
       lines.push("");

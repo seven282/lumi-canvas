@@ -18,7 +18,11 @@
 // JS measured 1.514MB after critical-path/milestone UI; budget
 // held at 1.53MB rather than raised. v1.3.4 review round:
 // measured 1.523MB after structured-prompt/smart-album UI and
-// the state/HIG CSS; budget still held at 1.53MB. Skips (with a
+// the state/HIG CSS; budget still held at 1.53MB. v1.3.9:
+// measured 1.537MB after 参考图标注 + 批量压缩 (dialog + libs);
+// budget 1.53MB -> 1.55MB, same platform fact (no code-splitting
+// in the SDK buildClient), splits kept every file under 700.
+// Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
 import { existsSync, readdirSync, statSync } from "node:fs";
@@ -26,7 +30,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-const BUDGET = { js: 1_530_000, css: 110_000, total: 1_640_000 };
+const BUDGET = { js: 1_550_000, css: 110_000, total: 1_660_000 };
 
 if (!existsSync(assetsDir)) {
   console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");
