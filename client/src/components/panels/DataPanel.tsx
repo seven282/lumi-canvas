@@ -148,7 +148,7 @@ export function DataPanel(props: {
           </IconButton>
         </div>
 
-        <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
+        <div className="scroll-fade-y mt-3 min-h-0 flex-1 overflow-y-auto">
           {props.tab === "trash" && (
             <>
               {trashQuery.isPending && (

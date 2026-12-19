@@ -169,7 +169,7 @@ export function HistoryPanel(props: {
                 <span className="text-xs font-normal text-[var(--dim)]">{preview.nodes.length} 张卡 · {preview.edgeCount} 条连线</span>
               </p>
               {preview.nodes.some((n) => (n.thumbUrl || n.imageUrl) && n.kind !== "audio" && n.kind !== "lottie") && (
-                <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1" aria-label="该版本图片预览">
+                <div className="no-scrollbar scroll-fade-x mt-2 flex gap-1.5 overflow-x-auto pb-1" aria-label="该版本图片预览">
                   {preview.nodes.filter((n) => (n.thumbUrl || n.imageUrl) && n.kind !== "audio" && n.kind !== "lottie").slice(0, 24).map((n) => (
                     <img key={n.id} src={n.thumbUrl ?? n.imageUrl ?? ""} alt={n.title || "版本图片"}
                       loading="lazy" decoding="async"
@@ -196,7 +196,7 @@ export function HistoryPanel(props: {
           </button>
         </div>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
+      <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-2 py-2">
         {props.loading && (
           <p className="flex items-center justify-center gap-2 px-2 py-6 text-sm text-[var(--dim)]">
             <Spinner size={16} /> 读取版本中…

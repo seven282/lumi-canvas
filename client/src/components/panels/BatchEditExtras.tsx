@@ -31,7 +31,7 @@ export function AiRenameBlock(props: {
       </div>
       {props.aiError && <p role="alert" className="text-xs text-[var(--danger)]">{props.aiError}</p>}
       {props.aiPlan && (
-        <ul className="max-h-48 space-y-1 overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]" aria-label="AI 重命名预览">
+        <ul className="max-h-48 space-y-1 scroll-fade-y overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]" aria-label="AI 重命名预览">
           {props.aiPlan.slice(0, 12).map((p) => (
             <li key={p.id} className="truncate"><span className="text-[var(--dim)]">{p.from || "未命名"}</span> → <span className="font-medium">{p.to}</span></li>
           ))}

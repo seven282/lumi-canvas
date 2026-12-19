@@ -109,7 +109,7 @@ export function BookmarkMenu(props: {
           保存当前
         </button>
       </form>
-      <div className="mt-2 max-h-56 overflow-y-auto">
+      <div className="scroll-fade-y mt-2 max-h-56 overflow-y-auto">
         {bookmarksQuery.isPending ? (
           <SkeletonRows rows={2} label="读取书签中" />
         ) : bookmarksQuery.isError ? (

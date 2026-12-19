@@ -38,7 +38,7 @@ export function AiChatResult(props: {
   return (
     <>
       {(sentLog.length > 0 || aiResult || props.aiPending) && (
-        <div className="mt-2 max-h-64 space-y-2 overflow-y-auto px-1">
+        <div className="scroll-fade-y mt-2 max-h-64 space-y-2 overflow-y-auto px-1">
           {sentLog.map((m, i) => (
             <div key={i}>
               <p className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[var(--accent)] px-3 py-2 text-[13px] leading-relaxed text-[var(--on-accent)]">

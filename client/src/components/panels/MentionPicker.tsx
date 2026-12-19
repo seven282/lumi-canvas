@@ -21,7 +21,7 @@ export function MentionPicker(props: {
     <div
       role="listbox"
       aria-label="@引用选择"
-      className="mt-2 max-h-56 overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-1.5"
+      className="scroll-fade-y mt-2 max-h-56 overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-1.5"
     >
       {props.candidates.map((c) => {
         const node = props.nodesById.get(c.id);

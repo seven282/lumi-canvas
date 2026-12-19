@@ -411,7 +411,7 @@ export function AiChatComposer(props: {
       />
 
       {aiNode && !props.readOnly && (
-        <div className="no-scrollbar mt-2 flex items-center gap-2 overflow-x-auto px-1">
+        <div className="no-scrollbar scroll-fade-x mt-2 flex items-center gap-2 overflow-x-auto px-1">
           {(
             [
               [

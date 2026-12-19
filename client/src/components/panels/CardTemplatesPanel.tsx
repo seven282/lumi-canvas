@@ -71,7 +71,7 @@ export function CardTemplatesPanel(props: {
             <X size={18} />
           </IconButton>
         </div>
-        <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
+        <div className="scroll-fade-y mt-2 min-h-0 flex-1 overflow-y-auto">
           {templatesQuery.isPending ? (
 <SkeletonRows rows={3} label="读取模板中" />
           ) : templatesQuery.isError ? (

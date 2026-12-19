@@ -279,7 +279,7 @@ export function GeneratePanel(props: {
         onClose={props.onClose}
         closeLabel="关闭生成面板"
       />
-      <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-safe-offset-4 pt-3 sm:pb-4">
+      <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-3.5 pb-safe-offset-4 pt-3 sm:pb-4">
         <input
           id="gen-instruction"
           aria-label={

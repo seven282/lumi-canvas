@@ -136,7 +136,7 @@ export function BatchEditDialog(props: {
             <AiRenameBlock nodeCount={props.nodes.length} aiPlan={aiPlan} aiBusy={aiBusy} aiError={aiError}
               onClearPlan={() => setAiPlan(null)} onRunAiRename={() => void runAiRename()} />
             {!aiPlan && (
-            <ul className="max-h-48 space-y-1 overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]">
+            <ul className="max-h-48 space-y-1 scroll-fade-y overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]">
               {smartPlan.slice(0, 12).map((p) => (
                 <li key={p.id} className="truncate">
                   <span className="text-[var(--dim)]">{p.from || "未命名"}</span>
@@ -173,7 +173,7 @@ export function BatchEditDialog(props: {
               <input aria-label="查找文字" value={find} onChange={(e) => setFind(e.target.value)} placeholder="查找" className={`${inputCls} min-w-0 flex-1`} />
               <input aria-label="替换文字" value={replace} onChange={(e) => setReplace(e.target.value)} placeholder="替换为" className={`${inputCls} min-w-0 flex-1`} />
             </div>
-            <ul className="max-h-36 space-y-1 overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]">
+            <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]">
               {props.nodes.slice(0, 8).map((n, i) => (
                 <li key={n.id} className="truncate"><span className="text-[var(--dim)]">{n.title || "未命名"}</span> → {titles[i]}</li>
               ))}
@@ -213,7 +213,7 @@ export function BatchEditDialog(props: {
                   value={resizeValue} onChange={(e) => setResizeValue(Number(e.target.value) || 0)} className={inputCls} />
               </label>
             )}
-            <ul className="max-h-36 space-y-1 overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]">
+            <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]">
               {props.nodes.slice(0, 8).map((n, i) => (
                 <li key={n.id} className="truncate"><span className="text-[var(--dim)]">{n.title || "未命名"} {Math.round(n.w)}×{Math.round(n.h)}</span> → {resized[i]?.w}×{resized[i]?.h}</li>
               ))}

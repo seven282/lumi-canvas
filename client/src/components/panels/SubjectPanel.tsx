@@ -84,7 +84,7 @@ export function SubjectPanel(props: {
           </button>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
+      <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-2 py-2">
         {(bundles.data?.assets.length ?? 0) > 0 && (
           <>
             <p className="flex items-center gap-1.5 px-2 pb-1.5 pt-1 text-xs font-semibold text-[var(--dim)]">

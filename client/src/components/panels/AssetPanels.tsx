@@ -481,7 +481,7 @@ export function AssetList(props: {
           </button>
         </div>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
+      <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
         {albumView ? (
           <SmartAlbumGrid
             albums={smartAlbums(props.nodes, Date.now())}

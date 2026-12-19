@@ -100,7 +100,7 @@ export function ChatTemplateLibrary(props: {
 
   return (
     <div className="mt-2 px-1">
-      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+      <div className="no-scrollbar scroll-fade-x flex items-center gap-2 overflow-x-auto">
         <button
           type="button"
           aria-label={open ? "收起模板库" : "打开模板库"}
@@ -132,7 +132,7 @@ export function ChatTemplateLibrary(props: {
           className="mt-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5"
         >
           <div
-            className="no-scrollbar flex gap-1 overflow-x-auto px-1 pt-1"
+            className="no-scrollbar scroll-fade-x flex gap-1 overflow-x-auto px-1 pt-1"
             role="tablist"
             aria-label="模板分组"
           >
@@ -157,7 +157,7 @@ export function ChatTemplateLibrary(props: {
               </button>
             ))}
           </div>
-          <div className="max-h-64 overflow-y-auto pb-1">
+          <div className="scroll-fade-y max-h-64 overflow-y-auto pb-1">
             {section("收藏", favoriteTpls)}
             {section("最近使用", recentTpls)}
             {section(

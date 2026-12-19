@@ -39,7 +39,7 @@ export function GenerationHistory(props: {
             <p className="text-xs font-medium text-[var(--dim)]">
               生成历史 · {props.generations.length} 张
             </p>
-            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+            <div className="no-scrollbar scroll-fade-x mt-2 flex gap-2 overflow-x-auto pb-1">
               {props.generations.map((g) => (
                 <div key={g.id} className="flex shrink-0 flex-col items-center gap-1">
                 <button

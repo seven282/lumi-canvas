@@ -99,7 +99,7 @@ export function TimelineCheck(props: {
           >
             <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${check.percent}%` }} />
           </div>
-          <ul className="flex max-h-44 flex-col gap-1 overflow-y-auto">
+          <ul className="scroll-fade-y flex max-h-44 flex-col gap-1 overflow-y-auto">
             {check.rows.map((row, i) => {
               const shot = props.shots[i];
               if (!shot) return null;
@@ -143,7 +143,7 @@ export function TimelineCheck(props: {
             <Captions size={13} className="shrink-0 text-[var(--accent)]" />
             {subTimingSummary(props.shots)}。微调只移字幕出入点，不改镜头时长。
           </p>
-          <ul className="flex max-h-44 flex-col gap-1 overflow-y-auto">
+          <ul className="scroll-fade-y flex max-h-44 flex-col gap-1 overflow-y-auto">
             {props.shots.map((shot, i) => {
               const dialogue = (shot.data.dialogue ?? "").trim();
               if (!dialogue) return null;

@@ -307,7 +307,7 @@ export function GlobalSearch(props: {
             <X size={17} />
           </IconButton>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
+        <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
           {flat.length === 0 ? (
             <EmptyState
               icon={<Search size={24} />}

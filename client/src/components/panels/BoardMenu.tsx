@@ -130,11 +130,11 @@ export function BoardMenu(props: {
     <div
       data-popup
       aria-label="项目菜单"
-      className={`glass-panel menu-panel menu-panel-wide absolute left-0 top-full z-50 mt-2 max-h-[calc(100vh-96px)] overflow-y-auto ${props.leaving ? "menu-out leaving" : "menu-in"}`}
+      className={`glass-panel menu-panel menu-panel-wide scroll-fade-y absolute left-0 top-full z-50 mt-2 max-h-[calc(100vh-96px)] overflow-y-auto ${props.leaving ? "menu-out leaving" : "menu-in"}`}
       style={{ transformOrigin: "0 0" }}
     >
       <MenuGroup>项目</MenuGroup>
-      <ul className="max-h-64 overflow-y-auto">
+      <ul className="scroll-fade-y max-h-64 overflow-y-auto">
         {activeBoards.map((b, i) => {
           const isActive = b.id === props.activeId;
           return (
@@ -296,7 +296,7 @@ export function BoardMenu(props: {
             />
           </button>
           {showArchived && (
-            <ul className="max-h-48 overflow-y-auto">
+            <ul className="scroll-fade-y max-h-48 overflow-y-auto">
               {archivedBoards.map((b) => (
                 <li key={b.id} className="flex items-center gap-0.5 opacity-75">
                   <button

@@ -456,7 +456,7 @@ export function Inspector(props: InspectorProps) {
         </IconButton>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-4 pt-3">
+      <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-3.5 pb-4 pt-3">
         <input
           id="node-title"
           aria-label="卡片名称"
