@@ -1932,12 +1932,12 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "0.10.0";
+export const APP_VERSION = "0.11.0";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "继续组件化（App.tsx 26066→约22900 行）+ 搜索支持双引号完整短语，如 \"小鹿 lumi\"";
+  "第3轮组件工程化：App.tsx 22937→9672 行，卡片/面板/弹窗/服务端 helper 全部拆分，功能不变";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 
