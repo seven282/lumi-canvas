@@ -4,8 +4,9 @@ import { type ExportScope } from "../../lib/app-shared";
 import { APP_VERSION, APP_RELEASE_NOTE } from "../../lib/core";
 import { GlobalSearch } from "../panels/GlobalSearch";
 import { OnboardingGuide } from "../panels/OnboardingGuide";
-import { Toast, DialogHeader, DialogPanel, DialogShell, type ToastNotice } from "../ui";
-import { Keyboard } from "lucide-react";
+import { Toast, type ToastNotice } from "../ui";
+import { ShortcutPanel } from "./ShortcutPanel";
+import { nextGridDensity, type GridDensity } from "../../lib/shortcuts";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 
@@ -58,6 +59,8 @@ export function TailOverlays(props: {
   showShortcuts: boolean;
   smoothMode: boolean;
   theme: "dark" | "light";
+  gridDensity: GridDensity;
+  setGridDensity: (density: GridDensity) => void;
   tidyLayout: (mode?: "type" | "grid" | "rows") => void;
   toggleSmoothMode: (on: boolean) => void;
 }) {
@@ -69,7 +72,7 @@ export function TailOverlays(props: {
     setGuideStep, setHandTool, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setShowAssets,
     setShowGuide, setShowHelp, setShowHistory, setShowLayers, setShowMinimap, setShowSearch,
     setShowShortcuts, setShowTimeline, setShowUiGenerate, setTextToolArmed, setTheme, showGuide,
-    showMinimap, showNotice, showSearch, showShortcuts, smoothMode, theme,
+    showMinimap, showNotice, showSearch, showShortcuts, smoothMode, theme, gridDensity, setGridDensity,
     tidyLayout, toggleSmoothMode,
   } = props;
   return (
@@ -94,35 +97,12 @@ export function TailOverlays(props: {
         )}
 
         {showShortcuts && (
-          <DialogShell onClose={() => setShowShortcuts(false)}>
-            <DialogPanel label="快捷键面板" size="lg" scroll maxHeight="88%">
-              <DialogHeader title={<><Keyboard size={19} className="text-[var(--accent)]" />快捷键</>} onClose={() => setShowShortcuts(false)} closeLabel="关闭快捷键面板" />
-              <dl className="mt-3 space-y-1 text-sm">
-                {[
-                  ["Ctrl / Cmd + K", "全局搜索与命令面板（输入 > 只看命令）"],
-                  ["?", "打开 / 关闭本面板"],
-                  ["Tab / Shift + Tab", "依次选中下一张 / 上一张卡"],
-                  ["Enter", "打开选中卡的属性面板"],
-                  ["方向键（Shift 加速）", "移动选中卡 1px / 10px"],
-                  ["Ctrl / Cmd + Z / Shift + Z", "撤销 / 重做"],
-                  ["Ctrl / Cmd + C / V / D / A", "复制 / 粘贴 / 复制一份 / 全选"],
-                  ["Delete / Backspace", "删除选中卡或连线（进回收站）"],
-                  ["T", "文字工具，点画布任意位置加字"],
-                  ["F", "把选中卡框成一组"],
-                  ["+ / - / 0", "放大 / 缩小 / 适应全部"],
-                  ["V / H", "选择工具 / 抓手工具（按住拖动画布）"],
-                  ["空格 / 中键拖动", "临时抓手，平移画布"],
-                  ["Esc", "关闭面板或取消选中"],
-                ].map(([key, desc]) => (
-                  <div key={key} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-[var(--surface-2)]">
-                    <dt className="w-44 shrink-0"><span className="kbd">{key}</span></dt>
-                    <dd className="min-w-0 flex-1 text-[var(--dim)]">{desc}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-3 text-xs leading-relaxed text-[var(--dim)]">键盘选中卡后，顶栏、图层方向键和属性面板都可用键盘操作；焦点环在深浅主题下都可见。</p>
-            </DialogPanel>
-          </DialogShell>
+          <ShortcutPanel
+            gridDensity={gridDensity}
+            onGridDensity={setGridDensity}
+            onClose={() => setShowShortcuts(false)}
+            showNotice={showNotice}
+          />
         )}
 
         {/* Global search palette */}
@@ -176,7 +156,8 @@ export function TailOverlays(props: {
               { label: smoothMode ? "关闭流畅模式" : "开启流畅模式（大画布更跟手）", keywords: "smooth liuchang 流畅 性能 卡顿", run: () => toggleSmoothMode(!smoothMode) },
               { label: "三步新手引导", keywords: "guide onboarding yindao 引导 新手", run: () => { setGuideStep(0); setShowGuide(true); } },
               { label: `关于 · 版本 v${APP_VERSION}`, keywords: "about version guanyu banben 关于 版本", run: () => showNotice(`无限画布工作台 v${APP_VERSION} · 本版：${APP_RELEASE_NOTE}`) },
-              { label: "快捷键面板", keywords: "shortcuts kuaijiejian keyboard", run: () => setShowShortcuts(true) },
+              { label: "快捷键面板（可改绑工具键）", keywords: "shortcuts kuaijiejian keyboard gaibang 改绑 自定义", run: () => setShowShortcuts(true) },
+              { label: "切换画布网格密度", keywords: "grid wangge midu dianzhen 网格 密度 点阵", run: () => { const next = nextGridDensity(gridDensity); setGridDensity(next); showNotice(`画布网格：${next === "off" ? "关闭" : next === "dense" ? "细密" : next === "sparse" ? "稀疏" : "标准"}`); } },
               { label: "使用帮助", keywords: "help bangzhu", run: () => setShowHelp(true) },
             ]}
           />

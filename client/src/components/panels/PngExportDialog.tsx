@@ -2,12 +2,14 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api";
 import { CUTOUT_DEFAULTS, type CutoutResult, cardLayerOf, sanitizeFileBase } from "../../lib/core";
-import { canvasToPngBlob, canvasToUpload, computeCutout, cropCanvas, cutoutBBox, cutoutToCanvas, loadImageElement, resizeCanvasToLongEdge, writeCutoutPixels } from "../../lib/image-tools";
+import { canvasToUpload, computeCutout, cropCanvas, cutoutBBox, cutoutToCanvas, loadImageElement, resizeCanvasToLongEdge, writeCutoutPixels } from "../../lib/image-tools";
 import { KIND_META } from "../../lib/kind-meta";
 import { drawOverlaysOnCanvas } from "../../lib/overlay-canvas";
 import { requestSaveTarget, saveBlob, saveNoticeText } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
-import { WATERMARK_POSITIONS, drawWatermark, normalizeWatermark, type WatermarkPosition } from "../../lib/watermark";
+import { drawWatermark, normalizeWatermark, type WatermarkPosition } from "../../lib/watermark";
+import { canvasToFormatBlob, filenameForFormat, formatMeta, type ImageFormat } from "../../lib/image-format";
+import { FormatPicker, WatermarkFold, chipBtn } from "./PngExportExtras";
 import { AdvancedFold, DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
 import { CutoutSlider } from "./ImageEditor";
 import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
@@ -52,6 +54,8 @@ export function PngExportDialog(props: {
   const [wmText, setWmText] = useState("");
   const [wmPos, setWmPos] = useState<WatermarkPosition>("bottom-right");
   const [wmOpacity, setWmOpacity] = useState(45);
+  const [format, setFormat] = useState<ImageFormat>("png");
+  const [quality, setQuality] = useState(90);
   const watermark = normalizeWatermark({ text: wmText, position: wmPos, opacity: wmOpacity });
   const [computing, setComputing] = useState(false);
   const [busy, setBusy] = useState<"download" | "save" | null>(null);
@@ -233,7 +237,10 @@ export function PngExportDialog(props: {
     return resizeCanvasToLongEdge(canvas, longEdge);
   };
 
-  const filename = `${sanitizeFileBase(node.title || KIND_META[node.kind].label, "图片")}${mode === "transparent" ? "-透明" : ""}${watermark.text ? "-水印" : ""}${size ? `-${size}` : ""}.png`;
+  const filename = filenameForFormat(
+    `${sanitizeFileBase(node.title || KIND_META[node.kind].label, "图片")}${mode === "transparent" && format !== "jpeg" ? "-透明" : ""}${watermark.text ? "-水印" : ""}${size ? `-${size}` : ""}.png`,
+    format,
+  );
 
   const download = async () => {
     if (busy) return;
@@ -249,15 +256,19 @@ export function PngExportDialog(props: {
     }
     setBusy("download");
     try {
-      const blob = await canvasToPngBlob(canvas);
-      if (!blob) throw new Error("png failed");
-      const result = await saveBlob(blob, filename, target);
-      props.onLog("导出单张PNG", result.filename);
+      const encoded = await canvasToFormatBlob(canvas, format, quality);
+      if (!encoded) throw new Error("encode failed");
+      const actualName = filenameForFormat(filename, encoded.format);
+      const result = await saveBlob(encoded.blob, actualName, target);
+      props.onLog(`导出单张${formatMeta(encoded.format).label}`, result.filename);
       props.showNotice(
-        saveNoticeText(result, `${canvas.width} × ${canvas.height}`),
+        saveNoticeText(
+          result,
+          `${canvas.width} × ${canvas.height} · ${formatMeta(encoded.format).label}${encoded.format !== format ? "（此设备不支持该格式编码，已改存此格式）" : ""}`,
+        ),
       );
     } catch {
-      props.showNotice("导出 PNG 失败，请再试一次");
+      props.showNotice("导出图片失败，请再试一次");
     } finally {
       setBusy(null);
     }
@@ -354,12 +365,6 @@ export function PngExportDialog(props: {
 
   const segBtn = (active: boolean) =>
     `flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium ${
-      active
-        ? "bg-[var(--accent)] text-[var(--on-accent)]"
-        : "bg-[var(--surface-2)]"
-    }`;
-  const chipBtn = (active: boolean) =>
-    `rounded-full px-3 py-1.5 text-[13px] font-medium ${
       active
         ? "bg-[var(--accent)] text-[var(--on-accent)]"
         : "bg-[var(--surface-2)]"
@@ -729,32 +734,26 @@ export function PngExportDialog(props: {
           )}
         </div>
 
-        <AdvancedFold hint={`水印预览${watermark.text ? ` · ${watermark.text}` : ""}`}>
-          <div className="space-y-2.5">
-            <input aria-label="水印文字，留空不加水印" value={wmText} maxLength={40}
-              onChange={(e) => setWmText(e.target.value)}
-              placeholder="水印文字，如：小鹿 lumi · 样张（留空不加）"
-              className="w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]" />
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="水印位置">
-              <span className="text-xs font-medium text-[var(--dim)]">位置</span>
-              {WATERMARK_POSITIONS.map((pos) => (
-                <button key={pos.key} type="button" aria-label={`水印位置 ${pos.label}`}
-                  aria-pressed={wmPos === pos.key} onClick={() => setWmPos(pos.key)}
-                  className={chipBtn(wmPos === pos.key)}>
-                  {pos.label}
-                </button>
-              ))}
-            </div>
-            <CutoutSlider label="水印不透明度" valueLabel={`${wmOpacity}%`} min={10} max={90} step={5}
-              value={wmOpacity} onChange={setWmOpacity} />
-            <p className="text-xs leading-relaxed text-[var(--dim)]">预览就在图上；下载 PNG 时烧录进图，「存为新卡」不带水印。</p>
-          </div>
-        </AdvancedFold>
+        <FormatPicker
+          format={format}
+          quality={quality}
+          transparentMode={mode === "transparent"}
+          onFormat={setFormat}
+          onQuality={setQuality}
+        />
+        <WatermarkFold
+          text={wmText}
+          position={wmPos}
+          opacity={wmOpacity}
+          onText={setWmText}
+          onPosition={setWmPos}
+          onOpacity={setWmOpacity}
+        />
 
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
-            aria-label="下载这张 PNG"
+            aria-label={`下载这张 ${formatMeta(format).label}`}
             disabled={!img || busy != null || (mode === "transparent" && !result)}
             onClick={() => void download()}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
@@ -766,9 +765,9 @@ export function PngExportDialog(props: {
             )}
             {busy === "download"
               ? "导出中…"
-              : mode === "transparent"
-                ? "下载透明 PNG"
-                : "下载原图 PNG"}
+              : mode === "transparent" && format !== "jpeg"
+                ? `下载透明 ${formatMeta(format).label}`
+                : `下载原图 ${formatMeta(format).label}`}
           </button>
           {mode === "transparent" && props.canSave && (
             <button

@@ -4,7 +4,8 @@ import { type ApiResponse, api } from "../../api";
 import { buildSearchIndex, hasCardImage, matchesAllTerms, orderSearchHits, searchHitCountLabel, searchIndexQuery } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, frameMembers, isFavorite, isHidden, summaryLines, tagsOf } from "../../lib/node-utils";
-import { tintOf } from "../../lib/tokens";
+import { CARD_COLORS, tintOf } from "../../lib/tokens";
+import { COLOR_MARKS } from "../../lib/batch-edit";
 import { assetUsageCounts, similarNodes, smartGroupsOf, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
 import { assetListMarkdown, collectionCounts, collectionOf } from "../../lib/collections";
 import { exportStamp, saveNoticeText, saveTextFile } from "../../lib/save-file";
@@ -49,6 +50,7 @@ export function AssetList(props: {
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [favOnly, setFavOnly] = useState(false);
   const [collectionFilter, setCollectionFilter] = useState<string | null>(null);
+  const [colorFilter, setColorFilter] = useState<string | null>(null);
   const [exportMsg, setExportMsg] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [similarForId, setSimilarForId] = useState<number | null>(null);
@@ -90,6 +92,7 @@ export function AssetList(props: {
           title: n.title || "",
           tags: [...tagsOf(n), ...smartTagsOf(n)].join(" "),
           kind: n.kind,
+          color: n.color,
           kindLabel: KIND_META[n.kind].label,
           fieldValues: Object.entries(n.data).filter(([k]) => k !== "uiDesign" && k !== "layers").map(([, v]) => v),
         })),
@@ -108,6 +111,7 @@ export function AssetList(props: {
     if (tagFilter && !tagsOf(n).includes(tagFilter) && !smartTagsOf(n).includes(tagFilter)) return false;
     if (favOnly && !isFavorite(n)) return false;
     if (collectionFilter && collectionOf(n) !== collectionFilter) return false;
+    if (colorFilter && n.color !== colorFilter) return false;
     return matchedIds == null || matchedIds.has(n.id);
   });
 
@@ -392,6 +396,19 @@ export function AssetList(props: {
           <Star size={11} fill={favOnly ? "currentColor" : "none"} /> 收藏
           {favCount > 0 ? ` ${favCount}` : ""}
         </button>
+        {COLOR_MARKS.filter((mark) => props.nodes.some((n) => n.color === mark.key)).map((mark) => (
+          <button
+            key={`color-${mark.key}`}
+            type="button"
+            aria-label={`只看${mark.label}色标记的卡`}
+            aria-pressed={colorFilter === mark.key}
+            onClick={() => setColorFilter((cur) => (cur === mark.key ? null : mark.key))}
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${colorFilter === mark.key ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+          >
+            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: CARD_COLORS[mark.key] }} />
+            {mark.label}
+          </button>
+        ))}
         {collectionCounts(props.nodes).map(({ name, count }) => (
           <button
             key={`collection-${name}`}
@@ -611,6 +628,7 @@ export function LibraryPanel(props: {
       query,
       item.tags,
       item.kind,
+      item.color,
     );
   });
   return (

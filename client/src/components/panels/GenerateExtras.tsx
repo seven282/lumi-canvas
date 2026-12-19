@@ -3,10 +3,10 @@
 // shared shape so style and composition behave identically.
 import { STYLE_PRESETS, activeStylePreset, applyStylePreset } from "../../lib/style-presets";
 import {
-  COMPOSITION_PRESETS,
-  activeCompositionPreset,
-  applyCompositionPreset,
-  type TemplateVar,
+COMPOSITION_PRESETS,
+activeCompositionPreset,
+applyCompositionPreset,
+type TemplateVar,
 } from "../../lib/prompt-template";
 import { AdvancedFold, Chip } from "../ui";
 

@@ -4,23 +4,26 @@ import { api } from "../../api";
 import { referencePayloadFor } from "../../lib/image-tools";
 import { NEGATIVE_GROUPS, negativeTermsOf, toggleNegativeTerm } from "../../lib/prompt-history";
 import {
-  deleteGenPreset,
-  readGenPresets,
-  readLastSeed,
-  readPromptHistory,
-  recordPromptUse,
-  saveGenPreset,
-  writeLastSeed,
+deleteGenPreset,
+readGenPresets,
+readLastSeed,
+readPromptHistory,
+recordPromptUse,
+saveGenPreset,
+writeLastSeed,
 } from "../../lib/prefs";
 import {
-  normalizeSeed,
-  presetNameOf,
-  randomSeed,
-  type GenPreset,
+normalizeSeed,
+presetNameOf,
+randomSeed,
+type GenPreset,
 } from "../../lib/generation-presets";
 import { KIND_META } from "../../lib/kind-meta";
 import { fillTemplate, missingTemplateVars, templateVarsOf } from "../../lib/prompt-template";
 import { SuffixPresetFolds, TemplateVarsField } from "./GenerateExtras";
+import { StrengthSliders } from "./GenerateStrength";
+import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
+import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
 import { AdvancedFold, Chip, Spinner } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
@@ -63,7 +66,10 @@ export function GeneratePanel(props: {
   // in the instruction render one input each; generation fills them.
   const [varValues, setVarValues] = useState<Record<string, string>>({});
   const templateVars = templateVarsOf(genInstruction);
-  const effectiveInstruction = fillTemplate(genInstruction, varValues);
+  const [strength, setStrengthState] = useState<GenStrength>(readGenStrength);
+  const setStrength = (next: GenStrength) => { setStrengthState(next); writeGenStrength(next); };
+  const [useReference, setUseReference] = useState(true);
+  const effectiveInstruction = applyGenStrength(fillTemplate(genInstruction, varValues), strength, useReference);
   const missingVars = missingTemplateVars(genInstruction, varValues);
   const [promptHistory, setPromptHistory] = useState<string[]>(() =>
     readPromptHistory(),
@@ -85,6 +91,7 @@ export function GeneratePanel(props: {
     setOrientation(preset.orientation);
     setSeed(preset.seed);
     setUseReference(preset.useReference);
+    if (preset.referenceWeight != null || preset.styleStrength != null) setStrength({ referenceWeight: preset.referenceWeight ?? strength.referenceWeight, styleStrength: preset.styleStrength ?? strength.styleStrength });
     props.showNotice(`已套用预设「${preset.name}」`);
   };
   const savePreset = () => {
@@ -93,6 +100,8 @@ export function GeneratePanel(props: {
       orientation,
       seed: normalizeSeed(seed),
       useReference,
+      referenceWeight: strength.referenceWeight,
+      styleStrength: strength.styleStrength,
     };
     setPresets(saveGenPreset({ name: presetNameOf(draft), ...draft }));
     props.showNotice("参数预设已保存，下次一键套用");
@@ -114,7 +123,6 @@ export function GeneratePanel(props: {
       props.showNotice("负向词保存失败，请再试一次");
     }
   };
-  const [useReference, setUseReference] = useState(true);
   const [selectedGenId, setSelectedGenId] = useState<number | null>(null);
   const [compareGenIds, setCompareGenIds] = useState<number[]>([]);
   const inputCls =
@@ -421,6 +429,7 @@ export function GeneratePanel(props: {
         </div>
         </AdvancedFold>
         <SuffixPresetFolds instruction={genInstruction} onInstruction={setGenInstruction} />
+        <StrengthSliders strength={strength} useReference={useReference} hasReference={!!props.referenceNode?.imageUrl} onChange={setStrength} />
         <AdvancedFold hint={`负向词库${negativeTerms.length ? ` · 已选 ${negativeTerms.length}` : ""}`}>
           <div className="space-y-2">
             {NEGATIVE_GROUPS.map((group) => (

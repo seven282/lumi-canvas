@@ -3,6 +3,8 @@
 import { type ExportScope, type BoardStateSnapshot, type ContextMenuState } from "../../lib/app-shared";
 import { APP_VERSION, APP_RELEASE_NOTE, type OfflineQueueEntry, type CodeExportTarget, type PerfAssessment } from "../../lib/core";
 import { sortedShots } from "../../lib/node-utils";
+import { NUMBERING_PRESETS } from "../../lib/shot-numbering";
+import { writeNumberingRule } from "../../lib/prefs";
 import { exportPreflight } from "../../lib/video-rhythm";
 import { BoardMenu } from "../panels/BoardMenu";
 import { ExportMenuItem } from "../panels/ExportMenuItem";
@@ -760,6 +762,22 @@ export function TopBar(props: {
                         >
                           镜头一键编号
                         </MenuItem>
+                        {NUMBERING_PRESETS.map((preset) => (
+                          <MenuItem
+                            key={preset.key}
+                            type="button"
+                            role="menuitem"
+                            aria-label={`镜头编号规则 ${preset.label} 并重新编号`}
+                            sub
+                            onClick={() => {
+                              writeNumberingRule(preset.rule);
+                              setShowTopMore(false);
+                              numberShots();
+                            }}
+                          >
+                            编号规则 · {preset.label}
+                          </MenuItem>
+                        ))}
                         <MenuItem
                           type="button"
                           role="menuitem"
