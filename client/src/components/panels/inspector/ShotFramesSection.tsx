@@ -109,7 +109,7 @@ export function ShotFramesSection(input: {
                           className={`flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-xs font-medium ${active ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
                         >
                           {hasCardImage(c) ? (
-                            <img src={c.thumbUrl ?? c.imageUrl ?? ""} alt="" className="h-6 w-6 rounded-full object-cover" />
+                            <img src={c.thumbUrl ?? c.imageUrl ?? ""} alt="" className="h-6 w-6 rounded-full object-cover" loading="lazy" decoding="async" />
                           ) : (
                             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--surface)] text-[var(--dim)]"><Fingerprint size={13} /></span>
                           )}

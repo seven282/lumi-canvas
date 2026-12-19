@@ -326,8 +326,7 @@ export function TimelinePreview(props: {
                     transition: "transform 100ms linear, opacity 100ms linear",
                   }
                 : undefined
-            }
-          />
+            } loading="lazy" decoding="async" />
         ) : (
           <div className="flex h-full items-center justify-center text-white/50"><Clapperboard size={44} /></div>
         )}

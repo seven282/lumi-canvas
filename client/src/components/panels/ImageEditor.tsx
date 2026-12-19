@@ -699,8 +699,7 @@ export function ImageEditor(props: {
                   top: rect.y,
                   width: rect.w,
                   height: rect.h,
-                }}
-              />
+                }} loading="lazy" decoding="async" />
               <div
                 aria-label={
                   tab === "crop"
@@ -731,7 +730,7 @@ export function ImageEditor(props: {
                 onPointerUp={onStagePointerUp}
                 onPointerCancel={onStagePointerUp}
               >
-        
+
         {(tab === "paint" || tab === "inpaint") && (
           <div className="mt-3 space-y-2.5">
             {tab === "inpaint" && (

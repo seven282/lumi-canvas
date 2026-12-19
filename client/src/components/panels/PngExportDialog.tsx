@@ -428,8 +428,7 @@ export function PngExportDialog(props: {
                 src={img.src}
                 alt={`${node.title || "图片"}原图预览`}
                 draggable={false}
-                className="block h-auto w-full"
-              />
+                className="block h-auto w-full" loading="lazy" decoding="async" />
             ) : null}
             {brushActive && (
               <div
