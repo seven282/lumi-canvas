@@ -7,6 +7,7 @@ import { parseData, referenceImageSchema } from "../core";
 import { getNodeRow, KIND_LABELS, logActivity, enforceRateLimit } from "../shared";
 import { idSchema, optionalBoardNameSchema, instructionSchema, longTextSchema } from "../validation";
 import { aiUiActions } from "./ai-ui";
+import { renameDigest, renamePlan } from "../ai-rename";
 
 export const aiActions = {
   aiAssist: defineAction({
@@ -445,6 +446,56 @@ export const aiActions = {
         `「${node.title || "未命名"}」反推出英文提示词与风格标签`,
       );
       return result;
+    },
+  }),
+  aiRenameCards: defineAction({
+    description:
+      "AI 批量重命名：按每张卡已写的内容给所选卡片起简短好认的名字，返回预览清单供用户确认后应用，不直接改名。",
+    request: z.object({
+      ids: z.array(idSchema).min(1).max(30),
+    }),
+    response: z.object({
+      plan: z.array(
+        z.object({ id: z.number(), from: z.string(), to: z.string() }),
+      ),
+    }),
+    async handler(ctx, args) {
+      await enforceRateLimit(ctx, "ai", "aiRenameCards", null);
+      const rows = await ctx
+        .db<typeof schema>()
+        .select()
+        .from(schema.nodes)
+        .where(inArray(schema.nodes.id, args.ids));
+      if (rows.length === 0) throw new Error("所选卡片不存在了，刷新后再试。");
+      const order = new Map(args.ids.map((id, i) => [id, i]));
+      const candidates = rows
+        .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
+        .map((row) => ({
+          id: row.id,
+          kind: row.kind,
+          title: row.title,
+          digest: renameDigest(row.kind, row.title, parseData(row.data)),
+        }));
+      const result = await ctx.inference.complete(
+        [
+          "你是画布资产整理助手。给下面每张卡片起一个简短、好认、能区分彼此的中文名字：",
+          "- 4-14 个字，点明主体+场景/动作/用途，如「小鹿挥手定稿」「夜景森林镜头」；不要编号、不要引号、不要「卡片/图片」这类空词。",
+          "- 只用卡片已写的内容取名，不编造没写的主体或场景；内容太少就按类型和现名润色。",
+          "- 已经起得很好的名字原样返回，不要为了改而改。",
+          "- names 与输入一一对应，id 原样带回。",
+          "",
+          ...candidates.map((c) => `- id=${c.id} ${c.digest}`),
+        ].join("\n"),
+        {
+          schema: z.object({
+            names: z
+              .array(z.object({ id: z.number(), name: z.string().max(80) }))
+              .max(30),
+          }),
+          timeout_secs: 60,
+        },
+      );
+      return { plan: renamePlan(candidates, result.names) };
     },
   }),
   ...aiUiActions,

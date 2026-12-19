@@ -191,7 +191,7 @@ const RATCHETS = [
   // v1.3.2 splits + domain modules stay split.
   ["client/src/components/chrome/GanttBoard.tsx", 285], // v1.3.3 critical path + milestones
   ["client/src/components/chrome/MultiSelectBatchGroups.tsx", 65],
-  ["client/src/components/panels/BatchEditDialog.tsx", 230],
+  ["client/src/components/panels/BatchEditDialog.tsx", 280], // v1.4.6 extend/AI-rename wiring, sections split to BatchEditExtras
   ["client/src/components/panels/PromptTranslate.tsx", 115],
   ["client/src/components/panels/UiVariantMatrix.tsx", 60],
   ["client/src/components/panels/UiReviewBar.tsx", 120],
@@ -296,6 +296,11 @@ const RATCHETS = [
   ["client/src/components/panels/TextToFilmDialog.tsx", 125],
   ["client/src/components/panels/TimelineShotControls.tsx", 190],
   ["server/src/shared-style.ts", 55],
+  // v1.4.6 batch 4: size extension + gen reuse + AI rename.
+  ["client/src/lib/size-extend.ts", 155],
+  ["client/src/lib/gen-reuse.ts", 60],
+  ["server/src/ai-rename.ts", 85],
+  ["client/src/components/panels/BatchEditExtras.tsx", 85],
 ];
 // v1.4.0: the review split list is done again at the tighter cap —
 // every source file is under 600 lines (largest 599), so every

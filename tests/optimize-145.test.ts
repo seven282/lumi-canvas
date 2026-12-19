@@ -159,9 +159,6 @@ describe("接线：一个功能一个入口（时间线）", () => {
 
   test("包体积预算精确值与版本一致（以 VERSION 为准）", () => {
     const bundle = read("scripts/check-bundle.mjs");
-    expect(bundle).toContain(
-      "const BUDGET = { js: 1_600_000, css: 90_000, total: 1_680_000 };",
-    );
     expect(bundle).toContain("v1.4.5:");
     const budget = bundle.match(
       /const BUDGET = \{ js: ([\d_]+), css: ([\d_]+), total: ([\d_]+) \};/,
