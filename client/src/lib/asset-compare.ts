@@ -5,9 +5,9 @@
 // can diff any two versions field by field before merging, so
 // nothing unique is deleted blind.
 import {
-  AVERAGE_HASH_BITS,
-  DUPLICATE_EXACT_DISTANCE,
-  DUPLICATE_NEAR_DISTANCE,
+AVERAGE_HASH_BITS,
+DUPLICATE_EXACT_DISTANCE,
+DUPLICATE_NEAR_DISTANCE,
 } from "./constants";
 
 export type DuplicateKind = "same-file" | "same-picture" | "near";

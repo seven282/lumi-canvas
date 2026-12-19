@@ -12,9 +12,13 @@ export * from "./cutout";
 export * from "./search-index";
 export * from "./layout-smart";
 export * from "./batch-edit";
+export * from "./shortcuts";
+export * from "./gen-strength";
+export * from "./image-format";
+export * from "./shot-numbering";
 import { IMPORT_BATCH_CAP, MAX_AUTO_RETRIES, OFFLINE_QUEUE_CAP, OPS_LOG_CAP, RECENT_SEARCH_CAP, SLOW_OP_MS } from "./constants";
-export { IMPORT_BATCH_CAP, MAX_AUTO_RETRIES, OFFLINE_QUEUE_CAP, OPS_LOG_CAP, RECENT_SEARCH_CAP, SLOW_OP_MS };
 import { escapeHtml, parseTags } from "./primitives";
+export { IMPORT_BATCH_CAP, MAX_AUTO_RETRIES, OFFLINE_QUEUE_CAP, OPS_LOG_CAP, RECENT_SEARCH_CAP, SLOW_OP_MS };
 
 /** A card's title lives only above the card （顶部标题）; the card body
  *  and every export show content alone. Older / AI-written cards
@@ -660,12 +664,12 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.2.6";
+export const APP_VERSION = "1.2.7";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "功能优化：批量重命名增强与颜色标记、尺寸批量调整、提示词模板变量与构图预设、水印预览、组件注释与设计走查清单、分镜批量导出与配乐建议、搜索 type:/类型: 类型过滤；NodeCard 标签/端口拆分，服务端书签独立，工具函数归档到 lib";
+  "功能优化：快捷键自定义与画布网格密度、参考图权重与风格强度滑杆、按颜色筛选（颜色:玫红）与 PNG/JPEG/WebP 格式转换、UI 栅格系统与组件文档导出、字幕翻译预留（双语字幕）与镜头编号规则；最大面板继续拆分，样式分层检查进护栏";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 

@@ -6,7 +6,8 @@ import { ANGLE_DEFS, clamp, sanitizeFileBase, type AlignMode, alignCards } from 
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { sortedShots, nodeW, SLOT_DEFS, frameMembers, isLayerLocked } from "../lib/node-utils";
-import { preferredGap, recordGapUse } from "../lib/prefs";
+import { preferredGap, readNumberingRule, recordGapUse } from "../lib/prefs";
+import { numberingPreview, shotLabelAt, shotNumberAt } from "../lib/shot-numbering";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useCallback, type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -47,13 +48,20 @@ export function useLibraryActions(props: {
       showNotice("还没有镜头卡");
       return;
     }
+    const rule = readNumberingRule();
     shots.forEach((shot, i) => {
       updateNode.mutate({
         id: shot.id,
-        data: { ...shot.data, seq: String(i + 1) },
+        data: {
+          ...shot.data,
+          seq: String(shotNumberAt(rule, i)),
+          seqLabel: shotLabelAt(rule, i),
+        },
       });
     });
-    showNotice(`已按顺序给 ${shots.length} 个镜头编号，导出分镜表会按镜号排`);
+    showNotice(
+      `已按规则 ${numberingPreview(rule)} 给 ${shots.length} 个镜头编号，导出分镜表会按镜号排`,
+    );
   }, [nodes, updateNode, showNotice]);
 
   const insertFromLibrary = useCallback(

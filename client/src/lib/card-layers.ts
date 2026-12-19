@@ -3,8 +3,8 @@
 // font presets and curved-text layout. Pure logic, unit-tested;
 // core.ts re-exports everything here so existing imports hold.
 import { MAX_OVERLAY_LAYERS } from "./constants";
-export { MAX_OVERLAY_LAYERS };
 import { clamp, safeColor } from "./primitives";
+export { MAX_OVERLAY_LAYERS };
 
 /** Structural minimum the layer logic needs from a card. */
 export interface LayerNodeInput {

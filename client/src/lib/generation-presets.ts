@@ -19,6 +19,10 @@ export interface GenPreset {
   orientation: GenOrientation;
   seed: string;
   useReference: boolean;
+  /** Reference weight / style strength (v1.2.7), optional so
+   *  presets saved earlier keep loading. */
+  referenceWeight?: number;
+  styleStrength?: number;
 }
 
 
@@ -69,6 +73,12 @@ export function upsertGenPreset(
     orientation: preset.orientation,
     seed: normalizeSeed(preset.seed),
     useReference: preset.useReference,
+    ...(preset.referenceWeight != null
+      ? { referenceWeight: Math.min(100, Math.max(0, Math.round(preset.referenceWeight))) }
+      : {}),
+    ...(preset.styleStrength != null
+      ? { styleStrength: Math.min(100, Math.max(0, Math.round(preset.styleStrength))) }
+      : {}),
   };
   return [entry, ...list.filter((p) => p.name !== name)].slice(
     0,
@@ -104,6 +114,12 @@ export function parseGenPresets(raw: string | null): GenPreset[] {
           : "portrait") as GenOrientation,
         seed: normalizeSeed(String(p.seed ?? "")),
         useReference: p.useReference !== false,
+        ...(Number.isFinite(p.referenceWeight)
+          ? { referenceWeight: Math.min(100, Math.max(0, Math.round(Number(p.referenceWeight)))) }
+          : {}),
+        ...(Number.isFinite(p.styleStrength)
+          ? { styleStrength: Math.min(100, Math.max(0, Math.round(Number(p.styleStrength)))) }
+          : {}),
       }))
       .slice(0, GEN_PRESETS_CAP);
   } catch {

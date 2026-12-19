@@ -7,6 +7,8 @@ import { frameMembers, isLayerLocked } from "../lib/node-utils";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../lib/types";
+import { shortcutActionOf } from "../lib/shortcuts";
+import { readShortcuts } from "../lib/prefs";
 
 export function useKeyboardShortcuts(props: {
   batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
@@ -176,14 +178,19 @@ export function useKeyboardShortcuts(props: {
         return;
       }
       if (typing || previewId != null) return;
+      const mod = e.metaKey || e.ctrlKey;
+      const key = e.key.toLowerCase();
+      // Custom tool keys: resolved per press so a rebind in the
+      // shortcut panel applies immediately.
+      const toolAction = mod ? null : shortcutActionOf(readShortcuts(), e.key);
       if (
         readOnly &&
-        !["+", "=", "-", "0"].includes(e.key)
+        toolAction !== "zoomIn" &&
+        toolAction !== "zoomOut" &&
+        toolAction !== "fit"
       ) {
         return;
       }
-      const mod = e.metaKey || e.ctrlKey;
-      const key = e.key.toLowerCase();
       if (mod && key === "z" && !e.shiftKey) {
         e.preventDefault();
         undo();
@@ -215,28 +222,28 @@ export function useKeyboardShortcuts(props: {
           e.preventDefault();
           deleteSelection();
         }
-      } else if (key === "v" && !mod && !readOnly) {
+      } else if (toolAction === "select" && !readOnly) {
         setHandTool(false);
         setTextToolArmed(false);
         setConnectFromId(null);
-      } else if (key === "h" && !mod && !readOnly) {
+      } else if (toolAction === "hand" && !readOnly) {
         const next = !handTool;
         setHandTool(next);
         if (next) {
           setTextToolArmed(false);
           setConnectFromId(null);
-          showNotice("抓手模式：按住任意位置拖动画布，按 V 回到选择");
+          showNotice("抓手模式：按住任意位置拖动画布");
         }
-      } else if (key === "t" && !mod && !readOnly) {
+      } else if (toolAction === "text" && !readOnly) {
         setHandTool(false);
         setTextToolArmed(true);
-      } else if (key === "f" && !mod && selectedNodes.length > 0) {
+      } else if (toolAction === "frame" && selectedNodes.length > 0) {
         createFrameAround(selectedNodes);
-      } else if (e.key === "+" || e.key === "=") {
+      } else if (toolAction === "zoomIn") {
         zoomStep(1.25);
-      } else if (e.key === "-") {
+      } else if (toolAction === "zoomOut") {
         zoomStep(1 / 1.25);
-      } else if (e.key === "0") {
+      } else if (toolAction === "fit") {
         fitAll();
       } else if (e.key.startsWith("Arrow") && selectedNodes.length > 0) {
         e.preventDefault();

@@ -21,7 +21,7 @@ import { type CanvasEdge, type CanvasNode, type Kind } from "../lib/types";
 import { toSkillDesignJson } from "../lib/ui-design";
 import { exportHtml as exportUiHtml, exportReact as exportUiReact, exportTokens as exportUiTokens, codeExportFiles } from "../lib/ui-design-export";
 import { shotTimeRanges, buildSrt, buildEditList, buildQcReport, qcSummary } from "../lib/video";
-import { buildAss, subtitleCuesOf, subtitleFontSize, subtitleStyleOf } from "../lib/timeline-keyframes";
+import { buildAss, subtitleCuesOf, subtitleFontSize, subtitleStyleOf, translationCoverage } from "../lib/timeline-keyframes";
 import { useCallback, useMemo, useRef, useEffect, type Dispatch, type SetStateAction } from "react";
 export function useExports(props: {
   activeBoard: { id: number; name: string; nodeCount: number; updatedAt: string; } | null;
@@ -268,7 +268,8 @@ export function useExports(props: {
     }
     const filename = exportFileName(activeBoard.name, "字幕", "srt");
     const result = await saveTextFile(buildSrt(cues), filename, "text/plain;charset=utf-8");
-    showNotice(saveNoticeText(result, `${cues.length} 条字幕，按镜头时长对齐`));
+    const cov = translationCoverage(shots);
+    showNotice(saveNoticeText(result, `${cues.length} 条字幕，按镜头时长对齐${cov.translated ? `，${cov.translated}/${cov.total} 条带英文双语` : ""}`));
   }, [activeBoard, nodes, edges, linkedCharactersOf, showNotice]);
 
   const exportSubtitlesAss = useCallback(async () => {
@@ -283,7 +284,8 @@ export function useExports(props: {
     const style = { ...baseStyle, fontSize: subtitleFontSize(shots[0]?.data.subtitleSize, baseStyle.fontSize) };
     const filename = exportFileName(activeBoard.name, "字幕", "ass");
     const result = await saveTextFile(buildAss(cues, style), filename, "text/plain;charset=utf-8");
-    showNotice(saveNoticeText(result, `${cues.length} 条字幕 · ${style.label}，导入剪辑软件即带样式`));
+    const cov = translationCoverage(shots);
+    showNotice(saveNoticeText(result, `${cues.length} 条字幕 · ${style.label}，导入剪辑软件即带样式${cov.translated ? `，${cov.translated}/${cov.total} 条带英文双语` : ""}`));
   }, [activeBoard, nodes, edges, linkedCharactersOf, showNotice]);
 
   const exportEditList = useCallback(async () => {

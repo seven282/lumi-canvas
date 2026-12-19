@@ -171,6 +171,7 @@ options: [
 { key: "scene", label: "场景", placeholder: "地点、时间、氛围", rows: 2},
 { key: "action", label: "动作与表演", placeholder: "人物在这一镜里做什么、什么表情", rows: 3},
 { key: "dialogue", label: "台词", placeholder: "这一镜的台词（没有可留空）", rows: 2},
+{ key: "dialogueEn", label: "英文字幕（翻译预留）", placeholder: "台词的英文翻译，填了导出字幕自动双语（中文在上、英文在下）", rows: 2},
 { key: "camera", label: "运镜", placeholder: "如：缓慢推近 / 跟拍 / 固定机位 / 环绕（一镜一个运动）"},
 {
 key: "angle",
