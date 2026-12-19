@@ -17,7 +17,7 @@ subTimingSummary,
 import { formatTimecode, shotTimeRanges } from "../../lib/video";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import type { CanvasNode } from "../../lib/types";
-import { AdvancedFold } from "../ui";
+import { AdvancedFold, Checkbox } from "../ui";
 
 export function TimelineCheck(props: {
   shots: CanvasNode[];
@@ -105,17 +105,16 @@ export function TimelineCheck(props: {
               if (!shot) return null;
               return (
                 <li key={row.id} className="flex items-center gap-2 rounded-xl bg-[var(--surface-2)] px-2 py-1.5">
-                  <input
-                    type="checkbox"
-                    aria-label={`核对镜 ${row.seqLabel}「${row.title || "未命名镜头"}」已确认`}
+                  <Checkbox
+                    label={`核对镜 ${row.seqLabel}「${row.title || "未命名镜头"}」已确认`}
                     checked={row.checked}
                     disabled={props.readOnly}
-                    onChange={(e) =>
+                    onChange={(checked) =>
                       props.onUpdateShotData(shot, {
-                        shotChecked: e.target.checked ? "1" : "",
+                        shotChecked: checked ? "1" : "",
                       })
                     }
-                    className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+                    className="-my-1.5 shrink-0"
                   />
                   <button
                     type="button"

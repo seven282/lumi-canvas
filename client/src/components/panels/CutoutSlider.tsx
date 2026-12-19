@@ -8,6 +8,8 @@
 // repair. Brush edits live in an override layer, so moving a slider
 // recomputes the cutout without losing the repair work.
 
+import { Slider } from "../ui";
+
 export function CutoutSlider(props: {
   label: string;
   valueLabel: string;
@@ -22,15 +24,13 @@ export function CutoutSlider(props: {
       <span className="w-[76px] shrink-0">
         {props.label} {props.valueLabel}
       </span>
-      <input
-        aria-label={props.label}
-        type="range"
+      <Slider
+        label={props.label}
         min={props.min}
         max={props.max}
         step={props.step}
         value={props.value}
-        onChange={(e) => props.onChange(Number(e.target.value))}
-        className="min-w-0 flex-1"
+        onChange={props.onChange}
       />
     </label>
   );

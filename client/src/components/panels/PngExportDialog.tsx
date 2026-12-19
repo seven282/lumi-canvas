@@ -5,7 +5,7 @@
 import { formatMeta } from "../../lib/image-format";
 import { type CanvasNode } from "../../lib/types";
 import { FormatPicker, WatermarkFold, chipBtn } from "./PngExportExtras";
-import { AdvancedFold, DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
+import { AdvancedFold, Checkbox, DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
 import { CutoutSlider } from "./CutoutSlider";
 import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
 import { usePngExport } from "../../hooks/usePngExport";
@@ -376,16 +376,14 @@ export function PngExportDialog(props: PngExportDialogProps) {
             </button>
           ))}
           {mode === "transparent" && (
-            <label className="ml-1 flex items-center gap-1.5 text-[13px] font-medium">
-              <input
-                type="checkbox"
-                aria-label="裁掉透明边距"
-                checked={trim}
-                onChange={(e) => setTrim(e.target.checked)}
-                className="h-4 w-4 accent-[var(--accent)]"
-              />
+            <Checkbox
+              label="裁掉透明边距"
+              checked={trim}
+              onChange={setTrim}
+              className="ml-1 text-[13px] font-medium"
+            >
               裁掉透明边距
-            </label>
+            </Checkbox>
           )}
         </div>
 

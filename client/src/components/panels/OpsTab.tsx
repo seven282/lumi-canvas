@@ -3,7 +3,7 @@
 // anomaly log. Rendered by DataPanel when tab === "ops".
 import { api } from "../../api";
 import { parseOpsLog, perfAssessment, summarizeOps } from "../../lib/core";
-import { Button, Spinner } from "../ui";
+import { Button, Spinner, Switch } from "../ui";
 import { useQuery } from "@tanstack/react-query";
 import { Coins, Gauge, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -278,13 +278,8 @@ export function OpsTab(props: {
                       </ul>
                     )}
                     <div className="mt-2.5 flex items-center gap-2">
-                      <button type="button" role="switch" aria-checked={props.perf.smoothMode}
-                        aria-label="流畅模式开关"
-                        onClick={() => props.onToggleSmoothMode(!props.perf.smoothMode)}
-                        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${props.perf.smoothMode ? "bg-emerald-500" : "bg-[var(--border)]"}`}>
-                        <span className="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all"
-                          style={{ left: props.perf.smoothMode ? 22 : 2 }} />
-                      </button>
+                      <Switch checked={props.perf.smoothMode} label="流畅模式开关"
+                        onChange={(v) => props.onToggleSmoothMode(v)} />
                       <p className="min-w-0 flex-1 text-[13px]">
                         流畅模式<span className="block text-xs text-[var(--dim)]">画布外的卡更早卸载、图片渐进加载（先缩略图后大图）</span>
                       </p>

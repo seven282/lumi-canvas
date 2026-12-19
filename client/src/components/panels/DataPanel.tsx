@@ -1,7 +1,7 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api";
-import { Button, DialogPanel, DialogShell, IconButton, Spinner } from "../ui";
+import { Button, DialogPanel, DialogShell, IconButton, Spinner, Switch } from "../ui";
 import { OpsTab } from "./OpsTab";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, Archive, RotateCcw, ShieldCheck, Trash2, X } from "lucide-react";
@@ -355,29 +355,13 @@ export function DataPanel(props: {
                   <p className="flex-1 text-sm font-semibold">
                     自动备份到导出包
                   </p>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={props.autoBackup.enabled}
-                    aria-label="自动备份开关"
-                    onClick={() =>
-                      props.onAutoBackupChange({
-                        enabled: !props.autoBackup.enabled,
-                      })
+                  <Switch
+                    checked={props.autoBackup.enabled}
+                    label="自动备份开关"
+                    onChange={(enabled) =>
+                      props.onAutoBackupChange({ enabled })
                     }
-                    className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-                      props.autoBackup.enabled
-                        ? "bg-emerald-500"
-                        : "bg-[var(--border)]"
-                    }`}
-                  >
-                    <span
-                      className="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all"
-                      style={{
-                        left: props.autoBackup.enabled ? 22 : 2,
-                      }}
-                    />
-                  </button>
+                  />
                 </div>
                 <p className="mt-1.5 text-xs text-[var(--dim)]">
                   有改动时自动下载资产包 ZIP（画布打开时）

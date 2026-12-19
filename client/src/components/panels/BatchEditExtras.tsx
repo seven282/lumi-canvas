@@ -2,7 +2,7 @@
 // 批量套版/尺寸延展 section + AI 重命名 block inside 智能命名.
 // State and mutations stay in the dialog; this only renders.
 import { SIZE_EXTEND_PRESETS, sizeExtendSummary } from "../../lib/size-extend";
-import { Chip } from "../ui";
+import { Checkbox, Chip } from "../ui";
 
 export interface AiRenamePlanItem {
   id: number;
@@ -63,11 +63,10 @@ export function ExtendSection(props: {
             onClick={() => props.onToggleKey(preset.key)} />
         ))}
       </div>
-      <label className="flex items-start gap-2 text-[13px]">
-        <input type="checkbox" aria-label="以第一张卡为版式源套版" checked={props.templateFirst}
-          onChange={(e) => props.onTemplateFirst(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" />
+      <Checkbox align="start" label="以第一张卡为版式源套版" checked={props.templateFirst}
+        onChange={props.onTemplateFirst} className="text-[13px]">
         <span>批量套版：以第一张「{props.firstTitle || "未命名"}」为版式源，把它的颜色标记、标签、收藏夹套到所有副本</span>
-      </label>
+      </Checkbox>
       <p className="rounded-2xl bg-[var(--surface-2)] px-3 py-2 text-[13px]">{sizeExtendSummary(props.nodeCount, props.extendKeys)}</p>
       {props.extendError && <p role="alert" className="text-xs text-[var(--danger)]">{props.extendError}</p>}
     </div>
