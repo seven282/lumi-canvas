@@ -1,0 +1,173 @@
+// Timeline keyframes + subtitle styles (v1.2.0).
+// Keyframes are percentage marks inside a shot (0 = 首帧, 100 =
+// 尾帧), stored as node.data.keyframes = "0,50,100". Subtitle
+// styles are named presets stored per shot (data.subtitleStyle)
+// and honoured by the ASS export (SRT carries no styling).
+
+export const KEYFRAME_STOPS = [0, 25, 50, 75, 100] as const;
+
+export function parseKeyframes(raw: string | undefined): number[] {
+  if (!raw) return [];
+  const values = raw
+    .split(/[,\s]+/)
+    .map((s) => Number(s))
+    .filter((n) => Number.isFinite(n) && n >= 0 && n <= 100)
+    .map((n) => Math.round(n));
+  return [...new Set(values)].sort((a, b) => a - b);
+}
+
+export function serializeKeyframes(frames: number[]): string {
+  return [...new Set(frames.map((n) => Math.round(n)))]
+    .filter((n) => n >= 0 && n <= 100)
+    .sort((a, b) => a - b)
+    .join(",");
+}
+
+/** Toggle one stop; returns the next serialized value. */
+export function toggleKeyframe(raw: string | undefined, stop: number): string {
+  const frames = parseKeyframes(raw);
+  const next = frames.includes(stop)
+    ? frames.filter((f) => f !== stop)
+    : [...frames, stop];
+  return serializeKeyframes(next);
+}
+
+/** Absolute time of a keyframe inside its shot, for the edit list. */
+export function keyframeTimeSec(
+  shotStartSec: number,
+  durationSec: number,
+  stopPercent: number,
+): number {
+  return shotStartSec + (durationSec * stopPercent) / 100;
+}
+
+export interface SubtitleStyle {
+  key: string;
+  label: string;
+  fontSize: number;
+  /** ASS colours are &HAABBGGRR. */
+  primaryColour: string;
+  outlineColour: string;
+  backColour: string;
+  bold: boolean;
+  /** ASS alignment: 2 = bottom centre, 8 = top centre. */
+  alignment: number;
+  marginV: number;
+}
+
+export const SUBTITLE_STYLES: SubtitleStyle[] = [
+  {
+    key: "classic",
+    label: "经典白字黑边",
+    fontSize: 48,
+    primaryColour: "&H00FFFFFF",
+    outlineColour: "&H00000000",
+    backColour: "&H64000000",
+    bold: true,
+    alignment: 2,
+    marginV: 36,
+  },
+  {
+    key: "soft",
+    label: "柔和半透明底",
+    fontSize: 44,
+    primaryColour: "&H00FFFFFF",
+    outlineColour: "&H00000000",
+    backColour: "&H96000000",
+    bold: false,
+    alignment: 2,
+    marginV: 42,
+  },
+  {
+    key: "yellow",
+    label: "醒目黄字",
+    fontSize: 52,
+    primaryColour: "&H0000E6FF",
+    outlineColour: "&H00000000",
+    backColour: "&H64000000",
+    bold: true,
+    alignment: 2,
+    marginV: 36,
+  },
+  {
+    key: "top",
+    label: "顶部标题式",
+    fontSize: 46,
+    primaryColour: "&H00FFFFFF",
+    outlineColour: "&H00000000",
+    backColour: "&H64000000",
+    bold: true,
+    alignment: 8,
+    marginV: 40,
+  },
+];
+
+export function subtitleStyleOf(key: string | undefined): SubtitleStyle {
+  return SUBTITLE_STYLES.find((s) => s.key === key) ?? SUBTITLE_STYLES[0]!;
+}
+
+export interface AssCue {
+  start: number;
+  end: number;
+  text: string;
+  speaker?: string;
+}
+
+function assTime(sec: number): string {
+  const total = Math.max(0, sec);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = Math.floor(total % 60);
+  const cs = Math.floor((total - Math.floor(total)) * 100);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${h}:${pad(m)}:${pad(s)}.${pad(cs)}`;
+}
+
+/** ASS subtitle file with the chosen style baked in — import into
+ *  剪映 / Premiere / ffmpeg and the look travels with the text. */
+export function buildAss(cues: AssCue[], style: SubtitleStyle): string {
+  const lines = [
+    "[Script Info]",
+    "ScriptType: v4.00+",
+    "PlayResX: 1920",
+    "PlayResY: 1080",
+    "",
+    "[V4+ Styles]",
+    "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+    `Style: Default,Microsoft YaHei,${style.fontSize},${style.primaryColour},&H000000FF,${style.outlineColour},${style.backColour},${style.bold ? -1 : 0},0,0,0,100,100,0,0,1,3,1,${style.alignment},24,24,${style.marginV},1`,
+    "",
+    "[Events]",
+    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ...cues.map((cue) => {
+      const text = cue.text.replace(/\r?\n/g, "\\N");
+      const speaker = cue.speaker ? `${cue.speaker}：` : "";
+      return `Dialogue: 0,${assTime(cue.start)},${assTime(cue.end)},Default,,0,0,0,,${speaker}${text}`;
+    }),
+    "",
+  ];
+  return lines.join("\n");
+}
+
+/** Build subtitle cues from edit shots (shared by SRT + ASS
+ *  export so the two files always carry identical timing). */
+export function subtitleCuesOf(
+  shots: {
+    durationSec: number;
+    data: Record<string, string>;
+    audios: { data: Record<string, string> }[];
+  }[],
+  ranges: { start: number; end: number }[],
+): AssCue[] {
+  return shots.flatMap((shot, i) => {
+    const text = (shot.data.dialogue ?? "").trim();
+    const range = ranges[i];
+    if (!text || !range) return [];
+    const linkedVoice = shot.audios.find((a) => (a.data.speaker ?? "").trim());
+    return [{
+      start: range.start,
+      end: range.end,
+      text,
+      speaker: linkedVoice?.data.speaker?.trim(),
+    }];
+  });
+}

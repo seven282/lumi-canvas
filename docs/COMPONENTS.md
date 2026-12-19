@@ -17,6 +17,7 @@ client/src/
       Input.tsx            Input（field / pill）/ Textarea
       Feedback.tsx         Spinner / EmptyState / Toast
       Controls.tsx         Segmented / AdvancedFold / HelpSection
+      Form.tsx             Field / Chip / ChipRow（表单统一）
       index.ts             统一出口：从 "../ui" 导入，不深挖文件
     chrome/                应用框架（TopBar 顶栏 / LeftRail 左栏 /
                            ZoomBar 缩放栏 / ContextMenu 右键菜单 /
@@ -51,7 +52,12 @@ client/src/
                            useGenerationQueue 生成队列 / useReliability
                            离线重试 / useHistory 撤销 / useLayers 图层 /
                            usePresence …）
-  lib/                     纯逻辑与数据（core / ui-design / animation /
+  lib/                     纯逻辑与数据（core / cutout 抠图引擎 /
+                           search-index 搜索索引 / image-cache 解码缓存 /
+                           generation-failure 失败分类 / smart-assets
+                           智能标签与相似 / ui-variants 变体与断点 /
+                           timeline-keyframes 关键帧与字幕样式 /
+                           ui-design / animation /
                            video / lottie / tokens / types / motion / prefs /
                            kind-meta 卡片类型注册表 / node-utils 卡片
                            摘要与排序 / text-style 文字卡 / prompt-pack
