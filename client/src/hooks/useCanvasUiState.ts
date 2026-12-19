@@ -1,0 +1,492 @@
+// Component engineering (v1.0.0): extracted verbatim from App.tsx
+// — see docs/COMPONENTS.md. Behaviour unchanged.
+import { type CardSearchNav } from "../components/panels/AssetPanels";
+import { type ToastNotice } from "../components/ui";
+import { type ContextMenuState, type BoardStateSnapshot } from "../lib/app-shared";
+import { clamp } from "../lib/core";
+import { prefersReducedMotion } from "../lib/motion";
+import { readSavedBoardId, readSavedInspectorWidth, INSPECTOR_MIN_W, INSPECTOR_MAX_W, writeSavedInspectorWidth } from "../lib/prefs";
+import { type Viewport, type Kind, type CanvasNode } from "../lib/types";
+import { useQueryClient, useIsMutating } from "@tanstack/react-query";
+import { useState, useCallback, useRef, useEffect } from "react";
+
+export function useCanvasUiState() {
+  const queryClient = useQueryClient();
+  const mutating = useIsMutating();
+  const [boardId, setBoardId] = useState<number | null>(readSavedBoardId);
+  const [viewport, setViewport] = useState<Viewport>({ x: 40, y: 30, k: 1 });
+  const [selectedId, setSelectedIdState] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const setSelectedId = useCallback((id: number | null) => {
+    setSelectedIdState(id);
+    setSelectedIds(id != null ? [id] : []);
+  }, []);
+  const setSelection = useCallback((ids: number[], primary?: number | null) => {
+    const unique = [...new Set(ids)];
+    setSelectedIds(unique);
+    setSelectedIdState(
+      primary !== undefined ? primary : (unique[unique.length - 1] ?? null),
+    );
+  }, []);
+  const [selectedEdgeId, setSelectedEdgeId] = useState<number | null>(null);
+  // On-demand panels: selecting a card shows only its outline + top
+  // bar — no popup. A panel appears only when the user picks that
+  // function （属性 in the top bar / 生成 / the AI capsule), one at a
+  // time; clicking blank canvas (deselect) closes it.
+  const [openPanel, setOpenPanel] = useState<{
+    kind: "inspector" | "generate";
+    nodeId: number;
+  } | null>(null);
+  const [inspectorWidth, setInspectorWidthState] = useState(
+    readSavedInspectorWidth,
+  );
+  const setInspectorWidth = useCallback((w: number) => {
+    const next = clamp(w, INSPECTOR_MIN_W, INSPECTOR_MAX_W);
+    setInspectorWidthState(next);
+    writeSavedInspectorWidth(next);
+  }, []);
+  // The inspector registers its auto-save flush here so card-toolbar
+  // actions (generate / export / duplicate / template) can save any
+  // just-typed property edits before reading the card server-side.
+  const inspectorFlushRef = useRef<(() => Promise<boolean>) | null>(null);
+  const registerInspectorFlush = useCallback(
+    (fn: (() => Promise<boolean>) | null) => {
+      inspectorFlushRef.current = fn;
+    },
+    [],
+  );
+  const flushInspector = useCallback(
+    (): Promise<boolean> =>
+      inspectorFlushRef.current?.() ?? Promise.resolve(true),
+    [],
+  );
+  const [highlightId, setHighlightId] = useState<number | null>(null);
+  const [spaceDown, setSpaceDown] = useState(false);
+  const spaceDownRef = useRef(false);
+  // Hand tool (Figma/Jimeng): persistent pan mode from the left rail
+  // (H toggles, V back to select). While on, pressing anywhere on the
+  // canvas — blank, card, edge, resize handle — drags the canvas
+  // instead of selecting/moving; a plain click changes nothing.
+  // Space-hold and middle-button stay as temporary hand in select mode.
+  const [handTool, setHandToolState] = useState(false);
+  const handToolRef = useRef(false);
+  const setHandTool = useCallback((v: boolean) => {
+    handToolRef.current = v;
+    setHandToolState(v);
+  }, []);
+  // True while a pan drag is in flight: cursor turns to a closed fist.
+  const [panning, setPanning] = useState(false);
+  const [marquee, setMarquee] = useState<{
+    x1: number; y1: number; x2: number; y2: number;
+  } | null>(null);
+  const [snapGuides, setSnapGuides] = useState<{
+    x: number | null; y: number | null;
+    labelX: string | null; labelY: string | null;
+    atX: number; atY: number;
+    measures: { x1: number; y1: number; x2: number; y2: number; label: string; vertical: boolean }[];
+  }>({ x: null, y: null, labelX: null, labelY: null, atX: 0, atY: 0, measures: [] });
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const [previewId, setPreviewId] = useState<number | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [edgeLabelDraft, setEdgeLabelDraft] = useState("");
+  const [historyBusy, setHistoryBusy] = useState(false);
+  const [, setHistoryVersion] = useState(0);
+  const clipboardRef = useRef<BoardStateSnapshot | null>(null);
+  const pasteCountRef = useRef(0);
+  const [connectFromId, setConnectFromId] = useState<number | null>(null);
+  // Text tool: armed from the rail, next canvas tap places the text
+  // there and opens inline editing. editingTextId is the text card
+  // currently being typed in (double-click reopens it).
+  const [textToolArmed, setTextToolArmed] = useState(false);
+  const [editingTextId, setEditingTextId] = useState<number | null>(null);
+  // Typed toast (round 5): success / error / info, with an optional
+  // action button — 撤销 after a delete, 重试 after a failure.
+  const [notice, setNotice] = useState<ToastNotice | null>(null);
+  const [noticeLeaving, setNoticeLeaving] = useState(false);
+  // Motion state: which card just landed (entrance pop), which is
+  // being dragged (lift), whether tidy-up is gliding cards, and
+  // which board is still in its first-open stagger window.
+  const [freshNodeId, setFreshNodeId] = useState<number | null>(null);
+  const [freshEdgeId, setFreshEdgeId] = useState<number | null>(null);
+  const [draggingId, setDraggingId] = useState<number | null>(null);
+  const [layoutAnimating, setLayoutAnimating] = useState(false);
+  const [staggerBoardId, setStaggerBoardId] = useState<number | null>(null);
+  // Jimeng 资产管理 drawer: 画布资产 / 全部资产 tabs, closed by
+  // default so the canvas is full-screen.
+  const [showAssets, setShowAssets] = useState(false);
+  const [assetsTab, setAssetsTab] = useState<"list" | "library" | "subjects">("list");
+  // Card-search result navigation （资产列表「搜索卡片」): ordered hit
+  // ids + current hit, owned here so the floating prev/next capsule
+  // survives the asset panel closing on phones after a jump.
+  const [cardSearchNav, setCardSearchNav] = useState<CardSearchNav | null>(null);
+  const [showLayers, setShowLayers] = useState(false);
+  // Active card-internal layer （图层面板 / 卡上点选覆盖层共用）.
+  const [activeLayerId, setActiveLayerId] = useState<string | null>(null);
+  const [showTimeline, setShowTimeline] = useState(false);
+  const [timelinePreview, setTimelinePreview] = useState(false);
+  const [showMinimap, setShowMinimap] = useState(() => {
+    try {
+      return window.localStorage.getItem("canvas-minimap") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const toggleMinimap = useCallback(() => {
+    setShowMinimap((v) => {
+      try {
+        window.localStorage.setItem("canvas-minimap", v ? "off" : "on");
+      } catch {
+        /* best-effort */
+      }
+      return !v;
+    });
+  }, []);
+  // Jimeng layout: immersive full-screen canvas, dark by default,
+  // light switchable (remembered per device). The class goes on
+  // <html> so every token (incl. canvas PNG export) follows.
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    try {
+      return window.localStorage.getItem("canvas-theme") === "light"
+        ? "light"
+        : "dark";
+    } catch {
+      return "dark";
+    }
+  });
+  useEffect(() => {
+    document.documentElement.classList.toggle("theme-dark", theme === "dark");
+    document.documentElement.classList.toggle("theme-light", theme === "light");
+    try {
+      window.localStorage.setItem("canvas-theme", theme);
+    } catch {
+      /* best-effort */
+    }
+  }, [theme]);
+  const [edgeInsertId, setEdgeInsertId] = useState<number | null>(null);
+  const [showTopMore, setShowTopMore] = useState(false);
+  const [showMoreTools, setShowMoreTools] = useState(false);
+  const [showShapeMenu, setShowShapeMenu] = useState(false);
+  const [showBatchMore, setShowBatchMore] = useState(false);
+  const [showBatchAlign, setShowBatchAlign] = useState(false);
+  const batchBarRef = useRef<HTMLDivElement>(null);
+  const [showHelp, setShowHelp] = useState(false);
+  // Round 5: three-step onboarding (once, skippable, reopenable from
+  // help), global search palette (Ctrl/Cmd+K), recent cards.
+  const [showGuide, setShowGuide] = useState(false);
+  const [guideStep, setGuideStep] = useState(0);
+  const [showSearch, setShowSearch] = useState(false);
+  const [recentCards, setRecentCards] = useState<
+    { boardId: number; nodeId: number; title: string; kind: Kind; ts: number }[]
+  >(() => {
+    try {
+      const raw = window.localStorage.getItem("canvas-recent-cards");
+      const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+      return Array.isArray(parsed) ? parsed.slice(0, 12) : [];
+    } catch {
+      return [];
+    }
+  });
+  const pendingFocusRef = useRef<{ boardId: number; nodeId: number } | null>(
+    null,
+  );
+  const finishGuide = useCallback(() => {
+    setShowGuide(false);
+    setGuideStep(0);
+    try {
+      window.localStorage.setItem("canvas-guide-v1", "done");
+    } catch {
+      /* best-effort */
+    }
+  }, []);
+  const [showBoards, setShowBoards] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  // Export menu: low-frequency formats fold under 更多格式 so the
+  // common exports fit one screen (Figma/Jimeng export spec).
+  const [showExportMore, setShowExportMore] = useState(false);
+  // Which export is running ("zip" | "png" | "import"), for the
+  // button spinner and to stop double-taps starting a second pack.
+  const [exportBusy, setExportBusy] = useState<string | null>(null);
+  const [showTidyMenu, setShowTidyMenu] = useState(false); // 整理 section inside 更多
+  // Read-only presentation mode: pan/zoom/preview/export only.
+  // Effective readOnly (below) also turns on offline / on cache.
+  const [readOnlyManual, setReadOnly] = useState(false);
+  const [showBookmarks, setShowBookmarks] = useState(false);
+  // One dismissal spec for every transient menu （项目 / 导出 / 更多 /
+  // 更多工具 / 图形 / 书签 / 批量）: tap outside, press Esc, or tap
+  // the trigger again to close; opening one closes the rest so menus
+  // never stack. Menu roots and their triggers carry data-popup so
+  // the outside-tap handler can tell inside from outside. Docked
+  // panels （资产 / 图层 / 时间线） keep their X + toggle + Esc.
+  const closeMenus = useCallback((except?: string) => {
+    if (except !== "boards") setShowBoards(false);
+    if (except !== "export") setShowExportMenu(false);
+    if (except !== "topMore") setShowTopMore(false);
+    if (except !== "moreTools") setShowMoreTools(false);
+    if (except !== "shape") setShowShapeMenu(false);
+    if (except !== "bookmarks") setShowBookmarks(false);
+    if (except !== "batch") {
+      setShowBatchMore(false);
+      setShowBatchAlign(false);
+    }
+  }, []);
+  // Docked panels （资产 / 图层 / 时间线） never stack with a menu:
+  // opening any menu folds them away, opening a panel closes menus.
+  const closePanels = useCallback(() => {
+    setShowAssets(false);
+    setShowLayers(false);
+    setShowTimeline(false);
+  }, []);
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (t && typeof t.closest === "function" && t.closest("[data-popup]"))
+        return;
+      closeMenus();
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [closeMenus]);
+  const [isOnline, setIsOnline] = useState(
+    () => typeof navigator === "undefined" || navigator.onLine,
+  );
+  useEffect(() => {
+    const on = () => setIsOnline(true);
+    const off = () => setIsOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+  const [generatingId, setGeneratingId] = useState<number | null>(null);
+  // Round 4: AI story project, variant picker, image editor,
+  // trash/activity/backup panel, batch generation queue.
+  const [showStory, setShowStory] = useState(false);
+  const [variantNodeId, setVariantNodeId] = useState<number | null>(null);
+  const [angleNodeId, setAngleNodeId] = useState<number | null>(null);
+  const [batchDialog, setBatchDialog] = useState<"rename" | "tags" | null>(null);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+  const [variantInstruction, setVariantInstruction] = useState("");
+  const [imageEditId, setImageEditId] = useState<number | null>(null);
+  // Edit dialog holds only 裁剪 / 圈注; 超清 is its own top-bar entry
+  // (same dialog, no tab row), 抠图 lives in the PNG export dialog.
+  const [imageEditTab, setImageEditTab] = useState<
+    "crop" | "upscale" | "annotate" | "text"
+  >("crop");
+  const [pngExportId, setPngExportId] = useState<number | null>(null);
+  const [pngExportMode, setPngExportMode] = useState<
+    "transparent" | "original"
+  >("transparent");
+  // 与 AI 对话 composer (Jimeng-style): selected pictures ride along
+  // as reference chips automatically — no confirm dialog in between.
+  const [showAiChat, setShowAiChat] = useState(false);
+  // Card top bar 「首尾帧」 asks the inspector to open + scroll to its
+  // first/last-frame group.
+  const [inspectorFocus, setInspectorFocus] = useState<{
+    nodeId: number;
+    section: "frames" | "anim";
+    nonce: number;
+  } | null>(null);
+  const openImageEditor = useCallback(
+    (id: number, tab: "crop" | "upscale" | "annotate" | "text" = "crop") => {
+      setImageEditTab(tab);
+      setImageEditId(id);
+    },
+    [],
+  );
+  const openPngExport = useCallback(
+    (id: number, mode: "transparent" | "original" = "transparent") => {
+      setPngExportMode(mode);
+      setPngExportId(id);
+    },
+    [],
+  );
+  const [dataPanel, setDataPanel] = useState<
+    null | "trash" | "activity" | "backup" | "ops"
+  >(null);
+  // Saved card templates live in 更多工具 → 卡片模板 (not the
+  // project popup, which is just switch + 新建画布).
+  const [showTemplates, setShowTemplates] = useState(false);
+  // UI design mode: editor dialog for one ui card + AI generate dialog.
+  const [uiEditorId, setUiEditorId] = useState<number | null>(null);
+  const [prototypeStartId, setPrototypeStartId] = useState<number | null>(null);
+  const [showUiGenerate, setShowUiGenerate] = useState(false);
+  const [batchGen, setBatchGen] = useState<{
+    label: string;
+    total: number;
+    done: number;
+    current: string;
+    failed: { id: number; title: string }[];
+    finished: boolean;
+    cancelled: boolean;
+    startedAt: number;
+    items: {
+      key: string;
+      nodeId: number;
+      title: string;
+      status: "waiting" | "running" | "done" | "failed" | "cancelled";
+      instruction: string;
+      orientation?: "square" | "landscape" | "portrait";
+      titleOverride?: string;
+      attempts: number;
+    }[];
+  } | null>(null);
+  const batchCancelRef = useRef(false);
+  const batchSkipRef = useRef<Set<string>>(new Set());
+  const [queueExpanded, setQueueExpanded] = useState(true);
+  const [queueNow, setQueueNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!batchGen || batchGen.finished) return;
+    const t = window.setInterval(() => setQueueNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [batchGen?.finished, batchGen == null]);
+  // Automatic backup to an export ZIP on the user's device.
+  const [autoBackup, setAutoBackup] = useState<{
+    enabled: boolean;
+    intervalMin: number;
+    lastAt: number;
+    lastKey: string;
+  }>(() => {
+    try {
+      const raw = window.localStorage.getItem("canvas-auto-backup");
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<{
+          enabled: boolean;
+          intervalMin: number;
+          lastAt: number;
+          lastKey: string;
+        }>;
+        return {
+          enabled: parsed.enabled ?? true,
+          intervalMin: parsed.intervalMin ?? 30,
+          lastAt: parsed.lastAt ?? Date.now(),
+          lastKey: parsed.lastKey ?? "",
+        };
+      }
+    } catch {
+      /* fall through */
+    }
+    return { enabled: true, intervalMin: 30, lastAt: Date.now(), lastKey: "" };
+  });
+  const saveAutoBackup = useCallback(
+    (next: {
+      enabled: boolean;
+      intervalMin: number;
+      lastAt: number;
+      lastKey: string;
+    }) => {
+      setAutoBackup(next);
+      try {
+        window.localStorage.setItem("canvas-auto-backup", JSON.stringify(next));
+      } catch {
+        /* best-effort */
+      }
+    },
+    [],
+  );
+  const [duplicateGroups, setDuplicateGroups] = useState<
+    CanvasNode[][] | null
+  >(null);
+  const [duplicateBusy, setDuplicateBusy] = useState(false);
+  const [duplicateKeeper, setDuplicateKeeper] = useState<Record<number, number>>({});
+  const [duplicateMerging, setDuplicateMerging] = useState(false);
+  // 流畅模式: earlier viewport culling + thumbnail-first images for
+  // big boards / low-memory phones. Remembered per device.
+  const [smoothMode, setSmoothMode] = useState<boolean>(() => {
+    try { return window.localStorage.getItem("canvas-smooth-mode") === "1"; }
+    catch { return false; }
+  });
+  const toggleSmoothMode = useCallback((on: boolean) => {
+    setSmoothMode(on);
+    try { window.localStorage.setItem("canvas-smooth-mode", on ? "1" : "0"); } catch { /* best-effort */ }
+  }, []);
+  const [boardOpenMs, setBoardOpenMs] = useState<number | null>(null);
+  const boardOpenStartRef = useRef<{ boardId: number | null; at: number }>({ boardId: null, at: performance.now() });
+  const perfHintBoardRef = useRef<number | null>(null);
+  const [canvasSize, setCanvasSize] = useState({ w: 1200, h: 800 });
+  const [overrides, setOverrides] = useState<
+    Record<number, { x: number; y: number; w: number; h: number }>
+  >({});
+  const [pointerWorld, setPointerWorld] = useState<{ x: number; y: number } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (connectFromId == null) setPointerWorld(null);
+  }, [connectFromId]);
+
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const update = () =>
+      setCanvasSize({ w: el.clientWidth, h: el.clientHeight });
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const audioInputRef = useRef<HTMLInputElement | null>(null);
+  const lottieInputRef = useRef<HTMLInputElement | null>(null);
+  const lottieTargetRef = useRef<number | null>(null);
+  const audioTargetRef = useRef<number | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+  const batchInputRef = useRef<HTMLInputElement | null>(null);
+  const folderInputRef = useRef<HTMLInputElement | null>(null);
+  const importingRef = useRef(false);
+  const uploadTargetRef = useRef<number | null>(null);
+  const uploadSpotRef = useRef<{ x: number; y: number } | null>(null);
+  const fittedBoardsRef = useRef<Set<number>>(new Set());
+  const noticeTimer = useRef<number | undefined>(undefined);
+
+  const dismissNotice = useCallback(() => {
+    window.clearTimeout(noticeTimer.current);
+    if (prefersReducedMotion()) {
+      setNotice(null);
+      setNoticeLeaving(false);
+      return;
+    }
+    setNoticeLeaving(true);
+    noticeTimer.current = window.setTimeout(() => {
+      setNotice(null);
+      setNoticeLeaving(false);
+    }, 190);
+  }, []);
+  const showNotice = useCallback(
+    (
+      text: string,
+      opts?: {
+        kind?: "success" | "error" | "info";
+        actionLabel?: string;
+        onAction?: () => void;
+      },
+    ) => {
+      setNotice({
+        text,
+        kind: opts?.kind ?? "success",
+        actionLabel: opts?.actionLabel,
+        onAction: opts?.onAction,
+      });
+      setNoticeLeaving(false);
+      window.clearTimeout(noticeTimer.current);
+      // Action toasts stay long enough to reach the button; errors
+      // linger a little longer than confirmations.
+      const stay = opts?.onAction ? 6500 : opts?.kind === "error" ? 4600 : 2600;
+      noticeTimer.current = window.setTimeout(dismissNotice, stay);
+    },
+    [dismissNotice],
+  );
+  // Shorthand for failure toasts with a working retry.
+  const showError = useCallback(
+    (text: string, retry?: () => void) =>
+      showNotice(text, {
+        kind: "error",
+        actionLabel: retry ? "重试" : undefined,
+        onAction: retry,
+      }),
+    [showNotice],
+  );
+
+  return { queryClient, mutating, boardId, setBoardId, viewport, setViewport, selectedId, setSelectedIdState, selectedIds, setSelectedId, setSelection, selectedEdgeId, setSelectedEdgeId, openPanel, setOpenPanel, inspectorWidth, setInspectorWidth, registerInspectorFlush, flushInspector, highlightId, setHighlightId, spaceDown, setSpaceDown, spaceDownRef, handTool, handToolRef, setHandTool, panning, setPanning, marquee, setMarquee, snapGuides, setSnapGuides, contextMenu, setContextMenu, previewId, setPreviewId, showHistory, setShowHistory, edgeLabelDraft, setEdgeLabelDraft, historyBusy, setHistoryBusy, setHistoryVersion, clipboardRef, pasteCountRef, connectFromId, setConnectFromId, textToolArmed, setTextToolArmed, editingTextId, setEditingTextId, notice, noticeLeaving, freshNodeId, setFreshNodeId, freshEdgeId, setFreshEdgeId, draggingId, setDraggingId, layoutAnimating, setLayoutAnimating, staggerBoardId, setStaggerBoardId, showAssets, setShowAssets, assetsTab, setAssetsTab, cardSearchNav, setCardSearchNav, showLayers, setShowLayers, activeLayerId, setActiveLayerId, showTimeline, setShowTimeline, timelinePreview, setTimelinePreview, showMinimap, setShowMinimap, toggleMinimap, theme, setTheme, edgeInsertId, setEdgeInsertId, showTopMore, setShowTopMore, showMoreTools, setShowMoreTools, showShapeMenu, setShowShapeMenu, showBatchMore, setShowBatchMore, showBatchAlign, setShowBatchAlign, batchBarRef, showHelp, setShowHelp, showGuide, setShowGuide, guideStep, setGuideStep, showSearch, setShowSearch, recentCards, setRecentCards, pendingFocusRef, finishGuide, showBoards, setShowBoards, showExportMenu, setShowExportMenu, showExportMore, setShowExportMore, exportBusy, setExportBusy, showTidyMenu, setShowTidyMenu, readOnlyManual, setReadOnly, showBookmarks, setShowBookmarks, closeMenus, closePanels, isOnline, generatingId, setGeneratingId, showStory, setShowStory, variantNodeId, setVariantNodeId, angleNodeId, setAngleNodeId, batchDialog, setBatchDialog, showShortcuts, setShowShortcuts, variantInstruction, setVariantInstruction, imageEditId, setImageEditId, imageEditTab, pngExportId, setPngExportId, pngExportMode, showAiChat, setShowAiChat, inspectorFocus, setInspectorFocus, openImageEditor, openPngExport, dataPanel, setDataPanel, showTemplates, setShowTemplates, uiEditorId, setUiEditorId, prototypeStartId, setPrototypeStartId, showUiGenerate, setShowUiGenerate, batchGen, setBatchGen, batchCancelRef, batchSkipRef, queueExpanded, setQueueExpanded, queueNow, setQueueNow, autoBackup, saveAutoBackup, duplicateGroups, setDuplicateGroups, duplicateBusy, setDuplicateBusy, duplicateKeeper, setDuplicateKeeper, duplicateMerging, setDuplicateMerging, smoothMode, toggleSmoothMode, boardOpenMs, setBoardOpenMs, boardOpenStartRef, perfHintBoardRef, canvasSize, overrides, setOverrides, pointerWorld, setPointerWorld, canvasRef, fileInputRef, audioInputRef, lottieInputRef, lottieTargetRef, audioTargetRef, importInputRef, batchInputRef, folderInputRef, importingRef, uploadTargetRef, uploadSpotRef, fittedBoardsRef, dismissNotice, showNotice, showError };
+}

@@ -1,0 +1,174 @@
+// Component engineering (v1.0.0): extracted verbatim from App.tsx
+// — see docs/COMPONENTS.md. Behaviour unchanged.
+import { api } from "../api";
+import { type BoardStateSnapshot, boardStateKey, nodeToFull } from "../lib/app-shared";
+import { type UseQueryResult } from "@tanstack/react-query";
+import { useRef, useCallback, useEffect, type Dispatch, type SetStateAction } from "react";
+import { type CanvasNode, type CanvasEdge } from "../lib/types";
+
+export function useHistory(props: {
+  activeBoardId: number | null;
+  boardQuery: UseQueryResult<{ nodes: CanvasNode[]; edges: CanvasEdge[]; }, Error>;
+  edges: CanvasEdge[];
+  historyBusy: boolean;
+  invalidateBoard: () => void;
+  selectedEdgeId: number | null;
+  selectedIds: number[];
+  serverNodes: CanvasNode[];
+  setHistoryBusy: Dispatch<SetStateAction<boolean>>;
+  setHistoryVersion: Dispatch<SetStateAction<number>>;
+  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
+  setSelection: (ids: number[], primary?: number | null | undefined) => void;
+  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+}) {
+  const {
+    activeBoardId, boardQuery, edges, historyBusy, invalidateBoard, selectedEdgeId,
+    selectedIds, serverNodes, setHistoryBusy, setHistoryVersion, setSelectedEdgeId, setSelection,
+    showNotice,
+  } = props;
+  // ---- Undo / redo -------------------------------------------------
+  // Every observed board change pushes the previous state (bursts
+  // within ~900ms coalesce into one step, so tidy-up / batch moves
+  // undo as one). Undo restores the exact state server-side, ids and
+  // images included.
+  const pastRef = useRef<BoardStateSnapshot[]>([]);
+  const futureRef = useRef<BoardStateSnapshot[]>([]);
+  const lastStateRef = useRef<{
+    boardId: number;
+    key: string;
+    state: BoardStateSnapshot;
+  } | null>(null);
+  const coalesceUntilRef = useRef(0);
+  const applyingRef = useRef<{ key: string; until: number } | null>(null);
+  const bumpHistory = useCallback(
+    () => setHistoryVersion((v) => v + 1),
+    [],
+  );
+
+  useEffect(() => {
+    if (activeBoardId == null || boardQuery.isPending || boardQuery.isError) {
+      return;
+    }
+    const state: BoardStateSnapshot = { nodes: serverNodes, edges };
+    const key = boardStateKey(state);
+    const last = lastStateRef.current;
+    if (!last || last.boardId !== activeBoardId) {
+      pastRef.current = [];
+      futureRef.current = [];
+      applyingRef.current = null;
+      lastStateRef.current = { boardId: activeBoardId, key, state };
+      bumpHistory();
+      return;
+    }
+    if (applyingRef.current) {
+      if (key === applyingRef.current.key || Date.now() > applyingRef.current.until) {
+        applyingRef.current = null;
+        lastStateRef.current = { boardId: activeBoardId, key, state };
+      }
+      return;
+    }
+    if (key === last.key) {
+      lastStateRef.current = { boardId: activeBoardId, key, state };
+      return;
+    }
+    const now = Date.now();
+    if (now >= coalesceUntilRef.current) {
+      pastRef.current = [...pastRef.current.slice(-59), last.state];
+      futureRef.current = [];
+      bumpHistory();
+    }
+    coalesceUntilRef.current = now + 900;
+    lastStateRef.current = { boardId: activeBoardId, key, state };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeBoardId, boardQuery.isPending, boardQuery.isError, serverNodes, edges]);
+
+  const applyHistoryState = useCallback(
+    async (target: BoardStateSnapshot, direction: "undo" | "redo") => {
+      if (activeBoardId == null || historyBusy) return;
+      const last = lastStateRef.current;
+      if (!last) return;
+      setHistoryBusy(true);
+      applyingRef.current = {
+        key: boardStateKey(target),
+        until: Date.now() + 8000,
+      };
+      try {
+        await api.replaceBoardState({
+          boardId: activeBoardId,
+          nodes: target.nodes.map(nodeToFull),
+          edges: target.edges.map((e) => ({
+            id: e.id,
+            fromId: e.fromId,
+            toId: e.toId,
+            label: e.label ?? "",
+          })),
+        });
+        const targetIds = new Set(target.nodes.map((n) => n.id));
+        setSelection(selectedIds.filter((id) => targetIds.has(id)));
+        if (selectedEdgeId != null && !target.edges.some((e) => e.id === selectedEdgeId)) {
+          setSelectedEdgeId(null);
+        }
+        invalidateBoard();
+        showNotice(direction === "undo" ? "已撤销" : "已重做");
+      } catch {
+        applyingRef.current = null;
+        // Put the stacks back the way they were.
+        if (direction === "undo") {
+          futureRef.current = futureRef.current.slice(0, -1);
+          pastRef.current = [...pastRef.current, target];
+        } else {
+          pastRef.current = pastRef.current.slice(0, -1);
+          futureRef.current = [...futureRef.current, target];
+        }
+        bumpHistory();
+        showNotice("撤销失败，请再试一次", { kind: "error" });
+      } finally {
+        setHistoryBusy(false);
+      }
+    },
+    [activeBoardId, historyBusy, invalidateBoard, selectedIds, selectedEdgeId, setSelection, showNotice, bumpHistory],
+  );
+
+  const undo = useCallback(() => {
+    const target = pastRef.current[pastRef.current.length - 1];
+    const last = lastStateRef.current;
+    if (!target || !last || historyBusy) return;
+    pastRef.current = pastRef.current.slice(0, -1);
+    futureRef.current = [...futureRef.current, last.state];
+    bumpHistory();
+    void applyHistoryState(target, "undo");
+  }, [applyHistoryState, bumpHistory, historyBusy]);
+
+  const redo = useCallback(() => {
+    const target = futureRef.current[futureRef.current.length - 1];
+    const last = lastStateRef.current;
+    if (!target || !last || historyBusy) return;
+    futureRef.current = futureRef.current.slice(0, -1);
+    pastRef.current = [...pastRef.current, last.state];
+    bumpHistory();
+    void applyHistoryState(target, "redo");
+  }, [applyHistoryState, bumpHistory, historyBusy]);
+
+  // Toast 撤销 after a delete: the history stack only learns about
+  // the deletion once the refetched board lands, so wait until the
+  // observed state no longer contains the deleted ids, then undo.
+  const undoDelete = useCallback(
+    (ids: number[]) => {
+      const started = Date.now();
+      const tick = () => {
+        const last = lastStateRef.current;
+        const gone =
+          last != null && !last.state.nodes.some((n) => ids.includes(n.id));
+        if (gone || Date.now() - started > 3500) {
+          undo();
+          return;
+        }
+        window.setTimeout(tick, 150);
+      };
+      tick();
+    },
+    [undo],
+  );
+
+  return { pastRef, futureRef, lastStateRef, undo, redo, undoDelete };
+}
