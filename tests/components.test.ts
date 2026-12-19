@@ -229,6 +229,24 @@ describe("no duplicated chrome outside the library", () => {
       expect(existsSync(join(root, f))).toBe(true);
     }
     const lineCount = (f: string) => read(f).split("\n").length;
+    // v1.2.3 splits: composer + UI preview out, new pure libs in.
+    for (const f of [
+      "client/src/components/panels/AiChatComposer.tsx",
+      "client/src/components/panels/UiPreview.tsx",
+      "client/src/lib/canvas-groups.ts",
+      "client/src/lib/generation-presets.ts",
+      "client/src/lib/collections.ts",
+      "client/src/lib/voice-align.ts",
+      "client/src/lib/ui-font.ts",
+    ]) {
+      expect(existsSync(join(root, f))).toBe(true);
+    }
+    expect(lineCount("client/src/components/panels/AiPanels.tsx")).toBeLessThanOrEqual(720);
+    expect(lineCount("client/src/components/panels/UiDesign.tsx")).toBeLessThanOrEqual(1220);
+    // Types are centralised: snap-guide shape declared once.
+    const types = read("client/src/lib/types.ts");
+    expect(types).toContain("export interface SnapGuides");
+    expect(types).toContain("export type BatchDialogMode");
     expect(lineCount("client/src/components/canvas/NodeCard.tsx")).toBeLessThanOrEqual(600);
     expect(lineCount("client/src/components/panels/Inspector.tsx")).toBeLessThanOrEqual(700);
     expect(lineCount("server/src/actions.ts")).toBeLessThanOrEqual(40);

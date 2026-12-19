@@ -68,8 +68,17 @@ const RATCHETS = [
   ["client/src/lib/selection-stats.ts", 80],
   ["client/src/lib/cutout.ts", 600],
   ["client/src/lib/search-index.ts", 250],
+  ["client/src/lib/canvas-groups.ts", 180],
+  ["client/src/lib/generation-presets.ts", 140],
+  ["client/src/lib/collections.ts", 130],
+  ["client/src/lib/voice-align.ts", 130],
+  ["client/src/lib/ui-font.ts", 130],
   ["client/src/components/canvas/NodeCard.tsx", 600],
   ["client/src/components/panels/Inspector.tsx", 700],
+  ["client/src/components/panels/AiPanels.tsx", 720],
+  ["client/src/components/panels/AiChatComposer.tsx", 680],
+  ["client/src/components/panels/UiDesign.tsx", 1220],
+  ["client/src/components/panels/UiPreview.tsx", 220],
   ["server/src/actions.ts", 40],
 ];
 const DIR_CAPS = [

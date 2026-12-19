@@ -6,6 +6,19 @@ import * as schema from "../schema";
 import { coordSchema, referenceImageSchema } from "../core";
 import { nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, logActivity, enforceRateLimit } from "../shared";
 
+/** Seed reuse （种子复用， v1.2.3): the hosted model takes no seed
+ *  parameter, so the seed rides in the prompt and is recorded on
+ *  the card (data.genSeed) — same seed + instruction + reference
+ *  is the reproducible recipe, and exports carry it onward. */
+function seedSuffix(seed: string | undefined): string {
+  const digits = (seed ?? "").replace(/\D/g, "").slice(0, 10);
+  return digits ? `, seed: ${Number(digits) % 2147483648}` : "";
+}
+function seedValue(seed: string | undefined): string {
+  const digits = (seed ?? "").replace(/\D/g, "").slice(0, 10);
+  return digits ? String(Number(digits) % 2147483648) : "";
+}
+
 export const generationActions = {
   generateImage: defineAction({
     description: "按提示词 AI 生成一张人物参考图，存到卡片上。",
@@ -14,26 +27,35 @@ export const generationActions = {
       prompt: z.string().trim().min(1).max(2000),
       orientation: z.enum(["square", "landscape", "portrait"]).default("portrait"),
       reference: referenceImageSchema.optional(),
+      seed: z.string().trim().max(10).optional(),
     }),
     response: z.object({ imageUrl: z.string(), referenceUsed: z.boolean() }),
     async handler(ctx, args) {
       const node = await getNodeRow(ctx, args.nodeId);
       await enforceRateLimit(ctx, "generate", "generateImage", node.boardId);
       const ref = await referencePromptSuffix(ctx, args.reference, args.prompt);
-      const media = await ctx.tool.generate_media(ref.prompt.slice(0, 3000), {
+      const seededPrompt = ref.prompt + seedSuffix(args.seed);
+      const media = await ctx.tool.generate_media(seededPrompt.slice(0, 3000), {
         orientation: args.orientation,
       });
       await ctx
         .db<typeof schema>()
         .update(schema.nodes)
-        .set({ imageBlobKey: media.blobKey, thumbBlobKey: null, updatedAt: new Date() })
+        .set({
+          imageBlobKey: media.blobKey,
+          thumbBlobKey: null,
+          updatedAt: new Date(),
+          ...(seedValue(args.seed)
+            ? { data: JSON.stringify({ ...JSON.parse(node.data || "{}"), genSeed: seedValue(args.seed) }) }
+            : {}),
+        })
         .where(eq(schema.nodes.id, args.nodeId));
       await ctx.db<typeof schema>().insert(schema.generations).values({
         boardId: node.boardId,
         sourceNodeId: node.id,
         resultNodeId: node.id,
         instruction: "",
-        prompt: ref.prompt.slice(0, 3000),
+        prompt: seededPrompt.slice(0, 3000),
         orientation: args.orientation,
         imageBlobKey: media.blobKey,
       });
@@ -58,6 +80,7 @@ export const generationActions = {
         .optional(),
       reference: referenceImageSchema.optional(),
       titleOverride: z.string().trim().max(80).optional(),
+      seed: z.string().trim().max(10).optional(),
     }),
     response: z.object({ node: nodeOut, generationId: z.number(), referenceUsed: z.boolean() }),
     async handler(ctx, args) {
@@ -73,7 +96,7 @@ export const generationActions = {
       const instruction = args.instruction.trim();
       const db = ctx.db<typeof schema>();
       const ref = await referencePromptSuffix(ctx, args.reference, prompt);
-      const finalPrompt = ref.prompt;
+      const finalPrompt = ref.prompt + seedSuffix(args.seed);
       const media = await ctx.tool.generate_media(finalPrompt.slice(0, 3000), {
         orientation,
       });
@@ -132,6 +155,7 @@ export const generationActions = {
             caption: `由「${source.title || "卡片"}」生成${instruction ? `：${instruction}` : ""}${ref.referenceUsed ? "（带参考图）" : ""}`,
             prompt: finalPrompt.slice(0, 3900),
             generatedFrom: String(source.id),
+            ...(seedValue(args.seed) ? { genSeed: seedValue(args.seed) } : {}),
             ...(ref.referenceUsed ? { referenceUsed: "1", referenceDesc: ref.referenceDesc.slice(0, 900) } : {}),
           }),
           imageBlobKey: media.blobKey,
