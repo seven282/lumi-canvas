@@ -5,6 +5,7 @@ import { clamp } from "../../../lib/core";
 import { KIND_META } from "../../../lib/kind-meta";
 import { colorOf } from "../../../lib/node-utils";
 import { colorMarkLabel } from "../../../lib/batch-edit";
+import { cardStatusOf } from "../../../lib/card-status";
 import type { CanvasNode } from "../../../lib/types";
 
 export function CardLabel(props: {
@@ -45,6 +46,18 @@ export function CardLabel(props: {
         {meta.icon}
       </span>
       <span className="truncate">{node.title || meta.label}</span>
+      {cardStatusOf(node.data) && (
+        <span
+          className="shrink-0 rounded-full px-1.5 font-semibold text-white"
+          style={{
+            background: cardStatusOf(node.data)?.color,
+            fontSize: Math.max(9, fontSize * 0.82),
+            lineHeight: 1.5,
+          }}
+        >
+          {cardStatusOf(node.data)?.label}
+        </span>
+      )}
     </div>
   );
 }

@@ -7,6 +7,8 @@ import { KIND_META } from "../../lib/kind-meta";
 import { selectionStats } from "../../lib/selection-stats";
 import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/types";
 import { groupIdOf } from "../../lib/canvas-groups";
+import { CARD_STATUSES, type CardStatusKey } from "../../lib/card-status";
+import { GEN_SIZE_PRESETS } from "../../lib/gen-size";
 import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
 import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -38,13 +40,15 @@ export function MultiSelectBar(props: {
   toggleLayerLocks: (targets: CanvasNode[]) => void;
   togglePin: (targets: CanvasNode[]) => void;
   stackSelection: (targets: CanvasNode[], mode: "front" | "back") => void;
+  setCardStatus: (targets: CanvasNode[], status: CardStatusKey | "") => void;
+  setGenSize: (targets: CanvasNode[], key: string) => void;
   viewport: Viewport;
 }) {
   const {
     alignSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection,
     duplicateSelection, exportAnimatedZip, exportTransparentZip, groupSelection, readOnly, runBatchGenerate, runBatchVariants, selectedIds,
     selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign,
-    showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, stackSelection, ungroupSelection, viewport,
+    showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, stackSelection, setCardStatus, setGenSize, ungroupSelection, viewport,
   } = props;
   return (
     <>
@@ -340,6 +344,21 @@ export function MultiSelectBar(props: {
                             <MenuItem type="button" role="menuitem" aria-label="把所选卡片加入收藏夹"  onClick={() => { setShowBatchMore(false); setBatchDialog("collection"); }}>
                               <FolderHeart size={15} className="shrink-0" /> 加入收藏夹
                             </MenuItem>
+                            <MenuGroup>状态标记</MenuGroup>
+                            {CARD_STATUSES.map((status) => (
+                              <MenuItem key={status.key} type="button" role="menuitem" aria-label={`把所选卡片标记为${status.label}`} onClick={() => { setShowBatchMore(false); setCardStatus(selectedNodes, status.key); }}>
+                                <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: status.color }} /> {status.label}
+                              </MenuItem>
+                            ))}
+                            <MenuItem type="button" role="menuitem" aria-label="清除所选卡片的状态标记" onClick={() => { setShowBatchMore(false); setCardStatus(selectedNodes, ""); }}>
+                              <X size={15} className="shrink-0" /> 清除状态
+                            </MenuItem>
+                            <MenuGroup>生成尺寸（批量）</MenuGroup>
+                            {GEN_SIZE_PRESETS.map((preset) => (
+                              <MenuItem key={preset.key} type="button" role="menuitem" aria-label={`把所选卡片生成尺寸设为${preset.label}`} onClick={() => { setShowBatchMore(false); setGenSize(selectedNodes, preset.key); }}>
+                                <Scaling size={15} className="shrink-0" /> {preset.label}
+                              </MenuItem>
+                            ))}
                           </div>
                         )}
                       </div>

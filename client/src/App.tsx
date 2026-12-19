@@ -24,6 +24,9 @@ import { CanvasEmptyState } from "./components/chrome/CanvasEmptyState";
 import { CanvasBanners } from "./components/chrome/CanvasBanners";
 import { SearchNavCapsule } from "./components/chrome/SearchNavCapsule";
 import { AiChatCapsule } from "./components/chrome/AiChatCapsule";
+import { PresentationBar } from "./components/chrome/PresentationBar";
+import { presentationOrder, presentationStep } from "./lib/presentation";
+import { sortedShots } from "./lib/node-utils";
 import { MultiSelectBar } from "./components/chrome/MultiSelectBar";
 import { CanvasWorld } from "./components/chrome/CanvasWorld";
 import { GenerationQueue } from "./components/chrome/GenerationQueue";
@@ -88,7 +91,7 @@ export function App() {
     setGeneratingId, showStory, setShowStory, variantNodeId, setVariantNodeId, angleNodeId,
     setAngleNodeId, batchDialog, setBatchDialog, showShortcuts, setShowShortcuts, variantInstruction,
     setVariantInstruction, imageEditId, setImageEditId, imageEditTab, pngExportId, setPngExportId,
-    pngExportMode, showAiChat, setShowAiChat, inspectorFocus, setInspectorFocus, openImageEditor,
+    pngExportMode, showAiChat, setShowAiChat, presenting, setPresenting, presentIndex, setPresentIndex, inspectorFocus, setInspectorFocus, openImageEditor,
     openPngExport, dataPanel, setDataPanel, showTemplates, setShowTemplates, uiEditorId,
     setUiEditorId, prototypeStartId, setPrototypeStartId, showUiGenerate, setShowUiGenerate, batchGen,
     setBatchGen, batchCancelRef, batchSkipRef, queueExpanded, setQueueExpanded, queueNow,
@@ -185,7 +188,7 @@ export function App() {
   });
   const {
     selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection,
-    toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection,
+    toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize,
   } = useSelectionActions({
     activeBoardId, batchBarRef, clipboardRef, cloneNodes, deleteNode, deleteNodes,
     edges, nodeById, nodes, pasteCountRef, selectedId, selectedIds, setActiveLayerId,
@@ -261,6 +264,32 @@ export function App() {
     selectedImageRefs, setInspectorWidth, setOpenPanel, setSelectedId, setShowAiChat, setUiEditorId,
     setVariantInstruction, setVariantNodeId, showNotice, toggleShotLink, updateNode,
   });
+  // Presentation mode （演示模式， v1.2.9): shots in timeline order
+  // first, then the rest in reading order; chrome hides below.
+  const presentOrder = presentationOrder(nodes, sortedShots(nodes));
+  const presentAt = (index: number) => {
+    const node = presentOrder[index];
+    if (!node) return;
+    setPresentIndex(index);
+    // No selection while presenting: the card top bar stays hidden.
+    setSelectedId(null);
+    focusNode(node);
+  };
+  const startPresentation = () => {
+    if (presentOrder.length === 0) {
+      showNotice("画布上还没有可演示的卡片，先加几张卡");
+      return;
+    }
+    closeMenus();
+    closePanels();
+    setPresenting(true);
+    const selectedIndex = presentOrder.findIndex((n) => n.id === selectedId);
+    presentAt(selectedIndex >= 0 ? selectedIndex : 0);
+  };
+  const stepPresentation = (delta: number) => {
+    const next = presentationStep(presentIndex, delta, presentOrder.length);
+    if (next >= 0) presentAt(next);
+  };
   return (
     <div
       data-app-mounted="true"
@@ -391,7 +420,7 @@ export function App() {
               deleteSelection={deleteSelection} duplicateSelection={duplicateSelection} exportAnimatedZip={exportAnimatedZip} groupSelection={groupSelection} ungroupSelection={ungroupSelection} exportTransparentZip={exportTransparentZip} readOnly={readOnly}
               runBatchGenerate={runBatchGenerate} runBatchVariants={runBatchVariants} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
               setShowBatchAlign={setShowBatchAlign} setShowBatchMore={setShowBatchMore} showBatchAlign={showBatchAlign} showBatchMore={showBatchMore} stackSelection={stackSelection} toggleFavorite={toggleFavorite}
-              toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} viewport={viewport}
+              toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} setCardStatus={setCardStatus} setGenSize={setGenSize} viewport={viewport}
             />
           </div>
 
@@ -402,6 +431,7 @@ export function App() {
           />
         </div>
 
+      <div className={presenting ? "hidden" : "contents"}>
       <TopBar
         activeBoard={activeBoard} activeBoardId={activeBoardId} autoBackup={autoBackup} boards={boards} boardsPresence={boardsPresence}
         closeMenus={closeMenus} closePanels={closePanels} codeTarget={codeTarget} detectDuplicates={detectDuplicates} duplicateBusy={duplicateBusy}
@@ -413,7 +443,7 @@ export function App() {
         offlineQueue={offlineQueue} openError={openError} openPngExport={openPngExport} pastRef={pastRef} perfNow={perfNow}
         readOnly={readOnly} readOnlyManual={readOnlyManual} redo={redo} runBatchGenerate={runBatchGenerate} selectedUiFrame={selectedUiFrame}
         setBoardId={setBoardId} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel} setGuideStep={setGuideStep}
-        setReadOnly={setReadOnly} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
+        setReadOnly={setReadOnly} onStartPresentation={startPresentation} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
         setShowExportMenu={setShowExportMenu} setShowExportMore={setShowExportMore} setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory}
         setShowLayers={setShowLayers} setShowSearch={setShowSearch} setShowStory={setShowStory} setShowTidyMenu={setShowTidyMenu} setShowTimeline={setShowTimeline}
         setShowTopMore={setShowTopMore} setTheme={setTheme} showAssets={showAssets} showBoards={showBoards} showExportMenu={showExportMenu}
@@ -464,7 +494,7 @@ export function App() {
           selectedIds={selectedIds} selectedNodes={selectedNodes} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel}
           setPreviewId={setPreviewId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setSelection={setSelection} setShowStory={setShowStory}
           setVariantInstruction={setVariantInstruction} setVariantNodeId={setVariantNodeId} showNotice={showNotice} tidyLayout={tidyLayout} toggleFavorite={toggleFavorite}
-          toggleLayerLock={toggleLayerLock} togglePin={togglePin} uploadSpotRef={uploadSpotRef}
+          toggleLayerLock={toggleLayerLock} togglePin={togglePin} setCardStatus={setCardStatus} uploadSpotRef={uploadSpotRef}
         />
         <GenerationQueue
           batchCancelRef={batchCancelRef} batchGen={batchGen} batchSkipRef={batchSkipRef} queueExpanded={queueExpanded} queueNow={queueNow}
@@ -505,6 +535,16 @@ export function App() {
           setTheme={setTheme} showGuide={showGuide} showMinimap={showMinimap} showNotice={showNotice} showSearch={showSearch}
           showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} canvasBg={canvasBg} setCanvasBg={setCanvasBg} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode}
         />
+      </div>
+      {presenting && (
+        <PresentationBar
+          index={presentIndex}
+          total={presentOrder.length}
+          title={presentOrder[presentIndex]?.title ?? ""}
+          onStep={stepPresentation}
+          onExit={() => setPresenting(false)}
+        />
+      )}
       </main>
 
       <FileInputs

@@ -5,6 +5,7 @@ import { clamp, hasCardImage } from "../../lib/core";
 import { referencePayloadFor, referenceNodeFor } from "../../lib/image-tools";
 import { KIND_META } from "../../lib/kind-meta";
 import { isFavorite, isPinned, isLayerLocked } from "../../lib/node-utils";
+import { cardStatusOf, nextCardStatus, type CardStatusKey } from "../../lib/card-status";
 import { ContextMenuItem } from "../ui";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -56,6 +57,7 @@ export function ContextMenu(props: {
   toggleFavorite: (targets: CanvasNode[]) => void;
   toggleLayerLock: (node: CanvasNode) => void;
   togglePin: (targets: CanvasNode[]) => void;
+  setCardStatus: (targets: CanvasNode[], status: CardStatusKey | "") => void;
   uploadSpotRef: RefObject<{ x: number; y: number; } | null>;
 }) {
   const {
@@ -65,7 +67,7 @@ export function ContextMenu(props: {
     nodeById, nodes, openImageEditor, openPngExport, pasteClipboard, pickImageFor,
     runBatchGenerate, selectedIds, selectedNodes, setConnectFromId, setContextMenu, setDataPanel,
     setPreviewId, setSelectedEdgeId, setSelectedId, setSelection, setShowStory, setVariantInstruction,
-    setVariantNodeId, showNotice, tidyLayout, toggleFavorite, toggleLayerLock, togglePin,
+    setVariantNodeId, showNotice, tidyLayout, toggleFavorite, toggleLayerLock, togglePin, setCardStatus,
     uploadSpotRef,
   } = props;
   return (
@@ -326,6 +328,16 @@ export function ContextMenu(props: {
                           />
                         </>
                       )}
+                      <ContextMenuItem
+                        label={`状态标记：${cardStatusOf(targetNode.data)?.label ?? "未标记"}（点按切换）`}
+                        onClick={() => {
+                          setCardStatus(
+                            multi ? selectedNodes : [targetNode],
+                            nextCardStatus(targetNode.data),
+                          );
+                          close();
+                        }}
+                      />
                       <ContextMenuItem
                         label={multi ? "删除所选卡片" : "删除这张卡"}
                         hint="Del"
