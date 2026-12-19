@@ -67,7 +67,7 @@ const RATCHETS = [
   ["client/src/lib/prompt-history.ts", 110],
   ["client/src/lib/selection-stats.ts", 80],
   ["client/src/lib/cutout.ts", 600],
-  ["client/src/lib/search-index.ts", 250],
+  ["client/src/lib/search-index.ts", 275], // v1.2.7 colour filter
   ["client/src/lib/canvas-groups.ts", 180],
   ["client/src/lib/generation-presets.ts", 140],
   ["client/src/lib/collections.ts", 130],
@@ -100,6 +100,19 @@ const RATCHETS = [
   ["client/src/lib/music-suggest.ts", 110],
   ["server/src/actions/bookmarks.ts", 140],
   ["server/src/actions/library.ts", 450],
+  // v1.2.7 splits + new pure modules stay split.
+  ["client/src/components/chrome/ShortcutPanel.tsx", 180],
+  ["client/src/components/chrome/TailOverlays.tsx", 190],
+  ["client/src/components/panels/GenerateStrength.tsx", 110],
+  ["client/src/components/panels/PngExportExtras.tsx", 140],
+  ["client/src/components/panels/PngExportDialog.tsx", 800],
+  ["client/src/components/panels/UiExportTab.tsx", 60],
+  ["client/src/lib/shortcuts.ts", 150],
+  ["client/src/lib/gen-strength.ts", 145],
+  ["client/src/lib/image-format.ts", 90],
+  ["client/src/lib/shot-numbering.ts", 90],
+  ["client/src/lib/ui-grid.ts", 120],
+  ["client/src/lib/ui-docs.ts", 100],
 ];
 const DIR_CAPS = [
   ["client/src/components/", 1450],

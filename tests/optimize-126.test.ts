@@ -42,10 +42,10 @@ describe("search type filter parsing", () => {
   });
   test("empty type value is ignored", () => {
     expect(parseSearchQuery("type: 小鹿")).toEqual({
-      include: ["小鹿"], tags: [], exclude: [], kinds: [],
+      include: ["小鹿"], tags: [], exclude: [], kinds: [], colors: [],
     });
     expect(parseSearchQuery("类型:")).toEqual({
-      include: [], tags: [], exclude: [], kinds: [],
+      include: [], tags: [], exclude: [], kinds: [], colors: [],
     });
   });
   test("combines with tags, exclude and quoted phrases", () => {
