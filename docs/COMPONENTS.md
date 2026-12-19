@@ -406,3 +406,37 @@ hooks 不再内联重复声明同一形状。
 - 护栏：新模块全部进 lint 棘轮，GenerateDialogs 660→470、
   MultiSelectBar 400→385、useGenerationQueue 290→220、
   BoardMenu 650→640。
+
+## 审查拆分：四大文件下 800（v1.3.3）
+
+- `panels/ImageEditor.tsx` 1389→769：状态/指针/画布合成/保存
+  逻辑拆 `hooks/useImageEditor.ts`（617 行，返回状态包，
+  组件只留对话框 JSX）；`CutoutSlider` 拆
+  `panels/CutoutSlider.tsx`，PNG 导出两处改直引新文件，
+  ImageEditor 保留 re-export 兼容。
+- `hooks/useExports.ts` 1041→596：文档类导出拆
+  `useExportDocs.ts`（315 行），UI 代码导出拆
+  `useExportCode.ts`（171 行），主 hook 只留 ZIP/PNG/导入/
+  自动备份并 spread 三段返回值；Props 类型导出为
+  `ExportsProps` 共用。
+- `hooks/useBoardActions.ts` 1015→67：拆
+  `useBoardMutations.ts`（385 行，含 centerWorld/
+  findFreeSpot/revealSpot 以断开与 layout 的环）、
+  `useBoardLayout.ts`（307 行）、`useBoardFocus.ts`
+  （309 行，重复检测+定位+首开适配）；Props 导出为
+  `BoardActionsProps`，子 hook 以 mutations/fitAll 显式传参。
+- `chrome/TopBar.tsx` 935→254：导出菜单拆
+  `TopBarExportMenu.tsx`（391 行）、更多菜单拆
+  `TopBarMoreMenu.tsx`（331 行），Props 导出为
+  `TopBarProps`，菜单组件收同一 props 包。
+- 新功能纯逻辑 `lib/card-critical.ts`（关键路径最长链+
+  里程碑状态），只在 `chrome/GanttBoard.tsx` 渲染，
+  不新增入口。
+- 包体积结论：SDK `buildClient` 无 splitting 选项，实测
+  动态 import 内联进单文件，懒加载不减包；本轮移除未用
+  依赖声明 recharts/zod，预算门不涨。下一轮拆分名单：
+  useCanvasPointer（958）、UiDesign（927）、
+  server shared（888）、lib core（873）、AssetPanels（815）、
+  LayersPanel（810）。
+- 护栏：新模块全部进 lint 棘轮；目录上限 components
+  1450→950、hooks 1100→980、lib 1400→900、server 950→910。

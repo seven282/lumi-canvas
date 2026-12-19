@@ -167,7 +167,7 @@ const RATCHETS = [
   ["client/src/components/panels/DataPanel.tsx", 685],
   ["client/src/components/chrome/ContextMenu.tsx", 505],
   ["client/src/components/chrome/MultiSelectBar.tsx", 385], // v1.3.2 batch groups split
-  ["client/src/components/chrome/TopBar.tsx", 940], // v1.3.1 TopBarViewMenu split
+  ["client/src/components/chrome/TopBar.tsx", 275], // v1.3.3 export/more menu split
   ["client/src/components/chrome/CanvasBanners.tsx", 165], // v1.3.1 card reminder banner
   ["client/src/hooks/useGenerationQueue.ts", 220], // v1.3.2 useBatchGeneration split
   ["client/src/hooks/useSelectionActions.ts", 325],
@@ -189,7 +189,7 @@ const RATCHETS = [
   ["client/src/lib/shot-duration.ts", 85],
   ["client/src/lib/voice-script.ts", 100],
   // v1.3.2 splits + domain modules stay split.
-  ["client/src/components/chrome/GanttBoard.tsx", 250],
+  ["client/src/components/chrome/GanttBoard.tsx", 285], // v1.3.3 critical path + milestones
   ["client/src/components/chrome/MultiSelectBatchGroups.tsx", 65],
   ["client/src/components/panels/BatchEditDialog.tsx", 230],
   ["client/src/components/panels/PromptTranslate.tsx", 115],
@@ -209,13 +209,31 @@ const RATCHETS = [
   ["server/src/project-templates.ts", 140],
   ["server/src/actions/library.ts", 360],
   ["client/src/hooks/useBatchGeneration.ts", 135],
+  // v1.3.3 review splits: the four largest files under 800 lines.
+  ["client/src/components/panels/ImageEditor.tsx", 800],
+  ["client/src/components/panels/CutoutSlider.tsx", 50],
+  ["client/src/components/chrome/TopBarExportMenu.tsx", 420],
+  ["client/src/components/chrome/TopBarMoreMenu.tsx", 360],
+  ["client/src/hooks/useExports.ts", 800],
+  ["client/src/hooks/useExportDocs.ts", 340],
+  ["client/src/hooks/useExportCode.ts", 200],
+  ["client/src/hooks/useBoardActions.ts", 90],
+  ["client/src/hooks/useBoardMutations.ts", 420],
+  ["client/src/hooks/useBoardLayout.ts", 340],
+  ["client/src/hooks/useBoardFocus.ts", 340],
+  ["client/src/hooks/useImageEditor.ts", 660],
+  ["client/src/lib/card-critical.ts", 170],
 ];
+// v1.3.3: caps tightened to just above today's largest file per
+// directory (UiDesign 927 / useCanvasPointer 958 / core 873 /
+// shared 888) so nothing regrows toward the old ceilings; the
+// remaining >800 files are next round's split list.
 const DIR_CAPS = [
-  ["client/src/components/", 1450],
-  ["client/src/hooks/", 1100],
-  ["client/src/lib/", 1400],
+  ["client/src/components/", 950],
+  ["client/src/hooks/", 980],
+  ["client/src/lib/", 900],
   ["server/src/actions/", 700],
-  ["server/src/", 950],
+  ["server/src/", 910],
 ];
 
 for (const file of srcFiles) {

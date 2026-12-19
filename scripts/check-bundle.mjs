@@ -9,7 +9,14 @@
 // 1.47MB -> 1.49MB, measured 1.476MB after ten more features;
 // same deferral, revisit splitting when a feature round is
 // mostly deletions. v1.3.2: budget 1.49MB -> 1.53MB, measured
-// 1.510MB after ten more features; same deferral. Skips (with a
+// 1.510MB after ten more features; same deferral. v1.3.3 review
+// round: measured that the SDK buildClient has no code-splitting
+// option and Bun inlines dynamic import() into the single bundle,
+// so lazy-loading dialogs/editors cannot shrink first paint —
+// that deferral is now a platform fact, not a choice. Real weight
+// removed instead: unused recharts/zod declarations dropped.
+// JS measured 1.514MB after critical-path/milestone UI; budget
+// held at 1.53MB rather than raised. Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
 import { existsSync, readdirSync, statSync } from "node:fs";
