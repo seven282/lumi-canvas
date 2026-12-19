@@ -290,6 +290,11 @@ const RATCHETS = [
   ["client/src/components/panels/SubjectPanel.tsx", 150],
   ["client/src/hooks/useAtMention.ts", 85],
   ["server/src/actions/subject-assets.ts", 190],
+  // v1.4.5 video batch splits + new modules stay split.
+  ["client/src/lib/video-batch.ts", 160],
+  ["client/src/lib/subtitle-align.ts", 90],
+  ["client/src/components/panels/TextToFilmDialog.tsx", 125],
+  ["client/src/components/panels/TimelineShotControls.tsx", 190],
   ["server/src/shared-style.ts", 55],
 ];
 // v1.4.0: the review split list is done again at the tighter cap —

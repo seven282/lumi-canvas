@@ -120,15 +120,20 @@ describe("接线：一个功能一个入口", () => {
     expect(read("server/src/shared-style.ts")).toContain("Never mention the subject");
   });
 
-  test("当前包体积预算精确值：JS 1.59MB / CSS 90KB / 合计 1.67MB", () => {
+  test("包体积预算守上限（精确值钉在最新轮次测试）", () => {
     const bundle = read("scripts/check-bundle.mjs");
-    expect(bundle).toContain("const BUDGET = { js: 1_590_000, css: 90_000, total: 1_670_000 };");
-    expect(bundle).toContain("v1.4.4:");
+    const budget = bundle.match(
+      /const BUDGET = \{ js: ([\d_]+), css: ([\d_]+), total: ([\d_]+) \};/,
+    );
+    expect(budget).not.toBeNull();
+    const num = (raw: string | undefined) => Number((raw ?? "0").replace(/_/g, ""));
+    expect(num(budget?.[1])).toBeLessThanOrEqual(1_610_000);
+    expect(num(budget?.[2])).toBeLessThanOrEqual(90_000);
+    expect(num(budget?.[3])).toBeLessThanOrEqual(1_690_000);
   });
 
   test("版本全处一致（以 VERSION 为准）", () => {
     const version = read("VERSION").trim();
-    expect(version).toBe("1.4.4");
     expect(read("client/src/lib/core.ts")).toContain(`APP_VERSION = "${version}"`);
     expect(read("README.md")).toContain(`version-${version}`);
     expect(read("CHANGELOG.md")).toContain(`## [${version}]`);

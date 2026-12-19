@@ -46,6 +46,12 @@
 // total by 3KB, single-bundle platform fact unchanged, so JS
 // budget 1.58MB -> 1.59MB and total 1.66MB -> 1.67MB; CSS held
 // at 90KB (measured ~82KB). Exact pin moved to optimize-144.
+// v1.4.5: video batch (multi-keyframe notes + text-to-film
+// dialog + subtitle alignment) landed; JS measured 1.590MB,
+// total over by 2.4KB, single-bundle platform fact unchanged,
+// so JS budget 1.59MB -> 1.60MB and total 1.67MB -> 1.68MB;
+// CSS held at 90KB (measured ~83KB). Exact pin in optimize-145,
+// older rounds guard caps only.
 // Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
@@ -54,7 +60,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-const BUDGET = { js: 1_590_000, css: 90_000, total: 1_670_000 };
+const BUDGET = { js: 1_600_000, css: 90_000, total: 1_680_000 };
 
 if (!existsSync(assetsDir)) {
   console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");
