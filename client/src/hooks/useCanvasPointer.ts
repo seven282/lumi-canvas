@@ -6,7 +6,8 @@ import { preferredGap, recordGapUse } from "../lib/prefs";
 import { prefersReducedMotion } from "../lib/motion";
 import { isLayerLocked, frameMembers } from "../lib/node-utils";
 import { measureTextHeight, textStyleOf } from "../lib/text-style";
-import { type CanvasNode, type Viewport } from "../lib/types";
+import { expandSelectionToGroups, groupIdOf, type LockedGuide } from "../lib/canvas-groups";
+import { EMPTY_SNAP_GUIDES, type CanvasNode, type SnapGuides, type Viewport } from "../lib/types";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useRef, useCallback, useEffect, type PointerEvent as ReactPointerEvent, type RefObject, type Dispatch, type SetStateAction } from "react";
 
@@ -21,6 +22,7 @@ export function useCanvasPointer(props: {
   connectFromId: number | null;
   createEdge: UseMutationResult<{ id: number; }, Error, { boardId: number; fromId: number; toId: number; label?: string | undefined; }, unknown>;
   handToolRef: RefObject<boolean>;
+  lockedGuides: LockedGuide[];
   nodeById: Map<number, CanvasNode>;
   nodes: CanvasNode[];
   overrides: Record<number, { x: number; y: number; w: number; h: number; }>;
@@ -38,7 +40,7 @@ export function useCanvasPointer(props: {
   setSelectedId: (id: number | null) => void;
   setSelectedIdState: Dispatch<SetStateAction<number | null>>;
   setSelection: (ids: number[], primary?: number | null | undefined) => void;
-  setSnapGuides: Dispatch<SetStateAction<{ x: number | null; y: number | null; labelX: string | null; labelY: string | null; atX: number; atY: number; measures: { x1: number; y1: number; x2: number; y2: number; label: string; vertical: boolean; }[]; }>>;
+  setSnapGuides: Dispatch<SetStateAction<SnapGuides>>;
   setTextToolArmed: Dispatch<SetStateAction<boolean>>;
   setViewport: Dispatch<SetStateAction<Viewport>>;
   showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
@@ -51,7 +53,7 @@ export function useCanvasPointer(props: {
 }) {
   const {
     activeBoardId, addNode, animateViewport, batchUpdateNodes, cancelViewportAnim, canvasRef,
-    closeMenus, connectFromId, createEdge, handToolRef, nodeById, nodes,
+    closeMenus, connectFromId, createEdge, handToolRef, lockedGuides, nodeById, nodes,
     overrides, readOnly, selectedIds, setConnectFromId, setContextMenu, setDraggingId,
     setLayoutAnimating, setMarquee, setOverrides, setPanning, setPointerWorld, setSelectedEdgeId,
     setSelectedId, setSelectedIdState, setSelection, setSnapGuides, setTextToolArmed, setViewport,
@@ -463,7 +465,12 @@ export function useCanvasPointer(props: {
       }
       setSelection([...selectedIds, node.id], node.id);
     } else if (!selectedIds.includes(node.id)) {
-      setSelectedId(node.id);
+      // 编组： clicking one member selects the whole group.
+      if (groupIdOf(node)) {
+        setSelection(expandSelectionToGroups(nodes, [node.id]), node.id);
+      } else {
+        setSelectedId(node.id);
+      }
     } else {
       setSelectedIdState(node.id);
     }
@@ -489,7 +496,7 @@ export function useCanvasPointer(props: {
       selectedIds.includes(node.id) || e.shiftKey || e.metaKey || e.ctrlKey
         ? [...new Set([...selectedIds, node.id])]
         : [node.id];
-    const dragIdSet = new Set(baseIds);
+    const dragIdSet = new Set(expandSelectionToGroups(nodes, baseIds));
     for (const id of baseIds) {
       const n = nodeById.get(id);
       if (n?.kind === "frame") {
@@ -647,6 +654,19 @@ export function useCanvasPointer(props: {
         best.y = { adjust, guide, label, bias };
       }
     };
+    // Locked reference guides （参考线锁定） snap with priority
+    // (bias < 1 wins near-ties against card alignment).
+    for (const guide of lockedGuides) {
+      if (guide.axis === "x") {
+        for (const anchor of anchorsX) {
+          considerX(guide.pos - anchor, guide.pos, "锁定参考线", 0.5);
+        }
+      } else {
+        for (const anchor of anchorsY) {
+          considerY(guide.pos - anchor, guide.pos, "锁定参考线", 0.5);
+        }
+      }
+    }
     for (const o of nodes) {
       if (dragSet.has(o.id)) continue;
       for (const cand of [o.x, o.x + o.w / 2, o.x + o.w]) {
@@ -883,7 +903,7 @@ export function useCanvasPointer(props: {
     if (!drag || drag.pointerId !== e.pointerId) return;
     dragRef.current = null;
     setPanning(false);
-    setSnapGuides({ x: null, y: null, labelX: null, labelY: null, atX: 0, atY: 0, measures: [] });
+    setSnapGuides(EMPTY_SNAP_GUIDES);
     if (drag.type === "marquee") {
       setMarquee(null);
       if (!drag.moved && !drag.additive) {

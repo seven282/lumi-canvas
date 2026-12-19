@@ -1,0 +1,111 @@
+// Generation seed reuse + parameter presets （种子复用 / 参数
+// 预设保存， v1.2.3). The hosted image model takes no seed
+// parameter, so the seed is recorded on the card (data.genSeed),
+// written into the composed prompt, and remembered per device —
+// reusing the same seed with the same instruction and reference
+// is the closest reproducible recipe this pipeline offers, and
+// the recipe travels with prompt-pack / ComfyUI exports where a
+// real seed field exists. Presets bundle instruction +
+// orientation + seed + reference toggle under a name, saved on
+// this device (prefs.ts).
+
+export type GenOrientation = "portrait" | "square" | "landscape";
+
+export interface GenPreset {
+  name: string;
+  instruction: string;
+  orientation: GenOrientation;
+  seed: string;
+  useReference: boolean;
+}
+
+export const GEN_PRESETS_CAP = 12;
+
+/** Normalise a typed seed: digits only, up to 10 of them (the
+ *  ComfyUI seed range), empty stays empty (= no seed). */
+export function normalizeSeed(raw: string | undefined): string {
+  const digits = (raw ?? "").replace(/\D/g, "").slice(0, 10);
+  if (!digits) return "";
+  return String(Number(digits) % 2_147_483_648);
+}
+
+/** A fresh random seed (caller may pass a fixed source in tests). */
+export function randomSeed(rand: () => number = Math.random): string {
+  return String(Math.floor(rand() * 2_147_483_647));
+}
+
+/** The prompt suffix that carries the seed into generation and
+ *  exports; empty when no seed is set. */
+export function seedPromptSuffix(seed: string | undefined): string {
+  const s = normalizeSeed(seed);
+  return s ? `, seed: ${s}` : "";
+}
+
+/** Default preset name from its contents, so saving is one tap. */
+export function presetNameOf(preset: Omit<GenPreset, "name">): string {
+  const head = preset.instruction.trim().slice(0, 10);
+  const orient =
+    preset.orientation === "landscape"
+      ? "横版"
+      : preset.orientation === "square"
+        ? "方形"
+        : "竖版";
+  const seed = normalizeSeed(preset.seed);
+  return [head || "生成预设", orient, seed ? `种子 ${seed}` : ""]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Insert/replace a preset by name, most recent first, capped. */
+export function upsertGenPreset(
+  list: GenPreset[],
+  preset: GenPreset,
+): GenPreset[] {
+  const name = preset.name.trim().slice(0, 40) || presetNameOf(preset);
+  const entry: GenPreset = {
+    name,
+    instruction: preset.instruction.trim().slice(0, 200),
+    orientation: preset.orientation,
+    seed: normalizeSeed(preset.seed),
+    useReference: preset.useReference,
+  };
+  return [entry, ...list.filter((p) => p.name !== name)].slice(
+    0,
+    GEN_PRESETS_CAP,
+  );
+}
+
+export function removeGenPreset(
+  list: GenPreset[],
+  name: string,
+): GenPreset[] {
+  return list.filter((p) => p.name !== name);
+}
+
+export function parseGenPresets(raw: string | null): GenPreset[] {
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (p): p is GenPreset =>
+          typeof p === "object" &&
+          p != null &&
+          typeof (p as GenPreset).name === "string" &&
+          (p as GenPreset).name.trim().length > 0,
+      )
+      .map((p) => ({
+        name: p.name.trim().slice(0, 40),
+        instruction: String(p.instruction ?? "").slice(0, 200),
+        orientation: (p.orientation === "landscape" ||
+        p.orientation === "square"
+          ? p.orientation
+          : "portrait") as GenOrientation,
+        seed: normalizeSeed(String(p.seed ?? "")),
+        useReference: p.useReference !== false,
+      }))
+      .slice(0, GEN_PRESETS_CAP);
+  } catch {
+    return [];
+  }
+}

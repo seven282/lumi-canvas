@@ -1,6 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { GeneratePanel, AiChatComposer } from "../components/panels/AiPanels";
+import { GeneratePanel } from "../components/panels/AiPanels";
+import { AiChatComposer } from "../components/panels/AiChatComposer";
 import { Inspector } from "../components/panels/Inspector";
 import { referenceNodeFor, referencePayloadFor } from "../lib/image-tools";
 import { frameMembers } from "../lib/node-utils";
@@ -16,7 +17,7 @@ export function useRightPanelRenderers(props: {
   edges: CanvasEdge[];
   exportVideoPack: (shot: CanvasNode) => Promise<void>;
   flushInspector: () => Promise<boolean>;
-  generateFromCard: UseMutationResult<{ node: CanvasNode; generationId: number; referenceUsed: boolean; }, Error, { sourceNodeId: number; instruction?: string | undefined; orientation?: "square" | "landscape" | "portrait" | undefined; reference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; titleOverride?: string | undefined; }, void>;
+  generateFromCard: UseMutationResult<{ node: CanvasNode; generationId: number; referenceUsed: boolean; }, Error, { sourceNodeId: number; instruction?: string | undefined; orientation?: "square" | "landscape" | "portrait" | undefined; reference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; titleOverride?: string | undefined; seed?: string | undefined; }, void>;
   generatePresence: { mounted: boolean; leaving: boolean; };
   generatingId: number | null;
   inspectorFocus: { nodeId: number; section: "frames" | "anim"; nonce: number; } | null;
@@ -134,12 +135,13 @@ export function useRightPanelRenderers(props: {
         invalidate={invalidateBoard}
         showNotice={showNotice}
         referenceNode={referenceNodeFor(node, nodes, edges)}
-        onGenerateFromCard={(instruction, orientation, useReference) => {
+        onGenerateFromCard={(instruction, orientation, useReference, seed) => {
           void (async () => {
             generateFromCard.mutate({
               sourceNodeId: node.id,
               instruction,
               orientation,
+              seed: seed || undefined,
               reference: useReference
                 ? await referencePayloadFor(referenceNodeFor(node, nodes, edges))
                 : undefined,

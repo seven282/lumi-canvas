@@ -4,6 +4,7 @@ import { type BoardStateSnapshot, nodeToFull } from "../lib/app-shared";
 import { hasCardImage, withoutCardLock } from "../lib/core";
 import { KIND_META } from "../lib/kind-meta";
 import { isFavorite, isPinned, isHidden } from "../lib/node-utils";
+import { groupPatches, ungroupPatches } from "../lib/canvas-groups";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useMemo, useCallback, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -17,6 +18,7 @@ export function useSelectionActions(props: {
   deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
   edges: CanvasEdge[];
   nodeById: Map<number, CanvasNode>;
+  nodes: CanvasNode[];
   pasteCountRef: RefObject<number>;
   selectedId: number | null;
   selectedIds: number[];
@@ -31,7 +33,7 @@ export function useSelectionActions(props: {
 }) {
   const {
     activeBoardId, batchBarRef, clipboardRef, cloneNodes, deleteNode, deleteNodes,
-    edges, nodeById, pasteCountRef, selectedId, selectedIds, setActiveLayerId,
+    edges, nodeById, nodes, pasteCountRef, selectedId, selectedIds, setActiveLayerId,
     setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore, showNotice,
     updateNode,
   } = props;
@@ -210,5 +212,27 @@ export function useSelectionActions(props: {
     [updateNode, selectedId, setSelectedId, showNotice],
   );
 
-  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleLock, toggleHidden };
+  /** 编组： one shared groupId — clicking any member later selects
+   *  and drags the whole group (canvas-groups.ts). */
+  const groupSelection = useCallback(
+    (targets: CanvasNode[]) => {
+      const patches = groupPatches(nodes, targets);
+      if (patches.length === 0) return;
+      for (const patch of patches) updateNode.mutate(patch);
+      showNotice(`已编组 ${patches.length} 张卡，点任意一张整组选中、一起拖动`);
+    },
+    [nodes, updateNode, showNotice],
+  );
+
+  const ungroupSelection = useCallback(
+    (targets: CanvasNode[]) => {
+      const patches = ungroupPatches(nodes, targets);
+      if (patches.length === 0) return;
+      for (const patch of patches) updateNode.mutate(patch);
+      showNotice(`已解组 ${patches.length} 张卡`);
+    },
+    [nodes, updateNode, showNotice],
+  );
+
+  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection };
 }

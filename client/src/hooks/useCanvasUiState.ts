@@ -5,8 +5,9 @@ import { type ToastNotice } from "../components/ui";
 import { type ContextMenuState, type BoardStateSnapshot, type BatchGenState } from "../lib/app-shared";
 import { clamp } from "../lib/core";
 import { prefersReducedMotion } from "../lib/motion";
-import { readSavedBoardId, readSavedInspectorWidth, INSPECTOR_MIN_W, INSPECTOR_MAX_W, writeSavedInspectorWidth } from "../lib/prefs";
-import { type Viewport, type Kind, type CanvasNode } from "../lib/types";
+import { readLockedGuides, readSavedBoardId, readSavedInspectorWidth, INSPECTOR_MIN_W, INSPECTOR_MAX_W, writeLockedGuides, writeSavedInspectorWidth } from "../lib/prefs";
+import { guidesFromRect, mergeGuides, type LockedGuide } from "../lib/canvas-groups";
+import { EMPTY_SNAP_GUIDES, type BatchDialogMode, type SnapGuides, type Viewport, type Kind, type CanvasNode } from "../lib/types";
 import { useQueryClient, useIsMutating } from "@tanstack/react-query";
 import { useState, useCallback, useRef, useEffect } from "react";
 
@@ -79,12 +80,13 @@ export function useCanvasUiState() {
   const [marquee, setMarquee] = useState<{
     x1: number; y1: number; x2: number; y2: number;
   } | null>(null);
-  const [snapGuides, setSnapGuides] = useState<{
-    x: number | null; y: number | null;
-    labelX: string | null; labelY: string | null;
-    atX: number; atY: number;
-    measures: { x1: number; y1: number; x2: number; y2: number; label: string; vertical: boolean }[];
-  }>({ x: null, y: null, labelX: null, labelY: null, atX: 0, atY: 0, measures: [] });
+  const [snapGuides, setSnapGuides] = useState<SnapGuides>(EMPTY_SNAP_GUIDES);
+  // Locked reference guides （参考线锁定）: pinned lines for this
+  // board, restored from this device when the board changes.
+  const [lockedGuides, setLockedGuides] = useState<LockedGuide[]>([]);
+  useEffect(() => {
+    setLockedGuides(readLockedGuides(boardId));
+  }, [boardId]);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [previewId, setPreviewId] = useState<number | null>(null);
   const [showHistory, setShowHistory] = useState(false);
@@ -265,7 +267,7 @@ export function useCanvasUiState() {
   const [showStory, setShowStory] = useState(false);
   const [variantNodeId, setVariantNodeId] = useState<number | null>(null);
   const [angleNodeId, setAngleNodeId] = useState<number | null>(null);
-  const [batchDialog, setBatchDialog] = useState<"rename" | "tags" | null>(null);
+  const [batchDialog, setBatchDialog] = useState<BatchDialogMode | null>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [variantInstruction, setVariantInstruction] = useState("");
   const [imageEditId, setImageEditId] = useState<number | null>(null);
@@ -469,5 +471,24 @@ export function useCanvasUiState() {
     [showNotice],
   );
 
-  return { queryClient, mutating, boardId, setBoardId, viewport, setViewport, selectedId, setSelectedIdState, selectedIds, setSelectedId, setSelection, selectedEdgeId, setSelectedEdgeId, openPanel, setOpenPanel, inspectorWidth, setInspectorWidth, registerInspectorFlush, flushInspector, highlightId, setHighlightId, spaceDown, setSpaceDown, spaceDownRef, handTool, handToolRef, setHandTool, panning, setPanning, marquee, setMarquee, snapGuides, setSnapGuides, contextMenu, setContextMenu, previewId, setPreviewId, showHistory, setShowHistory, edgeLabelDraft, setEdgeLabelDraft, historyBusy, setHistoryBusy, setHistoryVersion, clipboardRef, pasteCountRef, connectFromId, setConnectFromId, textToolArmed, setTextToolArmed, editingTextId, setEditingTextId, notice, noticeLeaving, freshNodeId, setFreshNodeId, freshEdgeId, setFreshEdgeId, draggingId, setDraggingId, layoutAnimating, setLayoutAnimating, staggerBoardId, setStaggerBoardId, showAssets, setShowAssets, assetsTab, setAssetsTab, cardSearchNav, setCardSearchNav, showLayers, setShowLayers, activeLayerId, setActiveLayerId, showTimeline, setShowTimeline, timelinePreview, setTimelinePreview, showMinimap, setShowMinimap, toggleMinimap, theme, setTheme, edgeInsertId, setEdgeInsertId, showTopMore, setShowTopMore, showMoreTools, setShowMoreTools, showShapeMenu, setShowShapeMenu, showBatchMore, setShowBatchMore, showBatchAlign, setShowBatchAlign, batchBarRef, showHelp, setShowHelp, showGuide, setShowGuide, guideStep, setGuideStep, showSearch, setShowSearch, recentCards, setRecentCards, pendingFocusRef, finishGuide, showBoards, setShowBoards, showExportMenu, setShowExportMenu, showExportMore, setShowExportMore, exportBusy, setExportBusy, showTidyMenu, setShowTidyMenu, readOnlyManual, setReadOnly, showBookmarks, setShowBookmarks, closeMenus, closePanels, isOnline, generatingId, setGeneratingId, showStory, setShowStory, variantNodeId, setVariantNodeId, angleNodeId, setAngleNodeId, batchDialog, setBatchDialog, showShortcuts, setShowShortcuts, variantInstruction, setVariantInstruction, imageEditId, setImageEditId, imageEditTab, pngExportId, setPngExportId, pngExportMode, showAiChat, setShowAiChat, inspectorFocus, setInspectorFocus, openImageEditor, openPngExport, dataPanel, setDataPanel, showTemplates, setShowTemplates, uiEditorId, setUiEditorId, prototypeStartId, setPrototypeStartId, showUiGenerate, setShowUiGenerate, batchGen, setBatchGen, batchCancelRef, batchSkipRef, queueExpanded, setQueueExpanded, queueNow, setQueueNow, autoBackup, saveAutoBackup, duplicateGroups, setDuplicateGroups, duplicateBusy, setDuplicateBusy, duplicateKeeper, setDuplicateKeeper, duplicateMerging, setDuplicateMerging, smoothMode, toggleSmoothMode, boardOpenMs, setBoardOpenMs, boardOpenStartRef, perfHintBoardRef, canvasSize, overrides, setOverrides, pointerWorld, setPointerWorld, canvasRef, fileInputRef, audioInputRef, lottieInputRef, lottieTargetRef, audioTargetRef, importInputRef, batchInputRef, folderInputRef, importingRef, uploadTargetRef, uploadSpotRef, fittedBoardsRef, dismissNotice, showNotice, showError };
+
+  /** Pin a card's edges as locked reference guides （参考线锁定）. */
+  const lockGuidesFor = useCallback(
+    (node: CanvasNode) => {
+      setLockedGuides((prev) => {
+        const next = mergeGuides(prev, guidesFromRect(node));
+        writeLockedGuides(boardId, next);
+        return next;
+      });
+      showNotice("已锁定参考线：拖卡片会吸附到这张卡的四边，右键空白可清除");
+    },
+    [boardId, showNotice],
+  );
+  const clearLockedGuides = useCallback(() => {
+    setLockedGuides([]);
+    writeLockedGuides(boardId, []);
+    showNotice("已清除全部锁定参考线");
+  }, [boardId, showNotice]);
+
+  return { queryClient, mutating, boardId, setBoardId, viewport, setViewport, selectedId, setSelectedIdState, selectedIds, setSelectedId, setSelection, selectedEdgeId, setSelectedEdgeId, openPanel, setOpenPanel, inspectorWidth, setInspectorWidth, registerInspectorFlush, flushInspector, highlightId, setHighlightId, spaceDown, setSpaceDown, spaceDownRef, handTool, handToolRef, setHandTool, panning, setPanning, marquee, setMarquee, snapGuides, setSnapGuides, lockedGuides, lockGuidesFor, clearLockedGuides, contextMenu, setContextMenu, previewId, setPreviewId, showHistory, setShowHistory, edgeLabelDraft, setEdgeLabelDraft, historyBusy, setHistoryBusy, setHistoryVersion, clipboardRef, pasteCountRef, connectFromId, setConnectFromId, textToolArmed, setTextToolArmed, editingTextId, setEditingTextId, notice, noticeLeaving, freshNodeId, setFreshNodeId, freshEdgeId, setFreshEdgeId, draggingId, setDraggingId, layoutAnimating, setLayoutAnimating, staggerBoardId, setStaggerBoardId, showAssets, setShowAssets, assetsTab, setAssetsTab, cardSearchNav, setCardSearchNav, showLayers, setShowLayers, activeLayerId, setActiveLayerId, showTimeline, setShowTimeline, timelinePreview, setTimelinePreview, showMinimap, setShowMinimap, toggleMinimap, theme, setTheme, edgeInsertId, setEdgeInsertId, showTopMore, setShowTopMore, showMoreTools, setShowMoreTools, showShapeMenu, setShowShapeMenu, showBatchMore, setShowBatchMore, showBatchAlign, setShowBatchAlign, batchBarRef, showHelp, setShowHelp, showGuide, setShowGuide, guideStep, setGuideStep, showSearch, setShowSearch, recentCards, setRecentCards, pendingFocusRef, finishGuide, showBoards, setShowBoards, showExportMenu, setShowExportMenu, showExportMore, setShowExportMore, exportBusy, setExportBusy, showTidyMenu, setShowTidyMenu, readOnlyManual, setReadOnly, showBookmarks, setShowBookmarks, closeMenus, closePanels, isOnline, generatingId, setGeneratingId, showStory, setShowStory, variantNodeId, setVariantNodeId, angleNodeId, setAngleNodeId, batchDialog, setBatchDialog, showShortcuts, setShowShortcuts, variantInstruction, setVariantInstruction, imageEditId, setImageEditId, imageEditTab, pngExportId, setPngExportId, pngExportMode, showAiChat, setShowAiChat, inspectorFocus, setInspectorFocus, openImageEditor, openPngExport, dataPanel, setDataPanel, showTemplates, setShowTemplates, uiEditorId, setUiEditorId, prototypeStartId, setPrototypeStartId, showUiGenerate, setShowUiGenerate, batchGen, setBatchGen, batchCancelRef, batchSkipRef, queueExpanded, setQueueExpanded, queueNow, setQueueNow, autoBackup, saveAutoBackup, duplicateGroups, setDuplicateGroups, duplicateBusy, setDuplicateBusy, duplicateKeeper, setDuplicateKeeper, duplicateMerging, setDuplicateMerging, smoothMode, toggleSmoothMode, boardOpenMs, setBoardOpenMs, boardOpenStartRef, perfHintBoardRef, canvasSize, overrides, setOverrides, pointerWorld, setPointerWorld, canvasRef, fileInputRef, audioInputRef, lottieInputRef, lottieTargetRef, audioTargetRef, importInputRef, batchInputRef, folderInputRef, importingRef, uploadTargetRef, uploadSpotRef, fittedBoardsRef, dismissNotice, showNotice, showError };
 }
