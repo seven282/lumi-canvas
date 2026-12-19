@@ -1,0 +1,103 @@
+# API 文档（自动生成）
+
+> 本文件由 `bun scripts/gen-api-docs.mjs` 从
+> `server/src/actions/*.ts` 的 defineAction 描述生成，不要手改。
+> 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
+> 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
+
+共 60 个 action，按域拆分：
+
+## 项目与版本（`server/src/actions/boards.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `getWorkspace` | 列出所有项目画布；还没有项目时自动建一个空项目。 |
+| `createBoard` | 新建一个项目画布。 |
+| `renameBoard` | 给项目画布改名。 |
+| `deleteBoard` | 删除一个项目画布；整项目先进回收站，可恢复，彻底删除才清图片。 |
+| `getBoard` | 读取一个画布的全部卡片与连线。 |
+| `replaceBoardState` | 把画布恢复成一份完整状态（撤销/重做用，保留卡片 id 与图片）。 |
+| `listSnapshots` | 列出一个项目的版本快照（自动/手动），新到旧。 |
+| `getSnapshotPreview` | 读取某个版本快照的预览（卡片清单、缩略图、内容哈希），用于恢复前与当前画布或另一版本对比，不改变画布。 |
+| `createSnapshot` | 给当前画布存一个版本快照；自动快照会去重并按间隔节流。 |
+| `restoreSnapshot` | 把画布恢复到某个版本快照；恢复前会自动备份当前状态。 |
+| `deleteSnapshot` | 删除一个版本快照。 |
+| `importBoard` | 导入导出的项目 JSON，新建一个项目画布并恢复卡片与连线（图片不随 JSON 导入，需按资产包重新上传）。 |
+
+## 卡片与连线（`server/src/actions/nodes.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `createNode` | 在画布上新建一张卡片（文字/图形/音频/主体/UI 设计/人物/参考图/提示词/镜头/便签/IP-Adapter/InstantID）。 |
+| `updateNode` | 更新卡片的位置、大小、标题、颜色或字段内容。 |
+| `duplicateNode` | 复制一张卡片（图片引用同一份，不重复占空间）。 |
+| `deleteNode` | 删除一张卡片和它身上的连线；卡片先进回收站，可恢复。 |
+| `createEdge` | 在两张卡片之间连一条线（例如人物 → 镜头）。 |
+| `deleteEdge` | 删除一条连线。 |
+| `updateEdgeLabel` | 修改一条连线的标签文字（说明引用关系）。 |
+| `batchUpdateNodes` | 批量更新多张卡片的位置/大小/层级/字段（框选拖动、对齐、图层排序、时间线调序）。 |
+| `deleteNodes` | 批量删除多张卡片和它们身上的连线；先进回收站，可恢复。 |
+| `cloneNodes` | 把一组卡片（含组内连线和图片引用）复制到画布上，带偏移落位（复制粘贴/批量复制）。 |
+
+## 图片与媒体（`server/src/actions/media.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `uploadImage` | 把用户上传的图片存为卡片的参考图。 |
+| `uploadAudio` | 把用户上传的音频存到音频卡上（配音/音效/配乐），带时长与波形峰值。 |
+| `uploadLottie` | 把用户上传的 Lottie JSON 动画存到 Lottie 卡上，校验格式并记录帧率/时长/图层数。 |
+| `clearImage` | 移除卡片上的参考图（不删其他卡片共用的图片）。 |
+
+## AI 生成（`server/src/actions/generation.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `generateImage` | 按提示词 AI 生成一张人物参考图，存到卡片上。 |
+| `generateFromCard` | 从人物/镜头/参考图/提示词卡直接 AI 生成一张新图，结果自动落回画布成新卡并记入生成历史。 |
+| `listGenerations` | 列出一张卡的 AI 生成历史（新到旧），可对比挑选。 |
+| `placeGeneration` | 把生成历史里的一张图重新放回画布成卡片。 |
+| `applyGeneration` | 把生成历史里的一张图设为某张卡的参考图。 |
+| `deleteGeneration` | 删除一条生成历史记录（画布上的卡片不受影响）。 |
+| `generateVariant` | 同一张卡多版本生成：只生成一张候选图记入生成历史，不落卡，供九宫格挑选后再放回画布或设为参考图。 |
+
+## 素材库与模板（`server/src/actions/library.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `listTemplates` | 列出保存的卡片模板，可跨项目复用。 |
+| `saveTemplate` | 把一张卡存为模板，之后在任何项目里一键复用（含图片引用）。 |
+| `applyTemplate` | 把卡片模板放到当前画布上成一张新卡。 |
+| `deleteTemplate` | 删除一个卡片模板（已放上画布的卡不受影响）。 |
+| `createBoardFromTemplate` | 用项目模板新建项目：短剧项目 / IP 表情包 / 人物 IP，预置卡片结构与连线。 |
+| `listLibrary` | 跨项目资产库：列出所有项目里的人物/参考图/提示词/镜头等资产，可按分类和关键词找，拖入或放入当前画布复用。 |
+| `insertFromLibrary` | 把资产库里的一张卡复制到当前画布（图片引用同一份），原项目里的卡不受影响。 |
+| `listBookmarks` | 列出这个项目保存的书签视角（常用区域一键跳回）。 |
+| `createBookmark` | 把当前画布视角存为书签，之后一键跳回这块区域。 |
+| `deleteBookmark` | 删除一个书签视角。 |
+
+## AI 助手（`server/src/actions/ai.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `aiAssist` | AI 助手进画布：选中卡片改提示词、想台词、拆镜头或直接提问，结果返回草稿供用户写回卡片。 |
+| `createProjectFromStory` | 一句话建项目：输入剧情梗概，AI 自动生成人物卡和分镜镜头卡并排好、连好线，新建一个项目。 |
+| `expandPrompt` | 把人物卡的中文设定扩写成可直接用于视频/图像生成的英文提示词与负面提示词，返回草稿供用户修改。 |
+| `generateUiDesign` | AI 一句话生成 UI 界面设计稿（默认 iOS 规范 + 去 AI 味：大标题/语义色/安全区/标签栏/字阶，禁紫蓝渐变、emoji 图标、三等分功能卡和虚荣指标，参考 Apple 健康/微信/支付宝/Linear 的真实布局；手机/平板/桌面尺寸、主题令牌），返回 design JSON 供客户端落成 UI 设计卡。 |
+| `reviseUiDesign` | AI 改稿：按一句话要求修改选中 UI 设计卡的界面（保留未提及部分），返回新 design JSON 供客户端写回卡片。 |
+| `critiqueUiDesign` | AI 品评 UI 设计卡：按 iOS HIG（层级/安全区/字阶/对比度/点击区）+ 去 AI 味（紫蓝配色/emoji 图标/三等分卡/虚荣指标/徽章堆砌）给出 3-6 条可执行建议（不直接改稿）。 |
+| `sendToChat` | 画布「与 AI 对话」输入框发送：选中的图片作为引用和用户的话一起发到主对话，Muse 在对话里收到卡片名和原图位置直接改图，改好的新图放回画布新卡；没引用图片时就是一句普通对话。 |
+
+## 回收站、运行状态与健康检查（`server/src/actions/ops.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `listTrash` | 列出回收站里的已删除卡片与项目，新到旧，可恢复或彻底删除。 |
+| `restoreTrash` | 从回收站恢复卡片或整个项目：图片与连线一起回来，卡片回到原项目（原项目不在了就新建一个）。 |
+| `purgeTrash` | 彻底删除回收站里的一项，图片一并清理，无法再恢复。 |
+| `emptyTrash` | 清空回收站，全部彻底删除，无法再恢复。 |
+| `listActivity` | 列出操作记录（谁改了什么），可只看当前项目或全部，新到旧。 |
+| `logClientActivity` | 把客户端发生的操作（导出、自动备份、批量生成等）记入操作记录。 |
+| `getSyncStatus` | 查询项目同步状态：服务端更新时间、卡片数，供客户端显示已同步/冲突提示。 |
+| `reportOps` | 客户端上报一条错误/慢操作记录到运行状态日志（不含卡片内容）。 |
+| `listOps` | 列出运行状态：限流、保存冲突、错误与慢操作记录（新到旧）。 |
+| `getHealth` | 健康检查：数据库可达、项目/卡片计数、服务端时间。 |

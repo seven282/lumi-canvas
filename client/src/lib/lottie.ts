@@ -427,8 +427,3 @@ export function buildLottieHtmlPage(opts: {
 `;
 }
 
-/** Seconds one exported period plays (for notices / labels). */
-export function lottiePeriodSec(settings: AnimSettings): number {
-  return exportDurationSec(settings, "gif");
-}
-

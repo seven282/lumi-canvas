@@ -44,19 +44,3 @@ export const ICON_SIZE = {
   md: 18,
   lg: 22,
 } as const;
-
-/** Motion durations, mirroring --dur-* in styles/tokens.css. */
-export const MOTION_MS = {
-  micro: 120,
-  standard: 220,
-  panel: 320,
-  exit: 180,
-} as const;
-
-/** Radius scale, mirroring --radius-* in styles/tokens.css. */
-export const RADIUS = {
-  sm: 10,
-  md: 14,
-  lg: 20,
-  xl: 24,
-} as const;

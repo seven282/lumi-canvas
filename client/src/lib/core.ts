@@ -631,7 +631,6 @@ export const ANGLE_DEFS = [
   { key: "top", label: "俯视", slot: "", instruction: "top-down high angle view looking down at the character, full body, plain clean background" },
   { key: "expressions", label: "表情集", slot: "slotExpressions", instruction: "expression sheet, same character head in a 3x3 grid with nine different expressions, plain clean background" },
 ] as const;
-export type AngleKey = (typeof ANGLE_DEFS)[number]["key"];
 
 // ---- Batch rename / tags -------------------------------------------
 /** "前缀 01" style titles, or find/replace when find is given. */
@@ -1652,6 +1651,20 @@ export interface OpsLogEntry {
 }
 export const OPS_LOG_CAP = 100;
 export const SLOW_OP_MS = 4000;
+/** Log desensitization: ops/activity logs keep action + short
+ *  message only. Emails, bearer/token-like strings, data URLs and
+ *  long opaque ids are masked before anything is stored or sent.
+ *  Mirrored in server/src/core.ts (separate bundles, same rules,
+ *  both unit-tested). */
+export function redactLogText(text: string): string {
+  return text
+    .replace(/data:[^\s"']+/gi, "data:[已脱敏]")
+    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[邮箱已脱敏]")
+    .replace(/\b(bearer|token|api[_-]?key|secret|password)\b\s*[:=]?\s*\S+/gi, "$1 [已脱敏]")
+    .replace(/\b[A-Za-z0-9_-]{32,}\b/g, "[长串已脱敏]")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 export function appendOpsLog(
   log: OpsLogEntry[],
   entry: OpsLogEntry,
@@ -1659,7 +1672,7 @@ export function appendOpsLog(
   const clean: OpsLogEntry = {
     kind: entry.kind,
     action: entry.action.slice(0, 40),
-    message: entry.message.replace(/\s+/g, " ").slice(0, 160),
+    message: redactLogText(entry.message).slice(0, 160),
     durationMs: Math.max(0, Math.round(entry.durationMs)),
     at: entry.at,
   };
@@ -1932,7 +1945,7 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.1.0";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */

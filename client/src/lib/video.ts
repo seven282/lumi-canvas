@@ -506,8 +506,6 @@ missing: checks.filter((c) => c.status === "missing").length,
 };
 }
 
-export const QC_VERDICTS = ["未检", "通过", "需修复", "废弃"] as const;
-
 /* ---- Edit list / QC report exports （剪辑清单 / 质检报告） ----------- */
 
 export interface EditShot {

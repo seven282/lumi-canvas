@@ -667,5 +667,3 @@ fields: [
 },
 };
 
-export type KindMeta = (typeof KIND_META)[Kind];
-

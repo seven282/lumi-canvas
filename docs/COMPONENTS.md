@@ -157,9 +157,8 @@ tests/                     单元 + 安全 + 组件护栏测试
 ## 验证
 
 ```bash
-bun test tests                  # 含组件护栏测试
-bun run typecheck               # client + server 严格类型
-bun scripts/check-version.mjs   # 版本一致性
+bun scripts/check.mjs   # 全部生产门禁（见 docs/ENGINEERING.md）
+bun run typecheck       # client + server 严格类型
 ```
 
 ## 拆分完成（v1.0.0）
@@ -179,5 +178,12 @@ bun scripts/check-version.mjs   # 版本一致性
    NodeCard ≤600、Inspector ≤700、actions 入口 ≤40、各域
    ≤700）、重复代码扫描无大块逻辑重复、版本升到 1.0.0。
 
-后续新功能按「规则」落位；每轮改动跑 `bun test tests` +
-typecheck + `bun scripts/check-version.mjs` 全过才升版本同步仓库。
+后续新功能按「规则」落位；每轮改动跑 `bun scripts/check.mjs` +
+typecheck 全过才升版本同步仓库。
+
+## 生产工程化（v1.1.0）
+
+组件拆分之上补齐生产门禁：零依赖 lint/format/依赖/覆盖率/
+性能预算脚本 + pre-commit + CI 同一套、全局错误上报与日志
+脱敏、API 文档自动生成、运维手册、未用依赖清零。
+总览见 `docs/ENGINEERING.md`。

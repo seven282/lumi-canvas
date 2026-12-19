@@ -3,7 +3,24 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Component, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { api } from "./api";
+import {
+  createErrorReporter,
+  installGlobalErrorReporting,
+  slowBootReport,
+} from "./lib/observability";
 import "./styles/index.css";
+
+// Observability: uncaught errors / unhandled rejections and a slow
+// first paint land in the same bounded ops log the 数据与安全 panel
+// reads (deduped, capped, redacted — see lib/observability.ts).
+const reportError = createErrorReporter((report) => {
+  if (!navigator.onLine) return;
+  void api
+    .reportOps({ ...report, boardId: null })
+    .catch(() => undefined);
+});
+installGlobalErrorReporting(reportError);
 
 const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");
 if (!rootEl) {
@@ -114,3 +131,10 @@ createRoot(rootEl).render(
     </BootErrorBoundary>
   </StrictMode>,
 );
+
+// Slow first paint (> slow-op budget) gets one ops record so the
+// 运行状态 panel can show it; fast opens report nothing.
+window.setTimeout(() => {
+  const slow = slowBootReport(performance.now());
+  if (slow) reportError(slow);
+}, 0);
