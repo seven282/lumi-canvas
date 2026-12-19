@@ -4,6 +4,38 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.3.8] - 2026-12-19
+
+### 工程修复：CI 门禁在 GitHub Actions 全绿
+- 根因：依赖卫生修好后 CI 仍红——测试经
+  `server/src/core.ts` / `validation.ts` 导入
+  `@hatch/space-sdk` 的 `z`（及 `image-tools` 经
+  `/client` 导入 `fileToBase64`），而 SDK 是 `file:`
+  依赖、未发布到 npm，CI 无 install 步骤装不了，
+  8 个测试文件未跑断言先报错。
+- 修复：新增 `tests/sdk-shim.ts`（只实现被测模块
+  实际用到的 zod 子集 + `fileToBase64`，语义对齐
+  zod：trim 先于长度校验、NaN 拒绝、未知键剥离、
+  default 填 undefined）与 `scripts/sdk-stub.mjs`：
+  仅当 SDK 未安装时（CI）才在 `node_modules` 生成
+  转发到 shim 的 stub，`check-coverage` 在启动
+  `bun test` 前生成（测试图解析早于 preload），
+  `tests/preload.ts` 兜底直跑 `bun test`。本地与
+  Space 运行时装有真实 SDK，stub 不生成、测试跑
+  真实 zod，生产代码零改动。
+- 护栏：新增 `tests/sdk-shim.test.ts` 11 项，钉住
+  shim 语义并扫描 core/validation 用到的 `z.*`
+  API，超出 shim 实现范围直接红，防再次漂移破 CI。
+- 工作流文件未改动：已粘贴的 ci.yml / release.yml
+  无需重新粘贴，同步本版源码推送后 CI 自动重跑
+  应全绿。`package.json` 再次清掉运行时脚手架
+  带回的 recharts/zod 残留（依赖卫生门禁）。
+- 验证：干净目录模拟 GitHub 环境（无
+  node_modules、无构建产物）`bun scripts/check.mjs`
+  全过：498 项测试全过，覆盖率行 91.81%（CI
+  shim 下 91.82%）/ 函数 93.47%；本地真实 SDK
+  同套门禁全过，包体积预算内。
+
 ## [1.3.7] - 2026-12-19
 
 ### 工程优化：自动生成 GitHub 工作流（按方案执行）

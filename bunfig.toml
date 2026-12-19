@@ -11,3 +11,9 @@ saveTextLockfile = true
 [install.cache]
 dir = ".bun-cache"
 disable = false
+
+# Tests reach @hatch/space-sdk via server core/validation; CI
+# cannot install that file: dependency, so the preload swaps in
+# tests/sdk-shim.ts only when the real SDK is unresolvable.
+[test]
+preload = ["./tests/preload.ts"]

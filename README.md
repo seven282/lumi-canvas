@@ -4,9 +4,9 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.3.7-blue)
-![测试](https://img.shields.io/badge/tests-487%20passing-brightgreen)
-![覆盖率](https://img.shields.io/badge/coverage-92.41%25%20lines-brightgreen)
+![版本](https://img.shields.io/badge/version-1.3.8-blue)
+![测试](https://img.shields.io/badge/tests-498%20passing-brightgreen)
+![覆盖率](https://img.shields.io/badge/coverage-91.81%25%20lines-brightgreen)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 
 > 私有个人项目。当前版本见 `VERSION`（与本页徽章、
@@ -61,7 +61,7 @@ server actions + SQLite + blob 存储），不在本地起服务。
 
 ```bash
 bun scripts/check.mjs   # 全部生产门禁（版本/README 同步/lint/format/依赖/API 文档/包体积/测试/覆盖率）
-bun test tests          # 只跑测试（487 项）
+bun test tests          # 只跑测试（498 项）
 git config core.hooksPath .githooks   # 启用 pre-commit 门禁（每 clone 一次）
 ```
 
@@ -82,7 +82,7 @@ server/src/
                        generation/library/ai/ops/bookmarks，共 58 个 action）
   schema.ts            Drizzle 数据模型（见下）
   shared.ts / core.ts  校验、限流、日志脱敏与服务端纯逻辑
-tests/                 单元 + 安全 + 组件护栏测试（bun:test，31 文件）
+tests/                 单元 + 安全 + 组件护栏测试（bun:test，32 文件）
 scripts/               零依赖生产门禁（check.mjs 串联全部）
 drizzle/               数据库迁移（只向前，不改已应用迁移）
 ```
@@ -106,7 +106,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
   图片 alt+懒加载、交互状态样式、文件行数棘轮）、format、
   依赖卫生、API 文档新鲜度、包体积预算（JS ≤1.53MB）、
   全部测试与覆盖率门槛（核心逻辑行/函数均 ≥90%，
-  v1.3.5 实测 92.41% / 93.27%）。任一红，整体红。
+  v1.3.8 实测 91.81% / 93.47%）。任一红，整体红。
 - **文件上限**：全仓源文件 ≤800 行（v1.3.4 达成），棘轮只降不升。
 - **类型安全**：TypeScript strict + noUncheckedIndexedAccess
   等全开；58 个 action 全部有 Zod 请求/响应 schema，
@@ -125,6 +125,9 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
   已自动生成并由门禁护栏维护；因 GitHub App 无
   Workflows 权限，CI/Release 需在仓库网页粘贴一次
   生效，步骤见 [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md)。
+  CI 装不了 SDK（`file:` 依赖）时，测试自动用
+  `tests/sdk-shim.ts` 替身跑同一套用例（v1.3.8），
+  本地仍跑真实 SDK；工作流文件未改，无需重新粘贴。
 
 ## 文档索引
 
