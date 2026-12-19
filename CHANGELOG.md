@@ -3,6 +3,49 @@
 本项目遵循语义化版本。每次优化同步更新 `VERSION`、`package.json`、
 画布内 `APP_VERSION` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.0.0] - 2026-12-19
+
+### 重构（功能不变）— 组件工程化完整计划第 4–6 轮
+- 第 4 轮 前端拆完：App.tsx 从 9672 行降到 508 行，只剩组合层
+  （hooks 调用顺序 + 页面拼装，目标 2000 行内超额完成）。
+  框架组件拆到 `components/chrome/`（TopBar / LeftRail / ZoomBar /
+  ContextMenu / CanvasWorld / MultiSelectBar / AssetColumn /
+  CanvasDialogs / HelpDialog / GenerationQueue 等 19 个）；
+  状态与逻辑拆到 `hooks/`（useCanvasUiState / useWorkspaceData /
+  useCanvasPointer 拖拽缩放框选 / useKeyboardShortcuts /
+  useBoardActions / useExports / useGenerationQueue 生成队列 /
+  useReliability / useHistory / useLayers 等 20 个）。
+  NodeCard（2026 行）按 kind 拆到 `components/canvas/cards/`
+  （CardTopBar + 文字/图形/更多菜单、CardBody 分发到
+  Shape/Audio/Lottie/Text/Ui/Generic 卡体、CardOverlays），
+  本体只剩 470 行；Inspector（1474 行）按字段组拆到
+  `components/panels/inspector/`（文字样式 / 图形样式 / 属性 /
+  更多设定 / 一致性锁定 / 首尾帧 / 镜头质检 / 图片质检 /
+  动画 / Lottie / 混音 + InspectorSection），本体只剩 570 行。
+  全部逐字搬移，props/params 用类型检查器生成的精确类型，
+  行为与外观不变；GenJob 类型收归 `lib/app-shared.ts` 单一来源。
+- 第 5 轮 服务端拆完：`server/src/actions.ts`（2970 行）按域拆到
+  `server/src/actions/`（boards / nodes / media / generation /
+  library / ai / ops，60 个 action 一个不少），入口只剩 23 行合并；
+  schema 在 `server/src/schema.ts`、校验与 helper 在
+  `server/src/shared.ts` + `server/src/core.ts` 独立管理。
+- 第 6 轮 规范收尾：`docs/COMPONENTS.md` 补全 chrome / hooks /
+  cards / inspector / server actions 目录与规则；护栏测试棘轮
+  收紧（App.tsx 9800→600、NodeCard ≤600、Inspector ≤700、
+  actions 入口 ≤40、各域 ≤700）并新增第 4–6 轮模块存在性检查；
+  重复代码扫描：长代码行跨文件重复只剩 props 名单与既有
+  导出模板字符串，无大块逻辑重复；`package.json` 补 version
+  字段，版本一致性检查（VERSION / package.json / APP_VERSION /
+  CHANGELOG）恢复全绿。版本升到 1.0.0。
+
+### 检查位置
+- 画布外观与操作应与 v0.11.0 完全一致：顶栏、左栏、缩放栏、
+  右键菜单、选中卡顶栏与各菜单、属性面板各字段组、Ctrl+K
+  搜索、生成队列、帮助逐个点一遍即可；仓库里看
+  `docs/COMPONENTS.md` 与 `components/chrome/`、`hooks/`、
+  `components/canvas/cards/`、`components/panels/inspector/`、
+  `server/src/actions/` 新目录。
+
 ## [0.11.0] - 2026-12-19
 
 ### 重构（功能不变）

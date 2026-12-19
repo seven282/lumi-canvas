@@ -31,14 +31,15 @@ bun scripts/check-version.mjs   # 版本一致性检查
 
 ```
 client/src/
-  App.tsx            组合层：画布逻辑 + 页面拼装
+  App.tsx            组合层（508 行）：hooks 调用 + 页面拼装
   components/ui/     基础组件库（按钮/菜单/弹窗/输入/反馈，只写一份）
-  components/canvas/ 画布专属组件
-  components/panels/ 面板组件（属性/生成/UI 设计…）
-  hooks/             React hooks
+  components/chrome/ 应用框架（顶栏/左栏/缩放栏/右键菜单/画布层）
+  components/canvas/ 画布专属组件（cards/ 按 kind 拆卡片）
+  components/panels/ 面板组件（属性/生成/UI 设计…，inspector/ 按字段组）
+  hooks/             状态与逻辑 hooks（拖拽/快捷键/生成队列…）
   lib/               纯逻辑、令牌、类型
   styles/            CSS 分层：tokens/base/motion/components/chrome
-server/src/          actions / schema / core
+server/src/          actions 入口 + actions/ 按域拆 / schema / shared / core
 tests/               单元 + 安全 + 组件护栏测试
 ```
 
