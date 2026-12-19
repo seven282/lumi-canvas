@@ -11,6 +11,7 @@ import { SafeImage } from "../canvas/SafeImage";
 import { Chip, Input } from "../ui";
 import { KEYFRAME_EASINGS, KEYFRAME_STOPS, TRANSITION_PRESETS, keyframeEasingOf, parseKeyframes, resamplePeaks, SUBTITLE_SIZES, SUBTITLE_STYLES, subtitleStyleOf, toggleKeyframe, transitionPresetOf } from "../../lib/timeline-keyframes";
 import { AssetsHeader } from "./BoardMenu";
+import { analyzeShotRhythm } from "../../lib/video-rhythm";
 import { useQuery } from "@tanstack/react-query";
 import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Film, Fingerprint, Pause, Play, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -113,6 +114,14 @@ export function TimelinePanel(props: {
           <X size={15} />
         </button>
       </div>
+      {props.shots.length >= 2 && (() => {
+        const rhythm = analyzeShotRhythm(props.shots.map((s) => parseDurationSeconds(s.data.duration)));
+        return (
+          <p aria-label="镜头节奏分析" className="px-3.5 pt-1 text-xs leading-relaxed text-[var(--dim)]">
+            节奏分析：平均 {rhythm.avgSec}s · 中位 {rhythm.medianSec}s · 最长第 {rhythm.longestIndex + 1} 镜 {rhythm.longestSec}s · 最短 {rhythm.shortestSec}s — {rhythm.verdict}
+          </p>
+        );
+      })()}
       {props.shots.length === 0 ? (
         <p className="px-3.5 pb-3.5 pt-1 text-sm text-[var(--dim)]">
           还没有镜头卡。建镜头卡后会按镜号排成视频/字幕/音频三轨，可拖动调序、预览播放。

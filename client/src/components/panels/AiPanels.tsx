@@ -19,6 +19,7 @@ import {
   type GenPreset,
 } from "../../lib/generation-presets";
 import { KIND_META } from "../../lib/kind-meta";
+import { STYLE_PRESETS, activeStylePreset, applyStylePreset } from "../../lib/style-presets";
 import { type CanvasNode } from "../../lib/types";
 import { AdvancedFold, Chip, Spinner } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
@@ -400,6 +401,22 @@ export function GeneratePanel(props: {
             </button>
           )}
         </div>
+        </AdvancedFold>
+        <AdvancedFold hint={`风格预设库${activeStylePreset(genInstruction) ? ` · ${activeStylePreset(genInstruction)?.label}` : ""}`}>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="风格预设库">
+            {STYLE_PRESETS.map((preset) => (
+              <Chip
+                key={preset.key}
+                label={preset.label}
+                ariaLabel={`${activeStylePreset(genInstruction)?.key === preset.key ? "移除" : "套用"}风格预设：${preset.label}`}
+                pressed={activeStylePreset(genInstruction)?.key === preset.key}
+                onClick={() => setGenInstruction((cur) => applyStylePreset(cur, preset))}
+              />
+            ))}
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">
+            点选把风格词缀加到补充要求末尾，换一个自动替换，再点一次移除。
+          </p>
         </AdvancedFold>
         <AdvancedFold hint={`负向词库${negativeTerms.length ? ` · 已选 ${negativeTerms.length}` : ""}`}>
           <div className="space-y-2">

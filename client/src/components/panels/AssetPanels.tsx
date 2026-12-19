@@ -13,7 +13,7 @@ import { SafeImage } from "../canvas/SafeImage";
 import { Chip, EmptyState, Input, Spinner } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, ChevronDown, ChevronUp, Download, Eye, EyeOff, FolderHeart, Layers, Library, Maximize, Search, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
+import { Bookmark, Check, ChevronDown, ChevronUp, Download, Eye, EyeOff, FolderHeart, Layers, Library, Maximize, Search, SlidersHorizontal, Sparkles, SquarePen, Star, Trash2, X } from "lucide-react";
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 
@@ -821,6 +821,19 @@ export function BookmarkMenu(props: {
     onSuccess: invalidate,
     onError: () => props.showNotice("删除书签失败，请再试一次"),
   });
+  // Bookmark naming （画布书签命名）: rename in place, Enter/✓ saves.
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [draftName, setDraftName] = useState("");
+  const rename = useMutation({
+    mutationFn: (input: { id: number; name: string }) =>
+      api.renameBookmark(input),
+    onSuccess: ({ name: saved }) => {
+      setEditingId(null);
+      invalidate();
+      props.showNotice(`书签已改名为「${saved}」`);
+    },
+    onError: () => props.showNotice("改名失败，请再试一次"),
+  });
   return (
     <div
       data-popup
@@ -888,6 +901,29 @@ export function BookmarkMenu(props: {
         ) : (
           bookmarks.map((b) => (
             <div key={b.id} className="flex items-center gap-1">
+              {editingId === b.id ? (
+                <form
+                  className="flex min-w-0 flex-1 items-center gap-1"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (draftName.trim()) rename.mutate({ id: b.id, name: draftName.trim() });
+                  }}
+                >
+                  <input
+                    aria-label={`书签「${b.name}」的新名称`}
+                    value={draftName}
+                    {...FIELDS.renameBookmark.name}
+                    autoFocus
+                    onChange={(e) => setDraftName(e.target.value)}
+                    className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface-2)] px-3 py-1.5 text-sm outline-none focus:border-[var(--accent)]"
+                  />
+                  <button type="submit" aria-label="保存书签新名称" disabled={rename.isPending || !draftName.trim()}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-50">
+                    <Check size={14} />
+                  </button>
+                </form>
+              ) : (
+              <>
               <button
                 type="button"
                 aria-label={`跳到视角「${b.name}」`}
@@ -902,6 +938,14 @@ export function BookmarkMenu(props: {
               </button>
               <button
                 type="button"
+                aria-label={`给书签「${b.name}」改名`}
+                onClick={() => { setEditingId(b.id); setDraftName(b.name); }}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)]"
+              >
+                <SquarePen size={14} />
+              </button>
+              <button
+                type="button"
                 aria-label={`删除书签「${b.name}」`}
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(b.id)}
@@ -909,6 +953,8 @@ export function BookmarkMenu(props: {
               >
                 <Trash2 size={14} />
               </button>
+              </>
+              )}
             </div>
           ))
         )}

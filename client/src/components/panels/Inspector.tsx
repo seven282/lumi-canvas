@@ -1,7 +1,6 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 
-import { copyText } from "../../lib/app-shared";
 import { hasCardImage, isDraftFresh } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 
@@ -13,8 +12,8 @@ import { designSummary } from "../../lib/ui-design";
 
 import { IconButton } from "../ui";
 
-import { parseDesign } from "./UiDesign";
-import { Copy, LayoutDashboard, X } from "lucide-react";
+import { parseDesign } from "../../lib/ui-design";
+import { LayoutDashboard, X } from "lucide-react";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 
@@ -29,6 +28,7 @@ import { MoreFieldsSection } from "./inspector/MoreFieldsSection";
 import { PropsSection } from "./inspector/PropsSection";
 import { ShapeStyleSection } from "./inspector/ShapeStyleSection";
 import { TextStyleSection } from "./inspector/TextStyleSection";
+import { FieldRow } from "./inspector/FieldRow";
 
 /** Fields shown up front per kind; the rest fold into 「更多设定」.
  *  Adapters keep every parameter visible (they are the point).
@@ -356,72 +356,15 @@ export function Inspector(props: InspectorProps) {
   ).length;
 
   const renderField = (f: FieldDef) => (
-    <div key={f.key} className="mt-3" title={f.hint}>
-      <div className="flex items-center gap-2">
-        <label
-          className="flex-1 text-xs font-medium text-[var(--dim)]"
-          htmlFor={`field-${f.key}`}
-        >
-          {f.label}
-        </label>
-        {f.key === "prompt" && (data.prompt ?? "").trim() && (
-          <button
-            type="button"
-            aria-label={`复制${f.label}`}
-            onClick={() =>
-              void copyText(data.prompt ?? "").then((ok) =>
-                props.showNotice(ok ? "提示词已复制" : "复制失败，请手动选中"),
-              )
-            }
-            className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
-          >
-            <Copy size={12} /> 复制
-          </button>
-        )}
-      </div>
-      {f.type === "select" && f.options ? (
-        <select
-          id={`field-${f.key}`}
-          aria-label={f.label}
-          disabled={locked && (f.key === "prompt" || f.key === "negative")}
-          className={`${inputCls} mt-1 disabled:opacity-60`}
-          value={data[f.key] ?? f.options[0]?.value ?? ""}
-          onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))}
-        >
-          {f.options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      ) : f.rows ? (
-        <textarea
-          id={`field-${f.key}`}
-          aria-label={f.label}
-          disabled={locked && (f.key === "prompt" || f.key === "negative")}
-          className={`${inputCls} mt-1 disabled:opacity-60`}
-          rows={f.rows}
-          value={data[f.key] ?? ""}
-          placeholder={f.placeholder}
-          onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))}
-        />
-      ) : (
-        <input
-          id={`field-${f.key}`}
-          aria-label={f.label}
-          disabled={locked && (f.key === "prompt" || f.key === "negative")}
-          className={`${inputCls} mt-1 disabled:opacity-60`}
-          type={f.type === "number" ? "number" : "text"}
-          inputMode={f.type === "number" ? "decimal" : undefined}
-          min={f.min}
-          max={f.max}
-          step={f.step}
-          value={data[f.key] ?? ""}
-          placeholder={f.placeholder}
-          onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))}
-        />
-      )}
-    </div>
+    <FieldRow
+      key={f.key}
+      field={f}
+      data={data}
+      setData={setData}
+      locked={locked}
+      inputCls={inputCls}
+      showNotice={props.showNotice}
+    />
   );
 
   return (

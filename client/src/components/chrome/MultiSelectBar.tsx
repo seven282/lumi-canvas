@@ -8,7 +8,7 @@ import { selectionStats } from "../../lib/selection-stats";
 import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/types";
 import { groupIdOf } from "../../lib/canvas-groups";
 import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
-import { Sparkles, Download, Play, Group, Ungroup, FolderHeart, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, SquarePen, Bookmark, X } from "lucide-react";
+import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, SquarePen, Bookmark, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function MultiSelectBar(props: {
@@ -25,6 +25,7 @@ export function MultiSelectBar(props: {
   exportTransparentZip: (targets: CanvasNode[]) => Promise<void>;
   readOnly: boolean;
   runBatchGenerate: (targets: CanvasNode[]) => Promise<void>;
+  runBatchVariants: (targets: CanvasNode[]) => Promise<void>;
   selectedIds: number[];
   selectedNodes: CanvasNode[];
   setBatchDialog: Dispatch<SetStateAction<BatchDialogMode | null>>;
@@ -40,7 +41,7 @@ export function MultiSelectBar(props: {
 }) {
   const {
     alignSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection,
-    duplicateSelection, exportAnimatedZip, exportTransparentZip, groupSelection, readOnly, runBatchGenerate, selectedIds,
+    duplicateSelection, exportAnimatedZip, exportTransparentZip, groupSelection, readOnly, runBatchGenerate, runBatchVariants, selectedIds,
     selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign,
     showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, ungroupSelection, viewport,
   } = props;
@@ -320,6 +321,9 @@ export function MultiSelectBar(props: {
                                 <Ungroup size={15} className="shrink-0" /> 解组
                               </MenuItem>
                             )}
+                            <MenuItem type="button" role="menuitem" aria-label="批量变体：每张所选卡生成两版不同构图光线"  onClick={() => { setShowBatchMore(false); void runBatchVariants(selectedNodes); }}>
+                              <Layers2 size={15} className="shrink-0" /> 批量变体（每张 2 版）
+                            </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="把所选卡片加入收藏夹"  onClick={() => { setShowBatchMore(false); setBatchDialog("collection"); }}>
                               <FolderHeart size={15} className="shrink-0" /> 加入收藏夹
                             </MenuItem>

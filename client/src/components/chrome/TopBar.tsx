@@ -3,6 +3,7 @@
 import { type ExportScope, type BoardStateSnapshot, type ContextMenuState } from "../../lib/app-shared";
 import { APP_VERSION, APP_RELEASE_NOTE, type OfflineQueueEntry, type CodeExportTarget, type PerfAssessment } from "../../lib/core";
 import { sortedShots } from "../../lib/node-utils";
+import { exportPreflight } from "../../lib/video-rhythm";
 import { BoardMenu } from "../panels/BoardMenu";
 import { ExportMenuItem } from "../panels/ExportMenuItem";
 import { Spinner, MenuDivider, MenuGroup, MenuItem } from "../ui";
@@ -267,6 +268,18 @@ export function TopBar(props: {
                       ? `已选中「${exportSelection[0]?.title || "未命名"}」· 只导这张卡`
                       : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
                 </p>
+                {(() => {
+                  const preflight = exportPreflight(nodes);
+                  return (
+                    <p
+                      aria-label="导出预检结果"
+                      role="status"
+                      className={`mx-2.5 mb-1.5 rounded-xl px-2.5 py-1.5 text-xs leading-relaxed ${preflight.ok ? "bg-[var(--surface-2)] text-[var(--dim)]" : "bg-[var(--warning-soft)] text-[var(--warning)]"}`}
+                    >
+                      {preflight.summary}
+                    </p>
+                  );
+                })()}
                 <ExportMenuItem
                   icon={<Archive size={17} />}
                   iconBg="var(--accent-soft)"
