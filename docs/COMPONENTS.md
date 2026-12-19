@@ -302,3 +302,27 @@ hooks 不再内联重复声明同一形状。
   `package.json` 补 version 字段，版本一致性检查
   （VERSION / package.json / APP_VERSION / CHANGELOG）
   真正四方对齐。
+
+## 面板再拆与服务端校验集中（v1.2.9）
+
+- 书签视角从 `panels/AssetPanels.tsx`（998→815 行）拆
+  `panels/BookmarkMenu.tsx`，原文件转发导出，ZoomBar 改直连
+  新模块。新功能各自成件，不往大面板里堆：资产健康/封面/
+  状态筛选 `panels/AssetHealth.tsx`、提示词评分
+  `panels/PromptScore.tsx`、组件状态矩阵
+  `panels/UiStateMatrix.tsx`、台词统计/打印版
+  `panels/TimelineDialogue.tsx`、演示条
+  `chrome/PresentationBar.tsx`。新模块全部进 lint 棘轮，
+  AssetPanels 棘轮 1000→830。
+- 纯逻辑按域一文件：`lib/card-status.ts`（状态标记）、
+  `lib/presentation.ts`（演示顺序）、`lib/prompt-score.ts`
+  （提示词评分）、`lib/gen-size.ts`（生成尺寸）、
+  `lib/project-health.ts`（健康度/智能封面）、
+  `lib/ui-state-matrix.ts`（状态矩阵/导出预检）、
+  `lib/dialogue-stats.ts`（台词统计）、
+  `lib/shot-list-print.ts`（打印版 HTML）。
+- 服务端校验集中到 `server/src/validation.ts`：id / 项目名 /
+  标题 / 标签 / 指令 / 卡片宽高 / 生成方向等跨域 schema 一处
+  定义，`server/src/actions/*` 与 `shared.ts` 全部引用；
+  域内专属形状仍留在各 actions 文件，坐标/blob key/数据上限
+  等纯守卫仍在 `server/src/core.ts`。

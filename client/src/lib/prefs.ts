@@ -353,3 +353,38 @@ export function writeExportNaming(rule: ExportNamingKey): void {
     /* storage unavailable */
   }
 }
+
+/** Smart-cover choice （智能封面， v1.2.9): the card the user picked
+ *  as this project's cover, per device and per board. */
+const BOARD_COVER_KEY = "canvas-board-cover";
+
+export function readBoardCover(boardId: number | null): number | null {
+  if (boardId == null) return null;
+  try {
+    const raw = window.localStorage.getItem(BOARD_COVER_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === "object") {
+      const value = (parsed as Record<string, unknown>)[String(boardId)];
+      return typeof value === "number" && value > 0 ? value : null;
+    }
+  } catch {
+    /* storage unavailable */
+  }
+  return null;
+}
+
+export function writeBoardCover(boardId: number | null, nodeId: number): void {
+  if (boardId == null) return;
+  try {
+    const raw = window.localStorage.getItem(BOARD_COVER_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    const map =
+      parsed && typeof parsed === "object"
+        ? (parsed as Record<string, unknown>)
+        : {};
+    map[String(boardId)] = nodeId;
+    window.localStorage.setItem(BOARD_COVER_KEY, JSON.stringify(map));
+  } catch {
+    /* storage unavailable; cover just won't persist */
+  }
+}
