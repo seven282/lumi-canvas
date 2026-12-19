@@ -9,6 +9,7 @@
 export type AlignMode =
   | "left" | "center-x" | "right"
   | "top" | "middle-y" | "bottom"
+  | "center-both"
   | "distribute-x" | "distribute-y"
   | "row-gap" | "column-gap"
   | "smart";
@@ -36,6 +37,14 @@ export function alignCards(
     case "top": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round(minY) }));
     case "bottom": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round(maxY - c.h) }));
     case "middle-y": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round((minY + maxY) / 2 - c.h / 2) }));
+    // 双轴居中 (v1.5.9, tldraw "align center" idea): one step to the
+    // selection bounding-box centre on both axes — exactly the
+    // center-x x and the middle-y y, same reference box.
+    case "center-both": return cards.map((c) => ({
+      id: c.id,
+      x: round((minX + maxX) / 2 - c.w / 2),
+      y: round((minY + maxY) / 2 - c.h / 2),
+    }));
     case "distribute-x": {
       if (cards.length < 3) return cards.map((c) => ({ id: c.id, x: c.x, y: c.y }));
       const sorted = [...cards].sort((a, b) => a.x - b.x || a.y - b.y);
@@ -65,6 +74,39 @@ export function alignCards(
     case "smart":
       return smartDistribute(cards, gap);
   }
+}
+
+export interface AlignPlanCard extends AlignCard { locked?: boolean }
+
+export interface AlignPlan {
+  updates: { id: number; x: number; y: number }[];
+  /** Unlocked cards that take part (the reference box is theirs). */
+  movable: number;
+  /** Locked cards left exactly where they are. */
+  skippedLocked: number;
+}
+
+/** Plan one align/distribute step over a selection (v1.5.9): locked
+ *  cards never move and stay out of the reference box (the behaviour
+ *  the hook always had, now pure + unit-tested); fewer than two
+ *  movable cards plans no updates at all, so a single-card or empty
+ *  selection never triggers a save or an undo entry. The caller
+ *  applies `updates` in one batch = one undo history entry. */
+export function planAlign(
+  cards: AlignPlanCard[],
+  mode: AlignMode,
+  gap = 24,
+): AlignPlan {
+  const movableCards = cards.filter((c) => !c.locked);
+  const skippedLocked = cards.length - movableCards.length;
+  if (movableCards.length < 2) {
+    return { updates: [], movable: movableCards.length, skippedLocked };
+  }
+  return {
+    updates: alignCards(movableCards, mode, gap),
+    movable: movableCards.length,
+    skippedLocked,
+  };
 }
 
 /** Cluster cards into bands along one axis: two cards share a band

@@ -2,7 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
 import { type ExportScope, type GenJob, type BatchGenState } from "../lib/app-shared";
-import { ANGLE_DEFS, clamp, sanitizeFileBase, type AlignMode, alignCards } from "../lib/core";
+import { ANGLE_DEFS, clamp, sanitizeFileBase, type AlignMode, planAlign } from "../lib/core";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { sortedShots, nodeW, SLOT_DEFS, frameMembers, isLayerLocked } from "../lib/node-utils";
@@ -316,22 +316,28 @@ export function useLibraryActions(props: {
   const alignSelection = useCallback(
     (mode: AlignMode) => {
       const picked = selectedNodes.filter((n) => n.kind !== "frame");
-      const cards = picked.filter((n) => !isLayerLocked(n));
-      const skippedLocked = picked.length - cards.length;
-      if (cards.length < 2) {
+      // Gap modes use the spacing this device remembers (median of
+      // snapped gaps); applying one reinforces the memory.
+      const gap = preferredGap();
+      // planAlign: locked cards never move / stay out of the
+      // reference box; <2 movable plans nothing (no save, no undo).
+      const plan = planAlign(
+        picked.map((n) => ({ id: n.id, x: n.x, y: n.y, w: n.w, h: n.h, locked: isLayerLocked(n) })),
+        mode,
+        gap,
+      );
+      const skippedLocked = plan.skippedLocked;
+      if (plan.movable < 2) {
         if (skippedLocked > 0) {
           showNotice("锁定卡不参与对齐，先解锁或多选几张未锁定的卡");
         }
         return;
       }
-      if ((mode === "distribute-x" || mode === "distribute-y") && cards.length < 3) {
+      if ((mode === "distribute-x" || mode === "distribute-y") && plan.movable < 3) {
         showNotice(mode === "distribute-x" ? "横向分布至少选 3 张卡" : "纵向分布至少选 3 张卡");
         return;
       }
-      // Gap modes use the spacing this device remembers (median of
-      // snapped gaps); applying one reinforces the memory.
-      const gap = preferredGap();
-      const updates = alignCards(cards, mode, gap);
+      const updates = plan.updates;
       if (mode === "row-gap" || mode === "column-gap" || mode === "smart") {
         recordGapUse(gap);
       }
@@ -347,6 +353,7 @@ export function useLibraryActions(props: {
       const labels: Record<AlignMode, string> = {
         left: "已左对齐", "center-x": "已水平居中对齐", right: "已右对齐",
         top: "已顶对齐", "middle-y": "已垂直居中对齐", bottom: "已底对齐",
+        "center-both": "已双轴居中对齐",
         "distribute-x": "已横向等距分布", "distribute-y": "已纵向等距分布",
         "row-gap": `已横排等距排列（间距 ${gap}）`, "column-gap": `已竖排等距排列（间距 ${gap}）`,
         smart: `已智能分布（按行列等距，间距 ${gap}）`,

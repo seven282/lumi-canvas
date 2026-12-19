@@ -10,7 +10,7 @@ import { groupIdOf } from "../../lib/canvas-groups";
 import { type CardStatusKey } from "../../lib/card-status";
 import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
 import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
-import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
+import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, Crosshair, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function MultiSelectBar(props: {
@@ -226,6 +226,7 @@ export function MultiSelectBar(props: {
                               ["top", "顶对齐", <AlignStartHorizontal key="t" size={15} className="shrink-0" />],
                               ["middle-y", "垂直居中", <AlignCenterHorizontal key="my" size={15} className="shrink-0" />],
                               ["bottom", "底对齐", <AlignEndHorizontal key="b" size={15} className="shrink-0" />],
+                              ["center-both", "双轴居中", <Crosshair key="cb" size={15} className="shrink-0" />],
                             ] as [AlignMode, string, ReactNode][]).map(([mode, label, icon]) => (
                               <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`}  onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
                                 {icon} {label}
