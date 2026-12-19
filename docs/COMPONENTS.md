@@ -7,7 +7,8 @@
 
 ```
 client/src/
-  App.tsx                  组合层：画布逻辑 + 页面拼装（不再放基础组件）
+  App.tsx                  组合层（508 行）：hooks 调用顺序 + 页面拼装，
+                           不再放组件与逻辑（护栏上限 600 行）
   components/
     ui/                    基础组件库（只写一份，全站复用）
       Button.tsx           Button / IconButton / DarkBarButton / DarkBarDivider
@@ -17,8 +18,16 @@ client/src/
       Feedback.tsx         Spinner / EmptyState / Toast
       Controls.tsx         Segmented / AdvancedFold / HelpSection
       index.ts             统一出口：从 "../ui" 导入，不深挖文件
-    canvas/                画布专属组件（NodeCard 卡片 / SafeImage /
-                           OverlaySvg …）
+    chrome/                应用框架（TopBar 顶栏 / LeftRail 左栏 /
+                           ZoomBar 缩放栏 / ContextMenu 右键菜单 /
+                           CanvasWorld 画布世界层 / MultiSelectBar /
+                           AssetColumn / CanvasDialogs / HelpDialog /
+                           GenerationQueue / CanvasBanners …）
+    canvas/                画布专属组件（NodeCard 卡片壳 / SafeImage /
+                           OverlaySvg）
+      cards/               卡片按 kind 拆（CardTopBar + 文字/图形/更多
+                           菜单、CardBody 分发 Shape/Audio/Lottie/Text/
+                           Ui/Generic 卡体、CardOverlays 叠加层）
     panels/                面板组件（Inspector 属性 / AiPanels 生成与
                            AI 对话 / BoardMenu 项目菜单 / LayersPanel
                            图层 / TimelinePanel 时间线 / AssetPanels
@@ -28,7 +37,20 @@ client/src/
                            DataPanel 数据 / SidePanelHeader /
                            OnboardingGuide / ExportMenuItem / UiDesign /
                            Minimap / GlobalSearch …）
-  hooks/                   React hooks（usePresence …）
+      inspector/           属性面板按字段组拆（InspectorSection /
+                           TextStyleSection / ShapeStyleSection /
+                           PropsSection / MoreFieldsSection /
+                           LockSection / ShotFramesSection /
+                           ShotQcSection / ImageQcSection /
+                           AnimInspectorSection / LottieInspectorSection /
+                           AudioMixSection）
+  hooks/                   状态与逻辑 hooks（useCanvasUiState UI 状态 /
+                           useWorkspaceData 数据查询 / useCanvasPointer
+                           拖拽缩放框选 / useKeyboardShortcuts 快捷键 /
+                           useBoardActions 节点操作 / useExports 导出 /
+                           useGenerationQueue 生成队列 / useReliability
+                           离线重试 / useHistory 撤销 / useLayers 图层 /
+                           usePresence …）
   lib/                     纯逻辑与数据（core / ui-design / animation /
                            video / lottie / tokens / types / motion / prefs /
                            kind-meta 卡片类型注册表 / node-utils 卡片
@@ -46,9 +68,14 @@ client/src/
     motion.css             动效系统：关键帧与进出场类
     components.css         ui 组件规格（.ui-btn / .menu-* / .dark-bar-* / .ui-input）
     chrome.css             应用框架：工具条、资产栏、提示、触控区
-server/src/                actions（接口面）/ shared（schema 与
-                           helper，唯一来源）/ schema / core（服务端
-                           纯逻辑）/ ui-design-build（UI 设计构建器）
+server/src/
+  actions.ts               接口入口（23 行，只合并各域）
+  actions/                 按域拆（boards / nodes / media / generation /
+                           library / ai / ops）
+  shared.ts                校验 schema 与 helper（唯一来源）
+  schema.ts                数据库表结构
+  core.ts                  服务端纯逻辑
+  ui-design-build.ts       UI 设计构建器
 tests/                     单元 + 安全 + 组件护栏测试
 ```
 
@@ -72,13 +99,18 @@ tests/                     单元 + 安全 + 组件护栏测试
 5. **导出复用同一套**：UI 设计模式导出的 HTML/React/CSS
    令牌（`lib/ui-design.ts` 的 `exportTokens`）与画布共用
    令牌命名，导出代码不另发明一套颜色/圆角。
-6. **新组件落位**：通用 → `components/ui`；画布专属 →
-   `components/canvas`；面板/弹窗 → `components/panels`；
-   纯逻辑 → `lib`；状态逻辑 → `hooks`。新增 ui 组件必须
+6. **新组件落位**：通用 → `components/ui`；应用框架（顶栏/
+   左栏/缩放/右键菜单/画布层）→ `components/chrome`；画布专属
+   → `components/canvas`（卡片内部按 kind → `canvas/cards`）；
+   面板/弹窗 → `components/panels`（属性字段组 →
+   `panels/inspector`）；纯逻辑 → `lib`；状态逻辑 → `hooks`；
+   服务端接口按域 → `server/src/actions/`。新增 ui 组件必须
    同步更新本文件目录与 `components/ui/index.ts` 出口，
    护栏测试会检查。
 7. **App.tsx 只做组合**：新功能优先拆到上述目录；
-   App.tsx 行数有护栏上限（棘轮，只降不升，见测试）。
+   App.tsx（≤600）、NodeCard（≤600）、Inspector（≤700）、
+   server actions 入口（≤40）与各域（≤700）都有护栏上限
+   （棘轮，只降不升，见测试）。
 
 ## 组件目录
 
@@ -113,6 +145,14 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `LayersPanel` / `TimelinePanel` / `AssetList` | 图层 / 时间线 / 资产列表 | `components/panels/` |
 | `ImageEditor` / `PngExportDialog` / `DataPanel` | 图片编辑 / PNG 导出 / 数据面板 | `components/panels/` |
 | `FIELDS` | 表单字段限制（镜像服务端 schema，唯一来源） | `lib/fields.ts` |
+| `TopBar` / `LeftRail` / `ZoomBar` | 顶栏 / 左侧工具栏 / 缩放栏 | `components/chrome/` |
+| `ContextMenu` / `CanvasWorld` | 右键菜单 / 画布世界层（连线/节点/框选） | `components/chrome/` |
+| `CardTopBar` / `CardBody` | 卡片顶栏（含菜单）/ 按 kind 分发卡体 | `components/canvas/cards/` |
+| `InspectorSection` | 属性字段组折叠壳 | `components/panels/inspector/` |
+| `useCanvasUiState` | 全部 UI 状态（App 只解构使用） | `hooks/useCanvasUiState.ts` |
+| `useCanvasPointer` | 拖拽 / 缩放 / 框选 / 平移 | `hooks/useCanvasPointer.ts` |
+| `useKeyboardShortcuts` | Figma 式快捷键 | `hooks/useKeyboardShortcuts.ts` |
+| `useGenerationQueue` | 生成队列（排队/重试/ETA） | `hooks/useGenerationQueue.ts` |
 
 ## 验证
 
@@ -122,22 +162,22 @@ bun run typecheck               # client + server 严格类型
 bun scripts/check-version.mjs   # 版本一致性
 ```
 
-## 剩余拆分路线（按方案逐轮推进，每轮跑测试防回归）
+## 拆分完成（v1.0.0）
 
-第3轮（v0.11.0）已完成：App.tsx 22937→9672 行。NodeCard、
-Inspector、全部面板与弹窗、图片/动画工具、FIELDS 宏、服务端
-shared.ts 均已独立成文件，App.tsx 只剩组合层（画布状态与拼装）。
+组件工程化完整计划第 4–6 轮已执行完：
 
-后续轮次顺序：
+1. 第 4 轮 前端拆完：App.tsx 9672→508 行（只剩组合层）；
+   框架组件进 `components/chrome/`，状态与逻辑进 `hooks/`
+   （拖拽/缩放/框选/快捷键/生成队列各成 hook）；NodeCard 按
+   kind 拆到 `components/canvas/cards/`；Inspector 按字段组
+   拆到 `components/panels/inspector/`。
+2. 第 5 轮 服务端拆完：`server/src/actions.ts` 按域拆到
+   `server/src/actions/`（boards / nodes / media / generation /
+   library / ai / ops），入口只合并；schema / validation 独立
+   （`schema.ts` / `shared.ts` / `core.ts`）。
+3. 第 6 轮 规范收尾：本文档补全、护栏棘轮收紧（App ≤600、
+   NodeCard ≤600、Inspector ≤700、actions 入口 ≤40、各域
+   ≤700）、重复代码扫描无大块逻辑重复、版本升到 1.0.0。
 
-1. App 组合层内部再拆 hooks：拖拽/缩放/框选/快捷键/生成队列
-   从 App 抽到 `hooks/`（useCanvasDrag、useSelection、
-   useShortcuts、useGenerationQueue）。
-2. 服务端：`server/src/actions.ts`（约 2970 行）按域拆
-   `actions/boards.ts`、`actions/nodes.ts`、
-   `actions/generation.ts`、`actions/export.ts` 后在入口合并
-   （shared.ts 已先行抽出）。
-3. NodeCard 按 kind 再拆 `components/canvas/cards/`
-   （人物/镜头/图片/UI/音频…）；Inspector 按 kind 拆字段组。
-4. 每拆一轮：App.tsx 行数棘轮只降不升，`bun test tests` +
-   typecheck 全过才升版本同步仓库。
+后续新功能按「规则」落位；每轮改动跑 `bun test tests` +
+typecheck + `bun scripts/check-version.mjs` 全过才升版本同步仓库。

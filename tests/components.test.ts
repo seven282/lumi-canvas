@@ -65,6 +65,7 @@ describe("no duplicated chrome outside the library", () => {
     "client/src/App.tsx",
     ...walk("client/src/components/panels"),
     ...walk("client/src/components/canvas"),
+    ...walk("client/src/components/chrome"),
   ].filter((f) => f.endsWith(".tsx"));
 
   test("callers use components, not raw ui class strings", () => {
@@ -104,9 +105,14 @@ describe("no duplicated chrome outside the library", () => {
     ]) {
       expect(existsSync(join(root, f))).toBe(true);
     }
-    const app = read("client/src/App.tsx");
-    for (const spec of ["./lib/kind-meta", "./lib/node-utils", "./components/panels/GlobalSearch"]) {
-      expect(app).toContain(spec);
+    // Round 4+: App is composition only; round-2 modules are imported
+    // by the chrome/hooks/cards that use them, never re-inlined.
+    const allSrc = walk("client/src")
+      .filter((f) => /\.(ts|tsx)$/.test(f))
+      .map((f) => read(f))
+      .join("\n");
+    for (const spec of ["lib/kind-meta", "lib/node-utils", "panels/GlobalSearch"]) {
+      expect(allSrc).toContain(spec);
     }
     // The card-kind registry lives in exactly one place.
     const all = walk("client/src").filter((f) => /\.(ts|tsx)$/.test(f));
@@ -141,13 +147,12 @@ describe("no duplicated chrome outside the library", () => {
     ]) {
       expect(existsSync(join(root, f))).toBe(true);
     }
-    const app = read("client/src/App.tsx");
-    for (const spec of [
-      "./components/canvas/NodeCard",
-      "./components/panels/Inspector",
-      "./lib/fields",
-    ]) {
-      expect(app).toContain(spec);
+    const allSrc = walk("client/src")
+      .filter((f) => /\.(ts|tsx)$/.test(f))
+      .map((f) => read(f))
+      .join("\n");
+    for (const spec of ["canvas/NodeCard", "panels/Inspector", "lib/fields"]) {
+      expect(allSrc).toContain(spec);
     }
     // Big components and the form-fields macro live in exactly one place.
     const all = walk("client/src").filter((f) => /\.(ts|tsx)$/.test(f));
@@ -159,14 +164,71 @@ describe("no duplicated chrome outside the library", () => {
     ] as const) {
       expect(all.filter((f) => read(f).includes(needle))).toEqual([where]);
     }
-    // Server helpers live in shared.ts; actions.ts keeps the API surface.
-    expect(read("server/src/actions.ts")).toContain('from "./shared"');
+    // Server helpers live in shared.ts; actions.ts only merges the
+    // per-domain action modules (round 5).
+    expect(read("server/src/actions.ts")).toContain('from "./actions/boards"');
+    expect(read("server/src/actions/boards.ts")).toContain('from "../shared"');
     expect(read("server/src/shared.ts")).toContain("export async function nodeToOut");
   });
 
   test("App.tsx stays composition-sized (ratchet: only down)", () => {
     const lines = read("client/src/App.tsx").split("\n").length;
-    expect(lines).toBeLessThanOrEqual(9800);
+    expect(lines).toBeLessThanOrEqual(600);
+  });
+
+  test("round-4/5/6 modules exist and big files stay split (ratchets)", () => {
+    for (const f of [
+      // Round 4: chrome components + hooks
+      "client/src/components/chrome/TopBar.tsx",
+      "client/src/components/chrome/LeftRail.tsx",
+      "client/src/components/chrome/ZoomBar.tsx",
+      "client/src/components/chrome/ContextMenu.tsx",
+      "client/src/components/chrome/CanvasWorld.tsx",
+      "client/src/components/chrome/HelpDialog.tsx",
+      "client/src/hooks/useCanvasUiState.ts",
+      "client/src/hooks/useWorkspaceData.ts",
+      "client/src/hooks/useCanvasPointer.ts",
+      "client/src/hooks/useKeyboardShortcuts.ts",
+      "client/src/hooks/useBoardActions.ts",
+      "client/src/hooks/useExports.ts",
+      "client/src/hooks/useGenerationQueue.ts",
+      // Round 4: NodeCard by kind + Inspector by field group
+      "client/src/components/canvas/cards/CardTopBar.tsx",
+      "client/src/components/canvas/cards/CardBody.tsx",
+      "client/src/components/canvas/cards/ShapeCardBody.tsx",
+      "client/src/components/canvas/cards/AudioCardBody.tsx",
+      "client/src/components/canvas/cards/TextCardBody.tsx",
+      "client/src/components/canvas/cards/UiCardBody.tsx",
+      "client/src/components/canvas/cards/GenericCardBody.tsx",
+      "client/src/components/panels/inspector/InspectorSection.tsx",
+      "client/src/components/panels/inspector/TextStyleSection.tsx",
+      "client/src/components/panels/inspector/ShapeStyleSection.tsx",
+      "client/src/components/panels/inspector/PropsSection.tsx",
+      "client/src/components/panels/inspector/LockSection.tsx",
+      "client/src/components/panels/inspector/ShotFramesSection.tsx",
+      // Round 5: server actions by domain
+      "server/src/actions/boards.ts",
+      "server/src/actions/nodes.ts",
+      "server/src/actions/media.ts",
+      "server/src/actions/generation.ts",
+      "server/src/actions/library.ts",
+      "server/src/actions/ai.ts",
+      "server/src/actions/ops.ts",
+    ]) {
+      expect(existsSync(join(root, f))).toBe(true);
+    }
+    const lineCount = (f: string) => read(f).split("\n").length;
+    expect(lineCount("client/src/components/canvas/NodeCard.tsx")).toBeLessThanOrEqual(600);
+    expect(lineCount("client/src/components/panels/Inspector.tsx")).toBeLessThanOrEqual(700);
+    expect(lineCount("server/src/actions.ts")).toBeLessThanOrEqual(40);
+    for (const d of ["boards", "nodes", "media", "generation", "library", "ai", "ops"]) {
+      expect(lineCount(`server/src/actions/${d}.ts`)).toBeLessThanOrEqual(700);
+    }
+    // App composes chrome + hooks; it defines no card/panel itself.
+    const app = read("client/src/App.tsx");
+    expect(app).toContain("./components/chrome/TopBar");
+    expect(app).toContain("./hooks/useCanvasUiState");
+    expect(app).not.toContain("export function NodeCard");
   });
 });
 

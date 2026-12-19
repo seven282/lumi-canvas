@@ -1,0 +1,389 @@
+// Component engineering (v1.0.0): boards actions, split verbatim
+// from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
+import { defineAction, z } from "@hatch/space-sdk";
+import { asc, desc, eq } from "drizzle-orm";
+import * as schema from "../schema";
+import { coordSchema, dataInSchema, zOrderSchema } from "../core";
+import { kindSchema, nodeOut, boardOut, nodeToOut, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity } from "../shared";
+
+export const boardActions = {
+  getWorkspace: defineAction({
+    description: "列出所有项目画布；还没有项目时自动建一个空项目。",
+    request: z.object({}),
+    response: z.object({ boards: z.array(boardOut) }),
+    async handler(ctx): Promise<{ boards: z.infer<typeof boardOut>[] }> {
+      const db = ctx.db<typeof schema>();
+      let rows = await db.select().from(schema.boards).orderBy(desc(schema.boards.updatedAt));
+      if (rows.length === 0) {
+        const [created] = await db
+          .insert(schema.boards)
+          .values({ name: "未命名项目" })
+          .returning();
+        if (created) rows = [created];
+      }
+      const allNodes = await db.select({ boardId: schema.nodes.boardId }).from(schema.nodes);
+      return {
+        boards: rows.map((b) => ({
+          id: b.id,
+          name: b.name,
+          nodeCount: allNodes.filter((n) => n.boardId === b.id).length,
+          updatedAt: b.updatedAt.toISOString(),
+        })),
+      };
+    },
+  }),
+  createBoard: defineAction({
+    description: "新建一个项目画布。",
+    request: z.object({ name: z.string().trim().min(1).max(60) }),
+    response: z.object({ id: z.number() }),
+    async handler(ctx, args) {
+      const [row] = await ctx
+        .db<typeof schema>()
+        .insert(schema.boards)
+        .values({ name: args.name })
+        .returning();
+      if (!row) throw new Error("新建项目失败，请再试一次。");
+      await logActivity(ctx, row.id, "新建项目", `「${args.name}」`);
+      ctx.invalidateQueries();
+      return { id: row.id };
+    },
+  }),
+  renameBoard: defineAction({
+    description: "给项目画布改名。",
+    request: z.object({ id: z.number().int(), name: z.string().trim().min(1).max(60) }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      await ctx
+        .db<typeof schema>()
+        .update(schema.boards)
+        .set({ name: args.name, updatedAt: new Date() })
+        .where(eq(schema.boards.id, args.id));
+      await logActivity(ctx, args.id, "项目改名", `改名为「${args.name}」`);
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+  deleteBoard: defineAction({
+    description: "删除一个项目画布；整项目先进回收站，可恢复，彻底删除才清图片。",
+    request: z.object({ id: z.number().int() }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      const [board] = await db
+        .select()
+        .from(schema.boards)
+        .where(eq(schema.boards.id, args.id))
+        .limit(1);
+      if (!board) return { ok: true };
+      const payload = await captureBoardPayload(ctx, args.id);
+      await db.insert(schema.trashItems).values({
+        boardId: board.id,
+        boardName: board.name,
+        kind: "board",
+        title: board.name,
+        payload: JSON.stringify({ name: board.name, ...payload }),
+        nodeCount: payload.nodes.length,
+      });
+      // Blobs, snapshots, generations and bookmarks stay: restoring
+      // from the trash reattaches them. Purge cleans them up.
+      await db.batch([
+        db.delete(schema.edges).where(eq(schema.edges.boardId, args.id)),
+        db.delete(schema.nodes).where(eq(schema.nodes.boardId, args.id)),
+        db.delete(schema.boards).where(eq(schema.boards.id, args.id)),
+      ]);
+      await logActivity(
+        ctx,
+        null,
+        "删除项目",
+        `「${board.name}」（${payload.nodes.length} 张卡）已移入回收站`,
+      );
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+  getBoard: defineAction({
+    description: "读取一个画布的全部卡片与连线。",
+    request: z.object({ boardId: z.number().int() }),
+    response: z.object({
+      nodes: z.array(nodeOut),
+      edges: z.array(edgeOut),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const nodeRows = await db
+        .select()
+        .from(schema.nodes)
+        .where(eq(schema.nodes.boardId, args.boardId))
+        .orderBy(asc(schema.nodes.z), asc(schema.nodes.id));
+      const edgeRows = await db
+        .select()
+        .from(schema.edges)
+        .where(eq(schema.edges.boardId, args.boardId))
+        .orderBy(asc(schema.edges.id));
+      return {
+        nodes: await Promise.all(nodeRows.map((r) => nodeToOut(ctx, r))),
+        edges: edgeRows.map((e) => ({
+          id: e.id,
+          fromId: e.fromId,
+          toId: e.toId,
+          label: e.label ?? "",
+        })),
+      };
+    },
+  }),
+  replaceBoardState: defineAction({
+    description:
+      "把画布恢复成一份完整状态（撤销/重做用，保留卡片 id 与图片）。",
+    request: z.object({
+      boardId: z.number().int(),
+      nodes: z.array(fullNodeSchema).max(500),
+      edges: z.array(fullEdgeSchema).max(1000),
+    }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      await replaceBoardStateInternal(ctx, args.boardId, {
+        nodes: args.nodes,
+        edges: args.edges,
+      });
+      await logActivity(ctx, args.boardId, "撤销/重做", `画布恢复为 ${args.nodes.length} 张卡的状态`);
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+  listSnapshots: defineAction({
+    description: "列出一个项目的版本快照（自动/手动），新到旧。",
+    request: z.object({ boardId: z.number().int() }),
+    response: z.object({ snapshots: z.array(snapshotOut) }),
+    async handler(ctx, args) {
+      const rows = await ctx
+        .db<typeof schema>()
+        .select()
+        .from(schema.snapshots)
+        .where(eq(schema.snapshots.boardId, args.boardId))
+        .orderBy(desc(schema.snapshots.createdAt), desc(schema.snapshots.id))
+        .limit(80);
+      return { snapshots: rows.map(snapshotToOut) };
+    },
+  }),
+  getSnapshotPreview: defineAction({
+    description:
+      "读取某个版本快照的预览（卡片清单、缩略图、内容哈希），用于恢复前与当前画布或另一版本对比，不改变画布。",
+    request: z.object({ id: z.number().int() }),
+    response: z.object({
+      snapshot: snapshotOut,
+      nodes: z.array(z.object({
+        id: z.number(), kind: kindSchema, title: z.string(),
+        x: z.number(), y: z.number(), w: z.number(), h: z.number(),
+        hash: z.string(),
+        imageBlobKey: z.string().nullable(),
+        imageUrl: z.string().nullable(),
+        thumbUrl: z.string().nullable(),
+      })),
+      edgeCount: z.number(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [snap] = await db
+        .select()
+        .from(schema.snapshots)
+        .where(eq(schema.snapshots.id, args.id))
+        .limit(1);
+      if (!snap) throw new Error("这个版本不存在了，可能已被删除。");
+      let payload: BoardPayload;
+      try {
+        const parsed: unknown = JSON.parse(snap.payload);
+        payload = z
+          .object({
+            nodes: z.array(fullNodeSchema).max(500),
+            edges: z.array(fullEdgeSchema).max(1000),
+          })
+          .parse(parsed);
+      } catch {
+        throw new Error("这个版本的数据损坏，无法预览。");
+      }
+      const nodes = await Promise.all(payload.nodes.map(async (n) => ({
+        id: n.id, kind: n.kind, title: n.title,
+        x: n.x, y: n.y, w: n.w, h: n.h,
+        hash: stableDataHash(n.data),
+        imageBlobKey: n.imageBlobKey,
+        imageUrl: n.imageBlobKey
+          ? await ctx.blobs.getUrl(n.imageBlobKey).catch(() => null)
+          : null,
+        thumbUrl: n.thumbBlobKey
+          ? await ctx.blobs.getUrl(n.thumbBlobKey).catch(() => null)
+          : null,
+      })));
+      return { snapshot: snapshotToOut(snap), nodes, edgeCount: payload.edges.length };
+    },
+  }),
+  createSnapshot: defineAction({
+    description:
+      "给当前画布存一个版本快照；自动快照会去重并按间隔节流。",
+    request: z.object({
+      boardId: z.number().int(),
+      name: z.string().trim().max(60).default(""),
+      kind: z.enum(["auto", "manual"]).default("manual"),
+      minIntervalMinutes: z.number().min(0).max(1440).default(0),
+    }),
+    response: z.object({
+      snapshot: snapshotOut,
+      created: z.boolean(),
+    }),
+    async handler(ctx, args) {
+      const result = await createSnapshotInternal(
+        ctx,
+        args.boardId,
+        args.name,
+        args.kind,
+        args.minIntervalMinutes,
+      );
+      if (args.kind === "manual" && result.created) {
+        await logActivity(ctx, args.boardId, "保存版本", `「${args.name || "手动版本"}」`);
+      }
+      ctx.invalidateQueries();
+      return result;
+    },
+  }),
+  restoreSnapshot: defineAction({
+    description:
+      "把画布恢复到某个版本快照；恢复前会自动备份当前状态。",
+    request: z.object({ id: z.number().int() }),
+    response: z.object({ nodeCount: z.number(), edgeCount: z.number() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [snap] = await db
+        .select()
+        .from(schema.snapshots)
+        .where(eq(schema.snapshots.id, args.id))
+        .limit(1);
+      if (!snap) throw new Error("这个版本不存在了，可能已被删除。");
+      let payload: BoardPayload;
+      try {
+        const parsed: unknown = JSON.parse(snap.payload);
+        payload = z
+          .object({
+            nodes: z.array(fullNodeSchema).max(500),
+            edges: z.array(fullEdgeSchema).max(1000),
+          })
+          .parse(parsed);
+      } catch {
+        throw new Error("这个版本的数据损坏，无法恢复。");
+      }
+      await createSnapshotInternal(
+        ctx,
+        snap.boardId,
+        "恢复前自动备份",
+        "before-restore",
+        0,
+      );
+      await replaceBoardStateInternal(ctx, snap.boardId, payload);
+      await logActivity(
+        ctx,
+        snap.boardId,
+        "恢复版本",
+        `恢复到「${snap.name || "未命名版本"}」（${payload.nodes.length} 张卡）`,
+      );
+      ctx.invalidateQueries();
+      return {
+        nodeCount: payload.nodes.length,
+        edgeCount: payload.edges.length,
+      };
+    },
+  }),
+  deleteSnapshot: defineAction({
+    description: "删除一个版本快照。",
+    request: z.object({ id: z.number().int() }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      const [snap] = await db.select().from(schema.snapshots).where(eq(schema.snapshots.id, args.id)).limit(1);
+      await db.delete(schema.snapshots).where(eq(schema.snapshots.id, args.id));
+      if (snap) await logActivity(ctx, snap.boardId, "删除版本", `「${snap.name || "未命名版本"}」`);
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+  importBoard: defineAction({
+    description:
+      "导入导出的项目 JSON，新建一个项目画布并恢复卡片与连线（图片不随 JSON 导入，需按资产包重新上传）。",
+    request: z.object({
+      name: z.string().trim().min(1).max(60),
+      nodes: z
+        .array(
+          z.object({
+            id: z.number().int(),
+            kind: kindSchema,
+            title: z.string().max(80),
+            x: coordSchema,
+            y: coordSchema,
+            w: z.number().min(40).max(3000),
+            h: z.number().min(24).max(3000),
+            z: zOrderSchema,
+            color: z.string().max(20),
+            data: dataInSchema,
+          }),
+        )
+        .max(500),
+      edges: z
+        .array(
+          z.object({
+            fromId: z.number().int(),
+            toId: z.number().int(),
+            label: z.string().max(60).default(""),
+          }),
+        )
+        .max(1000),
+    }),
+    response: z.object({ id: z.number(), nodeCount: z.number() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const [board] = await db
+        .insert(schema.boards)
+        .values({ name: args.name })
+        .returning();
+      if (!board) throw new Error("导入失败，请再试一次。");
+      const idMap = new Map<number, number>();
+      for (const n of args.nodes) {
+        const [row] = await db
+          .insert(schema.nodes)
+          .values({
+            boardId: board.id,
+            kind: n.kind,
+            title: n.title,
+            x: n.x,
+            y: n.y,
+            w: n.w,
+            h: n.h,
+            z: n.z,
+            color: n.color,
+            data: JSON.stringify(n.data),
+          })
+          .returning();
+        if (row) idMap.set(n.id, row.id);
+      }
+      const seen = new Set<string>();
+      for (const e of args.edges) {
+        const fromId = idMap.get(e.fromId);
+        const toId = idMap.get(e.toId);
+        if (fromId == null || toId == null || fromId === toId) continue;
+        const key = `${Math.min(fromId, toId)}-${Math.max(fromId, toId)}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        await db.insert(schema.edges).values({
+          boardId: board.id,
+          fromId,
+          toId,
+          label: e.label ?? "",
+        });
+      }
+      await logActivity(
+        ctx,
+        board.id,
+        "导入项目",
+        `「${args.name}」（${idMap.size} 张卡）`,
+      );
+      ctx.invalidateQueries();
+      return { id: board.id, nodeCount: idMap.size };
+    },
+  }),
+};

@@ -1,0 +1,244 @@
+// Component engineering (v1.0.0): media actions, split verbatim
+// from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
+import { defineAction, z } from "@hatch/space-sdk";
+import { eq } from "drizzle-orm";
+import * as schema from "../schema";
+import { audioFamilyOf, decodeBase64Strict, IMAGE_MIMES, parseData, sniffAudioMime, sniffImageMime } from "../core";
+import { getNodeRow, okResponse, KIND_LABELS, logActivity, enforceRateLimit } from "../shared";
+
+export const mediaActions = {
+  uploadImage: defineAction({
+    description: "把用户上传的图片存为卡片的参考图。",
+    request: z.object({
+      nodeId: z.number().int(),
+      dataBase64: z.string().min(1).max(16_000_000),
+      mimeType: z.string().max(60),
+      thumbBase64: z.string().max(2_000_000).optional(),
+      thumbMimeType: z.string().max(60).optional(),
+    }),
+    response: z.object({ imageUrl: z.string() }),
+    async handler(ctx, args) {
+      if (!IMAGE_MIMES.includes(args.mimeType)) {
+        throw new Error("只支持 PNG、JPEG、WebP 或 GIF 图片。");
+      }
+      const node = await getNodeRow(ctx, args.nodeId);
+      await enforceRateLimit(ctx, "upload", "uploadImage", node.boardId);
+      if (node.kind === "audio") {
+        throw new Error("音频卡不能放图片，请选一张图片卡。");
+      }
+      if (node.kind === "lottie") {
+        throw new Error("Lottie 卡不能放图片，请上传 Lottie JSON 动画文件。");
+      }
+      const bytes = decodeBase64Strict(args.dataBase64);
+      if (!bytes) throw new Error("图片数据损坏，请重新选择文件。");
+      if (bytes.byteLength > 12 * 1024 * 1024) {
+        throw new Error("图片太大了，请选 12MB 以内的图片。");
+      }
+      // Magic bytes must agree with the declared type: a renamed
+      // HTML/SVG/script file is never stored as an "image".
+      if (sniffImageMime(bytes) !== args.mimeType) {
+        throw new Error("这个文件不是有效的图片，或格式和扩展名对不上。");
+      }
+      const ext = args.mimeType.split("/")[1] ?? "png";
+      const key = `nodes/${args.nodeId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      await ctx.blobs.put(key, bytes, { contentType: args.mimeType });
+      // Thumbnail generated client-side so cards render a small image
+      // and only the preview loads the full-size one.
+      let thumbKey: string | null = null;
+      if (
+        args.thumbBase64 &&
+        args.thumbMimeType &&
+        /^image\/(png|jpeg|webp)$/.test(args.thumbMimeType)
+      ) {
+        const thumbBytes = decodeBase64Strict(args.thumbBase64);
+        if (
+          thumbBytes &&
+          thumbBytes.byteLength <= 1024 * 1024 &&
+          sniffImageMime(thumbBytes) === args.thumbMimeType
+        ) {
+          const text2 = args.thumbMimeType.split("/")[1] ?? "webp";
+          thumbKey = `nodes/${args.nodeId}/thumb-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${text2}`;
+          await ctx.blobs.put(thumbKey, thumbBytes, {
+            contentType: args.thumbMimeType,
+          });
+        }
+      }
+      if (node.imageBlobKey && node.imageBlobKey !== key) {
+        // Only delete the old blob if no other card shares it (duplicates do).
+        const sharers = await ctx
+          .db<typeof schema>()
+          .select({ id: schema.nodes.id })
+          .from(schema.nodes)
+          .where(eq(schema.nodes.imageBlobKey, node.imageBlobKey));
+        if (sharers.length <= 1) {
+          await ctx.blobs.delete(node.imageBlobKey).catch(() => undefined);
+        }
+      }
+      if (node.thumbBlobKey && node.thumbBlobKey !== thumbKey) {
+        const sharers = await ctx
+          .db<typeof schema>()
+          .select({ id: schema.nodes.id })
+          .from(schema.nodes)
+          .where(eq(schema.nodes.thumbBlobKey, node.thumbBlobKey));
+        if (sharers.length <= 1) {
+          await ctx.blobs.delete(node.thumbBlobKey).catch(() => undefined);
+        }
+      }
+      await ctx
+        .db<typeof schema>()
+        .update(schema.nodes)
+        .set({ imageBlobKey: key, thumbBlobKey: thumbKey, updatedAt: new Date() })
+        .where(eq(schema.nodes.id, args.nodeId));
+      await logActivity(
+        ctx,
+        node.boardId,
+        "上传图片",
+        `给「${node.title || KIND_LABELS[node.kind] || "卡片"}」换了图片`,
+      );
+      ctx.invalidateQueries();
+      return { imageUrl: await ctx.blobs.getUrl(key) };
+    },
+  }),
+  uploadAudio: defineAction({
+    description: "把用户上传的音频存到音频卡上（配音/音效/配乐），带时长与波形峰值。",
+    request: z.object({
+      nodeId: z.number().int(),
+      dataBase64: z.string().min(1).max(28_000_000),
+      mimeType: z.string().max(60),
+      fileName: z.string().max(120).default(""),
+      durationSec: z.string().max(20).default(""),
+      waveform: z.string().max(600).default(""),
+    }),
+    response: z.object({ audioUrl: z.string() }),
+    async handler(ctx, args) {
+      const family = audioFamilyOf(args.mimeType);
+      if (!family) {
+        throw new Error("只支持音频文件（MP3、WAV、M4A、OGG 等）。");
+      }
+      const node = await getNodeRow(ctx, args.nodeId);
+      await enforceRateLimit(ctx, "upload", "uploadAudio", node.boardId);
+      if (node.kind !== "audio") {
+        throw new Error("音频只能放到音频卡上。");
+      }
+      const bytes = decodeBase64Strict(args.dataBase64);
+      if (!bytes) throw new Error("音频数据损坏，请重新选择文件。");
+      if (bytes.byteLength > 20 * 1024 * 1024) {
+        throw new Error("音频太大了，请选 20MB 以内的文件。");
+      }
+      // Magic bytes must agree with the declared type, and the
+      // stored content type is the sniffed canonical one — never
+      // a client-supplied string.
+      const sniffed = sniffAudioMime(bytes);
+      if (sniffed !== family) {
+        throw new Error("这个文件不是有效的音频，或格式和扩展名对不上。");
+      }
+      const ext = (args.fileName.split(".").pop() || sniffed.split("/")[1] || "mp3")
+        .toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "mp3";
+      const key = `nodes/${args.nodeId}/audio-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      await ctx.blobs.put(key, bytes, { contentType: sniffed });
+      if (node.imageBlobKey && node.imageBlobKey !== key) {
+        const sharers = await ctx.db<typeof schema>().select({ id: schema.nodes.id })
+          .from(schema.nodes).where(eq(schema.nodes.imageBlobKey, node.imageBlobKey));
+        if (sharers.length <= 1) await ctx.blobs.delete(node.imageBlobKey).catch(() => undefined);
+      }
+      const data = { ...parseData(node.data), fileName: args.fileName, durationSec: args.durationSec, waveform: args.waveform };
+      await ctx.db<typeof schema>().update(schema.nodes)
+        .set({ imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data), updatedAt: new Date() })
+        .where(eq(schema.nodes.id, args.nodeId));
+      await logActivity(ctx, node.boardId, "上传音频", `给「${node.title || "音频"}」换了音频`);
+      ctx.invalidateQueries();
+      return { audioUrl: await ctx.blobs.getUrl(key) };
+    },
+  }),
+  uploadLottie: defineAction({
+    description: "把用户上传的 Lottie JSON 动画存到 Lottie 卡上，校验格式并记录帧率/时长/图层数。",
+    request: z.object({
+      nodeId: z.number().int(),
+      dataBase64: z.string().min(1).max(12_000_000),
+      fileName: z.string().max(120).default(""),
+    }),
+    response: z.object({ lottieUrl: z.string() }),
+    async handler(ctx, args) {
+      const node = await getNodeRow(ctx, args.nodeId);
+      await enforceRateLimit(ctx, "upload", "uploadLottie", node.boardId);
+      if (node.kind !== "lottie") {
+        throw new Error("Lottie 动画只能放到 Lottie 卡上。");
+      }
+      const bytes = decodeBase64Strict(args.dataBase64);
+      if (!bytes) throw new Error("动画文件数据损坏，请重新选择文件。");
+      if (bytes.byteLength > 8 * 1024 * 1024) {
+        throw new Error("Lottie 文件太大了，请选 8MB 以内的 JSON。");
+      }
+      // Validate the real Lottie shape server-side (version, frame
+      // rate, in/out frames, stage size, layers) — a renamed
+      // project/design JSON is never stored as an animation.
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        throw new Error("这个文件不是有效的 JSON，Lottie 要选 .json 动画文件。");
+      }
+      const o = (parsed ?? {}) as Record<string, unknown>;
+      const fr = typeof o.fr === "number" ? o.fr : 0;
+      const ip = typeof o.ip === "number" ? o.ip : NaN;
+      const op = typeof o.op === "number" ? o.op : NaN;
+      const w = typeof o.w === "number" ? o.w : 0;
+      const h = typeof o.h === "number" ? o.h : 0;
+      const layers = Array.isArray(o.layers) ? o.layers.length : 0;
+      if (
+        typeof o.v !== "string" || !o.v || !(fr > 0) || !(w > 0) || !(h > 0) ||
+        !Number.isFinite(ip) || !Number.isFinite(op) || op <= ip || layers === 0
+      ) {
+        throw new Error("这不是 Lottie 动画文件（缺帧率/图层），请选 AE Bodymovin 或 LottieFiles 导出的 .json。");
+      }
+      const key = `nodes/${args.nodeId}/lottie-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`;
+      await ctx.blobs.put(key, bytes, { contentType: "application/json" });
+      if (node.imageBlobKey && node.imageBlobKey !== key) {
+        const sharers = await ctx.db<typeof schema>().select({ id: schema.nodes.id })
+          .from(schema.nodes).where(eq(schema.nodes.imageBlobKey, node.imageBlobKey));
+        if (sharers.length <= 1) await ctx.blobs.delete(node.imageBlobKey).catch(() => undefined);
+      }
+      const data = {
+        ...parseData(node.data),
+        fileName: args.fileName,
+        lottieFr: String(fr),
+        lottieDuration: ((op - ip) / fr).toFixed(2),
+        lottieW: String(w),
+        lottieH: String(h),
+        lottieLayers: String(layers),
+      };
+      await ctx.db<typeof schema>().update(schema.nodes)
+        .set({ imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data), updatedAt: new Date() })
+        .where(eq(schema.nodes.id, args.nodeId));
+      await logActivity(ctx, node.boardId, "上传 Lottie", `给「${node.title || "Lottie 动画"}」换了动画`);
+      ctx.invalidateQueries();
+      return { lottieUrl: await ctx.blobs.getUrl(key) };
+    },
+  }),
+  clearImage: defineAction({
+    description: "移除卡片上的参考图（不删其他卡片共用的图片）。",
+    request: z.object({ nodeId: z.number().int() }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const node = await getNodeRow(ctx, args.nodeId);
+      await ctx
+        .db<typeof schema>()
+        .update(schema.nodes)
+        .set({ imageBlobKey: null, thumbBlobKey: null, updatedAt: new Date() })
+        .where(eq(schema.nodes.id, args.nodeId));
+      if (node.imageBlobKey) {
+        const sharers = await ctx
+          .db<typeof schema>()
+          .select({ id: schema.nodes.id })
+          .from(schema.nodes)
+          .where(eq(schema.nodes.imageBlobKey, node.imageBlobKey));
+        if (sharers.length === 0) {
+          await ctx.blobs.delete(node.imageBlobKey).catch(() => undefined);
+        }
+      }
+      await logActivity(ctx, node.boardId, "移除图片", `「${node.title || "未命名"}」`);
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+};
