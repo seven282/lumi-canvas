@@ -4,6 +4,11 @@ import { Download } from "lucide-react";
 import { designSummary, toSkillDesignJson, type UiDesign } from "../../lib/ui-design";
 import { exportHtml, exportReact, exportTokens } from "../../lib/ui-design-export";
 import { buildComponentDocs } from "../../lib/ui-docs";
+import {
+  exportTokensJson,
+  exportTokensScss,
+  exportTokensTailwind,
+} from "../../lib/ui-tokens-export";
 import { UiPreflight } from "./UiPreflight";
 
 export function UiExportTab(props: {
@@ -15,6 +20,9 @@ export function UiExportTab(props: {
     ["导出 HTML", "语义化标签 + CSS 变量，双击预览、可直接改", () => downloadText(`${design.name || "ui-design"}.html`, exportHtml(design), "text/html")],
     ["导出 React + Tailwind", "独立组件 + 变量令牌，接入项目继续开发", () => downloadText(`${design.name || "UiDesign"}.tsx`, exportReact(design))],
     ["导出设计令牌 CSS", ":root 变量，并入全局样式", () => downloadText("tokens.css", exportTokens(design), "text/css")],
+    ["导出令牌 JSON", "W3C 设计令牌格式，Style Dictionary / Tokens Studio 可读", () => downloadText("tokens.json", exportTokensJson(design), "application/json")],
+    ["导出令牌 SCSS", "$变量，并入 Sass 项目", () => downloadText("tokens.scss", exportTokensScss(design))],
+    ["导出令牌 Tailwind", "Tailwind v4 @theme，并入全局 CSS 变工具类", () => downloadText("tokens.tailwind.css", exportTokensTailwind(design), "text/css")],
     ["导出 design.json", "ui-designer 格式，可被 Agent 读写", () => downloadText("design.json", toSkillDesignJson(design), "application/json")],
     ["导出组件文档", "Markdown 交接文档：令牌、字阶、组件清单与注释", () => downloadText(`${design.name || "ui-design"}-组件文档.md`, buildComponentDocs(design), "text/markdown")],
   ];
