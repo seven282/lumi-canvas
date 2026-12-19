@@ -1,7 +1,12 @@
 // Unit tests for server pure logic (parseData, edge labels).
 // Run: bun test tests
 import { describe, expect, test } from "bun:test";
-import { defaultEdgeLabel, parseData } from "../server/src/core";
+import {
+  defaultEdgeLabel,
+  parseData,
+  stripCardLock,
+  stripCardLockJson,
+} from "../server/src/core";
 
 describe("parseData", () => {
   test("keeps string fields only", () => {
@@ -28,5 +33,23 @@ describe("defaultEdgeLabel", () => {
   test("unknown pairs fall back to 引用", () => {
     expect(defaultEdgeLabel("note", "note")).toBe("引用");
     expect(defaultEdgeLabel("bogus", "bogus")).toBe("引用");
+  });
+});
+
+describe("stripCardLock (copies start unlocked)", () => {
+  test("object form drops only layerLocked", () => {
+    expect(stripCardLock({ layerLocked: "1", locked: "1", prompt: "小鹿" })).toEqual({
+      locked: "1",
+      prompt: "小鹿",
+    });
+    const plain = { prompt: "小鹿" };
+    expect(stripCardLock(plain)).toBe(plain);
+  });
+  test("json form strips the flag, malformed input passes through", () => {
+    expect(
+      JSON.parse(stripCardLockJson('{"layerLocked":"1","prompt":"小鹿"}')),
+    ).toEqual({ prompt: "小鹿" });
+    expect(stripCardLockJson('{"prompt":"小鹿"}')).toBe('{"prompt":"小鹿"}');
+    expect(stripCardLockJson("{oops")).toBe("{oops");
   });
 });

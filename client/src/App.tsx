@@ -205,6 +205,9 @@ type ShapeStyle,
 type ZipEntry,
 APP_VERSION,
 APP_RELEASE_NOTE,
+isCardLocked,
+cardLockBatchTarget,
+withoutCardLock,
 classifyImportFile,
 generationCostHint,
 importGridSpot,
@@ -1082,10 +1085,12 @@ function isLocked(node: CanvasNode): boolean {
   return (node.kind === "character" || node.kind === "subject") && node.data.locked === "1";
 }
 
-/** Layer lock （卡片锁定）: card can be selected but not dragged,
- *  resized or deleted until unlocked in the layer list / top bar. */
+/** Layer lock （卡片锁定）: card can be selected but not dragged
+ *  or resized until unlocked from the card top bar. Deleting a
+ *  locked card still follows the normal trash flow (recoverable).
+ *  Flag + batch rules live in lib/core (unit-tested). */
 function isLayerLocked(node: CanvasNode): boolean {
-  return node.data.layerLocked === "1";
+  return isCardLocked(node.data);
 }
 
 
@@ -6116,14 +6121,23 @@ export function App() {
     for (const f of nodes.filter((n) => n.kind === "frame")) {
       for (const m of frameMembers(f, nodes)) framedIds.add(m.id);
     }
+    const lockedCount = nodes.filter(
+      (n) => n.kind !== "frame" && isLayerLocked(n),
+    ).length;
     const tidyNodes = nodes.filter(
-      (n) => n.kind !== "frame" && n.kind !== "shape" && !framedIds.has(n.id),
+      (n) =>
+        n.kind !== "frame" &&
+        n.kind !== "shape" &&
+        !framedIds.has(n.id) &&
+        !isLayerLocked(n),
     );
     if (tidyNodes.length === 0) {
       showNotice(
         nodes.length === 0
           ? "画布还是空的，先建一张卡"
-          : "卡片都在分组框里，分组内不参与排齐",
+          : lockedCount > 0
+            ? "卡片都锁定了，先解锁再排齐"
+            : "卡片都在分组框里，分组内不参与排齐",
       );
       return;
     }
@@ -6250,11 +6264,12 @@ export function App() {
       });
     }
     showNotice(
-      mode === "grid"
+      (mode === "grid"
         ? "已网格排版：按类型和名称顺序"
         : mode === "rows"
           ? "已按类型横排：人物一排、镜头一排"
-          : "已按类型排齐：人物在左，镜头在右",
+          : "已按类型排齐：人物在左，镜头在右") +
+        (lockedCount > 0 ? `；${lockedCount} 张锁定卡没动` : ""),
     );
     },
     [nodes, batchUpdateNodes, showNotice, animateViewport],
@@ -6919,7 +6934,7 @@ export function App() {
     }
     setSelectedEdgeId(null);
     if (isLayerLocked(node)) {
-      showNotice("卡片已锁定，先在卡片列表或顶栏「更多」里解锁");
+      showNotice("卡片已锁定，点顶栏锁图标解锁");
       return;
     }
     cancelViewportAnim();
@@ -8633,6 +8648,7 @@ export function App() {
         boardId: activeBoardId,
         nodes: source.nodes.map((n) => ({
           ...nodeToFull(n),
+          data: withoutCardLock(n.data),
           sourceId: n.id,
         })),
         edges: source.edges.map((e) => ({
@@ -8673,18 +8689,14 @@ export function App() {
 
   const deleteSelection = useCallback(() => {
     if (selectedIds.length === 0) return;
-    const locked = selectedNodes.filter((n) => isLayerLocked(n));
-    const deletable = selectedIds.filter((id) => !locked.some((n) => n.id === id));
-    if (locked.length > 0) {
-      showNotice(`有 ${locked.length} 张卡卡片已锁定，已跳过删除`);
-    }
-    if (deletable.length === 0) return;
-    if (deletable.length === 1 && deletable[0] != null) {
-      deleteNode.mutate(deletable[0]);
+    // Locked cards delete through the same trash flow as any card
+    // (recoverable); the lock only guards dragging / resizing.
+    if (selectedIds.length === 1 && selectedIds[0] != null) {
+      deleteNode.mutate(selectedIds[0]);
     } else {
-      deleteNodes.mutate(deletable);
+      deleteNodes.mutate(selectedIds);
     }
-  }, [selectedIds, selectedNodes, deleteNode, deleteNodes, showNotice]);
+  }, [selectedIds, deleteNode, deleteNodes]);
 
   const toggleFavorite = useCallback(
     (targets: CanvasNode[]) => {
@@ -8831,16 +8843,34 @@ export function App() {
     [applyLayerOrder],
   );
 
-  const toggleLayerLock = useCallback(
-    (node: CanvasNode) => {
-      const locking = !isLayerLocked(node);
-      updateNode.mutate({
-        id: node.id,
-        data: { ...node.data, layerLocked: locking ? "1" : "" },
-      });
-      showNotice(locking ? "卡片已锁定，不能拖动/缩放/删除" : "卡片已解锁");
+  /** Lock/unlock one or many cards. Mixed selection locks all
+   *  first; only an all-locked selection unlocks (core rule). */
+  const toggleLayerLocks = useCallback(
+    (targets: CanvasNode[]) => {
+      const locking = cardLockBatchTarget(targets.map((n) => n.data));
+      if (locking == null) return;
+      for (const n of targets) {
+        if (isLayerLocked(n) === locking) continue;
+        updateNode.mutate({
+          id: n.id,
+          data: { ...n.data, layerLocked: locking ? "1" : "" },
+        });
+      }
+      showNotice(
+        targets.length === 1
+          ? locking
+            ? "卡片已锁定，不能拖动/缩放"
+            : "卡片已解锁"
+          : locking
+            ? `已锁定 ${targets.length} 张卡，不能拖动/缩放`
+            : `已解锁 ${targets.length} 张卡`,
+      );
     },
     [updateNode, showNotice],
+  );
+  const toggleLayerLock = useCallback(
+    (node: CanvasNode) => toggleLayerLocks([node]),
+    [toggleLayerLocks],
   );
 
   // ---- Card-internal layers （卡内图层） -------------------------------
@@ -9566,8 +9596,15 @@ export function App() {
 
   const alignSelection = useCallback(
     (mode: AlignMode) => {
-      const cards = selectedNodes.filter((n) => n.kind !== "frame");
-      if (cards.length < 2) return;
+      const picked = selectedNodes.filter((n) => n.kind !== "frame");
+      const cards = picked.filter((n) => !isLayerLocked(n));
+      const skippedLocked = picked.length - cards.length;
+      if (cards.length < 2) {
+        if (skippedLocked > 0) {
+          showNotice("锁定卡不参与对齐，先解锁或多选几张未锁定的卡");
+        }
+        return;
+      }
       if ((mode === "distribute-x" || mode === "distribute-y") && cards.length < 3) {
         showNotice(mode === "distribute-x" ? "横向分布至少选 3 张卡" : "纵向分布至少选 3 张卡");
         return;
@@ -9588,7 +9625,7 @@ export function App() {
         "distribute-x": "已横向等距分布", "distribute-y": "已纵向等距分布",
         "row-gap": "已横排等距排列（间距 24）", "column-gap": "已竖排等距排列（间距 24）",
       };
-      showNotice(labels[mode]);
+      showNotice(labels[mode] + (skippedLocked > 0 ? `；${skippedLocked} 张锁定卡没动` : ""));
     },
     [selectedNodes, nodeById, batchUpdateNodes, showNotice],
   );
@@ -9754,8 +9791,14 @@ export function App() {
         }
         const updates = [...dragSet].flatMap((id) => {
           const n = nodeById.get(id);
-          return n ? [{ id, x: n.x + dx, y: n.y + dy }] : [];
+          return n && !isLayerLocked(n)
+            ? [{ id, x: n.x + dx, y: n.y + dy }]
+            : [];
         });
+        if (updates.length === 0) {
+          showNotice("卡片已锁定，点顶栏锁图标解锁后再移动");
+          return;
+        }
         setOverrides((prev) => {
           const next = { ...prev };
           for (const u of updates) {
@@ -11034,6 +11077,35 @@ export function App() {
                           </div>
                         )}
                       </div>
+                      {(() => {
+                        const allLocked = selectedNodes.every((n) =>
+                          isLayerLocked(n),
+                        );
+                        return (
+                          <button
+                            type="button"
+                            aria-label={
+                              allLocked
+                                ? "解锁所选卡片"
+                                : "锁定所选卡片，防误拖"
+                            }
+                            aria-pressed={allLocked}
+                            title={
+                              allLocked
+                                ? "所选卡片已锁定，点全部解锁"
+                                : "锁定所选卡片（防误拖/缩放）"
+                            }
+                            className="dark-bar-btn dark-bar-icon shrink-0"
+                            onClick={() => toggleLayerLocks(selectedNodes)}
+                          >
+                            {allLocked ? (
+                              <Lock size={16} />
+                            ) : (
+                              <LockOpen size={16} />
+                            )}
+                          </button>
+                        );
+                      })()}
                       <button
                         type="button"
                         aria-label="删除所选卡片"
@@ -13765,7 +13837,7 @@ export function App() {
                     <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
                   </summary>
                   <p className="pb-3 text-[var(--dim)]">
-                    沉浸式全屏画布：顶部细栏左边是项目名和「资产管理」，右边是搜索、导出、更多（历史和主题收在「更多」里）；左侧浮动竖工具条是纯图标（悬停看名称）：选择、抓手、文字、图片、人物、镜头、连线、分组框、上传，更多工具里有便签、批注和适配器；左下角是缩放条，右下角是「与 AI 对话」。点「资产管理」，左侧展开独立的资产栏（不在画布里，画布自动让位）：画布资产按分组列缩略图和名称、点定位、点眼睛隐藏，全部资产汇总所有项目；收起后画布恢复全宽。选中卡片只出现蓝色描边和顶栏，不弹窗；点顶栏的属性图标才在右侧打开属性面板（名称、字段、分类标签，每组可折叠，左边缘可拖动调整宽度，双击恢复默认），点空白处收起。右下角「与 AI 对话」打开悬浮输入框：选中图片会自动作为引用出现在输入框上方（胶囊上也能看到缩略图），打字点发送，图和要求一起发到主对话，改好的新图放回画布新卡；引用可点叉去掉，换一张选中自动更新，多选带多张，没选中就是普通对话。选中一张卡时输入框里还有改提示词、想台词、拆镜头三个快捷标签，结果可一键写回卡片。深色是默认主题，顶部「更多」里可切浅色。手机上属性是底部面板，资产栏占满屏、点卡自动收起并飞过去。连线中间的加号可在两张卡之间插入新卡。改动会自动保存，顶部小字显示节点数和保存状态。动作都在选中卡片上方浮出的深色顶栏里，一排（悬停看名称）：生成、多角度、抠图、超清、编辑、导出、属性，人物卡多一个锁定，镜头卡多一个首尾帧；点了哪个功能才出现对应面板或弹窗；复制、连线、收藏、替换/移除图片、存模板、置顶和删除收在顶栏「更多」菜单里，防误点；同一个功能只出现一处。选中框是蓝色，卡片名字显示在左上角；多选时顶栏变成批量操作（批量出图、批量导出、分组、对齐、删除），跟着选区走。空白画布上的「一句话
+                    沉浸式全屏画布：顶部细栏左边是项目名和「资产管理」，右边是搜索、导出、更多（历史和主题收在「更多」里）；左侧浮动竖工具条是纯图标（悬停看名称）：选择、抓手、文字、图片、人物、镜头、连线、分组框、上传，更多工具里有便签、批注和适配器；左下角是缩放条，右下角是「与 AI 对话」。点「资产管理」，左侧展开独立的资产栏（不在画布里，画布自动让位）：画布资产按分组列缩略图和名称、点定位、点眼睛隐藏，全部资产汇总所有项目；收起后画布恢复全宽。选中卡片只出现蓝色描边和顶栏，不弹窗；点顶栏的属性图标才在右侧打开属性面板（名称、字段、分类标签，每组可折叠，左边缘可拖动调整宽度，双击恢复默认），点空白处收起。右下角「与 AI 对话」打开悬浮输入框：选中图片会自动作为引用出现在输入框上方（胶囊上也能看到缩略图），打字点发送，图和要求一起发到主对话，改好的新图放回画布新卡；引用可点叉去掉，换一张选中自动更新，多选带多张，没选中就是普通对话。选中一张卡时输入框里还有改提示词、想台词、拆镜头三个快捷标签，结果可一键写回卡片。深色是默认主题，顶部「更多」里可切浅色。手机上属性是底部面板，资产栏占满屏、点卡自动收起并飞过去。连线中间的加号可在两张卡之间插入新卡。改动会自动保存，顶部小字显示节点数和保存状态。动作都在选中卡片上方浮出的深色顶栏里，一排（悬停看名称）：生成、多角度、抠图、超清、编辑、导出、锁定、属性，人物卡多一个参考锁定（锁参考图和一致性提示词），镜头卡多一个首尾帧；点了哪个功能才出现对应面板或弹窗；复制、连线、收藏、替换/移除图片、存模板、置顶和删除收在顶栏「更多」菜单里，防误点；同一个功能只出现一处。选中框是蓝色，卡片名字显示在左上角；多选时顶栏变成批量操作（批量出图、批量导出、分组、对齐、锁定、删除），跟着选区走。空白画布上的「一句话
                     AI 建项目」，输入剧情梗概，人物卡和分镜卡会自动生成并排好。
                   </p>
                 </details>
@@ -15240,6 +15312,16 @@ function NodeCard(props: {
             <span aria-hidden="true" className="dark-bar-divider" />
             <button
               type="button"
+              aria-label={layerLocked ? "解锁卡片" : "锁定卡片，防误拖"}
+              aria-pressed={layerLocked}
+              title={layerLocked ? "卡片已锁定，点解锁" : "锁定卡片（防误拖/缩放）"}
+              className="dark-bar-btn dark-bar-icon shrink-0"
+              onClick={props.onToggleLayerLock}
+            >
+              {layerLocked ? <Lock size={16} /> : <LockOpen size={16} />}
+            </button>
+            <button
+              type="button"
               aria-label={props.inspectorOpen ? "收起属性面板" : "编辑属性"}
               aria-pressed={props.inspectorOpen}
               title="属性（名称、字段、分类、标签）"
@@ -15366,17 +15448,6 @@ function NodeCard(props: {
                   <button type="button" role="menuitem" aria-label="卡片移到最下层" className="menu-item" onClick={() => { setMoreOpen(false); props.onLayerAction("bottom"); }}>
                     <ChevronsDown size={15} className="shrink-0" /> 移到最下层
                   </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    aria-label={layerLocked ? "解锁卡片" : "锁定卡片，防误拖"}
-                    aria-pressed={layerLocked}
-                    className="menu-item"
-                    onClick={() => { setMoreOpen(false); props.onToggleLayerLock(); }}
-                  >
-                    {layerLocked ? <LockOpen size={15} className="shrink-0" /> : <Lock size={15} className="shrink-0" />}
-                    {layerLocked ? "解锁卡片" : "锁定卡片"}
-                  </button>
                   {isAudio && node.imageUrl && (
                     <button type="button" role="menuitem" aria-label="移除这张卡的音频" className="menu-item" onClick={() => { setMoreOpen(false); props.onRemoveImage(); }}>
                       <Trash2 size={15} className="shrink-0" /> 移除音频
@@ -15418,8 +15489,7 @@ function NodeCard(props: {
                     <button
                       type="button"
                       role="menuitem"
-                      aria-label={layerLocked ? "卡片已锁定，先解锁再删除" : isFrame ? "删除分组框，保留组内卡片" : "删除这张卡"}
-                      disabled={layerLocked}
+                      aria-label={isFrame ? "删除分组框，保留组内卡片" : "删除这张卡"}
                       className="menu-item menu-danger"
                       onClick={() => setConfirmDelete(true)}
                     >

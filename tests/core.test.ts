@@ -3,6 +3,9 @@
 import { describe, expect, test } from "bun:test";
 import {
   buildImagePageHtml,
+  cardLockBatchTarget,
+  isCardLocked,
+  withoutCardLock,
   cardLayersOf,
   clamp,
   crc32,
@@ -299,5 +302,32 @@ describe("resolveCodeExportTarget （选中导出不偷换卡）", () => {
     const bad = buildImagePageHtml({ title: "x", boardName: "app", imageDataUrl: "javascript:alert(1)" });
     expect(bad).not.toContain("javascript:");
     expect(bad).not.toContain("<img");
+  });
+});
+
+describe("card lock （卡片锁定）", () => {
+  test("only layerLocked === \"1\" locks; old cards default unlocked", () => {
+    expect(isCardLocked({ layerLocked: "1" })).toBe(true);
+    expect(isCardLocked({})).toBe(false);
+    expect(isCardLocked({ layerLocked: "" })).toBe(false);
+    expect(isCardLocked({ layerLocked: "0" })).toBe(false);
+    // data.locked is the character reference lock, not the card lock
+    expect(isCardLocked({ locked: "1" })).toBe(false);
+  });
+  test("batch target: mixed or all-unlocked locks all, all-locked unlocks", () => {
+    expect(cardLockBatchTarget([])).toBeNull();
+    expect(cardLockBatchTarget([{ layerLocked: "1" }])).toBe(false);
+    expect(cardLockBatchTarget([{}, {}])).toBe(true);
+    expect(cardLockBatchTarget([{ layerLocked: "1" }, {}])).toBe(true);
+    expect(
+      cardLockBatchTarget([{ layerLocked: "1" }, { layerLocked: "1" }]),
+    ).toBe(false);
+  });
+  test("copies start unlocked, other fields untouched, input not mutated", () => {
+    const data = { layerLocked: "1", locked: "1", prompt: "小鹿" };
+    expect(withoutCardLock(data)).toEqual({ locked: "1", prompt: "小鹿" });
+    expect(data.layerLocked).toBe("1");
+    const plain = { prompt: "小鹿" };
+    expect(withoutCardLock(plain)).toBe(plain);
   });
 });

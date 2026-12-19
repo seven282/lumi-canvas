@@ -22,6 +22,8 @@ RATE_LIMITS,
 rateLimitDecision,
 optimisticLockConflict,
 expectedUpdatedAtSchema,
+stripCardLock,
+stripCardLockJson,
 } from "./core";
 
 const kindSchema = z.enum([
@@ -1697,7 +1699,7 @@ export const Actions = {
             h: n.h,
             z: n.kind === "frame" ? Math.min(n.z, 1) : zTop,
             color: n.color,
-            data: JSON.stringify(n.data),
+            data: JSON.stringify(stripCardLock(n.data)),
             imageBlobKey: n.imageBlobKey,
             thumbBlobKey: n.thumbBlobKey ?? null,
           })
@@ -2646,7 +2648,7 @@ export const Actions = {
               ? 0
               : siblings.reduce((m, s) => Math.max(m, s.z), 0) + 1,
           color: tpl.color,
-          data: tpl.data,
+          data: stripCardLockJson(tpl.data),
           imageBlobKey: tpl.imageBlobKey,
           thumbBlobKey: tpl.thumbBlobKey,
         })

@@ -284,3 +284,23 @@ export function optimisticLockConflict(
 }
 
 export const expectedUpdatedAtSchema = z.string().max(40).optional();
+
+/** Card lock flag (data.layerLocked) is a placement guard on the
+ *  original card only: copies (clone / paste / template apply)
+ *  start unlocked so they can be positioned freely. Snapshot,
+ *  trash and board-import restores keep the flag — same cards
+ *  coming back, not new copies. */
+export function stripCardLock(
+  data: Record<string, string>,
+): Record<string, string> {
+  if (!("layerLocked" in data)) return data;
+  const next = { ...data };
+  delete next.layerLocked;
+  return next;
+}
+
+export function stripCardLockJson(raw: string): string {
+  const data = parseData(raw);
+  if (!("layerLocked" in data)) return raw;
+  return JSON.stringify(stripCardLock(data));
+}
