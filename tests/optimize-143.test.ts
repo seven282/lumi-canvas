@@ -22,12 +22,11 @@ const parseBudget = () => {
 };
 
 describe("CI 修复：包体积预算不再钉死旧字符串", () => {
-  test("当前预算精确值：JS 1.58MB / CSS 90KB / 合计 1.66MB", () => {
-    expect(parseBudget()).toEqual({
-      js: 1_580_000,
-      css: 90_000,
-      total: 1_660_000,
-    });
+  test("预算守上限（精确值钉在本轮 optimize-144）", () => {
+    const budget = parseBudget();
+    expect(budget.js).toBeLessThanOrEqual(1_590_000);
+    expect(budget.css).toBeLessThanOrEqual(90_000);
+    expect(budget.total).toBeLessThanOrEqual(1_670_000);
   });
 
   test("旧轮次测试不钉死预算字符串（漏同步不再红 CI）", () => {
@@ -37,7 +36,7 @@ describe("CI 修复：包体积预算不再钉死旧字符串", () => {
     );
     expect(files.length).toBeGreaterThan(20);
     for (const f of files) {
-      if (f === "optimize-143.test.ts") continue;
+      if (f === "optimize-144.test.ts") continue;
       const src = read(`tests/${f}`);
       expect(src, f).not.toMatch(/toContain\("(js|css|total): [\d_]+"\)/);
     }
@@ -48,28 +47,24 @@ describe("CI 修复：包体积预算不再钉死旧字符串", () => {
     expect(bundle).toContain("v1.4.1:");
     expect(bundle).toContain("v1.4.2:");
     expect(bundle).toContain("v1.4.3:");
+    expect(bundle).toContain("v1.4.4:");
   });
 });
 
-describe("版本 1.4.3 全处一致", () => {
+describe("版本全处一致（以 VERSION 为准，v1.4.4 起动态校验）", () => {
   test("VERSION / APP_VERSION / README / CHANGELOG / package.json", () => {
-    expect(read("VERSION").trim()).toBe("1.4.3");
+    const version = read("VERSION").trim();
     expect(read("client/src/lib/core.ts")).toContain(
-      'APP_VERSION = "1.4.3"',
+      `APP_VERSION = "${version}"`,
     );
-    expect(read("README.md")).toContain("version-1.4.3");
-    expect(read("CHANGELOG.md")).toContain("## [1.4.3]");
+    expect(read("README.md")).toContain(`version-${version}`);
+    expect(read("CHANGELOG.md")).toContain(`## [${version}]`);
     const pkg = JSON.parse(read("package.json")) as {
       version?: string;
       dependencies: Record<string, string>;
     };
-    expect(pkg.version ?? "1.4.3").toBe("1.4.3");
+    expect(pkg.version ?? version).toBe(version);
     expect(pkg.dependencies.recharts).toBeUndefined();
     expect(pkg.dependencies.zod).toBeUndefined();
-  });
-
-  test("发布说明与本版一致（不再是模板库旧文案）", () => {
-    const core = read("client/src/lib/core.ts");
-    expect(core).toContain("修复 CI 包体积预算测试");
   });
 });

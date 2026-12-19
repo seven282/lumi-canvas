@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { count, desc, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { coordSchema, referenceImageSchema } from "../core";
-import { nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, logActivity, enforceRateLimit } from "../shared";
+import { nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, enforceRateLimit } from "../shared";
 import { idSchema, instructionSchema, orientationSchema } from "../validation";
 import { aggregateGenerationStats } from "../generation-stats";
 
@@ -81,6 +81,8 @@ export const generationActions = {
         .enum(["square", "landscape", "portrait"])
         .optional(),
       reference: referenceImageSchema.optional(),
+      styleReference: referenceImageSchema.optional(),
+      styleRefWeight: z.number().int().min(0).max(100).default(50),
       titleOverride: z.string().trim().max(80).optional(),
       seed: z.string().trim().max(10).optional(),
     }),
@@ -98,7 +100,8 @@ export const generationActions = {
       const instruction = args.instruction.trim();
       const db = ctx.db<typeof schema>();
       const ref = await referencePromptSuffix(ctx, args.reference, prompt);
-      const finalPrompt = ref.prompt + seedSuffix(args.seed);
+      const style = await stylePromptSuffix(ctx, args.styleReference, args.styleRefWeight, ref.prompt);
+      const finalPrompt = style.prompt + seedSuffix(args.seed);
       const media = await ctx.tool.generate_media(finalPrompt.slice(0, 3000), {
         orientation,
       });
@@ -154,11 +157,12 @@ export const generationActions = {
           z: zTop,
           color: "violet",
           data: JSON.stringify({
-            caption: `由「${source.title || "卡片"}」生成${instruction ? `：${instruction}` : ""}${ref.referenceUsed ? "（带参考图）" : ""}`,
+            caption: `由「${source.title || "卡片"}」生成${instruction ? `：${instruction}` : ""}${ref.referenceUsed ? "（带参考图）" : ""}${style.styleUsed ? `（风格参考权重 ${args.styleRefWeight}）` : ""}`,
             prompt: finalPrompt.slice(0, 3900),
             generatedFrom: String(source.id),
             ...(seedValue(args.seed) ? { genSeed: seedValue(args.seed) } : {}),
             ...(ref.referenceUsed ? { referenceUsed: "1", referenceDesc: ref.referenceDesc.slice(0, 900) } : {}),
+            ...(style.styleUsed ? { styleReferenceUsed: "1", styleRefWeight: String(args.styleRefWeight), styleDesc: style.styleDesc.slice(0, 600) } : {}),
           }),
           imageBlobKey: media.blobKey,
         })

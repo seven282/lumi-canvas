@@ -283,6 +283,14 @@ const RATCHETS = [
   // v1.4.2 image refinement batch 1: pure lib + dialog.
   ["client/src/lib/image-refine.ts", 175],
   ["client/src/components/panels/ImageRefineDialog.tsx", 480],
+  // v1.4.4 batch 2: subject bundles + @mention + style reference.
+  ["client/src/lib/at-mention.ts", 95],
+  ["client/src/lib/subject-asset.ts", 60],
+  ["client/src/components/panels/MentionPicker.tsx", 105],
+  ["client/src/components/panels/SubjectPanel.tsx", 150],
+  ["client/src/hooks/useAtMention.ts", 85],
+  ["server/src/actions/subject-assets.ts", 190],
+  ["server/src/shared-style.ts", 55],
 ];
 // v1.4.0: the review split list is done again at the tighter cap —
 // every source file is under 600 lines (largest 599), so every

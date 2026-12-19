@@ -246,6 +246,27 @@ export function withReferenceAnnotations(
   return `${prompt}. ${notes}`;
 }
 
+/** Style-reference weight bands (v1.4.4, sref-style): merge a
+ *  vision description of the style picture's look — palette,
+ *  rendering, texture, mood, never its subject — into the prompt
+ *  at the chosen weight. Pure + tested; empty desc = untouched. */
+export function withStyleDescription(
+  prompt: string,
+  description: string,
+  weight: number,
+): string {
+  const desc = description.replace(/\s+/g, " ").trim().slice(0, 600);
+  if (!desc) return prompt;
+  const w = Number.isFinite(weight) ? Math.min(100, Math.max(0, Math.round(weight))) : 50;
+  const how =
+    w <= 15 ? "with a very subtle hint of this style"
+    : w <= 40 ? "gently styled after this look"
+    : w <= 65 ? "in this exact visual style"
+    : w <= 85 ? "strongly matching this visual style in every detail"
+    : "replicating this visual style exactly, style dominates the image";
+  return `${prompt}, ${how}: ${desc}, same palette, rendering, texture and mood, different subject and composition`;
+}
+
 /** Batch rename/tag payload bounds (integration-tested). */
 export const batchTitleSchema = z.string().trim().min(1).max(80);
 

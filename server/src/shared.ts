@@ -15,6 +15,7 @@ export {
   referenceDescCache,
   referencePromptSuffix,
 } from "./shared-generation";
+export { stylePromptSuffix } from "./shared-style";
 
 export const kindSchema = z.enum([
   "text",

@@ -136,7 +136,7 @@ describe("generation strength", () => {
   test("parse clamps and defaults", () => {
     expect(parseGenStrength(null)).toEqual(DEFAULT_GEN_STRENGTH);
     expect(parseGenStrength('{"referenceWeight":999,"styleStrength":-5}'))
-      .toEqual({ referenceWeight: 100, styleStrength: 0 });
+      .toEqual({ referenceWeight: 100, styleStrength: 0, styleRefWeight: 50 }); // v1.4.4 风格参考权重默认 50
     expect(parseGenStrength("junk")).toEqual(DEFAULT_GEN_STRENGTH);
   });
   test("presets carry strength and old presets still load", () => {

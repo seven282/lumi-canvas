@@ -143,6 +143,8 @@ export const aiUiActions = {
         if (row && row.boardId === args.boardId) {
           const data = parseData(row.data);
           const fields = [
+            data.alias ? `@${data.alias}` : "",
+            data.voice ? `音色：${data.voice}` : "",
             data.prompt,
             data.appearance,
             data.text,

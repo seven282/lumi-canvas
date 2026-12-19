@@ -11,6 +11,7 @@ import { libraryActions } from "./actions/library";
 import { aiActions } from "./actions/ai";
 import { opsActions } from "./actions/ops";
 import { bookmarkActions } from "./actions/bookmarks";
+import { subjectAssetActions } from "./actions/subject-assets";
 
 export const Actions = {
   ...boardActions,
@@ -21,4 +22,5 @@ export const Actions = {
   ...aiActions,
   ...opsActions,
   ...bookmarkActions,
+  ...subjectAssetActions,
 } satisfies ActionsModule;

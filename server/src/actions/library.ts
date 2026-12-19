@@ -1,12 +1,14 @@
 // Library actions: card templates + asset library (bookmarks split
 // to ./bookmarks.ts in v1.2.5) — see docs/COMPONENTS.md.
 import { defineAction, z } from "@hatch/space-sdk";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import * as schema from "../schema";
 import { coordSchema, parseData, stripCardLockJson } from "../core";
 import { kindSchema, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, logActivity } from "../shared";
 import { idSchema, boardNameSchema, optionalBoardNameSchema } from "../validation";
 import { PROJECT_TEMPLATE_KEYS, projectTemplateSeeds } from "../project-templates";
+import { parseRefIdList, placeAuxCards, type AuxImage } from "./subject-assets";
+
 
 export const libraryActions = {
   listTemplates: defineAction({
@@ -33,7 +35,7 @@ export const libraryActions = {
         .limit(100);
       return {
         templates: await Promise.all(
-          rows.map(async (r) => ({
+          rows.filter((r) => parseData(r.data).subjectAsset !== "1").map(async (r) => ({
             id: r.id,
             name: r.name,
             kind: r.kind,
@@ -51,10 +53,7 @@ export const libraryActions = {
   }),
   saveTemplate: defineAction({
     description: "把一张卡存为模板，之后在任何项目里一键复用（含图片引用）。",
-    request: z.object({
-      nodeId: idSchema,
-      name: optionalBoardNameSchema,
-    }),
+    request: z.object({ nodeId: idSchema, name: optionalBoardNameSchema }),
     response: z.object({ id: z.number() }),
     async handler(ctx, args) {
       const node = await getNodeRow(ctx, args.nodeId);
@@ -82,10 +81,7 @@ export const libraryActions = {
   applyTemplate: defineAction({
     description: "把卡片模板放到当前画布上成一张新卡。",
     request: z.object({
-      templateId: idSchema,
-      boardId: idSchema,
-      x: coordSchema,
-      y: coordSchema,
+      templateId: idSchema, boardId: idSchema, x: coordSchema, y: coordSchema,
     }),
     response: z.object({ node: nodeOut }),
     async handler(ctx, args) {
@@ -209,6 +205,9 @@ export const libraryActions = {
           category: z.string(),
           tags: z.string(),
           favorite: z.boolean(),
+          alias: z.string(),
+          voice: z.string(),
+          auxCount: z.number(),
           imageUrl: z.string().nullable(),
           summary: z.string(),
           updatedAt: z.string(),
@@ -265,6 +264,9 @@ export const libraryActions = {
           category: (d.category ?? "").trim() || kindCategory[r.kind] || "其他",
           tags: d.tags ?? "",
           favorite: d.favorite === "1",
+          alias: (d.alias ?? "").trim(),
+          voice: (d.voice ?? "").trim(),
+          auxCount: r.kind === "subject" ? parseRefIdList(d.refIds).length : 0,
           imageUrl: r.kind === "audio" || r.kind === "lottie"
             ? null
             : r.thumbBlobKey
@@ -300,17 +302,8 @@ export const libraryActions = {
       // Board-local references do not travel: frame/slot/cover ids and
       // shot sequence numbers belong to the source board.
       for (const key of [
-        "firstFrameId",
-        "lastFrameId",
-        "slotFront",
-        "slotSide",
-        "slotBack",
-        "slotExpressions",
-        "coverNodeId",
-        "seq",
-        "pinned",
-        "layerLocked",
-        "refIds",
+        "firstFrameId", "lastFrameId", "slotFront", "slotSide", "slotBack",
+        "slotExpressions", "coverNodeId", "seq", "pinned", "layerLocked", "refIds",
       ]) {
         delete data[key];
       }
@@ -335,6 +328,26 @@ export const libraryActions = {
         })
         .returning();
       if (!row) throw new Error("放入画布失败，请再试一次。");
+      // 主体资产包：辅助参考图跟着主体一起进画布并挂回 refIds。
+      if (src.kind === "subject") {
+        const auxIds = parseRefIdList(parseData(src.data).refIds);
+        const auxRows = auxIds.length
+          ? await db.select().from(schema.nodes).where(inArray(schema.nodes.id, auxIds))
+          : [];
+        const byId = new Map(auxRows.map((r) => [r.id, r]));
+        const auxImages: AuxImage[] = auxIds.flatMap((id) => {
+          const aux = byId.get(id);
+          return aux && aux.boardId === src.boardId && aux.imageBlobKey && aux.kind !== "audio"
+            ? [{ title: aux.title, imageBlobKey: aux.imageBlobKey, thumbBlobKey: aux.thumbBlobKey }]
+            : [];
+        });
+        const auxCount = await placeAuxCards(ctx, {
+          boardId: args.boardId, subjectId: row.id, subjectTitle: src.title,
+          subjectData: data, x: args.x, y: args.y, subjectW: src.w,
+          zBase: row.z + 1, auxImages,
+        });
+        if (auxCount > 0) row.data = (await getNodeRow(ctx, row.id)).data;
+      }
       await touchBoard(ctx, args.boardId);
       await logActivity(ctx, args.boardId, "资产库放入", `「${src.title || "未命名"}」`);
       ctx.invalidateQueries();
