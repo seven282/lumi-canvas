@@ -4,6 +4,23 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.5.1] - 2026-12-19
+
+### 开关/勾选等控件统一（读代码盘点后对齐 HIG）
+- 新建 components/ui/Toggles：Switch（51x31 轨道、27 旋钮、
+  iOS 绿/系统灰、44 触控高）、Checkbox/Radio（22px 圆角盒、
+  整行 >=44、焦点环、禁用只淡盒不淡文字）、Slider。
+- 全站替换：2 处手写开关（自动备份/流畅模式，关态轨道原用
+  --border 近乎不可见，现为系统灰）、5 处原生 checkbox
+  （走查清单/镜头核对/裁透明边距/批量套版/UI 选中状态）；
+  文字卡任务清单勾选框边框对齐同一规格。aria-label 不变。
+- 全局 CSS 同一规格：26 处原生 range（4px 轨道、20px 白色
+  旋钮、Firefox 进度填充）、select 统一 chevron 去原生外观
+  差异、原生 checkbox/radio 兜底品牌色 18px；Segmented
+  触控高 32→36px。开关令牌 --switch-on/off 四套主题齐全。
+- 新单测 8 项（源码护栏：全站不得再散落原生 checkbox/手写
+  switch）。
+
 ## [1.5.0] - 2026-12-19
 
 ### 文字卡任务清单
