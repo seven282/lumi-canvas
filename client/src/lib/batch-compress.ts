@@ -7,16 +7,16 @@ import { hasCardImage } from "./card-layers";
 import { makeZipBlob, type ZipEntry } from "./core";
 import { loadImageElement } from "./image-tools";
 import {
-  canvasToFormatBlob,
-  formatMeta,
-  type ImageFormat,
+canvasToFormatBlob,
+formatMeta,
+type ImageFormat,
 } from "./image-format";
 import { sanitizeFileBase } from "./primitives";
 import {
-  exportFileName,
-  requestSaveTarget,
-  saveBlob,
-  saveNoticeText,
+exportFileName,
+requestSaveTarget,
+saveBlob,
+saveNoticeText,
 } from "./save-file";
 
 export interface CompressTarget {

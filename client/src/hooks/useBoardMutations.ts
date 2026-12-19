@@ -104,10 +104,15 @@ export function useBoardMutations(props: BoardActionsProps) {
     async (node: CanvasNode) => {
       await flushInspector();
       try {
-        await api.saveTemplate({ nodeId: node.id, name: node.title.trim() });
-        showNotice("已存为模板，在左侧「更多工具 → 卡片模板」里可跨项目复用");
+        if (node.kind === "subject") {
+          const { auxCount } = await api.saveSubjectAsset({ nodeId: node.id });
+          showNotice(`已整包存入主体资产库（主图 + 辅助图 ${auxCount} 张 + 音色），在资产「主体」页签跨项目放入`);
+        } else {
+          await api.saveTemplate({ nodeId: node.id, name: node.title.trim() });
+          showNotice("已存为模板，在左侧「更多工具 → 卡片模板」里可跨项目复用");
+        }
       } catch {
-        showNotice("存为模板失败，请再试一次");
+        showNotice(node.kind === "subject" ? "存为主体资产包失败，请再试一次" : "存为模板失败，请再试一次");
       }
     },
     [flushInspector, showNotice],

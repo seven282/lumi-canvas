@@ -3,8 +3,8 @@
 import { type CutoutOptions, type CutoutResult, clamp, cutoutFromPixels, hasCardImage } from "./core";
 import { type CanvasEdge, type CanvasNode } from "./types";
 import {
-  drawAnnotationMarks,
-  referenceAnnotationInstruction,
+drawAnnotationMarks,
+referenceAnnotationInstruction,
 } from "./reference-annotations";
 import { fileToBase64 } from "@hatch/space-sdk/client";
 

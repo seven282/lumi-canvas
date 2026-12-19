@@ -8,13 +8,13 @@ import { type CanvasNode, type SnapGuides, type Viewport } from "../lib/types";
 import { type LockedGuide } from "../lib/canvas-groups";
 import { type UseMutationResult } from "@tanstack/react-query";
 import {
-  useCallback,
-  useEffect,
-  useRef,
-  type Dispatch,
-  type PointerEvent as ReactPointerEvent,
-  type RefObject,
-  type SetStateAction,
+useCallback,
+useEffect,
+useRef,
+type Dispatch,
+type PointerEvent as ReactPointerEvent,
+type RefObject,
+type SetStateAction,
 } from "react";
 
 /** In-flight pointer drag shared by the canvas pointer hooks. */

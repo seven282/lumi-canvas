@@ -8,9 +8,9 @@ import { type Annotation, type ImageTextLayer, blobToBase64, canvasToUpload, loa
 
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import type { ImageEditorProps } from "../components/panels/ImageEditor";
+import { paintBrushStrokes, type BrushStroke } from "../lib/brush-paint";
 
 export type { BrushStroke } from "../lib/brush-paint";
-import { paintBrushStrokes, type BrushStroke } from "../lib/brush-paint";
 
 export function useImageEditor(props: ImageEditorProps) {
   const { node } = props;

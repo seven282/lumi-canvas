@@ -113,6 +113,27 @@ export function useLibraryActions(props: {
     [activeBoardId, readOnly, selected, centerWorld, invalidateBoard, markFreshNode, showNotice],
   );
 
+  /** Subject bundle → subject + aux pictures land together. */
+  const applySubjectAsset = useCallback(
+    async (assetId: number) => {
+      if (activeBoardId == null || readOnly) return;
+      try {
+        const spot = centerWorld();
+        const { node, auxCount } = await api.applySubjectAsset({
+          assetId, boardId: activeBoardId,
+          x: Math.round(spot.x - 144), y: Math.round(spot.y - 210),
+        });
+        setSelectedId(node.id);
+        markFreshNode(node.id);
+        invalidateBoard();
+        showNotice(`主体「${node.title || "主体"}」已整包放入（辅助图 ${auxCount} 张已挂好）`);
+      } catch (e) {
+        showNotice(e instanceof Error ? e.message : "放入主体资产包失败，请再试一次", { kind: "error" });
+      }
+    },
+    [activeBoardId, readOnly, centerWorld, invalidateBoard, markFreshNode, showNotice],
+  );
+
   /**
    * Create the four multi-angle slot cards beside a character and wire
    * them in. Returns the slot data patch for the inspector to merge.
@@ -335,5 +356,5 @@ export function useLibraryActions(props: {
     [selectedNodes, nodeById, batchUpdateNodes, showNotice],
   );
 
-  return { numberShots, insertFromLibrary, insertSubjectAndLink, createAngleSlots, runMultiAngle, createFrameAround, addCommentFor, groupScopeOf, alignSelection };
+  return { numberShots, insertFromLibrary, insertSubjectAndLink, applySubjectAsset, createAngleSlots, runMultiAngle, createFrameAround, addCommentFor, groupScopeOf, alignSelection };
 }

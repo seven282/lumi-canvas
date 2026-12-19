@@ -11,11 +11,14 @@ export interface GenStrength {
   referenceWeight: number;
   /** 0-100: how hard to push the chosen style. */
   styleStrength: number;
+  /** 0-100: style-reference weight (sref-style, v1.4.4). */
+  styleRefWeight: number;
 }
 
 export const DEFAULT_GEN_STRENGTH: GenStrength = {
   referenceWeight: 70,
   styleStrength: 50,
+  styleRefWeight: 50,
 };
 
 export function clampStrength(value: number): number {
@@ -33,6 +36,9 @@ export function normalizeGenStrength(
     styleStrength: clampStrength(
       raw?.styleStrength ?? DEFAULT_GEN_STRENGTH.styleStrength,
     ),
+    styleRefWeight: clampStrength(
+      raw?.styleRefWeight ?? DEFAULT_GEN_STRENGTH.styleRefWeight,
+    ),
   };
 }
 
@@ -46,6 +52,7 @@ export function parseGenStrength(raw: string | null): GenStrength {
     return normalizeGenStrength({
       referenceWeight: Number(p.referenceWeight),
       styleStrength: Number(p.styleStrength),
+      styleRefWeight: p.styleRefWeight == null ? undefined : Number(p.styleRefWeight),
     });
   } catch {
     return { ...DEFAULT_GEN_STRENGTH };

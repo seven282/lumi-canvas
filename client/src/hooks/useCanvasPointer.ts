@@ -4,11 +4,11 @@ import { clamp } from "../lib/core";
 import { snapDelta } from "../lib/canvas-snap";
 import { useCanvasZoom } from "./useCanvasZoom";
 import {
-  type CanvasDrag,
-  type CanvasPointerProps,
-  makePanDrag,
-  useEdgeAutoScroll,
-  useLongPressMenu,
+type CanvasDrag,
+type CanvasPointerProps,
+makePanDrag,
+useEdgeAutoScroll,
+useLongPressMenu,
 } from "./useCanvasPointerAux";
 import { recordGapUse } from "../lib/prefs";
 import { prefersReducedMotion } from "../lib/motion";

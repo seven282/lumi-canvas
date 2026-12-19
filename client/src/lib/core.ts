@@ -196,12 +196,12 @@ export function contrastRatio(fg: string, bg: string): number {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.4.3";
+export const APP_VERSION = "1.4.4";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "修复 CI 包体积预算测试与预算常量不一致：旧轮次测试改解析校验，预算调整不再漏同步";
+  "主体资产包整包跨项目复用（主图+辅助图+音色）、对话 @引用主体、生成风格参考权重";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 

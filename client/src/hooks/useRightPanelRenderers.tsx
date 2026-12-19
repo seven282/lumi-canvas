@@ -17,7 +17,7 @@ export function useRightPanelRenderers(props: {
   edges: CanvasEdge[];
   exportVideoPack: (shot: CanvasNode) => Promise<void>;
   flushInspector: () => Promise<boolean>;
-  generateFromCard: UseMutationResult<{ node: CanvasNode; generationId: number; referenceUsed: boolean; }, Error, { sourceNodeId: number; instruction?: string | undefined; orientation?: "square" | "landscape" | "portrait" | undefined; reference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; titleOverride?: string | undefined; seed?: string | undefined; }, void>;
+  generateFromCard: UseMutationResult<{ node: CanvasNode; generationId: number; referenceUsed: boolean; }, Error, { sourceNodeId: number; instruction?: string | undefined; orientation?: "square" | "landscape" | "portrait" | undefined; reference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; styleReference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; styleRefWeight?: number | undefined; titleOverride?: string | undefined; seed?: string | undefined; }, void>;
   generatePresence: { mounted: boolean; leaving: boolean; };
   generatingId: number | null;
   inspectorFocus: { nodeId: number; section: "frames" | "anim"; nonce: number; } | null;
@@ -141,7 +141,8 @@ export function useRightPanelRenderers(props: {
         invalidate={invalidateBoard}
         showNotice={showNotice}
         referenceNode={referenceNodeFor(node, nodes, edges)}
-        onGenerateFromCard={(instruction, orientation, useReference, seed) => {
+        styleCandidates={nodes.filter((n) => n.id !== node.id && n.kind !== "audio" && (n.imageUrl || n.thumbUrl))}
+        onGenerateFromCard={(instruction, orientation, useReference, seed, styleRefNode, styleRefWeight) => {
           void (async () => {
             generateFromCard.mutate({
               sourceNodeId: node.id,
@@ -151,6 +152,10 @@ export function useRightPanelRenderers(props: {
               reference: useReference
                 ? await referencePayloadFor(referenceNodeFor(node, nodes, edges))
                 : undefined,
+              styleReference: styleRefNode
+                ? await referencePayloadFor(styleRefNode)
+                : undefined,
+              styleRefWeight,
             });
           })();
         }}
@@ -174,6 +179,7 @@ export function useRightPanelRenderers(props: {
       boardId={activeBoardId}
       refs={selectedImageRefs}
       singleNode={selectedIds.length <= 1 ? selected : null}
+      nodes={nodes}
       readOnly={readOnly}
       onClose={() => setShowAiChat(false)}
       flushBefore={flushInspector}

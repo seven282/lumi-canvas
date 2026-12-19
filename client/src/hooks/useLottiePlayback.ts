@@ -6,9 +6,9 @@
 // Used by the canvas Lottie card and the inspector Lottie preview;
 // the existing play/pause button stays the only control.
 import {
-  initialLottiePlayback,
-  lottieIsPlaying,
-  reduceLottiePlayback,
+initialLottiePlayback,
+lottieIsPlaying,
+reduceLottiePlayback,
 } from "../lib/lottie-playback";
 import { prefersReducedMotion } from "../lib/motion";
 import { useCallback, useEffect, useReducer, useState } from "react";

@@ -7,15 +7,15 @@ import { makeZipBlob, type ZipEntry } from "./core";
 import { canvasToPngBlob, loadImageElement } from "./image-tools";
 import { sanitizeFileBase } from "./primitives";
 import {
-  exportFileName,
-  requestSaveTarget,
-  saveBlob,
-  saveNoticeText,
+exportFileName,
+requestSaveTarget,
+saveBlob,
+saveNoticeText,
 } from "./save-file";
 import {
-  drawWatermark,
-  normalizeWatermark,
-  type WatermarkSettings,
+drawWatermark,
+normalizeWatermark,
+type WatermarkSettings,
 } from "./watermark";
 
 export interface WatermarkTarget {
