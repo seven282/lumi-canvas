@@ -7,6 +7,8 @@ import type { CanvasNode } from "../../lib/types";
 export interface GenerationItem {
   id: number;
   instruction: string;
+  prompt?: string;
+  orientation?: string;
   imageUrl: string | null;
   resultNodeId: number | null;
   createdAt: string;
@@ -26,6 +28,8 @@ export function GenerationHistory(props: {
   onApply: (generationId: number) => void;
   onDelete: (generationId: number) => void;
   onSetFrame: (key: "firstFrameId" | "lastFrameId", resultNodeId: number) => void;
+  /** 生成记录复用 (v1.4.6): refill instruction/orientation/seed. */
+  onReuse: (generation: GenerationItem) => void;
 }) {
   const { selectedGen } = props;
   return (
@@ -154,7 +158,15 @@ export function GenerationHistory(props: {
                     </figcaption>
                   </figure>
                 </div>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    aria-label="复用这条生成记录的参数：要求方向种子填回生成面板"
+                    onClick={() => props.onReuse(selectedGen)}
+                    className="flex-1 rounded-full bg-[var(--accent)] px-2 py-2 text-xs font-semibold text-[var(--on-accent)]"
+                  >
+                    复用参数
+                  </button>
                   <button
                     type="button"
                     aria-label="把这张生成图放回画布"

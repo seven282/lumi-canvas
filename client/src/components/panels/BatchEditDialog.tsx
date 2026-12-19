@@ -9,6 +9,10 @@ import { tagsOf } from "../../lib/node-utils";
 import { suggestedBatchTags } from "../../lib/smart-assets";
 import { collectionPatches } from "../../lib/collections";
 import { smartNamePlan, smartNameSummary } from "../../lib/smart-name";
+import { sizeExtendPlan } from "../../lib/size-extend";
+import { AiRenameBlock, ExtendSection } from "./BatchEditExtras";
+import { nodeToFull } from "../../lib/app-shared";
+import { api } from "../../api";
 import type { BatchDialogMode, CanvasNode } from "../../lib/types";
 import { Chip, DialogHeader, DialogPanel, DialogShell } from "../ui";
 
@@ -18,6 +22,8 @@ export function BatchEditDialog(props: {
   /** Existing collection names on this board （收藏夹）. */
   collections?: string[];
   onClose: () => void;
+  /** 尺寸延展落卡后通知外层刷新 + 提示 (v1.4.6). */
+  onExtended?: (count: number) => void;
   onApply: (updates: { id: number; title?: string; data?: Record<string, string>; color?: "orange" | "lime" | "blue" | "rose" | "violet" | "sand" | "teal" | "indigo"; w?: number; h?: number }[]) => void;
 }) {
   const [prefix, setPrefix] = useState("");
@@ -34,6 +40,13 @@ export function BatchEditDialog(props: {
   const [colorKey, setColorKey] = useState<string>("rose");
   const [resizeMode, setResizeMode] = useState<BatchResizeMode>("scale");
   const [resizeValue, setResizeValue] = useState(120);
+  const [extendKeys, setExtendKeys] = useState<string[]>(["xiaohongshu", "douyin"]);
+  const [templateFirst, setTemplateFirst] = useState(true);
+  const [extendBusy, setExtendBusy] = useState(false);
+  const [extendError, setExtendError] = useState("");
+  const [aiPlan, setAiPlan] = useState<{ id: number; from: string; to: string }[] | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState("");
   const titles = batchRenameTitles(props.nodes.map((n) => n.title), {
     prefix, start, find, replace, suffix, step, pad, mode: renameMode,
   });
@@ -43,10 +56,17 @@ export function BatchEditDialog(props: {
     : props.mode === "rename" ? "批量重命名"
     : props.mode === "collection" ? "加入收藏夹"
     : props.mode === "color" ? "颜色标记"
-    : props.mode === "resize" ? "尺寸批量调整" : "批量打标签";
+    : props.mode === "resize" ? "尺寸批量调整"
+    : props.mode === "extend" ? "批量套版 / 尺寸延展" : "批量打标签";
   const inputCls = "w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]";
   const apply = () => {
-    if (props.mode === "smart-name") {
+    if (props.mode === "extend") {
+      void runExtend();
+      return;
+    }
+    if (props.mode === "smart-name" && aiPlan) {
+      props.onApply(aiPlan.map((p) => ({ id: p.id, title: p.to })));
+    } else if (props.mode === "smart-name") {
       props.onApply(smartPlan.filter((p) => p.changed).map((p) => ({ id: p.id, title: p.to })));
     } else if (props.mode === "rename") {
       props.onApply(props.nodes.map((n, i) => ({ id: n.id, title: titles[i] ?? n.title })));
@@ -66,6 +86,39 @@ export function BatchEditDialog(props: {
     }
     props.onClose();
   };
+  const runExtend = async () => {
+    const plan = sizeExtendPlan(props.nodes, extendKeys, { templateFromFirst: templateFirst });
+    const firstNode = props.nodes[0];
+    if (plan.length === 0 || !firstNode) return;
+    setExtendBusy(true);
+    setExtendError("");
+    try {
+      const byId = new Map(props.nodes.map((n) => [n.id, n]));
+      await api.cloneNodes({
+        boardId: firstNode.boardId,
+        // cloneNodes keys copies by sourceId; make each unique.
+        nodes: plan.map((copy, i) => ({
+          ...nodeToFull(byId.get(copy.sourceId) ?? firstNode),
+          title: copy.title, x: copy.x, y: copy.y, w: copy.w, h: copy.h,
+          color: copy.color, data: copy.data, sourceId: -(i + 1),
+        })),
+        edges: [], dx: 0, dy: 0,
+      });
+      props.onExtended?.(plan.length);
+      props.onClose();
+    } catch { setExtendError("延展失败，请再试一次（原卡没有改动）。"); }
+    finally { setExtendBusy(false); }
+  };
+  const runAiRename = async () => {
+    setAiBusy(true);
+    setAiError("");
+    try {
+      const result = await api.aiRenameCards({ ids: props.nodes.slice(0, 30).map((n) => n.id) });
+      setAiPlan(result.plan);
+      if (result.plan.length === 0) setAiError("AI 觉得现在的名字已经够好认了，没有要改的。");
+    } catch { setAiError("AI 重命名失败，请再试一次（名字没有改动）。"); }
+    finally { setAiBusy(false); }
+  };
   return (
     <DialogShell onClose={props.onClose}>
       <DialogPanel label={titleOf}>
@@ -80,6 +133,9 @@ export function BatchEditDialog(props: {
             <p className="text-xs leading-relaxed text-[var(--dim)]">
               {smartNameSummary(smartPlan)}。只改「未命名/参考图/镜头 01」这类通用名，按卡里写的场景、动作、说明取名；你起的好名字不动。
             </p>
+            <AiRenameBlock nodeCount={props.nodes.length} aiPlan={aiPlan} aiBusy={aiBusy} aiError={aiError}
+              onClearPlan={() => setAiPlan(null)} onRunAiRename={() => void runAiRename()} />
+            {!aiPlan && (
             <ul className="max-h-48 space-y-1 overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]">
               {smartPlan.slice(0, 12).map((p) => (
                 <li key={p.id} className="truncate">
@@ -89,6 +145,7 @@ export function BatchEditDialog(props: {
               ))}
               {smartPlan.length > 12 && <li className="text-[var(--dim)]">…共 {smartPlan.length} 张</li>}
             </ul>
+            )}
           </div>
         ) : props.mode === "rename" ? (
           <div className="mt-4 space-y-2.5">
@@ -163,6 +220,11 @@ export function BatchEditDialog(props: {
               {props.nodes.length > 8 && <li className="text-[var(--dim)]">…共 {props.nodes.length} 张</li>}
             </ul>
           </div>
+        ) : props.mode === "extend" ? (
+          <ExtendSection nodeCount={props.nodes.length} firstTitle={props.nodes[0]?.title ?? ""}
+            extendKeys={extendKeys} templateFirst={templateFirst} extendError={extendError}
+            onToggleKey={(key) => setExtendKeys((cur) => cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key])}
+            onTemplateFirst={setTemplateFirst} />
         ) : props.mode === "collection" ? (
           <div className="mt-4 space-y-2.5">
             <input aria-label="收藏夹名称" value={collectionName} onChange={(e) => setCollectionName(e.target.value)} placeholder="收藏夹名，如：定稿 / 表情包 / 参考" className={inputCls} />
@@ -204,10 +266,10 @@ export function BatchEditDialog(props: {
           </div>
         )}
         <button type="button" aria-label={`应用${titleOf}`}
-          disabled={props.mode === "smart-name" ? !smartPlan.some((p) => p.changed) : props.mode === "rename" ? renameMode === "prefix" && !prefix.trim() && !find : props.mode === "tags" ? !addTags.trim() && !removeTags.trim() : props.mode === "resize" && resizeMode !== "same" ? !(resizeValue > 0) : false}
+          disabled={extendBusy || (props.mode === "extend" ? extendKeys.length === 0 : props.mode === "smart-name" ? (aiPlan ? aiPlan.length === 0 : !smartPlan.some((p) => p.changed)) : props.mode === "rename" ? renameMode === "prefix" && !prefix.trim() && !find : props.mode === "tags" ? !addTags.trim() && !removeTags.trim() : props.mode === "resize" && resizeMode !== "same" ? !(resizeValue > 0) : false)}
           onClick={apply}
           className="mt-4 w-full rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50">
-          应用到 {props.nodes.length} 张卡
+          {props.mode === "extend" ? (extendBusy ? "延展中…" : `延展出 ${props.nodes.length * extendKeys.length} 张副本`) : props.mode === "smart-name" && aiPlan ? `应用 AI 名字到 ${aiPlan.length} 张卡` : `应用到 ${props.nodes.length} 张卡`}
         </button>
       </DialogPanel>
     </DialogShell>

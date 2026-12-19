@@ -33,6 +33,7 @@ import { PromptTranslate } from "./PromptTranslate";
 import { PromptStructured } from "./PromptStructured";
 import { GenerateReference } from "./GenerateReference";
 import { genOrientationOf } from "../../lib/gen-size";
+import { recipeOfGeneration, recipeSummary } from "../../lib/gen-reuse";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
@@ -525,6 +526,13 @@ export function GeneratePanel(props: {
           onApply={(id) => applyGeneration.mutate(id)}
           onDelete={(id) => deleteGeneration.mutate(id)}
           onSetFrame={(key, resultNodeId) => void setFrameFromGen(key, resultNodeId)}
+          onReuse={(gen) => {
+            const recipe = recipeOfGeneration(gen);
+            setGenInstruction(recipe.instruction);
+            setOrientation(recipe.orientation);
+            setSeed(recipe.seed);
+            props.showNotice(`已复用这条生成记录（${recipeSummary(recipe)}），改一改就能再生成`);
+          }}
         />
       </div>
     </aside>
