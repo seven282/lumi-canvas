@@ -27,6 +27,8 @@ import { StrengthSliders } from "./GenerateStrength";
 import { PresetCompare, PromptHistoryFavorites } from "./GenerateFavorites";
 import { PromptScore } from "./PromptScore";
 import { PromptAbTest } from "./PromptAbTest"; // v1.3.0
+import { GenerationHistory } from "./GenerationHistory";
+import { PromptVersionCompare } from "./PromptVersionCompare";
 import { GenerateReference } from "./GenerateReference";
 import { genOrientationOf } from "../../lib/gen-size";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
@@ -35,7 +37,7 @@ import { type CanvasNode } from "../../lib/types";
 import { AdvancedFold, Chip, Spinner } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Image as ImageIcon, LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
+import { LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
 
@@ -305,6 +307,10 @@ export function GeneratePanel(props: {
             );
           }}
         />
+        <PromptVersionCompare
+          instruction={genInstruction} history={promptHistory}
+          favorites={promptFavorites} onRestore={setGenInstruction}
+        />
         <TemplateVarsField vars={templateVars} values={varValues} missing={missingVars}
           onChange={(name, value) => setVarValues((cur) => ({ ...cur, [name]: value }))}
           onInsertExample={() => setGenInstruction((cur) => `${cur ? `${cur}，` : ""}{{表情:挥手打招呼}}，{{背景:浅色纯背景}}`)} />
@@ -501,195 +507,16 @@ export function GeneratePanel(props: {
             </p>
           </div>
         </AdvancedFold>
-        {generations.length > 0 && (
-          <div className="mt-3 border-t border-[var(--border)] pt-3">
-            <p className="text-xs font-medium text-[var(--dim)]">
-              生成历史 · {generations.length} 张
-            </p>
-            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-              {generations.map((g) => (
-                <div key={g.id} className="flex shrink-0 flex-col items-center gap-1">
-                <button
-                  type="button"
-                  aria-label={`查看生成图 ${g.instruction || g.id}`}
-                  aria-pressed={selectedGen?.id === g.id}
-                  onClick={() =>
-                    setSelectedGenId(selectedGen?.id === g.id ? null : g.id)
-                  }
-                  className={`overflow-hidden rounded-xl ${
-                    selectedGen?.id === g.id
-                      ? "ring-2 ring-[var(--accent)]"
-                      : "ring-1 ring-[var(--border)]"
-                  }`}
-                >
-                  {g.imageUrl ? (
-                    <img
-                      src={g.imageUrl}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-12 w-12 object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-12 w-12 items-center justify-center bg-[var(--surface-2)] text-[var(--dim)]">
-                      <ImageIcon size={18} />
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  aria-label={`${compareGenIds.includes(g.id) ? "取消对比" : "加入对比"}生成图 ${g.instruction || g.id}`}
-                  aria-pressed={compareGenIds.includes(g.id)}
-                  onClick={() => setCompareGenIds((prev) =>
-                    prev.includes(g.id) ? prev.filter((x) => x !== g.id) : [...prev.slice(-1), g.id],
-                  )}
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${compareGenIds.includes(g.id) ? "bg-[var(--selection)] text-white" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
-                  style={{ minHeight: 0 }}
-                >
-                  对比
-                </button>
-                </div>
-              ))}
-            </div>
-            {compareGenIds.length === 2 && (
-              <div aria-label="两张生成图并排对比" className="mt-2 rounded-2xl bg-[var(--surface-2)] p-2">
-                <p className="pb-1.5 text-xs font-medium text-[var(--dim)]">并排对比选优</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {compareGenIds.map((gid) => {
-                    const g = generations.find((x) => x.id === gid);
-                    if (!g) return null;
-                    return (
-                      <figure key={gid} className="min-w-0">
-                        {g.imageUrl
-                          ? <img src={g.imageUrl} alt={`对比生成图 ${g.instruction || g.id}`} className="h-36 w-full rounded-xl bg-[var(--surface)] object-contain" loading="lazy" decoding="async" />
-                          : <div className="flex h-36 items-center justify-center rounded-xl bg-[var(--surface)] text-xs text-[var(--dim)]">图片已失效</div>}
-                        <figcaption className="mt-1 truncate text-center text-[11px] text-[var(--dim)]">
-                          {g.instruction || "生成图"} · {new Date(g.createdAt).toLocaleDateString("zh-CN")}
-                        </figcaption>
-                        <div className="mt-1 flex gap-1">
-                          <button type="button" aria-label={`把对比图 ${g.instruction || g.id} 放回画布`}
-                            disabled={placeGeneration.isPending}
-                            onClick={() => placeGeneration.mutate(g.id)}
-                            className="flex-1 rounded-full bg-[var(--surface)] px-2 py-1.5 text-xs font-medium disabled:opacity-50">
-                            放回画布
-                          </button>
-                          {(node.kind === "character" || node.kind === "image") && (
-                            <button type="button" aria-label={`把对比图 ${g.instruction || g.id} 设为本卡图`}
-                              disabled={applyGeneration.isPending}
-                              onClick={() => applyGeneration.mutate(g.id)}
-                              className="flex-1 rounded-full bg-[var(--accent)] px-2 py-1.5 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-50">
-                              选这张
-                            </button>
-                          )}
-                        </div>
-                      </figure>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-            {selectedGen && (
-              <div className="mt-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <figure>
-                    {node.imageUrl ? (
-                      <img
-                        src={node.thumbUrl ?? node.imageUrl}
-                        alt="当前卡片图"
-                        className="h-24 w-full rounded-xl bg-[var(--surface-2)] object-contain" loading="lazy" decoding="async" />
-                    ) : (
-                      <div className="flex h-24 items-center justify-center rounded-xl bg-[var(--surface-2)] text-xs text-[var(--dim)]">
-                        本卡暂无图
-                      </div>
-                    )}
-                    <figcaption className="mt-1 text-center text-[11px] text-[var(--dim)]">
-                      本卡当前图
-                    </figcaption>
-                  </figure>
-                  <figure>
-                    {selectedGen.imageUrl ? (
-                      <img
-                        src={selectedGen.imageUrl}
-                        alt="选中的生成图"
-                        className="h-24 w-full rounded-xl bg-[var(--surface-2)] object-contain" loading="lazy" decoding="async" />
-                    ) : (
-                      <div className="flex h-24 items-center justify-center rounded-xl bg-[var(--surface-2)] text-xs text-[var(--dim)]">
-                        图片已失效
-                      </div>
-                    )}
-                    <figcaption className="mt-1 truncate text-center text-[11px] text-[var(--dim)]">
-                      {selectedGen.instruction || "生成图"} ·{" "}
-                      {new Date(selectedGen.createdAt).toLocaleDateString(
-                        "zh-CN",
-                      )}
-                    </figcaption>
-                  </figure>
-                </div>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    aria-label="把这张生成图放回画布"
-                    disabled={placeGeneration.isPending}
-                    onClick={() => placeGeneration.mutate(selectedGen.id)}
-                    className="flex-1 rounded-full bg-[var(--surface-2)] px-2 py-2 text-xs font-medium disabled:opacity-50"
-                  >
-                    放回画布
-                  </button>
-                  {node.kind === "shot" && selectedGen.resultNodeId != null && (
-                    <>
-                      <button
-                        type="button"
-                        aria-label="把这张生成图设为首帧"
-                        onClick={() =>
-                          void setFrameFromGen(
-                            "firstFrameId",
-                            selectedGen.resultNodeId as number,
-                          )
-                        }
-                        className="flex-1 rounded-full bg-[var(--surface-2)] px-2 py-2 text-xs font-medium"
-                      >
-                        设为首帧
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="把这张生成图设为尾帧"
-                        onClick={() =>
-                          void setFrameFromGen(
-                            "lastFrameId",
-                            selectedGen.resultNodeId as number,
-                          )
-                        }
-                        className="flex-1 rounded-full bg-[var(--surface-2)] px-2 py-2 text-xs font-medium"
-                      >
-                        设为尾帧
-                      </button>
-                    </>
-                  )}
-                  {(node.kind === "character" || node.kind === "image") && (
-                    <button
-                      type="button"
-                      aria-label="把这张生成图设为本卡参考图"
-                      disabled={applyGeneration.isPending}
-                      onClick={() => applyGeneration.mutate(selectedGen.id)}
-                      className="flex-1 rounded-full bg-[var(--surface-2)] px-2 py-2 text-xs font-medium disabled:opacity-50"
-                    >
-                      设为本卡图
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    aria-label="删除这条生成记录"
-                    disabled={deleteGeneration.isPending}
-                    onClick={() => deleteGeneration.mutate(selectedGen.id)}
-                    className="rounded-full bg-[var(--surface-2)] px-3 py-2 text-xs font-medium text-[var(--danger)] disabled:opacity-50"
-                  >
-                    删除记录
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+        <GenerationHistory
+          generations={generations} node={node} selectedGen={selectedGen}
+          compareGenIds={compareGenIds} placePending={placeGeneration.isPending}
+          applyPending={applyGeneration.isPending} deletePending={deleteGeneration.isPending}
+          onSelectGen={setSelectedGenId} onToggleCompare={setCompareGenIds}
+          onPlace={(id) => placeGeneration.mutate(id)}
+          onApply={(id) => applyGeneration.mutate(id)}
+          onDelete={(id) => deleteGeneration.mutate(id)}
+          onSetFrame={(key, resultNodeId) => void setFrameFromGen(key, resultNodeId)}
+        />
       </div>
     </aside>
   );

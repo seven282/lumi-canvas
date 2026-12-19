@@ -8,6 +8,11 @@ activeCompositionPreset,
 applyCompositionPreset,
 type TemplateVar,
 } from "../../lib/prompt-template";
+import {
+STYLE_TRANSFER_PRESETS,
+activeStyleTransfer,
+applyStyleTransfer,
+} from "../../lib/style-transfer";
 import { AdvancedFold, Chip } from "../ui";
 
 export function TemplateVarsField(props: {
@@ -69,6 +74,22 @@ export function SuffixPresetFolds(props: {
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">
           点选把风格词缀加到补充要求末尾，换一个自动替换，再点一次移除。
+        </p>
+      </AdvancedFold>
+      <AdvancedFold hint={`风格迁移预设${activeStyleTransfer(instruction) ? ` · ${activeStyleTransfer(instruction)?.label}` : ""}`}>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="风格迁移预设">
+          {STYLE_TRANSFER_PRESETS.map((preset) => (
+            <Chip
+              key={preset.key}
+              label={preset.label}
+              ariaLabel={`${activeStyleTransfer(instruction)?.key === preset.key ? "移除" : "套用"}风格迁移：${preset.label}，保持主体构图姿势不变`}
+              pressed={activeStyleTransfer(instruction)?.key === preset.key}
+              onClick={() => onInstruction(applyStyleTransfer(instruction, preset))}
+            />
+          ))}
+        </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">
+          保持主体、构图、姿势不变，只换画风介质；换一个自动替换，再点一次移除。
         </p>
       </AdvancedFold>
       <AdvancedFold hint={`构图预设${activeCompositionPreset(instruction) ? ` · ${activeCompositionPreset(instruction)?.label}` : ""}`}>

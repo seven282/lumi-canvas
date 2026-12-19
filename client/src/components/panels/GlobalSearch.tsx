@@ -3,7 +3,8 @@
 // (parseSearchQuery) and is shared with the asset-list search.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Keyboard, Layers, Search, Star, X } from "lucide-react";
+import { Clock, Keyboard, Layers, Search, Sparkles, Star, X } from "lucide-react";
+import { emptyQuerySuggestions, querySuggestions } from "../../lib/search-suggest";
 import { api } from "../../api";
 import {
 buildSearchIndex, commandMatches, hasCardImage, matchesAllTerms,
@@ -101,6 +102,20 @@ export function GlobalSearch(props: {
         icon: <Keyboard size={15} />,
         run: () => { props.onClose(); c.run(); },
       }));
+    const suggestCards = props.nodes.map((n) => ({
+      title: n.title || "",
+      kind: n.kind,
+      kindLabel: KIND_META[n.kind].label,
+      tags: tagsOf(n),
+    }));
+    const suggestionItems = (list: ReturnType<typeof emptyQuerySuggestions>): SearchItem[] =>
+      list.map((sug) => ({
+        key: `sug-${sug.query}`,
+        title: sug.label,
+        subtitle: `智能建议 · ${sug.hint}`,
+        icon: <Sparkles size={15} />,
+        run: () => setQuery(sug.query),
+      }));
     const nodeItem = (n: CanvasNode, subtitle: string): SearchItem => ({
       key: `node-${n.id}`,
       title: n.title || KIND_META[n.kind].label,
@@ -126,6 +141,8 @@ export function GlobalSearch(props: {
           })),
         });
       }
+      const smart = suggestionItems(emptyQuerySuggestions(suggestCards));
+      if (smart.length > 0) out.push({ label: "智能建议（本项目常用）", items: smart });
       const recentItems: SearchItem[] = props.recent
         .filter((r) => props.boards.some((b) => b.id === r.boardId))
         .slice(0, 6)
@@ -191,6 +208,10 @@ export function GlobalSearch(props: {
           ),
         ),
       });
+    }
+    if (scored.length < 3) {
+      const smart = suggestionItems(querySuggestions(suggestCards, query));
+      if (smart.length > 0) out.push({ label: "智能建议", items: smart });
     }
     const others = (library.data?.items ?? [])
       .filter((item) => item.boardId !== props.activeBoardId)
