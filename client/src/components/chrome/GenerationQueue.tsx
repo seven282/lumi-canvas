@@ -8,12 +8,12 @@ import { type GenJob } from "../../lib/app-shared";
 
 export function GenerationQueue(props: {
   batchCancelRef: RefObject<boolean>;
-  batchGen: { label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; }[]; } | null;
+  batchGen: { label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; errorLabel?: string; errorHint?: string; }[]; } | null;
   batchSkipRef: RefObject<Set<string>>;
   queueExpanded: boolean;
   queueNow: number;
   runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number>>;
-  setBatchGen: Dispatch<SetStateAction<{ label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; }[]; } | null>>;
+  setBatchGen: Dispatch<SetStateAction<{ label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; errorLabel?: string; errorHint?: string; }[]; } | null>>;
   setQueueExpanded: Dispatch<SetStateAction<boolean>>;
 }) {
   const { batchCancelRef, batchGen, batchSkipRef, queueExpanded, queueNow, runGenerationQueue, setBatchGen, setQueueExpanded } = props;
@@ -122,7 +122,14 @@ export function GenerationQueue(props: {
                         : it.status === "failed"
                           ? <AlertTriangle size={14} className="shrink-0 text-[var(--danger)]" />
                           : <Clock size={14} className="shrink-0 text-[var(--dim)]" />}
-                    <span className="min-w-0 flex-1 truncate">{it.title}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate">{it.title}</span>
+                      {it.status === "failed" && it.errorLabel && (
+                        <span className="block truncate text-xs text-[var(--danger)]">
+                          {it.errorLabel}{it.errorHint ? ` · ${it.errorHint}` : ""}
+                        </span>
+                      )}
+                    </span>
                     <span className={`shrink-0 text-xs font-medium ${statusMeta[it.status].cls}`}>
                       {statusMeta[it.status].label}{it.attempts > 0 && it.status === "running" ? " · 自动重试中" : it.attempts > 0 && it.status === "failed" ? " · 已自动重试" : ""}
                     </span>

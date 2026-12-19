@@ -14,6 +14,9 @@ export function TimelineDock(props: {
   edges: CanvasEdge[];
   exportEditList: () => Promise<void>;
   exportSubtitles: () => Promise<void>;
+  exportSubtitlesAss: () => Promise<void>;
+  updateNode: { mutate: (args: { id: number; data: Record<string, string> }) => void };
+  batchUpdateNodes: { mutate: (args: { updates: { id: number; data: Record<string, string> }[] }) => void };
   focusNode: (node: CanvasNode) => void;
   moveShotInTimeline: (shot: CanvasNode, dir: 1 | -1) => void;
   nodes: CanvasNode[];
@@ -30,7 +33,7 @@ export function TimelineDock(props: {
 }) {
   const {
     addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList,
-    exportSubtitles, focusNode, moveShotInTimeline, nodes, readOnly, reorderShots,
+    exportSubtitles, exportSubtitlesAss, updateNode, batchUpdateNodes, focusNode, moveShotInTimeline, nodes, readOnly, reorderShots,
     selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
     timelinePreview, viewport,
   } = props;
@@ -48,6 +51,16 @@ export function TimelineDock(props: {
             onReorder={(ordered) => reorderShots(ordered)}
             onPreview={() => setTimelinePreview(true)}
             onExportSrt={() => void exportSubtitles()}
+            onExportAss={() => void exportSubtitlesAss()}
+            onUpdateShotData={(shot, patch) =>
+              updateNode.mutate({ id: shot.id, data: { ...shot.data, ...patch } })}
+            onApplySubtitleStyle={(styleKey) =>
+              batchUpdateNodes.mutate({
+                updates: sortedShots(nodes).map((s) => ({
+                  id: s.id,
+                  data: { ...s.data, subtitleStyle: styleKey },
+                })),
+              })}
             onExportEditList={() => void exportEditList()}
             onAddShot={() => addNode("shot")}
             onClose={() => setShowTimeline(false)}

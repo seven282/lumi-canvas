@@ -5,12 +5,13 @@ import { buildSearchIndex, hasCardImage, matchesAllTerms, orderSearchHits, searc
 import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, frameMembers, isFavorite, isHidden, summaryLines, tagsOf } from "../../lib/node-utils";
 import { tintOf } from "../../lib/tokens";
+import { similarNodes, smartTagCounts, smartTagsOf } from "../../lib/smart-assets";
 import { type CanvasNode, type Kind, type Viewport } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { EmptyState, Input, Spinner } from "../ui";
+import { Chip, EmptyState, Input, Spinner } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, ChevronDown, ChevronUp, Eye, EyeOff, Layers, Library, Maximize, Search, SlidersHorizontal, Star, Trash2, X } from "lucide-react";
+import { Bookmark, ChevronDown, ChevronUp, Eye, EyeOff, Layers, Library, Maximize, Search, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 
@@ -45,6 +46,7 @@ export function AssetList(props: {
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [favOnly, setFavOnly] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [similarForId, setSimilarForId] = useState<number | null>(null);
   // Big boards: render in slices so opening the list stays instant.
   const [visibleLimit, setVisibleLimit] = useState(150);
   const order: Kind[] = [
@@ -68,13 +70,17 @@ export function AssetList(props: {
     ...new Set(props.nodes.flatMap((n) => tagsOf(n))),
   ].sort((a, b) => a.localeCompare(b, "zh-CN"));
   const favCount = props.nodes.filter((n) => isFavorite(n)).length;
+  // Derived tags (not saved on cards): filter chips + search merge.
+  const smartTags = smartTagCounts(props.nodes, allTags);
+  const similarFor = props.nodes.find((n) => n.id === similarForId) ?? null;
+  const similar = similarFor ? similarNodes(similarFor, props.nodes) : [];
   const assetSearchIndex = useMemo(
     () =>
       buildSearchIndex(
         props.nodes.map((n) => ({
           id: n.id,
           title: n.title || "",
-          tags: tagsOf(n).join(" "),
+          tags: [...tagsOf(n), ...smartTagsOf(n)].join(" "),
           kindLabel: KIND_META[n.kind].label,
           fieldValues: Object.entries(n.data).filter(([k]) => k !== "uiDesign" && k !== "layers").map(([, v]) => v),
         })),
@@ -90,7 +96,7 @@ export function AssetList(props: {
     : null;
   const filtered = props.nodes.filter((n) => {
     if (kindFilter !== "all" && n.kind !== kindFilter) return false;
-    if (tagFilter && !tagsOf(n).includes(tagFilter)) return false;
+    if (tagFilter && !tagsOf(n).includes(tagFilter) && !smartTagsOf(n).includes(tagFilter)) return false;
     if (favOnly && !isFavorite(n)) return false;
     return matchedIds == null || matchedIds.has(n.id);
   });
@@ -196,6 +202,16 @@ export function AssetList(props: {
             {tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}
           </span>
         </span>
+      </button>
+      <button
+        type="button"
+        aria-label={`看与${n.title || "未命名"}相似的卡`}
+        aria-pressed={similarForId === n.id}
+        title="相似推荐"
+        onClick={() => setSimilarForId((cur) => (cur === n.id ? null : n.id))}
+        className={`flex h-9 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--surface)] ${similarForId === n.id ? "text-[var(--accent)]" : "text-[var(--dim)]"}`}
+      >
+        <Sparkles size={15} />
       </button>
       {hasCardImage(n) && (
         <button
@@ -378,7 +394,45 @@ export function AssetList(props: {
             {tag}
           </button>
         ))}
+        {smartTags.map(({ tag, count }) => (
+          <Chip
+            key={`smart-${tag}`}
+            label={`智能 · ${tag} ${count}`}
+            ariaLabel={`只看智能标签 ${tag}（自动识别，不改卡片）`}
+            pressed={tagFilter === tag}
+            onClick={() => setTagFilter((cur) => (cur === tag ? null : tag))}
+          />
+        ))}
       </div>
+      )}
+      {similarFor && (
+        <div aria-label={`与「${similarFor.title || "未命名"}」相似的卡`} className="mx-3 mt-2 rounded-2xl bg-[var(--surface-2)] px-3 py-2">
+          <div className="flex items-center gap-1.5">
+            <Sparkles size={13} className="shrink-0 text-[var(--accent)]" />
+            <p className="min-w-0 flex-1 truncate text-xs font-semibold">
+              与「{similarFor.title || "未命名"}」相似
+            </p>
+            <button type="button" aria-label="关闭相似推荐" onClick={() => setSimilarForId(null)}
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface)]">
+              <X size={13} />
+            </button>
+          </div>
+          {similar.length === 0 ? (
+            <p className="pt-1 text-xs text-[var(--dim)]">还没找到相似的卡，给卡片补标题或标签后推荐会更准。</p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5 pt-1.5">
+              {similar.map(({ node, reasons }) => (
+                <button key={node.id} type="button"
+                  aria-label={`定位到相似卡「${node.title || "未命名"}」${reasons.length ? `（${reasons.join("，")}）` : ""}`}
+                  title={reasons.join("，")}
+                  onClick={() => props.onFocus(node)}
+                  className="max-w-full truncate rounded-full bg-[var(--surface)] px-2.5 py-1 text-xs font-medium">
+                  {node.title || "未命名"}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
         {filtered.length === 0 &&
