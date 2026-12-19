@@ -85,6 +85,16 @@ export function dueLabel(
   return `${Number(mo)}月${Number(d)}日截止`;
 }
 
+/** Short chip label: 12月19日，跨年带年份；空/无效为 ""。
+ *  DateField 用它，行里永不露 yyyy-mm-dd 原形。 */
+export function dateChipLabel(value: string, today: string = todayKey()): string {
+  const key = normalizeDue(value);
+  if (!key) return "";
+  const [y = "1970", mo = "1", d = "1"] = key.split("-");
+  const base = `${Number(mo)}月${Number(d)}日`;
+  return y === today.slice(0, 4) ? base : `${y}年${base}`;
+}
+
 /** Quick-set presets for the right-click menu, relative to today. */
 export function duePresets(
   now: Date = new Date(),
