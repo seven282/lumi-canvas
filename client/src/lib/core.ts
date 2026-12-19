@@ -664,12 +664,12 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.3.2";
+export const APP_VERSION = "1.3.3";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "功能优化：日历视图与卡片提醒、提示词版本对比与风格迁移预设、智能搜索建议与批量打水印、原型流程图与页面跳转检查、镜头时长分布与配音稿导出；看板/日历组件独立、生成历史拆分、护栏收紧";
+  "审查优化：四大文件拆分到 800 行内、入口去冗余审计、移除未用依赖；甘特图新增关键路径与里程碑，不新增入口";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 
