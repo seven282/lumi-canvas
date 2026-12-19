@@ -375,3 +375,34 @@ hooks 不再内联重复声明同一形状。
 - 护栏：新模块全部进 lint 棘轮，TopBar 965→940、
   AiPanels 700→545、MultiSelectBar 405→400；package.json
   version 与依赖卫生以 `scripts/check.mjs` 全量验证为准。
+
+## 视图组件独立与批量分组拆分（v1.3.2）
+
+- 甘特图/卡片依赖新件 `chrome/GanttBoard.tsx`，经
+  `chrome/BoardDialogs.tsx` 调度（boardView 增加 gantt），
+  顶栏视图入口 `chrome/TopBarViewMenu.tsx` 增加甘特一项。
+- 批量编辑弹窗从 `panels/GenerateDialogs.tsx`（663→457 行）
+  拆 `panels/BatchEditDialog.tsx`（含智能命名模式）；
+  多选「更多」的预设分组（状态/扩图/风格统一/生成尺寸）从
+  `chrome/MultiSelectBar.tsx`（406→376 行）拆
+  `chrome/MultiSelectBatchGroups.tsx`。
+- 批量生成 runner（扩图/A/B/风格统一）从
+  `hooks/useGenerationQueue.ts`（311→209 行）拆
+  `hooks/useBatchGeneration.ts`，共用同一队列引擎。
+- 项目模板种子从 `server/src/actions/library.ts`（405→344 行）
+  拆纯数据模块 `server/src/project-templates.ts`，新增
+  UI 应用/产品视觉/音乐 MV 三个模板；客户端目录
+  `lib/project-templates.ts` 与服务端种子由测试钉住一致。
+- 新功能各自成件：提示词翻译 `panels/PromptTranslate.tsx`、
+  变体矩阵 `panels/UiVariantMatrix.tsx`、评审条
+  `panels/UiReviewBar.tsx`、镜头核对/字幕微调
+  `panels/TimelineCheck.tsx`。
+- 纯逻辑按域一文件：`lib/card-gantt.ts`、`lib/card-deps.ts`、
+  `lib/prompt-translate.ts`、`lib/style-unify.ts`、
+  `lib/smart-name.ts`、`lib/ui-variant-matrix.ts`、
+  `lib/ui-review.ts`、`lib/shot-check.ts`、
+  `lib/subtitle-timing.ts`（字幕偏移由
+  `lib/timeline-keyframes.ts` 的 cue 构建统一应用）。
+- 护栏：新模块全部进 lint 棘轮，GenerateDialogs 660→470、
+  MultiSelectBar 400→385、useGenerationQueue 290→220、
+  BoardMenu 650→640。

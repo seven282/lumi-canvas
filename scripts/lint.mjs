@@ -114,7 +114,7 @@ const RATCHETS = [
   ["client/src/lib/ui-grid.ts", 120],
   ["client/src/lib/ui-docs.ts", 100],
   // v1.2.8 splits + domain modules stay split; caps tightened.
-  ["client/src/components/panels/GenerateDialogs.tsx", 660],
+  ["client/src/components/panels/GenerateDialogs.tsx", 470], // v1.3.2 BatchEditDialog split
   ["client/src/components/panels/AssetPanels.tsx", 830], // v1.2.9 BookmarkMenu split
   ["client/src/components/panels/TimelinePanel.tsx", 620],
   ["client/src/components/panels/StoryProjectDialog.tsx", 130],
@@ -163,13 +163,13 @@ const RATCHETS = [
   ["client/src/lib/ui-tokens-export.ts", 100],
   ["client/src/lib/shot-deps.ts", 140],
   ["client/src/lib/final-checklist.ts", 130],
-  ["client/src/components/panels/BoardMenu.tsx", 650],
+  ["client/src/components/panels/BoardMenu.tsx", 640],
   ["client/src/components/panels/DataPanel.tsx", 685],
   ["client/src/components/chrome/ContextMenu.tsx", 505],
-  ["client/src/components/chrome/MultiSelectBar.tsx", 400],
+  ["client/src/components/chrome/MultiSelectBar.tsx", 385], // v1.3.2 batch groups split
   ["client/src/components/chrome/TopBar.tsx", 940], // v1.3.1 TopBarViewMenu split
   ["client/src/components/chrome/CanvasBanners.tsx", 165], // v1.3.1 card reminder banner
-  ["client/src/hooks/useGenerationQueue.ts", 290],
+  ["client/src/hooks/useGenerationQueue.ts", 220], // v1.3.2 useBatchGeneration split
   ["client/src/hooks/useSelectionActions.ts", 325],
   // v1.3.1 splits + domain modules stay split.
   ["client/src/components/chrome/CalendarBoard.tsx", 195],
@@ -188,6 +188,27 @@ const RATCHETS = [
   ["client/src/lib/ui-flow.ts", 145],
   ["client/src/lib/shot-duration.ts", 85],
   ["client/src/lib/voice-script.ts", 100],
+  // v1.3.2 splits + domain modules stay split.
+  ["client/src/components/chrome/GanttBoard.tsx", 250],
+  ["client/src/components/chrome/MultiSelectBatchGroups.tsx", 65],
+  ["client/src/components/panels/BatchEditDialog.tsx", 230],
+  ["client/src/components/panels/PromptTranslate.tsx", 115],
+  ["client/src/components/panels/UiVariantMatrix.tsx", 60],
+  ["client/src/components/panels/UiReviewBar.tsx", 120],
+  ["client/src/components/panels/TimelineCheck.tsx", 215],
+  ["client/src/lib/card-gantt.ts", 165],
+  ["client/src/lib/card-deps.ts", 120],
+  ["client/src/lib/prompt-translate.ts", 60],
+  ["client/src/lib/style-unify.ts", 55],
+  ["client/src/lib/smart-name.ts", 130],
+  ["client/src/lib/project-templates.ts", 30],
+  ["client/src/lib/ui-variant-matrix.ts", 70],
+  ["client/src/lib/ui-review.ts", 105],
+  ["client/src/lib/shot-check.ts", 130],
+  ["client/src/lib/subtitle-timing.ts", 65],
+  ["server/src/project-templates.ts", 140],
+  ["server/src/actions/library.ts", 360],
+  ["client/src/hooks/useBatchGeneration.ts", 135],
 ];
 const DIR_CAPS = [
   ["client/src/components/", 1450],

@@ -365,6 +365,32 @@ export const aiActions = {
       return result;
     },
   }),
+  translatePrompt: defineAction({
+    description:
+      "提示词翻译：把生成提示词在中/英/日/韩之间互译，保留构图、光线、风格等生成术语的准确对应，返回译文草稿供用户替换或复制。",
+    request: z.object({
+      text: z.string().trim().min(1).max(2000),
+      target: z.enum(["en", "zh", "ja", "ko"]).default("en"),
+    }),
+    response: z.object({ text: z.string(), target: z.string() }),
+    async handler(ctx, args) {
+      await enforceRateLimit(ctx, "ai", "translatePrompt", null);
+      const targetName = { en: "英文", zh: "中文", ja: "日文", ko: "韩文" }[args.target];
+      const result = await ctx.inference.complete(
+        [
+          `把下面这段 AI 图像/视频生成提示词翻译成${targetName}：`,
+          "- 只输出译文，不要解释、不要加引号或标题。",
+          "- 构图、镜头、光线、画风、材质等生成术语用目标语言里生成模型最常用的说法（如特写=close-up，浅色纯背景=plain light background）。",
+          "- 人名、品牌名、模板变量 {{...}} 原样保留；否定词（不要/无/no/without）的意思不能丢。",
+          "- 原文的标点分段尽量对应，方便逐句对照修改。",
+          "",
+          args.text,
+        ].join("\n"),
+        { schema: z.object({ text: z.string().min(1) }), timeout_secs: 60 },
+      );
+      return { text: result.text.trim(), target: args.target };
+    },
+  }),
   generateUiDesign: defineAction({
     description:
       "AI 一句话生成 UI 界面设计稿（默认 iOS 规范 + 去 AI 味：大标题/语义色/安全区/标签栏/字阶，禁紫蓝渐变、emoji 图标、三等分功能卡和虚荣指标，参考 Apple 健康/微信/支付宝/Linear 的真实布局；手机/平板/桌面尺寸、主题令牌），返回 design JSON 供客户端落成 UI 设计卡。",

@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 57 个 action，按域拆分：
+共 58 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -68,7 +68,7 @@
 | `saveTemplate` | 把一张卡存为模板，之后在任何项目里一键复用（含图片引用）。 |
 | `applyTemplate` | 把卡片模板放到当前画布上成一张新卡。 |
 | `deleteTemplate` | 删除一个卡片模板（已放上画布的卡不受影响）。 |
-| `createBoardFromTemplate` | 用项目模板新建项目：短剧项目 / IP 表情包 / 人物 IP，预置卡片结构与连线。 |
+| `createBoardFromTemplate` | 用项目模板新建项目：短剧项目 / IP 表情包 / 人物 IP / UI 应用 / 产品视觉 / 音乐 MV，预置卡片结构与连线。 |
 | `listLibrary` | 跨项目资产库：列出所有项目里的人物/参考图/提示词/镜头等资产，可按分类和关键词找，拖入或放入当前画布复用。 |
 | `insertFromLibrary` | 把资产库里的一张卡复制到当前画布（图片引用同一份），原项目里的卡不受影响。 |
 
@@ -79,6 +79,7 @@
 | `aiAssist` | AI 助手进画布：选中卡片改提示词、想台词、拆镜头或直接提问，结果返回草稿供用户写回卡片。 |
 | `createProjectFromStory` | 一句话建项目：输入剧情梗概，AI 自动生成人物卡和分镜镜头卡并排好、连好线，新建一个项目。 |
 | `expandPrompt` | 把人物卡的中文设定扩写成可直接用于视频/图像生成的英文提示词与负面提示词，返回草稿供用户修改。 |
+| `translatePrompt` | 提示词翻译：把生成提示词在中/英/日/韩之间互译，保留构图、光线、风格等生成术语的准确对应，返回译文草稿供用户替换或复制。 |
 | `generateUiDesign` | AI 一句话生成 UI 界面设计稿（默认 iOS 规范 + 去 AI 味：大标题/语义色/安全区/标签栏/字阶，禁紫蓝渐变、emoji 图标、三等分功能卡和虚荣指标，参考 Apple 健康/微信/支付宝/Linear 的真实布局；手机/平板/桌面尺寸、主题令牌），返回 design JSON 供客户端落成 UI 设计卡。 |
 | `reviseUiDesign` | AI 改稿：按一句话要求修改选中 UI 设计卡的界面（保留未提及部分），返回新 design JSON 供客户端写回卡片。 |
 | `critiqueUiDesign` | AI 品评 UI 设计卡：按 iOS HIG（层级/安全区/字阶/对比度/点击区）+ 去 AI 味（紫蓝配色/emoji 图标/三等分卡/虚荣指标/徽章堆砌）给出 3-6 条可执行建议（不直接改稿）。 |
