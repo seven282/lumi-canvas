@@ -192,3 +192,56 @@ export function suggestedBatchTags(
     .sort((a, b) => a.localeCompare(b, "zh-CN"))
     .slice(0, limit);
 }
+
+/** Asset usage （使用次数， v1.2.2): how much a card is actually
+ *  wired into the project — connection degree plus being
+ *  referenced as an asset slot / first / last frame by another
+ *  card. Derived, never stored, so it can never go stale. */
+export function assetUsageCounts(
+  nodes: SmartAssetNode[],
+  edges: { fromId: number; toId: number }[],
+): Map<number, number> {
+  const counts = new Map<number, number>();
+  const bump = (id: number) => counts.set(id, (counts.get(id) ?? 0) + 1);
+  for (const edge of edges) {
+    bump(edge.fromId);
+    bump(edge.toId);
+  }
+  const ids = new Set(nodes.map((n) => n.id));
+  const refKeys = ["slotFront", "slotSide", "slotBack", "slotExpressions", "firstFrameId", "lastFrameId"];
+  for (const node of nodes) {
+    for (const key of refKeys) {
+      const ref = Number(node.data[key]);
+      if (Number.isFinite(ref) && ref > 0 && ref !== node.id && ids.has(ref)) {
+        bump(ref);
+      }
+    }
+  }
+  return counts;
+}
+
+export type AssetSortMode = "default" | "usage" | "recent";
+
+/** Sort assets by usage （常用在前） or last edit （最近使用）.
+ *  Ties fall back to title so the order is stable and scannable;
+ *  "default" returns the list untouched (grouped view). */
+export function sortAssets<T extends SmartAssetNode & { updatedAt?: string }>(
+  nodes: T[],
+  mode: AssetSortMode,
+  usage: Map<number, number>,
+): T[] {
+  if (mode === "default") return nodes;
+  const byTitle = (a: T, b: T) =>
+    (a.title || "").localeCompare(b.title || "", "zh-CN") || a.id - b.id;
+  return [...nodes].sort((a, b) => {
+    if (mode === "usage") {
+      const diff = (usage.get(b.id) ?? 0) - (usage.get(a.id) ?? 0);
+      if (diff !== 0) return diff;
+    } else {
+      const diff =
+        Date.parse(b.updatedAt ?? "") - Date.parse(a.updatedAt ?? "");
+      if (Number.isFinite(diff) && diff !== 0) return diff;
+    }
+    return byTitle(a, b);
+  });
+}

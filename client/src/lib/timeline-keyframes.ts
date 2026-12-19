@@ -227,3 +227,42 @@ export function subtitleFontSize(
   const size = SUBTITLE_SIZES.find((s) => s.key === raw);
   return size ? size.fontSize : fallback;
 }
+
+/** Transition presets （转场预设， v1.2.2): named cuts stored as the
+ *  shot's data.transition free text (the edit list / storyboard
+ *  exports already carry it verbatim). "硬切" is the default. */
+export const TRANSITION_PRESETS = [
+  { key: "cut", label: "硬切" },
+  { key: "fade", label: "淡入淡出" },
+  { key: "dissolve", label: "叠化" },
+  { key: "push-in", label: "推镜转场" },
+  { key: "pull-out", label: "拉镜转场" },
+  { key: "flash", label: "闪白" },
+  { key: "black", label: "黑场" },
+  { key: "match", label: "匹配剪辑" },
+] as const;
+
+/** Which preset a stored transition string matches (exact label),
+ *  or null for a hand-written transition. */
+export function transitionPresetOf(
+  raw: string | undefined,
+): (typeof TRANSITION_PRESETS)[number] | null {
+  const value = (raw ?? "").trim() || "硬切";
+  return TRANSITION_PRESETS.find((p) => p.label === value) ?? null;
+}
+
+/** Resample waveform peaks to a fixed bar count for the timeline
+ *  audio track (max-pooling, so loud moments stay visible).
+ *  Peaks are 0..100; the result is clamped to 8..100 so bars
+ *  never vanish. */
+export function resamplePeaks(peaks: number[], bars: number): number[] {
+  if (bars <= 0) return [];
+  const clean = peaks.filter((p) => Number.isFinite(p));
+  if (clean.length === 0) return Array.from({ length: bars }, () => 8);
+  return Array.from({ length: bars }, (_, i) => {
+    const start = Math.floor((i * clean.length) / bars);
+    const end = Math.max(start + 1, Math.floor(((i + 1) * clean.length) / bars));
+    const peak = Math.max(...clean.slice(start, end));
+    return Math.min(100, Math.max(8, Math.round(peak)));
+  });
+}

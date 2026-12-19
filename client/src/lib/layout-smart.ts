@@ -183,3 +183,4 @@ export function smoothVelocity(current: number, target: number, dtMs: number): n
 
 /** Common spacing values a drag snaps to (8pt grid family). */
 export const SNAP_GAPS = [8, 16, 24, 32, 40, 48, 64] as const;
+

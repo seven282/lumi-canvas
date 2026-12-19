@@ -10,11 +10,11 @@
 // tests/lottie.test.ts.
 
 import {
-  animPresetOf,
-  animProgressAt,
-  animTransform,
-  exportDurationSec,
-  type AnimSettings,
+animPresetOf,
+animProgressAt,
+animTransform,
+exportDurationSec,
+type AnimSettings,
 } from "./animation";
 
 /** Pinned lottie-web player for exported HTML (single-file pages

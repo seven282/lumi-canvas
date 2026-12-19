@@ -9,9 +9,9 @@
 // tests/video.test.ts, shared by the inspector, timeline and exports.
 
 import {
-  keyframeEasingLabel,
-  keyframeTimeSec,
-  parseKeyframes,
+keyframeEasingLabel,
+keyframeTimeSec,
+parseKeyframes,
 } from "./timeline-keyframes";
 
 export type CardData = Record<string, string>;

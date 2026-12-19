@@ -2,15 +2,15 @@
 // tokens, split out of lib/ui-design.ts (the design model stays
 // there; this module only turns a design into code).
 import {
-  IOS_LAYOUT,
-  IOS_TYPE_SCALE,
-  safeHex,
-  TOKEN_KEYS,
-  toSkillDesignJson,
-  type ThemeColorKey,
-  type UiDesign,
-  type UiElement,
-  type UiTheme,
+IOS_LAYOUT,
+IOS_TYPE_SCALE,
+safeHex,
+TOKEN_KEYS,
+toSkillDesignJson,
+type ThemeColorKey,
+type UiDesign,
+type UiElement,
+type UiTheme,
 } from "./ui-design";
 import { LOTTIE_PLAYER_CDN, placeholderLottie } from "./lottie";
 

@@ -5,9 +5,9 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { api } from "./api";
 import {
-  createErrorReporter,
-  installGlobalErrorReporting,
-  slowBootReport,
+createErrorReporter,
+installGlobalErrorReporting,
+slowBootReport,
 } from "./lib/observability";
 import "./styles/index.css";
 

@@ -13,7 +13,9 @@ client/src/
     ui/                    基础组件库（只写一份，全站复用）
       Button.tsx           Button / IconButton / DarkBarButton / DarkBarDivider
       Menu.tsx             MenuItem / MenuGroup / MenuDivider / ContextMenuItem
-      Dialog.tsx           DialogShell（遮罩 + 手机底部 sheet / 桌面居中）
+      Dialog.tsx           DialogShell + DialogPanel + DialogHeader
+                           （弹窗统一基类：遮罩 / sheet / 标题行，
+                           全部弹窗只用这一套，v1.2.2）
       Input.tsx            Input（field / pill）/ Textarea
       Feedback.tsx         Spinner / EmptyState / Toast
       Controls.tsx         Segmented / AdvancedFold / HelpSection
@@ -52,7 +54,11 @@ client/src/
                            useGenerationQueue 生成队列 / useReliability
                            离线重试 / useHistory 撤销 / useLayers 图层 /
                            usePresence …）
-  lib/                     纯逻辑与数据（core / cutout 抠图引擎 /
+  lib/                     纯逻辑与数据（core / primitives 基础原语 /
+                           card-layers 卡内图层与样式 / ui-critique
+                           规范检查与对比度 / edge-routing 连线避让 /
+                           selection-stats 框选统计 / prompt-history
+                           提示词历史与负向词库 / cutout 抠图引擎 /
                            search-index 搜索索引 / layout-smart 对齐与
                            智能分布 / image-cache 解码缓存 /
                            generation-failure 失败分类 /

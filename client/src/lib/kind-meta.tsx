@@ -3,9 +3,9 @@
 // toolbar, asset list, inspector, search and exports (docs/COMPONENTS.md).
 import type { ReactNode } from "react";
 import {
-  AudioLines, Blend, CirclePlay, Clapperboard, FileText, Fingerprint,
-  Frame, ImagePlus, LayoutDashboard, MessageSquarePlus, PersonStanding,
-  ScanFace, Shapes, StickyNote, Type,
+AudioLines, Blend, CirclePlay, Clapperboard, FileText, Fingerprint,
+Frame, ImagePlus, LayoutDashboard, MessageSquarePlus, PersonStanding,
+ScanFace, Shapes, StickyNote, Type,
 } from "lucide-react";
 import { VIDEO_MODELS } from "./video";
 import type { FieldDef, Kind } from "./types";

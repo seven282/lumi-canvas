@@ -2,6 +2,7 @@
 // sandboxed iframe on phones, where touching localStorage can throw
 // a SecurityError — remembering is a nicety, never a render blocker.
 import { clamp, rememberedGap } from "./core";
+import { parsePromptHistory, pushPromptHistory } from "./prompt-history";
 
 export function readSavedBoardId(): number | null {
   try {
@@ -77,4 +78,26 @@ export function recordGapUse(gap: number): void {
 /** This device's remembered gap (24 until the user snaps a few). */
 export function preferredGap(): number {
   return rememberedGap(readGapHistory());
+}
+
+/** Prompt history （提示词历史）: instructions the user generated
+ *  with on this device, most recent first (see prompt-history.ts). */
+const PROMPT_HISTORY_KEY = "canvas-prompt-history";
+
+export function readPromptHistory(): string[] {
+  try {
+    return parsePromptHistory(window.localStorage.getItem(PROMPT_HISTORY_KEY));
+  } catch {
+    return [];
+  }
+}
+
+export function recordPromptUse(instruction: string): string[] {
+  const next = pushPromptHistory(readPromptHistory(), instruction);
+  try {
+    window.localStorage.setItem(PROMPT_HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable; history just won't persist */
+  }
+  return next;
 }
