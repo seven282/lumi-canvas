@@ -1,7 +1,8 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { parseDurationSeconds } from "../../../lib/core";
-import { sortedShots } from "../../../lib/node-utils";
+import { audioDurationOf, sortedShots } from "../../../lib/node-utils";
+import { suggestedShotDuration, voiceAlignment } from "../../../lib/voice-align";
 import { shotQcChecks, qcSummary } from "../../../lib/video";
 import { type InspectorProps } from "../Inspector";
 import { type Dispatch, type SetStateAction } from "react";
@@ -63,6 +64,48 @@ export function ShotQcSection(input: {
                   </li>
                 ))}
               </ul>
+              {(() => {
+                // 配音对齐 + 镜头时长建议： linked voice audio is
+                // the witness, dialogue estimate is the fallback.
+                const audioSec = Math.max(
+                  0,
+                  ...props.linkedAudio.map((a) => audioDurationOf(a)),
+                );
+                const shotSec = parseDurationSeconds(data.duration);
+                const align = voiceAlignment(shotSec, audioSec);
+                const suggestion = suggestedShotDuration({
+                  dialogue: data.dialogue,
+                  audioSec,
+                });
+                return (
+                  <div className="mt-3 rounded-2xl bg-[var(--surface-2)] px-3 py-2.5">
+                    <p className="text-xs font-semibold">配音对齐</p>
+                    <p
+                      role="status"
+                      className={`mt-1 text-[13px] leading-relaxed ${align.level === "audio-longer" ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}
+                    >
+                      {align.hint}
+                    </p>
+                    {suggestion.sec > 0 && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="text-[13px] text-[var(--dim)]">{suggestion.hint}</span>
+                        {shotSec !== suggestion.sec && (
+                          <button
+                            type="button"
+                            aria-label={`应用建议时长 ${suggestion.sec} 秒到这个镜头`}
+                            onClick={() =>
+                              setData((d) => ({ ...d, duration: `${suggestion.sec} 秒` }))
+                            }
+                            className="rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)]"
+                          >
+                            应用 {suggestion.sec} 秒
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
               <p className="mt-3 text-xs font-medium text-[var(--dim)]">看完生成片段下结论（重点看尾 2 秒和接缝）</p>
               <div className="mt-1.5 flex gap-1.5" role="group" aria-label="质检结论">
                 {["通过", "需修复", "废弃"].map((v) => (

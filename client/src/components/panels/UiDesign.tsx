@@ -1,243 +1,24 @@
 // UI design mode UI: live frame preview on the canvas card + a
 // Figma-style editor dialog (component library / layer tree /
 // inspector / theme tokens / AI generate-revise-critique / export).
-import {
-useCallback,
-useEffect,
-useRef,
-useState,
-type CSSProperties,
-type PointerEvent as ReactPointerEvent,
-} from "react";
-import {
-ArrowDown,
-ArrowUp,
-Bell,
-Calendar,
-Check,
-ChevronDown,
-CirclePlay,
-Copy,
-Download,
-Eye,
-EyeOff,
-Folder,
-Grid2x2,
-Heart,
-Home,
-Inbox,
-LayoutDashboard,
-Lock,
-LockOpen,
-Activity,
-ChevronLeft,
-ChevronRight,
-Clock,
-MessageSquare,
-Moon,
-Plus,
-Search,
-Settings,
-Shield,
-Sparkles,
-Star,
-Trash2,
-TrendingUp,
-User,
-Wand2,
-X,
-Zap,
-} from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { ArrowDown, ArrowUp, Copy, Download, Eye, EyeOff, LayoutDashboard, Lock, LockOpen, ChevronLeft, Sparkles, Trash2, Wand2, X } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
+
 import { api } from "../../api";
 import { Chip, ChipRow, Spinner } from "../ui";
 import { activeVariantKey, applyVariantToSameType, breakpointOverflow, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
-import {
-addStateVariants,
-defaultDesign,
-designSummary,
-FRAME_PRESETS,
-insertComponent,
-IOS_TYPE_SCALE,
-makeElement,
-parseDesign,
-resolveColor,
-serializeDesign,
-THEME_PRESETS,
-UI_ELEMENT_STATES,
-UI_STATE_LABELS,
-toSkillDesignJson,
-UI_COMPONENTS,
-UI_ELEMENT_TYPES,
-type UiDesign,
-type UiElement,
-type UiElementType,
-} from "../../lib/ui-design";
+import { addStateVariants, defaultDesign, designSummary, FRAME_PRESETS, insertComponent, IOS_TYPE_SCALE, makeElement, parseDesign, serializeDesign, THEME_PRESETS, UI_ELEMENT_STATES, UI_STATE_LABELS, toSkillDesignJson, UI_COMPONENTS, UI_ELEMENT_TYPES, type UiDesign, type UiElement, type UiElementType } from "../../lib/ui-design";
 import { exportHtml, exportReact, exportTokens } from "../../lib/ui-design-export";
 import { applyFindingFix, contrastReport, critiqueDesign, type UiFinding } from "../../lib/ui-critique";
+import { darkPreviewDesign, isDarkDesign } from "../../lib/ui-font";
+
+import { UiElementView } from "./UiPreview";
 
 const FIELDS = actionFields<typeof Actions>();
 
-const ICONS: Record<string, typeof Star> = {
-  search: Search, bell: Bell, user: User, settings: Settings, home: Home,
-  plus: Plus, check: Check, star: Star, heart: Heart, chart: TrendingUp,
-  calendar: Calendar, folder: Folder, message: MessageSquare, shield: Shield,
-  zap: Zap, grid: Grid2x2, inbox: Inbox, layout: LayoutDashboard,
-  moon: Moon, activity: Activity, clock: Clock, chevron: ChevronRight,
-};
-
-export function UiElementView(props: { design: UiDesign; element: UiElement }) {
-  const { design, element: e } = props;
-  const t = design.theme;
-  const radius = e.radius >= 0 ? e.radius : t.radius;
-  const style: CSSProperties = {
-    position: "absolute",
-    left: e.x, top: e.y, width: e.w, height: e.h,
-    opacity: e.state === "disabled" ? Math.min(e.opacity, 0.4) : e.opacity,
-    filter: e.state === "disabled" ? "grayscale(0.6)" : e.state === "pressed" ? "brightness(0.88)" : undefined,
-    transform: e.state === "pressed" ? "scale(0.98)" : undefined,
-    fontSize: e.fontSize,
-    fontWeight: e.weight,
-    color: resolveColor(t, e.color, e.type === "button" || e.type === "badge" ? "onPrimary" : "text"),
-    // A chart's fill is its series colour, not a container
-    // background — painting the box hides the bars in a solid block.
-    background: e.fill && e.type !== "chart" ? resolveColor(t, e.fill, "surface") : undefined,
-    borderRadius: radius,
-    border: ["input", "select", "card", "table"].includes(e.type) ? `1px solid ${t.border}` : undefined,
-    boxSizing: "border-box",
-    overflow: "hidden",
-    whiteSpace: "pre-wrap",
-    lineHeight: e.fontSize >= 28 ? 1.2 : 1.35,
-    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
-    letterSpacing: e.fontSize >= 28 ? "-0.02em" : undefined,
-    textAlign: e.align,
-    pointerEvents: "none",
-  };
-  if (e.type === "button" || e.type === "badge" || e.type === "avatar") {
-    style.display = "flex"; style.alignItems = "center"; style.justifyContent = "center"; style.textAlign = "center";
-  }
-  if (e.type === "card") style.padding = 18;
-  if (e.type === "input" || e.type === "select") {
-    style.padding = "0 14px"; style.display = "flex"; style.alignItems = "center";
-  }
-  let inner: React.ReactNode = e.text;
-  if (e.type === "tabs") {
-    inner = (
-      <div style={{ display: "flex", gap: 20, height: "100%", alignItems: "center", overflow: "hidden" }}>
-        {e.items.map((s, i) => (
-          <span key={i} style={{ fontWeight: i === 0 ? 700 : 400, color: i === 0 ? t.primary : t.muted, whiteSpace: "nowrap" }}>{s}</span>
-        ))}
-      </div>
-    );
-  } else if (e.type === "table") {
-    inner = (
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-        <thead><tr>{e.items.map((s, i) => <th key={i} style={{ textAlign: "left", padding: "10px 12px", color: t.muted, fontWeight: 600 }}>{s}</th>)}</tr></thead>
-        <tbody>{e.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} style={{ padding: "10px 12px", borderTop: `1px solid ${t.border}` }}>{c}</td>)}</tr>)}</tbody>
-      </table>
-    );
-  } else if (e.type === "chart") {
-    const max = Math.max(...e.data, 1);
-    const series = e.fill ? resolveColor(t, e.fill, "primary") : t.primary;
-    if (e.chartKind === "donut") {
-      const total = e.data.reduce((a, b) => a + b, 0) || 1;
-      const pct = Math.round(((e.data[0] ?? 0) / total) * 100);
-      inner = (
-        <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ width: 120, height: 120, borderRadius: "50%", background: `conic-gradient(${series} ${pct}%, ${t.surface2} 0)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ width: 76, height: 76, borderRadius: "50%", background: t.surface, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{pct}%</div>
-          </div>
-        </div>
-      );
-    } else if (e.chartKind === "line") {
-      const pts = e.data.map((v, i) => `${(i / Math.max(1, e.data.length - 1)) * 100},${100 - (v / max) * 92}`).join(" ");
-      inner = (
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: "100%", height: "100%" }} aria-hidden="true">
-          <polyline points={pts} fill="none" stroke={series} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-        </svg>
-      );
-    } else {
-      inner = (
-        <div style={{ display: "flex", flexDirection: "column", height: "100%", padding: "8px 4px 0", boxSizing: "border-box" }}>
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 10, flex: 1, borderBottom: `1px solid ${t.border}`, padding: "0 4px" }}>
-            {e.data.map((v, i) => <div key={i} style={{ flex: 1, background: series, borderRadius: "4px 4px 0 0", height: `${Math.max(4, (v / max) * 96)}%`, opacity: i === e.data.length - 1 ? 1 : 0.55 }} />)}
-          </div>
-          {e.items.length > 0 && (
-            <div style={{ display: "flex", gap: 10, padding: "6px 4px 2px" }}>
-              {e.data.map((_, i) => (
-                <span key={i} style={{ flex: 1, textAlign: "center", fontSize: 11, color: t.muted }}>{e.items[i] ?? ""}</span>
-              ))}
-            </div>
-          )}
-        </div>
-      );
-    }
-  } else if (e.type === "toggle") {
-    inner = (
-      <div style={{ width: 51, height: 31, borderRadius: 999, background: e.checked ? t.success : t.surface2, position: "relative", flexShrink: 0 }}>
-        <div style={{ position: "absolute", top: 2, [e.checked ? "right" : "left"]: 2, width: 27, height: 27, borderRadius: "50%", background: "#fff", boxShadow: "0 2px 6px rgba(0,0,0,.25)" } as CSSProperties} />
-      </div>
-    );
-    style.display = "flex"; style.alignItems = "center";
-  } else if (e.type === "checkbox") {
-    inner = (
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-        <span style={{ width: 22, height: 22, borderRadius: 6, border: `1px solid ${t.border}`, background: e.checked ? t.primary : "transparent", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>{e.checked ? "✓" : ""}</span>
-        {e.text}
-      </span>
-    );
-    style.display = "flex"; style.alignItems = "center";
-  } else if (e.type === "image") {
-    inner = <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", color: t.muted, fontSize: 14 }}>{e.text || "图片"}</div>;
-  } else if (e.type === "lottie") {
-    // Placeholder component: the real animation file ships with
-    // the exported code; on the canvas it reads as a play slot.
-    inner = (
-      <div style={{ display: "flex", height: "100%", flexDirection: "column", gap: 6, alignItems: "center", justifyContent: "center", color: t.muted, fontSize: 13 }}>
-        <CirclePlay size={Math.max(22, Math.min(e.w, e.h) * 0.28)} strokeWidth={1.6} color={t.primary} />
-        <span>Lottie · {e.text || "animation.json"}</span>
-      </div>
-    );
-  } else if (e.type === "icon") {
-    const Icon = ICONS[e.icon] ?? Star;
-    inner = (
-      <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center" }}>
-        <Icon size={Math.max(14, Math.min(e.w, e.h) * 0.62)} strokeWidth={1.9} />
-      </div>
-    );
-  } else if (e.type === "select") {
-    inner = (<><span style={{ flex: 1 }}>{e.text}</span><ChevronDown size={16} /></>);
-  } else if (e.type === "divider") {
-    inner = null;
-  }
-  return <div aria-hidden="true" style={style}>{inner}</div>;
-}
-
-/** Scaled live preview used on the canvas card itself. */
-export function UiDesignPreview(props: { design: UiDesign; width: number; height: number }) {
-  const { design } = props;
-  const scale = Math.min(props.width / design.frame.w, props.height / design.frame.h);
-  const w = design.frame.w * scale;
-  const h = design.frame.h * scale;
-  return (
-    <div aria-hidden="true" className="relative h-full w-full overflow-hidden" style={{ background: "var(--surface-2)" }}>
-      <div
-        className="absolute overflow-hidden"
-        style={{
-          left: (props.width - w) / 2, top: (props.height - h) / 2,
-          width: design.frame.w, height: design.frame.h,
-          transform: `scale(${scale})`, transformOrigin: "0 0",
-          background: design.theme.bg, color: design.theme.text,
-        }}
-      >
-        {design.elements.filter((e) => !e.hidden).map((e) => (
-          <UiElementView key={e.id} design={design} element={e} />
-        ))}
-      </div>
-    </div>
-  );
-}
+export { UiDesignPreview, UiElementView } from "./UiPreview";
 
 function downloadText(filename: string, text: string, mime = "text/plain") {
   const blob = new Blob([text], { type: `${mime};charset=utf-8` });
@@ -278,6 +59,9 @@ export function UiDesignEditor(props: {
   const [mobileView, setMobileView] = useState<"canvas" | "left" | "right">("canvas");
   const [scale, setScale] = useState(0.7);
   const [breakpointKey, setBreakpointKey] = useState("frame");
+  // Dark-mode preview （暗色模式预览）: render-only theme swap.
+  const [previewDark, setPreviewDark] = useState(false);
+  const previewDesign = previewDark ? darkPreviewDesign(design) : design;
   const [saveState, setSaveState] = useState<"saved" | "pending" | "saving" | "error">("saved");
   const [aiText, setAiText] = useState("");
   const [aiBusy, setAiBusy] = useState<string | null>(null);
@@ -1054,6 +838,15 @@ export function UiDesignEditor(props: {
             onClick={() => setBreakpointKey(bp.key)}
           />
         ))}
+        <Chip
+          label={isDarkDesign(design) ? "已是暗色" : "暗色预览"}
+          ariaLabel={previewDark ? "关闭暗色模式预览" : "开启暗色模式预览（只预览，不改保存的主题）"}
+          pressed={previewDark}
+          onClick={() => setPreviewDark((v) => !v)}
+        />
+        {previewDark && (
+          <span role="status" className="text-xs text-[var(--dim)]">暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来</span>
+        )}
         {breakpoint?.width != null && (
           <>
             <span role="status" className={`text-xs ${overflowCount > 0 ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}>
@@ -1094,12 +887,12 @@ export function UiDesignEditor(props: {
               style={{
                 width: previewW, height: design.frame.h,
                 transform: `scale(${scale})`, transformOrigin: "0 0",
-                background: design.theme.bg, color: design.theme.text,
+                background: previewDesign.theme.bg, color: previewDesign.theme.text,
                 borderRadius: 4,
               }}>
               {design.elements.filter((e) => !e.hidden).map((el) => (
                 <div key={el.id}>
-                  <UiElementView design={design} element={el} />
+                  <UiElementView design={previewDesign} element={el} />
                   <div
                     role="button"
                     aria-label={`元素「${el.name}」${el.locked ? "，已锁定" : "，拖动移动"}`}
@@ -1134,7 +927,7 @@ export function UiDesignEditor(props: {
                 </div>
               ))}
               {design.elements.length === 0 && (
-                <div className="flex h-full items-center justify-center p-8 text-center text-sm" style={{ color: design.theme.muted }}>
+                <div className="flex h-full items-center justify-center p-8 text-center text-sm" style={{ color: previewDesign.theme.muted }}>
                   空画板：从组件库插入模块，或在 AI 页一句话生成。
                 </div>
               )}
