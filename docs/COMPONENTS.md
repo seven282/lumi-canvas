@@ -18,6 +18,8 @@ client/src/
                            全部弹窗只用这一套，v1.2.2）
       Input.tsx            Input（field / pill）/ Textarea
       Feedback.tsx         Spinner / EmptyState / Toast
+      LinkifiedText.tsx    用户文本里的链接唯一渲染（v1.3.5：
+                           安全策略在 lib/link-safety，拦截 toast）
       Controls.tsx         Segmented / AdvancedFold / HelpSection
       Form.tsx             Field / Chip / ChipRow（表单统一）
       index.ts             统一出口：从 "../ui" 导入，不深挖文件
@@ -77,7 +79,8 @@ client/src/
                            摘要与排序 / text-style 文字卡 / prompt-pack
                            提示词包 / export-pack 导出包 / comfy-workflow /
                            save-file 保存对话框 / overlay-canvas /
-                           image-canvas / drop-files / fields 表单字段
+                           image-canvas / drop-files / link-safety 外链
+                           安全策略（纯函数）/ fields 表单字段
                            宏（唯一来源）/ canvas-png 画布导出图 /
                            image-tools 图片处理与抠图 / anim-export
                            动画导出 / app-shared 共享类型与小工具）

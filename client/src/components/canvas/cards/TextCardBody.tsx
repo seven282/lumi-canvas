@@ -4,6 +4,7 @@ import { TEXT_PAD_Y, TEXT_PAD_X, TEXT_LINE_HEIGHT, textStrokeShadow, type TextSt
 import { type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 import { type CanvasNode } from "../../../lib/types";
+import { LinkifiedText } from "../../ui";
 
 export function TextCardBody(input: {
   layerVis: (id: string) => CSSProperties;
@@ -17,7 +18,7 @@ export function TextCardBody(input: {
   const { layerVis, node, props, setTextDraft, textDraft, textStyle, zOf } = input;
   return (
     <>
-          props.editingText ? (
+          {props.editingText ? (
             <textarea
               aria-label="编辑文字"
               autoFocus
@@ -62,7 +63,6 @@ export function TextCardBody(input: {
             />
           ) : (
             <div
-              aria-hidden="true"
               className="h-full w-full whitespace-pre-wrap break-words"
               style={{
                 ...layerVis("text"),
@@ -83,11 +83,16 @@ export function TextCardBody(input: {
                     : undefined,
               }}
             >
-              {(node.data.text ?? "").trim()
-                ? node.data.text
-                : "双击输入文字"}
+              {(node.data.text ?? "").trim() ? (
+                <LinkifiedText
+                  text={node.data.text ?? ""}
+                  onBlocked={props.onNotice}
+                />
+              ) : (
+                "双击输入文字"
+              )}
             </div>
-          )
+          )}
     </>
   );
 }

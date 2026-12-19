@@ -3,7 +3,7 @@
 import { parseAnnotations } from "../../../lib/image-tools";
 import { shotSeqLabel, isLocked, isPinned } from "../../../lib/node-utils";
 import { videoModelOf } from "../../../lib/video";
-import { Spinner } from "../../ui";
+import { LinkifiedText, Spinner } from "../../ui";
 import { SafeImage } from "../SafeImage";
 import { Lock, Pin, Star, Play, ImagePlus, PenLine } from "lucide-react";
 import { type RefObject, type CSSProperties, type ReactNode } from "react";
@@ -163,7 +163,7 @@ export function GenericCardBody(input: {
                       : `line-clamp-2 text-[13px] leading-relaxed ${i === 0 && node.kind === "shot" ? "font-medium text-[var(--text)]" : "text-[var(--dim)]"}`
                 }
               >
-                {line}
+                <LinkifiedText text={line} onBlocked={props.onNotice} />
               </p>
             ))
           ) : (

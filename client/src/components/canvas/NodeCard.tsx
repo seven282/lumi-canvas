@@ -84,6 +84,8 @@ export interface NodeCardProps {
   onTextStyle: (patch: Partial<TextStyle>) => void;
   onDoubleClick: (e: React.MouseEvent<HTMLDivElement>) => void;
   onContextMenu: (e: React.MouseEvent<HTMLDivElement>) => void;
+  /** Toast for blocked unsafe links in card text (v1.3.5). */
+  onNotice: (text: string) => void;
 }
 
 export function NodeCard(props: NodeCardProps) {

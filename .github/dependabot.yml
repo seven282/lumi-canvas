@@ -1,0 +1,16 @@
+# Dependency updates + vulnerability alerts (v1.1.0).
+# file: dependencies (Space SDK, lucide/lottie tarballs) are not on
+# npm and are skipped by Dependabot; the npm-published ones below
+# get weekly update PRs. Enable Dependabot alerts in repo settings
+# (Security tab) for CVE notifications.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

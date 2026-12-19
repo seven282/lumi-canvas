@@ -3,6 +3,52 @@
 本项目遵循语义化版本。每次优化同步更新 `VERSION`、`package.json`、
 画布内 `APP_VERSION` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.3.5] - 2026-12-19
+
+### 安全优化：外链打开策略（按 skill 审查方案执行）
+- 审查结论（canvas_editor_iteration 入口盘点 + shipwright
+  门禁工作流）：全站无 `window.open`、无用户内容驱动的
+  `a href`，卡片/备注/提示词里的链接此前只是纯文本不可点；
+  导出 HTML 字段已转义、UI 导出链接为 `#` 占位、下载走
+  生成的 blob URL、Lottie CDN 为写死常量。缺口不在拦截，
+  而在链接根本打不开——本轮把现有文本面做成可点并统一
+  过安全策略，不新增入口（一个功能一个入口）。
+- 策略纯函数 `lib/link-safety.ts`（组件工程化：判定只写
+  一份）：只允许 https/http/mailto/tel 直接打开，相对链接
+  与站内锚点不受影响；javascript:/data:/vbscript:/file:/
+  blob: 及未知自定义 scheme 一律拦截。大小写、空白/控制
+  字符混淆（`java\tscript:`、`java script:`、前导控制符）
+  先按浏览器规则归一化再判定；协议相对 `//host`（含反斜
+  杠变体）钉为 https。
+- 唯一渲染组件 `components/ui/LinkifiedText.tsx`：接文字卡
+  正文与备注/提示词/镜头等卡片预览行（只读面），支持裸
+  URL、www.、mailto:/tel: 与 Markdown `[文字](链接)`，
+  中文标点不吞进链接；正常链接新标签页打开
+  （noopener noreferrer），拦截时 toast「已拦截不安全
+  链接：只允许打开 http/https、邮箱和电话链接」，不弹窗
+  打扰正常链接。点击链接不拖卡、不改选中（事件在链接处
+  止住）；文字卡正文去掉 aria-hidden，链接可被读屏读到。
+- 顺带修复文字卡既有渲染 bug：`TextCardBody` 的三元表达式
+  缺花括号，编辑框与正文同时渲染并露出字面文本（审计
+  aria 快照抓到），现只渲染一支。未知自定义 scheme
+  （`weixin://`、`intent://` 等带 `//` 的）同样成为拦截
+  链接；裸 `word:value`（如提示词 `style:cinematic`）不
+  误判为链接。
+- 测试：新增 `tests/link-safety.test.ts` 14 项（允许/拦截/
+  混淆/空值/相对链接/分段/源码护栏：全站无 window.open、
+  `_blank` 只在 LinkifiedText）。全量测试与 check.mjs
+  门禁结果见本条末尾实测数字。
+- 工作流：沿用既有生产门禁（`bun scripts/check.mjs`：
+  版本一致性→lint→令牌→format→依赖卫生→API 文档→包
+  体积→测试+覆盖率），本轮新模块进 docs/COMPONENTS.md
+  目录与 SECURITY.md 防护清单。
+- 门禁实测：`bun scripts/check.mjs` 全部通过——版本一致
+  v1.3.5、lint/令牌/format/依赖卫生/API 文档/性能预算
+  全绿，全量测试 479 pass / 0 fail（30 文件，含新增
+  link-safety 14 项），覆盖率行 92.41% / 函数 93.27%
+  （门槛 90/90）。脚手架回灌的 recharts/zod 与被剥离的
+  package.json version 已按既往做法清理/恢复后重跑。
+
 ## [1.3.4] - 2026-12-19
 
 ### 审查优化（按审查方案执行）

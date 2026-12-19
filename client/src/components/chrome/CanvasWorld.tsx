@@ -546,6 +546,7 @@ export function CanvasWorld(props: {
                         ? Math.min(i * 35, 280)
                         : null
                   }
+                  onNotice={showNotice}
                   onPointerDown={(e) => onNodePointerDown(e, node)}
                   onResizePointerDown={(e) => onResizePointerDown(e, node)}
                   onCopy={() => void copyNodePack(node)}
