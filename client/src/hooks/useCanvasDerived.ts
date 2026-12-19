@@ -3,6 +3,7 @@
 import { api } from "../api";
 import { perfAssessment, hasCardImage } from "../lib/core";
 import { KIND_META } from "../lib/kind-meta";
+import { preloadDecoded } from "../lib/image-cache";
 import { edgeDisplayLabel, isHidden } from "../lib/node-utils";
 import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../lib/types";
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -116,6 +117,31 @@ export function useCanvasDerived(props: {
       n.y + n.h >= visibleRect.y1 &&
       n.y <= visibleRect.y2);
   const visibleNodes = nodes.filter((n) => !isHidden(n)).filter(nodeVisible);
+  // Decode-ahead: warm thumbnails in the ring just outside the
+  // culled viewport so panning into them paints without a decode
+  // stall. Debounced + capped; smooth mode skips it (memory first).
+  const ringKey = [
+    Math.round(visibleRect.x1 / 200), Math.round(visibleRect.y1 / 200),
+    Math.round(visibleRect.x2 / 200), Math.round(visibleRect.y2 / 200),
+    nodes.length,
+  ].join(":");
+  useEffect(() => {
+    if (smoothMode || !culling) return;
+    const timer = window.setTimeout(() => {
+      const ring = 700;
+      const urls = nodes
+        .filter((n) => !isHidden(n) && !nodeVisible(n))
+        .filter((n) =>
+          n.x + n.w >= visibleRect.x1 - ring && n.x <= visibleRect.x2 + ring &&
+          n.y + n.h >= visibleRect.y1 - ring && n.y <= visibleRect.y2 + ring)
+        .map((n) => n.thumbUrl ?? n.imageUrl ?? "")
+        .filter(Boolean)
+        .slice(0, 24);
+      preloadDecoded(urls);
+    }, 250);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ringKey, smoothMode]);
   const perfNow = perfAssessment({
     nodeCount: nodes.length,
     imageCount: nodes.filter((n) => hasCardImage(n)).length,

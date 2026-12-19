@@ -330,6 +330,8 @@ export function useCanvasUiState() {
       orientation?: "square" | "landscape" | "portrait";
       titleOverride?: string;
       attempts: number;
+      errorLabel?: string;
+      errorHint?: string;
     }[];
   } | null>(null);
   const batchCancelRef = useRef(false);

@@ -3,6 +3,7 @@
 import { api } from "../api";
 import { type GenJob, GENERATABLE_KINDS } from "../lib/app-shared";
 import { shouldAutoRetryGeneration } from "../lib/core";
+import { classifyGenerationFailure } from "../lib/generation-failure";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
@@ -10,7 +11,7 @@ import { useCallback, type RefObject, type Dispatch, type SetStateAction } from 
 
 export function useGenerationQueue(props: {
   batchCancelRef: RefObject<boolean>;
-  batchGen: { label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; }[]; } | null;
+  batchGen: { label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; errorLabel?: string; errorHint?: string; }[]; } | null;
   batchSkipRef: RefObject<Set<string>>;
   edges: CanvasEdge[];
   invalidateBoard: () => void;
@@ -18,7 +19,7 @@ export function useGenerationQueue(props: {
   markFreshNode: (id: number) => void;
   nodeById: Map<number, CanvasNode>;
   nodes: CanvasNode[];
-  setBatchGen: Dispatch<SetStateAction<{ label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; }[]; } | null>>;
+  setBatchGen: Dispatch<SetStateAction<{ label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; errorLabel?: string; errorHint?: string; }[]; } | null>>;
   setGeneratingId: Dispatch<SetStateAction<number | null>>;
   setQueueExpanded: Dispatch<SetStateAction<boolean>>;
   setQueueNow: Dispatch<SetStateAction<number>>;
@@ -101,9 +102,16 @@ export function useGenerationQueue(props: {
           results.set(job.key, r.node.id);
           markFreshNode(r.node.id);
           patchItem(job.key, "done");
-        } catch {
+        } catch (error) {
           failed.push({ id: job.nodeId, title: job.title });
-          patchItem(job.key, "failed");
+          const failure = classifyGenerationFailure(
+            error instanceof Error ? error.message : "",
+          );
+          setBatchGen((prev) => prev
+            ? { ...prev, items: prev.items.map((it) => it.key === job.key
+                ? { ...it, status: "failed" as const, errorLabel: failure.label, errorHint: failure.hint }
+                : it) }
+            : prev);
         }
         done += 1;
         setBatchGen((prev) => prev ? { ...prev, done, failed: [...failed] } : prev);

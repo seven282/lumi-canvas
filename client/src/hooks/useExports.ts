@@ -18,6 +18,7 @@ import { exportFileName, saveTextFile, saveNoticeText, requestSaveTarget, export
 import { type CanvasEdge, type CanvasNode, type Kind } from "../lib/types";
 import { exportHtml as exportUiHtml, exportReact as exportUiReact, exportTokens as exportUiTokens, toSkillDesignJson, codeExportFiles } from "../lib/ui-design";
 import { shotTimeRanges, buildSrt, buildEditList, buildQcReport, qcSummary, videoModelOf } from "../lib/video";
+import { buildAss, subtitleCuesOf, subtitleStyleOf } from "../lib/timeline-keyframes";
 import { useCallback, useMemo, useRef, useEffect, type Dispatch, type SetStateAction } from "react";
 
 export function useExports(props: {
@@ -238,14 +239,7 @@ export function useExports(props: {
   const exportSubtitles = useCallback(async () => {
     if (!activeBoard) return;
     const shots = editShotsOf(nodes, edges, linkedCharactersOf);
-    const ranges = shotTimeRanges(shots.map((x) => x.durationSec));
-    const cues = shots.flatMap((x, i) => {
-      const text = (x.data.dialogue ?? "").trim();
-      if (!text) return [];
-      const r = ranges[i]!;
-      const linkedVoice = x.audios.find((a) => (a.data.speaker ?? "").trim());
-      return [{ start: r.start, end: r.end, text, speaker: linkedVoice?.data.speaker?.trim() }];
-    });
+    const cues = subtitleCuesOf(shots, shotTimeRanges(shots.map((x) => x.durationSec)));
     if (cues.length === 0) {
       showNotice("还没有带台词的镜头，先给镜头填台词再导出字幕");
       return;
@@ -253,6 +247,20 @@ export function useExports(props: {
     const filename = exportFileName(activeBoard.name, "字幕", "srt");
     const result = await saveTextFile(buildSrt(cues), filename, "text/plain;charset=utf-8");
     showNotice(saveNoticeText(result, `${cues.length} 条字幕，按镜头时长对齐`));
+  }, [activeBoard, nodes, edges, linkedCharactersOf, showNotice]);
+
+  const exportSubtitlesAss = useCallback(async () => {
+    if (!activeBoard) return;
+    const shots = editShotsOf(nodes, edges, linkedCharactersOf);
+    const cues = subtitleCuesOf(shots, shotTimeRanges(shots.map((x) => x.durationSec)));
+    if (cues.length === 0) {
+      showNotice("还没有带台词的镜头，先给镜头填台词再导出字幕");
+      return;
+    }
+    const style = subtitleStyleOf(shots[0]?.data.subtitleStyle);
+    const filename = exportFileName(activeBoard.name, "字幕", "ass");
+    const result = await saveTextFile(buildAss(cues, style), filename, "text/plain;charset=utf-8");
+    showNotice(saveNoticeText(result, `${cues.length} 条字幕 · ${style.label}，导入剪辑软件即带样式`));
   }, [activeBoard, nodes, edges, linkedCharactersOf, showNotice]);
 
   const exportEditList = useCallback(async () => {
@@ -1087,5 +1095,5 @@ export function useExports(props: {
   // can be cancelled individually, the whole queue can be cancelled,
   // failures retry in place, and ETA comes from finished items only.
 
-  return { linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow, exportCsv, exportStoryboard, exportShotPack, exportSubtitles, exportEditList, exportQcReport, exportProjectJson, uiFrameNodes, exportSelection, codeTarget, selectedUiFrame, exportSelectedImageHtml, exportUiCode, exportCanvasPng, exportZip, onImportFile, exportTransparentZip, exportAnimatedZip, exportVideoPack };
+  return { linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow, exportCsv, exportStoryboard, exportShotPack, exportSubtitles, exportSubtitlesAss, exportEditList, exportQcReport, exportProjectJson, uiFrameNodes, exportSelection, codeTarget, selectedUiFrame, exportSelectedImageHtml, exportUiCode, exportCanvasPng, exportZip, onImportFile, exportTransparentZip, exportAnimatedZip, exportVideoPack };
 }
