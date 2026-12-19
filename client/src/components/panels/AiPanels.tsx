@@ -7,8 +7,10 @@ import {
 deleteGenPreset,
 readGenPresets,
 readLastSeed,
+readPromptFavorites,
 readPromptHistory,
 recordPromptUse,
+togglePromptFavoriteStored,
 saveGenPreset,
 writeLastSeed,
 } from "../../lib/prefs";
@@ -22,6 +24,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { fillTemplate, missingTemplateVars, templateVarsOf } from "../../lib/prompt-template";
 import { SuffixPresetFolds, TemplateVarsField } from "./GenerateExtras";
 import { StrengthSliders } from "./GenerateStrength";
+import { PresetCompare, PromptHistoryFavorites } from "./GenerateFavorites";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
@@ -58,9 +61,7 @@ export function GeneratePanel(props: {
   const { node } = props;
   const meta = KIND_META[node.kind];
   const locked = node.kind === "character" && node.data.locked === "1";
-  const [orientation, setOrientation] = useState<
-    "portrait" | "square" | "landscape"
-  >(node.kind === "shot" ? "landscape" : "portrait");
+  const [orientation, setOrientation] = useState<"portrait" | "square" | "landscape">(node.kind === "shot" ? "landscape" : "portrait");
   const [genInstruction, setGenInstruction] = useState("");
   // Template variables （提示词模板变量）: {{变量}} / {{变量:默认值}}
   // in the instruction render one input each; generation fills them.
@@ -71,9 +72,8 @@ export function GeneratePanel(props: {
   const [useReference, setUseReference] = useState(true);
   const effectiveInstruction = applyGenStrength(fillTemplate(genInstruction, varValues), strength, useReference);
   const missingVars = missingTemplateVars(genInstruction, varValues);
-  const [promptHistory, setPromptHistory] = useState<string[]>(() =>
-    readPromptHistory(),
-  );
+  const [promptHistory, setPromptHistory] = useState<string[]>(readPromptHistory);
+  const [promptFavorites, setPromptFavorites] = useState<string[]>(readPromptFavorites);
   const rememberInstruction = () => {
     if (genInstruction.trim()) {
       setPromptHistory(recordPromptUse(genInstruction));
@@ -284,20 +284,21 @@ export function GeneratePanel(props: {
                   : "补充要求（可选），如：换个角度，浅色背景"
           }
         />
-        {promptHistory.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="提示词历史">
-            <span className="text-[11px] font-medium text-[var(--dim)]">历史</span>
-            {promptHistory.slice(0, 6).map((entry) => (
-              <Chip
-                key={entry}
-                label={entry.length > 14 ? `${entry.slice(0, 14)}…` : entry}
-                ariaLabel={`用历史提示词：${entry}`}
-                pressed={genInstruction.trim() === entry}
-                onClick={() => setGenInstruction(entry)}
-              />
-            ))}
-          </div>
-        )}
+        <PromptHistoryFavorites
+          instruction={genInstruction}
+          history={promptHistory}
+          favorites={promptFavorites}
+          onPick={setGenInstruction}
+          onToggleFavorite={(entry) => {
+            const next = togglePromptFavoriteStored(entry);
+            setPromptFavorites(next);
+            props.showNotice(
+              next.some((f) => f.toLowerCase() === entry.trim().toLowerCase())
+                ? "已收藏这句提示词，下次在收藏里点选"
+                : "已取消收藏这句提示词",
+            );
+          }}
+        />
         <TemplateVarsField vars={templateVars} values={varValues} missing={missingVars}
           onChange={(name, value) => setVarValues((cur) => ({ ...cur, [name]: value }))}
           onInsertExample={() => setGenInstruction((cur) => `${cur ? `${cur}，` : ""}{{表情:挥手打招呼}}，{{背景:浅色纯背景}}`)} />
@@ -495,6 +496,7 @@ export function GeneratePanel(props: {
                 </span>
               ))}
             </div>
+            <PresetCompare presets={presets} />
             <p className="text-xs leading-relaxed text-[var(--dim)]">
               种子会写入提示词并记在这张卡上：同种子 + 同要求 + 同参考图就是可复用的配方，提示词包和 ComfyUI 导出也会带上。
             </p>

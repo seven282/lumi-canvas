@@ -5,9 +5,9 @@
 import { useEffect, useState } from "react";
 import { Keyboard } from "lucide-react";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui";
+import { CanvasAppearanceControls } from "./CanvasAppearanceControls";
 import {
 DEFAULT_SHORTCUTS,
-GRID_DENSITIES,
 SHORTCUT_ACTIONS,
 isDefaultShortcuts,
 rebindShortcut,
@@ -33,6 +33,8 @@ const FIXED_ROWS: [string, string][] = [
 export function ShortcutPanel(props: {
   gridDensity: GridDensity;
   onGridDensity: (density: GridDensity) => void;
+  canvasBg: string;
+  onCanvasBg: (key: string) => void;
   onClose: () => void;
   showNotice: (text: string) => void;
 }) {
@@ -139,23 +141,12 @@ export function ShortcutPanel(props: {
             恢复默认快捷键
           </button>
         )}
-        <div className="mt-4 flex flex-wrap items-center gap-1.5" role="group" aria-label="画布网格密度">
-          <span className="text-xs font-medium text-[var(--dim)]">
-            画布网格
-          </span>
-          {GRID_DENSITIES.map((density) => (
-            <button
-              key={density.key}
-              type="button"
-              aria-label={`画布网格密度 ${density.label}`}
-              aria-pressed={props.gridDensity === density.key}
-              onClick={() => props.onGridDensity(density.key)}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium ${props.gridDensity === density.key ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
-            >
-              {density.label}
-            </button>
-          ))}
-        </div>
+        <CanvasAppearanceControls
+          gridDensity={props.gridDensity}
+          onGridDensity={props.onGridDensity}
+          canvasBg={props.canvasBg}
+          onCanvasBg={props.onCanvasBg}
+        />
         <dl className="mt-4 space-y-1 text-sm">
           {FIXED_ROWS.map(([key, desc]) => (
             <div

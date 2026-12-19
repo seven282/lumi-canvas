@@ -13,6 +13,8 @@ import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../.
 import { SafeImage } from "../canvas/SafeImage";
 import { Chip, EmptyState, Input, Spinner } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
+import { CleanupSuggestions, TagCloud } from "./AssetInsights";
+import { cleanupSuggestions, tagCloud, type CleanupSuggestion } from "../../lib/asset-insights";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, Check, ChevronDown, ChevronUp, Download, Eye, EyeOff, FolderHeart, Layers, Library, Maximize, Search, SlidersHorizontal, Sparkles, SquarePen, Star, Trash2, X } from "lucide-react";
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from "react";
@@ -55,6 +57,7 @@ export function AssetList(props: {
   const [showFilters, setShowFilters] = useState(false);
   const [similarForId, setSimilarForId] = useState<number | null>(null);
   const [smartGroup, setSmartGroup] = useState(false);
+  const [cleanupFilter, setCleanupFilter] = useState<CleanupSuggestion | null>(null);
   const [sortMode, setSortMode] = useState<AssetSortMode>("default");
   const usageCounts = assetUsageCounts(props.nodes, props.edges);
   // Big boards: render in slices so opening the list stays instant.
@@ -112,6 +115,7 @@ export function AssetList(props: {
     if (favOnly && !isFavorite(n)) return false;
     if (collectionFilter && collectionOf(n) !== collectionFilter) return false;
     if (colorFilter && n.color !== colorFilter) return false;
+    if (cleanupFilter && !cleanupFilter.nodeIds.includes(n.id)) return false;
     return matchedIds == null || matchedIds.has(n.id);
   });
 
@@ -446,20 +450,16 @@ export function AssetList(props: {
         {exportMsg && (
           <span role="status" className="w-full text-xs text-[var(--dim)]">{exportMsg}</span>
         )}
-        {allTags.map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            aria-label={`只看标签 ${tag}`}
-            aria-pressed={tagFilter === tag}
-            onClick={() =>
-              setTagFilter((cur) => (cur === tag ? null : tag))
-            }
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${tagFilter === tag ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--accent-soft)] text-[var(--accent)]"}`}
-          >
-            {tag}
-          </button>
-        ))}
+        <TagCloud
+          entries={tagCloud(props.nodes, (n) => tagsOf(n as CanvasNode))}
+          activeTag={tagFilter}
+          onToggleTag={(tag) => setTagFilter((cur) => (cur === tag ? null : tag))}
+        />
+        <CleanupSuggestions
+          suggestions={cleanupSuggestions(props.nodes, props.edges, (n) => tagsOf(n as CanvasNode))}
+          activeKey={cleanupFilter?.key ?? null}
+          onPick={setCleanupFilter}
+        />
         <Chip
           label="智能分组"
           ariaLabel="按智能标签分组显示资产（收藏在前）"
@@ -540,6 +540,8 @@ export function AssetList(props: {
                 setTagFilter(null);
                 setFavOnly(false);
                 setCollectionFilter(null);
+                setColorFilter(null);
+                setCleanupFilter(null);
               }}
             />
           ))}

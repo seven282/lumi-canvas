@@ -15,6 +15,7 @@ export function TimelineDock(props: {
   exportEditList: () => Promise<void>;
   exportStoryboardBatch: () => Promise<void>;
   showNotice: (t: string) => void;
+  boardName: string;
   exportSubtitles: () => Promise<void>;
   exportSubtitlesAss: () => Promise<void>;
   updateNode: { mutate: (args: { id: number; data: Record<string, string> }) => void };
@@ -35,7 +36,7 @@ export function TimelineDock(props: {
 }) {
   const {
     addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList, exportStoryboardBatch, showNotice,
-    exportSubtitles, exportSubtitlesAss, updateNode, batchUpdateNodes, focusNode, moveShotInTimeline, nodes, readOnly, reorderShots,
+    exportSubtitles, exportSubtitlesAss, boardName, updateNode, batchUpdateNodes, focusNode, moveShotInTimeline, nodes, readOnly, reorderShots,
     selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
     timelinePreview, viewport,
   } = props;
@@ -78,6 +79,8 @@ export function TimelineDock(props: {
               });
               showNotice(`配乐建议已写入 ${targets.length} 个镜头的音效/配乐，分镜导出会带上`);
             }}
+            boardName={boardName}
+            showNotice={showNotice}
             onAddShot={() => addNode("shot")}
             onClose={() => setShowTimeline(false)}
           />

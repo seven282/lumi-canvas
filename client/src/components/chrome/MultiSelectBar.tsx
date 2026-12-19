@@ -8,7 +8,7 @@ import { selectionStats } from "../../lib/selection-stats";
 import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/types";
 import { groupIdOf } from "../../lib/canvas-groups";
 import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
-import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, SquarePen, Bookmark, X } from "lucide-react";
+import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function MultiSelectBar(props: {
@@ -37,13 +37,14 @@ export function MultiSelectBar(props: {
   toggleFavorite: (targets: CanvasNode[]) => void;
   toggleLayerLocks: (targets: CanvasNode[]) => void;
   togglePin: (targets: CanvasNode[]) => void;
+  stackSelection: (targets: CanvasNode[], mode: "front" | "back") => void;
   viewport: Viewport;
 }) {
   const {
     alignSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection,
     duplicateSelection, exportAnimatedZip, exportTransparentZip, groupSelection, readOnly, runBatchGenerate, runBatchVariants, selectedIds,
     selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign,
-    showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, ungroupSelection, viewport,
+    showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, stackSelection, ungroupSelection, viewport,
   } = props;
   return (
     <>
@@ -305,7 +306,13 @@ export function MultiSelectBar(props: {
                               <Star size={15} className="shrink-0" /> 收藏
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="置顶所选卡片"  onClick={() => { setShowBatchMore(false); togglePin(selectedNodes); }}>
-                              <Pin size={15} className="shrink-0" /> 置顶
+                              <Pin size={15} className="shrink-0" /> 置顶标记
+                            </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="把所选卡片移到最上面"  onClick={() => { setShowBatchMore(false); stackSelection(selectedNodes, "front"); }}>
+                              <ArrowUpToLine size={15} className="shrink-0" /> 移到最上（批量）
+                            </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="把所选卡片移到最下面"  onClick={() => { setShowBatchMore(false); stackSelection(selectedNodes, "back"); }}>
+                              <ArrowDownToLine size={15} className="shrink-0" /> 移到最下（批量）
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="批量重命名所选卡片"  onClick={() => { setShowBatchMore(false); setBatchDialog("rename"); }}>
                               <SquarePen size={15} className="shrink-0" /> 批量重命名

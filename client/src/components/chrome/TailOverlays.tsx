@@ -7,6 +7,7 @@ import { OnboardingGuide } from "../panels/OnboardingGuide";
 import { Toast, type ToastNotice } from "../ui";
 import { ShortcutPanel } from "./ShortcutPanel";
 import { nextGridDensity, type GridDensity } from "../../lib/shortcuts";
+import { nextCanvasBg } from "../../lib/canvas-appearance";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 
@@ -61,6 +62,8 @@ export function TailOverlays(props: {
   theme: "dark" | "light";
   gridDensity: GridDensity;
   setGridDensity: (density: GridDensity) => void;
+  canvasBg: string;
+  setCanvasBg: (key: string) => void;
   tidyLayout: (mode?: "type" | "grid" | "rows") => void;
   toggleSmoothMode: (on: boolean) => void;
 }) {
@@ -72,7 +75,7 @@ export function TailOverlays(props: {
     setGuideStep, setHandTool, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setShowAssets,
     setShowGuide, setShowHelp, setShowHistory, setShowLayers, setShowMinimap, setShowSearch,
     setShowShortcuts, setShowTimeline, setShowUiGenerate, setTextToolArmed, setTheme, showGuide,
-    showMinimap, showNotice, showSearch, showShortcuts, smoothMode, theme, gridDensity, setGridDensity,
+    showMinimap, showNotice, showSearch, showShortcuts, smoothMode, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg,
     tidyLayout, toggleSmoothMode,
   } = props;
   return (
@@ -100,6 +103,8 @@ export function TailOverlays(props: {
           <ShortcutPanel
             gridDensity={gridDensity}
             onGridDensity={setGridDensity}
+            canvasBg={canvasBg}
+            onCanvasBg={setCanvasBg}
             onClose={() => setShowShortcuts(false)}
             showNotice={showNotice}
           />
@@ -158,6 +163,7 @@ export function TailOverlays(props: {
               { label: `关于 · 版本 v${APP_VERSION}`, keywords: "about version guanyu banben 关于 版本", run: () => showNotice(`无限画布工作台 v${APP_VERSION} · 本版：${APP_RELEASE_NOTE}`) },
               { label: "快捷键面板（可改绑工具键）", keywords: "shortcuts kuaijiejian keyboard gaibang 改绑 自定义", run: () => setShowShortcuts(true) },
               { label: "切换画布网格密度", keywords: "grid wangge midu dianzhen 网格 密度 点阵", run: () => { const next = nextGridDensity(gridDensity); setGridDensity(next); showNotice(`画布网格：${next === "off" ? "关闭" : next === "dense" ? "细密" : next === "sparse" ? "稀疏" : "标准"}`); } },
+              { label: "切换画布背景色", keywords: "background beijingse huabu yanse 背景色 画布 颜色", run: () => { const next = nextCanvasBg(canvasBg); setCanvasBg(next.key); showNotice(`画布背景：${next.label}`); } },
               { label: "使用帮助", keywords: "help bangzhu", run: () => setShowHelp(true) },
             ]}
           />
