@@ -10,7 +10,7 @@ import { BoardMenu } from "../panels/BoardMenu";
 import { ExportMenuItem } from "../panels/ExportMenuItem";
 import { Spinner, MenuDivider, MenuGroup, MenuItem } from "../ui";
 import { type UseQueryResult } from "@tanstack/react-query";
-import { ChevronDown, LayoutGrid, Search, Download, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow, Eye, History, Sun, Moon, Undo2, Redo2, Trash2, Activity, HelpCircle, Info, MousePointerClick } from "lucide-react";
+import { ChevronDown, LayoutGrid, Search, Download, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow, Eye, History, Sun, Moon, Undo2, Redo2, Trash2, Activity, HelpCircle, Info, MousePointerClick, Presentation } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 
@@ -66,6 +66,7 @@ export function TopBar(props: {
   setDataPanel: Dispatch<SetStateAction<"trash" | "activity" | "backup" | "ops" | null>>;
   setGuideStep: Dispatch<SetStateAction<number>>;
   setReadOnly: Dispatch<SetStateAction<boolean>>;
+  onStartPresentation: () => void;
   setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
   setSelectedId: (id: number | null) => void;
   setShowAssets: Dispatch<SetStateAction<boolean>>;
@@ -109,7 +110,7 @@ export function TopBar(props: {
     invalidateBoard, isOnline, mutating, nodes, numberShots, offlineQueue,
     openError, openPngExport, pastRef, perfNow, readOnly, readOnlyManual,
     redo, runBatchGenerate, selectedUiFrame, setBoardId, setConnectFromId, setContextMenu,
-    setDataPanel, setGuideStep, setReadOnly, setSelectedEdgeId, setSelectedId, setShowAssets,
+    setDataPanel, setGuideStep, setReadOnly, onStartPresentation, setSelectedEdgeId, setSelectedId, setShowAssets,
     setShowBoards, setShowExportMenu, setShowExportMore, setShowGuide, setShowHelp, setShowHistory,
     setShowLayers, setShowSearch, setShowStory, setShowTidyMenu, setShowTimeline, setShowTopMore,
     setTheme, showAssets, showBoards, showExportMenu, showExportMore, showHistory,
@@ -648,6 +649,19 @@ export function TopBar(props: {
                   <Eye size={17} className="shrink-0 text-[var(--dim)]" />
                   {readOnlyManual ? "退出只读预览" : "只读预览"}
                   {readOnlyManual && <span className="menu-hint">开</span>}
+                </MenuItem>
+                <MenuItem
+                  type="button"
+                  role="menuitem"
+                  aria-label="演示模式：隐藏工具栏，逐张走卡片"
+                  onClick={() => {
+                    setShowTopMore(false);
+                    onStartPresentation();
+                  }}
+                >
+                  <Presentation size={17} className="shrink-0 text-[var(--dim)]" />
+                  演示模式
+                  <span className="menu-hint">逐张走卡</span>
                 </MenuItem>
                 <MenuItem
                   type="button"

@@ -25,6 +25,9 @@ import { fillTemplate, missingTemplateVars, templateVarsOf } from "../../lib/pro
 import { SuffixPresetFolds, TemplateVarsField } from "./GenerateExtras";
 import { StrengthSliders } from "./GenerateStrength";
 import { PresetCompare, PromptHistoryFavorites } from "./GenerateFavorites";
+import { PromptScore } from "./PromptScore";
+import { GenerateReference } from "./GenerateReference";
+import { genOrientationOf } from "../../lib/gen-size";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
@@ -61,7 +64,7 @@ export function GeneratePanel(props: {
   const { node } = props;
   const meta = KIND_META[node.kind];
   const locked = node.kind === "character" && node.data.locked === "1";
-  const [orientation, setOrientation] = useState<"portrait" | "square" | "landscape">(node.kind === "shot" ? "landscape" : "portrait");
+  const [orientation, setOrientation] = useState<"portrait" | "square" | "landscape">(genOrientationOf(node.data) ?? (node.kind === "shot" ? "landscape" : "portrait"));
   const [genInstruction, setGenInstruction] = useState("");
   // Template variables （提示词模板变量）: {{变量}} / {{变量:默认值}}
   // in the instruction render one input each; generation fills them.
@@ -284,6 +287,7 @@ export function GeneratePanel(props: {
                   : "补充要求（可选），如：换个角度，浅色背景"
           }
         />
+        <PromptScore text={genInstruction} />
         <PromptHistoryFavorites
           instruction={genInstruction}
           history={promptHistory}
@@ -357,25 +361,11 @@ export function GeneratePanel(props: {
             )}
           </button>
         </div>
-        {props.referenceNode?.imageUrl ? (
-          <button
-            type="button"
-            aria-label={useReference ? "生成时带参考图，点击关闭" : "生成时不带参考图，点击开启"}
-            aria-pressed={useReference}
-            onClick={() => setUseReference((v) => !v)}
-            className={`mt-2 flex w-full items-center gap-2 rounded-2xl px-2.5 py-2 text-left text-[13px] font-medium ${useReference ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
-          >
-            <img src={props.referenceNode.thumbUrl ?? props.referenceNode.imageUrl} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover" loading="lazy" decoding="async" />
-            <span className="min-w-0 flex-1 truncate">
-              带参考图生成 · {props.referenceNode.title || "主体定稿图"}
-            </span>
-            <span className="shrink-0 text-xs">{useReference ? "已开" : "已关"}</span>
-          </button>
-        ) : (
-          <p className="mt-2 rounded-2xl bg-[var(--surface-2)] px-3 py-2 text-xs leading-relaxed text-[var(--dim)]">
-            还没有参考图：给主体卡放一张定稿图并连上，生成时会自动带上，保持同一主体。
-          </p>
-        )}
+        <GenerateReference
+          referenceNode={props.referenceNode}
+          useReference={useReference}
+          onToggle={() => setUseReference((v) => !v)}
+        />
         <AdvancedFold hint="多版本 · 换到本卡">
         <div className="flex flex-wrap gap-1.5">
           <button

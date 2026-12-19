@@ -2,7 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type BoardStateSnapshot } from "../../lib/app-shared";
 import { type Viewport } from "../../lib/types";
-import { BookmarkMenu } from "../panels/AssetPanels";
+import { BookmarkMenu } from "../panels/BookmarkMenu";
 import { Undo2, Redo2, Minus, Plus, Maximize, Film, Layers, Map as MapIcon, Bookmark } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 
