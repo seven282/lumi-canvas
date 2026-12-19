@@ -6,6 +6,7 @@
 
 export * from "./cutout";
 export * from "./search-index";
+export * from "./layout-smart";
 
 export function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
@@ -1009,86 +1010,6 @@ export function summarizeOps(log: OpsLogEntry[]): {
   };
 }
 
-/* ---- Big-factory round: align / distribute / snap / queue / diff /
-   duplicate merge / performance (pure logic, unit-tested) ---- */
-
-export type AlignMode =
-  | "left" | "center-x" | "right"
-  | "top" | "middle-y" | "bottom"
-  | "distribute-x" | "distribute-y"
-  | "row-gap" | "column-gap";
-
-export interface AlignCard { id: number; x: number; y: number; w: number; h: number }
-
-/** Figma-style alignment for a multi-selection. Distribute keeps the
- *  outer span and equalises gaps (needs 3+); row/column-gap packs the
- *  cards in reading order with a fixed gap and aligns the cross axis. */
-export function alignCards(
-  cards: AlignCard[],
-  mode: AlignMode,
-  gap = 24,
-): { id: number; x: number; y: number }[] {
-  if (cards.length < 2) return cards.map((c) => ({ id: c.id, x: c.x, y: c.y }));
-  const minX = Math.min(...cards.map((c) => c.x));
-  const maxX = Math.max(...cards.map((c) => c.x + c.w));
-  const minY = Math.min(...cards.map((c) => c.y));
-  const maxY = Math.max(...cards.map((c) => c.y + c.h));
-  const round = (n: number) => Math.round(n);
-  switch (mode) {
-    case "left": return cards.map((c) => ({ id: c.id, x: round(minX), y: round(c.y) }));
-    case "right": return cards.map((c) => ({ id: c.id, x: round(maxX - c.w), y: round(c.y) }));
-    case "center-x": return cards.map((c) => ({ id: c.id, x: round((minX + maxX) / 2 - c.w / 2), y: round(c.y) }));
-    case "top": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round(minY) }));
-    case "bottom": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round(maxY - c.h) }));
-    case "middle-y": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round((minY + maxY) / 2 - c.h / 2) }));
-    case "distribute-x": {
-      if (cards.length < 3) return cards.map((c) => ({ id: c.id, x: c.x, y: c.y }));
-      const sorted = [...cards].sort((a, b) => a.x - b.x || a.y - b.y);
-      const totalW = sorted.reduce((s, c) => s + c.w, 0);
-      const g = (maxX - minX - totalW) / (sorted.length - 1);
-      let x = minX;
-      return sorted.map((c) => { const u = { id: c.id, x: round(x), y: round(c.y) }; x += c.w + g; return u; });
-    }
-    case "distribute-y": {
-      if (cards.length < 3) return cards.map((c) => ({ id: c.id, x: c.x, y: c.y }));
-      const sorted = [...cards].sort((a, b) => a.y - b.y || a.x - b.x);
-      const totalH = sorted.reduce((s, c) => s + c.h, 0);
-      const g = (maxY - minY - totalH) / (sorted.length - 1);
-      let y = minY;
-      return sorted.map((c) => { const u = { id: c.id, x: round(c.x), y: round(y) }; y += c.h + g; return u; });
-    }
-    case "row-gap": {
-      const sorted = [...cards].sort((a, b) => a.x - b.x || a.y - b.y);
-      let x = minX;
-      return sorted.map((c) => { const u = { id: c.id, x: round(x), y: round(minY) }; x += c.w + gap; return u; });
-    }
-    case "column-gap": {
-      const sorted = [...cards].sort((a, b) => a.y - b.y || a.x - b.x);
-      let y = minY;
-      return sorted.map((c) => { const u = { id: c.id, x: round(minX), y: round(y) }; y += c.h + gap; return u; });
-    }
-  }
-}
-
-/** Edge auto-scroll speed (px/frame at 60fps): quadratic ease-in as the
- *  pointer pushes deeper into the margin, so entering the edge zone
- *  starts gentle instead of lurching (Figma/Jimeng behaviour). */
-export function edgeScrollSpeed(intoMargin: number, margin: number, maxSpeed = 16): number {
-  if (intoMargin <= 0 || margin <= 0) return 0;
-  const t = Math.min(1, intoMargin / margin);
-  return maxSpeed * t * t;
-}
-
-/** Frame-rate independent velocity smoothing for edge auto-scroll:
- *  current velocity lerps toward the target with a ~90ms time constant,
- *  so acceleration and stopping both glide. */
-export function smoothVelocity(current: number, target: number, dtMs: number): number {
-  const t = 1 - Math.exp(-Math.max(0, dtMs) / 90);
-  return current + (target - current) * t;
-}
-
-/** Common spacing values a drag snaps to (8pt grid family). */
-export const SNAP_GAPS = [8, 16, 24, 32, 40, 48, 64] as const;
 
 /** Stable content hash of a card's data record (sorted keys, FNV-1a).
  *  The server computes the same hash for snapshot previews so the
@@ -1241,7 +1162,7 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.2.0";
+export const APP_VERSION = "1.2.1";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */

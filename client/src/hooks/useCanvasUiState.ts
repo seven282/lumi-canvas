@@ -2,7 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CardSearchNav } from "../components/panels/AssetPanels";
 import { type ToastNotice } from "../components/ui";
-import { type ContextMenuState, type BoardStateSnapshot } from "../lib/app-shared";
+import { type ContextMenuState, type BoardStateSnapshot, type BatchGenState } from "../lib/app-shared";
 import { clamp } from "../lib/core";
 import { prefersReducedMotion } from "../lib/motion";
 import { readSavedBoardId, readSavedInspectorWidth, INSPECTOR_MIN_W, INSPECTOR_MAX_W, writeSavedInspectorWidth } from "../lib/prefs";
@@ -312,28 +312,7 @@ export function useCanvasUiState() {
   const [uiEditorId, setUiEditorId] = useState<number | null>(null);
   const [prototypeStartId, setPrototypeStartId] = useState<number | null>(null);
   const [showUiGenerate, setShowUiGenerate] = useState(false);
-  const [batchGen, setBatchGen] = useState<{
-    label: string;
-    total: number;
-    done: number;
-    current: string;
-    failed: { id: number; title: string }[];
-    finished: boolean;
-    cancelled: boolean;
-    startedAt: number;
-    items: {
-      key: string;
-      nodeId: number;
-      title: string;
-      status: "waiting" | "running" | "done" | "failed" | "cancelled";
-      instruction: string;
-      orientation?: "square" | "landscape" | "portrait";
-      titleOverride?: string;
-      attempts: number;
-      errorLabel?: string;
-      errorHint?: string;
-    }[];
-  } | null>(null);
+  const [batchGen, setBatchGen] = useState<BatchGenState | null>(null);
   const batchCancelRef = useRef(false);
   const batchSkipRef = useRef<Set<string>>(new Set());
   const [queueExpanded, setQueueExpanded] = useState(true);

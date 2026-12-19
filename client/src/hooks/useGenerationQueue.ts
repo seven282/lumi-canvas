@@ -1,9 +1,10 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { type GenJob, GENERATABLE_KINDS } from "../lib/app-shared";
+import { type GenJob, type BatchGenState, GENERATABLE_KINDS } from "../lib/app-shared";
 import { shouldAutoRetryGeneration } from "../lib/core";
 import { classifyGenerationFailure } from "../lib/generation-failure";
+import { generationPriorityLabel, prioritizeGenerationTargets } from "../lib/generation-queue";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
@@ -11,7 +12,7 @@ import { useCallback, type RefObject, type Dispatch, type SetStateAction } from 
 
 export function useGenerationQueue(props: {
   batchCancelRef: RefObject<boolean>;
-  batchGen: { label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; errorLabel?: string; errorHint?: string; }[]; } | null;
+  batchGen: BatchGenState | null;
   batchSkipRef: RefObject<Set<string>>;
   edges: CanvasEdge[];
   invalidateBoard: () => void;
@@ -19,7 +20,7 @@ export function useGenerationQueue(props: {
   markFreshNode: (id: number) => void;
   nodeById: Map<number, CanvasNode>;
   nodes: CanvasNode[];
-  setBatchGen: Dispatch<SetStateAction<{ label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; errorLabel?: string; errorHint?: string; }[]; } | null>>;
+  setBatchGen: Dispatch<SetStateAction<BatchGenState | null>>;
   setGeneratingId: Dispatch<SetStateAction<number | null>>;
   setQueueExpanded: Dispatch<SetStateAction<boolean>>;
   setQueueNow: Dispatch<SetStateAction<number>>;
@@ -51,7 +52,7 @@ export function useGenerationQueue(props: {
           key: j.key, nodeId: j.nodeId, title: j.title,
           status: "waiting" as const, instruction: j.instruction,
           orientation: j.orientation, titleOverride: j.titleOverride,
-          attempts: 0,
+          attempts: 0, priority: j.priority,
         })),
       });
       const failed: { id: number; title: string }[] = [];
@@ -109,7 +110,7 @@ export function useGenerationQueue(props: {
           );
           setBatchGen((prev) => prev
             ? { ...prev, items: prev.items.map((it) => it.key === job.key
-                ? { ...it, status: "failed" as const, errorLabel: failure.label, errorHint: failure.hint }
+                ? { ...it, status: "failed" as const, errorLabel: failure.label, errorHint: failure.hint, errorFallback: failure.fallbackHint }
                 : it) }
             : prev);
         }
@@ -127,7 +128,11 @@ export function useGenerationQueue(props: {
 
   const runBatchGenerate = useCallback(
     async (targets: CanvasNode[]) => {
-      const queue = targets.filter((n) => GENERATABLE_KINDS.includes(n.kind));
+      // Priority order: pinned → favourite → characters/subjects
+      // before shots, so the important art lands first.
+      const queue = prioritizeGenerationTargets(
+        targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),
+      );
       if (queue.length === 0) {
         showNotice("选中的卡里没有可生成的（人物/镜头/参考图/提示词）");
         return;
@@ -143,6 +148,7 @@ export function useGenerationQueue(props: {
           nodeId: n.id,
           title: n.title || KIND_META[n.kind].label,
           instruction: "",
+          priority: generationPriorityLabel(n) ?? undefined,
         })),
       );
       logClient("批量出图", `${queue.length} 张卡，成功 ${results.size}`);

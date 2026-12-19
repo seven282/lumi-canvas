@@ -16,11 +16,11 @@ import { linkedOfKind, audioLabel, frameMembers, summaryLines, sortedShots } fro
 import { characterPack, shotVideoPrompt, frameTitlesOf, adapterPack, editShotsOf } from "../lib/prompt-pack";
 import { exportFileName, saveTextFile, saveNoticeText, requestSaveTarget, exportStamp, saveBlob, type SaveTarget } from "../lib/save-file";
 import { type CanvasEdge, type CanvasNode, type Kind } from "../lib/types";
-import { exportHtml as exportUiHtml, exportReact as exportUiReact, exportTokens as exportUiTokens, toSkillDesignJson, codeExportFiles } from "../lib/ui-design";
+import { toSkillDesignJson } from "../lib/ui-design";
+import { exportHtml as exportUiHtml, exportReact as exportUiReact, exportTokens as exportUiTokens, codeExportFiles } from "../lib/ui-design-export";
 import { shotTimeRanges, buildSrt, buildEditList, buildQcReport, qcSummary, videoModelOf } from "../lib/video";
-import { buildAss, subtitleCuesOf, subtitleStyleOf } from "../lib/timeline-keyframes";
+import { buildAss, subtitleCuesOf, subtitleFontSize, subtitleStyleOf } from "../lib/timeline-keyframes";
 import { useCallback, useMemo, useRef, useEffect, type Dispatch, type SetStateAction } from "react";
-
 export function useExports(props: {
   activeBoard: { id: number; name: string; nodeCount: number; updatedAt: string; } | null;
   activeBoardId: number | null;
@@ -257,7 +257,8 @@ export function useExports(props: {
       showNotice("还没有带台词的镜头，先给镜头填台词再导出字幕");
       return;
     }
-    const style = subtitleStyleOf(shots[0]?.data.subtitleStyle);
+    const baseStyle = subtitleStyleOf(shots[0]?.data.subtitleStyle);
+    const style = { ...baseStyle, fontSize: subtitleFontSize(shots[0]?.data.subtitleSize, baseStyle.fontSize) };
     const filename = exportFileName(activeBoard.name, "字幕", "ass");
     const result = await saveTextFile(buildAss(cues, style), filename, "text/plain;charset=utf-8");
     showNotice(saveNoticeText(result, `${cues.length} 条字幕 · ${style.label}，导入剪辑软件即带样式`));
@@ -1095,5 +1096,4 @@ export function useExports(props: {
   // can be cancelled individually, the whole queue can be cancelled,
   // failures retry in place, and ETA comes from finished items only.
 
-  return { linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow, exportCsv, exportStoryboard, exportShotPack, exportSubtitles, exportSubtitlesAss, exportEditList, exportQcReport, exportProjectJson, uiFrameNodes, exportSelection, codeTarget, selectedUiFrame, exportSelectedImageHtml, exportUiCode, exportCanvasPng, exportZip, onImportFile, exportTransparentZip, exportAnimatedZip, exportVideoPack };
-}
+  return { linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow, exportCsv, exportStoryboard, exportShotPack, exportSubtitles, exportSubtitlesAss, exportEditList, exportQcReport, exportProjectJson, uiFrameNodes, exportSelection, codeTarget, selectedUiFrame, exportSelectedImageHtml, exportUiCode, exportCanvasPng, exportZip, onImportFile, exportTransparentZip, exportAnimatedZip, exportVideoPack }; }

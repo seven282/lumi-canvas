@@ -1,7 +1,8 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type ContextMenuState } from "../lib/app-shared";
-import { clamp, edgeScrollSpeed, smoothVelocity, SNAP_GAPS } from "../lib/core";
+import { clamp, edgeScrollSpeed, smoothVelocity, snapGapCandidates } from "../lib/core";
+import { preferredGap, recordGapUse } from "../lib/prefs";
 import { prefersReducedMotion } from "../lib/motion";
 import { isLayerLocked, frameMembers } from "../lib/node-utils";
 import { measureTextHeight, textStyleOf } from "../lib/text-style";
@@ -91,6 +92,9 @@ export function useCanvasPointer(props: {
     fired: boolean;
   } | null>(null);
   const edgeScrollRef = useRef<number | null>(null);
+  // Last spacing-snap label recorded into gap memory, so one drag
+  // holding a snap records the gap once, not per pointer move.
+  const recordedSnapRef = useRef<string | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const pinchRef = useRef<{
     dist: number;
@@ -246,6 +250,16 @@ export function useCanvasPointer(props: {
         labelX: snapped.labelX, labelY: snapped.labelY,
         atX: snapped.atX, atY: snapped.atY, measures: snapped.measures,
       });
+      // Spacing memory: a held 间距 snap teaches the preferred gap.
+      const snapLabel = [snapped.labelX, snapped.labelY].find((l) =>
+        l?.startsWith("间距 "),
+      );
+      if (snapLabel && snapLabel !== recordedSnapRef.current) {
+        recordedSnapRef.current = snapLabel;
+        recordGapUse(Number(snapLabel.slice(3)));
+      } else if (!snapLabel) {
+        recordedSnapRef.current = null;
+      }
       setOverrides((prev) => {
         const next = { ...prev };
         for (const id of drag.dragIds) {
@@ -610,17 +624,27 @@ export function useCanvasPointer(props: {
     const threshold = 8 / drag.startViewport.k;
     const dragSet = new Set(drag.dragIds);
     const best: {
-      x: { adjust: number; guide: number; label: string } | null;
-      y: { adjust: number; guide: number; label: string } | null;
+      x: { adjust: number; guide: number; label: string; bias: number } | null;
+      y: { adjust: number; guide: number; label: string; bias: number } | null;
     } = { x: null, y: null };
-    const considerX = (adjust: number, guide: number, label: string) => {
-      if (Math.abs(adjust) <= threshold && (!best.x || Math.abs(adjust) < Math.abs(best.x.adjust))) {
-        best.x = { adjust, guide, label };
+    // The remembered gap competes with a head start (bias < 1), so
+    // near-ties land on the spacing this user actually uses.
+    const gapCandidates = snapGapCandidates(preferredGap());
+    const remembered = gapCandidates[0];
+    const considerX = (adjust: number, guide: number, label: string, bias = 1) => {
+      if (
+        Math.abs(adjust) <= threshold &&
+        (!best.x || Math.abs(adjust) * bias < Math.abs(best.x.adjust) * best.x.bias)
+      ) {
+        best.x = { adjust, guide, label, bias };
       }
     };
-    const considerY = (adjust: number, guide: number, label: string) => {
-      if (Math.abs(adjust) <= threshold && (!best.y || Math.abs(adjust) < Math.abs(best.y.adjust))) {
-        best.y = { adjust, guide, label };
+    const considerY = (adjust: number, guide: number, label: string, bias = 1) => {
+      if (
+        Math.abs(adjust) <= threshold &&
+        (!best.y || Math.abs(adjust) * bias < Math.abs(best.y.adjust) * best.y.bias)
+      ) {
+        best.y = { adjust, guide, label, bias };
       }
     };
     for (const o of nodes) {
@@ -635,15 +659,17 @@ export function useCanvasPointer(props: {
       const rowOverlap = o.y < maxY && o.y + o.h > minY;
       const colOverlap = o.x < maxX && o.x + o.w > minX;
       if (rowOverlap) {
-        for (const gap of SNAP_GAPS) {
-          considerX(o.x + o.w + gap - minX, o.x + o.w, `间距 ${gap}`);
-          considerX(o.x - gap - maxX, o.x, `间距 ${gap}`);
+        for (const gap of gapCandidates) {
+          const bias = gap === remembered ? 0.7 : 1;
+          considerX(o.x + o.w + gap - minX, o.x + o.w, `间距 ${gap}`, bias);
+          considerX(o.x - gap - maxX, o.x, `间距 ${gap}`, bias);
         }
       }
       if (colOverlap) {
-        for (const gap of SNAP_GAPS) {
-          considerY(o.y + o.h + gap - minY, o.y + o.h, `间距 ${gap}`);
-          considerY(o.y - gap - maxY, o.y, `间距 ${gap}`);
+        for (const gap of gapCandidates) {
+          const bias = gap === remembered ? 0.7 : 1;
+          considerY(o.y + o.h + gap - minY, o.y + o.h, `间距 ${gap}`, bias);
+          considerY(o.y - gap - maxY, o.y, `间距 ${gap}`, bias);
         }
       }
     }

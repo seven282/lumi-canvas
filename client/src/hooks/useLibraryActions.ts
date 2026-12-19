@@ -1,11 +1,12 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { type ExportScope, type GenJob } from "../lib/app-shared";
+import { type ExportScope, type GenJob, type BatchGenState } from "../lib/app-shared";
 import { ANGLE_DEFS, clamp, sanitizeFileBase, type AlignMode, alignCards } from "../lib/core";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { sortedShots, nodeW, SLOT_DEFS, frameMembers, isLayerLocked } from "../lib/node-utils";
+import { preferredGap, recordGapUse } from "../lib/prefs";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useCallback, type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -14,7 +15,7 @@ export function useLibraryActions(props: {
   activeBoardId: number | null;
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
   batchCancelRef: RefObject<boolean>;
-  batchGen: { label: string; total: number; done: number; current: string; failed: { id: number; title: string; }[]; finished: boolean; cancelled: boolean; startedAt: number; items: { key: string; nodeId: number; title: string; status: "waiting" | "running" | "done" | "failed" | "cancelled"; instruction: string; orientation?: "square" | "landscape" | "portrait" | undefined; titleOverride?: string | undefined; attempts: number; }[]; } | null;
+  batchGen: BatchGenState | null;
   batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
   centerWorld: () => { x: number; y: number; };
   createNode: UseMutationResult<{ node: CanvasNode; }, Error, { boardId: number; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; x: number; y: number; w: number; h: number; title?: string | undefined; color?: string | undefined; data?: Record<string, string> | undefined; z?: number | undefined; }, unknown>;
@@ -298,7 +299,13 @@ export function useLibraryActions(props: {
         showNotice(mode === "distribute-x" ? "横向分布至少选 3 张卡" : "纵向分布至少选 3 张卡");
         return;
       }
-      const updates = alignCards(cards, mode, 24);
+      // Gap modes use the spacing this device remembers (median of
+      // snapped gaps); applying one reinforces the memory.
+      const gap = preferredGap();
+      const updates = alignCards(cards, mode, gap);
+      if (mode === "row-gap" || mode === "column-gap" || mode === "smart") {
+        recordGapUse(gap);
+      }
       setOverrides((prev) => {
         const next = { ...prev };
         for (const u of updates) {
@@ -312,7 +319,8 @@ export function useLibraryActions(props: {
         left: "已左对齐", "center-x": "已水平居中对齐", right: "已右对齐",
         top: "已顶对齐", "middle-y": "已垂直居中对齐", bottom: "已底对齐",
         "distribute-x": "已横向等距分布", "distribute-y": "已纵向等距分布",
-        "row-gap": "已横排等距排列（间距 24）", "column-gap": "已竖排等距排列（间距 24）",
+        "row-gap": `已横排等距排列（间距 ${gap}）`, "column-gap": `已竖排等距排列（间距 ${gap}）`,
+        smart: `已智能分布（按行列等距，间距 ${gap}）`,
       };
       showNotice(labels[mode] + (skippedLocked > 0 ? `；${skippedLocked} 张锁定卡没动` : ""));
     },

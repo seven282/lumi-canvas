@@ -91,4 +91,37 @@ export interface GenJob {
   orientation?: "square" | "landscape" | "portrait";
   titleOverride?: string;
   reference?: Awaited<ReturnType<typeof referencePayloadFor>>;
+  /** Queue priority label （置顶优先 / 收藏优先）, shown in the queue. */
+  priority?: string;
+}
+
+/** One row of the generation queue (v1.2.1: one shared type —
+ *  previously copy-pasted inline in four files). */
+export interface BatchGenItem {
+  key: string;
+  nodeId: number;
+  title: string;
+  status: "waiting" | "running" | "done" | "failed" | "cancelled";
+  instruction: string;
+  orientation?: "square" | "landscape" | "portrait";
+  titleOverride?: string;
+  attempts: number;
+  priority?: string;
+  errorLabel?: string;
+  errorHint?: string;
+  /** Fallback suggestion for stubborn failures （换说法/减张数…). */
+  errorFallback?: string;
+}
+
+/** Whole generation-queue state shown by the queue capsule. */
+export interface BatchGenState {
+  label: string;
+  total: number;
+  done: number;
+  current: string;
+  failed: { id: number; title: string }[];
+  finished: boolean;
+  cancelled: boolean;
+  startedAt: number;
+  items: BatchGenItem[];
 }
