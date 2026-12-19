@@ -35,6 +35,11 @@
 // measured 1.570MB, over by 10.5KB with the single-bundle
 // platform fact unchanged, so JS budget 1.56MB -> 1.58MB and
 // total 1.64MB -> 1.66MB; CSS held at 90KB (measured ~82KB).
+// v1.4.3: budget unchanged. CI went red at v1.4.1 because
+// tests/optimize-140.test.ts pinned the old "js: 1_550_000"
+// string and that file was not synced with the budget raise;
+// the old test now parses BUDGET and guards caps, and the exact
+// current values are pinned in tests/optimize-143.test.ts.
 // Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.

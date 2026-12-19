@@ -4,6 +4,29 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.4.3] - 2026-12-19
+
+### 修复 CI 生产门禁失败（包体积预算测试漏同步）
+- 根因：v1.4.1 把 JS 预算 1.55→1.56MB 写进
+  `scripts/check-bundle.mjs`，但 `tests/optimize-140.test.ts`
+  仍钉死旧字符串 `js: 1_550_000` 且未随该版同步到仓库，
+  GitHub CI 生产门禁因此失败（本地检查当时是过的）。
+  v1.4.2 已把两处都更新到 1.58MB，仓库 main 现已一致。
+- 防复发：旧轮次测试不再钉死预算字符串，改为解析
+  `BUDGET` 并守上限（JS ≤1.58MB / CSS ≤90KB / 合计
+  ≤1.66MB，合计不大于 JS+CSS）；当前预算精确值钉在
+  本轮 `tests/optimize-143.test.ts`，并有护栏禁止其他
+  测试文件再钉死预算字符串。版本一致性测试同样改为
+  以 `VERSION` 为准动态校验，不再每轮改旧文件。
+- 顺带清理：`package.json` 清掉脚手架带回的
+  recharts/zod 残留并补回 version；画布内发布说明
+  更新为本版内容（此前仍是模板库旧文案）。
+- 验证：`bun scripts/check.mjs` 全过，562 项测试
+  全过（新增 tests/optimize-143.test.ts 5 项），覆盖率
+  行 93.20% / 函数 94.93%；同步本版源码推送后 CI 自动重跑应全绿。
+  CI 日志里 Node.js 20 弃用提示是 actions/checkout@v4
+  被强制在 Node 24 运行的警告，不影响门禁结果。
+
 ## [1.4.2] - 2026-12-19
 
 ### 图片精修第一批 + Lottie 播放策略

@@ -158,18 +158,22 @@ describe("对话模板库：接线与版本", () => {
     expect(prefs).toContain("canvas-chat-template-recents");
   });
 
-  test("版本 1.4.2 全处一致", () => {
-    expect(read("VERSION").trim()).toBe("1.4.2");
+  // v1.4.3: read VERSION dynamically instead of pinning the current
+  // version in this older round's file (same漏同步 class as the
+  // budget pin that turned CI red at v1.4.1).
+  test("版本全处一致（以 VERSION 为准）", () => {
+    const version = read("VERSION").trim();
+    expect(version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(read("client/src/lib/core.ts")).toContain(
-      'APP_VERSION = "1.4.2"',
+      `APP_VERSION = "${version}"`,
     );
-    expect(read("README.md")).toContain("version-1.4.2");
-    expect(read("CHANGELOG.md")).toContain("## [1.4.2]");
+    expect(read("README.md")).toContain(`version-${version}`);
+    expect(read("CHANGELOG.md")).toContain(`## [${version}]`);
     const pkg = JSON.parse(read("package.json")) as {
       version?: string;
       dependencies: Record<string, string>;
     };
-    expect(pkg.version ?? "1.4.2").toBe("1.4.2");
+    expect(pkg.version ?? version).toBe(version);
     expect(pkg.dependencies.recharts).toBeUndefined();
     expect(pkg.dependencies.zod).toBeUndefined();
   });

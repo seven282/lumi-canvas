@@ -81,11 +81,27 @@ describe("工程：600 行上限", () => {
     );
   });
 
-  test("包体积预算：CSS 90KB、合计 1.66MB（v1.4.2 图片精修后调整）", () => {
+  // v1.4.3: parse BUDGET instead of pinning exact strings — v1.4.1
+  // raised the JS budget in check-bundle but this pinned expectation
+  // was not synced, turning CI red. Caps still guard against silent
+  // budget growth; the exact current values live in optimize-143.
+  test("包体积预算：解析 BUDGET 并守上限（不再钉死旧字符串）", () => {
     const bundle = read("scripts/check-bundle.mjs");
-    expect(bundle).toContain("css: 90_000");
-    expect(bundle).toContain("total: 1_660_000");
-    expect(bundle).toContain("js: 1_580_000");
+    const m = bundle.match(
+      /const BUDGET = \{ js: ([\d_]+), css: ([\d_]+), total: ([\d_]+) \}/,
+    );
+    expect(m).not.toBeNull();
+    const num = (s: string) => Number(s.replaceAll("_", ""));
+    const budget = {
+      js: num(m?.[1] ?? "0"),
+      css: num(m?.[2] ?? "0"),
+      total: num(m?.[3] ?? "0"),
+    };
+    expect(budget.js).toBeGreaterThan(0);
+    expect(budget.js).toBeLessThanOrEqual(1_580_000);
+    expect(budget.css).toBeLessThanOrEqual(90_000);
+    expect(budget.total).toBeLessThanOrEqual(1_660_000);
+    expect(budget.total).toBeLessThanOrEqual(budget.js + budget.css);
   });
 });
 

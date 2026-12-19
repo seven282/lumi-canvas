@@ -4,9 +4,9 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.4.2-blue)
-![测试](https://img.shields.io/badge/tests-524%20passing-brightgreen)
-![覆盖率](https://img.shields.io/badge/coverage-93.02%25%20lines-brightgreen)
+![版本](https://img.shields.io/badge/version-1.4.3-blue)
+![测试](https://img.shields.io/badge/tests-562%20passing-brightgreen)
+![覆盖率](https://img.shields.io/badge/coverage-93.20%25%20lines-brightgreen)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 
 > 私有个人项目。当前版本见 `VERSION`（与本页徽章、
@@ -71,7 +71,7 @@ server actions + SQLite + blob 存储），不在本地起服务。
 
 ```bash
 bun scripts/check.mjs   # 全部生产门禁（版本/README 同步/lint/format/依赖/API 文档/包体积/测试/覆盖率）
-bun test tests          # 只跑测试（524 项）
+bun test tests          # 只跑测试（562 项）
 git config core.hooksPath .githooks   # 启用 pre-commit 门禁（每 clone 一次）
 ```
 
