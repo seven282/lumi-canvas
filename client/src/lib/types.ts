@@ -28,3 +28,42 @@ export interface FieldDef {
   step?: number;
   hint?: string;
 }
+
+/** Generation image orientation, shared by panel / queue / server
+ *  contract (v1.2.3 type centralisation). */
+export type GenOrientation = "portrait" | "square" | "landscape";
+
+/** Batch-edit dialog modes （批量重命名 / 打标签 / 加入收藏夹）. */
+export type BatchDialogMode = "rename" | "tags" | "collection";
+
+/** One live gap measurement drawn beside a dragging card. */
+export interface SnapMeasure {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  label: string;
+  vertical: boolean;
+}
+
+/** Alignment-guide state while dragging (was re-declared inline in
+ *  useCanvasUiState / useCanvasPointer / CanvasWorld). */
+export interface SnapGuides {
+  x: number | null;
+  y: number | null;
+  labelX: string | null;
+  labelY: string | null;
+  atX: number;
+  atY: number;
+  measures: SnapMeasure[];
+}
+
+export const EMPTY_SNAP_GUIDES: SnapGuides = {
+  x: null,
+  y: null,
+  labelX: null,
+  labelY: null,
+  atX: 0,
+  atY: 0,
+  measures: [],
+};

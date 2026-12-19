@@ -3,6 +3,17 @@
 // a SecurityError — remembering is a nicety, never a render blocker.
 import { clamp, rememberedGap } from "./core";
 import { parsePromptHistory, pushPromptHistory } from "./prompt-history";
+import {
+  parseLockedGuides,
+  type LockedGuide,
+} from "./canvas-groups";
+import {
+  normalizeSeed,
+  parseGenPresets,
+  removeGenPreset,
+  upsertGenPreset,
+  type GenPreset,
+} from "./generation-presets";
 
 export function readSavedBoardId(): number | null {
   try {
@@ -100,4 +111,90 @@ export function recordPromptUse(instruction: string): string[] {
     /* storage unavailable; history just won't persist */
   }
   return next;
+}
+
+/** Locked reference guides （参考线锁定）: per board, this device.
+ *  Keyed by board id so each project keeps its own lines. */
+
+const lockedGuidesKey = (boardId: number) =>
+  `canvas-locked-guides-${boardId}`;
+
+export function readLockedGuides(boardId: number | null): LockedGuide[] {
+  if (boardId == null) return [];
+  try {
+    return parseLockedGuides(
+      window.localStorage.getItem(lockedGuidesKey(boardId)),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function writeLockedGuides(
+  boardId: number | null,
+  guides: LockedGuide[],
+): void {
+  if (boardId == null) return;
+  try {
+    if (guides.length === 0) {
+      window.localStorage.removeItem(lockedGuidesKey(boardId));
+    } else {
+      window.localStorage.setItem(
+        lockedGuidesKey(boardId),
+        JSON.stringify(guides),
+      );
+    }
+  } catch {
+    /* storage unavailable; guides just won't persist */
+  }
+}
+
+/** Generation presets + last seed （参数预设 / 种子复用）. */
+const GEN_PRESETS_KEY = "canvas-gen-presets";
+const LAST_SEED_KEY = "canvas-last-seed";
+
+export function readGenPresets(): GenPreset[] {
+  try {
+    return parseGenPresets(window.localStorage.getItem(GEN_PRESETS_KEY));
+  } catch {
+    return [];
+  }
+}
+
+export function saveGenPreset(preset: GenPreset): GenPreset[] {
+  const next = upsertGenPreset(readGenPresets(), preset);
+  try {
+    window.localStorage.setItem(GEN_PRESETS_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable; preset just won't persist */
+  }
+  return next;
+}
+
+export function deleteGenPreset(name: string): GenPreset[] {
+  const next = removeGenPreset(readGenPresets(), name);
+  try {
+    window.localStorage.setItem(GEN_PRESETS_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable */
+  }
+  return next;
+}
+
+export function readLastSeed(): string {
+  try {
+    return normalizeSeed(window.localStorage.getItem(LAST_SEED_KEY) ?? "");
+  } catch {
+    return "";
+  }
+}
+
+export function writeLastSeed(seed: string): void {
+  const normalized = normalizeSeed(seed);
+  if (!normalized) return;
+  try {
+    window.localStorage.setItem(LAST_SEED_KEY, normalized);
+  } catch {
+    /* storage unavailable */
+  }
 }

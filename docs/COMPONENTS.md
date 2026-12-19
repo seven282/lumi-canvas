@@ -31,8 +31,9 @@ client/src/
       cards/               卡片按 kind 拆（CardTopBar + 文字/图形/更多
                            菜单、CardBody 分发 Shape/Audio/Lottie/Text/
                            Ui/Generic 卡体、CardOverlays 叠加层）
-    panels/                面板组件（Inspector 属性 / AiPanels 生成与
-                           AI 对话 / BoardMenu 项目菜单 / LayersPanel
+    panels/                面板组件（Inspector 属性 / AiPanels 生成 /
+                           AiChatComposer AI 对话 / UiPreview UI 元素
+                           渲染与预览 / BoardMenu 项目菜单 / LayersPanel
                            图层 / TimelinePanel 时间线 / AssetPanels
                            资产与书签 / HistoryPanel 历史 / AnimSections
                            动画与 Lottie / GenerateDialogs 生成弹窗 /
@@ -58,7 +59,11 @@ client/src/
                            card-layers 卡内图层与样式 / ui-critique
                            规范检查与对比度 / edge-routing 连线避让 /
                            selection-stats 框选统计 / prompt-history
-                           提示词历史与负向词库 / cutout 抠图引擎 /
+                           提示词历史与负向词库 / canvas-groups 编组与
+                           参考线 / generation-presets 种子与预设 /
+                           collections 收藏夹与批量导出 / voice-align
+                           配音对齐与时长建议 / ui-font 字体层级与
+                           暗色预览 / cutout 抠图引擎 /
                            search-index 搜索索引 / layout-smart 对齐与
                            智能分布 / image-cache 解码缓存 /
                            generation-failure 失败分类 /
@@ -202,3 +207,26 @@ typecheck 全过才升版本同步仓库。
 性能预算脚本 + pre-commit + CI 同一套、全局错误上报与日志
 脱敏、API 文档自动生成、运维手册、未用依赖清零。
 总览见 `docs/ENGINEERING.md`。
+
+## hooks 按域归档（v1.2.3）
+
+新 hook 先归域、再落文件；跨域逻辑拆开，不往大 hook 里塞。
+
+- 画布交互：`useCanvasUiState`（UI 状态与锁定参考线）/
+  `useCanvasPointer`（拖拽缩放框选吸附）/
+  `useAnimatedViewport`（视角动画）/ `useKeyboardShortcuts` /
+  `useCanvasDerived`（派生几何与可见集）
+- 数据与可靠性：`useWorkspaceData`（查询与同步）/
+  `useReliability`（离线队列重试）/ `useHistory`（撤销）/
+  `useAutoSnapshots` / `usePresence`
+- 卡片操作：`useBoardActions`（节点/连线/快照）/
+  `useSelectionActions`（多选/编组/收藏）/ `useLayers` /
+  `useLibraryActions` / `useTimelineActions`
+- 生成与媒体：`useGenerationQueue` / `useImageUpload` /
+  `useAudioUpload` / `useLottieAndImport` / `useExports`
+- 面板渲染：`useRightPanelRenderers`（属性/生成/AI 对话
+  面板的拼装，组件本体在 `components/panels/`）
+
+共享类型集中在 `lib/types.ts`（CanvasNode / Viewport /
+SnapGuides / BatchDialogMode / GenOrientation 等），组件与
+hooks 不再内联重复声明同一形状。

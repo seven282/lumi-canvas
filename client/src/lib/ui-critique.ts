@@ -14,6 +14,7 @@ type ThemeColorKey,
 type UiDesign,
 type UiElement,
 } from "./ui-design";
+import { fontHierarchyIssues } from "./ui-font";
 
 /* ---- Critique (deterministic, rubric-based) ----
    Two rubrics in one pass: Apple HIG (safe area / type scale /
@@ -37,7 +38,7 @@ export interface UiFinding {
     | "strip-emoji" | "de-purple" | "break-card-grid" | "strip-copy"
     | "sentence-case" | "trim-badges" | "dedupe-metric"
     | "restrain-radius" | "tokenize-colors" | "demote-buttons"
-    | "left-align" | "spacing"
+    | "left-align" | "spacing" | "font-hierarchy"
     | null;
 }
 
@@ -177,6 +178,11 @@ export function critiqueDesign(design: UiDesign): UiFinding[] {
       targetId: el.id,
       fix: "spacing",
     });
+  }
+
+  // Font hierarchy （字体层级检查， ui-font.ts).
+  for (const issue of fontHierarchyIssues(design).slice(0, 4)) {
+    add({ severity: "low", title: issue.title, detail: issue.detail, targetId: issue.targetId, fix: "font-hierarchy" });
   }
 
   /* ---- Anti-slop rubric （去 AI 味） ---- */
@@ -472,6 +478,17 @@ export function applyFindingFix(design: UiDesign, finding: UiFinding): UiDesign 
         return [issue.axis === "y"
           ? { ...e, y: Math.min(e.y + delta, Math.max(0, design.frame.h - e.h)) }
           : { ...e, x: Math.min(e.x + delta, Math.max(0, design.frame.w - e.w)) }];
+      }
+      case "font-hierarchy": {
+        const issue = fontHierarchyIssues(design).find(
+          (i) => i.targetId === e.id,
+        );
+        if (!issue) return [e];
+        return [{
+          ...e,
+          fontSize: issue.fixSize,
+          weight: issue.fixWeight ?? e.weight,
+        }];
       }
       case "sentence-case": {
         const t = e.text.trim();
