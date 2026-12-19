@@ -9,7 +9,7 @@ import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
 import { Chip, Input } from "../ui";
-import { KEYFRAME_STOPS, parseKeyframes, SUBTITLE_STYLES, subtitleStyleOf, toggleKeyframe } from "../../lib/timeline-keyframes";
+import { KEYFRAME_EASINGS, KEYFRAME_STOPS, keyframeEasingOf, parseKeyframes, SUBTITLE_SIZES, SUBTITLE_STYLES, subtitleStyleOf, toggleKeyframe } from "../../lib/timeline-keyframes";
 import { AssetsHeader } from "./BoardMenu";
 import { useQuery } from "@tanstack/react-query";
 import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Film, Fingerprint, Pause, Play, Plus, Search, X } from "lucide-react";
@@ -40,6 +40,7 @@ export function TimelinePanel(props: {
   onExportAss: () => void;
   onUpdateShotData: (shot: CanvasNode, patch: Record<string, string>) => void;
   onApplySubtitleStyle: (styleKey: string) => void;
+  onApplySubtitleSize: (sizeKey: string) => void;
   onExportEditList: () => void;
   onAddShot: () => void;
   onClose: () => void;
@@ -290,6 +291,20 @@ export function TimelinePanel(props: {
                     />
                   ))}
                 </div>
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="关键帧缓动">
+                  <span className="text-[11px] font-medium text-[var(--dim)]">缓动</span>
+                  {KEYFRAME_EASINGS.map((easing) => (
+                    <Chip
+                      key={easing.key}
+                      label={easing.label}
+                      ariaLabel={`关键帧缓动：${easing.label}`}
+                      pressed={keyframeEasingOf(selectedShot.data.keyframeEasing) === easing.key}
+                      onClick={() => props.onUpdateShotData(selectedShot, {
+                        keyframeEasing: easing.key,
+                      })}
+                    />
+                  ))}
+                </div>
                 <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="字幕样式">
                   <span className="text-[11px] font-medium text-[var(--dim)]">字幕样式</span>
                   {SUBTITLE_STYLES.map((style) => (
@@ -299,6 +314,18 @@ export function TimelinePanel(props: {
                       ariaLabel={`字幕样式：${style.label}（ASS 导出带样式）`}
                       pressed={styleKey === style.key}
                       onClick={() => props.onApplySubtitleStyle(style.key)}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="字幕字号（全部镜头）">
+                  <span className="text-[11px] font-medium text-[var(--dim)]">字幕字号</span>
+                  {SUBTITLE_SIZES.map((size) => (
+                    <Chip
+                      key={size.key}
+                      label={size.label}
+                      ariaLabel={`字幕字号：${size.label}（应用到全部镜头，ASS 导出带字号）`}
+                      pressed={(props.shots[0]?.data.subtitleSize ?? "standard") === size.key}
+                      onClick={() => props.onApplySubtitleSize(size.key)}
                     />
                   ))}
                 </div>

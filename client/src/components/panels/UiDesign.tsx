@@ -52,16 +52,13 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 import { api } from "../../api";
 import { Chip, ChipRow, Spinner } from "../ui";
-import { activeVariantKey, breakpointOverflow, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
+import { activeVariantKey, applyVariantToSameType, breakpointOverflow, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
 import {
 addStateVariants,
 applyFindingFix,
 critiqueDesign,
 defaultDesign,
 designSummary,
-exportHtml,
-exportReact,
-exportTokens,
 FRAME_PRESETS,
 insertComponent,
 IOS_TYPE_SCALE,
@@ -81,6 +78,7 @@ type UiElement,
 type UiElementType,
 type UiFinding,
 } from "../../lib/ui-design";
+import { exportHtml, exportReact, exportTokens } from "../../lib/ui-design-export";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -676,17 +674,50 @@ export function UiDesignEditor(props: {
                 </label>
               </div>
               {variantsForType(selected.type).length > 0 && (
-                <ChipRow label="组件变体库">
-                  {variantsForType(selected.type).map((variant) => (
-                    <Chip
-                      key={variant.key}
-                      label={variant.label}
-                      ariaLabel={`应用变体：${variant.label}`}
-                      pressed={activeVariantKey(selected) === variant.key}
-                      onClick={() => patchElement(selected.id, variant.patch)}
-                    />
-                  ))}
-                </ChipRow>
+                <>
+                  <ChipRow label="组件变体库">
+                    {variantsForType(selected.type).map((variant) => (
+                      <Chip
+                        key={variant.key}
+                        label={variant.label}
+                        ariaLabel={`应用变体：${variant.label}`}
+                        pressed={activeVariantKey(selected) === variant.key}
+                        onClick={() => patchElement(selected.id, variant.patch)}
+                      />
+                    ))}
+                  </ChipRow>
+                  {(() => {
+                    const active = variantsForType(selected.type).find(
+                      (v) => v.key === activeVariantKey(selected),
+                    );
+                    if (!active) return null;
+                    const sameType = design.elements.filter(
+                      (e) => !e.locked && active.types.includes(e.type),
+                    ).length;
+                    if (sameType < 2) return null;
+                    return (
+                      <button type="button"
+                        aria-label={`把变体「${active.label}」套用到全部 ${sameType} 个同类元素`}
+                        className="w-full rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium"
+                        onClick={() => {
+                          const result = applyVariantToSameType(
+                            designRef.current.elements,
+                            active,
+                          );
+                          if (result.changed === 0) {
+                            props.showNotice("同类元素已经都是这个变体了");
+                            return;
+                          }
+                          commit({ ...designRef.current, elements: result.elements });
+                          props.showNotice(
+                            `已把「${active.label}」套用到 ${result.changed} 个同类元素`,
+                          );
+                        }}>
+                        套用到全部同类（{sameType} 个）
+                      </button>
+                    );
+                  })()}
+                </>
               )}
               <div>
                 <p className="pb-1.5 text-[11px] font-medium text-[var(--dim)]">组件状态（变体）</p>
@@ -1034,9 +1065,26 @@ export function UiDesignEditor(props: {
           />
         ))}
         {breakpoint?.width != null && (
-          <span role="status" className={`text-xs ${overflowCount > 0 ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}>
-            {overflowCount > 0 ? `${overflowCount} 个元素超出 ${breakpoint.width} 宽` : `全部元素在 ${breakpoint.width} 宽内`}
-          </span>
+          <>
+            <span role="status" className={`text-xs ${overflowCount > 0 ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}>
+              {overflowCount > 0 ? `${overflowCount} 个元素超出 ${breakpoint.width} 宽` : `全部元素在 ${breakpoint.width} 宽内`}
+            </span>
+            <button type="button"
+              aria-label={`导出 ${breakpoint.label} 断点 HTML（按 ${breakpoint.width} 宽缩放适配）`}
+              className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
+              onClick={() => {
+                const width = breakpoint.width;
+                if (width == null) return;
+                downloadText(
+                  `${design.name || "ui-design"}-${width}.html`,
+                  exportHtml(designAtBreakpoint(design, width)),
+                  "text/html",
+                );
+                props.showNotice(`已导出 ${breakpoint.label} 断点 HTML`);
+              }}>
+              导出此断点
+            </button>
+          </>
         )}
       </div>
       <div className="flex min-h-0 flex-1">
