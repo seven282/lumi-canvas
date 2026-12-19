@@ -1,0 +1,391 @@
+// Component engineering (v1.3.3): export menu split verbatim from
+// TopBar.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
+import { exportPreflight } from "../../lib/video-rhythm";
+import { ExportMenuItem } from "../panels/ExportMenuItem";
+import { MenuDivider } from "../ui";
+import { ChevronDown, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow } from "lucide-react";
+
+import type { TopBarProps } from "./TopBar";
+
+export function TopBarExportMenu(props: TopBarProps) {
+  const {
+    activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportLottieCard,
+    exportMarkdown, exportPresence, exportProjectJson, exportQcReport, exportSelectedImageHtml,
+    exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode, exportWorkflow,
+    exportZip, importInputRef, nodes, openPngExport, selectedUiFrame, setSelectedId, setShowExportMenu,
+    setShowExportMore, showExportMore, showNotice, uiFrameNodes,
+  } = props;
+  return (
+    <>
+            {exportPresence.mounted && (
+              <div
+                data-popup
+                role="menu"
+                aria-label="导出菜单"
+                className={`glass-panel menu-panel menu-panel-wide absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-96px)] overflow-y-auto ${exportPresence.leaving ? "menu-out leaving" : "menu-in"}`}
+                style={{ transformOrigin: "100% 0" }}
+              >
+                {/* Slim export menu (Figma/Jimeng spec): one scope
+                    line, common exports only — icon + name + ext,
+                    no group headers, no explanatory paragraphs.
+                    Low-frequency formats fold under 更多格式.
+                    Selection is the code-export scope, stated up
+                    front; no silent card swapping. */}
+                <div className="flex items-center gap-2 px-2.5 pb-0.5 pt-2">
+                  <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight">
+                    导出「{activeBoard?.name ?? "项目"}」
+                    <span className="ml-2 text-xs font-normal text-[var(--dim)]">
+                      {nodes.length} 张卡
+                    </span>
+                  </p>
+                  {exportSelection.length > 0 && (
+                    <button
+                      type="button"
+                      aria-label="取消选中，代码改为导出全部画板"
+                      className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
+                      onClick={() => setSelectedId(null)}
+                    >
+                      取消选中
+                    </button>
+                  )}
+                </div>
+                <p
+                  className="truncate px-2.5 pb-1.5 text-xs text-[var(--dim)]"
+                  role="status"
+                >
+                  {exportSelection.length === 0
+                    ? "未选中 · 代码导出全部 UI 画板，其余导出整项目"
+                    : exportSelection.length === 1
+                      ? `已选中「${exportSelection[0]?.title || "未命名"}」· 只导这张卡`
+                      : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
+                </p>
+                {(() => {
+                  const preflight = exportPreflight(nodes);
+                  return (
+                    <p
+                      aria-label="导出预检结果"
+                      role="status"
+                      className={`mx-2.5 mb-1.5 rounded-xl px-2.5 py-1.5 text-xs leading-relaxed ${preflight.ok ? "bg-[var(--surface-2)] text-[var(--dim)]" : "bg-[var(--warning-soft)] text-[var(--warning)]"}`}
+                    >
+                      {preflight.summary}
+                    </p>
+                  );
+                })()}
+                <ExportMenuItem
+                  icon={<Archive size={17} />}
+                  iconBg="var(--accent-soft)"
+                  iconColor="var(--accent)"
+                  title="资产包 ZIP"
+                  badge="推荐"
+                  ext=".zip"
+                  busy={exportBusy === "zip"}
+                  disabled={exportBusy != null}
+                  onClick={() => {
+                    setShowExportMenu(false);
+                    void exportZip();
+                  }}
+                />
+                <ExportMenuItem
+                  icon={<ImageIcon size={17} />}
+                  iconBg="rgba(167,139,250,0.16)"
+                  iconColor="#a78bfa"
+                  title="画布 PNG"
+                  ext=".png"
+                  busy={exportBusy === "png"}
+                  disabled={exportBusy != null}
+                  onClick={() => {
+                    setShowExportMenu(false);
+                    void exportCanvasPng();
+                  }}
+                />
+                {codeTarget.mode === "selected-lottie" ? (
+                  <>
+                    <ExportMenuItem
+                      icon={<CirclePlay size={17} />}
+                      iconBg="rgba(217,79,112,0.14)"
+                      iconColor="#d94f70"
+                      title="选中卡 Lottie JSON"
+                      ext=".json"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportLottieCard(codeTarget.node, "json");
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<FileCode2 size={17} />}
+                      iconBg="rgba(249,115,22,0.14)"
+                      iconColor="#ea580c"
+                      title="选中卡 HTML 播放页"
+                      ext=".html"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportLottieCard(codeTarget.node, "html");
+                      }}
+                    />
+                  </>
+                ) : codeTarget.mode === "selected-image" ? (
+                  <>
+                    <ExportMenuItem
+                      icon={<ImageIcon size={17} />}
+                      iconBg="rgba(167,139,250,0.16)"
+                      iconColor="#a78bfa"
+                      title="选中卡 PNG"
+                      ext=".png"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        openPngExport(codeTarget.node.id, "original");
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<FileCode2 size={17} />}
+                      iconBg="rgba(249,115,22,0.14)"
+                      iconColor="#ea580c"
+                      title="选中卡 HTML 图片页"
+                      ext=".html"
+                      busy={exportBusy === "uicode"}
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportSelectedImageHtml(codeTarget.node);
+                      }}
+                    />
+                  </>
+                ) : codeTarget.mode === "blocked" ? (
+                  <ExportMenuItem
+                    icon={<Archive size={17} />}
+                    iconBg="rgba(20,184,166,0.14)"
+                    iconColor="#14b8a6"
+                    title="UI 代码包 ZIP"
+                    badge="可编辑"
+                    ext=".zip"
+                    disabled={exportBusy != null}
+                    onClick={() => {
+                      setShowExportMenu(false);
+                      showNotice(codeTarget.reason);
+                    }}
+                  />
+                ) : (
+                  <ExportMenuItem
+                    icon={<Archive size={17} />}
+                    iconBg="rgba(20,184,166,0.14)"
+                    iconColor="#14b8a6"
+                    title="UI 代码包 ZIP"
+                    badge="可编辑"
+                    ext=".zip"
+                    busy={exportBusy === "uicode"}
+                    disabled={exportBusy != null}
+                    onClick={() => {
+                      setShowExportMenu(false);
+                      void exportUiCode("package");
+                    }}
+                  />
+                )}
+                <ExportMenuItem
+                  icon={<FileJson size={17} />}
+                  iconBg="rgba(99,102,241,0.14)"
+                  iconColor="#6366f1"
+                  title="项目数据 JSON"
+                  ext=".json"
+                  disabled={exportBusy != null}
+                  onClick={() => {
+                    setShowExportMenu(false);
+                    void exportProjectJson();
+                  }}
+                />
+                <ExportMenuItem
+                  icon={<Upload size={17} />}
+                  iconBg="var(--surface-2)"
+                  iconColor="var(--dim)"
+                  title="导入项目 JSON"
+                  ariaLabel="导入项目 JSON"
+                  ext="导入"
+                  busy={exportBusy === "import"}
+                  disabled={exportBusy != null}
+                  onClick={() => {
+                    setShowExportMenu(false);
+                    importInputRef.current?.click();
+                  }}
+                />
+                <MenuDivider />
+                <button
+                  type="button"
+                  aria-label="更多格式"
+                  aria-expanded={showExportMore}
+                  onClick={() => setShowExportMore((v) => !v)}
+                  className="flex w-full items-center gap-2.5 rounded-2xl px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--surface-2)] focus-visible:bg-[var(--surface-2)] focus-visible:outline-none"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--dim)]"
+                  >
+                    <MoreHorizontal size={17} />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium leading-snug">
+                    更多格式
+                  </span>
+                  <ChevronDown
+                    size={15}
+                    className="chevron-rotate shrink-0 text-[var(--dim)]"
+                  />
+                </button>
+                {showExportMore && (
+                  <div>
+                    {codeTarget.mode !== "selected-image" &&
+                      codeTarget.mode !== "blocked" && (
+                        <>
+                          <ExportMenuItem
+                            icon={<FileCode2 size={17} />}
+                            iconBg="rgba(249,115,22,0.14)"
+                            iconColor="#ea580c"
+                            title="HTML/CSS 单文件"
+                            ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".html" : ".zip"}
+                            disabled={exportBusy != null}
+                            onClick={() => {
+                              setShowExportMenu(false);
+                              void exportUiCode("html");
+                            }}
+                          />
+                          <ExportMenuItem
+                            icon={<Braces size={17} />}
+                            iconBg="rgba(56,189,248,0.14)"
+                            iconColor="#0284c7"
+                            title="React + Tailwind"
+                            ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".tsx" : ".zip"}
+                            disabled={exportBusy != null}
+                            onClick={() => {
+                              setShowExportMenu(false);
+                              void exportUiCode("react");
+                            }}
+                          />
+                          <ExportMenuItem
+                            icon={<Palette size={17} />}
+                            iconBg="rgba(167,139,250,0.16)"
+                            iconColor="#8b5cf6"
+                            title="设计令牌 CSS"
+                            ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".css" : ".zip"}
+                            disabled={exportBusy != null}
+                            onClick={() => {
+                              setShowExportMenu(false);
+                              void exportUiCode("tokens");
+                            }}
+                          />
+                          <ExportMenuItem
+                            icon={<FileJson size={17} />}
+                            iconBg="rgba(99,102,241,0.14)"
+                            iconColor="#6366f1"
+                            title="design.json 设计源"
+                            ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".json" : ".zip"}
+                            disabled={exportBusy != null}
+                            onClick={() => {
+                              setShowExportMenu(false);
+                              void exportUiCode("design");
+                            }}
+                          />
+                        </>
+                      )}
+                    <ExportMenuItem
+                      icon={<FileText size={17} />}
+                      iconBg="rgba(56,189,248,0.14)"
+                      iconColor="#38bdf8"
+                      title="Markdown 资产包"
+                      ext=".md"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        exportMarkdown();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<Table2 size={17} />}
+                      iconBg="rgba(132,204,22,0.16)"
+                      iconColor="#65a30d"
+                      title="CSV 资产清单"
+                      ext=".csv"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        exportCsv();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<Film size={17} />}
+                      iconBg="rgba(132,204,22,0.16)"
+                      iconColor="#65a30d"
+                      title="分镜表 CSV"
+                      ext=".csv"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        exportStoryboard();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<Clapperboard size={17} />}
+                      iconBg="rgba(249,99,2,0.12)"
+                      iconColor="var(--accent)"
+                      title="逐镜提示词包"
+                      ext=".txt"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        exportShotPack();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<FileText size={17} />}
+                      iconBg="rgba(56,189,248,0.14)"
+                      iconColor="#0284c7"
+                      title="字幕 SRT"
+                      ext=".srt"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportSubtitles();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<Film size={17} />}
+                      iconBg="rgba(249,99,2,0.12)"
+                      iconColor="var(--accent)"
+                      title="剪辑清单（三轨）"
+                      ext=".txt"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportEditList();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<ShieldCheck size={17} />}
+                      iconBg="rgba(20,184,166,0.14)"
+                      iconColor="#0d9488"
+                      title="镜头质检报告"
+                      ext=".md"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportQcReport();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<Workflow size={17} />}
+                      iconBg="rgba(20,184,166,0.14)"
+                      iconColor="#14b8a6"
+                      title="ComfyUI 工作流"
+                      ext=".json"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        exportWorkflow();
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+    </>
+  );
+}

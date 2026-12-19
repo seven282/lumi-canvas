@@ -2,7 +2,7 @@
 // PngExportDialog): watermark text/position/opacity fold and the
 // PNG/JPEG/WebP format picker with lossy quality.
 import { AdvancedFold } from "../ui";
-import { CutoutSlider } from "./ImageEditor";
+import { CutoutSlider } from "./CutoutSlider";
 import {
 WATERMARK_POSITIONS,
 type WatermarkPosition,

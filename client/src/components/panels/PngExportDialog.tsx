@@ -11,7 +11,7 @@ import { drawWatermark, normalizeWatermark, type WatermarkPosition } from "../..
 import { canvasToFormatBlob, filenameForFormat, formatMeta, type ImageFormat } from "../../lib/image-format";
 import { FormatPicker, WatermarkFold, chipBtn } from "./PngExportExtras";
 import { AdvancedFold, DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
-import { CutoutSlider } from "./ImageEditor";
+import { CutoutSlider } from "./CutoutSlider";
 import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 
