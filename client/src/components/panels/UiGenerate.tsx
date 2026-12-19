@@ -213,7 +213,7 @@ export function PrototypePreview(props: {
             ))}
           </div>
         )}
-        <div className="flex gap-1.5 overflow-x-auto pb-1" aria-label="全部画板">
+        <div className="no-scrollbar scroll-fade-x flex gap-1.5 overflow-x-auto pb-1" aria-label="全部画板">
           {props.screens.map((s) => (
             <button key={s.nodeId} type="button"
               aria-label={`原型切到画板「${s.title || "UI 画板"}」`}

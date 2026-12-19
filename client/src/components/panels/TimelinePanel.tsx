@@ -69,7 +69,7 @@ export function TimelinePanel(props: {
     <>
     <section
       aria-label="时间线"
-      className="glass-panel banner-in absolute inset-x-2 bottom-safe-offset-20 z-30 max-h-[64%] overflow-y-auto r-lg sm:inset-x-4 sm:bottom-[64px]"
+      className="glass-panel banner-in scroll-fade-y absolute inset-x-2 bottom-safe-offset-20 z-30 max-h-[64%] overflow-y-auto r-lg sm:inset-x-4 sm:bottom-[64px]"
     >
       <div className="flex items-center gap-1.5 px-3 sm:gap-2 sm:px-3.5 pt-2.5">
         <Film size={15} className="shrink-0 text-[var(--accent)]" />
@@ -179,7 +179,7 @@ export function TimelinePanel(props: {
           还没有镜头卡。建镜头卡后会按镜号排成视频/字幕/音频三轨，可拖动调序、预览播放。
         </p>
       ) : (
-        <div className="no-scrollbar overflow-x-auto px-3.5 pb-3 pt-2">
+        <div className="no-scrollbar scroll-fade-x overflow-x-auto px-3.5 pb-3 pt-2">
           <div className="flex gap-2" role="group" aria-label="视频轨">
             {props.shots.map((shot, i) => {
               const dur = parseDurationSeconds(shot.data.duration);

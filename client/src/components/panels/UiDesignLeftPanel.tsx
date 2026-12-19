@@ -38,7 +38,7 @@ export function UiDesignLeftPanel(props: {
         </button>
       ))}
     </div>
-    <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+    <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-2 pb-3">
       {leftTab === "components" ? (
         <>
           <p className="px-1 pb-1 pt-2 text-[11px] font-semibold text-[var(--dim)]">基础元素</p>

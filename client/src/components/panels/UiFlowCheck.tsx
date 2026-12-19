@@ -29,7 +29,7 @@ export function UiFlowCheck(props: {
       </h3>
       <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{report.summary}</p>
       {boards.length > 1 && (
-        <div className="mt-2 flex items-start gap-1.5 overflow-x-auto pb-1" aria-label="流程图：按跳转层级分列">
+        <div className="no-scrollbar scroll-fade-x mt-2 flex items-start gap-1.5 overflow-x-auto pb-1" aria-label="流程图：按跳转层级分列">
           {columns.map((col, i) => (
             <div key={col.depth} className="flex shrink-0 items-start gap-1.5">
               {i > 0 && <ArrowRight size={14} className="mt-3 shrink-0 text-[var(--dim)]" />}

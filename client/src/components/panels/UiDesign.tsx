@@ -98,7 +98,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           </button>
         ))}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+      <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-3 pb-4">
         {rightTab === "props" && (
           selected ? (
             <div className="flex flex-col gap-3 pt-1">
