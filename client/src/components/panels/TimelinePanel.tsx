@@ -8,7 +8,8 @@ import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl } from "../../l
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
-import { Input } from "../ui";
+import { Chip, Input } from "../ui";
+import { KEYFRAME_STOPS, parseKeyframes, SUBTITLE_STYLES, subtitleStyleOf, toggleKeyframe } from "../../lib/timeline-keyframes";
 import { AssetsHeader } from "./BoardMenu";
 import { useQuery } from "@tanstack/react-query";
 import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Film, Fingerprint, Pause, Play, Plus, Search, X } from "lucide-react";
@@ -36,6 +37,9 @@ export function TimelinePanel(props: {
   onReorder: (ordered: CanvasNode[]) => void;
   onPreview: () => void;
   onExportSrt: () => void;
+  onExportAss: () => void;
+  onUpdateShotData: (shot: CanvasNode, patch: Record<string, string>) => void;
+  onApplySubtitleStyle: (styleKey: string) => void;
   onExportEditList: () => void;
   onAddShot: () => void;
   onClose: () => void;
@@ -72,6 +76,14 @@ export function TimelinePanel(props: {
               className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium sm:flex"
             >
               字幕 SRT
+            </button>
+            <button
+              type="button"
+              aria-label="导出带样式字幕 ASS"
+              onClick={props.onExportAss}
+              className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium sm:flex"
+            >
+              字幕 ASS
             </button>
             <button
               type="button"
@@ -162,6 +174,15 @@ export function TimelinePanel(props: {
                       {dur > 0 && (
                         <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] tabular-nums text-white">{shot.data.duration}</span>
                       )}
+                      {parseKeyframes(shot.data.keyframes).map((stop) => (
+                        <span
+                          key={stop}
+                          aria-hidden="true"
+                          title={`关键帧 ${stop}%`}
+                          className="absolute bottom-1 h-2 w-2 rotate-45 bg-[var(--accent)] ring-1 ring-white"
+                          style={{ left: `calc(${stop}% - 4px)` }}
+                        />
+                      ))}
                     </span>
                     <span className="block truncate px-2 pt-1.5 text-xs font-semibold">{shot.title || "未命名镜头"}</span>
                     <span className="block truncate px-2 pb-1 text-[11px] text-[var(--dim)]">
@@ -246,6 +267,44 @@ export function TimelinePanel(props: {
               );
             })}
           </div>
+          {!props.readOnly && (() => {
+            const selectedShot = props.shots.find((s) => s.id === props.selectedId) ?? props.shots[0];
+            if (!selectedShot) return null;
+            const frames = parseKeyframes(selectedShot.data.keyframes);
+            const styleKey = subtitleStyleOf(props.shots[0]?.data.subtitleStyle).key;
+            return (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2.5">
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`镜头「${selectedShot.title || "未命名镜头"}」关键帧`}>
+                  <span className="text-[11px] font-medium text-[var(--dim)]">
+                    关键帧 · {selectedShot.title || "未命名镜头"}{frames.length > 0 ? `（${frames.length} 个）` : ""}
+                  </span>
+                  {KEYFRAME_STOPS.map((stop) => (
+                    <Chip
+                      key={stop}
+                      label={`${stop}%`}
+                      ariaLabel={`${frames.includes(stop) ? "移除" : "添加"} ${stop}% 关键帧`}
+                      pressed={frames.includes(stop)}
+                      onClick={() => props.onUpdateShotData(selectedShot, {
+                        keyframes: toggleKeyframe(selectedShot.data.keyframes, stop),
+                      })}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="字幕样式">
+                  <span className="text-[11px] font-medium text-[var(--dim)]">字幕样式</span>
+                  {SUBTITLE_STYLES.map((style) => (
+                    <Chip
+                      key={style.key}
+                      label={style.label}
+                      ariaLabel={`字幕样式：${style.label}（ASS 导出带样式）`}
+                      pressed={styleKey === style.key}
+                      onClick={() => props.onApplySubtitleStyle(style.key)}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
     </section>

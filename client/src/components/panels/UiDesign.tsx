@@ -51,7 +51,8 @@ Zap,
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 import { api } from "../../api";
-import { Spinner } from "../ui";
+import { Chip, ChipRow, Spinner } from "../ui";
+import { activeVariantKey, breakpointOverflow, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
 import {
 addStateVariants,
 applyFindingFix,
@@ -281,6 +282,7 @@ export function UiDesignEditor(props: {
   const [rightTab, setRightTab] = useState<"props" | "tokens" | "ai" | "export">("props");
   const [mobileView, setMobileView] = useState<"canvas" | "left" | "right">("canvas");
   const [scale, setScale] = useState(0.7);
+  const [breakpointKey, setBreakpointKey] = useState("frame");
   const [saveState, setSaveState] = useState<"saved" | "pending" | "saving" | "error">("saved");
   const [aiText, setAiText] = useState("");
   const [aiBusy, setAiBusy] = useState<string | null>(null);
@@ -324,13 +326,20 @@ export function UiDesignEditor(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [design]);
 
+  const breakpoint = UI_BREAKPOINTS.find((b) => b.key === breakpointKey) ?? UI_BREAKPOINTS[0];
+  const previewW = breakpoint?.width ?? design.frame.w;
+  const overflowCount = breakpoint?.width != null
+    ? breakpointOverflow(design.elements, breakpoint.width)
+    : 0;
   const fit = useCallback(() => {
     const el = stageRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
     const d = designRef.current;
-    setScale(Math.max(0.08, Math.min((r.width - 48) / d.frame.w, (r.height - 48) / d.frame.h, 1.6)));
-  }, []);
+    const bp = UI_BREAKPOINTS.find((b) => b.key === breakpointKey);
+    const w = bp?.width ?? d.frame.w;
+    setScale(Math.max(0.08, Math.min((r.width - 48) / w, (r.height - 48) / d.frame.h, 1.6)));
+  }, [breakpointKey]);
   useEffect(() => { fit(); }, [fit, design.frame.w, design.frame.h]);
 
   const undo = useCallback(() => {
@@ -666,6 +675,19 @@ export function UiDesignEditor(props: {
                   </select>
                 </label>
               </div>
+              {variantsForType(selected.type).length > 0 && (
+                <ChipRow label="组件变体库">
+                  {variantsForType(selected.type).map((variant) => (
+                    <Chip
+                      key={variant.key}
+                      label={variant.label}
+                      ariaLabel={`应用变体：${variant.label}`}
+                      pressed={activeVariantKey(selected) === variant.key}
+                      onClick={() => patchElement(selected.id, variant.patch)}
+                    />
+                  ))}
+                </ChipRow>
+              )}
               <div>
                 <p className="pb-1.5 text-[11px] font-medium text-[var(--dim)]">组件状态（变体）</p>
                 <div className="flex gap-1.5" role="group" aria-label="组件状态">
@@ -1000,6 +1022,23 @@ export function UiDesignEditor(props: {
           </button>
         ))}
       </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-1.5" role="group" aria-label="响应式断点预览">
+        <span className="text-[11px] font-medium text-[var(--dim)]">断点预览</span>
+        {UI_BREAKPOINTS.map((bp) => (
+          <Chip
+            key={bp.key}
+            label={bp.label}
+            ariaLabel={`断点预览：${bp.label}`}
+            pressed={breakpointKey === bp.key}
+            onClick={() => setBreakpointKey(bp.key)}
+          />
+        ))}
+        {breakpoint?.width != null && (
+          <span role="status" className={`text-xs ${overflowCount > 0 ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}>
+            {overflowCount > 0 ? `${overflowCount} 个元素超出 ${breakpoint.width} 宽` : `全部元素在 ${breakpoint.width} 宽内`}
+          </span>
+        )}
+      </div>
       <div className="flex min-h-0 flex-1">
         <aside aria-label="组件与图层"
           className={`${mobileView === "left" ? "flex" : "hidden"} w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:flex sm:w-[240px]`}>
@@ -1011,11 +1050,11 @@ export function UiDesignEditor(props: {
           onPointerDown={() => setSelectedId(null)}>
           <div className="relative shrink-0 shadow-[var(--shadow-panel)]"
             style={{
-              width: design.frame.w * scale, height: design.frame.h * scale,
+              width: previewW * scale, height: design.frame.h * scale,
             }}>
             <div className="absolute left-0 top-0 overflow-hidden"
               style={{
-                width: design.frame.w, height: design.frame.h,
+                width: previewW, height: design.frame.h,
                 transform: `scale(${scale})`, transformOrigin: "0 0",
                 background: design.theme.bg, color: design.theme.text,
                 borderRadius: 4,
