@@ -4,9 +4,11 @@ import { api } from "../../api";
 import { copyText } from "../../lib/app-shared";
 import { hasCardImage } from "../../lib/core";
 import { referencePayloadFor } from "../../lib/image-tools";
+import { NEGATIVE_GROUPS, negativeTermsOf, toggleNegativeTerm } from "../../lib/prompt-history";
+import { readPromptHistory, recordPromptUse } from "../../lib/prefs";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
-import { AdvancedFold, Spinner } from "../ui";
+import { AdvancedFold, Chip, Spinner } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowUp, Bot, Clapperboard, Image as ImageIcon, LayoutGrid, RefreshCw, Sparkles, Wand2, X } from "lucide-react";
@@ -42,6 +44,31 @@ export function GeneratePanel(props: {
     "portrait" | "square" | "landscape"
   >(node.kind === "shot" ? "landscape" : "portrait");
   const [genInstruction, setGenInstruction] = useState("");
+  const [promptHistory, setPromptHistory] = useState<string[]>(() =>
+    readPromptHistory(),
+  );
+  const rememberInstruction = () => {
+    if (genInstruction.trim()) {
+      setPromptHistory(recordPromptUse(genInstruction));
+    }
+  };
+  const negativeTerms = negativeTermsOf(node.data.negative);
+  const toggleNegative = async (term: string) => {
+    if (locked) {
+      props.showNotice("这张人物卡已锁定，先解锁再改负向词");
+      return;
+    }
+    try {
+      await props.flushBefore();
+      await api.updateNode({
+        id: node.id,
+        data: { ...node.data, negative: toggleNegativeTerm(node.data.negative, term) },
+      });
+      props.invalidate();
+    } catch {
+      props.showNotice("负向词保存失败，请再试一次");
+    }
+  };
   const [useReference, setUseReference] = useState(true);
   const [selectedGenId, setSelectedGenId] = useState<number | null>(null);
   const [compareGenIds, setCompareGenIds] = useState<number[]>([]);
@@ -203,6 +230,20 @@ export function GeneratePanel(props: {
                   : "补充要求（可选），如：换个角度，浅色背景"
           }
         />
+        {promptHistory.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="提示词历史">
+            <span className="text-[11px] font-medium text-[var(--dim)]">历史</span>
+            {promptHistory.slice(0, 6).map((entry) => (
+              <Chip
+                key={entry}
+                label={entry.length > 14 ? `${entry.slice(0, 14)}…` : entry}
+                ariaLabel={`用历史提示词：${entry}`}
+                pressed={genInstruction.trim() === entry}
+                onClick={() => setGenInstruction(entry)}
+              />
+            ))}
+          </div>
+        )}
         <div className="mt-2 flex gap-1.5">
           <select
             aria-label="生成图片方向"
@@ -228,13 +269,14 @@ export function GeneratePanel(props: {
                   : "生成新图"
             }
             disabled={props.generating}
-            onClick={() =>
+            onClick={() => {
+              rememberInstruction();
               void props
                 .flushBefore()
                 .then(() =>
                   props.onGenerateFromCard(genInstruction.trim(), orientation, useReference),
-                )
-            }
+                );
+            }}
             className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
           >
             {props.generating ? (
@@ -292,7 +334,7 @@ export function GeneratePanel(props: {
               aria-label="AI 生成并换到这张卡上"
               title="生成一张直接换到这张卡上，旧图留在生成历史里"
               disabled={generate.isPending || !referencePrompt() || locked}
-              onClick={() => generate.mutate()}
+              onClick={() => { rememberInstruction(); generate.mutate(); }}
               className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] disabled:opacity-50"
             >
               {generate.isPending ? (
@@ -320,6 +362,27 @@ export function GeneratePanel(props: {
             </button>
           )}
         </div>
+        </AdvancedFold>
+        <AdvancedFold hint={`负向词库${negativeTerms.length ? ` · 已选 ${negativeTerms.length}` : ""}`}>
+          <div className="space-y-2">
+            {NEGATIVE_GROUPS.map((group) => (
+              <div key={group.label} className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`负向词：${group.label}`}>
+                <span className="text-[11px] font-medium text-[var(--dim)]">{group.label}</span>
+                {group.terms.map((term) => (
+                  <Chip
+                    key={term}
+                    label={term}
+                    ariaLabel={`${negativeTerms.includes(term) ? "移除" : "添加"}负向词：${term}`}
+                    pressed={negativeTerms.includes(term)}
+                    onClick={() => void toggleNegative(term)}
+                  />
+                ))}
+              </div>
+            ))}
+            <p className="text-xs leading-relaxed text-[var(--dim)]">
+              点选写入这张卡的负面提示词，提示词包、ComfyUI 工作流和视频提示词导出都会带上。
+            </p>
+          </div>
         </AdvancedFold>
         {generations.length > 0 && (
           <div className="mt-3 border-t border-[var(--border)] pt-3">

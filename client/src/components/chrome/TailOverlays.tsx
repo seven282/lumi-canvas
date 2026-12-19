@@ -4,8 +4,8 @@ import { type ExportScope } from "../../lib/app-shared";
 import { APP_VERSION, APP_RELEASE_NOTE } from "../../lib/core";
 import { GlobalSearch } from "../panels/GlobalSearch";
 import { OnboardingGuide } from "../panels/OnboardingGuide";
-import { Toast, DialogShell, IconButton, type ToastNotice } from "../ui";
-import { Keyboard, X } from "lucide-react";
+import { Toast, DialogHeader, DialogPanel, DialogShell, type ToastNotice } from "../ui";
+import { Keyboard } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 
@@ -95,11 +95,8 @@ export function TailOverlays(props: {
 
         {showShortcuts && (
           <DialogShell onClose={() => setShowShortcuts(false)}>
-            <div role="dialog" aria-label="快捷键面板" className="glass-panel dialog-in max-h-[88%] w-full max-w-lg overflow-y-auto rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight"><Keyboard size={19} className="text-[var(--accent)]" /> 快捷键</h2>
-                <IconButton type="button" aria-label="关闭快捷键面板" onClick={() => setShowShortcuts(false)} variant="plain"><X size={18} /></IconButton>
-              </div>
+            <DialogPanel label="快捷键面板" size="lg" scroll maxHeight="88%">
+              <DialogHeader title={<><Keyboard size={19} className="text-[var(--accent)]" />快捷键</>} onClose={() => setShowShortcuts(false)} closeLabel="关闭快捷键面板" />
               <dl className="mt-3 space-y-1 text-sm">
                 {[
                   ["Ctrl / Cmd + K", "全局搜索与命令面板（输入 > 只看命令）"],
@@ -124,7 +121,7 @@ export function TailOverlays(props: {
                 ))}
               </dl>
               <p className="mt-3 text-xs leading-relaxed text-[var(--dim)]">键盘选中卡后，顶栏、图层方向键和属性面板都可用键盘操作；焦点环在深浅主题下都可见。</p>
-            </div>
+            </DialogPanel>
           </DialogShell>
         )}
 

@@ -3,7 +3,7 @@
 import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { type Board, type CanvasNode } from "../../lib/types";
-import { Button, DialogShell, IconButton, MenuDivider, MenuGroup, MenuItem, Spinner } from "../ui";
+import { Button, DialogPanel, DialogShell, IconButton, MenuDivider, MenuGroup, MenuItem, Spinner } from "../ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Bot, Check, LayoutGrid, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -367,12 +367,7 @@ export function CardTemplatesPanel(props: {
 
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label="卡片模板"
-        className="glass-panel dialog-in flex max-h-[88%] w-full max-w-md flex-col rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <DialogPanel label="卡片模板" column maxHeight="88%">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[15px] font-semibold tracking-tight">
             卡片模板
@@ -460,7 +455,7 @@ export function CardTemplatesPanel(props: {
             </ul>
           )}
         </div>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }

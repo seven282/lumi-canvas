@@ -3,6 +3,8 @@
 import { GENERATABLE_KINDS } from "../../lib/app-shared";
 import { clamp, hasCardImage, type AlignMode } from "../../lib/core";
 import { isLayerLocked } from "../../lib/node-utils";
+import { KIND_META } from "../../lib/kind-meta";
+import { selectionStats } from "../../lib/selection-stats";
 import { type CanvasNode, type Viewport } from "../../lib/types";
 import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
 import { Sparkles, Download, Play, Group, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, SquarePen, Bookmark, X } from "lucide-react";
@@ -111,9 +113,22 @@ export function MultiSelectBar(props: {
                       style={{ maxWidth: (canvasSize.w - 80) / (k * counter) }}
                     >
                       <div className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto">
-                        <span className="shrink-0 px-2 text-xs font-medium text-white/60">
-                          已选 {selectedIds.length} 张
-                        </span>
+                        {(() => {
+                          const stats = selectionStats(selectedNodes);
+                          const kinds = stats.byKind
+                            .slice(0, 3)
+                            .map(({ kind, count }) => `${KIND_META[kind as keyof typeof KIND_META]?.label ?? kind} ${count}`)
+                            .join(" · ");
+                          return (
+                            <span
+                              className="shrink-0 px-2 text-xs font-medium text-white/60"
+                              aria-label={`已选 ${stats.total} 张：${kinds}${stats.withImage ? `，有图 ${stats.withImage} 张` : ""}，范围 ${stats.width} 乘 ${stats.height}`}
+                              title={`框选统计：${kinds} · 有图 ${stats.withImage} · 收藏 ${stats.favorites} · 范围 ${stats.width}×${stats.height}`}
+                            >
+                              已选 {stats.total} 张{kinds ? ` · ${kinds}` : ""}
+                            </span>
+                          );
+                        })()}
                         {selectedNodes.some((n) =>
                           GENERATABLE_KINDS.includes(n.kind),
                         ) && (

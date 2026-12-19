@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api";
 import { parseOpsLog, perfAssessment, summarizeOps } from "../../lib/core";
-import { Button, DialogShell, IconButton, Spinner } from "../ui";
+import { Button, DialogPanel, DialogShell, IconButton, Spinner } from "../ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, Archive, Gauge, RotateCcw, ShieldCheck, Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -119,12 +119,7 @@ export function DataPanel(props: {
 
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label="回收站、操作记录、自动备份与运行状态"
-        className="glass-panel dialog-in flex max-h-[88%] w-full max-w-lg flex-col rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <DialogPanel label="回收站、操作记录、自动备份与运行状态" size="lg" column maxHeight="88%">
         <div className="flex items-center justify-between gap-2">
           <div className="flex flex-1 gap-1.5" role="tablist" aria-label="数据">
             {tabs.map(([key, label, ariaLabel, Icon]) => (
@@ -608,7 +603,7 @@ export function DataPanel(props: {
             </>
           )}
         </div>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }

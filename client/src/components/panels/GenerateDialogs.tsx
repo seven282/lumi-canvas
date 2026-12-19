@@ -7,9 +7,9 @@ import { referencePayloadFor } from "../../lib/image-tools";
 import { tagsOf } from "../../lib/node-utils";
 import { suggestedBatchTags } from "../../lib/smart-assets";
 import { type CanvasNode } from "../../lib/types";
-import { Chip, DialogShell, IconButton, Input, Spinner } from "../ui";
+import { Chip, DialogHeader, DialogPanel, DialogShell, Input, Spinner } from "../ui";
 import { useMutation } from "@tanstack/react-query";
-import { Bot, Check, LayoutGrid, Loader2, Play, RefreshCw, Sparkles, Square, X } from "lucide-react";
+import { Bot, Check, LayoutGrid, Loader2, Play, RefreshCw, Sparkles, Square } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 
@@ -41,28 +41,12 @@ export function StoryProjectDialog(props: {
   ];
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label="一句话 AI 建项目"
-        className="glass-panel dialog-in max-h-[88%] w-full max-w-lg overflow-y-auto rounded-t-[24px] px-6 pb-safe-offset-6 pt-6 sm:rounded-[24px]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-              <Bot size={19} className="text-[var(--accent)]" />
-              一句话 AI 建项目
-            </h2>
-          </div>
-          <IconButton
-            type="button"
-            aria-label="关闭一句话建项目"
-            onClick={props.onClose}
-            variant="plain"
-          >
-            <X size={18} />
-          </IconButton>
-        </div>
+      <DialogPanel label="一句话 AI 建项目" size="lg" scroll roomy maxHeight="88%">
+        <DialogHeader
+          title={<><Bot size={19} className="text-[var(--accent)]" />一句话 AI 建项目</>}
+          onClose={props.onClose}
+          closeLabel="关闭一句话建项目"
+        />
         <label
           className="mt-4 block text-xs font-medium text-[var(--dim)]"
           htmlFor="story-input"
@@ -135,7 +119,7 @@ export function StoryProjectDialog(props: {
             </>
           )}
         </button>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }
@@ -177,14 +161,13 @@ export function BatchEditDialog(props: {
   };
   return (
     <DialogShell onClose={props.onClose}>
-      <div role="dialog" aria-label={props.mode === "rename" ? "批量重命名" : "批量打标签"} className="glass-panel dialog-in w-full max-w-md rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight">{props.mode === "rename" ? "批量重命名" : "批量打标签"}</h2>
-            <p className="mt-0.5 text-xs text-[var(--dim)]">已选 {props.nodes.length} 张卡</p>
-          </div>
-          <IconButton type="button" aria-label="关闭批量编辑" onClick={props.onClose} variant="plain"><X size={18} /></IconButton>
-        </div>
+      <DialogPanel label={props.mode === "rename" ? "批量重命名" : "批量打标签"}>
+        <DialogHeader
+          title={props.mode === "rename" ? "批量重命名" : "批量打标签"}
+          subtitle={`已选 ${props.nodes.length} 张卡`}
+          onClose={props.onClose}
+          closeLabel="关闭批量编辑"
+        />
         {props.mode === "rename" ? (
           <div className="mt-4 space-y-2.5">
             <div className="flex gap-2">
@@ -236,7 +219,7 @@ export function BatchEditDialog(props: {
           className="mt-4 w-full rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50">
           应用到 {props.nodes.length} 张卡
         </button>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }
@@ -253,16 +236,13 @@ export function MultiAngleDialog(props: {
     setPicked((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
   return (
     <DialogShell onClose={props.onClose}>
-      <div role="dialog" aria-label={`多角度生成：${props.node.title || "主体"}`} className="glass-panel dialog-in w-full max-w-md rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="text-lg font-semibold tracking-tight">多角度生成</h2>
-            <p className="mt-0.5 truncate text-xs text-[var(--dim)]">
-              {props.node.title || "主体"}{props.referenceNode ? ` · 带参考图「${props.referenceNode.title || "定稿图"}」` : " · 还没有参考图，建议先放定稿图"}
-            </p>
-          </div>
-          <IconButton type="button" aria-label="关闭多角度生成" onClick={props.onClose} variant="plain"><X size={18} /></IconButton>
-        </div>
+      <DialogPanel label={`多角度生成：${props.node.title || "主体"}`}>
+        <DialogHeader
+          title="多角度生成"
+          subtitle={`${props.node.title || "主体"}${props.referenceNode ? ` · 带参考图「${props.referenceNode.title || "定稿图"}」` : " · 还没有参考图，建议先放定稿图"}`}
+          onClose={props.onClose}
+          closeLabel="关闭多角度生成"
+        />
         <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="选择要生成的角度">
           {ANGLE_DEFS.map((def) => (
             <button key={def.key} type="button" aria-label={`生成${def.label}角度`} aria-pressed={picked.includes(def.key)} onClick={() => toggle(def.key)}
@@ -285,7 +265,7 @@ export function MultiAngleDialog(props: {
             </button>
           )}
         </div>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }
@@ -452,31 +432,13 @@ export function VariantPicker(props: {
 
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label={`多版本生成挑选：${node.title || "未命名"}`}
-        className="glass-panel dialog-in max-h-[90%] w-full max-w-xl overflow-y-auto rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-              <LayoutGrid size={19} className="text-[var(--accent)]" />
-              多版本挑选
-            </h2>
-            <p className="mt-0.5 truncate text-xs text-[var(--dim)]">
-              {node.title || "未命名"}
-            </p>
-          </div>
-          <IconButton
-            type="button"
-            aria-label="关闭多版本挑选"
-            onClick={props.onClose}
-            variant="plain"
-          >
-            <X size={18} />
-          </IconButton>
-        </div>
+      <DialogPanel label={`多版本生成挑选：${node.title || "未命名"}`} size="xl" scroll maxHeight="90%">
+        <DialogHeader
+          title={<><LayoutGrid size={19} className="text-[var(--accent)]" />多版本挑选</>}
+          subtitle={node.title || "未命名"}
+          onClose={props.onClose}
+          closeLabel="关闭多版本挑选"
+        />
 
         <label
           className="mt-3 block text-xs font-medium text-[var(--dim)]"
@@ -688,7 +650,7 @@ export function VariantPicker(props: {
             </div>
           </>
         )}
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }

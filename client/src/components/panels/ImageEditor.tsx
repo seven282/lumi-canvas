@@ -8,9 +8,9 @@ import { type Annotation, IMAGE_TEXT_PRESETS, type ImageTextLayer, blobToBase64,
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
 import { type CanvasNode } from "../../lib/types";
 import { OverlayShapeSvg } from "../canvas/OverlaySvg";
-import { DialogShell, IconButton, Spinner } from "../ui";
+import { DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
 import { LayerSwatches } from "./LayersPanel";
-import { Bold, Crop, Eraser, Paintbrush, PenLine, Sparkles, Trash2, Type, X } from "lucide-react";
+import { Bold, Crop, Eraser, Paintbrush, PenLine, Sparkles, Trash2, Type } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 
 export type BrushStroke = { color: string; size: number; erase: boolean; points: { x: number; y: number }[] };
@@ -627,35 +627,13 @@ export function ImageEditor(props: {
 
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label={`${upscaleOnly ? "超清" : "编辑图片"}：${node.title || "未命名"}`}
-        className="glass-panel dialog-in max-h-[92%] w-full max-w-xl overflow-y-auto rounded-t-[24px] px-5 pb-safe-offset-5 pt-5 sm:rounded-[24px]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold tracking-tight">
-              {upscaleOnly ? "超清" : "编辑图片"} · {node.title || "未命名"}
-            </h2>
-            <p className="mt-0.5 text-xs text-[var(--dim)]">
-              {img
-                ? `${iw} × ${ih}${upscaleOnly ? ` → ${Math.min(4096, iw * 2)} × ${Math.min(4096, ih * 2)}` : ""}`
-                : loadError
-                  ? "图片加载失败，关掉重试"
-                  : "图片加载中…"}
-              {props.locked ? " · 已锁定，只能存为新卡" : ""}
-            </p>
-          </div>
-          <IconButton
-            type="button"
-            aria-label={upscaleOnly ? "关闭超清" : "关闭图片编辑"}
-            onClick={props.onClose}
-            variant="plain"
-          >
-            <X size={18} />
-          </IconButton>
-        </div>
+      <DialogPanel label={`${upscaleOnly ? "超清" : "编辑图片"}：${node.title || "未命名"}`} size="xl" scroll maxHeight="92%">
+        <DialogHeader
+          title={`${upscaleOnly ? "超清" : "编辑图片"} · ${node.title || "未命名"}`}
+          subtitle={`${img ? `${iw} × ${ih}${upscaleOnly ? ` → ${Math.min(4096, iw * 2)} × ${Math.min(4096, ih * 2)}` : ""}` : loadError ? "图片加载失败，关掉重试" : "图片加载中…"}${props.locked ? " · 已锁定，只能存为新卡" : ""}`}
+          onClose={props.onClose}
+          closeLabel={upscaleOnly ? "关闭超清" : "关闭图片编辑"}
+        />
 
         {!upscaleOnly && (
         <div className="mt-3 flex gap-1.5" role="tablist" aria-label="图片编辑工具">
@@ -1369,7 +1347,7 @@ export function ImageEditor(props: {
             </>
           )}
         </div>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }

@@ -5,8 +5,8 @@ import { buildSearchIndex, hasCardImage, matchesAllTerms, orderSearchHits, searc
 import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, frameMembers, isFavorite, isHidden, summaryLines, tagsOf } from "../../lib/node-utils";
 import { tintOf } from "../../lib/tokens";
-import { similarNodes, smartGroupsOf, smartTagCounts, smartTagsOf } from "../../lib/smart-assets";
-import { type CanvasNode, type Kind, type Viewport } from "../../lib/types";
+import { assetUsageCounts, similarNodes, smartGroupsOf, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
+import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { Chip, EmptyState, Input, Spinner } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
@@ -30,6 +30,7 @@ export function AssetList(props: {
   tab: "list" | "library" | "subjects";
   onTabChange: (tab: "list" | "library" | "subjects") => void;
   nodes: CanvasNode[];
+  edges: CanvasEdge[];
   boardId: number | null;
   searchNav: CardSearchNav | null;
   onSearchNavChange: Dispatch<SetStateAction<CardSearchNav | null>>;
@@ -48,6 +49,8 @@ export function AssetList(props: {
   const [showFilters, setShowFilters] = useState(false);
   const [similarForId, setSimilarForId] = useState<number | null>(null);
   const [smartGroup, setSmartGroup] = useState(false);
+  const [sortMode, setSortMode] = useState<AssetSortMode>("default");
+  const usageCounts = assetUsageCounts(props.nodes, props.edges);
   // Big boards: render in slices so opening the list stays instant.
   const [visibleLimit, setVisibleLimit] = useState(150);
   const order: Kind[] = [
@@ -149,7 +152,7 @@ export function AssetList(props: {
 
   // Jimeng grouping: cards inside a frame list under that frame's
   // title (indented, thumbnail + name); the rest group by kind.
-  const shown = filtered.slice(0, visibleLimit);
+  const shown = sortAssets(filtered, sortMode, usageCounts).slice(0, visibleLimit);
   const frames = shown.filter((n) => n.kind === "frame");
   const membersOf = (frame: CanvasNode) =>
     shown.filter(
@@ -201,6 +204,8 @@ export function AssetList(props: {
               : (summaryLines(n)[0] ?? "还没填内容")}
             {isHidden(n) ? " · 已隐藏" : ""}
             {tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}
+            {sortMode === "usage" ? ` · 使用 ${usageCounts.get(n.id) ?? 0} 次` : ""}
+            {sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString("zh-CN")}` : ""}
           </span>
         </span>
       </button>
@@ -401,6 +406,18 @@ export function AssetList(props: {
           pressed={smartGroup}
           onClick={() => setSmartGroup((v) => !v)}
         />
+        <Chip
+          label="常用优先"
+          ariaLabel="按使用次数排序资产（连线与引用越多越靠前）"
+          pressed={sortMode === "usage"}
+          onClick={() => setSortMode((cur) => (cur === "usage" ? "default" : "usage"))}
+        />
+        <Chip
+          label="最近使用"
+          ariaLabel="按最近编辑时间排序资产"
+          pressed={sortMode === "recent"}
+          onClick={() => setSortMode((cur) => (cur === "recent" ? "default" : "recent"))}
+        />
         {smartTags.map(({ tag, count }) => (
           <Chip
             key={`smart-${tag}`}
@@ -465,7 +482,9 @@ export function AssetList(props: {
               }}
             />
           ))}
-        {smartGroup
+        {sortMode !== "default"
+          ? shown.map((n, i) => renderRow(n, i))
+          : smartGroup
           ? smartGroupsOf(shown).map((group) => (
               <div key={group.label} className="mb-1">
                 <p className="px-2 pb-0.5 pt-1.5 text-[11px] font-medium text-[var(--dim)]">

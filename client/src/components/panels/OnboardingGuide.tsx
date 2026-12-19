@@ -1,6 +1,6 @@
 // Three-step onboarding panel (see below).
 import { Link2, PersonStanding, Sparkles, X } from "lucide-react";
-import { Button, DialogShell, IconButton } from "../ui";
+import { Button, DialogPanel, DialogShell, IconButton } from "../ui";
 
 /** Three-step onboarding: 建卡 → 连线 → 生成. Shown once, skippable,
  *  reopenable from help and the empty canvas. */
@@ -40,12 +40,7 @@ export function OnboardingGuide(props: {
   const last = props.step >= steps.length - 1;
   return (
     <DialogShell onClose={props.onSkip}>
-      <div
-        role="dialog"
-        aria-label="三步新手引导"
-        className="glass-panel dialog-in w-full max-w-md rounded-t-[24px] px-6 pb-safe-offset-6 pt-6 sm:rounded-[24px]"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <DialogPanel label="三步新手引导" roomy>
         <div className="flex items-start justify-between">
           <span className="text-xs font-medium text-[var(--dim)]">
             新手引导 · {props.step + 1} / {steps.length}
@@ -140,7 +135,7 @@ export function OnboardingGuide(props: {
             </Button>
           )}
         </div>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }

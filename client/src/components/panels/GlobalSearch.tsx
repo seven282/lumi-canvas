@@ -6,15 +6,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Clock, Keyboard, Layers, Search, Star, X } from "lucide-react";
 import { api } from "../../api";
 import {
-  buildSearchIndex, commandMatches, hasCardImage, matchesAllTerms,
-  parseRecentSearches, pushRecentSearch, searchIndexQuery,
+buildSearchIndex, commandMatches, hasCardImage, matchesAllTerms,
+parseRecentSearches, pushRecentSearch, searchIndexQuery,
 } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { isFavorite, isPinned, summaryLines, tagsOf } from "../../lib/node-utils";
 import { CARD_COLORS, tintOf } from "../../lib/tokens";
 import type { Board, CanvasNode, Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { EmptyState, IconButton, Spinner } from "../ui";
+import { DialogPanel, EmptyState, IconButton, Spinner } from "../ui";
 
 /* ---- Round 5 components: onboarding, global search, empty states,
    resilient images ---- */
@@ -249,12 +249,7 @@ export function GlobalSearch(props: {
       style={{ background: "rgba(0,0,0,0.45)" }}
       onClick={props.onClose}
     >
-      <div
-        role="dialog"
-        aria-label="全局搜索"
-        className="glass-panel dialog-in flex max-h-[76%] w-full max-w-xl flex-col overflow-hidden rounded-[24px]"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <DialogPanel label="全局搜索" size="xl" column flush maxHeight="76%">
         <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
           <Search size={18} className="shrink-0 text-[var(--accent)]" />
           <input
@@ -410,7 +405,7 @@ export function GlobalSearch(props: {
             <Star size={12} /> 收藏和置顶的卡会出现在常用里
           </span>
         </div>
-      </div>
+      </DialogPanel>
     </div>
   );
 }
