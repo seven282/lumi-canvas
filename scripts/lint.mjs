@@ -64,12 +64,12 @@ const RATCHETS = [
   ["client/src/lib/card-layers.ts", 480],
   ["client/src/lib/ui-critique.ts", 620],
   ["client/src/lib/edge-routing.ts", 170],
-  ["client/src/lib/prompt-history.ts", 110],
+  ["client/src/lib/prompt-history.ts", 130], // v1.2.8 favourites
   ["client/src/lib/selection-stats.ts", 80],
   ["client/src/lib/cutout.ts", 600],
   ["client/src/lib/search-index.ts", 275], // v1.2.7 colour filter
   ["client/src/lib/canvas-groups.ts", 180],
-  ["client/src/lib/generation-presets.ts", 140],
+  ["client/src/lib/generation-presets.ts", 185], // v1.2.8 preset compare
   ["client/src/lib/collections.ts", 130],
   ["client/src/lib/voice-align.ts", 130],
   ["client/src/lib/ui-font.ts", 130],
@@ -77,7 +77,7 @@ const RATCHETS = [
   ["client/src/components/panels/Inspector.tsx", 560],
   ["client/src/components/panels/AiPanels.tsx", 700],
   ["client/src/components/panels/AiChatComposer.tsx", 680],
-  ["client/src/components/panels/UiDesign.tsx", 1050],
+  ["client/src/components/panels/UiDesign.tsx", 1045],
   ["client/src/components/panels/UiPreview.tsx", 220],
   ["client/src/components/panels/UiGenerate.tsx", 280],
   ["client/src/components/panels/inspector/FieldRow.tsx", 120],
@@ -101,7 +101,7 @@ const RATCHETS = [
   ["server/src/actions/bookmarks.ts", 140],
   ["server/src/actions/library.ts", 450],
   // v1.2.7 splits + new pure modules stay split.
-  ["client/src/components/chrome/ShortcutPanel.tsx", 180],
+  ["client/src/components/chrome/ShortcutPanel.tsx", 175],
   ["client/src/components/chrome/TailOverlays.tsx", 190],
   ["client/src/components/panels/GenerateStrength.tsx", 110],
   ["client/src/components/panels/PngExportExtras.tsx", 140],
@@ -113,6 +113,21 @@ const RATCHETS = [
   ["client/src/lib/shot-numbering.ts", 90],
   ["client/src/lib/ui-grid.ts", 120],
   ["client/src/lib/ui-docs.ts", 100],
+  // v1.2.8 splits + domain modules stay split; caps tightened.
+  ["client/src/components/panels/GenerateDialogs.tsx", 660],
+  ["client/src/components/panels/AssetPanels.tsx", 1000],
+  ["client/src/components/panels/TimelinePanel.tsx", 620],
+  ["client/src/components/panels/StoryProjectDialog.tsx", 130],
+  ["client/src/components/panels/GenerateFavorites.tsx", 160],
+  ["client/src/components/panels/AssetInsights.tsx", 110],
+  ["client/src/components/panels/UiSafeArea.tsx", 125],
+  ["client/src/components/panels/TimelineInsights.tsx", 150],
+  ["client/src/components/chrome/CanvasAppearanceControls.tsx", 75],
+  ["client/src/lib/canvas-appearance.ts", 95],
+  ["client/src/lib/asset-insights.ts", 140],
+  ["client/src/lib/ui-safe-area.ts", 100],
+  ["client/src/lib/emotion-curve.ts", 120],
+  ["client/src/lib/export-naming.ts", 60],
 ];
 const DIR_CAPS = [
   ["client/src/components/", 1450],
