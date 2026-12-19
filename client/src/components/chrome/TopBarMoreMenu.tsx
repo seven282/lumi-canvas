@@ -288,11 +288,8 @@ export function TopBarMoreMenu(props: TopBarProps) {
                 <MenuItem
                   type="button"
                   role="menuitem"
-                  aria-label="打开快捷键面板"
-                  onClick={() => {
-                    setShowTopMore(false);
-                    setShowShortcuts(true);
-                  }}
+                  aria-label="快捷键面板"
+                  onClick={() => { setShowTopMore(false); setShowShortcuts(true); }}
                 >
                   <Keyboard size={17} className="shrink-0 text-[var(--dim)]" />
                   快捷键

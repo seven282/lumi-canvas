@@ -111,7 +111,7 @@ export function BookmarkMenu(props: {
       </form>
       <div className="mt-2 max-h-56 overflow-y-auto">
         {bookmarksQuery.isPending ? (
-          <SkeletonRows rows={2} label="正在读取书签视角" />
+          <SkeletonRows rows={2} label="读取书签中" />
         ) : bookmarksQuery.isError ? (
           <div className="px-2.5 py-3">
             <p className="text-sm text-[var(--dim)]">书签没读出来。</p>
@@ -129,7 +129,7 @@ export function BookmarkMenu(props: {
             compact
             icon={<Bookmark size={18} />}
             title="还没有书签"
-            hint="把画布移到常用位置，在上面保存当前视角，下次一键跳回。"
+            hint="保存视角，下次一键跳回。"
           />
         ) : (
           bookmarks.map((b) => (

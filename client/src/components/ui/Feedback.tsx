@@ -18,15 +18,15 @@ export function Spinner(props: { size?: number; className?: string }) {
  *  as the rows that replace them, instead of a lone "加载中…"
  *  line or spinner (v1.4.7 polish). */
 export function SkeletonRows(props: { rows?: number; label: string }) {
-  const rows = props.rows ?? 3;
   return (
-    <div role="status" aria-label={props.label} className="space-y-2 px-2.5 py-3">
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} aria-hidden="true" className="flex items-center gap-2.5">
-          <div className="skeleton h-9 w-9 shrink-0" style={{ borderRadius: 10 }} />
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="skeleton h-3" style={{ width: `${72 - i * 14}%`, borderRadius: 6 }} />
-            <div className="skeleton h-2.5" style={{ width: `${44 - i * 8}%`, borderRadius: 6 }} />
+    <div role="status" aria-label={props.label} className="space-y-2 p-3">
+      {Array.from({ length: props.rows ?? 3 }, (_, i) => (
+        <div key={i} className="flex items-center gap-2.5">
+          <div className="skeleton h-9 w-9 shrink-0" />
+          <div className="flex-1 space-y-1.5">
+            {[72 - i * 14, 44 - i * 8].map((w) => (
+              <div key={w} className="skeleton h-3" style={{ width: `${w}%` }} />
+            ))}
           </div>
         </div>
       ))}
@@ -45,41 +45,24 @@ export function EmptyState(props: {
   actionLabel?: string;
   onAction?: () => void;
 }) {
-  if (props.compact) {
-    return (
-      <div className="rise-in px-2.5 py-4 text-center">
-        <p className="text-sm font-medium">{props.title}</p>
-        <p className="mx-auto mt-1 max-w-[260px] text-xs leading-relaxed text-[var(--dim)]">
-          {props.hint}
-        </p>
-        {props.actionLabel && props.onAction && (
-          <Button
-            variant="ghost"
-            aria-label={props.actionLabel}
-            onClick={props.onAction}
-            className="mt-3"
-          >
-            {props.actionLabel}
-          </Button>
-        )}
-      </div>
-    );
-  }
+  const c = props.compact;
   return (
-    <div className="rise-in flex flex-col items-center px-4 py-8 text-center">
-      <span className="empty-medallion" aria-hidden="true">
-        {props.icon}
-      </span>
-      <p className="mt-3 text-sm font-semibold tracking-tight">{props.title}</p>
-      <p className="mt-1 max-w-[260px] text-xs leading-relaxed text-[var(--dim)]">
+    <div className={`rise-in text-center ${c ? "px-2.5 py-4" : "flex flex-col items-center px-4 py-8"}`}>
+      {!c && (
+        <span className="empty-medallion" aria-hidden="true">
+          {props.icon}
+        </span>
+      )}
+      <p className={`text-sm ${c ? "font-medium" : "mt-3 font-semibold"}`}>{props.title}</p>
+      <p className="mx-auto mt-1 max-w-[260px] text-xs text-[var(--dim)]">
         {props.hint}
       </p>
       {props.actionLabel && props.onAction && (
         <Button
-          variant="primary"
+          variant={c ? "ghost" : "primary"}
           aria-label={props.actionLabel}
           onClick={props.onAction}
-          className="mt-4"
+          className={c ? "mt-3" : "mt-4"}
         >
           {props.actionLabel}
         </Button>

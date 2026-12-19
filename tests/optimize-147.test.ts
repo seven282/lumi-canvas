@@ -106,7 +106,7 @@ describe("菜单提示与微交互", () => {
     const src = read("client/src/components/chrome/TopBarMoreMenu.tsx");
     expect(src).toContain("Ctrl+Z");
     expect(src).toContain("Ctrl+Shift+Z");
-    expect(src).toContain('aria-label="打开快捷键面板"');
+    expect(src).toContain('aria-label="快捷键面板"');
     expect(src).toContain("ScrollText");
   });
   test("微交互统一 150ms，拖拽走合成层", () => {

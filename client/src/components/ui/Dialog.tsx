@@ -17,8 +17,7 @@ import { isTopmostDialog } from "../../lib/polish";
 const dialogStack: number[] = [];
 let nextDialogId = 1;
 
-const FOCUSABLE =
-  'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = "button,[href],input,select,textarea,[tabindex]";
 
 export function DialogShell(props: {
   onClose: () => void;
@@ -28,10 +27,8 @@ export function DialogShell(props: {
   children: ReactNode;
 }) {
   const shellRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef(props.onClose);
-  closeRef.current = props.onClose;
-  const escapeRef = useRef(props.closeOnEscape !== false);
-  escapeRef.current = props.closeOnEscape !== false;
+  const propsRef = useRef(props);
+  propsRef.current = props;
 
   useEffect(() => {
     const id = nextDialogId++;
@@ -44,45 +41,38 @@ export function DialogShell(props: {
       // Prefer a field the user came to type in; otherwise the
       // panel itself (never the close button — a ring on ✕ reads
       // as "press me" and Enter would dismiss the dialog).
-      const first = shell.querySelector<HTMLElement>("[autofocus]") ??
-        shell.querySelector<HTMLElement>(
-          "input:not(:disabled), textarea:not(:disabled), select:not(:disabled)",
-        ) ??
-        shell.querySelector<HTMLElement>('[role="dialog"]');
-      first?.focus({ preventScroll: true });
+      const first =
+        shell.querySelector<HTMLElement>("[autofocus],input,textarea,select") ??
+        shell.querySelector<HTMLElement>("[role=dialog]");
+      first?.focus();
     }
     const onKey = (e: KeyboardEvent) => {
       if (!isTopmostDialog(dialogStack, id)) return;
-      if (e.key === "Escape" && escapeRef.current) {
+      if (e.key === "Escape" && propsRef.current.closeOnEscape !== false) {
         e.preventDefault();
         e.stopPropagation();
-        closeRef.current();
+        propsRef.current.onClose();
       } else if (e.key === "Tab" && shell) {
         const items = Array.from(
           shell.querySelectorAll<HTMLElement>(FOCUSABLE),
-        ).filter((el) => el.offsetParent !== null);
+        ).filter((el) => el.offsetParent !== null && !el.hasAttribute("disabled") && el.tabIndex >= 0);
         const first = items[0];
         const last = items[items.length - 1];
         if (!first || !last) return;
-        if (e.shiftKey && document.activeElement === first) {
+        const wrap = e.shiftKey
+          ? document.activeElement === first && last
+          : document.activeElement === last && first;
+        if (wrap) {
           e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
+          wrap.focus();
         }
       }
     };
     window.addEventListener("keydown", onKey, true);
     return () => {
       window.removeEventListener("keydown", onKey, true);
-      const at = dialogStack.indexOf(id);
-      if (at >= 0) dialogStack.splice(at, 1);
-      if (
-        previouslyFocused &&
-        previouslyFocused !== document.body &&
-        document.contains(previouslyFocused)
-      ) {
+      dialogStack.splice(dialogStack.indexOf(id), 1);
+      if (previouslyFocused && document.contains(previouslyFocused)) {
         previouslyFocused.focus({ preventScroll: true });
       }
     };

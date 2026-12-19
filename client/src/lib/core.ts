@@ -201,7 +201,7 @@ export const APP_VERSION = "1.4.7";
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "精细打磨：弹窗 Esc/焦点统一、错误提示纠偏、骨架屏与菜单快捷键提示";
+  "打磨：弹窗键盘、提示、骨架屏统一";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 
