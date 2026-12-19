@@ -1,0 +1,45 @@
+name: CI
+
+# 推送到 main 或提 PR 时自动跑全部生产门禁（与本地
+# `bun scripts/check.mjs`、pre-commit 完全同一套）：
+# 版本一致性、lint、令牌覆盖、format、依赖卫生、工作流
+# 护栏、API 文档新鲜度、包体积预算、测试 + 覆盖率门槛。
+# 门禁零依赖（scripts/*.mjs + bun:test），无需 install；
+# typecheck/build 在 Muse Space 运行时跑（SDK 是 file:
+# 依赖，未发布到 npm，CI 装不了）。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# 最小权限：CI 只读代码，不写仓库、不发 Release。
+permissions:
+  contents: read
+
+# 同一分支/PR 的新推送取消旧运行，省额度、不排队。
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: 生产门禁
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          # 与 package.json 的 packageManager 对齐，固定版本
+          # 保证 CI 与本地结果一致，不用 latest 漂移。
+          bun-version: 1.3.10
+      - name: 生产门禁（版本/lint/format/依赖/工作流/文档/测试/覆盖率）
+        run: bun scripts/check.mjs
+      - name: 结果摘要
+        if: always()
+        run: |
+          echo "## CI 生产门禁" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 版本：v$(cat VERSION)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 提交：${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 门禁：\`bun scripts/check.mjs\`（与本地/pre-commit 同一套）" >> "$GITHUB_STEP_SUMMARY"
