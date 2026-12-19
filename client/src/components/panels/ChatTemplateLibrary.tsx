@@ -1,5 +1,5 @@
 // Chat template library （对话面板模板库， v1.4.1): quick chips
-// under the composer (favourites -> recents -> templates for the
+// above the composer input (v1.4.9, one scrolling row) (favourites -> recents -> templates for the
 // referenced card's kind) plus an expandable library with group
 // tabs and star-to-favourite. Picking a template only fills the
 // composer input — the user edits, then sends through the existing
@@ -25,7 +25,7 @@ import { LayoutTemplate, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const chipCls =
-  "flex min-h-0 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--border)]";
+  "flex h-8 min-h-0 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--border)]";
 
 export function ChatTemplateLibrary(props: {
   context: ChatTemplateContext;
@@ -100,7 +100,7 @@ export function ChatTemplateLibrary(props: {
 
   return (
     <div className="mt-2 px-1">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
         <button
           type="button"
           aria-label={open ? "收起模板库" : "打开模板库"}
@@ -132,7 +132,7 @@ export function ChatTemplateLibrary(props: {
           className="mt-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5"
         >
           <div
-            className="flex flex-wrap gap-1 px-1 pt-1"
+            className="no-scrollbar flex gap-1 overflow-x-auto px-1 pt-1"
             role="tablist"
             aria-label="模板分组"
           >
@@ -144,7 +144,7 @@ export function ChatTemplateLibrary(props: {
                 aria-selected={tab === c.key}
                 aria-label={`模板分组：${c.label}`}
                 onClick={() => setTab(c.key)}
-                className={`min-h-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+                className={`h-7 min-h-0 shrink-0 rounded-full px-2.5 text-xs font-medium ${
                   tab === c.key
                     ? "bg-[var(--accent)] text-[var(--on-accent)]"
                     : "bg-[var(--surface-2)] text-[var(--text)]"
@@ -165,9 +165,6 @@ export function ChatTemplateLibrary(props: {
               templatesForContext(tab),
             )}
           </div>
-          <p className="px-2.5 pb-1.5 pt-1 text-[11px] leading-relaxed text-[var(--dim)]">
-            点模板填入输入框，可改再发；星标收藏和最近使用存在本机。
-          </p>
         </div>
       )}
     </div>

@@ -370,7 +370,7 @@ export function Inspector(props: InspectorProps) {
   return (
     <aside
       aria-label={`编辑${meta.label}卡片`}
-      className={`glass-panel inspector-float ${props.leaving ? "inspector-out leaving" : "inspector-in"} absolute inset-x-0 bottom-0 z-40 flex max-h-[62%] flex-col rounded-t-[24px] sm:inset-x-auto sm:bottom-[76px] sm:right-4 sm:top-[76px] sm:max-h-none sm:rounded-[24px]`}
+      className={`glass-panel inspector-float ${props.leaving ? "inspector-out leaving" : "inspector-in"} absolute inset-x-0 bottom-0 z-40 flex max-h-[62%] flex-col r-t-xl sm:inset-x-auto sm:bottom-[76px] sm:right-4 sm:top-[76px] sm:max-h-none sm:r-xl`}
       style={{ "--insp-w": `${props.width}px` } as CSSProperties}
     >
       {/* Drag to resize (desktop); double-click resets. */}
@@ -410,7 +410,7 @@ export function Inspector(props: InspectorProps) {
       />
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-3.5 py-2.5">
         <span
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]"
+          className="flex h-8 w-8 shrink-0 items-center justify-center r-sm"
           style={{
             background: tintOf(color, 0.16),
             color: CARD_COLORS[color] ?? CARD_COLORS.orange,

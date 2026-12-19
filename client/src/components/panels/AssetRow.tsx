@@ -48,7 +48,7 @@ export function AssetRow(props: {
           />
         ) : (
           <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center r-sm"
             style={{ background: tintOf(n.color, 0.16), color: colorOf(n) }}
           >
             {KIND_META[n.kind].icon}

@@ -17,7 +17,7 @@ import { MentionChips, MentionPicker } from "./MentionPicker";
 
 /** 与 AI 对话 composer: selected pictures ride along as reference
  *  chips; typing @引用 picks any board card (subjects by @名，带主图
- *  与辅助图）; template library (v1.4.1) under the input; AI quick
+ *  与辅助图）; template library (v1.4.1) above the input (v1.4.9); AI quick
  *  tags when one card is selected. Send hands words + referenced
  *  originals to the main chat; results return as new cards. */
 export function AiChatComposer(props: {
@@ -287,12 +287,12 @@ export function AiChatComposer(props: {
           ? `说说想对「${aiNode.title || KIND_META[aiNode.kind].label}」做什么…`
           : "和 Muse 说点什么…";
   const chipBtn =
-    "flex min-h-0 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--border)] disabled:opacity-50";
+    "flex h-8 min-h-0 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--border)] disabled:opacity-50";
 
   return (
     <aside
       aria-label="与 AI 对话"
-      className={`glass-panel absolute inset-x-3 bottom-safe-offset-3 z-40 rounded-[24px] p-3 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[420px] text-[var(--text)] ${
+      className={`glass-panel absolute inset-x-3 bottom-safe-offset-3 z-40 r-xl p-3 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[420px] text-[var(--text)] ${
         props.leaving ? "menu-up-out leaving" : "menu-up-in"
       }`}
       style={{ transformOrigin: "100% 100%" }}
@@ -301,13 +301,13 @@ export function AiChatComposer(props: {
         <Sparkles size={15} className="shrink-0 text-[var(--info)]" />
         <p className="min-w-0 flex-1 truncate text-[13px] font-medium">
           与 AI 对话
-          <span className="ml-2 text-xs font-normal text-[var(--dim)]">
-            {activeRefs.length > 0
-              ? `已引用 ${activeRefs.length} 张图`
-              : nodeChip
-                ? `已引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」`
-                : "选中图片或输入 @引用主体"}
-          </span>
+          {(activeRefs.length > 0 || nodeChip) && (
+            <span className="ml-2 text-xs font-normal text-[var(--dim)]">
+              {activeRefs.length > 0
+                ? `已引用 ${activeRefs.length} 张图`
+                : `已引用「${nodeChip?.title || (nodeChip ? KIND_META[nodeChip.kind].label : "")}」`}
+            </span>
+          )}
         </p>
         <button
           type="button"
@@ -397,10 +397,53 @@ export function AiChatComposer(props: {
         <MentionPicker candidates={at.candidates} nodesById={at.nodesById} onPick={at.pick} />
       )}
 
+      {/* Prompt chips above the input (v1.4.9, Jimeng/ChatGPT
+          pattern): template library (v1.4.1, grouped by the
+          referenced card's kind) + AI quick actions, one
+          horizontally scrolling row each; picking a template
+          fills the input below for editing before send. */}
+      <ChatTemplateLibrary
+        context={chatTemplateContextOf(
+          aiNode?.kind ?? null,
+          activeRefs.length > 0,
+        )}
+        onPick={fillInput}
+      />
+
+      {aiNode && !props.readOnly && (
+        <div className="no-scrollbar mt-2 flex items-center gap-2 overflow-x-auto px-1">
+          {(
+            [
+              [
+                "rewrite-prompt",
+                aiNode.kind === "note" || aiNode.kind === "comment"
+                  ? "改写文字"
+                  : "改提示词",
+              ],
+              ["dialogue", "想台词"],
+              ["split-shots", "拆镜头"],
+            ] as const
+          ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-label={`AI ${label}`}
+                title="在本画布里直接生成，结果可写回卡片"
+                disabled={aiAssist.isPending}
+                onClick={() => aiAssist.mutate(mode)}
+                className={chipBtn}
+              >
+                <Bot size={13} className="text-[var(--info)]" />
+                {label}
+              </button>
+            ))}
+        </div>
+      )}
+
       {/* Capsule input (theme-adapted): pill shell in the panel's
           own surface tones, send button nested in its right end,
           focus ring follows the capsule instead of a rectangle. */}
-      <div className="ai-capsule mt-2 flex items-end gap-1.5 rounded-[28px] border border-[var(--border)] bg-[var(--surface-2)] py-1.5 pl-4 pr-1.5">
+      <div className="ai-capsule mt-2 flex items-end gap-1.5 r-xl border border-[var(--border)] bg-[var(--surface-2)] py-1.5 pl-4 pr-1.5">
         <textarea
           ref={inputRef}
           aria-label="给 Muse 的话，选中图片会自动带上引用"
@@ -449,7 +492,7 @@ export function AiChatComposer(props: {
           title="发送到主对话（Enter）"
           disabled={!canSend}
           onClick={() => send.mutate()}
-          className={`flex h-9 min-h-0 w-9 shrink-0 items-center justify-center rounded-full ${
+          className={`flex h-10 min-h-0 w-10 shrink-0 items-center justify-center rounded-full ${
             canSend
               ? "bg-[var(--accent)] text-[var(--on-accent)]"
               : "bg-[var(--border)] text-[var(--dim)]"
@@ -464,47 +507,6 @@ export function AiChatComposer(props: {
       </div>
       {error && (
         <p className="mt-1.5 px-3 text-[13px] text-[var(--danger)]">{error}</p>
-      )}
-
-      {/* Template library (v1.4.1): grouped by the referenced
-          card's kind, favourites/recents first; picking fills the
-          input for editing before send. */}
-      <ChatTemplateLibrary
-        context={chatTemplateContextOf(
-          aiNode?.kind ?? null,
-          activeRefs.length > 0,
-        )}
-        onPick={fillInput}
-      />
-
-      {aiNode && !props.readOnly && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
-          {(
-            [
-              [
-                "rewrite-prompt",
-                aiNode.kind === "note" || aiNode.kind === "comment"
-                  ? "改写文字"
-                  : "改提示词",
-              ],
-              ["dialogue", "想台词"],
-              ["split-shots", "拆镜头"],
-            ] as const
-          ).map(([mode, label]) => (
-              <button
-                key={mode}
-                type="button"
-                aria-label={`AI ${label}`}
-                title="在本画布里直接生成，结果可写回卡片"
-                disabled={aiAssist.isPending}
-                onClick={() => aiAssist.mutate(mode)}
-                className={chipBtn}
-              >
-                <Bot size={13} className="text-[var(--info)]" />
-                {label}
-              </button>
-            ))}
-        </div>
       )}
     </aside>
   );

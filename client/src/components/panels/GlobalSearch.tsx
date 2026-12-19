@@ -362,11 +362,11 @@ export function GlobalSearch(props: {
                             src={item.imageUrl}
                             alt=""
                             compact
-                            className="h-9 w-9 shrink-0 rounded-[10px] object-cover"
+                            className="h-9 w-9 shrink-0 r-sm object-cover"
                           />
                         ) : (
                           <span
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center r-sm"
                             style={{
                               background: item.colorKey
                                 ? tintOf(item.colorKey, 0.15)

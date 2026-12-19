@@ -33,7 +33,7 @@ export function PromptStructured(props: {
               value={fields[field.key]}
               placeholder={field.placeholder}
               onChange={(e) => setField(field.key, e.target.value)}
-              className="w-full min-w-0 rounded-[10px] border border-transparent bg-[var(--surface-2)] px-2.5 py-1.5 text-[13px] text-[var(--text)] outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]"
+              className="w-full min-w-0 r-sm border border-transparent bg-[var(--surface-2)] px-2.5 py-1.5 text-[13px] text-[var(--text)] outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]"
             />
           </label>
         ))}
