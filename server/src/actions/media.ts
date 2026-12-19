@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { audioFamilyOf, decodeBase64Strict, IMAGE_MIMES, parseData, sniffAudioMime, sniffImageMime } from "../core";
-import { getNodeRow, okResponse, KIND_LABELS, logActivity, enforceRateLimit } from "../shared";
+import { getNodeRow, okResponse, KIND_LABELS, logActivity, enforceRateLimit, deleteBlobIfUnreferenced } from "../shared";
 import { idSchema } from "../validation";
 
 export const mediaActions = {
@@ -64,32 +64,18 @@ export const mediaActions = {
           });
         }
       }
-      if (node.imageBlobKey && node.imageBlobKey !== key) {
-        // Only delete the old blob if no other card shares it (duplicates do).
-        const sharers = await ctx
-          .db<typeof schema>()
-          .select({ id: schema.nodes.id })
-          .from(schema.nodes)
-          .where(eq(schema.nodes.imageBlobKey, node.imageBlobKey));
-        if (sharers.length <= 1) {
-          await ctx.blobs.delete(node.imageBlobKey).catch(() => undefined);
-        }
-      }
-      if (node.thumbBlobKey && node.thumbBlobKey !== thumbKey) {
-        const sharers = await ctx
-          .db<typeof schema>()
-          .select({ id: schema.nodes.id })
-          .from(schema.nodes)
-          .where(eq(schema.nodes.thumbBlobKey, node.thumbBlobKey));
-        if (sharers.length <= 1) {
-          await ctx.blobs.delete(node.thumbBlobKey).catch(() => undefined);
-        }
-      }
+      const oldImageKey = node.imageBlobKey;
+      const oldThumbKey = node.thumbBlobKey;
       await ctx
         .db<typeof schema>()
         .update(schema.nodes)
         .set({ imageBlobKey: key, thumbBlobKey: thumbKey, updatedAt: new Date() })
         .where(eq(schema.nodes.id, args.nodeId));
+      // Delete the replaced blobs only if nothing else references
+      // them — duplicates, templates, snapshots and the recycle bin
+      // may still point at the same picture (v1.5.3).
+      if (oldImageKey !== key) await deleteBlobIfUnreferenced(ctx, oldImageKey);
+      if (oldThumbKey !== thumbKey) await deleteBlobIfUnreferenced(ctx, oldThumbKey);
       await logActivity(
         ctx,
         node.boardId,
@@ -137,15 +123,14 @@ export const mediaActions = {
         .toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "mp3";
       const key = `nodes/${args.nodeId}/audio-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       await ctx.blobs.put(key, bytes, { contentType: sniffed });
-      if (node.imageBlobKey && node.imageBlobKey !== key) {
-        const sharers = await ctx.db<typeof schema>().select({ id: schema.nodes.id })
-          .from(schema.nodes).where(eq(schema.nodes.imageBlobKey, node.imageBlobKey));
-        if (sharers.length <= 1) await ctx.blobs.delete(node.imageBlobKey).catch(() => undefined);
-      }
       const data = { ...parseData(node.data), fileName: args.fileName, durationSec: args.durationSec, waveform: args.waveform };
+      const oldKey = node.imageBlobKey;
+      const oldThumbKey = node.thumbBlobKey;
       await ctx.db<typeof schema>().update(schema.nodes)
         .set({ imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data), updatedAt: new Date() })
         .where(eq(schema.nodes.id, args.nodeId));
+      if (oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
+      await deleteBlobIfUnreferenced(ctx, oldThumbKey);
       await logActivity(ctx, node.boardId, "上传音频", `给「${node.title || "音频"}」换了音频`);
       ctx.invalidateQueries();
       return { audioUrl: await ctx.blobs.getUrl(key) };
@@ -194,11 +179,8 @@ export const mediaActions = {
       }
       const key = `nodes/${args.nodeId}/lottie-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`;
       await ctx.blobs.put(key, bytes, { contentType: "application/json" });
-      if (node.imageBlobKey && node.imageBlobKey !== key) {
-        const sharers = await ctx.db<typeof schema>().select({ id: schema.nodes.id })
-          .from(schema.nodes).where(eq(schema.nodes.imageBlobKey, node.imageBlobKey));
-        if (sharers.length <= 1) await ctx.blobs.delete(node.imageBlobKey).catch(() => undefined);
-      }
+      const oldKey = node.imageBlobKey;
+      const oldThumbKey = node.thumbBlobKey;
       const data = {
         ...parseData(node.data),
         fileName: args.fileName,
@@ -211,6 +193,8 @@ export const mediaActions = {
       await ctx.db<typeof schema>().update(schema.nodes)
         .set({ imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data), updatedAt: new Date() })
         .where(eq(schema.nodes.id, args.nodeId));
+      if (oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
+      await deleteBlobIfUnreferenced(ctx, oldThumbKey);
       await logActivity(ctx, node.boardId, "上传 Lottie", `给「${node.title || "Lottie 动画"}」换了动画`);
       ctx.invalidateQueries();
       return { lottieUrl: await ctx.blobs.getUrl(key) };
@@ -227,16 +211,8 @@ export const mediaActions = {
         .update(schema.nodes)
         .set({ imageBlobKey: null, thumbBlobKey: null, updatedAt: new Date() })
         .where(eq(schema.nodes.id, args.nodeId));
-      if (node.imageBlobKey) {
-        const sharers = await ctx
-          .db<typeof schema>()
-          .select({ id: schema.nodes.id })
-          .from(schema.nodes)
-          .where(eq(schema.nodes.imageBlobKey, node.imageBlobKey));
-        if (sharers.length === 0) {
-          await ctx.blobs.delete(node.imageBlobKey).catch(() => undefined);
-        }
-      }
+      await deleteBlobIfUnreferenced(ctx, node.imageBlobKey);
+      await deleteBlobIfUnreferenced(ctx, node.thumbBlobKey);
       await logActivity(ctx, node.boardId, "移除图片", `「${node.title || "未命名"}」`);
       ctx.invalidateQueries();
       return { ok: true };

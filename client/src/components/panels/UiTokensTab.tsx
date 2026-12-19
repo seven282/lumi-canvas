@@ -75,7 +75,7 @@ export function UiTokensTab(props: {
         <input key={design.theme[key] as string} aria-label={`${label}色值`}
           className="w-[92px] r-sm border border-transparent bg-[var(--surface-2)] px-2 py-1.5 text-xs tabular-nums outline-none focus:border-[var(--accent)]"
           defaultValue={design.theme[key] as string}
-          onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) (e.target as HTMLInputElement).blur(); }}
           onBlur={(e) => {
             const raw = e.target.value.trim().replace(/^#?/, "#");
             if (/^#[0-9a-fA-F]{6}$/.test(raw)) {

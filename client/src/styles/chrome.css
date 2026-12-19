@@ -18,8 +18,8 @@
   transform: translateY(-50%) translateX(-4px);
   padding: 5px 10px;
   border-radius: 8px;
-  background: rgba(26, 26, 30, 0.94);
-  color: #f4f4f6;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
@@ -31,10 +31,36 @@
     transform var(--dur-micro) var(--ease-standard);
   z-index: 60;
 }
-.tool-rail-btn:hover .tool-tip,
+/* Unified tooltip trigger (v1.5.8): hover shows after the shared
+   450ms delay (lib/tooltip.ts TOOLTIP_DELAY_MS), keyboard focus
+   shows instantly and ignores the preference, touch never shows a
+   hover tip, and html[data-tooltips="off"] suppresses hover tips. */
+html:not([data-tooltips="off"]) .tool-rail-btn:hover .tool-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+  transition-delay: 450ms;
+}
 .tool-rail-btn:focus-visible .tool-tip {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
+}
+@media (hover: none) {
+  .tool-rail-btn:hover .tool-tip,
+  .zoom-tip-btn:hover .zoom-tip { opacity: 0; }
+}
+/* Shared tip for native-title takeover (lib/tooltip.ts). */
+.app-tooltip {
+  position: fixed;
+  z-index: 200;
+  max-width: 260px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .tool-rail, .tool-tip { transition: none; }
@@ -49,8 +75,8 @@
   transform: translateX(-50%) translateY(3px);
   padding: 5px 10px;
   border-radius: 8px;
-  background: rgba(26, 26, 30, 0.94);
-  color: #f4f4f6;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
@@ -62,7 +88,11 @@
     transform var(--dur-micro) var(--ease-standard);
   z-index: 60;
 }
-.zoom-tip-btn:hover .zoom-tip,
+html:not([data-tooltips="off"]) .zoom-tip-btn:hover .zoom-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  transition-delay: 450ms;
+}
 .zoom-tip-btn:focus-visible .zoom-tip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);

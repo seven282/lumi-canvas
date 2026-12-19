@@ -2,7 +2,7 @@
 // helpers for the server actions, extracted verbatim from
 // actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { z, type Ctx } from "@hatch/space-sdk";
-import { asc, desc, eq, inArray, or } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
 import { blobKeySchema, coordSchema, dataInSchema, parseData, zOrderSchema } from "./core";
@@ -116,6 +116,9 @@ export async function getNodeRow(ctx: Ctx, id: number): Promise<NodeRow> {
 }
 
 export const okResponse = z.object({ ok: z.literal(true) });
+
+export { MAX_BOARD_NODES, MAX_BOARD_EDGES, isBlobReferenced, deleteBlobIfUnreferenced, nextBoardId, nextNodeId, nextEdgeId } from "./shared-blobs";
+import { MAX_BOARD_NODES, deleteBlobIfUnreferenced } from "./shared-blobs";
 
 export const edgeOut = z.object({
   id: z.number(),
@@ -468,7 +471,7 @@ export async function purgeTrashInternal(
   try {
     const parsed: unknown = JSON.parse(item.payload);
     const payload = z
-      .object({ nodes: z.array(fullNodeSchema).max(500) })
+      .object({ nodes: z.array(fullNodeSchema).max(MAX_BOARD_NODES) })
       .parse(parsed);
     blobKeys = payload.nodes.flatMap((n) =>
       [n.imageBlobKey, n.thumbBlobKey].filter(
@@ -501,42 +504,10 @@ export async function purgeTrashInternal(
       ]);
     }
   }
-  if (blobKeys.length > 0) {
-    const otherTrash = await db
-      .select({ payload: schema.trashItems.payload })
-      .from(schema.trashItems);
-    for (const key of new Set(blobKeys)) {
-      const [inNodes] = await db
-        .select({ id: schema.nodes.id })
-        .from(schema.nodes)
-        .where(
-          or(
-            eq(schema.nodes.imageBlobKey, key),
-            eq(schema.nodes.thumbBlobKey, key),
-          ),
-        )
-        .limit(1);
-      if (inNodes) continue;
-      const [inTemplates] = await db
-        .select({ id: schema.cardTemplates.id })
-        .from(schema.cardTemplates)
-        .where(
-          or(
-            eq(schema.cardTemplates.imageBlobKey, key),
-            eq(schema.cardTemplates.thumbBlobKey, key),
-          ),
-        )
-        .limit(1);
-      if (inTemplates) continue;
-      const [inGenerations] = await db
-        .select({ id: schema.generations.id })
-        .from(schema.generations)
-        .where(eq(schema.generations.imageBlobKey, key))
-        .limit(1);
-      if (inGenerations) continue;
-      if (otherTrash.some((t) => t.payload.includes(key))) continue;
-      await ctx.blobs.delete(key).catch(() => undefined);
-    }
+  // Snapshot payloads count as references too (v1.5.3): purging the
+  // trash used to delete pictures a version snapshot still needed.
+  for (const key of new Set(blobKeys)) {
+    await deleteBlobIfUnreferenced(ctx, key);
   }
   return true;
 }

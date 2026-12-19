@@ -4,9 +4,11 @@ import { APP_VERSION, APP_RELEASE_NOTE } from "../../lib/core";
 import { sortedShots } from "../../lib/node-utils";
 import { NUMBERING_PRESETS } from "../../lib/shot-numbering";
 import { writeNumberingRule } from "../../lib/prefs";
+import { setTooltipsEnabled, tooltipsEnabled } from "../../lib/tooltip";
+import { useState } from "react";
 import { TopBarViewMenu } from "./TopBarViewMenu";
 import { Spinner, MenuGroup, MenuItem } from "../ui";
-import { ChevronDown, LayoutGrid, ShieldCheck, Eye, History, Sun, Moon, Undo2, Redo2, Trash2, Activity, ScrollText, Keyboard, HelpCircle, Info, MousePointerClick } from "lucide-react";
+import { ChevronDown, LayoutGrid, ShieldCheck, Eye, History, Sun, Moon, Undo2, Redo2, Trash2, Activity, ScrollText, Keyboard, HelpCircle, Info, MousePointerClick, MessageSquareText } from "lucide-react";
 
 import type { TopBarProps } from "./TopBar";
 
@@ -19,6 +21,7 @@ export function TopBarMoreMenu(props: TopBarProps) {
     setShowTopMore, setTheme, showHistory, showNotice, showTidyMenu, theme, tidyLayout,
     topMorePresence, undo, usingCache,
   } = props;
+  const [showTooltips, setShowTooltips] = useState(() => tooltipsEnabled());
   return (
     <>
             {topMorePresence.mounted && (
@@ -90,6 +93,12 @@ export function TopBarMoreMenu(props: TopBarProps) {
                     <Moon size={17} className="shrink-0 text-[var(--dim)]" />
                   )}
                   {theme === "dark" ? "浅色主题" : "深色主题"}
+                </MenuItem>
+                <MenuItem type="button" role="menuitemcheckbox" aria-label="显示工具提示" aria-checked={showTooltips}
+                  onClick={() => { const next = !showTooltips; setShowTooltips(next); setTooltipsEnabled(next); }}>
+                  <MessageSquareText size={17} className="shrink-0 text-[var(--dim)]" />
+                  显示工具提示
+                  <span className="menu-hint">{showTooltips ? "开" : "关"}</span>
                 </MenuItem>
                 <MenuItem
                   type="button"

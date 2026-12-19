@@ -9,6 +9,7 @@ createErrorReporter,
 installGlobalErrorReporting,
 slowBootReport,
 } from "./lib/observability";
+import { installTooltips } from "./lib/tooltip";
 import "./styles/index.css";
 
 // Observability: uncaught errors / unhandled rejections and a slow
@@ -21,6 +22,7 @@ const reportError = createErrorReporter((report) => {
     .catch(() => undefined);
 });
 installGlobalErrorReporting(reportError);
+installTooltips();
 
 const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");
 if (!rootEl) {

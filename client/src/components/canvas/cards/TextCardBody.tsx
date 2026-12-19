@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { TEXT_PAD_Y, TEXT_PAD_X, TEXT_LINE_HEIGHT, textStrokeShadow, type TextStyle } from "../../../lib/text-style";
-import { type CSSProperties, type Dispatch, type SetStateAction } from "react";
+import { useRef, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 import { type CanvasNode } from "../../../lib/types";
 import { LinkifiedText } from "../../ui";
@@ -19,6 +19,8 @@ export function TextCardBody(input: {
   zOf: (id: string) => number;
 }) {
   const { layerVis, node, props, setTextDraft, textDraft, textStyle, zOf } = input;
+  // Esc = cancel (v1.5.5): blur after Esc must not commit the draft.
+  const cancelledRef = useRef(false);
   return (
     <>
           {props.editingText ? (
@@ -32,11 +34,20 @@ export function TextCardBody(input: {
                 const len = e.currentTarget.value.length;
                 e.currentTarget.setSelectionRange(len, len);
               }}
-              onBlur={() => props.onCommitText(textDraft)}
+              onBlur={() => {
+                if (cancelledRef.current) {
+                  cancelledRef.current = false;
+                  return;
+                }
+                props.onCommitText(textDraft);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
                   e.preventDefault();
                   e.stopPropagation();
+                  cancelledRef.current = true;
+                  setTextDraft(node.data.text ?? "");
+                  props.onCancelText();
                   e.currentTarget.blur();
                 } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                   e.preventDefault();

@@ -22,6 +22,8 @@
   color-scheme: light dark;
   /* Neutral studio canvas (light), modelled on pro node-canvas tools */
   --bg: #ececee;
+  --tooltip-bg: rgba(26, 26, 30, 0.94);
+  --tooltip-fg: #f4f4f6;
   --canvas: #ececee;
   --dot: #c6c6cd;
   --surface: #ffffff;

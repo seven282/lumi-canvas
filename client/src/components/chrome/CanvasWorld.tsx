@@ -454,6 +454,11 @@ export function CanvasWorld(props: CanvasWorldProps) {
                   }
                   editingText={editingTextId === node.id}
                   onCommitText={(text) => commitTextEdit(node, text)}
+                  onCancelText={() => setEditingTextId(null)}
+                  onSelectCard={(openInspector) => {
+                    setSelectedId(node.id); setSelectedEdgeId(null);
+                    if (openInspector && !readOnly) setOpenPanel({ kind: "inspector", nodeId: node.id });
+                  }}
                   onTextStyle={(patch) => updateTextStyle(node, patch)}
                   onDoubleClick={(e) => {
                     e.stopPropagation();
@@ -474,6 +479,11 @@ export function CanvasWorld(props: CanvasWorldProps) {
                   onContextMenu={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
+                    // Read-only: select only, never open the mutating menu (v1.5.5).
+                    if (readOnly) {
+                      setSelectedId(node.id);
+                      return;
+                    }
                     const w = screenToWorld(e.clientX, e.clientY);
                     if (!selectedIds.includes(node.id)) {
                       setSelectedId(node.id);

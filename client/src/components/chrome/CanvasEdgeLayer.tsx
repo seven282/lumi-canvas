@@ -61,6 +61,11 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
             onContextMenu={(e) => {
               e.preventDefault();
               e.stopPropagation();
+              if (readOnly) {
+                setSelectedEdgeId(edge.id);
+                setSelectedId(null);
+                return;
+              }
               const w = screenToWorld(e.clientX, e.clientY);
               setSelectedEdgeId(edge.id);
               setSelectedId(null);

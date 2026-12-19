@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 57 个 action，按域拆分：
+共 58 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -38,6 +38,7 @@
 | `batchUpdateNodes` | 批量更新多张卡片的位置/大小/层级/字段/颜色标记（框选拖动、对齐、图层排序、时间线调序、颜色标记、尺寸批量调整）。 |
 | `deleteNodes` | 批量删除多张卡片和它们身上的连线；先进回收站，可恢复。 |
 | `cloneNodes` | 把一组卡片（含组内连线和图片引用）复制到画布上，带偏移落位（复制粘贴/批量复制）。 |
+| `insertNodeOnEdge` | 在一条连线中间插入新卡片：建卡、删旧线、连两条新线一次完成，不会留下断线。 |
 
 ## 图片与媒体（`server/src/actions/media.ts`）
 

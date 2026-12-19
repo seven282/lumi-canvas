@@ -2,8 +2,9 @@
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
 import { desc, eq } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { touchBoard, okResponse, fullNodeSchema, fullEdgeSchema, type BoardPayload, logActivity, recordOps, trashOut, activityOut, purgeTrashInternal } from "../shared";
+import { touchBoard, okResponse, fullNodeSchema, fullEdgeSchema, type BoardPayload, logActivity, recordOps, trashOut, activityOut, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
 import { idSchema, optionalIdSchema, labelSchema } from "../validation";
 
 export const opsActions = {
@@ -53,27 +54,30 @@ export const opsActions = {
         payload = z
           .object({
             name: z.string().max(60).optional(),
-            nodes: z.array(fullNodeSchema).max(500),
-            edges: z.array(fullEdgeSchema).max(1000),
+            nodes: z.array(fullNodeSchema).max(MAX_BOARD_NODES),
+            edges: z.array(fullEdgeSchema).max(MAX_BOARD_EDGES),
           })
           .parse(parsed);
       } catch {
         throw new Error("这一项的数据损坏，无法恢复。");
       }
+      // Atomic restore (v1.5.5): board (if recreated) + reattached
+      // versions/history/bookmarks + cards + edges + trash removal
+      // land as one batch with pre-assigned ids — a failure midway
+      // used to leave a half-restored project and a consumed trash
+      // entry, or duplicates on retry.
+      const statements: BatchItem<"sqlite">[] = [];
       let targetBoardId: number;
       if (item.kind === "board") {
-        const [board] = await db
-          .insert(schema.boards)
-          .values({
+        targetBoardId = await nextBoardId(ctx);
+        statements.push(
+          db.insert(schema.boards).values({
+            id: targetBoardId,
             name: (payload.name || item.title || "恢复的项目").slice(0, 60),
-          })
-          .returning();
-        if (!board) throw new Error("恢复失败，请再试一次。");
-        targetBoardId = board.id;
+          }),
+        );
         if (item.boardId != null) {
-          // Reattach the versions / generation history / bookmarks that
-          // were kept with the deleted board.
-          await db.batch([
+          statements.push(
             db
               .update(schema.snapshots)
               .set({ boardId: targetBoardId })
@@ -86,7 +90,7 @@ export const opsActions = {
               .update(schema.viewBookmarks)
               .set({ boardId: targetBoardId })
               .where(eq(schema.viewBookmarks.boardId, item.boardId)),
-          ]);
+          );
         }
       } else {
         const existing =
@@ -100,14 +104,13 @@ export const opsActions = {
         if (existing[0]) {
           targetBoardId = existing[0].id;
         } else {
-          const [board] = await db
-            .insert(schema.boards)
-            .values({
+          targetBoardId = await nextBoardId(ctx);
+          statements.push(
+            db.insert(schema.boards).values({
+              id: targetBoardId,
               name: `${item.boardName || "回收站"}（恢复）`.slice(0, 60),
-            })
-            .returning();
-          if (!board) throw new Error("恢复失败，请再试一次。");
-          targetBoardId = board.id;
+            }),
+          );
         }
       }
       const siblings = await db
@@ -116,12 +119,16 @@ export const opsActions = {
         .where(eq(schema.nodes.boardId, targetBoardId));
       const existingIds = new Set(siblings.map((n) => n.id));
       let zTop = siblings.reduce((m, n) => Math.max(m, n.z), 0);
+      let nodeId = await nextNodeId(ctx);
+      let edgeId = await nextEdgeId(ctx);
       const idMap = new Map<number, number>();
       for (const n of payload.nodes) {
         zTop += 1;
-        const [row] = await db
-          .insert(schema.nodes)
-          .values({
+        const id = nodeId++;
+        idMap.set(n.id, id);
+        statements.push(
+          db.insert(schema.nodes).values({
+            id,
             boardId: targetBoardId,
             kind: n.kind,
             title: n.title,
@@ -134,9 +141,8 @@ export const opsActions = {
             data: JSON.stringify(n.data),
             imageBlobKey: n.imageBlobKey,
             thumbBlobKey: n.thumbBlobKey ?? null,
-          })
-          .returning();
-        if (row) idMap.set(n.id, row.id);
+          }),
+        );
       }
       const seen = new Set<string>();
       for (const e of payload.edges) {
@@ -149,16 +155,21 @@ export const opsActions = {
         const key = `${Math.min(fromId, toId)}-${Math.max(fromId, toId)}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        await db.insert(schema.edges).values({
-          boardId: targetBoardId,
-          fromId,
-          toId,
-          label: e.label ?? "",
-        });
+        statements.push(
+          db.insert(schema.edges).values({
+            id: edgeId++,
+            boardId: targetBoardId,
+            fromId,
+            toId,
+            label: e.label ?? "",
+          }),
+        );
       }
-      await db
-        .delete(schema.trashItems)
-        .where(eq(schema.trashItems.id, item.id));
+      statements.push(
+        db.delete(schema.trashItems).where(eq(schema.trashItems.id, item.id)),
+      );
+      const [first, ...rest] = statements;
+      if (first) await db.batch([first, ...rest]);
       await touchBoard(ctx, targetBoardId);
       await logActivity(
         ctx,

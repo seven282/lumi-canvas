@@ -168,9 +168,13 @@ export function useWorkspaceData(props: {
     retry: 0,
   });
   const [syncDismissedAt, setSyncDismissedAt] = useState("");
-  const localNewestMs = (boardQuery.data?.nodes ?? []).reduce(
-    (m, n) => Math.max(m, Date.parse(n.updatedAt) || 0),
-    0,
+  const localNewestMs = useMemo(
+    () =>
+      (boardQuery.data?.nodes ?? []).reduce(
+        (m, n) => Math.max(m, Date.parse(n.updatedAt) || 0),
+        0,
+      ),
+    [boardQuery.data],
   );
   const serverNewestMs = syncQuery.data ? Date.parse(syncQuery.data.updatedAt) || 0 : 0;
   const syncConflict =
@@ -224,29 +228,41 @@ export function useWorkspaceData(props: {
     () => effectiveBoardData?.nodes ?? [],
     [effectiveBoardData],
   );
-  const edges: CanvasEdge[] = (effectiveBoardData?.edges ?? []).filter(
-    (e) =>
-      !pendingDeleteEdgeIds.has(e.id) &&
-      !pendingDeleteIds.has(e.fromId) &&
-      !pendingDeleteIds.has(e.toId),
+  const edges: CanvasEdge[] = useMemo(
+    () =>
+      (effectiveBoardData?.edges ?? []).filter(
+        (e) =>
+          !pendingDeleteEdgeIds.has(e.id) &&
+          !pendingDeleteIds.has(e.fromId) &&
+          !pendingDeleteIds.has(e.toId),
+      ),
+    [effectiveBoardData, pendingDeleteEdgeIds, pendingDeleteIds],
   );
 
   // Keep the offline cache fresh whenever real data lands.
+  // Debounced (v1.5.4): serializing the whole board into
+  // localStorage on every data change janked big boards; the cache
+  // only needs the settled state.
   useEffect(() => {
     if (!workspace.data || !boardQuery.data || activeBoardId == null) return;
-    try {
-      window.localStorage.setItem(
-        "canvas-offline-cache",
-        JSON.stringify({
-          boards: workspace.data.boards,
-          boardId: activeBoardId,
-          boardData: boardQuery.data,
-          savedAt: Date.now(),
-        }),
-      );
-    } catch {
-      /* quota: cache is best-effort */
-    }
+    const boardsSnapshot = workspace.data.boards;
+    const boardSnapshot = boardQuery.data;
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(
+          "canvas-offline-cache",
+          JSON.stringify({
+            boards: boardsSnapshot,
+            boardId: activeBoardId,
+            boardData: boardSnapshot,
+            savedAt: Date.now(),
+          }),
+        );
+      } catch {
+        /* quota: cache is best-effort */
+      }
+    }, 800);
+    return () => window.clearTimeout(timer);
   }, [workspace.data, boardQuery.data, activeBoardId]);
 
   // Back online: refresh everything so cache mode lifts itself.
@@ -314,6 +330,11 @@ export function useWorkspaceData(props: {
         : null;
     });
   }, [selectedId, selectedIds.length]);
+  // One right-side panel at a time (v1.5.6): opening the AI chat
+  // closes 属性/生成 instead of stacking two panels over the canvas.
+  useEffect(() => {
+    if (showAiChat) setOpenPanel((panel) => (panel ? null : panel));
+  }, [showAiChat]);
   const bannerPresence = usePresence(connectFromId != null);
   const lastSelectedRef = useRef<CanvasNode | null>(null);
   if (selected) lastSelectedRef.current = selected;
@@ -326,6 +347,7 @@ export function useWorkspaceData(props: {
 
   // Prune drag overrides once the server copy matches them.
   useEffect(() => {
+    const serverById = new Map(serverNodes.map((n) => [n.id, n]));
     setOverrides((prev) => {
       const ids = Object.keys(prev);
       if (ids.length === 0) return prev;
@@ -334,7 +356,7 @@ export function useWorkspaceData(props: {
       for (const idStr of ids) {
         const id = Number(idStr);
         const o = prev[id];
-        const s = serverNodes.find((n) => n.id === id);
+        const s = serverById.get(id);
         if (!o || !s || (s.x === o.x && s.y === o.y && s.w === o.w && s.h === o.h)) {
           delete next[id];
           changed = true;

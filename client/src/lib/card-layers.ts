@@ -177,7 +177,27 @@ export function newOverlayLayer(type: "text" | "shape", count: number): OverlayL
   };
 }
 
+
+/** Parse caches (v1.5.4): cardLayersOf runs for every visible card
+ *  on every render (drag frames included) and used to JSON.parse
+ *  layers/layerState/layerOrder each time. Keyed by the raw stored
+ *  strings, bounded, cleared wholesale when full. Returned arrays /
+ *  objects are shared — callers must not mutate them. */
+const parseCache = new Map<string, unknown>();
+function cachedParse<T>(key: string, compute: () => T): T {
+  const hit = parseCache.get(key);
+  if (hit !== undefined) return hit as T;
+  const value = compute();
+  if (parseCache.size >= 512) parseCache.clear();
+  parseCache.set(key, value);
+  return value;
+}
+
 export function parseOverlayLayers(data: Record<string, string>): OverlayLayer[] {
+  return cachedParse(`ov:${data.layers ?? ""}`, () => parseOverlayLayersRaw(data));
+}
+
+function parseOverlayLayersRaw(data: Record<string, string>): OverlayLayer[] {
   try {
     const parsed: unknown = JSON.parse(data.layers ?? "[]");
     if (!Array.isArray(parsed)) return [];
@@ -268,6 +288,10 @@ export function serializeOverlayLayers(layers: OverlayLayer[]): string {
 }
 
 export function parseLayerState(data: Record<string, string>): Record<string, BuiltinLayerState> {
+  return cachedParse(`ls:${data.layerState ?? ""}`, () => parseLayerStateRaw(data));
+}
+
+function parseLayerStateRaw(data: Record<string, string>): Record<string, BuiltinLayerState> {
   try {
     const parsed: unknown = JSON.parse(data.layerState ?? "{}");
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
@@ -318,6 +342,11 @@ export function builtinLayersOf(node: LayerNodeInput): { id: string; type: CardL
 
 /** All layers of one card, bottom-first, in the user's stacking order. */
 export function cardLayersOf(node: LayerNodeInput): CardLayer[] {
+  const key = `cl:${node.kind}:${hasCardImage(node) ? 1 : 0}:${node.data.layers ?? ""}\u0000${node.data.layerState ?? ""}\u0000${node.data.layerOrder ?? ""}`;
+  return cachedParse(key, () => cardLayersOfRaw(node));
+}
+
+function cardLayersOfRaw(node: LayerNodeInput): CardLayer[] {
   const state = parseLayerState(node.data);
   const overlays = parseOverlayLayers(node.data);
   const builtins = builtinLayersOf(node);

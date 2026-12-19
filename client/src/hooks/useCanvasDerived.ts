@@ -7,7 +7,7 @@ import { preloadDecoded } from "../lib/image-cache";
 import { edgeDisplayLabel, isHidden } from "../lib/node-utils";
 import { routeEdge } from "../lib/edge-routing";
 import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../lib/types";
-import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useCanvasDerived(props: {
   activeBoardId: number | null;
@@ -41,16 +41,21 @@ export function useCanvasDerived(props: {
     pointerWorld, readOnly, selectedEdgeId, selectedIds, setEdgeInsertId, setEdgeLabelDraft,
     setSelectedEdgeId, setSelectedId, showNotice, smoothMode, toggleSmoothMode, viewport,
   } = props;
+  // Obstacles for edge routing, computed once per node set (v1.5.4):
+  // edgePath used to filter ALL nodes for EVERY edge on EVERY render
+  // (O(E x N) allocations per drag frame). routeEdge's corridor test
+  // already excludes the two endpoints, so one shared list is exact.
+  const edgeObstacles = useMemo(
+    () => nodes.filter((n) => !isHidden(n)),
+    [nodes],
+  );
   const edgePath = (edge: CanvasEdge) => {
     const a = nodeById.get(edge.fromId);
     const b = nodeById.get(edge.toId);
     if (!a || !b) return null;
     // 连线自动避让： detour around cards sitting between the ends
     // so the line and its label stay in empty canvas.
-    const obstacles = nodes.filter(
-      (n) => n.id !== a.id && n.id !== b.id && !isHidden(n),
-    );
-    const routed = routeEdge(a, b, obstacles);
+    const routed = routeEdge(a, b, edgeObstacles);
     return {
       d: routed.d,
       midX: routed.midX,
@@ -189,8 +194,11 @@ export function useCanvasDerived(props: {
     setEdgeInsertId(null);
     const meta = KIND_META[kind];
     try {
-      const { node: created } = await api.createNode({
+      // One atomic server action (v1.5.5): create + delete old edge
+      // + two new edges land together, never a dangling half-insert.
+      const { node: created } = await api.insertNodeOnEdge({
         boardId: activeBoardId,
+        edgeId: edge.id,
         kind,
         title: meta.defaultTitle,
         x: Math.round(g.midX - meta.w / 2),
@@ -199,19 +207,6 @@ export function useCanvasDerived(props: {
         h: meta.h,
         color: meta.color,
         data: { ...(meta.defaultData ?? {}) },
-      });
-      await api.deleteEdge({ id: edge.id });
-      await api.createEdge({
-        boardId: activeBoardId,
-        fromId: edge.fromId,
-        toId: created.id,
-        label: edge.label ?? "",
-      });
-      await api.createEdge({
-        boardId: activeBoardId,
-        fromId: created.id,
-        toId: edge.toId,
-        label: "",
       });
       setSelectedId(created.id);
       setSelectedEdgeId(null);

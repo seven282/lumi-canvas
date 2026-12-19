@@ -50,19 +50,54 @@ export interface ExportScope {
 }
 
 /** History comparison key: ignores z-order and timestamps so a plain
- * click (bring-to-front) doesn't become an undo step. */
+ * click (bring-to-front) doesn't become an undo step.
+ * v1.5.4: incremental FNV-1a hash instead of JSON.stringify-ing the
+ * whole board (every card's full data) on every observed change —
+ * that serialization was the big-board jank root. Two independent
+ * 32-bit lanes + counts make an accidental collision negligible;
+ * field set is unchanged from the serialized version. */
 export function boardStateKey(state: BoardStateSnapshot): string {
-  return JSON.stringify({
-    nodes: [...state.nodes]
-      .sort((a, b) => a.id - b.id)
-      .map((n) => [
-        n.id, n.kind, n.title, n.x, n.y, n.w, n.h, n.color, n.data,
-        n.imageBlobKey,
-      ]),
-    edges: [...state.edges]
-      .sort((a, b) => a.id - b.id)
-      .map((e) => [e.id, e.fromId, e.toId, e.label ?? ""]),
-  });
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  const mix = (str: string) => {
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 = Math.imul(h2 ^ c, 0x85ebca6b);
+      h2 ^= h2 >>> 13;
+    }
+    h1 ^= 0x2c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= 0x2c;
+    h2 = Math.imul(h2, 0x85ebca6b);
+  };
+  const nodes = [...state.nodes].sort((a, b) => a.id - b.id);
+  for (const n of nodes) {
+    mix(String(n.id));
+    mix(n.kind);
+    mix(n.title);
+    mix(String(n.x));
+    mix(String(n.y));
+    mix(String(n.w));
+    mix(String(n.h));
+    mix(n.color);
+    mix(n.imageBlobKey ?? "");
+    const keys = Object.keys(n.data).sort();
+    mix(String(keys.length));
+    for (const k of keys) {
+      mix(k);
+      mix(n.data[k] ?? "");
+    }
+  }
+  const edges = [...state.edges].sort((a, b) => a.id - b.id);
+  for (const e of edges) {
+    mix(String(e.id));
+    mix(String(e.fromId));
+    mix(String(e.toId));
+    mix(e.label ?? "");
+  }
+  return `${nodes.length}:${edges.length}:${(h1 >>> 0).toString(16)}:${(h2 >>> 0).toString(16)}`;
 }
 
 export function nodeToFull(n: CanvasNode) {

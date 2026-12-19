@@ -283,6 +283,9 @@ export function GlobalSearch(props: {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
+              // IME composition: Enter/arrows belong to the candidate
+              // window, not to search navigation (v1.5.5).
+              if (e.nativeEvent.isComposing) return;
               if (e.key === "ArrowDown") {
                 e.preventDefault();
                 setActive((a) => Math.min(a + 1, flat.length - 1));

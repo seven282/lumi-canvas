@@ -51,7 +51,7 @@ describe("action registry smoke", () => {
       expect(responses).toBe(actions);
       total += actions;
     }
-    expect(total).toBe(65); // +aiRenameCards v1.4.6
+    expect(total).toBe(66); // +aiRenameCards v1.4.6
   });
 
   test("entry merges all domains; API docs list every action", () => {

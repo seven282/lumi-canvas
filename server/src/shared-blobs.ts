@@ -1,0 +1,121 @@
+// Blob reference safety + explicit-id reservation (v1.5.3/1.5.5),
+// split from shared.ts for the file-size gate.
+import type { Ctx } from "@hatch/space-sdk";
+import { desc, eq, like, or } from "drizzle-orm";
+import * as schema from "./schema";
+
+/** Whole-board payload caps (undo / snapshot / trash / import /
+ *  clone). Raised from 500/1000 in v1.5.3: a board that grew past
+ *  500 cards could no longer undo, restore a snapshot or leave the
+ *  recycle bin — the payload parse failed and read as "损坏". */
+export const MAX_BOARD_NODES = 2000;
+export const MAX_BOARD_EDGES = 4000;
+
+/**
+ * Is this blob still referenced anywhere — a live card, a saved
+ * template, a generation, a version snapshot payload or a recycle
+ * bin payload? Blob deletion must go through this check (v1.5.3):
+ * before, replacing a card image only checked live cards, so it
+ * deleted pictures that templates/snapshots/trash still pointed
+ * at, and purging the trash deleted snapshot pictures.
+ */
+export async function isBlobReferenced(
+  ctx: Ctx,
+  key: string,
+): Promise<boolean> {
+  const db = ctx.db<typeof schema>();
+  const [inNodes] = await db
+    .select({ id: schema.nodes.id })
+    .from(schema.nodes)
+    .where(
+      or(eq(schema.nodes.imageBlobKey, key), eq(schema.nodes.thumbBlobKey, key)),
+    )
+    .limit(1);
+  if (inNodes) return true;
+  const [inTemplates] = await db
+    .select({ id: schema.cardTemplates.id })
+    .from(schema.cardTemplates)
+    .where(
+      or(
+        eq(schema.cardTemplates.imageBlobKey, key),
+        eq(schema.cardTemplates.thumbBlobKey, key),
+      ),
+    )
+    .limit(1);
+  if (inTemplates) return true;
+  const [inGenerations] = await db
+    .select({ id: schema.generations.id })
+    .from(schema.generations)
+    .where(eq(schema.generations.imageBlobKey, key))
+    .limit(1);
+  if (inGenerations) return true;
+  // Payload / data JSON references: snapshot & trash payloads carry
+  // blob keys, and subject cards keep aux-image keys inside data.
+  // LIKE with the literal key (keys are [a-z0-9/._-]; a stray "_"
+  // wildcard can only over-keep a blob, never delete a live one).
+  const needle = `%${key}%`;
+  const [inSnapshot] = await db
+    .select({ id: schema.snapshots.id })
+    .from(schema.snapshots)
+    .where(like(schema.snapshots.payload, needle))
+    .limit(1);
+  if (inSnapshot) return true;
+  const [inTrash] = await db
+    .select({ id: schema.trashItems.id })
+    .from(schema.trashItems)
+    .where(like(schema.trashItems.payload, needle))
+    .limit(1);
+  if (inTrash) return true;
+  const [inData] = await db
+    .select({ id: schema.nodes.id })
+    .from(schema.nodes)
+    .where(like(schema.nodes.data, needle))
+    .limit(1);
+  if (inData) return true;
+  return false;
+}
+
+/** Delete a blob only when nothing references it any more. Callers
+ *  update/remove their own row first, then call this. */
+export async function deleteBlobIfUnreferenced(
+  ctx: Ctx,
+  key: string | null | undefined,
+): Promise<void> {
+  if (!key) return;
+  if (await isBlobReferenced(ctx, key)) return;
+  await ctx.blobs.delete(key).catch(() => undefined);
+}
+
+/** Next free explicit id for a table, so multi-row writes (import /
+ *  clone / trash restore) can pre-assign ids and land as ONE atomic
+ *  batch instead of sequential inserts that leave a half-written
+ *  board behind on failure (v1.5.5). Single-user app: a concurrent
+ *  insert racing the reservation fails the whole batch cleanly. */
+export async function nextBoardId(ctx: Ctx): Promise<number> {
+  const [row] = await ctx
+    .db<typeof schema>()
+    .select({ id: schema.boards.id })
+    .from(schema.boards)
+    .orderBy(desc(schema.boards.id))
+    .limit(1);
+  return (row?.id ?? 0) + 1;
+}
+export async function nextNodeId(ctx: Ctx): Promise<number> {
+  const [row] = await ctx
+    .db<typeof schema>()
+    .select({ id: schema.nodes.id })
+    .from(schema.nodes)
+    .orderBy(desc(schema.nodes.id))
+    .limit(1);
+  return (row?.id ?? 0) + 1;
+}
+export async function nextEdgeId(ctx: Ctx): Promise<number> {
+  const [row] = await ctx
+    .db<typeof schema>()
+    .select({ id: schema.edges.id })
+    .from(schema.edges)
+    .orderBy(desc(schema.edges.id))
+    .limit(1);
+  return (row?.id ?? 0) + 1;
+}
+

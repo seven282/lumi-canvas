@@ -2,9 +2,10 @@
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
 import { asc, desc, eq } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { coordSchema, dataInSchema, zOrderSchema } from "../core";
-import { kindSchema, nodeOut, boardOut, nodeToOut, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity } from "../shared";
+import { kindSchema, nodeOut, boardOut, nodeToOut, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
 import { idSchema, boardNameSchema, optionalBoardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
 
 export const boardActions = {
@@ -137,8 +138,8 @@ export const boardActions = {
       "把画布恢复成一份完整状态（撤销/重做用，保留卡片 id 与图片）。",
     request: z.object({
       boardId: idSchema,
-      nodes: z.array(fullNodeSchema).max(500),
-      edges: z.array(fullEdgeSchema).max(1000),
+      nodes: z.array(fullNodeSchema).max(MAX_BOARD_NODES),
+      edges: z.array(fullEdgeSchema).max(MAX_BOARD_EDGES),
     }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
@@ -195,8 +196,8 @@ export const boardActions = {
         const parsed: unknown = JSON.parse(snap.payload);
         payload = z
           .object({
-            nodes: z.array(fullNodeSchema).max(500),
-            edges: z.array(fullEdgeSchema).max(1000),
+            nodes: z.array(fullNodeSchema).max(MAX_BOARD_NODES),
+            edges: z.array(fullEdgeSchema).max(MAX_BOARD_EDGES),
           })
           .parse(parsed);
       } catch {
@@ -263,8 +264,8 @@ export const boardActions = {
         const parsed: unknown = JSON.parse(snap.payload);
         payload = z
           .object({
-            nodes: z.array(fullNodeSchema).max(500),
-            edges: z.array(fullEdgeSchema).max(1000),
+            nodes: z.array(fullNodeSchema).max(MAX_BOARD_NODES),
+            edges: z.array(fullEdgeSchema).max(MAX_BOARD_EDGES),
           })
           .parse(parsed);
       } catch {
@@ -324,7 +325,7 @@ export const boardActions = {
             data: dataInSchema,
           }),
         )
-        .max(500),
+        .max(MAX_BOARD_NODES),
       edges: z
         .array(
           z.object({
@@ -333,22 +334,28 @@ export const boardActions = {
             label: z.string().max(60).default(""),
           }),
         )
-        .max(1000),
+        .max(MAX_BOARD_EDGES),
     }),
     response: z.object({ id: z.number(), nodeCount: z.number() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
-      const [board] = await db
-        .insert(schema.boards)
-        .values({ name: args.name })
-        .returning();
-      if (!board) throw new Error("导入失败，请再试一次。");
+      // Atomic import (v1.5.5): pre-assign ids and land board +
+      // cards + edges as one batch — a failure midway used to leave
+      // a half-imported project behind.
+      const boardId = await nextBoardId(ctx);
+      let nodeId = await nextNodeId(ctx);
+      let edgeId = await nextEdgeId(ctx);
       const idMap = new Map<number, number>();
+      const statements: BatchItem<"sqlite">[] = [
+        db.insert(schema.boards).values({ id: boardId, name: args.name }),
+      ];
       for (const n of args.nodes) {
-        const [row] = await db
-          .insert(schema.nodes)
-          .values({
-            boardId: board.id,
+        const id = nodeId++;
+        idMap.set(n.id, id);
+        statements.push(
+          db.insert(schema.nodes).values({
+            id,
+            boardId,
             kind: n.kind,
             title: n.title,
             x: n.x,
@@ -358,9 +365,8 @@ export const boardActions = {
             z: n.z,
             color: n.color,
             data: JSON.stringify(n.data),
-          })
-          .returning();
-        if (row) idMap.set(n.id, row.id);
+          }),
+        );
       }
       const seen = new Set<string>();
       for (const e of args.edges) {
@@ -370,21 +376,26 @@ export const boardActions = {
         const key = `${Math.min(fromId, toId)}-${Math.max(fromId, toId)}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        await db.insert(schema.edges).values({
-          boardId: board.id,
-          fromId,
-          toId,
-          label: e.label ?? "",
-        });
+        statements.push(
+          db.insert(schema.edges).values({
+            id: edgeId++,
+            boardId,
+            fromId,
+            toId,
+            label: e.label ?? "",
+          }),
+        );
       }
+      const [first, ...rest] = statements;
+      if (first) await db.batch([first, ...rest]);
       await logActivity(
         ctx,
-        board.id,
+        boardId,
         "导入项目",
         `「${args.name}」（${idMap.size} 张卡）`,
       );
       ctx.invalidateQueries();
-      return { id: board.id, nodeCount: idMap.size };
+      return { id: boardId, nodeCount: idMap.size };
     },
   }),
 };

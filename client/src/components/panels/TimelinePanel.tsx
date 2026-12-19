@@ -71,7 +71,7 @@ export function TimelinePanel(props: {
       aria-label="时间线"
       className="glass-panel banner-in scroll-fade-y absolute inset-x-2 bottom-safe-offset-20 z-30 max-h-[64%] overflow-y-auto r-lg sm:inset-x-4 sm:bottom-[64px]"
     >
-      <div className="flex items-center gap-1.5 px-3 sm:gap-2 sm:px-3.5 pt-2.5">
+      <div className="flex flex-wrap items-center gap-1.5 px-3 sm:gap-2 sm:px-3.5 pt-2.5">
         <Film size={15} className="shrink-0 text-[var(--accent)]" />
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
           时间线
@@ -87,7 +87,7 @@ export function TimelinePanel(props: {
               type="button"
               aria-label="导出字幕 SRT"
               onClick={props.onExportSrt}
-              className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium sm:flex"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium"
             >
               字幕 SRT
             </button>
@@ -95,7 +95,7 @@ export function TimelinePanel(props: {
               type="button"
               aria-label="导出带样式字幕 ASS"
               onClick={props.onExportAss}
-              className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium sm:flex"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium"
             >
               字幕 ASS
             </button>
@@ -103,7 +103,7 @@ export function TimelinePanel(props: {
               type="button"
               aria-label="导出剪辑清单"
               onClick={props.onExportEditList}
-              className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium sm:flex"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium"
             >
               剪辑清单
             </button>

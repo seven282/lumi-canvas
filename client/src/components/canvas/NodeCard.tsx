@@ -82,6 +82,10 @@ export interface NodeCardProps {
   onGenerate: () => void;
   editingText: boolean;
   onCommitText: (text: string) => void;
+  /** Esc while inline-editing: discard the draft, keep the original. */
+  onCancelText: () => void;
+  /** Keyboard focus + Enter/Space on the card (v1.5.7 a11y). */
+  onSelectCard: (openInspector: boolean) => void;
   onTextStyle: (patch: Partial<TextStyle>) => void;
   onDoubleClick: (e: React.MouseEvent<HTMLDivElement>) => void;
   onContextMenu: (e: React.MouseEvent<HTMLDivElement>) => void;
@@ -340,11 +344,22 @@ export function NodeCard(props: NodeCardProps) {
       <div
         role="button"
         aria-label={`${meta.label}卡片：${node.title || "未命名"}`}
+        aria-pressed={props.selected}
         tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "Enter") {
+            e.preventDefault();
+            props.onSelectCard(true);
+          } else if (e.key === " ") {
+            e.preventDefault();
+            props.onSelectCard(false);
+          }
+        }}
         onPointerDown={props.onPointerDown}
         onDoubleClick={props.onDoubleClick}
         onContextMenu={props.onContextMenu}
-        className={`node-card ${props.dragging ? "node-card--dragging" : ""} ${props.highlighted ? "node-highlight" : ""} absolute inset-0 flex cursor-grab flex-col text-left active:cursor-grabbing ${isShape ? "overflow-visible" : "overflow-hidden"} ${isFrame ? "r-lg" : isText || isShape ? "rounded-xl" : "rounded-2xl border"}`}
+        className={`node-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--selection)] ${props.dragging ? "node-card--dragging" : ""} ${props.highlighted ? "node-highlight" : ""} absolute inset-0 flex cursor-grab flex-col text-left active:cursor-grabbing ${isShape ? "overflow-visible" : "overflow-hidden"} ${isFrame ? "r-lg" : isText || isShape ? "rounded-xl" : "rounded-2xl border"}`}
         style={{
           transform: rotationOf(node) ? `rotate(${rotationOf(node)}deg)` : undefined,
           // Background colour and border are their own layers
