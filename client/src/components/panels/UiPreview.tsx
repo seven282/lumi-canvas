@@ -2,7 +2,7 @@
 // how one design element and a whole frame preview paint, shared
 // by the canvas card, the editor stage and the prototype player.
 import { type CSSProperties } from "react";
-import { Bell, Calendar, Check, ChevronDown, CirclePlay, Folder, Grid2x2, Heart, Home, Inbox, LayoutDashboard, Activity, ChevronRight, Clock, MessageSquare, Moon, Plus, Search, Settings, Shield, Star, TrendingUp, User, Zap } from "lucide-react";
+import { Bell, Calendar, Camera, Check, ChevronDown, CirclePlay, Clock, Download, File, Folder, Grid2x2, Heart, Home, Image as ImageIcon, Inbox, LayoutDashboard, Activity, ChevronRight, MapPin, MessageSquare, Moon, Music, Play, Plus, Search, Settings, Share2, Shield, ShoppingBag, Star, TrendingUp, User, Video, Zap } from "lucide-react";
 import { resolveColor, type UiDesign, type UiElement } from "../../lib/ui-design";
 
 const ICONS: Record<string, typeof Star> = {
@@ -11,6 +11,9 @@ const ICONS: Record<string, typeof Star> = {
   calendar: Calendar, folder: Folder, message: MessageSquare, shield: Shield,
   zap: Zap, grid: Grid2x2, inbox: Inbox, layout: LayoutDashboard,
   moon: Moon, activity: Activity, clock: Clock, chevron: ChevronRight,
+  share: Share2, download: Download, camera: Camera, image: ImageIcon,
+  video: Video, music: Music, play: Play, file: File,
+  "map-pin": MapPin, "shopping-bag": ShoppingBag,
 };
 
 export function UiElementView(props: { design: UiDesign; element: UiElement }) {
