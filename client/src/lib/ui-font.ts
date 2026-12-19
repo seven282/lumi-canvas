@@ -3,9 +3,9 @@
 // module stays under its size ratchet; critiqueDesign folds these
 // findings in, the editor renders the preview.
 import {
-  THEME_PRESETS,
-  type UiDesign,
-  type UiElement,
+THEME_PRESETS,
+type UiDesign,
+type UiElement,
 } from "./ui-design";
 
 /** One font-hierarchy problem （字体层级检查， v1.2.3): the screen

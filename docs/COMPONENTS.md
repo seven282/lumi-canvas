@@ -261,3 +261,21 @@ hooks 不再内联重复声明同一形状。
   `lib/watermark.ts`（水印几何/绘制）、
   `lib/ui-checklist.ts`（走查清单）、
   `lib/music-suggest.ts`（配乐建议/分镜包清单）。
+
+## 面板再拆与样式分层（v1.2.7）
+
+- 快捷键面板从 `chrome/TailOverlays.tsx` 拆
+  `chrome/ShortcutPanel.tsx`（改绑 + 网格密度）；水印与
+  格式选择从 `panels/PngExportDialog.tsx` 拆
+  `panels/PngExportExtras.tsx`；UI 导出页签拆
+  `panels/UiExportTab.tsx`；生成强度滑杆独立
+  `panels/GenerateStrength.tsx`。新模块全部进 lint 棘轮。
+- 新纯逻辑归档：`lib/shortcuts.ts`（改绑/网格密度）、
+  `lib/gen-strength.ts`（参考权重/风格强度提示词）、
+  `lib/image-format.ts`（PNG/JPEG/WebP 编码）、
+  `lib/shot-numbering.ts`（编号规则）、
+  `lib/ui-grid.ts`（栅格几何/吸附）、
+  `lib/ui-docs.ts`（组件文档生成）。
+- 样式分层进护栏：`scripts/check-tokens.mjs` 校验
+  index.css 导入顺序、tokens.css 无类选择器、base.css
+  无 keyframes、motion.css 只动画合成器属性。

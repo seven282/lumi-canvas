@@ -111,6 +111,9 @@ export interface AssCue {
   end: number;
   text: string;
   speaker?: string;
+  /** English translation （字幕翻译预留 v1.2.7): exported as the
+   *  second line under the Chinese when present. */
+  translation?: string;
 }
 
 function assTime(sec: number): string {
@@ -140,8 +143,9 @@ export function buildAss(cues: AssCue[], style: SubtitleStyle): string {
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ...cues.map((cue) => {
       const text = cue.text.replace(/\r?\n/g, "\\N");
+      const translation = (cue.translation ?? "").trim().replace(/\r?\n/g, "\\N");
       const speaker = cue.speaker ? `${cue.speaker}：` : "";
-      return `Dialogue: 0,${assTime(cue.start)},${assTime(cue.end)},Default,,0,0,0,,${speaker}${text}`;
+      return `Dialogue: 0,${assTime(cue.start)},${assTime(cue.end)},Default,,0,0,0,,${speaker}${text}${translation ? `\\N${translation}` : ""}`;
     }),
     "",
   ];
@@ -163,11 +167,13 @@ export function subtitleCuesOf(
     const range = ranges[i];
     if (!text || !range) return [];
     const linkedVoice = shot.audios.find((a) => (a.data.speaker ?? "").trim());
+    const translation = (shot.data.dialogueEn ?? "").trim();
     return [{
       start: range.start,
       end: range.end,
       text,
       speaker: linkedVoice?.data.speaker?.trim(),
+      ...(translation ? { translation } : {}),
     }];
   });
 }
@@ -265,4 +271,17 @@ export function resamplePeaks(peaks: number[], bars: number): number[] {
     const peak = Math.max(...clean.slice(start, end));
     return Math.min(100, Math.max(8, Math.round(peak)));
   });
+}
+
+/** Translation coverage （字幕翻译预留）: how many dialogue shots
+ *  already carry an English line, for export notices. */
+export function translationCoverage(
+  shots: { data: Record<string, string> }[],
+): { translated: number; total: number } {
+  const withDialogue = shots.filter((s) => (s.data.dialogue ?? "").trim());
+  return {
+    translated: withDialogue.filter((s) => (s.data.dialogueEn ?? "").trim())
+      .length,
+    total: withDialogue.length,
+  };
 }

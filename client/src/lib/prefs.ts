@@ -3,19 +3,19 @@
 // a SecurityError — remembering is a nicety, never a render blocker.
 import { clamp, rememberedGap } from "./core";
 import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "./constants";
-export { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W };
 import { parsePromptHistory, pushPromptHistory } from "./prompt-history";
 import {
-  parseLockedGuides,
-  type LockedGuide,
+parseLockedGuides,
+type LockedGuide,
 } from "./canvas-groups";
 import {
-  normalizeSeed,
-  parseGenPresets,
-  removeGenPreset,
-  upsertGenPreset,
-  type GenPreset,
+normalizeSeed,
+parseGenPresets,
+removeGenPreset,
+upsertGenPreset,
+type GenPreset,
 } from "./generation-presets";
+export { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W };
 
 export function readSavedBoardId(): number | null {
   try {
@@ -193,6 +193,97 @@ export function writeLastSeed(seed: string): void {
   if (!normalized) return;
   try {
     window.localStorage.setItem(LAST_SEED_KEY, normalized);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Custom shortcuts + grid density + shot numbering + generation
+ *  strength (v1.2.7): per-device, parsed defensively in their
+ *  own lib modules. */
+import {
+gridDensityOf,
+parseShortcuts,
+type GridDensity,
+type ShortcutBindings,
+} from "./shortcuts";
+import {
+parseNumbering,
+type ShotNumberingRule,
+} from "./shot-numbering";
+import {
+normalizeGenStrength,
+parseGenStrength,
+type GenStrength,
+} from "./gen-strength";
+
+const SHORTCUTS_KEY = "canvas-shortcuts";
+const GRID_DENSITY_KEY = "canvas-grid-density";
+const NUMBERING_KEY = "canvas-shot-numbering";
+const GEN_STRENGTH_KEY = "canvas-gen-strength";
+
+export function readShortcuts(): ShortcutBindings {
+  try {
+    return parseShortcuts(window.localStorage.getItem(SHORTCUTS_KEY));
+  } catch {
+    return parseShortcuts(null);
+  }
+}
+
+export function writeShortcuts(bindings: ShortcutBindings): void {
+  try {
+    window.localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(bindings));
+  } catch {
+    /* storage unavailable; bindings just won't persist */
+  }
+}
+
+export function readGridDensity(): GridDensity {
+  try {
+    return gridDensityOf(window.localStorage.getItem(GRID_DENSITY_KEY));
+  } catch {
+    return "standard";
+  }
+}
+
+export function writeGridDensity(density: GridDensity): void {
+  try {
+    window.localStorage.setItem(GRID_DENSITY_KEY, density);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function readNumberingRule(): ShotNumberingRule {
+  try {
+    return parseNumbering(window.localStorage.getItem(NUMBERING_KEY));
+  } catch {
+    return parseNumbering(null);
+  }
+}
+
+export function writeNumberingRule(rule: ShotNumberingRule): void {
+  try {
+    window.localStorage.setItem(NUMBERING_KEY, JSON.stringify(rule));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function readGenStrength(): GenStrength {
+  try {
+    return parseGenStrength(window.localStorage.getItem(GEN_STRENGTH_KEY));
+  } catch {
+    return parseGenStrength(null);
+  }
+}
+
+export function writeGenStrength(strength: GenStrength): void {
+  try {
+    window.localStorage.setItem(
+      GEN_STRENGTH_KEY,
+      JSON.stringify(normalizeGenStrength(strength)),
+    );
   } catch {
     /* storage unavailable */
   }

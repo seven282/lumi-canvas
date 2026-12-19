@@ -13,6 +13,8 @@ export interface SearchIndexEntry {
   /** Canonical card kind for type:/类型: filters ("" when unknown). */
   kind: string;
   kindLabel: string;
+  /** Colour-mark key for color:/颜色: filters ("" when unknown). */
+  color: string;
   fields: string;
   snippetSource: string;
 }
@@ -23,6 +25,7 @@ export function buildSearchIndex(
     tags: string;
     kind?: string;
     kindLabel: string;
+    color?: string;
     fieldValues: string[];
   }[],
 ): SearchIndexEntry[] {
@@ -32,6 +35,7 @@ export function buildSearchIndex(
     tags: item.tags.toLowerCase(),
     kind: (item.kind ?? "").toLowerCase(),
     kindLabel: item.kindLabel.toLowerCase(),
+    color: (item.color ?? "").toLowerCase(),
     fields: item.fieldValues.join("\n").toLowerCase(),
     snippetSource: item.fieldValues.find((v) => v.trim()) ?? "",
   }));
@@ -56,7 +60,8 @@ export function splitSearchTerms(rawQuery: string): string[] {
  *  `type:shot` / `类型:镜头` filters by card kind (Chinese labels
  *  and aliases resolve; unknown types degrade to plain keywords,
  *  empty `type:` is ignored) and combines with the rest, e.g.
- *  `类型:镜头 #夜景 -"特写"`. This is the one parser shared by
+ *  `类型:镜头 #夜景 -"特写"`. `color:橙` / `颜色:玫红` filters
+ *  by colour mark the same way (v1.2.7). This is the one parser shared by
  *  global search (Ctrl+K), the card list and the asset library. */
 export interface ParsedSearchQuery {
   include: string[];
@@ -65,35 +70,48 @@ export interface ParsedSearchQuery {
   /** Canonical kinds from type:/类型: filters (v1.2.6). Multiple
    *  type tokens union: type:shot type:audio = either kind. */
   kinds: string[];
+  /** Colour keys from color:/颜色: filters, unioned like kinds. */
+  colors: string[];
 }
 
 /** type:/类型: value -> canonical card kind. Keys are the real kind
  *  ids plus their Chinese labels and common aliases （文本=文字卡）;
  *  anything else is not a kind and degrades to a plain keyword. */
 export const SEARCH_KIND_ALIASES: Record<string, string> = {
-  text: "text", "文字": "text", "文本": "text",
-  character: "character", "人物": "character", "角色": "character",
-  image: "image", "参考图": "image", "图片": "image", "图像": "image",
-  prompt: "prompt", "提示词": "prompt",
-  shot: "shot", "镜头": "shot", "分镜": "shot",
-  note: "note", "便签": "note", "笔记": "note",
-  ipadapter: "ipadapter", "ip-adapter": "ipadapter",
-  instantid: "instantid", "instant-id": "instantid",
-  comment: "comment", "批注": "comment", "评论": "comment",
-  shape: "shape", "图形": "shape", "形状": "shape",
-  audio: "audio", "音频": "audio", "声音": "audio",
-  subject: "subject", "主体": "subject",
-  ui: "ui", "ui设计": "ui", "界面": "ui",
-  lottie: "lottie", "动画": "lottie",
-  frame: "frame", "分组框": "frame", "分组": "frame",
+  text: "text", "文字": "text", "文本": "text", character: "character",
+  "人物": "character", "角色": "character", image: "image", "参考图": "image",
+  "图片": "image", "图像": "image", prompt: "prompt", "提示词": "prompt",
+  shot: "shot", "镜头": "shot", "分镜": "shot", note: "note", "便签": "note",
+  "笔记": "note", ipadapter: "ipadapter", "ip-adapter": "ipadapter",
+  instantid: "instantid", "instant-id": "instantid", comment: "comment",
+  "批注": "comment", "评论": "comment", shape: "shape", "图形": "shape",
+  "形状": "shape", audio: "audio", "音频": "audio", "声音": "audio",
+  subject: "subject", "主体": "subject", ui: "ui", "ui设计": "ui",
+  "界面": "ui", lottie: "lottie", "动画": "lottie", frame: "frame",
+  "分组框": "frame", "分组": "frame",
 };
 
 /** Resolve a type:/类型: value to a canonical kind, or null. */
 export function searchKindOf(value: string): string | null {
   return SEARCH_KIND_ALIASES[value.trim().toLowerCase()] ?? null;
 }
+/** color:/颜色: value -> colour-mark key (ids + Chinese labels). */
+export const SEARCH_COLOR_ALIASES: Record<string, string> = {
+  orange: "orange", "橙": "orange", "橙色": "orange", rose: "rose",
+  "玫红": "rose", "红": "rose", "红色": "rose", "粉": "rose", sand: "sand",
+  "沙金": "sand", "金": "sand", "黄": "sand", "黄色": "sand", lime: "lime",
+  "青柠": "lime", "绿": "lime", "绿色": "lime", teal: "teal", "青": "teal",
+  "青色": "teal", blue: "blue", "蓝": "blue", "蓝色": "blue",
+  indigo: "indigo", "靛": "indigo", "靛蓝": "indigo", violet: "violet",
+  "紫": "violet", "紫色": "violet",
+};
+
+/** Resolve a color:/颜色: value to a canonical colour key, or null. */
+export function searchColorOf(value: string): string | null {
+  return SEARCH_COLOR_ALIASES[value.trim().toLowerCase()] ?? null;
+}
 export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
-  const parsed: ParsedSearchQuery = { include: [], tags: [], exclude: [], kinds: [] };
+  const parsed: ParsedSearchQuery = { include: [], tags: [], exclude: [], kinds: [], colors: [] };
   const s = rawQuery.toLowerCase();
   const push = (prefix: string, term: string) => {
     const clean = term.replace(/\s+/g, " ").trim();
@@ -133,7 +151,16 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
     // `#` / `-` (no term attached) is ignored, as before.
     const token = s.slice(i, j).replace(/["“”]/g, "");
     const typeMatch = !prefix ? /^(?:type|类型)[:：](.*)$/.exec(token) : null;
-    if (typeMatch) {
+    const colorMatch = !prefix && !typeMatch ? /^(?:color|颜色)[:：](.*)$/.exec(token) : null;
+    if (colorMatch) {
+      const value = (colorMatch[1] ?? "").trim();
+      const color = value ? searchColorOf(value) : null;
+      if (color) {
+        if (!parsed.colors.includes(color)) parsed.colors.push(color);
+      } else if (value) {
+        push("", token);
+      }
+    } else if (typeMatch) {
       const value = (typeMatch[1] ?? "").trim();
       const kind = value ? searchKindOf(value) : null;
       if (kind) {
@@ -151,7 +178,7 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
   // Cap total terms so a pasted paragraph can't turn one keystroke
   // into hundreds of scans (same cap as splitSearchTerms).
   let budget = 8;
-  for (const bucket of [parsed.include, parsed.tags, parsed.exclude, parsed.kinds]) {
+  for (const bucket of [parsed.include, parsed.tags, parsed.exclude, parsed.kinds, parsed.colors]) {
     bucket.splice(Math.max(0, budget));
     budget -= bucket.length;
   }
@@ -169,13 +196,16 @@ export function matchesAllTerms(
   rawQuery: string,
   tagsText?: string,
   kind?: string,
+  color?: string,
 ): boolean {
-  const { include, tags, exclude, kinds } = parseSearchQuery(rawQuery);
-  if (include.length + tags.length + exclude.length + kinds.length === 0)
+  const { include, tags, exclude, kinds, colors } = parseSearchQuery(rawQuery);
+  if (include.length + tags.length + exclude.length + kinds.length + colors.length === 0)
     return true;
   // A type filter only matches items of that kind; items with no
   // kind (projects) never match a type-filtered query.
   if (kinds.length > 0 && (!kind || !kinds.includes(kind.toLowerCase())))
+    return false;
+  if (colors.length > 0 && (!color || !colors.includes(color.toLowerCase())))
     return false;
   const text = haystack.toLowerCase();
   const tagText = (tagsText ?? haystack).toLowerCase();
@@ -190,12 +220,13 @@ export function searchIndexQuery(
   rawQuery: string,
   limit = 12,
 ): { id: number; score: number; snippet: string }[] {
-  const { include: terms, tags, exclude, kinds } = parseSearchQuery(rawQuery);
-  if (terms.length + tags.length + exclude.length + kinds.length === 0)
+  const { include: terms, tags, exclude, kinds, colors } = parseSearchQuery(rawQuery);
+  if (terms.length + tags.length + exclude.length + kinds.length + colors.length === 0)
     return [];
   const hits: { id: number; score: number; snippet: string }[] = [];
   for (const entry of index) {
     if (kinds.length > 0 && !kinds.includes(entry.kind)) continue;
+    if (colors.length > 0 && !colors.includes(entry.color)) continue;
     // `#tag` terms must hit the tags field itself, not just any text;
     // `-term` drops the card if the term appears anywhere on it.
     if (!tags.every((term) => entry.tags.includes(term))) continue;

@@ -271,6 +271,7 @@ start: number;
 end: number;
 text: string;
 speaker?: string;
+translation?: string;
 }
 
 /** SRT sidecar timed to the storyboard: each shot's dialogue sits
@@ -280,7 +281,8 @@ const usable = cues.filter((c) => clean(c.text) && c.end > c.start);
 return usable
 .map((c, i) => {
 const line = c.speaker? `${c.speaker}：${clean(c.text)}`: clean(c.text);
-return `${i + 1}\n${srtStamp(c.start)} --> ${srtStamp(c.end)}\n${line}`;
+const translation = clean(c.translation ?? "");
+return `${i + 1}\n${srtStamp(c.start)} --> ${srtStamp(c.end)}\n${line}${translation? `\n${translation}`: ""}`;
 })
 .join("\n\n")
 .concat(usable.length? "\n": "");

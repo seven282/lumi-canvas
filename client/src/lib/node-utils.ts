@@ -122,6 +122,10 @@ export function sortedShots(nodes: CanvasNode[]): CanvasNode[] {
 }
 
 export function shotSeqLabel(node: CanvasNode, index: number): string {
+  // Numbering-rule label (v1.2.7, e.g. S01 / SC020) wins when the
+  // one-tap numbering wrote one; otherwise the padded number.
+  const label = (node.data.seqLabel ?? "").trim();
+  if (label) return label;
   const seq = Number(node.data.seq);
   const n = Number.isFinite(seq) && seq > 0 ? seq : index + 1;
   return String(n).padStart(2, "0");
