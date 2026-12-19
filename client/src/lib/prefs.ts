@@ -292,6 +292,8 @@ export function writeGenStrength(strength: GenStrength): void {
 /** Canvas background + prompt favourites + export naming
  *  (v1.2.8): per-device, parsed defensively in their lib modules. */
 import { canvasBgOf } from "./canvas-appearance";
+import { parseArchivedBoards } from "./board-archive";
+import { parseBackupReminderDays } from "./backup-reminder";
 import {
 parsePromptFavorites,
 togglePromptFavorite,
@@ -386,5 +388,63 @@ export function writeBoardCover(boardId: number | null, nodeId: number): void {
     window.localStorage.setItem(BOARD_COVER_KEY, JSON.stringify(map));
   } catch {
     /* storage unavailable; cover just won't persist */
+  }
+}
+
+/** Project archive （项目归档， v1.3.0): archived board ids, per device. */
+const ARCHIVED_BOARDS_KEY = "canvas-archived-boards";
+
+export function readArchivedBoards(): number[] {
+  try {
+    return parseArchivedBoards(window.localStorage.getItem(ARCHIVED_BOARDS_KEY));
+  } catch {
+    return [];
+  }
+}
+
+export function writeArchivedBoards(ids: number[]): void {
+  try {
+    window.localStorage.setItem(ARCHIVED_BOARDS_KEY, JSON.stringify(ids));
+  } catch {
+    /* storage unavailable; archive just won't persist */
+  }
+}
+
+/** Backup reminder （备份提醒， v1.3.0): interval days + snooze. */
+const BACKUP_REMINDER_KEY = "canvas-backup-reminder-days";
+const BACKUP_SNOOZE_KEY = "canvas-backup-reminder-snooze";
+
+export function readBackupReminderDays(): number {
+  try {
+    return parseBackupReminderDays(
+      window.localStorage.getItem(BACKUP_REMINDER_KEY),
+    );
+  } catch {
+    return parseBackupReminderDays(null);
+  }
+}
+
+export function writeBackupReminderDays(days: number): void {
+  try {
+    window.localStorage.setItem(BACKUP_REMINDER_KEY, String(days));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function readBackupSnoozeUntil(): number {
+  try {
+    const value = Number(window.localStorage.getItem(BACKUP_SNOOZE_KEY));
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function writeBackupSnoozeUntil(until: number): void {
+  try {
+    window.localStorage.setItem(BACKUP_SNOOZE_KEY, String(until));
+  } catch {
+    /* storage unavailable */
   }
 }
