@@ -6,6 +6,8 @@ import { KIND_META } from "../lib/kind-meta";
 import { isFavorite, isPinned, isHidden } from "../lib/node-utils";
 import { groupPatches, ungroupPatches } from "../lib/canvas-groups";
 import { batchStackPatches, type StackMode } from "../lib/canvas-appearance";
+import { CARD_STATUSES, type CardStatusKey } from "../lib/card-status";
+import { genSizeOf, genSizePatches } from "../lib/gen-size";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useMemo, useCallback, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -255,5 +257,37 @@ export function useSelectionActions(props: {
     [nodes, updateNode, showNotice],
   );
 
-  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection };
+  /** Card status marks （卡片状态标记， v1.2.9): one workflow state
+   *  for the whole selection; "" clears the mark. */
+  const setCardStatus = useCallback(
+    (targets: CanvasNode[], status: CardStatusKey | "") => {
+      if (targets.length === 0) return;
+      for (const n of targets) {
+        updateNode.mutate({ id: n.id, data: { ...n.data, status } });
+      }
+      const label = CARD_STATUSES.find((s) => s.key === status)?.label;
+      showNotice(
+        label
+          ? `已把 ${targets.length} 张卡标记为「${label}」，看卡片标题旁的徽标`
+          : `已清除 ${targets.length} 张卡的状态标记`,
+      );
+    },
+    [updateNode, showNotice],
+  );
+
+  /** Batch generation size （生成批量改尺寸， v1.2.9): aspect preset
+   *  for every selected card; the generate panel opens on it. */
+  const setGenSize = useCallback(
+    (targets: CanvasNode[], key: string) => {
+      const patches = genSizePatches(targets, key);
+      if (patches.length === 0) return;
+      for (const patch of patches) updateNode.mutate(patch);
+      showNotice(
+        `已把 ${patches.length} 张卡的生成尺寸设为 ${genSizeOf(key)?.label}，卡片比例已同步，生成面板会按这个方向出图`,
+      );
+    },
+    [updateNode, showNotice],
+  );
+
+  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize };
 }
