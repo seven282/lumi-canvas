@@ -1,0 +1,88 @@
+// Component engineering (v1.0.0): extracted verbatim from App.tsx
+// — see docs/COMPONENTS.md. Behaviour unchanged.
+import { sortedShots } from "../../lib/node-utils";
+import { type CanvasEdge, type CanvasNode, type Viewport } from "../../lib/types";
+import { Minimap } from "../panels/Minimap";
+import { TimelinePanel, TimelinePreview } from "../panels/TimelinePanel";
+import { type RefObject, type Dispatch, type SetStateAction } from "react";
+
+export function TimelineDock(props: {
+  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+  animateViewport: (target: Viewport, baseMs?: number) => void;
+  canvasRef: RefObject<HTMLDivElement | null>;
+  canvasSize: { w: number; h: number; };
+  edges: CanvasEdge[];
+  exportEditList: () => Promise<void>;
+  exportSubtitles: () => Promise<void>;
+  focusNode: (node: CanvasNode) => void;
+  moveShotInTimeline: (shot: CanvasNode, dir: 1 | -1) => void;
+  nodes: CanvasNode[];
+  readOnly: boolean;
+  reorderShots: (ordered: CanvasNode[]) => void;
+  selectedId: number | null;
+  selectedIds: number[];
+  setShowTimeline: Dispatch<SetStateAction<boolean>>;
+  setTimelinePreview: Dispatch<SetStateAction<boolean>>;
+  showMinimap: boolean;
+  showTimeline: boolean;
+  timelinePreview: boolean;
+  viewport: Viewport;
+}) {
+  const {
+    addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList,
+    exportSubtitles, focusNode, moveShotInTimeline, nodes, readOnly, reorderShots,
+    selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
+    timelinePreview, viewport,
+  } = props;
+  return (
+    <>
+        {showTimeline && (
+          <TimelinePanel
+            shots={sortedShots(nodes)}
+            nodes={nodes}
+            edges={edges}
+            selectedId={selectedId}
+            readOnly={readOnly}
+            onSelect={(shot) => focusNode(shot)}
+            onMove={(shot, dir) => moveShotInTimeline(shot, dir)}
+            onReorder={(ordered) => reorderShots(ordered)}
+            onPreview={() => setTimelinePreview(true)}
+            onExportSrt={() => void exportSubtitles()}
+            onExportEditList={() => void exportEditList()}
+            onAddShot={() => addNode("shot")}
+            onClose={() => setShowTimeline(false)}
+          />
+        )}
+        {timelinePreview && sortedShots(nodes).length > 0 && (
+          <TimelinePreview
+            shots={sortedShots(nodes)}
+            nodes={nodes}
+            edges={edges}
+            onSelect={(shot) => focusNode(shot)}
+            onClose={() => setTimelinePreview(false)}
+          />
+        )}
+
+        {/* Minimap */}
+        {showMinimap && !showTimeline && nodes.length > 0 && (
+          <Minimap
+            nodes={nodes}
+            viewport={viewport}
+            canvasW={canvasSize.w}
+            canvasH={canvasSize.h}
+            selectedId={selectedId}
+            selectedIds={selectedIds}
+            onJump={(wx, wy) => {
+              const el = canvasRef.current;
+              if (!el) return;
+              animateViewport({
+                k: viewport.k,
+                x: el.clientWidth / 2 - wx * viewport.k,
+                y: el.clientHeight / 2 - wy * viewport.k,
+              });
+            }}
+          />
+        )}
+    </>
+  );
+}
