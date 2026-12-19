@@ -12,6 +12,7 @@ import { setFailureNoticeText } from "@hatch/space-sdk/client";
 
 import { collectDroppedFiles } from "./lib/drop-files";
 import { gridSpacing } from "./lib/shortcuts";
+import { canvasBgOf } from "./lib/canvas-appearance";
 
 import { ZoomBar } from "./components/chrome/ZoomBar";
 import { TopBar } from "./components/chrome/TopBar";
@@ -76,7 +77,7 @@ export function App() {
     layoutAnimating, setLayoutAnimating, staggerBoardId, setStaggerBoardId, showAssets, setShowAssets,
     assetsTab, setAssetsTab, cardSearchNav, setCardSearchNav, showLayers, setShowLayers,
     activeLayerId, setActiveLayerId, showTimeline, setShowTimeline, timelinePreview, setTimelinePreview,
-    showMinimap, setShowMinimap, toggleMinimap, theme, setTheme, gridDensity, setGridDensity, edgeInsertId,
+    showMinimap, setShowMinimap, toggleMinimap, theme, setTheme, gridDensity, setGridDensity, canvasBg, setCanvasBg, edgeInsertId,
     setEdgeInsertId, showTopMore, setShowTopMore, showMoreTools, setShowMoreTools, showShapeMenu,
     setShowShapeMenu, showBatchMore, setShowBatchMore, showBatchAlign, setShowBatchAlign, batchBarRef,
     showHelp, setShowHelp, showGuide, setShowGuide, guideStep, setGuideStep,
@@ -184,7 +185,7 @@ export function App() {
   });
   const {
     selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection,
-    toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection,
+    toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection,
   } = useSelectionActions({
     activeBoardId, batchBarRef, clipboardRef, cloneNodes, deleteNode, deleteNodes,
     edges, nodeById, nodes, pasteCountRef, selectedId, selectedIds, setActiveLayerId,
@@ -287,6 +288,12 @@ export function App() {
           style={{
             backgroundSize: `${Math.max(1, gridSpacing(gridDensity)) * viewport.k}px ${Math.max(1, gridSpacing(gridDensity)) * viewport.k}px`,
             backgroundPosition: `${viewport.x}px ${viewport.y}px`,
+            ...(canvasBgOf(canvasBg).bg
+              ? {
+                  backgroundColor: canvasBgOf(canvasBg).bg as string,
+                  backgroundImage: `radial-gradient(circle, ${canvasBgOf(canvasBg).dot} 1px, transparent 1px)`,
+                }
+              : {}),
             ...(gridDensity === "off" ? { backgroundImage: "none" } : {}),
           }}
           onDragOver={(e) => {
@@ -383,7 +390,7 @@ export function App() {
               alignSelection={alignSelection} batchBarRef={batchBarRef} canvasSize={canvasSize} closeMenus={closeMenus} createFrameAround={createFrameAround}
               deleteSelection={deleteSelection} duplicateSelection={duplicateSelection} exportAnimatedZip={exportAnimatedZip} groupSelection={groupSelection} ungroupSelection={ungroupSelection} exportTransparentZip={exportTransparentZip} readOnly={readOnly}
               runBatchGenerate={runBatchGenerate} runBatchVariants={runBatchVariants} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
-              setShowBatchAlign={setShowBatchAlign} setShowBatchMore={setShowBatchMore} showBatchAlign={showBatchAlign} showBatchMore={showBatchMore} toggleFavorite={toggleFavorite}
+              setShowBatchAlign={setShowBatchAlign} setShowBatchMore={setShowBatchMore} showBatchAlign={showBatchAlign} showBatchMore={showBatchMore} stackSelection={stackSelection} toggleFavorite={toggleFavorite}
               toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} viewport={viewport}
             />
           </div>
@@ -438,7 +445,7 @@ export function App() {
         />
         <TimelineDock
           addNode={addNode} animateViewport={animateViewport} canvasRef={canvasRef} canvasSize={canvasSize} edges={edges}
-          batchUpdateNodes={batchUpdateNodes} exportEditList={exportEditList} exportStoryboardBatch={exportStoryboardBatch} showNotice={showNotice} exportSubtitles={exportSubtitles} exportSubtitlesAss={exportSubtitlesAss} focusNode={focusNode} moveShotInTimeline={moveShotInTimeline} nodes={nodes} updateNode={updateNode}
+          batchUpdateNodes={batchUpdateNodes} boardName={activeBoard?.name ?? ""} exportEditList={exportEditList} exportStoryboardBatch={exportStoryboardBatch} showNotice={showNotice} exportSubtitles={exportSubtitles} exportSubtitlesAss={exportSubtitlesAss} focusNode={focusNode} moveShotInTimeline={moveShotInTimeline} nodes={nodes} updateNode={updateNode}
           readOnly={readOnly} reorderShots={reorderShots} selectedId={selectedId} selectedIds={selectedIds} setShowTimeline={setShowTimeline}
           setTimelinePreview={setTimelinePreview} showMinimap={showMinimap} showTimeline={showTimeline} timelinePreview={timelinePreview} viewport={viewport}
         />
@@ -496,7 +503,7 @@ export function App() {
           setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory} setShowLayers={setShowLayers} setShowMinimap={setShowMinimap}
           setShowSearch={setShowSearch} setShowShortcuts={setShowShortcuts} setShowTimeline={setShowTimeline} setShowUiGenerate={setShowUiGenerate} setTextToolArmed={setTextToolArmed}
           setTheme={setTheme} showGuide={showGuide} showMinimap={showMinimap} showNotice={showNotice} showSearch={showSearch}
-          showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode}
+          showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} canvasBg={canvasBg} setCanvasBg={setCanvasBg} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode}
         />
       </main>
 
