@@ -18,13 +18,12 @@ import {
 import {
   addStateVariants,
   defaultDesign,
-  exportHtml,
-  exportReact,
   makeElement,
   parseDesign,
   prototypeTargets,
   serializeDesign,
 } from "../client/src/lib/ui-design";
+import { exportHtml, exportReact } from "../client/src/lib/ui-design-export";
 
 const cards = [
   { id: 1, x: 0, y: 10, w: 100, h: 50 },

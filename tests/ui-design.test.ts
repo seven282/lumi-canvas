@@ -3,13 +3,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   applyFindingFix,
-  codeExportFiles,
-  cssColorValue,
   critiqueDesign,
   defaultDesign,
-  exportHtml,
-  exportReact,
-  exportTokens,
   hasEmoji,
   insertComponent,
   IOS_FONT_SIZES,
@@ -24,6 +19,7 @@ import {
   UI_COMPONENTS,
   uiContrast,
 } from "../client/src/lib/ui-design";
+import { codeExportFiles, cssColorValue, exportHtml, exportReact, exportTokens } from "../client/src/lib/ui-design-export";
 import { dataInSchema } from "../server/src/core";
 
 describe("ui design model", () => {
