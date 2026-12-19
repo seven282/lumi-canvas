@@ -1,0 +1,57 @@
+# GitHub 工作流
+
+三套自动化，文件都在本仓库源码里，由每轮优化自动维护
+（`scripts/check-workflows.mjs` 护栏已并入
+`bun scripts/check.mjs` 全门禁，改坏了门禁直接红）。
+
+| 工作流 | 文件 | 触发 | 做什么 |
+| --- | --- | --- | --- |
+| CI | `.github/workflows/ci.yml` | 推送 `main`、提 PR、手动 | 跑全部生产门禁：版本一致性、lint、令牌覆盖、format、依赖卫生、工作流护栏、API 文档新鲜度、包体积预算、测试 + 覆盖率。只读权限，同一分支新推送取消旧运行 |
+| Release | `.github/workflows/release.yml` | 推送 `vX.Y.Z` tag | 先校验 tag 与 `VERSION` 一致，再跑全部生产门禁，然后取 `CHANGELOG.md` 对应小节作说明，用 GitHub 自带 `gh` 发布 Release（已存在则更新说明，可重跑） |
+| Dependabot | `.github/dependabot.yml` | 每周一 09:00（上海时间） | npm 与 GitHub Actions 依赖更新 PR；minor/patch 合并成一个 PR，major 单独提、人工确认 |
+
+说明：
+
+- 门禁零依赖（`scripts/*.mjs` + `bun:test`），CI 无需
+  install。typecheck/build 在 Muse Space 运行时跑，
+  因为 SDK 是 `file:` 依赖、未发布到 npm，CI 装不了。
+- Bun 版本在工作流里固定（与 `package.json` 的
+  `packageManager` 对齐），不用 `latest`，保证 CI 与
+  本地结果一致。
+- CI 只有只读权限；只有 Release 工作流能写仓库。
+  不使用 `pull_request_target`。
+
+## 生效方式（手动粘贴一次）
+
+Muse 的 GitHub App 没有 Workflows 权限，推不了
+`.github/workflows/` 下的文件，所以 CI 与 Release
+需要在 GitHub 网页上粘贴一次，之后长期生效：
+
+1. 打开私有仓库 `seven282/lumi-canvas`，点
+   **Add file → Create new file**。
+2. 文件名填 `.github/workflows/ci.yml`（输入 `/` 会
+   自动建目录），把本地同名文件内容整段粘贴进去，
+   **Commit changes** 提交到 `main`。
+3. 同样再建 `.github/workflows/release.yml` 并粘贴。
+4. 打开仓库 **Actions** 页，应能看到 CI 与 Release
+   两个工作流；点 CI → **Run workflow** 手动跑一次，
+   绿了即生效。
+5. `.github/dependabot.yml` 不在 workflows 目录里，
+   随源码同步自动推送，无需粘贴；若仓库里没有，
+   按同样方式建一次即可。漏洞告警另在
+   **Settings → Security** 开启 Dependabot alerts。
+
+之后每轮优化若改动了工作流文件，本地文件仍是准绳，
+需要按上面步骤把新内容粘贴覆盖一次（或等 GitHub App
+获得 Workflows 权限后自动同步）；没改动的轮次不用管。
+
+## 发布一版
+
+1. 升版本并同步 `VERSION`、`APP_VERSION`、
+   `CHANGELOG.md`、README 徽章（门禁校验一致）。
+2. 同步源码到仓库后打 tag：`vX.Y.Z`（必须与
+   `VERSION` 一致，否则 Release 工作流直接红）。
+3. Release 自动生成，说明即 CHANGELOG 本版小节。
+
+可选加固：仓库 **Settings → Branches** 给 `main` 开
+分支保护，要求 CI 的「生产门禁」通过才能合并。

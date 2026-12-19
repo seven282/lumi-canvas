@@ -44,7 +44,9 @@
    `client/src/lib/core.ts` 的 `APP_VERSION`、`CHANGELOG.md`
    （check-version 守卫）。
 3. 同步源码到 GitHub 私有仓库 `seven282/lumi-canvas`，
-   打 `vX.Y.Z` tag，Release 工作流自动生成说明。
+   打 `vX.Y.Z` tag（须与 `VERSION` 一致），Release
+   工作流跑全门禁后自动生成说明。工作流生效方式
+   （网页粘贴一次）见 `docs/WORKFLOWS.md`。
 4. 回滚：Space 侧重新构建上一版本源码；仓库侧
    `git revert` 后重新同步。数据层迁移只向前，旧代码
    兼容新表结构（新表/新列不删旧列）。

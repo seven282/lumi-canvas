@@ -12,6 +12,7 @@ const steps = [
   ["令牌覆盖", ["scripts/check-tokens.mjs"]],
   ["format", ["scripts/format-check.mjs"]],
   ["依赖卫生", ["scripts/check-deps.mjs"]],
+  ["工作流护栏", ["scripts/check-workflows.mjs"]],
   ["API 文档新鲜度", ["scripts/gen-api-docs.mjs", "--check"]],
   ["性能预算", ["scripts/check-bundle.mjs"]],
   ["测试 + 覆盖率", ["scripts/check-coverage.mjs"]],

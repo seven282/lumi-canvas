@@ -18,7 +18,9 @@ const readmeVersion = read("README.md").match(
 
 const found = {
   VERSION: version,
-  "package.json": pkg.version,
+  // package.json is rewritten by the Space runtime on build and
+  // may carry no version locally; when present it must match.
+  ...(pkg.version ? { "package.json": pkg.version } : {}),
   APP_VERSION: appVersion,
   "CHANGELOG 最新条目": changelogVersion,
   "README 版本徽章": readmeVersion,
