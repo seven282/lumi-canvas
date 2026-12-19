@@ -6,8 +6,10 @@ import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl, waveformPeaks 
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
-import { Chip } from "../ui";
-import { KEYFRAME_EASINGS, KEYFRAME_STOPS, TRANSITION_PRESETS, keyframeEasingOf, parseKeyframes, resamplePeaks, SUBTITLE_SIZES, SUBTITLE_STYLES, subtitleStyleOf, toggleKeyframe, transitionPresetOf } from "../../lib/timeline-keyframes";
+import { parseKeyframes, resamplePeaks } from "../../lib/timeline-keyframes";
+import type { FilmSegment } from "../../lib/video-batch";
+import { TimelineShotControls } from "./TimelineShotControls";
+import { TextToFilmDialog } from "./TextToFilmDialog";
 import { analyzeShotRhythm } from "../../lib/video-rhythm";
 import { suggestMusic } from "../../lib/music-suggest";
 import { EmotionCurve, ExportNamingPicker } from "./TimelineInsights";
@@ -50,9 +52,12 @@ export function TimelinePanel(props: {
   boardName: string;
   showNotice: (t: string) => void;
   onAddShot: () => void;
+  onCreateFilmShots: (segments: FilmSegment[]) => void;
+  onBatchShotData: (updates: { shot: CanvasNode; patch: Record<string, string> }[]) => void;
   onClose: () => void;
 }) {
   const [dragId, setDragId] = useState<number | null>(null);
+  const [showFilm, setShowFilm] = useState(false);
   const totalSec = props.shots.reduce((sum, s) => sum + parseDurationSeconds(s.data.duration), 0);
   const ranges = shotTimeRanges(props.shots.map((x) => parseDurationSeconds(x.data.duration)));
   const widths = props.shots.map((shot) =>
@@ -61,11 +66,12 @@ export function TimelinePanel(props: {
   const unchecked = props.shots.filter((x) => !x.data.qcVerdict || x.data.qcVerdict === "未检").length;
   const needsFix = props.shots.filter((x) => x.data.qcVerdict === "需修复").length;
   return (
+    <>
     <section
       aria-label="时间线"
       className="glass-panel banner-in absolute inset-x-2 bottom-safe-offset-20 z-30 max-h-[64%] overflow-y-auto rounded-[20px] sm:inset-x-4 sm:bottom-[64px]"
     >
-      <div className="flex items-center gap-2 px-3.5 pt-2.5">
+      <div className="flex items-center gap-1.5 px-3 sm:gap-2 sm:px-3.5 pt-2.5">
         <Film size={15} className="shrink-0 text-[var(--accent)]" />
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
           时间线
@@ -81,7 +87,7 @@ export function TimelinePanel(props: {
               type="button"
               aria-label="导出字幕 SRT"
               onClick={props.onExportSrt}
-              className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium sm:flex"
+              className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium sm:flex"
             >
               字幕 SRT
             </button>
@@ -89,7 +95,7 @@ export function TimelinePanel(props: {
               type="button"
               aria-label="导出带样式字幕 ASS"
               onClick={props.onExportAss}
-              className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium sm:flex"
+              className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium sm:flex"
             >
               字幕 ASS
             </button>
@@ -97,7 +103,7 @@ export function TimelinePanel(props: {
               type="button"
               aria-label="导出剪辑清单"
               onClick={props.onExportEditList}
-              className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium sm:flex"
+              className="hidden shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium sm:flex"
             >
               剪辑清单
             </button>
@@ -105,7 +111,7 @@ export function TimelinePanel(props: {
               type="button"
               aria-label="分镜批量导出 ZIP：分镜表、提示词包、说明和分镜图打包"
               onClick={props.onExportStoryboardBatch}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium"
             >
               分镜批量导出
             </button>
@@ -113,14 +119,19 @@ export function TimelinePanel(props: {
               type="button"
               aria-label="预览播放时间线"
               onClick={props.onPreview}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)]"
+              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-2.5 py-1.5 sm:px-3 text-xs font-semibold text-[var(--on-accent)]"
             >
               <Play size={13} /> 预览
             </button>
           </>
         )}
         {!props.readOnly && (
-          <button type="button" aria-label="在时间线末尾新建镜头" onClick={props.onAddShot} className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium">
+          <button type="button" aria-label="图文成片：文案拆成镜头" onClick={() => setShowFilm(true)} className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium">
+            <Clapperboard size={13} /> 图文成片
+          </button>
+        )}
+        {!props.readOnly && (
+          <button type="button" aria-label="在时间线末尾新建镜头" onClick={props.onAddShot} className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium">
             <Plus size={13} /> 镜头
           </button>
         )}
@@ -325,87 +336,32 @@ export function TimelinePanel(props: {
               );
             })}
           </div>
-          {!props.readOnly && (() => {
-            const selectedShot = props.shots.find((s) => s.id === props.selectedId) ?? props.shots[0];
-            if (!selectedShot) return null;
-            const frames = parseKeyframes(selectedShot.data.keyframes);
-            const styleKey = subtitleStyleOf(props.shots[0]?.data.subtitleStyle).key;
-            return (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2.5">
-                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`镜头「${selectedShot.title || "未命名镜头"}」关键帧`}>
-                  <span className="text-[11px] font-medium text-[var(--dim)]">
-                    关键帧 · {selectedShot.title || "未命名镜头"}{frames.length > 0 ? `（${frames.length} 个）` : ""}
-                  </span>
-                  {KEYFRAME_STOPS.map((stop) => (
-                    <Chip
-                      key={stop}
-                      label={`${stop}%`}
-                      ariaLabel={`${frames.includes(stop) ? "移除" : "添加"} ${stop}% 关键帧`}
-                      pressed={frames.includes(stop)}
-                      onClick={() => props.onUpdateShotData(selectedShot, {
-                        keyframes: toggleKeyframe(selectedShot.data.keyframes, stop),
-                      })}
-                    />
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="关键帧缓动">
-                  <span className="text-[11px] font-medium text-[var(--dim)]">缓动</span>
-                  {KEYFRAME_EASINGS.map((easing) => (
-                    <Chip
-                      key={easing.key}
-                      label={easing.label}
-                      ariaLabel={`关键帧缓动：${easing.label}`}
-                      pressed={keyframeEasingOf(selectedShot.data.keyframeEasing) === easing.key}
-                      onClick={() => props.onUpdateShotData(selectedShot, {
-                        keyframeEasing: easing.key,
-                      })}
-                    />
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="转场预设">
-                  <span className="text-[11px] font-medium text-[var(--dim)]">转场</span>
-                  {TRANSITION_PRESETS.map((preset) => (
-                    <Chip
-                      key={preset.key}
-                      label={preset.label}
-                      ariaLabel={`转场预设：${preset.label}（剪辑清单导出带转场）`}
-                      pressed={transitionPresetOf(selectedShot.data.transition)?.key === preset.key}
-                      onClick={() => props.onUpdateShotData(selectedShot, {
-                        transition: preset.label,
-                      })}
-                    />
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="字幕样式">
-                  <span className="text-[11px] font-medium text-[var(--dim)]">字幕样式</span>
-                  {SUBTITLE_STYLES.map((style) => (
-                    <Chip
-                      key={style.key}
-                      label={style.label}
-                      ariaLabel={`字幕样式：${style.label}（ASS 导出带样式）`}
-                      pressed={styleKey === style.key}
-                      onClick={() => props.onApplySubtitleStyle(style.key)}
-                    />
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="字幕字号（全部镜头）">
-                  <span className="text-[11px] font-medium text-[var(--dim)]">字幕字号</span>
-                  {SUBTITLE_SIZES.map((size) => (
-                    <Chip
-                      key={size.key}
-                      label={size.label}
-                      ariaLabel={`字幕字号：${size.label}（应用到全部镜头，ASS 导出带字号）`}
-                      pressed={(props.shots[0]?.data.subtitleSize ?? "standard") === size.key}
-                      onClick={() => props.onApplySubtitleSize(size.key)}
-                    />
-                  ))}
-                </div>
-              </div>
-            );
-          })()}
+          {!props.readOnly && (
+            <TimelineShotControls
+              shots={props.shots}
+              selectedId={props.selectedId}
+              onUpdateShotData={props.onUpdateShotData}
+              onApplySubtitleStyle={props.onApplySubtitleStyle}
+              onApplySubtitleSize={props.onApplySubtitleSize}
+              onBatchShotData={props.onBatchShotData}
+              showNotice={props.showNotice}
+            />
+          )}
         </div>
       )}
     </section>
+    {showFilm && (
+      <TextToFilmDialog
+        nodes={props.nodes}
+        existingShots={props.shots.length}
+        onCreate={(segments) => {
+          setShowFilm(false);
+          props.onCreateFilmShots(segments);
+        }}
+        onClose={() => setShowFilm(false)}
+      />
+    )}
+    </>
   );
 }
 
