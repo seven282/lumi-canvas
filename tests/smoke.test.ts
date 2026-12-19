@@ -36,7 +36,7 @@ describe("boot smoke", () => {
 });
 
 describe("action registry smoke", () => {
-  const domains = ["boards", "nodes", "media", "generation", "library", "ai", "ops"];
+  const domains = ["boards", "nodes", "media", "generation", "library", "ai", "ops", "bookmarks"];
 
   test("every action has description + request schema (input boundary)", () => {
     let total = 0;

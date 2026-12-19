@@ -257,6 +257,24 @@ describe("no duplicated chrome outside the library", () => {
       expect(existsSync(join(root, f))).toBe(true);
     }
     expect(lineCount("client/src/components/panels/UiDesign.tsx")).toBeLessThanOrEqual(1050);
+    // v1.2.5 splits: NodeCard label/ports, generate extras, UI
+    // checklist panel, bookmarks server domain, archived utils.
+    for (const f of [
+      "client/src/components/canvas/cards/CardLabel.tsx",
+      "client/src/components/canvas/cards/CardPorts.tsx",
+      "client/src/components/panels/GenerateExtras.tsx",
+      "client/src/components/panels/UiChecklist.tsx",
+      "client/src/lib/batch-edit.ts",
+      "client/src/lib/prompt-template.ts",
+      "client/src/lib/watermark.ts",
+      "client/src/lib/ui-checklist.ts",
+      "client/src/lib/music-suggest.ts",
+      "server/src/actions/bookmarks.ts",
+    ]) {
+      expect(existsSync(join(root, f))).toBe(true);
+    }
+    expect(lineCount("client/src/components/canvas/NodeCard.tsx")).toBeLessThanOrEqual(470);
+    expect(lineCount("server/src/actions/library.ts")).toBeLessThanOrEqual(450);
     // Types are centralised: snap-guide shape declared once.
     const types = read("client/src/lib/types.ts");
     expect(types).toContain("export interface SnapGuides");
@@ -264,7 +282,7 @@ describe("no duplicated chrome outside the library", () => {
     expect(lineCount("client/src/components/canvas/NodeCard.tsx")).toBeLessThanOrEqual(600);
     expect(lineCount("client/src/components/panels/Inspector.tsx")).toBeLessThanOrEqual(560);
     expect(lineCount("server/src/actions.ts")).toBeLessThanOrEqual(40);
-    for (const d of ["boards", "nodes", "media", "generation", "library", "ai", "ops"]) {
+    for (const d of ["boards", "nodes", "media", "generation", "library", "ai", "ops", "bookmarks"]) {
       expect(lineCount(`server/src/actions/${d}.ts`)).toBeLessThanOrEqual(700);
     }
     // App composes chrome + hooks; it defines no card/panel itself.

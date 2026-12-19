@@ -179,7 +179,7 @@ describe("search index", () => {
     expect(searchIndexQuery(idx, "小鹿 lumi").map((h) => h.id)).toContain(2);
     // Chinese curly quotes work the same; extra inner spaces collapse.
     expect(searchIndexQuery(idx, "“小鹿  lumi”").map((h) => h.id)).toEqual([1, 3]);
-    expect(parseSearchQuery('"小鹿 lumi"')).toEqual({ include: ["小鹿 lumi"], tags: [], exclude: [] });
+    expect(parseSearchQuery('"小鹿 lumi"')).toEqual({ include: ["小鹿 lumi"], tags: [], exclude: [], kinds: [] });
     expect(matchesAllTerms("小鹿 lumi 定稿", '"小鹿 lumi"')).toBe(true);
     expect(matchesAllTerms("lumi 小鹿", '"小鹿 lumi"')).toBe(false);
   });
@@ -189,17 +189,17 @@ describe("search index", () => {
       { id: 2, title: "小鹿", tags: "", kindLabel: "主体", fieldValues: ["lumi 在别处"] },
     ]);
     expect(searchIndexQuery(idx, '小鹿 -"小鹿 lumi"').map((h) => h.id)).toEqual([2]);
-    expect(parseSearchQuery('-"小鹿 lumi"')).toEqual({ include: [], tags: [], exclude: ["小鹿 lumi"] });
+    expect(parseSearchQuery('-"小鹿 lumi"')).toEqual({ include: [], tags: [], exclude: ["小鹿 lumi"], kinds: [] });
     expect(matchesAllTerms("小鹿 lumi", '-"小鹿 lumi"')).toBe(false);
     expect(matchesAllTerms("小鹿 和 lumi", '-"小鹿 lumi"')).toBe(true);
   });
   test("unclosed quote and empty quotes degrade gracefully", () => {
     // Mid-typing: the lone quote is dropped, words match as plain terms.
-    expect(parseSearchQuery('"小鹿 lumi')).toEqual({ include: ["小鹿", "lumi"], tags: [], exclude: [] });
+    expect(parseSearchQuery('"小鹿 lumi')).toEqual({ include: ["小鹿", "lumi"], tags: [], exclude: [], kinds: [] });
     expect(searchIndexQuery(index, '"小鹿 定稿').map((h) => h.id)).toEqual([1]);
     expect(matchesAllTerms("小鹿定稿", '"小鹿')).toBe(true);
     // Empty quotes are ignored, never searched literally.
-    expect(parseSearchQuery('""')).toEqual({ include: [], tags: [], exclude: [] });
+    expect(parseSearchQuery('""')).toEqual({ include: [], tags: [], exclude: [], kinds: [] });
     expect(searchIndexQuery(index, '""')).toEqual([]);
     expect(searchIndexQuery(index, '小鹿 ""').map((h) => h.id)).toEqual([1, 2]);
     expect(matchesAllTerms("anything", '""')).toBe(true);

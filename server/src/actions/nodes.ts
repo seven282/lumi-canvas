@@ -287,7 +287,7 @@ export const nodeActions = {
     },
   }),
   batchUpdateNodes: defineAction({
-    description: "批量更新多张卡片的位置/大小/层级/字段（框选拖动、对齐、图层排序、时间线调序）。",
+    description: "批量更新多张卡片的位置/大小/层级/字段/颜色标记（框选拖动、对齐、图层排序、时间线调序、颜色标记、尺寸批量调整）。",
     request: z.object({
       updates: z
         .array(
@@ -299,6 +299,7 @@ export const nodeActions = {
             h: z.number().min(24).max(3000).optional(),
             z: zOrderSchema.optional(),
             title: batchTitleSchema.optional(),
+            color: z.enum(["orange", "lime", "blue", "rose", "violet", "sand", "teal", "indigo"]).optional(),
             data: dataInSchema.optional(),
             expectedUpdatedAt: expectedUpdatedAtSchema,
           }),
@@ -345,6 +346,7 @@ export const nodeActions = {
             ...(u.h != null ? { h: u.h } : {}),
             ...(u.z != null ? { z: u.z } : {}),
             ...(u.title != null ? { title: u.title } : {}),
+            ...(u.color != null ? { color: u.color } : {}),
             ...(u.data ? { data: JSON.stringify(u.data) } : {}),
             updatedAt: new Date(),
           })
@@ -353,7 +355,7 @@ export const nodeActions = {
       const [first, ...rest] = statements;
       if (first) await db.batch([first, ...rest]);
       const contentEdits = args.updates.filter(
-        (u) => u.title != null || u.data != null,
+        (u) => u.title != null || u.data != null || u.color != null,
       );
       if (contentEdits.length > 0) {
         const [anyRow] = await db
