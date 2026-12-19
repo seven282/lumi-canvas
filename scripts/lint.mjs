@@ -303,6 +303,9 @@ const RATCHETS = [
   ["client/src/components/panels/BatchEditExtras.tsx", 85],
   // v1.4.7 polish round: unified feedback rules stay a small lib.
   ["client/src/lib/polish.ts", 60],
+  // v1.4.9 UI round + v1.5.0 task lists: new modules ratcheted.
+  ["client/src/components/ui/DateField.tsx", 95],
+  ["client/src/lib/task-list.ts", 70],
 ];
 // v1.4.0: the review split list is done again at the tighter cap —
 // every source file is under 600 lines (largest 599), so every

@@ -20,6 +20,8 @@ client/src/
       Feedback.tsx         Spinner / SkeletonRows / EmptyState / Toast
       LinkifiedText.tsx    用户文本里的链接唯一渲染（v1.3.5：
                            安全策略在 lib/link-safety，拦截 toast）
+      DateField.tsx        日期唯一控件（v1.4.9：空值「设日期」chip，
+                           不露 yyyy-mm-dd 占位；编辑时才出原生选择器）
       Controls.tsx         Segmented / AdvancedFold / HelpSection
       Form.tsx             Field / Chip / ChipRow（表单统一）
       index.ts             统一出口：从 "../ui" 导入，不深挖文件
