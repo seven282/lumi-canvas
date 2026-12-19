@@ -617,7 +617,7 @@ export function TopBar(props: {
                   aria-label={readOnlyManual ? "退出只读预览" : "只读预览"}
                   aria-pressed={readOnlyManual}
                   disabled={usingCache}
-                  
+
                   onClick={() => {
                     setShowTopMore(false);
                     setReadOnly((v) => !v);
@@ -639,7 +639,7 @@ export function TopBar(props: {
                   role="menuitem"
                   aria-label="版本历史"
                   aria-pressed={showHistory}
-                  
+
                   onClick={() => {
                     setShowTopMore(false);
                     setShowHistory(true);
@@ -652,7 +652,7 @@ export function TopBar(props: {
                   type="button"
                   role="menuitem"
                   aria-label={theme === "dark" ? "切换浅色主题" : "切换深色主题"}
-                  
+
                   onClick={() => {
                     setShowTopMore(false);
                     setTheme((t) => (t === "dark" ? "light" : "dark"));
@@ -701,7 +701,7 @@ export function TopBar(props: {
                       role="menuitem"
                       aria-label="智能整理"
                       aria-expanded={showTidyMenu}
-                      
+
                       onClick={() => setShowTidyMenu((v) => !v)}
                     >
                       {duplicateBusy ? (
@@ -779,7 +779,7 @@ export function TopBar(props: {
                   type="button"
                   role="menuitem"
                   aria-label="打开回收站"
-                  
+
                   onClick={() => {
                     setShowTopMore(false);
                     setDataPanel("trash");
@@ -792,7 +792,7 @@ export function TopBar(props: {
                   type="button"
                   role="menuitem"
                   aria-label="打开操作记录"
-                  
+
                   onClick={() => {
                     setShowTopMore(false);
                     setDataPanel("activity");
@@ -805,7 +805,7 @@ export function TopBar(props: {
                   type="button"
                   role="menuitem"
                   aria-label="自动备份设置"
-                  
+
                   onClick={() => {
                     setShowTopMore(false);
                     setDataPanel("backup");
@@ -823,7 +823,7 @@ export function TopBar(props: {
                   type="button"
                   role="menuitem"
                   aria-label="打开运行状态"
-                  
+
                   onClick={() => {
                     setShowTopMore(false);
                     setDataPanel("ops");
@@ -845,7 +845,7 @@ export function TopBar(props: {
                   type="button"
                   role="menuitem"
                   aria-label="使用帮助"
-                  
+
                   onClick={() => {
                     setShowTopMore(false);
                     setShowHelp(true);
@@ -858,7 +858,7 @@ export function TopBar(props: {
                   type="button"
                   role="menuitem"
                   aria-label={`关于无限画布工作台，版本 ${APP_VERSION}`}
-                  
+
                   onClick={() => {
                     setShowTopMore(false);
                     showNotice(`无限画布工作台 v${APP_VERSION} · 本版：${APP_RELEASE_NOTE}`);
@@ -872,7 +872,7 @@ export function TopBar(props: {
                   type="button"
                   role="menuitem"
                   aria-label="三步新手引导"
-                  
+
                   onClick={() => {
                     setShowTopMore(false);
                     setGuideStep(0);

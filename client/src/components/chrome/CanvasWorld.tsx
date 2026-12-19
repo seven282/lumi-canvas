@@ -312,7 +312,7 @@ export function CanvasWorld(props: {
                             type="button"
                             role="menuitem"
                             aria-label={`插入${label2}到连线中间`}
-                            
+
                             onClick={() => void insertOnEdge(edge, kind)}
                           >
                             {KIND_META[kind].icon} {label2}

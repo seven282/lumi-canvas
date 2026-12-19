@@ -460,8 +460,7 @@ export function ImageAnimSection(props: {
             src={props.node.thumbUrl ?? props.node.imageUrl}
             alt={`${props.title || "图片"}动画预览`}
             className="absolute inset-0 h-full w-full object-contain p-[3%]"
-            draggable={false}
-          />
+            draggable={false} loading="lazy" decoding="async" />
         )}
         <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white">
           {animLabel(s) ?? "静态图片 · 选预设开始动"}

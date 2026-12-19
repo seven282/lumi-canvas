@@ -235,7 +235,7 @@ export function BoardMenu(props: {
         aria-label="新建画布"
         aria-expanded={creating}
         onClick={() => setCreating((v) => !v)}
-        
+
       >
         <span className="flex-1 font-medium">新建画布</span>
         <Plus

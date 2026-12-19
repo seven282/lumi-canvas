@@ -127,7 +127,7 @@ export function LeftRail(props: {
                     type="button"
                     role="menuitem"
                     aria-label={`新建${t.label}图形`}
-                    
+
                     onClick={() => {
                       setShowShapeMenu(false);
                       const slim = t.key === "line" || t.key === "arrow";
@@ -269,16 +269,16 @@ export function LeftRail(props: {
                 </MenuItem>
                 <MenuItem type="button" role="menuitem" aria-label="新建批注卡"  onClick={() => { setShowMoreTools(false); addNode("comment"); }}>
                   <MessageSquarePlus size={17} className="shrink-0 text-[var(--dim)]" /> 批注
-                  
+
                 </MenuItem>
                 <MenuGroup>适配器（ComfyUI）</MenuGroup>
                 <MenuItem type="button" role="menuitem" aria-label="新建 IP-Adapter 节点"  onClick={() => { setShowMoreTools(false); addNode("ipadapter"); }}>
                   <Blend size={17} className="shrink-0 text-[#14b8a6]" /> IP-Adapter
-                  
+
                 </MenuItem>
                 <MenuItem type="button" role="menuitem" aria-label="新建 InstantID 节点"  onClick={() => { setShowMoreTools(false); addNode("instantid"); }}>
                   <ScanFace size={17} className="shrink-0 text-[#6366f1]" /> InstantID
-                  
+
                 </MenuItem>
               </div>
             )}

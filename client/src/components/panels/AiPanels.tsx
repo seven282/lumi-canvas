@@ -261,7 +261,7 @@ export function GeneratePanel(props: {
             onClick={() => setUseReference((v) => !v)}
             className={`mt-2 flex w-full items-center gap-2 rounded-2xl px-2.5 py-2 text-left text-[13px] font-medium ${useReference ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
           >
-            <img src={props.referenceNode.thumbUrl ?? props.referenceNode.imageUrl} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover" />
+            <img src={props.referenceNode.thumbUrl ?? props.referenceNode.imageUrl} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover" loading="lazy" decoding="async" />
             <span className="min-w-0 flex-1 truncate">
               带参考图生成 · {props.referenceNode.title || "主体定稿图"}
             </span>
@@ -416,8 +416,7 @@ export function GeneratePanel(props: {
                       <img
                         src={node.thumbUrl ?? node.imageUrl}
                         alt="当前卡片图"
-                        className="h-24 w-full rounded-xl bg-[var(--surface-2)] object-contain"
-                      />
+                        className="h-24 w-full rounded-xl bg-[var(--surface-2)] object-contain" loading="lazy" decoding="async" />
                     ) : (
                       <div className="flex h-24 items-center justify-center rounded-xl bg-[var(--surface-2)] text-xs text-[var(--dim)]">
                         本卡暂无图
@@ -432,8 +431,7 @@ export function GeneratePanel(props: {
                       <img
                         src={selectedGen.imageUrl}
                         alt="选中的生成图"
-                        className="h-24 w-full rounded-xl bg-[var(--surface-2)] object-contain"
-                      />
+                        className="h-24 w-full rounded-xl bg-[var(--surface-2)] object-contain" loading="lazy" decoding="async" />
                     ) : (
                       <div className="flex h-24 items-center justify-center rounded-xl bg-[var(--surface-2)] text-xs text-[var(--dim)]">
                         图片已失效
@@ -965,8 +963,7 @@ export function AiChatComposer(props: {
                 src={n.thumbUrl ?? n.imageUrl ?? ""}
                 alt={n.title || "引用的图"}
                 className="h-9 w-9 shrink-0 rounded-full object-cover"
-                style={{ background: "var(--surface)" }}
-              />
+                style={{ background: "var(--surface)" }} loading="lazy" decoding="async" />
               <span className="max-w-[128px] truncate text-[13px] text-[var(--text)]">
                 {n.title || "未命名"}
               </span>
