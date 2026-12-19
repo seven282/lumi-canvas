@@ -198,8 +198,8 @@ export function CanvasDialogs(props: {
             onClose={() => setBatchDialog(null)}
             onApply={(updates) => {
               batchUpdateNodes.mutate({ updates });
-              const label = batchDialog === "rename" ? "批量重命名" : batchDialog === "collection" ? "加入收藏夹" : batchDialog === "color" ? "颜色标记" : batchDialog === "resize" ? "尺寸批量调整" : "批量打标签";
-              showNotice(batchDialog === "rename" ? `已重命名 ${updates.length} 张卡` : batchDialog === "collection" ? `已把 ${updates.length} 张卡加入收藏夹` : batchDialog === "color" ? `已给 ${updates.length} 张卡打颜色标记，看卡片标题前的色点` : batchDialog === "resize" ? `已调整 ${updates.length} 张卡的尺寸` : `已更新 ${updates.length} 张卡的标签`);
+              const label = batchDialog === "smart-name" ? "智能命名" : batchDialog === "rename" ? "批量重命名" : batchDialog === "collection" ? "加入收藏夹" : batchDialog === "color" ? "颜色标记" : batchDialog === "resize" ? "尺寸批量调整" : "批量打标签";
+              showNotice(batchDialog === "smart-name" ? `已智能命名 ${updates.length} 张卡` : batchDialog === "rename" ? `已重命名 ${updates.length} 张卡` : batchDialog === "collection" ? `已把 ${updates.length} 张卡加入收藏夹` : batchDialog === "color" ? `已给 ${updates.length} 张卡打颜色标记，看卡片标题前的色点` : batchDialog === "resize" ? `已调整 ${updates.length} 张卡的尺寸` : `已更新 ${updates.length} 张卡的标签`);
               logClient(label, `${updates.length} 张卡`);
             }}
           />

@@ -1,0 +1,239 @@
+// Gantt dialog （甘特图 + 卡片依赖， v1.3.2): scheduled cards as
+// time bars (data.start → data.due) with status progress, today
+// marker, overdue colouring, and per-row dependency editing —
+// add a prerequisite card, see who blocks whom, cycles refused.
+// Opens only from 顶栏「更多 → 甘特图」.
+import { ChartGantt, Link2, X } from "lucide-react";
+import {
+  depCandidates,
+  depStateOf,
+  depSummary,
+  dependentsOf,
+  serializeDeps,
+} from "../../lib/card-deps";
+import { ganttModel, ganttRangeLabel, startOf } from "../../lib/card-gantt";
+import { dueOf, todayKey } from "../../lib/card-due";
+import { cardStatusOf } from "../../lib/card-status";
+import { KIND_META } from "../../lib/kind-meta";
+import type { CanvasNode } from "../../lib/types";
+import { DialogShell, IconButton } from "../ui";
+
+export function GanttBoard(props: {
+  nodes: CanvasNode[];
+  readOnly: boolean;
+  onClose: () => void;
+  onLocate: (node: CanvasNode) => void;
+  onSetData: (node: CanvasNode, patch: Record<string, string>) => void;
+  showNotice: (text: string) => void;
+}) {
+  const today = todayKey();
+  const model = ganttModel(props.nodes, today);
+  const titleOf = (node: CanvasNode) => node.title || KIND_META[node.kind].label;
+  const dateInput = (node: CanvasNode, field: "start" | "due", value: string) => (
+    <label className="flex items-center gap-1 text-[11px] text-[var(--dim)]">
+      {field === "start" ? "开始" : "截止"}
+      <input
+        type="date"
+        aria-label={`改 ${titleOf(node)} 的${field === "start" ? "开始" : "截止"}日期`}
+        className="w-[118px] rounded-lg bg-[var(--surface-2)] px-1.5 py-1 text-[11px] outline-none"
+        value={value}
+        onChange={(e) => props.onSetData(node, { [field]: e.target.value })}
+      />
+    </label>
+  );
+  return (
+    <DialogShell onClose={props.onClose}>
+      <div
+        role="dialog"
+        aria-label="甘特图"
+        className="glass-panel dialog-in flex max-h-[88%] w-full max-w-3xl flex-col rounded-t-[24px] px-4 pb-safe-offset-4 pt-4 sm:rounded-[24px] sm:px-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+              <ChartGantt size={18} className="shrink-0 text-[var(--accent)]" />
+              甘特图
+            </h2>
+            <p className="mt-0.5 text-xs leading-relaxed text-[var(--dim)]">
+              {model.summary}。{depSummary(props.nodes)}。点卡名定位，日期和依赖直接改。
+            </p>
+          </div>
+          <IconButton type="button" aria-label="关闭甘特图" onClick={props.onClose} variant="plain">
+            <X size={18} />
+          </IconButton>
+        </div>
+        <div className="mt-3 min-h-0 flex-1 overflow-y-auto pb-1">
+          {model.rows.length === 0 ? (
+            <p className="py-3 text-sm text-[var(--dim)]">
+              还没有排期的卡。在日历视图或右键菜单给卡设截止日期，这里就会出现时间条；开始日期在每行里补。
+            </p>
+          ) : (
+            <>
+              <div className="flex justify-between text-[11px] tabular-nums text-[var(--dim)]" aria-hidden="true">
+                <span>{model.rangeStart}</span>
+                <span>今天 {today}</span>
+                <span>{model.rangeEnd}</span>
+              </div>
+              <ul className="mt-1.5 flex flex-col gap-2">
+                {model.rows.map((row) => {
+                  const node = row.card;
+                  const status = cardStatusOf(node.data);
+                  const dep = depStateOf(props.nodes, node);
+                  const waiting = dependentsOf(props.nodes, node.id);
+                  const candidates = depCandidates(props.nodes, node);
+                  const barColor = row.done
+                    ? "#30d158"
+                    : row.overdue
+                      ? "#ff453a"
+                      : (status?.color ?? "var(--accent)");
+                  return (
+                    <li key={node.id} className="rounded-2xl bg-[var(--surface)] p-2.5 shadow-sm">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <button
+                          type="button"
+                          aria-label={`定位到卡片 ${titleOf(node)}`}
+                          className="flex min-w-0 items-center gap-1.5 text-left"
+                          onClick={() => props.onLocate(node)}
+                        >
+                          <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
+                          <span className="max-w-[180px] truncate text-[13px] font-medium">{titleOf(node)}</span>
+                        </button>
+                        <span className="text-[11px] tabular-nums text-[var(--dim)]">
+                          {ganttRangeLabel(row)}
+                          {status ? ` · ${status.label}` : ""}
+                          {row.overdue ? " · 已逾期" : ""}
+                        </span>
+                        {dep.blocked && (
+                          <span className="rounded-full bg-[#ff9f0a]/15 px-2 py-0.5 text-[11px] font-medium text-[#c77400]">
+                            被「{dep.blockers.map(titleOf).join("、")}」挡住
+                          </span>
+                        )}
+                        {waiting.length > 0 && (
+                          <span className="text-[11px] text-[var(--dim)]">
+                            {waiting.length} 张卡等它
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        className="relative mt-1.5 h-4 rounded-full bg-[var(--surface-2)]"
+                        role="img"
+                        aria-label={`${titleOf(node)} ${ganttRangeLabel(row)}，进度 ${Math.round(row.progress * 100)}%`}
+                      >
+                        {model.todayPct != null && (
+                          <span aria-hidden="true" className="absolute top-[-2px] h-5 w-px bg-[var(--danger)] opacity-70" style={{ left: `${model.todayPct}%` }} />
+                        )}
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-0 h-4 overflow-hidden rounded-full opacity-35"
+                          style={{ left: `${row.leftPct}%`, width: `${row.widthPct}%`, background: barColor }}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-0 h-4 rounded-full"
+                          style={{
+                            left: `${row.leftPct}%`,
+                            width: `${row.widthPct * row.progress}%`,
+                            background: barColor,
+                          }}
+                        />
+                      </div>
+                      {!props.readOnly && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                          {dateInput(node, "start", startOf(node.data))}
+                          {dateInput(node, "due", dueOf(node.data))}
+                          <span className="flex flex-wrap items-center gap-1">
+                            <Link2 size={12} className="shrink-0 text-[var(--dim)]" aria-hidden="true" />
+                            {dep.deps.map((d) => (
+                              <span key={d.id} className="flex items-center gap-0.5 rounded-full bg-[var(--surface-2)] py-0.5 pl-2 pr-1 text-[11px]">
+                                先做「{titleOf(d)}」
+                                <button
+                                  type="button"
+                                  aria-label={`移除 ${titleOf(node)} 对 ${titleOf(d)} 的依赖`}
+                                  className="flex h-4 w-4 items-center justify-center rounded-full text-[var(--dim)]"
+                                  onClick={() =>
+                                    props.onSetData(node, {
+                                      dependsOn: serializeDeps(dep.deps.filter((x) => x.id !== d.id).map((x) => x.id)),
+                                    })
+                                  }
+                                >
+                                  <X size={10} />
+                                </button>
+                              </span>
+                            ))}
+                            {dep.missingIds.length > 0 && (
+                              <span className="text-[11px] text-[var(--danger)]">
+                                {dep.missingIds.length} 个前置卡已删除
+                                <button
+                                  type="button"
+                                  aria-label={`清理 ${titleOf(node)} 已删除的前置依赖`}
+                                  className="ml-1 font-medium text-[var(--accent)]"
+                                  onClick={() =>
+                                    props.onSetData(node, { dependsOn: serializeDeps(dep.deps.map((x) => x.id)) })
+                                  }
+                                >
+                                  清理
+                                </button>
+                              </span>
+                            )}
+                            {candidates.length > 0 && (
+                              <select
+                                aria-label={`给 ${titleOf(node)} 添加前置依赖卡`}
+                                className="max-w-[150px] rounded-full bg-[var(--surface-2)] px-2 py-1 text-[11px] outline-none"
+                                value=""
+                                onChange={(e) => {
+                                  const depId = Number(e.target.value);
+                                  if (!depId) return;
+                                  props.onSetData(node, {
+                                    dependsOn: serializeDeps([...dep.deps.map((x) => x.id), depId]),
+                                  });
+                                  const target = candidates.find((c) => c.id === depId);
+                                  props.showNotice(
+                                    `「${titleOf(node)}」要等「${target ? titleOf(target) : "前置卡"}」完成后再做`,
+                                  );
+                                }}
+                              >
+                                <option value="">+ 前置卡</option>
+                                {candidates.map((c) => (
+                                  <option key={c.id} value={c.id}>{titleOf(c)}</option>
+                                ))}
+                              </select>
+                            )}
+                          </span>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+          {model.unscheduled.length > 0 && (
+            <>
+              <h3 className="mt-3 text-[13px] font-semibold">未排期 · {model.unscheduled.length} 张</h3>
+              <ul className="mt-1.5 flex flex-col gap-1.5">
+                {model.unscheduled.slice(0, 20).map((node) => (
+                  <li key={node.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-[var(--surface)] p-2 shadow-sm">
+                    <button
+                      type="button"
+                      aria-label={`定位到卡片 ${titleOf(node)}`}
+                      className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+                      onClick={() => props.onLocate(node)}
+                    >
+                      <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
+                      <span className="truncate text-[13px] font-medium">{titleOf(node)}</span>
+                    </button>
+                    {!props.readOnly && dateInput(node, "due", "")}
+                  </li>
+                ))}
+              </ul>
+              {model.unscheduled.length > 20 && (
+                <p className="py-1 text-[11px] text-[var(--dim)]">只列前 20 张，其余在日历视图排期。</p>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </DialogShell>
+  );
+}

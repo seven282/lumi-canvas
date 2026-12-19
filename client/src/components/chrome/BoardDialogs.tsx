@@ -6,8 +6,9 @@ import type { CanvasNode } from "../../lib/types";
 import { BatchWatermarkDialog } from "./BatchWatermarkDialog";
 import { CalendarBoard } from "./CalendarBoard";
 import { KanbanBoard } from "./KanbanBoard";
+import { GanttBoard } from "./GanttBoard";
 
-export type BoardView = "kanban" | "calendar" | null;
+export type BoardView = "kanban" | "calendar" | "gantt" | null;
 
 export function BoardDialogs(props: {
   boardView: BoardView;
@@ -20,6 +21,7 @@ export function BoardDialogs(props: {
   onLocate: (node: CanvasNode) => void;
   onSetStatus: (node: CanvasNode, status: CardStatusKey | "") => void;
   onSetDue: (node: CanvasNode, due: string) => void;
+  onSetData: (node: CanvasNode, patch: Record<string, string>) => void;
   showNotice: (text: string) => void;
 }) {
   return (
@@ -41,6 +43,16 @@ export function BoardDialogs(props: {
           onClose={props.onCloseBoardView}
           onLocate={props.onLocate}
           onSetDue={props.onSetDue}
+        />
+      )}
+      {props.boardView === "gantt" && (
+        <GanttBoard
+          nodes={props.nodes}
+          readOnly={props.readOnly}
+          onClose={props.onCloseBoardView}
+          onLocate={props.onLocate}
+          onSetData={props.onSetData}
+          showNotice={props.showNotice}
         />
       )}
       {props.watermarkTargets && (

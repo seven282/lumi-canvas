@@ -53,7 +53,7 @@ import { useReliability } from "./hooks/useReliability";
 import { useHistory } from "./hooks/useHistory";
 import { useLayers } from "./hooks/useLayers";
 import { useBoardActions } from "./hooks/useBoardActions";
-import { useGenerationQueue } from "./hooks/useGenerationQueue";
+import { useGenerationQueue } from "./hooks/useGenerationQueue"; import { useBatchGeneration } from "./hooks/useBatchGeneration";
 import { useSelectionActions } from "./hooks/useSelectionActions";
 import { useTimelineActions } from "./hooks/useTimelineActions";
 import { useAudioUpload } from "./hooks/useAudioUpload";
@@ -191,12 +191,13 @@ export function App() {
     showNotice,
   });
   const {
-    runGenerationQueue, runBatchGenerate, runBatchVariants, runBatchOutpaint, runPromptAb,
+    runGenerationQueue, runBatchGenerate, runBatchVariants,
   } = useGenerationQueue({
     batchCancelRef, batchGen, batchSkipRef, edges, invalidateBoard, logClient,
     markFreshNode, nodeById, nodes, setBatchGen, setGeneratingId, setQueueExpanded,
     setQueueNow, showNotice,
   });
+  const { runBatchOutpaint, runPromptAb, runBatchStyleUnify } = useBatchGeneration({ batchCancelRef, batchGen, runGenerationQueue, logClient, showNotice });
   const {
     selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection,
     toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize, setCardDue,
@@ -280,8 +281,7 @@ export function App() {
       nodes, selectedId, presentIndex, setPresenting, setPresentIndex,
       setSelectedId, focusNode, closeMenus, closePanels, showNotice,
     });
-  // Board views （看板 v1.3.0 / 日历 v1.3.1) + reminder banners.
-  const [boardView, setBoardView] = useState<BoardView>(null);
+  const [boardView, setBoardView] = useState<BoardView>(null); // 看板/日历/甘特
   const [watermarkTargets, setWatermarkTargets] = useState<typeof nodes | null>(null);
   const [, setBackupTick] = useState(0);
   const backupState = backupReminder({
@@ -424,7 +424,7 @@ export function App() {
             <MultiSelectBar
               alignSelection={alignSelection} batchBarRef={batchBarRef} canvasSize={canvasSize} closeMenus={closeMenus} createFrameAround={createFrameAround}
               deleteSelection={deleteSelection} duplicateSelection={duplicateSelection} exportAnimatedZip={exportAnimatedZip} groupSelection={groupSelection} ungroupSelection={ungroupSelection} exportTransparentZip={exportTransparentZip} readOnly={readOnly}
-              runBatchGenerate={runBatchGenerate} runBatchVariants={runBatchVariants} runBatchOutpaint={runBatchOutpaint} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
+              runBatchGenerate={runBatchGenerate} runBatchVariants={runBatchVariants} runBatchOutpaint={runBatchOutpaint} runBatchStyleUnify={runBatchStyleUnify} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
               setShowBatchAlign={setShowBatchAlign} setShowBatchMore={setShowBatchMore} showBatchAlign={showBatchAlign} showBatchMore={showBatchMore} stackSelection={stackSelection} toggleFavorite={toggleFavorite}
               toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} setCardStatus={setCardStatus} setGenSize={setGenSize} viewport={viewport} onBatchWatermark={setWatermarkTargets}
             />
@@ -449,7 +449,7 @@ export function App() {
         offlineQueue={offlineQueue} openError={openError} openPngExport={openPngExport} pastRef={pastRef} perfNow={perfNow}
         readOnly={readOnly} readOnlyManual={readOnlyManual} redo={redo} runBatchGenerate={runBatchGenerate} selectedUiFrame={selectedUiFrame}
         setBoardId={setBoardId} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel} setGuideStep={setGuideStep}
-        setReadOnly={setReadOnly} onStartPresentation={startPresentation} onOpenKanban={() => setBoardView("kanban")} onOpenCalendar={() => setBoardView("calendar")} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
+        setReadOnly={setReadOnly} onStartPresentation={startPresentation} onOpenKanban={() => setBoardView("kanban")} onOpenCalendar={() => setBoardView("calendar")} onOpenGantt={() => setBoardView("gantt")} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
         setShowExportMenu={setShowExportMenu} setShowExportMore={setShowExportMore} setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory}
         setShowLayers={setShowLayers} setShowSearch={setShowSearch} setShowStory={setShowStory} setShowTidyMenu={setShowTidyMenu} setShowTimeline={setShowTimeline}
         setShowTopMore={setShowTopMore} setTheme={setTheme} showAssets={showAssets} showBoards={showBoards} showExportMenu={showExportMenu}
@@ -563,6 +563,7 @@ export function App() {
           onLocate={(node) => { setBoardView(null); focusNode(node); }}
           onSetStatus={(node, status) => setCardStatus([node], status)}
           onSetDue={(node, due) => setCardDue([node], due)}
+          onSetData={(node, patch) => updateNode.mutate({ id: node.id, data: { ...node.data, ...patch } })}
           showNotice={showNotice}
         />
       </div>

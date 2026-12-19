@@ -7,11 +7,10 @@ import { KIND_META } from "../../lib/kind-meta";
 import { selectionStats } from "../../lib/selection-stats";
 import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/types";
 import { groupIdOf } from "../../lib/canvas-groups";
-import { CARD_STATUSES, type CardStatusKey } from "../../lib/card-status";
-import { GEN_SIZE_PRESETS } from "../../lib/gen-size";
-import { OUTPAINT_PRESETS } from "../../lib/outpaint";
+import { type CardStatusKey } from "../../lib/card-status";
+import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
 import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
-import { Expand, Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, X } from "lucide-react";
+import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, Wand2, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function MultiSelectBar(props: {
@@ -30,6 +29,7 @@ export function MultiSelectBar(props: {
   runBatchGenerate: (targets: CanvasNode[]) => Promise<void>;
   runBatchVariants: (targets: CanvasNode[]) => Promise<void>;
   runBatchOutpaint: (targets: CanvasNode[], presetKey: string) => Promise<void>;
+  runBatchStyleUnify: (targets: CanvasNode[], presetKey: string) => Promise<void>;
   selectedIds: number[];
   selectedNodes: CanvasNode[];
   setBatchDialog: Dispatch<SetStateAction<BatchDialogMode | null>>;
@@ -49,7 +49,7 @@ export function MultiSelectBar(props: {
 }) {
   const {
     alignSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection,
-    duplicateSelection, exportAnimatedZip, exportTransparentZip, groupSelection, readOnly, runBatchGenerate, runBatchVariants, runBatchOutpaint, selectedIds,
+    duplicateSelection, exportAnimatedZip, exportTransparentZip, groupSelection, readOnly, runBatchGenerate, runBatchVariants, runBatchOutpaint, runBatchStyleUnify, selectedIds,
     selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign,
     showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, stackSelection, setCardStatus, setGenSize, onBatchWatermark, ungroupSelection, viewport,
   } = props;
@@ -324,6 +324,9 @@ export function MultiSelectBar(props: {
                             <MenuItem type="button" role="menuitem" aria-label="批量重命名所选卡片"  onClick={() => { setShowBatchMore(false); setBatchDialog("rename"); }}>
                               <SquarePen size={15} className="shrink-0" /> 批量重命名
                             </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="智能命名所选卡片：按卡片内容给通用名改名"  onClick={() => { setShowBatchMore(false); setBatchDialog("smart-name"); }}>
+                              <Wand2 size={15} className="shrink-0" /> 智能命名
+                            </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="批量打标签所选卡片"  onClick={() => { setShowBatchMore(false); setBatchDialog("tags"); }}>
                               <Bookmark size={15} className="shrink-0" /> 批量打标签
                             </MenuItem>
@@ -352,28 +355,7 @@ export function MultiSelectBar(props: {
                             <MenuItem type="button" role="menuitem" aria-label="把所选卡片加入收藏夹"  onClick={() => { setShowBatchMore(false); setBatchDialog("collection"); }}>
                               <FolderHeart size={15} className="shrink-0" /> 加入收藏夹
                             </MenuItem>
-                            <MenuGroup>状态标记</MenuGroup>
-                            {CARD_STATUSES.map((status) => (
-                              <MenuItem key={status.key} type="button" role="menuitem" aria-label={`把所选卡片标记为${status.label}`} onClick={() => { setShowBatchMore(false); setCardStatus(selectedNodes, status.key); }}>
-                                <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: status.color }} /> {status.label}
-                              </MenuItem>
-                            ))}
-                            <MenuItem type="button" role="menuitem" aria-label="清除所选卡片的状态标记" onClick={() => { setShowBatchMore(false); setCardStatus(selectedNodes, ""); }}>
-                              <X size={15} className="shrink-0" /> 清除状态
-                            </MenuItem>
-                            <MenuGroup>批量扩图预设</MenuGroup>
-                            {OUTPAINT_PRESETS.map((preset) => (
-                              <MenuItem key={preset.key} type="button" role="menuitem" aria-label={`把所选有图卡片${preset.label}：${preset.hint}`} onClick={() => { setShowBatchMore(false); void runBatchOutpaint(selectedNodes, preset.key); }}>
-                                <Expand size={15} className="shrink-0" /> {preset.label}
-                                <span className="menu-hint">{preset.hint}</span>
-                              </MenuItem>
-                            ))}
-                            <MenuGroup>生成尺寸（批量）</MenuGroup>
-                            {GEN_SIZE_PRESETS.map((preset) => (
-                              <MenuItem key={preset.key} type="button" role="menuitem" aria-label={`把所选卡片生成尺寸设为${preset.label}`} onClick={() => { setShowBatchMore(false); setGenSize(selectedNodes, preset.key); }}>
-                                <Scaling size={15} className="shrink-0" /> {preset.label}
-                              </MenuItem>
-                            ))}
+                            <MultiSelectBatchGroups selectedNodes={selectedNodes} onCloseMenu={() => setShowBatchMore(false)} setCardStatus={setCardStatus} runBatchOutpaint={runBatchOutpaint} runBatchStyleUnify={runBatchStyleUnify} setGenSize={setGenSize} />
                           </div>
                         )}
                       </div>
