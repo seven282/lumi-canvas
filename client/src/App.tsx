@@ -1,5 +1,3 @@
-
-
 import { setFailureNoticeText } from "@hatch/space-sdk/client";
 
 // Component engineering (v0.8.0): UI primitives, canvas/panel

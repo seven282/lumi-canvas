@@ -4,7 +4,7 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.4.4-blue)
+![版本](https://img.shields.io/badge/version-1.4.5-blue)
 ![测试](https://img.shields.io/badge/tests-562%20passing-brightgreen)
 ![覆盖率](https://img.shields.io/badge/coverage-93.20%25%20lines-brightgreen)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
@@ -58,6 +58,12 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
 ### 视频
 - 镜头时间线：排序、时长分布、镜头依赖、转场、配音稿与
   字幕时间轴、成片检查清单
+- 多关键帧镜头：首尾帧/三关键帧/五关键帧预设，每帧可写
+  描述，生成提示词与剪辑清单自动带上
+- 图文成片：文案（粘贴或取画布文本卡）拆成镜头卡，台词与
+  时长按朗读速度对齐，接在时间线末尾
+- 智能字幕对齐：长台词导出 SRT/ASS 自动拆条按朗读节奏
+  对齐，台词说不完的镜头一键按台词定时长
 - 图片动画：12 种预设，导出 GIF/WebP/MP4；Lottie 播放与导出
 - 镜头清单核对、音频响度检查、视频资产包导出
 
