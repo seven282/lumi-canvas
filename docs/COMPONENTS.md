@@ -53,11 +53,14 @@ client/src/
                            离线重试 / useHistory 撤销 / useLayers 图层 /
                            usePresence …）
   lib/                     纯逻辑与数据（core / cutout 抠图引擎 /
-                           search-index 搜索索引 / image-cache 解码缓存 /
-                           generation-failure 失败分类 / smart-assets
-                           智能标签与相似 / ui-variants 变体与断点 /
-                           timeline-keyframes 关键帧与字幕样式 /
-                           ui-design / animation /
+                           search-index 搜索索引 / layout-smart 对齐与
+                           智能分布 / image-cache 解码缓存 /
+                           generation-failure 失败分类 /
+                           generation-queue 队列优先级 / smart-assets
+                           智能标签分组与相似 / ui-variants 变体与断点 /
+                           timeline-keyframes 关键帧缓动与字幕样式 /
+                           ui-design 设计模型 / ui-design-export 代码
+                           导出 / animation /
                            video / lottie / tokens / types / motion / prefs /
                            kind-meta 卡片类型注册表 / node-utils 卡片
                            摘要与排序 / text-style 文字卡 / prompt-pack
@@ -103,7 +106,7 @@ tests/                     单元 + 安全 + 组件护栏测试
    尺寸走 `ICON_SIZE`（13/15/18/22）；禁止混用其他图标库、
    禁止在 ui 组件里手写 SVG 图标（画布图形 SVG 除外）。
 5. **导出复用同一套**：UI 设计模式导出的 HTML/React/CSS
-   令牌（`lib/ui-design.ts` 的 `exportTokens`）与画布共用
+   令牌（`lib/ui-design-export.ts` 的 `exportTokens`）与画布共用
    令牌命名，导出代码不另发明一套颜色/圆角。
 6. **新组件落位**：通用 → `components/ui`；应用框架（顶栏/
    左栏/缩放/右键菜单/画布层）→ `components/chrome`；画布专属

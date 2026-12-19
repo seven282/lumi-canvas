@@ -171,3 +171,59 @@ export function subtitleCuesOf(
     }];
   });
 }
+
+/** Keyframe easing （关键帧缓动）: how motion between keyframes
+ *  accelerates, stored per shot as data.keyframeEasing and written
+ *  into the edit list so the editor applies the same curve. */
+export const KEYFRAME_EASINGS = [
+  { key: "linear", label: "线性" },
+  { key: "ease-in", label: "缓入" },
+  { key: "ease-out", label: "缓出" },
+  { key: "ease-in-out", label: "缓入缓出" },
+] as const;
+
+export type KeyframeEasing = (typeof KEYFRAME_EASINGS)[number]["key"];
+
+export function keyframeEasingOf(raw: string | undefined): KeyframeEasing {
+  return KEYFRAME_EASINGS.some((e) => e.key === raw)
+    ? (raw as KeyframeEasing)
+    : "ease-in-out";
+}
+
+export function keyframeEasingLabel(raw: string | undefined): string {
+  const key = keyframeEasingOf(raw);
+  return KEYFRAME_EASINGS.find((e) => e.key === key)?.label ?? "缓入缓出";
+}
+
+/** Eased progress for a linear t in [0,1] — the curve the preview
+ *  and the edit list both describe. */
+export function easedProgress(t: number, easing: KeyframeEasing): number {
+  const x = Math.min(1, Math.max(0, t));
+  switch (easing) {
+    case "linear":
+      return x;
+    case "ease-in":
+      return x * x;
+    case "ease-out":
+      return 1 - (1 - x) * (1 - x);
+    case "ease-in-out":
+      return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  }
+}
+
+/** Batch subtitle sizes （字幕批量样式）: one tap sets every shot's
+ *  data.subtitleSize; the ASS export honours it over the preset. */
+export const SUBTITLE_SIZES = [
+  { key: "small", label: "小字", fontSize: 40 },
+  { key: "standard", label: "标准", fontSize: 48 },
+  { key: "large", label: "大字", fontSize: 56 },
+  { key: "xlarge", label: "特大", fontSize: 64 },
+] as const;
+
+export function subtitleFontSize(
+  raw: string | undefined,
+  fallback: number,
+): number {
+  const size = SUBTITLE_SIZES.find((s) => s.key === raw);
+  return size ? size.fontSize : fallback;
+}

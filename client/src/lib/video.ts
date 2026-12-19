@@ -8,6 +8,12 @@
 // before it ships. Pure functions only — unit-tested in
 // tests/video.test.ts, shared by the inspector, timeline and exports.
 
+import {
+  keyframeEasingLabel,
+  keyframeTimeSec,
+  parseKeyframes,
+} from "./timeline-keyframes";
+
 export type CardData = Record<string, string>;
 
 const clean = (v: string | undefined) => (v?? "").trim();
@@ -548,6 +554,8 @@ if (s.firstFrame || s.lastFrame)
 lines.push(` 首帧：${s.firstFrame?? "—"} · 尾帧：${s.lastFrame?? "—"}`);
 if (s.subjects.length) lines.push(` 出场：${s.subjects.join("、")}`);
 if (s.animation) lines.push(` 图片动画：${s.animation}（与字幕、音频同轨对齐）`);
+const keyframes = parseKeyframes(d.keyframes);
+if (keyframes.length) lines.push(` 关键帧（${keyframeEasingLabel(d.keyframeEasing)}）：${keyframes.map((stop) => `${stop}% @${formatTimecode(keyframeTimeSec(r.start, s.durationSec, stop))}`).join(" · ")}`);
 });
 lines.push("", "");
 let anyCue = false;

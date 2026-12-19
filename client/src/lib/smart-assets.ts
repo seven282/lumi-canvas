@@ -124,3 +124,71 @@ export function similarNodes<T extends SmartAssetNode>(
     .sort((a, b) => b.score - a.score || a.node.id - b.node.id)
     .slice(0, limit);
 }
+
+/** Smart grouping （智能分组） for the asset list: favourites first,
+ *  then one group per shared smart tag (≥2 cards; a card joins its
+ *  first matching group only, so nothing lists twice), the rest
+ *  under 其他. Kind tags and 有图 never form groups — the kind
+ *  grouping already covers those. */
+export function smartGroupsOf<T extends SmartAssetNode>(
+  nodes: T[],
+): { label: string; nodes: T[] }[] {
+  const groups: { label: string; nodes: T[] }[] = [];
+  const placed = new Set<number>();
+  const favourites = nodes.filter((n) => n.data.favorite === "1");
+  if (favourites.length > 0) {
+    groups.push({ label: "收藏", nodes: favourites });
+    for (const n of favourites) placed.add(n.id);
+  }
+  const kindTagValues = new Set(Object.values(KIND_TAGS));
+  const counts = new Map<string, number>();
+  for (const node of nodes) {
+    if (placed.has(node.id)) continue;
+    for (const tag of smartTagsOf(node)) {
+      if (kindTagValues.has(tag) || tag === "有图") continue;
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  const groupTags = [...counts.entries()]
+    .filter(([, count]) => count >= 2)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"))
+    .map(([tag]) => tag);
+  for (const tag of groupTags) {
+    const members = nodes.filter(
+      (n) => !placed.has(n.id) && smartTagsOf(n).includes(tag),
+    );
+    if (members.length < 2) continue;
+    groups.push({ label: `智能 · ${tag}`, nodes: members });
+    for (const n of members) placed.add(n.id);
+  }
+  const rest = nodes.filter((n) => !placed.has(n.id));
+  if (rest.length > 0) groups.push({ label: "其他", nodes: rest });
+  return groups;
+}
+
+/** Tags worth suggesting in the batch-tag dialog: smart tags at
+ *  least half the selection shares, minus tags every card already
+ *  carries by hand. One tap adds them to the batch. */
+export function suggestedBatchTags(
+  nodes: SmartAssetNode[],
+  limit = 6,
+): string[] {
+  if (nodes.length === 0) return [];
+  const counts = new Map<string, number>();
+  for (const node of nodes) {
+    for (const tag of smartTagsOf(node)) {
+      if (tag === "有图") continue;
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  const alreadyAll = (tag: string) =>
+    nodes.every((n) =>
+      (n.data.tags ?? "").split(/\s+/).includes(tag),
+    );
+  return [...counts.entries()]
+    .filter(([, count]) => count * 2 >= nodes.length)
+    .map(([tag]) => tag)
+    .filter((tag) => !alreadyAll(tag))
+    .sort((a, b) => a.localeCompare(b, "zh-CN"))
+    .slice(0, limit);
+}

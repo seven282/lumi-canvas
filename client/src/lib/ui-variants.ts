@@ -3,7 +3,7 @@
 // (button / card / badge / input); breakpoints drive the editor's
 // preview width so a design can be checked at phone / tablet /
 // desktop widths without changing the saved frame.
-import type { UiElement, UiElementType } from "./ui-design";
+import type { UiDesign, UiElement, UiElementType } from "./ui-design";
 
 export interface UiVariant {
   key: string;
@@ -67,4 +67,51 @@ export function breakpointOverflow(
   width: number,
 ): number {
   return elements.filter((e) => !e.hidden && e.x + e.w > width + 0.5).length;
+}
+
+/** Apply one variant to every element of the same type(s) at once
+ *  （变体一键套用）: restyle all buttons/cards in a single tap instead
+ *  of element by element. Locked elements are left alone. Returns
+ *  the next elements plus how many actually changed. */
+export function applyVariantToSameType(
+  elements: UiElement[],
+  variant: UiVariant,
+): { elements: UiElement[]; changed: number } {
+  let changed = 0;
+  const next = elements.map((element) => {
+    if (element.locked || !variant.types.includes(element.type)) {
+      return element;
+    }
+    const differs = Object.entries(variant.patch).some(
+      ([key, value]) => element[key as keyof UiElement] !== value,
+    );
+    if (!differs) return element;
+    changed += 1;
+    return { ...element, ...variant.patch };
+  });
+  return { elements: next, changed };
+}
+
+/** A copy of the design fitted to a breakpoint width for export
+ *  （断点导出）: geometry and type scale by width/frame-width so the
+ *  exported HTML really is the phone/tablet/desktop layout, while
+ *  the saved design keeps its own frame. Font sizes floor at 10pt
+ *  so scaled-down text stays readable. */
+export function designAtBreakpoint(design: UiDesign, width: number): UiDesign {
+  if (!Number.isFinite(width) || width <= 0 || design.frame.w <= 0) {
+    return design;
+  }
+  const scale = width / design.frame.w;
+  return {
+    ...design,
+    frame: { ...design.frame, w: width, h: Math.round(design.frame.h * scale) },
+    elements: design.elements.map((element) => ({
+      ...element,
+      x: Math.round(element.x * scale),
+      y: Math.round(element.y * scale),
+      w: Math.max(1, Math.round(element.w * scale)),
+      h: Math.max(1, Math.round(element.h * scale)),
+      fontSize: Math.max(10, Math.round(element.fontSize * scale)),
+    })),
+  };
 }
