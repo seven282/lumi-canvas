@@ -9,6 +9,7 @@ import {
   enqueueOffline,
   isDraftFresh,
   isRetryableFailure,
+  matchesAllTerms,
   OFFLINE_QUEUE_CAP,
   parseOfflineQueue,
   parseOpsLog,
@@ -119,6 +120,50 @@ describe("search index", () => {
     expect(searchIndexQuery(index, "镜头").map((h) => h.id)).toEqual([2]);
     expect(searchIndexQuery(index, "  ")).toEqual([]);
     expect(searchIndexQuery(index, "不存在的词")).toEqual([]);
+  });
+  test("multi-keyword AND across title, tags and fields", () => {
+    // 小鹿 in title + 定稿 in tags -> only card 1.
+    expect(searchIndexQuery(index, "小鹿 定稿").map((h) => h.id)).toEqual([1]);
+    // 小鹿 in fields + 森林 in fields -> only card 2.
+    expect(searchIndexQuery(index, "小鹿 森林").map((h) => h.id)).toEqual([2]);
+    // One term unmatched anywhere -> no hit, however good the rest.
+    expect(searchIndexQuery(index, "小鹿 不存在")).toEqual([]);
+    // Extra whitespace and case are normalised.
+    expect(searchIndexQuery(index, "  fluffy   DEER ").map((h) => h.id)).toEqual([1]);
+  });
+  test("matchesAllTerms gates library and board filters the same way", () => {
+    expect(matchesAllTerms("小鹿 定稿 参考图", "小鹿 定稿")).toBe(true);
+    expect(matchesAllTerms("小鹿 定稿 参考图", "小鹿 森林")).toBe(false);
+    expect(matchesAllTerms("anything", "  ")).toBe(true);
+  });
+  test("#tag matches the tags field only, -term excludes anywhere", () => {
+    // 定稿 is a tag on card 1 and in its title; 场景 is only a tag.
+    expect(searchIndexQuery(index, "#定稿").map((h) => h.id)).toEqual([1]);
+    expect(searchIndexQuery(index, "#场景").map((h) => h.id)).toEqual([3]);
+    // 森林 appears in card 2 fields and card 3 title, but is nobody's
+    // tag, so #森林 finds nothing while plain 森林 finds both.
+    expect(searchIndexQuery(index, "#森林")).toEqual([]);
+    expect(searchIndexQuery(index, "小鹿 -森林").map((h) => h.id)).toEqual([1]);
+    expect(searchIndexQuery(index, "-森林").map((h) => h.id)).toEqual([1]);
+    // Combined: tag + include + exclude.
+    expect(searchIndexQuery(index, "#主体 小鹿 -森林").map((h) => h.id)).toEqual([1]);
+    expect(searchIndexQuery(index, "#主体 -定稿")).toEqual([]);
+    // Lone syntax tokens are ignored, not searched literally.
+    expect(searchIndexQuery(index, "# -")).toEqual([]);
+    expect(searchIndexQuery(index, "小鹿 #").map((h) => h.id)).toEqual([1, 2]);
+  });
+  test("matchesAllTerms honours #tag and -term in joined haystacks", () => {
+    expect(matchesAllTerms("小鹿定稿 定稿 主体 参考图", "#定稿")).toBe(true);
+    expect(matchesAllTerms("小鹿定稿 定稿 主体 参考图", "-森林")).toBe(true);
+    expect(matchesAllTerms("镜头 小鹿走进森林", "小鹿 -森林")).toBe(false);
+    expect(matchesAllTerms("anything", "# -")).toBe(true);
+    // With a tags field given, #tag checks that field only: a title
+    // containing the word does not count, and tagless items (projects,
+    // tagsText "") never match a #tag query.
+    expect(matchesAllTerms("小鹿定稿 参考图", "#定稿", "主体")).toBe(false);
+    expect(matchesAllTerms("小鹿定稿 参考图", "#定稿", "定稿 主体")).toBe(true);
+    expect(matchesAllTerms("小鹿lumi", "#小鹿", "")).toBe(false);
+    expect(matchesAllTerms("小鹿lumi", "小鹿", "")).toBe(true);
   });
 });
 

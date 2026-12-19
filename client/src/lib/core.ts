@@ -1492,22 +1492,98 @@ export function buildSearchIndex(
     snippetSource: item.fieldValues.find((v) => v.trim()) ?? "",
   }));
 }
+/** Space-separated search terms, lowercased and capped so a pasted
+ *  paragraph can't turn one keystroke into hundreds of scans. */
+export function splitSearchTerms(rawQuery: string): string[] {
+  return rawQuery
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 8);
+}
+/** Search syntax on top of space-separated AND terms:
+ *  `#定稿` matches only the tags field, `-森林` excludes any card
+ *  containing the term. Lone `#` / `-` tokens are ignored. */
+export interface ParsedSearchQuery {
+  include: string[];
+  tags: string[];
+  exclude: string[];
+}
+export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
+  const parsed: ParsedSearchQuery = { include: [], tags: [], exclude: [] };
+  for (const token of splitSearchTerms(rawQuery)) {
+    if (token.startsWith("#") && token.length > 1) parsed.tags.push(token.slice(1));
+    else if (token.startsWith("-") && token.length > 1) parsed.exclude.push(token.slice(1));
+    else if (token !== "#" && token !== "-") parsed.include.push(token);
+  }
+  return parsed;
+}
+
+/** Multi-keyword AND match: every include term must appear in the
+ *  haystack, no excluded term may, and `#tag` terms must appear in
+ *  `tagsText` (the item's tags field) when the caller provides it —
+ *  pass "" for items with no tags (projects) so `#tag` never matches
+ *  them. Without `tagsText`, `#tag` falls back to the haystack.
+ *  An empty query matches everything (callers gate on that). */
+export function matchesAllTerms(
+  haystack: string,
+  rawQuery: string,
+  tagsText?: string,
+): boolean {
+  const { include, tags, exclude } = parseSearchQuery(rawQuery);
+  if (include.length + tags.length + exclude.length === 0) return true;
+  const text = haystack.toLowerCase();
+  const tagText = (tagsText ?? haystack).toLowerCase();
+  return (
+    include.every((term) => text.includes(term)) &&
+    tags.every((term) => tagText.includes(term)) &&
+    exclude.every((term) => !text.includes(term))
+  );
+}
 export function searchIndexQuery(
   index: SearchIndexEntry[],
   rawQuery: string,
   limit = 12,
 ): { id: number; score: number; snippet: string }[] {
-  const q = rawQuery.trim().toLowerCase();
-  if (!q) return [];
+  const { include: terms, tags, exclude } = parseSearchQuery(rawQuery);
+  if (terms.length + tags.length + exclude.length === 0) return [];
   const hits: { id: number; score: number; snippet: string }[] = [];
   for (const entry of index) {
-    let score = -1;
-    if (entry.title.includes(q)) score = entry.title.startsWith(q) ? 0 : 1;
-    else if (entry.tags.includes(q)) score = 2;
-    else if (entry.kindLabel.includes(q)) score = 3;
-    else if (entry.fields.includes(q)) score = 4;
-    if (score < 0) continue;
-    const snippet = entry.fields.includes(q)
+    // `#tag` terms must hit the tags field itself, not just any text;
+    // `-term` drops the card if the term appears anywhere on it.
+    if (!tags.every((term) => entry.tags.includes(term))) continue;
+    if (
+      exclude.some(
+        (term) =>
+          entry.title.includes(term) ||
+          entry.tags.includes(term) ||
+          entry.kindLabel.includes(term) ||
+          entry.fields.includes(term),
+      )
+    )
+      continue;
+    // Every term must hit somewhere; score sums each term's best tier
+    // (title prefix 0 < title 1 < tags 2 < kind 3 < fields 4), so a
+    // card matching all terms in its title still ranks first.
+    let score = tags.length * 2;
+    let matched = true;
+    let fieldHit = false;
+    for (const term of terms) {
+      if (entry.title.includes(term))
+        score += entry.title.startsWith(term) ? 0 : 1;
+      else if (entry.tags.includes(term)) score += 2;
+      else if (entry.kindLabel.includes(term)) score += 3;
+      else if (entry.fields.includes(term)) {
+        score += 4;
+        fieldHit = true;
+      } else {
+        matched = false;
+        break;
+      }
+    }
+    if (!matched) continue;
+    const snippet = fieldHit
       ? entry.snippetSource.replace(/\s+/g, " ").slice(0, 60)
       : "";
     hits.push({ id: entry.id, score, snippet });
@@ -1807,7 +1883,12 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "0.2.0";
+export const APP_VERSION = "0.6.0";
+
+/** One-line summary of this release, shown by 关于 / command palette.
+ *  Kept beside APP_VERSION so a version bump updates both together. */
+export const APP_RELEASE_NOTE =
+  "卡片搜索结果导航：命中计数、上一个/下一个、回车逐个跳转定位高亮";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 
@@ -1886,4 +1967,96 @@ export function shouldAutoRetryGeneration(message: string, attempt: number): boo
   if (/太频繁|上限|不合法|格式|不存在|锁定|冲突|内容|审核|不支持|太大了/.test(message)) return false;
   const m = message.toLowerCase();
   return m === "" || /network|fetch|timeout|timed out|连接|网络|超时|繁忙|稍后|503|502|504|429|econn|socket|aborted|overloaded|try again/.test(m);
+}
+
+/** Recent searches for the global search palette: newest first,
+ *  de-duplicated case-insensitively, capped. Command queries
+ *  (leading ">") and blanks are never recorded. */
+export const RECENT_SEARCH_CAP = 8;
+
+export function pushRecentSearch(list: string[], rawQuery: string): string[] {
+  const query = rawQuery.trim().replace(/\s+/g, " ");
+  if (!query || query.startsWith(">")) return list;
+  const rest = list.filter((q) => q.toLowerCase() !== query.toLowerCase());
+  return [query, ...rest].slice(0, RECENT_SEARCH_CAP);
+}
+
+/** Parse the persisted recent-search list; anything malformed
+ *  (non-JSON, non-array, non-string / blank / command entries,
+ *  duplicates) is dropped instead of breaking the palette. */
+export function parseRecentSearches(raw: string | null): string[] {
+  if (!raw) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const out: string[] = [];
+  for (const entry of parsed) {
+    if (typeof entry !== "string") continue;
+    const query = entry.trim().replace(/\s+/g, " ");
+    if (!query || query.startsWith(">")) continue;
+    if (out.some((q) => q.toLowerCase() === query.toLowerCase())) continue;
+    out.push(query);
+    if (out.length >= RECENT_SEARCH_CAP) break;
+  }
+  return out;
+}
+
+/* Search-result navigation for the asset list's card search
+   （搜索卡片）: hits are walked in canvas reading order
+   (top-to-bottom, then left-to-right) so 上一个 / 下一个 moves
+   predictably across the board instead of jumping around by
+   relevance score. Pure logic — the UI only renders and focuses. */
+export interface SearchHitSpot {
+  id: number;
+  x: number;
+  y: number;
+}
+
+/** Order search hits for navigation: reading order on the canvas
+ *  (y, then x), id as the stable tiebreak. Input is not mutated. */
+export function orderSearchHits<T extends SearchHitSpot>(
+  hits: readonly T[],
+): T[] {
+  return [...hits].sort((a, b) => a.y - b.y || a.x - b.x || a.id - b.id);
+}
+
+/** Index after stepping through hits, wrapping at both ends.
+ *  `current < 0` means "not jumped yet": 下一个 lands on the first
+ *  hit, 上一个 on the last. Returns -1 when there are no hits, so
+ *  callers can show the empty state instead of jumping nowhere. */
+export function stepSearchHitIndex(
+  current: number,
+  total: number,
+  delta: number,
+): number {
+  if (total <= 0) return -1;
+  if (current < 0 || current >= total) return delta < 0 ? total - 1 : 0;
+  return (((current + delta) % total) + total) % total;
+}
+
+/** Id of the hit to jump to next, given ordered hit ids and the
+ *  current hit id (null before the first jump, or an id that has
+ *  left the hit list after the query / filters changed — both
+ *  restart from the nearest end). Null when there are no hits. */
+export function nextSearchHitId(
+  hitIds: readonly number[],
+  currentId: number | null,
+  delta: number,
+): number | null {
+  if (hitIds.length === 0) return null;
+  const current = currentId == null ? -1 : hitIds.indexOf(currentId);
+  const idx = stepSearchHitIndex(current, hitIds.length, delta);
+  return idx >= 0 ? (hitIds[idx] ?? null) : null;
+}
+
+/** "3/12" hit counter: 0 before the first jump, "0/0" with no hits. */
+export function searchHitCountLabel(currentIndex: number, total: number): string {
+  if (total <= 0) return "0/0";
+  const shown =
+    currentIndex >= 0 && currentIndex < total ? currentIndex + 1 : 0;
+  return `${shown}/${total}`;
 }

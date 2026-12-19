@@ -229,3 +229,14 @@ scripts/check-version.mjs 四处版本一致性校验。
 测试：`bun test tests` 181 pass / 0 fail（新增
 tests/engineering.test.ts 6 个：导入分类/上限/网格、
 生成重试判定、成本提示、版本格式）。
+
+## 2026-12-19 自动优化轮（v0.4.0）
+
+新增：全局搜索「最近搜索」——空查询时面板顶部显示最近 8 次搜索词，
+点按重搜、可一键清除；打开任意结果时记录搜索词（去重、最新在前，
+`>` 命令查询不记录），只存本机 localStorage。
+修复：package.json 的 version 字段被包管理覆盖丢失、版本一致性
+检查失败，已补回并四处版本源升至 0.4.0 对齐。
+测试：`bun test tests` 186 pass / 0 fail（新增 3 个最近搜索测试：
+去重/上限、空白与命令不记录、损坏持久化数据消毒）；
+`node scripts/check-version.mjs` 通过（v0.4.0）。
