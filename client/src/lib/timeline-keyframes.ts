@@ -4,6 +4,8 @@
 // styles are named presets stored per shot (data.subtitleStyle)
 // and honoured by the ASS export (SRT carries no styling).
 import { applySubOffset, subOffsetOf } from "./subtitle-timing";
+import { splitDialogueCues } from "./subtitle-align";
+import { estimateSpeechSeconds } from "./video-audio";
 
 export const KEYFRAME_STOPS = [0, 25, 50, 75, 100] as const;
 
@@ -170,13 +172,38 @@ export function subtitleCuesOf(
     const linkedVoice = shot.audios.find((a) => (a.data.speaker ?? "").trim());
     const translation = (shot.data.dialogueEn ?? "").trim();
     const timed = applySubOffset(range, subOffsetOf(shot.data));
-    return [{
-      start: timed.start,
-      end: timed.end,
-      text,
-      speaker: linkedVoice?.data.speaker?.trim(),
-      ...(translation ? { translation } : {}),
-    }];
+    const speaker = linkedVoice?.data.speaker?.trim();
+    // Smart alignment (v1.4.5): a long line becomes several cues
+    // inside the shot, each timed by its reading length. A
+    // translated line stays one cue so the pair never desyncs.
+    const pieces = translation ? [text] : splitDialogueCues(text);
+    if (pieces.length <= 1) {
+      return [{
+        start: timed.start,
+        end: timed.end,
+        text,
+        speaker,
+        ...(translation ? { translation } : {}),
+      }];
+    }
+    const weights = pieces.map((p) => Math.max(estimateSpeechSeconds(p), 0.4));
+    const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+    const span = Math.max(timed.end - timed.start, pieces.length * 0.4);
+    let cursor = timed.start;
+    return pieces.map((piece, pieceIndex) => {
+      const isLast = pieceIndex === pieces.length - 1;
+      const end = isLast
+        ? timed.start + span
+        : cursor + (span * (weights[pieceIndex] ?? 0.4)) / totalWeight;
+      const cue = {
+        start: Math.round(cursor * 100) / 100,
+        end: Math.round(end * 100) / 100,
+        text: piece,
+        speaker,
+      };
+      cursor = end;
+      return cue;
+    });
   });
 }
 

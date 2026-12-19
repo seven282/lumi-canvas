@@ -13,6 +13,7 @@ keyframeEasingLabel,
 keyframeTimeSec,
 parseKeyframes,
 } from "./timeline-keyframes";
+import { keyframePromptLine, parseKeyframeNotes } from "./video-batch";
 
 export type CardData = Record<string, string>;
 
@@ -62,6 +63,8 @@ transition: string;
 negative: string;
 firstFrame?: string;
 lastFrame?: string;
+/** Multi-keyframe line (v1.4.5), empty when no stops set. */
+keyframes: string;
 /** Hand-written prompt on the card, if any. */
 prompt: string;
 }
@@ -88,6 +91,7 @@ transition: clean(data.transition),
 negative: clean(data.negative),
 firstFrame: frames.first,
 lastFrame: frames.last,
+keyframes: keyframePromptLine(data),
 prompt: clean(data.prompt),
 };
 }
@@ -109,6 +113,7 @@ const lines = [
 cam && `镜头：${cam}`,
 p.lighting && `光线：${p.lighting}`,
 p.beats && `节拍：${p.beats}`,
+p.keyframes,
 p.dialogue && `台词：「${p.dialogue}」`,
 p.sound && `音效：${p.sound}`,
 p.duration && `时长：${p.duration}`,
@@ -122,6 +127,7 @@ head.join("，"),
 cam && `运镜：${cam}（一镜只做这一个运动）`,
 p.lighting && `光线：${p.lighting}`,
 p.beats && `动作节拍：${p.beats}`,
+p.keyframes,
 p.firstFrame && `首帧参考：「${p.firstFrame}」`,
 p.lastFrame && `尾帧参考：「${p.lastFrame}」`,
 p.negative && `负面提示词（填到负面词框）：${p.negative}`,
@@ -135,6 +141,7 @@ body,
 cam && `镜头：${cam}`,
 p.lighting && `光线氛围：${p.lighting}`,
 p.beats && `节拍：${p.beats}`,
+p.keyframes,
 p.dialogue && `台词：「${p.dialogue}」`,
 p.duration && `时长：${p.duration}`,
 p.negative && `不要出现：${p.negative}`,
@@ -147,6 +154,7 @@ const bits = [
 cam && `camera: ${cam}`,
 p.lighting && `lighting: ${p.lighting}`,
 p.beats && `beats: ${p.beats}`,
+p.keyframes,
 p.negative && `avoid: ${p.negative}`,
 ].filter(Boolean);
 return bits.join(". ");
@@ -158,6 +166,7 @@ p.firstFrame && `起始帧：「${p.firstFrame}」，从这一状态开始`,
 p.lastFrame && `结束帧：「${p.lastFrame}」，运动收束到这一状态`,
 cam && `运镜：${cam}`,
 p.beats && `中间节拍：${p.beats}`,
+p.keyframes,
 p.negative && `避免：${p.negative}`,
 ].filter(Boolean);
 return lines.join("\n");
@@ -168,6 +177,7 @@ head.join("，"),
 cam && `镜头：${cam}`,
 p.lighting && `光线：${p.lighting}`,
 p.beats && `节拍：${p.beats}`,
+p.keyframes,
 p.dialogue && `台词：「${p.dialogue}」`,
 p.negative && `不要：${p.negative}`,
 ].filter(Boolean);
@@ -178,6 +188,7 @@ const tail = [
 cam && `镜头：${cam}`,
 p.lighting && `光线：${p.lighting}`,
 p.beats && `节拍：${p.beats}`,
+p.keyframes,
 p.dialogue && `台词：「${p.dialogue}」`,
 p.duration && `时长：${p.duration}`,
 p.sound && `音效/配乐：${p.sound}`,
@@ -425,7 +436,7 @@ lines.push(` 首帧：${s.firstFrame?? "—"} · 尾帧：${s.lastFrame?? "—"}
 if (s.subjects.length) lines.push(` 出场：${s.subjects.join("、")}`);
 if (s.animation) lines.push(` 图片动画：${s.animation}（与字幕、音频同轨对齐）`);
 const keyframes = parseKeyframes(d.keyframes);
-if (keyframes.length) lines.push(` 关键帧（${keyframeEasingLabel(d.keyframeEasing)}）：${keyframes.map((stop) => `${stop}% @${formatTimecode(keyframeTimeSec(r.start, s.durationSec, stop))}`).join(" · ")}`);
+if (keyframes.length) { const notes = parseKeyframeNotes(d.keyframeNotes); lines.push(` 关键帧（${keyframeEasingLabel(d.keyframeEasing)}）：${keyframes.map((stop) => `${stop}% @${formatTimecode(keyframeTimeSec(r.start, s.durationSec, stop))}${notes[stop]? ` ${notes[stop]}`: ""}`).join(" · ")}`); }
 });
 lines.push("", "");
 let anyCue = false;
