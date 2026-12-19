@@ -3,6 +3,54 @@
 本项目遵循语义化版本。每次优化同步更新 `VERSION`、`package.json`、
 画布内 `APP_VERSION` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [0.10.0] - 2026-12-19
+
+### 新增
+- 搜索语法新增双引号完整短语：`"小鹿 lumi"` 作为一个完整短语匹配
+  （短语内空格不拆词），`-"完整短语"` 排除完整短语，中文弯引号
+  “…” 同样可用；未闭合引号优雅降级为普通词（去掉引号），空引号
+  忽略，输入中途不报错、不让搜索失效。原有多关键词 AND、#标签、
+  -排除词、最近搜索行为不变。
+- 全局搜索（Ctrl+K）与资产列表/节点列表搜索共用同一套解析逻辑
+  （`client/src/lib/core.ts` 的 `parseSearchQuery`，护栏测试保证
+  只有一份）；帮助里的搜索语法提示补了引号短语用法，不新增入口、
+  不新增弹窗。
+- 单元测试新增 4 个（短语命中/不命中、-"短语" 排除、未闭合与
+  空引号降级、与 #标签/-排除词/多关键词组合）。
+
+### 检查位置
+- Ctrl+K 全局搜索输入 `"小鹿 lumi"`：只出连着写这个短语的卡；
+  再试 `-"小鹿 lumi"`、`"小鹿`（不闭合）与左侧资产搜索框同样输入。
+
+## [0.9.0] - 2026-12-19
+
+### 重构（功能不变）
+- 继续组件化（第二轮）：App.tsx 从 26066 行降到约 22900 行。
+  新拆模块：`lib/kind-meta.tsx`（卡片类型注册表 KIND_META，
+  全站唯一来源）、`lib/node-utils.ts`（卡片颜色/标签/标志位/
+  镜头排序/分组框成员/连线标签/卡片摘要）、`lib/text-style.ts`
+  （文字卡预设与高度测量）、`lib/prompt-pack.ts`（适配器/人物/
+  镜头提示词包）、`lib/export-pack.ts`（Markdown/提示词/项目
+  JSON/CSV/分镜 CSV 导出包）、`lib/comfy-workflow.ts`、
+  `lib/save-file.ts`（保存对话框与导出文件名）、
+  `lib/overlay-canvas.ts` + `lib/image-canvas.ts`（导出画布绘制）、
+  `lib/drop-files.ts`（拖放文件夹收集）、
+  `components/canvas/OverlaySvg.tsx`（图形/弯曲文字 SVG）、
+  `components/panels/Minimap.tsx`（小地图）、
+  `components/panels/GlobalSearch.tsx`（Ctrl+K 全局搜索面板）。
+- 服务端：UI 设计模式的帧/主题表、元素计划 schema、提示词与
+  design.json 构建从 `server/src/actions.ts` 拆到
+  `server/src/ui-design-build.ts`（纯逻辑，actions 只留调用）。
+- 护栏测试更新：App.tsx 行数棘轮 26200→23100；新增模块存在性、
+  KIND_META 单一来源、搜索解析器单一来源检查。组件文档
+  `docs/COMPONENTS.md` 同步目录与剩余拆分路线（NodeCard、
+  Inspector、弹窗、hooks、server actions 按域拆）。
+
+### 检查位置
+- 画布外观与操作应与 v0.8.0 完全一致：选中卡顶栏、Ctrl+K 搜索、
+  小地图、导出菜单、文字卡、图形卡逐个点一遍即可。
+- 仓库里看 `docs/COMPONENTS.md` 与 `client/src/lib/` 新模块。
+
 ## [0.8.0] - 2026-12-19
 
 ### 重构（功能不变）

@@ -17,12 +17,18 @@ client/src/
       Feedback.tsx         Spinner / EmptyState / Toast
       Controls.tsx         Segmented / AdvancedFold / HelpSection
       index.ts             统一出口：从 "../ui" 导入，不深挖文件
-    canvas/                画布专属组件（SafeImage …）
+    canvas/                画布专属组件（SafeImage / OverlaySvg …）
     panels/                面板组件（SidePanelHeader / OnboardingGuide /
-                           ExportMenuItem / UiDesign …）
+                           ExportMenuItem / UiDesign / Minimap /
+                           GlobalSearch …）
   hooks/                   React hooks（usePresence …）
   lib/                     纯逻辑与数据（core / ui-design / animation /
-                           video / lottie / tokens / types / motion / prefs）
+                           video / lottie / tokens / types / motion / prefs /
+                           kind-meta 卡片类型注册表 / node-utils 卡片
+                           摘要与排序 / text-style 文字卡 / prompt-pack
+                           提示词包 / export-pack 导出包 / comfy-workflow /
+                           save-file 保存对话框 / overlay-canvas /
+                           image-canvas / drop-files）
   styles/                  CSS 分层（见下）
     index.css              入口：按级联顺序导入各层
     tokens.css             设计令牌：颜色 / 圆角 / 动效 / 状态色（唯一来源）
@@ -30,7 +36,8 @@ client/src/
     motion.css             动效系统：关键帧与进出场类
     components.css         ui 组件规格（.ui-btn / .menu-* / .dark-bar-* / .ui-input）
     chrome.css             应用框架：工具条、资产栏、提示、触控区
-server/src/                actions / schema / core（服务端纯逻辑）
+server/src/                actions / schema / core（服务端纯逻辑）/
+                           ui-design-build（UI 设计构建器）
 tests/                     单元 + 安全 + 组件护栏测试
 ```
 
@@ -85,6 +92,10 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `SidePanelHeader` | 右侧面板头 | `icon/title/subtitle/onClose` |
 | `ExportMenuItem` | 导出菜单行 | `icon/title/subtitle/ext/busy` |
 | `OnboardingGuide` | 三步新手引导 | `step/onStep/onSkip/onFinish` |
+| `OverlaySvg` | 图形卡/叠加层 SVG（CurvedTextSvg/OverlayShapeSvg/ShapeSvg） | `layer/node` |
+| `Minimap` | 画布小地图，点击/拖动跳转 | `nodes/viewport/onJump` |
+| `GlobalSearch` | Ctrl+K 全局搜索面板 | `nodes/boards/onJump/commands` |
+| `KIND_META` | 卡片类型注册表（标签/图标/默认尺寸/字段，唯一来源） | `lib/kind-meta.tsx` |
 
 ## 验证
 
@@ -93,3 +104,22 @@ bun test tests                  # 含组件护栏测试
 bun run typecheck               # client + server 严格类型
 bun scripts/check-version.mjs   # 版本一致性
 ```
+
+## 剩余拆分路线（按方案逐轮推进，每轮跑测试防回归）
+
+App.tsx 仍约 22900 行，主要是组合层 + 大组件。后续轮次顺序：
+
+1. 卡片组件：`NodeCard`（约 2000 行）按 kind 拆
+   `components/canvas/cards/`（人物/镜头/图片/UI/音频…）。
+2. 面板：`Inspector`（属性）、`AssetList`/`LibraryPanel`（资产）、
+   `GeneratePanel`/`AiChatComposer`（AI）、`TimelinePanel`、
+   `LayersPanel`、`HistoryPanel`、`BoardMenu` 逐个独立文件。
+3. 弹窗：`ImageEditor`、`PngExportDialog`、`StoryProjectDialog`、
+   `BatchEditDialog`、`MultiAngleDialog`、`VariantPicker`。
+4. hooks：拖拽/缩放/框选/快捷键/生成队列从 App 抽到 `hooks/`。
+5. 服务端：`server/src/actions.ts` 按域拆
+   `actions/boards.ts`、`actions/nodes.ts`、
+   `actions/generation.ts`、`actions/export.ts` 后在入口合并；
+   共享 helper 先抽 `server/src/shared.ts`。
+6. 每拆一轮：App.tsx 行数棘轮只降不升，`bun test tests` +
+   typecheck 全过才升版本同步仓库。

@@ -1,0 +1,416 @@
+// Global search palette (Ctrl/Cmd+K): cards, prompts, tags, projects
+// and commands in one place. Query syntax lives in lib/core
+// (parseSearchQuery) and is shared with the asset-list search.
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Clock, Keyboard, Layers, Search, Star, X } from "lucide-react";
+import { api } from "../../api";
+import {
+  buildSearchIndex, commandMatches, hasCardImage, matchesAllTerms,
+  parseRecentSearches, pushRecentSearch, searchIndexQuery,
+} from "../../lib/core";
+import { KIND_META } from "../../lib/kind-meta";
+import { isFavorite, isPinned, summaryLines, tagsOf } from "../../lib/node-utils";
+import { CARD_COLORS, tintOf } from "../../lib/tokens";
+import type { Board, CanvasNode, Kind } from "../../lib/types";
+import { SafeImage } from "../canvas/SafeImage";
+import { EmptyState, IconButton, Spinner } from "../ui";
+
+/* ---- Round 5 components: onboarding, global search, empty states,
+   resilient images ---- */
+
+interface SearchItem {
+  key: string;
+  title: string;
+  subtitle: string;
+  icon: ReactNode;
+  imageUrl?: string | null;
+  colorKey?: string;
+  run: () => void;
+  insertId?: number;
+}
+
+/** Global search (Ctrl/Cmd+K): cards, prompts, tags and projects in
+ *  one palette; empty query shows recent + favourite/pinned cards. */
+export function GlobalSearch(props: {
+  nodes: CanvasNode[];
+  boards: Board[];
+  activeBoardId: number | null;
+  recent: { boardId: number; nodeId: number; title: string; kind: Kind; ts: number }[];
+  readOnly: boolean;
+  onClose: () => void;
+  onJump: (boardId: number, nodeId: number) => void;
+  onSwitchBoard: (boardId: number) => void;
+  onInsert: (libraryId: number) => void;
+  commands: { label: string; keywords: string; run: () => void }[];
+}) {
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
+    try {
+      return parseRecentSearches(window.localStorage.getItem("canvas-recent-searches"));
+    } catch {
+      return [];
+    }
+  });
+  const persistRecentSearches = useCallback((next: string[]) => {
+    setRecentSearches(next);
+    try {
+      window.localStorage.setItem("canvas-recent-searches", JSON.stringify(next));
+    } catch { /* best-effort */ }
+  }, []);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+  const library = useQuery({
+    queryKey: ["library"],
+    queryFn: () => api.listLibrary({}),
+    retry: 1,
+  });
+  const boardName = useCallback(
+    (id: number) => props.boards.find((b) => b.id === id)?.name ?? "项目",
+    [props.boards],
+  );
+  const q = query.trim().toLowerCase();
+  const searchIndex = useMemo(
+    () =>
+      buildSearchIndex(
+        props.nodes.map((n) => ({
+          id: n.id,
+          title: n.title || "",
+          tags: tagsOf(n).join(" "),
+          kindLabel: KIND_META[n.kind].label,
+          fieldValues: Object.entries(n.data).filter(([k]) => k !== "uiDesign" && k !== "layers").map(([, v]) => v),
+        })),
+      ),
+    [props.nodes],
+  );
+
+  const sections = useMemo(() => {
+    const out: { label: string; items: SearchItem[]; action?: { label: string; run: () => void } }[] = [];
+    const commandItems: SearchItem[] = props.commands
+      .filter((c) => commandMatches(query, c.label, c.keywords))
+      .slice(0, q ? 8 : 6)
+      .map((c) => ({
+        key: `cmd-${c.label}`,
+        title: c.label,
+        subtitle: "命令",
+        icon: <Keyboard size={15} />,
+        run: () => { props.onClose(); c.run(); },
+      }));
+    const nodeItem = (n: CanvasNode, subtitle: string): SearchItem => ({
+      key: `node-${n.id}`,
+      title: n.title || KIND_META[n.kind].label,
+      subtitle,
+      icon: KIND_META[n.kind].icon,
+      imageUrl: hasCardImage(n) ? (n.thumbUrl ?? n.imageUrl) : null,
+      colorKey: n.color,
+      run: () =>
+        props.activeBoardId != null &&
+        props.onJump(props.activeBoardId, n.id),
+    });
+    if (!q) {
+      if (recentSearches.length > 0) {
+        out.push({
+          label: "最近搜索",
+          action: { label: "清除", run: () => persistRecentSearches([]) },
+          items: recentSearches.map((term) => ({
+            key: `search-${term}`,
+            title: term,
+            subtitle: "再次搜索",
+            icon: <Search size={15} />,
+            run: () => setQuery(term),
+          })),
+        });
+      }
+      const recentItems: SearchItem[] = props.recent
+        .filter((r) => props.boards.some((b) => b.id === r.boardId))
+        .slice(0, 6)
+        .map((r) => ({
+          key: `recent-${r.boardId}-${r.nodeId}`,
+          title: r.title,
+          subtitle: `${KIND_META[r.kind].label} · ${boardName(r.boardId)}`,
+          icon: <Clock size={15} />,
+          run: () => props.onJump(r.boardId, r.nodeId),
+        }));
+      if (recentItems.length > 0)
+        out.push({ label: "最近使用", items: recentItems });
+      const frequent = props.nodes
+        .filter((n) => isFavorite(n) || isPinned(n))
+        .slice(0, 6)
+        .map((n) =>
+          nodeItem(
+            n,
+            `${KIND_META[n.kind].label}${isPinned(n) ? " · 已置顶" : ""}${isFavorite(n) ? " · 已收藏" : ""}`,
+          ),
+        );
+      if (frequent.length > 0) out.push({ label: "常用卡片", items: frequent });
+      if (commandItems.length > 0) out.push({ label: "命令（输入 > 只看命令）", items: commandItems });
+      out.push({
+        label: "项目",
+        items: props.boards.map((b) => ({
+          key: `board-${b.id}`,
+          title: b.name,
+          subtitle:
+            b.id === props.activeBoardId ? "当前项目" : "切换到这个项目",
+          icon: <Layers size={15} />,
+          run: () => props.onSwitchBoard(b.id),
+        })),
+      });
+      return out;
+    }
+    if (query.trim().startsWith(">")) {
+      if (commandItems.length > 0) out.push({ label: "命令", items: commandItems });
+      return out;
+    }
+    if (commandItems.length > 0) out.push({ label: "命令", items: commandItems });
+    // Prebuilt index (normalised once per board change) instead of
+    // re-joining every field of every card on each keystroke.
+    const byId = new Map(props.nodes.map((n) => [n.id, n]));
+    const scored = searchIndexQuery(searchIndex, q, 12)
+      .map((hit) => {
+        const n = byId.get(hit.id);
+        if (!n) return null;
+        return {
+          n,
+          score: hit.score,
+          snippet: hit.snippet || (summaryLines(n)[0] ?? ""),
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x != null);
+    if (scored.length > 0) {
+      out.push({
+        label: "本项目卡片",
+        items: scored.map(({ n, snippet }) =>
+          nodeItem(
+            n,
+            `${KIND_META[n.kind].label}${snippet ? ` · ${snippet}` : ""}`,
+          ),
+        ),
+      });
+    }
+    const others = (library.data?.items ?? [])
+      .filter((item) => item.boardId !== props.activeBoardId)
+      .filter((item) =>
+        matchesAllTerms(
+          [item.title, item.boardName, item.category, item.tags, item.summary].join(" "),
+          q,
+          item.tags,
+        ),
+      )
+      .slice(0, 8)
+      .map(
+        (item): SearchItem => ({
+          key: `lib-${item.id}`,
+          title: item.title || KIND_META[item.kind].label,
+          subtitle: `${KIND_META[item.kind].label} · ${item.boardName}${item.summary ? ` · ${item.summary.slice(0, 40)}` : ""}`,
+          icon: KIND_META[item.kind].icon,
+          imageUrl: item.imageUrl,
+          run: () => props.onJump(item.boardId, item.id),
+          insertId: item.id,
+        }),
+      );
+    if (others.length > 0)
+      out.push({ label: "其他项目资产（点开跳转原卡）", items: others });
+    const boardHits = props.boards
+      .filter((b) => matchesAllTerms(b.name, q, ""))
+      .map(
+        (b): SearchItem => ({
+          key: `board-${b.id}`,
+          title: b.name,
+          subtitle: b.id === props.activeBoardId ? "当前项目" : "切换到这个项目",
+          icon: <Layers size={15} />,
+          run: () => props.onSwitchBoard(b.id),
+        }),
+      );
+    if (boardHits.length > 0) out.push({ label: "项目", items: boardHits });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, props.nodes, props.boards, props.recent, props.activeBoardId, library.data, searchIndex, recentSearches, persistRecentSearches]);
+
+  const flat = sections.flatMap((sec) => sec.items);
+  const runItem = (item: SearchItem | undefined) => {
+    if (!item) return;
+    if (q) persistRecentSearches(pushRecentSearch(recentSearches, query));
+    item.run();
+  };
+  useEffect(() => setActive(0), [query]);
+  useEffect(() => {
+    document
+      .getElementById(`global-search-row-${active}`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  let rowIndex = -1;
+  return (
+    <div
+      className="backdrop-in absolute inset-0 z-50 flex items-start justify-center px-3 pt-[72px] backdrop-blur-sm sm:pt-[9vh]"
+      style={{ background: "rgba(0,0,0,0.45)" }}
+      onClick={props.onClose}
+    >
+      <div
+        role="dialog"
+        aria-label="全局搜索"
+        className="glass-panel dialog-in flex max-h-[76%] w-full max-w-xl flex-col overflow-hidden rounded-[24px]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
+          <Search size={18} className="shrink-0 text-[var(--accent)]" />
+          <input
+            ref={inputRef}
+            aria-label="全局搜索与命令面板：卡片、标签、项目、命令"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setActive((a) => Math.min(a + 1, flat.length - 1));
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setActive((a) => Math.max(a - 1, 0));
+              } else if (e.key === "Enter") {
+                e.preventDefault();
+                runItem(flat[active]);
+              }
+            }}
+            placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…"
+            className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[var(--dim)]"
+            style={{ boxShadow: "none" }}
+          />
+          <IconButton
+            type="button"
+            aria-label="关闭全局搜索"
+            onClick={props.onClose}
+            className="shrink-0"
+          >
+            <X size={17} />
+          </IconButton>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
+          {flat.length === 0 ? (
+            <EmptyState
+              icon={<Search size={24} />}
+              title={`没有找到「${query.trim()}」`}
+              hint={
+                library.isPending
+                  ? "正在汇总其他项目的资产，稍等一下再看。"
+                  : "试试卡片名、标签，或提示词里的一个词；也可以清掉重搜。"
+              }
+              actionLabel="清除搜索"
+              onAction={() => setQuery("")}
+            />
+          ) : (
+            sections.map((sec) => (
+              <div key={sec.label} className="mb-1">
+                <div className="flex items-center justify-between px-2.5 pb-1 pt-2">
+                  <p className="text-[11px] font-medium text-[var(--dim)]">
+                    {sec.label}
+                  </p>
+                  {sec.action && (
+                    <button
+                      type="button"
+                      aria-label={`${sec.action.label}${sec.label}`}
+                      onClick={sec.action.run}
+                      className="text-[11px] font-medium text-[var(--dim)] hover:text-[var(--accent)]"
+                      style={{ minHeight: 0 }}
+                    >
+                      {sec.action.label}
+                    </button>
+                  )}
+                </div>
+                {sec.items.map((item) => {
+                  rowIndex += 1;
+                  const idx = rowIndex;
+                  return (
+                    <div
+                      key={item.key}
+                      id={`global-search-row-${idx}`}
+                      role="option"
+                      aria-selected={idx === active}
+                      className="search-row flex items-center gap-1 rounded-2xl pr-1.5"
+                      onMouseEnter={() => setActive(idx)}
+                    >
+                      <button
+                        type="button"
+                        aria-label={`打开${item.title}`}
+                        onClick={() => runItem(item)}
+                        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left"
+                      >
+                        {item.imageUrl ? (
+                          <SafeImage
+                            src={item.imageUrl}
+                            alt=""
+                            compact
+                            className="h-9 w-9 shrink-0 rounded-[10px] object-cover"
+                          />
+                        ) : (
+                          <span
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
+                            style={{
+                              background: item.colorKey
+                                ? tintOf(item.colorKey, 0.15)
+                                : "var(--surface-2)",
+                              color: item.colorKey
+                                ? (CARD_COLORS[item.colorKey] ?? "var(--dim)")
+                                : "var(--dim)",
+                            }}
+                          >
+                            {item.icon}
+                          </span>
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium">
+                            {item.title}
+                          </span>
+                          <span className="block truncate text-xs text-[var(--dim)]">
+                            {item.subtitle}
+                          </span>
+                        </span>
+                      </button>
+                      {item.insertId != null && !props.readOnly && (
+                        <button
+                          type="button"
+                          aria-label={`把「${item.title}」放入当前画布`}
+                          onClick={() => {
+                            const id = item.insertId;
+                            if (id != null) props.onInsert(id);
+                          }}
+                          className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                          style={{ minHeight: 0 }}
+                        >
+                          放入画布
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ))
+          )}
+          {q && library.isPending && flat.length > 0 && (
+            <p className="flex items-center gap-2 px-3 py-2 text-xs text-[var(--dim)]">
+              <Spinner size={13} />
+              正在汇总其他项目资产…
+            </p>
+          )}
+        </div>
+        <div className="hidden items-center gap-3 border-t border-[var(--border)] px-4 py-2 text-[11px] text-[var(--dim)] sm:flex">
+          <span className="flex items-center gap-1">
+            <Keyboard size={13} /> <span className="kbd">↑</span>
+            <span className="kbd">↓</span> 选择
+          </span>
+          <span>
+            <span className="kbd">回车</span> 打开
+          </span>
+          <span>
+            <span className="kbd">Esc</span> 关闭
+          </span>
+          <span className="ml-auto flex items-center gap-1">
+            <Star size={12} /> 收藏和置顶的卡会出现在常用里
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

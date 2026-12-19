@@ -13,6 +13,7 @@ import {
   OFFLINE_QUEUE_CAP,
   parseOfflineQueue,
   parseOpsLog,
+  parseSearchQuery,
   retryDelayMs,
   searchIndexQuery,
   summarizeOps,
@@ -164,6 +165,54 @@ describe("search index", () => {
     expect(matchesAllTerms("小鹿定稿 参考图", "#定稿", "定稿 主体")).toBe(true);
     expect(matchesAllTerms("小鹿lumi", "#小鹿", "")).toBe(false);
     expect(matchesAllTerms("小鹿lumi", "小鹿", "")).toBe(true);
+  });
+  test("quoted phrase matches as one exact phrase, spaces inside kept", () => {
+    const idx = buildSearchIndex([
+      { id: 1, title: "小鹿 lumi 定稿", tags: "定稿", kindLabel: "主体", fieldValues: [""] },
+      { id: 2, title: "小鹿和 lumi", tags: "", kindLabel: "主体", fieldValues: ["lumi 小鹿"] },
+      { id: 3, title: "森林", tags: "场景", kindLabel: "参考图", fieldValues: ["小鹿 lumi 走进森林"] },
+    ]);
+    // Only cards containing the contiguous phrase hit; card 2 has both
+    // words but never adjacent in that order.
+    expect(searchIndexQuery(idx, '"小鹿 lumi"').map((h) => h.id)).toEqual([1, 3]);
+    // Unquoted, the same words are AND terms and card 2 joins in.
+    expect(searchIndexQuery(idx, "小鹿 lumi").map((h) => h.id)).toContain(2);
+    // Chinese curly quotes work the same; extra inner spaces collapse.
+    expect(searchIndexQuery(idx, "“小鹿  lumi”").map((h) => h.id)).toEqual([1, 3]);
+    expect(parseSearchQuery('"小鹿 lumi"')).toEqual({ include: ["小鹿 lumi"], tags: [], exclude: [] });
+    expect(matchesAllTerms("小鹿 lumi 定稿", '"小鹿 lumi"')).toBe(true);
+    expect(matchesAllTerms("lumi 小鹿", '"小鹿 lumi"')).toBe(false);
+  });
+  test('-"phrase" excludes the whole phrase only', () => {
+    const idx = buildSearchIndex([
+      { id: 1, title: "小鹿 lumi", tags: "", kindLabel: "主体", fieldValues: [""] },
+      { id: 2, title: "小鹿", tags: "", kindLabel: "主体", fieldValues: ["lumi 在别处"] },
+    ]);
+    expect(searchIndexQuery(idx, '小鹿 -"小鹿 lumi"').map((h) => h.id)).toEqual([2]);
+    expect(parseSearchQuery('-"小鹿 lumi"')).toEqual({ include: [], tags: [], exclude: ["小鹿 lumi"] });
+    expect(matchesAllTerms("小鹿 lumi", '-"小鹿 lumi"')).toBe(false);
+    expect(matchesAllTerms("小鹿 和 lumi", '-"小鹿 lumi"')).toBe(true);
+  });
+  test("unclosed quote and empty quotes degrade gracefully", () => {
+    // Mid-typing: the lone quote is dropped, words match as plain terms.
+    expect(parseSearchQuery('"小鹿 lumi')).toEqual({ include: ["小鹿", "lumi"], tags: [], exclude: [] });
+    expect(searchIndexQuery(index, '"小鹿 定稿').map((h) => h.id)).toEqual([1]);
+    expect(matchesAllTerms("小鹿定稿", '"小鹿')).toBe(true);
+    // Empty quotes are ignored, never searched literally.
+    expect(parseSearchQuery('""')).toEqual({ include: [], tags: [], exclude: [] });
+    expect(searchIndexQuery(index, '""')).toEqual([]);
+    expect(searchIndexQuery(index, '小鹿 ""').map((h) => h.id)).toEqual([1, 2]);
+    expect(matchesAllTerms("anything", '""')).toBe(true);
+  });
+  test("phrase combines with #tag, -term and plain AND terms", () => {
+    const idx = buildSearchIndex([
+      { id: 1, title: "小鹿 lumi 定稿", tags: "定稿 主体", kindLabel: "主体", fieldValues: ["治愈"] },
+      { id: 2, title: "小鹿 lumi 草稿", tags: "草稿", kindLabel: "主体", fieldValues: ["治愈"] },
+      { id: 3, title: "小鹿 lumi 定稿", tags: "定稿", kindLabel: "主体", fieldValues: ["森林"] },
+    ]);
+    expect(searchIndexQuery(idx, '"小鹿 lumi" #定稿 -森林 治愈').map((h) => h.id)).toEqual([1]);
+    expect(searchIndexQuery(idx, '#主体 "小鹿 lumi"').map((h) => h.id)).toEqual([1]);
+    expect(matchesAllTerms("小鹿 lumi 定稿 主体", '"小鹿 lumi" #定稿', "定稿 主体")).toBe(true);
   });
 });
 

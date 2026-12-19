@@ -85,9 +85,41 @@ describe("no duplicated chrome outside the library", () => {
     }
   });
 
+  test("round-2 modules exist and App imports them (no re-inlining)", () => {
+    for (const f of [
+      "client/src/lib/kind-meta.tsx",
+      "client/src/lib/node-utils.ts",
+      "client/src/lib/text-style.ts",
+      "client/src/lib/prompt-pack.ts",
+      "client/src/lib/export-pack.ts",
+      "client/src/lib/comfy-workflow.ts",
+      "client/src/lib/save-file.ts",
+      "client/src/lib/overlay-canvas.ts",
+      "client/src/lib/image-canvas.ts",
+      "client/src/lib/drop-files.ts",
+      "client/src/components/canvas/OverlaySvg.tsx",
+      "client/src/components/panels/Minimap.tsx",
+      "client/src/components/panels/GlobalSearch.tsx",
+      "server/src/ui-design-build.ts",
+    ]) {
+      expect(existsSync(join(root, f))).toBe(true);
+    }
+    const app = read("client/src/App.tsx");
+    for (const spec of ["./lib/kind-meta", "./lib/node-utils", "./components/panels/GlobalSearch"]) {
+      expect(app).toContain(spec);
+    }
+    // The card-kind registry lives in exactly one place.
+    const all = walk("client/src").filter((f) => /\.(ts|tsx)$/.test(f));
+    const defs = all.filter((f) => read(f).includes("export const KIND_META"));
+    expect(defs).toEqual(["client/src/lib/kind-meta.tsx"]);
+    // Search syntax has one parser, shared by both search surfaces.
+    const parsers = all.filter((f) => read(f).includes("export function parseSearchQuery"));
+    expect(parsers).toEqual(["client/src/lib/core.ts"]);
+  });
+
   test("App.tsx stays composition-sized (ratchet: only down)", () => {
     const lines = read("client/src/App.tsx").split("\n").length;
-    expect(lines).toBeLessThanOrEqual(26200);
+    expect(lines).toBeLessThanOrEqual(23100);
   });
 });
 
