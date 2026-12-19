@@ -82,6 +82,43 @@ export function TimelineDock(props: {
             boardName={boardName}
             showNotice={showNotice}
             onAddShot={() => addNode("shot")}
+            onBatchShotData={(updates) =>
+              batchUpdateNodes.mutate({
+                updates: updates.map(({ shot, patch }) => ({
+                  id: shot.id,
+                  data: { ...shot.data, ...patch },
+                })),
+              })}
+            onCreateFilmShots={(segments) => {
+              const shots = sortedShots(nodes);
+              const baseSeq = shots.reduce(
+                (max, shot) => Math.max(max, Number(shot.data.seq) || 0),
+                shots.length,
+              );
+              const startX = shots.length
+                ? Math.min(...shots.map((shot) => shot.x))
+                : 0;
+              const startY = shots.length
+                ? Math.max(...shots.map((shot) => shot.y + shot.h)) + 60
+                : 0;
+              segments.forEach((segment, i) => {
+                addNode(
+                  "shot",
+                  { x: startX + i * 328 + 144, y: startY + 165 },
+                  {
+                    title: `镜头 ${String(baseSeq + i + 1).padStart(2, "0")}`,
+                    data: {
+                      seq: String(baseSeq + i + 1),
+                      dialogue: segment.dialogue,
+                      duration: `${segment.durationSec} 秒`,
+                    },
+                  },
+                );
+              });
+              showNotice(
+                `图文成片：已生成 ${segments.length} 个镜头接在时间线末尾，补画面和主体就能生成`,
+              );
+            }}
             onClose={() => setShowTimeline(false)}
           />
         )}
