@@ -1,4 +1,4 @@
-// v1.4.1 round (researched plan): template library integrated
+// v1.4.2 round (researched plan): template library integrated
 // into the AI chat composer — grouped by referenced card kind
 // （图/镜头/UI/提示词/通用）, pick fills the input for editing,
 // favourites + recents persist per device. References checked
@@ -158,18 +158,18 @@ describe("对话模板库：接线与版本", () => {
     expect(prefs).toContain("canvas-chat-template-recents");
   });
 
-  test("版本 1.4.1 全处一致", () => {
-    expect(read("VERSION").trim()).toBe("1.4.1");
+  test("版本 1.4.2 全处一致", () => {
+    expect(read("VERSION").trim()).toBe("1.4.2");
     expect(read("client/src/lib/core.ts")).toContain(
-      'APP_VERSION = "1.4.1"',
+      'APP_VERSION = "1.4.2"',
     );
-    expect(read("README.md")).toContain("version-1.4.1");
-    expect(read("CHANGELOG.md")).toContain("## [1.4.1]");
+    expect(read("README.md")).toContain("version-1.4.2");
+    expect(read("CHANGELOG.md")).toContain("## [1.4.2]");
     const pkg = JSON.parse(read("package.json")) as {
       version?: string;
       dependencies: Record<string, string>;
     };
-    expect(pkg.version ?? "1.4.1").toBe("1.4.1");
+    expect(pkg.version ?? "1.4.2").toBe("1.4.2");
     expect(pkg.dependencies.recharts).toBeUndefined();
     expect(pkg.dependencies.zod).toBeUndefined();
   });

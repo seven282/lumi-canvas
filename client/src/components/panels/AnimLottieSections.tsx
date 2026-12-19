@@ -6,6 +6,7 @@ import { sanitizeFileBase } from "../../lib/core";
 import { LOTTIE_SPEEDS, type LottieLoop, type LottieSettings, buildLottieHtmlPage, lottieSettingsOf, lottieSettingsToData, lottieSummaryOf, parseLottieJson } from "../../lib/lottie";
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
+import { useLottiePlayback } from "../../hooks/useLottiePlayback";
 import { Segmented, Spinner } from "../ui";
 import { CirclePlay, Download, Pause, Play, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -45,6 +46,13 @@ export function LottiePlayer(props: {
   const loop = props.settings.loop;
   const speed = props.settings.speed;
   const playing = props.playing;
+  // Latest intent, read when the async load lands: a pause from
+  // reduced motion / off-screen / background that arrives while
+  // the JSON is still loading must not autoplay on arrival.
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
 
   useEffect(() => {
     let cancelled = false;
@@ -70,17 +78,19 @@ export function LottiePlayer(props: {
           container: hostRef.current,
           renderer: "svg",
           loop: loop !== "once",
-          autoplay: playing,
+          // Paused loads render the first frame and stay there.
+          autoplay: playingRef.current,
           // lottie-web mutates the data it is given; hand it a copy.
           animationData: JSON.parse(text) as Record<string, unknown>,
         }) as unknown as LottieAnimHandle;
-        anim.setSpeed(speed);
+        anim.setSpeed(speedRef.current);
+        if (!playingRef.current) anim.pause();
         if (loop === "pingpong") {
           let dir = 1;
           anim.addEventListener("loopComplete", () => {
             dir = -dir;
             anim.setDirection(dir);
-            anim.play();
+            if (playingRef.current) anim.play();
           });
         }
         animRef.current = anim;
@@ -128,10 +138,10 @@ export function LottieSection(props: {
   showNotice: (t: string) => void;
 }) {
   const s = lottieSettingsOf(props.data);
-  const reducedMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [playing, setPlaying] = useState(!reducedMotion);
+  // Same autoplay policy as the canvas card (v1.4.2): reduced
+  // motion / off-screen / background pause + resume, manual pause
+  // stays paused — lib/lottie-playback.ts via useLottiePlayback.
+  const { playing, toggle, observeRef } = useLottiePlayback();
   const [busy, setBusy] = useState<"json" | "html" | null>(null);
   const patch = (next: LottieSettings) => props.onPatch(lottieSettingsToData(next));
   const checker =
@@ -176,6 +186,7 @@ export function LottieSection(props: {
   return (
     <div>
       <div
+        ref={observeRef}
         className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[var(--border)]"
         style={{ background: checker }}
       >
@@ -201,7 +212,7 @@ export function LottieSection(props: {
           type="button"
           aria-label={playing ? "暂停 Lottie 预览" : "播放 Lottie 预览"}
           disabled={!props.node.imageUrl}
-          onClick={() => setPlaying((v) => !v)}
+          onClick={toggle}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-40"
         >
           {playing ? <Pause size={15} /> : <Play size={15} />}
@@ -260,7 +271,7 @@ export function LottieSection(props: {
         <Upload size={15} /> {props.node.imageUrl ? "替换动画文件" : "上传 Lottie JSON"}
       </button>
       <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
-        画布上自动播放；资产包 ZIP 会把动画收进 lottie/ 文件夹，选中这张卡在导出菜单里也能单独导出。带 AE 表达式的动画在画布上不跑表达式，导出的 JSON 本身完整无损。
+        画布上自动播放（系统减少动态、卡片移出屏幕或切到后台时自动暂停，手动暂停不会自动恢复）；资产包 ZIP 会把动画收进 lottie/ 文件夹，选中这张卡在导出菜单里也能单独导出。带 AE 表达式的动画在画布上不跑表达式，导出的 JSON 本身完整无损。
       </p>
     </div>
   );

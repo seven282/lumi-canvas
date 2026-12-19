@@ -3,18 +3,21 @@
 import { lottieSettingsOf, lottieSummaryOf } from "../../../lib/lottie";
 import { LottiePlayer } from "../../panels/AnimSections";
 import { CirclePlay, Lock, Star, Pause, Play } from "lucide-react";
-import { type CSSProperties, type Dispatch, type SetStateAction } from "react";
+import { useLottiePlayback } from "../../../hooks/useLottiePlayback";
+import { type CSSProperties } from "react";
 import { type CanvasNode } from "../../../lib/types";
 
 export function LottieCardBody(props: {
   favorite: boolean;
   layerLocked: boolean;
   layerVis: (id: string) => CSSProperties;
-  lottiePlaying: boolean;
   node: CanvasNode;
-  setLottiePlaying: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { favorite, layerLocked, layerVis, lottiePlaying, node, setLottiePlaying } = props;
+  const { favorite, layerLocked, layerVis, node } = props;
+  // Autoplay policy (v1.4.2): reduced motion / off-screen /
+  // background pause + resume, manual pause stays paused — see
+  // lib/lottie-playback.ts. The button below is the only control.
+  const { playing: lottiePlaying, toggle, observeRef } = useLottiePlayback();
   return (
     <>
           <div className="flex h-full flex-col px-3.5 pb-3 pt-3">
@@ -24,7 +27,7 @@ export function LottieCardBody(props: {
               {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-[var(--accent)]"><Lock size={11} /> 卡片锁定</span>}
               {favorite && <Star size={13} fill="#f59e0b" color="#f59e0b" aria-label="已收藏" className="ml-auto shrink-0" />}
             </div>
-            <div className="relative mt-2.5 min-h-12 flex-1 overflow-hidden rounded-xl bg-[var(--surface-2)]" style={layerVis("lottie")}>
+            <div ref={observeRef} className="relative mt-2.5 min-h-12 flex-1 overflow-hidden rounded-xl bg-[var(--surface-2)]" style={layerVis("lottie")}>
               {node.imageUrl ? (
                 <LottiePlayer
                   url={node.imageUrl}
@@ -48,7 +51,7 @@ export function LottieCardBody(props: {
                 onDoubleClick={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setLottiePlaying((v) => !v);
+                  toggle();
                 }}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-40"
               >

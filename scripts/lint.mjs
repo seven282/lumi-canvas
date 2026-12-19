@@ -277,6 +277,12 @@ const RATCHETS = [
   // v1.4.1 chat template library: catalogue + panel module ratcheted.
   ["client/src/lib/chat-templates.ts", 200],
   ["client/src/components/panels/ChatTemplateLibrary.tsx", 190],
+  // v1.4.2 Lottie playback policy: pure lib + wiring hook.
+  ["client/src/lib/lottie-playback.ts", 110],
+  ["client/src/hooks/useLottiePlayback.ts", 95],
+  // v1.4.2 image refinement batch 1: pure lib + dialog.
+  ["client/src/lib/image-refine.ts", 175],
+  ["client/src/components/panels/ImageRefineDialog.tsx", 480],
 ];
 // v1.4.0: the review split list is done again at the tighter cap —
 // every source file is under 600 lines (largest 599), so every

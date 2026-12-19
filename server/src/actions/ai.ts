@@ -3,7 +3,7 @@
 import { defineAction, z } from "@hatch/space-sdk";
 import { eq, inArray } from "drizzle-orm";
 import * as schema from "../schema";
-import { parseData } from "../core";
+import { parseData, referenceImageSchema } from "../core";
 import { getNodeRow, KIND_LABELS, logActivity, enforceRateLimit } from "../shared";
 import { idSchema, optionalBoardNameSchema, instructionSchema, longTextSchema } from "../validation";
 import { aiUiActions } from "./ai-ui";
@@ -389,6 +389,62 @@ export const aiActions = {
         { schema: z.object({ text: z.string().min(1) }), timeout_secs: 60 },
       );
       return { text: result.text.trim(), target: args.target };
+    },
+  }),
+  reversePrompt: defineAction({
+    description:
+      "提示词反推：看一张卡片的图片，反推出可复现同款画面的英文提示词、中文说明、负面提示词和风格标签，返回草稿供用户复制、存为提示词卡或写回本卡。",
+    request: z.object({
+      nodeId: idSchema,
+      image: referenceImageSchema,
+    }),
+    response: z.object({
+      promptEn: z.string(),
+      promptZh: z.string(),
+      negative: z.string(),
+      styleTags: z.array(z.string()),
+    }),
+    async handler(ctx, args) {
+      const node = await getNodeRow(ctx, args.nodeId);
+      await enforceRateLimit(ctx, "ai", "reversePrompt", node.boardId);
+      if (!node.imageBlobKey || node.kind === "audio" || node.kind === "lottie") {
+        throw new Error("这张卡还没有图片，先放一张图再反推提示词。");
+      }
+      const result = await ctx.inference.complete(
+        [
+          "You are reverse-engineering an image-generation prompt from this picture, so the user can reproduce the same look in an image/video generator.",
+          "- promptEn: one dense English prompt covering, in order: subject and identity traits (species/type, proportions, face, hair/ears/horns, outfit, accessories, colours and markings), pose and expression, scene and background, composition and camera angle, lighting, art style and rendering quality. End with: no text, no watermark. Under 160 words, comma-separated phrases where natural.",
+          "- promptZh: a concise Chinese summary of the same picture (主体、姿势、场景、构图、光线、画风），两三句。",
+          "- negative: English negative prompt, comma-separated, covering the defects this kind of image usually risks (deformed hands, extra fingers, distorted face, blurry, watermark, text, low quality) plus anything that would break this subject's design.",
+          "- styleTags: 3-6 short style labels in Chinese (e.g. 皮克斯3D、治愈系、纯色背景、特写）, each under 8 characters.",
+          "Describe only what is actually visible; do not invent text, logos, or background details that are not there. Numbered orange circles, if present, are user annotations — never describe them.",
+          ...(node.title ? [`The card is titled: ${node.title.slice(0, 60)}`] : []),
+        ].join("\n"),
+        {
+          schema: z.object({
+            promptEn: z.string().min(10).max(1600),
+            promptZh: z.string().min(2).max(800),
+            negative: z.string().min(2).max(600),
+            styleTags: z.array(z.string().max(24)).max(8),
+          }),
+          images: [
+            {
+              dataBase64: args.image.dataBase64,
+              mimeType: args.image.mimeType,
+              filename: "reverse.jpg",
+              caption: node.title || "image to reverse-engineer",
+            },
+          ],
+          timeout_secs: 90,
+        },
+      );
+      await logActivity(
+        ctx,
+        node.boardId,
+        "提示词反推",
+        `「${node.title || "未命名"}」反推出英文提示词与风格标签`,
+      );
+      return result;
     },
   }),
   ...aiUiActions,

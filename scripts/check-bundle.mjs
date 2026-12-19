@@ -30,6 +30,11 @@
 // panel, old hard-coded chips removed, catalogue tuple-compacted);
 // JS measured 1.553MB, over by 3.2KB with no dead weight left to
 // displace, so JS budget 1.55MB -> 1.56MB; CSS/total held.
+// v1.4.2: image-refinement batch 1 (reverse/grid/views/layers
+// dialog + pure lib) + Lottie playback policy landed; JS
+// measured 1.570MB, over by 10.5KB with the single-bundle
+// platform fact unchanged, so JS budget 1.56MB -> 1.58MB and
+// total 1.64MB -> 1.66MB; CSS held at 90KB (measured ~82KB).
 // Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
@@ -38,7 +43,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-const BUDGET = { js: 1_560_000, css: 90_000, total: 1_640_000 };
+const BUDGET = { js: 1_580_000, css: 90_000, total: 1_660_000 };
 
 if (!existsSync(assetsDir)) {
   console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");

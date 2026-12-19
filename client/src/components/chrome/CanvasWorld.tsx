@@ -69,6 +69,7 @@ export interface CanvasWorldProps {
   selectedId: number | null;
   selectedIds: number[];
   setAngleNodeId: Dispatch<SetStateAction<number | null>>;
+  setRefineNodeId: Dispatch<SetStateAction<number | null>>;
   setConnectFromId: Dispatch<SetStateAction<number | null>>;
   setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
   setEdgeInsertId: Dispatch<SetStateAction<number | null>>;
@@ -107,7 +108,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
     marquee, moveLayer, nodeById, nodes, onNodePointerDown, onResizePointerDown,
     openImageEditor, openPanel, openPngExport, patchOverlayLayer, pickAudioFor, pickImageFor,
     pickLottieFor, readOnly, removeNodeImage, saveNodeTemplate, screenToWorld, selectCardLayer,
-    selectedEdge, selectedEdgeGeom, selectedId, selectedIds, setAngleNodeId,
+    selectedEdge, selectedEdgeGeom, selectedId, selectedIds, setAngleNodeId, setRefineNodeId,
     setConnectFromId, setContextMenu, setEdgeLabelDraft, setEditingTextId, setInspectorFocus,
     setOpenPanel, setPreviewId, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setSelectedIdState,
     setUiEditorId, showNotice, snapGuides, staggerBoardId, toggleFavorite,
@@ -358,6 +359,9 @@ export function CanvasWorld(props: CanvasWorldProps) {
                   onExportPng={(mode) => openPngExport(node.id, mode)}
                   onMultiAngle={() => {
                     void flushInspector().then(() => setAngleNodeId(node.id));
+                  }}
+                  onRefineImage={() => {
+                    void flushInspector().then(() => setRefineNodeId(node.id));
                   }}
                   onToggleLock={() => toggleLock(node)}
                   onOpenUiDesign={() => setUiEditorId(node.id)}

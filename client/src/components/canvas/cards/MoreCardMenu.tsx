@@ -5,7 +5,7 @@ import { animLabel, animSettingsOf } from "../../../lib/animation";
 import { hasCardImage } from "../../../lib/core";
 import { isPinned } from "../../../lib/node-utils";
 import { MenuItem, MenuDivider, MenuGroup } from "../../ui";
-import { Expand, Play, Copy, Link2, Star, CopyCheck, Image as ImageIcon, FileText, ScissorsLineDashed, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
+import { Expand, Play, WandSparkles, Copy, Link2, Star, CopyCheck, Image as ImageIcon, FileText, ScissorsLineDashed, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 import { type CanvasNode } from "../../../lib/types";
@@ -54,6 +54,12 @@ export function MoreCardMenu(input: {
                     <MenuItem type="button" role="menuitem" aria-label="放大预览图片"  onClick={() => { setMoreOpen(false); props.onPreview(); }}>
                       <Expand size={15} className="shrink-0" /> 放大预览
 
+                    </MenuItem>
+                  )}
+                  {hasCardImage(node) && (
+                    <MenuItem type="button" role="menuitem" aria-label="图片精修：提示词反推、宫格切分、三视图预设、拆图层"  onClick={() => { setMoreOpen(false); props.onRefineImage(); }}>
+                      <WandSparkles size={15} className="shrink-0" /> 图片精修
+                      <span className="menu-hint">反推 / 切分 / 拆层</span>
                     </MenuItem>
                   )}
                   {ANIMATABLE_KINDS.includes(node.kind) && hasCardImage(node) && (

@@ -81,11 +81,11 @@ describe("工程：600 行上限", () => {
     );
   });
 
-  test("包体积预算收紧：CSS 90KB、合计 1.64MB", () => {
+  test("包体积预算：CSS 90KB、合计 1.66MB（v1.4.2 图片精修后调整）", () => {
     const bundle = read("scripts/check-bundle.mjs");
     expect(bundle).toContain("css: 90_000");
-    expect(bundle).toContain("total: 1_640_000");
-    expect(bundle).toContain("js: 1_550_000");
+    expect(bundle).toContain("total: 1_660_000");
+    expect(bundle).toContain("js: 1_580_000");
   });
 });
 

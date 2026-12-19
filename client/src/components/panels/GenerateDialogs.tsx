@@ -3,6 +3,7 @@
 import { api } from "../../api";
 
 import { ANGLE_DEFS } from "../../lib/core";
+import { VIEW_PRESETS } from "../../lib/image-refine";
 import { parseAnnotations, referencePayloadFor } from "../../lib/image-tools";
 import { type CanvasNode } from "../../lib/types";
 import { DialogHeader, DialogPanel, DialogShell, Input, Spinner } from "../ui";
@@ -44,7 +45,17 @@ export function MultiAngleDialog(props: {
           onClose={props.onClose}
           closeLabel="关闭多角度生成"
         />
-        <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="选择要生成的角度">
+        <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="三视图预设">
+          {VIEW_PRESETS.map((preset) => (
+            <button key={preset.key} type="button" aria-label={`套用预设：${preset.label}（${preset.desc}）`}
+              aria-pressed={preset.angleKeys.length === picked.length && preset.angleKeys.every((k) => picked.includes(k))}
+              onClick={() => setPicked(preset.angleKeys)}
+              className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${preset.angleKeys.length === picked.length && preset.angleKeys.every((k) => picked.includes(k)) ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}>
+              {preset.label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-2.5 grid grid-cols-3 gap-2" role="group" aria-label="选择要生成的角度">
           {ANGLE_DEFS.map((def) => (
             <button key={def.key} type="button" aria-label={`生成${def.label}角度`} aria-pressed={picked.includes(def.key)} onClick={() => toggle(def.key)}
               className={`rounded-2xl px-3 py-3 text-sm font-medium ${picked.includes(def.key) ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}>

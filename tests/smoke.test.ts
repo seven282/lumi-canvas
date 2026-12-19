@@ -51,7 +51,7 @@ describe("action registry smoke", () => {
       expect(responses).toBe(actions);
       total += actions;
     }
-    expect(total).toBe(63); // +generationStats v1.4.0 (ai-ui split out of ai)
+    expect(total).toBe(64); // +reversePrompt v1.4.2
   });
 
   test("entry merges all domains; API docs list every action", () => {

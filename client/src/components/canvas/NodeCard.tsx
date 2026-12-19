@@ -50,6 +50,7 @@ export interface NodeCardProps {
   onEditImage: (tab: "crop" | "upscale" | "text") => void;
   onExportPng: (mode: "transparent" | "original") => void;
   onMultiAngle: () => void;
+  onRefineImage: () => void;
   onToggleLock: () => void;
   onOpenFrames: () => void;
   onOpenAnim: () => void;
@@ -122,13 +123,6 @@ export function NodeCard(props: NodeCardProps) {
     setAudioTime(0);
     setAudioDur(0);
   }, [node.imageUrl]);
-  // Lottie cards autoplay on the canvas (that is the point of the
-  // card), unless the system asks for reduced motion.
-  const [lottiePlaying, setLottiePlaying] = useState(
-    () =>
-      typeof window === "undefined" ||
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
   useEffect(() => {
     if (props.editingText) setTextDraft(node.data.text ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -403,7 +397,7 @@ export function NodeCard(props: NodeCardProps) {
                     : tint,
           }}
         />
-        <CardBody animWrapRef={animWrapRef} audioDur={audioDur} audioPlaying={audioPlaying} audioRef={audioRef} audioTime={audioTime} cardAnimLabel={cardAnimLabel} favorite={favorite} hasImage={hasImage} hasMeta={hasMeta} isAudio={isAudio} isFrame={isFrame} isLottie={isLottie} isShape={isShape} isText={isText} isUi={isUi} layerLocked={layerLocked} layerMap={layerMap} layerVis={layerVis} lines={lines} lottiePlaying={lottiePlaying} meta={meta} node={node} props={props} setAudioDur={setAudioDur} setAudioPlaying={setAudioPlaying} setAudioTime={setAudioTime} setLottiePlaying={setLottiePlaying} setTextDraft={setTextDraft} shapeStyle={shapeStyle} strokeLayer={strokeLayer} tags={tags} textDraft={textDraft} textStyle={textStyle} zOf={zOf} />
+        <CardBody animWrapRef={animWrapRef} audioDur={audioDur} audioPlaying={audioPlaying} audioRef={audioRef} audioTime={audioTime} cardAnimLabel={cardAnimLabel} favorite={favorite} hasImage={hasImage} hasMeta={hasMeta} isAudio={isAudio} isFrame={isFrame} isLottie={isLottie} isShape={isShape} isText={isText} isUi={isUi} layerLocked={layerLocked} layerMap={layerMap} layerVis={layerVis} lines={lines} meta={meta} node={node} props={props} setAudioDur={setAudioDur} setAudioPlaying={setAudioPlaying} setAudioTime={setAudioTime} setTextDraft={setTextDraft} shapeStyle={shapeStyle} strokeLayer={strokeLayer} tags={tags} textDraft={textDraft} textStyle={textStyle} zOf={zOf} />
         <CardOverlays cardLayers={cardLayers} isFrame={isFrame} isShape={isShape} layerLocked={layerLocked} node={node} overlayDrag={overlayDrag} overlayDragRef={overlayDragRef} props={props} setOverlayDrag={setOverlayDrag} strokeLayer={strokeLayer} strokeState={strokeState} zOf={zOf} />
       </div>
 

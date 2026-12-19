@@ -35,14 +35,12 @@ export interface CardBodyProps {
   layerMap: Map<string, CardLayer>;
   layerVis: (id: string) => CSSProperties;
   lines: string[];
-  lottiePlaying: boolean;
   meta: { label: string; icon: ReactNode; w: number; h: number; color: string; defaultTitle: string; defaultData?: Record<string, string> | undefined; fields: FieldDef[]; };
   node: CanvasNode;
   props: NodeCardProps;
   setAudioDur: Dispatch<SetStateAction<number>>;
   setAudioPlaying: Dispatch<SetStateAction<boolean>>;
   setAudioTime: Dispatch<SetStateAction<number>>;
-  setLottiePlaying: Dispatch<SetStateAction<boolean>>;
   setTextDraft: Dispatch<SetStateAction<string>>;
   shapeStyle: ShapeStyle;
   strokeLayer: CardLayer | undefined;
@@ -57,8 +55,8 @@ export function CardBody(input: CardBodyProps) {
     animWrapRef, audioDur, audioPlaying, audioRef, audioTime, cardAnimLabel,
     favorite, hasImage, hasMeta, isAudio, isFrame, isLottie,
     isShape, isText, isUi, layerLocked, layerMap, layerVis,
-    lines, lottiePlaying, meta, node, props, setAudioDur,
-    setAudioPlaying, setAudioTime, setLottiePlaying, setTextDraft, shapeStyle, strokeLayer,
+    lines, meta, node, props, setAudioDur,
+    setAudioPlaying, setAudioTime, setTextDraft, shapeStyle, strokeLayer,
     tags, textDraft, textStyle, zOf,
   } = input;
   return (
@@ -73,8 +71,7 @@ export function CardBody(input: CardBodyProps) {
           />
         ) : isLottie ? (
           <LottieCardBody
-            favorite={favorite} layerLocked={layerLocked} layerVis={layerVis} lottiePlaying={lottiePlaying} node={node}
-            setLottiePlaying={setLottiePlaying}
+            favorite={favorite} layerLocked={layerLocked} layerVis={layerVis} node={node}
           />
         ) : isText ? (
           <TextCardBody layerVis={layerVis} node={node} props={props} setTextDraft={setTextDraft} textDraft={textDraft} textStyle={textStyle} zOf={zOf} />

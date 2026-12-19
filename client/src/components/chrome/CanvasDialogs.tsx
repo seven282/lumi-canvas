@@ -9,6 +9,7 @@ import { DataPanel } from "../panels/DataPanel";
 import { StoryProjectDialog, VariantPicker, BatchEditDialog, MultiAngleDialog } from "../panels/GenerateDialogs";
 import { HistoryPanel, ImagePreview } from "../panels/HistoryPanel";
 import { ImageEditor } from "../panels/ImageEditor";
+import { ImageRefineDialog } from "../panels/ImageRefineDialog";
 import { PngExportDialog } from "../panels/PngExportDialog";
 import { UiDesignEditor, serializeDesign, UiGenerateDialog, PrototypePreview, parseDesign } from "../panels/UiDesign";
 import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
@@ -21,6 +22,8 @@ export function CanvasDialogs(props: {
   activeBoardId: number | null;
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
   angleNodeId: number | null;
+  refineNodeId: number | null;
+  setRefineNodeId: Dispatch<SetStateAction<number | null>>;
   autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastKey: string; };
   batchDialog: BatchDialogMode | null;
   batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; color?: "orange" | "lime" | "blue" | "rose" | "violet" | "sand" | "teal" | "indigo" | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
@@ -89,7 +92,7 @@ export function CanvasDialogs(props: {
   visibleNodes: CanvasNode[];
 }) {
   const {
-    activeBoard, activeBoardId, addNode, angleNodeId, autoBackup, batchDialog,
+    activeBoard, activeBoardId, addNode, angleNodeId, refineNodeId, setRefineNodeId, autoBackup, batchDialog,
     batchUpdateNodes, boardOpenMs, centerWorld, copyNodePack, createAngleSlots, createSnapshot,
     dataPanel, deleteSnapshot, detectDuplicates, edges, exportBusy, exportZip,
     focusNode, imageEditId, imageEditTab, invalidateBoard, logClient, markFreshNode,
@@ -214,6 +217,23 @@ export function CanvasDialogs(props: {
               onClose={() => setAngleNodeId(null)}
               onCreateSlots={() => void createAngleSlots(target)}
               onRun={(keys) => void runMultiAngle(target, keys)}
+            />
+          );
+        })()}
+
+        {/* 图片精修 (v1.4.2): 反推 / 宫格 / 三视图预设 / 拆图层 */}
+        {refineNodeId != null && (() => {
+          const target = nodeById.get(refineNodeId);
+          if (!target || !target.imageUrl) return null;
+          return (
+            <ImageRefineDialog
+              key={target.id}
+              node={target}
+              onClose={() => setRefineNodeId(null)}
+              showNotice={showNotice}
+              invalidate={invalidateBoard}
+              onSelectNode={(id) => setSelectedId(id)}
+              onRunViews={(keys) => void runMultiAngle(target, keys)}
             />
           );
         })()}
