@@ -4,6 +4,7 @@ import { type UseQueryResult } from "@tanstack/react-query";
 import { AlertTriangle, MessageSquarePlus } from "lucide-react";
 import { type Dispatch, type ReactElement, type SetStateAction } from "react";
 import { type CanvasNode, type CanvasEdge } from "../../lib/types";
+import { Button } from "../ui";
 
 export function RightPanels(props: {
   addCommentFor: (target: CanvasNode) => Promise<void>;
@@ -38,8 +39,8 @@ export function RightPanels(props: {
           <div role="alert" className="glass-panel banner-in absolute left-0 right-0 top-[68px] z-40 mx-auto flex w-fit max-w-[calc(100vw-24px)] items-center gap-2 rounded-full py-1.5 pl-3.5 pr-1.5 text-[13px] font-medium">
             <AlertTriangle size={15} className="shrink-0 text-[var(--warning)]" />
             <span className="min-w-0 truncate">画布已在别处更新（{syncQuery.data.nodeCount} 张卡），刷新看最新版</span>
-            <button type="button" aria-label="刷新画布到最新版" onClick={() => { setSyncDismissedAt(syncQuery.data?.updatedAt ?? ""); void boardQuery.refetch(); void syncQuery.refetch(); showNotice("已刷新到最新版"); }} className="shrink-0 rounded-full bg-[var(--accent)] px-3 py-1.5 text-[13px] font-semibold text-[var(--on-accent)]">刷新</button>
-            <button type="button" aria-label="暂不刷新，继续看当前版" onClick={() => setSyncDismissedAt(syncQuery.data?.updatedAt ?? "")} className="shrink-0 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium">先不刷</button>
+            <Button variant="primary" size="sm" className="shrink-0"  aria-label="刷新画布到最新版" onClick={() => { setSyncDismissedAt(syncQuery.data?.updatedAt ?? ""); void boardQuery.refetch(); void syncQuery.refetch(); showNotice("已刷新到最新版"); }} >刷新</Button>
+            <Button variant="ghost" size="sm" className="shrink-0"  aria-label="暂不刷新，继续看当前版" onClick={() => setSyncDismissedAt(syncQuery.data?.updatedAt ?? "")} >先不刷</Button>
           </div>
         )}
 

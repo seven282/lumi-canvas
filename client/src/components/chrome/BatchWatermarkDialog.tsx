@@ -12,7 +12,7 @@ WATERMARK_POSITIONS,
 type WatermarkPosition,
 } from "../../lib/watermark";
 import type { CanvasNode } from "../../lib/types";
-import { Chip, DialogHeader, DialogShell, Spinner, Input, Slider } from "../ui";
+import { Button, Chip, DialogHeader, DialogShell, Spinner, Input, Slider } from "../ui";
 
 export function BatchWatermarkDialog(props: {
   targets: CanvasNode[];
@@ -77,16 +77,14 @@ export function BatchWatermarkDialog(props: {
           不透明度 {opacity}%
           <Slider min={10} max={90} step={5} value={opacity} label="批量水印不透明度" onChange={(v) => setOpacity(v)} />
         </label>
-        <button
-          type="button"
+        <Button variant="primary" className="mt-4 w-full"
           aria-label={`给 ${images.length} 张图批量打水印并导出 ZIP`}
           disabled={busy || images.length === 0}
           onClick={() => void run()}
-          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
         >
           {busy ? <Spinner size={15} /> : <Stamp size={15} />}
           {busy ? "正在打水印…" : `导出 ${images.length} 张水印图 ZIP`}
-        </button>
+        </Button>
       </div>
     </DialogShell>
   );

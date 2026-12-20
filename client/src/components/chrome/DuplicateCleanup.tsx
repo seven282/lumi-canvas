@@ -6,6 +6,7 @@ import { CopyCheck, X } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode, type CanvasEdge, type DuplicateGroup } from "../../lib/types";
 import { diffCardVersions, diffSummary } from "../../lib/asset-compare";
+import { Button } from "../ui";
 
 export function DuplicateCleanup(props: {
   deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
@@ -127,17 +128,14 @@ export function DuplicateCleanup(props: {
                         </div>
                       ))}
                     </div>
-                    <button
-                      type="button"
+                    <Button variant="primary" size="sm" className="mt-2.5 w-full"
                       aria-label={`合并第 ${gi + 1} 组重复图片到保留卡`}
                       disabled={duplicateMerging}
                       onClick={() => void mergeDuplicateGroup(group, keeperId ?? group[0]?.id ?? 0)}
-                      className="mt-2.5 w-full rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-50"
                     >
                       {duplicateMerging ? "合并中…" : `合并到保留卡（标签/字段/连线不丢，删其余 ${group.length - 1} 张）`}
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button variant="surface" size="sm" className="mt-1.5 w-full text-[var(--danger)]"
                       aria-label={`不合并，直接删除第 ${gi + 1} 组其余重复卡`}
                       disabled={duplicateMerging}
                       onClick={() => {
@@ -147,10 +145,9 @@ export function DuplicateCleanup(props: {
                           prev ? prev.filter((_, i) => i !== gi) : prev,
                         );
                       }}
-                      className="mt-1.5 w-full rounded-full bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--danger)] disabled:opacity-50"
                     >
                       不合并，直接删其余 {group.length - 1} 张
-                    </button>
+                    </Button>
                   </div>
                   );
                 })

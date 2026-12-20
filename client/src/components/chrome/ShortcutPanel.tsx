@@ -4,7 +4,7 @@
 // from the command palette. Bindings persist per device (prefs).
 import { useEffect, useState } from "react";
 import { Keyboard } from "lucide-react";
-import { DialogHeader, DialogPanel, DialogShell } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell } from "../ui";
 import { CanvasAppearanceControls } from "./CanvasAppearanceControls";
 import {
 DEFAULT_SHORTCUTS,
@@ -134,14 +134,12 @@ export function ShortcutPanel(props: {
           </p>
         )}
         {!isDefaultShortcuts(bindings) && (
-          <button
-            type="button"
+          <Button variant="ghost" size="sm" className="mt-2"
             aria-label="恢复默认快捷键"
             onClick={reset}
-            className="mt-2 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium"
           >
             恢复默认快捷键
-          </button>
+          </Button>
         )}
         <CanvasAppearanceControls
           gridDensity={props.gridDensity}

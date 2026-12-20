@@ -12,7 +12,7 @@ import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { useMemo, type RefObject, type PointerEvent, type Dispatch, type SetStateAction } from "react";
-import { Input } from "../ui";
+import { Button, Input } from "../ui";
 
 export interface CanvasWorldProps {
   activeBoardId: number | null;
@@ -279,13 +279,12 @@ export function CanvasWorld(props: CanvasWorldProps) {
                 }}
               >
                 <Input variant="pill" aria-label="连线标签文字" value={edgeLabelDraft} {...FIELDS.updateEdgeLabel.label} onChange={(e) => setEdgeLabelDraft(e.target.value)} placeholder="如：出场 / 参考图" className="w-28 text-xs pl-2.5" />
-                <button
+                <Button variant="primary" size="sm"
                   type="submit"
                   aria-label="保存连线标签"
-                  className="rounded-full bg-[var(--accent)] px-2.5 py-1.5 text-xs font-medium text-[var(--on-accent)]"
                 >
                   保存
-                </button>
+                </Button>
                 <button
                   type="button"
                   aria-label="删除这条连线"

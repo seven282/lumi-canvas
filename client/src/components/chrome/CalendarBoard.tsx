@@ -16,7 +16,7 @@ undatedCards,
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { DateField, DialogHeader, DialogShell } from "../ui";
+import { Button, DateField, DialogHeader, DialogShell } from "../ui";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -67,14 +67,12 @@ export function CalendarBoard(props: {
           />
         )}
         {!props.readOnly && action === "assign" && (
-          <button
-            type="button"
+          <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)]"
             aria-label={`把 ${node.title || "卡片"} 排到 ${selectedDay}`}
-            className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent)]"
             onClick={() => props.onSetDue(node, selectedDay)}
           >
             排到这天
-          </button>
+          </Button>
         )}
       </li>
     );
@@ -112,11 +110,10 @@ export function CalendarBoard(props: {
             onClick={() => setMonth((m) => shiftMonth(m, 1))}>
             <ChevronRight size={16} />
           </button>
-          <button type="button" aria-label="回到本月今天"
-            className="ml-auto rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--accent)]"
+          <Button variant="ghost" size="sm" className="ml-auto text-[var(--accent)]"  aria-label="回到本月今天"
             onClick={() => { setMonth(monthKeyOf(new Date())); setSelectedDay(today); }}>
             今天
-          </button>
+          </Button>
         </div>
         <div className="mt-2 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-[var(--dim)]" aria-hidden="true">
           {WEEKDAYS.map((d) => <span key={d} className="py-0.5">周{d}</span>)}

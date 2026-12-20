@@ -4,6 +4,24 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.24] - 2026-12-20
+
+### 组件工程化第三批：Button surface 变体 / sm 尺寸，药丸按钮收敛
+- 深读结论落地（方案第三批）：库外原生 `<button>` 428 处中，
+  169 处是静态类名的药丸按钮（手写 `rounded-full` + 背景 +
+  `px/py` + 字号字符串，全站测得 228 种不重复类名字符串）。
+  `Button` 补齐规格：`surface` 变体（surface-2 面板上的白
+  药丸，23 处）与 `size="sm"` 密集规格（`.ui-btn-sm`，119 处，
+  收掉 px-2.5/px-3 + py-1/py-1.5 + text-xs/[13px] 的散写
+  组合）；169 处全部换用（primary 55、ghost 88、surface 23、
+  danger 3），调用方只留布局类（w-full/flex-1/mt-*/shrink-0
+  与色调字色），禁用态/hover 统一走组件规格。
+- lint 棘轮 button 上限 428→259。剩余 259 处为图标方钮
+  （IconButton 批次）、行按钮与模板类名按钮，后续批次继续。
+- 护栏测试 `tests/ui-primitives-1624.test.ts` 钉住：surface/
+  sm 定义与出口、规格归属、库外静态药丸按钮清零、棘轮上限。
+  全套 763 测试。
+
 ## [1.6.23] - 2026-12-20
 
 ### 组件工程化第二批：Input 变体 / Slider / FileInput，input/textarea 清零

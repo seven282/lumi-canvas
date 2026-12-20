@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { queueEtaMs, generationCostHint, formatDurationMs } from "../../lib/core";
-import { Spinner } from "../ui";
+import { Button, Spinner } from "../ui";
 import { Check, ChevronDown, Square, RefreshCw, X, AlertTriangle, Clock } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type GenJob, type BatchGenState } from "../../lib/app-shared";
@@ -67,18 +67,15 @@ export function GenerationQueue(props: {
                 <ChevronDown size={15} className={`chevron-rotate ${queueExpanded ? "rotate-180" : ""}`} />
               </button>
               {!batchGen.finished && (
-                <button
-                  type="button"
+                <Button variant="ghost" size="sm" className="shrink-0 gap-1"
                   aria-label="取消整个生成队列"
                   onClick={() => { batchCancelRef.current = true; }}
-                  className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium"
                 >
                   <Square size={12} /> 取消队列
-                </button>
+                </Button>
               )}
               {batchGen.finished && failedItems.length > 0 && (
-                <button
-                  type="button"
+                <Button variant="primary" size="sm" className="shrink-0 gap-1"
                   aria-label="重试生成队列里失败的任务"
                   onClick={() => {
                     const jobs = failedItems.map((it) => ({
@@ -88,10 +85,9 @@ export function GenerationQueue(props: {
                     }));
                     void runGenerationQueue(`${batchGen.label}重试`, jobs);
                   }}
-                  className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)]"
                 >
                   <RefreshCw size={12} /> 重试失败 {failedItems.length}
-                </button>
+                </Button>
               )}
               {batchGen.finished && (
                 <button
@@ -142,8 +138,7 @@ export function GenerationQueue(props: {
                       {statusMeta[it.status].label}{it.attempts > 0 && it.status === "running" ? " · 自动重试中" : it.attempts > 0 && it.status === "failed" ? " · 已自动重试" : ""}
                     </span>
                     {!batchGen.finished && it.status === "waiting" && (
-                      <button
-                        type="button"
+                      <Button variant="ghost" size="sm" className="shrink-0"
                         aria-label={`取消排队任务「${it.title}」`}
                         onClick={() => {
                           batchSkipRef.current.add(it.key);
@@ -151,24 +146,21 @@ export function GenerationQueue(props: {
                             ? { ...prev, items: prev.items.map((x) => x.key === it.key ? { ...x, status: "cancelled" as const } : x) }
                             : prev);
                         }}
-                        className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
                       >
                         取消
-                      </button>
+                      </Button>
                     )}
                     {batchGen.finished && it.status === "failed" && (
-                      <button
-                        type="button"
+                      <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)]"
                         aria-label={`重试失败任务「${it.title}」`}
                         onClick={() => void runGenerationQueue(`${batchGen.label}重试`, [{
                           key: it.key, nodeId: it.nodeId, title: it.title,
                           instruction: it.instruction, orientation: it.orientation,
                           titleOverride: it.titleOverride,
                         }])}
-                        className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--accent)]"
                       >
                         重试
-                      </button>
+                      </Button>
                     )}
                   </li>
                 ))}

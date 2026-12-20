@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Image as ImageIcon, RefreshCw } from "lucide-react";
 import { isDecoded, markDecoded } from "../../lib/image-cache";
+import { Button } from "../ui";
 
 /** Image with automatic retry: transient network drops reload the
  *  picture (cache-busted, twice, backing off) instead of leaving a
@@ -42,8 +43,7 @@ export function SafeImage(props: {
         {!props.compact && (
           <>
             <span className="text-xs">图片没加载出来</span>
-            <button
-              type="button"
+            <Button variant="surface" size="sm" className="gap-1"
               aria-label="重新加载这张图片"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
@@ -51,11 +51,10 @@ export function SafeImage(props: {
                 setFailed(false);
                 setAttempt((a) => a + 1);
               }}
-              className="flex items-center gap-1 rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)]"
               style={{ minHeight: 0 }}
             >
               <RefreshCw size={12} /> 重新加载
-            </button>
+            </Button>
           </>
         )}
       </div>

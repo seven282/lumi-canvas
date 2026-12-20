@@ -1,6 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { Spinner } from "../ui";
+import { Button, Spinner } from "../ui";
 import { PersonStanding, ImagePlus, Clapperboard, Upload, Files, Bot, MousePointerClick } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
@@ -47,13 +47,11 @@ export function CanvasEmptyState(props: {
                   InstantID 节点，导出 ComfyUI 工作流。
                 </p>
                 <div className="stagger-in mt-6 flex flex-wrap justify-center gap-2" style={{ animationDelay: "220ms" }}>
-                  <button
-                    type="button"
+                  <Button variant="primary" className="shadow-lg"
                     onClick={() => addNode("character")}
-                    className="flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)] shadow-lg"
                   >
                     <PersonStanding size={16} /> 新建人物卡
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     onClick={() => pickImageFor(null)}
@@ -138,13 +136,11 @@ export function CanvasEmptyState(props: {
               <p className="max-w-xs text-sm leading-relaxed text-[var(--dim)]">
                 可能是网络问题，你的卡片都还在。点重新加载再试一次。
               </p>
-              <button
-                type="button"
+              <Button variant="primary"
                 onClick={retryOpen}
-                className="rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--on-accent)]"
               >
                 重新加载
-              </button>
+              </Button>
             </div>
           )}
     </>

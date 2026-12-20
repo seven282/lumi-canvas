@@ -2,7 +2,7 @@
 // TopBar.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { exportPreflight } from "../../lib/video-rhythm";
 import { ExportMenuItem } from "../panels/ExportMenuItem";
-import { MenuDivider } from "../ui";
+import { Button, MenuDivider } from "../ui";
 import { ChevronDown, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow } from "lucide-react";
 
 import type { TopBarProps } from "./TopBar";
@@ -39,14 +39,12 @@ export function TopBarExportMenu(props: TopBarProps) {
                     </span>
                   </p>
                   {exportSelection.length > 0 && (
-                    <button
-                      type="button"
+                    <Button variant="ghost" size="sm" className="shrink-0"
                       aria-label="取消选中，代码改为导出全部画板"
-                      className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
                       onClick={() => setSelectedId(null)}
                     >
                       取消选中
-                    </button>
+                    </Button>
                   )}
                 </div>
                 <p

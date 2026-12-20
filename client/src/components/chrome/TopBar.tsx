@@ -3,7 +3,7 @@
 import { type ExportScope, type BoardStateSnapshot, type ContextMenuState } from "../../lib/app-shared";
 import { type OfflineQueueEntry, type CodeExportTarget, type PerfAssessment } from "../../lib/core";
 import { BoardMenu } from "../panels/BoardMenu";
-import { IconButton, Spinner } from "../ui";
+import { Button, IconButton, Spinner } from "../ui";
 import { type UseQueryResult } from "@tanstack/react-query";
 import { ChevronDown, LayoutGrid, Search, Download, MoreHorizontal } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -205,8 +205,7 @@ export function TopBar(props: TopBarProps) {
             <Search size={17} />
           </IconButton>
           <div className="relative">
-            <button
-              type="button"
+            <Button variant="primary"
               data-popup
               aria-label="导出"
               aria-expanded={showExportMenu}
@@ -216,7 +215,6 @@ export function TopBar(props: TopBarProps) {
                 if (!showExportMenu) setShowExportMore(false);
                 setShowExportMenu((v) => !v);
               }}
-              className="flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-[var(--on-accent)]"
             >
               {exportBusy ? (
                 <Spinner size={15} />
@@ -225,7 +223,7 @@ export function TopBar(props: TopBarProps) {
               )}
               {exportBusy ? "导出中…" : "导出"}
               <ChevronDown size={14} className="chevron-rotate" />
-            </button>
+            </Button>
             <TopBarExportMenu {...props} />
           </div>
           <div className="relative">
