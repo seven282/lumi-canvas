@@ -1,8 +1,13 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
-import { Button, HelpSection, IconButton, useDialogKeyboard } from "../ui";
+// Help dialog (v1.6.20 layout): content is data in
+// lib/help-content.ts — grouped by feature, one item per
+// function (title + one short explanation + optional keys).
+// A search box filters items across groups; only the first
+// group starts expanded, the rest fold. Searching forces every
+// matching group open so hits are never hidden behind a fold.
+import { Button, EmptyState, HelpSection, IconButton, Input, useDialogKeyboard } from "../ui";
 import { X, MousePointerClick, Search } from "lucide-react";
-import { type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { HELP_GROUPS, countHelpItems, filterHelpGroups } from "../../lib/help-content";
 
 export function HelpDialog(props: {
   helpPresence: { mounted: boolean; leaving: boolean; };
@@ -15,6 +20,31 @@ export function HelpDialog(props: {
   const dialogRef = useDialogKeyboard(() => setShowHelp(false), {
     enabled: helpPresence.mounted && !helpPresence.leaving,
   });
+  const [query, setQuery] = useState("");
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
+    () => new Set([HELP_GROUPS[0]?.id ?? ""]),
+  );
+  // Every open starts clean: no stale query, first group expanded.
+  useEffect(() => {
+    if (helpPresence.mounted && !helpPresence.leaving) {
+      setQuery("");
+      setOpenGroups(new Set([HELP_GROUPS[0]?.id ?? ""]));
+    }
+  }, [helpPresence.mounted, helpPresence.leaving]);
+
+  const searching = query.trim().length > 0;
+  const groups = useMemo(() => filterHelpGroups(query), [query]);
+  const hitCount = countHelpItems(groups);
+  // While searching, every matching group opens so hits are
+  // never hidden behind a fold (the user can still fold one;
+  // the next keystroke reopens matches). Clearing the query
+  // restores the default: first group only.
+  useEffect(() => {
+    if (searching) setOpenGroups(new Set(groups.map((g) => g.id)));
+  }, [searching, groups]);
+  const resetToFirstGroup = () =>
+    setOpenGroups(new Set([HELP_GROUPS[0]?.id ?? ""]));
+
   return (
     <>
         {/* Help */}
@@ -69,176 +99,76 @@ export function HelpDialog(props: {
                   <span className="kbd">Ctrl K</span>
                 </Button>
               </div>
-              <div className="mt-2 divide-y divide-[var(--border)] text-sm leading-relaxed">
-                <HelpSection title="图形、层级、音频、时间线、主体">
-                  <p className="pb-3 text-[var(--dim)]">
-                    图形：左工具条建矩形/圆形/三角/菱形/线条/箭头，顶栏改类型、填充、描边、圆角、透明度、旋转，属性里写图形内文字。
-                    图层：选中卡后左下角图层按钮打开卡内图层（背景/图片/文字/图形/描边），可显隐、锁定、调透明度、拖动排序，点文字层改字、点图片层换图或抠图；可加独立文字/图形层拖动定位，不烧进图片，导出自动合并。没选中卡时同一面板是卡片列表，管叠放顺序，可排序、隐藏、锁定防误拖；顶栏「更多 → 卡片层级」也能调整层级，点选不会自动置顶。
-                    音频：「更多工具 → 音频」上传配音/音效/配乐（或拖文件进画布），卡上看波形与时长；连到镜头或在镜头属性引用，导出分镜表带音频信息。
-                    时间线：左下角时间线按钮打开底部三轨（视频/字幕/音频对齐），镜头按镜号排、宽度按时长，带转场与质检标记，拖动或左右箭头调序，点镜头定位画布，点预览按顺序播图片加字幕（连了音频会按混音音量一起播），轨头可导出字幕 SRT、剪辑清单和分镜批量导出 ZIP（分镜表+提示词包+说明+分镜图）；时间线还会按情绪词和镜长给配乐建议，可一键写入还没填音效/配乐的镜头。时间线头部「图文成片」把文案（粘贴或取画布文本卡）拆成镜头卡，台词与时长按朗读速度对齐；选中镜头可套首尾帧/三关键帧/五关键帧预设并给每个关键帧写描述，生成提示词和剪辑清单都会带上；台词说不完的镜头可一键按台词定时长，长台词导出 SRT/ASS 会自动拆成多条字幕按朗读节奏对齐。图片动画：选中图片/人物/主体/镜头卡点顶栏播放图标，选推拉摇移、呼吸、弹跳等预设，调时长速度循环幅度，预览播放后导出 GIF、WebP 动图、MP4 短片或 Lottie JSON（预设转关键帧、图片内嵌）；一键动态表情包套弹跳透明 GIF，多选卡片可批量打包表情包 ZIP；设了动画的图在时间线预览里和字幕、音频同轨对齐播放，剪辑清单也会标注。Lottie：左侧「更多工具 → Lottie 动画」导入 AE Bodymovin / LottieFiles 的 .json（也可直接拖进画布），画布上自动播放，属性面板调速度与循环（循环/往返/单次），可导出 Lottie JSON 或 HTML 播放页；资产包 ZIP 收进 lottie/ 文件夹。UI 设计组件库有 Lottie 动画占位组件，导出代码带 lottie-web 播放器引用和占位 animation.json，换成自己的文件同名替换即可。
-                    情绪曲线在时间线面板上方（按情绪词估算高潮与低谷，点圆点定位），导出命名规则也在时间线切换。主体：「更多工具 → 主体」建主体卡，挂参考图、写一致性提示词并可锁定（防改）；「主体库」汇总各项目主体，镜头属性点选引用或主体库「引用到镜头」，生成与导出自动拼入主体提示词。
-                  </p>
-                </HelpSection>
-                <HelpSection title="UI 设计（App / Web 界面）">
-                  <p className="pb-3 text-[var(--dim)]">
-                    左侧「更多工具 → UI 设计」建一张画板卡（手机 390×844 等尺寸），或「AI 生成 UI」一句话出界面（如「记账 App 首页深色」）。选中卡点顶栏「UI 设计」或双击卡片打开编辑器：左侧组件库 30 个模块（导航栏、表单、指标行、定价、聊天、表格等）和图层树，中间拖拽缩放元素，右侧改属性、主题令牌（主色/背景/圆角全局生效）、AI 改稿与品评（对比度/越界/点击区可一键修复），导出 HTML、React+Tailwind、设计令牌 CSS 和 design.json。编辑器里 Ctrl+Z 撤销、Delete 删除、Ctrl+D 复制、方向键微移。选中元素可切组件状态（默认/按下/禁用），一键生成三状态变体行并排评审，导出带 data-state 和 disabled。多画板流程：在编辑器属性里给按钮设置「点击跳转」目标画板，或在画布上用连线连两张 UI 画板，选中卡点顶栏「原型」预览，点蓝框区域跳转、可返回，底部流程条也能沿连线走。编辑器顶部工具栏可开安全区预览（灵动岛/Home 指示条区域半透明标出，侵入的可点元素计数）和触控区检查（小于 44pt 的可点元素红框标出）。
-                  </p>
-                </HelpSection>
-                <HelpSection title="全局搜索与最近使用">
-                  <p className="pb-3 text-[var(--dim)]">
-                    按 Ctrl+K（或点右上角搜索）打开全局搜索：卡片名、提示词、标签、项目名一起搜，
-                    本项目和其他项目的卡都能找到，点结果直接飞过去并高亮；上下方向键选、回车打开。
-                    空格分词多关键词一起匹配（如「小鹿 定稿」），#标签只搜标签（如「#定稿」），
-                    -词排除（如「小鹿 -森林」），双引号包住的是完整短语、空格不拆词
-                    （如「"小鹿 lumi"」只找连着写的，-「"完整短语"」排除整句），
-                    type:镜头 或 类型:人物 按卡片类型过滤（也可 type:shot），
-                    颜色:玫红 或 color:蓝 按颜色标记过滤，
-                    可与其它语法组合，如「类型:镜头 颜色:玫红 #夜景」；
-                    节点列表和资产库搜索同样支持这一整套语法。
-                    不输入时显示最近搜索、最近用过的卡和收藏/置顶的常用卡。
-                  </p>
-                </HelpSection>
-                <HelpSection title="反馈、撤销与防误操作">
-                  <p className="pb-3 text-[var(--dim)]">
-                    保存、生成、导出都有状态提示；失败会说明原因并给「重试」。删除卡片后提示里有「撤销」；删除项目、清空回收站、恢复旧版本都要二次确认。
-                  </p>
-                </HelpSection>
-                <HelpSection title="画布操作">
-                  <p className="pb-3 text-[var(--dim)]">
-                    拖空白处框选（Shift 加选）；抓手工具（H）拖动画布，选择模式按住空格或中键临时抓手，触摸拖动平移、双指捏合缩放；双击空白新建卡片，右键打开菜单；拖卡时参考线吸附对齐，间距吸附到 8/16/24/32 并标注距离；拖到边缘自动滚动；双击图片卡放大预览，可左右切换。
-                  </p>
-                </HelpSection>
-                <HelpSection title="快捷键与批量操作">
-                  <p className="pb-3 text-[var(--dim)]">
-                    Ctrl+Z 撤销、Ctrl+Shift+Z 重做；Ctrl+C / Ctrl+V 复制粘贴卡片（也能直接粘贴剪贴板里的图片）；Ctrl+D
-                    复制所选；Ctrl+A 全选；Delete 删除；方向键微调位置（Shift 加速）；F
-                    把所选框成一组；0 适应全部；Shift+2 缩放至选区（无选区时适应全部，左下角缩放条也有同名按钮）；Tab 依次选卡、回车打开属性、? 打开快捷键面板（工具键 V/H/T/F/+/-/0 可在面板里改绑，画布网格密度和画布背景色也在那里调，Ctrl+K 也能切换背景色）；Ctrl+K 是搜索加命令面板（输入 &gt; 只看命令，如新建卡、图层、主题、导出）。框选后选区上方会出现批量顶栏，可批量出图、导出、分组、对齐（左/中/右/顶/中/底/双轴居中、横纵等距分布、智能分布认行列、横排/竖排等距，间距会记住你常用的）、删除，更多里有批量重命名（前缀/原名加编号、后缀、步长位数或查找替换）、批量打标签、颜色标记（色点在标题前）、尺寸批量调整（等比/统一宽高）、编组（点任意成员整组选中一起拖）、加入收藏夹，以及移到最上/最下（整批改叠放顺序，和置顶标记不是一回事）。右键一张卡可把它的四边锁定为参考线，拖卡优先吸附，右键空白清除。
-                  </p>
-                </HelpSection>
-                <HelpSection title="分组框、标签与收藏">
-                  <p className="pb-3 text-[var(--dim)]">
-                    选中几张卡点多选工具条「框成一组」或按 F，就能框成一组：拖分组框整组移动，选中分组框可单独导出这一组（ZIP / PNG /
-                    Markdown）。每张卡在属性面板「属性」组里打标签（分类和标签在同一行），收藏在卡片顶栏「更多」菜单里；顶部「资产管理 → 画布资产」按分组和类型列出全部卡，可按类型、标签、收藏、收藏夹筛选，筛选区有标签云（字越大用这个标签的卡越多，点选筛选）和智能清理建议（未命名/无标签/隐藏中/没连线/标题重复/内容为空，点一条只看这类卡，不会自动删），也可把当前列表批量导出 Markdown，点结果会飞过去并高亮，点眼睛隐藏/显示。
-                  </p>
-                </HelpSection>
-                <HelpSection title="版本历史">
-                  <p className="pb-3 text-[var(--dim)]">
-                    画布会自动保存版本快照（打开时和编辑过程中），点右上角「更多 → 版本历史」查看；也可以手动保存一个命名版本。每个版本可「预览对比」：看该版本图片缩略图，并与当前画布对比新增/删除/改动/移动，恢复前先看清会发生什么；选入两个版本还能互相对比。恢复旧版本前会自动备份当前状态，不怕恢复错。
-                  </p>
-                </HelpSection>
-                <HelpSection title="人物资产怎么做">
-                  <p className="pb-3 text-[var(--dim)]">
-                    一张人物卡 = 一个角色的底稿：外貌、服装、气质写具体，点「AI 扩写英文提示词」生成一致性提示词，再上传或 AI 生成定妆参考图。之后每集粘贴同一段提示词、用同一张参考图，人物更不容易变脸（不能保证不走样）。
-                  </p>
-                </HelpSection>
-                <HelpSection title="镜头与连线">
-                  <p className="pb-3 text-[var(--dim)]">
-                    新建镜头卡写场景、动作、运镜；人物卡点「连线」再点镜头卡，复制镜头提示词时自动拼入出场人物与连线提示词卡，检查器「首尾帧与视频提示词」可预览全文。连线标签（如「出场」「参考图」）可改字或删连线。
-                  </p>
-                </HelpSection>
-                <HelpSection title="IP-Adapter / InstantID 节点">
-                  <p className="pb-3 text-[var(--dim)]">
-                    点左侧工具条「更多工具」里的适配器可以加两种节点：IP-Adapter
-                    导出到 ComfyUI 后 IP-Adapter 用参考图控制外观、服装与风格；InstantID
-                    用一张正脸图控制身份，仅支持 SDXL（画布内生成不走这两个节点）。把节点和人物卡连线，导出时会带上人物提示词；
-                    多个适配器按画布上从左到右的顺序串联。节点上可以上传参考图预览，
-                    参数（权重、强度、噪声等，导出到 ComfyUI 后生效）选中后点顶栏属性图标，在面板里改。
-                  </p>
-                </HelpSection>
-                <HelpSection title="卡片上直接生成">
-                  <p className="pb-3 text-[var(--dim)]">
-                    选中人物卡，点顶栏的生成图标打开生成面板，写想要的表情/动作（如「挥手打招呼」），按人物一致性提示词出图，结果自动落成新卡并连回来；镜头卡在生成面板点「生成分镜图」会拼出场人物和镜头字段。参考图卡没有备注框，在生成面板写一句想生成什么即可（不写就按卡名生成）。资产批量导入：左侧「更多工具 → 批量导入 / 导入文件夹」，或把多个文件、整个文件夹直接拖进画布（单批最多 60 个，图片/音频/Lottie 混选也行，不支持的自动跳过并计数），导入的卡按网格排在落点周围；复制多个文件粘贴进来同样批量导入。生成历史也在生成面板里，点一张可和本卡图对比、放回画布、设为本卡图或删记录；点两张的「对比」可并排选优，多版本挑选里同样可选两版并排对比。批量出图和多角度共用生成队列：顶部逐项显示排队/生成中/完成/失败、将消耗几次生成和预计剩余时间，排队的可单独取消，网络等临时失败会自动重试 1 次，再失败可单独或整批手动重试；「多版本 4 / 9」「换到本卡」「扩写提示词」收在生成面板的「高级设置」里，风格预设库和构图预设（特写/全身/三分法等）也在那里点选套用；补充要求里写 {"{{变量}}"} 或 {"{{变量:默认值}}"} 会变成模板，面板逐个填变量再生成。写好的补充要求可点「收藏这句」存进提示词收藏（和历史分开，不会被新记录挤掉）；种子与参数预设折叠区里选两个预设可做参数对比，差异行高亮。图片卡导出 PNG 时可展开水印预览，写水印文字选位置，下载时烧录进图；框选多张有图卡，多选「更多 → 批量打水印」可整批加同一个水印打包 ZIP；「更多 → 批量压缩」可按预设（发微信/小红书、高清存档、极小体积）或自选长边/格式/质量整批压缩打包 ZIP，并报体积省了多少，原图不动。生成面板还有风格迁移预设（提示词要求保持构图只换画风，按文字重新生成）和提示词版本对比（拿历史/收藏的旧版和当前比增删与评分）。顶栏「更多 → 日历视图」按截止日期看排期，逾期/今天截止会在画布顶部提醒；全局搜索会按本项目标签和类型给智能建议。UI 编辑器走查页签有原型流程图和跳转检查；时间线里能看镜头时长分布并导出配音稿。当前生成通道按文字出图：参考图先转成文字描述再拼进提示词，出图模型不直接收图、不能锁脸；强度与种子只是提示词措辞，提示词越具体越像。
-                  </p>
-                </HelpSection>
-                <HelpSection title="模板与复用">
-                  <p className="pb-3 text-[var(--dim)]">
-                    点顶部项目名切换项目，铅笔改名；「新建画布」可建空白、一句话
-                    AI 建项目，或从「短剧项目 / IP 表情包 / 人物
-                    IP」模板新建带预置卡片的项目。选中任意卡，在卡片顶栏「更多」菜单点「存为模板」，之后在左侧「更多工具
-                    → 卡片模板」里一键放到任何项目，图片和字段一起带过去。右下角「与 AI 对话」里有模板库：按引用卡的类型出模板（改图 / 镜头 / UI / 提示词 / 通用），点模板填入输入框、可改再发，星标收藏和最近使用存在本机，快捷标签优先显示收藏和最近用的。
-                  </p>
-                </HelpSection>
-                <HelpSection title="批注与只读预览">
-                  <p className="pb-3 text-[var(--dim)]">
-                    左侧工具条「更多工具 → 批注」或右键卡片「加批注」，把修改意见连到具体卡上，可标待处理/已解决。右上角「更多 → 只读预览」进入只读模式：只能平移、缩放、看图，选中卡还能加批注，演示时防误改；想发给别人看，导出资产包 ZIP 或画布 PNG。顶栏会显示同步状态；画布在别处被更新时会提示刷新，不会悄悄覆盖。
-                  </p>
-                </HelpSection>
-                <HelpSection title="智能整理与性能">
-                  <p className="pb-3 text-[var(--dim)]">
-                    右上角「更多 → 智能整理」可按类型分列、按类型横排（人物一排、镜头一排）或网格排版，还能检测重复图片：选保留哪张（默认推荐信息最全的），合并时标签、字段和连线都并到保留卡再删多余的，不丢东西。上传的大图会自动压缩并生成缩略图，图片渐进加载（先模糊缩略图、大图淡入），卡片放大显示时才加载原图；卡很多时画布外面的卡不渲染。「更多 → 运行状态」有画布性能：打开耗时、卡/图片数、当前渲染数、页面内存（浏览器提供时）和流畅模式开关，画布偏重时还会主动提示；同页「性能剖析」点开始后拖动画布 3 秒，按真实帧时间算 FPS/P95/卡顿帧并给建议，「生成成本统计」按生成次数看今天/近 7 天/近 30 天、近 14 天趋势、方向与项目排行（不估算金额）。
-                  </p>
-                </HelpSection>
-                <HelpSection title="视频分镜工作流">
-                  <p className="pb-3 text-[var(--dim)]">
-                    镜头卡有镜号、景别、机位、运镜、焦段、光线、节拍、时长、台词、音效/配乐、转场、运动方向、目标模型（可灵/即梦/Veo 等）和负面词，复制与导出时按目标模型格式自动拼提示词；检查器里有镜头质检清单（景别/运镜/光线/台词时长/主体/首尾帧/接缝方向），看完片段下通过/需修复/废弃结论。音频卡有说话人音色、开始偏移、音量 dB、淡入淡出和节拍点；图片卡有用途（首帧/尾帧/参考）、一致性锚点和衔接提示。右上角「更多 → 智能整理」里可一键给镜头编号；镜头检查器「首尾帧与视频提示词」里能挂首帧/尾帧图片卡（生成历史里也能一键设为首尾帧）。导出菜单「更多格式」里有分镜表
-                    CSV 和逐镜提示词包，资产包 ZIP 里也会带上。
-                  </p>
-                </HelpSection>
-                <HelpSection title="角色一致性与多角度槽位">
-                  <p className="pb-3 text-[var(--dim)]">
-                    人物卡面板可锁定参考图与一致性提示词：锁定只是防改、不能锁脸，生成时自动拼入提示词、负面词和一致性备注。生成面板默认把定稿图转成文字描述再生成，帮助保持长相比例但不保证，开关在生成按钮下面。选中图片卡点顶栏「更多 → 图片精修」：提示词反推（AI 看图反推中英文提示词/负面词/风格标签，可存提示词卡或写回本卡）、宫格切分（表情集/分镜拼图按 2×2、3×3 等切成卡，可裁格线边距）、三视图预设（一键正/侧/背等组合）、拆图层（透明主体层 + 背景层两张卡）；卡片顶栏「多角度」可选正面/侧面/背面/俯视/表情集真生成，每个角度一张卡并自动填进资产槽；也可以只建槽位卡手动放图。镜头卡属性「首尾帧与视频提示词」里有导出视频包：缺首尾帧先按参考描述自动生成，再把提示词、负面词、首尾帧和主体参考图打成 ZIP。
-                  </p>
-                </HelpSection>
-                <HelpSection title="跨项目资产库">
-                  <p className="pb-3 text-[var(--dim)]">
-                    顶部「资产管理 → 全部资产」汇总各项目人物、参考图、提示词与镜头，按分类和关键词搜索；点「放入画布」或拖到画布即可复用，原项目不受影响。图片卡在属性「属性」组选素材分类。
-                  </p>
-                </HelpSection>
-                <HelpSection title="书签视角、置顶与离线">
-                  <p className="pb-3 text-[var(--dim)]">
-                    左下角缩放条里的书签按钮可保存当前视角，常用区域一键跳回；小地图图标点一下开关小地图，小地图可点击或拖动跳转。重要卡在卡片顶栏「更多」菜单或右键菜单置顶，始终在最上面；分类、标签、标记色和封面图在属性面板「属性」组里改，收藏也在顶栏「更多」菜单里。网络断开时画布切到离线缓存，编辑已有卡片会保存在本机排队，恢复网络后自动同步（顶部横幅显示待同步数量）；新建卡、生成和上传需要联网。同一张卡在其他设备改过时，旧版本保存会被拦下并提示刷新，不会互相覆盖；没保存完的编辑也会留草稿，异常关闭后重开这张卡自动恢复。
-                  </p>
-                </HelpSection>
-                <HelpSection title="AI 助手与一句话建项目">
-                  <p className="pb-3 text-[var(--dim)]">
-                    沉浸式全屏画布：顶部细栏左边是项目名和资产管理图标，右边是搜索、导出、更多（历史和主题收在「更多」里）；左侧浮动竖工具条是纯图标（悬停看名称）：选择、抓手、文字、图片、人物、镜头、连线、分组框、上传，更多工具里有便签、批注和适配器；左下角是缩放条，右下角是「与 AI 对话」。点资产管理图标，左侧展开独立的资产栏（不在画布里，画布自动让位）：画布资产按分组列缩略图和名称、点定位、点眼睛隐藏，全部资产汇总所有项目；收起后画布恢复全宽。选中卡片只出现蓝色描边和顶栏，不弹窗；点顶栏的属性图标才在右侧打开属性面板（名称、字段、分类标签，每组可折叠，左边缘可拖动调整宽度，双击恢复默认），点空白处收起。右下角「与 AI 对话」打开悬浮输入框：选中图片会自动作为引用出现在输入框上方（胶囊上也能看到缩略图），打字点发送，图和要求一起发到主对话，改好的新图放回画布新卡；引用可点叉去掉，换一张选中自动更新，多选带多张，没选中就是普通对话。输入框下有模板库，按引用卡类型出模板（改图/镜头/UI/提示词/通用），点选填入输入框可改再发，收藏和最近使用存在本机；选中一张卡时还有改提示词、想台词、拆镜头三个快捷标签，结果可一键写回卡片。深色是默认主题，顶部「更多」里可切浅色。手机上属性是底部面板，资产栏占满屏、点卡自动收起并飞过去。连线中间的加号可在两张卡之间插入新卡。改动会自动保存，顶部小字显示节点数和保存状态。动作都在选中卡片上方浮出的深色顶栏里，一排（悬停看名称）：生成、多角度、抠图、超清、编辑、导出、锁定、属性，人物卡多一个参考锁定（防改，不能锁脸），镜头卡多一个首尾帧；点了哪个功能才出现对应面板或弹窗；复制、连线、收藏、替换/移除图片、存模板、置顶和删除收在顶栏「更多」菜单里，防误点；同一个功能只出现一处。选中框是蓝色，卡片名字显示在左上角；多选时顶栏变成批量操作（批量出图、批量导出、分组、对齐、锁定、删除），跟着选区走。空白画布上的「一句话
-                    AI 建项目」，输入剧情梗概，人物卡和分镜卡会自动生成并排好。
-                  </p>
-                </HelpSection>
-                <HelpSection title="批量生成与多版本挑选">
-                  <p className="pb-3 text-[var(--dim)]">
-                    框选多张镜头/人物卡，批量顶栏点批量出图排队生成，顶部有进度，失败可单独重试；「更多 → 智能整理」也能全部镜头批量出图。单张卡在生成面板「高级设置」点「多版本 4 / 9」一次生成
-                    4 或 9 版候选，九宫格里挑中意的放回画布或设为参考图。
-                  </p>
-                </HelpSection>
-                <HelpSection title="图片编辑与标注">
-                  <p className="pb-3 text-[var(--dim)]">
-                    有图片的卡可点顶栏的编辑图标，做裁剪（可选比例）、文字（点图加字、添加图形、拖动定位、字体选择、弯曲字、字幕/标题/标注预设，保存为独立图层不烧进原图，导出时自动合并）、涂抹（画笔直接画、橡皮擦除）和局部重绘（涂抹选区加一句话，AI 只换涂抹区域）、圈注（在图上画圈写意见，可生成批注卡；圈注生成时会用上——编号圈烧进转文字描述的副本、意见拼进提示词，导出资产包也会列出）；图层面板每层还能调混合模式和阴影，文字层可调描边颜色与宽度；画布上加文字点左侧工具条的 T（或按 T 键）再点任意位置，双击文字再编辑，选中后顶栏可改预设、字号、加粗、对齐、颜色、背景和描边，拖右下角改宽度、高度自动跟随；抠图点顶栏剪刀图标，超清（2
-                    倍放大锐化）点顶栏超清图标，同一个功能只有一个入口。编辑结果点「应用」写回本卡，或「存为新卡」保留原图。单张保存到电脑点卡片顶栏的导出图标存原图 PNG，或点抠图图标（剪刀虚线）存透明 PNG（右键卡片或大图预览里也有）：抠图默认去贴纸描边（白色描边和阴影圈一起去掉），默认深色底预览检查白边；羽化、收边、去描边开关和擦除/补回笔刷收在「高级设置」里，再选原尺寸/1024/512
-                    下载。多选图片卡后点多选顶栏的批量导出图标，批量抠图打包 ZIP。
-                  </p>
-                </HelpSection>
-                <HelpSection title="回收站、操作记录、自动备份与运行状态">
-                  <p className="pb-3 text-[var(--dim)]">
-                    删除的卡片和项目先进回收站（右上角「更多」），图片与连线可一起恢复，彻底删除才清理。「操作记录」能看改了什么。「运行状态」看服务是否正常、待同步离线编辑、近一小时生成/AI 次数（防刷上限每分钟 60 次）、保存冲突和慢操作记录。自动备份开启后，画布有改动且到了间隔，会自动把资产包
-                    ZIP 下载到你的设备；间隔和开关也在「更多」里设置。
-                  </p>
-                </HelpSection>
-                <HelpSection title="手机手势">
-                  <p className="pb-3 text-[var(--dim)]">
-                    双指捏合缩放、单指拖动平移；长按卡片或空白弹出菜单（同右键）；拖卡到边缘画布自动滚动。左竖工具条是纯图标，便签、批注、适配器在「更多工具」里。
-                  </p>
-                </HelpSection>
-                <HelpSection title="导出与导入">
-                  <p className="pb-3 text-[var(--dim)]">
-                    右上角「导出」只列常用项：资产包 ZIP
-                    把全部卡片图片、提示词文本和项目数据打包成一个压缩包，最适合存电脑备份；画布
-                    PNG 把整块画布导成一张高清图；UI 代码包 ZIP
-                    把 UI 设计画板导出为可编辑代码（选中画板只导该画板，选中图片卡只导这张图的
-                    PNG / HTML 图片页，不会偷换成别的画板，没选中才导全部画板，每画板一个文件夹），含
-                    HTML/CSS 单文件、React+Tailwind 组件、设计令牌 CSS 和
-                    design.json，打开就能改；项目数据 JSON
-                    是卡片、位置与连线的完整备份，选「导入项目
-                    JSON」即可恢复成一个新项目（图片不随 JSON
-                    恢复，按资产包里的 images 文件夹重新上传）。低频格式收在「更多格式」里：单文件
-                    HTML、React、设计令牌、design.json、Markdown 资产包、CSV
-                    资产清单、分镜表 CSV、逐镜提示词包和 ComfyUI 工作流
-                    JSON（拖进 ComfyUI 即可导入，记得换成自己的底模和参考图，并先装好
-                    ComfyUI_IPAdapter_plus / ComfyUI_InstantID
-                    插件和对应模型）。导出文件名默认是「项目-类型-日期」，在时间线里可切换命名规则（类型在前、日期在前、无日期等），之后所有导出都按新规则命名并有实时示例。
-                  </p>
-                </HelpSection>
+              <div className="relative mt-4">
+                <Search
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 text-[var(--dim)]"
+                  style={{ transform: "translateY(-50%)" }}
+                />
+                <Input
+                  aria-label="搜索帮助"
+                  variant="pill"
+                  className="w-full pl-9"
+                  value={query}
+                  placeholder="搜索帮助，如：抠图、时间线、快捷键…"
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    if (!e.target.value.trim()) resetToFirstGroup();
+                  }}
+                />
               </div>
+              {searching && (
+                <p className="mt-2 text-xs text-[var(--dim)]" role="status">
+                  {hitCount > 0 ? `找到 ${hitCount} 条` : "没有匹配的帮助条目"}
+                </p>
+              )}
+              {groups.length === 0 ? (
+                <EmptyState
+                  compact
+                  title="没找到相关帮助"
+                  hint="换个关键词试试，如「生成」「导出」「图层」。"
+                  actionLabel="清空搜索"
+                  onAction={() => {
+                    setQuery("");
+                    resetToFirstGroup();
+                  }}
+                />
+              ) : (
+                <div className="mt-1 divide-y divide-[var(--border)]">
+                  {groups.map((group) => (
+                    <HelpSection
+                      key={group.id}
+                      title={group.title}
+                      hint={`${group.items.length} 条`}
+                      open={openGroups.has(group.id)}
+                      onToggle={(open) => {
+                        setOpenGroups((prev) => {
+                          const next = new Set(prev);
+                          if (open) next.add(group.id);
+                          else next.delete(group.id);
+                          return next;
+                        });
+                      }}
+                    >
+                      <ul className="space-y-3 pb-4">
+                        {group.items.map((item) => (
+                          <li key={item.title}>
+                            <h3 className="text-sm font-medium leading-6">{item.title}</h3>
+                            <p className="text-sm leading-6 text-[var(--dim)]">{item.body}</p>
+                            {item.keys && (
+                              <p className="mt-1 flex flex-wrap gap-1">
+                                {item.keys.split(" · ").map((key) => (
+                                  <span key={key} className="kbd">{key}</span>
+                                ))}
+                              </p>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </HelpSection>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
