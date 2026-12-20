@@ -35,7 +35,7 @@ describe("底栏比例菜单（无 +/-）", () => {
 
   test("缩放菜单接入统一关闭规范，滚轮与键盘缩放不变", () => {
     const ui = read("client/src/hooks/useCanvasUiState.ts");
-    expect(ui).toContain('if (except !== "zoom") setShowZoomMenu(false);');
+    expect(ui).toContain('zoom: () => setShowZoomMenu(false)');
     const zoomHook = read("client/src/hooks/useCanvasZoom.ts");
     expect(zoomHook).toContain('el.addEventListener("wheel"');
     const keys = read("client/src/hooks/useKeyboardShortcuts.ts");

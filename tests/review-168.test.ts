@@ -107,11 +107,11 @@ describe("component adoption: rail + top bar on unified IconButton", () => {
     expect(read("client/src/hooks/useCanvasDerived.ts")).not.toContain("toolbarBtn");
   });
   test("top bar asset/search/more use IconButton plain", () => {
-    const top = read("client/src/components/chrome/TopBar.tsx");
-    // v1.6.18: 资产管理 dropped its text label and joined
-    // search/more as the third plain IconButton; v1.6.27
-    // export dropped its pill label and became the fourth.
-    expect(top.match(/variant="plain"/g)?.length).toBe(4);
+    const top = read("client/src/components/chrome/TopBar.tsx") +
+      read("client/src/components/chrome/TopBarActions.tsx");
+    // v1.6.35: left capsule asset/history (2) + right capsule
+    // undo/presentation/theme/search/export/more (6), all plain.
+    expect(top.match(/variant="plain"/g)?.length).toBe(8);
   });
 });
 
