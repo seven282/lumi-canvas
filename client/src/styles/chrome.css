@@ -29,7 +29,7 @@
   transition:
     opacity var(--dur-micro) var(--ease-standard),
     transform var(--dur-micro) var(--ease-standard);
-  z-index: 60;
+  z-index: var(--z-toast);
 }
 .tool-tip {
   left: calc(100% + 12px);
@@ -37,13 +37,13 @@
   transform: translateY(-50%) translateX(-4px);
 }
 /* Unified tooltip trigger (v1.5.8): hover shows after the shared
-   450ms delay (lib/tooltip.ts TOOLTIP_DELAY_MS), keyboard focus
+   --delay-tooltip delay (lib/tooltip.ts TOOLTIP_DELAY_MS), keyboard focus
    shows instantly and ignores the preference, touch never shows a
    hover tip, and html[data-tooltips="off"] suppresses hover tips. */
 html:not([data-tooltips="off"]) .tool-rail-btn:hover .tool-tip {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
-  transition-delay: 450ms;
+  transition-delay: var(--delay-tooltip);
 }
 .tool-rail-btn:focus-visible .tool-tip {
   opacity: 1;
@@ -56,7 +56,7 @@ html:not([data-tooltips="off"]) .tool-rail-btn:hover .tool-tip {
 /* Shared tip for native-title takeover (lib/tooltip.ts). */
 .app-tooltip {
   position: fixed;
-  z-index: 200;
+  z-index: var(--z-tooltip);
   max-width: 260px;
   padding: 5px 10px;
   border-radius: var(--radius-control);
@@ -81,7 +81,7 @@ html:not([data-tooltips="off"]) .tool-rail-btn:hover .tool-tip {
 html:not([data-tooltips="off"]) .zoom-tip-btn:hover .zoom-tip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
-  transition-delay: 450ms;
+  transition-delay: var(--delay-tooltip);
 }
 .zoom-tip-btn:focus-visible .zoom-tip {
   opacity: 1;

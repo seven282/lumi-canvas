@@ -6,7 +6,7 @@
    translate/scale properties, no color-mix). Entrances decelerate
    and run longer; exits accelerate at ~65% of the entrance time. */
 
-/* Press feedback (Corporate: scale 0.97, ~60ms in, settle on release).
+/* Press feedback (Corporate: scale 0.97, micro duration in, settle on release).
    Buttons carrying an inline transform (ports, edge delete) keep
    theirs — inline style wins over this rule, nothing jumps. */
 button {
@@ -18,6 +18,15 @@ button {
 }
 button:active:not(:disabled):not(.no-press) {
   transform: scale(0.97);
+}
+/* Vertically centred floating buttons (image-preview prev/next):
+   centring and press scale compose instead of the press
+   replacing the centring transform and jumping half a height. */
+.center-y {
+  transform: translateY(-50%);
+}
+button.center-y:active:not(:disabled):not(.no-press) {
+  transform: translateY(-50%) scale(0.97);
 }
 button[aria-expanded] .chevron-rotate {
   transition: transform var(--dur-standard) var(--ease-standard);
@@ -37,9 +46,9 @@ button[aria-expanded="true"] .chevron-rotate {
 /* Form fields: border + soft ring arrive together on focus */
 input, textarea, select {
   transition:
-    border-color 150ms var(--ease-standard),
-    background-color 150ms var(--ease-standard),
-    box-shadow 150ms var(--ease-standard);
+    border-color var(--dur-micro) var(--ease-standard),
+    background-color var(--dur-micro) var(--ease-standard),
+    box-shadow var(--dur-micro) var(--ease-standard);
 }
 input:focus, textarea:focus, select:focus {
   box-shadow: 0 0 0 3px var(--accent-soft);
@@ -65,8 +74,8 @@ input:focus, textarea:focus, select:focus {
    while dragging (that would lag behind the finger). */
 .node-layout-anim {
   transition:
-    left 450ms var(--ease-standard),
-    top 450ms var(--ease-standard);
+    left var(--dur-layout) var(--ease-standard),
+    top var(--dur-layout) var(--ease-standard);
 }
 /* New / first-seen card: rises 14px, scales 0.94 -> 1.015 -> 1
    (paper material, ~3% overshoot, shadow arrives with it). */
@@ -76,7 +85,7 @@ input:focus, textarea:focus, select:focus {
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 .node-enter {
-  animation: node-enter 300ms var(--ease-enter) both;
+  animation: node-enter var(--dur-panel) var(--ease-enter) both;
   transform-origin: 50% 60%;
 }
 
@@ -104,7 +113,7 @@ input:focus, textarea:focus, select:focus {
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 .port-source {
-  animation: port-ring 1.4s ease-out infinite;
+  animation: port-ring var(--dur-loop) var(--ease-enter) infinite;
 }
 .port-target {
   box-shadow: 0 0 0 5px var(--accent-soft);
@@ -197,7 +206,7 @@ input:focus, textarea:focus, select:focus {
     to { opacity: 0; transform: translateY(6px) scale(0.97); }
   }
   .dialog-in { animation: dialog-pop var(--dur-panel) var(--ease-enter) both; }
-  .dialog-out { animation: dialog-pop-out 200ms var(--ease-exit) both; }
+  .dialog-out { animation: dialog-pop-out var(--dur-exit) var(--ease-exit) both; }
 }
 @keyframes backdrop-in {
   from { opacity: 0; }
@@ -211,7 +220,7 @@ input:focus, textarea:focus, select:focus {
 .backdrop-out { animation: backdrop-out var(--dur-exit) var(--ease-exit) both; }
 
 /* Toast: rises from the dock with a small settle; the check pops
-   60ms after the pill lands (secondary layer). Exit drops away. */
+   one stagger step after the pill lands (secondary layer). Exit drops away. */
 @keyframes toast-in {
   0% { opacity: 0; transform: translateY(14px) scale(0.96); }
   70% { opacity: 1; transform: translateY(-2px) scale(1.01); }
@@ -221,7 +230,7 @@ input:focus, textarea:focus, select:focus {
   from { opacity: 1; transform: translateY(0) scale(1); }
   to { opacity: 0; transform: translateY(10px) scale(0.97); }
 }
-.toast-in { animation: toast-in 280ms var(--ease-enter) both; }
+.toast-in { animation: toast-in var(--dur-standard) var(--ease-enter) both; }
 .toast-out { animation: toast-out var(--dur-exit) var(--ease-exit) both; }
 @keyframes check-pop {
   0% { transform: scale(0.4); opacity: 0; }
@@ -229,7 +238,7 @@ input:focus, textarea:focus, select:focus {
   100% { transform: scale(1); opacity: 1; }
 }
 .toast-check {
-  animation: check-pop 240ms var(--ease-enter) 60ms both;
+  animation: check-pop var(--dur-standard) var(--ease-enter) var(--delay-stagger) both;
 }
 
 /* Connect banner drops from the header; leaves the same way */
@@ -248,7 +257,7 @@ input:focus, textarea:focus, select:focus {
 .leaving { pointer-events: none; }
 
 /* Staggered entrances (list rows, empty-state choreography).
-   Delay comes inline; total budget stays under 500ms. */
+   Delay comes inline; total budget stays under the panel duration. */
 @keyframes stagger-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
@@ -262,7 +271,7 @@ input:focus, textarea:focus, select:focus {
 }
 .empty-link {
   transform-origin: 0 50%;
-  animation: link-grow 380ms var(--ease-enter) both;
+  animation: link-grow var(--dur-panel) var(--ease-enter) both;
 }
 
 /* Save indicator breathes while a mutation is in flight */
@@ -271,7 +280,7 @@ input:focus, textarea:focus, select:focus {
   50% { opacity: 0.45; transform: scale(0.8); }
 }
 .save-dot-busy {
-  animation: save-pulse 1s ease-in-out infinite;
+  animation: save-pulse var(--dur-pulse) var(--ease-standard) infinite;
 }
 
 /* Generic gentle rise (empty state, legacy panels) */
@@ -288,7 +297,7 @@ input:focus, textarea:focus, select:focus {
   to { stroke-dashoffset: -24; }
 }
 .edge-flow {
-  animation: edge-flow 0.9s linear infinite;
+  animation: edge-flow var(--dur-flow) linear infinite;
 }
 /* A just-connected edge draws itself from source to target
    (pathLength=1 normalises the dash math for any curve). */
@@ -298,7 +307,7 @@ input:focus, textarea:focus, select:focus {
 }
 .edge-draw {
   stroke-dasharray: 1;
-  animation: edge-draw 420ms var(--ease-enter) both;
+  animation: edge-draw var(--dur-layout) var(--ease-enter) both;
 }
 
 /* Search-locate highlight: accent ring pulses around the found card */
@@ -308,7 +317,7 @@ input:focus, textarea:focus, select:focus {
   100% { box-shadow: 0 0 0 2px var(--selection), 0 0 0 6px var(--selection-soft), var(--shadow-node); }
 }
 .node-highlight {
-  animation: node-highlight 0.95s var(--ease-standard) 2;
+  animation: node-highlight var(--dur-highlight) var(--ease-standard) 2;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -320,7 +329,10 @@ input:focus, textarea:focus, select:focus {
   .stagger-in, .empty-link, .save-dot-busy, .port-source, .node-highlight {
     animation: none;
   }
-  .node-card, .node-layout-anim, .port, button, input, textarea, select {
+  .node-card, .node-layout-anim, .port, button, input, textarea, select,
+  .trans, .trans-colors, .trans-opacity, .trans-transform,
+  .trans-all, .trans-width, .ui-switch-track, .ui-switch-knob,
+  .ui-check-box, .ui-radio-dot {
     transition: none;
   }
   button:active:not(:disabled):not(.no-press) {

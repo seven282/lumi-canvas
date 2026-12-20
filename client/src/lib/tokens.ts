@@ -62,3 +62,27 @@ export const ICON_SIZE = {
   md: 18,
   lg: 22,
 } as const;
+
+/** Canvas-world stacking (v1.6.30): cards stack by their own z
+ *  (small integers), so world overlays sit in named bands far
+ *  above any card count — edges under cards' menus, multi-select
+ *  bar above edges, snap/selection guides on top. Shell chrome
+ *  uses the CSS --z-* scale instead; the two never interleave
+ *  because the world is its own stacking context. */
+export const CANVAS_Z = {
+  guide: 5,
+  edge: 150000,
+  multiBar: 250000,
+  overlay: 290000,
+  overlayTop: 290001,
+  selection: 300000,
+} as const;
+
+/** Motion durations (ms), JS mirror of the CSS --dur-* tokens
+ *  for code that schedules around an animation. */
+export const DUR_MS = {
+  micro: 120,
+  standard: 220,
+  panel: 320,
+  exit: 180,
+} as const;

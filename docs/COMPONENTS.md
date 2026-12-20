@@ -122,16 +122,26 @@ tests/                     单元 + 安全 + 组件护栏测试
 2. **调用方只传布局类**：`className` 只放 margin / shrink /
    显隐等布局，不重写组件外观；外观差异走 variant / tone / sub
    等语义参数。需要新外观时先扩组件参数，不在调用处打补丁。
-3. **设计令牌一处管理**（v1.6.29 补齐）：颜色（语义/状态/
-   分类/深色条/实底墨）、字号阶梯（caption 11 为下限、label 13、
-   body 15、title 22）、圆角（xs6/control8/sm10/row12/md14/
-   card16/lg20/xl24/full）、阴影阶梯（xs–2xl + panel/node/bar）、
-   4pt 间距、动效时长/曲线都在 `styles/tokens.css`（`@theme`
-   生成 text-*/rounded-*/shadow-* 工具类）；JS 侧镜像在
-   `lib/tokens.ts`（卡片色板、色板渐变、内容默认色、图标尺寸）。
-   组件层禁原始色/Tailwind 调色板色/任意字号，样式层禁字面
-   字号/圆角/阴影色，`scripts/check-tokens.mjs` 守门无白名单。
-   改一处，全站生效；主题切换（深/浅）只换令牌值。
+3. **设计令牌一处管理**（v1.6.29 颜色/字号/圆角/阴影，
+   v1.6.30 间距/层级/动效/内联）：颜色（语义/状态/分类/
+   深色条/实底墨）、字号阶梯（caption 11 为下限、label 13、
+   body 15、title 22）、圆角（micro4/xs6/control8/sm10/row12/
+   md14/card16/lg20/xl24/full）、阴影阶梯（xs–2xl +
+   panel/drop/inset-line）、4pt 间距（任意 px 类禁用，面板宽
+   w-85、偏移 top-18；比例值 max-h-[68%]/aspect/em 除外）、
+   层级（--z-raised/sticky/rail/banner/panel/menu/dialog/
+   toast/stage/tooltip，标记用 z-panel/z-menu…；画布世界用
+   `CANVAS_Z`）、动效（micro 120/standard 220/panel 320/
+   exit 180 + 三条曲线，标记用 trans-*/dur-*，禁 Tailwind
+   transition 默认曲线与裸 duration-*）都在
+   `styles/tokens.css` + `styles/components.css` 工具类；
+   JS 侧镜像在 `lib/tokens.ts`（卡片色板、色板渐变、内容
+   默认色、图标尺寸、CANVAS_Z、DUR_MS）。静态样式进组件
+   类，内联 style 只留动态值（几何/用户色/进度/延迟），
+   数量由门禁棘轮封顶。组件层禁原始色/调色板色/任意
+   字号/任意 px/裸层级/裸时长，样式层禁字面字号/圆角/
+   阴影色/z-index/时长，`scripts/check-tokens.mjs` 守门
+   无白名单。改一处，全站生效；主题切换只换令牌值。
 4. **图标统一 Lucide**：全站只用 `lucide-react` 一套，
    尺寸走 `ICON_SIZE`（13/15/18/22）；禁止混用其他图标库、
    禁止在 ui 组件里手写 SVG 图标（画布图形 SVG 除外）。

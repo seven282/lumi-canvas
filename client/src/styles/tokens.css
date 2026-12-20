@@ -36,6 +36,7 @@
      card = cards/panel blocks, lg = menus, xl = dialogs/sheets.
      Declared here (not :root) so rounded-* utilities and the
      r-* aliases read the same values. */
+  --radius-micro: 4px;
   --radius-xs: 6px;
   --radius-control: 8px;
   --radius-sm: 10px;
@@ -119,14 +120,47 @@
   /* Motion identity (motion-design skill, Corporate archetype for a pro
      tool; cards are "paper" so they alone get a 3% overshoot):
      one signature easing for on-screen moves, decelerate to enter,
-     accelerate to exit, three durations — micro / standard / panel. */
+     accelerate to exit, durations — micro / standard / panel / exit (below). */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
-  --dur-micro: 150ms;
+  /* Duration scale (v1.6.30): micro 120 = hover/press/colour,
+     standard 220 = menus/toolbars, panel 320 = sheets/dialogs,
+     exit 180 = leave faster than enter. Layout glide and the
+     ambient loops are named separately so UI transitions never
+     borrow their timings. */
+  --dur-micro: 120ms;
   --dur-standard: 220ms;
   --dur-panel: 320ms;
   --dur-exit: 180ms;
+  --dur-layout: 450ms;
+  --dur-loop: 1400ms;
+  --dur-pulse: 1000ms;
+  --dur-flow: 900ms;
+  --dur-highlight: 950ms;
+  --delay-tooltip: 450ms;
+  --delay-stagger: 60ms;
+  /* Layer scale (v1.6.30): one stacking order for the whole
+     shell — canvas cards live in their own world (lib/tokens
+     CANVAS_Z), chrome floats above in these named steps.
+     raised = in-card badges/ports, sticky = card toolbar +
+     dialog header, rail = tool rail/minimap/timeline dock,
+     banner = transient pills under panels, panel = top bar /
+     side panels / capsules, menu+dialog = popovers and sheets,
+     toast above them, stage = full-screen UI-design mode,
+     tooltip always on top. Markup uses z-raised/z-panel/…
+     utilities (components.css), never a bare number. */
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-rail: 30;
+  --z-banner-stack: 34;
+  --z-banner: 35;
+  --z-panel: 40;
+  --z-menu: 50;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --z-stage: 70;
+  --z-tooltip: 200;
   --space-surface: var(--surface);
   --space-surface-alt: var(--surface-2);
   --space-muted: var(--dim);
