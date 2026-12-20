@@ -1,6 +1,7 @@
 // Shot duration distribution + voice script export （镜头时长分布 /
 // 配音稿导出， v1.3.1): bucket bars over the timeline's durations
 // and a readable 配音稿 (txt / Markdown) in shot order.
+import { localeTag } from "../../lib/i18n";
 import { useState } from "react";
 import { AudioLines, BarChart3 } from "lucide-react";
 import { parseDurationSeconds } from "../../lib/core";
@@ -34,10 +35,10 @@ export function TimelineVoice(props: {
           sound: shot.data.sound ?? "",
           durationSec: parseDurationSeconds(shot.data.duration),
         })),
-        new Date().toLocaleDateString("zh-CN"),
+        new Date().toLocaleDateString(localeTag()),
       );
       if (script.lineCount === 0) {
-        props.showNotice("还没有台词，先给镜头填台词再导出配音稿");
+        props.showNotice("先填台词再导出");
         return;
       }
       const result = await saveTextFile(

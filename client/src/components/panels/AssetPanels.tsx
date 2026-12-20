@@ -276,7 +276,7 @@ export function AssetList(props: {
           )}
           <IconButton
             aria-label="上一个命中卡片"
-            title="上一个命中（Shift+回车）"
+            title="上一个"
             disabled={searchHits.length === 0}
             onClick={() => props.onSearchNavStep(-1)}
             size={44} className="shrink-0 justify-center"

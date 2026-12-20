@@ -372,7 +372,7 @@ export function GlobalSearch(props: {
                           </span>
                         )}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium">
+                          <span className="block truncate text-sm font-medium" data-i18n-ignore>
                             {item.title}
                           </span>
                           <span className="block truncate text-xs text-[var(--dim)]">

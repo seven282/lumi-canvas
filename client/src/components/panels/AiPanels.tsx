@@ -124,7 +124,7 @@ export function GeneratePanel(props: {
   const negativeTerms = negativeTermsOf(node.data.negative);
   const toggleNegative = async (term: string) => {
     if (locked) {
-      props.showNotice("这张人物卡已锁定，先解锁再改负向词");
+      props.showNotice("卡已锁定，先解锁");
       return;
     }
     try {
@@ -243,7 +243,7 @@ export function GeneratePanel(props: {
     mutationFn: (id: number) => api.deleteGeneration({ id }),
     onSuccess: () => {
       setSelectedGenId(null);
-      props.showNotice("生成记录已删除，画布上的卡不受影响");
+      props.showNotice("记录已删除");
       void generationsQuery.refetch();
     },
     onError: () => props.showNotice("删除失败，请再试一次"),
@@ -391,7 +391,7 @@ export function GeneratePanel(props: {
           {(node.kind === "character" || node.kind === "image") && (
             <Button variant="ghost" size="sm" className="gap-1 text-[var(--accent)]"
               aria-label="AI 生成并换到这张卡上"
-              title="生成一张直接换到这张卡上，旧图留在生成历史里"
+              title="生成并换图"
               disabled={generate.isPending || !referencePrompt() || locked}
               onClick={() => { rememberInstruction(); generate.mutate(); }}
             >

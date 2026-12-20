@@ -72,7 +72,7 @@ export function PromptTranslate(props: {
                 onClick={() => {
                   props.onReplace(result);
                   setResult("");
-                  props.showNotice("已换成译文，原文在提示词历史里还能找回来");
+                  props.showNotice("已换译文，原文在历史里");
                 }}
               >
                 替换当前提示词

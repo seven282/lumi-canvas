@@ -50,7 +50,7 @@ export function MentionPicker(props: {
               </span>
             )}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">@{name}</span>
+              <span className="block truncate text-sm font-medium" data-i18n-ignore>@{name}</span>
               <span className="block truncate text-xs text-[var(--dim)]">
                 {meta?.label}
                 {c.alias && c.title ? ` · ${c.title}` : ""}

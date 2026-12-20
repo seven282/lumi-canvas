@@ -84,7 +84,7 @@ export function LayerEditor(props: {
           {hasCardImage(card) ? (
             <SafeImage src={card.thumbUrl ?? card.imageUrl ?? ""} alt="" compact className="h-20 w-full rounded-xl bg-[var(--surface-2)] object-contain" />
           ) : (
-            <p className="text-xs text-[var(--dim)]">这张卡还没有图片。</p>
+            <p className="text-xs text-[var(--dim)]">这张卡还没有图片</p>
           )}
           <div className="flex flex-wrap gap-1.5">
             <ToggleChip aria-label={hasCardImage(card) ? "替换这张卡的图片" : "上传图片到这张卡"} disabled={locked} onClick={() => props.onPickImage(card)} active={false} size="sm">

@@ -48,7 +48,7 @@ export function StrengthSliders(props: {
           hint={
             props.hasReference
               ? "只改提示词措辞（出图模型不收数值权重）：越高越强调参考描述的身份、比例与配色。默认 70 不加要求。"
-              : "这张卡还没有参考图，强度暂时不起作用；先放定稿图或连一张参考图。"
+              : "还没有参考图，强度不起作用。"
           }
           value={strength.referenceWeight}
           disabled={!props.hasReference || !props.useReference}

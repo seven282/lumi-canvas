@@ -35,7 +35,7 @@ export function TextToFilmDialog(props: {
               图文成片
             </>
           }
-          subtitle="文案拆成镜头，台词与时长自动对齐"
+          subtitle="图文成片"
           closeLabel="关闭图文成片"
           onClose={props.onClose}
         />

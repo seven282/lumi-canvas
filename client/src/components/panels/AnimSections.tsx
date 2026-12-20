@@ -140,7 +140,7 @@ export function ImageAnimSection(props: {
   const runLottieExport = async () => {
     if (exporting || !props.node.imageUrl) return;
     if (s.preset === "none") {
-      props.showNotice("先选一个动画预设，再导出 Lottie");
+      props.showNotice("先选动画预设");
       return;
     }
     const filename = animFileName(props.title, s, "json");

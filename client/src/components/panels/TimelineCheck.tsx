@@ -2,6 +2,7 @@
 // 字幕时间轴微调， v1.3.2): two folds in the timeline dock. 核对 is
 // the human tick-each-shot pass with seq problems flagged; 微调
 // shifts each subtitle cue ±seconds (data.subOffset) for SRT/ASS.
+import { localeTag } from "../../lib/i18n";
 import { useState } from "react";
 import { Captions, ClipboardList, Download } from "lucide-react";
 import { parseDurationSeconds } from "../../lib/core";
@@ -43,7 +44,7 @@ export function TimelineCheck(props: {
           durationSec: parseDurationSeconds(shot.data.duration),
           dialogue: shot.data.dialogue ?? "",
         })),
-        new Date().toLocaleDateString("zh-CN"),
+        new Date().toLocaleDateString(localeTag()),
       );
       const result = await saveTextFile(
         sheet,

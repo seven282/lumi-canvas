@@ -133,7 +133,7 @@ export function ImageRefineDialog(props: {
       );
       props.invalidate();
       props.onSelectNode(id);
-      props.showNotice("反推提示词已存为提示词卡，连回原图");
+      props.showNotice("已存为提示词卡");
       props.onClose();
     } catch (e) {
       props.showNotice(e instanceof Error ? e.message : "存提示词卡失败，请再试一次");
@@ -151,7 +151,7 @@ export function ImageRefineDialog(props: {
         data: { ...node.data, prompt: result.promptEn, negative: result.negative },
       });
       props.invalidate();
-      props.showNotice("反推提示词已写回本卡（提示词 + 负面词）");
+      props.showNotice("已写回本卡");
       props.onClose();
     } catch (e) {
       props.showNotice(e instanceof Error ? e.message : "写回失败，请再试一次");

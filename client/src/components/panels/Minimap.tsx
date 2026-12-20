@@ -26,7 +26,7 @@ export function Minimap(props: {
     <div className="glass-panel absolute bottom-safe-offset-14 left-3 z-30 rounded-xl p-1 opacity-90 transition-opacity hover:opacity-100 sm:bottom-[60px] sm:left-4 sm:opacity-70">
       <Pressable
         aria-label="小地图：点击或拖动跳转到画布位置，方向键步进"
-        title="小地图：点击或拖动跳转，方向键步进"
+        title="小地图"
         className="no-press relative block cursor-pointer overflow-hidden rounded-lg bg-[var(--surface-2)]"
         style={{ width: W, height: H, touchAction: "none" }}
         onPointerDown={(e) => {

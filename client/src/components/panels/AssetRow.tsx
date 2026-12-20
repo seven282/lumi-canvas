@@ -1,5 +1,6 @@
 // One asset-list row (v1.4.0 split from AssetPanels.tsx):
 // thumbnail/icon, title, summary, similar/preview/hide/fav.
+import { localeTag } from "../../lib/i18n";
 import { hasCardImage } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, frameMembers, isFavorite, isHidden, summaryLines, tagsOf } from "../../lib/node-utils";
@@ -56,7 +57,7 @@ export function AssetRow(props: {
         )}
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1 truncate text-[13px] font-medium">
-            <span className={`truncate ${isHidden(n) ? "text-[var(--dim)] line-through" : ""}`}>
+            <span className={`truncate ${isHidden(n) ? "text-[var(--dim)] line-through" : ""}`} data-i18n-ignore={n.title ? true : undefined}>
               {n.title || "未命名"}
             </span>
             {isFavorite(n) && (
@@ -70,7 +71,7 @@ export function AssetRow(props: {
             {isHidden(n) ? " · 已隐藏" : ""}
             {tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}
             {sortMode === "usage" ? ` · 使用 ${usageCount} 次` : ""}
-            {sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString("zh-CN")}` : ""}
+            {sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString(localeTag())}` : ""}
           </span>
         </span>
       </RowButton>

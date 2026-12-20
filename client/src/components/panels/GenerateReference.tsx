@@ -13,7 +13,7 @@ export function GenerateReference(props: {
   if (!referenceNode?.imageUrl) {
     return (
       <p className="mt-2 rounded-2xl bg-[var(--surface-2)] px-3 py-2 text-xs leading-relaxed text-[var(--dim)]">
-        还没有参考图：给主体卡放定稿图并连上，生成时参考图转文字描述再出图（不直接传图），帮助保持同一主体，不能锁脸。
+        还没有参考图：放定稿图并连上，参考图转文字描述，不能锁脸。
       </p>
     );
   }

@@ -257,7 +257,7 @@ export function LayersPanel(props: LayersPanelProps) {
         <>
           <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
             {props.nodes.length === 0 && (
-              <p className="px-3 py-8 text-center text-sm text-[var(--dim)]">画布还是空的，建卡后这里按叠放顺序排。</p>
+              <p className="px-3 py-8 text-center text-sm text-[var(--dim)]">画布是空的，先建一张卡。</p>
             )}
             {props.nodes.map((n) => (
               <div

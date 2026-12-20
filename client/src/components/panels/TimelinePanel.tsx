@@ -167,7 +167,7 @@ export function TimelinePanel(props: {
       )}
       {props.shots.length === 0 ? (
         <p className="px-3.5 pb-3.5 pt-1 text-sm text-[var(--dim)]">
-          还没有镜头卡。建镜头卡后会按镜号排成视频/字幕/音频三轨，可拖动调序、预览播放。
+          还没有镜头卡，先建一张。
         </p>
       ) : (
         <ScrollRow label="视频轨" arrows={false} contentClassName="px-3.5 pb-3 pt-2">
@@ -236,7 +236,7 @@ export function TimelinePanel(props: {
                         />
                       ))}
                     </span>
-                    <span className="block truncate px-2 pt-1.5 text-xs font-semibold">{shot.title || "未命名镜头"}</span>
+                    <span className="block truncate px-2 pt-1.5 text-xs font-semibold" data-i18n-ignore={shot.title ? true : undefined}>{shot.title || "未命名镜头"}</span>
                     <span className="block truncate px-2 pb-1 text-[11px] text-[var(--dim)]">
                       {[
                         shot.data.shotSize,

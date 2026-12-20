@@ -177,7 +177,7 @@ export function LottieSection(props: {
         ),
       );
     } catch {
-      props.showNotice("导出 Lottie 失败，确认这张卡的动画能播放后再试");
+      props.showNotice("导出失败，确认动画可播");
     } finally {
       setBusy(null);
     }

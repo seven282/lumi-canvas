@@ -88,7 +88,7 @@ export function BoardMenu(props: {
       const next = props.boards.find((b) => b.id !== id);
       if (next) props.onSwitch(next.id);
       else props.onClose();
-      props.showNotice("项目已移入回收站，可在右上角「更多 → 回收站」恢复");
+      props.showNotice("已移入回收站，可恢复");
     },
     onError: () => props.showNotice("删除项目失败"),
   });
@@ -195,7 +195,7 @@ export function BoardMenu(props: {
                     >
                       <LayoutGrid size={15} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                    <span className="min-w-0 flex-1 truncate" data-i18n-ignore>{b.name}</span>
                     {isActive && (
                       <Check
                         size={16}
@@ -286,7 +286,7 @@ export function BoardMenu(props: {
                     >
                       <LayoutGrid size={15} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                    <span className="min-w-0 flex-1 truncate" data-i18n-ignore>{b.name}</span>
                   </RowButton>
                   <IconButton
                     aria-label={`取消归档项目 ${b.name}`}

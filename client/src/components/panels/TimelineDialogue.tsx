@@ -2,6 +2,7 @@
 // 打印版， v1.2.9 split from TimelinePanel): word counts with
 // speaking-time estimates and over-duration flags, plus a
 // standalone print-ready HTML export with thumbnails embedded.
+import { localeTag } from "../../lib/i18n";
 import { useState } from "react";
 import { MessageSquareText, Printer } from "lucide-react";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
@@ -68,7 +69,7 @@ export function TimelineDialogue(props: {
       const html = buildShotListHtml(
         props.boardName || "未命名项目",
         shots,
-        new Date().toLocaleDateString("zh-CN"),
+        new Date().toLocaleDateString(localeTag()),
       );
       const result = await saveTextFile(
         html,

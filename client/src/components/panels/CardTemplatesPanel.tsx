@@ -44,7 +44,7 @@ export function CardTemplatesPanel(props: {
   const deleteTemplate = useMutation({
     mutationFn: (id: number) => api.deleteTemplate({ id }),
     onSuccess: () => {
-      props.showNotice("模板已删除，已放上画布的卡不受影响");
+      props.showNotice("模板已删除");
       void templatesQuery.refetch();
     },
     onError: () => props.showNotice("删除模板失败"),

@@ -1,5 +1,6 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
+import { localeTag } from "../../lib/i18n";
 import { type ApiResponse, api } from "../../api";
 import { type BoardDiffNode, diffBoardStates, sanitizeFileBase } from "../../lib/core";
 import { imageExt } from "../../lib/image-canvas";
@@ -208,7 +209,7 @@ export function HistoryPanel(props: {
         )}
         {!props.loading && !props.loadError && props.snapshots.length === 0 && (
           <p className="px-2 py-6 text-center text-sm text-[var(--dim)]">
-            还没有版本。
+            还没有版本
           </p>
         )}
         {props.snapshots.map((snap, i) => (
@@ -232,7 +233,7 @@ export function HistoryPanel(props: {
               </span>
             </div>
             <p className="mt-1 text-xs text-[var(--dim)]">
-              {new Date(snap.createdAt).toLocaleString("zh-CN", {
+              {new Date(snap.createdAt).toLocaleString(localeTag(), {
                 hour12: false,
               })}{" "}
               · {snap.nodeCount} 张卡 · {snap.edgeCount} 条连线

@@ -1,6 +1,7 @@
 // Ops tab （运行状态， v1.4.0 split from DataPanel.tsx): canvas
 // performance, service health, generation/AI counts and the
 // anomaly log. Rendered by DataPanel when tab === "ops".
+import { localeTag } from "../../lib/i18n";
 import { api } from "../../api";
 import { parseOpsLog, perfAssessment, summarizeOps } from "../../lib/core";
 import { Button, Spinner, Switch } from "../ui";
@@ -147,7 +148,7 @@ function GenerationCost() {
         </div>
       )}
       {data && data.total === 0 && (
-        <p className="py-3 text-sm text-[var(--dim)]">还没有生成记录，生成第一张图后这里开始计数。</p>
+        <p className="py-3 text-sm text-[var(--dim)]">还没有生成记录。</p>
       )}
       {data && data.total > 0 && (
         <>
@@ -372,7 +373,7 @@ export function OpsTab(props: {
                 !opsQuery.isError &&
                 (opsQuery.data?.entries.length ?? 0) === 0 && (
                   <p className="py-8 text-center text-sm text-[var(--dim)]">
-                    还没有异常记录：没触发限流、没保存冲突、没慢操作。
+                    还没有异常记录。
                   </p>
                 )}
               <ul className="mt-2 divide-y divide-[var(--border)]">
@@ -398,7 +399,7 @@ export function OpsTab(props: {
                       </span>
                     </p>
                     <p className="mt-0.5 text-xs text-[var(--dim)]">
-                      {new Date(entry.createdAt).toLocaleString("zh-CN", {
+                      {new Date(entry.createdAt).toLocaleString(localeTag(), {
                         hour12: false,
                       })}
                     </p>

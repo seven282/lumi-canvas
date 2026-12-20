@@ -219,7 +219,7 @@ export function Inspector(props: InspectorProps) {
       if (typeof draft.title === "string") setTitle(draft.title);
       if (draft.data && typeof draft.data === "object") setData(draft.data);
       if (typeof draft.color === "string") setColor(draft.color);
-      propsRef.current.showNotice("已恢复上次没保存完的编辑，正在自动保存");
+      propsRef.current.showNotice("已恢复未保存编辑");
     } catch {
       /* draft is best-effort */
     }
@@ -379,7 +379,7 @@ export function Inspector(props: InspectorProps) {
         aria-valuemin={INSPECTOR_MIN_W}
         aria-valuemax={INSPECTOR_MAX_W}
         tabIndex={0}
-        title="拖动调整侧边栏宽度，双击恢复默认"
+        title="拖动调宽"
         className="inspector-resizer absolute bottom-0 left-0 top-0 z-10 hidden w-2 sm:block"
         onDoubleClick={() => props.onWidthChange(INSPECTOR_DEFAULT_W)}
         onKeyDown={(e) => {

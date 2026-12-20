@@ -1,5 +1,6 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
+import { localeTag } from "../../lib/i18n";
 import { api } from "../../api";
 import { Button, DialogPanel, DialogShell, IconButton, Spinner, Switch, ToggleChip } from "../ui";
 import { OpsTab } from "./OpsTab";
@@ -170,7 +171,7 @@ export function DataPanel(props: {
               )}
               {!trashQuery.isPending && !trashQuery.isError && trashItems.length === 0 && (
                 <p className="py-8 text-center text-sm text-[var(--dim)]">
-                  回收站是空的。
+                  回收站是空的
                 </p>
               )}
               <ul className="mt-2 space-y-2">
@@ -196,7 +197,7 @@ export function DataPanel(props: {
                     <p className="mt-1 text-xs text-[var(--dim)]">
                       {item.nodeCount} 张卡
                       {item.boardName ? ` · 来自「${item.boardName}」` : ""} ·{" "}
-                      {new Date(item.createdAt).toLocaleString("zh-CN", {
+                      {new Date(item.createdAt).toLocaleString(localeTag(), {
                         hour12: false,
                       })}
                     </p>
@@ -295,7 +296,7 @@ export function DataPanel(props: {
               )}
               {!activityQuery.isPending && !activityQuery.isError && entries.length === 0 && (
                 <p className="py-8 text-center text-sm text-[var(--dim)]">
-                  还没有操作记录。
+                  还没有操作记录
                 </p>
               )}
               {activityTotal > entries.length && (
@@ -316,7 +317,7 @@ export function DataPanel(props: {
                       )}
                     </p>
                     <p className="mt-0.5 text-xs text-[var(--dim)]">
-                      {new Date(entry.createdAt).toLocaleString("zh-CN", {
+                      {new Date(entry.createdAt).toLocaleString(localeTag(), {
                         hour12: false,
                       })}
                       {activityScope === "all" && entry.boardName
@@ -380,7 +381,7 @@ export function DataPanel(props: {
                   上次备份：
                   {props.autoBackup.lastAt > 0
                     ? new Date(props.autoBackup.lastAt).toLocaleString(
-                        "zh-CN",
+                        localeTag(),
                         { hour12: false },
                       )
                     : "还没有"}

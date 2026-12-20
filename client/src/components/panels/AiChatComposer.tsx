@@ -153,7 +153,7 @@ export function AiChatComposer(props: {
       if (node.kind === "note" || node.kind === "comment") {
         void saveData(node, { text }, "已写入正文");
       } else if (locked) {
-        props.showNotice("这张人物卡已锁定，先解锁再写回提示词");
+        props.showNotice("卡已锁定，先解锁");
       } else {
         void saveData(
           node,
@@ -175,7 +175,7 @@ export function AiChatComposer(props: {
           "已追加到正文",
         );
       } else {
-        props.showNotice("这张卡没有台词字段，点「存为便签」留住它");
+        props.showNotice("无台词字段，可存为便签");
       }
     }
   };
@@ -242,7 +242,7 @@ export function AiChatComposer(props: {
   const saveAiAsNote = async () => {
     const aiText = aiResult?.text.trim() ?? "";
     if (!aiNode || aiText.length === 0) {
-      props.showNotice("AI 还没有结果，先点上面的按钮生成");
+      props.showNotice("先点按钮生成");
       return;
     }
     const node = aiNode;
@@ -421,7 +421,7 @@ export function AiChatComposer(props: {
               <ToggleChip
                 key={mode}
                 aria-label={`AI ${label}`}
-                title="在本画布里直接生成，结果可写回卡片"
+                title="画布内生成"
                 disabled={aiAssist.isPending}
                 onClick={() => aiAssist.mutate(mode)}
                 size="sm" className="shrink-0 min-h-0"
@@ -471,7 +471,7 @@ export function AiChatComposer(props: {
               ? `发送到对话，带上 ${Math.min(activeRefs.length, 12)} 张引用图`
               : "发送到对话"
           }
-          title="发送到主对话（Enter）"
+          title="发送 Enter"
           disabled={!canSend}
           onClick={() => send.mutate()}
           variant="toggle" size={40} active={canSend} className="shrink-0 justify-center min-h-0"
