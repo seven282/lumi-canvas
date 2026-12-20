@@ -4,6 +4,29 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.8] - 2026-12-20
+
+### 代码审查按优先级修复（大厂规范 + iOS 交互）
+- P0 键盘劫持：Tab/Space/Enter/方向键先归焦点控件——按钮
+  聚焦时空格/回车按下按钮、Tab 移焦点，对话框内 Tab 只在
+  框内循环（此前同时循环选卡）、菜单方向键不再顺带微移
+  卡片、浮层打开时不在其背后选卡/平移；画布焦点时原
+  快捷键不变。纯逻辑 lib/keyboard-yield.ts shouldYieldNativeKey。
+- P1 触控：顶栏/左工具栏/缩放胶囊粗指针达 44px 高
+  （此前 36/32px，菜单/对话框此前已达标）；缩放胶囊段宽
+  40px 防 390px 手机溢出。左栏加高度上限可滚。
+- P1 入口去重：图层/时间线去掉「更多工具」里的重复入口，
+  左下缩放胶囊为唯一可见入口（命令面板搜索保留）。
+- P1 组件采用：左栏 12 个按钮 + 顶栏搜索/更多改统一
+  IconButton（新增 rail 变体），删除 toolbarBtn 字符串透传。
+- P1 集成测试：此前为零。新增 tests/integration.test.ts，
+  真 action handler + 内存 SQLite（按 shipped 迁移建表）
+  跑建项目→建卡→连线→快照→删项目→回收站恢复全链，
+  含跨项目连线拒绝；CI shim 补 boolean/literal/array/
+  defineAction。
+- P2 README 徽章过期：测试数/覆盖率按本轮实测更新，
+  APP_RELEASE_NOTE 同步本版。
+
 ## [1.6.7] - 2026-12-20
 
 ### 无障碍/组件采用（逐模块深读第五批）

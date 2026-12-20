@@ -1,8 +1,8 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { SHAPE_TYPES } from "../../lib/core";
-import { MenuGroup, MenuItem } from "../ui";
-import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRight, Minus, Square, FileText, Image as ImageIcon, PersonStanding, Clapperboard, Link2, Frame, Upload, MoreHorizontal, Fingerprint, LayoutDashboard, Sparkles, AudioLines, CirclePlay, Files, FolderUp, LayoutTemplate, Layers, Film, StickyNote, MessageSquarePlus, Blend, ScanFace } from "lucide-react";
+import { IconButton, MenuGroup, MenuItem } from "../ui";
+import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRight, Minus, Square, FileText, Image as ImageIcon, PersonStanding, Clapperboard, Link2, Frame, Upload, MoreHorizontal, Fingerprint, LayoutDashboard, Sparkles, AudioLines, CirclePlay, Files, FolderUp, LayoutTemplate, StickyNote, MessageSquarePlus, Blend, ScanFace } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 
@@ -24,26 +24,22 @@ export function LeftRail(props: {
   selectedNodes: CanvasNode[];
   setConnectFromId: Dispatch<SetStateAction<number | null>>;
   setHandTool: (v: boolean) => void;
-  setShowAssets: Dispatch<SetStateAction<boolean>>;
-  setShowLayers: Dispatch<SetStateAction<boolean>>;
   setShowMoreTools: Dispatch<SetStateAction<boolean>>;
   setShowShapeMenu: Dispatch<SetStateAction<boolean>>;
   setShowTemplates: Dispatch<SetStateAction<boolean>>;
-  setShowTimeline: Dispatch<SetStateAction<boolean>>;
   setShowUiGenerate: Dispatch<SetStateAction<boolean>>;
   setTextToolArmed: Dispatch<SetStateAction<boolean>>;
   showMoreTools: boolean;
   showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
   showShapeMenu: boolean;
   textToolArmed: boolean;
-  toolbarBtn: string;
 }) {
   const {
     addNode, batchInputRef, closeMenus, closePanels, connectFromId, createFrameAround,
     folderInputRef, handTool, moreToolsPresence, pickAudioFor, pickImageFor, pickLottieFor,
-    readOnly, selected, selectedNodes, setConnectFromId, setHandTool, setShowAssets,
-    setShowLayers, setShowMoreTools, setShowShapeMenu, setShowTemplates, setShowTimeline, setShowUiGenerate,
-    setTextToolArmed, showMoreTools, showNotice, showShapeMenu, textToolArmed, toolbarBtn,
+    readOnly, selected, selectedNodes, setConnectFromId, setHandTool,
+    setShowMoreTools, setShowShapeMenu, setShowTemplates, setShowUiGenerate,
+    setTextToolArmed, showMoreTools, showNotice, showShapeMenu, textToolArmed,
   } = props;
   return (
     <>
@@ -53,14 +49,14 @@ export function LeftRail(props: {
         {!readOnly && (
         <nav
           aria-label="添加卡片"
-          className="glass-panel tool-rail absolute top-[72px] z-30 flex flex-col gap-0 rounded-[18px] p-1"
+          className="glass-panel tool-rail no-scrollbar absolute top-[72px] z-30 flex max-h-[calc(100dvh-148px)] flex-col gap-0 overflow-y-auto rounded-[18px] p-1"
         >
-          <button
+          <IconButton variant="rail"
             type="button"
             aria-label="选择工具"
             aria-pressed={!handTool && connectFromId == null && !textToolArmed}
             title="选择（V）：点卡片选中，拖空白框选，按住空格临时抓手"
-            className={`${toolbarBtn} ${!handTool && connectFromId == null && !textToolArmed ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
+            className={`${!handTool && connectFromId == null && !textToolArmed ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
             onClick={() => {
               setHandTool(false);
               setConnectFromId(null);
@@ -69,13 +65,13 @@ export function LeftRail(props: {
           >
             <MousePointer2 size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">选择</span>
-          </button>
-          <button
+          </IconButton>
+          <IconButton variant="rail"
             type="button"
             aria-label="抓手工具：按住拖动画布"
             aria-pressed={handTool}
             title="抓手（H）：按住任意位置拖动画布，再点一次或按 V 回到选择"
-            className={`${toolbarBtn} ${handTool ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
+            className={`${handTool ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
             onClick={() => {
               const next = !handTool;
               setHandTool(next);
@@ -88,14 +84,14 @@ export function LeftRail(props: {
           >
             <Hand size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">抓手</span>
-          </button>
+          </IconButton>
           <span aria-hidden="true" className="mx-auto my-1 h-px w-5 shrink-0 bg-[var(--border)]" />
-          <button
+          <IconButton variant="rail"
             type="button"
             aria-label="文字工具：点画布任意位置输入文字"
             aria-pressed={textToolArmed}
             title="文字（T）：点画布任意位置输入，双击文字再编辑"
-            className={`${toolbarBtn} ${textToolArmed ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
+            className={`${textToolArmed ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
             onClick={() => {
               setHandTool(false);
               setConnectFromId(null);
@@ -104,20 +100,20 @@ export function LeftRail(props: {
           >
             <Type size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">文字</span>
-          </button>
+          </IconButton>
           <div className="relative shrink-0">
-            <button
+            <IconButton variant="rail"
               type="button"
               data-popup
               aria-label="图形工具：矩形、圆形、线条、箭头"
               aria-expanded={showShapeMenu}
               title="图形（矩形 / 圆形 / 线条 / 箭头）"
-              className={`${toolbarBtn} ${showShapeMenu ? "bg-[var(--surface-2)] text-[var(--text)]" : ""}`}
+              className={`${showShapeMenu ? "bg-[var(--surface-2)] text-[var(--text)]" : ""}`}
               onClick={() => { closeMenus("shape"); closePanels(); setShowShapeMenu((v) => !v); }}
             >
               <Shapes size={17} strokeWidth={1.8} />
               <span className="tool-tip" aria-hidden="true">图形</span>
-            </button>
+            </IconButton>
             {showShapeMenu && (
               <div data-popup role="menu" aria-label="图形菜单" className="glass-panel menu-panel menu-in absolute left-full top-0 z-50 ml-2.5" style={{ transformOrigin: "0 0" }}>
                 <MenuGroup>图形</MenuGroup>
@@ -146,28 +142,28 @@ export function LeftRail(props: {
               </div>
             )}
           </div>
-          <button type="button" aria-label="新建提示词卡" title="提示词卡" className={toolbarBtn} onClick={() => addNode("prompt")}>
+          <IconButton variant="rail" type="button" aria-label="新建提示词卡" title="提示词卡" onClick={() => addNode("prompt")}>
             <FileText size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">提示词</span>
-          </button>
-          <button type="button" aria-label="新建参考图卡" title="参考图卡" className={toolbarBtn} onClick={() => addNode("image")}>
+          </IconButton>
+          <IconButton variant="rail" type="button" aria-label="新建参考图卡" title="参考图卡" onClick={() => addNode("image")}>
             <ImageIcon size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">图片</span>
-          </button>
-          <button type="button" aria-label="新建人物卡" title="人物卡" className={toolbarBtn} onClick={() => addNode("character")}>
+          </IconButton>
+          <IconButton variant="rail" type="button" aria-label="新建人物卡" title="人物卡" onClick={() => addNode("character")}>
             <PersonStanding size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">人物</span>
-          </button>
-          <button type="button" aria-label="新建镜头卡" title="镜头卡（视频）" className={toolbarBtn} onClick={() => addNode("shot")}>
+          </IconButton>
+          <IconButton variant="rail" type="button" aria-label="新建镜头卡" title="镜头卡（视频）" onClick={() => addNode("shot")}>
             <Clapperboard size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">镜头</span>
-          </button>
-          <button
+          </IconButton>
+          <IconButton variant="rail"
             type="button"
             aria-label="连线"
             aria-pressed={connectFromId != null}
             title="连线"
-            className={`${toolbarBtn} ${connectFromId != null ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
+            className={`${connectFromId != null ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
             onClick={() => {
               if (connectFromId != null) setConnectFromId(null);
               else if (selected) {
@@ -179,12 +175,12 @@ export function LeftRail(props: {
           >
             <Link2 size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">连线</span>
-          </button>
-          <button
+          </IconButton>
+          <IconButton variant="rail"
             type="button"
             aria-label="新建分组框"
             title="分组框（选中多张时框成一组）"
-            className={toolbarBtn}
+
             onClick={() => {
               if (selectedNodes.length > 0) createFrameAround(selectedNodes);
               else addNode("frame");
@@ -192,20 +188,20 @@ export function LeftRail(props: {
           >
             <Frame size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">分组框</span>
-          </button>
+          </IconButton>
           <span aria-hidden="true" className="mx-auto my-1 h-px w-5 shrink-0 bg-[var(--border)]" />
-          <button type="button" aria-label="上传参考图" title="上传参考图" className={toolbarBtn} onClick={() => pickImageFor(null)}>
+          <IconButton variant="rail" type="button" aria-label="上传参考图" title="上传参考图" onClick={() => pickImageFor(null)}>
             <Upload size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">上传</span>
-          </button>
+          </IconButton>
           <div className="relative shrink-0">
-            <button
+            <IconButton variant="rail"
               type="button"
               data-popup
               aria-label="更多工具"
               aria-expanded={showMoreTools}
-              title="更多工具：UI 设计、主体、音频、Lottie、卡片模板、图层、时间线、便签、批注、适配器"
-              className={`${toolbarBtn} ${showMoreTools ? "bg-[var(--surface-2)] text-[var(--text)]" : ""}`}
+              title="更多工具：UI 设计、主体、音频、Lottie、卡片模板、便签、批注、适配器"
+              className={`${showMoreTools ? "bg-[var(--surface-2)] text-[var(--text)]" : ""}`}
               onClick={() => {
                 closeMenus("moreTools");
                 closePanels();
@@ -214,7 +210,7 @@ export function LeftRail(props: {
             >
               <MoreHorizontal size={17} strokeWidth={1.8} />
               <span className="tool-tip" aria-hidden="true">更多工具</span>
-            </button>
+            </IconButton>
           </div>
         </nav>
         )}
@@ -258,14 +254,6 @@ export function LeftRail(props: {
                       <MenuItem type="button" role="menuitem" aria-label="打开卡片模板"  onClick={() => { closeMenus(); setShowTemplates(true); }}>
                         <LayoutTemplate size={17} className="shrink-0 text-[var(--accent)]" /> 卡片模板
                         <span className="menu-hint">存好的卡一键复用</span>
-                      </MenuItem>
-                      <MenuItem type="button" role="menuitem" aria-label="打开图层面板"  onClick={() => { closeMenus(); setShowAssets(false); setShowTimeline(false); setShowLayers(true); }}>
-                        <Layers size={17} className="shrink-0 text-[var(--dim)]" /> 图层
-                        <span className="menu-hint">排序 · 锁定 · 隐藏</span>
-                      </MenuItem>
-                      <MenuItem type="button" role="menuitem" aria-label="打开时间线"  onClick={() => { closeMenus(); setShowAssets(false); setShowLayers(false); setShowTimeline(true); }}>
-                        <Film size={17} className="shrink-0 text-[var(--dim)]" /> 时间线
-                        <span className="menu-hint">镜头轨道 · 预览</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建便签"  onClick={() => { setShowMoreTools(false); addNode("note"); }}>
                         <StickyNote size={17} className="shrink-0 text-[var(--dim)]" /> 便签

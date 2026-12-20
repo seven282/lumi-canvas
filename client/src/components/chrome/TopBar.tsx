@@ -3,7 +3,7 @@
 import { type ExportScope, type BoardStateSnapshot, type ContextMenuState } from "../../lib/app-shared";
 import { type OfflineQueueEntry, type CodeExportTarget, type PerfAssessment } from "../../lib/core";
 import { BoardMenu } from "../panels/BoardMenu";
-import { Spinner } from "../ui";
+import { IconButton, Spinner } from "../ui";
 import { type UseQueryResult } from "@tanstack/react-query";
 import { ChevronDown, LayoutGrid, Search, Download, MoreHorizontal } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -119,7 +119,7 @@ export function TopBar(props: TopBarProps) {
           on the left, search / export / more on the right
           （历史 / 主题 live in 更多）.
           No docked columns — the canvas runs full-screen under it. */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-2 px-3 pt-safe-offset-3 sm:px-4">
+      <header className="chrome-top pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-2 px-3 pt-safe-offset-3 sm:px-4">
         <div className="glass-panel pointer-events-auto relative flex min-w-0 items-center gap-0.5 rounded-full p-1">
           <button
             type="button"
@@ -193,16 +193,17 @@ export function TopBar(props: TopBarProps) {
           </span>
         </div>
         <div className="glass-panel pointer-events-auto flex shrink-0 flex-nowrap items-center gap-0.5 rounded-full p-1">
-          <button
+          <IconButton
+            variant="plain"
             type="button"
             aria-label="全局搜索"
             aria-pressed={showSearch}
             title="全局搜索：卡片、提示词、标签、项目（Ctrl+K）"
             onClick={() => setShowSearch(true)}
-            className={`flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--surface-2)] ${showSearch ? "bg-[var(--surface-2)]" : ""}`}
+            className={showSearch ? "bg-[var(--surface-2)]" : ""}
           >
             <Search size={17} />
-          </button>
+          </IconButton>
           <div className="relative">
             <button
               type="button"
@@ -228,7 +229,8 @@ export function TopBar(props: TopBarProps) {
             <TopBarExportMenu {...props} />
           </div>
           <div className="relative">
-            <button
+            <IconButton
+              variant="plain"
               type="button"
               data-popup
               aria-label="更多"
@@ -239,13 +241,13 @@ export function TopBar(props: TopBarProps) {
                 closePanels();
                 setShowTopMore((v) => !v);
               }}
-              className={`relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--surface-2)] ${showTopMore ? "bg-[var(--surface-2)]" : ""}`}
+              className={`relative ${showTopMore ? "bg-[var(--surface-2)]" : ""}`}
             >
               <MoreHorizontal size={18} />
               {readOnlyManual && (
                 <span aria-hidden="true" className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               )}
-            </button>
+            </IconButton>
             <TopBarMoreMenu {...props} />
           </div>
         </div>

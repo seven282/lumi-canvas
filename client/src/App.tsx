@@ -259,7 +259,7 @@ export function App() {
   });
   const {
     edgePath, selectedEdge, selectedEdgeGeom, connectPreview, visibleNodes, perfNow,
-    visibleEdges, toolbarBtn, insertOnEdge,
+    visibleEdges, insertOnEdge,
   } = useCanvasDerived({
     activeBoardId, canvasSize, connectFromId, draggingId, edges, highlightId,
     invalidateBoard, markFreshNode, nodeById, nodes, opening, perfHintBoardRef,
@@ -479,9 +479,9 @@ export function App() {
           addNode={addNode} batchInputRef={batchInputRef} closeMenus={closeMenus} closePanels={closePanels} connectFromId={connectFromId}
           createFrameAround={createFrameAround} folderInputRef={folderInputRef} handTool={handTool} moreToolsPresence={moreToolsPresence} pickAudioFor={pickAudioFor}
           pickImageFor={pickImageFor} pickLottieFor={pickLottieFor} readOnly={readOnly} selected={selected} selectedNodes={selectedNodes}
-          setConnectFromId={setConnectFromId} setHandTool={setHandTool} setShowAssets={setShowAssets} setShowLayers={setShowLayers} setShowMoreTools={setShowMoreTools}
-          setShowShapeMenu={setShowShapeMenu} setShowTemplates={setShowTemplates} setShowTimeline={setShowTimeline} setShowUiGenerate={setShowUiGenerate} setTextToolArmed={setTextToolArmed}
-          showMoreTools={showMoreTools} showNotice={showNotice} showShapeMenu={showShapeMenu} textToolArmed={textToolArmed} toolbarBtn={toolbarBtn}
+          setConnectFromId={setConnectFromId} setHandTool={setHandTool} setShowMoreTools={setShowMoreTools}
+          setShowShapeMenu={setShowShapeMenu} setShowTemplates={setShowTemplates} setShowUiGenerate={setShowUiGenerate} setTextToolArmed={setTextToolArmed}
+          showMoreTools={showMoreTools} showNotice={showNotice} showShapeMenu={showShapeMenu} textToolArmed={textToolArmed}
         />
         <SearchNavCapsule
           activeBoardId={activeBoardId} assetsPresence={assetsPresence} cardSearchNav={cardSearchNav} setCardSearchNav={setCardSearchNav} stepCardSearch={stepCardSearch}
