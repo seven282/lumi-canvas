@@ -7,8 +7,9 @@ import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
 import { parseData } from "./core";
 import { assertBoardExists, extractBlobKeysTolerant } from "./payload-repair";
+import { touchBoardStatement } from "./board-guard";
 export { assertBoardExists, parseBoardPayloadTolerant } from "./payload-repair";
-export { assertBoardCapacity, casUpdateNode, pruneRetention, RETENTION_CAPS } from "./board-guard";
+export { assertBoardCapacity, assertTemplateCapacity, casUpdateNode, pruneRetention, RETENTION_CAPS, touchBoardStatement, touchBoardsStatement, type PruneResult } from "./board-guard";
 import { captureBoardPayload, rowToFull } from "./shared-board-state";
 export { kindSchema, fullNodeSchema, fullEdgeSchema, captureBoardPayload, replaceBoardStateInternal, rowToFull, type FullNode, type FullEdge, type BoardPayload } from "./shared-board-state";
 import { kindSchema } from "./shared-board-state";
@@ -84,13 +85,10 @@ export async function nodesToOut(ctx: Ctx, rows: NodeRow[]) {
 }
 
 export async function touchBoard(ctx: Ctx, boardId: number) {
-  // rev rides along (item 40): any board mutation invalidates a
-  // stale device's undo/restore base revision.
-  await ctx
-    .db<typeof schema>()
-    .update(schema.boards)
-    .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
-    .where(eq(schema.boards.id, boardId));
+  // rev rides along (item 40/132): any board mutation invalidates
+  // a stale device's undo/restore base revision. Batch callers
+  // use touchBoardStatement in the same batch instead.
+  await touchBoardStatement(ctx, boardId);
 }
 
 export async function getNodeRow(ctx: Ctx, id: number): Promise<NodeRow> {
@@ -167,15 +165,22 @@ export function snapshotToOut(row: SnapshotMeta): z.infer<typeof snapshotOut> {
   };
 }
 
-/** FNV-1a over the payload JSON: dedupe key stored in
- *  snapshots.payload_hash so creation never loads old payloads. */
+/** Dedupe key stored in snapshots.payload_hash (review 141):
+ *  two independent FNV-1a lanes (forward + reverse, different
+ *  seeds) + length — a single 32-bit hash collision used to
+ *  silently skip saving a version. Dedupe ALSO compares
+ *  payloadBytes, and pre-0010 rows still compare full payload. */
 export function snapshotPayloadHash(payloadJson: string): string {
-  let hash = 0x811c9dc5;
+  let a = 0x811c9dc5;
+  let b = 0x01000193 ^ 0x9e3779b9;
   for (let i = 0; i < payloadJson.length; i++) {
-    hash ^= payloadJson.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
+    a ^= payloadJson.charCodeAt(i);
+    a = Math.imul(a, 0x01000193);
+    b ^= payloadJson.charCodeAt(payloadJson.length - 1 - i) + i;
+    b = Math.imul(b, 0x85ebca6b);
+    b ^= b >>> 13;
   }
-  return (hash >>> 0).toString(16).padStart(8, "0");
+  return `${(a >>> 0).toString(16).padStart(8, "0")}${(b >>> 0).toString(16).padStart(8, "0")}-${payloadJson.length}`;
 }
 /** Per-board snapshot retention: count caps per kind plus a total
  *  payload byte budget. Manual/before-restore used to grow forever. */
@@ -206,7 +211,9 @@ export async function createSnapshotInternal(
   // code units, so Chinese-heavy boards blew the 64MB budget
   // while the meter read far under it.
   const payloadBytes = utf8Bytes(payloadJson);
-  if (kind === "manual" && payloadBytes > SNAPSHOT_MAX_TOTAL_BYTES) {
+  // Single-snapshot cap for EVERY kind (review 141): auto and
+  // before-restore used to write payloads far past the budget.
+  if (payloadBytes > SNAPSHOT_MAX_TOTAL_BYTES) {
     throw new Error(
       "这个项目的数据太大了，单个版本快照超过 64MB 上限。先拆分项目或删掉一些大字段卡再保存版本。",
     );
@@ -217,7 +224,7 @@ export async function createSnapshotInternal(
   const [latest] = await meta().limit(1);
   if (latest && kind !== "manual") {
     // Pre-0010 rows have no hash: compare that one payload, backfill.
-    let same = latest.payloadHash === payloadHash;
+    let same = latest.payloadHash === payloadHash && latest.payloadBytes === payloadBytes;
     if (!latest.payloadHash) {
       const [full] = await db.select({ payload: schema.snapshots.payload })
         .from(schema.snapshots).where(eq(schema.snapshots.id, latest.id)).limit(1);

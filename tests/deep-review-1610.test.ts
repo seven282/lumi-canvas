@@ -34,7 +34,13 @@ function makeCtx() {
     get(target, prop, receiver) {
       if (prop === "batch") {
         return async (statements: unknown[]) => {
-          for (const stmt of statements) await stmt;
+          // Atomic batch double (review 136): one sqlite
+          // transaction, per-statement returning() results —
+          // matching production db.batch so CAS zero-row checks
+          // and whole-batch rollback are actually exercised.
+          const runAll = sqlite.transaction((stmts: { all: () => unknown }[]) =>
+            stmts.map((stmt) => stmt.all()));
+          return runAll(statements as { all: () => unknown }[]);
         };
       }
       const value = Reflect.get(target, prop, receiver);
@@ -246,9 +252,9 @@ describe("v1.6.14/15 touch, keyboard, components", () => {
 });
 
 describe("v1.6.16 perf/docs/pagination", () => {
-  test("API docs cover every action file (73 actions)", () => {
+  test("API docs cover every action file (74 actions)", () => {
     const api = read("docs/API.md");
-    expect(api).toContain("共 73 个 action");
+    expect(api).toContain("共 74 个 action");
     for (const name of ["generateUiDesign", "listBookmarks", "saveSubjectAsset"]) {
       expect(api).toContain(name);
     }

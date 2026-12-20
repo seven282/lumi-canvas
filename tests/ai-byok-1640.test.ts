@@ -92,16 +92,15 @@ describe("BYOK 弹窗优化 v1.6.40", () => {
         JSON.stringify({ choices: [{ message: { content: "ok" } }] }) +
         " ".repeat(2_000_000),
     });
-    // Body is capped before parse; trailing padding beyond the
-    // cap is dropped, valid JSON prefix still parses only when
-    // complete — here the cap cuts padding, JSON stays valid.
+    // v1.6.41 (item 120): over-cap bodies are refused outright
+    // instead of being truncated into a parse.
     await expect(
       callByokChat(
         { baseUrl: "https://api.deepseek.com", model: "m", apiKey: "sk-x" },
         "ping",
         { fetchFn: huge },
       ),
-    ).resolves.toBe("ok");
+    ).rejects.toThrow("内容过大");
   });
 
   test("同名配置被拦，编辑自己不算重名", () => {

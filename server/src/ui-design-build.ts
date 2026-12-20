@@ -175,11 +175,16 @@ export function buildUiDesign(
 export function uiFrameOf(designJson: string): { preset: string; w: number; h: number } {
   try {
     const v = JSON.parse(designJson) as { frame?: { preset?: string; w?: number; h?: number } };
-    const preset = v.frame?.preset ?? "phone";
+    // Preset whitelist + finite numbers (review 165): an unknown
+    // preset fell back to phone SIZE but kept its bogus name, and
+    // 1e999 (Infinity) passed straight through the clamp.
+    const rawPreset = typeof v.frame?.preset === "string" ? v.frame.preset : "phone";
+    const preset = Object.hasOwn(UI_FRAMES, rawPreset) ? rawPreset : "phone";
     const base: UiFrame = UI_FRAMES[preset] ?? { preset: "phone", w: 390, h: 844 };
-    const w = typeof v.frame?.w === "number" ? Math.min(3000, Math.max(200, v.frame.w)) : base.w;
-    const h = typeof v.frame?.h === "number" ? Math.min(3000, Math.max(200, v.frame.h)) : base.h;
-    return { preset, w, h };
+    const dim = (n: unknown, fallback: number) =>
+      typeof n === "number" && Number.isFinite(n)
+        ? Math.min(3000, Math.max(200, n)) : fallback;
+    return { preset, w: dim(v.frame?.w, base.w), h: dim(v.frame?.h, base.h) };
   } catch {
     return { preset: "phone", w: 390, h: 844 };
   }
@@ -191,7 +196,10 @@ export function uiThemeOf(designJson: string): Record<string, string | number> |
     const out: Record<string, string | number> = {};
     for (const [k, val] of Object.entries(v.theme)) {
       if (typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val)) out[k] = val;
-      if ((k === "radius" || k === "fontSize" || k === "space") && typeof val === "number") out[k] = val;
+      if ((k === "radius" || k === "fontSize" || k === "space") && typeof val === "number" && Number.isFinite(val)) {
+        const bounds = k === "radius" ? [0, 64] : k === "fontSize" ? [8, 40] : [0, 64];
+        out[k] = Math.min(bounds[1] ?? 64, Math.max(bounds[0] ?? 0, val));
+      }
     }
     return Object.keys(out).length > 0 ? out : null;
   } catch {

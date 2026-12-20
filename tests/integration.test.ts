@@ -6,7 +6,7 @@
 // boundary validation (lengths, enums, defaults, the
 // optimistic-lock datetime refine) is tested with the handler,
 // exactly as the runtime invokes it. Coverage is counted by
-// action name and asserted >= 50 of 73 at the bottom
+// action name and asserted >= 50 of 74 at the bottom
 // (54 exercised when this landed); the remaining actions are
 // the AI/generation ones that need a
 // live model tool (generate*/ai*/sendToChat/place/apply
@@ -42,13 +42,19 @@ function makeCtx() {
   sqlite.exec("PRAGMA foreign_keys = ON");
   const rawDb = drizzle(sqlite);
   // The runtime ctx.db adds batch(); drizzle bun-sqlite has
-  // none, so the stub runs statements sequentially (same
-  // observable result for these handlers).
+  // none, so the stub runs one sqlite transaction and returns
+  // per-statement results like production (review 136).
   const db = new Proxy(rawDb, {
     get(target, prop, receiver) {
       if (prop === "batch") {
         return async (statements: unknown[]) => {
-          for (const stmt of statements) await stmt;
+          // Atomic batch double (review 136): one sqlite
+          // transaction, per-statement returning() results —
+          // matching production db.batch so CAS zero-row checks
+          // and whole-batch rollback are actually exercised.
+          const runAll = sqlite.transaction((stmts: { all: () => unknown }[]) =>
+            stmts.map((stmt) => stmt.all()));
+          return runAll(statements as { all: () => unknown }[]);
         };
       }
       const value = Reflect.get(target, prop, receiver);
@@ -381,8 +387,9 @@ describe("integration: boards/bookmarks/snapshots/ops (item 23)", () => {
       id: snap.snapshot.id,
     });
     expect(preview.nodes).toHaveLength(1);
+    const boardNow = await call(Actions.getBoard, ctx, { boardId });
     const restored = await call(Actions.restoreSnapshot, ctx, {
-      id: snap.snapshot.id,
+      id: snap.snapshot.id, expectedRev: boardNow.rev,
     });
     expect(restored.nodeCount).toBe(1);
     await call(Actions.deleteSnapshot, ctx, { id: snap.snapshot.id });
@@ -549,9 +556,9 @@ describe("integration: AI actions with fake inference (item 59)", () => {
 });
 
 describe("integration: action coverage count (item 23)", () => {
-  test("at least 57 of 73 actions exercised through schema + handler", () => {
+  test("at least 57 of 74 actions exercised through schema + handler", () => {
     const total = Object.keys(Actions).length;
-    expect(total).toBe(73);
+    expect(total).toBe(74);
     expect(coveredActions.size).toBeGreaterThanOrEqual(57);
   });
 });

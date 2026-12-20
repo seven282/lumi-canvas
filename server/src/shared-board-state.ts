@@ -9,6 +9,7 @@ import * as schema from "./schema";
 import { blobKeySchema, clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, coordSchema, dataInSchema, parseData, zOrderSchema } from "./core";
 import { assertBoardExists } from "./payload-repair";
 import { boardRevGuardStatement } from "./board-guard";
+import { MAX_BOARD_EDGES, MAX_BOARD_NODES } from "./shared-blobs";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "./validation";
 
 export type NodeRow = typeof schema.nodes.$inferSelect;
@@ -87,16 +88,25 @@ export async function captureBoardPayload(
   boardId: number,
 ): Promise<BoardPayload> {
   const db = ctx.db<typeof schema>();
-  const nodeRows = await db
-    .select()
-    .from(schema.nodes)
-    .where(eq(schema.nodes.boardId, boardId))
-    .orderBy(asc(schema.nodes.z), asc(schema.nodes.id));
-  const edgeRows = await db
-    .select()
-    .from(schema.edges)
-    .where(eq(schema.edges.boardId, boardId))
-    .orderBy(asc(schema.edges.id));
+  // Bounded capture (review 141): fetch cap+1 and refuse a board
+  // past the whole-board limits instead of serialising an
+  // unbounded payload into a snapshot/trash row (truncated
+  // payloads would silently lose cards on restore).
+  const [nodeRows, edgeRows] = await Promise.all([
+    db.select().from(schema.nodes)
+      .where(eq(schema.nodes.boardId, boardId))
+      .orderBy(asc(schema.nodes.z), asc(schema.nodes.id))
+      .limit(MAX_BOARD_NODES + 1),
+    db.select().from(schema.edges)
+      .where(eq(schema.edges.boardId, boardId))
+      .orderBy(asc(schema.edges.id))
+      .limit(MAX_BOARD_EDGES + 1),
+  ]);
+  if (nodeRows.length > MAX_BOARD_NODES || edgeRows.length > MAX_BOARD_EDGES) {
+    throw new Error(
+      `这个项目超过整板上限（${MAX_BOARD_NODES} 张卡 / ${MAX_BOARD_EDGES} 条连线），无法完整保存版本。先拆分项目再操作。`,
+    );
+  }
   return {
     nodes: nodeRows.map(rowToFull),
     edges: edgeRows.map((e) => ({
@@ -116,14 +126,14 @@ export async function replaceBoardStateInternal(
   ctx: Ctx,
   boardId: number,
   payload: BoardPayload,
-  expectedRev?: number,
+  expectedRev: number,
 ): Promise<number> {
   await assertBoardExists(ctx, boardId);
   // Whole-board optimistic lock (item 40): a stale device's
   // undo/restore must not silently erase newer edits. Pre-check
   // for a readable error; the batch guard statement re-checks
   // atomically at write time.
-  if (expectedRev != null) {
+  {
     const [board] = await ctx.db<typeof schema>()
       .select({ rev: schema.boards.rev }).from(schema.boards)
       .where(eq(schema.boards.id, boardId)).limit(1);
@@ -164,9 +174,7 @@ export async function replaceBoardStateInternal(
     }
   }
   const statements: BatchItem<"sqlite">[] = [
-    ...(expectedRev != null
-      ? [boardRevGuardStatement(ctx, boardId, expectedRev) as BatchItem<"sqlite">]
-      : []),
+    boardRevGuardStatement(ctx, boardId, expectedRev) as BatchItem<"sqlite">,
     db.update(schema.boards)
       .set({ rev: sql`${schema.boards.rev} + 1`, updatedAt: new Date() })
       .where(eq(schema.boards.id, boardId)),
@@ -210,7 +218,7 @@ export async function replaceBoardStateInternal(
   } catch (err) {
     // The rev guard aborting the batch surfaces as a PK conflict;
     // translate it into the conflict the user can act on.
-    if (expectedRev != null) {
+    {
       const [board] = await db.select({ rev: schema.boards.rev })
         .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
       if (board && board.rev !== expectedRev) {
@@ -223,7 +231,7 @@ export async function replaceBoardStateInternal(
   }
   const [after] = await db.select({ rev: schema.boards.rev })
     .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
-  return after?.rev ?? (expectedRev ?? 0) + 1;
+  return after?.rev ?? expectedRev + 1;
 }
 
 

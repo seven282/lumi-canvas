@@ -3,9 +3,9 @@
 // see docs/COMPONENTS.md. Behaviour unchanged; shared.ts
 // re-exports these so action imports hold.
 import type { Ctx } from "@hatch/space-sdk";
-import { and, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, sql } from "drizzle-orm";
 import * as schema from "./schema";
-import { RATE_LIMITS, opsPruneStaleIds, rateLimitDecision, redactLogText } from "./core";
+import { RATE_LIMITS, rateLimitDecision, redactLogText } from "./core";
 
 export const KIND_LABELS: Record<string, string> = {
   text: "文字",
@@ -51,16 +51,20 @@ export async function logActivity(
       action: action.slice(0, 40),
       detail: redactLogText(detail).slice(0, 200),
     });
-    const rows = await db
-      .select({ id: schema.activityLog.id })
-      .from(schema.activityLog)
-      .orderBy(desc(schema.activityLog.id));
-    if (rows.length > 600) {
-      const stale = rows.slice(500).map((r) => r.id);
+    // Count + targeted oldest-only fetch (review 142): the old
+    // prune loaded every activity id on every single write.
+    const [totalRow] = await db.select({ n: count() }).from(schema.activityLog);
+    const total = totalRow?.n ?? 0;
+    if (total > 600) {
+      const stale = await db
+        .select({ id: schema.activityLog.id })
+        .from(schema.activityLog)
+        .orderBy(asc(schema.activityLog.id))
+        .limit(total - 500);
       if (stale.length > 0) {
         await db
           .delete(schema.activityLog)
-          .where(inArray(schema.activityLog.id, stale));
+          .where(inArray(schema.activityLog.id, stale.map((r) => r.id)));
       }
     }
   } catch {
@@ -92,20 +96,21 @@ export async function recordOps(
       detail: redactLogText(detail).slice(0, 200),
       durationMs: Math.max(0, Math.round(durationMs)),
     });
-    const rows = await db
-      .select({
-        id: schema.opsLog.id,
-        kind: schema.opsLog.kind,
-        createdAt: schema.opsLog.createdAt,
-      })
-      .from(schema.opsLog)
-      .orderBy(desc(schema.opsLog.id));
-    const stale = opsPruneStaleIds(
-      rows.map((r) => ({ id: r.id, kind: r.kind, createdAtMs: r.createdAt.getTime() })),
-      Date.now(),
-    );
-    if (stale.length > 0) {
-      await db.delete(schema.opsLog).where(inArray(schema.opsLog.id, stale));
+    // Same targeted prune (review 142), preserving the
+    // opsPruneStaleIds semantics: only past 1200 rows, rate rows
+    // inside the 1h window are never pruned, non-rate keeps the
+    // newest 800. Done as two bounded DELETEs, no full id scan.
+    const [totalRow] = await db.select({ n: count() }).from(schema.opsLog);
+    if ((totalRow?.n ?? 0) > 1200) {
+      const hourAgoMs = Date.now() - 3_600_000;
+      await db.delete(schema.opsLog).where(sql`
+        ${schema.opsLog.id} IN (
+          SELECT id FROM ops_log WHERE kind <> 'rate'
+          ORDER BY id DESC LIMIT -1 OFFSET 800)`);
+      await db.delete(schema.opsLog).where(and(
+        eq(schema.opsLog.kind, "rate"),
+        sql`${schema.opsLog.createdAt} <= ${hourAgoMs}`,
+      ));
     }
   } catch {
     /* observability must never break editing */

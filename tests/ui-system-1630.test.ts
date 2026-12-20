@@ -160,7 +160,7 @@ describe("UI 系统补齐 v1.6.30", () => {
     // v1.6.30: 224 -> 182 in components; gate ratchet mirrors this.
     expect(inline).toBeLessThanOrEqual(182);
     expect(read("scripts/check-tokens.mjs")).toContain(
-      "INLINE_STYLE_MAX = 182",
+      "INLINE_STYLE_MAX = 170",
     );
     const css = read("client/src/styles/components.css");
     for (const spec of [".img-blur-placeholder", ".checkerboard", ".dot-grid-22"])

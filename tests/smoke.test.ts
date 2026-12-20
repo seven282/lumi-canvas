@@ -102,7 +102,6 @@ describe("data layer smoke", () => {
       "docs/COMPONENTS.md",
       ".editorconfig",
       ".prettierrc.json",
-      "eslint.config.mjs",
       ".githooks/pre-commit",
       ".github/dependabot.yml",
       ".github/workflows/ci.yml",

@@ -176,11 +176,17 @@ export async function nextEdgeId(ctx: Ctx): Promise<number> {
 }
 
 
+/** Short-TTL signed-URL cache (review 152): whole-board reloads
+ *  re-signed every picture URL. 30s is far inside any sane
+ *  signed-URL lifetime and keys are unique per upload, so a
+ *  replaced picture (new key) never serves a stale URL. */
+const urlCache = new Map<string, { url: string; expiresAt: number }>();
+const URL_CACHE_TTL_MS = 30_000;
+const URL_CACHE_MAX = 4000;
+
 /** Resolve blob keys to URLs: deduped (shared pictures resolve
  *  once) with a concurrency cap, instead of 2 serial getUrl calls
- *  per card fanned out unbounded over a whole board. The cache is
- *  per-call only — signed URL lifetime is unknown, so nothing is
- *  kept across requests. */
+ *  per card fanned out unbounded over a whole board. */
 export async function resolveBlobUrls(
   ctx: Ctx,
   keys: Array<string | null | undefined>,
@@ -188,15 +194,28 @@ export async function resolveBlobUrls(
 ): Promise<Map<string, string | null>> {
   const unique = [...new Set(keys.filter((k): k is string => !!k))];
   const urls = new Map<string, string | null>();
+  const now = Date.now();
+  const missing: string[] = [];
+  for (const key of unique) {
+    const hit = urlCache.get(key);
+    if (hit && hit.expiresAt > now) urls.set(key, hit.url);
+    else missing.push(key);
+  }
   let next = 0;
   const worker = async () => {
-    while (next < unique.length) {
-      const key = unique[next++];
-      if (key) urls.set(key, await ctx.blobs.getUrl(key).catch(() => null));
+    while (next < missing.length) {
+      const key = missing[next++];
+      if (!key) continue;
+      const url = await ctx.blobs.getUrl(key).catch(() => null);
+      urls.set(key, url);
+      if (url) {
+        if (urlCache.size >= URL_CACHE_MAX) urlCache.clear();
+        urlCache.set(key, { url, expiresAt: Date.now() + URL_CACHE_TTL_MS });
+      }
     }
   };
   await Promise.all(
-    Array.from({ length: Math.min(concurrency, unique.length) }, worker),
+    Array.from({ length: Math.min(concurrency, missing.length) }, worker),
   );
   return urls;
 }

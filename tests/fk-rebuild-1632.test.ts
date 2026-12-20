@@ -197,16 +197,13 @@ function makeCtx() {
     get(target, prop, receiver) {
       if (prop === "batch") {
         return async (statements: unknown[]) => {
-          // One transaction, like the runtime batch: FK actions
-          // see the same intermediate states as production.
-          sqlite.exec("BEGIN");
-          try {
-            for (const stmt of statements) await stmt;
-            sqlite.exec("COMMIT");
-          } catch (e) {
-            sqlite.exec("ROLLBACK");
-            throw e;
-          }
+          // Atomic batch double (review 136): one sqlite
+          // transaction, per-statement returning() results —
+          // matching production db.batch so CAS zero-row checks
+          // and whole-batch rollback are actually exercised.
+          const runAll = sqlite.transaction((stmts: { all: () => unknown }[]) =>
+            stmts.map((stmt) => stmt.all()));
+          return runAll(statements as { all: () => unknown }[]);
         };
       }
       const value = Reflect.get(target, prop, receiver);

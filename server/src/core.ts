@@ -171,6 +171,70 @@ export function audioFamilyOf(declaredMime: string): string | null {
   return AUDIO_DECLARED[declaredMime.trim().toLowerCase()] ?? null;
 }
 
+/** Strict parse (review 143): null when the stored JSON is
+ *  corrupt or holds non-string fields, so write-back paths can
+ *  refuse to overwrite instead of silently clearing the card.
+ *  Empty / "{}" is a legitimate empty card, not corruption. */
+export function parseDataStrict(raw: string): Record<string, string> | null {
+  if (!raw.trim()) return {};
+  try {
+    const v: unknown = JSON.parse(raw);
+    if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+    const out: Record<string, string> = {};
+    for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+      if (typeof val !== "string") return null;
+      out[k] = val;
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** Strip Lottie expressions + external asset refs (review 133):
+ *  lottie-web EVALUATES the string `x` expression field in the
+ *  page context, so an uploaded animation was stored XSS for
+ *  whoever opened the board; external asset URLs also phone
+ *  home. Expressions are deleted (the keyframed `k` values stay,
+ *  so the animation still plays), external assets lose their
+ *  u/p reference (embedded data: assets keep working), and the
+ *  counts are reported so upload can tell the user. Keyframe
+ *  tangent `x` ARRAYS are not expressions and are untouched.
+ *  Mirrored in client lib/lottie.ts — keep the two in sync. */
+export function sanitizeLottie(value: unknown): {
+  data: unknown; expressions: number; externalAssets: number;
+} {
+  let expressions = 0;
+  let externalAssets = 0;
+  const walk = (v: unknown, depth: number): unknown => {
+    if (depth > 64 || v == null || typeof v !== "object") return v;
+    if (Array.isArray(v)) return v.map((item) => walk(item, depth + 1));
+    const out: Record<string, unknown> = {};
+    for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+      if (k === "x" && typeof val === "string") { expressions++; continue; }
+      out[k] = walk(val, depth + 1);
+    }
+    return out;
+  };
+  const data = walk(value, 0) as Record<string, unknown> | null;
+  if (data && Array.isArray(data.assets)) {
+    for (const asset of data.assets as Record<string, unknown>[]) {
+      if (!asset || typeof asset !== "object") continue;
+      const p = typeof asset.p === "string" ? asset.p : "";
+      const u = typeof asset.u === "string" ? asset.u : "";
+      const embedded = p.startsWith("data:");
+      if ((u || p) && !embedded) {
+        // External file/URL reference: never fetch it at play time.
+        externalAssets++;
+        asset.u = "";
+        asset.p = "";
+        asset.e = 0;
+      }
+    }
+  }
+  return { data, expressions, externalAssets };
+}
+
 export function parseData(raw: string): Record<string, string> {
   try {
     const v: unknown = JSON.parse(raw);

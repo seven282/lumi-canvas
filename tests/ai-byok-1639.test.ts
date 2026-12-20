@@ -128,12 +128,14 @@ describe("BYOK AI 模型 v1.6.39", () => {
   test("BYOK 配置与用 Key 仅所有者，编辑者不行", () => {
     const as = (viewer: unknown) => isOwnerViewer({ viewer } as Ctx);
     expect(as(undefined)).toBe(true);
-    expect(as({ source: "peer", role: "owner", isOwner: true })).toBe(true);
+    expect(as({ source: "local", isOwner: true })).toBe(true);
+    expect(as({ source: "cloudflare", isOwner: true })).toBe(true);
     expect(as({ source: "peer", role: "edit", isOwner: false })).toBe(false);
     expect(as({ source: "peer", role: "use", isOwner: false })).toBe(false);
     expect(as({ source: "peer", role: "view", isOwner: false })).toBe(false);
     // Share-link visitor: no role, isOwner=false (v1.6.40 item 107).
-    expect(as({ source: "share", isOwner: false })).toBe(false);
+    expect(as({ source: "cloudflare", isOwner: false })).toBe(false);
+    expect(as({ source: "local", isOwner: false })).toBe(false);
     expect(as({ source: "local", onBehalfOf: { role: "edit" } })).toBe(false);
   });
 

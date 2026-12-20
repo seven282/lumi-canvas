@@ -30,7 +30,7 @@ describe("顶栏导出纯图标 v1.6.27", () => {
     expect(topBar).toContain('aria-label={exportBusy ? "导出中…" : "导出"}');
     expect(topBar).toContain("只读预览中不能导出");
     expect(topBar).toContain('"导出中…"');
-    expect(topBar).toContain("<Spinner size={16} />");
+    expect(topBar).toContain("<Spinner size={17} />");
   });
 
   test("菜单展开态与相邻按钮一致（surface-2 底）", () => {

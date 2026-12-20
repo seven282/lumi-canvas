@@ -75,6 +75,8 @@ export const nodes = sqliteTable("nodes", {
     .$defaultFn(() => new Date()),
 }, (table) => [
   index("idx_nodes_board").on(table.boardId, table.z, table.id),
+  // Review 168 (migration 0015): newest-card / sync lookups.
+  index("idx_nodes_board_updated").on(table.boardId, table.updatedAt),
   index("idx_nodes_kind_updated").on(table.kind, table.updatedAt, table.id),
   index("idx_nodes_image_blob").on(table.imageBlobKey),
   index("idx_nodes_thumb_blob").on(table.thumbBlobKey),
@@ -298,7 +300,11 @@ export const opsLog = sqliteTable("ops_log", {
 /** BYOK AI model configs (v1.6.39): the owner's own
  *  OpenAI-compatible endpoints for the AI chat. apiKey is
  *  write-only — actions return only a masked hint, never the
- *  key itself; view-role viewers cannot list configs at all. */
+ *  key itself — and stored as plaintext in app.db because the
+ *  platform offers no secret store (disclosed in the dialog
+ *  and SECURITY.md, v1.6.41; exports/backups exclude this
+ *  table, and clearAiModelKeys wipes every key at once).
+ *  version is the CAS counter for concurrent edits (item 126). */
 export const aiModels = sqliteTable("ai_models", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull().default(""),
@@ -306,6 +312,7 @@ export const aiModels = sqliteTable("ai_models", {
   baseUrl: text("base_url").notNull().default(""),
   model: text("model").notNull().default(""),
   apiKey: text("api_key").notNull().default(""),
+  version: integer("version").notNull().default(1),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
