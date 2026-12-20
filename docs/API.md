@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 58 个 action，按域拆分：
+共 69 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -37,6 +37,11 @@
 | `updateEdgeLabel` | 修改一条连线的标签文字（说明引用关系）。 |
 | `batchUpdateNodes` | 批量更新多张卡片的位置/大小/层级/字段/颜色标记（框选拖动、对齐、图层排序、时间线调序、颜色标记、尺寸批量调整）。 |
 | `deleteNodes` | 批量删除多张卡片和它们身上的连线；先进回收站，可恢复。 |
+
+## 卡片复制与连线插入（`server/src/actions/nodes-clone.ts`）
+
+| Action | 说明 |
+| --- | --- |
 | `cloneNodes` | 把一组卡片（含组内连线和图片引用）复制到画布上，带偏移落位（复制粘贴/批量复制）。 |
 | `insertNodeOnEdge` | 在一条连线中间插入新卡片：建卡、删旧线、连两条新线一次完成，不会留下断线。 |
 
@@ -84,6 +89,32 @@
 | `translatePrompt` | 提示词翻译：把生成提示词在中/英/日/韩之间互译，保留构图、光线、风格等生成术语的准确对应，返回译文草稿供用户替换或复制。 |
 | `reversePrompt` | 提示词反推：看一张卡片的图片，反推出可复现同款画面的英文提示词、中文说明、负面提示词和风格标签，返回草稿供用户复制、存为提示词卡或写回本卡。 |
 | `aiRenameCards` | AI 批量重命名：按每张卡已写的内容给所选卡片起简短好认的名字，返回预览清单供用户确认后应用，不直接改名。 |
+
+## UI 设计 AI（`server/src/actions/ai-ui.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `generateUiDesign` | AI 一句话生成 UI 界面设计稿（默认 iOS 规范 + 去 AI 味：大标题/语义色/安全区/标签栏/字阶，禁紫蓝渐变、emoji 图标、三等分功能卡和虚荣指标，参考 Apple 健康/微信/支付宝/Linear 的真实布局；手机/平板/桌面尺寸、主题令牌），返回 design JSON 供客户端落成 UI 设计卡。 |
+| `reviseUiDesign` | AI 改稿：按一句话要求修改选中 UI 设计卡的界面（保留未提及部分），返回新 design JSON 供客户端写回卡片。 |
+| `critiqueUiDesign` | AI 品评 UI 设计卡：按 iOS HIG（层级/安全区/字阶/对比度/点击区）+ 去 AI 味（紫蓝配色/emoji 图标/三等分卡/虚荣指标/徽章堆砌）给出 3-6 条可执行建议（不直接改稿）。 |
+| `sendToChat` | 画布「与 AI 对话」输入框发送：选中的图片作为引用和用户的话一起发到主对话，Muse 在对话里收到卡片名和原图位置直接改图，改好的新图放回画布新卡；没引用图片时就是一句普通对话。 |
+
+## 书签视角（`server/src/actions/bookmarks.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `listBookmarks` | 列出这个项目保存的书签视角（常用区域一键跳回）。 |
+| `createBookmark` | 把当前画布视角存为书签，之后一键跳回这块区域。 |
+| `renameBookmark` | 给已保存的书签视角改名（画布书签命名，v1.2.4）。 |
+| `deleteBookmark` | 删除一个书签视角。 |
+
+## 主体资产包（`server/src/actions/subject-assets.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `saveSubjectAsset` | 把主体卡整包存入主体资产库：主图 + 最多 3 张辅助参考图 + 音色 + @名，跨项目一键放入。 |
+| `listSubjectAssets` | 列出主体资产库里的整包主体（主图 + 辅助图数 + 音色 + @名），可跨项目放入画布。 |
+| `applySubjectAsset` | 把主体资产包放入当前画布：主体卡 + 辅助参考图卡一起落位并连线挂好。 |
 
 ## 回收站、运行状态与健康检查（`server/src/actions/ops.ts`）
 

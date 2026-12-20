@@ -4,16 +4,16 @@
 // duration alignment （智能字幕）. Pure functions, unit-tested in
 // tests/optimize-145.test.ts.
 import { alignedDurationSec } from "./subtitle-align";
+import {
+keyframeEasingLabel,
+parseKeyframes,
+} from "./timeline-keyframes";
 
 export {
   alignedDurationSec,
   misalignedShots,
   splitDialogueCues,
 } from "./subtitle-align";
-import {
-  keyframeEasingLabel,
-  parseKeyframes,
-} from "./timeline-keyframes";
 
 /* ---- Multi-keyframe notes （多关键帧镜头） ------------------------- */
 

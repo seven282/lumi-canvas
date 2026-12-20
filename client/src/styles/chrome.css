@@ -200,7 +200,13 @@ html:not([data-tooltips="off"]) .zoom-tip-btn:hover .zoom-tip {
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   summary { min-height: 44px; }
-  .ui-chip { min-height: 36px; }
+  .ui-chip { min-height: 44px; }
+  /* v1.6.14: raw buttons outside the ui/ library (card menus,
+     preview bars, editor headers — 92 measured under 44px)
+     reach the HIG minimum on coarse pointers too. Height only:
+     forcing 44px width on text buttons would reflow dense rows;
+     icon buttons already get width from .ui-icon-btn above. */
+  button { min-height: 44px; }
 }
 
 /* Main chrome touch targets (v1.6.8, code-review P1): the top
