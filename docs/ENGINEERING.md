@@ -113,11 +113,11 @@ git config core.hooksPath .githooks
   函数 ≥81%，低于 50% 行覆盖的核心文件数棘轮只减不增
   且每轮列明文件名。其余档同法全枚举并强制下限
   （评审 144，2026-12-20 实测后抬升）：
-  components+hooks 行 ≥5.5%、函数 ≥5.2%；
+  components+hooks 行 ≥7.2%、函数 ≥7%；
   components 行 ≥7%、函数 ≥5%；
-  hooks 行 ≥1.4%、函数 ≥5.8%；
-  server/actions 行 ≥90%、函数 ≥88%（v1.6.48 行为测试
-  轮实测后上调，长期目标 components+hooks ≥40%）。旧的 90/90 是
+  hooks 行 ≥8%、函数 ≥12%；
+  server/actions 行 ≥90%、函数 ≥88%（v1.6.50 hooks 行为
+  测试轮实测后上调，长期目标 components+hooks ≥40%）。旧的 90/90 是
   未加权均值且只算 bun 输出里出现的文件，会被小文件
   稀释、盲区不扣分，已废弃。
 - E2E 冒烟分两层：`tests/smoke.test.ts` 静态层（启动路径、

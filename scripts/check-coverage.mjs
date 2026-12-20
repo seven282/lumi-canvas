@@ -36,15 +36,15 @@ import { ensureSdkStub } from "./sdk-stub.mjs";
 
 const FLOOR = { lines: 80, funcs: 81 };
 const LOW_FILE_CAP = 19; // core files under 50% lines, only down
-// Enforced tiers (items 16/93): floors recorded from the
-// first measurement, enforced since v1.6.35.
-const TIER_ENFORCE = true; // v1.6.35 (item 93): tiers ratchet like core
+const TIER_ENFORCE = true; // v1.6.35 (items 16/93/144): tiers ratchet like core
 const TIER_FLOORS = {
-  // v1.6.48 behaviour-test round measured 5.78/5.51,
-  // 7.23/5.29, 1.60/6.13, 94.37/92.68; floors keep margin.
-  "components+hooks": { lines: 5.5, funcs: 5.2 },
+  // v1.6.50 measured 7.77/7.57, 7.23/5.29, 9.32/14.12,
+  // 94.37/92.68. CI #217: hooks lines 1.60 local vs 1.32
+  // on the runner (same files/bun) — floors keep >0.5
+  // margin under measured, never hug it.
+  "components+hooks": { lines: 7.2, funcs: 7 },
   components: { lines: 7, funcs: 5 },
-  hooks: { lines: 1.4, funcs: 5.8 },
+  hooks: { lines: 8, funcs: 12 },
   "server/actions": { lines: 90, funcs: 88 },
 };
 const root = new URL("..", import.meta.url).pathname;

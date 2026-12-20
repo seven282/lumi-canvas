@@ -4,6 +4,46 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.50] - 2026-12-21
+
+### CI #217 修复：hooks 覆盖率真补测试，余量不再贴线
+
+- 失败原因：v1.6.49 托管 CI #217 中 #216 的 typecheck
+  已修好（client+server 全量、shim 生效），版本/lint/
+  format/依赖/工作流护栏/性能预算全过，挂在最后
+  「测试+覆盖率」：hooks 行覆盖率 1.32% 低于记录下限
+  1.4%（函数 6.13% ≥ 5.8 达标），无测试断言失败。
+- 口径排查：本地 bun 1.4.4 与 CI 钉的 1.3.10 实测同为
+  1.60/6.13；按远端旧 workflow 真实步骤（旧 ci.yml/
+  release.yml + 11 包 npm pack、无 node_modules 残留、
+  CI 环境变量、TZ=UTC）干净模拟全门禁绿且 hooks 稳定
+  1.60（连跑三次不变）；远端 hooks 文件、相关行为
+  测试与覆盖率脚本与本地逐字相同，分母文件集一致。
+  剩余差异只能是托管 runner 的覆盖率合并方差
+  （-0.28），本地不可复现——而 1.60 对 1.4 下限只有
+  0.20 余量，本来就在方差之内，这是本轮要修的根源。
+- 修复：不降下限、不排除文件凑分母，真补 hooks 行为
+  测试 `tests/hooks-behavior-1650.test.tsx` +
+  `tests/hooks-canvas-1650.test.tsx`（28 项，
+  探针渲染驱动真实 hook 逻辑并断言可观察效果）：
+  usePresentation 演示顺序/步进环绕、useCanvasZoom
+  中心锚定与钳制、useCoalescedDragMove rAF 合并、
+  useLayers 层级顺序/移动/锁定/卡内图层增删改复制
+  与上限、useCanvasDerived 可见性裁剪/连线几何/
+  insertOnEdge 守卫、useTimelineActions 分镜重排/
+  形状样式、useGenPresets 种子/预设/历史、
+  useAtMention 初始状态。hooks 实测行 1.60% → 9.32%、
+  函数 6.13% → 14.12%；覆盖率下限棘轮上调（hooks
+  1.4/5.8 → 8/12，components+hooks 5.5/5.2 →
+  7.2/7），下限与实测之间留 >0.5 余量并在脚本注明
+  #217 方差教训，不再贴线记录。
+- 验证：本地全门禁与远端旧 workflow 口径干净模拟
+  （bun 1.3.10）均 exit 0，1154 测试，源码体积 CI
+  口径不超 2676KB；package.json 清理脚手架回写的
+  recharts/zod 残留。托管 CI 新 run 结果待推送后
+  核查，不预测变绿；旧安卓/Windows 未实机，手机端
+  离线横幅 Reconnect 审计裁切遗留仍在，真机为准。
+
 ## [1.6.49] - 2026-12-21
 
 ### CI #216 修复：旧 workflow 口径下 typecheck 跑绿
