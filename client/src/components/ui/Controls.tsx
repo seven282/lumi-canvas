@@ -1,7 +1,13 @@
 // Unified small controls: segmented row, advanced-params fold,
-// help fold. One shape each, reused by every panel and dialog.
-import { useState, type ReactNode } from "react";
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+// help fold, chip scroll row. One shape each, reused by every
+// panel and dialog.
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+} from "lucide-react";
 
 /** Segmented control row （速度 / 循环 / 背景 …): label + pill options. */
 export function Segmented<T extends string | number>(props: {
@@ -69,15 +75,120 @@ export function AdvancedFold(props: {
   );
 }
 
-/** Help fold: one <details> shape for every help section. */
-export function HelpSection(props: { title: string; children: ReactNode }) {
+/** Help fold: one <details> shape for every help section.
+ *  Controlled when `open` is passed (v1.6.20 help search forces
+ *  matching groups open; the dialog owns which group is open so
+ *  only the first group starts expanded). `hint` is the item
+ *  count shown at the right of the title row. */
+export function HelpSection(props: {
+  title: string;
+  hint?: string;
+  open?: boolean;
+  onToggle?: (open: boolean) => void;
+  children: ReactNode;
+}) {
   return (
-    <details className="help-section">
-      <summary className="flex items-center justify-between gap-2 py-2.5 font-medium">
-        {props.title}
+    <details
+      className="help-section"
+      open={props.open}
+      onToggle={(e) => props.onToggle?.(e.currentTarget.open)}
+    >
+      <summary className="flex min-h-11 items-center gap-2 py-2.5 font-medium">
+        <span className="min-w-0 flex-1">{props.title}</span>
+        {props.hint && (
+          <span className="shrink-0 text-xs font-normal text-[var(--dim)]">
+            {props.hint}
+          </span>
+        )}
         <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
       </summary>
       {props.children}
     </details>
+  );
+}
+
+/** Horizontally scrolling chip row with ‹ › page arrows
+ *  (v1.6.20, ChatGPT/YouTube pattern): swipe / wheel scrolling
+ *  stays, the arrows page by most of a screenful for mouse
+ *  users who cannot drag-scroll, and each arrow hides at its
+ *  end (both hide when everything fits). */
+export function ChipScrollRow(props: {
+  /** Row name for the arrow labels, e.g. "模板快捷标签". */
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+
+  const syncEdges = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const next = {
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    };
+    setEdges((prev) =>
+      prev.left === next.left && prev.right === next.right ? prev : next,
+    );
+  };
+
+  // Content changes (context switch, favourites) and panel
+  // resizes both move the ends; re-sync after every render and
+  // on container resize.
+  useEffect(syncEdges);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(syncEdges);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const page = (dir: -1 | 1) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    el.scrollBy({
+      left: dir * Math.max(160, el.clientWidth * 0.8),
+      behavior: reduced ? "auto" : "smooth",
+    });
+  };
+
+  const arrowCls =
+    "absolute top-1/2 z-10 flex h-9 min-h-0 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-md after:absolute after:-inset-1 after:content-[''] hover:bg-[var(--surface-2)]";
+
+  return (
+    <div className={`relative ${props.className ?? ""}`}>
+      <div
+        ref={scrollRef}
+        onScroll={syncEdges}
+        className="no-scrollbar scroll-fade-x flex items-center gap-2 overflow-x-auto"
+      >
+        {props.children}
+      </div>
+      {edges.left && (
+        <button
+          type="button"
+          aria-label={`${props.label}向左翻页`}
+          onClick={() => page(-1)}
+          className={`${arrowCls} left-0`}
+        >
+          <ChevronLeft size={17} />
+        </button>
+      )}
+      {edges.right && (
+        <button
+          type="button"
+          aria-label={`${props.label}向右翻页`}
+          onClick={() => page(1)}
+          className={`${arrowCls} right-0`}
+        >
+          <ChevronRight size={17} />
+        </button>
+      )}
+    </div>
   );
 }
