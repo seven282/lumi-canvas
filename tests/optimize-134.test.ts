@@ -193,7 +193,7 @@ describe("工程：审查拆分护栏", () => {
 });
 
 describe("交互状态与 HIG 走查", () => {
-  const styles = ["base", "motion", "components", "chrome"]
+  const styles = ["base", "motion", "components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms", "chrome"]
     .map((name) => read(`client/src/styles/${name}.css`))
     .join("\n");
   test("8 状态全局规则齐全：焦点/禁用/加载/错误/按下/减动效", () => {

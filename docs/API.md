@@ -24,7 +24,7 @@
 | `deleteSnapshot` | 删除一个版本快照。 |
 | `importBoard` | 导入导出的项目 JSON，新建一个项目画布并恢复卡片与连线（图片不随 JSON 导入，需按资产包重新上传）。 |
 
-## 卡片与连线（`server/src/actions/nodes.ts`）
+## 卡片（`server/src/actions/nodes.ts`）
 
 | Action | 说明 |
 | --- | --- |
@@ -32,11 +32,16 @@
 | `updateNode` | 更新卡片的位置、大小、标题、颜色或字段内容。 |
 | `duplicateNode` | 复制一张卡片（图片引用同一份，不重复占空间）。 |
 | `deleteNode` | 删除一张卡片和它身上的连线；卡片先进回收站，可恢复。 |
+| `batchUpdateNodes` | 批量更新多张卡片的位置/大小/层级/字段/颜色标记（框选拖动、对齐、图层排序、时间线调序、颜色标记、尺寸批量调整）。 |
+| `deleteNodes` | 批量删除多张卡片和它们身上的连线；先进回收站，可恢复。 |
+
+## 卡片连线（`server/src/actions/nodes-edges.ts`）
+
+| Action | 说明 |
+| --- | --- |
 | `createEdge` | 在两张卡片之间连一条线（例如人物 → 镜头）。 |
 | `deleteEdge` | 删除一条连线。 |
 | `updateEdgeLabel` | 修改一条连线的标签文字（说明引用关系）。 |
-| `batchUpdateNodes` | 批量更新多张卡片的位置/大小/层级/字段/颜色标记（框选拖动、对齐、图层排序、时间线调序、颜色标记、尺寸批量调整）。 |
-| `deleteNodes` | 批量删除多张卡片和它们身上的连线；先进回收站，可恢复。 |
 
 ## 卡片复制与连线插入（`server/src/actions/nodes-clone.ts`）
 
@@ -62,6 +67,11 @@
 | `generateFromCard` | 从人物/镜头/参考图/提示词卡直接 AI 生成一张新图，结果自动落回画布成新卡并记入生成历史。 |
 | `listGenerations` | 列出一张卡的 AI 生成历史（新到旧），可对比挑选（分页，含总数）。 |
 | `generationStats` | 生成成本统计：按生成次数汇总今天/近7天/近30天、方向、近14天趋势与项目排行（不估算金额）。 |
+
+## 生成结果落卡（`server/src/actions/generation-place.ts`）
+
+| Action | 说明 |
+| --- | --- |
 | `placeGeneration` | 把生成历史里的一张图重新放回画布成卡片。 |
 | `applyGeneration` | 把生成历史里的一张图设为某张卡的参考图。 |
 | `deleteGeneration` | 删除一条生成历史记录（画布上的卡片不受影响）。 |
@@ -116,7 +126,18 @@
 | `listSubjectAssets` | 列出主体资产库里的整包主体（主图 + 辅助图数 + 音色 + @名），可跨项目放入画布（分页，含总数）。 |
 | `applySubjectAsset` | 把主体资产包放入当前画布：主体卡 + 辅助参考图卡一起落位并连线挂好。 |
 
-## 回收站、运行状态与健康检查（`server/src/actions/ops.ts`）
+## 运行状态与健康检查（`server/src/actions/ops.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `listActivity` | 列出操作记录（谁改了什么），可只看当前项目或全部，新到旧。 |
+| `logClientActivity` | 把客户端发生的操作（导出、自动备份、批量生成等）记入操作记录。 |
+| `getSyncStatus` | 查询项目同步状态：服务端更新时间、卡片数，供客户端显示已同步/冲突提示。 |
+| `reportOps` | 客户端上报一条错误/慢操作记录到运行状态日志（不含卡片内容）。 |
+| `listOps` | 列出运行状态：限流、保存冲突、错误与慢操作记录（新到旧，可按 kind 过滤分页，计数为全表 SQL 统计）。 |
+| `getHealth` | 健康检查：数据库可达、项目/卡片计数、外键强制状态、服务端时间。 |
+
+## 回收站（`server/src/actions/ops-trash.ts`）
 
 | Action | 说明 |
 | --- | --- |
@@ -124,12 +145,6 @@
 | `restoreTrash` | 从回收站恢复卡片或整个项目：图片与连线一起回来，卡片回到原项目（原项目不在了就新建一个）。 |
 | `purgeTrash` | 彻底删除回收站里的一项，图片一并清理，无法再恢复。 |
 | `emptyTrash` | 清空回收站（单次最多 200 项，remaining>0 时再调用续跑），全部彻底删除，无法再恢复。 |
-| `listActivity` | 列出操作记录（谁改了什么），可只看当前项目或全部，新到旧。 |
-| `logClientActivity` | 把客户端发生的操作（导出、自动备份、批量生成等）记入操作记录。 |
-| `getSyncStatus` | 查询项目同步状态：服务端更新时间、卡片数，供客户端显示已同步/冲突提示。 |
-| `reportOps` | 客户端上报一条错误/慢操作记录到运行状态日志（不含卡片内容）。 |
-| `listOps` | 列出运行状态：限流、保存冲突、错误与慢操作记录（新到旧，可按 kind 过滤分页，计数为全表 SQL 统计）。 |
-| `getHealth` | 健康检查：数据库可达、项目/卡片计数、外键强制状态、服务端时间。 |
 
 ## 自有 AI 模型（BYOK）（`server/src/actions/ai-models.ts`）
 

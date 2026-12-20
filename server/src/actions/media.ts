@@ -2,7 +2,7 @@
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
 import { audioFamilyOf, clampData, decodeBase64Strict, IMAGE_MIMES, parseDataStrict, sanitizeLottie, sniffAudioMime, sniffImageMime } from "../core";
-import { getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, touchBoard, enforceRateLimit, deleteBlobIfUnreferenced, discardBlob, casUpdateNode } from "../shared";
+import { getNodeRow, KIND_LABELS, logActivity, recordOps, touchBoard, enforceRateLimit, deleteBlobIfUnreferenced, discardBlob, casUpdateNode } from "../shared";
 import { idSchema } from "../validation";
 
 /** Write-back guard (review 143): corrupt stored data must not
@@ -30,7 +30,15 @@ export const mediaActions = {
       thumbBase64: z.string().max(2_000_000).optional(),
       thumbMimeType: z.string().max(60).optional(),
     }),
-    response: z.object({ imageUrl: z.string() }),
+    // thumb/blob keys/updatedAt ride along for the client's
+    // local cache patch instead of a whole-board refetch (151).
+    response: z.object({
+      imageUrl: z.string(),
+      thumbUrl: z.string().nullable(),
+      imageBlobKey: z.string(),
+      thumbBlobKey: z.string().nullable(),
+      updatedAt: z.string(),
+    }),
     async handler(ctx, args) {
       if (!IMAGE_MIMES.includes(args.mimeType)) {
         throw new Error("只支持 PNG、JPEG、WebP 或 GIF 图片。");
@@ -79,8 +87,9 @@ export const mediaActions = {
       }
       const oldImageKey = node.imageBlobKey;
       const oldThumbKey = node.thumbBlobKey;
+      let updatedAt: Date;
       try {
-        await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: thumbKey });
+        updatedAt = await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: thumbKey });
       } catch (err) {
         // Lost the race: remove the just-stored blobs, keep the
         // newer edit (item 42).
@@ -101,7 +110,13 @@ export const mediaActions = {
         `给「${node.title || KIND_LABELS[node.kind] || "卡片"}」换了图片`,
       );
       ctx.invalidateQueries();
-      return { imageUrl: await ctx.blobs.getUrl(key) };
+      return {
+        imageUrl: await ctx.blobs.getUrl(key),
+        thumbUrl: thumbKey ? await ctx.blobs.getUrl(thumbKey) : null,
+        imageBlobKey: key,
+        thumbBlobKey: thumbKey,
+        updatedAt: updatedAt.toISOString(),
+      };
     },
   }),
   uploadAudio: defineAction({
@@ -114,7 +129,12 @@ export const mediaActions = {
       durationSec: z.string().max(20).default(""),
       waveform: z.string().max(600).default(""),
     }),
-    response: z.object({ audioUrl: z.string() }),
+    response: z.object({
+      audioUrl: z.string(),
+      imageBlobKey: z.string(),
+      updatedAt: z.string(),
+      data: z.record(z.string(), z.string()),
+    }),
     async handler(ctx, args) {
       const family = audioFamilyOf(args.mimeType);
       if (!family) {
@@ -146,8 +166,9 @@ export const mediaActions = {
       const data = clampData({ ...(await strictNodeData(ctx, node)), fileName: args.fileName, durationSec: args.durationSec, waveform: args.waveform });
       const oldKey = node.imageBlobKey;
       const oldThumbKey = node.thumbBlobKey;
+      let updatedAt: Date;
       try {
-        await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data) });
+        updatedAt = await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data) });
       } catch (err) {
         await discardBlob(ctx, key);
         throw err;
@@ -157,7 +178,12 @@ export const mediaActions = {
       await touchBoard(ctx, node.boardId);
       await logActivity(ctx, node.boardId, "上传音频", `给「${node.title || "音频"}」换了音频`);
       ctx.invalidateQueries();
-      return { audioUrl: await ctx.blobs.getUrl(key) };
+      return {
+        audioUrl: await ctx.blobs.getUrl(key),
+        imageBlobKey: key,
+        updatedAt: updatedAt.toISOString(),
+        data,
+      };
     },
   }),
   uploadLottie: defineAction({
@@ -167,7 +193,12 @@ export const mediaActions = {
       dataBase64: z.string().min(1).max(12_000_000),
       fileName: z.string().max(120).default(""),
     }),
-    response: z.object({ lottieUrl: z.string() }),
+    response: z.object({
+      lottieUrl: z.string(),
+      imageBlobKey: z.string(),
+      updatedAt: z.string(),
+      data: z.record(z.string(), z.string()),
+    }),
     async handler(ctx, args) {
       const node = await getNodeRow(ctx, args.nodeId);
       await enforceRateLimit(ctx, "upload", "uploadLottie", node.boardId);
@@ -219,8 +250,9 @@ export const mediaActions = {
         lottieH: String(h),
         lottieLayers: String(layers),
       });
+      let updatedAt: Date;
       try {
-        await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data) });
+        updatedAt = await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data) });
       } catch (err) {
         await discardBlob(ctx, key);
         throw err;
@@ -231,22 +263,27 @@ export const mediaActions = {
       await logActivity(ctx, node.boardId, "上传 Lottie",
         `给「${node.title || "Lottie 动画"}」换了动画${clean.expressions + clean.externalAssets > 0 ? `（已剥离 ${clean.expressions} 条表达式、${clean.externalAssets} 个外部资源引用）` : ""}`);
       ctx.invalidateQueries();
-      return { lottieUrl: await ctx.blobs.getUrl(key) };
+      return {
+        lottieUrl: await ctx.blobs.getUrl(key),
+        imageBlobKey: key,
+        updatedAt: updatedAt.toISOString(),
+        data,
+      };
     },
   }),
   clearImage: defineAction({
     description: "移除卡片上的参考图（不删其他卡片共用的图片）。",
     request: z.object({ nodeId: idSchema }),
-    response: okResponse,
-    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+    response: z.object({ ok: z.literal(true), updatedAt: z.string() }),
+    async handler(ctx, args): Promise<{ ok: true; updatedAt: string }> {
       const node = await getNodeRow(ctx, args.nodeId);
-      await casUpdateNode(ctx, node, { imageBlobKey: null, thumbBlobKey: null });
+      const updatedAt = await casUpdateNode(ctx, node, { imageBlobKey: null, thumbBlobKey: null });
       await deleteBlobIfUnreferenced(ctx, node.imageBlobKey);
       await deleteBlobIfUnreferenced(ctx, node.thumbBlobKey);
       await touchBoard(ctx, node.boardId);
       await logActivity(ctx, node.boardId, "移除图片", `「${node.title || "未命名"}」`);
       ctx.invalidateQueries();
-      return { ok: true };
+      return { ok: true, updatedAt: updatedAt.toISOString() };
     },
   }),
 };

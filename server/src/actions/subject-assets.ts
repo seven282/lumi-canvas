@@ -5,7 +5,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { count, desc, eq, inArray, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { clampCardH, clampCardW, clampData, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
-import { assertBoardExists, nodeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity, nextNodeId } from "../shared";
+import { assertBoardExists, nodeOut, edgeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity, nextNodeId } from "../shared";
 import { parseAuxImages, parseRefIdList, placeAuxCards, type AuxImage } from "./subject-aux";
 export { parseAuxImages, parseRefIdList, placeAuxCards, type AuxImage } from "./subject-aux";
 import { idSchema } from "../validation";
@@ -91,7 +91,11 @@ export const subjectAssetActions = {
   applySubjectAsset: defineAction({
     description: "把主体资产包放入当前画布：主体卡 + 辅助参考图卡一起落位并连线挂好。",
     request: z.object({ assetId: idSchema, boardId: idSchema, x: coordSchema, y: coordSchema }),
-    response: z.object({ node: nodeOut, auxCount: z.number() }),
+    // Aux cards + edges ride along for the local patch (151).
+    response: z.object({
+      node: nodeOut, auxCount: z.number(),
+      auxNodes: z.array(nodeOut), edges: z.array(edgeOut),
+    }),
     async handler(ctx, args) {
       await assertBoardExists(ctx, args.boardId);
       const db = ctx.db<typeof schema>();
@@ -113,7 +117,7 @@ export const subjectAssetActions = {
       const subjectId = await nextNodeId(ctx);
       const now = new Date();
       const subjectData = { ...data };
-      const auxCount = await placeAuxCards(ctx, {
+      const placed = await placeAuxCards(ctx, {
         boardId: args.boardId, subjectId, subjectTitle: tpl.title,
         subjectData, x: args.x, y: args.y, subjectW: tpl.w,
         zBase: zTop + 2, auxImages,
@@ -129,9 +133,12 @@ export const subjectAssetActions = {
       });
       const row = await getNodeRow(ctx, subjectId);
       await touchBoard(ctx, args.boardId);
-      await logActivity(ctx, args.boardId, "放入主体资产包", `「${tpl.name}」辅助图 ${auxCount} 张`);
+      await logActivity(ctx, args.boardId, "放入主体资产包", `「${tpl.name}」辅助图 ${placed.count} 张`);
       ctx.invalidateQueries();
-      return { node: await nodeToOut(ctx, row), auxCount };
+      return {
+        node: await nodeToOut(ctx, row), auxCount: placed.count,
+        auxNodes: placed.auxNodes, edges: placed.edges,
+      };
     },
   }),
 };

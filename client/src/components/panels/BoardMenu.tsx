@@ -27,7 +27,8 @@ export function BoardMenu(props: {
   activeId: number | null;
   onSwitch: (id: number) => void;
   onClose: () => void;
-  invalidate: () => void;
+  // Project create/rename/delete only stale the list (151).
+  invalidateWorkspace: () => void;
   showNotice: (t: string) => void;
   onOpenStory: () => void;
 }) {
@@ -66,7 +67,7 @@ export function BoardMenu(props: {
     mutationFn: (name: string) => api.createBoard({ name }),
     onSuccess: ({ id }) => {
       setNewName("");
-      props.invalidate();
+      props.invalidateWorkspace();
       props.onSwitch(id);
       props.showNotice("新画布建好了");
     },
@@ -76,7 +77,7 @@ export function BoardMenu(props: {
     mutationFn: (args: { id: number; name: string }) => api.renameBoard(args),
     onSuccess: () => {
       setEditingId(null);
-      props.invalidate();
+      props.invalidateWorkspace();
       props.showNotice("已改名");
     },
     onError: () => props.showNotice("改名失败"),
@@ -85,7 +86,7 @@ export function BoardMenu(props: {
     mutationFn: (id: number) => api.deleteBoard({ id }),
     onSuccess: (_d, id) => {
       setConfirmDeleteId(null);
-      props.invalidate();
+      props.invalidateWorkspace();
       const next = props.boards.find((b) => b.id !== id);
       if (next) props.onSwitch(next.id);
       else props.onClose();
@@ -99,7 +100,7 @@ export function BoardMenu(props: {
       name: string;
     }) => api.createBoardFromTemplate(args),
     onSuccess: ({ id, nodeCount }, args) => {
-      props.invalidate();
+      props.invalidateWorkspace();
       props.onSwitch(id);
       props.showNotice(
         `已用模板新建「${args.name}」（${nodeCount} 张预置卡），改名填内容即可`,

@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, defaultEdgeLabel, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange } from "../core";
+import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange } from "../core";
 import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoard, touchBoardStatement, touchBoardsStatement, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, pruneRetention } from "../shared";
 import { idSchema, optionalIdSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
@@ -265,98 +265,6 @@ export const nodeActions = {
       }
       ctx.invalidateQueries();
       return { ok: true, deleted: trashed.count > 0 };
-    },
-  }),
-  createEdge: defineAction({
-    description: "在两张卡片之间连一条线（例如人物 → 镜头）。",
-    request: z.object({
-      boardId: idSchema,
-      fromId: idSchema,
-      toId: idSchema,
-      label: z.string().max(60).optional(),
-    }),
-    response: z.object({ id: z.number() }),
-    async handler(ctx, args) {
-      if (args.fromId === args.toId) throw new Error("不能把卡片连到它自己。");
-      await assertBoardExists(ctx, args.boardId);
-      const db = ctx.db<typeof schema>();
-      const existing = await db
-        .select()
-        .from(schema.edges)
-        .where(eq(schema.edges.boardId, args.boardId));
-      const dup = existing.find(
-        (e) =>
-          (e.fromId === args.fromId && e.toId === args.toId) ||
-          (e.fromId === args.toId && e.toId === args.fromId),
-      );
-      if (dup) return { id: dup.id };
-      const from = await getNodeRow(ctx, args.fromId);
-      const to = await getNodeRow(ctx, args.toId);
-      // Both cards must live on this board (v1.6.3): cross-project
-      // edges render nowhere and clean up nowhere.
-      if (from.boardId !== args.boardId || to.boardId !== args.boardId) throw new Error("这两张卡不在同一个项目里，不能连线。");
-      await assertBoardCapacity(ctx, args.boardId, 0, 1);
-      const label =
-        args.label?.trim() || defaultEdgeLabel(from.kind, to.kind);
-      const [row] = await db
-        .insert(schema.edges)
-        .values({
-          boardId: args.boardId,
-          fromId: args.fromId,
-          toId: args.toId,
-          label,
-        })
-        .returning();
-      if (!row) throw new Error("连线失败，请再试一次。");
-      await touchBoard(ctx, args.boardId);
-      await logActivity(ctx, args.boardId, "连线", `「${from.title || "未命名"}」→「${to.title || "未命名"}」（${label}）`);
-      ctx.invalidateQueries();
-      return { id: row.id };
-    },
-  }),
-  deleteEdge: defineAction({
-    description: "删除一条连线。",
-    request: z.object({ id: idSchema }),
-    response: z.object({ ok: z.literal(true), deleted: z.boolean() }),
-    async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
-      const db = ctx.db<typeof schema>();
-      const [edge] = await db.select().from(schema.edges).where(eq(schema.edges.id, args.id)).limit(1);
-      // Honest delete (review 138): returning() proves the row
-      // actually went; a concurrent delete reports false, writes
-      // no log and does not bump rev.
-      const gone = await db.delete(schema.edges)
-        .where(eq(schema.edges.id, args.id))
-        .returning({ id: schema.edges.id });
-      const deleted = gone.length > 0;
-      if (deleted && edge) {
-        await touchBoard(ctx, edge.boardId);
-        await logActivity(ctx, edge.boardId, "删除连线", edge.label || "引用关系");
-      }
-      ctx.invalidateQueries();
-      return { ok: true, deleted };
-    },
-  }),
-  updateEdgeLabel: defineAction({
-    description: "修改一条连线的标签文字（说明引用关系）。",
-    request: z.object({
-      id: idSchema,
-      label: z.string().trim().max(60),
-    }),
-    response: okResponse,
-    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
-      const db = ctx.db<typeof schema>();
-      const [edge] = await db.select().from(schema.edges).where(eq(schema.edges.id, args.id)).limit(1);
-      if (!edge) throw new Error("这条连线不存在了，可能已被删除。");
-      const updated = await db.update(schema.edges).set({ label: args.label })
-        .where(eq(schema.edges.id, args.id))
-        .returning({ id: schema.edges.id });
-      if (updated.length === 0) {
-        throw new Error("这条连线不存在了，可能已被删除。");
-      }
-      await touchBoard(ctx, edge.boardId);
-      await logActivity(ctx, edge.boardId, "连线标签", `改为「${args.label || "（空）"}」`);
-      ctx.invalidateQueries();
-      return { ok: true };
     },
   }),
   batchUpdateNodes: defineAction({

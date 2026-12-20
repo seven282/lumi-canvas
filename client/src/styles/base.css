@@ -22,7 +22,7 @@
      (iOS / Figma-mobile behaviour). Scrolling itself is
      untouched: wheel, trackpad, swipe and keyboard all still
      work, momentum stays, and the scroll-edge fade
-     (components.css) is the "more below" affordance.
+     (components-*.css) is the "more below" affordance.
      scrollbar-width covers Firefox + standards Chrome;
      ::-webkit-scrollbar covers older Chrome/WebViews;
      -ms-overflow-style covers legacy Edge. */

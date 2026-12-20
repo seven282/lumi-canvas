@@ -8,16 +8,19 @@ import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
 const DOMAINS = [
   ["boards", "项目与版本"],
-  ["nodes", "卡片与连线"],
+  ["nodes", "卡片"],
+  ["nodes-edges", "卡片连线"],
   ["nodes-clone", "卡片复制与连线插入"],
   ["media", "图片与媒体"],
   ["generation", "AI 生成"],
+  ["generation-place", "生成结果落卡"],
   ["library", "素材库与模板"],
   ["ai", "AI 助手"],
   ["ai-ui", "UI 设计 AI"],
   ["bookmarks", "书签视角"],
   ["subject-assets", "主体资产包"],
-  ["ops", "回收站、运行状态与健康检查"],
+  ["ops", "运行状态与健康检查"],
+  ["ops-trash", "回收站"],
   ["ai-models", "自有 AI 模型（BYOK）"],
 ];
 

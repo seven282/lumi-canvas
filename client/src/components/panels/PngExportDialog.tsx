@@ -4,6 +4,7 @@
 // hooks/usePngExport.ts; this file keeps only the dialog JSX.
 import { formatMeta } from "../../lib/image-format";
 import { type CanvasNode } from "../../lib/types";
+import { type PatchBoard } from "../../lib/board-patch";
 import { FormatPicker, WatermarkFold } from "./PngExportExtras";
 import { Button, AdvancedFold, Checkbox, DialogHeader, DialogPanel, DialogShell, SkeletonBlock, Spinner, ToggleChip } from "../ui";
 import { CutoutSlider } from "./CutoutSlider";
@@ -16,7 +17,8 @@ export interface PngExportDialogProps {
   initialMode?: "transparent" | "original";
   onClose: () => void;
   showNotice: (t: string) => void;
-  invalidate: () => void;
+  invalidate: (reason: string) => void;
+  patchBoard: PatchBoard;
   onSelectNode: (id: number) => void;
   onLog: (action: string, detail: string) => void;
 }

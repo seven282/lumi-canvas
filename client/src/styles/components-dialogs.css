@@ -1,0 +1,98 @@
+/* Dialogs + interaction states (review 163 split 2/5). */
+/* Component specs live in Tailwind's components layer (v1.6.25)
+   so caller layout utilities (hidden / flex-1 / text tone /
+   margin) override the spec, while the spec itself is defined
+   once. Unlayered, these rules would beat every utility. */
+@layer components {
+
+/* Dialog panel takes programmatic focus on open (v1.4.7); the
+   panel itself never shows a ring, controls inside still do. */
+[role="dialog"]:focus {
+  outline: none;
+}
+
+/* Fixed dialog top bar (v1.6.28): DialogHeader sticks to the
+   panel top while the body scrolls under it — title and close
+   never scroll away (Figma/Apple sheet spec). The panel declares
+   its padding as vars so the bar can bleed to the panel edges
+   whatever pad variant the dialog picked. */
+.dialog-pad { --dialog-pad-x: 1.25rem; --dialog-pad-top: 1.25rem; }
+.dialog-pad-roomy { --dialog-pad-x: 1.5rem; --dialog-pad-top: 1.5rem; }
+.dialog-pad-compact { --dialog-pad-x: 1rem; --dialog-pad-top: 1rem; }
+@media (min-width: 640px) {
+  .dialog-pad-compact { --dialog-pad-x: 1.25rem; }
+}
+.dialog-header {
+  position: sticky;
+  top: calc(-1 * var(--dialog-pad-top, 1.25rem));
+  z-index: var(--z-sticky);
+  margin-top: calc(-1 * var(--dialog-pad-top, 1.25rem));
+  margin-left: calc(-1 * var(--dialog-pad-x, 1.25rem));
+  margin-right: calc(-1 * var(--dialog-pad-x, 1.25rem));
+  padding-top: var(--dialog-pad-top, 1.25rem);
+  padding-left: var(--dialog-pad-x, 1.25rem);
+  padding-right: var(--dialog-pad-x, 1.25rem);
+  padding-bottom: 0.75rem;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+}
+/* Flush panels (search palette) lay out their own padding; the
+   bar then is just the pinned row with the same hairline. */
+.dialog-header-flush {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  top: 0;
+}
+
+/* Keyboard focus is always visible, same ring everywhere */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 8-state feedback (v1.3.4, anti-slop + HIG walk; re-audited
+   v1.6.30): resting / hover (hover:hover only, so touch taps
+     never stick) / focus-visible (the global ring above; inputs
+     that suppress the outline show the accent border + soft ring
+     from motion.css instead) / active (motion.css press scale) /
+     disabled / loading ([aria-busy]) / error ([aria-invalid]) /
+     success (toast check-pop), defined once for every primitive
+     so ad-hoc buttons cannot ship a missing state. Coarse-pointer
+     44px targets live in chrome.css. */
+button:disabled,
+[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+[aria-busy="true"] {
+  cursor: progress;
+}
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.ui-field-error {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--danger);
+}
+@media (hover: hover) {
+  .ui-btn-primary:hover { filter: brightness(1.06); }
+  .ui-btn-danger:hover { filter: brightness(1.06); }
+  .ui-chip:hover { filter: brightness(0.97); }
+}
+} /* @layer components */

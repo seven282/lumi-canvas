@@ -7,7 +7,7 @@ import type { BoardData } from "../lib/types";
 export function useSnapshotMutations(props: {
   activeBoardId: number | null;
   boardQuery: UseQueryResult<BoardData, Error>;
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
   queryClient: QueryClient;
   setConnectFromId: (id: number | null) => void;
   setSelectedEdgeId: (id: number | null) => void;
@@ -64,7 +64,9 @@ export function useSnapshotMutations(props: {
         `已恢复到这个版本（${nodeCount} 张卡），恢复前的状态也自动备份了` +
           (dropped > 0 ? `；有 ${dropped} 条损坏记录没能恢复` : ""),
       );
-      invalidateBoard();
+      // Retained full refetch (151): snapshot restore replaces
+      // the whole board server-side.
+      invalidateBoard("snapshot-restore");
       invalidateSnapshots();
     },
     onError: (e, id) =>

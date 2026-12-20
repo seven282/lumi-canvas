@@ -3,6 +3,7 @@
 import { api } from "../api";
 import { type OpsLogEntry, parseOpsLog, appendOpsLog, type OfflineAction, type OfflineQueueEntry, enqueueOffline, isRetryableFailure, retryDelayMs } from "../lib/reliability";
 import { MAX_AUTO_RETRIES, SLOW_OP_MS } from "../lib/constants";
+import { applyBoardCachePatch, type PatchBoard } from "../lib/board-patch";
 import { type QueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 
@@ -16,10 +17,26 @@ export function useReliability(props: {
   showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
 }) {
   const { activeBoardId, isOnline, offlineQueueRef, persistQueue, queryClient, setFreshNodeId, showNotice } = props;
-  const invalidateBoard = useCallback(() => {
+  // Whole-board refetch (review 151): reserved for undo/redo,
+  // snapshot/trash restore, offline-replay reconciliation and
+  // no-cache fallbacks. Every call site names its reason so the
+  // remaining sites stay auditable; ordinary mutations patch
+  // the cache locally through patchBoard instead.
+  const invalidateBoard = useCallback((_reason: string) => {
     void queryClient.invalidateQueries({ queryKey: ["board", activeBoardId] });
     void queryClient.invalidateQueries({ queryKey: ["workspace"] });
   }, [queryClient, activeBoardId]);
+  // Project-list-only refetch: board create/rename/delete and
+  // import/story creation change the workspace list, not the
+  // open board's cards (review 151).
+  const invalidateWorkspace = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: ["workspace"] });
+  }, [queryClient]);
+  const patchBoard: PatchBoard = useCallback(
+    (fn, revDelta = 0) =>
+      applyBoardCachePatch(queryClient, activeBoardId, fn, revDelta),
+    [queryClient, activeBoardId],
+  );
 
   /* ---- Reliability: offline queue + auto-retry + ops log ----
      Editing existing cards/edges never loses work to a network drop:
@@ -198,7 +215,7 @@ export function useReliability(props: {
       replayingRef.current = false;
     }
     if (synced > 0) {
-      invalidateBoard();
+      invalidateBoard("offline-replay-reconcile");
       showNotice(`已同步 ${synced} 项离线编辑`);
     }
   }, [invalidateBoard, persistQueue, recordOpsLocal, showNotice]);
@@ -218,5 +235,5 @@ export function useReliability(props: {
     );
   }, []);
 
-  return { invalidateBoard, runEdit, replayQueue, lastSavedUpdatedAtRef, markFreshNode };
+  return { invalidateBoard, invalidateWorkspace, patchBoard, runEdit, replayQueue, lastSavedUpdatedAtRef, markFreshNode };
 }

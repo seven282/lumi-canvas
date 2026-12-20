@@ -149,7 +149,7 @@
      side panels / capsules, menu+dialog = popovers and sheets,
      toast above them, stage = full-screen UI-design mode,
      tooltip always on top. Markup uses z-raised/z-panel/…
-     utilities (components.css), never a bare number. */
+     utilities (components-*.css), never a bare number. */
   --z-raised: 10;
   --z-sticky: 20;
   --z-rail: 30;

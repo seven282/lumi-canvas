@@ -30,7 +30,7 @@ describe("1.6.3 数据安全", () => {
     expect(blobs).toContain("like(schema.cardTemplates.data, needle)");
   });
   test("连线校验两端同项目；锁定提示词单卡+批量都守", () => {
-    const nodes = read("server/src/actions/nodes.ts");
+    const nodes = read("server/src/actions/nodes.ts") + read("server/src/actions/nodes-edges.ts");
     expect(nodes).toContain("from.boardId !== args.boardId");
     expect(nodes).not.toContain('data.locked === "1" &&');
     expect(nodes).toContain("先解锁再批量修改");

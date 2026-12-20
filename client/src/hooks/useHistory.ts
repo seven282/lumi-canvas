@@ -65,7 +65,7 @@ export function useHistory(props: {
   boardQuery: UseQueryResult<BoardData, Error>;
   edges: CanvasEdge[];
   historyBusy: boolean;
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
   selectedEdgeId: number | null;
   selectedIds: number[];
   serverNodes: CanvasNode[];
@@ -178,7 +178,10 @@ export function useHistory(props: {
         if (selectedEdgeId != null && !target.edges.some((e) => e.id === selectedEdgeId)) {
           setSelectedEdgeId(null);
         }
-        invalidateBoard();
+        // Retained full refetch (151): undo/redo replaces the
+        // whole board server-side; the target snapshot may name
+        // cards the truncated cache never held.
+        invalidateBoard("undo-redo-replace");
         showNotice(direction === "undo" ? "已撤销" : "已重做");
       } catch (err) {
         applyingRef.current = null;
@@ -193,7 +196,7 @@ export function useHistory(props: {
         }
         bumpHistory();
         if (/其他设备/.test(message)) {
-          invalidateBoard();
+          invalidateBoard("undo-conflict-refresh");
           showNotice(message, { kind: "error" });
         } else {
           showNotice("撤销失败，请再试一次", { kind: "error" });

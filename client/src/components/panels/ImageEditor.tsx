@@ -6,6 +6,7 @@ import { fontPresetOf } from "../../lib/card-layers";
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
 import { CONTENT_BRAND } from "../../lib/tokens";
 import { type CanvasNode } from "../../lib/types";
+import { type PatchBoard } from "../../lib/board-patch";
 import { OverlayShapeSvg } from "../canvas/OverlaySvg";
 import { Button, DialogHeader, DialogPanel, DialogShell, SkeletonBlock, Input, Slider, IconButton, SwatchButton, ToggleChip } from "../ui";
 import { Crop, Eraser, Paintbrush, PenLine, Sparkles, Trash2, Type } from "lucide-react";
@@ -20,7 +21,8 @@ export interface ImageEditorProps {
   initialTab?: "crop" | "upscale" | "annotate" | "text" | "paint" | "inpaint";
   onClose: () => void;
   showNotice: (t: string) => void;
-  invalidate: () => void;
+  invalidate: (reason: string) => void;
+  patchBoard: PatchBoard;
   onSelectNode: (id: number) => void;
 }
 

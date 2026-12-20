@@ -20,6 +20,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { collectionCounts } from "../../lib/collections";
 import { type BatchDialogMode, type CanvasNode, type CanvasEdge } from "../../lib/types";
 import type { AutoBackupPrefs } from "../../lib/prefs";
+import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
 
 export const CanvasDialogs = memo(function CanvasDialogs(props: {
   activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
@@ -45,7 +46,9 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
   focusNode: (node: CanvasNode) => void;
   imageEditId: number | null;
   imageEditTab: "text" | "crop" | "upscale" | "annotate";
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
+  invalidateWorkspace: () => void;
+  patchBoard: PatchBoard;
   logClient: (action: string, detail: string) => void;
   markFreshNode: (id: number) => void;
   nodeById: Map<number, CanvasNode>;
@@ -99,7 +102,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
     activeBoard, activeBoardId, addNode, angleNodeId, refineNodeId, setRefineNodeId, autoBackup, batchDialog,
     batchUpdateNodes, boardOpenMs, centerWorld, copyNodePack, createAngleSlots, createSnapshot,
     dataPanel, deleteSnapshot, detectDuplicates, edges, exportBusy, exportZip,
-    focusNode, imageEditId, imageEditTab, invalidateBoard, logClient, markFreshNode,
+    focusNode, imageEditId, imageEditTab, invalidateBoard, invalidateWorkspace, patchBoard, logClient, markFreshNode,
     nodeById, nodes, offlineQueue, openImageEditor, openPngExport, pngExportId,
     pngExportMode, previewId, prototypeStartId, readOnly, replayQueue, restoreSnapshot,
     revealSpot, runMultiAngle, saveAutoBackup, selectedNodes, serverNodes, setAngleNodeId,
@@ -167,7 +170,8 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
             showNotice={showNotice}
             onCreated={(id, name, nodeCount) => {
               setShowStory(false);
-              invalidateBoard();
+              // New board (151): only the project list is stale.
+              invalidateWorkspace();
               setBoardId(id);
               setSelectedId(null);
               setSelectedEdgeId(null);
@@ -192,6 +196,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
                 onClose={() => setVariantNodeId(null)}
                 showNotice={showNotice}
                 invalidate={invalidateBoard}
+                patchBoard={patchBoard}
                 onPlaced={(id) => setSelectedId(id)}
               />
             );
@@ -203,10 +208,13 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
             nodes={selectedNodes}
             collections={collectionCounts(nodes).map((c) => c.name)}
             onClose={() => setBatchDialog(null)}
-            onExtended={(count) => {
-              invalidateBoard();
-              showNotice(`已延展出 ${count} 张平台尺寸副本，排在选区右侧`);
-              logClient("批量套版/尺寸延展", `${count} 张副本`);
+            onExtended={(created) => {
+              if (!patchBoard(
+                (old) => applyNodeEdgePatch(old, { nodes: created }),
+                1,
+              )) invalidateBoard("no-cache-fallback");
+              showNotice(`已延展出 ${created.length} 张平台尺寸副本，排在选区右侧`);
+              logClient("批量套版/尺寸延展", `${created.length} 张副本`);
             }}
             onApply={(updates) => {
               batchUpdateNodes.mutate({ updates });
@@ -241,6 +249,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
               onClose={() => setRefineNodeId(null)}
               showNotice={showNotice}
               invalidate={invalidateBoard}
+                patchBoard={patchBoard}
               onSelectNode={(id) => setSelectedId(id)}
               onRunViews={(keys) => void runMultiAngle(target, keys)}
             />
@@ -261,6 +270,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
                 onClose={() => setImageEditId(null)}
                 showNotice={showNotice}
                 invalidate={invalidateBoard}
+                patchBoard={patchBoard}
                 onSelectNode={(id) => setSelectedId(id)}
               />
             );
@@ -280,6 +290,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
                 onClose={() => setPngExportId(null)}
                 showNotice={showNotice}
                 invalidate={invalidateBoard}
+                patchBoard={patchBoard}
                 onSelectNode={(id) => setSelectedId(id)}
                 onLog={logClient}
               />
@@ -363,6 +374,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
             }}
             onClose={() => setShowTemplates(false)}
             invalidate={invalidateBoard}
+            patchBoard={patchBoard}
             showNotice={showNotice}
           />
         )}

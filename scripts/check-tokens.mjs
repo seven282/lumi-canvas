@@ -183,14 +183,19 @@ console.log(`令牌覆盖通过：tokens.css 定义 ${tokenCount} 个色值，�
 const readStyle = (name) => readFileSync(join(stylesDir, name), "utf8");
 const layerProblems = [];
 const indexCss = readStyle("index.css");
-const order = ["tokens.css", "base.css", "motion.css", "components.css", "chrome.css"];
+const order = [
+  "tokens.css", "base.css", "motion.css",
+  "components-utilities.css", "components-dialogs.css",
+  "components-controls.css", "components-chrome.css",
+  "components-forms.css", "chrome.css",
+];
 const positions = order.map((name) => indexCss.indexOf(`./${name}`));
 if (positions.some((pos) => pos < 0) || positions.some((pos, i) => i > 0 && pos < positions[i - 1])) {
-  layerProblems.push("index.css 导入顺序必须是 tokens -> base -> motion -> components -> chrome");
+  layerProblems.push("index.css 导入顺序必须是 tokens -> base -> motion -> components-* -> chrome");
 }
 const tokensCss = readStyle("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
 if (/(^|\n)\s*\.[a-zA-Z][\w-]*\s*[,{]/.test(tokensCss)) {
-  layerProblems.push("tokens.css 只能定义变量，不能写类选择器（组件样式去 components.css）");
+  layerProblems.push("tokens.css 只能定义变量，不能写类选择器（组件样式去 components-*.css）");
 }
 if (/@keyframes/.test(readStyle("base.css"))) {
   layerProblems.push("base.css 不能定义 @keyframes（动画去 motion.css）");

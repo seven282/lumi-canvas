@@ -9,6 +9,7 @@ import { measureTextHeight, textStyleOf } from "../lib/text-style";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode, type CanvasEdge } from "../lib/types";
+import { type PatchBoard } from "../lib/board-patch";
 
 export function useRightPanelRenderers(props: {
   activeBoardId: number | null;
@@ -17,14 +18,15 @@ export function useRightPanelRenderers(props: {
   edges: CanvasEdge[];
   exportVideoPack: (shot: CanvasNode) => Promise<void>;
   flushInspector: () => Promise<boolean>;
-  generateFromCard: UseMutationResult<{ node: CanvasNode; generationId: number; referenceUsed: boolean; }, Error, { sourceNodeId: number; instruction?: string | undefined; orientation?: "square" | "landscape" | "portrait" | undefined; reference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; styleReference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; styleRefWeight?: number | undefined; titleOverride?: string | undefined; seed?: string | undefined; }, void>;
+  generateFromCard: UseMutationResult<{ node: CanvasNode; generationId: number; referenceUsed: boolean; edge: CanvasEdge; }, Error, { sourceNodeId: number; instruction?: string | undefined; orientation?: "square" | "landscape" | "portrait" | undefined; reference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; styleReference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; styleRefWeight?: number | undefined; titleOverride?: string | undefined; seed?: string | undefined; }, void>;
   generatePresence: { mounted: boolean; leaving: boolean; };
   generatingId: number | null;
   inspectorFocus: { nodeId: number; section: "frames" | "anim"; nonce: number; } | null;
   inspectorNode: CanvasNode | null;
   inspectorPresence: { mounted: boolean; leaving: boolean; };
   inspectorWidth: number;
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
+  patchBoard: PatchBoard;
   lastSavedUpdatedAtRef: RefObject<Map<number, string>>;
   linkedAudioOf: (shotId: number) => CanvasNode[];
   linkedCharactersOf: (shotId: number) => CanvasNode[];
@@ -56,7 +58,7 @@ export function useRightPanelRenderers(props: {
   const {
     activeBoardId, aiPresence, createAngleSlots, edges, exportVideoPack, flushInspector,
     generateFromCard, generatePresence, generatingId, inspectorFocus, inspectorNode, inspectorPresence,
-    inspectorWidth, invalidateBoard, lastSavedUpdatedAtRef, linkedAudioOf, linkedCharactersOf, linkedPromptsOf,
+    inspectorWidth, invalidateBoard, patchBoard, lastSavedUpdatedAtRef, linkedAudioOf, linkedCharactersOf, linkedPromptsOf,
     nodes, pickLottieFor, readOnly, registerInspectorFlush, selected, selectedIds,
     selectedImageRefs, setInspectorWidth, setOpenPanel, setSelectedId, setShowAiChat, setUiEditorId,
     setVariantInstruction, setVariantNodeId, showNotice, toggleShotLink, updateNode, runPromptAb,
@@ -114,7 +116,6 @@ export function useRightPanelRenderers(props: {
                 : {}),
             });
           }}
-          invalidate={invalidateBoard}
           showNotice={showNotice}
           onSelectNode={(id) => setSelectedId(id)}
           allNodes={nodes}
@@ -139,6 +140,7 @@ export function useRightPanelRenderers(props: {
         onClose={() => setOpenPanel(null)}
         flushBefore={flushInspector}
         invalidate={invalidateBoard}
+        patchBoard={patchBoard}
         showNotice={showNotice}
         referenceNode={referenceNodeFor(node, nodes, edges)}
         styleCandidates={nodes.filter((n) => n.id !== node.id && n.kind !== "audio" && (n.imageUrl || n.thumbUrl))}
@@ -184,6 +186,7 @@ export function useRightPanelRenderers(props: {
       onClose={() => setShowAiChat(false)}
       flushBefore={flushInspector}
       invalidate={invalidateBoard}
+      patchBoard={patchBoard}
       showNotice={showNotice}
       onSelectNode={(id) => setSelectedId(id)}
     />

@@ -99,3 +99,110 @@ export function patchWorkspaceBoard(
     ),
   };
 }
+
+/** One structural board change described by what the server
+ *  already returned (review 151): upsert these nodes/edges,
+ *  remove those ids. Null = no cache to patch. */
+export function applyNodeEdgePatch(
+  old: BoardData | undefined,
+  change: {
+    nodes?: CanvasNode[];
+    edges?: CanvasEdge[];
+    removeNodeIds?: number[];
+    removeEdgeIds?: number[];
+    nodePatches?: Map<number, Partial<CanvasNode>>;
+  },
+): BoardData | null {
+  if (!old) return null;
+  let next: BoardData = old;
+  if (change.removeNodeIds?.length) {
+    next = removeBoardNodes(next, change.removeNodeIds) ?? next;
+  }
+  if (change.removeEdgeIds?.length) {
+    next = removeBoardEdges(next, change.removeEdgeIds) ?? next;
+  }
+  if (change.nodes?.length) {
+    next = upsertBoardNodes(next, change.nodes) ?? next;
+  }
+  if (change.edges?.length) {
+    next = upsertBoardEdges(next, change.edges) ?? next;
+  }
+  if (change.nodePatches?.size) {
+    next = patchBoardData(next, change.nodePatches) ?? next;
+  }
+  return next;
+}
+
+export type BoardPatchFn = (
+  old: BoardData | undefined,
+) => BoardData | null;
+
+/** The one local-patch channel every mutation flow uses instead
+ *  of invalidateBoard (review 151). revDelta mirrors how many
+ *  server mutations in the flow bumped boards.rev (each content
+ *  write bumps exactly once), so the cached rev stays exact for
+ *  the undo/restore CAS. Returns false when there is no cached
+ *  board — the caller then falls back to a full refetch. */
+export type PatchBoard = (fn: BoardPatchFn, revDelta?: number) => boolean;
+
+/** Structural subset of the query client the patcher needs, so
+ *  behaviour tests can drive it with a fake and prove no
+ *  getBoard/getWorkspace refetch is triggered. */
+export interface BoardCacheClient {
+  setQueryData<T>(
+    queryKey: unknown[],
+    updater: (old: T | undefined) => T | undefined,
+  ): unknown;
+  invalidateQueries(options: { queryKey: unknown[] }): Promise<unknown>;
+}
+
+/** Patch the cached board + workspace counts in place. Totals
+ *  move by the node/edge delta (exact even on a truncated
+ *  board); the workspace list is patched, never refetched,
+ *  unless it has no cache entry for this board at all. */
+export function applyBoardCachePatch(
+  client: BoardCacheClient,
+  boardId: number | null,
+  fn: BoardPatchFn,
+  revDelta = 0,
+): boolean {
+  if (boardId == null) return false;
+  let patched: BoardData | null = null;
+  client.setQueryData<BoardData>(["board", boardId], (old) => {
+    const next = fn(old);
+    if (!old || !next) return old;
+    patched = {
+      ...next,
+      rev: next.rev + revDelta,
+      totalNodes: Math.max(
+        next.nodes.length,
+        old.totalNodes + (next.nodes.length - old.nodes.length),
+      ),
+      totalEdges: Math.max(
+        next.edges.length,
+        old.totalEdges + (next.edges.length - old.edges.length),
+      ),
+    };
+    return patched;
+  });
+  if (!patched) return false;
+  const done: BoardData = patched;
+  let workspacePatched = false;
+  client.setQueryData<{ boards: Board[]; total: number }>(
+    ["workspace"],
+    (old) => {
+      const next = patchWorkspaceBoard(
+        old,
+        boardId,
+        done.totalNodes,
+        done.rev,
+      );
+      if (next) workspacePatched = true;
+      return next ?? old;
+    },
+  );
+  if (!workspacePatched) {
+    void client.invalidateQueries({ queryKey: ["workspace"] });
+  }
+  return true;
+}

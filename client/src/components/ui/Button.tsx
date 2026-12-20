@@ -1,5 +1,5 @@
 // Unified buttons — the only place button chrome is defined.
-// Variants map to the .ui-* specs in styles/components.css;
+// Variants map to the .ui-* specs in styles/components-*.css;
 // callers pass layout classes only (margin / flex / position),
 // never a re-invented button style. The family covers every
 // button shape in the app (v1.6.25, component-engineering

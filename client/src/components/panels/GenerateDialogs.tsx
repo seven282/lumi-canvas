@@ -6,6 +6,7 @@ import { ANGLE_DEFS } from "../../lib/core";
 import { VIEW_PRESETS } from "../../lib/image-refine";
 import { parseAnnotations, referencePayloadFor } from "../../lib/image-tools";
 import { type CanvasNode } from "../../lib/types";
+import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
 import { Button, DialogHeader, DialogPanel, DialogShell, Input, Spinner, TileButton, ToggleChip } from "../ui";
 import { Check, LayoutGrid, Loader2, Play, RefreshCw, Square } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
@@ -89,7 +90,8 @@ export function VariantPicker(props: {
   locked: boolean;
   onClose: () => void;
   showNotice: (t: string) => void;
-  invalidate: () => void;
+  invalidate: (reason: string) => void;
+  patchBoard: PatchBoard;
   onPlaced: (id: number) => void;
 }) {
   const { node } = props;
@@ -153,7 +155,8 @@ export function VariantPicker(props: {
       if (await runOne(i)) ok += 1;
     }
     setRunning(false);
-    props.invalidate();
+    // Candidates live in generation history only (151): the
+    // board did not change, so nothing refetches.
     props.showNotice(
       cancelRef.current
         ? `已取消，生成了 ${ok} 版候选`
@@ -166,11 +169,17 @@ export function VariantPicker(props: {
     if (!slot?.generationId || slot.placed) return;
     const col = gridIndex % 3;
     const row = Math.floor(gridIndex / 3);
-    const { node: placed } = await api.placeGeneration({
+    const { node: placed, edge } = await api.placeGeneration({
       generationId: slot.generationId,
       x: Math.round(node.x + node.w + 64 + col * 300),
       y: Math.round(node.y + row * 370),
     });
+    if (!props.patchBoard(
+      (old) => applyNodeEdgePatch(old, {
+        nodes: [placed], edges: edge ? [edge] : [],
+      }),
+      1,
+    )) props.invalidate("no-cache-fallback");
     setSlots((prev) =>
       prev.map((s, i) => (i === index ? { ...s, placed: true } : s)),
     );
@@ -183,7 +192,6 @@ export function VariantPicker(props: {
     try {
       const placedCount = slots.filter((s) => s.placed).length;
       const placed = await placeSlot(selected, placedCount);
-      props.invalidate();
       if (placed) {
         props.onPlaced(placed.id);
         props.showNotice("选中的版本已放回画布");
@@ -209,7 +217,6 @@ export function VariantPicker(props: {
           if (placed) lastId = placed.id;
         }
       }
-      props.invalidate();
       if (lastId != null) props.onPlaced(lastId);
       props.showNotice("候选版本已全部排到画布上，慢慢挑");
       props.onClose();
@@ -226,11 +233,20 @@ export function VariantPicker(props: {
     if (!slot?.generationId) return;
     setBusyAction(true);
     try {
-      await api.applyGeneration({
+      const applied = await api.applyGeneration({
         generationId: slot.generationId,
         nodeId: node.id,
       });
-      props.invalidate();
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodePatches: new Map([[node.id, {
+            imageUrl: applied.imageUrl, thumbUrl: null,
+            imageBlobKey: applied.imageBlobKey, thumbBlobKey: null,
+            updatedAt: applied.updatedAt,
+          }]]),
+        }),
+        1,
+      )) props.invalidate("no-cache-fallback");
       props.showNotice("已设为这张卡的参考图");
       props.onClose();
     } catch {

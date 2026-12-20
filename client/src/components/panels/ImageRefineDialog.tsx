@@ -4,29 +4,18 @@
 // expression sheet / storyboard into cards), 三视图预设 (one-click
 // presets over the existing multi-angle generation), 拆图层
 // (subject/background layers via the existing cutout engine).
-// Entry: selected card top bar → 更多 → 图片精修. Results land as
-// new cards beside the source and connect back; the source card
-// is never overwritten except an explicit 写回提示词.
+// Entry: card top bar → 更多 → 图片精修. Results land as new
+// cards beside the source; source overwritten only on 写回提示词.
 import { api } from "../../api";
 import { copyText as copyTextCompat } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/cutout";
-import {
-GRID_PRESETS,
-VIEW_PRESETS,
-cleanReversePrompt,
-gridTiles,
-splitLayerPixels,
-tileCardPositions,
-type ReversePromptResult,
-} from "../../lib/image-refine";
-import {
-canvasToUpload,
-computeCutout,
-loadImageElement,
-referencePayloadFor,
-} from "../../lib/image-tools";
+import { GRID_PRESETS, VIEW_PRESETS, cleanReversePrompt, gridTiles,
+  splitLayerPixels, tileCardPositions, type ReversePromptResult } from "../../lib/image-refine";
+import { canvasToUpload, computeCutout, loadImageElement,
+  referencePayloadFor } from "../../lib/image-tools";
 import { isLocked } from "../../lib/node-utils";
 import { type CanvasNode } from "../../lib/types";
+import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
 import { Button, DialogHeader, DialogPanel, DialogShell, Segmented, Spinner, Textarea, RowButton, ToggleChip } from "../ui";
 import { Copy, Grid2x2, Layers, Rotate3d, ScanSearch, Wand2 } from "lucide-react";
 import { useState } from "react";
@@ -56,7 +45,8 @@ export function ImageRefineDialog(props: {
   node: CanvasNode;
   onClose: () => void;
   showNotice: (t: string) => void;
-  invalidate: () => void;
+  invalidate: (reason: string) => void;
+  patchBoard: PatchBoard;
   onSelectNode: (id: number) => void;
   onRunViews: (angleKeys: string[]) => void;
 }) {
@@ -88,15 +78,32 @@ export function ImageRefineDialog(props: {
       color: "violet",
       data,
     });
+    let uploaded: Awaited<ReturnType<typeof api.uploadImage>> | null = null;
     if (canvas) {
-      await api.uploadImage({ nodeId: created.id, ...(await canvasToUpload(canvas)) });
+      uploaded = await api.uploadImage({ nodeId: created.id, ...(await canvasToUpload(canvas)) });
     }
     // Link failure is partial success: callers say so in their
     // closing notice instead of implying the card is wired in.
-    const linked = await api
+    const link = await api
       .createEdge({ boardId: node.boardId, fromId: node.id, toId: created.id, label: edgeLabel })
-      .then(() => true, () => false);
-    return { id: created.id, linked };
+      .catch(() => null);
+    // Land the card locally (151); callers no longer refetch.
+    if (!props.patchBoard(
+      (old) => applyNodeEdgePatch(old, {
+        nodes: [created],
+        edges: link ? [link.edge] : [],
+        nodePatches: uploaded
+          ? new Map([[created.id, {
+              imageUrl: uploaded.imageUrl, thumbUrl: uploaded.thumbUrl,
+              imageBlobKey: uploaded.imageBlobKey,
+              thumbBlobKey: uploaded.thumbBlobKey,
+              updatedAt: uploaded.updatedAt,
+            }]])
+          : undefined,
+      }),
+      1 + (uploaded ? 1 : 0) + (link?.created ? 1 : 0),
+    )) props.invalidate("no-cache-fallback");
+    return { id: created.id, linked: link != null };
   };
 
   const runReverse = async () => {
@@ -133,7 +140,6 @@ export function ImageRefineDialog(props: {
         null,
         "反推自",
       );
-      props.invalidate();
       props.onSelectNode(id);
       props.showNotice(linked ? "已存为提示词卡" : "已存为提示词卡，但连线没连上，可手动连");
       props.onClose();
@@ -148,11 +154,14 @@ export function ImageRefineDialog(props: {
     if (!result || busy || locked) return;
     setBusy("write-back");
     try {
-      await api.updateNode({
-        id: node.id,
-        data: { ...node.data, prompt: result.promptEn, negative: result.negative },
-      });
-      props.invalidate();
+      const data = { ...node.data, prompt: result.promptEn, negative: result.negative };
+      const { updatedAt } = await api.updateNode({ id: node.id, data });
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodePatches: new Map([[node.id, { data, updatedAt }]]),
+        }),
+        1,
+      )) props.invalidate("no-cache-fallback");
       props.showNotice("已写回本卡");
       props.onClose();
     } catch (e) {
@@ -194,7 +203,6 @@ export function ImageRefineDialog(props: {
         done += 1;
         setBusy(`grid-${done}/${tiles.length}`);
       }
-      props.invalidate();
       if (firstId != null) props.onSelectNode(firstId);
       props.showNotice(
         linkFailed > 0
@@ -203,7 +211,7 @@ export function ImageRefineDialog(props: {
       );
       props.onClose();
     } catch (e) {
-      props.invalidate();
+      // Tiles that landed already patched themselves in (151).
       props.showNotice(
         done > 0
           ? `宫格切分中途失败，已落 ${done} 张卡；${e instanceof Error ? e.message : "请再试一次"}`
@@ -251,7 +259,6 @@ export function ImageRefineDialog(props: {
         toCanvas(subject),
         "拆图层自",
       );
-      props.invalidate();
       props.onSelectNode(subjectCard.id);
       const linkNote = bg.linked && subjectCard.linked ? "" : "，但连线没连上，可手动连";
       props.showNotice(

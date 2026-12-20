@@ -1,11 +1,11 @@
-/* Styles entry — layered, in cascade order: tokens -> base ->
-   motion -> components -> chrome -> glass (downgrade, wins last).
-   One layer per file under styles/; see docs/COMPONENTS.md. */
+/* Styles entry, cascade order (components-* = review 163 domain split, original rule order; glass wins last). */
 @import "tailwindcss";
 @import "tailwindcss-safe-area";
 @import "./tokens.css";
 @import "./base.css";
 @import "./motion.css";
-@import "./components.css";
+@import "./components-utilities.css"; @import "./components-dialogs.css";
+@import "./components-controls.css"; @import "./components-chrome.css";
+@import "./components-forms.css";
 @import "./chrome.css";
 @import "./glass.css";

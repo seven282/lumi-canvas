@@ -79,7 +79,7 @@
 // measured 1,614,658B, over by 658B, so JS budget 1.614MB ->
 // 1.616MB and total 1.706MB -> 1.708MB; CSS held.
 // v1.6.25: last 259 native buttons moved to the ui button
-// family; specs moved from JS class strings into components.css,
+// family; specs moved from JS class strings into components-*.css,
 // measured JS 1,570,394B (-44KB) / CSS 95,096B (+3.1KB over),
 // total down ~41KB, so CSS budget 92KB -> 96KB; JS/total held.
 // v1.6.29: UI token unification moved colour/type/radius/shadow

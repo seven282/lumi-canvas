@@ -6,7 +6,7 @@ import { animSettingsOf, STICKER_SETTINGS, animPresetOf } from "../lib/animation
 import { type ExportScope } from "../lib/app-shared";
 import { renderCanvasPng } from "../lib/canvas-png";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
-import { sanitizeFileBase, clamp } from "../lib/primitives";
+import { sanitizeFileBase } from "../lib/primitives";
 import type { ZipEntry } from "../lib/zip";
 import { makeZipBlobAsync, type ZipPartEntry } from "../lib/zip-async"; import { hasCardImage } from "../lib/card-layers";
 import { CUTOUT_DEFAULTS } from "../lib/cutout";
@@ -15,17 +15,17 @@ import { imageExt } from "../lib/image-canvas";
 import { loadImageElement, computeCutout, cutoutToCanvas, cutoutBBox, cropCanvas, canvasToPngBlob } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { exportVideoPackFile } from "../lib/video-pack";
+import { type PatchBoard } from "../lib/board-patch";
 import { editShotsOf } from "../lib/prompt-pack";
 import { exportFileName, saveNoticeText, requestSaveTarget, exportStamp, saveBlob, type SaveTarget } from "../lib/save-file";
-import { type CanvasEdge, type CanvasNode, type Kind } from "../lib/types";
+import { type CanvasEdge, type CanvasNode } from "../lib/types";
 import type { AutoBackupPrefs } from "../lib/prefs";
 import { shotTimeRanges, buildSrt, buildEditList, buildQcReport } from "../lib/video";
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { useExportDocs } from "./useExportDocs";
 import { useExportCode } from "./useExportCode";
 import { useAutoBackup } from "./useAutoBackup";
-// Import caps mirror the server (MAX_BOARD_NODES/EDGES in shared-blobs.ts).
-const IMPORT_MAX_NODES = 5000, IMPORT_MAX_EDGES = 10000, IMPORT_MAX_BYTES = 20 * 1024 * 1024;
+import { useImportFile } from "./useImportFile";
 
 export interface ExportsProps {
   activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
@@ -33,7 +33,9 @@ export interface ExportsProps {
   autoBackup: AutoBackupPrefs;
   edges: CanvasEdge[];
   exportBusy: string | null;
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
+  invalidateWorkspace: () => void;
+  patchBoard: PatchBoard;
   logClient: (action: string, detail: string) => void;
   nodeById: Map<number, CanvasNode>;
   nodes: CanvasNode[];
@@ -51,9 +53,8 @@ export interface ExportsProps {
 
 export function useExports(props: ExportsProps) {
   const {
-    activeBoard, activeBoardId, autoBackup, edges, exportBusy, invalidateBoard, logClient, nodes,
-    readOnly, saveAutoBackup, serverNodes, setBoardId, setConnectFromId, setExportBusy,
-    setSelectedEdgeId, setSelectedId, showNotice,
+    activeBoard, activeBoardId, autoBackup, edges, exportBusy, invalidateBoard, patchBoard, logClient, nodes,
+    readOnly, saveAutoBackup, serverNodes, setExportBusy, showNotice,
   } = props;
   const docs = useExportDocs(props);
   const { linkedCharactersOf, linkedPromptsOf } = docs;
@@ -322,113 +323,7 @@ export function useExports(props: ExportsProps) {
     serverNodes, showNotice,
   });
 
-  const onImportFile = useCallback(
-    async (file: File) => {
-      if (exportBusy) return;
-      setExportBusy("import");
-      try {
-        if (file.size > IMPORT_MAX_BYTES) {
-          throw new Error(`项目 JSON 太大（${(file.size / 1048576).toFixed(1)}MB），上限 20MB，已拒绝导入`);
-        }
-        const parsed: unknown = JSON.parse(await file.text());
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-          throw new Error("这个文件不是导出的项目 JSON");
-        }
-        const root = parsed as Record<string, unknown>;
-        if (root.format !== "infinite-canvas-project" || !Array.isArray(root.nodes)) {
-          throw new Error("这个文件不是导出的项目 JSON");
-        }
-        const kinds: Kind[] = ["text", "character", "image", "prompt", "shot", "note", "ipadapter",
-          "instantid", "frame", "comment", "shape", "audio", "subject", "ui", "lottie"];
-        const str = (v: unknown, max: number) =>
-          typeof v === "string" ? v.slice(0, max) : "";
-        const num = (v: unknown, fallback: number) =>
-          typeof v === "number" && Number.isFinite(v) ? v : fallback;
-        const rawEdges = Array.isArray(root.edges) ? root.edges : [];
-        // Over-limit imports are refused outright (never silently
-        // truncated): say exactly how much would have been dropped.
-        if (root.nodes.length > IMPORT_MAX_NODES || rawEdges.length > IMPORT_MAX_EDGES) {
-          throw new Error(
-            `项目超出导入上限：${root.nodes.length} 张卡（上限 ${IMPORT_MAX_NODES}，多 ${Math.max(0, root.nodes.length - IMPORT_MAX_NODES)} 张）、` +
-            `${rawEdges.length} 条连线（上限 ${IMPORT_MAX_EDGES}，多 ${Math.max(0, rawEdges.length - IMPORT_MAX_EDGES)} 条），已拒绝导入，未丢弃任何数据`,
-          );
-        }
-        const importNodes = (root.nodes as unknown[])
-          .flatMap((raw) => {
-            if (!raw || typeof raw !== "object") return [];
-            const n = raw as Record<string, unknown>;
-            const kind = kinds.find((k) => k === n.kind);
-            if (!kind || typeof n.id !== "number") return [];
-            const data: Record<string, string> = {};
-            if (n.data && typeof n.data === "object" && !Array.isArray(n.data)) {
-              for (const [k, v] of Object.entries(
-                n.data as Record<string, unknown>,
-              )) {
-                if (typeof v === "string") data[k] = v.slice(0, k === "uiDesign" ? 120000 : 4000);
-              }
-            }
-            return [
-              {
-                id: Math.trunc(n.id),
-                kind,
-                title: str(n.title, 80),
-                x: num(n.x, 0),
-                y: num(n.y, 0),
-                w: clamp(num(n.w, 272), 40, 3000),
-                h: clamp(num(n.h, 320), 24, 3000),
-                z: Math.trunc(num(n.z, 1)),
-                color: str(n.color, 20) || "orange",
-                data,
-              },
-            ];
-          });
-        if (importNodes.length === 0) {
-          throw new Error("这个项目 JSON 里没有可导入的卡片");
-        }
-        const importEdges = rawEdges
-          .flatMap((raw) => {
-            if (!raw || typeof raw !== "object") return [];
-            const e = raw as Record<string, unknown>;
-            if (typeof e.fromId !== "number" || typeof e.toId !== "number") {
-              return [];
-            }
-            return [
-              {
-                fromId: Math.trunc(e.fromId),
-                toId: Math.trunc(e.toId),
-                label: str(e.label, 60),
-              },
-            ];
-          });
-        const boardName =
-          root.board && typeof root.board === "object"
-            ? str((root.board as Record<string, unknown>).name, 60)
-            : "";
-        const name = boardName || file.name.replace(/\.json$/i, "").slice(0, 60) || "导入的项目";
-        const { id, nodeCount, droppedEdges } = await api.importBoard({
-          name,
-          nodes: importNodes,
-          edges: importEdges,
-        });
-        setBoardId(id);
-        setSelectedId(null);
-        setSelectedEdgeId(null);
-        setConnectFromId(null);
-        invalidateBoard();
-        showNotice(
-          `已导入项目「${name}」（${nodeCount} 张卡），图片请按资产包 images 文件夹重新上传` +
-            (droppedEdges > 0 ? `；${droppedEdges} 条无效连线已跳过` : ""),
-        );
-      } catch (e) {
-        showNotice(
-          e instanceof Error ? e.message : "导入失败，请确认是导出的项目 JSON",
-        );
-      } finally {
-        setExportBusy(null);
-      }
-    },
-    [exportBusy, invalidateBoard, showNotice],
-  );
+  const onImportFile = useImportFile(props);
 
   // Batch transparent PNG export: fine-cutout every selected
   // card image, pack one trimmed PNG per card into a ZIP.
@@ -580,9 +475,9 @@ export function useExports(props: ExportsProps) {
 
   const exportVideoPack = useCallback(
     (shot: CanvasNode) => exportVideoPackFile({
-      shot, nodes, edges, exportBusy, invalidateBoard, logClient, showNotice,
+      shot, nodes, edges, exportBusy, invalidateBoard, patchBoard, logClient, showNotice,
     }),
-    [nodes, edges, exportBusy, invalidateBoard, logClient, showNotice],
+    [nodes, edges, exportBusy, invalidateBoard, patchBoard, logClient, showNotice],
   );
 
 

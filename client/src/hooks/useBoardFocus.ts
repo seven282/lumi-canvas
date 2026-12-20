@@ -10,6 +10,8 @@ import { KIND_META } from "../lib/kind-meta";
 import { isHidden } from "../lib/node-utils";
 import { type CanvasNode, type DuplicateGroup } from "../lib/types";
 import { duplicateGroupInfo } from "../lib/asset-compare";
+import { applyNodeEdgePatch } from "../lib/board-patch";
+import { type CanvasEdge } from "../lib/types";
 import { DUPLICATE_NEAR_DISTANCE } from "../lib/constants";
 import { useCallback, useEffect } from "react";
 import type { BoardActionsProps } from "./useBoardActions";
@@ -19,7 +21,7 @@ import type { useBoardLayout } from "./useBoardLayout";
 export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType<typeof useBoardMutations>; fitAll: ReturnType<typeof useBoardLayout>["fitAll"] }) {
   const {
     activeBoardId, animateViewport, boardQuery, canvasRef, cardSearchNav, duplicateMerging, edges,
-    fittedBoardsRef, invalidateBoard, nodeById, nodes, pendingFocusRef, selectedId, setBoardId,
+    fittedBoardsRef, invalidateBoard, patchBoard, nodeById, nodes, pendingFocusRef, selectedId, setBoardId,
     setCardSearchNav, setConnectFromId, setDuplicateBusy, setDuplicateGroups, setDuplicateMerging,
     setHighlightId, setRecentCards, setSelectedEdgeId, setSelectedId, setShowAssets, setShowSearch,
     setShowTopMore, setStaggerBoardId, showNotice, viewport,
@@ -145,7 +147,11 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
       setDuplicateMerging(true);
       try {
         const merged = mergeDuplicateData(keeper.data, extras.map((n) => n.data));
-        await api.updateNode({ id: keeper.id, data: merged });
+        const { updatedAt: keeperUpdatedAt } = await api.updateNode({ id: keeper.id, data: merged });
+        // Local patch bookkeeping (151): rewired edges in,
+        // incident edges + extra cards out, keeper data merged.
+        const rewired: CanvasEdge[] = [];
+        let revDelta = 1;
         const extraIds = new Set(extras.map((n) => n.id));
         const existing = new Set(
           edges
@@ -158,25 +164,41 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
           const toId = extraIds.has(e.toId) ? keeper.id : e.toId;
           if (fromId !== toId && !existing.has(`${fromId}->${toId}`)) {
             existing.add(`${fromId}->${toId}`);
-            await api.createEdge({ boardId: activeBoardId, fromId, toId, label: e.label ?? "" });
+            const { edge, created } = await api.createEdge({ boardId: activeBoardId, fromId, toId, label: e.label ?? "" });
+            rewired.push(edge);
+            if (created) revDelta += 1;
           }
           await api.deleteEdge({ id: e.id });
+          revDelta += 1;
         }
         await api.deleteNodes({ ids: extras.map((n) => n.id), boardId: activeBoardId });
+        revDelta += 1;
         setDuplicateGroups((prev) =>
           prev ? prev.filter((g) => g.nodes !== group) : prev,
         );
-        invalidateBoard();
+        const patched = patchBoard(
+          (old) => applyNodeEdgePatch(old, {
+            removeNodeIds: extras.map((n) => n.id),
+            edges: rewired,
+            nodePatches: new Map([[keeper.id, {
+              data: merged, updatedAt: keeperUpdatedAt,
+            }]]),
+          }),
+          revDelta,
+        );
+        if (!patched) invalidateBoard("no-cache-fallback");
         logClient("合并重复图片", `保留「${keeper.title || "未命名"}」，合并 ${extras.length} 张`);
         showNotice(`已合并到「${keeper.title || "未命名"}」：标签、字段和连线都保留，多余 ${extras.length} 张进了回收站`);
       } catch {
         showNotice("合并失败，卡片还在，请再试一次", { kind: "error" });
-        invalidateBoard();
+        // Retained full refetch (151): a mid-merge failure may
+        // have landed some steps; only the server knows which.
+        invalidateBoard("merge-partial-failure");
       } finally {
         setDuplicateMerging(false);
       }
     },
-    [activeBoardId, duplicateMerging, edges, invalidateBoard, logClient, showNotice],
+    [activeBoardId, duplicateMerging, edges, invalidateBoard, patchBoard, logClient, showNotice],
   );
 
   const focusNode = useCallback(

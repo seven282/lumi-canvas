@@ -6,7 +6,7 @@ import { and, eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampData, clampTitle, parseData } from "../core";
-import { assertBoardCapacity, getNodeRow, nextEdgeId, nextNodeId } from "../shared";
+import { assertBoardCapacity, getNodeRow, nextEdgeId, nextNodeId, nodesToOut, type NodeRow } from "../shared";
 
 /** 主体资产包 (v1.4.4): aux blob keys JSON in data.auxImages. */
 export const SUBJECT_AUX_MAX = 3;
@@ -34,7 +34,9 @@ export function parseRefIdList(raw: string | undefined): number[] {
 
 /** Land a subject's auxiliary pictures beside it, wired + refIds
  *  hung back on the subject card. Shared by bundle apply and
- *  cross-project library insert. Returns how many landed. */
+ *  cross-project library insert. Returns the landed aux cards +
+ *  edges so callers can hand them to the client's local cache
+ *  patch instead of forcing a whole-board refetch (151). */
 export async function placeAuxCards(
   ctx: Ctx,
   input: {
@@ -47,11 +49,15 @@ export async function placeAuxCards(
      *  the update below only when the subject already exists. */
     subjectInsert?: BatchItem<"sqlite">;
   },
-): Promise<number> {
+): Promise<{
+  count: number;
+  auxNodes: Awaited<ReturnType<typeof nodesToOut>>;
+  edges: { id: number; fromId: number; toId: number; label: string }[];
+}> {
   const db = ctx.db<typeof schema>();
   if (input.auxImages.length === 0) {
     if (input.subjectInsert) await db.batch([input.subjectInsert]);
-    return 0;
+    return { count: 0, auxNodes: [], edges: [] };
   }
   if (!input.subjectInsert) {
     await assertBoardCapacity(ctx, input.boardId, input.auxImages.length, input.auxImages.length);
@@ -69,26 +75,31 @@ export async function placeAuxCards(
     input.subjectInsert ? input.subjectId + 1 : 0);
   let edgeId = await nextEdgeId(ctx);
   const placed: number[] = [];
+  const placedRows: NodeRow[] = [];
+  const placedEdges: { id: number; fromId: number; toId: number; label: string }[] = [];
+  const now = new Date();
   const statements: BatchItem<"sqlite">[] = [
     ...(input.subjectInsert ? [input.subjectInsert] : []),
   ];
   for (const [i, aux] of input.auxImages.entries()) {
     const auxId = nodeId++;
     placed.push(auxId);
+    const row: NodeRow = {
+      id: auxId,
+      boardId: input.boardId, kind: "image",
+      title: clampTitle(aux.title || `${input.subjectTitle || "主体"} · 辅助参考`),
+      x: clampCoord(Math.round(input.x + input.subjectW + 48)), y: clampCoord(Math.round(input.y + i * 348)),
+      w: 264, h: 330, z: input.zBase + i, color: "violet",
+      data: JSON.stringify(clampData({ caption: `「${input.subjectTitle || "主体"}」辅助参考图` })),
+      imageBlobKey: aux.imageBlobKey, thumbBlobKey: aux.thumbBlobKey,
+      createdAt: now, updatedAt: now,
+    };
+    placedRows.push(row);
+    const edge = { id: edgeId++, fromId: input.subjectId, toId: auxId, label: "辅助参考" };
+    placedEdges.push(edge);
     statements.push(
-      db.insert(schema.nodes).values({
-        id: auxId,
-        boardId: input.boardId, kind: "image",
-        title: clampTitle(aux.title || `${input.subjectTitle || "主体"} · 辅助参考`),
-        x: clampCoord(Math.round(input.x + input.subjectW + 48)), y: clampCoord(Math.round(input.y + i * 348)),
-        w: 264, h: 330, z: input.zBase + i, color: "violet",
-        data: JSON.stringify(clampData({ caption: `「${input.subjectTitle || "主体"}」辅助参考图` })),
-        imageBlobKey: aux.imageBlobKey, thumbBlobKey: aux.thumbBlobKey,
-      }),
-      db.insert(schema.edges).values({
-        id: edgeId++,
-        boardId: input.boardId, fromId: input.subjectId, toId: auxId, label: "辅助参考",
-      }),
+      db.insert(schema.nodes).values(row),
+      db.insert(schema.edges).values({ ...edge, boardId: input.boardId }),
     );
   }
   // Merge only refIds into the live data with a REAL CAS
@@ -115,5 +126,9 @@ export async function placeAuxCards(
   if (Array.isArray(hit) && hit.length === 0) {
     throw new Error("主体卡刚在其他设备修改，辅助图未挂上。刷新画布看最新版再操作。");
   }
-  return placed.length;
+  return {
+    count: placed.length,
+    auxNodes: await nodesToOut(ctx, placedRows),
+    edges: placedEdges,
+  };
 }

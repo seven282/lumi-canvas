@@ -8,6 +8,7 @@ import { preloadDecoded } from "../lib/image-cache";
 import { edgeDisplayLabel, isHidden } from "../lib/node-utils";
 import { routeEdge } from "../lib/edge-routing";
 import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../lib/types";
+import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import { useCallback, useEffect, useMemo, useRef, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useCanvasDerived(props: {
@@ -17,7 +18,8 @@ export function useCanvasDerived(props: {
   draggingId: number | null;
   edges: CanvasEdge[];
   highlightId: number | null;
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
+  patchBoard: PatchBoard;
   markFreshNode: (id: number) => void;
   nodeById: Map<number, CanvasNode>;
   nodes: CanvasNode[];
@@ -38,7 +40,7 @@ export function useCanvasDerived(props: {
 }) {
   const {
     activeBoardId, canvasSize, connectFromId, draggingId, edges, highlightId,
-    invalidateBoard, markFreshNode, nodeById, nodes, opening, perfHintBoardRef,
+    invalidateBoard, patchBoard, markFreshNode, nodeById, nodes, opening, perfHintBoardRef,
     pointerWorld, readOnly, selectedEdgeId, selectedIds, setEdgeInsertId, setEdgeLabelDraft,
     setSelectedEdgeId, setSelectedId, showNotice, smoothMode, toggleSmoothMode, viewport,
   } = props;
@@ -259,7 +261,7 @@ export function useCanvasDerived(props: {
     try {
       // One atomic server action (v1.5.5): create + delete old edge
       // + two new edges land together, never a dangling half-insert.
-      const { node: created } = await api.insertNodeOnEdge({
+      const { node: created, removedEdgeId, edges: newEdges } = await api.insertNodeOnEdge({
         boardId: activeBoardId,
         edgeId: edge.id,
         kind,
@@ -274,11 +276,19 @@ export function useCanvasDerived(props: {
       setSelectedId(created.id);
       setSelectedEdgeId(null);
       markFreshNode(created.id);
-      invalidateBoard();
+      if (!patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodes: [created], edges: newEdges, removeEdgeIds: [removedEdgeId],
+        }),
+        1,
+      )) invalidateBoard("no-cache-fallback");
       showNotice(`已在连线中间插入${meta.label}卡`);
     } catch {
       showNotice("插入失败，请再试一次", { kind: "error" });
-      invalidateBoard();
+      // Retained full refetch (151): the atomic insert either
+      // landed whole or not at all, but a lost response cannot
+      // tell which — reconcile from the server.
+      invalidateBoard("insert-on-edge-reconcile");
     }
   };
 

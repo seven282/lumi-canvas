@@ -94,7 +94,7 @@ describe("圆角令牌统一", () => {
     const dialog = read("client/src/components/ui/Dialog.tsx");
     expect(dialog).toContain("r-xl");
     expect(dialog).not.toContain("rounded-[24px]");
-    expect(read("client/src/styles/components.css")).toContain(
+    expect((["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"))).toContain(
       "@utility r-xl { border-radius: var(--radius-xl); }",
     );
   });

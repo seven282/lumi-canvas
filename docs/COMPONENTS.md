@@ -99,7 +99,7 @@ client/src/
     tokens.css             设计令牌：颜色 / 圆角 / 动效 / 状态色（唯一来源）
     base.css               文档、壳、玻璃拟态、画布点阵、旧 WebView 兜底
     motion.css             动效系统：关键帧与进出场类
-    components.css         ui 组件规格（.ui-btn / .menu-* / .dark-bar-* / .ui-input）
+    components-*.css       ui 组件规格按域拆（utilities/dialogs/controls/chrome/forms，审查 163）
     chrome.css             应用框架：工具条、资产栏、提示、触控区
 server/src/
   actions.ts               接口入口（23 行，只合并各域）
@@ -134,7 +134,7 @@ tests/                     单元 + 安全 + 组件护栏测试
    `CANVAS_Z`）、动效（micro 120/standard 220/panel 320/
    exit 180 + 三条曲线，标记用 trans-*/dur-*，禁 Tailwind
    transition 默认曲线与裸 duration-*）都在
-   `styles/tokens.css` + `styles/components.css` 工具类；
+   `styles/tokens.css` + `styles/components-*.css` 工具类；
    JS 侧镜像在 `lib/tokens.ts`（卡片色板、色板渐变、内容
    默认色、图标尺寸、CANVAS_Z、DUR_MS）。静态样式进组件
    类，内联 style 只留动态值（几何/用户色/进度/延迟），
@@ -547,7 +547,7 @@ hooks 不再内联重复声明同一形状。
   `panels/LibraryPanel.tsx`；`panels/LayersPanel.tsx`
   810→741：色板/类型标签拆 `panels/LayerSwatches.tsx`。
   全仓源文件至此无一超过 800 行（测试逐文件钉住）。
-- 交互状态：`styles/components.css` 全局补禁用/加载
+- 交互状态：`styles/components-*.css` 全局补禁用/加载
   （aria-busy）/错误（aria-invalid）态，`ui/Button.tsx`
   原语加 `loading`（spinner+禁用+aria-busy），Chip/
   Segmented 补 disabled；lint 新增交互状态样式门。

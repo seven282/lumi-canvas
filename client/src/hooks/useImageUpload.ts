@@ -2,6 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
 import { classifyImportFile } from "../lib/core";
+import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import { processImageFile } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { type UseMutationResult } from "@tanstack/react-query";
@@ -12,17 +13,18 @@ export function useImageUpload(props: {
   centerWorld: () => { x: number; y: number; };
   fileInputRef: RefObject<HTMLInputElement | null>;
   findFreeSpot: (w: number, h: number, center: { x: number; y: number; }) => { x: number; y: number; };
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
+  patchBoard: PatchBoard;
   markFreshNode: (id: number) => void;
   revealSpot: (x: number, y: number, w: number, h: number) => void;
   setSelectedId: (id: number | null) => void;
   showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
-  uploadImage: UseMutationResult<{ imageUrl: string; }, Error, { nodeId: number; dataBase64: string; mimeType: string; thumbBase64?: string | undefined; thumbMimeType?: string | undefined; }, unknown>;
+  uploadImage: UseMutationResult<{ imageUrl: string; thumbUrl: string | null; imageBlobKey: string; thumbBlobKey: string | null; updatedAt: string; }, Error, { nodeId: number; dataBase64: string; mimeType: string; thumbBase64?: string | undefined; thumbMimeType?: string | undefined; }, unknown>;
   uploadSpotRef: RefObject<{ x: number; y: number; } | null>;
   uploadTargetRef: RefObject<number | null>;
 }) {
   const {
-    activeBoardId, centerWorld, fileInputRef, findFreeSpot, invalidateBoard, markFreshNode,
+    activeBoardId, centerWorld, fileInputRef, findFreeSpot, invalidateBoard, patchBoard, markFreshNode,
     revealSpot, setSelectedId, showNotice, uploadImage, uploadSpotRef, uploadTargetRef,
   } = props;
   const pickImageFor = useCallback(
@@ -69,7 +71,11 @@ export function useImageUpload(props: {
         target = node.id;
         setSelectedId(node.id);
         markFreshNode(node.id);
-        invalidateBoard();
+        // Card lands locally now; the upload mutation patches
+        // its image in when it returns (151).
+        if (!patchBoard((old) => applyNodeEdgePatch(old, { nodes: [node] }), 1)) {
+          invalidateBoard("no-cache-fallback");
+        }
       }
       uploadImage.mutate({
         nodeId: target,

@@ -38,7 +38,7 @@ describe("全局隐藏滚动条", () => {
     expect(base).not.toContain("--scroll-thumb");
     const tokens = read("client/src/styles/tokens.css");
     expect(tokens).not.toContain("--scroll-thumb");
-    const components = read("client/src/styles/components.css");
+    const components = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     expect(components).not.toContain("--scroll-thumb");
   });
 
@@ -51,7 +51,7 @@ describe("全局隐藏滚动条", () => {
   });
 
   test("边缘渐隐由滚动时间线驱动，不滚/到底不淡、无支持不淡", () => {
-    const components = read("client/src/styles/components.css");
+    const components = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     expect(components).toContain("@property --scroll-fade-top");
     expect(components).toContain("@property --scroll-fade-bottom");
     expect(components).toContain("@property --scroll-fade-left");
@@ -69,7 +69,7 @@ describe("全局隐藏滚动条", () => {
   });
 
   test("可滚菜单入场动画与渐隐共存，减少动态时只留渐隐", () => {
-    const components = read("client/src/styles/components.css");
+    const components = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     for (const cls of ["menu-in", "menu-up-in", "menu-out", "banner-in"]) {
       expect(components).toContain(`.scroll-fade-y.${cls}`);
     }

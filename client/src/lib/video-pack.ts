@@ -11,6 +11,7 @@ import { referenceNodeFor, referencePayloadFor } from "../lib/image-tools";
 import { shotVideoPrompt } from "../lib/prompt-pack";
 import { saveBlob, saveNoticeText } from "../lib/save-file";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
+import { applyNodeEdgePatch, type PatchBoard } from "./board-patch";
 import { videoModelOf } from "../lib/video";
 
 export async function exportVideoPackFile(args: {
@@ -18,7 +19,8 @@ export async function exportVideoPackFile(args: {
   nodes: CanvasNode[];
   edges: CanvasEdge[];
   exportBusy: string | null;
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
+  patchBoard: PatchBoard;
   logClient: (action: string, detail: string) => void;
   showNotice: (text: string) => void;
 }): Promise<void> {
@@ -33,6 +35,8 @@ export async function exportVideoPackFile(args: {
   let first = frameNode(shot.data.firstFrameId);
   let last = frameNode(shot.data.lastFrameId);
   const dataPatch: Record<string, string> = {};
+  const generated: CanvasNode[] = [];
+  const generatedEdges: CanvasEdge[] = [];
   try {
     const reference = await referencePayloadFor(referenceNodeFor(shot, args.nodes, args.edges));
     if (!first) {
@@ -45,6 +49,8 @@ export async function exportVideoPackFile(args: {
         titleOverride: `${shot.title || "镜头"} · 首帧`,
       });
       first = r.node;
+      generated.push(r.node);
+      generatedEdges.push(r.edge);
       dataPatch.firstFrameId = String(r.node.id);
     }
     if (!last) {
@@ -57,11 +63,21 @@ export async function exportVideoPackFile(args: {
         titleOverride: `${shot.title || "镜头"} · 尾帧`,
       });
       last = r.node;
+      generated.push(r.node);
+      generatedEdges.push(r.edge);
       dataPatch.lastFrameId = String(r.node.id);
     }
     if (Object.keys(dataPatch).length > 0) {
-      await api.updateNode({ id: shot.id, data: { ...shot.data, ...dataPatch } });
-      args.invalidateBoard();
+      const { updatedAt } = await api.updateNode({ id: shot.id, data: { ...shot.data, ...dataPatch } });
+      if (!args.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodes: generated, edges: generatedEdges,
+          nodePatches: new Map([[shot.id, {
+            data: { ...shot.data, ...dataPatch }, updatedAt,
+          }]]),
+        }),
+        generated.length + 1,
+      )) args.invalidateBoard("no-cache-fallback");
     }
   } catch (e) {
     args.showNotice(e instanceof Error ? `首尾帧生成失败：${e.message}` : "首尾帧生成失败，仍打包已有内容");

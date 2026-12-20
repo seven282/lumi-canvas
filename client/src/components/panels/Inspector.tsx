@@ -72,7 +72,6 @@ export interface InspectorProps {
     data: Record<string, string>;
     color: string;
   }) => Promise<void>;
-  invalidate: () => void;
   showNotice: (t: string) => void;
   onSelectNode: (id: number) => void;
   allNodes: CanvasNode[];

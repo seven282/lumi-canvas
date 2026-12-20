@@ -8,7 +8,7 @@
 // `dense` the UI-design inspector density, `bare` for bespoke
 // surfaces (chat capsule, global search, in-card text editing)
 // whose geometry the caller owns entirely. All chrome variants
-// share .ui-input / .ui-select in styles/components.css so focus
+// share .ui-input / .ui-select in styles/components-*.css so focus
 // ring, placeholder, chevron and surface tones never drift
 // apart. Callers pass layout classes only.
 import {

@@ -20,7 +20,7 @@ export type { TopBarProps } from "./TopBarProps";
 export const TopBar = memo(function TopBar(props: TopBarProps) {
   const {
     activeBoard, activeBoardId, boards, boardsPresence, closeMenus,
-    closePanels, exportPresence, invalidateBoard, isOnline, mutating,
+    closePanels, exportPresence, invalidateWorkspace, isOnline, mutating,
     nodes, onOpenHistory, openError, setBoardId, setConnectFromId,
     setSelectedEdgeId, setSelectedId, setShowAssets, setShowBoards,
     setShowLayers, setShowStory, setShowTimeline, showAssets, showBoards,
@@ -60,7 +60,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
               setShowBoards(false);
             }}
             onClose={() => setShowBoards(false)}
-            invalidate={invalidateBoard}
+            invalidateWorkspace={invalidateWorkspace}
             showNotice={showNotice}
             onOpenStory={() => {
               setShowBoards(false);

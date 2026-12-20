@@ -38,7 +38,7 @@ describe("1.5.3 数据安全", () => {
     expect(media).toContain("deleteBlobIfUnreferenced");
   });
   test("整板 payload 上限 5000/10000，不再 500 卡恢复必失败", () => {
-    for (const f of ["boards", "nodes", "ops"]) {
+    for (const f of ["boards", "nodes", "ops-trash"]) {
       const src = read(`server/src/actions/${f}.ts`);
       expect(src).not.toMatch(/z\.array\([^)]*\)\.max\(500\)/);
       expect(src).toContain("MAX_BOARD_NODES");
@@ -79,7 +79,7 @@ describe("1.5.5 非原子/状态", () => {
   test("导入/克隆/回收站恢复/连线插入走原子批写", () => {
     expect(read("server/src/actions/boards.ts")).toContain("nextBoardId");
     expect(read("server/src/actions/nodes-clone.ts")).toContain("insertNodeOnEdge");
-    expect(read("server/src/actions/ops.ts")).toContain("Atomic restore");
+    expect(read("server/src/actions/ops-trash.ts")).toContain("Atomic restore");
     expect(read("client/src/hooks/useCanvasDerived.ts")).toContain(
       "api.insertNodeOnEdge",
     );

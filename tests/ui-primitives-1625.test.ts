@@ -70,7 +70,7 @@ describe("ui primitives batch 4 (button family complete, native button zero)", (
   });
 
   test("specs are owned by component classes in the components layer", () => {
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     expect(css).toContain("@layer components {");
     for (const spec of [
       ".ui-btn-dangerSoft {",

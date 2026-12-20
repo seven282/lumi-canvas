@@ -46,7 +46,7 @@ describe("ui primitives batch 2 (Input variants / Slider / FileInput)", () => {
   });
 
   test("compact/dense/slider specs are owned by component classes", () => {
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     expect(css).toContain(".ui-input-compact {");
     expect(css).toContain(".ui-input-dense {");
     expect(css).toContain(".ui-slider {");

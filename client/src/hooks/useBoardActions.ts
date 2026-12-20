@@ -2,6 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CardSearchNav } from "../components/panels/AssetPanels";
 import { type BoardData, type CanvasEdge, type CanvasNode, type DuplicateGroup, type Viewport } from "../lib/types";
+import { type PatchBoard } from "../lib/board-patch";
 import { type UseQueryResult, type QueryClient } from "@tanstack/react-query";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { useBoardMutations } from "./useBoardMutations";
@@ -19,7 +20,8 @@ export interface BoardActionsProps {
   edges: CanvasEdge[];
   fittedBoardsRef: RefObject<Set<number>>;
   flushInspector: () => Promise<boolean>;
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
+  patchBoard: PatchBoard;
   lastSavedUpdatedAtRef: RefObject<Map<number, string>>;
   markFreshNode: (id: number) => void;
   nodeById: Map<number, CanvasNode>;

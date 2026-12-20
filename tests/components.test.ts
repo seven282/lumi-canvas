@@ -8,12 +8,12 @@
 // token source, Lucide-only icons, layered styles, App.tsx ratchet.
 // These read source files so duplicated chrome cannot creep back.
 import { describe, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { CARD_COLORS, CARD_COLOR_RGB, ICON_SIZE, tintOf } from "../client/src/lib/tokens";
+import { read, root } from "./source-read";
 
-const root = join(import.meta.dir, "..");
-const read = (rel: string) => readFileSync(join(root, rel), "utf8");
+
 
 function walk(dir: string): string[] {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
@@ -44,7 +44,7 @@ describe("component library structure", () => {
     ]) {
       expect(existsSync(join(root, dir))).toBe(true);
     }
-    for (const f of ["tokens.css", "base.css", "motion.css", "components.css", "chrome.css", "index.css"]) {
+    for (const f of ["tokens.css", "base.css", "motion.css", "components-utilities.css", "components-dialogs.css", "components-controls.css", "components-chrome.css", "components-forms.css", "chrome.css", "index.css"]) {
       expect(existsSync(join(root, "client/src/styles", f))).toBe(true);
     }
     // The old single-file stylesheet is gone; styles/ is the entry.
@@ -54,8 +54,8 @@ describe("component library structure", () => {
 
   test("styles entry imports layers in cascade order", () => {
     const index = read("client/src/styles/index.css");
-    const order = ["tokens.css", "base.css", "motion.css", "components.css", "chrome.css"]
-      .map((f) => index.indexOf(f));
+    const order = ["tokens.css", "base.css", "motion.css", "components-utilities.css", "components-dialogs.css", "components-controls.css", "components-chrome.css", "components-forms.css", "chrome.css"]
+      .map((f) => index.indexOf(`./${f}`));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
@@ -317,7 +317,7 @@ describe("tokens and icons are single-source", () => {
   });
 
   test("CSS variables live in tokens.css only", () => {
-    for (const layer of ["base.css", "motion.css", "components.css", "chrome.css"]) {
+    for (const layer of ["base.css", "motion.css", "components-utilities.css", "components-dialogs.css", "components-controls.css", "components-chrome.css", "components-forms.css", "chrome.css"]) {
       const src = read(`client/src/styles/${layer}`);
       expect(/--accent\s*:/.test(src)).toBe(false);
       expect(/--radius-md\s*:/.test(src)).toBe(false);

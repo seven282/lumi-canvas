@@ -3,7 +3,8 @@
 import { api } from "../../api";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
-import { type CanvasNode } from "../../lib/types";
+import { type CanvasEdge, type CanvasNode } from "../../lib/types";
+import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
 import { ScrollRow, Spinner, Textarea, IconButton, ToggleChip } from "../ui";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowUp, Bot, Settings2, Sparkles, X } from "lucide-react";
@@ -16,6 +17,7 @@ import { useAtMention } from "../../hooks/useAtMention";
 import { MentionChips, MentionPicker } from "./MentionPicker";
 import { AiModelPicker, AiModelSettings } from "./AiModelSettings";
 import { fellBackNotice } from "../../lib/ai-models";
+import { saveAiResultAsNote } from "../../lib/ai-chat-note";
 
 /** 与 AI 对话 composer: selected pictures ride along as reference
  *  chips; typing @引用 picks any board card (subjects by @名，带主图
@@ -34,7 +36,8 @@ export function AiChatComposer(props: {
   readOnly: boolean;
   onClose: () => void;
   flushBefore: () => Promise<boolean>;
-  invalidate: () => void;
+  invalidate: (reason: string) => void;
+  patchBoard: PatchBoard;
   showNotice: (t: string) => void;
   onSelectNode: (id: number) => void;
 }) {
@@ -138,8 +141,14 @@ export function AiChatComposer(props: {
   const saveData = async (node: CanvasNode, patch: Record<string, string>, notice: string) => {
     try {
       await props.flushBefore();
-      await api.updateNode({ id: node.id, data: { ...node.data, ...patch } });
-      props.invalidate();
+      const data = { ...node.data, ...patch };
+      const { updatedAt } = await api.updateNode({ id: node.id, data });
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodePatches: new Map([[node.id, { data, updatedAt }]]),
+        }),
+        1,
+      )) props.invalidate("no-cache-fallback");
       props.showNotice(notice);
     } catch {
       props.showNotice("写回失败，请再试一次");
@@ -191,6 +200,9 @@ export function AiChatComposer(props: {
     try {
       let firstId: number | null = null;
       let linkFailed = 0;
+      const createdNodes: CanvasNode[] = [];
+      const createdEdges: CanvasEdge[] = [];
+      let revDelta = 0;
       for (let i = 0; i < aiResult.shots.length; i++) {
         const shot = aiResult.shots[i];
         if (!shot) continue;
@@ -217,9 +229,11 @@ export function AiChatComposer(props: {
           },
         });
         if (firstId == null) firstId = created.id;
+        createdNodes.push(created);
+        revDelta += 1;
         // A failed link is partial success, not silence: the shot
         // card exists but generation will not see the reference.
-        await api
+        const linked = await api
           .createEdge({
             boardId: node.boardId,
             fromId: node.id,
@@ -231,9 +245,18 @@ export function AiChatComposer(props: {
                   ? "拆分镜头"
                   : "参考",
           })
-          .catch(() => { linkFailed += 1; });
+          .catch(() => null);
+        if (linked) {
+          createdEdges.push(linked.edge);
+          if (linked.created) revDelta += 1;
+        } else {
+          linkFailed += 1;
+        }
       }
-      props.invalidate();
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, { nodes: createdNodes, edges: createdEdges }),
+        revDelta,
+      )) props.invalidate("no-cache-fallback");
       props.showNotice(
         linkFailed > 0
           ? `已拆出 ${aiResult.shots.length} 个镜头卡，排在这张卡右边，${linkFailed} 条连线没连上，可手动连`
@@ -247,43 +270,11 @@ export function AiChatComposer(props: {
     }
   };
 
-  const saveAiAsNote = async () => {
-    const aiText = aiResult?.text.trim() ?? "";
-    if (!aiNode || aiText.length === 0) {
-      props.showNotice("先点按钮生成");
-      return;
-    }
-    const node = aiNode;
-    try {
-      const { node: created } = await api.createNode({
-        boardId: node.boardId,
-        kind: "note",
-        title: `AI 助手：${node.title || KIND_META[node.kind].label}`.slice(0, 80),
-        x: Math.round(node.x + node.w + 48),
-        y: Math.round(node.y),
-        w: 272,
-        h: 220,
-        color: "sand",
-        data: { text: aiText },
-      });
-      const linked = await api
-        .createEdge({
-          boardId: node.boardId,
-          fromId: node.id,
-          toId: created.id,
-          label: "AI 助手",
-        })
-        .then(() => true, () => false);
-      props.invalidate();
-      props.showNotice(
-        linked
-          ? "已存为便签卡，连在这张卡旁边"
-          : "已存为便签卡，但连线没连上，可手动连",
-      );
-    } catch {
-      props.showNotice("存便签失败，请再试一次");
-    }
-  };
+  const saveAiAsNote = () => saveAiResultAsNote({
+    aiNode, aiText: aiResult?.text ?? "",
+    patchBoard: props.patchBoard, invalidate: props.invalidate,
+    showNotice: props.showNotice,
+  });
 
   const fillInput = (text: string) => {
     setInput(text);

@@ -11,18 +11,15 @@ import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } f
 import type { ImageEditorProps } from "../components/panels/ImageEditor";
 import { paintBrushStrokes, type BrushStroke } from "../lib/brush-paint";
 
+import { applyNodeEdgePatch } from "../lib/board-patch";
+import { makeEditorPatchers, saveEditorAnnotations } from "./useImageEditorSave";
+
 export type { BrushStroke } from "../lib/brush-paint";
 
 export function useImageEditor(props: ImageEditorProps) {
   const { node } = props;
-  // Link a freshly created card back to its source. Failure is
-  // partial success (card exists, provenance link missing), so
-  // callers fold it into their closing notice instead of the
-  // link silently not existing.
-  const linkNewCard = async (fromId: number, toId: number, label: string): Promise<boolean> =>
-    api
-      .createEdge({ boardId: node.boardId, fromId, toId, label })
-      .then(() => true, () => false);
+  const { linkNewCard, patchCreatedCard, patchSelfUpload } =
+    makeEditorPatchers(props);
   const [tab, setTab] = useState<"crop" | "upscale" | "annotate" | "text" | "paint" | "inpaint">(
     props.initialTab ?? "crop",
   );
@@ -372,11 +369,14 @@ export function useImageEditor(props: ImageEditorProps) {
     setBusy(true);
     try {
       if (mode === "self") {
-        await api.updateNode({
-          id: node.id,
-          data: { ...node.data, layers: serialized, layerOrder: JSON.stringify(order) },
-        });
-        props.invalidate();
+        const data = { ...node.data, layers: serialized, layerOrder: JSON.stringify(order) };
+        const { updatedAt } = await api.updateNode({ id: node.id, data });
+        if (!props.patchBoard(
+          (old) => applyNodeEdgePatch(old, {
+            nodePatches: new Map([[node.id, { data, updatedAt }]]),
+          }),
+          1,
+        )) props.invalidate("no-cache-fallback");
         props.showNotice("已保存为独立图层，不烧进原图；在图层面板可再改，导出时自动合并");
       } else {
         const res = await fetch(node.imageUrl ?? "");
@@ -398,13 +398,13 @@ export function useImageEditor(props: ImageEditorProps) {
             layerOrder: JSON.stringify(order),
           },
         });
-        await api.uploadImage({
+        const uploaded = await api.uploadImage({
           nodeId: created.id,
           dataBase64: await blobToBase64(blob),
           mimeType: blob.type || "image/png",
         });
-        const linked = await linkNewCard(node.id, created.id, "编辑自");
-        props.invalidate();
+        const { linked, ...link } = await linkNewCard(node.id, created.id, "编辑自");
+        patchCreatedCard(created, uploaded, link);
         props.onSelectNode(created.id);
         props.showNotice(`已存为新卡「${created.title}」，图层可继续改${linked ? "" : "，但连线没连上，可手动连"}`);
       }
@@ -466,8 +466,8 @@ export function useImageEditor(props: ImageEditorProps) {
           ctx.drawImage(layer, 0, 0);
           const upload = await canvasToUpload(canvas);
           if (mode === "self") {
-            await api.uploadImage({ nodeId: node.id, ...upload });
-            props.invalidate();
+            const uploaded = await api.uploadImage({ nodeId: node.id, ...upload });
+            patchSelfUpload(uploaded, [gen.node], [gen.edge], 1);
             props.showNotice("局部重绘好了，只换了涂抹区域");
           } else {
             const { node: created } = await api.createNode({
@@ -477,9 +477,9 @@ export function useImageEditor(props: ImageEditorProps) {
               w: 264, h: 330, color: "violet",
               data: { caption: `由「${node.title || "图片"}」局部重绘得到：${inpaintText.trim()}`, prompt: node.data.prompt ?? "" },
             });
-            await api.uploadImage({ nodeId: created.id, ...upload });
-            const linked = await linkNewCard(node.id, created.id, "编辑自");
-            props.invalidate();
+            const uploaded = await api.uploadImage({ nodeId: created.id, ...upload });
+            const { linked, ...link } = await linkNewCard(node.id, created.id, "编辑自");
+            patchCreatedCard(created, uploaded, link, [gen.node], [gen.edge], 1);
             props.onSelectNode(created.id);
             props.showNotice(`局部重绘好了，已存为新卡「${created.title}」${linked ? "" : "，但连线没连上，可手动连"}`);
           }
@@ -503,8 +503,8 @@ export function useImageEditor(props: ImageEditorProps) {
     try {
       const upload = await canvasToUpload(canvas);
       if (mode === "self") {
-        await api.uploadImage({ nodeId: node.id, ...upload });
-        props.invalidate();
+        const uploaded = await api.uploadImage({ nodeId: node.id, ...upload });
+        patchSelfUpload(uploaded);
         props.showNotice(tab === "upscale" ? "已超清并应用到本卡" : `已${tabLabel}并应用到本卡`);
       } else {
         const { node: created } = await api.createNode({
@@ -521,9 +521,9 @@ export function useImageEditor(props: ImageEditorProps) {
             prompt: node.data.prompt ?? "",
           },
         });
-        await api.uploadImage({ nodeId: created.id, ...upload });
-        const linked = await linkNewCard(node.id, created.id, "编辑自");
-        props.invalidate();
+        const uploaded = await api.uploadImage({ nodeId: created.id, ...upload });
+        const { linked, ...link } = await linkNewCard(node.id, created.id, "编辑自");
+        patchCreatedCard(created, uploaded, link);
         props.onSelectNode(created.id);
         props.showNotice(`已存为新卡「${created.title}」${linked ? "" : "，但连线没连上，可手动连"}`);
       }
@@ -537,48 +537,10 @@ export function useImageEditor(props: ImageEditorProps) {
     }
   };
 
-  const saveAnnotations = async (makeComment: boolean) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await api.updateNode({
-        id: node.id,
-        data: { ...node.data, annotations: JSON.stringify(annotations) },
-      });
-      let commentLinked = true;
-      if (makeComment && annotations.length > 0) {
-        const text = annotations
-          .map(
-            (a, i) =>
-              `${i + 1}. ${a.note.trim() || "圈住的地方要改（位置见图片标注）"}`,
-          )
-          .join("\n");
-        const { node: created } = await api.createNode({
-          boardId: node.boardId,
-          kind: "comment",
-          title: `图片标注：${node.title || "未命名"}`.slice(0, 80),
-          x: Math.round(node.x + node.w + 48),
-          y: Math.round(node.y),
-          w: 256,
-          h: 210,
-          color: "rose",
-          data: { status: "open", text },
-        });
-        commentLinked = await linkNewCard(created.id, node.id, "批注");
-      }
-      props.invalidate();
-      props.showNotice(
-        annotations.length > 0
-          ? `已保存 ${annotations.length} 处标注${makeComment ? (commentLinked ? "，批注卡已连上" : "，批注卡已建，但连线没连上，可手动连") : ""}`
-          : "标注已清除",
-      );
-      props.onClose();
-    } catch {
-      props.showNotice("保存标注失败，请再试一次");
-    } finally {
-      setBusy(false);
-    }
-  };
+  const saveAnnotations = (makeComment: boolean) =>
+    saveEditorAnnotations({
+      props, annotations, busy, setBusy, linkNewCard, makeComment,
+    });
   return {
     node,
     tab, setTab, upscaleOnly, img, setImg, loadError, setLoadError, stageSize, setStageSize, stageRef, crop, setCrop, aspect, setAspect, busy, setBusy, annotations, setAnnotations, draft, setDraft, strokes, setStrokes, brushColor, setBrushColor, brushSize, setBrushSize, brushErase, setBrushErase, maskStrokes, setMaskStrokes, inpaintText, setInpaintText, inpaintError, setInpaintError, paintingRef, textLayers, setTextLayers, shapeLayers, setShapeLayers, selectedShapeId, setSelectedShapeId, shapeDragRef, selectedLayerId, setSelectedLayerId, layerSeqRef, layerDragRef, selectedLayer, patchLayer, dragRef, iw, ih, scale, rect, toFraction, applyAspect, onStagePointerDown, onStagePointerMove, onStagePointerUp, paintStrokes, buildCanvas, tabLabel, saveEditorLayers, applyImage, saveAnnotations,

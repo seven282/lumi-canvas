@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, count, desc, eq, inArray, like, notInArray, or, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { clampCardH, clampCardW, clampCoord, clampData, clampDataJson, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
-import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity } from "../shared";
+import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, edgeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity } from "../shared";
 import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, boardNameSchema, optionalBoardNameSchema } from "../validation";
 import { PROJECT_TEMPLATE_KEYS, projectTemplateSeeds } from "../project-templates";
@@ -340,7 +340,12 @@ export const libraryActions = {
       x: coordSchema,
       y: coordSchema,
     }),
-    response: z.object({ node: nodeOut }),
+    // Aux cards + edges (subject insert) ride along so the
+    // client patches locally instead of refetching (151).
+    response: z.object({
+      node: nodeOut,
+      auxNodes: z.array(nodeOut), edges: z.array(edgeOut),
+    }),
     async handler(ctx, args) {
       await assertBoardExists(ctx, args.boardId);
       await assertBoardCapacity(ctx, args.boardId, 1);
@@ -377,6 +382,8 @@ export const libraryActions = {
         })
         .returning();
       if (!row) throw new Error("放入画布失败，请再试一次。");
+      let auxNodes: Awaited<ReturnType<typeof placeAuxCards>>["auxNodes"] = [];
+      let auxEdges: Awaited<ReturnType<typeof placeAuxCards>>["edges"] = [];
       // 主体资产包：辅助参考图跟着主体一起进画布并挂回 refIds。
       if (src.kind === "subject") {
         const auxIds = parseRefIdList(parseData(src.data).refIds);
@@ -392,11 +399,14 @@ export const libraryActions = {
         });
         let auxCount = 0;
         try {
-          auxCount = await placeAuxCards(ctx, {
+          const placed = await placeAuxCards(ctx, {
             boardId: args.boardId, subjectId: row.id, subjectTitle: src.title,
             subjectData: data, x: args.x, y: args.y, subjectW: src.w,
             zBase: row.z + 1, auxImages,
           });
+          auxCount = placed.count;
+          auxNodes = placed.auxNodes;
+          auxEdges = placed.edges;
         } catch (err) {
           // No half-placed subject (review 140): roll the subject
           // card back so a retry does not duplicate it.
@@ -408,7 +418,7 @@ export const libraryActions = {
       await touchBoard(ctx, args.boardId);
       await logActivity(ctx, args.boardId, "资产库放入", `「${src.title || "未命名"}」`);
       ctx.invalidateQueries();
-      return { node: await nodeToOut(ctx, row) };
+      return { node: await nodeToOut(ctx, row), auxNodes, edges: auxEdges };
     },
   }),
 };

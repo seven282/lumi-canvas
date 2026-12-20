@@ -11,6 +11,7 @@ import { sortedShots, nodeW, SLOT_DEFS, frameMembers, isLayerLocked } from "../l
 import { preferredGap, readNumberingRule, recordGapUse } from "../lib/prefs";
 import { numberingPreview, shotLabelAt, shotNumberAt } from "../lib/shot-numbering";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
+import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useCallback, type RefObject, type Dispatch, type SetStateAction } from "react";
 
@@ -23,7 +24,8 @@ export function useLibraryActions(props: {
   centerWorld: () => { x: number; y: number; };
   createNode: UseMutationResult<{ node: CanvasNode; }, Error, { boardId: number; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; x: number; y: number; w: number; h: number; title?: string | undefined; color?: string | undefined; data?: Record<string, string> | undefined; z?: number | undefined; }, unknown>;
   edges: CanvasEdge[];
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
+  patchBoard: PatchBoard;
   logClient: (action: string, detail: string) => void;
   markFreshNode: (id: number) => void;
   nodeById: Map<number, CanvasNode>;
@@ -40,7 +42,7 @@ export function useLibraryActions(props: {
 }) {
   const {
     activeBoardId, addNode, batchCancelRef, batchGen, batchUpdateNodes, centerWorld,
-    createNode, edges, invalidateBoard, logClient, markFreshNode, nodeById,
+    createNode, edges, invalidateBoard, patchBoard, logClient, markFreshNode, nodeById,
     nodes, readOnly, revealSpot, runGenerationQueue, selected, selectedNodes,
     setOverrides, setSelectedId, showNotice, updateNode,
   } = props;
@@ -71,7 +73,7 @@ export function useLibraryActions(props: {
       if (activeBoardId == null || readOnly) return;
       const spot = at ?? centerWorld();
       try {
-        const { node } = await api.insertFromLibrary({
+        const { node, auxNodes, edges: auxEdges } = await api.insertFromLibrary({
           sourceNodeId,
           boardId: activeBoardId,
           x: Math.round(spot.x - nodeW(nodeById, sourceNodeId) / 2),
@@ -79,13 +81,16 @@ export function useLibraryActions(props: {
         });
         setSelectedId(node.id);
         markFreshNode(node.id);
-        invalidateBoard();
+        if (!patchBoard(
+          (old) => applyNodeEdgePatch(old, { nodes: [node, ...auxNodes], edges: auxEdges }),
+          1,
+        )) invalidateBoard("no-cache-fallback");
         showNotice(`已把「${node.title || "资产"}」放进当前画布`);
       } catch (e) {
         showNotice(e instanceof Error ? e.message : "放入画布失败，请再试一次");
       }
     },
-    [activeBoardId, readOnly, centerWorld, nodeById, invalidateBoard, markFreshNode, showNotice],
+    [activeBoardId, readOnly, centerWorld, nodeById, invalidateBoard, patchBoard, markFreshNode, showNotice],
   );
 
   /** Subject library → insert + reference onto the selected shot in one tap. */
@@ -94,25 +99,30 @@ export function useLibraryActions(props: {
       if (activeBoardId == null || readOnly || selected?.kind !== "shot") return;
       try {
         const spot = centerWorld();
-        const { node } = await api.insertFromLibrary({
+        const { node, auxNodes, edges: auxEdges } = await api.insertFromLibrary({
           sourceNodeId,
           boardId: activeBoardId,
           x: Math.round(spot.x - 144),
           y: Math.round(spot.y - 210),
         });
-        await api.createEdge({
+        const { edge, created } = await api.createEdge({
           boardId: activeBoardId,
           fromId: node.id,
           toId: selected.id,
         });
         markFreshNode(node.id);
-        invalidateBoard();
+        if (!patchBoard(
+          (old) => applyNodeEdgePatch(old, {
+            nodes: [node, ...auxNodes], edges: [...auxEdges, edge],
+          }),
+          created ? 2 : 1,
+        )) invalidateBoard("no-cache-fallback");
         showNotice(`主体「${node.title || "主体"}」已引用到「${selected.title || "镜头"}」，生成时自动拼入一致性提示词`);
       } catch (e) {
         showNotice(e instanceof Error ? e.message : "引用主体失败，请再试一次", { kind: "error" });
       }
     },
-    [activeBoardId, readOnly, selected, centerWorld, invalidateBoard, markFreshNode, showNotice],
+    [activeBoardId, readOnly, selected, centerWorld, invalidateBoard, patchBoard, markFreshNode, showNotice],
   );
 
   /** Subject bundle → subject + aux pictures land together. */
@@ -121,19 +131,22 @@ export function useLibraryActions(props: {
       if (activeBoardId == null || readOnly) return;
       try {
         const spot = centerWorld();
-        const { node, auxCount } = await api.applySubjectAsset({
+        const { node, auxCount, auxNodes, edges: auxEdges } = await api.applySubjectAsset({
           assetId, boardId: activeBoardId,
           x: Math.round(spot.x - 144), y: Math.round(spot.y - 210),
         });
         setSelectedId(node.id);
         markFreshNode(node.id);
-        invalidateBoard();
+        if (!patchBoard(
+          (old) => applyNodeEdgePatch(old, { nodes: [node, ...auxNodes], edges: auxEdges }),
+          1,
+        )) invalidateBoard("no-cache-fallback");
         showNotice(`主体「${node.title || "主体"}」已整包放入（辅助图 ${auxCount} 张已挂好）`);
       } catch (e) {
         showNotice(e instanceof Error ? e.message : "放入主体资产包失败，请再试一次", { kind: "error" });
       }
     },
-    [activeBoardId, readOnly, centerWorld, invalidateBoard, markFreshNode, showNotice],
+    [activeBoardId, readOnly, centerWorld, invalidateBoard, patchBoard, markFreshNode, showNotice],
   );
 
   /**
@@ -149,6 +162,9 @@ export function useLibraryActions(props: {
         return !(Number.isFinite(id) && id > 0 && nodeById.has(id));
       });
       let row = 0;
+      const createdNodes: CanvasNode[] = [];
+      const createdEdges: CanvasEdge[] = [];
+      let revDelta = 0;
       for (const slot of missing) {
         const { node } = await api.createNode({
           boardId: activeBoardId,
@@ -165,20 +181,33 @@ export function useLibraryActions(props: {
           },
         });
         patch[slot.key] = String(node.id);
-        await api.createEdge({
+        createdNodes.push(node);
+        revDelta += 1;
+        const { edge, created } = await api.createEdge({
           boardId: activeBoardId,
           fromId: node.id,
           toId: character.id,
           label: slot.label,
         });
+        createdEdges.push(edge);
+        if (created) revDelta += 1;
         row += 1;
       }
       if (missing.length > 0) {
-        await api.updateNode({
+        const { updatedAt } = await api.updateNode({
           id: character.id,
           data: { ...character.data, ...patch },
         });
-        invalidateBoard();
+        revDelta += 1;
+        if (!patchBoard(
+          (old) => applyNodeEdgePatch(old, {
+            nodes: createdNodes, edges: createdEdges,
+            nodePatches: new Map([[character.id, {
+              data: { ...character.data, ...patch }, updatedAt,
+            }]]),
+          }),
+          revDelta,
+        )) invalidateBoard("no-cache-fallback");
         showNotice(
           `多角度资产槽已建好（${missing.map((m) => m.label).join("、")}），把对应图片上传到槽位卡上`,
         );
@@ -187,7 +216,7 @@ export function useLibraryActions(props: {
       }
       return patch;
     },
-    [activeBoardId, nodeById, invalidateBoard, showNotice],
+    [activeBoardId, nodeById, invalidateBoard, patchBoard, showNotice],
   );
 
 
@@ -228,11 +257,20 @@ export function useLibraryActions(props: {
       let slotWriteFailed = false;
       if (Object.keys(slotPatch).length > 0 && (source.kind === "character" || source.kind === "subject")) {
         try {
-          await api.updateNode({ id: source.id, data: { ...source.data, ...slotPatch } });
+          const { updatedAt } = await api.updateNode({ id: source.id, data: { ...source.data, ...slotPatch } });
+          // Generated cards already patched in by the queue;
+          // only the slot write-back lands here (151).
+          if (!patchBoard(
+            (old) => applyNodeEdgePatch(old, {
+              nodePatches: new Map([[source.id, {
+                data: { ...source.data, ...slotPatch }, updatedAt,
+              }]]),
+            }),
+            1,
+          )) invalidateBoard("no-cache-fallback");
         } catch {
           slotWriteFailed = true;
         }
-        invalidateBoard();
       }
       logClient("多角度生成", `${source.title || "主体"}：${defs.map((d) => d.label).join("/")}，成功 ${results.size}/${defs.length}${reference ? "，参考转描述" : ""}${slotWriteFailed ? "，槽位没写回" : ""}`);
       showNotice(
@@ -246,7 +284,7 @@ export function useLibraryActions(props: {
         slotWriteFailed ? { kind: "error" } : undefined,
       );
     },
-    [batchGen, nodes, edges, invalidateBoard, logClient, showNotice, runGenerationQueue],
+    [batchGen, nodes, edges, invalidateBoard, patchBoard, logClient, showNotice, runGenerationQueue],
   );
 
   const createFrameAround = useCallback(
@@ -296,7 +334,7 @@ export function useLibraryActions(props: {
           color: meta.color,
           data: { status: "open" },
         });
-        await api.createEdge({
+        const { edge, created } = await api.createEdge({
           boardId: activeBoardId,
           fromId: node.id,
           toId: target.id,
@@ -305,13 +343,16 @@ export function useLibraryActions(props: {
         setSelectedId(node.id);
         markFreshNode(node.id);
         revealSpot(node.x, node.y, node.w, node.h);
-        invalidateBoard();
+        if (!patchBoard(
+          (old) => applyNodeEdgePatch(old, { nodes: [node], edges: [edge] }),
+          created ? 2 : 1,
+        )) invalidateBoard("no-cache-fallback");
         showNotice("批注卡已连到这张卡，写下修改意见吧");
       } catch {
         showNotice("加批注失败，请再试一次");
       }
     },
-    [activeBoardId, invalidateBoard, markFreshNode, revealSpot, setSelectedId, showNotice],
+    [activeBoardId, invalidateBoard, patchBoard, markFreshNode, revealSpot, setSelectedId, showNotice],
   );
 
   const groupScopeOf = useCallback(

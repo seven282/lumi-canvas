@@ -1,5 +1,4 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
+// Generation queue hook — see docs/COMPONENTS.md.
 import { api } from "../api";
 import { type GenJob, type BatchGenState, GENERATABLE_KINDS } from "../lib/app-shared";
 import { shouldAutoRetryGeneration } from "../lib/core";
@@ -9,26 +8,23 @@ import { batchVariantJobs } from "../lib/style-presets";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
+import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import { useCallback, useRef, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useGenerationQueue(props: {
-  batchCancelRef: RefObject<boolean>;
-  batchGen: BatchGenState | null;
-  batchSkipRef: RefObject<Set<string>>;
-  edges: CanvasEdge[];
-  invalidateBoard: () => void;
+  batchCancelRef: RefObject<boolean>; batchGen: BatchGenState | null;
+  batchSkipRef: RefObject<Set<string>>; edges: CanvasEdge[];
+  invalidateBoard: (reason: string) => void; patchBoard: PatchBoard;
   logClient: (action: string, detail: string) => void;
-  markFreshNode: (id: number) => void;
-  nodeById: Map<number, CanvasNode>;
-  nodes: CanvasNode[];
-  setBatchGen: Dispatch<SetStateAction<BatchGenState | null>>;
+  markFreshNode: (id: number) => void; nodeById: Map<number, CanvasNode>;
+  nodes: CanvasNode[]; setBatchGen: Dispatch<SetStateAction<BatchGenState | null>>;
   setGeneratingId: Dispatch<SetStateAction<number | null>>;
   setQueueExpanded: Dispatch<SetStateAction<boolean>>;
   setQueueNow: Dispatch<SetStateAction<number>>;
   showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
 }) {
   const {
-    batchCancelRef, batchGen, batchSkipRef, edges, invalidateBoard, logClient,
+    batchCancelRef, batchGen, batchSkipRef, edges, invalidateBoard, patchBoard, logClient,
     markFreshNode, nodeById, nodes, setBatchGen, setGeneratingId, setQueueExpanded,
     setQueueNow, showNotice,
   } = props;
@@ -42,7 +38,7 @@ export function useGenerationQueue(props: {
       try { return await runQueueInner(label, jobs, results); }
       finally { queueRunningRef.current = false; }
     },
-    [invalidateBoard, nodes, edges, nodeById, markFreshNode],
+    [invalidateBoard, patchBoard, nodes, edges, nodeById, markFreshNode],
   );
   const runQueueInner = async (label: string, jobs: GenJob[], results: Map<string, number>): Promise<Map<string, number>> => {
       batchCancelRef.current = false;
@@ -112,6 +108,12 @@ export function useGenerationQueue(props: {
           }
           results.set(job.key, r.node.id);
           markFreshNode(r.node.id);
+          // Land each result locally as it arrives (151) —
+          // the queue used to refetch the whole board per job.
+          if (!patchBoard(
+            (old) => applyNodeEdgePatch(old, { nodes: [r.node], edges: [r.edge] }),
+            1,
+          )) invalidateBoard("no-cache-fallback");
           patchItem(job.key, "done");
         } catch (error) {
           failed.push({ id: job.nodeId, title: job.title });
@@ -126,7 +128,6 @@ export function useGenerationQueue(props: {
         }
         done += 1;
         setBatchGen((prev) => prev ? { ...prev, done, failed: [...failed] } : prev);
-        invalidateBoard();
       }
       setGeneratingId(null);
       const cancelled = batchCancelRef.current;

@@ -24,7 +24,7 @@ export function DataPanel(props: {
   activeBoardId: number | null;
   activeBoardName: string;
   showNotice: (t: string) => void;
-  invalidate: () => void;
+  invalidate: (reason: string) => void;
   onSwitchBoard: (id: number) => void;
   autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastErrorAt?: number };
   onAutoBackupChange: (patch: { enabled?: boolean; intervalMin?: number }) => void;
@@ -80,7 +80,9 @@ export function DataPanel(props: {
     onSuccess: ({ boardId, nodeCount, kind, droppedNodes, droppedEdges }) => {
       setConfirmPurgeId(null);
       void trashQuery.refetch();
-      props.invalidate();
+      // Retained full refetch (151): trash restore reattaches
+      // whole card sets / boards server-side.
+      props.invalidate("trash-restore");
       if (boardId !== props.activeBoardId) props.onSwitchBoard(boardId);
       props.showNotice(
         (kind === "board"

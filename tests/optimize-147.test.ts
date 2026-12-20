@@ -115,7 +115,7 @@ describe("菜单提示与微交互", () => {
   test("微交互统一走时长令牌（v1.6.30 起 120ms），拖拽走合成层", () => {
     expect(read("client/src/styles/tokens.css")).toContain("--dur-micro: 120ms");
     expect(read("client/src/styles/motion.css")).toContain("will-change: transform");
-    expect(read("client/src/styles/components.css")).toContain(
+    expect((["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"))).toContain(
       '[role="dialog"]:focus',
     );
   });

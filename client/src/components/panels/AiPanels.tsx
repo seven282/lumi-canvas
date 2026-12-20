@@ -5,20 +5,11 @@ import { referencePayloadFor } from "../../lib/image-tools";
 import { NEGATIVE_GROUPS, negativeTermsOf, toggleNegativeTerm } from "../../lib/prompt-history";
 import {
 deleteGenPreset,
-readGenPresets,
-readLastSeed,
-readPromptFavorites,
-readPromptHistory,
-recordPromptUse,
 togglePromptFavoriteStored,
-saveGenPreset,
-writeLastSeed,
 } from "../../lib/prefs";
 import {
 normalizeSeed,
-presetNameOf,
 randomSeed,
-type GenPreset,
 } from "../../lib/generation-presets";
 import { KIND_META } from "../../lib/kind-meta";
 import { fillTemplate, missingTemplateVars, templateVarsOf } from "../../lib/prompt-template";
@@ -37,12 +28,14 @@ import { recipeOfGeneration, recipeSummary } from "../../lib/gen-reuse";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
+import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
 import { Button, AdvancedFold, Chip, EmptyState, Select, Spinner, Input, IconButton } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
+import { useGenPresets } from "../../hooks/useGenPresets";
 
 /** Generate panel: opens only from the card top-bar 生成 icon.
  *  Instruction + orientation + the one generate button, with
@@ -55,7 +48,8 @@ export function GeneratePanel(props: {
   generating: boolean;
   onClose: () => void;
   flushBefore: () => Promise<boolean>;
-  invalidate: () => void;
+  invalidate: (reason: string) => void;
+  patchBoard: PatchBoard;
   showNotice: (t: string) => void;
   referenceNode: CanvasNode | null;
   styleCandidates: CanvasNode[];
@@ -87,40 +81,15 @@ export function GeneratePanel(props: {
   const styleRefNode = props.styleCandidates.find((n) => n.id === styleRefId) ?? null;
   const effectiveInstruction = applyGenStrength(fillTemplate(genInstruction, varValues), strength, useReference);
   const missingVars = missingTemplateVars(genInstruction, varValues);
-  const [promptHistory, setPromptHistory] = useState<string[]>(readPromptHistory);
-  const [promptFavorites, setPromptFavorites] = useState<string[]>(readPromptFavorites);
-  const rememberInstruction = () => {
-    if (genInstruction.trim()) {
-      setPromptHistory(recordPromptUse(genInstruction));
-    }
-    if (normalizeSeed(seed)) writeLastSeed(seed);
-  };
-  // Seed reuse + parameter presets （种子复用 / 参数预设）: the seed
-  // starts from the card's recorded genSeed, presets live on this
-  // device and bundle instruction + orientation + seed + reference.
-  const [seed, setSeed] = useState(() => normalizeSeed(node.data.genSeed));
-  const [presets, setPresets] = useState<GenPreset[]>(() => readGenPresets());
-  const lastSeed = readLastSeed();
-  const applyPreset = (preset: GenPreset) => {
-    setGenInstruction(preset.instruction);
-    setOrientation(preset.orientation);
-    setSeed(preset.seed);
-    setUseReference(preset.useReference);
-    if (preset.referenceWeight != null || preset.styleStrength != null) setStrength({ ...strength, referenceWeight: preset.referenceWeight ?? strength.referenceWeight, styleStrength: preset.styleStrength ?? strength.styleStrength });
-    props.showNotice(`已套用预设「${preset.name}」`);
-  };
-  const savePreset = () => {
-    const draft = {
-      instruction: genInstruction.trim(),
-      orientation,
-      seed: normalizeSeed(seed),
-      useReference,
-      referenceWeight: strength.referenceWeight,
-      styleStrength: strength.styleStrength,
-    };
-    setPresets(saveGenPreset({ name: presetNameOf(draft), ...draft }));
-    props.showNotice("参数预设已保存，下次一键套用");
-  };
+  const {
+    promptHistory, promptFavorites,
+    setPromptFavorites, rememberInstruction, seed, setSeed,
+    presets, setPresets, lastSeed, applyPreset, savePreset,
+  } = useGenPresets({
+    node, genInstruction, orientation, useReference, strength,
+    setGenInstruction, setOrientation, setUseReference,
+    setStrength, showNotice: props.showNotice,
+  });
   const negativeTerms = negativeTermsOf(node.data.negative);
   const toggleNegative = async (term: string) => {
     if (locked) {
@@ -129,11 +98,14 @@ export function GeneratePanel(props: {
     }
     try {
       await props.flushBefore();
-      await api.updateNode({
-        id: node.id,
-        data: { ...node.data, negative: toggleNegativeTerm(node.data.negative, term) },
-      });
-      props.invalidate();
+      const data = { ...node.data, negative: toggleNegativeTerm(node.data.negative, term) };
+      const { updatedAt } = await api.updateNode({ id: node.id, data });
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodePatches: new Map([[node.id, { data, updatedAt }]]),
+        }),
+        1,
+      )) props.invalidate("no-cache-fallback");
     } catch {
       props.showNotice("负向词保存失败，请再试一次");
     }
@@ -151,13 +123,17 @@ export function GeneratePanel(props: {
         vibe: node.data.vibe ?? "",
         style: node.data.style ?? "",
       });
-      await api.updateNode({
-        id: node.id,
-        data: { ...node.data, prompt: r.prompt, negative: r.negative },
-      });
+      const data = { ...node.data, prompt: r.prompt, negative: r.negative };
+      const { updatedAt } = await api.updateNode({ id: node.id, data });
+      return { data, updatedAt };
     },
-    onSuccess: () => {
-      props.invalidate();
+    onSuccess: ({ data, updatedAt }) => {
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodePatches: new Map([[node.id, { data, updatedAt }]]),
+        }),
+        1,
+      )) props.invalidate("no-cache-fallback");
       props.showNotice("提示词已扩写并保存到卡片");
     },
     onError: (e) =>
@@ -204,7 +180,17 @@ export function GeneratePanel(props: {
     },
     onSuccess: (r) => {
       props.showNotice(r.referenceUsed ? "参考图生成好了（参考已转描述）" : "参考图生成好了");
-      props.invalidate();
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodePatches: new Map([[node.id, {
+            imageUrl: r.imageUrl, thumbUrl: null,
+            imageBlobKey: r.imageBlobKey, thumbBlobKey: null,
+            updatedAt: r.updatedAt,
+            ...(r.data ? { data: r.data } : {}),
+          }]]),
+        }),
+        1,
+      )) props.invalidate("no-cache-fallback");
     },
     onError: () => props.showNotice("生成失败，请换个描述再试"),
   });
@@ -223,9 +209,14 @@ export function GeneratePanel(props: {
         x: node.x + node.w + 56,
         y: node.y + node.h + 40,
       }),
-    onSuccess: ({ node: placed }) => {
+    onSuccess: ({ node: placed, edge }) => {
       props.showNotice("已放回画布");
-      props.invalidate();
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodes: [placed], edges: edge ? [edge] : [],
+        }),
+        1,
+      )) props.invalidate("no-cache-fallback");
       props.onSelectNode(placed.id);
     },
     onError: () => props.showNotice("放回画布失败，请再试一次"),
@@ -233,9 +224,18 @@ export function GeneratePanel(props: {
   const applyGeneration = useMutation({
     mutationFn: (generationId: number) =>
       api.applyGeneration({ generationId, nodeId: node.id }),
-    onSuccess: () => {
+    onSuccess: (applied) => {
       props.showNotice("已设为这张卡的参考图");
-      props.invalidate();
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodePatches: new Map([[node.id, {
+            imageUrl: applied.imageUrl, thumbUrl: null,
+            imageBlobKey: applied.imageBlobKey, thumbBlobKey: null,
+            updatedAt: applied.updatedAt,
+          }]]),
+        }),
+        1,
+      )) props.invalidate("no-cache-fallback");
     },
     onError: () => props.showNotice("设置失败，请再试一次"),
   });
@@ -254,11 +254,14 @@ export function GeneratePanel(props: {
   ) => {
     try {
       await props.flushBefore();
-      await api.updateNode({
-        id: node.id,
-        data: { ...node.data, [key]: String(resultNodeId) },
-      });
-      props.invalidate();
+      const data = { ...node.data, [key]: String(resultNodeId) };
+      const { updatedAt } = await api.updateNode({ id: node.id, data });
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodePatches: new Map([[node.id, { data, updatedAt }]]),
+        }),
+        1,
+      )) props.invalidate("no-cache-fallback");
       props.showNotice(key === "firstFrameId" ? "已设为首帧" : "已设为尾帧");
     } catch {
       props.showNotice("设置失败，请再试一次");

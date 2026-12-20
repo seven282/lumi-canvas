@@ -45,7 +45,7 @@ describe("ui primitives batch 3 (Button surface variant + sm size)", () => {
   });
 
   test("sm/surface specs are owned by component classes", () => {
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     expect(css).toContain(".ui-btn-sm {");
     expect(css).toContain(".ui-btn-surface {");
   });

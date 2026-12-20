@@ -3,6 +3,8 @@
 import { api } from "../api";
 import { KIND_META } from "../lib/kind-meta";
 import { formatDuration } from "../lib/node-utils";
+import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
+import { type CanvasNode } from "../lib/types";
 import { fileToBase64 } from "@hatch/space-sdk/client";
 import { useCallback, type RefObject } from "react";
 
@@ -12,14 +14,15 @@ export function useAudioUpload(props: {
   audioTargetRef: RefObject<number | null>;
   centerWorld: () => { x: number; y: number; };
   findFreeSpot: (w: number, h: number, center: { x: number; y: number; }) => { x: number; y: number; };
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
+  patchBoard: PatchBoard;
   markFreshNode: (id: number) => void;
   revealSpot: (x: number, y: number, w: number, h: number) => void;
   setSelectedId: (id: number | null) => void;
   showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
 }) {
   const {
-    activeBoardId, audioInputRef, audioTargetRef, centerWorld, findFreeSpot, invalidateBoard,
+    activeBoardId, audioInputRef, audioTargetRef, centerWorld, findFreeSpot, invalidateBoard, patchBoard,
     markFreshNode, revealSpot, setSelectedId, showNotice,
   } = props;
   const pickAudioFor = useCallback((nodeId: number | null) => {
@@ -79,6 +82,7 @@ export function useAudioUpload(props: {
           });
         }
         let target = audioTargetRef.current;
+        let created: CanvasNode | null = null;
         if (target == null) {
           if (activeBoardId == null) return false;
           const meta = KIND_META.audio;
@@ -98,6 +102,7 @@ export function useAudioUpload(props: {
             data: { category: "配音" },
           });
           target = node.id;
+          created = node;
           setSelectedId(node.id);
           markFreshNode(node.id);
         }
@@ -110,7 +115,7 @@ export function useAudioUpload(props: {
           webm: "audio/webm",
         };
         const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-        await api.uploadAudio({
+        const uploaded = await api.uploadAudio({
           nodeId: target,
           dataBase64,
           mimeType: mimeType || file.type || extMime[ext] || "audio/mpeg",
@@ -118,7 +123,18 @@ export function useAudioUpload(props: {
           durationSec: durationSec ? durationSec.toFixed(1) : "",
           waveform,
         });
-        invalidateBoard();
+        const patched = patchBoard(
+          (old) => applyNodeEdgePatch(old, {
+            nodes: created ? [created] : [],
+            nodePatches: new Map([[target, {
+              imageUrl: uploaded.audioUrl, thumbUrl: null,
+              imageBlobKey: uploaded.imageBlobKey, thumbBlobKey: null,
+              updatedAt: uploaded.updatedAt, data: uploaded.data,
+            }]]),
+          }),
+          created ? 2 : 1,
+        );
+        if (!patched) invalidateBoard("no-cache-fallback");
         if (!opts?.quiet) showNotice(durationSec ? `音频已上传 · ${formatDuration(durationSec)}` : "音频已上传");
         return true;
       } catch (e) {
@@ -128,7 +144,7 @@ export function useAudioUpload(props: {
         audioTargetRef.current = null;
       }
     },
-    [activeBoardId, centerWorld, findFreeSpot, invalidateBoard, markFreshNode, revealSpot, setSelectedId, showNotice],
+    [activeBoardId, centerWorld, findFreeSpot, invalidateBoard, patchBoard, markFreshNode, revealSpot, setSelectedId, showNotice],
   );
 
   return { pickAudioFor, onAudioChosen };

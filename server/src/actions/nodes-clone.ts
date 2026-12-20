@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, coordSchema, dataInSchema, deltaSchema, payloadWithinBudget, remapDataRefs, stripCardLock } from "../core";
-import { assertBoardExists, kindSchema, nodeOut, type NodeRow, nodeToOut, touchBoard, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity } from "../shared";
+import { assertBoardExists, kindSchema, nodeOut, edgeOut, type NodeRow, nodeToOut, touchBoard, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity } from "../shared";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 export const nodeCloneActions = {
@@ -35,7 +35,8 @@ export const nodeCloneActions = {
     }).refine((v) => payloadWithinBudget({ nodes: v.nodes, edges: v.edges }), {
       message: "复制数据太大了（超过 16MB），先减少要复制的卡片再操作。",
     }),
-    response: z.object({ nodes: z.array(nodeOut) }),
+    // edges ride along for the client's local cache patch (151).
+    response: z.object({ nodes: z.array(nodeOut), edges: z.array(edgeOut) }),
     async handler(ctx, args) {
       await assertBoardExists(ctx, args.boardId);
       if (new Set(args.nodes.map((n) => n.sourceId)).size !== args.nodes.length) {
@@ -92,6 +93,7 @@ export const nodeCloneActions = {
         });
       }
       const seen = new Set<string>();
+      const createdEdges: { id: number; fromId: number; toId: number; label: string }[] = [];
       for (const e of args.edges) {
         const fromId = idMap.get(e.fromId);
         const toId = idMap.get(e.toId);
@@ -99,6 +101,7 @@ export const nodeCloneActions = {
         const key = `${Math.min(fromId, toId)}-${Math.max(fromId, toId)}`;
         if (seen.has(key)) continue;
         seen.add(key);
+        createdEdges.push({ id: edgeId, fromId, toId, label: e.label ?? "" });
         statements.push(
           db.insert(schema.edges).values({
             id: edgeId++,
@@ -116,6 +119,7 @@ export const nodeCloneActions = {
       ctx.invalidateQueries();
       return {
         nodes: await Promise.all(created.map((r) => nodeToOut(ctx, r))),
+        edges: createdEdges,
       };
     },
   }),
@@ -135,7 +139,13 @@ export const nodeCloneActions = {
       color: z.string().max(20).default("orange"),
       data: dataInSchema.default({}),
     }),
-    response: z.object({ node: nodeOut }),
+    // removedEdgeId + the two new edges ride along so the
+    // client patches locally instead of refetching (151).
+    response: z.object({
+      node: nodeOut,
+      removedEdgeId: z.number(),
+      edges: z.array(edgeOut),
+    }),
     async handler(ctx, args) {
       await assertBoardExists(ctx, args.boardId);
       const db = ctx.db<typeof schema>();
@@ -203,6 +213,11 @@ export const nodeCloneActions = {
           imageBlobKey: null, thumbBlobKey: null,
           createdAt: now, updatedAt: now,
         }),
+        removedEdgeId: args.edgeId,
+        edges: [
+          { id: edgeId, fromId: edge.fromId, toId: nodeId, label: edge.label ?? "" },
+          { id: edgeId + 1, fromId: nodeId, toId: edge.toId, label: "" },
+        ],
       };
     },
   }),

@@ -21,7 +21,7 @@ describe("弹窗固定顶栏 v1.6.28", () => {
     const dialog = read("client/src/components/ui/Dialog.tsx");
     expect(dialog).toContain('className={`dialog-header');
     expect(dialog).toContain("shrink-0");
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     const bar = css.slice(css.indexOf(".dialog-header {"));
     expect(bar).toContain("position: sticky");
     expect(bar).toContain("background: var(--panel)");

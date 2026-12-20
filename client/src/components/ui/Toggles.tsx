@@ -3,7 +3,7 @@
 // instead of hand-rolled switches and native checkboxes.
 // Switch track 51x31 + 27 knob (HIG), 44px hit area around it;
 // checkbox/radio box 22px inside a >=44px tall label row;
-// slider styling lives in styles/components.css (.ui-slider owns
+// slider styling lives in styles/components-*.css (.ui-slider owns
 // the range spec since v1.6.23; no raw type="range" outside).
 import type { ReactNode, Ref } from "react";
 import { Check } from "lucide-react";
@@ -131,7 +131,7 @@ export function Radio(props: {
 }
 
 /** Slider: native range with the shared .ui-slider spec (track,
- *  thumb, hit height) from styles/components.css. Controlled via
+ *  thumb, hit height) from styles/components-*.css. Controlled via
  *  `value`, or uncontrolled via `defaultValue` + `ref` for the
  *  animation-preview scrubber (driven imperatively per frame). */
 export function Slider(props: {

@@ -1,0 +1,111 @@
+/* Component utilities (review 163 split of components.css 1/5):
+   radius/layer/motion/layout @utility rules, unlayered exactly
+   as before; import order in index.css preserves the cascade. */
+/* Component specs for components/ui primitives: buttons, menus,
+   dark bars, inputs, empty states, skeletons. */
+
+/* Radius scale utilities (v1.4.9): r-sm/md/lg/xl bind the
+   --radius-* tokens so markup never hard-codes a px radius;
+   sm:r-xl etc. work like any Tailwind utility. */
+@utility r-sm { border-radius: var(--radius-sm); }
+@utility r-md { border-radius: var(--radius-md); }
+@utility r-lg { border-radius: var(--radius-lg); }
+@utility r-xl { border-radius: var(--radius-xl); }
+@utility r-t-xl {
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+}
+
+/* Layer utilities (v1.6.30): markup names the layer it sits in
+   (z-panel / z-menu / z-toast …); the numbers live once in
+   tokens.css (--z-*). Bare z-40 / z-[60] are banned by
+   scripts/check-tokens.mjs. */
+@utility z-raised { z-index: var(--z-raised); }
+@utility z-sticky { z-index: var(--z-sticky); }
+@utility z-rail { z-index: var(--z-rail); }
+@utility z-banner-stack { z-index: var(--z-banner-stack); }
+@utility z-banner { z-index: var(--z-banner); }
+@utility z-panel { z-index: var(--z-panel); }
+@utility z-menu { z-index: var(--z-menu); }
+@utility z-dialog { z-index: var(--z-dialog); }
+@utility z-toast { z-index: var(--z-toast); }
+@utility z-stage { z-index: var(--z-stage); }
+@utility z-tooltip { z-index: var(--z-tooltip); }
+
+/* Motion utilities (v1.6.30): every class-driven transition runs
+   on the duration/easing tokens — Tailwind's transition-*
+   defaults (150ms, its own curve) are banned in markup.
+   trans = the standard property set at micro duration;
+   dur-* steps a trans up to standard/panel when the move is
+   bigger than a hover. Reduced motion kills them in motion.css. */
+@utility trans {
+  transition-property: color, background-color, border-color,
+    opacity, transform, box-shadow;
+  transition-duration: var(--dur-micro);
+  transition-timing-function: var(--ease-standard);
+}
+@utility trans-colors {
+  transition-property: color, background-color, border-color;
+  transition-duration: var(--dur-micro);
+  transition-timing-function: var(--ease-standard);
+}
+@utility trans-opacity {
+  transition-property: opacity;
+  transition-duration: var(--dur-micro);
+  transition-timing-function: var(--ease-standard);
+}
+@utility trans-transform {
+  transition-property: transform;
+  transition-duration: var(--dur-micro);
+  transition-timing-function: var(--ease-standard);
+}
+@utility trans-all {
+  transition-property: all;
+  transition-duration: var(--dur-standard);
+  transition-timing-function: var(--ease-standard);
+}
+@utility trans-width {
+  transition-property: width;
+  transition-duration: var(--dur-standard);
+  transition-timing-function: var(--ease-standard);
+}
+@utility dur-micro { transition-duration: var(--dur-micro); }
+@utility dur-standard { transition-duration: var(--dur-standard); }
+@utility dur-panel { transition-duration: var(--dur-panel); }
+
+/* Layout constraint utilities (v1.6.30): the recurring
+   calc() ceilings, named once instead of arbitrary values.
+   gutter = floating pill keeps 8px each side; menu = popover
+   under the top bar; context = right-click menu; rail = tool
+   rail between top bar and zoom capsule (vh first for older
+   WebViews, dvh where supported). */
+@utility max-w-gutter { max-width: calc(100% - 16px); }
+@utility max-w-gutter-vw { max-width: calc(100vw - 24px); }
+/* Menu height (item 95): vh fallback, then dvh + safe area. */
+@utility max-h-menu { max-height: calc(100vh - 96px - env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px)); }
+@utility max-h-context { max-height: calc(100vh - 32px); }
+@utility max-h-rail {
+  max-height: calc(100vh - 148px);
+  max-height: calc(100dvh - 148px);
+}
+/* Menu ceilings (code-review 15): vh first so older WebViews
+   that drop dvh still cap the menu instead of overflowing. */
+@utility max-h-rail-menu {
+  max-height: 86vh;
+  max-height: 86dvh;
+}
+@utility max-h-select-menu {
+  max-height: min(82vh, 640px);
+  max-height: min(82dvh, 640px);
+}
+
+/* Named shadows that are not on the xs–2xl elevation scale:
+   panel = floating chrome, drop = drag-insertion line,
+   inset-line = preview frame hairline, text-shadow = ink on
+   photos (a text shadow, not a box shadow). */
+@utility shadow-panel { box-shadow: var(--shadow-panel); }
+@utility shadow-drop { box-shadow: inset 0 2px 0 var(--selection); }
+@utility shadow-inset-line { box-shadow: var(--shadow-inset-line); }
+@utility text-shadow { text-shadow: var(--shadow-text); }
+@utility grid-cols-compare { grid-template-columns: 64px 1fr 1fr; }
+@utility w-indent { width: calc(100% - 20px); }

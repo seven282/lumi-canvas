@@ -3,6 +3,7 @@
 import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
+import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
 import { DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, SkeletonRows, RowButton, ToggleChip } from "../ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, Trash2, X } from "lucide-react";
@@ -14,7 +15,8 @@ export function CardTemplatesPanel(props: {
   templateSpot: () => { x: number; y: number };
   onApplied: (node: CanvasNode) => void;
   onClose: () => void;
-  invalidate: () => void;
+  invalidate: (reason: string) => void;
+  patchBoard: PatchBoard;
   showNotice: (t: string) => void;
 }) {
   const templatesQuery = useQuery({
@@ -34,7 +36,10 @@ export function CardTemplatesPanel(props: {
       });
     },
     onSuccess: ({ node }) => {
-      props.invalidate();
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, { nodes: [node] }),
+        1,
+      )) props.invalidate("no-cache-fallback");
       props.onClose();
       props.onApplied(node);
       props.showNotice(`模板卡「${node.title || "未命名"}」已放到画布上`);

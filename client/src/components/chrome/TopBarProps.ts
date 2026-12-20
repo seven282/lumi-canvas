@@ -54,7 +54,7 @@ export interface TopBarProps {
   canUndo: boolean;
   historyBusy: boolean;
   importInputRef: RefObject<HTMLInputElement | null>;
-  invalidateBoard: () => void;
+  invalidateWorkspace: () => void;
   isOnline: boolean;
   mutating: number;
   nodes: CanvasNode[];

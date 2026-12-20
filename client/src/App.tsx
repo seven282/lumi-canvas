@@ -122,7 +122,7 @@ export function App() {
     showTopMore,
   });
   const {
-    invalidateBoard, runEdit, replayQueue, lastSavedUpdatedAtRef, markFreshNode,
+    invalidateBoard, invalidateWorkspace, patchBoard, runEdit, replayQueue, lastSavedUpdatedAtRef, markFreshNode,
   } = useReliability({
     activeBoardId, isOnline, offlineQueueRef, persistQueue, queryClient, setFreshNodeId,
     showNotice,
@@ -143,7 +143,7 @@ export function App() {
     jumpToCard, stepCardSearch,
   } = useBoardActions({
     activeBoardId, animateViewport, boardQuery, canvasRef, cardSearchNav, connectFromId,
-    duplicateMerging, edges, fittedBoardsRef, flushInspector, invalidateBoard, lastSavedUpdatedAtRef,
+    duplicateMerging, edges, fittedBoardsRef, flushInspector, invalidateBoard, patchBoard, lastSavedUpdatedAtRef,
     markFreshNode, nodeById, nodes, pendingFocusRef, queryClient, runEdit,
     selectedId, selectedIds, setBoardId, setCardSearchNav, setConnectFromId, setDuplicateBusy,
     setDuplicateGroups, setDuplicateMerging, setEditingTextId, setFreshEdgeId, setGeneratingId, setHighlightId,
@@ -167,7 +167,7 @@ export function App() {
   const {
     pickImageFor, onFileChosen,
   } = useImageUpload({
-    activeBoardId, centerWorld, fileInputRef, findFreeSpot, invalidateBoard, markFreshNode,
+    activeBoardId, centerWorld, fileInputRef, findFreeSpot, invalidateBoard, patchBoard, markFreshNode,
     revealSpot, setSelectedId, showNotice, uploadImage, uploadSpotRef, uploadTargetRef,
   });
   const {
@@ -177,7 +177,7 @@ export function App() {
     exportUiCode, exportCanvasPng, exportZip, onImportFile, exportTransparentZip, exportAnimatedZip,
     exportVideoPack,
   } = useExports({
-    activeBoard, activeBoardId, autoBackup, edges, exportBusy, invalidateBoard,
+    activeBoard, activeBoardId, autoBackup, edges, exportBusy, invalidateBoard, invalidateWorkspace, patchBoard,
     logClient, nodeById, nodes, readOnly, saveAutoBackup, selectedIds,
     serverNodes, setBoardId, setConnectFromId, setExportBusy, setSelectedEdgeId, setSelectedId,
     showNotice,
@@ -185,7 +185,7 @@ export function App() {
   const {
     runGenerationQueue, runBatchGenerate, runBatchVariants,
   } = useGenerationQueue({
-    batchCancelRef, batchGen, batchSkipRef, edges, invalidateBoard, logClient,
+    batchCancelRef, batchGen, batchSkipRef, edges, invalidateBoard, patchBoard, logClient,
     markFreshNode, nodeById, nodes, setBatchGen, setGeneratingId, setQueueExpanded,
     setQueueNow, showNotice,
   });
@@ -210,19 +210,19 @@ export function App() {
   const {
     reorderShots, moveShotInTimeline, toggleShotLink, updateShapeStyle,
   } = useTimelineActions({
-    activeBoardId, batchUpdateNodes, edges, invalidateBoard, nodes, showNotice,
+    activeBoardId, batchUpdateNodes, edges, invalidateBoard, patchBoard, nodes, showNotice,
     updateNode,
   });
   const {
     pickAudioFor, onAudioChosen,
   } = useAudioUpload({
-    activeBoardId, audioInputRef, audioTargetRef, centerWorld, findFreeSpot, invalidateBoard,
+    activeBoardId, audioInputRef, audioTargetRef, centerWorld, findFreeSpot, invalidateBoard, patchBoard,
     markFreshNode, revealSpot, setSelectedId, showNotice,
   });
   const {
     pickLottieFor, onLottieChosen, importFiles, exportLottieCard,
   } = useLottieAndImport({
-    activeBoardId, audioTargetRef, centerWorld, findFreeSpot, importingRef, invalidateBoard,
+    activeBoardId, audioTargetRef, centerWorld, findFreeSpot, importingRef, invalidateBoard, patchBoard,
     logClient, lottieInputRef, lottieTargetRef, markFreshNode, onAudioChosen, onFileChosen,
     readOnly, revealSpot, setSelectedId, showNotice, uploadTargetRef,
   });
@@ -231,7 +231,7 @@ export function App() {
     addCommentFor, groupScopeOf, alignSelection,
   } = useLibraryActions({
     activeBoardId, addNode, batchCancelRef, batchGen, batchUpdateNodes, centerWorld,
-    createNode, edges, invalidateBoard, logClient, markFreshNode, nodeById,
+    createNode, edges, invalidateBoard, patchBoard, logClient, markFreshNode, nodeById,
     nodes, readOnly, revealSpot, runGenerationQueue, selected, selectedNodes,
     setOverrides, setSelectedId, showNotice, updateNode,
   });
@@ -254,7 +254,7 @@ export function App() {
     visibleEdges, insertOnEdge,
   } = useCanvasDerived({
     activeBoardId, canvasSize, connectFromId, draggingId, edges, highlightId,
-    invalidateBoard, markFreshNode, nodeById, nodes, opening, perfHintBoardRef,
+    invalidateBoard, patchBoard, markFreshNode, nodeById, nodes, opening, perfHintBoardRef,
     pointerWorld, readOnly, selectedEdgeId, selectedIds, setEdgeInsertId, setEdgeLabelDraft,
     setSelectedEdgeId, setSelectedId, showNotice, smoothMode, toggleSmoothMode, viewport,
   });
@@ -263,7 +263,7 @@ export function App() {
   } = useRightPanelRenderers({
     activeBoardId, aiPresence, createAngleSlots, edges, exportVideoPack, flushInspector,
     generateFromCard, generatePresence, generatingId, inspectorFocus, inspectorNode, inspectorPresence,
-    inspectorWidth, invalidateBoard, lastSavedUpdatedAtRef, linkedAudioOf, linkedCharactersOf, linkedPromptsOf,
+    inspectorWidth, invalidateBoard, patchBoard, lastSavedUpdatedAtRef, linkedAudioOf, linkedCharactersOf, linkedPromptsOf,
     nodes, pickLottieFor, readOnly, registerInspectorFlush, selected, selectedIds,
     selectedImageRefs, setInspectorWidth, setOpenPanel, setSelectedId, setShowAiChat, setUiEditorId,
     setVariantInstruction, setVariantNodeId, showNotice, toggleShotLink, updateNode, runPromptAb,
@@ -428,7 +428,7 @@ export function App() {
         exportMarkdown={exportMarkdown} exportPresence={exportPresence} exportProjectJson={exportProjectJson} exportQcReport={exportQcReport} exportSelectedImageHtml={exportSelectedImageHtml}
         exportSelection={exportSelection} exportShotPack={exportShotPack} exportStoryboard={exportStoryboard} exportSubtitles={exportSubtitles} exportUiCode={exportUiCode}
         exportWorkflow={exportWorkflow} exportZip={exportZip} canRedo={canRedo} canUndo={canUndo} historyBusy={historyBusy} importInputRef={importInputRef}
-        invalidateBoard={invalidateBoard} isOnline={isOnline} mutating={mutating} nodes={nodes} numberShots={numberShots}
+        invalidateWorkspace={invalidateWorkspace} isOnline={isOnline} mutating={mutating} nodes={nodes} numberShots={numberShots}
         offlineQueue={offlineQueue} openError={openError} openPngExport={openPngExport} perfNow={perfNow} boardView={boardView} lastDataTab={lastDataTab}
         readOnly={readOnly} readOnlyManual={readOnlyManual} redo={redo} runBatchGenerate={runBatchGenerate} selectedUiFrame={selectedUiFrame}
         setBoardId={setBoardId} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel} gridDensity={gridDensity} onGridDensity={setGridDensity} canvasBg={canvasBg} onCanvasBg={setCanvasBg}
@@ -505,7 +505,7 @@ export function App() {
           batchDialog={batchDialog} batchUpdateNodes={batchUpdateNodes} boardOpenMs={boardOpenMs} centerWorld={centerWorld} copyNodePack={copyNodePack}
           createAngleSlots={createAngleSlots} createSnapshot={createSnapshot} dataPanel={dataPanel} deleteSnapshot={deleteSnapshot} detectDuplicates={detectDuplicates}
           edges={edges} exportBusy={exportBusy} exportZip={exportZip} focusNode={focusNode} imageEditId={imageEditId}
-          imageEditTab={imageEditTab} invalidateBoard={invalidateBoard} logClient={logClient} markFreshNode={markFreshNode} nodeById={nodeById}
+          imageEditTab={imageEditTab} invalidateBoard={invalidateBoard} invalidateWorkspace={invalidateWorkspace} patchBoard={patchBoard} logClient={logClient} markFreshNode={markFreshNode} nodeById={nodeById}
           nodes={nodes} offlineQueue={offlineQueue} openImageEditor={openImageEditor} openPngExport={openPngExport} pngExportId={pngExportId}
           pngExportMode={pngExportMode} previewId={previewId} prototypeStartId={prototypeStartId} readOnly={readOnly} replayQueue={replayQueue}
           restoreSnapshot={restoreSnapshot} revealSpot={revealSpot} runMultiAngle={runMultiAngle} saveAutoBackup={saveAutoBackup} selectedNodes={selectedNodes}

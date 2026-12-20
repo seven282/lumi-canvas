@@ -36,7 +36,7 @@ describe("UI 系统补齐 v1.6.30", () => {
       "max-h-rail",
     );
     // iOS switch/checkbox geometry: one spec, not arbitrary classes.
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     for (const spec of [
       ".ui-switch-track",
       "width: 51px",
@@ -74,7 +74,7 @@ describe("UI 系统补齐 v1.6.30", () => {
       "--z-tooltip: 200",
     ])
       expect(tokens).toContain(decl);
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     for (const util of [
       "@utility z-panel",
       "@utility z-menu",
@@ -88,7 +88,7 @@ describe("UI 系统补齐 v1.6.30", () => {
       expect(src).not.toMatch(/\bz-(?:\d+|\[\d+\])\b/);
       expect(src).not.toMatch(/zIndex:\s*\d+/);
     }
-    for (const name of ["base.css", "motion.css", "components.css", "chrome.css"])
+    for (const name of ["base.css", "motion.css", "components-utilities.css", "components-dialogs.css", "components-controls.css", "components-chrome.css", "components-forms.css", "chrome.css"])
       expect(read(`client/src/styles/${name}`)).not.toMatch(/z-index:\s*\d+/);
     // Canvas-world bands stay ordered above any card count.
     expect(CANVAS_Z.guide).toBeLessThan(CANVAS_Z.edge);
@@ -119,7 +119,7 @@ describe("UI 系统补齐 v1.6.30", () => {
       panel: 320,
       exit: 180,
     });
-    for (const name of ["base.css", "motion.css", "components.css", "chrome.css"]) {
+    for (const name of ["base.css", "motion.css", "components-utilities.css", "components-dialogs.css", "components-controls.css", "components-chrome.css", "components-forms.css", "chrome.css"]) {
       const bare = read(`client/src/styles/${name}`).replace(
         /\/\*[\s\S]*?\*\//g,
         "",
@@ -133,7 +133,7 @@ describe("UI 系统补齐 v1.6.30", () => {
         /(?<![\w.-])transition(?:-[a-z]+)?(?=[\s"`])/,
       );
     }
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     for (const util of ["@utility trans ", "@utility trans-colors", "@utility dur-panel"])
       expect(css).toContain(util);
     // Reduced motion kills class transitions too.
@@ -162,13 +162,13 @@ describe("UI 系统补齐 v1.6.30", () => {
     expect(read("scripts/check-tokens.mjs")).toContain(
       "INLINE_STYLE_MAX = 170",
     );
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     for (const spec of [".img-blur-placeholder", ".checkerboard", ".dot-grid-22"])
       expect(css).toContain(spec);
   });
 
   test("8 状态：焦点环/按压/禁用/加载/错误在原语层齐全", () => {
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     expect(css).toContain(":focus-visible {");
     expect(css).toContain("outline: 2px solid var(--accent)");
     expect(css).toContain("button:disabled");

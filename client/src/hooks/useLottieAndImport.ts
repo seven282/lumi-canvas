@@ -8,6 +8,7 @@ import { KIND_META } from "../lib/kind-meta";
 import { parseLottieJson, buildLottieHtmlPage, lottieSettingsOf } from "../lib/lottie";
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../lib/save-file";
 import { type CanvasNode } from "../lib/types";
+import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import { fileToBase64 } from "@hatch/space-sdk/client";
 import { useCallback, type RefObject } from "react";
 
@@ -17,7 +18,8 @@ export function useLottieAndImport(props: {
   centerWorld: () => { x: number; y: number; };
   findFreeSpot: (w: number, h: number, center: { x: number; y: number; }) => { x: number; y: number; };
   importingRef: RefObject<boolean>;
-  invalidateBoard: () => void;
+  invalidateBoard: (reason: string) => void;
+  patchBoard: PatchBoard;
   logClient: (action: string, detail: string) => void;
   lottieInputRef: RefObject<HTMLInputElement | null>;
   lottieTargetRef: RefObject<number | null>;
@@ -31,7 +33,7 @@ export function useLottieAndImport(props: {
   uploadTargetRef: RefObject<number | null>;
 }) {
   const {
-    activeBoardId, audioTargetRef, centerWorld, findFreeSpot, importingRef, invalidateBoard,
+    activeBoardId, audioTargetRef, centerWorld, findFreeSpot, importingRef, invalidateBoard, patchBoard,
     logClient, lottieInputRef, lottieTargetRef, markFreshNode, onAudioChosen, onFileChosen,
     readOnly, revealSpot, setSelectedId, showNotice, uploadTargetRef,
   } = props;
@@ -62,6 +64,7 @@ export function useLottieAndImport(props: {
           return false;
         }
         let target = lottieTargetRef.current;
+        let created: CanvasNode | null = null;
         if (target == null) {
           if (activeBoardId == null) return false;
           const meta = KIND_META.lottie;
@@ -86,16 +89,28 @@ export function useLottieAndImport(props: {
             data: { ...(meta.defaultData ?? {}) },
           });
           target = node.id;
+          created = node;
           setSelectedId(node.id);
           markFreshNode(node.id);
         }
         const { dataBase64 } = await fileToBase64(file);
-        await api.uploadLottie({
+        const uploaded = await api.uploadLottie({
           nodeId: target,
           dataBase64,
           fileName: file.name.slice(0, 120),
         });
-        invalidateBoard();
+        const patched = patchBoard(
+          (old) => applyNodeEdgePatch(old, {
+            nodes: created ? [created] : [],
+            nodePatches: new Map([[target, {
+              imageUrl: uploaded.lottieUrl, thumbUrl: null,
+              imageBlobKey: uploaded.imageBlobKey, thumbBlobKey: null,
+              updatedAt: uploaded.updatedAt, data: uploaded.data,
+            }]]),
+          }),
+          created ? 2 : 1,
+        );
+        if (!patched) invalidateBoard("no-cache-fallback");
         if (!opts?.quiet) showNotice(
           `Lottie 已导入 · ${Math.round(parsed.meta.durationSec * 10) / 10}秒 · ${Math.round(parsed.meta.fr)}fps · ${parsed.meta.layerCount} 图层`,
         );
@@ -107,7 +122,7 @@ export function useLottieAndImport(props: {
         lottieTargetRef.current = null;
       }
     },
-    [activeBoardId, centerWorld, findFreeSpot, invalidateBoard, markFreshNode, revealSpot, setSelectedId, showNotice],
+    [activeBoardId, centerWorld, findFreeSpot, invalidateBoard, patchBoard, markFreshNode, revealSpot, setSelectedId, showNotice],
   );
 
   /* Batch / folder import: many files (or a whole dropped folder)
@@ -146,7 +161,8 @@ export function useLottieAndImport(props: {
       } finally {
         importingRef.current = false;
       }
-      invalidateBoard();
+      // No whole-board refetch (151): each file patched its own
+      // card into the cache as it landed.
       if (total > 1 || plan.skipped > 0 || plan.overflow > 0) {
         const extra = [
           plan.skipped > 0 ? `跳过 ${plan.skipped} 个不支持的文件` : "",
@@ -159,7 +175,7 @@ export function useLottieAndImport(props: {
       logClient("批量导入", `${ok}/${total} 个文件`);
     },
     // onFileChosen is re-created per render; the rest are stable.
-    [readOnly, centerWorld, onAudioChosen, onLottieChosen, invalidateBoard, logClient, showNotice],
+    [readOnly, centerWorld, onAudioChosen, onLottieChosen, logClient, showNotice],
   );
 
   const exportLottieCard = useCallback(

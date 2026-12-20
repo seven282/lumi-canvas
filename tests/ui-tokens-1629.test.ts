@@ -103,7 +103,7 @@ describe("UI 令牌统一 v1.6.29", () => {
         /\b(?:bg|text|border|ring|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d+)?(?:\/\d+)?\b/,
       );
     }
-    for (const name of ["base.css", "motion.css", "components.css", "chrome.css"]) {
+    for (const name of ["base.css", "motion.css", "components-utilities.css", "components-dialogs.css", "components-controls.css", "components-chrome.css", "components-forms.css", "chrome.css"]) {
       const css = read(`client/src/styles/${name}`);
       expect(css).not.toMatch(/#[0-9a-fA-F]{6}\b/);
       expect(css).not.toMatch(/\b(?:font-size|border-radius):\s*[0-9.]+px/);

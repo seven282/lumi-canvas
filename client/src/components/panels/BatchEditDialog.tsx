@@ -24,7 +24,7 @@ export function BatchEditDialog(props: {
   collections?: string[];
   onClose: () => void;
   /** 尺寸延展落卡后通知外层刷新 + 提示 (v1.4.6). */
-  onExtended?: (count: number) => void;
+  onExtended?: (created: CanvasNode[]) => void;
   onApply: (updates: { id: number; title?: string; data?: Record<string, string>; color?: "orange" | "lime" | "blue" | "rose" | "violet" | "sand" | "teal" | "indigo"; w?: number; h?: number }[]) => void;
 }) {
   const [prefix, setPrefix] = useState("");
@@ -94,7 +94,7 @@ export function BatchEditDialog(props: {
     setExtendError("");
     try {
       const byId = new Map(props.nodes.map((n) => [n.id, n]));
-      await api.cloneNodes({
+      const { nodes: created } = await api.cloneNodes({
         boardId: firstNode.boardId,
         // cloneNodes keys copies by sourceId; make each unique.
         nodes: plan.map((copy, i) => ({
@@ -104,7 +104,7 @@ export function BatchEditDialog(props: {
         })),
         edges: [], dx: 0, dy: 0,
       });
-      props.onExtended?.(plan.length);
+      props.onExtended?.(created);
       props.onClose();
     } catch { setExtendError("延展失败，请再试一次（原卡没有改动）。"); }
     finally { setExtendBusy(false); }

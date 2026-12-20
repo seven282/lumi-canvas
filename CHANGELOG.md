@@ -4,6 +4,33 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.44] - 2026-12-20
+
+### 代码审查第 5 轮收尾（151 + 163，39/39）
+- 151（P1 性能）：结构性变更不再整板重拉。创建/删除/复制/
+  上传/生成/导入/连线/批量/资产放入/主体引用等全部改为用
+  服务端返回数据本地 patch 画布缓存（卡/边增删改 + 同步
+  nodeCount/rev/totalNodes），服务端响应相应补齐 edge/URL/
+  blobKey/updatedAt 等字段；workspace 失效仅限项目增删改名
+  与导入新建项目。整板重拉只保留 7 处并逐处注明理由：撤销/
+  重做替换、撤销冲突刷新、快照恢复、回收站恢复、离线重放
+  对账、连线插入失败对账、重复图片合并中途失败对账；其余
+  48 处为无缓存时才触发的 fallback。新增行为测试用假查询
+  客户端证明创建/删除/生成/上传零失效、不触发 getBoard。
+- 163（P3 工程）：components.css（939 行）按域拆为
+  components-utilities/dialogs/controls/chrome/forms 五个
+  文件，规则逐字等价、导入顺序不变，各自登记行数棘轮
+  （111/98/285/350/105，原上限 955）。>550 行 TS 文件拆分：
+  useImageEditor 654→547（抽 useImageEditorSave）、AiPanels
+  551→518（抽 useGenPresets）、AiChatComposer 543→505（抽
+  ai-chat-note）、useExports 594→484（抽 useImportFile）、
+  服务端 nodes 590→481（抽 nodes-edges）、generation
+  586→369（抽 generation-place）、ops 555→265（抽
+  ops-trash）；其余 >550 文件（canvas-png、image-tools、
+  useCanvasPointer、server core、ui-design-export、CardTopBar、
+  AssetPanels、App、UiDesign）登记显式棘轮或下调上限，
+  只降不升。
+
 ## [1.6.43] - 2026-12-20
 
 ### 代码审查 39 项批准修复（131-169）

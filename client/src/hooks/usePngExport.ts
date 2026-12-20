@@ -13,6 +13,7 @@ import { drawWatermark, normalizeWatermark, type WatermarkPosition } from "../li
 import { canvasToFormatBlob, filenameForFormat, formatMeta, type ImageFormat } from "../lib/image-format";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import type { PngExportDialogProps } from "../components/panels/PngExportDialog";
+import { applyNodeEdgePatch } from "../lib/board-patch";
 
 export function usePngExport(props: PngExportDialogProps) {
   const { node } = props;
@@ -288,16 +289,29 @@ export function usePngExport(props: PngExportDialogProps) {
           prompt: node.data.prompt ?? "",
         },
       });
-      await api.uploadImage({ nodeId: created.id, ...upload });
-      const linked = await api
+      const uploaded = await api.uploadImage({ nodeId: created.id, ...upload });
+      const link = await api
         .createEdge({
           boardId: node.boardId,
           fromId: node.id,
           toId: created.id,
           label: "抠图自",
         })
-        .then(() => true, () => false);
-      props.invalidate();
+        .catch(() => null);
+      const linked = link != null;
+      if (!props.patchBoard(
+        (old) => applyNodeEdgePatch(old, {
+          nodes: [created],
+          edges: link ? [link.edge] : [],
+          nodePatches: new Map([[created.id, {
+            imageUrl: uploaded.imageUrl, thumbUrl: uploaded.thumbUrl,
+            imageBlobKey: uploaded.imageBlobKey,
+            thumbBlobKey: uploaded.thumbBlobKey,
+            updatedAt: uploaded.updatedAt,
+          }]]),
+        }),
+        2 + (link?.created ? 1 : 0),
+      )) props.invalidate("no-cache-fallback");
       props.onSelectNode(created.id);
       props.onLog("抠图存为新卡", `${created.title}${linked ? "" : "（连线没连上）"}`);
       props.showNotice(

@@ -46,12 +46,17 @@ const BANNED = [
 
 // File-size ratchets: only ever lowered. App/composition and the
 // split modules stay split; new code goes in a new module.
-const RATCHETS = [
-  ["client/src/App.tsx", 565], // v1.6.17 useAppReminders split (was 590)
+const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
+  ["client/src/lib/canvas-png.ts", 600], ["client/src/lib/image-tools.ts", 597], ["server/src/core.ts", 595],
+  ["client/src/components/canvas/cards/CardTopBar.tsx", 575], ["client/src/hooks/useImageEditorSave.ts", 145],
+  ["client/src/hooks/useImportFile.ts", 140], ["client/src/hooks/useGenPresets.ts", 75],
+  ["server/src/actions/nodes-edges.ts", 125], ["server/src/actions/generation-place.ts", 232],
+  ["server/src/actions/ops-trash.ts", 305], ["client/src/lib/ai-chat-note.ts", 62],
+  ["client/src/App.tsx", 565], // v1.6.17 useAppReminders split
   ["client/src/hooks/useAppReminders.ts", 60], // v1.6.17
   ["client/src/lib/core.ts", 420], // v1.3.9 reliability split
   ["client/src/lib/ui-design.ts", 365], // v1.3.9 ui-components split
-  ["client/src/lib/ui-design-export.ts", 600],
+  ["client/src/lib/ui-design-export.ts", 580], // review 163 ratchet down (measured 578)
   ["client/src/lib/layout-smart.ts", 250],
   ["client/src/lib/primitives.ts", 90],
   ["client/src/lib/card-layers.ts", 480],
@@ -68,9 +73,9 @@ const RATCHETS = [
   ["client/src/lib/ui-font.ts", 130],
   ["client/src/components/canvas/NodeCard.tsx", 470],
   ["client/src/components/panels/Inspector.tsx", 560],
-  ["client/src/components/panels/AiPanels.tsx", 545], // v1.3.1 GenerationHistory split
+  ["client/src/components/panels/AiPanels.tsx", 520], // review 163 useGenPresets split (was 545)
   ["client/src/components/panels/AiChatComposer.tsx", 515],
-  ["client/src/components/panels/UiDesign.tsx", 600], // v1.3.9 left-panel split
+  ["client/src/components/panels/UiDesign.tsx", 565], // review 163 ratchet down (measured 561)
   ["client/src/components/panels/UiPreview.tsx", 220],
   ["client/src/components/panels/UiGenerate.tsx", 280],
   ["client/src/components/panels/inspector/FieldRow.tsx", 120],
@@ -109,7 +114,7 @@ const RATCHETS = [
   ["client/src/lib/ui-docs.ts", 100],
   // v1.2.8 splits + domain modules stay split; caps tightened.
   ["client/src/components/panels/GenerateDialogs.tsx", 470], // v1.3.2 BatchEditDialog split
-  ["client/src/components/panels/AssetPanels.tsx", 590], // v1.3.4 LibraryPanel split + smart album
+  ["client/src/components/panels/AssetPanels.tsx", 575], // review 163 ratchet down (measured 571)
   ["client/src/components/panels/TimelinePanel.tsx", 425],
   ["client/src/components/panels/StoryProjectDialog.tsx", 130],
   ["client/src/components/panels/GenerateFavorites.tsx", 160],
@@ -209,7 +214,7 @@ const RATCHETS = [
   ["client/src/components/panels/CutoutSlider.tsx", 50],
   ["client/src/components/chrome/TopBarExportMenu.tsx", 420],
   ["client/src/components/chrome/TopBarMoreMenu.tsx", 360],
-  ["client/src/hooks/useExports.ts", 590], // v1.6.35 auto-backup split (was 600)
+  ["client/src/hooks/useExports.ts", 490], // review 163 useImportFile split (was 590)
   ["client/src/hooks/useAutoBackup.ts", 110], ["client/src/lib/prefs-payloads.ts", 215],
   ["client/src/hooks/useExportDocs.ts", 340],
   ["client/src/hooks/useExportCode.ts", 200],
@@ -217,11 +222,11 @@ const RATCHETS = [
   ["client/src/hooks/useBoardMutations.ts", 420],
   ["client/src/hooks/useBoardLayout.ts", 340],
   ["client/src/hooks/useBoardFocus.ts", 340],
-  ["client/src/hooks/useImageEditor.ts", 600],
+  ["client/src/hooks/useImageEditor.ts", 550], // review 163 useImageEditorSave split (was 600)
   ["client/src/lib/card-critical.ts", 170],
   // v1.3.4 review splits: every file under 800 lines, new modules
   // ratcheted at birth so the split cannot regrow.
-  ["client/src/hooks/useCanvasPointer.ts", 600], // v1.3.9 aux-hooks split
+  ["client/src/hooks/useCanvasPointer.ts", 596], // review 163 ratchet down (measured 595)
   ["client/src/hooks/useCanvasZoom.ts", 75],
   ["client/src/hooks/useUiDesignEditor.ts", 250],
   ["client/src/lib/canvas-snap.ts", 180],
@@ -390,7 +395,8 @@ for (const file of srcFiles) {
 // the global state rules must stay defined once in the stylesheets
 // — visible keyboard focus, disabled, loading (aria-busy), error
 // (aria-invalid), reduced motion and coarse-pointer 44px targets.
-const stylesText = ["base", "motion", "components", "chrome"]
+const stylesText = ["base", "motion", "components-utilities", "components-dialogs",
+  "components-controls", "components-chrome", "components-forms", "chrome"]
   .map((name) => readFileSync(join(root, `client/src/styles/${name}.css`), "utf8"))
   .join("\n");
 for (const [needle, detail] of [
@@ -569,14 +575,14 @@ for (const [type, component] of [
     }
   };
 
-  // Item 27: CSS files join the line-count ratchet at their
-  // current sizes (components.css is the largest source file;
-  // split by domain to lower its cap, never raise it).
+  // Item 27: CSS line-count ratchet (review 163: components-*).
   const CSS_CAPS = {
     "client/src/styles/base.css": 104, // item 10 rotate/translate overrides
     "client/src/styles/chrome.css": 255,
     "client/src/styles/glass.css": 80, // item 40: glass downgrade split from chrome.css
-    "client/src/styles/components.css": 955,
+    "client/src/styles/components-utilities.css": 111, "client/src/styles/components-dialogs.css": 98,
+    "client/src/styles/components-controls.css": 285, "client/src/styles/components-chrome.css": 350,
+    "client/src/styles/components-forms.css": 105, // review 163 split, measured sizes
     "client/src/styles/index.css": 11,
     "client/src/styles/motion.css": 332, // review 159/150: delay-step classes, dead list-out removed, measured 328
     "client/src/styles/tokens.css": 315, // item 33: media dark copies deleted
@@ -590,9 +596,6 @@ for (const [type, component] of [
       fail(file, lines, "css-size", `${lines} 行超过棘轮上限 ${cap}，按域拆分而不是继续堆`);
     }
   }
-  // components.css split assessment (item 37): ui-primitive
-  // specs in one @layer block, 12 tests read it by path;
-  // splitting must land without parallel style edits.
 
   // Item 37: gate scripts join the line-count ratchet too;
   // caps are current sizes plus small headroom, only down.

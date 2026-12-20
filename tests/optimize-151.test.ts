@@ -31,7 +31,7 @@ describe("统一开关/勾选组件", () => {
   test("开关 HIG 几何：51x31 轨道、27 旋钮、44 触控高", () => {
     const toggles = read("client/src/components/ui/Toggles.tsx");
     // Geometry lives in the component spec since v1.6.30.
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     expect(css).toContain("width: 51px");
     expect(css).toContain("height: 31px");
     expect(css).toContain("width: 27px");
@@ -43,7 +43,7 @@ describe("统一开关/勾选组件", () => {
   test("勾选/单选 22px 盒、整行 >=44、焦点环、禁用只淡盒", () => {
     const toggles = read("client/src/components/ui/Toggles.tsx");
     expect(toggles.match(/ui-check-box/g)?.length).toBe(2);
-    expect(read("client/src/styles/components.css")).toContain("width: 22px");
+    expect((["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"))).toContain("width: 22px");
     expect(toggles.match(/min-h-11/g)?.length).toBeGreaterThanOrEqual(2);
     expect(toggles).toContain("peer-focus-visible:outline");
     expect(toggles).toContain("sr-only");
@@ -84,7 +84,7 @@ describe("统一开关/勾选组件", () => {
   });
 
   test("滑杆/下拉规格归 ui 组件类（v1.6.22/23 收归）", () => {
-    const css = read("client/src/styles/components.css");
+    const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     expect(css).toContain(".ui-slider::-webkit-slider-thumb");
     expect(css).toContain(".ui-slider::-moz-range-progress");
     expect(css).not.toContain('input[type="range"]');
