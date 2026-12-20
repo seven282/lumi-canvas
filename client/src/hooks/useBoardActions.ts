@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CardSearchNav } from "../components/panels/AssetPanels";
-import { type CanvasEdge, type CanvasNode, type DuplicateGroup, type Viewport } from "../lib/types";
+import { type BoardData, type CanvasEdge, type CanvasNode, type DuplicateGroup, type Viewport } from "../lib/types";
 import { type UseQueryResult, type QueryClient } from "@tanstack/react-query";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { useBoardMutations } from "./useBoardMutations";
@@ -11,7 +11,7 @@ import { useBoardFocus } from "./useBoardFocus";
 export interface BoardActionsProps {
   activeBoardId: number | null;
   animateViewport: (target: Viewport, baseMs?: number) => void;
-  boardQuery: UseQueryResult<{ nodes: CanvasNode[]; edges: CanvasEdge[]; rev: number; }, Error>;
+  boardQuery: UseQueryResult<BoardData, Error>;
   canvasRef: RefObject<HTMLDivElement | null>;
   cardSearchNav: CardSearchNav | null;
   connectFromId: number | null;

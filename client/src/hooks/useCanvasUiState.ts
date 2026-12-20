@@ -6,12 +6,24 @@ import { type ContextMenuState, type BoardStateSnapshot, type BatchGenState } fr
 import { clamp } from "../lib/core";
 import { prefersReducedMotion } from "../lib/motion";
 import { noticeKindOf, noticeStayMs } from "../lib/polish";
-import { readCanvasBg, writeCanvasBg, readGridDensity, readLockedGuides, readSavedBoardId, readSavedInspectorWidth, INSPECTOR_MIN_W, INSPECTOR_MAX_W, writeGridDensity, writeLockedGuides, writeSavedInspectorWidth } from "../lib/prefs";
+import { readCanvasBg, writeCanvasBg, readGridDensity, readLockedGuides, readSavedBoardId, readSavedInspectorWidth, INSPECTOR_MIN_W, INSPECTOR_MAX_W, writeGridDensity, writeLockedGuides, writeSavedInspectorWidth, readTheme, writeTheme, readMinimap, writeMinimap, readSmoothMode, writeSmoothMode, readAutoBackup, writeAutoBackup, type AutoBackupPrefs } from "../lib/prefs";
 import { type GridDensity } from "../lib/shortcuts";
+import type { BoardView } from "../components/chrome/BoardDialogs";
 import { guidesFromRect, mergeGuides, type LockedGuide } from "../lib/canvas-groups";
 import { EMPTY_SNAP_GUIDES, type BatchDialogMode, type SnapGuides, type Viewport, type Kind, type CanvasNode, type DuplicateGroup } from "../lib/types";
 import { useQueryClient, useIsMutating } from "@tanstack/react-query";
 import { useState, useCallback, useRef, useEffect } from "react";
+
+/** Transient menus that must never stack (review item 92). */
+export type MenuKey =
+  | "boards"
+  | "export"
+  | "topMore"
+  | "moreTools"
+  | "shape"
+  | "bookmarks"
+  | "zoom"
+  | "batch";
 
 export function useCanvasUiState() {
   const queryClient = useQueryClient();
@@ -128,43 +140,21 @@ export function useCanvasUiState() {
   const [activeLayerId, setActiveLayerId] = useState<string | null>(null);
   const [showTimeline, setShowTimeline] = useState(false);
   const [timelinePreview, setTimelinePreview] = useState(false);
-  const [showMinimap, setShowMinimap] = useState(() => {
-    try {
-      return window.localStorage.getItem("canvas-minimap") !== "off";
-    } catch {
-      return true;
-    }
-  });
+  const [showMinimap, setShowMinimap] = useState(readMinimap);
   const toggleMinimap = useCallback(() => {
     setShowMinimap((v) => {
-      try {
-        window.localStorage.setItem("canvas-minimap", v ? "off" : "on");
-      } catch {
-        /* best-effort */
-      }
+      writeMinimap(!v);
       return !v;
     });
   }, []);
   // Jimeng layout: immersive full-screen canvas, dark by default,
   // light switchable (remembered per device). The class goes on
   // <html> so every token (incl. canvas PNG export) follows.
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    try {
-      return window.localStorage.getItem("canvas-theme") === "light"
-        ? "light"
-        : "dark";
-    } catch {
-      return "dark";
-    }
-  });
+  const [theme, setTheme] = useState<"dark" | "light">(readTheme);
   useEffect(() => {
     document.documentElement.classList.toggle("theme-dark", theme === "dark");
     document.documentElement.classList.toggle("theme-light", theme === "light");
-    try {
-      window.localStorage.setItem("canvas-theme", theme);
-    } catch {
-      /* best-effort */
-    }
+    writeTheme(theme);
   }, [theme]);
   // Canvas grid density: dot spacing, remembered per device.
   const [gridDensity, setGridDensityState] = useState<GridDensity>(readGridDensity);
@@ -214,6 +204,20 @@ export function useCanvasUiState() {
       /* best-effort */
     }
   }, []);
+  // Board view （看板/日历/甘特） + stable top-bar callbacks
+  // (items 94/96): inline arrows in App would defeat TopBar's
+  // memo on every pan frame.
+  const [boardView, setBoardView] = useState<BoardView>(null);
+  const onOpenKanban = useCallback(() => setBoardView("kanban"), []);
+  const onOpenCalendar = useCallback(() => setBoardView("calendar"), []);
+  const onOpenGantt = useCallback(() => setBoardView("gantt"), []);
+  const onToggleTheme = useCallback(
+    () => setTheme((t) => (t === "dark" ? "light" : "dark")),
+    [],
+  );
+  const onOpenHistory = useCallback(() => setShowHistory(true), []);
+  const onOpenHelp = useCallback(() => setShowHelp(true), []);
+  const onOpenShortcuts = useCallback(() => setShowShortcuts(true), []);
   const [showBoards, setShowBoards] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
   // Export menu: low-frequency formats fold under 更多格式 so the
@@ -234,17 +238,26 @@ export function useCanvasUiState() {
   // never stack. Menu roots and their triggers carry data-popup so
   // the outside-tap handler can tell inside from outside. Docked
   // panels （资产 / 图层 / 时间线） keep their X + toggle + Esc.
-  const closeMenus = useCallback((except?: string) => {
-    if (except !== "boards") setShowBoards(false);
-    if (except !== "export") setShowExportMenu(false);
-    if (except !== "topMore") setShowTopMore(false);
-    if (except !== "moreTools") setShowMoreTools(false);
-    if (except !== "shape") setShowShapeMenu(false);
-    if (except !== "bookmarks") setShowBookmarks(false);
-    if (except !== "zoom") setShowZoomMenu(false);
-    if (except !== "batch") {
-      setShowBatchMore(false);
-      setShowBatchAlign(false);
+  // Menu registry (review item 92): every transient menu is
+  // registered once under a MenuKey, so closeMenus' exception is
+  // type-checked — a typo or an unregistered new menu used to
+  // silently stack layers. Adding a menu = one registry line.
+  const closeMenus = useCallback((except?: MenuKey) => {
+    const closers: Record<MenuKey, () => void> = {
+      boards: () => setShowBoards(false),
+      export: () => setShowExportMenu(false),
+      topMore: () => setShowTopMore(false),
+      moreTools: () => setShowMoreTools(false),
+      shape: () => setShowShapeMenu(false),
+      bookmarks: () => setShowBookmarks(false),
+      zoom: () => setShowZoomMenu(false),
+      batch: () => {
+        setShowBatchMore(false);
+        setShowBatchAlign(false);
+      },
+    };
+    for (const key of Object.keys(closers) as MenuKey[]) {
+      if (key !== except) closers[key]();
     }
   }, []);
   // Docked panels （资产 / 图层 / 时间线） never stack with a menu:
@@ -328,6 +341,14 @@ export function useCanvasUiState() {
   const [dataPanel, setDataPanel] = useState<
     null | "trash" | "activity" | "backup" | "ops"
   >(null);
+  // The merged 数据与备份 menu row reopens the last tab used
+  // (review item 86) instead of forcing four menu rows.
+  const [lastDataTab, setLastDataTab] = useState<
+    "trash" | "activity" | "backup" | "ops"
+  >("trash");
+  useEffect(() => {
+    if (dataPanel) setLastDataTab(dataPanel);
+  }, [dataPanel]);
   // Saved card templates live in 更多工具 → 卡片模板 (not the
   // project popup, which is just switch + 新建画布).
   const [showTemplates, setShowTemplates] = useState(false);
@@ -346,49 +367,14 @@ export function useCanvasUiState() {
     return () => window.clearInterval(t);
   }, [batchGen?.finished, batchGen == null]);
   // Automatic backup to an export ZIP on the user's device.
-  const [autoBackup, setAutoBackup] = useState<{
-    enabled: boolean;
-    intervalMin: number;
-    lastAt: number;
-    lastKey: string;
-  }>(() => {
-    try {
-      const raw = window.localStorage.getItem("canvas-auto-backup");
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<{
-          enabled: boolean;
-          intervalMin: number;
-          lastAt: number;
-          lastKey: string;
-        }>;
-        return {
-          enabled: parsed.enabled ?? true,
-          intervalMin: parsed.intervalMin ?? 30,
-          lastAt: parsed.lastAt ?? Date.now(),
-          lastKey: parsed.lastKey ?? "",
-        };
-      }
-    } catch {
-      /* fall through */
-    }
-    return { enabled: true, intervalMin: 30, lastAt: Date.now(), lastKey: "" };
-  });
-  const saveAutoBackup = useCallback(
-    (next: {
-      enabled: boolean;
-      intervalMin: number;
-      lastAt: number;
-      lastKey: string;
-    }) => {
-      setAutoBackup(next);
-      try {
-        window.localStorage.setItem("canvas-auto-backup", JSON.stringify(next));
-      } catch {
-        /* best-effort */
-      }
-    },
-    [],
-  );
+  // Storage lives in prefs (item 89); lastAt/lastKey only move
+  // on success, lastAttemptAt/lastErrorAt carry retry state
+  // (item 100).
+  const [autoBackup, setAutoBackup] = useState<AutoBackupPrefs>(readAutoBackup);
+  const saveAutoBackup = useCallback((next: AutoBackupPrefs) => {
+    setAutoBackup(next);
+    writeAutoBackup(next);
+  }, []);
   const [duplicateGroups, setDuplicateGroups] = useState<
     DuplicateGroup[] | null
   >(null);
@@ -397,13 +383,10 @@ export function useCanvasUiState() {
   const [duplicateMerging, setDuplicateMerging] = useState(false);
   // 流畅模式: earlier viewport culling + thumbnail-first images for
   // big boards / low-memory phones. Remembered per device.
-  const [smoothMode, setSmoothMode] = useState<boolean>(() => {
-    try { return window.localStorage.getItem("canvas-smooth-mode") === "1"; }
-    catch { return false; }
-  });
+  const [smoothMode, setSmoothMode] = useState<boolean>(readSmoothMode);
   const toggleSmoothMode = useCallback((on: boolean) => {
     setSmoothMode(on);
-    try { window.localStorage.setItem("canvas-smooth-mode", on ? "1" : "0"); } catch { /* best-effort */ }
+    writeSmoothMode(on);
   }, []);
   // Mirror to <html data-smooth> so CSS can drop backdrop blur /
   // scroll-fade masks in smooth mode (styles/chrome.css), the same
@@ -519,5 +502,5 @@ export function useCanvasUiState() {
     showNotice("已清除全部锁定参考线");
   }, [boardId, showNotice]);
 
-  return { queryClient, mutating, boardId, setBoardId, viewport, setViewport, selectedId, setSelectedIdState, selectedIds, setSelectedId, setSelection, selectedEdgeId, setSelectedEdgeId, openPanel, setOpenPanel, inspectorWidth, setInspectorWidth, registerInspectorFlush, flushInspector, highlightId, setHighlightId, spaceDown, setSpaceDown, spaceDownRef, handTool, handToolRef, setHandTool, panning, setPanning, marquee, setMarquee, snapGuides, setSnapGuides, lockedGuides, lockGuidesFor, clearLockedGuides, contextMenu, setContextMenu, previewId, setPreviewId, showHistory, setShowHistory, edgeLabelDraft, setEdgeLabelDraft, historyBusy, setHistoryBusy, setHistoryVersion, clipboardRef, pasteCountRef, connectFromId, setConnectFromId, textToolArmed, setTextToolArmed, editingTextId, setEditingTextId, notice, noticeLeaving, freshNodeId, setFreshNodeId, freshEdgeId, setFreshEdgeId, draggingId, setDraggingId, layoutAnimating, setLayoutAnimating, staggerBoardId, setStaggerBoardId, showAssets, setShowAssets, assetsTab, setAssetsTab, cardSearchNav, setCardSearchNav, showLayers, setShowLayers, activeLayerId, setActiveLayerId, showTimeline, setShowTimeline, timelinePreview, setTimelinePreview, showMinimap, setShowMinimap, toggleMinimap, theme, setTheme, gridDensity, setGridDensity, canvasBg, setCanvasBg, edgeInsertId, setEdgeInsertId, showTopMore, setShowTopMore, showMoreTools, setShowMoreTools, showShapeMenu, setShowShapeMenu, showBatchMore, setShowBatchMore, showBatchAlign, setShowBatchAlign, batchBarRef, showHelp, setShowHelp, showGuide, setShowGuide, guideStep, setGuideStep, showSearch, setShowSearch, recentCards, setRecentCards, pendingFocusRef, finishGuide, showBoards, setShowBoards, showExportMenu, setShowExportMenu, showExportMore, setShowExportMore, exportBusy, setExportBusy, showTidyMenu, setShowTidyMenu, readOnlyManual, setReadOnly, showBookmarks, setShowBookmarks, showZoomMenu, setShowZoomMenu, closeMenus, closePanels, isOnline, generatingId, setGeneratingId, showStory, setShowStory, variantNodeId, setVariantNodeId, angleNodeId, setAngleNodeId, refineNodeId, setRefineNodeId, batchDialog, setBatchDialog, showShortcuts, setShowShortcuts, variantInstruction, setVariantInstruction, imageEditId, setImageEditId, imageEditTab, pngExportId, setPngExportId, pngExportMode, showAiChat, setShowAiChat, presenting, setPresenting, presentIndex, setPresentIndex, inspectorFocus, setInspectorFocus, openImageEditor, openPngExport, dataPanel, setDataPanel, showTemplates, setShowTemplates, uiEditorId, setUiEditorId, prototypeStartId, setPrototypeStartId, showUiGenerate, setShowUiGenerate, batchGen, setBatchGen, batchCancelRef, batchSkipRef, queueExpanded, setQueueExpanded, queueNow, setQueueNow, autoBackup, saveAutoBackup, duplicateGroups, setDuplicateGroups, duplicateBusy, setDuplicateBusy, duplicateKeeper, setDuplicateKeeper, duplicateMerging, setDuplicateMerging, smoothMode, toggleSmoothMode, boardOpenMs, setBoardOpenMs, boardOpenStartRef, perfHintBoardRef, canvasSize, overrides, setOverrides, pointerWorld, setPointerWorld, canvasRef, fileInputRef, audioInputRef, lottieInputRef, lottieTargetRef, audioTargetRef, importInputRef, batchInputRef, folderInputRef, importingRef, uploadTargetRef, uploadSpotRef, fittedBoardsRef, dismissNotice, showNotice, showError };
+  return { queryClient, mutating, boardId, setBoardId, viewport, setViewport, selectedId, setSelectedIdState, selectedIds, setSelectedId, setSelection, selectedEdgeId, setSelectedEdgeId, openPanel, setOpenPanel, inspectorWidth, setInspectorWidth, registerInspectorFlush, flushInspector, highlightId, setHighlightId, spaceDown, setSpaceDown, spaceDownRef, handTool, handToolRef, setHandTool, panning, setPanning, marquee, setMarquee, snapGuides, setSnapGuides, lockedGuides, lockGuidesFor, clearLockedGuides, contextMenu, setContextMenu, previewId, setPreviewId, showHistory, setShowHistory, edgeLabelDraft, setEdgeLabelDraft, historyBusy, setHistoryBusy, setHistoryVersion, clipboardRef, pasteCountRef, connectFromId, setConnectFromId, textToolArmed, setTextToolArmed, editingTextId, setEditingTextId, notice, noticeLeaving, freshNodeId, setFreshNodeId, freshEdgeId, setFreshEdgeId, draggingId, setDraggingId, layoutAnimating, setLayoutAnimating, staggerBoardId, setStaggerBoardId, showAssets, setShowAssets, assetsTab, setAssetsTab, cardSearchNav, setCardSearchNav, showLayers, setShowLayers, activeLayerId, setActiveLayerId, showTimeline, setShowTimeline, timelinePreview, setTimelinePreview, showMinimap, setShowMinimap, toggleMinimap, theme, setTheme, gridDensity, setGridDensity, canvasBg, setCanvasBg, edgeInsertId, setEdgeInsertId, showTopMore, setShowTopMore, showMoreTools, setShowMoreTools, showShapeMenu, setShowShapeMenu, showBatchMore, setShowBatchMore, showBatchAlign, setShowBatchAlign, batchBarRef, showHelp, setShowHelp, showGuide, setShowGuide, guideStep, setGuideStep, showSearch, setShowSearch, recentCards, setRecentCards, pendingFocusRef, finishGuide, showBoards, setShowBoards, showExportMenu, setShowExportMenu, showExportMore, setShowExportMore, exportBusy, setExportBusy, showTidyMenu, setShowTidyMenu, readOnlyManual, setReadOnly, showBookmarks, setShowBookmarks, showZoomMenu, setShowZoomMenu, closeMenus, closePanels, boardView, setBoardView, onOpenKanban, onOpenCalendar, onOpenGantt, onToggleTheme, onOpenHistory, onOpenHelp, onOpenShortcuts, isOnline, generatingId, setGeneratingId, showStory, setShowStory, variantNodeId, setVariantNodeId, angleNodeId, setAngleNodeId, refineNodeId, setRefineNodeId, batchDialog, setBatchDialog, showShortcuts, setShowShortcuts, variantInstruction, setVariantInstruction, imageEditId, setImageEditId, imageEditTab, pngExportId, setPngExportId, pngExportMode, showAiChat, setShowAiChat, presenting, setPresenting, presentIndex, setPresentIndex, inspectorFocus, setInspectorFocus, openImageEditor, openPngExport, dataPanel, setDataPanel, lastDataTab, showTemplates, setShowTemplates, uiEditorId, setUiEditorId, prototypeStartId, setPrototypeStartId, showUiGenerate, setShowUiGenerate, batchGen, setBatchGen, batchCancelRef, batchSkipRef, queueExpanded, setQueueExpanded, queueNow, setQueueNow, autoBackup, saveAutoBackup, duplicateGroups, setDuplicateGroups, duplicateBusy, setDuplicateBusy, duplicateKeeper, setDuplicateKeeper, duplicateMerging, setDuplicateMerging, smoothMode, toggleSmoothMode, boardOpenMs, setBoardOpenMs, boardOpenStartRef, perfHintBoardRef, canvasSize, overrides, setOverrides, pointerWorld, setPointerWorld, canvasRef, fileInputRef, audioInputRef, lottieInputRef, lottieTargetRef, audioTargetRef, importInputRef, batchInputRef, folderInputRef, importingRef, uploadTargetRef, uploadSpotRef, fittedBoardsRef, dismissNotice, showNotice, showError };
 }

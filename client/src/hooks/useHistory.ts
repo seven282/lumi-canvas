@@ -3,8 +3,8 @@
 import { api } from "../api";
 import { type BoardStateSnapshot, boardStateKey, nodeToFull } from "../lib/app-shared";
 import { type UseQueryResult } from "@tanstack/react-query";
-import { useRef, useCallback, useEffect, type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode, type CanvasEdge } from "../lib/types";
+import { useRef, useState, useCallback, useEffect, type Dispatch, type SetStateAction } from "react";
+import { type BoardData, type CanvasNode, type CanvasEdge } from "../lib/types";
 
 /** Dynamic depth (item 17): each step retains a whole-board
  *  snapshot, so big boards keep fewer steps instead of 60 copies
@@ -26,7 +26,7 @@ export function pushHistoryStep<T>(
 
 export function useHistory(props: {
   activeBoardId: number | null;
-  boardQuery: UseQueryResult<{ nodes: CanvasNode[]; edges: CanvasEdge[]; rev: number; }, Error>;
+  boardQuery: UseQueryResult<BoardData, Error>;
   edges: CanvasEdge[];
   historyBusy: boolean;
   invalidateBoard: () => void;
@@ -58,10 +58,19 @@ export function useHistory(props: {
   } | null>(null);
   const coalesceUntilRef = useRef(0);
   const applyingRef = useRef<{ key: string; until: number } | null>(null);
-  const bumpHistory = useCallback(
-    () => setHistoryVersion((v) => v + 1),
-    [],
-  );
+  // Reactive undo/redo availability (review item 84): the stacks
+  // are refs, so a memoised top bar reading pastRef.current
+  // would show a stale disabled state. Every stack mutation
+  // already funnels through bumpHistory, which now also syncs
+  // these booleans; ZoomBar and the mobile top-bar undo share
+  // them.
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+  const bumpHistory = useCallback(() => {
+    setCanUndo(pastRef.current.length > 0);
+    setCanRedo(futureRef.current.length > 0);
+    setHistoryVersion((v) => v + 1);
+  }, [setHistoryVersion]);
 
   useEffect(() => {
     if (activeBoardId == null || boardQuery.isPending || boardQuery.isError) {
@@ -219,5 +228,5 @@ export function useHistory(props: {
     [undo],
   );
 
-  return { pastRef, futureRef, lastStateRef, undo, redo, undoDelete };
+  return { pastRef, futureRef, lastStateRef, canUndo, canRedo, undo, redo, undoDelete };
 }

@@ -159,6 +159,20 @@ export function useWorkspaceData(props: {
   // Opening covers both requests: if the workspace list fails, the board
   // query never runs, so its own flags alone would spin forever with no
   // way out. Surface either failure (and a slow-open hint) instead.
+  // Truncated board warning (item 106): the server caps the
+  // payload at the board limits and says so; never let a
+  // partial board pass as complete. Once per board per open.
+  const truncatedWarnedRef = useRef<number | null>(null);
+  useEffect(() => {
+    const data = boardQuery.data;
+    if (!data?.truncated || activeBoardId == null) return;
+    if (truncatedWarnedRef.current === activeBoardId) return;
+    truncatedWarnedRef.current = activeBoardId;
+    showNotice(
+      `这个项目太大了（共 ${data.totalNodes} 张卡 / ${data.totalEdges} 条连线），只加载了前 ${data.nodes.length} 张卡。先拆分项目再继续编辑，避免没加载的卡被覆盖。`,
+      { kind: "error" },
+    );
+  }, [boardQuery.data, activeBoardId, showNotice]);
   const syncQuery = useQuery({
     queryKey: ["sync", activeBoardId],
     queryFn: () => api.getSyncStatus({ boardId: activeBoardId ?? 0 }),

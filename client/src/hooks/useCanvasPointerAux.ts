@@ -2,6 +2,7 @@
 // and edge auto-scroll, split verbatim out of useCanvasPointer.ts
 // so every source file stays under the 700-line cap. Both share the
 // main hook's drag ref; behaviour unchanged.
+import type { MenuKey } from "./useCanvasUiState";
 import { type ContextMenuState } from "../lib/app-shared";
 import { edgeScrollSpeed, smoothVelocity } from "../lib/core";
 import { type CanvasNode, type SnapGuides, type Viewport } from "../lib/types";
@@ -54,7 +55,7 @@ export interface CanvasPointerProps {
   batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
   cancelViewportAnim: () => void;
   canvasRef: RefObject<HTMLDivElement | null>;
-  closeMenus: (except?: string | undefined) => void;
+  closeMenus: (except?: MenuKey | undefined) => void;
   connectFromId: number | null;
   createEdge: UseMutationResult<{ id: number; }, Error, { boardId: number; fromId: number; toId: number; label?: string | undefined; }, unknown>;
   handToolRef: RefObject<boolean>;

@@ -1,5 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import type { MenuKey } from "./useCanvasUiState";
 import { type BoardStateSnapshot, type ContextMenuState } from "../lib/app-shared";
 import { classifyImportFile } from "../lib/core";
 import { KIND_META } from "../lib/kind-meta";
@@ -14,7 +15,7 @@ import { readShortcuts } from "../lib/prefs";
 export function useKeyboardShortcuts(props: {
   batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
   clipboardRef: RefObject<BoardStateSnapshot | null>;
-  closeMenus: (except?: string | undefined) => void;
+  closeMenus: (except?: MenuKey | undefined) => void;
   contextMenu: ContextMenuState | null;
   copySelectionToClipboard: () => boolean;
   createFrameAround: (targets: CanvasNode[]) => void;

@@ -3,7 +3,7 @@
 import { api } from "../api";
 import { renderAnimatedBlob } from "../lib/anim-export";
 import { animSettingsOf, STICKER_SETTINGS, animPresetOf } from "../lib/animation";
-import { type ExportScope, boardStateKey } from "../lib/app-shared";
+import { type ExportScope } from "../lib/app-shared";
 import { renderCanvasPng } from "../lib/canvas-png";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
 import { sanitizeFileBase, type ZipEntry, type ZipPartEntry, makeZipBlobAsync, clamp, hasCardImage, CUTOUT_DEFAULTS } from "../lib/core";
@@ -15,17 +15,19 @@ import { exportVideoPackFile } from "../lib/video-pack";
 import { editShotsOf } from "../lib/prompt-pack";
 import { exportFileName, saveNoticeText, requestSaveTarget, exportStamp, saveBlob, type SaveTarget } from "../lib/save-file";
 import { type CanvasEdge, type CanvasNode, type Kind } from "../lib/types";
+import type { AutoBackupPrefs } from "../lib/prefs";
 import { shotTimeRanges, buildSrt, buildEditList, buildQcReport } from "../lib/video";
-import { useCallback, useRef, useEffect, type Dispatch, type SetStateAction } from "react";
+import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { useExportDocs } from "./useExportDocs";
 import { useExportCode } from "./useExportCode";
+import { useAutoBackup } from "./useAutoBackup";
 // Import caps mirror the server (MAX_BOARD_NODES/EDGES in shared-blobs.ts).
 const IMPORT_MAX_NODES = 5000, IMPORT_MAX_EDGES = 10000, IMPORT_MAX_BYTES = 20 * 1024 * 1024;
 
 export interface ExportsProps {
   activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
   activeBoardId: number | null;
-  autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastKey: string; };
+  autoBackup: AutoBackupPrefs;
   edges: CanvasEdge[];
   exportBusy: string | null;
   invalidateBoard: () => void;
@@ -33,7 +35,7 @@ export interface ExportsProps {
   nodeById: Map<number, CanvasNode>;
   nodes: CanvasNode[];
   readOnly: boolean;
-  saveAutoBackup: (next: { enabled: boolean; intervalMin: number; lastAt: number; lastKey: string; }) => void;
+  saveAutoBackup: (next: AutoBackupPrefs) => void;
   selectedIds: number[];
   serverNodes: CanvasNode[];
   setBoardId: Dispatch<SetStateAction<number | null>>;
@@ -83,14 +85,16 @@ export function useExports(props: ExportsProps) {
   }, [activeBoard, nodes, edges, exportBusy, showNotice]);
 
   const exportZip = useCallback(
-    async (scope?: ExportScope, opts?: { directDownload?: boolean; maxImageBytes?: number }) => {
-    if (!activeBoard || exportBusy) return;
+    async (scope?: ExportScope, opts?: { directDownload?: boolean; maxImageBytes?: number }): Promise<boolean> => {
+    // Returns success (item 100): auto-backup must only record
+    // "backed up" after the ZIP actually saved.
+    if (!activeBoard || exportBusy) return false;
     const useNodes = scope?.nodes ?? nodes;
     const useEdges = scope?.edges ?? edges;
     const baseName = scope ? `${activeBoard.name}-${scope.label}` : activeBoard.name;
     if (useNodes.length === 0) {
       showNotice("画布还是空的，先建一张卡再导出");
-      return;
+      return false;
     }
     const filename = exportFileName(baseName, "资产包", "zip");
     const target: SaveTarget = opts?.directDownload
@@ -98,7 +102,7 @@ export function useExports(props: ExportsProps) {
       : await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
       showNotice(saveNoticeText({ status: "cancelled", filename }));
-      return;
+      return false;
     }
     setExportBusy("zip");
     try {
@@ -141,7 +145,12 @@ export function useExports(props: ExportsProps) {
           usedNames.add(name);
           imageEntries.push({ name, data: bytes });
           imageFileByNodeId.set(node.id, name);
-        } catch {
+        } catch (err) {
+          // Size cap aborts the whole pack (item 100): swallowing
+          // it here produced a partial ZIP reported as success.
+          if (err instanceof Error && err.message === "auto-backup-too-large") {
+            throw err;
+          }
           failed++;
         }
       }
@@ -264,6 +273,10 @@ export function useExports(props: ExportsProps) {
         filename,
         target,
       );
+      if (result.status === "cancelled") {
+        showNotice(saveNoticeText(result));
+        return false;
+      }
       void api
         .logClientActivity({
           boardId: activeBoard.id,
@@ -279,12 +292,15 @@ export function useExports(props: ExportsProps) {
             : `含 ${imageEntries.length} 张图片`,
         ),
       );
+      // A pack missing images is not a successful backup.
+      return failed === 0;
     } catch (e) {
       showNotice(
         e instanceof Error && e.message === "auto-backup-too-large"
           ? "自动备份跳过：图片总量超过上限，手动导出资产包不受影响"
           : "打包失败，请再试一次",
       );
+      return false;
     } finally {
       setExportBusy(null);
     }
@@ -292,44 +308,11 @@ export function useExports(props: ExportsProps) {
     [activeBoard, nodes, edges, exportBusy, linkedCharactersOf, linkedPromptsOf, showNotice],
   );
 
-  // Automatic backup: when the board changed since the last backup
-  // and the interval has passed, download an asset ZIP to the device.
-  const autoBackupRef = useRef(autoBackup);
-  autoBackupRef.current = autoBackup;
-  // Latest state for the interval (v1.6.4): the old closure froze
-  // at the last nodes.length change and backed up the OLD canvas.
-  const backupStateRef = useRef({ activeBoard, activeBoardId, edges, exportBusy, exportZip, nodes, readOnly, serverNodes });
-  backupStateRef.current = { activeBoard, activeBoardId, edges, exportBusy, exportZip, nodes, readOnly, serverNodes }; // latest
-  useEffect(() => {
-    const check = () => {
-      const cfg = autoBackupRef.current;
-      const s = backupStateRef.current;
-      if (!cfg.enabled || s.readOnly || s.exportBusy) return;
-      if (s.activeBoardId == null || s.nodes.length === 0) return;
-      const key = `${s.activeBoardId}:${boardStateKey({ nodes: s.serverNodes, edges: s.edges })}`;
-      if (key === cfg.lastKey) return;
-      if (Date.now() - cfg.lastAt < cfg.intervalMin * 60_000) return;
-      // Idle/battery gate + size cap (item 19): skip while hidden
-      // or low-battery/not-charging; next minute tick retries.
-      if (document.hidden) return;
-      const start = () => {
-        saveAutoBackup({ ...cfg, lastAt: Date.now(), lastKey: key });
-        logClient("自动备份", `「${s.activeBoard?.name ?? "项目"}」资产包 ZIP 已下载到设备`);
-        showNotice("自动备份：正在把资产包 ZIP 下载到你的设备（默认下载文件夹）");
-        void s.exportZip(undefined, { directDownload: true, maxImageBytes: 150 * 1024 * 1024 });
-      };
-      const nav = navigator as unknown as {
-        getBattery?: () => Promise<{ charging: boolean; level: number }>;
-      };
-      if (nav.getBattery) {
-        void nav.getBattery()
-          .then((b) => { if (b.charging || b.level > 0.2) start(); })
-          .catch(start);
-      } else start();
-    };
-    const timer = window.setInterval(check, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
+  useAutoBackup({
+    activeBoard, activeBoardId, autoBackup, edges, exportBusy,
+    exportZip, logClient, nodes, readOnly, saveAutoBackup,
+    serverNodes, showNotice,
+  });
 
   const onImportFile = useCallback(
     async (file: File) => {

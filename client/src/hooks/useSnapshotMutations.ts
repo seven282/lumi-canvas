@@ -68,8 +68,10 @@ export function useSnapshotMutations(props: {
   });
   const deleteSnapshot = useMutation({
     mutationFn: (id: number) => api.deleteSnapshot({ id }),
-    onSuccess: () => {
-      showNotice("版本已删除");
+    onSuccess: ({ deleted }) => {
+      // Honest result (item 104): already gone elsewhere is
+      // not a successful delete.
+      showNotice(deleted ? "版本已删除" : "这个版本已不存在，可能已在其他设备删除");
       invalidateSnapshots();
     },
     onError: (_e, id) =>
