@@ -65,7 +65,8 @@ import { useAnimatedViewport } from "./hooks/useAnimatedViewport";
 import { useAutoSnapshots } from "./hooks/useAutoSnapshots";
 import { useWorkspaceData } from "./hooks/useWorkspaceData";
 import { useCanvasUiState } from "./hooks/useCanvasUiState";
-import { usePresentation } from "./hooks/usePresentation"; import { useMenuArrowKeys } from "./hooks/useMenuArrowKeys";
+import { usePresentation } from "./hooks/usePresentation";
+import { useMenuArrowKeys } from "./hooks/useMenuArrowKeys";
 
 // Component engineering round 3 (v0.11.0): NodeCard, Inspector,
 // panels, dialogs and image/anim helpers live in components/ and

@@ -1,6 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { Button, HelpSection } from "../ui";
+import { Button, HelpSection, IconButton, useDialogKeyboard } from "../ui";
 import { X, MousePointerClick, Search } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 
@@ -12,31 +12,36 @@ export function HelpDialog(props: {
   setShowSearch: Dispatch<SetStateAction<boolean>>;
 }) {
   const { helpPresence, setGuideStep, setShowGuide, setShowHelp, setShowSearch } = props;
+  const dialogRef = useDialogKeyboard(() => setShowHelp(false), {
+    enabled: helpPresence.mounted && !helpPresence.leaving,
+  });
   return (
     <>
         {/* Help */}
         {helpPresence.mounted && (
           <div
+            ref={dialogRef}
             className={`${helpPresence.leaving ? "backdrop-out leaving" : "backdrop-in"} absolute inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-sm sm:items-center sm:p-6`}
             style={{ background: "rgba(0,0,0,0.5)" }}
             onClick={() => setShowHelp(false)}
           >
             <div
               role="dialog"
+              aria-modal="true"
               aria-label="使用帮助"
               className={`glass-panel ${helpPresence.leaving ? "dialog-out" : "dialog-in"} max-h-[86%] w-full max-w-lg overflow-y-auto r-t-xl px-6 pb-safe-offset-6 pt-6 sm:r-xl`}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between">
                 <h2 className="text-lg font-semibold tracking-tight">怎么用这块画布</h2>
-                <button
+                <IconButton
                   type="button"
+                  variant="plain"
                   aria-label="关闭帮助"
                   onClick={() => setShowHelp(false)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
                 >
                   <X size={18} />
-                </button>
+                </IconButton>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button
