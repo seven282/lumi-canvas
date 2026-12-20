@@ -29,7 +29,7 @@ export function PropsSection(props: {
         >
           <div className="flex items-center gap-1.5">
             {categoryField?.options && (
-              <Select variant="compact" aria-label={categoryField.label} className="w-[92px] shrink-0" value={data.category ?? categoryField.options[0]?.value ?? ""} onChange={(e) =>
+              <Select variant="compact" aria-label={categoryField.label} className="w-23 shrink-0" value={data.category ?? categoryField.options[0]?.value ?? ""} onChange={(e) =>
                   setData((d) => ({ ...d, category: e.target.value }))
                 }>
                 {categoryField.options.map((o) => (

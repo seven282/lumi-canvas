@@ -34,7 +34,7 @@ export function UiFlowCheck(props: {
           {columns.map((col, i) => (
             <div key={col.depth} className="flex shrink-0 items-start gap-1.5">
               {i > 0 && <ArrowRight size={14} className="mt-3 shrink-0 text-[var(--dim)]" />}
-              <div className="flex w-[132px] flex-col gap-1.5">
+              <div className="flex w-33 flex-col gap-1.5">
                 <p className="text-caption font-medium text-[var(--dim)]">
                   {col.depth === -1 ? "到不了" : col.depth === 0 ? "当前页" : `第 ${col.depth} 跳`}
                 </p>

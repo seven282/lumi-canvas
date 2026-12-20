@@ -73,7 +73,7 @@ export function UiTokensTab(props: {
           value={design.theme[key] as string}
           onChange={(e) => setDesign({ ...design, theme: { ...design.theme, [key]: e.target.value } })} />
         <span className="flex-1">{label}</span>
-        <Input variant="dense" key={design.theme[key] as string} aria-label={`${label}色值`} className="w-[92px] text-xs tabular-nums" defaultValue={design.theme[key] as string} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) (e.target as HTMLInputElement).blur(); }} onBlur={(e) => {
+        <Input variant="dense" key={design.theme[key] as string} aria-label={`${label}色值`} className="w-23 text-xs tabular-nums" defaultValue={design.theme[key] as string} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) (e.target as HTMLInputElement).blur(); }} onBlur={(e) => {
             const raw = e.target.value.trim().replace(/^#?/, "#");
             if (/^#[0-9a-fA-F]{6}$/.test(raw)) {
               setDesign({ ...design, theme: { ...design.theme, [key]: raw.toLowerCase() } });
@@ -106,15 +106,15 @@ export function UiTokensTab(props: {
       ["间距基准", design.theme.space, 2, 16, (v: number) => ({ space: v })],
     ] as const).map(([label, value, min, max, patch]) => (
       <label key={label} className="flex items-center gap-2.5 text-sm">
-        <span className="w-[72px] shrink-0">{label}</span>
+        <span className="w-18 shrink-0">{label}</span>
         <Slider label={label} min={min} max={max} step={1} value={Math.round(value)} onChange={(v) => setDesign({ ...design, theme: { ...design.theme, ...patch(v) } })} />
-        <span className="w-[52px] shrink-0 text-right text-xs tabular-nums text-[var(--dim)]">{Math.round(value)}pt</span>
+        <span className="w-13 shrink-0 text-right text-xs tabular-nums text-[var(--dim)]">{Math.round(value)}pt</span>
       </label>
     ))}
     <div aria-label="间距阶梯" className="flex items-end gap-2 pt-1">
       {([["xs", 0.5], ["sm", 1], ["md", 2], ["lg", 3], ["xl", 4], ["2xl", 6]] as const).map(([label, mult]) => (
         <div key={label} className="flex flex-col items-center gap-1">
-          <span aria-hidden="true" className="block rounded-[4px] bg-[var(--accent-soft)]"
+          <span aria-hidden="true" className="block rounded-micro bg-[var(--accent-soft)]"
             style={{ width: Math.max(4, design.theme.space * mult), height: Math.max(4, design.theme.space * mult) }} />
           <span className="text-caption tabular-nums text-[var(--dim)]">{label} {Math.round(design.theme.space * mult)}</span>
         </div>
@@ -126,7 +126,7 @@ export function UiTokensTab(props: {
     <p className="text-caption font-semibold text-[var(--dim)]">iOS 字阶（导出令牌同名）</p>
     {IOS_TYPE_SCALE.map((scale) => (
       <p key={scale.key} className="flex items-baseline gap-2">
-        <span className="w-[76px] shrink-0 text-caption tabular-nums text-[var(--dim)]">{scale.label} {scale.size}</span>
+        <span className="w-19 shrink-0 text-caption tabular-nums text-[var(--dim)]">{scale.label} {scale.size}</span>
         <span style={{ fontSize: Math.min(scale.size, 28), fontWeight: scale.weight, lineHeight: 1.3 }}>健康 Health</span>
       </p>
     ))}

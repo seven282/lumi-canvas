@@ -102,7 +102,7 @@ export function EmptyState(props: {
       )}
       <p className={`text-sm ${c ? "font-medium" : "mt-3 font-semibold"}`}>{props.title}</p>
       {props.hint && (
-        <p className="mx-auto mt-1 max-w-[260px] text-xs text-[var(--dim)]">
+        <p className="mx-auto mt-1 max-w-65 text-xs text-[var(--dim)]">
           {props.hint}
         </p>
       )}
@@ -139,7 +139,7 @@ export function Toast(props: {
     <div
       role={notice.kind === "error" ? "alert" : "status"}
       aria-live={notice.kind === "error" ? "assertive" : "polite"}
-      className={`${props.leaving ? "toast-out leaving" : "toast-in"} absolute bottom-[152px] left-2 right-2 z-[60] mx-auto flex w-fit max-w-[calc(100%-16px)] items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-sm font-medium shadow-xl sm:bottom-24 ${
+      className={`${props.leaving ? "toast-out leaving" : "toast-in"} absolute bottom-38 left-2 right-2 z-toast mx-auto flex w-fit max-w-gutter items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-sm font-medium shadow-xl sm:bottom-24 ${
         notice.kind === "error"
           ? "bg-[var(--danger)] text-[var(--on-solid)]"
           : "bg-[var(--text)] text-[var(--bg)]"

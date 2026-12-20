@@ -24,11 +24,11 @@ export function Switch(props: {
       aria-label={props.label}
       disabled={props.disabled}
       onClick={() => props.onChange(!props.checked)}
-      className="flex h-11 w-[59px] shrink-0 items-center justify-center"
+      className="ui-switch-hit flex h-11 shrink-0 items-center justify-center"
     >
       <span
         aria-hidden="true"
-        className="relative block h-[31px] w-[51px] rounded-full transition-colors duration-200"
+        className="ui-switch-track relative block rounded-full"
         style={{
           background: props.checked
             ? "var(--switch-on)"
@@ -36,7 +36,7 @@ export function Switch(props: {
         }}
       >
         <span
-          className="absolute top-[2px] h-[27px] w-[27px] rounded-full bg-[var(--switch-thumb)] shadow-[var(--shadow-thumb)] transition-[left] duration-200"
+          className="ui-switch-knob absolute rounded-full bg-[var(--switch-thumb)]"
           style={{ left: props.checked ? 22 : 2 }}
         />
       </span>
@@ -45,7 +45,7 @@ export function Switch(props: {
 }
 
 /** Checkbox row: native input (keyboard + form semantics) hidden
- *  behind a 22px rounded box; the whole label row is the target. */
+ *  behind a 22px rounded-micro box; the whole label row is the target. */
 export function Checkbox(props: {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -73,7 +73,7 @@ export function Checkbox(props: {
       />
       <span
         aria-hidden="true"
-        className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-xs ${props.align === "start" ? "mt-0.5" : ""} ${props.disabled ? "opacity-50" : ""} border-[1.5px] transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] ${
+        className={`ui-check-box flex shrink-0 items-center justify-center rounded-xs ${props.align === "start" ? "mt-0.5" : ""} ${props.disabled ? "opacity-50" : ""} peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] ${
           props.checked
             ? "border-transparent bg-[var(--accent)] text-[var(--on-accent)]"
             : "border-[var(--edge)] bg-[var(--surface)] text-transparent"
@@ -113,14 +113,14 @@ export function Radio(props: {
       />
       <span
         aria-hidden="true"
-        className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] ${
+        className={`ui-check-box flex shrink-0 items-center justify-center rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] ${
           props.checked
             ? "border-[var(--accent)] bg-[var(--surface)]"
             : "border-[var(--edge)] bg-[var(--surface)]"
         }`}
       >
         <span
-          className={`h-[11px] w-[11px] rounded-full transition-colors ${
+          className={`ui-radio-dot rounded-full ${
             props.checked ? "bg-[var(--accent)]" : "bg-transparent"
           }`}
         />

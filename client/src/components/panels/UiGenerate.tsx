@@ -42,7 +42,7 @@ export function UiGenerateDialog(props: {
   };
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="AI 生成 UI 界面"
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-[var(--overlay-soft)] p-3 sm:items-center"
+      className="fixed inset-0 z-stage flex items-end justify-center bg-[var(--overlay-soft)] p-3 sm:items-center"
       onPointerDown={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
       <DialogPanel label="AI 生成 UI 界面" size="lg" scroll maxHeight="92%">
         <DialogHeader
@@ -144,7 +144,7 @@ export function PrototypePreview(props: {
   );
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`原型预览：${screen.title}`}
-      className="fixed inset-0 z-[70] flex flex-col bg-[var(--stage)] text-[var(--on-solid)]">
+      className="fixed inset-0 z-stage flex flex-col bg-[var(--stage)] text-[var(--on-solid)]">
       <header className="flex shrink-0 items-center gap-2 px-3 pb-2 pt-safe-offset-3">
         <IconButton  aria-label="原型返回上一屏" disabled={stack.length <= 1}
           variant="overlay" className="justify-center"

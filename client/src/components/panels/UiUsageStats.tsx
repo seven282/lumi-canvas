@@ -16,7 +16,7 @@ export function UiUsageStats(props: { design: UiDesign }) {
         <ul className="mt-2.5 flex flex-col gap-1.5">
           {stats.rows.map((row) => (
             <li key={row.type} className="flex items-center gap-2 text-label">
-              <span className="w-[72px] shrink-0 truncate">{row.label}</span>
+              <span className="w-18 shrink-0 truncate">{row.label}</span>
               <span
                 aria-hidden="true"
                 className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--border)]"
@@ -26,7 +26,7 @@ export function UiUsageStats(props: { design: UiDesign }) {
                   style={{ width: `${Math.max(4, row.share)}%` }}
                 />
               </span>
-              <span className="w-[64px] shrink-0 text-right tabular-nums text-[var(--dim)]">
+              <span className="w-16 shrink-0 text-right tabular-nums text-[var(--dim)]">
                 {row.count} · {row.share}%
               </span>
             </li>

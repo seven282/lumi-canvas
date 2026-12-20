@@ -105,8 +105,7 @@ export function DialogShell(props: {
   return (
     <div
       ref={shellRef}
-      className={`${props.leaving ? "backdrop-out leaving" : "backdrop-in"} absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6`}
-      style={{ background: "rgba(0,0,0,0.5)" }}
+      className={`${props.leaving ? "backdrop-out leaving" : "backdrop-in"} absolute inset-0 z-dialog flex items-end justify-center bg-[var(--overlay)] backdrop-blur-sm sm:items-center sm:p-6`}
       onClick={props.onClose}
     >
       {props.children}

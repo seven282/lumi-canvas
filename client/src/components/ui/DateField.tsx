@@ -43,7 +43,7 @@ export function DateField(props: {
         ref={inputRef}
         type="date"
         aria-label={props.ariaLabel}
-        className={`w-[132px] shrink-0 rounded-lg bg-[var(--surface-2)] px-1.5 py-1 text-xs outline-none ${props.className ?? ""}`}
+        className={`w-33 shrink-0 rounded-lg border border-transparent bg-[var(--surface-2)] px-1.5 py-1 text-xs outline-none focus:border-[var(--accent)] ${props.className ?? ""}`}
         value={value}
         onChange={(e) => {
           props.onChange(e.target.value);
