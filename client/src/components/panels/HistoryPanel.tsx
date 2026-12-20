@@ -314,7 +314,6 @@ export function ImagePreview(props: {
       const next = sorted[(index + delta + sorted.length) % sorted.length];
       if (next) props.onSelect(next.id);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [index, sorted.length, props.onSelect],
   );
   const dialogRef = useDialogKeyboard(props.onClose, { enabled: !!node });

@@ -104,7 +104,6 @@ export function LottiePlayer(props: {
       animRef.current = null;
     };
     // speed/playing are applied by the effects below, no remount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, loop]);
 
   useEffect(() => {
@@ -144,8 +143,6 @@ export function LottieSection(props: {
   const { playing, toggle, observeRef } = useLottiePlayback();
   const [busy, setBusy] = useState<"json" | "html" | null>(null);
   const patch = (next: LottieSettings) => props.onPatch(lottieSettingsToData(next));
-  const checker =
-    "repeating-conic-gradient(rgba(128,128,140,0.22) 0% 25%, rgba(128,128,140,0.05) 0% 50%) 0 0 / 18px 18px";
 
   const runExport = async (format: "json" | "html") => {
     if (busy || !props.node.imageUrl) return;
@@ -187,8 +184,7 @@ export function LottieSection(props: {
     <div>
       <div
         ref={observeRef}
-        className="relative aspect-[4/3] overflow-hidden rounded-card border border-[var(--border)]"
-        style={{ background: checker }}
+        className="checkerboard relative aspect-[4/3] overflow-hidden rounded-card border border-[var(--border)]"
       >
         {props.node.imageUrl ? (
           <LottiePlayer

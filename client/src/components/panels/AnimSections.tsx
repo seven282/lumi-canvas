@@ -87,7 +87,6 @@ export function ImageAnimSection(props: {
     };
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, s.preset, apply]);
 
   // Parameter edits while paused update the preview frame at once.
@@ -196,16 +195,15 @@ export function ImageAnimSection(props: {
   };
 
   const shotDur = props.node.kind === "shot" ? parseDurationSeconds(props.data.duration) : 0;
-  const checker =
-    "repeating-conic-gradient(rgba(128,128,140,0.22) 0% 25%, rgba(128,128,140,0.05) 0% 50%) 0 0 / 18px 18px";
   return (
     <div>
       <div
-        className="relative aspect-[4/3] overflow-hidden rounded-card border border-[var(--border)]"
-        style={{
-          background:
-            s.bg === "transparent" ? checker : s.bg === "white" ? CONTENT_PAPER : CONTENT_BLACK,
-        }}
+        className={`relative aspect-[4/3] overflow-hidden rounded-card border border-[var(--border)]${s.bg === "transparent" ? " checkerboard" : ""}`}
+        style={
+          s.bg === "transparent"
+            ? undefined
+            : { background: s.bg === "white" ? CONTENT_PAPER : CONTENT_BLACK }
+        }
       >
         {props.node.imageUrl && (
           <img

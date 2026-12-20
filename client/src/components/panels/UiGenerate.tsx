@@ -9,7 +9,8 @@ import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
 import { Button, DialogHeader, DialogPanel, IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea, Pressable, ToggleChip } from "../ui";
-import { defaultDesign, FRAME_PRESETS, parseDesign, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
+import { defaultDesign, FRAME_PRESETS, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
+import { parseDesign } from "../../lib/ui-design-io";
 import { UiElementView } from "./UiPreview";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -24,10 +25,15 @@ export function UiGenerateDialog(props: {
   const [preset, setPreset] = useState("phone");
   const [theme, setTheme] = useState("ios-light");
   const [busy, setBusy] = useState(false);
+  const [instructionError, setInstructionError] = useState("");
   const dialogRef = useDialogKeyboard(props.onClose);
   const examples = ["健康 App 首页，iOS 风格，大标题加步数卡和趋势图", "记账 App 首页，iOS 深色，本月支出图表", "小鹿表情包商店，iOS 浅色，分组列表加标签栏"];
   const run = async () => {
-    if (!instruction.trim() || busy) return;
+    if (busy) return;
+    if (!instruction.trim()) {
+      setInstructionError("先写一句界面描述，再生成");
+      return;
+    }
     setBusy(true);
     try {
       const res = await api.generateUiDesign({
@@ -57,7 +63,7 @@ export function UiGenerateDialog(props: {
         />
         <label className="mt-4 flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
           一句话描述界面
-          <Textarea variant="compact" {...FIELDS.generateUiDesign.instruction} aria-label="界面描述" rows={3} value={instruction} placeholder="如：健康 App 首页，iOS 风格，大标题、步数卡、趋势图、底部标签栏" onChange={(e) => setInstruction(e.target.value)} />
+          <Textarea variant="compact" {...FIELDS.generateUiDesign.instruction} aria-label="界面描述" rows={3} value={instruction} placeholder="如：健康 App 首页，iOS 风格，大标题、步数卡、趋势图、底部标签栏" error={instructionError || undefined} onChange={(e) => { setInstruction(e.target.value); setInstructionError(""); }} />
         </label>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {examples.map((ex) => (
@@ -81,7 +87,7 @@ export function UiGenerateDialog(props: {
             </Select>
           </label>
         </div>
-        <Button variant="primary" className="mt-5 w-full"  aria-label="开始生成 UI" disabled={!instruction.trim() || busy}
+        <Button variant="primary" className="mt-5 w-full"  aria-label="开始生成 UI" disabled={busy}
           onClick={() => void run()}>
           {busy ? <Spinner size={16} /> : <Wand2 size={16} />}
           {busy ? "生成中…" : "生成界面"}

@@ -4,8 +4,10 @@ import { Spinner, RowButton } from "../ui";
 
 export function ExportMenuItem(props: {
   icon: ReactNode;
-  iconBg: string;
-  iconColor: string;
+  /** Design-token colours only (var(--cat-*-soft) / var(--cat-*)):
+   *  hard-coded rgba tints ignore the light/dark theme. */
+  iconBg: `var(--${string})`;
+  iconColor: `var(--${string})`;
   title: string;
   subtitle?: string;
   ext?: string;
@@ -31,7 +33,7 @@ export function ExportMenuItem(props: {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-sm font-medium leading-snug">
-          <span className="truncate">{props.title}</span>
+          <span className="truncate" title={props.title}>{props.title}</span>
           {props.badge && (
             <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-1.5 py-px text-caption font-semibold text-[var(--accent)]">
               {props.badge}
@@ -39,7 +41,7 @@ export function ExportMenuItem(props: {
           )}
         </span>
         {props.subtitle && (
-          <span className="mt-0.5 block truncate text-xs leading-snug text-[var(--dim)]">
+          <span className="mt-0.5 block truncate text-xs leading-snug text-[var(--dim)]" title={props.subtitle}>
             {props.subtitle}
           </span>
         )}

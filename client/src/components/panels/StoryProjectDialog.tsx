@@ -17,6 +17,7 @@ export function StoryProjectDialog(props: {
   const [story, setStory] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [storyError, setStoryError] = useState("");
   const create = useMutation({
     mutationFn: () =>
       api.createProjectFromStory({ story: story.trim(), name: name.trim() }),
@@ -49,7 +50,8 @@ export function StoryProjectDialog(props: {
         <Textarea variant="bare" id="story-input" aria-label="剧情梗概" className="mt-1 w-full rounded-card border border-transparent bg-[var(--surface-2)] px-3.5 py-3 text-sm leading-relaxed outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]" rows={4} {...FIELDS.createProjectFromStory.story} value={story} onChange={(e) => {
             setStory(e.target.value);
             setError("");
-          }} placeholder="如：一只怕黑的小鹿在雨夜给迷路的小女孩送伞，最后发现星星一直陪着它" />
+            setStoryError("");
+          }} error={storyError || undefined} placeholder="如：一只怕黑的小鹿在雨夜给迷路的小女孩送伞，最后发现星星一直陪着它" />
         <div className="mt-2 flex flex-wrap gap-1.5">
           {examples.map((ex) => (
             <Button variant="ghost" size="sm" className="text-[var(--dim)] hover:text-[var(--text)]"
@@ -79,10 +81,10 @@ export function StoryProjectDialog(props: {
         {error && <p className="mt-2 text-sm text-[var(--danger)]">{error}</p>}
         <Button variant="primary" className="mt-4 w-full"
           aria-label="AI 生成项目"
-          disabled={create.isPending || story.trim().length < 4}
+          disabled={create.isPending}
           onClick={() => {
             if (story.trim().length < 4) {
-              setError("梗概太短了，多写一点剧情再生成");
+              setStoryError("梗概太短了，多写一点剧情再生成");
               return;
             }
             create.mutate();

@@ -188,11 +188,17 @@ export function DialogHeader(props: {
     >
       {props.children ?? (
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 truncate text-lg font-semibold tracking-tight">
+          <h2
+            className="flex items-center gap-2 truncate text-lg font-semibold tracking-tight"
+            title={typeof props.title === "string" ? props.title : undefined}
+          >
             {props.title}
           </h2>
           {props.subtitle != null && (
-            <p className="mt-0.5 truncate text-xs text-[var(--dim)]">
+            <p
+              className="mt-0.5 truncate text-xs text-[var(--dim)]"
+              title={typeof props.subtitle === "string" ? props.subtitle : undefined}
+            >
               {props.subtitle}
             </p>
           )}

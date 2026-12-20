@@ -1,8 +1,15 @@
 // Canvas minimap: card blocks + viewport frame, click/drag or
 // arrow keys to jump （迷你地图点击跳转）. Geometry in lib/minimap.
+// Node blocks paint on one <canvas> (item 16) — the old version
+// rendered one DOM span per card (up to 5000) and re-rendered
+// them every pan frame. The viewport frame stays a single DOM
+// span so panning only moves that layer; the canvas redraws when
+// nodes/selection/layout actually change.
 import { minimapKeyJump, minimapLayout, minimapToWorld } from "../../lib/minimap";
 import { colorOf, isHidden } from "../../lib/node-utils";
+import { CONTENT_SHAPE_FILL } from "../../lib/tokens";
 import type { CanvasNode, Viewport } from "../../lib/types";
+import { useEffect, useMemo, useRef } from "react";
 import { Pressable } from "../ui";
 
 export function Minimap(props: {
@@ -22,6 +29,52 @@ export function Minimap(props: {
     canvasW: props.canvasW, canvasH: props.canvasH, nodes,
   });
   const { scale, ox, oy, viewX, viewY, viewW, viewH } = layout;
+  const selectedSet = useMemo(
+    () => new Set(props.selectedIds),
+    [props.selectedIds],
+  );
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { selectedId } = props;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const selection =
+      getComputedStyle(canvas).getPropertyValue("--selection").trim() ||
+      CONTENT_SHAPE_FILL;
+    for (const n of nodes) {
+      const x = ox + n.x * scale;
+      const y = oy + n.y * scale;
+      const w = Math.max(4, n.w * scale);
+      const h = Math.max(4, n.h * scale);
+      const isSel = n.id === selectedId || selectedSet.has(n.id);
+      ctx.globalAlpha = isHidden(n) ? 0.18 : isSel ? 1 : 0.55;
+      if (n.kind === "frame") {
+        ctx.strokeStyle = colorOf(n);
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 2]);
+        ctx.strokeRect(x, y, w, h);
+        ctx.setLineDash([]);
+      } else {
+        ctx.fillStyle = colorOf(n);
+        ctx.fillRect(x, y, w, h);
+      }
+      if (isSel) {
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = selection;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x - 0.75, y - 0.75, w + 1.5, h + 1.5);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }, [nodes, selectedId, selectedSet, scale, ox, oy]);
   return (
     <div className="glass-panel absolute bottom-safe-offset-14 left-3 z-rail rounded-xl p-1 opacity-90 trans-opacity hover:opacity-100 sm:bottom-15 sm:left-4 sm:opacity-70">
       <Pressable
@@ -48,35 +101,12 @@ export function Minimap(props: {
           props.onJump(jump.x, jump.y);
         }}
       >
-        {nodes.map((n) => (
-          <span
-            key={n.id}
-            aria-hidden="true"
-            className="absolute rounded-micro"
-            style={{
-              left: ox + n.x * scale,
-              top: oy + n.y * scale,
-              width: Math.max(4, n.w * scale),
-              height: Math.max(4, n.h * scale),
-              background:
-                n.kind === "frame" ? "transparent" : colorOf(n),
-              border:
-                n.kind === "frame"
-                  ? `1.5px dashed ${colorOf(n)}`
-                  : undefined,
-              opacity: isHidden(n)
-                ? 0.18
-                : n.id === props.selectedId ||
-                    props.selectedIds.includes(n.id)
-                  ? 1
-                  : 0.55,
-              boxShadow:
-                n.id === props.selectedId || props.selectedIds.includes(n.id)
-                  ? "0 0 0 1.5px var(--selection)"
-                  : undefined,
-            }}
-          />
-        ))}
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="absolute left-0 top-0"
+          style={{ width: W, height: H }}
+        />
         <span
           aria-hidden="true"
           className="absolute rounded-md border border-[var(--dim)]"

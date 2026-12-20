@@ -35,6 +35,7 @@ export function BoardMenu(props: {
   const [newName, setNewName] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
+  const [renameError, setRenameError] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   // Project archive （项目归档， v1.3.0): folded-away finished
   // projects, per device; the open board never hides.
@@ -111,10 +112,15 @@ export function BoardMenu(props: {
     setConfirmDeleteId(null);
     setEditingId(b.id);
     setDraft(b.name);
+    setRenameError("");
   };
   const submitRename = (b: Board) => {
     const name = draft.trim();
-    if (!name || name === b.name) {
+    if (!name) {
+      setRenameError("项目名不能为空");
+      return;
+    }
+    if (name === b.name) {
       setEditingId(null);
       return;
     }
@@ -138,13 +144,13 @@ export function BoardMenu(props: {
             >
               {editingId === b.id ? (
                 <form
-                  className="flex items-center gap-1 px-1 py-0.5"
+                  className="flex flex-wrap items-center gap-1 px-1 py-0.5"
                   onSubmit={(e) => {
                     e.preventDefault();
                     submitRename(b);
                   }}
                 >
-                  <Input variant="compact" autoFocus aria-label={`给项目 ${b.name} 改名`} {...FIELDS.renameBoard.name} value={draft} onChange={(e) => setDraft(e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={(e) => {
+                  <Input variant="compact" autoFocus aria-label={`给项目 ${b.name} 改名`} {...FIELDS.renameBoard.name} value={draft} error={renameError || undefined} errorClassName="w-full" onChange={(e) => { setDraft(e.target.value); setRenameError(""); }} onFocus={(e) => e.target.select()} onKeyDown={(e) => {
                       if (e.key === "Escape") {
                         e.stopPropagation();
                         setEditingId(null);
@@ -173,7 +179,7 @@ export function BoardMenu(props: {
                       isActive ? `当前项目 ${b.name}` : `切换到项目 ${b.name}`
                     }
                     aria-current={isActive || undefined}
-                    title={isActive ? "双击改名" : undefined}
+                    title={isActive ? `${b.name}（双击改名）` : b.name}
                     onClick={() => {
                       if (!isActive) props.onSwitch(b.id);
                     }}
@@ -194,7 +200,7 @@ export function BoardMenu(props: {
                     >
                       <LayoutGrid size={15} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate" data-i18n-ignore>{b.name}</span>
+                    <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
                     {isActive && (
                       <Check
                         size={16}
@@ -285,7 +291,7 @@ export function BoardMenu(props: {
                     >
                       <LayoutGrid size={15} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate" data-i18n-ignore>{b.name}</span>
+                    <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
                   </RowButton>
                   <IconButton
                     aria-label={`取消归档项目 ${b.name}`}

@@ -7,7 +7,8 @@ import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-rea
 import { useUiDesignEditor, type UiDesignEditorProps } from "../../hooks/useUiDesignEditor";
 import { Button, Checkbox, Chip, ChipRow, IconButton, Select, useDialogKeyboard, Input, Slider, Textarea, ToggleChip } from "../ui";
 import { activeVariantKey, applyVariantToSameType, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
-import { addStateVariants, designSummary, FRAME_PRESETS, IOS_TYPE_SCALE, makeElement, parseDesign, serializeDesign, UI_ELEMENT_STATES, UI_STATE_LABELS, type UiElement } from "../../lib/ui-design";
+import { addStateVariants, designSummary, FRAME_PRESETS, IOS_TYPE_SCALE, makeElement, UI_ELEMENT_STATES, UI_STATE_LABELS, type UiElement } from "../../lib/ui-design";
+import { parseDesign, serializeDesign } from "../../lib/ui-design-io";
 import { exportHtml } from "../../lib/ui-design-export";
 import { isDarkDesign } from "../../lib/ui-font";
 import { measureGaps, snapToStep } from "../../lib/ui-glyphs";

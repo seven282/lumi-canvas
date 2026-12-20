@@ -251,7 +251,6 @@ export function GlobalSearch(props: {
       );
     if (boardHits.length > 0) out.push({ label: "项目", items: boardHits });
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, props.nodes, props.boards, props.recent, props.activeBoardId, library.data, searchIndex, recentSearches, persistRecentSearches]);
 
   const flat = sections.flatMap((sec) => sec.items);
@@ -364,10 +363,10 @@ export function GlobalSearch(props: {
                           </span>
                         )}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium" data-i18n-ignore>
+                          <span className="block truncate text-sm font-medium" title={item.title} data-i18n-ignore>
                             {item.title}
                           </span>
-                          <span className="block truncate text-xs text-[var(--dim)]">
+                          <span className="block truncate text-xs text-[var(--dim)]" title={item.subtitle}>
                             {item.subtitle}
                           </span>
                         </span>

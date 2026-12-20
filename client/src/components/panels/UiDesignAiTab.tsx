@@ -16,8 +16,7 @@ export function UiDesignAiTab(props: {
           <div className="flex flex-col gap-3 pt-1">
             <label className="flex flex-col gap-1 text-caption font-medium text-[var(--dim)]">
               一句话改稿
-              <Textarea variant="dense" {...FIELDS.reviseUiDesign.instruction} aria-label="AI 改稿要求" rows={3} value={aiText} placeholder="如：改成记账 App 首页，主色换绿色，加本月支出图表和底部标签栏" onChange={(e) => { setAiText(e.target.value); setAiError(""); }} />
-            {aiError && <p role="alert" className="text-xs text-[var(--danger)]">{aiError}</p>}
+              <Textarea variant="dense" {...FIELDS.reviseUiDesign.instruction} aria-label="AI 改稿要求" rows={3} value={aiText} placeholder="如：改成记账 App 首页，主色换绿色，加本月支出图表和底部标签栏" error={aiError || undefined} onChange={(e) => { setAiText(e.target.value); setAiError(""); }} />
             </label>
             <Button variant="primary"  aria-label="AI 改稿" disabled={!aiText.trim() || aiBusy != null}
               onClick={() => void runAiRevise()}>

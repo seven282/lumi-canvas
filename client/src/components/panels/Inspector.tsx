@@ -12,7 +12,7 @@ import { designSummary } from "../../lib/ui-design";
 
 import { Button, IconButton, Input } from "../ui";
 
-import { parseDesign } from "../../lib/ui-design";
+import { parseDesign } from "../../lib/ui-design-io";
 import { LayoutDashboard, X } from "lucide-react";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
@@ -223,7 +223,6 @@ export function Inspector(props: InspectorProps) {
     } catch {
       /* draft is best-effort */
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const draftPersistArmedRef = useRef(false);
   useEffect(() => {

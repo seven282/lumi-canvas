@@ -1,7 +1,8 @@
 // UI design export tab （导出页签， v1.2.7 split from UiDesign):
 // HTML / React / tokens / design.json / component docs, one list.
 import { Download } from "lucide-react";
-import { designSummary, toSkillDesignJson, type UiDesign } from "../../lib/ui-design";
+import { designSummary, type UiDesign } from "../../lib/ui-design";
+import { toSkillDesignJson } from "../../lib/ui-design-io";
 import { exportHtml, exportReact, exportTokens } from "../../lib/ui-design-export";
 import { buildComponentDocs } from "../../lib/ui-docs";
 import {

@@ -120,10 +120,7 @@ export function ImageEditor(props: ImageEditorProps) {
         {(tab === "paint" || tab === "inpaint") && (
           <div className="mt-3 space-y-2.5">
             {tab === "inpaint" && (
-              <Input variant="compact" aria-label="局部重绘要求" value={inpaintText} onChange={(e) => { setInpaintText(e.target.value); setInpaintError(""); }} placeholder="涂抹区域要变成什么，如：换成一顶红色帽子" />
-            )}
-            {tab === "inpaint" && inpaintError && (
-              <p role="alert" className="text-xs font-medium text-[var(--danger)]">{inpaintError}</p>
+              <Input variant="compact" aria-label="局部重绘要求" value={inpaintText} error={inpaintError || undefined} onChange={(e) => { setInpaintText(e.target.value); setInpaintError(""); }} placeholder="涂抹区域要变成什么，如：换成一顶红色帽子" />
             )}
             <div className="wrap-row">
               {tab === "paint" && TEXT_COLORS.map((hex) => (
