@@ -1,7 +1,7 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api";
-import { Button, DialogPanel, DialogShell, IconButton, Spinner, Switch } from "../ui";
+import { Button, DialogPanel, DialogShell, IconButton, Spinner, Switch, ToggleChip } from "../ui";
 import { OpsTab } from "./OpsTab";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, Archive, RotateCcw, ShieldCheck, Trash2, X } from "lucide-react";
@@ -123,21 +123,16 @@ export function DataPanel(props: {
         <div className="flex items-center justify-between gap-2">
           <div className="flex flex-1 gap-1.5" role="tablist" aria-label="数据">
             {tabs.map(([key, label, ariaLabel, Icon]) => (
-              <button
+              <ToggleChip
                 key={key}
-                type="button"
                 role="tab"
                 aria-selected={props.tab === key}
                 aria-label={ariaLabel}
                 onClick={() => props.onTab(key)}
-                className={`flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-2 text-[13px] font-medium ${
-                  props.tab === key
-                    ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                    : "bg-[var(--surface-2)]"
-                }`}
+                active={props.tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-[13px]"
               >
                 <Icon size={14} /> {label}
-              </button>
+              </ToggleChip>
             ))}
           </div>
           <IconButton
@@ -267,20 +262,15 @@ export function DataPanel(props: {
                     ["all", "全部项目"],
                   ] as const
                 ).map(([scope, label]) => (
-                  <button
+                  <ToggleChip
                     key={scope}
-                    type="button"
                     aria-label={scope === "board" ? "只看当前项目记录" : "看全部项目记录"}
                     aria-pressed={activityScope === scope}
                     onClick={() => setActivityScope(scope)}
-                    className={`max-w-[60%] truncate rounded-full px-3 py-1.5 text-[13px] font-medium ${
-                      activityScope === scope
-                        ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                        : "bg-[var(--surface-2)]"
-                    }`}
+                    active={activityScope === scope} size="sm" className="truncate max-w-[60%] py-1.5 text-[13px]"
                   >
                     {label}
-                  </button>
+                  </ToggleChip>
                 ))}
               </div>
               {activityQuery.isPending && (
@@ -373,22 +363,17 @@ export function DataPanel(props: {
                     间隔
                   </span>
                   {[15, 30, 60].map((min) => (
-                    <button
+                    <ToggleChip
                       key={min}
-                      type="button"
                       aria-label={`自动备份间隔 ${min} 分钟`}
                       aria-pressed={props.autoBackup.intervalMin === min}
                       onClick={() =>
                         props.onAutoBackupChange({ intervalMin: min })
                       }
-                      className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${
-                        props.autoBackup.intervalMin === min
-                          ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                          : "bg-[var(--surface)]"
-                      }`}
+                      active={props.autoBackup.intervalMin === min} inactive="surface" size="sm" className="py-1.5 text-[13px]"
                     >
                       {min} 分钟
-                    </button>
+                    </ToggleChip>
                   ))}
                 </div>
                 <p className="mt-2.5 text-xs text-[var(--dim)]">
@@ -413,9 +398,8 @@ export function DataPanel(props: {
                     每
                   </span>
                   {BACKUP_REMINDER_OPTIONS.map((option) => (
-                    <button
+                    <ToggleChip
                       key={option.days}
-                      type="button"
                       aria-label={
                         option.days === 0
                           ? "关闭备份提醒"
@@ -431,14 +415,10 @@ export function DataPanel(props: {
                             : `备份提醒：每 ${option.days} 天没备份就提醒`,
                         );
                       }}
-                      className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${
-                        reminderDays === option.days
-                          ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                          : "bg-[var(--surface)]"
-                      }`}
+                      active={reminderDays === option.days} inactive="surface" size="sm" className="py-1.5 text-[13px]"
                     >
                       {option.label}
-                    </button>
+                    </ToggleChip>
                   ))}
                 </div>
               </div>

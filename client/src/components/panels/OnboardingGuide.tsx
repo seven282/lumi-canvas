@@ -1,6 +1,6 @@
 // Three-step onboarding panel (see below).
 import { Link2, PersonStanding, Sparkles, X } from "lucide-react";
-import { Button, DialogPanel, DialogShell, IconButton } from "../ui";
+import { Button, DialogPanel, DialogShell, IconButton, TextButton } from "../ui";
 
 /** Three-step onboarding: 建卡 → 连线 → 生成. Shown once, skippable,
  *  reopenable from help and the empty canvas. */
@@ -86,14 +86,13 @@ export function OnboardingGuide(props: {
           ))}
         </div>
         <div className="mt-5 flex items-center gap-2">
-          <button
-            type="button"
+          <TextButton
             aria-label="跳过引导，直接开始"
             onClick={props.onSkip}
-            className="px-2 py-2 text-sm font-medium text-[var(--dim)] hover:text-[var(--text)]"
+            tone="dim" size="md" className="px-2 py-2 text-sm text-[var(--dim)]"
           >
             跳过
-          </button>
+          </TextButton>
           <span className="flex-1" />
           {props.step > 0 && (
             <Button

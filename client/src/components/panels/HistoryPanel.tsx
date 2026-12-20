@@ -8,7 +8,7 @@ import { summaryLines, tagsOf } from "../../lib/node-utils";
 import { saveBlob, saveNoticeText } from "../../lib/save-file";
 import { type CanvasNode, type Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, ScrollRow, Spinner, useDialogKeyboard, Input } from "../ui";
+import { Button, ScrollRow, Spinner, useDialogKeyboard, Input, IconButton, ToggleChip } from "../ui";
 import { ChevronLeft, ChevronRight, Copy, Download, Eye, GitCompare, History, Maximize, ScissorsLineDashed, SquarePen, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { FIELDS } from "../../lib/fields";
@@ -108,14 +108,13 @@ export function HistoryPanel(props: {
         <h2 className="flex-1 text-[15px] font-semibold tracking-tight">
           版本历史
         </h2>
-        <button
-          type="button"
+        <IconButton
           aria-label="关闭版本历史"
           onClick={props.onClose}
-          className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+          variant="plain" className="justify-center"
         >
           <X size={17} />
-        </button>
+        </IconButton>
       </div>
       <form
         className="flex gap-2 px-4 pt-3"
@@ -247,17 +246,16 @@ export function HistoryPanel(props: {
                 {previewBusy === snap.id ? <Spinner size={12} /> : <Eye size={12} />}
                 预览对比
               </Button>
-              <button
-                type="button"
+              <ToggleChip
                 aria-label={`${compareIds.includes(snap.id) ? "取消选入" : "选入"}版本对比 ${snap.name || snap.id}`}
                 aria-pressed={compareIds.includes(snap.id)}
                 onClick={() => setCompareIds((prev) =>
                   prev.includes(snap.id) ? prev.filter((x) => x !== snap.id) : [...prev.slice(-1), snap.id],
                 )}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium ${compareIds.includes(snap.id) ? "bg-[var(--selection)] text-white" : "bg-[var(--surface)] text-[var(--dim)]"}`}
+                active={compareIds.includes(snap.id)} tone="selection" inactive="surface" size="xs" className="py-1.5 text-xs text-[var(--dim)]"
               >
                 {compareIds.includes(snap.id) ? "已选入对比" : "选入对比"}
-              </button>
+              </ToggleChip>
             </div>
             <div className="mt-1.5 flex gap-2">
               {confirmRestoreId === snap.id ? (
@@ -290,14 +288,13 @@ export function HistoryPanel(props: {
                   确认删
                 </Button>
               ) : (
-                <button
-                  type="button"
+                <IconButton
                   aria-label={`删除版本 ${snap.name || snap.id}`}
                   onClick={() => setConfirmDeleteId(snap.id)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface)] hover:text-[var(--danger)]"
+                  variant="danger" size={32} className="justify-center text-[var(--danger)] hover:bg-[var(--surface)]"
                 >
                   <Trash2 size={14} />
-                </button>
+                </IconButton>
               )}
             </div>
           </div>
@@ -370,23 +367,21 @@ export function ImagePreview(props: {
             {tagsOf(node).length > 0 ? ` · ${tagsOf(node).join(" ")}` : ""}
           </p>
         </div>
-        <button
-          type="button"
+        <Button
           aria-label="复制这张卡的提示词"
           onClick={() => props.onCopy(node)}
-          className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-2 text-sm font-medium hover:bg-white/20"
+          variant="overlay" size="md" className="gap-1 py-2 text-sm"
         >
           <Copy size={15} /> <span className="hidden sm:inline">复制提示词</span>
-        </button>
+        </Button>
         {props.onEdit && (
-          <button
-            type="button"
+          <Button
             aria-label="编辑这张图片"
             onClick={() => props.onEdit?.(node)}
-            className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-2 text-sm font-medium hover:bg-white/20"
+            variant="overlay" size="md" className="gap-1 py-2 text-sm"
           >
             <SquarePen size={15} /> 编辑
-          </button>
+          </Button>
         )}
         {props.onExportPng && (
           <Button variant="primary" className="gap-1 hover:opacity-90"
@@ -396,16 +391,14 @@ export function ImagePreview(props: {
             <ScissorsLineDashed size={15} /> 导出 PNG
           </Button>
         )}
-        <button
-          type="button"
+        <Button
           aria-label="在画布上定位这张卡"
           onClick={() => props.onFocus(node)}
-          className="hidden items-center gap-1 rounded-full bg-white/10 px-3 py-2 text-sm font-medium hover:bg-white/20 sm:flex"
+          variant="overlay" size="md" className="hidden sm:flex gap-1 py-2 text-sm"
         >
           <Maximize size={15} /> 定位
-        </button>
-        <button
-          type="button"
+        </Button>
+        <IconButton
           aria-label="下载这张图片"
           onClick={() => {
             void (async () => {
@@ -427,18 +420,17 @@ export function ImagePreview(props: {
               }
             })();
           }}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+          variant="overlay" size={40} className="justify-center"
         >
           <Download size={17} />
-        </button>
-        <button
-          type="button"
+        </IconButton>
+        <IconButton
           aria-label="关闭图片预览"
           onClick={props.onClose}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+          variant="overlay" size={40} className="justify-center"
         >
           <X size={18} />
-        </button>
+        </IconButton>
       </div>
       <div
         className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-2 sm:px-16"
@@ -453,24 +445,22 @@ export function ImagePreview(props: {
         />
         {sorted.length > 1 && (
           <>
-            <button
-              type="button"
+            <IconButton
               aria-label="上一张图片"
               onClick={() => step(-1)}
-              className="absolute left-2 top-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:left-4"
+              variant="overlay" size={44} className="absolute left-2 sm:left-4 top-1/2 justify-center"
               style={{ transform: "translateY(-50%)" }}
             >
               <ChevronLeft size={22} />
-            </button>
-            <button
-              type="button"
+            </IconButton>
+            <IconButton
               aria-label="下一张图片"
               onClick={() => step(1)}
-              className="absolute right-2 top-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-4"
+              variant="overlay" size={44} className="absolute right-2 sm:right-4 top-1/2 justify-center"
               style={{ transform: "translateY(-50%)" }}
             >
               <ChevronRight size={22} />
-            </button>
+            </IconButton>
           </>
         )}
       </div>

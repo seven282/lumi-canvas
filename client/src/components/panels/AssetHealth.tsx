@@ -10,7 +10,7 @@ import { tagsOf } from "../../lib/node-utils";
 import { projectHealth, smartCoverCandidates } from "../../lib/project-health";
 import { cardStatusCounts, type CardStatusKey } from "../../lib/card-status";
 import { readBoardCover, writeBoardCover } from "../../lib/prefs";
-import { Button } from "../ui";
+import { Button, ToggleChip } from "../ui";
 
 export type StatusFilter = CardStatusKey | "none" | null;
 
@@ -127,9 +127,8 @@ export function AssetHealth(props: {
       >
         <span className="text-[11px] font-medium text-[var(--dim)]">状态</span>
         {counts.map((entry) => (
-          <button
+          <ToggleChip
             key={entry.key}
-            type="button"
             aria-label={`只看${entry.label}的卡，共 ${entry.count} 张`}
             aria-pressed={props.statusFilter === entry.key}
             disabled={entry.count === 0}
@@ -138,11 +137,7 @@ export function AssetHealth(props: {
                 props.statusFilter === entry.key ? null : entry.key,
               )
             }
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium disabled:opacity-40 ${
-              props.statusFilter === entry.key
-                ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                : "bg-[var(--surface-2)] text-[var(--dim)]"
-            }`}
+            active={props.statusFilter === entry.key} size="xs" className="gap-1 px-2.5 py-1 text-xs text-[var(--dim)]"
           >
             <span
               aria-hidden="true"
@@ -150,7 +145,7 @@ export function AssetHealth(props: {
               style={{ background: entry.color }}
             />
             {entry.label} {entry.count}
-          </button>
+          </ToggleChip>
         ))}
       </div>
     </div>

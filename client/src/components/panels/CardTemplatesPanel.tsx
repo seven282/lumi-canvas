@@ -3,7 +3,7 @@
 import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
-import { Button, DialogPanel, DialogShell, EmptyState, IconButton, SkeletonRows } from "../ui";
+import { Button, DialogPanel, DialogShell, EmptyState, IconButton, SkeletonRows, RowButton, ToggleChip } from "../ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, Trash2, X } from "lucide-react";
 
@@ -96,12 +96,11 @@ export function CardTemplatesPanel(props: {
             <ul>
               {templates.map((tpl) => (
                 <li key={tpl.id} className="flex items-center gap-1">
-                  <button
-                    type="button"
+                  <RowButton
                     aria-label={`把模板 ${tpl.name} 放到当前画布`}
                     disabled={applyTemplate.isPending || props.activeBoardId == null}
                     onClick={() => applyTemplate.mutate(tpl.id)}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-[var(--surface-2)] disabled:opacity-50"
+                    className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
                   >
                     {tpl.imageUrl && tpl.kind !== "audio" && tpl.kind !== "lottie" ? (
                       <img
@@ -124,15 +123,14 @@ export function CardTemplatesPanel(props: {
                         {KIND_META[tpl.kind].label}卡
                       </span>
                     </span>
-                  </button>
-                  <button
-                    type="button"
+                  </RowButton>
+                  <IconButton
                     aria-label={`删除模板 ${tpl.name}`}
                     onClick={() => deleteTemplate.mutate(tpl.id)}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--danger)]"
+                    variant="danger" shape="square" className="shrink-0 justify-center text-[var(--danger)]"
                   >
                     <Trash2 size={15} />
-                  </button>
+                  </IconButton>
                 </li>
               ))}
             </ul>
@@ -151,8 +149,6 @@ export function AssetsHeader(props: {
   countLabel: string;
   onClose?: () => void;
 }) {
-  const tabBtn = (active: boolean) =>
-    `flex-1 rounded-full py-1 text-[13px] font-medium ${active ? "bg-[var(--surface)] text-[var(--text)] shadow-sm" : "text-[var(--dim)]"}`;
   return (
     <div className="border-b border-[var(--border)] px-3 pb-2.5 pt-safe-offset-3">
       <div className="flex items-center gap-2">
@@ -163,14 +159,13 @@ export function AssetsHeader(props: {
           </span>
         </h2>
         {props.onClose && (
-          <button
-            type="button"
+          <IconButton
             aria-label="关闭资产面板"
             onClick={props.onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+            variant="plain" size={32} className="justify-center"
           >
             <X size={16} />
-          </button>
+          </IconButton>
         )}
       </div>
       <div
@@ -178,36 +173,33 @@ export function AssetsHeader(props: {
         aria-label="资产范围"
         className="mt-1.5 flex gap-1 rounded-full bg-[var(--surface-2)] p-0.5"
       >
-        <button
-          type="button"
+        <ToggleChip
           role="tab"
           aria-selected={props.tab === "list"}
           aria-label="画布资产"
-          className={tabBtn(props.tab === "list")}
+          active={props.tab === "list"} tone="surface" inactive="transparent" size="sm" className="flex-1"
           onClick={() => props.onTabChange("list")}
         >
           画布资产
-        </button>
-        <button
-          type="button"
+        </ToggleChip>
+        <ToggleChip
           role="tab"
           aria-selected={props.tab === "library"}
           aria-label="全部资产"
-          className={tabBtn(props.tab === "library")}
+          active={props.tab === "library"} tone="surface" inactive="transparent" size="sm" className="flex-1"
           onClick={() => props.onTabChange("library")}
         >
           全部资产
-        </button>
-        <button
-          type="button"
+        </ToggleChip>
+        <ToggleChip
           role="tab"
           aria-selected={props.tab === "subjects"}
           aria-label="主体库"
-          className={tabBtn(props.tab === "subjects")}
+          active={props.tab === "subjects"} tone="surface" inactive="transparent" size="sm" className="flex-1"
           onClick={() => props.onTabChange("subjects")}
         >
           主体库
-        </button>
+        </ToggleChip>
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ import { ChevronDown, Eye, EyeOff, GripVertical, Layers, Lock, LockOpen, Plus, X
 import { useEffect, useState } from "react";
 import { LAYER_TYPE_LABEL, layerTypeIcon } from "./LayerSwatches";
 import { LayerEditor } from "./LayerEditor";
-import { Button } from "../ui";
+import { Button, IconButton, RowButton, ToggleChip } from "../ui";
 
 /** Layers panel, two scopes like the big tools:
  *  - one card selected: 图层 = that card's internal stack
@@ -59,9 +59,6 @@ export function LayersPanel(props: LayersPanelProps) {
   const showCard = card != null && tab === "card";
   const layers = card ? [...cardLayersOf(card)].reverse() : []; // top-first
   const overlayCount = card ? parseOverlayLayers(card.data).length : 0;
-  const chipBtn = (active: boolean) =>
-    `flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-medium disabled:opacity-40 ${active ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`;
-
   const moveLayerRow = (layer: CardLayer, dir: -1 | 1) => {
     if (!card) return;
     const ids = layers.map((l) => l.id);
@@ -110,19 +107,19 @@ export function LayersPanel(props: LayersPanelProps) {
             </>
           )}
         </h2>
-        <button type="button" aria-label={showCard ? "关闭图层面板" : "关闭卡片列表"} onClick={props.onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]">
+        <IconButton aria-label={showCard ? "关闭图层面板" : "关闭卡片列表"} onClick={props.onClose} variant="plain" size={32} className="shrink-0 justify-center">
           <X size={16} />
-        </button>
+        </IconButton>
       </div>
 
       {card ? (
         <div className="flex gap-1.5 border-b border-[var(--border)] px-3 py-2" role="group" aria-label="图层范围">
-          <button type="button" aria-label="看选中卡片内部的图层" aria-pressed={tab === "card"} onClick={() => setTab("card")} className={`flex-1 ${chipBtn(tab === "card")} justify-center`}>
+          <ToggleChip aria-label="看选中卡片内部的图层" aria-pressed={tab === "card"} onClick={() => setTab("card")} active={tab === "card"} size="sm" className="flex-1 justify-center">
             卡内图层
-          </button>
-          <button type="button" aria-label="看画布上全部卡片的列表" aria-pressed={tab === "list"} onClick={() => setTab("list")} className={`flex-1 ${chipBtn(tab === "list")} justify-center`}>
+          </ToggleChip>
+          <ToggleChip aria-label="看画布上全部卡片的列表" aria-pressed={tab === "list"} onClick={() => setTab("list")} active={tab === "list"} size="sm" className="flex-1 justify-center">
             卡片列表
-          </button>
+          </ToggleChip>
         </div>
       ) : (
         <p className="border-b border-[var(--border)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--dim)]">
@@ -179,12 +176,11 @@ export function LayersPanel(props: LayersPanelProps) {
                     <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--dim)]">
                       <GripVertical size={14} />
                     </span>
-                    <button
-                      type="button"
+                    <RowButton
                       aria-label={`选中图层「${layer.name}」`}
                       aria-expanded={active}
                       onClick={() => props.onActiveLayer(active ? null : layer.id)}
-                      className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-1 py-1.5 text-left"
+                      variant="bare" className="flex-1 min-w-0 rounded-xl px-1 py-1.5"
                     >
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px]" style={{ background: tintOf(card.color, 0.16), color: colorOf(card) }}>
                         {layerTypeIcon(layer.type)}
@@ -201,46 +197,43 @@ export function LayersPanel(props: LayersPanelProps) {
                           {layer.opacity < 1 ? ` · ${Math.round(layer.opacity * 100)}%` : ""}
                         </span>
                       </span>
-                    </button>
+                    </RowButton>
                     {!props.readOnly && (
                       <>
-                        <button type="button" aria-label={`把图层「${layer.name}」上移一层`} title="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)} className="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface)] hover:text-[var(--text)] disabled:opacity-30">
+                        <IconButton aria-label={`把图层「${layer.name}」上移一层`} title="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]">
                           <ChevronUpIcon />
-                        </button>
-                        <button type="button" aria-label={`把图层「${layer.name}」下移一层`} title="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} className="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface)] hover:text-[var(--text)] disabled:opacity-30">
+                        </IconButton>
+                        <IconButton aria-label={`把图层「${layer.name}」下移一层`} title="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]">
                           <ChevronDown size={15} />
-                        </button>
+                        </IconButton>
                       </>
                     )}
-                    <button
-                      type="button"
+                    <IconButton
                       aria-label={`${layer.locked ? "解锁" : "锁定"}图层「${layer.name}」`}
                       aria-pressed={layer.locked}
                       title={layer.locked ? "解锁这一层" : "锁定这一层，防误改"}
                       disabled={props.readOnly}
                       onClick={() => toggleLayerFlag(layer, "locked")}
-                      className={`flex h-8 w-7 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--surface)] disabled:opacity-40 ${layer.locked ? "text-[var(--accent)]" : "text-[var(--dim)]"}`}
+                      variant="row" size={32} width={28} shape="square" active={layer.locked} className="shrink-0 justify-center hover:bg-[var(--surface)]"
                     >
                       {layer.locked ? <Lock size={14} /> : <LockOpen size={14} />}
-                    </button>
-                    <button
-                      type="button"
+                    </IconButton>
+                    <IconButton
                       aria-label={`${layer.hidden ? "显示" : "隐藏"}图层「${layer.name}」`}
                       aria-pressed={layer.hidden}
                       title={layer.hidden ? "显示这一层" : "隐藏这一层"}
                       disabled={props.readOnly}
                       onClick={() => toggleLayerFlag(layer, "hidden")}
-                      className="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface)] hover:text-[var(--text)] disabled:opacity-40"
+                      variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]"
                     >
                       {layer.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
-                    </button>
+                    </IconButton>
                   </div>
                   {active && (
                     <LayerEditor
                       layer={layer}
                       card={card}
                       readOnly={props.readOnly}
-                      chipBtn={chipBtn}
                       setLayerOpacity={setLayerOpacity}
                       onPatchBuiltin={props.onPatchBuiltin}
                       onPatchOverlay={props.onPatchOverlay}
@@ -292,11 +285,10 @@ export function LayersPanel(props: LayersPanelProps) {
                 <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--dim)]">
                   <GripVertical size={14} />
                 </span>
-                <button
-                  type="button"
+                <RowButton
                   aria-label={`选中卡片「${n.title || KIND_META[n.kind].label}」`}
                   onClick={() => props.onSelect(n)}
-                  className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-1 py-1.5 text-left"
+                  variant="bare" className="flex-1 min-w-0 rounded-xl px-1 py-1.5"
                 >
                   {hasCardImage(n) ? (
                     <SafeImage src={n.thumbUrl ?? n.imageUrl ?? ""} alt="" compact className="h-8 w-8 shrink-0 rounded-lg object-cover" />
@@ -313,37 +305,35 @@ export function LayersPanel(props: LayersPanelProps) {
                       {KIND_META[n.kind].label}{isPinned(n) ? " · 置顶" : ""}{isHidden(n) ? " · 已隐藏" : ""}{isLayerLocked(n) ? " · 已锁定" : ""}
                     </span>
                   </span>
-                </button>
+                </RowButton>
                 {!props.readOnly && (
                   <>
-                    <button type="button" aria-label={`把卡片「${n.title || "未命名"}」上移一层`} title="上移一层" onClick={() => props.onMove(n, -1)} className="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface)] hover:text-[var(--text)]">
+                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」上移一层`} title="上移一层" onClick={() => props.onMove(n, -1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]">
                       <ChevronUpIcon />
-                    </button>
-                    <button type="button" aria-label={`把卡片「${n.title || "未命名"}」下移一层`} title="下移一层" onClick={() => props.onMove(n, 1)} className="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface)] hover:text-[var(--text)]">
+                    </IconButton>
+                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」下移一层`} title="下移一层" onClick={() => props.onMove(n, 1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]">
                       <ChevronDown size={15} />
-                    </button>
+                    </IconButton>
                   </>
                 )}
-                <button
-                  type="button"
+                <IconButton
                   aria-label={`${isLayerLocked(n) ? "解锁" : "锁定"}卡片「${n.title || "未命名"}」`}
                   aria-pressed={isLayerLocked(n)}
                   title={isLayerLocked(n) ? "解锁卡片" : "锁定卡片（防误拖）"}
                   onClick={() => props.onToggleLock(n)}
-                  className={`flex h-8 w-7 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--surface)] ${isLayerLocked(n) ? "text-[var(--accent)]" : "text-[var(--dim)]"}`}
+                  variant="row" size={32} width={28} shape="square" active={isLayerLocked(n)} className="shrink-0 justify-center hover:bg-[var(--surface)]"
                 >
                   {isLayerLocked(n) ? <Lock size={14} /> : <LockOpen size={14} />}
-                </button>
-                <button
-                  type="button"
+                </IconButton>
+                <IconButton
                   aria-label={`${isHidden(n) ? "显示" : "隐藏"}卡片「${n.title || "未命名"}」`}
                   aria-pressed={isHidden(n)}
                   title={isHidden(n) ? "显示卡片" : "隐藏卡片"}
                   onClick={() => props.onToggleHidden(n)}
-                  className="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface)] hover:text-[var(--text)]"
+                  variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]"
                 >
                   {isHidden(n) ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
+                </IconButton>
               </div>
             ))}
           </div>

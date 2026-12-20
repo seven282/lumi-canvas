@@ -7,7 +7,7 @@ import { LOTTIE_SPEEDS, type LottieLoop, type LottieSettings, buildLottieHtmlPag
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
 import { useLottiePlayback } from "../../hooks/useLottiePlayback";
-import { Button, Segmented, Spinner } from "../ui";
+import { Button, Segmented, Spinner, IconButton } from "../ui";
 import { CirclePlay, Download, Pause, Play, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -208,15 +208,14 @@ export function LottieSection(props: {
         </span>
       </div>
       <div className="mt-2 flex items-center gap-2">
-        <button
-          type="button"
+        <IconButton
           aria-label={playing ? "暂停 Lottie 预览" : "播放 Lottie 预览"}
           disabled={!props.node.imageUrl}
           onClick={toggle}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-40"
+          variant="accent" className="shrink-0 justify-center"
         >
           {playing ? <Pause size={15} /> : <Play size={15} />}
-        </button>
+        </IconButton>
         <span className="min-w-0 flex-1 truncate text-xs text-[var(--dim)]">
           {props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}
           {props.data.lottieW && props.data.lottieH

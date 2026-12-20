@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, Check, SquarePen, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
-import { Button, EmptyState, SkeletonRows, Input } from "../ui";
+import { Button, EmptyState, SkeletonRows, Input, IconButton, RowButton } from "../ui";
 
 /** Saved viewport bookmarks hanging off the zoom cluster. */
 export function BookmarkMenu(props: {
@@ -76,14 +76,13 @@ export function BookmarkMenu(props: {
         <p className="flex-1 text-sm font-semibold tracking-tight">
           书签视角
         </p>
-        <button
-          type="button"
+        <IconButton
           aria-label="关闭书签菜单"
           onClick={props.onClose}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+          size={32} className="shrink-0 justify-center"
         >
           <X size={15} />
-        </button>
+        </IconButton>
       </div>
       <form
         className="flex gap-1.5 px-1"
@@ -132,42 +131,39 @@ export function BookmarkMenu(props: {
                   }}
                 >
                   <Input variant="pill" aria-label={`书签「${b.name}」的新名称`} value={draftName} {...FIELDS.renameBookmark.name} autoFocus onChange={(e) => setDraftName(e.target.value)} className="min-w-0 flex-1 pl-3" />
-                  <button type="submit" aria-label="保存书签新名称" disabled={rename.isPending || !draftName.trim()}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-50">
+                  <IconButton type="submit" aria-label="保存书签新名称" disabled={rename.isPending || !draftName.trim()}
+                    variant="accent" size={32} className="shrink-0 justify-center">
                     <Check size={14} />
-                  </button>
+                  </IconButton>
                 </form>
               ) : (
               <>
-              <button
-                type="button"
+              <RowButton
                 aria-label={`跳到视角「${b.name}」`}
                 onClick={() => props.onJump({ x: b.x, y: b.y, k: b.k })}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-[var(--surface-2)]"
+                className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
               >
                 <Bookmark size={14} className="shrink-0 text-[var(--accent)]" />
                 <span className="min-w-0 flex-1 truncate">{b.name}</span>
                 <span className="shrink-0 text-[11px] tabular-nums text-[var(--dim)]">
                   {Math.round(b.k * 100)}%
                 </span>
-              </button>
-              <button
-                type="button"
+              </RowButton>
+              <IconButton
                 aria-label={`给书签「${b.name}」改名`}
                 onClick={() => { setEditingId(b.id); setDraftName(b.name); }}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)]"
+                size={32} className="shrink-0 justify-center"
               >
                 <SquarePen size={14} />
-              </button>
-              <button
-                type="button"
+              </IconButton>
+              <IconButton
                 aria-label={`删除书签「${b.name}」`}
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(b.id)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--danger)] disabled:opacity-50"
+                variant="danger" size={32} className="shrink-0 justify-center text-[var(--danger)]"
               >
                 <Trash2 size={14} />
-              </button>
+              </IconButton>
               </>
               )}
             </div>

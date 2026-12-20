@@ -15,7 +15,7 @@ import { isFavorite, isPinned, summaryLines, tagsOf } from "../../lib/node-utils
 import { CARD_COLORS, tintOf } from "../../lib/tokens";
 import type { Board, CanvasNode, Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, DialogPanel, EmptyState, IconButton, Spinner, Input } from "../ui";
+import { Button, DialogPanel, EmptyState, IconButton, Spinner, Input, RowButton, TextButton } from "../ui";
 
 /* ---- Round 5 components: onboarding, global search, empty states,
    resilient images ---- */
@@ -322,15 +322,14 @@ export function GlobalSearch(props: {
                     {sec.label}
                   </p>
                   {sec.action && (
-                    <button
-                      type="button"
+                    <TextButton
                       aria-label={`${sec.action.label}${sec.label}`}
                       onClick={sec.action.run}
-                      className="text-[11px] font-medium text-[var(--dim)] hover:text-[var(--accent)]"
+                      tone="dim" size="xs" className="hover:text-[var(--accent)]"
                       style={{ minHeight: 0 }}
                     >
                       {sec.action.label}
-                    </button>
+                    </TextButton>
                   )}
                 </div>
                 {sec.items.map((item) => {
@@ -345,11 +344,10 @@ export function GlobalSearch(props: {
                       className="search-row flex items-center gap-1 rounded-2xl pr-1.5"
                       onMouseEnter={() => setActive(idx)}
                     >
-                      <button
-                        type="button"
+                      <RowButton
                         aria-label={`打开${item.title}`}
                         onClick={() => runItem(item)}
-                        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left"
+                        variant="bare" className="flex-1 min-w-0 rounded-2xl px-2.5 py-2"
                       >
                         {item.imageUrl ? (
                           <SafeImage
@@ -381,7 +379,7 @@ export function GlobalSearch(props: {
                             {item.subtitle}
                           </span>
                         </span>
-                      </button>
+                      </RowButton>
                       {item.insertId != null && !props.readOnly && (
                         <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                           aria-label={`把「${item.title}」放入当前画布`}

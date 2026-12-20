@@ -10,12 +10,11 @@ import { LayerSwatches } from "./LayerSwatches";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Copy, ScissorsLineDashed, Trash2, Type, Upload } from "lucide-react";
 import type { LayersPanelProps } from "./LayersPanel";
 
-import { Select, Input, Slider, Textarea } from "../ui";
+import { Select, Input, Slider, Textarea, Button, ToggleChip } from "../ui";
 export function LayerEditor(props: {
   layer: CardLayer;
   card: CanvasNode | null;
   readOnly: boolean;
-  chipBtn: (active: boolean) => string;
   setLayerOpacity: (layer: CardLayer, opacity: number) => void;
   onPatchBuiltin: LayersPanelProps["onPatchBuiltin"];
   onPatchOverlay: LayersPanelProps["onPatchOverlay"];
@@ -26,7 +25,7 @@ export function LayerEditor(props: {
   onCutout: LayersPanelProps["onCutout"];
   onEditImageText: LayersPanelProps["onEditImageText"];
 }) {
-  const { layer, card, chipBtn, setLayerOpacity } = props;
+  const { layer, card, setLayerOpacity } = props;
   if (!card) return null;
   const locked = layer.locked || props.readOnly;
   const ov = layer.overlay;
@@ -88,17 +87,17 @@ export function LayerEditor(props: {
             <p className="text-xs text-[var(--dim)]">这张卡还没有图片。</p>
           )}
           <div className="flex flex-wrap gap-1.5">
-            <button type="button" aria-label={hasCardImage(card) ? "替换这张卡的图片" : "上传图片到这张卡"} disabled={locked} onClick={() => props.onPickImage(card)} className={chipBtn(false)}>
+            <ToggleChip aria-label={hasCardImage(card) ? "替换这张卡的图片" : "上传图片到这张卡"} disabled={locked} onClick={() => props.onPickImage(card)} active={false} size="sm">
               <Upload size={13} /> {hasCardImage(card) ? "换图" : "上传图片"}
-            </button>
+            </ToggleChip>
             {hasCardImage(card) && (
               <>
-                <button type="button" aria-label="抠图导出透明 PNG" disabled={props.readOnly} onClick={() => props.onCutout(card)} className={chipBtn(false)}>
+                <ToggleChip aria-label="抠图导出透明 PNG" disabled={props.readOnly} onClick={() => props.onCutout(card)} active={false} size="sm">
                   <ScissorsLineDashed size={13} /> 抠图
-                </button>
-                <button type="button" aria-label="在图片上加文字或图形图层" disabled={locked} onClick={() => props.onEditImageText(card)} className={chipBtn(false)}>
+                </ToggleChip>
+                <ToggleChip aria-label="在图片上加文字或图形图层" disabled={locked} onClick={() => props.onEditImageText(card)} active={false} size="sm">
                   <Type size={13} /> 加字 / 图形
-                </button>
+                </ToggleChip>
               </>
             )}
           </div>
@@ -131,17 +130,16 @@ export function LayerEditor(props: {
         <div className="space-y-2">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="图形类型">
             {SHAPE_TYPES.map((t) => (
-              <button
+              <ToggleChip
                 key={t.key}
-                type="button"
                 aria-label={`图形类型：${t.label}`}
                 aria-pressed={shapeStyleOf(card.data).shapeType === t.key}
                 disabled={locked}
                 onClick={() => props.onSaveCardText(card, { shapeType: t.key })}
-                className={chipBtn(shapeStyleOf(card.data).shapeType === t.key)}
+                active={shapeStyleOf(card.data).shapeType === t.key} size="sm"
               >
                 {t.label}
-              </button>
+              </ToggleChip>
             ))}
           </div>
           <p className="field-label">填充颜色</p>
@@ -222,12 +220,12 @@ export function LayerEditor(props: {
             onPick={(color) => props.onPatchOverlay(card, ov.id, { bg: color })}
           />
           <div className="flex flex-wrap gap-1.5">
-            <button type="button" aria-label="文字层加粗" aria-pressed={ov.bold} disabled={locked} onClick={() => props.onPatchOverlay(card, ov.id, { bold: !ov.bold })} className={chipBtn(ov.bold)}>
+            <ToggleChip aria-label="文字层加粗" aria-pressed={ov.bold} disabled={locked} onClick={() => props.onPatchOverlay(card, ov.id, { bold: !ov.bold })} active={ov.bold} size="sm">
               <Bold size={13} /> 加粗
-            </button>
-            <button type="button" aria-label="文字层描边" aria-pressed={ov.textStroke} disabled={locked} onClick={() => props.onPatchOverlay(card, ov.id, { textStroke: !ov.textStroke })} className={chipBtn(ov.textStroke)}>
+            </ToggleChip>
+            <ToggleChip aria-label="文字层描边" aria-pressed={ov.textStroke} disabled={locked} onClick={() => props.onPatchOverlay(card, ov.id, { textStroke: !ov.textStroke })} active={ov.textStroke} size="sm">
               描边
-            </button>
+            </ToggleChip>
             {(
               [
                 ["left", "左对齐", <AlignLeft key="l" size={13} />],
@@ -235,26 +233,25 @@ export function LayerEditor(props: {
                 ["right", "右对齐", <AlignRight key="r" size={13} />],
               ] as const
             ).map(([align, label, icon]) => (
-              <button
+              <ToggleChip
                 key={align}
-                type="button"
                 aria-label={`文字层${label}`}
                 aria-pressed={ov.align === align}
                 disabled={locked}
                 onClick={() => props.onPatchOverlay(card, ov.id, { align })}
-                className={chipBtn(ov.align === align)}
+                active={ov.align === align} size="sm"
               >
                 {icon} {label}
-              </button>
+              </ToggleChip>
             ))}
           </div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="文字字体">
             {FONT_PRESETS.map((f) => (
-              <button key={f.key} type="button" aria-label={`字体：${f.label}`} aria-pressed={ov.font === f.key} disabled={locked}
+              <ToggleChip key={f.key}  aria-label={`字体：${f.label}`} aria-pressed={ov.font === f.key} disabled={locked}
                 onClick={() => props.onPatchOverlay(card, ov.id, { font: f.key })}
-                className={chipBtn(ov.font === f.key)} style={{ fontFamily: f.family }}>
+                active={ov.font === f.key} size="sm" style={{ fontFamily: f.family }}>
                 {f.label}
-              </button>
+              </ToggleChip>
             ))}
           </div>
           <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
@@ -281,17 +278,16 @@ export function LayerEditor(props: {
         <div className="space-y-2">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="图形层类型">
             {SHAPE_TYPES.map((t) => (
-              <button
+              <ToggleChip
                 key={t.key}
-                type="button"
                 aria-label={`图形层类型：${t.label}`}
                 aria-pressed={ov.shapeType === t.key}
                 disabled={locked}
                 onClick={() => props.onPatchOverlay(card, ov.id, { shapeType: t.key })}
-                className={chipBtn(ov.shapeType === t.key)}
+                active={ov.shapeType === t.key} size="sm"
               >
                 {t.label}
-              </button>
+              </ToggleChip>
             ))}
           </div>
           <p className="field-label">填充颜色</p>
@@ -324,18 +320,17 @@ export function LayerEditor(props: {
 
       {ov && (
         <div className="flex gap-1.5">
-          <button type="button" aria-label={`复制图层「${ov.name}」`} disabled={props.readOnly} onClick={() => props.onDuplicateOverlay(card, ov.id)} className={chipBtn(false)}>
+          <ToggleChip aria-label={`复制图层「${ov.name}」`} disabled={props.readOnly} onClick={() => props.onDuplicateOverlay(card, ov.id)} active={false} size="sm">
             <Copy size={13} /> 复制图层
-          </button>
-          <button
-            type="button"
+          </ToggleChip>
+          <Button
             aria-label={`删除图层「${ov.name}」`}
             disabled={locked}
             onClick={() => props.onDeleteOverlay(card, ov.id)}
-            className="flex h-8 items-center gap-1 rounded-full bg-[var(--danger-soft)] px-2.5 text-xs font-medium text-[var(--danger)] disabled:opacity-40"
+            variant="dangerSoft" size="sm" className="h-8 gap-1 px-2.5 text-xs text-[var(--danger)]"
           >
             <Trash2 size={13} /> 删除图层
-          </button>
+          </Button>
         </div>
       )}
     </div>

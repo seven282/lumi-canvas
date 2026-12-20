@@ -27,7 +27,7 @@ referencePayloadFor,
 } from "../../lib/image-tools";
 import { isLocked } from "../../lib/node-utils";
 import { type CanvasNode } from "../../lib/types";
-import { Button, DialogHeader, DialogPanel, DialogShell, Segmented, Spinner, Textarea } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, Segmented, Spinner, Textarea, RowButton, ToggleChip } from "../ui";
 import { Copy, Grid2x2, Layers, Rotate3d, ScanSearch, Wand2 } from "lucide-react";
 import { useState } from "react";
 
@@ -276,17 +276,16 @@ export function ImageRefineDialog(props: {
         />
         <div className="mt-3 flex gap-1.5" role="tablist" aria-label="图片精修工具">
           {TABS.map(({ key, label, icon: Icon }) => (
-            <button
+            <ToggleChip
               key={key}
-              type="button"
               role="tab"
               aria-selected={tab === key}
               aria-label={label}
               onClick={() => setTab(key)}
-              className={`flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-1 py-2 text-xs font-medium sm:text-[13px] ${tab === key ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+              active={tab === key} size="xs" className="flex-1 justify-center gap-1 px-1 py-2 whitespace-nowrap text-xs text-[13px]"
             >
               <Icon size={14} /> {label}
-            </button>
+            </ToggleChip>
           ))}
         </div>
 
@@ -387,16 +386,15 @@ export function ImageRefineDialog(props: {
             </div>
             <div className="mt-3 grid grid-cols-3 gap-1.5" role="group" aria-label="选择宫格规格">
               {GRID_PRESETS.map((preset) => (
-                <button
+                <ToggleChip
                   key={preset.key}
-                  type="button"
                   aria-label={`宫格规格${preset.label}`}
                   aria-pressed={gridKey === preset.key}
                   onClick={() => setGridKey(preset.key)}
-                  className={`rounded-full px-2 py-2 text-[13px] font-medium ${gridKey === preset.key ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+                  active={gridKey === preset.key} size="md" className="px-2 py-2 text-[13px]"
                 >
                   {preset.label}
-                </button>
+                </ToggleChip>
               ))}
             </div>
             <Segmented
@@ -425,22 +423,21 @@ export function ImageRefineDialog(props: {
               一键预设走多角度生成（参考图转文字描述，不能锁脸），每个角度一张卡，自动填进资产槽。
             </p>
             {VIEW_PRESETS.map((preset) => (
-              <button
+              <RowButton
                 key={preset.key}
-                type="button"
                 aria-label={`生成${preset.label}`}
                 onClick={() => {
                   props.onClose();
                   props.onRunViews(preset.angleKeys);
                 }}
-                className="flex w-full items-center gap-3 rounded-2xl bg-[var(--surface-2)] px-4 py-3 text-left"
+                variant="surface" size="lg" className="w-full rounded-2xl gap-3 px-4 py-3"
               >
                 <Rotate3d size={18} className="shrink-0 text-[var(--accent)]" />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">{preset.label}</span>
                   <span className="block truncate text-xs text-[var(--dim)]">{preset.desc}</span>
                 </span>
-              </button>
+              </RowButton>
             ))}
           </div>
         )}

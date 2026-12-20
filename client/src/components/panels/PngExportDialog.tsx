@@ -4,8 +4,8 @@
 // hooks/usePngExport.ts; this file keeps only the dialog JSX.
 import { formatMeta } from "../../lib/image-format";
 import { type CanvasNode } from "../../lib/types";
-import { FormatPicker, WatermarkFold, chipBtn } from "./PngExportExtras";
-import { Button, AdvancedFold, Checkbox, DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
+import { FormatPicker, WatermarkFold } from "./PngExportExtras";
+import { Button, AdvancedFold, Checkbox, DialogHeader, DialogPanel, DialogShell, Spinner, ToggleChip } from "../ui";
 import { CutoutSlider } from "./CutoutSlider";
 import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
 import { usePngExport } from "../../hooks/usePngExport";
@@ -23,7 +23,7 @@ export interface PngExportDialogProps {
 
 export function PngExportDialog(props: PngExportDialogProps) {
   const {
-    node, img, loadError, mode, setMode, size, setSize, tolerance, setTolerance, feather, setFeather, shrink, setShrink, decontam, setDecontam, stripOutline, setStripOutline, trim, setTrim, brushTool, setBrushTool, brushSize, setBrushSize, previewBg, setPreviewBg, zoom, setZoom, wmText, setWmText, wmPos, setWmPos, wmOpacity, setWmOpacity, format, setFormat, quality, setQuality, watermark, computing, busy, result, hasPaint, cursor, setCursor, canvasRef, paintingRef, wrapRef, paintTo, pointerInfo, brushActive, download, saveAsCard, clearPaint, previewWidth, previewBgStyle, segBtn,
+    node, img, loadError, mode, setMode, size, setSize, tolerance, setTolerance, feather, setFeather, shrink, setShrink, decontam, setDecontam, stripOutline, setStripOutline, trim, setTrim, brushTool, setBrushTool, brushSize, setBrushSize, previewBg, setPreviewBg, zoom, setZoom, wmText, setWmText, wmPos, setWmPos, wmOpacity, setWmOpacity, format, setFormat, quality, setQuality, watermark, computing, busy, result, hasPaint, cursor, setCursor, canvasRef, paintingRef, wrapRef, paintTo, pointerInfo, brushActive, download, saveAsCard, clearPaint, previewWidth, previewBgStyle,
   } = usePngExport(props);
   return (
     <DialogShell onClose={props.onClose}>
@@ -36,26 +36,24 @@ export function PngExportDialog(props: PngExportDialogProps) {
         />
 
         <div className="mt-3 flex gap-1.5" role="tablist" aria-label="导出模式">
-          <button
-            type="button"
+          <ToggleChip
             role="tab"
             aria-selected={mode === "transparent"}
             aria-label="透明 PNG 精细抠图"
             onClick={() => setMode("transparent")}
-            className={segBtn(mode === "transparent")}
+            active={mode === "transparent"} size="md" className="flex-1"
           >
             <ScissorsLineDashed size={15} /> 透明 PNG
-          </button>
-          <button
-            type="button"
+          </ToggleChip>
+          <ToggleChip
             role="tab"
             aria-selected={mode === "original"}
             aria-label="原图 PNG 带背景"
             onClick={() => setMode("original")}
-            className={segBtn(mode === "original")}
+            active={mode === "original"} size="md" className="flex-1"
           >
             <ImageIcon size={15} /> 原图 PNG
-          </button>
+          </ToggleChip>
         </div>
 
         <div
@@ -178,16 +176,15 @@ export function PngExportDialog(props: PngExportDialogProps) {
               ["light", "浅色"],
             ] as const
           ).map(([key, label]) => (
-            <button
+            <ToggleChip
               key={key}
-              type="button"
               aria-label={`预览背景 ${label}`}
               aria-pressed={previewBg === key}
               onClick={() => setPreviewBg(key)}
-              className={chipBtn(previewBg === key)}
+              active={previewBg === key} size="sm"
             >
               {label}
-            </button>
+            </ToggleChip>
           ))}
           <span className="ml-1 text-xs font-medium text-[var(--dim)]">放大</span>
           {(
@@ -197,16 +194,15 @@ export function PngExportDialog(props: PngExportDialogProps) {
               [2, "200%"],
             ] as const
           ).map(([key, label]) => (
-            <button
+            <ToggleChip
               key={label}
-              type="button"
               aria-label={`预览放大 ${label}`}
               aria-pressed={zoom === key}
               onClick={() => setZoom(key)}
-              className={chipBtn(zoom === key)}
+              active={zoom === key} size="sm"
             >
               {label}
-            </button>
+            </ToggleChip>
           ))}
         </div>
 
@@ -284,48 +280,44 @@ export function PngExportDialog(props: PngExportDialogProps) {
               />
             </div>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
+              <ToggleChip
                 aria-label="去贴纸描边：去掉白色描边和灰色阴影圈"
                 aria-pressed={stripOutline}
                 onClick={() => setStripOutline((v) => !v)}
-                className={chipBtn(stripOutline)}
+                active={stripOutline} size="sm"
               >
                 去贴纸描边{stripOutline ? "（开）" : "（关）"}
-              </button>
+              </ToggleChip>
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               <span className="field-label">
                 局部修补
               </span>
-              <button
-                type="button"
+              <ToggleChip
                 aria-label="不用笔刷"
                 aria-pressed={brushTool === "none"}
                 onClick={() => setBrushTool("none")}
-                className={chipBtn(brushTool === "none")}
+                active={brushTool === "none"} size="sm"
               >
                 不修补
-              </button>
-              <button
-                type="button"
+              </ToggleChip>
+              <ToggleChip
                 aria-label="擦除残留背景笔刷"
                 aria-pressed={brushTool === "erase"}
                 onClick={() => setBrushTool("erase")}
-                className={`${chipBtn(brushTool === "erase")} flex items-center gap-1`}
+                active={brushTool === "erase"} size="sm" className="gap-1"
               >
                 <Eraser size={13} /> 擦除残留
-              </button>
-              <button
-                type="button"
+              </ToggleChip>
+              <ToggleChip
                 aria-label="补回主体笔刷"
                 aria-pressed={brushTool === "restore"}
                 onClick={() => setBrushTool("restore")}
-                className={`${chipBtn(brushTool === "restore")} flex items-center gap-1`}
+                active={brushTool === "restore"} size="sm" className="gap-1"
               >
                 <Paintbrush size={13} /> 补回主体
-              </button>
+              </ToggleChip>
               {hasPaint && (
                 <Button variant="ghost" size="sm" className="text-[var(--danger)]"
                   aria-label="清除全部涂抹修补"
@@ -360,16 +352,15 @@ export function PngExportDialog(props: PngExportDialogProps) {
               [512, "长边 512"],
             ] as [number | null, string][]
           ).map(([value, label]) => (
-            <button
+            <ToggleChip
               key={label}
-              type="button"
               aria-label={`导出尺寸 ${label}`}
               aria-pressed={size === value}
               onClick={() => setSize(value)}
-              className={chipBtn(size === value)}
+              active={size === value} size="sm"
             >
               {label}
-            </button>
+            </ToggleChip>
           ))}
           {mode === "transparent" && (
             <Checkbox

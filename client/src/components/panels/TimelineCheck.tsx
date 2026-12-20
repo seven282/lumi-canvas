@@ -17,7 +17,7 @@ subTimingSummary,
 import { formatTimecode, shotTimeRanges } from "../../lib/video";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import type { CanvasNode } from "../../lib/types";
-import { Button, AdvancedFold, Checkbox } from "../ui";
+import { Button, AdvancedFold, Checkbox, RowButton } from "../ui";
 
 export function TimelineCheck(props: {
   shots: CanvasNode[];
@@ -112,10 +112,9 @@ export function TimelineCheck(props: {
                     }
                     className="-my-1.5 shrink-0"
                   />
-                  <button
-                    type="button"
+                  <RowButton
                     aria-label={`定位到镜 ${row.seqLabel}「${row.title || "未命名镜头"}」`}
-                    className="min-w-0 flex-1 truncate text-left text-xs"
+                    variant="bare" size="xs" className="flex-1 min-w-0 truncate text-xs"
                     onClick={() => props.onSelect(shot)}
                   >
                     <span className="font-semibold tabular-nums">镜 {row.seqLabel}</span>{" "}
@@ -123,7 +122,7 @@ export function TimelineCheck(props: {
                     {row.issues.length > 0 && (
                       <span className="font-medium text-[var(--danger)]"> · {row.issues.join("、")}</span>
                     )}
-                  </button>
+                  </RowButton>
                   <span className="shrink-0 text-[11px] tabular-nums text-[var(--dim)]">
                     {formatTimecode(ranges[i]?.start ?? 0)}
                   </span>

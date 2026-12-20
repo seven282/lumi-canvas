@@ -6,7 +6,7 @@ import { ANGLE_DEFS } from "../../lib/core";
 import { VIEW_PRESETS } from "../../lib/image-refine";
 import { parseAnnotations, referencePayloadFor } from "../../lib/image-tools";
 import { type CanvasNode } from "../../lib/types";
-import { Button, DialogHeader, DialogPanel, DialogShell, Input, Spinner } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, Input, Spinner, TileButton, ToggleChip } from "../ui";
 import { Check, LayoutGrid, Loader2, Play, RefreshCw, Square } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
@@ -47,20 +47,20 @@ export function MultiAngleDialog(props: {
         />
         <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="三视图预设">
           {VIEW_PRESETS.map((preset) => (
-            <button key={preset.key} type="button" aria-label={`套用预设：${preset.label}（${preset.desc}）`}
+            <ToggleChip key={preset.key}  aria-label={`套用预设：${preset.label}（${preset.desc}）`}
               aria-pressed={preset.angleKeys.length === picked.length && preset.angleKeys.every((k) => picked.includes(k))}
               onClick={() => setPicked(preset.angleKeys)}
-              className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${preset.angleKeys.length === picked.length && preset.angleKeys.every((k) => picked.includes(k)) ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}>
+              active={preset.angleKeys.length === picked.length && preset.angleKeys.every((k) => picked.includes(k))} size="sm" className="py-1.5 text-[13px]">
               {preset.label}
-            </button>
+            </ToggleChip>
           ))}
         </div>
         <div className="mt-2.5 grid grid-cols-3 gap-2" role="group" aria-label="选择要生成的角度">
           {ANGLE_DEFS.map((def) => (
-            <button key={def.key} type="button" aria-label={`生成${def.label}角度`} aria-pressed={picked.includes(def.key)} onClick={() => toggle(def.key)}
-              className={`rounded-2xl px-3 py-3 text-sm font-medium ${picked.includes(def.key) ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}>
+            <ToggleChip key={def.key}  aria-label={`生成${def.label}角度`} aria-pressed={picked.includes(def.key)} onClick={() => toggle(def.key)}
+              active={picked.includes(def.key)} size="lg" className="rounded-2xl py-3 text-sm">
               {def.label}
-            </button>
+            </ToggleChip>
           ))}
         </div>
         <p className="mt-3 text-xs leading-relaxed text-[var(--dim)]">每个角度单独生成一张卡落到画布，正面/侧面/背面/表情集会自动填进资产槽。生成中可在顶部进度条取消。</p>
@@ -274,21 +274,16 @@ export function VariantPicker(props: {
         <div className="mt-3 flex items-center gap-2">
           <span className="field-label">版本数</span>
           {([4, 9] as const).map((n) => (
-            <button
+            <ToggleChip
               key={n}
-              type="button"
               aria-label={`生成 ${n} 版`}
               aria-pressed={count === n}
               disabled={running}
               onClick={() => setCount(n)}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-medium disabled:opacity-50 ${
-                count === n
-                  ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                  : "bg-[var(--surface-2)]"
-              }`}
+              active={count === n} size="md" className="px-3.5 py-1.5 text-sm"
             >
               {n} 版
-            </button>
+            </ToggleChip>
           ))}
           <span className="flex-1" />
           {running ? (
@@ -329,12 +324,12 @@ export function VariantPicker(props: {
                       <img src={slot.imageUrl} alt={`第 ${ci + 1} 版对比大图`} className="aspect-[4/5] w-full rounded-xl object-cover" loading="lazy" decoding="async" />
                       <figcaption className="mt-1.5 flex items-center gap-1.5">
                         <span className="flex-1 text-center text-xs font-medium">第 {ci + 1} 版{selected === ci ? " · 已选" : ""}</span>
-                        <button type="button" aria-label={`对比后选第 ${ci + 1} 版`}
+                        <ToggleChip  aria-label={`对比后选第 ${ci + 1} 版`}
                           aria-pressed={selected === ci}
                           onClick={() => setSelected(ci)}
-                          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${selected === ci ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface)]"}`}>
+                          active={selected === ci} inactive="surface" size="xs" className="py-1.5 font-semibold text-xs">
                           选这版
-                        </button>
+                        </ToggleChip>
                       </figcaption>
                     </figure>
                   );
@@ -344,8 +339,7 @@ export function VariantPicker(props: {
             <div className="mt-2 grid grid-cols-3 gap-2">
               {slots.map((slot, i) => (
                 <div key={i} className="relative">
-                  <button
-                    type="button"
+                  <TileButton
                     aria-label={
                       slot.status === "done"
                         ? `选中第 ${i + 1} 版${slot.placed ? "（已放回画布）" : ""}`
@@ -362,7 +356,7 @@ export function VariantPicker(props: {
                         setSelected(i);
                       }
                     }}
-                    className="block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[var(--surface-2)] disabled:opacity-70"
+                    variant="surface" className="w-full aspect-[4/5] rounded-2xl opacity-70"
                     style={{
                       boxShadow:
                         selected === i
@@ -397,7 +391,7 @@ export function VariantPicker(props: {
                         )}
                       </span>
                     )}
-                  </button>
+                  </TileButton>
                   <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white">
                     {i + 1}
                     {slot.placed ? " · 已放回" : ""}
@@ -408,18 +402,16 @@ export function VariantPicker(props: {
                     </span>
                   )}
                   {slot.status === "done" && (
-                    <button
-                      type="button"
+                    <ToggleChip
                       aria-label={`${compareIds.includes(i) ? "取消对比" : "加入对比"}第 ${i + 1} 版`}
                       aria-pressed={compareIds.includes(i)}
                       onClick={() => setCompareIds((prev) =>
                         prev.includes(i) ? prev.filter((x) => x !== i) : [...prev.slice(-1), i],
                       )}
-                      className={`absolute bottom-1.5 right-1.5 rounded-full px-2 py-1 text-[11px] font-semibold ${compareIds.includes(i) ? "bg-[var(--selection)] text-white" : "bg-black/55 text-white"}`}
-                      style={{ minHeight: 0 }}
+                      active={compareIds.includes(i)} tone="selection" inactive="overlay" size="xs" className={`absolute bottom-1.5 right-1.5 px-2 py-1 font-semibold text-[11px] bg-black/55 ${compareIds.includes(i) ? "" : "bg-black/55"}`}
                     >
                       对比
-                    </button>
+                    </ToggleChip>
                   )}
                 </div>
               ))}

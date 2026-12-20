@@ -4,6 +4,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { mentionNameOf, type MentionCandidate } from "../../lib/at-mention";
 import { type CanvasNode } from "../../lib/types";
 import { X } from "lucide-react";
+import { IconButton, RowButton } from "../ui";
 
 export function MentionPicker(props: {
   candidates: MentionCandidate[];
@@ -28,15 +29,14 @@ export function MentionPicker(props: {
         const name = mentionNameOf(c);
         const meta = KIND_META[c.kind as keyof typeof KIND_META];
         return (
-          <button
+          <RowButton
             key={c.id}
-            type="button"
             role="option"
             aria-selected={false}
             aria-label={`引用「${name}」`}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => props.onPick(c)}
-            className="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left hover:bg-[var(--surface)]"
+            size="sm" className="w-full rounded-xl px-2 py-1.5 hover:bg-[var(--surface)]"
           >
             {node?.thumbUrl || node?.imageUrl ? (
               <img
@@ -57,7 +57,7 @@ export function MentionPicker(props: {
                 {c.kind === "subject" ? " · 带主图+辅助图" : ""}
               </span>
             </span>
-          </button>
+          </RowButton>
         );
       })}
     </div>
@@ -79,14 +79,13 @@ export function MentionChips(props: {
             <span className="max-w-[140px] truncate text-[13px] font-medium text-[var(--accent)]">
               @{(n.data.alias ?? "").trim() || n.title || KIND_META[n.kind].label}
             </span>
-            <button
-              type="button"
+            <IconButton
               aria-label={`去掉 @引用「${n.title || "未命名"}」`}
               onClick={() => props.onRemove(n.id)}
-              className="flex h-6 min-h-0 w-6 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--border)] hover:text-[var(--text)]"
+              size={24} className="shrink-0 justify-center min-h-0 hover:bg-[var(--border)]"
             >
               <X size={13} />
-            </button>
+            </IconButton>
           </span>
         ))}
     </>

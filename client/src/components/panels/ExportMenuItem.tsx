@@ -1,6 +1,6 @@
 // Export menu row: icon tile + title/subtitle + format tag.
 import type { ReactNode } from "react";
-import { Spinner } from "../ui";
+import { Spinner, RowButton } from "../ui";
 
 export function ExportMenuItem(props: {
   icon: ReactNode;
@@ -16,12 +16,11 @@ export function ExportMenuItem(props: {
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
+    <RowButton
       aria-label={props.ariaLabel ?? `导出${props.title}`}
       disabled={props.disabled}
       onClick={props.onClick}
-      className="flex w-full items-center gap-2.5 rounded-2xl px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--surface-2)] focus-visible:bg-[var(--surface-2)] focus-visible:outline-none disabled:opacity-50"
+      size="sm" className="w-full rounded-2xl px-2.5 py-1.5 focus-visible:bg-[var(--surface-2)] focus-visible:outline-none"
     >
       <span
         aria-hidden="true"
@@ -53,6 +52,6 @@ export function ExportMenuItem(props: {
           {props.ext}
         </span>
       )}
-    </button>
+    </RowButton>
   );
 }

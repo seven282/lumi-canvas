@@ -6,7 +6,7 @@ import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl } from "../../l
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { parseVolumeDb } from "../../lib/video";
 import { ChevronLeft, ChevronRight, Clapperboard, Pause, Play, X } from "lucide-react";
-import { useDialogKeyboard } from "../ui";
+import { useDialogKeyboard, Button, IconButton } from "../ui";
 import { useEffect, useRef, useState } from "react";
 
 /** Timeline preview: plays shots in order — image, subtitle, linked audio. */
@@ -65,10 +65,10 @@ export function TimelinePreview(props: {
           镜 {shotSeqLabel(shot, index)} · {shot.title || "未命名镜头"}
           <span className="ml-2 text-xs font-normal text-white/60">{index + 1}/{props.shots.length}{subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}{index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "硬切"}` : ""}</span>
         </p>
-        <button type="button" aria-label="定位到当前镜头卡" onClick={() => { props.onSelect(shot); props.onClose(); }} className="shrink-0 rounded-full bg-white/12 px-3 py-1.5 text-xs font-medium">定位到卡</button>
-        <button type="button" aria-label="关闭时间线预览" onClick={props.onClose} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/12">
+        <Button aria-label="定位到当前镜头卡" onClick={() => { props.onSelect(shot); props.onClose(); }} variant="overlay" size="sm" className="shrink-0 py-1.5 text-xs bg-white/12">定位到卡</Button>
+        <IconButton aria-label="关闭时间线预览" onClick={props.onClose} variant="overlayStrong" className="shrink-0 justify-center bg-white/12">
           <X size={17} />
-        </button>
+        </IconButton>
       </div>
       <div className="relative min-h-0 flex-1 px-4 py-3">
         {thumb ? (
@@ -99,23 +99,22 @@ export function TimelinePreview(props: {
           <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-100" style={{ width: `${clamp((elapsed / shotDur) * 100, 0, 100)}%` }} />
         </div>
         <div className="mt-3 flex items-center justify-center gap-2">
-          <button type="button" aria-label="上一镜" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/12 text-white disabled:opacity-35">
+          <IconButton aria-label="上一镜" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))} variant="overlayStrong" size={40} className="justify-center bg-white/12">
             <ChevronLeft size={18} />
-          </button>
-          <button
-            type="button"
+          </IconButton>
+          <IconButton
             aria-label={playing ? "暂停预览" : "播放预览"}
             onClick={() => {
               if (!playing && index === props.shots.length - 1 && elapsed >= shotDur) { setIndex(0); setElapsed(0); }
               setPlaying((v) => !v);
             }}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]"
+            variant="accent" size={44} className="justify-center"
           >
             {playing ? <Pause size={18} /> : <Play size={18} />}
-          </button>
-          <button type="button" aria-label="下一镜" disabled={index >= props.shots.length - 1} onClick={() => setIndex(Math.min(props.shots.length - 1, index + 1))} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/12 text-white disabled:opacity-35">
+          </IconButton>
+          <IconButton aria-label="下一镜" disabled={index >= props.shots.length - 1} onClick={() => setIndex(Math.min(props.shots.length - 1, index + 1))} variant="overlayStrong" size={40} className="justify-center bg-white/12">
             <ChevronRight size={18} />
-          </button>
+          </IconButton>
           <span className="ml-2 text-xs tabular-nums text-white/60">{shot.data.duration || `${shotDur} 秒`}{animSettings && animLabel(animSettings) ? ` · 动画 ${animLabel(animSettings)}` : ""}{linkedAudio ? ` · 音频「${linkedAudio.title || "音频"}」` : ""}</span>
         </div>
       </div>

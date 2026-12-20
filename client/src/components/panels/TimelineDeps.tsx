@@ -10,6 +10,7 @@ import { shotDependencyGraph } from "../../lib/shot-deps";
 import { finalChecklist } from "../../lib/final-checklist";
 import { shotImageNode } from "../../lib/node-utils";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
+import { RowButton, TextButton } from "../ui";
 
 function Fold(props: {
   label: string;
@@ -19,12 +20,11 @@ function Fold(props: {
   const [open, setOpen] = useState(false);
   return (
     <div className="px-3.5 pt-1">
-      <button
-        type="button"
+      <RowButton
         aria-expanded={open}
         aria-label={`${open ? "收起" : "展开"}${props.label}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-1.5 py-1 text-left text-xs font-medium text-[var(--dim)]"
+        variant="bare" size="xs" className="w-full gap-1.5 py-1 text-xs text-[var(--dim)]"
       >
         <Network size={13} className="shrink-0" />
         {props.label}
@@ -32,7 +32,7 @@ function Fold(props: {
           {props.summary}
         </span>
         <ChevronDown size={14} className="chevron-rotate shrink-0" />
-      </button>
+      </RowButton>
       {open && <div className="pb-1.5">{props.children}</div>}
     </div>
   );
@@ -65,17 +65,16 @@ export function TimelineDeps(props: {
               key={row.shotId}
               className="flex flex-wrap items-center gap-1 text-xs leading-relaxed"
             >
-              <button
-                type="button"
+              <TextButton
                 aria-label={`定位到镜头 ${row.index + 1} ${row.title}`}
-                className="shrink-0 font-semibold text-[var(--accent)]"
+                tone="accent" size="sm" className="shrink-0 font-semibold text-[var(--accent)]"
                 onClick={() => {
                   const shot = shotById.get(row.shotId);
                   if (shot) props.onSelect(shot);
                 }}
               >
                 镜{row.index + 1} {row.title}
-              </button>
+              </TextButton>
               <span aria-hidden="true" className="text-[var(--dim)]">→</span>
               {row.dependsOn.length === 0 ? (
                 <span className="text-[var(--danger)]">没连任何卡</span>
@@ -112,15 +111,14 @@ export function TimelineDeps(props: {
         <ul className="flex flex-col gap-1">
           {checklist.items.map((item) => (
             <li key={item.key}>
-              <button
-                type="button"
+              <RowButton
                 disabled={item.pass || item.firstBadShotId === null}
                 aria-label={
                   item.pass
                     ? `${item.label}：已通过`
                     : `${item.label}：${item.detail}，点按定位到要修的镜头`
                 }
-                className="flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-xs leading-relaxed enabled:hover:bg-[var(--surface-2)] disabled:cursor-default"
+                size="xs" className="w-full gap-1.5 px-1.5 py-1 leading-relaxed text-xs enabled:hover:bg-[var(--surface-2)] disabled:cursor-default"
                 onClick={() => {
                   const shot =
                     item.firstBadShotId !== null
@@ -138,7 +136,7 @@ export function TimelineDeps(props: {
                 <span className="min-w-0 flex-1 text-[var(--dim)]">
                   {item.detail}
                 </span>
-              </button>
+              </RowButton>
             </li>
           ))}
         </ul>

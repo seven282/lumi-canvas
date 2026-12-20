@@ -6,7 +6,7 @@ import { type ApiResponse, api } from "../../api";
 import { matchesAllTerms } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, EmptyState, Input, Spinner } from "../ui";
+import { Button, EmptyState, Input, Spinner, IconButton, ToggleChip } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
 import { useQuery } from "@tanstack/react-query";
 import { Library, Search, SlidersHorizontal, Star } from "lucide-react";
@@ -78,37 +78,31 @@ export function LibraryPanel(props: {
               variant="pill" className="pl-9"
             />
           </div>
-          <button
-            type="button"
+          <IconButton
             aria-label="筛选：分类"
             aria-expanded={showFilters}
             title="筛选"
             onClick={() => setShowFilters((v) => !v)}
-            className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)] ${showFilters ? "bg-[var(--surface-2)] text-[var(--accent)]" : "text-[var(--dim)]"}`}
+            active={showFilters} className="relative shrink-0 justify-center"
           >
             <SlidersHorizontal size={16} />
             {category !== "全部" && (
               <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
             )}
-          </button>
+          </IconButton>
         </div>
         {showFilters && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {categories.map((c) => (
-            <button
+            <ToggleChip
               key={c}
-              type="button"
               aria-label={`只看${c}资产`}
               aria-pressed={category === c}
               onClick={() => setCategory(c)}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                category === c
-                  ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                  : "bg-[var(--surface-2)] text-[var(--dim)] hover:text-[var(--text)]"
-              }`}
+              active={category === c} size="xs" className="px-2.5 py-1 text-xs"
             >
               {c}
-            </button>
+            </ToggleChip>
           ))}
         </div>
         )}

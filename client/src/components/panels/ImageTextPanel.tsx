@@ -8,7 +8,7 @@ import { LayerSwatches } from "./LayersPanel";
 import { Bold, Trash2 } from "lucide-react";
 import type { useImageEditor } from "../../hooks/useImageEditor";
 
-import { Button, ColorInput, Slider, Textarea } from "../ui";
+import { Button, ColorInput, Slider, Textarea, IconButton, SwatchButton, ToggleChip } from "../ui";
 export function ImageTextPanel(props: {
   ed: ReturnType<typeof useImageEditor>;
   showNotice: (t: string) => void;
@@ -58,17 +58,16 @@ export function ImageTextPanel(props: {
                     }
                   />
                 </div>
-                <button
-                  type="button"
+                <IconButton
                   aria-label="删除这个图形层"
                   onClick={() => {
                     setShapeLayers((prev) => prev.filter((l) => l.id !== selectedShapeId));
                     setSelectedShapeId(null);
                   }}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--danger)] hover:bg-[var(--surface-2)]"
+                  variant="danger" className="shrink-0 justify-center text-[var(--danger)]"
                 >
                   <Trash2 size={15} />
-                </button>
+                </IconButton>
               </div>
             </div>
           )}
@@ -82,8 +81,7 @@ export function ImageTextPanel(props: {
                 <Textarea variant="compact" aria-label="图片文字内容" rows={2} value={selectedLayer.text} placeholder="输入文字，支持换行" onChange={(e) =>
                     patchLayer(selectedLayer.id, { text: e.target.value })
                   } className="min-w-0 flex-1 resize-none" />
-                <button
-                  type="button"
+                <IconButton
                   aria-label="删除这段文字"
                   onClick={() => {
                     setTextLayers((prev) =>
@@ -91,10 +89,10 @@ export function ImageTextPanel(props: {
                     );
                     setSelectedLayerId(null);
                   }}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--danger)] hover:bg-[var(--surface-2)]"
+                  variant="danger" className="shrink-0 justify-center text-[var(--danger)]"
                 >
                   <Trash2 size={16} />
-                </button>
+                </IconButton>
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                 {IMAGE_TEXT_PRESETS.map((preset) => (
@@ -109,8 +107,7 @@ export function ImageTextPanel(props: {
                   </Button>
                 ))}
                 <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-[var(--border)]" />
-                <button
-                  type="button"
+                <IconButton
                   aria-label={selectedLayer.bold ? "取消加粗" : "加粗"}
                   aria-pressed={selectedLayer.bold}
                   onClick={() =>
@@ -118,16 +115,11 @@ export function ImageTextPanel(props: {
                       bold: !selectedLayer.bold,
                     })
                   }
-                  className={`flex h-9 w-9 items-center justify-center rounded-full ${
-                    selectedLayer.bold
-                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                      : "bg-[var(--surface-2)]"
-                  }`}
+                  variant="toggle" active={selectedLayer.bold} className="justify-center"
                 >
                   <Bold size={16} />
-                </button>
-                <button
-                  type="button"
+                </IconButton>
+                <ToggleChip
                   aria-label={selectedLayer.stroke ? "关闭描边" : "开启描边"}
                   aria-pressed={selectedLayer.stroke}
                   onClick={() =>
@@ -135,14 +127,10 @@ export function ImageTextPanel(props: {
                       stroke: !selectedLayer.stroke,
                     })
                   }
-                  className={`rounded-full px-3.5 py-2 text-[13px] font-medium ${
-                    selectedLayer.stroke
-                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                      : "bg-[var(--surface-2)]"
-                  }`}
+                  active={selectedLayer.stroke} size="md" className="px-3.5 py-2 text-[13px]"
                 >
                   描边
-                </button>
+                </ToggleChip>
               </div>
               <div className="mt-2.5 flex items-center gap-2">
                 <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">
@@ -156,10 +144,10 @@ export function ImageTextPanel(props: {
               </div>
               <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="文字字体">
                 {FONT_PRESETS.map((f) => (
-                  <button key={f.key} type="button" aria-label={`字体：${f.label}`} aria-pressed={(selectedLayer.font ?? "sans") === f.key}
+                  <ToggleChip key={f.key}  aria-label={`字体：${f.label}`} aria-pressed={(selectedLayer.font ?? "sans") === f.key}
                     onClick={() => patchLayer(selectedLayer.id, { font: f.key })}
-                    className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${(selectedLayer.font ?? "sans") === f.key ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
-                    style={{ fontFamily: f.family }}>{f.label}</button>
+                    active={(selectedLayer.font ?? "sans") === f.key} size="sm" className="py-1.5 text-[13px]"
+                    style={{ fontFamily: f.family }}>{f.label}</ToggleChip>
                 ))}
               </div>
               <div className="mt-2.5 flex items-center gap-2">
@@ -172,15 +160,14 @@ export function ImageTextPanel(props: {
                 </span>
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
                   {TEXT_COLORS.map((hex) => (
-                    <button
+                    <SwatchButton
                       key={hex}
-                      type="button"
                       aria-label={`文字颜色 ${hex}`}
                       aria-pressed={selectedLayer.color === hex}
                       onClick={() =>
                         patchLayer(selectedLayer.id, { color: hex })
                       }
-                      className="color-swatch box-border h-7 w-7 min-h-0 shrink-0 rounded-full border-2 p-0"
+                      size={28}
                       style={{
                         background: hex,
                         borderColor:
@@ -217,14 +204,13 @@ export function ImageTextPanel(props: {
                   背景
                 </span>
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
+                  <SwatchButton
                     aria-label="无背景"
                     aria-pressed={!selectedLayer.bg}
                     onClick={() =>
                       patchLayer(selectedLayer.id, { bg: "" })
                     }
-                    className="color-swatch box-border h-7 w-7 min-h-0 shrink-0 rounded-full border-2 p-0"
+                    size={28}
                     style={{
                       background:
                         "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)",
@@ -234,15 +220,14 @@ export function ImageTextPanel(props: {
                     }}
                   />
                   {TEXT_COLORS.map((hex) => (
-                    <button
+                    <SwatchButton
                       key={hex}
-                      type="button"
                       aria-label={`背景色 ${hex}`}
                       aria-pressed={selectedLayer.bg === hex}
                       onClick={() =>
                         patchLayer(selectedLayer.id, { bg: hex })
                       }
-                      className="color-swatch box-border h-7 w-7 min-h-0 shrink-0 rounded-full border-2 p-0"
+                      size={28}
                       style={{
                         background: hex,
                         borderColor:

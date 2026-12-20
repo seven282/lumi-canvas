@@ -4,7 +4,7 @@
 // cleanup rows filter the list to the cards worth a look —
 // the user decides what to fix, nothing auto-deletes.
 import { Sparkles, X } from "lucide-react";
-import { Button } from "../ui";
+import { Button, ToggleChip } from "../ui";
 import {
 tagCloudFontSize,
 type CleanupSuggestion,
@@ -25,20 +25,19 @@ export function TagCloud(props: {
     >
       <span className="text-[11px] font-medium text-[var(--dim)]">标签云</span>
       {props.entries.map((entry) => (
-        <button
+        <ToggleChip
           key={entry.tag}
-          type="button"
           aria-label={`只看标签 ${entry.tag}，共 ${entry.count} 张卡`}
           aria-pressed={props.activeTag === entry.tag}
           onClick={() => props.onToggleTag(entry.tag)}
-          className={`rounded-full px-1.5 py-0.5 font-medium leading-tight ${props.activeTag === entry.tag ? "bg-[var(--accent)] text-[var(--on-accent)]" : "text-[var(--accent)] hover:bg-[var(--surface)]"}`}
+          active={props.activeTag === entry.tag} inactive="dimText" size="sm" className="px-1.5 py-0.5 leading-tight hover:bg-[var(--surface)]"
           style={{ fontSize: tagCloudFontSize(entry.weight) }}
         >
           {entry.tag}
           <span className="ml-0.5 text-[10px] tabular-nums opacity-70">
             {entry.count}
           </span>
-        </button>
+        </ToggleChip>
       ))}
     </div>
   );
@@ -73,9 +72,8 @@ export function CleanupSuggestions(props: {
       </p>
       <div className="flex flex-wrap gap-1.5">
         {props.suggestions.map((suggestion) => (
-          <button
+          <ToggleChip
             key={suggestion.key}
-            type="button"
             aria-label={`智能清理：${suggestion.label} ${suggestion.nodeIds.length} 张，${suggestion.hint}`}
             aria-pressed={props.activeKey === suggestion.key}
             title={suggestion.hint}
@@ -84,10 +82,10 @@ export function CleanupSuggestions(props: {
                 props.activeKey === suggestion.key ? null : suggestion,
               )
             }
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${props.activeKey === suggestion.key ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+            active={props.activeKey === suggestion.key} size="xs" className="px-2.5 py-1 text-xs text-[var(--dim)]"
           >
             {suggestion.label} {suggestion.nodeIds.length}
-          </button>
+          </ToggleChip>
         ))}
       </div>
     </div>

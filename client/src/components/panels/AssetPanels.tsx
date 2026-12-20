@@ -9,7 +9,7 @@ import { assetUsageCounts, similarNodes, smartGroupsOf, smartTagCounts, smartTag
 import { assetListMarkdown, collectionCounts, collectionOf } from "../../lib/collections";
 import { exportStamp, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasEdge, type CanvasNode, type Kind } from "../../lib/types";
-import { Button, Chip, EmptyState, Input } from "../ui";
+import { Button, Chip, EmptyState, Input, IconButton, ToggleChip } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
 import { AssetRow } from "./AssetRow";
 import { CleanupSuggestions, TagCloud } from "./AssetInsights";
@@ -238,19 +238,18 @@ export function AssetList(props: {
             }}
           />
         </div>
-        <button
-          type="button"
+        <IconButton
           aria-label="筛选：类型、收藏与标签"
           aria-expanded={showFilters}
           title="筛选"
           onClick={() => setShowFilters((v) => !v)}
-          className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)] ${showFilters ? "bg-[var(--surface-2)] text-[var(--accent)]" : "text-[var(--dim)]"}`}
+          active={showFilters} className="relative shrink-0 justify-center"
         >
           <SlidersHorizontal size={16} />
           {(kindFilter !== "all" || tagFilter != null || favOnly || collectionFilter != null) && (
             <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
           )}
-        </button>
+        </IconButton>
       </div>
       {query.trim() && (
         <div
@@ -275,91 +274,84 @@ export function AssetList(props: {
               <span className="hidden sm:inline"> · 回车跳下一个，Shift+回车跳上一个</span>
             </p>
           )}
-          <button
-            type="button"
+          <IconButton
             aria-label="上一个命中卡片"
             title="上一个命中（Shift+回车）"
             disabled={searchHits.length === 0}
             onClick={() => props.onSearchNavStep(-1)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] disabled:opacity-35"
+            size={44} className="shrink-0 justify-center"
           >
             <ChevronUp size={18} />
-          </button>
-          <button
-            type="button"
+          </IconButton>
+          <IconButton
             aria-label="下一个命中卡片"
             title="下一个命中（回车）"
             disabled={searchHits.length === 0}
             onClick={() => props.onSearchNavStep(1)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] disabled:opacity-35"
+            size={44} className="shrink-0 justify-center"
           >
             <ChevronDown size={18} />
-          </button>
+          </IconButton>
         </div>
       )}
       {showFilters && (
       <div className="flex flex-wrap gap-1.5 px-3 pt-2">
-        <button
-          type="button"
+        <ToggleChip
           aria-label="筛选全部类型"
           aria-pressed={kindFilter === "all"}
           onClick={() => setKindFilter("all")}
-          className={`rounded-full px-2.5 py-1 text-xs font-medium ${kindFilter === "all" ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+          active={kindFilter === "all"} size="xs" className="px-2.5 py-1 text-xs"
         >
           全部
-        </button>
+        </ToggleChip>
         {order
           .filter((kind) => props.nodes.some((n) => n.kind === kind))
           .map((kind) => (
-            <button
+            <ToggleChip
               key={kind}
-              type="button"
               aria-label={`只看${KIND_META[kind].label}`}
               aria-pressed={kindFilter === kind}
               onClick={() =>
                 setKindFilter((cur) => (cur === kind ? "all" : kind))
               }
-              className={`rounded-full px-2.5 py-1 text-xs font-medium ${kindFilter === kind ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+              active={kindFilter === kind} size="xs" className="px-2.5 py-1 text-xs text-[var(--dim)]"
             >
               {KIND_META[kind].label}
-            </button>
+            </ToggleChip>
           ))}
-        <button
-          type="button"
+        <ToggleChip
           aria-label="只看收藏"
           aria-pressed={favOnly}
           onClick={() => setFavOnly((v) => !v)}
-          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${favOnly ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+          active={favOnly} tone="warning" size="xs" className="gap-1 px-2.5 py-1 text-xs"
         >
           <Star size={11} fill={favOnly ? "currentColor" : "none"} /> 收藏
           {favCount > 0 ? ` ${favCount}` : ""}
-        </button>
+        </ToggleChip>
         {COLOR_MARKS.filter((mark) => props.nodes.some((n) => n.color === mark.key)).map((mark) => (
-          <button
+          <ToggleChip
             key={`color-${mark.key}`}
-            type="button"
             aria-label={`只看${mark.label}色标记的卡`}
             aria-pressed={colorFilter === mark.key}
             onClick={() => setColorFilter((cur) => (cur === mark.key ? null : mark.key))}
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${colorFilter === mark.key ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+            active={colorFilter === mark.key} size="xs" className="gap-1 px-2.5 py-1 text-xs"
           >
             <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: CARD_COLORS[mark.key] }} />
             {mark.label}
-          </button>
+          </ToggleChip>
         ))}
         {collectionCounts(props.nodes).map(({ name, count }) => (
-          <button
+          <ToggleChip
             key={`collection-${name}`}
-            type="button"
             aria-label={`只看收藏夹「${name}」`}
             aria-pressed={collectionFilter === name}
             onClick={() =>
               setCollectionFilter((cur) => (cur === name ? null : name))
             }
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${collectionFilter === name ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+            active={collectionFilter === name} size="xs" className="gap-1 px-2.5 py-1 text-xs text-[var(--dim)]"
           >
             <FolderHeart size={11} /> {name} {count}
-          </button>
+          </ToggleChip>
         ))}
         <Button variant="ghost" size="sm" className="gap-1 text-[var(--accent)]"
           aria-label={`批量导出当前列表 ${filtered.length} 张卡为 Markdown`}
@@ -442,10 +434,10 @@ export function AssetList(props: {
             <p className="min-w-0 flex-1 truncate text-xs font-semibold">
               与「{similarFor.title || "未命名"}」相似
             </p>
-            <button type="button" aria-label="关闭相似推荐" onClick={() => setSimilarForId(null)}
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface)]">
+            <IconButton  aria-label="关闭相似推荐" onClick={() => setSimilarForId(null)}
+              variant="row" size={24} className="shrink-0 justify-center hover:bg-[var(--surface)]">
               <X size={13} />
-            </button>
+            </IconButton>
           </div>
           {similar.length === 0 ? (
             <p className="pt-1 text-xs text-[var(--dim)]">还没找到相似的卡，给卡片补标题或标签后推荐会更准。</p>
@@ -469,14 +461,13 @@ export function AssetList(props: {
           <span className="min-w-0 flex-1 truncate">
             相册 · {albumFilter.label}（{albumFilter.count} 张图）
           </span>
-          <button
-            type="button"
+          <IconButton
             aria-label="退出相册筛选，看全部资产"
             onClick={() => setAlbumFilter(null)}
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface)]"
+            variant="row" size={24} className="shrink-0 justify-center hover:bg-[var(--surface)]"
           >
             <X size={13} />
-          </button>
+          </IconButton>
         </div>
       )}
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">

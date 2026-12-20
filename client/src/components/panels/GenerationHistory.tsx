@@ -3,7 +3,7 @@
 // State and mutations stay in the generate panel; this renders.
 import { Image as ImageIcon } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
-import { Button, ScrollRow } from "../ui";
+import { Button, ScrollRow, TileButton, ToggleChip } from "../ui";
 
 export interface GenerationItem {
   id: number;
@@ -43,18 +43,13 @@ export function GenerationHistory(props: {
             <ScrollRow label="生成历史" regionLabel="生成历史" className="mt-2" contentClassName="gap-2 pb-1">
               {props.generations.map((g) => (
                 <div key={g.id} className="flex shrink-0 flex-col items-center gap-1">
-                <button
-                  type="button"
+                <TileButton
                   aria-label={`查看生成图 ${g.instruction || g.id}`}
                   aria-pressed={selectedGen?.id === g.id}
                   onClick={() =>
                     props.onSelectGen(selectedGen?.id === g.id ? null : g.id)
                   }
-                  className={`overflow-hidden rounded-xl ${
-                    selectedGen?.id === g.id
-                      ? "ring-2 ring-[var(--accent)]"
-                      : "ring-1 ring-[var(--border)]"
-                  }`}
+                  selected={selectedGen?.id === g.id} className="rounded-xl"
                 >
                   {g.imageUrl ? (
                     <img
@@ -69,19 +64,17 @@ export function GenerationHistory(props: {
                       <ImageIcon size={18} />
                     </span>
                   )}
-                </button>
-                <button
-                  type="button"
+                </TileButton>
+                <ToggleChip
                   aria-label={`${props.compareGenIds.includes(g.id) ? "取消对比" : "加入对比"}生成图 ${g.instruction || g.id}`}
                   aria-pressed={props.compareGenIds.includes(g.id)}
                   onClick={() => props.onToggleCompare((prev) =>
                     prev.includes(g.id) ? prev.filter((x) => x !== g.id) : [...prev.slice(-1), g.id],
                   )}
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${props.compareGenIds.includes(g.id) ? "bg-[var(--selection)] text-white" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
-                  style={{ minHeight: 0 }}
+                  active={props.compareGenIds.includes(g.id)} tone="selection" size="xs" className="px-2 py-0.5 font-semibold text-[11px] text-[var(--dim)]"
                 >
                   对比
-                </button>
+                </ToggleChip>
                 </div>
               ))}
             </ScrollRow>

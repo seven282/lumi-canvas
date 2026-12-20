@@ -14,7 +14,7 @@ import { AiRenameBlock, ExtendSection } from "./BatchEditExtras";
 import { nodeToFull } from "../../lib/app-shared";
 import { api } from "../../api";
 import type { BatchDialogMode, CanvasNode } from "../../lib/types";
-import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Input } from "../ui";
+import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Input, SwatchButton } from "../ui";
 
 export function BatchEditDialog(props: {
   mode: BatchDialogMode;
@@ -183,15 +183,15 @@ export function BatchEditDialog(props: {
           <div className="mt-4 space-y-2.5">
             <div className="flex flex-wrap gap-2" role="group" aria-label="颜色标记选择">
               {COLOR_MARKS.map((mark) => (
-                <button key={mark.key} type="button"
+                <SwatchButton key={mark.key}
                   aria-label={`颜色标记：${mark.label}`}
                   aria-pressed={colorKey === mark.key}
                   title={mark.label}
                   onClick={() => setColorKey(mark.key)}
-                  className={`flex h-11 w-11 items-center justify-center rounded-full text-xs font-semibold text-white ${colorKey === mark.key ? "ring-2 ring-[var(--selection)] ring-offset-2 ring-offset-[var(--surface)]" : ""}`}
+                  size={44} className={colorKey === mark.key ? "ring-2 ring-[var(--selection)] ring-offset-2 ring-offset-[var(--surface)]" : ""}
                   style={{ background: CARD_COLORS[mark.key] }}>
                   {mark.label}
-                </button>
+                </SwatchButton>
               ))}
             </div>
             <p className="text-xs leading-relaxed text-[var(--dim)]">颜色点显示在卡片标题前，资产管理里也能按颜色认卡。当前所选：{[...new Set(props.nodes.map((n) => COLOR_MARKS.find((c) => c.key === n.color)?.label ?? "橙"))].join("、")}。</p>

@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api";
 import { type Board } from "../../lib/types";
-import { Button, MenuDivider, MenuGroup, MenuItem, Spinner, Input } from "../ui";
+import { Button, MenuDivider, MenuGroup, MenuItem, Spinner, Input, IconButton, RowButton, TileButton } from "../ui";
 import { useMutation } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Bot, Check, ChevronDown, LayoutGrid, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -120,9 +120,6 @@ export function BoardMenu(props: {
     }
     renameBoard.mutate({ id: b.id, name });
   };
-  const iconBtn =
-    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface-2)]";
-
   return (
     <div
       data-popup
@@ -154,27 +151,25 @@ export function BoardMenu(props: {
                         setEditingId(null);
                       }
                     }} />
-                  <button
+                  <IconButton
                     type="submit"
                     aria-label="保存新名字"
                     disabled={!draft.trim() || renameBoard.isPending}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-50"
+                    variant="accent" shape="square" className="shrink-0 justify-center"
                   >
                     <Check size={16} />
-                  </button>
-                  <button
-                    type="button"
+                  </IconButton>
+                  <IconButton
                     aria-label="取消改名"
                     onClick={() => setEditingId(null)}
-                    className={iconBtn}
+                    variant="ghost" size={36} shape="square"
                   >
                     <X size={15} />
-                  </button>
+                  </IconButton>
                 </form>
               ) : (
                 <div className="flex items-center gap-0.5">
-                  <button
-                    type="button"
+                  <RowButton
                     aria-label={
                       isActive ? `当前项目 ${b.name}` : `切换到项目 ${b.name}`
                     }
@@ -184,9 +179,7 @@ export function BoardMenu(props: {
                       if (!isActive) props.onSwitch(b.id);
                     }}
                     onDoubleClick={() => startRename(b)}
-                    className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-[var(--surface-2)] ${
-                      isActive ? "bg-[var(--surface-2)] font-medium" : ""
-                    }`}
+                    variant={isActive ? "selected" : "plain"} className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
                   >
                     <span
                       aria-hidden="true"
@@ -209,18 +202,16 @@ export function BoardMenu(props: {
                         className="shrink-0 text-[var(--accent)]"
                       />
                     )}
-                  </button>
-                  <button
-                    type="button"
+                  </RowButton>
+                  <IconButton
                     aria-label={`重命名项目 ${b.name}`}
                     title="改名"
                     onClick={() => startRename(b)}
-                    className={`${iconBtn} hover:text-[var(--text)]`}
+                    variant="ghost" size={36} shape="square"
                   >
                     <PenLine size={14} />
-                  </button>
-                  <button
-                    type="button"
+                  </IconButton>
+                  <IconButton
                     aria-label={
                       archivedIds.includes(b.id)
                         ? `取消归档项目 ${b.name}`
@@ -232,34 +223,32 @@ export function BoardMenu(props: {
                         : "归档（收起，不删除）"
                     }
                     onClick={() => toggleArchive(b)}
-                    className={`${iconBtn} hover:text-[var(--text)]`}
+                    variant="ghost" size={36} shape="square"
                   >
                     {archivedIds.includes(b.id) ? (
                       <ArchiveRestore size={14} />
                     ) : (
                       <Archive size={14} />
                     )}
-                  </button>
+                  </IconButton>
                   {props.boards.length > 1 &&
                     (confirmDeleteId === b.id ? (
-                      <button
-                        type="button"
+                      <Button
                         aria-label={`确认删除项目 ${b.name}`}
                         onClick={() => deleteBoard.mutate(b.id)}
-                        className="shrink-0 rounded-lg bg-[var(--danger)] px-2 py-1.5 text-xs font-medium text-white"
+                        variant="danger" size="sm" className="shrink-0 px-2 py-1.5 text-xs rounded-lg"
                       >
                         确认删
-                      </button>
+                      </Button>
                     ) : (
-                      <button
-                        type="button"
+                      <IconButton
                         aria-label={`删除项目 ${b.name}`}
                         title="删除项目（进回收站）"
                         onClick={() => setConfirmDeleteId(b.id)}
-                        className={`${iconBtn} hover:text-[var(--danger)]`}
+                        variant="dangerHover" size={36} shape="square"
                       >
                         <Trash2 size={15} />
-                      </button>
+                      </IconButton>
                     ))}
                 </div>
               )}
@@ -269,12 +258,11 @@ export function BoardMenu(props: {
       </ul>
       {archivedBoards.length > 0 && (
         <>
-          <button
-            type="button"
+          <RowButton
             aria-expanded={showArchived}
             aria-label={`${showArchived ? "收起" : "展开"}已归档项目，共 ${archivedBoards.length} 个`}
             onClick={() => setShowArchived((v) => !v)}
-            className="flex w-full items-center gap-1.5 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium text-[var(--dim)] hover:bg-[var(--surface-2)]"
+            size="sm" className="w-full rounded-xl gap-1.5 px-2.5 py-2 text-[13px] text-[var(--dim)]"
           >
             <Archive size={14} className="shrink-0" />
             已归档 · {archivedBoards.length}
@@ -282,16 +270,15 @@ export function BoardMenu(props: {
               size={14}
               className={`chevron-rotate ml-auto shrink-0 ${showArchived ? "rotate-180" : ""}`}
             />
-          </button>
+          </RowButton>
           {showArchived && (
             <ul className="scroll-fade-y max-h-48 overflow-y-auto">
               {archivedBoards.map((b) => (
                 <li key={b.id} className="flex items-center gap-0.5 opacity-75">
-                  <button
-                    type="button"
+                  <RowButton
                     aria-label={`打开已归档项目 ${b.name}`}
                     onClick={() => props.onSwitch(b.id)}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-[var(--surface-2)]"
+                    className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
                   >
                     <span
                       aria-hidden="true"
@@ -300,16 +287,15 @@ export function BoardMenu(props: {
                       <LayoutGrid size={15} />
                     </span>
                     <span className="min-w-0 flex-1 truncate">{b.name}</span>
-                  </button>
-                  <button
-                    type="button"
+                  </RowButton>
+                  <IconButton
                     aria-label={`取消归档项目 ${b.name}`}
                     title="取消归档"
                     onClick={() => toggleArchive(b)}
-                    className={`${iconBtn} hover:text-[var(--text)]`}
+                    variant="ghost" size={36} shape="square"
                   >
                     <ArchiveRestore size={14} />
-                  </button>
+                  </IconButton>
                 </li>
               ))}
             </ul>
@@ -354,25 +340,23 @@ export function BoardMenu(props: {
             )}
             空白画布
           </Button>
-          <button
-            type="button"
+          <RowButton
             aria-label="一句话 AI 建项目"
             onClick={props.onOpenStory}
-            className="mt-2 flex w-full items-center gap-2 rounded-2xl bg-[var(--accent-soft)] px-3 py-2.5 text-left"
+            variant="accentSoft" size="lg" className="w-full mt-2 rounded-2xl py-2.5"
           >
             <Bot size={17} className="shrink-0 text-[var(--accent)]" />
             <span className="text-sm font-semibold text-[var(--accent)]">
               一句话 AI 建项目
             </span>
-          </button>
+          </RowButton>
           <p className="px-1 pb-1 pt-3 text-xs font-medium text-[var(--dim)]">
             从模板新建
           </p>
           <div className="grid grid-cols-3 gap-1.5">
             {PROJECT_TEMPLATES.map(({ key: template, label, desc, cardCount }) => (
-              <button
+              <TileButton
                 key={template}
-                type="button"
                 aria-label={`用${label}模板新建项目：${desc}，${cardCount} 张预置卡`}
                 disabled={createFromTemplate.isPending}
                 onClick={() =>
@@ -381,7 +365,7 @@ export function BoardMenu(props: {
                     name: newName.trim() || label,
                   })
                 }
-                className="rounded-2xl bg-[var(--surface-2)] px-2 py-2.5 text-left hover:bg-[var(--border)] disabled:opacity-50"
+                variant="surface" className="rounded-2xl px-2 py-2.5 hover:bg-[var(--border)]"
               >
                 <span className="block text-[13px] font-medium leading-snug">
                   {label}
@@ -389,7 +373,7 @@ export function BoardMenu(props: {
                 <span className="mt-0.5 block text-[11px] leading-snug text-[var(--dim)]">
                   {desc} · {cardCount} 卡
                 </span>
-              </button>
+              </TileButton>
             ))}
           </div>
         </form>

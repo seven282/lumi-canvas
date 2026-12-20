@@ -418,14 +418,13 @@ export function Inspector(props: InspectorProps) {
         <p className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-medium">
           {meta.label}卡
           {saveState === "error" ? (
-            <button
-              type="button"
+            <Button
               aria-label="保存失败，点此重试"
               onClick={() => void flushSave()}
-              className="shrink-0 rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-xs font-medium text-[var(--danger)]"
+              variant="dangerSoft" size="sm" className="shrink-0 px-2 py-0.5 text-xs text-[var(--danger)]"
             >
               保存失败 · 重试
-            </button>
+            </Button>
           ) : (
             <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-[var(--dim)]">
               <span

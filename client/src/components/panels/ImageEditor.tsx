@@ -5,7 +5,7 @@ import { clamp, fontPresetOf } from "../../lib/core";
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
 import { type CanvasNode } from "../../lib/types";
 import { OverlayShapeSvg } from "../canvas/OverlaySvg";
-import { Button, DialogHeader, DialogPanel, DialogShell, Spinner, Input, Slider } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, Spinner, Input, Slider, IconButton, SwatchButton, ToggleChip } from "../ui";
 import { Crop, Eraser, Paintbrush, PenLine, Sparkles, Trash2, Type } from "lucide-react";
 import { useImageEditor } from "../../hooks/useImageEditor";
 import { ImageTextPanel } from "./ImageTextPanel";
@@ -54,21 +54,16 @@ export function ImageEditor(props: ImageEditorProps) {
         {!upscaleOnly && (
         <div className="mt-3 flex gap-1.5" role="tablist" aria-label="图片编辑工具">
           {tabs.map(([key, label, Icon]) => (
-            <button
+            <ToggleChip
               key={key}
-              type="button"
               role="tab"
               aria-selected={tab === key}
               aria-label={label}
               onClick={() => setTab(key)}
-              className={`flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-2 text-[13px] font-medium ${
-                tab === key
-                  ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                  : "bg-[var(--surface-2)]"
-              }`}
+              active={tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-[13px]"
             >
               <Icon size={14} /> {label}
-            </button>
+            </ToggleChip>
           ))}
         </div>
         )}
@@ -135,16 +130,16 @@ export function ImageEditor(props: ImageEditorProps) {
             )}
             <div className="wrap-row">
               {tab === "paint" && TEXT_COLORS.map((hex) => (
-                <button key={hex} type="button" aria-label={`画笔颜色 ${hex}`} aria-pressed={brushColor === hex && !brushErase}
+                <SwatchButton key={hex}  aria-label={`画笔颜色 ${hex}`} aria-pressed={brushColor === hex && !brushErase}
                   onClick={() => { setBrushColor(hex); setBrushErase(false); }}
-                  className="color-swatch box-border h-7 w-7 min-h-0 shrink-0 rounded-full border-2 p-0"
+                  size={28}
                   style={{ background: hex, borderColor: brushColor === hex && !brushErase ? "var(--text)" : "var(--border)" }} />
               ))}
               {tab === "paint" && (
-                <button type="button" aria-label="橡皮擦涂抹" aria-pressed={brushErase} onClick={() => setBrushErase((v) => !v)}
-                  className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium ${brushErase ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}>
+                <ToggleChip  aria-label="橡皮擦涂抹" aria-pressed={brushErase} onClick={() => setBrushErase((v) => !v)}
+                  active={brushErase} size="sm" className="gap-1 py-1.5 text-[13px]">
                   <Eraser size={14} /> 橡皮
-                </button>
+                </ToggleChip>
               )}
               <Button variant="ghost" size="sm"  aria-label="撤销最后一笔" disabled={(tab === "paint" ? strokes : maskStrokes).length === 0}
                 onClick={() => tab === "paint" ? setStrokes((prev) => prev.slice(0, -1)) : setMaskStrokes((prev) => prev.slice(0, -1))}
@@ -375,9 +370,8 @@ export function ImageEditor(props: ImageEditorProps) {
                 [16 / 9, "16:9"],
               ] as [number | null, string][]
             ).map(([value, label]) => (
-              <button
+              <ToggleChip
                 key={label}
-                type="button"
                 aria-label={`裁剪比例 ${label}`}
                 aria-pressed={aspect === value}
                 onClick={() => {
@@ -389,14 +383,10 @@ export function ImageEditor(props: ImageEditorProps) {
                     }));
                   }
                 }}
-                className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${
-                  aspect === value
-                    ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                    : "bg-[var(--surface-2)]"
-                }`}
+                active={aspect === value} size="sm" className="py-1.5 text-[13px]"
               >
                 {label}
-              </button>
+              </ToggleChip>
             ))}
           </div>
         )}
@@ -422,18 +412,17 @@ export function ImageEditor(props: ImageEditorProps) {
                           ),
                         )
                       } />
-                    <button
-                      type="button"
+                    <IconButton
                       aria-label={`删除标注 ${i + 1}`}
                       onClick={() =>
                         setAnnotations((prev) =>
                           prev.filter((_, j) => j !== i),
                         )
                       }
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--danger)] hover:bg-[var(--surface-2)]"
+                      variant="danger" className="shrink-0 justify-center text-[var(--danger)]"
                     >
                       <Trash2 size={15} />
-                    </button>
+                    </IconButton>
                   </li>
                 ))}
               </ul>

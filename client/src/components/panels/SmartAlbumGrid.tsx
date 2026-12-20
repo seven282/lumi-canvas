@@ -5,6 +5,7 @@
 import { albumSummary, type SmartAlbum } from "../../lib/smart-album";
 import type { CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
+import { TileButton } from "../ui";
 
 export function SmartAlbumGrid(props: {
   albums: SmartAlbum[];
@@ -25,12 +26,11 @@ export function SmartAlbumGrid(props: {
       </p>
       <div className="grid grid-cols-2 gap-2">
         {props.albums.map((album) => (
-          <button
+          <TileButton
             key={album.key}
-            type="button"
             aria-label={`打开智能相册「${album.label}」，共 ${album.count} 张图片`}
             onClick={() => props.onPick(album)}
-            className="min-w-0 rounded-2xl bg-[var(--surface-2)] p-1.5 text-left"
+            variant="surface" className="min-w-0 rounded-2xl p-1.5"
           >
             <span className="grid grid-cols-2 gap-1 overflow-hidden rounded-xl">
               {album.coverIds.map((id) => {
@@ -58,7 +58,7 @@ export function SmartAlbumGrid(props: {
               <span className="truncate text-[13px] font-semibold">{album.label}</span>
               <span className="shrink-0 text-xs text-[var(--dim)]">{album.count} 张</span>
             </span>
-          </button>
+          </TileButton>
         ))}
       </div>
     </div>

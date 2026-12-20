@@ -6,7 +6,7 @@ import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl, waveformPeaks 
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, ScrollRow } from "../ui";
+import { Button, ScrollRow, IconButton, TileButton } from "../ui";
 import { parseKeyframes, resamplePeaks } from "../../lib/timeline-keyframes";
 import type { FilmSegment } from "../../lib/video-batch";
 import { TimelineShotControls } from "./TimelineShotControls";
@@ -126,9 +126,9 @@ export function TimelinePanel(props: {
             <Plus size={13} /> 镜头
           </Button>
         )}
-        <button type="button" aria-label="关闭时间线" onClick={props.onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]">
+        <IconButton aria-label="关闭时间线" onClick={props.onClose} variant="plain" size={32} className="shrink-0 justify-center">
           <X size={15} />
-        </button>
+        </IconButton>
       </div>
       {props.shots.length >= 2 && (() => {
         const rhythm = analyzeShotRhythm(props.shots.map((s) => parseDurationSeconds(s.data.duration)));
@@ -201,11 +201,10 @@ export function TimelinePanel(props: {
                   className={`shrink-0 overflow-hidden rounded-2xl border ${active ? "border-[var(--selection)]" : "border-[var(--border)]"} bg-[var(--surface)] ${dragId === shot.id ? "opacity-50" : ""}`}
                   style={{ width: widths[i] }}
                 >
-                  <button
-                    type="button"
+                  <TileButton
                     aria-label={`定位到镜 ${shotSeqLabel(shot, i)}「${shot.title || "未命名镜头"}」`}
                     onClick={() => props.onSelect(shot)}
-                    className="block w-full text-left"
+                    className="w-full rounded-none overflow-visible"
                   >
                     <span className="relative block h-[40px] bg-[var(--surface-2)] sm:h-[62px]">
                       {thumb ? (
@@ -252,18 +251,18 @@ export function TimelinePanel(props: {
                         .filter(Boolean)
                         .join(" · ") || shot.data.scene || "还没填内容"}
                     </span>
-                  </button>
+                  </TileButton>
                   {!props.readOnly && (
                     <div className="flex items-center justify-between border-t border-[var(--border)] px-1 py-0.5">
-                      <button type="button" aria-label={`把镜 ${shotSeqLabel(shot, i)} 前移`} disabled={i === 0} onClick={() => props.onMove(shot, -1)} className="flex h-7 w-8 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface-2)] disabled:opacity-30">
+                      <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 前移`} disabled={i === 0} onClick={() => props.onMove(shot, -1)} size={28} width={32} shape="square" className="justify-center">
                         <ChevronLeft size={14} />
-                      </button>
+                      </IconButton>
                       <span aria-hidden="true" className="truncate text-[10px] text-[var(--dim)]">
                         {i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}
                       </span>
-                      <button type="button" aria-label={`把镜 ${shotSeqLabel(shot, i)} 后移`} disabled={i === props.shots.length - 1} onClick={() => props.onMove(shot, 1)} className="flex h-7 w-8 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface-2)] disabled:opacity-30">
+                      <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 后移`} disabled={i === props.shots.length - 1} onClick={() => props.onMove(shot, 1)} size={28} width={32} shape="square" className="justify-center">
                         <ChevronRight size={14} />
-                      </button>
+                      </IconButton>
                     </div>
                   )}
                 </div>

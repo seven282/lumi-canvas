@@ -22,11 +22,8 @@ recordChatTemplateUse,
 toggleChatTemplateFavoriteStored,
 } from "../../lib/prefs";
 import { LayoutTemplate, Star } from "lucide-react";
-import { ScrollRow } from "../ui";
+import { ScrollRow, IconButton, RowButton, ToggleChip } from "../ui";
 import { useEffect, useState } from "react";
-
-const chipCls =
-  "flex h-8 min-h-0 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--border)]";
 
 export function ChatTemplateLibrary(props: {
   context: ChatTemplateContext;
@@ -63,28 +60,24 @@ export function ChatTemplateLibrary(props: {
     const fav = favorites.includes(tpl.id);
     return (
       <div key={tpl.id} className="flex items-center gap-1">
-        <button
-          type="button"
+        <RowButton
           aria-label={`填入模板：${tpl.label}，${tpl.text}`}
           onClick={() => pick(tpl)}
-          className="flex min-h-0 min-w-0 flex-1 items-baseline gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-[var(--surface-2)]"
+          className="flex-1 min-w-0 items-baseline min-h-0 rounded-xl px-2.5 py-2"
         >
           <span className="shrink-0 text-[13px] font-medium">{tpl.label}</span>
           <span className="min-w-0 truncate text-xs text-[var(--dim)]">
             {tpl.text}
           </span>
-        </button>
-        <button
-          type="button"
+        </RowButton>
+        <IconButton
           aria-label={`${fav ? "取消收藏" : "收藏"}模板：${tpl.label}`}
           aria-pressed={fav}
           onClick={() => toggleFavorite(tpl)}
-          className={`flex h-8 min-h-0 w-8 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)] ${
-            fav ? "text-[var(--accent)]" : "text-[var(--dim)]"
-          }`}
+          size={32} active={fav} className="shrink-0 justify-center min-h-0"
         >
           <Star size={15} fill={fav ? "currentColor" : "none"} />
-        </button>
+        </IconButton>
       </div>
     );
   };
@@ -102,29 +95,27 @@ export function ChatTemplateLibrary(props: {
   return (
     <div className="mt-2 px-1">
       <ScrollRow label="模板快捷标签">
-        <button
-          type="button"
+        <ToggleChip
           aria-label={open ? "收起模板库" : "打开模板库"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className={`${chipCls} text-[var(--accent)]`}
+          size="sm" className="shrink-0 min-h-0"
         >
           <LayoutTemplate size={13} />
           {open ? "收起模板" : "模板"}
-        </button>
+        </ToggleChip>
         {quick.map((tpl) => (
-          <button
+          <ToggleChip
             key={tpl.id}
-            type="button"
             aria-label={`填入模板：${tpl.label}，${tpl.text}`}
             onClick={() => pick(tpl)}
-            className={chipCls}
+            size="sm" className="shrink-0 min-h-0"
           >
             {favorites.includes(tpl.id) && (
               <Star size={11} fill="currentColor" className="text-[var(--accent)]" />
             )}
             {tpl.label}
-          </button>
+          </ToggleChip>
         ))}
       </ScrollRow>
       {open && (
@@ -139,24 +130,19 @@ export function ChatTemplateLibrary(props: {
             contentClassName="gap-1 px-1 pt-1"
           >
             {CHAT_TEMPLATE_CONTEXTS.map((c) => (
-              <button
+              <ToggleChip
                 key={c.key}
-                type="button"
                 role="tab"
                 aria-selected={tab === c.key}
                 aria-label={`模板分组：${c.label}`}
                 onClick={() => setTab(c.key)}
-                className={`h-7 min-h-0 shrink-0 rounded-full px-2.5 text-xs font-medium ${
-                  tab === c.key
-                    ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                    : "bg-[var(--surface-2)] text-[var(--text)]"
-                }`}
+                active={tab === c.key} size="xs" className="shrink-0 min-h-0 h-7 px-2.5 text-xs"
               >
                 {c.label}
                 {c.key === props.context && c.key !== "general"
                   ? " · 当前"
                   : ""}
-              </button>
+              </ToggleChip>
             ))}
           </ScrollRow>
           <div className="scroll-fade-y max-h-64 overflow-y-auto pb-1">

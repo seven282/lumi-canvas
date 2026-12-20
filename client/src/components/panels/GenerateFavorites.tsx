@@ -5,7 +5,7 @@
 // highlighted before either is applied.
 import { useState } from "react";
 import { Star } from "lucide-react";
-import { Chip } from "../ui";
+import { Chip, ToggleChip } from "../ui";
 import { isPromptFavorite } from "../../lib/prompt-history";
 import {
 compareGenPresets,
@@ -67,12 +67,11 @@ export function PromptHistoryFavorites(props: {
           />
         ))}
         {current && (
-          <button
-            type="button"
+          <ToggleChip
             aria-label={starred ? "取消收藏当前提示词" : "收藏当前提示词"}
             aria-pressed={starred}
             onClick={() => props.onToggleFavorite(current)}
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${starred ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+            active={starred} tone="warning" size="xs" className="gap-1 px-2.5 py-1 text-xs"
           >
             <Star
               size={12}
@@ -80,7 +79,7 @@ export function PromptHistoryFavorites(props: {
               color={starred ? "#f59e0b" : "currentColor"}
             />
             {starred ? "已收藏" : "收藏这句"}
-          </button>
+          </ToggleChip>
         )}
       </div>
     </div>

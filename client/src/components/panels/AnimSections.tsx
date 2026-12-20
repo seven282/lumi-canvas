@@ -7,7 +7,7 @@ import { loadImageElement } from "../../lib/image-tools";
 import { buildImageLottie } from "../../lib/lottie";
 import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
-import { Button, Segmented, Spinner, Slider } from "../ui";
+import { Button, Segmented, Spinner, Slider, IconButton, ToggleChip } from "../ui";
 import { CirclePlay, Download, Pause, Play, RotateCcw, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -219,8 +219,7 @@ export function ImageAnimSection(props: {
         </span>
       </div>
       <div className="mt-2 flex items-center gap-2">
-        <button
-          type="button"
+        <IconButton
           aria-label={playing ? "暂停动画预览" : "播放动画预览"}
           disabled={s.preset === "none"}
           onClick={() => {
@@ -229,12 +228,11 @@ export function ImageAnimSection(props: {
             }
             setPlaying((v) => !v);
           }}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-40"
+          variant="accent" className="shrink-0 justify-center"
         >
           {playing && s.preset !== "none" ? <Pause size={15} /> : <Play size={15} />}
-        </button>
-        <button
-          type="button"
+        </IconButton>
+        <IconButton
           aria-label="从头播放动画预览"
           disabled={s.preset === "none"}
           onClick={() => {
@@ -243,10 +241,10 @@ export function ImageAnimSection(props: {
             apply(0);
             setPlaying(!reducedMotion);
           }}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)] disabled:opacity-40"
+          variant="surface" className="shrink-0 justify-center"
         >
           <RotateCcw size={15} />
-        </button>
+        </IconButton>
         <div className="relative min-w-0 flex-1">
           <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
             <div ref={fillRef} className="h-full rounded-full bg-[var(--accent)]" style={{ width: "0%" }} />
@@ -274,21 +272,16 @@ export function ImageAnimSection(props: {
             aria-label={`${group}动画预设`}
           >
             {ANIM_PRESETS.filter((p) => p.group === group).map((p) => (
-              <button
+              <ToggleChip
                 key={p.key}
-                type="button"
                 aria-label={`动画预设：${p.label}，${p.hint}`}
                 aria-pressed={s.preset === p.key}
                 title={p.hint}
                 onClick={() => pickPreset(p.key)}
-                className={`truncate rounded-xl px-1 py-2 text-[13px] font-medium ${
-                  s.preset === p.key
-                    ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                    : "bg-[var(--surface-2)]"
-                }`}
+                active={s.preset === p.key} size="md" className="truncate rounded-xl px-1 py-2 text-[13px]"
               >
                 {p.label}
-              </button>
+              </ToggleChip>
             ))}
           </div>
         </div>

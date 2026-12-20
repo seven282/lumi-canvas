@@ -1,17 +1,13 @@
 // PNG export extras （水印预览 + 格式转换， v1.2.7 split from
 // PngExportDialog): watermark text/position/opacity fold and the
 // PNG/JPEG/WebP format picker with lossy quality.
-import { AdvancedFold, Input } from "../ui";
+import { AdvancedFold, Input, ToggleChip } from "../ui";
 import { CutoutSlider } from "./CutoutSlider";
 import {
 WATERMARK_POSITIONS,
 type WatermarkPosition,
 } from "../../lib/watermark";
 import { IMAGE_FORMATS, type ImageFormat } from "../../lib/image-format";
-
-export function chipBtn(active: boolean): string {
-  return `rounded-full px-3 py-1.5 text-[13px] font-medium ${active ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`;
-}
 
 export function FormatPicker(props: {
   format: ImageFormat;
@@ -25,16 +21,15 @@ export function FormatPicker(props: {
       <div className="wrap-row" role="group" aria-label="导出格式">
         <span className="field-label">格式</span>
         {IMAGE_FORMATS.map((f) => (
-          <button
+          <ToggleChip
             key={f.key}
-            type="button"
             aria-label={`导出格式 ${f.label}`}
             aria-pressed={props.format === f.key}
             onClick={() => props.onFormat(f.key)}
-            className={chipBtn(props.format === f.key)}
+            active={props.format === f.key} size="sm"
           >
             {f.label}
-          </button>
+          </ToggleChip>
         ))}
         <span className="text-[11px] text-[var(--dim)]">
           {props.format === "png"
@@ -81,16 +76,15 @@ export function WatermarkFold(props: {
         <div className="wrap-row" role="group" aria-label="水印位置">
           <span className="field-label">位置</span>
           {WATERMARK_POSITIONS.map((pos) => (
-            <button
+            <ToggleChip
               key={pos.key}
-              type="button"
               aria-label={`水印位置 ${pos.label}`}
               aria-pressed={props.position === pos.key}
               onClick={() => props.onPosition(pos.key)}
-              className={chipBtn(props.position === pos.key)}
+              active={props.position === pos.key} size="sm"
             >
               {pos.label}
-            </button>
+            </ToggleChip>
           ))}
         </div>
         <CutoutSlider

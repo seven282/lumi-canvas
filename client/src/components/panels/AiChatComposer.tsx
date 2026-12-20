@@ -4,7 +4,7 @@ import { api } from "../../api";
 import { hasCardImage } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
-import { ScrollRow, Spinner, Textarea } from "../ui";
+import { ScrollRow, Spinner, Textarea, IconButton, ToggleChip } from "../ui";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowUp, Bot, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -286,9 +286,6 @@ export function AiChatComposer(props: {
         : aiNode
           ? `说说想对「${aiNode.title || KIND_META[aiNode.kind].label}」做什么…`
           : "和 Muse 说点什么…";
-  const chipBtn =
-    "flex h-8 min-h-0 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--border)] disabled:opacity-50";
-
   return (
     <aside
       aria-label="与 AI 对话"
@@ -309,14 +306,13 @@ export function AiChatComposer(props: {
             </span>
           )}
         </p>
-        <button
-          type="button"
+        <IconButton
           aria-label="关闭与 AI 对话"
           onClick={props.onClose}
-          className="flex h-8 min-h-0 w-8 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+          size={32} className="shrink-0 justify-center min-h-0"
         >
           <X size={16} />
-        </button>
+        </IconButton>
       </div>
 
       <AiChatResult
@@ -346,17 +342,16 @@ export function AiChatComposer(props: {
               <span className="max-w-[128px] truncate text-[13px] text-[var(--text)]">
                 {n.title || "未命名"}
               </span>
-              <button
-                type="button"
+              <IconButton
                 aria-label={`去掉引用「${n.title || "未命名"}」`}
                 title="去掉这张引用"
                 onClick={() =>
                   setDismissedIds((prev) => [...prev, n.id])
                 }
-                className="flex h-6 min-h-0 w-6 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--border)] hover:text-[var(--text)]"
+                size={24} className="shrink-0 justify-center min-h-0 text-[var(--dim)] hover:bg-[var(--border)]"
               >
                 <X size={13} />
-              </button>
+              </IconButton>
             </span>
           ))}
           {nodeChip && (
@@ -367,17 +362,16 @@ export function AiChatComposer(props: {
               <span className="max-w-[160px] truncate text-[13px] text-[var(--text)]">
                 {nodeChip.title || KIND_META[nodeChip.kind].label}
               </span>
-              <button
-                type="button"
+              <IconButton
                 aria-label={`去掉引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」`}
                 title="去掉这张引用"
                 onClick={() =>
                   setDismissedIds((prev) => [...prev, nodeChip.id])
                 }
-                className="flex h-6 min-h-0 w-6 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--border)] hover:text-[var(--text)]"
+                size={24} className="shrink-0 justify-center min-h-0 text-[var(--dim)] hover:bg-[var(--border)]"
               >
                 <X size={13} />
-              </button>
+              </IconButton>
             </span>
           )}
           <MentionChips
@@ -424,18 +418,17 @@ export function AiChatComposer(props: {
               ["split-shots", "拆镜头"],
             ] as const
           ).map(([mode, label]) => (
-              <button
+              <ToggleChip
                 key={mode}
-                type="button"
                 aria-label={`AI ${label}`}
                 title="在本画布里直接生成，结果可写回卡片"
                 disabled={aiAssist.isPending}
                 onClick={() => aiAssist.mutate(mode)}
-                className={chipBtn}
+                size="sm" className="shrink-0 min-h-0"
               >
                 <Bot size={13} className="text-[var(--info)]" />
                 {label}
-              </button>
+              </ToggleChip>
             ))}
         </ScrollRow>
       )}
@@ -472,8 +465,7 @@ export function AiChatComposer(props: {
               send.mutate();
             }
           }} placeholder={placeholder} className="capsule-input max-h-[128px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm leading-relaxed text-[var(--text)] outline-none placeholder:text-[var(--dim)]" />
-        <button
-          type="button"
+        <IconButton
           aria-label={
             activeRefs.length > 0
               ? `发送到对话，带上 ${Math.min(activeRefs.length, 12)} 张引用图`
@@ -482,18 +474,14 @@ export function AiChatComposer(props: {
           title="发送到主对话（Enter）"
           disabled={!canSend}
           onClick={() => send.mutate()}
-          className={`flex h-10 min-h-0 w-10 shrink-0 items-center justify-center rounded-full ${
-            canSend
-              ? "bg-[var(--accent)] text-[var(--on-accent)]"
-              : "bg-[var(--border)] text-[var(--dim)]"
-          }`}
+          variant="toggle" size={40} active={canSend} className="shrink-0 justify-center min-h-0"
         >
           {send.isPending ? (
             <Spinner size={17} />
           ) : (
             <ArrowUp size={18} />
           )}
-        </button>
+        </IconButton>
       </div>
       {error && (
         <p className="mt-1.5 px-3 text-[13px] text-[var(--danger)]">{error}</p>

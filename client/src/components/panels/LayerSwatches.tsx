@@ -5,7 +5,7 @@
 import type { CardLayerType } from "../../lib/core";
 import { TEXT_COLORS } from "../../lib/text-style";
 import { Image as ImageIcon, Paintbrush, Shapes, Square, Type } from "lucide-react";
-import { ColorInput } from "../ui";
+import { ColorInput, SwatchButton, ToggleChip } from "../ui";
 /** Colour swatches for layer editors (background / text / fill /
  *  stroke), with a custom colour picker and an optional 无/默认. */
 export function LayerSwatches(props: {
@@ -19,26 +19,24 @@ export function LayerSwatches(props: {
   return (
     <div className="wrap-row" role="group" aria-label={props.label}>
       {props.noneLabel && (
-        <button
-          type="button"
+        <ToggleChip
           aria-label={`${props.label}：${props.noneLabel}`}
           aria-pressed={props.value === ""}
           disabled={props.disabled}
           onClick={() => props.onPick("")}
-          className={`flex h-7 items-center rounded-full px-2.5 text-xs font-medium disabled:opacity-40 ${props.value === "" ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+          active={props.value === ""} size="xs" className="h-7 px-2.5 text-xs"
         >
           {props.noneLabel}
-        </button>
+        </ToggleChip>
       )}
       {colors.map((hex) => (
-        <button
+        <SwatchButton
           key={hex}
-          type="button"
           aria-label={`${props.label} ${hex}`}
           aria-pressed={props.value.toLowerCase() === hex}
           disabled={props.disabled}
           onClick={() => props.onPick(hex)}
-          className="h-7 w-7 shrink-0 rounded-full border-2 disabled:opacity-40"
+          size={28}
           style={{
             background: hex,
             borderColor: props.value.toLowerCase() === hex ? "var(--selection)" : "var(--border)",

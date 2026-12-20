@@ -37,7 +37,7 @@ import { recipeOfGeneration, recipeSummary } from "../../lib/gen-reuse";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
-import { Button, AdvancedFold, Chip, Select, Spinner, Input } from "../ui";
+import { Button, AdvancedFold, Chip, Select, Spinner, Input, IconButton } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
@@ -473,14 +473,13 @@ export function GeneratePanel(props: {
                     pressed={false}
                     onClick={() => applyPreset(preset)}
                   />
-                  <button
-                    type="button"
+                  <IconButton
                     aria-label={`删除参数预设：${preset.name}`}
                     onClick={() => setPresets(deleteGenPreset(preset.name))}
-                    className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)]"
+                    size={24} className="justify-center"
                   >
                     ×
-                  </button>
+                  </IconButton>
                 </span>
               ))}
             </div>
