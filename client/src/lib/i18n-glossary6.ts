@@ -137,5 +137,6 @@ export const GLOSSARY_F = `
 动作表情=Action and expression|有点长，删掉重复形容，主体要求放前面=A bit long — cut repeated adjectives and put the subject requirements first
 禁=no|情=feeling|容=content|听=listen|响度=loudness|其=its|往=toward|仍=still|均匀=even|交替=alternate|跃=jump|拖沓=dragging|铺=tile
 代码审查=code review|项修复=fixes|数据安全=data safety|性能=performance|无障碍=accessibility|工程门禁=engineering gates
+表重建=table rebuild|外键=foreign keys|枚举约束=enum constraints|重挂=reattach|与=and
 `;
 
