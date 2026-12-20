@@ -37,7 +37,7 @@ export interface CanvasWorldProps {
   exportLottieCard: (node: CanvasNode, format?: "json" | "html") => Promise<void>;
   exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
   exportWorkflow: (scope?: ExportScope | undefined) => Promise<void>;
-  exportZip: (scope?: ExportScope | undefined, opts?: { directDownload?: boolean | undefined; } | undefined) => Promise<void>;
+  exportZip: (scope?: ExportScope | undefined, opts?: { directDownload?: boolean | undefined; } | undefined) => Promise<boolean>;
   flushInspector: () => Promise<boolean>;
   freshEdgeId: number | null;
   freshNodeId: number | null;

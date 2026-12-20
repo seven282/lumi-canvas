@@ -10,6 +10,7 @@ import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState, HelpSection
 import { MousePointerClick, Search } from "lucide-react";
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { HELP_GROUPS, countHelpItems, filterHelpGroups } from "../../lib/help-content";
+import { APP_RELEASE_NOTE, APP_VERSION } from "../../lib/core";
 
 export const HelpDialog = memo(function HelpDialog(props: {
   helpPresence: { mounted: boolean; leaving: boolean; };
@@ -157,6 +158,11 @@ export const HelpDialog = memo(function HelpDialog(props: {
                   ))}
                 </div>
               )}
+              {/* 关于 (item 87): version lives here instead of a
+                  更多 menu row that only toasted it. */}
+              <p className="mt-4 text-center text-xs text-[var(--dim)]">
+                无限画布工作台 v{APP_VERSION} · 本版：{APP_RELEASE_NOTE}
+              </p>
             </DialogPanel>
           </DialogShell>
         )}

@@ -22,7 +22,7 @@ import { CanvasBanners } from "./components/chrome/CanvasBanners";
 import { SearchNavCapsule } from "./components/chrome/SearchNavCapsule";
 import { AiChatCapsule } from "./components/chrome/AiChatCapsule";
 import { PresentationBar } from "./components/chrome/PresentationBar";
-import { BoardDialogs, type BoardView } from "./components/chrome/BoardDialogs";
+import { BoardDialogs } from "./components/chrome/BoardDialogs";
 import { useState } from "react";
 import { MultiSelectBar } from "./components/chrome/MultiSelectBar";
 import { CanvasWorld } from "./components/chrome/CanvasWorld";
@@ -90,12 +90,12 @@ export function App() {
     showSearch, setShowSearch, recentCards, setRecentCards, pendingFocusRef, finishGuide,
     showBoards, setShowBoards, showExportMenu, setShowExportMenu, showExportMore, setShowExportMore,
     exportBusy, setExportBusy, showTidyMenu, setShowTidyMenu, readOnlyManual, setReadOnly,
-    showBookmarks, setShowBookmarks, showZoomMenu, setShowZoomMenu, closeMenus, closePanels, isOnline, generatingId,
+    showBookmarks, setShowBookmarks, showZoomMenu, setShowZoomMenu, closeMenus, closePanels, boardView, setBoardView, onOpenKanban, onOpenCalendar, onOpenGantt, onToggleTheme, onOpenHistory, onOpenHelp, onOpenShortcuts, isOnline, generatingId,
     setGeneratingId, showStory, setShowStory, variantNodeId, setVariantNodeId, angleNodeId, refineNodeId, setRefineNodeId,
     setAngleNodeId, batchDialog, setBatchDialog, showShortcuts, setShowShortcuts, variantInstruction,
     setVariantInstruction, imageEditId, setImageEditId, imageEditTab, pngExportId, setPngExportId,
     pngExportMode, showAiChat, setShowAiChat, presenting, setPresenting, presentIndex, setPresentIndex, inspectorFocus, setInspectorFocus, openImageEditor,
-    openPngExport, dataPanel, setDataPanel, showTemplates, setShowTemplates, uiEditorId,
+    openPngExport, dataPanel, setDataPanel, lastDataTab, showTemplates, setShowTemplates, uiEditorId,
     setUiEditorId, prototypeStartId, setPrototypeStartId, showUiGenerate, setShowUiGenerate, batchGen,
     setBatchGen, batchCancelRef, batchSkipRef, queueExpanded, setQueueExpanded, queueNow,
     setQueueNow, autoBackup, saveAutoBackup, duplicateGroups, setDuplicateGroups, duplicateBusy,
@@ -128,7 +128,7 @@ export function App() {
     showNotice,
   });
   const {
-    pastRef, futureRef, lastStateRef, undo, redo, undoDelete,
+    canUndo, canRedo, lastStateRef, undo, redo, undoDelete,
   } = useHistory({
     activeBoardId, boardQuery, edges, historyBusy, invalidateBoard, selectedEdgeId,
     selectedIds, serverNodes, setHistoryBusy, setHistoryVersion, setSelectedEdgeId, setSelection,
@@ -273,7 +273,6 @@ export function App() {
       nodes, selectedId, presentIndex, setPresenting, setPresentIndex,
       setSelectedId, focusNode, closeMenus, closePanels, showNotice,
     });
-  const [boardView, setBoardView] = useState<BoardView>(null); // 看板/日历/甘特
   const [batchImageTool, setBatchImageTool] = useState<{ kind: "watermark" | "compress"; targets: typeof nodes } | null>(null);
   const reminders = useAppReminders({ nodes, autoBackup, showNotice });
   return (
@@ -428,15 +427,15 @@ export function App() {
         exportBusy={exportBusy} exportCanvasPng={exportCanvasPng} exportCsv={exportCsv} exportEditList={exportEditList} exportEdl={exportEdl} exportLottieCard={exportLottieCard}
         exportMarkdown={exportMarkdown} exportPresence={exportPresence} exportProjectJson={exportProjectJson} exportQcReport={exportQcReport} exportSelectedImageHtml={exportSelectedImageHtml}
         exportSelection={exportSelection} exportShotPack={exportShotPack} exportStoryboard={exportStoryboard} exportSubtitles={exportSubtitles} exportUiCode={exportUiCode}
-        exportWorkflow={exportWorkflow} exportZip={exportZip} futureRef={futureRef} historyBusy={historyBusy} importInputRef={importInputRef}
+        exportWorkflow={exportWorkflow} exportZip={exportZip} canRedo={canRedo} canUndo={canUndo} historyBusy={historyBusy} importInputRef={importInputRef}
         invalidateBoard={invalidateBoard} isOnline={isOnline} mutating={mutating} nodes={nodes} numberShots={numberShots}
-        offlineQueue={offlineQueue} openError={openError} openPngExport={openPngExport} pastRef={pastRef} perfNow={perfNow}
+        offlineQueue={offlineQueue} openError={openError} openPngExport={openPngExport} perfNow={perfNow} boardView={boardView} lastDataTab={lastDataTab}
         readOnly={readOnly} readOnlyManual={readOnlyManual} redo={redo} runBatchGenerate={runBatchGenerate} selectedUiFrame={selectedUiFrame}
-        setBoardId={setBoardId} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel} setGuideStep={setGuideStep}
-        setReadOnly={setReadOnly} onStartPresentation={startPresentation} onOpenKanban={() => setBoardView("kanban")} onOpenCalendar={() => setBoardView("calendar")} onOpenGantt={() => setBoardView("gantt")} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
-        setShowExportMenu={setShowExportMenu} setShowExportMore={setShowExportMore} setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory}
-        setShowLayers={setShowLayers} setShowSearch={setShowSearch} setShowShortcuts={setShowShortcuts} setShowStory={setShowStory} setShowTidyMenu={setShowTidyMenu} setShowTimeline={setShowTimeline}
-        setShowTopMore={setShowTopMore} setTheme={setTheme} showAssets={showAssets} showBoards={showBoards} showExportMenu={showExportMenu}
+        setBoardId={setBoardId} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel} gridDensity={gridDensity} onGridDensity={setGridDensity} canvasBg={canvasBg} onCanvasBg={setCanvasBg}
+        setReadOnly={setReadOnly} onStartPresentation={startPresentation} onOpenKanban={onOpenKanban} onOpenCalendar={onOpenCalendar} onOpenGantt={onOpenGantt} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
+        setShowExportMenu={setShowExportMenu} setShowExportMore={setShowExportMore} onOpenHelp={onOpenHelp} onOpenHistory={onOpenHistory}
+        setShowLayers={setShowLayers} setShowSearch={setShowSearch} onOpenShortcuts={onOpenShortcuts} setShowStory={setShowStory} setShowTidyMenu={setShowTidyMenu} setShowTimeline={setShowTimeline}
+        setShowTopMore={setShowTopMore} onToggleTheme={onToggleTheme} showAssets={showAssets} showBoards={showBoards} showExportMenu={showExportMenu}
         showExportMore={showExportMore} showHistory={showHistory} showNotice={showNotice} showSearch={showSearch} showTidyMenu={showTidyMenu}
         showTopMore={showTopMore} syncConflict={syncConflict} syncQuery={syncQuery} theme={theme} tidyLayout={tidyLayout}
         topMorePresence={topMorePresence} uiFrameNodes={uiFrameNodes} undo={undo} usingCache={usingCache}
@@ -448,7 +447,7 @@ export function App() {
           onOpenBackup={() => setDataPanel("backup")}
           onDismissBackupReminder={reminders.dismissBackupReminder}
           cardReminderLabel={reminders.cardReminderLabel}
-          onOpenCalendar={() => setBoardView("calendar")}
+          onOpenCalendar={onOpenCalendar}
           onDismissCardReminder={reminders.dismissCardReminder}
         />
         <LeftRail
@@ -464,7 +463,7 @@ export function App() {
         />
         <ZoomBar
           activeBoardId={activeBoardId} animateViewport={animateViewport} bookmarksPresence={bookmarksPresence} closeMenus={closeMenus} closePanels={closePanels}
-          fitAll={fitAll} zoomToSelection={zoomToSelection} futureRef={futureRef} historyBusy={historyBusy} pastRef={pastRef} redo={redo}
+          fitAll={fitAll} zoomToSelection={zoomToSelection} canRedo={canRedo} canUndo={canUndo} historyBusy={historyBusy} redo={redo}
           setShowAssets={setShowAssets} setShowBookmarks={setShowBookmarks} setShowLayers={setShowLayers} setShowTimeline={setShowTimeline} showBookmarks={showBookmarks}
           showLayers={showLayers} showMinimap={showMinimap} showNotice={showNotice} showTimeline={showTimeline} toggleMinimap={toggleMinimap}
           undo={undo} viewport={viewport} zoomStep={zoomStep} showZoomMenu={showZoomMenu} setShowZoomMenu={setShowZoomMenu}

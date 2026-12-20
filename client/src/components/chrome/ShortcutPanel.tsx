@@ -1,17 +1,15 @@
-// Shortcut panel （快捷键自定义 + 画布网格密度， v1.2.7 split
-// from TailOverlays): fixed combos listed, plain tool keys
-// rebindable by pressing a key, grid density switchable here and
-// from the command palette. Bindings persist per device (prefs).
+// Shortcut panel （快捷键自定义）: fixed combos listed, plain
+// tool keys rebindable by pressing a key. Canvas appearance
+// （网格/背景） moved to 更多 → 外观与偏好 (review item 89) so
+// this dialog is shortcuts only. Bindings persist per device.
 import { useEffect, useState } from "react";
 import { Keyboard } from "lucide-react";
 import { Button, DialogHeader, DialogPanel, DialogShell, Pressable } from "../ui";
-import { CanvasAppearanceControls } from "./CanvasAppearanceControls";
 import {
 DEFAULT_SHORTCUTS,
 SHORTCUT_ACTIONS,
 isDefaultShortcuts,
 rebindShortcut,
-type GridDensity,
 type ShortcutAction,
 type ShortcutBindings,
 } from "../../lib/shortcuts";
@@ -33,10 +31,6 @@ const FIXED_ROWS: [string, string][] = [
 ];
 
 export function ShortcutPanel(props: {
-  gridDensity: GridDensity;
-  onGridDensity: (density: GridDensity) => void;
-  canvasBg: string;
-  onCanvasBg: (key: string) => void;
   onClose: () => void;
   showNotice: (text: string) => void;
 }) {
@@ -139,12 +133,6 @@ export function ShortcutPanel(props: {
             恢复默认快捷键
           </Button>
         )}
-        <CanvasAppearanceControls
-          gridDensity={props.gridDensity}
-          onGridDensity={props.onGridDensity}
-          canvasBg={props.canvasBg}
-          onCanvasBg={props.onCanvasBg}
-        />
         <dl className="mt-4 space-y-1 text-sm">
           {FIXED_ROWS.map(([key, desc]) => (
             <div

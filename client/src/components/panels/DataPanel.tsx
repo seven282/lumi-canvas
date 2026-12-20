@@ -26,7 +26,7 @@ export function DataPanel(props: {
   showNotice: (t: string) => void;
   invalidate: () => void;
   onSwitchBoard: (id: number) => void;
-  autoBackup: { enabled: boolean; intervalMin: number; lastAt: number };
+  autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastErrorAt?: number };
   onAutoBackupChange: (patch: { enabled?: boolean; intervalMin?: number }) => void;
   onBackupNow: () => void;
   backupBusy: boolean;
@@ -41,6 +41,9 @@ export function DataPanel(props: {
   };
   onToggleSmoothMode: (on: boolean) => void;
   onDetectDuplicates: () => void;
+  /** Read-only preview (item 99): destructive/backup actions
+   *  hide; viewing trash/activity/ops stays available. */
+  readOnly: boolean;
 }) {
   const [confirmPurgeId, setConfirmPurgeId] = useState<number | null>(null);
   const [confirmEmpty, setConfirmEmpty] = useState(false);
@@ -98,14 +101,33 @@ export function DataPanel(props: {
       void trashQuery.refetch();
       props.showNotice("已彻底删除，图片一并清理");
     },
-    onError: () => props.showNotice("彻底删除失败，请再试一次"),
+    onError: (e) => props.showNotice(e instanceof Error ? e.message : "彻底删除失败，请再试一次"),
   });
   const empty = useMutation({
-    mutationFn: () => api.emptyTrash({}),
-    onSuccess: ({ purged }) => {
+    // Server purges at most 200 per call (item 102); keep
+    // calling while progress is made, stop on failures so a
+    // stuck entry cannot loop forever.
+    mutationFn: async () => {
+      let purged = 0;
+      let failed = 0;
+      let remaining = 0;
+      for (let round = 0; round < 50; round++) {
+        const result = await api.emptyTrash({});
+        purged += result.purged;
+        failed += result.failed;
+        remaining = result.remaining;
+        if (remaining === 0 || result.failed > 0 || result.purged === 0) break;
+      }
+      return { purged, failed, remaining };
+    },
+    onSuccess: ({ purged, failed, remaining }) => {
       setConfirmEmpty(false);
       void trashQuery.refetch();
-      props.showNotice(`回收站已清空，彻底删除 ${purged} 项`);
+      props.showNotice(
+        failed > 0 || remaining > 0
+          ? `已彻底删除 ${purged} 项，还有 ${remaining} 项没删掉${failed > 0 ? `（${failed} 项失败）` : ""}，再点一次继续`
+          : `回收站已清空，彻底删除 ${purged} 项`,
+      );
     },
     onError: () => props.showNotice("清空失败，请再试一次"),
   });
@@ -178,6 +200,7 @@ export function DataPanel(props: {
                         hour12: false,
                       })}
                     </p>
+                    {!props.readOnly && (
                     <div className="mt-2 flex gap-2">
                       <Button variant="primary" size="sm" className="flex-1 gap-1"
                         aria-label={`恢复${item.title || "这一项"}`}
@@ -203,6 +226,7 @@ export function DataPanel(props: {
                         </Button>
                       )}
                     </div>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -211,7 +235,12 @@ export function DataPanel(props: {
                   只显示最近 {trashItems.length} 项，共 {trashTotal} 项；清空会删全部。
                 </p>
               )}
-              {trashItems.length > 0 &&
+              {props.readOnly && trashItems.length > 0 && (
+                <p className="mt-3 text-xs text-[var(--dim)]">
+                  只读预览中：可以看回收站，恢复和彻底删除要先退出只读。
+                </p>
+              )}
+              {!props.readOnly && trashItems.length > 0 &&
                 (confirmEmpty ? (
                   <Button variant="danger" className="mt-3 w-full"
                     aria-label="确认清空回收站"
@@ -309,6 +338,7 @@ export function DataPanel(props: {
                   </p>
                   <Switch
                     checked={props.autoBackup.enabled}
+                    disabled={props.readOnly}
                     label="自动备份开关"
                     onChange={(enabled) =>
                       props.onAutoBackupChange({ enabled })
@@ -336,8 +366,13 @@ export function DataPanel(props: {
                     </ToggleChip>
                   ))}
                 </div>
+                {(props.autoBackup.lastErrorAt ?? 0) > props.autoBackup.lastAt && (
+                  <p className="mt-2.5 text-xs text-[var(--danger)]">
+                    上次自动备份失败，稍后会自动重试；成功前不会记为已备份。
+                  </p>
+                )}
                 <p className="mt-2.5 text-xs text-[var(--dim)]">
-                  上次备份：
+                  上次成功备份：
                   {props.autoBackup.lastAt > 0
                     ? new Date(props.autoBackup.lastAt).toLocaleString(
                         localeTag(),
@@ -384,7 +419,7 @@ export function DataPanel(props: {
               </div>
               <Button variant="primary" className="mt-3 w-full"
                 aria-label="立即备份资产包 ZIP"
-                disabled={props.backupBusy}
+                disabled={props.backupBusy || props.readOnly}
                 onClick={props.onBackupNow}
               >
                 {props.backupBusy ? (

@@ -1,25 +1,25 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import type { MenuKey } from "../../hooks/useCanvasUiState";
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { type BoardStateSnapshot } from "../../lib/app-shared";
 import { type Viewport } from "../../lib/types";
 import { BookmarkMenu } from "../panels/BookmarkMenu";
 import { MenuDivider, MenuItem, IconButton, ToggleChip } from "../ui";
 import { Undo2, Redo2, Check, Maximize, Focus, Film, Layers, Map as MapIcon, Bookmark } from "lucide-react";
-import { type RefObject, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 
 export const ZoomBar = memo(function ZoomBar(props: {
   activeBoardId: number | null;
   animateViewport: (target: Viewport, baseMs?: number) => void;
   bookmarksPresence: { mounted: boolean; leaving: boolean; };
-  closeMenus: (except?: string | undefined) => void;
+  closeMenus: (except?: MenuKey | undefined) => void;
   closePanels: () => void;
   fitAll: (animate?: boolean) => void;
   zoomToSelection: () => void;
-  futureRef: RefObject<BoardStateSnapshot[]>;
+  canRedo: boolean;
+  canUndo: boolean;
   historyBusy: boolean;
-  pastRef: RefObject<BoardStateSnapshot[]>;
   redo: () => void;
   setShowAssets: Dispatch<SetStateAction<boolean>>;
   setShowBookmarks: Dispatch<SetStateAction<boolean>>;
@@ -39,7 +39,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
 }) {
   const {
     activeBoardId, animateViewport, bookmarksPresence, closeMenus, closePanels, fitAll, zoomToSelection,
-    futureRef, historyBusy, pastRef, redo, setShowAssets, setShowBookmarks,
+    canRedo, canUndo, historyBusy, redo, setShowAssets, setShowBookmarks,
     setShowLayers, setShowTimeline, showBookmarks, showLayers, showMinimap, showNotice,
     showTimeline, toggleMinimap, undo, viewport, zoomStep, showZoomMenu, setShowZoomMenu,
   } = props;
@@ -52,7 +52,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
           <IconButton
             aria-label="撤销"
             title="撤销（Ctrl+Z）"
-            disabled={pastRef.current.length === 0 || historyBusy}
+            disabled={!canUndo || historyBusy}
             variant="toolbar" size={32} className="hidden sm:flex justify-center min-h-0"
             onClick={undo}
           >
@@ -61,7 +61,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
           <IconButton
             aria-label="重做"
             title="重做（Ctrl+Shift+Z）"
-            disabled={futureRef.current.length === 0 || historyBusy}
+            disabled={!canRedo || historyBusy}
             variant="toolbar" size={32} className="hidden sm:flex justify-center min-h-0"
             onClick={redo}
           >

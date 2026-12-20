@@ -1,5 +1,5 @@
 // Component engineering (v1.0.0): extracted from App.tsx — see docs/COMPONENTS.md.
-import { makeChromePropsEqual } from "../../lib/memo-chrome";
+import type { MenuKey } from "../../hooks/useCanvasUiState"; import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { GENERATABLE_KINDS } from "../../lib/app-shared"; import { clamp, hasCardImage, type AlignMode } from "../../lib/core";
 import { isLayerLocked } from "../../lib/node-utils";
 import { KIND_META } from "../../lib/kind-meta";
@@ -16,7 +16,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
   alignSelection: (mode: AlignMode) => void;
   batchBarRef: RefObject<HTMLDivElement | null>;
   canvasSize: { w: number; h: number; };
-  closeMenus: (except?: string | undefined) => void;
+  closeMenus: (except?: MenuKey | undefined) => void;
   createFrameAround: (targets: CanvasNode[]) => void;
   deleteSelection: () => void;
   duplicateSelection: () => void;

@@ -1,5 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import type { MenuKey } from "../../hooks/useCanvasUiState";
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { SHAPE_TYPES } from "../../lib/core";
@@ -12,7 +13,7 @@ import { type CanvasNode } from "../../lib/types";
 export const LeftRail = memo(function LeftRail(props: {
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
   batchInputRef: RefObject<HTMLInputElement | null>;
-  closeMenus: (except?: string | undefined) => void;
+  closeMenus: (except?: MenuKey | undefined) => void;
   closePanels: () => void;
   connectFromId: number | null;
   createFrameAround: (targets: CanvasNode[]) => void;

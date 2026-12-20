@@ -5,9 +5,9 @@ import { ExportMenuItem } from "../panels/ExportMenuItem";
 import { Button, MenuDivider, RowButton } from "../ui";
 import { ChevronDown, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow } from "lucide-react";
 
-import type { TopBarProps } from "./TopBar";
+import type { TopBarExportMenuProps } from "./TopBarProps";
 
-export function TopBarExportMenu(props: TopBarProps) {
+export function TopBarExportMenu(props: TopBarExportMenuProps) {
   const {
     activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportLottieCard,
     exportMarkdown, exportPresence, exportProjectJson, exportQcReport, exportSelectedImageHtml,

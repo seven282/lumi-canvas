@@ -18,6 +18,7 @@ import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-que
 import { type Dispatch, type SetStateAction } from "react";
 import { collectionCounts } from "../../lib/collections";
 import { type BatchDialogMode, type CanvasNode, type CanvasEdge } from "../../lib/types";
+import type { AutoBackupPrefs } from "../../lib/prefs";
 
 export const CanvasDialogs = memo(function CanvasDialogs(props: {
   activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
@@ -26,7 +27,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
   angleNodeId: number | null;
   refineNodeId: number | null;
   setRefineNodeId: Dispatch<SetStateAction<number | null>>;
-  autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastKey: string; };
+  autoBackup: AutoBackupPrefs;
   batchDialog: BatchDialogMode | null;
   batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; color?: "orange" | "lime" | "blue" | "rose" | "violet" | "sand" | "teal" | "indigo" | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
   boardOpenMs: number | null;
@@ -35,11 +36,11 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
   createAngleSlots: (character: CanvasNode) => Promise<Record<string, string>>;
   createSnapshot: UseMutationResult<{ snapshot: { id: number; boardId: number; name: string; kind: "auto" | "manual" | "before-restore"; nodeCount: number; edgeCount: number; createdAt: string; }; created: boolean; }, Error, string, unknown>;
   dataPanel: "trash" | "activity" | "backup" | "ops" | null;
-  deleteSnapshot: UseMutationResult<{ ok: true; }, Error, number, unknown>;
+  deleteSnapshot: UseMutationResult<{ ok: true; deleted: boolean; }, Error, number, unknown>;
   detectDuplicates: () => Promise<void>;
   edges: CanvasEdge[];
   exportBusy: string | null;
-  exportZip: (scope?: ExportScope | undefined, opts?: { directDownload?: boolean | undefined; } | undefined) => Promise<void>;
+  exportZip: (scope?: ExportScope | undefined, opts?: { directDownload?: boolean | undefined; } | undefined) => Promise<boolean>;
   focusNode: (node: CanvasNode) => void;
   imageEditId: number | null;
   imageEditTab: "text" | "crop" | "upscale" | "annotate";
@@ -60,7 +61,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
   restoreSnapshot: UseMutationResult<{ nodeCount: number; edgeCount: number; }, Error, number, unknown>;
   revealSpot: (x: number, y: number, w: number, h: number) => void;
   runMultiAngle: (source: CanvasNode, angleKeys: string[]) => Promise<void>;
-  saveAutoBackup: (next: { enabled: boolean; intervalMin: number; lastAt: number; lastKey: string; }) => void;
+  saveAutoBackup: (next: AutoBackupPrefs) => void;
   selectedNodes: CanvasNode[];
   serverNodes: CanvasNode[];
   setAngleNodeId: Dispatch<SetStateAction<number | null>>;
@@ -304,16 +305,31 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
               saveAutoBackup({ ...autoBackup, ...patch })
             }
             onBackupNow={() => {
-              saveAutoBackup({
-                ...autoBackup,
-                lastAt: Date.now(),
-                lastKey:
-                  activeBoardId != null
-                    ? `${activeBoardId}:${boardStateKey({ nodes: serverNodes, edges })}`
-                    : autoBackup.lastKey,
+              // Success-only bookkeeping (item 100), same as
+              // auto-backup: a failed pack must not read as
+              // backed up.
+              void exportZip().then((ok) => {
+                const now = Date.now();
+                if (ok) {
+                  saveAutoBackup({
+                    ...autoBackup,
+                    lastAt: now,
+                    lastAttemptAt: now,
+                    lastKey:
+                      activeBoardId != null
+                        ? `${activeBoardId}:${boardStateKey({ nodes: serverNodes, edges })}`
+                        : autoBackup.lastKey,
+                  });
+                  logClient("手动备份", `「${activeBoard?.name ?? "项目"}」资产包 ZIP 已下载到设备`);
+                } else {
+                  saveAutoBackup({
+                    ...autoBackup,
+                    lastAttemptAt: now,
+                    lastErrorAt: now,
+                  });
+                  logClient("手动备份失败", `「${activeBoard?.name ?? "项目"}」资产包没打包成功`);
+                }
               });
-              logClient("手动备份", `「${activeBoard?.name ?? "项目"}」资产包 ZIP`);
-              void exportZip();
             }}
             backupBusy={exportBusy != null}
             offlineQueueCount={offlineQueue.length}
@@ -327,6 +343,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
             }}
             onToggleSmoothMode={toggleSmoothMode}
             onDetectDuplicates={() => { setDataPanel(null); void detectDuplicates(); }}
+            readOnly={readOnly}
           />
         )}
 

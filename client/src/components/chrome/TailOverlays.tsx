@@ -104,10 +104,6 @@ export const TailOverlays = memo(function TailOverlays(props: {
 
         {showShortcuts && (
           <ShortcutPanel
-            gridDensity={gridDensity}
-            onGridDensity={setGridDensity}
-            canvasBg={canvasBg}
-            onCanvasBg={setCanvasBg}
             onClose={() => setShowShortcuts(false)}
             showNotice={showNotice}
           />
