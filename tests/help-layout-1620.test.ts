@@ -32,8 +32,9 @@ describe("使用帮助内容布局", () => {
       expect(new Set(itemTitles).size).toBe(itemTitles.length);
       for (const item of group.items) {
         expect(item.title.length).toBeGreaterThan(0);
-        // One short explanation per item — no wall of text.
-        expect(item.body.length).toBeLessThanOrEqual(320);
+        // One short sentence per item (v1.6.26 slimmed: 7611 ->
+        // ~1000 chars total, one line each) — no wall of text.
+        expect(item.body.length).toBeLessThanOrEqual(32);
       }
     }
   });

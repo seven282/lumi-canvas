@@ -73,7 +73,7 @@ describe("看板/甘特/日历：标题精简、空状态一行", () => {
     expect(kanban).not.toContain("箭头移动状态");
     expect(calendar).not.toContain("点日期看当天的卡");
     expect(gantt).not.toContain("点卡名定位，日期和依赖直接改");
-    expect(gantt).toContain("还没有排期的卡，给下方卡片设截止日期即可。");
+    expect(gantt).toContain("还没有排期的卡，先设截止日期。");
   });
   test("看板空列只剩列头，不占一整块", () => {
     const kanban = read("client/src/components/chrome/KanbanBoard.tsx");

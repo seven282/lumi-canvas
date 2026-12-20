@@ -309,6 +309,11 @@ const RATCHETS = [
   // v1.4.9 UI round + v1.5.0 task lists: new modules ratcheted.
   ["client/src/components/ui/DateField.tsx", 95],
   ["client/src/lib/task-list.ts", 70],
+  // v1.6.26 bilingual UI: core + glossary parts stay split.
+  ["client/src/lib/i18n.ts", 285],
+  ["client/src/lib/i18n-dom.ts", 220],
+  ["client/src/components/chrome/TopBarLanguageMenu.tsx", 45],
+  ["client/src/hooks/useLocale.ts", 20],
 ];
 // v1.4.0: the review split list is done again at the tighter cap —
 // every source file is under 600 lines (largest 599), so every
@@ -476,6 +481,81 @@ for (const [type, component] of [
       0,
       "native-control-ratchet",
       `原生 type="${type}" ${count} 处，统一用 ui 的 ${component}`,
+    );
+  }
+}
+
+// Bilingual coverage gate (v1.6.26): every hard-coded Chinese
+// UI string must be translatable by the shared glossary
+// (lib/i18n-glossary*.ts), so switching to English never
+// leaves a surface half-Chinese. New copy that the dictionary
+// cannot compose fails here — add the phrase to the glossary
+// (or write the copy as a t() message) in the same change.
+// Floors are the measured v1.6.26 values, only ever raised:
+// 95.0% of strings fully clean, 99.2% of characters translated.
+{
+  const dict = new Map();
+  let maxPhrase = 0;
+  for (const file of srcFiles.filter((f) => /i18n-glossary\d*\.ts$/.test(f))) {
+    const packed = readFileSync(join(root, file), "utf8");
+    for (const pair of packed.split(/[|\n]/)) {
+      const eq = pair.indexOf("=");
+      if (eq <= 0) continue;
+      const zh = pair.slice(0, eq).trim();
+      if (!/^[\u4e00-\u9fff]/.test(zh) || dict.has(zh)) continue;
+      dict.set(zh, pair.slice(eq + 1).trim());
+      if (zh.length > maxPhrase) maxPhrase = zh.length;
+    }
+  }
+  const translate = (text) => {
+    if (dict.has(text.trim())) return dict.get(text.trim());
+    let out = "";
+    let i = 0;
+    while (i < text.length) {
+      const ch = text[i];
+      if (/[\u4e00-\u9fff]/.test(ch)) {
+        let hit = "";
+        for (let len = Math.min(maxPhrase, text.length - i); len >= 1; len--) {
+          const cand = text.slice(i, i + len);
+          if (dict.has(cand)) { hit = cand; break; }
+        }
+        if (hit) { out += dict.get(hit); i += hit.length; }
+        else { out += ch; i += 1; }
+      } else { out += ch; i += 1; }
+    }
+    return out;
+  };
+  const strings = new Set();
+  for (const file of srcFiles) {
+    if (!file.startsWith("client/src/") || /i18n/.test(file)) continue;
+    const text = readFileSync(join(root, file), "utf8");
+    for (const m of text.matchAll(/"([^"\n]*[\u4e00-\u9fff][^"\n]*)"|'([^'\n]*[\u4e00-\u9fff][^'\n]*)'|`([^`\n]*[\u4e00-\u9fff][^`\n]*)`/g)) {
+      const v = m[1] ?? m[2] ?? m[3] ?? "";
+      if (!v.includes("${")) strings.add(v);
+    }
+    for (const m of text.matchAll(/>\s*([^<>{}\n]*[\u4e00-\u9fff][^<>{}\n]*)\s*</g)) {
+      strings.add(m[1].trim());
+    }
+  }
+  let clean = 0;
+  let zhBefore = 0;
+  let zhAfter = 0;
+  for (const s of strings) {
+    const out = translate(s);
+    const before = (s.match(/[\u4e00-\u9fff]/g) ?? []).length;
+    const after = (out.match(/[\u4e00-\u9fff]/g) ?? []).length;
+    zhBefore += before;
+    zhAfter += after;
+    if (after === 0) clean += 1;
+  }
+  const cleanPct = (clean / strings.size) * 100;
+  const charPct = 100 - (zhAfter / zhBefore) * 100;
+  if (cleanPct < 95 || charPct < 99) {
+    fail(
+      "client/src/lib/i18n-glossary.ts",
+      0,
+      "i18n-coverage",
+      `双语覆盖下降：文案全译 ${cleanPct.toFixed(1)}%（≥95%）、字符 ${charPct.toFixed(1)}%（≥99%），新文案先补词典或走 t()`,
     );
   }
 }
