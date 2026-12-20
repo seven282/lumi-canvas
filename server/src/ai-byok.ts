@@ -1,9 +1,10 @@
-// BYOK model calls (v1.6.39): the owner's own OpenAI-compatible
-// endpoint, called server-side so the key never reaches the
-// client after saving. Pure helpers + an injectable fetch, so
-// tests cover validation/parsing without network. The base URL
-// is user-supplied, so it is treated as hostile: https only,
-// no credentials, no private/loopback hosts (SSRF guard).
+// BYOK model calls (v1.6.39, hardened v1.6.40): the owner's
+// own OpenAI-compatible endpoint, called server-side so the
+// key never reaches the client after saving. Pure helpers + an
+// injectable fetch, so tests cover validation/parsing without
+// network. The base URL is user-supplied, so it is treated as
+// hostile: https only, no credentials, no private/loopback/
+// reserved hosts (SSRF guard).
 
 export interface ByokConfig {
   baseUrl: string;
@@ -11,8 +12,25 @@ export interface ByokConfig {
   apiKey: string;
 }
 
+// WHATWG URL already normalizes integer/octal/hex IPv4 forms
+// (2130706433, 0x7f000001, 0177.0.0.1) to dotted quad, so the
+// dotted ranges below catch those too. IPv4-mapped IPv6 is
+// normalized to ::ffff:7f00:1 form — blocked as a whole prefix
+// since a public mapped address is never a real API endpoint.
 const PRIVATE_HOST =
-  /^(localhost|.*\.local|.*\.internal|0\.0\.0\.0|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|\[?::1\]?|\[?fe80:.*|\[?fc[0-9a-f]{2}:.*|\[?fd[0-9a-f]{2}:.*)$/i;
+  /^(localhost|.*\.localhost|.*\.local|.*\.internal|0\.\d+\.\d+\.\d+|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+|192\.0\.[02]\.\d+|198\.51\.100\.\d+|203\.0\.113\.\d+|198\.1[89]\.\d+\.\d+|2(4\d|5[0-5])\.\d+\.\d+\.\d+|\[?::1?\]?|\[?::ffff:.*|\[?fe80:.*|\[?fc[0-9a-f]{2}:.*|\[?fd[0-9a-f]{2}:.*)$/i;
+
+/** Duplicate display names make the chat picker ambiguous. */
+export function isDuplicateModelName(
+  rows: { id: number; name: string }[],
+  name: string,
+  excludeId: number | null,
+): boolean {
+  const wanted = name.trim().toLowerCase();
+  return rows.some(
+    (r) => r.id !== excludeId && r.name.trim().toLowerCase() === wanted,
+  );
+}
 
 /** Validate + normalize a base URL, or return an error message
  *  the user can act on. Trailing slashes are trimmed. */
@@ -105,7 +123,28 @@ type FetchLike = (
     signal: AbortSignal;
     redirect: "error";
   },
-) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
+) => Promise<{
+  ok: boolean;
+  status: number;
+  json: () => Promise<unknown>;
+  text?: () => Promise<string>;
+}>;
+
+/** User-actionable message per HTTP status (never the body,
+ *  which can echo the key back from a hostile endpoint). */
+export function byokHttpError(status: number): string {
+  if (status === 401 || status === 403)
+    return "接口拒绝了这个 Key（401/403），检查 Key 是否有效、是否有这个模型的权限。";
+  if (status === 404)
+    return "接口返回 404，检查接口地址和模型名是否写对。";
+  if (status === 400)
+    return "接口返回 400，检查模型名是否写对。";
+  if (status === 429)
+    return "接口限流了（429），稍等一会儿再试，或检查账户额度。";
+  if (status >= 500)
+    return `服务商那边出错了（${status}），稍后再试。`;
+  return `接口返回了 ${status}，检查模型名和地址。`;
+}
 
 /** One chat completion against the user's endpoint. Throws a
  *  user-readable error (status only, never the key or body) on
@@ -138,16 +177,24 @@ export async function callByokChat(
       // A redirect could bounce the key to another host.
       redirect: "error",
     });
-  } catch {
-    throw new Error("连不上这个接口地址，检查地址和网络后再试。");
-  }
-  if (!response.ok)
+  } catch (e) {
+    const name = e instanceof Error ? e.name : "";
     throw new Error(
-      response.status === 401 || response.status === 403
-        ? "接口拒绝了这个 Key（401/403），检查 Key 是否有效。"
-        : `接口返回了 ${response.status}，检查模型名和地址。`,
+      name === "TimeoutError" || name === "AbortError"
+        ? "接口响应超时，检查地址或换个模型再试。"
+        : "连不上这个接口地址，检查地址和网络后再试。",
     );
-  const content = parseChatContent(await response.json().catch(() => null));
+  }
+  if (!response.ok) throw new Error(byokHttpError(response.status));
+  // Cap the body: a hostile/broken endpoint must not stream an
+  // unbounded payload into memory. 1MB is far beyond a chat reply.
+  const payload = response.text
+    ? await response
+        .text()
+        .then((t) => JSON.parse(t.slice(0, 1_000_000)) as unknown)
+        .catch(() => null)
+    : await response.json().catch(() => null);
+  const content = parseChatContent(payload);
   if (!content.trim()) throw new Error("接口返回了空内容，换个模型名再试。");
   return content;
 }

@@ -6,9 +6,14 @@
 // and the SDK explicitly leaves authorization to the action
 // side. The canvas "只读" toggle is client state only, so a
 // view-role connection calling write actions directly must be
-// refused here. Owner / cloudflare / no-viewer (agent tasks,
-// schedules) are unaffected. "use"/"edit" roles may run
-// actions; only "view" is restricted to reads.
+// refused here. "use"/"edit" roles may run actions; only
+// "view" is restricted to reads. Owner-only surfaces (BYOK)
+// check viewer.isOwner whenever a viewer is present — a
+// Cloudflare share visitor has no role but isOwner=false and
+// must not pass as the owner (v1.6.40, review item 107).
+// No viewer at all means the owner's own page task / agent /
+// schedule (SDK contract: such work runs with no ctx.viewer),
+// so it is treated as the owner; see SECURITY.md.
 import type { Ctx } from "@hatch/space-sdk";
 
 /** Actions a view-role viewer may run: pure reads, plus the two
@@ -45,12 +50,14 @@ export function viewerRole(ctx: Ctx): string | null {
   return null;
 }
 
-/** BYOK configs/keys are owner-only: editors may edit the
- *  canvas but must not list, redirect, or spend the owner's
- *  provider key. No viewer (owner's own session/agent) passes. */
+/** BYOK configs/keys are owner-only: editors and share-link
+ *  visitors may use the canvas but must not list, redirect, or
+ *  spend the owner's provider key. */
 export function isOwnerViewer(ctx: Ctx): boolean {
-  const role = viewerRole(ctx);
-  return role === null || role === "owner";
+  const viewer = ctx.viewer;
+  if (!viewer) return true;
+  if (viewer.source === "local" && viewer.onBehalfOf) return false;
+  return viewer.isOwner === true;
 }
 
 export function assertViewerMayRun(ctx: Ctx, actionName: string): void {
