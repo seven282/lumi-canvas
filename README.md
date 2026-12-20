@@ -4,7 +4,7 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.6.31-blue)
+![版本](https://img.shields.io/badge/version-1.6.32-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 
 > 私有个人项目。当前版本见 `VERSION`（与本页徽章、

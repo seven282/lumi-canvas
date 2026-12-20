@@ -4,6 +4,29 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.32] - 2026-12-20
+
+### FK/CHECK 表重建（迁移 0011，原登记待办执行）
+- 数据模型：`snapshots/generations/view_bookmarks.board_id`
+  改可空 FK（`ON DELETE SET NULL`）+ `detached_board_id`
+  保存已删项目 id，删项目同 batch 显式 detach、回收站
+  恢复按 detached 重挂、彻底删除按 detached 清理——
+  解决此前与回收站悬空引用设计的冲突，不丢版本/生成
+  历史/书签。
+- 外键：`nodes/edges.board_id` 级联 FK；`edges` 复合 FK
+  `(from_id, board_id)`/`(to_id, board_id)` →
+  `nodes(id, board_id)`，同板端点数据库强制；自环 CHECK。
+  历史引用（回收站/日志 board_id、生成 source/result）
+  按设计不加 FK，原因见 docs/MIGRATIONS.md。
+- 枚举 CHECK 与 schema.ts 对齐（kind/orientation 等 6 处）；
+  重复索引 4 个随旧表删除；重建前 8 表备份
+  `*_bak_20261220`（下一条迁移确认后删除），仅删孤儿行，
+  id 高水位保留。重建顺序对 foreign_keys 开/关都安全；
+  `getHealth` 新增 `foreignKeys` 上报运行时强制状态。
+- 验证：专项测试覆盖存量脏数据迁移（FK 开/关）、CHECK/FK
+  拒绝非法写、级联与 SET NULL、删→恢复→彻底删除全链；
+  集成测试开启 FK 强制跑全部 action 路径。
+
 ## [1.6.31] - 2026-12-20
 
 ### 代码审查 39 项修复（P0×3 / P1×10 / P2×19 / P3×7）
