@@ -72,6 +72,16 @@ export async function isBlobReferenced(
     .where(like(schema.nodes.data, needle))
     .limit(1);
   if (inData) return true;
+  // Subject asset bundles （主体资产包） keep aux-image blob keys in
+  // card_templates.data.auxImages — without this check, replacing
+  // the source card's image deleted the bundle's aux pictures
+  // (v1.6.3).
+  const [inTemplateData] = await db
+    .select({ id: schema.cardTemplates.id })
+    .from(schema.cardTemplates)
+    .where(like(schema.cardTemplates.data, needle))
+    .limit(1);
+  if (inTemplateData) return true;
   return false;
 }
 

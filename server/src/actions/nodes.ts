@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { eq, inArray, or } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { coordSchema, dataInSchema, defaultEdgeLabel, deltaSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, expectedUpdatedAtSchema, stripCardLock } from "../core";
+import { coordSchema, dataInSchema, defaultEdgeLabel, deltaSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, expectedUpdatedAtSchema, stripCardLock, lockedPromptChange } from "../core";
 import { kindSchema, nodeOut, type NodeRow, nodeToOut, touchBoard, getNodeRow, okResponse, fullNodeSchema, KIND_LABELS, logActivity, recordOps, moveNodesToTrash, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId } from "../shared";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
@@ -108,23 +108,12 @@ export const nodeActions = {
           "这张卡已在其他设备修改，为避免覆盖已暂停保存。请刷新画布看最新版，再重新编辑（你刚输入的内容还在面板里）。",
         );
       }
-      // A locked character card （锁定参考图与一致性提示词） refuses
-      // prompt/negative changes until it is unlocked first. Other
-      // fields (position, tags, favourite) still save normally.
+      // Locked card refuses prompt changes until unlocked (v1.6.3:
+      // omitting/clearing the flag in the payload cannot bypass).
       if (data) {
         const existing = await getNodeRow(ctx, id).catch(() => null);
-        if (existing && (existing.kind === "character" || existing.kind === "subject")) {
-          const before = parseData(existing.data);
-          if (
-            before.locked === "1" &&
-            data.locked === "1" &&
-            ((data.prompt ?? "") !== (before.prompt ?? "") ||
-              (data.negative ?? "") !== (before.negative ?? ""))
-          ) {
-            throw new Error(
-              "这张卡已锁定一致性提示词，先在面板里解锁再修改。",
-            );
-          }
+        if (existing && (existing.kind === "character" || existing.kind === "subject") && lockedPromptChange(parseData(existing.data), data)) {
+          throw new Error("这张卡已锁定一致性提示词，先在面板里解锁再修改。");
         }
       }
       const now = new Date();
@@ -241,6 +230,9 @@ export const nodeActions = {
       if (dup) return { id: dup.id };
       const from = await getNodeRow(ctx, args.fromId);
       const to = await getNodeRow(ctx, args.toId);
+      // Both cards must live on this board (v1.6.3): cross-project
+      // edges render nowhere and clean up nowhere.
+      if (from.boardId !== args.boardId || to.boardId !== args.boardId) throw new Error("这两张卡不在同一个项目里，不能连线。");
       const label =
         args.label?.trim() || defaultEdgeLabel(from.kind, to.kind);
       const [row] = await db
@@ -334,6 +326,17 @@ export const nodeActions = {
             throw new Error(
               "有卡片已在其他设备修改，为避免覆盖，批量保存已暂停。请刷新画布看最新版再操作。",
             );
+          }
+        }
+      }
+      // Batch path shares the lock guard (v1.6.3).
+      const dataUpdates = args.updates.filter((u) => u.data);
+      if (dataUpdates.length > 0) {
+        const rows = await db.select().from(schema.nodes).where(inArray(schema.nodes.id, dataUpdates.map((u) => u.id)));
+        for (const u of dataUpdates) {
+          const row = rows.find((r) => r.id === u.id);
+          if (row && (row.kind === "character" || row.kind === "subject") && lockedPromptChange(parseData(row.data), u.data)) {
+            throw new Error(`「${row.title || "未命名"}」已锁定一致性提示词，先解锁再批量修改。`);
           }
         }
       }

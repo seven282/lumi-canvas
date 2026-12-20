@@ -168,7 +168,7 @@ describe("no duplicated chrome outside the library", () => {
     // Big components and the form-fields macro live in exactly one place.
     const all = walk("client/src").filter((f) => /\.(ts|tsx)$/.test(f));
     for (const [needle, where] of [
-      ["export function NodeCard", "client/src/components/canvas/NodeCard.tsx"],
+      ["export const NodeCard = memo(function NodeCard", "client/src/components/canvas/NodeCard.tsx"],
       ["export function Inspector(", "client/src/components/panels/Inspector.tsx"],
       ["export function ImageEditor", "client/src/components/panels/ImageEditor.tsx"],
       ["export const FIELDS", "client/src/lib/fields.ts"],
@@ -289,7 +289,7 @@ describe("no duplicated chrome outside the library", () => {
     const app = read("client/src/App.tsx");
     expect(app).toContain("./components/chrome/TopBar");
     expect(app).toContain("./hooks/useCanvasUiState");
-    expect(app).not.toContain("export function NodeCard");
+    expect(app).not.toContain("export const NodeCard = memo(function NodeCard");
   });
 });
 

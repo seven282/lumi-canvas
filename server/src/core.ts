@@ -356,3 +356,18 @@ export function stripCardLockJson(raw: string): string {
   if (!("layerLocked" in data)) return raw;
   return JSON.stringify(stripCardLock(data));
 }
+
+/** Locked character/subject card whose consistency prompt would
+ *  change (v1.6.3): shared by updateNode and batchUpdateNodes so
+ *  neither path can bypass the lock by omitting the flag. */
+export function lockedPromptChange(
+  before: Record<string, string>,
+  data: Record<string, string> | undefined,
+): boolean {
+  return (
+    before.locked === "1" &&
+    !!data &&
+    ((data.prompt ?? "") !== (before.prompt ?? "") ||
+      (data.negative ?? "") !== (before.negative ?? ""))
+  );
+}
