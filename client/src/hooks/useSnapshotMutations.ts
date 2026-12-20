@@ -47,8 +47,14 @@ export function useSnapshotMutations(props: {
       showError("保存版本失败", () => createSnapshot.mutate(name)),
   });
   const restoreSnapshot = useMutation({
-    mutationFn: (id: number) =>
-      api.restoreSnapshot({ id, expectedRev: boardQuery.data?.rev }),
+    // expectedRev is required server-side (review 132): without a
+    // loaded rev, refresh the board first instead of skipping CAS.
+    mutationFn: async (id: number) => {
+      const rev = boardQuery.data?.rev
+        ?? (await boardQuery.refetch()).data?.rev;
+      if (rev == null) throw new Error("画布还没加载完，等它打开后再恢复版本。");
+      return api.restoreSnapshot({ id, expectedRev: rev });
+    },
     onSuccess: ({ nodeCount, droppedNodes, droppedEdges }) => {
       setSelectedId(null);
       setSelectedEdgeId(null);

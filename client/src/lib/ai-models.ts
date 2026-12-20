@@ -93,3 +93,21 @@ export function rememberAiModelId(id: number | null): void {
     // Non-browser test env.
   }
 }
+
+/** Targeted fallback copy per failure reason (item 121). */
+export function fellBackNotice(
+  reason: string | null | undefined,
+  suffix: string,
+): string {
+  const head =
+    reason === "auth"
+      ? "自有模型拒绝了 Key，已回落内置"
+      : reason === "timeout"
+        ? "自有模型响应超时，已回落内置"
+        : reason === "shape"
+          ? "自有模型返回格式不对，已回落内置"
+          : reason === "config-gone"
+            ? "自有模型配置不存在了，已回落内置"
+            : "自有模型没连上，已回落内置";
+  return `${head}${suffix}`;
+}

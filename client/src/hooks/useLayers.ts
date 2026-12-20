@@ -1,6 +1,8 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { cardLockBatchTarget, type BuiltinLayerState, parseLayerState, type OverlayLayer, parseOverlayLayers, serializeOverlayLayers, MAX_OVERLAY_LAYERS, newOverlayLayer, cardLayersOf, clamp } from "../lib/core";
+import { cardLockBatchTarget } from "../lib/core";
+import { type BuiltinLayerState, parseLayerState, type OverlayLayer, parseOverlayLayers, serializeOverlayLayers, MAX_OVERLAY_LAYERS, newOverlayLayer, cardLayersOf } from "../lib/card-layers";
+import { clamp } from "../lib/primitives";
 import { isPinned, isLayerLocked } from "../lib/node-utils";
 import { type CanvasNode } from "../lib/types";
 import { type UseMutationResult } from "@tanstack/react-query";

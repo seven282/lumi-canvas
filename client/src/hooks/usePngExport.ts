@@ -2,7 +2,9 @@
 // verbatim out of PngExportDialog.tsx so every source file stays
 // under the 700-line cap; the component keeps only the dialog JSX.
 import { api } from "../api";
-import { CUTOUT_DEFAULTS, type CutoutResult, cardLayerOf, sanitizeFileBase } from "../lib/core";
+import { CUTOUT_DEFAULTS, type CutoutResult } from "../lib/cutout";
+import { cardLayerOf } from "../lib/card-layers";
+import { sanitizeFileBase } from "../lib/primitives";
 import { canvasToUpload, computeCutout, cropCanvas, cutoutBBox, cutoutToCanvas, loadImageElement, resizeCanvasToLongEdge, writeCutoutPixels } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { drawOverlaysOnCanvas } from "../lib/overlay-canvas";

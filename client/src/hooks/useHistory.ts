@@ -24,6 +24,42 @@ export function pushHistoryStep<T>(
   return [...stack.slice(-(cap - 1)), state];
 }
 
+/** Rough retained size of one snapshot in chars (review 167):
+ *  card data values dominate; shared card objects between steps
+ *  make this an over-estimate, which is the safe direction. */
+export function snapshotBytes(state: BoardStateSnapshot): number {
+  let total = state.edges.length * 48;
+  for (const n of state.nodes) {
+    total += 160 + n.title.length;
+    for (const v of Object.values(n.data)) total += v.length + 24;
+  }
+  return total;
+}
+
+/** Total snapshot chars retained per stack before oldest steps
+ *  are dropped (review 167). ~24M chars worst-case; steps are
+ *  shed, never truncated, so undo stays exact for kept steps. */
+export const HISTORY_BYTE_BUDGET = 24_000_000;
+
+/** Push a snapshot capped by both step count and total bytes:
+ *  a board with huge data fields (UI-design blobs) keeps fewer
+ *  steps instead of pinning every version in memory. At least
+ *  the newest step is always kept. Pure. */
+export function pushHistorySnapshot(
+  stack: readonly BoardStateSnapshot[],
+  state: BoardStateSnapshot,
+  byteBudget: number = HISTORY_BYTE_BUDGET,
+): BoardStateSnapshot[] {
+  const next = pushHistoryStep(stack, state, state.nodes.length);
+  let total = next.reduce((sum, s) => sum + snapshotBytes(s), 0);
+  let drop = 0;
+  while (next.length - drop > 1 && total > byteBudget) {
+    total -= snapshotBytes(next[drop] as BoardStateSnapshot);
+    drop += 1;
+  }
+  return drop > 0 ? next.slice(drop) : next;
+}
+
 export function useHistory(props: {
   activeBoardId: number | null;
   boardQuery: UseQueryResult<BoardData, Error>;
@@ -100,11 +136,7 @@ export function useHistory(props: {
     }
     const now = Date.now();
     if (now >= coalesceUntilRef.current) {
-      pastRef.current = pushHistoryStep(
-        pastRef.current,
-        last.state,
-        last.state.nodes.length,
-      );
+      pastRef.current = pushHistorySnapshot(pastRef.current, last.state);
       futureRef.current = [];
       bumpHistory();
     }
@@ -179,11 +211,7 @@ export function useHistory(props: {
     if (!target || !last || historyBusy) return;
     if (last.boardId !== activeBoardId) return;
     pastRef.current = pastRef.current.slice(0, -1);
-    futureRef.current = pushHistoryStep(
-      futureRef.current,
-      last.state,
-      last.state.nodes.length,
-    );
+    futureRef.current = pushHistorySnapshot(futureRef.current, last.state);
     bumpHistory();
     void applyHistoryState(target, "undo");
   }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);
@@ -194,11 +222,7 @@ export function useHistory(props: {
     if (!target || !last || historyBusy) return;
     if (last.boardId !== activeBoardId) return;
     futureRef.current = futureRef.current.slice(0, -1);
-    pastRef.current = pushHistoryStep(
-      pastRef.current,
-      last.state,
-      last.state.nodes.length,
-    );
+    pastRef.current = pushHistorySnapshot(pastRef.current, last.state);
     bumpHistory();
     void applyHistoryState(target, "redo");
   }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);

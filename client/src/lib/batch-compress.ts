@@ -4,7 +4,8 @@
 // on the canvas are never touched — compression exists only in the
 // exported files (same contract as 批量打水印）.
 import { hasCardImage } from "./card-layers";
-import { makeZipBlobAsync, type ZipPartEntry } from "./core";
+import { makeZipBlobAsync } from "./zip-async";
+import type { ZipPartEntry } from "./zip-async";
 import { loadImageElement } from "./image-tools";
 import {
 canvasToFormatBlob,

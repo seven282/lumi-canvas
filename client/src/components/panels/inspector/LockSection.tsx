@@ -76,7 +76,7 @@ export function LockSection(input: {
                         >
                           <img src={img.thumbUrl ?? img.imageUrl ?? ""} alt="" loading="lazy" decoding="async" className="h-14 w-full bg-[var(--surface-2)] object-cover" />
                           {active && (
-                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--selection)] text-[var(--on-solid)]"><Check size={12} /></span>
+                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--selection)] text-[var(--on-solid)]"><Check size={13} /></span>
                           )}
                           <span className="block truncate px-1 py-1 text-caption font-medium" title={img.title || "未命名"} data-i18n-ignore={img.title ? true : undefined}>{img.title || "未命名"}</span>
                         </TileButton>
@@ -119,7 +119,7 @@ export function LockSection(input: {
                         />
                       ) : (
                         <span className="flex h-14 items-center justify-center text-[var(--dim)]">
-                          <ImagePlus size={16} />
+                          <ImagePlus size={17} />
                         </span>
                       )}
                       <span className="block py-1 text-caption font-medium">

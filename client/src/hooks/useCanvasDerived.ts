@@ -1,7 +1,8 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { perfAssessment, hasCardImage } from "../lib/core";
+import { perfAssessment } from "../lib/reliability";
+import { hasCardImage } from "../lib/card-layers";
 import { KIND_META } from "../lib/kind-meta";
 import { preloadDecoded } from "../lib/image-cache";
 import { edgeDisplayLabel, isHidden } from "../lib/node-utils";

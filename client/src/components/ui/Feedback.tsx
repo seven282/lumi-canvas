@@ -63,7 +63,7 @@ export function SkeletonBlock(props: { label: string; className?: string }) {
       aria-label={props.label}
       className={`skeleton flex items-center justify-center gap-2 text-sm text-[var(--dim)]${props.className ? ` ${props.className}` : ""}`}
     >
-      <Spinner size={16} /> {props.label}
+      <Spinner size={17} /> {props.label}
     </div>
   );
 }

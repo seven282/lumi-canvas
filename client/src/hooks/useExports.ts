@@ -6,7 +6,10 @@ import { animSettingsOf, STICKER_SETTINGS, animPresetOf } from "../lib/animation
 import { type ExportScope } from "../lib/app-shared";
 import { renderCanvasPng } from "../lib/canvas-png";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
-import { sanitizeFileBase, type ZipEntry, type ZipPartEntry, makeZipBlobAsync, clamp, hasCardImage, CUTOUT_DEFAULTS } from "../lib/core";
+import { sanitizeFileBase, clamp } from "../lib/primitives";
+import type { ZipEntry } from "../lib/zip";
+import { makeZipBlobAsync, type ZipPartEntry } from "../lib/zip-async"; import { hasCardImage } from "../lib/card-layers";
+import { CUTOUT_DEFAULTS } from "../lib/cutout";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData, buildPromptsText } from "../lib/export-pack";
 import { imageExt } from "../lib/image-canvas";
 import { loadImageElement, computeCutout, cutoutToCanvas, cutoutBBox, cropCanvas, canvasToPngBlob } from "../lib/image-tools";
@@ -74,9 +77,14 @@ export function useExports(props: ExportsProps) {
     setExportBusy("png");
     showNotice("正在生成画布图片…");
     try {
-      const blob = await renderCanvasPng(baseName, useNodes, useEdges);
+      let downscaledNote = "";
+      const blob = await renderCanvasPng(baseName, useNodes, useEdges, {
+        onDownscaled: (w, h) => {
+          downscaledNote = `（画布太大，图片已缩小到 ${w}×${h}，避免手机内存不足）`;
+        },
+      });
       const result = await saveBlob(blob, filename, target);
-      showNotice(saveNoticeText(result));
+      showNotice(saveNoticeText(result) + downscaledNote);
     } catch (e) {
       showNotice(e instanceof Error ? e.message : "生成图片失败，请再试一次");
     } finally {

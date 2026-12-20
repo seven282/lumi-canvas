@@ -1,7 +1,7 @@
 // Component engineering (v1.3.4): wheel/button zoom split
 // verbatim from hooks/useCanvasPointer.ts — see
 // docs/COMPONENTS.md. Behaviour unchanged.
-import { clamp } from "../lib/core";
+import { clamp } from "../lib/primitives";
 import type { Viewport } from "../lib/types";
 import { useCallback, useEffect, type Dispatch, type RefObject, type SetStateAction } from "react";
 

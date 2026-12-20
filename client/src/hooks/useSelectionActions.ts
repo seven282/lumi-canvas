@@ -1,7 +1,8 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type BoardStateSnapshot, nodeToFull } from "../lib/app-shared";
-import { hasCardImage, withoutCardLock } from "../lib/core";
+import { hasCardImage } from "../lib/card-layers";
+import { withoutCardLock } from "../lib/core";
 import { KIND_META } from "../lib/kind-meta";
 import { isFavorite, isPinned, isHidden } from "../lib/node-utils";
 import { groupPatches, ungroupPatches } from "../lib/canvas-groups";

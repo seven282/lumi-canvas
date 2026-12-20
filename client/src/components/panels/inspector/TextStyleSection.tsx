@@ -90,7 +90,7 @@ export function TextStyleSection(props: {
                     onClick={() => apply({ bold: !style.bold, preset: "" })}
                     variant="toggle" active={style.bold} className="justify-center"
                   >
-                    <Bold size={16} />
+                    <Bold size={17} />
                   </IconButton>
                   {(
                     [
@@ -106,7 +106,7 @@ export function TextStyleSection(props: {
                       onClick={() => apply({ align, preset: "" })}
                       variant="toggle" active={style.align === align} className="justify-center"
                     >
-                      <Icon size={16} />
+                      <Icon size={17} />
                     </IconButton>
                   ))}
                   <ToggleChip

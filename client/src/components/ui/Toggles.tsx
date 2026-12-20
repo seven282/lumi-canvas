@@ -79,7 +79,7 @@ export function Checkbox(props: {
             : "border-[var(--edge)] bg-[var(--surface)] text-transparent"
         }`}
       >
-        <Check size={14} strokeWidth={3.5} />
+        <Check size={15} strokeWidth={3.5} />
       </span>
       {props.children}
     </label>

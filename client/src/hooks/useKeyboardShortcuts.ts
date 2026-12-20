@@ -9,7 +9,12 @@ import { type UseMutationResult } from "@tanstack/react-query";
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../lib/types";
 import { isMinimapToggleKey, shortcutActionOf } from "../lib/shortcuts";
-import { shouldYieldNativeKey, type KeyTargetInfo } from "../lib/keyboard-yield";
+import {
+  nextFocusZone,
+  shouldYieldNativeKey,
+  type FocusZone,
+  type KeyTargetInfo,
+} from "../lib/keyboard-yield";
 import { readShortcuts } from "../lib/prefs";
 
 export function useKeyboardShortcuts(props: {
@@ -182,6 +187,41 @@ export function useKeyboardShortcuts(props: {
       if (e.key === "?" && !typing && !keyInfo.inDialog && !keyInfo.inMenu) {
         e.preventDefault();
         setShowShortcuts((v) => !v);
+        return;
+      }
+      // F6 / Shift+F6 (review 147): rotate focus top bar -> left
+      // rail -> canvas, so chrome is keyboard-reachable even
+      // though Tab from the canvas cycles cards. Once focus is on
+      // a chrome button, Tab walks it natively (yield rule).
+      if (e.key === "F6" && !typing && !keyInfo.inDialog && !keyInfo.inMenu) {
+        e.preventDefault();
+        const zoneEls: Partial<Record<FocusZone, HTMLElement | null>> = {
+          topbar: document.querySelector<HTMLElement>("header.chrome-top"),
+          rail: document.querySelector<HTMLElement>('nav[aria-label="添加卡片"]'),
+          canvas: document.querySelector<HTMLElement>('[role="application"]'),
+        };
+        const available = (Object.keys(zoneEls) as FocusZone[]).filter(
+          (z) => zoneEls[z] != null,
+        );
+        const current: FocusZone | null = target?.closest?.("header.chrome-top")
+          ? "topbar"
+          : target?.closest?.('nav[aria-label="添加卡片"]')
+            ? "rail"
+            : target?.closest?.('[role="application"]')
+              ? "canvas"
+              : null;
+        const zone = nextFocusZone(available, current, e.shiftKey);
+        const root = zone ? zoneEls[zone] : null;
+        if (root && zone === "canvas") {
+          root.tabIndex = -1;
+          root.focus({ preventScroll: true });
+        } else if (root) {
+          root
+            .querySelector<HTMLElement>(
+              'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+            )
+            ?.focus({ preventScroll: true });
+        }
         return;
       }
       if (e.key === "Tab" && !typing && !yieldNative && previewId == null && nodes.length > 0) {

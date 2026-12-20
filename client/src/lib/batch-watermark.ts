@@ -3,7 +3,8 @@
 // packed as one ZIP. Originals on the canvas are never touched —
 // the mark exists only in the exported files.
 import { hasCardImage } from "./card-layers";
-import { makeZipBlobAsync, type ZipPartEntry } from "./core";
+import { makeZipBlobAsync } from "./zip-async";
+import type { ZipPartEntry } from "./zip-async";
 import { canvasToPngBlob, loadImageElement } from "./image-tools";
 import { sanitizeFileBase } from "./primitives";
 import {

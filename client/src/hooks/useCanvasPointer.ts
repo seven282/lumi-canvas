@@ -1,6 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { clamp } from "../lib/core";
+import { clamp } from "../lib/primitives";
 import { snapDelta } from "../lib/canvas-snap";
 import { useCanvasZoom } from "./useCanvasZoom";
 import {

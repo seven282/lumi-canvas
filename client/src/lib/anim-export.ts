@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type AnimSettings, animFramePlan, animPresetOf, animProgressAt, animTransform, createGifEncoder, exportDurationSec, extractWebpFramePayload, muxAnimatedWebp } from "./animation";
 import { createGifWorkerEncoder } from "./gif-worker";
-import { clamp, sanitizeFileBase } from "./core";
+import { clamp, sanitizeFileBase } from "./primitives";
 import { loadImageElement } from "./image-tools";
 import { type Kind } from "./types";
 

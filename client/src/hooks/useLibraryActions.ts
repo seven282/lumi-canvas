@@ -2,7 +2,9 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
 import { type ExportScope, type GenJob, type BatchGenState } from "../lib/app-shared";
-import { ANGLE_DEFS, clamp, sanitizeFileBase, type AlignMode, planAlign } from "../lib/core";
+import { ANGLE_DEFS } from "../lib/core";
+import { clamp, sanitizeFileBase } from "../lib/primitives";
+import { type AlignMode, planAlign } from "../lib/layout-smart";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { sortedShots, nodeW, SLOT_DEFS, frameMembers, isLayerLocked } from "../lib/node-utils";

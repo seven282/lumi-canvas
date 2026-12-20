@@ -2,7 +2,8 @@
 // useExports.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { copyText, type ExportScope } from "../lib/app-shared";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
-import { stripLeadingTitle, parseDurationSeconds } from "../lib/core";
+import { stripLeadingTitle } from "../lib/core";
+import { parseDurationSeconds } from "../lib/primitives";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData } from "../lib/export-pack";
 import { KIND_META } from "../lib/kind-meta";
 import { linkedOfKind, audioLabel, frameMembers, summaryLines, sortedShots } from "../lib/node-utils";

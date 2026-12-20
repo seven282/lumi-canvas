@@ -1,6 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { hasCardImage } from "../../../lib/core";
+import { hasCardImage } from "../../../lib/card-layers";
 import { imageConsistencyChecks, qcSummary, frameLinkHint } from "../../../lib/video";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";

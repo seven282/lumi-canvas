@@ -26,7 +26,7 @@ export function InspectorSection(props: {
       >
         <span className="shrink-0 text-label font-semibold">{props.title}</span>
         {props.hint && (
-          <span className="min-w-0 flex-1 truncate text-right text-caption text-[var(--dim)]">
+          <span className="min-w-0 flex-1 truncate text-right text-caption text-[var(--dim)]" title={props.hint}>
             {props.hint}
           </span>
         )}

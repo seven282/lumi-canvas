@@ -105,7 +105,7 @@ export function DialogShell(props: {
   return (
     <div
       ref={shellRef}
-      className={`${props.leaving ? "backdrop-out leaving" : "backdrop-in"} absolute inset-0 z-dialog flex items-end justify-center bg-[var(--overlay)] backdrop-blur-sm sm:items-center sm:p-6`}
+      className={`${props.leaving ? "backdrop-out leaving" : "backdrop-in"} dialog-backdrop absolute inset-0 z-dialog flex items-end justify-center bg-[var(--overlay)] backdrop-blur-sm sm:items-center sm:p-6`}
       onClick={props.onClose}
     >
       {props.children}
@@ -160,7 +160,12 @@ export function DialogPanel(props: {
           ? "overflow-hidden r-xl"
           : "r-t-xl sm:r-xl"
       } ${pad}`}
-      style={props.maxHeight ? { maxHeight: props.maxHeight } : undefined}
+      style={{
+        // Scroll panels cap at 92% by default (item 111):
+        // overflow-y-auto without a height never engages, and
+        // long dialogs ran off small screens.
+        maxHeight: props.maxHeight ?? (props.scroll ? "92%" : undefined),
+      }}
       onClick={(e) => e.stopPropagation()}
     >
       {props.children}
@@ -211,7 +216,7 @@ export function DialogHeader(props: {
         variant="plain"
         className="shrink-0"
       >
-        <X size={18} />
+        <X size={17} />
       </IconButton>
     </div>
   );

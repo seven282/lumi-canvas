@@ -128,8 +128,8 @@ export function IconButton({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      style={width ? { width, ...style } : style}
-      className={`${base} ui-icon-size-${size}${
+      style={{ "--ib-size": `${size}px`, ...(size === 16 ? { minHeight: 0 } : {}), ...(width ? { width } : {}), ...style } as React.CSSProperties}
+      className={`${base}${
         shape !== "round" ? ` ui-icon-${shape}` : ""
       }${size < 36 || variant === "toolbar" ? " ui-icon-dense" : ""}${
         active ? " ui-icon-active" : ""
@@ -137,7 +137,7 @@ export function IconButton({
       {...rest}
     >
       {loading ? (
-        <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+        <Loader2 size={17} className="animate-spin" aria-hidden="true" />
       ) : (
         children
       )}
@@ -188,7 +188,7 @@ export type ToggleChipSize = "xs" | "sm" | "md" | "lg";
  *  `inactive` picks the resting surface: surface-2 (default),
  *  surface (on surface-2 panels), transparent (segmented track)
  *  or overlay (dark chrome). Layout (flex-1 / shrink-0 /
- *  truncate) stays with the caller. */
+ *  text truncation) stays with the caller. */
 export function ToggleChip({
   active = false,
   tone = "accent",

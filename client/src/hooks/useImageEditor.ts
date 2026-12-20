@@ -3,7 +3,8 @@
 // Behaviour unchanged; the component keeps only the dialog JSX.
 import { api } from "../api";
 import { upscaleCanvas } from "../lib/anim-export";
-import { MAX_OVERLAY_LAYERS, type OverlayLayer, cardLayersOf, clamp, parseOverlayLayers, serializeOverlayLayers, overlayDefaults } from "../lib/core";
+import { MAX_OVERLAY_LAYERS, type OverlayLayer, cardLayersOf, parseOverlayLayers, serializeOverlayLayers, overlayDefaults } from "../lib/card-layers";
+import { clamp } from "../lib/primitives";
 import { type Annotation, type ImageTextLayer, blobToBase64, canvasToUpload, loadImageElement, parseAnnotations, referencePayloadFor } from "../lib/image-tools";
 
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";

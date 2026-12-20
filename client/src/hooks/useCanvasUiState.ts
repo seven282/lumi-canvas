@@ -3,7 +3,7 @@
 import { type CardSearchNav } from "../components/panels/AssetPanels";
 import { type ToastNotice } from "../components/ui";
 import { type ContextMenuState, type BoardStateSnapshot, type BatchGenState } from "../lib/app-shared";
-import { clamp } from "../lib/core";
+import { clamp } from "../lib/primitives";
 import { prefersReducedMotion } from "../lib/motion";
 import { noticeKindOf, noticeStayMs } from "../lib/polish";
 import { readCanvasBg, writeCanvasBg, readGridDensity, readLockedGuides, readSavedBoardId, readSavedInspectorWidth, INSPECTOR_MIN_W, INSPECTOR_MAX_W, writeGridDensity, writeLockedGuides, writeSavedInspectorWidth, readTheme, writeTheme, readMinimap, writeMinimap, readSmoothMode, writeSmoothMode, readAutoBackup, writeAutoBackup, type AutoBackupPrefs } from "../lib/prefs";

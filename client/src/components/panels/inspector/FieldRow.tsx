@@ -35,7 +35,7 @@ export function FieldRow(props: {
               )
             }
           >
-            <Copy size={12} /> 复制
+            <Copy size={13} /> 复制
           </Button>
         )}
       </div>

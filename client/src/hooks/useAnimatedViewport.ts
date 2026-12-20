@@ -1,6 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { clamp } from "../lib/core";
+import { clamp } from "../lib/primitives";
 import { prefersReducedMotion, easeStandard } from "../lib/motion";
 import { type Viewport } from "../lib/types";
 import { useRef, useCallback, useEffect, type Dispatch, type SetStateAction } from "react";

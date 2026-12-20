@@ -1,7 +1,10 @@
 // Component engineering (v1.3.3): duplicates + focus split verbatim from
 // useBoardActions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { clamp, hasCardImage, mergeDuplicateData, nextSearchHitId } from "../lib/core";
+import { clamp } from "../lib/primitives";
+import { hasCardImage } from "../lib/card-layers";
+import { mergeDuplicateData } from "../lib/reliability";
+import { nextSearchHitId } from "../lib/core";
 import { imageAverageHash, hashDistance } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { isHidden } from "../lib/node-utils";

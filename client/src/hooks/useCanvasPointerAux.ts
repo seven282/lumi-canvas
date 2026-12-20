@@ -4,7 +4,7 @@
 // main hook's drag ref; behaviour unchanged.
 import type { MenuKey } from "./useCanvasUiState";
 import { type ContextMenuState } from "../lib/app-shared";
-import { edgeScrollSpeed, smoothVelocity } from "../lib/core";
+import { edgeScrollSpeed, smoothVelocity } from "../lib/layout-smart";
 import { type CanvasNode, type SnapGuides, type Viewport } from "../lib/types";
 import { type LockedGuide } from "../lib/canvas-groups";
 import { type UseMutationResult } from "@tanstack/react-query";

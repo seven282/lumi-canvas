@@ -3,10 +3,18 @@
 import { api } from "../api";
 import { type OfflineQueueEntry, parseOfflineQueue } from "../lib/core";
 import { writeSavedBoardId } from "../lib/prefs";
-import { type Board, type BoardData, type CanvasEdge, type CanvasNode } from "../lib/types";
+import {
+  parseOfflineCache,
+  shouldLoadOfflineCache,
+  type OfflineCache,
+} from "../lib/offline-cache";
+import { type Board, type CanvasEdge, type CanvasNode } from "../lib/types";
 import { usePresence } from "./usePresence";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useCallback, useMemo, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
+
+/** Background sync-status poll interval (review 168). */
+export const SYNC_POLL_MS = 60_000;
 
 export function useWorkspaceData(props: {
   boardId: number | null;
@@ -94,35 +102,38 @@ export function useWorkspaceData(props: {
   });
   // Offline cache: the last successfully loaded workspace + board are
   // kept in localStorage, so a network drop still shows the canvas
-  // (read-only) instead of an error screen.
-  const [offlineCache] = useState<{
-    boards: Board[];
-    boardId: number;
-    boardData: BoardData;
-    savedAt: number;
-  } | null>(() => {
-    try {
-      const raw = window.localStorage.getItem("canvas-offline-cache");
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as {
-        boards?: Board[];
-        boardId?: number;
-        boardData?: BoardData;
-        savedAt?: number;
-      };
-      if (!parsed.boards || !parsed.boardData || parsed.boardId == null) {
-        return null;
-      }
-      return {
-        boards: parsed.boards,
-        boardId: parsed.boardId,
-        boardData: parsed.boardData,
-        savedAt: parsed.savedAt ?? 0,
-      };
-    } catch {
-      return null;
-    }
+  // (read-only) instead of an error screen. Review 153: parsing is
+  // lazy — a normal online open never reads/parses the up-to-2.5MB
+  // payload, and the parsed copy is released once live data lands
+  // (only its savedAt metadata is kept), so it does not sit in
+  // memory next to the live board for the whole session.
+  const [offlineCache, setOfflineCache] = useState<OfflineCache | null>(null);
+  const [offlineCacheSavedAt, setOfflineCacheSavedAt] = useState(0);
+  const cacheLoadTriedRef = useRef(false);
+  const needOfflineCache = shouldLoadOfflineCache({
+    isOnline,
+    workspaceError: workspace.isError,
+    boardError: false,
   });
+  useEffect(() => {
+    if (!needOfflineCache) {
+      cacheLoadTriedRef.current = false;
+      return;
+    }
+    if (offlineCache != null || cacheLoadTriedRef.current) return;
+    cacheLoadTriedRef.current = true;
+    try {
+      const parsed = parseOfflineCache(
+        window.localStorage.getItem("canvas-offline-cache"),
+      );
+      if (parsed) {
+        setOfflineCache(parsed);
+        setOfflineCacheSavedAt(parsed.savedAt);
+      }
+    } catch {
+      /* storage unavailable: no cache, error screen as before */
+    }
+  }, [needOfflineCache, offlineCache]);
   const cacheUsable =
     offlineCache != null && (workspace.isError || !isOnline);
   const boards: Board[] =
@@ -144,6 +155,35 @@ export function useWorkspaceData(props: {
     enabled: activeBoardId != null,
     retry: 1,
   });
+  // Board request failed while the workspace loaded: pull the
+  // cache in now (the workspace-error/offline path above already
+  // covers the other cases).
+  useEffect(() => {
+    if (!boardQuery.isError || offlineCache != null) return;
+    if (cacheLoadTriedRef.current) return;
+    cacheLoadTriedRef.current = true;
+    try {
+      const parsed = parseOfflineCache(
+        window.localStorage.getItem("canvas-offline-cache"),
+      );
+      if (parsed) {
+        setOfflineCache(parsed);
+        setOfflineCacheSavedAt(parsed.savedAt);
+      }
+    } catch {
+      /* storage unavailable */
+    }
+  }, [boardQuery.isError, offlineCache]);
+  // Live data landed: release the parsed cache copy (review 153);
+  // the persisted payload stays for the next offline open and is
+  // refreshed by the write effect below.
+  useEffect(() => {
+    if (isOnline && workspace.data && boardQuery.data && offlineCache != null) {
+      setOfflineCacheSavedAt(offlineCache.savedAt);
+      setOfflineCache(null);
+      cacheLoadTriedRef.current = false;
+    }
+  }, [isOnline, workspace.data, boardQuery.data, offlineCache]);
   // Board open timing (real measured ms, shown in 运行状态）.
   useEffect(() => {
     if (boardOpenStartRef.current.boardId !== activeBoardId) {
@@ -177,10 +217,21 @@ export function useWorkspaceData(props: {
     queryKey: ["sync", activeBoardId],
     queryFn: () => api.getSyncStatus({ boardId: activeBoardId ?? 0 }),
     enabled: activeBoardId != null && isOnline,
-    refetchInterval: 20000,
+    refetchInterval: SYNC_POLL_MS,
     retry: 0,
   });
   const [syncDismissedAt, setSyncDismissedAt] = useState("");
+  // Review 168: 60s background poll (was 20s), plus one prompt
+  // check right after our own edits settle so a conflict banner
+  // still appears quickly without constant polling.
+  const prevMutatingRef = useRef(mutating);
+  useEffect(() => {
+    const was = prevMutatingRef.current;
+    prevMutatingRef.current = mutating;
+    if (was === 0 || mutating !== 0 || !isOnline || activeBoardId == null) return;
+    const t = window.setTimeout(() => void syncQuery.refetch(), 600);
+    return () => window.clearTimeout(t);
+  }, [mutating, isOnline, activeBoardId]);
   const localNewestMs = useMemo(
     () =>
       (boardQuery.data?.nodes ?? []).reduce(
@@ -418,5 +469,5 @@ export function useWorkspaceData(props: {
     });
   }, [serverNodes]);
 
-  return { offlineQueue, offlineQueueRef, persistQueue, boards, activeBoard, activeBoardId, boardQuery, syncQuery, setSyncDismissedAt, syncConflict, usingCache, opening, openError, readOnly, slowOpen, retryOpen, serverNodes, edges, nodes, nodeById, selected, boardsPresence, exportPresence, topMorePresence, moreToolsPresence, bookmarksPresence, assetsPresence, helpPresence, inspectorPresence, generatePresence, aiPresence, bannerPresence, inspectorNode, bannerNode };
+  return { offlineCacheSavedAt, offlineQueue, offlineQueueRef, persistQueue, boards, activeBoard, activeBoardId, boardQuery, syncQuery, setSyncDismissedAt, syncConflict, usingCache, opening, openError, readOnly, slowOpen, retryOpen, serverNodes, edges, nodes, nodeById, selected, boardsPresence, exportPresence, topMorePresence, moreToolsPresence, bookmarksPresence, assetsPresence, helpPresence, inspectorPresence, generatePresence, aiPresence, bannerPresence, inspectorNode, bannerNode };
 }

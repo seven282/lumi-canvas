@@ -1,8 +1,9 @@
 // Component engineering (v1.3.3): board mutations split verbatim from
 // useBoardActions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { patchBoardData, removeBoardEdges, removeBoardNodes, upsertBoardEdges, upsertBoardNodes } from "../lib/board-patch";
-import type { BoardData, CanvasNode } from "../lib/types";
+import { patchBoardData, patchWorkspaceBoard, removeBoardEdges, removeBoardNodes, upsertBoardEdges, upsertBoardNodes } from "../lib/board-patch";
+import type { Board, BoardData, CanvasNode } from "../lib/types";
+import { findFreeSpotNear } from "../lib/layout-smart";
 import { useMutation } from "@tanstack/react-query";
 import { useSnapshotMutations } from "./useSnapshotMutations";
 import { useCallback } from "react";
@@ -16,17 +17,32 @@ export function useBoardMutations(props: BoardActionsProps) {
     animateViewport, canvasRef, viewport,
   } = props;
   // Local cache patch (item 13, lib/board-patch): patch cached
-  // board + invalidate only workspace counts.
+  // board + locally patch workspace counts (review 151 — no
+  // getWorkspace refetch per edit; structural changes still go
+  // through invalidateBoard).
+  const patchWorkspaceCounts = (board: BoardData) => {
+    if (activeBoardId == null) return;
+    let done = false;
+    queryClient.setQueryData<{ boards: Board[]; total: number }>(
+      ["workspace"],
+      (old) => {
+        const next = patchWorkspaceBoard(old, activeBoardId, board.nodes.length, board.rev);
+        if (next) done = true;
+        return next ?? old;
+      },
+    );
+    if (!done) void queryClient.invalidateQueries({ queryKey: ["workspace"] });
+  };
   const patchBoardNodes = (patches: Map<number, Partial<CanvasNode>>): boolean => {
     if (activeBoardId == null) return false;
-    let patched = false;
+    let patched: BoardData | null = null;
     queryClient.setQueryData<BoardData>(["board", activeBoardId], (old) => {
       const next = patchBoardData(old, patches);
-      if (next) patched = true;
+      if (next) patched = next;
       return next ?? old;
     });
-    if (patched) void queryClient.invalidateQueries({ queryKey: ["workspace"] });
-    return patched;
+    if (patched) patchWorkspaceCounts(patched);
+    return patched != null;
   };
   // Local patch instead of whole-board refetch (item 48);
   // falls back to invalidateBoard with no cached board.
@@ -36,14 +52,14 @@ export function useBoardMutations(props: BoardActionsProps) {
     revDelta = 0,
   ): boolean => {
     if (activeBoardId == null) return false;
-    let patched = false;
+    let patched: BoardData | null = null;
     queryClient.setQueryData<BoardData>(["board", activeBoardId], (old) => {
       const next = fn(old);
-      if (next) patched = true;
-      return next ? { ...next, rev: next.rev + revDelta } : old;
+      if (next) patched = { ...next, rev: next.rev + revDelta };
+      return patched ?? old;
     });
-    if (patched) void queryClient.invalidateQueries({ queryKey: ["workspace"] });
-    return patched;
+    if (patched) patchWorkspaceCounts(patched);
+    return patched != null;
   };
   const { snapshotsQuery, createSnapshot, restoreSnapshot, deleteSnapshot } =
     useSnapshotMutations({
@@ -346,45 +362,11 @@ export function useBoardMutations(props: BoardActionsProps) {
     };
   }, [viewport]);
 
-  // New cards used to land within 30px of each other at the viewport
-  // centre, so a few taps on the dock buried every card under the next.
-  // Find the nearest spot to the centre that overlaps nothing.
+  // New cards used to land on top of each other at the centre;
+  // findFreeSpotNear (lib/layout-smart) spirals to a clear spot.
   const findFreeSpot = useCallback(
-    (w: number, h: number, center: { x: number; y: number }) => {
-      const gap = 28;
-      const overlaps = (x: number, y: number) =>
-        nodes.some(
-          (n) =>
-            n.kind !== "frame" &&
-            x < n.x + n.w + gap &&
-            x + w + gap > n.x &&
-            y < n.y + n.h + gap &&
-            y + h + gap > n.y,
-        );
-      const baseX = center.x - w / 2;
-      const baseY = center.y - h / 2;
-      if (!overlaps(baseX, baseY)) return { x: baseX, y: baseY };
-      const step = 64;
-      for (let ring = 1; ring <= 28; ring++) {
-        const offsets: { dx: number; dy: number }[] = [];
-        for (let i = -ring; i <= ring; i++) {
-          for (let j = -ring; j <= ring; j++) {
-            if (Math.max(Math.abs(i), Math.abs(j)) === ring) {
-              offsets.push({ dx: i * step, dy: j * step });
-            }
-          }
-        }
-        offsets.sort(
-          (a, b) => a.dx * a.dx + a.dy * a.dy - (b.dx * b.dx + b.dy * b.dy),
-        );
-        for (const o of offsets) {
-          if (!overlaps(baseX + o.dx, baseY + o.dy)) {
-            return { x: baseX + o.dx, y: baseY + o.dy };
-          }
-        }
-      }
-      return { x: baseX, y: baseY };
-    },
+    (w: number, h: number, center: { x: number; y: number }) =>
+      findFreeSpotNear(nodes, w, h, center),
     [nodes],
   );
 

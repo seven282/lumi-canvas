@@ -3,7 +3,7 @@
 // top of the one queue engine — no second generation channel.
 import { GENERATABLE_KINDS, type BatchGenState, type GenJob } from "../lib/app-shared";
 import { prioritizeGenerationTargets } from "../lib/generation-queue";
-import { hasCardImage } from "../lib/core";
+import { hasCardImage } from "../lib/card-layers";
 import { outpaintJobs, outpaintPresetOf } from "../lib/outpaint";
 import { promptAbJobs } from "../lib/prompt-ab";
 import { styleUnifyJobs, styleUnifyPresetOf } from "../lib/style-unify";

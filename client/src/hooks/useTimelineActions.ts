@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { type ShapeStyle, shapeStyleOf, shapeStyleData } from "../lib/core";
+import { type ShapeStyle, shapeStyleOf, shapeStyleData } from "../lib/card-layers";
 import { KIND_META } from "../lib/kind-meta";
 import { sortedShots } from "../lib/node-utils";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";

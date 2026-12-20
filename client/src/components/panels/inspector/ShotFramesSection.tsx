@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { copyText } from "../../../lib/app-shared";
-import { hasCardImage } from "../../../lib/core";
+import { hasCardImage } from "../../../lib/card-layers";
 import { audioDurationOf, formatDuration } from "../../../lib/node-utils";
 import { shotVideoPrompt, frameTitlesOf } from "../../../lib/prompt-pack";
 import { videoModelOf, formatModelPrompt, shotPartsOf } from "../../../lib/video";
@@ -106,7 +106,7 @@ export function ShotFramesSection(input: {
                             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--surface)] text-[var(--dim)]"><Fingerprint size={13} /></span>
                           )}
                           {c.title || "未命名"}
-                          {active && <Check size={12} />}
+                          {active && <Check size={13} />}
                         </ToggleChip>
                       );
                     })}
@@ -134,7 +134,7 @@ export function ShotFramesSection(input: {
                           <AudioLines size={13} />
                           {a.title || "音频"}
                           {audioDurationOf(a) > 0 && <span className="tabular-nums opacity-75">{formatDuration(audioDurationOf(a))}</span>}
-                          {active && <Check size={12} />}
+                          {active && <Check size={13} />}
                         </ToggleChip>
                       );
                     })}

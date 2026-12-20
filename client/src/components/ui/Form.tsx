@@ -6,12 +6,13 @@ import { ToggleChip } from "./Button";
 
 /** Labelled form field: caption above the control, optional hint. */
 export function Field(props: {
-  label: string;
+  label: ReactNode;
   hint?: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-[var(--dim)]">
+    <label className={`flex min-w-0 flex-col gap-1 text-label font-medium text-[var(--dim)]${props.className ? ` ${props.className}` : ""}`}>
       {props.label}
       {props.children}
       {props.hint && (

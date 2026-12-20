@@ -2,7 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { ANIMATABLE_KINDS } from "../../../lib/anim-export";
 import { animLabel, animSettingsOf } from "../../../lib/animation";
-import { hasCardImage } from "../../../lib/core";
+import { hasCardImage } from "../../../lib/card-layers";
 import { ImageAnimSection } from "../AnimSections";
 import { type InspectorProps } from "../Inspector";
 import { type Dispatch, type SetStateAction } from "react";
