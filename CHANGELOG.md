@@ -4,6 +4,27 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.36] - 2026-12-20
+
+### 双许可开源（AGPL-3.0 + 商用授权）
+- 许可：新增 `LICENSE`（AGPL-3.0 全文，含第 11 条专利
+  授权与第 13 条网络服务源码义务）与
+  `LICENSE-COMMERCIAL.md`（闭源分发、嵌入专有产品或
+  SaaS 不公开对应源码时，须先取得版权持有人 Junyu Ning
+  的单独书面商用授权；专利/商标以签署协议为准）。
+  README 增许可证一节与许可徽章，`package.json` 标注
+  `AGPL-3.0-only OR LicenseRef-Commercial`，帮助弹窗
+  关于区显示版权与双许可一行。
+- 贡献：`CONTRIBUTING.md` 增「贡献者授权」——贡献者保留
+  版权并授予版权持有人按 AGPL-3.0 与商用条款再授权的
+  权利，这是双许可成立的前提；不能授予者先开 Issue。
+- 说明：AGPL-3.0 本身允许商用（遵守源码公开等条件）；
+  商用授权卖的是「不遵守 AGPL 也能闭源/SaaS」的权利。
+  仓库改公开与同步不在本版源码内完成，需在 GitHub 操作。
+- 测试：新增 license 守卫测试（LICENSE 全文关键条款、
+  商用授权文件、README/CONTRIBUTING/package.json 标注
+  一致），防止许可文件被误删或改口径。
+
 ## [1.6.35] - 2026-12-20
 
 ### 代码审查第三轮 27 项修复（顶栏分流 + 数据诚实）

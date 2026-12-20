@@ -163,6 +163,9 @@ export const HelpDialog = memo(function HelpDialog(props: {
               <p className="mt-4 text-center text-xs text-[var(--dim)]">
                 无限画布工作台 v{APP_VERSION} · 本版：{APP_RELEASE_NOTE}
               </p>
+              <p className="mt-1 text-center text-xs text-[var(--dim)]">
+                © 2026 Junyu Ning · 双许可：AGPL-3.0 + 商用授权（闭源/SaaS 商用须单独授权）
+              </p>
             </DialogPanel>
           </DialogShell>
         )}

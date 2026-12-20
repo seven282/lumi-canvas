@@ -318,3 +318,23 @@
   single-source, Lucide-only, style layer order, App.tsx ratchet).
   No schema/package/server changes. package.json version restored
   again; four version sources aligned at 0.8.0.
+
+## Dual license AGPL-3.0 + commercial (2026-12-20 edit)
+- User request: `用 AGPL-3.0 + 商用授权` (after rejecting Apache-2.0
+  because it auto-grants commercial use without their approval).
+- `LICENSE` is the verbatim GNU AGPL v3.0 text. Canonical source:
+  https://www.gnu.org/licenses/agpl-3.0.txt (returned 403 to curl
+  from this VM, so the identical text was fetched from the
+  choosealicense mirror found via search:
+  https://git.lmao.ch/octocat/choosealicense.com/raw/commit/db18b5dfe6a8d788f6df2ab60cf95091e5f73e1d/_licenses/agpl-3.0.txt
+  — frontmatter stripped, sections 0-17 verified present).
+- SPDX identifier confirmed via search: `AGPL-3.0-only`
+  (https://spdx.org/licenses/AGPL-3.0-only.html as cited at
+  https://licenses.nuget.org/AGPL-3.0-only).
+- `LICENSE-COMMERCIAL.md`, README license section, CONTRIBUTING
+  contributor relicensing grant, package.json license field and
+  the in-app about line are original text written for this edit;
+  no price, email or contract terms were invented (contact is the
+  user's known GitHub account seven282). Repo visibility change
+  (private -> public) and repo sync are outside the artifact
+  source and remain for the user/main agent on GitHub.

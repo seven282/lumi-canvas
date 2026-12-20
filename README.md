@@ -4,10 +4,12 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.6.35-blue)
+![版本](https://img.shields.io/badge/version-1.6.36-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
+![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
-> 私有个人项目。当前版本见 `VERSION`（与本页徽章、
+> 双许可开源项目：AGPL-3.0 + 商用授权（见下「许可证」）。
+> 当前版本见 `VERSION`（与本页徽章、
 > `package.json`、画布内 `APP_VERSION`、`CHANGELOG.md` 由
 > `scripts/check-version.mjs` 强制一致）；变更记录见
 > [`CHANGELOG.md`](CHANGELOG.md)。
@@ -174,3 +176,22 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 | [`TEST-REPORT.md`](TEST-REPORT.md) | 质量审计与测试报告 |
 
 Issue/PR 模板在 `.github/` 下。
+
+## 许可证
+
+Copyright (C) 2026 Junyu Ning (GitHub: seven282)
+
+本项目采用**双许可**，任选其一：
+
+- **AGPL-3.0-only**（[`LICENSE`](LICENSE)）：可自由使用、
+  修改、分发，包括商用；但分发修改版须以 AGPL-3.0 提供
+  完整对应源码，修改版通过网络提供服务时须按第 13 条向
+  用户提供对应源码。第 11 条含贡献者专利授权，提起专利
+  诉讼者授权终止。
+- **商用授权**（[`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md)）：
+  想闭源分发、嵌入专有产品，或以 SaaS 形式提供服务而不
+  公开对应源码，须先向版权持有人取得单独书面商用授权；
+  专利与商标条款以签署协议为准，两种许可均不授予商标权。
+
+贡献代码即表示同意贡献可按上述双许可再授权，细则见
+[`CONTRIBUTING.md`](CONTRIBUTING.md) 的「贡献者授权」。
