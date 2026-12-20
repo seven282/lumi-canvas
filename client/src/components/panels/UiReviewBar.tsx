@@ -1,6 +1,7 @@
 // Design review bar （设计评审模式， v1.3.2): shown at the editor's
 // bottom in review mode (editing panels hidden) — score, verdict,
 // findings walk (tap to locate the element), and 评审报告 export.
+import { localeTag } from "../../lib/i18n";
 import { useState } from "react";
 import { ClipboardCheck, Download } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
@@ -48,11 +49,11 @@ export function UiReviewBar(props: {
               buildReviewReport(
                 props.design,
                 props.title,
-                new Date().toLocaleDateString("zh-CN"),
+                new Date().toLocaleDateString(localeTag()),
               ),
               "text/markdown",
             );
-            props.showNotice("评审报告已导出，可发给开发或队友对照改");
+            props.showNotice("评审报告已导出");
           }}
         >
           <Download size={12} /> 评审报告

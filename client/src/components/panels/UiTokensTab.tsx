@@ -79,7 +79,7 @@ export function UiTokensTab(props: {
               setDesign({ ...design, theme: { ...design.theme, [key]: raw.toLowerCase() } });
             } else {
               e.target.value = design.theme[key] as string;
-              showNotice("色值要写成 #rrggbb，如 #007aff");
+              showNotice("色值写 #rrggbb");
             }
           }} />
       </div>
@@ -137,7 +137,7 @@ export function UiTokensTab(props: {
       const css = exportTokens(design);
       if (navigator.clipboard?.writeText) {
         void navigator.clipboard.writeText(css)
-          .then(() => showNotice("令牌 CSS 已复制，粘到项目全局样式即可"))
+          .then(() => showNotice("令牌 CSS 已复制"))
           .catch(() => downloadText("tokens.css", css, "text/css"));
       } else {
         downloadText("tokens.css", css, "text/css");

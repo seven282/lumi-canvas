@@ -268,7 +268,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                   ))}
                 </div>
                 <Button variant="ghost" size="sm" className="mt-1.5 w-full"  aria-label="生成默认按下禁用三状态变体行"
-                  onClick={() => { commit(addStateVariants(designRef.current, selected.id)); props.showNotice("已生成默认 / 按下 / 禁用三状态变体行"); }}>
+                  onClick={() => { commit(addStateVariants(designRef.current, selected.id)); props.showNotice("已生成三状态变体"); }}>
                   一键生成三状态变体行
                 </Button>
               </div>
@@ -285,7 +285,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 </Select>
                 <span className="text-[11px] font-normal leading-relaxed">
                   {(props.flowTargets ?? []).length === 0
-                    ? "画布上还没有别的 UI 画板；再建一张并用连线连起来，这里就能选跳转目标。"
+                    ? "再建一张画板并连线，即可选跳转目标。"
                     : "选中卡点顶栏「原型」预览，点这个元素就跳到目标画板；画板间的连线也会出现在流程条里。"}
                 </span>
               </label>

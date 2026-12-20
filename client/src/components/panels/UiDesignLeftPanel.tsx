@@ -118,7 +118,7 @@ export function UiDesignLeftPanel(props: {
               </IconButton>
             </div>
           ))}
-          {design.elements.length === 0 && <p className="px-2 py-4 text-sm text-[var(--dim)]">还没有元素，去组件库插入。</p>}
+          {design.elements.length === 0 && <p className="px-2 py-4 text-sm text-[var(--dim)]">还没有元素，去组件库插入</p>}
         </div>
       )}
     </div>

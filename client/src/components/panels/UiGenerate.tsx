@@ -223,7 +223,7 @@ export function PrototypePreview(props: {
         </ScrollRow>
         {hotspots.length === 0 && outgoing.length === 0 && (
           <p className="pt-1 text-center text-xs leading-relaxed text-white/55">
-            还没有流程：在 UI 编辑器里选中按钮设置「点击跳转」，或在画布上用连线把两张 UI 画板连起来。
+            还没有流程，给按钮设跳转或连线画板。
           </p>
         )}
       </footer>

@@ -85,7 +85,7 @@ export function ShotFramesSection(input: {
                 出场主体 / 人物（点选引用，生成时自动拼入一致性提示词）
               </p>
               {props.allNodes.filter((n) => n.kind === "subject" || n.kind === "character").length === 0 ? (
-                <p className="mt-1 text-sm text-[var(--dim)]">画布上还没有主体/人物卡，先在工具条「更多工具」建主体。</p>
+                <p className="mt-1 text-sm text-[var(--dim)]">还没有主体卡，先建一张。</p>
               ) : (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {props.allNodes
@@ -116,7 +116,7 @@ export function ShotFramesSection(input: {
                 音频（点选连到这一镜，导出分镜与时间线预览会带上）
               </p>
               {props.allNodes.filter((n) => n.kind === "audio").length === 0 ? (
-                <p className="mt-1 text-sm text-[var(--dim)]">还没有音频卡，在工具条「更多工具 → 音频」上传配音/音效。</p>
+                <p className="mt-1 text-sm text-[var(--dim)]">还没有音频卡，先上传。</p>
               ) : (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {props.allNodes

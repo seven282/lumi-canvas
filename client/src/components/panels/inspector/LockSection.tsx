@@ -54,7 +54,7 @@ export function LockSection(input: {
                   辅助参考图 · 已挂 {parseRefIds(data.refIds).length}/{SUBJECT_AUX_MAX} 张（主图在本卡上，点选挂上/摘下）
                 </p>
                 {imageOptions.length === 0 ? (
-                  <p className="mt-2 text-sm text-[var(--dim)]">画布上还没有图片卡，先上传定稿图再回来挂。</p>
+                  <p className="mt-2 text-sm text-[var(--dim)]">还没有图片卡，先上传。</p>
                 ) : (
                   <div className="mt-2 grid grid-cols-4 gap-2">
                     {imageOptions.map((img) => {

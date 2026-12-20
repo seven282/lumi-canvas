@@ -18,7 +18,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
         组件状态矩阵
       </p>
       {rows.length === 0 ? (
-        <p className="pt-1 text-xs text-[var(--dim)]">画板还是空的，先加几个组件。</p>
+        <p className="pt-1 text-xs text-[var(--dim)]">画板是空的，先加组件。</p>
       ) : (
         <table className="mt-1.5 w-full text-xs tabular-nums">
           <thead>

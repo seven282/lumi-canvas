@@ -19,7 +19,7 @@ export function UiVariantMatrix(props: { design: UiDesign }) {
       </p>
       {rows.length === 0 ? (
         <p className="pt-1 text-xs text-[var(--dim)]">
-          还没有按钮/卡片/徽章/输入框/文字组件。
+          还没有可做变体的组件。
         </p>
       ) : (
         <ul className="mt-1.5 flex flex-col gap-1.5">

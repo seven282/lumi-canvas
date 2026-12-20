@@ -67,7 +67,7 @@ export function PropsSection(props: {
               >
                 封面图
               </label>
-              <Select variant="compact" id="field-cover" aria-label="选择卡片封面图" title="可选，盖过本卡图片显示" className="min-w-0 flex-1" value={data.coverNodeId ?? ""} onChange={(e) =>
+              <Select variant="compact" id="field-cover" aria-label="选择卡片封面图" title="覆盖显示" className="min-w-0 flex-1" value={data.coverNodeId ?? ""} onChange={(e) =>
                   setData((d) => ({ ...d, coverNodeId: e.target.value }))
                 }>
                 <option value="">不用封面</option>
