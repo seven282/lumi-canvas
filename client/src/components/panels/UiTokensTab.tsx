@@ -5,6 +5,7 @@ import { IOS_TYPE_SCALE, THEME_PRESETS, type UiDesign } from "../../lib/ui-desig
 import { exportTokens } from "../../lib/ui-design-export";
 import { contrastReport } from "../../lib/ui-critique";
 
+import { ColorInput } from "../ui";
 export const TOKEN_LABELS: [keyof UiDesign["theme"], string][] = [
   ["primary", "主色"], ["onPrimary", "主色上文字"], ["bg", "背景"], ["surface", "表面"],
   ["surface2", "次表面"], ["text", "文字"], ["muted", "次要文字"], ["border", "描边"],
@@ -68,7 +69,7 @@ export function UiTokensTab(props: {
     <p className="text-[11px] font-semibold text-[var(--dim)]">颜色（点色块选，或直接改色值）</p>
     {TOKEN_LABELS.map(([key, label]) => (
       <div key={key} className="flex items-center gap-2.5 text-sm">
-        <input aria-label={`${label}颜色`} type="color" className="h-9 w-12 shrink-0 cursor-pointer r-sm border border-[var(--border)] bg-transparent p-0.5"
+        <ColorInput aria-label={`${label}颜色`} className="h-9 w-12 shrink-0 cursor-pointer r-sm border border-[var(--border)] bg-transparent p-0.5"
           value={design.theme[key] as string}
           onChange={(e) => setDesign({ ...design, theme: { ...design.theme, [key]: e.target.value } })} />
         <span className="flex-1">{label}</span>

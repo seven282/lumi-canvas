@@ -5,7 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";
 
 import { useUiDesignEditor, type UiDesignEditorProps } from "../../hooks/useUiDesignEditor";
-import { Checkbox, Chip, ChipRow, IconButton, useDialogKeyboard } from "../ui";
+import { Checkbox, Chip, ChipRow, IconButton, Select, useDialogKeyboard } from "../ui";
 import { activeVariantKey, applyVariantToSameType, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
 import { addStateVariants, designSummary, FRAME_PRESETS, IOS_TYPE_SCALE, makeElement, parseDesign, serializeDesign, UI_ELEMENT_STATES, UI_STATE_LABELS, type UiElement } from "../../lib/ui-design";
 import { exportHtml } from "../../lib/ui-design-export";
@@ -155,10 +155,10 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 <>
                   <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
                     图表类型
-                    <select aria-label="图表类型" className={inputCls} value={selected.chartKind}
+                    <Select aria-label="图表类型" className={inputCls} value={selected.chartKind}
                       onChange={(e) => patchElement(selected.id, { chartKind: e.target.value as UiElement["chartKind"] })}>
                       <option value="bar">柱状</option><option value="line">折线</option><option value="donut">环形</option>
-                    </select>
+                    </Select>
                   </label>
                   <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
                     数据（逗号分隔）
@@ -178,10 +178,10 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 {numField("字号", selected.fontSize, (v) => patchElement(selected.id, { fontSize: Math.min(96, Math.max(8, v)) }, false))}
                 <label className="flex min-w-0 flex-1 flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
                   字重
-                  <select aria-label="字重" className={inputCls} value={selected.weight}
+                  <Select aria-label="字重" className={inputCls} value={selected.weight}
                     onChange={(e) => patchElement(selected.id, { weight: Number(e.target.value) })}>
                     {[400, 500, 600, 700, 800].map((w) => <option key={w} value={w}>{w}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 {numField("圆角（-1 跟随）", selected.radius, (v) => patchElement(selected.id, { radius: Math.min(999, Math.max(-1, v)) }, false))}
               </div>
@@ -202,26 +202,26 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
               <div className="flex gap-2">
                 <label className="flex min-w-0 flex-1 flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
                   填充
-                  <select aria-label="填充颜色" className={inputCls} value={selected.fill}
+                  <Select aria-label="填充颜色" className={inputCls} value={selected.fill}
                     onChange={(e) => patchElement(selected.id, { fill: e.target.value })}>
                     <option value="">无</option>
                     {TOKEN_LABELS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 <label className="flex min-w-0 flex-1 flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
                   文字色
-                  <select aria-label="文字颜色" className={inputCls} value={selected.color}
+                  <Select aria-label="文字颜色" className={inputCls} value={selected.color}
                     onChange={(e) => patchElement(selected.id, { color: e.target.value })}>
                     <option value="">默认</option>
                     {TOKEN_LABELS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 <label className="flex min-w-0 flex-1 flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
                   对齐
-                  <select aria-label="文字对齐" className={inputCls} value={selected.align}
+                  <Select aria-label="文字对齐" className={inputCls} value={selected.align}
                     onChange={(e) => patchElement(selected.id, { align: e.target.value as UiElement["align"] })}>
                     <option value="left">左</option><option value="center">中</option><option value="right">右</option>
-                  </select>
+                  </Select>
                 </label>
               </div>
               {variantsForType(selected.type).length > 0 && (
@@ -291,7 +291,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
               </div>
               <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
                 点击跳转（原型流程）
-                <select aria-label="点击跳转目标画板" className={inputCls} value={selected.linkNodeId}
+                <Select aria-label="点击跳转目标画板" className={inputCls} value={selected.linkNodeId}
                   onChange={(e) => patchElement(selected.id, { linkNodeId: Number(e.target.value) || 0 })}>
                   <option value={0}>不跳转</option>
                   {(props.flowTargets ?? []).map((t) => (
@@ -300,7 +300,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                   {selected.linkNodeId > 0 && !(props.flowTargets ?? []).some((t) => t.nodeId === selected.linkNodeId) && (
                     <option value={selected.linkNodeId}>已删除的画板（{selected.linkNodeId}）</option>
                   )}
-                </select>
+                </Select>
                 <span className="text-[11px] font-normal leading-relaxed">
                   {(props.flowTargets ?? []).length === 0
                     ? "画布上还没有别的 UI 画板；再建一张并用连线连起来，这里就能选跳转目标。"
@@ -349,14 +349,14 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
               <p className="text-sm text-[var(--dim)]">点画板上的元素编辑属性；没选中时这里是画板设置。</p>
               <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
                 画板尺寸
-                <select aria-label="画板尺寸" className={inputCls} value={design.frame.preset}
+                <Select aria-label="画板尺寸" className={inputCls} value={design.frame.preset}
                   onChange={(e) => {
                     const preset = FRAME_PRESETS.find((p) => p.key === e.target.value);
                     if (preset) commit({ ...design, frame: { preset: preset.key, w: preset.w, h: preset.h } });
                   }}>
                   {FRAME_PRESETS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
                   {design.frame.preset === "custom" && <option value="custom">自定义 {design.frame.w}×{design.frame.h}</option>}
-                </select>
+                </Select>
               </label>
               <p className="text-[13px] text-[var(--dim)]">{designSummary(design)}</p>
               <button type="button" aria-label="一键品评检查" className="rounded-full bg-[var(--surface-2)] px-4 py-2 text-sm font-medium" onClick={runCritique}>

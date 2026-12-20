@@ -4,7 +4,7 @@ import { shapeStyleOf, type ShapeStyle, shapeStyleData, SHAPE_TYPES } from "../.
 import { TEXT_COLORS } from "../../../lib/text-style";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
-import { Slider } from "../../ui";
+import { ColorInput, Slider } from "../../ui";
 import { type CanvasNode } from "../../../lib/types";
 
 export function ShapeStyleSection(props: {
@@ -47,7 +47,7 @@ export function ShapeStyleSection(props: {
                   ))}
                   <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-[11px] text-white" title={`自定义${label}`} style={{ background: "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)" }}>
                     +
-                    <input type="color" aria-label={`自定义${label}`} className="absolute inset-0 cursor-pointer opacity-0" value={style[field] || "#2f8fc4"} onChange={(e) => apply({ [field]: e.target.value })} />
+                    <ColorInput aria-label={`自定义${label}`} className="absolute inset-0 cursor-pointer opacity-0" value={style[field] || "#2f8fc4"} onChange={(e) => apply({ [field]: e.target.value })} />
                   </label>
                 </div>
               </div>

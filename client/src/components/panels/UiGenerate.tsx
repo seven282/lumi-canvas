@@ -8,7 +8,7 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
-import { IconButton, ScrollRow, Spinner, useDialogKeyboard } from "../ui";
+import { IconButton, ScrollRow, Select, Spinner, useDialogKeyboard } from "../ui";
 import { defaultDesign, FRAME_PRESETS, parseDesign, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { UiElementView } from "./UiPreview";
 
@@ -71,15 +71,15 @@ export function UiGenerateDialog(props: {
         <div className="mt-4 grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
             画板尺寸
-            <select aria-label="画板尺寸" className={inputCls} value={preset} onChange={(e) => setPreset(e.target.value)}>
+            <Select aria-label="画板尺寸" className={inputCls} value={preset} onChange={(e) => setPreset(e.target.value)}>
               {FRAME_PRESETS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
             主题
-            <select aria-label="主题" className={inputCls} value={theme} onChange={(e) => setTheme(e.target.value)}>
+            <Select aria-label="主题" className={inputCls} value={theme} onChange={(e) => setTheme(e.target.value)}>
               {THEME_PRESETS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
-            </select>
+            </Select>
           </label>
         </div>
         <button type="button" aria-label="开始生成 UI" disabled={!instruction.trim() || busy}

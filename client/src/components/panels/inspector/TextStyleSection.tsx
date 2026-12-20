@@ -6,6 +6,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
+import { ColorInput } from "../../ui";
 export function TextStyleSection(props: {
   data: Record<string, string>;
   node: CanvasNode;
@@ -166,8 +167,7 @@ export function TextStyleSection(props: {
                       }}
                     >
                       +
-                      <input
-                        type="color"
+                      <ColorInput
                         aria-label="自定义文字颜色"
                         className="absolute inset-0 cursor-pointer opacity-0"
                         value={style.color || "#f96302"}
@@ -196,8 +196,7 @@ export function TextStyleSection(props: {
                       }}
                     >
                       +
-                      <input
-                        type="color"
+                      <ColorInput
                         aria-label="自定义背景色"
                         className="absolute inset-0 cursor-pointer opacity-0"
                         value={style.bg || "#000000"}

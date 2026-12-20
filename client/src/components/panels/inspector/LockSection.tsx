@@ -8,6 +8,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
+import { Select } from "../../ui";
 export function LockSection(input: {
   data: Record<string, string>;
   flushSave: () => Promise<boolean>;
@@ -142,7 +143,7 @@ export function LockSection(input: {
                     >
                       {slot.label}槽
                     </label>
-                    <select
+                    <Select
                       id={`slot-${slot.key}`}
                       aria-label={`选择${slot.label}资产槽图片卡`}
                       className={`${inputCls} min-w-0 flex-1`}
@@ -157,7 +158,7 @@ export function LockSection(input: {
                           {n.title || "未命名图片"}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 ))}
               </div>

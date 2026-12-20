@@ -7,6 +7,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { copyText } from "../../../lib/app-shared";
 import type { FieldDef } from "../../../lib/types";
 
+import { Select } from "../../ui";
 export function FieldRow(props: {
   field: FieldDef;
   data: Record<string, string>;
@@ -42,7 +43,7 @@ export function FieldRow(props: {
         )}
       </div>
       {f.type === "select" && f.options ? (
-        <select
+        <Select
           id={`field-${f.key}`}
           aria-label={f.label}
           disabled={disabled}
@@ -55,7 +56,7 @@ export function FieldRow(props: {
               {o.label}
             </option>
           ))}
-        </select>
+        </Select>
       ) : f.rows ? (
         <textarea
           id={`field-${f.key}`}

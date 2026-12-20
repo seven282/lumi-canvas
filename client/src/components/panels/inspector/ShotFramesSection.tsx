@@ -11,6 +11,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
+import { Select } from "../../ui";
 export function ShotFramesSection(input: {
   data: Record<string, string>;
   imageOptions: CanvasNode[];
@@ -67,7 +68,7 @@ export function ShotFramesSection(input: {
                     <label className="mt-1.5 block text-xs font-medium text-[var(--dim)]" htmlFor={`frame-${key}`}>
                       {label}
                     </label>
-                    <select
+                    <Select
                       id={`frame-${key}`}
                       aria-label={`选择${label}图片卡`}
                       className={`${inputCls} mt-1`}
@@ -82,7 +83,7 @@ export function ShotFramesSection(input: {
                           {n.title || "未命名图片"}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 );
               })}

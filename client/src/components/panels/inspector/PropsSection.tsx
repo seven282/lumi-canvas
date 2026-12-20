@@ -5,6 +5,7 @@ import { type FieldDef, type CanvasNode } from "../../../lib/types";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 
+import { Select } from "../../ui";
 export function PropsSection(props: {
   categoryField: FieldDef | null;
   color: string;
@@ -29,7 +30,7 @@ export function PropsSection(props: {
         >
           <div className="flex items-center gap-1.5">
             {categoryField?.options && (
-              <select
+              <Select
                 aria-label={categoryField.label}
                 className="w-[92px] shrink-0 rounded-xl border border-transparent bg-[var(--surface-2)] px-2 py-2 text-[13px] outline-none focus:border-[var(--accent)]"
                 value={data.category ?? categoryField.options[0]?.value ?? ""}
@@ -42,7 +43,7 @@ export function PropsSection(props: {
                     {o.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
             <input
               aria-label="标签，用空格分隔"
@@ -79,7 +80,7 @@ export function PropsSection(props: {
               >
                 封面图
               </label>
-              <select
+              <Select
                 id="field-cover"
                 aria-label="选择卡片封面图"
                 title="可选，盖过本卡图片显示"
@@ -95,7 +96,7 @@ export function PropsSection(props: {
                     {n.title || "未命名图片"}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
         </InspectorSection>
