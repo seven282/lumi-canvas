@@ -4,7 +4,7 @@ import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type OfflineQueueEntry } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
-import { Archive, BellRing, X, WifiOff } from "lucide-react";
+import { Archive, AlertTriangle, BellRing, X, WifiOff } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 import { Button, IconButton } from "../ui";
@@ -28,13 +28,37 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
   cardReminderLabel: string | null;
   onOpenCalendar: () => void;
   onDismissCardReminder: () => void;
+  /** Sync conflict （同步冲突）: server card count when another
+   *  device updated the board, else null. Lives in this stack
+   *  (review 149) instead of its own absolute anchor. */
+  syncConflictNodeCount: number | null;
+  syncConflictUpdatedAt: string;
+  onSyncRefresh: () => void;
+  onSyncDismiss: () => void;
 }) {
-  const { bannerNode, bannerPresence, isOnline, offlineQueue, replayQueue, retryOpen, setConnectFromId, setTextToolArmed, textToolArmed, usingCache, backupReminderLabel, onOpenBackup, onDismissBackupReminder, cardReminderLabel, onOpenCalendar, onDismissCardReminder } = props;
+  const { bannerNode, bannerPresence, isOnline, offlineQueue, replayQueue, retryOpen, setConnectFromId, setTextToolArmed, textToolArmed, usingCache, backupReminderLabel, onOpenBackup, onDismissBackupReminder, cardReminderLabel, onOpenCalendar, onDismissCardReminder, syncConflictNodeCount, onSyncRefresh, onSyncDismiss } = props;
+  const anyBanner = syncConflictNodeCount != null || textToolArmed ||
+    (bannerPresence.mounted && bannerNode != null) ||
+    !isOnline || usingCache || offlineQueue.length > 0 ||
+    backupReminderLabel != null || cardReminderLabel != null;
+  if (!anyBanner) return null;
+  // One vertical stack for every banner (review 149): sync
+  // conflict first, then offline, connect/text hints, reminders.
+  // Previously connect/text/offline shared top-19 and the sync
+  // banner sat at top-17, so two pills overlapped unreadably.
   return (
-    <>
+    <div className="absolute left-2 right-2 top-19 z-banner-stack mx-auto flex w-fit max-w-gutter flex-col items-center gap-2">
+        {syncConflictNodeCount != null && (
+          <div role="alert" className="glass-panel banner-in flex max-w-full items-center gap-2 rounded-full py-1.5 pl-3.5 pr-1.5 text-label font-medium">
+            <AlertTriangle size={15} className="shrink-0 text-[var(--warning)]" />
+            <span className="min-w-0 truncate" title={`画布已在别处更新（${syncConflictNodeCount} 张卡），刷新看最新版`}>画布已在别处更新（{syncConflictNodeCount} 张卡），刷新看最新版</span>
+            <Button variant="primary" size="sm" className="shrink-0" aria-label="刷新画布到最新版" onClick={onSyncRefresh}>刷新</Button>
+            <Button variant="ghost" size="sm" className="shrink-0" aria-label="暂不刷新，继续看当前版" onClick={onSyncDismiss}>先不刷</Button>
+          </div>
+        )}
         {/* Connect banner */}
         {bannerPresence.mounted && bannerNode && (
-          <div className={`${bannerPresence.leaving ? "banner-out leaving" : "banner-in"} absolute left-2 right-2 top-19 z-panel mx-auto flex w-fit max-w-gutter items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg`}>
+          <div className={`${bannerPresence.leaving ? "banner-out leaving" : "banner-in"} flex max-w-full items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg`}>
             <span className="min-w-0">
               从「{bannerNode.title || KIND_META[bannerNode.kind].label}」连到…点另一张卡
             </span>
@@ -50,7 +74,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
 
         {/* Text tool hint */}
         {textToolArmed && (
-          <div className="banner-in absolute left-2 right-2 top-19 z-panel mx-auto flex w-fit max-w-gutter items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg">
+          <div className="banner-in flex max-w-full items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg">
             <span className="min-w-0">点画布任意位置放文字</span>
             <IconButton
               aria-label="取消文字工具"
@@ -67,7 +91,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
           <div
             role="status"
             aria-live="polite"
-            className="banner-in absolute left-2 right-2 top-19 z-banner mx-auto flex w-fit max-w-gutter items-center gap-2 rounded-full bg-[var(--text)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--bg)] shadow-lg"
+            className="banner-in flex max-w-full items-center gap-2 rounded-full bg-[var(--text)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--bg)] shadow-lg"
           >
             <WifiOff size={15} className="shrink-0" />
             <span className="min-w-0">
@@ -89,8 +113,6 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
         )}
         {/* Backup + card reminders stack so both can show at once;
             dismissing either snoozes it until tomorrow. */}
-        {(backupReminderLabel || cardReminderLabel) && (
-        <div className="absolute left-2 right-2 top-31 z-banner-stack mx-auto flex w-fit max-w-gutter flex-col items-center gap-2">
         {backupReminderLabel && (
           <div
             role="status"
@@ -137,8 +159,6 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
             </IconButton>
           </div>
         )}
-        </div>
-        )}
-    </>
+    </div>
   );
 }, chromePropsEqual);

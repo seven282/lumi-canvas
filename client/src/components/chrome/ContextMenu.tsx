@@ -3,7 +3,8 @@
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { GENERATABLE_KINDS, type ContextMenuState, type ExportScope } from "../../lib/app-shared";
-import { clamp, hasCardImage } from "../../lib/core";
+import { clamp } from "../../lib/primitives";
+import { hasCardImage } from "../../lib/card-layers";
 import { referencePayloadFor, referenceNodeFor } from "../../lib/image-tools";
 import { KIND_META } from "../../lib/kind-meta";
 import { isFavorite, isPinned, isLayerLocked } from "../../lib/node-utils";

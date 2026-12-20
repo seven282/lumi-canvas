@@ -2,7 +2,8 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { queueEtaMs, generationCostHint, formatDurationMs } from "../../lib/core";
+import { queueEtaMs, formatDurationMs } from "../../lib/reliability";
+import { generationCostHint } from "../../lib/core";
 import { Button, Spinner, IconButton } from "../ui";
 import { Check, ChevronDown, Square, RefreshCw, X, AlertTriangle, Clock } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -43,9 +44,9 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
           >
             <div className="flex items-center gap-2.5">
               {batchGen.finished ? (
-                <Check size={16} className="shrink-0 text-[var(--success)]" />
+                <Check size={17} className="shrink-0 text-[var(--success)]" />
               ) : (
-                <Spinner size={16} className="shrink-0 text-[var(--accent)]" />
+                <Spinner size={17} className="shrink-0 text-[var(--accent)]" />
               )}
               <p className="min-w-0 flex-1 text-sm font-medium">
                 {batchGen.finished
@@ -72,7 +73,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                   aria-label="取消整个生成队列"
                   onClick={() => { batchCancelRef.current = true; }}
                 >
-                  <Square size={12} /> 取消队列
+                  <Square size={13} /> 取消队列
                 </Button>
               )}
               {batchGen.finished && failedItems.length > 0 && (
@@ -87,7 +88,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                     void runGenerationQueue(`${batchGen.label}重试`, jobs);
                   }}
                 >
-                  <RefreshCw size={12} /> 重试失败 {failedItems.length}
+                  <RefreshCw size={13} /> 重试失败 {failedItems.length}
                 </Button>
               )}
               {batchGen.finished && (
@@ -112,12 +113,12 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                   <li key={it.key} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-label hover:bg-[var(--surface-2)]">
                     <span className="w-5 shrink-0 text-center text-xs tabular-nums text-[var(--dim)]">{idx + 1}</span>
                     {it.status === "running"
-                      ? <Spinner size={14} className="shrink-0 text-[var(--accent)]" />
+                      ? <Spinner size={15} className="shrink-0 text-[var(--accent)]" />
                       : it.status === "done"
-                        ? <Check size={14} className="shrink-0 text-[var(--success)]" />
+                        ? <Check size={15} className="shrink-0 text-[var(--success)]" />
                         : it.status === "failed"
-                          ? <AlertTriangle size={14} className="shrink-0 text-[var(--danger)]" />
-                          : <Clock size={14} className="shrink-0 text-[var(--dim)]" />}
+                          ? <AlertTriangle size={15} className="shrink-0 text-[var(--danger)]" />
+                          : <Clock size={15} className="shrink-0 text-[var(--dim)]" />}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate" title={it.title} data-i18n-ignore>
                         {it.title}

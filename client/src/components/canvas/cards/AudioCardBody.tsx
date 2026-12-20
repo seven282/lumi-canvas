@@ -60,7 +60,7 @@ export function AudioCardBody(props: {
                 }}
                 variant="accent" className="shrink-0 justify-center"
               >
-                {audioPlaying ? <Pause size={16} /> : <Play size={16} />}
+                {audioPlaying ? <Pause size={17} /> : <Play size={17} />}
               </IconButton>
               <span className="shrink-0 text-xs tabular-nums text-[var(--dim)]">
                 {formatDuration(audioTime)} / {formatDuration(audioDur || audioDurationOf(node))}

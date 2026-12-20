@@ -1,6 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { type ShapeStyle, type CardLayer } from "../../../lib/core";
+import type { ShapeStyle, CardLayer } from "../../../lib/card-layers";
 
 import { type TextStyle } from "../../../lib/text-style";
 

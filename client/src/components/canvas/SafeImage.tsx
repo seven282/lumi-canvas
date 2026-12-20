@@ -52,7 +52,7 @@ export function SafeImage(props: {
                 setAttempt((a) => a + 1);
               }}
             >
-              <RefreshCw size={12} /> 重新加载
+              <RefreshCw size={13} /> 重新加载
             </Button>
           </>
         )}

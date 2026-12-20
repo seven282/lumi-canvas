@@ -449,6 +449,8 @@ export function App() {
           cardReminderLabel={reminders.cardReminderLabel}
           onOpenCalendar={onOpenCalendar}
           onDismissCardReminder={reminders.dismissCardReminder}
+          syncConflictNodeCount={syncConflict && syncQuery.data ? syncQuery.data.nodeCount : null} syncConflictUpdatedAt={syncQuery.data?.updatedAt ?? ""}
+          onSyncRefresh={() => { setSyncDismissedAt(syncQuery.data?.updatedAt ?? ""); void boardQuery.refetch(); void syncQuery.refetch(); showNotice("已刷新到最新版"); }} onSyncDismiss={() => setSyncDismissedAt(syncQuery.data?.updatedAt ?? "")}
         />
         <LeftRail
           addNode={addNode} batchInputRef={batchInputRef} closeMenus={closeMenus} closePanels={closePanels} connectFromId={connectFromId}
@@ -475,9 +477,8 @@ export function App() {
           setTimelinePreview={setTimelinePreview} showMinimap={showMinimap} showTimeline={showTimeline} timelinePreview={timelinePreview} viewport={viewport}
         />
         <RightPanels
-          addCommentFor={addCommentFor} aiPresence={aiPresence} boardQuery={boardQuery} generatePresence={generatePresence} inspectorPresence={inspectorPresence}
+          addCommentFor={addCommentFor} aiPresence={aiPresence} generatePresence={generatePresence} inspectorPresence={inspectorPresence}
           readOnlyManual={readOnlyManual} renderAiChat={renderAiChat} renderGeneratePanel={renderGeneratePanel} renderInspector={renderInspector} selected={selected}
-          setSyncDismissedAt={setSyncDismissedAt} showNotice={showNotice} syncConflict={syncConflict} syncQuery={syncQuery}
         />
         <AiChatCapsule openPanel={openPanel} selectedImageRefs={selectedImageRefs} setShowAiChat={setShowAiChat} showAiChat={showAiChat} />
         <ContextMenu

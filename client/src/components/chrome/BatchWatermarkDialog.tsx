@@ -49,7 +49,7 @@ export function BatchWatermarkDialog(props: {
       <DialogPanel label="批量打水印" compact scroll maxHeight="92%">
         <DialogHeader
           title={<>
-            <Stamp size={18} className="shrink-0 text-[var(--accent)]" />
+            <Stamp size={17} className="shrink-0 text-[var(--accent)]" />
             批量打水印
           </>}
           subtitle={`所选 ${props.targets.length} 张 · ${images.length} 张有图 · 打包 ZIP，原图不动`}

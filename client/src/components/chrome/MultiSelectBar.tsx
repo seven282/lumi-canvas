@@ -1,12 +1,12 @@
 // Component engineering (v1.0.0): extracted from App.tsx — see docs/COMPONENTS.md.
 import type { MenuKey } from "../../hooks/useCanvasUiState"; import { makeChromePropsEqual } from "../../lib/memo-chrome";
-import { GENERATABLE_KINDS } from "../../lib/app-shared"; import { clamp, hasCardImage, type AlignMode } from "../../lib/core";
+import { GENERATABLE_KINDS } from "../../lib/app-shared"; import { clamp } from "../../lib/primitives"; import { hasCardImage } from "../../lib/card-layers";
+import type { AlignMode } from "../../lib/layout-smart";
 import { isLayerLocked } from "../../lib/node-utils";
 import { KIND_META } from "../../lib/kind-meta";
 import { selectionStats } from "../../lib/selection-stats";
 import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/types";
-import { groupIdOf } from "../../lib/canvas-groups";
-import { type CardStatusKey } from "../../lib/card-status";
+import { groupIdOf } from "../../lib/canvas-groups"; import { type CardStatusKey } from "../../lib/card-status";
 import { CANVAS_Z } from "../../lib/tokens";
 import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
 import { DarkBarButton, MenuGroup, MenuItem, ScrollRow } from "../ui";
@@ -151,7 +151,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               void runBatchGenerate(selectedNodes)
                             }
                           >
-                            <Sparkles size={16} className="text-[var(--cat-orange)]" />
+                            <Sparkles size={17} className="text-[var(--cat-orange)]" />
                           </DarkBarButton>
                         )}
                         {selectedNodes.some((n) => hasCardImage(n)) && (
@@ -164,7 +164,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               void exportTransparentZip(selectedNodes)
                             }
                           >
-                            <Download size={16} />
+                            <Download size={17} />
                           </DarkBarButton>
                         )}
                         {selectedNodes.some((n) => hasCardImage(n)) && (
@@ -177,7 +177,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               void exportAnimatedZip(selectedNodes)
                             }
                           >
-                            <Play size={16} className="text-[var(--cat-orange)]" />
+                            <Play size={17} className="text-[var(--cat-orange)]" />
                           </DarkBarButton>
                         )}
                         <DarkBarButton
@@ -187,7 +187,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                           iconOnly
                           onClick={() => createFrameAround(selectedNodes)}
                         >
-                          <Group size={16} />
+                          <Group size={17} />
                         </DarkBarButton>
                       </ScrollRow>
                       <span
@@ -208,7 +208,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             setShowBatchMore(false);
                           }}
                         >
-<AlignStartVertical size={16} />
+<AlignStartVertical size={17} />
                         </DarkBarButton>
                         {showBatchAlign && (
                           <div
@@ -268,9 +268,9 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             onClick={() => toggleLayerLocks(selectedNodes)}
                           >
                             {allLocked ? (
-                              <Lock size={16} />
+                              <Lock size={17} />
                             ) : (
-                              <LockOpen size={16} />
+                              <LockOpen size={17} />
                             )}
                           </DarkBarButton>
                         );
@@ -282,7 +282,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                         iconOnly className="shrink-0 text-[var(--bar-danger)]"
                         onClick={() => deleteSelection()}
                       >
-                        <Trash2 size={16} />
+                        <Trash2 size={17} />
                       </DarkBarButton>
                       <div className="relative shrink-0">
                         <DarkBarButton
@@ -298,7 +298,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             setShowBatchAlign(false);
                           }}
                         >
-<MoreHorizontal size={16} />
+<MoreHorizontal size={17} />
                         </DarkBarButton>
                         {showBatchMore && (
                           <div

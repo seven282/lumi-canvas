@@ -56,7 +56,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             variant="toolbar" size={32} className="hidden sm:flex justify-center min-h-0"
             onClick={undo}
           >
-            <Undo2 size={14} />
+            <Undo2 size={15} />
           </IconButton>
           <IconButton
             aria-label="重做"
@@ -65,7 +65,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             variant="toolbar" size={32} className="hidden sm:flex justify-center min-h-0"
             onClick={redo}
           >
-            <Redo2 size={14} />
+            <Redo2 size={15} />
           </IconButton>
           <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px bg-[var(--border)] sm:block" />
           {/* Zoom % only (v1.6.19, Figma-style): no +/- buttons —
@@ -94,7 +94,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
                   role="menuitem"
                   onClick={() => { setShowZoomMenu(false); fitAll(); }}
                 >
-                  <Maximize size={14} className="shrink-0 text-[var(--dim)]" />
+                  <Maximize size={15} className="shrink-0 text-[var(--dim)]" />
                   <span className="flex-1">适应全部</span>
                 </MenuItem>
                 <MenuDivider />
@@ -107,7 +107,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
                   >
                     <span className="flex w-3.5 shrink-0 justify-center">
                       {Math.round(viewport.k * 100) === target * 100 && (
-                        <Check size={14} className="text-[var(--accent)]" />
+                        <Check size={15} className="text-[var(--accent)]" />
                       )}
                     </span>
                     <span className="flex-1 tabular-nums">{target * 100}%</span>

@@ -3,7 +3,7 @@
 // CanvasWorld.tsx so every source file stays under the 700-line cap.
 import { memo } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
-import { clamp } from "../../lib/core";
+import { clamp } from "../../lib/primitives";
 import { KIND_META } from "../../lib/kind-meta";
 import { edgeDisplayLabel } from "../../lib/node-utils";
 import { type Kind } from "../../lib/types";
@@ -198,7 +198,7 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
             }
             variant="bordered" size={24} className="min-h-0"
           >
-            <Plus size={14} />
+            <Plus size={15} />
           </IconButton>
           {edgeInsertId === edge.id && (
             <div

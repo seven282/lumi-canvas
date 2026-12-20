@@ -41,7 +41,7 @@ export const PresentationBar = memo(function PresentationBar(props: {
         onClick={() => onStep(-1)}
         variant="plain" size={40} className="shrink-0 justify-center"
       >
-        <ChevronLeft size={19} />
+        <ChevronLeft size={17} />
       </IconButton>
       <div className="min-w-0 flex-1">
         <p className="truncate text-center text-label font-semibold" title={props.title || "未命名"} data-i18n-ignore={props.title ? true : undefined}>
@@ -67,7 +67,7 @@ export const PresentationBar = memo(function PresentationBar(props: {
         onClick={() => onStep(1)}
         variant="plain" size={40} className="shrink-0 justify-center"
       >
-        <ChevronRight size={19} />
+        <ChevronRight size={17} />
       </IconButton>
       <IconButton
         aria-label="退出演示模式"

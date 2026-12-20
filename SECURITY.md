@@ -19,7 +19,7 @@
   一个组件（新标签页 + noopener），全站无 window.open。
 - SQL 全参数化（Drizzle），无硬编码密钥。
 - 生成/AI 接口有速率限制与操作日志（画布内「运行状态」可查）。
-- 73 个 action 全部有 Zod 请求/响应 schema，边界校验全覆盖
+- 74 个 action 全部有 Zod 请求/响应 schema，边界校验全覆盖
   （冒烟测试守卫）；lint 禁硬编码密钥模式与原始 HTML 注入。
 - 日志脱敏：邮箱、token/bearer、data URL、长串 ID 掩盖后
   才落 ops/activity 日志（`redactLogText` 双镜像 + 测试）。
@@ -29,7 +29,8 @@
 ## 只读 / viewer 角色契约（2026-12-20 核实）
 
 画布内的「只读」是纯客户端状态（手动开关 + 离线缓存），
-服务端 action 目前不做角色校验。平台契约已查 SDK 类型
+服务端 action 做角色校验（v1.6.34 起，见下）。平台契约
+已查 SDK 类型
 （`node_modules/@hatch/space-sdk/dist/server-contract.d.ts`）：
 
 - `ctx.viewer` 存在，类型为 `LocalViewer | CloudflareViewer
@@ -53,6 +54,42 @@
   限流、不改画布数据），其余写 action 一律拒绝；新
   action 默认按写处理，纯读需显式加入白名单。集成
   测试覆盖 view 读/写、edit 写、onBehalfOf view 三
-  条路径。use/edit 角色可运行 action；所有者本人、
-  Cloudflare 分享链接与无 viewer 的 agent/定时任务
-  不受影响。
+  条路径。use/edit 角色可运行 action；所有者本人与
+  无 viewer 的 agent/定时任务不受影响。Cloudflare
+  分享链接访客没有 role，但 `isOwner=false`，不能
+  当所有者用（v1.6.40 审查 107 修复前曾被误放行）。
+
+## BYOK 自有模型（v1.6.39 起，v1.6.41 加固）
+
+- **owner-only**：`listAiModels` / `saveAiModel` /
+  `deleteAiModel` / `clearAiModelKeys` / `testAiModel`
+  与对话里用 Key 都要求所有者：有 `ctx.viewer` 时查
+  `viewer.isOwner === true` 且无 `onBehalfOf`（peer
+  edit/view、Cloudflare 分享访客一律拒绝）；无 viewer
+  是所有者自己的页面任务/agent/定时任务（SDK 契约：
+  这类工作不带 viewer），按所有者放行。
+- **Key 存储**：`ai_models.api_key` 是普通 text 列，
+  **明文存 app.db**——平台 SDK 没有 secret/密钥托管
+  接口，无法做信封加密。弹窗已明示；导出与自动备份
+  只含画布数据、不含 `ai_models`；怀疑泄露时弹窗里
+  「清空全部 Key」一键抹掉全部 Key（配置保留）。不要
+  把 app.db 备份/拷贝给不可信的人。
+- **SSRF 守卫**：接口地址强制 https、拒凭据与重定向；
+  host 按 IP 解析判定，拒绝 IANA 非全局网段（私网/
+  回环/CGNAT/链路本地/文档/基准/组播/保留、IPv4
+  映射与 NAT64/6to4 嵌入地址、localhost 与
+  *.localhost/*.local/*.internal，含尾点形态）；
+  调用前解析 DNS 并校验全部 A/AAAA，任一落内网即
+  拒绝。残余风险：DNS 校验与 fetch 自身解析之间有
+  TOCTOU 窗口（rebinding 二次解析），靠 https 证书
+  与拒重定向兜底，无法在平台 fetch 上做 IP 钉扎。
+- **Key 不重定向**：已存 Key 只发往保存时的地址；
+  改地址必须重新填 Key，测试连接同理（改模型名可
+  用已存 Key 测新名）。响应体流式限长 1MB 并校验
+  content-type；回落原因（auth/timeout/http/shape/
+  config-gone）记 ops 日志，只记状态码与耗时，绝不
+  记 Key 与正文。
+- **数据流向**：选自有模型时，卡片标题/内容/连线
+  上下文发往用户填的第三方地址；失败回落内置时
+  同一内容再发内置模型。弹窗已明示，自定义域名
+  首次保存要确认 host。

@@ -3,7 +3,8 @@
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { boardStateKey, type ExportScope } from "../../lib/app-shared";
-import { stableDataHash, hasCardImage, type OfflineQueueEntry } from "../../lib/core";
+import { stableDataHash, type OfflineQueueEntry } from "../../lib/reliability";
+import { hasCardImage } from "../../lib/card-layers";
 import { referenceNodeFor } from "../../lib/image-tools";
 import { isLocked } from "../../lib/node-utils";
 import { CardTemplatesPanel } from "../panels/BoardMenu";

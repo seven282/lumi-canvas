@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.6.40-blue)
+![版本](https://img.shields.io/badge/version-1.6.43-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -128,10 +128,11 @@ client/src/
   lib/                 纯逻辑、设计令牌、类型（可单测，无 DOM 依赖为主）
   styles/              CSS 分层：tokens/base/motion/components/chrome
 server/src/
-  actions.ts           入口：合并 actions/ 十二个域文件（boards/nodes/
+  actions.ts           入口：合并 actions/ 十三个域文件（boards/nodes/
                        nodes-clone/media/generation/library/ai/ai-ui/
-                       bookmarks/subject-assets/subject-aux/ops，
-                       共 73 个 action），viewer 角色写守卫在此包裹
+                       bookmarks/subject-assets/subject-aux/ops/
+                       ai-models，共 74 个 action），viewer 角色
+                       写守卫在此包裹
   schema.ts            Drizzle 数据模型（见下）
   shared*.ts / core.ts 校验、限流、日志脱敏与服务端纯逻辑
 tests/                 单元 + 安全 + 组件护栏 + 行为测试（bun:test）
@@ -144,7 +145,9 @@ drizzle/               数据库迁移（只向前，不改已应用迁移）
 图片 blob key）、`edges` 连线、`snapshots` 版本快照、
 `generations` 生成历史、`card_templates` 模板、
 `view_bookmarks` 书签视角、`trash_items` 回收站、
-`activity_log` 活动日志、`ops_log` 可观测/限流。卡片与连线
+`activity_log` 活动日志、`ops_log` 可观测/限流、
+`ai_models` 自有 AI 模型配置（BYOK，Key 明文存服务端、
+导出/备份不含，见 SECURITY.md）。卡片与连线
 随项目级联删除，连线两端由复合外键保证同项目；快照/生成/
 书签在项目进回收站时保留、恢复时重挂。图片与音频字节存
 blob 存储，数据库只存 key；用户数据（`app.db`、资产图片）
@@ -165,7 +168,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 - **文件上限**：全仓源文件 ≤600 行，目录护栏同步收紧
   到 600，棘轮只降不升。
 - **类型安全**：TypeScript strict + noUncheckedIndexedAccess
-  等全开；73 个 action 全部有 Zod 请求/响应 schema，
+  等全开；74 个 action 全部有 Zod 请求/响应 schema，
   客户端经 `client/src/api.ts` 类型化调用。
 - **安全**：上传魔数校验、坐标/blob key 边界校验、导出转义
   与 CSV 公式注入中和、外链打开策略（只允许 http/https/
@@ -193,7 +196,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 | --- | --- |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | 生产工程化总览（规范/类型/覆盖率/预算/安全/可观测） |
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | 组件工程化规范（目录、组件库、令牌、护栏、拆分记录） |
-| [`docs/API.md`](docs/API.md) | API 文档（自动生成，73 个 action，勿手改） |
+| [`docs/API.md`](docs/API.md) | API 文档（自动生成，74 个 action，勿手改） |
 | [`docs/I18N.md`](docs/I18N.md) | 中英文双语实现与词表维护 |
 | [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md) | 数据库迁移模型（外键/CHECK/乐观锁） |
 | [`docs/E2E.md`](docs/E2E.md) | 端到端路径与行为测试说明 |

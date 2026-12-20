@@ -1,6 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { hasCardImage } from "../../../lib/core";
+import { hasCardImage } from "../../../lib/card-layers";
 import { isPinned } from "../../../lib/node-utils";
 import { FavoriteStar, MenuItem, MenuDivider, MenuGroup } from "../../ui";
 import { Expand, WandSparkles, Copy, Link2, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";

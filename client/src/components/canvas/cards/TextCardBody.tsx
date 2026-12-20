@@ -152,12 +152,11 @@ function TaskListText(props: {
                 e.stopPropagation();
                 props.onToggle(i);
               }}
-              className={`mt-[0.18em] flex h-[1.05em] min-h-0 w-[1.05em] shrink-0 items-center justify-center rounded-[0.3em] border disabled:opacity-50 ${
+              className={`mt-[0.18em] flex [font-size:inherit] h-[1.05em] min-h-0 w-[1.05em] shrink-0 items-center justify-center rounded-[0.3em] border disabled:opacity-50 ${
                 task.done
                   ? "border-transparent bg-[var(--accent)] text-[var(--on-accent)]"
                   : "border-[var(--edge)] bg-[var(--surface)] text-transparent"
               }`}
-              style={{ fontSize: "inherit" }}
             >
               <Check size="0.85em" strokeWidth={3} aria-hidden="true" />
             </Pressable>

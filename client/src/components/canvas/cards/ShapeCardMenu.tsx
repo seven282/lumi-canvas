@@ -1,6 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { SHAPE_TYPES, type ShapeStyle } from "../../../lib/core";
+import { SHAPE_TYPES, type ShapeStyle } from "../../../lib/card-layers";
 import { TEXT_COLORS } from "../../../lib/text-style";
 import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
 import { ColorInput, MenuItem, Slider, SwatchButton } from "../../ui";

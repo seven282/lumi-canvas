@@ -13,11 +13,8 @@ import type {
   ContextMenuState,
   ExportScope,
 } from "../../lib/app-shared";
-import type {
-  CodeExportTarget,
-  OfflineQueueEntry,
-  PerfAssessment,
-} from "../../lib/core";
+import type { CodeExportTarget } from "../../lib/core";
+import type { OfflineQueueEntry, PerfAssessment } from "../../lib/reliability";
 import type { AutoBackupPrefs } from "../../lib/prefs";
 import type { GridDensity } from "../../lib/shortcuts";
 import type { CanvasNode } from "../../lib/types";

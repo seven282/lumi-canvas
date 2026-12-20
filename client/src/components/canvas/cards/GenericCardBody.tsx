@@ -70,7 +70,7 @@ export function GenericCardBody(input: {
             </span>
           )}
           {isPinned(node) && (
-            <Pin size={12} className="shrink-0 text-[var(--accent)]" aria-label="已置顶" />
+            <Pin size={13} className="shrink-0 text-[var(--accent)]" aria-label="已置顶" />
           )}
           {node.kind === "ipadapter" && (
             <span className="ml-auto tabular-nums">权重 {node.data.weight || "0.8"}</span>
@@ -123,7 +123,7 @@ export function GenericCardBody(input: {
             </div>
           ) : (
             <div data-i18n-force className={`mx-3.5 flex min-h-22 flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] px-3 text-center text-xs text-[var(--dim)] ${hasMeta ? "mt-2.5" : "mt-3.5"}`} style={layerVis("image")}>
-              <ImagePlus size={20} strokeWidth={1.6} />
+              <ImagePlus size={22} strokeWidth={1.6} />
               {node.kind === "subject"
                 ? "点顶栏上传主体图或生成"
                 : node.kind === "character"
@@ -146,7 +146,7 @@ export function GenericCardBody(input: {
         )}
         {props.generating && (
           <div data-i18n-force className="mx-3.5 mt-2.5 flex items-center gap-2 rounded-xl bg-[var(--accent-soft)] px-3 py-2 text-xs font-medium text-[var(--accent)]">
-            <Spinner size={14} />
+            <Spinner size={15} />
             AI 生成中…
           </div>
         )}

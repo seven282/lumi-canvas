@@ -1,6 +1,6 @@
 // Selected-card top-bar props (v1.4.0 split from
 // CardTopBar.tsx): re-exported there for importers.
-import { type ShapeStyle } from "../../../lib/core";
+import type { ShapeStyle } from "../../../lib/card-layers";
 import { type TextStyle } from "../../../lib/text-style";
 import { type NodeCardProps } from "../NodeCard";
 import { type CanvasNode } from "../../../lib/types";

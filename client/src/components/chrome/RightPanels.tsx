@@ -1,15 +1,13 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { type UseQueryResult } from "@tanstack/react-query";
-import { AlertTriangle, MessageSquarePlus } from "lucide-react";
-import { type Dispatch, type ReactElement, type SetStateAction } from "react";
-import { type CanvasNode, type CanvasEdge } from "../../lib/types";
+import { MessageSquarePlus } from "lucide-react";
+import { type ReactElement } from "react";
+import { type CanvasNode } from "../../lib/types";
 import { Button } from "../ui";
 
 export function RightPanels(props: {
   addCommentFor: (target: CanvasNode) => Promise<void>;
   aiPresence: { mounted: boolean; leaving: boolean; };
-  boardQuery: UseQueryResult<{ nodes: CanvasNode[]; edges: CanvasEdge[]; }, Error>;
   generatePresence: { mounted: boolean; leaving: boolean; };
   inspectorPresence: { mounted: boolean; leaving: boolean; };
   readOnlyManual: boolean;
@@ -17,32 +15,20 @@ export function RightPanels(props: {
   renderGeneratePanel: () => ReactElement | null;
   renderInspector: () => ReactElement | null;
   selected: CanvasNode | null;
-  setSyncDismissedAt: Dispatch<SetStateAction<string>>;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
-  syncConflict: boolean;
-  syncQuery: UseQueryResult<{ boardId: number; updatedAt: string; nodeCount: number; serverTime: string; }, Error>;
 }) {
   const {
-    addCommentFor, aiPresence, boardQuery, generatePresence, inspectorPresence, readOnlyManual,
-    renderAiChat, renderGeneratePanel, renderInspector, selected, setSyncDismissedAt, showNotice,
-    syncConflict, syncQuery,
+    addCommentFor, aiPresence, generatePresence, inspectorPresence, readOnlyManual,
+    renderAiChat, renderGeneratePanel, renderInspector, selected,
   } = props;
   return (
     <>
         {/* On-demand right panels: 属性 / 生成 / AI — each appears
-            only when its function is picked, never on selection. */}
+            only when its function is picked, never on selection.
+            The sync-conflict banner lives in CanvasBanners' stack
+            (review 149), not at its own absolute anchor here. */}
         {inspectorPresence.mounted && renderInspector()}
         {generatePresence.mounted && renderGeneratePanel()}
         {aiPresence.mounted && renderAiChat()}
-
-        {syncConflict && syncQuery.data && (
-          <div role="alert" className="glass-panel banner-in absolute left-0 right-0 top-17 z-panel mx-auto flex w-fit max-w-gutter-vw items-center gap-2 rounded-full py-1.5 pl-3.5 pr-1.5 text-label font-medium">
-            <AlertTriangle size={15} className="shrink-0 text-[var(--warning)]" />
-            <span className="min-w-0 truncate">画布已在别处更新（{syncQuery.data.nodeCount} 张卡），刷新看最新版</span>
-            <Button variant="primary" size="sm" className="shrink-0"  aria-label="刷新画布到最新版" onClick={() => { setSyncDismissedAt(syncQuery.data?.updatedAt ?? ""); void boardQuery.refetch(); void syncQuery.refetch(); showNotice("已刷新到最新版"); }} >刷新</Button>
-            <Button variant="ghost" size="sm" className="shrink-0"  aria-label="暂不刷新，继续看当前版" onClick={() => setSyncDismissedAt(syncQuery.data?.updatedAt ?? "")} >先不刷</Button>
-          </div>
-        )}
 
         {readOnlyManual && selected && (
           <Button

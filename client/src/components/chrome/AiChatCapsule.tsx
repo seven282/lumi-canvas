@@ -45,7 +45,7 @@ export const AiChatCapsule = memo(function AiChatCapsule(props: {
                 alt=""
                 className="h-6 w-6 shrink-0 rounded-full bg-[var(--surface-2)] object-cover" loading="lazy" decoding="async" />
             ) : (
-              <Sparkles size={14} className="ml-1.5 text-[var(--info)]" />
+              <Sparkles size={15} className="ml-1.5 text-[var(--info)]" />
             )}
             与 AI 对话
             {selectedImageRefs.length > 1 && (

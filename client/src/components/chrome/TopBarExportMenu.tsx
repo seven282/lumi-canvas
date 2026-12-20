@@ -220,7 +220,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                   >
                     <MoreHorizontal size={17} />
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium leading-snug">
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium leading-snug" title="更多格式">
                     更多格式
                   </span>
                   <ChevronDown

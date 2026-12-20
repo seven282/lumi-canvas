@@ -4,6 +4,124 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.43] - 2026-12-20
+
+### 代码审查 39 项批准修复（131-169）
+- 安全/数据（131-143）：getWorkspace 先 count、空库条件
+  INSERT 防并发、viewer 不建板，分页越界不再刷项目；
+  所有画布写路径同批递增 boards.rev（update/batch/删除/
+  复制/连线/媒体/生成/改名等），restoreSnapshot 的
+  expectedRev 改必填、客户端无 rev 先刷新；Lottie 服务端
+  与客户端双层剥离 `x` 表达式与外部 assets（存储型 XSS
+  面关闭，关键帧切线 x 数组不受影响）；logClientActivity
+  30/分钟限流 + board 校验 + 访客行标记；batchUpdateNodes
+  任一行零命中整批拒绝（守卫扩到全部行）；集成测试
+  db.batch 替身改 sqlite 事务 + 返回结果（7 处统一）；
+  回收站恢复查连线容量、丢弃连线如实计数；删除/改名统一
+  returning() 诚实判定；模板/主体包达 1000 上限拒绝新建
+  （不再静默删最旧，响应带 pruned，保留清理写活动日志）；
+  主体资产包主体+辅助+连线+refIds 同批原子落地、refIds
+  真 CAS；快照去重改双路哈希+字节数、auto/before-restore
+  同设 64MB 单份上限、capture 有界；boards 全表查改定向
+  inArray、日志修剪改 count+定向删；parseDataStrict 区分
+  空/损坏，上传/生成写回遇损坏拒绝清卡并记 ops。
+- 性能（150-156/167/168）：词表 65.6KB→48KB（删重复/
+  未用/有害单字条目）、gzip 预算下调锁定（JS 478KB/合计
+  494KB，实测 JS gzip 约 474.5KB；净降约 1.9KB，未达
+  8KB 目标，新增功能抵消大部）；编辑类失效改本地 patch
+  workspace（结构性变更仍整板重拉）；getBoard 五查并行 +
+  图片 URL 30 秒短缓存；离线缓存惰性解析；整板 PNG 并发
+  上限 5/优先缩略图/面积封顶/分片绘制/走廊索引；看板/
+  甘特 150 条上限+显示更多、甘特依赖单遍索引；资产分组
+  单遍索引+memo；撤销哈希增量+快照字节封顶；同步轮询
+  60 秒+编辑后即时查，getSyncStatus 去掉全板排序查，
+  迁移 0015 加 (board_id, updated_at) 索引。
+- 无障碍/设计（146-149/157-164/169）：英文长句整句登记
+  + lint 抽样门禁；F6 在顶栏/左栏/画布轮换焦点（快捷键
+  面板已登记）；菜单键盘打开聚焦首项、Esc 回焦；五类
+  横幅并入同一堆叠容器；Field 原语统一标签并迁移手写
+  label（棘轮 0）；截断文本补 title（棘轮 0）；stagger
+  延迟改令牌助手 + 裸 ms 拦截；浅色状态色对比度达标；
+  设计棘轮偿还（内联 180→160、阶梯外图标 217→6、lib
+  原始色 69→5，上限同步下调）；core barrel 引用 97→26
+  （未归零）；AiModelSettings 拆出 AiModelPicker
+  （components.css 按域拆分未做）；ENGINEERING 更新 +
+  文档数字门禁，删除死配置 eslint.config.mjs；
+  触屏所有 .ui-input 统一 16px。
+- 门禁（144/145/165/166）：覆盖率下限抬升并给
+  components/hooks 单设 tier；CI typecheck 扩到 server
+  全量 + client lib（sdk/react type shim），bundle CI
+  改源码体积近似预算；uiFrameOf preset 白名单 + 非有限
+  数值拦截；escapeHtml/clampNum 收敛 primitives，跨
+  bundle 镜像加契约测试。
+- BYOK DNS rebinding 复查（108）改走 privileged 通道：
+  `server/src/privileged.ts` 宿主侧解析，aiAssist/
+  sendToChat/testAiModel 声明契约并注入 resolveFn，
+  action 代码不再动态/静态导入 node: 模块（构建校验
+  通过）；lint 豁免 privileged 入口、API 文档解析容忍
+  privileged 声明行。
+- 测试：新增 review-1642-server（14）、client-a（17）、
+  client-b（20）行为测试。检查位置：F6 焦点轮换、键盘
+  开菜单、横幅堆叠、整板 PNG 导出提示、看板/甘特显示
+  更多、模板达上限提示、Lottie 含表达式文件导入；
+  旧安卓 WebView/Windows 实机未确认。
+
+## [1.6.42] - 2026-12-20
+
+### BYOK 审查批准接管收尾（依赖卫生修复）
+- 检查位置：AI 对话齿轮「AI 模型设置」（v1.6.41 已补齐
+  审查 107-130，本版为批准后接管核实与收尾）。
+- `package.json` 恢复 version/license 并清掉脚手架带回的
+  recharts/zod，依赖卫生门禁恢复全绿；其余门禁
+  （版本一致、lint、typecheck、令牌、format、测试、
+  覆盖率、bundle 预算）逐项复跑核实。
+
+## [1.6.41] - 2026-12-20
+
+### BYOK 代码审查 24 项补齐（107-130，续 v1.6.40 弹窗轮）
+- 检查位置：AI 对话齿轮「AI 模型设置」与对话模型行。
+  v1.6.40 已修 owner 判定（107）、删除二次确认（110）、
+  弹窗限高（111）、字段级错误（116）；本版补齐其余。
+- 安全：SSRF 改 IP 解析判定（IANA 非全局网段、尾点、
+  *.localhost、IPv4 映射/NAT64/6to4 嵌入地址），调用前
+  DNS 解析校验全部 A/AAAA 防 rebinding（108）；响应体
+  流式限长 1MB + content-type 校验、结果字段限长
+  （120）；provider 服务端枚举（118）；12 上限条件插入
+  原子化、更新带 version CAS、冲突明确报错（126，
+  迁移 0014 加 version 列）。
+- Key 明文存储明示（平台无密钥托管，无法信封加密）：
+  弹窗与 SECURITY.md 写明，导出/备份不含 ai_models，
+  新增 clearAiModelKeys 一键清空全部 Key（113，共
+  74 个 action）；隐私告知补卡片上下文外发与回落再发
+  内置，自定义域名首次保存确认 host（122）。
+- 回落可观测：ByokError 原因码 auth/timeout/http/shape/
+  config-gone 透传 fellBackReason，前端按原因提示，ops
+  记脱敏原因与耗时（121）。
+- 弹窗：未保存草稿关闭/切换两步确认（114）；保存/测试/
+  删除统一 busy 锁定、测试结果带草稿指纹（115）；服务端
+  错误落字段并聚焦首错（116）；骨架/空态/错误重试复用
+  SkeletonRows/EmptyState（117）；切换厂商保留手填地址
+  并给「使用厂商默认地址」（118）；表单滚动定位、焦点
+  转移与 form 提交（119）；改地址未填 Key 时禁用测试并
+  在 Key 字段下提示（109）；模型行 title、接近上限计数、
+  无配置时对话区「添加自己的模型」文字入口、齿轮粗指针
+  44px（127）；粗指针弹窗输入 16px + enterKeyHint（128）；
+  useAiModels 共享 staleTime、保存/删除本地合并缓存
+  （129）；DialogPanel scroll 默认限高 92dvh，全屏
+  backdrop-blur 纳入粗指针/流畅/平移降级（111/123）。
+- 选择器行常驻占位（加载骨架/失败重试/添加入口），不再
+  异步插入顶动输入区（124）。文档：SECURITY 删过期表述
+  并补 BYOK 一节，README 中英文数据模型补 ai_models
+  （125）。等量置换守 bundle 预算（130，删未用 drawer-in CSS），每轮跑
+  check-bundle。
+- 测试：新增 tests/ai-byok-1641.test.ts（action 层行为：
+  Key 不回传、改地址须重填、已存 Key 不发往传入地址、
+  12 上限、删不存在、非 owner 形态矩阵、CAS、清空
+  Key、回落原因；SSRF 9 类绕过、DNS rebinding、流式
+  超限）；check-coverage 对 ai-models.ts 设单文件下限
+  （112）。超限响应改为明确报错（v1.6.40 的截断解析
+  测试同步更新）。
+
 ## [1.6.40] - 2026-12-20
 
 ### AI 模型弹窗优化（代码审查执行）

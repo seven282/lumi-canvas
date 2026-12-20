@@ -2,7 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { duplicateKeeperScore } from "../../lib/core";
+import { duplicateKeeperScore } from "../../lib/reliability";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { CopyCheck, X } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";

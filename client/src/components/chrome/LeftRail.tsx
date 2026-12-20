@@ -3,7 +3,7 @@
 import type { MenuKey } from "../../hooks/useCanvasUiState";
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { SHAPE_TYPES } from "../../lib/core";
+import { SHAPE_TYPES } from "../../lib/card-layers";
 import { CONTENT_BRAND, CONTENT_INK, CONTENT_SHAPE_FILL } from "../../lib/tokens";
 import { IconButton, MenuGroup, MenuItem } from "../ui";
 import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRight, Minus, Square, FileText, Image as ImageIcon, PersonStanding, Clapperboard, Link2, Frame, Upload, MoreHorizontal, Fingerprint, LayoutDashboard, Sparkles, AudioLines, CirclePlay, Files, FolderUp, LayoutTemplate, StickyNote, MessageSquarePlus, Blend, ScanFace } from "lucide-react";
@@ -140,7 +140,7 @@ export const LeftRail = memo(function LeftRail(props: {
                       });
                     }}
                   >
-                    {t.key === "ellipse" ? <Circle size={16} /> : t.key === "triangle" ? <Triangle size={16} /> : t.key === "diamond" ? <Diamond size={16} /> : t.key === "arrow" ? <MoveUpRight size={16} /> : t.key === "line" ? <Minus size={16} /> : <Square size={16} />}
+                    {t.key === "ellipse" ? <Circle size={17} /> : t.key === "triangle" ? <Triangle size={17} /> : t.key === "diamond" ? <Diamond size={17} /> : t.key === "arrow" ? <MoveUpRight size={17} /> : t.key === "line" ? <Minus size={17} /> : <Square size={17} />}
                     {t.label}
                   </MenuItem>
                 ))}

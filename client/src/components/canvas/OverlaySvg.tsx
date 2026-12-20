@@ -1,6 +1,7 @@
 // Inline-SVG rendering of card shape bodies and added overlay layers
 // (curved text, shape layers). Canvas graphics, not UI icons.
-import { clamp, fontPresetOf, shapeStyleOf, type OverlayLayer } from "../../lib/core";
+import { clamp } from "../../lib/primitives";
+import { fontPresetOf, shapeStyleOf, type OverlayLayer } from "../../lib/card-layers";
 import { strokeColorFor } from "../../lib/text-style";
 import type { CanvasNode } from "../../lib/types";
 

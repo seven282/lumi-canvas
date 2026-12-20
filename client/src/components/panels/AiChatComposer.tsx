@@ -1,7 +1,7 @@
 // AI chat composer （与 AI 对话， v1.2.3 split from AiPanels.tsx
 // so the generate panel and the composer evolve separately).
 import { api } from "../../api";
-import { hasCardImage } from "../../lib/core";
+import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
 import { ScrollRow, Spinner, Textarea, IconButton, ToggleChip } from "../ui";
@@ -15,6 +15,7 @@ import { chatTemplateContextOf } from "../../lib/chat-templates";
 import { useAtMention } from "../../hooks/useAtMention";
 import { MentionChips, MentionPicker } from "./MentionPicker";
 import { AiModelPicker, AiModelSettings } from "./AiModelSettings";
+import { fellBackNotice } from "../../lib/ai-models";
 
 /** 与 AI 对话 composer: selected pictures ride along as reference
  *  chips; typing @引用 picks any board card (subjects by @名，带主图
@@ -94,9 +95,9 @@ export function AiChatComposer(props: {
         instruction: input.trim(),
         modelId: activeModelId,
       }),
-    onSuccess: ({ count, reply, engine, fellBack }) => {
+    onSuccess: ({ count, reply, engine, fellBack, fellBackReason }) => {
       const note = reply ? `${engine} 已回复`
-        : fellBack ? "自有模型没连上，已回落内置发到主对话"
+        : fellBack ? fellBackNotice(fellBackReason, "发到主对话")
         : count > 0 ? `已发到主对话 · 带 ${count} 张图引用，改好放回画布新卡`
         : nodeChip ? `已发到主对话 · 引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」`
         : "已发到主对话，去对话里看回复";
@@ -127,7 +128,7 @@ export function AiChatComposer(props: {
       if (aiNode)
         setAiResult({ nodeId: aiNode.id, mode, text: r.text, shots: r.shots });
       props.showNotice(r.fellBack
-        ? "自有模型没连上，已回落内置模型写好，检查后写回卡片"
+        ? fellBackNotice(r.fellBackReason, "模型写好，检查后写回卡片")
         : `AI 写好了（${r.engine}），检查后写回卡片`);
     },
     onError: (e) => props.showNotice(
@@ -317,22 +318,21 @@ export function AiChatComposer(props: {
           )}
         </p>
         {!props.readOnly && (
-          <IconButton aria-label="AI 模型设置" title="AI 模型设置" size={32}
-            className="shrink-0 justify-center min-h-0"
-            onClick={() => setShowModelSettings(true)}>
-            <Settings2 size={15} />
-          </IconButton>
+          <IconButton aria-label="AI 模型设置" title="AI 模型设置" size={36}
+            className="shrink-0 justify-center" onClick={() => setShowModelSettings(true)}>
+            <Settings2 size={15} /></IconButton>
         )}
         <IconButton
           aria-label="关闭与 AI 对话"
           onClick={props.onClose}
           size={32} className="shrink-0 justify-center min-h-0"
         >
-          <X size={16} />
+          <X size={17} />
         </IconButton>
       </div>
 
-      {!props.readOnly && <AiModelPicker onModelChange={setActiveModelId} />}
+      {!props.readOnly && <AiModelPicker onModelChange={setActiveModelId}
+        onOpenSettings={() => setShowModelSettings(true)} />}
 
       <AiChatResult
         sentLog={sentLog}
@@ -497,7 +497,7 @@ export function AiChatComposer(props: {
           {send.isPending ? (
             <Spinner size={17} />
           ) : (
-            <ArrowUp size={18} />
+            <ArrowUp size={17} />
           )}
         </IconButton>
       </div>

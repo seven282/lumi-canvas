@@ -1,6 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { type OverlayLayer, blendCss, fontPresetOf, clamp, type CardLayer, type BuiltinLayerState } from "../../../lib/core";
+import { type OverlayLayer, blendCss, fontPresetOf, type CardLayer, type BuiltinLayerState } from "../../../lib/card-layers";
+import { clamp } from "../../../lib/primitives";
 import { colorOf } from "../../../lib/node-utils";
 import { CONTENT_BLACK, CONTENT_BRAND } from "../../../lib/tokens";
 import { hexToRgba, strokeColorFor, TEXT_LINE_HEIGHT, textStrokeShadow } from "../../../lib/text-style";

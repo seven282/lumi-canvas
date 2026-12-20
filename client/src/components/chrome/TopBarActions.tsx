@@ -117,7 +117,7 @@ export function TopBarActions(props: TopBarActionsProps) {
             }}
             className={showExportMenu ? "bg-[var(--surface-2)]" : ""}
           >
-            {exportBusy ? <Spinner size={16} /> : <Download size={17} />}
+            {exportBusy ? <Spinner size={17} /> : <Download size={17} />}
           </IconButton>
           {exportMenu}
         </div>
@@ -137,7 +137,7 @@ export function TopBarActions(props: TopBarActionsProps) {
             }}
             className={showTopMore ? "bg-[var(--surface-2)]" : ""}
           >
-            <MoreHorizontal size={18} />
+            <MoreHorizontal size={17} />
           </IconButton>
           {moreMenu}
         </div>

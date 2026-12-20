@@ -271,7 +271,7 @@ export function GeneratePanel(props: {
       className={`${SIDE_PANEL_CLS} ${props.leaving ? "inspector-out leaving" : "inspector-in"}`}
     >
       <SidePanelHeader
-        icon={<Sparkles size={16} />}
+        icon={<Sparkles size={17} />}
         title="生成"
         subtitle={node.title || meta.label}
         onClose={props.onClose}

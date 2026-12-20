@@ -82,7 +82,7 @@ export function CalendarBoard(props: {
         <DialogHeader
           title={
             <>
-              <CalendarDays size={18} className="shrink-0 text-[var(--accent)]" />
+              <CalendarDays size={17} className="shrink-0 text-[var(--accent)]" />
               日历视图
             </>
           }
@@ -94,7 +94,7 @@ export function CalendarBoard(props: {
           <IconButton  aria-label="上个月"
             variant="surface" size={32} className="justify-center"
             onClick={() => setMonth((m) => shiftMonth(m, -1))}>
-            <ChevronLeft size={16} />
+            <ChevronLeft size={17} />
           </IconButton>
           <span className="min-w-23 text-center text-sm font-semibold" aria-live="polite">
             {monthLabel(month)}
@@ -102,7 +102,7 @@ export function CalendarBoard(props: {
           <IconButton  aria-label="下个月"
             variant="surface" size={32} className="justify-center"
             onClick={() => setMonth((m) => shiftMonth(m, 1))}>
-            <ChevronRight size={16} />
+            <ChevronRight size={17} />
           </IconButton>
           <Button variant="ghost" size="sm" className="ml-auto text-[var(--accent)]"  aria-label="回到本月今天"
             onClick={() => { setMonth(monthKeyOf(new Date())); setSelectedDay(today); }}>

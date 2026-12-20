@@ -1,8 +1,9 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 
-import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation";
-import { type OverlayLayer, type ShapeStyle, blendCss, builtinStateOf, cardLayersOf, clamp, shapeStyleOf } from "../../lib/core";
+import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation"; import { staggerDelay } from "../../lib/motion";
+import { type OverlayLayer, type ShapeStyle, blendCss, builtinStateOf, cardLayersOf, shapeStyleOf } from "../../lib/card-layers";
+import { clamp } from "../../lib/primitives";
 
 import { KIND_META } from "../../lib/kind-meta";
 
@@ -365,7 +366,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
           (props.dragging ? 1000 : 0) +
           (props.primary && !isFrame ? 200000 : 0),
         animationDelay:
-          props.enterDelay != null ? `${props.enterDelay}ms` : undefined,
+          props.enterDelay != null ? staggerDelay(props.enterDelay) : undefined,
       }}
     >
       {/* The card's only title: name label above its top-left corner

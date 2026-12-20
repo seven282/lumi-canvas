@@ -4,12 +4,8 @@
 // add a prerequisite card, see who blocks whom, cycles refused.
 // Opens only from 顶栏「更多 → 甘特图」.
 import { ChartGantt, Diamond, Link2, X } from "lucide-react";
-import {
-depCandidates,
-depStateOf,
-dependentsOf,
-serializeDeps,
-} from "../../lib/card-deps";
+import { serializeDeps } from "../../lib/card-deps";
+import { depIndexOf } from "../../lib/card-deps-index";
 import { ganttModel, ganttRangeLabel, startOf } from "../../lib/card-gantt";
 import {
 criticalPath,
@@ -21,7 +17,8 @@ import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import { KIND_META } from "../../lib/kind-meta";
 import type { CanvasNode } from "../../lib/types";
-import { DateField, DialogHeader, DialogPanel, DialogShell, EmptyState, Select, IconButton, RowButton, TextButton, ToggleChip } from "../ui";
+import { Button, DateField, DialogHeader, DialogPanel, DialogShell, EmptyState, Select, IconButton, RowButton, TextButton, ToggleChip } from "../ui";
+import { useMemo, useState } from "react";
 
 export function GanttBoard(props: {
   nodes: CanvasNode[];
@@ -33,6 +30,11 @@ export function GanttBoard(props: {
 }) {
   const today = todayKey();
   const model = ganttModel(props.nodes, today);
+  // Review 155: render in slices like the asset list (150) and
+  // answer every row's dependency questions from one index.
+  const [visibleLimit, setVisibleLimit] = useState(150);
+  const depIndex = useMemo(() => depIndexOf(props.nodes), [props.nodes]);
+  const visibleRows = model.rows.slice(0, visibleLimit);
   const critical = criticalPath(props.nodes);
   const milestones = milestoneState(props.nodes, today);
   const titleOf = (node: CanvasNode) => node.title || KIND_META[node.kind].label;
@@ -81,12 +83,12 @@ export function GanttBoard(props: {
                 <span>{model.rangeEnd}</span>
               </div>
               <ul className="mt-1.5 flex flex-col gap-2">
-                {model.rows.map((row) => {
+                {visibleRows.map((row) => {
                   const node = row.card;
                   const status = cardStatusOf(node.data);
-                  const dep = depStateOf(props.nodes, node);
-                  const waiting = dependentsOf(props.nodes, node.id);
-                  const candidates = depCandidates(props.nodes, node);
+                  const dep = depIndex.stateOf(node);
+                  const waiting = depIndex.dependentsOf(node.id);
+                  const candidates = depIndex.candidatesFor(node);
                   const barColor = row.done
                     ? "var(--success)"
                     : row.overdue
@@ -230,6 +232,14 @@ export function GanttBoard(props: {
                   );
                 })}
               </ul>
+              {model.rows.length > visibleLimit && (
+                <Button variant="ghost" size="sm" className="mt-2 w-full text-[var(--dim)] hover:text-[var(--text)]"
+                  aria-label="显示更多甘特行"
+                  onClick={() => setVisibleLimit((v) => v + 150)}
+                >
+                  显示更多（已显示 {visibleLimit} / 共 {model.rows.length} 张）
+                </Button>
+              )}
             </>
           )}
           {model.unscheduled.length > 0 && (

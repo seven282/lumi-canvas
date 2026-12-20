@@ -31,26 +31,26 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
                   <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium">
                     <PersonStanding size={15} className="text-[var(--accent)]" /> 人物卡
                   </span>
-                  <span className="empty-link w-7 border-t border-dashed border-[var(--edge)]" style={{ animationDelay: "90ms" }} />
-                  <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium" style={{ animationDelay: "150ms" }}>
+                  <span className="empty-link w-7 border-t border-dashed border-[var(--edge)] delay-step-15" />
+                  <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium delay-step-25">
                     <ImagePlus size={15} className="text-[var(--cat-violet)]" /> 参考图
                   </span>
-                  <span className="empty-link w-7 border-t border-dashed border-[var(--edge)]" style={{ animationDelay: "240ms" }} />
-                  <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium" style={{ animationDelay: "300ms" }}>
+                  <span className="empty-link w-7 border-t border-dashed border-[var(--edge)] delay-step-4" />
+                  <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium delay-step-5">
                     <Clapperboard size={15} className="text-[var(--cat-green)]" /> 镜头卡
                   </span>
                 </div>
-                <h2 className="stagger-in mt-6 text-title font-semibold tracking-tight" style={{ animationDelay: "60ms" }}>
+                <h2 className="stagger-in mt-6 text-title font-semibold tracking-tight delay-step-1">
                   把人物资产摊在画布上
                 </h2>
-                <p className="stagger-in mt-2 max-w-sm text-sm leading-relaxed text-[var(--dim)]" style={{ animationDelay: "140ms" }}>
+                <p className="stagger-in mt-2 max-w-sm text-sm leading-relaxed text-[var(--dim)] delay-step-25">
                   建人物卡配参考图，再连到镜头卡，复制时自动拼好带一致性提示词的视频提示词。
                 </p>
-                <div className="stagger-in mt-6 flex flex-wrap justify-center gap-2" style={{ animationDelay: "220ms" }}>
+                <div className="stagger-in mt-6 flex flex-wrap justify-center gap-2 delay-step-35">
                   <Button variant="primary" className="shadow-lg"
                     onClick={() => addNode("character")}
                   >
-                    <PersonStanding size={16} /> 新建人物卡
+                    <PersonStanding size={17} /> 新建人物卡
                   </Button>
                   <Button
                     onClick={() => pickImageFor(null)}
@@ -66,7 +66,7 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
                     <Bot size={15} /> 一句话 AI 建项目
                   </Button>
                 </div>
-                <p className="stagger-in mt-5 flex items-center gap-2 text-xs text-[var(--dim)]" style={{ animationDelay: "300ms" }}>
+                <p className="stagger-in mt-5 flex items-center gap-2 text-xs text-[var(--dim)] delay-step-5">
                   <TextButton
                     tone="dim" size="sm"
                     aria-label="批量导入资产"
@@ -98,16 +98,14 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
               >
                 <div className="skeleton h-36 w-24 sm:h-44 sm:w-32" />
                 <div
-                  className="skeleton h-44 w-28 sm:h-56 sm:w-40"
-                  style={{ animationDelay: "150ms" }}
+                  className="skeleton h-44 w-28 sm:h-56 sm:w-40 delay-step-25"
                 />
                 <div
-                  className="skeleton hidden h-32 w-24 sm:block sm:h-40 sm:w-32"
-                  style={{ animationDelay: "300ms" }}
+                  className="skeleton hidden h-32 w-24 sm:block sm:h-40 sm:w-32 delay-step-5"
                 />
               </div>
               <p className="flex items-center text-sm text-[var(--dim)]">
-                <Spinner size={16} className="mr-2" /> 打开画布中…
+                <Spinner size={17} className="mr-2" /> 打开画布中…
               </p>
               {slowOpen && (
                 <>

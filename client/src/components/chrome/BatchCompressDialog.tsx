@@ -48,7 +48,7 @@ export function BatchCompressDialog(props: {
       <DialogPanel label="批量压缩" compact scroll maxHeight="92%">
         <DialogHeader
           title={<>
-            <Minimize2 size={18} className="shrink-0 text-[var(--accent)]" />
+            <Minimize2 size={17} className="shrink-0 text-[var(--accent)]" />
             批量压缩
           </>}
           subtitle={`所选 ${props.targets.length} 张 · ${images.length} 张有图 · 打包 ZIP，原图不动`}

@@ -1,7 +1,7 @@
 // Card title label （卡片标题 + 颜色标记色点， v1.2.5 split from
 // NodeCard): the name above the card's top-left corner, with the
 // colour-mark dot so batch colour marks read at a glance.
-import { clamp } from "../../../lib/core";
+import { clamp } from "../../../lib/primitives";
 import { KIND_META } from "../../../lib/kind-meta";
 import { colorOf } from "../../../lib/node-utils";
 import { colorMarkLabel } from "../../../lib/batch-edit";
@@ -46,7 +46,7 @@ export function CardLabel(props: {
       >
         {meta.icon}
       </span>
-      <span className="truncate" data-i18n-ignore={node.title ? true : undefined}>{node.title || meta.label}</span>
+      <span className="truncate" title={node.title || meta.label} data-i18n-ignore={node.title ? true : undefined}>{node.title || meta.label}</span>
       {cardStatusOf(node.data) && (
         <span
           className="shrink-0 rounded-full px-1.5 font-semibold text-[var(--on-solid)]"

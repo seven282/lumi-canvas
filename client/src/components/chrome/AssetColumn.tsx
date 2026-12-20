@@ -2,7 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { type BuiltinLayerState, type OverlayLayer } from "../../lib/core";
+import type { BuiltinLayerState, OverlayLayer } from "../../lib/card-layers";
 import { AssetList, LibraryPanel, type CardSearchNav } from "../panels/AssetPanels";
 import { LayersPanel } from "../panels/LayersPanel";
 import { SubjectPanel } from "../panels/TimelinePanel";

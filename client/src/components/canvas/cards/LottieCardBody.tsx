@@ -38,7 +38,7 @@ export function LottieCardBody(props: {
                 />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3 text-center text-xs text-[var(--dim)]">
-                  <CirclePlay size={20} strokeWidth={1.6} />
+                  <CirclePlay size={22} strokeWidth={1.6} />
                   选中后点顶栏上传图标，放 Lottie JSON
                 </div>
               )}
@@ -55,7 +55,7 @@ export function LottieCardBody(props: {
                 }}
                 variant="accent" className="shrink-0 justify-center"
               >
-                {lottiePlaying ? <Pause size={16} /> : <Play size={16} />}
+                {lottiePlaying ? <Pause size={17} /> : <Play size={17} />}
               </IconButton>
               <span className="min-w-0 flex-1 truncate text-xs text-[var(--dim)]" title={node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}>
                 {node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}

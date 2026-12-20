@@ -8,7 +8,8 @@ import { kanbanColumns, kanbanMoveTarget, kanbanSummary } from "../../lib/kanban
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState } from "../../lib/card-due";
 import type { CardStatusKey } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { DateField, DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, RowButton } from "../ui";
+import { Button, DateField, DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, RowButton } from "../ui";
+import { useState } from "react";
 
 export function KanbanBoard(props: {
   nodes: CanvasNode[];
@@ -20,13 +21,17 @@ export function KanbanBoard(props: {
 }) {
   const columns = kanbanColumns(props.nodes);
   const summary = kanbanSummary(props.nodes);
+  // Review 155: each column renders in slices (150, like the
+  // asset list) instead of every card at once.
+  const [limits, setLimits] = useState<Record<string, number>>({});
+  const limitOf = (key: string) => limits[key] ?? 150;
   return (
     <DialogShell onClose={props.onClose}>
       <DialogPanel label="看板视图" size="6xl" column compact maxHeight="88%">
         <DialogHeader
           title={
             <>
-              <SquareKanban size={18} className="shrink-0 text-[var(--accent)]" />
+              <SquareKanban size={17} className="shrink-0 text-[var(--accent)]" />
               看板视图
             </>
           }
@@ -66,7 +71,7 @@ export function KanbanBoard(props: {
                   )}
                 </header>
                 <ul className="scroll-fade-y flex flex-col gap-1.5 overflow-y-auto">
-                  {column.cards.map((node) => {
+                  {column.cards.slice(0, limitOf(column.key)).map((node) => {
                     const state = dueState(node.data);
                     const left = kanbanMoveTarget(node.data, -1);
                     const right = kanbanMoveTarget(node.data, 1);
@@ -110,7 +115,7 @@ export function KanbanBoard(props: {
                                 left !== null && props.onSetStatus(node, left)
                               }
                             >
-                              <ChevronLeft size={14} />
+                              <ChevronLeft size={15} />
                             </IconButton>
                             <DateField
                               ariaLabel={`设置 ${node.title || "卡片"} 的截止日期`}
@@ -126,14 +131,28 @@ export function KanbanBoard(props: {
                                 right !== null && props.onSetStatus(node, right)
                               }
                             >
-                              <ChevronRight size={14} />
+                              <ChevronRight size={15} />
                             </IconButton>
                           </div>
                         )}
                       </li>
                     );
                   })}
-
+                  {column.cards.length > limitOf(column.key) && (
+                    <li>
+                      <Button variant="ghost" size="sm" className="w-full text-[var(--dim)] hover:text-[var(--text)]"
+                        aria-label={`显示更多${column.label}卡片`}
+                        onClick={() =>
+                          setLimits((prev) => ({
+                            ...prev,
+                            [column.key]: limitOf(column.key) + 150,
+                          }))
+                        }
+                      >
+                        显示更多（已显示 {limitOf(column.key)} / 共 {column.cards.length} 张）
+                      </Button>
+                    </li>
+                  )}
                 </ul>
               </section>
             ))}

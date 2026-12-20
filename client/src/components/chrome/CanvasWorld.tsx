@@ -3,7 +3,7 @@
 import { memo } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { type ExportScope, type ContextMenuState } from "../../lib/app-shared";
-import { clamp, hasCardImage, type OverlayLayer, type ShapeStyle } from "../../lib/core";
+import { clamp } from "../../lib/primitives"; import { hasCardImage, type OverlayLayer, type ShapeStyle } from "../../lib/card-layers";
 import { FIELDS } from "../../lib/fields";
 import { isPinned, frameMembers, frameMembersById, slotFilledCount, sortedShots } from "../../lib/node-utils";
 import { type TextStyle } from "../../lib/text-style";
@@ -346,7 +346,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                     node.id === freshNodeId
                       ? 0
                       : staggerBoardId != null && staggerBoardId === activeBoardId
-                        ? Math.min(i * 35, 280)
+                        ? Math.min(i * 0.5, 4.5)
                         : null
                   }
                   onNotice={showNotice}
