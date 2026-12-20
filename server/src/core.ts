@@ -361,7 +361,98 @@ export function optimisticLockConflict(
   return currentUpdatedAtMs !== expectedMs;
 }
 
-export const expectedUpdatedAtSchema = z.string().max(40).optional();
+/** Optimistic-lock token must be a real ISO datetime: a garbage
+ *  string used to parse to NaN, poison batchNow into an Invalid
+ *  Date for the whole batch, and silently drop the CAS guard. */
+export const expectedUpdatedAtSchema = z
+  .string()
+  .max(40)
+  .refine(
+    (v) =>
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:?\d{2})$/.test(
+        v,
+      ) && Number.isFinite(Date.parse(v)),
+    { message: "版本时间戳不合法，请刷新画布再保存。" },
+  )
+  .optional();
+
+/** ---- Server-produced values clamped to the input schemas ----
+ *  Write paths that derive values server-side (duplicate title,
+ *  clone offset, AI plan fields, generation prompt) must never
+ *  store a row the strict payload schema would later reject as
+ *  "损坏" on snapshot/trash restore. Clamp at write time. */
+export const clampCoord = (v: number): number =>
+  Number.isFinite(v) ? Math.min(100_000, Math.max(-100_000, v)) : 0;
+export const clampTitle = (v: string): string => v.slice(0, 80);
+export const clampCardW = (v: number): number =>
+  Number.isFinite(v) ? Math.min(3000, Math.max(40, v)) : 260;
+export const clampCardH = (v: number): number =>
+  Number.isFinite(v) ? Math.min(3000, Math.max(24, v)) : 320;
+export const clampZOrder = (v: number): number =>
+  Number.isFinite(v)
+    ? Math.min(1_000_000, Math.max(-1_000_000, Math.round(v)))
+    : 1;
+
+/** Clamp a card data record to dataInSchema bounds (<=128 keys,
+ *  key <=64, value <=4000 / uiDesign <=120000), truncating
+ *  instead of rejecting so server-derived data always restores. */
+export function clampData(
+  data: Record<string, string>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(data)) {
+    if (Object.keys(out).length >= 128) break;
+    if (typeof v !== "string") continue;
+    out[k.slice(0, 64)] = v.slice(0, k === "uiDesign" ? UI_DESIGN_MAX : 4000);
+  }
+  return out;
+}
+export const clampDataJson = (raw: string): string =>
+  JSON.stringify(clampData(parseData(raw)));
+
+/** Data keys holding a single board-local card id. When cards are
+ *  re-id'd (trash restore / import / clone) these must be remapped
+ *  or stripped — never left pointing at the old id, which may now
+ *  belong to another project. */
+export const DATA_REF_ID_KEYS = [
+  "firstFrameId", "lastFrameId", "slotFront", "slotSide",
+  "slotBack", "slotExpressions", "coverNodeId", "generatedFrom",
+  "extendedFrom",
+] as const;
+
+/** Rewrite board-local id references in card data through idMap.
+ *  References outside the map are stripped, unless keepIds names
+ *  cards that stay valid on the target board (trash restore back
+ *  into its original project). refIds is a comma id list. */
+export function remapDataRefs(
+  data: Record<string, string>,
+  idMap: Map<number, number>,
+  keepIds?: ReadonlySet<number>,
+): Record<string, string> {
+  const out = { ...data };
+  for (const key of DATA_REF_ID_KEYS) {
+    const raw = out[key];
+    if (raw == null || raw === "") continue;
+    const old = Number(raw);
+    const mapped = Number.isInteger(old) ? idMap.get(old) : undefined;
+    if (mapped != null) out[key] = String(mapped);
+    else if (!(keepIds?.has(old) ?? false)) delete out[key];
+  }
+  if (out.refIds) {
+    const mapped = out.refIds
+      .split(",")
+      .map(Number)
+      .flatMap((old) => {
+        const hit = idMap.get(old);
+        if (hit != null) return [hit];
+        return keepIds?.has(old) ? [old] : [];
+      });
+    const unique = [...new Set(mapped)];
+    if (unique.length > 0) out.refIds = unique.join(",");
+    else delete out.refIds;
+  }
+  return out;
+}
 
 /** Card lock flag (data.layerLocked) is a placement guard on the
  *  original card only: copies (clone / paste / template apply)

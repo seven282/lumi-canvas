@@ -29,13 +29,8 @@ import {
   toggleChecklistItem,
 } from "../client/src/lib/ui-checklist";
 import { suggestMusic, storyboardPackManifest } from "../client/src/lib/music-suggest";
-import {
-  defaultDesign,
-  makeElement,
-  parseDesign,
-  serializeDesign,
-  toSkillDesignJson,
-} from "../client/src/lib/ui-design";
+import { defaultDesign, makeElement } from "../client/src/lib/ui-design";
+import { parseDesign, serializeDesign, toSkillDesignJson } from "../client/src/lib/ui-design-io";
 import { exportHtml, exportReact } from "../client/src/lib/ui-design-export";
 
 describe("batch rename v2", () => {

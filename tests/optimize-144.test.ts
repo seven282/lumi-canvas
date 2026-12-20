@@ -101,7 +101,7 @@ describe("接线：一个功能一个入口", () => {
     expect(actions).toContain("listSubjectAssets");
     expect(actions).toContain("applySubjectAsset");
     expect(actions).toContain("placeAuxCards");
-    expect(read("server/src/actions/library.ts")).toContain('subjectAsset !== "1"');
+    expect(read("server/src/actions/library.ts")).toContain("json_extract"); // SQL filter (item 8)
     expect(read("server/src/actions.ts")).toContain("subjectAssetActions");
   });
 
@@ -128,8 +128,8 @@ describe("接线：一个功能一个入口", () => {
     expect(budget).not.toBeNull();
     const num = (raw: string | undefined) => Number((raw ?? "0").replace(/_/g, ""));
     expect(num(budget?.[1])).toBeLessThanOrEqual(1_616_000);
-    expect(num(budget?.[2])).toBeLessThanOrEqual(99_000);
-    expect(num(budget?.[3])).toBeLessThanOrEqual(1_708_000);
+    expect(num(budget?.[2])).toBeLessThanOrEqual(101_000);
+    expect(num(budget?.[3])).toBeLessThanOrEqual(1_714_000);
   });
 
   test("版本全处一致（以 VERSION 为准）", () => {

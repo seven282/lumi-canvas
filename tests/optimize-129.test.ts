@@ -43,7 +43,8 @@ import {
   buildShotListHtml,
   escapeHtml,
 } from "../client/src/lib/shot-list-print";
-import { makeElement, parseDesign } from "../client/src/lib/ui-design";
+import { makeElement } from "../client/src/lib/ui-design";
+import { parseDesign } from "../client/src/lib/ui-design-io";
 import {
   boardNameSchema,
   cardHeightSchema,

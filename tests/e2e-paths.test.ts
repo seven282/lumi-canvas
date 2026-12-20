@@ -1,3 +1,9 @@
+// NOTE (review item 26): source-string assertions in this file
+// are retained only where the text itself is the contract
+// (copy honesty, one-function-one-entry, no duplicated chrome).
+// Behaviour belongs in behavior-hooks-components.test.tsx and
+// the pure-lib tests; do not add new source-grep assertions for
+// things a behaviour test can prove.
 // v1.4.8 end-to-end round: the five core user paths exercised as
 // chains (not isolated units) plus entry-point guards found by the
 // live probe audit. Path list + manual probe results: docs/E2E.md.
@@ -90,7 +96,7 @@ describe("路径4 UI 导出代码", () => {
   test("更多工具菜单固定定位，顶部项不被裁出视口（探针 P1）", () => {
     const rail = read("client/src/components/chrome/LeftRail.tsx");
     expect(rail).toContain("absolute left-16 top-16");
-    expect(rail).toContain("max-h-[86dvh]");
+    expect(rail).toContain("max-h-rail-menu"); // vh fallback + dvh (code-review 15)
     expect(rail).not.toContain("absolute bottom-0 left-full");
   });
 });
@@ -112,7 +118,7 @@ describe("路径5 批量套版", () => {
   });
   test("多选菜单高度够露出批量套版入口", () => {
     const bar = read("client/src/components/chrome/MultiSelectBar.tsx");
-    expect(bar).toContain('maxHeight: "min(82dvh, 640px)"');
+    expect(bar).toContain("max-h-select-menu"); // vh fallback + dvh (code-review 15)
     expect(bar).toContain("批量套版 / 尺寸延展");
   });
 });

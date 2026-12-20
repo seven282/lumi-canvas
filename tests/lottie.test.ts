@@ -17,13 +17,8 @@ import {
   LOTTIE_PLAYER_CDN,
 } from "../client/src/lib/lottie";
 import { resolveCodeExportTarget } from "../client/src/lib/core";
-import {
-  defaultDesign,
-  insertComponent,
-  makeElement,
-  parseDesign,
-  serializeDesign,
-} from "../client/src/lib/ui-design";
+import { defaultDesign, insertComponent, makeElement } from "../client/src/lib/ui-design";
+import { parseDesign, serializeDesign } from "../client/src/lib/ui-design-io";
 import { codeExportFiles, exportHtml, exportReact } from "../client/src/lib/ui-design-export";
 
 const sample = () => placeholderLottie("bounce-dot");

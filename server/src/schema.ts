@@ -87,6 +87,11 @@ export const snapshots = sqliteTable("snapshots", {
     .default("auto"),
   /** JSON { nodes: [...full rows incl. imageBlobKey], edges: [...] } */
   payload: text("payload").notNull(),
+  /** FNV-1a of payload for dedupe without loading it (0010);
+   *  "" on pre-0010 rows until backfilled on next dedupe check. */
+  payloadHash: text("payload_hash").notNull().default(""),
+  /** payload length, for per-board snapshot byte budget (0010). */
+  payloadBytes: integer("payload_bytes").notNull().default(0),
   nodeCount: integer("node_count").notNull().default(0),
   edgeCount: integer("edge_count").notNull().default(0),
   createdAt: integer("created_at", { mode: "timestamp_ms" })

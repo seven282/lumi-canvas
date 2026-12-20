@@ -64,6 +64,13 @@
       "when": 1797738355704,
       "tag": "0009_edge_unique_pair_and_orphan_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797753088065,
+      "tag": "0010_snapshot_payload_hash",
+      "breakpoints": true
     }
   ]
 }

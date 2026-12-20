@@ -4,8 +4,8 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { asc, count, desc, eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { coordSchema, dataInSchema, zOrderSchema } from "../core";
-import { kindSchema, nodeOut, boardOut, nodeToOut, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
+import { coordSchema, dataInSchema, remapDataRefs, zOrderSchema } from "../core";
+import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, snapshotMetaCols, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, parseBoardPayloadTolerant, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
 import { idSchema, boardNameSchema, optionalBoardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
 
 export const boardActions = {
@@ -122,6 +122,7 @@ export const boardActions = {
       edges: z.array(edgeOut),
     }),
     async handler(ctx, args) {
+      const startedAt = Date.now();
       const db = ctx.db<typeof schema>();
       const nodeRows = await db
         .select()
@@ -133,8 +134,19 @@ export const boardActions = {
         .from(schema.edges)
         .where(eq(schema.edges.boardId, args.boardId))
         .orderBy(asc(schema.edges.id));
+      const nodes = await nodesToOut(ctx, nodeRows);
+      // Cost visibility for big boards without flooding ops_log on
+      // every read: only large/slow getBoard calls are recorded.
+      const durationMs = Date.now() - startedAt;
+      if (nodeRows.length >= 500 || durationMs >= 1000) {
+        const blobKeys = new Set(nodeRows.flatMap((r) =>
+          [r.imageBlobKey, r.thumbBlobKey].filter(Boolean))).size;
+        await recordOps(ctx, "slow", "", "getBoard", args.boardId,
+          `getBoard ${nodeRows.length} 张卡 / ${edgeRows.length} 条连线 / ${blobKeys} 个图片 URL，耗时 ${durationMs}ms`,
+          durationMs);
+      }
       return {
-        nodes: await Promise.all(nodeRows.map((r) => nodeToOut(ctx, r))),
+        nodes,
         edges: edgeRows.map((e) => ({
           id: e.id,
           fromId: e.fromId,
@@ -177,7 +189,7 @@ export const boardActions = {
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const rows = await db
-        .select()
+        .select(snapshotMetaCols)
         .from(schema.snapshots)
         .where(eq(schema.snapshots.boardId, args.boardId))
         .orderBy(desc(schema.snapshots.createdAt), desc(schema.snapshots.id))
@@ -216,13 +228,11 @@ export const boardActions = {
       if (!snap) throw new Error("这个版本不存在了，可能已被删除。");
       let payload: BoardPayload;
       try {
-        const parsed: unknown = JSON.parse(snap.payload);
-        payload = z
-          .object({
-            nodes: z.array(fullNodeSchema).max(MAX_BOARD_NODES),
-            edges: z.array(fullEdgeSchema).max(MAX_BOARD_EDGES),
-          })
-          .parse(parsed);
+        // Tolerant repair (fix 3): clamp, don't condemn.
+        const repaired = parseBoardPayloadTolerant(
+          JSON.parse(snap.payload), MAX_BOARD_NODES, MAX_BOARD_EDGES);
+        if (!repaired) throw new Error("bad payload");
+        payload = repaired;
       } catch {
         throw new Error("这个版本的数据损坏，无法预览。");
       }
@@ -253,6 +263,7 @@ export const boardActions = {
     response: z.object({
       snapshot: snapshotOut,
       created: z.boolean(),
+      pruned: z.number(),
     }),
     async handler(ctx, args) {
       const result = await createSnapshotInternal(
@@ -284,13 +295,11 @@ export const boardActions = {
       if (!snap) throw new Error("这个版本不存在了，可能已被删除。");
       let payload: BoardPayload;
       try {
-        const parsed: unknown = JSON.parse(snap.payload);
-        payload = z
-          .object({
-            nodes: z.array(fullNodeSchema).max(MAX_BOARD_NODES),
-            edges: z.array(fullEdgeSchema).max(MAX_BOARD_EDGES),
-          })
-          .parse(parsed);
+        // Tolerant repair (fix 3): clamp, don't condemn.
+        const repaired = parseBoardPayloadTolerant(
+          JSON.parse(snap.payload), MAX_BOARD_NODES, MAX_BOARD_EDGES);
+        if (!repaired) throw new Error("bad payload");
+        payload = repaired;
       } catch {
         throw new Error("这个版本的数据损坏，无法恢复。");
       }
@@ -368,16 +377,18 @@ export const boardActions = {
       const boardId = await nextBoardId(ctx);
       let nodeId = await nextNodeId(ctx);
       let edgeId = await nextEdgeId(ctx);
+      if (new Set(args.nodes.map((n) => n.id)).size !== args.nodes.length) {
+        throw new Error("导入数据里有重复的卡片 id，无法导入。");
+      }
       const idMap = new Map<number, number>();
+      for (const n of args.nodes) idMap.set(n.id, nodeId++);
       const statements: BatchItem<"sqlite">[] = [
         db.insert(schema.boards).values({ id: boardId, name: args.name }),
       ];
       for (const n of args.nodes) {
-        const id = nodeId++;
-        idMap.set(n.id, id);
         statements.push(
           db.insert(schema.nodes).values({
-            id,
+            id: idMap.get(n.id) ?? 0,
             boardId,
             kind: n.kind,
             title: n.title,
@@ -387,7 +398,7 @@ export const boardActions = {
             h: n.h,
             z: n.z,
             color: n.color,
-            data: JSON.stringify(n.data),
+            data: JSON.stringify(remapDataRefs(n.data, idMap)),
           }),
         );
       }

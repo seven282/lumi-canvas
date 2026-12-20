@@ -20,7 +20,6 @@ export const titleDefaultSchema = z.string().max(80).default("");
 
 /** Short label (bookmark, collection, tag-like names). */
 export const labelSchema = z.string().trim().min(1).max(40);
-export const optionalLabelSchema = z.string().max(60).optional();
 
 /** Generation / AI instruction text. */
 export const instructionSchema = z.string().trim().max(500).default("");

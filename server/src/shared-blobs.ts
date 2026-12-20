@@ -109,7 +109,7 @@ export async function deleteBlobIfUnreferenced(
 // issued, explicit inserts included — reserve past it.
 async function nextId(
   ctx: Ctx,
-  table: "boards" | "nodes" | "edges",
+  table: "boards" | "nodes" | "edges" | "generations",
   maxId: number,
 ): Promise<number> {
   try {
@@ -147,6 +147,12 @@ export async function nextNodeId(ctx: Ctx): Promise<number> {
     .limit(1);
   return nextId(ctx, "nodes", row?.id ?? 0);
 }
+export async function nextGenerationId(ctx: Ctx): Promise<number> {
+  const [row] = await ctx.db<typeof schema>()
+    .select({ id: schema.generations.id }).from(schema.generations)
+    .orderBy(desc(schema.generations.id)).limit(1);
+  return nextId(ctx, "generations", row?.id ?? 0);
+}
 export async function nextEdgeId(ctx: Ctx): Promise<number> {
   const [row] = await ctx
     .db<typeof schema>()
@@ -157,3 +163,28 @@ export async function nextEdgeId(ctx: Ctx): Promise<number> {
   return nextId(ctx, "edges", row?.id ?? 0);
 }
 
+
+/** Resolve blob keys to URLs: deduped (shared pictures resolve
+ *  once) with a concurrency cap, instead of 2 serial getUrl calls
+ *  per card fanned out unbounded over a whole board. The cache is
+ *  per-call only — signed URL lifetime is unknown, so nothing is
+ *  kept across requests. */
+export async function resolveBlobUrls(
+  ctx: Ctx,
+  keys: Array<string | null | undefined>,
+  concurrency = 16,
+): Promise<Map<string, string | null>> {
+  const unique = [...new Set(keys.filter((k): k is string => !!k))];
+  const urls = new Map<string, string | null>();
+  let next = 0;
+  const worker = async () => {
+    while (next < unique.length) {
+      const key = unique[next++];
+      if (key) urls.set(key, await ctx.blobs.getUrl(key).catch(() => null));
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, unique.length) }, worker),
+  );
+  return urls;
+}

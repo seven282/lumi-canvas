@@ -4,9 +4,9 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, eq, inArray, or } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { coordSchema, dataInSchema, defaultEdgeLabel, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, expectedUpdatedAtSchema, lockedPromptChange } from "../core";
-import { kindSchema, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES } from "../shared";
-import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
+import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, defaultEdgeLabel, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, expectedUpdatedAtSchema, lockedPromptChange } from "../core";
+import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES } from "../shared";
+import { idSchema, optionalIdSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 export const nodeActions = {
   createNode: defineAction({
@@ -26,6 +26,7 @@ export const nodeActions = {
     }),
     response: z.object({ node: nodeOut }),
     async handler(ctx, args) {
+      await assertBoardExists(ctx, args.boardId);
       const db = ctx.db<typeof schema>();
       const siblings = await db
         .select({ z: schema.nodes.z })
@@ -196,20 +197,28 @@ export const nodeActions = {
     response: z.object({ node: nodeOut }),
     async handler(ctx, args) {
       const src = await getNodeRow(ctx, args.id);
+      const siblings = await ctx.db<typeof schema>()
+        .select({ id: schema.nodes.id }).from(schema.nodes)
+        .where(eq(schema.nodes.boardId, src.boardId));
+      if (siblings.length >= MAX_BOARD_NODES) {
+        throw new Error(`这个项目已达 ${MAX_BOARD_NODES} 张卡上限，先删掉一些再复制。`);
+      }
       const [row] = await ctx
         .db<typeof schema>()
         .insert(schema.nodes)
         .values({
           boardId: src.boardId,
           kind: src.kind,
-          title: src.title ? `${src.title} 副本` : "",
-          x: src.x + 36,
-          y: src.y + 36,
+          // Clamped: repeated duplication must not push the
+          // title/coords past the payload schema (fix 3).
+          title: src.title ? clampTitle(`${src.title} 副本`) : "",
+          x: clampCoord(src.x + 36),
+          y: clampCoord(src.y + 36),
           w: src.w,
           h: src.h,
           z: src.kind === "frame" ? Math.min(src.z, 1) : src.z + 1,
-          color: src.color,
-          data: src.data,
+          color: src.color.slice(0, 20),
+          data: clampDataJson(src.data),
           imageBlobKey: src.imageBlobKey,
           thumbBlobKey: src.thumbBlobKey,
         })
@@ -262,6 +271,7 @@ export const nodeActions = {
     response: z.object({ id: z.number() }),
     async handler(ctx, args) {
       if (args.fromId === args.toId) throw new Error("不能把卡片连到它自己。");
+      await assertBoardExists(ctx, args.boardId);
       const db = ctx.db<typeof schema>();
       const existing = await db
         .select()
@@ -349,7 +359,17 @@ export const nodeActions = {
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
-      const guarded = args.updates.filter((u) => u.expectedUpdatedAt);
+      // Dedupe by id (last wins): a repeated id used to run two
+      // CAS updates where the second could never match.
+      const updates = [...new Map(args.updates.map((u) => [u.id, u])).values()];
+      // Reject garbage timestamps even if a caller bypassed the
+      // request schema: NaN would poison the whole batch.
+      for (const u of updates) {
+        if (u.expectedUpdatedAt && !Number.isFinite(Date.parse(u.expectedUpdatedAt))) {
+          throw new Error("版本时间戳不合法，请刷新画布再保存。");
+        }
+      }
+      const guarded = updates.filter((u) => u.expectedUpdatedAt);
       if (guarded.length > 0) {
         const rows = await db
           .select()
@@ -360,25 +380,15 @@ export const nodeActions = {
           if (!row) {
             throw new Error("有卡片不存在了，可能已在其他设备删除。刷新画布看最新版再操作。");
           }
-          if (
-            optimisticLockConflict(u.expectedUpdatedAt, row.updatedAt.getTime())
-          ) {
-            await recordOps(
-              ctx,
-              "conflict",
-              "",
-              "batchUpdateNodes",
-              row.boardId,
-              `批量保存时「${row.title || "未命名"}」已在其他设备修改，整批未覆盖`,
-            );
-            throw new Error(
-              "有卡片已在其他设备修改，为避免覆盖，批量保存已暂停。请刷新画布看最新版再操作。",
-            );
+          if (optimisticLockConflict(u.expectedUpdatedAt, row.updatedAt.getTime())) {
+            await recordOps(ctx, "conflict", "", "batchUpdateNodes", row.boardId,
+              `批量保存时「${row.title || "未命名"}」已在其他设备修改，整批未覆盖`);
+            throw new Error("有卡片已在其他设备修改，为避免覆盖，批量保存已暂停。请刷新画布看最新版再操作。");
           }
         }
       }
       // Batch path shares the lock guard (v1.6.3).
-      const dataUpdates = args.updates.filter((u) => u.data);
+      const dataUpdates = updates.filter((u) => u.data);
       if (dataUpdates.length > 0) {
         const rows = await db.select().from(schema.nodes).where(inArray(schema.nodes.id, dataUpdates.map((u) => u.id)));
         for (const u of dataUpdates) {
@@ -388,16 +398,10 @@ export const nodeActions = {
           }
         }
       }
-      const batchNow = new Date(
-        Math.max(
-          Date.now(),
-          ...guarded.map((u) => Date.parse(u.expectedUpdatedAt ?? "") + 1),
-        ),
-      );
-      const statements: BatchItem<"sqlite">[] = args.updates.map((u) =>
-        db
-          .update(schema.nodes)
-          .set({
+      const batchNow = new Date(Math.max(Date.now(),
+        ...guarded.map((u) => Date.parse(u.expectedUpdatedAt ?? "") + 1)));
+      const statements = updates.map((u) =>
+        db.update(schema.nodes).set({
             ...(u.x != null ? { x: u.x } : {}),
             ...(u.y != null ? { y: u.y } : {}),
             ...(u.w != null ? { w: u.w } : {}),
@@ -407,33 +411,35 @@ export const nodeActions = {
             ...(u.color != null ? { color: u.color } : {}),
             ...(u.data ? { data: JSON.stringify(u.data) } : {}),
             updatedAt: batchNow,
-          })
-          .where(
-            u.expectedUpdatedAt && Number.isFinite(Date.parse(u.expectedUpdatedAt))
-              ? and(
-                  eq(schema.nodes.id, u.id),
-                  eq(schema.nodes.updatedAt, new Date(Date.parse(u.expectedUpdatedAt))),
-                )
-              : eq(schema.nodes.id, u.id),
-          ),
+          }).where(u.expectedUpdatedAt
+            ? and(eq(schema.nodes.id, u.id),
+                eq(schema.nodes.updatedAt, new Date(Date.parse(u.expectedUpdatedAt))))
+            : eq(schema.nodes.id, u.id))
+          .returning({ id: schema.nodes.id }),
       );
       const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
-      const contentEdits = args.updates.filter(
-        (u) => u.title != null || u.data != null || u.color != null,
-      );
+      const results: unknown = first ? await db.batch([first, ...rest]) : [];
+      // CAS must be verified per row: a guarded update matching
+      // 0 rows lost a race between pre-check and batch — report
+      // the conflict instead of logging a false success (fix 1).
+      if (Array.isArray(results)) {
+        for (const [i, u] of updates.entries()) {
+          const hit = results[i];
+          if (u.expectedUpdatedAt && Array.isArray(hit) && hit.length === 0) {
+            const [row] = await db.select({ boardId: schema.nodes.boardId, title: schema.nodes.title })
+              .from(schema.nodes).where(eq(schema.nodes.id, u.id)).limit(1);
+            await recordOps(ctx, "conflict", "", "batchUpdateNodes", row?.boardId ?? null,
+              `批量保存瞬间「${row?.title || "未命名"}」被其他设备修改，旧版本被拒绝`);
+            throw new Error("有卡片刚在其他设备修改，为避免覆盖，批量保存已暂停。请刷新画布看最新版再操作。");
+          }
+        }
+      }
+      const contentEdits = updates.filter((u) => u.title != null || u.data != null || u.color != null);
       if (contentEdits.length > 0) {
-        const [anyRow] = await db
-          .select({ boardId: schema.nodes.boardId })
-          .from(schema.nodes)
-          .where(eq(schema.nodes.id, contentEdits[0]?.id ?? 0))
-          .limit(1);
-        await logActivity(
-          ctx,
-          anyRow?.boardId ?? null,
-          "批量编辑",
-          `${contentEdits.length} 张卡${contentEdits.some((u) => u.title != null) ? "改名" : ""}${contentEdits.some((u) => u.data != null) ? "更新字段/标签" : ""}`,
-        );
+        const [anyRow] = await db.select({ boardId: schema.nodes.boardId })
+          .from(schema.nodes).where(eq(schema.nodes.id, contentEdits[0]?.id ?? 0)).limit(1);
+        await logActivity(ctx, anyRow?.boardId ?? null, "批量编辑",
+          `${contentEdits.length} 张卡${contentEdits.some((u) => u.title != null) ? "改名" : ""}${contentEdits.some((u) => u.data != null) ? "更新字段/标签" : ""}`);
       }
       ctx.invalidateQueries();
       return { ok: true };
@@ -443,36 +449,47 @@ export const nodeActions = {
     description: "批量删除多张卡片和它们身上的连线；先进回收站，可恢复。",
     request: z.object({
       ids: z.array(idSchema).min(1).max(MAX_BOARD_NODES),
+      // Optional for backward compatibility; when sent, every
+      // card must belong to this board (fix 5).
+      boardId: optionalIdSchema,
     }),
     response: z.object({ deleted: z.number() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
-      const trashed = await prepareTrashNodes(ctx, args.ids);
-      const statements: BatchItem<"sqlite">[] = trashed.statement
-        ? [trashed.statement]
-        : [];
-      for (const id of args.ids) {
-        statements.push(
-          db
-            .delete(schema.edges)
-            .where(
-              or(eq(schema.edges.fromId, id), eq(schema.edges.toId, id)),
-            ),
-        );
+      const ids = [...new Set(args.ids)];
+      const rows = await db.select({ id: schema.nodes.id, boardId: schema.nodes.boardId })
+        .from(schema.nodes).where(inArray(schema.nodes.id, ids));
+      if (args.boardId != null && rows.some((r) => r.boardId !== args.boardId)) {
+        throw new Error("所选卡片不全在这个项目里，已暂停删除。刷新画布看最新版再操作。");
       }
-      statements.push(
-        db.delete(schema.nodes).where(inArray(schema.nodes.id, args.ids)),
-      );
+      // Group by board: each board gets its own trash record and
+      // only its own edges are deleted — cross-project ids can
+      // no longer contaminate another project's recycle bin.
+      const byBoard = new Map<number, number[]>();
+      for (const r of rows) byBoard.set(r.boardId, [...(byBoard.get(r.boardId) ?? []), r.id]);
+      const statements: BatchItem<"sqlite">[] = [];
+      const titles: string[] = [];
+      for (const [boardId, boardIds] of byBoard) {
+        const trashed = await prepareTrashNodes(ctx, boardIds, boardId);
+        if (trashed.statement) statements.push(trashed.statement);
+        titles.push(trashed.title);
+        for (const id of boardIds) {
+          statements.push(db.delete(schema.edges).where(and(
+            eq(schema.edges.boardId, boardId),
+            or(eq(schema.edges.fromId, id), eq(schema.edges.toId, id)))));
+        }
+      }
+      if (rows.length > 0) {
+        statements.push(db.delete(schema.nodes)
+          .where(inArray(schema.nodes.id, rows.map((r) => r.id))));
+      }
       const [first, ...rest] = statements;
       if (first) await db.batch([first, ...rest]);
-      await logActivity(
-        ctx,
-        trashed.boardId,
-        "批量删除",
-        `${trashed.title}已移入回收站`,
-      );
+      for (const boardId of byBoard.keys()) {
+        await logActivity(ctx, boardId, "批量删除", `${titles.join("；")}已移入回收站`);
+      }
       ctx.invalidateQueries();
-      return { deleted: args.ids.length };
+      return { deleted: rows.length };
     },
   }),
 };

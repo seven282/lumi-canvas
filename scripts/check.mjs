@@ -1,14 +1,18 @@
 // One-command production gate (v1.1.0): version consistency,
-// lint, format, dependency hygiene, API-docs freshness, bundle
-// budget and the full test suite with coverage floor. This is
-// what the pre-commit hook and CI run; typecheck/build run in the
-// Space runtime (SDK is file:-only, CI cannot install it).
+// lint, typecheck, format, dependency hygiene, API-docs
+// freshness, bundle budget and the full test suite with
+// coverage floor. This is what the pre-commit hook and CI run.
+// Typecheck is full client+server where the real SDK types are
+// installed, and an honestly-labelled server core/validation
+// subset in CI (SDK is file:-only there) — see
+// scripts/check-typecheck.mjs.
 import { spawnSync } from "node:child_process";
 
 const root = new URL("..", import.meta.url).pathname;
 const steps = [
   ["版本一致性", ["scripts/check-version.mjs"]],
   ["lint", ["scripts/lint.mjs"]],
+  ["typecheck", ["scripts/check-typecheck.mjs"]],
   ["令牌覆盖", ["scripts/check-tokens.mjs"]],
   ["format", ["scripts/format-check.mjs"]],
   ["依赖卫生", ["scripts/check-deps.mjs"]],

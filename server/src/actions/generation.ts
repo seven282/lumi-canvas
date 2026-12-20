@@ -1,10 +1,11 @@
 // Component engineering (v1.0.0): generation actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { coordSchema, referenceImageSchema } from "../core";
-import { nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, enforceRateLimit } from "../shared";
+import { clampCoord, clampData, clampTitle, coordSchema, parseData, referenceImageSchema } from "../core";
+import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, enforceRateLimit, resolveBlobUrls } from "../shared";
 import { idSchema, instructionSchema, orientationSchema } from "../validation";
 import { aggregateGenerationStats } from "../generation-stats";
 
@@ -40,32 +41,44 @@ export const generationActions = {
       const media = await ctx.tool.generate_media(seededPrompt.slice(0, 3000), {
         orientation: args.orientation,
       });
-      await ctx
-        .db<typeof schema>()
-        .update(schema.nodes)
-        .set({
-          imageBlobKey: media.blobKey,
-          thumbBlobKey: null,
-          updatedAt: new Date(),
+      // Re-read after the long generation (fix 7): edits made
+      // meanwhile must survive, and a deleted card must not
+      // report success. CAS on the fresh updatedAt + returning.
+      const db = ctx.db<typeof schema>();
+      const fresh = await getNodeRow(ctx, args.nodeId).catch(() => null);
+      if (!fresh) {
+        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        throw new Error("这张卡在生成期间被删除了，生成图已清理。");
+      }
+      const genId = await nextGenerationId(ctx);
+      const results: unknown = await db.batch([
+        db.update(schema.nodes).set({
+          imageBlobKey: media.blobKey, thumbBlobKey: null,
+          updatedAt: new Date(Math.max(Date.now(), fresh.updatedAt.getTime() + 1)),
           ...(seedValue(args.seed)
-            ? { data: JSON.stringify({ ...JSON.parse(node.data || "{}"), genSeed: seedValue(args.seed) }) }
+            ? { data: JSON.stringify(clampData({ ...parseData(fresh.data), genSeed: seedValue(args.seed) })) }
             : {}),
-        })
-        .where(eq(schema.nodes.id, args.nodeId));
-      await ctx.db<typeof schema>().insert(schema.generations).values({
-        boardId: node.boardId,
-        sourceNodeId: node.id,
-        resultNodeId: node.id,
-        instruction: "",
-        prompt: seededPrompt.slice(0, 3000),
-        orientation: args.orientation,
-        imageBlobKey: media.blobKey,
-      });
+        }).where(and(eq(schema.nodes.id, args.nodeId),
+          eq(schema.nodes.updatedAt, fresh.updatedAt)))
+          .returning({ id: schema.nodes.id }),
+        db.insert(schema.generations).values({
+          id: genId, boardId: fresh.boardId, sourceNodeId: fresh.id,
+          resultNodeId: fresh.id, instruction: "",
+          prompt: seededPrompt.slice(0, 3000),
+          orientation: args.orientation, imageBlobKey: media.blobKey,
+        }),
+      ]);
+      const hit = Array.isArray(results) ? results[0] : null;
+      if (Array.isArray(hit) && hit.length === 0) {
+        await db.delete(schema.generations).where(eq(schema.generations.id, genId));
+        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        throw new Error("这张卡刚在其他设备修改，生成图未覆盖。请刷新后重试。");
+      }
       await logActivity(
         ctx,
-        node.boardId,
+        fresh.boardId,
         "AI 生成参考图",
-        `「${node.title || "未命名"}」`,
+        `「${fresh.title || "未命名"}」`,
       );
       ctx.invalidateQueries();
       return { imageUrl: media.url, referenceUsed: ref.referenceUsed };
@@ -90,7 +103,7 @@ export const generationActions = {
     async handler(ctx, args) {
       const source = await getNodeRow(ctx, args.sourceNodeId);
       await enforceRateLimit(ctx, "generate", "generateFromCard", source.boardId);
-      const { prompt, orientation, resultTitle, boardNodes } =
+      let { prompt, orientation, resultTitle, boardNodes } =
         await composeGeneration(
           ctx,
           source,
@@ -105,6 +118,25 @@ export const generationActions = {
       const media = await ctx.tool.generate_media(finalPrompt.slice(0, 3000), {
         orientation,
       });
+      // Re-read after generation (fix 7): a source/board deleted
+      // meanwhile must not leave an orphan card/edge/history.
+      const freshSource = await getNodeRow(ctx, args.sourceNodeId).catch(() => null);
+      if (!freshSource) {
+        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        throw new Error("源卡片在生成期间被删除了，生成图已清理。");
+      }
+      try {
+        await assertBoardExists(ctx, freshSource.boardId);
+      } catch (e) {
+        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        throw e;
+      }
+      boardNodes = await db.select().from(schema.nodes)
+        .where(eq(schema.nodes.boardId, freshSource.boardId));
+      if (boardNodes.length >= MAX_BOARD_NODES) {
+        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        throw new Error(`这个项目已达 ${MAX_BOARD_NODES} 张卡上限，生成图未落卡。`);
+      }
       // Land beside the source card, stepping down until the spot is free.
       const w = orientation === "landscape" ? 340 : 264;
       const h = orientation === "landscape" ? 260 : 330;
@@ -144,95 +176,90 @@ export const generationActions = {
       const x = spot.x;
       const y = spot.y;
       const zTop = boardNodes.reduce((m, n) => Math.max(m, n.z), 0) + 1;
-      const [result] = await db
-        .insert(schema.nodes)
-        .values({
-          boardId: source.boardId,
-          kind: "image",
-          title: (args.titleOverride?.trim() || resultTitle).slice(0, 80),
-          x: Math.round(x),
-          y: Math.round(y),
-          w,
-          h,
-          z: zTop,
-          color: "violet",
-          data: JSON.stringify({
-            caption: `由「${source.title || "卡片"}」生成${instruction ? `：${instruction}` : ""}${ref.referenceUsed ? "（参考图转文字描述）" : ""}${style.styleUsed ? `（风格描述强度 ${args.styleRefWeight}）` : ""}`,
-            prompt: finalPrompt.slice(0, 3900),
-            generatedFrom: String(source.id),
-            ...(seedValue(args.seed) ? { genSeed: seedValue(args.seed) } : {}),
-            ...(ref.referenceUsed ? { referenceUsed: "1", referenceDesc: ref.referenceDesc.slice(0, 900) } : {}),
-            ...(style.styleUsed ? { styleReferenceUsed: "1", styleRefWeight: String(args.styleRefWeight), styleDesc: style.styleDesc.slice(0, 600) } : {}),
+      // Card + edge + history in ONE batch with pre-assigned
+      // ids (fix 7); failure cleans the generated blob.
+      const resultId = await nextNodeId(ctx);
+      const edgeId = await nextEdgeId(ctx);
+      const genId = await nextGenerationId(ctx);
+      const now = new Date();
+      const resultData = JSON.stringify(clampData({
+        caption: `由「${freshSource.title || "卡片"}」生成${instruction ? `：${instruction}` : ""}${ref.referenceUsed ? "（参考图转文字描述）" : ""}${style.styleUsed ? `（风格描述强度 ${args.styleRefWeight}）` : ""}`,
+        prompt: finalPrompt.slice(0, 3900),
+        generatedFrom: String(freshSource.id),
+        ...(seedValue(args.seed) ? { genSeed: seedValue(args.seed) } : {}),
+        ...(ref.referenceUsed ? { referenceUsed: "1", referenceDesc: ref.referenceDesc.slice(0, 900) } : {}),
+        ...(style.styleUsed ? { styleReferenceUsed: "1", styleRefWeight: String(args.styleRefWeight), styleDesc: style.styleDesc.slice(0, 600) } : {}),
+      }));
+      const result = {
+        id: resultId, boardId: freshSource.boardId, kind: "image" as const,
+        title: clampTitle(args.titleOverride?.trim() || resultTitle),
+        x: clampCoord(Math.round(x)), y: clampCoord(Math.round(y)), w, h,
+        z: zTop, color: "violet", data: resultData,
+        imageBlobKey: media.blobKey, thumbBlobKey: null,
+        createdAt: now, updatedAt: now,
+      };
+      try {
+        await db.batch([
+          db.insert(schema.nodes).values(result),
+          db.insert(schema.edges).values({
+            id: edgeId, boardId: freshSource.boardId,
+            fromId: freshSource.id, toId: resultId, label: "生成结果",
           }),
-          imageBlobKey: media.blobKey,
-        })
-        .returning();
-      if (!result) throw new Error("生成好了但落卡失败，请在生成历史里放回画布。");
-      await db.insert(schema.edges).values({
-        boardId: source.boardId,
-        fromId: source.id,
-        toId: result.id,
-        label: "生成结果",
-      });
-      const [gen] = await db
-        .insert(schema.generations)
-        .values({
-          boardId: source.boardId,
-          sourceNodeId: source.id,
-          resultNodeId: result.id,
-          instruction,
-          prompt: finalPrompt.slice(0, 3000),
-          orientation,
-          imageBlobKey: media.blobKey,
-        })
-        .returning();
-      await touchBoard(ctx, source.boardId);
+          db.insert(schema.generations).values({
+            id: genId, boardId: freshSource.boardId,
+            sourceNodeId: freshSource.id, resultNodeId: resultId,
+            instruction, prompt: finalPrompt.slice(0, 3000),
+            orientation, imageBlobKey: media.blobKey,
+          }),
+        ]);
+      } catch (e) {
+        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        throw e;
+      }
+      await touchBoard(ctx, freshSource.boardId);
       await logActivity(
         ctx,
-        source.boardId,
+        freshSource.boardId,
         "AI 生成新图",
-        `从「${source.title || "卡片"}」生成「${resultTitle}」`,
+        `从「${freshSource.title || "卡片"}」生成「${resultTitle}」`,
       );
       ctx.invalidateQueries();
-      return { node: await nodeToOut(ctx, result), generationId: gen?.id ?? 0, referenceUsed: ref.referenceUsed };
+      return { node: await nodeToOut(ctx, result), generationId: genId, referenceUsed: ref.referenceUsed };
     },
   }),
   listGenerations: defineAction({
-    description: "列出一张卡的 AI 生成历史（新到旧），可对比挑选。",
-    request: z.object({ nodeId: idSchema }),
+    description: "列出一张卡的 AI 生成历史（新到旧），可对比挑选（分页，含总数）。",
+    request: z.object({
+      nodeId: idSchema,
+      limit: z.number().int().min(1).max(500).default(60),
+      offset: z.number().int().min(0).max(100000).default(0),
+    }),
     response: z.object({
-      generations: z.array(
-        z.object({
-          id: z.number(),
-          instruction: z.string(),
-          prompt: z.string(),
-          orientation: z.string(),
-          imageUrl: z.string().nullable(),
-          resultNodeId: z.number().nullable(),
-          createdAt: z.string(),
-        }),
-      ),
+      generations: z.array(z.object({
+        id: z.number(), instruction: z.string(), prompt: z.string(),
+        orientation: z.string(), imageUrl: z.string().nullable(),
+        resultNodeId: z.number().nullable(), createdAt: z.string(),
+      })),
+      total: z.number(),
     }),
     async handler(ctx, args) {
-      const rows = await ctx
-        .db<typeof schema>()
-        .select()
-        .from(schema.generations)
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.generations)
         .where(eq(schema.generations.sourceNodeId, args.nodeId))
         .orderBy(desc(schema.generations.createdAt), desc(schema.generations.id))
-        .limit(60);
+        .limit(args.limit ?? 60).offset(args.offset ?? 0);
+      const [totalRow] = await db.select({ n: count() }).from(schema.generations)
+        .where(eq(schema.generations.sourceNodeId, args.nodeId));
+      const urls = await resolveBlobUrls(ctx, rows.map((r) => r.imageBlobKey));
       return {
-        generations: await Promise.all(
-          rows.map(async (r) => ({
-            id: r.id,
-            instruction: r.instruction,
-            prompt: r.prompt,
-            orientation: r.orientation,
-            imageUrl: await ctx.blobs.getUrl(r.imageBlobKey).catch(() => null),
-            resultNodeId: r.resultNodeId,
-            createdAt: r.createdAt.toISOString(),
-          })),
-        ),
+        total: totalRow?.n ?? rows.length,
+        generations: rows.map((r) => ({
+          id: r.id, instruction: r.instruction, prompt: r.prompt,
+          orientation: r.orientation,
+          imageUrl: urls.get(r.imageBlobKey) ?? null,
+          resultNodeId: r.resultNodeId,
+          createdAt: r.createdAt.toISOString(),
+        })),
       };
     },
   }),
@@ -310,43 +337,45 @@ export const generationActions = {
         .where(eq(schema.generations.id, args.generationId))
         .limit(1);
       if (!gen) throw new Error("这条生成记录不存在了。");
+      await assertBoardExists(ctx, gen.boardId);
       const siblings = await db
         .select({ z: schema.nodes.z })
         .from(schema.nodes)
         .where(eq(schema.nodes.boardId, gen.boardId));
-      const landscape = gen.orientation === "landscape";
-      const [row] = await db
-        .insert(schema.nodes)
-        .values({
-          boardId: gen.boardId,
-          kind: "image",
-          title: gen.instruction
-            ? gen.instruction.slice(0, 32)
-            : "生成图",
-          x: Math.round(args.x),
-          y: Math.round(args.y),
-          w: landscape ? 340 : 264,
-          h: landscape ? 260 : 330,
-          z: siblings.reduce((m, s) => Math.max(m, s.z), 0) + 1,
-          color: "violet",
-          data: JSON.stringify({
-            caption: gen.instruction
-              ? `生成历史：${gen.instruction}`
-              : "生成历史",
-            prompt: gen.prompt,
-          }),
-          imageBlobKey: gen.imageBlobKey,
-        })
-        .returning();
-      if (!row) throw new Error("放回画布失败，请再试一次。");
-      if (gen.sourceNodeId != null) {
-        await db.insert(schema.edges).values({
-          boardId: gen.boardId,
-          fromId: gen.sourceNodeId,
-          toId: row.id,
-          label: "生成结果",
-        });
+      if (siblings.length >= MAX_BOARD_NODES) {
+        throw new Error(`这个项目已达 ${MAX_BOARD_NODES} 张卡上限，先删掉一些再放回。`);
       }
+      const landscape = gen.orientation === "landscape";
+      const nodeId = await nextNodeId(ctx);
+      const now = new Date();
+      const row = {
+        id: nodeId, boardId: gen.boardId, kind: "image" as const,
+        title: gen.instruction ? gen.instruction.slice(0, 32) : "生成图",
+        x: Math.round(args.x), y: Math.round(args.y),
+        w: landscape ? 340 : 264, h: landscape ? 260 : 330,
+        z: siblings.reduce((m, s2) => Math.max(m, s2.z), 0) + 1,
+        color: "violet",
+        // Clamped (fix 3): a long stored prompt must not make
+        // the card unrestorable from snapshot/trash.
+        data: JSON.stringify(clampData({
+          caption: gen.instruction ? `生成历史：${gen.instruction}` : "生成历史",
+          prompt: gen.prompt,
+        })),
+        imageBlobKey: gen.imageBlobKey, thumbBlobKey: null,
+        createdAt: now, updatedAt: now,
+      };
+      const sourceRow = gen.sourceNodeId != null
+        ? await getNodeRow(ctx, gen.sourceNodeId).catch(() => null)
+        : null;
+      const statements: BatchItem<"sqlite">[] = [db.insert(schema.nodes).values(row)];
+      if (sourceRow && sourceRow.boardId === gen.boardId) {
+        statements.push(db.insert(schema.edges).values({
+          id: await nextEdgeId(ctx), boardId: gen.boardId,
+          fromId: sourceRow.id, toId: nodeId, label: "生成结果",
+        }));
+      }
+      const [firstStmt, ...restStmts] = statements;
+      if (firstStmt) await db.batch([firstStmt, ...restStmts]);
       await touchBoard(ctx, gen.boardId);
       await logActivity(ctx, gen.boardId, "生成图放回画布", `「${row.title}」`);
       ctx.invalidateQueries();
@@ -369,14 +398,16 @@ export const generationActions = {
         .limit(1);
       if (!gen) throw new Error("这条生成记录不存在了。");
       const target = await getNodeRow(ctx, args.nodeId);
-      await db
+      const applied = await db
         .update(schema.nodes)
         .set({
           imageBlobKey: gen.imageBlobKey,
           thumbBlobKey: null,
-          updatedAt: new Date(),
+          updatedAt: new Date(Math.max(Date.now(), target.updatedAt.getTime() + 1)),
         })
-        .where(eq(schema.nodes.id, args.nodeId));
+        .where(eq(schema.nodes.id, args.nodeId))
+        .returning({ id: schema.nodes.id });
+      if (applied.length === 0) throw new Error("这张卡不存在了，可能已被删除。");
       await logActivity(ctx, target.boardId, "设为参考图", `生成图设到「${target.title || "未命名"}」`);
       ctx.invalidateQueries();
       return { ok: true };
@@ -439,24 +470,29 @@ export const generationActions = {
       const media = await ctx.tool.generate_media(prompt.slice(0, 3000), {
         orientation: composed.orientation,
       });
+      const freshSource = await getNodeRow(ctx, args.sourceNodeId).catch(() => null);
+      if (!freshSource) {
+        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        throw new Error("源卡片在生成期间被删除了，候选图已清理。");
+      }
       const [gen] = await ctx
         .db<typeof schema>()
         .insert(schema.generations)
         .values({
-          boardId: source.boardId,
-          sourceNodeId: source.id,
+          boardId: freshSource.boardId,
+          sourceNodeId: freshSource.id,
           resultNodeId: null,
           instruction: args.instruction.trim(),
-          prompt,
+          prompt: prompt.slice(0, 3000),
           orientation: composed.orientation,
           imageBlobKey: media.blobKey,
         })
         .returning();
       await logActivity(
         ctx,
-        source.boardId,
+        freshSource.boardId,
         "AI 多版本生成",
-        `「${source.title || "卡片"}」第 ${args.variantIndex + 1} 版候选图`,
+        `「${freshSource.title || "卡片"}」第 ${args.variantIndex + 1} 版候选图`,
       );
       ctx.invalidateQueries();
       return {

@@ -44,7 +44,8 @@ import {
   snapElementToGrid,
 } from "../client/src/lib/ui-grid";
 import { buildComponentDocs } from "../client/src/lib/ui-docs";
-import { makeElement, parseDesign } from "../client/src/lib/ui-design";
+import { makeElement } from "../client/src/lib/ui-design";
+import { parseDesign } from "../client/src/lib/ui-design-io";
 import {
   NUMBERING_PRESETS,
   isDefaultNumbering,

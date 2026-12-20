@@ -15,14 +15,8 @@ import {
   stableDataHash,
   type BoardDiffNode,
 } from "../client/src/lib/core";
-import {
-  addStateVariants,
-  defaultDesign,
-  makeElement,
-  parseDesign,
-  prototypeTargets,
-  serializeDesign,
-} from "../client/src/lib/ui-design";
+import { addStateVariants, defaultDesign, makeElement, prototypeTargets } from "../client/src/lib/ui-design";
+import { parseDesign, serializeDesign } from "../client/src/lib/ui-design-io";
 import { exportHtml, exportReact } from "../client/src/lib/ui-design-export";
 
 const cards = [

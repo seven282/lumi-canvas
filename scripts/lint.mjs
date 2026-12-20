@@ -551,6 +551,20 @@ for (const [type, component] of [
   }
   const cleanPct = (clean / strings.size) * 100;
   const charPct = 100 - (zhAfter / zhBefore) * 100;
+  // Item 33: the percentage floors tolerate a residue of
+  // half-Chinese strings in English mode. Ratchet the absolute
+  // dirty-string count too (measured when this landed, only
+  // ever lowered) so the residue can only shrink to zero.
+  const dirty = strings.size - clean;
+  const DIRTY_CAP = 1;
+  if (dirty > DIRTY_CAP) {
+    fail(
+      "client/src/lib/i18n-glossary.ts",
+      0,
+      "i18n-dirty-ratchet",
+      `未全译文案 ${dirty} 条超过棘轮上限 ${DIRTY_CAP}，补词典或走 t()，不要新增半中文文案`,
+    );
+  }
   if (cleanPct < 95 || charPct < 99) {
     fail(
       "client/src/lib/i18n-glossary.ts",
@@ -558,6 +572,285 @@ for (const [type, component] of [
       "i18n-coverage",
       `双语覆盖下降：文案全译 ${cleanPct.toFixed(1)}%（≥95%）、字符 ${charPct.toFixed(1)}%（≥99%），新文案先补词典或走 t()`,
     );
+  }
+}
+
+
+// ---- Review ratchets (items 15/24/25/27/29/30/33/35/36/38) ----
+// Every cap below is the measured value when the gate landed and
+// may only ever be lowered (raise the i18n floor / lower a cap in
+// the same change that improves the count). They exist so known
+// debt cannot silently grow while it is being paid down.
+{
+  const readSrc = (f) => readFileSync(join(root, f), "utf8");
+  const clientFiles = srcFiles.filter((f) => f.startsWith("client/src/"));
+  const clientText = clientFiles.map(readSrc).join("\n");
+  const cssFiles = walk("client/src/styles").filter((f) => f.endsWith(".css"));
+  const cssText = cssFiles.map(readSrc).join("\n");
+  const count = (text, re) => (text.match(re) ?? []).length;
+  const ratchet = (rule, actual, cap, hint) => {
+    if (actual > cap) {
+      fail("client/src", 0, rule, `${actual} 处超过棘轮上限 ${cap}：${hint}`);
+    }
+  };
+
+  // Item 27: CSS files join the line-count ratchet at their
+  // current sizes (components.css is the largest source file;
+  // split by domain to lower its cap, never raise it).
+  const CSS_CAPS = {
+    "client/src/styles/base.css": 87,
+    "client/src/styles/chrome.css": 255,
+    "client/src/styles/components.css": 955,
+    "client/src/styles/index.css": 11,
+    "client/src/styles/motion.css": 342,
+    "client/src/styles/tokens.css": 375,
+  };
+  for (const file of cssFiles) {
+    const cap = CSS_CAPS[file];
+    const lines = readSrc(file).split("\n").length - 1;
+    if (cap === undefined) {
+      fail(file, 0, "css-size", "新 CSS 文件先在 lint.mjs 登记行数棘轮");
+    } else if (lines > cap) {
+      fail(file, lines, "css-size", `${lines} 行超过棘轮上限 ${cap}，按域拆分而不是继续堆`);
+    }
+  }
+
+  // Item 15: modern CSS that old WebViews silently drop.
+  // color-mix/:has are decorative-only at these counts; dvh must
+  // keep a vh fallback (checked per file below).
+  ratchet("css-compat", count(cssText, /color-mix/g), 1,
+    "color-mix 老 WebView 静默失效，关键布局用 rgba/var 回退");
+  ratchet("css-compat", count(cssText, /:has\(/g), 0,
+    ":has 老 WebView 静默失效，不要新增");
+  ratchet("css-compat", count(clientText, /dvh/g), 0,
+    "tsx 内联 dvh 无 vh 回退，改用带回退的 CSS 类");
+  for (const file of cssFiles) {
+    const text = readSrc(file);
+    if (/dvh/.test(text) && !/(?<![a-z])vh/.test(text.replace(/dvh/g, ""))) {
+      fail(file, 0, "css-compat", "用了 dvh 但同文件无 vh 回退");
+    }
+  }
+
+  // Item 30: :hover outside @media (hover: hover) sticks after a
+  // tap on touch WebViews. One legacy rule remains in motion.css.
+  let hoverOutside = 0;
+  for (const file of cssFiles) {
+    let text = readSrc(file).replace(/\/\*[\s\S]*?\*\//g, "");
+    let rest = "";
+    for (;;) {
+      const m = text.match(/@media[^{]*hover\s*:\s*hover[^{]*\{/);
+      if (!m) { rest += text; break; }
+      rest += text.slice(0, m.index);
+      let depth = 1;
+      let i = m.index + m[0].length;
+      while (i < text.length && depth > 0) {
+        if (text[i] === "{") depth += 1;
+        else if (text[i] === "}") depth -= 1;
+        i += 1;
+      }
+      text = text.slice(i);
+    }
+    hoverOutside += count(rest, /:hover/g);
+  }
+  ratchet("hover-media", hoverOutside, 1,
+    ":hover 必须在 @media (hover: hover) 内，触摸端会粘滞高亮");
+
+  // Item 35: raw rgba()/hsla() strings bypass the token gate
+  // (category colours must follow the theme via --cat-*).
+  ratchet("rgba-token", count(clientText, /rgba?\(|hsla?\(/g), 33,
+    "原始 rgba/hsla 改用 var(--cat-*/--overlay/…) 令牌；动态用户色需注释说明");
+
+  // Item 38: 11px caption is for badges/labels, not body copy.
+  ratchet("caption-ratchet", count(clientText, /text-caption/g), 191,
+    "text-caption 只给徽章/角标，表单标签与说明用 text-xs/text-label");
+
+  // Item 36: truncated text needs a title with the full text
+  // nearby (heuristic: title= within 400 chars of truncate).
+  let truncateNoTitle = 0;
+  for (const file of clientFiles) {
+    const text = readSrc(file);
+    for (const m of text.matchAll(/\btruncate\b/g)) {
+      const near = text.slice(Math.max(0, m.index - 400), m.index + 400);
+      if (!near.includes("title=")) truncateNoTitle += 1;
+    }
+  }
+  ratchet("truncate-title", truncateNoTitle, 82,
+    "truncate 容器加 title=全文，截断后看不到全称");
+
+  // Item 24: no eslint-plugin-react-hooks is installed and CI
+  // cannot install file: dependencies, so the 24 dead
+  // exhaustive-deps disable comments were deleted and this
+  // heuristic guards the deps arrays instead: useCallback/
+  // useMemo without a deps array are pointless (zero tolerance),
+  // duplicate deps are always a mistake, useEffect without deps
+  // is capped at the one intentional every-render effect, and
+  // the dead disable comment must not come back.
+  ratchet("hooks-deps", count(clientText, /exhaustive-deps/g), 0,
+    "无 react-hooks 插件在查，这条禁用注释是死注释，不要加回");
+  const stripCode = (text) =>
+    text
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\/\/[^\n]*/g, "")
+      .replace(/"(?:[^"\\]|\\.)*"/g, '""')
+      .replace(/'(?:[^'\\]|\\.)*'/g, "''")
+      .replace(/`(?:[^`\\]|\\.)*`/g, "``");
+  let effectNoDeps = 0;
+  for (const file of clientFiles) {
+    const text = stripCode(readSrc(file));
+    for (const name of ["useEffect", "useCallback", "useMemo"]) {
+      for (const m of text.matchAll(new RegExp(`\\b${name}\\s*\\(`, "g"))) {
+        let depth = 1;
+        let i = m.index + m[0].length;
+        const start = i;
+        while (i < text.length && depth > 0) {
+          if (text[i] === "(") depth += 1;
+          else if (text[i] === ")") depth -= 1;
+          i += 1;
+        }
+        const body = text.slice(start, i - 1).trim();
+        const deps = body.match(/,\s*\[([^\]]*)\]\s*,?\s*$/s);
+        if (!deps) {
+          if (name === "useEffect") effectNoDeps += 1;
+          else fail(file, 0, "hooks-deps", `${name} 缺依赖数组（无意义的 memo）`);
+        } else {
+          const items = deps[1].split(",").map((s) => s.trim()).filter(Boolean);
+          if (new Set(items).size !== items.length) {
+            fail(file, 0, "hooks-deps", `${name} 依赖数组有重复项`);
+          }
+        }
+      }
+    }
+  }
+  ratchet("hooks-deps", effectNoDeps, 1,
+    "useEffect 无依赖数组每帧都跑，新增需写明理由并下调棘轮");
+
+  // Item 25: value-import cycles (type-only imports are erased
+  // and do not count). Zero tolerance: extract a leaf module
+  // (like lib/ui-layout.ts) instead of cycling.
+  {
+    const graph = new Map();
+    const resolveRel = (from, spec) => {
+      const parts = from.split("/").slice(0, -1);
+      for (const seg of spec.split("/")) {
+        if (seg === "..") parts.pop();
+        else if (seg !== ".") parts.push(seg);
+      }
+      const base = parts.join("/");
+      for (const cand of [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`]) {
+        if (srcFiles.includes(cand)) return cand;
+      }
+      return null;
+    };
+    for (const file of srcFiles) {
+      const text = readSrc(file);
+      const deps = new Set();
+      const specs = [];
+      for (const m of text.matchAll(
+        /import\s+(type\s+)?(?:\{([^}]*)\}|[\w$]+|\*\s+as\s+[\w$]+)?\s*(?:,\s*\{([^}]*)\})?\s*from\s+"(\.[^"]+)"/g,
+      )) {
+        if (m[1]) continue;
+        const named = `${m[2] ?? ""},${m[3] ?? ""}`
+          .split(",").map((s) => s.trim()).filter(Boolean);
+        if (named.length > 0 && named.every((s) => s.startsWith("type "))) continue;
+        specs.push(m[4]);
+      }
+      for (const m of text.matchAll(
+        /export\s+(type\s+)?\{([^}]*)\}\s*from\s+"(\.[^"]+)"/g,
+      )) {
+        if (m[1]) continue;
+        const named = m[2].split(",").map((s) => s.trim()).filter(Boolean);
+        if (named.length > 0 && named.every((s) => s.startsWith("type "))) continue;
+        specs.push(m[3]);
+      }
+      for (const spec of specs) {
+        const target = resolveRel(file, spec);
+        if (target && target !== file) deps.add(target);
+      }
+      graph.set(file, [...deps]);
+    }
+    // Tarjan SCC; any component with >1 file is a value cycle.
+    const index = new Map();
+    const low = new Map();
+    const onStack = new Set();
+    const stack = [];
+    let counter = 0;
+    const strongConnect = (v) => {
+      index.set(v, counter);
+      low.set(v, counter);
+      counter += 1;
+      stack.push(v);
+      onStack.add(v);
+      for (const w of graph.get(v) ?? []) {
+        if (!index.has(w)) {
+          strongConnect(w);
+          low.set(v, Math.min(low.get(v), low.get(w)));
+        } else if (onStack.has(w)) {
+          low.set(v, Math.min(low.get(v), index.get(w)));
+        }
+      }
+      if (low.get(v) === index.get(v)) {
+        const scc = [];
+        let w;
+        do {
+          w = stack.pop();
+          onStack.delete(w);
+          scc.push(w);
+        } while (w !== v);
+        if (scc.length > 1) {
+          fail(scc[0], 0, "import-cycle",
+            `值导入循环：${scc.sort().join(" <-> ")}，抽叶子模块断环`);
+        }
+      }
+    };
+    for (const file of srcFiles) {
+      if (!index.has(file)) strongConnect(file);
+    }
+  }
+
+  // Item 29: unused value exports in lib + server (outside the
+  // action registry, whose exports are the API surface). A name
+  // referenced only by its own definition is dead; tests count
+  // as usage. Zero tolerance after the 7 dead exports were cut.
+  {
+    const testFiles = walk("tests").filter((f) => /\.tsx?$/.test(f));
+    const wordFiles = new Map();
+    const ownCount = new Map();
+    for (const file of [...srcFiles, ...testFiles]) {
+      const counts = new Map();
+      for (const word of readSrc(file).match(/[A-Za-z_$][\w$]*/g) ?? []) {
+        counts.set(word, (counts.get(word) ?? 0) + 1);
+      }
+      ownCount.set(file, counts);
+      for (const word of counts.keys()) {
+        if (!wordFiles.has(word)) wordFiles.set(word, new Set());
+        wordFiles.get(word).add(file);
+      }
+    }
+    for (const file of srcFiles) {
+      const inScope =
+        file.startsWith("client/src/lib/") ||
+        (file.startsWith("server/src/") && !file.includes("/actions"));
+      if (!inScope) continue;
+      const text = readSrc(file);
+      const names = [];
+      for (const m of text.matchAll(
+        /export\s+(?:const|function|class|let)\s+([A-Za-z_$][\w$]*)/g,
+      )) names.push(m[1]);
+      for (const m of text.matchAll(/export\s*\{([^}]+)\}(?!\s*from)/g)) {
+        for (const part of m[1].split(",")) {
+          const name = part.trim();
+          if (name && !name.startsWith("type ")) {
+            names.push(name.split(" as ").pop().trim());
+          }
+        }
+      }
+      for (const name of names) {
+        const users = wordFiles.get(name) ?? new Set();
+        if (users.size === 1 && (ownCount.get(file)?.get(name) ?? 0) <= 1) {
+          fail(file, 0, "unused-export", `导出 ${name} 零引用，删掉或接上使用方`);
+        }
+      }
+    }
   }
 }
 

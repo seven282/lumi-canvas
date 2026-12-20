@@ -43,7 +43,8 @@ import {
 } from "../client/src/lib/ui-tokens-export";
 import { shotDependencyGraph } from "../client/src/lib/shot-deps";
 import { finalChecklist } from "../client/src/lib/final-checklist";
-import { makeElement, parseDesign } from "../client/src/lib/ui-design";
+import { makeElement } from "../client/src/lib/ui-design";
+import { parseDesign } from "../client/src/lib/ui-design-io";
 
 const TODAY = "2026-12-19";
 

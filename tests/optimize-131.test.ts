@@ -30,7 +30,8 @@ import {
 } from "../client/src/lib/search-suggest";
 import { watermarkEntryNames, watermarkTargets } from "../client/src/lib/batch-watermark";
 import { flowColumns, uiFlowReport, type FlowBoard } from "../client/src/lib/ui-flow";
-import { makeElement, parseDesign, type UiDesign } from "../client/src/lib/ui-design";
+import { makeElement, type UiDesign } from "../client/src/lib/ui-design";
+import { parseDesign } from "../client/src/lib/ui-design-io";
 import { durationDistribution } from "../client/src/lib/shot-duration";
 import { buildVoiceScript } from "../client/src/lib/voice-script";
 

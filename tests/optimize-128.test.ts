@@ -44,7 +44,8 @@ import {
   exportNamingOf,
 } from "../client/src/lib/export-naming";
 import { exportFileName } from "../client/src/lib/save-file";
-import { makeElement, parseDesign } from "../client/src/lib/ui-design";
+import { makeElement } from "../client/src/lib/ui-design";
+import { parseDesign } from "../client/src/lib/ui-design-io";
 
 describe("画布：批量置顶/置底与背景色", () => {
   const all = [

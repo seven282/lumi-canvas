@@ -3,7 +3,7 @@
 import { defineAction, z } from "@hatch/space-sdk";
 import { eq } from "drizzle-orm";
 import * as schema from "../schema";
-import { audioFamilyOf, decodeBase64Strict, IMAGE_MIMES, parseData, sniffAudioMime, sniffImageMime } from "../core";
+import { audioFamilyOf, clampData, decodeBase64Strict, IMAGE_MIMES, parseData, sniffAudioMime, sniffImageMime } from "../core";
 import { getNodeRow, okResponse, KIND_LABELS, logActivity, enforceRateLimit, deleteBlobIfUnreferenced } from "../shared";
 import { idSchema } from "../validation";
 
@@ -123,7 +123,7 @@ export const mediaActions = {
         .toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "mp3";
       const key = `nodes/${args.nodeId}/audio-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       await ctx.blobs.put(key, bytes, { contentType: sniffed });
-      const data = { ...parseData(node.data), fileName: args.fileName, durationSec: args.durationSec, waveform: args.waveform };
+      const data = clampData({ ...parseData(node.data), fileName: args.fileName, durationSec: args.durationSec, waveform: args.waveform });
       const oldKey = node.imageBlobKey;
       const oldThumbKey = node.thumbBlobKey;
       await ctx.db<typeof schema>().update(schema.nodes)
@@ -181,7 +181,7 @@ export const mediaActions = {
       await ctx.blobs.put(key, bytes, { contentType: "application/json" });
       const oldKey = node.imageBlobKey;
       const oldThumbKey = node.thumbBlobKey;
-      const data = {
+      const data = clampData({
         ...parseData(node.data),
         fileName: args.fileName,
         lottieFr: String(fr),
@@ -189,7 +189,7 @@ export const mediaActions = {
         lottieW: String(w),
         lottieH: String(h),
         lottieLayers: String(layers),
-      };
+      });
       await ctx.db<typeof schema>().update(schema.nodes)
         .set({ imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data), updatedAt: new Date() })
         .where(eq(schema.nodes.id, args.nodeId));

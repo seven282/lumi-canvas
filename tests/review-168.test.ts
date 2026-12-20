@@ -116,10 +116,14 @@ describe("component adoption: rail + top bar on unified IconButton", () => {
 });
 
 describe("README badges are not stale", () => {
-  test("tests badge reflects the current suite size (>= 700)", () => {
+  // Item 28: test-count/coverage badges drifted with no gate
+  // to keep them fresh, so they were removed and check-version
+  // now forbids their return. Only the version badge (gated
+  // against VERSION above) remains.
+  test("no ungated tests/coverage badges; version badge present", () => {
     const readme = read("README.md");
-    const m = readme.match(/badge\/tests-(\d+)%20passing/);
-    expect(m).not.toBeNull();
-    expect(Number(m?.[1])).toBeGreaterThanOrEqual(700);
+    expect(readme).not.toMatch(/badge\/(tests|coverage)-/);
+    expect(readme).toMatch(/badge\/version-\d+\.\d+\.\d+-/);
+    expect(read("scripts/check-version.mjs")).toContain("badge");
   });
 });

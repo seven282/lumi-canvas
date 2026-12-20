@@ -30,4 +30,16 @@ if (!/^\d+\.\d+\.\d+$/.test(version) || mismatched.length > 0) {
   console.error("版本不一致：", found);
   process.exit(1);
 }
+// Review item 28: README test-count / coverage badges had no
+// gate keeping them fresh and drifted silently (805 passing /
+// 93.10% long after both numbers moved). They were removed;
+// this guard stops them coming back without a freshness gate.
+// Live numbers come from `bun scripts/check.mjs` output.
+const readme = read("README.md");
+if (/badge\/(tests|coverage)-/.test(readme)) {
+  console.error(
+    "README 出现测试数/覆盖率徽章：无门禁保证其新鲜，不要加回（实时数字看 check.mjs 输出）",
+  );
+  process.exit(1);
+}
 console.log(`版本一致：v${version}`);

@@ -1,10 +1,11 @@
 // Library actions: card templates + asset library (bookmarks split
 // to ./bookmarks.ts in v1.2.5) — see docs/COMPONENTS.md.
 import { defineAction, z } from "@hatch/space-sdk";
-import { desc, eq, inArray } from "drizzle-orm";
+import { count, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import * as schema from "../schema";
-import { coordSchema, parseData, stripCardLockJson } from "../core";
-import { kindSchema, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, logActivity } from "../shared";
+import { clampCardH, clampCardW, clampCoord, clampData, clampDataJson, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
+import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, logActivity, resolveBlobUrls } from "../shared";
+import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, boardNameSchema, optionalBoardNameSchema } from "../validation";
 import { PROJECT_TEMPLATE_KEYS, projectTemplateSeeds } from "../project-templates";
 import { parseRefIdList, placeAuxCards, type AuxImage } from "./subject-assets";
@@ -12,42 +13,45 @@ import { parseRefIdList, placeAuxCards, type AuxImage } from "./subject-assets";
 
 export const libraryActions = {
   listTemplates: defineAction({
-    description: "列出保存的卡片模板，可跨项目复用。",
-    request: z.object({}),
-    response: z.object({
-      templates: z.array(
-        z.object({
-          id: z.number(),
-          name: z.string(),
-          kind: kindSchema,
-          title: z.string(),
-          imageUrl: z.string().nullable(),
-          updatedAt: z.string(),
-        }),
-      ),
+    description: "列出保存的卡片模板，可跨项目复用（分页，含总数）。",
+    request: z.object({
+      limit: z.number().int().min(1).max(500).default(100),
+      offset: z.number().int().min(0).max(100000).default(0),
     }),
-    async handler(ctx) {
-      const rows = await ctx
-        .db<typeof schema>()
-        .select()
-        .from(schema.cardTemplates)
+    response: z.object({
+      templates: z.array(z.object({
+        id: z.number(), name: z.string(), kind: kindSchema, title: z.string(),
+        imageUrl: z.string().nullable(), updatedAt: z.string(),
+      })),
+      total: z.number(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      // Filter in SQL (subject bundles share this table): taking the
+      // newest 100 rows then filtering in memory let one class
+      // crowd out the other.
+      const notBundle = sql`coalesce(json_extract(${schema.cardTemplates.data}, '$.subjectAsset'), '') <> '1'`;
+      const rows = await db.select({
+        id: schema.cardTemplates.id, name: schema.cardTemplates.name,
+        kind: schema.cardTemplates.kind, title: schema.cardTemplates.title,
+        imageBlobKey: schema.cardTemplates.imageBlobKey,
+        thumbBlobKey: schema.cardTemplates.thumbBlobKey,
+        updatedAt: schema.cardTemplates.updatedAt,
+      }).from(schema.cardTemplates).where(notBundle)
         .orderBy(desc(schema.cardTemplates.updatedAt), desc(schema.cardTemplates.id))
-        .limit(100);
+        .limit(args.limit ?? 100).offset(args.offset ?? 0);
+      const [totalRow] = await db.select({ n: count() })
+        .from(schema.cardTemplates).where(notBundle);
+      const urls = await resolveBlobUrls(ctx,
+        rows.map((r) => r.thumbBlobKey ?? r.imageBlobKey));
       return {
-        templates: await Promise.all(
-          rows.filter((r) => parseData(r.data).subjectAsset !== "1").map(async (r) => ({
-            id: r.id,
-            name: r.name,
-            kind: r.kind,
-            title: r.title,
-            imageUrl: r.thumbBlobKey
-              ? await ctx.blobs.getUrl(r.thumbBlobKey).catch(() => null)
-              : r.imageBlobKey
-                ? await ctx.blobs.getUrl(r.imageBlobKey).catch(() => null)
-                : null,
-            updatedAt: r.updatedAt.toISOString(),
-          })),
-        ),
+        total: totalRow?.n ?? rows.length,
+        templates: rows.map((r) => ({
+          id: r.id, name: r.name, kind: r.kind, title: r.title,
+          imageUrl: (r.thumbBlobKey ?? r.imageBlobKey)
+            ? (urls.get((r.thumbBlobKey ?? r.imageBlobKey) as string) ?? null) : null,
+          updatedAt: r.updatedAt.toISOString(),
+        })),
       };
     },
   }),
@@ -61,13 +65,10 @@ export const libraryActions = {
         .db<typeof schema>()
         .insert(schema.cardTemplates)
         .values({
-          name: args.name || node.title || "未命名模板",
-          kind: node.kind,
-          title: node.title,
-          w: node.w,
-          h: node.h,
-          color: node.color,
-          data: node.data,
+          name: (args.name || node.title || "未命名模板").slice(0, 60),
+          kind: node.kind, title: clampTitle(node.title),
+          w: clampCardW(node.w), h: clampCardH(node.h),
+          color: node.color.slice(0, 20), data: clampDataJson(node.data),
           imageBlobKey: node.imageBlobKey,
           thumbBlobKey: node.thumbBlobKey,
         })
@@ -85,6 +86,7 @@ export const libraryActions = {
     }),
     response: z.object({ node: nodeOut }),
     async handler(ctx, args) {
+      await assertBoardExists(ctx, args.boardId);
       const db = ctx.db<typeof schema>();
       const [tpl] = await db
         .select()
@@ -100,18 +102,15 @@ export const libraryActions = {
         .insert(schema.nodes)
         .values({
           boardId: args.boardId,
-          kind: tpl.kind,
-          title: tpl.title,
-          x: Math.round(args.x),
-          y: Math.round(args.y),
-          w: tpl.w,
-          h: tpl.h,
+          kind: tpl.kind, title: clampTitle(tpl.title),
+          x: Math.round(args.x), y: Math.round(args.y),
+          w: clampCardW(tpl.w), h: clampCardH(tpl.h),
           z:
             tpl.kind === "frame"
               ? 0
               : siblings.reduce((m, s) => Math.max(m, s.z), 0) + 1,
-          color: tpl.color,
-          data: stripCardLockJson(tpl.data),
+          color: tpl.color.slice(0, 20),
+          data: clampDataJson(stripCardLockJson(tpl.data)),
           imageBlobKey: tpl.imageBlobKey,
           thumbBlobKey: tpl.thumbBlobKey,
         })
@@ -146,53 +145,48 @@ export const libraryActions = {
     response: z.object({ id: z.number(), nodeCount: z.number() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
-      const [board] = await db
-        .insert(schema.boards)
-        .values({ name: args.name })
-        .returning();
-      if (!board) throw new Error("新建项目失败，请再试一次。");
       const { seeds, links } = projectTemplateSeeds(args.template);
-      const idByKey = new Map<string, number>();
+      // One batch with pre-assigned ids (fix 7): no half-built
+      // project when a later insert fails.
+      const boardId = await nextBoardId(ctx);
+      let nodeId = await nextNodeId(ctx);
+      let edgeId = await nextEdgeId(ctx);
+      const idByKey = new Map(seeds.map((seed) => [seed.key, nodeId++]));
       let z = 1;
-      for (const seed of seeds) {
-        const [row] = await db
-          .insert(schema.nodes)
-          .values({
-            boardId: board.id,
-            kind: seed.kind,
-            title: seed.title,
-            x: seed.x,
-            y: seed.y,
-            w: seed.w,
-            h: seed.h,
-            z: seed.kind === "frame" ? 0 : z++,
-            color: seed.color,
-            data: JSON.stringify(seed.data ?? {}),
-          })
-          .returning();
-        if (row) idByKey.set(seed.key, row.id);
-      }
+      const statements: BatchItem<"sqlite">[] = [
+        db.insert(schema.boards).values({ id: boardId, name: args.name }),
+        ...seeds.map((seed) => db.insert(schema.nodes).values({
+          id: idByKey.get(seed.key) ?? 0, boardId, kind: seed.kind,
+          title: clampTitle(seed.title), x: clampCoord(seed.x), y: clampCoord(seed.y),
+          w: clampCardW(seed.w), h: clampCardH(seed.h),
+          z: seed.kind === "frame" ? 0 : z++, color: seed.color.slice(0, 20),
+          data: JSON.stringify(clampData(seed.data ?? {})),
+        })),
+      ];
       for (const [fromKey, toKey, label] of links) {
         const fromId = idByKey.get(fromKey);
         const toId = idByKey.get(toKey);
         if (fromId != null && toId != null) {
-          await db.insert(schema.edges).values({
-            boardId: board.id,
-            fromId,
-            toId,
-            label,
-          });
+          statements.push(db.insert(schema.edges).values({
+            id: edgeId++, boardId, fromId, toId, label: label.slice(0, 60),
+          }));
         }
       }
-      await logActivity(ctx, board.id, "模板新建项目", `${idByKey.size} 张预置卡`);
+      const [first, ...rest] = statements;
+      if (first) await db.batch([first, ...rest]);
+      await logActivity(ctx, boardId, "模板新建项目", `${idByKey.size} 张预置卡`);
       ctx.invalidateQueries();
-      return { id: board.id, nodeCount: idByKey.size };
+      return { id: boardId, nodeCount: idByKey.size };
     },
   }),
   listLibrary: defineAction({
     description:
-      "跨项目资产库：列出所有项目里的人物/参考图/提示词/镜头等资产，可按分类和关键词找，拖入或放入当前画布复用。",
-    request: z.object({}),
+      "跨项目资产库：列出所有项目里的人物/参考图/提示词/镜头等资产，可按分类和关键词找，拖入或放入当前画布复用（可按 kind 过滤，分页含总数）。",
+    request: z.object({
+      kind: kindSchema.optional(),
+      limit: z.number().int().min(1).max(1000).default(600),
+      offset: z.number().int().min(0).max(100000).default(0),
+    }),
     response: z.object({
       items: z.array(
         z.object({
@@ -213,16 +207,24 @@ export const libraryActions = {
           updatedAt: z.string(),
         }),
       ),
+      total: z.number(),
     }),
-    async handler(ctx) {
+    async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
-      const boardRows = await db.select().from(schema.boards);
+      const boardRows = await db.select({ id: schema.boards.id, name: schema.boards.name }).from(schema.boards);
       const boardName = new Map(boardRows.map((b) => [b.id, b.name]));
-      const rows = await db
-        .select()
-        .from(schema.nodes)
+      // Kind filter in SQL before LIMIT: excluded kinds used to eat
+      // the 600-row window and push real assets out of reach.
+      const kindFilter = args.kind
+        ? eq(schema.nodes.kind, args.kind)
+        : notInArray(schema.nodes.kind, ["frame", "comment", "note", "shape", "text"]);
+      const rows = await db.select().from(schema.nodes).where(kindFilter)
         .orderBy(desc(schema.nodes.updatedAt), desc(schema.nodes.id))
-        .limit(600);
+        .limit(args.limit ?? 600).offset(args.offset ?? 0);
+      const [totalRow] = await db.select({ n: count() })
+        .from(schema.nodes).where(kindFilter);
+      const urls = await resolveBlobUrls(ctx, rows.map((r) =>
+        r.kind === "audio" || r.kind === "lottie" ? null : (r.thumbBlobKey ?? r.imageBlobKey)));
       const kindCategory: Record<string, string> = {
         character: "人物",
         image: "参考图",
@@ -237,9 +239,6 @@ export const libraryActions = {
       };
       const items = [];
       for (const r of rows) {
-        if (r.kind === "frame" || r.kind === "comment" || r.kind === "note" || r.kind === "shape" || r.kind === "text") {
-          continue;
-        }
         const d = parseData(r.data);
         const summary = [
           d.caption,
@@ -269,16 +268,14 @@ export const libraryActions = {
           auxCount: r.kind === "subject" ? parseRefIdList(d.refIds).length : 0,
           imageUrl: r.kind === "audio" || r.kind === "lottie"
             ? null
-            : r.thumbBlobKey
-              ? await ctx.blobs.getUrl(r.thumbBlobKey).catch(() => null)
-              : r.imageBlobKey
-                ? await ctx.blobs.getUrl(r.imageBlobKey).catch(() => null)
-                : null,
+            : (r.thumbBlobKey ?? r.imageBlobKey)
+              ? (urls.get((r.thumbBlobKey ?? r.imageBlobKey) as string) ?? null)
+              : null,
           summary,
           updatedAt: r.updatedAt.toISOString(),
         });
       }
-      return { items };
+      return { items, total: totalRow?.n ?? items.length };
     },
   }),
   insertFromLibrary: defineAction({
@@ -292,6 +289,7 @@ export const libraryActions = {
     }),
     response: z.object({ node: nodeOut }),
     async handler(ctx, args) {
+      await assertBoardExists(ctx, args.boardId);
       const db = ctx.db<typeof schema>();
       const src = await getNodeRow(ctx, args.sourceNodeId);
       const siblings = await db
@@ -303,7 +301,7 @@ export const libraryActions = {
       // shot sequence numbers belong to the source board.
       for (const key of [
         "firstFrameId", "lastFrameId", "slotFront", "slotSide", "slotBack",
-        "slotExpressions", "coverNodeId", "seq", "pinned", "layerLocked", "refIds",
+        "slotExpressions", "coverNodeId", "seq", "pinned", "layerLocked", "refIds", "generatedFrom", "extendedFrom",
       ]) {
         delete data[key];
       }
@@ -311,18 +309,15 @@ export const libraryActions = {
         .insert(schema.nodes)
         .values({
           boardId: args.boardId,
-          kind: src.kind,
-          title: src.title,
-          x: Math.round(args.x),
-          y: Math.round(args.y),
-          w: src.w,
-          h: src.h,
+          kind: src.kind, title: clampTitle(src.title),
+          x: Math.round(args.x), y: Math.round(args.y),
+          w: clampCardW(src.w), h: clampCardH(src.h),
           z:
             src.kind === "frame"
               ? 0
               : siblings.reduce((m, s2) => Math.max(m, s2.z), 0) + 1,
-          color: src.color,
-          data: JSON.stringify(data),
+          color: src.color.slice(0, 20),
+          data: JSON.stringify(clampData(data)),
           imageBlobKey: src.imageBlobKey,
           thumbBlobKey: src.thumbBlobKey,
         })

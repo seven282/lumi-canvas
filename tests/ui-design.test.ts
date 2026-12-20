@@ -1,18 +1,8 @@
 // UI design mode: design.json parse/sanitise, component library,
 // rubric critique + one-tap fixes, HTML/React/token export.
 import { describe, expect, test } from "bun:test";
-import {
-  defaultDesign,
-  insertComponent,
-  IOS_FONT_SIZES,
-  IOS_LAYOUT,
-  makeElement,
-  THEME_PRESETS,
-  parseDesign,
-  serializeDesign,
-  toSkillDesignJson,
-  UI_COMPONENTS,
-} from "../client/src/lib/ui-design";
+import { defaultDesign, insertComponent, IOS_FONT_SIZES, IOS_LAYOUT, makeElement, THEME_PRESETS, UI_COMPONENTS } from "../client/src/lib/ui-design";
+import { parseDesign, serializeDesign, toSkillDesignJson } from "../client/src/lib/ui-design-io";
 import { applyFindingFix, critiqueDesign, hasEmoji, isIndigoPurple, stripEmojiText, uiContrast } from "../client/src/lib/ui-critique";
 import { codeExportFiles, cssColorValue, exportHtml, exportReact, exportTokens } from "../client/src/lib/ui-design-export";
 import { dataInSchema } from "../server/src/core";

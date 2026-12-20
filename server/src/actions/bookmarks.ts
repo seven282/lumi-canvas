@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { asc, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { coordSchema } from "../core";
-import { okResponse, logActivity } from "../shared";
+import { assertBoardExists, okResponse, logActivity } from "../shared";
 import { idSchema, labelSchema } from "../validation";
 
 export const bookmarkActions = {
@@ -53,6 +53,7 @@ export const bookmarkActions = {
     }),
     response: z.object({ id: z.number(), name: z.string() }),
     async handler(ctx, args) {
+      await assertBoardExists(ctx, args.boardId);
       const db = ctx.db<typeof schema>();
       const existing = await db
         .select({ id: schema.viewBookmarks.id })

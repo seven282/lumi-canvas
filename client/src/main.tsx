@@ -48,11 +48,19 @@ class BootErrorBoundary extends Component<
 
   override render(): ReactNode {
     if (!this.state.failed) return this.props.children;
-    // Follow the system theme even here — a white flash at night is
-    // its own little failure. Inline styles on purpose (see above).
-    const dark =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    // Follow the saved app theme (dark by default, light only
+    // when canvas-theme says so — useCanvasUiState's rule), not
+    // the system theme, and mirror tokens.css values exactly:
+    // theme-dark --bg #101012 / --text #f4f4f6 / --dim #a6a6b0 /
+    // --surface-2 #2a2a31 / --accent #ff7a1a; theme-light --bg
+    // #ececee / --text #17171a / --dim #5f5f69 / --surface
+    // #ffffff / --accent #b54502. Inline styles on purpose.
+    let dark = true;
+    try {
+      dark = window.localStorage.getItem("canvas-theme") !== "light";
+    } catch {
+      /* storage unavailable; dark default stands */
+    }
     const btn = {
       marginTop: 6,
       border: "none",
@@ -74,13 +82,13 @@ class BootErrorBoundary extends Component<
           gap: 12,
           padding: 24,
           textAlign: "center",
-          background: dark ? "#171719" : "#ececee",
+          background: dark ? "#101012" : "#ececee",
           color: dark ? "#f4f4f6" : "#17171a",
           font: "15px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif",
         }}
       >
         <div style={{ fontSize: 17, fontWeight: 600 }}>{translateText("画布没打开")}</div>
-        <div style={{ color: dark ? "#a3a3ad" : "#6f6f78", lineHeight: 1.6 }}>
+        <div style={{ color: dark ? "#a6a6b0" : "#5f5f69", lineHeight: 1.6 }}>
           {translateText(
             "你的项目和卡片都还在，先重新加载试试；还不行就清掉本地缓存再打开，服务器上的数据不受影响。",
           )}
@@ -88,7 +96,7 @@ class BootErrorBoundary extends Component<
         <button
           type="button"
           onClick={() => window.location.reload()}
-          style={{ ...btn, background: "#f96302", color: "#fff" }}
+          style={{ ...btn, background: dark ? "#ff7a1a" : "#b54502", color: dark ? "#1d0e00" : "#ffffff" }}
         >
           {translateText("重新加载")}
         </button>
@@ -106,7 +114,7 @@ class BootErrorBoundary extends Component<
           style={{
             ...btn,
             marginTop: 0,
-            background: dark ? "#2c2c31" : "#ffffff",
+            background: dark ? "#2a2a31" : "#ffffff",
             color: dark ? "#f4f4f6" : "#17171a",
           }}
         >

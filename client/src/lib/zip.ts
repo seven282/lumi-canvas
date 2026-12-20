@@ -20,12 +20,17 @@ const CRC_TABLE = (() => {
   return table;
 })();
 
-export function crc32(data: Uint8Array): number {
-  let crc = 0xffffffff;
+/** Incremental table CRC step (zip-async feeds it slices). */
+export function crc32Update(crc: number, data: Uint8Array): number {
+  let c = crc;
   for (let i = 0; i < data.length; i++) {
-    crc = (CRC_TABLE[(crc ^ (data[i] ?? 0)) & 0xff] ?? 0) ^ (crc >>> 8);
+    c = (CRC_TABLE[(c ^ (data[i] ?? 0)) & 0xff] ?? 0) ^ (c >>> 8);
   }
-  return (crc ^ 0xffffffff) >>> 0;
+  return c;
+}
+
+export function crc32(data: Uint8Array): number {
+  return (crc32Update(0xffffffff, data) ^ 0xffffffff) >>> 0;
 }
 
 export function makeZipBlob(entries: ZipEntry[]): Blob {
@@ -88,3 +93,4 @@ export function makeZipBlob(entries: ZipEntry[]): Blob {
     type: "application/zip",
   });
 }
+

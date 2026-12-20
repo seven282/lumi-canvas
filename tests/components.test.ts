@@ -1,3 +1,9 @@
+// NOTE (review item 26): source-string assertions in this file
+// are retained only where the text itself is the contract
+// (copy honesty, one-function-one-entry, no duplicated chrome).
+// Behaviour belongs in behavior-hooks-components.test.tsx and
+// the pure-lib tests; do not add new source-grep assertions for
+// things a behaviour test can prove.
 // Component-engineering guardrails (v0.8.0): one UI library, one
 // token source, Lucide-only icons, layered styles, App.tsx ratchet.
 // These read source files so duplicated chrome cannot creep back.

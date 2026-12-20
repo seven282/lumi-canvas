@@ -1,0 +1,80 @@
+// Typecheck gate (review item 21): strict tsconfig existed but
+// no gate ran tsc, so a type error could land with CI green
+// (bun test only transpiles). This step runs the real thing:
+// - Locally / pre-commit / Space runtime, where the real
+//   @hatch/space-sdk types are installed: full client + server
+//   `tsc --noEmit` (same as `bun run typecheck`).
+// - In GitHub CI the SDK is a file: dependency that cannot be
+//   installed, so only the sdk-stub (tests/sdk-shim.ts) types
+//   exist; those cannot type the action handlers (ctx/args
+//   inference lives in the real SDK). CI therefore typechecks
+//   the subset the shim types honestly cover — server core +
+//   validation, the boundary schemas — and says so out loud.
+//   The full check still runs before every local commit.
+// - Without a TypeScript install at all (bare clone) the step
+//   skips with a notice instead of failing on a missing binary;
+//   CI installs typescript + @types/bun explicitly (ci.yml).
+import { spawnSync } from "node:child_process";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { ensureSdkStub } from "./sdk-stub.mjs";
+
+const root = new URL("..", import.meta.url).pathname;
+const tscBin = join(root, "node_modules/typescript/bin/tsc");
+
+if (!existsSync(tscBin)) {
+  console.log(
+    "typecheck 跳过：未安装 typescript（CI 会显式安装后跑子集，本地装依赖后跑全量）",
+  );
+  process.exit(0);
+}
+
+function runTsc(args, label) {
+  const run = spawnSync("bun", [tscBin, "--noEmit", ...args], {
+    cwd: root,
+    stdio: "inherit",
+  });
+  if (run.status !== 0) {
+    console.error(`typecheck 未通过：${label}`);
+    process.exit(run.status ?? 1);
+  }
+}
+
+const realSdkTypes = join(
+  root,
+  "node_modules/@hatch/space-sdk/dist/index.d.ts",
+);
+if (existsSync(realSdkTypes)) {
+  runTsc(["-p", "client/tsconfig.json"], "client");
+  runTsc(["-p", "server/tsconfig.json"], "server");
+  console.log("typecheck 通过：client + server 全量（真实 SDK 类型）");
+} else {
+  ensureSdkStub(root);
+  const subsetConfig = join(root, ".typecheck-tsconfig.json");
+  writeFileSync(
+    subsetConfig,
+    JSON.stringify(
+      {
+        extends: "./tsconfig.base.json",
+        compilerOptions: {
+          lib: ["ES2022", "DOM"],
+          types: ["bun-types"],
+          noEmit: true,
+          paths: { "@hatch/space-sdk": ["./tests/sdk-shim.ts"] },
+        },
+        files: ["server/src/core.ts", "server/src/validation.ts"],
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  try {
+    runTsc(["-p", ".typecheck-tsconfig.json"], "server core/validation 子集");
+  } finally {
+    rmSync(subsetConfig, { force: true });
+  }
+  console.log(
+    "typecheck 通过（CI 子集）：server core + validation（sdk-stub 类型）；" +
+      "全量 client+server 在本地/pre-commit 以真实 SDK 类型运行",
+  );
+}

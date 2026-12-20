@@ -145,7 +145,7 @@ describe("1.5.8 工具提示偏好", () => {
     expect(css).toContain('data-tooltips="off"');
     expect(css).toContain("transition-delay: var(--delay-tooltip)");
     expect(read("client/src/styles/tokens.css")).toContain("--delay-tooltip: 450ms");
-    expect(css).toContain("@media (hover: none)");
+    expect(css).toContain("@media (hover: hover)"); // touch never shows hover tips (item 30)
     expect(css).toContain(":focus-visible .tool-tip");
   });
 });

@@ -2,14 +2,16 @@
 // helpers for the server actions, extracted verbatim from
 // actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { z, type Ctx } from "@hatch/space-sdk";
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
-import { blobKeySchema, coordSchema, dataInSchema, parseData, zOrderSchema } from "./core";
+import { blobKeySchema, clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, coordSchema, dataInSchema, parseData, zOrderSchema } from "./core";
+import { assertBoardExists, extractBlobKeysTolerant } from "./payload-repair";
+export { assertBoardExists, parseBoardPayloadTolerant } from "./payload-repair";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "./validation";
 
-import { KIND_LABELS, boardNameOf } from "./shared-ops";
-import { MAX_BOARD_NODES, deleteBlobIfUnreferenced } from "./shared-blobs";
+import { KIND_LABELS, boardNameOf, logActivity } from "./shared-ops";
+import { deleteBlobIfUnreferenced, resolveBlobUrls } from "./shared-blobs";
 
 export {
   composeGeneration,
@@ -68,33 +70,30 @@ export const boardOut = z.object({
 export type NodeRow = typeof schema.nodes.$inferSelect;
 
 
-export async function nodeToOut(ctx: Ctx, row: NodeRow): Promise<z.infer<typeof nodeOut>> {
-  let imageUrl: string | null = null;
-  if (row.imageBlobKey) {
-    imageUrl = await ctx.blobs.getUrl(row.imageBlobKey).catch(() => null);
-  }
-  let thumbUrl: string | null = null;
-  if (row.thumbBlobKey) {
-    thumbUrl = await ctx.blobs.getUrl(row.thumbBlobKey).catch(() => null);
-  }
+export async function nodeToOut(
+  ctx: Ctx,
+  row: NodeRow,
+  urls?: Map<string, string | null>,
+): Promise<z.infer<typeof nodeOut>> {
+  const resolved = urls ?? (await resolveBlobUrls(ctx, [row.imageBlobKey, row.thumbBlobKey]));
   return {
-    id: row.id,
-    boardId: row.boardId,
-    kind: row.kind,
-    title: row.title,
-    x: row.x,
-    y: row.y,
-    w: row.w,
-    h: row.h,
-    z: row.z,
-    color: row.color,
+    id: row.id, boardId: row.boardId, kind: row.kind, title: row.title,
+    x: row.x, y: row.y, w: row.w, h: row.h, z: row.z, color: row.color,
     data: parseData(row.data),
-    imageUrl,
-    thumbUrl,
-    imageBlobKey: row.imageBlobKey,
-    thumbBlobKey: row.thumbBlobKey,
+    imageUrl: row.imageBlobKey ? (resolved.get(row.imageBlobKey) ?? null) : null,
+    thumbUrl: row.thumbBlobKey ? (resolved.get(row.thumbBlobKey) ?? null) : null,
+    imageBlobKey: row.imageBlobKey, thumbBlobKey: row.thumbBlobKey,
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+/** Whole-board variant: one deduped, concurrency-capped blob-URL
+ *  resolution for every card instead of 2 serial getUrl per card. */
+export async function nodesToOut(ctx: Ctx, rows: NodeRow[]) {
+  const urls = await resolveBlobUrls(
+    ctx, rows.flatMap((r) => [r.imageBlobKey, r.thumbBlobKey]),
+  );
+  return Promise.all(rows.map((r) => nodeToOut(ctx, r, urls)));
 }
 
 export async function touchBoard(ctx: Ctx, boardId: number) {
@@ -118,7 +117,7 @@ export async function getNodeRow(ctx: Ctx, id: number): Promise<NodeRow> {
 
 export const okResponse = z.object({ ok: z.literal(true) });
 
-export { MAX_BOARD_NODES, MAX_BOARD_EDGES, isBlobReferenced, deleteBlobIfUnreferenced, nextBoardId, nextNodeId, nextEdgeId } from "./shared-blobs";
+export { MAX_BOARD_NODES, MAX_BOARD_EDGES, isBlobReferenced, deleteBlobIfUnreferenced, resolveBlobUrls, nextBoardId, nextNodeId, nextEdgeId, nextGenerationId } from "./shared-blobs";
 
 export const edgeOut = z.object({
   id: z.number(),
@@ -183,25 +182,10 @@ export async function captureBoardPayload(
     .where(eq(schema.edges.boardId, boardId))
     .orderBy(asc(schema.edges.id));
   return {
-    nodes: nodeRows.map((r) => ({
-      id: r.id,
-      kind: r.kind,
-      title: r.title,
-      x: r.x,
-      y: r.y,
-      w: r.w,
-      h: r.h,
-      z: r.z,
-      color: r.color,
-      data: parseData(r.data),
-      imageBlobKey: r.imageBlobKey,
-      thumbBlobKey: r.thumbBlobKey,
-    })),
+    nodes: nodeRows.map(rowToFull),
     edges: edgeRows.map((e) => ({
-      id: e.id,
-      fromId: e.fromId,
-      toId: e.toId,
-      label: e.label ?? "",
+      id: e.id, fromId: e.fromId, toId: e.toId,
+      label: (e.label ?? "").slice(0, 60),
     })),
   };
 }
@@ -217,6 +201,7 @@ export async function replaceBoardStateInternal(
   boardId: number,
   payload: BoardPayload,
 ): Promise<void> {
+  await assertBoardExists(ctx, boardId);
   const db = ctx.db<typeof schema>();
   const nodeIds = payload.nodes.map((n) => n.id);
   const edgeIds = payload.edges.map((e) => e.id);
@@ -305,7 +290,17 @@ export function stableDataHash(data: Record<string, string>): string {
 
 export type SnapshotRow = typeof schema.snapshots.$inferSelect;
 
-export function snapshotToOut(row: SnapshotRow): z.infer<typeof snapshotOut> {
+export type SnapshotMeta = Pick<
+  SnapshotRow, "id" | "boardId" | "name" | "kind" | "nodeCount" | "edgeCount" | "createdAt"
+>;
+export const snapshotMetaCols = {
+  id: schema.snapshots.id, boardId: schema.snapshots.boardId,
+  name: schema.snapshots.name, kind: schema.snapshots.kind,
+  nodeCount: schema.snapshots.nodeCount, edgeCount: schema.snapshots.edgeCount,
+  createdAt: schema.snapshots.createdAt,
+  payloadHash: schema.snapshots.payloadHash, payloadBytes: schema.snapshots.payloadBytes,
+};
+export function snapshotToOut(row: SnapshotMeta): z.infer<typeof snapshotOut> {
   return {
     id: row.id,
     boardId: row.boardId,
@@ -317,72 +312,104 @@ export function snapshotToOut(row: SnapshotRow): z.infer<typeof snapshotOut> {
   };
 }
 
+/** FNV-1a over the payload JSON: dedupe key stored in
+ *  snapshots.payload_hash so creation never loads old payloads. */
+export function snapshotPayloadHash(payloadJson: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < payloadJson.length; i++) {
+    hash ^= payloadJson.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+/** Per-board snapshot retention: count caps per kind plus a total
+ *  payload byte budget. Manual/before-restore used to grow forever. */
+export const SNAPSHOT_RETENTION = { auto: 30, manual: 50, "before-restore": 20 } as const;
+export const SNAPSHOT_MAX_TOTAL_BYTES = 64 * 1024 * 1024;
+
 export async function createSnapshotInternal(
   ctx: Ctx,
   boardId: number,
   name: string,
   kind: "auto" | "manual" | "before-restore",
   minIntervalMinutes: number,
-): Promise<{ snapshot: z.infer<typeof snapshotOut>; created: boolean }> {
+): Promise<{ snapshot: z.infer<typeof snapshotOut>; created: boolean; pruned: number }> {
+  await assertBoardExists(ctx, boardId);
   const db = ctx.db<typeof schema>();
   const payload = await captureBoardPayload(ctx, boardId);
   const payloadJson = JSON.stringify(payload);
-  const existing = await db
-    .select()
-    .from(schema.snapshots)
+  const payloadHash = snapshotPayloadHash(payloadJson);
+  const meta = () => db.select(snapshotMetaCols).from(schema.snapshots)
     .where(eq(schema.snapshots.boardId, boardId))
     .orderBy(desc(schema.snapshots.createdAt), desc(schema.snapshots.id));
-  const latest = existing[0];
-  if (latest && latest.payload === payloadJson && kind !== "manual") {
-    return { snapshot: snapshotToOut(latest), created: false };
+  const [latest] = await meta().limit(1);
+  if (latest && kind !== "manual") {
+    // Pre-0010 rows have no hash: compare that one payload, backfill.
+    let same = latest.payloadHash === payloadHash;
+    if (!latest.payloadHash) {
+      const [full] = await db.select({ payload: schema.snapshots.payload })
+        .from(schema.snapshots).where(eq(schema.snapshots.id, latest.id)).limit(1);
+      same = full?.payload === payloadJson;
+      if (full) await db.update(schema.snapshots)
+        .set({ payloadHash: snapshotPayloadHash(full.payload), payloadBytes: full.payload.length })
+        .where(eq(schema.snapshots.id, latest.id));
+    }
+    if (same) return { snapshot: snapshotToOut(latest), created: false, pruned: 0 };
   }
   if (kind === "auto" && minIntervalMinutes > 0) {
-    const latestAuto = existing.find((r) => r.kind === "auto");
-    if (
-      latestAuto &&
-      Date.now() - latestAuto.createdAt.getTime() <
-        minIntervalMinutes * 60_000
-    ) {
-      return { snapshot: snapshotToOut(latestAuto), created: false };
+    const [latestAuto] = await db.select(snapshotMetaCols).from(schema.snapshots)
+      .where(and(eq(schema.snapshots.boardId, boardId), eq(schema.snapshots.kind, "auto")))
+      .orderBy(desc(schema.snapshots.createdAt), desc(schema.snapshots.id)).limit(1);
+    if (latestAuto && Date.now() - latestAuto.createdAt.getTime() < minIntervalMinutes * 60_000) {
+      return { snapshot: snapshotToOut(latestAuto), created: false, pruned: 0 };
     }
   }
-  const [row] = await db
-    .insert(schema.snapshots)
-    .values({
-      boardId,
-      name,
-      kind,
-      payload: payloadJson,
-      nodeCount: payload.nodes.length,
-      edgeCount: payload.edges.length,
-    })
-    .returning();
+  const [row] = await db.insert(schema.snapshots).values({
+    boardId, name, kind, payload: payloadJson, payloadHash,
+    payloadBytes: payloadJson.length,
+    nodeCount: payload.nodes.length, edgeCount: payload.edges.length,
+  }).returning(snapshotMetaCols);
   if (!row) throw new Error("保存版本失败，请再试一次。");
-  // Keep the newest 30 automatic snapshots; manual ones stay.
-  const autos = existing.filter((r) => r.kind === "auto");
-  for (const stale of autos.slice(29)) {
-    await db
-      .delete(schema.snapshots)
-      .where(eq(schema.snapshots.id, stale.id));
+  // Retention prune on metadata only: per-kind count caps, then the
+  // board byte budget (oldest first; newest of each kind and the
+  // just-created row are never pruned).
+  const all = await meta();
+  const keep = new Set<number>([row.id]);
+  const seen = { auto: 0, manual: 0, "before-restore": 0 };
+  for (const r of all) if (++seen[r.kind] <= SNAPSHOT_RETENTION[r.kind]) keep.add(r.id);
+  let totalBytes = all.filter((r) => keep.has(r.id))
+    .reduce((sum, r) => sum + r.payloadBytes, 0);
+  const newestOfKind = new Set<number>();
+  const kindsSeen = new Set<string>();
+  for (const r of all) if (!kindsSeen.has(r.kind)) { kindsSeen.add(r.kind); newestOfKind.add(r.id); }
+  for (const r of [...all].reverse()) {
+    if (totalBytes <= SNAPSHOT_MAX_TOTAL_BYTES) break;
+    if (!keep.has(r.id) || r.id === row.id || newestOfKind.has(r.id)) continue;
+    keep.delete(r.id); totalBytes -= r.payloadBytes;
   }
-  return { snapshot: snapshotToOut(row), created: true };
+  const stale = all.filter((r) => !keep.has(r.id)).map((r) => r.id);
+  if (stale.length > 0) {
+    await db.delete(schema.snapshots).where(inArray(schema.snapshots.id, stale));
+    await logActivity(ctx, boardId, "清理旧版本",
+      `按保留上限（自动 ${SNAPSHOT_RETENTION.auto} / 手动 ${SNAPSHOT_RETENTION.manual} / 恢复前 ${SNAPSHOT_RETENTION["before-restore"]}，总计 ≤64MB）清理了 ${stale.length} 个旧版本快照`);
+  }
+  return { snapshot: snapshotToOut(row), created: true, pruned: stale.length };
 }
 
 
-
-
 export function rowToFull(r: NodeRow): FullNode {
+  // Clamped so a stored payload always re-parses (fix 3).
   return {
     id: r.id,
     kind: r.kind,
-    title: r.title,
-    x: r.x,
-    y: r.y,
-    w: r.w,
-    h: r.h,
-    z: r.z,
-    color: r.color,
-    data: parseData(r.data),
+    title: clampTitle(r.title),
+    x: clampCoord(r.x),
+    y: clampCoord(r.y),
+    w: clampCardW(r.w),
+    h: clampCardH(r.h),
+    z: clampZOrder(r.z),
+    color: (r.color || "orange").slice(0, 20),
+    data: clampData(parseData(r.data)),
     imageBlobKey: r.imageBlobKey,
     thumbBlobKey: r.thumbBlobKey,
   };
@@ -396,17 +423,28 @@ export function rowToFull(r: NodeRow): FullNode {
 export async function prepareTrashNodes(
   ctx: Ctx,
   ids: number[],
+  boardIdScope?: number,
 ): Promise<{
   title: string;
   boardId: number | null;
   statement: BatchItem<"sqlite"> | null;
+  count: number;
+  ids: number[];
 }> {
   const db = ctx.db<typeof schema>();
-  const rows = await db
+  const found = await db
     .select()
     .from(schema.nodes)
     .where(inArray(schema.nodes.id, ids));
-  if (rows.length === 0) return { title: "", boardId: null, statement: null };
+  // Scoped callers (deleteNodes) trash only their own board's
+  // cards; unscoped rows are never swept into another project.
+  const rows =
+    boardIdScope == null
+      ? found
+      : found.filter((r) => r.boardId === boardIdScope);
+  if (rows.length === 0) {
+    return { title: "", boardId: null, statement: null, count: 0, ids: [] };
+  }
   const idSet = new Set(rows.map((r) => r.id));
   const boardId = rows[0]?.boardId ?? null;
   const edgeRows =
@@ -442,7 +480,7 @@ export async function prepareTrashNodes(
     payload: JSON.stringify({ nodes: rows.map(rowToFull), edges }),
     nodeCount: rows.length,
   });
-  return { title, boardId, statement };
+  return { title, boardId, statement, count: rows.length, ids: rows.map((r) => r.id) };
 }
 
 export const trashOut = z.object({
@@ -475,20 +513,9 @@ export async function purgeTrashInternal(
     .where(eq(schema.trashItems.id, trashId))
     .limit(1);
   if (!item) return false;
-  let blobKeys: string[] = [];
-  try {
-    const parsed: unknown = JSON.parse(item.payload);
-    const payload = z
-      .object({ nodes: z.array(fullNodeSchema).max(MAX_BOARD_NODES) })
-      .parse(parsed);
-    blobKeys = payload.nodes.flatMap((n) =>
-      [n.imageBlobKey, n.thumbBlobKey].filter(
-        (k): k is string => typeof k === "string" && k.length > 0,
-      ),
-    );
-  } catch {
-    blobKeys = [];
-  }
+  // Loose extraction: a payload strict parsing rejects must
+  // still purge its pictures instead of leaking them (fix 3).
+  const blobKeys = extractBlobKeysTolerant(item.payload);
   await db.delete(schema.trashItems).where(eq(schema.trashItems.id, trashId));
   if (item.kind === "board" && item.boardId != null) {
     // Snapshots / generations / bookmarks of a deleted board were kept

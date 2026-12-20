@@ -4,8 +4,8 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { eq } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { coordSchema, dataInSchema, deltaSchema, stripCardLock } from "../core";
-import { kindSchema, nodeOut, type NodeRow, nodeToOut, touchBoard, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId } from "../shared";
+import { clampCoord, coordSchema, dataInSchema, deltaSchema, remapDataRefs, stripCardLock } from "../core";
+import { assertBoardExists, kindSchema, nodeOut, type NodeRow, nodeToOut, touchBoard, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId } from "../shared";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 export const nodeCloneActions = {
@@ -35,6 +35,10 @@ export const nodeCloneActions = {
     }),
     response: z.object({ nodes: z.array(nodeOut) }),
     async handler(ctx, args) {
+      await assertBoardExists(ctx, args.boardId);
+      if (new Set(args.nodes.map((n) => n.sourceId)).size !== args.nodes.length) {
+        throw new Error("复制数据里有重复的卡片，无法复制。");
+      }
       const db = ctx.db<typeof schema>();
       const siblings = await db
         .select({ z: schema.nodes.z })
@@ -52,20 +56,22 @@ export const nodeCloneActions = {
       const created: NodeRow[] = [];
       const statements: BatchItem<"sqlite">[] = [];
       const now = new Date();
+      for (const n of args.nodes) idMap.set(n.sourceId, nodeId++);
       for (const n of args.nodes) {
         zTop += 1;
-        const id = nodeId++;
+        const id = idMap.get(n.sourceId) ?? 0;
         const z = n.kind === "frame" ? Math.min(n.z, 1) : zTop;
-        const data = JSON.stringify(stripCardLock(n.data));
-        idMap.set(n.sourceId, id);
+        const data = JSON.stringify(remapDataRefs(stripCardLock(n.data), idMap));
+        const x = clampCoord(n.x + args.dx);
+        const y = clampCoord(n.y + args.dy);
         statements.push(
           db.insert(schema.nodes).values({
             id,
             boardId: args.boardId,
             kind: n.kind,
             title: n.title,
-            x: n.x + args.dx,
-            y: n.y + args.dy,
+            x,
+            y,
             w: n.w,
             h: n.h,
             z,
@@ -77,7 +83,7 @@ export const nodeCloneActions = {
         );
         created.push({
           id, boardId: args.boardId, kind: n.kind, title: n.title,
-          x: n.x + args.dx, y: n.y + args.dy, w: n.w, h: n.h, z,
+          x, y, w: n.w, h: n.h, z,
           color: n.color, data, imageBlobKey: n.imageBlobKey,
           thumbBlobKey: n.thumbBlobKey ?? null,
           createdAt: now, updatedAt: now,
@@ -129,6 +135,7 @@ export const nodeCloneActions = {
     }),
     response: z.object({ node: nodeOut }),
     async handler(ctx, args) {
+      await assertBoardExists(ctx, args.boardId);
       const db = ctx.db<typeof schema>();
       const [edge] = await db
         .select()

@@ -23,7 +23,8 @@ import {
   PROJECT_TEMPLATE_KEYS,
   projectTemplateSeeds,
 } from "../server/src/project-templates";
-import { makeElement, parseDesign, type UiDesign } from "../client/src/lib/ui-design";
+import { makeElement, type UiDesign } from "../client/src/lib/ui-design";
+import { parseDesign } from "../client/src/lib/ui-design-io";
 import { variantMatrix, variantMatrixSummary } from "../client/src/lib/ui-variant-matrix";
 import { buildReviewReport, uiReview } from "../client/src/lib/ui-review";
 import { buildShotCheckSheet, shotCheck } from "../client/src/lib/shot-check";

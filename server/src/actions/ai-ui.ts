@@ -5,7 +5,7 @@ import { eq, inArray } from "drizzle-orm";
 import * as schema from "../schema";
 import { buildUiDesign, uiDesignPrompt, uiFrameOf, uiPlanSchema, uiThemeKeyOf, uiThemeOf, UI_FRAMES, type UiFrame } from "../ui-design-build";
 import { parseData } from "../core";
-import { type NodeRow, getNodeRow, KIND_LABELS, boardNameOf, logActivity, enforceRateLimit } from "../shared";
+import { assertBoardExists, type NodeRow, getNodeRow, KIND_LABELS, boardNameOf, logActivity, enforceRateLimit } from "../shared";
 import { idSchema, optionalIdSchema } from "../validation";
 
 export const aiUiActions = {
@@ -106,6 +106,7 @@ export const aiUiActions = {
     }),
     response: z.object({ ok: z.literal(true), count: z.number(), titles: z.array(z.string()) }),
     async handler(ctx, args): Promise<{ ok: true; count: number; titles: string[] }> {
+      await assertBoardExists(ctx, args.boardId);
       await enforceRateLimit(ctx, "ai", "sendToChat", args.boardId);
       const db = ctx.db<typeof schema>();
       const rows =

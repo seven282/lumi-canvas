@@ -97,7 +97,7 @@ describe("ui primitives batch 4 (button family complete, native button zero)", (
     expect(countInApp(/<button\b/g)).toBe(0);
     // Batch-4 migration counts (only grows via the ui library).
     expect(countInApp(/<IconButton\b/g)).toBeGreaterThanOrEqual(93);
-    expect(countInApp(/<ToggleChip\b/g)).toBeGreaterThanOrEqual(84);
+    expect(countInApp(/<ToggleChip\b/g)).toBeGreaterThanOrEqual(83) // 83 after empty-state slimming (item 39);
     expect(countInApp(/<RowButton\b/g)).toBeGreaterThanOrEqual(28);
     expect(countInApp(/<SwatchButton\b/g)).toBeGreaterThanOrEqual(14);
     expect(countInApp(/<TileButton\b/g)).toBeGreaterThanOrEqual(11);

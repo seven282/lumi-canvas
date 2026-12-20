@@ -3,8 +3,9 @@
 import { defineAction, z } from "@hatch/space-sdk";
 import { eq, inArray } from "drizzle-orm";
 import * as schema from "../schema";
-import { parseData, referenceImageSchema } from "../core";
-import { getNodeRow, KIND_LABELS, logActivity, enforceRateLimit } from "../shared";
+import { clampData, clampTitle, parseData, referenceImageSchema } from "../core";
+import { getNodeRow, KIND_LABELS, logActivity, enforceRateLimit, nextBoardId, nextEdgeId, nextNodeId } from "../shared";
+import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, optionalBoardNameSchema, instructionSchema, longTextSchema } from "../validation";
 import { aiUiActions } from "./ai-ui";
 import { renameDigest, renamePlan } from "../ai-rename";
@@ -217,112 +218,70 @@ export const aiActions = {
       );
       const db = ctx.db<typeof schema>();
       const boardName = (args.name || plan.name || "AI 新项目").slice(0, 60);
-      const [board] = await db
-        .insert(schema.boards)
-        .values({ name: boardName })
-        .returning();
-      if (!board) throw new Error("建项目失败，请再试一次。");
+      // One batch with pre-assigned ids (fix 7) and every AI
+      // field clamped to the payload schema (fix 3): the plan
+      // schema sets no length bounds of its own.
+      const boardId = await nextBoardId(ctx);
+      let nodeId = await nextNodeId(ctx);
+      let edgeId = await nextEdgeId(ctx);
       const colors = ["orange", "rose", "blue", "lime", "violet", "sand"];
       const charIdByName = new Map<string, number>();
       let zTop = 1;
-      for (let i = 0; i < plan.characters.length; i++) {
-        const c = plan.characters[i];
-        if (!c) continue;
-        const [row] = await db
-          .insert(schema.nodes)
-          .values({
-            boardId: board.id,
-            kind: "character",
-            title: c.name.slice(0, 80),
-            x: 0,
-            y: i * 440,
-            w: 272,
-            h: 392,
-            z: zTop++,
-            color: colors[i % colors.length] ?? "orange",
-            data: JSON.stringify({
-              role: c.role,
-              appearance: c.appearance,
-              outfit: c.outfit,
-              vibe: c.vibe,
-              style: c.style,
-              prompt: c.prompt,
-              negative: c.negative,
-            }),
-          })
-          .returning();
-        if (row) charIdByName.set(c.name, row.id);
-      }
+      const statements: BatchItem<"sqlite">[] = [
+        db.insert(schema.boards).values({ id: boardId, name: boardName }),
+      ];
+      plan.characters.forEach((c, i) => {
+        const id = nodeId++;
+        charIdByName.set(c.name, id);
+        statements.push(db.insert(schema.nodes).values({
+          id, boardId, kind: "character", title: clampTitle(c.name),
+          x: 0, y: i * 440, w: 272, h: 392, z: zTop++,
+          color: colors[i % colors.length] ?? "orange",
+          data: JSON.stringify(clampData({
+            role: c.role, appearance: c.appearance, outfit: c.outfit,
+            vibe: c.vibe, style: c.style, prompt: c.prompt, negative: c.negative,
+          })),
+        }));
+      });
       const shotIds: number[] = [];
-      for (let i = 0; i < plan.shots.length; i++) {
-        const shot = plan.shots[i];
-        if (!shot) continue;
-        const col = i % 3;
-        const rowIdx = Math.floor(i / 3);
-        const [row] = await db
-          .insert(schema.nodes)
-          .values({
-            boardId: board.id,
-            kind: "shot",
-            title: shot.title.slice(0, 80),
-            x: 420 + col * 336,
-            y: rowIdx * 348,
-            w: 288,
-            h: 300,
-            z: zTop++,
-            color: "lime",
-            data: JSON.stringify({
-              seq: String(i + 1),
-              shotSize: shot.shotSize,
-              scene: shot.scene,
-              action: shot.action,
-              camera: shot.camera,
-              dialogue: shot.dialogue,
-              sound: shot.sound,
-              duration: shot.duration,
-              angle: shot.angle,
-              lighting: shot.lighting,
-              beats: shot.beats,
-            }),
-          })
-          .returning();
-        if (!row) continue;
-        shotIds.push(row.id);
-        for (const charName of shot.characters) {
+      plan.shots.forEach((shot, i) => {
+        const id = nodeId++;
+        shotIds.push(id);
+        statements.push(db.insert(schema.nodes).values({
+          id, boardId, kind: "shot", title: clampTitle(shot.title),
+          x: 420 + (i % 3) * 336, y: Math.floor(i / 3) * 348,
+          w: 288, h: 300, z: zTop++, color: "lime",
+          data: JSON.stringify(clampData({
+            seq: String(i + 1), shotSize: shot.shotSize, scene: shot.scene,
+            action: shot.action, camera: shot.camera, dialogue: shot.dialogue,
+            sound: shot.sound, duration: shot.duration, angle: shot.angle,
+            lighting: shot.lighting, beats: shot.beats,
+          })),
+        }));
+        for (const charName of new Set(shot.characters)) {
           const charId = charIdByName.get(charName);
           if (charId != null) {
-            await db.insert(schema.edges).values({
-              boardId: board.id,
-              fromId: charId,
-              toId: row.id,
-              label: "出场",
-            });
+            statements.push(db.insert(schema.edges).values({
+              id: edgeId++, boardId, fromId: charId, toId: id, label: "出场",
+            }));
           }
         }
-      }
-      await db.insert(schema.nodes).values({
-        boardId: board.id,
-        kind: "note",
-        title: "剧情梗概",
-        x: 0,
-        y: plan.characters.length * 440,
-        w: 272,
-        h: 220,
-        z: zTop++,
-        color: "sand",
-        data: JSON.stringify({
-          text: `${args.story}\n\n（AI 按梗概拆的人物与分镜，逐张检查改好后，人物卡补定妆图、镜头卡点「出图」。）`,
-        }),
       });
+      statements.push(db.insert(schema.nodes).values({
+        id: nodeId++, boardId, kind: "note", title: "剧情梗概",
+        x: 0, y: plan.characters.length * 440, w: 272, h: 220,
+        z: zTop++, color: "sand",
+        data: JSON.stringify(clampData({
+          text: `${args.story}\n\n（AI 按梗概拆的人物与分镜，逐张检查改好后，人物卡补定妆图、镜头卡点「出图」。）`,
+        })),
+      }));
+      const [first, ...rest] = statements;
+      if (first) await db.batch([first, ...rest]);
       const nodeCount = charIdByName.size + shotIds.length + 1;
-      await logActivity(
-        ctx,
-        board.id,
-        "一句话建项目",
-        `「${boardName}」${plan.characters.length} 个人物、${shotIds.length} 个镜头`,
-      );
+      await logActivity(ctx, boardId, "一句话建项目",
+        `「${boardName}」${plan.characters.length} 个人物、${shotIds.length} 个镜头`);
       ctx.invalidateQueries();
-      return { id: board.id, name: boardName, nodeCount };
+      return { id: boardId, name: boardName, nodeCount };
     },
   }),
   expandPrompt: defineAction({

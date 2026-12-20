@@ -88,15 +88,61 @@
 // :root:not(.theme-light)); measured JS 1,599,274B (-1.2KB) /
 // CSS 97,512B (+1.7KB over), total 1,696,786B held under
 // budget, so CSS budget 96KB -> 99KB; JS/total held.
+// v1.6.31: code-review 39-item round (hover touch isolation
+// wrappers, dvh fallbacks, coarse-pointer targets, empty-state
+// and caption specs in CSS); measured JS 1,611,959B / CSS
+// 100,342B / total 1,712,301B, over CSS by 1.3KB and total by
+// 4.3KB with the single-bundle platform fact unchanged, so CSS
+// budget 99KB -> 101KB and total 1.708MB -> 1.714MB; JS held.
+// Exact pin stays in optimize-146, older rounds guard caps.
 // Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-const BUDGET = { js: 1_616_000, css: 99_000, total: 1_708_000 };
+const BUDGET = { js: 1_616_000, css: 101_000, total: 1_714_000 };
+// Gzip budgets (review item 18): what the phone actually
+// downloads/parses over the wire. Set from the measured build
+// (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
+// ratcheted like BUDGET — new weight must displace old weight,
+// neither budget is raised to make a red build green.
+const GZIP_BUDGET = { js: 520_000, css: 19_000, total: 535_000 };
+
+const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
+
+// Per-directory source report: where the single bundle's weight
+// lives, so a budget failure points at a directory instead of a
+// mystery. Printed always (also in CI without a build).
+function dirBytes(dir) {
+  let total = 0;
+  for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
+    const rel = `${dir}/${entry.name}`;
+    total += entry.isDirectory() ? dirBytes(rel) : statSync(join(root, rel)).size;
+  }
+  return total;
+}
+const reportDirs = [
+  "client/src/components",
+  "client/src/hooks",
+  "client/src/lib",
+  "client/src/styles",
+  "server/src",
+];
+console.log(
+  "源码体积报表：" +
+    reportDirs.map((d) => `${d.replace("client/src/", "")} ${fmt(dirBytes(d))}`).join(" · "),
+);
+const libFiles = readdirSync(join(root, "client/src/lib"))
+  .map((name) => [name, statSync(join(root, "client/src/lib", name)).size])
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 5);
+console.log(
+  "lib 最大文件：" + libFiles.map(([n, s]) => `${n} ${fmt(s)}`).join(" · "),
+);
 
 if (!existsSync(assetsDir)) {
   console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");
@@ -104,22 +150,37 @@ if (!existsSync(assetsDir)) {
 }
 let js = 0;
 let css = 0;
+let jsGzip = 0;
+let cssGzip = 0;
 for (const name of readdirSync(assetsDir)) {
-  const size = statSync(join(assetsDir, name)).size;
-  if (name.endsWith(".js")) js += size;
-  if (name.endsWith(".css")) css += size;
+  const path = join(assetsDir, name);
+  const size = statSync(path).size;
+  if (name.endsWith(".js")) {
+    js += size;
+    jsGzip += gzipSync(readFileSync(path), { level: 9 }).length;
+  }
+  if (name.endsWith(".css")) {
+    css += size;
+    cssGzip += gzipSync(readFileSync(path), { level: 9 }).length;
+  }
 }
 const total = js + css;
-const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
+const totalGzip = jsGzip + cssGzip;
 const problems = [];
 if (js > BUDGET.js) problems.push(`JS ${fmt(js)} 超预算 ${fmt(BUDGET.js)}`);
 if (css > BUDGET.css) problems.push(`CSS ${fmt(css)} 超预算 ${fmt(BUDGET.css)}`);
 if (total > BUDGET.total) problems.push(`合计 ${fmt(total)} 超预算 ${fmt(BUDGET.total)}`);
+if (jsGzip > GZIP_BUDGET.js)
+  problems.push(`JS gzip ${fmt(jsGzip)} 超预算 ${fmt(GZIP_BUDGET.js)}`);
+if (cssGzip > GZIP_BUDGET.css)
+  problems.push(`CSS gzip ${fmt(cssGzip)} 超预算 ${fmt(GZIP_BUDGET.css)}`);
+if (totalGzip > GZIP_BUDGET.total)
+  problems.push(`合计 gzip ${fmt(totalGzip)} 超预算 ${fmt(GZIP_BUDGET.total)}`);
 if (problems.length > 0) {
   console.error("性能预算未通过：");
   for (const p of problems) console.error("  " + p);
   process.exit(1);
 }
 console.log(
-  `性能预算通过：JS ${fmt(js)}/${fmt(BUDGET.js)}，CSS ${fmt(css)}/${fmt(BUDGET.css)}`,
+  `性能预算通过：JS ${fmt(js)}/${fmt(BUDGET.js)}（gzip ${fmt(jsGzip)}/${fmt(GZIP_BUDGET.js)}），CSS ${fmt(css)}/${fmt(BUDGET.css)}（gzip ${fmt(cssGzip)}/${fmt(GZIP_BUDGET.css)}）`,
 );

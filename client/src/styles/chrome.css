@@ -40,18 +40,16 @@
    --delay-tooltip delay (lib/tooltip.ts TOOLTIP_DELAY_MS), keyboard focus
    shows instantly and ignores the preference, touch never shows a
    hover tip, and html[data-tooltips="off"] suppresses hover tips. */
-html:not([data-tooltips="off"]) .tool-rail-btn:hover .tool-tip {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
-  transition-delay: var(--delay-tooltip);
+@media (hover: hover) {
+  html:not([data-tooltips="off"]) .tool-rail-btn:hover .tool-tip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+    transition-delay: var(--delay-tooltip);
+  }
 }
 .tool-rail-btn:focus-visible .tool-tip {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
-}
-@media (hover: none) {
-  .tool-rail-btn:hover .tool-tip,
-  .zoom-tip-btn:hover .zoom-tip { opacity: 0; }
 }
 /* Shared tip for native-title takeover (lib/tooltip.ts). */
 .app-tooltip {
@@ -78,10 +76,12 @@ html:not([data-tooltips="off"]) .tool-rail-btn:hover .tool-tip {
   left: 50%;
   transform: translateX(-50%) translateY(3px);
 }
-html:not([data-tooltips="off"]) .zoom-tip-btn:hover .zoom-tip {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-  transition-delay: var(--delay-tooltip);
+@media (hover: hover) {
+  html:not([data-tooltips="off"]) .zoom-tip-btn:hover .zoom-tip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    transition-delay: var(--delay-tooltip);
+  }
 }
 .zoom-tip-btn:focus-visible .zoom-tip {
   opacity: 1;
@@ -192,9 +192,23 @@ html:not([data-tooltips="off"]) .zoom-tip-btn:hover .zoom-tip {
   .menu-item { min-height: 44px; }
   .ui-btn { min-height: 44px; }
   /* Dense icon slots (batch 4, size < 36 / toolbar) keep their
-     width so list rows do not reflow; the global button
-     min-height below still gives them a 44px-tall target. */
+     visual width so list rows do not reflow; a transparent
+     centred ::after expands the hit area to 44x44 (code-review
+     32) — same for colour swatches under 44px. Adjacent hit
+     areas may overlap by a few px; centres stay unambiguous. */
   .ui-icon-btn:not(.ui-icon-dense) { width: 44px; height: 44px; }
+  .ui-icon-btn.ui-icon-dense,
+  .ui-swatch:not(.ui-swatch-44) { position: relative; }
+  .ui-icon-btn.ui-icon-dense::after,
+  .ui-swatch:not(.ui-swatch-44)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
   .dark-bar-btn { height: 44px; }
   .dark-bar-icon { width: 44px; }
   /* v1.3.4 HIG walk: form controls + summaries reach 44px on
@@ -216,15 +230,26 @@ html:not([data-tooltips="off"]) .zoom-tip-btn:hover .zoom-tip {
  * bar, left rail and zoom capsule were 36px/32px on touch —
  * below the 44pt HIG minimum the menus/dialogs already met.
  * Coarse pointers only; desktop density unchanged. The zoom
- * capsule keeps 40px-wide segments (9 segments x 44px would
- * overflow a 390px phone and collide with the AI capsule);
- * height is the full 44px and the % segment is 44px wide. */
+ * capsule keeps 40px-wide visual segments (9 segments x 44px
+ * would overflow a 390px phone and collide with the AI
+ * capsule); height is the full 44px and a transparent ::after
+ * expands each segment's hit width to 44px (code-review 32). */
 @media (pointer: coarse) {
   .tool-rail-btn { width: 44px; height: 44px; }
   .ui-icon-plain { width: 44px; height: 44px; }
   .chrome-top button { min-height: 44px; }
   .chrome-zoom button {
+    position: relative;
     min-height: 44px;
     min-width: 40px;
+  }
+  .chrome-zoom button::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
   }
 }

@@ -1,10 +1,11 @@
 // Component engineering (v1.0.0): ops actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, count, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, ne } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { touchBoard, okResponse, fullNodeSchema, fullEdgeSchema, type BoardPayload, logActivity, recordOps, trashOut, activityOut, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
+import { touchBoard, okResponse, type BoardPayload, logActivity, recordOps, trashOut, activityOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
+import { remapDataRefs } from "../core";
 import { idSchema, optionalIdSchema, labelSchema } from "../validation";
 
 export const opsActions = {
@@ -56,18 +57,19 @@ export const opsActions = {
         .where(eq(schema.trashItems.id, args.id))
         .limit(1);
       if (!item) throw new Error("回收站里没有这一项了。");
+      // Tolerant repair (fix 3): clamp out-of-bounds stored
+      // values instead of declaring the whole entry corrupt.
       let payload: BoardPayload & { name?: string };
       try {
-        const parsed: unknown = JSON.parse(item.payload);
-        payload = z
-          .object({
-            name: z.string().max(60).optional(),
-            nodes: z.array(fullNodeSchema).max(MAX_BOARD_NODES),
-            edges: z.array(fullEdgeSchema).max(MAX_BOARD_EDGES),
-          })
-          .parse(parsed);
+        const repaired = parseBoardPayloadTolerant(
+          JSON.parse(item.payload), MAX_BOARD_NODES, MAX_BOARD_EDGES);
+        if (!repaired) throw new Error("bad payload");
+        payload = repaired;
       } catch {
         throw new Error("这一项的数据损坏，无法恢复。");
+      }
+      if (new Set(payload.nodes.map((n) => n.id)).size !== payload.nodes.length) {
+        throw new Error("这一项的数据损坏（卡片 id 重复），无法恢复。");
       }
       // Atomic restore (v1.5.5): board (if recreated) + reattached
       // versions/history/bookmarks + cards + edges + trash removal
@@ -125,18 +127,20 @@ export const opsActions = {
         .select({ id: schema.nodes.id, z: schema.nodes.z })
         .from(schema.nodes)
         .where(eq(schema.nodes.boardId, targetBoardId));
+      if (siblings.length + payload.nodes.length > MAX_BOARD_NODES) {
+        throw new Error(`恢复后会超过 ${MAX_BOARD_NODES} 张卡上限，先删掉一些或拆到新项目再恢复。`);
+      }
       const existingIds = new Set(siblings.map((n) => n.id));
       let zTop = siblings.reduce((m, n) => Math.max(m, n.z), 0);
       let nodeId = await nextNodeId(ctx);
       let edgeId = await nextEdgeId(ctx);
       const idMap = new Map<number, number>();
+      for (const n of payload.nodes) idMap.set(n.id, nodeId++);
       for (const n of payload.nodes) {
         zTop += 1;
-        const id = nodeId++;
-        idMap.set(n.id, id);
         statements.push(
           db.insert(schema.nodes).values({
-            id,
+            id: idMap.get(n.id) ?? 0,
             boardId: targetBoardId,
             kind: n.kind,
             title: n.title,
@@ -146,7 +150,9 @@ export const opsActions = {
             h: n.h,
             z: n.kind === "frame" ? Math.min(n.z, 1) : zTop,
             color: n.color,
-            data: JSON.stringify(n.data),
+            // Remap board-local refs to the new ids; refs to
+            // cards still on the target board stay valid.
+            data: JSON.stringify(remapDataRefs(n.data, idMap, existingIds)),
             imageBlobKey: n.imageBlobKey,
             thumbBlobKey: n.thumbBlobKey ?? null,
           }),
@@ -360,59 +366,62 @@ export const opsActions = {
     },
   }),
   listOps: defineAction({
-    description: "列出运行状态：限流、保存冲突、错误与慢操作记录（新到旧）。",
-    request: z.object({ limit: z.number().int().min(1).max(200).default(80) }),
+    description: "列出运行状态：限流、保存冲突、错误与慢操作记录（新到旧，可按 kind 过滤分页，计数为全表 SQL 统计）。",
+    request: z.object({
+      limit: z.number().int().min(1).max(200).default(80),
+      offset: z.number().int().min(0).max(100000).default(0),
+      kind: z.enum(["rate-rejected", "error", "slow", "conflict"]).optional(),
+    }),
     response: z.object({
-      entries: z.array(
-        z.object({
-          id: z.number(),
-          kind: z.string(),
-          bucket: z.string(),
-          action: z.string(),
-          detail: z.string(),
-          durationMs: z.number(),
-          createdAt: z.string(),
-        }),
-      ),
+      entries: z.array(z.object({
+        id: z.number(), kind: z.string(), bucket: z.string(),
+        action: z.string(), detail: z.string(),
+        durationMs: z.number(), createdAt: z.string(),
+      })),
+      total: z.number(),
       counts: z.object({
-        rateRejected: z.number(),
-        conflicts: z.number(),
-        errors: z.number(),
-        slow: z.number(),
-        generateLastHour: z.number(),
-        aiLastHour: z.number(),
+        rateRejected: z.number(), conflicts: z.number(),
+        errors: z.number(), slow: z.number(),
+        generateLastHour: z.number(), aiLastHour: z.number(),
       }),
     }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
-      const rows = await db
-        .select()
-        .from(schema.opsLog)
+      // Entries filtered+paginated in SQL; counts are full-table
+      // SQL aggregates (the old newest-1000 window under-reported
+      // both once rate hits flooded the log).
+      const visible = args.kind
+        ? eq(schema.opsLog.kind, args.kind)
+        : ne(schema.opsLog.kind, "rate");
+      const rows = await db.select().from(schema.opsLog).where(visible)
         .orderBy(desc(schema.opsLog.id))
-        .limit(1000);
-      const hourAgo = Date.now() - 3_600_000;
-      const visible = rows.filter((r) => r.kind !== "rate");
+        .limit(args.limit ?? 80).offset(args.offset ?? 0);
+      const [totalRow] = await db.select({ n: count() })
+        .from(schema.opsLog).where(visible);
+      const byKind = await db.select({ kind: schema.opsLog.kind, n: count() })
+        .from(schema.opsLog).groupBy(schema.opsLog.kind);
+      const countOf = (kind: string) => byKind.find((r) => r.kind === kind)?.n ?? 0;
+      const hourAgo = new Date(Date.now() - 3_600_000);
+      const lastHour = async (bucket: string) => {
+        const [row] = await db.select({ n: count() }).from(schema.opsLog)
+          .where(and(eq(schema.opsLog.kind, "rate"),
+            eq(schema.opsLog.bucket, bucket), gt(schema.opsLog.createdAt, hourAgo)));
+        return row?.n ?? 0;
+      };
       return {
-        entries: visible.slice(0, args.limit).map((r) => ({
-          id: r.id,
-          kind: r.kind,
-          bucket: r.bucket,
-          action: r.action,
-          detail: r.detail,
-          durationMs: r.durationMs,
+        total: totalRow?.n ?? rows.length,
+        entries: rows.map((r) => ({
+          id: r.id, kind: r.kind, bucket: r.bucket, action: r.action,
+          detail: r.detail, durationMs: r.durationMs,
           createdAt: r.createdAt.toISOString(),
         })),
         counts: {
-          rateRejected: rows.filter((r) => r.kind === "rate-rejected").length,
-          conflicts: rows.filter((r) => r.kind === "conflict").length,
-          errors: rows.filter((r) => r.kind === "error").length,
-          slow: rows.filter((r) => r.kind === "slow").length,
-          generateLastHour: rows.filter(
-            (r) => r.kind === "rate" && r.bucket === "generate" && r.createdAt.getTime() > hourAgo,
-          ).length,
-          aiLastHour: rows.filter(
-            (r) => r.kind === "rate" && r.bucket === "ai" && r.createdAt.getTime() > hourAgo,
-          ).length,
+          rateRejected: countOf("rate-rejected"),
+          conflicts: countOf("conflict"),
+          errors: countOf("error"),
+          slow: countOf("slow"),
+          generateLastHour: await lastHour("generate"),
+          aiLastHour: await lastHour("ai"),
         },
       };
     },
