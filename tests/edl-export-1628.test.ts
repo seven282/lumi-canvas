@@ -118,9 +118,9 @@ describe("剪辑 EDL 导出 v1.6.28", () => {
     );
     expect(menu.indexOf("更多格式")).toBeLessThan(menu.indexOf("剪辑 EDL"));
     const docs = read("client/src/hooks/useExportDocs.ts");
-    expect(docs).toContain("还没有镜头卡，先建镜头再导出 EDL");
-    expect(docs).toContain('exportFileName(activeBoard.name, "剪辑EDL", "edl")');
-    expect(docs).toContain("buildEdl(activeBoard.name, shots)");
+    expect(docs).toContain("还没有镜头卡，先建镜头再导出 ${label}");
+    expect(docs).toContain('exportEditDoc("EDL", "edl"');
+    expect(docs).toContain("build(activeBoard.name, shots)");
     expect(read("client/src/lib/video.ts")).toContain(
       'export * from "./video-edl"',
     );
@@ -137,6 +137,23 @@ describe("剪辑 EDL 导出 v1.6.28", () => {
     ]);
     const timeline = read("client/src/components/panels/TimelinePanel.tsx");
     expect(timeline).not.toContain("exportEdl");
+    // FCPXML (v1.6.39) sits right after the EDL, same menu only.
+    expect(menu).toContain('title="剪辑 FCPXML"');
+    expect(menu).toContain('ext=".fcpxml"');
+    expect(menu).toContain("void exportFcpxml()");
+    expect(menu.indexOf("剪辑 EDL")).toBeLessThan(menu.indexOf("剪辑 FCPXML"));
+    expect(menu.indexOf("剪辑 FCPXML")).toBeLessThan(menu.indexOf("镜头质检报告"));
+    expect(docs).toContain('exportEditDoc("FCPXML", "fcpxml"');
+    expect(read("client/src/lib/video.ts")).toContain(
+      'export * from "./video-fcpxml"',
+    );
+    const fcpxmlLabelled = walk("client/src/components").filter((f) =>
+      read(f).includes('title="剪辑 FCPXML"'),
+    );
+    expect(fcpxmlLabelled).toEqual([
+      "client/src/components/chrome/TopBarExportMenu.tsx",
+    ]);
+    expect(timeline).not.toContain("exportFcpxml");
   });
 
   test("新文案双语齐全", () => {

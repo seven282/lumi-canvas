@@ -9,7 +9,7 @@ import type { TopBarExportMenuProps } from "./TopBarProps";
 
 export function TopBarExportMenu(props: TopBarExportMenuProps) {
   const {
-    activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportLottieCard,
+    activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml, exportLottieCard,
     exportMarkdown, exportPresence, exportProjectJson, exportQcReport, exportSelectedImageHtml,
     exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode, exportWorkflow,
     exportZip, importInputRef, nodes, openPngExport, selectedUiFrame, setSelectedId, setShowExportMenu,
@@ -365,6 +365,18 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportEdl();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<Film size={17} />}
+                      iconBg="var(--accent-soft)"
+                      iconColor="var(--accent)"
+                      title="剪辑 FCPXML"
+                      ext=".fcpxml"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportFcpxml();
                       }}
                     />
                     <ExportMenuItem

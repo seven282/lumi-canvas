@@ -149,6 +149,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
               exportCsv={props.exportCsv}
               exportEditList={props.exportEditList}
               exportEdl={props.exportEdl}
+              exportFcpxml={props.exportFcpxml}
               exportLottieCard={props.exportLottieCard}
               exportMarkdown={props.exportMarkdown}
               exportPresence={exportPresence}

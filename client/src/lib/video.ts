@@ -22,6 +22,7 @@ const clean = (v: string | undefined) => (v?? "").trim();
 import { dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "./video-audio";
 export * from "./video-audio";
 export * from "./video-edl";
+export * from "./video-fcpxml";
 
 /* ---- Model adapters （模型适配） ------------------------------------ */
 

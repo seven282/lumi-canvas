@@ -4,6 +4,45 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.39] - 2026-12-20
+
+### 剪辑 FCPXML 导出（Final Cut Pro / Resolve 交接）
+- 检查位置：顶栏「导出 → 更多格式 → 剪辑 FCPXML」，与
+  「剪辑 EDL」相邻的唯一入口；时间线面板不重复加。
+  无镜头卡时提示先建镜头，不生成空文件。
+- 新增纯函数 `client/src/lib/video-fcpxml.ts`：FCPXML 1.9，
+  25fps 有理时间与 EDL 共用时长规则（无时长按 3 秒兜底）；
+  镜头无实际媒体文件，用带镜号/标题的 gap 占位片段承载
+  时长，备注与转场进 note，不臆造媒体路径。
+- 叠化/淡入淡出到下一镜生成居中 Cross Dissolve 转场
+  （12 帧、按相邻镜头钳制）；其余转场保留在 note。
+- 项目名、镜头名、备注全部 XML 转义并剔除非法控制字符。
+- 中英文文案同步（菜单项、提示、帮助一行）；文件名沿用
+  导出命名（剪辑FCPXML.fcpxml）。
+- 新增 `tests/fcpxml-export-1639.test.ts` 覆盖顺序与累计
+  时长、无时长兜底、转义、空镜头、转场与 XML 结构；
+  `package.json` 恢复 version/license 并清掉脚手架带回的
+  recharts/zod。
+
+### AI 模型配置（BYOK，自有模型进 AI 对话）
+- 检查位置：右下「与 AI 对话」打开后，标题行齿轮「AI 模型
+  设置」；配好后对话里出现「模型」选择（内置 / 自有模型）。
+- 预设厂商（OpenAI / DeepSeek / 通义千问 / Kimi / 智谱 GLM /
+  OpenRouter）只预填 OpenAI 兼容接口地址，也可完全自定义
+  地址、模型名与 Key；保存前可「测试连接」。
+- Key 只存服务端（新表 `ai_models`，迁移 0013），页面只拿到
+  掩码提示；编辑留空不改 Key，删除配置连 Key 一起删；
+  查看角色不能列出或使用配置。
+- 接口地址强制 https、拒内网/本机地址与重定向（防 SSRF 与
+  Key 被带走）；已存 Key 只发往保存时的地址，改地址须重填
+  Key，配置与用 Key 均仅限画布所有者。对话选自有模型时
+  由服务端带 Key 请求（无图片引用时在画布内直接回复），
+  连不上/返回格式不对自动回落内置并在提示里明说。
+- 新增 4 个 action（listAiModels / saveAiModel /
+  deleteAiModel / testAiModel，共 73 个），`aiAssist` 增加
+  可选 modelId 与 engine/fellBack 回报；中英文文案与帮助
+  一行同步，新增 `tests/ai-byok-1639.test.ts`。
+
 ## [1.6.38] - 2026-12-20
 
 ### README 中英文双语同步（深读代码核实后重写）

@@ -45,6 +45,14 @@ export function viewerRole(ctx: Ctx): string | null {
   return null;
 }
 
+/** BYOK configs/keys are owner-only: editors may edit the
+ *  canvas but must not list, redirect, or spend the owner's
+ *  provider key. No viewer (owner's own session/agent) passes. */
+export function isOwnerViewer(ctx: Ctx): boolean {
+  const role = viewerRole(ctx);
+  return role === null || role === "owner";
+}
+
 export function assertViewerMayRun(ctx: Ctx, actionName: string): void {
   if (viewerRole(ctx) === "view" && !VIEWER_READ_ACTIONS.has(actionName)) {
     throw new Error("你只有查看权限，不能修改这个画布。");

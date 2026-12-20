@@ -39,6 +39,7 @@ export interface TopBarProps {
   exportCsv: (scope?: ExportScope | undefined) => Promise<void>;
   exportEditList: () => Promise<void>;
   exportEdl: () => Promise<void>;
+  exportFcpxml: () => Promise<void>;
   exportLottieCard: (node: CanvasNode, format?: "json" | "html") => Promise<void>;
   exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
   exportPresence: { mounted: boolean; leaving: boolean; };
@@ -175,6 +176,7 @@ export type TopBarExportMenuProps = Pick<
   | "exportCsv"
   | "exportEditList"
   | "exportEdl"
+  | "exportFcpxml"
   | "exportLottieCard"
   | "exportMarkdown"
   | "exportPresence"

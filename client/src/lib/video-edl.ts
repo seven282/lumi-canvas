@@ -15,13 +15,14 @@ export const EDL_FPS = 25;
 /** Shots without a duration count as 3s, same as shotTimeRanges. */
 const FALLBACK_SEC = 3;
 /** Dissolve length when the transition asks for one. */
-const DISSOLVE_FRAMES = 12;
+export const DISSOLVE_FRAMES = 12;
 
 const oneLine = (v: string | undefined) =>
   (v ?? "").replace(/[\r\n]+/g, " ").trim();
 
 /** Frames for a shot: rounded once, never below one frame. */
-function shotFrames(durationSec: number): number {
+/** Shared with the FCPXML export so both handoffs agree. */
+export function edlShotFrames(durationSec: number): number {
   const sec =
     Number.isFinite(durationSec) && durationSec > 0
       ? durationSec
@@ -54,6 +55,10 @@ function reelName(shot: EdlShot): string {
 
 const DISSOLVE_RE = /叠化|淡入淡出|dissolve|crossfade/i;
 
+/** Shared with the FCPXML export. */
+export const isDissolveTransition = (transition: string | undefined) =>
+  DISSOLVE_RE.test(transition ?? "");
+
 /** Build a CMX3600 EDL. Record timecodes accumulate shot by
  * shot; source timecodes start at zero per shot and run the
  * shot's length. Empty shot list returns "". */
@@ -66,9 +71,9 @@ export function buildEdl(boardName: string, shots: EdlShot[]): string {
   ];
   let recordStart = 0;
   shots.forEach((shot, i) => {
-    const frames = shotFrames(shot.durationSec);
+    const frames = edlShotFrames(shot.durationSec);
     const recordEnd = recordStart + frames;
-    const dissolve = DISSOLVE_RE.test(shot.data.transition ?? "");
+    const dissolve = isDissolveTransition(shot.data.transition);
     const transition = dissolve
       ? `D    ${String(Math.min(DISSOLVE_FRAMES, frames)).padStart(3, "0")}`
       : "C       ";

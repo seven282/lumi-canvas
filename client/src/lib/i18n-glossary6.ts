@@ -82,6 +82,10 @@ export const GLOSSARY_F = `
 可导入 DaVinci Resolve / Premiere 对齐镜头=Import into DaVinci Resolve / Premiere to align the shots
 更多格式里导出，导入剪辑软件对齐镜头。=Export from More formats, import into your editor to align shots.
 剪辑 EDL=Edit EDL
+还没有镜头卡，先建镜头再导出 FCPXML=No shot cards yet — create shots before exporting FCPXML
+可导入 Final Cut Pro / DaVinci Resolve 对齐镜头=Import into Final Cut Pro / DaVinci Resolve to align the shots
+更多格式导出，FCP/Resolve 对齐镜头。=Export from More formats, align shots in FCP/Resolve.
+剪辑 FCPXML=Edit FCPXML
 // Code-review 33 sweep: menu/aria labels and every remaining
 // uncovered string now compose fully in English.
 连线到另一张卡=Connect to another card|把人物资产摊在画布上=Spread your character assets on the canvas
@@ -143,4 +147,28 @@ export const GLOSSARY_F = `
 主体库没读出来=Subject library failed to load|主体资产包没读出来=Subject packs failed to load|主体还在，可能是网络问题。=Your subjects are still there — it may be a network issue.|主体包还在，可能是网络问题。=Your subject packs are still there — it may be a network issue.|重新读取主体库=Reload the subject library|重新读取主体资产包=Reload subject packs|其他项目资产没读出来=Assets from other projects failed to load|本项目结果还能搜，可能是网络问题。=Results in this project still work — it may be a network issue.|重新读取其他项目资产=Reload assets from other projects|其他项目资产还没读出来，先重新读取，或清掉重搜本项目。=Assets from other projects have not loaded yet — reload them, or clear the search to look in this project.|顶栏分流=top bar split|升顶栏=moved to the top bar|更多菜单瘦身=slimmer more menu|只读 pill=read-only pill|备份诚实记账=honest backup bookkeeping|生成历史没读出来=Generation history failed to load|记录还在，可能是网络问题。=Your records are still there — it may be a network issue.|重新读取生成历史=Reload generation history
 双许可开源：AGPL-3.0 + 商用授权，闭源/SaaS 商用须单独授权=Dual-licensed open source: AGPL-3.0 + commercial license; closed-source/SaaS commercial use needs a separate license|双许可：AGPL-3.0 + 商用授权（闭源/SaaS 商用须单独授权）=Dual license: AGPL-3.0 + commercial license (closed-source/SaaS commercial use needs a separate license)
 修复 CI：补齐门禁依赖与 SDK shim，公开仓库 Actions 跑通全门禁=CI fix: gate dependencies and SDK shim completed; GitHub Actions passes the full gate
+AI 模型=AI models|AI 模型设置=AI model settings|关闭 AI 模型设置=Close AI model settings
+配自己的模型用于 AI 对话；不配就用内置模型，选了的模型失败会自动回落内置。=Configure your own model for AI chat; without one the built-in model is used, and a failing chosen model falls back to it.
+正在读取已配置的模型…=Loading configured models…|读取失败，请关掉重开再试。=Failed to load — close and reopen to retry.
+还没有配置自己的模型。点「添加模型」，选厂商或填自定义的=No own model configured yet. Tap “Add model”, pick a vendor or enter a custom
+OpenAI 兼容地址、模型名和 Key。=OpenAI-compatible URL, model name and key.
+添加模型=Add model|编辑=Edit|厂商=Vendor|名称=Name|模型名称=Model name|如 DeepSeek 日常=e.g. DeepSeek daily
+接口地址（Base URL）=Base URL|接口地址=Base URL|模型名=Model name|粘贴服务商给的 Key=Paste the key from your provider
+Key 只存在服务端，不会回传到页面；对话时由服务端带 Key=The key is stored only on the server and never sent back to the page; the server uses it
+请求你填的地址。=to call the URL you entered.
+保存模型=Save model|保存=Save|测试连接=Test connection|取消编辑模型=Cancel editing model|取消=Cancel
+先给这个模型起个名字。=Give this model a name first.|先填接口地址（Base URL）。=Enter the base URL first.
+先填模型名。=Enter the model name first.|先填 API Key 再保存。=Enter the API key before saving.
+模型已保存，在对话里选它就能用=Model saved — select it in the chat to use it
+模型配置已删除，Key 一并删掉=Model config deleted, key included
+保存失败，请再试一次=Save failed, please retry|删除失败，请再试一次=Delete failed, please retry
+测试失败，请再试一次=Test failed, please retry|选择 AI 模型=Choose AI model|内置模型=Built-in model|模型=Model
+自有模型没连上，已回落内置模型写好，检查后写回卡片=Your model was unreachable; the built-in model answered instead — review before writing back
+通义千问=Qwen|智谱 GLM=Zhipu GLM|自定义=Custom|填服务商给的模型名=Model name from your provider
+如 gpt-4o-mini=e.g. gpt-4o-mini|如 deepseek-chat=e.g. deepseek-chat|如 qwen-plus=e.g. qwen-plus
+如 moonshot-v1-8k=e.g. moonshot-v1-8k|如 glm-4-flash=e.g. glm-4-flash|如 openai/gpt-4o-mini=e.g. openai/gpt-4o-mini
+对话里配自己的模型，失败回落内置。=Configure your own model in the chat; failures fall back to the built-in one.
+配自己的模型，失败回落内置=Your own model, built-in fallback
+自有模型没连上，已回落内置发到主对话=Your model was unreachable; sent to the main chat via the built-in path instead|已回复=replied
+服务端=server|只存在=only stored|不会回传到页面=never sent back to the page
 `;

@@ -6,7 +6,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
 import { ScrollRow, Spinner, Textarea, IconButton, ToggleChip } from "../ui";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowUp, Bot, Sparkles, X } from "lucide-react";
+import { ArrowUp, Bot, Settings2, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 import { AiChatResult, type AiChatResultData } from "./AiChatResult";
@@ -14,6 +14,7 @@ import { ChatTemplateLibrary } from "./ChatTemplateLibrary";
 import { chatTemplateContextOf } from "../../lib/chat-templates";
 import { useAtMention } from "../../hooks/useAtMention";
 import { MentionChips, MentionPicker } from "./MentionPicker";
+import { AiModelPicker, AiModelSettings } from "./AiModelSettings";
 
 /** 与 AI 对话 composer: selected pictures ride along as reference
  *  chips; typing @引用 picks any board card (subjects by @名，带主图
@@ -39,7 +40,7 @@ export function AiChatComposer(props: {
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
   const [dismissedIds, setDismissedIds] = useState<number[]>([]);
-  const [sentLog, setSentLog] = useState<{ text: string; note: string }[]>([]);
+  const [sentLog, setSentLog] = useState<{ text: string; note: string; reply?: string }[]>([]);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const single = props.singleNode;
 
@@ -76,6 +77,8 @@ export function AiChatComposer(props: {
   const at = useAtMention({ nodes: props.nodes, input, setInput, inputRef });
 
   const [aiResult, setAiResult] = useState<AiChatResultData | null>(null);
+  const [activeModelId, setActiveModelId] = useState<number | null>(null);
+  const [showModelSettings, setShowModelSettings] = useState(false);
   const [aiCreatingShots, setAiCreatingShots] = useState(false);
   const singleId = single?.id ?? null;
   useEffect(() => {
@@ -89,25 +92,23 @@ export function AiChatComposer(props: {
         nodeIds: [...new Set([...activeRefs.map((n) => n.id), ...at.imageIds])].slice(0, 12),
         contextNodeId: nodeChip?.id ?? at.context?.id ?? null,
         instruction: input.trim(),
+        modelId: activeModelId,
       }),
-    onSuccess: ({ count }) => {
-      const note =
-        count > 0
-          ? `已发到主对话 · 带 ${count} 张图引用，改好放回画布新卡`
-          : nodeChip
-            ? `已发到主对话 · 引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」`
-            : "已发到主对话，去对话里看回复";
-      setSentLog((prev) => [...prev, { text: input.trim(), note }].slice(-3));
+    onSuccess: ({ count, reply, engine, fellBack }) => {
+      const note = reply ? `${engine} 已回复`
+        : fellBack ? "自有模型没连上，已回落内置发到主对话"
+        : count > 0 ? `已发到主对话 · 带 ${count} 张图引用，改好放回画布新卡`
+        : nodeChip ? `已发到主对话 · 引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」`
+        : "已发到主对话，去对话里看回复";
+      setSentLog((prev) => [...prev, { text: input.trim(), note, reply: reply || undefined }].slice(-3));
       setInput("");
       at.clear();
       setError("");
       inputRef.current?.focus();
     },
-    onError: (e) =>
-      setError(e instanceof Error ? e.message : "发送失败，请再试一次"),
+    onError: (e) => setError(e instanceof Error ? e.message : "发送失败，请再试一次"),
   });
-  const canSend =
-    input.trim().length > 0 && !send.isPending && props.boardId != null;
+  const canSend = input.trim().length > 0 && !send.isPending && props.boardId != null;
 
   const aiAssist = useMutation({
     mutationFn: async (mode: "rewrite-prompt" | "dialogue" | "split-shots" | "ask") => {
@@ -119,17 +120,18 @@ export function AiChatComposer(props: {
         nodeId: aiNode.id,
         mode,
         instruction: input.trim(),
+        modelId: activeModelId,
       });
     },
     onSuccess: (r, mode) => {
       if (aiNode)
         setAiResult({ nodeId: aiNode.id, mode, text: r.text, shots: r.shots });
-      props.showNotice("AI 写好了，检查后写回卡片");
+      props.showNotice(r.fellBack
+        ? "自有模型没连上，已回落内置模型写好，检查后写回卡片"
+        : `AI 写好了（${r.engine}），检查后写回卡片`);
     },
-    onError: (e) =>
-      props.showNotice(
-        e instanceof Error ? e.message : "AI 助手失败，请再试一次",
-      ),
+    onError: (e) => props.showNotice(
+      e instanceof Error ? e.message : "AI 助手失败，请再试一次"),
   });
 
   const saveData = async (node: CanvasNode, patch: Record<string, string>, notice: string) => {
@@ -314,6 +316,13 @@ export function AiChatComposer(props: {
             </span>
           )}
         </p>
+        {!props.readOnly && (
+          <IconButton aria-label="AI 模型设置" title="AI 模型设置" size={32}
+            className="shrink-0 justify-center min-h-0"
+            onClick={() => setShowModelSettings(true)}>
+            <Settings2 size={15} />
+          </IconButton>
+        )}
         <IconButton
           aria-label="关闭与 AI 对话"
           onClick={props.onClose}
@@ -322,6 +331,8 @@ export function AiChatComposer(props: {
           <X size={16} />
         </IconButton>
       </div>
+
+      {!props.readOnly && <AiModelPicker onModelChange={setActiveModelId} />}
 
       <AiChatResult
         sentLog={sentLog}
@@ -492,6 +503,10 @@ export function AiChatComposer(props: {
       </div>
       {error && (
         <p className="mt-1.5 px-3 text-label text-[var(--danger)]">{error}</p>
+      )}
+      {showModelSettings && (
+        <AiModelSettings onClose={() => setShowModelSettings(false)}
+          showNotice={props.showNotice} />
       )}
     </aside>
   );

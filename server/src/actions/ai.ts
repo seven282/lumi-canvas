@@ -8,6 +8,8 @@ import { getNodeRow, KIND_LABELS, logActivity, enforceRateLimit, nextBoardId, ne
 import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, optionalBoardNameSchema, instructionSchema, longTextSchema } from "../validation";
 import { aiUiActions } from "./ai-ui";
+import { callByokChat, extractJsonObject } from "../ai-byok";
+import { isOwnerViewer } from "../viewer-guard";
 import { renameDigest, renamePlan } from "../ai-rename";
 
 export const aiActions = {
@@ -18,9 +20,16 @@ export const aiActions = {
       nodeId: idSchema,
       mode: z.enum(["rewrite-prompt", "dialogue", "split-shots", "ask"]),
       instruction: instructionSchema,
+      /** BYOK model config id; null/absent = built-in model. */
+      modelId: z.number().int().positive().nullable().default(null),
     }),
     response: z.object({
       text: z.string(),
+      /** Which engine answered: 内置模型 or the config name. */
+      engine: z.string(),
+      /** True when the chosen BYOK model failed and the
+       *  built-in model answered instead. */
+      fellBack: z.boolean(),
       shots: z.array(
         z.object({
           title: z.string(),
@@ -102,40 +111,71 @@ export const aiActions = {
       if (args.mode === "ask" && !args.instruction) {
         throw new Error("先写下想问 AI 的问题。");
       }
-      const result = await ctx.inference.complete(
-        [
-          "你是 AI 视频生成工作台里的助手，正在帮用户打磨画布上的一张卡片。",
-          "",
-          context,
-          "",
-          `任务：${modeGuide[args.mode]}`,
-          ...(args.instruction
-            ? [`用户补充要求：${args.instruction}`]
-            : []),
-        ].join("\n"),
-        {
-          schema: z.object({
-            text: z.string(),
-            shots: z
-              .array(
-                z.object({
-                  title: z.string(),
-                  scene: z.string(),
-                  action: z.string(),
-                  camera: z.string(),
-                  dialogue: z.string(),
-                  duration: z.string(),
-                  shotSize: z.string(),
-                  angle: z.string(),
-                  lighting: z.string(),
-                  beats: z.string(),
-                }),
-              )
-              .max(8),
-          }),
+      const prompt = [
+        "你是 AI 视频生成工作台里的助手，正在帮用户打磨画布上的一张卡片。",
+        "",
+        context,
+        "",
+        `任务：${modeGuide[args.mode]}`,
+        ...(args.instruction ? [`用户补充要求：${args.instruction}`] : []),
+      ].join("\n");
+      const resultSchema = z.object({
+        text: z.string(),
+        shots: z
+          .array(
+            z.object({
+              title: z.string(),
+              scene: z.string(),
+              action: z.string(),
+              camera: z.string(),
+              dialogue: z.string(),
+              duration: z.string(),
+              shotSize: z.string(),
+              angle: z.string(),
+              lighting: z.string(),
+              beats: z.string(),
+            }),
+          )
+          .max(8),
+      });
+      // BYOK (v1.6.39): the chosen own model answers first; any
+      // failure (unreachable, bad key, unparsable reply) falls
+      // back to the built-in model instead of failing the chat.
+      let result: z.infer<typeof resultSchema> | null = null;
+      let engine = "内置模型";
+      let fellBack = false;
+      if (args.modelId != null && isOwnerViewer(ctx)) {
+        const [config] = await db
+          .select()
+          .from(schema.aiModels)
+          .where(eq(schema.aiModels.id, args.modelId));
+        if (config) {
+          try {
+            const raw = await callByokChat(
+              config,
+              `${prompt}\n\n只输出一个 JSON 对象，不要解释、不要代码块：{"text":"…","shots":[{"title":"","scene":"","action":"","camera":"","dialogue":"","duration":"","shotSize":"","angle":"","lighting":"","beats":""}]}（shots 按任务要求填或空数组）`,
+              { timeoutMs: 120_000 },
+            );
+            const parsed = resultSchema.safeParse(extractJsonObject(raw));
+            if (!parsed.success) throw new Error("模型返回格式不对");
+            result = parsed.data;
+            engine = config.name || config.model;
+          } catch {
+            fellBack = true;
+          }
+        } else {
+          fellBack = true;
+        }
+      } else if (args.modelId != null) {
+        fellBack = true;
+      }
+      if (!result) {
+        result = await ctx.inference.complete(prompt, {
+          schema: resultSchema,
           timeout_secs: 120,
-        },
-      );
+        });
+        engine = "内置模型";
+      }
       const modeLabel: Record<typeof args.mode, string> = {
         "rewrite-prompt": "AI 改提示词",
         dialogue: "AI 想台词",
@@ -148,7 +188,7 @@ export const aiActions = {
         modeLabel[args.mode],
         `「${node.title || "未命名"}」${args.instruction ? `：${args.instruction.slice(0, 60)}` : ""}`,
       );
-      return result;
+      return { ...result, engine, fellBack };
     },
   }),
   createProjectFromStory: defineAction({

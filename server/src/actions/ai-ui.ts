@@ -7,6 +7,7 @@ import { buildUiDesign, uiDesignPrompt, uiFrameOf, uiPlanSchema, uiThemeKeyOf, u
 import { parseData } from "../core";
 import { assertBoardExists, type NodeRow, getNodeRow, KIND_LABELS, boardNameOf, logActivity, enforceRateLimit } from "../shared";
 import { idSchema, optionalIdSchema } from "../validation";
+import { byokChatReply } from "../byok-reply";
 
 export const aiUiActions = {
   generateUiDesign: defineAction({
@@ -103,19 +104,21 @@ export const aiUiActions = {
       // One selected non-picture card referenced as context.
       contextNodeId: optionalIdSchema,
       instruction: z.string().trim().max(2000).default(""),
+      /** BYOK model config id; null/absent = built-in (main chat). */
+      modelId: z.number().int().positive().nullable().default(null),
     }),
-    response: z.object({ ok: z.literal(true), count: z.number(), titles: z.array(z.string()) }),
-    async handler(ctx, args): Promise<{ ok: true; count: number; titles: string[] }> {
+    response: z.object({ ok: z.literal(true), count: z.number(),
+      titles: z.array(z.string()), reply: z.string(),
+      engine: z.string(), fellBack: z.boolean() }),
+    async handler(ctx, args): Promise<{ ok: true; count: number;
+      titles: string[]; reply: string; engine: string; fellBack: boolean }> {
       await assertBoardExists(ctx, args.boardId);
       await enforceRateLimit(ctx, "ai", "sendToChat", args.boardId);
       const db = ctx.db<typeof schema>();
-      const rows =
-        args.nodeIds.length > 0
-          ? await db
-              .select()
-              .from(schema.nodes)
-              .where(inArray(schema.nodes.id, args.nodeIds))
-          : [];
+      const rows = args.nodeIds.length > 0
+        ? await db.select().from(schema.nodes)
+            .where(inArray(schema.nodes.id, args.nodeIds))
+        : [];
       // Keep the user's selection order; only cards that actually
       // carry a picture can be sent (audio cards store audio in the
       // same blob column, so they are excluded).
@@ -137,9 +140,7 @@ export const aiUiActions = {
       // travels as context: identity + its written fields.
       let contextLines: string[] = [];
       if (args.contextNodeId != null) {
-        const [row] = await db
-          .select()
-          .from(schema.nodes)
+        const [row] = await db.select().from(schema.nodes)
           .where(eq(schema.nodes.id, args.contextNodeId));
         if (row && row.boardId === args.boardId) {
           const data = parseData(row.data);
@@ -163,9 +164,7 @@ export const aiUiActions = {
           ].filter(Boolean);
         }
       }
-      const titles = picked.map(
-        (r) => r.title || KIND_LABELS[r.kind] || "未命名卡片",
-      );
+      const titles = picked.map((r) => r.title || KIND_LABELS[r.kind] || "未命名卡片");
       const cardLines = picked.map((r, i) => {
         const data = parseData(r.data);
         const extra = [data.prompt, data.appearance, data.text]
@@ -180,6 +179,20 @@ export const aiUiActions = {
           .filter(Boolean)
           .join("\n");
       });
+      // BYOK: own model answers in-canvas; failure -> main chat.
+      let fellBack = false;
+      if (args.modelId != null && picked.length === 0) {
+        const answered = await byokChatReply(ctx, args.modelId, [
+          `你是 AI 视频生成工作台「${boardName}」里的助手，正在画布对话里回复用户。直接回答，给可执行的建议，不要空话。`,
+          ...contextLines, "", args.instruction,
+        ].join("\n"));
+        if (answered) {
+          await logActivity(ctx, args.boardId, "自有模型对话",
+            `${answered.engine}：${args.instruction.slice(0, 120)}`);
+          return { ok: true, count: 0, titles, ...answered, fellBack: false };
+        }
+        fellBack = true;
+      } else if (args.modelId != null) fellBack = true;
       const message =
         picked.length === 0
           ? [
@@ -211,19 +224,11 @@ export const aiUiActions = {
         "4. 做完在对话里告诉用户新卡的标题，让他回画布查看；没做完或做不到就直说原因。",
             ].join("\n");
       const sent = await ctx.agent.spawnTask(message, { allowParallel: true });
-      if (!sent.ok) {
-        throw new Error("没能发到对话，请再试一次。");
-      }
-      await logActivity(
-        ctx,
-        args.boardId,
-        "发到对话",
-        (picked.length > 0
-          ? `${picked.length} 张图：${titles.join("、")}`
-          : args.instruction
-        ).slice(0, 200),
-      );
-      return { ok: true, count: picked.length, titles };
+      if (!sent.ok) throw new Error("没能发到对话，请再试一次。");
+      await logActivity(ctx, args.boardId, "发到对话",
+        (picked.length > 0 ? `${picked.length} 张图：${titles.join("、")}`
+          : args.instruction).slice(0, 200));
+      return { ok: true, count: picked.length, titles, reply: "", engine: "内置模型", fellBack };
     },
   }),
 };

@@ -294,3 +294,22 @@ export const opsLog = sqliteTable("ops_log", {
     sql`${table.kind} IN ('rate','rate-rejected','error','slow','conflict')`,
   ),
 ]);
+
+/** BYOK AI model configs (v1.6.39): the owner's own
+ *  OpenAI-compatible endpoints for the AI chat. apiKey is
+ *  write-only — actions return only a masked hint, never the
+ *  key itself; view-role viewers cannot list configs at all. */
+export const aiModels = sqliteTable("ai_models", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull().default(""),
+  provider: text("provider").notNull().default("custom"),
+  baseUrl: text("base_url").notNull().default(""),
+  model: text("model").notNull().default(""),
+  apiKey: text("api_key").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});

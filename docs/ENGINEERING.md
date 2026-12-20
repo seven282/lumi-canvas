@@ -51,10 +51,10 @@ git config core.hooksPath .githooks
   + `noUnusedLocals/Parameters` + `verbatimModuleSyntax` 等
   全开，client/server 共用。
 - `any` 清零（v1.1.0 修掉最后一处），lint 防扩散。
-- 服务端边界：69 个 action 全部有 Zod request/response
+- 服务端边界：73 个 action 全部有 Zod request/response
   schema（冒烟测试守卫），坐标/数据/blob key 有边界校验。
   集成测试经每个 action 自己的 request schema 解析后调
-  handler（与运行时一致），覆盖 54/69 个 action；其余为
+  handler（与运行时一致），覆盖 54/73 个 action；其余为
   需真实模型工具的 AI/生成类。
 
 ## 测试与覆盖率

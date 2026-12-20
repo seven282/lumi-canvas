@@ -6,7 +6,7 @@
 // boundary validation (lengths, enums, defaults, the
 // optimistic-lock datetime refine) is tested with the handler,
 // exactly as the runtime invokes it. Coverage is counted by
-// action name and asserted >= 50 of 69 at the bottom
+// action name and asserted >= 50 of 73 at the bottom
 // (54 exercised when this landed); the remaining actions are
 // the AI/generation ones that need a
 // live model tool (generate*/ai*/sendToChat/place/apply
@@ -549,9 +549,9 @@ describe("integration: AI actions with fake inference (item 59)", () => {
 });
 
 describe("integration: action coverage count (item 23)", () => {
-  test("at least 57 of 69 actions exercised through schema + handler", () => {
+  test("at least 57 of 73 actions exercised through schema + handler", () => {
     const total = Object.keys(Actions).length;
-    expect(total).toBe(69);
+    expect(total).toBe(73);
     expect(coveredActions.size).toBeGreaterThanOrEqual(57);
   });
 });

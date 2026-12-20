@@ -24,7 +24,7 @@ export interface AiChatResultData {
 }
 
 export function AiChatResult(props: {
-  sentLog: { text: string; note: string }[];
+  sentLog: { text: string; note: string; reply?: string }[];
   aiPending: boolean;
   aiResult: AiChatResultData | null;
   aiNode: CanvasNode | null;
@@ -44,6 +44,11 @@ export function AiChatResult(props: {
               <p className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-card rounded-br-md bg-[var(--accent)] px-3 py-2 text-label leading-relaxed text-[var(--on-accent)]">
                 {m.text}
               </p>
+              {m.reply && (
+                <p className="mt-1.5 w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-card rounded-bl-md bg-[var(--surface-2)] px-3 py-2 text-label leading-relaxed text-[var(--text)]">
+                  {m.reply}
+                </p>
+              )}
               <p className="mt-1 text-right text-caption text-[var(--dim)]">
                 {m.note}
               </p>

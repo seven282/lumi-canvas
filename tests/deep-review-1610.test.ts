@@ -246,9 +246,9 @@ describe("v1.6.14/15 touch, keyboard, components", () => {
 });
 
 describe("v1.6.16 perf/docs/pagination", () => {
-  test("API docs cover every action file (69 actions)", () => {
+  test("API docs cover every action file (73 actions)", () => {
     const api = read("docs/API.md");
-    expect(api).toContain("共 69 个 action");
+    expect(api).toContain("共 73 个 action");
     for (const name of ["generateUiDesign", "listBookmarks", "saveSubjectAsset"]) {
       expect(api).toContain(name);
     }
