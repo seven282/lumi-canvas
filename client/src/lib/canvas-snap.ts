@@ -2,7 +2,7 @@
 // split from hooks/useCanvasPointer.ts into a pure function —
 // see docs/COMPONENTS.md. Behaviour unchanged; nodes/guides
 // are explicit parameters now, so tests pin the geometry.
-import { snapGapCandidates } from "./core";
+import { snapGapCandidates } from "./layout-smart";
 import { preferredGap } from "./prefs";
 import type { LockedGuide } from "./canvas-groups";
 

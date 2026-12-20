@@ -5,6 +5,7 @@
 // keeps alpha where the browser supports encoding it and falls
 // back to PNG bytes with a PNG filename when it does not.
 
+import { CONTENT_PAPER } from "./tokens";
 export const IMAGE_FORMATS = [
   { key: "png", label: "PNG", mime: "image/png", ext: "png", alpha: true, lossy: false },
   { key: "jpeg", label: "JPEG", mime: "image/jpeg", ext: "jpg", alpha: false, lossy: true },
@@ -52,7 +53,7 @@ export async function canvasToFormatBlob(
     flat.height = canvas.height;
     const ctx = flat.getContext("2d");
     if (!ctx) return null;
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = CONTENT_PAPER;
     ctx.fillRect(0, 0, flat.width, flat.height);
     ctx.drawImage(canvas, 0, 0);
     source = flat;

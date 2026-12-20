@@ -1,16 +1,17 @@
 // Pure per-card helpers shared by canvas, panels, search and exports:
 // colour/tags/flags, shot ordering, frame membership, edge labels and
 // the one-line summary every surface shows for a card.
-import { isCardLocked, parseTags, stripLeadingTitle } from "./core";
+import { isCardLocked, stripLeadingTitle } from "./core";
+import { parseTags } from "./primitives";
 import { lottieSummaryOf } from "./lottie";
-import { CARD_COLORS } from "./tokens";
+import { CARD_COLORS, CONTENT_BRAND } from "./tokens";
 import type { CanvasEdge, CanvasNode, Kind } from "./types";
 import { designSummary } from "./ui-design";
-import { hasCardImage } from "./core";
+import { hasCardImage } from "./card-layers";
 import { parseDesign } from "./ui-design-io";
 
 export function colorOf(node: CanvasNode): string {
-return CARD_COLORS[node.color] ?? CARD_COLORS.orange ?? "#ff7a1a";
+return CARD_COLORS[node.color] ?? CARD_COLORS.orange ?? CONTENT_BRAND;
 }
 
 export function tagsOf(node: CanvasNode): string[] {
@@ -169,6 +170,40 @@ export function frameMembersById(nodes: CanvasNode[]): Map<number, CanvasNode[]>
     }
   }
   return out;
+}
+
+/** Asset-list grouping (review 156): frame membership for the
+ *  shown slice from one frameMembersById sweep, plus the grouped
+ *  id set and the ungrouped remainder — the panel used to rescan
+ *  every node per frame, twice per render. Shown order is kept
+ *  for members and ungrouped alike. */
+export function groupShownByFrame(
+  nodes: CanvasNode[],
+  shown: CanvasNode[],
+): {
+  membersByFrameId: Map<number, CanvasNode[]>;
+  groupedIds: Set<number>;
+  ungrouped: CanvasNode[];
+} {
+  const shownIds = new Set(shown.map((n) => n.id));
+  const membersByFrameId = new Map<number, CanvasNode[]>();
+  const groupedIds = new Set<number>();
+  for (const [frameId, members] of frameMembersById(nodes)) {
+    if (!shownIds.has(frameId)) continue;
+    const visible = members.filter((m) => shownIds.has(m.id));
+    membersByFrameId.set(frameId, visible);
+    for (const m of visible) groupedIds.add(m.id);
+  }
+  // Members list in shown order, not board order.
+  const shownOrder = new Map(shown.map((n, i) => [n.id, i]));
+  for (const visible of membersByFrameId.values()) {
+    visible.sort((a, b) => (shownOrder.get(a.id) ?? 0) - (shownOrder.get(b.id) ?? 0));
+  }
+  return {
+    membersByFrameId,
+    groupedIds,
+    ungrouped: shown.filter((n) => n.kind !== "frame" && !groupedIds.has(n.id)),
+  };
 }
 
 export function nodeW(byId: Map<number, CanvasNode>, id: number): number {

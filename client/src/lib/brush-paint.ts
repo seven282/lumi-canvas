@@ -1,14 +1,15 @@
 // Brush-stroke rasterisation for the image editor (v1.4.0
 // split from useImageEditor.ts): paint + inpaint-mask modes.
 
+import { CONTENT_PAPER } from "./tokens";
 export type BrushStroke = { color: string; size: number; erase: boolean; points: { x: number; y: number }[] };
 
   export function paintBrushStrokes(ctx: CanvasRenderingContext2D, w: number, h: number, list: BrushStroke[], maskOnly = false) {
     for (const stroke of list) {
       ctx.save();
       ctx.globalCompositeOperation = stroke.erase && !maskOnly ? "destination-out" : "source-over";
-      ctx.strokeStyle = maskOnly ? "#ffffff" : stroke.color;
-      ctx.fillStyle = maskOnly ? "#ffffff" : stroke.color;
+      ctx.strokeStyle = maskOnly ? CONTENT_PAPER : stroke.color;
+      ctx.fillStyle = maskOnly ? CONTENT_PAPER : stroke.color;
       ctx.lineWidth = Math.max(2, stroke.size * w);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";

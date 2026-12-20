@@ -7,6 +7,7 @@
 // constrains the next generation. Pure logic + a canvas painter
 // over a minimal ctx shape, unit-tested in tests/optimize-139.
 
+import { CONTENT_BRAND, CONTENT_PAPER } from "./tokens";
 /** One circled spot on a card image; x/y/w/h are 0-1 fractions. */
 export interface ReferenceAnnotation {
   x: number;
@@ -101,7 +102,7 @@ export function drawAnnotationMarks(
     const cy = clamp01(a.y + a.h / 2) * height;
     const rx = Math.max(base * 0.03, (clamp01(a.w) * width) / 2);
     const ry = Math.max(base * 0.03, (clamp01(a.h) * height) / 2);
-    ctx.strokeStyle = "#f96302";
+    ctx.strokeStyle = CONTENT_BRAND;
     ctx.lineWidth = Math.max(2, base * 0.006);
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
@@ -110,11 +111,11 @@ export function drawAnnotationMarks(
     const r = Math.max(9, base * 0.022);
     const bx = Math.min(width - r, Math.max(r, cx - rx));
     const by = Math.min(height - r, Math.max(r, cy - ry));
-    ctx.fillStyle = "#f96302";
+    ctx.fillStyle = CONTENT_BRAND;
     ctx.beginPath();
     ctx.arc(bx, by, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = CONTENT_PAPER;
     ctx.font = `bold ${Math.round(r * 1.25)}px sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";

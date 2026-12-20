@@ -3,7 +3,8 @@
 // a SecurityError — remembering is a nicety, never a render blocker.
 // All storage access goes through the four helpers below; every
 // preference is a one-liner on top of them plus its lib parser.
-import { clamp, rememberedGap } from "./core";
+import { clamp } from "./primitives";
+import { rememberedGap } from "./layout-smart";
 import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "./constants";
 import {
   parsePromptFavorites,

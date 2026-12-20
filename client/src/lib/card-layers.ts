@@ -4,6 +4,7 @@
 // core.ts re-exports everything here so existing imports hold.
 import { MAX_OVERLAY_LAYERS } from "./constants";
 import { clamp, safeColor } from "./primitives";
+import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER, CONTENT_SHAPE_FILL } from "./tokens";
 export { MAX_OVERLAY_LAYERS };
 
 /** Structural minimum the layer logic needs from a card. */
@@ -44,8 +45,8 @@ export function shapeStyleOf(data: Record<string, string>): ShapeStyle {
   };
   return {
     shapeType: SHAPE_TYPES.some((t) => t.key === data.shapeType) ? (data.shapeType as string) : "rect",
-    fill: safeColor(data.fill ?? "#2f8fc4", "#2f8fc4"),
-    stroke: safeColor(data.stroke ?? "#17171a", "#17171a"),
+    fill: safeColor(data.fill ?? CONTENT_SHAPE_FILL, CONTENT_SHAPE_FILL),
+    stroke: safeColor(data.stroke ?? CONTENT_INK, CONTENT_INK),
     strokeWidth: num(data.strokeWidth, 2, 0, 24),
     radius: num(data.radius, 16, 0, 120),
     opacity: num(data.opacity, 1, 0.05, 1),
@@ -146,21 +147,21 @@ export function overlayDefaults(type: "text" | "shape"): Omit<OverlayLayer, "id"
     ? {
         name: "文字",
         x: 0.5, y: 0.85, w: 0.86, h: 0.14,
-        text: "输入文字", size: 0.09, color: "#ffffff", bold: true,
-        align: "center", bg: "#000000", textStroke: true,
-        shapeType: "rect", fill: "#f96302", strokeColor: "#17171a",
+        text: "输入文字", size: 0.09, color: CONTENT_PAPER, bold: true,
+        align: "center", bg: CONTENT_BLACK, textStroke: true,
+        shapeType: "rect", fill: CONTENT_BRAND, strokeColor: CONTENT_INK,
         strokeWidth: 2, opacity: 1, hidden: false, locked: false,
-        blend: "normal", shadow: 0, shadowColor: "#000000",
+        blend: "normal", shadow: 0, shadowColor: CONTENT_BLACK,
         strokeTextColor: "", strokeTextWidth: 0, font: "sans", curve: 0,
       }
     : {
         name: "图形",
         x: 0.5, y: 0.5, w: 0.45, h: 0.3,
-        text: "", size: 0.09, color: "#ffffff", bold: true,
+        text: "", size: 0.09, color: CONTENT_PAPER, bold: true,
         align: "center", bg: "", textStroke: false,
-        shapeType: "rect", fill: "#f96302", strokeColor: "#17171a",
+        shapeType: "rect", fill: CONTENT_BRAND, strokeColor: CONTENT_INK,
         strokeWidth: 2, opacity: 1, hidden: false, locked: false,
-        blend: "normal", shadow: 0, shadowColor: "#000000",
+        blend: "normal", shadow: 0, shadowColor: CONTENT_BLACK,
         strokeTextColor: "", strokeTextWidth: 0, font: "sans", curve: 0,
       };
 }
@@ -235,7 +236,7 @@ function parseOverlayLayersRaw(data: Record<string, string>): OverlayLayer[] {
         locked: r.locked === true,
         blend: blendModeOf(typeof r.blend === "string" ? r.blend : undefined),
         shadow: num(r.shadow, 0, 0, 40),
-        shadowColor: safeColor(str(r.shadowColor, "#000000"), "#000000") || "#000000",
+        shadowColor: safeColor(str(r.shadowColor, CONTENT_BLACK), CONTENT_BLACK) || CONTENT_BLACK,
         strokeTextColor: safeColor(str(r.strokeTextColor, ""), ""),
         strokeTextWidth: num(r.strokeTextWidth, 0, 0, 24),
         font: fontPresetOf(typeof r.font === "string" ? r.font : undefined).key,

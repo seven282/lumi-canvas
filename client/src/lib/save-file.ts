@@ -1,6 +1,6 @@
 // Saving an export where the user chooses (system save dialog with
 // download fallback) plus export filename helpers.
-import { sanitizeFileBase } from "./core";
+import { sanitizeFileBase } from "./primitives";
 import {
 buildExportFileName,
 exportNamingOf,

@@ -1,7 +1,8 @@
 // Prompt text packs assembled from cards: adapter / character / shot
 // prompts, edit-shot list and frame-title resolution.
 import { animLabel, animSettingsOf } from "./animation";
-import { parseDurationSeconds, stripLeadingTitle } from "./core";
+import { parseDurationSeconds } from "./primitives";
+import { stripLeadingTitle } from "./core";
 import { isLocked, linkedOfKind, shotImageNode, shotSeqLabel, sortedShots, type LinkedCharacters } from "./node-utils";
 import type { CanvasEdge, CanvasNode } from "./types";
 import { formatModelPrompt, shotPartsOf, shotQcChecks, type EditShot, type QcCheck } from "./video";

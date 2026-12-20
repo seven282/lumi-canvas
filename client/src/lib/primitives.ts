@@ -8,6 +8,22 @@ export function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
 
+/** Finite clamp (review 166: one implementation for the former
+ *  ui-design / cutout copies). Two shapes: clampNum(v, lo, hi)
+ *  for pixel math (non-finite -> lo) and clampNum(v, fallback,
+ *  lo, hi) for untrusted JSON (non-finite / non-number ->
+ *  fallback). Self-contained: cutout-worker serialises it into
+ *  a Blob worker via toString(). */
+export function clampNum(v: number, lo: number, hi: number): number;
+export function clampNum(v: unknown, fallback: number, lo: number, hi: number): number;
+export function clampNum(v: unknown, a: number, b: number, c?: number): number {
+  const fallback = c === undefined ? a : a;
+  const lo = c === undefined ? a : b;
+  const hi = c === undefined ? b : c;
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
+}
+
 /** Colours enter from card data (incl. imported project JSON) and
  *  land in SVG attributes, canvas fillStyle and the exported
  *  read-only HTML style attribute. Only plain hex / transparent /

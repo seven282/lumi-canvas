@@ -1,7 +1,8 @@
 // Text export packs: Markdown / prompts / project JSON / CSV /
   // storyboard CSV / shot prompt pack, all from the same card summaries.
 import { localeTag } from "./i18n";
-import { csvCell, parseDurationSeconds, stripLeadingTitle } from "./core";
+import { csvCell, parseDurationSeconds } from "./primitives";
+import { stripLeadingTitle } from "./core";
 import { KIND_META } from "./kind-meta";
 import {
 audioLabel, edgeDisplayLabel,

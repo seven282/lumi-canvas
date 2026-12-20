@@ -24,3 +24,16 @@ export function nextMenuIndex(
   const delta = key === "ArrowDown" ? 1 : -1;
   return (current + delta + count) % count;
 }
+
+/** Menu autofocus policy (review 148): only steal focus into a
+ *  freshly opened menu when the user is driving by keyboard —
+ *  a mouse-opened menu keeps focus on its trigger so hover/click
+ *  behaviour is unchanged. */
+export function shouldAutoFocusMenu(lastInputWasKeyboard: boolean): boolean {
+  return lastInputWasKeyboard;
+}
+
+/** Index of the first enabled menu item, or -1 when all disabled. */
+export function firstMenuItemIndex(disabled: readonly boolean[]): number {
+  return disabled.findIndex((d) => !d);
+}

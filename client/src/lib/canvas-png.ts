@@ -11,10 +11,90 @@ import { TEXT_LINE_HEIGHT, TEXT_PAD_X, TEXT_PAD_Y, hexToRgba, strokeColorFor, te
 import { CONTENT_PAPER, LIGHT_TOKEN_FALLBACK, tintOf } from "./tokens";
 import { type CanvasEdge, type CanvasNode } from "./types";
 
+/** Export canvas caps (review 154): side ≤4096 AND area ≤4096×2048
+ *  (~33MB RGBA) — a square board used to reach 4096² (~67MB) and
+ *  OOM old phones. `capped` tells the caller to warn the user the
+ *  image was downscaled instead of silently shrinking it. Pure. */
+export const PNG_MAX_SIDE = 4096;
+export const PNG_MAX_AREA = 4096 * 2048;
+export function pngExportScale(
+  worldW: number,
+  worldH: number,
+): { scale: number; width: number; height: number; capped: boolean } {
+  const wanted = Math.min(2, PNG_MAX_SIDE / worldW, PNG_MAX_SIDE / worldH);
+  const areaScale = Math.sqrt(PNG_MAX_AREA / (worldW * worldH));
+  const scale = Math.min(wanted, areaScale);
+  return {
+    scale,
+    width: Math.max(1, Math.round(worldW * scale)),
+    height: Math.max(1, Math.round(worldH * scale)),
+    capped: scale < wanted,
+  };
+}
+
+/** Run async work with a hard concurrency ceiling (review 154:
+ *  image fetch+decode used to fan out over every card at once).
+ *  Results keep input order. Pure scheduling, unit-tested. */
+export async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next;
+      next += 1;
+      out[i] = await fn(items[i] as T, i);
+    }
+  };
+  const lanes = Math.min(Math.max(1, limit), items.length);
+  await Promise.all(Array.from({ length: lanes }, worker));
+  return out;
+}
+
+/** Obstacle candidates for one edge from nodes pre-sorted by centre
+ *  x (review 154): binary-search the anchor corridor instead of
+ *  filtering every card per edge — O(log N + corridor) not O(N).
+ *  routeEdge still applies its exact blocker test to these. Pure. */
+export function corridorObstacles<T extends { x: number; w: number }>(
+  sortedByCentreX: readonly T[],
+  loX: number,
+  hiX: number,
+): T[] {
+  const centre = (n: T) => n.x + n.w / 2;
+  let lo = 0;
+  let hi = sortedByCentreX.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (centre(sortedByCentreX[mid] as T) <= loX + 8) lo = mid + 1;
+    else hi = mid;
+  }
+  const out: T[] = [];
+  for (let i = lo; i < sortedByCentreX.length; i += 1) {
+    const n = sortedByCentreX[i] as T;
+    if (centre(n) >= hiX - 8) break;
+    out.push(n);
+  }
+  return out;
+}
+
+/** Yield to the next frame so a big-board draw loop cannot freeze
+ *  the page in one long task (review 154). */
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => resolve());
+    } else setTimeout(resolve, 0);
+  });
+}
+
 export async function renderCanvasPng(
   boardName: string,
   nodes: CanvasNode[],
   edges: CanvasEdge[],
+  opts?: { onDownscaled?: (width: number, height: number) => void },
 ): Promise<Blob> {
   const css = getComputedStyle(document.documentElement);
   // Fallbacks come from lib/tokens (mirroring tokens.css) so
@@ -38,11 +118,12 @@ export async function renderCanvasPng(
   const maxY = Math.max(...nodes.map((n) => n.y + n.h));
   const worldW = maxX - minX + pad * 2;
   const worldH = maxY - minY + pad * 2 + titleH;
-  const scale = Math.min(2, 4096 / worldW, 4096 / worldH);
+  const { scale, width, height, capped } = pngExportScale(worldW, worldH);
+  if (capped) opts?.onDownscaled?.(width, height);
 
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(worldW * scale));
-  canvas.height = Math.max(1, Math.round(worldH * scale));
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("当前浏览器不支持导出图片");
   ctx.scale(scale, scale);
@@ -75,18 +156,32 @@ export async function renderCanvasPng(
   ctx.fillText(meta, worldW - pad - ctx.measureText(meta).width, pad - 8);
 
   const byId = new Map(nodes.map((n) => [n.id, n]));
+  // Centre-x index built once: each edge only tests corridor cards.
+  const byCentreX = [...nodes].sort(
+    (p, q) => p.x + p.w / 2 - (q.x + q.w / 2),
+  );
   ctx.strokeStyle = edgeColor;
   ctx.fillStyle = edgeColor;
   ctx.lineWidth = 1.6;
+  let drawnEdges = 0;
   for (const edge of edges) {
     const a = byId.get(edge.fromId);
     const b = byId.get(edge.toId);
     if (!a || !b) continue;
+    drawnEdges += 1;
+    if (drawnEdges % 60 === 0) await nextFrame();
     // Same obstacle avoidance as the live canvas （连线自动避让）.
+    const forward = b.x + b.w / 2 >= a.x + a.w / 2;
+    const anchorX1 = forward ? a.x + a.w : a.x;
+    const anchorX2 = forward ? b.x : b.x + b.w;
     const routed = routeEdge(
       a,
       b,
-      nodes.filter((n) => n.id !== a.id && n.id !== b.id),
+      corridorObstacles(
+        byCentreX,
+        Math.min(anchorX1, anchorX2),
+        Math.max(anchorX1, anchorX2),
+      ).filter((n) => n.id !== a.id && n.id !== b.id),
     );
     const x2 = ox + routed.x2;
     const y2 = oy + routed.y2;
@@ -129,32 +224,61 @@ export async function renderCanvasPng(
   }
 
   // Load card images as blobs first so the canvas stays untainted.
-  const images = new Map<number, HTMLImageElement>();
+  // Review 154: at most 5 fetch+decodes at once, thumbnail first
+  // (full image only as fallback), decoded near the drawn size
+  // instead of holding every original in memory.
+  const images = new Map<number, { src: CanvasImageSource; w: number; h: number }>();
   const objectUrls: string[] = [];
-  await Promise.all(
-    nodes
-      .filter((n) => hasCardImage(n))
-      .map(async (n) => {
-        try {
-          const res = await fetch(n.imageUrl ?? "");
-          if (!res.ok) return;
-          const url = URL.createObjectURL(await res.blob());
-          objectUrls.push(url);
-          const img = await new Promise<HTMLImageElement | null>((resolve) => {
-            const el = new Image();
-            el.onload = () => resolve(el);
-            el.onerror = () => resolve(null);
-            el.src = url;
-          });
-          if (img) images.set(n.id, img);
-        } catch {
-          /* card renders without its image */
+  const loadOne = async (n: CanvasNode) => {
+    const urls = [n.thumbUrl, n.imageUrl].filter(
+      (u, i, all): u is string => !!u && all.indexOf(u) === i,
+    );
+    for (const src of urls) {
+      try {
+        const res = await fetch(src);
+        if (!res.ok) continue;
+        const blob = await res.blob();
+        const targetW = Math.max(1, Math.round(n.w * scale));
+        if (typeof createImageBitmap === "function") {
+          try {
+            const bmp = await createImageBitmap(blob, {
+              resizeWidth: targetW,
+              resizeQuality: "high",
+            });
+            images.set(n.id, { src: bmp, w: bmp.width, h: bmp.height });
+            return;
+          } catch {
+            /* fall through to the <img> path */
+          }
         }
-      }),
+        const url = URL.createObjectURL(blob);
+        objectUrls.push(url);
+        const img = await new Promise<HTMLImageElement | null>((resolve) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => resolve(null);
+          el.src = url;
+        });
+        if (img) {
+          images.set(n.id, { src: img, w: img.naturalWidth, h: img.naturalHeight });
+          return;
+        }
+      } catch {
+        /* try the next URL; card renders without its image */
+      }
+    }
+  };
+  await mapWithConcurrency(
+    nodes.filter((n) => hasCardImage(n)),
+    5,
+    loadOne,
   );
 
   const sorted = [...nodes].sort((a, b) => a.z - b.z);
+  let drawnCards = 0;
   for (const node of sorted) {
+    drawnCards += 1;
+    if (drawnCards % 40 === 0) await nextFrame();
     const x = ox + node.x;
     const y = oy + node.y;
     const { w, h } = node;
@@ -397,10 +521,10 @@ export async function renderCanvasPng(
       if (img) {
         ctx.fillStyle = surface2;
         ctx.fillRect(x, imgTop, w, imgH);
-        const fit = Math.min(w / img.naturalWidth, imgH / img.naturalHeight);
-        const dw = img.naturalWidth * fit;
-        const dh = img.naturalHeight * fit;
-        ctx.drawImage(img, x + (w - dw) / 2, imgTop + (imgH - dh) / 2, dw, dh);
+        const fit = Math.min(w / img.w, imgH / img.h);
+        const dw = img.w * fit;
+        const dh = img.h * fit;
+        ctx.drawImage(img.src, x + (w - dw) / 2, imgTop + (imgH - dh) / 2, dw, dh);
       } else {
         roundRectPath(ctx, x + 14, imgTop, w - 28, imgH, 12);
         ctx.fillStyle = surface2;
@@ -464,6 +588,9 @@ export async function renderCanvasPng(
   }
 
   for (const url of objectUrls) URL.revokeObjectURL(url);
+  for (const img of images.values()) {
+    if (typeof ImageBitmap !== "undefined" && img.src instanceof ImageBitmap) img.src.close();
+  }
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/png"),
   );

@@ -71,3 +71,27 @@ export function shouldYieldNativeKey(
   if (info.isCard && key.startsWith("Arrow")) return false;
   return true;
 }
+
+/* ---- F6 focus zones (review 147) --------------------------------
+ * Tab from canvas focus cycles cards, so chrome (top bar / left
+ * rail) was unreachable by keyboard alone. F6 / Shift+F6 rotates
+ * focus between the zones that are actually mounted; once focus
+ * lands on a chrome button, Tab walks it natively (yield rule
+ * above). Pure zone math here; the hook does the DOM focusing. */
+export type FocusZone = "topbar" | "rail" | "canvas";
+export const FOCUS_ZONES: readonly FocusZone[] = ["topbar", "rail", "canvas"];
+
+/** Next mounted zone after `current` (canvas when focus is
+ *  nowhere in chrome), wrapping; Shift reverses. */
+export function nextFocusZone(
+  available: readonly FocusZone[],
+  current: FocusZone | null,
+  backwards: boolean,
+): FocusZone | null {
+  const zones = FOCUS_ZONES.filter((z) => available.includes(z));
+  if (zones.length === 0) return null;
+  const idx = current == null ? zones.indexOf("canvas") : zones.indexOf(current);
+  if (idx < 0) return backwards ? (zones[zones.length - 1] ?? null) : (zones[0] ?? null);
+  const delta = backwards ? -1 : 1;
+  return zones[(idx + delta + zones.length) % zones.length] ?? null;
+}

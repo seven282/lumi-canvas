@@ -3,15 +3,8 @@
 // are embedded as data URLs by the caller when available; every
 // user string is escaped before it lands in the markup.
 import { dialogueChars } from "./dialogue-stats";
-
-export function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+import { escapeHtml } from "./primitives";
+export { escapeHtml } from "./primitives";
 
 export interface PrintShot {
   seq: string;

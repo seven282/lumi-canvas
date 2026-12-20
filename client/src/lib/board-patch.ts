@@ -2,7 +2,7 @@
 // node edits to the cached board instead of refetching up to 5000
 // cards. Untouched nodes keep object identity so NodeCard memo,
 // history snapshots and the offline cache share references.
-import type { BoardData, CanvasEdge, CanvasNode } from "./types";
+import type { Board, BoardData, CanvasEdge, CanvasNode } from "./types";
 
 /** Returns the patched board, or null when there is nothing to
  *  patch (caller falls back to a full invalidate/refetch). */
@@ -77,4 +77,25 @@ export function removeBoardEdges(
   if (!old || ids.length === 0) return null;
   const drop = new Set(ids);
   return { ...old, edges: old.edges.filter((e) => !drop.has(e.id)) };
+}
+
+/** Local workspace-cache patch (review 151): after a board-cache
+ *  patch the workspace list only needs this board's nodeCount/rev
+ *  refreshed — refetching getWorkspace (groupBy over every card)
+ *  on every edit was the waste. Untouched boards keep identity;
+ *  null = no workspace cache / board not listed (caller may
+ *  invalidate instead). */
+export function patchWorkspaceBoard(
+  old: { boards: Board[]; total: number } | undefined,
+  boardId: number,
+  nodeCount: number,
+  rev: number,
+): { boards: Board[]; total: number } | null {
+  if (!old || !old.boards.some((b) => b.id === boardId)) return null;
+  return {
+    ...old,
+    boards: old.boards.map((b) =>
+      b.id === boardId ? { ...b, nodeCount, rev } : b,
+    ),
+  };
 }

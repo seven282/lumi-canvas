@@ -1,6 +1,8 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
-import { type CutoutOptions, type CutoutResult, clamp, cutoutFromPixels, hasCardImage } from "./core";
+import { type CutoutOptions, type CutoutResult, cutoutFromPixels } from "./cutout";
+import { clamp } from "./primitives";
+import { hasCardImage } from "./card-layers";
 import { cutoutFromPixelsAsync } from "./cutout-worker";
 import { type CanvasEdge, type CanvasNode } from "./types";
 import {
@@ -8,6 +10,7 @@ drawAnnotationMarks,
 referenceAnnotationInstruction,
 } from "./reference-annotations";
 import { fileToBase64 } from "@hatch/space-sdk/client";
+import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER } from "./tokens";
 
 // ---- Image upload processing (performance) ----
 // Large photos are downscaled/compressed in the browser before upload
@@ -102,7 +105,7 @@ export async function referencePayloadFor(
       canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
       const ctx = canvas.getContext("2d");
       if (!ctx) return undefined;
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = CONTENT_PAPER;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       // 参考图标注： burn the numbered circles into this copy so the
@@ -296,17 +299,17 @@ export const IMAGE_TEXT_PRESETS: {
   {
     key: "title",
     label: "标题",
-    style: { size: 0.1, color: "#ffffff", bold: true, align: "center", bg: "", stroke: true },
+    style: { size: 0.1, color: CONTENT_PAPER, bold: true, align: "center", bg: "", stroke: true },
   },
   {
     key: "subtitle",
     label: "字幕",
-    style: { size: 0.07, color: "#ffffff", bold: true, align: "center", bg: "#000000", stroke: true },
+    style: { size: 0.07, color: CONTENT_PAPER, bold: true, align: "center", bg: CONTENT_BLACK, stroke: true },
   },
   {
     key: "annotation",
     label: "标注",
-    style: { size: 0.045, color: "#ffffff", bold: true, align: "left", bg: "#f96302", stroke: false },
+    style: { size: 0.045, color: CONTENT_PAPER, bold: true, align: "left", bg: CONTENT_BRAND, stroke: false },
   },
 ];
 

@@ -226,3 +226,24 @@ export function smoothVelocity(current: number, target: number, dtMs: number): n
 /** Common spacing values a drag snaps to (8pt grid family). */
 export const SNAP_GAPS = [8, 16, 24, 32, 40, 48, 64] as const;
 
+
+/** Nearest spot to `center` where a w×h card overlaps no existing
+ *  card (frames excluded); spirals out in 64px rings. */
+export function findFreeSpotNear(
+  cards: readonly { kind: string; x: number; y: number; w: number; h: number }[],
+  w: number, h: number, center: { x: number; y: number },
+): { x: number; y: number } {
+  const gap = 28, baseX = center.x - w / 2, baseY = center.y - h / 2;
+  const overlaps = (x: number, y: number) => cards.some((n) => n.kind !== "frame" &&
+    x < n.x + n.w + gap && x + w + gap > n.x && y < n.y + n.h + gap && y + h + gap > n.y);
+  if (!overlaps(baseX, baseY)) return { x: baseX, y: baseY };
+  for (let ring = 1; ring <= 28; ring++) {
+    const offsets: { dx: number; dy: number }[] = [];
+    for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++)
+      if (Math.max(Math.abs(i), Math.abs(j)) === ring) offsets.push({ dx: i * 64, dy: j * 64 });
+    offsets.sort((a, b) => a.dx * a.dx + a.dy * a.dy - (b.dx * b.dx + b.dy * b.dy));
+    for (const o of offsets) if (!overlaps(baseX + o.dx, baseY + o.dy))
+      return { x: baseX + o.dx, y: baseY + o.dy };
+  }
+  return { x: baseX, y: baseY };
+}

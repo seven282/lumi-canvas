@@ -4,7 +4,8 @@
 // deduped and capped per session so a render loop cannot flood the
 // ops log, and messages are redacted before they leave the device.
 import { MAX_ERROR_REPORTS_PER_SESSION } from "./constants";
-import { redactLogText, SLOW_OP_MS } from "./core";
+import { redactLogText } from "./reliability";
+import { SLOW_OP_MS } from "./constants";
 export { MAX_ERROR_REPORTS_PER_SESSION };
 
 export interface ErrorReport {

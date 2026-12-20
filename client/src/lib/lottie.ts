@@ -72,6 +72,50 @@ export function lottieMetaOf(value: unknown): LottieMeta | null {
   };
 }
 
+/** Strip Lottie expressions + external asset refs (review 133):
+ *  lottie-web EVALUATES the string `x` expression field in the
+ *  page context, so an uploaded animation was stored XSS for
+ *  whoever opened the board; external asset URLs also phone
+ *  home. Expressions are deleted (the keyframed `k` values stay,
+ *  so the animation still plays), external assets lose their
+ *  u/p reference (embedded data: assets keep working), and the
+ *  counts are reported so upload can tell the user. Keyframe
+ *  tangent `x` ARRAYS are not expressions and are untouched.
+ *  Mirrored in server core.ts — keep the two in sync. */
+export function sanitizeLottie(value: unknown): {
+  data: unknown; expressions: number; externalAssets: number;
+} {
+  let expressions = 0;
+  let externalAssets = 0;
+  const walk = (v: unknown, depth: number): unknown => {
+    if (depth > 64 || v == null || typeof v !== "object") return v;
+    if (Array.isArray(v)) return v.map((item) => walk(item, depth + 1));
+    const out: Record<string, unknown> = {};
+    for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+      if (k === "x" && typeof val === "string") { expressions++; continue; }
+      out[k] = walk(val, depth + 1);
+    }
+    return out;
+  };
+  const data = walk(value, 0) as Record<string, unknown> | null;
+  if (data && Array.isArray(data.assets)) {
+    for (const asset of data.assets as Record<string, unknown>[]) {
+      if (!asset || typeof asset !== "object") continue;
+      const p = typeof asset.p === "string" ? asset.p : "";
+      const u = typeof asset.u === "string" ? asset.u : "";
+      const embedded = p.startsWith("data:");
+      if ((u || p) && !embedded) {
+        // External file/URL reference: never fetch it at play time.
+        externalAssets++;
+        asset.u = "";
+        asset.p = "";
+        asset.e = 0;
+      }
+    }
+  }
+  return { data, expressions, externalAssets };
+}
+
 export type LottieParseResult =
   | { ok: true; data: Record<string, unknown>; meta: LottieMeta }
   | { ok: false; error: string };
@@ -91,7 +135,9 @@ export function parseLottieJson(text: string): LottieParseResult {
       error: "这不是 Lottie 动画文件（缺帧率/图层），请选 AE Bodymovin 或 LottieFiles 导出的 .json",
     };
   }
-  return { ok: true, data: value, meta };
+  // Sanitised copy (review 133): expressions/external assets
+  // never reach loadAnimation, even for pre-fix stored files.
+  return { ok: true, data: sanitizeLottie(value).data as Record<string, unknown>, meta };
 }
 
 // ---- Playback settings (speed / loop), stored in card data -------
@@ -376,8 +422,14 @@ export function buildLottieHtmlPage(opts: {
   settings: LottieSettings;
 }): string {
   const title = opts.title.trim() || "Lottie 动画";
-  // Embedded JSON must not break out of the script tag.
-  const safeJson = opts.animationJson.replace(/<\//g, "<\\/");
+  // Embedded JSON must not break out of the script tag, and
+  // expressions/external assets are stripped (review 133) so the
+  // exported page cannot run uploaded code either.
+  let embedded = opts.animationJson;
+  try {
+    embedded = JSON.stringify(sanitizeLottie(JSON.parse(embedded)).data);
+  } catch { /* keep original; player will fail visibly */ }
+  const safeJson = embedded.replace(/<\//g, "<\\/");
   const loopJs =
     opts.settings.loop === "once"
       ? "loop: false"

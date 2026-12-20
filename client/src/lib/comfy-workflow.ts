@@ -1,5 +1,5 @@
 // ComfyUI workflow JSON export built from the board's adapter cards.
-import { clamp, sanitizeFileBase } from "./core";
+import { clamp, sanitizeFileBase } from "./primitives";
 import type { CanvasEdge, CanvasNode, Kind } from "./types";
 
 // ---- ComfyUI workflow export ----

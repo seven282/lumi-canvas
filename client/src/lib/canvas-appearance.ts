@@ -5,6 +5,8 @@
 // Batch front/back preserves the selection's relative order and
 // only rewrites z for the selected cards.
 
+import { CONTENT_CANVAS_BG } from "./tokens";
+
 export interface CanvasBgPreset {
   key: string;
   label: string;
@@ -15,11 +17,11 @@ export interface CanvasBgPreset {
 
 export const CANVAS_BG_PRESETS: CanvasBgPreset[] = [
   { key: "default", label: "跟随主题", bg: null, dot: null },
-  { key: "ink", label: "墨黑", bg: "#17181c", dot: "rgba(255,255,255,0.14)" },
-  { key: "slate", label: "石板灰", bg: "#2b3038", dot: "rgba(255,255,255,0.16)" },
-  { key: "paper", label: "纸白", bg: "#f4f1ea", dot: "rgba(60,50,30,0.18)" },
-  { key: "mist", label: "雾蓝", bg: "#dfe8f2", dot: "rgba(40,70,110,0.20)" },
-  { key: "sage", label: "鼠尾草", bg: "#e2ead9", dot: "rgba(60,90,50,0.20)" },
+  { key: "ink", label: "墨黑", bg: CONTENT_CANVAS_BG.ink ?? null, dot: "rgba(255,255,255,0.14)" },
+  { key: "slate", label: "石板灰", bg: CONTENT_CANVAS_BG.slate ?? null, dot: "rgba(255,255,255,0.16)" },
+  { key: "paper", label: "纸白", bg: CONTENT_CANVAS_BG.paper ?? null, dot: "rgba(60,50,30,0.18)" },
+  { key: "mist", label: "雾蓝", bg: CONTENT_CANVAS_BG.mist ?? null, dot: "rgba(40,70,110,0.20)" },
+  { key: "sage", label: "鼠尾草", bg: CONTENT_CANVAS_BG.sage ?? null, dot: "rgba(60,90,50,0.20)" },
 ];
 
 export function canvasBgOf(key: string | null | undefined): CanvasBgPreset {

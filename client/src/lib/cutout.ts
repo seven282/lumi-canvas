@@ -1,10 +1,9 @@
 // Cutout pixel engine (v1.2.0 split from lib/core.ts): pure
 // RGBA-in / alpha-out background removal. No DOM — the canvas
 // wrappers live in the export hooks. Unit-tested via core re-export.
+import { clampNum } from "./primitives";
+export { clampNum } from "./primitives";
 
-export function clampNum(v: number, lo: number, hi: number): number {
-  return Math.min(hi, Math.max(lo, v));
-}
 
 export interface CutoutOptions {
   /** Colour distance treated as backdrop; -1 = auto from border spread. */

@@ -1,9 +1,10 @@
 // Painting added overlay layers onto export canvases (pixels only;
 // the stored image stays clean).
-import { blendCanvas, cardLayersOf, curvedTextLayout, fontPresetOf } from "./core";
+import { blendCanvas, cardLayersOf, curvedTextLayout, fontPresetOf } from "./card-layers";
 import { roundRectPath } from "./image-canvas";
 import { hexToRgba, strokeColorFor, TEXT_LINE_HEIGHT } from "./text-style";
 import type { CanvasNode } from "./types";
+import { CONTENT_BLACK, CONTENT_BRAND } from "./tokens";
 
 export const fontFamily =
   '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif';
@@ -27,7 +28,7 @@ export function drawOverlaysOnCanvas(
     ctx.globalAlpha = l.opacity;
     ctx.globalCompositeOperation = blendCanvas(l.blend);
     if (l.shadow > 0) {
-      ctx.shadowColor = hexToRgba(l.shadowColor || "#000000", 0.45);
+      ctx.shadowColor = hexToRgba(l.shadowColor || CONTENT_BLACK, 0.45);
       ctx.shadowBlur = l.shadow;
       ctx.shadowOffsetY = Math.round(l.shadow / 3);
     }
@@ -76,7 +77,7 @@ export function drawOverlaysOnCanvas(
           const padX = fontPx * 0.45;
           const padY = fontPx * 0.28;
           roundRectPath(ctx, cx - maxLineW / 2 - padX, cy - blockH / 2 - padY, maxLineW + padX * 2, blockH + padY * 2, fontPx * 0.32);
-          ctx.fillStyle = hexToRgba(l.bg, l.bg === "#f96302" ? 0.92 : 0.55);
+          ctx.fillStyle = hexToRgba(l.bg, l.bg === CONTENT_BRAND ? 0.92 : 0.55);
           ctx.fill();
         }
         const strokeW = l.strokeTextWidth > 0 ? l.strokeTextWidth : l.textStroke ? Math.max(2, fontPx / 7) : 0;
