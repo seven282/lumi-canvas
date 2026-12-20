@@ -8,6 +8,7 @@ import { parseData } from "../core";
 import { assertBoardExists, type NodeRow, getNodeRow, KIND_LABELS, boardNameOf, logActivity, enforceRateLimit } from "../shared";
 import { idSchema, optionalIdSchema } from "../validation";
 import { byokChatReply } from "../byok-reply";
+import { isOwnerViewer } from "../viewer-guard";
 
 export const aiUiActions = {
   generateUiDesign: defineAction({
@@ -181,7 +182,7 @@ export const aiUiActions = {
       });
       // BYOK: own model answers in-canvas; failure -> main chat.
       let fellBack = false;
-      if (args.modelId != null && picked.length === 0) {
+      if (args.modelId != null && picked.length === 0 && isOwnerViewer(ctx)) {
         const answered = await byokChatReply(ctx, args.modelId, [
           `你是 AI 视频生成工作台「${boardName}」里的助手，正在画布对话里回复用户。直接回答，给可执行的建议，不要空话。`,
           ...contextLines, "", args.instruction,
