@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { Button, Spinner, ToggleChip } from "../ui";
-import { PersonStanding, ImagePlus, Clapperboard, Upload, Files, Bot, MousePointerClick } from "lucide-react";
+import { Button, Spinner, TextButton } from "../ui";
+import { PersonStanding, ImagePlus, Clapperboard, Upload, Bot } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 
@@ -42,9 +42,7 @@ export function CanvasEmptyState(props: {
                   把人物资产摊在画布上
                 </h2>
                 <p className="stagger-in mt-2 max-w-sm text-sm leading-relaxed text-[var(--dim)]" style={{ animationDelay: "140ms" }}>
-                  建人物卡写清外貌、服装和气质，配上定妆参考图，再连到镜头卡——
-                  复制时会自动拼好带人物一致性提示词的视频提示词。也可以加 IP-Adapter /
-                  InstantID 节点，导出 ComfyUI 工作流。
+                  建人物卡配参考图，再连到镜头卡，复制时自动拼好带一致性提示词的视频提示词。
                 </p>
                 <div className="stagger-in mt-6 flex flex-wrap justify-center gap-2" style={{ animationDelay: "220ms" }}>
                   <Button variant="primary" className="shadow-lg"
@@ -59,13 +57,6 @@ export function CanvasEmptyState(props: {
                     <Upload size={15} /> 上传参考图
                   </Button>
                   <Button
-                    aria-label="批量导入资产"
-                    onClick={() => batchInputRef.current?.click()}
-                    variant="glass" size="sm" className="gap-1.5 px-5 py-2.5 text-sm"
-                  >
-                    <Files size={15} /> 批量导入
-                  </Button>
-                  <Button
                     aria-label="一句话 AI 建项目"
                     onClick={() => setShowStory(true)}
                     variant="glass" size="sm" className="gap-1.5 px-5 py-2.5 text-sm text-[var(--accent)]"
@@ -73,20 +64,26 @@ export function CanvasEmptyState(props: {
                     <Bot size={15} /> 一句话 AI 建项目
                   </Button>
                 </div>
-                <p className="stagger-in mt-5 text-xs text-[var(--dim)]" style={{ animationDelay: "300ms" }}>
-                  拖动框选多张卡 · 把图片或整个文件夹拖进来批量导入 · 双击空白处新建 · Ctrl+K 命令面板
+                <p className="stagger-in mt-5 flex items-center gap-2 text-xs text-[var(--dim)]" style={{ animationDelay: "300ms" }}>
+                  <TextButton
+                    tone="dim" size="sm"
+                    aria-label="批量导入资产"
+                    onClick={() => batchInputRef.current?.click()}
+                  >
+                    批量导入
+                  </TextButton>
+                  <span aria-hidden="true">·</span>
+                  <TextButton
+                    tone="dim" size="sm"
+                    aria-label="看三步新手引导"
+                    onClick={() => {
+                      setGuideStep(0);
+                      setShowGuide(true);
+                    }}
+                  >
+                    三步上手引导
+                  </TextButton>
                 </p>
-                <ToggleChip
-                  aria-label="看三步新手引导"
-                  onClick={() => {
-                    setGuideStep(0);
-                    setShowGuide(true);
-                  }}
-                  inactive="transparent" size="xs" className="stagger-in mt-3 gap-1.5 py-1.5 text-xs hover:bg-[var(--accent-soft)]"
-                  style={{ animationDelay: "360ms" }}
-                >
-                  <MousePointerClick size={14} /> 三步上手引导
-                </ToggleChip>
               </div>
             </div>
           )}

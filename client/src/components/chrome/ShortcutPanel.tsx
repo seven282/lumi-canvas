@@ -70,7 +70,6 @@ export function ShortcutPanel(props: {
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listening, bindings]);
 
   const reset = () => {

@@ -6,7 +6,7 @@ import { videoModelOf } from "../../../lib/video";
 import { FavoriteStar, LinkifiedText, Spinner } from "../../ui";
 import { SafeImage } from "../SafeImage";
 import { Lock, Pin, Play, ImagePlus, PenLine } from "lucide-react";
-import { type RefObject, type CSSProperties, type ReactNode } from "react";
+import { useRef, type RefObject, type CSSProperties, type ReactNode } from "react";
 import { type NodeCardProps } from "../NodeCard";
 import { type FieldDef, type CanvasNode } from "../../../lib/types";
 
@@ -26,6 +26,15 @@ export function GenericCardBody(input: {
   tags: string[];
 }) {
   const { animWrapRef, cardAnimLabel, favorite, hasImage, hasMeta, isFrame, layerLocked, layerVis, lines, meta, node, props, tags } = input;
+  // Thumb/full hysteresis (item 12): crossing one threshold used
+  // to flip src back and forth during pinch zoom, re-decoding the
+  // original each time. Upgrade above 560px on screen, downgrade
+  // only below 480px.
+  const fullResRef = useRef(false);
+  const screenW = node.w * props.viewportK;
+  if (screenW > 560) fullResRef.current = true;
+  else if (screenW < 480) fullResRef.current = false;
+  const useFullRes = fullResRef.current;
   return (
     <>
           <>
@@ -98,7 +107,7 @@ export function GenericCardBody(input: {
             <div className={`relative min-h-0 flex-1 overflow-hidden bg-[var(--surface-2)] ${hasMeta ? "mt-2.5" : ""}`} style={layerVis("image")}>
               <div ref={animWrapRef} className="absolute inset-0">
                 <SafeImage
-                  src={props.coverUrl ?? (node.imageUrl && node.thumbUrl && node.w * props.viewportK > 520
+                  src={props.coverUrl ?? (node.imageUrl && node.thumbUrl && useFullRes
                     ? node.imageUrl
                     : node.thumbUrl ?? node.imageUrl ?? "")}
                   placeholderSrc={node.thumbUrl ?? undefined}

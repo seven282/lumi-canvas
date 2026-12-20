@@ -220,7 +220,7 @@ export function LeftRail(props: {
                       data-popup
                       role="menu"
                       aria-label="更多工具菜单"
-                      className={`glass-panel menu-panel scroll-fade-y absolute left-16 top-16 z-menu max-h-[86dvh] origin-top-left overflow-y-auto ${moreToolsPresence.leaving ? "menu-out leaving" : "menu-in"}`}
+                      className={`glass-panel menu-panel scroll-fade-y absolute left-16 top-16 z-menu max-h-rail-menu origin-top-left overflow-y-auto ${moreToolsPresence.leaving ? "menu-out leaving" : "menu-in"}`}
                     >
                       <MenuGroup>添加</MenuGroup>
                       <MenuItem type="button" role="menuitem" aria-label="新建主体卡"  onClick={() => { setShowMoreTools(false); addNode("subject"); }}>

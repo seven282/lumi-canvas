@@ -121,19 +121,29 @@ export function CanvasWorld(props: CanvasWorldProps) {
   } = props;
   // Per-card derived data once per data change (v1.6.5): these
   // used to run inside every card render — O(cards x shots) per pan.
+  // Split (item 11): board-wide derivations depend only on the
+  // node set; only the visible sort follows the viewport.
   const derived = useMemo(() => {
     const shotIndexById = new Map(sortedShots(nodes).map((n, i) => [n.id, i]));
     const memberCountById = new Map<number, number>();
     const slotCountById = new Map<number, number>();
     const subjectRefsById = new Map<number, string[]>();
+    const allIds = new Set(nodes.map((n) => n.id));
     for (const n of nodes) {
       if (n.kind === "frame") memberCountById.set(n.id, frameMembers(n, nodes).length);
-      if (n.kind === "character") slotCountById.set(n.id, slotFilledCount(n, nodes));
+      if (n.kind === "character") slotCountById.set(n.id, slotFilledCount(n, nodes, allIds));
       if (n.kind === "subject") subjectRefsById.set(n.id, (n.data.refIds ?? "").split(",").map(Number).filter((v) => v > 0).map((id) => nodeById.get(id)).filter((x): x is CanvasNode => x != null && hasCardImage(x)).map((x) => x.thumbUrl ?? x.imageUrl ?? ""));
     }
-    const sortedVisible = [...visibleNodes].sort((a, b) => a.z + (isPinned(a) ? 100000 : 0) - (b.z + (isPinned(b) ? 100000 : 0)));
-    return { shotIndexById, memberCountById, slotCountById, subjectRefsById, sortedVisible };
-  }, [nodes, nodeById, visibleNodes]);
+    return { shotIndexById, memberCountById, slotCountById, subjectRefsById };
+  }, [nodes, nodeById]);
+  const sortedVisible = useMemo(
+    () => [...visibleNodes].sort((a, b) => a.z + (isPinned(a) ? 100000 : 0) - (b.z + (isPinned(b) ? 100000 : 0))),
+    [visibleNodes],
+  );
+  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  // Quantized zoom for non-primary cards (item 12): label scale
+  // and image threshold are fine at 0.05 steps, memo survives.
+  const quantizedK = Math.round(viewport.k / 0.05) * 0.05;
   return (
     <>
             <CanvasEdgeLayer {...props} />
@@ -297,12 +307,12 @@ export function CanvasWorld(props: CanvasWorldProps) {
             )}
 
             {/* Nodes */}
-            {derived.sortedVisible
+            {sortedVisible
               .map((node, i) => (
                 <NodeCard
                   key={node.id}
                   node={node}
-                  selected={selectedIds.includes(node.id)}
+                  selected={selectedSet.has(node.id)}
                   primary={node.id === selectedId}
                   selectionCount={node.id === selectedId ? selectedIds.length : 0}
                   highlighted={node.id === highlightId}
@@ -325,9 +335,9 @@ export function CanvasWorld(props: CanvasWorldProps) {
                   }
                   connectSource={node.id === connectFromId}
                   connectTarget={connectFromId != null && connectFromId !== node.id}
-                  viewportK={viewport.k}
-                  viewportX={viewport.x}
-                  viewportY={viewport.y}
+                  viewportK={node.id === selectedId ? viewport.k : quantizedK}
+                  viewportX={node.id === selectedId ? viewport.x : 0}
+                  viewportY={node.id === selectedId ? viewport.y : 0}
                   canvasW={canvasSize.w}
                   canvasH={canvasSize.h}
                   dragging={node.id === draggingId}

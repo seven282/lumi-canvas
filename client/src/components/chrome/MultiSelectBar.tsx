@@ -86,7 +86,7 @@ export function MultiSelectBar(props: {
                 const flipped =
                   minY * k + viewport.y < 72 &&
                   maxY * k + viewport.y < canvasSize.h - 64;
-                const menuCls = `dark-menu menu-panel scroll-fade-y absolute right-0 z-rail whitespace-normal ${
+                const menuCls = `dark-menu menu-panel max-h-select-menu scroll-fade-y absolute right-0 z-rail whitespace-normal ${
                   flipped
                     ? "menu-up-in bottom-full mb-1.5"
                     : "menu-in top-full mt-1.5"
@@ -95,7 +95,6 @@ export function MultiSelectBar(props: {
                   width: 224,
                   // Tall menus (align has 10 items) must stay on a
                   // phone screen: cap height and scroll inside.
-                  maxHeight: "min(82dvh, 640px)",
                   overflowY: "auto",
                   transformOrigin: flipped ? "100% 100%" : "100% 0",
                 } as CSSProperties;

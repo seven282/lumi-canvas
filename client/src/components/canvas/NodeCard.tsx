@@ -103,6 +103,15 @@ function nodeCardPropsEqual(a: NodeCardProps, b: NodeCardProps): boolean {
   for (const key of Object.keys(a) as (keyof NodeCardProps)[]) {
     if (key.startsWith("on")) continue;
     if ((key === "viewportX" || key === "viewportY") && !b.primary) continue;
+    // Zoom (item 12): non-primary cards only consume k quantized
+    // to 0.05 steps (label scale / image threshold); a k change
+    // inside one bucket must not re-render every visible card.
+    if (
+      key === "viewportK" &&
+      !b.primary &&
+      Math.round(a.viewportK / 0.05) === Math.round(b.viewportK / 0.05)
+    )
+      continue;
     if (key === "subjectRefUrls") {
       const x = a.subjectRefUrls;
       const y = b.subjectRefUrls;
@@ -150,7 +159,6 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
   }, [node.imageUrl]);
   useEffect(() => {
     if (props.editingText) setTextDraft(node.data.text ?? "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.editingText]);
   const canGenerate =
     node.kind === "character" ||
@@ -252,7 +260,6 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
       el.style.transform = "";
       el.style.opacity = "";
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animActive, animKey]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmDeleteGroup, setConfirmDeleteGroup] = useState(false);

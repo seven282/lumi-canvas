@@ -84,7 +84,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                 />
                 <ExportMenuItem
                   icon={<ImageIcon size={17} />}
-                  iconBg="rgba(167,139,250,0.16)"
+                  iconBg="var(--cat-violet-soft)"
                   iconColor="var(--cat-violet)"
                   title="画布 PNG"
                   ext=".png"
@@ -99,7 +99,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                   <>
                     <ExportMenuItem
                       icon={<CirclePlay size={17} />}
-                      iconBg="rgba(217,79,112,0.14)"
+                      iconBg="var(--cat-rose-soft)"
                       iconColor="var(--cat-rose)"
                       title="选中卡 Lottie JSON"
                       ext=".json"
@@ -111,7 +111,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     />
                     <ExportMenuItem
                       icon={<FileCode2 size={17} />}
-                      iconBg="rgba(249,115,22,0.14)"
+                      iconBg="var(--cat-orange-soft)"
                       iconColor="var(--cat-orange)"
                       title="选中卡 HTML 播放页"
                       ext=".html"
@@ -126,7 +126,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                   <>
                     <ExportMenuItem
                       icon={<ImageIcon size={17} />}
-                      iconBg="rgba(167,139,250,0.16)"
+                      iconBg="var(--cat-violet-soft)"
                       iconColor="var(--cat-violet)"
                       title="选中卡 PNG"
                       ext=".png"
@@ -138,7 +138,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     />
                     <ExportMenuItem
                       icon={<FileCode2 size={17} />}
-                      iconBg="rgba(249,115,22,0.14)"
+                      iconBg="var(--cat-orange-soft)"
                       iconColor="var(--cat-orange)"
                       title="选中卡 HTML 图片页"
                       ext=".html"
@@ -153,7 +153,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                 ) : codeTarget.mode === "blocked" ? (
                   <ExportMenuItem
                     icon={<Archive size={17} />}
-                    iconBg="rgba(20,184,166,0.14)"
+                    iconBg="var(--cat-teal-soft)"
                     iconColor="var(--cat-teal)"
                     title="UI 代码包 ZIP"
                     badge="可编辑"
@@ -167,7 +167,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                 ) : (
                   <ExportMenuItem
                     icon={<Archive size={17} />}
-                    iconBg="rgba(20,184,166,0.14)"
+                    iconBg="var(--cat-teal-soft)"
                     iconColor="var(--cat-teal)"
                     title="UI 代码包 ZIP"
                     badge="可编辑"
@@ -182,7 +182,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                 )}
                 <ExportMenuItem
                   icon={<FileJson size={17} />}
-                  iconBg="rgba(99,102,241,0.14)"
+                  iconBg="var(--cat-indigo-soft)"
                   iconColor="var(--cat-indigo)"
                   title="项目数据 JSON"
                   ext=".json"
@@ -234,7 +234,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                         <>
                           <ExportMenuItem
                             icon={<FileCode2 size={17} />}
-                            iconBg="rgba(249,115,22,0.14)"
+                            iconBg="var(--cat-orange-soft)"
                             iconColor="var(--cat-orange)"
                             title="HTML/CSS 单文件"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".html" : ".zip"}
@@ -246,7 +246,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                           />
                           <ExportMenuItem
                             icon={<Braces size={17} />}
-                            iconBg="rgba(56,189,248,0.14)"
+                            iconBg="var(--cat-sky-soft)"
                             iconColor="var(--cat-sky)"
                             title="React + Tailwind"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".tsx" : ".zip"}
@@ -258,7 +258,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                           />
                           <ExportMenuItem
                             icon={<Palette size={17} />}
-                            iconBg="rgba(167,139,250,0.16)"
+                            iconBg="var(--cat-violet-soft)"
                             iconColor="var(--cat-violet)"
                             title="设计令牌 CSS"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".css" : ".zip"}
@@ -270,7 +270,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                           />
                           <ExportMenuItem
                             icon={<FileJson size={17} />}
-                            iconBg="rgba(99,102,241,0.14)"
+                            iconBg="var(--cat-indigo-soft)"
                             iconColor="var(--cat-indigo)"
                             title="design.json 设计源"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".json" : ".zip"}
@@ -284,7 +284,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                       )}
                     <ExportMenuItem
                       icon={<FileText size={17} />}
-                      iconBg="rgba(56,189,248,0.14)"
+                      iconBg="var(--cat-sky-soft)"
                       iconColor="var(--cat-sky)"
                       title="Markdown 资产包"
                       ext=".md"
@@ -296,7 +296,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     />
                     <ExportMenuItem
                       icon={<Table2 size={17} />}
-                      iconBg="rgba(132,204,22,0.16)"
+                      iconBg="var(--cat-green-soft)"
                       iconColor="var(--cat-green)"
                       title="CSV 资产清单"
                       ext=".csv"
@@ -308,7 +308,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     />
                     <ExportMenuItem
                       icon={<Film size={17} />}
-                      iconBg="rgba(132,204,22,0.16)"
+                      iconBg="var(--cat-green-soft)"
                       iconColor="var(--cat-green)"
                       title="分镜表 CSV"
                       ext=".csv"
@@ -320,7 +320,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     />
                     <ExportMenuItem
                       icon={<Clapperboard size={17} />}
-                      iconBg="rgba(249,99,2,0.12)"
+                      iconBg="var(--accent-soft)"
                       iconColor="var(--accent)"
                       title="逐镜提示词包"
                       ext=".txt"
@@ -332,7 +332,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     />
                     <ExportMenuItem
                       icon={<FileText size={17} />}
-                      iconBg="rgba(56,189,248,0.14)"
+                      iconBg="var(--cat-sky-soft)"
                       iconColor="var(--cat-sky)"
                       title="字幕 SRT"
                       ext=".srt"
@@ -344,7 +344,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     />
                     <ExportMenuItem
                       icon={<Film size={17} />}
-                      iconBg="rgba(249,99,2,0.12)"
+                      iconBg="var(--accent-soft)"
                       iconColor="var(--accent)"
                       title="剪辑清单（三轨）"
                       ext=".txt"
@@ -356,7 +356,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     />
                     <ExportMenuItem
                       icon={<Film size={17} />}
-                      iconBg="rgba(249,99,2,0.12)"
+                      iconBg="var(--accent-soft)"
                       iconColor="var(--accent)"
                       title="剪辑 EDL"
                       ext=".edl"
@@ -368,7 +368,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     />
                     <ExportMenuItem
                       icon={<ShieldCheck size={17} />}
-                      iconBg="rgba(20,184,166,0.14)"
+                      iconBg="var(--cat-teal-soft)"
                       iconColor="var(--cat-teal)"
                       title="镜头质检报告"
                       ext=".md"
@@ -380,7 +380,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     />
                     <ExportMenuItem
                       icon={<Workflow size={17} />}
-                      iconBg="rgba(20,184,166,0.14)"
+                      iconBg="var(--cat-teal-soft)"
                       iconColor="var(--cat-teal)"
                       title="ComfyUI 工作流"
                       ext=".json"
