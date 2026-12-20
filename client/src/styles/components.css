@@ -337,19 +337,9 @@ select[aria-invalid="true"] {
 .dark-menu .menu-item.menu-confirm:hover {
   background: var(--danger);
 }
-/* Dark chrome (card top bar / its 更多 menu / multi-select bar)
-   keeps a light thumb in both themes — the theme tokens would
-   paint a near-invisible dark thumb on the dark surface in
-   light mode (v1.5.2). */
-.dark-bar,
-.dark-menu {
-  --scroll-thumb: rgba(255, 255, 255, 0.28);
-  --scroll-thumb-hover: rgba(255, 255, 255, 0.45);
-  --scroll-thumb-active: rgba(255, 255, 255, 0.6);
-}
-
-/* Horizontal strips (chips / toolbars / timeline) scroll
-   sideways without a bar; the edge fade is the affordance. */
+/* Horizontal strips (chips / toolbars / timeline): bars are
+   hidden globally (base.css); this class keeps touch momentum
+   scrolling on the strip, edge fade is the affordance. */
 .no-scrollbar {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -365,8 +355,8 @@ select[aria-invalid="true"] {
    ChatGPT chip rows). Driven by the element's own scroll
    timeline, so a surface that fits — or is already at that
    edge — shows no fade at all; engines without scroll-driven
-   animations (older Android WebViews, Firefox) keep the plain
-   thin scrollbar and no fade, never a washed-out last row.
+   animations (older Android WebViews, Firefox) show no fade,
+   never a washed-out last row (bars hidden globally).
    The mask box is expanded 48px past the element with the
    shadow region painted opaque: a plain mask clips the glass
    panel's box-shadow off entirely (mask-clip: no-clip lets the
