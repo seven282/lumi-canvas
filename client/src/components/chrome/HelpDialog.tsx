@@ -92,7 +92,7 @@ export const HelpDialog = memo(function HelpDialog(props: {
               <div className="relative mt-4">
                 <Search
                   size={15}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--dim)]"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim"
                 />
                 <Input
                   aria-label="搜索帮助"
@@ -107,7 +107,7 @@ export const HelpDialog = memo(function HelpDialog(props: {
                 />
               </div>
               {searching && (
-                <p className="mt-2 text-xs text-[var(--dim)]" role="status">
+                <p className="mt-2 text-xs text-dim" role="status">
                   {hitCount > 0 ? `找到 ${hitCount} 条` : "没有匹配的帮助条目"}
                 </p>
               )}
@@ -123,7 +123,7 @@ export const HelpDialog = memo(function HelpDialog(props: {
                   }}
                 />
               ) : (
-                <div className="mt-1 divide-y divide-[var(--border)]">
+                <div className="mt-1 divide-y divide-border">
                   {groups.map((group) => (
                     <HelpSection
                       key={group.id}
@@ -143,7 +143,7 @@ export const HelpDialog = memo(function HelpDialog(props: {
                         {group.items.map((item) => (
                           <li key={item.title}>
                             <h3 className="text-sm font-medium leading-6">{item.title}</h3>
-                            <p className="text-sm leading-6 text-[var(--dim)]">{item.body}</p>
+                            <p className="text-sm leading-6 text-dim">{item.body}</p>
                             {item.keys && (
                               <p className="mt-1 flex flex-wrap gap-1">
                                 {item.keys.split(" · ").map((key) => (
@@ -160,10 +160,10 @@ export const HelpDialog = memo(function HelpDialog(props: {
               )}
               {/* 关于 (item 87): version lives here instead of a
                   更多 menu row that only toasted it. */}
-              <p className="mt-4 text-center text-xs text-[var(--dim)]">
+              <p className="mt-4 text-center text-xs text-dim">
                 无限画布工作台 v{APP_VERSION} · 本版：{APP_RELEASE_NOTE}
               </p>
-              <p className="mt-1 text-center text-xs text-[var(--dim)]">
+              <p className="mt-1 text-center text-xs text-dim">
                 © 2026 Junyu Ning · 双许可：AGPL-3.0 + 商用授权（闭源/SaaS 商用须单独授权）
               </p>
             </DialogPanel>

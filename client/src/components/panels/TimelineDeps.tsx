@@ -24,7 +24,7 @@ function Fold(props: {
         aria-expanded={open}
         aria-label={`${open ? "收起" : "展开"}${props.label}`}
         onClick={() => setOpen((o) => !o)}
-        variant="bare" size="xs" className="w-full gap-1.5 py-1 text-xs text-[var(--dim)]"
+        variant="bare" size="xs" className="w-full gap-1.5 py-1 text-xs text-dim"
       >
         <Network size={13} className="shrink-0" />
         {props.label}
@@ -67,7 +67,7 @@ export function TimelineDeps(props: {
             >
               <TextButton
                 aria-label={`定位到镜头 ${row.index + 1} ${row.title}`}
-                tone="accent" size="sm" className="shrink-0 font-semibold text-[var(--accent)]"
+                tone="accent" size="sm" className="shrink-0 font-semibold text-accent"
                 onClick={() => {
                   const shot = shotById.get(row.shotId);
                   if (shot) props.onSelect(shot);
@@ -75,14 +75,14 @@ export function TimelineDeps(props: {
               >
                 镜{row.index + 1} {row.title}
               </TextButton>
-              <span aria-hidden="true" className="text-[var(--dim)]">→</span>
+              <span aria-hidden="true" className="text-dim">→</span>
               {row.dependsOn.length === 0 ? (
-                <span className="text-[var(--danger)]">没连任何卡</span>
+                <span className="text-danger">没连任何卡</span>
               ) : (
                 row.dependsOn.map((dep) => (
                   <span
                     key={dep.nodeId}
-                    className="rounded-full bg-[var(--surface-2)] px-2 py-0.5"
+                    className="rounded-full bg-surface-2 px-2 py-0.5"
                   >
                     {dep.kindLabel}·{dep.title}
                     {dep.label ? `（${dep.label}）` : ""}
@@ -98,7 +98,7 @@ export function TimelineDeps(props: {
           ))}
         </ul>
         {graph.shared.length > 0 && (
-          <p className="pt-1.5 text-xs leading-relaxed text-[var(--dim)]">
+          <p className="pt-1.5 text-xs leading-relaxed text-dim">
             共用素材：
             {graph.shared
               .map((s) => `${s.title}（${s.shotCount} 镜共用）`)
@@ -118,7 +118,7 @@ export function TimelineDeps(props: {
                     ? `${item.label}：已通过`
                     : `${item.label}：${item.detail}，点按定位到要修的镜头`
                 }
-                size="xs" className="w-full gap-1.5 px-1.5 py-1 leading-relaxed text-xs enabled:hover:bg-[var(--surface-2)] disabled:cursor-default"
+                size="xs" className="w-full gap-1.5 px-1.5 py-1 leading-relaxed text-xs enabled:hover:bg-surface-2 disabled:cursor-default"
                 onClick={() => {
                   const shot =
                     item.firstBadShotId !== null
@@ -133,7 +133,7 @@ export function TimelineDeps(props: {
                   <CircleAlert size={15} className="shrink-0 text-[var(--warning)]" />
                 )}
                 <span className="shrink-0 font-semibold">{item.label}</span>
-                <span className="min-w-0 flex-1 text-[var(--dim)]">
+                <span className="min-w-0 flex-1 text-dim">
                   {item.detail}
                 </span>
               </RowButton>

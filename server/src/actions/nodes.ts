@@ -4,8 +4,8 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange } from "../core";
-import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoard, touchBoardStatement, touchBoardsStatement, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, pruneRetention } from "../shared";
+import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange, payloadWithinBudget } from "../core";
+import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoardStatement, touchBoardsStatement, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, batchWithBoardCapacity, pruneRetention } from "../shared";
 import { idSchema, optionalIdSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 export const nodeActions = {
@@ -39,21 +39,26 @@ export const nodeActions = {
       }
       const zTop =
         args.z ?? siblings.reduce((m, s) => Math.max(m, s.z), 0) + 1;
-      const [row] = await db
-        .insert(schema.nodes)
-        .values({
-          boardId: args.boardId,
-          kind: args.kind,
-          title: args.title,
-          x: args.x,
-          y: args.y,
-          w: args.w,
-          h: args.h,
-          z: zTop,
-          color: args.color,
-          data: JSON.stringify(args.data),
-        })
-        .returning();
+      // Card insert + rev bump in ONE batch (fix 267), behind
+      // the atomic capacity guard (fix 275).
+      const [[row]] = await batchWithBoardCapacity(
+        ctx, args.boardId, 1, 0, [
+        db.insert(schema.nodes)
+          .values({
+            boardId: args.boardId,
+            kind: args.kind,
+            title: args.title,
+            x: args.x,
+            y: args.y,
+            w: args.w,
+            h: args.h,
+            z: zTop,
+            color: args.color,
+            data: JSON.stringify(args.data),
+          })
+          .returning() as BatchItem<"sqlite">,
+        touchBoardStatement(ctx, args.boardId) as BatchItem<"sqlite">,
+      ]) as [[typeof schema.nodes.$inferSelect]];
       if (!row) throw new Error("新建卡片失败，请再试一次。");
       await logActivity(
         ctx,
@@ -61,7 +66,6 @@ export const nodeActions = {
         "新建卡片",
         `${KIND_LABELS[args.kind] ?? "卡片"}「${args.title || "未命名"}」`,
       );
-      await touchBoard(ctx, args.boardId);
       ctx.invalidateQueries();
       return { node: await nodeToOut(ctx, row) };
     },
@@ -203,10 +207,12 @@ export const nodeActions = {
     async handler(ctx, args) {
       const src = await getNodeRow(ctx, args.id);
       await assertBoardCapacity(ctx, src.boardId, 1);
-      const [row] = await ctx
-        .db<typeof schema>()
-        .insert(schema.nodes)
-        .values({
+      // Card insert + rev bump in ONE batch (fix 267), behind
+      // the atomic capacity guard (fix 275).
+      const db = ctx.db<typeof schema>();
+      const [[row]] = await batchWithBoardCapacity(
+        ctx, src.boardId, 1, 0, [
+        db.insert(schema.nodes).values({
           boardId: src.boardId,
           kind: src.kind,
           // Clamped: repeated duplication must not push the
@@ -221,10 +227,10 @@ export const nodeActions = {
           data: clampDataJson(src.data),
           imageBlobKey: src.imageBlobKey,
           thumbBlobKey: src.thumbBlobKey,
-        })
-        .returning();
+        }).returning() as BatchItem<"sqlite">,
+        touchBoardStatement(ctx, src.boardId) as BatchItem<"sqlite">,
+      ]) as [[typeof schema.nodes.$inferSelect]];
       if (!row) throw new Error("复制失败，请再试一次。");
-      await touchBoard(ctx, src.boardId);
       await logActivity(
         ctx,
         src.boardId,
@@ -242,19 +248,32 @@ export const nodeActions = {
     async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const trashed = await prepareTrashNodes(ctx, [args.id]);
+      // Fix 268: every statement is conditional on the source
+      // card still existing when the batch lands (trash insert
+      // via prepareTrashNodes, touch/edges via EXISTS, the card
+      // delete via its own returning count). A concurrent delete
+      // that won the race makes this whole batch a no-op and
+      // reports deleted:false — no duplicate trash entry.
+      const sourceExists = sql`EXISTS (SELECT 1 FROM nodes WHERE id = ${args.id})`;
       const statements: BatchItem<"sqlite">[] = [
         ...(trashed.statement ? [trashed.statement] : []),
-        db
-          .delete(schema.edges)
-          .where(or(eq(schema.edges.fromId, args.id), eq(schema.edges.toId, args.id))),
-        db.delete(schema.nodes).where(eq(schema.nodes.id, args.id)),
         ...(trashed.boardId != null
-          ? [touchBoardStatement(ctx, trashed.boardId)]
+          ? [db.update(schema.boards)
+              .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
+              .where(and(eq(schema.boards.id, trashed.boardId), sourceExists))]
           : []),
+        db.delete(schema.edges).where(and(
+          or(eq(schema.edges.fromId, args.id), eq(schema.edges.toId, args.id)),
+          sourceExists,
+        )),
+        db.delete(schema.nodes).where(eq(schema.nodes.id, args.id))
+          .returning({ id: schema.nodes.id }),
       ];
       const [firstStmt, ...restStmts] = statements;
-      if (firstStmt) await db.batch([firstStmt, ...restStmts]);
-      if (trashed.count > 0) {
+      const results = firstStmt ? await db.batch([firstStmt, ...restStmts]) : [];
+      const gone = Array.isArray(results) ? results[results.length - 1] : null;
+      const deleted = Array.isArray(gone) && gone.length > 0;
+      if (deleted) {
         await pruneRetention(ctx, "trashItems");
         await logActivity(
           ctx,
@@ -264,7 +283,7 @@ export const nodeActions = {
         );
       }
       ctx.invalidateQueries();
-      return { ok: true, deleted: trashed.count > 0 };
+      return { ok: true, deleted };
     },
   }),
   batchUpdateNodes: defineAction({
@@ -287,6 +306,11 @@ export const nodeActions = {
         )
         .min(1)
         .max(MAX_BOARD_NODES),
+    // Whole-payload byte budget (fix 270), same 16MB refine as
+    // replace/clone: 5000 updates x 64KB+ data each used to have
+    // no aggregate cap at the schema boundary.
+    }).refine((v) => payloadWithinBudget({ updates: v.updates }), {
+      message: "批量保存数据太大了（超过 16MB），先减少要保存的卡片再操作。",
     }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
@@ -441,41 +465,66 @@ export const nodeActions = {
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const ids = [...new Set(args.ids)];
-      const rows = await db.select({ id: schema.nodes.id, boardId: schema.nodes.boardId })
-        .from(schema.nodes).where(inArray(schema.nodes.id, ids));
-      if (args.boardId != null && rows.some((r) => r.boardId !== args.boardId)) {
-        throw new Error("所选卡片不全在这个项目里，已暂停删除。刷新画布看最新版再操作。");
-      }
-      // Group by board: each board gets its own trash record and
-      // only its own edges are deleted — cross-project ids can
-      // no longer contaminate another project's recycle bin.
-      const byBoard = new Map<number, number[]>();
-      for (const r of rows) byBoard.set(r.boardId, [...(byBoard.get(r.boardId) ?? []), r.id]);
-      const statements: BatchItem<"sqlite">[] = [];
-      const titles: string[] = [];
-      for (const [boardId, boardIds] of byBoard) {
-        const trashed = await prepareTrashNodes(ctx, boardIds, boardId);
-        if (trashed.statement) statements.push(trashed.statement);
-        titles.push(trashed.title);
-        for (const id of boardIds) {
-          statements.push(db.delete(schema.edges).where(and(
-            eq(schema.edges.boardId, boardId),
-            or(eq(schema.edges.fromId, id), eq(schema.edges.toId, id)))));
+      // Fix 268: the whole batch (per-board trash inserts, edge
+      // deletes, rev bumps, card deletes) is conditional on the
+      // ENTIRE pre-read set still existing when the batch lands.
+      // A concurrent delete of any one card turns this batch
+      // into a no-op — never a duplicate trash entry, never the
+      // remaining cards deleted untrashed. On that no-op we
+      // re-read the surviving set and retry (bounded), so a
+      // racing double-delete reports only what IT deleted.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const rows = await db.select({ id: schema.nodes.id, boardId: schema.nodes.boardId })
+          .from(schema.nodes).where(inArray(schema.nodes.id, ids));
+        if (args.boardId != null && rows.some((r) => r.boardId !== args.boardId)) {
+          throw new Error("所选卡片不全在这个项目里，已暂停删除。刷新画布看最新版再操作。");
         }
-      }
-      if (rows.length > 0) {
+        if (rows.length === 0) {
+          ctx.invalidateQueries();
+          return { deleted: 0 };
+        }
+        const allIds = rows.map((r) => r.id);
+        const guard = sql`(SELECT COUNT(*) FROM nodes WHERE id IN (${sql.join(
+          allIds.map((id) => sql`${id}`), sql`, `,
+        )})) = ${allIds.length}`;
+        // Group by board: each board gets its own trash record and
+        // only its own edges are deleted — cross-project ids can
+        // no longer contaminate another project's recycle bin.
+        const byBoard = new Map<number, number[]>();
+        for (const r of rows) byBoard.set(r.boardId, [...(byBoard.get(r.boardId) ?? []), r.id]);
+        const statements: BatchItem<"sqlite">[] = [];
+        const titles: string[] = [];
+        for (const [boardId, boardIds] of byBoard) {
+          const trashed = await prepareTrashNodes(ctx, boardIds, boardId, allIds);
+          if (trashed.statement) statements.push(trashed.statement);
+          titles.push(trashed.title);
+          for (const id of boardIds) {
+            statements.push(db.delete(schema.edges).where(and(
+              eq(schema.edges.boardId, boardId),
+              or(eq(schema.edges.fromId, id), eq(schema.edges.toId, id)),
+              guard)));
+          }
+        }
+        statements.push(db.update(schema.boards)
+          .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
+          .where(and(inArray(schema.boards.id, [...byBoard.keys()]), guard)));
         statements.push(db.delete(schema.nodes)
-          .where(inArray(schema.nodes.id, rows.map((r) => r.id))));
-        statements.push(touchBoardsStatement(ctx, [...byBoard.keys()]));
+          .where(and(inArray(schema.nodes.id, allIds), guard))
+          .returning({ id: schema.nodes.id }));
+        const [first, ...rest] = statements;
+        const results = first ? await db.batch([first, ...rest]) : [];
+        const gone = Array.isArray(results) ? results[results.length - 1] : null;
+        if (Array.isArray(gone) && gone.length === rows.length) {
+          await pruneRetention(ctx, "trashItems");
+          for (const boardId of byBoard.keys()) {
+            await logActivity(ctx, boardId, "批量删除", `${titles.join("；")}已移入回收站`);
+          }
+          ctx.invalidateQueries();
+          return { deleted: rows.length };
+        }
+        // Lost a race: nothing landed. Loop re-reads survivors.
       }
-      const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
-      if (rows.length > 0) await pruneRetention(ctx, "trashItems");
-      for (const boardId of byBoard.keys()) {
-        await logActivity(ctx, boardId, "批量删除", `${titles.join("；")}已移入回收站`);
-      }
-      ctx.invalidateQueries();
-      return { deleted: rows.length };
+      throw new Error("这些卡片刚在其他设备被修改或删除，批量删除已暂停。刷新画布看最新版再操作。");
     },
   }),
 };

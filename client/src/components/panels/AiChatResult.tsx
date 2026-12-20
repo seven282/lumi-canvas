@@ -41,26 +41,26 @@ export function AiChatResult(props: {
         <div className="scroll-fade-y mt-2 max-h-64 space-y-2 overflow-y-auto px-1">
           {sentLog.map((m, i) => (
             <div key={i}>
-              <p className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-card rounded-br-md bg-[var(--accent)] px-3 py-2 text-label leading-relaxed text-[var(--on-accent)]">
+              <p className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-card rounded-br-md bg-accent px-3 py-2 text-label leading-relaxed text-[var(--on-accent)]">
                 {m.text}
               </p>
               {m.reply && (
-                <p className="mt-1.5 w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-card rounded-bl-md bg-[var(--surface-2)] px-3 py-2 text-label leading-relaxed text-[var(--text)]">
+                <p className="mt-1.5 w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-card rounded-bl-md bg-surface-2 px-3 py-2 text-label leading-relaxed text-[var(--text)]">
                   {m.reply}
                 </p>
               )}
-              <p className="mt-1 text-right text-caption text-[var(--dim)]">
+              <p className="mt-1 text-right text-caption text-dim">
                 {m.note}
               </p>
             </div>
           ))}
           {props.aiPending && (
-            <p className="flex items-center gap-1.5 text-xs text-[var(--dim)]">
+            <p className="flex items-center gap-1.5 text-xs text-dim">
               <Spinner size={13} /> AI 正在看这张卡…
             </p>
           )}
           {aiResult && aiNode && aiResult.nodeId === aiNode.id && (
-            <div className="rounded-card bg-[var(--surface-2)] p-2.5">
+            <div className="rounded-card bg-surface-2 p-2.5">
               {aiResult.text && (
                 <p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-label leading-relaxed text-[var(--text)]">
                   {aiResult.text}
@@ -71,7 +71,7 @@ export function AiChatResult(props: {
                   {aiResult.shots.map((shot, i) => (
                     <li key={i}>
                       <span className="font-medium">{shot.title}</span>
-                      <span className="text-[var(--dim)]">
+                      <span className="text-dim">
                         {shot.shotSize ? ` · ${shot.shotSize}` : ""}
                         {shot.scene ? ` · ${shot.scene}` : ""}
                         {shot.action ? ` · ${shot.action}` : ""}

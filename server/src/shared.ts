@@ -5,17 +5,17 @@ import { z, type Ctx } from "@hatch/space-sdk";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
-import { parseData } from "./core";
+import { nextUpdatedAt, parseData } from "./core";
 import { assertBoardExists, extractBlobKeysTolerant } from "./payload-repair";
-import { touchBoardStatement } from "./board-guard";
 export { assertBoardExists, parseBoardPayloadTolerant } from "./payload-repair";
-export { assertBoardCapacity, assertTemplateCapacity, casUpdateNode, pruneRetention, RETENTION_CAPS, touchBoardStatement, touchBoardsStatement, type PruneResult } from "./board-guard";
+export { assertBoardCapacity, assertTemplateCapacity, casUpdateNode, pruneRetention, RETENTION_CAPS, touchBoardStatement, touchBoardsStatement, boardCapacityGuardStatement, batchWithBoardCapacity, boardCountGuardStatement, batchWithBoardCountCap, assertBoardCountCapacity, templateCountGuardStatement, batchWithTemplateCap, MAX_BOARDS, MAX_BOOKMARKS_PER_BOARD, templateBlobKeys, reclaimBlobs, detachedCleanup, sweepOrphanBlobs, type PruneResult } from "./board-guard";
+import { detachedCleanup, reclaimBlobs } from "./board-guard";
 import { captureBoardPayload, rowToFull } from "./shared-board-state";
 export { kindSchema, fullNodeSchema, fullEdgeSchema, captureBoardPayload, replaceBoardStateInternal, rowToFull, type FullNode, type FullEdge, type BoardPayload } from "./shared-board-state";
 import { kindSchema } from "./shared-board-state";
 
-import { KIND_LABELS, boardNameOf, logActivity, recordOps } from "./shared-ops";
-import { deleteBlobIfUnreferenced, resolveBlobUrls } from "./shared-blobs";
+import { KIND_LABELS, boardNameOf, logActivity } from "./shared-ops";
+import { resolveBlobUrls } from "./shared-blobs";
 
 export {
   composeGeneration,
@@ -84,11 +84,41 @@ export async function nodesToOut(ctx: Ctx, rows: NodeRow[]) {
   return Promise.all(rows.map((r) => nodeToOut(ctx, r, urls)));
 }
 
-export async function touchBoard(ctx: Ctx, boardId: number) {
-  // rev rides along (item 40/132): any board mutation invalidates
-  // a stale device's undo/restore base revision. Batch callers
-  // use touchBoardStatement in the same batch instead.
-  await touchBoardStatement(ctx, boardId);
+/** CAS node write + board rev bump in ONE batch (fix 267):
+ *  casUpdateNode (board-guard) followed by a standalone touch
+ *  left a window where the card write had committed but rev had
+ *  not moved, so a stale device's undo/restore could still match
+ *  its expectedRev and erase the edit. The touch is conditional
+ *  on the node carrying the new updatedAt, so a lost CAS race
+ *  (zero rows, throws like casUpdateNode) does not bump rev. */
+export async function casUpdateNodeAndTouchBoard(
+  ctx: Ctx,
+  node: { id: number; boardId: number; updatedAt: Date },
+  set: Partial<typeof schema.nodes.$inferInsert>,
+): Promise<Date> {
+  const db = ctx.db<typeof schema>();
+  const now = nextUpdatedAt(node.updatedAt);
+  const [updated] = await db.batch([
+    db.update(schema.nodes)
+      .set({ ...set, updatedAt: now })
+      .where(and(
+        eq(schema.nodes.id, node.id),
+        eq(schema.nodes.updatedAt, node.updatedAt),
+      ))
+      .returning({ id: schema.nodes.id }),
+    db.update(schema.boards)
+      .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
+      .where(and(
+        eq(schema.boards.id, node.boardId),
+        sql`EXISTS (SELECT 1 FROM nodes WHERE id = ${node.id} AND updated_at = ${now.getTime()})`,
+      )),
+  ]);
+  if (!updated || updated.length === 0) {
+    throw new Error(
+      "这张卡刚在其他设备修改或已被删除，为避免覆盖已暂停保存。刷新画布看最新版再操作。",
+    );
+  }
+  return now;
 }
 
 export async function getNodeRow(ctx: Ctx, id: number): Promise<NodeRow> {
@@ -276,7 +306,7 @@ export async function createSnapshotInternal(
   // only); prune oldest auto snapshots until under it.
   let prunedTotal = stale.length;
   const [sumRow] = await db
-    .select({ total: sql<number>`coalesce(sum(${schema.snapshots.payloadBytes}), 0)` })
+    .select({ total: sql<number>`coalesce(sum(${schema.snapshots.payloadBytes}), 0)`.as("total") })
     .from(schema.snapshots);
   let globalBytes = sumRow?.total ?? 0;
   if (globalBytes > SNAPSHOT_GLOBAL_MAX_BYTES) {
@@ -310,6 +340,13 @@ export async function prepareTrashNodes(
   ctx: Ctx,
   ids: number[],
   boardIdScope?: number,
+  // Every id that must still exist when the caller's batch lands
+  // (fix 268): deleteNodes passes the whole cross-board set so a
+  // concurrent delete of any one card skips every trash insert
+  // (and the conditional deletes) instead of trashing a subset
+  // twice or deleting the rest untrashed. Defaults to this
+  // call's own rows.
+  guardIds?: number[],
 ): Promise<{
   title: string;
   boardId: number | null;
@@ -358,14 +395,31 @@ export async function prepareTrashNodes(
   // caller lands trash + card/edge deletion in ONE batch — a
   // failure between the two used to leave a trash copy of cards
   // that were still on the board (restore then duplicated them).
-  const statement = db.insert(schema.trashItems).values({
-    boardId,
-    boardName: await boardNameOf(ctx, boardId),
-    kind: "nodes",
-    title,
-    payload: JSON.stringify({ nodes: rows.map(rowToFull), edges }),
-    nodeCount: rows.length,
-  });
+  // Fix 268: the insert is conditional (INSERT..SELECT from the
+  // source rows): if a concurrent delete already removed any
+  // guarded card, this inserts nothing, so two racing deletes
+  // cannot each land a trash copy. Callers pair it with equally
+  // conditional deletes and check the delete returning count.
+  const guard = guardIds ?? rows.map((r) => r.id);
+  const statement = db.insert(schema.trashItems).select(
+    db.select({
+      // Explicit id past sqlite_sequence (never reuse a purged
+      // trash id), computed inside the batch transaction.
+      id: sql<number>`(SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'trash_items'), (SELECT COALESCE(MAX(id), 0) FROM trash_items)) + 1)`.as("id"),
+      boardId: sql<number | null>`${boardId}`.as("boardId"),
+      boardName: sql<string>`${await boardNameOf(ctx, boardId)}`.as("boardName"),
+      kind: sql<"nodes">`${"nodes"}`.as("kind"),
+      title: sql<string>`${title}`.as("title"),
+      payload: sql<string>`${JSON.stringify({ nodes: rows.map(rowToFull), edges })}`.as("payload"),
+      nodeCount: sql<number>`${rows.length}`.as("nodeCount"),
+      createdAt: sql<number>`${Date.now()}`.as("createdAt"),
+    }).from(schema.nodes).where(and(
+      eq(schema.nodes.id, rows[0]?.id ?? -1),
+      sql`(SELECT COUNT(*) FROM nodes WHERE id IN (${sql.join(
+        guard.map((id) => sql`${id}`), sql`, `,
+      )})) = ${guard.length}`,
+    )).limit(1),
+  );
   return { title, boardId, statement, count: rows.length, ids: rows.map((r) => r.id) };
 }
 
@@ -419,48 +473,28 @@ export async function purgeTrashInternal(
       .limit(1);
     if (!board) detachedBoardId = item.boardId;
   }
+  const detached = detachedBoardId != null
+    ? await detachedCleanup(ctx, detachedBoardId)
+    : null;
   const statements = [
     db
       .delete(schema.trashItems)
       .where(eq(schema.trashItems.id, trashId))
       .returning({ id: schema.trashItems.id }),
-    ...(detachedBoardId != null
-      ? [
-          db
-            .delete(schema.snapshots)
-            .where(eq(schema.snapshots.detachedBoardId, detachedBoardId)),
-          db
-            .delete(schema.generations)
-            .where(eq(schema.generations.detachedBoardId, detachedBoardId)),
-          db
-            .delete(schema.viewBookmarks)
-            .where(eq(schema.viewBookmarks.detachedBoardId, detachedBoardId)),
-        ]
-      : []),
+    ...(detached?.statements ?? []),
   ];
   const [first, ...rest] = statements;
-  const results = first ? await db.batch([first, ...rest]) : [];
+  const results = first ? await db.batch([first, ...rest] as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]]) : [];
   // A concurrent purge won the race: the trash row was already
   // gone, so report "nothing purged" instead of false success.
   const deletedRows = Array.isArray(results) ? results[0] : null;
   if (Array.isArray(deletedRows) && deletedRows.length === 0) return false;
-  // Blobs live outside the DB batch, so they go last; one failed
-  // key must not strand the rest — collect failures into the ops
-  // log as the pending-cleanup list. Snapshot payloads count as
-  // references too (v1.5.3): purging the trash used to delete
-  // pictures a version snapshot still needed.
-  const failedKeys: string[] = [];
-  for (const key of new Set(blobKeys)) {
-    try {
-      await deleteBlobIfUnreferenced(ctx, key);
-    } catch {
-      failedKeys.push(key);
-    }
-  }
-  if (failedKeys.length > 0) {
-    await recordOps(ctx, "error", "", "purgeTrash", item.boardId,
-      `彻底删除后 ${failedKeys.length} 个图片待清理：${failedKeys.slice(0, 8).join("、")}`);
-  }
+  // Blobs live outside the DB batch, so they go last and only
+  // when nothing references them any more (fix 266: detached
+  // snapshot/generation keys are collected too, not just the
+  // trash payload's).
+  await reclaimBlobs(
+    ctx, [...blobKeys, ...(detached?.blobKeys ?? [])], "purgeTrash");
   return true;
 }
 

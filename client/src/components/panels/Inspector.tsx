@@ -406,7 +406,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
           window.addEventListener("pointerup", onUp);
         }}
       />
-      <div className="flex items-center gap-2 border-b border-[var(--border)] px-3.5 py-2.5">
+      <div className="flex items-center gap-2 border-b border-border px-3.5 py-2.5">
         <span
           className="flex h-8 w-8 shrink-0 items-center justify-center r-sm"
           style={{
@@ -422,12 +422,12 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
             <Button
               aria-label="保存失败，点此重试"
               onClick={() => void flushSave()}
-              variant="dangerSoft" size="sm" className="shrink-0 px-2 py-0.5 text-xs text-[var(--danger)]"
+              variant="dangerSoft" size="sm" className="shrink-0 px-2 py-0.5 text-xs text-danger"
             >
               保存失败 · 重试
             </Button>
           ) : (
-            <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-[var(--dim)]">
+            <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-dim">
               <span
                 aria-hidden="true"
                 className={`h-1.5 w-1.5 rounded-full ${saveState === "saved" ? "bg-[var(--success)]" : "save-dot-busy bg-[var(--warning)]"}`}
@@ -470,7 +470,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
         <LottieInspectorSection animOpen={animOpen} data={data} node={node} props={props} setAnimOpen={setAnimOpen} setData={setData} title={title} />
         <AudioMixSection audioMixOpen={audioMixOpen} data={data} node={node} setAudioMixOpen={setAudioMixOpen} />
         {node.kind === "frame" && (
-          <p className="mt-3 text-xs font-medium text-[var(--dim)]">
+          <p className="mt-3 text-xs font-medium text-dim">
             分组内有 {props.memberCount} 张卡 · 拖框整组移动
           </p>
         )}

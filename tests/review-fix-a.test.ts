@@ -23,7 +23,7 @@ const call = (action: unknown, ctx: unknown, args: unknown) =>
 function makeCtx(hooks: {
   onGenerate?: () => void | Promise<void>;
   inferencePlan?: unknown;
-  beforeBatch?: () => void;
+  beforeBatch?: () => boolean | void;
 } = {}) {
   const sqlite = new Database(":memory:");
   const migrations = readdirSync(join(root, "drizzle"))
@@ -41,7 +41,10 @@ function makeCtx(hooks: {
     get(target, prop, receiver) {
       if (prop === "batch") {
         return async (statements: unknown[]) => {
-          if (batchHook) { const hook = batchHook; batchHook = undefined; hook(); }
+          // Fix 267: createNode etc. now batch too, so the hook
+          // is only consumed once it reports itself armed
+          // (returns non-false); setup batches pass through.
+          if (batchHook && batchHook() !== false) batchHook = undefined;
           // Atomic batch double (review 136): one sqlite
           // transaction, per-statement returning() results —
           // matching production db.batch so CAS zero-row checks
@@ -141,6 +144,7 @@ describe("fix 1: batchUpdateNodes optimistic lock", () => {
     let nodeId = 0;
     const ctx = makeCtx({
       beforeBatch: () => {
+        if (!nodeId) return false;
         ctx.sqlite.exec(
           `UPDATE nodes SET updated_at = updated_at + 5000 WHERE id = ${nodeId}`,
         );

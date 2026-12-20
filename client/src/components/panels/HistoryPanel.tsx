@@ -21,6 +21,7 @@ export type SnapshotPreview = ApiResponse<typeof api, "getSnapshotPreview">;
 
 export function HistoryPanel(props: {
   snapshots: SnapshotItem[];
+  total?: number;
   loading: boolean;
   loadError?: boolean;
   onRetryLoad?: () => void;
@@ -85,16 +86,16 @@ export function HistoryPanel(props: {
     <div className="mt-2 space-y-1.5 text-label leading-relaxed">
       <p className="flex flex-wrap gap-1.5">
         <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-xs font-medium text-[var(--success)]">{labels.added} {diff.added.length}</span>
-        <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-xs font-medium text-[var(--danger)]">{labels.removed} {diff.removed.length}</span>
+        <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-xs font-medium text-danger">{labels.removed} {diff.removed.length}</span>
         <span className="rounded-full bg-[var(--warning-soft)] px-2 py-0.5 text-xs font-medium text-[var(--warning)]">内容改动 {diff.changed.length}</span>
-        <span className="rounded-full bg-[var(--surface)] px-2 py-0.5 text-xs font-medium text-[var(--dim)]">仅移动/缩放 {diff.moved.length}</span>
-        <span className="rounded-full bg-[var(--surface)] px-2 py-0.5 text-xs font-medium text-[var(--dim)]">没变 {diff.unchanged}</span>
+        <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-dim">仅移动/缩放 {diff.moved.length}</span>
+        <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-dim">没变 {diff.unchanged}</span>
       </p>
-      {diff.added.length > 0 && <p className="text-[var(--dim)]">{labels.added}：{diff.added.slice(0, 8).map((n) => n.title || KIND_META[n.kind as Kind]?.label || "卡").join("、")}{diff.added.length > 8 ? ` 等 ${diff.added.length} 张` : ""}</p>}
-      {diff.removed.length > 0 && <p className="text-[var(--dim)]">{labels.removed}：{diff.removed.slice(0, 8).map((n) => n.title || KIND_META[n.kind as Kind]?.label || "卡").join("、")}{diff.removed.length > 8 ? ` 等 ${diff.removed.length} 张` : ""}</p>}
-      {diff.changed.length > 0 && <p className="text-[var(--dim)]">改过内容：{diff.changed.slice(0, 8).map((c) => c.after.title || c.before.title || "卡").join("、")}{diff.changed.length > 8 ? ` 等 ${diff.changed.length} 张` : ""}</p>}
+      {diff.added.length > 0 && <p className="text-dim">{labels.added}：{diff.added.slice(0, 8).map((n) => n.title || KIND_META[n.kind as Kind]?.label || "卡").join("、")}{diff.added.length > 8 ? ` 等 ${diff.added.length} 张` : ""}</p>}
+      {diff.removed.length > 0 && <p className="text-dim">{labels.removed}：{diff.removed.slice(0, 8).map((n) => n.title || KIND_META[n.kind as Kind]?.label || "卡").join("、")}{diff.removed.length > 8 ? ` 等 ${diff.removed.length} 张` : ""}</p>}
+      {diff.changed.length > 0 && <p className="text-dim">改过内容：{diff.changed.slice(0, 8).map((c) => c.after.title || c.before.title || "卡").join("、")}{diff.changed.length > 8 ? ` 等 ${diff.changed.length} 张` : ""}</p>}
       {diff.added.length === 0 && diff.removed.length === 0 && diff.changed.length === 0 && diff.moved.length === 0 && (
-        <p className="text-[var(--dim)]">两个状态完全一样。</p>
+        <p className="text-dim">两个状态完全一样。</p>
       )}
     </div>
   );
@@ -105,10 +106,15 @@ export function HistoryPanel(props: {
       aria-label="版本历史"
       className="glass-panel list-in absolute inset-x-3 top-18 z-panel flex max-h-[80%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-18 sm:w-95"
     >
-      <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
-        <History size={17} className="text-[var(--accent)]" />
+      <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <History size={17} className="text-accent" />
         <h2 className="flex-1 text-body font-semibold tracking-tight">
           版本历史
+          {props.total != null && props.total > 0 && (
+            <span className="ml-2 text-xs font-normal text-dim">
+              已显示 {props.snapshots.length} / 共 {props.total}
+            </span>
+          )}
         </h2>
         <IconButton
           aria-label="关闭版本历史"
@@ -143,13 +149,13 @@ export function HistoryPanel(props: {
           </Button>
         </div>
       )}
-      {previewError && <p className="px-4 pt-2 text-label text-[var(--danger)]">{previewError}</p>}
+      {previewError && <p className="px-4 pt-2 text-label text-danger">{previewError}</p>}
       {(preview || pairDiff) && (
-        <div aria-label="版本对比结果" className="mx-3 mt-2.5 max-h-[42%] shrink-0 overflow-y-auto rounded-card bg-[var(--surface-2)] p-3">
+        <div aria-label="版本对比结果" className="mx-3 mt-2.5 max-h-[42%] shrink-0 overflow-y-auto rounded-card bg-surface-2 p-3">
           {pairDiff ? (
             <>
               <p className="flex items-center gap-1.5 text-sm font-semibold">
-                <GitCompare size={15} className="text-[var(--accent)]" />
+                <GitCompare size={15} className="text-accent" />
                 「{pairDiff.aName}」→「{pairDiff.bName}」
               </p>
               {diffLines(pairDiff.diff, { added: "新增", removed: "删除" })}
@@ -157,20 +163,20 @@ export function HistoryPanel(props: {
           ) : preview ? (
             <>
               <p className="flex items-center gap-1.5 text-sm font-semibold">
-                <Eye size={15} className="text-[var(--accent)]" />
+                <Eye size={15} className="text-accent" />
                 预览「{preview.snapshot.name || kindLabel(preview.snapshot.kind)}」
-                <span className="text-xs font-normal text-[var(--dim)]">{preview.nodes.length} 张卡 · {preview.edgeCount} 条连线</span>
+                <span className="text-xs font-normal text-dim">{preview.nodes.length} 张卡 · {preview.edgeCount} 条连线</span>
               </p>
               {preview.nodes.some((n) => (n.thumbUrl || n.imageUrl) && n.kind !== "audio" && n.kind !== "lottie") && (
                 <ScrollRow label="该版本图片预览" regionLabel="该版本图片预览" className="mt-2" contentClassName="gap-1.5 pb-1">
                   {preview.nodes.filter((n) => (n.thumbUrl || n.imageUrl) && n.kind !== "audio" && n.kind !== "lottie").slice(0, 24).map((n) => (
                     <img key={n.id} src={n.thumbUrl ?? n.imageUrl ?? ""} alt={n.title || "版本图片"}
                       loading="lazy" decoding="async"
-                      className="h-14 w-14 shrink-0 rounded-xl bg-[var(--surface)] object-cover" />
+                      className="h-14 w-14 shrink-0 rounded-xl bg-surface object-cover" />
                   ))}
                 </ScrollRow>
               )}
-              <p className="mt-1 text-xs font-medium text-[var(--dim)]">和当前画布对比（恢复到这个版本会发生）：</p>
+              <p className="mt-1 text-xs font-medium text-dim">和当前画布对比（恢复到这个版本会发生）：</p>
               {diffLines(diffBoardStates(preview.nodes, props.currentNodes), {
                 added: "恢复后消失（当前新增）", removed: "恢复后回来",
               })}
@@ -182,7 +188,7 @@ export function HistoryPanel(props: {
               </Button>
             </>
           ) : null}
-          <Button variant="surface" size="sm" className="mt-1.5 w-full text-[var(--dim)]"  aria-label="关闭版本对比结果"
+          <Button variant="surface" size="sm" className="mt-1.5 w-full text-dim"  aria-label="关闭版本对比结果"
             onClick={() => { setPreview(null); setPairDiff(null); }}
             >
             关闭对比
@@ -200,15 +206,15 @@ export function HistoryPanel(props: {
         {props.snapshots.map((snap, i) => (
           <div
             key={snap.id}
-            className="stagger-in rounded-card px-2.5 py-2.5 hover:bg-[var(--surface-2)]"
+            className="stagger-in rounded-card px-2.5 py-2.5 hover:bg-surface-2"
             style={{ animationDelay: staggerDelay(Math.min(i * 0.5, 3.5)) }}
           >
             <div className="flex items-center gap-2">
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${
                   snap.kind === "manual"
-                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                    : "bg-[var(--surface-2)] text-[var(--dim)]"
+                    ? "bg-[var(--accent-soft)] text-accent"
+                    : "bg-surface-2 text-dim"
                 }`}
               >
                 {kindLabel(snap.kind)}
@@ -217,7 +223,7 @@ export function HistoryPanel(props: {
                 {snap.name || kindLabel(snap.kind)}
               </span>
             </div>
-            <p className="mt-1 text-xs text-[var(--dim)]">
+            <p className="mt-1 text-xs text-dim">
               {new Date(snap.createdAt).toLocaleString(localeTag(), {
                 hour12: false,
               })}{" "}
@@ -238,7 +244,7 @@ export function HistoryPanel(props: {
                 onClick={() => setCompareIds((prev) =>
                   prev.includes(snap.id) ? prev.filter((x) => x !== snap.id) : [...prev.slice(-1), snap.id],
                 )}
-                active={compareIds.includes(snap.id)} tone="selection" inactive="surface" size="xs" className="py-1.5 text-xs text-[var(--dim)]"
+                active={compareIds.includes(snap.id)} tone="selection" inactive="surface" size="xs" className="py-1.5 text-xs text-dim"
               >
                 {compareIds.includes(snap.id) ? "已选入对比" : "选入对比"}
               </ToggleChip>
@@ -277,7 +283,7 @@ export function HistoryPanel(props: {
                 <IconButton
                   aria-label={`删除版本 ${snap.name || snap.id}`}
                   onClick={() => setConfirmDeleteId(snap.id)}
-                  variant="danger" size={32} className="justify-center text-[var(--danger)] hover:bg-[var(--surface)]"
+                  variant="danger" size={32} className="justify-center text-danger hover:bg-surface"
                 >
                   <Trash2 size={15} />
                 </IconButton>

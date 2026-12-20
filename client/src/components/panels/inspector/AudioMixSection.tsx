@@ -28,12 +28,12 @@ export function AudioMixSection(props: {
             >
               <p className="text-label leading-relaxed">{audioMixHint(data)}</p>
               {(data.transcript ?? "").trim() && (
-                <p className={`mt-1.5 text-label leading-relaxed ${fit.level === "over" ? "text-[var(--danger)]" : "text-[var(--dim)]"}`}>
+                <p className={`mt-1.5 text-label leading-relaxed ${fit.level === "over" ? "text-danger" : "text-dim"}`}>
                   台词{dur > 0 ? fit.hint : `约需 ${fit.speechSec} 秒说完，上传音频后自动对时长`}
                 </p>
               )}
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">
-                在镜头检查器里把这张音频连到镜头，时间线音频轨、字幕 SRT 和剪辑清单会自动带上{data.startAt ? `（开始偏移 ${data.startAt} 秒）` : ""}。说话人/音量/淡入淡出/节拍点在「更多设定」里改。
+              <p className="mt-1.5 text-xs leading-relaxed text-dim">
+                把音频连到镜头，时间线与字幕自动带上{data.startAt ? `（开始偏移 ${data.startAt} 秒）` : ""}。音量等在更多设定里改。
               </p>
             </InspectorSection>
           );

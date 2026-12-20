@@ -55,15 +55,15 @@ export function ShotFramesSection(input: {
                           alt=""
                           loading="lazy"
                           decoding="async"
-                          className="h-20 w-full bg-[var(--surface-2)] object-cover"
+                          className="h-20 w-full bg-surface-2 object-cover"
                         />
                       </TileButton>
                     ) : (
-                      <div className="flex h-20 items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] text-xs text-[var(--dim)]">
+                      <div className="flex h-20 items-center justify-center rounded-xl border border-dashed border-border bg-surface-2 text-xs text-dim">
                         还没挂{label}
                       </div>
                     )}
-                    <label className="mt-1.5 block text-xs font-medium text-[var(--dim)]" htmlFor={`frame-${key}`}>
+                    <label className="mt-1.5 block text-xs font-medium text-dim" htmlFor={`frame-${key}`}>
                       {label}
                     </label>
                     <Select variant="compact" id={`frame-${key}`} aria-label={`选择${label}图片卡`} className="mt-1" value={data[key] ?? ""} onChange={(e) =>
@@ -80,7 +80,7 @@ export function ShotFramesSection(input: {
                 );
               })}
             </div>
-            <div className="mt-3 border-t border-[var(--border)] pt-3">
+            <div className="mt-3 border-t border-border pt-3">
               <p className="field-label">
                 出场主体 / 人物（点选引用，生成时自动拼入一致性提示词）
               </p>
@@ -103,7 +103,7 @@ export function ShotFramesSection(input: {
                           {hasCardImage(c) ? (
                             <img src={c.thumbUrl ?? c.imageUrl ?? ""} alt="" className="h-6 w-6 rounded-full object-cover" loading="lazy" decoding="async" />
                           ) : (
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--surface)] text-[var(--dim)]"><Fingerprint size={13} /></span>
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface text-dim"><Fingerprint size={13} /></span>
                           )}
                           {c.title || "未命名"}
                           {active && <Check size={13} />}
@@ -112,7 +112,7 @@ export function ShotFramesSection(input: {
                     })}
                 </div>
               )}
-              <p className="mt-3 text-xs font-medium text-[var(--dim)]">
+              <p className="mt-3 text-xs font-medium text-dim">
                 音频（点选连到这一镜，导出分镜与时间线预览会带上）
               </p>
               {props.allNodes.filter((n) => n.kind === "audio").length === 0 ? (
@@ -142,7 +142,7 @@ export function ShotFramesSection(input: {
               )}
               {props.linkedPrompts.length > 0 && (
                 <>
-                  <p className="mt-2 text-xs font-medium text-[var(--dim)]">
+                  <p className="mt-2 text-xs font-medium text-dim">
                     连线提示词卡
                   </p>
                   <p className="mt-1 text-sm">
@@ -150,10 +150,10 @@ export function ShotFramesSection(input: {
                   </p>
                 </>
               )}
-              <p className="mt-2 text-xs font-medium text-[var(--dim)]">
+              <p className="mt-2 text-xs font-medium text-dim">
                 视频提示词预览
               </p>
-              <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-[var(--surface-2)] p-2.5 text-label leading-relaxed text-[var(--dim)]">
+              <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-2.5 text-label leading-relaxed text-dim">
                 {shotVideoPrompt(
                   { ...node, title, data },
                   props.linkedCharacters,
@@ -189,13 +189,13 @@ export function ShotFramesSection(input: {
               >
                 <Clapperboard size={15} /> 导出视频包（提示词 + 首尾帧 + 参考图）
               </Button>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">没挂首尾帧时先按参考描述生成两帧再打包，ZIP 含提示词、负面词、首尾帧与主体参考图。</p>
-              <div className="mt-3 border-t border-[var(--border)] pt-3">
+              <p className="mt-1.5 text-xs leading-relaxed text-dim">没挂首尾帧时先按参考描述生成两帧再打包，ZIP 含提示词、负面词、首尾帧与主体参考图。</p>
+              <div className="mt-3 border-t border-border pt-3">
                 <p className="field-label">
                   模型适配 · {videoModelOf(data.model).label}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{videoModelOf(data.model).hint}在「更多设定 → 目标模型」切换，复制和逐镜导出自动按该格式打包。</p>
-                <p className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-[var(--surface-2)] p-2.5 text-label leading-relaxed text-[var(--dim)]">
+                <p className="mt-1 text-xs leading-relaxed text-dim">{videoModelOf(data.model).hint}在「更多设定 → 目标模型」切换，复制和逐镜导出自动按该格式打包。</p>
+                <p className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-2.5 text-label leading-relaxed text-dim">
                   {formatModelPrompt(
                     data.model ?? "",
                     shotPartsOf(

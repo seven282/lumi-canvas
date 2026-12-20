@@ -60,10 +60,10 @@ export function TimelineCheck(props: {
     <div className="px-3.5">
       <AdvancedFold label="镜头清单核对" hint={`${check.checkedCount}/${check.total} 已核对`}>
         <div className="space-y-2" aria-label="镜头清单核对">
-          <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-[var(--dim)]">
-            <ClipboardList size={13} className="shrink-0 text-[var(--accent)]" />
+          <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-dim">
+            <ClipboardList size={13} className="shrink-0 text-accent" />
             <span className="min-w-0 flex-1">{check.verdict}。逐镜看过点勾，缺号重号会自动标。</span>
-            <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-[var(--accent)]"
+            <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-accent"
               aria-label="导出镜头清单核对表 Markdown"
               disabled={exporting}
               onClick={() => void exportSheet()}
@@ -87,21 +87,21 @@ export function TimelineCheck(props: {
             )}
           </p>
           <div
-            className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]"
+            className="h-1.5 overflow-hidden rounded-full bg-surface-2"
             role="progressbar"
             aria-label={`镜头核对进度 ${check.percent}%`}
             aria-valuenow={check.percent}
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${check.percent}%` }} />
+            <div className="h-full rounded-full bg-accent" style={{ width: `${check.percent}%` }} />
           </div>
           <ul className="scroll-fade-y flex max-h-44 flex-col gap-1 overflow-y-auto">
             {check.rows.map((row, i) => {
               const shot = props.shots[i];
               if (!shot) return null;
               return (
-                <li key={row.id} className="flex items-center gap-2 rounded-xl bg-[var(--surface-2)] px-2 py-1.5">
+                <li key={row.id} className="flex items-center gap-2 rounded-xl bg-surface-2 px-2 py-1.5">
                   <Checkbox
                     label={`核对镜 ${row.seqLabel}「${row.title || "未命名镜头"}」已确认`}
                     checked={row.checked}
@@ -121,10 +121,10 @@ export function TimelineCheck(props: {
                     <span className="font-semibold tabular-nums">镜 {row.seqLabel}</span>{" "}
                     {row.title || "未命名镜头"}
                     {row.issues.length > 0 && (
-                      <span className="font-medium text-[var(--danger)]"> · {row.issues.join("、")}</span>
+                      <span className="font-medium text-danger"> · {row.issues.join("、")}</span>
                     )}
                   </RowButton>
-                  <span className="shrink-0 text-caption tabular-nums text-[var(--dim)]">
+                  <span className="shrink-0 text-caption tabular-nums text-dim">
                     {formatTimecode(ranges[i]?.start ?? 0)}
                   </span>
                 </li>
@@ -135,8 +135,8 @@ export function TimelineCheck(props: {
       </AdvancedFold>
       <AdvancedFold label="字幕时间轴微调">
         <div className="space-y-2" aria-label="字幕时间轴微调">
-          <p className="flex items-center gap-1.5 text-xs leading-relaxed text-[var(--dim)]">
-            <Captions size={13} className="shrink-0 text-[var(--accent)]" />
+          <p className="flex items-center gap-1.5 text-xs leading-relaxed text-dim">
+            <Captions size={13} className="shrink-0 text-accent" />
             {subTimingSummary(props.shots)}。微调只移字幕出入点，不改镜头时长。
           </p>
           <ul className="scroll-fade-y flex max-h-44 flex-col gap-1 overflow-y-auto">
@@ -146,11 +146,11 @@ export function TimelineCheck(props: {
               const offset = subOffsetOf(shot.data);
               const range = ranges[i];
               return (
-                <li key={shot.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-[var(--surface-2)] px-2 py-1.5">
+                <li key={shot.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface-2 px-2 py-1.5">
                   <span className="min-w-0 flex-1 truncate text-xs" title={`镜 ${shotSeqLabel(shot, i)} ${dialogue} · ${formatTimecode((range?.start ?? 0) + offset)} · ${subOffsetLabel(offset)}`}>
                     <span className="font-semibold tabular-nums">镜 {shotSeqLabel(shot, i)}</span>{" "}
                     {dialogue}
-                    <span className="text-[var(--dim)]">
+                    <span className="text-dim">
                       {" "}· {formatTimecode((range?.start ?? 0) + offset)} · {subOffsetLabel(offset)}
                     </span>
                   </span>
@@ -170,7 +170,7 @@ export function TimelineCheck(props: {
                         </Button>
                       ))}
                       {offset !== 0 && (
-                        <Button variant="surface" size="sm" className="text-[var(--accent)]"
+                        <Button variant="surface" size="sm" className="text-accent"
                           aria-label={`镜 ${shotSeqLabel(shot, i)} 字幕恢复与镜头对齐`}
                           onClick={() => props.onUpdateShotData(shot, { subOffset: "" })}
                         >

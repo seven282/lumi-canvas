@@ -145,12 +145,12 @@ export function ImageEditor(props: ImageEditorProps) {
                 onClick={() => tab === "paint" ? setStrokes([]) : setMaskStrokes([])}
                 >清空</Button>
             </div>
-            <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
+            <label className="flex items-center gap-2 text-xs font-medium text-dim">
               <span className="w-14 shrink-0">笔粗细</span>
               <Slider label="画笔粗细" min={0.008} max={0.12} step={0.004} value={brushSize} onChange={(v) => setBrushSize(v)} />
             </label>
-            <p className="text-xs leading-relaxed text-[var(--dim)]">
-              {tab === "paint" ? "在图上直接涂抹，应用后烧进图片（原图留在生成历史/回收站可找回时请先存新卡）。" : "先涂抹要改的区域，再写要求点应用：AI 带原图参考生成，只把涂抹区域换掉，其余像素不动。"}
+            <p className="text-xs leading-relaxed text-dim">
+              {tab === "paint" ? "涂抹后应用，烧进图片。" : "涂抹区域后写要求，只换涂抹处。"}
             </p>
           </div>
         )}
@@ -158,7 +158,7 @@ export function ImageEditor(props: ImageEditorProps) {
         {tab === "crop" && (
                   <div
                     aria-hidden="true"
-                    className="absolute border-2 border-[var(--accent)]"
+                    className="absolute border-2 border-accent"
                     style={{
                       left: `${crop.x * 100}%`,
                       top: `${crop.y * 100}%`,
@@ -167,7 +167,7 @@ export function ImageEditor(props: ImageEditorProps) {
                       boxShadow: "0 0 0 9999px rgba(0,0,0,0.45)",
                     }}
                   >
-                    <span className="absolute -bottom-2 -right-2 h-5 w-5 rounded-full border-2 border-[var(--on-solid)] bg-[var(--accent)]" />
+                    <span className="absolute -bottom-2 -right-2 h-5 w-5 rounded-full border-2 border-[var(--on-solid)] bg-accent" />
                   </div>
                 )}
                 {tab === "text" &&
@@ -323,7 +323,7 @@ export function ImageEditor(props: ImageEditorProps) {
                     <div
                       key={i}
                       aria-hidden="true"
-                      className="absolute rounded-full border-2 border-[var(--danger)]"
+                      className="absolute rounded-full border-2 border-danger"
                       style={{
                         left: `${a.x * 100}%`,
                         top: `${a.y * 100}%`,
@@ -332,7 +332,7 @@ export function ImageEditor(props: ImageEditorProps) {
                         boxShadow: "0 0 0 1.5px rgba(255,255,255,0.85)",
                       }}
                     >
-                      <span className="absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--danger)] text-caption font-semibold text-[var(--on-solid)]">
+                      <span className="absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-caption font-semibold text-[var(--on-solid)]">
                         {i + 1}
                       </span>
                     </div>
@@ -341,7 +341,7 @@ export function ImageEditor(props: ImageEditorProps) {
             </>
           )}
           {!img && (loadError ? (
-            <p className="flex h-full items-center justify-center text-sm text-[var(--dim)]">图片加载失败</p>
+            <p className="flex h-full items-center justify-center text-sm text-dim">图片加载失败</p>
           ) : (
             <SkeletonBlock label="加载图片中…" className="h-full" />
           ))}
@@ -386,14 +386,14 @@ export function ImageEditor(props: ImageEditorProps) {
         {tab === "annotate" && (
           <div className="mt-3">
             {annotations.length === 0 ? (
-              <p className="text-xs text-[var(--dim)]">
+              <p className="text-xs text-dim">
                 在图上拖一圈，再写意见。
               </p>
             ) : (
               <ul className="mt-2 space-y-1.5">
                 {annotations.map((a, i) => (
                   <li key={i} className="flex items-center gap-1.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--danger)] text-caption font-semibold text-[var(--on-solid)]">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger text-caption font-semibold text-[var(--on-solid)]">
                       {i + 1}
                     </span>
                     <Input variant="compact" aria-label={`标注 ${i + 1} 的意见`} className="min-w-0 flex-1" value={a.note} placeholder="这里要改什么，如：手太长了，改短" onChange={(e) =>
@@ -410,7 +410,7 @@ export function ImageEditor(props: ImageEditorProps) {
                           prev.filter((_, j) => j !== i),
                         )
                       }
-                      variant="danger" className="shrink-0 justify-center text-[var(--danger)]"
+                      variant="danger" className="shrink-0 justify-center text-danger"
                     >
                       <Trash2 size={15} />
                     </IconButton>

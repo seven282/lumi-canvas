@@ -90,7 +90,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
   showTemplates: boolean;
   smoothMode: boolean;
   showUiGenerate: boolean;
-  snapshotsQuery: UseQueryResult<{ snapshots: { id: number; boardId: number; name: string; kind: "auto" | "manual" | "before-restore"; nodeCount: number; edgeCount: number; createdAt: string; }[]; }, Error>;
+  snapshotsQuery: UseQueryResult<{ snapshots: { id: number; boardId: number; name: string; kind: "auto" | "manual" | "before-restore"; nodeCount: number; edgeCount: number; createdAt: string; }[]; total: number; }, Error>;
   toggleSmoothMode: (on: boolean) => void;
   uiEditorId: number | null;
   updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
@@ -118,6 +118,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
         {showHistory && (
           <HistoryPanel
             snapshots={snapshotsQuery.data?.snapshots ?? []}
+            total={snapshotsQuery.data?.total}
             loading={snapshotsQuery.isPending}
             loadError={snapshotsQuery.isError}
             onRetryLoad={() => void snapshotsQuery.refetch()}

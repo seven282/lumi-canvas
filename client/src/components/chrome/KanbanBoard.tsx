@@ -27,11 +27,11 @@ export function KanbanBoard(props: {
   const limitOf = (key: string) => limits[key] ?? 150;
   return (
     <DialogShell onClose={props.onClose}>
-      <DialogPanel label="看板视图" size="6xl" column compact maxHeight="88%">
+      <DialogPanel size="6xl" column compact maxHeight="88%">
         <DialogHeader
           title={
             <>
-              <SquareKanban size={17} className="shrink-0 text-[var(--accent)]" />
+              <SquareKanban size={17} className="shrink-0 text-accent" />
               看板视图
             </>
           }
@@ -50,7 +50,7 @@ export function KanbanBoard(props: {
               <section
                 key={column.key}
                 aria-label={`${column.label}列，共 ${column.cards.length} 张`}
-                className="flex min-w-0 flex-col self-start rounded-card bg-[var(--surface-2)] p-2"
+                className="flex min-w-0 flex-col self-start rounded-card bg-surface-2 p-2"
               >
                 <header className={`flex items-center gap-1.5 px-1 pt-0.5 ${column.cards.length ? "pb-2" : "pb-0.5"}`}>
                   <span
@@ -61,11 +61,11 @@ export function KanbanBoard(props: {
                   <span className="flex-1 text-label font-semibold">
                     {column.label}
                   </span>
-                  <span className="text-xs tabular-nums text-[var(--dim)]">
+                  <span className="text-xs tabular-nums text-dim">
                     {column.cards.length}
                   </span>
                   {column.overdueCount > 0 && (
-                    <span className="rounded-full bg-[var(--danger-soft)] px-1.5 py-0.5 text-caption font-semibold text-[var(--danger)]">
+                    <span className="rounded-full bg-[var(--danger-soft)] px-1.5 py-0.5 text-caption font-semibold text-danger">
                       逾期 {column.overdueCount}
                     </span>
                   )}
@@ -78,14 +78,14 @@ export function KanbanBoard(props: {
                     return (
                       <li
                         key={node.id}
-                        className="rounded-xl bg-[var(--surface)] p-2 shadow-sm"
+                        className="rounded-xl bg-surface p-2 shadow-sm"
                       >
                         <RowButton
                           aria-label={`定位到卡片 ${node.title || KIND_META[node.kind].label}`}
                           variant="bare" className="min-w-0 w-full gap-1.5"
                           onClick={() => props.onLocate(node)}
                         >
-                          <span className="shrink-0 text-[var(--dim)]">
+                          <span className="shrink-0 text-dim">
                             {KIND_META[node.kind].icon}
                           </span>
                           <span className="min-w-0 flex-1 truncate text-label font-medium" title={node.title || KIND_META[node.kind].label} data-i18n-ignore={node.title ? true : undefined}>
@@ -140,7 +140,7 @@ export function KanbanBoard(props: {
                   })}
                   {column.cards.length > limitOf(column.key) && (
                     <li>
-                      <Button variant="ghost" size="sm" className="w-full text-[var(--dim)] hover:text-[var(--text)]"
+                      <Button variant="ghost" size="sm" className="w-full text-dim hover:text-[var(--text)]"
                         aria-label={`显示更多${column.label}卡片`}
                         onClick={() =>
                           setLimits((prev) => ({

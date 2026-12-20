@@ -64,7 +64,7 @@ export function MultiAngleDialog(props: {
             </ToggleChip>
           ))}
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-[var(--dim)]">每个角度单独生成一张卡落到画布，正面/侧面/背面/表情集会自动填进资产槽。生成中可在顶部进度条取消。</p>
+        <p className="mt-3 text-xs leading-relaxed text-dim">每个角度生成一张卡，自动填进资产槽。</p>
         <div className="mt-4 flex gap-2">
           <Button variant="primary" className="flex-1"  aria-label="开始多角度生成" disabled={picked.length === 0}
             onClick={() => { props.onClose(); props.onRun(picked); }}
@@ -262,14 +262,14 @@ export function VariantPicker(props: {
     <DialogShell onClose={props.onClose}>
       <DialogPanel label={`多版本生成挑选：${node.title || "未命名"}`} size="xl" scroll maxHeight="90%">
         <DialogHeader
-          title={<><LayoutGrid size={17} className="text-[var(--accent)]" />多版本挑选</>}
+          title={<><LayoutGrid size={17} className="text-accent" />多版本挑选</>}
           subtitle={node.title || "未命名"}
           onClose={props.onClose}
           closeLabel="关闭多版本挑选"
         />
 
         <label
-          className="mt-3 block text-xs font-medium text-[var(--dim)]"
+          className="mt-3 block text-xs font-medium text-dim"
           htmlFor="variant-instruction"
         >
           {node.kind === "character" ? "想要的表情 / 动作" : "补充要求（可选）"}
@@ -324,14 +324,14 @@ export function VariantPicker(props: {
 
         {slots.length > 0 && (
           <>
-            <p className="mt-3 text-xs text-[var(--dim)]" role="status">
+            <p className="mt-3 text-xs text-dim" role="status">
               {running
                 ? `生成中 ${doneCount}/${slots.length}，逐张排队…`
                 : `已生成 ${doneCount}/${slots.length} 版，点一张选中`}
             </p>
-            <p className="mt-1 text-xs text-[var(--dim)]">点候选图右下角「对比」选两版并排看，再选优放回。</p>
+            <p className="mt-1 text-xs text-dim">点候选图右下角「对比」选两版并排看，再选优放回。</p>
             {compareIds.length === 2 && (
-              <div aria-label="两版候选并排对比" className="mt-2 grid grid-cols-2 gap-2 rounded-card bg-[var(--surface-2)] p-2">
+              <div aria-label="两版候选并排对比" className="mt-2 grid grid-cols-2 gap-2 rounded-card bg-surface-2 p-2">
                 {compareIds.map((ci) => {
                   const slot = slots[ci];
                   if (!slot?.imageUrl) return null;
@@ -389,16 +389,16 @@ export function VariantPicker(props: {
                         decoding="async"
                       />
                     ) : (
-                      <span className="flex h-full flex-col items-center justify-center gap-1.5 text-xs text-[var(--dim)]">
+                      <span className="flex h-full flex-col items-center justify-center gap-1.5 text-xs text-dim">
                         {slot.status === "error" ? (
                           <>
-                            <RefreshCw size={17} className="text-[var(--danger)]" />
+                            <RefreshCw size={17} className="text-danger" />
                             失败，点重试
                           </>
                         ) : (
                           <>
                             {slot.status === "loading" ? (
-                              <Spinner size={17} className="text-[var(--accent)]" />
+                              <Spinner size={17} className="text-accent" />
                             ) : (
                               <Loader2 size={17} />
                             )}
@@ -413,7 +413,7 @@ export function VariantPicker(props: {
                     {slot.placed ? " · 已放回" : ""}
                   </span>
                   {selected === i && slot.status === "done" && (
-                    <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
+                    <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-[var(--on-accent)]">
                       <Check size={15} />
                     </span>
                   )}

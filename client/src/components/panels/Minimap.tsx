@@ -80,7 +80,7 @@ export function Minimap(props: {
       <Pressable
         aria-label="小地图：点击或拖动跳转到画布位置，方向键步进"
         title="小地图"
-        className="no-press relative block cursor-pointer overflow-hidden rounded-lg bg-[var(--surface-2)]"
+        className="no-press relative block cursor-pointer overflow-hidden rounded-lg bg-surface-2"
         style={{ width: W, height: H, touchAction: "none" }}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -109,7 +109,7 @@ export function Minimap(props: {
         />
         <span
           aria-hidden="true"
-          className="absolute rounded-md border border-[var(--dim)]"
+          className="absolute rounded-md border border-dim"
           style={{
             left: ox + viewX * scale,
             top: oy + viewY * scale,

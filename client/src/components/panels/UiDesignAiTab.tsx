@@ -32,13 +32,13 @@ export function UiDesignAiTab(props: {
             </Button>
             {aiSummary && <p className="r-md bg-[var(--accent-soft)] p-3 text-sm leading-relaxed">{aiSummary}</p>}
             {aiFindings.map((f, i) => (
-              <div key={i} className="r-md bg-[var(--surface-2)] p-3">
+              <div key={i} className="r-md bg-surface-2 p-3">
                 <p className="text-sm font-semibold">
-                  <span className={f.severity === "high" ? "text-[var(--danger)]" : f.severity === "medium" ? "text-[var(--warning)]" : "text-[var(--dim)]"}>
+                  <span className={f.severity === "high" ? "text-danger" : f.severity === "medium" ? "text-[var(--warning)]" : "text-dim"}>
                     {f.severity === "high" ? "重要" : f.severity === "medium" ? "建议" : "打磨"}
                   </span>{" "}{f.title}
                 </p>
-                <p className="mt-1 text-label leading-relaxed text-[var(--dim)]">{f.detail}</p>
+                <p className="mt-1 text-label leading-relaxed text-dim">{f.detail}</p>
               </div>
             ))}
             {renderFindings()}

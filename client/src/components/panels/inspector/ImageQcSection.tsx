@@ -39,20 +39,20 @@ export function ImageQcSection(props: {
                           ? "bg-[var(--success-soft)] text-[var(--success)]"
                           : c.status === "warn"
                             ? "bg-[var(--warning-soft)] text-[var(--warning)]"
-                            : "bg-[var(--danger-soft)] text-[var(--danger)]"
+                            : "bg-[var(--danger-soft)] text-danger"
                       }`}
                     >
                       {c.status === "ok" ? "✓" : c.status === "warn" ? "!" : "✗"}
                     </span>
                     <span className="min-w-0">
                       <span className="font-medium">{c.label}</span>
-                      <span className="text-[var(--dim)]"> · {c.hint}</span>
+                      <span className="text-dim"> · {c.hint}</span>
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-xs font-medium text-[var(--dim)]">衔接提示{data.frameLink ? "" : "（草稿，写入后可改）"}</p>
-              <p className="mt-1 whitespace-pre-wrap break-words rounded-xl bg-[var(--surface-2)] p-2.5 text-label leading-relaxed text-[var(--dim)]">{hint}</p>
+              <p className="mt-3 text-xs font-medium text-dim">衔接提示{data.frameLink ? "" : "（草稿，写入后可改）"}</p>
+              <p className="mt-1 whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-2.5 text-label leading-relaxed text-dim">{hint}</p>
               {!data.frameLink && (
                 <Button variant="ghost" className="mt-2 w-full"
                   aria-label="把衔接提示草稿写入这张卡"

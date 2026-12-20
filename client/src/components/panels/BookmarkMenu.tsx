@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, Check, SquarePen, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
-import { Button, EmptyState, SkeletonRows, Input, IconButton, RowButton } from "../ui";
+import { Button, EmptyState, SkeletonRows, Input, IconButton, RowButton, MenuPanel } from "../ui";
 
 /** Saved viewport bookmarks hanging off the zoom cluster. */
 export function BookmarkMenu(props: {
@@ -65,11 +65,11 @@ export function BookmarkMenu(props: {
     onError: () => props.showNotice("改名失败，请再试一次"),
   });
   return (
-    <div
+    <MenuPanel
       data-popup
       role="menu"
       aria-label="书签视角菜单"
-      className={`glass-panel menu-panel absolute bottom-full left-0 z-menu mb-2 origin-bottom-left ${props.leaving ? "menu-out leaving" : "menu-in"}`}
+      leaving={props.leaving} className="bottom-full left-0 mb-2 origin-bottom-left"
     >
       <div className="flex items-center gap-1 pb-1 pl-2.5 pr-1 pt-1.5">
         <p className="flex-1 text-sm font-semibold tracking-tight">
@@ -134,9 +134,9 @@ export function BookmarkMenu(props: {
                 onClick={() => props.onJump({ x: b.x, y: b.y, k: b.k })}
                 className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
               >
-                <Bookmark size={15} className="shrink-0 text-[var(--accent)]" />
+                <Bookmark size={15} className="shrink-0 text-accent" />
                 <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
-                <span className="shrink-0 text-caption tabular-nums text-[var(--dim)]">
+                <span className="shrink-0 text-caption tabular-nums text-dim">
                   {Math.round(b.k * 100)}%
                 </span>
               </RowButton>
@@ -151,7 +151,7 @@ export function BookmarkMenu(props: {
                 aria-label={`删除书签「${b.name}」`}
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(b.id)}
-                variant="danger" size={32} className="shrink-0 justify-center text-[var(--danger)]"
+                variant="danger" size={32} className="shrink-0 justify-center text-danger"
               >
                 <Trash2 size={15} />
               </IconButton>
@@ -161,6 +161,6 @@ export function BookmarkMenu(props: {
           ))
         )}
       </div>
-    </div>
+    </MenuPanel>
   );
 }

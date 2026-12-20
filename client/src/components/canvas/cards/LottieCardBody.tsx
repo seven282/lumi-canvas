@@ -22,13 +22,13 @@ export function LottieCardBody(props: {
   return (
     <>
           <div className="flex h-full flex-col px-3.5 pb-3 pt-3">
-            <div className="flex items-center gap-1.5 text-caption font-medium text-[var(--dim)]" style={layerVis("text")}>
-              <CirclePlay size={13} className="shrink-0 text-[var(--accent)]" />
+            <div className="flex items-center gap-1.5 text-caption font-medium text-dim" style={layerVis("text")}>
+              <CirclePlay size={13} className="shrink-0 text-accent" />
               <span className="truncate" title={node.data.category || "Lottie 动画"}>{node.data.category || "Lottie 动画"}</span>
-              {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-[var(--accent)]"><Lock size={11} /> 卡片锁定</span>}
+              {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={11} /> 卡片锁定</span>}
               {favorite && <FavoriteStar size={13} label="已收藏" className="ml-auto shrink-0" />}
             </div>
-            <div ref={observeRef} className="relative mt-2.5 min-h-12 flex-1 overflow-hidden rounded-xl bg-[var(--surface-2)]" style={layerVis("lottie")}>
+            <div ref={observeRef} className="relative mt-2.5 min-h-12 flex-1 overflow-hidden rounded-xl bg-surface-2" style={layerVis("lottie")}>
               {node.imageUrl ? (
                 <LottiePlayer
                   url={node.imageUrl}
@@ -37,7 +37,7 @@ export function LottieCardBody(props: {
                   className="absolute inset-0 [&>svg]:h-full [&>svg]:w-full"
                 />
               ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3 text-center text-xs text-[var(--dim)]">
+                <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3 text-center text-xs text-dim">
                   <CirclePlay size={22} strokeWidth={1.6} />
                   选中后点顶栏上传图标，放 Lottie JSON
                 </div>
@@ -57,12 +57,12 @@ export function LottieCardBody(props: {
               >
                 {lottiePlaying ? <Pause size={17} /> : <Play size={17} />}
               </IconButton>
-              <span className="min-w-0 flex-1 truncate text-xs text-[var(--dim)]" title={node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}>
+              <span className="min-w-0 flex-1 truncate text-xs text-dim" title={node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}>
                 {node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}
               </span>
             </div>
             {(node.data.note ?? "").trim() && (
-              <p className="mt-1.5 line-clamp-2 text-label leading-relaxed text-[var(--dim)]" style={layerVis("text")}>{node.data.note}</p>
+              <p className="mt-1.5 line-clamp-2 text-label leading-relaxed text-dim" style={layerVis("text")}>{node.data.note}</p>
             )}
           </div>
     </>

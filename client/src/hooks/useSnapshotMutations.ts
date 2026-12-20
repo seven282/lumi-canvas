@@ -3,6 +3,7 @@
 import { api } from "../api";
 import { useMutation, useQuery, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
 import type { BoardData } from "../lib/types";
+import { fetchAllPages } from "../lib/paging";
 
 export function useSnapshotMutations(props: {
   activeBoardId: number | null;
@@ -23,7 +24,17 @@ export function useSnapshotMutations(props: {
   } = props;
   const snapshotsQuery = useQuery({
     queryKey: ["snapshots", activeBoardId],
-    queryFn: () => api.listSnapshots({ boardId: activeBoardId ?? 0 }),
+    // Fix 276: retention keeps up to ~100 snapshots but the
+    // default page was 80, hiding the oldest manual versions.
+    queryFn: async () => {
+      const { items, total } = await fetchAllPages(async (limit, offset) => {
+        const page = await api.listSnapshots({
+          boardId: activeBoardId ?? 0, limit, offset,
+        });
+        return { items: page.snapshots, total: page.total };
+      });
+      return { snapshots: items, total };
+    },
     enabled: showHistory && activeBoardId != null,
     retry: 1,
   });

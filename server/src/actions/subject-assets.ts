@@ -5,7 +5,8 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { count, desc, eq, inArray, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { clampCardH, clampCardW, clampData, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
-import { assertBoardExists, nodeOut, edgeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity, nextNodeId } from "../shared";
+import { assertBoardExists, nodeOut, edgeOut, nodeToOut, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity, batchWithTemplateCap, nextNodeId } from "../shared";
+import type { BatchItem } from "drizzle-orm/batch";
 import { parseAuxImages, parseRefIdList, placeAuxCards, type AuxImage } from "./subject-aux";
 export { parseAuxImages, parseRefIdList, placeAuxCards, type AuxImage } from "./subject-aux";
 import { idSchema } from "../validation";
@@ -33,13 +34,16 @@ export const subjectAssetActions = {
       });
       await assertTemplateCapacity(ctx);
       const rest = { ...data }; delete rest.refIds;
-      const [row] = await db.insert(schema.cardTemplates).values({
-        name: (node.title || "未命名主体").slice(0, 60), kind: "subject",
-        title: clampTitle(node.title), w: clampCardW(node.w), h: clampCardH(node.h),
-        color: node.color.slice(0, 20),
-        data: JSON.stringify(clampData({ ...rest, subjectAsset: "1", auxImages: JSON.stringify(auxImages) })),
-        imageBlobKey: node.imageBlobKey, thumbBlobKey: node.thumbBlobKey,
-      }).returning();
+      const [insertedRows] = await batchWithTemplateCap(ctx, [
+        db.insert(schema.cardTemplates).values({
+          name: (node.title || "未命名主体").slice(0, 60), kind: "subject",
+          title: clampTitle(node.title), w: clampCardW(node.w), h: clampCardH(node.h),
+          color: node.color.slice(0, 20),
+          data: JSON.stringify(clampData({ ...rest, subjectAsset: "1", auxImages: JSON.stringify(auxImages) })),
+          imageBlobKey: node.imageBlobKey, thumbBlobKey: node.thumbBlobKey,
+        }).returning() as BatchItem<"sqlite">,
+      ]);
+      const row = (insertedRows as { id: number; name: string }[])?.[0];
       if (!row) throw new Error("存为主体资产包失败，请再试一次。");
       await logActivity(ctx, node.boardId, "存主体资产包", `「${row.name}」辅助图 ${auxImages.length} 张`);
       ctx.invalidateQueries();
@@ -120,7 +124,7 @@ export const subjectAssetActions = {
       const placed = await placeAuxCards(ctx, {
         boardId: args.boardId, subjectId, subjectTitle: tpl.title,
         subjectData, x: args.x, y: args.y, subjectW: tpl.w,
-        zBase: zTop + 2, auxImages,
+        zBase: zTop + 2, auxImages, touchBoardId: args.boardId,
         subjectInsert: db.insert(schema.nodes).values({
           id: subjectId,
           boardId: args.boardId, kind: "subject", title: clampTitle(tpl.title),
@@ -132,7 +136,6 @@ export const subjectAssetActions = {
         }),
       });
       const row = await getNodeRow(ctx, subjectId);
-      await touchBoard(ctx, args.boardId);
       await logActivity(ctx, args.boardId, "放入主体资产包", `「${tpl.name}」辅助图 ${placed.count} 张`);
       ctx.invalidateQueries();
       return {

@@ -29,19 +29,19 @@ export function UiReviewBar(props: {
   };
   return (
     <div
-      className="shrink-0 border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2 pb-safe-offset-2"
+      className="shrink-0 border-t border-border bg-surface px-3 py-2 pb-safe-offset-2"
       role="group"
       aria-label="设计评审"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <ClipboardCheck size={15} className="shrink-0 text-[var(--accent)]" />
+        <ClipboardCheck size={15} className="shrink-0 text-accent" />
         <span className="text-sm font-semibold tabular-nums">
           评审 {review.score} 分 · {review.grade}
         </span>
-        <span className="min-w-0 flex-1 text-xs leading-relaxed text-[var(--dim)]">
+        <span className="min-w-0 flex-1 text-xs leading-relaxed text-dim">
           {review.verdict}
         </span>
-        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-[var(--accent)]"
+        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-accent"
           aria-label="导出设计评审报告 Markdown"
           onClick={() => {
             props.downloadText(
@@ -64,10 +64,10 @@ export function UiReviewBar(props: {
           <span
             className={`text-xs font-semibold ${
               current.severity === "high"
-                ? "text-[var(--danger)]"
+                ? "text-danger"
                 : current.severity === "medium"
                   ? "text-[var(--warning)]"
-                  : "text-[var(--dim)]"
+                  : "text-dim"
             }`}
           >
             {Math.min(index, review.findings.length - 1) + 1}/{review.findings.length}{" "}
@@ -79,7 +79,7 @@ export function UiReviewBar(props: {
             onClick={() => current.targetId && props.onSelectElement(current.targetId)}
           >
             <span className="font-medium">{current.title}</span>
-            <span className="text-[var(--dim)]">：{current.detail}</span>
+            <span className="text-dim">：{current.detail}</span>
           </RowButton>
           <Button variant="ghost" size="sm" className="shrink-0"
             aria-label="上一条评审问题"
@@ -95,7 +95,7 @@ export function UiReviewBar(props: {
           </Button>
         </div>
       ) : (
-        <p className="mt-1 text-xs text-[var(--dim)]">规则问题清零，走查清单在右侧「走查」页签逐项确认。</p>
+        <p className="mt-1 text-xs text-dim">规则问题清零，走查清单在右侧「走查」页签逐项确认。</p>
       )}
     </div>
   );

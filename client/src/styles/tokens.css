@@ -1,10 +1,6 @@
-/* Design tokens — the single source for colour, type, radius,
-   shadow, spacing, motion and status values (light / dark /
-   forced themes). JS mirror: lib/tokens.ts. Change a value
-   here, it changes everywhere. Markup uses the utilities these
-   generate (text-caption / rounded-card / shadow-md …) or
-   var(--…); raw hex / px sizes live only in this file
-   (scripts/check-tokens.mjs enforces it). */
+/* Design tokens — single source for colour/type/radius/shadow/
+   spacing/motion/status (light/dark/forced). JS mirror:
+   lib/tokens.ts. Raw hex/px live only here (check-tokens). */
 @theme {
   /* Type scale (v1.6.29): caption is the floor — 11px is for
      badges/annotations only, nothing renders smaller. label =
@@ -56,8 +52,18 @@
   --shadow-2xl: 0 20px 52px rgb(20 20 30 / 0.24), 0 4px 14px rgb(20 20 30 / 0.14);
   /* 4pt spacing grid: every p-/m-/gap- step is a multiple. */
   --spacing: 4px;
+  /* Semantic colour utilities (v1.6.44 bundle trim): the six
+     most-repeated arbitrary var() colour classes (dim ×485…)
+     become text-dim / bg-surface-2 / border-border…; the
+     theme-dependent values stay in :root/.theme-dark below,
+     these aliases only name the utility. */
+  --color-dim: var(--dim);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-border: var(--border);
 }
-
 :root {
   color-scheme: light dark;
   /* Neutral studio canvas (light), modelled on pro node-canvas tools */
@@ -167,7 +173,6 @@
   --space-border: var(--border);
   --space-accent: var(--accent);
 }
-
 /* ---- Round 5: one visual spec ------------------------------------
    Radius scale, semantic status colours and shared control styles so
    every panel/menu/dialog speaks the same language in light + dark.
@@ -195,6 +200,9 @@
   --due-today: #b45309;
   --due-soon: #a16207;
   --due-later: #8e8e93;
+  /* Badge fills (272): deepened hues, white text >= WCAG AA 4.5:1. */
+  --status-todo-fill: #6b6b72; --status-doing-fill: #0878c8; --status-review-fill: #b45309; --status-done-fill: #047857; --status-none-fill: #6b6b72;
+  --due-overdue-fill: #c81e1e; --due-today-fill: #b45309; --due-soon-fill: #a16207; --due-later-fill: #6b6b72;
   /* Category icon hues (export menu / left rail / empty state):
      one set, deepened for light surfaces. */
   --cat-orange: #ea580c;
@@ -267,6 +275,9 @@
   --due-today: #ff9f0a;
   --due-soon: #ffd60a;
   --due-later: #98989f;
+  /* Badge fills, dark (fix 272): white text >= 4.5:1. */
+  --status-todo-fill: #6b6b72; --status-doing-fill: #0b6cb4; --status-review-fill: #a85a06; --status-done-fill: #1a7a43; --status-none-fill: #6b6b72;
+  --due-overdue-fill: #d92d20; --due-today-fill: #a85a06; --due-soon-fill: #8a6d00; --due-later-fill: #6b6b72;
   --cat-orange: #ff8a3d;
   --cat-rose: #fb7185;
   --cat-violet: #a78bfa;
@@ -282,33 +293,11 @@
   --cat-teal-soft: rgba(45, 212, 191, 0.14);
   --cat-green-soft: rgba(163, 230, 53, 0.16);
 }
+/* Light is the :root default above, so .theme-light only
+   overrides what actually differs (v1.6.44 dedup: the full
+   copy had drifted-risk and cost bundle bytes for nothing). */
 :root.theme-light {
   color-scheme: light;
   --favorite: #b45309; /* 5.02:1 on white (shared #f59e0b is 2.15:1) */
-  --bg: #ececee;
-  --canvas: #ececee;
-  --dot: #c6c6cd;
-  --surface: #ffffff;
-  --surface-2: #f4f4f6;
   --panel: rgba(255, 255, 255, 0.88);
-  --text: #17171a;
-  --dim: #5f5f69;
-  --border: rgba(20, 20, 25, 0.09);
-  --accent: #b54502;
-  --accent-soft: rgba(249, 99, 2, 0.1);
-  --on-accent: #ffffff;
-  --edge: #a8a8b3;
-  --shadow-panel: 0 12px 36px rgba(20, 20, 30, 0.14), 0 2px 8px rgba(20, 20, 30, 0.08);
-  --shadow-node: 0 10px 28px rgba(20, 20, 30, 0.13), 0 1px 4px rgba(20, 20, 30, 0.08);
-  --danger: #c81e1e;
-  --danger-soft: rgba(220, 38, 38, 0.1);
-  --success: #047857;
-  --success-soft: rgba(5, 150, 105, 0.12);
-  --warning: #b45309;
-  --warning-soft: rgba(217, 119, 6, 0.14);
-  --info: #0369a1;
-  --info-soft: rgba(2, 132, 199, 0.12);
-  --switch-on: #34c759;
-  --switch-off: rgba(120, 120, 128, 0.32);
 }
-

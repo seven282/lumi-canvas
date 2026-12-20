@@ -307,7 +307,7 @@ export function ImageRefineDialog(props: {
 
         {tab === "reverse" && (
           <div className="mt-4">
-            <p className="text-xs leading-relaxed text-[var(--dim)]">
+            <p className="text-xs leading-relaxed text-dim">
               AI 看图反推出可复现同款画面的提示词：英文提示词、中文说明、负面词和风格标签，可改再存。
             </p>
             {!result ? (
@@ -321,7 +321,7 @@ export function ImageRefineDialog(props: {
               </Button>
             ) : (
               <div className="mt-3 space-y-3">
-                <label className="block text-xs font-medium text-[var(--dim)]">
+                <label className="block text-xs font-medium text-dim">
                   英文提示词
                   <Textarea
                     aria-label="反推的英文提示词"
@@ -331,7 +331,7 @@ export function ImageRefineDialog(props: {
                     className="mt-1 w-full"
                   />
                 </label>
-                <label className="block text-xs font-medium text-[var(--dim)]">
+                <label className="block text-xs font-medium text-dim">
                   中文说明
                   <Textarea
                     aria-label="反推的中文说明"
@@ -341,7 +341,7 @@ export function ImageRefineDialog(props: {
                     className="mt-1 w-full"
                   />
                 </label>
-                <label className="block text-xs font-medium text-[var(--dim)]">
+                <label className="block text-xs font-medium text-dim">
                   负面提示词
                   <Textarea
                     aria-label="反推的负面提示词"
@@ -354,7 +354,7 @@ export function ImageRefineDialog(props: {
                 {result.styleTags.length > 0 && (
                   <div className="flex flex-wrap gap-1.5" aria-label="风格标签">
                     {result.styleTags.map((tag) => (
-                      <span key={tag} className="rounded-full bg-[var(--surface-2)] px-2 py-1 text-xs">
+                      <span key={tag} className="rounded-full bg-surface-2 px-2 py-1 text-xs">
                         {tag}
                       </span>
                     ))}
@@ -381,7 +381,7 @@ export function ImageRefineDialog(props: {
 
         {tab === "grid" && (
           <div className="mt-4">
-            <div className="flex justify-center overflow-hidden rounded-card bg-[var(--surface-2)]">
+            <div className="flex justify-center overflow-hidden rounded-card bg-surface-2">
               <div className="relative">
               {node.imageUrl && (
                 <img src={node.thumbUrl ?? node.imageUrl} alt={`${title}宫格切分预览`} className="block max-h-64 w-auto max-w-full" draggable={false} loading="lazy" decoding="async" />
@@ -419,8 +419,8 @@ export function ImageRefineDialog(props: {
               options={[0, 1, 2, 4].map((v) => ({ value: v, label: v === 0 ? "不裁" : `${v}%` }))}
               onChange={setInset}
             />
-            <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
-              表情集、分镜拼图、设定页切成一张张卡，按原位排在原图右侧并连回原图；边距裁剪可去掉格线和留白。
+            <p className="mt-2 text-xs leading-relaxed text-dim">
+              切成单卡排在原图右侧，并连回原图。
             </p>
             <Button variant="primary" className="mt-3 w-full"
               aria-label={`按${grid.label}切分并落卡`}
@@ -435,7 +435,7 @@ export function ImageRefineDialog(props: {
 
         {tab === "views" && (
           <div className="mt-4 space-y-2">
-            <p className="text-xs leading-relaxed text-[var(--dim)]">
+            <p className="text-xs leading-relaxed text-dim">
               一键预设走多角度生成（参考图转文字描述，不能锁脸），每个角度一张卡，自动填进资产槽。
             </p>
             {VIEW_PRESETS.map((preset) => (
@@ -448,10 +448,10 @@ export function ImageRefineDialog(props: {
                 }}
                 variant="surface" size="lg" className="w-full rounded-card gap-3 px-4 py-3"
               >
-                <Rotate3d size={17} className="shrink-0 text-[var(--accent)]" />
+                <Rotate3d size={17} className="shrink-0 text-accent" />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">{preset.label}</span>
-                  <span className="block truncate text-xs text-[var(--dim)]" title={preset.desc}>{preset.desc}</span>
+                  <span className="block truncate text-xs text-dim" title={preset.desc}>{preset.desc}</span>
                 </span>
               </RowButton>
             ))}
@@ -460,8 +460,8 @@ export function ImageRefineDialog(props: {
 
         {tab === "layers" && (
           <div className="mt-4">
-            <p className="text-xs leading-relaxed text-[var(--dim)]">
-              用精细抠图引擎把图拆成两层：透明背景的「主体层」和主体处以底色补齐的「背景层」，两张卡叠回可还原原图，方便单独换背景或挪主体。纯色/浅色背景效果最好。
+            <p className="text-xs leading-relaxed text-dim">
+              拆成主体层和背景层，可单独换背景。
             </p>
             <Button variant="primary" className="mt-3 w-full"
               aria-label="拆成主体层和背景层并落卡"

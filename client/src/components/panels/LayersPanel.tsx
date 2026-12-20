@@ -88,22 +88,22 @@ export function LayersPanel(props: LayersPanelProps) {
   return (
     <aside
       aria-label={showCard ? "卡内图层" : "卡片列表"}
-      className="asset-column asset-column-in relative z-panel flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-80"
+      className="asset-column asset-column-in relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-80"
     >
-      <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 pb-2.5 pt-safe-offset-3">
-        <Layers size={17} className="shrink-0 text-[var(--accent)]" />
+      <div className="flex items-center gap-2 border-b border-border px-3 pb-2.5 pt-safe-offset-3">
+        <Layers size={17} className="shrink-0 text-accent" />
         <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-tight" title={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`}>
           {showCard && card ? (
             <>
               图层
-              <span className="ml-2 text-xs font-normal text-[var(--dim)]">
+              <span className="ml-2 text-xs font-normal text-dim">
                 {card.title || KIND_META[card.kind].label} · {layers.length} 层
               </span>
             </>
           ) : (
             <>
               卡片列表
-              <span className="ml-2 text-xs font-normal text-[var(--dim)]">{props.nodes.length} 张卡 · 上面盖下面</span>
+              <span className="ml-2 text-xs font-normal text-dim">{props.nodes.length} 张卡 · 上面盖下面</span>
             </>
           )}
         </h2>
@@ -113,7 +113,7 @@ export function LayersPanel(props: LayersPanelProps) {
       </div>
 
       {card ? (
-        <div className="flex gap-1.5 border-b border-[var(--border)] px-3 py-2" role="group" aria-label="图层范围">
+        <div className="flex gap-1.5 border-b border-border px-3 py-2" role="group" aria-label="图层范围">
           <ToggleChip aria-label="看选中卡片内部的图层" aria-pressed={tab === "card"} onClick={() => setTab("card")} active={tab === "card"} size="sm" className="flex-1 justify-center">
             卡内图层
           </ToggleChip>
@@ -122,8 +122,8 @@ export function LayersPanel(props: LayersPanelProps) {
           </ToggleChip>
         </div>
       ) : (
-        <p className="border-b border-[var(--border)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--dim)]">
-          选中一张卡，这里就显示它内部的背景、图片、文字、图形和描边层；现在是画布全部卡片的叠放顺序。
+        <p className="border-b border-border px-3.5 py-2.5 text-xs leading-relaxed text-dim">
+          选中卡看卡内图层；现在是全部卡片的叠放顺序。
         </p>
       )}
 
@@ -170,10 +170,10 @@ export function LayersPanel(props: LayersPanelProps) {
                     setDragId(null);
                     setOverId(null);
                   }}
-                  className={`rounded-xl ${active ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-2)]"} ${overId === layer.id && dragId !== layer.id ? "shadow-drop" : ""} ${dragId === layer.id ? "opacity-50" : ""}`}
+                  className={`rounded-xl ${active ? "bg-[var(--accent-soft)]" : "hover:bg-surface-2"} ${overId === layer.id && dragId !== layer.id ? "shadow-drop" : ""} ${dragId === layer.id ? "opacity-50" : ""}`}
                 >
                   <div className="flex w-full items-center gap-0.5 pr-1">
-                    <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--dim)]">
+                    <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-dim">
                       <GripVertical size={15} />
                     </span>
                     <RowButton
@@ -186,10 +186,10 @@ export function LayersPanel(props: LayersPanelProps) {
                         {layerTypeIcon(layer.type)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className={`block truncate text-label font-medium ${layer.hidden ? "text-[var(--dim)] line-through" : ""}`} title={layer.name} data-i18n-ignore>
+                        <span className={`block truncate text-label font-medium ${layer.hidden ? "text-dim line-through" : ""}`} title={layer.name} data-i18n-ignore>
                           {layer.name}
                         </span>
-                        <span className="block truncate text-caption text-[var(--dim)]">
+                        <span className="block truncate text-caption text-dim">
                           {LAYER_TYPE_LABEL[layer.type]}
                           {layer.builtin ? "" : " · 添加层"}
                           {layer.hidden ? " · 已隐藏" : ""}
@@ -200,10 +200,10 @@ export function LayersPanel(props: LayersPanelProps) {
                     </RowButton>
                     {!props.readOnly && (
                       <>
-                        <IconButton aria-label={`把图层「${layer.name}」上移一层`} title="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]">
+                        <IconButton aria-label={`把图层「${layer.name}」上移一层`} title="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface">
                           <ChevronUpIcon />
                         </IconButton>
-                        <IconButton aria-label={`把图层「${layer.name}」下移一层`} title="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]">
+                        <IconButton aria-label={`把图层「${layer.name}」下移一层`} title="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface">
                           <ChevronDown size={15} />
                         </IconButton>
                       </>
@@ -214,7 +214,7 @@ export function LayersPanel(props: LayersPanelProps) {
                       title={layer.locked ? "解锁这一层" : "锁定这一层，防误改"}
                       disabled={props.readOnly}
                       onClick={() => toggleLayerFlag(layer, "locked")}
-                      variant="row" size={32} width={28} shape="square" active={layer.locked} className="shrink-0 justify-center hover:bg-[var(--surface)]"
+                      variant="row" size={32} width={28} shape="square" active={layer.locked} className="shrink-0 justify-center hover:bg-surface"
                     >
                       {layer.locked ? <Lock size={15} /> : <LockOpen size={15} />}
                     </IconButton>
@@ -224,7 +224,7 @@ export function LayersPanel(props: LayersPanelProps) {
                       title={layer.hidden ? "显示这一层" : "隐藏这一层"}
                       disabled={props.readOnly}
                       onClick={() => toggleLayerFlag(layer, "hidden")}
-                      variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]"
+                      variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface"
                     >
                       {layer.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
                     </IconButton>
@@ -249,8 +249,8 @@ export function LayersPanel(props: LayersPanelProps) {
               );
             })}
           </div>
-          <p className="border-t border-[var(--border)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--dim)]">
-            上面的层盖住下面的层。拖动行或点箭头调顺序，点图层展开改内容；添加的文字 / 图形是独立图层，不烧进图片，导出时自动合并。
+          <p className="border-t border-border px-3.5 py-2.5 text-xs leading-relaxed text-dim">
+            拖行调顺序，点图层改内容；导出时自动合并。
           </p>
         </>
       ) : (
@@ -280,9 +280,9 @@ export function LayersPanel(props: LayersPanelProps) {
                   setListDragId(null);
                   setListOverId(null);
                 }}
-                className={`flex w-full items-center gap-0.5 rounded-xl pr-1 ${props.selectedId === n.id ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-2)]"} ${listOverId === n.id && listDragId !== n.id ? "shadow-drop" : ""} ${listDragId === n.id ? "opacity-50" : ""}`}
+                className={`flex w-full items-center gap-0.5 rounded-xl pr-1 ${props.selectedId === n.id ? "bg-[var(--accent-soft)]" : "hover:bg-surface-2"} ${listOverId === n.id && listDragId !== n.id ? "shadow-drop" : ""} ${listDragId === n.id ? "opacity-50" : ""}`}
               >
-                <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--dim)]">
+                <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-dim">
                   <GripVertical size={15} />
                 </span>
                 <RowButton
@@ -298,20 +298,20 @@ export function LayersPanel(props: LayersPanelProps) {
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-label font-medium ${isHidden(n) ? "text-[var(--dim)] line-through" : ""}`} title={n.title || KIND_META[n.kind].label} data-i18n-ignore={n.title ? true : undefined}>
+                    <span className={`block truncate text-label font-medium ${isHidden(n) ? "text-dim line-through" : ""}`} title={n.title || KIND_META[n.kind].label} data-i18n-ignore={n.title ? true : undefined}>
                       {n.title || KIND_META[n.kind].label}
                     </span>
-                    <span className="block truncate text-caption text-[var(--dim)]">
+                    <span className="block truncate text-caption text-dim">
                       {KIND_META[n.kind].label}{isPinned(n) ? " · 置顶" : ""}{isHidden(n) ? " · 已隐藏" : ""}{isLayerLocked(n) ? " · 已锁定" : ""}
                     </span>
                   </span>
                 </RowButton>
                 {!props.readOnly && (
                   <>
-                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」上移一层`} title="上移一层" onClick={() => props.onMove(n, -1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]">
+                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」上移一层`} title="上移一层" onClick={() => props.onMove(n, -1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface">
                       <ChevronUpIcon />
                     </IconButton>
-                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」下移一层`} title="下移一层" onClick={() => props.onMove(n, 1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]">
+                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」下移一层`} title="下移一层" onClick={() => props.onMove(n, 1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface">
                       <ChevronDown size={15} />
                     </IconButton>
                   </>
@@ -321,7 +321,7 @@ export function LayersPanel(props: LayersPanelProps) {
                   aria-pressed={isLayerLocked(n)}
                   title={isLayerLocked(n) ? "解锁卡片" : "锁定卡片（防误拖）"}
                   onClick={() => props.onToggleLock(n)}
-                  variant="row" size={32} width={28} shape="square" active={isLayerLocked(n)} className="shrink-0 justify-center hover:bg-[var(--surface)]"
+                  variant="row" size={32} width={28} shape="square" active={isLayerLocked(n)} className="shrink-0 justify-center hover:bg-surface"
                 >
                   {isLayerLocked(n) ? <Lock size={15} /> : <LockOpen size={15} />}
                 </IconButton>
@@ -330,15 +330,15 @@ export function LayersPanel(props: LayersPanelProps) {
                   aria-pressed={isHidden(n)}
                   title={isHidden(n) ? "显示卡片" : "隐藏卡片"}
                   onClick={() => props.onToggleHidden(n)}
-                  variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]"
+                  variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface"
                 >
                   {isHidden(n) ? <EyeOff size={15} /> : <Eye size={15} />}
                 </IconButton>
               </div>
             ))}
           </div>
-          <p className="border-t border-[var(--border)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--dim)]">
-            这是画布上卡片的叠放顺序，拖动行或点箭头调整。选中一张卡后切到「卡内图层」，看它内部的背景、图片、文字、图形和描边层。
+          <p className="border-t border-border px-3.5 py-2.5 text-xs leading-relaxed text-dim">
+            拖行调整叠放顺序；选中卡可切到卡内图层。
           </p>
         </>
       )}

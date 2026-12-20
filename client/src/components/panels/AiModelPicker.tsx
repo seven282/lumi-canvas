@@ -40,7 +40,7 @@ export function AiModelPicker(props: {
   }, []);
   return (
     <div className="mt-1.5 flex min-h-9 items-center gap-2 px-1">
-      <span className="shrink-0 text-label text-[var(--dim)]">模型</span>
+      <span className="shrink-0 text-label text-dim">模型</span>
       {modelsQuery.isPending ? (
         <span className="skeleton h-8 min-w-0 flex-1" aria-hidden="true" />
       ) : modelsQuery.isError ? (

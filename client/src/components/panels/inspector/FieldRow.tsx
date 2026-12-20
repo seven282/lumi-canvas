@@ -21,7 +21,7 @@ export function FieldRow(props: {
     <div className="mt-3" title={f.hint}>
       <div className="flex items-center gap-2">
         <label
-          className="flex-1 text-xs font-medium text-[var(--dim)]"
+          className="flex-1 text-xs font-medium text-dim"
           htmlFor={`field-${f.key}`}
         >
           {f.label}

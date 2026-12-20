@@ -22,7 +22,7 @@ export function MentionPicker(props: {
     <div
       role="listbox"
       aria-label="@引用选择"
-      className="scroll-fade-y mt-2 max-h-56 overflow-y-auto rounded-card bg-[var(--surface-2)] p-1.5"
+      className="scroll-fade-y mt-2 max-h-56 overflow-y-auto rounded-card bg-surface-2 p-1.5"
     >
       {props.candidates.map((c) => {
         const node = props.nodesById.get(c.id);
@@ -36,7 +36,7 @@ export function MentionPicker(props: {
             aria-label={`引用「${name}」`}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => props.onPick(c)}
-            size="sm" className="w-full rounded-xl px-2 py-1.5 hover:bg-[var(--surface)]"
+            size="sm" className="w-full rounded-xl px-2 py-1.5 hover:bg-surface"
           >
             {node?.thumbUrl || node?.imageUrl ? (
               <img
@@ -45,13 +45,13 @@ export function MentionPicker(props: {
                 className="h-9 w-9 shrink-0 rounded-lg object-cover" loading="lazy" decoding="async"
               />
             ) : (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface)] text-[var(--dim)]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-dim">
                 {meta?.icon}
               </span>
             )}
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium" title={`@${name}`} data-i18n-ignore>@{name}</span>
-              <span className="block truncate text-xs text-[var(--dim)]" title={`${meta?.label ?? ""}${c.alias && c.title ? ` · ${c.title}` : ""}${c.kind === "subject" ? " · 带主图+辅助图" : ""}`}>
+              <span className="block truncate text-xs text-dim" title={`${meta?.label ?? ""}${c.alias && c.title ? ` · ${c.title}` : ""}${c.kind === "subject" ? " · 带主图+辅助图" : ""}`}>
                 {meta?.label}
                 {c.alias && c.title ? ` · ${c.title}` : ""}
                 {c.kind === "subject" ? " · 带主图+辅助图" : ""}
@@ -76,13 +76,13 @@ export function MentionChips(props: {
         .filter((n) => !props.excludeIds.includes(n.id))
         .map((n) => (
           <span key={`m-${n.id}`} className="flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] py-1 pl-2.5 pr-1">
-            <span className="max-w-35 truncate text-label font-medium text-[var(--accent)]" title={`@${(n.data.alias ?? "").trim() || n.title || KIND_META[n.kind].label}`} data-i18n-ignore={(n.data.alias ?? "").trim() || n.title ? true : undefined}>
+            <span className="max-w-35 truncate text-label font-medium text-accent" title={`@${(n.data.alias ?? "").trim() || n.title || KIND_META[n.kind].label}`} data-i18n-ignore={(n.data.alias ?? "").trim() || n.title ? true : undefined}>
               @{(n.data.alias ?? "").trim() || n.title || KIND_META[n.kind].label}
             </span>
             <IconButton
               aria-label={`去掉 @引用「${n.title || "未命名"}」`}
               onClick={() => props.onRemove(n.id)}
-              size={24} className="shrink-0 justify-center min-h-0 hover:bg-[var(--border)]"
+              size={24} className="shrink-0 justify-center min-h-0 hover:bg-border"
             >
               <X size={13} />
             </IconButton>

@@ -22,6 +22,7 @@ const ban = (file, text, needle, why) => {
 
 const ci = read(".github/workflows/ci.yml");
 const release = read(".github/workflows/release.yml");
+const gateDeps = read(".github/actions/gate-deps/action.yml");
 const dependabot = read(".github/dependabot.yml");
 const doc = read("docs/WORKFLOWS.md");
 
@@ -61,50 +62,49 @@ need(".github/dependabot.yml", dependabot, 'interval: "weekly"', "每周更新")
 need(".github/dependabot.yml", dependabot, 'timezone: "Asia/Shanghai"', "上海时间周一上午");
 need(".github/dependabot.yml", dependabot, "groups:", "minor/patch 合并 PR 降噪");
 
-// Review item 11: CI and Release must install the same gate
-// dependencies. Release once lacked typescript + @types/bun, so
-// check-typecheck silently skipped on the publish path while
-// check.mjs still printed "全部检查通过". Compare the exact
-// `npm pack <pkg>@<version>` sets, and require the explicit
-// bundle-budget skip declaration in both (CI cannot build the
-// file: dependencies; the skip must be declared, not silent).
-// v1.6.37: the set is pinned below — the old 3-pack set
-// never passed in CI (missing bun-types/@types/node and
-// the behaviour tests' react/lucide/react-query).
+// Review item 11 + supply-chain round: CI and Release share
+// ONE gate-dependency install via the gate-deps composite
+// action (the old duplicated 12-pack npm pack lists drifted).
+// The composite's pack set is pinned below; both workflows
+// must use the composite and must not carry their own packs.
+// Third-party actions are pinned to full commit SHAs (tag in
+// trailing comment; Dependabot github-actions updates them).
 const packSpecs = (text) =>
   [...text.matchAll(/npm pack (\S+) --silent/g)].map((m) => m[1]).sort();
-const ciPacks = packSpecs(ci);
-const releasePacks = packSpecs(release);
 const EXPECTED_PACKS = [
   "@tanstack/query-core@5.100.10", "@tanstack/react-query@5.100.10",
-  "@types/bun@1.4.2", "@types/node@26.6.5", "bun-types@1.4.2",
+  "@types/bun@1.4.2", "@types/node@26.6.5",
+  "@types/react-dom@19.2.3", "@types/react@19.2.14",
+  "bun-types@1.4.2", "csstype@3.2.3",
   "drizzle-orm@0.45.2", "lucide-react@0.469.0", "react-dom@19.2.5",
   "react@19.2.5", "scheduler@0.27.0", "typescript@5.6.3",
 ];
-for (const [file, packs] of [
-  [".github/workflows/ci.yml", ciPacks],
-  [".github/workflows/release.yml", releasePacks],
-]) {
-  if (JSON.stringify(packs) !== JSON.stringify(EXPECTED_PACKS)) {
-    problems.push(
-      `${file}: 门禁依赖清单与钉死清单不一致：[${packs.join(", ")}]（应为 [${EXPECTED_PACKS.join(", ")}]，见 v1.6.37 说明）`,
-    );
-  }
-}
-if (JSON.stringify(ciPacks) !== JSON.stringify(releasePacks)) {
+if (!gateDeps) {
+  problems.push(".github/actions/gate-deps/action.yml: 文件不存在或为空（两工作流共用安装步骤）");
+} else if (JSON.stringify(packSpecs(gateDeps)) !== JSON.stringify(EXPECTED_PACKS)) {
   problems.push(
-    `ci.yml 与 release.yml 安装依赖不一致：CI [${ciPacks.join(", ")}] vs Release [${releasePacks.join(", ")}]（两边须装同一套门禁依赖）`,
+    `gate-deps composite 门禁依赖清单与钉死清单不一致：[${packSpecs(gateDeps).join(", ")}]（应为 [${EXPECTED_PACKS.join(", ")}]）`,
   );
 }
 for (const [file, text] of [
   [".github/workflows/ci.yml", ci],
   [".github/workflows/release.yml", release],
 ]) {
+  need(file, text, "uses: ./.github/actions/gate-deps", "共用 composite 安装门禁依赖");
+  if (packSpecs(text).length > 0) {
+    problems.push(`${file}: 工作流内不得再复制 npm pack 清单，统一走 gate-deps composite`);
+  }
   need(file, text, 'BUNDLE_BUDGET_SKIP: "1"', "CI 包体积跳过须显式声明");
+  for (const m of text.matchAll(/uses:\s*([\w.-]+\/[\w./-]+)@(\S+)/g)) {
+    if (!/^[0-9a-f]{40}$/.test(m[2])) {
+      problems.push(`${file}: ${m[1]}@${m[2]} 未钉全长 commit SHA（标签可被移动，Dependabot 负责更新 SHA）`);
+    }
+  }
 }
 
 need("docs/WORKFLOWS.md", doc, ".github/workflows/ci.yml", "粘贴路径写清");
 need("docs/WORKFLOWS.md", doc, ".github/workflows/release.yml", "粘贴路径写清");
+need("docs/WORKFLOWS.md", doc, ".github/actions/gate-deps/action.yml", "composite 粘贴路径写清");
 need("docs/WORKFLOWS.md", doc, "Workflows 权限", "说明为何需手动粘贴一次");
 
 if (problems.length > 0) {

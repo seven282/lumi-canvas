@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, count, desc, eq, inArray, like, notInArray, or, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { clampCardH, clampCardW, clampCoord, clampData, clampDataJson, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
-import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, edgeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity } from "../shared";
+import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, edgeOut, nodeToOut, touchBoardStatement, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity, batchWithBoardCapacity, batchWithBoardCountCap, batchWithTemplateCap, templateBlobKeys, reclaimBlobs } from "../shared";
 import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, boardNameSchema, optionalBoardNameSchema } from "../validation";
 import { PROJECT_TEMPLATE_KEYS, projectTemplateSeeds } from "../project-templates";
@@ -64,18 +64,20 @@ export const libraryActions = {
       // At cap: refuse, never silently delete the oldest
       // template (review 139).
       await assertTemplateCapacity(ctx);
-      const [row] = await ctx
-        .db<typeof schema>()
-        .insert(schema.cardTemplates)
-        .values({
+      const db = ctx.db<typeof schema>();
+      // Fix 275: count guard + insert in one batch so concurrent
+      // saves cannot race past the 1000 template cap.
+      const batchResults = await batchWithTemplateCap(ctx, [
+        db.insert(schema.cardTemplates).values({
           name: (args.name || node.title || "未命名模板").slice(0, 60),
           kind: node.kind, title: clampTitle(node.title),
           w: clampCardW(node.w), h: clampCardH(node.h),
           color: node.color.slice(0, 20), data: clampDataJson(node.data),
           imageBlobKey: node.imageBlobKey,
           thumbBlobKey: node.thumbBlobKey,
-        })
-        .returning();
+        }).returning() as BatchItem<"sqlite">,
+      ]);
+      const row = (batchResults as { id: number; name: string }[][])[0]?.[0];
       if (!row) throw new Error("存为模板失败，请再试一次。");
       await logActivity(ctx, node.boardId, "存为模板", `「${row.name}」`);
       ctx.invalidateQueries();
@@ -102,9 +104,9 @@ export const libraryActions = {
         .select({ z: schema.nodes.z })
         .from(schema.nodes)
         .where(eq(schema.nodes.boardId, args.boardId));
-      const [row] = await db
-        .insert(schema.nodes)
-        .values({
+      const [insertedRows] = await batchWithBoardCapacity(
+        ctx, args.boardId, 1, 0, [
+        db.insert(schema.nodes).values({
           boardId: args.boardId,
           kind: tpl.kind, title: clampTitle(tpl.title),
           x: Math.round(args.x), y: Math.round(args.y),
@@ -117,10 +119,12 @@ export const libraryActions = {
           data: clampDataJson(stripCardLockJson(tpl.data)),
           imageBlobKey: tpl.imageBlobKey,
           thumbBlobKey: tpl.thumbBlobKey,
-        })
-        .returning();
+        }).returning() as BatchItem<"sqlite">,
+        // Rev bump in the same batch (fix 267).
+        touchBoardStatement(ctx, args.boardId) as BatchItem<"sqlite">,
+      ]);
+      const row = (insertedRows as (typeof schema.nodes.$inferSelect)[])?.[0];
       if (!row) throw new Error("使用模板失败，请再试一次。");
-      await touchBoard(ctx, args.boardId);
       await logActivity(ctx, args.boardId, "使用模板", `「${tpl.name}」放上画布`);
       ctx.invalidateQueries();
       return { node: await nodeToOut(ctx, row) };
@@ -137,6 +141,8 @@ export const libraryActions = {
         .where(eq(schema.cardTemplates.id, args.id))
         .returning({ id: schema.cardTemplates.id });
       const deleted = gone.length > 0;
+      // Fix 266: reclaim image/thumb/aux blobs nothing else uses.
+      if (deleted && tpl) await reclaimBlobs(ctx, templateBlobKeys(tpl), "deleteTemplate");
       if (deleted) await logActivity(ctx, null, "删除模板", `「${tpl?.name || "模板"}」`);
       ctx.invalidateQueries();
       return { ok: true, deleted };
@@ -179,8 +185,7 @@ export const libraryActions = {
           }));
         }
       }
-      const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
+      await batchWithBoardCountCap(ctx, statements);
       await logActivity(ctx, boardId, "模板新建项目", `${idByKey.size} 张预置卡`);
       ctx.invalidateQueries();
       return { id: boardId, nodeCount: idByKey.size };
@@ -364,9 +369,9 @@ export const libraryActions = {
       ]) {
         delete data[key];
       }
-      const [row] = await db
-        .insert(schema.nodes)
-        .values({
+      const [insertedRows] = await batchWithBoardCapacity(
+        ctx, args.boardId, 1, 0, [
+        db.insert(schema.nodes).values({
           boardId: args.boardId,
           kind: src.kind, title: clampTitle(src.title),
           x: Math.round(args.x), y: Math.round(args.y),
@@ -379,8 +384,12 @@ export const libraryActions = {
           data: JSON.stringify(clampData(data)),
           imageBlobKey: src.imageBlobKey,
           thumbBlobKey: src.thumbBlobKey,
-        })
-        .returning();
+        }).returning() as BatchItem<"sqlite">,
+        // Rev bump in the same batch (fix 267); the aux landing
+        // below carries its own same-batch touch.
+        touchBoardStatement(ctx, args.boardId) as BatchItem<"sqlite">,
+      ]);
+      const row = (insertedRows as (typeof schema.nodes.$inferSelect)[])?.[0];
       if (!row) throw new Error("放入画布失败，请再试一次。");
       let auxNodes: Awaited<ReturnType<typeof placeAuxCards>>["auxNodes"] = [];
       let auxEdges: Awaited<ReturnType<typeof placeAuxCards>>["edges"] = [];
@@ -402,7 +411,7 @@ export const libraryActions = {
           const placed = await placeAuxCards(ctx, {
             boardId: args.boardId, subjectId: row.id, subjectTitle: src.title,
             subjectData: data, x: args.x, y: args.y, subjectW: src.w,
-            zBase: row.z + 1, auxImages,
+            zBase: row.z + 1, auxImages, touchBoardId: args.boardId,
           });
           auxCount = placed.count;
           auxNodes = placed.auxNodes;
@@ -415,7 +424,6 @@ export const libraryActions = {
         }
         if (auxCount > 0) row.data = (await getNodeRow(ctx, row.id)).data;
       }
-      await touchBoard(ctx, args.boardId);
       await logActivity(ctx, args.boardId, "资产库放入", `「${src.title || "未命名"}」`);
       ctx.invalidateQueries();
       return { node: await nodeToOut(ctx, row), auxNodes, edges: auxEdges };

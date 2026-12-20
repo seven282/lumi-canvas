@@ -31,6 +31,6 @@ export const GLOSSARY_D = `
 逐字复用=reuse verbatim|长相=looks|标志物=signature item|别改写=do not rewrite|无需=no need|视线=gaze|朝哪=which way|没定=not set|猜=guess|构图=composition
 固定机位=fixed camera|明说=state explicitly|软硬=softness|决定=decides|电影感=cinematic feel|都排不了=cannot be scheduled|容易每镜换一张脸=may change face every shot|锁住=lock in|收束=closing|起点靠文字猜=start is guessed from text
 图生视频=image-to-video|文生图=text-to-image|文生视频=text-to-video|一句话=one sentence|一句话描述=one-line description|一段=a paragraph|第一=first|第二=second|第三=third|二=two
-四=four|五=five|六=six|百=hundred|千=thousand|我=I|你=you|他=he|我们=we|谁=who
+四=four|五=five|六=six|百=hundred|千=thousand|我=I|你=you|他=he|谁=who
 某=some|各=each
 `;

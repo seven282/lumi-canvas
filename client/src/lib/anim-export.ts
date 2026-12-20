@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type AnimSettings, animFramePlan, animPresetOf, animProgressAt, animTransform, createGifEncoder, exportDurationSec, extractWebpFramePayload, muxAnimatedWebp } from "./animation";
 import { createGifWorkerEncoder } from "./gif-worker";
-import { clamp, sanitizeFileBase } from "./primitives";
+import { sanitizeFileBase } from "./primitives";
 import { loadImageElement } from "./image-tools";
 import { type Kind } from "./types";
 
@@ -210,10 +210,44 @@ export function animFileName(title: string, settings: AnimSettings, ext: string)
   return `${sanitizeFileBase(title || "图片", "图片")}-${label}动画.${ext}`;
 }
 
-export function upscaleCanvas(img: HTMLImageElement, factor: number): HTMLCanvasElement {
-  // Cap lowered from 4096 (item 20): the unsharp convolution is a
-  // synchronous per-pixel pass, and 4096^2 froze/OOM'd old WebViews.
-  // Low-memory devices get a smaller ceiling still.
+/** Pure unsharp pass over rows [y0, y1) of an RGBA buffer
+ *  (fix 273). Self-contained on purpose: it is serialised into
+ *  the inline Blob worker below, so it must not close over
+ *  module scope. Writes into `out` (same size as `src`). */
+export function unsharpPixelsRows(
+  src: Uint8ClampedArray,
+  out: Uint8ClampedArray,
+  w: number,
+  h: number,
+  y0: number,
+  y1: number,
+): void {
+  const amount = 0.55;
+  for (let y = y0; y < y1; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const up = (Math.max(0, y - 1) * w + x) * 4;
+      const down = (Math.min(h - 1, y + 1) * w + x) * 4;
+      const left = (y * w + Math.max(0, x - 1)) * 4;
+      const right = (y * w + Math.min(w - 1, x + 1)) * 4;
+      for (let c = 0; c < 3; c++) {
+        const blur =
+          ((src[up + c] ?? 0) +
+            (src[down + c] ?? 0) +
+            (src[left + c] ?? 0) +
+            (src[right + c] ?? 0)) /
+          4;
+        const v = (src[i + c] ?? 0) + amount * ((src[i + c] ?? 0) - blur);
+        out[i + c] = Math.min(255, Math.max(0, Math.round(v)));
+      }
+      out[i + 3] = src[i + 3] ?? 255;
+    }
+  }
+}
+
+function upscaleSize(img: HTMLImageElement, factor: number) {
+  // Cap lowered from 4096 (item 20): low-memory devices get a
+  // smaller ceiling still.
   const deviceMemory =
     (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8;
   const cap = deviceMemory <= 4 ? 2048 : 3072;
@@ -221,46 +255,146 @@ export function upscaleCanvas(img: HTMLImageElement, factor: number): HTMLCanvas
     factor,
     cap / Math.max(img.naturalWidth, img.naturalHeight),
   );
-  const w = Math.max(1, Math.round(img.naturalWidth * scale));
-  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+  return {
+    w: Math.max(1, Math.round(img.naturalWidth * scale)),
+    h: Math.max(1, Math.round(img.naturalHeight * scale)),
+  };
+}
+
+function drawUpscaled(img: HTMLImageElement, factor: number) {
+  const { w, h } = upscaleSize(img, factor);
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return canvas;
+  if (!ctx) return { canvas, ctx: null, w, h };
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, 0, 0, w, h);
-  // Gentle unsharp convolution so the enlarged image keeps its edges.
+  return { canvas, ctx, w, h };
+}
+
+export function upscaleCanvas(img: HTMLImageElement, factor: number): HTMLCanvasElement {
+  const { canvas, ctx, w, h } = drawUpscaled(img, factor);
+  if (!ctx) return canvas;
+  // Gentle unsharp convolution so the enlarged image keeps its
+  // edges. Synchronous — prefer upscaleCanvasAsync (fix 273);
+  // this stays for callers that cannot await.
   try {
     const src = ctx.getImageData(0, 0, w, h);
     const out = ctx.createImageData(w, h);
-    const sp = src.data;
-    const op = out.data;
-    const amount = 0.55;
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const i = (y * w + x) * 4;
-        const up = (Math.max(0, y - 1) * w + x) * 4;
-        const down = (Math.min(h - 1, y + 1) * w + x) * 4;
-        const left = (y * w + Math.max(0, x - 1)) * 4;
-        const right = (y * w + Math.min(w - 1, x + 1)) * 4;
-        for (let c = 0; c < 3; c++) {
-          const blur =
-            ((sp[up + c] ?? 0) +
-              (sp[down + c] ?? 0) +
-              (sp[left + c] ?? 0) +
-              (sp[right + c] ?? 0)) /
-            4;
-          const v = (sp[i + c] ?? 0) + amount * ((sp[i + c] ?? 0) - blur);
-          op[i + c] = clamp(Math.round(v), 0, 255);
-        }
-        op[i + 3] = sp[i + 3] ?? 255;
-      }
-    }
+    unsharpPixelsRows(src.data, out.data, w, h, 0, h);
     ctx.putImageData(out, 0, 0);
   } catch {
     /* sharpening is best-effort */
   }
   return canvas;
+}
+
+let upscaleWorkerFailed = false;
+
+/** Async upscale (fix 273): the unsharp convolution (up to
+ *  3072^2 px) runs in an inline Blob worker — same pattern as
+ *  cutout-worker — so the main thread never freezes. Any
+ *  worker failure (CSP, old WebView) falls back to row-banded
+ *  main-thread passes that yield between bands, report
+ *  progress and honour cancellation. Result pixels are
+ *  identical to upscaleCanvas. */
+export async function upscaleCanvasAsync(
+  img: HTMLImageElement,
+  factor: number,
+  opts?: {
+    onProgress?: (pct: number) => void;
+    signal?: AbortSignal;
+  },
+): Promise<HTMLCanvasElement> {
+  const { canvas, ctx, w, h } = drawUpscaled(img, factor);
+  if (!ctx) return canvas;
+  let src: ImageData;
+  try {
+    src = ctx.getImageData(0, 0, w, h);
+  } catch {
+    return canvas; /* sharpening is best-effort */
+  }
+  const throwIfAborted = () => {
+    if (opts?.signal?.aborted) throw new Error("已取消超清");
+  };
+  throwIfAborted();
+  const finish = (pixels: Uint8ClampedArray) => {
+    const out = ctx.createImageData(w, h);
+    out.data.set(pixels);
+    ctx.putImageData(out, 0, 0);
+    opts?.onProgress?.(100);
+    return canvas;
+  };
+  if (!upscaleWorkerFailed && typeof Worker !== "undefined") {
+    let worker: Worker | null = null;
+    let url = "";
+    try {
+      const source = [
+        `const unsharpPixelsRows = ${unsharpPixelsRows.toString()};`,
+        "onmessage = (e) => {",
+        "  const m = e.data;",
+        "  try {",
+        "    const src = new Uint8ClampedArray(m.pixels);",
+        "    const out = new Uint8ClampedArray(src.length);",
+        "    unsharpPixelsRows(src, out, m.w, m.h, 0, m.h);",
+        "    postMessage({ type: 'done', pixels: out.buffer }, [out.buffer]);",
+        "  } catch (err) {",
+        "    postMessage({ type: 'error', message: String(err) });",
+        "  }",
+        "};",
+      ].join("\n");
+      url = URL.createObjectURL(
+        new Blob([source], { type: "text/javascript" }),
+      );
+      worker = new Worker(url);
+      const copy = new Uint8ClampedArray(src.data);
+      const pixels = await new Promise<Uint8ClampedArray>((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("upscale worker timeout")),
+          60000,
+        );
+        const onAbort = () => {
+          clearTimeout(timer);
+          reject(new Error("已取消超清"));
+        };
+        opts?.signal?.addEventListener("abort", onAbort, { once: true });
+        worker!.onmessage = (e: MessageEvent) => {
+          clearTimeout(timer);
+          opts?.signal?.removeEventListener("abort", onAbort);
+          const m = e.data as { type?: string; message?: string; pixels: ArrayBuffer };
+          if (m.type === "error") reject(new Error(m.message ?? "upscale worker error"));
+          else resolve(new Uint8ClampedArray(m.pixels));
+        };
+        worker!.onerror = () => {
+          clearTimeout(timer);
+          opts?.signal?.removeEventListener("abort", onAbort);
+          reject(new Error("upscale worker error"));
+        };
+        worker!.postMessage({ pixels: copy.buffer, w, h }, [copy.buffer]);
+      });
+      throwIfAborted();
+      return finish(pixels);
+    } catch (err) {
+      if (opts?.signal?.aborted) throw err;
+      // One failure disables the worker for the session; the
+      // banded path below keeps the feature alive.
+      upscaleWorkerFailed = true;
+    } finally {
+      worker?.terminate();
+      if (url) URL.revokeObjectURL(url);
+    }
+  }
+  const out = new Uint8ClampedArray(src.data.length);
+  const band = 64;
+  for (let y = 0; y < h; y += band) {
+    throwIfAborted();
+    unsharpPixelsRows(src.data, out, w, h, y, Math.min(h, y + band));
+    opts?.onProgress?.(Math.round((Math.min(h, y + band) / h) * 100));
+    if (y + band < h) {
+      await new Promise((r) => window.setTimeout(r, 0));
+    }
+  }
+  return finish(out);
 }

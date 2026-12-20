@@ -37,7 +37,7 @@ export function GenerationHistory(props: {
   return (
     <>
         {props.generations.length > 0 && (
-          <div className="mt-3 border-t border-[var(--border)] pt-3">
+          <div className="mt-3 border-t border-border pt-3">
             <p className="field-label">
               生成历史 · {props.generations.length} 张
             </p>
@@ -61,7 +61,7 @@ export function GenerationHistory(props: {
                       className="h-12 w-12 object-cover"
                     />
                   ) : (
-                    <span className="flex h-12 w-12 items-center justify-center bg-[var(--surface-2)] text-[var(--dim)]">
+                    <span className="flex h-12 w-12 items-center justify-center bg-surface-2 text-dim">
                       <ImageIcon size={17} />
                     </span>
                   )}
@@ -72,7 +72,7 @@ export function GenerationHistory(props: {
                   onClick={() => props.onToggleCompare((prev) =>
                     prev.includes(g.id) ? prev.filter((x) => x !== g.id) : [...prev.slice(-1), g.id],
                   )}
-                  active={props.compareGenIds.includes(g.id)} tone="selection" size="xs" className="px-2 py-0.5 font-semibold text-caption text-[var(--dim)]"
+                  active={props.compareGenIds.includes(g.id)} tone="selection" size="xs" className="px-2 py-0.5 font-semibold text-caption text-dim"
                 >
                   对比
                 </ToggleChip>
@@ -80,8 +80,8 @@ export function GenerationHistory(props: {
               ))}
             </ScrollRow>
             {props.compareGenIds.length === 2 && (
-              <div aria-label="两张生成图并排对比" className="mt-2 rounded-card bg-[var(--surface-2)] p-2">
-                <p className="pb-1.5 text-xs font-medium text-[var(--dim)]">并排对比选优</p>
+              <div aria-label="两张生成图并排对比" className="mt-2 rounded-card bg-surface-2 p-2">
+                <p className="pb-1.5 text-xs font-medium text-dim">并排对比选优</p>
                 <div className="grid grid-cols-2 gap-2">
                   {props.compareGenIds.map((gid) => {
                     const g = props.generations.find((x) => x.id === gid);
@@ -89,9 +89,9 @@ export function GenerationHistory(props: {
                     return (
                       <figure key={gid} className="min-w-0">
                         {g.imageUrl
-                          ? <img src={g.imageUrl} alt={`对比生成图 ${g.instruction || g.id}`} className="h-36 w-full rounded-xl bg-[var(--surface)] object-contain" loading="lazy" decoding="async" />
-                          : <div className="flex h-36 items-center justify-center rounded-xl bg-[var(--surface)] text-xs text-[var(--dim)]">图片已失效</div>}
-                        <figcaption className="mt-1 truncate text-center text-caption text-[var(--dim)]" title={g.instruction || "生成图"} data-i18n-ignore={g.instruction ? true : undefined}>
+                          ? <img src={g.imageUrl} alt={`对比生成图 ${g.instruction || g.id}`} className="h-36 w-full rounded-xl bg-surface object-contain" loading="lazy" decoding="async" />
+                          : <div className="flex h-36 items-center justify-center rounded-xl bg-surface text-xs text-dim">图片已失效</div>}
+                        <figcaption className="mt-1 truncate text-center text-caption text-dim" title={g.instruction || "生成图"} data-i18n-ignore={g.instruction ? true : undefined}>
                           {g.instruction || "生成图"} · {new Date(g.createdAt).toLocaleDateString(localeTag())}
                         </figcaption>
                         <div className="mt-1 flex gap-1">
@@ -124,13 +124,13 @@ export function GenerationHistory(props: {
                       <img
                         src={props.node.thumbUrl ?? props.node.imageUrl}
                         alt="当前卡片图"
-                        className="h-24 w-full rounded-xl bg-[var(--surface-2)] object-contain" loading="lazy" decoding="async" />
+                        className="h-24 w-full rounded-xl bg-surface-2 object-contain" loading="lazy" decoding="async" />
                     ) : (
-                      <div className="flex h-24 items-center justify-center rounded-xl bg-[var(--surface-2)] text-xs text-[var(--dim)]">
+                      <div className="flex h-24 items-center justify-center rounded-xl bg-surface-2 text-xs text-dim">
                         本卡暂无图
                       </div>
                     )}
-                    <figcaption className="mt-1 text-center text-caption text-[var(--dim)]">
+                    <figcaption className="mt-1 text-center text-caption text-dim">
                       本卡当前图
                     </figcaption>
                   </figure>
@@ -139,13 +139,13 @@ export function GenerationHistory(props: {
                       <img
                         src={selectedGen.imageUrl}
                         alt="选中的生成图"
-                        className="h-24 w-full rounded-xl bg-[var(--surface-2)] object-contain" loading="lazy" decoding="async" />
+                        className="h-24 w-full rounded-xl bg-surface-2 object-contain" loading="lazy" decoding="async" />
                     ) : (
-                      <div className="flex h-24 items-center justify-center rounded-xl bg-[var(--surface-2)] text-xs text-[var(--dim)]">
+                      <div className="flex h-24 items-center justify-center rounded-xl bg-surface-2 text-xs text-dim">
                         图片已失效
                       </div>
                     )}
-                    <figcaption className="mt-1 truncate text-center text-caption text-[var(--dim)]" title={selectedGen.instruction || "生成图"} data-i18n-ignore={selectedGen.instruction ? true : undefined}>
+                    <figcaption className="mt-1 truncate text-center text-caption text-dim" title={selectedGen.instruction || "生成图"} data-i18n-ignore={selectedGen.instruction ? true : undefined}>
                       {selectedGen.instruction || "生成图"} ·{" "}
                       {new Date(selectedGen.createdAt).toLocaleDateString(
                         localeTag(),
@@ -202,7 +202,7 @@ export function GenerationHistory(props: {
                       设为本卡图
                     </Button>
                   )}
-                  <Button variant="ghost" size="sm" className="text-[var(--danger)]"
+                  <Button variant="ghost" size="sm" className="text-danger"
                     aria-label="删除这条生成记录"
                     disabled={props.deletePending}
                     onClick={() => props.onDelete(selectedGen.id)}

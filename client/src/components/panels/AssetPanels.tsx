@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { buildSearchIndex, orderSearchHits, searchHitCountLabel, searchIndexQuery } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
-import { groupShownByFrame, isFavorite, tagsOf } from "../../lib/node-utils";
+import { frameMembers, groupShownByFrame, isFavorite, tagsOf } from "../../lib/node-utils";
 import { CARD_COLORS } from "../../lib/tokens";
 import { COLOR_MARKS } from "../../lib/batch-edit";
 import { assetUsageCounts, similarNodes, smartGroupsOf, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
@@ -20,7 +20,6 @@ import { smartAlbums, type SmartAlbum } from "../../lib/smart-album";
 import { cardStatusOf } from "../../lib/card-status";
 import { ChevronDown, ChevronUp, Download, FolderHeart, Layers, Search, SlidersHorizontal, Sparkles, Star, X } from "lucide-react";
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from "react";
-
 /** Card-search navigation state, owned by the canvas so it
  *  outlives the asset panel (see the floating capsule). */
 export interface CardSearchNav {
@@ -30,7 +29,6 @@ export interface CardSearchNav {
   hitIds: number[];
   currentId: number | null;
 }
-
 export function AssetList(props: {
   leaving: boolean;
   tab: "list" | "library" | "subjects";
@@ -65,7 +63,8 @@ export function AssetList(props: {
   const [cleanupFilter, setCleanupFilter] = useState<CleanupSuggestion | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(null);
   const [sortMode, setSortMode] = useState<AssetSortMode>("default");
-  const usageCounts = assetUsageCounts(props.nodes, props.edges);
+  // Fix 284: O(N) derivations memoised on nodes + filter inputs.
+  const usageCounts = useMemo(() => assetUsageCounts(props.nodes, props.edges), [props.nodes, props.edges]);
   // Big boards: render in slices so opening the list stays instant.
   const [visibleLimit, setVisibleLimit] = useState(150);
   const order: Kind[] = [
@@ -85,14 +84,19 @@ export function AssetList(props: {
     "comment",
     "note",
   ];
-  const allTags = [
-    ...new Set(props.nodes.flatMap((n) => tagsOf(n))),
-  ].sort((a, b) => a.localeCompare(b, "zh-CN"));
-  const favCount = props.nodes.filter((n) => isFavorite(n)).length;
+  const allTags = useMemo(() => [...new Set(props.nodes.flatMap((n) => tagsOf(n)))].sort((a, b) => a.localeCompare(b, "zh-CN")), [props.nodes]);
+  const favCount = useMemo(() => props.nodes.filter((n) => isFavorite(n)).length, [props.nodes]);
   // Derived tags (not saved on cards): filter chips + search merge.
-  const smartTags = smartTagCounts(props.nodes, allTags);
+  const smartTags = useMemo(() => smartTagCounts(props.nodes, allTags), [props.nodes, allTags]);
   const similarFor = props.nodes.find((n) => n.id === similarForId) ?? null;
-  const similar = similarFor ? similarNodes(similarFor, props.nodes) : [];
+  const similar = useMemo(() => (similarFor ? similarNodes(similarFor, props.nodes) : []), [similarFor, props.nodes]);
+  const kindsPresent = useMemo(() => new Set(props.nodes.map((n) => n.kind)), [props.nodes]);
+  const colorsPresent = useMemo(() => new Set(props.nodes.map((n) => n.color)), [props.nodes]);
+  const collections = useMemo(() => collectionCounts(props.nodes), [props.nodes]);
+  const tagEntries = useMemo(() => tagCloud(props.nodes, (n) => tagsOf(n as CanvasNode)), [props.nodes]);
+  const cleanup = useMemo(() => cleanupSuggestions(props.nodes, props.edges, (n) => tagsOf(n as CanvasNode)), [props.nodes, props.edges]);
+  const albums = useMemo(() => (albumView ? smartAlbums(props.nodes, Date.now()) : []), [albumView, props.nodes]);
+  const nodeById = useMemo(() => new Map(props.nodes.map((n) => [n.id, n])), [props.nodes]);
   const assetSearchIndex = useMemo(
     () =>
       buildSearchIndex(
@@ -108,14 +112,8 @@ export function AssetList(props: {
       ),
     [props.nodes],
   );
-  const matchedIds = query.trim()
-    ? new Set(
-        searchIndexQuery(assetSearchIndex, query, props.nodes.length).map(
-          (hit) => hit.id,
-        ),
-      )
-    : null;
-  const filtered = props.nodes.filter((n) => {
+  const matchedIds = useMemo(() => query.trim() ? new Set(searchIndexQuery(assetSearchIndex, query, props.nodes.length).map((hit) => hit.id)) : null, [assetSearchIndex, query, props.nodes.length]);
+  const filtered = useMemo(() => props.nodes.filter((n) => {
     if (kindFilter !== "all" && n.kind !== kindFilter) return false;
     if (tagFilter && !tagsOf(n).includes(tagFilter) && !smartTagsOf(n).includes(tagFilter)) return false;
     if (favOnly && !isFavorite(n)) return false;
@@ -125,14 +123,14 @@ export function AssetList(props: {
     if (statusFilter && (cardStatusOf(n.data)?.key ?? "none") !== statusFilter) return false;
     if (albumFilter && !albumFilter.nodeIds.includes(n.id)) return false;
     return matchedIds == null || matchedIds.has(n.id);
-  });
+  }), [props.nodes, kindFilter, tagFilter, favOnly, collectionFilter, colorFilter, cleanupFilter, statusFilter, albumFilter, matchedIds]);
 
   // Search-result navigation: while searching, the visible hits
   // (search + active filters) form the walk list, in canvas reading
   // order. Report it up so prev/next works from the panel and from
   // the floating capsule after the panel closes; the current hit
   // survives list changes as long as it is still a hit.
-  const searchHits = query.trim() ? orderSearchHits(filtered) : [];
+  const searchHits = useMemo(() => (query.trim() ? orderSearchHits(filtered) : []), [query, filtered]);
   const searchHitIds = searchHits.map((n) => n.id);
   const searchHitKey = searchHitIds.join(",");
   const prevQueryRef = useRef("");
@@ -174,8 +172,9 @@ export function AssetList(props: {
 
   // Jimeng grouping: cards inside a frame list under that frame's
   // title (indented, thumbnail + name); the rest group by kind.
-  const shown = sortAssets(filtered, sortMode, usageCounts).slice(0, visibleLimit);
-  const frames = shown.filter((n) => n.kind === "frame");
+  const shown = useMemo(() => sortAssets(filtered, sortMode, usageCounts).slice(0, visibleLimit), [filtered, sortMode, usageCounts, visibleLimit]);
+  const frames = useMemo(() => shown.filter((n) => n.kind === "frame"), [shown]);
+  const smartGroups = useMemo(() => (smartGroup ? smartGroupsOf(shown) : []), [smartGroup, shown]);
   // Review 156: one frameMembersById sweep (memoised on the node
   // list + shown ids) instead of rescanning every node per frame
   // for groupedIds and again per frame while rendering.
@@ -199,12 +198,12 @@ export function AssetList(props: {
       index={i}
       indent={indent}
       query={query}
-      currentHitId={currentHitId}
-      similarForId={similarForId}
+      isCurrentHit={n.id === currentHitId}
+      isSimilar={n.id === similarForId}
       onToggleSimilar={(id) => setSimilarForId((cur) => (cur === id ? null : id))}
       sortMode={sortMode}
       usageCount={usageCounts.get(n.id) ?? 0}
-      nodes={props.nodes}
+      frameMemberCount={n.kind === "frame" ? frameMembers(n, props.nodes).length : 0}
       onFocus={props.onFocus}
       onPreview={props.onPreview}
       onToggleHidden={props.onToggleHidden}
@@ -215,7 +214,7 @@ export function AssetList(props: {
   return (
     <aside
       aria-label="资产管理：画布资产"
-      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-85`}
+      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-85`}
     >
       <AssetsHeader
         tab={props.tab}
@@ -227,7 +226,7 @@ export function AssetList(props: {
         <div className="relative min-w-0 flex-1">
           <Search
             size={15}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--dim)]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim"
           />
           <Input
             aria-label="搜索卡片"
@@ -255,7 +254,7 @@ export function AssetList(props: {
         >
           <SlidersHorizontal size={16} />
           {(kindFilter !== "all" || tagFilter != null || favOnly || collectionFilter != null) && (
-            <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+            <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
           )}
         </IconButton>
       </div>
@@ -266,14 +265,14 @@ export function AssetList(props: {
           className="flex items-center gap-1 px-3 pt-1.5"
         >
           {searchHits.length === 0 ? (
-            <p role="status" className="min-w-0 flex-1 text-xs leading-relaxed text-[var(--dim)]">
+            <p role="status" className="min-w-0 flex-1 text-xs leading-relaxed text-dim">
               没有命中「{query.trim()}」的卡片，换个关键词，或清掉筛选再试
             </p>
           ) : (
             <p
               role="status"
               aria-label={`第 ${currentHitIndex + 1} 个命中，共 ${searchHits.length} 个`}
-              className="min-w-0 flex-1 text-xs text-[var(--dim)]"
+              className="min-w-0 flex-1 text-xs text-dim"
             >
               命中{" "}
               <span className="font-medium tabular-nums text-[var(--text)]">
@@ -313,7 +312,7 @@ export function AssetList(props: {
           全部
         </ToggleChip>
         {order
-          .filter((kind) => props.nodes.some((n) => n.kind === kind))
+          .filter((kind) => kindsPresent.has(kind))
           .map((kind) => (
             <ToggleChip
               key={kind}
@@ -322,7 +321,7 @@ export function AssetList(props: {
               onClick={() =>
                 setKindFilter((cur) => (cur === kind ? "all" : kind))
               }
-              active={kindFilter === kind} size="xs" className="px-2.5 py-1 text-xs text-[var(--dim)]"
+              active={kindFilter === kind} size="xs" className="px-2.5 py-1 text-xs text-dim"
             >
               {KIND_META[kind].label}
             </ToggleChip>
@@ -336,7 +335,7 @@ export function AssetList(props: {
           <Star size={11} fill={favOnly ? "currentColor" : "none"} /> 收藏
           {favCount > 0 ? ` ${favCount}` : ""}
         </ToggleChip>
-        {COLOR_MARKS.filter((mark) => props.nodes.some((n) => n.color === mark.key)).map((mark) => (
+        {COLOR_MARKS.filter((mark) => colorsPresent.has(mark.key)).map((mark) => (
           <ToggleChip
             key={`color-${mark.key}`}
             aria-label={`只看${mark.label}色标记的卡`}
@@ -348,7 +347,7 @@ export function AssetList(props: {
             {mark.label}
           </ToggleChip>
         ))}
-        {collectionCounts(props.nodes).map(({ name, count }) => (
+        {collections.map(({ name, count }) => (
           <ToggleChip
             key={`collection-${name}`}
             aria-label={`只看收藏夹「${name}」`}
@@ -356,12 +355,12 @@ export function AssetList(props: {
             onClick={() =>
               setCollectionFilter((cur) => (cur === name ? null : name))
             }
-            active={collectionFilter === name} size="xs" className="gap-1 px-2.5 py-1 text-xs text-[var(--dim)]"
+            active={collectionFilter === name} size="xs" className="gap-1 px-2.5 py-1 text-xs text-dim"
           >
             <FolderHeart size={11} /> {name} {count}
           </ToggleChip>
         ))}
-        <Button variant="ghost" size="sm" className="gap-1 text-[var(--accent)]"
+        <Button variant="ghost" size="sm" className="gap-1 text-accent"
           aria-label={`批量导出当前列表 ${filtered.length} 张卡为 Markdown`}
           disabled={filtered.length === 0}
           onClick={() => {
@@ -380,10 +379,10 @@ export function AssetList(props: {
           <Download size={11} /> 批量导出当前列表 {filtered.length} 张
         </Button>
         {exportMsg && (
-          <span role="status" className="w-full text-xs text-[var(--dim)]">{exportMsg}</span>
+          <span role="status" className="w-full text-xs text-dim">{exportMsg}</span>
         )}
         <TagCloud
-          entries={tagCloud(props.nodes, (n) => tagsOf(n as CanvasNode))}
+          entries={tagEntries}
           activeTag={tagFilter}
           onToggleTag={(tag) => setTagFilter((cur) => (cur === tag ? null : tag))}
         />
@@ -396,7 +395,7 @@ export function AssetList(props: {
           onFocus={props.onFocus}
         />
         <CleanupSuggestions
-          suggestions={cleanupSuggestions(props.nodes, props.edges, (n) => tagsOf(n as CanvasNode))}
+          suggestions={cleanup}
           activeKey={cleanupFilter?.key ?? null}
           onPick={setCleanupFilter}
         />
@@ -436,19 +435,19 @@ export function AssetList(props: {
       </div>
       )}
       {similarFor && (
-        <div aria-label={`与「${similarFor.title || "未命名"}」相似的卡`} className="mx-3 mt-2 rounded-card bg-[var(--surface-2)] px-3 py-2">
+        <div aria-label={`与「${similarFor.title || "未命名"}」相似的卡`} className="mx-3 mt-2 rounded-card bg-surface-2 px-3 py-2">
           <div className="flex items-center gap-1.5">
-            <Sparkles size={13} className="shrink-0 text-[var(--accent)]" />
+            <Sparkles size={13} className="shrink-0 text-accent" />
             <p className="min-w-0 flex-1 truncate text-xs font-semibold" title={`与「${similarFor.title || "未命名"}」相似`}>
               与「{similarFor.title || "未命名"}」相似
             </p>
             <IconButton  aria-label="关闭相似推荐" onClick={() => setSimilarForId(null)}
-              variant="row" size={24} className="shrink-0 justify-center hover:bg-[var(--surface)]">
+              variant="row" size={24} className="shrink-0 justify-center hover:bg-surface">
               <X size={13} />
             </IconButton>
           </div>
           {similar.length === 0 ? (
-            <p className="pt-1 text-xs text-[var(--dim)]">还没找到相似的卡，给卡片补标题或标签后推荐会更准。</p>
+            <p className="pt-1 text-xs text-dim">还没找到相似的卡，给卡片补标题或标签后推荐会更准。</p>
           ) : (
             <div className="flex flex-wrap gap-1.5 pt-1.5">
               {similar.map(({ node, reasons }) => (
@@ -472,7 +471,7 @@ export function AssetList(props: {
           <IconButton
             aria-label="退出相册筛选，看全部资产"
             onClick={() => setAlbumFilter(null)}
-            variant="row" size={24} className="shrink-0 justify-center hover:bg-[var(--surface)]"
+            variant="row" size={24} className="shrink-0 justify-center hover:bg-surface"
           >
             <X size={13} />
           </IconButton>
@@ -481,8 +480,8 @@ export function AssetList(props: {
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
         {albumView ? (
           <SmartAlbumGrid
-            albums={smartAlbums(props.nodes, Date.now())}
-            nodeById={new Map(props.nodes.map((n) => [n.id, n]))}
+            albums={albums}
+            nodeById={nodeById}
             onPick={(album) => {
               setAlbumFilter(album);
               setAlbumView(false);
@@ -520,9 +519,9 @@ export function AssetList(props: {
         {sortMode !== "default"
           ? shown.map((n, i) => renderRow(n, i))
           : smartGroup
-          ? smartGroupsOf(shown).map((group) => (
+          ? smartGroups.map((group) => (
               <div key={group.label} className="mb-1">
-                <p className="px-2 pb-0.5 pt-1.5 text-caption font-medium text-[var(--dim)]">
+                <p className="px-2 pb-0.5 pt-1.5 text-caption font-medium text-dim">
                   {group.label} · {group.nodes.length}
                 </p>
                 {group.nodes.map((n, i) => renderRow(n, i))}
@@ -542,7 +541,7 @@ export function AssetList(props: {
             if (group.length === 0) return null;
             return (
               <div key={kind} className="mb-1">
-                <p className="px-2 pb-0.5 pt-1.5 text-caption font-medium text-[var(--dim)]">
+                <p className="px-2 pb-0.5 pt-1.5 text-caption font-medium text-dim">
                   {KIND_META[kind].label} · {group.length}
                 </p>
                 {group.map((n, i) => renderRow(n, i))}
@@ -554,7 +553,7 @@ export function AssetList(props: {
         )}
       </div>
       {!albumView && filtered.length > visibleLimit && (
-        <Button variant="ghost" size="sm" className="mx-3 mb-3 text-[var(--dim)] hover:text-[var(--text)]"
+        <Button variant="ghost" size="sm" className="mx-3 mb-3 text-dim hover:text-[var(--text)]"
           aria-label="显示更多卡片"
           onClick={() => setVisibleLimit((v) => v + 150)}
         >

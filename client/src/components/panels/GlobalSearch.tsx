@@ -274,7 +274,7 @@ export function GlobalSearch(props: {
       <DialogPanel label="全局搜索" size="xl" column flush maxHeight="76%">
         <DialogHeader flush onClose={props.onClose} closeLabel="关闭全局搜索">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-          <Search size={17} className="shrink-0 text-[var(--accent)]" />
+          <Search size={17} className="shrink-0 text-accent" />
           <Input variant="bare" ref={inputRef} aria-label="全局搜索与命令面板：卡片、标签、项目、命令" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
               // IME composition: Enter/arrows belong to the candidate
               // window, not to search navigation (v1.5.5).
@@ -289,7 +289,7 @@ export function GlobalSearch(props: {
                 e.preventDefault();
                 runItem(flat[active]);
               }
-            }} placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…" className="min-w-0 flex-1 bg-transparent text-body shadow-none outline-none placeholder:text-[var(--dim)]" />
+            }} placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…" className="min-w-0 flex-1 bg-transparent text-body shadow-none outline-none placeholder:text-dim" />
           </div>
         </DialogHeader>
         <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
@@ -314,14 +314,14 @@ export function GlobalSearch(props: {
             sections.map((sec) => (
               <div key={sec.label} className="mb-1">
                 <div className="flex items-center justify-between px-2.5 pb-1 pt-2">
-                  <p className="text-caption font-medium text-[var(--dim)]">
+                  <p className="text-caption font-medium text-dim">
                     {sec.label}
                   </p>
                   {sec.action && (
                     <TextButton
                       aria-label={`${sec.action.label}${sec.label}`}
                       onClick={sec.action.run}
-                      tone="dim" size="xs" className="min-h-0 hover:text-[var(--accent)]"
+                      tone="dim" size="xs" className="min-h-0 hover:text-accent"
                     >
                       {sec.action.label}
                     </TextButton>
@@ -370,13 +370,13 @@ export function GlobalSearch(props: {
                           <span className="block truncate text-sm font-medium" title={item.title} data-i18n-ignore>
                             {item.title}
                           </span>
-                          <span className="block truncate text-xs text-[var(--dim)]" title={item.subtitle}>
+                          <span className="block truncate text-xs text-dim" title={item.subtitle}>
                             {item.subtitle}
                           </span>
                         </span>
                       </RowButton>
                       {item.insertId != null && !props.readOnly && (
-                        <Button variant="ghost" size="sm" className="min-h-0 shrink-0 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                        <Button variant="ghost" size="sm" className="min-h-0 shrink-0 text-accent hover:bg-[var(--accent-soft)]"
                           aria-label={`把「${item.title}」放入当前画布`}
                           onClick={() => {
                             const id = item.insertId;
@@ -393,13 +393,13 @@ export function GlobalSearch(props: {
             ))
           )}
           {q && library.isPending && flat.length > 0 && (
-            <p className="flex items-center gap-2 px-3 py-2 text-xs text-[var(--dim)]">
+            <p className="flex items-center gap-2 px-3 py-2 text-xs text-dim">
               <Spinner size={13} />
               正在汇总其他项目资产…
             </p>
           )}
         </div>
-        <div className="hidden items-center gap-3 border-t border-[var(--border)] px-4 py-2 text-caption text-[var(--dim)] sm:flex">
+        <div className="hidden items-center gap-3 border-t border-border px-4 py-2 text-caption text-dim sm:flex">
           <span className="flex items-center gap-1">
             <Keyboard size={13} /> <span className="kbd">↑</span>
             <span className="kbd">↓</span> 选择

@@ -85,11 +85,11 @@ describe("全局隐藏滚动条", () => {
 
   test("主要滚动面全部接入渐隐：菜单/面板/资产/看板/横向条", () => {
     const sites: [string, string][] = [
-      ["client/src/components/chrome/TopBarMoreMenu.tsx", "menu-panel scroll-fade-y"],
-      ["client/src/components/chrome/TopBarExportMenu.tsx", "scroll-fade-y"],
-      ["client/src/components/chrome/ContextMenu.tsx", "scroll-fade-y"],
-      ["client/src/components/chrome/LeftRail.tsx", "scroll-fade-y"],
-      ["client/src/components/panels/BoardMenu.tsx", "scroll-fade-y"],
+      ["client/src/components/chrome/TopBarMoreMenu.tsx", "<MenuPanel"], // scroll fade via MenuPanel scroll prop
+      ["client/src/components/chrome/TopBarExportMenu.tsx", "<MenuPanel"], // scroll fade via MenuPanel scroll prop
+      ["client/src/components/chrome/ContextMenu.tsx", "<MenuPanel"], // scroll fade via MenuPanel scroll prop
+      ["client/src/components/chrome/LeftRail.tsx", "<MenuPanel"], // scroll fade via MenuPanel scroll prop
+      ["client/src/components/panels/BoardMenu.tsx", "<MenuPanel"], // scroll fade via MenuPanel scroll prop
       ["client/src/components/panels/Inspector.tsx", "scroll-fade-y"],
       ["client/src/components/panels/AssetPanels.tsx", "scroll-fade-y"],
       ["client/src/components/panels/LayersPanel.tsx", "scroll-fade-y"],
@@ -115,7 +115,9 @@ describe("全局隐藏滚动条", () => {
     const all = tsxFiles("client/src")
       .map((f) => read(f))
       .join("\n");
-    expect(all.match(/scroll-fade-y/g)?.length).toBeGreaterThanOrEqual(35);
+    // 33 since MenuPanel centralised menu scroll fades (one
+    // scroll-fade-y in ui/Menu serves every menu panel).
+    expect(all.match(/scroll-fade-y/g)?.length).toBeGreaterThanOrEqual(33);
     // 1 since v1.6.21: all nine horizontal strips share
     // ScrollRow's one fade instead of writing it per site.
     expect(all.match(/scroll-fade-x/g)?.length).toBe(1);

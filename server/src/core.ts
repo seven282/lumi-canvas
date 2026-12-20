@@ -199,15 +199,15 @@ export function parseDataStrict(raw: string): Record<string, string> | null {
  *  so the animation still plays), external assets lose their
  *  u/p reference (embedded data: assets keep working), and the
  *  counts are reported so upload can tell the user. Keyframe
- *  tangent `x` ARRAYS are not expressions and are untouched.
- *  Mirrored in client lib/lottie.ts — keep the two in sync. */
+ *  tangent `x` ARRAYS are untouched. Mirrored — keep in sync. */
 export function sanitizeLottie(value: unknown): {
   data: unknown; expressions: number; externalAssets: number;
 } {
-  let expressions = 0;
-  let externalAssets = 0;
+  let expressions = 0, externalAssets = 0, nodes = 0;
+  // Fix 264: past depth/node budget, drop subtree (never raw).
   const walk = (v: unknown, depth: number): unknown => {
-    if (depth > 64 || v == null || typeof v !== "object") return v;
+    if (v == null || typeof v !== "object") return v;
+    if (depth > 64 || ++nodes > 200_000) return null;
     if (Array.isArray(v)) return v.map((item) => walk(item, depth + 1));
     const out: Record<string, unknown> = {};
     for (const [k, val] of Object.entries(v as Record<string, unknown>)) {

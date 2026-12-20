@@ -31,7 +31,7 @@ export function FormatPicker(props: {
             {f.label}
           </ToggleChip>
         ))}
-        <span className="text-caption text-[var(--dim)]">
+        <span className="text-caption text-dim">
           {props.format === "png"
             ? "无损，保留透明"
             : props.format === "jpeg"
@@ -96,7 +96,7 @@ export function WatermarkFold(props: {
           value={props.opacity}
           onChange={props.onOpacity}
         />
-        <p className="text-xs leading-relaxed text-[var(--dim)]">
+        <p className="text-xs leading-relaxed text-dim">
           预览就在图上；下载时烧录进图，「存为新卡」不带水印。
         </p>
       </div>

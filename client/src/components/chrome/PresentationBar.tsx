@@ -48,17 +48,17 @@ export const PresentationBar = memo(function PresentationBar(props: {
           {props.title || "未命名"}
         </p>
         <div
-          className="mx-auto mt-1 h-1 max-w-55 overflow-hidden rounded-full bg-[var(--surface-2)]"
+          className="mx-auto mt-1 h-1 max-w-55 overflow-hidden rounded-full bg-surface-2"
           aria-hidden="true"
         >
           <div
-            className="h-full rounded-full bg-[var(--accent)] trans-width dur-panel"
+            className="h-full rounded-full bg-accent trans-width dur-panel"
             style={{
               width: `${presentationProgress(props.index, props.total) * 100}%`,
             }}
           />
         </div>
-        <p className="pt-0.5 text-center text-caption tabular-nums text-[var(--dim)]">
+        <p className="pt-0.5 text-center text-caption tabular-nums text-dim">
           {presentationLabel(props.index, props.total)} · 方向键翻页 · Esc 退出
         </p>
       </div>

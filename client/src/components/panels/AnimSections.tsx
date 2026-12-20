@@ -198,7 +198,7 @@ export function ImageAnimSection(props: {
   return (
     <div>
       <div
-        className={`relative aspect-[4/3] overflow-hidden rounded-card border border-[var(--border)]${s.bg === "transparent" ? " checkerboard" : ""}`}
+        className={`relative aspect-[4/3] overflow-hidden rounded-card border border-border${s.bg === "transparent" ? " checkerboard" : ""}`}
         style={
           s.bg === "transparent"
             ? undefined
@@ -245,8 +245,8 @@ export function ImageAnimSection(props: {
           <RotateCcw size={15} />
         </IconButton>
         <div className="relative min-w-0 flex-1">
-          <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
-            <div ref={fillRef} className="h-full w-0 rounded-full bg-[var(--accent)]" />
+          <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-surface-2">
+            <div ref={fillRef} className="h-full w-0 rounded-full bg-accent" />
           </div>
           <Slider ref={sliderRef} label="动画预览进度" min={0} max={1000} step={1} defaultValue={0} disabled={s.preset === "none"} onChange={(v) => {
               const period = Math.max(0.1, exportDurationSec(settingsRef.current, "gif"));
@@ -255,7 +255,7 @@ export function ImageAnimSection(props: {
               apply(elapsedRef.current);
             }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
         </div>
-        <span ref={timeRef} className="shrink-0 text-caption tabular-nums text-[var(--dim)]">
+        <span ref={timeRef} className="shrink-0 text-caption tabular-nums text-dim">
           0.0 / {exportDurationSec(s, "gif").toFixed(1)}秒
         </span>
       </div>
@@ -287,16 +287,16 @@ export function ImageAnimSection(props: {
       ))}
 
       <div className="mt-3 flex items-center gap-2">
-        <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">时长</span>
+        <span className="w-10 shrink-0 text-xs font-medium text-dim">时长</span>
         <Slider label="动画单次时长（秒）" min={0.4} max={6} step={0.1} value={s.durationSec} onChange={(v) => patch({ ...s, durationSec: v })} />
-        <span className="w-16 shrink-0 text-right text-xs tabular-nums text-[var(--dim)]">
+        <span className="w-16 shrink-0 text-right text-xs tabular-nums text-dim">
           {s.durationSec.toFixed(1)}秒/次
         </span>
       </div>
       <div className="mt-2 flex items-center gap-2">
-        <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">幅度</span>
+        <span className="w-10 shrink-0 text-xs font-medium text-dim">幅度</span>
         <Slider label="动画幅度" min={0} max={100} step={1} value={Math.round(s.intensity * 100)} onChange={(v) => patch({ ...s, intensity: v / 100 })} />
-        <span className="w-16 shrink-0 text-right text-xs tabular-nums text-[var(--dim)]">
+        <span className="w-16 shrink-0 text-right text-xs tabular-nums text-dim">
           {Math.round(s.intensity * 100)}%
         </span>
       </div>
@@ -343,7 +343,7 @@ export function ImageAnimSection(props: {
       />
 
       {shotDur > 0 && s.preset !== "none" && (
-        <p className="mt-2.5 text-xs leading-relaxed text-[var(--dim)]">
+        <p className="mt-2.5 text-xs leading-relaxed text-dim">
           这一镜 {shotDur} 秒，动画单次 {cycleSec(s).toFixed(1)} 秒，时间线预览里和字幕、音频同轨对齐播放。
         </p>
       )}
@@ -399,7 +399,7 @@ export function ImageAnimSection(props: {
         <Wand2 size={15} /> 一键动态表情包
         <span className="text-xs font-normal opacity-80">弹跳 · 透明 · 360 GIF</span>
       </Button>
-      <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
+      <p className="mt-2 text-xs leading-relaxed text-dim">
         {s.loop === "once"
           ? "单次模式：GIF / WebP / MP4 / Lottie 都只播一遍。"
           : "GIF / WebP / Lottie 无限循环，MP4 录两遍（本机不支持 MP4 时自动存 WebM）。"}

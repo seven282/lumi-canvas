@@ -9,7 +9,7 @@ import { LayerSwatches } from "./LayersPanel";
 import { Bold, Trash2 } from "lucide-react";
 import type { useImageEditor } from "../../hooks/useImageEditor";
 
-import { Button, ColorInput, Slider, Textarea, IconButton, SwatchButton, ToggleChip } from "../ui";
+import { Button, SwatchColorInput, Slider, Textarea, IconButton, SwatchButton, ToggleChip } from "../ui";
 export function ImageTextPanel(props: {
   ed: ReturnType<typeof useImageEditor>;
   showNotice: (t: string) => void;
@@ -65,7 +65,7 @@ export function ImageTextPanel(props: {
                     setShapeLayers((prev) => prev.filter((l) => l.id !== selectedShapeId));
                     setSelectedShapeId(null);
                   }}
-                  variant="danger" className="shrink-0 justify-center text-[var(--danger)]"
+                  variant="danger" className="shrink-0 justify-center text-danger"
                 >
                   <Trash2 size={15} />
                 </IconButton>
@@ -73,8 +73,8 @@ export function ImageTextPanel(props: {
             </div>
           )}
           {!selectedLayer ? (
-            <p className="text-xs text-[var(--dim)]">
-              点图片任意位置加字，拖动文字或图形移动位置。保存后是独立图层，不烧进原图，导出时自动合并。
+            <p className="text-xs text-dim">
+              点图片加字，拖动移位；导出时自动合并。
             </p>
           ) : (
             <>
@@ -90,7 +90,7 @@ export function ImageTextPanel(props: {
                     );
                     setSelectedLayerId(null);
                   }}
-                  variant="danger" className="shrink-0 justify-center text-[var(--danger)]"
+                  variant="danger" className="shrink-0 justify-center text-danger"
                 >
                   <Trash2 size={17} />
                 </IconButton>
@@ -107,7 +107,7 @@ export function ImageTextPanel(props: {
                     {preset.label}
                   </Button>
                 ))}
-                <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-[var(--border)]" />
+                <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
                 <IconButton
                   aria-label={selectedLayer.bold ? "取消加粗" : "加粗"}
                   aria-pressed={selectedLayer.bold}
@@ -134,7 +134,7 @@ export function ImageTextPanel(props: {
                 </ToggleChip>
               </div>
               <div className="mt-2.5 flex items-center gap-2">
-                <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">
+                <span className="w-10 shrink-0 text-xs font-medium text-dim">
                   大小
                 </span>
                 <Slider label="文字大小" min={0.02} max={0.18} step={0.002} value={selectedLayer.size} onChange={(v) =>
@@ -152,11 +152,11 @@ export function ImageTextPanel(props: {
                 ))}
               </div>
               <div className="mt-2.5 flex items-center gap-2">
-                <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">弯曲</span>
+                <span className="w-10 shrink-0 text-xs font-medium text-dim">弯曲</span>
                 <Slider label="文字弯曲程度" min={-100} max={100} step={5} value={selectedLayer.curve ?? 0} onChange={(v) => patchLayer(selectedLayer.id, { curve: v })} />
               </div>
               <div className="mt-2.5 flex items-center gap-1.5">
-                <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">
+                <span className="w-10 shrink-0 text-xs font-medium text-dim">
                   颜色
                 </span>
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -178,30 +178,28 @@ export function ImageTextPanel(props: {
                       }}
                     />
                   ))}
-                  <label
-                    className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-label text-[var(--on-solid)]"
+                  <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-[var(--on-solid)]"
+
                     title="自定义文字颜色"
                     style={{
                       background:
                         SWATCH_RAINBOW,
                     }}
-                  >
-                    +
-                    <ColorInput
+
                       aria-label="自定义文字颜色"
-                      className="absolute inset-0 cursor-pointer opacity-0"
                       value={selectedLayer.color}
                       onChange={(e) =>
                         patchLayer(selectedLayer.id, {
                           color: e.target.value,
                         })
                       }
-                    />
-                  </label>
+                    >
+                    +
+                  </SwatchColorInput>
                 </div>
               </div>
               <div className="mt-2.5 flex items-center gap-1.5">
-                <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">
+                <span className="w-10 shrink-0 text-xs font-medium text-dim">
                   背景
                 </span>
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">

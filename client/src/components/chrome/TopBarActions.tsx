@@ -89,7 +89,7 @@ export function TopBarActions(props: TopBarActionsProps) {
             closeMenus();
             setShowSearch(true);
           }}
-          className={showSearch ? "bg-[var(--surface-2)]" : ""}
+          className={showSearch ? "bg-surface-2" : ""}
         >
           <Search size={17} />
         </IconButton>
@@ -115,7 +115,7 @@ export function TopBarActions(props: TopBarActionsProps) {
               if (!showExportMenu) setShowExportMore(false);
               setShowExportMenu((v) => !v);
             }}
-            className={showExportMenu ? "bg-[var(--surface-2)]" : ""}
+            className={showExportMenu ? "bg-surface-2" : ""}
           >
             {exportBusy ? <Spinner size={17} /> : <Download size={17} />}
           </IconButton>
@@ -135,7 +135,7 @@ export function TopBarActions(props: TopBarActionsProps) {
               closePanels();
               setShowTopMore((v) => !v);
             }}
-            className={showTopMore ? "bg-[var(--surface-2)]" : ""}
+            className={showTopMore ? "bg-surface-2" : ""}
           >
             <MoreHorizontal size={17} />
           </IconButton>

@@ -5,8 +5,18 @@ import { eq } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, coordSchema, dataInSchema, deltaSchema, payloadWithinBudget, remapDataRefs, stripCardLock } from "../core";
-import { assertBoardExists, kindSchema, nodeOut, edgeOut, type NodeRow, nodeToOut, touchBoard, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity } from "../shared";
+import { assertBoardExists, kindSchema, nodeOut, edgeOut, type NodeRow, nodeToOut, touchBoardStatement, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity, batchWithBoardCapacity } from "../shared";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
+
+/** Clone-local key (fix 270): sourceId only keys the id remap,
+ *  it is never a stored row id. The size-extend dialog mints
+ *  negative temp ids (-1, -2, ...) so several copies of one card
+ *  stay distinct; the old positive idSchema rejected every such
+ *  request. Zero stays invalid (remapDataRefs treats it as no
+ *  reference). Edge endpoints use the same key space. */
+const cloneKeySchema = z.number().int().refine((v) => v !== 0, {
+  message: "复制数据里有不合法的卡片编号。",
+});
 
 export const nodeCloneActions = {
   cloneNodes: defineAction({
@@ -16,15 +26,15 @@ export const nodeCloneActions = {
       boardId: idSchema,
       nodes: z
         .array(
-          fullNodeSchema.extend({ sourceId: idSchema }),
+          fullNodeSchema.extend({ sourceId: cloneKeySchema }),
         )
         .min(1)
         .max(MAX_BOARD_NODES),
       edges: z
         .array(
           z.object({
-            fromId: idSchema,
-            toId: idSchema,
+            fromId: cloneKeySchema,
+            toId: cloneKeySchema,
             label: z.string().max(60).default(""),
           }),
         )
@@ -112,9 +122,12 @@ export const nodeCloneActions = {
           }),
         );
       }
-      const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
-      await touchBoard(ctx, args.boardId);
+      // Cards + edges + rev bump in ONE batch (fix 267), behind
+      // the atomic capacity guard (fix 275).
+      statements.push(touchBoardStatement(ctx, args.boardId));
+      await batchWithBoardCapacity(
+        ctx, args.boardId, args.nodes.length, createdEdges.length,
+        statements);
       await logActivity(ctx, args.boardId, "批量复制", `复制了 ${created.length} 张卡`);
       ctx.invalidateQueries();
       return {
@@ -167,7 +180,7 @@ export const nodeCloneActions = {
       const edgeId = await nextEdgeId(ctx);
       const now = new Date();
       const data = JSON.stringify(args.data);
-      await db.batch([
+      await batchWithBoardCapacity(ctx, args.boardId, 1, 1, [
         db.insert(schema.nodes).values({
           id: nodeId,
           boardId: args.boardId,
@@ -196,8 +209,8 @@ export const nodeCloneActions = {
           toId: edge.toId,
           label: "",
         }),
+        touchBoardStatement(ctx, args.boardId),
       ]);
-      await touchBoard(ctx, args.boardId);
       await logActivity(
         ctx,
         args.boardId,

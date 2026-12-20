@@ -47,7 +47,7 @@ export function TextCardBody(input: {
                   e.currentTarget.blur();
                 }
                 e.stopPropagation();
-              }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} className="h-full w-full resize-none bg-transparent outline-none placeholder:text-[var(--dim)]" style={{
+              }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} className="h-full w-full resize-none bg-transparent outline-none placeholder:text-dim" style={{
                 position: "relative",
                 zIndex: zOf("text"),
                 padding: `${TEXT_PAD_Y}px ${TEXT_PAD_X}px`,
@@ -154,8 +154,8 @@ function TaskListText(props: {
               }}
               className={`mt-[0.18em] flex [font-size:inherit] h-[1.05em] min-h-0 w-[1.05em] shrink-0 items-center justify-center rounded-[0.3em] border disabled:opacity-50 ${
                 task.done
-                  ? "border-transparent bg-[var(--accent)] text-[var(--on-accent)]"
-                  : "border-[var(--edge)] bg-[var(--surface)] text-transparent"
+                  ? "border-transparent bg-accent text-[var(--on-accent)]"
+                  : "border-[var(--edge)] bg-surface text-transparent"
               }`}
             >
               <Check size="0.85em" strokeWidth={3} aria-hidden="true" />
@@ -171,7 +171,7 @@ function TaskListText(props: {
       {stats.total >= 2 && (
         <div
           aria-label={`清单进度 ${stats.done}/${stats.total}`}
-          className="mt-[0.3em] text-[0.78em] tabular-nums text-[var(--dim)]"
+          className="mt-[0.3em] text-[0.78em] tabular-nums text-dim"
         >
           {stats.done}/{stats.total} 已完成
         </div>

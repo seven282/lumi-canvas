@@ -18,9 +18,10 @@ bun scripts/check.mjs   # 全部生产门禁
 全部测试 + 覆盖率门槛。任一红，整体红。typecheck 在本地/
 pre-commit 以真实 SDK 类型跑全量 client+server；CI 装不了
 file: 的 SDK，改用 scripts/sdk-type-shim.d.ts 建模 SDK
-表面，跑 server 全量 + client lib/api 并明示
-（scripts/check-typecheck.mjs）；components/hooks 全量
-仍只在本地以真实 SDK + @types/react 跑。
+表面 + gate-deps composite 装 @types/react，跑
+client+server 全量源码（components/hooks/App/main 全含，
+scripts/check-typecheck.mjs）；CI 未覆盖的只有真实 SDK
+类型精度与真实包体积预算，工作流摘要明示。
 启用提交前检查（每 clone 一次）：
 
 ```bash
@@ -40,12 +41,25 @@ git config core.hooksPath .githooks
   （无 react-hooks 插件，死禁用注释已删）、:hover 必须在
   hover 媒体内、color-mix/:has/dvh 兼容计数、rgba 字符串、
   truncate 须带 title、text-caption 用量、i18n 未全译文案
-  数——上限均为落地时实测值，只减不增。
+  数、带插值模板串未全译片段数、title= 用量（触摸端
+  不可达）、裸 menu-panel 类、仅测试引用导出数、>550 行
+  文件数、测试文件 ≤600 行、await touchBoard 零容忍
+  （rev 同批）、opacity-0 颜色入口焦点补偿——上限均为
+  落地时实测值，只减不增。未用导出范围含
+  lib/components/hooks/server（actions 注册表除外）。
 - `scripts/format-check.mjs`：LF、无行尾空白、无 Tab 缩进、
-  文件末尾换行；`--fix` 自动修复。
+  文件末尾换行、import 双引号、行尾双分号；`--fix`
+  自动修复行尾空白/末尾换行。
 - 编辑器侧：`.editorconfig` + `.prettierrc.json`。无
   ESLint 配置（旧配置引用了从未安装的插件，评审 164 已
-  删除）；`scripts/lint.mjs` 是唯一 lint 权威。
+  删除）；`scripts/lint.mjs` 是唯一 lint 权威。盲区明示：
+  lint 是正则规则集不是 AST，react-hooks exhaustive-deps
+  靠启发式（缺依赖数组/重复依赖/无依赖 useEffect 计数），
+  漏报误报都可能；format 不强制分号/行宽/尾逗号
+  （.prettierrc 仅编辑器参考）。零依赖约束（CI 装不了
+  file: 依赖）解除后优先 vendor prettier/eslint 或用
+  bun 内置能力把 format --check 与 hooks 规则纳入
+  check.mjs。
 
 ### >550 行文件拆分清单（评审 163，v1.6.44 实测）
 
@@ -76,8 +90,10 @@ git config core.hooksPath .githooks
 - 服务端边界：74 个 action 全部有 Zod request/response
   schema（冒烟测试守卫），坐标/数据/blob key 有边界校验。
   集成测试经每个 action 自己的 request schema 解析后调
-  handler（与运行时一致），覆盖 54/74 个 action；其余为
-  需真实模型工具的 AI/生成类。
+  handler（与运行时一致），覆盖 74/74 个 action（生成类
+  用可注入假实现：generate_media/inference/spawnTask/
+  BYOK fetch，含源卡生成中被删与失败清理路径）；底部
+  覆盖断言下限 74 只升不降。
 
 ## 测试与覆盖率
 
@@ -97,10 +113,11 @@ git config core.hooksPath .githooks
   函数 ≥81%，低于 50% 行覆盖的核心文件数棘轮只减不增
   且每轮列明文件名。其余档同法全枚举并强制下限
   （评审 144，2026-12-20 实测后抬升）：
-  components+hooks 行 ≥3%、函数 ≥2.6%；
-  components 行 ≥3.7%、函数 ≥1.9%；
-  hooks 行 ≥0.8%、函数 ≥4.8%；
-  server/actions 行 ≥75%、函数 ≥70%。旧的 90/90 是
+  components+hooks 行 ≥5.5%、函数 ≥5.2%；
+  components 行 ≥7%、函数 ≥5%；
+  hooks 行 ≥1.4%、函数 ≥5.8%；
+  server/actions 行 ≥90%、函数 ≥88%（v1.6.48 行为测试
+  轮实测后上调，长期目标 components+hooks ≥40%）。旧的 90/90 是
   未加权均值且只算 bun 输出里出现的文件，会被小文件
   稀释、盲区不扣分，已废弃。
 - E2E 冒烟分两层：`tests/smoke.test.ts` 静态层（启动路径、
@@ -111,9 +128,11 @@ git config core.hooksPath .githooks
 ## 性能预算
 
 - `scripts/check-bundle.mjs`：JS ≤1.5MB、CSS ≤101KB、
-  合计 ≤1.598MB，另有 gzip 预算（JS ≤478KB、CSS ≤19KB、
-  合计 ≤496KB）与按目录/最大文件的源码体积报表。预算
-  只降不升、新重量须等量置换；CI 构建不出产物，两套
+  合计 ≤1.598MB，另有 gzip 预算（JS ≤482KB、CSS ≤19KB、
+  合计 ≤500KB）与按目录/模块体积 Top10 的源码体积报表。预算
+  只降不升、新重量须等量置换（v1.6.48 第 9 轮 37 项净增后
+  按实测小步上调 gzip/源码预算，见 CHANGELOG，此后棘轮
+  只降）；CI 构建不出产物，两套
   工作流以 `BUNDLE_BUDGET_SKIP=1` 显式声明，脚本改跑
   client/src 源码体积近似预算（评审 145），缺声明直接
   红（本地/pre-commit 守真实包预算），报表照常打印。

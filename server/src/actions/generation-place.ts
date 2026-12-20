@@ -6,7 +6,7 @@ import { and, eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampData, coordSchema, referenceImageSchema } from "../core";
-import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, logActivity, touchBoardStatement, enforceRateLimit, pruneRetention, discardBlob } from "../shared";
+import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextNodeId, nodeOut, nodeToOut, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, logActivity, touchBoardStatement, enforceRateLimit, pruneRetention, discardBlob, reclaimBlobs, batchWithBoardCapacity } from "../shared";
 import { idSchema, instructionSchema } from "../validation";
 
 export const generationPlaceActions = {
@@ -77,9 +77,8 @@ export const generationPlaceActions = {
           ...placedEdge, boardId: genBoardId,
         }));
       }
-      const [firstStmt, ...restStmts] = statements;
-      if (firstStmt) await db.batch([firstStmt, ...restStmts]);
-      await touchBoard(ctx, genBoardId);
+      statements.push(touchBoardStatement(ctx, genBoardId)); // rev in-batch (267)
+      await batchWithBoardCapacity(ctx, genBoardId, 1, placedEdge ? 1 : 0, statements);
       await logActivity(ctx, genBoardId, "生成图放回画布", `「${row.title}」`);
       ctx.invalidateQueries();
       return { node: await nodeToOut(ctx, row), edge: placedEdge };
@@ -144,7 +143,10 @@ export const generationPlaceActions = {
       const gone = await db.delete(schema.generations)
         .where(eq(schema.generations.id, args.id))
         .returning({ id: schema.generations.id });
-      if (gone.length > 0 && gen) await logActivity(ctx, gen.boardId, "删除生成记录", gen.instruction.slice(0, 40) || "生成图");
+      if (gone.length > 0 && gen) {
+        await reclaimBlobs(ctx, [gen.imageBlobKey], "deleteGeneration");
+        await logActivity(ctx, gen.boardId, "删除生成记录", gen.instruction.slice(0, 40) || "生成图");
+      }
       ctx.invalidateQueries();
       return { ok: true };
     },

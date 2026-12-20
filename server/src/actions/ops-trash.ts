@@ -1,10 +1,10 @@
 // Trash actions (review 163 split from ops.ts): list /
 // restore / purge deleted cards and boards. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { asc, count, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { touchBoard, okResponse, type BoardPayload, logActivity, trashOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
+import { okResponse, type BoardPayload, logActivity, trashOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, batchWithBoardCapacity } from "../shared";
 import { remapDataRefs } from "../core";
 import { idSchema } from "../validation";
 
@@ -83,15 +83,31 @@ export const opsTrashActions = {
       // used to leave a half-restored project and a consumed trash
       // entry, or duplicates on retry.
       const statements: BatchItem<"sqlite">[] = [];
+      // Fix 268: every insert is conditional on the trash row
+      // still existing when the batch lands (INSERT..SELECT
+      // from that row), reattach/touch carry the same EXISTS,
+      // and the trash delete (last, returning) is the verdict.
+      // A concurrent restore/purge that won makes this batch a
+      // no-op instead of restoring a second copy.
+      const trashStill = eq(schema.trashItems.id, item.id);
+      const trashExists = sql`EXISTS (SELECT 1 FROM trash_items WHERE id = ${item.id})`;
+      const restoreNow = Date.now();
+      const boardInsert = (id: number, name: string) =>
+        db.insert(schema.boards).select(
+          db.select({
+            id: sql<number>`${id}`.as("id"), name: sql<string>`${name}`.as("name"),
+            rev: sql<number>`${0}`.as("rev"),
+            createdAt: sql<number>`${restoreNow}`.as("createdAt"),
+            updatedAt: sql<number>`${restoreNow}`.as("updatedAt"),
+          }).from(schema.trashItems).where(trashStill).limit(1),
+        );
       let targetBoardId: number;
       if (item.kind === "board") {
         targetBoardId = await nextBoardId(ctx);
-        statements.push(
-          db.insert(schema.boards).values({
-            id: targetBoardId,
-            name: (payload.name || item.title || "恢复的项目").slice(0, 60),
-          }),
-        );
+        statements.push(boardInsert(
+          targetBoardId,
+          (payload.name || item.title || "恢复的项目").slice(0, 60),
+        ));
         if (item.boardId != null) {
           // Reattach rows detached at delete time (v1.6.32):
           // they carry detached_board_id = the old board id and
@@ -100,15 +116,15 @@ export const opsTrashActions = {
             db
               .update(schema.snapshots)
               .set({ boardId: targetBoardId, detachedBoardId: null })
-              .where(eq(schema.snapshots.detachedBoardId, item.boardId)),
+              .where(and(eq(schema.snapshots.detachedBoardId, item.boardId), trashExists)),
             db
               .update(schema.generations)
               .set({ boardId: targetBoardId, detachedBoardId: null })
-              .where(eq(schema.generations.detachedBoardId, item.boardId)),
+              .where(and(eq(schema.generations.detachedBoardId, item.boardId), trashExists)),
             db
               .update(schema.viewBookmarks)
               .set({ boardId: targetBoardId, detachedBoardId: null })
-              .where(eq(schema.viewBookmarks.detachedBoardId, item.boardId)),
+              .where(and(eq(schema.viewBookmarks.detachedBoardId, item.boardId), trashExists)),
           );
         }
       } else {
@@ -124,12 +140,10 @@ export const opsTrashActions = {
           targetBoardId = existing[0].id;
         } else {
           targetBoardId = await nextBoardId(ctx);
-          statements.push(
-            db.insert(schema.boards).values({
-              id: targetBoardId,
-              name: `${item.boardName || "回收站"}（恢复）`.slice(0, 60),
-            }),
-          );
+          statements.push(boardInsert(
+            targetBoardId,
+            `${item.boardName || "回收站"}（恢复）`.slice(0, 60),
+          ));
         }
       }
       const siblings = await db
@@ -148,23 +162,25 @@ export const opsTrashActions = {
       for (const n of payload.nodes) {
         zTop += 1;
         statements.push(
-          db.insert(schema.nodes).values({
-            id: idMap.get(n.id) ?? 0,
-            boardId: targetBoardId,
-            kind: n.kind,
-            title: n.title,
-            x: n.x,
-            y: n.y,
-            w: n.w,
-            h: n.h,
-            z: n.kind === "frame" ? Math.min(n.z, 1) : zTop,
-            color: n.color,
-            // Remap board-local refs to the new ids; refs to
-            // cards still on the target board stay valid.
-            data: JSON.stringify(remapDataRefs(n.data, idMap, existingIds)),
-            imageBlobKey: n.imageBlobKey,
-            thumbBlobKey: n.thumbBlobKey ?? null,
-          }),
+          db.insert(schema.nodes).select(
+            db.select({
+              id: sql<number>`${idMap.get(n.id) ?? 0}`.as("id"),
+              boardId: sql<number>`${targetBoardId}`.as("boardId"),
+              kind: sql<typeof n.kind>`${n.kind}`.as("kind"),
+              title: sql<string>`${n.title}`.as("title"),
+              x: sql<number>`${n.x}`.as("x"), y: sql<number>`${n.y}`.as("y"),
+              w: sql<number>`${n.w}`.as("w"), h: sql<number>`${n.h}`.as("h"),
+              z: sql<number>`${n.kind === "frame" ? Math.min(n.z, 1) : zTop}`.as("z"),
+              color: sql<string>`${n.color}`.as("color"),
+              // Remap board-local refs to the new ids; refs to
+              // cards still on the target board stay valid.
+              data: sql<string>`${JSON.stringify(remapDataRefs(n.data, idMap, existingIds))}`.as("data"),
+              imageBlobKey: sql<string | null>`${n.imageBlobKey}`.as("imageBlobKey"),
+              thumbBlobKey: sql<string | null>`${n.thumbBlobKey ?? null}`.as("thumbBlobKey"),
+              createdAt: sql<number>`${restoreNow}`.as("createdAt"),
+              updatedAt: sql<number>`${restoreNow}`.as("updatedAt"),
+            }).from(schema.trashItems).where(trashStill).limit(1),
+          ),
         );
       }
       // Edge capacity + honest dropped count (review 137):
@@ -198,21 +214,37 @@ export const opsTrashActions = {
       for (const e of validEdges) {
         const { fromId, toId } = e;
         statements.push(
-          db.insert(schema.edges).values({
-            id: edgeId++,
-            boardId: targetBoardId,
-            fromId,
-            toId,
-            label: e.label ?? "",
-          }),
+          db.insert(schema.edges).select(
+            db.select({
+              id: sql<number>`${edgeId++}`.as("id"),
+              boardId: sql<number>`${targetBoardId}`.as("boardId"),
+              fromId: sql<number>`${fromId}`.as("fromId"),
+              toId: sql<number>`${toId}`.as("toId"),
+              label: sql<string>`${e.label ?? ""}`.as("label"),
+              createdAt: sql<number>`${restoreNow}`.as("createdAt"),
+            }).from(schema.trashItems).where(trashStill).limit(1),
+          ),
         );
       }
+      // Rev bump in the same batch (fix 267), conditional on
+      // the trash row still existing; trash delete goes last.
       statements.push(
-        db.delete(schema.trashItems).where(eq(schema.trashItems.id, item.id)),
+        db.update(schema.boards)
+          .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
+          .where(and(eq(schema.boards.id, targetBoardId), trashExists)),
+        db.delete(schema.trashItems).where(eq(schema.trashItems.id, item.id))
+          .returning({ id: schema.trashItems.id }),
       );
-      const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
-      await touchBoard(ctx, targetBoardId);
+      // Atomic capacity guard (fix 275): restoring into an
+      // existing board cannot race past the caps; a board
+      // recreated in this same batch is payload-bounded.
+      const results = await batchWithBoardCapacity(
+        ctx, targetBoardId, payload.nodes.length,
+        validEdges.length, statements);
+      const gone = Array.isArray(results) ? results[results.length - 1] : null;
+      if (!Array.isArray(gone) || gone.length === 0) {
+        throw new Error("回收站里没有这一项了，可能已在其他设备恢复或彻底删除。");
+      }
       await logActivity(
         ctx,
         targetBoardId,

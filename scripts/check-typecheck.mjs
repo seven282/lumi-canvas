@@ -7,9 +7,9 @@
 // - In GitHub CI the SDK is a file: dependency that cannot be
 //   installed. scripts/sdk-type-shim.d.ts models the SDK surface
 //   the code uses, so CI typechecks server/src in full plus
-//   client/src/lib and client/src/api.ts against it —
-//   components/hooks still need the real SDK + @types/react and
-//   stay local-only. When @types/react is absent (CI), react +
+//   client/src in full against it (components/hooks/App/main
+//   included; gate-deps composite installs @types/react).
+//   When @types/react is absent (bare clone), react +
 //   react/jsx-runtime map to scripts/react-type-shim.d.ts.
 // - Without a TypeScript install at all (bare clone) the step
 //   skips with a notice instead of failing on a missing binary.
@@ -85,19 +85,19 @@ if (existsSync(realSdkTypes)) {
           incremental: false,
           paths,
         },
-        include: ["server/src/**/*", "client/src/lib/**/*", "client/src/api.ts"],
+        include: ["server/src/**/*", "client/src/**/*"],
       },
       null,
       2,
     ) + "\n",
   );
   try {
-    runTsc(["-p", ".typecheck-tsconfig.json"], "server 全量 + client lib/api（sdk-type-shim）");
+    runTsc(["-p", ".typecheck-tsconfig.json"], "server + client 全量（sdk-type-shim）");
   } finally {
     rmSync(subsetConfig, { force: true });
   }
   console.log(
-    "typecheck 通过（CI 子集）：server 全量 + client lib/api（sdk-type-shim 类型）；" +
-      "components/hooks 全量在本地/pre-commit 以真实 SDK 类型运行",
+    "typecheck 通过（CI）：server + client 全量源码（sdk-type-shim 类型）；" +
+      "真实 SDK 类型精度在本地/pre-commit 运行",
   );
 }

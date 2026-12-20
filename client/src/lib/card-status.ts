@@ -6,10 +6,10 @@
 // badges follow light/dark instead of pinning iOS hexes.
 
 export const CARD_STATUSES = [
-  { key: "todo", label: "待做", color: "var(--status-todo)" },
-  { key: "doing", label: "进行中", color: "var(--status-doing)" },
-  { key: "review", label: "待确认", color: "var(--status-review)" },
-  { key: "done", label: "已完成", color: "var(--status-done)" },
+  { key: "todo", label: "待做", color: "var(--status-todo)", fill: "var(--status-todo-fill)" },
+  { key: "doing", label: "进行中", color: "var(--status-doing)", fill: "var(--status-doing-fill)" },
+  { key: "review", label: "待确认", color: "var(--status-review)", fill: "var(--status-review-fill)" },
+  { key: "done", label: "已完成", color: "var(--status-done)", fill: "var(--status-done-fill)" },
 ] as const;
 
 export type CardStatusKey = (typeof CARD_STATUSES)[number]["key"];

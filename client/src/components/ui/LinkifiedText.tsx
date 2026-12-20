@@ -29,7 +29,7 @@ export function LinkifiedText({
               key={i}
               aria-label={`已拦截不安全链接：${segment.text}`}
               title={BLOCKED_LINK_NOTICE}
-              className="inline cursor-pointer border-0 bg-transparent p-0 text-left align-baseline text-[var(--danger)] underline decoration-dotted underline-offset-2 [font:inherit]"
+              className="inline cursor-pointer border-0 bg-transparent p-0 text-left align-baseline text-danger underline decoration-dotted underline-offset-2 [font:inherit]"
               onPointerDown={(e) => e.stopPropagation()}
               onDoubleClick={(e) => e.stopPropagation()}
               onClick={(e) => {
@@ -49,7 +49,7 @@ export function LinkifiedText({
             {...(external
               ? { target: "_blank", rel: "noopener noreferrer" }
               : {})}
-            className="cursor-pointer break-all text-[var(--accent)] underline underline-offset-2"
+            className="cursor-pointer break-all text-accent underline underline-offset-2"
             onPointerDown={(e) => e.stopPropagation()}
             onDoubleClick={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}

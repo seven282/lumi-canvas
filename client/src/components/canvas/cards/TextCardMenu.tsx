@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { TEXT_PRESETS, hexToRgba, textStrokeShadow, TEXT_COLORS, type TextStyle } from "../../../lib/text-style";
-import { ColorInput, MenuItem, SwatchButton } from "../../ui";
+import { SwatchColorInput, MenuItem, SwatchButton, MenuPanel } from "../../ui";
 import { CONTENT_BRAND, CONTENT_MIST, CONTENT_PAPER, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
@@ -18,7 +18,7 @@ export function TextCardMenu(input: {
   return (
     <>
             {isText && textMenu && (
-              <div
+              <MenuPanel
                 role="menu"
                 aria-label={
                   textMenu === "preset"
@@ -27,10 +27,8 @@ export function TextCardMenu(input: {
                       ? "文字颜色"
                       : "文字背景色"
                 }
-                className={`dark-menu menu-panel absolute left-0 z-rail whitespace-normal ${
-                  barFlipped
-                    ? "menu-up-in bottom-full mb-1.5"
-                    : "menu-in top-full mt-1.5"
+                tone="dark" layer="rail" flipUp={barFlipped} className={`left-0 whitespace-normal ${
+                  barFlipped ? "bottom-full mb-1.5" : "top-full mt-1.5"
                 }`}
                 style={{
                   width: 232,
@@ -144,24 +142,19 @@ export function TextCardMenu(input: {
                           }}
                         />
                       ))}
-                      <label
-                        className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--solid-border)] text-label text-[var(--on-solid)]"
+                      <SwatchColorInput labelClassName="h-8 w-8 border border-[var(--solid-border)] text-label text-[var(--on-solid)]"
+
                         title="自定义颜色"
                         style={{
                           background:
                             SWATCH_RAINBOW,
                         }}
-                      >
-                        <span aria-hidden="true" className="drop-shadow">
-                          +
-                        </span>
-                        <ColorInput
+
                           aria-label={
                             textMenu === "color"
                               ? "自定义文字颜色"
                               : "自定义背景色"
                           }
-                          className="absolute inset-0 cursor-pointer opacity-0"
                           value={
                             (textMenu === "color"
                               ? textStyle.color
@@ -174,12 +167,15 @@ export function TextCardMenu(input: {
                                 : { bg: e.target.value, preset: "" },
                             )
                           }
-                        />
-                      </label>
+                        >
+                        <span aria-hidden="true" className="drop-shadow">
+                          +
+                        </span>
+                      </SwatchColorInput>
                     </div>
                   </div>
                 )}
-              </div>
+              </MenuPanel>
             )}
     </>
   );

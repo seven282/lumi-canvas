@@ -1,14 +1,13 @@
-// Component engineering (v1.0.0): boards actions, split verbatim
-// from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
+// Boards actions (split from actions.ts; see docs/COMPONENTS.md).
 import { defineAction, z } from "@hatch/space-sdk";
-import { asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { coordSchema, dataInSchema, payloadWithinBudget, remapDataRefs, zOrderSchema } from "../core";
-import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, snapshotMetaCols, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, parseBoardPayloadTolerant, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention } from "../shared";
+import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, snapshotMetaCols, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, parseBoardPayloadTolerant, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention, batchWithBoardCountCap, reclaimBlobs } from "../shared";
+import { extractBlobKeysTolerant } from "../payload-repair";
 import { idSchema, boardNameSchema, optionalBoardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
-import { viewerRole } from "../viewer-guard";
-
+import { isReadOnlyViewer } from "../viewer-guard";
 export const boardActions = {
   getWorkspace: defineAction({
     description: "列出所有项目画布；还没有项目时自动建一个空项目。",
@@ -25,7 +24,7 @@ export const boardActions = {
       // and a view-role viewer could farm unlimited projects.
       const [totalRow] = await db.select({ n: count() }).from(schema.boards);
       let total = totalRow?.n ?? 0;
-      if (total === 0 && viewerRole(ctx) !== "view") {
+      if (total === 0 && !isReadOnlyViewer(ctx)) {
         // Conditional insert: concurrent first-opens create ONE
         // board, not one per request.
         const now = Date.now();
@@ -64,11 +63,12 @@ export const boardActions = {
     request: z.object({ name: boardNameSchema }),
     response: z.object({ id: z.number() }),
     async handler(ctx, args) {
-      const [row] = await ctx
-        .db<typeof schema>()
-        .insert(schema.boards)
-        .values({ name: args.name })
-        .returning();
+      const db = ctx.db<typeof schema>();
+      const [insertedRows] = await batchWithBoardCountCap(ctx, [
+        db.insert(schema.boards).values({ name: args.name })
+          .returning() as BatchItem<"sqlite">,
+      ]);
+      const row = (insertedRows as { id: number }[])?.[0];
       if (!row) throw new Error("新建项目失败，请再试一次。");
       await logActivity(ctx, row.id, "新建项目", `「${args.name}」`);
       ctx.invalidateQueries();
@@ -116,28 +116,48 @@ export const boardActions = {
       // remembers this board) in the same batch, so the FK
       // ON DELETE SET NULL never has to guess and behaviour is
       // identical whether the runtime enables foreign_keys.
-      await db.batch([
-        db.insert(schema.trashItems).values({
-          boardId: board.id,
-          boardName: board.name,
-          kind: "board",
-          title: board.name,
-          payload: JSON.stringify({ name: board.name, ...payload }),
-          nodeCount: payload.nodes.length,
-        }),
+      // Fix 268: every statement is conditional on the board
+      // still existing when the batch lands (trash insert via
+      // INSERT..SELECT from the board row, detach/deletes via
+      // EXISTS, board delete via returning). A concurrent
+      // delete that won makes this batch a no-op reporting
+      // deleted:false — no duplicate whole-project trash entry.
+      const boardExists = sql`EXISTS (SELECT 1 FROM boards WHERE id = ${args.id})`;
+      const results = await db.batch([
+        db.insert(schema.trashItems).select(
+          db.select({
+            id: sql<number>`(SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'trash_items'), (SELECT COALESCE(MAX(id), 0) FROM trash_items)) + 1)`.as("id"),
+            boardId: sql<number | null>`${board.id}`.as("boardId"),
+            boardName: sql<string>`${board.name}`.as("boardName"),
+            kind: sql<"board">`${"board"}`.as("kind"),
+            title: sql<string>`${board.name}`.as("title"),
+            payload: sql<string>`${JSON.stringify({ name: board.name, ...payload })}`.as("payload"),
+            nodeCount: sql<number>`${payload.nodes.length}`.as("nodeCount"),
+            createdAt: sql<number>`${Date.now()}`.as("createdAt"),
+          }).from(schema.boards)
+            .where(eq(schema.boards.id, args.id)).limit(1),
+        ),
         db.update(schema.snapshots)
           .set({ boardId: null, detachedBoardId: args.id })
-          .where(eq(schema.snapshots.boardId, args.id)),
+          .where(and(eq(schema.snapshots.boardId, args.id), boardExists)),
         db.update(schema.generations)
           .set({ boardId: null, detachedBoardId: args.id })
-          .where(eq(schema.generations.boardId, args.id)),
+          .where(and(eq(schema.generations.boardId, args.id), boardExists)),
         db.update(schema.viewBookmarks)
           .set({ boardId: null, detachedBoardId: args.id })
-          .where(eq(schema.viewBookmarks.boardId, args.id)),
-        db.delete(schema.edges).where(eq(schema.edges.boardId, args.id)),
-        db.delete(schema.nodes).where(eq(schema.nodes.boardId, args.id)),
-        db.delete(schema.boards).where(eq(schema.boards.id, args.id)),
+          .where(and(eq(schema.viewBookmarks.boardId, args.id), boardExists)),
+        db.delete(schema.edges)
+          .where(and(eq(schema.edges.boardId, args.id), boardExists)),
+        db.delete(schema.nodes)
+          .where(and(eq(schema.nodes.boardId, args.id), boardExists)),
+        db.delete(schema.boards).where(eq(schema.boards.id, args.id))
+          .returning({ id: schema.boards.id }),
       ]);
+      const gone = Array.isArray(results) ? results[results.length - 1] : null;
+      if (!Array.isArray(gone) || gone.length === 0) {
+        ctx.invalidateQueries();
+        return { ok: true, deleted: false };
+      }
       await pruneRetention(ctx, "trashItems");
       await logActivity(
         ctx,
@@ -417,7 +437,11 @@ export const boardActions = {
         .where(eq(schema.snapshots.id, args.id))
         .returning({ id: schema.snapshots.id });
       const deleted = gone.length > 0;
-      if (deleted && snap) await logActivity(ctx, snap.boardId, "删除版本", `「${snap.name || "未命名版本"}」`);
+      // Fix 266: snapshot-only pictures are reclaimed too.
+      if (deleted && snap) {
+        await reclaimBlobs(ctx, extractBlobKeysTolerant(snap.payload), "deleteSnapshot");
+        await logActivity(ctx, snap.boardId, "删除版本", `「${snap.name || "未命名版本"}」`);
+      }
       ctx.invalidateQueries();
       return { ok: true, deleted };
     },
@@ -452,6 +476,11 @@ export const boardActions = {
           }),
         )
         .max(MAX_BOARD_EDGES),
+    // Whole-payload byte budget at the schema boundary (fix
+    // 270): the check used to run in the handler after parsing
+    // and building every insert statement.
+    }).refine((v) => payloadWithinBudget({ nodes: v.nodes, edges: v.edges }), {
+      message: "导入数据太大了（超过 16MB），先拆分项目再导入。",
     }),
     response: z.object({ id: z.number(), nodeCount: z.number(), droppedEdges: z.number() }),
     async handler(ctx, args) {
@@ -487,9 +516,6 @@ export const boardActions = {
           }),
         );
       }
-      if (!payloadWithinBudget({ nodes: args.nodes, edges: args.edges })) {
-        throw new Error("导入数据太大了（超过 16MB），先拆分项目再导入。");
-      }
       const seen = new Set<string>();
       let droppedEdges = 0;
       for (const e of args.edges) {
@@ -509,8 +535,7 @@ export const boardActions = {
           }),
         );
       }
-      const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
+      await batchWithBoardCountCap(ctx, statements);
       await logActivity(
         ctx,
         boardId,

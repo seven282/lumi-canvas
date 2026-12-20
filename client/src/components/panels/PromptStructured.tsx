@@ -25,14 +25,14 @@ export function PromptStructured(props: {
         {PROMPT_FIELDS.map((field) => (
           <label
             key={field.key}
-            className="flex min-w-0 flex-col gap-1 text-label font-medium text-[var(--dim)]"
+            className="flex min-w-0 flex-col gap-1 text-label font-medium text-dim"
           >
             {field.label}
             <Input variant="dense" aria-label={`结构化提示词：${field.label}`} value={fields[field.key]} placeholder={field.placeholder} onChange={(e) => setField(field.key, e.target.value)} className="min-w-0 text-[var(--text)]" />
           </label>
         ))}
       </div>
-      <p className="pt-1.5 text-xs leading-relaxed text-[var(--dim)]">
+      <p className="pt-1.5 text-xs leading-relaxed text-dim">
         填哪格拼哪格，直接写进上面的要求里；只填主体时不加标签，和手写一样。
       </p>
     </AdvancedFold>

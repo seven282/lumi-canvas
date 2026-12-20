@@ -6,36 +6,26 @@
 // boundary validation (lengths, enums, defaults, the
 // optimistic-lock datetime refine) is tested with the handler,
 // exactly as the runtime invokes it. Coverage is counted by
-// action name and asserted >= 50 of 74 at the bottom
-// (54 exercised when this landed); the remaining actions are
-// the AI/generation ones that need a
-// live model tool (generate*/ai*/sendToChat/place/apply
-// generation), covered by their pure-logic tests instead.
+// action name and asserted at the measured 74 of 74 at the
+// bottom (fix 280): the AI/generation actions run against
+// injected fakes (ctx.tool.generate_media, ctx.inference,
+// ctx.agent.spawnTask, setByokFetchForTest) instead of a live
+// model, including source-card-deleted-mid-generation and
+// generation-failure cleanup paths. The floor only rises.
 // In CI the SDK is the tests/sdk-shim.ts stand-in (identity
 // defineAction, same schema subset); locally the real SDK
 // (real zod) is used. The handler shape is identical either
 // way.
 import { describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Actions } from "../server/src/actions";
-
-const root = join(import.meta.dir, "..");
+import { registerGenerationCases } from "./fixD-generation-cases";
+import { applyMigrations } from "./migration-harness";
 
 function makeCtx() {
   const sqlite = new Database(":memory:");
-  const migrations = readdirSync(join(root, "drizzle"))
-    .filter((f) => f.endsWith(".sql"))
-    .sort();
-  for (const file of migrations) {
-    const sql = readFileSync(join(root, "drizzle", file), "utf8");
-    for (const stmt of sql.split("--> statement-breakpoint")) {
-      const trimmed = stmt.trim();
-      if (trimmed) sqlite.exec(trimmed);
-    }
-  }
+  applyMigrations(sqlite);
   // FK enforcement ON (v1.6.32): every action path exercised
   // here must satisfy the migration-0011 foreign keys, whether
   // or not the production runtime enables the pragma.
@@ -74,6 +64,9 @@ function makeCtx() {
       },
     },
     invalidateQueries: () => {},
+    // Test-only handle so generation cleanup (discardBlob on a
+    // deleted source card / CAS loss) is assertable (fix 280).
+    blobStore: blobs,
   };
 }
 
@@ -555,10 +548,13 @@ describe("integration: AI actions with fake inference (item 59)", () => {
   });
 });
 
-describe("integration: action coverage count (item 23)", () => {
-  test("at least 57 of 74 actions exercised through schema + handler", () => {
+
+registerGenerationCases({ call, makeCtx, seedBoard, PNG_1PX });
+
+describe("integration: action coverage count (fix 280)", () => {
+  test("all 74 of 74 actions exercised through schema + handler (floor only rises)", () => {
     const total = Object.keys(Actions).length;
     expect(total).toBe(74);
-    expect(coveredActions.size).toBeGreaterThanOrEqual(57);
+    expect(coveredActions.size).toBeGreaterThanOrEqual(74);
   });
 });

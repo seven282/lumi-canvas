@@ -19,7 +19,7 @@ export function TopBarLanguageMenu() {
       aria-label={next === "zh" ? t("switchToZh") : t("switchToEn")}
       onClick={() => setLocale(next)}
     >
-      <Languages size={17} className="shrink-0 text-[var(--dim)]" />
+      <Languages size={17} className="shrink-0 text-dim" />
       {t("languageRow")}
       <span className="menu-hint" data-i18n-ignore>
         {locale === "zh" ? t("languageZh") : t("languageEn")}

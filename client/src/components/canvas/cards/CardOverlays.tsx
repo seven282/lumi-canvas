@@ -197,7 +197,7 @@ export function CardOverlays(input: {
             role="button"
             aria-label="拖动调整卡片大小"
             onPointerDown={props.onResizePointerDown}
-            className="absolute bottom-0 right-0 z-raised flex h-7 w-7 cursor-nwse-resize items-end justify-end p-1.5 text-[var(--dim)]"
+            className="absolute bottom-0 right-0 z-raised flex h-7 w-7 cursor-nwse-resize items-end justify-end p-1.5 text-dim"
           >
             <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
               <path d="M11 1 L1 11 M11 6 L6 11" stroke="currentColor" strokeWidth="1.6" fill="none" />

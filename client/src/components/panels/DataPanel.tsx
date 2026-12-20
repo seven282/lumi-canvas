@@ -7,6 +7,7 @@ import { OpsTab } from "./OpsTab";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, Archive, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { nextPageLimit } from "../../lib/paging";
 import {
 BACKUP_REMINDER_OPTIONS,
 backupReminder,
@@ -58,9 +59,12 @@ export function DataPanel(props: {
     now: Date.now(),
   });
 
+  // Fix 276: trash pages on demand so items 101-200 can be
+  // restored/purged individually, not only via 清空.
+  const [trashLimit, setTrashLimit] = useState(100);
   const trashQuery = useQuery({
-    queryKey: ["trash"],
-    queryFn: () => api.listTrash({}),
+    queryKey: ["trash", trashLimit],
+    queryFn: () => api.listTrash({ limit: trashLimit }),
     enabled: props.tab === "trash",
     retry: 1,
   });
@@ -179,14 +183,14 @@ export function DataPanel(props: {
                 {trashItems.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-card bg-[var(--surface-2)] p-3"
+                    className="rounded-card bg-surface-2 p-3"
                   >
                     <div className="flex items-center gap-2">
                       <span
                         className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${
                           item.kind === "board"
-                            ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                            : "bg-[var(--surface)] text-[var(--dim)]"
+                            ? "bg-[var(--accent-soft)] text-accent"
+                            : "bg-surface text-dim"
                         }`}
                       >
                         {item.kind === "board" ? "整个项目" : "卡片"}
@@ -195,7 +199,7 @@ export function DataPanel(props: {
                         {item.title || "未命名"}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-[var(--dim)]">
+                    <p className="mt-1 text-xs text-dim">
                       {item.nodeCount} 张卡
                       {item.boardName ? ` · 来自「${item.boardName}」` : ""} ·{" "}
                       {new Date(item.createdAt).toLocaleString(localeTag(), {
@@ -220,7 +224,7 @@ export function DataPanel(props: {
                           确认彻底删除？
                         </Button>
                       ) : (
-                        <Button variant="surface" size="sm" className="flex-1 text-[var(--danger)]"
+                        <Button variant="surface" size="sm" className="flex-1 text-danger"
                           aria-label={`彻底删除${item.title || "这一项"}`}
                           onClick={() => setConfirmPurgeId(item.id)}
                         >
@@ -233,12 +237,16 @@ export function DataPanel(props: {
                 ))}
               </ul>
               {trashTotal > trashItems.length && (
-                <p className="mt-3 text-xs text-[var(--dim)]">
-                  只显示最近 {trashItems.length} 项，共 {trashTotal} 项；清空会删全部。
-                </p>
+                <Button variant="ghost" size="sm" className="mt-3 w-full text-dim"
+                  aria-label="加载更多回收站项目"
+                  disabled={trashQuery.isFetching}
+                  onClick={() => setTrashLimit((v) => nextPageLimit(v, trashTotal, 100))}
+                >
+                  加载更多（已显示 {trashItems.length} / 共 {trashTotal} 项）
+                </Button>
               )}
               {props.readOnly && trashItems.length > 0 && (
-                <p className="mt-3 text-xs text-[var(--dim)]">
+                <p className="mt-3 text-xs text-dim">
                   只读预览中：可以看回收站，恢复和彻底删除要先退出只读。
                 </p>
               )}
@@ -252,7 +260,7 @@ export function DataPanel(props: {
                     确认清空回收站（{trashTotal} 项全部彻底删除）？
                   </Button>
                 ) : (
-                  <Button variant="ghost" className="mt-3 w-full text-[var(--danger)]"
+                  <Button variant="ghost" className="mt-3 w-full text-danger"
                     aria-label="清空回收站"
                     onClick={() => setConfirmEmpty(true)}
                   >
@@ -290,23 +298,23 @@ export function DataPanel(props: {
                 <EmptyState compact title="还没有操作记录" />
               )}
               {activityTotal > entries.length && (
-                <p className="mt-2 text-xs text-[var(--dim)]">
+                <p className="mt-2 text-xs text-dim">
                   只显示最近 {entries.length} 条，共 {activityTotal} 条。
                 </p>
               )}
-              <ul className="mt-2 divide-y divide-[var(--border)]">
+              <ul className="mt-2 divide-y divide-border">
                 {entries.map((entry) => (
                   <li key={entry.id} className="py-2.5">
                     <p className="text-sm">
                       <span className="font-medium">{entry.action}</span>
                       {entry.detail && (
-                        <span className="text-[var(--dim)]">
+                        <span className="text-dim">
                           {" "}
                           · {entry.detail}
                         </span>
                       )}
                     </p>
-                    <p className="mt-0.5 text-xs text-[var(--dim)]">
+                    <p className="mt-0.5 text-xs text-dim">
                       {new Date(entry.createdAt).toLocaleString(localeTag(), {
                         hour12: false,
                       })}
@@ -332,7 +340,7 @@ export function DataPanel(props: {
 
           {props.tab === "backup" && (
             <>
-              <div className="rounded-card bg-[var(--surface-2)] p-3.5">
+              <div className="rounded-card bg-surface-2 p-3.5">
                 <div className="flex items-center gap-2">
                   <ShieldCheck size={17} className="text-[var(--success)]" />
                   <p className="flex-1 text-sm font-semibold">
@@ -347,7 +355,7 @@ export function DataPanel(props: {
                     }
                   />
                 </div>
-                <p className="mt-1.5 text-xs text-[var(--dim)]">
+                <p className="mt-1.5 text-xs text-dim">
                   有改动时自动下载资产包 ZIP（画布打开时）
                 </p>
                 <div className="mt-3 flex items-center gap-1.5">
@@ -369,11 +377,11 @@ export function DataPanel(props: {
                   ))}
                 </div>
                 {(props.autoBackup.lastErrorAt ?? 0) > props.autoBackup.lastAt && (
-                  <p className="mt-2.5 text-xs text-[var(--danger)]">
+                  <p className="mt-2.5 text-xs text-danger">
                     上次自动备份失败，稍后会自动重试；成功前不会记为已备份。
                   </p>
                 )}
-                <p className="mt-2.5 text-xs text-[var(--dim)]">
+                <p className="mt-2.5 text-xs text-dim">
                   上次成功备份：
                   {props.autoBackup.lastAt > 0
                     ? new Date(props.autoBackup.lastAt).toLocaleString(
@@ -383,9 +391,9 @@ export function DataPanel(props: {
                     : "还没有"}
                 </p>
               </div>
-              <div className="mt-3 rounded-card bg-[var(--surface-2)] p-3.5">
+              <div className="mt-3 rounded-card bg-surface-2 p-3.5">
                 <p className="text-sm font-semibold">备份提醒</p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">
+                <p className="mt-1 text-xs leading-relaxed text-dim">
                   {props.autoBackup.enabled
                     ? "自动备份开着，不用提醒；关掉自动备份后按下面间隔提醒。"
                     : `${reminderState.label}。超过间隔没备份，画布顶部会提醒一次，点掉可延后一天。`}

@@ -35,7 +35,7 @@ describe("顶栏导出纯图标 v1.6.27", () => {
 
   test("菜单展开态与相邻按钮一致（surface-2 底）", () => {
     expect(topBar).toContain(
-      'className={showExportMenu ? "bg-[var(--surface-2)]" : ""}',
+      'className={showExportMenu ? "bg-surface-2" : ""}',
     );
   });
 });

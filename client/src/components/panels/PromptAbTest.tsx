@@ -22,7 +22,7 @@ export function PromptAbTest(props: {
   return (
     <AdvancedFold label="提示词 A/B 测试" hint="两句各生成一张比">
       <div className="flex flex-col gap-2">
-        <p className="text-xs leading-relaxed text-[var(--dim)]">
+        <p className="text-xs leading-relaxed text-dim">
           A 是上面的生成要求，在这里写 B 版。先看评分差在哪，再各生成一张，
           两张图会以「A 版 / B 版」落到画布上挨着比。
         </p>
@@ -34,16 +34,16 @@ export function PromptAbTest(props: {
               className={`rounded-xl p-2.5 ${
                 comparison.winner === side.key
                   ? "bg-[var(--accent-soft)]"
-                  : "bg-[var(--surface-2)]"
+                  : "bg-surface-2"
               }`}
             >
               <p className="text-label font-semibold">
                 {side.key} 版 · {side.score.score} 分
-                <span className="ml-1 font-normal text-[var(--dim)]">
+                <span className="ml-1 font-normal text-dim">
                   {side.score.grade}
                 </span>
               </p>
-              <p className="mt-0.5 text-caption leading-relaxed text-[var(--dim)]">
+              <p className="mt-0.5 text-caption leading-relaxed text-dim">
                 {side.onlyHits.length > 0
                   ? `独有：${side.onlyHits.join("、")}`
                   : side.instruction
@@ -53,7 +53,7 @@ export function PromptAbTest(props: {
             </div>
           ))}
         </div>
-        <p className="text-xs leading-relaxed text-[var(--dim)]" role="status">
+        <p className="text-xs leading-relaxed text-dim" role="status">
           {comparison.verdict}
         </p>
         <Button variant="ghost"

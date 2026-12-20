@@ -29,7 +29,7 @@ export function PromptVersionCompare(props: {
     <AdvancedFold label="提示词版本对比" hint="比增删">
       <div className="space-y-2" aria-label="提示词版本对比">
         <div className="wrap-row" role="group" aria-label="选一版旧提示词对比">
-          <span className="flex items-center gap-1 text-caption font-medium text-[var(--dim)]">
+          <span className="flex items-center gap-1 text-caption font-medium text-dim">
             <GitCompareArrows size={13} /> 旧版
           </span>
           {candidates.slice(0, 6).map((entry) => (
@@ -43,7 +43,7 @@ export function PromptVersionCompare(props: {
           ))}
         </div>
         {old && diff && (
-          <div className="rounded-card bg-[var(--surface-2)] p-2.5 text-xs leading-relaxed">
+          <div className="rounded-card bg-surface-2 p-2.5 text-xs leading-relaxed">
             <p className="font-medium">{diff.summary}</p>
             {diff.added.length > 0 && (
               <p className="mt-1">
@@ -53,12 +53,12 @@ export function PromptVersionCompare(props: {
             )}
             {diff.removed.length > 0 && (
               <p className="mt-0.5">
-                <span className="font-semibold text-[var(--danger)]">－删掉</span>{" "}
+                <span className="font-semibold text-danger">－删掉</span>{" "}
                 {diff.removed.join("、")}
               </p>
             )}
-            <p className="mt-1 break-words text-[var(--dim)]">旧版：{old}</p>
-            <Button variant="surface" size="sm" className="mt-2 text-[var(--accent)]"
+            <p className="mt-1 break-words text-dim">旧版：{old}</p>
+            <Button variant="surface" size="sm" className="mt-2 text-accent"
               aria-label="恢复旧版提示词到输入框"
               onClick={() => props.onRestore(old)}
             >

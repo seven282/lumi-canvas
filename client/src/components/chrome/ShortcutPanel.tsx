@@ -81,14 +81,14 @@ export function ShortcutPanel(props: {
         <DialogHeader
           title={
             <>
-              <Keyboard size={17} className="text-[var(--accent)]" />
+              <Keyboard size={17} className="text-accent" />
               快捷键
             </>
           }
           onClose={props.onClose}
           closeLabel="关闭快捷键面板"
         />
-        <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
+        <p className="mt-2 text-xs leading-relaxed text-dim">
           工具键可以改：点右侧按键，再按一下想绑的键（Esc 取消）。
           组合键固定，避免和浏览器冲突。改绑只存在这台设备。
         </p>
@@ -96,9 +96,9 @@ export function ShortcutPanel(props: {
           {SHORTCUT_ACTIONS.map((action) => (
             <div
               key={action.key}
-              className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-[var(--surface-2)]"
+              className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2"
             >
-              <dt className="min-w-0 flex-1 text-[var(--dim)]">
+              <dt className="min-w-0 flex-1 text-dim">
                 {action.label}
               </dt>
               <dd className="shrink-0">
@@ -111,7 +111,7 @@ export function ShortcutPanel(props: {
                       listening === action.key ? null : action.key,
                     );
                   }}
-                  className={`kbd min-w-16 ${listening === action.key ? "outline-2 outline-[var(--accent)]" : ""}`}
+                  className={`kbd min-w-16 ${listening === action.key ? "outline-2 outline-accent" : ""}`}
                 >
                   {listening === action.key
                     ? "按一个键…"
@@ -122,7 +122,7 @@ export function ShortcutPanel(props: {
           ))}
         </dl>
         {error && (
-          <p role="alert" className="mt-2 text-xs text-[var(--danger)]">
+          <p role="alert" className="mt-2 text-xs text-danger">
             {error}
           </p>
         )}
@@ -138,16 +138,16 @@ export function ShortcutPanel(props: {
           {FIXED_ROWS.map(([key, desc]) => (
             <div
               key={key}
-              className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-[var(--surface-2)]"
+              className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2"
             >
               <dt className="w-44 shrink-0">
                 <span className="kbd">{key}</span>
               </dt>
-              <dd className="min-w-0 flex-1 text-[var(--dim)]">{desc}</dd>
+              <dd className="min-w-0 flex-1 text-dim">{desc}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-xs leading-relaxed text-[var(--dim)]">
+        <p className="mt-3 text-xs leading-relaxed text-dim">
           键盘选中卡后，顶栏、图层方向键和属性面板都可用键盘操作；焦点环在深浅主题下都可见。
         </p>
       </DialogPanel>

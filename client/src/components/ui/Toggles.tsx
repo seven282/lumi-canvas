@@ -73,10 +73,10 @@ export function Checkbox(props: {
       />
       <span
         aria-hidden="true"
-        className={`ui-check-box flex shrink-0 items-center justify-center rounded-xs ${props.align === "start" ? "mt-0.5" : ""} ${props.disabled ? "opacity-50" : ""} peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] ${
+        className={`ui-check-box flex shrink-0 items-center justify-center rounded-xs ${props.align === "start" ? "mt-0.5" : ""} ${props.disabled ? "opacity-50" : ""} peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
           props.checked
-            ? "border-transparent bg-[var(--accent)] text-[var(--on-accent)]"
-            : "border-[var(--edge)] bg-[var(--surface)] text-transparent"
+            ? "border-transparent bg-accent text-[var(--on-accent)]"
+            : "border-[var(--edge)] bg-surface text-transparent"
         }`}
       >
         <Check size={15} strokeWidth={3.5} />
@@ -113,15 +113,15 @@ export function Radio(props: {
       />
       <span
         aria-hidden="true"
-        className={`ui-check-box flex shrink-0 items-center justify-center rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] ${
+        className={`ui-check-box flex shrink-0 items-center justify-center rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
           props.checked
-            ? "border-[var(--accent)] bg-[var(--surface)]"
-            : "border-[var(--edge)] bg-[var(--surface)]"
+            ? "border-accent bg-surface"
+            : "border-[var(--edge)] bg-surface"
         }`}
       >
         <span
           className={`ui-radio-dot rounded-full ${
-            props.checked ? "bg-[var(--accent)]" : "bg-transparent"
+            props.checked ? "bg-accent" : "bg-transparent"
           }`}
         />
       </span>

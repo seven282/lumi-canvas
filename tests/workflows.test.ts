@@ -80,7 +80,12 @@ describe("Dependabot + safety invariants", () => {
     // The old 3-pack set never passed in CI: bun-types +
     // @types/node (typecheck subset) and react/lucide/
     // react-query (behaviour tests) were missing.
-    expect(packs(ci)).toEqual(packs(release));
+    // One shared gate-deps composite; workflows carry no packs.
+    expect(packs(ci)).toEqual([]);
+    expect(packs(release)).toEqual([]);
+    expect(ci).toContain("uses: ./.github/actions/gate-deps");
+    expect(release).toContain("uses: ./.github/actions/gate-deps");
+    const gateDeps = read(".github/actions/gate-deps/action.yml");
     for (const spec of [
       "bun-types@1.4.2",
       "@types/node@26.6.5",
@@ -90,8 +95,11 @@ describe("Dependabot + safety invariants", () => {
       "lucide-react@0.469.0",
       "@tanstack/react-query@5.100.10",
       "@tanstack/query-core@5.100.10",
+      "@types/react@19.2.14",
+      "@types/react-dom@19.2.3",
+      "csstype@3.2.3",
     ]) {
-      expect(packs(ci)).toContain(spec);
+      expect(packs(gateDeps)).toContain(spec);
     }
   });
 

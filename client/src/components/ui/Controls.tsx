@@ -15,7 +15,7 @@ export function Segmented<T extends string | number>(props: {
 }) {
   return (
     <div className="mt-2.5 flex items-center gap-2">
-      <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">{props.label}</span>
+      <span className="w-10 shrink-0 text-xs font-medium text-dim">{props.label}</span>
       <div className="flex min-w-0 flex-1 gap-1" role="group" aria-label={props.label}>
         {props.options.map((o) => (
           <ToggleChip
@@ -45,12 +45,12 @@ export function AdvancedFold(props: {
   const [open, setOpen] = useState(false);
   const label = props.label ?? "高级设置";
   return (
-    <div className="mt-2.5 border-t border-[var(--border)] pt-1">
+    <div className="mt-2.5 border-t border-border pt-1">
       <Pressable
         aria-expanded={open}
         aria-label={`${open ? "收起" : "展开"}${label}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-1.5 py-1.5 text-left text-label font-medium text-[var(--dim)]"
+        className="flex w-full items-center gap-1.5 py-1.5 text-left text-label font-medium text-dim"
       >
         <SlidersHorizontal size={15} className="shrink-0" />
         {label}
@@ -87,11 +87,11 @@ export function HelpSection(props: {
       <summary className="flex min-h-11 items-center gap-2 py-2.5 font-medium">
         <span className="min-w-0 flex-1">{props.title}</span>
         {props.hint && (
-          <span className="shrink-0 text-xs font-normal text-[var(--dim)]">
+          <span className="shrink-0 text-xs font-normal text-dim">
             {props.hint}
           </span>
         )}
-        <ChevronDown size={15} className="help-chevron shrink-0 text-[var(--dim)]" />
+        <ChevronDown size={15} className="help-chevron shrink-0 text-dim" />
       </summary>
       {props.children}
     </details>

@@ -35,26 +35,26 @@ export function StoryProjectDialog(props: {
   ];
   return (
     <DialogShell onClose={props.onClose}>
-      <DialogPanel label="一句话 AI 建项目" size="lg" scroll roomy maxHeight="88%">
+      <DialogPanel size="lg" scroll roomy maxHeight="88%">
         <DialogHeader
-          title={<><Bot size={17} className="text-[var(--accent)]" />一句话 AI 建项目</>}
+          title={<><Bot size={17} className="text-accent" />一句话 AI 建项目</>}
           onClose={props.onClose}
           closeLabel="关闭一句话建项目"
         />
         <label
-          className="mt-4 block text-xs font-medium text-[var(--dim)]"
+          className="mt-4 block text-xs font-medium text-dim"
           htmlFor="story-input"
         >
           剧情梗概
         </label>
-        <Textarea variant="bare" id="story-input" aria-label="剧情梗概" className="mt-1 w-full rounded-card border border-transparent bg-[var(--surface-2)] px-3.5 py-3 text-sm leading-relaxed outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]" rows={4} {...FIELDS.createProjectFromStory.story} value={story} onChange={(e) => {
+        <Textarea variant="bare" id="story-input" aria-label="剧情梗概" className="mt-1 w-full rounded-card border border-transparent bg-surface-2 px-3.5 py-3 text-sm leading-relaxed outline-none placeholder:text-dim focus:border-accent focus:bg-surface" rows={4} {...FIELDS.createProjectFromStory.story} value={story} onChange={(e) => {
             setStory(e.target.value);
             setError("");
             setStoryError("");
           }} error={storyError || undefined} placeholder="如：一只怕黑的小鹿在雨夜给迷路的小女孩送伞，最后发现星星一直陪着它" />
         <div className="mt-2 flex flex-wrap gap-1.5">
           {examples.map((ex) => (
-            <Button variant="ghost" size="sm" className="text-[var(--dim)] hover:text-[var(--text)]"
+            <Button variant="ghost" size="sm" className="text-dim hover:text-[var(--text)]"
               key={ex}
               aria-label={`用示例梗概：${ex}`}
               onClick={() => setStory(ex)}
@@ -64,7 +64,7 @@ export function StoryProjectDialog(props: {
           ))}
         </div>
         <label
-          className="mt-3 block text-xs font-medium text-[var(--dim)]"
+          className="mt-3 block text-xs font-medium text-dim"
           htmlFor="story-name"
         >
           项目名（可选）
@@ -78,7 +78,7 @@ export function StoryProjectDialog(props: {
           onChange={(e) => setName(e.target.value)}
           placeholder="如：小鹿雨夜送伞"
         />
-        {error && <p className="mt-2 text-sm text-[var(--danger)]">{error}</p>}
+        {error && <p className="mt-2 text-sm text-danger">{error}</p>}
         <Button variant="primary" className="mt-4 w-full"
           aria-label="AI 生成项目"
           disabled={create.isPending}

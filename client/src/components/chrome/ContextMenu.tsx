@@ -10,7 +10,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { isFavorite, isPinned, isLayerLocked } from "../../lib/node-utils";
 import { cardStatusOf, nextCardStatus, type CardStatusKey } from "../../lib/card-status";
 import { dueLabel, duePresets } from "../../lib/card-due";
-import { ContextMenuItem } from "../ui";
+import { ContextMenuItem, MenuPanel } from "../ui";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode, type CanvasEdge } from "../../lib/types";
@@ -89,10 +89,10 @@ export const ContextMenu = memo(function ContextMenu(props: {
                 setContextMenu(null);
               }}
             />
-            <div
+            <MenuPanel
               role="menu"
               aria-label="画布菜单"
-              className="glass-panel menu-panel scroll-fade-y menu-in absolute z-menu max-h-context overflow-y-auto"
+              scroll className="max-h-context overflow-y-auto"
               style={{
                 left: clamp(
                   contextMenu.x -
@@ -143,7 +143,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                   const multi = selectedIds.length > 1;
                   return (
                     <>
-                      <p className="truncate px-3 pb-1 pt-2 text-xs font-medium text-[var(--dim)]" title={multi ? `已选 ${selectedIds.length} 张卡` : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}>
+                      <p className="truncate px-3 pb-1 pt-2 text-xs font-medium text-dim" title={multi ? `已选 ${selectedIds.length} 张卡` : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}>
                         {multi
                           ? `已选 ${selectedIds.length} 张卡`
                           : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}
@@ -343,7 +343,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           close();
                         }}
                       />
-                      <p className="px-3 pb-0.5 pt-1.5 text-xs font-medium text-[var(--dim)]">
+                      <p className="px-3 pb-0.5 pt-1.5 text-xs font-medium text-dim">
                         截止日期{dueLabel(targetNode.data) ? `：${dueLabel(targetNode.data)}` : ""}
                       </p>
                       {duePresets().map((preset) => (
@@ -379,7 +379,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                 }
                 return (
                   <>
-                    <p className="px-3 pb-1 pt-2 text-xs font-medium text-[var(--dim)]">
+                    <p className="px-3 pb-1 pt-2 text-xs font-medium text-dim">
                       {contextMenu.createOnly ? "在这里新建" : "新建卡片"}
                     </p>
                     <ContextMenuItem label="文字" hint="T" onClick={() => { addNode("text", at); close(); }} />
@@ -406,7 +406,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                     <ContextMenuItem label="InstantID 节点" onClick={() => { addNode("instantid", at); close(); }} />
                     {!contextMenu.createOnly && (
                       <>
-                        <div aria-hidden="true" className="mx-2 my-1 h-px bg-[var(--border)]" />
+                        <div aria-hidden="true" className="mx-2 my-1 h-px bg-border" />
                         <ContextMenuItem
                           label="粘贴"
                           hint="Ctrl+V"
@@ -458,7 +458,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                             close();
                           }}
                         />
-                        <div aria-hidden="true" className="mx-2 my-1 h-px bg-[var(--border)]" />
+                        <div aria-hidden="true" className="mx-2 my-1 h-px bg-border" />
                         <ContextMenuItem
                           label="一句话 AI 建项目"
                           onClick={() => {
@@ -485,7 +485,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                   </>
                 );
               })()}
-            </div>
+            </MenuPanel>
           </>
         )}
     </>

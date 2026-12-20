@@ -2,9 +2,10 @@
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampData, clampTitle, parseDataStrict, referenceImageSchema } from "../core";
-import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, recordOps, touchBoardStatement, enforceRateLimit, resolveBlobUrls, pruneRetention, discardBlob } from "../shared";
+import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, getNodeRow, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, recordOps, touchBoardStatement, enforceRateLimit, resolveBlobUrls, pruneRetention, discardBlob, batchWithBoardCapacity } from "../shared";
 import { idSchema, instructionSchema, orientationSchema } from "../validation";
 import { aggregateGenerationStats } from "../generation-stats";
 
@@ -231,8 +232,8 @@ export const generationActions = {
         createdAt: now, updatedAt: now,
       };
       try {
-        await db.batch([
-          db.insert(schema.nodes).values(result),
+        await batchWithBoardCapacity(ctx, freshSource.boardId, 1, 1, [
+          db.insert(schema.nodes).values(result) as BatchItem<"sqlite">,
           db.insert(schema.edges).values({
             id: edgeId, boardId: freshSource.boardId,
             fromId: freshSource.id, toId: resultId, label: "生成结果",
@@ -243,12 +244,13 @@ export const generationActions = {
             instruction, prompt: finalPrompt.slice(0, 3000),
             orientation, imageBlobKey: media.blobKey,
           }),
+          // Rev bump in the same batch (fix 267).
+          touchBoardStatement(ctx, freshSource.boardId),
         ]);
       } catch (e) {
         await discardBlob(ctx, media.blobKey);
         throw e;
       }
-      await touchBoard(ctx, freshSource.boardId);
       await logActivity(
         ctx,
         freshSource.boardId,

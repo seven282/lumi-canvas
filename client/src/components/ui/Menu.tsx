@@ -1,7 +1,7 @@
 // Unified menu rows — every dropdown / context menu in the canvas
 // renders these, so menu rhythm (padding, radius, hint slot, danger
 // tone) stays one spec (.menu-* in styles/components-*.css).
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { Pressable, RowButton } from "./Button";
 
 type NativeButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
@@ -51,14 +51,49 @@ export function ContextMenuItem(props: {
       role="menuitem"
       aria-label={props.label}
       onClick={props.onClick}
-      className={`w-full ${props.danger ? "text-[var(--danger)]" : ""}`}
+      className={`w-full ${props.danger ? "text-danger" : ""}`}
     >
       <span className="min-w-0 flex-1 truncate" title={props.label}>{props.label}</span>
       {props.hint && (
-        <span className="shrink-0 text-caption text-[var(--dim)]">
+        <span className="shrink-0 text-caption text-dim">
           {props.hint}
         </span>
       )}
     </RowButton>
+  );
+}
+
+/** Menu panel shell: tone/wide/scroll/layer/animation unified
+ *  here so call sites only pass positioning (left/top/origin/
+ *  size) in className. flipUp opens upward (menu-up-in);
+ *  leaving plays menu-out. Bare menu-panel classes outside
+ *  this file are lint-ratcheted. */
+export function MenuPanel({
+  tone = "glass",
+  wide = false,
+  scroll = false,
+  layer = "menu",
+  flipUp = false,
+  leaving = false,
+  className = "",
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & {
+  tone?: "glass" | "dark";
+  wide?: boolean;
+  scroll?: boolean;
+  layer?: "menu" | "rail";
+  flipUp?: boolean;
+  leaving?: boolean;
+}) {
+  const anim = leaving ? "menu-out leaving" : flipUp ? "menu-up-in" : "menu-in";
+  return (
+    <div
+      {...rest}
+      className={`${tone === "dark" ? "dark-menu" : "glass-panel"} menu-panel${
+        wide ? " menu-panel-wide" : ""
+      }${scroll ? " scroll-fade-y" : ""} absolute ${layer === "rail" ? "z-rail" : "z-menu"} ${anim}${
+        className ? ` ${className}` : ""
+      }`}
+    />
   );
 }

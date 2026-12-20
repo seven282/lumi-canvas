@@ -85,10 +85,10 @@ export function TimelineDialogue(props: {
   };
   return (
     <div className="px-3.5 pt-2" role="group" aria-label="台词字数统计">
-      <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-[var(--dim)]">
-        <MessageSquareText size={13} className="shrink-0 text-[var(--accent)]" />
+      <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-dim">
+        <MessageSquareText size={13} className="shrink-0 text-accent" />
         <span className="min-w-0 flex-1">台词统计：{stats.summary}</span>
-        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-[var(--accent)]"
+        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-accent"
           aria-label="导出镜头清单打印版 HTML"
           disabled={printing}
           onClick={() => void printList()}
@@ -98,7 +98,7 @@ export function TimelineDialogue(props: {
         </Button>
       </p>
       {stats.totalChars > 0 && (
-        <div className="flex flex-wrap gap-x-2 gap-y-0.5 pt-1 text-caption tabular-nums text-[var(--dim)]">
+        <div className="flex flex-wrap gap-x-2 gap-y-0.5 pt-1 text-caption tabular-nums text-dim">
           {stats.perShot
             .filter((s) => s.chars > 0)
             .map((s) => (

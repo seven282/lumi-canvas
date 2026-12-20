@@ -5,7 +5,7 @@ import { TEXT_COLORS } from "../../../lib/text-style";
 import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
-import { ColorInput, Slider, SwatchButton, ToggleChip } from "../../ui";
+import { Slider, SwatchButton, SwatchColorInput, ToggleChip } from "../../ui";
 import { type CanvasNode } from "../../../lib/types";
 
 export function ShapeStyleSection(props: {
@@ -25,7 +25,7 @@ export function ShapeStyleSection(props: {
               setData((d) => ({ ...d, ...shapeStyleData({ ...shapeStyleOf(d), ...patch }) }));
             const colorRow = (field: "fill" | "stroke", label: string) => (
               <div className="mt-2.5 flex items-center gap-1.5">
-                <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">{label}</span>
+                <span className="w-10 shrink-0 text-xs font-medium text-dim">{label}</span>
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
                   <SwatchButton
                     aria-label={field === "fill" ? "无填充" : "无描边"}
@@ -44,16 +44,15 @@ export function ShapeStyleSection(props: {
                       style={{ background: hex, borderColor: style[field] === hex ? "var(--text)" : "var(--border)" }}
                     />
                   ))}
-                  <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-label text-[var(--on-solid)]" title={`自定义${label}`} style={{ background: SWATCH_RAINBOW }}>
+                  <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-[var(--on-solid)]" title={`自定义${label}`} style={{ background: SWATCH_RAINBOW }} aria-label={`自定义${label}`} value={style[field] || CONTENT_SHAPE_FILL} onChange={(e) => apply({ [field]: e.target.value })}>
                     +
-                    <ColorInput aria-label={`自定义${label}`} className="absolute inset-0 cursor-pointer opacity-0" value={style[field] || CONTENT_SHAPE_FILL} onChange={(e) => apply({ [field]: e.target.value })} />
-                  </label>
+                  </SwatchColorInput>
                 </div>
               </div>
             );
             const slider = (label: string, value: number, min: number, max: number, unit: string, onChange: (v: number) => void) => (
               <div className="mt-2.5 flex items-center gap-2">
-                <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">{label}</span>
+                <span className="w-10 shrink-0 text-xs font-medium text-dim">{label}</span>
                 <Slider label={label} min={min} max={max} value={value} onChange={onChange} />
                 <span className="w-12 shrink-0 text-right text-label tabular-nums">{value}{unit}</span>
               </div>

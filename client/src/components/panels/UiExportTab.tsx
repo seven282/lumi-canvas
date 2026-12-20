@@ -38,14 +38,14 @@ export function UiExportTab(props: {
           variant="accentSoft" size="lg" className="px-3.5 py-3 hover:bg-[var(--accent-soft)] r-md"
           onClick={run}
         >
-          <Download size={17} className="shrink-0 text-[var(--accent)]" />
+          <Download size={17} className="shrink-0 text-accent" />
           <span className="min-w-0">
             <span className="block text-sm font-semibold">{label}</span>
-            <span className="block text-xs text-[var(--dim)]">{hint}</span>
+            <span className="block text-xs text-dim">{hint}</span>
           </span>
         </RowButton>
       ))}
-      <p className="pt-1 text-label leading-relaxed text-[var(--dim)]">
+      <p className="pt-1 text-label leading-relaxed text-dim">
         {designSummary(design)}。交互状态（hover/加载/空态）建议多建几张画板分别表达。
       </p>
     </div>

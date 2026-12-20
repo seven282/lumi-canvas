@@ -35,7 +35,10 @@ function makeCtx(hooks: { beforeBatch?: () => void } = {}) {
     get(target, prop, receiver) {
       if (prop === "batch") {
         return async (statements: unknown[]) => {
-          if (batchHook) { const hook = batchHook; batchHook = undefined; hook(); }
+          // Fix 267: createNode etc. now batch too, so the hook
+          // is only consumed once it reports itself armed
+          // (returns non-false); setup batches pass through.
+          if (batchHook && batchHook() !== false) batchHook = undefined;
           // Atomic batch double (review 136): one sqlite
           // transaction, per-statement returning() results —
           // matching production db.batch so CAS zero-row checks
@@ -85,6 +88,7 @@ describe("item 101: batchUpdateNodes conflict is all-or-nothing", () => {
     let victimId = 0;
     const ctx = makeCtx({
       beforeBatch: () => {
+        if (!victimId) return false;
         ctx.sqlite.exec(
           `UPDATE nodes SET updated_at = updated_at + 5000 WHERE id = ${victimId}`,
         );
@@ -115,6 +119,7 @@ describe("item 101: batchUpdateNodes conflict is all-or-nothing", () => {
     let victimId = 0;
     const ctx = makeCtx({
       beforeBatch: () => {
+        if (!victimId) return false;
         ctx.sqlite.exec(`DELETE FROM nodes WHERE id = ${victimId}`);
       },
     });

@@ -39,7 +39,7 @@ export function GanttBoard(props: {
   const milestones = milestoneState(props.nodes, today);
   const titleOf = (node: CanvasNode) => node.title || KIND_META[node.kind].label;
   const dateInput = (node: CanvasNode, field: "start" | "due", value: string) => (
-    <span className="flex items-center gap-1 text-caption text-[var(--dim)]">
+    <span className="flex items-center gap-1 text-xs text-dim">
       {field === "start" ? "开始" : "截止"}
       <DateField
         ariaLabel={`改 ${titleOf(node)} 的${field === "start" ? "开始" : "截止"}日期`}
@@ -60,11 +60,11 @@ export function GanttBoard(props: {
     .join(" · ");
   return (
     <DialogShell onClose={props.onClose}>
-      <DialogPanel label="甘特图" size="3xl" column compact maxHeight="88%">
+      <DialogPanel size="3xl" column compact maxHeight="88%">
         <DialogHeader
           title={
             <>
-              <ChartGantt size={18} className="shrink-0 text-[var(--accent)]" />
+              <ChartGantt size={18} className="shrink-0 text-accent" />
               甘特图
             </>
           }
@@ -77,7 +77,7 @@ export function GanttBoard(props: {
             <EmptyState compact title="还没有排期的卡" hint="先设截止日期。" />
           ) : (
             <>
-              <div className="flex justify-between text-caption tabular-nums text-[var(--dim)]" aria-hidden="true">
+              <div className="flex justify-between text-caption tabular-nums text-dim" aria-hidden="true">
                 <span>{model.rangeStart}</span>
                 <span>今天 {today}</span>
                 <span>{model.rangeEnd}</span>
@@ -95,17 +95,17 @@ export function GanttBoard(props: {
                       ? "var(--danger)"
                       : (status?.color ?? "var(--accent)");
                   return (
-                    <li key={node.id} className="rounded-card bg-[var(--surface)] p-2.5 shadow-sm">
+                    <li key={node.id} className="rounded-card bg-surface p-2.5 shadow-sm">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <RowButton
                           aria-label={`定位到卡片 ${titleOf(node)}`}
                           variant="bare" className="min-w-0 gap-1.5"
                           onClick={() => props.onLocate(node)}
                         >
-                          <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
+                          <span className="shrink-0 text-dim">{KIND_META[node.kind].icon}</span>
                           <span className="max-w-45 truncate text-label font-medium" title={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
                         </RowButton>
-                        <span className="text-caption tabular-nums text-[var(--dim)]">
+                        <span className="text-xs tabular-nums text-dim">
                           {ganttRangeLabel(row)}
                           {status ? ` · ${status.label}` : ""}
                           {row.overdue ? " · 已逾期" : ""}
@@ -116,29 +116,29 @@ export function GanttBoard(props: {
                           </span>
                         )}
                         {waiting.length > 0 && (
-                          <span className="text-caption text-[var(--dim)]">
+                          <span className="text-xs text-dim">
                             {waiting.length} 张卡等它
                           </span>
                         )}
                         {critical.ids.has(node.id) && (
-                          <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-caption font-medium text-[var(--danger)]">
+                          <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-caption font-medium text-danger">
                             关键路径
                           </span>
                         )}
                         {isMilestone(node.data) && (
-                          <span className="flex items-center gap-0.5 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-caption font-medium text-[var(--accent)]">
+                          <span className="flex items-center gap-0.5 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-caption font-medium text-accent">
                             <Diamond size={10} aria-hidden="true" />
                             里程碑{row.done ? " · 已达成" : row.overdue ? " · 已逾期" : ""}
                           </span>
                         )}
                       </div>
                       <div
-                        className={`relative mt-1.5 h-4 rounded-full bg-[var(--surface-2)] ${critical.ids.has(node.id) ? "ring-1 ring-[var(--danger)]" : ""}`}
+                        className={`relative mt-1.5 h-4 rounded-full bg-surface-2 ${critical.ids.has(node.id) ? "ring-1 ring-danger" : ""}`}
                         role="img"
                         aria-label={`${titleOf(node)} ${ganttRangeLabel(row)}，进度 ${Math.round(row.progress * 100)}%`}
                       >
                         {model.todayPct != null && (
-                          <span aria-hidden="true" className="absolute -top-0.5 h-5 w-px bg-[var(--danger)] opacity-70" style={{ left: `${model.todayPct}%` }} />
+                          <span aria-hidden="true" className="absolute -top-0.5 h-5 w-px bg-danger opacity-70" style={{ left: `${model.todayPct}%` }} />
                         )}
                         <span
                           aria-hidden="true"
@@ -171,9 +171,9 @@ export function GanttBoard(props: {
                             里程碑
                           </ToggleChip>
                           <span className="flex flex-wrap items-center gap-1">
-                            <Link2 size={12} className="shrink-0 text-[var(--dim)]" aria-hidden="true" />
+                            <Link2 size={12} className="shrink-0 text-dim" aria-hidden="true" />
                             {dep.deps.map((d) => (
-                              <span key={d.id} className="flex items-center gap-0.5 rounded-full bg-[var(--surface-2)] py-0.5 pl-2 pr-1 text-caption">
+                              <span key={d.id} className="flex items-center gap-0.5 rounded-full bg-surface-2 py-0.5 pl-2 pr-1 text-caption">
                                 先做「{titleOf(d)}」
                                 <IconButton
                                   aria-label={`移除 ${titleOf(node)} 对 ${titleOf(d)} 的依赖`}
@@ -189,11 +189,11 @@ export function GanttBoard(props: {
                               </span>
                             ))}
                             {dep.missingIds.length > 0 && (
-                              <span className="text-caption text-[var(--danger)]">
+                              <span className="text-xs text-danger">
                                 {dep.missingIds.length} 个前置卡已删除
                                 <TextButton
                                   aria-label={`清理 ${titleOf(node)} 已删除的前置依赖`}
-                                  tone="accent" size="sm" className="ml-1 text-[var(--accent)]"
+                                  tone="accent" size="sm" className="ml-1 text-accent"
                                   onClick={() =>
                                     props.onSetData(node, { dependsOn: serializeDeps(dep.deps.map((x) => x.id)) })
                                   }
@@ -205,7 +205,7 @@ export function GanttBoard(props: {
                             {candidates.length > 0 && (
                               <Select
                                 aria-label={`给 ${titleOf(node)} 添加前置依赖卡`}
-                                className="max-w-37.5 rounded-full border border-transparent bg-[var(--surface-2)] px-2 py-1 text-caption outline-none focus:border-[var(--accent)]"
+                                className="max-w-37.5 rounded-full border border-transparent bg-surface-2 px-2 py-1 text-caption outline-none focus:border-accent"
                                 value=""
                                 onChange={(e) => {
                                   const depId = Number(e.target.value);
@@ -233,7 +233,7 @@ export function GanttBoard(props: {
                 })}
               </ul>
               {model.rows.length > visibleLimit && (
-                <Button variant="ghost" size="sm" className="mt-2 w-full text-[var(--dim)] hover:text-[var(--text)]"
+                <Button variant="ghost" size="sm" className="mt-2 w-full text-dim hover:text-[var(--text)]"
                   aria-label="显示更多甘特行"
                   onClick={() => setVisibleLimit((v) => v + 150)}
                 >
@@ -247,13 +247,13 @@ export function GanttBoard(props: {
               <h3 className="mt-3 text-label font-semibold">未排期 · {model.unscheduled.length} 张</h3>
               <ul className="mt-1.5 flex flex-col gap-1.5">
                 {model.unscheduled.slice(0, 20).map((node) => (
-                  <li key={node.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-[var(--surface)] px-2.5 py-1.5 shadow-sm">
+                  <li key={node.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface px-2.5 py-1.5 shadow-sm">
                     <RowButton
                       aria-label={`定位到卡片 ${titleOf(node)}`}
                       variant="bare" className="flex-1 min-w-0 gap-1.5"
                       onClick={() => props.onLocate(node)}
                     >
-                      <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
+                      <span className="shrink-0 text-dim">{KIND_META[node.kind].icon}</span>
                       <span className="truncate text-label font-medium" title={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
                     </RowButton>
                     {!props.readOnly && dateInput(node, "due", "")}
@@ -261,7 +261,7 @@ export function GanttBoard(props: {
                 ))}
               </ul>
               {model.unscheduled.length > 20 && (
-                <p className="py-1 text-caption text-[var(--dim)]">只列前 20 张，其余在日历视图排期。</p>
+                <p className="py-1 text-xs text-dim">只列前 20 张，其余在日历视图排期。</p>
               )}
             </>
           )}

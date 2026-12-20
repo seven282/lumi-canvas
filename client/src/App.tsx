@@ -31,6 +31,7 @@ import { DuplicateCleanup } from "./components/chrome/DuplicateCleanup";
 import { CanvasDialogs } from "./components/chrome/CanvasDialogs";
 import { TimelineDock } from "./components/chrome/TimelineDock";
 import { RightPanels } from "./components/chrome/RightPanels";
+import { DotGridLayer } from "./components/chrome/DotGridLayer";
 import { TailOverlays } from "./components/chrome/TailOverlays";
 import { FileInputs } from "./components/chrome/FileInputs";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
@@ -299,18 +300,8 @@ export function App() {
           ref={canvasRef}
           role="application"
           aria-label="无限画布：选择工具拖空白框选，抓手工具或按住空格拖动画布，滚轮或双指缩放，拖动卡片移动位置"
-          className={`canvas-dots no-touch-action absolute inset-0 select-none ${panning ? "cursor-grabbing" : connectFromId != null || textToolArmed ? "cursor-crosshair" : handTool || spaceDown ? "cursor-grab" : "cursor-default"}`}
-          style={{
-            backgroundSize: `${Math.max(1, gridSpacing(gridDensity)) * viewport.k}px ${Math.max(1, gridSpacing(gridDensity)) * viewport.k}px`,
-            backgroundPosition: `${viewport.x}px ${viewport.y}px`,
-            ...(canvasBgOf(canvasBg).bg
-              ? {
-                  backgroundColor: canvasBgOf(canvasBg).bg as string,
-                  backgroundImage: `radial-gradient(circle, ${canvasBgOf(canvasBg).dot} 1px, transparent 1px)`,
-                }
-              : {}),
-            ...(gridDensity === "off" ? { backgroundImage: "none" } : {}),
-          }}
+          className={`no-touch-action absolute inset-0 select-none ${panning ? "cursor-grabbing" : connectFromId != null || textToolArmed ? "cursor-crosshair" : handTool || spaceDown ? "cursor-grab" : "cursor-default"}`}
+          style={{ backgroundColor: canvasBgOf(canvasBg).bg ?? "var(--canvas)" }}
           onDragOver={(e) => {
             if (
               e.dataTransfer.types.includes("application/x-canvas-library") ||
@@ -375,6 +366,9 @@ export function App() {
             });
           }}
         >
+          {gridDensity !== "off" && (
+            <DotGridLayer viewport={viewport} spacing={gridSpacing(gridDensity)} dot={canvasBgOf(canvasBg).dot} panning={panning} />
+          )}
           <div
             className="absolute left-0 top-0"
             style={{
@@ -477,6 +471,9 @@ export function App() {
           setTimelinePreview={setTimelinePreview} showMinimap={showMinimap} showTimeline={showTimeline} timelinePreview={timelinePreview} viewport={viewport}
         />
         <RightPanels
+          activeBoardId={activeBoardId} edges={edges} generatingId={generatingId} inspectorFocus={inspectorFocus}
+          inspectorNode={inspectorNode} inspectorWidth={inspectorWidth} nodes={nodes} readOnly={readOnly}
+          selectedIds={selectedIds} selectedImageRefs={selectedImageRefs}
           addCommentFor={addCommentFor} aiPresence={aiPresence} generatePresence={generatePresence} inspectorPresence={inspectorPresence}
           readOnlyManual={readOnlyManual} renderAiChat={renderAiChat} renderGeneratePanel={renderGeneratePanel} renderInspector={renderInspector} selected={selected}
         />

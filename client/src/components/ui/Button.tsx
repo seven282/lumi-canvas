@@ -76,7 +76,6 @@ export type IconButtonVariant =
   | "dangerHover"
   | "overlay"
   | "overlayStrong"
-  | "overlayGhost"
   | "toggle"
   | "bordered"
   | "toolbar";
@@ -114,7 +113,7 @@ export function IconButton({
   variant?: IconButtonVariant;
   size?: IconButtonSize;
   width?: number;
-  shape?: "round" | "square" | "squircle";
+  shape?: "round" | "square";
   active?: boolean;
   loading?: boolean;
 }) {
@@ -224,7 +223,6 @@ export type RowButtonVariant =
   | "bare"
   | "surface"
   | "accentSoft"
-  | "dangerSoft"
   | "selected";
 export type RowButtonSize = "xs" | "sm" | "md" | "lg";
 
@@ -317,7 +315,7 @@ export function TextButton({
   ref,
   ...rest
 }: NativeButtonProps & {
-  tone?: "accent" | "dim" | "danger" | "inherit";
+  tone?: "accent" | "dim" | "danger";
   size?: "xs" | "sm" | "md";
 }) {
   return (

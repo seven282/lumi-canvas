@@ -150,7 +150,7 @@ export function UiDesignPreview(props: { design: UiDesign; width: number; height
   const w = design.frame.w * scale;
   const h = design.frame.h * scale;
   return (
-    <div aria-hidden="true" className="relative h-full w-full overflow-hidden bg-[var(--surface-2)]">
+    <div aria-hidden="true" className="relative h-full w-full overflow-hidden bg-surface-2">
       <div
         className="absolute overflow-hidden"
         style={{

@@ -71,7 +71,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
   return (
     <aside
       aria-label="资产管理：全部资产"
-      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-85`}
+      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-85`}
     >
       <AssetsHeader
         tab={props.tab}
@@ -79,12 +79,12 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
         countLabel={`全部项目 · ${total} 件`}
         onClose={props.onClose}
       />
-      <div className="border-b border-[var(--border)] px-3 py-2.5">
+      <div className="border-b border-border px-3 py-2.5">
         <div className="flex items-center gap-1.5">
           <div className="relative min-w-0 flex-1">
             <Search
               size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--dim)]"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim"
             />
             <Input
               aria-label="搜索资产"
@@ -103,7 +103,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
           >
             <SlidersHorizontal size={17} />
             {category !== "全部" && (
-              <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+              <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
             )}
           </IconButton>
         </div>
@@ -163,17 +163,17 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                   );
                   e.dataTransfer.effectAllowed = "copy";
                 }}
-                className="overflow-hidden rounded-xl bg-[var(--surface-2)]"
+                className="overflow-hidden rounded-xl bg-surface-2"
                 title="拖到画布上放入"
               >
                 {item.imageUrl ? (
                   <SafeImage
                     src={item.imageUrl}
                     alt=""
-                    className="h-16 w-full bg-[var(--surface)] object-cover"
+                    className="h-16 w-full bg-surface object-cover"
                   />
                 ) : (
-                  <div className="flex h-16 items-center justify-center bg-[var(--surface)] text-[var(--dim)]">
+                  <div className="flex h-16 items-center justify-center bg-surface text-dim">
                     {KIND_META[item.kind].icon}
                   </div>
                 )}
@@ -184,7 +184,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                     )}
                     <span className="truncate" title={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>{item.title || "未命名"}</span>
                   </p>
-                  <p className="mt-0.5 truncate text-caption text-[var(--dim)]" title={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`}>
+                  <p className="mt-0.5 truncate text-caption text-dim" title={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`}>
                     {item.category} · {item.boardName}
                     {item.boardId === props.activeBoardId ? "（本项目）" : ""}
                   </p>
@@ -200,7 +200,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
             ))}
           </div>
           {(visible.length > visibleLimit || items.length < total) && (
-            <Button variant="ghost" size="sm" className="mt-3 w-full text-[var(--dim)] hover:text-[var(--text)]"
+            <Button variant="ghost" size="sm" className="mt-3 w-full text-dim hover:text-[var(--text)]"
               aria-label="显示更多资产"
               onClick={() => {
                 setVisibleLimit((v) => v + 60);

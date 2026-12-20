@@ -73,10 +73,10 @@ export function TimelinePanel(props: {
       className="glass-panel banner-in scroll-fade-y absolute inset-x-2 bottom-safe-offset-20 z-rail max-h-[64%] overflow-y-auto r-lg sm:inset-x-4 sm:bottom-16"
     >
       <div className="flex flex-wrap items-center gap-1.5 px-3 sm:gap-2 sm:px-3.5 pt-2.5">
-        <Film size={15} className="shrink-0 text-[var(--accent)]" />
+        <Film size={15} className="shrink-0 text-accent" />
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold" title="时间线">
           时间线
-          <span className="ml-2 text-xs font-normal tabular-nums text-[var(--dim)]">
+          <span className="ml-2 text-xs font-normal tabular-nums text-dim">
             {props.shots.length} 镜{totalSec > 0 ? ` · 约 ${formatTimecode(totalSec)}` : ""}
             {props.shots.length > 0 && unchecked > 0 ? ` · 未质检 ${unchecked}` : ""}
             {needsFix > 0 ? ` · 需修复 ${needsFix}` : ""}
@@ -133,7 +133,7 @@ export function TimelinePanel(props: {
       {props.shots.length >= 2 && (() => {
         const rhythm = analyzeShotRhythm(props.shots.map((s) => parseDurationSeconds(s.data.duration)));
         return (
-          <p aria-label="镜头节奏分析" className="px-3.5 pt-1 text-xs leading-relaxed text-[var(--dim)]">
+          <p aria-label="镜头节奏分析" className="px-3.5 pt-1 text-xs leading-relaxed text-dim">
             节奏分析：平均 {rhythm.avgSec}s · 中位 {rhythm.medianSec}s · 最长第 {rhythm.longestIndex + 1} 镜 {rhythm.longestSec}s · 最短 {rhythm.shortestSec}s — {rhythm.verdict}
           </p>
         );
@@ -142,12 +142,12 @@ export function TimelinePanel(props: {
         const music = suggestMusic(props.shots, props.shots.map((s) => parseDurationSeconds(s.data.duration)));
         const emptySound = props.shots.filter((s) => !(s.data.sound ?? "").trim());
         return (
-          <div aria-label="配乐建议" className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3.5 pt-1 text-xs leading-relaxed text-[var(--dim)]">
+          <div aria-label="配乐建议" className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3.5 pt-1 text-xs leading-relaxed text-dim">
             <span className="min-w-0">
               配乐建议：{music.mood} · {music.style} · {music.bpm} BPM · {music.instruments}（{music.reason}）
             </span>
             {!props.readOnly && emptySound.length > 0 && (
-              <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)]"
+              <Button variant="ghost" size="sm" className="shrink-0 text-accent"
                 aria-label={`把配乐建议写入 ${emptySound.length} 个还没填音效配乐的镜头`}
                 onClick={() => props.onApplyMusic(emptySound, music.soundLine)}
                 >
@@ -208,7 +208,7 @@ export function TimelinePanel(props: {
                     props.onReorder(list);
                     setDragId(null);
                   }}
-                  className={`shrink-0 overflow-hidden rounded-card border ${active ? "border-[var(--selection)]" : "border-[var(--border)]"} bg-[var(--surface)] ${dragId === shot.id ? "opacity-50" : ""}`}
+                  className={`shrink-0 overflow-hidden rounded-card border ${active ? "border-[var(--selection)]" : "border-border"} bg-surface ${dragId === shot.id ? "opacity-50" : ""}`}
                   style={{ width: widths[i] }}
                 >
                   <TileButton
@@ -216,17 +216,17 @@ export function TimelinePanel(props: {
                     onClick={() => props.onSelect(shot)}
                     className="w-full rounded-none overflow-visible"
                   >
-                    <span className="relative block h-10 bg-[var(--surface-2)] sm:h-15.5">
+                    <span className="relative block h-10 bg-surface-2 sm:h-15.5">
                       {thumb ? (
                         <SafeImage src={thumb} alt="" compact className="absolute inset-0 h-full w-full object-cover" />
                       ) : (
-                        <span className="flex h-full items-center justify-center text-[var(--dim)]"><Clapperboard size={22} /></span>
+                        <span className="flex h-full items-center justify-center text-dim"><Clapperboard size={22} /></span>
                       )}
                       <span className="absolute left-1.5 top-1.5 rounded-full bg-[var(--overlay)] px-1.5 py-0.5 text-caption font-semibold tabular-nums text-[var(--on-solid)]">
                         镜 {shotSeqLabel(shot, i)}
                       </span>
                       {verdict && verdict !== "未检" && (
-                        <span className={`absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-caption font-semibold text-[var(--on-solid)] ${verdict === "通过" ? "bg-[var(--success)]" : verdict === "需修复" ? "bg-[var(--warning)]" : "bg-[var(--danger)]"}`}>
+                        <span className={`absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-caption font-semibold text-[var(--on-solid)] ${verdict === "通过" ? "bg-[var(--success)]" : verdict === "需修复" ? "bg-[var(--warning)]" : "bg-danger"}`}>
                           {verdict}
                         </span>
                       )}
@@ -241,22 +241,22 @@ export function TimelinePanel(props: {
                           key={stop}
                           aria-hidden="true"
                           title={`关键帧 ${stop}%`}
-                          className="absolute bottom-1 h-2 w-2 rotate-45 bg-[var(--accent)] ring-1 ring-[var(--on-solid)]"
+                          className="absolute bottom-1 h-2 w-2 rotate-45 bg-accent ring-1 ring-[var(--on-solid)]"
                           style={{ left: `calc(${stop}% - 4px)` }}
                         />
                       ))}
                     </span>
                     <span className="block truncate px-2 pt-1.5 text-xs font-semibold" title={shot.title || "未命名镜头"} data-i18n-ignore={shot.title ? true : undefined}>{shot.title || "未命名镜头"}</span>
-                    <span className="block truncate px-2 pb-1 text-caption text-[var(--dim)]" title={shotMeta}>
+                    <span className="block truncate px-2 pb-1 text-caption text-dim" title={shotMeta}>
                       {shotMeta}
                     </span>
                   </TileButton>
                   {!props.readOnly && (
-                    <div className="flex items-center justify-between border-t border-[var(--border)] px-1 py-0.5">
+                    <div className="flex items-center justify-between border-t border-border px-1 py-0.5">
                       <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 前移`} disabled={i === 0} onClick={() => props.onMove(shot, -1)} size={28} width={32} shape="square" className="justify-center">
                         <ChevronLeft size={15} />
                       </IconButton>
-                      <span aria-hidden="true" className="truncate text-caption text-[var(--dim)]" title={i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}>
+                      <span aria-hidden="true" className="truncate text-caption text-dim" title={i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}>
                         {i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}
                       </span>
                       <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 后移`} disabled={i === props.shots.length - 1} onClick={() => props.onMove(shot, 1)} size={28} width={32} shape="square" className="justify-center">
@@ -278,9 +278,9 @@ export function TimelinePanel(props: {
                   className={`flex h-6 shrink-0 items-center overflow-hidden rounded-lg px-2 text-caption leading-tight ${
                     shot.data.dialogue
                       ? fit.level === "over"
-                        ? "bg-[var(--danger-soft)] text-[var(--danger)]"
-                        : "bg-[var(--surface-2)] text-[var(--text)]"
-                      : "bg-[var(--surface-2)] text-[var(--dim)] opacity-60"
+                        ? "bg-[var(--danger-soft)] text-danger"
+                        : "bg-surface-2 text-[var(--text)]"
+                      : "bg-surface-2 text-dim opacity-60"
                   }`}
                   title={shot.data.dialogue ? `${shot.data.dialogue}（${fit.hint}）` : "无台词"}
                 >
@@ -299,7 +299,7 @@ export function TimelinePanel(props: {
                   className={`flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-lg px-2 text-caption leading-tight ${
                     audios.length
                       ? "bg-[var(--success-soft)] text-[var(--text)]"
-                      : "bg-[var(--surface-2)] text-[var(--dim)] opacity-60"
+                      : "bg-surface-2 text-dim opacity-60"
                   }`}
                   title={audios.length ? audios.map((a) => audioMixHint(a.data)).join("；") : "还没连音频卡"}
                 >
@@ -307,7 +307,7 @@ export function TimelinePanel(props: {
                   {audios[0] && (audios[0].data.waveform ?? "").split(",").filter(Boolean).length >= 8 && (
                     <span aria-hidden="true" className="flex h-4 shrink-0 items-center gap-px" title={`音频波形：${audios[0].title || "音频"}`}>
                       {resamplePeaks(waveformPeaks(audios[0]), 18).map((peak, bi) => (
-                        <span key={bi} className="w-0.5 rounded-full bg-[var(--accent)]" style={{ height: `${Math.max(18, peak)}%` }} />
+                        <span key={bi} className="w-0.5 rounded-full bg-accent" style={{ height: `${Math.max(18, peak)}%` }} />
                       ))}
                     </span>
                   )}

@@ -96,7 +96,8 @@ describe("路径4 UI 导出代码", () => {
   });
   test("更多工具菜单固定定位，顶部项不被裁出视口（探针 P1）", () => {
     const rail = read("client/src/components/chrome/LeftRail.tsx");
-    expect(rail).toContain("absolute left-16 top-16");
+    expect(rail).toContain("left-16 top-16");
+    expect(rail).toContain("<MenuPanel"); // panel shell unified in ui/Menu (absolute inside)
     expect(rail).toContain("max-h-rail-menu"); // vh fallback + dvh (code-review 15)
     expect(rail).not.toContain("absolute bottom-0 left-full");
   });

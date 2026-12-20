@@ -22,22 +22,18 @@ export function normalizeDue(value: string | undefined): string {
 export function dueOf(data: Record<string, string>): string {
   return normalizeDue(data.due);
 }
-
 /** Local "YYYY-MM-DD" for a Date (never UTC — deadlines are local). */
 export function dueKeyOf(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
-
 export function todayKey(now: Date = new Date()): string {
   return dueKeyOf(now);
 }
-
 function dayNumber(key: string): number {
   const [y = 1970, mo = 1, d = 1] = key.split("-").map(Number);
   return Math.round(Date.UTC(y, mo - 1, d) / 86400000);
 }
-
 /** Whole days from today to the due date; null when no deadline. */
 export function dueDaysLeft(
   data: Record<string, string>,
@@ -47,7 +43,6 @@ export function dueDaysLeft(
   if (!due) return null;
   return dayNumber(due) - dayNumber(today);
 }
-
 export type DueState = "overdue" | "today" | "soon" | "later" | "none";
 
 export function dueState(
@@ -63,10 +58,15 @@ export function dueState(
 }
 
 export const DUE_STATE_COLORS: Record<Exclude<DueState, "none">, string> = {
-  overdue: "var(--due-overdue)",
-  today: "var(--due-today)",
-  soon: "var(--due-soon)",
-  later: "var(--due-later)",
+  overdue: "var(--due-overdue)", today: "var(--due-today)",
+  soon: "var(--due-soon)", later: "var(--due-later)",
+};
+
+/** Badge fills (fix 272): deepened so white badge text clears
+ *  WCAG AA; DUE_STATE_COLORS stays the foreground/dot hue. */
+export const DUE_STATE_FILLS: Record<Exclude<DueState, "none">, string> = {
+  overdue: "var(--due-overdue-fill)", today: "var(--due-today-fill)",
+  soon: "var(--due-soon-fill)", later: "var(--due-later-fill)",
 };
 
 /** Short badge text: 逾期 2 天 / 今天截止 / 明天 / 12月25日. */

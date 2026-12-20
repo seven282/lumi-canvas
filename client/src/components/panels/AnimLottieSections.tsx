@@ -118,7 +118,7 @@ export function LottiePlayer(props: {
 
   if (failed) {
     return (
-      <div className={`flex items-center justify-center px-3 text-center text-xs text-[var(--dim)] ${props.className ?? ""}`}>
+      <div className={`flex items-center justify-center px-3 text-center text-xs text-dim ${props.className ?? ""}`}>
         动画加载失败，点顶栏上传图标重新选文件
       </div>
     );
@@ -184,7 +184,7 @@ export function LottieSection(props: {
     <div>
       <div
         ref={observeRef}
-        className="checkerboard relative aspect-[4/3] overflow-hidden rounded-card border border-[var(--border)]"
+        className="checkerboard relative aspect-[4/3] overflow-hidden rounded-card border border-border"
       >
         {props.node.imageUrl ? (
           <LottiePlayer
@@ -194,7 +194,7 @@ export function LottieSection(props: {
             className="absolute inset-0 [&>svg]:h-full [&>svg]:w-full"
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-1.5 px-4 text-center text-xs text-[var(--dim)]">
+          <div className="flex h-full flex-col items-center justify-center gap-1.5 px-4 text-center text-xs text-dim">
             <CirclePlay size={22} strokeWidth={1.6} />
             还没上传动画，点下面「上传 Lottie JSON」
           </div>
@@ -212,7 +212,7 @@ export function LottieSection(props: {
         >
           {playing ? <Pause size={15} /> : <Play size={15} />}
         </IconButton>
-        <span className="min-w-0 flex-1 truncate text-xs text-[var(--dim)]" title={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}>
+        <span className="min-w-0 flex-1 truncate text-xs text-dim" title={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}>
           {props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}
           {props.data.lottieW && props.data.lottieH
             ? ` · ${props.data.lottieW}×${props.data.lottieH}`
@@ -259,8 +259,8 @@ export function LottieSection(props: {
       >
         <Upload size={15} /> {props.node.imageUrl ? "替换动画文件" : "上传 Lottie JSON"}
       </Button>
-      <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
-        画布上自动播放（系统减少动态、卡片移出屏幕或切到后台时自动暂停，手动暂停不会自动恢复）；资产包 ZIP 会把动画收进 lottie/ 文件夹，选中这张卡在导出菜单里也能单独导出。带 AE 表达式的动画在画布上不跑表达式，导出的 JSON 本身完整无损。
+      <p className="mt-2 text-xs leading-relaxed text-dim">
+        画布上自动播放；导出 JSON 完整无损，表达式不在画布运行。
       </p>
     </div>
   );

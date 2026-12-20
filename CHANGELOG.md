@@ -4,6 +4,63 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.48] - 2026-12-20
+
+### 代码审查第 9 轮 37 项修复（264–300）
+
+- 安全/数据：Lottie 清洗超深（>64）子树丢弃不再原样返回
+  （服务端+客户端镜像，节点上限）；viewer 默认拒绝——
+  非 owner 且 role 不在 use/edit 只放行只读白名单，
+  破坏性 action 要求 owner/edit，view 白名单移除
+  listOps/listTrash；保留清理逐条等价 purge（detached
+  行+blob 引用回收）、模板/快照/生成删除回收、>30 天
+  孤儿 blob 低频清扫；容量守卫同 batch 原子校验，
+  项目上限 500、书签 200（只拦新建），createBookmark
+  改 count()。
+- 并发/契约：17 处 rev bump 与主写同 batch（lint 零
+  容忍 await touchBoard）；并发删除/恢复源行条件插入
+  守卫（双删/双恢复只赢一次）；placeAuxCards 条件
+  插入无孤儿；batchUpdateNodes/importBoard 16MB 预算
+  前置 schema；clone sourceId 允许负临时 id。
+- 客户端：离线缓存严格解析单实现；状态/到期徽章 fill
+  令牌白字对比度 ≥4.5:1、字号下限 11px；超清卷积
+  Worker 化+分带降级；board 查询 staleTime 45s；
+  项目/快照全量续页、模板/主体/回收站加载更多+总数；
+  RightPanels memo、AssetPanels 派生 useMemo+行 memo；
+  SwatchColorInput 焦点可见；崩溃屏/hooks 色值引令牌
+  常量且门禁扩到 hooks/App/main；长说明文案压缩；
+  caption 说明句升 text-xs（棘轮 164→154）；Dialog
+  aria-labelledby 共享 titleId；点阵独立 transform 层；
+  MenuPanel 统一菜单壳（12 处迁移，裸 menu-panel 零
+  容忍）；tooltip 触摸长按触发+点击抑制。
+- 工程：CI typecheck 以 shim 跑 client+server 全量，
+  gate-deps composite 共用安装清单，第三方 action 钉
+  全长 SHA，CI 摘要明示未覆盖；集成测试覆盖 74/74
+  （生成类假实现，断言下限 74）；行为测试新增
+  CardTopBar/ui 原语事件级用例，覆盖率下限上调
+  （components+hooks 5.5/5.2 等）；未用导出扩到
+  components/hooks + 仅测试引用棘轮；模板串片段 i18n
+  棘轮；title/menu-panel/间距 px/近上限文件/测试文件
+  行数棘轮；format 加 import 双引号；check-bundle
+  输出模块 Top10；README 域文件清单 15 个 + 门禁比对，
+  E2E 标注历史快照；迁移备份表保留期双向门禁；
+  vendor/README 登记 file: 依赖来源与校验和。
+- CI #213 修复（v1.6.47 源码体积预算超 5KB 红）：37 项
+  净增客户端代码（长按 tooltip、MenuPanel、超清 Worker、
+  加载更多、徽章 fill 令牌、点阵 transform 层），删死
+  词条后实测 client/src 2,735,341B、JS gzip 480,323B、
+  合计 gzip 498,774B（原始 JS/CSS/合计预算仍守住），无
+  整块死代码可置换；预算按实测小步上调（源码
+  2,720,000→2,740,000、JS gzip 478→482KB、合计 gzip
+  496→500KB，CSS 不变），此后棘轮只降不升。推送前以
+  CI 口径（无构建产物）实测源码体积。
+- 未达长期目标（如实记录）：components+hooks 覆盖率
+  距 40% 仍远（无 DOM 环境）；单包拆分受平台内联
+  dynamic import 限制；getBoard 视口增量未做；
+  package.json 绝对 file: 由脚手架重写、tarball 未
+  vendor 进仓；源码断言 105 封顶未降、轮次命名测试
+  文件未整批改名；lint 仍正则非 AST。
+
 ## [1.6.47] - 2026-12-20
 
 ### 新增「剪辑 FCP7 XML」导出

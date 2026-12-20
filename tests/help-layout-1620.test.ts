@@ -79,7 +79,7 @@ describe("使用帮助内容布局", () => {
     expect(dialog).toContain("清空搜索");
     // One type scale for item title/body, keys as kbd chips.
     expect(dialog).toContain("text-sm font-medium leading-6");
-    expect(dialog).toContain("text-sm leading-6 text-[var(--dim)]");
+    expect(dialog).toContain("text-sm leading-6 text-dim");
     expect(dialog).toContain('className="kbd"');
     // No hard-coded help paragraphs left in the dialog.
     expect(dialog).not.toContain("<HelpSection title=");

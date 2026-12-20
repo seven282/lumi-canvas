@@ -13,23 +13,24 @@
 说明：
 
 - 门禁脚本本身零依赖（`scripts/*.mjs` + `bun:test`），
-  但 typecheck 子集与行为测试要真实依赖包：两套工作流
-  都显式 `npm pack` 装齐 drizzle-orm（集成测试）、
-  typescript + @types/bun + bun-types + @types/node
-  （typecheck 子集；`npm pack` 解压不装传递依赖，
-  @types/bun 的 bun-types 必须单独装）、react +
-  react-dom + scheduler + lucide-react +
-  @tanstack/react-query + @tanstack/query-core（两个
-  .tsx 行为测试的导入图）。安装清单由
-  `check-workflows` 钉死并强制两边一致——v1.6.37 前
-  只装前三包，门禁在 CI 从未真正跑通（失败被逐层
-  掩盖：先 bun-types 缺失，再 shim 缺 `positive()`，
-  再行为测试缺 react）。包体积预算在 CI 构建不出产物
-  （SDK 是 `file:` 依赖、未发布到 npm），两套工作流
-  以 `BUNDLE_BUDGET_SKIP=1` 显式声明跳过并在日志
-  打印警告，缺声明时门禁直接红；预算由本地 /
-  pre-commit 守。typecheck 全量与 build 在 Muse
-  Space 运行时跑。
+  但 typecheck 与行为测试要真实依赖包：两套工作流共用
+  composite action `.github/actions/gate-deps/action.yml`
+  显式 `npm pack` 装齐 drizzle-orm（集成测试）、
+  typescript + @types/bun + bun-types + @types/node +
+  @types/react + @types/react-dom + csstype（typecheck；
+  `npm pack` 解压不装传递依赖，bun-types/csstype 必须
+  单独装）、react + react-dom + scheduler +
+  lucide-react + @tanstack/react-query +
+  @tanstack/query-core（.tsx 行为测试的导入图）。安装
+  清单只此一份，由 `check-workflows` 钉死——v1.6.37 前
+  只装前三包，门禁在 CI 从未真正跑通。第三方 action
+  （checkout/setup-bun）钉全长 commit SHA，Dependabot
+  的 github-actions 生态负责更新。typecheck 在 CI 以
+  sdk-type-shim 跑 client+server 全量源码；真实 SDK
+  类型精度与真实包体积预算（CI 构建不出产物，SDK 是
+  `file:` 依赖、未发布到 npm）由本地 / pre-commit 守，
+  CI 以 `BUNDLE_BUDGET_SKIP=1` 显式声明并跑源码体积
+  近似预算，摘要明示未覆盖范围，缺声明门禁直接红。
   测试经服务端 core/validation 导入 SDK 的 `z`：
   v1.3.8 起 SDK 未安装时门禁自动生成转发到
   `tests/sdk-shim.ts` 的 stub 跑同一套用例，本地装有
@@ -52,12 +53,15 @@ Muse 的 GitHub App 没有 Workflows 权限，推不了
 `.github/workflows/` 下的文件，所以 CI 与 Release
 需要在 GitHub 网页上粘贴一次，之后长期生效：
 
-1. 打开仓库 `seven282/lumi-canvas`（已公开），点
+1. 打开仓库 `seven282/lumi-canvas`（私有），点
    **Add file → Create new file**。
 2. 文件名填 `.github/workflows/ci.yml`（输入 `/` 会
    自动建目录），把本地同名文件内容整段粘贴进去，
    **Commit changes** 提交到 `main`。
-3. 同样再建 `.github/workflows/release.yml` 并粘贴。
+3. 同样再建 `.github/workflows/release.yml` 并粘贴；
+   再建 `.github/actions/gate-deps/action.yml` 并粘贴
+   （两工作流共用的门禁依赖安装 composite，缺它 CI
+   在安装步骤直接失败）。
 4. 打开仓库 **Actions** 页，应能看到 CI 与 Release
    两个工作流；点 CI → **Run workflow** 手动跑一次，
    绿了即生效。

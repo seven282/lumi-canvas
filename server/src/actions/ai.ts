@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { eq, inArray } from "drizzle-orm";
 import * as schema from "../schema";
 import { clampData, clampTitle, parseData, referenceImageSchema } from "../core";
-import { getNodeRow, KIND_LABELS, logActivity, enforceRateLimit, nextBoardId, nextEdgeId, nextNodeId, recordOps } from "../shared";
+import { getNodeRow, KIND_LABELS, logActivity, enforceRateLimit, nextBoardId, nextEdgeId, nextNodeId, recordOps, batchWithBoardCountCap } from "../shared";
 import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, optionalBoardNameSchema, instructionSchema, longTextSchema } from "../validation";
 import { aiUiActions } from "./ai-ui";
@@ -334,8 +334,7 @@ export const aiActions = {
           text: `${args.story}\n\n（AI 按梗概拆的人物与分镜，逐张检查改好后，人物卡补定妆图、镜头卡点「出图」。）`,
         })),
       }));
-      const [first, ...rest] = statements;
-      if (first) await db.batch([first, ...rest]);
+      await batchWithBoardCountCap(ctx, statements);
       const nodeCount = charIdByName.size + shotIds.length + 1;
       await logActivity(ctx, boardId, "一句话建项目",
         `「${boardName}」${plan.characters.length} 个人物、${shotIds.length} 个镜头`);

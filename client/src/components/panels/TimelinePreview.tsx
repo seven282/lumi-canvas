@@ -96,7 +96,7 @@ export function TimelinePreview(props: {
       </div>
       <div className="px-4 pb-safe-offset-4">
         <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-[var(--solid-fill-hover)]">
-          <div className="h-full rounded-full bg-[var(--accent)] trans-width dur-micro" style={{ width: `${clamp((elapsed / shotDur) * 100, 0, 100)}%` }} />
+          <div className="h-full rounded-full bg-accent trans-width dur-micro" style={{ width: `${clamp((elapsed / shotDur) * 100, 0, 100)}%` }} />
         </div>
         <div className="mt-3 flex items-center justify-center gap-2">
           <IconButton aria-label="上一镜" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))} variant="overlayStrong" size={40} className="justify-center bg-[var(--solid-fill)]">

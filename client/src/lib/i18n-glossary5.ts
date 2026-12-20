@@ -30,6 +30,6 @@ export const GLOSSARY_E = `
 飘浮=float|摆动=sway|落地压扁=squash on landing|腾空拉长=stretch in the air|摇摆=sway|晃头=head shake|卖萌专用=for cute moments|心跳=heartbeat|咚咚=thump thump|抖动=shake
 气到发抖=trembling with anger|专用=dedicated|整圈转一圈=full spin|闪烁=blink|明暗=light and dark|闪=flash|提醒注意=draw attention|换行=line break|调用=call|发型发色=hair style and colour
 越具体=the more specific|保持一致=stay consistent|道具（=prop (|除非=unless|推进=advancing|上一镜=previous shot|不同=different|变形的手=deformed hands|变形=deformed|多余人物=extra people
-非=non-|头条=headline|定妆=final look|定妆照=final look photo|三视图=three-view sheet|设定=setting|脚本=script|梗概=synopsis|旁白=narration|对白=dialogue
+非=non-|头条=headline|定妆=final look|三视图=three-view sheet|设定=setting|脚本=script|梗概=synopsis|旁白=narration|对白=dialogue
 均衡=equaliser|锐化=sharpen|调色=colour grading|三分法=rule of thirds
 `;

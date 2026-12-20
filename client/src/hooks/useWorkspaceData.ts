@@ -10,11 +10,23 @@ import {
 } from "../lib/offline-cache";
 import { type Board, type CanvasEdge, type CanvasNode } from "../lib/types";
 import { usePresence } from "./usePresence";
+import { fetchAllPages } from "../lib/paging";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useCallback, useMemo, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 /** Background sync-status poll interval (review 168). */
 export const SYNC_POLL_MS = 60_000;
+
+/** Board query freshness (fix 274): the whole board (up to 5000
+ *  cards) must not refetch on window focus / panel remount —
+ *  cross-device changes surface via the 60s sync poll +
+ *  conflict banner, and every local mutation path invalidates
+ *  or patches ["board", id] explicitly, which bypasses
+ *  staleTime. Exported so tests lock the configuration. */
+export const BOARD_QUERY_OPTIONS = {
+  staleTime: 45_000,
+  refetchOnWindowFocus: false,
+} as const;
 
 export function useWorkspaceData(props: {
   boardId: number | null;
@@ -95,7 +107,22 @@ export function useWorkspaceData(props: {
 
   const workspace = useQuery({
     queryKey: ["workspace"],
-    queryFn: () => api.getWorkspace({}),
+    // Fix 276: walk every page — the default first page (200)
+    // made projects past it invisible and unreachable.
+    queryFn: async () => {
+      const { items, total } = await fetchAllPages(async (limit, offset) => {
+        const page = await api.getWorkspace({ limit, offset });
+        return { items: page.boards, total: page.total };
+      });
+      return { boards: items, total };
+    },
+    // Review 151: nodeCount/rev are patched locally on every
+    // structural edit, so the list only needs a refetch when a
+    // project is created/renamed/deleted/imported — those paths
+    // invalidate ["workspace"] explicitly (invalidateWorkspace),
+    // which bypasses staleTime. 45s stops focus/remount refetches
+    // from re-running the server-side per-board node count.
+    staleTime: 45_000,
     // Fail into the retry UI quickly instead of spinning through long
     // backoff retries, which reads as "打不开".
     retry: 1,
@@ -153,6 +180,7 @@ export function useWorkspaceData(props: {
     queryKey: ["board", activeBoardId],
     queryFn: () => api.getBoard({ boardId: activeBoardId ?? 0 }),
     enabled: activeBoardId != null,
+    ...BOARD_QUERY_OPTIONS,
     retry: 1,
   });
   // Board request failed while the workspace loaded: pull the

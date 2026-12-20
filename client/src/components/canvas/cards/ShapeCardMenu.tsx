@@ -3,7 +3,7 @@
 import { SHAPE_TYPES, type ShapeStyle } from "../../../lib/card-layers";
 import { TEXT_COLORS } from "../../../lib/text-style";
 import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
-import { ColorInput, MenuItem, Slider, SwatchButton } from "../../ui";
+import { SwatchColorInput, MenuItem, Slider, SwatchButton, MenuPanel } from "../../ui";
 import { Circle, Triangle, Diamond, MoveUpRight, Minus, Square } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
@@ -20,10 +20,10 @@ export function ShapeCardMenu(input: {
   return (
     <>
             {isShape && shapeMenu && (
-              <div
+              <MenuPanel
                 role="menu"
                 aria-label={shapeMenu === "type" ? "图形类型" : shapeMenu === "fill" ? "填充色" : "描边色"}
-                className={`dark-menu menu-panel absolute left-0 z-rail whitespace-normal ${barFlipped ? "menu-up-in bottom-full mb-1.5" : "menu-in top-full mt-1.5"}`}
+                tone="dark" layer="rail" flipUp={barFlipped} className={`left-0 whitespace-normal ${barFlipped ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}
                 style={{ width: 232, transformOrigin: barFlipped ? "0 100%" : "0 0" }}
               >
                 {shapeMenu === "type" &&
@@ -62,15 +62,13 @@ export function ShapeCardMenu(input: {
                           style={{ background: hex, borderColor: (shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === hex ? "var(--on-solid)" : "var(--solid-border)" }}
                         />
                       ))}
-                      <label className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--solid-border)] text-label text-[var(--on-solid)]" title="自定义颜色" style={{ background: SWATCH_RAINBOW }}>
-                        <span aria-hidden="true" className="drop-shadow">+</span>
-                        <ColorInput
+                      <SwatchColorInput labelClassName="h-8 w-8 border border-[var(--solid-border)] text-label text-[var(--on-solid)]"  title="自定义颜色" style={{ background: SWATCH_RAINBOW }}
                           aria-label={shapeMenu === "fill" ? "自定义填充色" : "自定义描边色"}
-                          className="absolute inset-0 cursor-pointer opacity-0"
                           value={(shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) || CONTENT_SHAPE_FILL}
                           onChange={(e) => props.onShapeStyle(shapeMenu === "fill" ? { fill: e.target.value } : { stroke: e.target.value })}
-                        />
-                      </label>
+                        >
+                        <span aria-hidden="true" className="drop-shadow">+</span>
+                      </SwatchColorInput>
                     </div>
                     <div className="mt-2.5 flex items-center gap-2 px-1">
                       <span className="w-12 shrink-0 text-xs text-[var(--on-solid-dim)]">{shapeMenu === "fill" ? "透明度" : "描边宽"}</span>
@@ -92,7 +90,7 @@ export function ShapeCardMenu(input: {
                     )}
                   </div>
                 )}
-              </div>
+              </MenuPanel>
             )}
     </>
   );

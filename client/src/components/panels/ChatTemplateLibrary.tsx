@@ -66,7 +66,7 @@ export function ChatTemplateLibrary(props: {
           className="flex-1 min-w-0 items-baseline min-h-0 rounded-xl px-2.5 py-2"
         >
           <span className="shrink-0 text-label font-medium">{tpl.label}</span>
-          <span className="min-w-0 truncate text-xs text-[var(--dim)]" title={tpl.text} data-i18n-ignore>
+          <span className="min-w-0 truncate text-xs text-dim" title={tpl.text} data-i18n-ignore>
             {tpl.text}
           </span>
         </RowButton>
@@ -85,7 +85,7 @@ export function ChatTemplateLibrary(props: {
   const section = (title: string, tpls: ChatTemplate[]) =>
     tpls.length > 0 ? (
       <div key={title}>
-        <p className="px-2.5 pb-0.5 pt-2 text-caption font-medium text-[var(--dim)]">
+        <p className="px-2.5 pb-0.5 pt-2 text-caption font-medium text-dim">
           {title}
         </p>
         {tpls.map(row)}
@@ -112,7 +112,7 @@ export function ChatTemplateLibrary(props: {
             size="sm" className="shrink-0 min-h-0"
           >
             {favorites.includes(tpl.id) && (
-              <Star size={11} fill="currentColor" className="text-[var(--accent)]" />
+              <Star size={11} fill="currentColor" className="text-accent" />
             )}
             {tpl.label}
           </ToggleChip>
@@ -121,7 +121,7 @@ export function ChatTemplateLibrary(props: {
       {open && (
         <div
           aria-label="模板库"
-          className="mt-2 rounded-card border border-[var(--border)] bg-[var(--surface)] p-1.5"
+          className="mt-2 rounded-card border border-border bg-surface p-1.5"
         >
           <ScrollRow
             label="模板分组"

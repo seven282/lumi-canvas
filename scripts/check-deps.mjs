@@ -4,7 +4,7 @@
 // scanning itself runs on GitHub (Dependabot alerts + weekly
 // version-update PRs, .github/dependabot.yml) because CI here
 // cannot install the file: dependencies to audit them locally.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -63,6 +63,22 @@ for (const [name, version] of Object.entries(declared)) {
 for (const name of Object.keys(BANNED)) {
   if (corpus.includes(`from "${name}"`)) {
     problems.push(`${name}: 源码仍在导入已移除的依赖`);
+  }
+}
+
+// file: dependencies (supply-chain round): absolute-path
+// file: deps are rewritten by the Space scaffold each build
+// and break `bun install` on a fresh clone. Each one must be
+// registered in vendor/README.md with its real version,
+// source and tarball SHA-256, so the set cannot grow silently.
+{
+  const manifest = existsSync(join(root, "vendor/README.md"))
+    ? readFileSync(join(root, "vendor/README.md"), "utf8")
+    : "";
+  for (const [name, version] of Object.entries(declared)) {
+    if (version.startsWith("file:") && !manifest.includes(`\`${name}\``)) {
+      problems.push(`${name}: file: 依赖未登记 vendor/README.md（版本/来源/SHA-256）`);
+    }
   }
 }
 

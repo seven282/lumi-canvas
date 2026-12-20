@@ -7,7 +7,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { ColorInput, Slider, IconButton, SwatchButton, ToggleChip } from "../../ui";
+import { SwatchColorInput, Slider, IconButton, SwatchButton, ToggleChip } from "../../ui";
 export function TextStyleSection(props: {
   data: Record<string, string>;
   node: CanvasNode;
@@ -73,7 +73,7 @@ export function TextStyleSection(props: {
                   ))}
                 </div>
                 <div className="mt-3 flex items-center gap-2">
-                  <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">
+                  <span className="w-10 shrink-0 text-xs font-medium text-dim">
                     字号
                   </span>
                   <Slider label="字号" min={12} max={96} step={1} value={Math.round(style.fontSize)} onChange={(v) =>
@@ -121,7 +121,7 @@ export function TextStyleSection(props: {
                   </ToggleChip>
                 </div>
                 <div className="mt-3 flex items-center gap-1.5">
-                  <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">
+                  <span className="w-10 shrink-0 text-xs font-medium text-dim">
                     颜色
                   </span>
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -129,28 +129,26 @@ export function TextStyleSection(props: {
                     {TEXT_COLORS.map((hex) =>
                       swatch(hex, "color", `文字颜色 ${hex}`),
                     )}
-                    <label
-                      className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-label text-[var(--on-solid)]"
+                    <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-[var(--on-solid)]"
+
                       title="自定义文字颜色"
                       style={{
                         background:
                           SWATCH_RAINBOW,
                       }}
-                    >
-                      +
-                      <ColorInput
+
                         aria-label="自定义文字颜色"
-                        className="absolute inset-0 cursor-pointer opacity-0"
                         value={style.color || CONTENT_BRAND}
                         onChange={(e) =>
                           apply({ color: e.target.value, preset: "" })
                         }
-                      />
-                    </label>
+                      >
+                      +
+                    </SwatchColorInput>
                   </div>
                 </div>
                 <div className="mt-2.5 flex items-center gap-1.5">
-                  <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">
+                  <span className="w-10 shrink-0 text-xs font-medium text-dim">
                     背景
                   </span>
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -158,24 +156,22 @@ export function TextStyleSection(props: {
                     {TEXT_COLORS.map((hex) =>
                       swatch(hex, "bg", `背景色 ${hex}`),
                     )}
-                    <label
-                      className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-label text-[var(--on-solid)]"
+                    <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-[var(--on-solid)]"
+
                       title="自定义背景色"
                       style={{
                         background:
                           SWATCH_RAINBOW,
                       }}
-                    >
-                      +
-                      <ColorInput
+
                         aria-label="自定义背景色"
-                        className="absolute inset-0 cursor-pointer opacity-0"
                         value={style.bg || CONTENT_BLACK}
                         onChange={(e) =>
                           apply({ bg: e.target.value, preset: "" })
                         }
-                      />
-                    </label>
+                      >
+                      +
+                    </SwatchColorInput>
                   </div>
                 </div>
               </InspectorSection>

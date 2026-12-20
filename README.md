@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.6.47-blue)
+![版本](https://img.shields.io/badge/version-1.6.48-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -128,9 +128,10 @@ client/src/
   lib/                 纯逻辑、设计令牌、类型（可单测，无 DOM 依赖为主）
   styles/              CSS 分层：tokens/base/motion/components/chrome
 server/src/
-  actions.ts           入口：合并 actions/ 十三个域文件（boards/nodes/
-                       nodes-clone/media/generation/library/ai/ai-ui/
-                       bookmarks/subject-assets/subject-aux/ops/
+  actions.ts           入口：合并 actions/ 十五个域文件（boards/nodes/
+                       nodes-clone/nodes-edges/media/generation/
+                       generation-place/library/ai/ai-ui/bookmarks/
+                       subject-assets/subject-aux/ops/ops-trash/
                        ai-models，共 74 个 action），viewer 角色
                        写守卫在此包裹
   schema.ts            Drizzle 数据模型（见下）

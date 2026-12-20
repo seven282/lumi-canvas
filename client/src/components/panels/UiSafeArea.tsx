@@ -22,7 +22,7 @@ export function UiSafeAreaControls(props: {
   const touchIssues = touchTargetIssues(props.design).length;
   return (
     <>
-      <span className="ml-1 text-caption font-medium text-[var(--dim)]">
+      <span className="ml-1 text-caption font-medium text-dim">
         安全区
       </span>
       <Chip
@@ -38,7 +38,7 @@ export function UiSafeAreaControls(props: {
       {props.showSafeArea && (
         <span
           role="status"
-          className={`text-xs ${intrusions > 0 ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}
+          className={`text-xs ${intrusions > 0 ? "font-medium text-danger" : "text-dim"}`}
         >
           {!isPhoneFrame(props.design.frame)
             ? "当前不是手机画板，没有 iOS 安全区"
@@ -60,7 +60,7 @@ export function UiSafeAreaControls(props: {
       {props.showTouchCheck && (
         <span
           role="status"
-          className={`text-xs ${touchIssues > 0 ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}
+          className={`text-xs ${touchIssues > 0 ? "font-medium text-danger" : "text-dim"}`}
         >
           {touchIssues > 0
             ? `${touchIssues} 个可点元素小于 44pt（红框标出）`
@@ -90,10 +90,10 @@ export function UiSafeAreaOverlay(props: {
       {zones.map((zone) => (
         <div
           key={zone.key}
-          className="absolute left-0 bg-[var(--danger)] opacity-15 outline outline-1 outline-dashed outline-[var(--danger)]"
+          className="absolute left-0 bg-danger opacity-15 outline outline-1 outline-dashed outline-danger"
           style={{ top: zone.y, width: zone.w, height: zone.h }}
         >
-          <span className="absolute left-1 top-0.5 text-caption font-medium text-[var(--danger)]">
+          <span className="absolute left-1 top-0.5 text-caption font-medium text-danger">
             {zone.label}
           </span>
         </div>
@@ -103,7 +103,7 @@ export function UiSafeAreaOverlay(props: {
         .map((el) => (
           <div
             key={el.id}
-            className="absolute outline outline-2 outline-[var(--danger)]"
+            className="absolute outline outline-2 outline-danger"
             style={{ left: el.x, top: el.y, width: el.w, height: el.h }}
           />
         ))}

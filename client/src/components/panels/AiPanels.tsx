@@ -320,7 +320,7 @@ export function GeneratePanel(props: {
         <div className="mt-2 flex gap-1.5">
           <Select
             aria-label="生成图片方向"
-            className="w-19 shrink-0 rounded-full border border-transparent bg-[var(--surface-2)] px-2.5 py-2 text-label outline-none focus:border-[var(--accent)]"
+            className="w-19 shrink-0 rounded-full border border-transparent bg-surface-2 px-2.5 py-2 text-label outline-none focus:border-accent"
             value={orientation}
             onChange={(e) =>
               setOrientation(
@@ -377,7 +377,7 @@ export function GeneratePanel(props: {
         />
         <AdvancedFold label="多版本/换到本卡" hint="选">
         <div className="flex flex-wrap gap-1.5">
-          <Button variant="ghost" size="sm" className="gap-1 text-[var(--accent)]"
+          <Button variant="ghost" size="sm" className="gap-1 text-accent"
             aria-label="多版本生成九宫格挑选"
             onClick={() => {
               if (missingVars.length > 0) {
@@ -392,7 +392,7 @@ export function GeneratePanel(props: {
             <LayoutGrid size={13} /> 多版本 4 / 9
           </Button>
           {(node.kind === "character" || node.kind === "image") && (
-            <Button variant="ghost" size="sm" className="gap-1 text-[var(--accent)]"
+            <Button variant="ghost" size="sm" className="gap-1 text-accent"
               aria-label="AI 生成并换到这张卡上"
               title="生成并换图"
               disabled={generate.isPending || !referencePrompt() || locked}
@@ -407,7 +407,7 @@ export function GeneratePanel(props: {
             </Button>
           )}
           {node.kind === "character" && (
-            <Button variant="ghost" size="sm" className="gap-1 text-[var(--accent)]"
+            <Button variant="ghost" size="sm" className="gap-1 text-accent"
               aria-label="AI 扩写英文提示词"
               disabled={expand.isPending || locked}
               onClick={() => expand.mutate()}
@@ -435,7 +435,7 @@ export function GeneratePanel(props: {
           <div className="space-y-2">
             {NEGATIVE_GROUPS.map((group) => (
               <div key={group.label} className="wrap-row" role="group" aria-label={`负向词：${group.label}`}>
-                <span className="text-caption font-medium text-[var(--dim)]">{group.label}</span>
+                <span className="text-caption font-medium text-dim">{group.label}</span>
                 {group.terms.map((term) => (
                   <Chip
                     key={term}
@@ -447,7 +447,7 @@ export function GeneratePanel(props: {
                 ))}
               </div>
             ))}
-            <p className="text-xs leading-relaxed text-[var(--dim)]">
+            <p className="text-xs leading-relaxed text-dim">
               点选写入这张卡的负面提示词，提示词包、ComfyUI 工作流和视频提示词导出都会带上。
             </p>
           </div>
@@ -462,7 +462,7 @@ export function GeneratePanel(props: {
               )}
             </div>
             <div className="wrap-row">
-              <Button variant="ghost" size="sm" className="text-[var(--accent)]"
+              <Button variant="ghost" size="sm" className="text-accent"
                 aria-label="把当前要求、方向、种子和参考描述设置保存为参数预设"
                 onClick={savePreset}
               >
@@ -487,7 +487,7 @@ export function GeneratePanel(props: {
               ))}
             </div>
             <PresetCompare presets={presets} />
-            <p className="text-xs leading-relaxed text-[var(--dim)]">
+            <p className="text-xs leading-relaxed text-dim">
               种子只写入提示词文字（出图模型不收种子参数），同种子不保证同图；提示词包与 ComfyUI 导出会带上。
             </p>
           </div>

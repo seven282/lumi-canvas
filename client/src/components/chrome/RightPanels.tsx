@@ -1,11 +1,31 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { MessageSquarePlus } from "lucide-react";
-import { type ReactElement } from "react";
-import { type CanvasNode } from "../../lib/types";
+import { memo, type ReactElement } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
+import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { Button } from "../ui";
 
-export function RightPanels(props: {
+// Memoised (fix 283): viewport lives in App state, so pan/zoom
+// re-rendered App every frame and this subtree (inspector /
+// generate / AI panels) re-rendered with it. chromePropsEqual
+// ignores the render* callbacks, so App also passes every data
+// value those closures read (nodes/edges/selection/inspector
+// node+width/generating/refs/readOnly) as props below — a real
+// change to any of them busts the memo, a pan frame does not.
+export const RightPanels = memo(function RightPanels(props: {
+  // Data the render* closures read (see above); flat props so
+  // chromePropsEqual compares each by identity/value.
+  activeBoardId: number | null;
+  edges: CanvasEdge[];
+  generatingId: number | null;
+  inspectorFocus: { nodeId: number; section: "frames" | "anim"; nonce: number } | null;
+  inspectorNode: CanvasNode | null;
+  inspectorWidth: number;
+  nodes: CanvasNode[];
+  readOnly: boolean;
+  selectedIds: number[];
+  selectedImageRefs: CanvasNode[];
   addCommentFor: (target: CanvasNode) => Promise<void>;
   aiPresence: { mounted: boolean; leaving: boolean; };
   generatePresence: { mounted: boolean; leaving: boolean; };
@@ -36,9 +56,9 @@ export function RightPanels(props: {
             onClick={() => void addCommentFor(selected)}
             variant="glass" size="sm" className="absolute -ml-18 gap-1.5 px-4 py-2 text-label"
           >
-            <MessageSquarePlus size={15} className="text-[var(--accent)]" /> 给这张卡加批注
+            <MessageSquarePlus size={15} className="text-accent" /> 给这张卡加批注
           </Button>
         )}
     </>
   );
-}
+}, chromePropsEqual);

@@ -14,6 +14,7 @@ import { canvasToFormatBlob, filenameForFormat, formatMeta, type ImageFormat } f
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import type { PngExportDialogProps } from "../components/panels/PngExportDialog";
 import { applyNodeEdgePatch } from "../lib/board-patch";
+import { CONTENT_CHECKER, CONTENT_PAPER, CONTENT_PREVIEW_DARK } from "../lib/tokens";
 
 export function usePngExport(props: PngExportDialogProps) {
   const { node } = props;
@@ -365,11 +366,11 @@ export function usePngExport(props: PngExportDialogProps) {
     previewBg === "checker"
       ? {
           background:
-            "repeating-conic-gradient(#d6d6dc 0% 25%, #ffffff 0% 50%) 0 0 / 16px 16px",
+            `repeating-conic-gradient(${CONTENT_CHECKER} 0% 25%, ${CONTENT_PAPER} 0% 50%) 0 0 / 16px 16px`,
         }
       : previewBg === "dark"
-        ? { background: "#17171c" }
-        : { background: "#ffffff" };
+        ? { background: CONTENT_PREVIEW_DARK }
+        : { background: CONTENT_PAPER };
 
   return {
     node, img, loadError, mode, setMode, size, setSize, tolerance, setTolerance, feather, setFeather, shrink, setShrink, decontam, setDecontam, stripOutline, setStripOutline, trim, setTrim, brushTool, setBrushTool, brushSize, setBrushSize, previewBg, setPreviewBg, zoom, setZoom, wmText, setWmText, wmPos, setWmPos, wmOpacity, setWmOpacity, format, setFormat, quality, setQuality, watermark, computing, busy, result, hasPaint, cursor, setCursor, canvasRef, paintingRef, wrapRef, paintTo, pointerInfo, brushActive, download, saveAsCard, clearPaint, previewWidth, previewBgStyle,

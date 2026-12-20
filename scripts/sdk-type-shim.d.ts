@@ -2,8 +2,7 @@
 //
 // GitHub CI cannot install the file: SDK, so check-typecheck.mjs
 // maps the SDK specifiers to this declaration file and typechecks
-// server/src + client/src/lib (+ api.ts) against it instead of
-// only server core/validation. It mirrors the SDK surface this
+// server/src + client/src in full against it. It mirrors the SDK surface this
 // repo actually uses — z schemas with inference, defineAction,
 // Ctx, privileged contracts, createActionClient, actionFields —
 // loosely where the real
@@ -304,7 +303,7 @@ export declare function createActionClient<
 };
 
 export declare function fileToBase64(file: Blob): Promise<{ dataBase64: string; mimeType: string }>;
-export declare function setFailureNoticeText(text: string): void;
+export declare function setFailureNoticeText(text: string | (() => string)): void;
 export declare const spaceQueryClient: any;
 
 // ---- @hatch/space-sdk/fields surface ----

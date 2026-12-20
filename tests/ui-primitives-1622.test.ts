@@ -67,7 +67,10 @@ describe("ui primitives batch 1 (Select / ColorInput)", () => {
         0,
       );
     expect(uses("Select")).toBeGreaterThanOrEqual(18);
-    expect(uses("ColorInput")).toBeGreaterThanOrEqual(8);
+    // Custom-colour entries moved to SwatchColorInput (focus-
+    // visible label); visible ColorInput remains for token tab.
+    expect(uses("SwatchColorInput")).toBeGreaterThanOrEqual(7);
+    expect(uses("ColorInput") + uses("SwatchColorInput")).toBeGreaterThanOrEqual(8);
   });
 
   test("remaining native controls stay at or under the lint ratchet", () => {

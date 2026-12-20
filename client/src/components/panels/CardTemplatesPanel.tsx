@@ -4,7 +4,9 @@ import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
 import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
-import { DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, SkeletonRows, RowButton, ToggleChip } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, SkeletonRows, RowButton, ToggleChip } from "../ui";
+import { nextPageLimit } from "../../lib/paging";
+import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, Trash2, X } from "lucide-react";
 
@@ -19,12 +21,17 @@ export function CardTemplatesPanel(props: {
   patchBoard: PatchBoard;
   showNotice: (t: string) => void;
 }) {
+  // Fix 276: page grows on demand (LibraryPanel pattern); the
+  // subtitle always shows 已显示/总数 instead of passing the
+  // first page off as the whole library.
+  const [pageLimit, setPageLimit] = useState(100);
   const templatesQuery = useQuery({
-    queryKey: ["card-templates"],
-    queryFn: () => api.listTemplates({}),
+    queryKey: ["card-templates", pageLimit],
+    queryFn: () => api.listTemplates({ limit: pageLimit }),
     retry: 1,
   });
   const templates = templatesQuery.data?.templates ?? [];
+  const templatesTotal = templatesQuery.data?.total ?? templates.length;
   const applyTemplate = useMutation({
     mutationFn: (templateId: number) => {
       const spot = props.templateSpot();
@@ -57,12 +64,12 @@ export function CardTemplatesPanel(props: {
 
   return (
     <DialogShell onClose={props.onClose}>
-      <DialogPanel label="卡片模板" column maxHeight="88%">
+      <DialogPanel column maxHeight="88%">
         <DialogHeader
           title="卡片模板"
           subtitle={
             templates.length > 0
-              ? `${templates.length} 个 · 点开放到当前画布`
+              ? `已显示 ${templates.length} / 共 ${templatesTotal} 个 · 点开放到当前画布`
               : undefined
           }
           onClose={props.onClose}
@@ -98,7 +105,7 @@ export function CardTemplatesPanel(props: {
                         className="h-10 w-10 shrink-0 rounded-lg object-cover"
                       />
                     ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-accent">
                         {KIND_META[tpl.kind].icon}
                       </span>
                     )}
@@ -106,7 +113,7 @@ export function CardTemplatesPanel(props: {
                       <span className="block truncate font-medium" title={tpl.name} data-i18n-ignore>
                         {tpl.name}
                       </span>
-                      <span className="block text-caption text-[var(--dim)]">
+                      <span className="block text-caption text-dim">
                         {KIND_META[tpl.kind].label}卡
                       </span>
                     </span>
@@ -114,13 +121,22 @@ export function CardTemplatesPanel(props: {
                   <IconButton
                     aria-label={`删除模板 ${tpl.name}`}
                     onClick={() => deleteTemplate.mutate(tpl.id)}
-                    variant="danger" shape="square" className="shrink-0 justify-center text-[var(--danger)]"
+                    variant="danger" shape="square" className="shrink-0 justify-center text-danger"
                   >
                     <Trash2 size={15} />
                   </IconButton>
                 </li>
               ))}
             </ul>
+          )}
+          {templatesTotal > templates.length && (
+            <Button variant="ghost" size="sm" className="mt-2 w-full text-dim"
+              aria-label="加载更多模板"
+              disabled={templatesQuery.isFetching}
+              onClick={() => setPageLimit((v) => nextPageLimit(v, templatesTotal, 100))}
+            >
+              加载更多（已显示 {templates.length} / 共 {templatesTotal} 个）
+            </Button>
           )}
         </div>
       </DialogPanel>
@@ -137,11 +153,11 @@ export function AssetsHeader(props: {
   onClose?: () => void;
 }) {
   return (
-    <div className="border-b border-[var(--border)] px-3 pb-2.5 pt-safe-offset-3">
+    <div className="border-b border-border px-3 pb-2.5 pt-safe-offset-3">
       <div className="flex items-center gap-2">
         <h2 className="flex-1 text-body font-semibold tracking-tight">
           资产管理
-          <span className="ml-2 text-xs font-normal text-[var(--dim)]">
+          <span className="ml-2 text-xs font-normal text-dim">
             {props.countLabel}
           </span>
         </h2>
@@ -158,7 +174,7 @@ export function AssetsHeader(props: {
       <div
         role="tablist"
         aria-label="资产范围"
-        className="mt-1.5 flex gap-1 rounded-full bg-[var(--surface-2)] p-0.5"
+        className="mt-1.5 flex gap-1 rounded-full bg-surface-2 p-0.5"
       >
         <ToggleChip
           role="tab"

@@ -6,8 +6,13 @@
 // and the SDK explicitly leaves authorization to the action
 // side. The canvas "只读" toggle is client state only, so a
 // view-role connection calling write actions directly must be
-// refused here. "use"/"edit" roles may run actions; only
-// "view" is restricted to reads. Owner-only surfaces (BYOK)
+// refused here. Fix 265 (default-deny): a present viewer who
+// is not the owner and whose role is not "use"/"edit" —
+// Cloudflare share visitors (isOwner=false, no role) and local
+// viewers without onBehalfOf included — is read-only, exactly
+// like "view". "use" may run ordinary writes but not the
+// destructive set below; those need owner or "edit".
+// Owner-only surfaces (BYOK)
 // check viewer.isOwner whenever a viewer is present — a
 // Cloudflare share visitor has no role but isOwner=false and
 // must not pass as the owner (v1.6.40, review item 107).
@@ -16,12 +21,18 @@
 // so it is treated as the owner; see SECURITY.md.
 import type { Ctx } from "@hatch/space-sdk";
 
-/** Actions a view-role viewer may run: pure reads, plus the two
+/** Actions a read-only viewer may run: pure reads, plus the two
  *  bounded telemetry sinks the client fires on errors (redacted,
- *  rate-limited, no canvas data changes). Everything else —
- *  create/update/delete/generate/upload/restore/import — is a
- *  write and refused. New actions are writes by default: add
- *  pure reads here explicitly. */
+ *  30/min-capped in ops.ts, no canvas data changes). Everything
+ *  else — create/update/delete/generate/upload/restore/import —
+ *  is a write and refused. New actions are writes by default:
+ *  add pure reads here explicitly. Fix 265 removed listOps
+ *  (rate/error detail) and listTrash (deleted cross-project
+ *  titles) from this list; listActivity stays (details are
+ *  redactLogText-masked at write time), listGenerations stays
+ *  (scoped to one card the viewer can already see) and
+ *  getSnapshotPreview stays (history diff; its blobKeys are the
+ *  same keys getBoard already returns). */
 export const VIEWER_READ_ACTIONS = new Set([
   "getWorkspace",
   "getBoard",
@@ -34,10 +45,8 @@ export const VIEWER_READ_ACTIONS = new Set([
   "listLibrary",
   "listSubjectAssets",
   "listBookmarks",
-  "listTrash",
   "listGenerations",
   "listActivity",
-  "listOps",
   "reportOps",
   "logClientActivity",
 ]);
@@ -60,9 +69,45 @@ export function isOwnerViewer(ctx: Ctx): boolean {
   return viewer.isOwner === true;
 }
 
+/** Permanent / whole-board-replacing actions: owner or "edit"
+ *  only. A "use" viewer keeps ordinary editing but cannot purge
+ *  the trash, delete a project, or replace/restore whole-board
+ *  state over other people's work (fix 265). */
+export const DESTRUCTIVE_ACTIONS = new Set([
+  "deleteBoard",
+  "purgeTrash",
+  "emptyTrash",
+  "replaceBoardState",
+  "restoreSnapshot",
+  "restoreTrash",
+  "deleteSnapshot",
+  "deleteTemplate",
+  "deleteGeneration",
+  "clearAiModelKeys",
+]);
+
+/** Present viewer, not owner, role not use/edit => read-only.
+ *  No viewer at all is the owner's own task/agent (allowed);
+ *  a local viewer acting on behalf of an edit peer is writable
+ *  via its role even though isOwnerViewer() is false for BYOK. */
+export function isReadOnlyViewer(ctx: Ctx): boolean {
+  if (!ctx.viewer) return false;
+  if (isOwnerViewer(ctx)) return false;
+  const role = viewerRole(ctx);
+  return role !== "use" && role !== "edit";
+}
+
 export function assertViewerMayRun(ctx: Ctx, actionName: string): void {
-  if (viewerRole(ctx) === "view" && !VIEWER_READ_ACTIONS.has(actionName)) {
+  if (isReadOnlyViewer(ctx) && !VIEWER_READ_ACTIONS.has(actionName)) {
     throw new Error("你只有查看权限，不能修改这个画布。");
+  }
+  if (
+    ctx.viewer &&
+    !isOwnerViewer(ctx) &&
+    viewerRole(ctx) !== "edit" &&
+    DESTRUCTIVE_ACTIONS.has(actionName)
+  ) {
+    throw new Error("这个操作需要项目所有者或编辑权限。");
   }
 }
 

@@ -32,7 +32,7 @@ export function LockSection(input: {
             onToggle={() => setLockOpen((o) => !o)}
           >
             <div className="flex items-center gap-2">
-              <Lock size={15} className={locked ? "text-[var(--accent)]" : "text-[var(--dim)]"} />
+              <Lock size={15} className={locked ? "text-accent" : "text-dim"} />
               <p className="flex-1 text-sm font-semibold">
                 {locked ? "已锁定参考图与一致性提示词" : "锁定参考图与一致性提示词"}
               </p>
@@ -47,9 +47,9 @@ export function LockSection(input: {
                 {locked ? "解锁" : "锁定"}
               </ToggleChip>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">锁定只是防改参考图与提示词，不能锁脸；生成时参考图转文字描述。</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-dim">锁定只是防改参考图与提示词，不能锁脸；生成时参考图转文字描述。</p>
             {node.kind === "subject" && (
-              <div className="mt-3 border-t border-[var(--border)] pt-3">
+              <div className="mt-3 border-t border-border pt-3">
                 <p className="field-label">
                   辅助参考图 · 已挂 {parseRefIds(data.refIds).length}/{SUBJECT_AUX_MAX} 张（主图在本卡上，点选挂上/摘下）
                 </p>
@@ -74,7 +74,7 @@ export function LockSection(input: {
                           }
                           className={`relative rounded-xl ${active ? "" : "opacity-75"}`}
                         >
-                          <img src={img.thumbUrl ?? img.imageUrl ?? ""} alt="" loading="lazy" decoding="async" className="h-14 w-full bg-[var(--surface-2)] object-cover" />
+                          <img src={img.thumbUrl ?? img.imageUrl ?? ""} alt="" loading="lazy" decoding="async" className="h-14 w-full bg-surface-2 object-cover" />
                           {active && (
                             <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--selection)] text-[var(--on-solid)]"><Check size={13} /></span>
                           )}
@@ -84,13 +84,13 @@ export function LockSection(input: {
                     })}
                   </div>
                 )}
-                <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
-                  镜头引用后生成时拼入一致性提示词；参考图转文字描述，不能锁脸。卡片「更多 → 存为主体资产包」整包存入主体库跨项目复用。
+                <p className="mt-2 text-xs leading-relaxed text-dim">
+                  引用时拼入一致性提示词；参考图转描述，不能锁脸。
                 </p>
               </div>
             )}
             {node.kind === "character" && (
-            <div className="mt-3 border-t border-[var(--border)] pt-3">
+            <div className="mt-3 border-t border-border pt-3">
               <p className="field-label">
                 多角度资产槽 · {SLOT_DEFS.filter((slot) => nodeTitle(data[slot.key])).length}/4
               </p>
@@ -118,7 +118,7 @@ export function LockSection(input: {
                           className="h-14 w-full object-cover"
                         />
                       ) : (
-                        <span className="flex h-14 items-center justify-center text-[var(--dim)]">
+                        <span className="flex h-14 items-center justify-center text-dim">
                           <ImagePlus size={17} />
                         </span>
                       )}
@@ -134,7 +134,7 @@ export function LockSection(input: {
                 {SLOT_DEFS.map((slot) => (
                   <div key={slot.key} className="flex items-center gap-2">
                     <label
-                      className="w-14 shrink-0 text-xs font-medium text-[var(--dim)]"
+                      className="w-14 shrink-0 text-xs font-medium text-dim"
                       htmlFor={`slot-${slot.key}`}
                     >
                       {slot.label}槽

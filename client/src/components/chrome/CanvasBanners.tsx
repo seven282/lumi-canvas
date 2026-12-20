@@ -58,7 +58,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
         )}
         {/* Connect banner */}
         {bannerPresence.mounted && bannerNode && (
-          <div className={`${bannerPresence.leaving ? "banner-out leaving" : "banner-in"} flex max-w-full items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg`}>
+          <div className={`${bannerPresence.leaving ? "banner-out leaving" : "banner-in"} flex max-w-full items-center gap-2 rounded-full bg-accent py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg`}>
             <span className="min-w-0">
               从「{bannerNode.title || KIND_META[bannerNode.kind].label}」连到…点另一张卡
             </span>
@@ -74,7 +74,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
 
         {/* Text tool hint */}
         {textToolArmed && (
-          <div className="banner-in flex max-w-full items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg">
+          <div className="banner-in flex max-w-full items-center gap-2 rounded-full bg-accent py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg">
             <span className="min-w-0">点画布任意位置放文字</span>
             <IconButton
               aria-label="取消文字工具"

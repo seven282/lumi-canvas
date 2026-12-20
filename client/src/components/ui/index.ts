@@ -23,9 +23,9 @@ export type {
   RowButtonVariant,
   RowButtonSize,
 } from "./Button";
-export { MenuItem, MenuGroup, MenuDivider, ContextMenuItem } from "./Menu";
+export { MenuItem, MenuGroup, MenuDivider, ContextMenuItem, MenuPanel } from "./Menu";
 export { DialogShell, DialogPanel, DialogHeader, useDialogKeyboard } from "./Dialog";
-export { Input, Textarea, Select, ColorInput, FileInput } from "./Input";
+export { Input, Textarea, Select, ColorInput, SwatchColorInput, FileInput } from "./Input";
 export type { InputVariant } from "./Input";
 export { Spinner, EmptyState, SkeletonRows, SkeletonBlock, FavoriteStar, Toast } from "./Feedback";
 export type { ToastNotice } from "./Feedback";

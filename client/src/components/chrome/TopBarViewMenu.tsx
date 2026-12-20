@@ -16,7 +16,7 @@ export function TopBarViewMenu(props: {
   onOpenCalendar: () => void;
   onOpenGantt: () => void;
 }) {
-  const iconCls = "shrink-0 text-[var(--dim)]";
+  const iconCls = "shrink-0 text-dim";
   const viewItem = (
     view: Exclude<BoardView, null>, label: string, ariaLabel: string,
     hint: string, icon: ReactNode, run: () => void,

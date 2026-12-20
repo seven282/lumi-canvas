@@ -22,11 +22,11 @@ export function UiChecklistPanel(props: {
         <p className="flex-1 text-sm font-semibold">
           走查进度 {progress.done}/{progress.total}
         </p>
-        <span className="text-xs tabular-nums text-[var(--dim)]">{progress.percent}%</span>
+        <span className="text-xs tabular-nums text-dim">{progress.percent}%</span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]" aria-hidden="true">
+      <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
         <div
-          className="h-full rounded-full bg-[var(--accent)] trans-all"
+          className="h-full rounded-full bg-accent trans-all"
           style={{ width: `${progress.percent}%` }}
         />
       </div>
@@ -43,20 +43,20 @@ export function UiChecklistPanel(props: {
               checklist: toggleChecklistItem(props.design.checklist ?? {}, item.key),
             })
           }
-          className={`r-md p-3 ${item.pass ? "bg-[var(--success-soft)]" : "bg-[var(--surface-2)]"}`}
+          className={`r-md p-3 ${item.pass ? "bg-[var(--success-soft)]" : "bg-surface-2"}`}
         >
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium">
               {item.label}
-              <span className="ml-1.5 text-caption font-normal text-[var(--dim)]">
+              <span className="ml-1.5 text-caption font-normal text-dim">
                 {item.auto ? "自动" : "手动"}
               </span>
             </span>
-            <span className="block text-xs leading-relaxed text-[var(--dim)]">{item.detail}</span>
+            <span className="block text-xs leading-relaxed text-dim">{item.detail}</span>
           </span>
         </Checkbox>
       ))}
-      <p className="text-xs leading-relaxed text-[var(--dim)]">
+      <p className="text-xs leading-relaxed text-dim">
         自动项随设计实时变；手动项勾选会存进这张画板，下次打开接着走查。
       </p>
     </div>

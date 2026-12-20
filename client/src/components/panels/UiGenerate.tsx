@@ -50,11 +50,11 @@ export function UiGenerateDialog(props: {
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="AI 生成 UI 界面"
       className="fixed inset-0 z-stage flex items-end justify-center bg-[var(--overlay-soft)] p-3 sm:items-center"
       onPointerDown={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
-      <DialogPanel label="AI 生成 UI 界面" size="lg" scroll maxHeight="92%">
+      <DialogPanel size="lg" scroll maxHeight="92%">
         <DialogHeader
           title={
             <>
-              <Sparkles size={17} className="shrink-0 text-[var(--accent)]" />
+              <Sparkles size={17} className="shrink-0 text-accent" />
               AI 生成 UI 界面
             </>
           }
@@ -89,7 +89,7 @@ export function UiGenerateDialog(props: {
           {busy ? <Spinner size={17} /> : <Wand2 size={17} />}
           {busy ? "生成中…" : "生成界面"}
         </Button>
-        <p className="mt-3 text-center text-xs text-[var(--dim)]">默认按 iOS 规范 + 去 AI 味生成（大标题 / 语义色 / 安全区 / 标签栏，禁紫蓝渐变、emoji 图标、三等分卡），生成后点卡顶栏打开编辑器继续改，令牌页可视化调色。</p>
+        <p className="mt-3 text-center text-xs text-dim">按 iOS 规范生成，生成后在编辑器继续改。</p>
       </DialogPanel>
     </div>
   );

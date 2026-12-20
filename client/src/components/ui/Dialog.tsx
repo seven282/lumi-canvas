@@ -4,7 +4,7 @@
 // bottom sheet on phones, centred card on desktop, safe-area
 // padding, click-through guard — so dialogs cannot drift apart.
 import { X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { IconButton } from "./Button";
 import { isTopmostDialog } from "../../lib/polish";
 
@@ -113,6 +113,19 @@ export function DialogShell(props: {
   );
 }
 
+/** DialogPanel <-> DialogHeader naming (fix 294): the panel
+ *  owns one titleId; the header's <h2> carries it and the panel
+ *  points aria-labelledby at it, so the accessible name is the
+ *  visible title by construction instead of a second hand-kept
+ *  label string that drifts. `label` remains as the fallback
+ *  for headers that are controls (tabs/search) or whose label
+ *  carries more than the title (e.g. the card name). */
+const DialogTitleContext = createContext<{
+  titleId: string;
+  descId: string;
+  registerDesc: (present: boolean) => void;
+} | null>(null);
+
 const PANEL_SIZES = {
   md: "max-w-md",
   lg: "max-w-lg",
@@ -129,7 +142,9 @@ const PANEL_SIZES = {
  *  modal in the app is this panel + DialogHeader — no
  *  hand-rolled sheets (v1.6.28). */
 export function DialogPanel(props: {
-  label: string;
+  /** Accessible name fallback; omit when DialogHeader has a
+   *  title — the panel is then named by that title. */
+  label?: string;
   size?: keyof typeof PANEL_SIZES;
   scroll?: boolean;
   column?: boolean;
@@ -140,6 +155,9 @@ export function DialogPanel(props: {
   maxHeight?: string;
   children: ReactNode;
 }) {
+  const titleId = useId();
+  const descId = useId();
+  const [hasDesc, setHasDesc] = useState(false);
   const pad = props.flush
     ? ""
     : props.roomy
@@ -148,10 +166,15 @@ export function DialogPanel(props: {
         ? "dialog-pad-compact px-4 pb-safe-offset-4 pt-4 sm:px-5"
         : "dialog-pad px-5 pb-safe-offset-5 pt-5";
   return (
+    <DialogTitleContext.Provider
+      value={{ titleId, descId, registerDesc: setHasDesc }}
+    >
     <div
       role="dialog"
       aria-modal="true"
       aria-label={props.label}
+      aria-labelledby={props.label ? undefined : titleId}
+      aria-describedby={hasDesc ? descId : undefined}
       tabIndex={-1}
       className={`glass-panel ${props.leaving ? "dialog-out" : "dialog-in"} w-full ${PANEL_SIZES[props.size ?? "md"]} ${
         props.column ? "flex flex-col" : ""
@@ -170,6 +193,7 @@ export function DialogPanel(props: {
     >
       {props.children}
     </div>
+    </DialogTitleContext.Provider>
   );
 }
 
@@ -187,6 +211,13 @@ export function DialogHeader(props: {
   flush?: boolean;
   children?: ReactNode;
 }) {
+  const titleCtx = useContext(DialogTitleContext);
+  const hasSubtitle = props.subtitle != null && !props.children;
+  const registerDesc = titleCtx?.registerDesc;
+  useEffect(() => {
+    registerDesc?.(hasSubtitle);
+    return () => registerDesc?.(false);
+  }, [registerDesc, hasSubtitle]);
   return (
     <div
       className={`dialog-header ${props.flush ? "dialog-header-flush" : ""} flex shrink-0 items-start justify-between gap-2`}
@@ -194,6 +225,7 @@ export function DialogHeader(props: {
       {props.children ?? (
         <div className="min-w-0">
           <h2
+            id={titleCtx?.titleId}
             className="flex items-center gap-2 truncate text-lg font-semibold tracking-tight"
             title={typeof props.title === "string" ? props.title : undefined}
           >
@@ -201,7 +233,8 @@ export function DialogHeader(props: {
           </h2>
           {props.subtitle != null && (
             <p
-              className="mt-0.5 truncate text-xs text-[var(--dim)]"
+              id={titleCtx?.descId}
+              className="mt-0.5 truncate text-xs text-dim"
               title={typeof props.subtitle === "string" ? props.subtitle : undefined}
             >
               {props.subtitle}

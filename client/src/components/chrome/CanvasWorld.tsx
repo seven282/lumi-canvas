@@ -299,7 +299,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                 <Button
                   aria-label="删除这条连线"
                   onClick={() => deleteEdge.mutate(selectedEdge.id)}
-                  variant="dangerSoft" size="sm" className="gap-1 px-2 py-1.5 text-xs text-[var(--danger)]"
+                  variant="dangerSoft" size="sm" className="gap-1 px-2 py-1.5 text-xs text-danger"
                 >
                   <Trash2 size={13} /> 删除
                 </Button>

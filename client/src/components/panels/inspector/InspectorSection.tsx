@@ -16,7 +16,7 @@ export function InspectorSection(props: {
     <section
       id={props.id}
       aria-label={props.title}
-      className="mt-1 scroll-mt-3 border-t border-[var(--border)]"
+      className="mt-1 scroll-mt-3 border-t border-border"
     >
       <RowButton
         aria-expanded={props.open}
@@ -26,13 +26,13 @@ export function InspectorSection(props: {
       >
         <span className="shrink-0 text-label font-semibold">{props.title}</span>
         {props.hint && (
-          <span className="min-w-0 flex-1 truncate text-right text-caption text-[var(--dim)]" title={props.hint}>
+          <span className="min-w-0 flex-1 truncate text-right text-caption text-dim" title={props.hint}>
             {props.hint}
           </span>
         )}
         <ChevronDown
           size={15}
-          className="chevron-rotate shrink-0 text-[var(--dim)]"
+          className="chevron-rotate shrink-0 text-dim"
         />
       </RowButton>
       {props.open && <div className="pb-3">{props.children}</div>}

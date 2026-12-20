@@ -70,16 +70,16 @@ function PerfProfile(props: {
     window.setTimeout(finish, 3200);
   };
   return (
-    <div aria-label="画布性能剖析" className="mb-2 rounded-card bg-[var(--surface-2)] p-3.5">
+    <div aria-label="画布性能剖析" className="mb-2 rounded-card bg-surface-2 p-3.5">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
-        <Play size={17} className="text-[var(--accent)]" /> 性能剖析
+        <Play size={17} className="text-accent" /> 性能剖析
         {result && (
-          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${result.level === "high" ? "bg-[var(--danger-soft)] text-[var(--danger)]" : result.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${result.level === "high" ? "bg-[var(--danger-soft)] text-danger" : result.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
             {result.level === "high" ? "卡顿" : result.level === "warn" ? "略卡" : "流畅"}
           </span>
         )}
       </p>
-      <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">
+      <p className="mt-1 text-xs leading-relaxed text-dim">
         点开始后拖动画布、缩放 3 秒，按真实帧时间算 FPS 与卡顿帧。
       </p>
       <Button variant="surface" size="sm" className="mt-2 w-full"
@@ -95,9 +95,9 @@ function PerfProfile(props: {
             <p>FPS<br /><span className="font-semibold tabular-nums">{result.fps}</span></p>
             <p>平均 / P95 帧<br /><span className="font-semibold tabular-nums">{result.avgMs} / {result.p95Ms} ms</span></p>
             <p>最慢一帧<br /><span className="font-semibold tabular-nums">{result.worstMs} ms</span></p>
-            <p>卡顿帧（&gt;50ms）<br /><span className="font-semibold tabular-nums">{result.jankFrames} / {result.frames} 帧</span>{longTasks != null && <span className="text-[var(--dim)]"> · 长任务 {longTasks}</span>}</p>
+            <p>卡顿帧（&gt;50ms）<br /><span className="font-semibold tabular-nums">{result.jankFrames} / {result.frames} 帧</span>{longTasks != null && <span className="text-dim"> · 长任务 {longTasks}</span>}</p>
           </div>
-          <p className="mt-2 text-label leading-relaxed text-[var(--dim)]">{result.advice}</p>
+          <p className="mt-2 text-label leading-relaxed text-dim">{result.advice}</p>
           {result.level !== "ok" && !props.smoothMode && (
             <Button variant="primary" size="sm" className="mt-2 w-full"
               aria-label="剖析后开启流畅模式"
@@ -126,10 +126,10 @@ function GenerationCost() {
   const orientationLabel = (o: string) =>
     o === "portrait" ? "竖版" : o === "landscape" ? "横版" : o === "square" ? "方图" : o;
   return (
-    <div aria-label="生成成本统计" className="mb-2 rounded-card bg-[var(--surface-2)] p-3.5">
+    <div aria-label="生成成本统计" className="mb-2 rounded-card bg-surface-2 p-3.5">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
-        <Coins size={17} className="text-[var(--accent)]" /> 生成成本统计
-        <span className="text-caption font-normal text-[var(--dim)]">按生成次数计</span>
+        <Coins size={17} className="text-accent" /> 生成成本统计
+        <span className="text-xs font-normal text-dim">按生成次数计</span>
       </p>
       {statsQuery.isPending && <SkeletonRows rows={2} label="统计生成记录" />}
       {statsQuery.isError && (
@@ -147,25 +147,25 @@ function GenerationCost() {
               ["近 30 天", data.last30Days],
               ["累计", data.total],
             ] as const).map(([label, value]) => (
-              <p key={label} className="rounded-xl bg-[var(--surface)] px-1 py-2">
+              <p key={label} className="rounded-xl bg-surface px-1 py-2">
                 <span className="block text-base font-semibold tabular-nums">{value}</span>
-                <span className="text-caption text-[var(--dim)]">{label} 次</span>
+                <span className="text-caption text-dim">{label} 次</span>
               </p>
             ))}
           </div>
           <div aria-label="近 14 天生成趋势" className="mt-3 flex h-16 items-end gap-1">
             {data.byDay.map((d) => (
               <div key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                <span className="text-caption tabular-nums text-[var(--dim)]">{d.count > 0 ? d.count : ""}</span>
+                <span className="text-caption tabular-nums text-dim">{d.count > 0 ? d.count : ""}</span>
                 <div
-                  className="w-full rounded-t-micro bg-[var(--accent)]"
+                  className="w-full rounded-t-micro bg-accent"
                   style={{ height: `${Math.max(4, (d.count / maxDay) * 40)}px`, opacity: d.count > 0 ? 1 : 0.25 }}
                 />
-                <span className="text-caption tabular-nums text-[var(--dim)]">{d.day.slice(8)}</span>
+                <span className="text-caption tabular-nums text-dim">{d.day.slice(8)}</span>
               </div>
             ))}
           </div>
-          <p className="mt-1 text-caption text-[var(--dim)]">近 14 天（柱下为日期）</p>
+          <p className="mt-1 text-xs text-dim">近 14 天（柱下为日期）</p>
           {data.byOrientation.length > 0 && (
             <p className="mt-2 text-label">
               {data.byOrientation
@@ -174,7 +174,7 @@ function GenerationCost() {
             </p>
           )}
           {data.byBoard.length > 0 && (
-            <ul className="mt-1.5 space-y-0.5 text-label text-[var(--dim)]">
+            <ul className="mt-1.5 space-y-0.5 text-label text-dim">
               {data.byBoard.map((b) => (
                 <li key={b.boardId} className="flex justify-between gap-2">
                   <span className="min-w-0 truncate" title={`「${b.boardName}」`} data-i18n-ignore>「{b.boardName}」</span>
@@ -184,7 +184,7 @@ function GenerationCost() {
             </ul>
           )}
           {data.truncated && (
-            <p className="mt-1.5 text-caption text-[var(--dim)]">
+            <p className="mt-1.5 text-xs text-dim">
               记录超过 10000 次，趋势与排行按最近 10000 次统计，累计为总数。
             </p>
           )}
@@ -242,21 +242,21 @@ export function OpsTab(props: {
                   heapUsedMb, heapLimitMb, deviceMemoryGb,
                 });
                 return (
-                  <div aria-label="画布性能" className="mb-2 rounded-card bg-[var(--surface-2)] p-3.5">
+                  <div aria-label="画布性能" className="mb-2 rounded-card bg-surface-2 p-3.5">
                     <p className="flex items-center gap-1.5 text-sm font-semibold">
-                      <Gauge size={17} className="text-[var(--accent)]" /> 画布性能
-                      <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${assessment.level === "high" ? "bg-[var(--danger-soft)] text-[var(--danger)]" : assessment.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
+                      <Gauge size={17} className="text-accent" /> 画布性能
+                      <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${assessment.level === "high" ? "bg-[var(--danger-soft)] text-danger" : assessment.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
                         {assessment.level === "high" ? "偏重" : assessment.level === "warn" ? "略重" : "流畅"}
                       </span>
                     </p>
                     <div className="mt-2 grid grid-cols-2 gap-2 text-label">
                       <p>打开耗时<br /><span className="font-semibold tabular-nums">{props.perf.openMs != null ? `${props.perf.openMs} ms` : "测量中…"}</span></p>
                       <p>卡片 / 图片卡<br /><span className="font-semibold tabular-nums">{props.perf.nodeCount} / {props.perf.imageCount} 张</span></p>
-                      <p>当前渲染<br /><span className="font-semibold tabular-nums">{props.perf.visibleCount} 张</span><span className="text-[var(--dim)]">（画布外不渲染）</span></p>
-                      <p>页面内存<br /><span className="font-semibold tabular-nums">{heapUsedMb != null ? `${Math.round(heapUsedMb)} MB` : "浏览器不提供"}</span>{deviceMemoryGb != null && <span className="text-[var(--dim)]"> · 设备约 {deviceMemoryGb}GB</span>}</p>
+                      <p>当前渲染<br /><span className="font-semibold tabular-nums">{props.perf.visibleCount} 张</span><span className="text-dim">（画布外不渲染）</span></p>
+                      <p>页面内存<br /><span className="font-semibold tabular-nums">{heapUsedMb != null ? `${Math.round(heapUsedMb)} MB` : "浏览器不提供"}</span>{deviceMemoryGb != null && <span className="text-dim"> · 设备约 {deviceMemoryGb}GB</span>}</p>
                     </div>
                     {assessment.reasons.length > 0 && (
-                      <ul className="mt-2 list-disc space-y-0.5 pl-4 text-label leading-relaxed text-[var(--dim)]">
+                      <ul className="mt-2 list-disc space-y-0.5 pl-4 text-label leading-relaxed text-dim">
                         {assessment.reasons.map((r) => <li key={r}>{r}</li>)}
                       </ul>
                     )}
@@ -264,7 +264,7 @@ export function OpsTab(props: {
                       <Switch checked={props.perf.smoothMode} label="流畅模式开关"
                         onChange={(v) => props.onToggleSmoothMode(v)} />
                       <p className="min-w-0 flex-1 text-label">
-                        流畅模式<span className="block text-xs text-[var(--dim)]">画布外的卡更早卸载、图片渐进加载（先缩略图后大图）</span>
+                        流畅模式<span className="block text-xs text-dim">画布外的卡更早卸载、图片渐进加载（先缩略图后大图）</span>
                       </p>
                     </div>
                     {assessment.level !== "ok" && (
@@ -280,8 +280,8 @@ export function OpsTab(props: {
               <PerfProfile smoothMode={props.perf.smoothMode} onToggleSmoothMode={props.onToggleSmoothMode} />
               <GenerationCost />
               <div className="grid grid-cols-2 gap-2" role="status" aria-label="运行状态概览">
-                <div className="rounded-card bg-[var(--surface-2)] p-3">
-                  <p className="text-xs text-[var(--dim)]">服务状态</p>
+                <div className="rounded-card bg-surface-2 p-3">
+                  <p className="text-xs text-dim">服务状态</p>
                   <p className="mt-1 text-sm font-semibold">
                     {healthQuery.isPending
                       ? "检查中…"
@@ -298,8 +298,8 @@ export function OpsTab(props: {
                     </Button>
                   )}
                 </div>
-                <div className="rounded-card bg-[var(--surface-2)] p-3">
-                  <p className="text-xs text-[var(--dim)]">待同步离线编辑</p>
+                <div className="rounded-card bg-surface-2 p-3">
+                  <p className="text-xs text-dim">待同步离线编辑</p>
                   <p className="mt-1 text-sm font-semibold">
                     {props.offlineQueueCount} 项
                   </p>
@@ -312,24 +312,24 @@ export function OpsTab(props: {
                     </Button>
                   )}
                 </div>
-                <div className="rounded-card bg-[var(--surface-2)] p-3">
-                  <p className="text-xs text-[var(--dim)]">近 1 小时生成 / AI</p>
+                <div className="rounded-card bg-surface-2 p-3">
+                  <p className="text-xs text-dim">近 1 小时生成 / AI</p>
                   <p className="mt-1 text-sm font-semibold">
                     {opsQuery.data
                       ? `${opsQuery.data.counts.generateLastHour} 次生成 · ${opsQuery.data.counts.aiLastHour} 次 AI`
                       : "—"}
                   </p>
-                  <p className="mt-0.5 text-caption text-[var(--dim)]">
+                  <p className="mt-0.5 text-xs text-dim">
                     防刷上限：每分钟 60 次
                   </p>
                 </div>
-                <div className="rounded-card bg-[var(--surface-2)] p-3">
-                  <p className="text-xs text-[var(--dim)]">本机记录</p>
+                <div className="rounded-card bg-surface-2 p-3">
+                  <p className="text-xs text-dim">本机记录</p>
                   <p className="mt-1 text-sm font-semibold">
                     错误 {localSummary.errors} · 慢操作 {localSummary.slow} ·
                     离线排队 {localSummary.offline}
                   </p>
-                  <p className="mt-0.5 text-caption text-[var(--dim)]">
+                  <p className="mt-0.5 text-xs text-dim">
                     保存冲突 {localSummary.conflicts} 次
                     {localSummary.slowestMs > 0
                       ? ` · 最慢 ${(localSummary.slowestMs / 1000).toFixed(1)} 秒`
@@ -346,7 +346,7 @@ export function OpsTab(props: {
                 (opsQuery.data?.entries.length ?? 0) === 0 && (
                   <EmptyState compact title="还没有异常记录" />
                 )}
-              <ul className="mt-2 divide-y divide-[var(--border)]">
+              <ul className="mt-2 divide-y divide-border">
                 {(opsQuery.data?.entries ?? []).map((entry) => (
                   <li key={entry.id} className="py-2.5">
                     <p className="text-sm">
@@ -359,7 +359,7 @@ export function OpsTab(props: {
                               ? "慢操作"
                               : "错误"}
                       </span>
-                      <span className="text-[var(--dim)]">
+                      <span className="text-dim">
                         {" "}
                         · {entry.action}
                         {entry.detail ? ` · ${entry.detail}` : ""}
@@ -368,7 +368,7 @@ export function OpsTab(props: {
                           : ""}
                       </span>
                     </p>
-                    <p className="mt-0.5 text-xs text-[var(--dim)]">
+                    <p className="mt-0.5 text-xs text-dim">
                       {new Date(entry.createdAt).toLocaleString(localeTag(), {
                         hour12: false,
                       })}

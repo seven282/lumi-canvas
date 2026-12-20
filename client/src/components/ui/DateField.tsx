@@ -43,7 +43,7 @@ export function DateField(props: {
         ref={inputRef}
         type="date"
         aria-label={props.ariaLabel}
-        className={`w-33 shrink-0 rounded-lg border border-transparent bg-[var(--surface-2)] px-1.5 py-1 text-xs outline-none focus:border-[var(--accent)] ${props.className ?? ""}`}
+        className={`w-33 shrink-0 rounded-lg border border-transparent bg-surface-2 px-1.5 py-1 text-xs outline-none focus:border-accent ${props.className ?? ""}`}
         value={value}
         onChange={(e) => {
           props.onChange(e.target.value);
@@ -55,7 +55,7 @@ export function DateField(props: {
   }
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-full bg-[var(--surface-2)] p-0.5 ${props.className ?? ""}`}
+      className={`inline-flex shrink-0 items-center rounded-full bg-surface-2 p-0.5 ${props.className ?? ""}`}
     >
       <ToggleChip
         size="xs"
@@ -71,7 +71,7 @@ export function DateField(props: {
           size={24}
           aria-label="清除日期"
           onClick={() => props.onChange("")}
-          className="h-5 min-h-0 w-5 hover:bg-[var(--border)]"
+          className="h-5 min-h-0 w-5 hover:bg-border"
         >
           <X size={11} />
         </IconButton>

@@ -9,7 +9,7 @@ import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/
 import { groupIdOf } from "../../lib/canvas-groups"; import { type CardStatusKey } from "../../lib/card-status";
 import { CANVAS_Z } from "../../lib/tokens";
 import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
-import { DarkBarButton, MenuGroup, MenuItem, ScrollRow } from "../ui";
+import { DarkBarButton, MenuGroup, MenuItem, ScrollRow, MenuPanel } from "../ui";
 import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, Crosshair, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
 import { memo, type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
 export const MultiSelectBar = memo(function MultiSelectBar(props: {
@@ -85,11 +85,6 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                 const flipped =
                   minY * k + viewport.y < 72 &&
                   maxY * k + viewport.y < canvasSize.h - 64;
-                const menuCls = `dark-menu menu-panel max-h-select-menu scroll-fade-y absolute right-0 z-rail whitespace-normal ${
-                  flipped
-                    ? "menu-up-in bottom-full mb-1.5"
-                    : "menu-in top-full mt-1.5"
-                }`;
                 const menuStyle = {
                   width: 224,
                   // Tall menus (align has 10 items) must stay on a
@@ -211,12 +206,9 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
 <AlignStartVertical size={17} />
                         </DarkBarButton>
                         {showBatchAlign && (
-                          <div
-                            role="menu"
-                            aria-label="对齐菜单"
-                            className={menuCls}
-                            style={menuStyle}
-                          >
+                          <MenuPanel role="menu" aria-label="对齐菜单" tone="dark" layer="rail" scroll
+                            flipUp={flipped} style={menuStyle}
+                            className={`max-h-select-menu right-0 whitespace-normal ${flipped ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}>
                             <MenuGroup>对齐</MenuGroup>
                             {([
                               ["left", "左对齐", <AlignStartVertical key="l" size={15} className="shrink-0" />],
@@ -243,7 +235,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                                 {icon} {label}
                               </MenuItem>
                             ))}
-                          </div>
+                          </MenuPanel>
                         )}
                       </div>
                       {(() => {
@@ -301,12 +293,9 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
 <MoreHorizontal size={17} />
                         </DarkBarButton>
                         {showBatchMore && (
-                          <div
-                            role="menu"
-                            aria-label="更多批量操作菜单"
-                            className={menuCls}
-                            style={menuStyle}
-                          >
+                          <MenuPanel role="menu" aria-label="更多批量操作菜单" tone="dark" layer="rail" scroll
+                            flipUp={flipped} style={menuStyle}
+                            className={`max-h-select-menu right-0 whitespace-normal ${flipped ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}>
                             <MenuItem type="button" role="menuitem" aria-label="复制所选卡片"  onClick={() => { setShowBatchMore(false); duplicateSelection(); }}>
                               <Copy size={15} className="shrink-0" /> 复制
                             </MenuItem>
@@ -363,7 +352,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               <FolderHeart size={15} className="shrink-0" /> 加入收藏夹
                             </MenuItem>
                             <MultiSelectBatchGroups selectedNodes={selectedNodes} onCloseMenu={() => setShowBatchMore(false)} setCardStatus={setCardStatus} runBatchOutpaint={runBatchOutpaint} runBatchStyleUnify={runBatchStyleUnify} setGenSize={setGenSize} />
-                          </div>
+                          </MenuPanel>
                         )}
                       </div>
                       <DarkBarButton

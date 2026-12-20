@@ -81,8 +81,13 @@ describe("v1.6.10 CI + rate limit", () => {
     };
     const version = pkg.dependencies["drizzle-orm"];
     expect(version).toBeTruthy();
+    // One shared gate-deps composite installs the pinned set;
+    // both workflows must use it (no duplicated pack lists).
+    expect(read(".github/actions/gate-deps/action.yml")).toContain(
+      `npm pack drizzle-orm@${version}`,
+    );
     for (const file of [".github/workflows/ci.yml", ".github/workflows/release.yml"]) {
-      expect(read(file)).toContain(`npm pack drizzle-orm@${version}`);
+      expect(read(file)).toContain("uses: ./.github/actions/gate-deps");
     }
   });
 

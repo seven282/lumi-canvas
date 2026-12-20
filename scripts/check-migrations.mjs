@@ -1,14 +1,20 @@
-// Migration backup-table gate (review item 38): destructive
+// Migration backup-table gate (review item 38; retention
+// window added in the rollback-window round): destructive
 // migrations copy affected tables to *_bak_YYYYMMDD first
-// (docs/MIGRATIONS.md) and the NEXT migration must drop the
-// backups once the rebuild is verified. Nothing enforced the
-// deadline: trash purge / snapshot prune never touch *_bak_*
-// tables, so a forgotten backup doubles the DB and makes
-// "permanent delete" untrue. Static scan only (no app.db):
-// a *_bak_* table created in migration N must be dropped by
-// some migration after N; while N is still the latest
-// migration it is a warning, once a later migration exists
-// without the DROP the gate fails.
+// (docs/MIGRATIONS.md). Two-sided rule, static scan only:
+// - Retention: a backup created in migration N must survive
+//   at least one full later migration (drop index >= N+2),
+//   so users upgrading across versions in one chain still
+//   have a verified rollback window; same-batch or
+//   next-migration drops are rejected. Historical pair
+//   0011->0012 predates the rule and is grandfathered by
+//   name below (already applied everywhere; rewriting
+//   history is worse).
+// - Deadline: once two later migrations exist without the
+//   DROP the gate fails (forgotten backups double the DB
+//   and make "permanent delete" untrue).
+// Destructive migrations (DROP TABLE/COLUMN, table rebuild)
+// must also carry a rollback-SQL comment header.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -19,7 +25,8 @@ const files = readdirSync(dir)
   .sort();
 
 const created = new Map(); // bak table -> migration index
-const dropped = new Set();
+const dropped = new Map(); // bak table -> first drop index
+const GRANDFATHERED = new Set(["0011_fk_check_table_rebuild.sql"]);
 files.forEach((file, index) => {
   const sql = readFileSync(join(dir, file), "utf8")
     .replace(/--[^\n]*/g, "");
@@ -31,22 +38,44 @@ files.forEach((file, index) => {
   for (const m of sql.matchAll(
     /DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?["'`]?(\w+_bak_\w+)["'`]?/gi,
   )) {
-    dropped.add(m[1]);
+    if (!dropped.has(m[1])) dropped.set(m[1], index);
   }
 });
 
 const problems = [];
 const pending = [];
 for (const [table, index] of created) {
-  if (dropped.has(table)) continue;
-  if (index < files.length - 1) {
+  const dropIndex = dropped.get(table);
+  if (dropIndex !== undefined) {
+    if (dropIndex < index + 2 && !GRANDFATHERED.has(files[index])) {
+      problems.push(
+        `${table} 在 ${files[index]} 建、${files[dropIndex]} 就 DROP：备份表至少保留一个完整迁移周期（跨版本升级链里未经验证即删=回滚窗口为零），删备份放到再下一条迁移`,
+      );
+    }
+    continue;
+  }
+  if (index < files.length - 2) {
     problems.push(
-      `${table} 在 ${files[index]} 建的备份表，已有更新迁移（最新 ${files[files.length - 1]}）仍未 DROP：下一条迁移先副本验证 + foreign_key_check 后删除备份表`,
+      `${table} 在 ${files[index]} 建的备份表，已有两条更新迁移（最新 ${files[files.length - 1]}）仍未 DROP：副本验证 + foreign_key_check 后删除备份表`,
     );
   } else {
     pending.push(table);
   }
 }
+// Rollback-SQL header for destructive migrations after the
+// historical set (0012 and earlier predate the rule).
+files.forEach((file, index) => {
+  if (index <= files.indexOf("0012_board_rev_and_drop_bak_tables.sql")) return;
+  const sql = readFileSync(join(dir, file), "utf8");
+  const destructive = /DROP\s+(TABLE|COLUMN)|ALTER\s+TABLE\s+\w+\s+DROP/i.test(
+    sql.replace(/--[^\n]*/g, ""),
+  );
+  if (destructive && !/回滚|rollback/i.test(sql)) {
+    problems.push(
+      `${file} 是破坏性迁移但文件头无回滚 SQL 注释（docs/MIGRATIONS.md 破坏性迁移规范第 2 条）`,
+    );
+  }
+});
 
 if (problems.length > 0) {
   console.error(`迁移备份表门禁未通过（${problems.length} 处）：`);
@@ -55,6 +84,6 @@ if (problems.length > 0) {
 }
 console.log(
   pending.length > 0
-    ? `迁移备份表门禁通过：${pending.length} 张 *_bak_* 备份表待下一条迁移删除（${pending.join("、")}），逾期未删将红`
-    : "迁移备份表门禁通过：无未删除的 *_bak_* 备份表",
+    ? `迁移备份表门禁通过：${pending.length} 张 *_bak_* 备份表在保留期内（${pending.join("、")}），保留满一个迁移周期后须删`
+    : "迁移备份表门禁通过：无未删除的 *_bak_* 备份表，保留期/回滚注释规则合规",
 );

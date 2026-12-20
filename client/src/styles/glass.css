@@ -2,35 +2,31 @@
    backdrop-filter blur(16-18px) over a panning canvas re-blurs
    every frame on phone GPUs, and the scroll-fade masks keep a
    scroll-driven animation + mask layer alive per list. On coarse
-   pointers (phones/tablets) and in 流畅模式 (html[data-smooth="1"],
-   mirrored from useCanvasUiState) the glass goes near-solid with
-   no backdrop blur and the fade masks switch off; desktop fine
-   pointers keep the full glass. Lives in glass.css (last layer)
-   so it wins over the base/components definitions at equal
-   specificity. Solid --surface replaces the translucent
-   --panel (no color-mix: old WebViews drop it silently).
-   While panning (data-panning="1") the same downgrade applies. */
+   pointers (phones/tablets), in 流畅模式 (html[data-smooth="1"],
+   mirrored from useCanvasUiState) and while panning
+   (data-panning="1") the glass goes near-solid with no backdrop
+   blur and the fade masks switch off; desktop fine pointers keep
+   the full glass. Lives in glass.css (last layer) so it wins over
+   the base/components definitions at equal specificity. Solid
+   --surface replaces the translucent --panel (no color-mix: old
+   WebViews drop it silently). One merged selector list per rule
+   (v1.6.44: the three identical downgrade copies collapsed). */
 /* Scrolling menus: lighter blur (item 95); coarse drops it. */
 .menu-panel {
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
   backdrop-filter: blur(10px) saturate(1.2);
 }
 @media (pointer: coarse) {
-  .glass-panel,
-  .dialog-header,
-  .ui-btn-glass {
+  .glass-panel, .dialog-header, .ui-btn-glass {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .dark-bar,
-  .dark-menu,
-  .dialog-backdrop {
+  .dark-bar, .dark-menu, .dialog-backdrop {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .scroll-fade-y,
-  .scroll-fade-x {
+  .scroll-fade-y, .scroll-fade-x {
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -41,14 +37,20 @@
 }
 html[data-smooth="1"] .glass-panel,
 html[data-smooth="1"] .dialog-header,
-html[data-smooth="1"] .ui-btn-glass {
+html[data-smooth="1"] .ui-btn-glass,
+[data-panning="1"] .glass-panel,
+[data-panning="1"] .dialog-header,
+[data-panning="1"] .ui-btn-glass {
   background: var(--surface);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html[data-smooth="1"] .dark-bar,
 html[data-smooth="1"] .dark-menu,
-html[data-smooth="1"] .dialog-backdrop {
+html[data-smooth="1"] .dialog-backdrop,
+[data-panning="1"] .dark-bar,
+[data-panning="1"] .dark-menu,
+[data-panning="1"] .dialog-backdrop {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -61,19 +63,4 @@ html[data-smooth="1"]
   .scroll-fade-y:not(.menu-in, .menu-up-in, .menu-out, .banner-in),
 html[data-smooth="1"] .scroll-fade-x {
   animation: none;
-}
-
-/* Panning in progress (App root data-panning): same glass-off. */
-[data-panning="1"] .glass-panel,
-[data-panning="1"] .dialog-header,
-[data-panning="1"] .ui-btn-glass {
-  background: var(--surface);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-[data-panning="1"] .dark-bar,
-[data-panning="1"] .dark-menu,
-[data-panning="1"] .dialog-backdrop {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }

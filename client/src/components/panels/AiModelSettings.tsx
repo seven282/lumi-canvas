@@ -290,16 +290,16 @@ export function AiModelSettings(props: {
           )}
           {models.map((m) => (
             <div key={m.id}
-              className="flex items-center gap-2 rounded-card bg-[var(--surface-2)] px-3 py-2">
+              className="flex items-center gap-2 rounded-card bg-surface-2 px-3 py-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium" data-i18n-ignore
                   title={`${m.name} · ${m.model}`}>
                   {m.name}
-                  <span className="ml-2 text-xs font-normal text-[var(--dim)]">
+                  <span className="ml-2 text-xs font-normal text-dim">
                     {aiProviderPreset(m.provider).label} · {m.model}
                   </span>
                 </p>
-                <p className="truncate text-xs text-[var(--dim)]" data-i18n-ignore
+                <p className="truncate text-xs text-dim" data-i18n-ignore
                   title={`${m.baseUrl} · Key ${m.keyHint || "未保存"}`}>
                   {m.baseUrl} · Key {m.keyHint || "未保存"}
                 </p>
@@ -332,7 +332,7 @@ export function AiModelSettings(props: {
                 <Plus size={15} /> 添加模型
               </Button>
               {models.length >= 10 && (
-                <span className="text-xs text-[var(--dim)]">已配 {models.length}/12 个</span>
+                <span className="text-xs text-dim">已配 {models.length}/12 个</span>
               )}
               {models.some((m) => m.keyHint) && !confirmClear && (
                 <TextButton tone="danger" className="ml-auto" disabled={busy}
@@ -344,7 +344,7 @@ export function AiModelSettings(props: {
           )}
           {confirmClear && (
             <div className="flex flex-wrap items-center gap-2 rounded-card bg-[var(--danger-soft)] px-3 py-2">
-              <p className="min-w-0 flex-1 text-sm text-[var(--danger)]">
+              <p className="min-w-0 flex-1 text-sm text-danger">
                 确认清空全部 Key？配置保留，Key 全部抹掉。
               </p>
               <Button variant="danger" size="sm" aria-label="确认清空全部 Key"
@@ -360,7 +360,7 @@ export function AiModelSettings(props: {
           )}
           {confirmDiscard && (
             <div className="flex flex-wrap items-center gap-2 rounded-card bg-[var(--danger-soft)] px-3 py-2" role="alert">
-              <p className="min-w-0 flex-1 text-sm text-[var(--danger)]">
+              <p className="min-w-0 flex-1 text-sm text-danger">
                 放弃未保存的修改？
               </p>
               <Button variant="danger" size="sm" aria-label="确认放弃修改"
@@ -375,7 +375,7 @@ export function AiModelSettings(props: {
           )}
         </div>
         {draft && (
-          <form ref={formRef} className="mt-4 space-y-3 border-t border-[var(--border)] pt-4"
+          <form ref={formRef} className="mt-4 space-y-3 border-t border-border pt-4"
             onSubmit={(e) => { e.preventDefault(); submit(); }}>
             <p className="text-sm font-medium">
               {draft.id == null ? "添加模型" : "编辑模型"}
@@ -452,26 +452,26 @@ export function AiModelSettings(props: {
               </span>
             </FormField>
             {testBlocked && (
-              <p className="text-xs text-[var(--danger)]" role="alert">
+              <p className="text-xs text-danger" role="alert">
                 改地址后需重新填 Key 才能测试或保存，避免已存的 Key 被发到新地址。
               </p>
             )}
-            <p className="text-xs leading-relaxed text-[var(--dim)]">
+            <p className="text-xs leading-relaxed text-dim">
               Key 以明文存服务端数据库（平台无密钥托管），不回传页面，
               导出/备份不含它。选自有模型时，卡片标题、内容与连线上下文
               会发往该地址；失败回落内置时同一内容再发内置模型。
             </p>
             {confirmHost && (
-              <p className="text-sm text-[var(--danger)]" role="alert">
+              <p className="text-sm text-danger" role="alert">
                 卡片上下文将发送到 {confirmHost}，确认无误再点一次保存。
               </p>
             )}
             {error && (
-              <p className="text-sm text-[var(--danger)]" role="alert">{error}</p>
+              <p className="text-sm text-danger" role="alert">{error}</p>
             )}
             {testNote && (
               <p className={`flex items-start gap-1.5 text-sm ${
-                  testNote.ok ? "text-[var(--success)]" : "text-[var(--danger)]"
+                  testNote.ok ? "text-[var(--success)]" : "text-danger"
                 }`} role="status">
                 {testNote.ok ? (
                   <Check size={17} className="mt-0.5 shrink-0" />
@@ -483,7 +483,7 @@ export function AiModelSettings(props: {
             )}
             {confirmDelete && draft.id != null ? (
               <div className="flex flex-wrap items-center gap-2 rounded-card bg-[var(--danger-soft)] px-3 py-2">
-                <p className="min-w-0 flex-1 text-sm text-[var(--danger)]">
+                <p className="min-w-0 flex-1 text-sm text-danger">
                   确定删除这个模型？Key 一并删掉，不能恢复。
                 </p>
                 <Button variant="danger" size="sm" aria-label="确认删除模型"
@@ -497,7 +497,7 @@ export function AiModelSettings(props: {
                 </Button>
               </div>
             ) : (
-              <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--surface)] pb-1 pt-3">
+              <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-border bg-surface pb-1 pt-3">
                 <Button type="submit" variant="primary" size="sm" aria-label="保存模型"
                   loading={save.isPending} disabled={busy}>
                   保存
@@ -512,7 +512,7 @@ export function AiModelSettings(props: {
                   取消
                 </Button>
                 {draft.id != null && (
-                  <Button variant="ghost" size="sm" className="ml-auto text-[var(--danger)]"
+                  <Button variant="ghost" size="sm" className="ml-auto text-danger"
                     aria-label={`删除模型「${draft.name}」`} disabled={busy}
                     onClick={() => setConfirmDelete(true)}>
                     <Trash2 size={15} /> 删除

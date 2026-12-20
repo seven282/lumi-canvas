@@ -40,10 +40,12 @@ const LOW_FILE_CAP = 19; // core files under 50% lines, only down
 // first measurement, enforced since v1.6.35.
 const TIER_ENFORCE = true; // v1.6.35 (item 93): tiers ratchet like core
 const TIER_FLOORS = {
-  "components+hooks": { lines: 3, funcs: 2.6 },
-  components: { lines: 3.7, funcs: 1.9 },
-  hooks: { lines: 0.8, funcs: 4.8 },
-  "server/actions": { lines: 75, funcs: 70 },
+  // v1.6.48 behaviour-test round measured 5.78/5.51,
+  // 7.23/5.29, 1.60/6.13, 94.37/92.68; floors keep margin.
+  "components+hooks": { lines: 5.5, funcs: 5.2 },
+  components: { lines: 7, funcs: 5 },
+  hooks: { lines: 1.4, funcs: 5.8 },
+  "server/actions": { lines: 90, funcs: 88 },
 };
 const root = new URL("..", import.meta.url).pathname;
 

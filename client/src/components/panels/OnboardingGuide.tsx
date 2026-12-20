@@ -56,7 +56,7 @@ export function OnboardingGuide(props: {
           <h2 className="mt-4 text-lg font-semibold tracking-tight">
             {step.title}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
+          <p className="mt-2 text-sm leading-relaxed text-dim">
             {step.body}
           </p>
         </div>
@@ -80,7 +80,7 @@ export function OnboardingGuide(props: {
           <TextButton
             aria-label="跳过引导，直接开始"
             onClick={props.onSkip}
-            tone="dim" size="md" className="px-2 py-2 text-sm text-[var(--dim)]"
+            tone="dim" size="md" className="px-2 py-2 text-sm text-dim"
           >
             跳过
           </TextButton>

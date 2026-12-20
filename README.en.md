@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.47-blue)
+![version](https://img.shields.io/badge/version-1.6.48-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -165,10 +165,11 @@ client/src/
   lib/                 pure logic, design tokens, types (unit-testable, mostly DOM-free)
   styles/              CSS layers: tokens/base/motion/components/chrome
 server/src/
-  actions.ts           entry: merges the thirteen domain files in actions/ (boards/nodes/
-                       nodes-clone/media/generation/library/ai/ai-ui/bookmarks/
-                       subject-assets/subject-aux/ops/ai-models; 74 actions),
-                       wrapped by the viewer-role write guard
+  actions.ts           entry: merges the fifteen domain files in actions/ (boards/nodes/
+                       nodes-clone/nodes-edges/media/generation/
+                       generation-place/library/ai/ai-ui/bookmarks/
+                       subject-assets/subject-aux/ops/ops-trash/
+                       ai-models, 74 actions), viewer write guard
   schema.ts            Drizzle data model (below)
   shared*.ts / core.ts validation, rate limiting, log redaction, server pure logic
 tests/                 unit + security + component-guard + behavior tests (bun:test)

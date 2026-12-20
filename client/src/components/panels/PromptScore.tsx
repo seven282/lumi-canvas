@@ -8,21 +8,21 @@ export function PromptScore(props: { text: string }) {
   const result = scorePrompt(props.text);
   return (
     <div
-      className="mt-2 rounded-card bg-[var(--surface-2)] px-3 py-2"
+      className="mt-2 rounded-card bg-surface-2 px-3 py-2"
       role="group"
       aria-label={`提示词评分 ${result.score} 分，${result.grade}`}
     >
       <p className="flex items-center gap-1.5 text-xs font-semibold">
-        <Gauge size={13} className="shrink-0 text-[var(--accent)]" />
+        <Gauge size={13} className="shrink-0 text-accent" />
         提示词评分 {result.score} 分 · {result.grade}
-        <span className="font-normal text-[var(--dim)]">
+        <span className="font-normal text-dim">
           {result.dimensions
             .map((d) => `${d.hit ? "✓" : "·"}${d.label}`)
             .join(" ")}
         </span>
       </p>
       {result.suggestions.length > 0 && (
-        <p className="pt-0.5 text-caption leading-relaxed text-[var(--dim)]">
+        <p className="pt-0.5 text-caption leading-relaxed text-dim">
           还可以补：{result.suggestions.join("；")}
         </p>
       )}

@@ -1,10 +1,11 @@
 // Edge actions (review 163 split from nodes.ts): create /
 // delete / relabel card connections. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { defaultEdgeLabel } from "../core";
-import { assertBoardExists, touchBoard, getNodeRow, okResponse, logActivity, assertBoardCapacity } from "../shared";
+import { assertBoardExists, touchBoardStatement, getNodeRow, okResponse, logActivity, assertBoardCapacity, batchWithBoardCapacity } from "../shared";
 import { idSchema } from "../validation";
 
 export const nodeEdgeActions = {
@@ -53,17 +54,21 @@ export const nodeEdgeActions = {
       await assertBoardCapacity(ctx, args.boardId, 0, 1);
       const label =
         args.label?.trim() || defaultEdgeLabel(from.kind, to.kind);
-      const [row] = await db
-        .insert(schema.edges)
-        .values({
-          boardId: args.boardId,
-          fromId: args.fromId,
-          toId: args.toId,
-          label,
-        })
-        .returning();
+      // Edge insert + rev bump in ONE batch (fix 267), behind
+      // the atomic capacity guard (fix 275).
+      const [[row]] = await batchWithBoardCapacity(
+        ctx, args.boardId, 0, 1, [
+        db.insert(schema.edges)
+          .values({
+            boardId: args.boardId,
+            fromId: args.fromId,
+            toId: args.toId,
+            label,
+          })
+          .returning() as BatchItem<"sqlite">,
+        touchBoardStatement(ctx, args.boardId) as BatchItem<"sqlite">,
+      ]) as [[typeof schema.edges.$inferSelect]];
       if (!row) throw new Error("连线失败，请再试一次。");
-      await touchBoard(ctx, args.boardId);
       await logActivity(ctx, args.boardId, "连线", `「${from.title || "未命名"}」→「${to.title || "未命名"}」（${label}）`);
       ctx.invalidateQueries();
       return {
@@ -81,13 +86,25 @@ export const nodeEdgeActions = {
       const [edge] = await db.select().from(schema.edges).where(eq(schema.edges.id, args.id)).limit(1);
       // Honest delete (review 138): returning() proves the row
       // actually went; a concurrent delete reports false, writes
-      // no log and does not bump rev.
-      const gone = await db.delete(schema.edges)
-        .where(eq(schema.edges.id, args.id))
-        .returning({ id: schema.edges.id });
-      const deleted = gone.length > 0;
+      // no log and does not bump rev. Fix 267: the rev bump
+      // rides in the same batch, conditional on the edge still
+      // existing at batch time (touch first, then delete).
+      let deleted = false;
+      if (edge) {
+        const [, gone] = await db.batch([
+          db.update(schema.boards)
+            .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
+            .where(and(
+              eq(schema.boards.id, edge.boardId),
+              sql`EXISTS (SELECT 1 FROM edges WHERE id = ${args.id})`,
+            )),
+          db.delete(schema.edges)
+            .where(eq(schema.edges.id, args.id))
+            .returning({ id: schema.edges.id }),
+        ]);
+        deleted = gone.length > 0;
+      }
       if (deleted && edge) {
-        await touchBoard(ctx, edge.boardId);
         await logActivity(ctx, edge.boardId, "删除连线", edge.label || "引用关系");
       }
       ctx.invalidateQueries();
@@ -105,13 +122,22 @@ export const nodeEdgeActions = {
       const db = ctx.db<typeof schema>();
       const [edge] = await db.select().from(schema.edges).where(eq(schema.edges.id, args.id)).limit(1);
       if (!edge) throw new Error("这条连线不存在了，可能已被删除。");
-      const updated = await db.update(schema.edges).set({ label: args.label })
-        .where(eq(schema.edges.id, args.id))
-        .returning({ id: schema.edges.id });
+      // Label update + rev bump in ONE batch (fix 267); the
+      // touch is conditional on the edge still existing.
+      const [, updated] = await db.batch([
+        db.update(schema.boards)
+          .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
+          .where(and(
+            eq(schema.boards.id, edge.boardId),
+            sql`EXISTS (SELECT 1 FROM edges WHERE id = ${args.id})`,
+          )),
+        db.update(schema.edges).set({ label: args.label })
+          .where(eq(schema.edges.id, args.id))
+          .returning({ id: schema.edges.id }),
+      ]);
       if (updated.length === 0) {
         throw new Error("这条连线不存在了，可能已被删除。");
       }
-      await touchBoard(ctx, edge.boardId);
       await logActivity(ctx, edge.boardId, "连线标签", `改为「${args.label || "（空）"}」`);
       ctx.invalidateQueries();
       return { ok: true };

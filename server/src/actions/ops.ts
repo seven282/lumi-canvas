@@ -5,7 +5,7 @@ import { and, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { okResponse, logActivity, recordOps, activityOut } from "../shared";
 import { idSchema, optionalIdSchema, labelSchema } from "../validation";
-import { viewerRole } from "../viewer-guard";
+import { isOwnerViewer } from "../viewer-guard";
 
 export const opsActions = {
   listActivity: defineAction({
@@ -71,7 +71,7 @@ export const opsActions = {
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       // Bounded + attributed (review 134): this sink is open to
-      // view-role viewers, so cap it like reportOps (30/min),
+      // read-only viewers, so cap it like reportOps (30/min),
       // verify the board exists, and mark viewer-sourced rows —
       // otherwise anyone could forge audit entries and flush the
       // real history out of the 500-row retention window.
@@ -91,7 +91,7 @@ export const opsActions = {
         .limit(31);
       if (recent.length >= 30) return { ok: true };
       await recordOps(ctx, "rate", "client-act", "logClientActivity", args.boardId, "");
-      const viewer = viewerRole(ctx) === "view";
+      const viewer = !!ctx.viewer && !isOwnerViewer(ctx);
       await logActivity(ctx, args.boardId,
         viewer ? `访客·${args.action}`.slice(0, 40) : args.action,
         args.detail);

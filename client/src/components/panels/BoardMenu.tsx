@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api"; import { staggerDelay } from "../../lib/motion";
 import { type Board } from "../../lib/types";
-import { Button, MenuDivider, MenuGroup, MenuItem, Spinner, Input, IconButton, RowButton, TileButton } from "../ui";
+import { Button, MenuDivider, MenuGroup, MenuItem, Spinner, Input, IconButton, RowButton, TileButton, MenuPanel } from "../ui";
 import { useMutation } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Bot, Check, ChevronDown, LayoutGrid, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -128,10 +128,10 @@ export function BoardMenu(props: {
     renameBoard.mutate({ id: b.id, name });
   };
   return (
-    <div
+    <MenuPanel
       data-popup
       aria-label="项目菜单"
-      className={`glass-panel menu-panel menu-panel-wide scroll-fade-y absolute left-0 top-full z-menu mt-2 max-h-menu origin-top-left overflow-y-auto ${props.leaving ? "menu-out leaving" : "menu-in"}`}
+      wide scroll leaving={props.leaving} className="left-0 top-full mt-2 max-h-menu origin-top-left overflow-y-auto"
     >
       <MenuGroup>项目</MenuGroup>
       <ul className="scroll-fade-y max-h-64 overflow-y-auto">
@@ -189,7 +189,7 @@ export function BoardMenu(props: {
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--dim)]"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-dim"
                       style={
                         isActive
                           ? {
@@ -205,7 +205,7 @@ export function BoardMenu(props: {
                     {isActive && (
                       <Check
                         size={17}
-                        className="shrink-0 text-[var(--accent)]"
+                        className="shrink-0 text-accent"
                       />
                     )}
                   </RowButton>
@@ -268,7 +268,7 @@ export function BoardMenu(props: {
             aria-expanded={showArchived}
             aria-label={`${showArchived ? "收起" : "展开"}已归档项目，共 ${archivedBoards.length} 个`}
             onClick={() => setShowArchived((v) => !v)}
-            size="sm" className="w-full rounded-xl gap-1.5 px-2.5 py-2 text-label text-[var(--dim)]"
+            size="sm" className="w-full rounded-xl gap-1.5 px-2.5 py-2 text-label text-dim"
           >
             <Archive size={15} className="shrink-0" />
             已归档 · {archivedBoards.length}
@@ -288,7 +288,7 @@ export function BoardMenu(props: {
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--dim)]"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-dim"
                     >
                       <LayoutGrid size={15} />
                     </span>
@@ -320,7 +320,7 @@ export function BoardMenu(props: {
         <span className="flex-1 font-medium">新建画布</span>
         <Plus
           size={17}
-          className={`shrink-0 text-[var(--dim)] trans-transform dur-standard ${
+          className={`shrink-0 text-dim trans-transform dur-standard ${
             creating ? "rotate-45" : ""
           }`}
         />
@@ -351,12 +351,12 @@ export function BoardMenu(props: {
             onClick={props.onOpenStory}
             variant="accentSoft" size="lg" className="w-full mt-2 rounded-card py-2.5"
           >
-            <Bot size={17} className="shrink-0 text-[var(--accent)]" />
-            <span className="text-sm font-semibold text-[var(--accent)]">
+            <Bot size={17} className="shrink-0 text-accent" />
+            <span className="text-sm font-semibold text-accent">
               一句话 AI 建项目
             </span>
           </RowButton>
-          <p className="px-1 pb-1 pt-3 text-xs font-medium text-[var(--dim)]">
+          <p className="px-1 pb-1 pt-3 text-xs font-medium text-dim">
             从模板新建
           </p>
           <div className="grid grid-cols-3 gap-1.5">
@@ -371,12 +371,12 @@ export function BoardMenu(props: {
                     name: newName.trim() || label,
                   })
                 }
-                variant="surface" className="rounded-card px-2 py-2.5 hover:bg-[var(--border)]"
+                variant="surface" className="rounded-card px-2 py-2.5 hover:bg-border"
               >
                 <span className="block text-label font-medium leading-snug">
                   {label}
                 </span>
-                <span className="mt-0.5 block text-caption leading-snug text-[var(--dim)]">
+                <span className="mt-0.5 block text-caption leading-snug text-dim">
                   {desc} · {cardCount} 卡
                 </span>
               </TileButton>
@@ -384,7 +384,7 @@ export function BoardMenu(props: {
           </div>
         </form>
       )}
-    </div>
+    </MenuPanel>
   );
 }
 

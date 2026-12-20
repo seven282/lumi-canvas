@@ -48,15 +48,15 @@ const BANNED = [
 // split modules stay split; new code goes in a new module.
 const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
   ["client/src/lib/canvas-png.ts", 600], ["client/src/lib/image-tools.ts", 597], ["server/src/core.ts", 595],
-  ["client/src/components/canvas/cards/CardTopBar.tsx", 575], ["client/src/hooks/useImageEditorSave.ts", 145],
+  ["client/src/components/canvas/cards/CardTopBar.tsx", 573], ["client/src/hooks/useImageEditorSave.ts", 145],
   ["client/src/hooks/useImportFile.ts", 140], ["client/src/hooks/useGenPresets.ts", 75],
-  ["server/src/actions/nodes-edges.ts", 125], ["server/src/actions/generation-place.ts", 232],
-  ["server/src/actions/ops-trash.ts", 305], ["client/src/lib/ai-chat-note.ts", 62],
+  ["server/src/actions/nodes-edges.ts", 147], ["server/src/actions/generation-place.ts", 232], // v1.6.48 rev/source guards
+  ["server/src/actions/ops-trash.ts", 335], ["client/src/lib/ai-chat-note.ts", 62], // v1.6.48 restore guard
   ["client/src/App.tsx", 565], // v1.6.17 useAppReminders split
   ["client/src/hooks/useAppReminders.ts", 60], // v1.6.17
   ["client/src/lib/core.ts", 420], // v1.3.9 reliability split
   ["client/src/lib/ui-design.ts", 365], // v1.3.9 ui-components split
-  ["client/src/lib/ui-design-export.ts", 580], // review 163 ratchet down (measured 578)
+  ["client/src/lib/ui-design-export.ts", 579], // v1.6.44 ratchet to measured (wc 578, lint counts split)
   ["client/src/lib/layout-smart.ts", 250],
   ["client/src/lib/primitives.ts", 90],
   ["client/src/lib/card-layers.ts", 480],
@@ -75,7 +75,7 @@ const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
   ["client/src/components/panels/Inspector.tsx", 560],
   ["client/src/components/panels/AiPanels.tsx", 520], // review 163 useGenPresets split (was 545)
   ["client/src/components/panels/AiChatComposer.tsx", 515],
-  ["client/src/components/panels/UiDesign.tsx", 565], // review 163 ratchet down (measured 561)
+  ["client/src/components/panels/UiDesign.tsx", 562], // v1.6.44 ratchet to measured (wc 561)
   ["client/src/components/panels/UiPreview.tsx", 220],
   ["client/src/components/panels/UiGenerate.tsx", 280],
   ["client/src/components/panels/inspector/FieldRow.tsx", 120],
@@ -114,7 +114,7 @@ const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
   ["client/src/lib/ui-docs.ts", 100],
   // v1.2.8 splits + domain modules stay split; caps tightened.
   ["client/src/components/panels/GenerateDialogs.tsx", 470], // v1.3.2 BatchEditDialog split
-  ["client/src/components/panels/AssetPanels.tsx", 575], // review 163 ratchet down (measured 571)
+  ["client/src/components/panels/AssetPanels.tsx", 572], // v1.6.44 ratchet to measured (wc 571)
   ["client/src/components/panels/TimelinePanel.tsx", 425],
   ["client/src/components/panels/StoryProjectDialog.tsx", 130],
   ["client/src/components/panels/GenerateFavorites.tsx", 160],
@@ -515,6 +515,37 @@ for (const [type, component] of [
       strings.add(m[1].trim());
     }
   }
+  // Template-string fragments (interpolation round): strings
+  // containing ${} used to be skipped wholesale, so 554+
+  // interpolated Chinese templates had no English-mode
+  // coverage guarantee. Split on ${...} and check each
+  // Chinese fragment against the glossary; dirty fragments
+  // are ratcheted (measured 62 when this landed, only down).
+  const fragments = new Set();
+  for (const file of srcFiles) {
+    if (!file.startsWith("client/src/") || /i18n/.test(file)) continue;
+    const text = readFileSync(join(root, file), "utf8");
+    for (const m of text.matchAll(/`([^`\n]*)`/g)) {
+      const v = m[1] ?? "";
+      if (!v.includes("${") || !/[\u4e00-\u9fff]/.test(v)) continue;
+      for (const frag of v.split(/\$\{[^}]*\}/)) {
+        if (/[\u4e00-\u9fff]/.test(frag)) fragments.add(frag);
+      }
+    }
+  }
+  let dirtyFragments = 0;
+  for (const frag of fragments) {
+    if (/[\u4e00-\u9fff]/.test(translate(frag))) dirtyFragments += 1;
+  }
+  const DIRTY_FRAGMENT_CAP = 62;
+  if (dirtyFragments > DIRTY_FRAGMENT_CAP) {
+    fail(
+      "client/src/lib/i18n-glossary.ts",
+      0,
+      "i18n-template-fragments",
+      `带插值模板串未全译片段 ${dirtyFragments} 条超过棘轮上限 ${DIRTY_FRAGMENT_CAP}，补词典或迁 t() 带参数目录，不要新增半中文插值句`,
+    );
+  }
   let clean = 0;
   let zhBefore = 0;
   let zhAfter = 0;
@@ -579,13 +610,13 @@ for (const [type, component] of [
   const CSS_CAPS = {
     "client/src/styles/base.css": 104, // item 10 rotate/translate overrides
     "client/src/styles/chrome.css": 255,
-    "client/src/styles/glass.css": 80, // item 40: glass downgrade split from chrome.css
+    "client/src/styles/glass.css": 66, // item 40: glass downgrade split from chrome.css
     "client/src/styles/components-utilities.css": 111, "client/src/styles/components-dialogs.css": 98,
-    "client/src/styles/components-controls.css": 285, "client/src/styles/components-chrome.css": 350,
+    "client/src/styles/components-controls.css": 277, "client/src/styles/components-chrome.css": 350,
     "client/src/styles/components-forms.css": 105, // review 163 split, measured sizes
     "client/src/styles/index.css": 11,
-    "client/src/styles/motion.css": 332, // review 159/150: delay-step classes, dead list-out removed, measured 328
-    "client/src/styles/tokens.css": 315, // item 33: media dark copies deleted
+    "client/src/styles/motion.css": 328, // v1.6.44 ratchet to measured
+    "client/src/styles/tokens.css": 304, // v1.6.44 theme-light dedup + semantic colours
   };
   for (const file of cssFiles) {
     const cap = CSS_CAPS[file];
@@ -600,19 +631,19 @@ for (const [type, component] of [
   // Item 37: gate scripts join the line-count ratchet too;
   // caps are current sizes plus small headroom, only down.
   const SCRIPT_CAPS = {
-    "scripts/check-bundle.mjs": 218,
-    "scripts/check-coverage.mjs": 198,
-    "scripts/check-deps.mjs": 90,
-    "scripts/check-migrations.mjs": 75,
-    "scripts/check-tokens.mjs": 225,
-    "scripts/check-typecheck.mjs": 104,
-    "scripts/check-version.mjs": 100,
+    "scripts/check-bundle.mjs": 240,
+    "scripts/check-coverage.mjs": 197,
+    "scripts/check-deps.mjs": 92,
+    "scripts/check-migrations.mjs": 89,
+    "scripts/check-tokens.mjs": 265,
+    "scripts/check-typecheck.mjs": 103,
+    "scripts/check-version.mjs": 108,
     "scripts/check-workflows.mjs": 115,
-    "scripts/check.mjs": 50,
-    "scripts/format-check.mjs": 90,
-    "scripts/gen-api-docs.mjs": 100,
-    "scripts/lint.mjs": 982,
-    "scripts/sdk-stub.mjs": 65,
+    "scripts/check.mjs": 34,
+    "scripts/format-check.mjs": 87,
+    "scripts/gen-api-docs.mjs": 92,
+    "scripts/lint.mjs": 1094,
+    "scripts/sdk-stub.mjs": 63,
   };
   for (const file of walk("scripts").filter((f) => f.endsWith(".mjs"))) {
     const cap = SCRIPT_CAPS[file];
@@ -669,8 +700,68 @@ for (const [type, component] of [
   ratchet("rgba-token", count(clientText, /rgba?\(|hsla?\(/g), 33,
     "原始 rgba/hsla 改用 var(--cat-*/--overlay/…) 令牌；动态用户色需注释说明");
 
+  // Native title= tooltips are unreachable on touch (no
+  // hover); truncated text / icon explanations migrate to
+  // ui/Tooltip or an inspector full-text entry. Ratcheted
+  // from the measured count, only down.
+  ratchet("title-tooltip", count(clientText, /\btitle=/g), 338, // +1 SwatchColorInput title passthrough; long-press now reaches it on touch
+    "title= 触摸端不可达，截断全文/图标说明改 ui/Tooltip（长按/聚焦）或详情入口");
+  // Menu panels hand-assembled outside ui/Menu (glass-panel +
+  // menu-panel + origin + z + animation combos drift).
+  // Migrate to ui MenuPanel; bare menu-panel class ratcheted.
+  {
+    const bareMenuPanel = clientFiles
+      .filter((f) => f !== "client/src/components/ui/Menu.tsx")
+      .reduce((n, f) => n + count(readSrc(f), /menu-panel/g), 0);
+    ratchet("menu-panel-bare", bareMenuPanel, 0,
+      "菜单面板改用 ui/Menu 的 MenuPanel，不要手拼 menu-panel 类组合");
+  }
+  // Test files join the line-count ratchet (600, same as src);
+  // near-cap source files (>550) are counted and ratcheted so
+  // the cluster shrinks instead of only not growing.
+  {
+    const testFiles = walk("tests").filter((f) => /\.tsx?$/.test(f));
+    for (const file of testFiles) {
+      const lines = readSrc(file).split("\n").length - 1;
+      if (lines > 600) {
+        fail(file, lines, "test-size", `${lines} 行超过上限 600，按域拆分测试文件`);
+      }
+    }
+    const bigFiles = srcFiles.filter(
+      (f) => readSrc(f).split("\n").length - 1 > 550,
+    ).length;
+    ratchet("near-cap-files", bigFiles, 9,
+      ">550 行源文件成簇，拆分后下调棘轮，不要只防增长不促拆分");
+  }
+  // boards.rev bump must commit in the same batch as the main
+  // write; a sequential await touchBoard leaves a stale-rev
+  // window where another device's undo/restore overwrites
+  // the new edit. Zero tolerance in write paths.
+  {
+    const serverText = srcFiles
+      .filter((f) => f.startsWith("server/src/"))
+      .map(readSrc)
+      .join("\n");
+    ratchet("touch-board-batch", count(serverText, /await touchBoard\(/g), 0,
+      "rev bump 须 touchBoardStatement 并入同一 db.batch，不要顺序 await touchBoard");
+  }
+  // opacity-0 colour inputs: keyboard focus must stay visible
+  // via a focus-within ring on the wrapping label (ui
+  // SwatchColorInput). A file with an opacity-0 input and no
+  // focus-within compensation fails.
+  for (const file of clientFiles) {
+    const text = readSrc(file);
+    const bare = text
+      .split("\n")
+      .some((line) => line.includes("opacity-0") && /input|ColorInput/.test(line) && !line.trimStart().startsWith("*"));
+    if (bare && !text.includes("focus-within")) {
+      fail(file, 0, "color-input-focus",
+        "opacity-0 颜色入口无 focus-within 焦点补偿，改用 ui SwatchColorInput");
+    }
+  }
+
   // Item 38: 11px caption is for badges/labels, not body copy.
-  ratchet("caption-ratchet", count(clientText, /text-caption/g), 164,
+  ratchet("caption-ratchet", count(clientText, /text-caption/g), 154, // v1.6.48 说明句升 text-xs 后实测
     "text-caption 只给徽章/角标，表单标签与说明用 text-xs/text-label");
 
   // Item 36: truncated text needs a title with the full text
@@ -923,12 +1014,18 @@ for (const [type, component] of [
     }
   }
 
-  // Item 29: unused value exports in lib + server (outside the
-  // action registry, whose exports are the API surface). A name
-  // referenced only by its own definition is dead; tests count
-  // as usage. Zero tolerance after the 7 dead exports were cut.
+  // Item 29 + scope round: unused value exports in lib,
+  // components, hooks + server (outside the action registry,
+  // whose exports are the API surface). A name referenced
+  // only by its own definition is dead (zero tolerance).
+  // Exports referenced ONLY by tests (no production file, no
+  // in-file use) are counted separately and ratcheted down
+  // (measured 23 when this landed; deliberate test hooks
+  // like setByokFetchForTest are inside the count, so paying
+  // it down means deleting dead API or wiring real usage).
   {
     const testFiles = walk("tests").filter((f) => /\.tsx?$/.test(f));
+    let testOnlyExports = 0;
     const wordFiles = new Map();
     const ownCount = new Map();
     for (const file of [...srcFiles, ...testFiles]) {
@@ -945,6 +1042,8 @@ for (const [type, component] of [
     for (const file of srcFiles) {
       const inScope =
         file.startsWith("client/src/lib/") ||
+        file.startsWith("client/src/components/") ||
+        file.startsWith("client/src/hooks/") ||
         (file.startsWith("server/src/") &&
           !file.includes("/actions") &&
           // privileged.ts is a runtime entry: its handlers export
@@ -969,8 +1068,21 @@ for (const [type, component] of [
         if (users.size === 1 && (ownCount.get(file)?.get(name) ?? 0) <= 1) {
           fail(file, 0, "unused-export", `导出 ${name} 零引用，删掉或接上使用方`);
         }
+        const prodUsers = [...users].filter(
+          (u) => u !== file && !u.startsWith("tests/"),
+        );
+        const testUsers = [...users].filter((u) => u.startsWith("tests/"));
+        if (
+          prodUsers.length === 0 &&
+          testUsers.length > 0 &&
+          (ownCount.get(file)?.get(name) ?? 0) <= 1
+        ) {
+          testOnlyExports += 1;
+        }
       }
     }
+    ratchet("test-only-exports", testOnlyExports, 23,
+      "仅测试引用的导出只降不升：删死 API 或接上生产使用方（测试钩子注明用途）");
   }
 }
 

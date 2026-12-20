@@ -85,4 +85,24 @@ if (problems.length > 0) {
   for (const p of problems) console.error("  " + p);
   process.exit(1);
 }
-console.log(`版本一致：v${version}（action ${actionCount} 个，README 数字与代码一致）`);
+// Domain-file list freshness: README architecture section
+// names every server/src/actions domain file; a new split
+// file must be listed in both READMEs in the same round.
+{
+  const domains = readdirSync(new URL("../server/src/actions", import.meta.url))
+    .filter((f) => f.endsWith(".ts"))
+    .map((f) => f.replace(/\.ts$/, ""));
+  for (const [label, text] of [["README", readme], ["README.en", readmeEn]]) {
+    for (const d of domains) {
+      if (!text.includes(d)) {
+        problems.push(`${label} 架构清单漏域文件 ${d}（actions/ 实际 ${domains.length} 个）`);
+      }
+    }
+  }
+}
+if (problems.length > 0) {
+  console.error("README 与代码脱节：");
+  for (const p of problems) console.error("  " + p);
+  process.exit(1);
+}
+console.log(`版本一致：v${version}（action ${actionCount} 个，README 数字与域文件清单与代码一致）`);

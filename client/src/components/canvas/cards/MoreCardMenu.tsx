@@ -2,7 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { hasCardImage } from "../../../lib/card-layers";
 import { isPinned } from "../../../lib/node-utils";
-import { FavoriteStar, MenuItem, MenuDivider, MenuGroup } from "../../ui";
+import { FavoriteStar, MenuItem, MenuDivider, MenuGroup, MenuPanel } from "../../ui";
 import { Expand, WandSparkles, Copy, Link2, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
@@ -36,13 +36,11 @@ export function MoreCardMenu(input: {
   return (
     <>
               {moreOpen && (
-                <div
+                <MenuPanel
                   role="menu"
                   aria-label="卡片更多操作"
-                  className={`dark-menu menu-panel absolute right-0 z-rail overflow-y-auto whitespace-normal ${
-                    menuUp
-                      ? "menu-up-in bottom-full mb-1.5"
-                      : "menu-in top-full mt-1.5"
+                  tone="dark" layer="rail" flipUp={menuUp} className={`right-0 overflow-y-auto whitespace-normal ${
+                    menuUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
                   }`}
                   style={{
                     width: 224,
@@ -157,7 +155,7 @@ export function MoreCardMenu(input: {
                       type="button"
                       role="menuitem"
                       aria-label={isFrame ? "确认删除分组框，保留组内卡片" : "确认删除这张卡"}
-                      tone="confirm" className="bg-[var(--danger)] font-medium"
+                      tone="confirm" className="bg-danger font-medium"
                       onClick={() => {
                         setMoreOpen(false);
                         props.onDelete();
@@ -183,7 +181,7 @@ export function MoreCardMenu(input: {
                         type="button"
                         role="menuitem"
                         aria-label="确认删除分组和组内全部卡片"
-                        tone="confirm" className="bg-[var(--danger)] font-medium"
+                        tone="confirm" className="bg-danger font-medium"
                         onClick={() => {
                           setMoreOpen(false);
                           props.onDeleteGroupContents();
@@ -203,7 +201,7 @@ export function MoreCardMenu(input: {
                         <Trash2 size={15} className="shrink-0" /> 删除分组和组内卡片
                       </MenuItem>
                     ))}
-                </div>
+                </MenuPanel>
               )}
     </>
   );

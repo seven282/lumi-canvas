@@ -46,10 +46,10 @@ export function BatchWatermarkDialog(props: {
   };
   return (
     <DialogShell onClose={props.onClose}>
-      <DialogPanel label="批量打水印" compact scroll maxHeight="92%">
+      <DialogPanel compact scroll maxHeight="92%">
         <DialogHeader
           title={<>
-            <Stamp size={17} className="shrink-0 text-[var(--accent)]" />
+            <Stamp size={17} className="shrink-0 text-accent" />
             批量打水印
           </>}
           subtitle={`所选 ${props.targets.length} 张 · ${images.length} 张有图 · 打包 ZIP，原图不动`}
@@ -68,7 +68,7 @@ export function BatchWatermarkDialog(props: {
             />
           ))}
         </div>
-        <label className="mt-3 flex items-center gap-2 text-xs text-[var(--dim)]">
+        <label className="mt-3 flex items-center gap-2 text-xs text-dim">
           不透明度 {opacity}%
           <Slider min={10} max={90} step={5} value={opacity} label="批量水印不透明度" onChange={(v) => setOpacity(v)} />
         </label>

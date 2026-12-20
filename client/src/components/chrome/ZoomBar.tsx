@@ -5,7 +5,7 @@ import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type Viewport } from "../../lib/types";
 import { BookmarkMenu } from "../panels/BookmarkMenu";
-import { MenuDivider, MenuItem, IconButton, ToggleChip } from "../ui";
+import { MenuDivider, MenuItem, IconButton, ToggleChip, MenuPanel } from "../ui";
 import { Undo2, Redo2, Check, Maximize, Focus, Film, Layers, Map as MapIcon, Bookmark } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 
@@ -67,7 +67,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
           >
             <Redo2 size={15} />
           </IconButton>
-          <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px bg-[var(--border)] sm:block" />
+          <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px bg-border sm:block" />
           {/* Zoom % only (v1.6.19, Figma-style): no +/- buttons —
               wheel / pinch / keyboard zoom, tap the percentage
               for fit / 100% / 50% / 200%. */}
@@ -84,17 +84,17 @@ export const ZoomBar = memo(function ZoomBar(props: {
               {Math.round(viewport.k * 100)}%
             </ToggleChip>
             {showZoomMenu && (
-              <div
+              <MenuPanel
                 data-popup
                 role="menu"
                 aria-label="缩放菜单"
-                className="glass-panel menu-panel menu-in absolute bottom-full left-0 z-menu mb-2 w-42 origin-bottom-left"
+                className="bottom-full left-0 mb-2 w-42 origin-bottom-left"
               >
                 <MenuItem
                   role="menuitem"
                   onClick={() => { setShowZoomMenu(false); fitAll(); }}
                 >
-                  <Maximize size={15} className="shrink-0 text-[var(--dim)]" />
+                  <Maximize size={15} className="shrink-0 text-dim" />
                   <span className="flex-1">适应全部</span>
                 </MenuItem>
                 <MenuDivider />
@@ -107,16 +107,16 @@ export const ZoomBar = memo(function ZoomBar(props: {
                   >
                     <span className="flex w-3.5 shrink-0 justify-center">
                       {Math.round(viewport.k * 100) === target * 100 && (
-                        <Check size={15} className="text-[var(--accent)]" />
+                        <Check size={15} className="text-accent" />
                       )}
                     </span>
                     <span className="flex-1 tabular-nums">{target * 100}%</span>
                   </MenuItem>
                 ))}
-              </div>
+              </MenuPanel>
             )}
           </div>
-          <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-[var(--border)]" />
+          <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
           <IconButton
             aria-label="适应全部卡片"
             title="适应全部"
@@ -133,7 +133,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
           >
             <Focus size={13} />
           </IconButton>
-          <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-[var(--border)]" />
+          <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
           <IconButton
             aria-label={showTimeline ? "收起时间线面板" : "打开时间线"}
             aria-pressed={showTimeline}
@@ -161,7 +161,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             <MapIcon size={13} />
             <span className="zoom-tip" aria-hidden="true">小地图</span>
           </IconButton>
-          <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px bg-[var(--border)] sm:block" />
+          <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px bg-border sm:block" />
           <div className="relative shrink-0">
             <IconButton
               data-popup

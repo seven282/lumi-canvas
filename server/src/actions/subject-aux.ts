@@ -2,11 +2,11 @@
 // subject-assets.ts for the file-size gate): parse helpers +
 // atomic aux landing shared by bundle apply and library insert.
 import type { Ctx } from "@hatch/space-sdk";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampData, clampTitle, parseData } from "../core";
-import { assertBoardCapacity, getNodeRow, nextEdgeId, nextNodeId, nodesToOut, type NodeRow } from "../shared";
+import { assertBoardCapacity, batchWithBoardCapacity, getNodeRow, nextEdgeId, nextNodeId, nodesToOut, touchBoardStatement, type NodeRow } from "../shared";
 
 /** 主体资产包 (v1.4.4): aux blob keys JSON in data.auxImages. */
 export const SUBJECT_AUX_MAX = 3;
@@ -48,6 +48,10 @@ export async function placeAuxCards(
      *  140, bundle apply); refIds are precomputed into it via
      *  the update below only when the subject already exists. */
     subjectInsert?: BatchItem<"sqlite">;
+    /** Board whose rev bumps in the SAME batch as the aux
+     *  landing (fix 267); conditional on the refIds CAS landing
+     *  when the subject already exists. */
+    touchBoardId?: number;
   },
 ): Promise<{
   count: number;
@@ -56,7 +60,15 @@ export async function placeAuxCards(
 }> {
   const db = ctx.db<typeof schema>();
   if (input.auxImages.length === 0) {
-    if (input.subjectInsert) await db.batch([input.subjectInsert]);
+    const only: BatchItem<"sqlite">[] = [
+      ...(input.subjectInsert ? [input.subjectInsert] : []),
+      ...(input.touchBoardId != null
+        ? [touchBoardStatement(ctx, input.touchBoardId)] : []),
+    ];
+    if (only.length > 0) {
+      await batchWithBoardCapacity(
+        ctx, input.boardId, input.subjectInsert ? 1 : 0, 0, only);
+    }
     return { count: 0, auxNodes: [], edges: [] };
   }
   if (!input.subjectInsert) {
@@ -97,10 +109,52 @@ export async function placeAuxCards(
     placedRows.push(row);
     const edge = { id: edgeId++, fromId: input.subjectId, toId: auxId, label: "辅助参考" };
     placedEdges.push(edge);
-    statements.push(
-      db.insert(schema.nodes).values(row),
-      db.insert(schema.edges).values({ ...edge, boardId: input.boardId }),
-    );
+    if (subject) {
+      // Fix 269: aux card + edge inserts are conditional on the
+      // subject still carrying the updatedAt we read
+      // (INSERT..SELECT from the subject row). If it was edited
+      // or deleted concurrently, these insert nothing and the
+      // refIds CAS below hits zero rows and throws — no orphan
+      // aux cards committed before the failure is noticed, and
+      // a retry cannot duplicate them.
+      const subjectStill = and(
+        eq(schema.nodes.id, input.subjectId),
+        eq(schema.nodes.updatedAt, subject.updatedAt),
+      );
+      statements.push(
+        db.insert(schema.nodes).select(
+          db.select({
+            id: sql<number>`${row.id}`.as("id"),
+            boardId: sql<number>`${row.boardId}`.as("boardId"),
+            kind: sql<typeof row.kind>`${row.kind}`.as("kind"),
+            title: sql<string>`${row.title}`.as("title"),
+            x: sql<number>`${row.x}`.as("x"), y: sql<number>`${row.y}`.as("y"),
+            w: sql<number>`${row.w}`.as("w"), h: sql<number>`${row.h}`.as("h"),
+            z: sql<number>`${row.z}`.as("z"), color: sql<string>`${row.color}`.as("color"),
+            data: sql<string>`${row.data}`.as("data"),
+            imageBlobKey: sql<string | null>`${row.imageBlobKey}`.as("imageBlobKey"),
+            thumbBlobKey: sql<string | null>`${row.thumbBlobKey}`.as("thumbBlobKey"),
+            createdAt: sql<number>`${now.getTime()}`.as("createdAt"),
+            updatedAt: sql<number>`${now.getTime()}`.as("updatedAt"),
+          }).from(schema.nodes).where(subjectStill).limit(1),
+        ),
+        db.insert(schema.edges).select(
+          db.select({
+            id: sql<number>`${edge.id}`.as("id"),
+            boardId: sql<number>`${input.boardId}`.as("boardId"),
+            fromId: sql<number>`${edge.fromId}`.as("fromId"),
+            toId: sql<number>`${edge.toId}`.as("toId"),
+            label: sql<string>`${edge.label}`.as("label"),
+            createdAt: sql<number>`${now.getTime()}`.as("createdAt"),
+          }).from(schema.nodes).where(subjectStill).limit(1),
+        ),
+      );
+    } else {
+      statements.push(
+        db.insert(schema.nodes).values(row),
+        db.insert(schema.edges).values({ ...edge, boardId: input.boardId }),
+      );
+    }
   }
   // Merge only refIds into the live data with a REAL CAS
   // (review 140): WHERE carries the updatedAt we read, and the
@@ -109,10 +163,12 @@ export async function placeAuxCards(
   // For a same-batch subject insert, subjectData is the live
   // data and the row was just created by us.
   const liveData = subject ? parseData(subject.data) : input.subjectData;
+  const refUpdatedAt = new Date(
+    Math.max(Date.now(), (subject?.updatedAt.getTime() ?? 0) + 1));
   const refUpdate = db.update(schema.nodes)
     .set({
       data: JSON.stringify(clampData({ ...liveData, refIds: placed.join(",") })),
-      updatedAt: new Date(Math.max(Date.now(), (subject?.updatedAt.getTime() ?? 0) + 1)),
+      updatedAt: refUpdatedAt,
     })
     .where(subject
       ? and(eq(schema.nodes.id, input.subjectId),
@@ -120,9 +176,28 @@ export async function placeAuxCards(
       : eq(schema.nodes.id, input.subjectId))
     .returning({ id: schema.nodes.id });
   statements.push(refUpdate);
-  const [first, ...rest] = statements;
-  const results = first ? await db.batch([first, ...rest]) : [];
-  const hit = Array.isArray(results) ? results[results.length - 1] : null;
+  if (input.touchBoardId != null) {
+    // Rev bump in the same batch (fix 267), conditional on the
+    // refIds CAS having landed for an existing subject.
+    statements.push(subject
+      ? db.update(schema.boards)
+          .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
+          .where(and(
+            eq(schema.boards.id, input.touchBoardId),
+            sql`EXISTS (SELECT 1 FROM nodes WHERE id = ${input.subjectId} AND updated_at = ${refUpdatedAt.getTime()})`,
+          ))
+      : touchBoardStatement(ctx, input.touchBoardId));
+  }
+  // Atomic capacity guard (fix 275) ahead of the whole batch;
+  // wrapper strips the guard result so indexing below holds.
+  const results = await batchWithBoardCapacity(
+    ctx, input.boardId,
+    input.auxImages.length + (input.subjectInsert ? 1 : 0),
+    input.auxImages.length, statements);
+  // refUpdate sits before the optional touch statement.
+  const hit = Array.isArray(results)
+    ? results[results.length - (input.touchBoardId != null ? 2 : 1)]
+    : null;
   if (Array.isArray(hit) && hit.length === 0) {
     throw new Error("主体卡刚在其他设备修改，辅助图未挂上。刷新画布看最新版再操作。");
   }

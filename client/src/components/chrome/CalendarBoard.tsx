@@ -37,18 +37,18 @@ export function CalendarBoard(props: {
     const state = dueState(node.data, today);
     const status = cardStatusOf(node.data);
     return (
-      <li key={node.id} className="flex items-center gap-2 rounded-xl bg-[var(--surface)] p-2 shadow-sm">
+      <li key={node.id} className="flex items-center gap-2 rounded-xl bg-surface p-2 shadow-sm">
         <RowButton
           aria-label={`定位到卡片 ${node.title || KIND_META[node.kind].label}`}
           variant="bare" className="flex-1 min-w-0 gap-1.5"
           onClick={() => props.onLocate(node)}
         >
-          <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
+          <span className="shrink-0 text-dim">{KIND_META[node.kind].icon}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-label font-medium" title={node.title || KIND_META[node.kind].label} data-i18n-ignore={node.title ? true : undefined}>
               {node.title || KIND_META[node.kind].label}
             </span>
-            <span className="block text-caption text-[var(--dim)]">
+            <span className="block text-caption text-dim">
               {status ? `${status.label} · ` : ""}
               {dueLabel(node.data, today) || "未排期"}
             </span>
@@ -66,7 +66,7 @@ export function CalendarBoard(props: {
           />
         )}
         {!props.readOnly && action === "assign" && (
-          <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)]"
+          <Button variant="ghost" size="sm" className="shrink-0 text-accent"
             aria-label={`把 ${node.title || "卡片"} 排到 ${selectedDay}`}
             onClick={() => props.onSetDue(node, selectedDay)}
           >
@@ -78,11 +78,11 @@ export function CalendarBoard(props: {
   };
   return (
     <DialogShell onClose={props.onClose}>
-      <DialogPanel label="日历视图" size="3xl" column compact maxHeight="88%">
+      <DialogPanel size="3xl" column compact maxHeight="88%">
         <DialogHeader
           title={
             <>
-              <CalendarDays size={17} className="shrink-0 text-[var(--accent)]" />
+              <CalendarDays size={17} className="shrink-0 text-accent" />
               日历视图
             </>
           }
@@ -104,12 +104,12 @@ export function CalendarBoard(props: {
             onClick={() => setMonth((m) => shiftMonth(m, 1))}>
             <ChevronRight size={17} />
           </IconButton>
-          <Button variant="ghost" size="sm" className="ml-auto text-[var(--accent)]"  aria-label="回到本月今天"
+          <Button variant="ghost" size="sm" className="ml-auto text-accent"  aria-label="回到本月今天"
             onClick={() => { setMonth(monthKeyOf(new Date())); setSelectedDay(today); }}>
             今天
           </Button>
         </div>
-        <div className="mt-2 grid grid-cols-7 gap-1 text-center text-caption font-medium text-[var(--dim)]" aria-hidden="true">
+        <div className="mt-2 grid grid-cols-7 gap-1 text-center text-caption font-medium text-dim" aria-hidden="true">
           {WEEKDAYS.map((d) => <span key={d} className="py-0.5">周{d}</span>)}
         </div>
         <div className="grid grid-cols-7 gap-1" role="group" aria-label={`${monthLabel(month)}日期`}>
@@ -124,7 +124,7 @@ export function CalendarBoard(props: {
               <span className="tabular-nums">{day.day}</span>
               {day.cards.length > 0 && (
                 <span className={`text-caption leading-none tabular-nums ${
-                  day.overdueCount && selectedDay !== day.key ? "font-bold text-[var(--danger)]" : ""
+                  day.overdueCount && selectedDay !== day.key ? "font-bold text-danger" : ""
                 }`}>
                   {day.cards.length} 张
                 </span>
@@ -148,7 +148,7 @@ export function CalendarBoard(props: {
                 {undated.slice(0, 20).map((n) => row(n, "assign"))}
               </ul>
               {undated.length > 20 && (
-                <p className="py-1 text-caption text-[var(--dim)]">只列前 20 张，其余在画布上右键设截止日期。</p>
+                <p className="py-1 text-caption text-dim">只列前 20 张，其余在画布上右键设截止日期。</p>
               )}
             </>
           )}

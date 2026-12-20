@@ -6,7 +6,7 @@ import type { CardLayerType } from "../../lib/card-layers";
 import { TEXT_COLORS } from "../../lib/text-style";
 import { CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER } from "../../lib/tokens";
 import { Image as ImageIcon, Paintbrush, Shapes, Square, Type } from "lucide-react";
-import { ColorInput, SwatchButton, ToggleChip } from "../ui";
+import { SwatchButton, SwatchColorInput, ToggleChip } from "../ui";
 /** Colour swatches for layer editors (background / text / fill /
  *  stroke), with a custom colour picker and an optional 无/默认. */
 export function LayerSwatches(props: {
@@ -44,16 +44,16 @@ export function LayerSwatches(props: {
           }}
         />
       ))}
-      <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-[var(--border)] text-[var(--dim)]" title="自定义颜色">
+      <SwatchColorInput
+        labelClassName="h-7 w-7 border-2 border-dashed border-border text-dim"
+        title="自定义颜色"
+        aria-label={`${props.label}：自定义颜色`}
+        disabled={props.disabled}
+        value={/^#[0-9a-f]{6}$/i.test(props.value) ? props.value : CONTENT_BRAND}
+        onChange={(e) => props.onPick(e.target.value)}
+      >
         <Paintbrush size={13} aria-hidden="true" />
-        <ColorInput
-          aria-label={`${props.label}：自定义颜色`}
-          disabled={props.disabled}
-          value={/^#[0-9a-f]{6}$/i.test(props.value) ? props.value : CONTENT_BRAND}
-          onChange={(e) => props.onPick(e.target.value)}
-          className="absolute inset-0 cursor-pointer opacity-0"
-        />
-      </label>
+      </SwatchColorInput>
     </div>
   );
 }

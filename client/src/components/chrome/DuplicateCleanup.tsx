@@ -33,11 +33,11 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
             aria-label="重复图片检测结果"
             className="glass-panel list-in absolute inset-x-3 top-18 z-panel flex max-h-[74%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-18 sm:w-90"
           >
-            <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
+            <div className="flex items-center gap-2 border-b border-border px-4 py-3">
               <CopyCheck size={17} className="text-[var(--cat-rose)]" />
               <h2 className="flex-1 text-body font-semibold tracking-tight">
                 重复图片
-                <span className="ml-2 text-xs font-normal text-[var(--dim)]">
+                <span className="ml-2 text-xs font-normal text-dim">
                   {duplicateGroups.length} 组
                 </span>
               </h2>
@@ -51,7 +51,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
             </div>
             <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-3 py-3">
               {duplicateGroups.length === 0 ? (
-                <p className="px-2 py-6 text-center text-sm leading-relaxed text-[var(--dim)]">
+                <p className="px-2 py-6 text-center text-sm leading-relaxed text-dim">
                   没有发现重复图片，画布很干净。
                 </p>
               ) : (
@@ -74,7 +74,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                   return (
                   <div
                     key={gi}
-                    className="mb-3 rounded-card bg-[var(--surface-2)] p-3"
+                    className="mb-3 rounded-card bg-surface-2 p-3"
                   >
                     <p className="field-label">
                       第 {gi + 1} 组 · {group.length} 张 · {dupGroup.label} · 相似度 {dupGroup.similarity}% · 点「保留」选合并到哪张
@@ -86,7 +86,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                       return (
                         <div aria-label={`第 ${gi + 1} 组版本对比`} className="mt-1.5 space-y-0.5">
                           {others.map((n) => (
-                            <p key={n.id} className="text-caption leading-relaxed text-[var(--dim)]">
+                            <p key={n.id} className="text-caption leading-relaxed text-dim">
                               版本对比「{keeper.title || "未命名"}」vs「{n.title || "未命名"}」：{diffSummary(diffCardVersions(keeper, n))}
                             </p>
                           ))}
@@ -107,10 +107,10 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                                 alt=""
                                 loading="lazy"
                                 decoding="async"
-                                className={`h-18 w-18 rounded-xl object-cover ${keeperId === n.id ? "ring-2 ring-[var(--accent)]" : ""}`}
+                                className={`h-18 w-18 rounded-xl object-cover ${keeperId === n.id ? "ring-2 ring-accent" : ""}`}
                               />
                             )}
-                            <span className="mt-1 block truncate text-caption text-[var(--dim)]" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
+                            <span className="mt-1 block truncate text-caption text-dim" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
                               {n.title || "未命名"}
                             </span>
                           </TileButton>
@@ -133,7 +133,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                     >
                       {duplicateMerging ? "合并中…" : `合并到保留卡（标签/字段/连线不丢，删其余 ${group.length - 1} 张）`}
                     </Button>
-                    <Button variant="surface" size="sm" className="mt-1.5 w-full text-[var(--danger)]"
+                    <Button variant="surface" size="sm" className="mt-1.5 w-full text-danger"
                       aria-label={`不合并，直接删除第 ${gi + 1} 组其余重复卡`}
                       disabled={duplicateMerging}
                       onClick={() => {

@@ -43,13 +43,13 @@ export const AiChatCapsule = memo(function AiChatCapsule(props: {
                   ""
                 }
                 alt=""
-                className="h-6 w-6 shrink-0 rounded-full bg-[var(--surface-2)] object-cover" loading="lazy" decoding="async" />
+                className="h-6 w-6 shrink-0 rounded-full bg-surface-2 object-cover" loading="lazy" decoding="async" />
             ) : (
               <Sparkles size={15} className="ml-1.5 text-[var(--info)]" />
             )}
             与 AI 对话
             {selectedImageRefs.length > 1 && (
-              <span className="rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-caption font-semibold leading-none text-[var(--on-accent)]">
+              <span className="rounded-full bg-accent px-1.5 py-0.5 text-caption font-semibold leading-none text-[var(--on-accent)]">
                 {selectedImageRefs.length} 张图
               </span>
             )}

@@ -19,7 +19,7 @@ import { sortedShots } from "../../lib/node-utils";
 import { writeNumberingRule } from "../../lib/prefs";
 import { NUMBERING_PRESETS } from "../../lib/shot-numbering";
 import { setTooltipsEnabled, tooltipsEnabled } from "../../lib/tooltip";
-import { MenuGroup, MenuItem, Spinner } from "../ui";
+import { MenuGroup, MenuItem, Spinner, MenuPanel } from "../ui";
 import { CanvasAppearanceControls } from "./CanvasAppearanceControls";
 import { TopBarLanguageMenu } from "./TopBarLanguageMenu";
 import { TopBarViewMenu } from "./TopBarViewMenu";
@@ -58,11 +58,11 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
             ? "画布偏重"
             : "自动备份已关闭";
   return (
-    <div
+    <MenuPanel
       data-popup
       role="menu"
       aria-label="更多菜单"
-      className={`glass-panel menu-panel scroll-fade-y absolute right-0 top-full z-menu mt-2 max-h-menu origin-top-right overflow-y-auto ${topMorePresence.leaving ? "menu-out leaving" : "menu-in"}`}
+      scroll leaving={topMorePresence.leaving} className="right-0 top-full mt-2 max-h-menu origin-top-right overflow-y-auto"
     >
       <MenuGroup>画布</MenuGroup>
       <MenuItem
@@ -83,7 +83,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           );
         }}
       >
-        <Eye size={17} className="shrink-0 text-[var(--dim)]" />
+        <Eye size={17} className="shrink-0 text-dim" />
         {readOnlyManual ? "退出只读预览" : "只读预览"}
         {readOnlyManual && <span className="menu-hint">开</span>}
       </MenuItem>
@@ -106,7 +106,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           onOpenHistory();
         }}
       >
-        <History size={17} className="shrink-0 text-[var(--dim)]" />
+        <History size={17} className="shrink-0 text-dim" />
         版本历史
       </MenuItem>
       <MenuItem
@@ -120,7 +120,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           redo();
         }}
       >
-        <Redo2 size={17} className="shrink-0 text-[var(--dim)]" />
+        <Redo2 size={17} className="shrink-0 text-dim" />
         重做
         <span className="menu-hint">Ctrl+Shift+Z</span>
       </MenuItem>
@@ -134,9 +134,9 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
             onClick={() => setShowTidyMenu((v) => !v)}
           >
             {duplicateBusy ? (
-              <Spinner size={17} className="shrink-0 text-[var(--dim)]" />
+              <Spinner size={17} className="shrink-0 text-dim" />
             ) : (
-              <WandSparkles size={17} className="shrink-0 text-[var(--dim)]" />
+              <WandSparkles size={17} className="shrink-0 text-dim" />
             )}
             智能整理
             <ChevronDown size={15} className="chevron-rotate menu-hint" />
@@ -229,7 +229,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           setDataPanel(lastDataTab);
         }}
       >
-        <Archive size={17} className="shrink-0 text-[var(--dim)]" />
+        <Archive size={17} className="shrink-0 text-dim" />
         {t("dataAndBackup")}
         <span className="menu-hint">{dataHint}</span>
       </MenuItem>
@@ -245,9 +245,9 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
         }}
       >
         {theme === "dark" ? (
-          <Sun size={17} className="shrink-0 text-[var(--dim)]" />
+          <Sun size={17} className="shrink-0 text-dim" />
         ) : (
-          <Moon size={17} className="shrink-0 text-[var(--dim)]" />
+          <Moon size={17} className="shrink-0 text-dim" />
         )}
         {theme === "dark" ? "浅色主题" : "深色主题"}
       </MenuItem>
@@ -258,7 +258,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
         aria-expanded={showAppearance}
         onClick={() => setShowAppearance((v) => !v)}
       >
-        <Palette size={17} className="shrink-0 text-[var(--dim)]" />
+        <Palette size={17} className="shrink-0 text-dim" />
         {t("canvasAppearance")}
         <ChevronDown size={15} className="chevron-rotate menu-hint" />
       </MenuItem>
@@ -284,7 +284,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           setTooltipsEnabled(next);
         }}
       >
-        <MessageSquareText size={17} className="shrink-0 text-[var(--dim)]" />
+        <MessageSquareText size={17} className="shrink-0 text-dim" />
         显示工具提示
         <span className="menu-hint">{showTooltips ? "开" : "关"}</span>
       </MenuItem>
@@ -298,7 +298,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           onOpenShortcuts();
         }}
       >
-        <Keyboard size={17} className="shrink-0 text-[var(--dim)]" />
+        <Keyboard size={17} className="shrink-0 text-dim" />
         快捷键
         <span className="menu-hint">?</span>
       </MenuItem>
@@ -311,9 +311,9 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           onOpenHelp();
         }}
       >
-        <HelpCircle size={17} className="shrink-0 text-[var(--dim)]" />
+        <HelpCircle size={17} className="shrink-0 text-dim" />
         使用帮助
       </MenuItem>
-    </div>
+    </MenuPanel>
   );
 }

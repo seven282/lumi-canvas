@@ -10,12 +10,12 @@ export function UiStateMatrix(props: { design: UiDesign }) {
   const rows = stateMatrix(props.design);
   return (
     <div
-      className="rounded-card bg-[var(--surface-2)] px-3 py-2.5"
+      className="rounded-card bg-surface-2 px-3 py-2.5"
       role="group"
       aria-label="组件状态矩阵"
     >
       <p className="flex items-center gap-1.5 text-xs font-semibold">
-        <LayoutGrid size={13} className="shrink-0 text-[var(--accent)]" />
+        <LayoutGrid size={13} className="shrink-0 text-accent" />
         组件状态矩阵
       </p>
       {rows.length === 0 ? (
@@ -23,7 +23,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
       ) : (
         <table className="mt-1.5 w-full text-xs tabular-nums">
           <thead>
-            <tr className="text-left text-[var(--dim)]">
+            <tr className="text-left text-dim">
               <th className="py-0.5 font-medium">组件</th>
               {UI_ELEMENT_STATES.map((s) => (
                 <th key={s} className="py-0.5 text-center font-medium">
@@ -42,7 +42,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
                 {UI_ELEMENT_STATES.map((s) => (
                   <td
                     key={s}
-                    className={`py-0.5 text-center ${row.counts[s] === 0 ? "text-[var(--dim)]" : "font-semibold"}`}
+                    className={`py-0.5 text-center ${row.counts[s] === 0 ? "text-dim" : "font-semibold"}`}
                   >
                     {row.counts[s] || "—"}
                   </td>
@@ -55,7 +55,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
           </tbody>
         </table>
       )}
-      <p className="pt-1 text-caption leading-relaxed text-[var(--dim)]">
+      <p className="pt-1 text-caption leading-relaxed text-dim">
         {stateMatrixSummary(props.design)}
       </p>
     </div>

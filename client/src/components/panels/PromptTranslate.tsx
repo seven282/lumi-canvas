@@ -39,7 +39,7 @@ export function PromptTranslate(props: {
     <AdvancedFold label="提示词翻译" hint={`译成${translateTargetLabel(effectiveTarget)}`}>
       <div className="space-y-2" aria-label="提示词翻译">
         <div className="wrap-row" role="group" aria-label="选择翻译目标语言">
-          <span className="flex items-center gap-1 text-caption font-medium text-[var(--dim)]">
+          <span className="flex items-center gap-1 text-caption font-medium text-dim">
             <Languages size={13} /> 译成
           </span>
           {TRANSLATE_TARGETS.map((t) => (
@@ -64,10 +64,10 @@ export function PromptTranslate(props: {
           </Button>
         </div>
         {result && (
-          <div className="rounded-card bg-[var(--surface-2)] p-2.5 text-xs leading-relaxed">
+          <div className="rounded-card bg-surface-2 p-2.5 text-xs leading-relaxed">
             <p className="break-words">{result}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <Button variant="surface" size="sm" className="text-[var(--accent)]"
+              <Button variant="surface" size="sm" className="text-accent"
                 aria-label="用译文替换当前提示词"
                 onClick={() => {
                   props.onReplace(result);
@@ -77,7 +77,7 @@ export function PromptTranslate(props: {
               >
                 替换当前提示词
               </Button>
-              <Button variant="surface" size="sm" className="text-[var(--accent)]"
+              <Button variant="surface" size="sm" className="text-accent"
                 aria-label="复制译文"
                 onClick={() => {
                   void copyText(result).then((ok) =>

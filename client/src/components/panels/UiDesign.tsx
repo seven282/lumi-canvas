@@ -65,9 +65,9 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
     <UiDesignLeftPanel ed={ed} showNotice={props.showNotice} />
   );
   const renderFindings = () => findings.map((f) => (
-    <div key={f.id} className="r-md bg-[var(--surface-2)] p-3">
+    <div key={f.id} className="r-md bg-surface-2 p-3">
       <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">
-        <span className={f.severity === "high" ? "text-[var(--danger)]" : f.severity === "medium" ? "text-[var(--warning)]" : "text-[var(--dim)]"}>
+        <span className={f.severity === "high" ? "text-danger" : f.severity === "medium" ? "text-[var(--warning)]" : "text-dim"}>
           {f.severity === "high" ? "重要" : f.severity === "medium" ? "建议" : "打磨"}
         </span>
         <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${f.category === "slop" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--info-soft)] text-[var(--info)]"}`}>
@@ -75,7 +75,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
         </span>
         <span>{f.title}</span>
       </p>
-      <p className="mt-1 text-label leading-relaxed text-[var(--dim)]">{f.detail}</p>
+      <p className="mt-1 text-label leading-relaxed text-dim">{f.detail}</p>
       {f.fix && (
         <Button variant="primary" size="sm" className="mt-2"  aria-label={`应用修复：${f.title}`}
           onClick={() => applyFix(f)}>
@@ -116,13 +116,13 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 const gaps = measureGaps(selected, design.elements, design.theme.space);
                 const fmt = (v: number | null) => (v == null ? "—" : `${v}pt`);
                 return (
-                  <div aria-label="间距标尺" className="rounded-row bg-[var(--surface-2)] px-3 py-2 text-xs leading-relaxed text-[var(--dim)]">
+                  <div aria-label="间距标尺" className="rounded-row bg-surface-2 px-3 py-2 text-xs leading-relaxed text-dim">
                     <p className="font-semibold text-[var(--text)]">
                       间距标尺 · 基准 {Math.round(design.theme.space)}pt{gaps.onScale ? " · 已对齐阶梯" : " · 未对齐阶梯"}
                     </p>
                     <p>距画板左 {gaps.frameLeft}pt · 上 {gaps.frameTop}pt；邻居左 {fmt(gaps.left)} · 右 {fmt(gaps.right)} · 上 {fmt(gaps.above)} · 下 {fmt(gaps.below)}{gaps.nearest != null ? `；最近 ${gaps.nearest}pt` : ""}</p>
                     {!gaps.onScale && !selected.locked && (
-                      <Button variant="surface" size="sm" className="mt-1 text-[var(--accent)]"  aria-label="把选中元素吸附到间距阶梯"
+                      <Button variant="surface" size="sm" className="mt-1 text-accent"  aria-label="把选中元素吸附到间距阶梯"
                         onClick={() => patchElement(selected.id, { x: snapToStep(selected.x, design.theme.space), y: snapToStep(selected.y, design.theme.space) })}>
                         吸附到阶梯
                       </Button>
@@ -167,7 +167,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 {numField("圆角（-1 跟随）", selected.radius, (v) => patchElement(selected.id, { radius: Math.min(999, Math.max(-1, v)) }, false))}
               </div>
               <div>
-                <p className="pb-1.5 text-caption font-medium text-[var(--dim)]">iOS 字阶</p>
+                <p className="pb-1.5 text-caption font-medium text-dim">iOS 字阶</p>
                 <div className="flex flex-wrap gap-1.5">
                   {IOS_TYPE_SCALE.map((scale) => (
                     <ToggleChip key={scale.key}
@@ -245,7 +245,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 </>
               )}
               <div>
-                <p className="pb-1.5 text-caption font-medium text-[var(--dim)]">组件状态（变体）</p>
+                <p className="pb-1.5 text-caption font-medium text-dim">组件状态（变体）</p>
                 <div className="flex gap-1.5" role="group" aria-label="组件状态">
                   {UI_ELEMENT_STATES.map((state) => (
                     <ToggleChip key={state}
@@ -306,7 +306,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     commit({ ...design, elements: [...design.elements, copy] });
                     setSelectedId(copy.id);
                   }}><Copy size={15} /> 复制</Button>
-                <Button  aria-label="删除元素" variant="dangerSoft" size="sm" className="gap-1 py-1.5 text-label text-[var(--danger)]"
+                <Button  aria-label="删除元素" variant="dangerSoft" size="sm" className="gap-1 py-1.5 text-label text-danger"
                   onClick={() => {
                     commit({ ...design, elements: design.elements.filter((e) => e.id !== selected.id) });
                     setSelectedId(null);
@@ -315,7 +315,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
             </div>
           ) : (
             <div className="flex flex-col gap-3 pt-1">
-              <p className="text-sm text-[var(--dim)]">点画板上的元素编辑属性；没选中时这里是画板设置。</p>
+              <p className="text-sm text-dim">点画板上的元素编辑属性；没选中时这里是画板设置。</p>
               <Field label="画板尺寸">
                 <Select variant="dense" aria-label="画板尺寸" value={design.frame.preset} onChange={(e) => {
                     const preset = FRAME_PRESETS.find((p) => p.key === e.target.value);
@@ -325,7 +325,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                   {design.frame.preset === "custom" && <option value="custom">自定义 {design.frame.w}×{design.frame.h}</option>}
                 </Select>
               </Field>
-              <p className="text-label text-[var(--dim)]">{designSummary(design)}</p>
+              <p className="text-label text-dim">{designSummary(design)}</p>
               <Button variant="ghost"  aria-label="一键品评检查"  onClick={runCritique}>
                 规范检查（iOS HIG + 去 AI 味）
               </Button>
@@ -368,11 +368,11 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`UI 设计编辑器：${props.title}`}
       className="fixed inset-0 z-stage flex flex-col bg-[var(--bg)]">
-      <header className="flex shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2">
-        <LayoutDashboard size={17} className="shrink-0 text-[var(--accent)]" />
+      <header className="flex shrink-0 items-center gap-2 border-b border-border bg-surface px-3 py-2">
+        <LayoutDashboard size={17} className="shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold" title={props.title || design.name} data-i18n-ignore={props.title ? true : undefined}>{props.title || design.name}</p>
-          <p className="truncate text-xs text-[var(--dim)]" title={`${designSummary(design)} · ${saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}`}>
+          <p className="truncate text-xs text-dim" title={`${designSummary(design)} · ${saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}`}>
             {designSummary(design)} · {saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}
           </p>
         </div>
@@ -380,7 +380,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           <Button variant="ghost" size="sm"  aria-label="撤销"  onClick={undo}>撤销</Button>
           <Button variant="ghost" size="sm"  aria-label="重做"  onClick={redo}>重做</Button>
           <Button variant="ghost" size="sm"  aria-label="缩小画板"  onClick={() => setScale((s) => Math.max(0.08, s / 1.25))}>−</Button>
-          <span className="min-w-11 text-center text-xs tabular-nums text-[var(--dim)]">{Math.round(scale * 100)}%</span>
+          <span className="min-w-11 text-center text-xs tabular-nums text-dim">{Math.round(scale * 100)}%</span>
           <Button variant="ghost" size="sm"  aria-label="放大画板"  onClick={() => setScale((s) => Math.min(3, s * 1.25))}>+</Button>
           <Button variant="ghost" size="sm"  aria-label="适应画板"  onClick={fit}>适应</Button>
         </div>
@@ -392,7 +392,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           <X size={17} />
         </IconButton>
       </header>
-      <div className="flex shrink-0 gap-1 border-b border-[var(--border)] bg-[var(--surface)] p-1.5 sm:hidden" role="tablist" aria-label="编辑器视图">
+      <div className="flex shrink-0 gap-1 border-b border-border bg-surface p-1.5 sm:hidden" role="tablist" aria-label="编辑器视图">
         {([["left", "组件/图层"], ["canvas", "画板"], ["right", "属性/AI"]] as const).map(([view, label]) => (
           <ToggleChip key={view}  role="tab" aria-selected={mobileView === view}
             active={mobileView === view} size="sm" className="flex-1 px-2 py-1.5 text-label"
@@ -401,8 +401,8 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           </ToggleChip>
         ))}
       </div>
-      {!reviewMode && (<div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-1.5" role="group" aria-label="响应式断点预览">
-        <span className="text-caption font-medium text-[var(--dim)]">断点预览</span>
+      {!reviewMode && (<div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border bg-surface px-3 py-1.5" role="group" aria-label="响应式断点预览">
+        <span className="text-caption font-medium text-dim">断点预览</span>
         {UI_BREAKPOINTS.map((bp) => (
           <Chip
             key={bp.key}
@@ -419,9 +419,9 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           onClick={() => setPreviewDark((v) => !v)}
         />
         {previewDark && (
-          <span role="status" className="text-xs text-[var(--dim)]">暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来</span>
+          <span role="status" className="text-xs text-dim">暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来</span>
         )}
-        <span className="ml-1 text-caption font-medium text-[var(--dim)]">栅格</span>
+        <span className="ml-1 text-caption font-medium text-dim">栅格</span>
         {UI_GRID_PRESETS.map((preset) => (
           <Chip
             key={preset.key}
@@ -433,7 +433,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
         ))}
         {gridSpec.columns > 0 && (
           <>
-            <span role="status" className="text-xs text-[var(--dim)]">
+            <span role="status" className="text-xs text-dim">
               {offGridCount(design, gridSpec) > 0
                 ? `${offGridCount(design, gridSpec)} 个元素未对齐栅格`
                 : "全部元素已对齐栅格"}
@@ -453,7 +453,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
         <UiSafeAreaControls design={design} showSafeArea={showSafeArea} onToggleSafeArea={() => setShowSafeArea((v) => !v)} showTouchCheck={showTouchCheck} onToggleTouchCheck={() => setShowTouchCheck((v) => !v)} />
         {breakpoint?.width != null && (
           <>
-            <span role="status" className={`text-xs ${overflowCount > 0 ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}>
+            <span role="status" className={`text-xs ${overflowCount > 0 ? "font-medium text-danger" : "text-dim"}`}>
               {overflowCount > 0 ? `${overflowCount} 个元素超出 ${breakpoint.width} 宽` : `全部元素在 ${breakpoint.width} 宽内`}
             </span>
             <Button variant="ghost" size="sm"
@@ -475,7 +475,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
       </div>)}
       <div className="flex min-h-0 flex-1">
         <aside aria-label="组件与图层"
-          className={`${reviewMode ? "hidden" : mobileView === "left" ? "flex" : "hidden"} w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] ${reviewMode ? "" : "sm:flex"} sm:w-60`}>
+          className={`${reviewMode ? "hidden" : mobileView === "left" ? "flex" : "hidden"} w-full shrink-0 flex-col border-r border-border bg-surface ${reviewMode ? "" : "sm:flex"} sm:w-60`}>
           {leftPanel}
         </aside>
         <div ref={stageRef}
@@ -532,7 +532,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                   {gridColumns(previewW, gridSpec).map((col, i) => (
                     <div
                       key={i}
-                      className="absolute top-0 h-full bg-[var(--accent)] opacity-10 outline outline-1 outline-[var(--accent)]"
+                      className="absolute top-0 h-full bg-accent opacity-10 outline outline-1 outline-accent"
                       style={{ left: col.x, width: col.w }}
                     />
                   ))}
@@ -548,7 +548,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           </div>
         </div>
         <aside aria-label="属性与导出"
-          className={`${reviewMode ? "hidden" : mobileView === "right" ? "flex" : "hidden"} w-full shrink-0 flex-col border-l border-[var(--border)] bg-[var(--surface)] ${reviewMode ? "" : "sm:flex"} sm:w-75`}>
+          className={`${reviewMode ? "hidden" : mobileView === "right" ? "flex" : "hidden"} w-full shrink-0 flex-col border-l border-border bg-surface ${reviewMode ? "" : "sm:flex"} sm:w-75`}>
           {rightPanel}
         </aside>
       </div>

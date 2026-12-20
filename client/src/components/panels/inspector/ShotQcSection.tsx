@@ -53,14 +53,14 @@ export function ShotQcSection(input: {
                           ? "bg-[var(--success-soft)] text-[var(--success)]"
                           : c.status === "warn"
                             ? "bg-[var(--warning-soft)] text-[var(--warning)]"
-                            : "bg-[var(--danger-soft)] text-[var(--danger)]"
+                            : "bg-[var(--danger-soft)] text-danger"
                       }`}
                     >
                       {c.status === "ok" ? "✓" : c.status === "warn" ? "!" : "✗"}
                     </span>
                     <span className="min-w-0">
                       <span className="font-medium">{c.label}</span>
-                      <span className="text-[var(--dim)]"> · {c.hint}</span>
+                      <span className="text-dim"> · {c.hint}</span>
                     </span>
                   </li>
                 ))}
@@ -79,17 +79,17 @@ export function ShotQcSection(input: {
                   audioSec,
                 });
                 return (
-                  <div className="mt-3 rounded-card bg-[var(--surface-2)] px-3 py-2.5">
+                  <div className="mt-3 rounded-card bg-surface-2 px-3 py-2.5">
                     <p className="text-xs font-semibold">配音对齐</p>
                     <p
                       role="status"
-                      className={`mt-1 text-label leading-relaxed ${align.level === "audio-longer" ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}
+                      className={`mt-1 text-label leading-relaxed ${align.level === "audio-longer" ? "font-medium text-danger" : "text-dim"}`}
                     >
                       {align.hint}
                     </p>
                     {suggestion.sec > 0 && (
                       <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span className="text-label text-[var(--dim)]">{suggestion.hint}</span>
+                        <span className="text-label text-dim">{suggestion.hint}</span>
                         {shotSec !== suggestion.sec && (
                           <Button variant="primary" size="sm"
                             aria-label={`应用建议时长 ${suggestion.sec} 秒到这个镜头`}
@@ -105,7 +105,7 @@ export function ShotQcSection(input: {
                   </div>
                 );
               })()}
-              <p className="mt-3 text-xs font-medium text-[var(--dim)]">看完生成片段下结论（重点看尾 2 秒和接缝）</p>
+              <p className="mt-3 text-xs font-medium text-dim">看完生成片段下结论（重点看尾 2 秒和接缝）</p>
               <div className="mt-1.5 flex gap-1.5" role="group" aria-label="质检结论">
                 {["通过", "需修复", "废弃"].map((v) => (
                   <ToggleChip
@@ -120,7 +120,7 @@ export function ShotQcSection(input: {
                 ))}
               </div>
               {verdict === "需修复" && (
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">修复只改一个变量（运镜/负面词/首帧选一），改多了不知道是哪处起作用。备注写在「更多设定 → 质检备注」。</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-dim">修复只改一个变量；备注在质检备注里写。</p>
               )}
             </InspectorSection>
           );

@@ -10,30 +10,29 @@ import { AssetsHeader } from "./BoardMenu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fingerprint, Package, Plus, Search, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-
+import { nextPageLimit } from "../../lib/paging";
 function SubjectRow(props: {
   imageUrl: string | null; title: string; sub: string;
   summary?: string; accent?: boolean; children?: ReactNode;
 }) {
   return (
-    <div className={`mb-1.5 flex items-center gap-2.5 rounded-card p-2 ${props.accent ? "bg-[var(--accent-soft)]" : "bg-[var(--surface-2)]"}`}>
+    <div className={`mb-1.5 flex items-center gap-2.5 rounded-card p-2 ${props.accent ? "bg-[var(--accent-soft)]" : "bg-surface-2"}`}>
       {props.imageUrl ? (
         <SafeImage src={props.imageUrl} alt="" compact className="h-14 w-14 shrink-0 rounded-xl object-cover" />
       ) : (
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]"><Fingerprint size={22} /></span>
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-accent"><Fingerprint size={22} /></span>
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold" title={props.title} data-i18n-ignore={props.title !== "未命名主体" ? true : undefined}>{props.title}</span>
-        <span className="block truncate text-xs text-[var(--dim)]" title={props.sub}>{props.sub}</span>
+        <span className="block truncate text-xs text-dim" title={props.sub}>{props.sub}</span>
         {props.summary != null && (
-          <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-[var(--dim)]">{props.summary}</span>
+          <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-dim">{props.summary}</span>
         )}
       </span>
       {props.children}
     </div>
   );
 }
-
 /** Subject library （主体库）: every subject/character across projects,
  *  insert into this canvas or reference straight onto the selected shot. */
 export function SubjectPanel(props: {
@@ -51,7 +50,10 @@ export function SubjectPanel(props: {
   const [query, setQuery] = useState("");
   const queryClient = useQueryClient();
   const library = useQuery({ queryKey: ["library"], queryFn: () => api.listLibrary({}) });
-  const bundles = useQuery({ queryKey: ["subjectAssets"], queryFn: () => api.listSubjectAssets({}) });
+  // Fix 276: bundles page on demand with 已显示/总数.
+  const [bundleLimit, setBundleLimit] = useState(100);
+  const bundles = useQuery({ queryKey: ["subjectAssets", bundleLimit], queryFn: () => api.listSubjectAssets({ limit: bundleLimit }) });
+  const bundlesTotal = bundles.data?.total ?? bundles.data?.assets.length ?? 0;
   const deleteBundle = useMutation({
     mutationFn: (id: number) => api.deleteTemplate({ id }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["subjectAssets"] }),
@@ -64,12 +66,12 @@ export function SubjectPanel(props: {
   return (
     <aside
       aria-label="主体库"
-      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-85`}
+      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-85`}
     >
       <AssetsHeader tab={props.tab} onTabChange={props.onTabChange} countLabel={`${items.length} 个主体`} onClose={props.onClose} />
       <div className="flex items-center gap-1.5 px-3 pt-2.5">
         <div className="relative min-w-0 flex-1">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--dim)]" />
+          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim" />
           <Input
             aria-label="搜索主体"
             variant="pill" className="pl-9"
@@ -90,8 +92,8 @@ export function SubjectPanel(props: {
         )}
         {(bundles.data?.assets.length ?? 0) > 0 && (
           <>
-            <p className="flex items-center gap-1.5 px-2 pb-1.5 pt-1 text-xs font-semibold text-[var(--dim)]">
-              <Package size={13} /> 主体资产包
+            <p className="flex items-center gap-1.5 px-2 pb-1.5 pt-1 text-xs font-semibold text-dim">
+              <Package size={13} /> 主体资产包 <span className="font-normal">已显示 {bundles.data?.assets.length ?? 0} / 共 {bundlesTotal}</span>
             </p>
             {bundles.data?.assets.map((a) => (
               <SubjectRow key={a.id} accent imageUrl={a.imageUrl} title={a.name || "未命名主体"}
@@ -99,14 +101,20 @@ export function SubjectPanel(props: {
                 {!props.readOnly && (
                   <span className="flex shrink-0 flex-col gap-1">
                     <Button variant="primary" size="sm"  aria-label={`整包放入主体「${a.name || "未命名"}」`} onClick={() => props.onApplyAsset(a.id)} >整包放入</Button>
-                    <Button variant="surface" size="sm" className="gap-1 text-[var(--dim)]"  aria-label={`删除主体包「${a.name || "未命名"}」`} disabled={deleteBundle.isPending} onClick={() => deleteBundle.mutate(a.id)} >
+                    <Button variant="surface" size="sm" className="gap-1 text-dim"  aria-label={`删除主体包「${a.name || "未命名"}」`} disabled={deleteBundle.isPending} onClick={() => deleteBundle.mutate(a.id)} >
                       <Trash2 size={13} /> 删除
                     </Button>
                   </span>
                 )}
               </SubjectRow>
             ))}
-            <p className="px-2 pb-1.5 pt-2 text-xs font-semibold text-[var(--dim)]">各项目主体卡</p>
+            {bundlesTotal > (bundles.data?.assets.length ?? 0) && (
+              <Button variant="ghost" size="sm" className="mb-1 w-full text-dim" aria-label="加载更多主体资产包"
+                disabled={bundles.isFetching} onClick={() => setBundleLimit((v) => nextPageLimit(v, bundlesTotal, 100))}>
+                加载更多主体包（已显示 {bundles.data?.assets.length ?? 0} / 共 {bundlesTotal}）
+              </Button>
+            )}
+            <p className="px-2 pb-1.5 pt-2 text-xs font-semibold text-dim">各项目主体卡</p>
           </>
         )}
         {library.isPending && <SkeletonRows rows={3} label="加载主体库" />}
@@ -132,11 +140,10 @@ export function SubjectPanel(props: {
         ))}
       </div>
       {props.selectedShotTitle && (
-        <p className="border-t border-[var(--border)] px-3.5 py-2.5 text-xs text-[var(--dim)]">
+        <p className="border-t border-border px-3.5 py-2.5 text-xs text-dim">
           当前镜头「{props.selectedShotTitle}」：点「引用到镜头」直接连上，生成自动带主体提示词。
         </p>
       )}
     </aside>
   );
 }
-

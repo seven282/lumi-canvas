@@ -2,7 +2,8 @@
 // split verbatim from ImageEditor.tsx — see docs/COMPONENTS.md.
 // Behaviour unchanged; the component keeps only the dialog JSX.
 import { api } from "../api";
-import { upscaleCanvas } from "../lib/anim-export";
+import { upscaleCanvas, upscaleCanvasAsync } from "../lib/anim-export";
+import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER } from "../lib/tokens";
 import { MAX_OVERLAY_LAYERS, type OverlayLayer, cardLayersOf, parseOverlayLayers, serializeOverlayLayers, overlayDefaults } from "../lib/card-layers";
 import { clamp } from "../lib/primitives";
 import { type Annotation, type ImageTextLayer, blobToBase64, canvasToUpload, loadImageElement, parseAnnotations, referencePayloadFor } from "../lib/image-tools";
@@ -37,7 +38,7 @@ export function useImageEditor(props: ImageEditorProps) {
   );
   const [draft, setDraft] = useState<Annotation | null>(null);
   const [strokes, setStrokes] = useState<BrushStroke[]>([]);
-  const [brushColor, setBrushColor] = useState("#f96302");
+  const [brushColor, setBrushColor] = useState(CONTENT_BRAND);
   const [brushSize, setBrushSize] = useState(0.035);
   const [brushErase, setBrushErase] = useState(false);
   const [maskStrokes, setMaskStrokes] = useState<BrushStroke[]>([]);
@@ -93,7 +94,6 @@ export function useImageEditor(props: ImageEditorProps) {
     startFy: number;
     startBox: { x: number; y: number; w: number; h: number };
   } | null>(null);
-
   useEffect(() => {
     let objectUrl = "";
     let cancelled = false;
@@ -114,7 +114,6 @@ export function useImageEditor(props: ImageEditorProps) {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [node.imageUrl]);
-
   useEffect(() => {
     const el = stageRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -125,7 +124,6 @@ export function useImageEditor(props: ImageEditorProps) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-
   const iw = img?.naturalWidth ?? 0;
   const ih = img?.naturalHeight ?? 0;
   const scale = iw > 0 && ih > 0 ? Math.min(stageSize.w / iw, stageSize.h / ih) : 1;
@@ -135,7 +133,6 @@ export function useImageEditor(props: ImageEditorProps) {
     w: iw * scale,
     h: ih * scale,
   };
-
   const toFraction = (e: ReactPointerEvent<HTMLDivElement>) => {
     const bounds = stageRef.current?.getBoundingClientRect();
     if (!bounds || rect.w === 0 || rect.h === 0) return { fx: 0, fy: 0 };
@@ -144,13 +141,11 @@ export function useImageEditor(props: ImageEditorProps) {
       fy: clamp((e.clientY - bounds.top - rect.y) / rect.h, 0, 1),
     };
   };
-
   const applyAspect = (box: { x: number; y: number; w: number; h: number }) => {
     if (!aspect || iw === 0 || ih === 0) return box;
     const h = (box.w * iw) / (aspect * ih);
     return { ...box, h: clamp(h, 0.03, 1 - box.y) };
   };
-
   const onStagePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!img || busy) return;
     (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
@@ -163,10 +158,10 @@ export function useImageEditor(props: ImageEditorProps) {
         x: fx,
         y: fy,
         size: 0.07,
-        color: "#ffffff",
+        color: CONTENT_PAPER,
         bold: true,
         align: "center",
-        bg: "#000000",
+        bg: CONTENT_BLACK,
         stroke: true,
       };
       setTextLayers((prev) => [...prev, layer]);
@@ -176,7 +171,7 @@ export function useImageEditor(props: ImageEditorProps) {
     }
     if (tab === "paint" || tab === "inpaint") {
       const stroke: BrushStroke = {
-        color: tab === "inpaint" ? "#f96302" : brushColor,
+        color: tab === "inpaint" ? CONTENT_BRAND : brushColor,
         size: brushSize,
         erase: tab === "paint" && brushErase,
         points: [{ x: fx, y: fy }],
@@ -212,7 +207,6 @@ export function useImageEditor(props: ImageEditorProps) {
       setCrop(applyAspect({ x: fx, y: fy, w: 0.01, h: 0.01 }));
     }
   };
-
   const onStagePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (paintingRef.current && (tab === "paint" || tab === "inpaint")) {
       const { fx, fy } = toFraction(e);
@@ -494,7 +488,13 @@ export function useImageEditor(props: ImageEditorProps) {
       }
       return;
     }
-    const canvas = buildCanvas();
+    // Fix 273: upscale runs in a worker, never one sync pass.
+    let canvas: HTMLCanvasElement | null;
+    if (tab === "upscale" && img) {
+      setBusy(true);
+      try { canvas = await upscaleCanvasAsync(img, 2); }
+      catch { setBusy(false); props.showNotice("超清没完成，再试一次"); return; }
+    } else canvas = buildCanvas();
     if (!canvas) {
       props.showNotice("图片还没加载好，稍等一下");
       return;

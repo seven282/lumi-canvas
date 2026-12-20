@@ -1,9 +1,14 @@
 // Zero-dependency format gate (v1.1.0): the mechanical parts of
 // formatting that must never drift — LF line endings, no trailing
-// whitespace, no tab indentation, final newline. Style itself
-// (quotes/semicolons/width) is documented in .prettierrc.json +
-// .editorconfig for editors; this gate is what CI/pre-commit runs
-// because CI cannot install Prettier (file: dependencies).
+// whitespace, no tab indentation, final newline, double-quoted
+// import specifiers (measured zero single-quote imports when
+// this landed; .prettierrc singleQuote:false enforced for the
+// one place a regex can check without false positives).
+// Remaining style (semicolons/width/trailing commas) is
+// documented in .prettierrc.json + .editorconfig for editors;
+// this gate is what CI/pre-commit runs because CI cannot
+// install Prettier (file: dependencies). The blind spot is
+// stated in docs/ENGINEERING.md, not hidden.
 // `bun scripts/format-check.mjs --fix` repairs trailing whitespace
 // and missing final newlines in place.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -45,6 +50,16 @@ for (const file of files) {
   });
   if (text.length > 0 && !text.endsWith("\n")) {
     problems.push(`${file}: 缺文件末尾换行`);
+  }
+  if (/\.(ts|tsx|mjs)$/.test(file)) {
+    lines.forEach((line, i) => {
+      if (/\bfrom\s+'/.test(line) || /^\s*import\s+'/.test(line)) {
+        problems.push(`${file}:${i + 1}: import 用单引号，应为双引号（.prettierrc singleQuote:false）`);
+      }
+      if (/;;\s*$/.test(line) && !/for\s*\(/.test(line)) {
+        problems.push(`${file}:${i + 1}: 行尾双分号`);
+      }
+    });
   }
   if (fix) {
     text = text

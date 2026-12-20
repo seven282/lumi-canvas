@@ -236,7 +236,22 @@ describe("151 invalidateBoard 剩余调用点审计", () => {
       "insert-on-edge-reconcile": 1,
       "merge-partial-failure": 1,
     });
-    expect(reasons.get("no-cache-fallback") ?? 0).toBeGreaterThan(30);
+    // Ratchet, only ever lowered: measured 48 at v1.6.44
+    // (29 invalidateBoard + 19 props.invalidate aliases). New
+    // structural paths must patch locally instead of adding a
+    // fallback; removing one lowers this cap in the same round.
+    expect(reasons.get("no-cache-fallback") ?? 0).toBeLessThanOrEqual(48);
+  });
+
+  test("workspace 查询带 staleTime，结构性变更仍靠显式失效", () => {
+    const hook = read("client/src/hooks/useWorkspaceData.ts");
+    expect(hook).toContain('queryKey: ["workspace"]');
+    expect(hook).toContain("staleTime: 45_000");
+    // Explicit invalidation bypasses staleTime, so project
+    // create/rename/delete/import still refetch the list.
+    expect(read("client/src/hooks/useReliability.ts")).toContain(
+      "invalidateWorkspace",
+    );
   });
 
   test("结构性变更入口走 patchBoard 而非整板重拉", () => {
@@ -317,5 +332,26 @@ describe("163 components.css 按域拆分 + 棘轮", () => {
       expect(lint).toContain(`client/src/styles/${part}`);
     }
     expect(lint).toContain("CSS_CAPS");
+  });
+
+  test("v1.6.44 收尾瘦身：死 utility 屏蔽、语义色、死 variant 已删", () => {
+    // Tailwind candidate scan turns prose/code words into dead
+    // utilities; the blocklist keeps them out of the bundle.
+    expect(read("client/src/styles/index.css")).toContain(
+      "@source not inline(",
+    );
+    // Six semantic colours are named utilities, not arbitrary
+    // var() classes repeated hundreds of times in markup.
+    const tokens = read("client/src/styles/tokens.css");
+    for (const name of ["dim", "surface", "surface-2", "accent", "danger", "border"]) {
+      expect(tokens).toContain(`--color-${name}: var(--${name});`);
+    }
+    // overlayGhost had zero call sites; spec + type stay deleted.
+    expect(read("client/src/styles/components-controls.css")).not.toContain(
+      "overlayGhost",
+    );
+    expect(read("client/src/components/ui/Button.tsx")).not.toContain(
+      "overlayGhost",
+    );
   });
 });

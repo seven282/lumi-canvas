@@ -301,7 +301,7 @@ export function AiChatComposer(props: {
         <p className="min-w-0 flex-1 truncate text-label font-medium" title={activeRefs.length > 0 ? `与 AI 对话 · 已引用 ${activeRefs.length} 张图` : nodeChip ? `与 AI 对话 · 已引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」` : "与 AI 对话"}>
           与 AI 对话
           {(activeRefs.length > 0 || nodeChip) && (
-            <span className="ml-2 text-xs font-normal text-[var(--dim)]">
+            <span className="ml-2 text-xs font-normal text-dim">
               {activeRefs.length > 0
                 ? `已引用 ${activeRefs.length} 张图`
                 : `已引用「${nodeChip?.title || (nodeChip ? KIND_META[nodeChip.kind].label : "")}」`}
@@ -342,12 +342,12 @@ export function AiChatComposer(props: {
           {activeRefs.map((n) => (
             <span
               key={n.id}
-              className="flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--surface-2)] py-1 pl-1 pr-1"
+              className="flex min-w-0 items-center gap-1.5 rounded-full bg-surface-2 py-1 pl-1 pr-1"
             >
               <img
                 src={n.thumbUrl ?? n.imageUrl ?? ""}
                 alt={n.title || "引用的图"}
-                className="h-9 w-9 shrink-0 rounded-full bg-[var(--surface)] object-cover" loading="lazy" decoding="async" />
+                className="h-9 w-9 shrink-0 rounded-full bg-surface object-cover" loading="lazy" decoding="async" />
               <span className="max-w-32 truncate text-label text-[var(--text)]" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
                 {n.title || "未命名"}
               </span>
@@ -357,15 +357,15 @@ export function AiChatComposer(props: {
                 onClick={() =>
                   setDismissedIds((prev) => [...prev, n.id])
                 }
-                size={24} className="shrink-0 justify-center min-h-0 text-[var(--dim)] hover:bg-[var(--border)]"
+                size={24} className="shrink-0 justify-center min-h-0 text-dim hover:bg-border"
               >
                 <X size={13} />
               </IconButton>
             </span>
           ))}
           {nodeChip && (
-            <span className="flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--surface-2)] py-1.5 pl-3 pr-1">
-              <span className="shrink-0 text-[var(--dim)]">
+            <span className="flex min-w-0 items-center gap-1.5 rounded-full bg-surface-2 py-1.5 pl-3 pr-1">
+              <span className="shrink-0 text-dim">
                 {KIND_META[nodeChip.kind].icon}
               </span>
               <span className="max-w-40 truncate text-label text-[var(--text)]" title={nodeChip.title || KIND_META[nodeChip.kind].label} data-i18n-ignore={nodeChip.title ? true : undefined}>
@@ -377,7 +377,7 @@ export function AiChatComposer(props: {
                 onClick={() =>
                   setDismissedIds((prev) => [...prev, nodeChip.id])
                 }
-                size={24} className="shrink-0 justify-center min-h-0 text-[var(--dim)] hover:bg-[var(--border)]"
+                size={24} className="shrink-0 justify-center min-h-0 text-dim hover:bg-border"
               >
                 <X size={13} />
               </IconButton>
@@ -389,7 +389,7 @@ export function AiChatComposer(props: {
             onRemove={at.remove}
           />
           {activeRefs.length > 12 && (
-            <span className="self-center text-caption text-[var(--dim)]">
+            <span className="self-center text-caption text-dim">
               一次最多带 12 张
             </span>
           )}
@@ -445,7 +445,7 @@ export function AiChatComposer(props: {
       {/* Capsule input (theme-adapted): pill shell in the panel's
           own surface tones, send button nested in its right end,
           focus ring follows the capsule instead of a rectangle. */}
-      <div className="ai-capsule mt-2 flex items-end gap-1.5 r-xl border border-[var(--border)] bg-[var(--surface-2)] py-1.5 pl-4 pr-1.5">
+      <div className="ai-capsule mt-2 flex items-end gap-1.5 r-xl border border-border bg-surface-2 py-1.5 pl-4 pr-1.5">
         <Textarea variant="bare" ref={inputRef} aria-label="给 Muse 的话，选中图片会自动带上引用" {...FIELDS.sendToChat.instruction} rows={1} value={input} onChange={(e) => {
             setInput(e.target.value);
             setError("");
@@ -473,7 +473,7 @@ export function AiChatComposer(props: {
               e.preventDefault();
               send.mutate();
             }
-          }} placeholder={placeholder} className="capsule-input max-h-32 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm leading-relaxed text-[var(--text)] outline-none placeholder:text-[var(--dim)]" />
+          }} placeholder={placeholder} className="capsule-input max-h-32 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm leading-relaxed text-[var(--text)] outline-none placeholder:text-dim" />
         <IconButton
           aria-label={
             activeRefs.length > 0
@@ -493,7 +493,7 @@ export function AiChatComposer(props: {
         </IconButton>
       </div>
       {error && (
-        <p className="mt-1.5 px-3 text-label text-[var(--danger)]">{error}</p>
+        <p className="mt-1.5 px-3 text-label text-danger">{error}</p>
       )}
       {showModelSettings && (
         <AiModelSettings onClose={() => setShowModelSettings(false)}

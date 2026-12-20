@@ -2,7 +2,7 @@
 // TopBar.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { exportPreflight } from "../../lib/video-rhythm";
 import { ExportMenuItem } from "../panels/ExportMenuItem";
-import { Button, MenuDivider, RowButton } from "../ui";
+import { Button, MenuDivider, RowButton, MenuPanel } from "../ui";
 import { ChevronDown, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow } from "lucide-react";
 
 import type { TopBarExportMenuProps } from "./TopBarProps";
@@ -18,11 +18,11 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
   return (
     <>
             {exportPresence.mounted && (
-              <div
+              <MenuPanel
                 data-popup
                 role="menu"
                 aria-label="导出菜单"
-                className={`glass-panel menu-panel menu-panel-wide scroll-fade-y absolute right-0 top-full z-menu mt-2 max-h-menu origin-top-right overflow-y-auto ${exportPresence.leaving ? "menu-out leaving" : "menu-in"}`}
+                wide scroll leaving={exportPresence.leaving} className="right-0 top-full mt-2 max-h-menu origin-top-right overflow-y-auto"
               >
                 {/* Slim export menu (Figma/Jimeng spec): one scope line,
                     common exports only; low-frequency formats fold under
@@ -407,7 +407,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                   </div>
                 )}
-              </div>
+              </MenuPanel>
             )}
     </>
   );

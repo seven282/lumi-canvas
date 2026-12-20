@@ -4,33 +4,14 @@
 // on a normal online open, and the parsed copy is released once
 // live data lands (only savedAt metadata stays). Pure helpers so
 // the policy is behaviour-tested without a DOM.
-import type { Board, BoardData } from "./types";
-
-export interface OfflineCache {
-  boards: Board[];
-  boardId: number;
-  boardData: BoardData;
-  savedAt: number;
-}
-
-/** Parse the persisted cache payload; null on anything malformed. */
-export function parseOfflineCache(raw: string | null): OfflineCache | null {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as Partial<OfflineCache>;
-    if (!parsed.boards || !parsed.boardData || parsed.boardId == null) {
-      return null;
-    }
-    return {
-      boards: parsed.boards,
-      boardId: parsed.boardId,
-      boardData: parsed.boardData,
-      savedAt: parsed.savedAt ?? 0,
-    };
-  } catch {
-    return null;
-  }
-}
+//
+// Parsing itself is the strict field-by-field validator in
+// prefs-payloads (fix 271): this module used to carry a second,
+// weak parseOfflineCache that trusted the stored shape, so a
+// corrupted cache (boards not an array, malformed nodes) crashed
+// the very fallback meant to survive a network drop. One
+// implementation now; re-exported here so callers do not change.
+export { parseOfflineCache, type OfflineCache } from "./prefs-payloads";
 
 /** True only when the cache is actually needed: offline, or a
  *  workspace/board request already failed. A pending or healthy

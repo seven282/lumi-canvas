@@ -1,0 +1,43 @@
+name: 安装门禁依赖
+description: >-
+  file: 依赖 CI 装不了，只 npm pack 装齐门禁实际用到的包
+  （CI 与 Release 共用一份清单，scripts/check-workflows.mjs
+  钉死版本）。v1.6.37 起清单含行为测试的 react/lucide/
+  react-query；本轮起加 @types/react/@types/react-dom/
+  csstype，CI typecheck 扩到 client 全量（sdk-type-shim）。
+runs:
+  using: composite
+  steps:
+    - name: 安装门禁依赖（npm pack 解压，不装传递依赖）
+      shell: bash
+      run: |
+        mkdir -p node_modules/drizzle-orm node_modules/typescript node_modules/@types/bun node_modules/bun-types node_modules/@types/node node_modules/react node_modules/react-dom node_modules/scheduler node_modules/lucide-react node_modules/@tanstack/react-query node_modules/@tanstack/query-core node_modules/@types/react node_modules/@types/react-dom node_modules/csstype
+        npm pack drizzle-orm@0.45.2 --silent
+        tar -xzf drizzle-orm-0.45.2.tgz -C node_modules/drizzle-orm --strip-components=1
+        npm pack typescript@5.6.3 --silent
+        tar -xzf typescript-5.6.3.tgz -C node_modules/typescript --strip-components=1
+        npm pack @types/bun@1.4.2 --silent
+        tar -xzf types-bun-1.4.2.tgz -C node_modules/@types/bun --strip-components=1
+        npm pack bun-types@1.4.2 --silent
+        tar -xzf bun-types-1.4.2.tgz -C node_modules/bun-types --strip-components=1
+        npm pack @types/node@26.6.5 --silent
+        tar -xzf types-node-26.6.5.tgz -C node_modules/@types/node --strip-components=1
+        npm pack react@19.2.5 --silent
+        tar -xzf react-19.2.5.tgz -C node_modules/react --strip-components=1
+        npm pack react-dom@19.2.5 --silent
+        tar -xzf react-dom-19.2.5.tgz -C node_modules/react-dom --strip-components=1
+        npm pack scheduler@0.27.0 --silent
+        tar -xzf scheduler-0.27.0.tgz -C node_modules/scheduler --strip-components=1
+        npm pack lucide-react@0.469.0 --silent
+        tar -xzf lucide-react-0.469.0.tgz -C node_modules/lucide-react --strip-components=1
+        npm pack @tanstack/react-query@5.100.10 --silent
+        tar -xzf tanstack-react-query-5.100.10.tgz -C node_modules/@tanstack/react-query --strip-components=1
+        npm pack @tanstack/query-core@5.100.10 --silent
+        tar -xzf tanstack-query-core-5.100.10.tgz -C node_modules/@tanstack/query-core --strip-components=1
+        npm pack @types/react@19.2.14 --silent
+        tar -xzf types-react-19.2.14.tgz -C node_modules/@types/react --strip-components=1
+        npm pack @types/react-dom@19.2.3 --silent
+        tar -xzf types-react-dom-19.2.3.tgz -C node_modules/@types/react-dom --strip-components=1
+        npm pack csstype@3.2.3 --silent
+        tar -xzf csstype-3.2.3.tgz -C node_modules/csstype --strip-components=1
+        rm -f ./*.tgz

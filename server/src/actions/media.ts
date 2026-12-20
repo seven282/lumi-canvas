@@ -2,7 +2,7 @@
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
 import { audioFamilyOf, clampData, decodeBase64Strict, IMAGE_MIMES, parseDataStrict, sanitizeLottie, sniffAudioMime, sniffImageMime } from "../core";
-import { getNodeRow, KIND_LABELS, logActivity, recordOps, touchBoard, enforceRateLimit, deleteBlobIfUnreferenced, discardBlob, casUpdateNode } from "../shared";
+import { getNodeRow, KIND_LABELS, logActivity, recordOps, enforceRateLimit, deleteBlobIfUnreferenced, discardBlob, casUpdateNodeAndTouchBoard } from "../shared";
 import { idSchema } from "../validation";
 
 /** Write-back guard (review 143): corrupt stored data must not
@@ -89,7 +89,7 @@ export const mediaActions = {
       const oldThumbKey = node.thumbBlobKey;
       let updatedAt: Date;
       try {
-        updatedAt = await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: thumbKey });
+        updatedAt = await casUpdateNodeAndTouchBoard(ctx, node, { imageBlobKey: key, thumbBlobKey: thumbKey });
       } catch (err) {
         // Lost the race: remove the just-stored blobs, keep the
         // newer edit (item 42).
@@ -102,7 +102,6 @@ export const mediaActions = {
       // may still point at the same picture (v1.5.3).
       if (oldImageKey !== key) await deleteBlobIfUnreferenced(ctx, oldImageKey);
       if (oldThumbKey !== thumbKey) await deleteBlobIfUnreferenced(ctx, oldThumbKey);
-      await touchBoard(ctx, node.boardId);
       await logActivity(
         ctx,
         node.boardId,
@@ -168,14 +167,13 @@ export const mediaActions = {
       const oldThumbKey = node.thumbBlobKey;
       let updatedAt: Date;
       try {
-        updatedAt = await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data) });
+        updatedAt = await casUpdateNodeAndTouchBoard(ctx, node, { imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data) });
       } catch (err) {
         await discardBlob(ctx, key);
         throw err;
       }
       if (oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
       await deleteBlobIfUnreferenced(ctx, oldThumbKey);
-      await touchBoard(ctx, node.boardId);
       await logActivity(ctx, node.boardId, "上传音频", `给「${node.title || "音频"}」换了音频`);
       ctx.invalidateQueries();
       return {
@@ -252,14 +250,13 @@ export const mediaActions = {
       });
       let updatedAt: Date;
       try {
-        updatedAt = await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data) });
+        updatedAt = await casUpdateNodeAndTouchBoard(ctx, node, { imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data) });
       } catch (err) {
         await discardBlob(ctx, key);
         throw err;
       }
       if (oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
       await deleteBlobIfUnreferenced(ctx, oldThumbKey);
-      await touchBoard(ctx, node.boardId);
       await logActivity(ctx, node.boardId, "上传 Lottie",
         `给「${node.title || "Lottie 动画"}」换了动画${clean.expressions + clean.externalAssets > 0 ? `（已剥离 ${clean.expressions} 条表达式、${clean.externalAssets} 个外部资源引用）` : ""}`);
       ctx.invalidateQueries();
@@ -277,10 +274,9 @@ export const mediaActions = {
     response: z.object({ ok: z.literal(true), updatedAt: z.string() }),
     async handler(ctx, args): Promise<{ ok: true; updatedAt: string }> {
       const node = await getNodeRow(ctx, args.nodeId);
-      const updatedAt = await casUpdateNode(ctx, node, { imageBlobKey: null, thumbBlobKey: null });
+      const updatedAt = await casUpdateNodeAndTouchBoard(ctx, node, { imageBlobKey: null, thumbBlobKey: null });
       await deleteBlobIfUnreferenced(ctx, node.imageBlobKey);
       await deleteBlobIfUnreferenced(ctx, node.thumbBlobKey);
-      await touchBoard(ctx, node.boardId);
       await logActivity(ctx, node.boardId, "移除图片", `「${node.title || "未命名"}」`);
       ctx.invalidateQueries();
       return { ok: true, updatedAt: updatedAt.toISOString() };

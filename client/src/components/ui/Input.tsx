@@ -13,7 +13,9 @@
 // apart. Callers pass layout classes only.
 import {
   useId,
+  type CSSProperties,
   type InputHTMLAttributes,
+  type ReactNode,
   type Ref,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
@@ -168,6 +170,40 @@ export function ColorInput({
   ...rest
 }: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
   return <input type="color" className={className || undefined} {...rest} />;
+}
+
+/** Custom-colour swatch (fix 286): the invisible native colour
+ *  input overlaid on a round swatch label. The input itself is
+ *  opacity-0, so keyboard focus was invisible; the label now
+ *  carries .swatch-color-input, whose :focus-within ring shows
+ *  exactly where Tab landed. Callers own swatch geometry /
+ *  background via labelClassName + style, glyph via children. */
+export function SwatchColorInput({
+  labelClassName = "",
+  title,
+  style,
+  children,
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "className"> & {
+  labelClassName?: string;
+  title?: string;
+  style?: CSSProperties;
+  children?: ReactNode;
+}) {
+  return (
+    <label
+      className={`swatch-color-input relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full ${labelClassName}`}
+      title={title}
+      style={style}
+    >
+      {children}
+      <input
+        type="color"
+        className="absolute inset-0 cursor-pointer opacity-0"
+        {...rest}
+      />
+    </label>
+  );
 }
 
 /** Hidden file picker: the native type="file" input every import

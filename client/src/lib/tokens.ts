@@ -62,6 +62,25 @@ export const CONTENT_SWATCHES = [
 /** iOS system blue pair for UI-design critique fixes. */
 export const CONTENT_IOS_BLUE = "#007aff";
 export const CONTENT_IOS_BLUE_DARK = "#0a84ff";
+/** Transparent-preview checker + dark preview backdrop
+ *  (usePngExport): preview chrome, not theme surfaces. */
+export const CONTENT_CHECKER = "#d6d6dc";
+export const CONTENT_PREVIEW_DARK = "#17171c";
+/** Boot crash screen palette (fix 287): main.tsx renders it
+ *  with inline styles so it survives a broken stylesheet, but
+ *  the values live here once and a test asserts they still
+ *  match styles/tokens.css (--bg/--text/--dim/--accent/
+ *  --on-accent/--surface-2 dark, --surface light). */
+export const CRASH_THEME = {
+  dark: {
+    bg: "#101012", text: "#f4f4f6", dim: "#a6a6b0",
+    accent: "#ff7a1a", onAccent: "#1d0e00", surface: "#2a2a31",
+  },
+  light: {
+    bg: "#ececee", text: "#17171a", dim: "#5f5f69",
+    accent: "#b54502", onAccent: "#ffffff", surface: "#ffffff",
+  },
+} as const;
 /** Canvas appearance preset backgrounds (lib/canvas-appearance). */
 export const CONTENT_CANVAS_BG: Record<string, string> = {
   ink: "#17181c", slate: "#2b3038", paper: "#f4f1ea",

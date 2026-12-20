@@ -32,7 +32,7 @@ export function UiTokensTab(props: {
           aria-pressed={active}
           active={active} size="sm" className="gap-1.5 py-1.5 text-label"
           onClick={() => commit({ ...design, theme: { ...preset.theme } })}>
-          <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full border border-[var(--border)]" style={{ background: preset.theme.primary }} />
+          <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full border border-border" style={{ background: preset.theme.primary }} />
           {preset.label}
         </ToggleChip>
       );
@@ -41,7 +41,7 @@ export function UiTokensTab(props: {
 
   {/* Live preview: every token edit shows here (and on the
       frame) immediately, no apply step. */}
-  <div aria-label="令牌实时预览" className="overflow-hidden border border-[var(--border)]"
+  <div aria-label="令牌实时预览" className="overflow-hidden border border-border"
     style={{ background: design.theme.bg, borderRadius: design.theme.radius + 6, padding: design.theme.space * 2 }}>
     <div style={{ background: design.theme.surface, borderRadius: design.theme.radius, padding: design.theme.space * 2 }}>
       <p style={{ color: design.theme.text, fontSize: 20, fontWeight: 700, lineHeight: 1.25 }}>今日步数</p>
@@ -66,10 +66,10 @@ export function UiTokensTab(props: {
   </div>
 
   <div className="flex flex-col gap-2">
-    <p className="text-caption font-semibold text-[var(--dim)]">颜色（点色块选，或直接改色值）</p>
+    <p className="text-caption font-semibold text-dim">颜色（点色块选，或直接改色值）</p>
     {TOKEN_LABELS.map(([key, label]) => (
       <div key={key} className="flex items-center gap-2.5 text-sm">
-        <ColorInput aria-label={`${label}颜色`} className="h-9 w-12 shrink-0 cursor-pointer r-sm border border-[var(--border)] bg-transparent p-0.5"
+        <ColorInput aria-label={`${label}颜色`} className="h-9 w-12 shrink-0 cursor-pointer r-sm border border-border bg-transparent p-0.5"
           value={design.theme[key] as string}
           onChange={(e) => setDesign({ ...design, theme: { ...design.theme, [key]: e.target.value } })} />
         <span className="flex-1">{label}</span>
@@ -85,12 +85,12 @@ export function UiTokensTab(props: {
       </div>
     ))}
     <div className="flex flex-col gap-1 pt-1" aria-label="无障碍对比度报告">
-      <p className="text-caption font-semibold text-[var(--dim)]">无障碍对比度（WCAG AA）</p>
+      <p className="text-caption font-semibold text-dim">无障碍对比度（WCAG AA）</p>
       {contrastReport(design).map(({ label, ratio, need, pass }) => (
         <p key={label} className="flex items-center gap-2 text-label">
-          <span className="flex-1 text-[var(--dim)]">{label}对比度</span>
+          <span className="flex-1 text-dim">{label}对比度</span>
           <span className="tabular-nums font-medium">{ratio.toFixed(1)}:1</span>
-          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${pass ? "bg-[var(--success-soft)] text-[var(--success)]" : "bg-[var(--danger-soft)] text-[var(--danger)]"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${pass ? "bg-[var(--success-soft)] text-[var(--success)]" : "bg-[var(--danger-soft)] text-danger"}`}>
             {pass ? "达标" : `低于 ${need}:1`}
           </span>
         </p>
@@ -99,7 +99,7 @@ export function UiTokensTab(props: {
   </div>
 
   <div className="flex flex-col gap-3">
-    <p className="text-caption font-semibold text-[var(--dim)]">圆角 / 字号 / 间距（拖动实时预览）</p>
+    <p className="text-caption font-semibold text-dim">圆角 / 字号 / 间距（拖动实时预览）</p>
     {([
       ["圆角", design.theme.radius, 0, 32, (v: number) => ({ radius: v })],
       ["基础字号", design.theme.fontSize, 11, 22, (v: number) => ({ fontSize: v })],
@@ -108,7 +108,7 @@ export function UiTokensTab(props: {
       <label key={label} className="flex items-center gap-2.5 text-sm">
         <span className="w-18 shrink-0">{label}</span>
         <Slider label={label} min={min} max={max} step={1} value={Math.round(value)} onChange={(v) => setDesign({ ...design, theme: { ...design.theme, ...patch(v) } })} />
-        <span className="w-13 shrink-0 text-right text-xs tabular-nums text-[var(--dim)]">{Math.round(value)}pt</span>
+        <span className="w-13 shrink-0 text-right text-xs tabular-nums text-dim">{Math.round(value)}pt</span>
       </label>
     ))}
     <div aria-label="间距阶梯" className="flex items-end gap-2 pt-1">
@@ -116,17 +116,17 @@ export function UiTokensTab(props: {
         <div key={label} className="flex flex-col items-center gap-1">
           <span aria-hidden="true" className="block rounded-micro bg-[var(--accent-soft)]"
             style={{ width: Math.max(4, design.theme.space * mult), height: Math.max(4, design.theme.space * mult) }} />
-          <span className="text-caption tabular-nums text-[var(--dim)]">{label} {Math.round(design.theme.space * mult)}</span>
+          <span className="text-caption tabular-nums text-dim">{label} {Math.round(design.theme.space * mult)}</span>
         </div>
       ))}
     </div>
   </div>
 
   <div className="flex flex-col gap-1">
-    <p className="text-caption font-semibold text-[var(--dim)]">iOS 字阶（导出令牌同名）</p>
+    <p className="text-caption font-semibold text-dim">iOS 字阶（导出令牌同名）</p>
     {IOS_TYPE_SCALE.map((scale) => (
       <p key={scale.key} className="flex items-baseline gap-2">
-        <span className="w-19 shrink-0 text-caption tabular-nums text-[var(--dim)]">{scale.label} {scale.size}</span>
+        <span className="w-19 shrink-0 text-caption tabular-nums text-dim">{scale.label} {scale.size}</span>
         <span style={{ fontSize: Math.min(scale.size, 28), fontWeight: scale.weight, lineHeight: 1.3 }}>健康 Health</span>
       </p>
     ))}
@@ -145,7 +145,7 @@ export function UiTokensTab(props: {
     }}>
     复制令牌 CSS
   </Button>
-  <p className="text-label leading-relaxed text-[var(--dim)]">改令牌全局生效：引用主色/表面/文字的元素一起变，导出的 HTML/React 用同一套变量，改一处全屏换主题。</p>
+  <p className="text-label leading-relaxed text-dim">改令牌全局生效：引用主色/表面/文字的元素一起变，导出的 HTML/React 用同一套变量，改一处全屏换主题。</p>
 </div>
   );
 }

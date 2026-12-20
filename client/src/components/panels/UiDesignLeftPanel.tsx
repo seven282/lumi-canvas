@@ -42,7 +42,7 @@ export function UiDesignLeftPanel(props: {
     <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-2 pb-3">
       {leftTab === "components" ? (
         <>
-          <p className="px-1 pb-1 pt-2 text-caption font-semibold text-[var(--dim)]">基础元素</p>
+          <p className="px-1 pb-1 pt-2 text-caption font-semibold text-dim">基础元素</p>
           <div className="flex flex-wrap gap-1.5">
             {UI_ELEMENT_TYPES.map((type) => (
               <Button variant="ghost" size="sm" className="hover:bg-[var(--accent-soft)]" key={type}  aria-label={`添加${ELEMENT_LABELS[type]}`}
@@ -56,10 +56,10 @@ export function UiDesignLeftPanel(props: {
               </Button>
             ))}
           </div>
-          <p className="px-1 pb-1 pt-3 text-caption font-semibold text-[var(--dim)]">图标库{selected?.type === "icon" ? "（点选替换选中图标）" : "（点选插入）"}</p>
+          <p className="px-1 pb-1 pt-3 text-caption font-semibold text-dim">图标库{selected?.type === "icon" ? "（点选替换选中图标）" : "（点选插入）"}</p>
           {iconGroups().map(({ group, icons }) => (
             <div key={group} className="pb-1">
-              <p className="px-1 pb-1 text-caption text-[var(--dim)]">{group}</p>
+              <p className="px-1 pb-1 text-caption text-dim">{group}</p>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label={`图标库：${group}`}>
                 {icons.map((icon) => (
                   <ToggleChip key={icon.name}
@@ -84,7 +84,7 @@ export function UiDesignLeftPanel(props: {
           ))}
           {[...new Set(UI_COMPONENTS.map((c) => c.group))].map((group) => (
             <div key={group}>
-              <p className="px-1 pb-1 pt-3 text-caption font-semibold text-[var(--dim)]">{group}模块</p>
+              <p className="px-1 pb-1 pt-3 text-caption font-semibold text-dim">{group}模块</p>
               <div className="grid grid-cols-2 gap-1.5">
                 {UI_COMPONENTS.filter((c) => c.group === group).map((c) => (
                   <TileButton key={c.key}  aria-label={`插入组件：${c.label}`}
@@ -101,12 +101,12 @@ export function UiDesignLeftPanel(props: {
         <div className="flex flex-col gap-0.5 pt-1">
           {[...design.elements].reverse().map((el) => (
             <div key={el.id}
-              className={`flex items-center gap-1 r-sm px-2 py-1.5 text-label ${selectedId === el.id ? "bg-[var(--accent-soft)] font-semibold" : "hover:bg-[var(--surface-2)]"}`}>
+              className={`flex items-center gap-1 r-sm px-2 py-1.5 text-label ${selectedId === el.id ? "bg-[var(--accent-soft)] font-semibold" : "hover:bg-surface-2"}`}>
               <RowButton  aria-label={`选中图层「${el.name}」`} variant="bare" title={`${el.name} ${ELEMENT_LABELS[el.type]}`} className="flex-1 min-w-0 truncate"
                 onClick={() => { setSelectedId(el.id); setMobileView("canvas"); }}>
                 {el.name}
-                <span className="ml-1.5 text-caption font-normal text-[var(--dim)]">{ELEMENT_LABELS[el.type]}</span>
-                {el.note.trim() && <span className="ml-1.5 text-caption font-normal text-[var(--accent)]" title={el.note}>注</span>}
+                <span className="ml-1.5 text-caption font-normal text-dim">{ELEMENT_LABELS[el.type]}</span>
+                {el.note.trim() && <span className="ml-1.5 text-caption font-normal text-accent" title={el.note}>注</span>}
               </RowButton>
               <IconButton  aria-label={`${el.hidden ? "显示" : "隐藏"}图层「${el.name}」`} size={24} shape="square" className="shrink-0"
                 onClick={() => patchElement(el.id, { hidden: !el.hidden })}>

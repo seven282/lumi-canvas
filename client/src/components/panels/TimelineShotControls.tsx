@@ -40,7 +40,7 @@ export function TimelineShotControls(props: {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2.5">
       <div className="wrap-row" role="group" aria-label={`镜头「${selectedShot.title || "未命名镜头"}」关键帧`}>
-        <span className="text-caption font-medium text-[var(--dim)]">
+        <span className="text-caption font-medium text-dim">
           关键帧 · {selectedShot.title || "未命名镜头"}{frames.length > 0 ? `（${frames.length} 个）` : ""}
         </span>
         {KEYFRAME_STOPS.map((stop) => (
@@ -73,7 +73,7 @@ export function TimelineShotControls(props: {
           {frames.map((stop) => {
             const note = parseKeyframeNotes(selectedShot.data.keyframeNotes)[stop] ?? "";
             return (
-              <label key={`${selectedShot.id}-${stop}`} className="flex items-center gap-1 text-label text-[var(--dim)]">
+              <label key={`${selectedShot.id}-${stop}`} className="flex items-center gap-1 text-label text-dim">
                 {stop}%
                 <Input variant="bare" aria-label={`${stop}% 关键帧描述`} defaultValue={note} placeholder={stop === 0 ? "起始状态" : stop === 100 ? "收束状态" : "中段动作"} maxLength={120} onBlur={(e) => {
                     if (e.target.value.trim() !== note) {
@@ -81,14 +81,14 @@ export function TimelineShotControls(props: {
                         keyframeNotes: withKeyframeNote(selectedShot.data.keyframeNotes, stop, e.target.value),
                       });
                     }
-                  }} className="w-28 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-caption text-[var(--text)] outline-none focus:border-[var(--accent)]" />
+                  }} className="w-28 rounded-full border border-border bg-surface px-2 py-1 text-caption text-[var(--text)] outline-none focus:border-accent" />
               </label>
             );
           })}
         </div>
       )}
       <div className="wrap-row" role="group" aria-label="关键帧缓动">
-        <span className="text-caption font-medium text-[var(--dim)]">缓动</span>
+        <span className="text-caption font-medium text-dim">缓动</span>
         {KEYFRAME_EASINGS.map((easing) => (
           <Chip
             key={easing.key}
@@ -102,7 +102,7 @@ export function TimelineShotControls(props: {
         ))}
       </div>
       <div className="wrap-row" role="group" aria-label="转场预设">
-        <span className="text-caption font-medium text-[var(--dim)]">转场</span>
+        <span className="text-caption font-medium text-dim">转场</span>
         {TRANSITION_PRESETS.map((preset) => (
           <Chip
             key={preset.key}
@@ -116,7 +116,7 @@ export function TimelineShotControls(props: {
         ))}
       </div>
       <div className="wrap-row" role="group" aria-label="字幕样式">
-        <span className="text-caption font-medium text-[var(--dim)]">字幕样式</span>
+        <span className="text-caption font-medium text-dim">字幕样式</span>
         {SUBTITLE_STYLES.map((style) => (
           <Chip
             key={style.key}
@@ -128,7 +128,7 @@ export function TimelineShotControls(props: {
         ))}
       </div>
       <div className="wrap-row" role="group" aria-label="字幕字号（全部镜头）">
-        <span className="text-caption font-medium text-[var(--dim)]">字幕字号</span>
+        <span className="text-caption font-medium text-dim">字幕字号</span>
         {SUBTITLE_SIZES.map((size) => (
           <Chip
             key={size.key}
@@ -145,7 +145,7 @@ export function TimelineShotControls(props: {
         if (!withDialogue) return null;
         return (
           <div className="wrap-row" role="group" aria-label="字幕智能对齐">
-            <span className="text-caption font-medium text-[var(--dim)]">字幕对齐</span>
+            <span className="text-caption font-medium text-dim">字幕对齐</span>
             {misaligned.length > 0 ? (
               <Chip
                 label={`按台词定时长（${misaligned.length} 镜）`}
@@ -160,7 +160,7 @@ export function TimelineShotControls(props: {
                 }}
               />
             ) : (
-              <span className="text-caption text-[var(--dim)]">台词都说得完，长句导出自动拆条</span>
+              <span className="text-caption text-dim">台词都说得完，长句导出自动拆条</span>
             )}
           </div>
         );

@@ -1,10 +1,10 @@
 // Bookmark actions （书签视角， v1.2.5 split from library.ts):
 // saved viewports per board — list / create / rename / delete.
 import { defineAction, z } from "@hatch/space-sdk";
-import { asc, count, eq } from "drizzle-orm";
+import { asc, count, eq, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { coordSchema } from "../core";
-import { assertBoardExists, logActivity } from "../shared";
+import { assertBoardExists, logActivity, MAX_BOOKMARKS_PER_BOARD } from "../shared";
 import { idSchema, labelSchema } from "../validation";
 
 export const bookmarkActions = {
@@ -65,22 +65,28 @@ export const bookmarkActions = {
     async handler(ctx, args) {
       await assertBoardExists(ctx, args.boardId);
       const db = ctx.db<typeof schema>();
-      const existing = await db
-        .select({ id: schema.viewBookmarks.id })
+      // Fix 275: COUNT + conditional insert (cap holds under
+      // concurrent saves; only new bookmarks are refused).
+      const [countRow] = await db.select({ n: count() })
         .from(schema.viewBookmarks)
         .where(eq(schema.viewBookmarks.boardId, args.boardId));
-      const name = args.name || `视角 ${existing.length + 1}`;
-      const [row] = await db
-        .insert(schema.viewBookmarks)
-        .values({
-          boardId: args.boardId,
-          name,
-          x: args.x,
-          y: args.y,
-          k: args.k,
-        })
-        .returning();
-      if (!row) throw new Error("保存视角失败，请再试一次。");
+      const name = args.name || `视角 ${(countRow?.n ?? 0) + 1}`;
+      const now = Date.now();
+      const inserted = (await db.all(sql`
+        INSERT INTO view_bookmarks
+          (board_id, detached_board_id, name, x, y, k, created_at)
+        SELECT ${args.boardId}, NULL, ${name}, ${args.x}, ${args.y},
+               ${args.k}, ${now}
+        WHERE (SELECT COUNT(*) FROM view_bookmarks
+               WHERE board_id = ${args.boardId})
+              < ${MAX_BOOKMARKS_PER_BOARD}
+        RETURNING id, name`)) as { id: number; name: string }[];
+      const row = inserted[0];
+      if (!row) {
+        throw new Error(
+          `这个项目已达 ${MAX_BOOKMARKS_PER_BOARD} 个书签视角上限，先删掉一些不用的再保存。`,
+        );
+      }
       await logActivity(ctx, args.boardId, "保存书签视角", `「${row.name}」`);
       ctx.invalidateQueries();
       return { id: row.id, name: row.name };

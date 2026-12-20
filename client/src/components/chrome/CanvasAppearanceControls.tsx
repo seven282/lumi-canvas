@@ -47,7 +47,7 @@ export function CanvasAppearanceControls(props: {
           >
             <span
               aria-hidden="true"
-              className="h-3 w-3 rounded-full border border-[var(--border)]"
+              className="h-3 w-3 rounded-full border border-border"
               style={{ background: preset.bg ?? "var(--canvas)" }}
             />
             {preset.label}

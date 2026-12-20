@@ -6,7 +6,7 @@ import { KIND_META } from "../../../lib/kind-meta";
 import { colorOf } from "../../../lib/node-utils";
 import { colorMarkLabel } from "../../../lib/batch-edit";
 import { cardStatusOf } from "../../../lib/card-status";
-import { DUE_STATE_COLORS, dueLabel, dueState } from "../../../lib/card-due";
+import { DUE_STATE_FILLS, dueLabel, dueState } from "../../../lib/card-due";
 import type { CanvasNode } from "../../../lib/types";
 
 export function CardLabel(props: {
@@ -24,7 +24,7 @@ export function CardLabel(props: {
       className={`pointer-events-none absolute bottom-full left-0 flex max-w-full items-center truncate ${
         props.primary
           ? "font-semibold text-[var(--text)]"
-          : "font-medium text-[var(--dim)]"
+          : "font-medium text-dim"
       }`}
       style={{
         fontSize,
@@ -51,8 +51,8 @@ export function CardLabel(props: {
         <span
           className="shrink-0 rounded-full px-1.5 font-semibold text-[var(--on-solid)]"
           style={{
-            background: cardStatusOf(node.data)?.color,
-            fontSize: Math.max(9, fontSize * 0.82),
+            background: cardStatusOf(node.data)?.fill,
+            fontSize: Math.max(11, fontSize * 0.82),
             lineHeight: 1.5,
           }}
         >
@@ -65,9 +65,9 @@ export function CardLabel(props: {
           style={{
             background:
               dueState(node.data) === "none"
-                ? "var(--status-todo)"
-                : DUE_STATE_COLORS[dueState(node.data) as keyof typeof DUE_STATE_COLORS],
-            fontSize: Math.max(9, fontSize * 0.82),
+                ? "var(--status-todo-fill)"
+                : DUE_STATE_FILLS[dueState(node.data) as keyof typeof DUE_STATE_FILLS],
+            fontSize: Math.max(11, fontSize * 0.82),
             lineHeight: 1.5,
           }}
         >

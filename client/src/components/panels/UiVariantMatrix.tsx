@@ -10,12 +10,12 @@ export function UiVariantMatrix(props: { design: UiDesign }) {
   const rows = variantMatrix(props.design);
   return (
     <div
-      className="rounded-card bg-[var(--surface-2)] px-3 py-2.5"
+      className="rounded-card bg-surface-2 px-3 py-2.5"
       role="group"
       aria-label="组件变体矩阵"
     >
       <p className="flex items-center gap-1.5 text-xs font-semibold">
-        <Shapes size={13} className="shrink-0 text-[var(--accent)]" />
+        <Shapes size={13} className="shrink-0 text-accent" />
         组件变体矩阵
       </p>
       {rows.length === 0 ? (
@@ -27,7 +27,7 @@ export function UiVariantMatrix(props: { design: UiDesign }) {
               <span className="font-medium">
                 {row.label} {row.total}
               </span>
-              <span className="text-[var(--dim)]">
+              <span className="text-dim">
                 {" · "}
                 {row.cells
                   .filter((c) => c.count > 0)
@@ -40,7 +40,7 @@ export function UiVariantMatrix(props: { design: UiDesign }) {
           ))}
         </ul>
       )}
-      <p className="pt-1 text-caption leading-relaxed text-[var(--dim)]">
+      <p className="pt-1 text-caption leading-relaxed text-dim">
         {variantMatrixSummary(props.design)}
       </p>
     </div>

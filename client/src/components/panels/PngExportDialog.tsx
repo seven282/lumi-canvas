@@ -138,7 +138,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 {cursor && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute rounded-full border-2 border-[var(--accent)] bg-[var(--accent-soft)]"
+                    className="pointer-events-none absolute rounded-full border-2 border-accent bg-[var(--accent-soft)]"
                     style={{
                       left: cursor.x - cursor.d / 2,
                       top: cursor.y - cursor.d / 2,
@@ -151,7 +151,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
             )}
           </div>
           {!img && (loadError ? (
-            <p className="flex h-48 items-center justify-center text-sm text-[var(--dim)]">图片加载失败</p>
+            <p className="flex h-48 items-center justify-center text-sm text-dim">图片加载失败</p>
           ) : (
             <SkeletonBlock label="加载图片中…" className="h-48" />
           ))}
@@ -181,7 +181,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
               {label}
             </ToggleChip>
           ))}
-          <span className="ml-1 text-xs font-medium text-[var(--dim)]">放大</span>
+          <span className="ml-1 text-xs font-medium text-dim">放大</span>
           {(
             [
               ["fit", "适应"],
@@ -202,7 +202,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
         </div>
 
         {mode === "transparent" && result?.alreadyTransparent && (
-          <p className="mt-2 text-xs text-[var(--dim)]">
+          <p className="mt-2 text-xs text-dim">
             原图已透明，只去掉残留的白色描边
           </p>
         )}
@@ -314,7 +314,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 <Paintbrush size={13} /> 补回主体
               </ToggleChip>
               {hasPaint && (
-                <Button variant="ghost" size="sm" className="text-[var(--danger)]"
+                <Button variant="ghost" size="sm" className="text-danger"
                   aria-label="清除全部涂抹修补"
                   onClick={clearPaint}
                 >

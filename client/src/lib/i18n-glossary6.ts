@@ -52,7 +52,7 @@ export const GLOSSARY_F = `
 快捷键总览=Shortcuts overview|看板、日历与甘特=Board, calendar and Gantt|更多里切看板日历甘特。=Switch board, calendar and Gantt under More.|低频格式收在更多格式。=Low-frequency formats live under More formats.|分层显隐锁定排序，导出自动合并。=Show, hide, lock and reorder layers; export merges them.|剪刀抠透明图，超清 2 倍放大。=Cut out transparent images; 2x super-resolution upscale.|视觉层级一扫能懂=Visual hierarchy readable at a glance|大标题副题=Heading and subtitle|副标题补充说明，让访客三秒内知道这是什么、能做什么。=A subtitle that tells visitors in three seconds what this is and does.|摘要三行以内，勾起阅读兴趣，不重复标题信息。=A summary within three lines that hooks interest without repeating the title.
 系统今晚 23:00 维护=Maintenance tonight at 23:00|团队晨会=Team standup|健身=Workout|另=another|摊=spread|们=|择=choose|编=group|散=disperse|刷=refresh
 深=deep|浅=light|崩=collapse|坏=bad|录=record|准=accurate|觉=feel|现=now|额外=extra|消=disappear
-引擎=engine|挪=move|量=amount|柱=bar|误=by mistake|局=part|暖=warm|卖=sell|员=worker|夕=eve
+引擎=engine|量=amount|柱=bar|误=by mistake|局=part|暖=warm|卖=sell|员=worker|夕=eve
 送=deliver|学=learn|菜=dish|嫌弃=disdain|探=peek|磨=polish|商店=shop|必须=must|电话=phone|挨=next to
 缩=shrink|沙=sand|柠=lemon|墨=ink|石=stone|灰=grey|纸=paper|雾=mist|鼠=mouse|宋=Song
 楷=Kai|查=check|映射=mapping|材质=material|意思=meaning|故事=story|草案=draft|纹理=texture|联=link|拥=hug
@@ -66,7 +66,7 @@ export const GLOSSARY_F = `
 止=stop|久=long|众=public|册=album|厅=room|卧=bedroom|厨=kitchen|办=office|园=park|难=hard
 路=road|终=end|场=field|扫=scan|题=title|迎=welcome|访客=visitor|费=fee|货=goods|热=hot
 钱=money|团=team|晨=morning|健=fitness|勾=hook|级=level|地址=address|唯一=only|厂=factory|廉价=cheap
-宝=treasure|腔=tone|喜=like|媒=media|箱=box|钟=clock|返=return|幽=ghost|默认按 iOS 规范 + 去 AI 味生成（大标题 / 语义色 / 安全区 / 标签栏，禁紫蓝渐变、emoji 图标、三等分卡），生成后点卡顶栏打开编辑器继续改，令牌页可视化调色。=Generated to iOS rules with no AI look (large title, semantic colours, safe areas, tab bar; no purple-blue gradients, emoji icons or three equal cards). Afterwards open the editor from the card top bar; tune colours on the tokens page.|动作表情=Action and expression
+宝=treasure|腔=tone|喜=like|媒=media|箱=box|钟=clock|返=return|幽=ghost|动作表情=Action and expression
 有点长，删掉重复形容，主体要求放前面=A bit long — cut repeated adjectives and put the subject requirements first|禁=no|情=feeling|容=content|听=listen|响度=loudness|其=its|往=toward|仍=still|均匀=even
 交替=alternate|跃=jump|拖沓=dragging|铺=tile|外键=foreign keys|转文字描述=to text description|锁定只是防改=lock only protects from edits|意见拼进提示词=notes go into the prompt|连线没连上，可手动连=the connector could not be created — connect it manually
 条连线没连上，可手动连=connectors could not be created — connect them manually|正在打包 ZIP=Packing ZIP|提示词都在 ZIP 里，但有=The prompts are in the ZIP, but|张图没读出来没打包=images could not be read and were not packed|槽位没写回=the slot link was not written back|生成好了，但槽位没写回，图片都在画布上，可手动挂到槽位=Generated, but the slot link was not written back. The images are on the canvas — attach them to the slots manually|UI 设计保存失败，改动可能没存上，请重新打开检查=Saving the UI design failed — your changes may not be stored. Reopen it to check|主体库没读出来=Subject library failed to load|主体资产包没读出来=Subject packs failed to load|主体还在，可能是网络问题。=Your subjects are still there — it may be a network issue.
@@ -78,8 +78,30 @@ AI 模型=AI models|AI 模型设置=AI model settings|关闭 AI 模型设置=Clo
 再想想=Keep it|取消删除模型=Cancel deleting model|确认删除模型=Confirm deleting model|确定删除这个模型？Key 一并删掉，不能恢复。=Delete this model? The key goes with it and cannot be recovered.|模型已保存，已切换到这个模型=Model saved and switched to it|接口地址必须用 https，Key 不能明文传输。=The base URL must use https so the key is never sent in plain text.|接口地址格式不对，应是 https://… 的完整地址。=That base URL is malformed — it should be a full https://… address.|已保存（=Saved (|），留空不改=), leave blank to keep|添加自己的模型=Add your own model
 模型读取失败 · 重试=Models failed to load · Retry|清空全部 Key=Clear all keys|确认清空全部 Key？配置保留，Key 全部抹掉。=Clear every key? Configs stay, keys are wiped.|确认清空=Clear all|取消清空=Cancel clearing|放弃未保存的修改？=Discard unsaved changes?|放弃修改=Discard|继续编辑=Keep editing|使用厂商默认地址=Use vendor default URL|改地址后重新填 Key=Re-enter the key after changing the URL
 Key 已清空，重新填=Key was cleared — enter it again|改地址后需重新填 Key 才能测试或保存，避免已存的 Key 被发到新地址。=Re-enter the key after changing the URL before testing or saving, so the stored key is never sent to a new address.|卡片上下文将发送到=Card context will be sent to|，确认无误再点一次保存。=— tap Save again to confirm.|模型没读出来=Models failed to load|配置还在，可能是网络问题。=Your configs are still there — it may be a network issue.|选厂商或填自定义的 OpenAI 兼容地址、模型名和 Key。=Pick a vendor or enter a custom OpenAI-compatible URL, model name and key.|已配=Configured|全部 Key 已清空，配置保留=All keys cleared, configs kept|清空失败，请再试一次=Clear failed, please retry
-自有模型拒绝了 Key，已回落内置=Your model rejected the key; fell back to built-in|自有模型响应超时，已回落内置=Your model timed out; fell back to built-in|自有模型返回格式不对，已回落内置=Your model returned an unexpected format; fell back to built-in|自有模型配置不存在了，已回落内置=Your model config is gone; fell back to built-in|自有模型没连上，已回落内置=Your model was unreachable; fell back to built-in|发到主对话=, sent to the main chat|模型写好，检查后写回卡片=model — review before writing back|审查收尾：结构变更本地 patch 不再整板重拉、样式按域拆分=Review wrap-up: structural changes patch locally, styles split by domain|正在读取已配置的模型=Loading configured models|还没有配置自己的模型=No own model configured yet
+自有模型拒绝了 Key，已回落内置=Your model rejected the key; fell back to built-in|自有模型响应超时，已回落内置=Your model timed out; fell back to built-in|自有模型返回格式不对，已回落内置=Your model returned an unexpected format; fell back to built-in|自有模型配置不存在了，已回落内置=Your model config is gone; fell back to built-in|自有模型没连上，已回落内置=Your model was unreachable; fell back to built-in|发到主对话=, sent to the main chat|模型写好，检查后写回卡片=model — review before writing back|正在读取已配置的模型=Loading configured models|还没有配置自己的模型=No own model configured yet
 演示模式：隐藏工具栏，逐张走卡片=Presentation mode: hide the toolbar and step through cards|暂不刷新，继续看当前版=Not now — keep viewing this version|首尾帧：挂首帧图和尾帧图=First/last frames: attach the first and last frame images|已移入回收站，可恢复=Moved to trash — you can restore it|已彻底删除，图片一并清理=Deleted forever, images cleaned up too|先填场景或动作，再复制=Fill in the scene or action first, then copy|用模板新建失败，请再试一次=Could not create from the template — please try again|正在录制短片，保持这个页面打开…=Recording a clip — keep this page open…|同类元素已经都是这个变体了=Elements like this already use this variant|语义化标签 + CSS 变量，双击预览、可直接改=Semantic tags + CSS variables; double-click to preview, edit directly
 ，联网自动同步=, and sync automatically when back online|只读预览中，点击退出只读=Read-only preview on — tap to exit|刷新画布到最新版=Refresh the canvas to the latest version|优化=optimize|语义化=semantic|口语化=colloquial|转化率=conversion rate|完备性=completeness|可访问性=accessibility|几乎=almost
 这么=this|要么=either|只读预览=Read-only preview
+选中卡看卡内图层；现在是全部卡片的叠放顺序。=Select a card to see its layers; this is the stacking order of all cards.
+拖行调顺序，点图层改内容；导出时自动合并。=Drag rows to reorder, tap a layer to edit; export merges them.
+拖行调整叠放顺序；选中卡可切到卡内图层。=Drag rows to change stacking; select a card for its layers.
+按 iOS 规范生成，生成后在编辑器继续改。=Generated to iOS rules; keep editing in the editor afterwards.
+点选添加构图词，再点一次移除。=Tap to add a composition phrase; tap again to remove.
+只改措辞，出图模型不收数值权重；越高越强调参考。默认 70。=Wording only — the image model takes no numeric weight; higher emphasises the reference. Default 70.
+点图片加字，拖动移位；导出时自动合并。=Tap the image to add text, drag to move; export merges it.
+每个角度生成一张卡，自动填进资产槽。=Each angle generates a card and fills its asset slot.
+切成单卡排在原图右侧，并连回原图。=Sliced into cards beside the original, linked back to it.
+选尺寸延展副本到选区右侧，原卡不动。=Pick a size to extend copies to the right; originals stay.
+修复只改一个变量；备注在质检备注里写。=Change one variable per fix; notes go in QC notes.
+引用时拼入一致性提示词；参考图转描述，不能锁脸。=References add consistency prompts; images become text descriptions — no face lock.
+项目和卡片都还在。先重新加载；还不行清本地缓存。=Your projects and cards are safe. Reload first; if that fails, clear the local cache.
+画布上自动播放；导出 JSON 完整无损，表达式不在画布运行。=Autoplays on canvas; exported JSON is lossless, expressions do not run on canvas.
+涂抹后应用，烧进图片。=Paint, then apply to burn into the image.
+涂抹区域后写要求，只换涂抹处。=Paint an area and describe the change; only that area is replaced.
+拆成主体层和背景层，可单独换背景。=Splits into subject and background layers; swap the background on its own.
+把音频连到镜头，时间线与字幕自动带上=Link audio to a shot; timeline and subtitles include it automatically
+音量等在更多设定里改。=Volume and more live in More settings.
+加载更多模板=Load more templates
+加载更多主体资产包=Load more subject packs
+加载更多回收站项目=Load more trash items
 `;

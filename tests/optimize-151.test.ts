@@ -75,12 +75,16 @@ describe("统一开关/勾选组件", () => {
     }
   });
 
-  test("开关令牌三套主题齐全（根/暗/亮，media 副本已删），关态不再用近乎不可见的 --border", () => {
+  test("开关令牌主题齐全（根=亮/暗，亮色副本已去重），关态不再用近乎不可见的 --border", () => {
     const tokens = read("client/src/styles/tokens.css");
-    expect(tokens.match(/--switch-on:/g)?.length).toBe(3);
-    expect(tokens.match(/--switch-off:/g)?.length).toBe(3);
+    // v1.6.44: .theme-light inherits the :root light values and
+    // only overrides --favorite/--panel, so switch tokens are
+    // defined twice (light root + dark), not three times.
+    expect(tokens.match(/--switch-on:/g)?.length).toBe(2);
+    expect(tokens.match(/--switch-off:/g)?.length).toBe(2);
     expect(tokens).toContain("--switch-on: #34c759");
     expect(tokens).toContain("--switch-on: #30d158");
+    expect(tokens).toContain(":root.theme-light");
   });
 
   test("滑杆/下拉规格归 ui 组件类（v1.6.22/23 收归）", () => {

@@ -58,13 +58,13 @@ export function TimelineVoice(props: {
   };
   return (
     <div className="px-3.5 pt-2" role="group" aria-label="镜头时长分布与配音稿导出">
-      <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-[var(--dim)]">
-        <BarChart3 size={13} className="shrink-0 text-[var(--accent)]" />
+      <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-dim">
+        <BarChart3 size={13} className="shrink-0 text-accent" />
         <span className="min-w-0 flex-1">
           时长分布：{dist.verdict}
           {dist.unsetCount > 0 ? `（${dist.unsetCount} 镜没填时长）` : ""}
         </span>
-        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-[var(--accent)]"
+        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-accent"
           aria-label="导出配音稿 TXT"
           disabled={exporting != null}
           onClick={() => void exportScript("txt")}
@@ -72,7 +72,7 @@ export function TimelineVoice(props: {
           <AudioLines size={13} />
           {exporting === "txt" ? "导出中…" : "配音稿 TXT"}
         </Button>
-        <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)]"
+        <Button variant="ghost" size="sm" className="shrink-0 text-accent"
           aria-label="导出配音稿 Markdown"
           disabled={exporting != null}
           onClick={() => void exportScript("md")}
@@ -83,18 +83,18 @@ export function TimelineVoice(props: {
       <div className="mt-1.5 flex items-end gap-2" aria-label="各时长区间镜头数">
         {dist.buckets.map((bucket) => (
           <div key={bucket.label} className="flex min-w-0 flex-1 flex-col items-center gap-0.5">
-            <span className="text-caption tabular-nums text-[var(--dim)]">
+            <span className="text-caption tabular-nums text-dim">
               {bucket.count} 镜
             </span>
             <div
               aria-hidden="true"
-              className="w-full rounded-t-md bg-[var(--accent)]"
+              className="w-full rounded-t-md bg-accent"
               style={{
                 height: `${6 + (bucket.count / maxCount) * 30}px`,
                 opacity: bucket.count ? 0.45 + bucket.share * 0.55 : 0.15,
               }}
             />
-            <span className="w-full truncate text-center text-caption text-[var(--dim)]" title={bucket.label}>
+            <span className="w-full truncate text-center text-caption text-dim" title={bucket.label}>
               {bucket.label}
             </span>
           </div>
