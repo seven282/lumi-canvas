@@ -148,6 +148,8 @@ select[aria-invalid="true"] {
    更多 / context / bookmarks): same width, radius, padding, group
    titles and item rows, so low-frequency actions hide in one
    predictable place instead of crowding the canvas edges. */
+.field-label { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--dim); }
+.wrap-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .menu-panel {
   width: min(272px, calc(100vw - 24px));
   border-radius: 20px;

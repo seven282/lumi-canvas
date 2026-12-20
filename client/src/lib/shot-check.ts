@@ -51,10 +51,17 @@ export function shotCheck(shots: ShotCheckShot[]): ShotCheck {
     const sorted = [...new Set(numbers)].sort((a, b) => a - b);
     const first = sorted[0] ?? 1;
     const last = sorted[sorted.length - 1] ?? first;
+    // Count gaps arithmetically first: a hand-typed seq like
+    // 999999999 must not turn this into a billion-iteration loop
+    // that freezes the tab (v1.6.3). Only walk the range when the
+    // gap count is small, which also bounds the walk by 2x shots.
+    const gapCount = last - first + 1 - sorted.length;
     const missing: number[] = [];
-    for (let n = first; n <= last; n++) if (!seen.has(n)) missing.push(n);
+    if (gapCount > 0 && gapCount <= sorted.length) {
+      for (let n = first; n <= last; n++) if (!seen.has(n)) missing.push(n);
+    }
     // Step numbering (10/20/30) leaves more gaps than shots: not missing.
-    if (missing.length > 0 && missing.length <= sorted.length) {
+    if (missing.length > 0) {
       seqIssues.push(`镜号缺号：${missing.slice(0, 12).join("、")}${missing.length > 12 ? "…" : ""}`);
     }
     const unnumbered = shots.length - numbers.length;
