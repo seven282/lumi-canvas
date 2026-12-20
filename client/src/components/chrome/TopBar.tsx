@@ -4,7 +4,7 @@ import { localeTag } from "../../lib/i18n";
 import { type ExportScope, type BoardStateSnapshot, type ContextMenuState } from "../../lib/app-shared";
 import { type OfflineQueueEntry, type CodeExportTarget, type PerfAssessment } from "../../lib/core";
 import { BoardMenu } from "../panels/BoardMenu";
-import { Button, IconButton, Spinner, ToggleChip } from "../ui";
+import { IconButton, Spinner, ToggleChip } from "../ui";
 import { type UseQueryResult } from "@tanstack/react-query";
 import { ChevronDown, LayoutGrid, Search, Download, MoreHorizontal } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -205,25 +205,26 @@ export function TopBar(props: TopBarProps) {
             <Search size={17} />
           </IconButton>
           <div className="relative">
-            <Button variant="primary"
+            {/* Icon-only export (v1.6.27): same plain spec as
+                search / more — no label pill, tooltip names it,
+                spinner swaps in while an export runs. */}
+            <IconButton
+              variant="plain"
+              type="button"
               data-popup
-              aria-label="导出"
+              aria-label={exportBusy ? "导出中…" : "导出"}
               aria-expanded={showExportMenu}
+              title={exportBusy ? "导出中…" : "导出"}
               onClick={() => {
                 closeMenus("export");
                 closePanels();
                 if (!showExportMenu) setShowExportMore(false);
                 setShowExportMenu((v) => !v);
               }}
+              className={showExportMenu ? "bg-[var(--surface-2)]" : ""}
             >
-              {exportBusy ? (
-                <Spinner size={15} />
-              ) : (
-                <Download size={15} />
-              )}
-              {exportBusy ? "导出中…" : "导出"}
-              <ChevronDown size={14} className="chevron-rotate" />
-            </Button>
+              {exportBusy ? <Spinner size={16} /> : <Download size={17} />}
+            </IconButton>
             <TopBarExportMenu {...props} />
           </div>
           <div className="relative">
