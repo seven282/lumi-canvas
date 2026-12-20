@@ -43,7 +43,7 @@ export function ZoomBar(props: {
         {/* Zoom controls: bottom-left capsule (Jimeng) */}
         {/* z-40: the bookmark menu hangs off this capsule and must
             paint above the minimap (z-30) sitting just over it. */}
-        <div className="glass-panel absolute bottom-safe-offset-3 left-3 z-40 flex items-center gap-0 rounded-full p-0.5 sm:bottom-4 sm:left-4">
+        <div className="chrome-zoom glass-panel absolute bottom-safe-offset-3 left-3 z-40 flex items-center gap-0 rounded-full p-0.5 sm:bottom-4 sm:left-4">
           <button
             type="button"
             aria-label="撤销"
