@@ -14,6 +14,9 @@
 // subset core.ts / validation.ts use (string/number/enum/
 // object/record plus trim/min/max/int/optional/nullable/
 // default/refine and parse/safeParse, with zod's semantics:
+// v1.6.8 integration tests import the real server actions, so
+// boolean/literal/array and an identity defineAction joined
+// the subset (handlers run against in-memory SQLite).
 // trim before length checks, NaN rejected, unknown object
 // keys stripped, defaults fill undefined) and `fileToBase64`
 // from the `/client` subpath (client/src/lib/image-tools.ts,
@@ -69,6 +72,10 @@ export class Schema<T> {
     );
   }
 
+  array(): ArraySchema<T> {
+    return new ArraySchema(this, {});
+  }
+
   refine(
     check: (data: T) => boolean,
     opts: { message: string },
@@ -78,6 +85,38 @@ export class Schema<T> {
       if (!r.success) return r;
       return check(r.data) ? r : fail(opts.message);
     });
+  }
+}
+
+export class ArraySchema<T> extends Schema<T[]> {
+  constructor(
+    item: Schema<T>,
+    private readonly checks: { min?: number; max?: number },
+  ) {
+    super((input) => {
+      if (!Array.isArray(input)) return fail("Expected array");
+      if (checks.min !== undefined && input.length < checks.min) {
+        return fail(`Array must contain at least ${checks.min} element(s)`);
+      }
+      if (checks.max !== undefined && input.length > checks.max) {
+        return fail(`Array must contain at most ${checks.max} element(s)`);
+      }
+      const out: T[] = [];
+      for (const el of input) {
+        const r = item.safeParse(el);
+        if (!r.success) return r;
+        out.push(r.data);
+      }
+      return ok(out);
+    });
+    this.item = item;
+  }
+  private readonly item: Schema<T>;
+  min(n: number): ArraySchema<T> {
+    return new ArraySchema(this.item, { ...this.checks, min: n });
+  }
+  max(n: number): ArraySchema<T> {
+    return new ArraySchema(this.item, { ...this.checks, max: n });
   }
 }
 
@@ -154,6 +193,15 @@ export class NumberSchema extends Schema<number> {
 }
 
 export const z = {
+  boolean: (): Schema<boolean> =>
+    new Schema((input) =>
+      typeof input === "boolean" ? ok(input) : fail("Expected boolean"),
+    ),
+  literal: <T>(value: T): Schema<T> =>
+    new Schema((input) =>
+      input === value ? ok(value) : fail(`Expected ${String(value)}`),
+    ),
+  array: <T>(item: Schema<T>): ArraySchema<T> => new ArraySchema(item, {}),
   string: (): StringSchema => new StringSchema({ trim: false }),
   number: (): NumberSchema => new NumberSchema({ int: false }),
   enum: (values: readonly string[]): Schema<string> =>
@@ -203,4 +251,11 @@ export async function fileToBase64(
     dataBase64: Buffer.from(bytes).toString("base64"),
     mimeType: file.type,
   };
+}
+
+/** Identity stand-in: integration tests call the real handler
+ *  with a stub ctx (in-memory SQLite), same shape the real SDK
+ *  returns ({ request, response, description, handler }). */
+export function defineAction<T>(spec: T): T {
+  return spec;
 }

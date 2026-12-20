@@ -1,7 +1,7 @@
 {
   "description": "An infinite canvas workspace for organizing character assets for video generation.",
   "entry": "client/dist/index.html",
-  "name": "无限画布工作台",
+  "name": "lumi canvas",
   "platformVersion": 33,
   "runtime": "typescript",
   "slug": "wu-xian-hua-bu-gong-zuo-tai"
