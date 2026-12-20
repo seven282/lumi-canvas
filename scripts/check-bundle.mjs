@@ -82,6 +82,12 @@
 // family; specs moved from JS class strings into components.css,
 // measured JS 1,570,394B (-44KB) / CSS 95,096B (+3.1KB over),
 // total down ~41KB, so CSS budget 92KB -> 96KB; JS/total held.
+// v1.6.29: UI token unification moved colour/type/radius/shadow
+// specs from JS class strings into tokens.css (@theme scales +
+// semantic/status/category tokens in both themes, deduped via
+// :root:not(.theme-light)); measured JS 1,599,274B (-1.2KB) /
+// CSS 97,512B (+1.7KB over), total 1,696,786B held under
+// budget, so CSS budget 96KB -> 99KB; JS/total held.
 // Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
@@ -90,7 +96,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-const BUDGET = { js: 1_616_000, css: 96_000, total: 1_708_000 };
+const BUDGET = { js: 1_616_000, css: 99_000, total: 1_708_000 };
 
 if (!existsSync(assetsDir)) {
   console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");

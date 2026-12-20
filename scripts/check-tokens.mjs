@@ -1,17 +1,16 @@
-// Design-token coverage gate (v1.2.0): raw hex colours in CSS may
-// only live in styles/tokens.css (the token definitions). Other
-// stylesheets reference var(--…). The small allowlist below is
-// shadow/overlay literals that predate the gate; it only shrinks.
-// (TSX colour-picker swatches are data, not styling, and exempt.)
+// Design-token coverage gate (v1.2.0, completed v1.6.29): raw
+// colour / type / radius values may only live in
+// styles/tokens.css (CSS tokens) and lib/tokens.ts (JS mirror:
+// card palette, swatch chrome, stored-content defaults).
+// Components reference var(--…) / token utilities
+// (text-caption, rounded-card, shadow-md); stylesheets other
+// than tokens.css reference var(--…) for colour, font-size,
+// border-radius and shadow. No allowlist left.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const stylesDir = join(root, "client/src/styles");
-const ALLOWLIST = {
-  "components.css": 5,
-  "chrome.css": 2,
-};
 
 let tokenCount = 0;
 const problems = [];
@@ -22,11 +21,45 @@ for (const name of readdirSync(stylesDir).filter((f) => f.endsWith(".css"))) {
     tokenCount = hexes.length;
     continue;
   }
-  const allowed = ALLOWLIST[name] ?? 0;
-  if (hexes.length > allowed) {
+  if (hexes.length > 0) {
     problems.push(
-      `${name}: ${hexes.length} 处原始色值超过上限 ${allowed}，改用 styles/tokens.css 里的 var(--…)`,
+      `${name}: ${hexes.length} 处原始色值，改用 styles/tokens.css 里的 var(--…)`,
     );
+  }
+  // Literal type/radius/shadow sizes belong to the token scale.
+  for (const m of text.matchAll(/\b(font-size|border-radius):\s*([0-9.]+px)/g)) {
+    problems.push(`${name}: ${m[1]}: ${m[2]} 是字面值，改用 var(--text-…) / var(--radius-…)`);
+  }
+  for (const m of text.matchAll(/\bbox-shadow:\s*([^;]*\brgba?\([^;]*);/g)) {
+    problems.push(`${name}: box-shadow 含原始色 ${m[1].trim()}，改用 var(--shadow-…)`);
+  }
+}
+
+// Component layer (v1.6.29): no raw hex, no Tailwind palette
+// colours, no arbitrary font sizes, no rounded-2xl/3xl (the
+// radius scale tops out at xl; cards are rounded-card).
+function walk(dir) {
+  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
+    const rel = `${dir}/${e.name}`;
+    return e.isDirectory() ? walk(rel) : [rel];
+  });
+}
+const BANNED_COMPONENT = [
+  [/#[0-9a-fA-F]{6}\b/g, "原始色值，改用 var(--…) 令牌或 lib/tokens.ts 的 CONTENT_* 常量"],
+  [
+    /\b(?:bg|text|border|ring|fill|stroke|from|to|via)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d+)?(?:\/\d+)?\b/g,
+    "Tailwind 调色板色，改用语义令牌（--danger/--success/--on-solid/--overlay…）",
+  ],
+  [/\btext-\[\d+(?:\.\d+)?px\]/g, "任意字号，改用字号阶梯（text-caption/label/body/title…）"],
+  [/\brounded-(?:2xl|3xl)\b/g, "圆角阶梯外尺寸，卡片用 rounded-card，弹窗 rounded-xl"],
+];
+for (const file of walk("client/src/components").filter((f) => f.endsWith(".tsx"))) {
+  const text = readFileSync(join(root, file), "utf8");
+  for (const [pattern, hint] of BANNED_COMPONENT) {
+    const hits = text.match(pattern) ?? [];
+    if (hits.length > 0) {
+      problems.push(`${file}: ${hits.length} 处${hint}（如 ${hits[0]}）`);
+    }
   }
 }
 
@@ -35,7 +68,7 @@ if (problems.length > 0) {
   for (const p of problems) console.error("  " + p);
   process.exit(1);
 }
-console.log(`令牌覆盖通过：tokens.css 定义 ${tokenCount} 个色值，其余样式表无新增原始色值`);
+console.log(`令牌覆盖通过：tokens.css 定义 ${tokenCount} 个色值，样式与组件层无原始色/任意字号`);
 
 // Style layering gate (v1.2.7 样式分层检查): the cascade order in
 // index.css is tokens -> base -> motion -> components -> chrome;
