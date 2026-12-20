@@ -78,6 +78,10 @@
 // v1.6.21: ScrollRow unification + duration parser; JS
 // measured 1,614,658B, over by 658B, so JS budget 1.614MB ->
 // 1.616MB and total 1.706MB -> 1.708MB; CSS held.
+// v1.6.25: last 259 native buttons moved to the ui button
+// family; specs moved from JS class strings into components.css,
+// measured JS 1,570,394B (-44KB) / CSS 95,096B (+3.1KB over),
+// total down ~41KB, so CSS budget 92KB -> 96KB; JS/total held.
 // Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
@@ -86,7 +90,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-const BUDGET = { js: 1_616_000, css: 92_000, total: 1_708_000 };
+const BUDGET = { js: 1_616_000, css: 96_000, total: 1_708_000 };
 
 if (!existsSync(assetsDir)) {
   console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");

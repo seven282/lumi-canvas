@@ -26,7 +26,8 @@ describe("ScrollRow 统一横滑组件", () => {
     // Wrapper is a flex row; arrows self-centre beside the
     // scroll area instead of overlaying it.
     expect(src).toContain("flex min-w-0 items-center gap-1");
-    expect(src).toContain("shrink-0 self-center");
+    expect(src).toContain("min-h-0 self-center");
+    expect(src).toContain("<IconButton");
     expect(src).not.toContain("top-1/2");
     expect(src).not.toContain("-translate-y-1/2");
     // Ends keep their slot (invisible + disabled) so paging

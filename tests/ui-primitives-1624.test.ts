@@ -70,9 +70,9 @@ describe("ui primitives batch 3 (Button surface variant + sm size)", () => {
     expect(countInApp(/size="sm"/g)).toBeGreaterThanOrEqual(119);
   });
 
-  test("lint ratchet button cap drops 428 -> 259", () => {
+  test("lint ratchet button cap drops 428 -> 0 (batch 4)", () => {
     const lint = read("scripts/lint.mjs");
-    expect(lint).toContain('["button", 259]');
-    expect(countInApp(/<button\b/g)).toBeLessThanOrEqual(259);
+    expect(lint).toContain('["button", 0]');
+    expect(countInApp(/<button\b/g)).toBe(0);
   });
 });

@@ -419,12 +419,19 @@ for (const [needle, detail] of [
 // (v1.6.23: Input/Textarea variants + Slider + FileInput, the
 // per-file inputCls strings and their prop chain deleted).
 // Batch 3 (v1.6.24) moved the 169 static-class pill buttons
-// to Button (primary/ghost/surface/danger x sm/md); the rest
-// are icon-square / row / template-class buttons for later
-// batches. main.tsx error-boundary buttons are
-// out of scope: they must render when the app itself has crashed.
+// to Button (primary/ghost/surface/danger x sm/md). Batch 4
+// (v1.6.25) moved the remaining 259 icon-square / row /
+// template-class buttons to the completed button family
+// (IconButton variants+sizes, ToggleChip, RowButton,
+// SwatchButton, TileButton, TextButton, Pressable for one-off
+// canvas geometry) and deleted the chipBtn/segBtn/iconBtn/
+// tabBtn/chipCls class strings and their prop chains. Every
+// native control outside components/ui is now zero; the
+// ratchet stays as a zero-tolerance guard. main.tsx
+// error-boundary buttons are out of scope: they must render
+// when the app itself has crashed.
 const NATIVE_CAPS = [
-  ["button", 259], // v1.6.24 batch 3: 169 pill -> Button
+  ["button", 0], // v1.6.25 batch 4: all 259 -> button family
   ["input", 0], // v1.6.23 batch 2: all -> Input/Slider/FileInput
   ["textarea", 0], // v1.6.23 batch 2: all -> Textarea
   ["select", 0], // v1.6.22: all 18 -> Select

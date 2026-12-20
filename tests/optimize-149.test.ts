@@ -25,7 +25,7 @@ describe("对话框：提示词在输入框上面", () => {
   });
   test("输入框圆角走令牌，发送按钮 40px", () => {
     expect(src).toContain("r-xl");
-    expect(src).toContain("h-10 min-h-0 w-10");
+    expect(src).toContain("size={40}");
     expect(src).not.toContain("rounded-[28px]");
   });
   test("模板 chips 一行横滑不换行，高度统一", () => {
@@ -37,7 +37,8 @@ describe("对话框：提示词在输入框上面", () => {
       "no-scrollbar scroll-fade-x flex min-w-0 flex-1 overflow-x-auto",
     );
     expect(lib).not.toContain("flex flex-wrap items-center gap-1.5");
-    expect(lib).toContain("flex h-8 min-h-0 shrink-0");
+    expect(lib).toContain('<ToggleChip');
+    expect(lib).toContain('size="sm" className="shrink-0 min-h-0"');
     expect(lib).not.toContain("星标收藏和最近使用存在本机");
   });
 });

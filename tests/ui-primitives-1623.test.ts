@@ -72,11 +72,11 @@ describe("ui primitives batch 2 (Input variants / Slider / FileInput)", () => {
     expect(countInApp(/inputCls/g)).toBe(0);
   });
 
-  test("lint ratchet caps input/textarea at zero, button remains", () => {
+  test("lint ratchet caps input/textarea/button at zero", () => {
     const lint = read("scripts/lint.mjs");
     expect(lint).toContain('["input", 0]');
     expect(lint).toContain('["textarea", 0]');
-    expect(lint).toContain('["button", 259]');
-    expect(countInApp(/<button\b/g)).toBeLessThanOrEqual(259);
+    expect(lint).toContain('["button", 0]');
+    expect(countInApp(/<button\b/g)).toBe(0);
   });
 });

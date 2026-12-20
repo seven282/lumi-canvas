@@ -88,8 +88,8 @@ describe("统一开关/勾选组件", () => {
   });
 
   test("分段选择触控高升到 36px", () => {
-    expect(read("client/src/components/ui/Controls.tsx")).toContain(
-      "min-h-9 rounded-full px-2 py-2",
-    );
+    const controls = read("client/src/components/ui/Controls.tsx");
+    expect(controls).toContain("<ToggleChip");
+    expect(controls).toContain("min-h-9 min-w-0 flex-1 truncate");
   });
 });

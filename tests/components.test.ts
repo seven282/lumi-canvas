@@ -18,6 +18,8 @@ function walk(dir: string): string[] {
 
 const UI_COMPONENTS = [
   "Button", "IconButton", "DarkBarButton", "DarkBarDivider",
+  "ToggleChip", "RowButton", "SwatchButton", "TileButton",
+  "TextButton", "Pressable",
   "MenuItem", "MenuGroup", "MenuDivider", "ContextMenuItem",
   "DialogShell", "Input", "Textarea", "Select", "ColorInput",
   "Spinner", "EmptyState",
