@@ -5,7 +5,7 @@ import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, defaultEdgeLabel, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange } from "../core";
-import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, pruneRetention } from "../shared";
+import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoard, touchBoardStatement, touchBoardsStatement, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, pruneRetention } from "../shared";
 import { idSchema, optionalIdSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 export const nodeActions = {
@@ -137,23 +137,30 @@ export const nodeActions = {
       const expectedMs = expectedUpdatedAt
         ? Date.parse(expectedUpdatedAt)
         : NaN;
-      const updated = await ctx
-        .db<typeof schema>()
-        .update(schema.nodes)
-        .set({
-          ...rest,
-          ...(data ? { data: JSON.stringify(data) } : {}),
-          updatedAt: now,
-        })
-        .where(
-          Number.isFinite(expectedMs)
-            ? and(
-                eq(schema.nodes.id, id),
-                eq(schema.nodes.updatedAt, new Date(expectedMs)),
-              )
-            : eq(schema.nodes.id, id),
-        )
-        .returning({ id: schema.nodes.id });
+      // Node write + board rev bump in ONE batch (review 132):
+      // the rev bump used to be missing here, so a stale device's
+      // undo base rev still matched after this edit. A zero-row
+      // CAS still bumps rev — conservative: it only invalidates
+      // stale undo bases, never overwrites anything.
+      const db = ctx.db<typeof schema>();
+      const [updated] = await db.batch([
+        db.update(schema.nodes)
+          .set({
+            ...rest,
+            ...(data ? { data: JSON.stringify(data) } : {}),
+            updatedAt: now,
+          })
+          .where(
+            Number.isFinite(expectedMs)
+              ? and(
+                  eq(schema.nodes.id, id),
+                  eq(schema.nodes.updatedAt, new Date(expectedMs)),
+                )
+              : eq(schema.nodes.id, id),
+          )
+          .returning({ id: schema.nodes.id }),
+        touchBoardStatement(ctx, beforeRow.boardId),
+      ]);
       if (updated.length === 0) {
         await recordOps(
           ctx,
@@ -217,6 +224,7 @@ export const nodeActions = {
         })
         .returning();
       if (!row) throw new Error("复制失败，请再试一次。");
+      await touchBoard(ctx, src.boardId);
       await logActivity(
         ctx,
         src.boardId,
@@ -240,16 +248,21 @@ export const nodeActions = {
           .delete(schema.edges)
           .where(or(eq(schema.edges.fromId, args.id), eq(schema.edges.toId, args.id))),
         db.delete(schema.nodes).where(eq(schema.nodes.id, args.id)),
+        ...(trashed.boardId != null
+          ? [touchBoardStatement(ctx, trashed.boardId)]
+          : []),
       ];
       const [firstStmt, ...restStmts] = statements;
       if (firstStmt) await db.batch([firstStmt, ...restStmts]);
-      if (trashed.count > 0) await pruneRetention(ctx, "trashItems");
-      await logActivity(
-        ctx,
-        trashed.boardId,
-        "删除卡片",
-        `「${trashed.title}」已移入回收站`,
-      );
+      if (trashed.count > 0) {
+        await pruneRetention(ctx, "trashItems");
+        await logActivity(
+          ctx,
+          trashed.boardId,
+          "删除卡片",
+          `「${trashed.title}」已移入回收站`,
+        );
+      }
       ctx.invalidateQueries();
       return { ok: true, deleted: trashed.count > 0 };
     },
@@ -295,6 +308,7 @@ export const nodeActions = {
         })
         .returning();
       if (!row) throw new Error("连线失败，请再试一次。");
+      await touchBoard(ctx, args.boardId);
       await logActivity(ctx, args.boardId, "连线", `「${from.title || "未命名"}」→「${to.title || "未命名"}」（${label}）`);
       ctx.invalidateQueries();
       return { id: row.id };
@@ -307,10 +321,19 @@ export const nodeActions = {
     async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const [edge] = await db.select().from(schema.edges).where(eq(schema.edges.id, args.id)).limit(1);
-      await db.delete(schema.edges).where(eq(schema.edges.id, args.id));
-      if (edge) await logActivity(ctx, edge.boardId, "删除连线", edge.label || "引用关系");
+      // Honest delete (review 138): returning() proves the row
+      // actually went; a concurrent delete reports false, writes
+      // no log and does not bump rev.
+      const gone = await db.delete(schema.edges)
+        .where(eq(schema.edges.id, args.id))
+        .returning({ id: schema.edges.id });
+      const deleted = gone.length > 0;
+      if (deleted && edge) {
+        await touchBoard(ctx, edge.boardId);
+        await logActivity(ctx, edge.boardId, "删除连线", edge.label || "引用关系");
+      }
       ctx.invalidateQueries();
-      return { ok: true, deleted: !!edge };
+      return { ok: true, deleted };
     },
   }),
   updateEdgeLabel: defineAction({
@@ -324,8 +347,14 @@ export const nodeActions = {
       const db = ctx.db<typeof schema>();
       const [edge] = await db.select().from(schema.edges).where(eq(schema.edges.id, args.id)).limit(1);
       if (!edge) throw new Error("这条连线不存在了，可能已被删除。");
-      await db.update(schema.edges).set({ label: args.label }).where(eq(schema.edges.id, args.id));
-      if (edge) await logActivity(ctx, edge.boardId, "连线标签", `改为「${args.label || "（空）"}」`);
+      const updated = await db.update(schema.edges).set({ label: args.label })
+        .where(eq(schema.edges.id, args.id))
+        .returning({ id: schema.edges.id });
+      if (updated.length === 0) {
+        throw new Error("这条连线不存在了，可能已被删除。");
+      }
+      await touchBoard(ctx, edge.boardId);
+      await logActivity(ctx, edge.boardId, "连线标签", `改为「${args.label || "（空）"}」`);
       ctx.invalidateQueries();
       return { ok: true };
     },
@@ -363,6 +392,19 @@ export const nodeActions = {
         if (u.expectedUpdatedAt && !Number.isFinite(Date.parse(u.expectedUpdatedAt))) {
           throw new Error("版本时间戳不合法，请刷新画布再保存。");
         }
+      }
+      // Pre-read every target (review 132/135): board ids for the
+      // rev bump, and existence so a no-version-stamp update of a
+      // deleted card is refused up front instead of false-ok.
+      const targetRows = await db
+        .select({ id: schema.nodes.id, boardId: schema.nodes.boardId })
+        .from(schema.nodes)
+        .where(inArray(schema.nodes.id, updates.map((u) => u.id)));
+      if (targetRows.length !== updates.length) {
+        await recordOps(ctx, "conflict", "", "batchUpdateNodes",
+          targetRows[0]?.boardId ?? null,
+          "批量保存里有卡片不存在（可能已在其他设备删除），整批未保存");
+        throw new Error("有卡片不存在了，可能已在其他设备删除。刷新画布看最新版再操作。");
       }
       const guarded = updates.filter((u) => u.expectedUpdatedAt);
       if (guarded.length > 0) {
@@ -402,21 +444,26 @@ export const nodeActions = {
       // collides with the board's own PK, aborting the whole
       // batch before any update lands, so a conflict can never
       // commit the rest of the batch and then report failure.
-      const guard = guarded.length > 0
-        ? db.insert(schema.boards).select(
-            db.select({
-                id: schema.boards.id, name: schema.boards.name,
-                rev: schema.boards.rev, createdAt: schema.boards.createdAt,
-                updatedAt: schema.boards.updatedAt,
-              })
-              .from(schema.boards)
-              .where(sql`(SELECT COUNT(*) FROM nodes WHERE ${sql.join(
+      // Guard covers EVERY row (review 135): existence for
+      // no-stamp rows, version match for guarded rows — a card
+      // deleted between pre-read and batch aborts everything.
+      const guard = db.insert(schema.boards).select(
+        db.select({
+            id: schema.boards.id, name: schema.boards.name,
+            rev: schema.boards.rev, createdAt: schema.boards.createdAt,
+            updatedAt: schema.boards.updatedAt,
+          })
+          .from(schema.boards)
+          .where(sql`(SELECT COUNT(*) FROM nodes WHERE id IN (${sql.join(
+            updates.map((u) => sql`${u.id}`), sql`, `,
+          )})) < ${updates.length}${guarded.length > 0
+            ? sql` OR (SELECT COUNT(*) FROM nodes WHERE ${sql.join(
                 guarded.map((u) => sql`(id = ${u.id} AND updated_at = ${Date.parse(u.expectedUpdatedAt ?? "")})`),
                 sql` OR `,
-              )}) < ${guarded.length}`)
-              .limit(1),
-          )
-        : null;
+              )}) < ${guarded.length}`
+            : sql``}`)
+          .limit(1),
+      );
       const statements = updates.map((u) =>
         db.update(schema.nodes).set({
             ...(u.x != null ? { x: u.x } : {}),
@@ -434,27 +481,29 @@ export const nodeActions = {
             : eq(schema.nodes.id, u.id))
           .returning({ id: schema.nodes.id }),
       );
-      const allStatements = guard ? [guard, ...statements] : statements;
+      const touch = touchBoardsStatement(ctx, targetRows.map((r) => r.boardId));
+      const allStatements = [guard, ...statements, touch];
       const [first, ...rest] = allStatements;
       let results: unknown;
       try {
         results = first ? await db.batch([first, ...rest]) : [];
-      } catch (err) {
-        if (guard) {
-          await recordOps(ctx, "conflict", "", "batchUpdateNodes", null,
-            "批量保存瞬间有卡片被其他设备修改，整批已回滚");
-          throw new Error("有卡片刚在其他设备修改，为避免覆盖，批量保存已暂停（整批未保存）。请刷新画布看最新版再操作。");
-        }
-        throw err;
+      } catch {
+        await recordOps(ctx, "conflict", "", "batchUpdateNodes", null,
+          "批量保存瞬间有卡片被其他设备修改，整批已回滚");
+        throw new Error("有卡片刚在其他设备修改，为避免覆盖，批量保存已暂停（整批未保存）。请刷新画布看最新版再操作。");
       }
-      if (guard && Array.isArray(results)) results = results.slice(1);
+      if (Array.isArray(results)) {
+        results = results.slice(1, -1);
+      }
       // CAS must be verified per row: a guarded update matching
       // 0 rows lost a race between pre-check and batch — report
       // the conflict instead of logging a false success (fix 1).
       if (Array.isArray(results)) {
         for (const [i, u] of updates.entries()) {
           const hit = results[i];
-          if (u.expectedUpdatedAt && Array.isArray(hit) && hit.length === 0) {
+          // ANY zero-row hit is a lost race (review 135), with
+          // or without a version stamp.
+          if (Array.isArray(hit) && hit.length === 0) {
             const [row] = await db.select({ boardId: schema.nodes.boardId, title: schema.nodes.title })
               .from(schema.nodes).where(eq(schema.nodes.id, u.id)).limit(1);
             await recordOps(ctx, "conflict", "", "batchUpdateNodes", row?.boardId ?? null,
@@ -465,9 +514,7 @@ export const nodeActions = {
       }
       const contentEdits = updates.filter((u) => u.title != null || u.data != null || u.color != null);
       if (contentEdits.length > 0) {
-        const [anyRow] = await db.select({ boardId: schema.nodes.boardId })
-          .from(schema.nodes).where(eq(schema.nodes.id, contentEdits[0]?.id ?? 0)).limit(1);
-        await logActivity(ctx, anyRow?.boardId ?? null, "批量编辑",
+        await logActivity(ctx, targetRows[0]?.boardId ?? null, "批量编辑",
           `${contentEdits.length} 张卡${contentEdits.some((u) => u.title != null) ? "改名" : ""}${contentEdits.some((u) => u.data != null) ? "更新字段/标签" : ""}`);
       }
       ctx.invalidateQueries();
@@ -511,6 +558,7 @@ export const nodeActions = {
       if (rows.length > 0) {
         statements.push(db.delete(schema.nodes)
           .where(inArray(schema.nodes.id, rows.map((r) => r.id))));
+        statements.push(touchBoardsStatement(ctx, [...byBoard.keys()]));
       }
       const [first, ...rest] = statements;
       if (first) await db.batch([first, ...rest]);

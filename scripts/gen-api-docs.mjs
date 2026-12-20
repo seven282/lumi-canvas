@@ -41,7 +41,7 @@ for (const [domain, title] of DOMAINS) {
   const src = readFileSync(join(root, `server/src/actions/${domain}.ts`), "utf8");
   const rows = [];
   const re =
-    /^\s{2}(\w+): defineAction\(\{\s*\n\s*description:\s*(?:"([^"]*)"|\n\s*"([^"]*)")/gm;
+    /^\s{2}(\w+): defineAction\(\{\s*\n(?:\s*privileged:[^\n]*\n)?\s*description:\s*(?:"([^"]*)"|\n\s*"([^"]*)")/gm;
   for (const m of src.matchAll(re)) {
     rows.push(`| \`${m[1]}\` | ${m[2] ?? m[3]} |`);
     total += 1;

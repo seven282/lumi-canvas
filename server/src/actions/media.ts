@@ -1,9 +1,24 @@
 // Component engineering (v1.0.0): media actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { audioFamilyOf, clampData, decodeBase64Strict, IMAGE_MIMES, parseData, sniffAudioMime, sniffImageMime } from "../core";
-import { getNodeRow, okResponse, KIND_LABELS, logActivity, enforceRateLimit, deleteBlobIfUnreferenced, discardBlob, casUpdateNode } from "../shared";
+import { audioFamilyOf, clampData, decodeBase64Strict, IMAGE_MIMES, parseDataStrict, sanitizeLottie, sniffAudioMime, sniffImageMime } from "../core";
+import { getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, touchBoard, enforceRateLimit, deleteBlobIfUnreferenced, discardBlob, casUpdateNode } from "../shared";
 import { idSchema } from "../validation";
+
+/** Write-back guard (review 143): corrupt stored data must not
+ *  be silently replaced by {} on upload — refuse and log ops. */
+async function strictNodeData(
+  ctx: Parameters<typeof recordOps>[0],
+  node: { id: number; boardId: number; title: string; data: string },
+): Promise<Record<string, string>> {
+  const data = parseDataStrict(node.data);
+  if (data == null) {
+    await recordOps(ctx, "error", "", "upload", node.boardId,
+      `卡 ${node.id}「${node.title || "未命名"}」的存量 data 已损坏，上传写回被拒绝以免清卡`);
+    throw new Error("这张卡的存量数据已损坏，为避免把字段清掉已暂停上传。请先导出备份或联系支持处理这张卡。");
+  }
+  return data;
+}
 
 export const mediaActions = {
   uploadImage: defineAction({
@@ -78,6 +93,7 @@ export const mediaActions = {
       // may still point at the same picture (v1.5.3).
       if (oldImageKey !== key) await deleteBlobIfUnreferenced(ctx, oldImageKey);
       if (oldThumbKey !== thumbKey) await deleteBlobIfUnreferenced(ctx, oldThumbKey);
+      await touchBoard(ctx, node.boardId);
       await logActivity(
         ctx,
         node.boardId,
@@ -127,7 +143,7 @@ export const mediaActions = {
       await ctx.blobs.put(key, bytes, { contentType: sniffed });
       // Merge only the audio keys; CAS on updatedAt proves the
       // rest of data is still what we read (item 42).
-      const data = clampData({ ...parseData(node.data), fileName: args.fileName, durationSec: args.durationSec, waveform: args.waveform });
+      const data = clampData({ ...(await strictNodeData(ctx, node)), fileName: args.fileName, durationSec: args.durationSec, waveform: args.waveform });
       const oldKey = node.imageBlobKey;
       const oldThumbKey = node.thumbBlobKey;
       try {
@@ -138,6 +154,7 @@ export const mediaActions = {
       }
       if (oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
       await deleteBlobIfUnreferenced(ctx, oldThumbKey);
+      await touchBoard(ctx, node.boardId);
       await logActivity(ctx, node.boardId, "上传音频", `给「${node.title || "音频"}」换了音频`);
       ctx.invalidateQueries();
       return { audioUrl: await ctx.blobs.getUrl(key) };
@@ -184,12 +201,17 @@ export const mediaActions = {
       ) {
         throw new Error("这不是 Lottie 动画文件（缺帧率/图层），请选 AE Bodymovin 或 LottieFiles 导出的 .json。");
       }
+      // Strip expressions/external assets BEFORE storing
+      // (review 133): lottie-web evaluates `x` expressions in
+      // the page context — stored XSS for board viewers.
+      const clean = sanitizeLottie(parsed);
+      const cleanBytes = new TextEncoder().encode(JSON.stringify(clean.data));
       const key = `nodes/${args.nodeId}/lottie-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`;
-      await ctx.blobs.put(key, bytes, { contentType: "application/json" });
+      await ctx.blobs.put(key, cleanBytes, { contentType: "application/json" });
       const oldKey = node.imageBlobKey;
       const oldThumbKey = node.thumbBlobKey;
       const data = clampData({
-        ...parseData(node.data),
+        ...(await strictNodeData(ctx, node)),
         fileName: args.fileName,
         lottieFr: String(fr),
         lottieDuration: ((op - ip) / fr).toFixed(2),
@@ -205,7 +227,9 @@ export const mediaActions = {
       }
       if (oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
       await deleteBlobIfUnreferenced(ctx, oldThumbKey);
-      await logActivity(ctx, node.boardId, "上传 Lottie", `给「${node.title || "Lottie 动画"}」换了动画`);
+      await touchBoard(ctx, node.boardId);
+      await logActivity(ctx, node.boardId, "上传 Lottie",
+        `给「${node.title || "Lottie 动画"}」换了动画${clean.expressions + clean.externalAssets > 0 ? `（已剥离 ${clean.expressions} 条表达式、${clean.externalAssets} 个外部资源引用）` : ""}`);
       ctx.invalidateQueries();
       return { lottieUrl: await ctx.blobs.getUrl(key) };
     },
@@ -219,6 +243,7 @@ export const mediaActions = {
       await casUpdateNode(ctx, node, { imageBlobKey: null, thumbBlobKey: null });
       await deleteBlobIfUnreferenced(ctx, node.imageBlobKey);
       await deleteBlobIfUnreferenced(ctx, node.thumbBlobKey);
+      await touchBoard(ctx, node.boardId);
       await logActivity(ctx, node.boardId, "移除图片", `「${node.title || "未命名"}」`);
       ctx.invalidateQueries();
       return { ok: true };

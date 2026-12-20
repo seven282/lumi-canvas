@@ -54,6 +54,19 @@ export const CONTENT_PAPER = "#ffffff";
 export const CONTENT_BLACK = "#000000";
 export const CONTENT_MIST = "#f4f4f6";
 export const CONTENT_SHAPE_FILL = "#2f8fc4";
+/** Text-card colour swatches (stored into card data on pick). */
+export const CONTENT_SWATCHES = [
+  CONTENT_PAPER, CONTENT_INK, CONTENT_BRAND, "#f59e0b", "#ef4444",
+  "#ec4899", "#8a6fd6", CONTENT_SHAPE_FILL, "#1a9e8f", "#6d9c2e",
+];
+/** iOS system blue pair for UI-design critique fixes. */
+export const CONTENT_IOS_BLUE = "#007aff";
+export const CONTENT_IOS_BLUE_DARK = "#0a84ff";
+/** Canvas appearance preset backgrounds (lib/canvas-appearance). */
+export const CONTENT_CANVAS_BG: Record<string, string> = {
+  ink: "#17181c", slate: "#2b3038", paper: "#f4f1ea",
+  mist: "#dfe8f2", sage: "#e2ead9",
+};
 
 /** Icon size scale (Lucide is the only icon set). Revised to
  *  the measured mainstream (review item 31): size={15} x196,

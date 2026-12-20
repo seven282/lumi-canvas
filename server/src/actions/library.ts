@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, count, desc, eq, inArray, like, notInArray, or, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { clampCardH, clampCardW, clampCoord, clampData, clampDataJson, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
-import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, pruneRetention } from "../shared";
+import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity } from "../shared";
 import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, boardNameSchema, optionalBoardNameSchema } from "../validation";
 import { PROJECT_TEMPLATE_KEYS, projectTemplateSeeds } from "../project-templates";
@@ -58,9 +58,12 @@ export const libraryActions = {
   saveTemplate: defineAction({
     description: "把一张卡存为模板，之后在任何项目里一键复用（含图片引用）。",
     request: z.object({ nodeId: idSchema, name: optionalBoardNameSchema }),
-    response: z.object({ id: z.number() }),
+    response: z.object({ id: z.number(), pruned: z.number() }),
     async handler(ctx, args) {
       const node = await getNodeRow(ctx, args.nodeId);
+      // At cap: refuse, never silently delete the oldest
+      // template (review 139).
+      await assertTemplateCapacity(ctx);
       const [row] = await ctx
         .db<typeof schema>()
         .insert(schema.cardTemplates)
@@ -74,10 +77,9 @@ export const libraryActions = {
         })
         .returning();
       if (!row) throw new Error("存为模板失败，请再试一次。");
-      await pruneRetention(ctx, "cardTemplates");
       await logActivity(ctx, node.boardId, "存为模板", `「${row.name}」`);
       ctx.invalidateQueries();
-      return { id: row.id };
+      return { id: row.id, pruned: 0 };
     },
   }),
   applyTemplate: defineAction({
@@ -131,10 +133,13 @@ export const libraryActions = {
     async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const [tpl] = await db.select().from(schema.cardTemplates).where(eq(schema.cardTemplates.id, args.id)).limit(1);
-      await db.delete(schema.cardTemplates).where(eq(schema.cardTemplates.id, args.id));
-      await logActivity(ctx, null, "删除模板", `「${tpl?.name || "模板"}」`);
+      const gone = await db.delete(schema.cardTemplates)
+        .where(eq(schema.cardTemplates.id, args.id))
+        .returning({ id: schema.cardTemplates.id });
+      const deleted = gone.length > 0;
+      if (deleted) await logActivity(ctx, null, "删除模板", `「${tpl?.name || "模板"}」`);
       ctx.invalidateQueries();
-      return { ok: true, deleted: !!tpl };
+      return { ok: true, deleted };
     },
   }),
   createBoardFromTemplate: defineAction({
@@ -217,8 +222,6 @@ export const libraryActions = {
     }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
-      const boardRows = await db.select({ id: schema.boards.id, name: schema.boards.name }).from(schema.boards);
-      const boardName = new Map(boardRows.map((b) => [b.id, b.name]));
       // Kind filter in SQL before LIMIT: excluded kinds used to eat
       // the 600-row window and push real assets out of reach.
       const kindFilter = args.kind
@@ -266,6 +269,13 @@ export const libraryActions = {
         .limit(args.limit ?? 120).offset(args.offset ?? 0);
       const [totalRow] = await db.select({ n: count() })
         .from(schema.nodes).where(where);
+      // Board names for this page only (review 142).
+      const pageBoardIds = [...new Set(rows.map((r) => r.boardId))];
+      const boardRows = pageBoardIds.length === 0 ? [] : await db
+        .select({ id: schema.boards.id, name: schema.boards.name })
+        .from(schema.boards)
+        .where(inArray(schema.boards.id, pageBoardIds));
+      const boardName = new Map(boardRows.map((b) => [b.id, b.name]));
       const urls = await resolveBlobUrls(ctx, rows.map((r) =>
         r.kind === "audio" || r.kind === "lottie" ? null : (r.thumbBlobKey ?? r.imageBlobKey)));
       const kindCategory: Record<string, string> = {
@@ -380,11 +390,19 @@ export const libraryActions = {
             ? [{ title: aux.title, imageBlobKey: aux.imageBlobKey, thumbBlobKey: aux.thumbBlobKey }]
             : [];
         });
-        const auxCount = await placeAuxCards(ctx, {
-          boardId: args.boardId, subjectId: row.id, subjectTitle: src.title,
-          subjectData: data, x: args.x, y: args.y, subjectW: src.w,
-          zBase: row.z + 1, auxImages,
-        });
+        let auxCount = 0;
+        try {
+          auxCount = await placeAuxCards(ctx, {
+            boardId: args.boardId, subjectId: row.id, subjectTitle: src.title,
+            subjectData: data, x: args.x, y: args.y, subjectW: src.w,
+            zBase: row.z + 1, auxImages,
+          });
+        } catch (err) {
+          // No half-placed subject (review 140): roll the subject
+          // card back so a retry does not duplicate it.
+          await db.delete(schema.nodes).where(eq(schema.nodes.id, row.id));
+          throw err;
+        }
         if (auxCount > 0) row.data = (await getNodeRow(ctx, row.id)).data;
       }
       await touchBoard(ctx, args.boardId);

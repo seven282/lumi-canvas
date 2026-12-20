@@ -1,5 +1,4 @@
-// UI-design + send-to-chat AI actions (v1.4.0 split from
-// actions/ai.ts): merged into aiActions there, one registry.
+// UI-design + send-to-chat AI actions (v1.4.0 split from ai.ts).
 import { defineAction, z } from "@hatch/space-sdk";
 import { eq, inArray } from "drizzle-orm";
 import * as schema from "../schema";
@@ -7,9 +6,8 @@ import { buildUiDesign, uiDesignPrompt, uiFrameOf, uiPlanSchema, uiThemeKeyOf, u
 import { parseData } from "../core";
 import { assertBoardExists, type NodeRow, getNodeRow, KIND_LABELS, boardNameOf, logActivity, enforceRateLimit } from "../shared";
 import { idSchema, optionalIdSchema } from "../validation";
-import { byokChatReply } from "../byok-reply";
+import { byokChatReply, byokPrivileged } from "../byok-reply";
 import { isOwnerViewer } from "../viewer-guard";
-
 export const aiUiActions = {
   generateUiDesign: defineAction({
     description:
@@ -97,6 +95,7 @@ export const aiUiActions = {
     },
   }),
   sendToChat: defineAction({
+    privileged: byokPrivileged,
     description:
       "画布「与 AI 对话」输入框发送：选中的图片作为引用和用户的话一起发到主对话，Muse 在对话里收到卡片名和原图位置直接改图，改好的新图放回画布新卡；没引用图片时就是一句普通对话。",
     request: z.object({
@@ -110,9 +109,11 @@ export const aiUiActions = {
     }),
     response: z.object({ ok: z.literal(true), count: z.number(),
       titles: z.array(z.string()), reply: z.string(),
-      engine: z.string(), fellBack: z.boolean() }),
+      engine: z.string(), fellBack: z.boolean(),
+      fellBackReason: z.enum(["auth", "timeout", "http", "shape", "config-gone"]).nullable() }),
     async handler(ctx, args): Promise<{ ok: true; count: number;
-      titles: string[]; reply: string; engine: string; fellBack: boolean }> {
+      titles: string[]; reply: string; engine: string; fellBack: boolean;
+      fellBackReason: "auth" | "timeout" | "http" | "shape" | "config-gone" | null }> {
       await assertBoardExists(ctx, args.boardId);
       await enforceRateLimit(ctx, "ai", "sendToChat", args.boardId);
       const db = ctx.db<typeof schema>();
@@ -182,18 +183,21 @@ export const aiUiActions = {
       });
       // BYOK: own model answers in-canvas; failure -> main chat.
       let fellBack = false;
+      let fellBackReason: "auth" | "timeout" | "http" | "shape" | "config-gone" | null = null;
       if (args.modelId != null && picked.length === 0 && isOwnerViewer(ctx)) {
         const answered = await byokChatReply(ctx, args.modelId, [
           `你是 AI 视频生成工作台「${boardName}」里的助手，正在画布对话里回复用户。直接回答，给可执行的建议，不要空话。`,
           ...contextLines, "", args.instruction,
         ].join("\n"));
-        if (answered) {
+        if (answered.reply) {
           await logActivity(ctx, args.boardId, "自有模型对话",
             `${answered.engine}：${args.instruction.slice(0, 120)}`);
           return { ok: true, count: 0, titles, ...answered, fellBack: false };
         }
-        fellBack = true;
-      } else if (args.modelId != null) fellBack = true;
+        fellBack = true; fellBackReason = answered.fellBackReason;
+      } else if (args.modelId != null) {
+        fellBack = true; fellBackReason = picked.length > 0 ? "shape" : "auth";
+      }
       const message =
         picked.length === 0
           ? [
@@ -229,7 +233,7 @@ export const aiUiActions = {
       await logActivity(ctx, args.boardId, "发到对话",
         (picked.length > 0 ? `${picked.length} 张图：${titles.join("、")}`
           : args.instruction).slice(0, 200));
-      return { ok: true, count: picked.length, titles, reply: "", engine: "内置模型", fellBack };
+      return { ok: true, count: picked.length, titles, reply: "", engine: "内置模型", fellBack, fellBackReason };
     },
   }),
 };

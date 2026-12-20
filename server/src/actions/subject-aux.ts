@@ -2,7 +2,7 @@
 // subject-assets.ts for the file-size gate): parse helpers +
 // atomic aux landing shared by bundle apply and library insert.
 import type { Ctx } from "@hatch/space-sdk";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampData, clampTitle, parseData } from "../core";
@@ -42,20 +42,36 @@ export async function placeAuxCards(
     subjectData: Record<string, string>;
     x: number; y: number; subjectW: number; zBase: number;
     auxImages: AuxImage[];
+    /** Subject-card insert to land in the same batch (review
+     *  140, bundle apply); refIds are precomputed into it via
+     *  the update below only when the subject already exists. */
+    subjectInsert?: BatchItem<"sqlite">;
   },
 ): Promise<number> {
   const db = ctx.db<typeof schema>();
-  if (input.auxImages.length === 0) return 0;
-  await assertBoardCapacity(ctx, input.boardId, input.auxImages.length, input.auxImages.length);
+  if (input.auxImages.length === 0) {
+    if (input.subjectInsert) await db.batch([input.subjectInsert]);
+    return 0;
+  }
+  if (!input.subjectInsert) {
+    await assertBoardCapacity(ctx, input.boardId, input.auxImages.length, input.auxImages.length);
+  }
   // Atomic (item 60): pre-assign ids and land aux cards + edges
   // + refIds in ONE batch — sequential inserts left orphan aux
   // cards when a later step failed, and the refIds write neither
   // bumped updatedAt nor merged against the live row.
-  const subject = await getNodeRow(ctx, input.subjectId);
-  let nodeId = await nextNodeId(ctx);
+  const subject = input.subjectInsert
+    ? null
+    : await getNodeRow(ctx, input.subjectId);
+  // Same-batch subject insert is not in the table yet, so
+  // nextNodeId would hand its id to the first aux card.
+  let nodeId = Math.max(await nextNodeId(ctx),
+    input.subjectInsert ? input.subjectId + 1 : 0);
   let edgeId = await nextEdgeId(ctx);
   const placed: number[] = [];
-  const statements: BatchItem<"sqlite">[] = [];
+  const statements: BatchItem<"sqlite">[] = [
+    ...(input.subjectInsert ? [input.subjectInsert] : []),
+  ];
   for (const [i, aux] of input.auxImages.entries()) {
     const auxId = nodeId++;
     placed.push(auxId);
@@ -75,18 +91,29 @@ export async function placeAuxCards(
       }),
     );
   }
-  // Merge only refIds into the live data, strictly-increasing
-  // updatedAt, CAS on the version we read.
-  const liveData = parseData(subject.data);
-  statements.push(
-    db.update(schema.nodes)
-      .set({
-        data: JSON.stringify(clampData({ ...liveData, refIds: placed.join(",") })),
-        updatedAt: new Date(Math.max(Date.now(), subject.updatedAt.getTime() + 1)),
-      })
-      .where(eq(schema.nodes.id, input.subjectId)),
-  );
+  // Merge only refIds into the live data with a REAL CAS
+  // (review 140): WHERE carries the updatedAt we read, and the
+  // returning row count is verified — the old WHERE-id-only
+  // update overwrote concurrent field edits with stale data.
+  // For a same-batch subject insert, subjectData is the live
+  // data and the row was just created by us.
+  const liveData = subject ? parseData(subject.data) : input.subjectData;
+  const refUpdate = db.update(schema.nodes)
+    .set({
+      data: JSON.stringify(clampData({ ...liveData, refIds: placed.join(",") })),
+      updatedAt: new Date(Math.max(Date.now(), (subject?.updatedAt.getTime() ?? 0) + 1)),
+    })
+    .where(subject
+      ? and(eq(schema.nodes.id, input.subjectId),
+          eq(schema.nodes.updatedAt, subject.updatedAt))
+      : eq(schema.nodes.id, input.subjectId))
+    .returning({ id: schema.nodes.id });
+  statements.push(refUpdate);
   const [first, ...rest] = statements;
-  if (first) await db.batch([first, ...rest]);
+  const results = first ? await db.batch([first, ...rest]) : [];
+  const hit = Array.isArray(results) ? results[results.length - 1] : null;
+  if (Array.isArray(hit) && hit.length === 0) {
+    throw new Error("主体卡刚在其他设备修改，辅助图未挂上。刷新画布看最新版再操作。");
+  }
   return placed.length;
 }

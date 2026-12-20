@@ -1,4 +1,3 @@
-
 /* ---- Glass / scroll-fade cost on touch + smooth mode ------------
    backdrop-filter blur(16-18px) over a panning canvas re-blurs
    every frame on phone GPUs, and the scroll-fade masks keep a
@@ -10,9 +9,7 @@
    so it wins over the base/components definitions at equal
    specificity. Solid --surface replaces the translucent
    --panel (no color-mix: old WebViews drop it silently).
-   While panning, the App root
-   carries data-panning="1" and the same downgrade applies, so
-   desktop glass also stops re-blurring mid-pan. */
+   While panning (data-panning="1") the same downgrade applies. */
 /* Scrolling menus: lighter blur (item 95); coarse drops it. */
 .menu-panel {
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
@@ -27,7 +24,8 @@
     backdrop-filter: none;
   }
   .dark-bar,
-  .dark-menu {
+  .dark-menu,
+  .dialog-backdrop {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -49,7 +47,8 @@ html[data-smooth="1"] .ui-btn-glass {
   backdrop-filter: none;
 }
 html[data-smooth="1"] .dark-bar,
-html[data-smooth="1"] .dark-menu {
+html[data-smooth="1"] .dark-menu,
+html[data-smooth="1"] .dialog-backdrop {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -73,7 +72,8 @@ html[data-smooth="1"] .scroll-fade-x {
   backdrop-filter: none;
 }
 [data-panning="1"] .dark-bar,
-[data-panning="1"] .dark-menu {
+[data-panning="1"] .dark-menu,
+[data-panning="1"] .dialog-backdrop {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

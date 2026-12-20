@@ -2,7 +2,9 @@
 // useExports): build the ZIP entries — notes with music suggestion,
 // storyboard table, prompt pack, shot pictures — the hook only
 // saves the blob and reports.
-import { makeZipBlobAsync, parseDurationSeconds, type ZipPartEntry } from "./core";
+import { makeZipBlobAsync } from "./zip-async";
+import { parseDurationSeconds } from "./primitives";
+import type { ZipPartEntry } from "./zip-async";
 import { buildShotPromptPack, buildStoryboardCsv } from "./export-pack";
 import { storyboardPackManifest, suggestMusic } from "./music-suggest";
 import { shotImageNode, sortedShots } from "./node-utils";

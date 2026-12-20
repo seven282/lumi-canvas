@@ -280,21 +280,15 @@ select[aria-invalid="true"] {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--ib-size, 36px);
+  height: var(--ib-size, 36px);
   border-radius: var(--radius-full);
   color: var(--dim);
 }
 @media (hover: hover) { .ui-icon-btn:hover { background: var(--surface-2); color: var(--text); } }
-/* IconButton sizes/shapes (batch 4): desktop box in px; dense
-   sizes keep their width on coarse pointers (chrome.css). */
-.ui-icon-size-16 { width: 16px; height: 16px; min-height: 0; }
-.ui-icon-size-24 { width: 24px; height: 24px; }
-.ui-icon-size-28 { width: 28px; height: 28px; }
-.ui-icon-size-32 { width: 32px; height: 32px; }
-.ui-icon-size-36 { width: 36px; height: 36px; }
-.ui-icon-size-40 { width: 40px; height: 40px; }
-.ui-icon-size-44 { width: 44px; height: 44px; }
+/* IconButton size rides --ib-size (review 150: 7 size rules
+   deleted for CSS budget); dense sizes keep width on coarse
+   pointers via chrome.css, which overrides width/height. */
 .ui-icon-square { border-radius: var(--radius-control); }
 .ui-icon-squircle { border-radius: var(--radius-row); }
 .ui-icon-btn.ui-icon-active { background: var(--surface-2); color: var(--accent); }
@@ -589,16 +583,6 @@ select[aria-invalid="true"] {
   background: var(--accent);
 }
 
-/* Asset drawer slides in from the left edge it hangs from. */
-@keyframes drawer-in {
-  from { opacity: 0; transform: translateX(-24px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-.drawer-in { animation: drawer-in var(--dur-panel) var(--ease-enter) both; }
-@media (prefers-reduced-motion: reduce) {
-  .drawer-in { animation: none; }
-}
-
 /* ---- Round 9: Jimeng-style card top bar --------------------------
    Selected card floats a dark translucent capsule above it (icon +
    text, one row), whatever the canvas theme — like Jimeng's image
@@ -862,6 +846,7 @@ select[aria-invalid="true"] {
   outline: none;
 }
 .ui-input::placeholder { color: var(--dim); }
+@media (pointer: coarse) { .ui-input { font-size: var(--text-base); } } /* 128+169: 16px everywhere on touch, no iOS focus zoom */
 .ui-input:focus {
   border-color: var(--accent);
   background: var(--surface);

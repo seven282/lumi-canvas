@@ -3,6 +3,7 @@
 // draws the same mark into the exported canvas — preview geometry
 // and export geometry share this module so they cannot drift.
 
+import { CONTENT_PAPER } from "./tokens";
 export type WatermarkPosition =
   | "bottom-right"
   | "bottom-left"
@@ -87,7 +88,7 @@ export function drawWatermark(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.globalAlpha = s.opacity / 100;
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = CONTENT_PAPER;
   ctx.shadowColor = "rgba(0,0,0,0.55)";
   ctx.shadowBlur = Math.max(2, fontPx / 8);
   if (s.position === "tile") {

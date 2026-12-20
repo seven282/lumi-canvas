@@ -4,16 +4,18 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { eq, inArray } from "drizzle-orm";
 import * as schema from "../schema";
 import { clampData, clampTitle, parseData, referenceImageSchema } from "../core";
-import { getNodeRow, KIND_LABELS, logActivity, enforceRateLimit, nextBoardId, nextEdgeId, nextNodeId } from "../shared";
+import { getNodeRow, KIND_LABELS, logActivity, enforceRateLimit, nextBoardId, nextEdgeId, nextNodeId, recordOps } from "../shared";
 import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, optionalBoardNameSchema, instructionSchema, longTextSchema } from "../validation";
 import { aiUiActions } from "./ai-ui";
-import { callByokChat, extractJsonObject } from "../ai-byok";
+import { ByokError, byokErrorCode, callByokChat, extractJsonObject, type ByokErrorCode } from "../ai-byok";
 import { isOwnerViewer } from "../viewer-guard";
+import { byokPrivileged, byokResolveFn } from "../byok-resolve";
 import { renameDigest, renamePlan } from "../ai-rename";
 
 export const aiActions = {
   aiAssist: defineAction({
+    privileged: byokPrivileged,
     description:
       "AI 助手进画布：选中卡片改提示词、想台词、拆镜头或直接提问，结果返回草稿供用户写回卡片。",
     request: z.object({
@@ -30,6 +32,11 @@ export const aiActions = {
       /** True when the chosen BYOK model failed and the
        *  built-in model answered instead. */
       fellBack: z.boolean(),
+      /** Why the BYOK model failed (null when it answered or
+       *  the built-in model was chosen directly). */
+      fellBackReason: z
+        .enum(["auth", "timeout", "http", "shape", "config-gone"])
+        .nullable(),
       shots: z.array(
         z.object({
           title: z.string(),
@@ -119,21 +126,22 @@ export const aiActions = {
         `任务：${modeGuide[args.mode]}`,
         ...(args.instruction ? [`用户补充要求：${args.instruction}`] : []),
       ].join("\n");
+      const shotField = z.string().max(600);
       const resultSchema = z.object({
-        text: z.string(),
+        text: z.string().max(20_000),
         shots: z
           .array(
             z.object({
-              title: z.string(),
-              scene: z.string(),
-              action: z.string(),
-              camera: z.string(),
-              dialogue: z.string(),
-              duration: z.string(),
-              shotSize: z.string(),
-              angle: z.string(),
-              lighting: z.string(),
-              beats: z.string(),
+              title: shotField,
+              scene: shotField,
+              action: shotField,
+              camera: shotField,
+              dialogue: shotField,
+              duration: shotField,
+              shotSize: shotField,
+              angle: shotField,
+              lighting: shotField,
+              beats: shotField,
             }),
           )
           .max(8),
@@ -144,30 +152,41 @@ export const aiActions = {
       let result: z.infer<typeof resultSchema> | null = null;
       let engine = "内置模型";
       let fellBack = false;
+      let fellBackReason: ByokErrorCode | null = null;
       if (args.modelId != null && isOwnerViewer(ctx)) {
         const [config] = await db
           .select()
           .from(schema.aiModels)
           .where(eq(schema.aiModels.id, args.modelId));
         if (config) {
+          const started = Date.now();
           try {
             const raw = await callByokChat(
               config,
               `${prompt}\n\n只输出一个 JSON 对象，不要解释、不要代码块：{"text":"…","shots":[{"title":"","scene":"","action":"","camera":"","dialogue":"","duration":"","shotSize":"","angle":"","lighting":"","beats":""}]}（shots 按任务要求填或空数组）`,
-              { timeoutMs: 120_000 },
+              { timeoutMs: 120_000, resolveFn: byokResolveFn(ctx) },
             );
             const parsed = resultSchema.safeParse(extractJsonObject(raw));
-            if (!parsed.success) throw new Error("模型返回格式不对");
+            if (!parsed.success)
+              throw new ByokError("shape", "模型返回格式不对");
             result = parsed.data;
             engine = config.name || config.model;
-          } catch {
+          } catch (e) {
             fellBack = true;
+            fellBackReason = byokErrorCode(e);
+            await recordOps(
+              ctx, "error", "ai", "aiAssist", node.boardId,
+              `byok-fallback reason=${fellBackReason} status=${e instanceof ByokError ? e.status : 0}`,
+              Date.now() - started,
+            );
           }
         } else {
           fellBack = true;
+          fellBackReason = "config-gone";
         }
       } else if (args.modelId != null) {
         fellBack = true;
+        fellBackReason = "auth";
       }
       if (!result) {
         result = await ctx.inference.complete(prompt, {
@@ -188,7 +207,7 @@ export const aiActions = {
         modeLabel[args.mode],
         `「${node.title || "未命名"}」${args.instruction ? `：${args.instruction.slice(0, 60)}` : ""}`,
       );
-      return { ...result, engine, fellBack };
+      return { ...result, engine, fellBack, fellBackReason };
     },
   }),
   createProjectFromStory: defineAction({

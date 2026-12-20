@@ -2,16 +2,17 @@
 // ui-critique.ts): re-exported by ui-critique.ts, which keeps
 // critiqueDesign / spacing / contrast. UiFinding is type-only
 // here, so there is no runtime import cycle.
+import { CONTENT_BLACK, CONTENT_INK, CONTENT_IOS_BLUE, CONTENT_IOS_BLUE_DARK, CONTENT_PAPER } from "./tokens";
 import {
-HEX,
-IOS_LAYOUT,
-IOS_TYPE_SCALE,
-TOKEN_KEYS,
-resolveColor,
-safeHex,
-type ThemeColorKey,
-type UiDesign,
-type UiElement,
+  HEX,
+  IOS_LAYOUT,
+  IOS_TYPE_SCALE,
+  TOKEN_KEYS,
+  resolveColor,
+  safeHex,
+  type ThemeColorKey,
+  type UiDesign,
+  type UiElement,
 } from "./ui-design";
 import { fontHierarchyIssues } from "./ui-font";
 import type { UiFinding } from "./ui-critique";
@@ -61,8 +62,8 @@ function luminance(hex: string): number {
   return 0.2126 * (c[0] ?? 0) + 0.7152 * (c[1] ?? 0) + 0.0722 * (c[2] ?? 0);
 }
 export function uiContrast(a: string, b: string): number {
-  const la = luminance(safeHex(a, "#000000"));
-  const lb = luminance(safeHex(b, "#ffffff"));
+  const la = luminance(safeHex(a, CONTENT_BLACK));
+  const lb = luminance(safeHex(b, CONTENT_PAPER));
   const [hi, lo] = la >= lb ? [la, lb] : [lb, la];
   return (hi + 0.05) / (lo + 0.05);
 }
@@ -164,11 +165,11 @@ export function applyFindingFix(design: UiDesign, finding: UiFinding): UiDesign 
   const margin = design.frame.w >= 1000 ? 32 : IOS_LAYOUT.margin;
   switch (finding.fix) {
     case "de-purple": {
-      const darkBg = uiContrast("#ffffff", design.theme.bg) > uiContrast("#000000", design.theme.bg);
+      const darkBg = uiContrast(CONTENT_PAPER, design.theme.bg) > uiContrast(CONTENT_BLACK, design.theme.bg);
       return {
         ...design,
         theme: isIndigoPurple(design.theme.primary)
-          ? { ...design.theme, primary: darkBg ? "#0a84ff" : "#007aff" }
+          ? { ...design.theme, primary: darkBg ? CONTENT_IOS_BLUE_DARK : CONTENT_IOS_BLUE }
           : design.theme,
         elements: design.elements.map((e) => ({
           ...e,
@@ -314,8 +315,8 @@ export function applyFindingFix(design: UiDesign, finding: UiFinding): UiDesign 
         }];
       case "contrast": {
         const bg = e.fill ? resolveColor(design.theme, e.fill, "surface") : design.theme.bg;
-        const dark = uiContrast("#17171a", bg) >= uiContrast("#ffffff", bg);
-        return [{ ...e, color: dark ? "#17171a" : "#ffffff" }];
+        const dark = uiContrast(CONTENT_INK, bg) >= uiContrast(CONTENT_PAPER, bg);
+        return [{ ...e, color: dark ? CONTENT_INK : CONTENT_PAPER }];
       }
       case "strip-emoji":
         return [{

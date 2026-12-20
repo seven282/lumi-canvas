@@ -115,7 +115,7 @@ const BUDGET = { js: 1_500_000, css: 101_000, total: 1_598_000 };
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
 // ratcheted like BUDGET — new weight must displace old weight,
 // neither budget is raised to make a red build green.
-const GZIP_BUDGET = { js: 480_000, css: 19_000, total: 496_000 };
+const GZIP_BUDGET = { js: 478_000, css: 19_000, total: 494_000 }; // review 150: glossary trim, measured JS gzip 474,517
 
 const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
@@ -150,20 +150,31 @@ console.log(
 );
 
 if (!existsSync(assetsDir)) {
-  // Review item 11: in CI a missing build must not silently pass
-  // as "全部检查通过". CI cannot build (file: dependencies), so
-  // both workflows declare BUNDLE_BUDGET_SKIP=1 explicitly and
-  // the skip is announced; without that declaration CI fails.
+  // Review 145: CI cannot build (file: dependencies), so the
+  // bundle budget used to skip wholesale. Instead validate a
+  // source-size approximation: client/src total bytes, set
+  // from the 2026-12-20 measurement (2,690,541B) + ~1% margin,
+  // ratcheted down like BUDGET. Without the explicit skip
+  // declaration CI still fails (review item 11).
   if (process.env.CI && process.env.BUNDLE_BUDGET_SKIP !== "1") {
     console.error(
       "性能预算未通过：CI 环境无构建产物且 workflow 未显式声明 BUNDLE_BUDGET_SKIP=1，不静默跳过",
     );
     process.exit(1);
   }
+  const SOURCE_BUDGET = 2_720_000;
+  const sourceBytes = dirBytes("client/src");
+  if (sourceBytes > SOURCE_BUDGET) {
+    console.error(
+      `源码体积预算未通过：client/src ${fmt(sourceBytes)} 超预算 ${fmt(SOURCE_BUDGET)}（CI 无构建产物时的近似预算，删死代码/重复词条而不是抬预算）`,
+    );
+    process.exit(1);
+  }
   console.log(
-    process.env.CI
-      ? "⚠ 包体积检查在 CI 显式跳过（workflow 声明 BUNDLE_BUDGET_SKIP=1，file: 依赖无法构建）；预算由本地/pre-commit 门禁守"
-      : "包体积检查跳过：无本地构建产物（client/dist 不存在）",
+    `源码体积预算通过：client/src ${fmt(sourceBytes)}/${fmt(SOURCE_BUDGET)}` +
+      (process.env.CI
+        ? "（CI 无构建产物，近似校验；真实包预算由本地/pre-commit 门禁守）"
+        : "（无本地构建产物，近似校验）"),
   );
   process.exit(0);
 }

@@ -20,18 +20,15 @@
 // weighted full-enumeration numbers below are the honest
 // ones, not a coverage regression.)
 //
-// Three tiers (review item 16): the core tier above keeps its
-// hard floor. components+hooks and server/actions are now
-// enumerated and reported the same way instead of being
-// invisible — measured when this landed at ~1.5% lines
-// (components+hooks, 188 files: only renderToString smoke
-// coverage, no DOM event tests yet) and ~82/74% (server
-// actions, via integration tests). Their floors below are
-// recorded from those measurements and warn-only for one
-// round; flip TIER_ENFORCE to true next round so they ratchet
-// like the core tier. The low-coverage core files are listed
-// by name every run so LOW_FILE_CAP can be lowered file by
-// file instead of argued in the abstract.
+// Tiers (items 16/144): components+hooks, components and
+// hooks alone, and server/actions are enumerated the same
+// way instead of being invisible. Floors are enforced and
+// ratcheted from measurements (2026-12-20: components+hooks
+// 3.35/2.96, components 4.13/2.14, hooks 1.05/5.38 — mostly
+// renderToString smoke, no DOM event tests yet; floors keep
+// a small margin for in-flight parallel work). Low-coverage
+// core files are listed by name so LOW_FILE_CAP can be
+// lowered file by file instead of argued in the abstract.
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -43,7 +40,9 @@ const LOW_FILE_CAP = 19; // core files under 50% lines, only down
 // first measurement, enforced since v1.6.35.
 const TIER_ENFORCE = true; // v1.6.35 (item 93): tiers ratchet like core
 const TIER_FLOORS = {
-  "components+hooks": { lines: 1, funcs: 2 },
+  "components+hooks": { lines: 3, funcs: 2.6 },
+  components: { lines: 3.7, funcs: 1.9 },
+  hooks: { lines: 0.8, funcs: 4.8 },
   "server/actions": { lines: 75, funcs: 70 },
 };
 const root = new URL("..", import.meta.url).pathname;
@@ -136,16 +135,13 @@ if (core.low.length > LOW_FILE_CAP) {
   );
 }
 
-// Report-only tiers: same measurement, floors recorded above.
+// Enforced tiers: same measurement, floors recorded above.
+const compFiles = walk("client/src/components").filter(isSource);
+const hookFiles = walk("client/src/hooks").filter(isSource);
 const tiers = [
-  [
-    "components+hooks",
-    measure(
-      [...walk("client/src/components"), ...walk("client/src/hooks")].filter(
-        isSource,
-      ),
-    ),
-  ],
+  ["components+hooks", measure([...compFiles, ...hookFiles])],
+  ["components", measure(compFiles)],
+  ["hooks", measure(hookFiles)],
   ["server/actions", measure(walk("server/src/actions").filter(isSource))],
 ];
 for (const [name, tier] of tiers) {
@@ -157,6 +153,22 @@ for (const [name, tier] of tiers) {
     if (TIER_ENFORCE) problems.push(msg);
     else console.log(`⚠ ${msg}（本轮只报不拦，下一轮开启棘轮）`);
   }
+}
+// Single-file floor (item 112): the BYOK action file holds the
+// key-handling contract; the actions-tier average must not be
+// able to mask it collapsing.
+const AI_MODELS_FLOOR = { lines: 85, funcs: 80 };
+const aiModelsCov = reported.get("server/src/actions/ai-models.ts");
+if (
+  !aiModelsCov ||
+  aiModelsCov.lines < AI_MODELS_FLOOR.lines ||
+  aiModelsCov.funcs < AI_MODELS_FLOOR.funcs
+) {
+  problems.push(
+    `ai-models.ts 单文件覆盖率低于下限：行 ${aiModelsCov?.lines.toFixed(2) ?? "0"}%` +
+      `（≥${AI_MODELS_FLOOR.lines}）、函数 ${aiModelsCov?.funcs.toFixed(2) ?? "0"}%` +
+      `（≥${AI_MODELS_FLOOR.funcs}）`,
+  );
 }
 if (problems.length > 0) {
   for (const p of problems) console.error(p);

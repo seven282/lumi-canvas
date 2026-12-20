@@ -1,7 +1,8 @@
 // Text-card styling: presets, colours, style <-> node.data mapping and
 // content-derived height measurement.
-import { clamp } from "./core";
+import { clamp } from "./primitives";
 import { taskStats } from "./task-list";
+import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER, CONTENT_SWATCHES } from "./tokens";
 
 // ---- Text cards （文字编辑） ----------------------------------------
 // A text card is pure styled text on the canvas — no card chrome.
@@ -37,27 +38,16 @@ export const TEXT_PRESETS: {
   {
     key: "subtitle",
     label: "字幕",
-    style: { fontSize: 32, bold: true, color: "#ffffff", align: "center", bg: "#000000", stroke: true },
+    style: { fontSize: 32, bold: true, color: CONTENT_PAPER, align: "center", bg: CONTENT_BLACK, stroke: true },
   },
   {
     key: "annotation",
     label: "标注",
-    style: { fontSize: 16, bold: true, color: "#ffffff", align: "left", bg: "#f96302", stroke: false },
+    style: { fontSize: 16, bold: true, color: CONTENT_PAPER, align: "left", bg: CONTENT_BRAND, stroke: false },
   },
 ];
 
-export const TEXT_COLORS = [
-  "#ffffff",
-  "#17171a",
-  "#f96302",
-  "#f59e0b",
-  "#ef4444",
-  "#ec4899",
-  "#8a6fd6",
-  "#2f8fc4",
-  "#1a9e8f",
-  "#6d9c2e",
-];
+export const TEXT_COLORS = CONTENT_SWATCHES;
 
 export const TEXT_PAD_X = 10;
 export const TEXT_PAD_Y = 6;
@@ -106,11 +96,11 @@ export function hexToRgba(hex: string, alpha: number): string {
  *  text, light outline on dark text. */
 export function strokeColorFor(color: string): string {
   const m = /^#([0-9a-f]{6})$/i.exec(color.trim());
-  if (!m || !m[1]) return "#000000";
+  if (!m || !m[1]) return CONTENT_BLACK;
   const n = parseInt(m[1], 16);
   const lum =
     0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
-  return lum > 150 ? "#000000" : "#ffffff";
+  return lum > 150 ? CONTENT_BLACK : CONTENT_PAPER;
 }
 
 /** DOM text outline via layered shadows (keeps the fill intact,

@@ -5,6 +5,8 @@
 // The insertable component library lives in lib/ui-components.ts
 // (v1.3.9 split) and is re-exported below.
 import { UI_COMPONENTS } from "./ui-components";
+import { clampNum } from "./primitives";
+export { clampNum } from "./primitives";
 import { IOS_LAYOUT, iosTabBarElements as tabBarPartials } from "./ui-layout";
 export { UI_COMPONENTS, type UiComponentDef } from "./ui-components";
 export { IOS_LAYOUT } from "./ui-layout";
@@ -145,10 +147,6 @@ export function resolveColor(theme: UiTheme, value: string, fallbackKey: ThemeCo
   return safeHex(value, theme[fallbackKey]);
 }
 
-export function clampNum(v: unknown, fallback: number, lo: number, hi: number): number {
-  const n = typeof v === "number" ? v : Number(v);
-  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
-}
 export function str(v: unknown, max: number): string {
   return typeof v === "string" ? v.slice(0, max) : "";
 }

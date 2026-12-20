@@ -1,10 +1,15 @@
-// BYOK AI model configs (v1.6.39): the owner configures their
-// own OpenAI-compatible models for the AI chat. The API key is
+// BYOK AI model configs (v1.6.39; hardened v1.6.41, review
+// items 112/113/118/126): the owner configures their own
+// OpenAI-compatible models for the AI chat. The API key is
 // write-only — list/save responses carry only a masked hint —
-// and none of these actions are viewer-readable, so a view-role
-// connection cannot see or use the owner's configs.
+// and every action here is owner-only (viewer.isOwner), so
+// editors and share-link visitors cannot see or spend it.
+// Keys are plaintext in app.db (no platform secret store);
+// clearAiModelKeys is the one-click wipe, exports exclude
+// this table. Updates are CAS on version, inserts are a
+// single conditional statement so the 12 cap cannot race.
 import { defineAction, z } from "@hatch/space-sdk";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { enforceRateLimit } from "../shared";
 import { idSchema } from "../validation";
@@ -15,19 +20,13 @@ import {
   validateBaseUrl,
 } from "../ai-byok";
 import { isOwnerViewer } from "../viewer-guard";
+import { byokPrivileged, byokResolveFn } from "../byok-resolve";
 import type { Ctx } from "@hatch/space-sdk";
 
 function assertOwner(ctx: Ctx) {
   if (!isOwnerViewer(ctx))
     throw new Error("只有画布所有者能配置自己的 AI 模型。");
 }
-
-/** Preset keys the client offers; anything else is custom. */
-const KNOWN_PROVIDERS = new Set([
-  "openai", "deepseek", "qwen", "kimi", "zhipu", "openrouter", "custom",
-]);
-const normalizeProvider = (provider: string) =>
-  KNOWN_PROVIDERS.has(provider) ? provider : "custom";
 
 const modelOut = z.object({
   id: z.number(),
@@ -36,6 +35,7 @@ const modelOut = z.object({
   baseUrl: z.string(),
   model: z.string(),
   keyHint: z.string(),
+  version: z.number(),
 });
 
 type ModelRow = typeof schema.aiModels.$inferSelect;
@@ -46,11 +46,16 @@ const toOut = (row: ModelRow) => ({
   baseUrl: row.baseUrl,
   model: row.model,
   keyHint: maskApiKey(row.apiKey),
+  version: row.version,
 });
 
 const configFields = {
   name: z.string().trim().min(1).max(40),
-  provider: z.string().trim().min(1).max(40).default("custom"),
+  // Same closed set as the client presets (item 118): an
+  // unknown provider is rejected, not silently relabelled.
+  provider: z
+    .enum(["openai", "deepseek", "qwen", "kimi", "zhipu", "openrouter", "custom"])
+    .default("custom"),
   baseUrl: z.string().trim().min(1).max(300),
   model: z.string().trim().min(1).max(120),
   /** Empty on update = keep the saved key. */
@@ -75,9 +80,11 @@ export const aiModelActions = {
   }),
   saveAiModel: defineAction({
     description:
-      "保存一个自有 AI 模型配置（预设厂商或自定义 OpenAI 兼容地址/模型名/Key）；编辑时 Key 留空表示不改，Key 只存服务端不回传。",
+      "保存一个自有 AI 模型配置（预设厂商或自定义 OpenAI 兼容地址/模型名/Key）；编辑时 Key 留空表示不改，Key 只存服务端不回传，带 version 做并发冲突校验。",
     request: z.object({
       id: idSchema.nullable().default(null),
+      /** CAS counter from listAiModels; null = legacy caller. */
+      version: z.number().int().positive().nullable().default(null),
       ...configFields,
     }),
     response: z.object({ model: modelOut }),
@@ -101,36 +108,71 @@ export const aiModelActions = {
         // the base URL requires re-entering the key.
         if (checked.url !== existing.baseUrl && !args.apiKey)
           throw new Error("改接口地址要重新填 Key，避免已存的 Key 被发到新地址。");
+        if (!existing.apiKey && !args.apiKey)
+          throw new Error("这个模型的 Key 已清空，先重新填 Key 再保存。");
         const [row] = await db
           .update(schema.aiModels)
           .set({
             name: args.name,
-            provider: normalizeProvider(args.provider),
+            provider: args.provider,
             baseUrl: checked.url,
             model: args.model,
             apiKey: args.apiKey || existing.apiKey,
+            version: sql`${schema.aiModels.version} + 1`,
             updatedAt: new Date(),
           })
-          .where(eq(schema.aiModels.id, args.id))
+          .where(
+            and(
+              eq(schema.aiModels.id, args.id),
+              eq(schema.aiModels.version, args.version ?? existing.version),
+            ),
+          )
           .returning();
-        if (!row) throw new Error("保存失败，请再试一次。");
+        if (!row)
+          throw new Error("配置已被别处修改，刷新后再试，你这次的修改没有保存。");
         return { model: toOut(row) };
       }
       if (!args.apiKey) throw new Error("先填 API Key 再保存。");
       if (all.length >= 12)
         throw new Error("最多配置 12 个模型，先删掉不用的。");
-      const [row] = await db
-        .insert(schema.aiModels)
-        .values({
-          name: args.name,
-          provider: normalizeProvider(args.provider),
-          baseUrl: checked.url,
-          model: args.model,
-          apiKey: args.apiKey,
-        })
-        .returning();
-      if (!row) throw new Error("保存失败，请再试一次。");
-      return { model: toOut(row) };
+      // Conditional insert: cap + duplicate name enforced in the
+      // same statement, so concurrent saves cannot slip past.
+      const now = Date.now();
+      const inserted = (await db.all(sql`
+        INSERT INTO ai_models
+          (name, provider, base_url, model, api_key, version,
+           created_at, updated_at)
+        SELECT ${args.name}, ${args.provider}, ${checked.url},
+               ${args.model}, ${args.apiKey}, 1, ${now}, ${now}
+        WHERE (SELECT COUNT(*) FROM ai_models) < 12
+          AND NOT EXISTS (
+            SELECT 1 FROM ai_models
+            WHERE lower(name) = lower(${args.name}))
+        RETURNING id, name, provider, base_url, model, api_key,
+                  version, created_at, updated_at
+      `)) as Record<string, unknown>[];
+      const raw = inserted[0];
+      if (!raw) {
+        const rows = await db
+          .select({ id: schema.aiModels.id, name: schema.aiModels.name })
+          .from(schema.aiModels);
+        if (rows.length >= 12)
+          throw new Error("最多配置 12 个模型，先删掉不用的。");
+        throw new Error("已经有一个同名的模型了，换个名字好区分。");
+      }
+      return {
+        model: toOut({
+          id: Number(raw.id),
+          name: String(raw.name),
+          provider: String(raw.provider),
+          baseUrl: String(raw.base_url),
+          model: String(raw.model),
+          apiKey: String(raw.api_key),
+          version: Number(raw.version),
+          createdAt: new Date(Number(raw.created_at)),
+          updatedAt: new Date(Number(raw.updated_at)),
+        }),
+      };
     },
   }),
   deleteAiModel: defineAction({
@@ -149,7 +191,27 @@ export const aiModelActions = {
       return { ok: true };
     },
   }),
+  clearAiModelKeys: defineAction({
+    description:
+      "一键清空全部自有 AI 模型的 Key（配置保留，Key 抹掉）；Key 明文存服务端数据库，怀疑泄露时用它全部作废。",
+    request: z.object({}),
+    response: z.object({ cleared: z.number() }),
+    async handler(ctx) {
+      assertOwner(ctx);
+      const rows = await ctx
+        .db<typeof schema>()
+        .update(schema.aiModels)
+        .set({
+          apiKey: "",
+          version: sql`${schema.aiModels.version} + 1`,
+          updatedAt: new Date(),
+        })
+        .returning({ id: schema.aiModels.id });
+      return { cleared: rows.length };
+    },
+  }),
   testAiModel: defineAction({
+    privileged: byokPrivileged,
     description:
       "测试自有 AI 模型连接：用填好的地址/模型名/Key（或已保存配置）发一条最小请求，返回是否连通与耗时。",
     request: z.object({
@@ -182,6 +244,8 @@ export const aiModelActions = {
           .from(schema.aiModels)
           .where(eq(schema.aiModels.id, args.id));
         if (!row) throw new Error("这个模型配置不存在了，刷新后再试。");
+        if (!row.apiKey)
+          throw new Error("这个模型的 Key 已清空，先重新填 Key 再测试。");
         const wanted = validateBaseUrl(config.baseUrl || row.baseUrl);
         if (!wanted.ok) throw new Error(wanted.error);
         if (wanted.url !== row.baseUrl)
@@ -197,6 +261,7 @@ export const aiModelActions = {
         await callByokChat(config, "ping", {
           timeoutMs: 20_000,
           maxTokens: 8,
+          resolveFn: byokResolveFn(ctx),
         });
         return {
           ok: true,

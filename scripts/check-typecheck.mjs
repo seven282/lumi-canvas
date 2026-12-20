@@ -1,16 +1,18 @@
-// Typecheck gate (review item 21): strict tsconfig existed but
-// no gate ran tsc, so a type error could land with CI green
+// Typecheck gate (review items 21/145): strict tsconfig existed
+// but no gate ran tsc, so a type error could land with CI green
 // (bun test only transpiles). This step runs the real thing:
 // - Locally / pre-commit / Space runtime, where the real
 //   @hatch/space-sdk types are installed: full client + server
 //   `tsc --noEmit` (same as `bun run typecheck`).
 // - In GitHub CI the SDK is a file: dependency that cannot be
-//   installed, so only the sdk-stub (tests/sdk-shim.ts) types
-//   exist; those cannot type the action handlers (ctx/args
-//   inference lives in the real SDK). CI therefore typechecks
-//   the subset the shim types honestly cover — server core +
-//   validation, the boundary schemas — and says so out loud.
-//   The full check still runs before every local commit.
+//   installed. scripts/sdk-type-shim.d.ts models the SDK
+//   surface the code uses (zod input/output, defineAction
+//   inference, ctx db/inference/tool/agent, action client), so
+//   CI typechecks server/src in full plus client/src/lib and
+//   client/src/api.ts against it — components/hooks still need
+//   the real SDK + @types/react and stay local-only. When
+//   @types/react is absent (CI), react + react/jsx-runtime map
+//   to scripts/react-type-shim.d.ts (ReactNode/JSX only).
 // - Without a TypeScript install at all (bare clone) the step
 //   skips with a notice instead of failing on a missing binary.
 //   In CI (process.env.CI) a missing install is a hard failure:
@@ -60,6 +62,15 @@ if (existsSync(realSdkTypes)) {
 } else {
   ensureSdkStub(root);
   const subsetConfig = join(root, ".typecheck-tsconfig.json");
+  const paths = {
+    "@hatch/space-sdk": ["./scripts/sdk-type-shim.d.ts"],
+    "@hatch/space-sdk/client": ["./scripts/sdk-type-shim.d.ts"],
+    "@hatch/space-sdk/fields": ["./scripts/sdk-type-shim.d.ts"],
+  };
+  if (!existsSync(join(root, "node_modules/@types/react/package.json"))) {
+    paths.react = ["./scripts/react-type-shim.d.ts"];
+    paths["react/jsx-runtime"] = ["./scripts/react-type-shim.d.ts"];
+  }
   writeFileSync(
     subsetConfig,
     JSON.stringify(
@@ -67,23 +78,25 @@ if (existsSync(realSdkTypes)) {
         extends: "./tsconfig.base.json",
         compilerOptions: {
           lib: ["ES2022", "DOM"],
+          jsx: "react-jsx",
           types: ["bun-types"],
           noEmit: true,
-          paths: { "@hatch/space-sdk": ["./tests/sdk-shim.ts"] },
+          incremental: false,
+          paths,
         },
-        files: ["server/src/core.ts", "server/src/validation.ts"],
+        include: ["server/src/**/*", "client/src/lib/**/*", "client/src/api.ts"],
       },
       null,
       2,
     ) + "\n",
   );
   try {
-    runTsc(["-p", ".typecheck-tsconfig.json"], "server core/validation 子集");
+    runTsc(["-p", ".typecheck-tsconfig.json"], "server 全量 + client lib/api（sdk-type-shim）");
   } finally {
     rmSync(subsetConfig, { force: true });
   }
   console.log(
-    "typecheck 通过（CI 子集）：server core + validation（sdk-stub 类型）；" +
-      "全量 client+server 在本地/pre-commit 以真实 SDK 类型运行",
+    "typecheck 通过（CI 子集）：server 全量 + client lib/api（sdk-type-shim 类型）；" +
+      "components/hooks 全量在本地/pre-commit 以真实 SDK 类型运行",
   );
 }

@@ -1,20 +1,10 @@
-// Zero-dependency lint gate (v1.1.0 production engineering).
-//
-// Why not ESLint in CI: this repo's dependencies include file: paths
-// (the Space SDK is not published to npm), so GitHub CI cannot
-// `bun install` and therefore cannot run ESLint/Prettier binaries.
-// The authoritative gate is this script — it runs anywhere with just
-// Bun/Node, locally, in the pre-commit hook and in CI. Editor-side
-// ESLint/Prettier configs (eslint.config.mjs / .prettierrc.json)
-// mirror the same rules for developers who have the tools installed.
-//
-// Rules: no `any`, no ts-ignore/nocheck, no console/debugger, no
-// eval/Function/dangerouslySetInnerHTML, no TODO/FIXME in src, no
-// hard-coded secrets, every <img> has alt + decoding, icons only
-// from lucide-react, no direct recharts/zod imports (z comes from
-// the SDK), file-size ratchets so split modules cannot regrow,
-// and a native-control ratchet (v1.6.22) so raw button/input/
-// select/textarea outside components/ui can only shrink.
+// Zero-dependency lint gate: file: deps mean CI cannot install
+// ESLint, so this script is the only lint (no ESLint config,
+// review 164), running locally, pre-commit and in CI.
+// Rules: no any/ts-ignore/console/debugger/eval/Function/
+// dangerouslySetInnerHTML/TODO/hard-coded secrets; img needs
+// alt+decoding; lucide icons only; no recharts/zod imports;
+// file-size + native-control ratchets, only ever lowered.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -317,6 +307,8 @@ const RATCHETS = [
   ["client/src/lib/i18n-dom.ts", 265], // v1.6.34 zh observer disconnect + attr guard (translateAttr split to i18n-attr.ts; observer state stays one module)
   ["client/src/components/chrome/TopBarLanguageMenu.tsx", 45],
   ["client/src/hooks/useLocale.ts", 20],
+  ["client/src/components/panels/AiModelSettings.tsx", 540], // review 163 split, measured 531
+  ["client/src/components/panels/AiModelPicker.tsx", 80], // review 163 split-out, measured 73
 ];
 // v1.4.0: the review split list is done again at the tighter cap —
 // every source file is under 600 lines (largest 599), so every
@@ -415,29 +407,10 @@ for (const [needle, detail] of [
   }
 }
 
-// Native-control ratchet (v1.6.22, component-engineering batch 1):
-// raw <button>/<input>/<select>/<textarea> outside components/ui
-// may only shrink, batch by batch, as surfaces move to the ui
-// library (Button/IconButton/MenuItem, Input/Textarea/Select/
-// ColorInput/Slider/Checkbox/Radio/Switch, Chip/Segmented).
-// Caps are the measured counts when each batch landed; lower a
-// cap in the same change that removes controls, never raise one.
-// select + type="color" reached zero in batch 1 (Select /
-// ColorInput); input/textarea reached zero in batch 2
-// (v1.6.23: Input/Textarea variants + Slider + FileInput, the
-// per-file inputCls strings and their prop chain deleted).
-// Batch 3 (v1.6.24) moved the 169 static-class pill buttons
-// to Button (primary/ghost/surface/danger x sm/md). Batch 4
-// (v1.6.25) moved the remaining 259 icon-square / row /
-// template-class buttons to the completed button family
-// (IconButton variants+sizes, ToggleChip, RowButton,
-// SwatchButton, TileButton, TextButton, Pressable for one-off
-// canvas geometry) and deleted the chipBtn/segBtn/iconBtn/
-// tabBtn/chipCls class strings and their prop chains. Every
-// native control outside components/ui is now zero; the
-// ratchet stays as a zero-tolerance guard. main.tsx
-// error-boundary buttons are out of scope: they must render
-// when the app itself has crashed.
+// Native-control ratchet: raw button/input/select/textarea
+// outside components/ui reached zero (ui library covers all);
+// the ratchet stays as a zero-tolerance guard. main.tsx
+// error-boundary buttons are out of scope (app-crash render).
 const NATIVE_CAPS = [
   ["button", 0], // v1.6.25 batch 4: all 259 -> button family
   ["input", 0], // v1.6.23 batch 2: all -> Input/Slider/FileInput
@@ -488,14 +461,10 @@ for (const [type, component] of [
   }
 }
 
-// Bilingual coverage gate (v1.6.26): every hard-coded Chinese
-// UI string must be translatable by the shared glossary
-// (lib/i18n-glossary*.ts), so switching to English never
-// leaves a surface half-Chinese. New copy that the dictionary
-// cannot compose fails here — add the phrase to the glossary
-// (or write the copy as a t() message) in the same change.
-// Floors are the measured v1.6.26 values, only ever raised:
-// 95.0% of strings fully clean, 99.2% of characters translated.
+// Bilingual coverage gate: every hard-coded Chinese UI string
+// must be translatable by the glossary (or a t() message), so
+// English mode never leaves a surface half-Chinese. Floors:
+// 95% of strings fully clean, 99% of characters translated.
 {
   const dict = new Map();
   let maxPhrase = 0;
@@ -553,6 +522,11 @@ for (const [type, component] of [
   }
   const cleanPct = (clean / strings.size) * 100;
   const charPct = 100 - (zhAfter / zhBefore) * 100;
+  // Item 146: long-copy sample stays whole-sentence registered
+  // (exact dict hit); new banner/dialog/aria copy likewise.
+  for (const s of ["演示模式：隐藏工具栏，逐张走卡片", "暂不刷新，继续看当前版", "已移入回收站，可恢复", "语义化标签 + CSS 变量，双击预览、可直接改", "离线中，编辑存本机", "首尾帧：挂首帧图和尾帧图"]) {
+    if (!dict.has(s)) fail("client/src/lib/i18n-glossary6.ts", 0, "i18n-sentence-sample", `长文案「${s}」须整句登记词典，不要靠单字拼凑`);
+  }
   // Item 33: the percentage floors tolerate a residue of
   // half-Chinese strings in English mode. Ratchet the absolute
   // dirty-string count too (measured when this landed, only
@@ -576,7 +550,6 @@ for (const [type, component] of [
     );
   }
 }
-
 
 // ---- Review ratchets (items 15/24/25/27/29/30/33/35/36/38) ----
 // Every cap below is the measured value when the gate landed and
@@ -605,7 +578,7 @@ for (const [type, component] of [
     "client/src/styles/glass.css": 80, // item 40: glass downgrade split from chrome.css
     "client/src/styles/components.css": 955,
     "client/src/styles/index.css": 11,
-    "client/src/styles/motion.css": 342,
+    "client/src/styles/motion.css": 332, // review 159/150: delay-step classes, dead list-out removed, measured 328
     "client/src/styles/tokens.css": 315, // item 33: media dark copies deleted
   };
   for (const file of cssFiles) {
@@ -621,25 +594,21 @@ for (const [type, component] of [
   // specs in one @layer block, 12 tests read it by path;
   // splitting must land without parallel style edits.
 
-  // Item 37: gate scripts join the line-count ratchet too —
-  // lint.mjs itself was the largest unmeasured file (862 lines
-  // when measured, outside every cap). Splitting lint rules
-  // into modules is deferred for the same reason as
-  // components.css (tests pin rule names in this file);
+  // Item 37: gate scripts join the line-count ratchet too;
   // caps are current sizes plus small headroom, only down.
   const SCRIPT_CAPS = {
-    "scripts/check-bundle.mjs": 220,
-    "scripts/check-coverage.mjs": 200,
+    "scripts/check-bundle.mjs": 218,
+    "scripts/check-coverage.mjs": 198,
     "scripts/check-deps.mjs": 90,
     "scripts/check-migrations.mjs": 75,
     "scripts/check-tokens.mjs": 225,
-    "scripts/check-typecheck.mjs": 105,
+    "scripts/check-typecheck.mjs": 104,
     "scripts/check-version.mjs": 100,
     "scripts/check-workflows.mjs": 115,
     "scripts/check.mjs": 50,
     "scripts/format-check.mjs": 90,
     "scripts/gen-api-docs.mjs": 100,
-    "scripts/lint.mjs": 990,
+    "scripts/lint.mjs": 982,
     "scripts/sdk-stub.mjs": 65,
   };
   for (const file of walk("scripts").filter((f) => f.endsWith(".mjs"))) {
@@ -711,9 +680,8 @@ for (const [type, component] of [
       if (!near.includes("title=")) truncateNoTitle += 1;
     }
   }
-  // Cap lowered 82 -> 20 after the title= sweep (measured 13;
-  // margin for in-flight parallel work, recalibrate at merge).
-  ratchet("truncate-title", truncateNoTitle, 20,
+  // Review 158: title= sweep done, measured 0 — zero tolerance.
+  ratchet("truncate-title", truncateNoTitle, 0,
     "truncate 容器加 title=全文，截断后看不到全称");
 
   // Review item 10: Tailwind v4 translate/rotate utilities use
@@ -780,21 +748,40 @@ for (const [type, component] of [
       "focus-visible:outline-none 须同元素带 focus-visible:ring-* 补偿，或删掉保留全局焦点环");
   }
 
-  // Review item 36: lib/core is a 13-module barrel; new code
-  // imports the concrete submodule instead. Existing references
-  // are ratcheted (measured 97 when this landed; cap carries a
-  // small margin for in-flight parallel work — main agent
-  // recalibrates to the merged count, then only down).
+  // Review 162: core barrel refs 97 -> 26; cap 28, only down.
   ratchet("core-barrel",
-    count(clientText, /from "(?:\.\/core|(?:\.\.\/)+lib\/core)"/g), 100,
+    count(clientText, /from "(?:\.\/core|(?:\.\.\/)+lib\/core)"/g), 28,
     "不要从 lib/core barrel 导入，改引具体子模块（primitives/card-layers/reliability…）");
+  // Review 157: labels via ui Field; hand-written label = 0.
+  ratchet("field-label",
+    count(clientText, /<label[^>]*className="[^"]*flex flex-col gap-1/g), 0,
+    "手写 label 改用 ui Field 原语（统一 text-label 字号）");
+  // Review 164: ENGINEERING key numbers match the gate scripts.
+  {
+    const doc = readSrc("docs/ENGINEERING.md");
+    const bundle = readSrc("scripts/check-bundle.mjs");
+    const num = (re) => Number((bundle.match(re)?.[1] ?? "0").replace(/_/g, ""));
+    const want = [
+      `JS ≤${num(/BUDGET = \{ js: ([\d_]+)/) / 1e6}MB`,
+      `CSS ≤${num(/BUDGET = \{ js: [\d_]+, css: ([\d_]+)/) / 1000}KB`,
+      `合计 ≤${num(/total: ([\d_]+) \};\n\/\/ Gzip/) / 1e6}MB`,
+      `JS ≤${num(/GZIP_BUDGET = \{ js: ([\d_]+)/) / 1000}KB`,
+      `CSS ≤${num(/GZIP_BUDGET = \{ js: [\d_]+, css: ([\d_]+)/) / 1000}KB`,
+      `合计 ≤${num(/GZIP_BUDGET = \{ js: [\d_]+, css: [\d_]+, total: ([\d_]+)/) / 1000}KB`,
+    ];
+    const cov = readSrc("scripts/check-coverage.mjs");
+    for (const m of cov.matchAll(/"?([\w+/]+)"?: \{ lines: ([\d.]+), funcs: ([\d.]+) \}/g))
+      want.push(`${m[1]} 行 ≥${m[2]}%、函数 ≥${m[3]}%`);
+    const actions = walk("server/src/actions").filter((f) => f.endsWith(".ts"))
+      .reduce((n, f) => n + count(readSrc(f), /defineAction\(\{/g), 0);
+    want.push(`${actions} 个 action`);
+    for (const w of want) if (!doc.includes(w))
+      fail("docs/ENGINEERING.md", 0, "doc-numbers", `关键数字「${w}」与门禁脚本不一致，同步文档或脚本`);
+  }
 
   // Review item 17: source-string assertions (readFileSync in
   // tests) may only shrink; new coverage is behaviour tests.
-  // Measured 90 at round start, 101 mid-round from parallel
-  // fix batches adding wiring assertions; cap 105 is a merge
-  // recalibration point — main agent resets it to the merged
-  // count, then only down.
+  // Cap 105 is a merge recalibration point, then only down.
   {
     const testFiles = walk("tests").filter((f) => /\.tsx?$/.test(f));
     const reads = testFiles.reduce(
@@ -955,7 +942,11 @@ for (const [type, component] of [
     for (const file of srcFiles) {
       const inScope =
         file.startsWith("client/src/lib/") ||
-        (file.startsWith("server/src/") && !file.includes("/actions"));
+        (file.startsWith("server/src/") &&
+          !file.includes("/actions") &&
+          // privileged.ts is a runtime entry: its handlers export
+          // is consumed by the privileged bundle, not by imports.
+          file !== "server/src/privileged.ts");
       if (!inScope) continue;
       const text = readSrc(file);
       const names = [];

@@ -79,6 +79,10 @@ const BANNED_COMPONENT = [
   // for dynamic values only (positions, user colours, progress).
   [/style=\{\{\s*(?:transformOrigin|touchAction|minHeight):\s*(?:"[^"]*"|0)\s*\}\}/g, "静态内联样式，改用 origin-*/touch-none/min-h-0 类"],
   [/style=\{\{\s*background:\s*"(?:var\(--[\w-]+\)|rgba?\([^"]*\))"\s*\}\}/g, "静态内联背景，改用 bg-[var(--…)] 类"],
+  // Review 159: entrance delays go through --delay-stagger
+  // (lib/motion staggerDelay / .delay-step-* classes), never
+  // bare ms literals that drift from the motion token.
+  [/animationDelay:\s*(?:"\d+(?:\.\d+)?ms"|`[^`]*ms`)/g, "裸 animationDelay ms，改用 staggerDelay(步数) 或 .delay-step-* 类（--delay-stagger 令牌）"],
 ];
 let inlineStyles = 0;
 for (const file of walk("client/src/components").filter((f) => f.endsWith(".tsx"))) {
@@ -94,7 +98,7 @@ for (const file of walk("client/src/components").filter((f) => f.endsWith(".tsx"
 // Inline-style ratchet (v1.6.30): what remains is dynamic by
 // design (card geometry, user/design colours, progress widths,
 // stagger delays, preview rendering). Only ever lowered.
-const INLINE_STYLE_MAX = 182;
+const INLINE_STYLE_MAX = 170; // review 161: measured 160 after UiPreview/empty-state migration
 if (inlineStyles > INLINE_STYLE_MAX) {
   problems.push(
     `组件内联样式 ${inlineStyles} 处超过棘轮 ${INLINE_STYLE_MAX}：静态值进组件类，内联只留动态值`,
@@ -116,7 +120,7 @@ const LIB_HEX_ALLOWLIST = new Set([
   "client/src/lib/ui-tokens-export.ts", // export template
   "client/src/lib/anim-export.ts", // export template
 ]);
-const LIB_HEX_MAX = 74;
+const LIB_HEX_MAX = 15; // review 161: measured 5 (export-template CSS in core/lottie) after CONTENT_* migration
 let libHex = 0;
 const libHexFiles = [];
 for (const file of walk("client/src/lib").filter((f) => /\.tsx?$/.test(f))) {
@@ -142,7 +146,7 @@ const SIZE_ALLOWLIST = new Set([
   10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 28, 32, 36, 40, 44,
 ]);
 const OFF_LADDER_ICON_SIZES = new Set([12, 14, 16, 18, 19, 20]);
-const OFF_LADDER_MAX = 220;
+const OFF_LADDER_MAX = 16; // review 161: measured 6, all in parallel-edited files; ladder normalised elsewhere
 let offLadder = 0;
 for (const file of walk("client/src").filter((f) => f.endsWith(".tsx"))) {
   const text = readFileSync(join(root, file), "utf8");

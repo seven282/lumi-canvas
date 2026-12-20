@@ -7,6 +7,7 @@ import * as schema from "../schema";
 import { touchBoard, okResponse, type BoardPayload, logActivity, recordOps, trashOut, activityOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
 import { remapDataRefs } from "../core";
 import { idSchema, optionalIdSchema, labelSchema } from "../validation";
+import { viewerRole } from "../viewer-guard";
 
 export const opsActions = {
   listTrash: defineAction({
@@ -167,17 +168,36 @@ export const opsActions = {
           }),
         );
       }
-      const seen = new Set<string>();
+      // Edge capacity + honest dropped count (review 137):
+      // restoring into a near-cap board used to push edges past
+      // the whole-board limit, and duplicate/dangling edges were
+      // dropped without counting them.
+      const [edgeTotal] = await db.select({ n: count() })
+        .from(schema.edges).where(eq(schema.edges.boardId, targetBoardId));
+      const existingEdgeRows = await db
+        .select({ fromId: schema.edges.fromId, toId: schema.edges.toId })
+        .from(schema.edges).where(eq(schema.edges.boardId, targetBoardId));
+      const seen = new Set(existingEdgeRows.map((e) =>
+        `${Math.min(e.fromId, e.toId)}-${Math.max(e.fromId, e.toId)}`));
+      let droppedEdges = payload.droppedEdges;
+      const validEdges: { fromId: number; toId: number; label: string }[] = [];
       for (const e of payload.edges) {
         const fromId =
           idMap.get(e.fromId) ??
           (existingIds.has(e.fromId) ? e.fromId : null);
         const toId =
           idMap.get(e.toId) ?? (existingIds.has(e.toId) ? e.toId : null);
-        if (fromId == null || toId == null || fromId === toId) continue;
+        if (fromId == null || toId == null || fromId === toId) { droppedEdges++; continue; }
         const key = `${Math.min(fromId, toId)}-${Math.max(fromId, toId)}`;
-        if (seen.has(key)) continue;
+        if (seen.has(key)) { droppedEdges++; continue; }
         seen.add(key);
+        validEdges.push({ fromId, toId, label: e.label ?? "" });
+      }
+      if ((edgeTotal?.n ?? 0) + validEdges.length > MAX_BOARD_EDGES) {
+        throw new Error(`恢复后会超过 ${MAX_BOARD_EDGES} 条连线上限，先删掉一些连线或拆到新项目再恢复。`);
+      }
+      for (const e of validEdges) {
+        const { fromId, toId } = e;
         statements.push(
           db.insert(schema.edges).values({
             id: edgeId++,
@@ -208,7 +228,7 @@ export const opsActions = {
         nodeCount: idMap.size,
         kind: item.kind,
         droppedNodes: payload.droppedNodes,
-        droppedEdges: payload.droppedEdges,
+        droppedEdges,
       };
     },
   }),
@@ -342,7 +362,31 @@ export const opsActions = {
     }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
-      await logActivity(ctx, args.boardId, args.action, args.detail);
+      // Bounded + attributed (review 134): this sink is open to
+      // view-role viewers, so cap it like reportOps (30/min),
+      // verify the board exists, and mark viewer-sourced rows —
+      // otherwise anyone could forge audit entries and flush the
+      // real history out of the 500-row retention window.
+      const db = ctx.db<typeof schema>();
+      if (args.boardId != null) {
+        const [board] = await db.select({ id: schema.boards.id })
+          .from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
+        if (!board) return { ok: true };
+      }
+      const recent = await db.select({ id: schema.opsLog.id })
+        .from(schema.opsLog)
+        .where(and(
+          eq(schema.opsLog.kind, "rate"),
+          eq(schema.opsLog.bucket, "client-act"),
+          gt(schema.opsLog.createdAt, new Date(Date.now() - 60_000)),
+        ))
+        .limit(31);
+      if (recent.length >= 30) return { ok: true };
+      await recordOps(ctx, "rate", "client-act", "logClientActivity", args.boardId, "");
+      const viewer = viewerRole(ctx) === "view";
+      await logActivity(ctx, args.boardId,
+        viewer ? `访客·${args.action}`.slice(0, 40) : args.action,
+        args.detail);
       return { ok: true };
     },
   }),
@@ -357,11 +401,16 @@ export const opsActions = {
     }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
-      const [board] = await db.select().from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
+      // Two parallel reads (review 168): every canvas write now
+      // bumps boards.updatedAt/rev (review 132), so the old
+      // third query — newest node by updatedAt, an unindexed
+      // full-board scan+sort every poll — is gone.
+      const [[board], [countRow]] = await Promise.all([
+        db.select().from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1),
+        db.select({ n: count() }).from(schema.nodes).where(eq(schema.nodes.boardId, args.boardId)),
+      ]);
       if (!board) throw new Error("这个项目不存在了。");
-      const [countRow] = await db.select({ n: count() }).from(schema.nodes).where(eq(schema.nodes.boardId, args.boardId));
-      const [newestRow] = await db.select({ updatedAt: schema.nodes.updatedAt }).from(schema.nodes).where(eq(schema.nodes.boardId, args.boardId)).orderBy(desc(schema.nodes.updatedAt)).limit(1);
-      const newest = Math.max(board.updatedAt.getTime(), newestRow?.updatedAt.getTime() ?? 0);
+      const newest = board.updatedAt.getTime();
       return {
         boardId: board.id,
         updatedAt: new Date(newest).toISOString(),

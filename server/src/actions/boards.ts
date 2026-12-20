@@ -1,12 +1,13 @@
 // Component engineering (v1.0.0): boards actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { asc, count, desc, eq } from "drizzle-orm";
+import { asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { coordSchema, dataInSchema, payloadWithinBudget, remapDataRefs, zOrderSchema } from "../core";
 import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, snapshotMetaCols, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, parseBoardPayloadTolerant, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention } from "../shared";
 import { idSchema, boardNameSchema, optionalBoardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
+import { viewerRole } from "../viewer-guard";
 
 export const boardActions = {
   getWorkspace: defineAction({
@@ -18,26 +19,36 @@ export const boardActions = {
     response: z.object({ boards: z.array(boardOut), total: z.number() }),
     async handler(ctx, args): Promise<{ boards: z.infer<typeof boardOut>[]; total: number }> {
       const db = ctx.db<typeof schema>();
-      let rows = await db.select().from(schema.boards)
+      // Count FIRST (review 131): an out-of-range offset page is
+      // empty even when boards exist — the old code read that as
+      // "no projects" and inserted a fresh board on every call,
+      // and a view-role viewer could farm unlimited projects.
+      const [totalRow] = await db.select({ n: count() }).from(schema.boards);
+      let total = totalRow?.n ?? 0;
+      if (total === 0 && viewerRole(ctx) !== "view") {
+        // Conditional insert: concurrent first-opens create ONE
+        // board, not one per request.
+        const now = Date.now();
+        await db.all(sql`
+          INSERT INTO boards (name, rev, created_at, updated_at)
+          SELECT ${"未命名项目"}, 0, ${now}, ${now}
+          WHERE NOT EXISTS (SELECT 1 FROM boards)`);
+        const [after] = await db.select({ n: count() }).from(schema.boards);
+        total = after?.n ?? 0;
+      }
+      const rows = await db.select().from(schema.boards)
         .orderBy(desc(schema.boards.updatedAt), desc(schema.boards.id))
         .limit(args.limit ?? 200).offset(args.offset ?? 0);
-      if (rows.length === 0) {
-        const [created] = await db
-          .insert(schema.boards)
-          .values({ name: "未命名项目" })
-          .returning();
-        if (created) rows = [created];
-      }
-      // v1.6.16: count in SQL instead of loading every card's
-      // boardId and filtering per board (O(boards x cards)).
-      const counts = await db
+      // Node counts for THIS PAGE only (review 151): the old
+      // groupBy counted every card in the workspace per call.
+      const counts = rows.length === 0 ? [] : await db
         .select({ boardId: schema.nodes.boardId, n: count() })
         .from(schema.nodes)
+        .where(inArray(schema.nodes.boardId, rows.map((b) => b.id)))
         .groupBy(schema.nodes.boardId);
       const countOf = new Map(counts.map((c) => [c.boardId, c.n]));
-      const [totalRow] = await db.select({ n: count() }).from(schema.boards);
       return {
-        total: totalRow?.n ?? rows.length,
+        total,
         boards: rows.map((b) => ({
           id: b.id,
           name: b.name,
@@ -72,7 +83,7 @@ export const boardActions = {
       const renamed = await ctx
         .db<typeof schema>()
         .update(schema.boards)
-        .set({ name: args.name, updatedAt: new Date() })
+        .set({ name: args.name, updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
         .where(eq(schema.boards.id, args.id))
         .returning({ id: schema.boards.id });
       if (renamed.length === 0) {
@@ -156,26 +167,25 @@ export const boardActions = {
     async handler(ctx, args) {
       const startedAt = Date.now();
       const db = ctx.db<typeof schema>();
-      const [nodeTotal] = await db
-        .select({ n: count() })
-        .from(schema.nodes)
-        .where(eq(schema.nodes.boardId, args.boardId));
-      const [edgeTotal] = await db
-        .select({ n: count() })
-        .from(schema.edges)
-        .where(eq(schema.edges.boardId, args.boardId));
-      const nodeRows = await db
-        .select()
-        .from(schema.nodes)
-        .where(eq(schema.nodes.boardId, args.boardId))
-        .orderBy(asc(schema.nodes.z), asc(schema.nodes.id))
-        .limit(MAX_BOARD_NODES);
-      const edgeRows = await db
-        .select()
-        .from(schema.edges)
-        .where(eq(schema.edges.boardId, args.boardId))
-        .orderBy(asc(schema.edges.id))
-        .limit(MAX_BOARD_EDGES);
+      // Five reads in parallel (review 152): serial awaits made
+      // whole-board reload latency the SUM of every query.
+      const [[nodeTotal], [edgeTotal], nodeRows, edgeRows, [boardRow]] =
+        await Promise.all([
+          db.select({ n: count() }).from(schema.nodes)
+            .where(eq(schema.nodes.boardId, args.boardId)),
+          db.select({ n: count() }).from(schema.edges)
+            .where(eq(schema.edges.boardId, args.boardId)),
+          db.select().from(schema.nodes)
+            .where(eq(schema.nodes.boardId, args.boardId))
+            .orderBy(asc(schema.nodes.z), asc(schema.nodes.id))
+            .limit(MAX_BOARD_NODES),
+          db.select().from(schema.edges)
+            .where(eq(schema.edges.boardId, args.boardId))
+            .orderBy(asc(schema.edges.id))
+            .limit(MAX_BOARD_EDGES),
+          db.select({ rev: schema.boards.rev }).from(schema.boards)
+            .where(eq(schema.boards.id, args.boardId)).limit(1),
+        ]);
       const nodes = await nodesToOut(ctx, nodeRows);
       // Cost visibility for big boards without flooding ops_log on
       // every read: only large/slow getBoard calls are recorded.
@@ -187,11 +197,6 @@ export const boardActions = {
           `getBoard ${nodeRows.length} 张卡 / ${edgeRows.length} 条连线 / ${blobKeys} 个图片 URL，耗时 ${durationMs}ms`,
           durationMs);
       }
-      const [boardRow] = await db
-        .select({ rev: schema.boards.rev })
-        .from(schema.boards)
-        .where(eq(schema.boards.id, args.boardId))
-        .limit(1);
       const totalNodes = nodeTotal?.n ?? nodeRows.length;
       const totalEdges = edgeTotal?.n ?? edgeRows.length;
       return {
@@ -344,7 +349,9 @@ export const boardActions = {
       "把画布恢复到某个版本快照；恢复前会自动备份当前状态。",
     request: z.object({
       id: idSchema,
-      expectedRev: z.number().int().min(0).optional(),
+      // Required (review 132): omitting it used to skip the
+      // whole-board CAS entirely. Clients refresh rev first.
+      expectedRev: z.number().int().min(0),
     }),
     response: z.object({
       nodeCount: z.number(), edgeCount: z.number(),

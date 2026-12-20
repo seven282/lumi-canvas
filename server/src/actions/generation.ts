@@ -1,11 +1,11 @@
 // Component engineering (v1.0.0): generation actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { clampCoord, clampData, clampTitle, coordSchema, parseData, referenceImageSchema } from "../core";
-import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, enforceRateLimit, resolveBlobUrls, pruneRetention, discardBlob } from "../shared";
+import { clampCoord, clampData, clampTitle, coordSchema, parseDataStrict, referenceImageSchema } from "../core";
+import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, recordOps, touchBoardStatement, enforceRateLimit, resolveBlobUrls, pruneRetention, discardBlob } from "../shared";
 import { idSchema, instructionSchema, orientationSchema } from "../validation";
 import { aggregateGenerationStats } from "../generation-stats";
 
@@ -50,13 +50,22 @@ export const generationActions = {
         await discardBlob(ctx, media.blobKey);
         throw new Error("这张卡在生成期间被删除了，生成图已清理。");
       }
+      // Strict data (review 143): corrupt stored data + a seed
+      // write-back would silently clear every field.
+      const freshData = parseDataStrict(fresh.data);
+      if (seedValue(args.seed) && freshData == null) {
+        await discardBlob(ctx, media.blobKey);
+        await recordOps(ctx, "error", "", "generateImage", fresh.boardId,
+          `卡 ${fresh.id} 存量 data 已损坏，生成写回被拒绝以免清卡`);
+        throw new Error("这张卡的存量数据已损坏，为避免把字段清掉已暂停保存生成图。");
+      }
       const genId = await nextGenerationId(ctx);
       const results: unknown = await db.batch([
         db.update(schema.nodes).set({
           imageBlobKey: media.blobKey, thumbBlobKey: null,
           updatedAt: new Date(Math.max(Date.now(), fresh.updatedAt.getTime() + 1)),
           ...(seedValue(args.seed)
-            ? { data: JSON.stringify(clampData({ ...parseData(fresh.data), genSeed: seedValue(args.seed) })) }
+            ? { data: JSON.stringify(clampData({ ...(freshData ?? {}), genSeed: seedValue(args.seed) })) }
             : {}),
         }).where(and(eq(schema.nodes.id, args.nodeId),
           eq(schema.nodes.updatedAt, fresh.updatedAt)))
@@ -67,6 +76,7 @@ export const generationActions = {
           prompt: seededPrompt.slice(0, 3000),
           orientation: args.orientation, imageBlobKey: media.blobKey,
         }),
+        touchBoardStatement(ctx, fresh.boardId),
       ]);
       const hit = Array.isArray(results) ? results[0] : null;
       if (Array.isArray(hit) && hit.length === 0) {
@@ -306,9 +316,14 @@ export const generationActions = {
         .orderBy(desc(schema.generations.createdAt), desc(schema.generations.id))
         .limit(10001);
       const truncated = rows.length > 10000;
-      const boards = await db
+      // Board names for the sampled rows only (review 142), not
+      // a full boards table scan.
+      const statBoardIds = [...new Set(rows.map((r) => r.boardId ?? r.detachedBoardId)
+        .filter((id): id is number => id != null))];
+      const boards = statBoardIds.length === 0 ? [] : await db
         .select({ id: schema.boards.id, name: schema.boards.name })
-        .from(schema.boards);
+        .from(schema.boards)
+        .where(inArray(schema.boards.id, statBoardIds));
       const boardNames: Record<number, string> = {};
       for (const b of boards) boardNames[b.id] = b.name;
       const stats = aggregateGenerationStats(
@@ -408,16 +423,21 @@ export const generationActions = {
         .limit(1);
       if (!gen) throw new Error("这条生成记录不存在了。");
       const target = await getNodeRow(ctx, args.nodeId);
-      const applied = await db
-        .update(schema.nodes)
-        .set({
-          imageBlobKey: gen.imageBlobKey,
-          thumbBlobKey: null,
-          updatedAt: new Date(Math.max(Date.now(), target.updatedAt.getTime() + 1)),
-        })
-        .where(eq(schema.nodes.id, args.nodeId))
-        .returning({ id: schema.nodes.id });
-      if (applied.length === 0) throw new Error("这张卡不存在了，可能已被删除。");
+      const [applied] = await db.batch([
+        db.update(schema.nodes)
+          .set({
+            imageBlobKey: gen.imageBlobKey,
+            thumbBlobKey: null,
+            updatedAt: new Date(Math.max(Date.now(), target.updatedAt.getTime() + 1)),
+          })
+          .where(and(eq(schema.nodes.id, args.nodeId),
+            eq(schema.nodes.updatedAt, target.updatedAt)))
+          .returning({ id: schema.nodes.id }),
+        touchBoardStatement(ctx, target.boardId),
+      ]);
+      if (!applied || applied.length === 0) {
+        throw new Error("这张卡刚在其他设备修改或已被删除，刷新后再试。");
+      }
       await logActivity(ctx, target.boardId, "设为参考图", `生成图设到「${target.title || "未命名"}」`);
       ctx.invalidateQueries();
       return { ok: true };
@@ -430,8 +450,10 @@ export const generationActions = {
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
       const [gen] = await db.select().from(schema.generations).where(eq(schema.generations.id, args.id)).limit(1);
-      await db.delete(schema.generations).where(eq(schema.generations.id, args.id));
-      if (gen) await logActivity(ctx, gen.boardId, "删除生成记录", gen.instruction.slice(0, 40) || "生成图");
+      const gone = await db.delete(schema.generations)
+        .where(eq(schema.generations.id, args.id))
+        .returning({ id: schema.generations.id });
+      if (gone.length > 0 && gen) await logActivity(ctx, gen.boardId, "删除生成记录", gen.instruction.slice(0, 40) || "生成图");
       ctx.invalidateQueries();
       return { ok: true };
     },

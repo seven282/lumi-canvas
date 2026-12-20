@@ -22,18 +22,10 @@ button:active:not(:disabled):not(.no-press) {
 /* Vertically centred floating buttons (image-preview prev/next):
    centring and press scale compose instead of the press
    replacing the centring transform and jumping half a height. */
-.center-y {
-  transform: translateY(-50%);
-}
-button.center-y:active:not(:disabled):not(.no-press) {
-  transform: translateY(-50%) scale(0.97);
-}
-button[aria-expanded] .chevron-rotate {
-  transition: transform var(--dur-standard) var(--ease-standard);
-}
-button[aria-expanded="true"] .chevron-rotate {
-  transform: rotate(180deg);
-}
+.center-y { transform: translateY(-50%); }
+button.center-y:active:not(:disabled):not(.no-press) { transform: translateY(-50%) scale(0.97); }
+button[aria-expanded] .chevron-rotate { transition: transform var(--dur-standard) var(--ease-standard); }
+button[aria-expanded="true"] .chevron-rotate { transform: rotate(180deg); }
 @media (hover: hover) {
   .icon-lift:hover svg {
     transform: translateY(-1px);
@@ -50,12 +42,8 @@ input, textarea, select {
     background-color var(--dur-micro) var(--ease-standard),
     box-shadow var(--dur-micro) var(--ease-standard);
 }
-input:focus, textarea:focus, select:focus {
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-.color-swatch[aria-pressed="true"] {
-  transform: scale(1.18);
-}
+input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
+.color-swatch[aria-pressed="true"] { transform: scale(1.18); }
 
 /* Cards: shadow/border ease on select; lift while dragging, settle
    back on release (follow-through). */
@@ -179,16 +167,8 @@ input:focus, textarea:focus, select:focus {
   from { opacity: 0; transform: translateY(-10px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@keyframes list-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(-8px) scale(0.98); }
-}
 .list-in {
   animation: list-in var(--dur-panel) var(--ease-enter) both;
-  transform-origin: 0 0;
-}
-.list-out {
-  animation: list-out var(--dur-exit) var(--ease-exit) both;
   transform-origin: 0 0;
 }
 
@@ -262,17 +242,23 @@ input:focus, textarea:focus, select:focus {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.stagger-in {
-  animation: stagger-in var(--dur-standard) var(--ease-enter) both;
-}
+.stagger-in { animation: stagger-in var(--dur-standard) var(--ease-enter) both; }
+/* Fixed stagger steps (empty-state choreography): delay in
+   --delay-stagger units, no inline ms literals. Dynamic lists
+   use lib/motion staggerDelay() for the same rhythm. Doubled
+   class beats later-layer animation shorthands (.skeleton in
+   components.css) that would reset the delay to 0. */
 @keyframes link-grow {
   from { transform: scaleX(0); opacity: 0; }
   to { transform: scaleX(1); opacity: 1; }
 }
-.empty-link {
-  transform-origin: 0 50%;
-  animation: link-grow var(--dur-panel) var(--ease-enter) both;
-}
+.empty-link { transform-origin: 0 50%; animation: link-grow var(--dur-panel) var(--ease-enter) both; }
+.delay-step-1.delay-step-1 { animation-delay: var(--delay-stagger); }
+.delay-step-15.delay-step-15 { animation-delay: calc(var(--delay-stagger) * 1.5); }
+.delay-step-25.delay-step-25 { animation-delay: calc(var(--delay-stagger) * 2.5); }
+.delay-step-35.delay-step-35 { animation-delay: calc(var(--delay-stagger) * 3.5); }
+.delay-step-4.delay-step-4 { animation-delay: calc(var(--delay-stagger) * 4); }
+.delay-step-5.delay-step-5 { animation-delay: calc(var(--delay-stagger) * 5); }
 
 /* Save indicator breathes while a mutation is in flight */
 @keyframes save-pulse {
@@ -323,7 +309,7 @@ input:focus, textarea:focus, select:focus {
 @media (prefers-reduced-motion: reduce) {
   .rise-in, .edge-flow, .edge-draw, .node-enter, .node-toolbar-in,
   .menu-in, .menu-out, .menu-up-in, .menu-up-out,
-  .inspector-in, .inspector-out, .list-in, .list-out,
+  .inspector-in, .inspector-out, .list-in,
   .dialog-in, .dialog-out, .backdrop-in, .backdrop-out,
   .toast-in, .toast-out, .toast-check, .banner-in, .banner-out,
   .stagger-in, .empty-link, .save-dot-busy, .port-source, .node-highlight {

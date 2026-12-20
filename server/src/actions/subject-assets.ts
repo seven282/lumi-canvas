@@ -5,7 +5,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { count, desc, eq, inArray, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { clampCardH, clampCardW, clampData, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
-import { assertBoardExists, nodeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, pruneRetention } from "../shared";
+import { assertBoardExists, nodeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity, nextNodeId } from "../shared";
 import { parseAuxImages, parseRefIdList, placeAuxCards, type AuxImage } from "./subject-aux";
 export { parseAuxImages, parseRefIdList, placeAuxCards, type AuxImage } from "./subject-aux";
 import { idSchema } from "../validation";
@@ -14,7 +14,7 @@ export const subjectAssetActions = {
   saveSubjectAsset: defineAction({
     description: "把主体卡整包存入主体资产库：主图 + 最多 3 张辅助参考图 + 音色 + @名，跨项目一键放入。",
     request: z.object({ nodeId: idSchema }),
-    response: z.object({ id: z.number(), auxCount: z.number() }),
+    response: z.object({ id: z.number(), auxCount: z.number(), pruned: z.number() }),
     async handler(ctx, args) {
       const node = await getNodeRow(ctx, args.nodeId);
       if (node.kind !== "subject") throw new Error("只有主体卡能存为主体资产包。");
@@ -31,6 +31,7 @@ export const subjectAssetActions = {
           ? [{ title: aux.title, imageBlobKey: aux.imageBlobKey, thumbBlobKey: aux.thumbBlobKey }]
           : [];
       });
+      await assertTemplateCapacity(ctx);
       const rest = { ...data }; delete rest.refIds;
       const [row] = await db.insert(schema.cardTemplates).values({
         name: (node.title || "未命名主体").slice(0, 60), kind: "subject",
@@ -40,10 +41,9 @@ export const subjectAssetActions = {
         imageBlobKey: node.imageBlobKey, thumbBlobKey: node.thumbBlobKey,
       }).returning();
       if (!row) throw new Error("存为主体资产包失败，请再试一次。");
-      await pruneRetention(ctx, "cardTemplates");
       await logActivity(ctx, node.boardId, "存主体资产包", `「${row.name}」辅助图 ${auxImages.length} 张`);
       ctx.invalidateQueries();
-      return { id: row.id, auxCount: auxImages.length };
+      return { id: row.id, auxCount: auxImages.length, pruned: 0 };
     },
   }),
   listSubjectAssets: defineAction({
@@ -107,19 +107,27 @@ export const subjectAssetActions = {
       const siblings = await db.select({ z: schema.nodes.z }).from(schema.nodes)
         .where(eq(schema.nodes.boardId, args.boardId));
       const zTop = siblings.reduce((m, s2) => Math.max(m, s2.z), 0);
-      const [row] = await db.insert(schema.nodes).values({
-        boardId: args.boardId, kind: "subject", title: clampTitle(tpl.title),
-        x: Math.round(args.x), y: Math.round(args.y), w: clampCardW(tpl.w), h: clampCardH(tpl.h),
-        z: zTop + 1, color: tpl.color.slice(0, 20), data: JSON.stringify(clampData(data)),
-        imageBlobKey: tpl.imageBlobKey, thumbBlobKey: tpl.thumbBlobKey,
-      }).returning();
-      if (!row) throw new Error("放入主体资产包失败，请再试一次。");
+      // Atomic apply (review 140): subject + aux + edges + refIds
+      // in ONE batch with pre-assigned ids — a mid-way failure
+      // used to leave a half-placed subject and retry duplicated.
+      const subjectId = await nextNodeId(ctx);
+      const now = new Date();
+      const subjectData = { ...data };
       const auxCount = await placeAuxCards(ctx, {
-        boardId: args.boardId, subjectId: row.id, subjectTitle: tpl.title,
-        subjectData: data, x: args.x, y: args.y, subjectW: tpl.w,
+        boardId: args.boardId, subjectId, subjectTitle: tpl.title,
+        subjectData, x: args.x, y: args.y, subjectW: tpl.w,
         zBase: zTop + 2, auxImages,
+        subjectInsert: db.insert(schema.nodes).values({
+          id: subjectId,
+          boardId: args.boardId, kind: "subject", title: clampTitle(tpl.title),
+          x: Math.round(args.x), y: Math.round(args.y), w: clampCardW(tpl.w), h: clampCardH(tpl.h),
+          z: zTop + 1, color: tpl.color.slice(0, 20),
+          data: JSON.stringify(clampData(subjectData)),
+          imageBlobKey: tpl.imageBlobKey, thumbBlobKey: tpl.thumbBlobKey,
+          createdAt: now, updatedAt: now,
+        }),
       });
-      if (auxCount > 0) row.data = (await getNodeRow(ctx, row.id)).data;
+      const row = await getNodeRow(ctx, subjectId);
       await touchBoard(ctx, args.boardId);
       await logActivity(ctx, args.boardId, "放入主体资产包", `「${tpl.name}」辅助图 ${auxCount} 张`);
       ctx.invalidateQueries();

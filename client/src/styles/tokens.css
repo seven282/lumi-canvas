@@ -190,7 +190,7 @@
   --status-doing: #0878c8;
   --status-review: #b45309;
   --status-done: #047857;
-  --status-none: #c7c7cc;
+  --status-none: #7c7c82; /* 4.15:1 on white (was #c7c7cc, 1.68:1) */
   --due-overdue: #c81e1e;
   --due-today: #b45309;
   --due-soon: #a16207;
@@ -203,14 +203,14 @@
   --cat-indigo: #6366f1;
   --cat-sky: #0284c7;
   --cat-teal: #0d9488;
-  --cat-green: #65a30d;
+  --cat-green: #4d7c0f; /* 4.99:1 on white (was #65a30d, 3.09:1) */
   --cat-orange-soft: rgba(234, 88, 12, 0.14);
   --cat-rose-soft: rgba(217, 79, 112, 0.14);
   --cat-violet-soft: rgba(124, 92, 214, 0.14);
   --cat-indigo-soft: rgba(99, 102, 241, 0.14);
   --cat-sky-soft: rgba(2, 132, 199, 0.14);
   --cat-teal-soft: rgba(13, 148, 136, 0.14);
-  --cat-green-soft: rgba(101, 163, 13, 0.16);
+  --cat-green-soft: rgba(77, 124, 15, 0.16);
 }
 /* ---- Round 10: Jimeng immersive layout ---------------------------
    Full-screen canvas, no docked columns. Dark is the default theme
@@ -284,6 +284,7 @@
 }
 :root.theme-light {
   color-scheme: light;
+  --favorite: #b45309; /* 5.02:1 on white (shared #f59e0b is 2.15:1) */
   --bg: #ececee;
   --canvas: #ececee;
   --dot: #c6c6cd;

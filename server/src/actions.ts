@@ -1,5 +1,5 @@
 // Component engineering (v1.0.0): server actions split by domain
-// under ./actions/ — domain files, 73 actions: boards /
+// under ./actions/ — domain files, 74 actions: boards /
 // nodes / nodes-clone / media / generation / library / ai
 // (ai-ui merged inside ai.ts) / bookmarks / subject-assets /
 // ops / ai-models (BYOK, v1.6.39). This entry only merges

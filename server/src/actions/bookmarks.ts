@@ -101,10 +101,14 @@ export const bookmarkActions = {
         .where(eq(schema.viewBookmarks.id, args.id))
         .limit(1);
       if (!bm) throw new Error("这个书签已经不在了，请刷新再试。");
-      await db
+      const updated = await db
         .update(schema.viewBookmarks)
         .set({ name: args.name })
-        .where(eq(schema.viewBookmarks.id, args.id));
+        .where(eq(schema.viewBookmarks.id, args.id))
+        .returning({ id: schema.viewBookmarks.id });
+      if (updated.length === 0) {
+        throw new Error("这个书签已经不在了，请刷新再试。");
+      }
       await logActivity(ctx, bm.boardId, "书签改名", `「${bm.name}」→「${args.name}」`);
       ctx.invalidateQueries();
       return { id: args.id, name: args.name };
@@ -117,10 +121,13 @@ export const bookmarkActions = {
     async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const [bm] = await db.select().from(schema.viewBookmarks).where(eq(schema.viewBookmarks.id, args.id)).limit(1);
-      await db.delete(schema.viewBookmarks).where(eq(schema.viewBookmarks.id, args.id));
-      if (bm) await logActivity(ctx, bm.boardId, "删除书签视角", `「${bm.name}」`);
+      const gone = await db.delete(schema.viewBookmarks)
+        .where(eq(schema.viewBookmarks.id, args.id))
+        .returning({ id: schema.viewBookmarks.id });
+      const deleted = gone.length > 0;
+      if (deleted && bm) await logActivity(ctx, bm.boardId, "删除书签视角", `「${bm.name}」`);
       ctx.invalidateQueries();
-      return { ok: true, deleted: !!bm };
+      return { ok: true, deleted };
     },
   }),
 };

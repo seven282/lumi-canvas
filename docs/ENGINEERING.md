@@ -17,8 +17,10 @@ bun scripts/check.mjs   # 全部生产门禁
 → 依赖卫生 → 工作流护栏 → API 文档新鲜度 → 性能预算 →
 全部测试 + 覆盖率门槛。任一红，整体红。typecheck 在本地/
 pre-commit 以真实 SDK 类型跑全量 client+server；CI 装不了
-file: 的 SDK，只跑 sdk-stub 类型覆盖的 server core +
-validation 子集并明示（scripts/check-typecheck.mjs）。
+file: 的 SDK，改用 scripts/sdk-type-shim.d.ts 建模 SDK
+表面，跑 server 全量 + client lib/api 并明示
+（scripts/check-typecheck.mjs）；components/hooks 全量
+仍只在本地以真实 SDK + @types/react 跑。
 启用提交前检查（每 clone 一次）：
 
 ```bash
@@ -41,9 +43,9 @@ git config core.hooksPath .githooks
   数——上限均为落地时实测值，只减不增。
 - `scripts/format-check.mjs`：LF、无行尾空白、无 Tab 缩进、
   文件末尾换行；`--fix` 自动修复。
-- 编辑器侧：`.editorconfig` + `.prettierrc.json` +
-  `eslint.config.mjs`（镜像同一套规则，装了 ESLint/Prettier
-  的编辑器直接生效；加规则时两边同步）。
+- 编辑器侧：`.editorconfig` + `.prettierrc.json`。无
+  ESLint 配置（旧配置引用了从未安装的插件，评审 164 已
+  删除）；`scripts/lint.mjs` 是唯一 lint 权威。
 
 ## 类型安全
 
@@ -51,10 +53,10 @@ git config core.hooksPath .githooks
   + `noUnusedLocals/Parameters` + `verbatimModuleSyntax` 等
   全开，client/server 共用。
 - `any` 清零（v1.1.0 修掉最后一处），lint 防扩散。
-- 服务端边界：73 个 action 全部有 Zod request/response
+- 服务端边界：74 个 action 全部有 Zod request/response
   schema（冒烟测试守卫），坐标/数据/blob key 有边界校验。
   集成测试经每个 action 自己的 request schema 解析后调
-  handler（与运行时一致），覆盖 54/73 个 action；其余为
+  handler（与运行时一致），覆盖 54/74 个 action；其余为
   需真实模型工具的 AI/生成类。
 
 ## 测试与覆盖率
@@ -73,9 +75,12 @@ git config core.hooksPath .githooks
   （client lib 全部文件全枚举 + server core/validation，
   未被测试触达按 0% 计）按文件行数加权硬门槛行 ≥80%、
   函数 ≥81%，低于 50% 行覆盖的核心文件数棘轮只减不增
-  且每轮列明文件名。components+hooks 与 server/actions
-  两档同法全枚举报表（首次实测约 1.5% 与 82/74%），
-  记录下限只报不拦一轮，下一轮开启棘轮。旧的 90/90 是
+  且每轮列明文件名。其余档同法全枚举并强制下限
+  （评审 144，2026-12-20 实测后抬升）：
+  components+hooks 行 ≥3%、函数 ≥2.6%；
+  components 行 ≥3.7%、函数 ≥1.9%；
+  hooks 行 ≥0.8%、函数 ≥4.8%；
+  server/actions 行 ≥75%、函数 ≥70%。旧的 90/90 是
   未加权均值且只算 bun 输出里出现的文件，会被小文件
   稀释、盲区不扣分，已废弃。
 - E2E 冒烟分两层：`tests/smoke.test.ts` 静态层（启动路径、
@@ -85,13 +90,13 @@ git config core.hooksPath .githooks
 
 ## 性能预算
 
-- `scripts/check-bundle.mjs`：JS ≤1.616MB、CSS ≤101KB、
-  合计 ≤1.714MB，另有 gzip 预算（JS ≤520KB、CSS ≤19KB、
-  合计 ≤535KB）与按目录/最大文件的源码体积报表。预算
+- `scripts/check-bundle.mjs`：JS ≤1.5MB、CSS ≤101KB、
+  合计 ≤1.598MB，另有 gzip 预算（JS ≤478KB、CSS ≤19KB、
+  合计 ≤494KB）与按目录/最大文件的源码体积报表。预算
   只降不升、新重量须等量置换；CI 构建不出产物，两套
-  工作流以 `BUNDLE_BUDGET_SKIP=1` 显式声明跳过并打印
-  警告，缺声明直接红（本地/pre-commit 守预算），
-  报表照常打印。
+  工作流以 `BUNDLE_BUDGET_SKIP=1` 显式声明，脚本改跑
+  client/src 源码体积近似预算（评审 145），缺声明直接
+  红（本地/pre-commit 守真实包预算），报表照常打印。
 - 图片：卡片图经 SafeImage 懒加载 + 缩略图优先；全部
   `<img>` 带 `loading`/`decoding="async"`（lint 守卫）。
 - 首屏：index.html 启动兜底 + 慢首屏（>4s）记一条运行
@@ -141,5 +146,6 @@ git config core.hooksPath .githooks
 - 死代码：`any` 清零；重复工具函数扫描后仅剩 props 名单
   与导出模板（结构性重复，非逻辑重复）；日志脱敏双镜像
   是跨 bundle 的有意镜像，规则与测试保持一致。
-- 版本一致性修复：package.json 恢复 version 字段 +
-  scripts 入口（check/test/lint/format/coverage/bundle/docs）。
+- 版本一致性修复：package.json 恢复 version 字段；
+  scripts 只有 build/typecheck，门禁一律
+  `bun scripts/*.mjs` 直跑（不依赖 package scripts）。

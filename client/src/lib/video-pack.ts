@@ -3,7 +3,10 @@
 // reference), then ZIP prompt, negative prompt, frames and linked
 // subject references.
 import { api } from "../api";
-import { hasCardImage, makeZipBlobAsync, sanitizeFileBase, type ZipPartEntry } from "../lib/core";
+import { hasCardImage } from "../lib/card-layers";
+import { makeZipBlobAsync } from "../lib/zip-async";
+import { sanitizeFileBase } from "../lib/primitives";
+import type { ZipPartEntry } from "../lib/zip-async";
 import { referenceNodeFor, referencePayloadFor } from "../lib/image-tools";
 import { shotVideoPrompt } from "../lib/prompt-pack";
 import { saveBlob, saveNoticeText } from "../lib/save-file";
