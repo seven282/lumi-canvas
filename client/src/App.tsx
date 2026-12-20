@@ -90,7 +90,7 @@ export function App() {
     showSearch, setShowSearch, recentCards, setRecentCards, pendingFocusRef, finishGuide,
     showBoards, setShowBoards, showExportMenu, setShowExportMenu, showExportMore, setShowExportMore,
     exportBusy, setExportBusy, showTidyMenu, setShowTidyMenu, readOnlyManual, setReadOnly,
-    showBookmarks, setShowBookmarks, closeMenus, closePanels, isOnline, generatingId,
+    showBookmarks, setShowBookmarks, showZoomMenu, setShowZoomMenu, closeMenus, closePanels, isOnline, generatingId,
     setGeneratingId, showStory, setShowStory, variantNodeId, setVariantNodeId, angleNodeId, refineNodeId, setRefineNodeId,
     setAngleNodeId, batchDialog, setBatchDialog, showShortcuts, setShowShortcuts, variantInstruction,
     setVariantInstruction, imageEditId, setImageEditId, imageEditTab, pngExportId, setPngExportId,
@@ -463,7 +463,7 @@ export function App() {
           fitAll={fitAll} zoomToSelection={zoomToSelection} futureRef={futureRef} historyBusy={historyBusy} pastRef={pastRef} redo={redo}
           setShowAssets={setShowAssets} setShowBookmarks={setShowBookmarks} setShowLayers={setShowLayers} setShowTimeline={setShowTimeline} showBookmarks={showBookmarks}
           showLayers={showLayers} showMinimap={showMinimap} showNotice={showNotice} showTimeline={showTimeline} toggleMinimap={toggleMinimap}
-          undo={undo} viewport={viewport} zoomStep={zoomStep}
+          undo={undo} viewport={viewport} zoomStep={zoomStep} showZoomMenu={showZoomMenu} setShowZoomMenu={setShowZoomMenu}
         />
         <TimelineDock
           addNode={addNode} animateViewport={animateViewport} canvasRef={canvasRef} canvasSize={canvasSize} edges={edges}
