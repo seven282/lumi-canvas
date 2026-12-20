@@ -4,10 +4,14 @@
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
     min-height: 2rem;
   }
+  /* Document never scrolls (all scroll regions internal):
+     focusing a bottom-sheet dialog otherwise scrolls the
+     whole shell up and clips top bar / banners off-screen. */
   html, body, #root {
     height: 100%;
     overscroll-behavior: none;
   }
+  html, body { overflow: hidden; }
   body {
     background: var(--bg);
     color: var(--text);
@@ -45,13 +49,11 @@
   }
 }
 
-/* Full-screen shell. 100vh first: older Android WebViews don't know
-   dvh, and a dropped height collapses this all-absolute layout to a
-   blank page. Supporting browsers take the dvh line. */
-.app-shell {
-  height: 100vh;
-  height: 100dvh;
-}
+/* Full-screen shell, fixed to the viewport: in the Muse
+   shell iframe a 100dvh box can start above the visible
+   area (top bar / banners clipped); fixed inset-0 anchors
+   it. Height lines stay as the older-WebView fallback. */
+.app-shell { position: fixed; inset: 0; }
 
 /* Floating glass chrome: top bar, tool rail, zoom, panels */
 .glass-panel {
@@ -67,9 +69,7 @@
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
 }
 
-.no-touch-action {
-  touch-action: none;
-}
+.no-touch-action { touch-action: none; }
 
 /* Older Android WebViews (pre-Chrome 104) ignore the independent
    `translate` / `rotate` properties Tailwind v4's translate/rotate

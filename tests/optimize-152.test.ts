@@ -46,8 +46,12 @@ describe("全局隐藏滚动条", () => {
     const base = read("client/src/styles/base.css");
     expect(base).toContain("overscroll-behavior: contain");
     expect(base).toContain('[role="dialog"]');
-    // No overflow suppression snuck in with the hidden bars.
-    expect(base).not.toContain("overflow: hidden");
+    // No overflow suppression on scroll regions snuck in with
+    // the hidden bars; only the document itself is locked
+    // (canvas app — focusing a bottom sheet must not scroll
+    // the shell and clip the top bar / banners).
+    expect(base).toContain("html, body { overflow: hidden; }");
+    expect(base.match(/overflow: hidden/g)).toHaveLength(1);
   });
 
   test("边缘渐隐由滚动时间线驱动，不滚/到底不淡、无支持不淡", () => {
