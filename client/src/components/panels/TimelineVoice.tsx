@@ -9,6 +9,7 @@ import { durationDistribution } from "../../lib/shot-duration";
 import { buildVoiceScript } from "../../lib/voice-script";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import type { CanvasNode } from "../../lib/types";
+import { Button } from "../ui";
 
 export function TimelineVoice(props: {
   shots: CanvasNode[];
@@ -62,25 +63,21 @@ export function TimelineVoice(props: {
           时长分布：{dist.verdict}
           {dist.unsetCount > 0 ? `（${dist.unsetCount} 镜没填时长）` : ""}
         </span>
-        <button
-          type="button"
+        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-[var(--accent)]"
           aria-label="导出配音稿 TXT"
           disabled={exporting != null}
           onClick={() => void exportScript("txt")}
-          className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] disabled:opacity-50"
         >
           <AudioLines size={12} />
           {exporting === "txt" ? "导出中…" : "配音稿 TXT"}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)]"
           aria-label="导出配音稿 Markdown"
           disabled={exporting != null}
           onClick={() => void exportScript("md")}
-          className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] disabled:opacity-50"
         >
           {exporting === "md" ? "导出中…" : "配音稿 MD"}
-        </button>
+        </Button>
       </p>
       <div className="mt-1.5 flex items-end gap-2" aria-label="各时长区间镜头数">
         {dist.buckets.map((bucket) => (

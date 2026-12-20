@@ -8,6 +8,7 @@ import { type InspectorProps } from "../Inspector";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
+import { Button } from "../../ui";
 
 export function ShotQcSection(input: {
   data: Record<string, string>;
@@ -90,16 +91,14 @@ export function ShotQcSection(input: {
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <span className="text-[13px] text-[var(--dim)]">{suggestion.hint}</span>
                         {shotSec !== suggestion.sec && (
-                          <button
-                            type="button"
+                          <Button variant="primary" size="sm"
                             aria-label={`应用建议时长 ${suggestion.sec} 秒到这个镜头`}
                             onClick={() =>
                               setData((d) => ({ ...d, duration: `${suggestion.sec} 秒` }))
                             }
-                            className="rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)]"
                           >
                             应用 {suggestion.sec} 秒
-                          </button>
+                          </Button>
                         )}
                       </div>
                     )}

@@ -11,7 +11,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { Select } from "../../ui";
+import { Button, Select } from "../../ui";
 export function ShotFramesSection(input: {
   data: Record<string, string>;
   imageOptions: CanvasNode[];
@@ -164,8 +164,7 @@ export function ShotFramesSection(input: {
                   frameTitlesOf({ ...node, data }, props.allNodes),
                 ) || "填好场景和动作后这里会自动拼好。"}
               </p>
-              <button
-                type="button"
+              <Button variant="primary" className="mt-2 w-full"
                 aria-label="复制拼好的视频提示词"
                 onClick={() => {
                   const text = shotVideoPrompt(
@@ -184,18 +183,15 @@ export function ShotFramesSection(input: {
                     ),
                   );
                 }}
-                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-medium text-[var(--on-accent)]"
               >
                 <Copy size={15} /> 一键复制拼好的提示词
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button variant="ghost" className="mt-2 w-full"
                 aria-label="导出视频提示词包，缺首尾帧时先自动生成"
                 onClick={() => props.onVideoPack()}
-                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--surface-2)] px-3 py-2.5 text-sm font-medium"
               >
                 <Clapperboard size={15} /> 导出视频包（提示词 + 首尾帧 + 参考图）
-              </button>
+              </Button>
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">没挂首尾帧时先按参考描述生成两帧再打包，ZIP 含提示词、负面词、首尾帧与主体参考图。</p>
               <div className="mt-3 border-t border-[var(--border)] pt-3">
                 <p className="field-label">

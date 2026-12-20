@@ -7,26 +7,38 @@ import { Loader2 } from "lucide-react";
 
 type NativeButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
-export type ButtonVariant = "primary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "ghost" | "surface" | "danger";
+export type ButtonSize = "sm" | "md";
 
-/** Pill button for dialogs and panels （主按钮 / 次按钮 / 危险按钮）.
- *  `loading` is the loading state of the 8-state system: spinner,
- *  disabled and aria-busy together, label kept for context. */
+/** Pill button for dialogs and panels （主按钮 / 次按钮 / 表面按钮 /
+ *  危险按钮）. `surface` is the white pill used on surface-2
+ *  panels; `size="sm"` is the dense panel-row spec (v1.6.24
+ *  batch 3, replacing the hand-written rounded-full + px/py/
+ *  text-size strings). `loading` is the loading state of the
+ *  8-state system: spinner, disabled and aria-busy together,
+ *  label kept for context. Callers pass layout classes only. */
 export function Button({
   variant = "ghost",
+  size = "md",
   className = "",
   type = "button",
   loading = false,
   disabled,
   children,
   ...rest
-}: NativeButtonProps & { variant?: ButtonVariant; loading?: boolean }) {
+}: NativeButtonProps & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  loading?: boolean;
+}) {
   return (
     <button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`ui-btn ui-btn-${variant}${className ? ` ${className}` : ""}`}
+      className={`ui-btn ui-btn-${variant}${size === "sm" ? " ui-btn-sm" : ""}${
+        className ? ` ${className}` : ""
+      }`}
       {...rest}
     >
       {loading && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}

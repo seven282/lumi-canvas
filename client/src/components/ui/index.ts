@@ -2,7 +2,7 @@
 // re-implement button / menu / dialog / input chrome inline.
 // Catalog + usage rules: docs/COMPONENTS.md.
 export { Button, IconButton, DarkBarButton, DarkBarDivider } from "./Button";
-export type { ButtonVariant } from "./Button";
+export type { ButtonVariant, ButtonSize } from "./Button";
 export { MenuItem, MenuGroup, MenuDivider, ContextMenuItem } from "./Menu";
 export { DialogShell, DialogPanel, DialogHeader, useDialogKeyboard } from "./Dialog";
 export { Input, Textarea, Select, ColorInput, FileInput } from "./Input";

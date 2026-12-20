@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ClipboardCheck, Download } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
 import { buildReviewReport, uiReview } from "../../lib/ui-review";
+import { Button } from "../ui";
 
 export function UiReviewBar(props: {
   design: UiDesign;
@@ -39,10 +40,8 @@ export function UiReviewBar(props: {
         <span className="min-w-0 flex-1 text-xs leading-relaxed text-[var(--dim)]">
           {review.verdict}
         </span>
-        <button
-          type="button"
+        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-[var(--accent)]"
           aria-label="导出设计评审报告 Markdown"
-          className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)]"
           onClick={() => {
             props.downloadText(
               `${props.title || props.design.name || "ui-design"}-评审报告.md`,
@@ -57,7 +56,7 @@ export function UiReviewBar(props: {
           }}
         >
           <Download size={12} /> 评审报告
-        </button>
+        </Button>
       </div>
       {current ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -82,22 +81,18 @@ export function UiReviewBar(props: {
             <span className="font-medium">{current.title}</span>
             <span className="text-[var(--dim)]">：{current.detail}</span>
           </button>
-          <button
-            type="button"
+          <Button variant="ghost" size="sm" className="shrink-0"
             aria-label="上一条评审问题"
-            className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
             onClick={() => step(-1)}
           >
             上一条
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button variant="ghost" size="sm" className="shrink-0"
             aria-label="下一条评审问题"
-            className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
             onClick={() => step(1)}
           >
             下一条
-          </button>
+          </Button>
         </div>
       ) : (
         <p className="mt-1 text-xs text-[var(--dim)]">规则问题清零，走查清单在右侧「走查」页签逐项确认。</p>

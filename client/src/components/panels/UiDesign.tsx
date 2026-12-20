@@ -5,7 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";
 
 import { useUiDesignEditor, type UiDesignEditorProps } from "../../hooks/useUiDesignEditor";
-import { Checkbox, Chip, ChipRow, IconButton, Select, useDialogKeyboard, Input, Slider, Textarea } from "../ui";
+import { Button, Checkbox, Chip, ChipRow, IconButton, Select, useDialogKeyboard, Input, Slider, Textarea } from "../ui";
 import { activeVariantKey, applyVariantToSameType, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
 import { addStateVariants, designSummary, FRAME_PRESETS, IOS_TYPE_SCALE, makeElement, parseDesign, serializeDesign, UI_ELEMENT_STATES, UI_STATE_LABELS, type UiElement } from "../../lib/ui-design";
 import { exportHtml } from "../../lib/ui-design-export";
@@ -77,11 +77,10 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
       </p>
       <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">{f.detail}</p>
       {f.fix && (
-        <button type="button" aria-label={`应用修复：${f.title}`}
-          className="mt-2 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--on-accent)]"
+        <Button variant="primary" size="sm" className="mt-2"  aria-label={`应用修复：${f.title}`}
           onClick={() => applyFix(f)}>
           应用修复
-        </button>
+        </Button>
       )}
     </div>
   ));
@@ -125,11 +124,10 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     </p>
                     <p>距画板左 {gaps.frameLeft}pt · 上 {gaps.frameTop}pt；邻居左 {fmt(gaps.left)} · 右 {fmt(gaps.right)} · 上 {fmt(gaps.above)} · 下 {fmt(gaps.below)}{gaps.nearest != null ? `；最近 ${gaps.nearest}pt` : ""}</p>
                     {!gaps.onScale && !selected.locked && (
-                      <button type="button" aria-label="把选中元素吸附到间距阶梯"
-                        className="mt-1 rounded-full bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--accent)]"
+                      <Button variant="surface" size="sm" className="mt-1 text-[var(--accent)]"  aria-label="把选中元素吸附到间距阶梯"
                         onClick={() => patchElement(selected.id, { x: snapToStep(selected.x, design.theme.space), y: snapToStep(selected.y, design.theme.space) })}>
                         吸附到阶梯
-                      </button>
+                      </Button>
                     )}
                   </div>
                 );
@@ -234,9 +232,8 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     ).length;
                     if (sameType < 2) return null;
                     return (
-                      <button type="button"
+                      <Button variant="ghost" size="sm" className="w-full"
                         aria-label={`把变体「${active.label}」套用到全部 ${sameType} 个同类元素`}
-                        className="w-full rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium"
                         onClick={() => {
                           const result = applyVariantToSameType(
                             designRef.current.elements,
@@ -252,7 +249,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                           );
                         }}>
                         套用到全部同类（{sameType} 个）
-                      </button>
+                      </Button>
                     );
                   })()}
                 </>
@@ -270,11 +267,10 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     </button>
                   ))}
                 </div>
-                <button type="button" aria-label="生成默认按下禁用三状态变体行"
-                  className="mt-1.5 w-full rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium"
+                <Button variant="ghost" size="sm" className="mt-1.5 w-full"  aria-label="生成默认按下禁用三状态变体行"
                   onClick={() => { commit(addStateVariants(designRef.current, selected.id)); props.showNotice("已生成默认 / 按下 / 禁用三状态变体行"); }}>
                   一键生成三状态变体行
-                </button>
+                </Button>
               </div>
               <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
                 点击跳转（原型流程）
@@ -298,7 +294,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 <Slider label="不透明度" min={5} max={100} value={Math.round(selected.opacity * 100)} onChange={(v) => patchElement(selected.id, { opacity: v / 100 }, false)} />
               </label>
               <div className="flex flex-wrap gap-1.5 pt-1">
-                <button type="button" aria-label="上移一层" className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px]"
+                <Button variant="ghost" size="sm" className="gap-1"  aria-label="上移一层"
                   onClick={() => {
                     const idx = design.elements.findIndex((e) => e.id === selected.id);
                     if (idx < 0 || idx >= design.elements.length - 1) return;
@@ -306,8 +302,8 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     const [moved] = els.splice(idx, 1);
                     if (moved) els.splice(idx + 1, 0, moved);
                     commit({ ...design, elements: els });
-                  }}><ArrowUp size={14} /> 上移</button>
-                <button type="button" aria-label="下移一层" className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px]"
+                  }}><ArrowUp size={14} /> 上移</Button>
+                <Button variant="ghost" size="sm" className="gap-1"  aria-label="下移一层"
                   onClick={() => {
                     const idx = design.elements.findIndex((e) => e.id === selected.id);
                     if (idx <= 0) return;
@@ -315,13 +311,13 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     const [moved] = els.splice(idx, 1);
                     if (moved) els.splice(idx - 1, 0, moved);
                     commit({ ...design, elements: els });
-                  }}><ArrowDown size={14} /> 下移</button>
-                <button type="button" aria-label="复制元素" className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px]"
+                  }}><ArrowDown size={14} /> 下移</Button>
+                <Button variant="ghost" size="sm" className="gap-1"  aria-label="复制元素"
                   onClick={() => {
                     const copy = makeElement({ ...selected, id: undefined, x: selected.x + 16, y: selected.y + 16, name: `${selected.name} 副本` });
                     commit({ ...design, elements: [...design.elements, copy] });
                     setSelectedId(copy.id);
-                  }}><Copy size={14} /> 复制</button>
+                  }}><Copy size={14} /> 复制</Button>
                 <button type="button" aria-label="删除元素" className="flex items-center gap-1 rounded-full bg-[var(--danger-soft)] px-3 py-1.5 text-[13px] text-[var(--danger)]"
                   onClick={() => {
                     commit({ ...design, elements: design.elements.filter((e) => e.id !== selected.id) });
@@ -343,9 +339,9 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 </Select>
               </label>
               <p className="text-[13px] text-[var(--dim)]">{designSummary(design)}</p>
-              <button type="button" aria-label="一键品评检查" className="rounded-full bg-[var(--surface-2)] px-4 py-2 text-sm font-medium" onClick={runCritique}>
+              <Button variant="ghost"  aria-label="一键品评检查"  onClick={runCritique}>
                 规范检查（iOS HIG + 去 AI 味）
-              </button>
+              </Button>
               {renderFindings()}
             </div>
           )
@@ -394,12 +390,12 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           </p>
         </div>
         <div className="hidden items-center gap-1 sm:flex">
-          <button type="button" aria-label="撤销" className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px]" onClick={undo}>撤销</button>
-          <button type="button" aria-label="重做" className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px]" onClick={redo}>重做</button>
-          <button type="button" aria-label="缩小画板" className="rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-[13px]" onClick={() => setScale((s) => Math.max(0.08, s / 1.25))}>−</button>
+          <Button variant="ghost" size="sm"  aria-label="撤销"  onClick={undo}>撤销</Button>
+          <Button variant="ghost" size="sm"  aria-label="重做"  onClick={redo}>重做</Button>
+          <Button variant="ghost" size="sm"  aria-label="缩小画板"  onClick={() => setScale((s) => Math.max(0.08, s / 1.25))}>−</Button>
           <span className="min-w-[44px] text-center text-xs tabular-nums text-[var(--dim)]">{Math.round(scale * 100)}%</span>
-          <button type="button" aria-label="放大画板" className="rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-[13px]" onClick={() => setScale((s) => Math.min(3, s * 1.25))}>+</button>
-          <button type="button" aria-label="适应画板" className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px]" onClick={fit}>适应</button>
+          <Button variant="ghost" size="sm"  aria-label="放大画板"  onClick={() => setScale((s) => Math.min(3, s * 1.25))}>+</Button>
+          <Button variant="ghost" size="sm"  aria-label="适应画板"  onClick={fit}>适应</Button>
         </div>
         <button type="button" aria-label={reviewMode ? "退出设计评审模式" : "进入设计评审模式：隐藏编辑面板，逐条走评审问题"} aria-pressed={reviewMode}
           className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium ${reviewMode ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
@@ -455,18 +451,16 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 ? `${offGridCount(design, gridSpec)} 个元素未对齐栅格`
                 : "全部元素已对齐栅格"}
             </span>
-            <button
-              type="button"
+            <Button variant="ghost" size="sm"
               aria-label="把全部元素吸附到栅格"
               disabled={props.readOnly}
-              className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium disabled:opacity-40"
               onClick={() => {
                 commit(snapDesignToGrid(design, gridSpec));
                 props.showNotice(`已吸附到 ${gridSpec.columns} 列栅格（锁定/隐藏元素不动）`);
               }}
             >
               吸附到栅格
-            </button>
+            </Button>
           </>
         )}
         <UiSafeAreaControls design={design} showSafeArea={showSafeArea} onToggleSafeArea={() => setShowSafeArea((v) => !v)} showTouchCheck={showTouchCheck} onToggleTouchCheck={() => setShowTouchCheck((v) => !v)} />
@@ -475,9 +469,8 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
             <span role="status" className={`text-xs ${overflowCount > 0 ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}>
               {overflowCount > 0 ? `${overflowCount} 个元素超出 ${breakpoint.width} 宽` : `全部元素在 ${breakpoint.width} 宽内`}
             </span>
-            <button type="button"
+            <Button variant="ghost" size="sm"
               aria-label={`导出 ${breakpoint.label} 断点 HTML（按 ${breakpoint.width} 宽缩放适配）`}
-              className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
               onClick={() => {
                 const width = breakpoint.width;
                 if (width == null) return;
@@ -489,7 +482,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 props.showNotice(`已导出 ${breakpoint.label} 断点 HTML`);
               }}>
               导出此断点
-            </button>
+            </Button>
           </>
         )}
       </div>)}

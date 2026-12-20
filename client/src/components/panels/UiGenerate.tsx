@@ -8,7 +8,7 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
-import { IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea } from "../ui";
+import { Button, IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea } from "../ui";
 import { defaultDesign, FRAME_PRESETS, parseDesign, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { UiElementView } from "./UiPreview";
 
@@ -58,11 +58,10 @@ export function UiGenerateDialog(props: {
         </label>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {examples.map((ex) => (
-            <button key={ex} type="button" aria-label={`示例：${ex}`}
-              className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs"
+            <Button variant="ghost" size="sm" key={ex}  aria-label={`示例：${ex}`}
               onClick={() => setInstruction(ex)}>
               {ex}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
@@ -79,12 +78,11 @@ export function UiGenerateDialog(props: {
             </Select>
           </label>
         </div>
-        <button type="button" aria-label="开始生成 UI" disabled={!instruction.trim() || busy}
-          className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
+        <Button variant="primary" className="mt-5 w-full"  aria-label="开始生成 UI" disabled={!instruction.trim() || busy}
           onClick={() => void run()}>
           {busy ? <Spinner size={16} /> : <Wand2 size={16} />}
           {busy ? "生成中…" : "生成界面"}
-        </button>
+        </Button>
         <p className="mt-3 text-center text-xs text-[var(--dim)]">默认按 iOS 规范 + 去 AI 味生成（大标题 / 语义色 / 安全区 / 标签栏，禁紫蓝渐变、emoji 图标、三等分卡），生成后点卡顶栏打开编辑器继续改，令牌页可视化调色。</p>
       </div>
     </div>

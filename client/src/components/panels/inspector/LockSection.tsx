@@ -8,7 +8,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { Select } from "../../ui";
+import { Button, Select } from "../../ui";
 export function LockSection(input: {
   data: Record<string, string>;
   flushSave: () => Promise<boolean>;
@@ -155,8 +155,7 @@ export function LockSection(input: {
                   </div>
                 ))}
               </div>
-              <button
-                type="button"
+              <Button variant="ghost" className="mt-2.5 w-full"
                 aria-label="一键创建多角度资产槽卡"
                 onClick={() => {
                   void flushSave()
@@ -166,10 +165,9 @@ export function LockSection(input: {
                       props.showNotice("创建资产槽失败，请再试一次"),
                     );
                 }}
-                className="mt-2.5 w-full rounded-full bg-[var(--surface-2)] px-3 py-2.5 text-sm font-medium"
               >
                 一键创建缺失的槽位卡（正 / 侧 / 背 / 表情集）
-              </button>
+              </Button>
             </div>
             )}
           </InspectorSection>

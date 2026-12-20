@@ -5,7 +5,7 @@ import { IOS_TYPE_SCALE, THEME_PRESETS, type UiDesign } from "../../lib/ui-desig
 import { exportTokens } from "../../lib/ui-design-export";
 import { contrastReport } from "../../lib/ui-critique";
 
-import { ColorInput, Input, Slider } from "../ui";
+import { Button, ColorInput, Input, Slider } from "../ui";
 export const TOKEN_LABELS: [keyof UiDesign["theme"], string][] = [
   ["primary", "主色"], ["onPrimary", "主色上文字"], ["bg", "背景"], ["surface", "表面"],
   ["surface2", "次表面"], ["text", "文字"], ["muted", "次要文字"], ["border", "描边"],
@@ -132,8 +132,7 @@ export function UiTokensTab(props: {
     ))}
   </div>
 
-  <button type="button" aria-label="复制设计令牌 CSS"
-    className="rounded-full bg-[var(--surface-2)] px-4 py-2.5 text-sm font-medium"
+  <Button variant="ghost"  aria-label="复制设计令牌 CSS"
     onClick={() => {
       const css = exportTokens(design);
       if (navigator.clipboard?.writeText) {
@@ -145,7 +144,7 @@ export function UiTokensTab(props: {
       }
     }}>
     复制令牌 CSS
-  </button>
+  </Button>
   <p className="text-[13px] leading-relaxed text-[var(--dim)]">改令牌全局生效：引用主色/表面/文字的元素一起变，导出的 HTML/React 用同一套变量，改一处全屏换主题。</p>
 </div>
   );

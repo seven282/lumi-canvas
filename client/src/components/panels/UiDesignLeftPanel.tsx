@@ -11,6 +11,7 @@ type UiElementType,
 } from "../../lib/ui-design";
 import { iconGroups } from "../../lib/ui-glyphs";
 import type { useUiDesignEditor } from "../../hooks/useUiDesignEditor";
+import { Button } from "../ui";
 
 const ELEMENT_LABELS: Record<UiElementType, string> = {
   box: "容器", text: "文字", button: "按钮", input: "输入框", image: "图片",
@@ -44,8 +45,7 @@ export function UiDesignLeftPanel(props: {
           <p className="px-1 pb-1 pt-2 text-[11px] font-semibold text-[var(--dim)]">基础元素</p>
           <div className="flex flex-wrap gap-1.5">
             {UI_ELEMENT_TYPES.map((type) => (
-              <button key={type} type="button" aria-label={`添加${ELEMENT_LABELS[type]}`}
-                className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px] hover:bg-[var(--accent-soft)]"
+              <Button variant="ghost" size="sm" className="hover:bg-[var(--accent-soft)]" key={type}  aria-label={`添加${ELEMENT_LABELS[type]}`}
                 onClick={() => {
                   const bottom = design.elements.reduce((m, e) => Math.max(m, e.y + e.h), 0);
                   const el = makeElement({ type, x: 16, y: Math.min(bottom + 16, Math.max(16, design.frame.h - 120)) });
@@ -53,7 +53,7 @@ export function UiDesignLeftPanel(props: {
                   setSelectedId(el.id);
                 }}>
                 {ELEMENT_LABELS[type]}
-              </button>
+              </Button>
             ))}
           </div>
           <p className="px-1 pb-1 pt-3 text-[11px] font-semibold text-[var(--dim)]">图标库{selected?.type === "icon" ? "（点选替换选中图标）" : "（点选插入）"}</p>

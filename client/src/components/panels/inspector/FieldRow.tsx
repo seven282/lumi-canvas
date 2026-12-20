@@ -7,7 +7,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { copyText } from "../../../lib/app-shared";
 import type { FieldDef } from "../../../lib/types";
 
-import { Select, Input, Textarea } from "../../ui";
+import { Button, Select, Input, Textarea } from "../../ui";
 export function FieldRow(props: {
   field: FieldDef;
   data: Record<string, string>;
@@ -27,18 +27,16 @@ export function FieldRow(props: {
           {f.label}
         </label>
         {f.key === "prompt" && (data.prompt ?? "").trim() && (
-          <button
-            type="button"
+          <Button variant="ghost" size="sm" className="shrink-0 gap-1"
             aria-label={`复制${f.label}`}
             onClick={() =>
               void copyText(data.prompt ?? "").then((ok) =>
                 props.showNotice(ok ? "提示词已复制" : "复制失败，请手动选中"),
               )
             }
-            className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
           >
             <Copy size={12} /> 复制
-          </button>
+          </Button>
         )}
       </div>
       {f.type === "select" && f.options ? (

@@ -2,7 +2,7 @@
 // UiDesign.tsx): same editor state object as the left panel.
 import type { ReactNode } from "react";
 import { Sparkles, Wand2 } from "lucide-react";
-import { Spinner, Textarea } from "../ui";
+import { Button, Spinner, Textarea } from "../ui";
 import { FIELDS } from "../../lib/fields";
 import type { useUiDesignEditor } from "../../hooks/useUiDesignEditor";
 
@@ -19,21 +19,19 @@ export function UiDesignAiTab(props: {
               <Textarea variant="dense" {...FIELDS.reviseUiDesign.instruction} aria-label="AI 改稿要求" rows={3} value={aiText} placeholder="如：改成记账 App 首页，主色换绿色，加本月支出图表和底部标签栏" onChange={(e) => { setAiText(e.target.value); setAiError(""); }} />
             {aiError && <p role="alert" className="text-xs text-[var(--danger)]">{aiError}</p>}
             </label>
-            <button type="button" aria-label="AI 改稿" disabled={!aiText.trim() || aiBusy != null}
-              className="flex items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
+            <Button variant="primary"  aria-label="AI 改稿" disabled={!aiText.trim() || aiBusy != null}
               onClick={() => void runAiRevise()}>
               {aiBusy === "revise" ? <Spinner size={15} /> : <Wand2 size={15} />}
               AI 改稿
-            </button>
-            <button type="button" aria-label="AI 品评" disabled={aiBusy != null}
-              className="flex items-center justify-center gap-1.5 rounded-full bg-[var(--surface-2)] px-4 py-2.5 text-sm font-medium disabled:opacity-50"
+            </Button>
+            <Button variant="ghost"  aria-label="AI 品评" disabled={aiBusy != null}
               onClick={() => void runAiCritique()}>
               {aiBusy === "critique" ? <Spinner size={15} /> : <Sparkles size={15} />}
               AI 品评
-            </button>
-            <button type="button" aria-label="规则品评检查" className="rounded-full bg-[var(--surface-2)] px-4 py-2.5 text-sm font-medium" onClick={runCritique}>
+            </Button>
+            <Button variant="ghost"  aria-label="规则品评检查"  onClick={runCritique}>
               规则检查（iOS HIG + 去 AI 味）
-            </button>
+            </Button>
             {aiSummary && <p className="r-md bg-[var(--accent-soft)] p-3 text-sm leading-relaxed">{aiSummary}</p>}
             {aiFindings.map((f, i) => (
               <div key={i} className="r-md bg-[var(--surface-2)] p-3">
