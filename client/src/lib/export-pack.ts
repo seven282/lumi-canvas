@@ -1,5 +1,6 @@
 // Text export packs: Markdown / prompts / project JSON / CSV /
   // storyboard CSV / shot prompt pack, all from the same card summaries.
+import { localeTag } from "./i18n";
 import { csvCell, parseDurationSeconds, stripLeadingTitle } from "./core";
 import { KIND_META } from "./kind-meta";
 import {
@@ -318,7 +319,7 @@ export function buildCsv(
         .filter((f) => f.kind === "frame" && frameMembers(f, nodes).some((m) => m.id === n.id))
         .map((f) => f.title || "分组")
         .join("、"),
-      new Date(n.updatedAt).toLocaleString("zh-CN", { hour12: false }),
+      new Date(n.updatedAt).toLocaleString(localeTag(), { hour12: false }),
     ]
       .map(csvCell)
       .join(",");
