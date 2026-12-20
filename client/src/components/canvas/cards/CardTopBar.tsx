@@ -4,7 +4,7 @@ import { ANIMATABLE_KINDS } from "../../../lib/anim-export";
 import { animSettingsOf, animLabel } from "../../../lib/animation";
 import { clamp } from "../../../lib/core";
 
-import { DarkBarButton, DarkBarDivider, Spinner } from "../../ui";
+import { DarkBarButton, DarkBarDivider, ScrollRow, Spinner } from "../../ui";
 import { ChevronDown, Minus, Plus, Bold, AlignLeft, AlignCenter, AlignRight, Shapes, RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, ScissorsLineDashed, Scaling, SquarePen, Copy, Lock, LockOpen, SlidersHorizontal, MoreHorizontal } from "lucide-react";
 import { ShapeCardMenu } from "./ShapeCardMenu";
 import { TextCardMenu } from "./TextCardMenu";
@@ -58,7 +58,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 (props.canvasW - 80) / (props.viewportK * barCounter),
             }}
           >
-            <div className="no-scrollbar scroll-fade-x flex min-w-0 items-center gap-0.5 overflow-x-auto">
+            <ScrollRow label="卡片操作" tone="dark" size="sm" className="min-w-0 flex-1" contentClassName="items-center gap-0.5">
               {isText && (
                 <>
                   <DarkBarButton
@@ -511,7 +511,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   </DarkBarButton>
                 </>
               )}
-            </div>
+            </ScrollRow>
             <TextCardMenu barFlipped={barFlipped} isText={isText} props={props} setTextMenu={setTextMenu} textMenu={textMenu} textStyle={textStyle} />
             <ShapeCardMenu barFlipped={barFlipped} isShape={isShape} props={props} setShapeMenu={setShapeMenu} shapeMenu={shapeMenu} shapeStyle={shapeStyle} />
             <DarkBarDivider />

@@ -4,7 +4,7 @@ import { api } from "../../api";
 import { hasCardImage } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
-import { ChipScrollRow, Spinner } from "../ui";
+import { ScrollRow, Spinner } from "../ui";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowUp, Bot, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -411,7 +411,7 @@ export function AiChatComposer(props: {
       />
 
       {aiNode && !props.readOnly && (
-        <ChipScrollRow label="AI 快捷标签" className="mt-2 px-1">
+        <ScrollRow label="AI 快捷标签" className="mt-2 px-1">
           {(
             [
               [
@@ -437,7 +437,7 @@ export function AiChatComposer(props: {
                 {label}
               </button>
             ))}
-        </ChipScrollRow>
+        </ScrollRow>
       )}
 
       {/* Capsule input (theme-adapted): pill shell in the panel's

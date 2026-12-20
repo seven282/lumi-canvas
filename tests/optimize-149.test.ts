@@ -30,11 +30,11 @@ describe("对话框：提示词在输入框上面", () => {
   });
   test("模板 chips 一行横滑不换行，高度统一", () => {
     const lib = read("client/src/components/panels/ChatTemplateLibrary.tsx");
-    // v1.6.20: the row is the shared ChipScrollRow (arrows +
-    // hidden scrollbar + fade live in ui/Controls).
-    expect(lib).toContain("<ChipScrollRow");
-    expect(read("client/src/components/ui/Controls.tsx")).toContain(
-      "no-scrollbar scroll-fade-x flex items-center gap-2 overflow-x-auto",
+    // v1.6.21: the row is the shared ScrollRow (arrows +
+    // hidden scrollbar + fade live in ui/ScrollRow).
+    expect(lib).toContain("<ScrollRow");
+    expect(read("client/src/components/ui/ScrollRow.tsx")).toContain(
+      "no-scrollbar scroll-fade-x flex min-w-0 flex-1 overflow-x-auto",
     );
     expect(lib).not.toContain("flex flex-wrap items-center gap-1.5");
     expect(lib).toContain("flex h-8 min-h-0 shrink-0");

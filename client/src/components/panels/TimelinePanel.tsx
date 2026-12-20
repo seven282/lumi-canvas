@@ -6,6 +6,7 @@ import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl, waveformPeaks 
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
+import { ScrollRow } from "../ui";
 import { parseKeyframes, resamplePeaks } from "../../lib/timeline-keyframes";
 import type { FilmSegment } from "../../lib/video-batch";
 import { TimelineShotControls } from "./TimelineShotControls";
@@ -179,7 +180,7 @@ export function TimelinePanel(props: {
           还没有镜头卡。建镜头卡后会按镜号排成视频/字幕/音频三轨，可拖动调序、预览播放。
         </p>
       ) : (
-        <div className="no-scrollbar scroll-fade-x overflow-x-auto px-3.5 pb-3 pt-2">
+        <ScrollRow label="视频轨" arrows={false} contentClassName="px-3.5 pb-3 pt-2">
           <div className="flex gap-2" role="group" aria-label="视频轨">
             {props.shots.map((shot, i) => {
               const dur = parseDurationSeconds(shot.data.duration);
@@ -347,7 +348,7 @@ export function TimelinePanel(props: {
               showNotice={props.showNotice}
             />
           )}
-        </div>
+        </ScrollRow>
       )}
     </section>
     {showFilm && (

@@ -1,13 +1,8 @@
 // Unified small controls: segmented row, advanced-params fold,
-// help fold, chip scroll row. One shape each, reused by every
-// panel and dialog.
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  SlidersHorizontal,
-} from "lucide-react";
+// help fold. One shape each, reused by every panel and dialog.
+// (The horizontal chip row lives in ./ScrollRow since v1.6.21.)
+import { useState, type ReactNode } from "react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 
 /** Segmented control row （速度 / 循环 / 背景 …): label + pill options. */
 export function Segmented<T extends string | number>(props: {
@@ -104,91 +99,5 @@ export function HelpSection(props: {
       </summary>
       {props.children}
     </details>
-  );
-}
-
-/** Horizontally scrolling chip row with ‹ › page arrows
- *  (v1.6.20, ChatGPT/YouTube pattern): swipe / wheel scrolling
- *  stays, the arrows page by most of a screenful for mouse
- *  users who cannot drag-scroll, and each arrow hides at its
- *  end (both hide when everything fits). */
-export function ChipScrollRow(props: {
-  /** Row name for the arrow labels, e.g. "模板快捷标签". */
-  label: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const [edges, setEdges] = useState({ left: false, right: false });
-
-  const syncEdges = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const next = {
-      left: el.scrollLeft > 4,
-      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
-    };
-    setEdges((prev) =>
-      prev.left === next.left && prev.right === next.right ? prev : next,
-    );
-  };
-
-  // Content changes (context switch, favourites) and panel
-  // resizes both move the ends; re-sync after every render and
-  // on container resize.
-  useEffect(syncEdges);
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(syncEdges);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  const page = (dir: -1 | 1) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    el.scrollBy({
-      left: dir * Math.max(160, el.clientWidth * 0.8),
-      behavior: reduced ? "auto" : "smooth",
-    });
-  };
-
-  const arrowCls =
-    "absolute top-1/2 z-10 flex h-9 min-h-0 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-md after:absolute after:-inset-1 after:content-[''] hover:bg-[var(--surface-2)]";
-
-  return (
-    <div className={`relative ${props.className ?? ""}`}>
-      <div
-        ref={scrollRef}
-        onScroll={syncEdges}
-        className="no-scrollbar scroll-fade-x flex items-center gap-2 overflow-x-auto"
-      >
-        {props.children}
-      </div>
-      {edges.left && (
-        <button
-          type="button"
-          aria-label={`${props.label}向左翻页`}
-          onClick={() => page(-1)}
-          className={`${arrowCls} left-0`}
-        >
-          <ChevronLeft size={17} />
-        </button>
-      )}
-      {edges.right && (
-        <button
-          type="button"
-          aria-label={`${props.label}向右翻页`}
-          onClick={() => page(1)}
-          className={`${arrowCls} right-0`}
-        >
-          <ChevronRight size={17} />
-        </button>
-      )}
-    </div>
   );
 }

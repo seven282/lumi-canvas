@@ -62,11 +62,15 @@ return range;
 }
 
 export function formatTimecode(sec: number): string {
-const s = Math.max(0, sec);
-const m = Math.floor(s / 60);
-const rest = s - m * 60;
-const whole = Math.floor(rest);
-const tenth = Math.round((rest - whole) * 10);
+// Round once in tenths so carry propagates: 59.96s is 01:00,
+// never 00:59.10 (v1.6.21; the old per-field rounding could
+// produce a two-digit tenth). Non-finite / negative → 00:00.
+if (!Number.isFinite(sec) || sec <= 0) return "00:00";
+const tenths = Math.round(sec * 10);
+const m = Math.floor(tenths / 600);
+const rest = tenths - m * 600;
+const whole = Math.floor(rest / 10);
+const tenth = rest % 10;
 const mm = String(m).padStart(2, "0");
 const ss = String(whole).padStart(2, "0");
 return tenth > 0? `${mm}:${ss}.${tenth}`: `${mm}:${ss}`;

@@ -22,7 +22,7 @@ recordChatTemplateUse,
 toggleChatTemplateFavoriteStored,
 } from "../../lib/prefs";
 import { LayoutTemplate, Star } from "lucide-react";
-import { ChipScrollRow } from "../ui";
+import { ScrollRow } from "../ui";
 import { useEffect, useState } from "react";
 
 const chipCls =
@@ -101,7 +101,7 @@ export function ChatTemplateLibrary(props: {
 
   return (
     <div className="mt-2 px-1">
-      <ChipScrollRow label="模板快捷标签">
+      <ScrollRow label="模板快捷标签">
         <button
           type="button"
           aria-label={open ? "收起模板库" : "打开模板库"}
@@ -126,16 +126,17 @@ export function ChatTemplateLibrary(props: {
             {tpl.label}
           </button>
         ))}
-      </ChipScrollRow>
+      </ScrollRow>
       {open && (
         <div
           aria-label="模板库"
           className="mt-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5"
         >
-          <div
-            className="no-scrollbar scroll-fade-x flex gap-1 overflow-x-auto px-1 pt-1"
+          <ScrollRow
+            label="模板分组"
+            regionLabel="模板分组"
             role="tablist"
-            aria-label="模板分组"
+            contentClassName="gap-1 px-1 pt-1"
           >
             {CHAT_TEMPLATE_CONTEXTS.map((c) => (
               <button
@@ -157,7 +158,7 @@ export function ChatTemplateLibrary(props: {
                   : ""}
               </button>
             ))}
-          </div>
+          </ScrollRow>
           <div className="scroll-fade-y max-h-64 overflow-y-auto pb-1">
             {section("收藏", favoriteTpls)}
             {section("最近使用", recentTpls)}

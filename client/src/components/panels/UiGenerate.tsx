@@ -8,7 +8,7 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
-import { IconButton, Spinner, useDialogKeyboard } from "../ui";
+import { IconButton, ScrollRow, Spinner, useDialogKeyboard } from "../ui";
 import { defaultDesign, FRAME_PRESETS, parseDesign, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { UiElementView } from "./UiPreview";
 
@@ -215,7 +215,7 @@ export function PrototypePreview(props: {
             ))}
           </div>
         )}
-        <div className="no-scrollbar scroll-fade-x flex gap-1.5 overflow-x-auto pb-1" aria-label="全部画板">
+        <ScrollRow label="全部画板" regionLabel="全部画板" tone="dark" size="sm" contentClassName="items-center gap-1.5 pb-1">
           {props.screens.map((s) => (
             <button key={s.nodeId} type="button"
               aria-label={`原型切到画板「${s.title || "UI 画板"}」`}
@@ -225,7 +225,7 @@ export function PrototypePreview(props: {
               {s.title || "UI 画板"}
             </button>
           ))}
-        </div>
+        </ScrollRow>
         {hotspots.length === 0 && outgoing.length === 0 && (
           <p className="pt-1 text-center text-xs leading-relaxed text-white/55">
             还没有流程：在 UI 编辑器里选中按钮设置「点击跳转」，或在画布上用连线把两张 UI 画板连起来。

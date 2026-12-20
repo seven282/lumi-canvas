@@ -93,6 +93,14 @@ expect(shotTimeRanges([5, 0, 3])).toEqual([
 ]);
 expect(formatTimecode(65.5)).toBe("01:05.5");
 expect(formatTimecode(5)).toBe("00:05");
+// v1.6.21: rounding carry — never 00:59.10 / 00:60.
+expect(formatTimecode(59.96)).toBe("01:00");
+expect(formatTimecode(59.94)).toBe("00:59.9");
+expect(formatTimecode(119.97)).toBe("02:00");
+expect(formatTimecode(0)).toBe("00:00");
+expect(formatTimecode(-3)).toBe("00:00");
+expect(formatTimecode(Number.NaN)).toBe("00:00");
+expect(formatTimecode(Number.POSITIVE_INFINITY)).toBe("00:00");
 });
 test("srt stamps and speaker", () => {
 const srt = buildSrt([

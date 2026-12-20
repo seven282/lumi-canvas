@@ -8,7 +8,7 @@ import { summaryLines, tagsOf } from "../../lib/node-utils";
 import { saveBlob, saveNoticeText } from "../../lib/save-file";
 import { type CanvasNode, type Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, Spinner, useDialogKeyboard } from "../ui";
+import { Button, ScrollRow, Spinner, useDialogKeyboard } from "../ui";
 import { ChevronLeft, ChevronRight, Copy, Download, Eye, GitCompare, History, Maximize, ScissorsLineDashed, SquarePen, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { FIELDS } from "../../lib/fields";
@@ -169,13 +169,13 @@ export function HistoryPanel(props: {
                 <span className="text-xs font-normal text-[var(--dim)]">{preview.nodes.length} 张卡 · {preview.edgeCount} 条连线</span>
               </p>
               {preview.nodes.some((n) => (n.thumbUrl || n.imageUrl) && n.kind !== "audio" && n.kind !== "lottie") && (
-                <div className="no-scrollbar scroll-fade-x mt-2 flex gap-1.5 overflow-x-auto pb-1" aria-label="该版本图片预览">
+                <ScrollRow label="该版本图片预览" regionLabel="该版本图片预览" className="mt-2" contentClassName="gap-1.5 pb-1">
                   {preview.nodes.filter((n) => (n.thumbUrl || n.imageUrl) && n.kind !== "audio" && n.kind !== "lottie").slice(0, 24).map((n) => (
                     <img key={n.id} src={n.thumbUrl ?? n.imageUrl ?? ""} alt={n.title || "版本图片"}
                       loading="lazy" decoding="async"
                       className="h-14 w-14 shrink-0 rounded-xl bg-[var(--surface)] object-cover" />
                   ))}
-                </div>
+                </ScrollRow>
               )}
               <p className="mt-1 text-xs font-medium text-[var(--dim)]">和当前画布对比（恢复到这个版本会发生）：</p>
               {diffLines(diffBoardStates(preview.nodes, props.currentNodes), {

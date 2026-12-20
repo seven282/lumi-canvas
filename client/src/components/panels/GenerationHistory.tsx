@@ -3,6 +3,7 @@
 // State and mutations stay in the generate panel; this renders.
 import { Image as ImageIcon } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
+import { ScrollRow } from "../ui";
 
 export interface GenerationItem {
   id: number;
@@ -39,7 +40,7 @@ export function GenerationHistory(props: {
             <p className="field-label">
               生成历史 · {props.generations.length} 张
             </p>
-            <div className="no-scrollbar scroll-fade-x mt-2 flex gap-2 overflow-x-auto pb-1">
+            <ScrollRow label="生成历史" regionLabel="生成历史" className="mt-2" contentClassName="gap-2 pb-1">
               {props.generations.map((g) => (
                 <div key={g.id} className="flex shrink-0 flex-col items-center gap-1">
                 <button
@@ -83,7 +84,7 @@ export function GenerationHistory(props: {
                 </button>
                 </div>
               ))}
-            </div>
+            </ScrollRow>
             {props.compareGenIds.length === 2 && (
               <div aria-label="两张生成图并排对比" className="mt-2 rounded-2xl bg-[var(--surface-2)] p-2">
                 <p className="pb-1.5 text-xs font-medium text-[var(--dim)]">并排对比选优</p>

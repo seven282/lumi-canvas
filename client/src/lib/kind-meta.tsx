@@ -195,7 +195,7 @@ options: [
 ],
 },
 { key: "beats", label: "节拍（按秒分段）", placeholder: "如：0-2s 推门，2-4s 回头，4-5s 定格微笑", rows: 2},
-{ key: "duration", label: "时长", placeholder: "如：5 秒"},
+{ key: "duration", label: "时长", placeholder: "如：5 秒 / 1分30秒 / 1:30"},
 {
 key: "screenDir",
 label: "运动方向（接缝连续性）",

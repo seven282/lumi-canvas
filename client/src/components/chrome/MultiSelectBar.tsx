@@ -9,7 +9,7 @@ import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/
 import { groupIdOf } from "../../lib/canvas-groups";
 import { type CardStatusKey } from "../../lib/card-status";
 import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
-import { DarkBarButton, MenuGroup, MenuItem } from "../ui";
+import { DarkBarButton, MenuGroup, MenuItem, ScrollRow } from "../ui";
 import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, Crosshair, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
 
@@ -124,7 +124,7 @@ export function MultiSelectBar(props: {
                       className="dark-bar node-toolbar-in relative flex items-center gap-0.5 whitespace-nowrap rounded-2xl p-1"
                       style={{ maxWidth: (canvasSize.w - 80) / (k * counter) }}
                     >
-                      <div className="no-scrollbar scroll-fade-x flex min-w-0 items-center gap-0.5 overflow-x-auto">
+                      <ScrollRow label="批量操作" tone="dark" size="sm" className="min-w-0 flex-1" contentClassName="items-center gap-0.5">
                         {(() => {
                           const stats = selectionStats(selectedNodes);
                           const kinds = stats.byKind
@@ -191,7 +191,7 @@ export function MultiSelectBar(props: {
                         >
                           <Group size={16} />
                         </DarkBarButton>
-                      </div>
+                      </ScrollRow>
                       <span
                         aria-hidden="true"
                         className="dark-bar-divider"

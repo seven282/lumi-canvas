@@ -93,9 +93,9 @@ describe("使用帮助内容布局", () => {
 });
 
 describe("对话框 chips 行左右翻页箭头", () => {
-  test("ChipScrollRow：保留横滑，箭头翻页且到头隐藏", () => {
-    const controls = read("client/src/components/ui/Controls.tsx");
-    expect(controls).toContain("export function ChipScrollRow");
+  test("ScrollRow：保留横滑，箭头翻页且到头占位隐藏 (v1.6.21)", () => {
+    const controls = read("client/src/components/ui/ScrollRow.tsx");
+    expect(controls).toContain("export function ScrollRow");
     // Horizontal swipe/wheel scrolling stays.
     expect(controls).toContain("overflow-x-auto");
     expect(controls).toContain("onScroll={syncEdges}");
@@ -103,22 +103,27 @@ describe("对话框 chips 行左右翻页箭头", () => {
     expect(controls).toContain("el.scrollBy({");
     expect(controls).toContain("el.clientWidth * 0.8");
     expect(controls).toContain("prefers-reduced-motion");
-    // Each arrow renders only when that direction has more.
-    expect(controls).toContain("{edges.left && (");
-    expect(controls).toContain("{edges.right && (");
-    expect(controls).toContain("向左翻页");
-    expect(controls).toContain("向右翻页");
+    // Arrows render only on overflow; at an end the arrow
+    // keeps its slot invisible so the row never jumps.
+    expect(controls).toContain("showArrows && arrow(-1, edges.left)");
+    expect(controls).toContain("showArrows && arrow(1, edges.right)");
+    expect(controls).toContain("pointer-events-none opacity-0");
+    // In-flow siblings centred on the row, never absolute
+    // overlays that can drift out of line with the chips.
+    expect(controls).toContain("self-center");
+    expect(controls).not.toContain("top-1/2");
+    expect(controls).toContain('向${dir < 0 ? "左" : "右"}翻页');
     expect(controls).toContain("ChevronLeft");
     expect(controls).toContain("ChevronRight");
     // Ends re-sync on resize / content change, not just scroll.
     expect(controls).toContain("ResizeObserver");
   });
 
-  test("对话框两行 chips 都用 ChipScrollRow，不再裸横滑", () => {
+  test("对话框两行 chips 都用 ScrollRow，不再裸横滑 (v1.6.21)", () => {
     const library = read("client/src/components/panels/ChatTemplateLibrary.tsx");
-    expect(library).toContain('<ChipScrollRow label="模板快捷标签">');
+    expect(library).toContain('<ScrollRow label="模板快捷标签">');
     const composer = read("client/src/components/panels/AiChatComposer.tsx");
-    expect(composer).toContain('<ChipScrollRow label="AI 快捷标签"');
+    expect(composer).toContain('<ScrollRow label="AI 快捷标签"');
     // The old bare scrolling row in the composer is gone.
     expect(composer).not.toContain(
       "no-scrollbar scroll-fade-x mt-2 flex items-center gap-2 overflow-x-auto",

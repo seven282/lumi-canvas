@@ -5,6 +5,7 @@
 import { ArrowRight, Route } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
 import { flowColumns, uiFlowReport, type FlowBoard } from "../../lib/ui-flow";
+import { ScrollRow } from "../ui";
 
 export function UiFlowCheck(props: {
   design: UiDesign;
@@ -29,7 +30,7 @@ export function UiFlowCheck(props: {
       </h3>
       <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{report.summary}</p>
       {boards.length > 1 && (
-        <div className="no-scrollbar scroll-fade-x mt-2 flex items-start gap-1.5 overflow-x-auto pb-1" aria-label="流程图：按跳转层级分列">
+        <ScrollRow label="流程图" regionLabel="流程图：按跳转层级分列" className="mt-2" contentClassName="items-start gap-1.5 pb-1">
           {columns.map((col, i) => (
             <div key={col.depth} className="flex shrink-0 items-start gap-1.5">
               {i > 0 && <ArrowRight size={14} className="mt-3 shrink-0 text-[var(--dim)]" />}
@@ -63,7 +64,7 @@ export function UiFlowCheck(props: {
               </div>
             </div>
           ))}
-        </div>
+        </ScrollRow>
       )}
       {(report.broken.length > 0 || report.selfLoops.length > 0 || report.hiddenLinks.length > 0) && (
         <div className="mt-2 space-y-1">

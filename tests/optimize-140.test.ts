@@ -98,9 +98,9 @@ describe("工程：600 行上限", () => {
       total: num(m?.[3] ?? "0"),
     };
     expect(budget.js).toBeGreaterThan(0);
-    expect(budget.js).toBeLessThanOrEqual(1_614_000);
+    expect(budget.js).toBeLessThanOrEqual(1_616_000);
     expect(budget.css).toBeLessThanOrEqual(92_000);
-    expect(budget.total).toBeLessThanOrEqual(1_706_000);
+    expect(budget.total).toBeLessThanOrEqual(1_708_000);
     expect(budget.total).toBeLessThanOrEqual(budget.js + budget.css);
   });
 });

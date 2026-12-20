@@ -22,7 +22,8 @@ client/src/
                            安全策略在 lib/link-safety，拦截 toast）
       DateField.tsx        日期唯一控件（v1.4.9：空值「设日期」chip，
                            不露 yyyy-mm-dd 占位；编辑时才出原生选择器）
-      Controls.tsx         Segmented / AdvancedFold / HelpSection / ChipScrollRow
+      Controls.tsx         Segmented / AdvancedFold / HelpSection
+      ScrollRow.tsx        全站统一横滑行（箭头与内容同行居中）
       Toggles.tsx          Switch / Checkbox / Radio / Slider（v1.5.1：
                            HIG 几何统一，禁止手写开关/原生勾选）
       Form.tsx             Field / Chip / ChipRow（表单统一）
@@ -163,7 +164,7 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `Slider` | 滑杆（与全局 range CSS 同一规格） | `value/onChange/label/min/max/step` |
 | `AdvancedFold` | 高级设置折叠（默认收起） | `label/hint` |
 | `HelpSection` | 帮助折叠节（受控展开、条数提示） | `title/hint/open/onToggle` |
-| `ChipScrollRow` | chips 横滑行 + 左右翻页箭头（到头隐藏） | `label/className` |
+| `ScrollRow` | 全站统一横滑行：箭头与内容同行居中、到头占位隐藏；裸 `overflow-x-auto` 禁止（护栏测试钉住） | `label/regionLabel/role/arrows/tone/size/className/contentClassName` |
 | `SafeImage` | 画布图片（重试/渐进加载） | `src/alt/placeholderSrc/priority` |
 | `SidePanelHeader` | 右侧面板头 | `icon/title/subtitle/onClose` |
 | `ExportMenuItem` | 导出菜单行 | `icon/title/subtitle/ext/busy` |

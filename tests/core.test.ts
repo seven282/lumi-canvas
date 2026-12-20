@@ -44,6 +44,35 @@ describe("clamp / parseTags / parseDurationSeconds", () => {
     expect(parseDurationSeconds("")).toBe(0);
     expect(parseDurationSeconds(undefined)).toBe(0);
   });
+  test("duration understands 分/时/冒号写法 (v1.6.21)", () => {
+    // Compound units used to total only the first number.
+    expect(parseDurationSeconds("1分30秒")).toBe(90);
+    expect(parseDurationSeconds("1分30")).toBe(90);
+    expect(parseDurationSeconds("2分钟")).toBe(120);
+    expect(parseDurationSeconds("1.5分钟")).toBe(90);
+    expect(parseDurationSeconds("1小时5分")).toBe(3900);
+    expect(parseDurationSeconds("1小时30")).toBe(5400);
+    expect(parseDurationSeconds("1h5m")).toBe(3900);
+    expect(parseDurationSeconds("5m")).toBe(300);
+    expect(parseDurationSeconds("500ms")).toBe(0.5);
+    expect(parseDurationSeconds("90秒")).toBe(90);
+    expect(parseDurationSeconds("1:30")).toBe(90);
+    expect(parseDurationSeconds("01:02:03")).toBe(3723);
+    expect(parseDurationSeconds("１：３０")).toBe(90);
+    // Pre-existing spellings keep their old results.
+    expect(parseDurationSeconds("5")).toBe(5);
+    expect(parseDurationSeconds("5s")).toBe(5);
+    expect(parseDurationSeconds("约5秒")).toBe(5);
+    expect(parseDurationSeconds("3.5")).toBe(3.5);
+  });
+  test("duration garbage / negative / huge never breaks totals", () => {
+    expect(parseDurationSeconds("abc")).toBe(0);
+    expect(parseDurationSeconds("秒")).toBe(0);
+    expect(parseDurationSeconds("-5秒")).toBe(0);
+    expect(parseDurationSeconds("999999999秒")).toBe(24 * 60 * 60);
+    expect(parseDurationSeconds("999999999999999999999")).toBe(24 * 60 * 60);
+    expect(Number.isFinite(parseDurationSeconds("1:99:99"))).toBe(true);
+  });
 });
 
 describe("sanitizeFileBase", () => {

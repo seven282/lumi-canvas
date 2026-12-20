@@ -61,7 +61,4 @@ export function parseTags(raw: string | undefined): string[] {
     .filter(Boolean);
 }
 
-export function parseDurationSeconds(raw: string | undefined): number {
-  const m = (raw ?? "").match(/(\d+(?:\.\d+)?)/);
-  return m ? Number(m[1]) : 0;
-}
+export { parseDurationSeconds } from "./duration";
