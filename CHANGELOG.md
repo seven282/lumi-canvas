@@ -4,6 +4,31 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.47] - 2026-12-20
+
+### 新增「剪辑 FCP7 XML」导出
+- 导出菜单「更多格式」在「剪辑 OTIO」之后新增「剪辑 FCP7 XML」
+  （.xml，xmeml），与 EDL（v1.6.28）/FCPXML（v1.6.39）/
+  OTIO（v1.6.45）并列，一功能一入口；命名与 FCPXML 明确区分，
+  可导入 Premiere Pro / DaVinci Resolve 对齐镜头顺序与时长。
+- 按 FCP7 XML（xmeml version 5）标准结构输出：sequence →
+  media → video → track → 每镜头 clipitem（name、start/end
+  时间线帧、in/out 源帧）；25fps，时长规则与 EDL/FCPXML/OTIO
+  完全一致（无时长按 3 秒、至少一帧），空镜头仍占位不丢位。
+  镜头尚无媒体文件，clipitem 引用无 pathurl 的命名 <file>
+  离线占位保留镜头名，不臆造媒体路径。
+- 备注、对白与转场行进 clipitem 的 marker（覆盖全镜头）；
+  叠化转场（有下一镜头时）在两 clipitem 之间生成居中切点的
+  Cross Dissolve transitionitem，12 帧并钳制不超过相邻较短
+  镜头；非叠化转场按硬切，只进 marker。XML 特殊字符转义、
+  非法控制字符剔除；无镜头时明确提示，不生成空文件。
+- 帮助文案与双语词表补齐；新增
+  tests/xmeml-export-1647.test.ts 覆盖空镜头、xmeml 结构与
+  帧数、3 秒兜底、空镜头占位、marker、叠化钳制、特殊字符
+  转义、菜单唯一入口与 i18n。
+- 清理脚手架重引入的 recharts/zod 依赖声明，恢复
+  package.json 的 version 与 license 字段。
+
 ## [1.6.46] - 2026-12-20
 
 ### 修复 GitHub CI typecheck（privileged shim）

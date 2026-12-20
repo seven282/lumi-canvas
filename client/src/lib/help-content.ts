@@ -101,6 +101,7 @@ const HELP_TUPLES: HelpTuple[] = [
     ["剪辑 EDL", "更多格式里导出，导入剪辑软件对齐镜头。"],
     ["剪辑 FCPXML", "更多格式导出，FCP/Resolve 对齐镜头。"],
     ["剪辑 OTIO", "更多格式导出，Resolve/Premiere 对齐镜头。"],
+    ["剪辑 FCP7 XML", "更多格式导出，Premiere/Resolve 对齐镜头。"],
     ["项目数据", "JSON 备份恢复，图片另传。"],
     ["导出命名", "命名规则可换并预览。"],
   ]],

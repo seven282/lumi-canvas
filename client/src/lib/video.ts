@@ -24,6 +24,7 @@ export * from "./video-audio";
 export * from "./video-edl";
 export * from "./video-fcpxml";
 export * from "./video-otio";
+export * from "./video-xmeml";
 
 /* ---- Model adapters （模型适配） ------------------------------------ */
 
