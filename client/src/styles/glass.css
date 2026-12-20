@@ -13,6 +13,11 @@
    While panning, the App root
    carries data-panning="1" and the same downgrade applies, so
    desktop glass also stops re-blurring mid-pan. */
+/* Scrolling menus: lighter blur (item 95); coarse drops it. */
+.menu-panel {
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
 @media (pointer: coarse) {
   .glass-panel,
   .dialog-header,

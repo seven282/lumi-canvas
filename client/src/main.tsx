@@ -10,6 +10,7 @@ installGlobalErrorReporting,
 slowBootReport,
 } from "./lib/observability";
 import { installTooltips } from "./lib/tooltip";
+import { readTheme } from "./lib/prefs";
 import { translateText } from "./lib/i18n";
 import { installI18n } from "./lib/i18n-dom";
 import "./styles/index.css";
@@ -57,12 +58,9 @@ class BootErrorBoundary extends Component<
     // --surface-2 #2a2a31 / --accent #ff7a1a; theme-light --bg
     // #ececee / --text #17171a / --dim #5f5f69 / --surface
     // #ffffff / --accent #b54502. Inline styles on purpose.
-    let dark = true;
-    try {
-      dark = window.localStorage.getItem("canvas-theme") !== "light";
-    } catch {
-      /* storage unavailable; dark default stands */
-    }
+    // Same parser as the app (prefs.readTheme, item 89) — the
+    // error boundary must not re-parse the theme key its own way.
+    const dark = readTheme() !== "light";
     const btn = {
       marginTop: 6,
       border: "none",

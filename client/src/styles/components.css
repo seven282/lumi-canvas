@@ -78,7 +78,8 @@
    WebViews, dvh where supported). */
 @utility max-w-gutter { max-width: calc(100% - 16px); }
 @utility max-w-gutter-vw { max-width: calc(100vw - 24px); }
-@utility max-h-menu { max-height: calc(100vh - 96px); }
+/* Menu height (item 95): vh fallback, then dvh + safe area. */
+@utility max-h-menu { max-height: calc(100vh - 96px - env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px)); }
 @utility max-h-context { max-height: calc(100vh - 32px); }
 @utility max-h-rail {
   max-height: calc(100vh - 148px);

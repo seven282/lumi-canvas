@@ -62,6 +62,15 @@ const MESSAGES = {
   languageEn: { zh: "English", en: "English" },
   switchToZh: { zh: "切换到中文", en: "Switch to Chinese" },
   switchToEn: { zh: "切换到 English", en: "Switch to English" },
+  readOnlyExitPill: { zh: "只读中 · 退出", en: "Read-only · Exit" },
+  readOnlyExitLabel: {
+    zh: "只读预览中，点击退出只读",
+    en: "Read-only preview on, tap to exit",
+  },
+  dataAndBackup: { zh: "数据与备份", en: "Data & backup" },
+  appearancePrefs: { zh: "外观与偏好", en: "Appearance & preferences" },
+  canvasAppearance: { zh: "画布外观", en: "Canvas appearance" },
+  languageRow: { zh: "语言", en: "Language" },
   appName: { zh: "无限画布工作台", en: "Infinite Canvas Studio" },
   actionFailed: {
     zh: "刚才的操作没成功，内容还在，请再试一次。",
