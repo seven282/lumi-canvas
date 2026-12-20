@@ -217,7 +217,7 @@ hint: "复制/导出提示词时按这个模型的格式打包。",
 },
 { key: "sound", label: "音效 / 配乐", placeholder: "如：雨声渐强，钢琴单音；台词后留 1 秒静默" },
 {
-key: "transition",
+key: "trans",
 label: "转场（到下一镜）",
 placeholder: "",
 type: "select",
