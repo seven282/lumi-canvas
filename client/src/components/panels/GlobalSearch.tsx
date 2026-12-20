@@ -6,10 +6,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Clock, Keyboard, Layers, Search, Sparkles, Star } from "lucide-react";
 import { emptyQuerySuggestions, querySuggestions } from "../../lib/search-suggest";
 import { api } from "../../api";
-import {
-buildSearchIndex, commandMatches, hasCardImage, matchesAllTerms,
-parseRecentSearches, pushRecentSearch, searchIndexQuery,
-} from "../../lib/core";
+import { buildSearchIndex, matchesAllTerms, searchIndexQuery } from "../../lib/search-index";
+import { commandMatches, parseRecentSearches, pushRecentSearch } from "../../lib/core";
+import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { isFavorite, isPinned, summaryLines, tagsOf } from "../../lib/node-utils";
 import { CARD_COLORS, tintOf } from "../../lib/tokens";
@@ -275,7 +274,7 @@ export function GlobalSearch(props: {
       <DialogPanel label="全局搜索" size="xl" column flush maxHeight="76%">
         <DialogHeader flush onClose={props.onClose} closeLabel="关闭全局搜索">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-          <Search size={18} className="shrink-0 text-[var(--accent)]" />
+          <Search size={17} className="shrink-0 text-[var(--accent)]" />
           <Input variant="bare" ref={inputRef} aria-label="全局搜索与命令面板：卡片、标签、项目、命令" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
               // IME composition: Enter/arrows belong to the candidate
               // window, not to search navigation (v1.5.5).
@@ -412,7 +411,7 @@ export function GlobalSearch(props: {
             <span className="kbd">Esc</span> 关闭
           </span>
           <span className="ml-auto flex items-center gap-1">
-            <Star size={12} /> 收藏和置顶的卡会出现在常用里
+            <Star size={13} /> 收藏和置顶的卡会出现在常用里
           </span>
         </div>
       </DialogPanel>

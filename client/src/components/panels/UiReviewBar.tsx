@@ -56,7 +56,7 @@ export function UiReviewBar(props: {
             props.showNotice("评审报告已导出");
           }}
         >
-          <Download size={12} /> 评审报告
+          <Download size={13} /> 评审报告
         </Button>
       </div>
       {current ? (

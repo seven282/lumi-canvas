@@ -29,7 +29,7 @@ export function ExportMenuItem(props: {
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
         style={{ background: props.iconBg, color: props.iconColor }}
       >
-        {props.busy ? <Spinner size={18} /> : props.icon}
+        {props.busy ? <Spinner size={17} /> : props.icon}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-sm font-medium leading-snug">

@@ -9,7 +9,7 @@
 // is never overwritten except an explicit 写回提示词.
 import { api } from "../../api";
 import { copyText as copyTextCompat } from "../../lib/app-shared";
-import { CUTOUT_DEFAULTS } from "../../lib/core";
+import { CUTOUT_DEFAULTS } from "../../lib/cutout";
 import {
 GRID_PRESETS,
 VIEW_PRESETS,
@@ -293,7 +293,7 @@ export function ImageRefineDialog(props: {
               onClick={() => setTab(key)}
               active={tab === key} size="xs" className="flex-1 justify-center gap-1 px-1 py-2 whitespace-nowrap text-xs text-label"
             >
-              <Icon size={14} /> {label}
+              <Icon size={15} /> {label}
             </ToggleChip>
           ))}
         </div>
@@ -355,7 +355,7 @@ export function ImageRefineDialog(props: {
                 )}
                 <div className="flex flex-wrap gap-2">
                   <Button variant="ghost" size="sm" className="gap-1"  aria-label="复制英文提示词" onClick={() => void copyText(result.promptEn, "英文提示词")} >
-                    <Copy size={14} /> 复制英文
+                    <Copy size={15} /> 复制英文
                   </Button>
                   <Button variant="primary" size="sm"  aria-label="存为提示词卡" disabled={busy != null} onClick={() => void savePromptCard()} >
                     存为提示词卡
@@ -441,10 +441,10 @@ export function ImageRefineDialog(props: {
                 }}
                 variant="surface" size="lg" className="w-full rounded-card gap-3 px-4 py-3"
               >
-                <Rotate3d size={18} className="shrink-0 text-[var(--accent)]" />
+                <Rotate3d size={17} className="shrink-0 text-[var(--accent)]" />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">{preset.label}</span>
-                  <span className="block truncate text-xs text-[var(--dim)]">{preset.desc}</span>
+                  <span className="block truncate text-xs text-[var(--dim)]" title={preset.desc}>{preset.desc}</span>
                 </span>
               </RowButton>
             ))}

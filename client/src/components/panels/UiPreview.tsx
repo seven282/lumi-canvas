@@ -53,7 +53,7 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
   let inner: React.ReactNode = e.text;
   if (e.type === "tabs") {
     inner = (
-      <div style={{ display: "flex", gap: 20, height: "100%", alignItems: "center", overflow: "hidden" }}>
+      <div className="flex h-full items-center gap-5 overflow-hidden">
         {e.items.map((s, i) => (
           <span key={i} style={{ fontWeight: i === 0 ? 700 : 400, color: i === 0 ? t.primary : t.muted, whiteSpace: "nowrap" }}>{s}</span>
         ))}
@@ -61,7 +61,7 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
     );
   } else if (e.type === "table") {
     inner = (
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+      <table className="w-full border-collapse text-sm">
         <thead><tr>{e.items.map((s, i) => <th key={i} style={{ textAlign: "left", padding: "10px 12px", color: t.muted, fontWeight: 600 }}>{s}</th>)}</tr></thead>
         <tbody>{e.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} style={{ padding: "10px 12px", borderTop: `1px solid ${t.border}` }}>{c}</td>)}</tr>)}</tbody>
       </table>
@@ -73,7 +73,7 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
       const total = e.data.reduce((a, b) => a + b, 0) || 1;
       const pct = Math.round(((e.data[0] ?? 0) / total) * 100);
       inner = (
-        <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center" }}>
+        <div className="flex h-full items-center justify-center">
           <div style={{ width: 120, height: 120, borderRadius: "50%", background: `conic-gradient(${series} ${pct}%, ${t.surface2} 0)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <div style={{ width: 76, height: 76, borderRadius: "50%", background: t.surface, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{pct}%</div>
           </div>
@@ -82,18 +82,18 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
     } else if (e.chartKind === "line") {
       const pts = e.data.map((v, i) => `${(i / Math.max(1, e.data.length - 1)) * 100},${100 - (v / max) * 92}`).join(" ");
       inner = (
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: "100%", height: "100%" }} aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
           <polyline points={pts} fill="none" stroke={series} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
         </svg>
       );
     } else {
       inner = (
-        <div style={{ display: "flex", flexDirection: "column", height: "100%", padding: "8px 4px 0", boxSizing: "border-box" }}>
+        <div className="box-border flex h-full flex-col px-1 pt-2">
           <div style={{ display: "flex", alignItems: "flex-end", gap: 10, flex: 1, borderBottom: `1px solid ${t.border}`, padding: "0 4px" }}>
             {e.data.map((v, i) => <div key={i} style={{ flex: 1, background: series, borderRadius: "4px 4px 0 0", height: `${Math.max(4, (v / max) * 96)}%`, opacity: i === e.data.length - 1 ? 1 : 0.55 }} />)}
           </div>
           {e.items.length > 0 && (
-            <div style={{ display: "flex", gap: 10, padding: "6px 4px 2px" }}>
+            <div className="flex gap-2.5 px-1 pb-0.5 pt-1.5">
               {e.data.map((_, i) => (
                 <span key={i} style={{ flex: 1, textAlign: "center", fontSize: 11, color: t.muted }}>{e.items[i] ?? ""}</span>
               ))}
@@ -111,7 +111,7 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
     style.display = "flex"; style.alignItems = "center";
   } else if (e.type === "checkbox") {
     inner = (
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+      <span className="inline-flex items-center gap-2">
         <span style={{ width: 22, height: 22, borderRadius: 6, border: `1px solid ${t.border}`, background: e.checked ? t.primary : "transparent", color: "var(--on-solid)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>{e.checked ? "✓" : ""}</span>
         {e.text}
       </span>
@@ -131,12 +131,12 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
   } else if (e.type === "icon") {
     const Icon = ICONS[e.icon] ?? Star;
     inner = (
-      <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center" }}>
+      <div className="flex h-full items-center justify-center">
         <Icon size={Math.max(14, Math.min(e.w, e.h) * 0.62)} strokeWidth={1.9} />
       </div>
     );
   } else if (e.type === "select") {
-    inner = (<><span style={{ flex: 1 }}>{e.text}</span><ChevronDown size={16} /></>);
+    inner = (<><span className="flex-1">{e.text}</span><ChevronDown size={17} /></>);
   } else if (e.type === "divider") {
     inner = null;
   }

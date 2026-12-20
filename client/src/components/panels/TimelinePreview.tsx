@@ -1,7 +1,7 @@
 // Timeline preview (v1.4.0 split from TimelinePanel.tsx;
 // subject panel moved to SubjectPanel.tsx in v1.4.4).
 import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation";
-import { clamp, parseDurationSeconds } from "../../lib/core";
+import { clamp, parseDurationSeconds } from "../../lib/primitives";
 import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl } from "../../lib/node-utils";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { parseVolumeDb } from "../../lib/video";
@@ -100,7 +100,7 @@ export function TimelinePreview(props: {
         </div>
         <div className="mt-3 flex items-center justify-center gap-2">
           <IconButton aria-label="上一镜" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))} variant="overlayStrong" size={40} className="justify-center bg-[var(--solid-fill)]">
-            <ChevronLeft size={18} />
+            <ChevronLeft size={17} />
           </IconButton>
           <IconButton
             aria-label={playing ? "暂停预览" : "播放预览"}
@@ -110,10 +110,10 @@ export function TimelinePreview(props: {
             }}
             variant="accent" size={44} className="justify-center"
           >
-            {playing ? <Pause size={18} /> : <Play size={18} />}
+            {playing ? <Pause size={17} /> : <Play size={17} />}
           </IconButton>
           <IconButton aria-label="下一镜" disabled={index >= props.shots.length - 1} onClick={() => setIndex(Math.min(props.shots.length - 1, index + 1))} variant="overlayStrong" size={40} className="justify-center bg-[var(--solid-fill)]">
-            <ChevronRight size={18} />
+            <ChevronRight size={17} />
           </IconButton>
           <span className="ml-2 text-xs tabular-nums text-[var(--on-solid-dim)]">{shot.data.duration || `${shotDur} 秒`}{animSettings && animLabel(animSettings) ? ` · 动画 ${animLabel(animSettings)}` : ""}{linkedAudio ? ` · 音频「${linkedAudio.title || "音频"}」` : ""}</span>
         </div>

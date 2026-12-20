@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type AnimExportFormat, animFileName, animOutputSize, renderAnimatedBlob } from "../../lib/anim-export";
 import { ANIM_PRESETS, ANIM_SIZES, ANIM_SPEEDS, type AnimBg, type AnimEasing, type AnimLoop, type AnimSettings, STICKER_SETTINGS, animCssTransform, animLabel, animPresetOf, animProgressAt, animSettingsOf, animSettingsToData, animTransform, cycleSec, exportDurationSec } from "../../lib/animation";
-import { parseDurationSeconds } from "../../lib/core";
+import { parseDurationSeconds } from "../../lib/primitives";
 import { CONTENT_BLACK, CONTENT_PAPER } from "../../lib/tokens";
 import { loadImageElement } from "../../lib/image-tools";
 import { buildImageLottie } from "../../lib/lottie";
@@ -364,11 +364,11 @@ export function ImageAnimSection(props: {
           >
             {exporting === format ? (
               <>
-                <Spinner size={14} /> {pct}%
+                <Spinner size={15} /> {pct}%
               </>
             ) : (
               <>
-                <Download size={14} /> {label}
+                <Download size={15} /> {label}
               </>
             )}
           </Button>
@@ -379,9 +379,9 @@ export function ImageAnimSection(props: {
           onClick={() => void runLottieExport()}
         >
           {exporting === "lottie" ? (
-            <Spinner size={14} />
+            <Spinner size={15} />
           ) : (
-            <CirclePlay size={14} />
+            <CirclePlay size={15} />
           )}
           Lottie JSON
         </Button>

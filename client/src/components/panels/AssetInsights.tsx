@@ -59,7 +59,7 @@ export function CleanupSuggestions(props: {
   return (
     <div className="w-full space-y-1" role="group" aria-label="智能清理建议">
       <p className="flex items-center gap-1.5 text-caption font-medium text-[var(--dim)]">
-        <Sparkles size={12} className="shrink-0 text-[var(--accent)]" />
+        <Sparkles size={13} className="shrink-0 text-[var(--accent)]" />
         智能清理建议（点一条只看这类卡，不会自动删）
         {props.activeKey && (
           <Button variant="ghost" size="sm" className="gap-0.5 text-[var(--accent)]"

@@ -5,7 +5,7 @@
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type ApiResponse, api } from "../../api";
-import { matchesAllTerms } from "../../lib/core";
+import { matchesAllTerms } from "../../lib/search-index";
 import { KIND_META } from "../../lib/kind-meta";
 import { SafeImage } from "../canvas/SafeImage";
 import { Button, EmptyState, FavoriteStar, Input, SkeletonRows, IconButton, ToggleChip } from "../ui";
@@ -101,7 +101,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
             onClick={() => setShowFilters((v) => !v)}
             active={showFilters} className="relative shrink-0 justify-center"
           >
-            <SlidersHorizontal size={16} />
+            <SlidersHorizontal size={17} />
             {category !== "全部" && (
               <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
             )}
@@ -180,7 +180,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                 <div className="p-1.5">
                   <p className="flex items-center gap-1 truncate text-xs font-medium">
                     {item.favorite && (
-                      <FavoriteStar size={12} className="shrink-0" />
+                      <FavoriteStar size={13} className="shrink-0" />
                     )}
                     <span className="truncate" title={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>{item.title || "未命名"}</span>
                   </p>

@@ -146,7 +146,7 @@ export function AssetsHeader(props: {
             onClick={props.onClose}
             variant="plain" size={32} className="justify-center"
           >
-            <X size={16} />
+            <X size={17} />
           </IconButton>
         )}
       </div>

@@ -32,7 +32,7 @@ export function SidePanelHeader(props: {
         onClick={props.onClose}
         variant="plain"
       >
-        <X size={18} />
+        <X size={17} />
       </IconButton>
     </div>
   );

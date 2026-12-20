@@ -62,7 +62,7 @@ export function GenerationHistory(props: {
                     />
                   ) : (
                     <span className="flex h-12 w-12 items-center justify-center bg-[var(--surface-2)] text-[var(--dim)]">
-                      <ImageIcon size={18} />
+                      <ImageIcon size={17} />
                     </span>
                   )}
                 </TileButton>

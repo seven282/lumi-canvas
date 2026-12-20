@@ -3,7 +3,7 @@
 // anomaly log. Rendered by DataPanel when tab === "ops".
 import { localeTag } from "../../lib/i18n";
 import { api } from "../../api";
-import { parseOpsLog, perfAssessment, summarizeOps } from "../../lib/core";
+import { parseOpsLog, perfAssessment, summarizeOps } from "../../lib/reliability";
 import { Button, EmptyState, SkeletonRows, Switch } from "../ui";
 import { useQuery } from "@tanstack/react-query";
 import { Coins, Gauge, Play } from "lucide-react";
@@ -72,7 +72,7 @@ function PerfProfile(props: {
   return (
     <div aria-label="画布性能剖析" className="mb-2 rounded-card bg-[var(--surface-2)] p-3.5">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
-        <Play size={16} className="text-[var(--accent)]" /> 性能剖析
+        <Play size={17} className="text-[var(--accent)]" /> 性能剖析
         {result && (
           <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${result.level === "high" ? "bg-[var(--danger-soft)] text-[var(--danger)]" : result.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
             {result.level === "high" ? "卡顿" : result.level === "warn" ? "略卡" : "流畅"}
@@ -128,7 +128,7 @@ function GenerationCost() {
   return (
     <div aria-label="生成成本统计" className="mb-2 rounded-card bg-[var(--surface-2)] p-3.5">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
-        <Coins size={16} className="text-[var(--accent)]" /> 生成成本统计
+        <Coins size={17} className="text-[var(--accent)]" /> 生成成本统计
         <span className="text-caption font-normal text-[var(--dim)]">按生成次数计</span>
       </p>
       {statsQuery.isPending && <SkeletonRows rows={2} label="统计生成记录" />}
@@ -244,7 +244,7 @@ export function OpsTab(props: {
                 return (
                   <div aria-label="画布性能" className="mb-2 rounded-card bg-[var(--surface-2)] p-3.5">
                     <p className="flex items-center gap-1.5 text-sm font-semibold">
-                      <Gauge size={16} className="text-[var(--accent)]" /> 画布性能
+                      <Gauge size={17} className="text-[var(--accent)]" /> 画布性能
                       <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${assessment.level === "high" ? "bg-[var(--danger-soft)] text-[var(--danger)]" : assessment.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
                         {assessment.level === "high" ? "偏重" : assessment.level === "warn" ? "略重" : "流畅"}
                       </span>

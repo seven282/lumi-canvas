@@ -1,6 +1,7 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
-import { clamp, fontPresetOf } from "../../lib/core";
+import { clamp } from "../../lib/primitives";
+import { fontPresetOf } from "../../lib/card-layers";
 
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
 import { CONTENT_BRAND } from "../../lib/tokens";
@@ -63,7 +64,7 @@ export function ImageEditor(props: ImageEditorProps) {
               onClick={() => setTab(key)}
               active={tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-label"
             >
-              <Icon size={14} /> {label}
+              <Icon size={15} /> {label}
             </ToggleChip>
           ))}
         </div>
@@ -132,7 +133,7 @@ export function ImageEditor(props: ImageEditorProps) {
               {tab === "paint" && (
                 <ToggleChip  aria-label="橡皮擦涂抹" aria-pressed={brushErase} onClick={() => setBrushErase((v) => !v)}
                   active={brushErase} size="sm" className="gap-1 py-1.5 text-label">
-                  <Eraser size={14} /> 橡皮
+                  <Eraser size={15} /> 橡皮
                 </ToggleChip>
               )}
               <Button variant="ghost" size="sm"  aria-label="撤销最后一笔" disabled={(tab === "paint" ? strokes : maskStrokes).length === 0}

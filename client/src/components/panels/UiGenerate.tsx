@@ -8,7 +8,7 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
-import { Button, DialogHeader, DialogPanel, IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea, Pressable, ToggleChip } from "../ui";
+import { Button, DialogHeader, DialogPanel, IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea, Pressable, ToggleChip, Field } from "../ui";
 import { defaultDesign, FRAME_PRESETS, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { parseDesign } from "../../lib/ui-design-io";
 import { UiElementView } from "./UiPreview";
@@ -54,17 +54,16 @@ export function UiGenerateDialog(props: {
         <DialogHeader
           title={
             <>
-              <Sparkles size={19} className="shrink-0 text-[var(--accent)]" />
+              <Sparkles size={17} className="shrink-0 text-[var(--accent)]" />
               AI 生成 UI 界面
             </>
           }
           onClose={props.onClose}
           closeLabel="关闭 AI 生成"
         />
-        <label className="mt-4 flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
-          一句话描述界面
+        <Field label="一句话描述界面" className="mt-4">
           <Textarea variant="compact" {...FIELDS.generateUiDesign.instruction} aria-label="界面描述" rows={3} value={instruction} placeholder="如：健康 App 首页，iOS 风格，大标题、步数卡、趋势图、底部标签栏" error={instructionError || undefined} onChange={(e) => { setInstruction(e.target.value); setInstructionError(""); }} />
-        </label>
+        </Field>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {examples.map((ex) => (
             <Button variant="ghost" size="sm" key={ex}  aria-label={`示例：${ex}`}
@@ -74,22 +73,20 @@ export function UiGenerateDialog(props: {
           ))}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
-            画板尺寸
+          <Field label="画板尺寸">
             <Select variant="compact" aria-label="画板尺寸" value={preset} onChange={(e) => setPreset(e.target.value)}>
               {FRAME_PRESETS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
             </Select>
-          </label>
-          <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
-            主题
+          </Field>
+          <Field label="主题">
             <Select variant="compact" aria-label="主题" value={theme} onChange={(e) => setTheme(e.target.value)}>
               {THEME_PRESETS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
             </Select>
-          </label>
+          </Field>
         </div>
         <Button variant="primary" className="mt-5 w-full"  aria-label="开始生成 UI" disabled={busy}
           onClick={() => void run()}>
-          {busy ? <Spinner size={16} /> : <Wand2 size={16} />}
+          {busy ? <Spinner size={17} /> : <Wand2 size={17} />}
           {busy ? "生成中…" : "生成界面"}
         </Button>
         <p className="mt-3 text-center text-xs text-[var(--dim)]">默认按 iOS 规范 + 去 AI 味生成（大标题 / 语义色 / 安全区 / 标签栏，禁紫蓝渐变、emoji 图标、三等分卡），生成后点卡顶栏打开编辑器继续改，令牌页可视化调色。</p>
@@ -155,7 +152,7 @@ export function PrototypePreview(props: {
         <IconButton  aria-label="原型返回上一屏" disabled={stack.length <= 1}
           variant="overlay" className="justify-center"
           onClick={() => setStack((prev) => prev.slice(0, -1))}>
-          <ChevronLeft size={18} />
+          <ChevronLeft size={17} />
         </IconButton>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold" title={screen.title || design.name} data-i18n-ignore={screen.title ? true : undefined}>{screen.title || design.name}</p>

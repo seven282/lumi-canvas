@@ -93,7 +93,7 @@ export function AssetHealth(props: {
           />
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1 truncate text-xs font-semibold" title={`${coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：${coverNode.title || "未命名"}`}>
-              <ImageIcon size={12} className="shrink-0 text-[var(--accent)]" />
+              <ImageIcon size={13} className="shrink-0 text-[var(--accent)]" />
               {coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：
               {coverNode.title || "未命名"}
             </p>

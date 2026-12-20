@@ -4,7 +4,7 @@
 import { localeTag } from "../../lib/i18n";
 import { useState } from "react";
 import { AudioLines, BarChart3 } from "lucide-react";
-import { parseDurationSeconds } from "../../lib/core";
+import { parseDurationSeconds } from "../../lib/primitives";
 import { shotSeqLabel } from "../../lib/node-utils";
 import { durationDistribution } from "../../lib/shot-duration";
 import { buildVoiceScript } from "../../lib/voice-script";
@@ -69,7 +69,7 @@ export function TimelineVoice(props: {
           disabled={exporting != null}
           onClick={() => void exportScript("txt")}
         >
-          <AudioLines size={12} />
+          <AudioLines size={13} />
           {exporting === "txt" ? "导出中…" : "配音稿 TXT"}
         </Button>
         <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)]"
@@ -94,7 +94,7 @@ export function TimelineVoice(props: {
                 opacity: bucket.count ? 0.45 + bucket.share * 0.55 : 0.15,
               }}
             />
-            <span className="w-full truncate text-center text-caption text-[var(--dim)]">
+            <span className="w-full truncate text-center text-caption text-[var(--dim)]" title={bucket.label}>
               {bucket.label}
             </span>
           </div>

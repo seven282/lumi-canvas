@@ -1,8 +1,9 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
-import { localeTag } from "../../lib/i18n";
+import { localeTag } from "../../lib/i18n"; import { staggerDelay } from "../../lib/motion";
 import { type ApiResponse, api } from "../../api";
-import { type BoardDiffNode, diffBoardStates, sanitizeFileBase } from "../../lib/core";
+import { type BoardDiffNode, diffBoardStates } from "../../lib/reliability";
+import { sanitizeFileBase } from "../../lib/primitives";
 import { imageExt } from "../../lib/image-canvas";
 import { KIND_META } from "../../lib/kind-meta";
 import { summaryLines, tagsOf } from "../../lib/node-utils";
@@ -200,7 +201,7 @@ export function HistoryPanel(props: {
           <div
             key={snap.id}
             className="stagger-in rounded-card px-2.5 py-2.5 hover:bg-[var(--surface-2)]"
-            style={{ animationDelay: `${Math.min(i * 25, 200)}ms` }}
+            style={{ animationDelay: staggerDelay(Math.min(i * 0.5, 3.5)) }}
           >
             <div className="flex items-center gap-2">
               <span
@@ -228,7 +229,7 @@ export function HistoryPanel(props: {
                 disabled={previewBusy != null}
                 onClick={() => void loadPreview(snap.id)}
               >
-                {previewBusy === snap.id ? <Spinner size={12} /> : <Eye size={12} />}
+                {previewBusy === snap.id ? <Spinner size={13} /> : <Eye size={13} />}
                 预览对比
               </Button>
               <ToggleChip
@@ -278,7 +279,7 @@ export function HistoryPanel(props: {
                   onClick={() => setConfirmDeleteId(snap.id)}
                   variant="danger" size={32} className="justify-center text-[var(--danger)] hover:bg-[var(--surface)]"
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={15} />
                 </IconButton>
               )}
             </div>
@@ -412,7 +413,7 @@ export function ImagePreview(props: {
           onClick={props.onClose}
           variant="overlay" size={40} className="justify-center"
         >
-          <X size={18} />
+          <X size={17} />
         </IconButton>
       </div>
       <div

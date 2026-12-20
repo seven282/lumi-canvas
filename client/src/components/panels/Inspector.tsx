@@ -3,7 +3,8 @@
 
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { hasCardImage, isDraftFresh } from "../../lib/core";
+import { hasCardImage } from "../../lib/card-layers";
+import { isDraftFresh } from "../../lib/reliability";
 import { KIND_META } from "../../lib/kind-meta";
 
 import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "../../lib/prefs";
@@ -449,7 +450,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
           }}
           variant="plain"
         >
-          <X size={18} />
+          <X size={17} />
         </IconButton>
       </div>
 
@@ -483,7 +484,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
               aria-label="打开 UI 设计编辑器"
               onClick={props.onOpenUiDesign}
             >
-              <LayoutDashboard size={16} /> 打开 UI 设计编辑器
+              <LayoutDashboard size={17} /> 打开 UI 设计编辑器
             </Button>
           </div>
         )}

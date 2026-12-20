@@ -1,6 +1,6 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
-import { api } from "../../api";
+import { api } from "../../api"; import { staggerDelay } from "../../lib/motion";
 import { type Board } from "../../lib/types";
 import { Button, MenuDivider, MenuGroup, MenuItem, Spinner, Input, IconButton, RowButton, TileButton } from "../ui";
 import { useMutation } from "@tanstack/react-query";
@@ -140,7 +140,7 @@ export function BoardMenu(props: {
             <li
               key={b.id}
               className="stagger-in"
-              style={{ animationDelay: `${Math.min(i * 30, 180)}ms` }}
+              style={{ animationDelay: staggerDelay(Math.min(i * 0.5, 3)) }}
             >
               {editingId === b.id ? (
                 <form
@@ -162,7 +162,7 @@ export function BoardMenu(props: {
                     disabled={!draft.trim() || renameBoard.isPending}
                     variant="accent" shape="square" className="shrink-0 justify-center"
                   >
-                    <Check size={16} />
+                    <Check size={17} />
                   </IconButton>
                   <IconButton
                     aria-label="取消改名"
@@ -203,7 +203,7 @@ export function BoardMenu(props: {
                     <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
                     {isActive && (
                       <Check
-                        size={16}
+                        size={17}
                         className="shrink-0 text-[var(--accent)]"
                       />
                     )}
@@ -214,7 +214,7 @@ export function BoardMenu(props: {
                     onClick={() => startRename(b)}
                     variant="ghost" size={36} shape="square"
                   >
-                    <PenLine size={14} />
+                    <PenLine size={15} />
                   </IconButton>
                   <IconButton
                     aria-label={
@@ -231,9 +231,9 @@ export function BoardMenu(props: {
                     variant="ghost" size={36} shape="square"
                   >
                     {archivedIds.includes(b.id) ? (
-                      <ArchiveRestore size={14} />
+                      <ArchiveRestore size={15} />
                     ) : (
-                      <Archive size={14} />
+                      <Archive size={15} />
                     )}
                   </IconButton>
                   {props.boards.length > 1 &&
@@ -269,10 +269,10 @@ export function BoardMenu(props: {
             onClick={() => setShowArchived((v) => !v)}
             size="sm" className="w-full rounded-xl gap-1.5 px-2.5 py-2 text-label text-[var(--dim)]"
           >
-            <Archive size={14} className="shrink-0" />
+            <Archive size={15} className="shrink-0" />
             已归档 · {archivedBoards.length}
             <ChevronDown
-              size={14}
+              size={15}
               className={`chevron-rotate ml-auto shrink-0 ${showArchived ? "rotate-180" : ""}`}
             />
           </RowButton>
@@ -299,7 +299,7 @@ export function BoardMenu(props: {
                     onClick={() => toggleArchive(b)}
                     variant="ghost" size={36} shape="square"
                   >
-                    <ArchiveRestore size={14} />
+                    <ArchiveRestore size={15} />
                   </IconButton>
                 </li>
               ))}

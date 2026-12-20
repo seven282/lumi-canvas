@@ -1,7 +1,8 @@
 // Layer editor (v1.3.9 review split): per-layer controls inside the
 // layers panel, split verbatim out of LayersPanel.tsx so every
 // source file stays under the 700-line cap.
-import { BLEND_MODES, type CardLayer, FONT_PRESETS, SHAPE_TYPES, builtinStateOf, contrastRatio, hasCardImage, shapeStyleOf } from "../../lib/core";
+import { BLEND_MODES, type CardLayer, FONT_PRESETS, SHAPE_TYPES, builtinStateOf, hasCardImage, shapeStyleOf } from "../../lib/card-layers";
+import { contrastRatio } from "../../lib/core";
 import { primaryTextFieldOf } from "../../lib/node-utils";
 import { type CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";

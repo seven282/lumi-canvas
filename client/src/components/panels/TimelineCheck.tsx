@@ -5,7 +5,7 @@
 import { localeTag } from "../../lib/i18n";
 import { useState } from "react";
 import { Captions, ClipboardList, Download } from "lucide-react";
-import { parseDurationSeconds } from "../../lib/core";
+import { parseDurationSeconds } from "../../lib/primitives";
 import { shotSeqLabel } from "../../lib/node-utils";
 import { buildShotCheckSheet, shotCheck } from "../../lib/shot-check";
 import {
@@ -68,7 +68,7 @@ export function TimelineCheck(props: {
               disabled={exporting}
               onClick={() => void exportSheet()}
             >
-              <Download size={12} /> {exporting ? "导出中…" : "核对表"}
+              <Download size={13} /> {exporting ? "导出中…" : "核对表"}
             </Button>
             {!props.readOnly && check.checkedCount > 0 && (
               <Button variant="ghost" size="sm" className="shrink-0"

@@ -2,7 +2,7 @@
 // split verbatim out of AnimSections.tsx so every source file stays
 // under the 700-line cap. AnimSections.tsx re-exports this module;
 // existing imports hold.
-import { sanitizeFileBase } from "../../lib/core";
+import { sanitizeFileBase } from "../../lib/primitives";
 import { LOTTIE_SPEEDS, type LottieLoop, type LottieSettings, buildLottieHtmlPage, lottieSettingsOf, lottieSettingsToData, lottieSummaryOf, parseLottieJson } from "../../lib/lottie";
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
@@ -81,7 +81,7 @@ export function LottiePlayer(props: {
           // Paused loads render the first frame and stay there.
           autoplay: playingRef.current,
           // lottie-web mutates the data it is given; hand it a copy.
-          animationData: JSON.parse(text) as Record<string, unknown>,
+          animationData: parsed.data,
         }) as unknown as LottieAnimHandle;
         anim.setSpeed(speedRef.current);
         if (!playingRef.current) anim.pause();
@@ -212,7 +212,7 @@ export function LottieSection(props: {
         >
           {playing ? <Pause size={15} /> : <Play size={15} />}
         </IconButton>
-        <span className="min-w-0 flex-1 truncate text-xs text-[var(--dim)]">
+        <span className="min-w-0 flex-1 truncate text-xs text-[var(--dim)]" title={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}>
           {props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}
           {props.data.lottieW && props.data.lottieH
             ? ` · ${props.data.lottieW}×${props.data.lottieH}`
@@ -241,7 +241,7 @@ export function LottieSection(props: {
           disabled={!props.node.imageUrl || busy != null}
           onClick={() => void runExport("json")}
         >
-          {busy === "json" ? <Spinner size={14} /> : <Download size={14} />}
+          {busy === "json" ? <Spinner size={15} /> : <Download size={15} />}
           Lottie JSON
         </Button>
         <Button variant="ghost" size="sm" className="gap-1"
@@ -249,7 +249,7 @@ export function LottieSection(props: {
           disabled={!props.node.imageUrl || busy != null}
           onClick={() => void runExport("html")}
         >
-          {busy === "html" ? <Spinner size={14} /> : <Download size={14} />}
+          {busy === "html" ? <Spinner size={15} /> : <Download size={15} />}
           HTML 播放页
         </Button>
       </div>

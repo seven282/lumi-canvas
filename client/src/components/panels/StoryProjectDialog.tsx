@@ -37,7 +37,7 @@ export function StoryProjectDialog(props: {
     <DialogShell onClose={props.onClose}>
       <DialogPanel label="一句话 AI 建项目" size="lg" scroll roomy maxHeight="88%">
         <DialogHeader
-          title={<><Bot size={19} className="text-[var(--accent)]" />一句话 AI 建项目</>}
+          title={<><Bot size={17} className="text-[var(--accent)]" />一句话 AI 建项目</>}
           onClose={props.onClose}
           closeLabel="关闭一句话建项目"
         />
@@ -92,12 +92,12 @@ export function StoryProjectDialog(props: {
         >
           {create.isPending ? (
             <>
-              <Spinner size={16} />
+              <Spinner size={17} />
               AI 正在拆人物和分镜，稍等…
             </>
           ) : (
             <>
-              <Sparkles size={16} /> 生成人物与分镜项目
+              <Sparkles size={17} /> 生成人物与分镜项目
             </>
           )}
         </Button>

@@ -1,7 +1,7 @@
 // One asset-list row (v1.4.0 split from AssetPanels.tsx):
 // thumbnail/icon, title, summary, similar/preview/hide/fav.
-import { localeTag } from "../../lib/i18n";
-import { hasCardImage } from "../../lib/core";
+import { localeTag } from "../../lib/i18n"; import { staggerDelay } from "../../lib/motion";
+import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, frameMembers, isFavorite, isHidden, summaryLines, tagsOf } from "../../lib/node-utils";
 import { tintOf } from "../../lib/tokens";
@@ -33,7 +33,7 @@ export function AssetRow(props: {
       key={n.id}
       id={`asset-row-${n.id}`}
       className={`${query ? "" : "stagger-in"} flex w-full items-center gap-0.5 rounded-xl pr-1 hover:bg-[var(--surface-2)] ${n.id === currentHitId ? "bg-[var(--accent-soft)]" : ""} ${indent ? "ml-5 w-indent" : ""}`}
-      style={query ? undefined : { animationDelay: `${Math.min(i * 25, 200)}ms` }}
+      style={query ? undefined : { animationDelay: staggerDelay(Math.min(i * 0.5, 3.5)) }}
     >
       <RowButton
         aria-label={`定位到${n.title || "未命名"}`}
@@ -61,7 +61,7 @@ export function AssetRow(props: {
               {n.title || "未命名"}
             </span>
             {isFavorite(n) && (
-              <FavoriteStar size={12} className="shrink-0" />
+              <FavoriteStar size={13} className="shrink-0" />
             )}
           </span>
           <span className="block truncate text-xs text-[var(--dim)]" title={`${n.kind === "frame" ? `${frameMembers(n, nodes).length} 张卡` : (summaryLines(n)[0] ?? "还没填内容")}${isHidden(n) ? " · 已隐藏" : ""}${tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}${sortMode === "usage" ? ` · 使用 ${usageCount} 次` : ""}${sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString(localeTag())}` : ""}`}>

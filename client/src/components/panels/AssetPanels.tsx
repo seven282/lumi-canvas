@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { buildSearchIndex, orderSearchHits, searchHitCountLabel, searchIndexQuery } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
-import { frameMembers, isFavorite, tagsOf } from "../../lib/node-utils";
+import { groupShownByFrame, isFavorite, tagsOf } from "../../lib/node-utils";
 import { CARD_COLORS } from "../../lib/tokens";
 import { COLOR_MARKS } from "../../lib/batch-edit";
 import { assetUsageCounts, similarNodes, smartGroupsOf, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
@@ -176,12 +176,21 @@ export function AssetList(props: {
   // title (indented, thumbnail + name); the rest group by kind.
   const shown = sortAssets(filtered, sortMode, usageCounts).slice(0, visibleLimit);
   const frames = shown.filter((n) => n.kind === "frame");
+  // Review 156: one frameMembersById sweep (memoised on the node
+  // list + shown ids) instead of rescanning every node per frame
+  // for groupedIds and again per frame while rendering.
+  const shownIdsKey = shown.map((n) => n.id).join(",");
+  const grouping = useMemo(() => {
+    const shownIds = shownIdsKey ? shownIdsKey.split(",").map(Number) : [];
+    const byId = new Map(props.nodes.map((n) => [n.id, n]));
+    const shownNodes = shownIds
+      .map((id) => byId.get(id))
+      .filter((n): n is CanvasNode => n != null);
+    return groupShownByFrame(props.nodes, shownNodes);
+  }, [props.nodes, shownIdsKey]);
   const membersOf = (frame: CanvasNode) =>
-    shown.filter(
-      (n) => n.kind !== "frame" && frameMembers(frame, props.nodes).some((m) => m.id === n.id),
-    );
-  const groupedIds = new Set(frames.flatMap((f) => membersOf(f).map((m) => m.id)));
-  const ungrouped = shown.filter((n) => n.kind !== "frame" && !groupedIds.has(n.id));
+    grouping.membersByFrameId.get(frame.id) ?? [];
+  const ungrouped = grouping.ungrouped;
 
   const renderRow = (n: CanvasNode, i: number, indent = false) => (
     <AssetRow

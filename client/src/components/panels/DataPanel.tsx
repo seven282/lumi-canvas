@@ -157,7 +157,7 @@ export function DataPanel(props: {
                 onClick={() => props.onTab(key)}
                 active={props.tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-label"
               >
-                <Icon size={14} /> {label}
+                <Icon size={15} /> {label}
               </ToggleChip>
             ))}
           </div>
@@ -207,7 +207,7 @@ export function DataPanel(props: {
                         disabled={restore.isPending}
                         onClick={() => restore.mutate(item.id)}
                       >
-                        <RotateCcw size={14} /> 恢复
+                        <RotateCcw size={15} /> 恢复
                       </Button>
                       {confirmPurgeId === item.id ? (
                         <Button variant="danger" size="sm" className="flex-1"

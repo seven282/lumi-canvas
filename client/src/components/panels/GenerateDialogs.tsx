@@ -246,7 +246,7 @@ export function VariantPicker(props: {
     <DialogShell onClose={props.onClose}>
       <DialogPanel label={`多版本生成挑选：${node.title || "未命名"}`} size="xl" scroll maxHeight="90%">
         <DialogHeader
-          title={<><LayoutGrid size={19} className="text-[var(--accent)]" />多版本挑选</>}
+          title={<><LayoutGrid size={17} className="text-[var(--accent)]" />多版本挑选</>}
           subtitle={node.title || "未命名"}
           onClose={props.onClose}
           closeLabel="关闭多版本挑选"
@@ -300,7 +300,7 @@ export function VariantPicker(props: {
               aria-label="开始多版本生成"
               onClick={() => void start()}
             >
-              <Play size={14} />
+              <Play size={15} />
               {slots.length > 0 ? "重新生成" : `生成 ${count} 版`}
             </Button>
           )}
@@ -376,15 +376,15 @@ export function VariantPicker(props: {
                       <span className="flex h-full flex-col items-center justify-center gap-1.5 text-xs text-[var(--dim)]">
                         {slot.status === "error" ? (
                           <>
-                            <RefreshCw size={16} className="text-[var(--danger)]" />
+                            <RefreshCw size={17} className="text-[var(--danger)]" />
                             失败，点重试
                           </>
                         ) : (
                           <>
                             {slot.status === "loading" ? (
-                              <Spinner size={16} className="text-[var(--accent)]" />
+                              <Spinner size={17} className="text-[var(--accent)]" />
                             ) : (
-                              <Loader2 size={16} />
+                              <Loader2 size={17} />
                             )}
                             {slot.status === "loading" ? "生成中…" : "排队中"}
                           </>
@@ -398,7 +398,7 @@ export function VariantPicker(props: {
                   </span>
                   {selected === i && slot.status === "done" && (
                     <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
-                      <Check size={14} />
+                      <Check size={15} />
                     </span>
                   )}
                   {slot.status === "done" && (

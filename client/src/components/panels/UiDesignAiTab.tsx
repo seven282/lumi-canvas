@@ -2,7 +2,7 @@
 // UiDesign.tsx): same editor state object as the left panel.
 import type { ReactNode } from "react";
 import { Sparkles, Wand2 } from "lucide-react";
-import { Button, Spinner, Textarea } from "../ui";
+import { Button, Spinner, Textarea, Field } from "../ui";
 import { FIELDS } from "../../lib/fields";
 import type { useUiDesignEditor } from "../../hooks/useUiDesignEditor";
 
@@ -14,10 +14,9 @@ export function UiDesignAiTab(props: {
   const { renderFindings } = props;
   return (
           <div className="flex flex-col gap-3 pt-1">
-            <label className="flex flex-col gap-1 text-label font-medium text-[var(--dim)]">
-              一句话改稿
+            <Field label="一句话改稿">
               <Textarea variant="dense" {...FIELDS.reviseUiDesign.instruction} aria-label="AI 改稿要求" rows={3} value={aiText} placeholder="如：改成记账 App 首页，主色换绿色，加本月支出图表和底部标签栏" error={aiError || undefined} onChange={(e) => { setAiText(e.target.value); setAiError(""); }} />
-            </label>
+            </Field>
             <Button variant="primary"  aria-label="AI 改稿" disabled={!aiText.trim() || aiBusy != null}
               onClick={() => void runAiRevise()}>
               {aiBusy === "revise" ? <Spinner size={15} /> : <Wand2 size={15} />}

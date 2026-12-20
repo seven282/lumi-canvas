@@ -1,7 +1,7 @@
 // Image editor text panel (v1.3.9 review split): shape/text layer
 // controls, split verbatim out of ImageEditor.tsx so every source
 // file stays under the 700-line cap. Receives the editor hook state.
-import { FONT_PRESETS, MAX_OVERLAY_LAYERS, SHAPE_TYPES, newOverlayLayer } from "../../lib/core";
+import { FONT_PRESETS, MAX_OVERLAY_LAYERS, SHAPE_TYPES, newOverlayLayer } from "../../lib/card-layers";
 import { IMAGE_TEXT_PRESETS } from "../../lib/image-tools";
 import { TEXT_COLORS } from "../../lib/text-style";
 import { SWATCH_NONE, SWATCH_RAINBOW } from "../../lib/tokens";
@@ -92,7 +92,7 @@ export function ImageTextPanel(props: {
                   }}
                   variant="danger" className="shrink-0 justify-center text-[var(--danger)]"
                 >
-                  <Trash2 size={16} />
+                  <Trash2 size={17} />
                 </IconButton>
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -118,7 +118,7 @@ export function ImageTextPanel(props: {
                   }
                   variant="toggle" active={selectedLayer.bold} className="justify-center"
                 >
-                  <Bold size={16} />
+                  <Bold size={17} />
                 </IconButton>
                 <ToggleChip
                   aria-label={selectedLayer.stroke ? "关闭描边" : "开启描边"}

@@ -2,7 +2,8 @@
 // v1.3.2 split from GenerateDialogs): one dialog, one mode at a
 // time; patch building stays in lib/batch-edit + lib/smart-name.
 import { useState } from "react";
-import { batchTags, parseTags } from "../../lib/core";
+import { batchTags } from "../../lib/core";
+import { parseTags } from "../../lib/primitives";
 import { COLOR_MARKS, batchRenameTitles, batchResizePatches, colorMarkPatches, type BatchResizeMode } from "../../lib/batch-edit";
 import { CARD_COLORS } from "../../lib/tokens";
 import { tagsOf } from "../../lib/node-utils";
@@ -14,7 +15,7 @@ import { AiRenameBlock, ExtendSection } from "./BatchEditExtras";
 import { nodeToFull } from "../../lib/app-shared";
 import { api } from "../../api";
 import type { BatchDialogMode, CanvasNode } from "../../lib/types";
-import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Input, SwatchButton } from "../ui";
+import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Input, SwatchButton, Field } from "../ui";
 
 export function BatchEditDialog(props: {
   mode: BatchDialogMode;
@@ -205,10 +206,9 @@ export function BatchEditDialog(props: {
               ))}
             </div>
             {resizeMode !== "same" && (
-              <label className="flex flex-col gap-1 text-label font-medium text-[var(--dim)]">
-                {resizeMode === "scale" ? "缩放百分比（10–300）" : resizeMode === "width" ? "目标宽度 px（等比缩放高度）" : "目标高度 px（等比缩放宽度）"}
+              <Field label={resizeMode === "scale" ? "缩放百分比（10–300）" : resizeMode === "width" ? "目标宽度 px（等比缩放高度）" : "目标高度 px（等比缩放宽度）"}>
                 <Input variant="compact" aria-label={resizeMode === "scale" ? "缩放百分比" : resizeMode === "width" ? "目标宽度" : "目标高度"} type="number" min={resizeMode === "scale" ? 10 : 40} max={resizeMode === "scale" ? 300 : 3000} value={resizeValue} onChange={(e) => setResizeValue(Number(e.target.value) || 0)} />
-              </label>
+              </Field>
             )}
             <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-[var(--surface-2)] p-3 text-label">
               {props.nodes.slice(0, 8).map((n, i) => (

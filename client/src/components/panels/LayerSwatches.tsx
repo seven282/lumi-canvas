@@ -2,7 +2,7 @@
 // labels split verbatim from panels/LayersPanel.tsx — see
 // docs/COMPONENTS.md. Behaviour unchanged; LayersPanel
 // re-exports them.
-import type { CardLayerType } from "../../lib/core";
+import type { CardLayerType } from "../../lib/card-layers";
 import { TEXT_COLORS } from "../../lib/text-style";
 import { CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER } from "../../lib/tokens";
 import { Image as ImageIcon, Paintbrush, Shapes, Square, Type } from "lucide-react";

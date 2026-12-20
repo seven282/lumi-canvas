@@ -72,7 +72,7 @@ export function PromptHistoryFavorites(props: {
             onClick={() => props.onToggleFavorite(current)}
             active={starred} tone="warning" size="xs" className="gap-1 px-2.5 py-1 text-xs"
           >
-            <FavoriteStar size={12} filled={starred} />
+            <FavoriteStar size={13} filled={starred} />
             {starred ? "已收藏" : "收藏这句"}
           </ToggleChip>
         )}

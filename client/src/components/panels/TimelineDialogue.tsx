@@ -6,7 +6,7 @@ import { localeTag } from "../../lib/i18n";
 import { useState } from "react";
 import { MessageSquareText, Printer } from "lucide-react";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
-import { parseDurationSeconds } from "../../lib/core";
+import { parseDurationSeconds } from "../../lib/primitives";
 import { shotSeqLabel, shotThumbUrl } from "../../lib/node-utils";
 import { dialogueStats } from "../../lib/dialogue-stats";
 import { buildShotListHtml } from "../../lib/shot-list-print";
@@ -93,7 +93,7 @@ export function TimelineDialogue(props: {
           disabled={printing}
           onClick={() => void printList()}
         >
-          <Printer size={12} />
+          <Printer size={13} />
           {printing ? "生成中…" : "镜头清单打印版"}
         </Button>
       </p>

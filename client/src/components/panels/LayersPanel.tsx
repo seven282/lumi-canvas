@@ -1,6 +1,6 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
-import { type BuiltinLayerState, type CardLayer, MAX_OVERLAY_LAYERS, type OverlayLayer, hasCardImage, parseOverlayLayers, cardLayersOf } from "../../lib/core";
+import { type BuiltinLayerState, type CardLayer, MAX_OVERLAY_LAYERS, type OverlayLayer, hasCardImage, parseOverlayLayers, cardLayersOf } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, isHidden, isLayerLocked, isPinned } from "../../lib/node-utils";
 
@@ -91,7 +91,7 @@ export function LayersPanel(props: LayersPanelProps) {
       className="asset-column asset-column-in relative z-panel flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-80"
     >
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 pb-2.5 pt-safe-offset-3">
-        <Layers size={16} className="shrink-0 text-[var(--accent)]" />
+        <Layers size={17} className="shrink-0 text-[var(--accent)]" />
         <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-tight" title={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`}>
           {showCard && card ? (
             <>
@@ -108,7 +108,7 @@ export function LayersPanel(props: LayersPanelProps) {
           )}
         </h2>
         <IconButton aria-label={showCard ? "关闭图层面板" : "关闭卡片列表"} onClick={props.onClose} variant="plain" size={32} className="shrink-0 justify-center">
-          <X size={16} />
+          <X size={17} />
         </IconButton>
       </div>
 
@@ -135,14 +135,14 @@ export function LayersPanel(props: LayersPanelProps) {
               disabled={props.readOnly || overlayCount >= MAX_OVERLAY_LAYERS}
               onClick={() => props.onAddOverlay(card, "text")}
             >
-              <Plus size={14} /> 文字层
+              <Plus size={15} /> 文字层
             </Button>
             <Button variant="ghost" size="sm" className="flex-1 gap-1"
               aria-label="给这张卡添加图形层"
               disabled={props.readOnly || overlayCount >= MAX_OVERLAY_LAYERS}
               onClick={() => props.onAddOverlay(card, "shape")}
             >
-              <Plus size={14} /> 图形层
+              <Plus size={15} /> 图形层
             </Button>
           </div>
           <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
@@ -174,7 +174,7 @@ export function LayersPanel(props: LayersPanelProps) {
                 >
                   <div className="flex w-full items-center gap-0.5 pr-1">
                     <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--dim)]">
-                      <GripVertical size={14} />
+                      <GripVertical size={15} />
                     </span>
                     <RowButton
                       aria-label={`选中图层「${layer.name}」`}
@@ -216,7 +216,7 @@ export function LayersPanel(props: LayersPanelProps) {
                       onClick={() => toggleLayerFlag(layer, "locked")}
                       variant="row" size={32} width={28} shape="square" active={layer.locked} className="shrink-0 justify-center hover:bg-[var(--surface)]"
                     >
-                      {layer.locked ? <Lock size={14} /> : <LockOpen size={14} />}
+                      {layer.locked ? <Lock size={15} /> : <LockOpen size={15} />}
                     </IconButton>
                     <IconButton
                       aria-label={`${layer.hidden ? "显示" : "隐藏"}图层「${layer.name}」`}
@@ -283,7 +283,7 @@ export function LayersPanel(props: LayersPanelProps) {
                 className={`flex w-full items-center gap-0.5 rounded-xl pr-1 ${props.selectedId === n.id ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-2)]"} ${listOverId === n.id && listDragId !== n.id ? "shadow-drop" : ""} ${listDragId === n.id ? "opacity-50" : ""}`}
               >
                 <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--dim)]">
-                  <GripVertical size={14} />
+                  <GripVertical size={15} />
                 </span>
                 <RowButton
                   aria-label={`选中卡片「${n.title || KIND_META[n.kind].label}」`}
@@ -323,7 +323,7 @@ export function LayersPanel(props: LayersPanelProps) {
                   onClick={() => props.onToggleLock(n)}
                   variant="row" size={32} width={28} shape="square" active={isLayerLocked(n)} className="shrink-0 justify-center hover:bg-[var(--surface)]"
                 >
-                  {isLayerLocked(n) ? <Lock size={14} /> : <LockOpen size={14} />}
+                  {isLayerLocked(n) ? <Lock size={15} /> : <LockOpen size={15} />}
                 </IconButton>
                 <IconButton
                   aria-label={`${isHidden(n) ? "显示" : "隐藏"}卡片「${n.title || "未命名"}」`}

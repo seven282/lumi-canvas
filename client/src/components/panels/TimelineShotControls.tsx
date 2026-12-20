@@ -1,7 +1,7 @@
 // Selected-shot controls under the timeline tracks (v1.4.5 split
 // from TimelinePanel): multi-keyframes + notes, easing,
 // transition, subtitle style/size and smart subtitle alignment.
-import { parseDurationSeconds } from "../../lib/core";
+import { parseDurationSeconds } from "../../lib/primitives";
 import {
 KEYFRAME_EASINGS,
 KEYFRAME_STOPS,

@@ -110,11 +110,11 @@ export function UiDesignLeftPanel(props: {
               </RowButton>
               <IconButton  aria-label={`${el.hidden ? "显示" : "隐藏"}图层「${el.name}」`} size={24} shape="square" className="shrink-0"
                 onClick={() => patchElement(el.id, { hidden: !el.hidden })}>
-                {el.hidden ? <EyeOff size={14} /> : <Eye size={14} />}
+                {el.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
               </IconButton>
               <IconButton  aria-label={`${el.locked ? "解锁" : "锁定"}图层「${el.name}」`} size={24} shape="square" className="shrink-0"
                 onClick={() => patchElement(el.id, { locked: !el.locked })}>
-                {el.locked ? <Lock size={14} /> : <LockOpen size={14} />}
+                {el.locked ? <Lock size={15} /> : <LockOpen size={15} />}
               </IconButton>
             </div>
           ))}

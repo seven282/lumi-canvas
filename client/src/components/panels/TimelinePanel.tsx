@@ -1,7 +1,7 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { animLabel, animSettingsOf } from "../../lib/animation";
-import { clamp, parseDurationSeconds } from "../../lib/core";
+import { clamp, parseDurationSeconds } from "../../lib/primitives";
 import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl, waveformPeaks } from "../../lib/node-utils";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
@@ -74,7 +74,7 @@ export function TimelinePanel(props: {
     >
       <div className="flex flex-wrap items-center gap-1.5 px-3 sm:gap-2 sm:px-3.5 pt-2.5">
         <Film size={15} className="shrink-0 text-[var(--accent)]" />
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
+        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold" title="时间线">
           时间线
           <span className="ml-2 text-xs font-normal tabular-nums text-[var(--dim)]">
             {props.shots.length} 镜{totalSec > 0 ? ` · 约 ${formatTimecode(totalSec)}` : ""}
@@ -220,7 +220,7 @@ export function TimelinePanel(props: {
                       {thumb ? (
                         <SafeImage src={thumb} alt="" compact className="absolute inset-0 h-full w-full object-cover" />
                       ) : (
-                        <span className="flex h-full items-center justify-center text-[var(--dim)]"><Clapperboard size={20} /></span>
+                        <span className="flex h-full items-center justify-center text-[var(--dim)]"><Clapperboard size={22} /></span>
                       )}
                       <span className="absolute left-1.5 top-1.5 rounded-full bg-[var(--overlay)] px-1.5 py-0.5 text-caption font-semibold tabular-nums text-[var(--on-solid)]">
                         镜 {shotSeqLabel(shot, i)}
@@ -254,13 +254,13 @@ export function TimelinePanel(props: {
                   {!props.readOnly && (
                     <div className="flex items-center justify-between border-t border-[var(--border)] px-1 py-0.5">
                       <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 前移`} disabled={i === 0} onClick={() => props.onMove(shot, -1)} size={28} width={32} shape="square" className="justify-center">
-                        <ChevronLeft size={14} />
+                        <ChevronLeft size={15} />
                       </IconButton>
-                      <span aria-hidden="true" className="truncate text-caption text-[var(--dim)]">
+                      <span aria-hidden="true" className="truncate text-caption text-[var(--dim)]" title={i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}>
                         {i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}
                       </span>
                       <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 后移`} disabled={i === props.shots.length - 1} onClick={() => props.onMove(shot, 1)} size={28} width={32} shape="square" className="justify-center">
-                        <ChevronRight size={14} />
+                        <ChevronRight size={15} />
                       </IconButton>
                     </div>
                   )}

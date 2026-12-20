@@ -100,7 +100,7 @@ export function SubjectPanel(props: {
                   <span className="flex shrink-0 flex-col gap-1">
                     <Button variant="primary" size="sm"  aria-label={`整包放入主体「${a.name || "未命名"}」`} onClick={() => props.onApplyAsset(a.id)} >整包放入</Button>
                     <Button variant="surface" size="sm" className="gap-1 text-[var(--dim)]"  aria-label={`删除主体包「${a.name || "未命名"}」`} disabled={deleteBundle.isPending} onClick={() => deleteBundle.mutate(a.id)} >
-                      <Trash2 size={12} /> 删除
+                      <Trash2 size={13} /> 删除
                     </Button>
                   </span>
                 )}

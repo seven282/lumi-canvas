@@ -40,7 +40,7 @@ export function PromptTranslate(props: {
       <div className="space-y-2" aria-label="提示词翻译">
         <div className="wrap-row" role="group" aria-label="选择翻译目标语言">
           <span className="flex items-center gap-1 text-caption font-medium text-[var(--dim)]">
-            <Languages size={12} /> 译成
+            <Languages size={13} /> 译成
           </span>
           {TRANSLATE_TARGETS.map((t) => (
             <Chip
@@ -59,7 +59,7 @@ export function PromptTranslate(props: {
             disabled={translate.isPending}
             onClick={() => translate.mutate()}
           >
-            {translate.isPending ? <Spinner size={12} /> : null}
+            {translate.isPending ? <Spinner size={13} /> : null}
             {translate.isPending ? "翻译中…" : "翻译"}
           </Button>
         </div>

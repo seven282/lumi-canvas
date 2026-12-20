@@ -5,7 +5,7 @@
 // first shot to fix.
 import { useState } from "react";
 import { CheckCircle2, ChevronDown, CircleAlert, Network } from "lucide-react";
-import { parseDurationSeconds } from "../../lib/core";
+import { parseDurationSeconds } from "../../lib/primitives";
 import { shotDependencyGraph } from "../../lib/shot-deps";
 import { finalChecklist } from "../../lib/final-checklist";
 import { shotImageNode } from "../../lib/node-utils";
@@ -31,7 +31,7 @@ function Fold(props: {
         <span className="min-w-0 flex-1 truncate font-normal" title={props.summary}>
           {props.summary}
         </span>
-        <ChevronDown size={14} className="chevron-rotate shrink-0" />
+        <ChevronDown size={15} className="chevron-rotate shrink-0" />
       </RowButton>
       {open && <div className="pb-1.5">{props.children}</div>}
     </div>
@@ -128,9 +128,9 @@ export function TimelineDeps(props: {
                 }}
               >
                 {item.pass ? (
-                  <CheckCircle2 size={14} className="shrink-0 text-[var(--success)]" />
+                  <CheckCircle2 size={15} className="shrink-0 text-[var(--success)]" />
                 ) : (
-                  <CircleAlert size={14} className="shrink-0 text-[var(--warning)]" />
+                  <CircleAlert size={15} className="shrink-0 text-[var(--warning)]" />
                 )}
                 <span className="shrink-0 font-semibold">{item.label}</span>
                 <span className="min-w-0 flex-1 text-[var(--dim)]">

@@ -124,7 +124,7 @@ export function BookmarkMenu(props: {
                   <Input variant="pill" aria-label={`书签「${b.name}」的新名称`} value={draftName} {...FIELDS.renameBookmark.name} autoFocus onChange={(e) => setDraftName(e.target.value)} className="min-w-0 flex-1 pl-3" />
                   <IconButton type="submit" aria-label="保存书签新名称" disabled={rename.isPending || !draftName.trim()}
                     variant="accent" size={32} className="shrink-0 justify-center">
-                    <Check size={14} />
+                    <Check size={15} />
                   </IconButton>
                 </form>
               ) : (
@@ -134,7 +134,7 @@ export function BookmarkMenu(props: {
                 onClick={() => props.onJump({ x: b.x, y: b.y, k: b.k })}
                 className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
               >
-                <Bookmark size={14} className="shrink-0 text-[var(--accent)]" />
+                <Bookmark size={15} className="shrink-0 text-[var(--accent)]" />
                 <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
                 <span className="shrink-0 text-caption tabular-nums text-[var(--dim)]">
                   {Math.round(b.k * 100)}%
@@ -145,7 +145,7 @@ export function BookmarkMenu(props: {
                 onClick={() => { setEditingId(b.id); setDraftName(b.name); }}
                 size={32} className="shrink-0 justify-center"
               >
-                <SquarePen size={14} />
+                <SquarePen size={15} />
               </IconButton>
               <IconButton
                 aria-label={`删除书签「${b.name}」`}
@@ -153,7 +153,7 @@ export function BookmarkMenu(props: {
                 onClick={() => remove.mutate(b.id)}
                 variant="danger" size={32} className="shrink-0 justify-center text-[var(--danger)]"
               >
-                <Trash2 size={14} />
+                <Trash2 size={15} />
               </IconButton>
               </>
               )}
