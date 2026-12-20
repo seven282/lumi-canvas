@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { memo } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { type ExportScope, type ContextMenuState } from "../../lib/app-shared";
@@ -54,6 +52,7 @@ export interface CanvasWorldProps {
   nodes: CanvasNode[];
   onNodePointerDown: (e: PointerEvent<HTMLDivElement>, node: CanvasNode) => void;
   onResizePointerDown: (e: PointerEvent<HTMLDivElement>, node: CanvasNode) => void;
+  onResizeBy: (node: CanvasNode, dw: number, dh: number) => void;
   openImageEditor: (id: number, tab?: "text" | "crop" | "upscale" | "annotate") => void;
   openPanel: { kind: "generate" | "inspector"; nodeId: number; } | null;
   openPngExport: (id: number, mode?: "transparent" | "original") => void;
@@ -159,7 +158,6 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   : { zIndex: CANVAS_Z.guide, top: guide.pos, left: -100000, height: 0, width: 200000, borderTop: `${1.2 / viewport.k}px dashed rgba(13,148,136,0.75)` }}
               />
             ))}
-
             {/* Alignment snap guides (Figma pink) + spacing labels */}
             {snapGuides.x != null && (
               <div
@@ -194,7 +192,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
             {snapGuides.x != null && snapGuides.labelX && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute whitespace-nowrap rounded-full font-semibold text-[var(--on-solid)]"
+                className="pointer-events-none absolute whitespace-nowrap rounded-full font-semibold text-on-solid"
                 style={{
                   zIndex: CANVAS_Z.overlayTop,
                   left: snapGuides.x,
@@ -212,7 +210,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
             {snapGuides.y != null && snapGuides.labelY && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute whitespace-nowrap rounded-full font-semibold text-[var(--on-solid)]"
+                className="pointer-events-none absolute whitespace-nowrap rounded-full font-semibold text-on-solid"
                 style={{
                   zIndex: CANVAS_Z.overlayTop,
                   left: snapGuides.atX,
@@ -237,7 +235,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                     : { left: Math.min(m.x1, m.x2), top: m.y1, height: 1.2 / viewport.k, width: Math.abs(m.x2 - m.x1), background: "var(--snap-guide)", opacity: 0.85 }}
                 />
                 <div
-                  className="absolute whitespace-nowrap rounded-md font-semibold text-[var(--on-solid)]"
+                  className="absolute whitespace-nowrap rounded-md font-semibold text-on-solid"
                   style={{
                     left: (m.x1 + m.x2) / 2,
                     top: (m.y1 + m.y2) / 2,
@@ -252,7 +250,6 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                 </div>
               </div>
             ))}
-
             {/* Marquee selection box */}
             {marquee && (
               <div
@@ -352,6 +349,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   onNotice={showNotice}
                   onPointerDown={(e) => onNodePointerDown(e, node)}
                   onResizePointerDown={(e) => onResizePointerDown(e, node)}
+                  onResizeBy={(dw, dh) => props.onResizeBy(node, dw, dh)}
                   onCopy={() => void copyNodePack(node)}
                   onDuplicate={() =>
                     void flushInspector().then(() =>

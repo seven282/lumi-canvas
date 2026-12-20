@@ -292,12 +292,12 @@ export function AiChatComposer(props: {
   return (
     <aside
       aria-label="与 AI 对话"
-      className={`glass-panel absolute inset-x-3 bottom-safe-offset-3 z-panel r-xl p-3 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-105 text-[var(--text)] ${
+      className={`glass-panel absolute inset-x-3 bottom-safe-offset-3 z-panel r-xl p-3 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-105 text-text ${
         props.leaving ? "menu-up-out leaving" : "menu-up-in"
       } origin-bottom-right`}
     >
       <div className="flex items-center gap-1.5 px-1">
-        <Sparkles size={15} className="shrink-0 text-[var(--info)]" />
+        <Sparkles size={15} className="shrink-0 text-info" />
         <p className="min-w-0 flex-1 truncate text-label font-medium" title={activeRefs.length > 0 ? `与 AI 对话 · 已引用 ${activeRefs.length} 张图` : nodeChip ? `与 AI 对话 · 已引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」` : "与 AI 对话"}>
           与 AI 对话
           {(activeRefs.length > 0 || nodeChip) && (
@@ -348,7 +348,7 @@ export function AiChatComposer(props: {
                 src={n.thumbUrl ?? n.imageUrl ?? ""}
                 alt={n.title || "引用的图"}
                 className="h-9 w-9 shrink-0 rounded-full bg-surface object-cover" loading="lazy" decoding="async" />
-              <span className="max-w-32 truncate text-label text-[var(--text)]" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
+              <span className="max-w-32 truncate text-label text-text" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
                 {n.title || "未命名"}
               </span>
               <IconButton
@@ -368,7 +368,7 @@ export function AiChatComposer(props: {
               <span className="shrink-0 text-dim">
                 {KIND_META[nodeChip.kind].icon}
               </span>
-              <span className="max-w-40 truncate text-label text-[var(--text)]" title={nodeChip.title || KIND_META[nodeChip.kind].label} data-i18n-ignore={nodeChip.title ? true : undefined}>
+              <span className="max-w-40 truncate text-label text-text" title={nodeChip.title || KIND_META[nodeChip.kind].label} data-i18n-ignore={nodeChip.title ? true : undefined}>
                 {nodeChip.title || KIND_META[nodeChip.kind].label}
               </span>
               <IconButton
@@ -435,7 +435,7 @@ export function AiChatComposer(props: {
                 onClick={() => aiAssist.mutate(mode)}
                 size="sm" className="shrink-0 min-h-0"
               >
-                <Bot size={13} className="text-[var(--info)]" />
+                <Bot size={13} className="text-info" />
                 {label}
               </ToggleChip>
             ))}
@@ -473,7 +473,7 @@ export function AiChatComposer(props: {
               e.preventDefault();
               send.mutate();
             }
-          }} placeholder={placeholder} className="capsule-input max-h-32 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm leading-relaxed text-[var(--text)] outline-none placeholder:text-dim" />
+          }} placeholder={placeholder} className="capsule-input max-h-32 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm leading-relaxed text-text outline-none placeholder:text-dim" />
         <IconButton
           aria-label={
             activeRefs.length > 0

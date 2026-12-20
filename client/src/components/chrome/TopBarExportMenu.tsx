@@ -56,7 +56,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     <p
                       aria-label="导出预检结果"
                       role="status"
-                      className={`mx-2.5 mb-1.5 rounded-xl px-2.5 py-1.5 text-xs leading-relaxed ${preflight.ok ? "bg-surface-2 text-dim" : "bg-[var(--warning-soft)] text-[var(--warning)]"}`}
+                      className={`mx-2.5 mb-1.5 rounded-xl px-2.5 py-1.5 text-xs leading-relaxed ${preflight.ok ? "bg-surface-2 text-dim" : "bg-warning-soft text-warning"}`}
                     >
                       {preflight.summary}
                     </p>

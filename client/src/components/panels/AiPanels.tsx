@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api";
 import { referencePayloadFor } from "../../lib/image-tools";
 import { NEGATIVE_GROUPS, negativeTermsOf, toggleNegativeTerm } from "../../lib/prompt-history";

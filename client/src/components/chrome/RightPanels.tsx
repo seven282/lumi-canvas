@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { MessageSquarePlus } from "lucide-react";
 import { memo, type ReactElement } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";

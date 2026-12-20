@@ -199,7 +199,7 @@ export function LottieSection(props: {
             还没上传动画，点下面「上传 Lottie JSON」
           </div>
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-[var(--overlay)] px-2 py-0.5 text-caption font-medium text-[var(--on-solid)]">
+        <span className="absolute left-2 top-2 rounded-full bg-overlay px-2 py-0.5 text-caption font-medium text-on-solid">
           {lottieSummaryOf(props.data)}
         </span>
       </div>

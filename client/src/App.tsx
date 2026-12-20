@@ -280,7 +280,7 @@ export function App() {
     <div
       data-app-mounted="true"
       data-panning={panning ? "1" : undefined}
-      className="app-shell relative flex overflow-hidden bg-[var(--bg)] text-[var(--text)]"
+      className="app-shell relative flex overflow-hidden bg-bg text-text"
     >
       <AssetColumn
         edges={edges}
@@ -387,7 +387,7 @@ export function App() {
               exportZip={exportZip} flushInspector={flushInspector} freshEdgeId={freshEdgeId} freshNodeId={freshNodeId} generatingId={generatingId}
               groupScopeOf={groupScopeOf} handToolRef={handToolRef} highlightId={highlightId} lockedGuides={lockedGuides} insertOnEdge={insertOnEdge} layoutAnimating={layoutAnimating}
               marquee={marquee} moveLayer={moveLayer} nodeById={nodeById} nodes={nodes} onNodePointerDown={onNodePointerDown}
-              onResizePointerDown={onResizePointerDown} openImageEditor={openImageEditor} openPanel={openPanel} openPngExport={openPngExport} patchOverlayLayer={patchOverlayLayer}
+              onResizePointerDown={onResizePointerDown} onResizeBy={(node, dw, dh) => updateNode.mutate({ id: node.id, w: Math.min(3000, Math.max(40, node.w + dw)), h: Math.min(3000, Math.max(24, node.h + dh)) })} openImageEditor={openImageEditor} openPanel={openPanel} openPngExport={openPngExport} patchOverlayLayer={patchOverlayLayer}
               pickAudioFor={pickAudioFor} pickImageFor={pickImageFor} pickLottieFor={pickLottieFor} readOnly={readOnly} removeNodeImage={removeNodeImage}
               saveNodeTemplate={saveNodeTemplate} screenToWorld={screenToWorld} selectCardLayer={selectCardLayer} selectedEdge={selectedEdge} selectedEdgeGeom={selectedEdgeGeom}
               selectedEdgeId={selectedEdgeId} selectedId={selectedId} selectedIds={selectedIds} setAngleNodeId={setAngleNodeId} setRefineNodeId={setRefineNodeId} setConnectFromId={setConnectFromId}

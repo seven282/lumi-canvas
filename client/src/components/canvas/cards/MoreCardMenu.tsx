@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { hasCardImage } from "../../../lib/card-layers";
 import { isPinned } from "../../../lib/node-utils";
 import { FavoriteStar, MenuItem, MenuDivider, MenuGroup, MenuPanel } from "../../ui";

@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type RefObject } from "react";

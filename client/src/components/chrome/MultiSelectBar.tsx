@@ -126,7 +126,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             .join(" · ");
                           return (
                             <span
-                              className="shrink-0 px-2 text-xs font-medium text-[var(--on-solid-dim)]"
+                              className="shrink-0 px-2 text-xs font-medium text-on-solid-dim"
                               aria-label={`已选 ${stats.total} 张：${kinds}${stats.withImage ? `，有图 ${stats.withImage} 张` : ""}，范围 ${stats.width} 乘 ${stats.height}`}
                               title={`框选统计：${kinds} · 有图 ${stats.withImage} · 收藏 ${stats.favorites} · 范围 ${stats.width}×${stats.height}`}
                             >
@@ -146,7 +146,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               void runBatchGenerate(selectedNodes)
                             }
                           >
-                            <Sparkles size={17} className="text-[var(--cat-orange)]" />
+                            <Sparkles size={17} className="text-cat-orange" />
                           </DarkBarButton>
                         )}
                         {selectedNodes.some((n) => hasCardImage(n)) && (
@@ -172,7 +172,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               void exportAnimatedZip(selectedNodes)
                             }
                           >
-                            <Play size={17} className="text-[var(--cat-orange)]" />
+                            <Play size={17} className="text-cat-orange" />
                           </DarkBarButton>
                         )}
                         <DarkBarButton
@@ -271,7 +271,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                         type="button"
                         aria-label="删除所选卡片"
                         title="删除"
-                        iconOnly className="shrink-0 text-[var(--bar-danger)]"
+                        iconOnly className="shrink-0 text-bar-danger"
                         onClick={() => deleteSelection()}
                       >
                         <Trash2 size={17} />

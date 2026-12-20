@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { duplicateKeeperScore } from "../../lib/reliability";
@@ -34,7 +32,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
             className="glass-panel list-in absolute inset-x-3 top-18 z-panel flex max-h-[74%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-18 sm:w-90"
           >
             <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-              <CopyCheck size={17} className="text-[var(--cat-rose)]" />
+              <CopyCheck size={17} className="text-cat-rose" />
               <h2 className="flex-1 text-body font-semibold tracking-tight">
                 重复图片
                 <span className="ml-2 text-xs font-normal text-dim">
@@ -86,7 +84,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                       return (
                         <div aria-label={`第 ${gi + 1} 组版本对比`} className="mt-1.5 space-y-0.5">
                           {others.map((n) => (
-                            <p key={n.id} className="text-caption leading-relaxed text-dim">
+                            <p key={n.id} className="text-xs leading-relaxed text-dim">
                               版本对比「{keeper.title || "未命名"}」vs「{n.title || "未命名"}」：{diffSummary(diffCardVersions(keeper, n))}
                             </p>
                           ))}

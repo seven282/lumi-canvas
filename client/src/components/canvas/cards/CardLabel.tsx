@@ -23,7 +23,7 @@ export function CardLabel(props: {
       title={`颜色标记：${colorMarkLabel(node.color)}`}
       className={`pointer-events-none absolute bottom-full left-0 flex max-w-full items-center truncate ${
         props.primary
-          ? "font-semibold text-[var(--text)]"
+          ? "font-semibold text-text"
           : "font-medium text-dim"
       }`}
       style={{
@@ -49,7 +49,7 @@ export function CardLabel(props: {
       <span className="truncate" title={node.title || meta.label} data-i18n-ignore={node.title ? true : undefined}>{node.title || meta.label}</span>
       {cardStatusOf(node.data) && (
         <span
-          className="shrink-0 rounded-full px-1.5 font-semibold text-[var(--on-solid)]"
+          className="shrink-0 rounded-full px-1.5 font-semibold text-on-solid"
           style={{
             background: cardStatusOf(node.data)?.fill,
             fontSize: Math.max(11, fontSize * 0.82),
@@ -61,7 +61,7 @@ export function CardLabel(props: {
       )}
       {dueLabel(node.data) && node.data.status !== "done" && (
         <span
-          className="shrink-0 rounded-full px-1.5 font-semibold text-[var(--on-solid)]"
+          className="shrink-0 rounded-full px-1.5 font-semibold text-on-solid"
           style={{
             background:
               dueState(node.data) === "none"

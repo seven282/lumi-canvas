@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { SHAPE_TYPES, type ShapeStyle } from "../../../lib/card-layers";
 import { TEXT_COLORS } from "../../../lib/text-style";
 import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
@@ -49,7 +47,7 @@ export function ShapeCardMenu(input: {
                         aria-pressed={(shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === ""}
                         title={shapeMenu === "fill" ? "无填充" : "无描边"}
                         onClick={() => { setShapeMenu(null); props.onShapeStyle(shapeMenu === "fill" ? { fill: "" } : { stroke: "" }); }}
-                        size={32} className="min-h-0 h-8 border border-[var(--solid-border)]"
+                        size={32} className="min-h-0 h-8 border border-solid-border"
                         style={{ background: SWATCH_NONE }}
                       />
                       {TEXT_COLORS.map((hex) => (
@@ -62,7 +60,7 @@ export function ShapeCardMenu(input: {
                           style={{ background: hex, borderColor: (shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === hex ? "var(--on-solid)" : "var(--solid-border)" }}
                         />
                       ))}
-                      <SwatchColorInput labelClassName="h-8 w-8 border border-[var(--solid-border)] text-label text-[var(--on-solid)]"  title="自定义颜色" style={{ background: SWATCH_RAINBOW }}
+                      <SwatchColorInput labelClassName="h-8 w-8 border border-solid-border text-label text-on-solid"  title="自定义颜色" style={{ background: SWATCH_RAINBOW }}
                           aria-label={shapeMenu === "fill" ? "自定义填充色" : "自定义描边色"}
                           value={(shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) || CONTENT_SHAPE_FILL}
                           onChange={(e) => props.onShapeStyle(shapeMenu === "fill" ? { fill: e.target.value } : { stroke: e.target.value })}
@@ -71,21 +69,21 @@ export function ShapeCardMenu(input: {
                       </SwatchColorInput>
                     </div>
                     <div className="mt-2.5 flex items-center gap-2 px-1">
-                      <span className="w-12 shrink-0 text-xs text-[var(--on-solid-dim)]">{shapeMenu === "fill" ? "透明度" : "描边宽"}</span>
+                      <span className="w-12 shrink-0 text-xs text-on-solid-dim">{shapeMenu === "fill" ? "透明度" : "描边宽"}</span>
                       {shapeMenu === "fill" ? (
                         <Slider label="图形透明度" min={5} max={100} value={Math.round(shapeStyle.opacity * 100)} onChange={(v) => props.onShapeStyle({ opacity: v / 100 })} />
                       ) : (
                         <Slider label="描边宽度" min={0} max={16} value={shapeStyle.strokeWidth} onChange={(v) => props.onShapeStyle({ strokeWidth: v })} />
                       )}
-                      <span className="w-10 shrink-0 text-right text-xs tabular-nums text-[var(--on-solid-dim)]">
+                      <span className="w-10 shrink-0 text-right text-xs tabular-nums text-on-solid-dim">
                         {shapeMenu === "fill" ? `${Math.round(shapeStyle.opacity * 100)}%` : `${shapeStyle.strokeWidth}px`}
                       </span>
                     </div>
                     {shapeStyle.shapeType === "rect" && (
                       <div className="mt-2 flex items-center gap-2 px-1">
-                        <span className="w-12 shrink-0 text-xs text-[var(--on-solid-dim)]">圆角</span>
+                        <span className="w-12 shrink-0 text-xs text-on-solid-dim">圆角</span>
                         <Slider label="矩形圆角" min={0} max={80} value={shapeStyle.radius} onChange={(v) => props.onShapeStyle({ radius: v })} />
-                        <span className="w-10 shrink-0 text-right text-xs tabular-nums text-[var(--on-solid-dim)]">{shapeStyle.radius}px</span>
+                        <span className="w-10 shrink-0 text-right text-xs tabular-nums text-on-solid-dim">{shapeStyle.radius}px</span>
                       </div>
                     )}
                   </div>

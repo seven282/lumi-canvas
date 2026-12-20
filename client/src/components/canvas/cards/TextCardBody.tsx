@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { TEXT_PAD_Y, TEXT_PAD_X, TEXT_LINE_HEIGHT, textStrokeShadow, type TextStyle } from "../../../lib/text-style";
 import { useRef, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
@@ -154,8 +152,8 @@ function TaskListText(props: {
               }}
               className={`mt-[0.18em] flex [font-size:inherit] h-[1.05em] min-h-0 w-[1.05em] shrink-0 items-center justify-center rounded-[0.3em] border disabled:opacity-50 ${
                 task.done
-                  ? "border-transparent bg-accent text-[var(--on-accent)]"
-                  : "border-[var(--edge)] bg-surface text-transparent"
+                  ? "border-transparent bg-accent text-on-accent"
+                  : "border-edge bg-surface text-transparent"
               }`}
             >
               <Check size="0.85em" strokeWidth={3} aria-hidden="true" />

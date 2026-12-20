@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Button, Spinner, TextButton } from "../ui";
@@ -31,13 +29,13 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
                   <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium">
                     <PersonStanding size={15} className="text-accent" /> 人物卡
                   </span>
-                  <span className="empty-link w-7 border-t border-dashed border-[var(--edge)] delay-step-15" />
+                  <span className="empty-link w-7 border-t border-dashed border-edge delay-step-15" />
                   <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium delay-step-25">
-                    <ImagePlus size={15} className="text-[var(--cat-violet)]" /> 参考图
+                    <ImagePlus size={15} className="text-cat-violet" /> 参考图
                   </span>
-                  <span className="empty-link w-7 border-t border-dashed border-[var(--edge)] delay-step-4" />
+                  <span className="empty-link w-7 border-t border-dashed border-edge delay-step-4" />
                   <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium delay-step-5">
-                    <Clapperboard size={15} className="text-[var(--cat-green)]" /> 镜头卡
+                    <Clapperboard size={15} className="text-cat-green" /> 镜头卡
                   </span>
                 </div>
                 <h2 className="stagger-in mt-6 text-title font-semibold tracking-tight delay-step-1">

@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { queueEtaMs, formatDurationMs } from "../../lib/reliability";
@@ -32,7 +30,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
           const statusMeta = {
             waiting: { label: "排队中", cls: "text-dim" },
             running: { label: "生成中", cls: "text-accent" },
-            done: { label: "完成", cls: "text-[var(--success)]" },
+            done: { label: "完成", cls: "text-success" },
             failed: { label: "失败", cls: "text-danger" },
             cancelled: { label: "已取消", cls: "text-dim" },
           } as const;
@@ -44,7 +42,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
           >
             <div className="flex items-center gap-2.5">
               {batchGen.finished ? (
-                <Check size={17} className="shrink-0 text-[var(--success)]" />
+                <Check size={17} className="shrink-0 text-success" />
               ) : (
                 <Spinner size={17} className="shrink-0 text-accent" />
               )}
@@ -115,7 +113,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                     {it.status === "running"
                       ? <Spinner size={15} className="shrink-0 text-accent" />
                       : it.status === "done"
-                        ? <Check size={15} className="shrink-0 text-[var(--success)]" />
+                        ? <Check size={15} className="shrink-0 text-success" />
                         : it.status === "failed"
                           ? <AlertTriangle size={15} className="shrink-0 text-danger" />
                           : <Clock size={15} className="shrink-0 text-dim" />}
@@ -123,7 +121,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                       <span className="block truncate" title={it.title} data-i18n-ignore>
                         {it.title}
                         {it.priority && (
-                          <span className="ml-1.5 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-caption font-semibold text-accent">
+                          <span className="ml-1.5 rounded-full bg-accent-soft px-1.5 py-0.5 text-caption font-semibold text-accent">
                             {it.priority}
                           </span>
                         )}

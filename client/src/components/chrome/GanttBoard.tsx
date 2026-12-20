@@ -111,7 +111,7 @@ export function GanttBoard(props: {
                           {row.overdue ? " · 已逾期" : ""}
                         </span>
                         {dep.blocked && (
-                          <span className="rounded-full bg-[var(--warning-soft)] px-2 py-0.5 text-caption font-medium text-[var(--warning)]">
+                          <span className="rounded-full bg-warning-soft px-2 py-0.5 text-caption font-medium text-warning">
                             被「{dep.blockers.map(titleOf).join("、")}」挡住
                           </span>
                         )}
@@ -121,12 +121,12 @@ export function GanttBoard(props: {
                           </span>
                         )}
                         {critical.ids.has(node.id) && (
-                          <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-caption font-medium text-danger">
+                          <span className="rounded-full bg-danger-soft px-2 py-0.5 text-caption font-medium text-danger">
                             关键路径
                           </span>
                         )}
                         {isMilestone(node.data) && (
-                          <span className="flex items-center gap-0.5 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-caption font-medium text-accent">
+                          <span className="flex items-center gap-0.5 rounded-full bg-accent-soft px-2 py-0.5 text-caption font-medium text-accent">
                             <Diamond size={10} aria-hidden="true" />
                             里程碑{row.done ? " · 已达成" : row.overdue ? " · 已逾期" : ""}
                           </span>
@@ -233,7 +233,7 @@ export function GanttBoard(props: {
                 })}
               </ul>
               {model.rows.length > visibleLimit && (
-                <Button variant="ghost" size="sm" className="mt-2 w-full text-dim hover:text-[var(--text)]"
+                <Button variant="ghost" size="sm" className="mt-2 w-full text-dim hover:text-text"
                   aria-label="显示更多甘特行"
                   onClick={() => setVisibleLimit((v) => v + 150)}
                 >

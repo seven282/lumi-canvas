@@ -65,7 +65,7 @@ export function KanbanBoard(props: {
                     {column.cards.length}
                   </span>
                   {column.overdueCount > 0 && (
-                    <span className="rounded-full bg-[var(--danger-soft)] px-1.5 py-0.5 text-caption font-semibold text-danger">
+                    <span className="rounded-full bg-danger-soft px-1.5 py-0.5 text-caption font-semibold text-danger">
                       逾期 {column.overdueCount}
                     </span>
                   )}
@@ -140,7 +140,7 @@ export function KanbanBoard(props: {
                   })}
                   {column.cards.length > limitOf(column.key) && (
                     <li>
-                      <Button variant="ghost" size="sm" className="w-full text-dim hover:text-[var(--text)]"
+                      <Button variant="ghost" size="sm" className="w-full text-dim hover:text-text"
                         aria-label={`显示更多${column.label}卡片`}
                         onClick={() =>
                           setLimits((prev) => ({

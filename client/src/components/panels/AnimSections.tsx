@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type AnimExportFormat, animFileName, animOutputSize, renderAnimatedBlob } from "../../lib/anim-export";
 import { ANIM_PRESETS, ANIM_SIZES, ANIM_SPEEDS, type AnimBg, type AnimEasing, type AnimLoop, type AnimSettings, STICKER_SETTINGS, animCssTransform, animLabel, animPresetOf, animProgressAt, animSettingsOf, animSettingsToData, animTransform, cycleSec, exportDurationSec } from "../../lib/animation";
 import { parseDurationSeconds } from "../../lib/primitives";
@@ -213,7 +211,7 @@ export function ImageAnimSection(props: {
             className="absolute inset-0 h-full w-full object-contain p-[3%]"
             draggable={false} loading="lazy" decoding="async" />
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-[var(--overlay)] px-2 py-0.5 text-caption font-medium text-[var(--on-solid)]">
+        <span className="absolute left-2 top-2 rounded-full bg-overlay px-2 py-0.5 text-caption font-medium text-on-solid">
           {animLabel(s) ?? "静态图片 · 选预设开始动"}
         </span>
       </div>

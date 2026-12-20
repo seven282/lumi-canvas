@@ -305,7 +305,7 @@ export function AiModelSettings(props: {
                 </p>
               </div>
               {activeId === m.id ? (
-                <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--success)]">
+                <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-success">
                   <Check size={15} /> 使用中
                 </span>
               ) : (
@@ -343,7 +343,7 @@ export function AiModelSettings(props: {
             </div>
           )}
           {confirmClear && (
-            <div className="flex flex-wrap items-center gap-2 rounded-card bg-[var(--danger-soft)] px-3 py-2">
+            <div className="flex flex-wrap items-center gap-2 rounded-card bg-danger-soft px-3 py-2">
               <p className="min-w-0 flex-1 text-sm text-danger">
                 确认清空全部 Key？配置保留，Key 全部抹掉。
               </p>
@@ -359,7 +359,7 @@ export function AiModelSettings(props: {
             </div>
           )}
           {confirmDiscard && (
-            <div className="flex flex-wrap items-center gap-2 rounded-card bg-[var(--danger-soft)] px-3 py-2" role="alert">
+            <div className="flex flex-wrap items-center gap-2 rounded-card bg-danger-soft px-3 py-2" role="alert">
               <p className="min-w-0 flex-1 text-sm text-danger">
                 放弃未保存的修改？
               </p>
@@ -471,7 +471,7 @@ export function AiModelSettings(props: {
             )}
             {testNote && (
               <p className={`flex items-start gap-1.5 text-sm ${
-                  testNote.ok ? "text-[var(--success)]" : "text-danger"
+                  testNote.ok ? "text-success" : "text-danger"
                 }`} role="status">
                 {testNote.ok ? (
                   <Check size={17} className="mt-0.5 shrink-0" />
@@ -482,7 +482,7 @@ export function AiModelSettings(props: {
               </p>
             )}
             {confirmDelete && draft.id != null ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-card bg-[var(--danger-soft)] px-3 py-2">
+              <div className="flex flex-wrap items-center gap-2 rounded-card bg-danger-soft px-3 py-2">
                 <p className="min-w-0 flex-1 text-sm text-danger">
                   确定删除这个模型？Key 一并删掉，不能恢复。
                 </p>

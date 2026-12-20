@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { TEXT_PRESETS, hexToRgba, textStrokeShadow, TEXT_COLORS, type TextStyle } from "../../../lib/text-style";
 import { SwatchColorInput, MenuItem, SwatchButton, MenuPanel } from "../../ui";
 import { CONTENT_BRAND, CONTENT_MIST, CONTENT_PAPER, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
@@ -103,7 +101,7 @@ export function TextCardMenu(input: {
                               : { bg: "", preset: "" },
                           );
                         }}
-                        size={32} className="justify-center min-h-0 h-8 border text-caption text-[var(--on-solid)] border-[var(--solid-border)]"
+                        size={32} className="justify-center min-h-0 h-8 border text-caption text-on-solid border-solid-border"
                         style={{
                           background:
                             SWATCH_NONE,
@@ -142,7 +140,7 @@ export function TextCardMenu(input: {
                           }}
                         />
                       ))}
-                      <SwatchColorInput labelClassName="h-8 w-8 border border-[var(--solid-border)] text-label text-[var(--on-solid)]"
+                      <SwatchColorInput labelClassName="h-8 w-8 border border-solid-border text-label text-on-solid"
 
                         title="自定义颜色"
                         style={{

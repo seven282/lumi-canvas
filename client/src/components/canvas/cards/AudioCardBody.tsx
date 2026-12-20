@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { waveformPeaks, audioDurationOf, formatDuration } from "../../../lib/node-utils";
 import { AudioLines, Lock, Pause, Play } from "lucide-react";
 import { type RefObject, type CSSProperties, type Dispatch, type SetStateAction } from "react";

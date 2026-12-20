@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 
 import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation"; import { staggerDelay } from "../../lib/motion";
 import { type OverlayLayer, type ShapeStyle, blendCss, builtinStateOf, cardLayersOf, shapeStyleOf } from "../../lib/card-layers";
@@ -42,6 +40,7 @@ export interface NodeCardProps {
   enterDelay: number | null;
   onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => void;
   onResizePointerDown: (e: ReactPointerEvent<HTMLDivElement>) => void;
+  onResizeBy: (dw: number, dh: number) => void;
   onCopy: () => void;
   onDuplicate: () => void;
   onConnect: () => void;
@@ -396,7 +395,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
         onPointerDown={props.onPointerDown}
         onDoubleClick={props.onDoubleClick}
         onContextMenu={props.onContextMenu}
-        className={`node-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--selection)] ${props.dragging ? "node-card--dragging" : ""} ${props.highlighted ? "node-highlight" : ""} absolute inset-0 flex cursor-grab flex-col text-left active:cursor-grabbing ${isShape ? "overflow-visible" : "overflow-hidden"} ${isFrame ? "r-lg" : isText || isShape ? "rounded-xl" : "rounded-card border"}`}
+        className={`node-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-selection ${props.dragging ? "node-card--dragging" : ""} ${props.highlighted ? "node-highlight" : ""} absolute inset-0 flex cursor-grab flex-col text-left active:cursor-grabbing ${isShape ? "overflow-visible" : "overflow-hidden"} ${isFrame ? "r-lg" : isText || isShape ? "rounded-xl" : "rounded-card border"}`}
         style={{
           transform: rotationOf(node) ? `rotate(${rotationOf(node)}deg)` : undefined,
           // Background colour and border are their own layers
@@ -454,7 +453,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
       </div>
 
       {!props.readOnly && !isFrame && !isText && !isShape && (
-        <CardPorts node={node} hovered={hovered} selected={props.selected} connectSource={props.connectSource} connectTarget={props.connectTarget} onConnect={props.onConnect} />
+        <CardPorts node={node} hovered={hovered} selected={props.selected} connectSource={props.connectSource} connectTarget={props.connectTarget} viewportK={props.viewportK} onConnect={props.onConnect} />
       )}
     </div>
   );

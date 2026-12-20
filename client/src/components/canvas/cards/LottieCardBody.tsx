@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { lottieSettingsOf, lottieSummaryOf } from "../../../lib/lottie";
 import { LottiePlayer } from "../../panels/AnimSections";
 import { CirclePlay, Lock, Pause, Play } from "lucide-react";

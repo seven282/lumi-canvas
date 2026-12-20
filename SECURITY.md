@@ -58,6 +58,14 @@
   无 viewer 的 agent/定时任务不受影响。Cloudflare
   分享链接访客没有 role，但 `isOwner=false`，不能
   当所有者用（v1.6.40 审查 107 修复前曾被误放行）。
+- **只读访客可见范围（v1.6.51 审查 11 轮明示）**：
+  白名单内的跨项目读（`getWorkspace` 项目列表、
+  `listTemplates` 模板、`listLibrary` 资产库、
+  `listSubjectAssets` 主体资产）对只读访客开放——分享
+  视图本身要渲染它们，且不含已删内容与运维细节；
+  `listTrash`/`listOps` 不在白名单（已删跨项目标题/
+  限流细节）。`listActivity` 只读访客必须带 `boardId`
+  只看当前项目，无 boardId 的全项目活动日志拒绝。
 
 ## BYOK 自有模型（v1.6.39 起，v1.6.41 加固）
 

@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type OverlayLayer, blendCss, fontPresetOf, type CardLayer, type BuiltinLayerState } from "../../../lib/card-layers";
 import { clamp } from "../../../lib/primitives";
 import { colorOf } from "../../../lib/node-utils";
@@ -167,7 +165,7 @@ export function CardOverlays(input: {
                 {active && ov.type === "shape" && !ov.locked && (
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-1.5 -right-1.5 h-4 w-4 cursor-nwse-resize touch-none rounded-full border-2 border-[var(--on-solid)] bg-[var(--selection)]"
+                    className="absolute -bottom-1.5 -right-1.5 h-4 w-4 cursor-nwse-resize touch-none rounded-full border-2 border-on-solid bg-selection"
                     onPointerDown={(e) => startDrag(e, "resize")}
                   />
                 )}
@@ -195,9 +193,22 @@ export function CardOverlays(input: {
         {!props.readOnly && props.primary && props.selectionCount <= 1 && !layerLocked && (
           <div
             role="button"
-            aria-label="拖动调整卡片大小"
+            tabIndex={0}
+            aria-label="调整卡片大小：拖动，或用方向键（Shift 加速）"
             onPointerDown={props.onResizePointerDown}
-            className="absolute bottom-0 right-0 z-raised flex h-7 w-7 cursor-nwse-resize items-end justify-end p-1.5 text-dim"
+            onKeyDown={(e) => {
+              const step = e.shiftKey ? 40 : 8;
+              const d = { ArrowRight: [step, 0], ArrowLeft: [-step, 0], ArrowDown: [0, step], ArrowUp: [0, -step] }[e.key];
+              if (!d) return;
+              e.preventDefault();
+              e.stopPropagation();
+              props.onResizeBy(d[0] ?? 0, d[1] ?? 0);
+            }}
+            className="absolute bottom-0 right-0 z-raised flex cursor-nwse-resize items-end justify-end p-1.5 text-dim"
+            style={{
+              width: Math.min(120, Math.max(28, 44 / props.viewportK)),
+              height: Math.min(120, Math.max(28, 44 / props.viewportK)),
+            }}
           >
             <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
               <path d="M11 1 L1 11 M11 6 L6 11" stroke="currentColor" strokeWidth="1.6" fill="none" />

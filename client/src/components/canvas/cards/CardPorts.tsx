@@ -12,10 +12,14 @@ export function CardPorts(props: {
   selected: boolean;
   connectSource: boolean;
   connectTarget: boolean;
+  viewportK: number;
   onConnect: () => void;
 }) {
   const { node } = props;
   const meta = KIND_META[node.kind];
+  // Review11: transparent hit layer counter-scaled so the port
+  // stays >=44 screen px at any zoom (visual dot unchanged).
+  const hit = Math.min(120, Math.max(14, 44 / props.viewportK));
   return (
     <>
       <span
@@ -33,14 +37,21 @@ export function CardPorts(props: {
           title="拉出连线"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={props.onConnect}
-          className={`port no-press port-visible ${props.connectSource ? "port-source" : ""} absolute top-1/2 z-raised h-3.5 w-3.5 rounded-full border-2 bg-surface`}
+          className="port no-press port-visible absolute top-1/2 z-raised flex items-center justify-center rounded-full bg-transparent"
           style={{
-            right: 0,
-            borderColor: props.connectSource ? "var(--accent)" : colorOf(node),
-            transform: `translate(50%, -50%) scale(${props.connectSource ? 1.4 : 1})`,
-            minHeight: 0,
+            right: 0, width: hit, height: hit, minHeight: 0,
+            transform: "translate(50%, -50%)",
           }}
-        />
+        >
+          <span
+            aria-hidden="true"
+            className="block h-3.5 w-3.5 rounded-full border-2 bg-surface"
+            style={{
+              borderColor: props.connectSource ? "var(--accent)" : colorOf(node),
+              transform: `scale(${props.connectSource ? 1.4 : 1})`,
+            }}
+          />
+        </Pressable>
       ) : (
         <span
           aria-hidden="true"

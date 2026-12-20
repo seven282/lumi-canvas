@@ -68,7 +68,7 @@ export function AssetHealth(props: {
             style={{ width: `${health.score}%`, background: barColor }}
           />
         </div>
-        <p className="pt-1 text-caption leading-relaxed text-dim">
+        <p className="pt-1 text-xs leading-relaxed text-dim">
           {health.total === 0
             ? "空项目，先加几张卡。"
             : health.issues.length === 0

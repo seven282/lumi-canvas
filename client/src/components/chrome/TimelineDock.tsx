@@ -1,6 +1,4 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { sortedShots } from "../../lib/node-utils";
 import { type CanvasEdge, type CanvasNode, type Viewport } from "../../lib/types";
@@ -42,11 +40,12 @@ export const TimelineDock = memo(function TimelineDock(props: {
     selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
     timelinePreview, viewport,
   } = props;
+  const shots = useMemo(() => sortedShots(nodes), [nodes]);
   return (
     <>
         {showTimeline && (
           <TimelinePanel
-            shots={sortedShots(nodes)}
+            shots={shots}
             nodes={nodes}
             edges={edges}
             selectedId={selectedId}
@@ -61,14 +60,14 @@ export const TimelineDock = memo(function TimelineDock(props: {
               updateNode.mutate({ id: shot.id, data: { ...shot.data, ...patch } })}
             onApplySubtitleStyle={(styleKey) =>
               batchUpdateNodes.mutate({
-                updates: sortedShots(nodes).map((s) => ({
+                updates: shots.map((s) => ({
                   id: s.id,
                   data: { ...s.data, subtitleStyle: styleKey },
                 })),
               })}
             onApplySubtitleSize={(sizeKey) =>
               batchUpdateNodes.mutate({
-                updates: sortedShots(nodes).map((s) => ({
+                updates: shots.map((s) => ({
                   id: s.id,
                   data: { ...s.data, subtitleSize: sizeKey },
                 })),
@@ -92,16 +91,16 @@ export const TimelineDock = memo(function TimelineDock(props: {
                 })),
               })}
             onCreateFilmShots={(segments) => {
-              const shots = sortedShots(nodes);
-              const baseSeq = shots.reduce(
+              const shotsNow = shots;
+              const baseSeq = shotsNow.reduce(
                 (max, shot) => Math.max(max, Number(shot.data.seq) || 0),
-                shots.length,
+                shotsNow.length,
               );
-              const startX = shots.length
-                ? Math.min(...shots.map((shot) => shot.x))
+              const startX = shotsNow.length
+                ? Math.min(...shotsNow.map((shot) => shot.x))
                 : 0;
-              const startY = shots.length
-                ? Math.max(...shots.map((shot) => shot.y + shot.h)) + 60
+              const startY = shotsNow.length
+                ? Math.max(...shotsNow.map((shot) => shot.y + shot.h)) + 60
                 : 0;
               segments.forEach((segment, i) => {
                 addNode(
@@ -124,9 +123,9 @@ export const TimelineDock = memo(function TimelineDock(props: {
             onClose={() => setShowTimeline(false)}
           />
         )}
-        {timelinePreview && sortedShots(nodes).length > 0 && (
+        {timelinePreview && shots.length > 0 && (
           <TimelinePreview
-            shots={sortedShots(nodes)}
+            shots={shots}
             nodes={nodes}
             edges={edges}
             onSelect={(shot) => focusNode(shot)}

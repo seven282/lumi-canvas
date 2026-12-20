@@ -41,11 +41,11 @@ export function AiChatResult(props: {
         <div className="scroll-fade-y mt-2 max-h-64 space-y-2 overflow-y-auto px-1">
           {sentLog.map((m, i) => (
             <div key={i}>
-              <p className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-card rounded-br-md bg-accent px-3 py-2 text-label leading-relaxed text-[var(--on-accent)]">
+              <p className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-card rounded-br-md bg-accent px-3 py-2 text-label leading-relaxed text-on-accent">
                 {m.text}
               </p>
               {m.reply && (
-                <p className="mt-1.5 w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-card rounded-bl-md bg-surface-2 px-3 py-2 text-label leading-relaxed text-[var(--text)]">
+                <p className="mt-1.5 w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-card rounded-bl-md bg-surface-2 px-3 py-2 text-label leading-relaxed text-text">
                   {m.reply}
                 </p>
               )}
@@ -62,12 +62,12 @@ export function AiChatResult(props: {
           {aiResult && aiNode && aiResult.nodeId === aiNode.id && (
             <div className="rounded-card bg-surface-2 p-2.5">
               {aiResult.text && (
-                <p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-label leading-relaxed text-[var(--text)]">
+                <p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-label leading-relaxed text-text">
                   {aiResult.text}
                 </p>
               )}
               {aiResult.shots.length > 0 && (
-                <ul className="mt-1.5 max-h-48 space-y-1 overflow-y-auto text-label leading-relaxed text-[var(--text)]">
+                <ul className="mt-1.5 max-h-48 space-y-1 overflow-y-auto text-label leading-relaxed text-text">
                   {aiResult.shots.map((shot, i) => (
                     <li key={i}>
                       <span className="font-medium">{shot.title}</span>

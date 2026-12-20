@@ -1,8 +1,6 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { type OfflineQueueEntry } from "../../lib/core";
+import { type OfflineQueueEntry } from "../../lib/reliability";
 import { KIND_META } from "../../lib/kind-meta";
 import { Archive, AlertTriangle, BellRing, X, WifiOff } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
@@ -50,7 +48,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
     <div className="absolute left-2 right-2 top-19 z-banner-stack mx-auto flex w-fit max-w-gutter flex-col items-center gap-2">
         {syncConflictNodeCount != null && (
           <div role="alert" className="glass-panel banner-in flex max-w-full items-center gap-2 rounded-full py-1.5 pl-3.5 pr-1.5 text-label font-medium">
-            <AlertTriangle size={15} className="shrink-0 text-[var(--warning)]" />
+            <AlertTriangle size={15} className="shrink-0 text-warning" />
             <span className="min-w-0 truncate" title={`画布已在别处更新（${syncConflictNodeCount} 张卡），刷新看最新版`}>画布已在别处更新（{syncConflictNodeCount} 张卡），刷新看最新版</span>
             <Button variant="primary" size="sm" className="shrink-0" aria-label="刷新画布到最新版" onClick={onSyncRefresh}>刷新</Button>
             <Button variant="ghost" size="sm" className="shrink-0" aria-label="暂不刷新，继续看当前版" onClick={onSyncDismiss}>先不刷</Button>
@@ -58,7 +56,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
         )}
         {/* Connect banner */}
         {bannerPresence.mounted && bannerNode && (
-          <div className={`${bannerPresence.leaving ? "banner-out leaving" : "banner-in"} flex max-w-full items-center gap-2 rounded-full bg-accent py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg`}>
+          <div className={`${bannerPresence.leaving ? "banner-out leaving" : "banner-in"} flex max-w-full items-center gap-2 rounded-full bg-accent py-1.5 pl-4 pr-1.5 text-sm font-medium text-on-accent shadow-lg`}>
             <span className="min-w-0">
               从「{bannerNode.title || KIND_META[bannerNode.kind].label}」连到…点另一张卡
             </span>
@@ -74,7 +72,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
 
         {/* Text tool hint */}
         {textToolArmed && (
-          <div className="banner-in flex max-w-full items-center gap-2 rounded-full bg-accent py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg">
+          <div className="banner-in flex max-w-full items-center gap-2 rounded-full bg-accent py-1.5 pl-4 pr-1.5 text-sm font-medium text-on-accent shadow-lg">
             <span className="min-w-0">点画布任意位置放文字</span>
             <IconButton
               aria-label="取消文字工具"
@@ -91,7 +89,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
           <div
             role="status"
             aria-live="polite"
-            className="banner-in flex max-w-full items-center gap-2 rounded-full bg-[var(--text)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--bg)] shadow-lg"
+            className="banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg"
           >
             <WifiOff size={15} className="shrink-0" />
             <span className="min-w-0">
@@ -116,7 +114,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
         {backupReminderLabel && (
           <div
             role="status"
-            className="banner-in flex max-w-full items-center gap-2 rounded-full bg-[var(--text)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--bg)] shadow-lg"
+            className="banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg"
           >
             <Archive size={15} className="shrink-0" />
             <span className="min-w-0">{backupReminderLabel}，备份一份资产包更安心</span>
@@ -139,7 +137,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
         {cardReminderLabel && (
           <div
             role="status"
-            className="banner-in flex max-w-full items-center gap-2 rounded-full bg-[var(--text)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--bg)] shadow-lg"
+            className="banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg"
           >
             <BellRing size={15} className="shrink-0" />
             <span className="min-w-0">{cardReminderLabel}</span>

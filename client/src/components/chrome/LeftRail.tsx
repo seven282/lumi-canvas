@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import type { MenuKey } from "../../hooks/useCanvasUiState";
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
@@ -59,8 +57,7 @@ export const LeftRail = memo(function LeftRail(props: {
             type="button"
             aria-label="选择工具"
             aria-pressed={!handTool && connectFromId == null && !textToolArmed}
-            title="选择 V"
-            className={`${!handTool && connectFromId == null && !textToolArmed ? "bg-accent text-[var(--on-accent)] hover:bg-accent hover:text-[var(--on-accent)]" : ""}`}
+            className={`${!handTool && connectFromId == null && !textToolArmed ? "bg-accent text-on-accent hover:bg-accent hover:text-on-accent" : ""}`}
             onClick={() => {
               setHandTool(false);
               setConnectFromId(null);
@@ -68,14 +65,13 @@ export const LeftRail = memo(function LeftRail(props: {
             }}
           >
             <MousePointer2 size={17} strokeWidth={1.8} />
-            <span className="tool-tip" aria-hidden="true">选择</span>
+            <span className="tool-tip" aria-hidden="true">选择 V</span>
           </IconButton>
           <IconButton variant="rail"
             type="button"
             aria-label="抓手工具：按住拖动画布"
             aria-pressed={handTool}
-            title="抓手 H"
-            className={`${handTool ? "bg-accent text-[var(--on-accent)] hover:bg-accent hover:text-[var(--on-accent)]" : ""}`}
+            className={`${handTool ? "bg-accent text-on-accent hover:bg-accent hover:text-on-accent" : ""}`}
             onClick={() => {
               const next = !handTool;
               setHandTool(next);
@@ -87,15 +83,14 @@ export const LeftRail = memo(function LeftRail(props: {
             }}
           >
             <Hand size={17} strokeWidth={1.8} />
-            <span className="tool-tip" aria-hidden="true">抓手</span>
+            <span className="tool-tip" aria-hidden="true">抓手 H</span>
           </IconButton>
           <span aria-hidden="true" className="mx-auto my-1 h-px w-5 shrink-0 bg-border" />
           <IconButton variant="rail"
             type="button"
             aria-label="文字工具：点画布任意位置输入文字"
             aria-pressed={textToolArmed}
-            title="文字 T"
-            className={`${textToolArmed ? "bg-accent text-[var(--on-accent)] hover:bg-accent hover:text-[var(--on-accent)]" : ""}`}
+            className={`${textToolArmed ? "bg-accent text-on-accent hover:bg-accent hover:text-on-accent" : ""}`}
             onClick={() => {
               setHandTool(false);
               setConnectFromId(null);
@@ -103,7 +98,7 @@ export const LeftRail = memo(function LeftRail(props: {
             }}
           >
             <Type size={17} strokeWidth={1.8} />
-            <span className="tool-tip" aria-hidden="true">文字</span>
+            <span className="tool-tip" aria-hidden="true">文字 T</span>
           </IconButton>
           <div className="relative shrink-0">
             <IconButton variant="rail"
@@ -112,8 +107,7 @@ export const LeftRail = memo(function LeftRail(props: {
               aria-label="图形工具：矩形、圆形、线条、箭头"
               aria-haspopup="menu"
               aria-expanded={showShapeMenu}
-              title="图形"
-              className={`${showShapeMenu ? "bg-surface-2 text-[var(--text)]" : ""}`}
+              className={`${showShapeMenu ? "bg-surface-2 text-text" : ""}`}
               onClick={() => { closeMenus("shape"); closePanels(); setShowShapeMenu((v) => !v); }}
             >
               <Shapes size={17} strokeWidth={1.8} />
@@ -147,19 +141,19 @@ export const LeftRail = memo(function LeftRail(props: {
               </MenuPanel>
             )}
           </div>
-          <IconButton variant="rail" type="button" aria-label="新建提示词卡" title="提示词卡" onClick={() => addNode("prompt")}>
+          <IconButton variant="rail" type="button" aria-label="新建提示词卡" onClick={() => addNode("prompt")}>
             <FileText size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">提示词</span>
           </IconButton>
-          <IconButton variant="rail" type="button" aria-label="新建参考图卡" title="参考图卡" onClick={() => addNode("image")}>
+          <IconButton variant="rail" type="button" aria-label="新建参考图卡" onClick={() => addNode("image")}>
             <ImageIcon size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">图片</span>
           </IconButton>
-          <IconButton variant="rail" type="button" aria-label="新建人物卡" title="人物卡" onClick={() => addNode("character")}>
+          <IconButton variant="rail" type="button" aria-label="新建人物卡" onClick={() => addNode("character")}>
             <PersonStanding size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">人物</span>
           </IconButton>
-          <IconButton variant="rail" type="button" aria-label="新建镜头卡" title="镜头卡（视频）" onClick={() => addNode("shot")}>
+          <IconButton variant="rail" type="button" aria-label="新建镜头卡" onClick={() => addNode("shot")}>
             <Clapperboard size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">镜头</span>
           </IconButton>
@@ -167,8 +161,7 @@ export const LeftRail = memo(function LeftRail(props: {
             type="button"
             aria-label="连线"
             aria-pressed={connectFromId != null}
-            title="连线"
-            className={`${connectFromId != null ? "bg-accent text-[var(--on-accent)] hover:bg-accent hover:text-[var(--on-accent)]" : ""}`}
+            className={`${connectFromId != null ? "bg-accent text-on-accent hover:bg-accent hover:text-on-accent" : ""}`}
             onClick={() => {
               if (connectFromId != null) setConnectFromId(null);
               else if (selected) {
@@ -184,7 +177,6 @@ export const LeftRail = memo(function LeftRail(props: {
           <IconButton variant="rail"
             type="button"
             aria-label="新建分组框"
-            title="分组框"
 
             onClick={() => {
               if (selectedNodes.length > 0) createFrameAround(selectedNodes);
@@ -195,7 +187,7 @@ export const LeftRail = memo(function LeftRail(props: {
             <span className="tool-tip" aria-hidden="true">分组框</span>
           </IconButton>
           <span aria-hidden="true" className="mx-auto my-1 h-px w-5 shrink-0 bg-border" />
-          <IconButton variant="rail" type="button" aria-label="上传参考图" title="上传参考图" onClick={() => pickImageFor(null)}>
+          <IconButton variant="rail" type="button" aria-label="上传参考图" onClick={() => pickImageFor(null)}>
             <Upload size={17} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">上传</span>
           </IconButton>
@@ -206,8 +198,7 @@ export const LeftRail = memo(function LeftRail(props: {
               aria-label="更多工具"
               aria-haspopup="menu"
               aria-expanded={showMoreTools}
-              title="更多工具"
-              className={`${showMoreTools ? "bg-surface-2 text-[var(--text)]" : ""}`}
+              className={`${showMoreTools ? "bg-surface-2 text-text" : ""}`}
               onClick={() => {
                 closeMenus("moreTools");
                 closePanels();
@@ -233,7 +224,7 @@ export const LeftRail = memo(function LeftRail(props: {
                         <span className="menu-hint">多参考图 · 转文字描述</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建 UI 设计画板"  onClick={() => { setShowMoreTools(false); addNode("ui"); }}>
-                        <LayoutDashboard size={17} className="shrink-0 text-[var(--cat-indigo)]" /> UI 设计
+                        <LayoutDashboard size={17} className="shrink-0 text-cat-indigo" /> UI 设计
                         <span className="menu-hint">画板 · 组件 · 令牌</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="AI 一句话生成 UI 界面"  onClick={() => { closeMenus(); setShowUiGenerate(true); }}>
@@ -241,11 +232,11 @@ export const LeftRail = memo(function LeftRail(props: {
                         <span className="menu-hint">一句话出界面</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="上传音频新建音频卡"  onClick={() => { setShowMoreTools(false); pickAudioFor(null); }}>
-                        <AudioLines size={17} className="shrink-0 text-[var(--cat-teal)]" /> 音频
+                        <AudioLines size={17} className="shrink-0 text-cat-teal" /> 音频
                         <span className="menu-hint">配音 / 音效 / 配乐</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="导入 Lottie JSON 新建动画卡"  onClick={() => { setShowMoreTools(false); pickLottieFor(null); }}>
-                        <CirclePlay size={17} className="shrink-0 text-[var(--cat-rose)]" /> Lottie 动画
+                        <CirclePlay size={17} className="shrink-0 text-cat-rose" /> Lottie 动画
                         <span className="menu-hint">导入 JSON · 画布播放</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="批量导入图片音频 Lottie"  onClick={() => { setShowMoreTools(false); batchInputRef.current?.click(); }}>
@@ -269,11 +260,11 @@ export const LeftRail = memo(function LeftRail(props: {
                       </MenuItem>
                       <MenuGroup>适配器（ComfyUI）</MenuGroup>
                       <MenuItem type="button" role="menuitem" aria-label="新建 IP-Adapter 节点"  onClick={() => { setShowMoreTools(false); addNode("ipadapter"); }}>
-                        <Blend size={17} className="shrink-0 text-[var(--cat-teal)]" /> IP-Adapter
+                        <Blend size={17} className="shrink-0 text-cat-teal" /> IP-Adapter
 
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建 InstantID 节点"  onClick={() => { setShowMoreTools(false); addNode("instantid"); }}>
-                        <ScanFace size={17} className="shrink-0 text-[var(--cat-indigo)]" /> InstantID
+                        <ScanFace size={17} className="shrink-0 text-cat-indigo" /> InstantID
 
                       </MenuItem>
                     </MenuPanel>

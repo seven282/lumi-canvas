@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { ANIMATABLE_KINDS } from "../../../lib/anim-export";
 import { animSettingsOf, animLabel } from "../../../lib/animation";
 import { clamp } from "../../../lib/primitives";
@@ -167,7 +165,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   >
                     <span
                       aria-hidden="true"
-                      className="h-4.5 w-4.5 rounded-full border border-[var(--solid-border)]"
+                      className="h-4.5 w-4.5 rounded-full border border-solid-border"
                       style={{
                         background: textStyle.color || "var(--text)",
                       }}
@@ -186,7 +184,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-4.5 w-4.5 items-center justify-center rounded-xs border border-[var(--solid-border)] text-caption font-bold"
+                      className="flex h-4.5 w-4.5 items-center justify-center rounded-xs border border-solid-border text-caption font-bold"
                       style={{
                         background: textStyle.bg || "transparent",
                         color: textStyle.bg ? "var(--on-solid)" : "var(--on-solid-dim)",
@@ -235,7 +233,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => setShapeMenu((m) => (m === "fill" ? null : "fill"))}
                   >
-                    <span aria-hidden="true" className="h-4.5 w-4.5 rounded-xs border border-[var(--solid-border)]" style={{ background: shapeStyle.fill || "transparent" }} />
+                    <span aria-hidden="true" className="h-4.5 w-4.5 rounded-xs border border-solid-border" style={{ background: shapeStyle.fill || "transparent" }} />
                   </DarkBarButton>
                   <DarkBarButton
                     type="button"
@@ -314,7 +312,7 @@ export function CardTopBar(input: CardTopBarProps) {
 
                   onClick={props.onOpenUiDesign}
                 >
-                  <LayoutDashboard size={17} className="text-[var(--cat-orange)]" />
+                  <LayoutDashboard size={17} className="text-cat-orange" />
                   UI 设计
                 </DarkBarButton>
               )}
@@ -326,7 +324,7 @@ export function CardTopBar(input: CardTopBarProps) {
 
                   onClick={props.onOpenPrototype}
                 >
-                  <Play size={15} className="text-[var(--cat-orange)]" />
+                  <Play size={15} className="text-cat-orange" />
                   原型
                 </DarkBarButton>
               )}
@@ -354,7 +352,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   {props.generating ? (
                     <Spinner size={17} />
                   ) : (
-                    <Sparkles size={17} className="text-[var(--cat-orange)]" />
+                    <Sparkles size={17} className="text-cat-orange" />
                   )}
                 </DarkBarButton>
               )}
@@ -446,7 +444,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onOpenAnim}
                 >
-                  <Play size={17} className="text-[var(--cat-orange)]" />
+                  <Play size={17} className="text-cat-orange" />
                 </DarkBarButton>
               )}
               {isFrame ? (

@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.50-blue)
+![version](https://img.shields.io/badge/version-1.6.51-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -165,7 +165,7 @@ client/src/
   lib/                 pure logic, design tokens, types (unit-testable, mostly DOM-free)
   styles/              CSS layers: tokens/base/motion/components/chrome
 server/src/
-  actions.ts           entry: merges the fifteen domain files in actions/ (boards/nodes/
+  actions.ts           entry: merges the seventeen domain files in actions/ (boards/boards-snapshots/nodes/
                        nodes-clone/nodes-edges/media/generation/
                        generation-place/library/ai/ai-ui/bookmarks/
                        subject-assets/subject-aux/ops/ops-trash/

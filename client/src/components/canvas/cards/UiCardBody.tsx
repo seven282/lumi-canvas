@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { UiDesignPreview } from "../../panels/UiPreview";
 import { parseDesign } from "../../../lib/ui-design-io";
 import { type CSSProperties } from "react";

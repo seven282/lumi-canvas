@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { parseAnnotations } from "../../../lib/image-tools";
 import { shotSeqLabel, isLocked, isPinned } from "../../../lib/node-utils";
 import { videoModelOf } from "../../../lib/video";
@@ -49,7 +47,7 @@ export function GenericCardBody(input: {
             </span>
           )}
           {node.kind === "shot" && props.shotIndex != null && props.shotIndex >= 0 && (
-            <span className="shrink-0 rounded-full bg-accent px-1.5 py-0.5 font-semibold tabular-nums text-[var(--on-accent)]">
+            <span className="shrink-0 rounded-full bg-accent px-1.5 py-0.5 font-semibold tabular-nums text-on-accent">
               镜 {shotSeqLabel(node, props.shotIndex)}
             </span>
           )}
@@ -87,8 +85,8 @@ export function GenericCardBody(input: {
             <span
               className={`ml-auto shrink-0 rounded-full px-2 py-0.5 font-semibold ${
                 node.data.status === "done"
-                  ? "bg-[var(--success-soft)] text-[var(--success)]"
-                  : "bg-[var(--danger-soft)] text-danger"
+                  ? "bg-success-soft text-success"
+                  : "bg-danger-soft text-danger"
               }`}
             >
               {node.data.status === "done" ? "已解决" : "待处理"}
@@ -116,7 +114,7 @@ export function GenericCardBody(input: {
                 />
               </div>
               {cardAnimLabel && (
-                <span data-i18n-force className="absolute bottom-2 left-2 z-raised flex items-center gap-1 rounded-full bg-[var(--overlay)] px-2 py-0.5 text-caption font-medium text-[var(--on-solid)]">
+                <span data-i18n-force className="absolute bottom-2 left-2 z-raised flex items-center gap-1 rounded-full bg-overlay px-2 py-0.5 text-caption font-medium text-on-solid">
                   <Play size={10} /> {cardAnimLabel}
                 </span>
               )}
@@ -145,7 +143,7 @@ export function GenericCardBody(input: {
           </div>
         )}
         {props.generating && (
-          <div data-i18n-force className="mx-3.5 mt-2.5 flex items-center gap-2 rounded-xl bg-[var(--accent-soft)] px-3 py-2 text-xs font-medium text-accent">
+          <div data-i18n-force className="mx-3.5 mt-2.5 flex items-center gap-2 rounded-xl bg-accent-soft px-3 py-2 text-xs font-medium text-accent">
             <Spinner size={15} />
             AI 生成中…
           </div>
@@ -160,10 +158,10 @@ export function GenericCardBody(input: {
                 key={i}
                 className={
                   node.kind === "prompt"
-                    ? "line-clamp-5 font-mono text-caption leading-relaxed text-dim"
+                    ? "line-clamp-5 font-mono text-label leading-relaxed text-dim"
                     : node.kind === "note" || node.kind === "comment"
                       ? "line-clamp-5 whitespace-pre-wrap text-label leading-relaxed text-dim"
-                      : `line-clamp-2 text-label leading-relaxed ${i === 0 && node.kind === "shot" ? "font-medium text-[var(--text)]" : "text-dim"}`
+                      : `line-clamp-2 text-label leading-relaxed ${i === 0 && node.kind === "shot" ? "font-medium text-text" : "text-dim"}`
                 }
               >
                 <LinkifiedText text={line} onBlocked={props.onNotice} />
@@ -193,12 +191,12 @@ export function GenericCardBody(input: {
               (node.data.qcVerdict && node.data.qcVerdict !== "未检")) && (
               <div className="mt-2 flex flex-wrap gap-1">
                 {node.data.firstFrameId && (
-                  <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-caption font-medium text-[var(--success)]">
+                  <span className="rounded-full bg-success-soft px-2 py-0.5 text-caption font-medium text-success">
                     首帧已挂
                   </span>
                 )}
                 {node.data.lastFrameId && (
-                  <span className="rounded-full bg-[var(--info-soft)] px-2 py-0.5 text-caption font-medium text-[var(--info)]">
+                  <span className="rounded-full bg-info-soft px-2 py-0.5 text-caption font-medium text-info">
                     尾帧已挂
                   </span>
                 )}
@@ -208,7 +206,7 @@ export function GenericCardBody(input: {
                   </span>
                 )}
                 {node.data.model && (
-                  <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-caption font-medium text-accent">
+                  <span className="rounded-full bg-accent-soft px-2 py-0.5 text-caption font-medium text-accent">
                     {videoModelOf(node.data.model).label}
                   </span>
                 )}
@@ -216,10 +214,10 @@ export function GenericCardBody(input: {
                   <span
                     className={`rounded-full px-2 py-0.5 text-caption font-medium ${
                       node.data.qcVerdict === "通过"
-                        ? "bg-[var(--success-soft)] text-[var(--success)]"
+                        ? "bg-success-soft text-success"
                         : node.data.qcVerdict === "需修复"
-                          ? "bg-[var(--warning-soft)] text-[var(--warning)]"
-                          : "bg-[var(--danger-soft)] text-danger"
+                          ? "bg-warning-soft text-warning"
+                          : "bg-danger-soft text-danger"
                     }`}
                   >
                     质检{node.data.qcVerdict}
@@ -229,7 +227,7 @@ export function GenericCardBody(input: {
             )}
           {parseAnnotations(node.data).length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
-              <span className="flex items-center gap-1 rounded-full bg-[var(--warning-soft)] px-2 py-0.5 text-caption font-medium text-[var(--warning)]">
+              <span className="flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-caption font-medium text-warning">
                 <PenLine size={11} /> 标注 {parseAnnotations(node.data).length} 处
               </span>
             </div>
@@ -239,7 +237,7 @@ export function GenericCardBody(input: {
               {tags.slice(0, 4).map((t) => (
                 <span
                   key={t}
-                  className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-caption font-medium text-accent"
+                  className="rounded-full bg-accent-soft px-2 py-0.5 text-caption font-medium text-accent"
                 >
                   {t}
                 </span>
