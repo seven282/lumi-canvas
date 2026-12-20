@@ -4,9 +4,13 @@ name: CI
 # `bun scripts/check.mjs`、pre-commit 完全同一套）：
 # 版本一致性、lint、令牌覆盖、format、依赖卫生、工作流
 # 护栏、API 文档新鲜度、包体积预算、测试 + 覆盖率门槛。
-# 门禁零依赖（scripts/*.mjs + bun:test），无需 install；
-# typecheck/build 在 Muse Space 运行时跑（SDK 是 file:
-# 依赖，未发布到 npm，CI 装不了）。
+# 门禁脚本本身零依赖（scripts/*.mjs + bun:test），但
+# typecheck 子集与行为测试要真实依赖包，工作流显式
+# npm pack 装齐（见安装步骤，v1.6.37 起）；
+# typecheck 在 CI 跑 sdk-stub 类型子集（server core +
+# validation，见 scripts/check-typecheck.mjs）；全量
+# client+server 在本地/pre-commit 以真实 SDK 类型跑
+# （SDK 是 file: 依赖，未发布到 npm，CI 装不了）。
 on:
   push:
     branches: [main]
@@ -34,12 +38,46 @@ jobs:
           # 与 package.json 的 packageManager 对齐，固定版本
           # 保证 CI 与本地结果一致，不用 latest 漂移。
           bun-version: 1.3.10
-      - name: 安装集成测试依赖 drizzle-orm（file 依赖 CI 装不了，只装这一包）
+      - name: 安装门禁依赖（file 依赖 CI 装不了，只装门禁实际用到的包）
         run: |
-          mkdir -p node_modules/drizzle-orm
+          # v1.6.37: 此前只装 drizzle/typescript/@types/bun，
+          # 门禁在 CI 从未真正跑通——typecheck 子集要
+          # bun-types（@types/bun 的依赖，npm pack 解压不装
+          # 传递依赖）+ @types/node，两个 .tsx 行为测试要
+          # react/react-dom/scheduler + lucide-react +
+          # @tanstack/react-query(+query-core)。版本与
+          # package.json / 本地安装一致，清单由
+          # scripts/check-workflows.mjs 钉死、两工作流一致。
+          mkdir -p node_modules/drizzle-orm node_modules/typescript node_modules/@types/bun node_modules/bun-types node_modules/@types/node node_modules/react node_modules/react-dom node_modules/scheduler node_modules/lucide-react node_modules/@tanstack/react-query node_modules/@tanstack/query-core
           npm pack drizzle-orm@0.45.2 --silent
           tar -xzf drizzle-orm-0.45.2.tgz -C node_modules/drizzle-orm --strip-components=1
-      - name: 生产门禁（版本/lint/format/依赖/工作流/文档/测试/覆盖率）
+          npm pack typescript@5.6.3 --silent
+          tar -xzf typescript-5.6.3.tgz -C node_modules/typescript --strip-components=1
+          npm pack @types/bun@1.4.2 --silent
+          tar -xzf types-bun-1.4.2.tgz -C node_modules/@types/bun --strip-components=1
+          npm pack bun-types@1.4.2 --silent
+          tar -xzf bun-types-1.4.2.tgz -C node_modules/bun-types --strip-components=1
+          npm pack @types/node@26.6.5 --silent
+          tar -xzf types-node-26.6.5.tgz -C node_modules/@types/node --strip-components=1
+          npm pack react@19.2.5 --silent
+          tar -xzf react-19.2.5.tgz -C node_modules/react --strip-components=1
+          npm pack react-dom@19.2.5 --silent
+          tar -xzf react-dom-19.2.5.tgz -C node_modules/react-dom --strip-components=1
+          npm pack scheduler@0.27.0 --silent
+          tar -xzf scheduler-0.27.0.tgz -C node_modules/scheduler --strip-components=1
+          npm pack lucide-react@0.469.0 --silent
+          tar -xzf lucide-react-0.469.0.tgz -C node_modules/lucide-react --strip-components=1
+          npm pack @tanstack/react-query@5.100.10 --silent
+          tar -xzf tanstack-react-query-5.100.10.tgz -C node_modules/@tanstack/react-query --strip-components=1
+          npm pack @tanstack/query-core@5.100.10 --silent
+          tar -xzf tanstack-query-core-5.100.10.tgz -C node_modules/@tanstack/query-core --strip-components=1
+          rm -f ./*.tgz
+      - name: 生产门禁（版本/lint/typecheck/format/依赖/工作流/文档/测试/覆盖率）
+        env:
+          # CI 装不了 file: 依赖、构建不出 client/dist，包体积
+          # 预算只能在本地/pre-commit 跑；显式声明跳过，缺声明
+          # 时 check-bundle 在 CI 直接 exit 1（不静默放行）。
+          BUNDLE_BUDGET_SKIP: "1"
         run: bun scripts/check.mjs
       - name: 结果摘要
         if: always()
