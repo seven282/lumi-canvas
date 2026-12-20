@@ -107,7 +107,9 @@ export function DataPanel(props: {
   });
 
   const trashItems = trashQuery.data?.items ?? [];
+  const trashTotal = trashQuery.data?.total ?? trashItems.length;
   const entries = activityQuery.data?.entries ?? [];
+  const activityTotal = activityQuery.data?.total ?? entries.length;
   const tabs = [
     ["trash", "回收站", "回收站", Trash2],
     ["activity", "记录", "操作记录", Activity],
@@ -237,6 +239,11 @@ export function DataPanel(props: {
                   </li>
                 ))}
               </ul>
+              {trashTotal > trashItems.length && (
+                <p className="mt-3 text-xs text-[var(--dim)]">
+                  只显示最近 {trashItems.length} 项，共 {trashTotal} 项；清空会删全部。
+                </p>
+              )}
               {trashItems.length > 0 &&
                 (confirmEmpty ? (
                   <button
@@ -246,7 +253,7 @@ export function DataPanel(props: {
                     onClick={() => empty.mutate()}
                     className="mt-3 w-full rounded-full bg-[var(--danger)] px-3 py-2.5 text-sm font-medium text-white disabled:opacity-50"
                   >
-                    确认清空回收站（{trashItems.length} 项全部彻底删除）？
+                    确认清空回收站（{trashTotal} 项全部彻底删除）？
                   </button>
                 ) : (
                   <button
@@ -309,6 +316,11 @@ export function DataPanel(props: {
               {!activityQuery.isPending && !activityQuery.isError && entries.length === 0 && (
                 <p className="py-8 text-center text-sm text-[var(--dim)]">
                   还没有操作记录。
+                </p>
+              )}
+              {activityTotal > entries.length && (
+                <p className="mt-2 text-xs text-[var(--dim)]">
+                  只显示最近 {entries.length} 条，共 {activityTotal} 条。
                 </p>
               )}
               <ul className="mt-2 divide-y divide-[var(--border)]">

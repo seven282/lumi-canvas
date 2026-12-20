@@ -6,9 +6,9 @@ import { Clapperboard } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { CanvasNode } from "../../lib/types";
 import {
-  filmSummary,
-  splitScriptToShots,
-  type FilmSegment,
+filmSummary,
+splitScriptToShots,
+type FilmSegment,
 } from "../../lib/video-batch";
 import { Chip, DialogHeader, DialogPanel, DialogShell } from "../ui";
 

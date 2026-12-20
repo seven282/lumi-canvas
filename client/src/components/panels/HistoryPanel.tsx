@@ -8,7 +8,7 @@ import { summaryLines, tagsOf } from "../../lib/node-utils";
 import { saveBlob, saveNoticeText } from "../../lib/save-file";
 import { type CanvasNode, type Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, Spinner } from "../ui";
+import { Button, Spinner, useDialogKeyboard } from "../ui";
 import { ChevronLeft, ChevronRight, Copy, Download, Eye, GitCompare, History, Maximize, ScissorsLineDashed, SquarePen, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { FIELDS } from "../../lib/fields";
@@ -351,6 +351,7 @@ export function ImagePreview(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [index, sorted.length, props.onSelect],
   );
+  const dialogRef = useDialogKeyboard(props.onClose, { enabled: !!node });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") step(-1);
@@ -364,7 +365,9 @@ export function ImagePreview(props: {
     node.data.prompt || node.data.caption || summaryLines(node).join("\n");
   return (
     <div
+      ref={dialogRef}
       role="dialog"
+      aria-modal="true"
       aria-label={`图片预览：${node.title || "未命名"}`}
       className="backdrop-in absolute inset-0 z-50 flex flex-col backdrop-blur-sm"
       style={{ background: "rgba(10,10,14,0.88)" }}
