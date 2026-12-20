@@ -12,7 +12,7 @@ WATERMARK_POSITIONS,
 type WatermarkPosition,
 } from "../../lib/watermark";
 import type { CanvasNode } from "../../lib/types";
-import { Button, Chip, DialogHeader, DialogShell, Spinner, Input, Slider } from "../ui";
+import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Spinner, Input, Slider } from "../ui";
 
 export function BatchWatermarkDialog(props: {
   targets: CanvasNode[];
@@ -46,12 +46,7 @@ export function BatchWatermarkDialog(props: {
   };
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label="批量打水印"
-        className="glass-panel dialog-in w-full max-w-md r-t-xl px-4 pb-safe-offset-4 pt-4 sm:r-xl sm:px-5"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <DialogPanel label="批量打水印" compact scroll maxHeight="92%">
         <DialogHeader
           title={<>
             <Stamp size={18} className="shrink-0 text-[var(--accent)]" />
@@ -85,7 +80,7 @@ export function BatchWatermarkDialog(props: {
           {busy ? <Spinner size={15} /> : <Stamp size={15} />}
           {busy ? "正在打水印…" : `导出 ${images.length} 张水印图 ZIP`}
         </Button>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }

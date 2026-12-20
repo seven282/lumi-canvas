@@ -9,7 +9,7 @@ import type { TopBarProps } from "./TopBar";
 
 export function TopBarExportMenu(props: TopBarProps) {
   const {
-    activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportLottieCard,
+    activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportLottieCard,
     exportMarkdown, exportPresence, exportProjectJson, exportQcReport, exportSelectedImageHtml,
     exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode, exportWorkflow,
     exportZip, importInputRef, nodes, openPngExport, selectedUiFrame, setSelectedId, setShowExportMenu,
@@ -353,6 +353,18 @@ export function TopBarExportMenu(props: TopBarProps) {
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportEditList();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<Film size={17} />}
+                      iconBg="rgba(249,99,2,0.12)"
+                      iconColor="var(--accent)"
+                      title="剪辑 EDL"
+                      ext=".edl"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportEdl();
                       }}
                     />
                     <ExportMenuItem

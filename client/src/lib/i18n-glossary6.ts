@@ -78,5 +78,9 @@ export const GLOSSARY_F = `
 连线标签：参考，点击编辑=Connector label: reference, click to edit
 演示模式=Present|逐张走卡=Card by card|状态分列=By status|截止排期=By due date|排期依赖=Dependencies
 看板视图=Board view|日历视图=Calendar view|甘特图=Gantt|版本历史=Version history|浅色主题=Light theme
+还没有镜头卡，先建镜头再导出 EDL=No shot cards yet — create shots before exporting an EDL
+可导入 DaVinci Resolve / Premiere 对齐镜头=Import into DaVinci Resolve / Premiere to align the shots
+更多格式里导出，导入剪辑软件对齐镜头。=Export from More formats, import into your editor to align shots.
+剪辑 EDL=Edit EDL
 `;
 

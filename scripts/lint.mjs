@@ -88,6 +88,7 @@ const RATCHETS = [
   ["client/src/lib/style-presets.ts", 130],
   ["client/src/lib/asset-compare.ts", 140],
   ["client/src/lib/video-rhythm.ts", 150],
+  ["client/src/lib/video-edl.ts", 100], // v1.6.28 EDL export
   ["client/src/lib/ui-glyphs.ts", 180],
   ["client/src/lib/minimap.ts", 100],
   ["server/src/actions.ts", 40],

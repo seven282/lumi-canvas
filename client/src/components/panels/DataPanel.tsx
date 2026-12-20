@@ -2,10 +2,10 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { localeTag } from "../../lib/i18n";
 import { api } from "../../api";
-import { Button, DialogPanel, DialogShell, IconButton, Spinner, Switch, ToggleChip } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, Spinner, Switch, ToggleChip } from "../ui";
 import { OpsTab } from "./OpsTab";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Activity, Archive, RotateCcw, ShieldCheck, Trash2, X } from "lucide-react";
+import { Activity, Archive, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 import {
 BACKUP_REMINDER_OPTIONS,
@@ -121,8 +121,8 @@ export function DataPanel(props: {
   return (
     <DialogShell onClose={props.onClose}>
       <DialogPanel label="回收站、操作记录、自动备份与运行状态" size="lg" column maxHeight="88%">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex flex-1 gap-1.5" role="tablist" aria-label="数据">
+        <DialogHeader onClose={props.onClose} closeLabel="关闭数据面板">
+          <div className="flex min-w-0 flex-1 gap-1.5" role="tablist" aria-label="数据">
             {tabs.map(([key, label, ariaLabel, Icon]) => (
               <ToggleChip
                 key={key}
@@ -136,15 +136,7 @@ export function DataPanel(props: {
               </ToggleChip>
             ))}
           </div>
-          <IconButton
-            type="button"
-            aria-label="关闭数据面板"
-            onClick={props.onClose}
-            variant="plain"
-          >
-            <X size={18} />
-          </IconButton>
-        </div>
+        </DialogHeader>
 
         <div className="scroll-fade-y mt-3 min-h-0 flex-1 overflow-y-auto">
           {props.tab === "trash" && (

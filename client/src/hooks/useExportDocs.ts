@@ -10,7 +10,7 @@ import { buildStoryboardBatchZip } from "../lib/storyboard-export";
 import { characterPack, shotVideoPrompt, frameTitlesOf, adapterPack, editShotsOf } from "../lib/prompt-pack";
 import { exportFileName, saveTextFile, saveNoticeText, saveBlob } from "../lib/save-file";
 import { type CanvasNode } from "../lib/types";
-import { shotTimeRanges, buildSrt, buildEditList, buildQcReport, qcSummary } from "../lib/video";
+import { shotTimeRanges, buildSrt, buildEditList, buildEdl, buildQcReport, qcSummary } from "../lib/video";
 import { buildAss, subtitleCuesOf, subtitleFontSize, subtitleStyleOf, translationCoverage } from "../lib/timeline-keyframes";
 import { useCallback } from "react";
 import type { ExportsProps } from "./useExports";
@@ -273,6 +273,23 @@ export function useExportDocs(props: ExportsProps) {
     showNotice(saveNoticeText(result, "视频/字幕/音频三轨，按时间码在剪映里对齐"));
   }, [activeBoard, nodes, edges, linkedCharactersOf, showNotice]);
 
+  /** 剪辑 EDL (v1.6.28): CMX3600 for DaVinci Resolve / Premiere. */
+  const exportEdl = useCallback(async () => {
+    if (!activeBoard) return;
+    const shots = editShotsOf(nodes, edges, linkedCharactersOf);
+    if (shots.length === 0) {
+      showNotice("还没有镜头卡，先建镜头再导出 EDL");
+      return;
+    }
+    const filename = exportFileName(activeBoard.name, "剪辑EDL", "edl");
+    const result = await saveTextFile(
+      buildEdl(activeBoard.name, shots),
+      filename,
+      "text/plain;charset=utf-8",
+    );
+    showNotice(saveNoticeText(result, "可导入 DaVinci Resolve / Premiere 对齐镜头"));
+  }, [activeBoard, nodes, edges, linkedCharactersOf, showNotice]);
+
   const exportQcReport = useCallback(async () => {
     if (!activeBoard) return;
     const shots = editShotsOf(nodes, edges, linkedCharactersOf);
@@ -311,5 +328,5 @@ export function useExportDocs(props: ExportsProps) {
       saveNoticeText(result, "在导出菜单里选「导入项目 JSON」可恢复"),
     );
   }, [activeBoard, nodes, edges, showNotice]);
-  return { linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow, exportCsv, exportStoryboard, exportShotPack, exportStoryboardBatch, exportSubtitles, exportSubtitlesAss, exportEditList, exportQcReport, exportProjectJson };
+  return { linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow, exportCsv, exportStoryboard, exportShotPack, exportStoryboardBatch, exportSubtitles, exportSubtitlesAss, exportEditList, exportEdl, exportQcReport, exportProjectJson };
 }

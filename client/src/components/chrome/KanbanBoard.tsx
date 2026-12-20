@@ -8,7 +8,7 @@ import { kanbanColumns, kanbanMoveTarget, kanbanSummary } from "../../lib/kanban
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState } from "../../lib/card-due";
 import type { CardStatusKey } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { DateField, DialogHeader, DialogShell, IconButton, RowButton } from "../ui";
+import { DateField, DialogHeader, DialogPanel, DialogShell, IconButton, RowButton } from "../ui";
 
 export function KanbanBoard(props: {
   nodes: CanvasNode[];
@@ -22,12 +22,7 @@ export function KanbanBoard(props: {
   const summary = kanbanSummary(props.nodes);
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label="看板视图"
-        className="glass-panel dialog-in flex max-h-[88%] w-full max-w-6xl flex-col r-t-xl px-4 pb-safe-offset-4 pt-4 sm:r-xl sm:px-5"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <DialogPanel label="看板视图" size="6xl" column compact maxHeight="88%">
         <DialogHeader
           title={
             <>
@@ -146,7 +141,7 @@ export function KanbanBoard(props: {
             ))}
           </div>
         )}
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }

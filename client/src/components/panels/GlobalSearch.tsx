@@ -3,7 +3,7 @@
 // (parseSearchQuery) and is shared with the asset-list search.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Keyboard, Layers, Search, Sparkles, Star, X } from "lucide-react";
+import { Clock, Keyboard, Layers, Search, Sparkles, Star } from "lucide-react";
 import { emptyQuerySuggestions, querySuggestions } from "../../lib/search-suggest";
 import { api } from "../../api";
 import {
@@ -15,7 +15,7 @@ import { isFavorite, isPinned, summaryLines, tagsOf } from "../../lib/node-utils
 import { CARD_COLORS, tintOf } from "../../lib/tokens";
 import type { Board, CanvasNode, Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, DialogPanel, EmptyState, IconButton, Spinner, Input, RowButton, TextButton } from "../ui";
+import { Button, DialogHeader, DialogPanel, EmptyState, Spinner, Input, RowButton, TextButton } from "../ui";
 
 /* ---- Round 5 components: onboarding, global search, empty states,
    resilient images ---- */
@@ -275,7 +275,8 @@ export function GlobalSearch(props: {
       onClick={props.onClose}
     >
       <DialogPanel label="全局搜索" size="xl" column flush maxHeight="76%">
-        <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
+        <DialogHeader flush onClose={props.onClose} closeLabel="关闭全局搜索">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
           <Search size={18} className="shrink-0 text-[var(--accent)]" />
           <Input variant="bare" ref={inputRef} aria-label="全局搜索与命令面板：卡片、标签、项目、命令" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
               // IME composition: Enter/arrows belong to the candidate
@@ -292,15 +293,8 @@ export function GlobalSearch(props: {
                 runItem(flat[active]);
               }
             }} placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[var(--dim)]" style={{ boxShadow: "none" }} />
-          <IconButton
-            type="button"
-            aria-label="关闭全局搜索"
-            onClick={props.onClose}
-            className="shrink-0"
-          >
-            <X size={17} />
-          </IconButton>
-        </div>
+          </div>
+        </DialogHeader>
         <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
           {flat.length === 0 ? (
             <EmptyState

@@ -219,17 +219,27 @@ describe("v1.6.14/15 touch, keyboard, components", () => {
       "client/src/components/panels/UiGenerate.tsx",
       "client/src/components/panels/TimelinePreview.tsx",
       "client/src/components/panels/HistoryPanel.tsx",
-      "client/src/components/chrome/HelpDialog.tsx",
     ]) {
       expect(read(file)).toContain("useDialogKeyboard");
     }
+    // v1.6.28: help moved onto DialogShell, which owns the
+    // same keyboard contract (useDialogKeyboard inside).
+    expect(read("client/src/components/chrome/HelpDialog.tsx")).toContain(
+      "<DialogShell",
+    );
+    expect(read("client/src/components/ui/Dialog.tsx")).toContain(
+      "useDialogKeyboard(props.onClose",
+    );
     expect(read("client/src/styles/chrome.css")).toContain(
       "button { min-height: 44px; }",
     );
   });
 
   test("dialog close buttons use the unified IconButton", () => {
-    expect(read("client/src/components/chrome/HelpDialog.tsx")).toContain("<IconButton");
+    // v1.6.28: help close lives in the unified DialogHeader
+    // top bar, whose close is the shared IconButton.
+    expect(read("client/src/components/chrome/HelpDialog.tsx")).toContain("<DialogHeader");
+    expect(read("client/src/components/ui/Dialog.tsx")).toContain("<IconButton");
     expect(read("client/src/components/panels/UiGenerate.tsx")).toContain("<IconButton");
     expect(read("client/src/components/panels/UiDesign.tsx")).toContain("<IconButton");
   });

@@ -8,7 +8,7 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
-import { Button, IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea, Pressable, ToggleChip } from "../ui";
+import { Button, DialogHeader, DialogPanel, IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea, Pressable, ToggleChip } from "../ui";
 import { defaultDesign, FRAME_PRESETS, parseDesign, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { UiElementView } from "./UiPreview";
 
@@ -44,14 +44,17 @@ export function UiGenerateDialog(props: {
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="AI 生成 UI 界面"
       className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center"
       onPointerDown={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
-      <div className="dialog-in w-full max-w-[480px] r-xl bg-[var(--surface)] p-5 shadow-[var(--shadow-panel)]">
-        <div className="flex items-center gap-2">
-          <Sparkles size={19} className="text-[var(--accent)]" />
-          <h2 className="flex-1 text-base font-semibold">AI 生成 UI 界面</h2>
-          <IconButton type="button" aria-label="关闭 AI 生成" onClick={props.onClose}>
-            <X size={16} />
-          </IconButton>
-        </div>
+      <DialogPanel label="AI 生成 UI 界面" size="lg" scroll maxHeight="92%">
+        <DialogHeader
+          title={
+            <>
+              <Sparkles size={19} className="shrink-0 text-[var(--accent)]" />
+              AI 生成 UI 界面
+            </>
+          }
+          onClose={props.onClose}
+          closeLabel="关闭 AI 生成"
+        />
         <label className="mt-4 flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
           一句话描述界面
           <Textarea variant="compact" {...FIELDS.generateUiDesign.instruction} aria-label="界面描述" rows={3} value={instruction} placeholder="如：健康 App 首页，iOS 风格，大标题、步数卡、趋势图、底部标签栏" onChange={(e) => setInstruction(e.target.value)} />
@@ -84,7 +87,7 @@ export function UiGenerateDialog(props: {
           {busy ? "生成中…" : "生成界面"}
         </Button>
         <p className="mt-3 text-center text-xs text-[var(--dim)]">默认按 iOS 规范 + 去 AI 味生成（大标题 / 语义色 / 安全区 / 标签栏，禁紫蓝渐变、emoji 图标、三等分卡），生成后点卡顶栏打开编辑器继续改，令牌页可视化调色。</p>
-      </div>
+      </DialogPanel>
     </div>
   );
 }

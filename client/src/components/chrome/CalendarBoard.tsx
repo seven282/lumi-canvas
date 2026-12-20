@@ -16,7 +16,7 @@ undatedCards,
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { Button, DateField, DialogHeader, DialogShell, IconButton, RowButton, TileButton } from "../ui";
+import { Button, DateField, DialogHeader, DialogPanel, DialogShell, IconButton, RowButton, TileButton } from "../ui";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -78,12 +78,7 @@ export function CalendarBoard(props: {
   };
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label="日历视图"
-        className="glass-panel dialog-in flex max-h-[88%] w-full max-w-3xl flex-col r-t-xl px-4 pb-safe-offset-4 pt-4 sm:r-xl sm:px-5"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <DialogPanel label="日历视图" size="3xl" column compact maxHeight="88%">
         <DialogHeader
           title={
             <>
@@ -158,7 +153,7 @@ export function CalendarBoard(props: {
             </>
           )}
         </div>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }

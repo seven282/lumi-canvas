@@ -4,8 +4,8 @@
 // A search box filters items across groups; only the first
 // group starts expanded, the rest fold. Searching forces every
 // matching group open so hits are never hidden behind a fold.
-import { Button, EmptyState, HelpSection, IconButton, Input, useDialogKeyboard } from "../ui";
-import { X, MousePointerClick, Search } from "lucide-react";
+import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState, HelpSection, Input } from "../ui";
+import { MousePointerClick, Search } from "lucide-react";
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { HELP_GROUPS, countHelpItems, filterHelpGroups } from "../../lib/help-content";
 
@@ -17,9 +17,6 @@ export function HelpDialog(props: {
   setShowSearch: Dispatch<SetStateAction<boolean>>;
 }) {
   const { helpPresence, setGuideStep, setShowGuide, setShowHelp, setShowSearch } = props;
-  const dialogRef = useDialogKeyboard(() => setShowHelp(false), {
-    enabled: helpPresence.mounted && !helpPresence.leaving,
-  });
   const [query, setQuery] = useState("");
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
     () => new Set([HELP_GROUPS[0]?.id ?? ""]),
@@ -49,30 +46,20 @@ export function HelpDialog(props: {
     <>
         {/* Help */}
         {helpPresence.mounted && (
-          <div
-            ref={dialogRef}
-            className={`${helpPresence.leaving ? "backdrop-out leaving" : "backdrop-in"} absolute inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-sm sm:items-center sm:p-6`}
-            style={{ background: "rgba(0,0,0,0.5)" }}
-            onClick={() => setShowHelp(false)}
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label="使用帮助"
-              className={`glass-panel ${helpPresence.leaving ? "dialog-out" : "dialog-in"} max-h-[86%] w-full max-w-lg overflow-y-auto r-t-xl px-6 pb-safe-offset-6 pt-6 sm:r-xl`}
-              onClick={(e) => e.stopPropagation()}
+          <DialogShell onClose={() => setShowHelp(false)} leaving={helpPresence.leaving}>
+            <DialogPanel
+              label="使用帮助"
+              size="lg"
+              roomy
+              scroll
+              maxHeight="86%"
+              leaving={helpPresence.leaving}
             >
-              <div className="flex items-start justify-between">
-                <h2 className="text-lg font-semibold tracking-tight">怎么用这块画布</h2>
-                <IconButton
-                  type="button"
-                  variant="plain"
-                  aria-label="关闭帮助"
-                  onClick={() => setShowHelp(false)}
-                >
-                  <X size={18} />
-                </IconButton>
-              </div>
+              <DialogHeader
+                title="怎么用这块画布"
+                onClose={() => setShowHelp(false)}
+                closeLabel="关闭帮助"
+              />
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button
                   type="button"
@@ -169,8 +156,8 @@ export function HelpDialog(props: {
                   ))}
                 </div>
               )}
-            </div>
-          </div>
+            </DialogPanel>
+          </DialogShell>
         )}
     </>
   );

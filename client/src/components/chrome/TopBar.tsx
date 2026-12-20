@@ -28,6 +28,7 @@ export interface TopBarProps {
   exportCanvasPng: (scope?: ExportScope | undefined) => Promise<void>;
   exportCsv: (scope?: ExportScope | undefined) => Promise<void>;
   exportEditList: () => Promise<void>;
+  exportEdl: () => Promise<void>;
   exportLottieCard: (node: CanvasNode, format?: "json" | "html") => Promise<void>;
   exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
   exportPresence: { mounted: boolean; leaving: boolean; };

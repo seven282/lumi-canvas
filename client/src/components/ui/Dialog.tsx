@@ -94,6 +94,8 @@ export function DialogShell(props: {
   /** Set false while the dialog itself is capturing keys (e.g.
    *  shortcut rebinding, where Esc cancels the capture instead). */
   closeOnEscape?: boolean;
+  /** Exit animation while the presence wrapper unmounts (help). */
+  leaving?: boolean;
   children: ReactNode;
 }) {
   const shellRef = useDialogKeyboard(props.onClose, {
@@ -103,7 +105,7 @@ export function DialogShell(props: {
   return (
     <div
       ref={shellRef}
-      className="backdrop-in absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6"
+      className={`${props.leaving ? "backdrop-out leaving" : "backdrop-in"} absolute inset-0 z-50 flex items-end justify-center backdrop-blur-sm sm:items-center sm:p-6`}
       style={{ background: "rgba(0,0,0,0.5)" }}
       onClick={props.onClose}
     >
@@ -116,34 +118,43 @@ const PANEL_SIZES = {
   md: "max-w-md",
   lg: "max-w-lg",
   xl: "max-w-xl",
+  "3xl": "max-w-3xl",
+  "6xl": "max-w-6xl",
 } as const;
 
-/** The dialog sheet itself. `scroll` for long content, `column`
- *  when the body manages its own scroll region, `roomy` for the
- *  wider padding story/onboarding dialogs use, `flush` when the
- *  caller lays out padding itself (search palette). */
+/** The dialog sheet itself. `scroll` for long content (the
+ *  DialogHeader top bar sticks while the body scrolls),
+ *  `column` when the body manages its own scroll region,
+ *  `roomy` / `compact` padding variants, `flush` when the
+ *  caller lays out padding itself (search palette). Every
+ *  modal in the app is this panel + DialogHeader — no
+ *  hand-rolled sheets (v1.6.28). */
 export function DialogPanel(props: {
   label: string;
   size?: keyof typeof PANEL_SIZES;
   scroll?: boolean;
   column?: boolean;
   roomy?: boolean;
+  compact?: boolean;
   flush?: boolean;
+  leaving?: boolean;
   maxHeight?: string;
   children: ReactNode;
 }) {
   const pad = props.flush
     ? ""
     : props.roomy
-      ? "px-6 pb-safe-offset-6 pt-6"
-      : "px-5 pb-safe-offset-5 pt-5";
+      ? "dialog-pad-roomy px-6 pb-safe-offset-6 pt-6"
+      : props.compact
+        ? "dialog-pad-compact px-4 pb-safe-offset-4 pt-4 sm:px-5"
+        : "dialog-pad px-5 pb-safe-offset-5 pt-5";
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={props.label}
       tabIndex={-1}
-      className={`glass-panel dialog-in w-full ${PANEL_SIZES[props.size ?? "md"]} ${
+      className={`glass-panel ${props.leaving ? "dialog-out" : "dialog-in"} w-full ${PANEL_SIZES[props.size ?? "md"]} ${
         props.column ? "flex flex-col" : ""
       } ${props.scroll ? "overflow-y-auto" : ""} ${
         props.flush
@@ -158,31 +169,42 @@ export function DialogPanel(props: {
   );
 }
 
-/** Title row: optional icon inside `title`, optional subtitle,
- *  close button with its own accessible name. */
+/** Fixed top bar of every dialog (v1.6.28): title / subtitle /
+ *  close, sticky at the panel top with the panel background and
+ *  a hairline, so scrolling the body never takes the title or
+ *  the close button away. `children` replaces the title block
+ *  for headers that are controls (data tabs, search field);
+ *  `flush` matches flush panels. */
 export function DialogHeader(props: {
-  title: ReactNode;
+  title?: ReactNode;
   subtitle?: ReactNode;
   onClose: () => void;
   closeLabel: string;
+  flush?: boolean;
+  children?: ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-2">
-      <div className="min-w-0">
-        <h2 className="flex items-center gap-2 truncate text-lg font-semibold tracking-tight">
-          {props.title}
-        </h2>
-        {props.subtitle != null && (
-          <p className="mt-0.5 truncate text-xs text-[var(--dim)]">
-            {props.subtitle}
-          </p>
-        )}
-      </div>
+    <div
+      className={`dialog-header ${props.flush ? "dialog-header-flush" : ""} flex shrink-0 items-start justify-between gap-2`}
+    >
+      {props.children ?? (
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 truncate text-lg font-semibold tracking-tight">
+            {props.title}
+          </h2>
+          {props.subtitle != null && (
+            <p className="mt-0.5 truncate text-xs text-[var(--dim)]">
+              {props.subtitle}
+            </p>
+          )}
+        </div>
+      )}
       <IconButton
         type="button"
         aria-label={props.closeLabel}
         onClick={props.onClose}
         variant="plain"
+        className="shrink-0"
       >
         <X size={18} />
       </IconButton>

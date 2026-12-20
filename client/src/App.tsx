@@ -175,7 +175,7 @@ export function App() {
   });
   const {
     linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow,
-    exportCsv, exportStoryboard, exportShotPack, exportSubtitles, exportEditList, exportQcReport,
+    exportCsv, exportStoryboard, exportShotPack, exportSubtitles, exportEditList, exportEdl, exportQcReport,
     exportProjectJson, exportSubtitlesAss, exportStoryboardBatch, uiFrameNodes, exportSelection, codeTarget, selectedUiFrame, exportSelectedImageHtml,
     exportUiCode, exportCanvasPng, exportZip, onImportFile, exportTransparentZip, exportAnimatedZip,
     exportVideoPack,
@@ -424,7 +424,7 @@ export function App() {
       <TopBar
         activeBoard={activeBoard} activeBoardId={activeBoardId} autoBackup={autoBackup} boards={boards} boardsPresence={boardsPresence}
         closeMenus={closeMenus} closePanels={closePanels} codeTarget={codeTarget} detectDuplicates={detectDuplicates} duplicateBusy={duplicateBusy}
-        exportBusy={exportBusy} exportCanvasPng={exportCanvasPng} exportCsv={exportCsv} exportEditList={exportEditList} exportLottieCard={exportLottieCard}
+        exportBusy={exportBusy} exportCanvasPng={exportCanvasPng} exportCsv={exportCsv} exportEditList={exportEditList} exportEdl={exportEdl} exportLottieCard={exportLottieCard}
         exportMarkdown={exportMarkdown} exportPresence={exportPresence} exportProjectJson={exportProjectJson} exportQcReport={exportQcReport} exportSelectedImageHtml={exportSelectedImageHtml}
         exportSelection={exportSelection} exportShotPack={exportShotPack} exportStoryboard={exportStoryboard} exportSubtitles={exportSubtitles} exportUiCode={exportUiCode}
         exportWorkflow={exportWorkflow} exportZip={exportZip} futureRef={futureRef} historyBusy={historyBusy} importInputRef={importInputRef}

@@ -1,6 +1,6 @@
 // Three-step onboarding panel (see below).
-import { Link2, PersonStanding, Sparkles, X } from "lucide-react";
-import { Button, DialogPanel, DialogShell, IconButton, TextButton } from "../ui";
+import { Link2, PersonStanding, Sparkles } from "lucide-react";
+import { Button, DialogHeader, DialogPanel, DialogShell, TextButton } from "../ui";
 
 /** Three-step onboarding: 建卡 → 连线 → 生成. Shown once, skippable,
  *  reopenable from help and the empty canvas. */
@@ -41,19 +41,11 @@ export function OnboardingGuide(props: {
   return (
     <DialogShell onClose={props.onSkip}>
       <DialogPanel label="三步新手引导" roomy>
-        <div className="flex items-start justify-between">
+        <DialogHeader onClose={props.onSkip} closeLabel="跳过新手引导">
           <span className="field-label">
             新手引导 · {props.step + 1} / {steps.length}
           </span>
-          <IconButton
-            type="button"
-            aria-label="跳过新手引导"
-            onClick={props.onSkip}
-            className="-mr-2 -mt-2"
-          >
-            <X size={18} />
-          </IconButton>
-        </div>
+        </DialogHeader>
         <div key={props.step} className="rise-in flex flex-col items-center text-center">
           <span
             className="empty-medallion mt-2"

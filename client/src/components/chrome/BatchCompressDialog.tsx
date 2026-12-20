@@ -13,7 +13,7 @@ type CompressSettings,
 } from "../../lib/batch-compress";
 import { IMAGE_FORMATS, type ImageFormat } from "../../lib/image-format";
 import type { CanvasNode } from "../../lib/types";
-import { Button, Chip, DialogHeader, DialogShell, Spinner, Slider } from "../ui";
+import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Spinner, Slider } from "../ui";
 
 export function BatchCompressDialog(props: {
   targets: CanvasNode[];
@@ -45,12 +45,7 @@ export function BatchCompressDialog(props: {
   };
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label="批量压缩"
-        className="glass-panel dialog-in w-full max-w-md r-t-xl px-4 pb-safe-offset-4 pt-4 sm:r-xl sm:px-5"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <DialogPanel label="批量压缩" compact scroll maxHeight="92%">
         <DialogHeader
           title={<>
             <Minimize2 size={18} className="shrink-0 text-[var(--accent)]" />
@@ -112,7 +107,7 @@ export function BatchCompressDialog(props: {
           {busy ? <Spinner size={15} /> : <Minimize2 size={15} />}
           {busy ? "正在压缩…" : `导出 ${images.length} 张压缩图 ZIP`}
         </Button>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }

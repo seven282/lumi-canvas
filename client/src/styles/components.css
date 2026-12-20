@@ -25,6 +25,43 @@
   outline: none;
 }
 
+/* Fixed dialog top bar (v1.6.28): DialogHeader sticks to the
+   panel top while the body scrolls under it — title and close
+   never scroll away (Figma/Apple sheet spec). The panel declares
+   its padding as vars so the bar can bleed to the panel edges
+   whatever pad variant the dialog picked. */
+.dialog-pad { --dialog-pad-x: 1.25rem; --dialog-pad-top: 1.25rem; }
+.dialog-pad-roomy { --dialog-pad-x: 1.5rem; --dialog-pad-top: 1.5rem; }
+.dialog-pad-compact { --dialog-pad-x: 1rem; --dialog-pad-top: 1rem; }
+@media (min-width: 640px) {
+  .dialog-pad-compact { --dialog-pad-x: 1.25rem; }
+}
+.dialog-header {
+  position: sticky;
+  top: calc(-1 * var(--dialog-pad-top, 1.25rem));
+  z-index: 20;
+  margin-top: calc(-1 * var(--dialog-pad-top, 1.25rem));
+  margin-left: calc(-1 * var(--dialog-pad-x, 1.25rem));
+  margin-right: calc(-1 * var(--dialog-pad-x, 1.25rem));
+  padding-top: var(--dialog-pad-top, 1.25rem);
+  padding-left: var(--dialog-pad-x, 1.25rem);
+  padding-right: var(--dialog-pad-x, 1.25rem);
+  padding-bottom: 0.75rem;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+}
+/* Flush panels (search palette) lay out their own padding; the
+   bar then is just the pinned row with the same hairline. */
+.dialog-header-flush {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  top: 0;
+}
+
 /* Keyboard focus is always visible, same ring everywhere */
 :focus-visible {
   outline: 2px solid var(--accent);

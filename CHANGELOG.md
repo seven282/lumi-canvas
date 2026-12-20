@@ -4,6 +4,40 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.28] - 2026-12-20
+
+### 剪辑 EDL 导出（CMX3600）
+- 导出菜单「更多格式」在「剪辑清单（三轨）」旁新增
+  「剪辑 EDL」`.edl`（唯一入口，时间线面板不重复加）：
+  按分镜顺序逐镜一个事件，25fps 非丢帧，记录时间码按
+  镜头时长累计（无时长按 3 秒兜底，与时间线一致），
+  源时间码从零起；叠化/淡入淡出/dissolve/crossfade 转场
+  写 D 转场（默认 12 帧、不超过该镜帧数），其余硬切 C；
+  每事件带 `* FROM CLIP NAME:` 镜头标题注释，reel 名取
+  清洗后的镜号（限 8 字符，空则 AX）。
+- 无镜头卡时提示先建镜头、不下载；成功提示说明可导入
+  DaVinci Resolve / Premiere 对齐镜头。新文案补齐双语
+  词典，帮助「导出与导入」加一条。纯函数 `buildEdl`
+  （`lib/video-edl.ts`，经 `video.ts` re-export），护栏
+  `tests/edl-export-1628.test.ts`（8 项）。
+
+### 弹窗固定顶栏（组件工程化统一）
+- `DialogHeader` 升级为全站弹窗统一固定顶栏：sticky
+  吸顶、面板底色 + 发丝线分隔，滚动弹窗正文时标题与
+  关闭按钮不消失（对齐 Figma/Apple sheet 规格）；面板
+  内边距以 CSS 变量声明（`dialog-pad*`），顶栏贴齐
+  面板边缘，`children` 左槽承载页签/搜索框类顶栏，
+  `flush` 变体配搜索面板。
+- 手写 sheet/标题的弹窗全部迁入
+  `DialogPanel + DialogHeader`：帮助（标题「怎么用这块
+  画布」+ 关闭固定顶栏）、看板/日历/甘特、批量水印/
+  压缩、新手引导、数据面板、卡片模板、全局搜索、
+  AI 生成 UI；`DialogPanel` 补 `3xl/6xl` 尺寸与
+  `compact/leaving` 变体，`DialogShell` 补 `leaving`。
+  全屏面（UI 编辑器/原型/时间线与图片预览）保留自有
+  固定顶栏，浮动侧栏走 `SidePanelHeader`。护栏
+  `tests/dialog-header-1628.test.ts`（5 项）钉住统一。
+
 ## [1.6.27] - 2026-12-20
 
 ### 顶栏导出纯图标（对齐 Figma 顶栏规格）

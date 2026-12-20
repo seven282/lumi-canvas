@@ -302,6 +302,10 @@ export const HELP_GROUPS: HelpGroup[] = [
         body: "低频格式收在更多格式。",
       },
       {
+        title: "剪辑 EDL",
+        body: "更多格式里导出，导入剪辑软件对齐镜头。",
+      },
+      {
         title: "项目数据",
         body: "JSON 备份恢复，图片另传。",
       },

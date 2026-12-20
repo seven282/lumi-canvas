@@ -3,7 +3,7 @@
 import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
-import { Button, DialogPanel, DialogShell, EmptyState, IconButton, SkeletonRows, RowButton, ToggleChip } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, SkeletonRows, RowButton, ToggleChip } from "../ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, Trash2, X } from "lucide-react";
 
@@ -53,24 +53,16 @@ export function CardTemplatesPanel(props: {
   return (
     <DialogShell onClose={props.onClose}>
       <DialogPanel label="卡片模板" column maxHeight="88%">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[15px] font-semibold tracking-tight">
-            卡片模板
-            {templates.length > 0 && (
-              <span className="ml-2 text-xs font-normal text-[var(--dim)]">
-                {templates.length} 个 · 点开放到当前画布
-              </span>
-            )}
-          </h2>
-          <IconButton
-            type="button"
-            aria-label="关闭卡片模板"
-            onClick={props.onClose}
-            variant="plain"
-          >
-            <X size={18} />
-          </IconButton>
-        </div>
+        <DialogHeader
+          title="卡片模板"
+          subtitle={
+            templates.length > 0
+              ? `${templates.length} 个 · 点开放到当前画布`
+              : undefined
+          }
+          onClose={props.onClose}
+          closeLabel="关闭卡片模板"
+        />
         <div className="scroll-fade-y mt-2 min-h-0 flex-1 overflow-y-auto">
           {templatesQuery.isPending ? (
 <SkeletonRows rows={3} label="读取模板中" />

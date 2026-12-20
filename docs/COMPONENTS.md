@@ -179,7 +179,9 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `MenuItem` | 菜单行 | `sub` 缩进、`tone: danger/confirm` |
 | `MenuGroup` / `MenuDivider` | 菜单分组标题 / 分隔线 | — |
 | `ContextMenuItem` | 右键菜单行 | `label / hint / danger` |
-| `DialogShell` | 弹窗遮罩壳（Esc 关最上层、Tab 陷阱、焦点进出） | `onClose`，`closeOnEscape` 可关 Esc，子节点为面板 |
+| `DialogShell` | 弹窗遮罩壳（Esc 关最上层、Tab 陷阱、焦点进出） | `onClose`，`closeOnEscape` 可关 Esc，`leaving` 离场动画，子节点为面板 |
+| `DialogPanel` | 弹窗面板（全站唯一 sheet：尺寸/内边距变体、滚动区） | `label`，`size: md/lg/xl/3xl/6xl`，`scroll/column/roomy/compact/flush/leaving` |
+| `DialogHeader` | 弹窗固定顶栏（标题/副题/关闭吸顶，滚动不消失，发丝线分隔） | `title/subtitle` 或 `children` 自定义左槽（页签/搜索框），`onClose/closeLabel`，`flush` 配 flush 面板 |
 | `Input` / `Textarea` | 文本输入 | `variant: field/pill/compact（面板规格）/dense（UI 设计检查器密度）/bare（自有几何）` |
 | `Select` | 下拉选择（原生 picker + 统一 chevron 规格 `.ui-select`） | `variant: compact/dense` 可选，原生 select 属性，`option` 作子节点 |
 | `ColorInput` | 取色（色板/令牌/自定义色唯一入口） | `value`（#rrggbb）/`onChange`，几何走 `className` |

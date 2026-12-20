@@ -21,7 +21,7 @@ import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import { KIND_META } from "../../lib/kind-meta";
 import type { CanvasNode } from "../../lib/types";
-import { DateField, DialogHeader, DialogShell, Select, IconButton, RowButton, TextButton, ToggleChip } from "../ui";
+import { DateField, DialogHeader, DialogPanel, DialogShell, Select, IconButton, RowButton, TextButton, ToggleChip } from "../ui";
 
 export function GanttBoard(props: {
   nodes: CanvasNode[];
@@ -58,12 +58,7 @@ export function GanttBoard(props: {
     .join(" · ");
   return (
     <DialogShell onClose={props.onClose}>
-      <div
-        role="dialog"
-        aria-label="甘特图"
-        className="glass-panel dialog-in flex max-h-[88%] w-full max-w-3xl flex-col r-t-xl px-4 pb-safe-offset-4 pt-4 sm:r-xl sm:px-5"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <DialogPanel label="甘特图" size="3xl" column compact maxHeight="88%">
         <DialogHeader
           title={
             <>
@@ -263,7 +258,7 @@ export function GanttBoard(props: {
             </>
           )}
         </div>
-      </div>
+      </DialogPanel>
     </DialogShell>
   );
 }
