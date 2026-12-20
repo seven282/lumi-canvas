@@ -100,8 +100,8 @@ input:focus, textarea:focus, select:focus {
 }
 @keyframes port-ring {
   0% { box-shadow: 0 0 0 0 var(--accent-soft); }
-  70% { box-shadow: 0 0 0 9px rgba(0, 0, 0, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+  70% { box-shadow: 0 0 0 9px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
 }
 .port-source {
   animation: port-ring 1.4s ease-out infinite;
@@ -303,9 +303,9 @@ input:focus, textarea:focus, select:focus {
 
 /* Search-locate highlight: accent ring pulses around the found card */
 @keyframes node-highlight {
-  0% { box-shadow: 0 0 0 2px var(--selection), 0 0 0 6px rgba(13, 153, 255, 0.18), var(--shadow-node); }
+  0% { box-shadow: 0 0 0 2px var(--selection), 0 0 0 6px var(--selection-soft), var(--shadow-node); }
   50% { box-shadow: 0 0 0 2px var(--selection), 0 0 0 14px transparent, var(--shadow-node); }
-  100% { box-shadow: 0 0 0 2px var(--selection), 0 0 0 6px rgba(13, 153, 255, 0.18), var(--shadow-node); }
+  100% { box-shadow: 0 0 0 2px var(--selection), 0 0 0 6px var(--selection-soft), var(--shadow-node); }
 }
 .node-highlight {
   animation: node-highlight 0.95s var(--ease-standard) 2;

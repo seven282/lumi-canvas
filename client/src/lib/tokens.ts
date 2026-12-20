@@ -37,6 +37,24 @@ export function tintOf(colorKey: string, alpha: number): string {
   return `rgba(${CARD_COLOR_RGB[colorKey] ?? CARD_COLOR_RGB.orange}, ${alpha})`;
 }
 
+/** Colour-picker swatch chrome (v1.6.29): the custom-colour
+ *  rainbow and the "no colour" slash, defined once instead of
+ *  copy-pasted gradient strings in every style menu. These are
+ *  picker data, not theme colours — they stay literal. */
+export const SWATCH_RAINBOW =
+  "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)";
+export const SWATCH_NONE =
+  "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)";
+
+/** Stored-content default colours: written into card data, so
+ *  they must stay literal hex (exports read them back). */
+export const CONTENT_BRAND = "#f96302";
+export const CONTENT_INK = "#17171a";
+export const CONTENT_PAPER = "#ffffff";
+export const CONTENT_BLACK = "#000000";
+export const CONTENT_MIST = "#f4f4f6";
+export const CONTENT_SHAPE_FILL = "#2f8fc4";
+
 /** Icon size scale (Lucide is the only icon set). */
 export const ICON_SIZE = {
   xs: 13,

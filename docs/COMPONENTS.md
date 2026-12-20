@@ -122,9 +122,15 @@ tests/                     单元 + 安全 + 组件护栏测试
 2. **调用方只传布局类**：`className` 只放 margin / shrink /
    显隐等布局，不重写组件外观；外观差异走 variant / tone / sub
    等语义参数。需要新外观时先扩组件参数，不在调用处打补丁。
-3. **设计令牌一处管理**：颜色、圆角（10/14/20/24）、字号、
-   间距、阴影、动效时长/曲线都在 `styles/tokens.css`；
-   JS 侧镜像在 `lib/tokens.ts`（卡片色板、图标尺寸、动效毫秒）。
+3. **设计令牌一处管理**（v1.6.29 补齐）：颜色（语义/状态/
+   分类/深色条/实底墨）、字号阶梯（caption 11 为下限、label 13、
+   body 15、title 22）、圆角（xs6/control8/sm10/row12/md14/
+   card16/lg20/xl24/full）、阴影阶梯（xs–2xl + panel/node/bar）、
+   4pt 间距、动效时长/曲线都在 `styles/tokens.css`（`@theme`
+   生成 text-*/rounded-*/shadow-* 工具类）；JS 侧镜像在
+   `lib/tokens.ts`（卡片色板、色板渐变、内容默认色、图标尺寸）。
+   组件层禁原始色/Tailwind 调色板色/任意字号，样式层禁字面
+   字号/圆角/阴影色，`scripts/check-tokens.mjs` 守门无白名单。
    改一处，全站生效；主题切换（深/浅）只换令牌值。
 4. **图标统一 Lucide**：全站只用 `lucide-react` 一套，
    尺寸走 `ICON_SIZE`（13/15/18/22）；禁止混用其他图标库、
@@ -187,8 +193,10 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `ColorInput` | 取色（色板/令牌/自定义色唯一入口） | `value`（#rrggbb）/`onChange`，几何走 `className` |
 | `FileInput` | 隐藏文件选择（导入唯一入口，按钮触发 ref） | `accept/multiple/onChange/ref`，恒隐藏 |
 | `Spinner` | 加载圈（全站唯一旋转图标） | `size` |
-| `EmptyState` | 空状态（徽章+标题+提示+下一步，`compact` 菜单版） | `icon/title/hint/compact/actionLabel` |
+| `EmptyState` | 空状态（徽章+标题+提示+下一步；`compact` 菜单/面板版，`inline` 小节一行版；错误态 compact+重新读取） | `icon/title/hint/compact/inline/actionLabel/actionAriaLabel` |
 | `SkeletonRows` | 面板加载骨架行 | `rows/label` |
+| `SkeletonBlock` | 图片/预览加载骨架块（同微光） | `label/className` |
+| `FavoriteStar` | 收藏星（--favorite 填充/描边，全站唯一） | `size/filled/label` |
 | `Toast` | 类型化提示（成功/错误/信息+动作） | `notice/leaving/onDismiss` |
 | `Segmented` | 分段选择行（速度/循环…） | `label/value/options/onChange` |
 | `Switch` | 开关（51x31 轨道、44 触控） | `checked/onChange/label` |

@@ -1,21 +1,60 @@
-/* Design tokens — the single source for colour, radius, motion
-   and status values (light / dark / forced themes). JS mirror:
-   lib/tokens.ts. Change a value here, it changes everywhere. */
+/* Design tokens — the single source for colour, type, radius,
+   shadow, spacing, motion and status values (light / dark /
+   forced themes). JS mirror: lib/tokens.ts. Change a value
+   here, it changes everywhere. Markup uses the utilities these
+   generate (text-caption / rounded-card / shadow-md …) or
+   var(--…); raw hex / px sizes live only in this file
+   (scripts/check-tokens.mjs enforces it). */
 @theme {
+  /* Type scale (v1.6.29): caption is the floor — 11px is for
+     badges/annotations only, nothing renders smaller. label =
+     dense rows/menus, body = reading text, title = empty-state
+     and sheet headlines. xs/sm/base… keep the Tailwind steps. */
+  --text-caption: 11px;
+  --text-caption--line-height: 14px;
   --text-xs: 12px;
   --text-xs--line-height: 16px;
+  --text-label: 13px;
+  --text-label--line-height: 18px;
   --text-sm: 14px;
   --text-sm--line-height: 20px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
   --text-base: 16px;
   --text-base--line-height: 24px;
   --text-lg: 18px;
   --text-lg--line-height: 28px;
   --text-xl: 20px;
   --text-xl--line-height: 28px;
+  --text-title: 22px;
+  --text-title--line-height: 28px;
   --text-2xl: 24px;
   --text-2xl--line-height: 32px;
   --text-3xl: 30px;
   --text-3xl--line-height: 36px;
+  /* Radius scale: xs = ticks, sm = chips/thumbs, md = inputs,
+     card = cards/panel blocks, lg = menus, xl = dialogs/sheets.
+     Declared here (not :root) so rounded-* utilities and the
+     r-* aliases read the same values. */
+  --radius-xs: 6px;
+  --radius-control: 8px;
+  --radius-sm: 10px;
+  --radius-row: 12px;
+  --radius-md: 14px;
+  --radius-card: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+  /* Shadow scale (light values; dark themes override below).
+     panel/node stay the floating-chrome / card elevations. */
+  --shadow-xs: 0 1px 2px rgb(20 20 30 / 0.08);
+  --shadow-sm: 0 1px 4px rgb(20 20 30 / 0.12);
+  --shadow-md: 0 4px 16px rgb(20 20 30 / 0.14);
+  --shadow-lg: 0 8px 28px rgb(20 20 30 / 0.16);
+  --shadow-xl: 0 12px 36px rgb(20 20 30 / 0.18), 0 2px 8px rgb(20 20 30 / 0.1);
+  --shadow-2xl: 0 20px 52px rgb(20 20 30 / 0.24), 0 4px 14px rgb(20 20 30 / 0.14);
+  /* 4pt spacing grid: every p-/m-/gap- step is a multiple. */
+  --spacing: 4px;
 }
 
 :root {
@@ -42,6 +81,41 @@
   --shadow-panel: 0 12px 36px rgba(20, 20, 30, 0.14), 0 2px 8px rgba(20, 20, 30, 0.08);
   --shadow-node: 0 10px 28px rgba(20, 20, 30, 0.13), 0 1px 4px rgba(20, 20, 30, 0.08);
   --radius: 14px;
+  /* Solid-surface ink (v1.6.29): text/fills/borders that sit on
+     photos, scrims, dark bars and status fills — white in both
+     themes, named by role instead of text-white/bg-black. */
+  --on-solid: #ffffff;
+  --on-solid-dim: rgba(255, 255, 255, 0.72);
+  --on-solid-faint: rgba(255, 255, 255, 0.55);
+  --solid-fill: rgba(255, 255, 255, 0.12);
+  --solid-fill-hover: rgba(255, 255, 255, 0.2);
+  --solid-fill-strong: rgba(255, 255, 255, 0.3);
+  --solid-border: rgba(255, 255, 255, 0.3);
+  --solid-border-strong: rgba(255, 255, 255, 0.7);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --overlay-soft: rgba(0, 0, 0, 0.45);
+  --overlay-strong: rgba(0, 0, 0, 0.65);
+  --stage: #101012;
+  --stage-overlay: rgba(0, 0, 0, 0.92);
+  /* Dark floating bar (card toolbar / menus): dark in both
+     themes, so its ink/fills are tokens too. */
+  --bar-bg: rgba(26, 26, 30, 0.92);
+  --bar-bg-strong: rgba(30, 30, 35, 0.97);
+  --bar-fg: #f4f4f6;
+  --bar-dim: rgba(255, 255, 255, 0.55);
+  --bar-border: rgba(255, 255, 255, 0.09);
+  --bar-hover: rgba(255, 255, 255, 0.1);
+  --bar-hover-strong: rgba(255, 255, 255, 0.14);
+  --bar-danger: #ff8a7a;
+  --shadow-bar: 0 14px 36px rgba(10, 10, 18, 0.32), 0 2px 8px rgba(10, 10, 18, 0.22);
+  --shadow-bar-strong: 0 16px 40px rgba(10, 10, 18, 0.38), 0 2px 8px rgba(10, 10, 18, 0.24);
+  --favorite: #f59e0b;
+  --snap-guide: #ff2e7e;
+  --selection-soft: rgba(8, 120, 200, 0.16);
+  --switch-thumb: #ffffff;
+  --shadow-thumb: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-inset-line: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  --shadow-text: 0 1px 4px rgba(0, 0, 0, 0.6);
   /* Motion identity (motion-design skill, Corporate archetype for a pro
      tool; cards are "paper" so they alone get a 3% overshoot):
      one signature easing for on-screen moves, decelerate to enter,
@@ -61,7 +135,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.theme-light) {
     /* Charcoal editing canvas (dark), like Jimeng / tldraw dark */
     --bg: #171719;
     --canvas: #171719;
@@ -79,6 +153,13 @@
     --edge: #5c5c66;
     --shadow-panel: 0 16px 44px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.4);
     --shadow-node: 0 14px 36px rgba(0, 0, 0, 0.45), 0 1px 5px rgba(0, 0, 0, 0.35);
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-sm: 0 1px 4px rgb(0 0 0 / 0.45);
+    --shadow-md: 0 4px 16px rgb(0 0 0 / 0.5);
+    --shadow-lg: 0 8px 28px rgb(0 0 0 / 0.55);
+    --shadow-xl: 0 12px 36px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.45);
+    --shadow-2xl: 0 20px 52px rgb(0 0 0 / 0.65), 0 4px 14px rgb(0 0 0 / 0.5);
+    --selection-soft: rgba(13, 153, 255, 0.18);
   }
 }
 
@@ -88,10 +169,6 @@
    every panel/menu/dialog speaks the same language in light + dark.
    sm = chips/thumbs, md = cards/inputs, lg = menus, xl = dialogs. */
 :root {
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
   --danger: #c81e1e;
   --danger-soft: rgba(220, 38, 38, 0.1);
   --success: #047857;
@@ -102,9 +179,30 @@
   --info-soft: rgba(2, 132, 199, 0.12);
   --switch-on: #34c759;
   --switch-off: rgba(120, 120, 128, 0.32);
+  /* Card status / due hues (lib/card-status, lib/card-due read
+     these as var() so kanban, calendar and labels follow the
+     theme instead of pinning iOS hexes). */
+  --status-todo: #8e8e93;
+  --status-doing: #0878c8;
+  --status-review: #b45309;
+  --status-done: #047857;
+  --status-none: #c7c7cc;
+  --due-overdue: #c81e1e;
+  --due-today: #b45309;
+  --due-soon: #a16207;
+  --due-later: #8e8e93;
+  /* Category icon hues (export menu / left rail / empty state):
+     one set, deepened for light surfaces. */
+  --cat-orange: #ea580c;
+  --cat-rose: #d94f70;
+  --cat-violet: #7c5cd6;
+  --cat-indigo: #6366f1;
+  --cat-sky: #0284c7;
+  --cat-teal: #0d9488;
+  --cat-green: #65a30d;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.theme-light) {
     --danger: #f87171;
     --danger-soft: rgba(248, 113, 113, 0.14);
     --success: #34d399;
@@ -115,6 +213,22 @@
     --info-soft: rgba(56, 189, 248, 0.14);
     --switch-on: #30d158;
     --switch-off: rgba(120, 120, 128, 0.36);
+    --status-todo: #98989f;
+    --status-doing: #0d99ff;
+    --status-review: #ff9f0a;
+    --status-done: #30d158;
+    --status-none: #48484a;
+    --due-overdue: #ff453a;
+    --due-today: #ff9f0a;
+    --due-soon: #ffd60a;
+    --due-later: #98989f;
+    --cat-orange: #ff8a3d;
+    --cat-rose: #fb7185;
+    --cat-violet: #a78bfa;
+    --cat-indigo: #818cf8;
+    --cat-sky: #38bdf8;
+    --cat-teal: #2dd4bf;
+    --cat-green: #a3e635;
   }
 }
 
@@ -151,6 +265,29 @@
   --info-soft: rgba(56, 189, 248, 0.14);
   --switch-on: #30d158;
   --switch-off: rgba(120, 120, 128, 0.36);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-sm: 0 1px 4px rgb(0 0 0 / 0.45);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 8px 28px rgb(0 0 0 / 0.55);
+  --shadow-xl: 0 12px 36px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.45);
+  --shadow-2xl: 0 20px 52px rgb(0 0 0 / 0.65), 0 4px 14px rgb(0 0 0 / 0.5);
+  --selection-soft: rgba(13, 153, 255, 0.18);
+  --status-todo: #98989f;
+  --status-doing: #0d99ff;
+  --status-review: #ff9f0a;
+  --status-done: #30d158;
+  --status-none: #48484a;
+  --due-overdue: #ff453a;
+  --due-today: #ff9f0a;
+  --due-soon: #ffd60a;
+  --due-later: #98989f;
+  --cat-orange: #ff8a3d;
+  --cat-rose: #fb7185;
+  --cat-violet: #a78bfa;
+  --cat-indigo: #818cf8;
+  --cat-sky: #38bdf8;
+  --cat-teal: #2dd4bf;
+  --cat-green: #a3e635;
 }
 :root.theme-light {
   color-scheme: light;

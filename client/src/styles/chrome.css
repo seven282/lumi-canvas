@@ -17,10 +17,10 @@
 .tool-tip, .zoom-tip {
   position: absolute;
   padding: 5px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--tooltip-bg);
   color: var(--tooltip-fg);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
@@ -59,10 +59,10 @@ html:not([data-tooltips="off"]) .tool-rail-btn:hover .tool-tip {
   z-index: 200;
   max-width: 260px;
   padding: 5px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--tooltip-bg);
   color: var(--tooltip-fg);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   line-height: 1.35;
   pointer-events: none;
