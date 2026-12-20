@@ -291,10 +291,11 @@ export function stableDataHash(data: Record<string, string>): string {
 export type SnapshotRow = typeof schema.snapshots.$inferSelect;
 
 export type SnapshotMeta = Pick<
-  SnapshotRow, "id" | "boardId" | "name" | "kind" | "nodeCount" | "edgeCount" | "createdAt"
+  SnapshotRow, "id" | "boardId" | "detachedBoardId" | "name" | "kind" | "nodeCount" | "edgeCount" | "createdAt"
 >;
 export const snapshotMetaCols = {
   id: schema.snapshots.id, boardId: schema.snapshots.boardId,
+  detachedBoardId: schema.snapshots.detachedBoardId,
   name: schema.snapshots.name, kind: schema.snapshots.kind,
   nodeCount: schema.snapshots.nodeCount, edgeCount: schema.snapshots.edgeCount,
   createdAt: schema.snapshots.createdAt,
@@ -303,7 +304,9 @@ export const snapshotMetaCols = {
 export function snapshotToOut(row: SnapshotMeta): z.infer<typeof snapshotOut> {
   return {
     id: row.id,
-    boardId: row.boardId,
+    // Detached rows (board in trash, v1.6.32) still report the
+    // board they belong to so the client contract stays numeric.
+    boardId: row.boardId ?? row.detachedBoardId ?? 0,
     name: row.name,
     kind: row.kind,
     nodeCount: row.nodeCount,
@@ -526,16 +529,18 @@ export async function purgeTrashInternal(
       .where(eq(schema.boards.id, item.boardId))
       .limit(1);
     if (!board) {
+      // Detached rows (v1.6.32) carry the old board id in
+      // detached_board_id with board_id NULL.
       await db.batch([
         db
           .delete(schema.snapshots)
-          .where(eq(schema.snapshots.boardId, item.boardId)),
+          .where(eq(schema.snapshots.detachedBoardId, item.boardId)),
         db
           .delete(schema.generations)
-          .where(eq(schema.generations.boardId, item.boardId)),
+          .where(eq(schema.generations.detachedBoardId, item.boardId)),
         db
           .delete(schema.viewBookmarks)
-          .where(eq(schema.viewBookmarks.boardId, item.boardId)),
+          .where(eq(schema.viewBookmarks.detachedBoardId, item.boardId)),
       ]);
     }
   }

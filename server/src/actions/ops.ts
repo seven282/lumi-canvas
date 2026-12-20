@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): ops actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, count, desc, eq, gt, inArray, ne } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { touchBoard, okResponse, type BoardPayload, logActivity, recordOps, trashOut, activityOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
@@ -87,19 +87,22 @@ export const opsActions = {
           }),
         );
         if (item.boardId != null) {
+          // Reattach rows detached at delete time (v1.6.32):
+          // they carry detached_board_id = the old board id and
+          // board_id NULL; clear the marker as they reattach.
           statements.push(
             db
               .update(schema.snapshots)
-              .set({ boardId: targetBoardId })
-              .where(eq(schema.snapshots.boardId, item.boardId)),
+              .set({ boardId: targetBoardId, detachedBoardId: null })
+              .where(eq(schema.snapshots.detachedBoardId, item.boardId)),
             db
               .update(schema.generations)
-              .set({ boardId: targetBoardId })
-              .where(eq(schema.generations.boardId, item.boardId)),
+              .set({ boardId: targetBoardId, detachedBoardId: null })
+              .where(eq(schema.generations.detachedBoardId, item.boardId)),
             db
               .update(schema.viewBookmarks)
-              .set({ boardId: targetBoardId })
-              .where(eq(schema.viewBookmarks.boardId, item.boardId)),
+              .set({ boardId: targetBoardId, detachedBoardId: null })
+              .where(eq(schema.viewBookmarks.detachedBoardId, item.boardId)),
           );
         }
       } else {
@@ -427,22 +430,41 @@ export const opsActions = {
     },
   }),
   getHealth: defineAction({
-    description: "健康检查：数据库可达、项目/卡片计数、服务端时间。",
+    description: "健康检查：数据库可达、项目/卡片计数、外键强制状态、服务端时间。",
     request: z.object({}),
     response: z.object({
       ok: z.literal(true),
       boards: z.number(),
       nodes: z.number(),
+      // Whether this connection enforces the FKs from
+      // migration 0011 (PRAGMA foreign_keys); CHECKs are
+      // always enforced. False is not an error — action code
+      // maintains the same invariants explicitly.
+      foreignKeys: z.boolean(),
       serverTime: z.string(),
     }),
-    async handler(ctx): Promise<{ ok: true; boards: number; nodes: number; serverTime: string }> {
+    async handler(ctx): Promise<{ ok: true; boards: number; nodes: number; foreignKeys: boolean; serverTime: string }> {
       const db = ctx.db<typeof schema>();
       const boardRows = await db.select({ id: schema.boards.id }).from(schema.boards);
       const nodeRows = await db.select({ id: schema.nodes.id }).from(schema.nodes);
+      let foreignKeys = false;
+      try {
+        const row: unknown = await db.get(sql`PRAGMA foreign_keys`);
+        const value =
+          typeof row === "object" && row !== null
+            ? Array.isArray(row)
+              ? row[0]
+              : (row as { foreign_keys?: unknown }).foreign_keys
+            : undefined;
+        foreignKeys = Number(value) === 1;
+      } catch {
+        foreignKeys = false;
+      }
       return {
         ok: true,
         boards: boardRows.length,
         nodes: nodeRows.length,
+        foreignKeys,
         serverTime: new Date().toISOString(),
       };
     },

@@ -36,6 +36,10 @@ function makeCtx() {
       if (trimmed) sqlite.exec(trimmed);
     }
   }
+  // FK enforcement ON (v1.6.32): every action path exercised
+  // here must satisfy the migration-0011 foreign keys, whether
+  // or not the production runtime enables the pragma.
+  sqlite.exec("PRAGMA foreign_keys = ON");
   const rawDb = drizzle(sqlite);
   // The runtime ctx.db adds batch(); drizzle bun-sqlite has
   // none, so the stub runs statements sequentially (same

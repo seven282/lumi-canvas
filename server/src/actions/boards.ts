@@ -91,6 +91,11 @@ export const boardActions = {
       // Blobs, snapshots, generations and bookmarks stay: restoring
       // from the trash reattaches them. Purge cleans them up.
       // v1.6.13: trash insert + board deletion in one batch.
+      // v1.6.32 (FK rebuild): detach snapshots/generations/
+      // bookmarks explicitly (board_id -> NULL, detached_board_id
+      // remembers this board) in the same batch, so the FK
+      // ON DELETE SET NULL never has to guess and behaviour is
+      // identical whether the runtime enables foreign_keys.
       await db.batch([
         db.insert(schema.trashItems).values({
           boardId: board.id,
@@ -100,6 +105,15 @@ export const boardActions = {
           payload: JSON.stringify({ name: board.name, ...payload }),
           nodeCount: payload.nodes.length,
         }),
+        db.update(schema.snapshots)
+          .set({ boardId: null, detachedBoardId: args.id })
+          .where(eq(schema.snapshots.boardId, args.id)),
+        db.update(schema.generations)
+          .set({ boardId: null, detachedBoardId: args.id })
+          .where(eq(schema.generations.boardId, args.id)),
+        db.update(schema.viewBookmarks)
+          .set({ boardId: null, detachedBoardId: args.id })
+          .where(eq(schema.viewBookmarks.boardId, args.id)),
         db.delete(schema.edges).where(eq(schema.edges.boardId, args.id)),
         db.delete(schema.nodes).where(eq(schema.nodes.boardId, args.id)),
         db.delete(schema.boards).where(eq(schema.boards.id, args.id)),
@@ -293,6 +307,11 @@ export const boardActions = {
         .where(eq(schema.snapshots.id, args.id))
         .limit(1);
       if (!snap) throw new Error("这个版本不存在了，可能已被删除。");
+      // Detached snapshot: its board is in the trash (v1.6.32).
+      if (snap.boardId == null) {
+        throw new Error("这个版本所属的项目已删除，先从回收站恢复项目，再恢复这个版本。");
+      }
+      const snapBoardId = snap.boardId;
       let payload: BoardPayload;
       try {
         // Tolerant repair (fix 3): clamp, don't condemn.
@@ -305,15 +324,15 @@ export const boardActions = {
       }
       await createSnapshotInternal(
         ctx,
-        snap.boardId,
+        snapBoardId,
         "恢复前自动备份",
         "before-restore",
         0,
       );
-      await replaceBoardStateInternal(ctx, snap.boardId, payload);
+      await replaceBoardStateInternal(ctx, snapBoardId, payload);
       await logActivity(
         ctx,
-        snap.boardId,
+        snapBoardId,
         "恢复版本",
         `恢复到「${snap.name || "未命名版本"}」（${payload.nodes.length} 张卡）`,
       );

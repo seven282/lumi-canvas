@@ -298,6 +298,7 @@ export const generationActions = {
           createdAt: schema.generations.createdAt,
           orientation: schema.generations.orientation,
           boardId: schema.generations.boardId,
+          detachedBoardId: schema.generations.detachedBoardId,
         })
         .from(schema.generations)
         .orderBy(desc(schema.generations.createdAt), desc(schema.generations.id))
@@ -312,7 +313,9 @@ export const generationActions = {
         rows.slice(0, 10000).map((r) => ({
           createdAtMs: r.createdAt.getTime(),
           orientation: r.orientation,
-          boardId: r.boardId,
+          // Detached rows (board in trash) group under their
+          // origin board, shown as 已删除项目 (v1.6.32).
+          boardId: r.boardId ?? r.detachedBoardId ?? 0,
         })),
         boardNames,
         Date.now(),
@@ -337,11 +340,16 @@ export const generationActions = {
         .where(eq(schema.generations.id, args.generationId))
         .limit(1);
       if (!gen) throw new Error("这条生成记录不存在了。");
-      await assertBoardExists(ctx, gen.boardId);
+      // Detached generation: its board is in the trash (v1.6.32).
+      if (gen.boardId == null) {
+        throw new Error("这条生成记录所属的项目已删除，先从回收站恢复项目，再放回画布。");
+      }
+      const genBoardId = gen.boardId;
+      await assertBoardExists(ctx, genBoardId);
       const siblings = await db
         .select({ z: schema.nodes.z })
         .from(schema.nodes)
-        .where(eq(schema.nodes.boardId, gen.boardId));
+        .where(eq(schema.nodes.boardId, genBoardId));
       if (siblings.length >= MAX_BOARD_NODES) {
         throw new Error(`这个项目已达 ${MAX_BOARD_NODES} 张卡上限，先删掉一些再放回。`);
       }
@@ -349,7 +357,7 @@ export const generationActions = {
       const nodeId = await nextNodeId(ctx);
       const now = new Date();
       const row = {
-        id: nodeId, boardId: gen.boardId, kind: "image" as const,
+        id: nodeId, boardId: genBoardId, kind: "image" as const,
         title: gen.instruction ? gen.instruction.slice(0, 32) : "生成图",
         x: Math.round(args.x), y: Math.round(args.y),
         w: landscape ? 340 : 264, h: landscape ? 260 : 330,
@@ -368,16 +376,16 @@ export const generationActions = {
         ? await getNodeRow(ctx, gen.sourceNodeId).catch(() => null)
         : null;
       const statements: BatchItem<"sqlite">[] = [db.insert(schema.nodes).values(row)];
-      if (sourceRow && sourceRow.boardId === gen.boardId) {
+      if (sourceRow && sourceRow.boardId === genBoardId) {
         statements.push(db.insert(schema.edges).values({
-          id: await nextEdgeId(ctx), boardId: gen.boardId,
+          id: await nextEdgeId(ctx), boardId: genBoardId,
           fromId: sourceRow.id, toId: nodeId, label: "生成结果",
         }));
       }
       const [firstStmt, ...restStmts] = statements;
       if (firstStmt) await db.batch([firstStmt, ...restStmts]);
-      await touchBoard(ctx, gen.boardId);
-      await logActivity(ctx, gen.boardId, "生成图放回画布", `「${row.title}」`);
+      await touchBoard(ctx, genBoardId);
+      await logActivity(ctx, genBoardId, "生成图放回画布", `「${row.title}」`);
       ctx.invalidateQueries();
       return { node: await nodeToOut(ctx, row) };
     },
