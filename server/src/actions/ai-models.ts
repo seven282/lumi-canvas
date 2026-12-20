@@ -8,7 +8,12 @@ import { asc, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { enforceRateLimit } from "../shared";
 import { idSchema } from "../validation";
-import { callByokChat, maskApiKey, validateBaseUrl } from "../ai-byok";
+import {
+  callByokChat,
+  isDuplicateModelName,
+  maskApiKey,
+  validateBaseUrl,
+} from "../ai-byok";
 import { isOwnerViewer } from "../viewer-guard";
 import type { Ctx } from "@hatch/space-sdk";
 
@@ -16,6 +21,13 @@ function assertOwner(ctx: Ctx) {
   if (!isOwnerViewer(ctx))
     throw new Error("只有画布所有者能配置自己的 AI 模型。");
 }
+
+/** Preset keys the client offers; anything else is custom. */
+const KNOWN_PROVIDERS = new Set([
+  "openai", "deepseek", "qwen", "kimi", "zhipu", "openrouter", "custom",
+]);
+const normalizeProvider = (provider: string) =>
+  KNOWN_PROVIDERS.has(provider) ? provider : "custom";
 
 const modelOut = z.object({
   id: z.number(),
@@ -74,6 +86,11 @@ export const aiModelActions = {
       const checked = validateBaseUrl(args.baseUrl);
       if (!checked.ok) throw new Error(checked.error);
       const db = ctx.db<typeof schema>();
+      const all = await db
+        .select({ id: schema.aiModels.id, name: schema.aiModels.name })
+        .from(schema.aiModels);
+      if (isDuplicateModelName(all, args.name, args.id))
+        throw new Error("已经有一个同名的模型了，换个名字好区分。");
       if (args.id != null) {
         const [existing] = await db
           .select()
@@ -88,7 +105,7 @@ export const aiModelActions = {
           .update(schema.aiModels)
           .set({
             name: args.name,
-            provider: args.provider,
+            provider: normalizeProvider(args.provider),
             baseUrl: checked.url,
             model: args.model,
             apiKey: args.apiKey || existing.apiKey,
@@ -100,14 +117,13 @@ export const aiModelActions = {
         return { model: toOut(row) };
       }
       if (!args.apiKey) throw new Error("先填 API Key 再保存。");
-      const count = await db.select({ id: schema.aiModels.id }).from(schema.aiModels);
-      if (count.length >= 12)
+      if (all.length >= 12)
         throw new Error("最多配置 12 个模型，先删掉不用的。");
       const [row] = await db
         .insert(schema.aiModels)
         .values({
           name: args.name,
-          provider: args.provider,
+          provider: normalizeProvider(args.provider),
           baseUrl: checked.url,
           model: args.model,
           apiKey: args.apiKey,
@@ -157,14 +173,24 @@ export const aiModelActions = {
       };
       if (args.id != null && !config.apiKey) {
         // Stored key is only ever sent to the exact saved
-        // endpoint — caller-supplied URL/model are ignored here.
+        // endpoint. A changed model name is safe to test against
+        // that endpoint; a changed address is not — say so
+        // instead of silently testing the old config.
         const [row] = await ctx
           .db<typeof schema>()
           .select()
           .from(schema.aiModels)
           .where(eq(schema.aiModels.id, args.id));
         if (!row) throw new Error("这个模型配置不存在了，刷新后再试。");
-        config = { baseUrl: row.baseUrl, model: row.model, apiKey: row.apiKey };
+        const wanted = validateBaseUrl(config.baseUrl || row.baseUrl);
+        if (!wanted.ok) throw new Error(wanted.error);
+        if (wanted.url !== row.baseUrl)
+          throw new Error("改了接口地址，先填 Key 再测试，避免已存的 Key 被发到新地址。");
+        config = {
+          baseUrl: row.baseUrl,
+          model: config.model || row.model,
+          apiKey: row.apiKey,
+        };
       }
       const started = Date.now();
       try {
