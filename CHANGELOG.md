@@ -4,6 +4,51 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.35] - 2026-12-20
+
+### 代码审查第三轮 27 项修复（顶栏分流 + 数据诚实）
+- 顶栏/菜单：演示（桌面）/主题（桌面）/版本历史（桌面，靠项目名）
+  升顶栏，撤销升移动端顶栏，菜单对应行断点互斥守一功能一入口；
+  「更多」桌面 19 行→11 行：数据 4 行并「数据与备份」（开上次
+  tab、hint 显备份/待同步状态）、帮助 4 行并 2 行（引导留帮助
+  弹窗、关于版本号移弹窗底部）、语言并 1 行、主题/画布外观
+  （网格+背景，自快捷键弹窗迁出）/语言/工具提示归「外观与
+  偏好」组，快捷键弹窗回归纯快捷键。只读开启时顶栏出现
+  「只读中·退出」pill（平时零占位），只读下导出禁用、数据
+  面板彻底删除/清空/恢复/立即备份隐藏或禁用，文案明示只读
+  是预览开关不是分享权限。视图行补 menuitemradio 当前态；
+  智能整理换 WandSparkles 不再与资产管理撞图标；菜单
+  max-h 改 vh/dvh 分层+安全区、滚动区降 blur；项目名移动端
+  max-w 24vw，宽度预算（移动右胶囊≤4、桌面≤6）写入
+  docs/COMPONENTS.md，320/360/390/768 待真机确认。
+- 工程：TopBarProps 抽 TopBarProps.ts 断类型环，More/Export
+  菜单 Pick 窄化显式传参，右胶囊抽 TopBarActions，TopBar
+  棘轮 275→230；closeMenus 例外改 MenuKey 联合类型+注册表，
+  搜索钮补关菜单；双菜单 presence 才挂载，App 顶栏回调
+  useCallback 稳定化；useHistory 暴露 canUndo/canRedo 布尔
+  替代读 ref；theme/minimap/smooth/autoBackup 存储收进
+  prefs.ts（main.tsx 共用 readTheme，payload 解析器拆
+  prefs-payloads）；sortedShots 一次 useMemo；移钮只复用
+  已打包图标，SDK 无分包故不做 React.lazy（平台事实，
+  见 check-bundle 注释），以包体积预算门禁验证零增量。
+- 数据诚实：自动/手动备份成功后才写 lastAt/lastKey 与成功
+  日志，失败记 lastErrorAt 10 分钟后重试，超限打包不再被
+  内层 catch 吞成部分成功；batchUpdateNodes 守卫改匹配计数
+  （改动与竞态删除都整批回滚零落库）；emptyTrash 单次上限
+  200 项回 purged/failed/remaining，客户端续跑；purge
+  回收站行与 detached 快照/生成/书签同 batch 原子删除，
+  blob 最后清理失败记 ops 待清理清单；purgeTrash 不存在
+  抛错不写假日志，deleteSnapshot 以 returning 判 deleted
+  且客户端明示；媒体 updatedAt 抽 nextUpdatedAt 共用
+  （CAS+失败清 blob 已在上轮）；getBoard 回 totalNodes/
+  totalEdges/truncated 且抓取封顶，客户端截断时明确提示
+  拆分项目，离线缓存旧数据补默认值。
+- 测试：新增 topbar-behavior 渲染行为测试（入口唯一/断点
+  互斥/aria-expanded/只读 pill/视图当前态）与
+  review-round3-server 集成测试（批量冲突零落库、清空
+  上限、purge 原子与假成功、getBoard 总量）；覆盖率三档
+  （lib/components+hooks/server actions）开启强制门禁。
+
 ## [1.6.34] - 2026-12-20
 
 ### 代码审查第二轮 40 项修复（P0×1 / P1×7 / P2×31 / P3×1）
