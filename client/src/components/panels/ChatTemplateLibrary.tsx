@@ -22,6 +22,7 @@ recordChatTemplateUse,
 toggleChatTemplateFavoriteStored,
 } from "../../lib/prefs";
 import { LayoutTemplate, Star } from "lucide-react";
+import { ChipScrollRow } from "../ui";
 import { useEffect, useState } from "react";
 
 const chipCls =
@@ -100,7 +101,7 @@ export function ChatTemplateLibrary(props: {
 
   return (
     <div className="mt-2 px-1">
-      <div className="no-scrollbar scroll-fade-x flex items-center gap-2 overflow-x-auto">
+      <ChipScrollRow label="模板快捷标签">
         <button
           type="button"
           aria-label={open ? "收起模板库" : "打开模板库"}
@@ -125,7 +126,7 @@ export function ChatTemplateLibrary(props: {
             {tpl.label}
           </button>
         ))}
-      </div>
+      </ChipScrollRow>
       {open && (
         <div
           aria-label="模板库"
