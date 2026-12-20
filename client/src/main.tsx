@@ -10,6 +10,8 @@ installGlobalErrorReporting,
 slowBootReport,
 } from "./lib/observability";
 import { installTooltips } from "./lib/tooltip";
+import { translateText } from "./lib/i18n";
+import { installI18n } from "./lib/i18n-dom";
 import "./styles/index.css";
 
 // Observability: uncaught errors / unhandled rejections and a slow
@@ -22,6 +24,7 @@ const reportError = createErrorReporter((report) => {
     .catch(() => undefined);
 });
 installGlobalErrorReporting(reportError);
+installI18n();
 installTooltips();
 
 const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");
@@ -76,17 +79,18 @@ class BootErrorBoundary extends Component<
           font: "15px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif",
         }}
       >
-        <div style={{ fontSize: 17, fontWeight: 600 }}>画布没打开</div>
+        <div style={{ fontSize: 17, fontWeight: 600 }}>{translateText("画布没打开")}</div>
         <div style={{ color: dark ? "#a3a3ad" : "#6f6f78", lineHeight: 1.6 }}>
-          你的项目和卡片都还在，先重新加载试试；还不行就清掉本地缓存再打开，
-          服务器上的数据不受影响。
+          {translateText(
+            "你的项目和卡片都还在，先重新加载试试；还不行就清掉本地缓存再打开，服务器上的数据不受影响。",
+          )}
         </div>
         <button
           type="button"
           onClick={() => window.location.reload()}
           style={{ ...btn, background: "#f96302", color: "#fff" }}
         >
-          重新加载
+          {translateText("重新加载")}
         </button>
         <button
           type="button"
@@ -106,7 +110,7 @@ class BootErrorBoundary extends Component<
             color: dark ? "#f4f4f6" : "#17171a",
           }}
         >
-          清除本地缓存并重载
+          {translateText("清除本地缓存并重载")}
         </button>
       </div>
     );
