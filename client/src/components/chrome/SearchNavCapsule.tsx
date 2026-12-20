@@ -26,11 +26,11 @@ export function SearchNavCapsule(props: {
             <div
               role="group"
               aria-label="搜索结果导航"
-              className="dark-bar banner-in absolute bottom-safe-offset-16 left-1/2 z-40 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-0.5 rounded-full p-1 sm:bottom-[72px]"
+              className="dark-bar banner-in absolute bottom-safe-offset-16 left-1/2 z-panel flex max-w-gutter-vw -translate-x-1/2 items-center gap-0.5 rounded-full p-1 sm:bottom-18"
             >
               <span className="flex min-w-0 items-center gap-1.5 pl-2.5 text-label">
                 <Search size={14} className="shrink-0 opacity-70" />
-                <span className="max-w-[110px] truncate">{cardSearchNav.query}</span>
+                <span className="max-w-27.5 truncate">{cardSearchNav.query}</span>
                 <span
                   role="status"
                   aria-label={`第 ${Math.max(0, cardSearchNav.hitIds.indexOf(cardSearchNav.currentId ?? -1) + 1)} 个命中，共 ${cardSearchNav.hitIds.length} 个`}

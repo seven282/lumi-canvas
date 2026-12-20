@@ -36,7 +36,7 @@ export function RightPanels(props: {
         {aiPresence.mounted && renderAiChat()}
 
         {syncConflict && syncQuery.data && (
-          <div role="alert" className="glass-panel banner-in absolute left-0 right-0 top-[68px] z-40 mx-auto flex w-fit max-w-[calc(100vw-24px)] items-center gap-2 rounded-full py-1.5 pl-3.5 pr-1.5 text-label font-medium">
+          <div role="alert" className="glass-panel banner-in absolute left-0 right-0 top-17 z-panel mx-auto flex w-fit max-w-gutter-vw items-center gap-2 rounded-full py-1.5 pl-3.5 pr-1.5 text-label font-medium">
             <AlertTriangle size={15} className="shrink-0 text-[var(--warning)]" />
             <span className="min-w-0 truncate">画布已在别处更新（{syncQuery.data.nodeCount} 张卡），刷新看最新版</span>
             <Button variant="primary" size="sm" className="shrink-0"  aria-label="刷新画布到最新版" onClick={() => { setSyncDismissedAt(syncQuery.data?.updatedAt ?? ""); void boardQuery.refetch(); void syncQuery.refetch(); showNotice("已刷新到最新版"); }} >刷新</Button>
@@ -48,8 +48,7 @@ export function RightPanels(props: {
           <Button
             aria-label={`给选中卡「${selected.title || "未命名"}」加批注评论`}
             onClick={() => void addCommentFor(selected)}
-            variant="glass" size="sm" className="absolute gap-1.5 px-4 py-2 text-label"
-            style={{ marginLeft: "-72px" }}
+            variant="glass" size="sm" className="absolute -ml-18 gap-1.5 px-4 py-2 text-label"
           >
             <MessageSquarePlus size={15} className="text-[var(--accent)]" /> 给这张卡加批注
           </Button>

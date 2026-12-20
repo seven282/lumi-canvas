@@ -121,7 +121,7 @@ export function TopBar(props: TopBarProps) {
           on the left, search / export / more on the right
           （历史 / 主题 live in 更多）.
           No docked columns — the canvas runs full-screen under it. */}
-      <header className="chrome-top pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-2 px-3 pt-safe-offset-3 sm:px-4">
+      <header className="chrome-top pointer-events-none absolute inset-x-0 top-0 z-panel flex items-start justify-between gap-2 px-3 pt-safe-offset-3 sm:px-4">
         <div className="glass-panel pointer-events-auto relative flex min-w-0 items-center gap-0.5 rounded-full p-1">
           <ToggleChip
             data-popup
@@ -132,7 +132,7 @@ export function TopBar(props: TopBarProps) {
               closePanels();
               setShowBoards((v) => !v);
             }}
-            active={showBoards} tone="surface" inactive="transparent" size="sm" className="max-w-[30vw] justify-start text-left sm:max-w-[240px]"
+            active={showBoards} tone="surface" inactive="transparent" size="sm" className="max-w-[30vw] justify-start text-left sm:max-w-60"
           >
             <span className="truncate text-body font-semibold tracking-tight" data-i18n-ignore={activeBoard?.name ? true : undefined}>
               {activeBoard?.name ?? (openError ? "没打开" : "加载中…")}

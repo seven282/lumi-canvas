@@ -30,8 +30,7 @@ export function TopBarMoreMenu(props: TopBarProps) {
                 data-popup
                 role="menu"
                 aria-label="更多菜单"
-                className={`glass-panel menu-panel scroll-fade-y absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-96px)] overflow-y-auto ${topMorePresence.leaving ? "menu-out leaving" : "menu-in"}`}
-                style={{ transformOrigin: "100% 0" }}
+                className={`glass-panel menu-panel scroll-fade-y absolute right-0 top-full z-menu mt-2 max-h-menu origin-top-right overflow-y-auto ${topMorePresence.leaving ? "menu-out leaving" : "menu-in"}`}
               >
                 <MenuGroup>画布</MenuGroup>
                 <MenuItem

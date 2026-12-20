@@ -32,7 +32,7 @@ export function CanvasBanners(props: {
     <>
         {/* Connect banner */}
         {bannerPresence.mounted && bannerNode && (
-          <div className={`${bannerPresence.leaving ? "banner-out leaving" : "banner-in"} absolute left-2 right-2 top-[76px] z-40 mx-auto flex w-fit max-w-[calc(100%-16px)] items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg`}>
+          <div className={`${bannerPresence.leaving ? "banner-out leaving" : "banner-in"} absolute left-2 right-2 top-19 z-panel mx-auto flex w-fit max-w-gutter items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg`}>
             <span className="min-w-0">
               从「{bannerNode.title || KIND_META[bannerNode.kind].label}」连到…点另一张卡
             </span>
@@ -48,7 +48,7 @@ export function CanvasBanners(props: {
 
         {/* Text tool hint */}
         {textToolArmed && (
-          <div className="banner-in absolute left-2 right-2 top-[76px] z-40 mx-auto flex w-fit max-w-[calc(100%-16px)] items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg">
+          <div className="banner-in absolute left-2 right-2 top-19 z-panel mx-auto flex w-fit max-w-gutter items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg">
             <span className="min-w-0">点画布任意位置放文字</span>
             <IconButton
               aria-label="取消文字工具"
@@ -65,7 +65,7 @@ export function CanvasBanners(props: {
           <div
             role="status"
             aria-live="polite"
-            className="banner-in absolute left-2 right-2 top-[76px] z-[35] mx-auto flex w-fit max-w-[calc(100%-16px)] items-center gap-2 rounded-full bg-[var(--text)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--bg)] shadow-lg"
+            className="banner-in absolute left-2 right-2 top-19 z-banner mx-auto flex w-fit max-w-gutter items-center gap-2 rounded-full bg-[var(--text)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--bg)] shadow-lg"
           >
             <WifiOff size={15} className="shrink-0" />
             <span className="min-w-0">
@@ -88,7 +88,7 @@ export function CanvasBanners(props: {
         {/* Backup + card reminders stack so both can show at once;
             dismissing either snoozes it until tomorrow. */}
         {(backupReminderLabel || cardReminderLabel) && (
-        <div className="absolute left-2 right-2 top-[124px] z-[34] mx-auto flex w-fit max-w-[calc(100%-16px)] flex-col items-center gap-2">
+        <div className="absolute left-2 right-2 top-31 z-banner-stack mx-auto flex w-fit max-w-gutter flex-col items-center gap-2">
         {backupReminderLabel && (
           <div
             role="status"

@@ -31,7 +31,7 @@ export function AiChatCapsule(props: {
                 : "与 AI 对话：选中图片会自动带上引用"
             }
             onClick={() => setShowAiChat(true)}
-            className={`glass-panel absolute bottom-safe-offset-3 right-3 text-[var(--text)] z-30 h-9 min-h-0 items-center gap-1.5 rounded-full py-0 pl-2 pr-3.5 text-label font-medium sm:bottom-4 sm:right-4 sm:h-8 ${openPanel ? "hidden sm:flex" : "flex"}`}
+            className={`glass-panel absolute bottom-safe-offset-3 right-3 text-[var(--text)] z-rail h-9 min-h-0 items-center gap-1.5 rounded-full py-0 pl-2 pr-3.5 text-label font-medium sm:bottom-4 sm:right-4 sm:h-8 ${openPanel ? "hidden sm:flex" : "flex"}`}
           >
             {selectedImageRefs.length > 0 ? (
               <img
@@ -41,8 +41,7 @@ export function AiChatCapsule(props: {
                   ""
                 }
                 alt=""
-                className="h-6 w-6 shrink-0 rounded-full object-cover"
-                style={{ background: "var(--surface-2)" }} loading="lazy" decoding="async" />
+                className="h-6 w-6 shrink-0 rounded-full bg-[var(--surface-2)] object-cover" loading="lazy" decoding="async" />
             ) : (
               <Sparkles size={14} className="ml-1.5 text-[var(--info)]" />
             )}

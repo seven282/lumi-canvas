@@ -39,7 +39,7 @@ export function MoreCardMenu(input: {
                 <div
                   role="menu"
                   aria-label="卡片更多操作"
-                  className={`dark-menu menu-panel absolute right-0 z-30 overflow-y-auto whitespace-normal ${
+                  className={`dark-menu menu-panel absolute right-0 z-rail overflow-y-auto whitespace-normal ${
                     menuUp
                       ? "menu-up-in bottom-full mb-1.5"
                       : "menu-in top-full mt-1.5"

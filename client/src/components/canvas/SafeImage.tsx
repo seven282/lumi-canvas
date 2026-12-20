@@ -43,7 +43,7 @@ export function SafeImage(props: {
         {!props.compact && (
           <>
             <span className="text-xs">图片没加载出来</span>
-            <Button variant="surface" size="sm" className="gap-1"
+            <Button variant="surface" size="sm" className="min-h-0 gap-1"
               aria-label="重新加载这张图片"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => {
@@ -51,7 +51,6 @@ export function SafeImage(props: {
                 setFailed(false);
                 setAttempt((a) => a + 1);
               }}
-              style={{ minHeight: 0 }}
             >
               <RefreshCw size={12} /> 重新加载
             </Button>
@@ -74,9 +73,9 @@ export function SafeImage(props: {
       fetchPriority={props.priority ? "high" : "low"}
       decoding="async"
       draggable={false}
-      className={props.className}
+      className={`${props.className ?? ""} trans-opacity dur-standard`}
       style={showPlaceholder || (props.placeholderSrc && props.placeholderSrc !== props.src)
-        ? { opacity: loaded ? 1 : 0, transition: "opacity 240ms ease" }
+        ? { opacity: loaded ? 1 : 0 }
         : undefined}
       onLoad={() => { markDecoded(props.src); setLoaded(true); }}
       onError={() => {
@@ -102,8 +101,7 @@ export function SafeImage(props: {
           loading="eager"
           decoding="async"
           draggable={false}
-          className={props.className}
-          style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", filter: "blur(10px)", transform: "scale(1.04)" }}
+          className={`${props.className ?? ""} img-blur-placeholder`}
         />
       )}
       {img}

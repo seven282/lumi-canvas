@@ -44,9 +44,9 @@ export function ZoomBar(props: {
   return (
     <>
         {/* Zoom controls: bottom-left capsule (Jimeng) */}
-        {/* z-40: the bookmark menu hangs off this capsule and must
-            paint above the minimap (z-30) sitting just over it. */}
-        <div className="chrome-zoom glass-panel absolute bottom-safe-offset-3 left-3 z-40 flex items-center gap-0 rounded-full p-0.5 sm:bottom-4 sm:left-4">
+        {/* z-panel: the bookmark menu hangs off this capsule and must
+            paint above the minimap (z-rail) sitting just over it. */}
+        <div className="chrome-zoom glass-panel absolute bottom-safe-offset-3 left-3 z-panel flex items-center gap-0 rounded-full p-0.5 sm:bottom-4 sm:left-4">
           <IconButton
             aria-label="撤销"
             title="撤销（Ctrl+Z）"
@@ -76,7 +76,7 @@ export function ZoomBar(props: {
               aria-haspopup="menu"
               aria-expanded={showZoomMenu}
               title="缩放菜单"
-              active={showZoomMenu} inactive="transparent" size="xs" className="min-w-[40px] tabular-nums"
+              active={showZoomMenu} inactive="transparent" size="xs" className="min-w-10 tabular-nums"
               onClick={() => { closeMenus("zoom"); setShowZoomMenu((v) => !v); }}
             >
               {Math.round(viewport.k * 100)}%
@@ -86,8 +86,7 @@ export function ZoomBar(props: {
                 data-popup
                 role="menu"
                 aria-label="缩放菜单"
-                className="glass-panel menu-panel menu-in absolute bottom-full left-0 z-50 mb-2"
-                style={{ width: 168, transformOrigin: "0 100%" }}
+                className="glass-panel menu-panel menu-in absolute bottom-full left-0 z-menu mb-2 w-42 origin-bottom-left"
               >
                 <MenuItem
                   role="menuitem"
@@ -104,7 +103,7 @@ export function ZoomBar(props: {
                     aria-label={`缩放到 ${target * 100}%`}
                     onClick={() => { setShowZoomMenu(false); zoomStep(target / viewport.k); }}
                   >
-                    <span className="flex w-[14px] shrink-0 justify-center">
+                    <span className="flex w-3.5 shrink-0 justify-center">
                       {Math.round(viewport.k * 100) === target * 100 && (
                         <Check size={14} className="text-[var(--accent)]" />
                       )}

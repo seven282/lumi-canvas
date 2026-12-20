@@ -101,7 +101,7 @@ export function GanttBoard(props: {
                           onClick={() => props.onLocate(node)}
                         >
                           <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
-                          <span className="max-w-[180px] truncate text-label font-medium">{titleOf(node)}</span>
+                          <span className="max-w-45 truncate text-label font-medium">{titleOf(node)}</span>
                         </RowButton>
                         <span className="text-caption tabular-nums text-[var(--dim)]">
                           {ganttRangeLabel(row)}
@@ -136,7 +136,7 @@ export function GanttBoard(props: {
                         aria-label={`${titleOf(node)} ${ganttRangeLabel(row)}，进度 ${Math.round(row.progress * 100)}%`}
                       >
                         {model.todayPct != null && (
-                          <span aria-hidden="true" className="absolute top-[-2px] h-5 w-px bg-[var(--danger)] opacity-70" style={{ left: `${model.todayPct}%` }} />
+                          <span aria-hidden="true" className="absolute -top-0.5 h-5 w-px bg-[var(--danger)] opacity-70" style={{ left: `${model.todayPct}%` }} />
                         )}
                         <span
                           aria-hidden="true"
@@ -203,7 +203,7 @@ export function GanttBoard(props: {
                             {candidates.length > 0 && (
                               <Select
                                 aria-label={`给 ${titleOf(node)} 添加前置依赖卡`}
-                                className="max-w-[150px] rounded-full bg-[var(--surface-2)] px-2 py-1 text-caption outline-none"
+                                className="max-w-37.5 rounded-full border border-transparent bg-[var(--surface-2)] px-2 py-1 text-caption outline-none focus:border-[var(--accent)]"
                                 value=""
                                 onChange={(e) => {
                                   const depId = Number(e.target.value);

@@ -27,7 +27,7 @@ export function TextCardMenu(input: {
                       ? "文字颜色"
                       : "文字背景色"
                 }
-                className={`dark-menu menu-panel absolute left-0 z-30 whitespace-normal ${
+                className={`dark-menu menu-panel absolute left-0 z-rail whitespace-normal ${
                   barFlipped
                     ? "menu-up-in bottom-full mb-1.5"
                     : "menu-in top-full mt-1.5"

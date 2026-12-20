@@ -79,7 +79,7 @@ export function ContextMenu(props: {
           <>
             <div
               aria-hidden="true"
-              className="absolute inset-0 z-40"
+              className="absolute inset-0 z-panel"
               onPointerDown={() => setContextMenu(null)}
               onContextMenu={(e) => {
                 e.preventDefault();
@@ -89,7 +89,7 @@ export function ContextMenu(props: {
             <div
               role="menu"
               aria-label="画布菜单"
-              className="glass-panel menu-panel scroll-fade-y menu-in absolute z-50 max-h-[calc(100vh-32px)] overflow-y-auto"
+              className="glass-panel menu-panel scroll-fade-y menu-in absolute z-menu max-h-context overflow-y-auto"
               style={{
                 left: clamp(
                   contextMenu.x -

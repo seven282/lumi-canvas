@@ -5,6 +5,7 @@ import { clamp } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { edgeDisplayLabel } from "../../lib/node-utils";
 import { type Kind } from "../../lib/types";
+import { CANVAS_Z } from "../../lib/tokens";
 import { MenuItem, IconButton, ToggleChip } from "../ui";
 import { Plus } from "lucide-react";
 import type { CanvasWorldProps } from "./CanvasWorld";
@@ -142,7 +143,7 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
         }}
         inactive="surface" size="xs" className="absolute px-2 py-0.5 border shadow-sm whitespace-nowrap text-caption"
         style={{
-          zIndex: 150000,
+          zIndex: CANVAS_Z.edge,
           left: g.midX,
           top: g.midY,
           transform: `translate(-50%, -50%) scale(${clamp(1 / viewport.k, 0.6, 1.6)})`,
@@ -176,7 +177,7 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
           key={`insert-${edge.id}`}
           className="absolute"
           style={{
-            zIndex: 300000,
+            zIndex: CANVAS_Z.selection,
             left: g.midX,
             top: g.midY + (label ? 20 / viewport.k : 0),
             transform: `translate(-50%, -50%) scale(${counter})`,
@@ -200,8 +201,7 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
             <div
               role="menu"
               aria-label="插入卡片类型"
-              className="dark-menu menu-in absolute left-1/2 top-full z-40 mt-1.5 w-40 rounded-card p-1.5"
-              style={{ transformOrigin: "50% 0", marginLeft: -80 }}
+              className="dark-menu menu-in absolute left-1/2 top-full z-panel -ml-20 mt-1.5 w-40 origin-top rounded-card p-1.5"
             >
               {(
                 [

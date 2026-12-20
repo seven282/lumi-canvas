@@ -32,7 +32,7 @@ export function PresentationBar(props: {
     <div
       role="toolbar"
       aria-label="演示模式"
-      className="glass-panel banner-in absolute inset-x-3 bottom-safe-offset-4 z-40 mx-auto flex max-w-[560px] items-center gap-2 rounded-full px-2 py-1.5 sm:bottom-6"
+      className="glass-panel banner-in absolute inset-x-3 bottom-safe-offset-4 z-panel mx-auto flex max-w-140 items-center gap-2 rounded-full px-2 py-1.5 sm:bottom-6"
     >
       <IconButton
         aria-label="上一张"
@@ -46,11 +46,11 @@ export function PresentationBar(props: {
           {props.title || "未命名"}
         </p>
         <div
-          className="mx-auto mt-1 h-1 max-w-[220px] overflow-hidden rounded-full bg-[var(--surface-2)]"
+          className="mx-auto mt-1 h-1 max-w-55 overflow-hidden rounded-full bg-[var(--surface-2)]"
           aria-hidden="true"
         >
           <div
-            className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300"
+            className="h-full rounded-full bg-[var(--accent)] trans-width dur-panel"
             style={{
               width: `${presentationProgress(props.index, props.total) * 100}%`,
             }}

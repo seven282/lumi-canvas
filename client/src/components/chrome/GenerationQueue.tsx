@@ -37,7 +37,7 @@ export function GenerationQueue(props: {
           <div
             role="status"
             aria-label="生成队列"
-            className="glass-panel banner-in absolute left-2 right-2 top-[72px] z-40 mx-auto w-[min(420px,calc(100%-16px))] r-lg px-4 py-3"
+            className="glass-panel banner-in absolute left-2 right-2 top-18 z-panel mx-auto w-105 max-w-gutter r-lg px-4 py-3"
           >
             <div className="flex items-center gap-2.5">
               {batchGen.finished ? (
@@ -100,7 +100,7 @@ export function GenerationQueue(props: {
             </div>
             <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
               <div
-                className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+                className="h-full rounded-full bg-[var(--accent)] trans-all dur-panel"
                 style={{ width: `${batchGen.total > 0 ? Math.round((batchGen.done / batchGen.total) * 100) : 0}%` }}
               />
             </div>

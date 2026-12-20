@@ -29,14 +29,14 @@ export function AudioCardBody(props: {
               {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-[var(--accent)]"><Lock size={11} /> 卡片锁定</span>}
               {favorite && <FavoriteStar size={13} label="已收藏" className="ml-auto shrink-0" />}
             </div>
-            <div aria-hidden="true" className="mt-2.5 flex min-h-12 flex-1 items-center gap-[2px] overflow-hidden rounded-xl bg-[var(--surface-2)] px-2.5" style={layerVis("waveform")}>
+            <div aria-hidden="true" className="mt-2.5 flex min-h-12 flex-1 items-center gap-0.5 overflow-hidden rounded-xl bg-[var(--surface-2)] px-2.5" style={layerVis("waveform")}>
               {waveformPeaks(node).map((peak, i, arr) => {
                 const progress = (audioDur || audioDurationOf(node)) > 0 ? audioTime / (audioDur || audioDurationOf(node)) : 0;
                 const played = i / arr.length <= progress;
                 return (
                   <span
                     key={i}
-                    className="min-w-0 max-w-[4px] flex-1 rounded-full"
+                    className="min-w-0 max-w-1 flex-1 rounded-full"
                     style={{
                       height: `${Math.max(12, peak)}%`,
                       background: played && node.imageUrl ? "var(--accent)" : node.imageUrl ? "var(--edge)" : "var(--border)",

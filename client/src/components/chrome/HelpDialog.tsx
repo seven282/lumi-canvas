@@ -89,8 +89,7 @@ export function HelpDialog(props: {
               <div className="relative mt-4">
                 <Search
                   size={15}
-                  className="pointer-events-none absolute left-3 top-1/2 text-[var(--dim)]"
-                  style={{ transform: "translateY(-50%)" }}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--dim)]"
                 />
                 <Input
                   aria-label="搜索帮助"

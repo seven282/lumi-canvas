@@ -32,7 +32,7 @@ export function CardTopBar(input: CardTopBarProps) {
           「更多」。 */}
       {showBar && (
         <div
-          className={`absolute left-1/2 z-20 ${
+          className={`absolute left-1/2 z-sticky ${
             barFlipped ? "top-full" : "bottom-full"
           }`}
           style={{
@@ -91,7 +91,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   </DarkBarButton>
                   <span
                     aria-label={`当前字号 ${Math.round(textStyle.fontSize)}`}
-                    className="min-w-[30px] text-center text-label font-medium tabular-nums"
+                    className="min-w-7.5 text-center text-label font-medium tabular-nums"
                   >
                     {Math.round(textStyle.fontSize)}
                   </span>
@@ -165,7 +165,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   >
                     <span
                       aria-hidden="true"
-                      className="h-[18px] w-[18px] rounded-full border border-[var(--solid-border)]"
+                      className="h-4.5 w-4.5 rounded-full border border-[var(--solid-border)]"
                       style={{
                         background: textStyle.color || "var(--text)",
                       }}
@@ -183,7 +183,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-[18px] w-[18px] items-center justify-center rounded-xs border border-[var(--solid-border)] text-caption font-bold"
+                      className="flex h-4.5 w-4.5 items-center justify-center rounded-xs border border-[var(--solid-border)] text-caption font-bold"
                       style={{
                         background: textStyle.bg || "transparent",
                         color: textStyle.bg ? "var(--on-solid)" : "var(--on-solid-dim)",
@@ -230,7 +230,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => setShapeMenu((m) => (m === "fill" ? null : "fill"))}
                   >
-                    <span aria-hidden="true" className="h-[18px] w-[18px] rounded-xs border border-[var(--solid-border)]" style={{ background: shapeStyle.fill || "transparent" }} />
+                    <span aria-hidden="true" className="h-4.5 w-4.5 rounded-xs border border-[var(--solid-border)]" style={{ background: shapeStyle.fill || "transparent" }} />
                   </DarkBarButton>
                   <DarkBarButton
                     type="button"
@@ -240,7 +240,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => setShapeMenu((m) => (m === "stroke" ? null : "stroke"))}
                   >
-                    <span aria-hidden="true" className="flex h-[18px] w-[18px] items-center justify-center rounded-full border-2" style={{ borderColor: shapeStyle.stroke || "rgba(255,255,255,0.5)" }} />
+                    <span aria-hidden="true" className="flex h-4.5 w-4.5 items-center justify-center rounded-full border-2" style={{ borderColor: shapeStyle.stroke || "rgba(255,255,255,0.5)" }} />
                   </DarkBarButton>
                   <DarkBarDivider />
                   <DarkBarButton
@@ -252,7 +252,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   >
                     <RotateCcw size={15} />
                   </DarkBarButton>
-                  <span aria-label={`当前旋转 ${Math.round(shapeStyle.rotation)} 度`} className="min-w-[34px] text-center text-xs font-medium tabular-nums">
+                  <span aria-label={`当前旋转 ${Math.round(shapeStyle.rotation)} 度`} className="min-w-8.5 text-center text-xs font-medium tabular-nums">
                     {Math.round(shapeStyle.rotation)}°
                   </span>
                   <DarkBarButton

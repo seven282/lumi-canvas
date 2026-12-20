@@ -22,8 +22,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                 data-popup
                 role="menu"
                 aria-label="导出菜单"
-                className={`glass-panel menu-panel menu-panel-wide scroll-fade-y absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-96px)] overflow-y-auto ${exportPresence.leaving ? "menu-out leaving" : "menu-in"}`}
-                style={{ transformOrigin: "100% 0" }}
+                className={`glass-panel menu-panel menu-panel-wide scroll-fade-y absolute right-0 top-full z-menu mt-2 max-h-menu origin-top-right overflow-y-auto ${exportPresence.leaving ? "menu-out leaving" : "menu-in"}`}
               >
                 {/* Slim export menu (Figma/Jimeng spec): one scope
                     line, common exports only — icon + name + ext,

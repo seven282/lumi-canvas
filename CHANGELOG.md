@@ -4,6 +4,46 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.30] - 2026-12-20
+
+### UI 系统补齐（间距/层级/动效/内联/8 状态，技能审查）
+- 深读实数（153 组件文件）：任意 px 类 100、内联样式 224、
+  裸层级 54、圆角任意值 6、阴影任意值 5、裸时长 6 +
+  样式层字面时长 17、focus-visible 全局已有但静态内联与
+  裸值散落。按 anti-slop + apple-design 技能审查执行：
+- 间距清零任意 px：82 处改走 4pt 阶梯（面板宽 w-85、
+  顶栏下偏移 top-18…），calc 上限命名工具类
+  （max-w-gutter/max-h-menu/max-h-rail…），iOS 开关/勾选
+  几何（51×31/27/22/11）进组件规格类，左栏圆角按嵌套
+  公式归 rounded-card，圆角阶梯补 micro 4。比例任意值
+  （max-h-[68%]/h-[50vh]/aspect/em 卡内文字）是布局比例，
+  保留并在门禁注明。
+- 层级令牌：--z-raised/sticky/rail/banner/panel/menu/
+  dialog/toast/stage/tooltip 一处定义，标记用 z-panel/
+  z-menu… 命名工具类，裸 z-40/z-[60] 与样式层字面
+  z-index 清零；画布世界层叠收进 lib/tokens CANVAS_Z
+  （guide/edge/multiBar/overlay/selection），裸 zIndex 清零。
+- 动效令牌：时长阶梯 micro 120/standard 220/panel 320/
+  exit 180（原 micro 150 收紧），布局滑行与环境循环单独
+  命名（--dur-layout/loop/pulse/flow/highlight、--delay-*）；
+  样式层字面时长清零，组件层 duration-*/Tailwind
+  transition 默认曲线清零，改 trans/trans-colors/… +
+  dur-* 工具类，减动效一并关闭；JS 镜像 DUR_MS。
+- 内联样式静态清零：224→189（组件层 182），transformOrigin/
+  translateY/背景/minHeight/touchAction/字号/水印阴影/
+  棋盘格/模糊占位等 35 处进组件类；剩余为动态值（卡片
+  几何、用户/设计色、进度、交错延迟、预览渲染），门禁
+  棘轮封顶 182 只降不升。顺带清原始 rgba 背景 3 处。
+- 8 状态复核：全局 focus-visible 环、hover 仅 hover 设备、
+  按压 scale 0.97、禁用/aria-busy/aria-invalid、成功
+  toast、粗指针 44px 均在原语层齐全并写进护栏；日期/
+  甘特下拉补 focus 边框，图片预览左右钮居中与按压合成
+  不跳位（.center-y）。对比度实测：浅色 dim/accent 对
+  白 >4.5、深色 dim 对炭底 >4.5，护栏锁定令牌值。
+- 门禁：check-tokens 扩到任意 px/裸层级/裸时长/transition
+  默认曲线/任意阴影/静态内联/内联棘轮，样式层扩到字面
+  z-index/时长；护栏 tests/ui-system-1630.test.ts（6 项）。
+
 ## [1.6.29] - 2026-12-20
 
 ### UI 令牌统一（颜色/字号/间距圆角阴影/空与加载态）

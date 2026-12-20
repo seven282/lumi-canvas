@@ -5,6 +5,7 @@ import { clamp, hasCardImage, type OverlayLayer, type ShapeStyle } from "../../l
 import { FIELDS } from "../../lib/fields";
 import { isPinned, frameMembers, slotFilledCount, sortedShots } from "../../lib/node-utils";
 import { type TextStyle } from "../../lib/text-style";
+import { CANVAS_Z } from "../../lib/tokens";
 import { type LockedGuide } from "../../lib/canvas-groups";
 import { type CanvasEdge, type CanvasNode, type SnapGuides, type Viewport } from "../../lib/types";
 import { NodeCard } from "../canvas/NodeCard";
@@ -144,8 +145,8 @@ export function CanvasWorld(props: CanvasWorldProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute"
                 style={guide.axis === "x"
-                  ? { zIndex: 5, left: guide.pos, top: -100000, width: 0, height: 200000, borderLeft: `${1.2 / viewport.k}px dashed rgba(13,148,136,0.75)` }
-                  : { zIndex: 5, top: guide.pos, left: -100000, height: 0, width: 200000, borderTop: `${1.2 / viewport.k}px dashed rgba(13,148,136,0.75)` }}
+                  ? { zIndex: CANVAS_Z.guide, left: guide.pos, top: -100000, width: 0, height: 200000, borderLeft: `${1.2 / viewport.k}px dashed rgba(13,148,136,0.75)` }
+                  : { zIndex: CANVAS_Z.guide, top: guide.pos, left: -100000, height: 0, width: 200000, borderTop: `${1.2 / viewport.k}px dashed rgba(13,148,136,0.75)` }}
               />
             ))}
 
@@ -155,7 +156,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute"
                 style={{
-                  zIndex: 290000,
+                  zIndex: CANVAS_Z.overlay,
                   left: snapGuides.x,
                   top: -100000,
                   width: 1.5 / viewport.k,
@@ -170,7 +171,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute"
                 style={{
-                  zIndex: 290000,
+                  zIndex: CANVAS_Z.overlay,
                   top: snapGuides.y,
                   left: -100000,
                   height: 1.5 / viewport.k,
@@ -185,7 +186,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute whitespace-nowrap rounded-full font-semibold text-[var(--on-solid)]"
                 style={{
-                  zIndex: 290001,
+                  zIndex: CANVAS_Z.overlayTop,
                   left: snapGuides.x,
                   top: snapGuides.atY,
                   transform: `translate(-50%, -160%) scale(${clamp(1 / viewport.k, 0.5, 2)})`,
@@ -203,7 +204,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute whitespace-nowrap rounded-full font-semibold text-[var(--on-solid)]"
                 style={{
-                  zIndex: 290001,
+                  zIndex: CANVAS_Z.overlayTop,
                   left: snapGuides.atX,
                   top: snapGuides.y,
                   transform: `translate(12%, -50%) scale(${clamp(1 / viewport.k, 0.5, 2)})`,
@@ -218,7 +219,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
             )}
             {/* Live gap measurements to nearest neighbours */}
             {snapGuides.measures.map((m, i) => (
-              <div key={i} aria-hidden="true" className="pointer-events-none absolute" style={{ zIndex: 290000, left: 0, top: 0 }}>
+              <div key={i} aria-hidden="true" className="pointer-events-none absolute" style={{ zIndex: CANVAS_Z.overlay, left: 0, top: 0 }}>
                 <div
                   className="absolute"
                   style={m.vertical
@@ -246,9 +247,9 @@ export function CanvasWorld(props: CanvasWorldProps) {
             {marquee && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-[4px]"
+                className="pointer-events-none absolute rounded-micro"
                 style={{
-                  zIndex: 290000,
+                  zIndex: CANVAS_Z.overlay,
                   left: Math.min(marquee.x1, marquee.x2),
                   top: Math.min(marquee.y1, marquee.y2),
                   width: Math.abs(marquee.x2 - marquee.x1),
@@ -272,7 +273,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
                 }}
                 className="glass-panel absolute flex items-center gap-1 rounded-full p-1"
                 style={{
-                  zIndex: 250000,
+                  zIndex: CANVAS_Z.multiBar,
                   left: selectedEdgeGeom.midX,
                   top: selectedEdgeGeom.midY,
                   transform: `translate(-50%, -140%) scale(${clamp(1 / viewport.k, 0.6, 1.6)})`,

@@ -166,8 +166,7 @@ export function CardOverlays(input: {
                 {active && ov.type === "shape" && !ov.locked && (
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-1.5 -right-1.5 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-[var(--on-solid)] bg-[var(--selection)]"
-                    style={{ touchAction: "none" }}
+                    className="absolute -bottom-1.5 -right-1.5 h-4 w-4 cursor-nwse-resize touch-none rounded-full border-2 border-[var(--on-solid)] bg-[var(--selection)]"
                     onPointerDown={(e) => startDrag(e, "resize")}
                   />
                 )}
@@ -197,7 +196,7 @@ export function CardOverlays(input: {
             role="button"
             aria-label="拖动调整卡片大小"
             onPointerDown={props.onResizePointerDown}
-            className="absolute bottom-0 right-0 z-10 flex h-7 w-7 cursor-nwse-resize items-end justify-end p-1.5 text-[var(--dim)]"
+            className="absolute bottom-0 right-0 z-raised flex h-7 w-7 cursor-nwse-resize items-end justify-end p-1.5 text-[var(--dim)]"
           >
             <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
               <path d="M11 1 L1 11 M11 6 L6 11" stroke="currentColor" strokeWidth="1.6" fill="none" />

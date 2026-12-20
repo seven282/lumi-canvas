@@ -23,7 +23,7 @@ export function ShapeCardMenu(input: {
               <div
                 role="menu"
                 aria-label={shapeMenu === "type" ? "图形类型" : shapeMenu === "fill" ? "填充色" : "描边色"}
-                className={`dark-menu menu-panel absolute left-0 z-30 whitespace-normal ${barFlipped ? "menu-up-in bottom-full mb-1.5" : "menu-in top-full mt-1.5"}`}
+                className={`dark-menu menu-panel absolute left-0 z-rail whitespace-normal ${barFlipped ? "menu-up-in bottom-full mb-1.5" : "menu-in top-full mt-1.5"}`}
                 style={{ width: 232, transformOrigin: barFlipped ? "0 100%" : "0 0" }}
               >
                 {shapeMenu === "type" &&

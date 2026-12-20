@@ -50,7 +50,7 @@ export function LeftRail(props: {
         {!readOnly && (
         <nav
           aria-label="添加卡片"
-          className="glass-panel tool-rail no-scrollbar absolute top-[72px] z-30 flex max-h-[calc(100dvh-148px)] flex-col gap-0 overflow-y-auto rounded-[18px] p-1"
+          className="glass-panel tool-rail no-scrollbar absolute top-18 z-rail flex max-h-rail flex-col gap-0 overflow-y-auto rounded-card p-1"
         >
           <IconButton variant="rail"
             type="button"
@@ -116,7 +116,7 @@ export function LeftRail(props: {
               <span className="tool-tip" aria-hidden="true">图形</span>
             </IconButton>
             {showShapeMenu && (
-              <div data-popup role="menu" aria-label="图形菜单" className="glass-panel menu-panel menu-in absolute left-full top-0 z-50 ml-2.5" style={{ transformOrigin: "0 0" }}>
+              <div data-popup role="menu" aria-label="图形菜单" className="glass-panel menu-panel menu-in absolute left-full top-0 z-menu ml-2.5 origin-top-left">
                 <MenuGroup>图形</MenuGroup>
                 {SHAPE_TYPES.map((t) => (
                   <MenuItem
@@ -220,8 +220,7 @@ export function LeftRail(props: {
                       data-popup
                       role="menu"
                       aria-label="更多工具菜单"
-                      className={`glass-panel menu-panel scroll-fade-y absolute left-16 top-16 z-50 max-h-[86dvh] overflow-y-auto ${moreToolsPresence.leaving ? "menu-out leaving" : "menu-in"}`}
-                      style={{ transformOrigin: "0 0" }}
+                      className={`glass-panel menu-panel scroll-fade-y absolute left-16 top-16 z-menu max-h-[86dvh] origin-top-left overflow-y-auto ${moreToolsPresence.leaving ? "menu-out leaving" : "menu-in"}`}
                     >
                       <MenuGroup>添加</MenuGroup>
                       <MenuItem type="button" role="menuitem" aria-label="新建主体卡"  onClick={() => { setShowMoreTools(false); addNode("subject"); }}>

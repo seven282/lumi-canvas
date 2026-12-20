@@ -1,5 +1,4 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
+// Component engineering (v1.0.0): extracted from App.tsx — see docs/COMPONENTS.md.
 import { GENERATABLE_KINDS } from "../../lib/app-shared";
 import { clamp, hasCardImage, type AlignMode } from "../../lib/core";
 import { isLayerLocked } from "../../lib/node-utils";
@@ -8,6 +7,7 @@ import { selectionStats } from "../../lib/selection-stats";
 import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/types";
 import { groupIdOf } from "../../lib/canvas-groups";
 import { type CardStatusKey } from "../../lib/card-status";
+import { CANVAS_Z } from "../../lib/tokens";
 import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
 import { DarkBarButton, MenuGroup, MenuItem, ScrollRow } from "../ui";
 import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, Crosshair, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
@@ -86,7 +86,7 @@ export function MultiSelectBar(props: {
                 const flipped =
                   minY * k + viewport.y < 72 &&
                   maxY * k + viewport.y < canvasSize.h - 64;
-                const menuCls = `dark-menu menu-panel scroll-fade-y absolute right-0 z-30 whitespace-normal ${
+                const menuCls = `dark-menu menu-panel scroll-fade-y absolute right-0 z-rail whitespace-normal ${
                   flipped
                     ? "menu-up-in bottom-full mb-1.5"
                     : "menu-in top-full mt-1.5"
@@ -103,7 +103,7 @@ export function MultiSelectBar(props: {
                   <div
                     className="absolute"
                     style={{
-                      zIndex: 250000,
+                      zIndex: CANVAS_Z.multiBar,
                       left: cx,
                       top: flipped ? maxY : minY,
                       transform: `translateX(calc(-50% + ${shift / k}px)) translateY(${

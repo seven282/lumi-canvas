@@ -29,7 +29,7 @@ export function DuplicateCleanup(props: {
         {duplicateGroups != null && (
           <aside
             aria-label="重复图片检测结果"
-            className="glass-panel list-in absolute inset-x-3 top-[72px] z-40 flex max-h-[74%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-[72px] sm:w-[360px]"
+            className="glass-panel list-in absolute inset-x-3 top-18 z-panel flex max-h-[74%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-18 sm:w-90"
           >
             <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
               <CopyCheck size={17} className="text-[var(--cat-rose)]" />
@@ -93,7 +93,7 @@ export function DuplicateCleanup(props: {
                     })()}
                     <div className="mt-2 flex flex-wrap gap-2">
                       {group.map((n) => (
-                        <div key={n.id} className="w-[76px]">
+                        <div key={n.id} className="w-19">
                           <TileButton
                             aria-label={`定位到${n.title || "未命名"}`}
                             onClick={() => focusNode(n)}
@@ -105,7 +105,7 @@ export function DuplicateCleanup(props: {
                                 alt=""
                                 loading="lazy"
                                 decoding="async"
-                                className={`h-[72px] w-[72px] rounded-xl object-cover ${keeperId === n.id ? "ring-2 ring-[var(--accent)]" : ""}`}
+                                className={`h-18 w-18 rounded-xl object-cover ${keeperId === n.id ? "ring-2 ring-[var(--accent)]" : ""}`}
                               />
                             )}
                             <span className="mt-1 block truncate text-caption text-[var(--dim)]">

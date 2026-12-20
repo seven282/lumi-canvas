@@ -96,7 +96,7 @@ export function CalendarBoard(props: {
             onClick={() => setMonth((m) => shiftMonth(m, -1))}>
             <ChevronLeft size={16} />
           </IconButton>
-          <span className="min-w-[92px] text-center text-sm font-semibold" aria-live="polite">
+          <span className="min-w-23 text-center text-sm font-semibold" aria-live="polite">
             {monthLabel(month)}
           </span>
           <IconButton  aria-label="下个月"
@@ -119,7 +119,7 @@ export function CalendarBoard(props: {
               aria-label={`${day.key}${day.isToday ? "，今天" : ""}，${day.cards.length} 张卡${day.overdueCount ? `，${day.overdueCount} 张逾期` : ""}`}
               aria-pressed={selectedDay === day.key}
               onClick={() => setSelectedDay(day.key)}
-              variant={selectedDay === day.key ? "accent" : day.isToday ? "accentSoft" : "surface"} className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-label ${day.inMonth ? "" : "opacity-40"}`}
+              variant={selectedDay === day.key ? "accent" : day.isToday ? "accentSoft" : "surface"} className={`flex min-h-11.5 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-label ${day.inMonth ? "" : "opacity-40"}`}
             >
               <span className="tabular-nums">{day.day}</span>
               {day.cards.length > 0 && (

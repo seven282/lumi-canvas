@@ -20,7 +20,7 @@ export function CardPorts(props: {
     <>
       <span
         aria-hidden="true"
-        className={`port ${props.connectTarget ? "port-target port-visible" : ""} ${props.selected ? "port-visible" : ""} absolute top-1/2 z-10 h-3 w-3 rounded-full border-2 bg-[var(--surface)]`}
+        className={`port ${props.connectTarget ? "port-target port-visible" : ""} ${props.selected ? "port-visible" : ""} absolute top-1/2 z-raised h-3 w-3 rounded-full border-2 bg-[var(--surface)]`}
         style={{
           left: 0,
           borderColor: props.connectTarget ? "var(--accent)" : colorOf(node),
@@ -33,7 +33,7 @@ export function CardPorts(props: {
           title="拉出连线"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={props.onConnect}
-          className={`port no-press port-visible ${props.connectSource ? "port-source" : ""} absolute top-1/2 z-10 h-3.5 w-3.5 rounded-full border-2 bg-[var(--surface)]`}
+          className={`port no-press port-visible ${props.connectSource ? "port-source" : ""} absolute top-1/2 z-raised h-3.5 w-3.5 rounded-full border-2 bg-[var(--surface)]`}
           style={{
             right: 0,
             borderColor: props.connectSource ? "var(--accent)" : colorOf(node),
@@ -44,7 +44,7 @@ export function CardPorts(props: {
       ) : (
         <span
           aria-hidden="true"
-          className="port absolute top-1/2 z-10 h-3.5 w-3.5 rounded-full border-2 bg-[var(--surface)]"
+          className="port absolute top-1/2 z-raised h-3.5 w-3.5 rounded-full border-2 bg-[var(--surface)]"
           style={{
             right: 0,
             borderColor: colorOf(node),
