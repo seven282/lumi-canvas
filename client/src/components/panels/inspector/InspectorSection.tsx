@@ -2,6 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { ChevronDown } from "lucide-react";
 import { type ReactNode } from "react";
+import { RowButton } from "../../ui";
 
 export function InspectorSection(props: {
   title: string;
@@ -17,12 +18,11 @@ export function InspectorSection(props: {
       aria-label={props.title}
       className="mt-1 scroll-mt-3 border-t border-[var(--border)]"
     >
-      <button
-        type="button"
+      <RowButton
         aria-expanded={props.open}
         aria-label={`${props.open ? "收起" : "展开"}${props.title}`}
         onClick={props.onToggle}
-        className="flex w-full items-center gap-2 py-2.5 text-left"
+        variant="bare" className="w-full py-2.5"
       >
         <span className="shrink-0 text-[13px] font-semibold">{props.title}</span>
         {props.hint && (
@@ -34,7 +34,7 @@ export function InspectorSection(props: {
           size={15}
           className="chevron-rotate shrink-0 text-[var(--dim)]"
         />
-      </button>
+      </RowButton>
       {props.open && <div className="pb-3">{props.children}</div>}
     </section>
   );

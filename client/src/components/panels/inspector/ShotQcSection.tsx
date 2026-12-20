@@ -8,7 +8,7 @@ import { type InspectorProps } from "../Inspector";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
-import { Button } from "../../ui";
+import { Button, ToggleChip } from "../../ui";
 
 export function ShotQcSection(input: {
   data: Record<string, string>;
@@ -108,16 +108,15 @@ export function ShotQcSection(input: {
               <p className="mt-3 text-xs font-medium text-[var(--dim)]">看完生成片段下结论（重点看尾 2 秒和接缝）</p>
               <div className="mt-1.5 flex gap-1.5" role="group" aria-label="质检结论">
                 {["通过", "需修复", "废弃"].map((v) => (
-                  <button
+                  <ToggleChip
                     key={v}
-                    type="button"
                     aria-label={`质检结论：${v}`}
                     aria-pressed={verdict === v}
                     onClick={() => setData((d) => ({ ...d, qcVerdict: verdict === v ? "未检" : v }))}
-                    className={`flex-1 rounded-full px-3 py-2 text-[13px] font-medium ${verdict === v ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+                    active={verdict === v} size="md" className="flex-1 py-2 text-[13px]"
                   >
                     {v}
-                  </button>
+                  </ToggleChip>
                 ))}
               </div>
               {verdict === "需修复" && (

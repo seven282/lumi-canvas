@@ -6,7 +6,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { ColorInput, Slider } from "../../ui";
+import { ColorInput, Slider, IconButton, SwatchButton, ToggleChip } from "../../ui";
 export function TextStyleSection(props: {
   data: Record<string, string>;
   node: CanvasNode;
@@ -30,14 +30,13 @@ export function TextStyleSection(props: {
               field: "color" | "bg",
               label: string,
             ) => (
-              <button
+              <SwatchButton
                 key={`${field}-${hex || "none"}`}
-                type="button"
                 aria-label={label}
                 aria-pressed={style[field] === hex}
                 title={label}
                 onClick={() => apply({ [field]: hex, preset: "" })}
-                className="color-swatch box-border h-7 w-7 min-h-0 shrink-0 rounded-full border-2 p-0"
+                size={28}
                 style={{
                   background: hex
                     ? hex
@@ -59,22 +58,17 @@ export function TextStyleSection(props: {
               >
                 <div className="flex flex-wrap gap-1.5">
                   {TEXT_PRESETS.map((preset) => (
-                    <button
+                    <ToggleChip
                       key={preset.key}
-                      type="button"
                       aria-label={`套用${preset.label}预设`}
                       aria-pressed={style.preset === preset.key}
                       onClick={() =>
                         apply({ ...preset.style, preset: preset.key })
                       }
-                      className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium ${
-                        style.preset === preset.key
-                          ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                          : "bg-[var(--surface-2)]"
-                      }`}
+                      active={style.preset === preset.key} size="sm" className="px-3.5 py-1.5 text-[13px]"
                     >
                       {preset.label}
-                    </button>
+                    </ToggleChip>
                   ))}
                 </div>
                 <div className="mt-3 flex items-center gap-2">
@@ -89,19 +83,14 @@ export function TextStyleSection(props: {
                   </span>
                 </div>
                 <div className="mt-2.5 flex items-center gap-1.5">
-                  <button
-                    type="button"
+                  <IconButton
                     aria-label={style.bold ? "取消加粗" : "加粗"}
                     aria-pressed={style.bold}
                     onClick={() => apply({ bold: !style.bold, preset: "" })}
-                    className={`flex h-9 w-9 items-center justify-center rounded-full ${
-                      style.bold
-                        ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                        : "bg-[var(--surface-2)]"
-                    }`}
+                    variant="toggle" active={style.bold} className="justify-center"
                   >
                     <Bold size={16} />
-                  </button>
+                  </IconButton>
                   {(
                     [
                       ["left", AlignLeft, "左对齐"],
@@ -109,36 +98,26 @@ export function TextStyleSection(props: {
                       ["right", AlignRight, "右对齐"],
                     ] as const
                   ).map(([align, Icon, label]) => (
-                    <button
+                    <IconButton
                       key={align}
-                      type="button"
                       aria-label={label}
                       aria-pressed={style.align === align}
                       onClick={() => apply({ align, preset: "" })}
-                      className={`flex h-9 w-9 items-center justify-center rounded-full ${
-                        style.align === align
-                          ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                          : "bg-[var(--surface-2)]"
-                      }`}
+                      variant="toggle" active={style.align === align} className="justify-center"
                     >
                       <Icon size={16} />
-                    </button>
+                    </IconButton>
                   ))}
-                  <button
-                    type="button"
+                  <ToggleChip
                     aria-label={style.stroke ? "关闭描边" : "开启描边"}
                     aria-pressed={style.stroke}
                     onClick={() =>
                       apply({ stroke: !style.stroke, preset: "" })
                     }
-                    className={`rounded-full px-3.5 py-2 text-[13px] font-medium ${
-                      style.stroke
-                        ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                        : "bg-[var(--surface-2)]"
-                    }`}
+                    active={style.stroke} size="md" className="px-3.5 py-2 text-[13px]"
                   >
                     描边
-                  </button>
+                  </ToggleChip>
                 </div>
                 <div className="mt-3 flex items-center gap-1.5">
                   <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">

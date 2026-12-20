@@ -5,7 +5,7 @@
 import { ArrowRight, Route } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
 import { flowColumns, uiFlowReport, type FlowBoard } from "../../lib/ui-flow";
-import { ScrollRow } from "../ui";
+import { ScrollRow, RowButton } from "../ui";
 
 export function UiFlowCheck(props: {
   design: UiDesign;
@@ -74,15 +74,14 @@ export function UiFlowCheck(props: {
               link.broken ? "跳到已删除的画板" : link.selfLoop ? "跳回自己" : "是隐藏元素，预览里点不到"
             }`;
             return fixable ? (
-              <button
+              <RowButton
                 key={`${link.fromNodeId}-${link.elementId}`}
-                type="button"
                 aria-label={`定位要修的元素：${label}`}
                 onClick={() => props.onSelectElement(link.elementId)}
-                className="block w-full rounded-xl bg-[var(--surface)] px-2.5 py-1.5 text-left text-xs font-medium text-[var(--danger)]"
+                variant="surface" size="sm" className="w-full rounded-xl px-2.5 py-1.5 text-xs text-[var(--danger)]"
               >
                 {label}，点这里选中它改
-              </button>
+              </RowButton>
             ) : (
               <p key={`${link.fromNodeId}-${link.elementId}`} className="rounded-xl bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--danger)]">
                 {label}

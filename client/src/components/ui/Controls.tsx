@@ -3,6 +3,7 @@
 // (The horizontal chip row lives in ./ScrollRow since v1.6.21.)
 import { useState, type ReactNode } from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { Pressable, ToggleChip } from "./Button";
 
 /** Segmented control row （速度 / 循环 / 背景 …): label + pill options. */
 export function Segmented<T extends string | number>(props: {
@@ -17,21 +18,17 @@ export function Segmented<T extends string | number>(props: {
       <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">{props.label}</span>
       <div className="flex min-w-0 flex-1 gap-1" role="group" aria-label={props.label}>
         {props.options.map((o) => (
-          <button
+          <ToggleChip
             key={String(o.value)}
-            type="button"
+            active={props.value === o.value}
             aria-label={`${props.label}：${o.label}`}
             aria-pressed={props.value === o.value}
             disabled={props.disabled}
             onClick={() => props.onChange(o.value)}
-            className={`min-w-0 flex-1 truncate min-h-9 rounded-full px-2 py-2 text-[13px] font-medium ${
-              props.value === o.value
-                ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                : "bg-[var(--surface-2)] text-[var(--dim)]"
-            }`}
+            className="min-h-9 min-w-0 flex-1 truncate"
           >
             {o.label}
-          </button>
+          </ToggleChip>
         ))}
       </div>
     </div>
@@ -49,8 +46,7 @@ export function AdvancedFold(props: {
   const label = props.label ?? "高级设置";
   return (
     <div className="mt-2.5 border-t border-[var(--border)] pt-1">
-      <button
-        type="button"
+      <Pressable
         aria-expanded={open}
         aria-label={`${open ? "收起" : "展开"}${label}`}
         onClick={() => setOpen((o) => !o)}
@@ -64,7 +60,7 @@ export function AdvancedFold(props: {
           </span>
         )}
         <ChevronDown size={15} className="chevron-rotate shrink-0" />
-      </button>
+      </Pressable>
       {open && <div className="pb-1 pt-1">{props.children}</div>}
     </div>
   );

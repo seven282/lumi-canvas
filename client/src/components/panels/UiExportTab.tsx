@@ -10,6 +10,7 @@ exportTokensScss,
 exportTokensTailwind,
 } from "../../lib/ui-tokens-export";
 import { UiPreflight } from "./UiPreflight";
+import { RowButton } from "../ui";
 
 export function UiExportTab(props: {
   design: UiDesign;
@@ -30,11 +31,10 @@ export function UiExportTab(props: {
     <div className="flex flex-col gap-2 pt-1">
       <UiPreflight design={design} />
       {items.map(([label, hint, run]) => (
-        <button
+        <RowButton
           key={label}
-          type="button"
           aria-label={label}
-          className="flex items-center gap-2.5 r-md bg-[var(--surface-2)] px-3.5 py-3 text-left hover:bg-[var(--accent-soft)]"
+          variant="accentSoft" size="lg" className="px-3.5 py-3 hover:bg-[var(--accent-soft)] r-md"
           onClick={run}
         >
           <Download size={17} className="shrink-0 text-[var(--accent)]" />
@@ -42,7 +42,7 @@ export function UiExportTab(props: {
             <span className="block text-sm font-semibold">{label}</span>
             <span className="block text-xs text-[var(--dim)]">{hint}</span>
           </span>
-        </button>
+        </RowButton>
       ))}
       <p className="pt-1 text-[13px] leading-relaxed text-[var(--dim)]">
         {designSummary(design)}。交互状态（hover/加载/空态）建议多建几张画板分别表达。

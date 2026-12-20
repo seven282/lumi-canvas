@@ -8,7 +8,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { Button, Select } from "../../ui";
+import { Button, Select, TileButton, ToggleChip } from "../../ui";
 export function LockSection(input: {
   data: Record<string, string>;
   flushSave: () => Promise<boolean>;
@@ -36,17 +36,16 @@ export function LockSection(input: {
               <p className="flex-1 text-sm font-semibold">
                 {locked ? "已锁定参考图与一致性提示词" : "锁定参考图与一致性提示词"}
               </p>
-              <button
-                type="button"
+              <ToggleChip
                 aria-label={locked ? "解锁这张卡" : "锁定这张卡"}
                 aria-pressed={locked}
                 onClick={() =>
                   setData((d) => ({ ...d, locked: locked ? "" : "1" }))
                 }
-                className={`rounded-full px-3.5 py-2 text-[13px] font-medium ${locked ? "bg-[var(--surface-2)]" : "bg-[var(--accent)] text-[var(--on-accent)]"}`}
+                active={locked} size="md" className="px-3.5 py-2 text-[13px]"
               >
                 {locked ? "解锁" : "锁定"}
-              </button>
+              </ToggleChip>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">锁定只是防改参考图与提示词，不能锁脸；生成时参考图转文字描述。</p>
             {node.kind === "subject" && (
@@ -62,9 +61,8 @@ export function LockSection(input: {
                       const refIds = parseRefIds(data.refIds);
                       const active = refIds.includes(img.id);
                       return (
-                        <button
+                        <TileButton
                           key={img.id}
-                          type="button"
                           aria-label={`${active ? "摘下" : "挂上"}参考图「${img.title || "未命名"}」`}
                           aria-pressed={active}
                           title={img.title || "未命名"}
@@ -74,14 +72,14 @@ export function LockSection(input: {
                               refIds: toggleRefId(parseRefIds(d.refIds), img.id).join(","),
                             }))
                           }
-                          className={`relative overflow-hidden rounded-xl ${active ? "shadow-[0_0_0_2px_var(--selection)]" : "opacity-75"}`}
+                          className={`relative rounded-xl ${active ? "" : "opacity-75"}`}
                         >
                           <img src={img.thumbUrl ?? img.imageUrl ?? ""} alt="" loading="lazy" decoding="async" className="h-14 w-full bg-[var(--surface-2)] object-cover" />
                           {active && (
                             <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--selection)] text-white"><Check size={12} /></span>
                           )}
                           <span className="block truncate px-1 py-1 text-[10px] font-medium">{img.title || "未命名"}</span>
-                        </button>
+                        </TileButton>
                       );
                     })}
                   </div>
@@ -100,9 +98,8 @@ export function LockSection(input: {
                 {SLOT_DEFS.map((slot) => {
                   const target = nodeTitle(data[slot.key]);
                   return (
-                    <button
+                    <TileButton
                       key={slot.key}
-                      type="button"
                       aria-label={
                         target
                           ? `定位到${slot.label}槽位卡「${target.title || "未命名"}」`
@@ -110,7 +107,7 @@ export function LockSection(input: {
                       }
                       disabled={!target}
                       onClick={() => target && props.onSelectNode(target.id)}
-                      className="overflow-hidden rounded-xl bg-[var(--surface-2)] text-center disabled:opacity-70"
+                      variant="surface" className="rounded-xl text-center opacity-70"
                     >
                       {target?.imageUrl ? (
                         <img
@@ -129,7 +126,7 @@ export function LockSection(input: {
                         {slot.label}
                         {target ? "" : " · 空"}
                       </span>
-                    </button>
+                    </TileButton>
                   );
                 })}
               </div>

@@ -1,7 +1,7 @@
 // Unified feedback pieces: spinner, empty state, toast.
 import type { ReactNode } from "react";
 import { AlertTriangle, Check, Loader2, X } from "lucide-react";
-import { Button } from "./Button";
+import { Button, IconButton } from "./Button";
 
 /** Loading spinner — the one spinning icon in the app. */
 export function Spinner(props: { size?: number; className?: string }) {
@@ -103,36 +103,35 @@ export function Toast(props: {
       )}
       <span className="min-w-0">{notice.text}</span>
       {notice.onAction && (
-        <button
-          type="button"
+        <Button
+          variant={notice.kind === "error" ? "overlay" : "primary"}
+          size="sm"
           aria-label={notice.actionLabel ?? "执行"}
           onClick={() => {
             const act = notice.onAction;
             props.onDismiss();
             act?.();
           }}
-          className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${
-            notice.kind === "error"
-              ? "bg-white/20 text-white hover:bg-white/30"
-              : "bg-[var(--accent)] text-[var(--on-accent)]"
+          className={`shrink-0 text-sm font-semibold ${
+            notice.kind === "error" ? "bg-white/20 text-white hover:bg-white/30" : ""
           }`}
         >
           {notice.actionLabel}
-        </button>
+        </Button>
       )}
-      <button
-        type="button"
+      <IconButton
+        variant="overlay"
+        size={32}
         aria-label="关闭提示"
         onClick={props.onDismiss}
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+        className={`min-h-0 ${
           notice.kind === "error"
-            ? "text-white/85 hover:bg-white/20"
-            : "opacity-70 hover:opacity-100"
+            ? "text-white/85"
+            : "bg-transparent opacity-70 hover:bg-transparent hover:opacity-100"
         }`}
-        style={{ minHeight: 0 }}
       >
         <X size={15} />
-      </button>
+      </IconButton>
     </div>
   );
 }

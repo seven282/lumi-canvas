@@ -5,7 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";
 
 import { useUiDesignEditor, type UiDesignEditorProps } from "../../hooks/useUiDesignEditor";
-import { Button, Checkbox, Chip, ChipRow, IconButton, Select, useDialogKeyboard, Input, Slider, Textarea } from "../ui";
+import { Button, Checkbox, Chip, ChipRow, IconButton, Select, useDialogKeyboard, Input, Slider, Textarea, ToggleChip } from "../ui";
 import { activeVariantKey, applyVariantToSameType, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
 import { addStateVariants, designSummary, FRAME_PRESETS, IOS_TYPE_SCALE, makeElement, parseDesign, serializeDesign, UI_ELEMENT_STATES, UI_STATE_LABELS, type UiElement } from "../../lib/ui-design";
 import { exportHtml } from "../../lib/ui-design-export";
@@ -89,11 +89,11 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex gap-1 p-2" role="tablist" aria-label="右侧面板">
         {([["props", "属性"], ["tokens", "令牌"], ["ai", "AI"], ["checklist", "走查"], ["export", "导出"]] as const).map(([tab, label]) => (
-          <button key={tab} type="button" role="tab" aria-selected={rightTab === tab}
-            className={`flex-1 rounded-full px-2 py-1.5 text-[13px] font-medium ${rightTab === tab ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+          <ToggleChip key={tab}  role="tab" aria-selected={rightTab === tab}
+            active={rightTab === tab} size="sm" className="flex-1 px-2 py-1.5 text-[13px]"
             onClick={() => setRightTab(tab)}>
             {label}
-          </button>
+          </ToggleChip>
         ))}
       </div>
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-3 pb-4">
@@ -177,13 +177,13 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 <p className="pb-1.5 text-[11px] font-medium text-[var(--dim)]">iOS 字阶</p>
                 <div className="flex flex-wrap gap-1.5">
                   {IOS_TYPE_SCALE.map((scale) => (
-                    <button key={scale.key} type="button"
+                    <ToggleChip key={scale.key}
                       aria-label={`应用字阶：${scale.label} ${scale.size}pt`}
                       aria-pressed={Math.round(selected.fontSize) === scale.size && selected.weight === scale.weight}
-                      className={`rounded-full px-2.5 py-1 text-xs ${Math.round(selected.fontSize) === scale.size && selected.weight === scale.weight ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+                      active={Math.round(selected.fontSize) === scale.size && selected.weight === scale.weight} size="xs" className="px-2.5 py-1 font-semibold text-xs"
                       onClick={() => patchElement(selected.id, { fontSize: scale.size, weight: scale.weight })}>
                       {scale.label} {scale.size}
-                    </button>
+                    </ToggleChip>
                   ))}
                 </div>
               </div>
@@ -258,13 +258,13 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 <p className="pb-1.5 text-[11px] font-medium text-[var(--dim)]">组件状态（变体）</p>
                 <div className="flex gap-1.5" role="group" aria-label="组件状态">
                   {UI_ELEMENT_STATES.map((state) => (
-                    <button key={state} type="button"
+                    <ToggleChip key={state}
                       aria-label={`设为${UI_STATE_LABELS[state]}状态`}
                       aria-pressed={selected.state === state}
-                      className={`flex-1 rounded-full px-2.5 py-1.5 text-[13px] font-medium ${selected.state === state ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+                      active={selected.state === state} size="sm" className="flex-1 px-2.5 py-1.5 text-[13px]"
                       onClick={() => patchElement(selected.id, { state })}>
                       {UI_STATE_LABELS[state]}
-                    </button>
+                    </ToggleChip>
                   ))}
                 </div>
                 <Button variant="ghost" size="sm" className="mt-1.5 w-full"  aria-label="生成默认按下禁用三状态变体行"
@@ -318,11 +318,11 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     commit({ ...design, elements: [...design.elements, copy] });
                     setSelectedId(copy.id);
                   }}><Copy size={14} /> 复制</Button>
-                <button type="button" aria-label="删除元素" className="flex items-center gap-1 rounded-full bg-[var(--danger-soft)] px-3 py-1.5 text-[13px] text-[var(--danger)]"
+                <Button  aria-label="删除元素" variant="dangerSoft" size="sm" className="gap-1 py-1.5 text-[13px] text-[var(--danger)]"
                   onClick={() => {
                     commit({ ...design, elements: design.elements.filter((e) => e.id !== selected.id) });
                     setSelectedId(null);
-                  }}><Trash2 size={14} /> 删除</button>
+                  }}><Trash2 size={14} /> 删除</Button>
               </div>
             </div>
           ) : (
@@ -397,9 +397,9 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           <Button variant="ghost" size="sm"  aria-label="放大画板"  onClick={() => setScale((s) => Math.min(3, s * 1.25))}>+</Button>
           <Button variant="ghost" size="sm"  aria-label="适应画板"  onClick={fit}>适应</Button>
         </div>
-        <button type="button" aria-label={reviewMode ? "退出设计评审模式" : "进入设计评审模式：隐藏编辑面板，逐条走评审问题"} aria-pressed={reviewMode}
-          className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium ${reviewMode ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
-          onClick={() => setReviewMode((v) => !v)}>{reviewMode ? "退出评审" : "评审模式"}</button>
+        <ToggleChip  aria-label={reviewMode ? "退出设计评审模式" : "进入设计评审模式：隐藏编辑面板，逐条走评审问题"} aria-pressed={reviewMode}
+          active={reviewMode} size="sm" className="shrink-0 py-1.5 text-[13px]"
+          onClick={() => setReviewMode((v) => !v)}>{reviewMode ? "退出评审" : "评审模式"}</ToggleChip>
         <IconButton type="button" aria-label="关闭 UI 设计编辑器"
           onClick={props.onClose}>
           <X size={17} />
@@ -407,11 +407,11 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
       </header>
       <div className="flex shrink-0 gap-1 border-b border-[var(--border)] bg-[var(--surface)] p-1.5 sm:hidden" role="tablist" aria-label="编辑器视图">
         {([["left", "组件/图层"], ["canvas", "画板"], ["right", "属性/AI"]] as const).map(([view, label]) => (
-          <button key={view} type="button" role="tab" aria-selected={mobileView === view}
-            className={`flex-1 rounded-full px-2 py-1.5 text-[13px] font-medium ${mobileView === view ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+          <ToggleChip key={view}  role="tab" aria-selected={mobileView === view}
+            active={mobileView === view} size="sm" className="flex-1 px-2 py-1.5 text-[13px]"
             onClick={() => setMobileView(view)}>
             {label}
-          </button>
+          </ToggleChip>
         ))}
       </div>
       {!reviewMode && (<div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-1.5" role="group" aria-label="响应式断点预览">

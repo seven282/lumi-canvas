@@ -5,7 +5,7 @@ import { IOS_TYPE_SCALE, THEME_PRESETS, type UiDesign } from "../../lib/ui-desig
 import { exportTokens } from "../../lib/ui-design-export";
 import { contrastReport } from "../../lib/ui-critique";
 
-import { Button, ColorInput, Input, Slider } from "../ui";
+import { Button, ColorInput, Input, Slider, ToggleChip } from "../ui";
 export const TOKEN_LABELS: [keyof UiDesign["theme"], string][] = [
   ["primary", "主色"], ["onPrimary", "主色上文字"], ["bg", "背景"], ["surface", "表面"],
   ["surface2", "次表面"], ["text", "文字"], ["muted", "次要文字"], ["border", "描边"],
@@ -28,13 +28,13 @@ export function UiTokensTab(props: {
         && design.theme.bg === preset.theme.bg
         && design.theme.radius === preset.theme.radius;
       return (
-        <button key={preset.key} type="button" aria-label={`应用主题：${preset.label}`}
+        <ToggleChip key={preset.key}  aria-label={`应用主题：${preset.label}`}
           aria-pressed={active}
-          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium ${active ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+          active={active} size="sm" className="gap-1.5 py-1.5 text-[13px]"
           onClick={() => commit({ ...design, theme: { ...preset.theme } })}>
           <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full border border-[var(--border)]" style={{ background: preset.theme.primary }} />
           {preset.label}
-        </button>
+        </ToggleChip>
       );
     })}
   </div>

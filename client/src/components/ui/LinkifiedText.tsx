@@ -6,6 +6,7 @@
 // Pointer events stop here so clicking a link never drags or
 // re-selects the card underneath.
 import { splitLinkSegments } from "../../lib/link-safety";
+import { Pressable } from "./Button";
 
 export const BLOCKED_LINK_NOTICE =
   "已拦截不安全链接：只允许打开 http/https、邮箱和电话链接";
@@ -24,9 +25,8 @@ export function LinkifiedText({
         if (segment.type === "text") return <span key={i}>{segment.text}</span>;
         if (segment.kind === "blocked" || !segment.href) {
           return (
-            <button
+            <Pressable
               key={i}
-              type="button"
               aria-label={`已拦截不安全链接：${segment.text}`}
               title={BLOCKED_LINK_NOTICE}
               className="inline cursor-pointer border-0 bg-transparent p-0 text-left align-baseline text-[var(--danger)] underline decoration-dotted underline-offset-2 [font:inherit]"
@@ -38,7 +38,7 @@ export function LinkifiedText({
               }}
             >
               {segment.text}
-            </button>
+            </Pressable>
           );
         }
         const external = segment.kind === "external";

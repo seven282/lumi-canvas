@@ -5,7 +5,7 @@ import { type FieldDef, type CanvasNode } from "../../../lib/types";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 
-import { Select, Input } from "../../ui";
+import { Select, Input, SwatchButton } from "../../ui";
 export function PropsSection(props: {
   categoryField: FieldDef | null;
   color: string;
@@ -46,13 +46,12 @@ export function PropsSection(props: {
               标记色
             </span>
             {Object.entries(CARD_COLORS).map(([key, hex]) => (
-              <button
+              <SwatchButton
                 key={key}
-                type="button"
                 aria-label={`标记色 ${key}`}
                 aria-pressed={color === key}
                 onClick={() => setColor(key)}
-                className="color-swatch box-border h-6 w-6 min-h-0 shrink-0 rounded-full border-2 p-0"
+                size={24}
                 style={{
                   background: hex,
                   borderColor: color === key ? "var(--text)" : "transparent",

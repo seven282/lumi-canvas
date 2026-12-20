@@ -2,6 +2,7 @@
 // renders these, so menu rhythm (padding, radius, hint slot, danger
 // tone) stays one spec (.menu-* in styles/components.css).
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Pressable, RowButton } from "./Button";
 
 type NativeButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
@@ -18,7 +19,7 @@ export function MenuItem({
   const toneCls =
     tone === "danger" ? " menu-danger" : tone === "confirm" ? " menu-confirm" : "";
   return (
-    <button
+    <Pressable
       type={type}
       className={`menu-item${sub ? " menu-subitem" : ""}${toneCls}${
         className ? ` ${className}` : ""
@@ -46,14 +47,11 @@ export function ContextMenuItem(props: {
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
+    <RowButton
       role="menuitem"
       aria-label={props.label}
       onClick={props.onClick}
-      className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-[var(--surface-2)] ${
-        props.danger ? "text-[var(--danger)]" : ""
-      }`}
+      className={`w-full ${props.danger ? "text-[var(--danger)]" : ""}`}
     >
       <span className="min-w-0 flex-1 truncate">{props.label}</span>
       {props.hint && (
@@ -61,6 +59,6 @@ export function ContextMenuItem(props: {
           {props.hint}
         </span>
       )}
-    </button>
+    </RowButton>
   );
 }

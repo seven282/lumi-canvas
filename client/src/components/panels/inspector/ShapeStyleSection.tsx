@@ -4,7 +4,7 @@ import { shapeStyleOf, type ShapeStyle, shapeStyleData, SHAPE_TYPES } from "../.
 import { TEXT_COLORS } from "../../../lib/text-style";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
-import { ColorInput, Slider } from "../../ui";
+import { ColorInput, Slider, SwatchButton, ToggleChip } from "../../ui";
 import { type CanvasNode } from "../../../lib/types";
 
 export function ShapeStyleSection(props: {
@@ -26,22 +26,20 @@ export function ShapeStyleSection(props: {
               <div className="mt-2.5 flex items-center gap-1.5">
                 <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">{label}</span>
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
+                  <SwatchButton
                     aria-label={field === "fill" ? "无填充" : "无描边"}
                     aria-pressed={style[field] === ""}
                     onClick={() => apply({ [field]: "" })}
-                    className="color-swatch box-border h-7 w-7 min-h-0 shrink-0 rounded-full border-2 p-0"
+                    size={28}
                     style={{ background: "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)", borderColor: style[field] === "" ? "var(--text)" : "var(--border)" }}
                   />
                   {TEXT_COLORS.map((hex) => (
-                    <button
+                    <SwatchButton
                       key={hex}
-                      type="button"
                       aria-label={`${label} ${hex}`}
                       aria-pressed={style[field] === hex}
                       onClick={() => apply({ [field]: hex })}
-                      className="color-swatch box-border h-7 w-7 min-h-0 shrink-0 rounded-full border-2 p-0"
+                      size={28}
                       style={{ background: hex, borderColor: style[field] === hex ? "var(--text)" : "var(--border)" }}
                     />
                   ))}
@@ -63,16 +61,15 @@ export function ShapeStyleSection(props: {
               <InspectorSection title="图形样式" hint={SHAPE_TYPES.find((t) => t.key === style.shapeType)?.label} open={textStyleOpen} onToggle={() => setTextStyleOpen((o) => !o)}>
                 <div className="flex flex-wrap gap-1.5">
                   {SHAPE_TYPES.map((t) => (
-                    <button
+                    <ToggleChip
                       key={t.key}
-                      type="button"
                       aria-label={`改为${t.label}`}
                       aria-pressed={style.shapeType === t.key}
                       onClick={() => apply({ shapeType: t.key })}
-                      className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium ${style.shapeType === t.key ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+                      active={style.shapeType === t.key} size="sm" className="px-3.5 py-1.5 text-[13px]"
                     >
                       {t.label}
-                    </button>
+                    </ToggleChip>
                   ))}
                 </div>
                 {colorRow("fill", "填充")}

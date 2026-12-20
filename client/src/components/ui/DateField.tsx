@@ -9,6 +9,7 @@
 import { CalendarDays, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { dateChipLabel, normalizeDue } from "../../lib/card-due";
+import { IconButton, ToggleChip } from "./Button";
 
 export function DateField(props: {
   /** "YYYY-MM-DD" or "" for unset. */
@@ -56,24 +57,24 @@ export function DateField(props: {
     <span
       className={`inline-flex shrink-0 items-center rounded-full bg-[var(--surface-2)] p-0.5 ${props.className ?? ""}`}
     >
-      <button
-        type="button"
+      <ToggleChip
+        size="xs"
         aria-label={props.ariaLabel}
         onClick={() => setEditing(true)}
-        className="flex min-h-0 items-center gap-1 rounded-full px-1.5 py-1 text-xs font-medium text-[var(--dim)]"
+        className="min-h-0 px-1.5 py-1"
       >
         <CalendarDays size={13} aria-hidden="true" />
         {value ? dateChipLabel(value) : "设日期"}
-      </button>
+      </ToggleChip>
       {value && (
-        <button
-          type="button"
+        <IconButton
+          size={24}
           aria-label="清除日期"
           onClick={() => props.onChange("")}
-          className="flex h-5 min-h-0 w-5 shrink-0 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--border)] hover:text-[var(--text)]"
+          className="h-5 min-h-0 w-5 hover:bg-[var(--border)]"
         >
           <X size={11} />
-        </button>
+        </IconButton>
       )}
     </span>
   );

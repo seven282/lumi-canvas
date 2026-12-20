@@ -8,7 +8,7 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
-import { Button, IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea } from "../ui";
+import { Button, IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea, Pressable, ToggleChip } from "../ui";
 import { defaultDesign, FRAME_PRESETS, parseDesign, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { UiElementView } from "./UiPreview";
 
@@ -143,27 +143,27 @@ export function PrototypePreview(props: {
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`原型预览：${screen.title}`}
       className="fixed inset-0 z-[70] flex flex-col bg-[#101012] text-white">
       <header className="flex shrink-0 items-center gap-2 px-3 pb-2 pt-safe-offset-3">
-        <button type="button" aria-label="原型返回上一屏" disabled={stack.length <= 1}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 disabled:opacity-35"
+        <IconButton  aria-label="原型返回上一屏" disabled={stack.length <= 1}
+          variant="overlay" className="justify-center"
           onClick={() => setStack((prev) => prev.slice(0, -1))}>
           <ChevronLeft size={18} />
-        </button>
+        </IconButton>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{screen.title || design.name}</p>
           <p className="truncate text-xs text-white/55">
             原型预览 · 第 {stack.length} 屏{hotspots.length > 0 ? ` · ${hotspots.length} 个可点区域（蓝框）` : " · 还没设置点击跳转"}
           </p>
         </div>
-        <button type="button" aria-label="在画布上定位当前画板"
-          className="rounded-full bg-white/10 px-3 py-2 text-[13px] font-medium"
+        <Button  aria-label="在画布上定位当前画板"
+          variant="overlay" size="md" className="py-2 text-[13px]"
           onClick={() => props.onLocate(screen.nodeId)}>
           定位画板
-        </button>
-        <button type="button" aria-label="关闭原型预览"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"
+        </Button>
+        <IconButton  aria-label="关闭原型预览"
+          variant="overlay" className="justify-center"
           onClick={props.onClose}>
           <X size={17} />
-        </button>
+        </IconButton>
       </header>
       <div ref={stageRef} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
         <div className="relative shrink-0 overflow-hidden shadow-2xl"
@@ -181,7 +181,7 @@ export function PrototypePreview(props: {
               <UiElementView key={el.id} design={design} element={el} />
             ))}
             {hotspots.map((el) => (
-              <button key={el.id} type="button"
+              <Pressable key={el.id}
                 aria-label={`原型跳转：${el.name} → ${titleOf(el.linkNodeId)}`}
                 className="absolute"
                 style={{
@@ -201,24 +201,24 @@ export function PrototypePreview(props: {
           <div className="mb-2 flex flex-wrap items-center gap-1.5" aria-label="连线流程">
             <span className="text-xs text-white/55">流程连线</span>
             {outgoing.map((e, i) => (
-              <button key={i} type="button"
+              <Button key={i}
                 aria-label={`沿连线去「${titleOf(e.toId)}」`}
-                className="rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-medium"
+                variant="overlay" size="sm" className="py-1.5 text-[13px]"
                 onClick={() => go(e.toId)}>
                 {e.label ? `${e.label} → ` : "→ "}{titleOf(e.toId)}
-              </button>
+              </Button>
             ))}
           </div>
         )}
         <ScrollRow label="全部画板" regionLabel="全部画板" tone="dark" size="sm" contentClassName="items-center gap-1.5 pb-1">
           {props.screens.map((s) => (
-            <button key={s.nodeId} type="button"
+            <ToggleChip key={s.nodeId}
               aria-label={`原型切到画板「${s.title || "UI 画板"}」`}
               aria-pressed={s.nodeId === currentId}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium ${s.nodeId === currentId ? "bg-[var(--accent)] text-white" : "bg-white/10"}`}
+              active={s.nodeId === currentId} tone="overlay" inactive="overlay" size="sm" className="shrink-0 py-1.5 text-[13px]"
               onClick={() => go(s.nodeId)}>
               {s.title || "UI 画板"}
-            </button>
+            </ToggleChip>
           ))}
         </ScrollRow>
         {hotspots.length === 0 && outgoing.length === 0 && (

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ClipboardCheck, Download } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
 import { buildReviewReport, uiReview } from "../../lib/ui-review";
-import { Button } from "../ui";
+import { Button, RowButton } from "../ui";
 
 export function UiReviewBar(props: {
   design: UiDesign;
@@ -72,15 +72,14 @@ export function UiReviewBar(props: {
             {Math.min(index, review.findings.length - 1) + 1}/{review.findings.length}{" "}
             {current.severity === "high" ? "重要" : current.severity === "medium" ? "建议" : "打磨"}
           </span>
-          <button
-            type="button"
+          <RowButton
             aria-label={`定位评审问题：${current.title}`}
-            className="min-w-0 flex-1 text-left text-xs leading-relaxed"
+            variant="bare" size="xs" className="flex-1 min-w-0 leading-relaxed text-xs"
             onClick={() => current.targetId && props.onSelectElement(current.targetId)}
           >
             <span className="font-medium">{current.title}</span>
             <span className="text-[var(--dim)]">：{current.detail}</span>
-          </button>
+          </RowButton>
           <Button variant="ghost" size="sm" className="shrink-0"
             aria-label="上一条评审问题"
             onClick={() => step(-1)}

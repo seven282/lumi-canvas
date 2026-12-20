@@ -11,7 +11,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { Button, Select } from "../../ui";
+import { Button, Select, TileButton, ToggleChip } from "../../ui";
 export function ShotFramesSection(input: {
   data: Record<string, string>;
   imageOptions: CanvasNode[];
@@ -45,11 +45,10 @@ export function ShotFramesSection(input: {
                 return (
                   <div key={key}>
                     {target?.imageUrl ? (
-                      <button
-                        type="button"
+                      <TileButton
                         aria-label={`定位到${label}卡「${target.title || "未命名"}」`}
                         onClick={() => props.onSelectNode(target.id)}
-                        className="block w-full overflow-hidden rounded-xl"
+                        className="w-full rounded-xl"
                       >
                         <img
                           src={target.thumbUrl ?? target.imageUrl}
@@ -58,7 +57,7 @@ export function ShotFramesSection(input: {
                           decoding="async"
                           className="h-20 w-full bg-[var(--surface-2)] object-cover"
                         />
-                      </button>
+                      </TileButton>
                     ) : (
                       <div className="flex h-20 items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] text-xs text-[var(--dim)]">
                         还没挂{label}
@@ -94,13 +93,12 @@ export function ShotFramesSection(input: {
                     .map((c) => {
                       const active = props.linkedCharacters.some((x) => x.id === c.id);
                       return (
-                        <button
+                        <ToggleChip
                           key={c.id}
-                          type="button"
                           aria-label={`${active ? "取消引用" : "引用"}主体「${c.title || "未命名"}」到这一镜`}
                           aria-pressed={active}
                           onClick={() => props.onToggleShotLink(c)}
-                          className={`flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-xs font-medium ${active ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+                          active={active} size="xs" className="gap-1.5 py-1 text-xs"
                         >
                           {hasCardImage(c) ? (
                             <img src={c.thumbUrl ?? c.imageUrl ?? ""} alt="" className="h-6 w-6 rounded-full object-cover" loading="lazy" decoding="async" />
@@ -109,7 +107,7 @@ export function ShotFramesSection(input: {
                           )}
                           {c.title || "未命名"}
                           {active && <Check size={12} />}
-                        </button>
+                        </ToggleChip>
                       );
                     })}
                 </div>
@@ -126,19 +124,18 @@ export function ShotFramesSection(input: {
                     .map((a) => {
                       const active = props.linkedAudio.some((x) => x.id === a.id);
                       return (
-                        <button
+                        <ToggleChip
                           key={a.id}
-                          type="button"
                           aria-label={`${active ? "取消引用" : "引用"}音频「${a.title || "音频"}」到这一镜`}
                           aria-pressed={active}
                           onClick={() => props.onToggleShotLink(a)}
-                          className={`flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium ${active ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
+                          active={active} size="xs" className="gap-1 px-2.5 py-1.5 text-xs"
                         >
                           <AudioLines size={13} />
                           {a.title || "音频"}
                           {audioDurationOf(a) > 0 && <span className="tabular-nums opacity-75">{formatDuration(audioDurationOf(a))}</span>}
                           {active && <Check size={12} />}
-                        </button>
+                        </ToggleChip>
                       );
                     })}
                 </div>

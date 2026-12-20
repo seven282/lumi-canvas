@@ -2,6 +2,7 @@
 // label shape and one Chip shape for every panel, instead of each
 // panel hand-rolling label + pill-button markup.
 import type { ReactNode } from "react";
+import { ToggleChip } from "./Button";
 
 /** Labelled form field: caption above the control, optional hint. */
 export function Field(props: {
@@ -30,21 +31,18 @@ export function Chip(props: {
   disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
+    <ToggleChip
+      active={props.pressed}
+      size="xs"
       aria-label={props.ariaLabel ?? props.label}
       aria-pressed={props.pressed}
       title={props.title}
       disabled={props.disabled}
       onClick={props.onClick}
-      className={`ui-chip shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
-        props.pressed
-          ? "bg-[var(--accent)] text-[var(--on-accent)]"
-          : "bg-[var(--surface-2)] text-[var(--dim)]"
-      }`}
+      className="shrink-0"
     >
       {props.label}
-    </button>
+    </ToggleChip>
   );
 }
 

@@ -19,6 +19,7 @@ import {
   type ReactNode,
 } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { IconButton } from "./Button";
 
 export function ScrollRow(props: {
   /** Row name for the arrow labels, e.g. "模板快捷标签". */
@@ -94,26 +95,21 @@ export function ScrollRow(props: {
   };
 
   const showArrows = (props.arrows ?? true) && edges.overflow;
-  const arrowCls = `relative flex shrink-0 self-center items-center justify-center rounded-full border after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] ${
-    props.size === "sm" ? "h-8 min-h-0 w-8" : "h-9 min-h-0 w-9"
-  } ${
-    props.tone === "dark"
-      ? "border-white/15 bg-white/10 text-white hover:bg-white/20"
-      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-sm hover:bg-[var(--surface-2)]"
-  }`;
-
   const arrow = (dir: -1 | 1, enabled: boolean) => (
-    <button
-      type="button"
+    <IconButton
+      variant={props.tone === "dark" ? "overlay" : "bordered"}
+      size={props.size === "sm" ? 32 : 36}
       aria-label={`${props.label}向${dir < 0 ? "左" : "右"}翻页`}
       aria-hidden={!enabled}
       tabIndex={enabled ? undefined : -1}
       disabled={!enabled}
       onClick={() => page(dir)}
-      className={`${arrowCls} ${enabled ? "" : "pointer-events-none opacity-0"}`}
+      className={`relative min-h-0 self-center after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] ${
+        props.tone === "dark" ? "border border-white/15 text-white" : ""
+      } ${enabled ? "" : "pointer-events-none opacity-0"}`}
     >
       {dir < 0 ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}
-    </button>
+    </IconButton>
   );
 
   return (
