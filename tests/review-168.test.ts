@@ -109,8 +109,9 @@ describe("component adoption: rail + top bar on unified IconButton", () => {
   test("top bar asset/search/more use IconButton plain", () => {
     const top = read("client/src/components/chrome/TopBar.tsx");
     // v1.6.18: 资产管理 dropped its text label and joined
-    // search/more as the third plain IconButton.
-    expect(top.match(/variant="plain"/g)?.length).toBe(3);
+    // search/more as the third plain IconButton; v1.6.27
+    // export dropped its pill label and became the fourth.
+    expect(top.match(/variant="plain"/g)?.length).toBe(4);
   });
 });
 
