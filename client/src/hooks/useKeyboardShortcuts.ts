@@ -8,6 +8,7 @@ import { type UseMutationResult } from "@tanstack/react-query";
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../lib/types";
 import { isMinimapToggleKey, shortcutActionOf } from "../lib/shortcuts";
+import { shouldYieldNativeKey, type KeyTargetInfo } from "../lib/keyboard-yield";
 import { readShortcuts } from "../lib/prefs";
 
 export function useKeyboardShortcuts(props: {
@@ -106,13 +107,36 @@ export function useKeyboardShortcuts(props: {
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
           target.isContentEditable);
+      // v1.6.8 keyboard contract: Tab/Space/Enter/arrows belong
+      // to the focused control / dialog / menu first; the canvas
+      // claims them only from canvas focus with no overlay open
+      // (lib/keyboard-yield.ts shouldYieldNativeKey).
+      const interactiveEl = target?.closest?.(
+        'button,a[href],input,textarea,select,summary,[contenteditable="true"],[role="button"],[role="link"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="slider"],[role="spinbutton"],[role="listbox"],[role="option"],[role="combobox"],[role="textbox"],[role="searchbox"]',
+      ) as HTMLElement | null | undefined;
+      const keyInfo: KeyTargetInfo = {
+        tagName: interactiveEl?.tagName ?? target?.tagName,
+        role: interactiveEl?.getAttribute?.("role") ?? target?.getAttribute?.("role"),
+        isContentEditable: target?.isContentEditable ?? false,
+        inDialog: target?.closest?.('[role="dialog"]') != null,
+        inMenu: target?.closest?.('[role="menu"]') != null,
+        isCard: target?.closest?.(".node-card") != null,
+      };
+      const overlayOpen =
+        contextMenu != null || openPanel != null || previewId != null ||
+        showSearch || showHistory || showAiChat || showShortcuts ||
+        showHelp || showTemplates || showTimeline || showLayers ||
+        showAssets || showBookmarks || showShapeMenu || showBoards ||
+        showExportMenu || showTopMore || showMoreTools ||
+        showBatchMore || showBatchAlign;
+      const yieldNative = shouldYieldNativeKey(e.key, keyInfo, overlayOpen);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         closeMenus();
         setShowSearch((v) => !v);
         return;
       }
-      if (e.code === "Space" && !typing) {
+      if (e.code === "Space" && !typing && !yieldNative) {
         e.preventDefault();
         if (!e.repeat) {
           spaceDownRef.current = true;
@@ -154,12 +178,12 @@ export function useKeyboardShortcuts(props: {
         }
         return;
       }
-      if (e.key === "?" && !typing) {
+      if (e.key === "?" && !typing && !keyInfo.inDialog && !keyInfo.inMenu) {
         e.preventDefault();
         setShowShortcuts((v) => !v);
         return;
       }
-      if (e.key === "Tab" && !typing && previewId == null && nodes.length > 0) {
+      if (e.key === "Tab" && !typing && !yieldNative && previewId == null && nodes.length > 0) {
         e.preventDefault();
         const sorted = [...nodes].sort((a, b) => a.z - b.z || a.id - b.id);
         const cur = sorted.findIndex((n) => n.id === selectedId);
@@ -174,7 +198,7 @@ export function useKeyboardShortcuts(props: {
         }
         return;
       }
-      if (e.key === "Enter" && !typing && selectedId != null && previewId == null) {
+      if (e.key === "Enter" && !typing && !yieldNative && selectedId != null && previewId == null) {
         e.preventDefault();
         setOpenPanel({ kind: "inspector", nodeId: selectedId });
         return;
@@ -200,6 +224,8 @@ export function useKeyboardShortcuts(props: {
       }
       const mod = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();
+      // Plain tool keys never fire behind a dialog/menu.
+      if ((keyInfo.inDialog || keyInfo.inMenu) && !mod) return;
       // Custom tool keys: resolved per press so a rebind in the
       // shortcut panel applies immediately.
       const toolAction = mod ? null : shortcutActionOf(readShortcuts(), e.key);
@@ -234,7 +260,7 @@ export function useKeyboardShortcuts(props: {
       } else if (mod && key === "a") {
         e.preventDefault();
         setSelection(nodes.map((n) => n.id));
-      } else if (e.key === "Delete" || e.key === "Backspace") {
+      } else if ((e.key === "Delete" || e.key === "Backspace") && !keyInfo.inDialog && !keyInfo.inMenu) {
         if (selectedEdgeId != null) {
           e.preventDefault();
           deleteEdge.mutate(selectedEdgeId);
@@ -265,7 +291,7 @@ export function useKeyboardShortcuts(props: {
         zoomStep(1 / 1.25);
       } else if (toolAction === "fit") {
         fitAll();
-      } else if (e.key.startsWith("Arrow") && selectedNodes.length > 0) {
+      } else if (e.key.startsWith("Arrow") && !yieldNative && selectedNodes.length > 0) {
         e.preventDefault();
         const step = e.shiftKey ? 10 : 1;
         const dx =
