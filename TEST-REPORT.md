@@ -1,5 +1,11 @@
 # 质量审计与测试报告（shipwright Ship Mode)
 
+> **历史归档（2026-12-20 标注）**：本文是 v1.0 时期
+> （2026-12-18）的审计快照，文中测试数（38 个）、覆盖率与
+> action 数均已过期，不要据此判断当前状态。当前门禁、
+> 覆盖率口径与预算见 `docs/ENGINEERING.md`，实时结果跑
+> `bun scripts/check.mjs`。
+
 日期：2026-12-18 · 范围：无限画布工作台（client + server actions）
 方法：按 shipwright 12 阶段审计；能修的当场修，修完跑测试。
 画布运行在 Space 运行时里：无自有 HTTP 层/CI/部署管线，相关阶段

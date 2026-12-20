@@ -4,6 +4,30 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.31] - 2026-12-20
+
+### 代码审查 39 项修复（P0×3 / P1×10 / P2×19 / P3×7）
+- 数据安全：batchUpdateNodes 乐观锁逐条 returning 核对+datetime
+  校验+去重；导入上限对齐服务端 5000/10000 并拒绝超限/20MB；
+  服务端写路径钳制、快照/回收站宽容修复恢复、purge 宽容提取；
+  remapDataRefs 统一重映射引用；deleteNodes 限同项目；全部带
+  boardId 写 action 加 assertBoardExists；AI 生成 CAS+batch 原子。
+- 列表/快照：过滤下推 SQL+分页+total，listOps 全表计数；快照
+  元数据查询+hash 去重+保留上限（迁移 0010）；迁移策略定版
+  docs/MIGRATIONS.md；getBoard blob URL 批量限流+慢日志。
+- 性能：平移量化视口 memo+rAF、缩放量化 k+图片迟滞、单卡
+  setQueryData 局部 patch、小地图 canvas、历史动态限步、离线
+  缓存上限、ZIP Blob parts+分片 CRC、GIF 流式+Worker 回退。
+- 无障碍/设计：dvh 回退、hover 触摸隔离、恢复页面缩放、粗指针
+  44px 命中区、i18n 100% 全译、Input error 接线、导出菜单令牌
+  化、截断 title、启动闪屏对齐主题、caption 标签升级、空状态
+  1 主 2 次。
+- 工程：check 接入 typecheck、覆盖率加权全枚举、集成测试覆盖
+  54/69 action 且走 schema、删死注释+hooks 启发式、断 ui 循环
+  导入、行为测试、CSS 行数棘轮、文档/徽章门禁、prefs 收敛、
+  bundle gzip 预算。FK/CHECK 表重建因悬空引用模型未执行，原因
+  与待办登记在 docs/MIGRATIONS.md。
+
 ## [1.6.30] - 2026-12-20
 
 ### UI 系统补齐（间距/层级/动效/内联/8 状态，技能审查）
