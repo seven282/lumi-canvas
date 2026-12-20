@@ -16,7 +16,10 @@ client/src/
       Dialog.tsx           DialogShell + DialogPanel + DialogHeader
                            （弹窗统一基类：遮罩 / sheet / 标题行，
                            全部弹窗只用这一套，v1.2.2）
-      Input.tsx            Input（field / pill）/ Textarea
+      Input.tsx            Input（field / pill）/ Textarea /
+                           Select / ColorInput（v1.6.22 补齐：
+                           下拉与取色唯一入口，原生 select/
+                           type=color 在库外清零）
       Feedback.tsx         Spinner / SkeletonRows / EmptyState / Toast
       LinkifiedText.tsx    用户文本里的链接唯一渲染（v1.3.5：
                            安全策略在 lib/link-safety，拦截 toast）
@@ -140,6 +143,13 @@ tests/                     单元 + 安全 + 组件护栏测试
    App.tsx（≤600）、NodeCard（≤600）、Inspector（≤700）、
    server actions 入口（≤40）与各域（≤700）都有护栏上限
    （棘轮，只降不升，见测试）。
+8. **原生控件棘轮**（v1.6.22 起）：`components/ui` 之外裸
+   `<button>` / `<input>` / `<select>` / `<textarea>` 数量由
+   `scripts/lint.mjs` 封顶、只降不升（分批替换为 ui 组件：
+   第一批 Select/ColorInput 已清零原生 select 与
+   type="color"；剩余 button/input/textarea 按批迁移，
+   每批同步下调上限）。新代码直接用 ui 组件，不新增原生
+   控件。`main.tsx` 错误边界按钮除外（应用崩溃时也要能渲染）。
 
 ## 组件目录
 
@@ -154,6 +164,8 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `ContextMenuItem` | 右键菜单行 | `label / hint / danger` |
 | `DialogShell` | 弹窗遮罩壳（Esc 关最上层、Tab 陷阱、焦点进出） | `onClose`，`closeOnEscape` 可关 Esc，子节点为面板 |
 | `Input` / `Textarea` | 文本输入 | `variant: field/pill` |
+| `Select` | 下拉选择（原生 picker + 统一 chevron 规格 `.ui-select`） | 原生 select 属性，`option` 作子节点 |
+| `ColorInput` | 取色（色板/令牌/自定义色唯一入口） | `value`（#rrggbb）/`onChange`，几何走 `className` |
 | `Spinner` | 加载圈（全站唯一旋转图标） | `size` |
 | `EmptyState` | 空状态（徽章+标题+提示+下一步，`compact` 菜单版） | `icon/title/hint/compact/actionLabel` |
 | `SkeletonRows` | 面板加载骨架行 | `rows/label` |

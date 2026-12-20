@@ -577,9 +577,11 @@ input[type="radio"]:not(.sr-only) {
   height: 18px;
   flex-shrink: 0;
 }
-/* Select: one chevron, room for it, no native chrome variance
-   between Android WebView / Windows / iOS. */
-select {
+/* Select (ui/Select, v1.6.22): one chevron, room for it, no
+   native chrome variance between Android WebView / Windows /
+   iOS. Owned by the component class, not the element, so a raw
+   <select> outside the library gets no chrome (lint ratchet). */
+.ui-select {
   -webkit-appearance: none;
   appearance: none;
   padding-right: 1.75rem;
