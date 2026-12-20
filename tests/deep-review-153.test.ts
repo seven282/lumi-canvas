@@ -143,7 +143,8 @@ describe("1.5.8 工具提示偏好", () => {
     );
     const css = read("client/src/styles/chrome.css");
     expect(css).toContain('data-tooltips="off"');
-    expect(css).toContain("transition-delay: 450ms");
+    expect(css).toContain("transition-delay: var(--delay-tooltip)");
+    expect(read("client/src/styles/tokens.css")).toContain("--delay-tooltip: 450ms");
     expect(css).toContain("@media (hover: none)");
     expect(css).toContain(":focus-visible .tool-tip");
   });

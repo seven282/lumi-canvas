@@ -30,16 +30,20 @@ describe("统一开关/勾选组件", () => {
 
   test("开关 HIG 几何：51x31 轨道、27 旋钮、44 触控高", () => {
     const toggles = read("client/src/components/ui/Toggles.tsx");
-    expect(toggles).toContain("h-[31px] w-[51px]");
-    expect(toggles).toContain("h-[27px] w-[27px]");
-    expect(toggles).toContain("h-11 w-[59px]");
+    // Geometry lives in the component spec since v1.6.30.
+    const css = read("client/src/styles/components.css");
+    expect(css).toContain("width: 51px");
+    expect(css).toContain("height: 31px");
+    expect(css).toContain("width: 27px");
+    expect(toggles).toContain("ui-switch-hit flex h-11");
     expect(toggles).toContain('role="switch"');
     expect(toggles).toContain("aria-checked={props.checked}");
   });
 
   test("勾选/单选 22px 盒、整行 >=44、焦点环、禁用只淡盒", () => {
     const toggles = read("client/src/components/ui/Toggles.tsx");
-    expect(toggles.match(/h-\[22px\] w-\[22px\]/g)?.length).toBe(2);
+    expect(toggles.match(/ui-check-box/g)?.length).toBe(2);
+    expect(read("client/src/styles/components.css")).toContain("width: 22px");
     expect(toggles.match(/min-h-11/g)?.length).toBeGreaterThanOrEqual(2);
     expect(toggles).toContain("peer-focus-visible:outline");
     expect(toggles).toContain("sr-only");

@@ -1,11 +1,16 @@
-// Design-token coverage gate (v1.2.0, completed v1.6.29): raw
-// colour / type / radius values may only live in
-// styles/tokens.css (CSS tokens) and lib/tokens.ts (JS mirror:
-// card palette, swatch chrome, stored-content defaults).
+// Design-token coverage gate (v1.2.0; colour/type/radius
+// completed v1.6.29; spacing/layer/motion/inline completed
+// v1.6.30): raw values may only live in styles/tokens.css
+// (CSS tokens) and lib/tokens.ts (JS mirror: card palette,
+// swatch chrome, stored-content defaults, CANVAS_Z, DUR_MS).
 // Components reference var(--…) / token utilities
-// (text-caption, rounded-card, shadow-md); stylesheets other
-// than tokens.css reference var(--…) for colour, font-size,
-// border-radius and shadow. No allowlist left.
+// (text-caption, rounded-card, shadow-md, z-panel, trans);
+// stylesheets other than tokens.css reference var(--…) for
+// colour, font-size, border-radius, shadow, z-index and
+// durations. Proportion arbitrary values (max-h-[68%],
+// h-[50vh], aspect-[4/3], em-scaled card text) are layout
+// ratios, not spacing, and stay legal; px arbitrary values
+// do not. No allowlist left.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -33,6 +38,14 @@ for (const name of readdirSync(stylesDir).filter((f) => f.endsWith(".css"))) {
   for (const m of text.matchAll(/\bbox-shadow:\s*([^;]*\brgba?\([^;]*);/g)) {
     problems.push(`${name}: box-shadow 含原始色 ${m[1].trim()}，改用 var(--shadow-…)`);
   }
+  // Layer + motion literals belong to the token scales (v1.6.30).
+  const bare = text.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const m of bare.matchAll(/\bz-index:\s*(\d+)/g)) {
+    problems.push(`${name}: z-index: ${m[1]} 是字面值，改用 var(--z-…) 层级令牌`);
+  }
+  for (const m of bare.matchAll(/\b\d+(?:\.\d+)?(?:ms|s)\b/g)) {
+    problems.push(`${name}: 时长 ${m[0]} 是字面值，改用 var(--dur-…) / var(--delay-…) 动效令牌`);
+  }
 }
 
 // Component layer (v1.6.29): no raw hex, no Tailwind palette
@@ -52,9 +65,25 @@ const BANNED_COMPONENT = [
   ],
   [/\btext-\[\d+(?:\.\d+)?px\]/g, "任意字号，改用字号阶梯（text-caption/label/body/title…）"],
   [/\brounded-(?:2xl|3xl)\b/g, "圆角阶梯外尺寸，卡片用 rounded-card，弹窗 rounded-xl"],
+  // v1.6.30: spacing/size/position px arbitrary values walk the
+  // 4pt scale (w-85 = 340px); platform geometry (iOS switch)
+  // lives in the component spec, not in markup.
+  [/\b[a-z-]+-\[-?\d+(?:\.\d+)?px\]/g, "任意 px 值，改用 4pt 间距阶梯（w-85/top-18…）或组件规格类"],
+  [/\bz-(?:\d+|\[\d+\])\b/g, "裸层级数字，改用 z-raised/z-rail/z-panel/z-menu/z-dialog/z-toast/z-stage"],
+  [/\bduration-\d+\b/g, "裸时长，改用 dur-micro/dur-standard/dur-panel 动效令牌"],
+  [/(?<![\w.-])transition(?:-[a-z]+)?(?=[\s"`])/g, "Tailwind transition 默认曲线，改用 trans/trans-colors/trans-opacity/trans-transform/trans-all/trans-width"],
+  [/\bshadow-\[/g, "任意阴影，改用 shadow-xs…2xl/shadow-panel/shadow-drop/shadow-inset-line"],
+  [/\bbg-\[rgba?\(/g, "原始 rgba 背景，改用语义令牌（--overlay/--success-soft…）"],
+  [/zIndex:\s*\d+/g, "裸 zIndex 数字，画布世界用 lib/tokens CANVAS_Z，壳层用 z-* 工具类"],
+  // Static inline styles belong in component classes; inline is
+  // for dynamic values only (positions, user colours, progress).
+  [/style=\{\{\s*(?:transformOrigin|touchAction|minHeight):\s*(?:"[^"]*"|0)\s*\}\}/g, "静态内联样式，改用 origin-*/touch-none/min-h-0 类"],
+  [/style=\{\{\s*background:\s*"(?:var\(--[\w-]+\)|rgba?\([^"]*\))"\s*\}\}/g, "静态内联背景，改用 bg-[var(--…)] 类"],
 ];
+let inlineStyles = 0;
 for (const file of walk("client/src/components").filter((f) => f.endsWith(".tsx"))) {
   const text = readFileSync(join(root, file), "utf8");
+  inlineStyles += (text.match(/style=\{\{/g) ?? []).length;
   for (const [pattern, hint] of BANNED_COMPONENT) {
     const hits = text.match(pattern) ?? [];
     if (hits.length > 0) {
@@ -62,13 +91,22 @@ for (const file of walk("client/src/components").filter((f) => f.endsWith(".tsx"
     }
   }
 }
+// Inline-style ratchet (v1.6.30): what remains is dynamic by
+// design (card geometry, user/design colours, progress widths,
+// stagger delays, preview rendering). Only ever lowered.
+const INLINE_STYLE_MAX = 182;
+if (inlineStyles > INLINE_STYLE_MAX) {
+  problems.push(
+    `组件内联样式 ${inlineStyles} 处超过棘轮 ${INLINE_STYLE_MAX}：静态值进组件类，内联只留动态值`,
+  );
+}
 
 if (problems.length > 0) {
   console.error("令牌覆盖未通过：");
   for (const p of problems) console.error("  " + p);
   process.exit(1);
 }
-console.log(`令牌覆盖通过：tokens.css 定义 ${tokenCount} 个色值，样式与组件层无原始色/任意字号`);
+console.log(`令牌覆盖通过：tokens.css 定义 ${tokenCount} 个色值，样式与组件层无原始色/任意 px/裸层级/裸时长，内联样式 ${inlineStyles}/${INLINE_STYLE_MAX}（仅动态值）`);
 
 // Style layering gate (v1.2.7 样式分层检查): the cascade order in
 // index.css is tokens -> base -> motion -> components -> chrome;

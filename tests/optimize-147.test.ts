@@ -1,6 +1,6 @@
 // v1.4.7 polish round (no new features): unified dialog keyboard
 // contract, toast kind inference, skeleton loading, menu shortcut
-// hints, 150ms micro-interactions.
+// hints, micro-interactions on the duration token (120ms since v1.6.30).
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
@@ -109,8 +109,8 @@ describe("菜单提示与微交互", () => {
     expect(src).toContain('aria-label="快捷键面板"');
     expect(src).toContain("ScrollText");
   });
-  test("微交互统一 150ms，拖拽走合成层", () => {
-    expect(read("client/src/styles/tokens.css")).toContain("--dur-micro: 150ms");
+  test("微交互统一走时长令牌（v1.6.30 起 120ms），拖拽走合成层", () => {
+    expect(read("client/src/styles/tokens.css")).toContain("--dur-micro: 120ms");
     expect(read("client/src/styles/motion.css")).toContain("will-change: transform");
     expect(read("client/src/styles/components.css")).toContain(
       '[role="dialog"]:focus',
