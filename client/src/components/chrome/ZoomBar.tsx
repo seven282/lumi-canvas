@@ -3,7 +3,8 @@
 import { type BoardStateSnapshot } from "../../lib/app-shared";
 import { type Viewport } from "../../lib/types";
 import { BookmarkMenu } from "../panels/BookmarkMenu";
-import { Undo2, Redo2, Minus, Plus, Maximize, Focus, Film, Layers, Map as MapIcon, Bookmark } from "lucide-react";
+import { MenuDivider, MenuItem } from "../ui";
+import { Undo2, Redo2, Check, Maximize, Focus, Film, Layers, Map as MapIcon, Bookmark } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function ZoomBar(props: {
@@ -31,12 +32,14 @@ export function ZoomBar(props: {
   undo: () => void;
   viewport: Viewport;
   zoomStep: (factor: number) => void;
+  showZoomMenu: boolean;
+  setShowZoomMenu: Dispatch<SetStateAction<boolean>>;
 }) {
   const {
     activeBoardId, animateViewport, bookmarksPresence, closeMenus, closePanels, fitAll, zoomToSelection,
     futureRef, historyBusy, pastRef, redo, setShowAssets, setShowBookmarks,
     setShowLayers, setShowTimeline, showBookmarks, showLayers, showMinimap, showNotice,
-    showTimeline, toggleMinimap, undo, viewport, zoomStep,
+    showTimeline, toggleMinimap, undo, viewport, zoomStep, showZoomMenu, setShowZoomMenu,
   } = props;
   return (
     <>
@@ -65,31 +68,56 @@ export function ZoomBar(props: {
             <Redo2 size={14} />
           </button>
           <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px bg-[var(--border)] sm:block" />
-          <button
-            type="button"
-            aria-label="缩小"
-            className="flex h-8 w-[30px] min-h-0 sm:h-7 sm:w-7 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
-            onClick={() => zoomStep(1 / 1.25)}
-          >
-            <Minus size={14} />
-          </button>
-          <button
-            type="button"
-            aria-label="回到 100%"
-            title="回到 100%"
-            className="min-h-0 min-w-[36px] rounded-full px-0.5 text-[11px] tabular-nums sm:min-w-[38px] text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
-            onClick={() => zoomStep(1 / viewport.k)}
-          >
-            {Math.round(viewport.k * 100)}%
-          </button>
-          <button
-            type="button"
-            aria-label="放大"
-            className="flex h-8 w-[30px] min-h-0 sm:h-7 sm:w-7 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
-            onClick={() => zoomStep(1.25)}
-          >
-            <Plus size={14} />
-          </button>
+          {/* Zoom % only (v1.6.19, Figma-style): no +/- buttons —
+              wheel / pinch / keyboard zoom, tap the percentage
+              for fit / 100% / 50% / 200%. */}
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              data-popup
+              aria-label={`缩放比例 ${Math.round(viewport.k * 100)}%，打开缩放菜单`}
+              aria-haspopup="menu"
+              aria-expanded={showZoomMenu}
+              title="缩放菜单"
+              className={`min-h-0 min-w-[40px] rounded-full px-1 py-1 text-[11px] tabular-nums hover:bg-[var(--surface-2)] hover:text-[var(--text)] ${showZoomMenu ? "bg-[var(--surface-2)] text-[var(--text)]" : "text-[var(--dim)]"}`}
+              onClick={() => { closeMenus("zoom"); setShowZoomMenu((v) => !v); }}
+            >
+              {Math.round(viewport.k * 100)}%
+            </button>
+            {showZoomMenu && (
+              <div
+                data-popup
+                role="menu"
+                aria-label="缩放菜单"
+                className="glass-panel menu-panel menu-in absolute bottom-full left-0 z-50 mb-2"
+                style={{ width: 168, transformOrigin: "0 100%" }}
+              >
+                <MenuItem
+                  role="menuitem"
+                  onClick={() => { setShowZoomMenu(false); fitAll(); }}
+                >
+                  <Maximize size={14} className="shrink-0 text-[var(--dim)]" />
+                  <span className="flex-1">适应全部</span>
+                </MenuItem>
+                <MenuDivider />
+                {[1, 0.5, 2].map((target) => (
+                  <MenuItem
+                    key={target}
+                    role="menuitem"
+                    aria-label={`缩放到 ${target * 100}%`}
+                    onClick={() => { setShowZoomMenu(false); zoomStep(target / viewport.k); }}
+                  >
+                    <span className="flex w-[14px] shrink-0 justify-center">
+                      {Math.round(viewport.k * 100) === target * 100 && (
+                        <Check size={14} className="text-[var(--accent)]" />
+                      )}
+                    </span>
+                    <span className="flex-1 tabular-nums">{target * 100}%</span>
+                  </MenuItem>
+                ))}
+              </div>
+            )}
+          </div>
           <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-[var(--border)]" />
           <button
             type="button"
