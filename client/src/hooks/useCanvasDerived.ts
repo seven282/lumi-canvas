@@ -182,9 +182,6 @@ export function useCanvasDerived(props: {
     return (a != null && nodeVisible(a)) || (b != null && nodeVisible(b));
   });
 
-  const toolbarBtn =
-    "tool-rail-btn icon-lift relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]";
-
   // Jimeng edge "+" : insert a new card between the two ends of a
   // connection — the old edge is replaced by two edges through it.
   const insertOnEdge = async (edge: CanvasEdge, kind: Kind) => {
@@ -219,5 +216,5 @@ export function useCanvasDerived(props: {
     }
   };
 
-  return { edgePath, selectedEdge, selectedEdgeGeom, connectPreview, visibleNodes, perfNow, visibleEdges, toolbarBtn, insertOnEdge };
+  return { edgePath, selectedEdge, selectedEdgeGeom, connectPreview, visibleNodes, perfNow, visibleEdges, insertOnEdge };
 }

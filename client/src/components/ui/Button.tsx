@@ -36,8 +36,10 @@ export function Button({
 }
 
 /** Round icon-only button. `ghost` is the panel close-button spec
- *  (.ui-icon-btn); `plain` is the bare 36px hover circle used in
- *  headers and toolbars. Always give it an aria-label. */
+ *  (.ui-icon-btn); `plain` is the bare hover circle used in
+ *  headers; `rail` is the left tool-rail slot. Desktop visual is
+ *  36px; coarse pointers grow every variant to the 44px HIG
+ *  touch target in styles/chrome.css. Always aria-label it. */
 export function IconButton({
   variant = "ghost",
   className = "",
@@ -46,11 +48,13 @@ export function IconButton({
   disabled,
   children,
   ...rest
-}: NativeButtonProps & { variant?: "ghost" | "plain"; loading?: boolean }) {
+}: NativeButtonProps & { variant?: "ghost" | "plain" | "rail"; loading?: boolean }) {
   const base =
     variant === "plain"
-      ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
-      : "ui-icon-btn";
+      ? "ui-icon-plain flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+      : variant === "rail"
+        ? "tool-rail-btn icon-lift relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+        : "ui-icon-btn";
   return (
     <button
       type={type}
