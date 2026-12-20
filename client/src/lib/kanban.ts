@@ -28,7 +28,7 @@ export function kanbanColumns<T extends KanbanNode>(
       label: s.label,
       color: s.color,
     })),
-    { key: "none", label: "未标记", color: "#c7c7cc" },
+    { key: "none", label: "未标记", color: "var(--status-none)" },
   ];
   return defs.map((def) => {
     const cards = nodes

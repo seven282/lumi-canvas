@@ -63,10 +63,10 @@ export function dueState(
 }
 
 export const DUE_STATE_COLORS: Record<Exclude<DueState, "none">, string> = {
-  overdue: "#ff453a",
-  today: "#ff9f0a",
-  soon: "#ffd60a",
-  later: "#8e8e93",
+  overdue: "var(--due-overdue)",
+  today: "var(--due-today)",
+  soon: "var(--due-soon)",
+  later: "var(--due-later)",
 };
 
 /** Short badge text: 逾期 2 天 / 今天截止 / 明天 / 12月25日. */

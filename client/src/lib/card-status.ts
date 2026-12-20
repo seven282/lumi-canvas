@@ -2,12 +2,14 @@
 // card in data.status — 待做 / 进行中 / 待确认 / 已完成， empty = 未标记.
 // The badge on the card, the multi-select batch menu and the asset
 // filter all read this one table so the labels never drift.
+// Colours are theme tokens (styles/tokens.css --status-*), so
+// badges follow light/dark instead of pinning iOS hexes.
 
 export const CARD_STATUSES = [
-  { key: "todo", label: "待做", color: "#8e8e93" },
-  { key: "doing", label: "进行中", color: "#0a84ff" },
-  { key: "review", label: "待确认", color: "#ff9f0a" },
-  { key: "done", label: "已完成", color: "#30d158" },
+  { key: "todo", label: "待做", color: "var(--status-todo)" },
+  { key: "doing", label: "进行中", color: "var(--status-doing)" },
+  { key: "review", label: "待确认", color: "var(--status-review)" },
+  { key: "done", label: "已完成", color: "var(--status-done)" },
 ] as const;
 
 export type CardStatusKey = (typeof CARD_STATUSES)[number]["key"];
@@ -59,7 +61,7 @@ export function cardStatusCounts(
     {
       key: "none" as const,
       label: "未标记",
-      color: "#c7c7cc",
+      color: "var(--status-none)",
       count: counts.get("none") ?? 0,
     },
   ];
