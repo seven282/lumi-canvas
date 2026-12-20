@@ -19,7 +19,8 @@ function walk(dir: string): string[] {
 const UI_COMPONENTS = [
   "Button", "IconButton", "DarkBarButton", "DarkBarDivider",
   "MenuItem", "MenuGroup", "MenuDivider", "ContextMenuItem",
-  "DialogShell", "Input", "Textarea", "Spinner", "EmptyState",
+  "DialogShell", "Input", "Textarea", "Select", "ColorInput",
+  "Spinner", "EmptyState",
   "Toast", "Segmented", "AdvancedFold", "HelpSection",
   "Field", "Chip", "ChipRow",
 ];
@@ -78,6 +79,8 @@ describe("no duplicated chrome outside the library", () => {
         'className="menu-item',
         'className="dark-bar-btn',
         'className="help-section',
+        'className="ui-select',
+        'className="ui-input',
         'className="menu-group"',
         'className="menu-divider"',
         "animate-spin",

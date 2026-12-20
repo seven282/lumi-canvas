@@ -12,7 +12,9 @@
 // eval/Function/dangerouslySetInnerHTML, no TODO/FIXME in src, no
 // hard-coded secrets, every <img> has alt + decoding, icons only
 // from lucide-react, no direct recharts/zod imports (z comes from
-// the SDK), and file-size ratchets so split modules cannot regrow.
+// the SDK), file-size ratchets so split modules cannot regrow,
+// and a native-control ratchet (v1.6.22) so raw button/input/
+// select/textarea outside components/ui can only shrink.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -402,6 +404,60 @@ for (const [needle, detail] of [
 ]) {
   if (!stylesText.includes(needle)) {
     fail("client/src/styles", 0, "interaction-states", `缺少${detail}全局规则（${needle}）`);
+  }
+}
+
+// Native-control ratchet (v1.6.22, component-engineering batch 1):
+// raw <button>/<input>/<select>/<textarea> outside components/ui
+// may only shrink, batch by batch, as surfaces move to the ui
+// library (Button/IconButton/MenuItem, Input/Textarea/Select/
+// ColorInput/Slider/Checkbox/Radio/Switch, Chip/Segmented).
+// Caps are the measured counts when each batch landed; lower a
+// cap in the same change that removes controls, never raise one.
+// select + type="color" reached zero in batch 1 (Select /
+// ColorInput) and stay zero. main.tsx error-boundary buttons are
+// out of scope: they must render when the app itself has crashed.
+const NATIVE_CAPS = [
+  ["button", 428], // v1.6.22 batch 1 baseline
+  ["input", 63], // v1.6.22: 71 - 8 colour inputs -> ColorInput
+  ["textarea", 13], // v1.6.22 batch 1 baseline
+  ["select", 0], // v1.6.22: all 18 -> Select
+];
+const nativeScope = srcFiles.filter(
+  (f) =>
+    (f.startsWith("client/src/components/") &&
+      !f.startsWith("client/src/components/ui/")) ||
+    f === "client/src/App.tsx",
+);
+for (const [tag, cap] of NATIVE_CAPS) {
+  const re = new RegExp(`<${tag}\\b`, "g");
+  let count = 0;
+  for (const file of nativeScope) {
+    count += (readFileSync(join(root, file), "utf8").match(re) ?? []).length;
+  }
+  if (count > cap) {
+    fail(
+      "client/src/components",
+      0,
+      "native-control-ratchet",
+      `原生 <${tag}> ${count} 处超过棘轮上限 ${cap}，用 components/ui 组件，不要新增原生控件`,
+    );
+  }
+}
+{
+  let colorCount = 0;
+  for (const file of nativeScope) {
+    colorCount += (
+      readFileSync(join(root, file), "utf8").match(/type="color"/g) ?? []
+    ).length;
+  }
+  if (colorCount > 0) {
+    fail(
+      "client/src/components",
+      0,
+      "native-control-ratchet",
+      `原生 type="color" ${colorCount} 处，统一用 ui 的 ColorInput`,
+    );
   }
 }
 
