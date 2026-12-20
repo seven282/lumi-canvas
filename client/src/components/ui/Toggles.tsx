@@ -36,7 +36,7 @@ export function Switch(props: {
         }}
       >
         <span
-          className="absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.25)] transition-[left] duration-200"
+          className="absolute top-[2px] h-[27px] w-[27px] rounded-full bg-[var(--switch-thumb)] shadow-[var(--shadow-thumb)] transition-[left] duration-200"
           style={{ left: props.checked ? 22 : 2 }}
         />
       </span>
@@ -73,7 +73,7 @@ export function Checkbox(props: {
       />
       <span
         aria-hidden="true"
-        className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[6px] ${props.align === "start" ? "mt-0.5" : ""} ${props.disabled ? "opacity-50" : ""} border-[1.5px] transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] ${
+        className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-xs ${props.align === "start" ? "mt-0.5" : ""} ${props.disabled ? "opacity-50" : ""} border-[1.5px] transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] ${
           props.checked
             ? "border-transparent bg-[var(--accent)] text-[var(--on-accent)]"
             : "border-[var(--edge)] bg-[var(--surface)] text-transparent"

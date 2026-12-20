@@ -15,7 +15,7 @@ export function UiPreflight(props: { design: UiDesign }) {
     >
       <p className="flex items-center gap-1.5 text-sm font-semibold">
         {issues.some((i) => i.severity === "error") ? (
-          <TriangleAlert size={15} className="shrink-0 text-[#ff453a]" />
+          <TriangleAlert size={15} className="shrink-0 text-[var(--danger)]" />
         ) : (
           <ShieldCheck size={15} className="shrink-0 text-[var(--accent)]" />
         )}
@@ -23,7 +23,7 @@ export function UiPreflight(props: { design: UiDesign }) {
       </p>
       {issues.map((issue) => (
         <p key={issue.key} className="pt-1 text-xs leading-relaxed text-[var(--dim)]">
-          <span className={issue.severity === "error" ? "font-semibold text-[#ff453a]" : "font-semibold text-[#ff9f0a]"}>
+          <span className={issue.severity === "error" ? "font-semibold text-[var(--danger)]" : "font-semibold text-[var(--warning)]"}>
             {issue.severity === "error" ? "必须修" : "建议"} · {issue.label}
           </span>
           ：{issue.detail}

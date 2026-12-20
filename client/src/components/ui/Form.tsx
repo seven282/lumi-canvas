@@ -11,11 +11,11 @@ export function Field(props: {
   children: ReactNode;
 }) {
   return (
-    <label className="flex min-w-0 flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
+    <label className="flex min-w-0 flex-col gap-1 text-caption font-medium text-[var(--dim)]">
       {props.label}
       {props.children}
       {props.hint && (
-        <span className="text-[11px] font-normal leading-relaxed">{props.hint}</span>
+        <span className="text-caption font-normal leading-relaxed">{props.hint}</span>
       )}
     </label>
   );
@@ -53,7 +53,7 @@ export function ChipRow(props: {
 }) {
   return (
     <div>
-      <p className="pb-1.5 text-[11px] font-medium text-[var(--dim)]">{props.label}</p>
+      <p className="pb-1.5 text-caption font-medium text-[var(--dim)]">{props.label}</p>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={props.label}>
         {props.children}
       </div>

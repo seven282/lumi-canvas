@@ -2,6 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { textStyleOf, type TextStyle, textStyleData, TEXT_PRESETS, TEXT_COLORS } from "../../../lib/text-style";
 import { Bold, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
+import { CONTENT_BLACK, CONTENT_BRAND, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
@@ -40,7 +41,7 @@ export function TextStyleSection(props: {
                 style={{
                   background: hex
                     ? hex
-                    : "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)",
+                    : SWATCH_NONE,
                   borderColor:
                     style[field] === hex ? "var(--text)" : "var(--border)",
                 }}
@@ -65,7 +66,7 @@ export function TextStyleSection(props: {
                       onClick={() =>
                         apply({ ...preset.style, preset: preset.key })
                       }
-                      active={style.preset === preset.key} size="sm" className="px-3.5 py-1.5 text-[13px]"
+                      active={style.preset === preset.key} size="sm" className="px-3.5 py-1.5 text-label"
                     >
                       {preset.label}
                     </ToggleChip>
@@ -78,7 +79,7 @@ export function TextStyleSection(props: {
                   <Slider label="字号" min={12} max={96} step={1} value={Math.round(style.fontSize)} onChange={(v) =>
                       apply({ fontSize: v, preset: "" })
                     } />
-                  <span className="w-10 shrink-0 text-right text-[13px] tabular-nums">
+                  <span className="w-10 shrink-0 text-right text-label tabular-nums">
                     {Math.round(style.fontSize)}px
                   </span>
                 </div>
@@ -114,7 +115,7 @@ export function TextStyleSection(props: {
                     onClick={() =>
                       apply({ stroke: !style.stroke, preset: "" })
                     }
-                    active={style.stroke} size="md" className="px-3.5 py-2 text-[13px]"
+                    active={style.stroke} size="md" className="px-3.5 py-2 text-label"
                   >
                     描边
                   </ToggleChip>
@@ -129,18 +130,18 @@ export function TextStyleSection(props: {
                       swatch(hex, "color", `文字颜色 ${hex}`),
                     )}
                     <label
-                      className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-[11px] text-white"
+                      className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-caption text-[var(--on-solid)]"
                       title="自定义文字颜色"
                       style={{
                         background:
-                          "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)",
+                          SWATCH_RAINBOW,
                       }}
                     >
                       +
                       <ColorInput
                         aria-label="自定义文字颜色"
                         className="absolute inset-0 cursor-pointer opacity-0"
-                        value={style.color || "#f96302"}
+                        value={style.color || CONTENT_BRAND}
                         onChange={(e) =>
                           apply({ color: e.target.value, preset: "" })
                         }
@@ -158,18 +159,18 @@ export function TextStyleSection(props: {
                       swatch(hex, "bg", `背景色 ${hex}`),
                     )}
                     <label
-                      className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-[11px] text-white"
+                      className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-caption text-[var(--on-solid)]"
                       title="自定义背景色"
                       style={{
                         background:
-                          "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)",
+                          SWATCH_RAINBOW,
                       }}
                     >
                       +
                       <ColorInput
                         aria-label="自定义背景色"
                         className="absolute inset-0 cursor-pointer opacity-0"
-                        value={style.bg || "#000000"}
+                        value={style.bg || CONTENT_BLACK}
                         onChange={(e) =>
                           apply({ bg: e.target.value, preset: "" })
                         }

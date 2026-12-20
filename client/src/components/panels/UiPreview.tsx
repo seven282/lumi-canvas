@@ -105,14 +105,14 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
   } else if (e.type === "toggle") {
     inner = (
       <div style={{ width: 51, height: 31, borderRadius: 999, background: e.checked ? t.success : t.surface2, position: "relative", flexShrink: 0 }}>
-        <div style={{ position: "absolute", top: 2, [e.checked ? "right" : "left"]: 2, width: 27, height: 27, borderRadius: "50%", background: "#fff", boxShadow: "0 2px 6px rgba(0,0,0,.25)" } as CSSProperties} />
+        <div style={{ position: "absolute", top: 2, [e.checked ? "right" : "left"]: 2, width: 27, height: 27, borderRadius: "50%", background: "var(--switch-thumb)", boxShadow: "var(--shadow-thumb)" } as CSSProperties} />
       </div>
     );
     style.display = "flex"; style.alignItems = "center";
   } else if (e.type === "checkbox") {
     inner = (
       <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-        <span style={{ width: 22, height: 22, borderRadius: 6, border: `1px solid ${t.border}`, background: e.checked ? t.primary : "transparent", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>{e.checked ? "✓" : ""}</span>
+        <span style={{ width: 22, height: 22, borderRadius: 6, border: `1px solid ${t.border}`, background: e.checked ? t.primary : "transparent", color: "var(--on-solid)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>{e.checked ? "✓" : ""}</span>
         {e.text}
       </span>
     );

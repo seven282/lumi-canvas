@@ -23,8 +23,8 @@ export function UiFlowCheck(props: {
   const outOf = (nodeId: number) =>
     report.links.filter((l) => l.fromNodeId === nodeId);
   return (
-    <section aria-label="原型流程图与页面跳转检查" className="rounded-2xl bg-[var(--surface-2)] p-3">
-      <h3 className="flex items-center gap-1.5 text-[13px] font-semibold">
+    <section aria-label="原型流程图与页面跳转检查" className="rounded-card bg-[var(--surface-2)] p-3">
+      <h3 className="flex items-center gap-1.5 text-label font-semibold">
         <Route size={14} className="text-[var(--accent)]" />
         原型流程图 · 跳转检查
       </h3>
@@ -35,7 +35,7 @@ export function UiFlowCheck(props: {
             <div key={col.depth} className="flex shrink-0 items-start gap-1.5">
               {i > 0 && <ArrowRight size={14} className="mt-3 shrink-0 text-[var(--dim)]" />}
               <div className="flex w-[132px] flex-col gap-1.5">
-                <p className="text-[10px] font-medium text-[var(--dim)]">
+                <p className="text-caption font-medium text-[var(--dim)]">
                   {col.depth === -1 ? "到不了" : col.depth === 0 ? "当前页" : `第 ${col.depth} 跳`}
                 </p>
                 {col.boards.map((board) => (
@@ -51,13 +51,13 @@ export function UiFlowCheck(props: {
                   >
                     <p className="truncate">{board.title || "UI 画板"}</p>
                     {outOf(board.nodeId).map((link) => (
-                      <p key={link.elementId} className="mt-0.5 truncate text-[11px] font-normal text-[var(--dim)]">
+                      <p key={link.elementId} className="mt-0.5 truncate text-caption font-normal text-[var(--dim)]">
                         {link.elementName} → {link.toTitle}
                         {link.broken ? "（断链）" : link.selfLoop ? "（自跳）" : link.hidden ? "（隐藏）" : ""}
                       </p>
                     ))}
                     {outOf(board.nodeId).length === 0 && (
-                      <p className="mt-0.5 text-[11px] font-normal text-[var(--dim)]">无去向</p>
+                      <p className="mt-0.5 text-caption font-normal text-[var(--dim)]">无去向</p>
                     )}
                   </div>
                 ))}

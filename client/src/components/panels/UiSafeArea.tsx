@@ -22,7 +22,7 @@ export function UiSafeAreaControls(props: {
   const touchIssues = touchTargetIssues(props.design).length;
   return (
     <>
-      <span className="ml-1 text-[11px] font-medium text-[var(--dim)]">
+      <span className="ml-1 text-caption font-medium text-[var(--dim)]">
         安全区
       </span>
       <Chip
@@ -93,7 +93,7 @@ export function UiSafeAreaOverlay(props: {
           className="absolute left-0 bg-[var(--danger)] opacity-15 outline outline-1 outline-dashed outline-[var(--danger)]"
           style={{ top: zone.y, width: zone.w, height: zone.h }}
         >
-          <span className="absolute left-1 top-0.5 text-[10px] font-medium text-[var(--danger)]">
+          <span className="absolute left-1 top-0.5 text-caption font-medium text-[var(--danger)]">
             {zone.label}
           </span>
         </div>

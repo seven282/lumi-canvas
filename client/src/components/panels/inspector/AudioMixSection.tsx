@@ -26,9 +26,9 @@ export function AudioMixSection(props: {
               open={audioMixOpen}
               onToggle={() => setAudioMixOpen((o) => !o)}
             >
-              <p className="text-[13px] leading-relaxed">{audioMixHint(data)}</p>
+              <p className="text-label leading-relaxed">{audioMixHint(data)}</p>
               {(data.transcript ?? "").trim() && (
-                <p className={`mt-1.5 text-[13px] leading-relaxed ${fit.level === "over" ? "text-[var(--danger)]" : "text-[var(--dim)]"}`}>
+                <p className={`mt-1.5 text-label leading-relaxed ${fit.level === "over" ? "text-[var(--danger)]" : "text-[var(--dim)]"}`}>
                   台词{dur > 0 ? fit.hint : `约需 ${fit.speechSec} 秒说完，上传音频后自动对时长`}
                 </p>
               )}

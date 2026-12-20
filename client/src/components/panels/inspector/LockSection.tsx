@@ -8,7 +8,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { Button, Select, TileButton, ToggleChip } from "../../ui";
+import { Button, EmptyState, Select, TileButton, ToggleChip } from "../../ui";
 export function LockSection(input: {
   data: Record<string, string>;
   flushSave: () => Promise<boolean>;
@@ -42,7 +42,7 @@ export function LockSection(input: {
                 onClick={() =>
                   setData((d) => ({ ...d, locked: locked ? "" : "1" }))
                 }
-                active={locked} size="md" className="px-3.5 py-2 text-[13px]"
+                active={locked} size="md" className="px-3.5 py-2 text-label"
               >
                 {locked ? "解锁" : "锁定"}
               </ToggleChip>
@@ -54,7 +54,7 @@ export function LockSection(input: {
                   辅助参考图 · 已挂 {parseRefIds(data.refIds).length}/{SUBJECT_AUX_MAX} 张（主图在本卡上，点选挂上/摘下）
                 </p>
                 {imageOptions.length === 0 ? (
-                  <p className="mt-2 text-sm text-[var(--dim)]">还没有图片卡，先上传。</p>
+                  <EmptyState inline title="还没有图片卡，先上传。" />
                 ) : (
                   <div className="mt-2 grid grid-cols-4 gap-2">
                     {imageOptions.map((img) => {
@@ -76,9 +76,9 @@ export function LockSection(input: {
                         >
                           <img src={img.thumbUrl ?? img.imageUrl ?? ""} alt="" loading="lazy" decoding="async" className="h-14 w-full bg-[var(--surface-2)] object-cover" />
                           {active && (
-                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--selection)] text-white"><Check size={12} /></span>
+                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--selection)] text-[var(--on-solid)]"><Check size={12} /></span>
                           )}
-                          <span className="block truncate px-1 py-1 text-[10px] font-medium">{img.title || "未命名"}</span>
+                          <span className="block truncate px-1 py-1 text-caption font-medium">{img.title || "未命名"}</span>
                         </TileButton>
                       );
                     })}
@@ -122,7 +122,7 @@ export function LockSection(input: {
                           <ImagePlus size={16} />
                         </span>
                       )}
-                      <span className="block py-1 text-[11px] font-medium">
+                      <span className="block py-1 text-caption font-medium">
                         {slot.label}
                         {target ? "" : " · 空"}
                       </span>

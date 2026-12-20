@@ -42,7 +42,7 @@ export function UiGenerateDialog(props: {
   };
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="AI 生成 UI 界面"
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[var(--overlay-soft)] p-3 sm:items-center"
       onPointerDown={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
       <DialogPanel label="AI 生成 UI 界面" size="lg" scroll maxHeight="92%">
         <DialogHeader
@@ -144,7 +144,7 @@ export function PrototypePreview(props: {
   );
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`原型预览：${screen.title}`}
-      className="fixed inset-0 z-[70] flex flex-col bg-[#101012] text-white">
+      className="fixed inset-0 z-[70] flex flex-col bg-[var(--stage)] text-[var(--on-solid)]">
       <header className="flex shrink-0 items-center gap-2 px-3 pb-2 pt-safe-offset-3">
         <IconButton  aria-label="原型返回上一屏" disabled={stack.length <= 1}
           variant="overlay" className="justify-center"
@@ -153,12 +153,12 @@ export function PrototypePreview(props: {
         </IconButton>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{screen.title || design.name}</p>
-          <p className="truncate text-xs text-white/55">
+          <p className="truncate text-xs text-[var(--on-solid-faint)]">
             原型预览 · 第 {stack.length} 屏{hotspots.length > 0 ? ` · ${hotspots.length} 个可点区域（蓝框）` : " · 还没设置点击跳转"}
           </p>
         </div>
         <Button  aria-label="在画布上定位当前画板"
-          variant="overlay" size="md" className="py-2 text-[13px]"
+          variant="overlay" size="md" className="py-2 text-label"
           onClick={() => props.onLocate(screen.nodeId)}>
           定位画板
         </Button>
@@ -202,11 +202,11 @@ export function PrototypePreview(props: {
       <footer className="shrink-0 px-3 pb-safe-offset-3 pt-2">
         {outgoing.length > 0 && (
           <div className="mb-2 flex flex-wrap items-center gap-1.5" aria-label="连线流程">
-            <span className="text-xs text-white/55">流程连线</span>
+            <span className="text-xs text-[var(--on-solid-faint)]">流程连线</span>
             {outgoing.map((e, i) => (
               <Button key={i}
                 aria-label={`沿连线去「${titleOf(e.toId)}」`}
-                variant="overlay" size="sm" className="py-1.5 text-[13px]"
+                variant="overlay" size="sm" className="py-1.5 text-label"
                 onClick={() => go(e.toId)}>
                 {e.label ? `${e.label} → ` : "→ "}{titleOf(e.toId)}
               </Button>
@@ -218,14 +218,14 @@ export function PrototypePreview(props: {
             <ToggleChip key={s.nodeId}
               aria-label={`原型切到画板「${s.title || "UI 画板"}」`}
               aria-pressed={s.nodeId === currentId}
-              active={s.nodeId === currentId} tone="overlay" inactive="overlay" size="sm" className="shrink-0 py-1.5 text-[13px]"
+              active={s.nodeId === currentId} tone="overlay" inactive="overlay" size="sm" className="shrink-0 py-1.5 text-label"
               onClick={() => go(s.nodeId)}>
               {s.title || "UI 画板"}
             </ToggleChip>
           ))}
         </ScrollRow>
         {hotspots.length === 0 && outgoing.length === 0 && (
-          <p className="pt-1 text-center text-xs leading-relaxed text-white/55">
+          <p className="pt-1 text-center text-xs leading-relaxed text-[var(--on-solid-faint)]">
             还没有流程，给按钮设跳转或连线画板。
           </p>
         )}

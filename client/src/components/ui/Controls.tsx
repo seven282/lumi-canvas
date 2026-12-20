@@ -50,12 +50,12 @@ export function AdvancedFold(props: {
         aria-expanded={open}
         aria-label={`${open ? "收起" : "展开"}${label}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-1.5 py-1.5 text-left text-[13px] font-medium text-[var(--dim)]"
+        className="flex w-full items-center gap-1.5 py-1.5 text-left text-label font-medium text-[var(--dim)]"
       >
         <SlidersHorizontal size={14} className="shrink-0" />
         {label}
         {props.hint && (
-          <span className="min-w-0 flex-1 truncate text-right text-[11px] font-normal">
+          <span className="min-w-0 flex-1 truncate text-right text-caption font-normal">
             {props.hint}
           </span>
         )}

@@ -2,6 +2,7 @@
 // UiDesign): per element type, which of 默认/按下/禁用 exist on the
 // board and which are missing, in the walkthrough tab.
 import { LayoutGrid } from "lucide-react";
+import { EmptyState } from "../ui";
 import { UI_ELEMENT_STATES, UI_STATE_LABELS, type UiDesign } from "../../lib/ui-design";
 import { stateMatrix, stateMatrixSummary } from "../../lib/ui-state-matrix";
 
@@ -9,7 +10,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
   const rows = stateMatrix(props.design);
   return (
     <div
-      className="rounded-2xl bg-[var(--surface-2)] px-3 py-2.5"
+      className="rounded-card bg-[var(--surface-2)] px-3 py-2.5"
       role="group"
       aria-label="组件状态矩阵"
     >
@@ -18,7 +19,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
         组件状态矩阵
       </p>
       {rows.length === 0 ? (
-        <p className="pt-1 text-xs text-[var(--dim)]">画板是空的，先加组件。</p>
+        <EmptyState inline title="画板是空的，先加组件。" />
       ) : (
         <table className="mt-1.5 w-full text-xs tabular-nums">
           <thead>
@@ -46,7 +47,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
                     {row.counts[s] || "—"}
                   </td>
                 ))}
-                <td className="py-0.5 text-right text-[#ff9f0a]">
+                <td className="py-0.5 text-right text-[var(--warning)]">
                   {row.missing.map((s) => UI_STATE_LABELS[s]).join("、")}
                 </td>
               </tr>
@@ -54,7 +55,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
           </tbody>
         </table>
       )}
-      <p className="pt-1 text-[11px] leading-relaxed text-[var(--dim)]">
+      <p className="pt-1 text-caption leading-relaxed text-[var(--dim)]">
         {stateMatrixSummary(props.design)}
       </p>
     </div>

@@ -14,7 +14,7 @@ export function UiDesignAiTab(props: {
   const { renderFindings } = props;
   return (
           <div className="flex flex-col gap-3 pt-1">
-            <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
+            <label className="flex flex-col gap-1 text-caption font-medium text-[var(--dim)]">
               一句话改稿
               <Textarea variant="dense" {...FIELDS.reviseUiDesign.instruction} aria-label="AI 改稿要求" rows={3} value={aiText} placeholder="如：改成记账 App 首页，主色换绿色，加本月支出图表和底部标签栏" onChange={(e) => { setAiText(e.target.value); setAiError(""); }} />
             {aiError && <p role="alert" className="text-xs text-[var(--danger)]">{aiError}</p>}
@@ -40,7 +40,7 @@ export function UiDesignAiTab(props: {
                     {f.severity === "high" ? "重要" : f.severity === "medium" ? "建议" : "打磨"}
                   </span>{" "}{f.title}
                 </p>
-                <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">{f.detail}</p>
+                <p className="mt-1 text-label leading-relaxed text-[var(--dim)]">{f.detail}</p>
               </div>
             ))}
             {renderFindings()}

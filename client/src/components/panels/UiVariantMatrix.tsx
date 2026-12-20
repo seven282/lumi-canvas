@@ -2,6 +2,7 @@
 // walkthrough tab beside the state matrix — which named variants
 // each component type uses, and how many are hand-styled custom.
 import { Shapes } from "lucide-react";
+import { EmptyState } from "../ui";
 import type { UiDesign } from "../../lib/ui-design";
 import { variantMatrix, variantMatrixSummary } from "../../lib/ui-variant-matrix";
 
@@ -9,7 +10,7 @@ export function UiVariantMatrix(props: { design: UiDesign }) {
   const rows = variantMatrix(props.design);
   return (
     <div
-      className="rounded-2xl bg-[var(--surface-2)] px-3 py-2.5"
+      className="rounded-card bg-[var(--surface-2)] px-3 py-2.5"
       role="group"
       aria-label="组件变体矩阵"
     >
@@ -18,9 +19,7 @@ export function UiVariantMatrix(props: { design: UiDesign }) {
         组件变体矩阵
       </p>
       {rows.length === 0 ? (
-        <p className="pt-1 text-xs text-[var(--dim)]">
-          还没有可做变体的组件。
-        </p>
+        <EmptyState inline title="还没有可做变体的组件" />
       ) : (
         <ul className="mt-1.5 flex flex-col gap-1.5">
           {rows.map((row) => (
@@ -41,7 +40,7 @@ export function UiVariantMatrix(props: { design: UiDesign }) {
           ))}
         </ul>
       )}
-      <p className="pt-1 text-[11px] leading-relaxed text-[var(--dim)]">
+      <p className="pt-1 text-caption leading-relaxed text-[var(--dim)]">
         {variantMatrixSummary(props.design)}
       </p>
     </div>

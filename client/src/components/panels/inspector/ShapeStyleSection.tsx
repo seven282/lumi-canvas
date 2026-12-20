@@ -2,6 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { shapeStyleOf, type ShapeStyle, shapeStyleData, SHAPE_TYPES } from "../../../lib/core";
 import { TEXT_COLORS } from "../../../lib/text-style";
+import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { ColorInput, Slider, SwatchButton, ToggleChip } from "../../ui";
@@ -31,7 +32,7 @@ export function ShapeStyleSection(props: {
                     aria-pressed={style[field] === ""}
                     onClick={() => apply({ [field]: "" })}
                     size={28}
-                    style={{ background: "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)", borderColor: style[field] === "" ? "var(--text)" : "var(--border)" }}
+                    style={{ background: SWATCH_NONE, borderColor: style[field] === "" ? "var(--text)" : "var(--border)" }}
                   />
                   {TEXT_COLORS.map((hex) => (
                     <SwatchButton
@@ -43,9 +44,9 @@ export function ShapeStyleSection(props: {
                       style={{ background: hex, borderColor: style[field] === hex ? "var(--text)" : "var(--border)" }}
                     />
                   ))}
-                  <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-[11px] text-white" title={`自定义${label}`} style={{ background: "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)" }}>
+                  <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-caption text-[var(--on-solid)]" title={`自定义${label}`} style={{ background: SWATCH_RAINBOW }}>
                     +
-                    <ColorInput aria-label={`自定义${label}`} className="absolute inset-0 cursor-pointer opacity-0" value={style[field] || "#2f8fc4"} onChange={(e) => apply({ [field]: e.target.value })} />
+                    <ColorInput aria-label={`自定义${label}`} className="absolute inset-0 cursor-pointer opacity-0" value={style[field] || CONTENT_SHAPE_FILL} onChange={(e) => apply({ [field]: e.target.value })} />
                   </label>
                 </div>
               </div>
@@ -54,7 +55,7 @@ export function ShapeStyleSection(props: {
               <div className="mt-2.5 flex items-center gap-2">
                 <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">{label}</span>
                 <Slider label={label} min={min} max={max} value={value} onChange={onChange} />
-                <span className="w-12 shrink-0 text-right text-[13px] tabular-nums">{value}{unit}</span>
+                <span className="w-12 shrink-0 text-right text-label tabular-nums">{value}{unit}</span>
               </div>
             );
             return (
@@ -66,7 +67,7 @@ export function ShapeStyleSection(props: {
                       aria-label={`改为${t.label}`}
                       aria-pressed={style.shapeType === t.key}
                       onClick={() => apply({ shapeType: t.key })}
-                      active={style.shapeType === t.key} size="sm" className="px-3.5 py-1.5 text-[13px]"
+                      active={style.shapeType === t.key} size="sm" className="px-3.5 py-1.5 text-label"
                     >
                       {t.label}
                     </ToggleChip>

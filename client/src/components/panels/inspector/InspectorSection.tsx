@@ -24,9 +24,9 @@ export function InspectorSection(props: {
         onClick={props.onToggle}
         variant="bare" className="w-full py-2.5"
       >
-        <span className="shrink-0 text-[13px] font-semibold">{props.title}</span>
+        <span className="shrink-0 text-label font-semibold">{props.title}</span>
         {props.hint && (
-          <span className="min-w-0 flex-1 truncate text-right text-[11px] text-[var(--dim)]">
+          <span className="min-w-0 flex-1 truncate text-right text-caption text-[var(--dim)]">
             {props.hint}
           </span>
         )}

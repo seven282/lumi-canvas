@@ -27,7 +27,7 @@ export { MenuItem, MenuGroup, MenuDivider, ContextMenuItem } from "./Menu";
 export { DialogShell, DialogPanel, DialogHeader, useDialogKeyboard } from "./Dialog";
 export { Input, Textarea, Select, ColorInput, FileInput } from "./Input";
 export type { InputVariant } from "./Input";
-export { Spinner, EmptyState, SkeletonRows, Toast } from "./Feedback";
+export { Spinner, EmptyState, SkeletonRows, SkeletonBlock, FavoriteStar, Toast } from "./Feedback";
 export type { ToastNotice } from "./Feedback";
 export { Segmented, AdvancedFold, HelpSection } from "./Controls";
 export { ScrollRow } from "./ScrollRow";

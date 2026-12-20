@@ -55,7 +55,7 @@ export function ContextMenuItem(props: {
     >
       <span className="min-w-0 flex-1 truncate">{props.label}</span>
       {props.hint && (
-        <span className="shrink-0 text-[11px] text-[var(--dim)]">
+        <span className="shrink-0 text-caption text-[var(--dim)]">
           {props.hint}
         </span>
       )}

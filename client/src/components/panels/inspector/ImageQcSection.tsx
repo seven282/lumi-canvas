@@ -31,10 +31,10 @@ export function ImageQcSection(props: {
             >
               <ul className="space-y-1.5">
                 {checks.map((c) => (
-                  <li key={c.key} className="flex items-start gap-2 text-[13px] leading-relaxed">
+                  <li key={c.key} className="flex items-start gap-2 text-label leading-relaxed">
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
                         c.status === "ok"
                           ? "bg-[var(--success-soft)] text-[var(--success)]"
                           : c.status === "warn"
@@ -52,7 +52,7 @@ export function ImageQcSection(props: {
                 ))}
               </ul>
               <p className="mt-3 text-xs font-medium text-[var(--dim)]">衔接提示{data.frameLink ? "" : "（草稿，写入后可改）"}</p>
-              <p className="mt-1 whitespace-pre-wrap break-words rounded-xl bg-[var(--surface-2)] p-2.5 text-[13px] leading-relaxed text-[var(--dim)]">{hint}</p>
+              <p className="mt-1 whitespace-pre-wrap break-words rounded-xl bg-[var(--surface-2)] p-2.5 text-label leading-relaxed text-[var(--dim)]">{hint}</p>
               {!data.frameLink && (
                 <Button variant="ghost" className="mt-2 w-full"
                   aria-label="把衔接提示草稿写入这张卡"

@@ -45,10 +45,10 @@ export function ShotQcSection(input: {
             >
               <ul className="space-y-1.5">
                 {checks.map((c) => (
-                  <li key={c.key} className="flex items-start gap-2 text-[13px] leading-relaxed">
+                  <li key={c.key} className="flex items-start gap-2 text-label leading-relaxed">
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
                         c.status === "ok"
                           ? "bg-[var(--success-soft)] text-[var(--success)]"
                           : c.status === "warn"
@@ -79,17 +79,17 @@ export function ShotQcSection(input: {
                   audioSec,
                 });
                 return (
-                  <div className="mt-3 rounded-2xl bg-[var(--surface-2)] px-3 py-2.5">
+                  <div className="mt-3 rounded-card bg-[var(--surface-2)] px-3 py-2.5">
                     <p className="text-xs font-semibold">配音对齐</p>
                     <p
                       role="status"
-                      className={`mt-1 text-[13px] leading-relaxed ${align.level === "audio-longer" ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}
+                      className={`mt-1 text-label leading-relaxed ${align.level === "audio-longer" ? "font-medium text-[var(--danger)]" : "text-[var(--dim)]"}`}
                     >
                       {align.hint}
                     </p>
                     {suggestion.sec > 0 && (
                       <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span className="text-[13px] text-[var(--dim)]">{suggestion.hint}</span>
+                        <span className="text-label text-[var(--dim)]">{suggestion.hint}</span>
                         {shotSec !== suggestion.sec && (
                           <Button variant="primary" size="sm"
                             aria-label={`应用建议时长 ${suggestion.sec} 秒到这个镜头`}
@@ -113,7 +113,7 @@ export function ShotQcSection(input: {
                     aria-label={`质检结论：${v}`}
                     aria-pressed={verdict === v}
                     onClick={() => setData((d) => ({ ...d, qcVerdict: verdict === v ? "未检" : v }))}
-                    active={verdict === v} size="md" className="flex-1 py-2 text-[13px]"
+                    active={verdict === v} size="md" className="flex-1 py-2 text-label"
                   >
                     {v}
                   </ToggleChip>

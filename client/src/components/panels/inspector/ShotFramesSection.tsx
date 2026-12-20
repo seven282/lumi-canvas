@@ -11,7 +11,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { Button, Select, TileButton, ToggleChip } from "../../ui";
+import { Button, EmptyState, Select, TileButton, ToggleChip } from "../../ui";
 export function ShotFramesSection(input: {
   data: Record<string, string>;
   imageOptions: CanvasNode[];
@@ -85,7 +85,7 @@ export function ShotFramesSection(input: {
                 出场主体 / 人物（点选引用，生成时自动拼入一致性提示词）
               </p>
               {props.allNodes.filter((n) => n.kind === "subject" || n.kind === "character").length === 0 ? (
-                <p className="mt-1 text-sm text-[var(--dim)]">还没有主体卡，先建一张。</p>
+                <EmptyState inline title="还没有主体卡，先建一张。" />
               ) : (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {props.allNodes
@@ -116,7 +116,7 @@ export function ShotFramesSection(input: {
                 音频（点选连到这一镜，导出分镜与时间线预览会带上）
               </p>
               {props.allNodes.filter((n) => n.kind === "audio").length === 0 ? (
-                <p className="mt-1 text-sm text-[var(--dim)]">还没有音频卡，先上传。</p>
+                <EmptyState inline title="还没有音频卡，先上传。" />
               ) : (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {props.allNodes
@@ -153,7 +153,7 @@ export function ShotFramesSection(input: {
               <p className="mt-2 text-xs font-medium text-[var(--dim)]">
                 视频提示词预览
               </p>
-              <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-[var(--surface-2)] p-2.5 text-[13px] leading-relaxed text-[var(--dim)]">
+              <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-[var(--surface-2)] p-2.5 text-label leading-relaxed text-[var(--dim)]">
                 {shotVideoPrompt(
                   { ...node, title, data },
                   props.linkedCharacters,
@@ -195,7 +195,7 @@ export function ShotFramesSection(input: {
                   模型适配 · {videoModelOf(data.model).label}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{videoModelOf(data.model).hint}在「更多设定 → 目标模型」切换，复制和逐镜导出自动按该格式打包。</p>
-                <p className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-[var(--surface-2)] p-2.5 text-[13px] leading-relaxed text-[var(--dim)]">
+                <p className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-[var(--surface-2)] p-2.5 text-label leading-relaxed text-[var(--dim)]">
                   {formatModelPrompt(
                     data.model ?? "",
                     shotPartsOf(
