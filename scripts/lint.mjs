@@ -418,10 +418,13 @@ for (const [needle, detail] of [
 // ColorInput); input/textarea reached zero in batch 2
 // (v1.6.23: Input/Textarea variants + Slider + FileInput, the
 // per-file inputCls strings and their prop chain deleted).
-// Only button remains. main.tsx error-boundary buttons are
+// Batch 3 (v1.6.24) moved the 169 static-class pill buttons
+// to Button (primary/ghost/surface/danger x sm/md); the rest
+// are icon-square / row / template-class buttons for later
+// batches. main.tsx error-boundary buttons are
 // out of scope: they must render when the app itself has crashed.
 const NATIVE_CAPS = [
-  ["button", 428], // v1.6.22 batch 1 baseline
+  ["button", 259], // v1.6.24 batch 3: 169 pill -> Button
   ["input", 0], // v1.6.23 batch 2: all -> Input/Slider/FileInput
   ["textarea", 0], // v1.6.23 batch 2: all -> Textarea
   ["select", 0], // v1.6.22: all 18 -> Select

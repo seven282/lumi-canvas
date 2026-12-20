@@ -76,7 +76,7 @@ describe("ui primitives batch 2 (Input variants / Slider / FileInput)", () => {
     const lint = read("scripts/lint.mjs");
     expect(lint).toContain('["input", 0]');
     expect(lint).toContain('["textarea", 0]');
-    expect(lint).toContain('["button", 428]');
-    expect(countInApp(/<button\b/g)).toBeLessThanOrEqual(428);
+    expect(lint).toContain('["button", 259]');
+    expect(countInApp(/<button\b/g)).toBeLessThanOrEqual(259);
   });
 });

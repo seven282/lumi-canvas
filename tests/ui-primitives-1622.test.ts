@@ -76,7 +76,7 @@ describe("ui primitives batch 1 (Select / ColorInput)", () => {
     // Caps recorded in lint.mjs; counts must not exceed them.
     // Lower both together in later batches, never raise.
     const caps: Record<string, number> = {
-      button: 428,
+      button: 259, // v1.6.24 batch 3: pill buttons -> Button
       input: 0, // v1.6.23 batch 2 cleared input/textarea
       textarea: 0,
       select: 0,
