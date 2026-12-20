@@ -1,12 +1,14 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { sortedShots } from "../../lib/node-utils";
 import { type CanvasEdge, type CanvasNode, type Viewport } from "../../lib/types";
 import { Minimap } from "../panels/Minimap";
 import { TimelinePanel, TimelinePreview } from "../panels/TimelinePanel";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 
-export function TimelineDock(props: {
+export const TimelineDock = memo(function TimelineDock(props: {
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
   animateViewport: (target: Viewport, baseMs?: number) => void;
   canvasRef: RefObject<HTMLDivElement | null>;
@@ -154,4 +156,4 @@ export function TimelineDock(props: {
         )}
     </>
   );
-}
+}, chromePropsEqual);

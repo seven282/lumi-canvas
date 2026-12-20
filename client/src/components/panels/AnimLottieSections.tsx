@@ -7,6 +7,7 @@ import { LOTTIE_SPEEDS, type LottieLoop, type LottieSettings, buildLottieHtmlPag
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
 import { useLottiePlayback } from "../../hooks/useLottiePlayback";
+import { loadLottiePlayer } from "../../lib/lottie-player";
 import { Button, Segmented, Spinner, IconButton } from "../ui";
 import { CirclePlay, Download, Pause, Play, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -59,13 +60,12 @@ export function LottiePlayer(props: {
     setFailed(false);
     void (async () => {
       try {
-        const [text, mod] = await Promise.all([
+        const [text, player] = await Promise.all([
           fetchLottieText(url),
-          // Light build: SVG renderer without the expression
-          // engine (the full player's eval is refused by the
-          // closed-bundle build); shape/mask/keyframe animations
-          // — the overwhelming majority — play identically.
-          import("lottie-web/build/player/lottie_light"),
+          // Player loads on demand from CDN (lib/lottie-player):
+          // the single-file platform bundle inlines dynamic
+          // import(), so bundling lottie-web taxed every open.
+          loadLottiePlayer(),
         ]);
         if (cancelled || !hostRef.current) return;
         const parsed = parseLottieJson(text);
@@ -74,7 +74,7 @@ export function LottiePlayer(props: {
           return;
         }
         hostRef.current.textContent = "";
-        const anim = mod.default.loadAnimation({
+        const anim = player.loadAnimation({
           container: hostRef.current,
           renderer: "svg",
           loop: loop !== "once",

@@ -31,7 +31,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     Selection is the code-export scope, stated up
                     front; no silent card swapping. */}
                 <div className="flex items-center gap-2 px-2.5 pb-0.5 pt-2">
-                  <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight">
+                  <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight" title={`导出「${activeBoard?.name ?? "项目"}」 · ${nodes.length} 张卡`}>
                     导出「{activeBoard?.name ?? "项目"}」
                     <span className="ml-2 text-xs font-normal text-[var(--dim)]">
                       {nodes.length} 张卡
@@ -49,6 +49,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                 <p
                   className="truncate px-2.5 pb-1.5 text-xs text-[var(--dim)]"
                   role="status"
+                  title={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 只导这张卡` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
                 >
                   {exportSelection.length === 0
                     ? "未选中 · 代码导出全部 UI 画板，其余导出整项目"
@@ -211,7 +212,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                   aria-label="更多格式"
                   aria-expanded={showExportMore}
                   onClick={() => setShowExportMore((v) => !v)}
-                  size="sm" className="w-full rounded-card px-2.5 py-1.5 focus-visible:bg-[var(--surface-2)] focus-visible:outline-none"
+                  size="sm" className="w-full rounded-card px-2.5 py-1.5 focus-visible:bg-[var(--surface-2)]"
                 >
                   <span
                     aria-hidden="true"

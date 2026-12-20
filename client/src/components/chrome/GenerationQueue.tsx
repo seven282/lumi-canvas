@@ -1,12 +1,14 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { queueEtaMs, generationCostHint, formatDurationMs } from "../../lib/core";
 import { Button, Spinner, IconButton } from "../ui";
 import { Check, ChevronDown, Square, RefreshCw, X, AlertTriangle, Clock } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type GenJob, type BatchGenState } from "../../lib/app-shared";
 
-export function GenerationQueue(props: {
+export const GenerationQueue = memo(function GenerationQueue(props: {
   batchCancelRef: RefObject<boolean>;
   batchGen: BatchGenState | null;
   batchSkipRef: RefObject<Set<string>>;
@@ -117,7 +119,7 @@ export function GenerationQueue(props: {
                           ? <AlertTriangle size={14} className="shrink-0 text-[var(--danger)]" />
                           : <Clock size={14} className="shrink-0 text-[var(--dim)]" />}
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate">
+                      <span className="block truncate" title={it.title} data-i18n-ignore>
                         {it.title}
                         {it.priority && (
                           <span className="ml-1.5 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-caption font-semibold text-[var(--accent)]">
@@ -169,4 +171,4 @@ export function GenerationQueue(props: {
         })()}
     </>
   );
-}
+}, chromePropsEqual);

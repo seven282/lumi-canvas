@@ -101,7 +101,7 @@ export function GanttBoard(props: {
                           onClick={() => props.onLocate(node)}
                         >
                           <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
-                          <span className="max-w-45 truncate text-label font-medium">{titleOf(node)}</span>
+                          <span className="max-w-45 truncate text-label font-medium" title={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
                         </RowButton>
                         <span className="text-caption tabular-nums text-[var(--dim)]">
                           {ganttRangeLabel(row)}
@@ -244,7 +244,7 @@ export function GanttBoard(props: {
                       onClick={() => props.onLocate(node)}
                     >
                       <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
-                      <span className="truncate text-label font-medium">{titleOf(node)}</span>
+                      <span className="truncate text-label font-medium" title={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
                     </RowButton>
                     {!props.readOnly && dateInput(node, "due", "")}
                   </li>

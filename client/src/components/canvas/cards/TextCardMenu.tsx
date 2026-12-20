@@ -145,7 +145,7 @@ export function TextCardMenu(input: {
                         />
                       ))}
                       <label
-                        className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--solid-border)] text-caption text-[var(--on-solid)]"
+                        className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--solid-border)] text-label text-[var(--on-solid)]"
                         title="自定义颜色"
                         style={{
                           background:

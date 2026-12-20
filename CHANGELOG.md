@@ -4,6 +4,47 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.34] - 2026-12-20
+
+### 代码审查第二轮 40 项修复（P0×1 / P1×7 / P2×31 / P3×1）
+- 数据安全：boards 加 rev 乐观锁（迁移 0012），整板撤销/恢复
+  必带 expectedRev，批内守卫语句原子拒绝旧设备覆盖；批量保存
+  冲突整批回滚（守卫语句），不再部分提交却报未覆盖；媒体上传
+  四处 CAS + 严格递增 updatedAt，竞态失败清理新 blob；建卡/
+  连线/模板/资产/主体/aux 全路径统一 5000 卡/10000 边容量守卫，
+  恢复截断回传 dropped 计数并提示；整包 16MB/单卡 data 64KB
+  字节预算；id 必须为正，删除类 action 回传 deleted 实报；
+  placeAuxCards 单 batch 原子落位；项目/书签分页+total，回收
+  站/生成历史/模板保留上限，快照按真实 UTF-8 字节计预算 +
+  全库 192MB 上限修剪最旧自动快照，手动快照超 64MB 拒绝；
+  viewer 角色服务端守卫（view 只读，写 action 拒绝，契约与
+  范围见 SECURITY.md）；0011 的 8 张 *_bak_* 备份表随 0012
+  删除并加迁移门禁防再积压。
+- 性能：Lottie 播放器移出首包（按需加载 pinned CDN，失败降级
+  提示）；chrome/面板 memo 比较器，平移缩放不再整树重渲染；
+  拖卡/框选/缩放 rAF 合并；建/删/复制/连线等变更本地 patch
+  缓存代替整板重拉（rev 本地镜像）；抠图移入 Blob Worker；
+  资产库服务端搜索/分类/分页（默认 120 条，摘要列）；五处
+  导出改异步 ZIP；中文模式 i18n observer 断开、en 卡片子树
+  剪枝；translate/rotate 独立属性兼容覆盖关双重偏移；毛玻璃
+  与滚动遮罩在粗指针/流畅模式/平移中降级（glass.css 独立层）。
+- UI/无障碍：主体库/GlobalSearch/AI 面板补错误态+重试；菜单
+  触发器 aria-haspopup 补齐+lint 护栏；截断文本 title 棘轮；
+  aria-label 内嵌用户标题「」保护不误译；表单标签改 label
+  字阶（caption 棘轮 191→164）；ICON_SIZE 按实测主流修订
+  13/15/17/22 + 阶梯外尺寸棘轮；lib 硬编码色纳入令牌门；
+  暗色令牌删 media 双份只留 theme 类一份；导出菜单焦点环
+  恢复；选中工具栏参考图锁改 Shield 异形图标。
+- 工程：Release workflow 补 typecheck 依赖，CI 缺失门禁直接
+  红；自动快照失败重试+连续失败提示，吞错审计上报；覆盖率
+  三档报表（lib/components+hooks/server actions）；行为测试
+  补 DOM 交互；localStorage 离线缓存/草稿运行时结构校验；
+  集成覆盖下限 50→57 并补假 inference 的 AI action 用例；
+  README/文档漂移修正 + check-version 守卫 action 数；
+  lib/core barrel 导入棘轮；shared.ts 按职责拆
+  shared-board-state/board-guard/viewer-guard，CSS/脚本行数
+  棘轮登记；依赖卫生清理 recharts/zod/lottie-web 残留。
+
 ## [1.6.33] - 2026-12-20
 
 ### 参考图话术一致性复核（自动进化一轮）

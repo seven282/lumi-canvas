@@ -1,11 +1,9 @@
 import { setFailureNoticeText } from "@hatch/space-sdk/client";
 import { t } from "./lib/i18n";
 import { useLocale } from "./hooks/useLocale";
-
 // Component engineering (v0.8.0): UI primitives, canvas/panel
 // components, hooks and tokens live in their own modules — see
 // docs/COMPONENTS.md. App.tsx is composition + canvas logic only.
-
 // Component engineering round 2 (v0.9.0): card registry, node/text/
 // prompt/export/save logic, canvas SVG, minimap and global search live
 // in their own modules — see docs/COMPONENTS.md.
@@ -13,7 +11,6 @@ import { useLocale } from "./hooks/useLocale";
 import { collectDroppedFiles } from "./lib/drop-files";
 import { gridSpacing } from "./lib/shortcuts";
 import { canvasBgOf } from "./lib/canvas-appearance";
-
 import { ZoomBar } from "./components/chrome/ZoomBar";
 import { TopBar } from "./components/chrome/TopBar";
 import { LeftRail } from "./components/chrome/LeftRail";
@@ -137,7 +134,6 @@ export function App() {
     selectedIds, serverNodes, setHistoryBusy, setHistoryVersion, setSelectedEdgeId, setSelection,
     showNotice,
   });
-  useAutoSnapshots({ activeBoardId, boardQuery, edges, lastStateRef, queryClient, serverNodes });
   const {
     snapshotsQuery, createNode, updateNode, deleteNode, duplicateNode, removeNodeImage,
     saveNodeTemplate, createEdge, deleteEdge, uploadImage, generateFromCard, batchUpdateNodes,
@@ -155,6 +151,7 @@ export function App() {
     setShowAssets, setShowSearch, setShowTopMore, setStaggerBoardId, setViewport, showError,
     showHistory, showNotice, syncQuery, undo, undoDelete, viewport,
   });
+  useAutoSnapshots({ activeBoardId, boardQuery, edges, lastStateRef, logClient, queryClient, serverNodes, showNotice });
   const {
     screenToWorld, zoomStep, onCanvasPointerDown, onNodePointerDown, onResizePointerDown, onCanvasPointerMove,
     endPointer,
@@ -282,6 +279,7 @@ export function App() {
   return (
     <div
       data-app-mounted="true"
+      data-panning={panning ? "1" : undefined}
       className="app-shell relative flex overflow-hidden bg-[var(--bg)] text-[var(--text)]"
     >
       <AssetColumn
@@ -383,6 +381,9 @@ export function App() {
             style={{
               transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.k})`,
               transformOrigin: "0 0",
+              // Promote only while panning (item 7); a permanent
+              // will-change would pin a huge layer on old phones.
+              willChange: panning ? "transform" : undefined,
             }}
           >
             <CanvasWorld

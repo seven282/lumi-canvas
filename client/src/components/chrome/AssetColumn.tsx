@@ -1,5 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type BuiltinLayerState, type OverlayLayer } from "../../lib/core";
 import { AssetList, LibraryPanel, type CardSearchNav } from "../panels/AssetPanels";
 import { LayersPanel } from "../panels/LayersPanel";
@@ -7,7 +9,7 @@ import { SubjectPanel } from "../panels/TimelinePanel";
 import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 
-export function AssetColumn(props: {
+export const AssetColumn = memo(function AssetColumn(props: {
   edges: CanvasEdge[];
   activeBoardId: number | null;
   activeLayerId: string | null;
@@ -168,4 +170,4 @@ export function AssetColumn(props: {
         ))}
     </>
   );
-}
+}, chromePropsEqual);

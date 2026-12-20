@@ -1,5 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type BoardStateSnapshot } from "../../lib/app-shared";
 import { type Viewport } from "../../lib/types";
 import { BookmarkMenu } from "../panels/BookmarkMenu";
@@ -7,7 +9,7 @@ import { MenuDivider, MenuItem, IconButton, ToggleChip } from "../ui";
 import { Undo2, Redo2, Check, Maximize, Focus, Film, Layers, Map as MapIcon, Bookmark } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 
-export function ZoomBar(props: {
+export const ZoomBar = memo(function ZoomBar(props: {
   activeBoardId: number | null;
   animateViewport: (target: Viewport, baseMs?: number) => void;
   bookmarksPresence: { mounted: boolean; leaving: boolean; };
@@ -164,6 +166,7 @@ export function ZoomBar(props: {
             <IconButton
               data-popup
               aria-label="书签视角"
+              aria-haspopup="menu"
               aria-expanded={showBookmarks}
               variant="toolbar" size={32} active={showBookmarks} className="relative zoom-tip-btn justify-center min-h-0"
               onClick={() => { closeMenus("bookmarks"); closePanels(); setShowBookmarks((v) => !v); }}
@@ -188,4 +191,4 @@ export function ZoomBar(props: {
         </div>
     </>
   );
-}
+}, chromePropsEqual);

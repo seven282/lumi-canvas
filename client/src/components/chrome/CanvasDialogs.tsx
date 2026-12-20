@@ -1,5 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { boardStateKey, type ExportScope } from "../../lib/app-shared";
 import { stableDataHash, hasCardImage, type OfflineQueueEntry } from "../../lib/core";
 import { referenceNodeFor } from "../../lib/image-tools";
@@ -17,8 +19,8 @@ import { type Dispatch, type SetStateAction } from "react";
 import { collectionCounts } from "../../lib/collections";
 import { type BatchDialogMode, type CanvasNode, type CanvasEdge } from "../../lib/types";
 
-export function CanvasDialogs(props: {
-  activeBoard: { id: number; name: string; nodeCount: number; updatedAt: string; } | null;
+export const CanvasDialogs = memo(function CanvasDialogs(props: {
+  activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
   activeBoardId: number | null;
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
   angleNodeId: number | null;
@@ -417,4 +419,4 @@ export function CanvasDialogs(props: {
         )}
     </>
   );
-}
+}, chromePropsEqual);

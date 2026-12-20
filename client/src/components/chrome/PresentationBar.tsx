@@ -1,6 +1,8 @@
 // Presentation mode bar （画布演示模式， v1.2.9): chrome hides, this
 // bottom bar walks the board card by card. Arrow keys / space step,
 // Esc exits; touch targets stay thumb-sized on phones.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { useEffect } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
@@ -9,7 +11,7 @@ presentationProgress,
 } from "../../lib/presentation";
 import { IconButton } from "../ui";
 
-export function PresentationBar(props: {
+export const PresentationBar = memo(function PresentationBar(props: {
   index: number;
   total: number;
   title: string;
@@ -42,7 +44,7 @@ export function PresentationBar(props: {
         <ChevronLeft size={19} />
       </IconButton>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-center text-label font-semibold">
+        <p className="truncate text-center text-label font-semibold" title={props.title || "未命名"} data-i18n-ignore={props.title ? true : undefined}>
           {props.title || "未命名"}
         </p>
         <div
@@ -76,4 +78,4 @@ export function PresentationBar(props: {
       </IconButton>
     </div>
   );
-}
+}, chromePropsEqual);

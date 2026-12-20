@@ -1,12 +1,14 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { searchHitCountLabel } from "../../lib/core";
 import { type CardSearchNav } from "../panels/AssetPanels";
 import { Search, ChevronUp, ChevronDown, X } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { IconButton } from "../ui";
 
-export function SearchNavCapsule(props: {
+export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
   activeBoardId: number | null;
   assetsPresence: { mounted: boolean; leaving: boolean; };
   cardSearchNav: CardSearchNav | null;
@@ -30,7 +32,7 @@ export function SearchNavCapsule(props: {
             >
               <span className="flex min-w-0 items-center gap-1.5 pl-2.5 text-label">
                 <Search size={14} className="shrink-0 opacity-70" />
-                <span className="max-w-27.5 truncate">{cardSearchNav.query}</span>
+                <span className="max-w-27.5 truncate" title={cardSearchNav.query} data-i18n-ignore>{cardSearchNav.query}</span>
                 <span
                   role="status"
                   aria-label={`第 ${Math.max(0, cardSearchNav.hitIds.indexOf(cardSearchNav.currentId ?? -1) + 1)} 个命中，共 ${cardSearchNav.hitIds.length} 个`}
@@ -72,4 +74,4 @@ export function SearchNavCapsule(props: {
           )}
     </>
   );
-}
+}, chromePropsEqual);

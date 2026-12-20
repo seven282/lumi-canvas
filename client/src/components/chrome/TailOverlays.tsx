@@ -1,5 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type ExportScope } from "../../lib/app-shared";
 import { APP_VERSION, APP_RELEASE_NOTE } from "../../lib/core";
 import { GlobalSearch } from "../panels/GlobalSearch";
@@ -11,11 +13,11 @@ import { nextCanvasBg } from "../../lib/canvas-appearance";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 
-export function TailOverlays(props: {
+export const TailOverlays = memo(function TailOverlays(props: {
   activeBoardId: number | null;
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
   batchInputRef: RefObject<HTMLInputElement | null>;
-  boards: { id: number; name: string; nodeCount: number; updatedAt: string; }[];
+  boards: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; }[];
   dismissNotice: () => void;
   exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
   finishGuide: () => void;
@@ -172,4 +174,4 @@ export function TailOverlays(props: {
         )}
     </>
   );
-}
+}, chromePropsEqual);

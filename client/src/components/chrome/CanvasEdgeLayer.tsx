@@ -1,6 +1,8 @@
 // Canvas edge layer (v1.3.9 review split): edge paths, relation
 // labels and the "+" insert menu, split verbatim out of
 // CanvasWorld.tsx so every source file stays under the 700-line cap.
+import { memo } from "react";
+import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { clamp } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { edgeDisplayLabel } from "../../lib/node-utils";
@@ -10,7 +12,7 @@ import { MenuItem, IconButton, ToggleChip } from "../ui";
 import { Plus } from "lucide-react";
 import type { CanvasWorldProps } from "./CanvasWorld";
 
-export function CanvasEdgeLayer(props: CanvasWorldProps) {
+export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldProps) {
   const {
     connectPreview, edgeInsertId, edgePath, freshEdgeId, handToolRef, insertOnEdge, nodeById, readOnly, screenToWorld, selectedEdgeId, selectedId, setContextMenu, setEdgeInsertId, setSelectedEdgeId, setSelectedId, spaceDownRef, viewport, visibleEdges,
   } = props;
@@ -186,6 +188,7 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
         >
           <IconButton
             aria-label="在连线中间插入新卡片"
+            aria-haspopup="menu"
             aria-expanded={edgeInsertId === edge.id}
             title="在连线中间插入新卡"
             onClick={() =>
@@ -230,4 +233,4 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
 
     </>
   );
-}
+}, makeChromePropsEqual({ viewportBucket: { k: 0.05, xy: 24 } }));

@@ -56,7 +56,7 @@ export function AudioCardBody(props: {
                   const el = audioRef.current;
                   if (!el) return;
                   if (audioPlaying) el.pause();
-                  else void el.play().catch(() => undefined);
+                  else void el.play().catch(() => undefined); // autoplay policy / interrupted load: icon follows onPlay/onPause, so state stays truthful
                 }}
                 variant="accent" className="shrink-0 justify-center"
               >
@@ -65,7 +65,7 @@ export function AudioCardBody(props: {
               <span className="shrink-0 text-xs tabular-nums text-[var(--dim)]">
                 {formatDuration(audioTime)} / {formatDuration(audioDur || audioDurationOf(node))}
               </span>
-              <span className="min-w-0 flex-1 truncate text-xs text-[var(--dim)]">
+              <span className="min-w-0 flex-1 truncate text-xs text-[var(--dim)]" title={node.imageUrl ? (node.data.note || node.data.fileName || "") : "点顶栏上传图标放音频"}>
                 {node.imageUrl ? (node.data.note || node.data.fileName || "") : "点顶栏上传图标放音频"}
               </span>
             </div>

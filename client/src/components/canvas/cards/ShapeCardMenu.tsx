@@ -62,7 +62,7 @@ export function ShapeCardMenu(input: {
                           style={{ background: hex, borderColor: (shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === hex ? "var(--on-solid)" : "var(--solid-border)" }}
                         />
                       ))}
-                      <label className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--solid-border)] text-caption text-[var(--on-solid)]" title="自定义颜色" style={{ background: SWATCH_RAINBOW }}>
+                      <label className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--solid-border)] text-label text-[var(--on-solid)]" title="自定义颜色" style={{ background: SWATCH_RAINBOW }}>
                         <span aria-hidden="true" className="drop-shadow">+</span>
                         <ColorInput
                           aria-label={shapeMenu === "fill" ? "自定义填充色" : "自定义描边色"}

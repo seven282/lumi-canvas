@@ -4,7 +4,7 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.6.33-blue)
+![版本](https://img.shields.io/badge/version-1.6.34-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 
 > 私有个人项目。当前版本见 `VERSION`（与本页徽章、
@@ -87,7 +87,7 @@ server actions + SQLite + blob 存储），不在本地起服务。
 
 ```bash
 bun scripts/check.mjs   # 全部生产门禁（版本/README 同步/lint/format/依赖/API 文档/包体积/测试/覆盖率）
-bun test tests          # 只跑测试（854 项）
+bun test tests          # 只跑测试（项数以输出为准，不写死）
 git config core.hooksPath .githooks   # 启用 pre-commit 门禁（每 clone 一次）
 ```
 
@@ -104,11 +104,12 @@ client/src/
   lib/                 纯逻辑、设计令牌、类型（可单测，无 DOM 依赖为主）
   styles/              CSS 分层：tokens/base/motion/components/chrome
 server/src/
-  actions.ts           入口：合并 actions/ 八个域（boards/nodes/media/
-                       generation/library/ai/ops/bookmarks，共 58 个 action）
+  actions.ts           入口：合并 actions/ 十一个域文件（boards/nodes/
+                       nodes-clone/media/generation/library/ai/ai-ui/
+                       bookmarks/subject-assets/ops，共 69 个 action）
   schema.ts            Drizzle 数据模型（见下）
   shared.ts / core.ts  校验、限流、日志脱敏与服务端纯逻辑
-tests/                 单元 + 安全 + 组件护栏测试（bun:test，74 文件）
+tests/                 单元 + 安全 + 组件护栏 + 行为测试（bun:test）
 scripts/               零依赖生产门禁（check.mjs 串联全部）
 drizzle/               数据库迁移（只向前，不改已应用迁移）
 ```
@@ -130,20 +131,22 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 - **门禁**：`bun scripts/check.mjs` 一条命令跑完版本一致性
   （含本 README 徽章同步）、lint（禁 any/console/密钥、
   图片 alt+懒加载、交互状态样式、文件行数棘轮）、format、
-  依赖卫生、API 文档新鲜度、包体积预算（JS ≤1.55MB，v1.3.9 实测 1.537MB）、
-  全部测试与覆盖率门槛（核心逻辑行/函数均 ≥90%，
-  v1.3.9 实测 92.96% / 94.57%）。任一红，整体红。
-- **文件上限**：全仓源文件 ≤700 行（v1.3.9 达成，最大 670），
-  目录护栏同步收紧到 700，棘轮只降不升。
+  依赖卫生、API 文档新鲜度、迁移备份表期限、包体积预算
+  （JS ≤1.616MB，预算只降不升）、全部测试与覆盖率三档
+  报表（核心 lib 行/函数 ≥80/81 全枚举加权硬门槛；
+  components+hooks 与 server/actions 只报不拦一轮后
+  设棘轮）。任一红，整体红。
+- **文件上限**：全仓源文件 ≤600 行，目录护栏同步收紧
+  到 600，棘轮只降不升。
 - **类型安全**：TypeScript strict + noUncheckedIndexedAccess
-  等全开；58 个 action 全部有 Zod 请求/响应 schema，
+  等全开；69 个 action 全部有 Zod 请求/响应 schema，
   客户端经 `client/src/api.ts` 类型化调用。
 - **安全**：上传魔数校验、坐标/blob key 边界校验、导出转义
   与 CSV 公式注入中和、外链打开策略（只允许 http/https/
   邮箱/电话，不安全 scheme 拦截）、生成接口限流、日志脱敏。
   见 [`SECURITY.md`](SECURITY.md)。
-- **版本规则**：语义化版本，修订号满 10 进次版本
-  （如 1.2.9 → 1.3.0）；每轮优化同步 `VERSION`、
+- **版本规则**：语义化版本，修订号满 100 进次版本
+  （如 1.6.99 → 1.7.0）；每轮优化同步 `VERSION`、
   `package.json`、`APP_VERSION`、`CHANGELOG.md` 与本 README
   的版本徽章和功能总览，门禁校验一致后打 `vX.Y.Z` tag。
 - **工作流**：CI（推送/PR 跑全门禁，只读权限）、
@@ -154,7 +157,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
   生效，步骤见 [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md)。
   CI 装不了 SDK（`file:` 依赖）时，测试自动用
   `tests/sdk-shim.ts` 替身跑同一套用例（v1.3.8），
-  本地仍跑真实 SDK；工作流文件未改，无需重新粘贴。
+  本地仍跑真实 SDK；工作流文件改动后需按 docs/WORKFLOWS.md 重新粘贴一次。
 
 ## 文档索引
 
@@ -162,7 +165,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 | --- | --- |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | 生产工程化总览（规范/类型/覆盖率/预算/安全/可观测） |
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | 组件工程化规范（目录、组件库、令牌、护栏、拆分记录） |
-| [`docs/API.md`](docs/API.md) | API 文档（自动生成，58 个 action，勿手改） |
+| [`docs/API.md`](docs/API.md) | API 文档（自动生成，69 个 action，勿手改） |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | 运维手册（日常检查、故障、发布与回滚） |
 | [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md) | GitHub 工作流（CI/Release/Dependabot 与粘贴生效步骤） |
 | [`CHANGELOG.md`](CHANGELOG.md) | 变更记录（每版功能、拆分与门禁实测） |

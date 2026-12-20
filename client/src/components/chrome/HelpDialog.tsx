@@ -4,12 +4,14 @@
 // A search box filters items across groups; only the first
 // group starts expanded, the rest fold. Searching forces every
 // matching group open so hits are never hidden behind a fold.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState, HelpSection, Input } from "../ui";
 import { MousePointerClick, Search } from "lucide-react";
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { HELP_GROUPS, countHelpItems, filterHelpGroups } from "../../lib/help-content";
 
-export function HelpDialog(props: {
+export const HelpDialog = memo(function HelpDialog(props: {
   helpPresence: { mounted: boolean; leaving: boolean; };
   setGuideStep: Dispatch<SetStateAction<number>>;
   setShowGuide: Dispatch<SetStateAction<boolean>>;
@@ -160,4 +162,4 @@ export function HelpDialog(props: {
         )}
     </>
   );
-}
+}, chromePropsEqual);

@@ -1,9 +1,11 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type RefObject } from "react";
 import { FileInput } from "../ui";
 
-export function FileInputs(props: {
+export const FileInputs = memo(function FileInputs(props: {
   audioInputRef: RefObject<HTMLInputElement | null>;
   batchInputRef: RefObject<HTMLInputElement | null>;
   fileInputRef: RefObject<HTMLInputElement | null>;
@@ -58,4 +60,4 @@ export function FileInputs(props: {
         }} />
     </>
   );
-}
+}, chromePropsEqual);

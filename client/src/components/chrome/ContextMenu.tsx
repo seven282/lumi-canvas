@@ -1,5 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { GENERATABLE_KINDS, type ContextMenuState, type ExportScope } from "../../lib/app-shared";
 import { clamp, hasCardImage } from "../../lib/core";
 import { referencePayloadFor, referenceNodeFor } from "../../lib/image-tools";
@@ -12,7 +14,7 @@ import { type UseMutationResult } from "@tanstack/react-query";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode, type CanvasEdge } from "../../lib/types";
 
-export function ContextMenu(props: {
+export const ContextMenu = memo(function ContextMenu(props: {
   addCommentFor: (target: CanvasNode) => Promise<void>;
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
   canvasRef: RefObject<HTMLDivElement | null>;
@@ -140,7 +142,7 @@ export function ContextMenu(props: {
                   const multi = selectedIds.length > 1;
                   return (
                     <>
-                      <p className="truncate px-3 pb-1 pt-2 text-xs font-medium text-[var(--dim)]">
+                      <p className="truncate px-3 pb-1 pt-2 text-xs font-medium text-[var(--dim)]" title={multi ? `已选 ${selectedIds.length} 张卡` : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}>
                         {multi
                           ? `已选 ${selectedIds.length} 张卡`
                           : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}
@@ -487,4 +489,4 @@ export function ContextMenu(props: {
         )}
     </>
   );
-}
+}, chromePropsEqual);

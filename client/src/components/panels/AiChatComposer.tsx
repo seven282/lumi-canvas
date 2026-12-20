@@ -187,6 +187,7 @@ export function AiChatComposer(props: {
     setAiCreatingShots(true);
     try {
       let firstId: number | null = null;
+      let linkFailed = 0;
       for (let i = 0; i < aiResult.shots.length; i++) {
         const shot = aiResult.shots[i];
         if (!shot) continue;
@@ -213,6 +214,8 @@ export function AiChatComposer(props: {
           },
         });
         if (firstId == null) firstId = created.id;
+        // A failed link is partial success, not silence: the shot
+        // card exists but generation will not see the reference.
         await api
           .createEdge({
             boardId: node.boardId,
@@ -225,11 +228,13 @@ export function AiChatComposer(props: {
                   ? "拆分镜头"
                   : "参考",
           })
-          .catch(() => undefined);
+          .catch(() => { linkFailed += 1; });
       }
       props.invalidate();
       props.showNotice(
-        `已拆出 ${aiResult.shots.length} 个镜头卡，排在这张卡右边并连好线`,
+        linkFailed > 0
+          ? `已拆出 ${aiResult.shots.length} 个镜头卡，排在这张卡右边，${linkFailed} 条连线没连上，可手动连`
+          : `已拆出 ${aiResult.shots.length} 个镜头卡，排在这张卡右边并连好线`,
       );
       if (firstId != null) props.onSelectNode(firstId);
     } catch {
@@ -258,16 +263,20 @@ export function AiChatComposer(props: {
         color: "sand",
         data: { text: aiText },
       });
-      await api
+      const linked = await api
         .createEdge({
           boardId: node.boardId,
           fromId: node.id,
           toId: created.id,
           label: "AI 助手",
         })
-        .catch(() => undefined);
+        .then(() => true, () => false);
       props.invalidate();
-      props.showNotice("已存为便签卡，连在这张卡旁边");
+      props.showNotice(
+        linked
+          ? "已存为便签卡，连在这张卡旁边"
+          : "已存为便签卡，但连线没连上，可手动连",
+      );
     } catch {
       props.showNotice("存便签失败，请再试一次");
     }
@@ -295,7 +304,7 @@ export function AiChatComposer(props: {
     >
       <div className="flex items-center gap-1.5 px-1">
         <Sparkles size={15} className="shrink-0 text-[var(--info)]" />
-        <p className="min-w-0 flex-1 truncate text-label font-medium">
+        <p className="min-w-0 flex-1 truncate text-label font-medium" title={activeRefs.length > 0 ? `与 AI 对话 · 已引用 ${activeRefs.length} 张图` : nodeChip ? `与 AI 对话 · 已引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」` : "与 AI 对话"}>
           与 AI 对话
           {(activeRefs.length > 0 || nodeChip) && (
             <span className="ml-2 text-xs font-normal text-[var(--dim)]">
@@ -337,7 +346,7 @@ export function AiChatComposer(props: {
                 src={n.thumbUrl ?? n.imageUrl ?? ""}
                 alt={n.title || "引用的图"}
                 className="h-9 w-9 shrink-0 rounded-full bg-[var(--surface)] object-cover" loading="lazy" decoding="async" />
-              <span className="max-w-32 truncate text-label text-[var(--text)]">
+              <span className="max-w-32 truncate text-label text-[var(--text)]" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
                 {n.title || "未命名"}
               </span>
               <IconButton
@@ -357,7 +366,7 @@ export function AiChatComposer(props: {
               <span className="shrink-0 text-[var(--dim)]">
                 {KIND_META[nodeChip.kind].icon}
               </span>
-              <span className="max-w-40 truncate text-label text-[var(--text)]">
+              <span className="max-w-40 truncate text-label text-[var(--text)]" title={nodeChip.title || KIND_META[nodeChip.kind].label} data-i18n-ignore={nodeChip.title ? true : undefined}>
                 {nodeChip.title || KIND_META[nodeChip.kind].label}
               </span>
               <IconButton

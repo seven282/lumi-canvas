@@ -1,11 +1,13 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Button, Spinner, TextButton } from "../ui";
 import { PersonStanding, ImagePlus, Clapperboard, Upload, Bot } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 
-export function CanvasEmptyState(props: {
+export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
   batchInputRef: RefObject<HTMLInputElement | null>;
   nodes: CanvasNode[];
@@ -137,4 +139,4 @@ export function CanvasEmptyState(props: {
           )}
     </>
   );
-}
+}, chromePropsEqual);

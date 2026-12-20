@@ -1,6 +1,6 @@
 // Component engineering (v1.0.0): extracted from App.tsx — see docs/COMPONENTS.md.
-import { GENERATABLE_KINDS } from "../../lib/app-shared";
-import { clamp, hasCardImage, type AlignMode } from "../../lib/core";
+import { makeChromePropsEqual } from "../../lib/memo-chrome";
+import { GENERATABLE_KINDS } from "../../lib/app-shared"; import { clamp, hasCardImage, type AlignMode } from "../../lib/core";
 import { isLayerLocked } from "../../lib/node-utils";
 import { KIND_META } from "../../lib/kind-meta";
 import { selectionStats } from "../../lib/selection-stats";
@@ -11,9 +11,8 @@ import { CANVAS_Z } from "../../lib/tokens";
 import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
 import { DarkBarButton, MenuGroup, MenuItem, ScrollRow } from "../ui";
 import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, Crosshair, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
-import { type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
-
-export function MultiSelectBar(props: {
+import { memo, type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
+export const MultiSelectBar = memo(function MultiSelectBar(props: {
   alignSelection: (mode: AlignMode) => void;
   batchBarRef: RefObject<HTMLDivElement | null>;
   canvasSize: { w: number; h: number; };
@@ -199,6 +198,7 @@ export function MultiSelectBar(props: {
                         <DarkBarButton
                           type="button"
                           aria-label="对齐所选卡片"
+                          aria-haspopup="menu"
                           aria-expanded={showBatchAlign}
                           title="对齐 / 等距分布"
                           iconOnly
@@ -288,6 +288,7 @@ export function MultiSelectBar(props: {
                         <DarkBarButton
                           type="button"
                           aria-label="更多批量操作"
+                          aria-haspopup="menu"
                           aria-expanded={showBatchMore}
                           title="更多"
                           iconOnly
@@ -380,4 +381,4 @@ export function MultiSelectBar(props: {
               })()}
     </>
   );
-}
+}, makeChromePropsEqual({ viewportBucket: { k: 0.05, xy: 24 } }));

@@ -1,11 +1,13 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Sparkles } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 import { Pressable } from "../ui";
 
-export function AiChatCapsule(props: {
+export const AiChatCapsule = memo(function AiChatCapsule(props: {
   openPanel: { kind: "generate" | "inspector"; nodeId: number; } | null;
   selectedImageRefs: CanvasNode[];
   setShowAiChat: Dispatch<SetStateAction<boolean>>;
@@ -55,4 +57,4 @@ export function AiChatCapsule(props: {
         )}
     </>
   );
-}
+}, chromePropsEqual);

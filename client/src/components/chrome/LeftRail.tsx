@@ -1,5 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { SHAPE_TYPES } from "../../lib/core";
 import { CONTENT_BRAND, CONTENT_INK, CONTENT_SHAPE_FILL } from "../../lib/tokens";
 import { IconButton, MenuGroup, MenuItem } from "../ui";
@@ -7,7 +9,7 @@ import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRig
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 
-export function LeftRail(props: {
+export const LeftRail = memo(function LeftRail(props: {
   addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
   batchInputRef: RefObject<HTMLInputElement | null>;
   closeMenus: (except?: string | undefined) => void;
@@ -107,6 +109,7 @@ export function LeftRail(props: {
               type="button"
               data-popup
               aria-label="图形工具：矩形、圆形、线条、箭头"
+              aria-haspopup="menu"
               aria-expanded={showShapeMenu}
               title="图形"
               className={`${showShapeMenu ? "bg-[var(--surface-2)] text-[var(--text)]" : ""}`}
@@ -200,6 +203,7 @@ export function LeftRail(props: {
               type="button"
               data-popup
               aria-label="更多工具"
+              aria-haspopup="menu"
               aria-expanded={showMoreTools}
               title="更多工具"
               className={`${showMoreTools ? "bg-[var(--surface-2)] text-[var(--text)]" : ""}`}
@@ -275,4 +279,4 @@ export function LeftRail(props: {
                   )}
     </>
   );
-}
+}, chromePropsEqual);

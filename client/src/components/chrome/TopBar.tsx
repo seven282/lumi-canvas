@@ -1,5 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { localeTag } from "../../lib/i18n";
 import { type ExportScope, type BoardStateSnapshot, type ContextMenuState } from "../../lib/app-shared";
 import { type OfflineQueueEntry, type CodeExportTarget, type PerfAssessment } from "../../lib/core";
@@ -14,10 +16,10 @@ import { TopBarExportMenu } from "./TopBarExportMenu";
 import { TopBarMoreMenu } from "./TopBarMoreMenu";
 
 export interface TopBarProps {
-  activeBoard: { id: number; name: string; nodeCount: number; updatedAt: string; } | null;
+  activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
   activeBoardId: number | null;
   autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastKey: string; };
-  boards: { id: number; name: string; nodeCount: number; updatedAt: string; }[];
+  boards: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; }[];
   boardsPresence: { mounted: boolean; leaving: boolean; };
   closeMenus: (except?: string | undefined) => void;
   closePanels: () => void;
@@ -106,7 +108,7 @@ export interface TopBarProps {
   usingCache: boolean;
 }
 
-export function TopBar(props: TopBarProps) {
+export const TopBar = memo(function TopBar(props: TopBarProps) {
   const {
     activeBoard, activeBoardId, boards, boardsPresence, closeMenus, closePanels, exportBusy,
     invalidateBoard, isOnline, mutating, nodes, openError, readOnlyManual, setBoardId,
@@ -126,6 +128,7 @@ export function TopBar(props: TopBarProps) {
           <ToggleChip
             data-popup
             aria-label="切换项目"
+            aria-haspopup="menu"
             aria-expanded={showBoards}
             onClick={() => {
               closeMenus("boards");
@@ -134,7 +137,7 @@ export function TopBar(props: TopBarProps) {
             }}
             active={showBoards} tone="surface" inactive="transparent" size="sm" className="max-w-[30vw] justify-start text-left sm:max-w-60"
           >
-            <span className="truncate text-body font-semibold tracking-tight" data-i18n-ignore={activeBoard?.name ? true : undefined}>
+            <span className="truncate text-body font-semibold tracking-tight" title={activeBoard?.name ?? (openError ? "没打开" : "加载中…")} data-i18n-ignore={activeBoard?.name ? true : undefined}>
               {activeBoard?.name ?? (openError ? "没打开" : "加载中…")}
             </span>
             <ChevronDown size={15} className="chevron-rotate shrink-0 text-[var(--dim)]" />
@@ -214,6 +217,7 @@ export function TopBar(props: TopBarProps) {
               type="button"
               data-popup
               aria-label={exportBusy ? "导出中…" : "导出"}
+              aria-haspopup="menu"
               aria-expanded={showExportMenu}
               title={exportBusy ? "导出中…" : "导出"}
               onClick={() => {
@@ -234,6 +238,7 @@ export function TopBar(props: TopBarProps) {
               type="button"
               data-popup
               aria-label="更多"
+              aria-haspopup="menu"
               aria-expanded={showTopMore}
               title="更多"
               onClick={() => {
@@ -254,4 +259,4 @@ export function TopBar(props: TopBarProps) {
       </header>
     </>
   );
-}
+}, chromePropsEqual);

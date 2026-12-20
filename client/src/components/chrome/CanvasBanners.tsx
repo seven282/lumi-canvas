@@ -1,5 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type OfflineQueueEntry } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { Archive, BellRing, X, WifiOff } from "lucide-react";
@@ -7,7 +9,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
 import { Button, IconButton } from "../ui";
 
-export function CanvasBanners(props: {
+export const CanvasBanners = memo(function CanvasBanners(props: {
   bannerNode: CanvasNode | null;
   bannerPresence: { mounted: boolean; leaving: boolean; };
   isOnline: boolean;
@@ -139,4 +141,4 @@ export function CanvasBanners(props: {
         )}
     </>
   );
-}
+}, chromePropsEqual);

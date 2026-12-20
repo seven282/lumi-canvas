@@ -41,7 +41,7 @@ export function GenericCardBody(input: {
         {hasMeta && (
         <div className="flex items-center gap-1.5 px-3.5 pt-3 text-caption font-medium text-[var(--dim)]" style={layerVis("text")}>
           {(node.kind === "character" || node.kind === "subject") && node.data.role && (
-            <span className="truncate">{node.data.role}</span>
+            <span className="truncate" title={node.data.role}>{node.data.role}</span>
           )}
           {layerLocked && (
             <span className="flex shrink-0 items-center gap-0.5 font-semibold text-[var(--accent)]">

@@ -1,9 +1,11 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { type ExportScope, type ContextMenuState } from "../../lib/app-shared";
 import { clamp, hasCardImage, type OverlayLayer, type ShapeStyle } from "../../lib/core";
 import { FIELDS } from "../../lib/fields";
-import { isPinned, frameMembers, slotFilledCount, sortedShots } from "../../lib/node-utils";
+import { isPinned, frameMembers, frameMembersById, slotFilledCount, sortedShots } from "../../lib/node-utils";
 import { type TextStyle } from "../../lib/text-style";
 import { CANVAS_Z } from "../../lib/tokens";
 import { type LockedGuide } from "../../lib/canvas-groups";
@@ -14,7 +16,6 @@ import { type UseMutationResult } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { useMemo, type RefObject, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 import { Button, Input } from "../ui";
-
 export interface CanvasWorldProps {
   activeBoardId: number | null;
   activeLayerId: string | null;
@@ -100,10 +101,8 @@ export interface CanvasWorldProps {
   visibleEdges: CanvasEdge[];
   visibleNodes: CanvasNode[];
 }
-
 const EMPTY_REFS: string[] = [];
-
-export function CanvasWorld(props: CanvasWorldProps) {
+export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
   const {
     activeBoardId, activeLayerId, canvasSize, commitTextEdit, connectFromId,     copyNodePack, deleteEdge, deleteNode, deleteNodes, draggingId, duplicateNode,
     edgeLabelDraft, editingTextId, exportCanvasPng, exportLottieCard,
@@ -125,12 +124,13 @@ export function CanvasWorld(props: CanvasWorldProps) {
   // node set; only the visible sort follows the viewport.
   const derived = useMemo(() => {
     const shotIndexById = new Map(sortedShots(nodes).map((n, i) => [n.id, i]));
+    const membersByFrame = frameMembersById(nodes);
     const memberCountById = new Map<number, number>();
     const slotCountById = new Map<number, number>();
     const subjectRefsById = new Map<number, string[]>();
     const allIds = new Set(nodes.map((n) => n.id));
     for (const n of nodes) {
-      if (n.kind === "frame") memberCountById.set(n.id, frameMembers(n, nodes).length);
+      if (n.kind === "frame") memberCountById.set(n.id, membersByFrame.get(n.id)?.length ?? 0);
       if (n.kind === "character") slotCountById.set(n.id, slotFilledCount(n, nodes, allIds));
       if (n.kind === "subject") subjectRefsById.set(n.id, (n.data.refIds ?? "").split(",").map(Number).filter((v) => v > 0).map((id) => nodeById.get(id)).filter((x): x is CanvasNode => x != null && hasCardImage(x)).map((x) => x.thumbUrl ?? x.imageUrl ?? ""));
     }
@@ -506,4 +506,4 @@ export function CanvasWorld(props: CanvasWorldProps) {
               ))}
     </>
   );
-}
+}, makeChromePropsEqual({ viewportBucket: { k: 0.05, xy: 24 } }));

@@ -2,6 +2,8 @@
 // split from App): App holds which one is open, this renders it.
 // Kanban and calendar share locate + due-date wiring so they
 // cannot drift; the two batch image tools share one open state.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import type { CardStatusKey } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
 import { BatchCompressDialog } from "./BatchCompressDialog";
@@ -16,7 +18,7 @@ export type BatchImageTool = {
   targets: CanvasNode[];
 } | null;
 
-export function BoardDialogs(props: {
+export const BoardDialogs = memo(function BoardDialogs(props: {
   boardView: BoardView;
   batchImageTool: BatchImageTool;
   nodes: CanvasNode[];
@@ -60,4 +62,4 @@ export function BoardDialogs(props: {
       )}
     </>
   );
-}
+}, chromePropsEqual);

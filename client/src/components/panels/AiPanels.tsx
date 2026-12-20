@@ -37,7 +37,7 @@ import { recipeOfGeneration, recipeSummary } from "../../lib/gen-reuse";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
-import { Button, AdvancedFold, Chip, Select, Spinner, Input, IconButton } from "../ui";
+import { Button, AdvancedFold, Chip, EmptyState, Select, Spinner, Input, IconButton } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
@@ -489,6 +489,9 @@ export function GeneratePanel(props: {
             </p>
           </div>
         </AdvancedFold>
+        {generationsQuery.isError && (
+          <EmptyState compact title="生成历史没读出来" hint="记录还在，可能是网络问题。" actionLabel="重新读取" actionAriaLabel="重新读取生成历史" onAction={() => void generationsQuery.refetch()} />
+        )}
         <GenerationHistory
           generations={generations} node={node} selectedGen={selectedGen}
           compareGenIds={compareGenIds} placePending={placeGeneration.isPending}

@@ -1,5 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { duplicateKeeperScore } from "../../lib/core";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { CopyCheck, X } from "lucide-react";
@@ -8,7 +10,7 @@ import { type CanvasNode, type CanvasEdge, type DuplicateGroup } from "../../lib
 import { diffCardVersions, diffSummary } from "../../lib/asset-compare";
 import { Button, IconButton, TileButton, ToggleChip } from "../ui";
 
-export function DuplicateCleanup(props: {
+export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
   deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
   duplicateGroups: DuplicateGroup[] | null;
   duplicateKeeper: Record<number, number>;
@@ -108,7 +110,7 @@ export function DuplicateCleanup(props: {
                                 className={`h-18 w-18 rounded-xl object-cover ${keeperId === n.id ? "ring-2 ring-[var(--accent)]" : ""}`}
                               />
                             )}
-                            <span className="mt-1 block truncate text-caption text-[var(--dim)]">
+                            <span className="mt-1 block truncate text-caption text-[var(--dim)]" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
                               {n.title || "未命名"}
                             </span>
                           </TileButton>
@@ -153,4 +155,4 @@ export function DuplicateCleanup(props: {
         )}
     </>
   );
-}
+}, chromePropsEqual);

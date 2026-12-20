@@ -5,7 +5,7 @@ import { animSettingsOf, animLabel } from "../../../lib/animation";
 import { clamp } from "../../../lib/core";
 
 import { DarkBarButton, DarkBarDivider, ScrollRow, Spinner } from "../../ui";
-import { ChevronDown, Minus, Plus, Bold, AlignLeft, AlignCenter, AlignRight, Shapes, RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, ScissorsLineDashed, Scaling, SquarePen, Copy, Lock, LockOpen, SlidersHorizontal, MoreHorizontal } from "lucide-react";
+import { ChevronDown, Minus, Plus, Bold, AlignLeft, AlignCenter, AlignRight, Shapes, RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, ScissorsLineDashed, Scaling, SquarePen, Copy, Lock, LockOpen, Shield, ShieldCheck, SlidersHorizontal, MoreHorizontal } from "lucide-react";
 import { ShapeCardMenu } from "./ShapeCardMenu";
 import { TextCardMenu } from "./TextCardMenu";
 import { MoreCardMenu } from "./MoreCardMenu";
@@ -64,6 +64,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="文字预设：标题、正文、字幕、标注"
+                    aria-haspopup="menu"
                     aria-expanded={textMenu === "preset"}
                     title="预设样式"
 
@@ -156,6 +157,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="文字颜色"
+                    aria-haspopup="menu"
                     aria-expanded={textMenu === "color"}
                     title="文字颜色"
                     iconOnly
@@ -174,6 +176,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="文字背景色"
+                    aria-haspopup="menu"
                     aria-expanded={textMenu === "bg"}
                     title="背景色"
                     iconOnly
@@ -215,6 +218,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="图形类型：矩形、圆形、三角、菱形、线条、箭头"
+                    aria-haspopup="menu"
                     aria-expanded={shapeMenu === "type"}
                     title="图形类型"
                     iconOnly
@@ -225,6 +229,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="图形填充色"
+                    aria-haspopup="menu"
                     aria-expanded={shapeMenu === "fill"}
                     title="填充色"
                     iconOnly
@@ -235,6 +240,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="图形描边色"
+                    aria-haspopup="menu"
                     aria-expanded={shapeMenu === "stroke"}
                     title="描边色"
                     iconOnly
@@ -507,7 +513,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={props.onToggleLock}
                   >
-                    {lockedCard ? <Lock size={16} /> : <LockOpen size={16} />}
+                    {lockedCard ? <ShieldCheck size={16} /> : <Shield size={16} />}
                   </DarkBarButton>
                 </>
               )}
@@ -539,6 +545,7 @@ export function CardTopBar(input: CardTopBarProps) {
               <DarkBarButton
                 type="button"
                 aria-label="更多操作"
+                aria-haspopup="menu"
                 aria-expanded={moreOpen}
                 title="更多"
                 iconOnly
