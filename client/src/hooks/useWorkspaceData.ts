@@ -155,7 +155,6 @@ export function useWorkspaceData(props: {
     if (activeBoardId != null && boardQuery.data && boardOpenMs == null) {
       setBoardOpenMs(Math.round(performance.now() - boardOpenStartRef.current.at));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBoardId, boardQuery.data]);
   // Opening covers both requests: if the workspace list fails, the board
   // query never runs, so its own flags alone would spin forever with no
@@ -220,7 +219,6 @@ export function useWorkspaceData(props: {
   const retryOpen = useCallback(() => {
     void workspace.refetch();
     if (activeBoardId != null) void boardQuery.refetch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBoardId]);
   const effectiveBoardData =
     boardQuery.data ?? (usingCache ? offlineCache.boardData : undefined);
@@ -240,29 +238,70 @@ export function useWorkspaceData(props: {
   );
 
   // Keep the offline cache fresh whenever real data lands.
-  // Debounced (v1.5.4): serializing the whole board into
-  // localStorage on every data change janked big boards; the cache
-  // only needs the settled state.
+  // Debounced (v1.5.4) + idle-scheduled with slimmed fields and a
+  // hard size cap (item 17): whole-board JSON.stringify on the
+  // edit path janked big boards, and an over-quota write failed
+  // silently leaving a stale cache that looked current. Now:
+  // thumbUrl dropped (imageUrl suffices read-only), oversized
+  // data values (e.g. uiDesign blobs) dropped, serialization in
+  // requestIdleCallback (setTimeout fallback for old WebViews),
+  // and anything over the cap removes the cache + tells the user
+  // once instead of pretending.
+  const cacheCapNotifiedRef = useRef(false);
   useEffect(() => {
     if (!workspace.data || !boardQuery.data || activeBoardId == null) return;
     const boardsSnapshot = workspace.data.boards;
     const boardSnapshot = boardQuery.data;
-    const timer = window.setTimeout(() => {
+    const write = () => {
       try {
-        window.localStorage.setItem(
-          "canvas-offline-cache",
-          JSON.stringify({
-            boards: boardsSnapshot,
-            boardId: activeBoardId,
-            boardData: boardSnapshot,
-            savedAt: Date.now(),
-          }),
-        );
+        const slimBoard = {
+          ...boardSnapshot,
+          nodes: boardSnapshot.nodes.map((n) => ({
+            ...n,
+            thumbUrl: null,
+            data: Object.fromEntries(
+              Object.entries(n.data).filter(
+                ([, v]) => typeof v !== "string" || v.length <= 4000,
+              ),
+            ),
+          })),
+        };
+        const serialized = JSON.stringify({
+          boards: boardsSnapshot,
+          boardId: activeBoardId,
+          boardData: slimBoard,
+          savedAt: Date.now(),
+        });
+        if (serialized.length > 2_500_000) {
+          window.localStorage.removeItem("canvas-offline-cache");
+          if (!cacheCapNotifiedRef.current) {
+            cacheCapNotifiedRef.current = true;
+            showNotice(
+              "这个画布太大，离线缓存已停用（不影响在线编辑和保存）",
+              { kind: "info" },
+            );
+          }
+          return;
+        }
+        window.localStorage.setItem("canvas-offline-cache", serialized);
       } catch {
         /* quota: cache is best-effort */
       }
+    };
+    let idleId = 0;
+    const timer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(write, { timeout: 2000 });
+      } else {
+        write();
+      }
     }, 800);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      if (idleId && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+    };
   }, [workspace.data, boardQuery.data, activeBoardId]);
 
   // Back online: refresh everything so cache mode lifts itself.
@@ -274,7 +313,6 @@ export function useWorkspaceData(props: {
       showNotice("网络恢复了，画布已同步，可以继续编辑");
     }
     wasOnlineRef.current = isOnline;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOnline]);
 
   const nodes = useMemo(

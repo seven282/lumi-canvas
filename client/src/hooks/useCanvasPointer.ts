@@ -39,6 +39,23 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     mid: { x: number; y: number };
     startViewport: Viewport;
   } | null>(null);
+  // rAF-coalesced viewport writes (item 11): pan/pinch needs only
+  // the latest position per frame; flushed on pointer-up.
+  const pendingViewportRef = useRef<Viewport | null>(null);
+  const viewportRafRef = useRef(0);
+  const flushViewport = () => {
+    if (viewportRafRef.current) window.cancelAnimationFrame(viewportRafRef.current);
+    viewportRafRef.current = 0;
+    const pending = pendingViewportRef.current;
+    pendingViewportRef.current = null;
+    if (pending) setViewport(pending);
+  };
+  const scheduleViewport = (next: Viewport) => {
+    pendingViewportRef.current = next;
+    if (!viewportRafRef.current) {
+      viewportRafRef.current = window.requestAnimationFrame(flushViewport);
+    }
+  };
 
   const screenToWorld = useCallback(
     (clientX: number, clientY: number) => {
@@ -171,23 +188,12 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     }
     const w = screenToWorld(e.clientX, e.clientY);
     dragRef.current = {
-      type: "marquee",
-      pointerId: e.pointerId,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      startViewport: viewport,
-      dragIds: [],
-      startPositions: {},
-      baseSelection: e.shiftKey ? selectedIds : [],
-      additive: e.shiftKey,
-      moved: false,
-      lastClientX: e.clientX,
-      lastClientY: e.clientY,
-      lastMoveAt: performance.now(),
-      velX: 0,
-      velY: 0,
-      autoDx: 0,
-      autoDy: 0,
+      type: "marquee", pointerId: e.pointerId,
+      startClientX: e.clientX, startClientY: e.clientY,
+      startViewport: viewport, dragIds: [], startPositions: {},
+      baseSelection: e.shiftKey ? selectedIds : [], additive: e.shiftKey,
+      moved: false, lastClientX: e.clientX, lastClientY: e.clientY,
+      lastMoveAt: performance.now(), velX: 0, velY: 0, autoDx: 0, autoDy: 0,
     };
     setMarquee({ x1: w.x, y1: w.y, x2: w.x, y2: w.y });
   };
@@ -406,7 +412,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
         );
         const wx = (startMidX - start.x) / start.k;
         const wy = (startMidY - start.y) / start.k;
-        setViewport({ k, x: midX - wx * k, y: midY - wy * k });
+        scheduleViewport({ k, x: midX - wx * k, y: midY - wy * k });
       }
       return;
     }
@@ -436,7 +442,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       drag.lastMoveAt = now;
     }
     if (drag.type === "pan") {
-      setViewport({
+      scheduleViewport({
         ...drag.startViewport,
         x: drag.startViewport.x + dx,
         y: drag.startViewport.y + dy,
@@ -520,6 +526,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   };
 
   const endPointer = (e: ReactPointerEvent<HTMLDivElement>) => {
+    flushViewport();
     stopEdgeScroll();
     if (longPressRef.current?.fired) {
       setPanning(false);

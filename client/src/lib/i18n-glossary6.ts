@@ -82,5 +82,60 @@ export const GLOSSARY_F = `
 可导入 DaVinci Resolve / Premiere 对齐镜头=Import into DaVinci Resolve / Premiere to align the shots
 更多格式里导出，导入剪辑软件对齐镜头。=Export from More formats, import into your editor to align shots.
 剪辑 EDL=Edit EDL
+// Code-review 33 sweep: menu/aria labels and every remaining
+// uncovered string now compose fully in English.
+连线到另一张卡=Connect to another card|把人物资产摊在画布上=Spread your character assets on the canvas
+再点一张卡片，就把它们连起来=Click another card to connect them|抓手模式，点选择退出=Hand mode — click Select to exit
+把所选卡片编成一组，整组选中一起拖动=Group the selected cards so they select and drag together
+解散所选卡片所在的编组=Ungroup the selected cards|先不刷=Not now|防崩坏=Anti-distortion
+必须修=Must fix|棋盘格=Checkerboard|局部修补=Spot repair|打磨=Polish|粗=Bold
+键盘选中卡后，顶栏、图层方向键和属性面板都可用键盘操作；焦点环在深浅主题下都可见。=With a card selected by keyboard, the top bar, layer arrow keys and properties panel are all keyboard-operable; the focus ring stays visible in both themes.
+还没找到相似的卡，给卡片补标题或标签后推荐会更准。=No similar cards yet — add a title or tags for better recommendations.
+越高风格越浓烈夸张，越低越朴素克制。默认 50 不加额外要求。=Higher is bolder and more exaggerated, lower is plainer and restrained. 50 adds nothing extra.
+恢复后消失（当前新增）=Gone after restore (added since)|涂抹区域要变成什么，如：换成一顶红色帽子=What should the painted area become, e.g. a red hat
+补回笔刷，在图上涂抹补回被误删的主体=Restore brush — paint over the image to bring back the subject
+暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来=Dark preview — your saved theme is unchanged; hard-coded colours will not follow, which exposes them
+已拦截不安全链接：只允许打开 http/https、邮箱和电话链接=Blocked an unsafe link: only http/https, email and phone links may open
+图层内容太多了，先删掉一层或缩短文字再保存=Too much layer content — delete a layer or shorten the text, then save
+测量中=Measuring|浏览器不提供=Not provided by the browser|近 14 天（柱下为日期）=Last 14 days (dates under bars)
+拥抱=Hug|胜利=Victory|陪伴=Companionship|奔跑=Running|希望=Hope|眼泪=Tears|秘密=Secret
+想念=Longing|回忆=Memory|孤单=Lonely|平静=Calm|低沉=Low|沙金=Sand gold|青柠=Lime|靛=Indigo
+墨黑=Ink black|石板灰=Slate grey|纸白=Paper white|雾蓝=Mist blue|鼠尾草=Sage|宋体=Songti|楷体=Kaiti
+客厅=Living room|卧室=Bedroom|厨房=Kitchen|办公室=Office|公园=Park|难过=Sad|走路=Walking|最终=Final
+派对=Party|战斗=Battle|比赛=Match|梦=Dream|粉=Pink|绿=Green|平铺=Tile|中央=Centre|网页文件=Web file
+未知错误=Unknown error|首屏加载=First paint|所属分组=Group|经典白字黑边=Classic white text, black outline
+醒目黄字=Bold yellow text|线性=Linear|特大=Extra large|黑场=Black|欢迎回来=Welcome back|免费开始=Start free
+待发货=Awaiting shipment|热门=Popular|钱包余额卡=Wallet balance card|专辑封面=Album cover|星级=Star rating
+喜欢=Like|媒体=Media|收件箱=Inbox|时钟=Clock|要返工=Needs rework|幽灵按钮=Ghost button|赋能=Empower
+颠覆式=Disruptive|查层级=Check hierarchy|快捷键总览=Shortcuts overview|看板、日历与甘特=Board, calendar and Gantt
+更多里切看板日历甘特。=Switch board, calendar and Gantt under More.|低频格式收在更多格式。=Low-frequency formats live under More formats.
+分层显隐锁定排序，导出自动合并。=Show, hide, lock and reorder layers; export merges them.
+剪刀抠透明图，超清 2 倍放大。=Cut out transparent images; 2x super-resolution upscale.
+视觉层级一扫能懂=Visual hierarchy readable at a glance|大标题副题=Heading and subtitle
+副标题补充说明，让访客三秒内知道这是什么、能做什么。=A subtitle that tells visitors in three seconds what this is and does.
+摘要三行以内，勾起阅读兴趣，不重复标题信息。=A summary within three lines that hooks interest without repeating the title.
+系统今晚 23:00 维护=Maintenance tonight at 23:00|团队晨会=Team standup|健身=Workout
+另=another|摊=spread|们=|择=choose|编=group|散=disperse|刷=refresh|深=deep|浅=light|崩=collapse|坏=bad
+录=record|准=accurate|觉=feel|现=now|浓烈=intense|夸张=exaggerated|朴素=plain|克制=restrained|额外=extra
+消=disappear|帽子=hat|引擎=engine|挪=move|量=amount|提供=provide|柱=bar|误=by mistake|棋盘=checkerboard
+局=part|暖=warm|卖=sell|员=worker|夕=eve|送=deliver|学=learn|菜=dish|嫌弃=disdain|探=peek|磨=polish
+暴露=expose|商店=shop|禁止=forbid|必须=must|允许=allow|电话=phone|挨=next to|缩=shrink|沙=sand|柠=lemon
+墨=ink|石=stone|灰=grey|纸=paper|雾=mist|鼠=mouse|宋=Song|楷=Kai|查=check|映射=mapping|材质=material
+意思=meaning|故事=story|草案=draft|纹理=texture|联=link|拥=hug|胜=win|利=benefit|陪=accompany|伴=companion
+奔=run|希=hope|望=hope|玩=play|泪=tear|逃=flee|秘=secret|念=miss|忆=recall|孤=alone|惊=surprise|老=old
+静=quiet|沉=sink|立=stand|力=power|结=end|泄=leak|属=belong|当=when|反=reverse|稳=stable|刻=moment
+隐=hidden|剪刀=scissors|览=overview|甘特=Gantt|频=frequency|传=transfer|般=general|降=lower|绕=orbit
+解决=solve|赞=like|季=season|吉他=guitar|琴=piano|派=party|哨=whistle|曲=tune|奏=play|战=battle|斗=fight
+冲=charge|赛=race|铜=copper|弓=bow|轮廓=outline|影=shadow|知=know|首=first|考虑=consider|良=good|拾=tidy
+肢=limb|杂=messy|建筑=building|表情=expression|温馨=warm|简洁=concise|单薄=thin|内容=content|对称=symmetric
+央=centre|网=web|母=mother|符号=symbol|赶=rush|喘=breathe|止=stop|久=long|众=public|册=album|厅=room
+卧=bedroom|厨=kitchen|办=office|园=park|难=hard|路=road|终=end|经典=classic|醒目=eye-catching|性=nature
+场=field|扫=scan|题=title|迎=welcome|访客=visitor|费=fee|率=rate|货=goods|热=hot|钱=money|团=team
+晨=morning|健=fitness|专辑=album|勾=hook|兴趣=interest|维护=maintenance|级=level|地址=address|颠覆=disrupt
+唯一=only|厂=factory|廉价=cheap|宝=treasure|腔=tone|喜=like|媒=media|箱=box|钟=clock|返=return|幽=ghost
+默认按 iOS 规范 + 去 AI 味生成（大标题 / 语义色 / 安全区 / 标签栏，禁紫蓝渐变、emoji 图标、三等分卡），生成后点卡顶栏打开编辑器继续改，令牌页可视化调色。=Generated to iOS rules with no AI look (large title, semantic colours, safe areas, tab bar; no purple-blue gradients, emoji icons or three equal cards). Afterwards open the editor from the card top bar; tune colours on the tokens page.
+动作表情=Action and expression|有点长，删掉重复形容，主体要求放前面=A bit long — cut repeated adjectives and put the subject requirements first
+禁=no|情=feeling|容=content|听=listen|响度=loudness|其=its|往=toward|仍=still|均匀=even|交替=alternate|跃=jump|拖沓=dragging|铺=tile
+代码审查=code review|项修复=fixes|数据安全=data safety|性能=performance|无障碍=accessibility|工程门禁=engineering gates
 `;
 

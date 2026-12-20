@@ -1,17 +1,8 @@
 // UI design code export (v1.2.1): editable HTML / React+Tailwind /
 // tokens, split out of lib/ui-design.ts (the design model stays
 // there; this module only turns a design into code).
-import {
-IOS_LAYOUT,
-IOS_TYPE_SCALE,
-safeHex,
-TOKEN_KEYS,
-toSkillDesignJson,
-type ThemeColorKey,
-type UiDesign,
-type UiElement,
-type UiTheme,
-} from "./ui-design";
+import { IOS_LAYOUT, IOS_TYPE_SCALE, safeHex, TOKEN_KEYS, type ThemeColorKey, type UiDesign, type UiElement, type UiTheme } from "./ui-design";
+import { toSkillDesignJson } from "./ui-design-io";
 import { LOTTIE_PLAYER_CDN, placeholderLottie } from "./lottie";
 
 /* ---- Export: editable HTML / React+Tailwind / tokens ----

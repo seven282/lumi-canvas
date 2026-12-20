@@ -17,6 +17,7 @@ export * from "./gen-strength";
 export * from "./image-format";
 export * from "./shot-numbering";
 export * from "./zip";
+export * from "./zip-async";
 export * from "./reliability";
 import { IMPORT_BATCH_CAP, MAX_AUTO_RETRIES, OFFLINE_QUEUE_CAP, OPS_LOG_CAP, RECENT_SEARCH_CAP, SLOW_OP_MS } from "./constants";
 import { escapeHtml } from "./primitives";
@@ -196,12 +197,12 @@ export function contrastRatio(fg: string, bg: string): number {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.6.30";
+export const APP_VERSION = "1.6.31";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "UI 系统补齐：间距层级动效令牌化，静态内联清零";
+  "代码审查 39 项修复：数据安全、性能、无障碍与工程门禁";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
 

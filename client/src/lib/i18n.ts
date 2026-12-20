@@ -28,7 +28,6 @@ import { GLOSSARY_F } from "./i18n-glossary6";
 export type Locale = "zh" | "en";
 
 export const LOCALE_KEY = "canvas-locale";
-export const LOCALES: readonly Locale[] = ["zh", "en"];
 
 export function parseLocale(raw: string | null | undefined): Locale | null {
   return raw === "zh" || raw === "en" ? raw : null;
@@ -243,21 +242,7 @@ export function formatDate(
   return new Date(value).toLocaleDateString(localeTag(locale), options);
 }
 
-export function formatDateTime(
-  value: Date | number,
-  options?: Intl.DateTimeFormatOptions,
-  locale: Locale = getLocale(),
-): string {
-  return new Date(value).toLocaleString(localeTag(locale), options);
-}
 
-export function formatTime(
-  value: Date | number,
-  options?: Intl.DateTimeFormatOptions,
-  locale: Locale = getLocale(),
-): string {
-  return new Date(value).toLocaleTimeString(localeTag(locale), options);
-}
 
 export function formatNumber(
   value: number,

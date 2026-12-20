@@ -1,6 +1,7 @@
 // Component engineering (v1.3.3): board layout split verbatim from
 // useBoardActions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
-import { serializeDesign, defaultDesign } from "../lib/ui-design";
+import { defaultDesign } from "../lib/ui-design";
+import { serializeDesign } from "../lib/ui-design-io";
 import { KIND_META } from "../lib/kind-meta";
 import { prefersReducedMotion } from "../lib/motion";
 import { frameMembers, isLayerLocked } from "../lib/node-utils";

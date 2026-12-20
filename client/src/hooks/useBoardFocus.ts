@@ -156,7 +156,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
           }
           await api.deleteEdge({ id: e.id });
         }
-        await api.deleteNodes({ ids: extras.map((n) => n.id) });
+        await api.deleteNodes({ ids: extras.map((n) => n.id), boardId: activeBoardId });
         setDuplicateGroups((prev) =>
           prev ? prev.filter((g) => g.nodes !== group) : prev,
         );
@@ -234,7 +234,6 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
       }
       return next;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId, activeBoardId]);
 
   // Cross-board jump from global search: switch board, then focus
@@ -302,7 +301,6 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
         cancelAnimationFrame(raf);
       };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBoardId, boardQuery.isPending]);
 
   return { detectDuplicates, logClient, mergeDuplicateGroup, focusNode, jumpToCard, stepCardSearch };

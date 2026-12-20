@@ -26,9 +26,6 @@ export function templateVarsOf(text: string): TemplateVar[] {
   }));
 }
 
-export function hasTemplateVars(text: string): boolean {
-  return templateVarsOf(text).length > 0;
-}
 
 /** Fill placeholders from values, falling back to each default.
  *  A variable with neither stays visible as {{name}} so the user

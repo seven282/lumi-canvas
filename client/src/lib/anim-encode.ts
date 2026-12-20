@@ -15,9 +15,9 @@ export interface GifFrameInput {
   delayMs: number;
 }
 
-type Rgb = [number, number, number];
+export type Rgb = [number, number, number];
 
-function medianCutPalette(samples: Rgb[], maxColours: number): Rgb[] {
+export function medianCutPalette(samples: Rgb[], maxColours: number): Rgb[] {
   if (samples.length === 0) return [[0, 0, 0]];
   interface Box { px: Rgb[] }
   const boxes: Box[] = [{ px: samples }];
@@ -64,7 +64,7 @@ function medianCutPalette(samples: Rgb[], maxColours: number): Rgb[] {
   });
 }
 
-function lzwEncode(indices: Uint8Array, minCodeSize: number): Uint8Array {
+export function lzwEncode(indices: Uint8Array, minCodeSize: number): Uint8Array {
   const clear = 1 << minCodeSize;
   const eoi = clear + 1;
   const out: number[] = [];
@@ -109,102 +109,6 @@ function lzwEncode(indices: Uint8Array, minCodeSize: number): Uint8Array {
   emit(eoi);
   if (bitCount > 0) out.push(bitBuffer & 0xff);
   return new Uint8Array(out);
-}
-
-export function encodeGif(frames: GifFrameInput[], opts: { loop: boolean }): Uint8Array {
-  if (frames.length === 0) throw new Error("没有可编码的帧");
-  const width = frames[0]!.width;
-  const height = frames[0]!.height;
-
-  // Sample opaque pixels across all frames for one shared palette,
-  // so colours do not flicker between frames.
-  const totalPx = frames.reduce((n, f) => n + f.width * f.height, 0);
-  const step = Math.max(1, Math.floor(totalPx / 65536));
-  const samples: Rgb[] = [];
-  let seen = 0;
-  for (const f of frames) {
-    const d = f.rgba;
-    for (let i = 0; i + 3 < d.length; i += 4) {
-      if (d[i + 3]! < 128) continue;
-      if (seen++ % step !== 0) continue;
-      samples.push([d[i]!, d[i + 1]!, d[i + 2]!]);
-    }
-  }
-  const palette = medianCutPalette(samples, 255);
-  // 15-bit lookup table: nearest palette entry for every 5/5/5 cell.
-  const lut = new Uint8Array(32768);
-  for (let cell = 0; cell < 32768; cell++) {
-    const r = ((cell >> 10) & 31) * 8 + 4;
-    const g = ((cell >> 5) & 31) * 8 + 4;
-    const b = (cell & 31) * 8 + 4;
-    let bestIdx = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < palette.length; i++) {
-      const p = palette[i]!;
-      const dr = r - p[0];
-      const dg = g - p[1];
-      const db = b - p[2];
-      const dist = dr * dr + dg * dg + db * db;
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestIdx = i;
-      }
-    }
-    lut[cell] = bestIdx + 1; // index 0 is transparent
-  }
-
-  const bytes: number[] = [];
-  const pushStr = (s: string) => {
-    for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i));
-  };
-  const push16 = (v: number) => {
-    bytes.push(v & 0xff, (v >> 8) & 0xff);
-  };
-  pushStr("GIF89a");
-  push16(width);
-  push16(height);
-  bytes.push(0xf7, 0, 0); // 256-entry global table, bg = transparent idx
-  bytes.push(0, 0, 0); // index 0: transparent placeholder
-  for (let i = 0; i < 255; i++) {
-    const p = palette[Math.min(i, palette.length - 1)]!;
-    bytes.push(p[0], p[1], p[2]);
-  }
-  if (opts.loop) {
-    bytes.push(0x21, 0xff, 11);
-    pushStr("NETSCAPE2.0");
-    bytes.push(3, 1, 0, 0, 0); // loop forever
-  }
-  for (const f of frames) {
-    const delayCs = Math.max(2, Math.round(f.delayMs / 10));
-    // Graphic control: disposal=2 (restore to background), transparent.
-    bytes.push(0x21, 0xf9, 4, 0b00001001);
-    push16(delayCs);
-    bytes.push(0, 0);
-    bytes.push(0x2c);
-    push16(0);
-    push16(0);
-    push16(f.width);
-    push16(f.height);
-    bytes.push(0); // no local table, not interlaced
-    const indices = new Uint8Array(f.width * f.height);
-    const d = f.rgba;
-    for (let px = 0, i = 0; px < indices.length; px++, i += 4) {
-      indices[px] =
-        d[i + 3]! < 128
-          ? 0
-          : lut[(((d[i]! >> 3) << 10) | ((d[i + 1]! >> 3) << 5) | (d[i + 2]! >> 3))]!;
-    }
-    bytes.push(8); // LZW minimum code size
-    const compressed = lzwEncode(indices, 8);
-    for (let off = 0; off < compressed.length; off += 255) {
-      const chunk = compressed.subarray(off, off + 255);
-      bytes.push(chunk.length);
-      for (const b of chunk) bytes.push(b);
-    }
-    bytes.push(0);
-  }
-  bytes.push(0x3b);
-  return new Uint8Array(bytes);
 }
 
 // ---- Animated WebP muxer --------------------------------------------

@@ -42,7 +42,6 @@ export function useGenerationQueue(props: {
       try { return await runQueueInner(label, jobs, results); }
       finally { queueRunningRef.current = false; }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [invalidateBoard, nodes, edges, nodeById, markFreshNode],
   );
   const runQueueInner = async (label: string, jobs: GenJob[], results: Map<string, number>): Promise<Map<string, number>> => {

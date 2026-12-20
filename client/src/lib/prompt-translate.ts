@@ -13,9 +13,6 @@ export const TRANSLATE_TARGETS = [
 
 export type TranslateTarget = (typeof TRANSLATE_TARGETS)[number]["key"];
 
-export function isTranslateTarget(value: string): value is TranslateTarget {
-  return TRANSLATE_TARGETS.some((t) => t.key === value);
-}
 
 /** Rough script detection: CJK / kana / hangul share of letters. */
 export function detectPromptLanguage(

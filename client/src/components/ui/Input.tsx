@@ -11,11 +11,12 @@
 // share .ui-input / .ui-select in styles/components.css so focus
 // ring, placeholder, chevron and surface tones never drift
 // apart. Callers pass layout classes only.
-import type {
-  InputHTMLAttributes,
-  Ref,
-  SelectHTMLAttributes,
-  TextareaHTMLAttributes,
+import {
+  useId,
+  type InputHTMLAttributes,
+  type Ref,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from "react";
 
 export type InputVariant = "field" | "pill" | "compact" | "dense" | "bare";
@@ -24,22 +25,74 @@ function variantClass(variant: InputVariant): string {
   return variant === "bare" ? "" : `ui-input ui-input-${variant}`;
 }
 
+/** Field error wiring (code-review 34): `error` on Input /
+ *  Textarea / Select sets aria-invalid, points
+ *  aria-describedby at the rendered message and shows the
+ *  message under the control, so a failed validation is
+ *  visible and announced at the field — not only as a toast.
+ *  Existing aria-describedby / aria-invalid props are kept
+ *  and merged. `errorClassName` lets row layouts make the
+ *  message wrap full-width. */
+function useFieldError(props: {
+  error?: string;
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean | "true" | "false" | "grammar" | "spelling";
+}) {
+  const autoId = useId();
+  const id = props.id ?? (props.error ? autoId : undefined);
+  const errorId = props.error && id ? `${id}-error` : undefined;
+  return {
+    id,
+    errorId,
+    ariaInvalid: props.error ? true : props["aria-invalid"],
+    ariaDescribedBy:
+      [props["aria-describedby"], errorId].filter(Boolean).join(" ") ||
+      undefined,
+  };
+}
+
+function FieldError(props: { id?: string; error?: string; className?: string }) {
+  if (!props.error) return null;
+  return (
+    <span
+      id={props.id}
+      role="alert"
+      className={`ui-field-error${props.className ? ` ${props.className}` : ""}`}
+    >
+      {props.error}
+    </span>
+  );
+}
+
+type FieldErrorProps = { error?: string; errorClassName?: string };
+
 export function Input({
   variant = "field",
   className = "",
   ref,
+  error,
+  errorClassName,
   ...rest
-}: InputHTMLAttributes<HTMLInputElement> & {
-  variant?: InputVariant;
-  ref?: Ref<HTMLInputElement>;
-}) {
+}: InputHTMLAttributes<HTMLInputElement> &
+  FieldErrorProps & {
+    variant?: InputVariant;
+    ref?: Ref<HTMLInputElement>;
+  }) {
   const chrome = variantClass(variant);
+  const field = useFieldError({ ...rest, error });
   return (
-    <input
-      ref={ref}
-      className={`${chrome}${chrome && className ? " " : ""}${className}` || undefined}
-      {...rest}
-    />
+    <>
+      <input
+        ref={ref}
+        className={`${chrome}${chrome && className ? " " : ""}${className}` || undefined}
+        {...rest}
+        id={field.id}
+        aria-invalid={field.ariaInvalid}
+        aria-describedby={field.ariaDescribedBy}
+      />
+      <FieldError id={field.errorId} error={error} className={errorClassName} />
+    </>
   );
 }
 
@@ -47,18 +100,28 @@ export function Textarea({
   variant = "field",
   className = "",
   ref,
+  error,
+  errorClassName,
   ...rest
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & {
-  variant?: InputVariant;
-  ref?: Ref<HTMLTextAreaElement>;
-}) {
+}: TextareaHTMLAttributes<HTMLTextAreaElement> &
+  FieldErrorProps & {
+    variant?: InputVariant;
+    ref?: Ref<HTMLTextAreaElement>;
+  }) {
   const chrome = variantClass(variant);
+  const field = useFieldError({ ...rest, error });
   return (
-    <textarea
-      ref={ref}
-      className={`${chrome}${chrome && className ? " " : ""}${className}` || undefined}
-      {...rest}
-    />
+    <>
+      <textarea
+        ref={ref}
+        className={`${chrome}${chrome && className ? " " : ""}${className}` || undefined}
+        {...rest}
+        id={field.id}
+        aria-invalid={field.ariaInvalid}
+        aria-describedby={field.ariaDescribedBy}
+      />
+      <FieldError id={field.errorId} error={error} className={errorClassName} />
+    </>
   );
 }
 
@@ -71,15 +134,28 @@ export function Select({
   variant,
   className = "",
   children,
+  error,
+  errorClassName,
   ...rest
-}: SelectHTMLAttributes<HTMLSelectElement> & {
-  variant?: "compact" | "dense";
-}) {
+}: SelectHTMLAttributes<HTMLSelectElement> &
+  FieldErrorProps & {
+    variant?: "compact" | "dense";
+  }) {
   const chrome = variant ? `ui-input ui-input-${variant} ` : "";
+  const field = useFieldError({ ...rest, error });
   return (
-    <select className={`${chrome}ui-select${className ? ` ${className}` : ""}`} {...rest}>
-      {children}
-    </select>
+    <>
+      <select
+        className={`${chrome}ui-select${className ? ` ${className}` : ""}`}
+        {...rest}
+        id={field.id}
+        aria-invalid={field.ariaInvalid}
+        aria-describedby={field.ariaDescribedBy}
+      >
+        {children}
+      </select>
+      <FieldError id={field.errorId} error={error} className={errorClassName} />
+    </>
   );
 }
 

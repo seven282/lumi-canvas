@@ -361,7 +361,6 @@ export function useKeyboardShortcuts(props: {
       window.removeEventListener("blur", onBlur);
       window.removeEventListener("paste", onPaste);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     previewId, contextMenu, showHistory, showSearch, showGuide, finishGuide,
     showBookmarks, showShapeMenu, showBoards, showExportMenu, showTopMore,
@@ -370,7 +369,7 @@ export function useKeyboardShortcuts(props: {
     textToolArmed, readOnly, handTool, setHandTool,
     openPanel,
     selectedIds, selectedEdgeId,
-    selectedNodes, nodes, nodeById, undo, redo, copySelectionToClipboard,
+    selectedNodes, nodeById, undo, redo, copySelectionToClipboard,
     pasteClipboard, duplicateSelection, deleteSelection, createFrameAround,
     zoomStep, fitAll, zoomToSelection, toggleMinimap, batchUpdateNodes, deleteEdge, setSelection,
     setSelectedId, showNotice,

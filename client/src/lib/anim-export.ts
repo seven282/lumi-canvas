@@ -1,6 +1,7 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
-import { type AnimSettings, animFramePlan, animPresetOf, animProgressAt, animTransform, encodeGif, exportDurationSec, extractWebpFramePayload, muxAnimatedWebp } from "./animation";
+import { type AnimSettings, animFramePlan, animPresetOf, animProgressAt, animTransform, createGifEncoder, exportDurationSec, extractWebpFramePayload, muxAnimatedWebp } from "./animation";
+import { createGifWorkerEncoder } from "./gif-worker";
 import { clamp, sanitizeFileBase } from "./core";
 import { loadImageElement } from "./image-tools";
 import { type Kind } from "./types";
@@ -128,17 +129,48 @@ export async function renderAnimatedBlob(
 
     const plan = animFramePlan(settings, format);
     if (format === "gif") {
-      const frames = [];
-      for (let i = 0; i < plan.count; i++) {
+      // Streaming encode (item 20): palette from two sample frames,
+      // then draw -> encode -> release one frame at a time instead
+      // of retaining every RGBA frame. Tries an inline Blob worker
+      // first; any worker failure re-runs the same loop on the main
+      // thread with per-frame yields (frames redraw deterministically).
+      const drawAt = (i: number) => {
         const elapsed = (i / plan.count) * plan.durationSec;
         drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h);
-        const data = ctx.getImageData(0, 0, w, h);
-        frames.push({ rgba: data.data, width: w, height: h, delayMs: plan.delayMs });
-        onProgress?.(Math.round(((i + 1) / plan.count) * 85));
-        if (i % 6 === 5) await yieldUi();
+        return ctx.getImageData(0, 0, w, h).data;
+      };
+      const samples = [drawAt(0)];
+      if (plan.count > 2) samples.push(drawAt(Math.floor(plan.count / 2)));
+      const loop = settings.loop !== "once";
+      const runLoop = async (
+        addFrame: (rgba: Uint8ClampedArray) => Promise<void> | void,
+      ) => {
+        for (let i = 0; i < plan.count; i++) {
+          await addFrame(drawAt(i));
+          onProgress?.(Math.round(((i + 1) / plan.count) * 95));
+          if (i % 2 === 1) await yieldUi();
+        }
+      };
+      let gif: Uint8Array | null = null;
+      const workerEnc = await createGifWorkerEncoder({
+        width: w, height: h, loop, sampleFrames: samples,
+      });
+      if (workerEnc) {
+        try {
+          await runLoop((rgba) => workerEnc.addFrame(rgba, plan.delayMs));
+          gif = await workerEnc.finish();
+        } catch {
+          workerEnc.dispose();
+          gif = null; // fall through to main-thread encode below
+        }
       }
-      await yieldUi();
-      const gif = encodeGif(frames, { loop: settings.loop !== "once" });
+      if (!gif) {
+        const enc = createGifEncoder({
+          width: w, height: h, loop, sampleFrames: samples,
+        });
+        await runLoop((rgba) => enc.addFrame(rgba, plan.delayMs));
+        gif = enc.finish();
+      }
       onProgress?.(100);
       return { blob: new Blob([gif.buffer as ArrayBuffer], { type: "image/gif" }), ext: "gif" };
     }
@@ -179,7 +211,12 @@ export function animFileName(title: string, settings: AnimSettings, ext: string)
 }
 
 export function upscaleCanvas(img: HTMLImageElement, factor: number): HTMLCanvasElement {
-  const cap = 4096;
+  // Cap lowered from 4096 (item 20): the unsharp convolution is a
+  // synchronous per-pixel pass, and 4096^2 froze/OOM'd old WebViews.
+  // Low-memory devices get a smaller ceiling still.
+  const deviceMemory =
+    (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8;
+  const cap = deviceMemory <= 4 ? 2048 : 3072;
   const scale = Math.min(
     factor,
     cap / Math.max(img.naturalWidth, img.naturalHeight),

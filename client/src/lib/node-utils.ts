@@ -7,7 +7,7 @@ import { CARD_COLORS } from "./tokens";
 import type { CanvasEdge, CanvasNode, Kind } from "./types";
 import { designSummary } from "./ui-design";
 import { hasCardImage } from "./core";
-import { parseDesign } from "./ui-design";
+import { parseDesign } from "./ui-design-io";
 
 export function colorOf(node: CanvasNode): string {
 return CARD_COLORS[node.color] ?? CARD_COLORS.orange ?? "#ff7a1a";
@@ -97,8 +97,14 @@ export const SLOT_DEFS = [
   { key: "slotExpressions", label: "表情集", hint: "九宫格或表情页" },
 ] as const;
 
-export function slotFilledCount(node: CanvasNode, nodes: CanvasNode[]): number {
-  const ids = new Set(nodes.map((n) => n.id));
+export function slotFilledCount(
+  node: CanvasNode,
+  nodes: CanvasNode[],
+  sharedIds?: Set<number>,
+): number {
+  // Callers counting many cards pass one shared id set instead of
+  // rebuilding a full-board Set per character card (item 11).
+  const ids = sharedIds ?? new Set(nodes.map((n) => n.id));
   return SLOT_DEFS.filter((slot) => {
     const id = Number(node.data[slot.key]);
     return Number.isFinite(id) && id > 0 && ids.has(id);

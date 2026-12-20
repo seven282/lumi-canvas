@@ -6,6 +6,24 @@ import { type UseQueryResult } from "@tanstack/react-query";
 import { useRef, useCallback, useEffect, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode, type CanvasEdge } from "../lib/types";
 
+/** Dynamic depth (item 17): each step retains a whole-board
+ *  snapshot, so big boards keep fewer steps instead of 60 copies
+ *  of thousands of nodes. Pure — behaviour-tested directly. */
+export function historyCapFor(nodeCount: number): number {
+  return nodeCount > 1000 ? 15 : nodeCount > 400 ? 30 : 60;
+}
+
+/** Push one step onto a history stack, capped by board size.
+ *  Pure: returns a new array, never mutates the stack. */
+export function pushHistoryStep<T>(
+  stack: readonly T[],
+  state: T,
+  nodeCount: number,
+): T[] {
+  const cap = historyCapFor(nodeCount);
+  return [...stack.slice(-(cap - 1)), state];
+}
+
 export function useHistory(props: {
   activeBoardId: number | null;
   boardQuery: UseQueryResult<{ nodes: CanvasNode[]; edges: CanvasEdge[]; }, Error>;
@@ -73,13 +91,16 @@ export function useHistory(props: {
     }
     const now = Date.now();
     if (now >= coalesceUntilRef.current) {
-      pastRef.current = [...pastRef.current.slice(-59), last.state];
+      pastRef.current = pushHistoryStep(
+        pastRef.current,
+        last.state,
+        last.state.nodes.length,
+      );
       futureRef.current = [];
       bumpHistory();
     }
     coalesceUntilRef.current = now + 900;
     lastStateRef.current = { boardId: activeBoardId, key, state };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBoardId, boardQuery.isPending, boardQuery.isError, serverNodes, edges]);
 
   const applyHistoryState = useCallback(
@@ -140,7 +161,11 @@ export function useHistory(props: {
     if (!target || !last || historyBusy) return;
     if (last.boardId !== activeBoardId) return;
     pastRef.current = pastRef.current.slice(0, -1);
-    futureRef.current = [...futureRef.current, last.state];
+    futureRef.current = pushHistoryStep(
+      futureRef.current,
+      last.state,
+      last.state.nodes.length,
+    );
     bumpHistory();
     void applyHistoryState(target, "undo");
   }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);
@@ -151,7 +176,11 @@ export function useHistory(props: {
     if (!target || !last || historyBusy) return;
     if (last.boardId !== activeBoardId) return;
     futureRef.current = futureRef.current.slice(0, -1);
-    pastRef.current = [...pastRef.current, last.state];
+    pastRef.current = pushHistoryStep(
+      pastRef.current,
+      last.state,
+      last.state.nodes.length,
+    );
     bumpHistory();
     void applyHistoryState(target, "redo");
   }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);

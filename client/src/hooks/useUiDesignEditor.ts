@@ -4,7 +4,8 @@
 // Behaviour unchanged; the component keeps only JSX.
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { api } from "../api";
-import { makeElement, parseDesign, serializeDesign, type UiDesign, type UiElement } from "../lib/ui-design";
+import { makeElement, type UiDesign, type UiElement } from "../lib/ui-design";
+import { parseDesign, serializeDesign } from "../lib/ui-design-io";
 import { UI_BREAKPOINTS, breakpointOverflow } from "../lib/ui-variants";
 import { applyFindingFix, critiqueDesign, type UiFinding } from "../lib/ui-critique";
 import { darkPreviewDesign } from "../lib/ui-font";
@@ -86,7 +87,6 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
         .catch(() => setSaveState("error"));
     }, 800);
     return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [design]);
 
   // Flush on unmount (v1.6.4): no silent drop in debounce window.

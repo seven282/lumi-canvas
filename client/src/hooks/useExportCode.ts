@@ -1,11 +1,11 @@
 // Component engineering (v1.3.3): UI code exports split verbatim from
 // useExports.ts — see docs/COMPONENTS.md. Behaviour unchanged.
-import { parseDesign } from "../lib/ui-design";
+import { parseDesign } from "../lib/ui-design-io";
 import { resolveCodeExportTarget, sanitizeFileBase, buildImagePageHtml, type ZipEntry, makeZipBlob } from "../lib/core";
 import { blobToBase64 } from "../lib/image-tools";
 import { exportFileName, saveTextFile, saveNoticeText, requestSaveTarget, exportStamp, saveBlob } from "../lib/save-file";
 import { type CanvasNode } from "../lib/types";
-import { toSkillDesignJson } from "../lib/ui-design";
+import { toSkillDesignJson } from "../lib/ui-design-io";
 import { exportHtml as exportUiHtml, exportReact as exportUiReact, exportTokens as exportUiTokens, codeExportFiles } from "../lib/ui-design-export";
 import { useCallback, useMemo } from "react";
 import type { ExportsProps } from "./useExports";

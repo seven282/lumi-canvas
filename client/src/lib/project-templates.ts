@@ -14,6 +14,3 @@ export const PROJECT_TEMPLATES = [
 
 export type ProjectTemplateKey = (typeof PROJECT_TEMPLATES)[number]["key"];
 
-export function projectTemplateOf(key: string) {
-  return PROJECT_TEMPLATES.find((t) => t.key === key) ?? null;
-}

@@ -55,7 +55,6 @@ export function useAutoSnapshots(props: {
         .catch(() => undefined);
     }, 5 * 60_000);
     return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBoardId, boardQuery.isPending]);
 
 }

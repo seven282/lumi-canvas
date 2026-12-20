@@ -7,7 +7,7 @@ import { preloadDecoded } from "../lib/image-cache";
 import { edgeDisplayLabel, isHidden } from "../lib/node-utils";
 import { routeEdge } from "../lib/edge-routing";
 import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../lib/types";
-import { useEffect, useMemo, type RefObject, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useEffect, useMemo, useRef, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useCanvasDerived(props: {
   activeBoardId: number | null;
@@ -49,22 +49,47 @@ export function useCanvasDerived(props: {
     () => nodes.filter((n) => !isHidden(n)),
     [nodes],
   );
-  const edgePath = (edge: CanvasEdge) => {
-    const a = nodeById.get(edge.fromId);
-    const b = nodeById.get(edge.toId);
-    if (!a || !b) return null;
-    // 连线自动避让： detour around cards sitting between the ends
-    // so the line and its label stay in empty canvas.
-    const routed = routeEdge(a, b, edgeObstacles);
-    return {
-      d: routed.d,
-      midX: routed.midX,
-      midY: routed.midY,
-      x2: routed.x2,
-      y2: routed.y2,
-      dir: routed.dir,
-    };
-  };
+  // Edge-path cache (item 11): the edge layer asks for the same
+  // path 3x per render (hit area, stroke, label/insert), and
+  // routeEdge scans every obstacle. Cache per (edge, endpoint
+  // geometry); the whole map resets when the node set identity
+  // changes, so obstacle moves can never serve a stale route.
+  const edgePathCacheRef = useRef<{
+    nodes: CanvasNode[];
+    map: Map<string, ReturnType<typeof routeEdge>>;
+  }>({ nodes: [], map: new Map() });
+  const edgePath = useCallback(
+    (edge: CanvasEdge) => {
+      const a = nodeById.get(edge.fromId);
+      const b = nodeById.get(edge.toId);
+      if (!a || !b) return null;
+      const cache = edgePathCacheRef.current;
+      if (cache.nodes !== nodes) {
+        cache.nodes = nodes;
+        cache.map.clear();
+      }
+      const key = [
+        edge.id, a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h,
+      ].join(":");
+      let routed = cache.map.get(key);
+      if (!routed) {
+        // 连线自动避让： detour around cards sitting between the ends
+        // so the line and its label stay in empty canvas.
+        routed = routeEdge(a, b, edgeObstacles);
+        if (cache.map.size > 4000) cache.map.clear();
+        cache.map.set(key, routed);
+      }
+      return {
+        d: routed.d,
+        midX: routed.midX,
+        midY: routed.midY,
+        x2: routed.x2,
+        y2: routed.y2,
+        dir: routed.dir,
+      };
+    },
+    [nodeById, nodes, edgeObstacles],
+  );
 
   const selectedEdge =
     selectedEdgeId != null
@@ -80,7 +105,6 @@ export function useCanvasDerived(props: {
         ),
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedEdgeId]);
   const selectedEdgeGeom = selectedEdge ? edgePath(selectedEdge) : null;
   const connectFrom =
@@ -109,9 +133,10 @@ export function useCanvasDerived(props: {
     y2: (canvasSize.h - viewport.y) / viewport.k + cullMargin,
   };
   const culling = nodes.length > (smoothMode ? 12 : 24);
+  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const nodeVisible = (n: CanvasNode) =>
     !culling ||
-    selectedIds.includes(n.id) ||
+    selectedSet.has(n.id) ||
     n.id === draggingId ||
     n.id === connectFromId ||
     n.id === highlightId ||
@@ -119,7 +144,40 @@ export function useCanvasDerived(props: {
       n.x <= visibleRect.x2 &&
       n.y + n.h >= visibleRect.y1 &&
       n.y <= visibleRect.y2);
-  const visibleNodes = nodes.filter((n) => !isHidden(n)).filter(nodeVisible);
+  // Quantized viewport (item 11): visibleNodes/Edges used to be
+  // fresh arrays every render, defeating every downstream useMemo
+  // on each pan frame. The cull rect is snapped outward to a
+  // 160-world-unit grid, so panning inside one cell reuses the
+  // exact same arrays; crossing a cell recomputes once. The
+  // quantized rect is a superset of the exact rect (plus the cull
+  // margin), so nothing on screen is ever culled early.
+  const CELL = 160;
+  const qRect = {
+    x1: Math.floor(visibleRect.x1 / CELL) * CELL,
+    y1: Math.floor(visibleRect.y1 / CELL) * CELL,
+    x2: Math.ceil(visibleRect.x2 / CELL) * CELL,
+    y2: Math.ceil(visibleRect.y2 / CELL) * CELL,
+  };
+  const qKey = `${qRect.x1}:${qRect.y1}:${qRect.x2}:${qRect.y2}`;
+  const visibleNodes = useMemo(
+    () =>
+      nodes
+        .filter((n) => !isHidden(n))
+        .filter(
+          (n) =>
+            !culling ||
+            selectedSet.has(n.id) ||
+            n.id === draggingId ||
+            n.id === connectFromId ||
+            n.id === highlightId ||
+            (n.x + n.w >= qRect.x1 &&
+              n.x <= qRect.x2 &&
+              n.y + n.h >= qRect.y1 &&
+              n.y <= qRect.y2),
+        ),
+    // qRect is captured via qKey (its quantized identity).
+    [nodes, culling, selectedSet, draggingId, connectFromId, highlightId, qKey],
+  );
   // Decode-ahead: warm thumbnails in the ring just outside the
   // culled viewport so panning into them paints without a decode
   // stall. Debounced + capped; smooth mode skips it (memory first).
@@ -143,9 +201,8 @@ export function useCanvasDerived(props: {
       preloadDecoded(urls);
     }, 250);
     return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ringKey, smoothMode]);
-  const perfNow = perfAssessment({
+  const perfNow = useMemo(() => perfAssessment({
     nodeCount: nodes.length,
     imageCount: nodes.filter((n) => hasCardImage(n)).length,
     visibleCount: visibleNodes.length,
@@ -158,7 +215,7 @@ export function useCanvasDerived(props: {
       return mem ? mem.jsHeapSizeLimit / 1048576 : null;
     })(),
     deviceMemoryGb: (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? null,
-  });
+  }), [nodes, visibleNodes.length]);
   useEffect(() => {
     if (activeBoardId == null || opening || perfNow.level !== "high") return;
     if (perfHintBoardRef.current === activeBoardId) return;
@@ -170,17 +227,25 @@ export function useCanvasDerived(props: {
         onAction: () => toggleSmoothMode(true),
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBoardId, opening, perfNow.level]);
-  const visibleEdges = edges.filter((edge) => {
-    const ha = nodeById.get(edge.fromId);
-    const hb = nodeById.get(edge.toId);
-    if ((ha && isHidden(ha)) || (hb && isHidden(hb))) return false;
-    if (!culling) return true;
-    const a = nodeById.get(edge.fromId);
-    const b = nodeById.get(edge.toId);
-    return (a != null && nodeVisible(a)) || (b != null && nodeVisible(b));
-  });
+  const visibleEdges = useMemo(() => {
+    if (!culling) {
+      return edges.filter((edge) => {
+        const ha = nodeById.get(edge.fromId);
+        const hb = nodeById.get(edge.toId);
+        return !((ha && isHidden(ha)) || (hb && isHidden(hb)));
+      });
+    }
+    // An edge is visible when either end survived culling; reuse
+    // the memoized visible set instead of re-testing geometry.
+    const visibleIds = new Set(visibleNodes.map((n) => n.id));
+    return edges.filter((edge) => {
+      const ha = nodeById.get(edge.fromId);
+      const hb = nodeById.get(edge.toId);
+      if ((ha && isHidden(ha)) || (hb && isHidden(hb))) return false;
+      return visibleIds.has(edge.fromId) || visibleIds.has(edge.toId);
+    });
+  }, [edges, nodeById, culling, visibleNodes]);
 
   // Jimeng edge "+" : insert a new card between the two ends of a
   // connection — the old edge is replaced by two edges through it.

@@ -158,7 +158,6 @@ export function useLottieAndImport(props: {
       logClient("批量导入", `${ok}/${total} 个文件`);
     },
     // onFileChosen is re-created per render; the rest are stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [readOnly, centerWorld, onAudioChosen, onLottieChosen, invalidateBoard, logClient, showNotice],
   );
 

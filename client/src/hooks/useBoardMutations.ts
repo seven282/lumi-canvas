@@ -1,7 +1,8 @@
 // Component engineering (v1.3.3): board mutations split verbatim from
 // useBoardActions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { type CanvasNode } from "../lib/types";
+import { patchBoardData } from "../lib/board-patch";
+import type { BoardData, CanvasNode } from "../lib/types";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useCallback } from "react";
 import type { BoardActionsProps } from "./useBoardActions";
@@ -14,6 +15,19 @@ export function useBoardMutations(props: BoardActionsProps) {
     showError, showHistory, showNotice, syncQuery, undo, undoDelete,
     animateViewport, canvasRef, viewport,
   } = props;
+  // Local cache patch (item 13, lib/board-patch): patch cached
+  // board + invalidate only workspace counts.
+  const patchBoardNodes = (patches: Map<number, Partial<CanvasNode>>): boolean => {
+    if (activeBoardId == null) return false;
+    let patched = false;
+    queryClient.setQueryData<BoardData>(["board", activeBoardId], (old) => {
+      const next = patchBoardData(old, patches);
+      if (next) patched = true;
+      return next ?? old;
+    });
+    if (patched) void queryClient.invalidateQueries({ queryKey: ["workspace"] });
+    return patched;
+  };
   const snapshotsQuery = useQuery({
     queryKey: ["snapshots", activeBoardId],
     queryFn: () => api.listSnapshots({ boardId: activeBoardId ?? 0 }),
@@ -46,7 +60,9 @@ export function useBoardMutations(props: BoardActionsProps) {
       if (result.updatedAt) {
         lastSavedUpdatedAtRef.current.set(args.id, result.updatedAt);
       }
-      invalidateBoard();
+      const { id, expectedUpdatedAt: _expected, ...rest } = args;
+      const patch: Partial<CanvasNode> = { ...rest, ...(result.updatedAt ? { updatedAt: result.updatedAt } : {}) };
+      if (!patchBoardNodes(new Map([[id, patch]]))) invalidateBoard();
     },
     onError: (e, args) => {
       const message = e instanceof Error ? e.message : "";
@@ -198,13 +214,25 @@ export function useBoardMutations(props: BoardActionsProps) {
         () => api.batchUpdateNodes(args),
         { ok: true as const },
       ),
-    onSuccess: invalidateBoard,
+    onSuccess: (result, args) => {
+      const updatedAt = (result as { updatedAt?: string }).updatedAt;
+      const patches = new Map<number, Partial<CanvasNode>>();
+      for (const u of args.updates) {
+        const { id, expectedUpdatedAt: _expected, ...rest } = u;
+        const patch: Partial<CanvasNode> = { ...rest };
+        if (updatedAt) {
+          patch.updatedAt = updatedAt;
+          lastSavedUpdatedAtRef.current.set(id, updatedAt);
+        }
+        patches.set(id, patch);
+      }
+      if (!patchBoardNodes(patches)) invalidateBoard();
+    },
     onError: (e, args) => {
       const message = e instanceof Error ? e.message : "";
       if (/已在其他/.test(message)) {
         showNotice(message, {
-          kind: "error",
-          actionLabel: "刷新看最新版",
+          kind: "error", actionLabel: "刷新看最新版",
           onAction: () => void boardQuery.refetch(),
         });
         return;
@@ -216,9 +244,9 @@ export function useBoardMutations(props: BoardActionsProps) {
     mutationFn: (ids: number[]) =>
       runEdit(
         "deleteNodes",
-        { ids },
+        { ids, boardId: activeBoardId },
         "批量删除",
-        () => api.deleteNodes({ ids }),
+        () => api.deleteNodes({ ids, boardId: activeBoardId }),
         { deleted: ids.length },
       ),
     onSuccess: (_d, ids) => {

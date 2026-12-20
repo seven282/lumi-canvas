@@ -2,7 +2,8 @@
 // element-group modules, split verbatim out of lib/ui-design.ts so
 // every source file stays under the 700-line cap. ui-design.ts
 // re-exports this module; existing imports hold.
-import { IOS_LAYOUT, iosTabBarElements, type UiElement } from "./ui-design";
+import { IOS_LAYOUT, iosTabBarElements } from "./ui-layout";
+import type { UiElement } from "./ui-design";
 
 /* ---- Component library: 30 insertable modules (element groups) ---- */
 export interface UiComponentDef {

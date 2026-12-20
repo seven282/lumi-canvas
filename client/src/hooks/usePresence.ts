@@ -27,7 +27,6 @@ export function usePresence(
       setLeaving(false);
     }, exitMs);
     return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, exitMs]);
   return { mounted, leaving };
 }

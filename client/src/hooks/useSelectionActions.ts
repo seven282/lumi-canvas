@@ -12,6 +12,23 @@ import { type CanvasEdge, type CanvasNode } from "../lib/types";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useMemo, useCallback, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 
+/** Selected nodes in selection order, stale ids dropped. Pure. */
+export function selectedNodesOf(
+  selectedIds: readonly number[],
+  nodeById: ReadonlyMap<number, CanvasNode>,
+): CanvasNode[] {
+  return selectedIds.map((id) => nodeById.get(id)).filter((n): n is CanvasNode => n != null);
+}
+
+/** Clipboard snapshot: selected nodes + only internal edges. Pure. */
+export function clipboardSnapshotOf(
+  selectedNodes: readonly CanvasNode[],
+  edges: readonly CanvasEdge[],
+): BoardStateSnapshot {
+  const ids = new Set(selectedNodes.map((n) => n.id));
+  return { nodes: [...selectedNodes], edges: edges.filter((e) => ids.has(e.fromId) && ids.has(e.toId)) };
+}
+
 export function useSelectionActions(props: {
   activeBoardId: number | null;
   batchBarRef: RefObject<HTMLDivElement | null>;
@@ -41,10 +58,7 @@ export function useSelectionActions(props: {
     updateNode,
   } = props;
   const selectedNodes = useMemo(
-    () =>
-      selectedIds
-        .map((id) => nodeById.get(id))
-        .filter((n): n is CanvasNode => n != null),
+    () => selectedNodesOf(selectedIds, nodeById),
     [selectedIds, nodeById],
   );
 
@@ -57,11 +71,7 @@ export function useSelectionActions(props: {
 
   const copySelectionToClipboard = useCallback(() => {
     if (selectedNodes.length === 0) return false;
-    const ids = new Set(selectedNodes.map((n) => n.id));
-    clipboardRef.current = {
-      nodes: selectedNodes,
-      edges: edges.filter((e) => ids.has(e.fromId) && ids.has(e.toId)),
-    };
+    clipboardRef.current = clipboardSnapshotOf(selectedNodes, edges);
     pasteCountRef.current = 0;
     return true;
   }, [selectedNodes, edges]);

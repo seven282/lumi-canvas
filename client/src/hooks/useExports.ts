@@ -6,7 +6,7 @@ import { animSettingsOf, STICKER_SETTINGS, animPresetOf } from "../lib/animation
 import { type ExportScope, boardStateKey } from "../lib/app-shared";
 import { renderCanvasPng } from "../lib/canvas-png";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
-import { sanitizeFileBase, type ZipEntry, makeZipBlob, clamp, hasCardImage, CUTOUT_DEFAULTS } from "../lib/core";
+import { sanitizeFileBase, type ZipEntry, type ZipPartEntry, makeZipBlobAsync, clamp, hasCardImage, CUTOUT_DEFAULTS } from "../lib/core";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData, buildPromptsText } from "../lib/export-pack";
 import { imageExt } from "../lib/image-canvas";
 import { loadImageElement, computeCutout, cutoutToCanvas, cutoutBBox, cropCanvas, canvasToPngBlob } from "../lib/image-tools";
@@ -19,6 +19,8 @@ import { shotTimeRanges, buildSrt, buildEditList, buildQcReport } from "../lib/v
 import { useCallback, useRef, useEffect, type Dispatch, type SetStateAction } from "react";
 import { useExportDocs } from "./useExportDocs";
 import { useExportCode } from "./useExportCode";
+// Import caps mirror the server (MAX_BOARD_NODES/EDGES in shared-blobs.ts).
+const IMPORT_MAX_NODES = 5000, IMPORT_MAX_EDGES = 10000, IMPORT_MAX_BYTES = 20 * 1024 * 1024;
 
 export interface ExportsProps {
   activeBoard: { id: number; name: string; nodeCount: number; updatedAt: string; } | null;
@@ -81,7 +83,7 @@ export function useExports(props: ExportsProps) {
   }, [activeBoard, nodes, edges, exportBusy, showNotice]);
 
   const exportZip = useCallback(
-    async (scope?: ExportScope, opts?: { directDownload?: boolean }) => {
+    async (scope?: ExportScope, opts?: { directDownload?: boolean; maxImageBytes?: number }) => {
     if (!activeBoard || exportBusy) return;
     const useNodes = scope?.nodes ?? nodes;
     const useEdges = scope?.edges ?? edges;
@@ -102,7 +104,10 @@ export function useExports(props: ExportsProps) {
     try {
       const enc = new TextEncoder();
       const imageNodes = useNodes.filter((n) => n.imageUrl);
-      const imageEntries: ZipEntry[] = [];
+      // Blob parts (item 19): image bytes stay Blobs referenced by
+      // the final ZIP Blob instead of accumulating Uint8Arrays.
+      const imageEntries: ZipPartEntry[] = [];
+      let imageBytesTotal = 0;
       const imageFileByNodeId = new Map<number, string>();
       const usedNames = new Set<string>();
       let failed = 0;
@@ -113,7 +118,11 @@ export function useExports(props: ExportsProps) {
         try {
           const res = await fetch(node.imageUrl ?? "");
           if (!res.ok) throw new Error("fetch failed");
-          const bytes = new Uint8Array(await res.arrayBuffer());
+          const bytes = await res.blob();
+          imageBytesTotal += bytes.size;
+          if (opts?.maxImageBytes != null && imageBytesTotal > opts.maxImageBytes) {
+            throw new Error("auto-backup-too-large");
+          }
           const isAudio = node.kind === "audio";
           const isLottie = node.kind === "lottie";
           const folder = isLottie ? "lottie" : isAudio ? "audio" : "images";
@@ -251,7 +260,7 @@ export function useExports(props: ExportsProps) {
         },
       ];
       const result = await saveBlob(
-        makeZipBlob([...textEntries, ...imageEntries]),
+        await makeZipBlobAsync([...textEntries, ...imageEntries]),
         filename,
         target,
       );
@@ -270,8 +279,12 @@ export function useExports(props: ExportsProps) {
             : `含 ${imageEntries.length} 张图片`,
         ),
       );
-    } catch {
-      showNotice("打包失败，请再试一次");
+    } catch (e) {
+      showNotice(
+        e instanceof Error && e.message === "auto-backup-too-large"
+          ? "自动备份跳过：图片总量超过上限，手动导出资产包不受影响"
+          : "打包失败，请再试一次",
+      );
     } finally {
       setExportBusy(null);
     }
@@ -296,14 +309,26 @@ export function useExports(props: ExportsProps) {
       const key = `${s.activeBoardId}:${boardStateKey({ nodes: s.serverNodes, edges: s.edges })}`;
       if (key === cfg.lastKey) return;
       if (Date.now() - cfg.lastAt < cfg.intervalMin * 60_000) return;
-      saveAutoBackup({ ...cfg, lastAt: Date.now(), lastKey: key });
-      logClient("自动备份", `「${s.activeBoard?.name ?? "项目"}」资产包 ZIP 已下载到设备`);
-      showNotice("自动备份：正在把资产包 ZIP 下载到你的设备（默认下载文件夹）");
-      void s.exportZip(undefined, { directDownload: true });
+      // Idle/battery gate + size cap (item 19): skip while hidden
+      // or low-battery/not-charging; next minute tick retries.
+      if (document.hidden) return;
+      const start = () => {
+        saveAutoBackup({ ...cfg, lastAt: Date.now(), lastKey: key });
+        logClient("自动备份", `「${s.activeBoard?.name ?? "项目"}」资产包 ZIP 已下载到设备`);
+        showNotice("自动备份：正在把资产包 ZIP 下载到你的设备（默认下载文件夹）");
+        void s.exportZip(undefined, { directDownload: true, maxImageBytes: 150 * 1024 * 1024 });
+      };
+      const nav = navigator as unknown as {
+        getBattery?: () => Promise<{ charging: boolean; level: number }>;
+      };
+      if (nav.getBattery) {
+        void nav.getBattery()
+          .then((b) => { if (b.charging || b.level > 0.2) start(); })
+          .catch(start);
+      } else start();
     };
     const timer = window.setInterval(check, 60_000);
     return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onImportFile = useCallback(
@@ -311,6 +336,9 @@ export function useExports(props: ExportsProps) {
       if (exportBusy) return;
       setExportBusy("import");
       try {
+        if (file.size > IMPORT_MAX_BYTES) {
+          throw new Error(`项目 JSON 太大（${(file.size / 1048576).toFixed(1)}MB），上限 20MB，已拒绝导入`);
+        }
         const parsed: unknown = JSON.parse(await file.text());
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
           throw new Error("这个文件不是导出的项目 JSON");
@@ -319,29 +347,22 @@ export function useExports(props: ExportsProps) {
         if (root.format !== "infinite-canvas-project" || !Array.isArray(root.nodes)) {
           throw new Error("这个文件不是导出的项目 JSON");
         }
-        const kinds: Kind[] = [
-          "text",
-          "character",
-          "image",
-          "prompt",
-          "shot",
-          "note",
-          "ipadapter",
-          "instantid",
-          "frame",
-          "comment",
-          "shape",
-          "audio",
-          "subject",
-          "ui",
-          "lottie",
-        ];
+        const kinds: Kind[] = ["text", "character", "image", "prompt", "shot", "note", "ipadapter",
+          "instantid", "frame", "comment", "shape", "audio", "subject", "ui", "lottie"];
         const str = (v: unknown, max: number) =>
           typeof v === "string" ? v.slice(0, max) : "";
         const num = (v: unknown, fallback: number) =>
           typeof v === "number" && Number.isFinite(v) ? v : fallback;
+        const rawEdges = Array.isArray(root.edges) ? root.edges : [];
+        // Over-limit imports are refused outright (never silently
+        // truncated): say exactly how much would have been dropped.
+        if (root.nodes.length > IMPORT_MAX_NODES || rawEdges.length > IMPORT_MAX_EDGES) {
+          throw new Error(
+            `项目超出导入上限：${root.nodes.length} 张卡（上限 ${IMPORT_MAX_NODES}，多 ${Math.max(0, root.nodes.length - IMPORT_MAX_NODES)} 张）、` +
+            `${rawEdges.length} 条连线（上限 ${IMPORT_MAX_EDGES}，多 ${Math.max(0, rawEdges.length - IMPORT_MAX_EDGES)} 条），已拒绝导入，未丢弃任何数据`,
+          );
+        }
         const importNodes = (root.nodes as unknown[])
-          .slice(0, 500)
           .flatMap((raw) => {
             if (!raw || typeof raw !== "object") return [];
             const n = raw as Record<string, unknown>;
@@ -373,8 +394,7 @@ export function useExports(props: ExportsProps) {
         if (importNodes.length === 0) {
           throw new Error("这个项目 JSON 里没有可导入的卡片");
         }
-        const importEdges = (Array.isArray(root.edges) ? root.edges : [])
-          .slice(0, 1000)
+        const importEdges = rawEdges
           .flatMap((raw) => {
             if (!raw || typeof raw !== "object") return [];
             const e = raw as Record<string, unknown>;
@@ -418,10 +438,8 @@ export function useExports(props: ExportsProps) {
     [exportBusy, invalidateBoard, showNotice],
   );
 
-
-  // Batch transparent PNG export: fine-cutout every selected card
-  // image (auto tolerance per image) and pack one trimmed PNG per
-  // card into a ZIP.
+  // Batch transparent PNG export: fine-cutout every selected
+  // card image, pack one trimmed PNG per card into a ZIP.
   const exportTransparentZip = useCallback(
     async (targets: CanvasNode[]) => {
       const imageNodes = targets.filter((n) => hasCardImage(n));
@@ -430,11 +448,7 @@ export function useExports(props: ExportsProps) {
         return;
       }
       if (exportBusy) return;
-      const filename = exportFileName(
-        activeBoard?.name ?? "画布",
-        "透明PNG",
-        "zip",
-      );
+      const filename = exportFileName(activeBoard?.name ?? "画布", "透明PNG", "zip");
       const target = await requestSaveTarget(filename);
       if (target.kind === "cancelled") {
         showNotice(saveNoticeText({ status: "cancelled", filename }));
@@ -442,15 +456,13 @@ export function useExports(props: ExportsProps) {
       }
       setExportBusy("cutout-zip");
       try {
-        const entries: ZipEntry[] = [];
+        const entries: ZipPartEntry[] = [];
         const usedNames = new Set<string>();
         let failed = 0;
         for (let i = 0; i < imageNodes.length; i++) {
           const node = imageNodes[i];
           if (!node) continue;
-          showNotice(
-            `正在精细抠图 ${i + 1}/${imageNodes.length}：${node.title || "图片"}…`,
-          );
+          showNotice(`正在精细抠图 ${i + 1}/${imageNodes.length}：${node.title || "图片"}…`);
           // Let the progress notice paint before the heavy pixel work.
           await new Promise((resolve) => window.setTimeout(resolve, 30));
           let objectUrl = "";
@@ -474,10 +486,7 @@ export function useExports(props: ExportsProps) {
               suffix++;
             }
             usedNames.add(name);
-            entries.push({
-              name,
-              data: new Uint8Array(await png.arrayBuffer()),
-            });
+            entries.push({ name, data: png });
           } catch {
             failed++;
           } finally {
@@ -488,11 +497,8 @@ export function useExports(props: ExportsProps) {
           showNotice("批量抠图失败，确认图片能打开后再试");
           return;
         }
-        const result = await saveBlob(makeZipBlob(entries), filename, target);
-        logClient(
-          "批量导出透明PNG",
-          `${entries.length} 张 · ${result.filename}`,
-        );
+        const result = await saveBlob(await makeZipBlobAsync(entries), filename, target);
+        logClient("批量导出透明PNG", `${entries.length} 张 · ${result.filename}`);
         showNotice(
           saveNoticeText(
             result,
@@ -508,11 +514,8 @@ export function useExports(props: ExportsProps) {
     [activeBoard, exportBusy, logClient, showNotice],
   );
 
-
-  // Batch animated-sticker export: every selected picture becomes a
-  // looping GIF with its own animation settings (cards without one
-  // get the sticker bounce recipe), packed into one ZIP — the
-  // expression-pack workflow.
+  // Batch animated-sticker export: every selected picture becomes
+  // a looping GIF (sticker bounce when unset), packed into a ZIP.
   const exportAnimatedZip = useCallback(
     async (targets: CanvasNode[]) => {
       const imageNodes = targets.filter((n) => hasCardImage(n));
@@ -529,7 +532,7 @@ export function useExports(props: ExportsProps) {
       }
       setExportBusy("anim-zip");
       try {
-        const entries: ZipEntry[] = [];
+        const entries: ZipPartEntry[] = [];
         const usedNames = new Set<string>();
         let failed = 0;
         let defaulted = 0;
@@ -553,7 +556,7 @@ export function useExports(props: ExportsProps) {
               suffix++;
             }
             usedNames.add(name);
-            entries.push({ name, data: new Uint8Array(await blob.arrayBuffer()) });
+            entries.push({ name, data: blob });
           } catch {
             failed++;
           }
@@ -562,7 +565,7 @@ export function useExports(props: ExportsProps) {
           showNotice("批量动图失败，确认图片能打开后再试");
           return;
         }
-        const result = await saveBlob(makeZipBlob(entries), filename, target);
+        const result = await saveBlob(await makeZipBlobAsync(entries), filename, target);
         logClient("批量导出动态表情包", `${entries.length} 张 · ${result.filename}`);
         showNotice(
           saveNoticeText(
@@ -590,9 +593,5 @@ export function useExports(props: ExportsProps) {
     [nodes, edges, exportBusy, invalidateBoard, logClient, showNotice],
   );
 
-  // Generation queue (batch 出图 / 多角度 / 失败重试 share one runner):
-  // every job is visible with 排队/生成中/完成/失败 state, waiting jobs
-  // can be cancelled individually, the whole queue can be cancelled,
-  // failures retry in place, and ETA comes from finished items only.
 
   return { ...docs, ...code, exportCanvasPng, exportZip, onImportFile, exportTransparentZip, exportAnimatedZip, exportVideoPack }; }

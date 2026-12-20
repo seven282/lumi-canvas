@@ -302,3 +302,4 @@ export function animCssTransform(tr: AnimTransform): string {
 }
 
 export * from "./anim-encode";
+export * from "./gif-stream";

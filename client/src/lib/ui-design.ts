@@ -5,7 +5,9 @@
 // The insertable component library lives in lib/ui-components.ts
 // (v1.3.9 split) and is re-exported below.
 import { UI_COMPONENTS } from "./ui-components";
+import { IOS_LAYOUT, iosTabBarElements as tabBarPartials } from "./ui-layout";
 export { UI_COMPONENTS, type UiComponentDef } from "./ui-components";
+export { IOS_LAYOUT } from "./ui-layout";
 
 export const UI_ELEMENT_TYPES = [
   "box", "text", "button", "input", "image", "icon", "divider", "badge",
@@ -79,25 +81,9 @@ export const FRAME_PRESETS = [
   { key: "square", label: "方形 800×800", w: 800, h: 800 },
 ] as const;
 
-/* iOS design spec (apple-design skill / Apple HIG): semantic colours,
-   type scale, layout constants. Values are the iOS system colours in
-   their light/dark variants; components and AI generation follow the
-   same spec so a generated screen reads as native iOS. */
-export const IOS_LAYOUT = {
-  margin: 16,          // layout margin (16/20)
-  safeTop: 59,         // Dynamic Island safe area
-  safeBottom: 34,      // home indicator safe area
-  navBarH: 44,
-  tabBarH: 49,
-  tabBarTotalH: 83,    // 49 + 34 safe area
-  touchTarget: 44,     // default control size
-  rowH: 44,            // grouped list row
-  searchH: 44,
-  buttonH: 50,
-  radiusCard: 12,
-  radiusButton: 14,
-  radiusSearch: 10,
-} as const;
+/* iOS layout constants live in lib/ui-layout.ts (leaf module,
+   breaks the ui-design <-> ui-components value cycle) and are
+   re-exported above; the iOS type scale stays here. */
 
 /** iOS text styles (Dynamic Type default sizes): name, size, weight. */
 export const IOS_TYPE_SCALE = [
@@ -253,38 +239,10 @@ export function defaultDesign(presetKey = "phone", themeKey = "ios-light"): UiDe
   return { version: 1, name: "UI 设计", frame: { preset: preset.key, w: preset.w, h: preset.h }, theme: { ...theme }, elements: els };
 }
 
-/** iOS tab bar element group at a given y (49pt bar + 34pt safe area,
-    hairline on top, filled-style icon + 11pt label, home indicator). */
+/** iOS tab bar element group at a given y: partials from
+    lib/ui-layout.ts completed with makeElement defaults. */
 export function iosTabBarElements(W: number, y0: number): UiElement[] {
-  const tabs = [
-    { icon: "home", label: "首页" },
-    { icon: "grid", label: "发现" },
-    { icon: "message", label: "消息" },
-    { icon: "user", label: "我的" },
-  ];
-  const slot = W / tabs.length;
-  const els: UiElement[] = [
-    makeElement({ type: "box", name: "标签栏底", x: 0, y: y0, w: W, h: IOS_LAYOUT.tabBarTotalH, fill: "surface", radius: 0 }),
-    makeElement({ type: "divider", name: "标签栏分割线", x: 0, y: y0, w: W, h: 1, fill: "border", radius: 0 }),
-  ];
-  tabs.forEach((tab, i) => {
-    const cx = slot * i + slot / 2;
-    const selected = i === 0;
-    els.push(makeElement({
-      type: "icon", name: `标签图标·${tab.label}`, x: cx - 14, y: y0 + 6, w: 28, h: 28,
-      icon: tab.icon, color: selected ? "primary" : "muted",
-    }));
-    els.push(makeElement({
-      type: "text", name: `标签文字·${tab.label}`, x: slot * i, y: y0 + 36, w: slot, h: 14,
-      text: tab.label, fontSize: 11, weight: selected ? 600 : 400,
-      color: selected ? "primary" : "muted", align: "center",
-    }));
-  });
-  els.push(makeElement({
-    type: "box", name: "Home 指示条", x: W / 2 - 67, y: y0 + IOS_LAYOUT.tabBarTotalH - 8, w: 134, h: 5,
-    fill: "text", radius: 999, opacity: 0.85,
-  }));
-  return els;
+  return tabBarPartials(W, y0).map((part) => makeElement(part));
 }
 
 /** Insert a component group below existing content (or at y). */
@@ -347,5 +305,3 @@ export function prototypeTargets(design: UiDesign): number[] {
 }
 
 
-// v1.3.4 split: parse/serialise live in ui-design-io.ts.
-export { parseDesign, serializeDesign, toSkillDesignJson } from "./ui-design-io";
