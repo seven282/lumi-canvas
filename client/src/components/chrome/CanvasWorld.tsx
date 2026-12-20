@@ -11,7 +11,7 @@ import { NodeCard } from "../canvas/NodeCard";
 import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
-import { type RefObject, type PointerEvent, type Dispatch, type SetStateAction } from "react";
+import { useMemo, type RefObject, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 
 export interface CanvasWorldProps {
   activeBoardId: number | null;
@@ -99,6 +99,8 @@ export interface CanvasWorldProps {
   visibleNodes: CanvasNode[];
 }
 
+const EMPTY_REFS: string[] = [];
+
 export function CanvasWorld(props: CanvasWorldProps) {
   const {
     activeBoardId, activeLayerId, canvasSize, commitTextEdit, connectFromId,     copyNodePack, deleteEdge, deleteNode, deleteNodes, draggingId, duplicateNode,
@@ -115,6 +117,21 @@ export function CanvasWorld(props: CanvasWorldProps) {
     toggleLayerLock, toggleLock, togglePin, updateEdgeLabel, updateShapeStyle, updateTextStyle,
     viewport, visibleNodes,
   } = props;
+  // Per-card derived data once per data change (v1.6.5): these
+  // used to run inside every card render — O(cards x shots) per pan.
+  const derived = useMemo(() => {
+    const shotIndexById = new Map(sortedShots(nodes).map((n, i) => [n.id, i]));
+    const memberCountById = new Map<number, number>();
+    const slotCountById = new Map<number, number>();
+    const subjectRefsById = new Map<number, string[]>();
+    for (const n of nodes) {
+      if (n.kind === "frame") memberCountById.set(n.id, frameMembers(n, nodes).length);
+      if (n.kind === "character") slotCountById.set(n.id, slotFilledCount(n, nodes));
+      if (n.kind === "subject") subjectRefsById.set(n.id, (n.data.refIds ?? "").split(",").map(Number).filter((v) => v > 0).map((id) => nodeById.get(id)).filter((x): x is CanvasNode => x != null && hasCardImage(x)).map((x) => x.thumbUrl ?? x.imageUrl ?? ""));
+    }
+    const sortedVisible = [...visibleNodes].sort((a, b) => a.z + (isPinned(a) ? 100000 : 0) - (b.z + (isPinned(b) ? 100000 : 0)));
+    return { shotIndexById, memberCountById, slotCountById, subjectRefsById, sortedVisible };
+  }, [nodes, nodeById, visibleNodes]);
   return (
     <>
             <CanvasEdgeLayer {...props} />
@@ -287,25 +304,16 @@ export function CanvasWorld(props: CanvasWorldProps) {
             )}
 
             {/* Nodes */}
-            {[...visibleNodes]
-              .sort(
-                (a, b) =>
-                  a.z + (isPinned(a) ? 100000 : 0) -
-                  (b.z + (isPinned(b) ? 100000 : 0)),
-              )
+            {derived.sortedVisible
               .map((node, i) => (
                 <NodeCard
                   key={node.id}
                   node={node}
                   selected={selectedIds.includes(node.id)}
                   primary={node.id === selectedId}
-                  selectionCount={selectedIds.length}
+                  selectionCount={node.id === selectedId ? selectedIds.length : 0}
                   highlighted={node.id === highlightId}
-                  memberCount={
-                    node.kind === "frame"
-                      ? frameMembers(node, nodes).length
-                      : 0
-                  }
+                  memberCount={derived.memberCountById.get(node.id) ?? 0}
                   coverUrl={(() => {
                     const coverId = Number(node.data.coverNodeId);
                     if (!Number.isFinite(coverId) || coverId <= 0) return null;
@@ -314,12 +322,12 @@ export function CanvasWorld(props: CanvasWorldProps) {
                   })()}
                   slotCount={
                     node.kind === "character"
-                      ? slotFilledCount(node, nodes)
+                      ? (derived.slotCountById.get(node.id) ?? 0)
                       : null
                   }
                   shotIndex={
                     node.kind === "shot"
-                      ? sortedShots(nodes).findIndex((n) => n.id === node.id)
+                      ? (derived.shotIndexById.get(node.id) ?? -1)
                       : null
                   }
                   connectSource={node.id === connectFromId}
@@ -425,17 +433,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
                   onPickAudio={() => pickAudioFor(node.id)}
                   onPickLottie={() => pickLottieFor(node.id)}
                   onExportLottie={() => void exportLottieCard(node)}
-                  subjectRefUrls={
-                    node.kind === "subject"
-                      ? (node.data.refIds ?? "")
-                          .split(",")
-                          .map(Number)
-                          .filter((v) => v > 0)
-                          .map((id) => nodeById.get(id))
-                          .filter((n): n is CanvasNode => n != null && hasCardImage(n))
-                          .map((n) => n.thumbUrl ?? n.imageUrl ?? "")
-                      : []
-                  }
+                  subjectRefUrls={derived.subjectRefsById.get(node.id) ?? EMPTY_REFS}
                   onExportWorkflow={() =>
                     void flushInspector().then((ok) => {
                       if (ok) exportWorkflow();

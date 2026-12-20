@@ -12,7 +12,7 @@ import { type TextStyle, hexToRgba, measureTextHeight, textBgAlpha, textStyleOf 
 import { tintOf } from "../../lib/tokens";
 import { type CanvasNode } from "../../lib/types";
 
-import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
+import { memo, type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import { CardTopBar } from "./cards/CardTopBar";
 import { CardBody } from "./cards/CardBody";
 import { CardOverlays } from "./cards/CardOverlays";
@@ -93,7 +93,28 @@ export interface NodeCardProps {
   onNotice: (text: string) => void;
 }
 
-export function NodeCard(props: NodeCardProps) {
+function nodeCardPropsEqual(a: NodeCardProps, b: NodeCardProps): boolean {
+  // Panning re-renders the whole canvas; a card only cares about
+  // viewportX/Y when it is the primary (its top bar shifts/flips),
+  // and callbacks are recreated inline every render but capture
+  // the same node while node identity is unchanged. Comparing
+  // everything else lets unchanged cards skip the pan frame
+  // entirely (v1.6.5) — before, every card re-rendered per frame.
+  for (const key of Object.keys(a) as (keyof NodeCardProps)[]) {
+    if (key.startsWith("on")) continue;
+    if ((key === "viewportX" || key === "viewportY") && !b.primary) continue;
+    if (key === "subjectRefUrls") {
+      const x = a.subjectRefUrls;
+      const y = b.subjectRefUrls;
+      if (x.length !== y.length || x.some((v, i) => v !== y[i])) return false;
+      continue;
+    }
+    if (a[key] !== b[key]) return false;
+  }
+  return true;
+}
+
+export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
   const { node } = props;
   const meta = KIND_META[node.kind];
   const lines = summaryLines(node);
@@ -280,6 +301,14 @@ export function NodeCard(props: NodeCardProps) {
     node.y * props.viewportK + props.viewportY < 88 &&
     (node.y + node.h) * props.viewportK + props.viewportY <
       props.canvasH - 64;
+  // More-menu opens toward the larger space and caps its height
+  // to it (v1.6.7): top-row cards used to clip the menu's first
+  // items off-screen. CSS height is counter-scaled by net zoom.
+  const barScreenY = node.y * props.viewportK + props.viewportY;
+  const menuUp = barScreenY > props.canvasH - barScreenY;
+  const menuMaxH =
+    Math.max(180, Math.max(barScreenY, props.canvasH - barScreenY) - 32) /
+    Math.max(0.2, props.viewportK * barCounter);
   const hasMeta =
     ((node.kind === "character" || node.kind === "subject") && !!node.data.role) ||
     isAudio ||
@@ -340,7 +369,7 @@ export function NodeCard(props: NodeCardProps) {
       {!isText && !isShape && (
         <CardLabel node={node} primary={props.primary} viewportK={props.viewportK} />
       )}
-      <CardTopBar barCounter={barCounter} barFlipped={barFlipped} barRef={barRef} barShift={barShift} canGenerate={canGenerate} confirmDelete={confirmDelete} confirmDeleteGroup={confirmDeleteGroup} copyInBar={copyInBar} favorite={favorite} hasImage={hasImage} isAdapterKind={isAdapterKind} isAudio={isAudio} isFrame={isFrame} isLottie={isLottie} isShape={isShape} isText={isText} isUi={isUi} layerLocked={layerLocked} lockedCard={lockedCard} moreOpen={moreOpen} moreRef={moreRef} node={node} props={props} setConfirmDelete={setConfirmDelete} setConfirmDeleteGroup={setConfirmDeleteGroup} setMoreOpen={setMoreOpen} setShapeMenu={setShapeMenu} setTextMenu={setTextMenu} shapeMenu={shapeMenu} shapeStyle={shapeStyle} showBar={showBar} textMenu={textMenu} textStyle={textStyle} />
+      <CardTopBar barCounter={barCounter} barFlipped={barFlipped} menuUp={menuUp} menuMaxH={menuMaxH} barRef={barRef} barShift={barShift} canGenerate={canGenerate} confirmDelete={confirmDelete} confirmDeleteGroup={confirmDeleteGroup} copyInBar={copyInBar} favorite={favorite} hasImage={hasImage} isAdapterKind={isAdapterKind} isAudio={isAudio} isFrame={isFrame} isLottie={isLottie} isShape={isShape} isText={isText} isUi={isUi} layerLocked={layerLocked} lockedCard={lockedCard} moreOpen={moreOpen} moreRef={moreRef} node={node} props={props} setConfirmDelete={setConfirmDelete} setConfirmDeleteGroup={setConfirmDeleteGroup} setMoreOpen={setMoreOpen} setShapeMenu={setShapeMenu} setTextMenu={setTextMenu} shapeMenu={shapeMenu} shapeStyle={shapeStyle} showBar={showBar} textMenu={textMenu} textStyle={textStyle} />
       <div
         role="button"
         aria-label={`${meta.label}卡片：${node.title || "未命名"}`}
@@ -421,4 +450,4 @@ export function NodeCard(props: NodeCardProps) {
       )}
     </div>
   );
-}
+}, nodeCardPropsEqual);

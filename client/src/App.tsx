@@ -65,7 +65,7 @@ import { useAnimatedViewport } from "./hooks/useAnimatedViewport";
 import { useAutoSnapshots } from "./hooks/useAutoSnapshots";
 import { useWorkspaceData } from "./hooks/useWorkspaceData";
 import { useCanvasUiState } from "./hooks/useCanvasUiState";
-import { usePresentation } from "./hooks/usePresentation";
+import { usePresentation } from "./hooks/usePresentation"; import { useMenuArrowKeys } from "./hooks/useMenuArrowKeys";
 
 // Component engineering round 3 (v0.11.0): NodeCard, Inspector,
 // panels, dialogs and image/anim helpers live in components/ and
@@ -76,6 +76,7 @@ setFailureNoticeText(
 );
 
 export function App() {
+  useMenuArrowKeys();
   const {
     queryClient, mutating, boardId, setBoardId, viewport, setViewport,
     selectedId, setSelectedIdState, selectedIds, setSelectedId, setSelection, selectedEdgeId,

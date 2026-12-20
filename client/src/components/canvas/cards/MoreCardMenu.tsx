@@ -1,17 +1,16 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { ANIMATABLE_KINDS } from "../../../lib/anim-export";
-import { animLabel, animSettingsOf } from "../../../lib/animation";
 import { hasCardImage } from "../../../lib/core";
 import { isPinned } from "../../../lib/node-utils";
 import { MenuItem, MenuDivider, MenuGroup } from "../../ui";
-import { Expand, Play, WandSparkles, Copy, Link2, Star, CopyCheck, Image as ImageIcon, FileText, ScissorsLineDashed, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
+import { Expand, WandSparkles, Copy, Link2, Star, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 import { type CanvasNode } from "../../../lib/types";
 
 export function MoreCardMenu(input: {
-  barFlipped: boolean;
+  menuUp: boolean;
+  menuMaxH: number;
   confirmDelete: boolean;
   confirmDeleteGroup: boolean;
   copyInBar: boolean;
@@ -30,8 +29,8 @@ export function MoreCardMenu(input: {
   setMoreOpen: Dispatch<SetStateAction<boolean>>;
 }) {
   const {
-    barFlipped, confirmDelete, confirmDeleteGroup, copyInBar, favorite, hasImage,
-    isAdapterKind, isAudio, isFrame, isLottie, lockedCard, moreOpen,
+    menuUp, menuMaxH, confirmDelete, confirmDeleteGroup, copyInBar, favorite, hasImage,
+    isAudio, isFrame, isLottie, lockedCard, moreOpen,
     node, props, setConfirmDelete, setConfirmDeleteGroup, setMoreOpen,
   } = input;
   return (
@@ -40,14 +39,15 @@ export function MoreCardMenu(input: {
                 <div
                   role="menu"
                   aria-label="卡片更多操作"
-                  className={`dark-menu menu-panel absolute right-0 z-30 whitespace-normal ${
-                    barFlipped
+                  className={`dark-menu menu-panel absolute right-0 z-30 overflow-y-auto whitespace-normal ${
+                    menuUp
                       ? "menu-up-in bottom-full mb-1.5"
                       : "menu-in top-full mt-1.5"
                   }`}
                   style={{
                     width: 224,
-                    transformOrigin: barFlipped ? "100% 100%" : "100% 0",
+                    maxHeight: menuMaxH,
+                    transformOrigin: menuUp ? "100% 100%" : "100% 0",
                   }}
                 >
                   {hasCardImage(node) && (
@@ -60,12 +60,6 @@ export function MoreCardMenu(input: {
                     <MenuItem type="button" role="menuitem" aria-label="图片精修：提示词反推、宫格切分、三视图预设、拆图层"  onClick={() => { setMoreOpen(false); props.onRefineImage(); }}>
                       <WandSparkles size={15} className="shrink-0" /> 图片精修
                       <span className="menu-hint">反推 / 切分 / 拆层</span>
-                    </MenuItem>
-                  )}
-                  {ANIMATABLE_KINDS.includes(node.kind) && hasCardImage(node) && (
-                    <MenuItem type="button" role="menuitem" aria-label="图片动画：预设、预览、导出 GIF 动图"  onClick={() => { setMoreOpen(false); props.onOpenAnim(); }}>
-                      <Play size={15} className="shrink-0" /> 图片动画
-                      <span className="menu-hint">{animLabel(animSettingsOf(node.data)) ?? "GIF / MP4"}</span>
                     </MenuItem>
                   )}
                   <MenuItem type="button" role="menuitem" aria-label="复制这张卡"  onClick={() => { setMoreOpen(false); props.onDuplicate(); }}>
@@ -109,11 +103,6 @@ export function MoreCardMenu(input: {
                         <span className="menu-hint">Markdown</span>
                       </MenuItem>
                     </>
-                  )}
-                  {isAdapterKind && node.imageUrl && (
-                    <MenuItem type="button" role="menuitem" aria-label="导出这张卡的图片为 PNG，原图或透明抠图"  onClick={() => { setMoreOpen(false); props.onExportPng("transparent"); }}>
-                      <ScissorsLineDashed size={15} className="shrink-0" /> 导出 PNG
-                    </MenuItem>
                   )}
                   {hasImage && node.imageUrl && (
                     <>

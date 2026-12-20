@@ -85,7 +85,7 @@ export function TextCardMenu(input: {
                   ))}
                 {textMenu !== "preset" && (
                   <div className="p-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="wrap-row">
                       <button
                         type="button"
                         aria-label={

@@ -15,7 +15,7 @@ export type { CardTopBarProps } from "./CardTopBarProps";
 
 export function CardTopBar(input: CardTopBarProps) {
   const {
-    barCounter, barFlipped, barRef, barShift, canGenerate, confirmDelete,
+    barCounter, barFlipped, menuUp, menuMaxH, barRef, barShift, canGenerate, confirmDelete,
     confirmDeleteGroup, copyInBar, favorite, hasImage, isAdapterKind, isAudio,
     isFrame, isLottie, isShape, isText, isUi, layerLocked,
     lockedCard, moreOpen, moreRef, node, props, setConfirmDelete,
@@ -551,7 +551,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <MoreHorizontal size={16} />
               </DarkBarButton>
               <MoreCardMenu
-                barFlipped={barFlipped} confirmDelete={confirmDelete} confirmDeleteGroup={confirmDeleteGroup} copyInBar={copyInBar} favorite={favorite}
+                menuUp={menuUp} menuMaxH={menuMaxH} confirmDelete={confirmDelete} confirmDeleteGroup={confirmDeleteGroup} copyInBar={copyInBar} favorite={favorite}
                 hasImage={hasImage} isAdapterKind={isAdapterKind} isAudio={isAudio} isFrame={isFrame} isLottie={isLottie}
                 lockedCard={lockedCard} moreOpen={moreOpen} node={node} props={props} setConfirmDelete={setConfirmDelete}
                 setConfirmDeleteGroup={setConfirmDeleteGroup} setMoreOpen={setMoreOpen}

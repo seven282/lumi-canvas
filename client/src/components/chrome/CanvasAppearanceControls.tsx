@@ -20,7 +20,7 @@ export function CanvasAppearanceControls(props: {
         role="group"
         aria-label="画布网格密度"
       >
-        <span className="text-xs font-medium text-[var(--dim)]">画布网格</span>
+        <span className="field-label">画布网格</span>
         {GRID_DENSITIES.map((density) => (
           <button
             key={density.key}
@@ -39,7 +39,7 @@ export function CanvasAppearanceControls(props: {
         role="group"
         aria-label="画布背景色"
       >
-        <span className="text-xs font-medium text-[var(--dim)]">画布背景</span>
+        <span className="field-label">画布背景</span>
         {CANVAS_BG_PRESETS.map((preset) => (
           <button
             key={preset.key}

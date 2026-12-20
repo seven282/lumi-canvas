@@ -2,7 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { SHAPE_TYPES, type ShapeStyle } from "../../../lib/core";
 import { TEXT_COLORS } from "../../../lib/text-style";
-import { MenuItem } from "../../ui";
+import { MenuItem, Slider } from "../../ui";
 import { Circle, Triangle, Diamond, MoveUpRight, Minus, Square } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
@@ -42,7 +42,7 @@ export function ShapeCardMenu(input: {
                   ))}
                 {shapeMenu !== "type" && (
                   <div className="p-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="wrap-row">
                       <button
                         type="button"
                         aria-label={shapeMenu === "fill" ? "无填充" : "无描边"}
@@ -77,9 +77,9 @@ export function ShapeCardMenu(input: {
                     <div className="mt-2.5 flex items-center gap-2 px-1">
                       <span className="w-12 shrink-0 text-xs text-white/60">{shapeMenu === "fill" ? "透明度" : "描边宽"}</span>
                       {shapeMenu === "fill" ? (
-                        <input type="range" aria-label="图形透明度" min={5} max={100} step={1} value={Math.round(shapeStyle.opacity * 100)} onChange={(e) => props.onShapeStyle({ opacity: Number(e.target.value) / 100 })} className="min-w-0 flex-1" />
+                        <Slider label="图形透明度" min={5} max={100} value={Math.round(shapeStyle.opacity * 100)} onChange={(v) => props.onShapeStyle({ opacity: v / 100 })} />
                       ) : (
-                        <input type="range" aria-label="描边宽度" min={0} max={16} step={1} value={shapeStyle.strokeWidth} onChange={(e) => props.onShapeStyle({ strokeWidth: Number(e.target.value) })} className="min-w-0 flex-1" />
+                        <Slider label="描边宽度" min={0} max={16} value={shapeStyle.strokeWidth} onChange={(v) => props.onShapeStyle({ strokeWidth: v })} />
                       )}
                       <span className="w-10 shrink-0 text-right text-xs tabular-nums text-white/70">
                         {shapeMenu === "fill" ? `${Math.round(shapeStyle.opacity * 100)}%` : `${shapeStyle.strokeWidth}px`}
@@ -88,7 +88,7 @@ export function ShapeCardMenu(input: {
                     {shapeStyle.shapeType === "rect" && (
                       <div className="mt-2 flex items-center gap-2 px-1">
                         <span className="w-12 shrink-0 text-xs text-white/60">圆角</span>
-                        <input type="range" aria-label="矩形圆角" min={0} max={80} step={1} value={shapeStyle.radius} onChange={(e) => props.onShapeStyle({ radius: Number(e.target.value) })} className="min-w-0 flex-1" />
+                        <Slider label="矩形圆角" min={0} max={80} value={shapeStyle.radius} onChange={(v) => props.onShapeStyle({ radius: v })} />
                         <span className="w-10 shrink-0 text-right text-xs tabular-nums text-white/70">{shapeStyle.radius}px</span>
                       </div>
                     )}

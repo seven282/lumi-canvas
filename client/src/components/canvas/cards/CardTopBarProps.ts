@@ -9,6 +9,8 @@ import { type RefObject, type Dispatch, type SetStateAction } from "react";
 export interface CardTopBarProps {
   barCounter: number;
   barFlipped: boolean;
+  menuUp: boolean;
+  menuMaxH: number;
   barRef: RefObject<HTMLDivElement | null>;
   barShift: number;
   canGenerate: boolean;

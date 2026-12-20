@@ -74,7 +74,7 @@ export function DuplicateCleanup(props: {
                     key={gi}
                     className="mb-3 rounded-2xl bg-[var(--surface-2)] p-3"
                   >
-                    <p className="text-xs font-medium text-[var(--dim)]">
+                    <p className="field-label">
                       第 {gi + 1} 组 · {group.length} 张 · {dupGroup.label} · 相似度 {dupGroup.similarity}% · 点「保留」选合并到哪张
                     </p>
                     {(() => {

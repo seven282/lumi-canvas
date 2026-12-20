@@ -12,7 +12,7 @@ export function GenerationQueue(props: {
   batchSkipRef: RefObject<Set<string>>;
   queueExpanded: boolean;
   queueNow: number;
-  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number>>;
+  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number> | null>;
   setBatchGen: Dispatch<SetStateAction<BatchGenState | null>>;
   setQueueExpanded: Dispatch<SetStateAction<boolean>>;
 }) {
