@@ -69,7 +69,15 @@ select[aria-invalid="true"] {
 .ui-btn-primary { background: var(--accent); color: var(--on-accent); }
 .ui-btn-ghost { background: var(--surface-2); color: var(--text); }
 .ui-btn-ghost:hover { background: var(--border); }
+.ui-btn-surface { background: var(--surface); color: var(--text); }
+.ui-btn-surface:hover { background: var(--border); }
 .ui-btn-danger { background: var(--danger); color: #fff; }
+/* Dense panel-row pill (v1.6.24): the one sm spec behind the
+   px-2.5/px-3 + py-1/py-1.5 + text-xs/[13px] strings. */
+.ui-btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
 .ui-btn:disabled { opacity: 0.5; }
 .ui-chip {
   display: inline-flex;

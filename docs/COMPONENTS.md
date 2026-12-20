@@ -150,15 +150,17 @@ tests/                     单元 + 安全 + 组件护栏测试
    第一批 Select/ColorInput 已清零原生 select 与
    type="color"，第二批（v1.6.23）Input 变体/Slider/
    FileInput 已清零原生 input/textarea（inputCls 字符串
-   与其 prop 传递链一并删除）；只剩 button 按批迁移，
-   每批同步下调上限）。新代码直接用 ui 组件，不新增原生
+   与其 prop 传递链一并删除）；第三批（v1.6.24）169 处
+   静态类名药丸按钮收敛为 Button（surface 变体 + sm 尺寸
+   补齐规格），button 上限 428→259；剩余图标方钮/行按钮/
+   模板类名按钮按批迁移，每批同步下调上限）。新代码直接用 ui 组件，不新增原生
    控件。`main.tsx` 错误边界按钮除外（应用崩溃时也要能渲染）。
 
 ## 组件目录
 
 | 组件 | 用途 | 关键参数 |
 |---|---|---|
-| `Button` | 弹窗/面板胶囊按钮 | `variant: primary/ghost/danger` |
+| `Button` | 弹窗/面板胶囊按钮 | `variant: primary/ghost/surface/danger`，`size: sm/md`，`loading` |
 | `IconButton` | 圆形图标按钮（关闭/工具） | `variant: ghost/plain/rail`（rail=左工具栏，粗指针 44px），必须有 `aria-label` |
 | `DarkBarButton` | 深色悬浮顶栏按钮 | `iconOnly` 方形图标位 |
 | `DarkBarDivider` | 深色顶栏分组竖线 | — |
