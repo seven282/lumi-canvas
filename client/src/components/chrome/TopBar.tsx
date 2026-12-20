@@ -115,7 +115,7 @@ export function TopBar(props: TopBarProps) {
   } = props;
   return (
     <>
-      {/* Jimeng top bar: project name + 资产管理 + merged status
+      {/* Jimeng top bar: project name + 资产管理图标 + merged status
           on the left, search / export / more on the right
           （历史 / 主题 live in 更多）.
           No docked columns — the canvas runs full-screen under it. */}
@@ -160,7 +160,8 @@ export function TopBar(props: TopBarProps) {
             />
           )}
           <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-[var(--border)]" />
-          <button
+          <IconButton
+            variant="plain"
             type="button"
             aria-label="资产管理：画布资产与全部资产"
             aria-pressed={showAssets}
@@ -171,11 +172,10 @@ export function TopBar(props: TopBarProps) {
               setShowTimeline(false);
               setShowAssets((v) => !v);
             }}
-            className={`flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--surface-2)] ${showAssets ? "bg-[var(--surface-2)] text-[var(--accent)]" : ""}`}
+            className={showAssets ? "bg-[var(--surface-2)] text-[var(--accent)]" : ""}
           >
-            <LayoutGrid size={16} className="shrink-0" />
-            <span className="hidden min-[520px]:inline">资产管理</span>
-          </button>
+            <LayoutGrid size={17} />
+          </IconButton>
           <span className="hidden shrink-0 items-center gap-1.5 border-l border-[var(--border)] pl-2.5 pr-1 text-[11px] tabular-nums text-[var(--dim)] md:flex">
             <span
               className={`h-1.5 w-1.5 shrink-0 rounded-full ${mutating > 0 ? "save-dot-busy bg-amber-400" : "bg-emerald-500"}`}
