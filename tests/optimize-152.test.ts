@@ -1,11 +1,9 @@
-// v1.5.2 unified scrollbars: one thin floating thumb for every
-// scroll region (menus / dialogs / panels / asset drawer /
-// horizontal strips), hover widens + deepens, no arrow buttons,
-// touch devices hide the bar, scroll-edge fade driven by the
-// element's own scroll timeline. Root cause fixed here: the old
-// base.css set scrollbar-width/color alongside
-// ::-webkit-scrollbar, which makes Chrome ignore the pseudo
-// elements and fall back to the native Windows bar with arrows.
+// v1.5.2 scroll system, v1.6.19 spec: scrollbars hidden
+// globally on every scroll region (menus / dialogs / panels /
+// asset drawer / horizontal strips), desktop and touch alike;
+// scrolling itself untouched, scroll-edge fade driven by the
+// element's own scroll timeline is the affordance. The v1.5.2
+// thin floating thumb + --scroll-thumb tokens were removed.
 import { describe, expect, test } from "bun:test";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -21,82 +19,35 @@ function tsxFiles(dir: string): string[] {
   });
 }
 
-describe("统一滚动条", () => {
-  test("标准属性只给 Firefox，Chrome 走 webkit 伪元素（根源修复）", () => {
+describe("全局隐藏滚动条", () => {
+  test("base.css 一条全局规则隐藏所有滚动条（各引擎覆盖）", () => {
     const base = read("client/src/styles/base.css");
-    expect(base).toContain("@supports not selector(::-webkit-scrollbar)");
-    const firefox = base.slice(
-      base.indexOf("@supports not selector(::-webkit-scrollbar)"),
-    );
-    expect(firefox).toContain("scrollbar-width: thin");
-    expect(firefox).toContain(
-      "scrollbar-color: var(--scroll-thumb) transparent",
-    );
-    // Outside the Firefox block + touch-hide block, no standard
-    // pair may sit next to the webkit rules again.
-    const before = base.slice(
-      0,
-      base.indexOf("@supports not selector(::-webkit-scrollbar)"),
-    );
-    expect(before).not.toContain("scrollbar-width:");
-    expect(before).not.toContain("scrollbar-color:");
-  });
-
-  test("10px 可抓 / 6px 可见、圆角、透明轨道、无箭头、最小拇指", () => {
-    const base = read("client/src/styles/base.css");
-    expect(base).toMatch(/\*::-webkit-scrollbar \{\s*width: 10px;\s*height: 10px;/);
-    expect(base).toContain("*::-webkit-scrollbar-track");
-    expect(base).toContain("*::-webkit-scrollbar-corner");
     expect(base).toMatch(
-      /\*::-webkit-scrollbar-button \{\s*display: none;/,
+      /\* \{\s*scrollbar-width: none;\s*-ms-overflow-style: none;\s*\}/,
     );
-    expect(base).toContain("background: var(--scroll-thumb)");
-    expect(base).toContain("background-clip: padding-box");
-    expect(base).toContain("border: 2px solid transparent");
-    expect(base).toContain("border-radius: 999px");
-    expect(base).toContain("min-height: 36px");
-    expect(base).toContain("min-width: 36px");
+    expect(base).toMatch(
+      /\*::-webkit-scrollbar \{\s*display: none;\s*width: 0;\s*height: 0;\s*\}/,
+    );
   });
 
-  test("悬停变宽加深、按压再加深（仅精确指针）", () => {
+  test("旧细拇指样式与令牌全部移除，不留半套", () => {
     const base = read("client/src/styles/base.css");
-    expect(base).toContain("@media (hover: hover) and (pointer: fine)");
-    expect(base).toContain("*::-webkit-scrollbar-thumb:hover");
-    expect(base).toContain("background: var(--scroll-thumb-hover)");
-    expect(base).toContain("*::-webkit-scrollbar-thumb:active");
-    expect(base).toContain("background: var(--scroll-thumb-active)");
-    // Hover thumb is 8px visible: 1px border inside the 10px strip.
-    const hover = base.slice(base.indexOf("thumb:hover"));
-    expect(hover.slice(0, 200)).toContain("border-width: 1px");
-  });
-
-  test("滚动条令牌四套主题齐全，深色条在深色 chrome 上仍可见", () => {
+    expect(base).not.toContain("scrollbar-thumb");
+    expect(base).not.toContain("scrollbar-track");
+    expect(base).not.toContain("scrollbar-width: thin");
+    expect(base).not.toContain("--scroll-thumb");
     const tokens = read("client/src/styles/tokens.css");
-    for (const name of [
-      "--scroll-thumb:",
-      "--scroll-thumb-hover:",
-      "--scroll-thumb-active:",
-    ]) {
-      expect(tokens.match(new RegExp(name, "g"))?.length).toBe(4);
-    }
-    expect(tokens).toContain("--scroll-thumb: rgba(20, 20, 25, 0.22)");
-    expect(tokens).toContain("--scroll-thumb: rgba(255, 255, 255, 0.22)");
+    expect(tokens).not.toContain("--scroll-thumb");
     const components = read("client/src/styles/components.css");
-    expect(components).toMatch(
-      /\.dark-bar,\s*\.dark-menu \{\s*--scroll-thumb: rgba\(255, 255, 255, 0\.28\)/,
-    );
+    expect(components).not.toContain("--scroll-thumb");
   });
 
-  test("触屏隐藏滚动条保留滑动，菜单/弹窗滚动不链到画布", () => {
+  test("隐藏只藏条不藏滚动：菜单/弹窗滚动不链到画布", () => {
     const base = read("client/src/styles/base.css");
-    expect(base).toContain("@media (hover: none) and (pointer: coarse)");
-    const touch = base.slice(
-      base.indexOf("@media (hover: none) and (pointer: coarse)"),
-    );
-    expect(touch).toContain("scrollbar-width: none");
-    expect(touch).toContain("display: none");
     expect(base).toContain("overscroll-behavior: contain");
     expect(base).toContain('[role="dialog"]');
+    // No overflow suppression snuck in with the hidden bars.
+    expect(base).not.toContain("overflow: hidden");
   });
 
   test("边缘渐隐由滚动时间线驱动，不滚/到底不淡、无支持不淡", () => {

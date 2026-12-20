@@ -106,9 +106,11 @@ describe("component adoption: rail + top bar on unified IconButton", () => {
     expect(read("client/src/App.tsx")).not.toContain("toolbarBtn");
     expect(read("client/src/hooks/useCanvasDerived.ts")).not.toContain("toolbarBtn");
   });
-  test("top bar search/more use IconButton plain", () => {
+  test("top bar asset/search/more use IconButton plain", () => {
     const top = read("client/src/components/chrome/TopBar.tsx");
-    expect(top.match(/variant="plain"/g)?.length).toBe(2);
+    // v1.6.18: 资产管理 dropped its text label and joined
+    // search/more as the third plain IconButton.
+    expect(top.match(/variant="plain"/g)?.length).toBe(3);
   });
 });
 
