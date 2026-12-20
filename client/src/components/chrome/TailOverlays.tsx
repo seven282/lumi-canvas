@@ -20,6 +20,7 @@ export function TailOverlays(props: {
   exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
   finishGuide: () => void;
   fitAll: (animate?: boolean) => void;
+  zoomToSelection: () => void;
   folderInputRef: RefObject<HTMLInputElement | null>;
   guideStep: number;
   handTool: boolean;
@@ -69,7 +70,7 @@ export function TailOverlays(props: {
 }) {
   const {
     activeBoardId, addNode, batchInputRef, boards, dismissNotice, exportMarkdown,
-    finishGuide, fitAll, folderInputRef, guideStep, handTool, insertFromLibrary,
+    finishGuide, fitAll, zoomToSelection, folderInputRef, guideStep, handTool, insertFromLibrary,
     jumpToCard, nodes, notice, noticeLeaving, opening, pickLottieFor,
     readOnly, recentCards, selected, setBoardId, setConnectFromId, setDataPanel,
     setGuideStep, setHandTool, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setShowAssets,
@@ -149,6 +150,7 @@ export function TailOverlays(props: {
               { label: showMinimap ? "关闭小地图" : "打开小地图", keywords: "minimap xiaoditu", run: () => setShowMinimap((v) => !v) },
               { label: theme === "dark" ? "切换浅色主题" : "切换深色主题", keywords: "theme zhuti dark light", run: () => setTheme((t) => (t === "dark" ? "light" : "dark")) },
               { label: "适应全部卡片", keywords: "fit quanbu 缩放", run: () => fitAll() },
+              { label: "缩放至选区", keywords: "zoom selection xuanqu xuanzhong suofang shift+2 缩放 选区 选中", run: () => zoomToSelection() },
               { label: "智能整理布局", keywords: "tidy zhengli 布局", run: () => tidyLayout() },
               { label: "导出 Markdown", keywords: "export daochu markdown", run: () => exportMarkdown() },
               { label: handTool ? "切换到选择工具" : "切换到抓手工具（拖动画布）", keywords: "hand grab pan zhuashou tuodong pingyi 抓手 平移", run: () => { const next = !handTool; setHandTool(next); if (next) { setConnectFromId(null); setTextToolArmed(false); } } },

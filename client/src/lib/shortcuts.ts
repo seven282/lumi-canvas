@@ -20,13 +20,8 @@ export type ShortcutAction = (typeof SHORTCUT_ACTIONS)[number]["key"];
 export type ShortcutBindings = Record<ShortcutAction, string>;
 
 export const DEFAULT_SHORTCUTS: ShortcutBindings = {
-  select: "v",
-  hand: "h",
-  text: "t",
-  frame: "f",
-  zoomIn: "+",
-  zoomOut: "-",
-  fit: "0",
+  select: "v", hand: "h", text: "t", frame: "f",
+  zoomIn: "+", zoomOut: "-", fit: "0",
 };
 
 /** Keys that can never be bound: they already mean something
@@ -141,4 +136,14 @@ export function nextGridDensity(density: GridDensity): GridDensity {
   const order: GridDensity[] = ["standard", "dense", "sparse", "off"];
   const idx = order.indexOf(density);
   return order[(idx + 1) % order.length] ?? "standard";
+}
+
+/* Alt+M minimap toggle (v1.6.2): fixed combo, e.code-matched
+ * (macOS Option+M types µ); modifiers/composition disqualify. */
+export function isMinimapToggleKey(e: {
+  altKey: boolean; ctrlKey: boolean; metaKey: boolean;
+  shiftKey: boolean; code: string; isComposing?: boolean;
+}): boolean {
+  return e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
+    !e.isComposing && e.code === "KeyM";
 }

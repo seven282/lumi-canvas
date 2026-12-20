@@ -26,6 +26,8 @@ const FIXED_ROWS: [string, string][] = [
   ["Ctrl / Cmd + Z / Shift + Z", "撤销 / 重做"],
   ["Ctrl / Cmd + C / V / D / A", "复制 / 粘贴 / 复制一份 / 全选"],
   ["Delete / Backspace", "删除选中卡或连线（进回收站）"],
+  ["Shift + 2", "缩放至选区（无选区时适应全部）"],
+  ["Alt + M", "打开 / 关闭小地图"],
   ["空格 / 中键拖动", "临时抓手，平移画布"],
   ["Esc", "关闭面板或取消选中"],
 ];

@@ -14,6 +14,7 @@ translateTargetLabel,
 type TranslateTarget,
 } from "../../lib/prompt-translate";
 import { AdvancedFold, Chip, Spinner } from "../ui";
+import { copyText } from "../../lib/app-shared";
 
 export function PromptTranslate(props: {
   instruction: string;
@@ -84,10 +85,11 @@ export function PromptTranslate(props: {
                 type="button"
                 aria-label="复制译文"
                 onClick={() => {
-                  void navigator.clipboard
-                    .writeText(result)
-                    .then(() => props.showNotice("译文已复制"))
-                    .catch(() => props.showNotice("复制失败，长按译文手动复制"));
+                  void copyText(result).then((ok) =>
+                    props.showNotice(
+                      ok ? "译文已复制" : "复制失败，长按译文手动复制",
+                    ),
+                  );
                 }}
                 className="rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--accent)]"
               >

@@ -4,6 +4,69 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.2] - 2026-12-20
+
+### Alt+M 开关小地图（自动进化轮，借鉴 Excalidraw+ 小地图快捷键）
+- 审查结论：小地图此前只有左下角缩放胶囊按钮与命令面板
+  两个入口，没有键盘开关，Alt+M 未被占用、与现有快捷键
+  无冲突。
+- 新增固定组合 Alt+M：复用既有 toggleMinimap（同一开关、
+  同一本机持久化偏好），不新增任何按钮入口。按 e.code
+  判定（macOS Option+M 打出 µ 也能触发）；输入框/文本
+  编辑/中文组字时不触发，多余修饰键（Ctrl/Meta/Shift）
+  不触发以免抢组合键；只读模式可用（只是看）。快捷键
+  面板固定组合区同步一行「Alt + M 打开 / 关闭小地图」。
+- 纯逻辑 lib/shortcuts.ts isMinimapToggleKey + 单测
+  tests/minimap-shortcut.test.ts：触发条件、编辑/组字
+  不触发、多余修饰键、开关双向。
+
+## [1.6.1] - 2026-12-20
+
+### 旧设备/WebView 兼容兜底（自动进化轮）
+- 审查结论：Intl.Segmenter、structuredClone、Array.at、
+  Object.hasOwn、visualViewport、crypto.randomUUID、
+  String.replaceAll、Promise.allSettled 在源码中均未使用；
+  ResizeObserver / IntersectionObserver 每处已有 typeof
+  守卫，showSaveFilePicker 已做特性检测。真实缺口只有
+  navigator.clipboard：旧安卓 WebView / 非安全上下文没有
+  这个对象，「提示词翻译 → 复制译文」直连调用会同步抛错
+  （.catch 根本挂不上），「图片精修」复制则没有兜底路径。
+- 新增纯逻辑 lib/compat.ts：安全提取 clipboard writer
+  （缺失/畸形/getter 抛错都降为 null）、clipboard 优先、
+  隐藏 textarea + execCommand 兜底、双缺失返回 false 不抛
+  错；既有 copyText 改走它（签名不变），翻译/精修两处
+  直连改走同一入口，现代浏览器行为不变。不新增入口、
+  不引入依赖。设计令牌复制原有下载兜底保持不变。
+- 单测 tests/compat.test.ts 模拟 API 缺失：clipboard 缺失/
+  畸形、this 绑定、无 clipboard 走兜底、clipboard 拒绝
+  降级、双缺失不抛错。
+
+## [1.6.0] - 2026-12-20
+
+### 缩放至选区 Shift+2（自动进化轮，借鉴 Figma Shift+2 / tldraw zoom to selection）
+- 审查结论：此前只有「适应全部卡片」（缩放胶囊按钮 / 命令面板 /
+  快捷键 0 / 右键菜单），没有按选区框取景的入口，也没有
+  Shift+2；「复制卡片样式/格式刷」同样不存在，本轮按首选做
+  缩放至选区，不重复造入口、不新增顶层入口。
+- 选中一张或多张卡后一键平移+缩放，恰好框住选区包围盒：
+  左下角缩放胶囊新增「缩放至选区」按钮（紧挨适应全部）、
+  命令面板（Ctrl+K）同名命令、快捷键 Shift+2（用 e.code
+  判定，美式布局 Shift+2 打出 @ 也能触发；输入框打字时不
+  触发，只读模式可用，与适应全部/缩放一致）；快捷键面板
+  固定组合区与使用帮助各同步一处说明。
+- 边距沿用适应全部的 chrome 内边距（顶栏/左轨/底栏不遮卡，
+  窄屏自动收窄）；缩放钳制与画布缩放一致（0.12–2.5，极小
+  选区不无限放大、极大选区不缩过下限；适应全部仍上限 1.4）。
+  锁定卡计入包围盒（只是看，不移动）；无选区时回退适应全部，
+  按钮/命令不死胡同。平滑动画走既有 animateViewport，
+  自动尊重 prefers-reduced-motion。
+- 纯逻辑 lib/zoom-selection.ts（包围盒、内边距、取景数学），
+  适应全部与智能排齐的取景改走同一函数，去掉两份重复的
+  内边距/居中计算，行为不变（脏数据/零尺寸不再算出 NaN
+  视口）。单测 tests/zoom-selection.test.ts：单卡居中与边距、
+  多卡包围盒、极小/极大钳制、空选区、手机窄屏、双上限区分、
+  退化与非有限值、视图太小。
+
 ## [1.5.9] - 2026-12-19
 
 ### 多选对齐「双轴居中」一键（自动进化轮，借鉴 tldraw align center）

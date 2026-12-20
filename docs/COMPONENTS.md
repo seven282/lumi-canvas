@@ -82,7 +82,8 @@ client/src/
                            kind-meta 卡片类型注册表 / node-utils 卡片
                            摘要与排序 / text-style 文字卡 / prompt-pack
                            提示词包 / export-pack 导出包 / comfy-workflow /
-                           save-file 保存对话框 / overlay-canvas /
+                           save-file 保存对话框 / zoom-selection 缩放至选区 /
+                           overlay-canvas /
                            image-canvas / drop-files / link-safety 外链
                            安全策略（纯函数）/ fields 表单字段
                            宏（唯一来源）/ canvas-png 画布导出图 /

@@ -8,6 +8,7 @@
 // new cards beside the source and connect back; the source card
 // is never overwritten except an explicit 写回提示词.
 import { api } from "../../api";
+import { copyText as copyTextCompat } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/core";
 import {
 GRID_PRESETS,
@@ -258,12 +259,10 @@ export function ImageRefineDialog(props: {
   };
 
   const copyText = async (text: string, label: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      props.showNotice(`${label}已复制`);
-    } catch {
-      props.showNotice("复制失败，长按或选中文字手动复制");
-    }
+    const ok = await copyTextCompat(text);
+    props.showNotice(
+      ok ? `${label}已复制` : "复制失败，长按或选中文字手动复制",
+    );
   };
 
   return (

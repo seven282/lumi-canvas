@@ -2,31 +2,13 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CanvasEdge, type CanvasNode, type Kind } from "./types";
 import type { referencePayloadFor } from "./image-tools";
+import { copyTextCompat } from "./compat";
+
+/** Copy with old-WebView fallback (lib/compat.ts, v1.6.1). */
+export const copyText = copyTextCompat;
+
 
 export const GENERATABLE_KINDS: Kind[] = ["subject", "character", "shot", "image", "prompt"];
-
-export async function copyText(text: string): Promise<boolean> {
-try {
-await navigator.clipboard.writeText(text);
-return true;
-} catch {
-const ta = document.createElement("textarea");
-ta.value = text;
-ta.style.position = "fixed";
-ta.style.opacity = "0";
-document.body.appendChild(ta);
-ta.select();
-let ok = false;
-try {
-ok = document.execCommand("copy");
-} catch {
-ok = false;
-}
-ta.remove();
-return ok;
-}
-}
-
 
 export interface BoardStateSnapshot {
   nodes: CanvasNode[];

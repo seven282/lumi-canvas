@@ -7,7 +7,7 @@ import { frameMembers, isLayerLocked } from "../lib/node-utils";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../lib/types";
-import { shortcutActionOf } from "../lib/shortcuts";
+import { isMinimapToggleKey, shortcutActionOf } from "../lib/shortcuts";
 import { readShortcuts } from "../lib/prefs";
 
 export function useKeyboardShortcuts(props: {
@@ -22,6 +22,8 @@ export function useKeyboardShortcuts(props: {
   duplicateSelection: () => void;
   finishGuide: () => void;
   fitAll: (animate?: boolean) => void;
+  zoomToSelection: () => void;
+  toggleMinimap: () => void;
   handTool: boolean;
   importFiles: (files: File[], origin?: { x: number; y: number; } | undefined) => Promise<void>;
   nodeById: Map<number, CanvasNode>;
@@ -82,7 +84,7 @@ export function useKeyboardShortcuts(props: {
 }) {
   const {
     batchUpdateNodes, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, handTool,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -178,6 +180,24 @@ export function useKeyboardShortcuts(props: {
         return;
       }
       if (typing || previewId != null) return;
+      // Shift+2 zoom to selection (Figma): e.code, not e.key —
+      // Shift+2 types "@" on US layouts and "2" on others.
+      // Before the readOnly guard: looking is allowed read-only,
+      // same as fit / zoom. No selection falls back to fit-all
+      // inside zoomToSelection.
+      if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.code === "Digit2") {
+        e.preventDefault();
+        zoomToSelection();
+        return;
+      }
+      // Alt+M minimap toggle (v1.6.2): same switch + persistence
+      // as the zoom-capsule button; typing/composition already
+      // returned above, read-only may still look around.
+      if (isMinimapToggleKey(e)) {
+        e.preventDefault();
+        toggleMinimap();
+        return;
+      }
       const mod = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();
       // Custom tool keys: resolved per press so a rebind in the
@@ -326,7 +346,7 @@ export function useKeyboardShortcuts(props: {
     selectedIds, selectedEdgeId,
     selectedNodes, nodes, nodeById, undo, redo, copySelectionToClipboard,
     pasteClipboard, duplicateSelection, deleteSelection, createFrameAround,
-    zoomStep, fitAll, batchUpdateNodes, deleteEdge, setSelection,
+    zoomStep, fitAll, zoomToSelection, toggleMinimap, batchUpdateNodes, deleteEdge, setSelection,
     setSelectedId, showNotice,
   ]);
 

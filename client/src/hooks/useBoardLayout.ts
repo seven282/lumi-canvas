@@ -1,19 +1,19 @@
 // Component engineering (v1.3.3): board layout split verbatim from
 // useBoardActions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { serializeDesign, defaultDesign } from "../lib/ui-design";
-import { clamp } from "../lib/core";
 import { KIND_META } from "../lib/kind-meta";
 import { prefersReducedMotion } from "../lib/motion";
 import { frameMembers, isLayerLocked } from "../lib/node-utils";
 import { textStyleOf, measureTextHeight, type TextStyle, textStyleData } from "../lib/text-style";
 import { type CanvasNode, type Kind } from "../lib/types";
+import { FIT_ALL_MAX_K, selectionBounds, viewportForBounds, zoomToSelectionViewport } from "../lib/zoom-selection";
 import { useCallback } from "react";
 import type { BoardActionsProps } from "./useBoardActions";
 import type { useBoardMutations } from "./useBoardMutations";
 
 export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnType<typeof useBoardMutations> }) {
   const {
-    activeBoardId, animateViewport, canvasRef, nodes, setEditingTextId, setLayoutAnimating,
+    activeBoardId, animateViewport, canvasRef, nodes, selectedIds, setEditingTextId, setLayoutAnimating,
     setOverrides, setViewport, showNotice,
   } = props;
   const { createNode, updateNode, deleteNode, batchUpdateNodes, centerWorld, findFreeSpot, revealSpot } = props.mutations;
@@ -106,43 +106,42 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
   const fitAll = useCallback(
     (animate = true) => {
     const el = canvasRef.current;
-    if (!el || nodes.length === 0) {
+    const bounds = el ? selectionBounds(nodes) : null;
+    if (!el || !bounds) {
       if (animate) animateViewport({ x: 40, y: 30, k: 1 });
       else setViewport({ x: 40, y: 30, k: 1 });
       return;
     }
     const rect = el.getBoundingClientRect();
-    if (rect.width < 80 || rect.height < 80) return;
-    const minX = Math.min(...nodes.map((n) => n.x));
-    const minY = Math.min(...nodes.map((n) => n.y));
-    const maxX = Math.max(...nodes.map((n) => n.x + n.w));
-    const maxY = Math.max(...nodes.map((n) => n.y + n.h));
-    // Frame inside the chrome: header pills on top, dock + zoom below.
-    const narrow = rect.width < 640;
-    const sideInset = narrow ? 76 : 88;
-    const topInset = 84;
-    const bottomInset = narrow ? 96 : 72;
-    const k = clamp(
-      Math.min(
-        (rect.width - sideInset * 2) / (maxX - minX),
-        (rect.height - topInset - bottomInset) / (maxY - minY),
-      ),
-      0.12,
-      1.4,
+    const target = viewportForBounds(
+      bounds,
+      { width: rect.width, height: rect.height },
+      FIT_ALL_MAX_K,
     );
-    const target = {
-      k,
-      x: rect.width / 2 - ((minX + maxX) / 2) * k,
-      y:
-        topInset +
-        (rect.height - topInset - bottomInset) / 2 -
-        ((minY + maxY) / 2) * k,
-    };
+    if (!target) return;
     if (animate) animateViewport(target);
     else setViewport(target);
     },
     [nodes, animateViewport],
   );
+
+  // Zoom to selection (v1.6.0, Shift+2): frame the selected
+  // cards' bounding box. Locked cards count too — this only
+  // looks, never moves. No selection falls back to fit-all, so
+  // the zoom capsule button / command never dead-end.
+  // animateViewport already honours prefers-reduced-motion.
+  const zoomToSelection = useCallback(() => {
+    const el = canvasRef.current;
+    const picked = new Set(selectedIds);
+    const target = el
+      ? zoomToSelectionViewport(
+          nodes.filter((n) => picked.has(n.id)),
+          { width: el.clientWidth, height: el.clientHeight },
+        )
+      : null;
+    if (target) animateViewport(target);
+    else fitAll();
+  }, [nodes, selectedIds, animateViewport, fitAll]);
 
   const tidyLayout = useCallback(
     (mode: "type" | "grid" | "rows" = "type") => {
@@ -271,26 +270,12 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
     if (el) {
       const maxX = Math.max(...tidyNodes.map((n) => (planned.get(n.id)?.x ?? n.x) + n.w));
       const maxY = Math.max(...tidyNodes.map((n) => (planned.get(n.id)?.y ?? n.y) + n.h));
-      const narrow = el.clientWidth < 640;
-      const sideInset = narrow ? 76 : 88;
-      const topInset = 84;
-      const bottomInset = narrow ? 96 : 72;
-      const k = clamp(
-        Math.min(
-          (el.clientWidth - sideInset * 2) / maxX,
-          (el.clientHeight - topInset - bottomInset) / maxY,
-        ),
-        0.12,
+      const target = viewportForBounds(
+        { minX: 0, minY: 0, maxX, maxY },
+        { width: el.clientWidth, height: el.clientHeight },
         1.2,
       );
-      animateViewport({
-        k,
-        x: el.clientWidth / 2 - (maxX / 2) * k,
-        y:
-          topInset +
-          (el.clientHeight - topInset - bottomInset) / 2 -
-          (maxY / 2) * k,
-      });
+      if (target) animateViewport(target);
     }
     showNotice(
       (mode === "grid"
@@ -303,5 +288,5 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
     },
     [nodes, batchUpdateNodes, showNotice, animateViewport],
   );
-  return { addNode, commitTextEdit, updateTextStyle, fitAll, tidyLayout };
+  return { addNode, commitTextEdit, updateTextStyle, fitAll, zoomToSelection, tidyLayout };
 }

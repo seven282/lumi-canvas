@@ -147,7 +147,7 @@ export function App() {
     saveNodeTemplate, createEdge, deleteEdge, uploadImage, generateFromCard, batchUpdateNodes,
     deleteNodes, cloneNodes, updateEdgeLabel, createSnapshot, restoreSnapshot, deleteSnapshot,
     centerWorld, findFreeSpot, revealSpot, addNode, commitTextEdit, updateTextStyle,
-    fitAll, tidyLayout, detectDuplicates, logClient, mergeDuplicateGroup, focusNode,
+    fitAll, zoomToSelection, tidyLayout, detectDuplicates, logClient, mergeDuplicateGroup, focusNode,
     jumpToCard, stepCardSearch,
   } = useBoardActions({
     activeBoardId, animateViewport, boardQuery, canvasRef, cardSearchNav, connectFromId,
@@ -244,7 +244,7 @@ export function App() {
   });
   useKeyboardShortcuts({
     batchUpdateNodes, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, handTool,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -487,7 +487,7 @@ export function App() {
         />
         <ZoomBar
           activeBoardId={activeBoardId} animateViewport={animateViewport} bookmarksPresence={bookmarksPresence} closeMenus={closeMenus} closePanels={closePanels}
-          fitAll={fitAll} futureRef={futureRef} historyBusy={historyBusy} pastRef={pastRef} redo={redo}
+          fitAll={fitAll} zoomToSelection={zoomToSelection} futureRef={futureRef} historyBusy={historyBusy} pastRef={pastRef} redo={redo}
           setShowAssets={setShowAssets} setShowBookmarks={setShowBookmarks} setShowLayers={setShowLayers} setShowTimeline={setShowTimeline} showBookmarks={showBookmarks}
           showLayers={showLayers} showMinimap={showMinimap} showNotice={showNotice} showTimeline={showTimeline} toggleMinimap={toggleMinimap}
           undo={undo} viewport={viewport} zoomStep={zoomStep}
@@ -544,7 +544,7 @@ export function App() {
         />
         <TailOverlays
           activeBoardId={activeBoardId} addNode={addNode} batchInputRef={batchInputRef} boards={boards} dismissNotice={dismissNotice}
-          exportMarkdown={exportMarkdown} finishGuide={finishGuide} fitAll={fitAll} folderInputRef={folderInputRef} guideStep={guideStep}
+          exportMarkdown={exportMarkdown} finishGuide={finishGuide} fitAll={fitAll} zoomToSelection={zoomToSelection} folderInputRef={folderInputRef} guideStep={guideStep}
           handTool={handTool} insertFromLibrary={insertFromLibrary} jumpToCard={jumpToCard} nodes={nodes} notice={notice}
           noticeLeaving={noticeLeaving} opening={opening} pickLottieFor={pickLottieFor} readOnly={readOnly} recentCards={recentCards}
           selected={selected} setBoardId={setBoardId} setConnectFromId={setConnectFromId} setDataPanel={setDataPanel} setGuideStep={setGuideStep}

@@ -3,7 +3,7 @@
 import { type BoardStateSnapshot } from "../../lib/app-shared";
 import { type Viewport } from "../../lib/types";
 import { BookmarkMenu } from "../panels/BookmarkMenu";
-import { Undo2, Redo2, Minus, Plus, Maximize, Film, Layers, Map as MapIcon, Bookmark } from "lucide-react";
+import { Undo2, Redo2, Minus, Plus, Maximize, Focus, Film, Layers, Map as MapIcon, Bookmark } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function ZoomBar(props: {
@@ -13,6 +13,7 @@ export function ZoomBar(props: {
   closeMenus: (except?: string | undefined) => void;
   closePanels: () => void;
   fitAll: (animate?: boolean) => void;
+  zoomToSelection: () => void;
   futureRef: RefObject<BoardStateSnapshot[]>;
   historyBusy: boolean;
   pastRef: RefObject<BoardStateSnapshot[]>;
@@ -32,7 +33,7 @@ export function ZoomBar(props: {
   zoomStep: (factor: number) => void;
 }) {
   const {
-    activeBoardId, animateViewport, bookmarksPresence, closeMenus, closePanels, fitAll,
+    activeBoardId, animateViewport, bookmarksPresence, closeMenus, closePanels, fitAll, zoomToSelection,
     futureRef, historyBusy, pastRef, redo, setShowAssets, setShowBookmarks,
     setShowLayers, setShowTimeline, showBookmarks, showLayers, showMinimap, showNotice,
     showTimeline, toggleMinimap, undo, viewport, zoomStep,
@@ -98,6 +99,15 @@ export function ZoomBar(props: {
             onClick={() => fitAll()}
           >
             <Maximize size={13} />
+          </button>
+          <button
+            type="button"
+            aria-label="缩放至选区"
+            title="缩放至选区（Shift+2），无选区时适应全部"
+            className="flex h-8 w-[30px] min-h-0 sm:h-7 sm:w-7 items-center justify-center rounded-full text-[var(--dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+            onClick={() => zoomToSelection()}
+          >
+            <Focus size={13} />
           </button>
           <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-[var(--border)]" />
           <button
