@@ -67,6 +67,7 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     if (record) commit(next); else setDesign(next);
   }, [commit]);
 
+  const onSaveRef = useRef(props.onSave); onSaveRef.current = props.onSave;
   // Autosave (debounced) back to the card.
   useEffect(() => {
     const json = serializeDesign(design);
@@ -74,13 +75,22 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     setSaveState("pending");
     const t = window.setTimeout(() => {
       setSaveState("saving");
-      void props.onSave(designRef.current)
-        .then(() => { savedRef.current = serializeDesign(designRef.current); setSaveState("saved"); })
+      // Capture what is sent: in-flight edits stay dirty (v1.6.4).
+      const sent = designRef.current;
+      const sentJson = serializeDesign(sent);
+      void onSaveRef.current(sent)
+        .then(() => {
+          savedRef.current = sentJson;
+          setSaveState(serializeDesign(designRef.current) === sentJson ? "saved" : "pending");
+        })
         .catch(() => setSaveState("error"));
     }, 800);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [design]);
+
+  // Flush on unmount (v1.6.4): no silent drop in debounce window.
+  useEffect(() => () => { if (serializeDesign(designRef.current) !== savedRef.current) void onSaveRef.current(designRef.current).catch(() => undefined); }, []);
 
   const breakpoint = UI_BREAKPOINTS.find((b) => b.key === breakpointKey) ?? UI_BREAKPOINTS[0];
   const previewW = breakpoint?.width ?? design.frame.w;

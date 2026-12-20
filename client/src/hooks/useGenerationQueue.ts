@@ -9,7 +9,7 @@ import { batchVariantJobs } from "../lib/style-presets";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
-import { useCallback, type RefObject, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useRef, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useGenerationQueue(props: {
   batchCancelRef: RefObject<boolean>;
@@ -32,10 +32,20 @@ export function useGenerationQueue(props: {
     markFreshNode, nodeById, nodes, setBatchGen, setGeneratingId, setQueueExpanded,
     setQueueNow, showNotice,
   } = props;
+  const queueRunningRef = useRef(false); // re-entry guard (v1.6.4)
   const runGenerationQueue = useCallback(
-    async (label: string, jobs: GenJob[]): Promise<Map<string, number>> => {
+    async (label: string, jobs: GenJob[]): Promise<Map<string, number> | null> => {
       const results = new Map<string, number>();
       if (jobs.length === 0) return results;
+      if (queueRunningRef.current) { showNotice("生成队列正在跑，等这一批跑完"); return null; }
+      queueRunningRef.current = true;
+      try { return await runQueueInner(label, jobs, results); }
+      finally { queueRunningRef.current = false; }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [invalidateBoard, nodes, edges, nodeById, markFreshNode],
+  );
+  const runQueueInner = async (label: string, jobs: GenJob[], results: Map<string, number>): Promise<Map<string, number>> => {
       batchCancelRef.current = false;
       batchSkipRef.current = new Set();
       setQueueExpanded(true);
@@ -123,9 +133,7 @@ export function useGenerationQueue(props: {
       const cancelled = batchCancelRef.current;
       setBatchGen((prev) => prev ? { ...prev, finished: true, cancelled, current: "" } : prev);
       return results;
-    },
-    [invalidateBoard, nodes, edges, nodeById, markFreshNode],
-  );
+  };
 
   const runBatchGenerate = useCallback(
     async (targets: CanvasNode[]) => {
@@ -152,6 +160,7 @@ export function useGenerationQueue(props: {
           priority: generationPriorityLabel(n) ?? undefined,
         })),
       );
+      if (!results) return;
       logClient("批量出图", `${queue.length} 张卡，成功 ${results.size}`);
       showNotice(
         batchCancelRef.current
@@ -192,6 +201,7 @@ export function useGenerationQueue(props: {
           titleOverride: job.title,
         })),
       );
+      if (!results) return;
       logClient("批量变体", `${queue.length} 张卡 ${jobs.length} 版，成功 ${results.size}`);
       showNotice(
         batchCancelRef.current

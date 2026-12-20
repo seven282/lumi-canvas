@@ -86,7 +86,12 @@ export function useHistory(props: {
     async (target: BoardStateSnapshot, direction: "undo" | "redo") => {
       if (activeBoardId == null || historyBusy) return;
       const last = lastStateRef.current;
-      if (!last) return;
+      // Stacks belong to the board they were recorded on. Right
+      // after a board switch (before the observer effect resets
+      // them) an undo would replay the old board's state onto the
+      // new one (v1.6.4).
+      if (!last || last.boardId !== activeBoardId) return;
+      const boardId = activeBoardId;
       setHistoryBusy(true);
       applyingRef.current = {
         key: boardStateKey(target),
@@ -94,7 +99,7 @@ export function useHistory(props: {
       };
       try {
         await api.replaceBoardState({
-          boardId: activeBoardId,
+          boardId,
           nodes: target.nodes.map(nodeToFull),
           edges: target.edges.map((e) => ({
             id: e.id,
@@ -133,21 +138,23 @@ export function useHistory(props: {
     const target = pastRef.current[pastRef.current.length - 1];
     const last = lastStateRef.current;
     if (!target || !last || historyBusy) return;
+    if (last.boardId !== activeBoardId) return;
     pastRef.current = pastRef.current.slice(0, -1);
     futureRef.current = [...futureRef.current, last.state];
     bumpHistory();
     void applyHistoryState(target, "undo");
-  }, [applyHistoryState, bumpHistory, historyBusy]);
+  }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);
 
   const redo = useCallback(() => {
     const target = futureRef.current[futureRef.current.length - 1];
     const last = lastStateRef.current;
     if (!target || !last || historyBusy) return;
+    if (last.boardId !== activeBoardId) return;
     futureRef.current = futureRef.current.slice(0, -1);
     pastRef.current = [...pastRef.current, last.state];
     bumpHistory();
     void applyHistoryState(target, "redo");
-  }, [applyHistoryState, bumpHistory, historyBusy]);
+  }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);
 
   // Toast 撤销 after a delete: the history stack only learns about
   // the deletion once the refetched board lands, so wait until the
@@ -155,8 +162,12 @@ export function useHistory(props: {
   const undoDelete = useCallback(
     (ids: number[]) => {
       const started = Date.now();
+      const boardId = lastStateRef.current?.boardId;
       const tick = () => {
         const last = lastStateRef.current;
+        // Switched boards while waiting: the toast undo belongs
+        // to the old board, never replay it here (v1.6.4).
+        if (boardId != null && last && last.boardId !== boardId) return;
         const gone =
           last != null && !last.state.nodes.some((n) => ids.includes(n.id));
         if (gone || Date.now() - started > 3500) {

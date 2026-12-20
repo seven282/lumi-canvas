@@ -28,7 +28,7 @@ export function useLibraryActions(props: {
   nodes: CanvasNode[];
   readOnly: boolean;
   revealSpot: (x: number, y: number, w: number, h: number) => void;
-  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number>>;
+  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number> | null>;
   selected: CanvasNode | null;
   selectedNodes: CanvasNode[];
   setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
@@ -214,6 +214,7 @@ export function useLibraryActions(props: {
           reference,
         })),
       );
+      if (!results) return;
       const slotPatch: Record<string, string> = {};
       for (const def of defs) {
         const nodeId = results.get(`angle-${def.key}`);

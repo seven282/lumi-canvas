@@ -283,26 +283,28 @@ export function useExports(props: ExportsProps) {
   // and the interval has passed, download an asset ZIP to the device.
   const autoBackupRef = useRef(autoBackup);
   autoBackupRef.current = autoBackup;
+  // Latest state for the interval (v1.6.4): the old closure froze
+  // at the last nodes.length change and backed up the OLD canvas.
+  const backupStateRef = useRef({ activeBoard, activeBoardId, edges, exportBusy, exportZip, nodes, readOnly, serverNodes });
+  backupStateRef.current = { activeBoard, activeBoardId, edges, exportBusy, exportZip, nodes, readOnly, serverNodes }; // latest
   useEffect(() => {
     const check = () => {
       const cfg = autoBackupRef.current;
-      if (!cfg.enabled || readOnly || exportBusy) return;
-      if (activeBoardId == null || nodes.length === 0) return;
-      const key = `${activeBoardId}:${boardStateKey({ nodes: serverNodes, edges })}`;
+      const s = backupStateRef.current;
+      if (!cfg.enabled || s.readOnly || s.exportBusy) return;
+      if (s.activeBoardId == null || s.nodes.length === 0) return;
+      const key = `${s.activeBoardId}:${boardStateKey({ nodes: s.serverNodes, edges: s.edges })}`;
       if (key === cfg.lastKey) return;
       if (Date.now() - cfg.lastAt < cfg.intervalMin * 60_000) return;
       saveAutoBackup({ ...cfg, lastAt: Date.now(), lastKey: key });
-      logClient(
-        "自动备份",
-        `「${activeBoard?.name ?? "项目"}」资产包 ZIP 已下载到设备`,
-      );
+      logClient("自动备份", `「${s.activeBoard?.name ?? "项目"}」资产包 ZIP 已下载到设备`);
       showNotice("自动备份：正在把资产包 ZIP 下载到你的设备（默认下载文件夹）");
-      void exportZip(undefined, { directDownload: true });
+      void s.exportZip(undefined, { directDownload: true });
     };
     const timer = window.setInterval(check, 60_000);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeBoardId, nodes.length, exportBusy, readOnly]);
+  }, []);
 
   const onImportFile = useCallback(
     async (file: File) => {
