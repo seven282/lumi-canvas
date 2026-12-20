@@ -6,7 +6,7 @@ import { ANGLE_DEFS } from "../../lib/core";
 import { VIEW_PRESETS } from "../../lib/image-refine";
 import { parseAnnotations, referencePayloadFor } from "../../lib/image-tools";
 import { type CanvasNode } from "../../lib/types";
-import { DialogHeader, DialogPanel, DialogShell, Input, Spinner } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, Input, Spinner } from "../ui";
 import { Check, LayoutGrid, Loader2, Play, RefreshCw, Square } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
@@ -65,16 +65,16 @@ export function MultiAngleDialog(props: {
         </div>
         <p className="mt-3 text-xs leading-relaxed text-[var(--dim)]">每个角度单独生成一张卡落到画布，正面/侧面/背面/表情集会自动填进资产槽。生成中可在顶部进度条取消。</p>
         <div className="mt-4 flex gap-2">
-          <button type="button" aria-label="开始多角度生成" disabled={picked.length === 0}
+          <Button variant="primary" className="flex-1"  aria-label="开始多角度生成" disabled={picked.length === 0}
             onClick={() => { props.onClose(); props.onRun(picked); }}
-            className="flex-1 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50">
+            >
             生成 {picked.length} 个角度
-          </button>
+          </Button>
           {(props.node.kind === "character" || props.node.kind === "subject") && (
-            <button type="button" aria-label="只建多角度资产槽不生成" onClick={() => { props.onClose(); props.onCreateSlots(); }}
-              className="flex-1 rounded-full bg-[var(--surface-2)] px-3 py-2.5 text-sm font-medium">
+            <Button variant="ghost" className="flex-1"  aria-label="只建多角度资产槽不生成" onClick={() => { props.onClose(); props.onCreateSlots(); }}
+              >
               只建资产槽
-            </button>
+            </Button>
           )}
         </div>
       </DialogPanel>
@@ -292,26 +292,22 @@ export function VariantPicker(props: {
           ))}
           <span className="flex-1" />
           {running ? (
-            <button
-              type="button"
+            <Button variant="ghost" className="gap-1"
               aria-label="取消多版本生成"
               onClick={() => {
                 cancelRef.current = true;
               }}
-              className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-3.5 py-2 text-sm font-medium"
             >
               <Square size={13} /> 取消
-            </button>
+            </Button>
           ) : (
-            <button
-              type="button"
+            <Button variant="primary"
               aria-label="开始多版本生成"
               onClick={() => void start()}
-              className="flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)]"
             >
               <Play size={14} />
               {slots.length > 0 ? "重新生成" : `生成 ${count} 版`}
-            </button>
+            </Button>
           )}
         </div>
 
@@ -429,36 +425,30 @@ export function VariantPicker(props: {
               ))}
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
+              <Button variant="primary" className="flex-1"
                 aria-label="把选中版本放回画布"
                 disabled={selected == null || busyAction || running}
                 onClick={() => void placeSelected()}
-                className="flex-1 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
               >
                 选中版放回画布
-              </button>
+              </Button>
               {canApply && (
-                <button
-                  type="button"
+                <Button variant="ghost" className="flex-1"
                   aria-label="把选中版本设为本卡参考图"
                   disabled={selected == null || busyAction || running || props.locked}
                   title={props.locked ? "已锁定，先解锁" : undefined}
                   onClick={() => void applySelected()}
-                  className="flex-1 rounded-full bg-[var(--surface-2)] px-3 py-2.5 text-sm font-medium disabled:opacity-50"
                 >
                   {props.locked ? "已锁定" : "设为本卡参考图"}
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
+              <Button variant="ghost" className="flex-1"
                 aria-label="把全部候选版本放到画布"
                 disabled={doneCount === 0 || busyAction || running}
                 onClick={() => void placeAll()}
-                className="flex-1 rounded-full bg-[var(--surface-2)] px-3 py-2.5 text-sm font-medium disabled:opacity-50"
               >
                 全部放到画布
-              </button>
+              </Button>
             </div>
           </>
         )}

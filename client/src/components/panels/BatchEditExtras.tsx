@@ -2,7 +2,7 @@
 // 批量套版/尺寸延展 section + AI 重命名 block inside 智能命名.
 // State and mutations stay in the dialog; this only renders.
 import { SIZE_EXTEND_PRESETS, sizeExtendSummary } from "../../lib/size-extend";
-import { Checkbox, Chip } from "../ui";
+import { Button, Checkbox, Chip } from "../ui";
 
 export interface AiRenamePlanItem {
   id: number;
@@ -22,11 +22,11 @@ export function AiRenameBlock(props: {
     <>
       <div className="wrap-row" role="group" aria-label="命名方式">
         <Chip label="按内容规则命名" ariaLabel="命名方式：按内容规则命名" pressed={!props.aiPlan} onClick={props.onClearPlan} />
-        <button type="button" aria-label="AI 重命名所选卡片：按每张卡内容起名字，先预览再应用"
+        <Button variant="ghost" size="sm"  aria-label="AI 重命名所选卡片：按每张卡内容起名字，先预览再应用"
           disabled={props.aiBusy} onClick={props.onRunAiRename}
-          className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50">
+          >
           {props.aiBusy ? "AI 起名中…" : props.aiPlan ? "AI 重新起名" : "AI 重命名"}
-        </button>
+        </Button>
         {props.nodeCount > 30 && <span className="text-[11px] text-[var(--dim)]">AI 一次最多 30 张，先处理前 30 张</span>}
       </div>
       {props.aiError && <p role="alert" className="text-xs text-[var(--danger)]">{props.aiError}</p>}

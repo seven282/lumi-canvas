@@ -7,7 +7,7 @@ import { LOTTIE_SPEEDS, type LottieLoop, type LottieSettings, buildLottieHtmlPag
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
 import { useLottiePlayback } from "../../hooks/useLottiePlayback";
-import { Segmented, Spinner } from "../ui";
+import { Button, Segmented, Spinner } from "../ui";
 import { CirclePlay, Download, Pause, Play, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -241,35 +241,29 @@ export function LottieSection(props: {
         onChange={(v) => patch({ ...s, loop: v })}
       />
       <div className="mt-3 grid grid-cols-2 gap-1.5" role="group" aria-label="导出 Lottie">
-        <button
-          type="button"
+        <Button variant="ghost" size="sm" className="gap-1"
           aria-label="导出 Lottie JSON 文件"
           disabled={!props.node.imageUrl || busy != null}
           onClick={() => void runExport("json")}
-          className="flex items-center justify-center gap-1 rounded-full bg-[var(--surface-2)] px-2 py-2.5 text-[13px] font-semibold disabled:opacity-40"
         >
           {busy === "json" ? <Spinner size={14} /> : <Download size={14} />}
           Lottie JSON
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button variant="ghost" size="sm" className="gap-1"
           aria-label="导出 HTML 播放页（内嵌动画，引用 lottie-web 播放器）"
           disabled={!props.node.imageUrl || busy != null}
           onClick={() => void runExport("html")}
-          className="flex items-center justify-center gap-1 rounded-full bg-[var(--surface-2)] px-2 py-2.5 text-[13px] font-semibold disabled:opacity-40"
         >
           {busy === "html" ? <Spinner size={14} /> : <Download size={14} />}
           HTML 播放页
-        </button>
+        </Button>
       </div>
-      <button
-        type="button"
+      <Button variant="primary" className="mt-1.5 w-full"
         aria-label={props.node.imageUrl ? "替换 Lottie 动画文件" : "上传 Lottie JSON 动画文件"}
         onClick={props.onPickLottie}
-        className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)]"
       >
         <Upload size={15} /> {props.node.imageUrl ? "替换动画文件" : "上传 Lottie JSON"}
-      </button>
+      </Button>
       <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
         画布上自动播放（系统减少动态、卡片移出屏幕或切到后台时自动暂停，手动暂停不会自动恢复）；资产包 ZIP 会把动画收进 lottie/ 文件夹，选中这张卡在导出菜单里也能单独导出。带 AE 表达式的动画在画布上不跑表达式，导出的 JSON 本身完整无损。
       </p>

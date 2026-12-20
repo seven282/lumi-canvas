@@ -8,7 +8,7 @@ import {
 comparePromptVersions,
 promptVersionCandidates,
 } from "../../lib/prompt-versions";
-import { AdvancedFold, Chip } from "../ui";
+import { Button, AdvancedFold, Chip } from "../ui";
 
 export function PromptVersionCompare(props: {
   instruction: string;
@@ -58,14 +58,12 @@ export function PromptVersionCompare(props: {
               </p>
             )}
             <p className="mt-1 break-words text-[var(--dim)]">旧版：{old}</p>
-            <button
-              type="button"
+            <Button variant="surface" size="sm" className="mt-2 text-[var(--accent)]"
               aria-label="恢复旧版提示词到输入框"
               onClick={() => props.onRestore(old)}
-              className="mt-2 rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--accent)]"
             >
               恢复旧版
-            </button>
+            </Button>
           </div>
         )}
       </div>

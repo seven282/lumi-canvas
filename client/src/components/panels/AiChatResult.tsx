@@ -2,7 +2,7 @@
 // AiChatComposer.tsx): write-back / create-shots / save-note.
 import { copyText } from "../../lib/app-shared";
 import { type CanvasNode } from "../../lib/types";
-import { Spinner } from "../ui";
+import { Button, Spinner } from "../ui";
 import { Clapperboard } from "lucide-react";
 
 export interface AiChatResultData {
@@ -86,23 +86,19 @@ export function AiChatResult(props: {
                       aiNode.kind === "note" ||
                       aiNode.kind === "comment"))) &&
                   aiResult.text.trim() && (
-                    <button
-                      type="button"
+                    <Button variant="primary" size="sm" className="min-h-0"
                       aria-label="把 AI 结果写回这张卡"
                       onClick={writeBackAi}
-                      className="min-h-0 rounded-full bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)]"
                     >
                       写回卡片
-                    </button>
+                    </Button>
                   )}
                 {aiResult.mode === "split-shots" &&
                   aiResult.shots.length > 0 && (
-                    <button
-                      type="button"
+                    <Button variant="primary" size="sm" className="min-h-0 gap-1"
                       aria-label="创建 AI 拆出的镜头卡"
                       disabled={aiCreatingShots}
                       onClick={() => void createAiShots()}
-                      className="flex min-h-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] disabled:opacity-50"
                     >
                       {aiCreatingShots ? (
                         <Spinner size={13} />
@@ -110,20 +106,17 @@ export function AiChatResult(props: {
                         <Clapperboard size={13} />
                       )}
                       创建 {aiResult.shots.length} 张镜头卡
-                    </button>
+                    </Button>
                   )}
                 {aiResult.text.trim() && (
                   <>
-                    <button
-                      type="button"
+                    <Button variant="surface" size="sm" className="min-h-0"
                       aria-label="把 AI 结果存为便签卡"
                       onClick={() => void saveAiAsNote()}
-                      className="min-h-0 rounded-full bg-[var(--surface)] px-3 py-1.5 text-[13px] font-medium text-[var(--text)]"
                     >
                       存为便签
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button variant="surface" size="sm" className="min-h-0"
                       aria-label="复制 AI 结果"
                       onClick={() =>
                         void copyText(aiResult.text).then((ok) =>
@@ -132,10 +125,9 @@ export function AiChatResult(props: {
                           ),
                         )
                       }
-                      className="min-h-0 rounded-full bg-[var(--surface)] px-3 py-1.5 text-[13px] font-medium text-[var(--text)]"
                     >
                       复制
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>

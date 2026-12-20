@@ -37,7 +37,7 @@ import { recipeOfGeneration, recipeSummary } from "../../lib/gen-reuse";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
-import { AdvancedFold, Chip, Select, Spinner, Input } from "../ui";
+import { Button, AdvancedFold, Chip, Select, Spinner, Input } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
@@ -329,8 +329,7 @@ export function GeneratePanel(props: {
             <option value="square">方形</option>
             <option value="landscape">横版</option>
           </Select>
-          <button
-            type="button"
+          <Button variant="primary" className="min-w-0 flex-1"
             aria-label={
               node.kind === "shot"
                 ? "生成分镜图"
@@ -351,7 +350,6 @@ export function GeneratePanel(props: {
                   props.onGenerateFromCard(effectiveInstruction.trim(), orientation, useReference, normalizeSeed(seed), styleRefNode, strength.styleRefWeight),
                 );
             }}
-            className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
           >
             {props.generating ? (
               <>
@@ -367,7 +365,7 @@ export function GeneratePanel(props: {
                     : "生成新图"}
               </>
             )}
-          </button>
+          </Button>
         </div>
         <GenerateReference
           referenceNode={props.referenceNode}
@@ -376,8 +374,7 @@ export function GeneratePanel(props: {
         />
         <AdvancedFold label="多版本/换到本卡" hint="选">
         <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
+          <Button variant="ghost" size="sm" className="gap-1 text-[var(--accent)]"
             aria-label="多版本生成九宫格挑选"
             onClick={() => {
               if (missingVars.length > 0) {
@@ -388,18 +385,15 @@ export function GeneratePanel(props: {
                 .flushBefore()
                 .then(() => props.onOpenVariants(effectiveInstruction.trim()));
             }}
-            className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)]"
           >
             <LayoutGrid size={13} /> 多版本 4 / 9
-          </button>
+          </Button>
           {(node.kind === "character" || node.kind === "image") && (
-            <button
-              type="button"
+            <Button variant="ghost" size="sm" className="gap-1 text-[var(--accent)]"
               aria-label="AI 生成并换到这张卡上"
               title="生成一张直接换到这张卡上，旧图留在生成历史里"
               disabled={generate.isPending || !referencePrompt() || locked}
               onClick={() => { rememberInstruction(); generate.mutate(); }}
-              className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] disabled:opacity-50"
             >
               {generate.isPending ? (
                 <Spinner size={13} />
@@ -407,15 +401,13 @@ export function GeneratePanel(props: {
                 <RefreshCw size={13} />
               )}
               {generate.isPending ? "生成中…" : "换到本卡"}
-            </button>
+            </Button>
           )}
           {node.kind === "character" && (
-            <button
-              type="button"
+            <Button variant="ghost" size="sm" className="gap-1 text-[var(--accent)]"
               aria-label="AI 扩写英文提示词"
               disabled={expand.isPending || locked}
               onClick={() => expand.mutate()}
-              className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] disabled:opacity-50"
             >
               {expand.isPending ? (
                 <Spinner size={13} />
@@ -423,7 +415,7 @@ export function GeneratePanel(props: {
                 <Wand2 size={13} />
               )}
               {expand.isPending ? "扩写中…" : "扩写提示词"}
-            </button>
+            </Button>
           )}
         </div>
         </AdvancedFold>
@@ -467,14 +459,12 @@ export function GeneratePanel(props: {
               )}
             </div>
             <div className="wrap-row">
-              <button
-                type="button"
+              <Button variant="ghost" size="sm" className="text-[var(--accent)]"
                 aria-label="把当前要求、方向、种子和参考描述设置保存为参数预设"
                 onClick={savePreset}
-                className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--accent)]"
               >
                 保存为预设
-              </button>
+              </Button>
               {presets.map((preset) => (
                 <span key={preset.name} className="flex items-center gap-0.5">
                   <Chip

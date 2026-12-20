@@ -1,7 +1,7 @@
 // Reference-description strength + style sliders （参考描述强度 /
 // 风格强度 / 风格描述强度）: defaults compose nothing; sliders only
 // change prompt wording (no numeric weight reaches the model).
-import { AdvancedFold, Select, Slider } from "../ui";
+import { Button, AdvancedFold, Select, Slider } from "../ui";
 import { type CanvasNode } from "../../lib/types";
 import { DEFAULT_GEN_STRENGTH, strengthLabel, type GenStrength } from "../../lib/gen-strength";
 
@@ -79,14 +79,12 @@ export function StrengthSliders(props: {
           />
         )}
         {changed && (
-          <button
-            type="button"
+          <Button variant="ghost" size="sm"
             aria-label="恢复默认参考描述强度、风格强度与风格参考"
             onClick={() => { props.onChange({ ...DEFAULT_GEN_STRENGTH }); props.onStyleRefChange(null); }}
-            className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium"
           >
             恢复默认（参考 70 / 风格 50 / 无风格参考）
-          </button>
+          </Button>
         )}
       </div>
     </AdvancedFold>

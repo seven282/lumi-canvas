@@ -13,7 +13,7 @@ defaultTranslateTarget,
 translateTargetLabel,
 type TranslateTarget,
 } from "../../lib/prompt-translate";
-import { AdvancedFold, Chip, Spinner } from "../ui";
+import { Button, AdvancedFold, Chip, Spinner } from "../ui";
 import { copyText } from "../../lib/app-shared";
 
 export function PromptTranslate(props: {
@@ -54,35 +54,30 @@ export function PromptTranslate(props: {
               }}
             />
           ))}
-          <button
-            type="button"
+          <Button variant="primary" size="sm" className="gap-1"
             aria-label={`翻译当前提示词为${translateTargetLabel(effectiveTarget)}`}
             disabled={translate.isPending}
             onClick={() => translate.mutate()}
-            className="flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-50"
           >
             {translate.isPending ? <Spinner size={12} /> : null}
             {translate.isPending ? "翻译中…" : "翻译"}
-          </button>
+          </Button>
         </div>
         {result && (
           <div className="rounded-2xl bg-[var(--surface-2)] p-2.5 text-xs leading-relaxed">
             <p className="break-words">{result}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <button
-                type="button"
+              <Button variant="surface" size="sm" className="text-[var(--accent)]"
                 aria-label="用译文替换当前提示词"
                 onClick={() => {
                   props.onReplace(result);
                   setResult("");
                   props.showNotice("已换成译文，原文在提示词历史里还能找回来");
                 }}
-                className="rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--accent)]"
               >
                 替换当前提示词
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button variant="surface" size="sm" className="text-[var(--accent)]"
                 aria-label="复制译文"
                 onClick={() => {
                   void copyText(result).then((ok) =>
@@ -91,10 +86,9 @@ export function PromptTranslate(props: {
                     ),
                   );
                 }}
-                className="rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--accent)]"
               >
                 复制译文
-              </button>
+              </Button>
             </div>
           </div>
         )}

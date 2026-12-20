@@ -17,7 +17,7 @@ subTimingSummary,
 import { formatTimecode, shotTimeRanges } from "../../lib/video";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import type { CanvasNode } from "../../lib/types";
-import { AdvancedFold, Checkbox } from "../ui";
+import { Button, AdvancedFold, Checkbox } from "../ui";
 
 export function TimelineCheck(props: {
   shots: CanvasNode[];
@@ -62,20 +62,16 @@ export function TimelineCheck(props: {
           <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-[var(--dim)]">
             <ClipboardList size={13} className="shrink-0 text-[var(--accent)]" />
             <span className="min-w-0 flex-1">{check.verdict}。逐镜看过点勾，缺号重号会自动标。</span>
-            <button
-              type="button"
+            <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-[var(--accent)]"
               aria-label="导出镜头清单核对表 Markdown"
               disabled={exporting}
               onClick={() => void exportSheet()}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] disabled:opacity-50"
             >
               <Download size={12} /> {exporting ? "导出中…" : "核对表"}
-            </button>
+            </Button>
             {!props.readOnly && check.checkedCount > 0 && (
-              <button
-                type="button"
+              <Button variant="ghost" size="sm" className="shrink-0"
                 aria-label="清空全部镜头核对勾选，重新核对"
-                className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
                 onClick={() => {
                   for (const shot of props.shots) {
                     if (shot.data.shotChecked === "1") {
@@ -86,7 +82,7 @@ export function TimelineCheck(props: {
                 }}
               >
                 重新核对
-              </button>
+              </Button>
             )}
           </p>
           <div
@@ -161,11 +157,9 @@ export function TimelineCheck(props: {
                   {!props.readOnly && (
                     <span className="flex shrink-0 items-center gap-1">
                       {SUB_OFFSET_STEPS.map((step) => (
-                        <button
+                        <Button variant="surface" size="sm" className="tabular-nums"
                           key={step}
-                          type="button"
                           aria-label={`镜 ${shotSeqLabel(shot, i)} 字幕${step > 0 ? "晚" : "早"} ${Math.abs(step)} 秒`}
-                          className="rounded-full bg-[var(--surface)] px-2 py-1 text-[11px] font-medium tabular-nums"
                           onClick={() =>
                             props.onUpdateShotData(shot, {
                               subOffset: serializeSubOffset(offset + step),
@@ -173,17 +167,15 @@ export function TimelineCheck(props: {
                           }
                         >
                           {step > 0 ? `+${step}` : step}
-                        </button>
+                        </Button>
                       ))}
                       {offset !== 0 && (
-                        <button
-                          type="button"
+                        <Button variant="surface" size="sm" className="text-[var(--accent)]"
                           aria-label={`镜 ${shotSeqLabel(shot, i)} 字幕恢复与镜头对齐`}
-                          className="rounded-full bg-[var(--surface)] px-2 py-1 text-[11px] font-medium text-[var(--accent)]"
                           onClick={() => props.onUpdateShotData(shot, { subOffset: "" })}
                         >
                           对齐
-                        </button>
+                        </Button>
                       )}
                     </span>
                   )}

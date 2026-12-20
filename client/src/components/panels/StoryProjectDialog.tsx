@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Sparkles } from "lucide-react";
 import { api } from "../../api";
-import { DialogHeader, DialogPanel, DialogShell, Input, Spinner, Textarea } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, Input, Spinner, Textarea } from "../ui";
 import { FIELDS } from "../../lib/fields";
 
 export function StoryProjectDialog(props: {
@@ -52,15 +52,13 @@ export function StoryProjectDialog(props: {
           }} placeholder="如：一只怕黑的小鹿在雨夜给迷路的小女孩送伞，最后发现星星一直陪着它" />
         <div className="mt-2 flex flex-wrap gap-1.5">
           {examples.map((ex) => (
-            <button
+            <Button variant="ghost" size="sm" className="text-[var(--dim)] hover:text-[var(--text)]"
               key={ex}
-              type="button"
               aria-label={`用示例梗概：${ex}`}
               onClick={() => setStory(ex)}
-              className="rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs text-[var(--dim)] hover:text-[var(--text)]"
             >
               {ex.slice(0, 18)}…
-            </button>
+            </Button>
           ))}
         </div>
         <label
@@ -79,8 +77,7 @@ export function StoryProjectDialog(props: {
           placeholder="如：小鹿雨夜送伞"
         />
         {error && <p className="mt-2 text-sm text-[var(--danger)]">{error}</p>}
-        <button
-          type="button"
+        <Button variant="primary" className="mt-4 w-full"
           aria-label="AI 生成项目"
           disabled={create.isPending || story.trim().length < 4}
           onClick={() => {
@@ -90,7 +87,6 @@ export function StoryProjectDialog(props: {
             }
             create.mutate();
           }}
-          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
         >
           {create.isPending ? (
             <>
@@ -102,7 +98,7 @@ export function StoryProjectDialog(props: {
               <Sparkles size={16} /> 生成人物与分镜项目
             </>
           )}
-        </button>
+        </Button>
       </DialogPanel>
     </DialogShell>
   );

@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { FlaskConical } from "lucide-react";
 import { comparePrompts } from "../../lib/prompt-ab";
-import { AdvancedFold, Spinner, Textarea } from "../ui";
+import { Button, AdvancedFold, Spinner, Textarea } from "../ui";
 import { FIELDS } from "../../lib/fields";
 
 export function PromptAbTest(props: {
@@ -56,16 +56,14 @@ export function PromptAbTest(props: {
         <p className="text-xs leading-relaxed text-[var(--dim)]" role="status">
           {comparison.verdict}
         </p>
-        <button
-          type="button"
+        <Button variant="ghost"
           aria-label="A B 各生成一张对比"
           disabled={!canRun}
-          className="flex items-center justify-center gap-1.5 rounded-full bg-[var(--surface-2)] px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
           onClick={() => props.onRun(instructionB.trim())}
         >
           {props.busy ? <Spinner size={15} /> : <FlaskConical size={15} />}
           A / B 各生成一张
-        </button>
+        </Button>
       </div>
     </AdvancedFold>
   );

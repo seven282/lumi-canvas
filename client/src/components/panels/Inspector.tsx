@@ -10,7 +10,7 @@ import { CARD_COLORS, tintOf } from "../../lib/tokens";
 import { type CanvasNode, type FieldDef, type Kind } from "../../lib/types";
 import { designSummary } from "../../lib/ui-design";
 
-import { IconButton, Input } from "../ui";
+import { Button, IconButton, Input } from "../ui";
 
 import { parseDesign } from "../../lib/ui-design";
 import { LayoutDashboard, X } from "lucide-react";
@@ -479,14 +479,12 @@ export function Inspector(props: InspectorProps) {
             <p className="field-label">
               {designSummary(parseDesign(data.uiDesign))} · 双击卡片也可打开
             </p>
-            <button
-              type="button"
+            <Button variant="primary" className="mt-2 w-full"
               aria-label="打开 UI 设计编辑器"
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)]"
               onClick={props.onOpenUiDesign}
             >
               <LayoutDashboard size={16} /> 打开 UI 设计编辑器
-            </button>
+            </Button>
           </div>
         )}
 

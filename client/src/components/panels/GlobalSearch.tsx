@@ -15,7 +15,7 @@ import { isFavorite, isPinned, summaryLines, tagsOf } from "../../lib/node-utils
 import { CARD_COLORS, tintOf } from "../../lib/tokens";
 import type { Board, CanvasNode, Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { DialogPanel, EmptyState, IconButton, Spinner, Input } from "../ui";
+import { Button, DialogPanel, EmptyState, IconButton, Spinner, Input } from "../ui";
 
 /* ---- Round 5 components: onboarding, global search, empty states,
    resilient images ---- */
@@ -383,18 +383,16 @@ export function GlobalSearch(props: {
                         </span>
                       </button>
                       {item.insertId != null && !props.readOnly && (
-                        <button
-                          type="button"
+                        <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                           aria-label={`把「${item.title}」放入当前画布`}
                           onClick={() => {
                             const id = item.insertId;
                             if (id != null) props.onInsert(id);
                           }}
-                          className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                           style={{ minHeight: 0 }}
                         >
                           放入画布
-                        </button>
+                        </Button>
                       )}
                     </div>
                   );

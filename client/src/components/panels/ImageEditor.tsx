@@ -5,7 +5,7 @@ import { clamp, fontPresetOf } from "../../lib/core";
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
 import { type CanvasNode } from "../../lib/types";
 import { OverlayShapeSvg } from "../canvas/OverlaySvg";
-import { DialogHeader, DialogPanel, DialogShell, Spinner, Input, Slider } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, Spinner, Input, Slider } from "../ui";
 import { Crop, Eraser, Paintbrush, PenLine, Sparkles, Trash2, Type } from "lucide-react";
 import { useImageEditor } from "../../hooks/useImageEditor";
 import { ImageTextPanel } from "./ImageTextPanel";
@@ -146,12 +146,12 @@ export function ImageEditor(props: ImageEditorProps) {
                   <Eraser size={14} /> 橡皮
                 </button>
               )}
-              <button type="button" aria-label="撤销最后一笔" disabled={(tab === "paint" ? strokes : maskStrokes).length === 0}
+              <Button variant="ghost" size="sm"  aria-label="撤销最后一笔" disabled={(tab === "paint" ? strokes : maskStrokes).length === 0}
                 onClick={() => tab === "paint" ? setStrokes((prev) => prev.slice(0, -1)) : setMaskStrokes((prev) => prev.slice(0, -1))}
-                className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium disabled:opacity-40">撤销一笔</button>
-              <button type="button" aria-label="清空全部涂抹" disabled={(tab === "paint" ? strokes : maskStrokes).length === 0}
+                >撤销一笔</Button>
+              <Button variant="ghost" size="sm"  aria-label="清空全部涂抹" disabled={(tab === "paint" ? strokes : maskStrokes).length === 0}
                 onClick={() => tab === "paint" ? setStrokes([]) : setMaskStrokes([])}
-                className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium disabled:opacity-40">清空</button>
+                >清空</Button>
             </div>
             <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
               <span className="w-14 shrink-0">笔粗细</span>
@@ -444,46 +444,38 @@ export function ImageEditor(props: ImageEditorProps) {
         <div className="mt-4 flex flex-wrap gap-2">
           {tab === "annotate" ? (
             <>
-              <button
-                type="button"
+              <Button variant="primary" className="flex-1"
                 aria-label="应用标注"
                 disabled={busy || !img}
                 onClick={() => void saveAnnotations(false)}
-                className="flex-1 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
               >
                 {busy ? "保存中…" : "应用"}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button variant="ghost" className="flex-1"
                 aria-label="保存标注并生成批注卡"
                 disabled={busy || !img || annotations.length === 0}
                 onClick={() => void saveAnnotations(true)}
-                className="flex-1 rounded-full bg-[var(--surface-2)] px-3 py-2.5 text-sm font-medium disabled:opacity-50"
               >
                 生成批注卡
-              </button>
+              </Button>
             </>
           ) : (
             <>
-              <button
-                type="button"
+              <Button variant="primary" className="flex-1"
                 aria-label={tab === "text" ? "保存文字和图形图层到本卡" : `应用${tabLabel}到本卡`}
                 disabled={!img || busy || props.locked}
                 title={props.locked ? "已锁定，先解锁或存为新卡" : undefined}
                 onClick={() => void applyImage("self")}
-                className="flex-1 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
               >
                 {busy ? "保存中…" : props.locked ? "已锁定" : tab === "text" ? "保存图层" : "应用"}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button variant="ghost" className="flex-1"
                 aria-label="把编辑结果存为新卡"
                 disabled={!img || busy}
                 onClick={() => void applyImage("new")}
-                className="flex-1 rounded-full bg-[var(--surface-2)] px-3 py-2.5 text-sm font-medium disabled:opacity-50"
               >
                 存为新卡
-              </button>
+              </Button>
             </>
           )}
         </div>

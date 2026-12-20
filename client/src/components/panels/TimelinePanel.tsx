@@ -6,7 +6,7 @@ import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl, waveformPeaks 
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
-import { ScrollRow } from "../ui";
+import { Button, ScrollRow } from "../ui";
 import { parseKeyframes, resamplePeaks } from "../../lib/timeline-keyframes";
 import type { FilmSegment } from "../../lib/video-batch";
 import { TimelineShotControls } from "./TimelineShotControls";
@@ -84,57 +84,47 @@ export function TimelinePanel(props: {
         </h2>
         {props.shots.length > 0 && (
           <>
-            <button
-              type="button"
+            <Button variant="ghost" size="sm" className="shrink-0 gap-1"
               aria-label="导出字幕 SRT"
               onClick={props.onExportSrt}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium"
             >
               字幕 SRT
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button variant="ghost" size="sm" className="shrink-0 gap-1"
               aria-label="导出带样式字幕 ASS"
               onClick={props.onExportAss}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium"
             >
               字幕 ASS
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button variant="ghost" size="sm" className="shrink-0 gap-1"
               aria-label="导出剪辑清单"
               onClick={props.onExportEditList}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium"
             >
               剪辑清单
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button variant="ghost" size="sm" className="shrink-0 gap-1"
               aria-label="分镜批量导出 ZIP：分镜表、提示词包、说明和分镜图打包"
               onClick={props.onExportStoryboardBatch}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium"
             >
               分镜批量导出
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button variant="primary" size="sm" className="shrink-0 gap-1"
               aria-label="预览播放时间线"
               onClick={props.onPreview}
-              className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-2.5 py-1.5 sm:px-3 text-xs font-semibold text-[var(--on-accent)]"
             >
               <Play size={13} /> 预览
-            </button>
+            </Button>
           </>
         )}
         {!props.readOnly && (
-          <button type="button" aria-label="图文成片：文案拆成镜头" onClick={() => setShowFilm(true)} className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium">
+          <Button variant="ghost" size="sm" className="shrink-0 gap-1"  aria-label="图文成片：文案拆成镜头" onClick={() => setShowFilm(true)} >
             <Clapperboard size={13} /> 图文成片
-          </button>
+          </Button>
         )}
         {!props.readOnly && (
-          <button type="button" aria-label="在时间线末尾新建镜头" onClick={props.onAddShot} className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1.5 sm:px-3 text-xs font-medium">
+          <Button variant="ghost" size="sm" className="shrink-0 gap-1"  aria-label="在时间线末尾新建镜头" onClick={props.onAddShot} >
             <Plus size={13} /> 镜头
-          </button>
+          </Button>
         )}
         <button type="button" aria-label="关闭时间线" onClick={props.onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]">
           <X size={15} />
@@ -157,12 +147,12 @@ export function TimelinePanel(props: {
               配乐建议：{music.mood} · {music.style} · {music.bpm} BPM · {music.instruments}（{music.reason}）
             </span>
             {!props.readOnly && emptySound.length > 0 && (
-              <button type="button"
+              <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)]"
                 aria-label={`把配乐建议写入 ${emptySound.length} 个还没填音效配乐的镜头`}
                 onClick={() => props.onApplyMusic(emptySound, music.soundLine)}
-                className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent)]">
+                >
                 写入空缺镜（{emptySound.length}）
-              </button>
+              </Button>
             )}
           </div>
         );

@@ -27,7 +27,7 @@ referencePayloadFor,
 } from "../../lib/image-tools";
 import { isLocked } from "../../lib/node-utils";
 import { type CanvasNode } from "../../lib/types";
-import { DialogHeader, DialogPanel, DialogShell, Segmented, Spinner, Textarea } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, Segmented, Spinner, Textarea } from "../ui";
 import { Copy, Grid2x2, Layers, Rotate3d, ScanSearch, Wand2 } from "lucide-react";
 import { useState } from "react";
 
@@ -296,16 +296,14 @@ export function ImageRefineDialog(props: {
               AI 看图反推出可复现同款画面的提示词：英文提示词、中文说明、负面词和风格标签，可改再存。
             </p>
             {!result ? (
-              <button
-                type="button"
+              <Button variant="primary" className="mt-3 w-full"
                 aria-label="开始提示词反推"
                 disabled={busy != null}
                 onClick={() => void runReverse()}
-                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
               >
                 {busy === "reverse" ? <Spinner size={15} /> : <Wand2 size={15} />}
                 {busy === "reverse" ? "正在看图反推…" : "反推这张图的提示词"}
-              </button>
+              </Button>
             ) : (
               <div className="mt-3 space-y-3">
                 <label className="block text-xs font-medium text-[var(--dim)]">
@@ -348,18 +346,18 @@ export function ImageRefineDialog(props: {
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" aria-label="复制英文提示词" onClick={() => void copyText(result.promptEn, "英文提示词")} className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-2 text-[13px] font-medium">
+                  <Button variant="ghost" size="sm" className="gap-1"  aria-label="复制英文提示词" onClick={() => void copyText(result.promptEn, "英文提示词")} >
                     <Copy size={14} /> 复制英文
-                  </button>
-                  <button type="button" aria-label="存为提示词卡" disabled={busy != null} onClick={() => void savePromptCard()} className="rounded-full bg-[var(--accent)] px-3 py-2 text-[13px] font-semibold text-[var(--on-accent)] disabled:opacity-50">
+                  </Button>
+                  <Button variant="primary" size="sm"  aria-label="存为提示词卡" disabled={busy != null} onClick={() => void savePromptCard()} >
                     存为提示词卡
-                  </button>
-                  <button type="button" aria-label="写回本卡提示词" disabled={busy != null || locked} title={locked ? "已锁定，先解锁" : undefined} onClick={() => void writeBackPrompt()} className="rounded-full bg-[var(--surface-2)] px-3 py-2 text-[13px] font-medium disabled:opacity-50">
+                  </Button>
+                  <Button variant="ghost" size="sm"  aria-label="写回本卡提示词" disabled={busy != null || locked} title={locked ? "已锁定，先解锁" : undefined} onClick={() => void writeBackPrompt()} >
                     写回本卡{locked ? "（已锁定）" : ""}
-                  </button>
-                  <button type="button" aria-label="重新反推" disabled={busy != null} onClick={() => void runReverse()} className="rounded-full bg-[var(--surface-2)] px-3 py-2 text-[13px] font-medium disabled:opacity-50">
+                  </Button>
+                  <Button variant="ghost" size="sm"  aria-label="重新反推" disabled={busy != null} onClick={() => void runReverse()} >
                     重新反推
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -410,16 +408,14 @@ export function ImageRefineDialog(props: {
             <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
               表情集、分镜拼图、设定页切成一张张卡，按原位排在原图右侧并连回原图；边距裁剪可去掉格线和留白。
             </p>
-            <button
-              type="button"
+            <Button variant="primary" className="mt-3 w-full"
               aria-label={`按${grid.label}切分并落卡`}
               disabled={busy != null}
               onClick={() => void runGrid()}
-              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
             >
               {busy?.startsWith("grid") ? <Spinner size={15} /> : <Grid2x2 size={15} />}
               {busy?.startsWith("grid") ? `切分落卡中 ${busy.slice(5)}…` : `切成 ${grid.cols * grid.rows} 张卡`}
-            </button>
+            </Button>
           </div>
         )}
 
@@ -454,16 +450,14 @@ export function ImageRefineDialog(props: {
             <p className="text-xs leading-relaxed text-[var(--dim)]">
               用精细抠图引擎把图拆成两层：透明背景的「主体层」和主体处以底色补齐的「背景层」，两张卡叠回可还原原图，方便单独换背景或挪主体。纯色/浅色背景效果最好。
             </p>
-            <button
-              type="button"
+            <Button variant="primary" className="mt-3 w-full"
               aria-label="拆成主体层和背景层并落卡"
               disabled={busy != null}
               onClick={() => void runLayers()}
-              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
             >
               {busy === "layers" ? <Spinner size={15} /> : <Layers size={15} />}
               {busy === "layers" ? "正在拆图层…" : "拆成主体层 + 背景层"}
-            </button>
+            </Button>
           </div>
         )}
       </DialogPanel>

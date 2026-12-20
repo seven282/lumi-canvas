@@ -126,21 +126,20 @@ export function HistoryPanel(props: {
         }}
       >
         <Input variant="pill" aria-label="新版本名称" value={name} {...FIELDS.createSnapshot.name} onChange={(e) => setName(e.target.value)} placeholder="版本名，如：定稿前备份" className="min-w-0 flex-1 pl-3.5" />
-        <button
+        <Button variant="primary" className="shrink-0"
           type="submit"
           disabled={props.saving}
-          className="shrink-0 rounded-full bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-[var(--on-accent)] disabled:opacity-50"
         >
           {props.saving ? "保存中…" : "保存版本"}
-        </button>
+        </Button>
       </form>
       {compareIds.length === 2 && (
         <div className="px-4 pt-2.5">
-          <button type="button" aria-label="对比所选两个版本" disabled={previewBusy != null}
+          <Button variant="primary" className="w-full"  aria-label="对比所选两个版本" disabled={previewBusy != null}
             onClick={() => void comparePair()}
-            className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50">
+            >
             <GitCompare size={15} /> {previewBusy === -1 ? "对比中…" : "对比所选两个版本"}
-          </button>
+          </Button>
         </div>
       )}
       {previewError && <p className="px-4 pt-2 text-[13px] text-[var(--danger)]">{previewError}</p>}
@@ -174,19 +173,19 @@ export function HistoryPanel(props: {
               {diffLines(diffBoardStates(preview.nodes, props.currentNodes), {
                 added: "恢复后消失（当前新增）", removed: "恢复后回来",
               })}
-              <button type="button" aria-label={`恢复到预览的版本 ${preview.snapshot.name || preview.snapshot.id}`}
+              <Button variant="primary" className="mt-2.5 w-full"  aria-label={`恢复到预览的版本 ${preview.snapshot.name || preview.snapshot.id}`}
                 disabled={props.restoring}
                 onClick={() => props.onRestore(preview.snapshot.id)}
-                className="mt-2.5 w-full rounded-full bg-[var(--accent)] px-3 py-2 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50">
+                >
                 {props.restoring ? "恢复中…" : "恢复到这个版本（先自动备份当前）"}
-              </button>
+              </Button>
             </>
           ) : null}
-          <button type="button" aria-label="关闭版本对比结果"
+          <Button variant="surface" size="sm" className="mt-1.5 w-full text-[var(--dim)]"  aria-label="关闭版本对比结果"
             onClick={() => { setPreview(null); setPairDiff(null); }}
-            className="mt-1.5 w-full rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--dim)]">
+            >
             关闭对比
-          </button>
+          </Button>
         </div>
       )}
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-2 py-2">
@@ -240,16 +239,14 @@ export function HistoryPanel(props: {
               · {snap.nodeCount} 张卡 · {snap.edgeCount} 条连线
             </p>
             <div className="mt-2 flex gap-1.5">
-              <button
-                type="button"
+              <Button variant="surface" size="sm" className="gap-1"
                 aria-label={`预览对比版本 ${snap.name || snap.id}`}
                 disabled={previewBusy != null}
                 onClick={() => void loadPreview(snap.id)}
-                className="flex items-center gap-1 rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium disabled:opacity-50"
               >
                 {previewBusy === snap.id ? <Spinner size={12} /> : <Eye size={12} />}
                 预览对比
-              </button>
+              </Button>
               <button
                 type="button"
                 aria-label={`${compareIds.includes(snap.id) ? "取消选入" : "选入"}版本对比 ${snap.name || snap.id}`}
@@ -264,40 +261,34 @@ export function HistoryPanel(props: {
             </div>
             <div className="mt-1.5 flex gap-2">
               {confirmRestoreId === snap.id ? (
-                <button
-                  type="button"
+                <Button variant="primary" size="sm" className="flex-1"
                   aria-label={`确认恢复到版本 ${snap.name || snap.id}`}
                   disabled={props.restoring}
                   onClick={() => {
                     props.onRestore(snap.id);
                     setConfirmRestoreId(null);
                   }}
-                  className="flex-1 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)] disabled:opacity-50"
                 >
                   {props.restoring ? "恢复中…" : "确认恢复（先自动备份）"}
-                </button>
+                </Button>
               ) : (
-                <button
-                  type="button"
+                <Button variant="surface" size="sm" className="flex-1"
                   aria-label={`恢复到版本 ${snap.name || snap.id}`}
                   onClick={() => setConfirmRestoreId(snap.id)}
-                  className="flex-1 rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium"
                 >
                   恢复到这个版本
-                </button>
+                </Button>
               )}
               {confirmDeleteId === snap.id ? (
-                <button
-                  type="button"
+                <Button variant="danger" size="sm"
                   aria-label={`确认删除版本 ${snap.name || snap.id}`}
                   onClick={() => {
                     props.onDelete(snap.id);
                     setConfirmDeleteId(null);
                   }}
-                  className="rounded-full bg-[var(--danger)] px-3 py-1.5 text-xs font-medium text-white"
                 >
                   确认删
-                </button>
+                </Button>
               ) : (
                 <button
                   type="button"
@@ -398,14 +389,12 @@ export function ImagePreview(props: {
           </button>
         )}
         {props.onExportPng && (
-          <button
-            type="button"
+          <Button variant="primary" className="gap-1 hover:opacity-90"
             aria-label="导出这张图片为 PNG"
             onClick={() => props.onExportPng?.(node)}
-            className="flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-2 text-sm font-semibold text-white hover:opacity-90"
           >
             <ScissorsLineDashed size={15} /> 导出 PNG
-          </button>
+          </Button>
         )}
         <button
           type="button"

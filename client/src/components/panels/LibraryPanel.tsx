@@ -6,7 +6,7 @@ import { type ApiResponse, api } from "../../api";
 import { matchesAllTerms } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { SafeImage } from "../canvas/SafeImage";
-import { EmptyState, Input, Spinner } from "../ui";
+import { Button, EmptyState, Input, Spinner } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
 import { useQuery } from "@tanstack/react-query";
 import { Library, Search, SlidersHorizontal, Star } from "lucide-react";
@@ -121,14 +121,12 @@ export function LibraryPanel(props: {
         ) : library.isError ? (
           <div className="py-8 text-center">
             <p className="text-sm text-[var(--dim)]">资产库没打开，可能是网络问题。</p>
-            <button
-              type="button"
+            <Button variant="primary" className="mt-3"
               aria-label="重新加载资产库"
               onClick={() => void library.refetch()}
-              className="mt-3 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)]"
             >
               重新加载
-            </button>
+            </Button>
           </div>
         ) : visible.length === 0 ? (
           items.length === 0 ? (
@@ -190,28 +188,24 @@ export function LibraryPanel(props: {
                     {item.category} · {item.boardName}
                     {item.boardId === props.activeBoardId ? "（本项目）" : ""}
                   </p>
-                  <button
-                    type="button"
+                  <Button variant="primary" size="sm" className="mt-1.5 w-full"
                     aria-label={`把「${item.title || "未命名"}」放入当前画布`}
                     disabled={props.readOnly}
                     onClick={() => props.onInsert(item.id)}
-                    className="mt-1.5 w-full rounded-full bg-[var(--accent)] px-1 py-1 text-[11px] font-medium text-[var(--on-accent)] disabled:opacity-50"
                   >
                     放入画布
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
           </div>
           {visible.length > visibleLimit && (
-            <button
-              type="button"
+            <Button variant="ghost" size="sm" className="mt-3 w-full text-[var(--dim)] hover:text-[var(--text)]"
               aria-label="显示更多资产"
               onClick={() => setVisibleLimit((v) => v + 60)}
-              className="mt-3 w-full rounded-full bg-[var(--surface-2)] px-3 py-2 text-xs font-medium text-[var(--dim)] hover:text-[var(--text)]"
             >
               显示更多（已显示 {visibleLimit} / 共 {visible.length} 件）
-            </button>
+            </Button>
           )}
           </>
         )}

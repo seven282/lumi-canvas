@@ -8,7 +8,7 @@ import { LayerSwatches } from "./LayersPanel";
 import { Bold, Trash2 } from "lucide-react";
 import type { useImageEditor } from "../../hooks/useImageEditor";
 
-import { ColorInput, Slider, Textarea } from "../ui";
+import { Button, ColorInput, Slider, Textarea } from "../ui";
 export function ImageTextPanel(props: {
   ed: ReturnType<typeof useImageEditor>;
   showNotice: (t: string) => void;
@@ -21,9 +21,8 @@ export function ImageTextPanel(props: {
           <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
             <span className="field-label">添加图形层</span>
             {SHAPE_TYPES.slice(0, 4).map((t) => (
-              <button
+              <Button variant="ghost" size="sm" className="h-8"
                 key={t.key}
-                type="button"
                 aria-label={`添加${t.label}图形层`}
                 onClick={() => {
                   if (shapeLayers.length + textLayers.length >= MAX_OVERLAY_LAYERS) {
@@ -38,10 +37,9 @@ export function ImageTextPanel(props: {
                   setSelectedShapeId(layer.id);
                   setSelectedLayerId(null);
                 }}
-                className="flex h-8 items-center rounded-full bg-[var(--surface-2)] px-2.5 text-xs font-medium"
               >
                 {t.label}
-              </button>
+              </Button>
             ))}
           </div>
           {selectedShapeId && shapeLayers.some((l) => l.id === selectedShapeId) && (
@@ -100,17 +98,15 @@ export function ImageTextPanel(props: {
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                 {IMAGE_TEXT_PRESETS.map((preset) => (
-                  <button
+                  <Button variant="ghost" size="sm"
                     key={preset.key}
-                    type="button"
                     aria-label={`套用${preset.label}预设`}
                     onClick={() =>
                       patchLayer(selectedLayer.id, { ...preset.style })
                     }
-                    className="rounded-full bg-[var(--surface-2)] px-3.5 py-1.5 text-[13px] font-medium"
                   >
                     {preset.label}
-                  </button>
+                  </Button>
                 ))}
                 <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-[var(--border)]" />
                 <button

@@ -7,7 +7,7 @@ import { loadImageElement } from "../../lib/image-tools";
 import { buildImageLottie } from "../../lib/lottie";
 import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
-import { Segmented, Spinner, Slider } from "../ui";
+import { Button, Segmented, Spinner, Slider } from "../ui";
 import { CirclePlay, Download, Pause, Play, RotateCcw, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -364,13 +364,11 @@ export function ImageAnimSection(props: {
             ["video", "MP4 短片"],
           ] as [AnimExportFormat, string][]
         ).map(([format, label]) => (
-          <button
+          <Button variant="ghost" size="sm" className="gap-1"
             key={format}
-            type="button"
             aria-label={`导出${label}`}
             disabled={s.preset === "none" || exporting != null}
             onClick={() => void runExport(format)}
-            className="flex items-center justify-center gap-1 rounded-full bg-[var(--surface-2)] px-2 py-2.5 text-[13px] font-semibold disabled:opacity-40"
           >
             {exporting === format ? (
               <>
@@ -381,14 +379,12 @@ export function ImageAnimSection(props: {
                 <Download size={14} /> {label}
               </>
             )}
-          </button>
+          </Button>
         ))}
-        <button
-          type="button"
+        <Button variant="ghost" size="sm" className="gap-1"
           aria-label="导出 Lottie JSON（预设转关键帧，图片内嵌）"
           disabled={s.preset === "none" || exporting != null}
           onClick={() => void runLottieExport()}
-          className="flex items-center justify-center gap-1 rounded-full bg-[var(--surface-2)] px-2 py-2.5 text-[13px] font-semibold disabled:opacity-40"
         >
           {exporting === "lottie" ? (
             <Spinner size={14} />
@@ -396,10 +392,9 @@ export function ImageAnimSection(props: {
             <CirclePlay size={14} />
           )}
           Lottie JSON
-        </button>
+        </Button>
       </div>
-      <button
-        type="button"
+      <Button variant="primary" className="mt-1.5 w-full"
         aria-label="一键动态表情包：套用弹跳预设并导出透明 GIF"
         disabled={exporting != null}
         onClick={() => {
@@ -408,11 +403,10 @@ export function ImageAnimSection(props: {
           setPlaying(!reducedMotion);
           void runExport("gif", STICKER_SETTINGS);
         }}
-        className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-40"
       >
         <Wand2 size={15} /> 一键动态表情包
         <span className="text-xs font-normal opacity-80">弹跳 · 透明 · 360 GIF</span>
-      </button>
+      </Button>
       <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
         {s.loop === "once"
           ? "单次模式：GIF / WebP / MP4 / Lottie 都只播一遍。"

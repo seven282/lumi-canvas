@@ -13,7 +13,7 @@ STYLE_TRANSFER_PRESETS,
 activeStyleTransfer,
 applyStyleTransfer,
 } from "../../lib/style-transfer";
-import { AdvancedFold, Chip, Input } from "../ui";
+import { Button, AdvancedFold, Chip, Input } from "../ui";
 
 export function TemplateVarsField(props: {
   vars: TemplateVar[];
@@ -24,11 +24,11 @@ export function TemplateVarsField(props: {
 }) {
   if (props.vars.length === 0) {
     return (
-      <button type="button" aria-label="插入提示词模板变量示例"
+      <Button variant="ghost" size="sm" className="mt-1.5 text-[var(--dim)]"  aria-label="插入提示词模板变量示例"
         onClick={props.onInsertExample}
-        className="mt-1.5 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-medium text-[var(--dim)]">
+        >
         插入模板变量 {"{{表情}}"} {"{{背景}}"}
-      </button>
+      </Button>
     );
   }
   return (

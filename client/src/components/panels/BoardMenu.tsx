@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api";
 import { type Board } from "../../lib/types";
-import { MenuDivider, MenuGroup, MenuItem, Spinner, Input } from "../ui";
+import { Button, MenuDivider, MenuGroup, MenuItem, Spinner, Input } from "../ui";
 import { useMutation } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Bot, Check, ChevronDown, LayoutGrid, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -343,10 +343,9 @@ export function BoardMenu(props: {
           }}
         >
           <Input variant="compact" autoFocus aria-label="新画布名称" {...FIELDS.createBoard.name} value={newName} placeholder="名称，不填为未命名项目" onChange={(e) => setNewName(e.target.value)} />
-          <button
+          <Button variant="primary" className="mt-2 w-full"
             type="submit"
             disabled={create.isPending}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-[var(--on-accent)] disabled:opacity-50"
           >
             {create.isPending ? (
               <Spinner size={15} />
@@ -354,7 +353,7 @@ export function BoardMenu(props: {
               <Plus size={15} />
             )}
             空白画布
-          </button>
+          </Button>
           <button
             type="button"
             aria-label="一句话 AI 建项目"

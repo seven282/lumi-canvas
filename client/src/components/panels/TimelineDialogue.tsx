@@ -11,6 +11,7 @@ import { dialogueStats } from "../../lib/dialogue-stats";
 import { buildShotListHtml } from "../../lib/shot-list-print";
 import { cardStatusOf } from "../../lib/card-status";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
+import { Button } from "../ui";
 
 async function thumbDataUrl(url: string | null): Promise<string | null> {
   if (!url) return null;
@@ -86,16 +87,14 @@ export function TimelineDialogue(props: {
       <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-[var(--dim)]">
         <MessageSquareText size={13} className="shrink-0 text-[var(--accent)]" />
         <span className="min-w-0 flex-1">台词统计：{stats.summary}</span>
-        <button
-          type="button"
+        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-[var(--accent)]"
           aria-label="导出镜头清单打印版 HTML"
           disabled={printing}
           onClick={() => void printList()}
-          className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] disabled:opacity-50"
         >
           <Printer size={12} />
           {printing ? "生成中…" : "镜头清单打印版"}
-        </button>
+        </Button>
       </p>
       {stats.totalChars > 0 && (
         <div className="flex flex-wrap gap-x-2 gap-y-0.5 pt-1 text-[11px] tabular-nums text-[var(--dim)]">

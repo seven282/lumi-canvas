@@ -3,7 +3,7 @@
 // State and mutations stay in the generate panel; this renders.
 import { Image as ImageIcon } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
-import { ScrollRow } from "../ui";
+import { Button, ScrollRow } from "../ui";
 
 export interface GenerationItem {
   id: number;
@@ -101,19 +101,19 @@ export function GenerationHistory(props: {
                           {g.instruction || "生成图"} · {new Date(g.createdAt).toLocaleDateString("zh-CN")}
                         </figcaption>
                         <div className="mt-1 flex gap-1">
-                          <button type="button" aria-label={`把对比图 ${g.instruction || g.id} 放回画布`}
+                          <Button variant="surface" size="sm" className="flex-1"  aria-label={`把对比图 ${g.instruction || g.id} 放回画布`}
                             disabled={props.placePending}
                             onClick={() => props.onPlace(g.id)}
-                            className="flex-1 rounded-full bg-[var(--surface)] px-2 py-1.5 text-xs font-medium disabled:opacity-50">
+                            >
                             放回画布
-                          </button>
+                          </Button>
                           {(props.node.kind === "character" || props.node.kind === "image") && (
-                            <button type="button" aria-label={`把对比图 ${g.instruction || g.id} 设为本卡图`}
+                            <Button variant="primary" size="sm" className="flex-1"  aria-label={`把对比图 ${g.instruction || g.id} 设为本卡图`}
                               disabled={props.applyPending}
                               onClick={() => props.onApply(g.id)}
-                              className="flex-1 rounded-full bg-[var(--accent)] px-2 py-1.5 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-50">
+                              >
                               选这张
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </figure>
@@ -160,27 +160,22 @@ export function GenerationHistory(props: {
                   </figure>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button
-                    type="button"
+                  <Button variant="primary" size="sm" className="flex-1"
                     aria-label="复用这条生成记录的参数：要求方向种子填回生成面板"
                     onClick={() => props.onReuse(selectedGen)}
-                    className="flex-1 rounded-full bg-[var(--accent)] px-2 py-2 text-xs font-semibold text-[var(--on-accent)]"
                   >
                     复用参数
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button variant="ghost" size="sm" className="flex-1"
                     aria-label="把这张生成图放回画布"
                     disabled={props.placePending}
                     onClick={() => props.onPlace(selectedGen.id)}
-                    className="flex-1 rounded-full bg-[var(--surface-2)] px-2 py-2 text-xs font-medium disabled:opacity-50"
                   >
                     放回画布
-                  </button>
+                  </Button>
                   {props.node.kind === "shot" && selectedGen.resultNodeId != null && (
                     <>
-                      <button
-                        type="button"
+                      <Button variant="ghost" size="sm" className="flex-1"
                         aria-label="把这张生成图设为首帧"
                         onClick={() =>
                           void props.onSetFrame(
@@ -188,12 +183,10 @@ export function GenerationHistory(props: {
                             selectedGen.resultNodeId as number,
                           )
                         }
-                        className="flex-1 rounded-full bg-[var(--surface-2)] px-2 py-2 text-xs font-medium"
                       >
                         设为首帧
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button variant="ghost" size="sm" className="flex-1"
                         aria-label="把这张生成图设为尾帧"
                         onClick={() =>
                           void props.onSetFrame(
@@ -201,32 +194,27 @@ export function GenerationHistory(props: {
                             selectedGen.resultNodeId as number,
                           )
                         }
-                        className="flex-1 rounded-full bg-[var(--surface-2)] px-2 py-2 text-xs font-medium"
                       >
                         设为尾帧
-                      </button>
+                      </Button>
                     </>
                   )}
                   {(props.node.kind === "character" || props.node.kind === "image") && (
-                    <button
-                      type="button"
+                    <Button variant="ghost" size="sm" className="flex-1"
                       aria-label="把这张生成图设为本卡参考图"
                       disabled={props.applyPending}
                       onClick={() => props.onApply(selectedGen.id)}
-                      className="flex-1 rounded-full bg-[var(--surface-2)] px-2 py-2 text-xs font-medium disabled:opacity-50"
                     >
                       设为本卡图
-                    </button>
+                    </Button>
                   )}
-                  <button
-                    type="button"
+                  <Button variant="ghost" size="sm" className="text-[var(--danger)]"
                     aria-label="删除这条生成记录"
                     disabled={props.deletePending}
                     onClick={() => props.onDelete(selectedGen.id)}
-                    className="rounded-full bg-[var(--surface-2)] px-3 py-2 text-xs font-medium text-[var(--danger)] disabled:opacity-50"
                   >
                     删除记录
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}

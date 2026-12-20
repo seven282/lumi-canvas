@@ -81,15 +81,13 @@ function PerfProfile(props: {
       <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">
         点开始后拖动画布、缩放 3 秒，按真实帧时间算 FPS 与卡顿帧。
       </p>
-      <button
-        type="button"
+      <Button variant="surface" size="sm" className="mt-2 w-full"
         aria-label={profiling ? "性能剖析采样中" : "开始性能剖析"}
         disabled={profiling}
         onClick={start}
-        className="mt-2 w-full rounded-full bg-[var(--surface)] px-3 py-2 text-[13px] font-medium disabled:opacity-60"
       >
         {profiling ? "采样中…拖动画布试试" : result ? "再测一次" : "开始 3 秒剖析"}
-      </button>
+      </Button>
       {result && (
         <>
           <div className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
@@ -100,14 +98,12 @@ function PerfProfile(props: {
           </div>
           <p className="mt-2 text-[13px] leading-relaxed text-[var(--dim)]">{result.advice}</p>
           {result.level !== "ok" && !props.smoothMode && (
-            <button
-              type="button"
+            <Button variant="primary" size="sm" className="mt-2 w-full"
               aria-label="剖析后开启流畅模式"
               onClick={() => props.onToggleSmoothMode(true)}
-              className="mt-2 w-full rounded-full bg-[var(--accent)] px-3 py-2 text-[13px] font-semibold text-[var(--on-accent)]"
             >
               开启流畅模式
-            </button>
+            </Button>
           )}
         </>
       )}
@@ -142,14 +138,12 @@ function GenerationCost() {
       {statsQuery.isError && (
         <div className="py-3 text-center">
           <p className="text-sm text-[var(--dim)]">生成统计没读出来。</p>
-          <button
-            type="button"
+          <Button variant="surface" size="sm" className="mt-2"
             aria-label="重新读取生成成本统计"
             onClick={() => void statsQuery.refetch()}
-            className="mt-2 rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium"
           >
             重新读取
-          </button>
+          </Button>
         </div>
       )}
       {data && data.total === 0 && (
@@ -285,11 +279,11 @@ export function OpsTab(props: {
                       </p>
                     </div>
                     {assessment.level !== "ok" && (
-                      <button type="button" aria-label="检测重复图片并合并减负"
+                      <Button variant="surface" size="sm" className="mt-2.5 w-full"  aria-label="检测重复图片并合并减负"
                         onClick={props.onDetectDuplicates}
-                        className="mt-2.5 w-full rounded-full bg-[var(--surface)] px-3 py-2 text-[13px] font-medium">
+                        >
                         检测重复图片并合并（少加载大图）
-                      </button>
+                      </Button>
                     )}
                   </div>
                 );
@@ -307,14 +301,12 @@ export function OpsTab(props: {
                         : `正常 · ${healthQuery.data?.boards ?? 0} 个项目 / ${healthQuery.data?.nodes ?? 0} 张卡`}
                   </p>
                   {healthQuery.isError && (
-                    <button
-                      type="button"
+                    <Button variant="surface" size="sm" className="mt-2"
                       aria-label="重新检查服务状态"
                       onClick={() => void healthQuery.refetch()}
-                      className="mt-2 rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-medium"
                     >
                       重新检查
-                    </button>
+                    </Button>
                   )}
                 </div>
                 <div className="rounded-2xl bg-[var(--surface-2)] p-3">
@@ -323,14 +315,12 @@ export function OpsTab(props: {
                     {props.offlineQueueCount} 项
                   </p>
                   {props.offlineQueueCount > 0 && (
-                    <button
-                      type="button"
+                    <Button variant="primary" size="sm" className="mt-2"
                       aria-label="立即同步离线编辑"
                       onClick={props.onSyncNow}
-                      className="mt-2 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)]"
                     >
                       立即同步
-                    </button>
+                    </Button>
                   )}
                 </div>
                 <div className="rounded-2xl bg-[var(--surface-2)] p-3">

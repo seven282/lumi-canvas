@@ -10,7 +10,7 @@ filmSummary,
 splitScriptToShots,
 type FilmSegment,
 } from "../../lib/video-batch";
-import { Chip, DialogHeader, DialogPanel, DialogShell, Textarea } from "../ui";
+import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Textarea } from "../ui";
 
 export function TextToFilmDialog(props: {
   nodes: CanvasNode[];
@@ -91,23 +91,19 @@ export function TextToFilmDialog(props: {
           </ol>
         )}
         <div className="flex justify-end gap-2 pt-4">
-          <button
-            type="button"
+          <Button variant="ghost"
             aria-label="取消图文成片"
             onClick={props.onClose}
-            className="rounded-full bg-[var(--surface-2)] px-4 py-2 text-sm font-medium"
           >
             取消
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button variant="primary"
             aria-label={`生成 ${segments.length} 个镜头卡到画布`}
             disabled={segments.length === 0}
             onClick={() => props.onCreate(segments)}
-            className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-40"
           >
             生成镜头（{segments.length}）
-          </button>
+          </Button>
         </div>
       </DialogPanel>
     </DialogShell>

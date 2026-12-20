@@ -10,6 +10,7 @@ import { tagsOf } from "../../lib/node-utils";
 import { projectHealth, smartCoverCandidates } from "../../lib/project-health";
 import { cardStatusCounts, type CardStatusKey } from "../../lib/card-status";
 import { readBoardCover, writeBoardCover } from "../../lib/prefs";
+import { Button } from "../ui";
 
 export type StatusFilter = CardStatusKey | "none" | null;
 
@@ -100,26 +101,22 @@ export function AssetHealth(props: {
               {coverReason?.reasons.join(" · ") ?? "你选定的封面"}
             </p>
           </div>
-          <button
-            type="button"
+          <Button variant="surface" size="sm" className="shrink-0 text-[var(--accent)]"
             aria-label={`定位到封面卡「${coverNode.title || "未命名"}」`}
             onClick={() => props.onFocus(coverNode)}
-            className="shrink-0 rounded-full bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--accent)]"
           >
             定位
-          </button>
+          </Button>
           {coverId !== coverNode.id && (
-            <button
-              type="button"
+            <Button variant="primary" size="sm" className="shrink-0"
               aria-label="把推荐图设为项目封面"
               onClick={() => {
                 writeBoardCover(props.boardId, coverNode.id);
                 setCoverId(coverNode.id);
               }}
-              className="shrink-0 rounded-full bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-[var(--on-accent)]"
             >
               设为封面
-            </button>
+            </Button>
           )}
         </div>
       )}

@@ -5,7 +5,7 @@
 import { formatMeta } from "../../lib/image-format";
 import { type CanvasNode } from "../../lib/types";
 import { FormatPicker, WatermarkFold, chipBtn } from "./PngExportExtras";
-import { AdvancedFold, Checkbox, DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
+import { Button, AdvancedFold, Checkbox, DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
 import { CutoutSlider } from "./CutoutSlider";
 import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
 import { usePngExport } from "../../hooks/usePngExport";
@@ -247,14 +247,12 @@ export function PngExportDialog(props: PngExportDialogProps) {
                   />
                 </div>
                 {tolerance != null && (
-                  <button
-                    type="button"
+                  <Button variant="ghost" size="sm" className="shrink-0"
                     aria-label="去除强度恢复自动"
                     onClick={() => setTolerance(null)}
-                    className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium"
                   >
                     自动
-                  </button>
+                  </Button>
                 )}
               </div>
               <CutoutSlider
@@ -329,14 +327,12 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 <Paintbrush size={13} /> 补回主体
               </button>
               {hasPaint && (
-                <button
-                  type="button"
+                <Button variant="ghost" size="sm" className="text-[var(--danger)]"
                   aria-label="清除全部涂抹修补"
                   onClick={clearPaint}
-                  className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--danger)]"
                 >
                   清除涂抹
-                </button>
+                </Button>
               )}
             </div>
             {brushTool !== "none" && (
@@ -404,12 +400,10 @@ export function PngExportDialog(props: PngExportDialogProps) {
         />
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
+          <Button variant="primary" className="flex-1"
             aria-label={`下载这张 ${formatMeta(format).label}`}
             disabled={!img || busy != null || (mode === "transparent" && !result)}
             onClick={() => void download()}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
           >
             {busy === "download" ? (
               <Spinner size={15} />
@@ -421,17 +415,15 @@ export function PngExportDialog(props: PngExportDialogProps) {
               : mode === "transparent" && format !== "jpeg"
                 ? `下载透明 ${formatMeta(format).label}`
                 : `下载原图 ${formatMeta(format).label}`}
-          </button>
+          </Button>
           {mode === "transparent" && props.canSave && (
-            <button
-              type="button"
+            <Button variant="ghost" className="flex-1"
               aria-label="把透明版存为新卡"
               disabled={!img || busy != null || !result}
               onClick={() => void saveAsCard()}
-              className="flex-1 rounded-full bg-[var(--surface-2)] px-3 py-2.5 text-sm font-medium disabled:opacity-50"
             >
               {busy === "save" ? "保存中…" : "存为新卡"}
-            </button>
+            </Button>
           )}
         </div>
       </DialogPanel>

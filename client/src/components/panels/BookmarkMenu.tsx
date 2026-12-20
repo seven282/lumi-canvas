@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, Check, SquarePen, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
-import { EmptyState, SkeletonRows, Input } from "../ui";
+import { Button, EmptyState, SkeletonRows, Input } from "../ui";
 
 /** Saved viewport bookmarks hanging off the zoom cluster. */
 export function BookmarkMenu(props: {
@@ -93,14 +93,13 @@ export function BookmarkMenu(props: {
         }}
       >
         <Input variant="pill" aria-label="书签视角名称" value={name} {...FIELDS.createBookmark.name} onChange={(e) => setName(e.target.value)} placeholder={`视角 ${bookmarks.length + 1}（可改名）`} className="min-w-0 flex-1 pl-3" />
-        <button
+        <Button variant="primary" className="shrink-0"
           type="submit"
           aria-label="保存当前视角"
           disabled={create.isPending}
-          className="shrink-0 rounded-full bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-[var(--on-accent)] disabled:opacity-50"
         >
           保存当前
-        </button>
+        </Button>
       </form>
       <div className="scroll-fade-y mt-2 max-h-56 overflow-y-auto">
         {bookmarksQuery.isPending ? (
@@ -108,14 +107,12 @@ export function BookmarkMenu(props: {
         ) : bookmarksQuery.isError ? (
           <div className="px-2.5 py-3">
             <p className="text-sm text-[var(--dim)]">书签没读出来。</p>
-            <button
-              type="button"
+            <Button variant="ghost" size="sm" className="mt-2"
               aria-label="重新读取书签视角"
               onClick={() => void bookmarksQuery.refetch()}
-              className="mt-2 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium"
             >
               重新读取
-            </button>
+            </Button>
           </div>
         ) : bookmarks.length === 0 ? (
           <EmptyState

@@ -9,7 +9,7 @@ import { assetUsageCounts, similarNodes, smartGroupsOf, smartTagCounts, smartTag
 import { assetListMarkdown, collectionCounts, collectionOf } from "../../lib/collections";
 import { exportStamp, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasEdge, type CanvasNode, type Kind } from "../../lib/types";
-import { Chip, EmptyState, Input } from "../ui";
+import { Button, Chip, EmptyState, Input } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
 import { AssetRow } from "./AssetRow";
 import { CleanupSuggestions, TagCloud } from "./AssetInsights";
@@ -361,8 +361,7 @@ export function AssetList(props: {
             <FolderHeart size={11} /> {name} {count}
           </button>
         ))}
-        <button
-          type="button"
+        <Button variant="ghost" size="sm" className="gap-1 text-[var(--accent)]"
           aria-label={`批量导出当前列表 ${filtered.length} 张卡为 Markdown`}
           disabled={filtered.length === 0}
           onClick={() => {
@@ -377,10 +376,9 @@ export function AssetList(props: {
               "text/markdown;charset=utf-8",
             ).then((result) => setExportMsg(saveNoticeText(result, `共 ${filtered.length} 张卡`)));
           }}
-          className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] disabled:opacity-40"
         >
           <Download size={11} /> 批量导出当前列表 {filtered.length} 张
-        </button>
+        </Button>
         {exportMsg && (
           <span role="status" className="w-full text-xs text-[var(--dim)]">{exportMsg}</span>
         )}
@@ -454,13 +452,13 @@ export function AssetList(props: {
           ) : (
             <div className="flex flex-wrap gap-1.5 pt-1.5">
               {similar.map(({ node, reasons }) => (
-                <button key={node.id} type="button"
+                <Button variant="surface" size="sm" className="max-w-full truncate" key={node.id}
                   aria-label={`定位到相似卡「${node.title || "未命名"}」${reasons.length ? `（${reasons.join("，")}）` : ""}`}
                   title={reasons.join("，")}
                   onClick={() => props.onFocus(node)}
-                  className="max-w-full truncate rounded-full bg-[var(--surface)] px-2.5 py-1 text-xs font-medium">
+                  >
                   {node.title || "未命名"}
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -557,14 +555,12 @@ export function AssetList(props: {
         )}
       </div>
       {!albumView && filtered.length > visibleLimit && (
-        <button
-          type="button"
+        <Button variant="ghost" size="sm" className="mx-3 mb-3 text-[var(--dim)] hover:text-[var(--text)]"
           aria-label="显示更多卡片"
           onClick={() => setVisibleLimit((v) => v + 150)}
-          className="mx-3 mb-3 rounded-full bg-[var(--surface-2)] px-3 py-2 text-xs font-medium text-[var(--dim)] hover:text-[var(--text)]"
         >
           显示更多（已显示 {visibleLimit} / 共 {filtered.length} 张）
-        </button>
+        </Button>
       )}
     </aside>
   );

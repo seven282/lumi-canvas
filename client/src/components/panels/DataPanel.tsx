@@ -206,34 +206,28 @@ export function DataPanel(props: {
                       })}
                     </p>
                     <div className="mt-2 flex gap-2">
-                      <button
-                        type="button"
+                      <Button variant="primary" size="sm" className="flex-1 gap-1"
                         aria-label={`恢复${item.title || "这一项"}`}
                         disabled={restore.isPending}
                         onClick={() => restore.mutate(item.id)}
-                        className="flex flex-1 items-center justify-center gap-1 rounded-full bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-[var(--on-accent)] disabled:opacity-50"
                       >
                         <RotateCcw size={14} /> 恢复
-                      </button>
+                      </Button>
                       {confirmPurgeId === item.id ? (
-                        <button
-                          type="button"
+                        <Button variant="danger" size="sm" className="flex-1"
                           aria-label={`确认彻底删除${item.title || "这一项"}`}
                           disabled={purge.isPending}
                           onClick={() => purge.mutate(item.id)}
-                          className="flex-1 rounded-full bg-[var(--danger)] px-3 py-2 text-[13px] font-medium text-white disabled:opacity-50"
                         >
                           确认彻底删除？
-                        </button>
+                        </Button>
                       ) : (
-                        <button
-                          type="button"
+                        <Button variant="surface" size="sm" className="flex-1 text-[var(--danger)]"
                           aria-label={`彻底删除${item.title || "这一项"}`}
                           onClick={() => setConfirmPurgeId(item.id)}
-                          className="flex-1 rounded-full bg-[var(--surface)] px-3 py-2 text-[13px] font-medium text-[var(--danger)]"
                         >
                           彻底删除
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </li>
@@ -246,24 +240,20 @@ export function DataPanel(props: {
               )}
               {trashItems.length > 0 &&
                 (confirmEmpty ? (
-                  <button
-                    type="button"
+                  <Button variant="danger" className="mt-3 w-full"
                     aria-label="确认清空回收站"
                     disabled={empty.isPending}
                     onClick={() => empty.mutate()}
-                    className="mt-3 w-full rounded-full bg-[var(--danger)] px-3 py-2.5 text-sm font-medium text-white disabled:opacity-50"
                   >
                     确认清空回收站（{trashTotal} 项全部彻底删除）？
-                  </button>
+                  </Button>
                 ) : (
-                  <button
-                    type="button"
+                  <Button variant="ghost" className="mt-3 w-full text-[var(--danger)]"
                     aria-label="清空回收站"
                     onClick={() => setConfirmEmpty(true)}
-                    className="mt-3 w-full rounded-full bg-[var(--surface-2)] px-3 py-2.5 text-sm font-medium text-[var(--danger)]"
                   >
                     清空回收站
-                  </button>
+                  </Button>
                 ))}
             </>
           )}
@@ -452,12 +442,10 @@ export function DataPanel(props: {
                   ))}
                 </div>
               </div>
-              <button
-                type="button"
+              <Button variant="primary" className="mt-3 w-full"
                 aria-label="立即备份资产包 ZIP"
                 disabled={props.backupBusy}
                 onClick={props.onBackupNow}
-                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
               >
                 {props.backupBusy ? (
                   <Spinner size={15} />
@@ -465,7 +453,7 @@ export function DataPanel(props: {
                   <Archive size={15} />
                 )}
                 立即备份（下载资产包 ZIP）
-              </button>
+              </Button>
             </>
           )}
         </div>

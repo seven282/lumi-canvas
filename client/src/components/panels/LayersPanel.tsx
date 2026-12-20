@@ -12,6 +12,7 @@ import { ChevronDown, Eye, EyeOff, GripVertical, Layers, Lock, LockOpen, Plus, X
 import { useEffect, useState } from "react";
 import { LAYER_TYPE_LABEL, layerTypeIcon } from "./LayerSwatches";
 import { LayerEditor } from "./LayerEditor";
+import { Button } from "../ui";
 
 /** Layers panel, two scopes like the big tools:
  *  - one card selected: 图层 = that card's internal stack
@@ -132,24 +133,20 @@ export function LayersPanel(props: LayersPanelProps) {
       {showCard && card ? (
         <>
           <div className="flex gap-1.5 px-3 pt-2.5">
-            <button
-              type="button"
+            <Button variant="primary" size="sm" className="flex-1 gap-1"
               aria-label="给这张卡添加文字层"
               disabled={props.readOnly || overlayCount >= MAX_OVERLAY_LAYERS}
               onClick={() => props.onAddOverlay(card, "text")}
-              className="flex flex-1 items-center justify-center gap-1 rounded-full bg-[var(--accent)] px-3 py-2 text-[13px] font-semibold text-[var(--on-accent)] disabled:opacity-40"
             >
               <Plus size={14} /> 文字层
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button variant="ghost" size="sm" className="flex-1 gap-1"
               aria-label="给这张卡添加图形层"
               disabled={props.readOnly || overlayCount >= MAX_OVERLAY_LAYERS}
               onClick={() => props.onAddOverlay(card, "shape")}
-              className="flex flex-1 items-center justify-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-2 text-[13px] font-semibold disabled:opacity-40"
             >
               <Plus size={14} /> 图形层
-            </button>
+            </Button>
           </div>
           <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
             {layers.map((layer, i) => {

@@ -14,7 +14,7 @@ import { AiRenameBlock, ExtendSection } from "./BatchEditExtras";
 import { nodeToFull } from "../../lib/app-shared";
 import { api } from "../../api";
 import type { BatchDialogMode, CanvasNode } from "../../lib/types";
-import { Chip, DialogHeader, DialogPanel, DialogShell, Input } from "../ui";
+import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Input } from "../ui";
 
 export function BatchEditDialog(props: {
   mode: BatchDialogMode;
@@ -262,12 +262,12 @@ export function BatchEditDialog(props: {
             <p className="text-xs leading-relaxed text-[var(--dim)]">现有标签：{[...new Set(props.nodes.flatMap((n) => tagsOf(n)))].join("、") || "无"}。添加会去重，每张最多 12 个标签。</p>
           </div>
         )}
-        <button type="button" aria-label={`应用${titleOf}`}
+        <Button variant="primary" className="mt-4 w-full"  aria-label={`应用${titleOf}`}
           disabled={extendBusy || (props.mode === "extend" ? extendKeys.length === 0 : props.mode === "smart-name" ? (aiPlan ? aiPlan.length === 0 : !smartPlan.some((p) => p.changed)) : props.mode === "rename" ? renameMode === "prefix" && !prefix.trim() && !find : props.mode === "tags" ? !addTags.trim() && !removeTags.trim() : props.mode === "resize" && resizeMode !== "same" ? !(resizeValue > 0) : false)}
           onClick={apply}
-          className="mt-4 w-full rounded-full bg-[var(--accent)] px-3 py-2.5 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50">
+          >
           {props.mode === "extend" ? (extendBusy ? "延展中…" : `延展出 ${props.nodes.length * extendKeys.length} 张副本`) : props.mode === "smart-name" && aiPlan ? `应用 AI 名字到 ${aiPlan.length} 张卡` : `应用到 ${props.nodes.length} 张卡`}
-        </button>
+        </Button>
       </DialogPanel>
     </DialogShell>
   );

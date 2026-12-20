@@ -4,6 +4,7 @@
 // cleanup rows filter the list to the cards worth a look —
 // the user decides what to fix, nothing auto-deletes.
 import { Sparkles, X } from "lucide-react";
+import { Button } from "../ui";
 import {
 tagCloudFontSize,
 type CleanupSuggestion,
@@ -62,14 +63,12 @@ export function CleanupSuggestions(props: {
         <Sparkles size={12} className="shrink-0 text-[var(--accent)]" />
         智能清理建议（点一条只看这类卡，不会自动删）
         {props.activeKey && (
-          <button
-            type="button"
+          <Button variant="ghost" size="sm" className="gap-0.5 text-[var(--accent)]"
             aria-label="清除清理筛选"
             onClick={() => props.onPick(null)}
-            className="flex items-center gap-0.5 rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]"
           >
             <X size={11} /> 清除
-          </button>
+          </Button>
         )}
       </p>
       <div className="flex flex-wrap gap-1.5">
