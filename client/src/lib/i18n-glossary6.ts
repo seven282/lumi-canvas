@@ -171,4 +171,12 @@ Key 只存在服务端，不会回传到页面；对话时由服务端带 Key=Th
 配自己的模型，失败回落内置=Your own model, built-in fallback
 自有模型没连上，已回落内置发到主对话=Your model was unreachable; sent to the main chat via the built-in path instead|已回复=replied
 服务端=server|只存在=only stored|不会回传到页面=never sent back to the page
+自己的模型，失败回落内置=Your own model, built-in fallback
+使用中=In use|使用=Use|已切换到这个模型=Switched to this model|编辑模型=Edit model
+显示 Key=Show key|隐藏 Key=Hide key|再想想=Keep it|取消删除模型=Cancel deleting model|确认删除模型=Confirm deleting model
+确定删除这个模型？Key 一并删掉，不能恢复。=Delete this model? The key goes with it and cannot be recovered.
+模型已保存，已切换到这个模型=Model saved and switched to it|模型已保存=Model saved
+接口地址必须用 https，Key 不能明文传输。=The base URL must use https so the key is never sent in plain text.
+接口地址格式不对，应是 https://… 的完整地址。=That base URL is malformed — it should be a full https://… address.
+已保存（=Saved (|），留空不改=), leave blank to keep
 `;
