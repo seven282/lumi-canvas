@@ -36,8 +36,9 @@
 
 ## 版本与发布
 - 语义化版本：功能 `0.x.0`，修复 `0.0.x`。
-- 每次发布同步四处：`VERSION`、`package.json`、
-  `client/src/lib/core.ts` 的 `APP_VERSION`、`CHANGELOG.md`，
+- 每次发布同步：`VERSION`、`package.json`、
+  `client/src/lib/core.ts` 的 `APP_VERSION`、`CHANGELOG.md`、
+  `README.md` 与 `README.en.md`（中英文徽章/功能同步），
   `bun scripts/check-version.mjs` 会校验一致。
 - 打 tag `vX.Y.Z`（须与 `VERSION` 一致）后 Release
   工作流自动生成发布说明（取 CHANGELOG 本版小节）。

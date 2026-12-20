@@ -1,22 +1,38 @@
 # 无限画布工作台（lumi-canvas）
 
+**简体中文** · [English](README.en.md)
+
 为视频生成组织角色资产、并做 App/Web UI 设计的无限画布工作台：
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.6.37-blue)
+[![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
+![版本](https://img.shields.io/badge/version-1.6.38-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
 > 双许可开源项目：AGPL-3.0 + 商用授权（见下「许可证」）。
-> 当前版本见 `VERSION`（与本页徽章、
-> `package.json`、画布内 `APP_VERSION`、`CHANGELOG.md` 由
+> 当前版本见 `VERSION`（与本页及
+> [`README.en.md`](README.en.md) 徽章、`package.json`、
+> 画布内 `APP_VERSION`、`CHANGELOG.md` 由
 > `scripts/check-version.mjs` 强制一致）；变更记录见
 > [`CHANGELOG.md`](CHANGELOG.md)。
+
+## 目录
+
+- [功能总览](#功能总览)
+- [快速开始](#快速开始)
+- [架构](#架构)
+- [工程化](#工程化)
+- [文档索引](#文档索引)
+- [贡献](#贡献)
+- [安全](#安全)
+- [许可证](#许可证)
 
 ## 功能总览
 
 ### 画布
+
 - 多项目无限画布：平移/缩放、框选多选、分组、对齐吸附、
   书签视角、小地图、全局搜索、命令面板
 - 15 种卡片：文字、人物、图片、提示词、镜头、备注、主体、
@@ -26,6 +42,8 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   截止日期、卡片依赖）
 - 安全网：撤销/重做、版本快照（自动/手动/恢复前备份）、
   回收站、活动日志；选中只显示描边与顶栏，不自动弹窗
+- 数据一致性：项目乐观锁（旧设备整板恢复被原子拒绝）、
+  外键与枚举 CHECK 约束、容量与字节预算守卫、截断明示
 - 中英文双语：顶栏「…」菜单一键切换中文/English，全站
   即时一致（菜单/弹窗/面板/帮助/toast），记住选择、首次
   跟随系统，用户卡片内容不译，日期数字按语言格式化
@@ -33,6 +51,7 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   给流畅模式建议；与画布性能、生成成本统计同一入口
 
 ### AI 生成
+
 - 文生图生成与生成队列、生成历史、失败重试、批量生成
 - 提示词工程：结构化编辑（主体/场景/动作/风格/光线/镜头）、
   版本对比、A/B 测试、翻译、评分、模板与收藏
@@ -56,12 +75,14 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   参考图同时用
 
 ### UI 设计
+
 - UI 画板编辑：iOS/HIG 与 anti-slop 设计模式、走查检查与
   自动修复建议、安全区/状态矩阵/变体矩阵
 - 设计令牌管理与导出、组件使用统计、原型流程跳转检查
 - 代码导出：只导出选中卡片，图标内联 SVG，产物可直接改
 
 ### 视频
+
 - 镜头时间线：排序、时长分布、镜头依赖、转场、配音稿与
   字幕时间轴、成片检查清单
 - 多关键帧镜头：首尾帧/三关键帧/五关键帧预设，每帧可写
@@ -74,6 +95,7 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
 - 镜头清单核对、音频响度检查、视频资产包导出
 
 ### 资产
+
 - 资产列与跨项目素材库、卡片模板、智能相册、智能命名、
   智能搜索建议、重复资产清理、资产健康检查
 - 图片工具：透明 PNG 精细抠图（去贴纸描边）、批量水印、
@@ -88,7 +110,7 @@ server actions + SQLite + blob 存储），不在本地起服务。
 本地可跑全部生产门禁与纯逻辑测试（零依赖脚本，只需 Bun）：
 
 ```bash
-bun scripts/check.mjs   # 全部生产门禁（版本/README 同步/lint/format/依赖/API 文档/包体积/测试/覆盖率）
+bun scripts/check.mjs   # 全部生产门禁（版本/README 双语同步/lint/format/依赖/API 文档/包体积/测试/覆盖率）
 bun test tests          # 只跑测试（项数以输出为准，不写死）
 git config core.hooksPath .githooks   # 启用 pre-commit 门禁（每 clone 一次）
 ```
@@ -106,23 +128,27 @@ client/src/
   lib/                 纯逻辑、设计令牌、类型（可单测，无 DOM 依赖为主）
   styles/              CSS 分层：tokens/base/motion/components/chrome
 server/src/
-  actions.ts           入口：合并 actions/ 十一个域文件（boards/nodes/
+  actions.ts           入口：合并 actions/ 十二个域文件（boards/nodes/
                        nodes-clone/media/generation/library/ai/ai-ui/
-                       bookmarks/subject-assets/ops，共 69 个 action）
+                       bookmarks/subject-assets/subject-aux/ops，
+                       共 69 个 action），viewer 角色写守卫在此包裹
   schema.ts            Drizzle 数据模型（见下）
-  shared.ts / core.ts  校验、限流、日志脱敏与服务端纯逻辑
+  shared*.ts / core.ts 校验、限流、日志脱敏与服务端纯逻辑
 tests/                 单元 + 安全 + 组件护栏 + 行为测试（bun:test）
 scripts/               零依赖生产门禁（check.mjs 串联全部）
 drizzle/               数据库迁移（只向前，不改已应用迁移）
 ```
 
-**数据模型**（SQLite，`server/src/schema.ts`）：`boards` 项目、
-`nodes` 卡片（kind + 位置尺寸 + JSON 字段 + 图片 blob key）、
-`edges` 连线、`snapshots` 版本快照、`generations` 生成历史、
-`card_templates` 模板、`view_bookmarks` 书签视角、
-`trash_items` 回收站、`activity_log` 活动日志、
-`ops_log` 可观测/限流。图片与音频字节存 blob 存储，
-数据库只存 key；用户数据（`app.db`、资产图片）不进仓库。
+**数据模型**（SQLite，`server/src/schema.ts`）：`boards` 项目
+（含乐观锁 `rev`）、`nodes` 卡片（kind + 位置尺寸 + JSON 字段 +
+图片 blob key）、`edges` 连线、`snapshots` 版本快照、
+`generations` 生成历史、`card_templates` 模板、
+`view_bookmarks` 书签视角、`trash_items` 回收站、
+`activity_log` 活动日志、`ops_log` 可观测/限流。卡片与连线
+随项目级联删除，连线两端由复合外键保证同项目；快照/生成/
+书签在项目进回收站时保留、恢复时重挂。图片与音频字节存
+blob 存储，数据库只存 key；用户数据（`app.db`、资产图片）
+不进仓库。
 
 **分层规则**：基础组件只写一份、设计令牌一处管理、图标只用
 Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
@@ -131,13 +157,11 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 ## 工程化
 
 - **门禁**：`bun scripts/check.mjs` 一条命令跑完版本一致性
-  （含本 README 徽章同步）、lint（禁 any/console/密钥、
-  图片 alt+懒加载、交互状态样式、文件行数棘轮）、format、
-  依赖卫生、API 文档新鲜度、迁移备份表期限、包体积预算
-  （JS ≤1.616MB，预算只降不升）、全部测试与覆盖率三档
-  报表（核心 lib 行/函数 ≥80/81 全枚举加权硬门槛；
-  components+hooks 与 server/actions 只报不拦一轮后
-  设棘轮）。任一红，整体红。
+  （含中英文 README 徽章与 action 数同步）、lint（禁
+  any/console/密钥、图片 alt+懒加载、交互状态样式、文件
+  行数棘轮）、typecheck、设计令牌覆盖、format、依赖卫生、
+  工作流护栏、迁移备份表期限、API 文档新鲜度、包体积
+  预算、全部测试与覆盖率门禁。任一红，整体红。
 - **文件上限**：全仓源文件 ≤600 行，目录护栏同步收紧
   到 600，棘轮只降不升。
 - **类型安全**：TypeScript strict + noUncheckedIndexedAccess
@@ -145,12 +169,13 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
   客户端经 `client/src/api.ts` 类型化调用。
 - **安全**：上传魔数校验、坐标/blob key 边界校验、导出转义
   与 CSV 公式注入中和、外链打开策略（只允许 http/https/
-  邮箱/电话，不安全 scheme 拦截）、生成接口限流、日志脱敏。
-  见 [`SECURITY.md`](SECURITY.md)。
+  邮箱/电话，不安全 scheme 拦截）、生成接口限流、日志脱敏、
+  viewer 角色服务端写守卫。见 [`SECURITY.md`](SECURITY.md)。
 - **版本规则**：语义化版本，修订号满 100 进次版本
   （如 1.6.99 → 1.7.0）；每轮优化同步 `VERSION`、
-  `package.json`、`APP_VERSION`、`CHANGELOG.md` 与本 README
-  的版本徽章和功能总览，门禁校验一致后打 `vX.Y.Z` tag。
+  `package.json`、`APP_VERSION`、`CHANGELOG.md` 与中英文
+  README 的版本徽章和功能总览，门禁校验一致后打
+  `vX.Y.Z` tag。
 - **工作流**：CI（推送/PR 跑全门禁，只读权限）、
   Release（打 tag 校验版本后自动发版，说明取自
   CHANGELOG）、Dependabot（每周一依赖更新 PR）三套
@@ -159,7 +184,8 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
   生效，步骤见 [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md)。
   CI 装不了 SDK（`file:` 依赖）时，测试自动用
   `tests/sdk-shim.ts` 替身跑同一套用例（v1.3.8），
-  本地仍跑真实 SDK；工作流文件改动后需按 docs/WORKFLOWS.md 重新粘贴一次。
+  本地仍跑真实 SDK；工作流文件改动后需按
+  docs/WORKFLOWS.md 重新粘贴一次。
 
 ## 文档索引
 
@@ -168,6 +194,9 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | 生产工程化总览（规范/类型/覆盖率/预算/安全/可观测） |
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | 组件工程化规范（目录、组件库、令牌、护栏、拆分记录） |
 | [`docs/API.md`](docs/API.md) | API 文档（自动生成，69 个 action，勿手改） |
+| [`docs/I18N.md`](docs/I18N.md) | 中英文双语实现与词表维护 |
+| [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md) | 数据库迁移模型（外键/CHECK/乐观锁） |
+| [`docs/E2E.md`](docs/E2E.md) | 端到端路径与行为测试说明 |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | 运维手册（日常检查、故障、发布与回滚） |
 | [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md) | GitHub 工作流（CI/Release/Dependabot 与粘贴生效步骤） |
 | [`CHANGELOG.md`](CHANGELOG.md) | 变更记录（每版功能、拆分与门禁实测） |
@@ -176,6 +205,19 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 | [`TEST-REPORT.md`](TEST-REPORT.md) | 质量审计与测试报告 |
 
 Issue/PR 模板在 `.github/` 下。
+
+## 贡献
+
+欢迎 Issue 与 PR。提交前请读
+[`CONTRIBUTING.md`](CONTRIBUTING.md)：分支命名、测试要求、
+生产门禁与版本发布约定都在里面；其中「贡献者授权」是
+双许可成立的前提，提交贡献即表示同意贡献可按
+AGPL-3.0 与商用条款再授权，不能授予者请先开 Issue 讨论。
+
+## 安全
+
+漏洞报告方式与已有防护见 [`SECURITY.md`](SECURITY.md)。
+请不要在公开 Issue 里贴漏洞细节、密钥或用户数据。
 
 ## 许可证
 
@@ -192,6 +234,3 @@ Copyright (C) 2026 Junyu Ning (GitHub: seven282)
   想闭源分发、嵌入专有产品，或以 SaaS 形式提供服务而不
   公开对应源码，须先向版权持有人取得单独书面商用授权；
   专利与商标条款以签署协议为准，两种许可均不授予商标权。
-
-贡献代码即表示同意贡献可按上述双许可再授权，细则见
-[`CONTRIBUTING.md`](CONTRIBUTING.md) 的「贡献者授权」。

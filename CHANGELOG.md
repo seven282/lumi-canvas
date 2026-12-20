@@ -4,6 +4,28 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.38] - 2026-12-20
+
+### README 中英文双语同步（深读代码核实后重写）
+- 深读核实：69 个 action、12 个 action 域文件（旧 README
+  写十一个，漏 subject-aux）、15 种卡片、数据模型
+  （乐观锁 rev/复合外键/级联与回收站重挂）、viewer 服务端
+  写守卫、文档目录（旧索引漏 I18N/MIGRATIONS/E2E 三篇）。
+- `README.md` 按大厂开源结构重排：语言切换、CI/版本/运行时/
+  许可徽章、目录、功能总览、快速开始、架构、工程化、
+  文档索引、贡献、安全、许可证；功能清单与代码逐项对齐，
+  生成文案继续明说参考图转文字、不能锁脸。
+- 新增 `README.en.md` 英文全译镜像（同结构同事实，文档
+  索引注明多数文档为中文维护），顶部互链语言切换。
+- 防漂移：`scripts/check-version.mjs` 扩展到英文版——
+  双语版本徽章、双语 action 数、双语互链、禁写死测试数、
+  进位规则（满 100 / carries at 100）全部进门禁；新增
+  `tests/readme-bilingual-1638.test.ts` 守卫结构与关键事实。
+- 顺带同步：`SECURITY.md`「私有个人项目」改公开仓库口径、
+  `CONTRIBUTING.md` 发布同步清单加入双语 README；
+  `package.json` 恢复 version/license 并清掉脚手架带回的
+  recharts/zod（依赖卫生门禁口径）。
+
 ## [1.6.37] - 2026-12-20
 
 ### CI 修复（公开后仍红的根因链）
