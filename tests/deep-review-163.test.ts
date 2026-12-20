@@ -42,7 +42,7 @@ describe("1.6.4 状态", () => {
     expect(read("client/src/hooks/useHistory.ts")).toContain(
       "last.boardId !== activeBoardId",
     );
-    expect(read("client/src/hooks/useExports.ts")).toContain("backupStateRef");
+    expect(read("client/src/hooks/useAutoBackup.ts")).toContain("backupStateRef");
     const ui = read("client/src/hooks/useUiDesignEditor.ts");
     expect(ui).toContain("onSaveRef");
     expect(ui).toContain("sentJson");

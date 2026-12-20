@@ -145,20 +145,37 @@ export const boardActions = {
       nodes: z.array(nodeOut),
       edges: z.array(edgeOut),
       rev: z.number(),
+      // Completeness markers (review item 106): totals come from
+      // COUNT, the payload fetch is capped at the board limits,
+      // and truncated says explicitly when the two disagree so
+      // the client can warn instead of trusting a partial board.
+      totalNodes: z.number(),
+      totalEdges: z.number(),
+      truncated: z.boolean(),
     }),
     async handler(ctx, args) {
       const startedAt = Date.now();
       const db = ctx.db<typeof schema>();
+      const [nodeTotal] = await db
+        .select({ n: count() })
+        .from(schema.nodes)
+        .where(eq(schema.nodes.boardId, args.boardId));
+      const [edgeTotal] = await db
+        .select({ n: count() })
+        .from(schema.edges)
+        .where(eq(schema.edges.boardId, args.boardId));
       const nodeRows = await db
         .select()
         .from(schema.nodes)
         .where(eq(schema.nodes.boardId, args.boardId))
-        .orderBy(asc(schema.nodes.z), asc(schema.nodes.id));
+        .orderBy(asc(schema.nodes.z), asc(schema.nodes.id))
+        .limit(MAX_BOARD_NODES);
       const edgeRows = await db
         .select()
         .from(schema.edges)
         .where(eq(schema.edges.boardId, args.boardId))
-        .orderBy(asc(schema.edges.id));
+        .orderBy(asc(schema.edges.id))
+        .limit(MAX_BOARD_EDGES);
       const nodes = await nodesToOut(ctx, nodeRows);
       // Cost visibility for big boards without flooding ops_log on
       // every read: only large/slow getBoard calls are recorded.
@@ -175,8 +192,13 @@ export const boardActions = {
         .from(schema.boards)
         .where(eq(schema.boards.id, args.boardId))
         .limit(1);
+      const totalNodes = nodeTotal?.n ?? nodeRows.length;
+      const totalEdges = edgeTotal?.n ?? edgeRows.length;
       return {
         nodes,
+        totalNodes,
+        totalEdges,
+        truncated: totalNodes > nodeRows.length || totalEdges > edgeRows.length,
         rev: boardRow?.rev ?? 0,
         edges: edgeRows.map((e) => ({
           id: e.id,
@@ -381,10 +403,16 @@ export const boardActions = {
     async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const [snap] = await db.select().from(schema.snapshots).where(eq(schema.snapshots.id, args.id)).limit(1);
-      await db.delete(schema.snapshots).where(eq(schema.snapshots.id, args.id));
-      if (snap) await logActivity(ctx, snap.boardId, "删除版本", `「${snap.name || "未命名版本"}」`);
+      // returning() proves the row actually went (review item
+      // 104): a concurrent delete reports deleted:false and
+      // writes no activity log, never a false success.
+      const gone = await db.delete(schema.snapshots)
+        .where(eq(schema.snapshots.id, args.id))
+        .returning({ id: schema.snapshots.id });
+      const deleted = gone.length > 0;
+      if (deleted && snap) await logActivity(ctx, snap.boardId, "删除版本", `「${snap.name || "未命名版本"}」`);
       ctx.invalidateQueries();
-      return { ok: true, deleted: !!snap };
+      return { ok: true, deleted };
     },
   }),
   importBoard: defineAction({

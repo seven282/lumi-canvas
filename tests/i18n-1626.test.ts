@@ -68,8 +68,9 @@ describe("双语切换 v1.6.26", () => {
 
   test("全局一致接线：单一入口、单一状态、用户内容不译", () => {
     const menu = read("client/src/components/chrome/TopBarLanguageMenu.tsx");
-    expect(menu).toContain("setLocale(option)");
-    expect(menu).toContain('role="menuitemradio"');
+    // v1.6.35: one toggle row instead of two radio rows.
+    expect(menu).toContain("setLocale(next)");
+    expect(menu).toContain('role="menuitem"');
     expect(menu).toContain("data-i18n-ignore");
     const more = read("client/src/components/chrome/TopBarMoreMenu.tsx");
     expect(more).toContain("<TopBarLanguageMenu />");

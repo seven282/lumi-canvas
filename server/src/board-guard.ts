@@ -5,6 +5,7 @@ import type { Ctx } from "@hatch/space-sdk";
 import { and, asc, count, eq, inArray, ne } from "drizzle-orm";
 import * as schema from "./schema";
 import { MAX_BOARD_EDGES, MAX_BOARD_NODES } from "./shared-blobs";
+import { nextUpdatedAt } from "./core";
 
 /** Refuse a write that would push a board past the whole-board
  *  payload caps (5000 cards / 10000 edges). Every card/edge
@@ -55,7 +56,7 @@ export async function casUpdateNode(
   node: { id: number; updatedAt: Date },
   set: Partial<typeof schema.nodes.$inferInsert>,
 ): Promise<Date> {
-  const now = new Date(Math.max(Date.now(), node.updatedAt.getTime() + 1));
+  const now = nextUpdatedAt(node.updatedAt);
   const updated = await ctx
     .db<typeof schema>()
     .update(schema.nodes)

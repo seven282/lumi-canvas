@@ -171,7 +171,8 @@ const RATCHETS = [
   ["client/src/components/panels/DataPanel.tsx", 495],
   ["client/src/components/chrome/ContextMenu.tsx", 505],
   ["client/src/components/chrome/MultiSelectBar.tsx", 385], // v1.3.2 batch groups split
-  ["client/src/components/chrome/TopBar.tsx", 275], // v1.3.3 export/more menu split
+  ["client/src/components/chrome/TopBar.tsx", 230], // v1.6.35 actions/props split (was 275)
+  ["client/src/components/chrome/TopBarActions.tsx", 150], ["client/src/components/chrome/TopBarProps.ts", 235],
   ["client/src/components/chrome/CanvasBanners.tsx", 165], // v1.3.1 card reminder banner
   ["client/src/hooks/useGenerationQueue.ts", 220], // v1.3.2 useBatchGeneration split
   ["client/src/hooks/useSelectionActions.ts", 325],
@@ -218,7 +219,8 @@ const RATCHETS = [
   ["client/src/components/panels/CutoutSlider.tsx", 50],
   ["client/src/components/chrome/TopBarExportMenu.tsx", 420],
   ["client/src/components/chrome/TopBarMoreMenu.tsx", 360],
-  ["client/src/hooks/useExports.ts", 600],
+  ["client/src/hooks/useExports.ts", 590], // v1.6.35 auto-backup split (was 600)
+  ["client/src/hooks/useAutoBackup.ts", 110], ["client/src/lib/prefs-payloads.ts", 215],
   ["client/src/hooks/useExportDocs.ts", 340],
   ["client/src/hooks/useExportCode.ts", 200],
   ["client/src/hooks/useBoardActions.ts", 90],
@@ -615,13 +617,9 @@ for (const [type, component] of [
       fail(file, lines, "css-size", `${lines} 行超过棘轮上限 ${cap}，按域拆分而不是继续堆`);
     }
   }
-  // components.css (953 lines, cap 955) split assessment
-  // (review item 37): it is ui-primitive specs in one
-  // @layer components block, not cards/panels/chrome domains,
-  // and 12 test files read it by path; splitting by spec
-  // family (controls / menus / feedback) preserving import
-  // order is safe for the cascade but must land in a round
-  // without parallel style edits. Cap holds until then.
+  // components.css split assessment (item 37): ui-primitive
+  // specs in one @layer block, 12 tests read it by path;
+  // splitting must land without parallel style edits.
 
   // Item 37: gate scripts join the line-count ratchet too —
   // lint.mjs itself was the largest unmeasured file (862 lines

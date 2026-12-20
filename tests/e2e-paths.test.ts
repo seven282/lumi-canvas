@@ -32,7 +32,8 @@ describe("路径1 建卡→生成→导出", () => {
   test("入口唯一：生成面板与导出菜单各一处挂载", () => {
     const app = read("client/src/App.tsx");
     expect(app.match(/<AiPanels/g)?.length ?? 0).toBeLessThanOrEqual(1);
-    const top = read("client/src/components/chrome/TopBar.tsx");
+    const top = read("client/src/components/chrome/TopBar.tsx") +
+      read("client/src/components/chrome/TopBarActions.tsx");
     expect(top).toContain("导出");
   });
   test("生成面板折叠区标签互不重名（探针发现 6 个「高级设置」）", () => {

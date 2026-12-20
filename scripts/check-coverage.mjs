@@ -39,9 +39,9 @@ import { ensureSdkStub } from "./sdk-stub.mjs";
 
 const FLOOR = { lines: 80, funcs: 81 };
 const LOW_FILE_CAP = 19; // core files under 50% lines, only down
-// Report-only tiers (item 16): floors recorded from the first
-// measurement, warn-only until TIER_ENFORCE flips next round.
-const TIER_ENFORCE = false;
+// Enforced tiers (items 16/93): floors recorded from the
+// first measurement, enforced since v1.6.35.
+const TIER_ENFORCE = true; // v1.6.35 (item 93): tiers ratchet like core
 const TIER_FLOORS = {
   "components+hooks": { lines: 1, funcs: 2 },
   "server/actions": { lines: 75, funcs: 70 },

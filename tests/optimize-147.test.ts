@@ -104,10 +104,13 @@ describe("加载与空状态统一", () => {
 describe("菜单提示与微交互", () => {
   test("顶栏更多：撤销/重做/快捷键带快捷键提示", () => {
     const src = read("client/src/components/chrome/TopBarMoreMenu.tsx");
-    expect(src).toContain("Ctrl+Z");
+    const actions = read("client/src/components/chrome/TopBarActions.tsx");
+    // v1.6.35: 撤销 moved to the mobile top bar (hint in its
+    // title), 重做 stays in the menu, data rows merged.
+    expect(actions).toContain("Ctrl+Z");
     expect(src).toContain("Ctrl+Shift+Z");
     expect(src).toContain('aria-label="快捷键面板"');
-    expect(src).toContain("ScrollText");
+    expect(src).toContain("dataAndBackup");
   });
   test("微交互统一走时长令牌（v1.6.30 起 120ms），拖拽走合成层", () => {
     expect(read("client/src/styles/tokens.css")).toContain("--dur-micro: 120ms");

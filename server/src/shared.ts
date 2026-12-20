@@ -13,7 +13,7 @@ import { captureBoardPayload, rowToFull } from "./shared-board-state";
 export { kindSchema, fullNodeSchema, fullEdgeSchema, captureBoardPayload, replaceBoardStateInternal, rowToFull, type FullNode, type FullEdge, type BoardPayload } from "./shared-board-state";
 import { kindSchema } from "./shared-board-state";
 
-import { KIND_LABELS, boardNameOf, logActivity } from "./shared-ops";
+import { KIND_LABELS, boardNameOf, logActivity, recordOps } from "./shared-ops";
 import { deleteBlobIfUnreferenced, resolveBlobUrls } from "./shared-blobs";
 
 export {
@@ -395,35 +395,64 @@ export async function purgeTrashInternal(
   // Loose extraction: a payload strict parsing rejects must
   // still purge its pictures instead of leaking them (fix 3).
   const blobKeys = extractBlobKeysTolerant(item.payload);
-  await db.delete(schema.trashItems).where(eq(schema.trashItems.id, trashId));
+  // Atomic row cleanup (review item 103): the trash row and the
+  // detached snapshot/generation/bookmark rows land in ONE batch,
+  // so a failure keeps the trash entry (and its retry path)
+  // instead of orphaning detached rows behind a vanished entry.
+  // Snapshots / generations / bookmarks of a deleted board were
+  // kept so a restore could reattach them; a purge removes them
+  // for good. Detached rows (v1.6.32) carry the old board id in
+  // detached_board_id with board_id NULL.
+  let detachedBoardId: number | null = null;
   if (item.kind === "board" && item.boardId != null) {
-    // Snapshots / generations / bookmarks of a deleted board were kept
-    // so a restore could reattach them; a purge removes them for good.
     const [board] = await db
       .select({ id: schema.boards.id })
       .from(schema.boards)
       .where(eq(schema.boards.id, item.boardId))
       .limit(1);
-    if (!board) {
-      // Detached rows (v1.6.32) carry the old board id in
-      // detached_board_id with board_id NULL.
-      await db.batch([
-        db
-          .delete(schema.snapshots)
-          .where(eq(schema.snapshots.detachedBoardId, item.boardId)),
-        db
-          .delete(schema.generations)
-          .where(eq(schema.generations.detachedBoardId, item.boardId)),
-        db
-          .delete(schema.viewBookmarks)
-          .where(eq(schema.viewBookmarks.detachedBoardId, item.boardId)),
-      ]);
+    if (!board) detachedBoardId = item.boardId;
+  }
+  const statements = [
+    db
+      .delete(schema.trashItems)
+      .where(eq(schema.trashItems.id, trashId))
+      .returning({ id: schema.trashItems.id }),
+    ...(detachedBoardId != null
+      ? [
+          db
+            .delete(schema.snapshots)
+            .where(eq(schema.snapshots.detachedBoardId, detachedBoardId)),
+          db
+            .delete(schema.generations)
+            .where(eq(schema.generations.detachedBoardId, detachedBoardId)),
+          db
+            .delete(schema.viewBookmarks)
+            .where(eq(schema.viewBookmarks.detachedBoardId, detachedBoardId)),
+        ]
+      : []),
+  ];
+  const [first, ...rest] = statements;
+  const results = first ? await db.batch([first, ...rest]) : [];
+  // A concurrent purge won the race: the trash row was already
+  // gone, so report "nothing purged" instead of false success.
+  const deletedRows = Array.isArray(results) ? results[0] : null;
+  if (Array.isArray(deletedRows) && deletedRows.length === 0) return false;
+  // Blobs live outside the DB batch, so they go last; one failed
+  // key must not strand the rest — collect failures into the ops
+  // log as the pending-cleanup list. Snapshot payloads count as
+  // references too (v1.5.3): purging the trash used to delete
+  // pictures a version snapshot still needed.
+  const failedKeys: string[] = [];
+  for (const key of new Set(blobKeys)) {
+    try {
+      await deleteBlobIfUnreferenced(ctx, key);
+    } catch {
+      failedKeys.push(key);
     }
   }
-  // Snapshot payloads count as references too (v1.5.3): purging the
-  // trash used to delete pictures a version snapshot still needed.
-  for (const key of new Set(blobKeys)) {
-    await deleteBlobIfUnreferenced(ctx, key);
+  if (failedKeys.length > 0) {
+    await recordOps(ctx, "error", "", "purgeTrash", item.boardId,
+      `彻底删除后 ${failedKeys.length} 个图片待清理：${failedKeys.slice(0, 8).join("、")}`);
   }
   return true;
 }

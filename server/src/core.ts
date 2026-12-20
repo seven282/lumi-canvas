@@ -369,6 +369,14 @@ export function opsPruneStaleIds(
  *  on. A mismatch beyond clock/serialisation slack means another
  *  device saved in between — refuse instead of silently overwriting.
  *  Missing/invalid expected value = legacy caller, allow. */
+/** Strictly increasing updatedAt (review item 105): every node
+ *  write stamps max(now, before+1) so same-millisecond writes and
+ *  clock rollback can never make the optimistic-lock version
+ *  stand still or go backwards. One helper, every write path. */
+export function nextUpdatedAt(before: Date): Date {
+  return new Date(Math.max(Date.now(), before.getTime() + 1));
+}
+
 export function optimisticLockConflict(
   expectedUpdatedAt: string | undefined,
   currentUpdatedAtMs: number,

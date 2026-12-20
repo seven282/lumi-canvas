@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): ops actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { touchBoard, okResponse, type BoardPayload, logActivity, recordOps, trashOut, activityOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
@@ -223,7 +223,12 @@ export const opsActions = {
         .from(schema.trashItems)
         .where(eq(schema.trashItems.id, args.id))
         .limit(1);
-      await purgeTrashInternal(ctx, args.id);
+      // Honest result (review item 104): a missing entry is an
+      // error, not a logged false success.
+      const purged = await purgeTrashInternal(ctx, args.id);
+      if (!purged) {
+        throw new Error("回收站里没有这一项了，可能已在其他设备彻底删除。");
+      }
       await logActivity(
         ctx,
         null,
@@ -235,23 +240,44 @@ export const opsActions = {
     },
   }),
   emptyTrash: defineAction({
-    description: "清空回收站，全部彻底删除，无法再恢复。",
+    description: "清空回收站（单次最多 200 项，remaining>0 时再调用续跑），全部彻底删除，无法再恢复。",
     request: z.object({}),
-    response: z.object({ purged: z.number() }),
+    response: z.object({
+      purged: z.number(),
+      failed: z.number(),
+      remaining: z.number(),
+    }),
     async handler(ctx) {
-      const rows = await ctx
-        .db<typeof schema>()
-        .select({ id: schema.trashItems.id })
+      // Batched purge (review item 102): one call handles at most
+      // 200 entries and reports purged/failed/remaining, so a big
+      // bin cannot turn into one unbounded serial request and a
+      // mid-run failure no longer hides how much was deleted.
+      const db = ctx.db<typeof schema>();
+      const [totalRow] = await db
+        .select({ n: count() })
         .from(schema.trashItems);
+      const total = totalRow?.n ?? 0;
+      const rows = await db
+        .select({ id: schema.trashItems.id })
+        .from(schema.trashItems)
+        .orderBy(asc(schema.trashItems.id))
+        .limit(200);
       let purged = 0;
+      let failed = 0;
       for (const r of rows) {
-        if (await purgeTrashInternal(ctx, r.id)) purged += 1;
+        try {
+          if (await purgeTrashInternal(ctx, r.id)) purged += 1;
+        } catch {
+          failed += 1;
+        }
       }
+      const remaining = Math.max(0, total - purged);
       if (purged > 0) {
-        await logActivity(ctx, null, "清空回收站", `彻底删除 ${purged} 项`);
+        await logActivity(ctx, null, "清空回收站",
+          `彻底删除 ${purged} 项${failed > 0 ? `，${failed} 项失败` : ""}${remaining > purged + failed ? `，还剩 ${remaining} 项待续跑` : ""}`);
       }
       ctx.invalidateQueries();
-      return { purged };
+      return { purged, failed, remaining };
     },
   }),
   listActivity: defineAction({

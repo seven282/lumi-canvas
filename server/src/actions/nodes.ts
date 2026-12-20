@@ -1,10 +1,10 @@
 // Component engineering (v1.0.0): nodes actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, eq, inArray, ne, or } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, defaultEdgeLabel, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, expectedUpdatedAtSchema, lockedPromptChange } from "../core";
+import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, defaultEdgeLabel, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange } from "../core";
 import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, pruneRetention } from "../shared";
 import { idSchema, optionalIdSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
@@ -129,9 +129,7 @@ export const nodeActions = {
       }
       // Strictly increasing updatedAt: a save in the same
       // millisecond as the previous one still moves the version.
-      const now = new Date(
-        Math.max(Date.now(), beforeRow.updatedAt.getTime() + 1),
-      );
+      const now = nextUpdatedAt(beforeRow.updatedAt);
       // v1.6.12: compare-and-swap — the expected updatedAt rides
       // in the WHERE clause, so a
       // write landing between check and update cannot be
@@ -397,30 +395,26 @@ export const nodeActions = {
       }
       const batchNow = new Date(Math.max(Date.now(),
         ...guarded.map((u) => Date.parse(u.expectedUpdatedAt ?? "") + 1)));
-      // Batch guard (item 41): an INSERT..SELECT that only
-      // produces a row when some guarded card changed since the
-      // pre-check — colliding with its own PK and aborting the
-      // whole batch before any update lands. Without it the
-      // conflict row was CAS-blocked while the rest committed,
-      // yet the error claimed nothing was saved.
+      // Batch guard (items 41/101): an INSERT..SELECT that only
+      // produces a row when fewer guarded cards still match their
+      // expected updatedAt than were pre-checked — changed AND
+      // race-deleted cards both shrink the match count. The row
+      // collides with the board's own PK, aborting the whole
+      // batch before any update lands, so a conflict can never
+      // commit the rest of the batch and then report failure.
       const guard = guarded.length > 0
-        ? db.insert(schema.nodes).select(
-            // Insert-select needs every column, in table order.
+        ? db.insert(schema.boards).select(
             db.select({
-              id: schema.nodes.id, boardId: schema.nodes.boardId,
-              kind: schema.nodes.kind, title: schema.nodes.title,
-              x: schema.nodes.x, y: schema.nodes.y,
-              w: schema.nodes.w, h: schema.nodes.h, z: schema.nodes.z,
-              color: schema.nodes.color, data: schema.nodes.data,
-              imageBlobKey: schema.nodes.imageBlobKey,
-              thumbBlobKey: schema.nodes.thumbBlobKey,
-              createdAt: schema.nodes.createdAt,
-              updatedAt: schema.nodes.updatedAt,
-            }).from(schema.nodes).where(or(...guarded.map((u) =>
-              and(
-                eq(schema.nodes.id, u.id),
-                ne(schema.nodes.updatedAt, new Date(Date.parse(u.expectedUpdatedAt ?? ""))),
-              )))),
+                id: schema.boards.id, name: schema.boards.name,
+                rev: schema.boards.rev, createdAt: schema.boards.createdAt,
+                updatedAt: schema.boards.updatedAt,
+              })
+              .from(schema.boards)
+              .where(sql`(SELECT COUNT(*) FROM nodes WHERE ${sql.join(
+                guarded.map((u) => sql`(id = ${u.id} AND updated_at = ${Date.parse(u.expectedUpdatedAt ?? "")})`),
+                sql` OR `,
+              )}) < ${guarded.length}`)
+              .limit(1),
           )
         : null;
       const statements = updates.map((u) =>
@@ -465,7 +459,7 @@ export const nodeActions = {
               .from(schema.nodes).where(eq(schema.nodes.id, u.id)).limit(1);
             await recordOps(ctx, "conflict", "", "batchUpdateNodes", row?.boardId ?? null,
               `批量保存瞬间「${row?.title || "未命名"}」被其他设备修改，旧版本被拒绝`);
-            throw new Error("有卡片刚被其他设备删除，其余卡片已保存。请刷新画布看最新版再操作。");
+            throw new Error("有卡片刚被其他设备删除，批量保存已暂停（整批未保存）。请刷新画布看最新版再操作。");
           }
         }
       }
