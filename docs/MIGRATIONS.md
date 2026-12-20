@@ -38,27 +38,53 @@
    量级（如「仅删同板同卡对的重复边，保留最小 id」），与
    `0009` 的写法一致，但必须补第 1、2 条。
 
-## 下一次表重建迁移待办（已登记，未执行）
+## FK/CHECK 表重建（已执行：0011，v1.6.32）
 
-当前 schema 无外键、无 CHECK，枚举只靠 TS 层约束；服务端已用
-`assertBoardExists` 等写入校验兜底，但数据库层仍可落孤儿数据。
-下一次因故重建表时，一并完成（不要为此单独冒险重建全库）：
+原待办已于 2026-12-20 执行（迁移 `0011_fk_check_table_rebuild`，
+用户明确要求执行，不再等下一次重建）。数据模型先行调整，
+解决了此前登记的回收站冲突：
 
-- 给 `nodes/edges/snapshots/generations/view_bookmarks.board_id`
-  加 `REFERENCES boards(id)`，`edges.from_id/to_id` 加
-  `REFERENCES nodes(id)`，并确认运行时开启
-  `PRAGMA foreign_keys = ON`（SQLite 默认关，不开等于没加）。
-- 给 `kind` 等枚举列加 `CHECK` 约束，与 `schema.ts` 的 enum 对齐。
-- 删除重复索引（写放大，无功能收益）：
-  - `nodes_board_idx (board_id)` ⊂ `idx_nodes_board (board_id, z, id)`
-  - `edges_board_idx (board_id)` ⊂ `idx_edges_board (board_id, id)`
-  - `snapshots_board_idx` 与 `idx_snapshots_board` 完全重复
-  - `generations_source_idx` 与 `idx_generations_source` 完全重复
-  保留 `idx_*` 一套；删索引语句用 `DROP INDEX IF EXISTS`，
-  并按上节留档（回滚即重建索引，无数据风险）。
-- 重建流程按 SQLite 官方 12 步（关外键→建新表→拷数据→删旧表
-  →改名→重建索引→`foreign_key_check`→开外键），全程一个事务，
-  且先按破坏性迁移规范备份。
+- `nodes.board_id` / `edges.board_id` →
+  `REFERENCES boards(id) ON DELETE CASCADE`（删项目本就显式
+  删卡删边，级联是兜底）。
+- `edges` 复合 FK `(from_id, board_id)` / `(to_id, board_id)`
+  → `nodes(id, board_id) ON DELETE CASCADE`（`nodes` 加
+  `UNIQUE(id, board_id)`），同板端点由数据库强制；另加
+  `CHECK (from_id <> to_id)`。
+- `snapshots/generations/view_bookmarks.board_id` 改可空
+  `REFERENCES boards(id) ON DELETE SET NULL`，新增
+  `detached_board_id`（无 FK）保存已删项目 id：删项目时
+  action 在同一 batch 显式 detach（`board_id=NULL` +
+  `detached_board_id=旧 id`），回收站恢复按
+  `detached_board_id` 重挂并清标记，彻底删除按它清理。
+  存量悬空行在迁移里同样转 detached，不丢数据。
+- 历史引用不加 FK（设计如此）：`trash_items/activity_log/
+  ops_log.board_id`、`generations.source/result_node_id`
+  （卡可删、恢复后换新 id，FK SET NULL 还会在撤销/重做
+  删卡重插时抹掉生成历史归属——实测延迟 FK 也不豁免）。
+- 枚举 CHECK 与 `schema.ts` 对齐：`nodes/card_templates.kind`、
+  `snapshots.kind`、`generations.orientation`、
+  `trash_items.kind`、`ops_log.kind`。存量非法值迁移时归一
+  到安全默认，原值在备份表。
+- 重复索引随旧表删除不重建：`nodes_board_idx`、
+  `edges_board_idx`、`snapshots_board_idx`、
+  `generations_source_idx`；保留 `idx_*` 一套，另加
+  `idx_*_detached` 三个。
+- 按破坏性迁移规范：8 张重建表先复制到
+  `*_bak_20261220`，**下一条迁移确认无误后删除备份表**
+  （待办）；回滚 SQL 与预计删除条件写在迁移文件头。
+  仅删孤儿行（无主卡、跨板/悬空/自环边），`sqlite_sequence`
+  高水位跨重建保留，id 不复用。
+- 重建顺序对 `PRAGMA foreign_keys` 开/关都安全（旧表无 FK、
+  新表只引用 `boards` 与已重建的 `nodes`、拷贝前清孤儿），
+  不依赖迁移执行器是否包事务。CHECK 恒强制；FK 强制取决于
+  运行时连接 pragma——已实测运行时开启
+  （`getHealth.foreignKeys=true`，2026-12-20 沙箱副本验证，
+  迁移后 `foreign_key_check` 为空、存量数据无孤儿被删）。
+  action 代码仍显式维护同一不变量（detach/显式删边删卡），
+  pragma 若关行为也不变。集成测试已开启 FK 强制跑全部
+  action 路径（`tests/integration.test.ts`），专项覆盖见
+  `tests/fk-rebuild-1632.test.ts`。
 
 ## 检查清单（提交迁移前）
 
@@ -83,13 +109,14 @@ UNION ALL SELECT 'edges', COUNT(*) FROM edges e
      OR NOT EXISTS (SELECT 1 FROM nodes n WHERE n.id = e.from_id AND n.board_id = e.board_id)
      OR NOT EXISTS (SELECT 1 FROM nodes n WHERE n.id = e.to_id AND n.board_id = e.board_id)
 UNION ALL SELECT 'view_bookmarks', COUNT(*) FROM view_bookmarks v
-  WHERE NOT EXISTS (SELECT 1 FROM boards b WHERE b.id = v.board_id);
+  WHERE v.board_id IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM boards b WHERE b.id = v.board_id);
 ```
 
 注意 `snapshots/generations/view_bookmarks` 在项目进回收站后
-**故意**保留旧 `board_id` 以便恢复时重挂，`trash_items/
-activity_log/ops_log.board_id` 也可指向已删项目——这些不是
-孤儿，不要清理。确认审计结果后的人工清理（执行前按破坏性
+`board_id` 为 NULL、`detached_board_id` 保存旧项目 id 以便恢复
+时重挂（v1.6.32 起）；`trash_items/activity_log/ops_log.board_id`
+也可指向已删项目——这些不是孤儿，不要清理。确认审计结果后的人工清理（执行前按破坏性
 迁移规范备份）：
 
 ```sql
@@ -100,17 +127,3 @@ activity_log/ops_log.board_id` 也可指向已删项目——这些不是
 -- DELETE FROM nodes WHERE NOT EXISTS
 --   (SELECT 1 FROM boards b WHERE b.id = nodes.board_id);
 ```
-
-### FK/CHECK 表重建为何本轮不执行
-
-1. 与回收站设计冲突：`snapshots/generations/view_bookmarks`
-   的 `board_id`、`generations.source/result_node_id` 在删除后
-   故意悬空待恢复重挂，直接加 `REFERENCES` 会让删项目失败；
-   需先改数据模型（如可空 + `ON DELETE SET NULL` 并保存原
-   board 标识），不是一条迁移能安全完成的。
-2. 运行时是否开启 `PRAGMA foreign_keys = ON` 未确认，且迁移
-   执行器是否包事务未知（事务内该 PRAGMA 为 no-op），表重建
-   12 步无法保证按序生效。
-3. 本轮已有并行迁移 `0010` 落地，再叠加全库重建风险过高。
-   待数据模型调整 + 运行时 pragma 确认后，按上节待办执行；
-   在此之前以 `assertBoardExists` + 上面的审计 SQL 兜底。
