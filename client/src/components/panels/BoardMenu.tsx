@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api";
 import { type Board } from "../../lib/types";
-import { MenuDivider, MenuGroup, MenuItem, Spinner } from "../ui";
+import { MenuDivider, MenuGroup, MenuItem, Spinner, Input } from "../ui";
 import { useMutation } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Bot, Check, ChevronDown, LayoutGrid, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -120,9 +120,6 @@ export function BoardMenu(props: {
     }
     renameBoard.mutate({ id: b.id, name });
   };
-
-  const inputCls =
-    "min-w-0 flex-1 rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none transition-colors placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]";
   const iconBtn =
     "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--dim)] hover:bg-[var(--surface-2)]";
 
@@ -151,21 +148,12 @@ export function BoardMenu(props: {
                     submitRename(b);
                   }}
                 >
-                  <input
-                    autoFocus
-                    aria-label={`给项目 ${b.name} 改名`}
-                    className={inputCls}
-                    {...FIELDS.renameBoard.name}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    onFocus={(e) => e.target.select()}
-                    onKeyDown={(e) => {
+                  <Input variant="compact" autoFocus aria-label={`给项目 ${b.name} 改名`} {...FIELDS.renameBoard.name} value={draft} onChange={(e) => setDraft(e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={(e) => {
                       if (e.key === "Escape") {
                         e.stopPropagation();
                         setEditingId(null);
                       }
-                    }}
-                  />
+                    }} />
                   <button
                     type="submit"
                     aria-label="保存新名字"
@@ -354,15 +342,7 @@ export function BoardMenu(props: {
               create.mutate(newName.trim() || "未命名项目");
           }}
         >
-          <input
-            autoFocus
-            aria-label="新画布名称"
-            className={`${inputCls} w-full`}
-            {...FIELDS.createBoard.name}
-            value={newName}
-            placeholder="名称，不填为未命名项目"
-            onChange={(e) => setNewName(e.target.value)}
-          />
+          <Input variant="compact" autoFocus aria-label="新画布名称" {...FIELDS.createBoard.name} value={newName} placeholder="名称，不填为未命名项目" onChange={(e) => setNewName(e.target.value)} />
           <button
             type="submit"
             disabled={create.isPending}

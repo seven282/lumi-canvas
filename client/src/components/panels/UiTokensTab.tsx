@@ -5,7 +5,7 @@ import { IOS_TYPE_SCALE, THEME_PRESETS, type UiDesign } from "../../lib/ui-desig
 import { exportTokens } from "../../lib/ui-design-export";
 import { contrastReport } from "../../lib/ui-critique";
 
-import { ColorInput } from "../ui";
+import { ColorInput, Input, Slider } from "../ui";
 export const TOKEN_LABELS: [keyof UiDesign["theme"], string][] = [
   ["primary", "主色"], ["onPrimary", "主色上文字"], ["bg", "背景"], ["surface", "表面"],
   ["surface2", "次表面"], ["text", "文字"], ["muted", "次要文字"], ["border", "描边"],
@@ -73,11 +73,7 @@ export function UiTokensTab(props: {
           value={design.theme[key] as string}
           onChange={(e) => setDesign({ ...design, theme: { ...design.theme, [key]: e.target.value } })} />
         <span className="flex-1">{label}</span>
-        <input key={design.theme[key] as string} aria-label={`${label}色值`}
-          className="w-[92px] r-sm border border-transparent bg-[var(--surface-2)] px-2 py-1.5 text-xs tabular-nums outline-none focus:border-[var(--accent)]"
-          defaultValue={design.theme[key] as string}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) (e.target as HTMLInputElement).blur(); }}
-          onBlur={(e) => {
+        <Input variant="dense" key={design.theme[key] as string} aria-label={`${label}色值`} className="w-[92px] text-xs tabular-nums" defaultValue={design.theme[key] as string} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) (e.target as HTMLInputElement).blur(); }} onBlur={(e) => {
             const raw = e.target.value.trim().replace(/^#?/, "#");
             if (/^#[0-9a-fA-F]{6}$/.test(raw)) {
               setDesign({ ...design, theme: { ...design.theme, [key]: raw.toLowerCase() } });
@@ -111,9 +107,7 @@ export function UiTokensTab(props: {
     ] as const).map(([label, value, min, max, patch]) => (
       <label key={label} className="flex items-center gap-2.5 text-sm">
         <span className="w-[72px] shrink-0">{label}</span>
-        <input aria-label={label} type="range" min={min} max={max} step={1}
-          className="min-w-0 flex-1" value={Math.round(value)}
-          onChange={(e) => setDesign({ ...design, theme: { ...design.theme, ...patch(Number(e.target.value)) } })} />
+        <Slider label={label} min={min} max={max} step={1} value={Math.round(value)} onChange={(v) => setDesign({ ...design, theme: { ...design.theme, ...patch(v) } })} />
         <span className="w-[52px] shrink-0 text-right text-xs tabular-nums text-[var(--dim)]">{Math.round(value)}pt</span>
       </label>
     ))}

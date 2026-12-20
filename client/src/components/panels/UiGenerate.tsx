@@ -8,7 +8,7 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
-import { IconButton, ScrollRow, Select, Spinner, useDialogKeyboard } from "../ui";
+import { IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea } from "../ui";
 import { defaultDesign, FRAME_PRESETS, parseDesign, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { UiElementView } from "./UiPreview";
 
@@ -40,7 +40,6 @@ export function UiGenerateDialog(props: {
       props.showNotice(err instanceof Error ? err.message : "AI 生成失败，请再试一次");
     } finally { setBusy(false); }
   };
-  const inputCls = "w-full rounded-[12px] border border-transparent bg-[var(--surface-2)] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]";
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="AI 生成 UI 界面"
       className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center"
@@ -55,9 +54,7 @@ export function UiGenerateDialog(props: {
         </div>
         <label className="mt-4 flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
           一句话描述界面
-          <textarea {...FIELDS.generateUiDesign.instruction} aria-label="界面描述" rows={3} className={inputCls} value={instruction}
-            placeholder="如：健康 App 首页，iOS 风格，大标题、步数卡、趋势图、底部标签栏"
-            onChange={(e) => setInstruction(e.target.value)} />
+          <Textarea variant="compact" {...FIELDS.generateUiDesign.instruction} aria-label="界面描述" rows={3} value={instruction} placeholder="如：健康 App 首页，iOS 风格，大标题、步数卡、趋势图、底部标签栏" onChange={(e) => setInstruction(e.target.value)} />
         </label>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {examples.map((ex) => (
@@ -71,13 +68,13 @@ export function UiGenerateDialog(props: {
         <div className="mt-4 grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
             画板尺寸
-            <Select aria-label="画板尺寸" className={inputCls} value={preset} onChange={(e) => setPreset(e.target.value)}>
+            <Select variant="compact" aria-label="画板尺寸" value={preset} onChange={(e) => setPreset(e.target.value)}>
               {FRAME_PRESETS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
             </Select>
           </label>
           <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
             主题
-            <Select aria-label="主题" className={inputCls} value={theme} onChange={(e) => setTheme(e.target.value)}>
+            <Select variant="compact" aria-label="主题" value={theme} onChange={(e) => setTheme(e.target.value)}>
               {THEME_PRESETS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
             </Select>
           </label>

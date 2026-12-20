@@ -37,7 +37,7 @@ import { recipeOfGeneration, recipeSummary } from "../../lib/gen-reuse";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
-import { AdvancedFold, Chip, Select, Spinner } from "../ui";
+import { AdvancedFold, Chip, Select, Spinner, Input } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
@@ -140,8 +140,6 @@ export function GeneratePanel(props: {
   };
   const [selectedGenId, setSelectedGenId] = useState<number | null>(null);
   const [compareGenIds, setCompareGenIds] = useState<number[]>([]);
-  const inputCls =
-    "w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm leading-relaxed outline-none transition-colors placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]";
 
   const expand = useMutation({
     mutationFn: async () => {
@@ -280,16 +278,9 @@ export function GeneratePanel(props: {
         closeLabel="关闭生成面板"
       />
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-3.5 pb-safe-offset-4 pt-3 sm:pb-4">
-        <input
-          id="gen-instruction"
-          aria-label={
+        <Input variant="compact" id="gen-instruction" aria-label={
             node.kind === "character" ? "想要的表情或动作" : "生成补充要求"
-          }
-          className={inputCls}
-          {...FIELDS.generateFromCard.instruction}
-          value={genInstruction}
-          onChange={(e) => setGenInstruction(e.target.value)}
-          placeholder={
+          } {...FIELDS.generateFromCard.instruction} value={genInstruction} onChange={(e) => setGenInstruction(e.target.value)} placeholder={
             node.kind === "character"
               ? "想要的表情 / 动作，如：挥手打招呼"
               : node.kind === "shot"
@@ -297,8 +288,7 @@ export function GeneratePanel(props: {
                 : node.kind === "image"
                   ? "想生成什么，如：同一只小鹿挥手，浅色背景"
                   : "补充要求（可选），如：换个角度，浅色背景"
-          }
-        />
+          } />
         <PromptScore text={genInstruction} />
         <PromptHistoryFavorites
           instruction={genInstruction}
@@ -470,14 +460,7 @@ export function GeneratePanel(props: {
         <AdvancedFold label="种子与参数预设" hint={normalizeSeed(seed) ? `种子 ${normalizeSeed(seed)}` : "随机"}>
           <div className="space-y-2">
             <div className="flex items-center gap-1.5">
-              <input
-                aria-label="生成种子 seed，留空为随机"
-                inputMode="numeric"
-                value={seed}
-                onChange={(e) => setSeed(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                placeholder="种子 seed（留空随机）"
-                className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface-2)] px-3 py-1.5 text-[13px] outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]"
-              />
+              <Input variant="pill" aria-label="生成种子 seed，留空为随机" inputMode="numeric" value={seed} onChange={(e) => setSeed(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="种子 seed（留空随机）" className="min-w-0 flex-1 pl-3" />
               <Chip label="随机" ariaLabel="随机生成一个种子" pressed={false} onClick={() => setSeed(randomSeed())} />
               {lastSeed && lastSeed !== normalizeSeed(seed) && (
                 <Chip label={`复用上次 ${lastSeed}`} ariaLabel={`复用上次的种子 ${lastSeed}`} pressed={false} onClick={() => setSeed(lastSeed)} />

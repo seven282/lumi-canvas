@@ -7,16 +7,15 @@ import type { Dispatch, SetStateAction } from "react";
 import { copyText } from "../../../lib/app-shared";
 import type { FieldDef } from "../../../lib/types";
 
-import { Select } from "../../ui";
+import { Select, Input, Textarea } from "../../ui";
 export function FieldRow(props: {
   field: FieldDef;
   data: Record<string, string>;
   setData: Dispatch<SetStateAction<Record<string, string>>>;
   locked: boolean;
-  inputCls: string;
   showNotice: (t: string) => void;
 }) {
-  const { field: f, data, setData, locked, inputCls } = props;
+  const { field: f, data, setData, locked } = props;
   const disabled = locked && (f.key === "prompt" || f.key === "negative");
   return (
     <div className="mt-3" title={f.hint}>
@@ -43,14 +42,7 @@ export function FieldRow(props: {
         )}
       </div>
       {f.type === "select" && f.options ? (
-        <Select
-          id={`field-${f.key}`}
-          aria-label={f.label}
-          disabled={disabled}
-          className={`${inputCls} mt-1 disabled:opacity-60`}
-          value={data[f.key] ?? f.options[0]?.value ?? ""}
-          onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))}
-        >
+        <Select variant="compact" id={`field-${f.key}`} aria-label={f.label} disabled={disabled} className="mt-1" value={data[f.key] ?? f.options[0]?.value ?? ""} onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))}>
           {f.options.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
@@ -58,31 +50,9 @@ export function FieldRow(props: {
           ))}
         </Select>
       ) : f.rows ? (
-        <textarea
-          id={`field-${f.key}`}
-          aria-label={f.label}
-          disabled={disabled}
-          className={`${inputCls} mt-1 disabled:opacity-60`}
-          rows={f.rows}
-          value={data[f.key] ?? ""}
-          placeholder={f.placeholder}
-          onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))}
-        />
+        <Textarea variant="compact" id={`field-${f.key}`} aria-label={f.label} disabled={disabled} className="mt-1" rows={f.rows} value={data[f.key] ?? ""} placeholder={f.placeholder} onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))} />
       ) : (
-        <input
-          id={`field-${f.key}`}
-          aria-label={f.label}
-          disabled={disabled}
-          className={`${inputCls} mt-1 disabled:opacity-60`}
-          type={f.type === "number" ? "number" : "text"}
-          inputMode={f.type === "number" ? "decimal" : undefined}
-          min={f.min}
-          max={f.max}
-          step={f.step}
-          value={data[f.key] ?? ""}
-          placeholder={f.placeholder}
-          onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))}
-        />
+        <Input variant="compact" id={`field-${f.key}`} aria-label={f.label} disabled={disabled} className="mt-1" type={f.type === "number" ? "number" : "text"} inputMode={f.type === "number" ? "decimal" : undefined} min={f.min} max={f.max} step={f.step} value={data[f.key] ?? ""} placeholder={f.placeholder} onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))} />
       )}
     </div>
   );

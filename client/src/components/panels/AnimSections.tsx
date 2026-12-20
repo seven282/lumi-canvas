@@ -7,7 +7,7 @@ import { loadImageElement } from "../../lib/image-tools";
 import { buildImageLottie } from "../../lib/lottie";
 import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
-import { Segmented, Spinner } from "../ui";
+import { Segmented, Spinner, Slider } from "../ui";
 import { CirclePlay, Download, Pause, Play, RotateCcw, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -251,23 +251,12 @@ export function ImageAnimSection(props: {
           <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
             <div ref={fillRef} className="h-full rounded-full bg-[var(--accent)]" style={{ width: "0%" }} />
           </div>
-          <input
-            ref={sliderRef}
-            type="range"
-            aria-label="动画预览进度"
-            min={0}
-            max={1000}
-            step={1}
-            defaultValue={0}
-            disabled={s.preset === "none"}
-            onChange={(e) => {
+          <Slider ref={sliderRef} label="动画预览进度" min={0} max={1000} step={1} defaultValue={0} disabled={s.preset === "none"} onChange={(v) => {
               const period = Math.max(0.1, exportDurationSec(settingsRef.current, "gif"));
-              elapsedRef.current = (Number(e.target.value) / 1000) * period;
+              elapsedRef.current = (v / 1000) * period;
               setPlaying(false);
               apply(elapsedRef.current);
-            }}
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-          />
+            }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
         </div>
         <span ref={timeRef} className="shrink-0 text-[11px] tabular-nums text-[var(--dim)]">
           0.0 / {exportDurationSec(s, "gif").toFixed(1)}秒
@@ -307,32 +296,14 @@ export function ImageAnimSection(props: {
 
       <div className="mt-3 flex items-center gap-2">
         <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">时长</span>
-        <input
-          type="range"
-          aria-label="动画单次时长（秒）"
-          min={0.4}
-          max={6}
-          step={0.1}
-          value={s.durationSec}
-          onChange={(e) => patch({ ...s, durationSec: Number(e.target.value) })}
-          className="min-w-0 flex-1"
-        />
+        <Slider label="动画单次时长（秒）" min={0.4} max={6} step={0.1} value={s.durationSec} onChange={(v) => patch({ ...s, durationSec: v })} />
         <span className="w-16 shrink-0 text-right text-xs tabular-nums text-[var(--dim)]">
           {s.durationSec.toFixed(1)}秒/次
         </span>
       </div>
       <div className="mt-2 flex items-center gap-2">
         <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">幅度</span>
-        <input
-          type="range"
-          aria-label="动画幅度"
-          min={0}
-          max={100}
-          step={1}
-          value={Math.round(s.intensity * 100)}
-          onChange={(e) => patch({ ...s, intensity: Number(e.target.value) / 100 })}
-          className="min-w-0 flex-1"
-        />
+        <Slider label="动画幅度" min={0} max={100} step={1} value={Math.round(s.intensity * 100)} onChange={(v) => patch({ ...s, intensity: v / 100 })} />
         <span className="w-16 shrink-0 text-right text-xs tabular-nums text-[var(--dim)]">
           {Math.round(s.intensity * 100)}%
         </span>

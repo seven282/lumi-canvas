@@ -1,7 +1,7 @@
 // Reference-description strength + style sliders （参考描述强度 /
 // 风格强度 / 风格描述强度）: defaults compose nothing; sliders only
 // change prompt wording (no numeric weight reaches the model).
-import { AdvancedFold, Select } from "../ui";
+import { AdvancedFold, Select, Slider } from "../ui";
 import { type CanvasNode } from "../../lib/types";
 import { DEFAULT_GEN_STRENGTH, strengthLabel, type GenStrength } from "../../lib/gen-strength";
 
@@ -15,17 +15,7 @@ function StrengthSlider(props: {
         <span className="font-medium">{props.label}</span>
         <span className="tabular-nums text-[var(--dim)]">{props.value} · {strengthLabel(props.value)}</span>
       </span>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        step={5}
-        value={props.value}
-        disabled={props.disabled}
-        aria-label={`${props.label}，当前 ${props.value}`}
-        onChange={(e) => props.onChange(Number(e.target.value))}
-        className="mt-1 w-full disabled:opacity-40"
-      />
+      <Slider min={0} max={100} step={5} value={props.value} disabled={props.disabled} label={`${props.label}，当前 ${props.value}`} onChange={(v) => props.onChange(v)} className="mt-1 w-full disabled:opacity-40" />
       <span className="text-[11px] leading-relaxed text-[var(--dim)]">{props.hint}</span>
     </label>
   );
@@ -72,12 +62,7 @@ export function StrengthSliders(props: {
         />
         <label className="block">
           <span className="text-[13px] font-medium">风格参考图</span>
-          <Select
-            aria-label="选择风格参考图"
-            value={props.styleRefId ?? ""}
-            onChange={(e) => props.onStyleRefChange(e.target.value ? Number(e.target.value) : null)}
-            className="mt-1 w-full rounded-xl bg-[var(--surface-2)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
-          >
+          <Select variant="compact" aria-label="选择风格参考图" value={props.styleRefId ?? ""} onChange={(e) => props.onStyleRefChange(e.target.value ? Number(e.target.value) : null)} className="mt-1 focus:ring-2 focus:ring-[var(--accent)]">
             <option value="">不用风格参考</option>
             {props.styleCandidates.map((n) => (
               <option key={n.id} value={n.id}>{n.title || "未命名图片"}</option>

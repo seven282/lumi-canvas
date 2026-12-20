@@ -15,7 +15,6 @@ import { Select } from "../../ui";
 export function ShotFramesSection(input: {
   data: Record<string, string>;
   imageOptions: CanvasNode[];
-  inputCls: string;
   node: CanvasNode;
   nodeTitle: (raw: string | undefined) => CanvasNode | null;
   props: InspectorProps;
@@ -24,7 +23,7 @@ export function ShotFramesSection(input: {
   shotExtraOpen: boolean;
   title: string;
 }) {
-  const { data, imageOptions, inputCls, node, nodeTitle, props, setData, setShotExtraOpen, shotExtraOpen, title } = input;
+  const { data, imageOptions, node, nodeTitle, props, setData, setShotExtraOpen, shotExtraOpen, title } = input;
   return (
     <>
         {node.kind === "shot" && (
@@ -68,15 +67,9 @@ export function ShotFramesSection(input: {
                     <label className="mt-1.5 block text-xs font-medium text-[var(--dim)]" htmlFor={`frame-${key}`}>
                       {label}
                     </label>
-                    <Select
-                      id={`frame-${key}`}
-                      aria-label={`选择${label}图片卡`}
-                      className={`${inputCls} mt-1`}
-                      value={data[key] ?? ""}
-                      onChange={(e) =>
+                    <Select variant="compact" id={`frame-${key}`} aria-label={`选择${label}图片卡`} className="mt-1" value={data[key] ?? ""} onChange={(e) =>
                         setData((d) => ({ ...d, [key]: e.target.value }))
-                      }
-                    >
+                      }>
                       <option value="">不挂</option>
                       {imageOptions.map((n) => (
                         <option key={n.id} value={String(n.id)}>

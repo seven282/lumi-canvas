@@ -13,7 +13,7 @@ STYLE_TRANSFER_PRESETS,
 activeStyleTransfer,
 applyStyleTransfer,
 } from "../../lib/style-transfer";
-import { AdvancedFold, Chip } from "../ui";
+import { AdvancedFold, Chip, Input } from "../ui";
 
 export function TemplateVarsField(props: {
   vars: TemplateVar[];
@@ -37,13 +37,7 @@ export function TemplateVarsField(props: {
       {props.vars.map((v) => (
         <label key={v.name} className="flex items-center gap-2 text-[13px]">
           <span className="w-20 shrink-0 truncate font-medium">{v.name}</span>
-          <input
-            aria-label={`模板变量 ${v.name}`}
-            value={props.values[v.name] ?? ""}
-            onChange={(e) => props.onChange(v.name, e.target.value)}
-            placeholder={v.defaultValue ? `默认：${v.defaultValue}` : `填${v.name}`}
-            className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface)] px-3 py-1.5 text-[13px] outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]"
-          />
+          <Input variant="bare" aria-label={`模板变量 ${v.name}`} value={props.values[v.name] ?? ""} onChange={(e) => props.onChange(v.name, e.target.value)} placeholder={v.defaultValue ? `默认：${v.defaultValue}` : `填${v.name}`} className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface)] px-3 py-1.5 text-[13px] outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]" />
         </label>
       ))}
       {props.missing.length > 0 && (

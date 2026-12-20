@@ -13,7 +13,6 @@ export function LockSection(input: {
   data: Record<string, string>;
   flushSave: () => Promise<boolean>;
   imageOptions: CanvasNode[];
-  inputCls: string;
   lockOpen: boolean;
   locked: boolean;
   node: CanvasNode;
@@ -22,7 +21,7 @@ export function LockSection(input: {
   setData: Dispatch<SetStateAction<Record<string, string>>>;
   setLockOpen: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data, flushSave, imageOptions, inputCls, lockOpen, locked, node, nodeTitle, props, setData, setLockOpen } = input;
+  const { data, flushSave, imageOptions, lockOpen, locked, node, nodeTitle, props, setData, setLockOpen } = input;
   return (
     <>
         {(node.kind === "character" || node.kind === "subject") && (
@@ -143,15 +142,9 @@ export function LockSection(input: {
                     >
                       {slot.label}槽
                     </label>
-                    <Select
-                      id={`slot-${slot.key}`}
-                      aria-label={`选择${slot.label}资产槽图片卡`}
-                      className={`${inputCls} min-w-0 flex-1`}
-                      value={data[slot.key] ?? ""}
-                      onChange={(e) =>
+                    <Select variant="compact" id={`slot-${slot.key}`} aria-label={`选择${slot.label}资产槽图片卡`} className="min-w-0 flex-1" value={data[slot.key] ?? ""} onChange={(e) =>
                         setData((d) => ({ ...d, [slot.key]: e.target.value }))
-                      }
-                    >
+                      }>
                       <option value="">未填（{slot.hint}）</option>
                       {imageOptions.map((n) => (
                         <option key={n.id} value={String(n.id)}>

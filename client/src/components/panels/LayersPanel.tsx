@@ -58,8 +58,6 @@ export function LayersPanel(props: LayersPanelProps) {
   const showCard = card != null && tab === "card";
   const layers = card ? [...cardLayersOf(card)].reverse() : []; // top-first
   const overlayCount = card ? parseOverlayLayers(card.data).length : 0;
-  const inputCls =
-    "w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm leading-relaxed outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)] disabled:opacity-50";
   const chipBtn = (active: boolean) =>
     `flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-medium disabled:opacity-40 ${active ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`;
 
@@ -245,7 +243,6 @@ export function LayersPanel(props: LayersPanelProps) {
                       layer={layer}
                       card={card}
                       readOnly={props.readOnly}
-                      inputCls={inputCls}
                       chipBtn={chipBtn}
                       setLayerOpacity={setLayerOpacity}
                       onPatchBuiltin={props.onPatchBuiltin}

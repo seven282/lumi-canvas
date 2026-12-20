@@ -2,24 +2,21 @@
 // UiDesign.tsx): same editor state object as the left panel.
 import type { ReactNode } from "react";
 import { Sparkles, Wand2 } from "lucide-react";
-import { Spinner } from "../ui";
+import { Spinner, Textarea } from "../ui";
 import { FIELDS } from "../../lib/fields";
 import type { useUiDesignEditor } from "../../hooks/useUiDesignEditor";
 
 export function UiDesignAiTab(props: {
   ed: ReturnType<typeof useUiDesignEditor>;
-  inputCls: string;
   renderFindings: () => ReactNode;
 }) {
   const { aiText, setAiText, aiError, setAiError, aiBusy, aiFindings, aiSummary, runCritique, runAiRevise, runAiCritique } = props.ed;
-  const { inputCls, renderFindings } = props;
+  const { renderFindings } = props;
   return (
           <div className="flex flex-col gap-3 pt-1">
             <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
               一句话改稿
-              <textarea {...FIELDS.reviseUiDesign.instruction} aria-label="AI 改稿要求" rows={3} className={inputCls} value={aiText}
-                placeholder="如：改成记账 App 首页，主色换绿色，加本月支出图表和底部标签栏"
-                onChange={(e) => { setAiText(e.target.value); setAiError(""); }} />
+              <Textarea variant="dense" {...FIELDS.reviseUiDesign.instruction} aria-label="AI 改稿要求" rows={3} value={aiText} placeholder="如：改成记账 App 首页，主色换绿色，加本月支出图表和底部标签栏" onChange={(e) => { setAiText(e.target.value); setAiError(""); }} />
             {aiError && <p role="alert" className="text-xs text-[var(--danger)]">{aiError}</p>}
             </label>
             <button type="button" aria-label="AI 改稿" disabled={!aiText.trim() || aiBusy != null}

@@ -3,9 +3,9 @@
 // instead of hand-rolled switches and native checkboxes.
 // Switch track 51x31 + 27 knob (HIG), 44px hit area around it;
 // checkbox/radio box 22px inside a >=44px tall label row;
-// slider styling lives in styles/components.css (.ui-slider and
-// the global input[type="range"] rule share one spec).
-import type { ReactNode } from "react";
+// slider styling lives in styles/components.css (.ui-slider owns
+// the range spec since v1.6.23; no raw type="range" outside).
+import type { ReactNode, Ref } from "react";
 import { Check } from "lucide-react";
 
 /** iOS-style switch: green when on, system-fill grey when off
@@ -131,9 +131,12 @@ export function Radio(props: {
 }
 
 /** Slider: native range with the shared .ui-slider spec (track,
- *  thumb, hit height) from styles/components.css. */
+ *  thumb, hit height) from styles/components.css. Controlled via
+ *  `value`, or uncontrolled via `defaultValue` + `ref` for the
+ *  animation-preview scrubber (driven imperatively per frame). */
 export function Slider(props: {
-  value: number;
+  value?: number;
+  defaultValue?: number;
   onChange: (value: number) => void;
   label: string;
   min?: number;
@@ -141,15 +144,18 @@ export function Slider(props: {
   step?: number;
   disabled?: boolean;
   className?: string;
+  ref?: Ref<HTMLInputElement>;
 }) {
   return (
     <input
+      ref={props.ref}
       type="range"
       aria-label={props.label}
       min={props.min ?? 0}
       max={props.max ?? 100}
       step={props.step ?? 1}
       value={props.value}
+      defaultValue={props.defaultValue}
       disabled={props.disabled}
       onChange={(e) => props.onChange(Number(e.target.value))}
       className={`ui-slider min-w-0 flex-1 ${props.className ?? ""}`}

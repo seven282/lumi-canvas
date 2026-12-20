@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Sparkles } from "lucide-react";
 import { api } from "../../api";
-import { DialogHeader, DialogPanel, DialogShell, Input, Spinner } from "../ui";
+import { DialogHeader, DialogPanel, DialogShell, Input, Spinner, Textarea } from "../ui";
 import { FIELDS } from "../../lib/fields";
 
 export function StoryProjectDialog(props: {
@@ -46,19 +46,10 @@ export function StoryProjectDialog(props: {
         >
           剧情梗概
         </label>
-        <textarea
-          id="story-input"
-          aria-label="剧情梗概"
-          className="mt-1 w-full rounded-2xl border border-transparent bg-[var(--surface-2)] px-3.5 py-3 text-sm leading-relaxed outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
-          rows={4}
-          {...FIELDS.createProjectFromStory.story}
-          value={story}
-          onChange={(e) => {
+        <Textarea variant="bare" id="story-input" aria-label="剧情梗概" className="mt-1 w-full rounded-2xl border border-transparent bg-[var(--surface-2)] px-3.5 py-3 text-sm leading-relaxed outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]" rows={4} {...FIELDS.createProjectFromStory.story} value={story} onChange={(e) => {
             setStory(e.target.value);
             setError("");
-          }}
-          placeholder="如：一只怕黑的小鹿在雨夜给迷路的小女孩送伞，最后发现星星一直陪着它"
-        />
+          }} placeholder="如：一只怕黑的小鹿在雨夜给迷路的小女孩送伞，最后发现星星一直陪着它" />
         <div className="mt-2 flex flex-wrap gap-1.5">
           {examples.map((ex) => (
             <button

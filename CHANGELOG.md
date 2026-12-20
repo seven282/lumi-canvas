@@ -4,6 +4,33 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.23] - 2026-12-20
+
+### 组件工程化第二批：Input 变体 / Slider / FileInput，input/textarea 清零
+- 深读结论落地（方案第二批）：库外剩余原生 `<input>` 63 处
+  （文本/数字 37、range 21、file 6）与 `<textarea>` 13 处
+  全部换用 ui 组件。`Input`/`Textarea` 补齐变体：
+  `compact`（面板/检查器规格，即此前散落在 7 个文件、
+  还以 prop 层层传递的 `inputCls` 字符串，现收为一份
+  `.ui-input-compact` CSS 规格）、`dense`（UI 设计检查器
+  密度）、`bare`（对话胶囊/全局搜索/卡内编辑等自有几何
+  表面）；`Select` 同步支持 compact/dense。`inputCls`
+  定义与 prop 传递链（Inspector/LayersPanel/UiDesign 向下
+  6 个子组件）全部删除。
+- 新增 `FileInput`（隐藏文件选择唯一入口，6 处导入触发
+  点换用）；`Slider` 支持 `defaultValue`+`ref` 非受控
+  （动画预览 scrub），21 处 range 换用，滑杆规格从全局
+  `input[type="range"]` 元素规则收归 `.ui-slider` 组件类
+  （与 v1.6.22 的 `.ui-select` 同一做法）；已无原生勾选
+  的 checkbox/radio 兜底规则一并移除。
+- lint 棘轮下调：input 63→0、textarea 13→0，并新增
+  type="range"/"file" 零容忍（与 type="color" 同组）。
+  只剩原生 `<button>` 428 处待后续批次按 variant 收敛。
+- 护栏测试 `tests/ui-primitives-1623.test.ts` 钉住：变体/
+  FileInput 定义与出口、规格归属、库外原生 input/textarea
+  与 range/file 为零、inputCls 彻底消失、棘轮上限。
+  全套 759 测试。
+
 ## [1.6.22] - 2026-12-20
 
 ### 组件工程化第一批：Select / ColorInput + 原生控件棘轮

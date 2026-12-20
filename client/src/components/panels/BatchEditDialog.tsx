@@ -14,7 +14,7 @@ import { AiRenameBlock, ExtendSection } from "./BatchEditExtras";
 import { nodeToFull } from "../../lib/app-shared";
 import { api } from "../../api";
 import type { BatchDialogMode, CanvasNode } from "../../lib/types";
-import { Chip, DialogHeader, DialogPanel, DialogShell } from "../ui";
+import { Chip, DialogHeader, DialogPanel, DialogShell, Input } from "../ui";
 
 export function BatchEditDialog(props: {
   mode: BatchDialogMode;
@@ -58,7 +58,6 @@ export function BatchEditDialog(props: {
     : props.mode === "color" ? "颜色标记"
     : props.mode === "resize" ? "尺寸批量调整"
     : props.mode === "extend" ? "批量套版 / 尺寸延展" : "批量打标签";
-  const inputCls = "w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]";
   const apply = () => {
     if (props.mode === "extend") {
       void runExtend();
@@ -154,24 +153,24 @@ export function BatchEditDialog(props: {
               <Chip label="原名加编号" ariaLabel="重命名方式：保留原名加编号" pressed={renameMode === "append"} onClick={() => setRenameMode("append")} />
             </div>
             <div className="flex gap-2">
-              <input aria-label="新名前缀" value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder="前缀，如：小鹿表情" disabled={renameMode === "append"} className={`${inputCls} min-w-0 flex-1 disabled:opacity-50`} />
-              <input aria-label="新名后缀" value={suffix} onChange={(e) => setSuffix(e.target.value)} placeholder="后缀，如：定稿" className={`${inputCls} min-w-0 flex-1`} />
+              <Input variant="compact" aria-label="新名前缀" value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder="前缀，如：小鹿表情" disabled={renameMode === "append"} className="min-w-0 flex-1" />
+              <Input variant="compact" aria-label="新名后缀" value={suffix} onChange={(e) => setSuffix(e.target.value)} placeholder="后缀，如：定稿" className="min-w-0 flex-1" />
             </div>
             <div className="flex gap-2">
               <label className="flex min-w-0 flex-1 flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">起始编号
-                <input aria-label="起始编号" type="number" min={0} max={999} value={start} onChange={(e) => setStart(Number(e.target.value) || 0)} className={inputCls} />
+                <Input variant="compact" aria-label="起始编号" type="number" min={0} max={999} value={start} onChange={(e) => setStart(Number(e.target.value) || 0)} />
               </label>
               <label className="flex min-w-0 flex-1 flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">步长
-                <input aria-label="编号步长" type="number" min={1} max={99} value={step} onChange={(e) => setStep(Math.max(1, Number(e.target.value) || 1))} className={inputCls} />
+                <Input variant="compact" aria-label="编号步长" type="number" min={1} max={99} value={step} onChange={(e) => setStep(Math.max(1, Number(e.target.value) || 1))} />
               </label>
               <label className="flex min-w-0 flex-1 flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">位数
-                <input aria-label="编号位数" type="number" min={1} max={6} value={pad} onChange={(e) => setPad(Math.min(6, Math.max(1, Number(e.target.value) || 2)))} className={inputCls} />
+                <Input variant="compact" aria-label="编号位数" type="number" min={1} max={6} value={pad} onChange={(e) => setPad(Math.min(6, Math.max(1, Number(e.target.value) || 2)))} />
               </label>
             </div>
             <p className="text-xs text-[var(--dim)]">或者用查找替换（填了查找就按替换走）：</p>
             <div className="flex gap-2">
-              <input aria-label="查找文字" value={find} onChange={(e) => setFind(e.target.value)} placeholder="查找" className={`${inputCls} min-w-0 flex-1`} />
-              <input aria-label="替换文字" value={replace} onChange={(e) => setReplace(e.target.value)} placeholder="替换为" className={`${inputCls} min-w-0 flex-1`} />
+              <Input variant="compact" aria-label="查找文字" value={find} onChange={(e) => setFind(e.target.value)} placeholder="查找" className="min-w-0 flex-1" />
+              <Input variant="compact" aria-label="替换文字" value={replace} onChange={(e) => setReplace(e.target.value)} placeholder="替换为" className="min-w-0 flex-1" />
             </div>
             <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]">
               {props.nodes.slice(0, 8).map((n, i) => (
@@ -208,9 +207,7 @@ export function BatchEditDialog(props: {
             {resizeMode !== "same" && (
               <label className="flex flex-col gap-1 text-[11px] font-medium text-[var(--dim)]">
                 {resizeMode === "scale" ? "缩放百分比（10–300）" : resizeMode === "width" ? "目标宽度 px（等比缩放高度）" : "目标高度 px（等比缩放宽度）"}
-                <input aria-label={resizeMode === "scale" ? "缩放百分比" : resizeMode === "width" ? "目标宽度" : "目标高度"}
-                  type="number" min={resizeMode === "scale" ? 10 : 40} max={resizeMode === "scale" ? 300 : 3000}
-                  value={resizeValue} onChange={(e) => setResizeValue(Number(e.target.value) || 0)} className={inputCls} />
+                <Input variant="compact" aria-label={resizeMode === "scale" ? "缩放百分比" : resizeMode === "width" ? "目标宽度" : "目标高度"} type="number" min={resizeMode === "scale" ? 10 : 40} max={resizeMode === "scale" ? 300 : 3000} value={resizeValue} onChange={(e) => setResizeValue(Number(e.target.value) || 0)} />
               </label>
             )}
             <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]">
@@ -227,7 +224,7 @@ export function BatchEditDialog(props: {
             onTemplateFirst={setTemplateFirst} />
         ) : props.mode === "collection" ? (
           <div className="mt-4 space-y-2.5">
-            <input aria-label="收藏夹名称" value={collectionName} onChange={(e) => setCollectionName(e.target.value)} placeholder="收藏夹名，如：定稿 / 表情包 / 参考" className={inputCls} />
+            <Input variant="compact" aria-label="收藏夹名称" value={collectionName} onChange={(e) => setCollectionName(e.target.value)} placeholder="收藏夹名，如：定稿 / 表情包 / 参考" />
             {(props.collections ?? []).length > 0 && (
               <div className="wrap-row" role="group" aria-label="已有收藏夹">
                 <span className="text-[11px] font-medium text-[var(--dim)]">已有</span>
@@ -240,8 +237,8 @@ export function BatchEditDialog(props: {
           </div>
         ) : (
           <div className="mt-4 space-y-2.5">
-            <input aria-label="要添加的标签，空格分隔" value={addTags} onChange={(e) => setAddTags(e.target.value)} placeholder="添加标签，空格分隔，如：定稿 表情包" className={inputCls} />
-            <input aria-label="要移除的标签，空格分隔" value={removeTags} onChange={(e) => setRemoveTags(e.target.value)} placeholder="移除标签（可选），空格分隔" className={inputCls} />
+            <Input variant="compact" aria-label="要添加的标签，空格分隔" value={addTags} onChange={(e) => setAddTags(e.target.value)} placeholder="添加标签，空格分隔，如：定稿 表情包" />
+            <Input variant="compact" aria-label="要移除的标签，空格分隔" value={removeTags} onChange={(e) => setRemoveTags(e.target.value)} placeholder="移除标签（可选），空格分隔" />
             {suggestedBatchTags(props.nodes).length > 0 && (
               <div className="wrap-row" role="group" aria-label="智能标签建议">
                 <span className="text-[11px] font-medium text-[var(--dim)]">智能建议</span>

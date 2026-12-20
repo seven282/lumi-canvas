@@ -4,7 +4,7 @@ import { TEXT_PAD_Y, TEXT_PAD_X, TEXT_LINE_HEIGHT, textStrokeShadow, type TextSt
 import { useRef, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 import { type CanvasNode } from "../../../lib/types";
-import { LinkifiedText } from "../../ui";
+import { LinkifiedText, Textarea } from "../../ui";
 import { parseTaskLine, taskStats, toggleTaskLine } from "../../../lib/task-list";
 import { isLayerLocked } from "../../../lib/node-utils";
 import { Check } from "lucide-react";
@@ -24,24 +24,16 @@ export function TextCardBody(input: {
   return (
     <>
           {props.editingText ? (
-            <textarea
-              aria-label="编辑文字"
-              autoFocus
-              value={textDraft}
-              placeholder="输入文字"
-              onChange={(e) => setTextDraft(e.target.value)}
-              onFocus={(e) => {
+            <Textarea variant="bare" aria-label="编辑文字" autoFocus value={textDraft} placeholder="输入文字" onChange={(e) => setTextDraft(e.target.value)} onFocus={(e) => {
                 const len = e.currentTarget.value.length;
                 e.currentTarget.setSelectionRange(len, len);
-              }}
-              onBlur={() => {
+              }} onBlur={() => {
                 if (cancelledRef.current) {
                   cancelledRef.current = false;
                   return;
                 }
                 props.onCommitText(textDraft);
-              }}
-              onKeyDown={(e) => {
+              }} onKeyDown={(e) => {
                 if (e.key === "Escape") {
                   e.preventDefault();
                   e.stopPropagation();
@@ -54,11 +46,7 @@ export function TextCardBody(input: {
                   e.currentTarget.blur();
                 }
                 e.stopPropagation();
-              }}
-              onPointerDown={(e) => e.stopPropagation()}
-              onDoubleClick={(e) => e.stopPropagation()}
-              className="h-full w-full resize-none bg-transparent outline-none placeholder:text-[var(--dim)]"
-              style={{
+              }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} className="h-full w-full resize-none bg-transparent outline-none placeholder:text-[var(--dim)]" style={{
                 position: "relative",
                 zIndex: zOf("text"),
                 padding: `${TEXT_PAD_Y}px ${TEXT_PAD_X}px`,
@@ -74,8 +62,7 @@ export function TextCardBody(input: {
                     )
                   : undefined,
                 caretColor: "var(--accent)",
-              }}
-            />
+              }} />
           ) : (
             <div
               className="h-full w-full whitespace-pre-wrap break-words"

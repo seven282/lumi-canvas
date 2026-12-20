@@ -22,7 +22,7 @@ misalignedShots,
 parseKeyframeNotes,
 withKeyframeNote,
 } from "../../lib/video-batch";
-import { Chip } from "../ui";
+import { Chip, Input } from "../ui";
 
 export function TimelineShotControls(props: {
   shots: CanvasNode[];
@@ -75,20 +75,13 @@ export function TimelineShotControls(props: {
             return (
               <label key={`${selectedShot.id}-${stop}`} className="flex items-center gap-1 text-[11px] text-[var(--dim)]">
                 {stop}%
-                <input
-                  aria-label={`${stop}% 关键帧描述`}
-                  defaultValue={note}
-                  placeholder={stop === 0 ? "起始状态" : stop === 100 ? "收束状态" : "中段动作"}
-                  maxLength={120}
-                  onBlur={(e) => {
+                <Input variant="bare" aria-label={`${stop}% 关键帧描述`} defaultValue={note} placeholder={stop === 0 ? "起始状态" : stop === 100 ? "收束状态" : "中段动作"} maxLength={120} onBlur={(e) => {
                     if (e.target.value.trim() !== note) {
                       props.onUpdateShotData(selectedShot, {
                         keyframeNotes: withKeyframeNote(selectedShot.data.keyframeNotes, stop, e.target.value),
                       });
                     }
-                  }}
-                  className="w-28 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] text-[var(--text)] outline-none focus:border-[var(--accent)]"
-                />
+                  }} className="w-28 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] text-[var(--text)] outline-none focus:border-[var(--accent)]" />
               </label>
             );
           })}

@@ -1,6 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type RefObject } from "react";
+import { FileInput } from "../ui";
 
 export function FileInputs(props: {
   audioInputRef: RefObject<HTMLInputElement | null>;
@@ -21,83 +22,40 @@ export function FileInputs(props: {
   } = props;
   return (
     <>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
-        aria-label="选择参考图文件"
-        className="hidden"
-        onChange={(e) => {
+      <FileInput ref={fileInputRef} accept="image/png,image/jpeg,image/webp,image/gif" aria-label="选择参考图文件" onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (file) void onFileChosen(file);
-        }}
-      />
-      <input
-        ref={audioInputRef}
-        type="file"
-        accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm"
-        aria-label="选择音频文件"
-        className="hidden"
-        onChange={(e) => {
+        }} />
+      <FileInput ref={audioInputRef} accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm" aria-label="选择音频文件" onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (file) void onAudioChosen(file);
-        }}
-      />
-      <input
-        ref={lottieInputRef}
-        type="file"
-        accept=".json,application/json"
-        aria-label="选择 Lottie JSON 动画文件"
-        className="hidden"
-        onChange={(e) => {
+        }} />
+      <FileInput ref={lottieInputRef} accept=".json,application/json" aria-label="选择 Lottie JSON 动画文件" onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (file) void onLottieChosen(file);
-        }}
-      />
-      <input
-        ref={batchInputRef}
-        type="file"
-        multiple
-        accept="image/png,image/jpeg,image/webp,image/gif,audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm,.json,application/json"
-        aria-label="批量选择要导入的图片音频或 Lottie 文件"
-        className="hidden"
-        onChange={(e) => {
+        }} />
+      <FileInput ref={batchInputRef} multiple accept="image/png,image/jpeg,image/webp,image/gif,audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm,.json,application/json" aria-label="批量选择要导入的图片音频或 Lottie 文件" onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
           e.target.value = "";
           if (files.length > 0) void importFiles(files);
-        }}
-      />
-      <input
-        ref={(el) => {
+        }} />
+      <FileInput ref={(el) => {
           folderInputRef.current = el;
           // webkitdirectory is not in React's attribute types.
           if (el) el.setAttribute("webkitdirectory", "");
-        }}
-        type="file"
-        multiple
-        aria-label="选择要导入的整个文件夹"
-        className="hidden"
-        onChange={(e) => {
+        }} multiple aria-label="选择要导入的整个文件夹" onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
           e.target.value = "";
           if (files.length > 0) void importFiles(files);
-        }}
-      />
-      <input
-        ref={importInputRef}
-        type="file"
-        accept=".json,application/json"
-        aria-label="选择要导入的项目 JSON 文件"
-        className="hidden"
-        onChange={(e) => {
+        }} />
+      <FileInput ref={importInputRef} accept=".json,application/json" aria-label="选择要导入的项目 JSON 文件" onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (file) void onImportFile(file);
-        }}
-      />
+        }} />
     </>
   );
 }

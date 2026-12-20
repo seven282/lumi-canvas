@@ -10,7 +10,7 @@ filmSummary,
 splitScriptToShots,
 type FilmSegment,
 } from "../../lib/video-batch";
-import { Chip, DialogHeader, DialogPanel, DialogShell } from "../ui";
+import { Chip, DialogHeader, DialogPanel, DialogShell, Textarea } from "../ui";
 
 export function TextToFilmDialog(props: {
   nodes: CanvasNode[];
@@ -60,15 +60,7 @@ export function TextToFilmDialog(props: {
         <label className="block pt-3 text-xs font-medium text-[var(--dim)]" htmlFor="text-to-film-script">
           文案（空行分段，每段一镜；长段按句拆）
         </label>
-        <textarea
-          id="text-to-film-script"
-          aria-label="图文成片文案"
-          value={script}
-          onChange={(e) => setScript(e.target.value)}
-          rows={7}
-          placeholder={"小鹿推开木门，探出头来。\n\n等我一下，马上就好！"}
-          className="mt-1.5 w-full resize-y rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm leading-relaxed outline-none focus:border-[var(--accent)]"
-        />
+        <Textarea variant="bare" id="text-to-film-script" aria-label="图文成片文案" value={script} onChange={(e) => setScript(e.target.value)} rows={7} placeholder={"小鹿推开木门，探出头来。\n\n等我一下，马上就好！"} className="mt-1.5 w-full resize-y rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm leading-relaxed outline-none focus:border-[var(--accent)]" />
         <p aria-label="拆镜预览摘要" className="pt-2 text-xs text-[var(--dim)]">
           {filmSummary(segments)}
           {segments.length > 0 && props.existingShots > 0

@@ -6,7 +6,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { ColorInput } from "../../ui";
+import { ColorInput, Slider } from "../../ui";
 export function TextStyleSection(props: {
   data: Record<string, string>;
   node: CanvasNode;
@@ -81,18 +81,9 @@ export function TextStyleSection(props: {
                   <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">
                     字号
                   </span>
-                  <input
-                    type="range"
-                    aria-label="字号"
-                    min={12}
-                    max={96}
-                    step={1}
-                    value={Math.round(style.fontSize)}
-                    onChange={(e) =>
-                      apply({ fontSize: Number(e.target.value), preset: "" })
-                    }
-                    className="min-w-0 flex-1"
-                  />
+                  <Slider label="字号" min={12} max={96} step={1} value={Math.round(style.fontSize)} onChange={(v) =>
+                      apply({ fontSize: v, preset: "" })
+                    } />
                   <span className="w-10 shrink-0 text-right text-[13px] tabular-nums">
                     {Math.round(style.fontSize)}px
                   </span>

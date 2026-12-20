@@ -10,7 +10,7 @@ import { CARD_COLORS, tintOf } from "../../lib/tokens";
 import { type CanvasNode, type FieldDef, type Kind } from "../../lib/types";
 import { designSummary } from "../../lib/ui-design";
 
-import { IconButton } from "../ui";
+import { IconButton, Input } from "../ui";
 
 import { parseDesign } from "../../lib/ui-design";
 import { LayoutDashboard, X } from "lucide-react";
@@ -331,8 +331,6 @@ export function Inspector(props: InspectorProps) {
     if (!Number.isFinite(id) || id <= 0) return null;
     return props.allNodes.find((n) => n.id === id) ?? null;
   };
-  const inputCls =
-    "w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm leading-relaxed outline-none transition-colors placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]";
 
   const categoryField = meta.fields.find((f) => f.key === "category") ?? null;
   const primaryKeys = PRIMARY_FIELDS[node.kind];
@@ -362,7 +360,6 @@ export function Inspector(props: InspectorProps) {
       data={data}
       setData={setData}
       locked={locked}
-      inputCls={inputCls}
       showNotice={props.showNotice}
     />
   );
@@ -457,24 +454,16 @@ export function Inspector(props: InspectorProps) {
       </div>
 
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-3.5 pb-4 pt-3">
-        <input
-          id="node-title"
-          aria-label="卡片名称"
-          className={`${inputCls} text-[15px] font-semibold tracking-tight`}
-          {...FIELDS.expandPrompt.name}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder={meta.defaultTitle}
-        />
+        <Input variant="compact" id="node-title" aria-label="卡片名称" className="font-semibold tracking-tight" style={{ fontSize: 15 }} {...FIELDS.expandPrompt.name} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={meta.defaultTitle} />
 
         {primaryFields.map(renderField)}
 
         <TextStyleSection data={data} node={node} setData={setData} setTextStyleOpen={setTextStyleOpen} textStyleOpen={textStyleOpen} />
         <ShapeStyleSection data={data} node={node} setData={setData} setTextStyleOpen={setTextStyleOpen} textStyleOpen={textStyleOpen} />
-        <PropsSection categoryField={categoryField} color={color} data={data} imageOptions={imageOptions} inputCls={inputCls} node={node} propsOpen={propsOpen} setColor={setColor} setData={setData} setPropsOpen={setPropsOpen} />
+        <PropsSection categoryField={categoryField} color={color} data={data} imageOptions={imageOptions} node={node} propsOpen={propsOpen} setColor={setColor} setData={setData} setPropsOpen={setPropsOpen} />
         <MoreFieldsSection moreFieldsOpen={moreFieldsOpen} renderField={renderField} secondaryFields={secondaryFields} secondaryFilled={secondaryFilled} setMoreFieldsOpen={setMoreFieldsOpen} />
-        <LockSection data={data} flushSave={flushSave} imageOptions={imageOptions} inputCls={inputCls} lockOpen={lockOpen} locked={locked} node={node} nodeTitle={nodeTitle} props={props} setData={setData} setLockOpen={setLockOpen} />
-        <ShotFramesSection data={data} imageOptions={imageOptions} inputCls={inputCls} node={node} nodeTitle={nodeTitle} props={props} setData={setData} setShotExtraOpen={setShotExtraOpen} shotExtraOpen={shotExtraOpen} title={title} />
+        <LockSection data={data} flushSave={flushSave} imageOptions={imageOptions} lockOpen={lockOpen} locked={locked} node={node} nodeTitle={nodeTitle} props={props} setData={setData} setLockOpen={setLockOpen} />
+        <ShotFramesSection data={data} imageOptions={imageOptions} node={node} nodeTitle={nodeTitle} props={props} setData={setData} setShotExtraOpen={setShotExtraOpen} shotExtraOpen={shotExtraOpen} title={title} />
         <ShotQcSection data={data} node={node} props={props} qcOpen={qcOpen} setData={setData} setQcOpen={setQcOpen} />
         <ImageQcSection data={data} imageQcOpen={imageQcOpen} node={node} setData={setData} setImageQcOpen={setImageQcOpen} title={title} />
         <AnimInspectorSection animOpen={animOpen} data={data} node={node} props={props} setAnimOpen={setAnimOpen} setData={setData} title={title} />

@@ -15,7 +15,7 @@ import { isFavorite, isPinned, summaryLines, tagsOf } from "../../lib/node-utils
 import { CARD_COLORS, tintOf } from "../../lib/tokens";
 import type { Board, CanvasNode, Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { DialogPanel, EmptyState, IconButton, Spinner } from "../ui";
+import { DialogPanel, EmptyState, IconButton, Spinner, Input } from "../ui";
 
 /* ---- Round 5 components: onboarding, global search, empty states,
    resilient images ---- */
@@ -277,12 +277,7 @@ export function GlobalSearch(props: {
       <DialogPanel label="全局搜索" size="xl" column flush maxHeight="76%">
         <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
           <Search size={18} className="shrink-0 text-[var(--accent)]" />
-          <input
-            ref={inputRef}
-            aria-label="全局搜索与命令面板：卡片、标签、项目、命令"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
+          <Input variant="bare" ref={inputRef} aria-label="全局搜索与命令面板：卡片、标签、项目、命令" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
               // IME composition: Enter/arrows belong to the candidate
               // window, not to search navigation (v1.5.5).
               if (e.nativeEvent.isComposing) return;
@@ -296,11 +291,7 @@ export function GlobalSearch(props: {
                 e.preventDefault();
                 runItem(flat[active]);
               }
-            }}
-            placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…"
-            className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[var(--dim)]"
-            style={{ boxShadow: "none" }}
-          />
+            }} placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[var(--dim)]" style={{ boxShadow: "none" }} />
           <IconButton
             type="button"
             aria-label="关闭全局搜索"

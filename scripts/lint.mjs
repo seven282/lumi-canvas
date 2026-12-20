@@ -415,12 +415,15 @@ for (const [needle, detail] of [
 // Caps are the measured counts when each batch landed; lower a
 // cap in the same change that removes controls, never raise one.
 // select + type="color" reached zero in batch 1 (Select /
-// ColorInput) and stay zero. main.tsx error-boundary buttons are
+// ColorInput); input/textarea reached zero in batch 2
+// (v1.6.23: Input/Textarea variants + Slider + FileInput, the
+// per-file inputCls strings and their prop chain deleted).
+// Only button remains. main.tsx error-boundary buttons are
 // out of scope: they must render when the app itself has crashed.
 const NATIVE_CAPS = [
   ["button", 428], // v1.6.22 batch 1 baseline
-  ["input", 63], // v1.6.22: 71 - 8 colour inputs -> ColorInput
-  ["textarea", 13], // v1.6.22 batch 1 baseline
+  ["input", 0], // v1.6.23 batch 2: all -> Input/Slider/FileInput
+  ["textarea", 0], // v1.6.23 batch 2: all -> Textarea
   ["select", 0], // v1.6.22: all 18 -> Select
 ];
 const nativeScope = srcFiles.filter(
@@ -444,19 +447,25 @@ for (const [tag, cap] of NATIVE_CAPS) {
     );
   }
 }
-{
-  let colorCount = 0;
+for (const [type, component] of [
+  ["color", "ColorInput"],
+  ["range", "Slider"],
+  ["file", "FileInput"],
+]) {
+  let count = 0;
   for (const file of nativeScope) {
-    colorCount += (
-      readFileSync(join(root, file), "utf8").match(/type="color"/g) ?? []
+    count += (
+      readFileSync(join(root, file), "utf8").match(
+        new RegExp(`type="${type}"`, "g"),
+      ) ?? []
     ).length;
   }
-  if (colorCount > 0) {
+  if (count > 0) {
     fail(
       "client/src/components",
       0,
       "native-control-ratchet",
-      `原生 type="color" ${colorCount} 处，统一用 ui 的 ColorInput`,
+      `原生 type="${type}" ${count} 处，统一用 ui 的 ${component}`,
     );
   }
 }

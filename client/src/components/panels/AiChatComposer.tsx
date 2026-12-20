@@ -4,7 +4,7 @@ import { api } from "../../api";
 import { hasCardImage } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
-import { ScrollRow, Spinner } from "../ui";
+import { ScrollRow, Spinner, Textarea } from "../ui";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowUp, Bot, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -444,18 +444,11 @@ export function AiChatComposer(props: {
           own surface tones, send button nested in its right end,
           focus ring follows the capsule instead of a rectangle. */}
       <div className="ai-capsule mt-2 flex items-end gap-1.5 r-xl border border-[var(--border)] bg-[var(--surface-2)] py-1.5 pl-4 pr-1.5">
-        <textarea
-          ref={inputRef}
-          aria-label="给 Muse 的话，选中图片会自动带上引用"
-          {...FIELDS.sendToChat.instruction}
-          rows={1}
-          value={input}
-          onChange={(e) => {
+        <Textarea variant="bare" ref={inputRef} aria-label="给 Muse 的话，选中图片会自动带上引用" {...FIELDS.sendToChat.instruction} rows={1} value={input} onChange={(e) => {
             setInput(e.target.value);
             setError("");
             at.onInputChange(e.target.value, e.target.selectionStart ?? e.target.value.length);
-          }}
-          onKeyDown={(e) => {
+          }} onKeyDown={(e) => {
             if (at.pickerOpen && e.key === "Escape") {
               e.stopPropagation();
               at.closePicker();
@@ -478,10 +471,7 @@ export function AiChatComposer(props: {
               e.preventDefault();
               send.mutate();
             }
-          }}
-          placeholder={placeholder}
-          className="capsule-input max-h-[128px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm leading-relaxed text-[var(--text)] outline-none placeholder:text-[var(--dim)]"
-        />
+          }} placeholder={placeholder} className="capsule-input max-h-[128px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm leading-relaxed text-[var(--text)] outline-none placeholder:text-[var(--dim)]" />
         <button
           type="button"
           aria-label={

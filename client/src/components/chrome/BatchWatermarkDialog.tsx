@@ -12,7 +12,7 @@ WATERMARK_POSITIONS,
 type WatermarkPosition,
 } from "../../lib/watermark";
 import type { CanvasNode } from "../../lib/types";
-import { Chip, DialogHeader, DialogShell, Spinner } from "../ui";
+import { Chip, DialogHeader, DialogShell, Spinner, Input, Slider } from "../ui";
 
 export function BatchWatermarkDialog(props: {
   targets: CanvasNode[];
@@ -61,14 +61,7 @@ export function BatchWatermarkDialog(props: {
           onClose={props.onClose}
           closeLabel="关闭批量打水印"
         />
-        <input
-          aria-label="批量水印文字"
-          value={text}
-          maxLength={40}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="水印文字，如：小鹿 lumi · 样张"
-          className="mt-3 w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2.5 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]"
-        />
+        <Input variant="compact" aria-label="批量水印文字" value={text} maxLength={40} onChange={(e) => setText(e.target.value)} placeholder="水印文字，如：小鹿 lumi · 样张" className="mt-3" />
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="批量水印位置">
           {WATERMARK_POSITIONS.map((pos) => (
             <Chip
@@ -82,16 +75,7 @@ export function BatchWatermarkDialog(props: {
         </div>
         <label className="mt-3 flex items-center gap-2 text-xs text-[var(--dim)]">
           不透明度 {opacity}%
-          <input
-            type="range"
-            min={10}
-            max={90}
-            step={5}
-            value={opacity}
-            aria-label="批量水印不透明度"
-            className="min-w-0 flex-1"
-            onChange={(e) => setOpacity(Number(e.target.value))}
-          />
+          <Slider min={10} max={90} step={5} value={opacity} label="批量水印不透明度" onChange={(v) => setOpacity(v)} />
         </label>
         <button
           type="button"

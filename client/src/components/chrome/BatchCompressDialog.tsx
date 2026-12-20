@@ -13,7 +13,7 @@ type CompressSettings,
 } from "../../lib/batch-compress";
 import { IMAGE_FORMATS, type ImageFormat } from "../../lib/image-format";
 import type { CanvasNode } from "../../lib/types";
-import { Chip, DialogHeader, DialogShell, Spinner } from "../ui";
+import { Chip, DialogHeader, DialogShell, Spinner, Slider } from "../ui";
 
 export function BatchCompressDialog(props: {
   targets: CanvasNode[];
@@ -102,17 +102,7 @@ export function BatchCompressDialog(props: {
         </div>
         <label className="mt-3 flex items-center gap-2 text-xs text-[var(--dim)]">
           质量 {settings.quality}
-          <input
-            type="range"
-            min={40}
-            max={98}
-            step={1}
-            value={settings.quality}
-            disabled={settings.format === "png"}
-            aria-label="批量压缩质量"
-            className="min-w-0 flex-1"
-            onChange={(e) => patch({ quality: Number(e.target.value) })}
-          />
+          <Slider min={40} max={98} step={1} value={settings.quality} disabled={settings.format === "png"} label="批量压缩质量" onChange={(v) => patch({ quality: v })} />
         </label>
         <button
           type="button"

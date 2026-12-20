@@ -79,13 +79,12 @@ describe("统一开关/勾选组件", () => {
     expect(tokens).toContain("--switch-on: #30d158");
   });
 
-  test("滑杆/下拉/原生勾选全局同一规格", () => {
+  test("滑杆/下拉规格归 ui 组件类（v1.6.22/23 收归）", () => {
     const css = read("client/src/styles/components.css");
-    expect(css).toContain('input[type="range"]::-webkit-slider-thumb');
-    expect(css).toContain('input[type="range"]::-moz-range-progress');
-    expect(css).toContain("accent-color: var(--accent)");
-    expect(css).toContain('input[type="checkbox"]:not(.sr-only)');
-    expect(css).toMatch(/select \{[^}]*appearance: none/);
+    expect(css).toContain(".ui-slider::-webkit-slider-thumb");
+    expect(css).toContain(".ui-slider::-moz-range-progress");
+    expect(css).not.toContain('input[type="range"]');
+    expect(css).toMatch(/\.ui-select \{[^}]*appearance: none/);
   });
 
   test("分段选择触控高升到 36px", () => {

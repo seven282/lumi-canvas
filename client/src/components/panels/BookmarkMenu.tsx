@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, Check, SquarePen, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
-import { EmptyState, SkeletonRows } from "../ui";
+import { EmptyState, SkeletonRows, Input } from "../ui";
 
 /** Saved viewport bookmarks hanging off the zoom cluster. */
 export function BookmarkMenu(props: {
@@ -92,14 +92,7 @@ export function BookmarkMenu(props: {
           create.mutate();
         }}
       >
-        <input
-          aria-label="书签视角名称"
-          value={name}
-          {...FIELDS.createBookmark.name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={`视角 ${bookmarks.length + 1}（可改名）`}
-          className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
-        />
+        <Input variant="pill" aria-label="书签视角名称" value={name} {...FIELDS.createBookmark.name} onChange={(e) => setName(e.target.value)} placeholder={`视角 ${bookmarks.length + 1}（可改名）`} className="min-w-0 flex-1 pl-3" />
         <button
           type="submit"
           aria-label="保存当前视角"
@@ -141,14 +134,7 @@ export function BookmarkMenu(props: {
                     if (draftName.trim()) rename.mutate({ id: b.id, name: draftName.trim() });
                   }}
                 >
-                  <input
-                    aria-label={`书签「${b.name}」的新名称`}
-                    value={draftName}
-                    {...FIELDS.renameBookmark.name}
-                    autoFocus
-                    onChange={(e) => setDraftName(e.target.value)}
-                    className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface-2)] px-3 py-1.5 text-sm outline-none focus:border-[var(--accent)]"
-                  />
+                  <Input variant="pill" aria-label={`书签「${b.name}」的新名称`} value={draftName} {...FIELDS.renameBookmark.name} autoFocus onChange={(e) => setDraftName(e.target.value)} className="min-w-0 flex-1 pl-3" />
                   <button type="submit" aria-label="保存书签新名称" disabled={rename.isPending || !draftName.trim()}
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-50">
                     <Check size={14} />

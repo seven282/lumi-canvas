@@ -77,8 +77,8 @@ describe("ui primitives batch 1 (Select / ColorInput)", () => {
     // Lower both together in later batches, never raise.
     const caps: Record<string, number> = {
       button: 428,
-      input: 63,
-      textarea: 13,
+      input: 0, // v1.6.23 batch 2 cleared input/textarea
+      textarea: 0,
       select: 0,
     };
     for (const [tag, cap] of Object.entries(caps)) {

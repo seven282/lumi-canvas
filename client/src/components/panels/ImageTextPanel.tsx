@@ -8,7 +8,7 @@ import { LayerSwatches } from "./LayersPanel";
 import { Bold, Trash2 } from "lucide-react";
 import type { useImageEditor } from "../../hooks/useImageEditor";
 
-import { ColorInput } from "../ui";
+import { ColorInput, Slider, Textarea } from "../ui";
 export function ImageTextPanel(props: {
   ed: ReturnType<typeof useImageEditor>;
   showNotice: (t: string) => void;
@@ -81,16 +81,9 @@ export function ImageTextPanel(props: {
           ) : (
             <>
               <div className="flex items-start gap-1.5">
-                <textarea
-                  aria-label="图片文字内容"
-                  rows={2}
-                  value={selectedLayer.text}
-                  placeholder="输入文字，支持换行"
-                  onChange={(e) =>
+                <Textarea variant="compact" aria-label="图片文字内容" rows={2} value={selectedLayer.text} placeholder="输入文字，支持换行" onChange={(e) =>
                     patchLayer(selectedLayer.id, { text: e.target.value })
-                  }
-                  className="min-w-0 flex-1 resize-none rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
-                />
+                  } className="min-w-0 flex-1 resize-none" />
                 <button
                   type="button"
                   aria-label="删除这段文字"
@@ -159,20 +152,11 @@ export function ImageTextPanel(props: {
                 <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">
                   大小
                 </span>
-                <input
-                  type="range"
-                  aria-label="文字大小"
-                  min={0.02}
-                  max={0.18}
-                  step={0.002}
-                  value={selectedLayer.size}
-                  onChange={(e) =>
+                <Slider label="文字大小" min={0.02} max={0.18} step={0.002} value={selectedLayer.size} onChange={(v) =>
                     patchLayer(selectedLayer.id, {
-                      size: Number(e.target.value),
+                      size: v,
                     })
-                  }
-                  className="min-w-0 flex-1"
-                />
+                  } />
               </div>
               <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="文字字体">
                 {FONT_PRESETS.map((f) => (
@@ -184,8 +168,7 @@ export function ImageTextPanel(props: {
               </div>
               <div className="mt-2.5 flex items-center gap-2">
                 <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">弯曲</span>
-                <input type="range" aria-label="文字弯曲程度" min={-100} max={100} step={5} value={selectedLayer.curve ?? 0}
-                  onChange={(e) => patchLayer(selectedLayer.id, { curve: Number(e.target.value) })} className="min-w-0 flex-1" />
+                <Slider label="文字弯曲程度" min={-100} max={100} step={5} value={selectedLayer.curve ?? 0} onChange={(v) => patchLayer(selectedLayer.id, { curve: v })} />
               </div>
               <div className="mt-2.5 flex items-center gap-1.5">
                 <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">

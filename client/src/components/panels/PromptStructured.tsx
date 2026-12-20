@@ -9,7 +9,7 @@ parseStructuredPrompt,
 structuredSummary,
 type PromptFieldKey,
 } from "../../lib/prompt-structured";
-import { AdvancedFold } from "../ui";
+import { AdvancedFold, Input } from "../ui";
 
 export function PromptStructured(props: {
   instruction: string;
@@ -28,13 +28,7 @@ export function PromptStructured(props: {
             className="flex min-w-0 flex-col gap-1 text-[11px] font-medium text-[var(--dim)]"
           >
             {field.label}
-            <input
-              aria-label={`结构化提示词：${field.label}`}
-              value={fields[field.key]}
-              placeholder={field.placeholder}
-              onChange={(e) => setField(field.key, e.target.value)}
-              className="w-full min-w-0 r-sm border border-transparent bg-[var(--surface-2)] px-2.5 py-1.5 text-[13px] text-[var(--text)] outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]"
-            />
+            <Input variant="dense" aria-label={`结构化提示词：${field.label}`} value={fields[field.key]} placeholder={field.placeholder} onChange={(e) => setField(field.key, e.target.value)} className="min-w-0 text-[var(--text)]" />
           </label>
         ))}
       </div>

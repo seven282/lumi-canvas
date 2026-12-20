@@ -10,12 +10,11 @@ import { LayerSwatches } from "./LayerSwatches";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Copy, ScissorsLineDashed, Trash2, Type, Upload } from "lucide-react";
 import type { LayersPanelProps } from "./LayersPanel";
 
-import { Select } from "../ui";
+import { Select, Input, Slider, Textarea } from "../ui";
 export function LayerEditor(props: {
   layer: CardLayer;
   card: CanvasNode | null;
   readOnly: boolean;
-  inputCls: string;
   chipBtn: (active: boolean) => string;
   setLayerOpacity: (layer: CardLayer, opacity: number) => void;
   onPatchBuiltin: LayersPanelProps["onPatchBuiltin"];
@@ -27,7 +26,7 @@ export function LayerEditor(props: {
   onCutout: LayersPanelProps["onCutout"];
   onEditImageText: LayersPanelProps["onEditImageText"];
 }) {
-  const { layer, card, inputCls, chipBtn, setLayerOpacity } = props;
+  const { layer, card, chipBtn, setLayerOpacity } = props;
   if (!card) return null;
   const locked = layer.locked || props.readOnly;
   const ov = layer.overlay;
@@ -35,17 +34,7 @@ export function LayerEditor(props: {
     <div className="space-y-2.5 px-3 pb-3 pt-1">
       <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
         <span className="w-14 shrink-0">透明度 {Math.round(layer.opacity * 100)}%</span>
-        <input
-          type="range"
-          aria-label={`图层「${layer.name}」透明度`}
-          min={5}
-          max={100}
-          step={1}
-          value={Math.round(layer.opacity * 100)}
-          disabled={locked}
-          onChange={(e) => setLayerOpacity(layer, Number(e.target.value) / 100)}
-          className="min-w-0 flex-1"
-        />
+        <Slider label={`图层「${layer.name}」透明度`} min={5} max={100} step={1} value={Math.round(layer.opacity * 100)} disabled={locked} onChange={(v) => setLayerOpacity(layer, v / 100)} />
       </label>
       <div className="flex items-center gap-2">
         <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-[var(--dim)]">
@@ -68,21 +57,11 @@ export function LayerEditor(props: {
       </div>
       <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
         <span className="w-14 shrink-0">阴影 {Math.round(layer.shadow)}px</span>
-        <input
-          type="range"
-          aria-label={`图层「${layer.name}」阴影`}
-          min={0}
-          max={32}
-          step={1}
-          value={Math.round(layer.shadow)}
-          disabled={locked}
-          onChange={(e) => {
-            const shadow = Number(e.target.value);
+        <Slider label={`图层「${layer.name}」阴影`} min={0} max={32} step={1} value={Math.round(layer.shadow)} disabled={locked} onChange={(v) => {
+            const shadow = v;
             if (layer.builtin) props.onPatchBuiltin(card, layer.id, { shadow });
             else props.onPatchOverlay(card, layer.id, { shadow });
-          }}
-          className="min-w-0 flex-1"
-        />
+          }} />
       </label>
       {layer.locked && (
         <p className="text-xs text-[var(--dim)]">这一层已锁定，点锁图标解锁后才能改。</p>
@@ -129,39 +108,21 @@ export function LayerEditor(props: {
       {layer.id === "text" && layer.builtin && (
         <div className="space-y-2">
           {card.kind !== "text" && card.kind !== "shape" && (
-            <input
-              key={`${card.id}-title-${card.title}`}
-              aria-label="卡片标题（文字层）"
-              defaultValue={card.title}
-              placeholder="卡片标题"
-              disabled={locked}
-              {...FIELDS.updateNode.title}
-              onBlur={(e) => {
+            <Input variant="compact" key={`${card.id}-title-${card.title}`} aria-label="卡片标题（文字层）" defaultValue={card.title} placeholder="卡片标题" disabled={locked} {...FIELDS.updateNode.title} onBlur={(e) => {
                 const title = e.target.value.trim();
                 if (title && title !== card.title) props.onSaveCardText(card, {}, title);
-              }}
-              className={inputCls}
-            />
+              }} />
           )}
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-[var(--dim)]">
               {primaryTextFieldOf(card.kind).label}
             </span>
-            <textarea
-              key={`${card.id}-text-${card.data[primaryTextFieldOf(card.kind).key] ?? ""}`}
-              aria-label={`${primaryTextFieldOf(card.kind).label}（文字层）`}
-              defaultValue={card.data[primaryTextFieldOf(card.kind).key] ?? ""}
-              placeholder="直接在这里改文字，失焦保存"
-              rows={3}
-              disabled={locked}
-              onBlur={(e) => {
+            <Textarea variant="compact" key={`${card.id}-text-${card.data[primaryTextFieldOf(card.kind).key] ?? ""}`} aria-label={`${primaryTextFieldOf(card.kind).label}（文字层）`} defaultValue={card.data[primaryTextFieldOf(card.kind).key] ?? ""} placeholder="直接在这里改文字，失焦保存" rows={3} disabled={locked} onBlur={(e) => {
                 const key = primaryTextFieldOf(card.kind).key;
                 if (e.target.value !== (card.data[key] ?? "")) {
                   props.onSaveCardText(card, { [key]: e.target.value });
                 }
-              }}
-              className={`${inputCls} resize-none`}
-            />
+              }} className="resize-none" />
           </label>
         </div>
       )}
@@ -208,17 +169,7 @@ export function LayerEditor(props: {
               />
               <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
                 <span className="w-14 shrink-0">描边宽 {shapeStyleOf(card.data).strokeWidth}px</span>
-                <input
-                  type="range"
-                  aria-label="描边宽度"
-                  min={0}
-                  max={16}
-                  step={1}
-                  value={shapeStyleOf(card.data).strokeWidth}
-                  disabled={locked}
-                  onChange={(e) => props.onSaveCardText(card, { strokeWidth: e.target.value })}
-                  className="min-w-0 flex-1"
-                />
+                <Slider label="描边宽度" min={0} max={16} step={1} value={shapeStyleOf(card.data).strokeWidth} disabled={locked} onChange={(v) => props.onSaveCardText(card, { strokeWidth: String(v) })} />
               </label>
             </>
           ) : (
@@ -232,17 +183,7 @@ export function LayerEditor(props: {
               />
               <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
                 <span className="w-14 shrink-0">描边宽 {builtinStateOf(card, "stroke").width ?? (card.kind === "frame" ? 1.6 : 1)}px</span>
-                <input
-                  type="range"
-                  aria-label="描边宽度"
-                  min={0}
-                  max={6}
-                  step={0.5}
-                  value={builtinStateOf(card, "stroke").width ?? (card.kind === "frame" ? 1.6 : 1)}
-                  disabled={locked}
-                  onChange={(e) => props.onPatchBuiltin(card, "stroke", { width: Number(e.target.value) })}
-                  className="min-w-0 flex-1"
-                />
+                <Slider label="描边宽度" min={0} max={6} step={0.5} value={builtinStateOf(card, "stroke").width ?? (card.kind === "frame" ? 1.6 : 1)} disabled={locked} onChange={(v) => props.onPatchBuiltin(card, "stroke", { width: v })} />
               </label>
             </>
           )}
@@ -251,33 +192,14 @@ export function LayerEditor(props: {
 
       {ov && ov.type === "text" && (
         <div className="space-y-2">
-          <textarea
-            key={`${card.id}-${ov.id}-${ov.text}`}
-            aria-label={`文字层「${ov.name}」内容`}
-            defaultValue={ov.text}
-            placeholder="输入文字，支持换行"
-            rows={2}
-            disabled={locked}
-            onBlur={(e) => {
+          <Textarea variant="compact" key={`${card.id}-${ov.id}-${ov.text}`} aria-label={`文字层「${ov.name}」内容`} defaultValue={ov.text} placeholder="输入文字，支持换行" rows={2} disabled={locked} onBlur={(e) => {
               if (e.target.value !== ov.text) {
                 props.onPatchOverlay(card, ov.id, { text: e.target.value });
               }
-            }}
-            className={`${inputCls} resize-none`}
-          />
+            }} className="resize-none" />
           <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
             <span className="w-14 shrink-0">字号</span>
-            <input
-              type="range"
-              aria-label="文字层字号"
-              min={3}
-              max={20}
-              step={0.5}
-              value={Math.round(ov.size * 1000) / 10}
-              disabled={locked}
-              onChange={(e) => props.onPatchOverlay(card, ov.id, { size: Number(e.target.value) / 100 })}
-              className="min-w-0 flex-1"
-            />
+            <Slider label="文字层字号" min={3} max={20} step={0.5} value={Math.round(ov.size * 1000) / 10} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { size: v / 100 })} />
           </label>
           <p className="field-label">文字颜色</p>
           <LayerSwatches
@@ -337,13 +259,11 @@ export function LayerEditor(props: {
           </div>
           <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
             <span className="w-14 shrink-0">弯曲 {Math.round(ov.curve)}</span>
-            <input type="range" aria-label="文字弯曲程度" min={-100} max={100} step={5} value={Math.round(ov.curve)} disabled={locked}
-              onChange={(e) => props.onPatchOverlay(card, ov.id, { curve: Number(e.target.value) })} className="min-w-0 flex-1" />
+            <Slider label="文字弯曲程度" min={-100} max={100} step={5} value={Math.round(ov.curve)} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { curve: v })} />
           </label>
           <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
             <span className="w-14 shrink-0">描边宽 {ov.strokeTextWidth}px</span>
-            <input type="range" aria-label="文字描边宽度" min={0} max={12} step={0.5} value={ov.strokeTextWidth} disabled={locked}
-              onChange={(e) => props.onPatchOverlay(card, ov.id, { strokeTextWidth: Number(e.target.value) })} className="min-w-0 flex-1" />
+            <Slider label="文字描边宽度" min={0} max={12} step={0.5} value={ov.strokeTextWidth} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { strokeTextWidth: v })} />
           </label>
           <p className="field-label">描边颜色</p>
           <LayerSwatches
@@ -392,11 +312,11 @@ export function LayerEditor(props: {
           />
           <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
             <span className="w-14 shrink-0">宽度 {Math.round(ov.w * 100)}%</span>
-            <input type="range" aria-label="图形层宽度" min={8} max={110} step={1} value={Math.round(ov.w * 100)} disabled={locked} onChange={(e) => props.onPatchOverlay(card, ov.id, { w: Number(e.target.value) / 100 })} className="min-w-0 flex-1" />
+            <Slider label="图形层宽度" min={8} max={110} step={1} value={Math.round(ov.w * 100)} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { w: v / 100 })} />
           </label>
           <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
             <span className="w-14 shrink-0">高度 {Math.round(ov.h * 100)}%</span>
-            <input type="range" aria-label="图形层高度" min={5} max={110} step={1} value={Math.round(ov.h * 100)} disabled={locked} onChange={(e) => props.onPatchOverlay(card, ov.id, { h: Number(e.target.value) / 100 })} className="min-w-0 flex-1" />
+            <Slider label="图形层高度" min={5} max={110} step={1} value={Math.round(ov.h * 100)} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { h: v / 100 })} />
           </label>
           <p className="text-xs text-[var(--dim)]">在卡片上拖动图形移动，拖右下角缩放；导出时自动合并。</p>
         </div>

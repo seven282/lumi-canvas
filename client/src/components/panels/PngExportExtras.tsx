@@ -1,7 +1,7 @@
 // PNG export extras （水印预览 + 格式转换， v1.2.7 split from
 // PngExportDialog): watermark text/position/opacity fold and the
 // PNG/JPEG/WebP format picker with lossy quality.
-import { AdvancedFold } from "../ui";
+import { AdvancedFold, Input } from "../ui";
 import { CutoutSlider } from "./CutoutSlider";
 import {
 WATERMARK_POSITIONS,
@@ -77,14 +77,7 @@ export function WatermarkFold(props: {
   return (
     <AdvancedFold label="水印预览" hint={props.text || "可空"}>
       <div className="space-y-2.5">
-        <input
-          aria-label="水印文字，留空不加水印"
-          value={props.text}
-          maxLength={40}
-          onChange={(e) => props.onText(e.target.value)}
-          placeholder="水印文字，如：小鹿 lumi · 样张（留空不加）"
-          className="w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
-        />
+        <Input variant="compact" aria-label="水印文字，留空不加水印" value={props.text} maxLength={40} onChange={(e) => props.onText(e.target.value)} placeholder="水印文字，如：小鹿 lumi · 样张（留空不加）" />
         <div className="wrap-row" role="group" aria-label="水印位置">
           <span className="field-label">位置</span>
           {WATERMARK_POSITIONS.map((pos) => (

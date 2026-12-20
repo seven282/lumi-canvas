@@ -8,7 +8,7 @@ import { summaryLines, tagsOf } from "../../lib/node-utils";
 import { saveBlob, saveNoticeText } from "../../lib/save-file";
 import { type CanvasNode, type Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, ScrollRow, Spinner, useDialogKeyboard } from "../ui";
+import { Button, ScrollRow, Spinner, useDialogKeyboard, Input } from "../ui";
 import { ChevronLeft, ChevronRight, Copy, Download, Eye, GitCompare, History, Maximize, ScissorsLineDashed, SquarePen, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { FIELDS } from "../../lib/fields";
@@ -125,14 +125,7 @@ export function HistoryPanel(props: {
           setName("");
         }}
       >
-        <input
-          aria-label="新版本名称"
-          value={name}
-          {...FIELDS.createSnapshot.name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="版本名，如：定稿前备份"
-          className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface-2)] px-3.5 py-2 text-sm outline-none focus:border-[var(--accent)] focus:bg-[var(--surface)]"
-        />
+        <Input variant="pill" aria-label="新版本名称" value={name} {...FIELDS.createSnapshot.name} onChange={(e) => setName(e.target.value)} placeholder="版本名，如：定稿前备份" className="min-w-0 flex-1 pl-3.5" />
         <button
           type="submit"
           disabled={props.saving}

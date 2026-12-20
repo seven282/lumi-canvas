@@ -5,7 +5,7 @@ import { clamp, fontPresetOf } from "../../lib/core";
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
 import { type CanvasNode } from "../../lib/types";
 import { OverlayShapeSvg } from "../canvas/OverlaySvg";
-import { DialogHeader, DialogPanel, DialogShell, Spinner } from "../ui";
+import { DialogHeader, DialogPanel, DialogShell, Spinner, Input, Slider } from "../ui";
 import { Crop, Eraser, Paintbrush, PenLine, Sparkles, Trash2, Type } from "lucide-react";
 import { useImageEditor } from "../../hooks/useImageEditor";
 import { ImageTextPanel } from "./ImageTextPanel";
@@ -128,13 +128,7 @@ export function ImageEditor(props: ImageEditorProps) {
         {(tab === "paint" || tab === "inpaint") && (
           <div className="mt-3 space-y-2.5">
             {tab === "inpaint" && (
-              <input
-                aria-label="局部重绘要求"
-                value={inpaintText}
-                onChange={(e) => { setInpaintText(e.target.value); setInpaintError(""); }}
-                placeholder="涂抹区域要变成什么，如：换成一顶红色帽子"
-                className="w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
-              />
+              <Input variant="compact" aria-label="局部重绘要求" value={inpaintText} onChange={(e) => { setInpaintText(e.target.value); setInpaintError(""); }} placeholder="涂抹区域要变成什么，如：换成一顶红色帽子" />
             )}
             {tab === "inpaint" && inpaintError && (
               <p role="alert" className="text-xs font-medium text-[var(--danger)]">{inpaintError}</p>
@@ -161,8 +155,7 @@ export function ImageEditor(props: ImageEditorProps) {
             </div>
             <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
               <span className="w-14 shrink-0">笔粗细</span>
-              <input type="range" aria-label="画笔粗细" min={0.008} max={0.12} step={0.004} value={brushSize}
-                onChange={(e) => setBrushSize(Number(e.target.value))} className="min-w-0 flex-1" />
+              <Slider label="画笔粗细" min={0.008} max={0.12} step={0.004} value={brushSize} onChange={(v) => setBrushSize(v)} />
             </label>
             <p className="text-xs leading-relaxed text-[var(--dim)]">
               {tab === "paint" ? "在图上直接涂抹，应用后烧进图片（原图留在生成历史/回收站可找回时请先存新卡）。" : "先涂抹要改的区域，再写要求点应用：AI 带原图参考生成，只把涂抹区域换掉，其余像素不动。"}
@@ -422,19 +415,13 @@ export function ImageEditor(props: ImageEditorProps) {
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500 text-[11px] font-semibold text-white">
                       {i + 1}
                     </span>
-                    <input
-                      aria-label={`标注 ${i + 1} 的意见`}
-                      className="min-w-0 flex-1 rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
-                      value={a.note}
-                      placeholder="这里要改什么，如：手太长了，改短"
-                      onChange={(e) =>
+                    <Input variant="compact" aria-label={`标注 ${i + 1} 的意见`} className="min-w-0 flex-1" value={a.note} placeholder="这里要改什么，如：手太长了，改短" onChange={(e) =>
                         setAnnotations((prev) =>
                           prev.map((x, j) =>
                             j === i ? { ...x, note: e.target.value } : x,
                           ),
                         )
-                      }
-                    />
+                      } />
                     <button
                       type="button"
                       aria-label={`删除标注 ${i + 1}`}

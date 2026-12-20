@@ -16,10 +16,11 @@ client/src/
       Dialog.tsx           DialogShell + DialogPanel + DialogHeader
                            （弹窗统一基类：遮罩 / sheet / 标题行，
                            全部弹窗只用这一套，v1.2.2）
-      Input.tsx            Input（field / pill）/ Textarea /
-                           Select / ColorInput（v1.6.22 补齐：
-                           下拉与取色唯一入口，原生 select/
-                           type=color 在库外清零）
+      Input.tsx            Input / Textarea（field / pill /
+                           compact / dense / bare 变体）/
+                           Select / ColorInput / FileInput
+                           （v1.6.22/23：原生 select/input/
+                           textarea 在库外全部清零）
       Feedback.tsx         Spinner / SkeletonRows / EmptyState / Toast
       LinkifiedText.tsx    用户文本里的链接唯一渲染（v1.3.5：
                            安全策略在 lib/link-safety，拦截 toast）
@@ -147,7 +148,9 @@ tests/                     单元 + 安全 + 组件护栏测试
    `<button>` / `<input>` / `<select>` / `<textarea>` 数量由
    `scripts/lint.mjs` 封顶、只降不升（分批替换为 ui 组件：
    第一批 Select/ColorInput 已清零原生 select 与
-   type="color"；剩余 button/input/textarea 按批迁移，
+   type="color"，第二批（v1.6.23）Input 变体/Slider/
+   FileInput 已清零原生 input/textarea（inputCls 字符串
+   与其 prop 传递链一并删除）；只剩 button 按批迁移，
    每批同步下调上限）。新代码直接用 ui 组件，不新增原生
    控件。`main.tsx` 错误边界按钮除外（应用崩溃时也要能渲染）。
 
@@ -163,9 +166,10 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `MenuGroup` / `MenuDivider` | 菜单分组标题 / 分隔线 | — |
 | `ContextMenuItem` | 右键菜单行 | `label / hint / danger` |
 | `DialogShell` | 弹窗遮罩壳（Esc 关最上层、Tab 陷阱、焦点进出） | `onClose`，`closeOnEscape` 可关 Esc，子节点为面板 |
-| `Input` / `Textarea` | 文本输入 | `variant: field/pill` |
-| `Select` | 下拉选择（原生 picker + 统一 chevron 规格 `.ui-select`） | 原生 select 属性，`option` 作子节点 |
+| `Input` / `Textarea` | 文本输入 | `variant: field/pill/compact（面板规格）/dense（UI 设计检查器密度）/bare（自有几何）` |
+| `Select` | 下拉选择（原生 picker + 统一 chevron 规格 `.ui-select`） | `variant: compact/dense` 可选，原生 select 属性，`option` 作子节点 |
 | `ColorInput` | 取色（色板/令牌/自定义色唯一入口） | `value`（#rrggbb）/`onChange`，几何走 `className` |
+| `FileInput` | 隐藏文件选择（导入唯一入口，按钮触发 ref） | `accept/multiple/onChange/ref`，恒隐藏 |
 | `Spinner` | 加载圈（全站唯一旋转图标） | `size` |
 | `EmptyState` | 空状态（徽章+标题+提示+下一步，`compact` 菜单版） | `icon/title/hint/compact/actionLabel` |
 | `SkeletonRows` | 面板加载骨架行 | `rows/label` |
@@ -173,7 +177,7 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `Segmented` | 分段选择行（速度/循环…） | `label/value/options/onChange` |
 | `Switch` | 开关（51x31 轨道、44 触控） | `checked/onChange/label` |
 | `Checkbox` / `Radio` | 勾选/单选行（22px 盒、整行 >=44） | `checked/onChange/label` |
-| `Slider` | 滑杆（与全局 range CSS 同一规格） | `value/onChange/label/min/max/step` |
+| `Slider` | 滑杆（规格归 `.ui-slider` 组件类） | `value` 或 `defaultValue+ref`（预览 scrub）/`onChange/label/min/max/step` |
 | `AdvancedFold` | 高级设置折叠（默认收起） | `label/hint` |
 | `HelpSection` | 帮助折叠节（受控展开、条数提示） | `title/hint/open/onToggle` |
 | `ScrollRow` | 全站统一横滑行：箭头与内容同行居中、到头占位隐藏；裸 `overflow-x-auto` 禁止（护栏测试钉住） | `label/regionLabel/role/arrows/tone/size/className/contentClassName` |
