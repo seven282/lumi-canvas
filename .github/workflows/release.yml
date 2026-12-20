@@ -34,7 +34,7 @@ jobs:
             echo "tag $GITHUB_REF_NAME 与 VERSION $expected 不一致，先升版本再打 tag" >&2
             exit 1
           fi
-      - name: 安装集成测试依赖 drizzle-orm（file: 依赖 CI 装不了，只装这一包）
+      - name: 安装集成测试依赖 drizzle-orm（file 依赖 CI 装不了，只装这一包）
         run: |
           mkdir -p node_modules/drizzle-orm
           npm pack drizzle-orm@0.45.2 --silent
