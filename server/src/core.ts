@@ -42,11 +42,32 @@ export const dataInSchema = z
         ([k, v]) => v.length <= (k === "uiDesign" ? UI_DESIGN_MAX : 4000),
       ),
     { message: "卡片字段内容太长了。" },
+  )
+  .refine(
+    (d) => {
+      const { uiDesign: _ui, ...rest } = d;
+      return jsonByteLength(rest) <= CARD_DATA_MAX_BYTES;
+    },
+    { message: "这张卡的数据太大了（超过 64KB），先精简字段内容再保存。" },
   );
 
 /** Blob keys ride along in undo/clone/import payloads. They must
  *  stay plain relative keys — no traversal segments, no leading
  *  slash, no control characters. */
+/** Whole-payload byte budget (item 61): per-card bounds alone let
+ *  5000 cards x 128 fields x 4KB reach GBs in one request. The
+ *  board payload schemas (undo/import/clone) refine with this;
+ *  single-card data is capped separately. */
+export const PAYLOAD_MAX_BYTES = 16 * 1024 * 1024;
+export const CARD_DATA_MAX_BYTES = 64 * 1024;
+const byteEncoder = new TextEncoder();
+export function jsonByteLength(value: unknown): number {
+  return byteEncoder.encode(JSON.stringify(value) ?? "").length;
+}
+export function payloadWithinBudget(value: unknown): boolean {
+  return jsonByteLength(value) <= PAYLOAD_MAX_BYTES;
+}
+
 export const blobKeySchema = z
   .string()
   .max(500)
@@ -400,10 +421,21 @@ export function clampData(
   data: Record<string, string>,
 ): Record<string, string> {
   const out: Record<string, string> = {};
+  // Total byte cap mirrors dataInSchema (item 61): keep adding
+  // fields until the non-uiDesign budget is spent, then stop —
+  // a clamped record must always re-parse.
+  let budget = CARD_DATA_MAX_BYTES;
   for (const [k, v] of Object.entries(data)) {
     if (Object.keys(out).length >= 128) break;
     if (typeof v !== "string") continue;
-    out[k.slice(0, 64)] = v.slice(0, k === "uiDesign" ? UI_DESIGN_MAX : 4000);
+    const key = k.slice(0, 64);
+    const value = v.slice(0, k === "uiDesign" ? UI_DESIGN_MAX : 4000);
+    if (k !== "uiDesign") {
+      const cost = jsonByteLength({ [key]: value });
+      if (cost > budget) continue;
+      budget -= cost;
+    }
+    out[key] = value;
   }
   return out;
 }

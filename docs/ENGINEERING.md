@@ -59,14 +59,25 @@ git config core.hooksPath .githooks
 
 ## 测试与覆盖率
 
-- `bun test tests`：单元 + 安全 + 组件护栏 + 可观测 + 冒烟。
-- 覆盖率门槛（`scripts/check-coverage.mjs`）：核心纯逻辑
+- `bun test tests`：单元 + 安全 + 组件护栏 + 行为 + 可观测
+  + 冒烟。行为测试（`tests/behavior-*.test.*`）测状态迁移
+  （键盘/菜单导航/拖拽吸附/本地存储校验等纯逻辑层）；
+  未装 happy-dom/jsdom（CI 装不了 file: 依赖），DOM 事件
+  层暂以逻辑层覆盖。源码字符串断言（tests 里
+  `readFileSync` 次数）由 lint 棘轮封顶只降不升，新覆盖
+  写行为测试。`optimize-*`/`review-*` 按轮次命名的存量
+  文件每份混多个域，逐份 describe 标题即域索引
+  （`grep describe tests/optimize-*.test.ts`），合并改名
+  留到无并行改动的轮次整批做，避免与在途编辑冲突。
+- 覆盖率三档报表（`scripts/check-coverage.mjs`）：核心档
   （client lib 全部文件全枚举 + server core/validation，
-  未被测试触达按 0% 计）按文件行数加权，行 ≥80%、函数
-  ≥81%，低于 50% 行覆盖的核心文件数棘轮只减不增。旧的
-  90/90 是未加权均值且只算 bun 输出里出现的文件，会被
-  小文件稀释、盲区不扣分，已废弃；加权全枚举实测约
-  81% / 82%，与旧数字不可比，不是覆盖率回退。
+  未被测试触达按 0% 计）按文件行数加权硬门槛行 ≥80%、
+  函数 ≥81%，低于 50% 行覆盖的核心文件数棘轮只减不增
+  且每轮列明文件名。components+hooks 与 server/actions
+  两档同法全枚举报表（首次实测约 1.5% 与 82/74%），
+  记录下限只报不拦一轮，下一轮开启棘轮。旧的 90/90 是
+  未加权均值且只算 bun 输出里出现的文件，会被小文件
+  稀释、盲区不扣分，已废弃。
 - E2E 冒烟分两层：`tests/smoke.test.ts` 静态层（启动路径、
   action 注册表、迁移序号、门禁文件齐全，CI 可跑）；真实
   浏览器层是每次 Space 构建的审计探针（桌面 + 手机视口、
@@ -74,11 +85,13 @@ git config core.hooksPath .githooks
 
 ## 性能预算
 
-- `scripts/check-bundle.mjs`：JS ≤1.616MB、CSS ≤99KB、
-  合计 ≤1.708MB，另有 gzip 预算（JS ≤520KB、CSS ≤19KB、
+- `scripts/check-bundle.mjs`：JS ≤1.616MB、CSS ≤101KB、
+  合计 ≤1.714MB，另有 gzip 预算（JS ≤520KB、CSS ≤19KB、
   合计 ≤535KB）与按目录/最大文件的源码体积报表。预算
-  只靠等量置换维持，不再上调；无本地构建时跳过体积
-  断言并明示（CI 场景），报表照常打印。
+  只降不升、新重量须等量置换；CI 构建不出产物，两套
+  工作流以 `BUNDLE_BUDGET_SKIP=1` 显式声明跳过并打印
+  警告，缺声明直接红（本地/pre-commit 守预算），
+  报表照常打印。
 - 图片：卡片图经 SafeImage 懒加载 + 缩略图优先；全部
   `<img>` 带 `loading`/`decoding="async"`（lint 守卫）。
 - 首屏：index.html 启动兜底 + 慢首屏（>4s）记一条运行

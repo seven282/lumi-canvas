@@ -1,7 +1,10 @@
 // Component engineering (v1.0.0): server actions split by domain
-// under ./actions/ (boards / nodes / media / generation / library /
-// ai / ops / bookmarks); this entry only merges them into the Actions module
-// the client types against — see docs/COMPONENTS.md.
+// under ./actions/ — eleven domain files, 69 actions: boards /
+// nodes / nodes-clone / media / generation / library / ai
+// (ai-ui merged inside ai.ts) / bookmarks / subject-assets /
+// ops. This entry only merges them into the Actions module the
+// client types against — see docs/COMPONENTS.md and the
+// generated docs/API.md (scripts/gen-api-docs.mjs).
 import type { ActionsModule } from "@hatch/space-sdk";
 import { boardActions } from "./actions/boards";
 import { nodeActions } from "./actions/nodes";
@@ -13,8 +16,11 @@ import { aiActions } from "./actions/ai";
 import { opsActions } from "./actions/ops";
 import { bookmarkActions } from "./actions/bookmarks";
 import { subjectAssetActions } from "./actions/subject-assets";
+import { guardActions } from "./viewer-guard";
 
-export const Actions = {
+// Viewer-role guard (item 64): view-role connections are
+// refused write actions server-side; see viewer-guard.ts.
+export const Actions = guardActions({
   ...boardActions,
   ...nodeActions,
   ...nodeCloneActions,
@@ -25,4 +31,4 @@ export const Actions = {
   ...opsActions,
   ...bookmarkActions,
   ...subjectAssetActions,
-} satisfies ActionsModule;
+}) satisfies ActionsModule;

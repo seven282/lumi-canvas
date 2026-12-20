@@ -41,7 +41,7 @@ export function TimelinePreview(props: {
     if (!el) return;
     const db = parseVolumeDb(linkedAudio?.data.volume);
     el.volume = db == null ? 1 : clamp(Math.pow(10, db / 20), 0, 1);
-    if (playing) void el.play().catch(() => undefined);
+    if (playing) void el.play().catch(() => undefined); // accompaniment only: autoplay rejection leaves a silent visual preview, nothing is lost
     else el.pause();
   }, [playing, index, linkedAudio?.id, linkedAudio?.data.volume]);
   if (!shot) return null;
@@ -61,7 +61,7 @@ export function TimelinePreview(props: {
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-dialog flex flex-col bg-[var(--stage-overlay)] backdrop-blur-sm">
       <div className="flex items-center gap-2 px-4 pt-safe-offset-3 text-[var(--on-solid)]">
-        <p className="flex-1 truncate text-sm font-semibold">
+        <p className="flex-1 truncate text-sm font-semibold" title={`镜 ${shotSeqLabel(shot, index)} · ${shot.title || "未命名镜头"} ${index + 1}/${props.shots.length}${subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}${index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "硬切"}` : ""}`}>
           镜 {shotSeqLabel(shot, index)} · {shot.title || "未命名镜头"}
           <span className="ml-2 text-xs font-normal text-[var(--on-solid-dim)]">{index + 1}/{props.shots.length}{subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}{index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "硬切"}` : ""}</span>
         </p>

@@ -92,12 +92,12 @@ export function AssetHealth(props: {
             className="h-11 w-14 shrink-0 rounded-lg object-cover"
           />
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1 truncate text-xs font-semibold">
+            <p className="flex items-center gap-1 truncate text-xs font-semibold" title={`${coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：${coverNode.title || "未命名"}`}>
               <ImageIcon size={12} className="shrink-0 text-[var(--accent)]" />
               {coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：
               {coverNode.title || "未命名"}
             </p>
-            <p className="truncate text-caption text-[var(--dim)]">
+            <p className="truncate text-caption text-[var(--dim)]" title={coverReason?.reasons.join(" · ") ?? "你选定的封面"}>
               {coverReason?.reasons.join(" · ") ?? "你选定的封面"}
             </p>
           </div>

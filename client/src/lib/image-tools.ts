@@ -1,6 +1,7 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CutoutOptions, type CutoutResult, clamp, cutoutFromPixels, hasCardImage } from "./core";
+import { cutoutFromPixelsAsync } from "./cutout-worker";
 import { type CanvasEdge, type CanvasNode } from "./types";
 import {
 drawAnnotationMarks,
@@ -433,6 +434,30 @@ export function computeCutout(
   }
   ctx.drawImage(img, 0, 0, w, h);
   return cutoutFromPixels(ctx.getImageData(0, 0, w, h).data, w, h, opts);
+}
+
+/** Async variant (code-review item 26): same rasterise step, then
+ *  the pixel engine runs in a Blob worker (main-thread fallback
+ *  inside cutoutFromPixelsAsync). Preview callers pass a smaller
+ *  maxDim; export callers keep the full 1800. */
+export async function computeCutoutAsync(
+  img: HTMLImageElement,
+  opts: CutoutOptions,
+  maxDim = 1800,
+): Promise<CutoutResult> {
+  const scale = Math.min(
+    1,
+    maxDim / Math.max(img.naturalWidth, img.naturalHeight),
+  );
+  const w = Math.max(1, Math.round(img.naturalWidth * scale));
+  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return computeCutout(img, opts, maxDim);
+  ctx.drawImage(img, 0, 0, w, h);
+  return cutoutFromPixelsAsync(ctx.getImageData(0, 0, w, h).data, w, h, opts);
 }
 
 /** Write cutout pixels (with optional brush overrides, -1 = untouched)

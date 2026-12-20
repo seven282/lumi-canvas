@@ -78,7 +78,7 @@ export function LockSection(input: {
                           {active && (
                             <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--selection)] text-[var(--on-solid)]"><Check size={12} /></span>
                           )}
-                          <span className="block truncate px-1 py-1 text-caption font-medium">{img.title || "未命名"}</span>
+                          <span className="block truncate px-1 py-1 text-caption font-medium" title={img.title || "未命名"} data-i18n-ignore={img.title ? true : undefined}>{img.title || "未命名"}</span>
                         </TileButton>
                       );
                     })}

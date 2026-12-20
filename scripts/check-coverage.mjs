@@ -19,6 +19,19 @@
 // unweighted mean measured ~92/93 on the same suite; the
 // weighted full-enumeration numbers below are the honest
 // ones, not a coverage regression.)
+//
+// Three tiers (review item 16): the core tier above keeps its
+// hard floor. components+hooks and server/actions are now
+// enumerated and reported the same way instead of being
+// invisible — measured when this landed at ~1.5% lines
+// (components+hooks, 188 files: only renderToString smoke
+// coverage, no DOM event tests yet) and ~82/74% (server
+// actions, via integration tests). Their floors below are
+// recorded from those measurements and warn-only for one
+// round; flip TIER_ENFORCE to true next round so they ratchet
+// like the core tier. The low-coverage core files are listed
+// by name every run so LOW_FILE_CAP can be lowered file by
+// file instead of argued in the abstract.
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -26,6 +39,13 @@ import { ensureSdkStub } from "./sdk-stub.mjs";
 
 const FLOOR = { lines: 80, funcs: 81 };
 const LOW_FILE_CAP = 19; // core files under 50% lines, only down
+// Report-only tiers (item 16): floors recorded from the first
+// measurement, warn-only until TIER_ENFORCE flips next round.
+const TIER_ENFORCE = false;
+const TIER_FLOORS = {
+  "components+hooks": { lines: 1, funcs: 2 },
+  "server/actions": { lines: 75, funcs: 70 },
+};
 const root = new URL("..", import.meta.url).pathname;
 
 // CI cannot install @hatch/space-sdk (file: dependency); stub
@@ -68,44 +88,96 @@ const coreFiles = readdirSync(libDir)
   });
 coreFiles.push("server/src/core.ts", "server/src/validation.ts");
 
-let totalWeight = 0;
-let weightedLines = 0;
-let weightedFuncs = 0;
-let lowFiles = 0;
-const missing = [];
-for (const file of coreFiles) {
-  const weight = readFileSync(join(root, file), "utf8").split("\n").length;
-  const row = reported.get(file);
-  if (!row) missing.push(file);
-  const lines = row?.lines ?? 0;
-  const funcs = row?.funcs ?? 0;
-  totalWeight += weight;
-  weightedLines += lines * weight;
-  weightedFuncs += funcs * weight;
-  if (lines < 50) lowFiles += 1;
+function walk(dir) {
+  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
+    const rel = `${dir}/${e.name}`;
+    return e.isDirectory() ? walk(rel) : [rel];
+  });
 }
-const lines = weightedLines / totalWeight;
-const funcs = weightedFuncs / totalWeight;
+const isSource = (f) => /\.tsx?$/.test(f);
+
+// One tier: full enumeration, line-weighted, missing = 0%.
+function measure(files) {
+  let totalWeight = 0;
+  let weightedLines = 0;
+  let weightedFuncs = 0;
+  const missing = [];
+  const low = [];
+  for (const file of files) {
+    const weight = readFileSync(join(root, file), "utf8").split("\n").length;
+    const row = reported.get(file);
+    if (!row) missing.push(file);
+    const lines = row?.lines ?? 0;
+    const funcs = row?.funcs ?? 0;
+    totalWeight += weight;
+    weightedLines += lines * weight;
+    weightedFuncs += funcs * weight;
+    if (lines < 50) low.push(`${file} ${lines.toFixed(0)}%`);
+  }
+  return {
+    files: files.length,
+    lines: weightedLines / totalWeight,
+    funcs: weightedFuncs / totalWeight,
+    missing,
+    low,
+  };
+}
+
+const core = measure(coreFiles);
 const problems = [];
-if (lines < FLOOR.lines || funcs < FLOOR.funcs) {
+if (core.lines < FLOOR.lines || core.funcs < FLOOR.funcs) {
   problems.push(
-    `加权覆盖率低于门槛：行 ${lines.toFixed(2)}%（≥${FLOOR.lines}）、函数 ${funcs.toFixed(2)}%（≥${FLOOR.funcs}）`,
+    `加权覆盖率低于门槛：行 ${core.lines.toFixed(2)}%（≥${FLOOR.lines}）、函数 ${core.funcs.toFixed(2)}%（≥${FLOOR.funcs}）`,
   );
 }
-if (lowFiles > LOW_FILE_CAP) {
+if (core.low.length > LOW_FILE_CAP) {
   problems.push(
-    `低于 50% 行覆盖的核心文件 ${lowFiles} 个超过棘轮 ${LOW_FILE_CAP}，给新文件补测试而不是放宽棘轮`,
+    `低于 50% 行覆盖的核心文件 ${core.low.length} 个超过棘轮 ${LOW_FILE_CAP}，给新文件补测试而不是放宽棘轮`,
   );
+}
+
+// Report-only tiers: same measurement, floors recorded above.
+const tiers = [
+  [
+    "components+hooks",
+    measure(
+      [...walk("client/src/components"), ...walk("client/src/hooks")].filter(
+        isSource,
+      ),
+    ),
+  ],
+  ["server/actions", measure(walk("server/src/actions").filter(isSource))],
+];
+for (const [name, tier] of tiers) {
+  const floor = TIER_FLOORS[name];
+  if (tier.lines < floor.lines || tier.funcs < floor.funcs) {
+    const msg =
+      `${name} 覆盖率低于记录下限：行 ${tier.lines.toFixed(2)}%（≥${floor.lines}）、` +
+      `函数 ${tier.funcs.toFixed(2)}%（≥${floor.funcs}）`;
+    if (TIER_ENFORCE) problems.push(msg);
+    else console.log(`⚠ ${msg}（本轮只报不拦，下一轮开启棘轮）`);
+  }
 }
 if (problems.length > 0) {
   for (const p of problems) console.error(p);
   process.exit(1);
 }
 console.log(
-  `覆盖率通过（核心 ${coreFiles.length} 文件全枚举、按行加权，未被测试触达 ${missing.length} 个按 0% 计）：` +
-    `行 ${lines.toFixed(2)}%、函数 ${funcs.toFixed(2)}%（门槛 ${FLOOR.lines}/${FLOOR.funcs}），` +
-    `低覆盖文件 ${lowFiles}/${LOW_FILE_CAP}`,
+  `覆盖率通过（核心 ${core.files} 文件全枚举、按行加权，未被测试触达 ${core.missing.length} 个按 0% 计）：` +
+    `行 ${core.lines.toFixed(2)}%、函数 ${core.funcs.toFixed(2)}%（门槛 ${FLOOR.lines}/${FLOOR.funcs}），` +
+    `低覆盖文件 ${core.low.length}/${LOW_FILE_CAP}`,
 );
-if (missing.length > 0) {
-  console.log(`未被测试触达（按 0% 计）：${missing.join("、")}`);
+for (const [name, tier] of tiers) {
+  const floor = TIER_FLOORS[name];
+  console.log(
+    `覆盖率报表 ${name}（${tier.files} 文件全枚举${TIER_ENFORCE ? "" : "，只报不拦"}）：` +
+      `行 ${tier.lines.toFixed(2)}%、函数 ${tier.funcs.toFixed(2)}%（记录下限 ${floor.lines}/${floor.funcs}），` +
+      `低于 50% 的文件 ${tier.low.length} 个`,
+  );
+}
+if (core.low.length > 0) {
+  console.log(`低覆盖核心文件（<50% 行，逐个补测试后下调 LOW_FILE_CAP）：${core.low.join("、")}`);
+}
+if (core.missing.length > 0) {
+  console.log(`未被测试触达（按 0% 计）：${core.missing.join("、")}`);
 }

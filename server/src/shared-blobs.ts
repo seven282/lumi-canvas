@@ -87,6 +87,18 @@ export async function isBlobReferenced(
 
 /** Delete a blob only when nothing references it any more. Callers
  *  update/remove their own row first, then call this. */
+/** Discard a blob that was just stored but never referenced
+ *  (CAS race loser cleanup, item 42): unconditional delete is
+ *  safe only because no row ever pointed at this fresh key.
+ *  All other deletions go through deleteBlobIfUnreferenced. */
+export async function discardBlob(
+  ctx: Ctx,
+  key: string | null | undefined,
+): Promise<void> {
+  if (!key) return;
+  await ctx.blobs.delete(key).catch(() => undefined);
+}
+
 export async function deleteBlobIfUnreferenced(
   ctx: Ctx,
   key: string | null | undefined,

@@ -3,7 +3,7 @@
 // reference), then ZIP prompt, negative prompt, frames and linked
 // subject references.
 import { api } from "../api";
-import { hasCardImage, makeZipBlob, sanitizeFileBase, type ZipEntry } from "../lib/core";
+import { hasCardImage, makeZipBlobAsync, sanitizeFileBase, type ZipPartEntry } from "../lib/core";
 import { referenceNodeFor, referencePayloadFor } from "../lib/image-tools";
 import { shotVideoPrompt } from "../lib/prompt-pack";
 import { saveBlob, saveNoticeText } from "../lib/save-file";
@@ -66,7 +66,7 @@ export async function exportVideoPackFile(args: {
   const linked = args.nodes.filter((n) => (n.kind === "subject" || n.kind === "character") && args.edges.some((e) => (e.fromId === shot.id && e.toId === n.id) || (e.toId === shot.id && e.fromId === n.id)));
   const promptText = shotVideoPrompt(shot, linked, [], { first: first?.title, last: last?.title });
   const enc = new TextEncoder();
-  const entries: ZipEntry[] = [
+  const entries: ZipPartEntry[] = [
     { name: "视频提示词.txt", data: enc.encode(`${promptText}\n`) },
     { name: "负面提示词.txt", data: enc.encode(`${shot.data.negative ?? ""}\n`) },
     { name: "分镜说明.md", data: enc.encode([
@@ -81,15 +81,19 @@ export async function exportVideoPackFile(args: {
       "", "用法：图生视频工具选首帧图为起始帧、尾帧图为结束帧，粘贴《视频提示词.txt》，负面词填《负面提示词.txt》。",
     ].join("\n")) },
   ];
+  // Images that fail to load are counted, not silently dropped:
+  // the closing notice must not claim frames that are not in the ZIP.
+  let missingImages = 0;
   const addImage = async (node: CanvasNode | null, name: string) => {
     if (!node?.imageUrl) return;
     try {
       const res = await fetch(node.imageUrl);
-      if (!res.ok) return;
+      if (!res.ok) { missingImages += 1; return; }
       const blob = await res.blob();
       const ext = blob.type.includes("jpeg") ? "jpg" : blob.type.includes("webp") ? "webp" : "png";
-      entries.push({ name: `${name}.${ext}`, data: new Uint8Array(await blob.arrayBuffer()) });
-    } catch { /* frame image unavailable: prompt still packs */ }
+      // Blob part: async ZIP CRCs in yielding slices (see zip-async).
+      entries.push({ name: `${name}.${ext}`, data: blob });
+    } catch { missingImages += 1; /* prompt still packs; notice says so */ }
   };
   await addImage(first, "首帧");
   await addImage(last, "尾帧");
@@ -97,7 +101,9 @@ export async function exportVideoPackFile(args: {
     if (hasCardImage(c)) await addImage(c, `参考图-${sanitizeFileBase(c.title || "主体", "主体")}`);
   }
   const filename = `${sanitizeFileBase(shot.title || "镜头", "镜头")}-视频包.zip`;
-  const result = await saveBlob(makeZipBlob(entries), filename);
-  args.logClient("导出视频包", `${shot.title || "镜头"} · ${entries.length} 个文件`);
-  args.showNotice(saveNoticeText(result, "提示词、首尾帧和参考图都在 ZIP 里"));
+  const result = await saveBlob(await makeZipBlobAsync(entries), filename);
+  args.logClient("导出视频包", `${shot.title || "镜头"} · ${entries.length} 个文件${missingImages ? ` · ${missingImages} 张图没打包` : ""}`);
+  args.showNotice(saveNoticeText(result, missingImages
+    ? `提示词都在 ZIP 里，但有 ${missingImages} 张图没读出来没打包`
+    : "提示词、首尾帧和参考图都在 ZIP 里"));
 }

@@ -92,7 +92,7 @@ export function LayersPanel(props: LayersPanelProps) {
     >
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 pb-2.5 pt-safe-offset-3">
         <Layers size={16} className="shrink-0 text-[var(--accent)]" />
-        <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-tight">
+        <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-tight" title={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`}>
           {showCard && card ? (
             <>
               图层
@@ -186,7 +186,7 @@ export function LayersPanel(props: LayersPanelProps) {
                         {layerTypeIcon(layer.type)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className={`block truncate text-label font-medium ${layer.hidden ? "text-[var(--dim)] line-through" : ""}`}>
+                        <span className={`block truncate text-label font-medium ${layer.hidden ? "text-[var(--dim)] line-through" : ""}`} title={layer.name} data-i18n-ignore>
                           {layer.name}
                         </span>
                         <span className="block truncate text-caption text-[var(--dim)]">
@@ -298,7 +298,7 @@ export function LayersPanel(props: LayersPanelProps) {
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-label font-medium ${isHidden(n) ? "text-[var(--dim)] line-through" : ""}`}>
+                    <span className={`block truncate text-label font-medium ${isHidden(n) ? "text-[var(--dim)] line-through" : ""}`} title={n.title || KIND_META[n.kind].label} data-i18n-ignore={n.title ? true : undefined}>
                       {n.title || KIND_META[n.kind].label}
                     </span>
                     <span className="block truncate text-caption text-[var(--dim)]">

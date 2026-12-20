@@ -294,6 +294,9 @@ export function GlobalSearch(props: {
           </div>
         </DialogHeader>
         <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
+          {library.isError && (
+            <EmptyState compact title="其他项目资产没读出来" hint="本项目结果还能搜，可能是网络问题。" actionLabel="重新读取" actionAriaLabel="重新读取其他项目资产" onAction={() => void library.refetch()} />
+          )}
           {flat.length === 0 ? (
             <EmptyState
               icon={<Search size={24} />}
@@ -301,7 +304,9 @@ export function GlobalSearch(props: {
               hint={
                 library.isPending
                   ? "正在汇总其他项目的资产，稍等一下再看。"
-                  : "试试卡片名、标签，或提示词里的一个词；也可以清掉重搜。"
+                  : library.isError
+                    ? "其他项目资产还没读出来，先重新读取，或清掉重搜本项目。"
+                    : "试试卡片名、标签，或提示词里的一个词；也可以清掉重搜。"
               }
               actionLabel="清除搜索"
               onAction={() => setQuery("")}

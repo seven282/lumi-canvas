@@ -74,15 +74,18 @@ export function DataPanel(props: {
 
   const restore = useMutation({
     mutationFn: (id: number) => api.restoreTrash({ id }),
-    onSuccess: ({ boardId, nodeCount, kind }) => {
+    onSuccess: ({ boardId, nodeCount, kind, droppedNodes, droppedEdges }) => {
       setConfirmPurgeId(null);
       void trashQuery.refetch();
       props.invalidate();
       if (boardId !== props.activeBoardId) props.onSwitchBoard(boardId);
       props.showNotice(
-        kind === "board"
+        (kind === "board"
           ? `项目已恢复（${nodeCount} 张卡），已切过去`
-          : `已恢复 ${nodeCount} 张卡，图片和连线一起回来了`,
+          : `已恢复 ${nodeCount} 张卡，图片和连线一起回来了`) +
+          (droppedNodes + droppedEdges > 0
+            ? `；有 ${droppedNodes + droppedEdges} 条损坏记录没能恢复`
+            : ""),
       );
     },
     onError: (e) =>
@@ -164,7 +167,7 @@ export function DataPanel(props: {
                       >
                         {item.kind === "board" ? "整个项目" : "卡片"}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium" title={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>
                         {item.title || "未命名"}
                       </span>
                     </div>
@@ -242,7 +245,7 @@ export function DataPanel(props: {
                     aria-label={scope === "board" ? "只看当前项目记录" : "看全部项目记录"}
                     aria-pressed={activityScope === scope}
                     onClick={() => setActivityScope(scope)}
-                    active={activityScope === scope} size="sm" className="truncate max-w-[60%] py-1.5 text-label"
+                    active={activityScope === scope} size="sm" title={label} className="truncate max-w-[60%] py-1.5 text-label"
                   >
                     {label}
                   </ToggleChip>

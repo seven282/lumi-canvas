@@ -98,7 +98,7 @@ export function CardTemplatesPanel(props: {
                       </span>
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">
+                      <span className="block truncate font-medium" title={tpl.name} data-i18n-ignore>
                         {tpl.name}
                       </span>
                       <span className="block text-caption text-[var(--dim)]">

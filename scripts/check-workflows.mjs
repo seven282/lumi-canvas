@@ -61,6 +61,29 @@ need(".github/dependabot.yml", dependabot, 'interval: "weekly"', "每周更新")
 need(".github/dependabot.yml", dependabot, 'timezone: "Asia/Shanghai"', "上海时间周一上午");
 need(".github/dependabot.yml", dependabot, "groups:", "minor/patch 合并 PR 降噪");
 
+// Review item 11: CI and Release must install the same gate
+// dependencies. Release once lacked typescript + @types/bun, so
+// check-typecheck silently skipped on the publish path while
+// check.mjs still printed "全部检查通过". Compare the exact
+// `npm pack <pkg>@<version>` sets, and require the explicit
+// bundle-budget skip declaration in both (CI cannot build the
+// file: dependencies; the skip must be declared, not silent).
+const packSpecs = (text) =>
+  [...text.matchAll(/npm pack (\S+) --silent/g)].map((m) => m[1]).sort();
+const ciPacks = packSpecs(ci);
+const releasePacks = packSpecs(release);
+if (JSON.stringify(ciPacks) !== JSON.stringify(releasePacks)) {
+  problems.push(
+    `ci.yml 与 release.yml 安装依赖不一致：CI [${ciPacks.join(", ")}] vs Release [${releasePacks.join(", ")}]（两边须装同一套门禁依赖）`,
+  );
+}
+for (const [file, text] of [
+  [".github/workflows/ci.yml", ci],
+  [".github/workflows/release.yml", release],
+]) {
+  need(file, text, 'BUNDLE_BUDGET_SKIP: "1"', "CI 包体积跳过须显式声明");
+}
+
 need("docs/WORKFLOWS.md", doc, ".github/workflows/ci.yml", "粘贴路径写清");
 need("docs/WORKFLOWS.md", doc, ".github/workflows/release.yml", "粘贴路径写清");
 need("docs/WORKFLOWS.md", doc, "Workflows 权限", "说明为何需手动粘贴一次");

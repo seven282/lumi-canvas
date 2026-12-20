@@ -1,10 +1,8 @@
 // Component engineering (v1.0.0): media actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { eq } from "drizzle-orm";
-import * as schema from "../schema";
 import { audioFamilyOf, clampData, decodeBase64Strict, IMAGE_MIMES, parseData, sniffAudioMime, sniffImageMime } from "../core";
-import { getNodeRow, okResponse, KIND_LABELS, logActivity, enforceRateLimit, deleteBlobIfUnreferenced } from "../shared";
+import { getNodeRow, okResponse, KIND_LABELS, logActivity, enforceRateLimit, deleteBlobIfUnreferenced, discardBlob, casUpdateNode } from "../shared";
 import { idSchema } from "../validation";
 
 export const mediaActions = {
@@ -66,11 +64,15 @@ export const mediaActions = {
       }
       const oldImageKey = node.imageBlobKey;
       const oldThumbKey = node.thumbBlobKey;
-      await ctx
-        .db<typeof schema>()
-        .update(schema.nodes)
-        .set({ imageBlobKey: key, thumbBlobKey: thumbKey, updatedAt: new Date() })
-        .where(eq(schema.nodes.id, args.nodeId));
+      try {
+        await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: thumbKey });
+      } catch (err) {
+        // Lost the race: remove the just-stored blobs, keep the
+        // newer edit (item 42).
+        await discardBlob(ctx, key);
+        await discardBlob(ctx, thumbKey);
+        throw err;
+      }
       // Delete the replaced blobs only if nothing else references
       // them — duplicates, templates, snapshots and the recycle bin
       // may still point at the same picture (v1.5.3).
@@ -123,12 +125,17 @@ export const mediaActions = {
         .toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "mp3";
       const key = `nodes/${args.nodeId}/audio-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       await ctx.blobs.put(key, bytes, { contentType: sniffed });
+      // Merge only the audio keys; CAS on updatedAt proves the
+      // rest of data is still what we read (item 42).
       const data = clampData({ ...parseData(node.data), fileName: args.fileName, durationSec: args.durationSec, waveform: args.waveform });
       const oldKey = node.imageBlobKey;
       const oldThumbKey = node.thumbBlobKey;
-      await ctx.db<typeof schema>().update(schema.nodes)
-        .set({ imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data), updatedAt: new Date() })
-        .where(eq(schema.nodes.id, args.nodeId));
+      try {
+        await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data) });
+      } catch (err) {
+        await discardBlob(ctx, key);
+        throw err;
+      }
       if (oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
       await deleteBlobIfUnreferenced(ctx, oldThumbKey);
       await logActivity(ctx, node.boardId, "上传音频", `给「${node.title || "音频"}」换了音频`);
@@ -190,9 +197,12 @@ export const mediaActions = {
         lottieH: String(h),
         lottieLayers: String(layers),
       });
-      await ctx.db<typeof schema>().update(schema.nodes)
-        .set({ imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data), updatedAt: new Date() })
-        .where(eq(schema.nodes.id, args.nodeId));
+      try {
+        await casUpdateNode(ctx, node, { imageBlobKey: key, thumbBlobKey: null, data: JSON.stringify(data) });
+      } catch (err) {
+        await discardBlob(ctx, key);
+        throw err;
+      }
       if (oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
       await deleteBlobIfUnreferenced(ctx, oldThumbKey);
       await logActivity(ctx, node.boardId, "上传 Lottie", `给「${node.title || "Lottie 动画"}」换了动画`);
@@ -206,11 +216,7 @@ export const mediaActions = {
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const node = await getNodeRow(ctx, args.nodeId);
-      await ctx
-        .db<typeof schema>()
-        .update(schema.nodes)
-        .set({ imageBlobKey: null, thumbBlobKey: null, updatedAt: new Date() })
-        .where(eq(schema.nodes.id, args.nodeId));
+      await casUpdateNode(ctx, node, { imageBlobKey: null, thumbBlobKey: null });
       await deleteBlobIfUnreferenced(ctx, node.imageBlobKey);
       await deleteBlobIfUnreferenced(ctx, node.thumbBlobKey);
       await logActivity(ctx, node.boardId, "移除图片", `「${node.title || "未命名"}」`);

@@ -380,7 +380,7 @@ describe("fix 6: assertBoardExists on boardId writes", () => {
       edges: [], dx: 0, dy: 0,
     })).rejects.toThrow();
     await expect(call(Actions.replaceBoardState, ctx, {
-      boardId: bogus, nodes: [], edges: [],
+      boardId: bogus, nodes: [], edges: [], expectedRev: 0,
     })).rejects.toThrow();
     expect(rows(ctx, "SELECT id FROM nodes")).toHaveLength(0);
     expect(rows(ctx, "SELECT id FROM view_bookmarks")).toHaveLength(0);

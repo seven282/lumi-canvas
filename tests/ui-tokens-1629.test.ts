@@ -55,8 +55,11 @@ describe("UI 令牌统一 v1.6.29", () => {
       "--shadow-2xl:",
     ])
       expect(tokens).toContain(decl);
-    // Dark themes (system + forced) override the shadow scale.
-    expect(tokens.split("--shadow-md: 0 4px 16px rgb(0 0 0").length).toBeGreaterThan(2);
+    // Dark theme overrides the shadow scale exactly once:
+    // the theme class is the single source (item 33 deleted
+    // the drifted @media prefers-color-scheme copies).
+    expect(tokens.split("--shadow-md: 0 4px 16px rgb(0 0 0").length).toBe(2);
+    expect(tokens).not.toContain("@media (prefers-color-scheme");
     for (const file of walk("client/src/components").filter((f) => f.endsWith(".tsx")))
       expect(read(file)).not.toMatch(/\brounded-(?:2xl|3xl)\b/);
   });

@@ -25,7 +25,7 @@ export function GenerateReference(props: {
       variant={useReference ? "accentSoft" : "surface"} size="sm" className="mt-2 w-full"
     >
       <img src={referenceNode.thumbUrl ?? referenceNode.imageUrl} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover" loading="lazy" decoding="async" />
-      <span className="min-w-0 flex-1 truncate">
+      <span className="min-w-0 flex-1 truncate" title={`参考图转文字描述 · ${referenceNode.title || "主体定稿图"}`}>
         参考图转文字描述 · {referenceNode.title || "主体定稿图"}
       </span>
       <span className="shrink-0 text-xs">{useReference ? "已开" : "已关"}</span>

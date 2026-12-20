@@ -50,8 +50,8 @@ export function MentionPicker(props: {
               </span>
             )}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium" data-i18n-ignore>@{name}</span>
-              <span className="block truncate text-xs text-[var(--dim)]">
+              <span className="block truncate text-sm font-medium" title={`@${name}`} data-i18n-ignore>@{name}</span>
+              <span className="block truncate text-xs text-[var(--dim)]" title={`${meta?.label ?? ""}${c.alias && c.title ? ` · ${c.title}` : ""}${c.kind === "subject" ? " · 带主图+辅助图" : ""}`}>
                 {meta?.label}
                 {c.alias && c.title ? ` · ${c.title}` : ""}
                 {c.kind === "subject" ? " · 带主图+辅助图" : ""}
@@ -76,7 +76,7 @@ export function MentionChips(props: {
         .filter((n) => !props.excludeIds.includes(n.id))
         .map((n) => (
           <span key={`m-${n.id}`} className="flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] py-1 pl-2.5 pr-1">
-            <span className="max-w-35 truncate text-label font-medium text-[var(--accent)]">
+            <span className="max-w-35 truncate text-label font-medium text-[var(--accent)]" title={`@${(n.data.alias ?? "").trim() || n.title || KIND_META[n.kind].label}`} data-i18n-ignore={(n.data.alias ?? "").trim() || n.title ? true : undefined}>
               @{(n.data.alias ?? "").trim() || n.title || KIND_META[n.kind].label}
             </span>
             <IconButton

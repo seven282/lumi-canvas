@@ -1,6 +1,8 @@
 // Component engineering round 3 (v0.11.0): extracted verbatim
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { hasCardImage, isDraftFresh } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 
@@ -77,7 +79,7 @@ export interface InspectorProps {
   focusSection?: { section: "frames" | "anim"; nonce: number } | null;
 }
 
-export function Inspector(props: InspectorProps) {
+export const Inspector = memo(function Inspector(props: InspectorProps) {
   const { node } = props;
   const meta = KIND_META[node.kind];
   const [title, setTitle] = useState(node.title);
@@ -489,7 +491,7 @@ export function Inspector(props: InspectorProps) {
       </div>
     </aside>
   );
-}
+}, chromePropsEqual);
 
 /** Generate panel: opens only from the card top-bar 生成 icon.
  *  Instruction + orientation + the one generate button, with

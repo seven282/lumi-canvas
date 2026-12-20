@@ -475,7 +475,7 @@ function LottiePlayer({ src }: { src: string }) {
           animationData: data,
         });
       })
-      .catch(() => undefined);
+      .catch(() => undefined); // generated code: placeholder label stays visible
     return () => {
       cancelled = true;
       anim?.destroy();

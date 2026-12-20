@@ -12,8 +12,11 @@
 //   validation, the boundary schemas — and says so out loud.
 //   The full check still runs before every local commit.
 // - Without a TypeScript install at all (bare clone) the step
-//   skips with a notice instead of failing on a missing binary;
-//   CI installs typescript + @types/bun explicitly (ci.yml).
+//   skips with a notice instead of failing on a missing binary.
+//   In CI (process.env.CI) a missing install is a hard failure:
+//   both workflows install typescript + @types/bun explicitly,
+//   and a silent skip once let the Release path ship without
+//   ever typechecking (review item 11).
 import { spawnSync } from "node:child_process";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -23,6 +26,12 @@ const root = new URL("..", import.meta.url).pathname;
 const tscBin = join(root, "node_modules/typescript/bin/tsc");
 
 if (!existsSync(tscBin)) {
+  if (process.env.CI) {
+    console.error(
+      "typecheck 未通过：CI 环境未安装 typescript（ci.yml/release.yml 应显式安装 typescript + @types/bun），不静默跳过",
+    );
+    process.exit(1);
+  }
   console.log(
     "typecheck 跳过：未安装 typescript（CI 会显式安装后跑子集，本地装依赖后跑全量）",
   );

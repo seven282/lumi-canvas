@@ -1,0 +1,229 @@
+// Whole-board state payloads (v1.6.34 split from shared.ts by
+// responsibility, review item 76): full node/edge schemas,
+// capture + rev-guarded replace, row->payload clamping.
+// shared.ts re-exports everything here so callers are unchanged.
+import { z, type Ctx } from "@hatch/space-sdk";
+import { asc, eq, inArray, sql } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
+import * as schema from "./schema";
+import { blobKeySchema, clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, coordSchema, dataInSchema, parseData, zOrderSchema } from "./core";
+import { assertBoardExists } from "./payload-repair";
+import { boardRevGuardStatement } from "./board-guard";
+import { idSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "./validation";
+
+export type NodeRow = typeof schema.nodes.$inferSelect;
+
+export const kindSchema = z.enum([
+  "text",
+  "character",
+  "image",
+  "prompt",
+  "shot",
+  "note",
+  "ipadapter",
+  "instantid",
+  "frame",
+  "comment",
+  "shape",
+  "audio",
+  "subject",
+  "ui",
+  "lottie",
+]);
+
+export function rowToFull(r: NodeRow): FullNode {
+  // Clamped so a stored payload always re-parses (fix 3).
+  return {
+    id: r.id,
+    kind: r.kind,
+    title: clampTitle(r.title),
+    x: clampCoord(r.x),
+    y: clampCoord(r.y),
+    w: clampCardW(r.w),
+    h: clampCardH(r.h),
+    z: clampZOrder(r.z),
+    color: (r.color || "orange").slice(0, 20),
+    data: clampData(parseData(r.data)),
+    imageBlobKey: r.imageBlobKey,
+    thumbBlobKey: r.thumbBlobKey,
+  };
+}
+
+/**
+ * edges touching them, so a restore brings back pictures and links.
+
+/** A full node as carried by undo/redo, clone and snapshot payloads. */
+export const fullNodeSchema = z.object({
+  id: idSchema,
+  kind: kindSchema,
+  title: titleSchema,
+  x: coordSchema,
+  y: coordSchema,
+  w: cardWidthSchema,
+  h: cardHeightSchema,
+  z: zOrderSchema,
+  color: z.string().max(20),
+  data: dataInSchema,
+  imageBlobKey: blobKeySchema.nullable(),
+  thumbBlobKey: blobKeySchema.nullable().optional().default(null),
+});
+export const fullEdgeSchema = z.object({
+  id: idSchema,
+  fromId: idSchema,
+  toId: idSchema,
+  label: z.string().max(60).default(""),
+});
+export type FullNode = z.infer<typeof fullNodeSchema>;
+export type FullEdge = z.infer<typeof fullEdgeSchema>;
+export interface BoardPayload {
+  nodes: FullNode[];
+  edges: FullEdge[];
+}
+
+
+
+export async function captureBoardPayload(
+  ctx: Ctx,
+  boardId: number,
+): Promise<BoardPayload> {
+  const db = ctx.db<typeof schema>();
+  const nodeRows = await db
+    .select()
+    .from(schema.nodes)
+    .where(eq(schema.nodes.boardId, boardId))
+    .orderBy(asc(schema.nodes.z), asc(schema.nodes.id));
+  const edgeRows = await db
+    .select()
+    .from(schema.edges)
+    .where(eq(schema.edges.boardId, boardId))
+    .orderBy(asc(schema.edges.id));
+  return {
+    nodes: nodeRows.map(rowToFull),
+    edges: edgeRows.map((e) => ({
+      id: e.id, fromId: e.fromId, toId: e.toId,
+      label: (e.label ?? "").slice(0, 60),
+    })),
+  };
+}
+
+/**
+ * Replace a board's whole contents with an exact payload (undo/redo,
+ * snapshot restore). Node/edge ids and image blob keys are preserved
+ * so a deleted card comes back with its picture. Blobs are never
+ * deleted here — other cards or snapshots may still reference them.
+ */
+export async function replaceBoardStateInternal(
+  ctx: Ctx,
+  boardId: number,
+  payload: BoardPayload,
+  expectedRev?: number,
+): Promise<number> {
+  await assertBoardExists(ctx, boardId);
+  // Whole-board optimistic lock (item 40): a stale device's
+  // undo/restore must not silently erase newer edits. Pre-check
+  // for a readable error; the batch guard statement re-checks
+  // atomically at write time.
+  if (expectedRev != null) {
+    const [board] = await ctx.db<typeof schema>()
+      .select({ rev: schema.boards.rev }).from(schema.boards)
+      .where(eq(schema.boards.id, boardId)).limit(1);
+    if (!board || board.rev !== expectedRev) {
+      throw new Error(
+        "画布已在其他设备更新，为避免覆盖新编辑已暂停恢复。刷新画布看最新版再操作。",
+      );
+    }
+  }
+  const db = ctx.db<typeof schema>();
+  const nodeIds = payload.nodes.map((n) => n.id);
+  const edgeIds = payload.edges.map((e) => e.id);
+  if (new Set(nodeIds).size !== nodeIds.length) {
+    throw new Error("恢复数据里有重复的卡片，无法恢复。");
+  }
+  const nodeIdSet = new Set(nodeIds);
+  for (const e of payload.edges) {
+    if (!nodeIdSet.has(e.fromId) || !nodeIdSet.has(e.toId)) {
+      throw new Error("恢复数据里的连线指向不存在的卡片，无法恢复。");
+    }
+  }
+  if (nodeIds.length > 0) {
+    const clash = await db
+      .select({ id: schema.nodes.id, boardId: schema.nodes.boardId })
+      .from(schema.nodes)
+      .where(inArray(schema.nodes.id, nodeIds));
+    if (clash.some((r) => r.boardId !== boardId)) {
+      throw new Error("恢复数据和别的项目冲突，无法恢复。");
+    }
+  }
+  if (edgeIds.length > 0) {
+    const clash = await db
+      .select({ id: schema.edges.id, boardId: schema.edges.boardId })
+      .from(schema.edges)
+      .where(inArray(schema.edges.id, edgeIds));
+    if (clash.some((r) => r.boardId !== boardId)) {
+      throw new Error("恢复数据和别的项目冲突，无法恢复。");
+    }
+  }
+  const statements: BatchItem<"sqlite">[] = [
+    ...(expectedRev != null
+      ? [boardRevGuardStatement(ctx, boardId, expectedRev) as BatchItem<"sqlite">]
+      : []),
+    db.update(schema.boards)
+      .set({ rev: sql`${schema.boards.rev} + 1`, updatedAt: new Date() })
+      .where(eq(schema.boards.id, boardId)),
+    db.delete(schema.edges).where(eq(schema.edges.boardId, boardId)),
+    db.delete(schema.nodes).where(eq(schema.nodes.boardId, boardId)),
+  ];
+  for (const n of payload.nodes) {
+    statements.push(
+      db.insert(schema.nodes).values({
+        id: n.id,
+        boardId,
+        kind: n.kind,
+        title: n.title,
+        x: n.x,
+        y: n.y,
+        w: n.w,
+        h: n.h,
+        z: n.z,
+        color: n.color,
+        data: JSON.stringify(n.data),
+        imageBlobKey: n.imageBlobKey,
+        thumbBlobKey: n.thumbBlobKey ?? null,
+        updatedAt: new Date(),
+      }),
+    );
+  }
+  for (const e of payload.edges) {
+    statements.push(
+      db.insert(schema.edges).values({
+        id: e.id,
+        boardId,
+        fromId: e.fromId,
+        toId: e.toId,
+        label: e.label ?? "",
+      }),
+    );
+  }
+  const [first, ...rest] = statements;
+  try {
+    if (first) await db.batch([first, ...rest]);
+  } catch (err) {
+    // The rev guard aborting the batch surfaces as a PK conflict;
+    // translate it into the conflict the user can act on.
+    if (expectedRev != null) {
+      const [board] = await db.select({ rev: schema.boards.rev })
+        .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
+      if (board && board.rev !== expectedRev) {
+        throw new Error(
+          "画布已在其他设备更新，为避免覆盖新编辑已暂停恢复。刷新画布看最新版再操作。",
+        );
+      }
+    }
+    throw err;
+  }
+  const [after] = await db.select({ rev: schema.boards.rev })
+    .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
+  return after?.rev ?? (expectedRev ?? 0) + 1;
+}
+
+

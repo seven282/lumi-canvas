@@ -22,7 +22,7 @@ export function ExportMenuItem(props: {
       aria-label={props.ariaLabel ?? `导出${props.title}`}
       disabled={props.disabled}
       onClick={props.onClick}
-      size="sm" className="w-full rounded-card px-2.5 py-1.5 focus-visible:bg-[var(--surface-2)] focus-visible:outline-none"
+      size="sm" className="w-full rounded-card px-2.5 py-1.5 focus-visible:bg-[var(--surface-2)]"
     >
       <span
         aria-hidden="true"

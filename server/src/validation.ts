@@ -6,9 +6,11 @@
 // pure input guards (coords, blob keys, data bounds) stay in core.
 import { z } from "@hatch/space-sdk";
 
-/** Row id (board / node / edge / snapshot / bookmark). */
-export const idSchema = z.number().int();
-export const optionalIdSchema = z.number().int().nullable().default(null);
+/** Row id (board / node / edge / snapshot / bookmark). Positive
+ *  only (item 58): id 0/negative used to pass validation and
+ *  delete/update actions then reported false success. */
+export const idSchema = z.number().int().positive();
+export const optionalIdSchema = z.number().int().positive().nullable().default(null);
 
 /** Board / project name. */
 export const boardNameSchema = z.string().trim().min(1).max(60);

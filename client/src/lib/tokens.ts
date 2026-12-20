@@ -18,7 +18,7 @@ export const CARD_COLORS: Record<string, string> = {
   indigo: "#5b63c9",
 };
 
-/** Same palette as rgb triplets for rgba() tints. color-mix() would
+/** Same palette as rgb triplets for rgba() tints. color mix would
  *  be tidier, but older Android WebViews drop it, leaving cards
  *  see-through. */
 export const CARD_COLOR_RGB: Record<string, string> = {
@@ -55,13 +55,39 @@ export const CONTENT_BLACK = "#000000";
 export const CONTENT_MIST = "#f4f4f6";
 export const CONTENT_SHAPE_FILL = "#2f8fc4";
 
-/** Icon size scale (Lucide is the only icon set). */
+/** Icon size scale (Lucide is the only icon set). Revised to
+ *  the measured mainstream (review item 31): size={15} x196,
+ *  17 x90, 16 x85, 14 x66, 13 x63, 18 x25, 12 x25 across
+ *  client/src — the old 13/15/18/22 ladder had zero call-site
+ *  references and its md step (18) was not what the UI
+ *  actually uses. 13/15/17/22 are the ladder; 12/14/16/18
+ *  remain as legacy off-ladder sizes ratcheted in
+ *  scripts/check-tokens.mjs (only ever fewer), and larger
+ *  size={} values are avatar/button/spinner geometry, not
+ *  icons. New icon call sites use a ladder value. */
 export const ICON_SIZE = {
   xs: 13,
   sm: 15,
-  md: 18,
+  md: 17,
   lg: 22,
 } as const;
+
+/** Light-theme token fallbacks for canvas rendering code that
+ *  reads CSS variables via getComputedStyle (canvas-png
+ *  export): when a variable is missing the export must still
+ *  match styles/tokens.css :root values exactly — the --dim
+ *  fallback had drifted to #6f6f78 vs the token #5f5f69
+ *  (review item 32). Keep in step with tokens.css. */
+export const LIGHT_TOKEN_FALLBACK: Record<string, string> = {
+  "--canvas": "#ececee",
+  "--dot": "#c6c6cd",
+  "--surface": CONTENT_PAPER,
+  "--surface-2": CONTENT_MIST,
+  "--text": CONTENT_INK,
+  "--dim": "#5f5f69",
+  "--border": "rgba(20,20,25,0.09)",
+  "--edge": "#a8a8b3",
+};
 
 /** Canvas-world stacking (v1.6.30): cards stack by their own z
  *  (small integers), so world overlays sit in named bands far

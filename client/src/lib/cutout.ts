@@ -2,7 +2,7 @@
 // RGBA-in / alpha-out background removal. No DOM — the canvas
 // wrappers live in the export hooks. Unit-tested via core re-export.
 
-function clampNum(v: number, lo: number, hi: number): number {
+export function clampNum(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
 
@@ -47,7 +47,7 @@ export const CUTOUT_DEFAULTS: CutoutOptions = {
   stripOutline: true,
 };
 
-function medianOf(values: number[]): number {
+export function medianOf(values: number[]): number {
   if (values.length === 0) return 255;
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.floor(sorted.length / 2)] ?? 255;
@@ -55,7 +55,7 @@ function medianOf(values: number[]): number {
 
 /** Perceptual-ish colour distance (redmean / 3, so a grey step of
  *  36 reads as ~36, matching the old tolerance slider's scale). */
-function colorDistance(
+export function colorDistance(
   r: number,
   g: number,
   b: number,
@@ -74,7 +74,7 @@ function colorDistance(
   );
 }
 
-function erodeAlpha(
+export function erodeAlpha(
   alpha: Float32Array,
   w: number,
   h: number,
@@ -108,7 +108,7 @@ function erodeAlpha(
   return out;
 }
 
-function blurAlphaOnce(
+export function blurAlphaOnce(
   alpha: Float32Array,
   w: number,
   h: number,
@@ -139,7 +139,7 @@ function blurAlphaOnce(
 
 /** Shrink （收边） then feather （羽化） the alpha edge. Fractional
  *  values blend between integer steps so sliders move smoothly. */
-function refineAlphaEdge(
+export function refineAlphaEdge(
   alpha: Float32Array,
   w: number,
   h: number,
@@ -181,7 +181,7 @@ function refineAlphaEdge(
 
 /** Remove dust-sized opaque islands (background noise) while keeping
  *  the subject and any real detached parts (sparkles, props). */
-function removeSpeckles(
+export function removeSpeckles(
   alpha: Float32Array,
   w: number,
   h: number,
@@ -240,7 +240,7 @@ function removeSpeckles(
  *  the brightness / saturation window. Safety net: if the peel
  *  would eat more than 35% of the opaque pixels the subject
  *  itself is probably white/grey, so the peel is reverted. */
-function peelStickerOutline(
+export function peelStickerOutline(
   alpha: Float32Array,
   src: Uint8ClampedArray,
   w: number,
@@ -535,3 +535,4 @@ export function cutoutFromPixels(
     toleranceUsed,
   };
 }
+

@@ -75,10 +75,10 @@ describe("统一开关/勾选组件", () => {
     }
   });
 
-  test("开关令牌四套主题齐全，关态不再用近乎不可见的 --border", () => {
+  test("开关令牌三套主题齐全（根/暗/亮，media 副本已删），关态不再用近乎不可见的 --border", () => {
     const tokens = read("client/src/styles/tokens.css");
-    expect(tokens.match(/--switch-on:/g)?.length).toBe(4);
-    expect(tokens.match(/--switch-off:/g)?.length).toBe(4);
+    expect(tokens.match(/--switch-on:/g)?.length).toBe(3);
+    expect(tokens.match(/--switch-off:/g)?.length).toBe(3);
     expect(tokens).toContain("--switch-on: #34c759");
     expect(tokens).toContain("--switch-on: #30d158");
   });

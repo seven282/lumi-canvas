@@ -64,7 +64,7 @@ export function useAudioUpload(props: {
               peaks.push(Math.max(4, Math.round(max * 100)));
             }
             waveform = peaks.join(",");
-            void ac.close().catch(() => undefined);
+            void ac.close().catch(() => undefined); // best-effort context teardown; peaks already extracted
           }
         } catch {
           /* waveform is best-effort */

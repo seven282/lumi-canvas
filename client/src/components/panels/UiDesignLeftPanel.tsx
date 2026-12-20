@@ -102,7 +102,7 @@ export function UiDesignLeftPanel(props: {
           {[...design.elements].reverse().map((el) => (
             <div key={el.id}
               className={`flex items-center gap-1 r-sm px-2 py-1.5 text-label ${selectedId === el.id ? "bg-[var(--accent-soft)] font-semibold" : "hover:bg-[var(--surface-2)]"}`}>
-              <RowButton  aria-label={`选中图层「${el.name}」`} variant="bare" className="flex-1 min-w-0 truncate"
+              <RowButton  aria-label={`选中图层「${el.name}」`} variant="bare" title={`${el.name} ${ELEMENT_LABELS[el.type]}`} className="flex-1 min-w-0 truncate"
                 onClick={() => { setSelectedId(el.id); setMobileView("canvas"); }}>
                 {el.name}
                 <span className="ml-1.5 text-caption font-normal text-[var(--dim)]">{ELEMENT_LABELS[el.type]}</span>

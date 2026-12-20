@@ -2,6 +2,8 @@
 // split verbatim from panels/AssetPanels.tsx — see
 // docs/COMPONENTS.md. Behaviour unchanged; AssetPanels
 // re-exports it.
+import { memo } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type ApiResponse, api } from "../../api";
 import { matchesAllTerms } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
@@ -10,12 +12,12 @@ import { Button, EmptyState, FavoriteStar, Input, SkeletonRows, IconButton, Togg
 import { AssetsHeader } from "./BoardMenu";
 import { useQuery } from "@tanstack/react-query";
 import { Library, Search, SlidersHorizontal } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 export type LibraryItem = ApiResponse<typeof api, "listLibrary">["items"][number];
 
 /** Cross-project asset library: search, filter by category, drag in. */
-export function LibraryPanel(props: {
+export const LibraryPanel = memo(function LibraryPanel(props: {
   leaving: boolean;
   tab: "list" | "library" | "subjects";
   onTabChange: (tab: "list" | "library" | "subjects") => void;
@@ -28,19 +30,33 @@ export function LibraryPanel(props: {
   const [category, setCategory] = useState("全部");
   const [showFilters, setShowFilters] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(60);
+  // Server-side search/category/paging (item 66): plain terms go
+  // to the server (title/data LIKE), #tag/-exclude syntax stays
+  // a client refinement over the returned page. Page size grows
+  // with 显示更多 instead of pulling 600 rows up front.
+  const [pageLimit, setPageLimit] = useState(120);
+  const serverQ = query
+    .split(/\s+/)
+    .filter((t) => t && !t.startsWith("-"))
+    .map((t) => t.replace(/^#/, ""))
+    .join(" ")
+    .slice(0, 60);
   const library = useQuery({
-    queryKey: ["library"],
-    queryFn: () => api.listLibrary({}),
+    queryKey: ["library", serverQ, category, pageLimit],
+    queryFn: () =>
+      api.listLibrary({
+        q: serverQ,
+        category: category === "全部" ? "" : category,
+        limit: pageLimit,
+      }),
     retry: 1,
   });
   const items: LibraryItem[] = library.data?.items ?? [];
-  const categories = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const item of items) {
-      counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-    }
-    return ["全部", ...[...counts.keys()].sort()];
-  }, [items]);
+  const total = library.data?.total ?? items.length;
+  const categories = [
+    "全部", "人物", "参考图", "提示词", "镜头", "主体",
+    "音频", "Lottie 动画", "UI 设计", "适配器",
+  ];
   const visible = items.filter((item) => {
     if (category !== "全部" && item.category !== category) return false;
     if (!query.trim()) return true;
@@ -60,7 +76,7 @@ export function LibraryPanel(props: {
       <AssetsHeader
         tab={props.tab}
         onTabChange={props.onTabChange}
-        countLabel={`全部项目 · ${items.length} 件`}
+        countLabel={`全部项目 · ${total} 件`}
         onClose={props.onClose}
       />
       <div className="border-b border-[var(--border)] px-3 py-2.5">
@@ -166,9 +182,9 @@ export function LibraryPanel(props: {
                     {item.favorite && (
                       <FavoriteStar size={12} className="shrink-0" />
                     )}
-                    <span className="truncate">{item.title || "未命名"}</span>
+                    <span className="truncate" title={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>{item.title || "未命名"}</span>
                   </p>
-                  <p className="mt-0.5 truncate text-caption text-[var(--dim)]">
+                  <p className="mt-0.5 truncate text-caption text-[var(--dim)]" title={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`}>
                     {item.category} · {item.boardName}
                     {item.boardId === props.activeBoardId ? "（本项目）" : ""}
                   </p>
@@ -183,12 +199,15 @@ export function LibraryPanel(props: {
               </div>
             ))}
           </div>
-          {visible.length > visibleLimit && (
+          {(visible.length > visibleLimit || items.length < total) && (
             <Button variant="ghost" size="sm" className="mt-3 w-full text-[var(--dim)] hover:text-[var(--text)]"
               aria-label="显示更多资产"
-              onClick={() => setVisibleLimit((v) => v + 60)}
+              onClick={() => {
+                setVisibleLimit((v) => v + 60);
+                if (items.length < total) setPageLimit((v) => v + 120);
+              }}
             >
-              显示更多（已显示 {visibleLimit} / 共 {visible.length} 件）
+              显示更多（已显示 {Math.min(visibleLimit, visible.length)} / 共 {total} 件）
             </Button>
           )}
           </>
@@ -196,4 +215,4 @@ export function LibraryPanel(props: {
       </div>
     </aside>
   );
-}
+}, chromePropsEqual);

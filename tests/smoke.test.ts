@@ -94,6 +94,7 @@ describe("data layer smoke", () => {
       "scripts/check-deps.mjs",
       "scripts/check-coverage.mjs",
       "scripts/check-bundle.mjs",
+      "scripts/check-migrations.mjs",
       "scripts/gen-api-docs.mjs",
       "docs/ENGINEERING.md",
       "docs/API.md",

@@ -120,8 +120,8 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
         >
           <div className="grid grid-cols-compare gap-2 px-2.5 py-1.5 font-semibold">
             <span className="text-[var(--dim)]">参数</span>
-            <span className="min-w-0 truncate">{chosen[0].name}</span>
-            <span className="min-w-0 truncate">{chosen[1].name}</span>
+            <span className="min-w-0 truncate" title={chosen[0].name} data-i18n-ignore>{chosen[0].name}</span>
+            <span className="min-w-0 truncate" title={chosen[1].name} data-i18n-ignore>{chosen[1].name}</span>
           </div>
           {compareGenPresets(chosen[0], chosen[1]).map((row) => (
             <div

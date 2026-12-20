@@ -1,11 +1,11 @@
 // Component engineering (v1.0.0): nodes actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, ne, or } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, defaultEdgeLabel, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, expectedUpdatedAtSchema, lockedPromptChange } from "../core";
-import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES } from "../shared";
+import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, pruneRetention } from "../shared";
 import { idSchema, optionalIdSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 export const nodeActions = {
@@ -197,12 +197,7 @@ export const nodeActions = {
     response: z.object({ node: nodeOut }),
     async handler(ctx, args) {
       const src = await getNodeRow(ctx, args.id);
-      const siblings = await ctx.db<typeof schema>()
-        .select({ id: schema.nodes.id }).from(schema.nodes)
-        .where(eq(schema.nodes.boardId, src.boardId));
-      if (siblings.length >= MAX_BOARD_NODES) {
-        throw new Error(`这个项目已达 ${MAX_BOARD_NODES} 张卡上限，先删掉一些再复制。`);
-      }
+      await assertBoardCapacity(ctx, src.boardId, 1);
       const [row] = await ctx
         .db<typeof schema>()
         .insert(schema.nodes)
@@ -237,8 +232,8 @@ export const nodeActions = {
   deleteNode: defineAction({
     description: "删除一张卡片和它身上的连线；卡片先进回收站，可恢复。",
     request: z.object({ id: idSchema }),
-    response: okResponse,
-    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+    response: z.object({ ok: z.literal(true), deleted: z.boolean() }),
+    async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const trashed = await prepareTrashNodes(ctx, [args.id]);
       const statements: BatchItem<"sqlite">[] = [
@@ -250,6 +245,7 @@ export const nodeActions = {
       ];
       const [firstStmt, ...restStmts] = statements;
       if (firstStmt) await db.batch([firstStmt, ...restStmts]);
+      if (trashed.count > 0) await pruneRetention(ctx, "trashItems");
       await logActivity(
         ctx,
         trashed.boardId,
@@ -257,7 +253,7 @@ export const nodeActions = {
         `「${trashed.title}」已移入回收站`,
       );
       ctx.invalidateQueries();
-      return { ok: true };
+      return { ok: true, deleted: trashed.count > 0 };
     },
   }),
   createEdge: defineAction({
@@ -288,6 +284,7 @@ export const nodeActions = {
       // Both cards must live on this board (v1.6.3): cross-project
       // edges render nowhere and clean up nowhere.
       if (from.boardId !== args.boardId || to.boardId !== args.boardId) throw new Error("这两张卡不在同一个项目里，不能连线。");
+      await assertBoardCapacity(ctx, args.boardId, 0, 1);
       const label =
         args.label?.trim() || defaultEdgeLabel(from.kind, to.kind);
       const [row] = await db
@@ -308,14 +305,14 @@ export const nodeActions = {
   deleteEdge: defineAction({
     description: "删除一条连线。",
     request: z.object({ id: idSchema }),
-    response: okResponse,
-    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+    response: z.object({ ok: z.literal(true), deleted: z.boolean() }),
+    async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const [edge] = await db.select().from(schema.edges).where(eq(schema.edges.id, args.id)).limit(1);
       await db.delete(schema.edges).where(eq(schema.edges.id, args.id));
       if (edge) await logActivity(ctx, edge.boardId, "删除连线", edge.label || "引用关系");
       ctx.invalidateQueries();
-      return { ok: true };
+      return { ok: true, deleted: !!edge };
     },
   }),
   updateEdgeLabel: defineAction({
@@ -400,6 +397,32 @@ export const nodeActions = {
       }
       const batchNow = new Date(Math.max(Date.now(),
         ...guarded.map((u) => Date.parse(u.expectedUpdatedAt ?? "") + 1)));
+      // Batch guard (item 41): an INSERT..SELECT that only
+      // produces a row when some guarded card changed since the
+      // pre-check — colliding with its own PK and aborting the
+      // whole batch before any update lands. Without it the
+      // conflict row was CAS-blocked while the rest committed,
+      // yet the error claimed nothing was saved.
+      const guard = guarded.length > 0
+        ? db.insert(schema.nodes).select(
+            // Insert-select needs every column, in table order.
+            db.select({
+              id: schema.nodes.id, boardId: schema.nodes.boardId,
+              kind: schema.nodes.kind, title: schema.nodes.title,
+              x: schema.nodes.x, y: schema.nodes.y,
+              w: schema.nodes.w, h: schema.nodes.h, z: schema.nodes.z,
+              color: schema.nodes.color, data: schema.nodes.data,
+              imageBlobKey: schema.nodes.imageBlobKey,
+              thumbBlobKey: schema.nodes.thumbBlobKey,
+              createdAt: schema.nodes.createdAt,
+              updatedAt: schema.nodes.updatedAt,
+            }).from(schema.nodes).where(or(...guarded.map((u) =>
+              and(
+                eq(schema.nodes.id, u.id),
+                ne(schema.nodes.updatedAt, new Date(Date.parse(u.expectedUpdatedAt ?? ""))),
+              )))),
+          )
+        : null;
       const statements = updates.map((u) =>
         db.update(schema.nodes).set({
             ...(u.x != null ? { x: u.x } : {}),
@@ -417,8 +440,20 @@ export const nodeActions = {
             : eq(schema.nodes.id, u.id))
           .returning({ id: schema.nodes.id }),
       );
-      const [first, ...rest] = statements;
-      const results: unknown = first ? await db.batch([first, ...rest]) : [];
+      const allStatements = guard ? [guard, ...statements] : statements;
+      const [first, ...rest] = allStatements;
+      let results: unknown;
+      try {
+        results = first ? await db.batch([first, ...rest]) : [];
+      } catch (err) {
+        if (guard) {
+          await recordOps(ctx, "conflict", "", "batchUpdateNodes", null,
+            "批量保存瞬间有卡片被其他设备修改，整批已回滚");
+          throw new Error("有卡片刚在其他设备修改，为避免覆盖，批量保存已暂停（整批未保存）。请刷新画布看最新版再操作。");
+        }
+        throw err;
+      }
+      if (guard && Array.isArray(results)) results = results.slice(1);
       // CAS must be verified per row: a guarded update matching
       // 0 rows lost a race between pre-check and batch — report
       // the conflict instead of logging a false success (fix 1).
@@ -430,7 +465,7 @@ export const nodeActions = {
               .from(schema.nodes).where(eq(schema.nodes.id, u.id)).limit(1);
             await recordOps(ctx, "conflict", "", "batchUpdateNodes", row?.boardId ?? null,
               `批量保存瞬间「${row?.title || "未命名"}」被其他设备修改，旧版本被拒绝`);
-            throw new Error("有卡片刚在其他设备修改，为避免覆盖，批量保存已暂停。请刷新画布看最新版再操作。");
+            throw new Error("有卡片刚被其他设备删除，其余卡片已保存。请刷新画布看最新版再操作。");
           }
         }
       }
@@ -485,6 +520,7 @@ export const nodeActions = {
       }
       const [first, ...rest] = statements;
       if (first) await db.batch([first, ...rest]);
+      if (rows.length > 0) await pruneRetention(ctx, "trashItems");
       for (const boardId of byBoard.keys()) {
         await logActivity(ctx, boardId, "批量删除", `${titles.join("；")}已移入回收站`);
       }

@@ -17,6 +17,7 @@ const steps = [
   ["format", ["scripts/format-check.mjs"]],
   ["依赖卫生", ["scripts/check-deps.mjs"]],
   ["工作流护栏", ["scripts/check-workflows.mjs"]],
+  ["迁移备份表", ["scripts/check-migrations.mjs"]],
   ["API 文档新鲜度", ["scripts/gen-api-docs.mjs", "--check"]],
   ["性能预算", ["scripts/check-bundle.mjs"]],
   ["测试 + 覆盖率", ["scripts/check-coverage.mjs"]],

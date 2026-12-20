@@ -2,15 +2,12 @@
 // undo/redo, element dragging and AI revise/critique split
 // verbatim from panels/UiDesign.tsx — see docs/COMPONENTS.md.
 // Behaviour unchanged; the component keeps only JSX.
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { api } from "../api";
-import { makeElement, type UiDesign, type UiElement } from "../lib/ui-design";
-import { parseDesign, serializeDesign } from "../lib/ui-design-io";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"; import { api } from "../api";
+import { makeElement, type UiDesign, type UiElement } from "../lib/ui-design"; import { parseDesign, serializeDesign } from "../lib/ui-design-io";
 import { UI_BREAKPOINTS, breakpointOverflow } from "../lib/ui-variants";
 import { applyFindingFix, critiqueDesign, type UiFinding } from "../lib/ui-critique";
 import { darkPreviewDesign } from "../lib/ui-font";
 import { gridPresetOf } from "../lib/ui-grid";
-
 export interface UiDesignEditorProps {
   nodeId: number;
   title: string;
@@ -22,7 +19,6 @@ export interface UiDesignEditorProps {
   onClose: () => void;
   showNotice: (t: string) => void;
 }
-
 export function useUiDesignEditor(props: UiDesignEditorProps) {
   const [design, setDesign] = useState<UiDesign>(() => parseDesign(props.designJson));
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -52,9 +48,7 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
   designRef.current = design;
   const savedRef = useRef(serializeDesign(design));
   const stageRef = useRef<HTMLDivElement>(null);
-
   const selected = design.elements.find((e) => e.id === selectedId) ?? null;
-
   const commit = useCallback((next: UiDesign) => {
     pastRef.current = [...pastRef.current.slice(-49), designRef.current];
     futureRef.current = [];
@@ -67,7 +61,6 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     };
     if (record) commit(next); else setDesign(next);
   }, [commit]);
-
   const onSaveRef = useRef(props.onSave); onSaveRef.current = props.onSave;
   // Autosave (debounced) back to the card.
   useEffect(() => {
@@ -88,10 +81,21 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     }, 800);
     return () => window.clearTimeout(t);
   }, [design]);
-
   // Flush on unmount (v1.6.4): no silent drop in debounce window.
-  useEffect(() => () => { if (serializeDesign(designRef.current) !== savedRef.current) void onSaveRef.current(designRef.current).catch(() => undefined); }, []);
-
+  // The editor is gone by the time a failure lands, but showNotice
+  // is app-level, so the user still hears the save did not stick;
+  // the failure also lands in the activity log.
+  const showNoticeRef = useRef(props.showNotice); showNoticeRef.current = props.showNotice;
+  const nodeIdRef = useRef(props.nodeId); nodeIdRef.current = props.nodeId;
+  useEffect(() => () => {
+    if (serializeDesign(designRef.current) === savedRef.current) return;
+    void onSaveRef.current(designRef.current).catch(() => {
+      showNoticeRef.current("UI 设计保存失败，改动可能没存上，请重新打开检查");
+      void api
+        .logClientActivity({ boardId: null, action: "UI设计保存失败", detail: `卡 ${nodeIdRef.current} 关闭时刷盘失败` })
+        .catch(() => undefined); // reporting channel itself; user already told above
+    });
+  }, []);
   const breakpoint = UI_BREAKPOINTS.find((b) => b.key === breakpointKey) ?? UI_BREAKPOINTS[0];
   const previewW = breakpoint?.width ?? design.frame.w;
   const overflowCount = breakpoint?.width != null
@@ -107,7 +111,6 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     setScale(Math.max(0.08, Math.min((r.width - 48) / w, (r.height - 48) / d.frame.h, 1.6)));
   }, [breakpointKey]);
   useEffect(() => { fit(); }, [fit, design.frame.w, design.frame.h]);
-
   const undo = useCallback(() => {
     const prev = pastRef.current.pop();
     if (!prev) return;
@@ -120,7 +123,6 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     pastRef.current.push(designRef.current);
     setDesign(next);
   }, []);
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -151,7 +153,6 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedId, undo, redo, commit, patchElement, props.readOnly]);
-
   const dragRef = useRef<{ id: string; mode: "move" | "resize"; startX: number; startY: number; orig: UiElement } | null>(null);
   const onElementPointerDown = (e: ReactPointerEvent<HTMLDivElement>, el: UiElement, mode: "move" | "resize") => {
     if (props.readOnly) return;
@@ -180,7 +181,6 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     dragRef.current = null;
     pastRef.current = [...pastRef.current.slice(-49), designRef.current];
   };
-
   const runCritique = () => {
     const list = critiqueDesign(designRef.current);
     setFindings(list);

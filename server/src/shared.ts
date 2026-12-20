@@ -2,13 +2,16 @@
 // helpers for the server actions, extracted verbatim from
 // actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { z, type Ctx } from "@hatch/space-sdk";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
-import { blobKeySchema, clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, coordSchema, dataInSchema, parseData, zOrderSchema } from "./core";
+import { parseData } from "./core";
 import { assertBoardExists, extractBlobKeysTolerant } from "./payload-repair";
 export { assertBoardExists, parseBoardPayloadTolerant } from "./payload-repair";
-import { idSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "./validation";
+export { assertBoardCapacity, casUpdateNode, pruneRetention, RETENTION_CAPS } from "./board-guard";
+import { captureBoardPayload, rowToFull } from "./shared-board-state";
+export { kindSchema, fullNodeSchema, fullEdgeSchema, captureBoardPayload, replaceBoardStateInternal, rowToFull, type FullNode, type FullEdge, type BoardPayload } from "./shared-board-state";
+import { kindSchema } from "./shared-board-state";
 
 import { KIND_LABELS, boardNameOf, logActivity } from "./shared-ops";
 import { deleteBlobIfUnreferenced, resolveBlobUrls } from "./shared-blobs";
@@ -20,23 +23,6 @@ export {
 } from "./shared-generation";
 export { stylePromptSuffix } from "./shared-style";
 
-export const kindSchema = z.enum([
-  "text",
-  "character",
-  "image",
-  "prompt",
-  "shot",
-  "note",
-  "ipadapter",
-  "instantid",
-  "frame",
-  "comment",
-  "shape",
-  "audio",
-  "subject",
-  "ui",
-  "lottie",
-]);
 export const dataSchema = z.record(z.string(), z.string().max(120_000));
 
 export const nodeOut = z.object({
@@ -64,6 +50,7 @@ export const boardOut = z.object({
   id: z.number(),
   name: z.string(),
   nodeCount: z.number(),
+  rev: z.number(),
   updatedAt: z.string(),
 });
 
@@ -97,10 +84,12 @@ export async function nodesToOut(ctx: Ctx, rows: NodeRow[]) {
 }
 
 export async function touchBoard(ctx: Ctx, boardId: number) {
+  // rev rides along (item 40): any board mutation invalidates a
+  // stale device's undo/restore base revision.
   await ctx
     .db<typeof schema>()
     .update(schema.boards)
-    .set({ updatedAt: new Date() })
+    .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
     .where(eq(schema.boards.id, boardId));
 }
 
@@ -117,7 +106,7 @@ export async function getNodeRow(ctx: Ctx, id: number): Promise<NodeRow> {
 
 export const okResponse = z.object({ ok: z.literal(true) });
 
-export { MAX_BOARD_NODES, MAX_BOARD_EDGES, isBlobReferenced, deleteBlobIfUnreferenced, resolveBlobUrls, nextBoardId, nextNodeId, nextEdgeId, nextGenerationId } from "./shared-blobs";
+export { MAX_BOARD_NODES, MAX_BOARD_EDGES, isBlobReferenced, deleteBlobIfUnreferenced, discardBlob, resolveBlobUrls, nextBoardId, nextNodeId, nextEdgeId, nextGenerationId } from "./shared-blobs";
 
 export const edgeOut = z.object({
   id: z.number(),
@@ -135,143 +124,6 @@ export const snapshotOut = z.object({
   edgeCount: z.number(),
   createdAt: z.string(),
 });
-
-/** A full node as carried by undo/redo, clone and snapshot payloads. */
-export const fullNodeSchema = z.object({
-  id: idSchema,
-  kind: kindSchema,
-  title: titleSchema,
-  x: coordSchema,
-  y: coordSchema,
-  w: cardWidthSchema,
-  h: cardHeightSchema,
-  z: zOrderSchema,
-  color: z.string().max(20),
-  data: dataInSchema,
-  imageBlobKey: blobKeySchema.nullable(),
-  thumbBlobKey: blobKeySchema.nullable().optional().default(null),
-});
-export const fullEdgeSchema = z.object({
-  id: idSchema,
-  fromId: idSchema,
-  toId: idSchema,
-  label: z.string().max(60).default(""),
-});
-export type FullNode = z.infer<typeof fullNodeSchema>;
-export type FullEdge = z.infer<typeof fullEdgeSchema>;
-export interface BoardPayload {
-  nodes: FullNode[];
-  edges: FullEdge[];
-}
-
-
-
-export async function captureBoardPayload(
-  ctx: Ctx,
-  boardId: number,
-): Promise<BoardPayload> {
-  const db = ctx.db<typeof schema>();
-  const nodeRows = await db
-    .select()
-    .from(schema.nodes)
-    .where(eq(schema.nodes.boardId, boardId))
-    .orderBy(asc(schema.nodes.z), asc(schema.nodes.id));
-  const edgeRows = await db
-    .select()
-    .from(schema.edges)
-    .where(eq(schema.edges.boardId, boardId))
-    .orderBy(asc(schema.edges.id));
-  return {
-    nodes: nodeRows.map(rowToFull),
-    edges: edgeRows.map((e) => ({
-      id: e.id, fromId: e.fromId, toId: e.toId,
-      label: (e.label ?? "").slice(0, 60),
-    })),
-  };
-}
-
-/**
- * Replace a board's whole contents with an exact payload (undo/redo,
- * snapshot restore). Node/edge ids and image blob keys are preserved
- * so a deleted card comes back with its picture. Blobs are never
- * deleted here — other cards or snapshots may still reference them.
- */
-export async function replaceBoardStateInternal(
-  ctx: Ctx,
-  boardId: number,
-  payload: BoardPayload,
-): Promise<void> {
-  await assertBoardExists(ctx, boardId);
-  const db = ctx.db<typeof schema>();
-  const nodeIds = payload.nodes.map((n) => n.id);
-  const edgeIds = payload.edges.map((e) => e.id);
-  if (new Set(nodeIds).size !== nodeIds.length) {
-    throw new Error("恢复数据里有重复的卡片，无法恢复。");
-  }
-  const nodeIdSet = new Set(nodeIds);
-  for (const e of payload.edges) {
-    if (!nodeIdSet.has(e.fromId) || !nodeIdSet.has(e.toId)) {
-      throw new Error("恢复数据里的连线指向不存在的卡片，无法恢复。");
-    }
-  }
-  if (nodeIds.length > 0) {
-    const clash = await db
-      .select({ id: schema.nodes.id, boardId: schema.nodes.boardId })
-      .from(schema.nodes)
-      .where(inArray(schema.nodes.id, nodeIds));
-    if (clash.some((r) => r.boardId !== boardId)) {
-      throw new Error("恢复数据和别的项目冲突，无法恢复。");
-    }
-  }
-  if (edgeIds.length > 0) {
-    const clash = await db
-      .select({ id: schema.edges.id, boardId: schema.edges.boardId })
-      .from(schema.edges)
-      .where(inArray(schema.edges.id, edgeIds));
-    if (clash.some((r) => r.boardId !== boardId)) {
-      throw new Error("恢复数据和别的项目冲突，无法恢复。");
-    }
-  }
-  const statements: BatchItem<"sqlite">[] = [
-    db.delete(schema.edges).where(eq(schema.edges.boardId, boardId)),
-    db.delete(schema.nodes).where(eq(schema.nodes.boardId, boardId)),
-  ];
-  for (const n of payload.nodes) {
-    statements.push(
-      db.insert(schema.nodes).values({
-        id: n.id,
-        boardId,
-        kind: n.kind,
-        title: n.title,
-        x: n.x,
-        y: n.y,
-        w: n.w,
-        h: n.h,
-        z: n.z,
-        color: n.color,
-        data: JSON.stringify(n.data),
-        imageBlobKey: n.imageBlobKey,
-        thumbBlobKey: n.thumbBlobKey ?? null,
-        updatedAt: new Date(),
-      }),
-    );
-  }
-  for (const e of payload.edges) {
-    statements.push(
-      db.insert(schema.edges).values({
-        id: e.id,
-        boardId,
-        fromId: e.fromId,
-        toId: e.toId,
-        label: e.label ?? "",
-      }),
-    );
-  }
-  const [first, ...rest] = statements;
-  if (first) await db.batch([first, ...rest]);
-  await touchBoard(ctx, boardId);
-}
-
 
 /** Same FNV-1a stable hash as client stableDataHash (lib/core.ts), so
  *  snapshot previews diff against the live board by content. */
@@ -329,6 +181,14 @@ export function snapshotPayloadHash(payloadJson: string): string {
  *  payload byte budget. Manual/before-restore used to grow forever. */
 export const SNAPSHOT_RETENTION = { auto: 30, manual: 50, "before-restore": 20 } as const;
 export const SNAPSHOT_MAX_TOTAL_BYTES = 64 * 1024 * 1024;
+/** Whole-database snapshot budget (item 63): per-board caps alone
+ *  let many boards each hold 64MB. Oldest auto snapshots across
+ *  boards prune first; manual/before-restore are never touched. */
+export const SNAPSHOT_GLOBAL_MAX_BYTES = 192 * 1024 * 1024;
+const utf8Encoder = new TextEncoder();
+export function utf8Bytes(text: string): number {
+  return utf8Encoder.encode(text).length;
+}
 
 export async function createSnapshotInternal(
   ctx: Ctx,
@@ -342,6 +202,15 @@ export async function createSnapshotInternal(
   const payload = await captureBoardPayload(ctx, boardId);
   const payloadJson = JSON.stringify(payload);
   const payloadHash = snapshotPayloadHash(payloadJson);
+  // Real UTF-8 bytes (item 63): payloadJson.length counts UTF-16
+  // code units, so Chinese-heavy boards blew the 64MB budget
+  // while the meter read far under it.
+  const payloadBytes = utf8Bytes(payloadJson);
+  if (kind === "manual" && payloadBytes > SNAPSHOT_MAX_TOTAL_BYTES) {
+    throw new Error(
+      "这个项目的数据太大了，单个版本快照超过 64MB 上限。先拆分项目或删掉一些大字段卡再保存版本。",
+    );
+  }
   const meta = () => db.select(snapshotMetaCols).from(schema.snapshots)
     .where(eq(schema.snapshots.boardId, boardId))
     .orderBy(desc(schema.snapshots.createdAt), desc(schema.snapshots.id));
@@ -354,7 +223,7 @@ export async function createSnapshotInternal(
         .from(schema.snapshots).where(eq(schema.snapshots.id, latest.id)).limit(1);
       same = full?.payload === payloadJson;
       if (full) await db.update(schema.snapshots)
-        .set({ payloadHash: snapshotPayloadHash(full.payload), payloadBytes: full.payload.length })
+        .set({ payloadHash: snapshotPayloadHash(full.payload), payloadBytes: utf8Bytes(full.payload) })
         .where(eq(schema.snapshots.id, latest.id));
     }
     if (same) return { snapshot: snapshotToOut(latest), created: false, pruned: 0 };
@@ -369,7 +238,7 @@ export async function createSnapshotInternal(
   }
   const [row] = await db.insert(schema.snapshots).values({
     boardId, name, kind, payload: payloadJson, payloadHash,
-    payloadBytes: payloadJson.length,
+    payloadBytes,
     nodeCount: payload.nodes.length, edgeCount: payload.edges.length,
   }).returning(snapshotMetaCols);
   if (!row) throw new Error("保存版本失败，请再试一次。");
@@ -396,27 +265,34 @@ export async function createSnapshotInternal(
     await logActivity(ctx, boardId, "清理旧版本",
       `按保留上限（自动 ${SNAPSHOT_RETENTION.auto} / 手动 ${SNAPSHOT_RETENTION.manual} / 恢复前 ${SNAPSHOT_RETENTION["before-restore"]}，总计 ≤64MB）清理了 ${stale.length} 个旧版本快照`);
   }
-  return { snapshot: snapshotToOut(row), created: true, pruned: stale.length };
+  // Global budget: sum payload_bytes across boards (metadata
+  // only); prune oldest auto snapshots until under it.
+  let prunedTotal = stale.length;
+  const [sumRow] = await db
+    .select({ total: sql<number>`coalesce(sum(${schema.snapshots.payloadBytes}), 0)` })
+    .from(schema.snapshots);
+  let globalBytes = sumRow?.total ?? 0;
+  if (globalBytes > SNAPSHOT_GLOBAL_MAX_BYTES) {
+    const autos = await db
+      .select({ id: schema.snapshots.id, payloadBytes: schema.snapshots.payloadBytes })
+      .from(schema.snapshots)
+      .where(eq(schema.snapshots.kind, "auto"))
+      .orderBy(asc(schema.snapshots.createdAt), asc(schema.snapshots.id));
+    const drop: number[] = [];
+    for (const a of autos) {
+      if (globalBytes <= SNAPSHOT_GLOBAL_MAX_BYTES) break;
+      if (a.id === row.id) continue;
+      drop.push(a.id);
+      globalBytes -= a.payloadBytes;
+    }
+    if (drop.length > 0) {
+      await db.delete(schema.snapshots).where(inArray(schema.snapshots.id, drop));
+      prunedTotal += drop.length;
+    }
+  }
+  return { snapshot: snapshotToOut(row), created: true, pruned: prunedTotal };
 }
 
-
-export function rowToFull(r: NodeRow): FullNode {
-  // Clamped so a stored payload always re-parses (fix 3).
-  return {
-    id: r.id,
-    kind: r.kind,
-    title: clampTitle(r.title),
-    x: clampCoord(r.x),
-    y: clampCoord(r.y),
-    w: clampCardW(r.w),
-    h: clampCardH(r.h),
-    z: clampZOrder(r.z),
-    color: (r.color || "orange").slice(0, 20),
-    data: clampData(parseData(r.data)),
-    imageBlobKey: r.imageBlobKey,
-    thumbBlobKey: r.thumbBlobKey,
-  };
-}
 
 /**
  * Move cards into the recycle bin before they are deleted, with the

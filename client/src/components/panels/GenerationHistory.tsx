@@ -91,7 +91,7 @@ export function GenerationHistory(props: {
                         {g.imageUrl
                           ? <img src={g.imageUrl} alt={`对比生成图 ${g.instruction || g.id}`} className="h-36 w-full rounded-xl bg-[var(--surface)] object-contain" loading="lazy" decoding="async" />
                           : <div className="flex h-36 items-center justify-center rounded-xl bg-[var(--surface)] text-xs text-[var(--dim)]">图片已失效</div>}
-                        <figcaption className="mt-1 truncate text-center text-caption text-[var(--dim)]">
+                        <figcaption className="mt-1 truncate text-center text-caption text-[var(--dim)]" title={g.instruction || "生成图"} data-i18n-ignore={g.instruction ? true : undefined}>
                           {g.instruction || "生成图"} · {new Date(g.createdAt).toLocaleDateString(localeTag())}
                         </figcaption>
                         <div className="mt-1 flex gap-1">
@@ -145,7 +145,7 @@ export function GenerationHistory(props: {
                         图片已失效
                       </div>
                     )}
-                    <figcaption className="mt-1 truncate text-center text-caption text-[var(--dim)]">
+                    <figcaption className="mt-1 truncate text-center text-caption text-[var(--dim)]" title={selectedGen.instruction || "生成图"} data-i18n-ignore={selectedGen.instruction ? true : undefined}>
                       {selectedGen.instruction || "生成图"} ·{" "}
                       {new Date(selectedGen.createdAt).toLocaleDateString(
                         localeTag(),

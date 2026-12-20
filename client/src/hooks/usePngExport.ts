@@ -287,18 +287,22 @@ export function usePngExport(props: PngExportDialogProps) {
         },
       });
       await api.uploadImage({ nodeId: created.id, ...upload });
-      await api
+      const linked = await api
         .createEdge({
           boardId: node.boardId,
           fromId: node.id,
           toId: created.id,
           label: "抠图自",
         })
-        .catch(() => undefined);
+        .then(() => true, () => false);
       props.invalidate();
       props.onSelectNode(created.id);
-      props.onLog("抠图存为新卡", created.title);
-      props.showNotice(`透明版已存为新卡「${created.title}」，原图不动`);
+      props.onLog("抠图存为新卡", `${created.title}${linked ? "" : "（连线没连上）"}`);
+      props.showNotice(
+        linked
+          ? `透明版已存为新卡「${created.title}」，原图不动`
+          : `透明版已存为新卡「${created.title}」，原图不动，但连线没连上，可手动连`,
+      );
       props.onClose();
     } catch (e) {
       props.showNotice(

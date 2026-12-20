@@ -3,7 +3,7 @@
 // packed as one ZIP. Originals on the canvas are never touched —
 // the mark exists only in the exported files.
 import { hasCardImage } from "./card-layers";
-import { makeZipBlob, type ZipEntry } from "./core";
+import { makeZipBlobAsync, type ZipPartEntry } from "./core";
 import { canvasToPngBlob, loadImageElement } from "./image-tools";
 import { sanitizeFileBase } from "./primitives";
 import {
@@ -63,7 +63,7 @@ export async function exportBatchWatermark(
     return saveNoticeText({ status: "cancelled", filename });
   }
   const names = watermarkEntryNames(images.map((n) => n.title));
-  const entries: ZipEntry[] = [];
+  const entries: ZipPartEntry[] = [];
   let failed = 0;
   for (let i = 0; i < images.length; i++) {
     const node = images[i];
@@ -85,10 +85,8 @@ export async function exportBatchWatermark(
       drawWatermark(ctx, canvas.width, canvas.height, mark);
       const blob = await canvasToPngBlob(canvas);
       if (!blob) throw new Error("encode failed");
-      entries.push({
-        name: names[i] ?? `水印-${i + 1}.png`,
-        data: new Uint8Array(await blob.arrayBuffer()),
-      });
+      // Blob part: async ZIP CRCs in yielding slices (see zip-async).
+      entries.push({ name: names[i] ?? `水印-${i + 1}.png`, data: blob });
     } catch {
       failed++;
     } finally {
@@ -96,7 +94,8 @@ export async function exportBatchWatermark(
     }
   }
   if (entries.length === 0) return "水印导出失败，图片没读出来，请再试一次";
-  const result = await saveBlob(makeZipBlob(entries), filename, target);
+  onProgress("正在打包 ZIP…");
+  const result = await saveBlob(await makeZipBlobAsync(entries), filename, target);
   return saveNoticeText(
     result,
     `共 ${entries.length} 张带「${mark.text}」水印${failed ? `，${failed} 张失败跳过` : ""}，原图没动`,

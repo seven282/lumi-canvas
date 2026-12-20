@@ -10,6 +10,7 @@ Shapes, StickyNote, Type,
 import { VIDEO_MODELS } from "./video";
 import type { FieldDef, Kind } from "./types";
 import { ADAPTER_KIND_META } from "./kind-meta-adapter";
+import { CONTENT_INK, CONTENT_SHAPE_FILL } from "./tokens";
 
 export interface KindMetaEntry {
 label: string;
@@ -288,8 +289,8 @@ color: "blue",
 defaultTitle: "图形",
 defaultData: {
 shapeType: "rect",
-fill: "#2f8fc4",
-stroke: "#17171a",
+fill: CONTENT_SHAPE_FILL,
+stroke: CONTENT_INK,
 strokeWidth: "2",
 radius: "16",
 opacity: "1",

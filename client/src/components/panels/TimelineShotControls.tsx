@@ -73,7 +73,7 @@ export function TimelineShotControls(props: {
           {frames.map((stop) => {
             const note = parseKeyframeNotes(selectedShot.data.keyframeNotes)[stop] ?? "";
             return (
-              <label key={`${selectedShot.id}-${stop}`} className="flex items-center gap-1 text-caption text-[var(--dim)]">
+              <label key={`${selectedShot.id}-${stop}`} className="flex items-center gap-1 text-label text-[var(--dim)]">
                 {stop}%
                 <Input variant="bare" aria-label={`${stop}% 关键帧描述`} defaultValue={note} placeholder={stop === 0 ? "起始状态" : stop === 100 ? "收束状态" : "中段动作"} maxLength={120} onBlur={(e) => {
                     if (e.target.value.trim() !== note) {

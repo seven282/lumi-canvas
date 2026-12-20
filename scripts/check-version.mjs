@@ -2,7 +2,11 @@
 // client/src/lib/core.ts, the newest CHANGELOG heading and the
 // README version badge must agree, so every release syncs the
 // GitHub README too. Run in CI and before tagging a release.
-import { readFileSync } from "node:fs";
+// Also guards README facts that drifted silently (review item
+// 35): the action count must match the defineAction registry
+// and docs/API.md, no hard-coded test count, and the version
+// carry rule stated as 满 100 (not the old 满 10).
+import { readdirSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const version = read("VERSION").trim();
@@ -42,4 +46,37 @@ if (/badge\/(tests|coverage)-/.test(readme)) {
   );
   process.exit(1);
 }
-console.log(`版本一致：v${version}`);
+const problems = [];
+// Action count: registry vs generated API docs vs every
+// "N 个 action" claim in README.
+let actionCount = 0;
+for (const file of readdirSync(new URL("../server/src/actions", import.meta.url))) {
+  if (!file.endsWith(".ts")) continue;
+  actionCount += (read(`server/src/actions/${file}`).match(/defineAction\(\{/g) ?? []).length;
+}
+const apiDocCount = Number(read("docs/API.md").match(/共 (\d+) 个 action/)?.[1]);
+if (apiDocCount !== actionCount) {
+  problems.push(
+    `docs/API.md 写 ${apiDocCount} 个 action，注册表实际 ${actionCount} 个（跑 bun scripts/gen-api-docs.mjs）`,
+  );
+}
+for (const m of readme.matchAll(/(\d+) 个 action/g)) {
+  if (Number(m[1]) !== actionCount) {
+    problems.push(`README 写 ${m[1]} 个 action，实际 ${actionCount} 个`);
+  }
+}
+// No hard-coded test counts in README: they drift every round
+// and no gate can keep them fresh (live number: check.mjs).
+if (/（\d+ 项）|\d+ 项测试|\d+ 个测试|bun:test，\d+ 文件/.test(readme)) {
+  problems.push("README 写死了测试数量，删掉数字（实时项数看 bun test 输出）");
+}
+// Version carry rule: patch carries at 100 (1.6.99 -> 1.7.0).
+if (!readme.includes("满 100") || /满 10(?!0)/.test(readme)) {
+  problems.push("README 版本进位规则须写「满 100 进次版本」，不要写旧的满 10");
+}
+if (problems.length > 0) {
+  console.error("README 与代码脱节：");
+  for (const p of problems) console.error("  " + p);
+  process.exit(1);
+}
+console.log(`版本一致：v${version}（action ${actionCount} 个，README 数字与代码一致）`);

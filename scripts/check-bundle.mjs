@@ -95,22 +95,27 @@
 // 4.3KB with the single-bundle platform fact unchanged, so CSS
 // budget 99KB -> 101KB and total 1.708MB -> 1.714MB; JS held.
 // Exact pin stays in optimize-146, older rounds guard caps.
-// Skips (with a
-// notice) when there is no local build, e.g. GitHub CI which
-// cannot install the file: dependencies to build.
+// Skips only with an explicit declaration in CI
+// (BUNDLE_BUDGET_SKIP=1 in both workflows, since GitHub CI
+// cannot install the file: dependencies to build); a missing
+// build without that declaration fails instead of passing
+// silently (review item 11).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-const BUDGET = { js: 1_616_000, css: 101_000, total: 1_714_000 };
+// v1.6.34: Lottie player left the first bundle (CDN on demand,
+// review item 45) — JS 1616KB -> measured 1446KB, budget
+// ratcheted down to lock the gain; CSS/total follow.
+const BUDGET = { js: 1_500_000, css: 101_000, total: 1_598_000 };
 // Gzip budgets (review item 18): what the phone actually
 // downloads/parses over the wire. Set from the measured build
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
 // ratcheted like BUDGET — new weight must displace old weight,
 // neither budget is raised to make a red build green.
-const GZIP_BUDGET = { js: 520_000, css: 19_000, total: 535_000 };
+const GZIP_BUDGET = { js: 480_000, css: 19_000, total: 496_000 };
 
 const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
@@ -145,7 +150,21 @@ console.log(
 );
 
 if (!existsSync(assetsDir)) {
-  console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");
+  // Review item 11: in CI a missing build must not silently pass
+  // as "全部检查通过". CI cannot build (file: dependencies), so
+  // both workflows declare BUNDLE_BUDGET_SKIP=1 explicitly and
+  // the skip is announced; without that declaration CI fails.
+  if (process.env.CI && process.env.BUNDLE_BUDGET_SKIP !== "1") {
+    console.error(
+      "性能预算未通过：CI 环境无构建产物且 workflow 未显式声明 BUNDLE_BUDGET_SKIP=1，不静默跳过",
+    );
+    process.exit(1);
+  }
+  console.log(
+    process.env.CI
+      ? "⚠ 包体积检查在 CI 显式跳过（workflow 声明 BUNDLE_BUDGET_SKIP=1，file: 依赖无法构建）；预算由本地/pre-commit 门禁守"
+      : "包体积检查跳过：无本地构建产物（client/dist 不存在）",
+  );
   process.exit(0);
 }
 let js = 0;

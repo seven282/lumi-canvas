@@ -66,7 +66,7 @@ export function ChatTemplateLibrary(props: {
           className="flex-1 min-w-0 items-baseline min-h-0 rounded-xl px-2.5 py-2"
         >
           <span className="shrink-0 text-label font-medium">{tpl.label}</span>
-          <span className="min-w-0 truncate text-xs text-[var(--dim)]">
+          <span className="min-w-0 truncate text-xs text-[var(--dim)]" title={tpl.text} data-i18n-ignore>
             {tpl.text}
           </span>
         </RowButton>

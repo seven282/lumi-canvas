@@ -24,8 +24,11 @@ const DOMAINS = [
 // 11 of 69 actions had no docs and the freshness gate still
 // passed. Fail loudly when a new action file is not listed.
 const listed = new Set(DOMAINS.map(([d]) => `${d}.ts`));
+// Helper modules under actions/ with no defineAction of their
+// own (split-out placement logic); anything else must register.
+const HELPER_FILES = new Set(["subject-aux.ts"]);
 for (const file of readdirSync(join(root, "server/src/actions"))) {
-  if (file.endsWith(".ts") && !listed.has(file)) {
+  if (file.endsWith(".ts") && !listed.has(file) && !HELPER_FILES.has(file)) {
     console.error(`server/src/actions/${file} 未登记在 gen-api-docs DOMAINS，API 文档会漏掉它`);
     process.exit(1);
   }

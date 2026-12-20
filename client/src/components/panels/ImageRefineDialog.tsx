@@ -76,7 +76,7 @@ export function ImageRefineDialog(props: {
     data: Record<string, string>,
     canvas: HTMLCanvasElement | null,
     edgeLabel: string,
-  ): Promise<number> => {
+  ): Promise<{ id: number; linked: boolean }> => {
     const { node: created } = await api.createNode({
       boardId: node.boardId,
       kind: canvas ? "image" : "prompt",
@@ -91,10 +91,12 @@ export function ImageRefineDialog(props: {
     if (canvas) {
       await api.uploadImage({ nodeId: created.id, ...(await canvasToUpload(canvas)) });
     }
-    await api
+    // Link failure is partial success: callers say so in their
+    // closing notice instead of implying the card is wired in.
+    const linked = await api
       .createEdge({ boardId: node.boardId, fromId: node.id, toId: created.id, label: edgeLabel })
-      .catch(() => undefined);
-    return created.id;
+      .then(() => true, () => false);
+    return { id: created.id, linked };
   };
 
   const runReverse = async () => {
@@ -119,7 +121,7 @@ export function ImageRefineDialog(props: {
     if (!result || busy) return;
     setBusy("save-prompt");
     try {
-      const id = await placeCard(
+      const { id, linked } = await placeCard(
         `${title} · 反推提示词`,
         { x: Math.round(node.x + node.w + 64), y: Math.round(node.y) },
         {
@@ -133,7 +135,7 @@ export function ImageRefineDialog(props: {
       );
       props.invalidate();
       props.onSelectNode(id);
-      props.showNotice("已存为提示词卡");
+      props.showNotice(linked ? "已存为提示词卡" : "已存为提示词卡，但连线没连上，可手动连");
       props.onClose();
     } catch (e) {
       props.showNotice(e instanceof Error ? e.message : "存提示词卡失败，请再试一次");
@@ -172,6 +174,7 @@ export function ImageRefineDialog(props: {
       const tiles = gridTiles(w, h, grid.cols, grid.rows, inset);
       const positions = tileCardPositions(node, grid.cols, tiles.length);
       let firstId: number | null = null;
+      let linkFailed = 0;
       for (const [i, tile] of tiles.entries()) {
         const canvas = document.createElement("canvas");
         canvas.width = tile.w;
@@ -179,7 +182,7 @@ export function ImageRefineDialog(props: {
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("这个浏览器不支持画布切分");
         ctx.drawImage(img, tile.x / scale, tile.y / scale, tile.w / scale, tile.h / scale, 0, 0, tile.w, tile.h);
-        const id = await placeCard(
+        const { id, linked } = await placeCard(
           `${title} · ${tile.row + 1}-${tile.col + 1}`,
           positions[i] ?? { x: node.x + node.w + 64, y: node.y },
           { caption: `由「${title}」${grid.label}切分（第 ${tile.row + 1} 行第 ${tile.col + 1} 列）`, category: "宫格切分" },
@@ -187,12 +190,17 @@ export function ImageRefineDialog(props: {
           "切分自",
         );
         firstId ??= id;
+        if (!linked) linkFailed += 1;
         done += 1;
         setBusy(`grid-${done}/${tiles.length}`);
       }
       props.invalidate();
       if (firstId != null) props.onSelectNode(firstId);
-      props.showNotice(`宫格切分完成：${done} 张卡已按原位排在原图右侧`);
+      props.showNotice(
+        linkFailed > 0
+          ? `宫格切分完成：${done} 张卡已按原位排在原图右侧，${linkFailed} 条连线没连上，可手动连`
+          : `宫格切分完成：${done} 张卡已按原位排在原图右侧`,
+      );
       props.onClose();
     } catch (e) {
       props.invalidate();
@@ -229,14 +237,14 @@ export function ImageRefineDialog(props: {
         return canvas;
       };
       const baseX = Math.round(node.x + node.w + 64);
-      await placeCard(
+      const bg = await placeCard(
         `${title} · 背景层`,
         { x: baseX, y: Math.round(node.y) },
         { caption: `由「${title}」拆图层得到：背景层（主体处以底色补齐）`, category: "拆图层" },
         toCanvas(background),
         "拆图层自",
       );
-      const subjectId = await placeCard(
+      const subjectCard = await placeCard(
         `${title} · 主体层`,
         { x: baseX + 292, y: Math.round(node.y) },
         { caption: `由「${title}」拆图层得到：主体层（透明背景）`, category: "拆图层" },
@@ -244,11 +252,12 @@ export function ImageRefineDialog(props: {
         "拆图层自",
       );
       props.invalidate();
-      props.onSelectNode(subjectId);
+      props.onSelectNode(subjectCard.id);
+      const linkNote = bg.linked && subjectCard.linked ? "" : "，但连线没连上，可手动连";
       props.showNotice(
-        cutout.alreadyTransparent
+        (cutout.alreadyTransparent
           ? "拆图层完成：主体层透明、背景层为底色补齐版，两层叠回可还原"
-          : "拆图层完成：背景层 + 透明主体层已落到原图右侧",
+          : "拆图层完成：背景层 + 透明主体层已落到原图右侧") + linkNote,
       );
       props.onClose();
     } catch (e) {

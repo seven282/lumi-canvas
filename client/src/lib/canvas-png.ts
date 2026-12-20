@@ -8,7 +8,7 @@ import { colorOf, edgeDisplayLabel, summaryLines } from "./node-utils";
 import { drawOverlaysOnCanvas, fontFamily } from "./overlay-canvas";
 import { exportStamp } from "./save-file";
 import { TEXT_LINE_HEIGHT, TEXT_PAD_X, TEXT_PAD_Y, hexToRgba, strokeColorFor, textBgAlpha, textStyleOf } from "./text-style";
-import { tintOf } from "./tokens";
+import { CONTENT_PAPER, LIGHT_TOKEN_FALLBACK, tintOf } from "./tokens";
 import { type CanvasEdge, type CanvasNode } from "./types";
 
 export async function renderCanvasPng(
@@ -17,16 +17,18 @@ export async function renderCanvasPng(
   edges: CanvasEdge[],
 ): Promise<Blob> {
   const css = getComputedStyle(document.documentElement);
-  const token = (name: string, fallback: string) =>
-    css.getPropertyValue(name).trim() || fallback;
-  const bg = token("--canvas", "#ececee");
-  const dot = token("--dot", "#c6c6cd");
-  const surface = token("--surface", "#ffffff");
-  const surface2 = token("--surface-2", "#f4f4f6");
-  const text = token("--text", "#17171a");
-  const dim = token("--dim", "#6f6f78");
-  const border = token("--border", "rgba(20,20,25,0.09)");
-  const edgeColor = token("--edge", "#a8a8b3");
+  // Fallbacks come from lib/tokens (mirroring tokens.css) so
+  // they cannot drift from the token values again (item 32).
+  const token = (name: string) =>
+    css.getPropertyValue(name).trim() || LIGHT_TOKEN_FALLBACK[name] || "";
+  const bg = token("--canvas");
+  const dot = token("--dot");
+  const surface = token("--surface");
+  const surface2 = token("--surface-2");
+  const text = token("--text");
+  const dim = token("--dim");
+  const border = token("--border");
+  const edgeColor = token("--edge");
 
   const pad = 56;
   const titleH = 52;
@@ -287,7 +289,7 @@ export async function renderCanvasPng(
           for (const line of wrapped) {
             if (style.stroke) {
               ctx.lineWidth = Math.max(2, style.fontSize / 7);
-              ctx.strokeStyle = strokeColorFor(style.color || "#ffffff");
+              ctx.strokeStyle = strokeColorFor(style.color || CONTENT_PAPER);
               ctx.lineJoin = "round";
               ctx.strokeText(line, tx, ly);
             }

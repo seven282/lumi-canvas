@@ -168,36 +168,6 @@
   --space-accent: var(--accent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not(.theme-light) {
-    /* Charcoal editing canvas (dark), like Jimeng / tldraw dark */
-    --bg: #171719;
-    --canvas: #171719;
-    --dot: #2f2f34;
-    --surface: #232327;
-    --surface-2: #2c2c31;
-    --panel: rgba(35, 35, 39, 0.88);
-    --text: #f4f4f6;
-    --dim: #a3a3ad;
-    --border: rgba(255, 255, 255, 0.09);
-    --accent: #ff7a1a;
-    --selection: #0d99ff;
-    --accent-soft: rgba(255, 122, 26, 0.14);
-    --on-accent: #1d0e00;
-    --edge: #5c5c66;
-    --shadow-panel: 0 16px 44px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.4);
-    --shadow-node: 0 14px 36px rgba(0, 0, 0, 0.45), 0 1px 5px rgba(0, 0, 0, 0.35);
-    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-sm: 0 1px 4px rgb(0 0 0 / 0.45);
-    --shadow-md: 0 4px 16px rgb(0 0 0 / 0.5);
-    --shadow-lg: 0 8px 28px rgb(0 0 0 / 0.55);
-    --shadow-xl: 0 12px 36px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.45);
-    --shadow-2xl: 0 20px 52px rgb(0 0 0 / 0.65), 0 4px 14px rgb(0 0 0 / 0.5);
-    --selection-soft: rgba(13, 153, 255, 0.18);
-  }
-}
-
-
 /* ---- Round 5: one visual spec ------------------------------------
    Radius scale, semantic status colours and shared control styles so
    every panel/menu/dialog speaks the same language in light + dark.
@@ -242,49 +212,17 @@
   --cat-teal-soft: rgba(13, 148, 136, 0.14);
   --cat-green-soft: rgba(101, 163, 13, 0.16);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not(.theme-light) {
-    --danger: #f87171;
-    --danger-soft: rgba(248, 113, 113, 0.14);
-    --success: #34d399;
-    --success-soft: rgba(52, 211, 153, 0.14);
-    --warning: #fbbf24;
-    --warning-soft: rgba(251, 191, 36, 0.14);
-    --info: #38bdf8;
-    --info-soft: rgba(56, 189, 248, 0.14);
-    --switch-on: #30d158;
-    --switch-off: rgba(120, 120, 128, 0.36);
-    --status-todo: #98989f;
-    --status-doing: #0d99ff;
-    --status-review: #ff9f0a;
-    --status-done: #30d158;
-    --status-none: #48484a;
-    --due-overdue: #ff453a;
-    --due-today: #ff9f0a;
-    --due-soon: #ffd60a;
-    --due-later: #98989f;
-    --cat-orange: #ff8a3d;
-    --cat-rose: #fb7185;
-    --cat-violet: #a78bfa;
-    --cat-indigo: #818cf8;
-    --cat-sky: #38bdf8;
-    --cat-teal: #2dd4bf;
-    --cat-green: #a3e635;
-    --cat-orange-soft: rgba(255, 138, 61, 0.16);
-    --cat-rose-soft: rgba(251, 113, 133, 0.16);
-    --cat-violet-soft: rgba(167, 139, 250, 0.16);
-    --cat-indigo-soft: rgba(129, 140, 248, 0.16);
-    --cat-sky-soft: rgba(56, 189, 248, 0.14);
-    --cat-teal-soft: rgba(45, 212, 191, 0.14);
-    --cat-green-soft: rgba(163, 230, 53, 0.16);
-  }
-}
-
 /* ---- Round 10: Jimeng immersive layout ---------------------------
    Full-screen canvas, no docked columns. Dark is the default theme
    (class on <html>, remembered per device); light is one tap away
    in the top bar. All chrome floats: top bar, left icon rail,
-   asset drawer, right property panel, zoom + AI capsules. */
+   asset drawer, right property panel, zoom + AI capsules.
+   The theme class is the single source (review item 33): the
+   index.html boot script always adds theme-dark/theme-light
+   before first paint, so the old system-dark media-query
+   copies — whose values had drifted from .theme-dark —
+   were deleted; status/category colours now exist once per
+   theme instead of twice. */
 :root.theme-dark {
   color-scheme: dark;
   --bg: #101012;

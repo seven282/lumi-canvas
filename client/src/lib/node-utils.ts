@@ -151,6 +151,26 @@ export function frameMembers(frame: CanvasNode, nodes: CanvasNode[]): CanvasNode
   );
 }
 
+/** Single-pass frame membership for every frame at once (item 8):
+ *  one sweep over the node list instead of frameMembers() rescanning
+ *  all nodes per frame. Same centre-inside rule. */
+export function frameMembersById(nodes: CanvasNode[]): Map<number, CanvasNode[]> {
+  const frames = nodes.filter((n) => n.kind === "frame");
+  const out = new Map<number, CanvasNode[]>(frames.map((f) => [f.id, []]));
+  if (frames.length === 0) return out;
+  for (const n of nodes) {
+    if (n.kind === "frame") continue;
+    const cx = n.x + n.w / 2;
+    const cy = n.y + n.h / 2;
+    for (const f of frames) {
+      if (cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h) {
+        out.get(f.id)?.push(n);
+      }
+    }
+  }
+  return out;
+}
+
 export function nodeW(byId: Map<number, CanvasNode>, id: number): number {
   return byId.get(id)?.w ?? 272;
 }

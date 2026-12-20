@@ -57,14 +57,14 @@ export function AssetRow(props: {
         )}
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1 truncate text-label font-medium">
-            <span className={`truncate ${isHidden(n) ? "text-[var(--dim)] line-through" : ""}`} data-i18n-ignore={n.title ? true : undefined}>
+            <span className={`truncate ${isHidden(n) ? "text-[var(--dim)] line-through" : ""}`} title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
               {n.title || "未命名"}
             </span>
             {isFavorite(n) && (
               <FavoriteStar size={12} className="shrink-0" />
             )}
           </span>
-          <span className="block truncate text-xs text-[var(--dim)]">
+          <span className="block truncate text-xs text-[var(--dim)]" title={`${n.kind === "frame" ? `${frameMembers(n, nodes).length} 张卡` : (summaryLines(n)[0] ?? "还没填内容")}${isHidden(n) ? " · 已隐藏" : ""}${tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}${sortMode === "usage" ? ` · 使用 ${usageCount} 次` : ""}${sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString(localeTag())}` : ""}`}>
             {n.kind === "frame"
               ? `${frameMembers(n, nodes).length} 张卡`
               : (summaryLines(n)[0] ?? "还没填内容")}

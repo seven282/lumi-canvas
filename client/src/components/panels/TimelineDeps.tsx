@@ -28,7 +28,7 @@ function Fold(props: {
       >
         <Network size={13} className="shrink-0" />
         {props.label}
-        <span className="min-w-0 flex-1 truncate font-normal">
+        <span className="min-w-0 flex-1 truncate font-normal" title={props.summary}>
           {props.summary}
         </span>
         <ChevronDown size={14} className="chevron-rotate shrink-0" />

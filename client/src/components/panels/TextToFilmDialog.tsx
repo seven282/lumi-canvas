@@ -77,7 +77,7 @@ export function TextToFilmDialog(props: {
                 <span className="shrink-0 font-semibold tabular-nums text-[var(--dim)]">
                   镜 {props.existingShots + i + 1}
                 </span>
-                <span className="min-w-0 flex-1 truncate">{segment.dialogue}</span>
+                <span className="min-w-0 flex-1 truncate" title={segment.dialogue} data-i18n-ignore>{segment.dialogue}</span>
                 <span className="shrink-0 tabular-nums text-[var(--dim)]">
                   {segment.durationSec} 秒
                 </span>

@@ -101,12 +101,74 @@ if (inlineStyles > INLINE_STYLE_MAX) {
   );
 }
 
+// Lib layer (review item 32): raw hex in lib bypassed this
+// gate entirely and fallback values drifted from tokens.css.
+// Hex is legitimate data in the token mirror, the UI-design
+// token catalogue and export templates (stored-content
+// colours must stay literal); everywhere else it is ratcheted
+// — migrate to lib/tokens CONTENT_* / LIGHT_TOKEN_FALLBACK
+// instead of adding more. Measured 69 when this landed; cap
+// carries a small margin for in-flight parallel work.
+const LIB_HEX_ALLOWLIST = new Set([
+  "client/src/lib/tokens.ts", // JS token mirror
+  "client/src/lib/ui-design.ts", // UI-design token catalogue
+  "client/src/lib/shot-list-print.ts", // export template
+  "client/src/lib/ui-tokens-export.ts", // export template
+  "client/src/lib/anim-export.ts", // export template
+]);
+const LIB_HEX_MAX = 74;
+let libHex = 0;
+const libHexFiles = [];
+for (const file of walk("client/src/lib").filter((f) => /\.tsx?$/.test(f))) {
+  if (LIB_HEX_ALLOWLIST.has(file)) continue;
+  const hits = readFileSync(join(root, file), "utf8").match(/#[0-9a-fA-F]{6}\b/g) ?? [];
+  if (hits.length > 0) libHexFiles.push(`${file} ${hits.length}`);
+  libHex += hits.length;
+}
+if (libHex > LIB_HEX_MAX) {
+  problems.push(
+    `lib 层原始色值 ${libHex} 处超过棘轮 ${LIB_HEX_MAX}（${libHexFiles.join("、")}）：改引 lib/tokens 常量，不要新增硬编码色`,
+  );
+}
+
+// Icon sizes (review item 31): ICON_SIZE ladder is 13/15/17/22
+// (measured mainstream). size={n} values are frozen to the
+// measured set — a new value needs a ladder decision, not a
+// one-off — and legacy off-ladder icon sizes (12/14/16/18/19/
+// 20, measured 210) are ratcheted down. Larger values are
+// avatar/button/spinner geometry. Cap carries margin for
+// in-flight parallel work; recalibrate at merge.
+const SIZE_ALLOWLIST = new Set([
+  10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 28, 32, 36, 40, 44,
+]);
+const OFF_LADDER_ICON_SIZES = new Set([12, 14, 16, 18, 19, 20]);
+const OFF_LADDER_MAX = 220;
+let offLadder = 0;
+for (const file of walk("client/src").filter((f) => f.endsWith(".tsx"))) {
+  const text = readFileSync(join(root, file), "utf8");
+  for (const m of text.matchAll(/size=\{(\d+)\}/g)) {
+    const size = Number(m[1]);
+    if (!SIZE_ALLOWLIST.has(size)) {
+      problems.push(
+        `${file}: size={${size}} 不在尺寸白名单内，图标走 ICON_SIZE 阶梯（13/15/17/22）`,
+      );
+    } else if (OFF_LADDER_ICON_SIZES.has(size)) {
+      offLadder += 1;
+    }
+  }
+}
+if (offLadder > OFF_LADDER_MAX) {
+  problems.push(
+    `阶梯外图标尺寸 ${offLadder} 处超过棘轮 ${OFF_LADDER_MAX}：新图标用 ICON_SIZE 阶梯值（13/15/17/22）`,
+  );
+}
+
 if (problems.length > 0) {
   console.error("令牌覆盖未通过：");
   for (const p of problems) console.error("  " + p);
   process.exit(1);
 }
-console.log(`令牌覆盖通过：tokens.css 定义 ${tokenCount} 个色值，样式与组件层无原始色/任意 px/裸层级/裸时长，内联样式 ${inlineStyles}/${INLINE_STYLE_MAX}（仅动态值）`);
+console.log(`令牌覆盖通过：tokens.css 定义 ${tokenCount} 个色值，样式与组件层无原始色/任意 px/裸层级/裸时长，内联样式 ${inlineStyles}/${INLINE_STYLE_MAX}（仅动态值），lib 原始色 ${libHex}/${LIB_HEX_MAX}，阶梯外图标尺寸 ${offLadder}/${OFF_LADDER_MAX}`);
 
 // Style layering gate (v1.2.7 样式分层检查): the cascade order in
 // index.css is tokens -> base -> motion -> components -> chrome;

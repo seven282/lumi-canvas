@@ -89,8 +89,21 @@ export function snapDelta(
       }
     }
   }
-  for (const o of nodes) {
-    if (dragSet.has(o.id)) continue;
+  // Candidate prefilter (item 8): a card can only influence the
+  // result if an x-anchor is within snap range of the drag box
+  // (alignment/spacing on X), a y-anchor is (Y), or it sits within
+  // the 480px gap-measure range. Everything else is skipped in
+  // both passes below — exact superset, results unchanged.
+  const maxGap = Math.max(...gapCandidates);
+  const candidates = nodes.filter((o) => {
+    if (dragSet.has(o.id)) return false;
+    const xBand = o.x - threshold - maxGap <= maxX && minX <= o.x + o.w + threshold + maxGap;
+    const yBand = o.y - threshold - maxGap <= maxY && minY <= o.y + o.h + threshold + maxGap;
+    const near = o.x + o.w >= minX - 480 && o.x <= maxX + 480 &&
+      o.y + o.h >= minY - 480 && o.y <= maxY + 480;
+    return xBand || yBand || near;
+  });
+  for (const o of candidates) {
     for (const cand of [o.x, o.x + o.w / 2, o.x + o.w]) {
       for (const anchor of anchorsX) considerX(cand - anchor, cand, "对齐");
     }
@@ -129,8 +142,7 @@ export function snapDelta(
     top: { gap: number; edge: number; midX: number } | null;
     bottom: { gap: number; edge: number; midX: number } | null;
   } = { left: null, right: null, top: null, bottom: null };
-  for (const o of nodes) {
-    if (dragSet.has(o.id)) continue;
+  for (const o of candidates) {
     const rowOverlap = o.y < by2 && o.y + o.h > by1;
     const colOverlap = o.x < bx2 && o.x + o.w > bx1;
     if (rowOverlap) {

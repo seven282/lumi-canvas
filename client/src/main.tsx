@@ -21,6 +21,8 @@ const reportError = createErrorReporter((report) => {
   if (!navigator.onLine) return;
   void api
     .reportOps({ ...report, boardId: null })
+    // Reporting channel itself: retrying/recursing here could
+    // flood the ops log; the deduped reporter already bounded it.
     .catch(() => undefined);
 });
 installGlobalErrorReporting(reportError);

@@ -4,18 +4,23 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { asc, count, desc, eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { coordSchema, dataInSchema, remapDataRefs, zOrderSchema } from "../core";
-import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, snapshotMetaCols, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, parseBoardPayloadTolerant, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
+import { coordSchema, dataInSchema, payloadWithinBudget, remapDataRefs, zOrderSchema } from "../core";
+import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, snapshotMetaCols, okResponse, edgeOut, snapshotOut, fullNodeSchema, fullEdgeSchema, type BoardPayload, captureBoardPayload, parseBoardPayloadTolerant, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention } from "../shared";
 import { idSchema, boardNameSchema, optionalBoardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
 
 export const boardActions = {
   getWorkspace: defineAction({
     description: "列出所有项目画布；还没有项目时自动建一个空项目。",
-    request: z.object({}),
-    response: z.object({ boards: z.array(boardOut) }),
-    async handler(ctx): Promise<{ boards: z.infer<typeof boardOut>[] }> {
+    request: z.object({
+      limit: z.number().int().min(1).max(500).default(200),
+      offset: z.number().int().min(0).max(100000).default(0),
+    }),
+    response: z.object({ boards: z.array(boardOut), total: z.number() }),
+    async handler(ctx, args): Promise<{ boards: z.infer<typeof boardOut>[]; total: number }> {
       const db = ctx.db<typeof schema>();
-      let rows = await db.select().from(schema.boards).orderBy(desc(schema.boards.updatedAt));
+      let rows = await db.select().from(schema.boards)
+        .orderBy(desc(schema.boards.updatedAt), desc(schema.boards.id))
+        .limit(args.limit ?? 200).offset(args.offset ?? 0);
       if (rows.length === 0) {
         const [created] = await db
           .insert(schema.boards)
@@ -30,11 +35,14 @@ export const boardActions = {
         .from(schema.nodes)
         .groupBy(schema.nodes.boardId);
       const countOf = new Map(counts.map((c) => [c.boardId, c.n]));
+      const [totalRow] = await db.select({ n: count() }).from(schema.boards);
       return {
+        total: totalRow?.n ?? rows.length,
         boards: rows.map((b) => ({
           id: b.id,
           name: b.name,
           nodeCount: countOf.get(b.id) ?? 0,
+          rev: b.rev,
           updatedAt: b.updatedAt.toISOString(),
         })),
       };
@@ -78,15 +86,16 @@ export const boardActions = {
   deleteBoard: defineAction({
     description: "删除一个项目画布；整项目先进回收站，可恢复，彻底删除才清图片。",
     request: z.object({ id: idSchema }),
-    response: okResponse,
-    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+    response: z.object({ ok: z.literal(true), deleted: z.boolean() }),
+    async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const [board] = await db
         .select()
         .from(schema.boards)
         .where(eq(schema.boards.id, args.id))
         .limit(1);
-      if (!board) return { ok: true };
+      // Idempotent delete, honestly reported (item 58).
+      if (!board) return { ok: true, deleted: false };
       const payload = await captureBoardPayload(ctx, args.id);
       // Blobs, snapshots, generations and bookmarks stay: restoring
       // from the trash reattaches them. Purge cleans them up.
@@ -118,6 +127,7 @@ export const boardActions = {
         db.delete(schema.nodes).where(eq(schema.nodes.boardId, args.id)),
         db.delete(schema.boards).where(eq(schema.boards.id, args.id)),
       ]);
+      await pruneRetention(ctx, "trashItems");
       await logActivity(
         ctx,
         null,
@@ -125,7 +135,7 @@ export const boardActions = {
         `「${board.name}」（${payload.nodes.length} 张卡）已移入回收站`,
       );
       ctx.invalidateQueries();
-      return { ok: true };
+      return { ok: true, deleted: true };
     },
   }),
   getBoard: defineAction({
@@ -134,6 +144,7 @@ export const boardActions = {
     response: z.object({
       nodes: z.array(nodeOut),
       edges: z.array(edgeOut),
+      rev: z.number(),
     }),
     async handler(ctx, args) {
       const startedAt = Date.now();
@@ -159,8 +170,14 @@ export const boardActions = {
           `getBoard ${nodeRows.length} 张卡 / ${edgeRows.length} 条连线 / ${blobKeys} 个图片 URL，耗时 ${durationMs}ms`,
           durationMs);
       }
+      const [boardRow] = await db
+        .select({ rev: schema.boards.rev })
+        .from(schema.boards)
+        .where(eq(schema.boards.id, args.boardId))
+        .limit(1);
       return {
         nodes,
+        rev: boardRow?.rev ?? 0,
         edges: edgeRows.map((e) => ({
           id: e.id,
           fromId: e.fromId,
@@ -177,16 +194,22 @@ export const boardActions = {
       boardId: idSchema,
       nodes: z.array(fullNodeSchema).max(MAX_BOARD_NODES),
       edges: z.array(fullEdgeSchema).max(MAX_BOARD_EDGES),
+      // Whole-board optimistic lock (item 40): the rev this undo/
+      // redo state was based on. A stale device is refused
+      // instead of silently erasing newer edits.
+      expectedRev: z.number().int().min(0),
+    }).refine((v) => payloadWithinBudget({ nodes: v.nodes, edges: v.edges }), {
+      message: "画布数据太大了（超过 16MB），无法整板恢复。先拆分项目再操作。",
     }),
-    response: okResponse,
-    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
-      await replaceBoardStateInternal(ctx, args.boardId, {
+    response: z.object({ ok: z.literal(true), rev: z.number() }),
+    async handler(ctx, args): Promise<{ ok: true; rev: number }> {
+      const rev = await replaceBoardStateInternal(ctx, args.boardId, {
         nodes: args.nodes,
         edges: args.edges,
-      });
+      }, args.expectedRev);
       await logActivity(ctx, args.boardId, "撤销/重做", `画布恢复为 ${args.nodes.length} 张卡的状态`);
       ctx.invalidateQueries();
-      return { ok: true };
+      return { ok: true, rev };
     },
   }),
   listSnapshots: defineAction({
@@ -297,8 +320,14 @@ export const boardActions = {
   restoreSnapshot: defineAction({
     description:
       "把画布恢复到某个版本快照；恢复前会自动备份当前状态。",
-    request: z.object({ id: idSchema }),
-    response: z.object({ nodeCount: z.number(), edgeCount: z.number() }),
+    request: z.object({
+      id: idSchema,
+      expectedRev: z.number().int().min(0).optional(),
+    }),
+    response: z.object({
+      nodeCount: z.number(), edgeCount: z.number(),
+      droppedNodes: z.number(), droppedEdges: z.number(),
+    }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const [snap] = await db
@@ -312,7 +341,7 @@ export const boardActions = {
         throw new Error("这个版本所属的项目已删除，先从回收站恢复项目，再恢复这个版本。");
       }
       const snapBoardId = snap.boardId;
-      let payload: BoardPayload;
+      let payload: BoardPayload & { droppedNodes: number; droppedEdges: number };
       try {
         // Tolerant repair (fix 3): clamp, don't condemn.
         const repaired = parseBoardPayloadTolerant(
@@ -329,7 +358,7 @@ export const boardActions = {
         "before-restore",
         0,
       );
-      await replaceBoardStateInternal(ctx, snapBoardId, payload);
+      await replaceBoardStateInternal(ctx, snapBoardId, payload, args.expectedRev);
       await logActivity(
         ctx,
         snapBoardId,
@@ -340,20 +369,22 @@ export const boardActions = {
       return {
         nodeCount: payload.nodes.length,
         edgeCount: payload.edges.length,
+        droppedNodes: payload.droppedNodes,
+        droppedEdges: payload.droppedEdges,
       };
     },
   }),
   deleteSnapshot: defineAction({
     description: "删除一个版本快照。",
     request: z.object({ id: idSchema }),
-    response: okResponse,
-    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+    response: z.object({ ok: z.literal(true), deleted: z.boolean() }),
+    async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const [snap] = await db.select().from(schema.snapshots).where(eq(schema.snapshots.id, args.id)).limit(1);
       await db.delete(schema.snapshots).where(eq(schema.snapshots.id, args.id));
       if (snap) await logActivity(ctx, snap.boardId, "删除版本", `「${snap.name || "未命名版本"}」`);
       ctx.invalidateQueries();
-      return { ok: true };
+      return { ok: true, deleted: !!snap };
     },
   }),
   importBoard: defineAction({
@@ -387,7 +418,7 @@ export const boardActions = {
         )
         .max(MAX_BOARD_EDGES),
     }),
-    response: z.object({ id: z.number(), nodeCount: z.number() }),
+    response: z.object({ id: z.number(), nodeCount: z.number(), droppedEdges: z.number() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       // Atomic import (v1.5.5): pre-assign ids and land board +
@@ -421,13 +452,17 @@ export const boardActions = {
           }),
         );
       }
+      if (!payloadWithinBudget({ nodes: args.nodes, edges: args.edges })) {
+        throw new Error("导入数据太大了（超过 16MB），先拆分项目再导入。");
+      }
       const seen = new Set<string>();
+      let droppedEdges = 0;
       for (const e of args.edges) {
         const fromId = idMap.get(e.fromId);
         const toId = idMap.get(e.toId);
-        if (fromId == null || toId == null || fromId === toId) continue;
+        if (fromId == null || toId == null || fromId === toId) { droppedEdges++; continue; }
         const key = `${Math.min(fromId, toId)}-${Math.max(fromId, toId)}`;
-        if (seen.has(key)) continue;
+        if (seen.has(key)) { droppedEdges++; continue; }
         seen.add(key);
         statements.push(
           db.insert(schema.edges).values({
@@ -448,7 +483,7 @@ export const boardActions = {
         `「${args.name}」（${idMap.size} 张卡）`,
       );
       ctx.invalidateQueries();
-      return { id: boardId, nodeCount: idMap.size };
+      return { id: boardId, nodeCount: idMap.size, droppedEdges };
     },
   }),
 };

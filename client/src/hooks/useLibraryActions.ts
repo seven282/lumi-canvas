@@ -220,17 +220,28 @@ export function useLibraryActions(props: {
         const nodeId = results.get(`angle-${def.key}`);
         if (def.slot && nodeId != null) slotPatch[def.slot] = String(nodeId);
       }
+      // Slot write-back is part of success: if it fails the images
+      // exist but the character's slots still point at the old
+      // cards, so report partial failure instead of full success.
+      let slotWriteFailed = false;
       if (Object.keys(slotPatch).length > 0 && (source.kind === "character" || source.kind === "subject")) {
-        await api.updateNode({ id: source.id, data: { ...source.data, ...slotPatch } }).catch(() => undefined);
+        try {
+          await api.updateNode({ id: source.id, data: { ...source.data, ...slotPatch } });
+        } catch {
+          slotWriteFailed = true;
+        }
         invalidateBoard();
       }
-      logClient("多角度生成", `${source.title || "主体"}：${defs.map((d) => d.label).join("/")}，成功 ${results.size}/${defs.length}${reference ? "，参考转描述" : ""}`);
+      logClient("多角度生成", `${source.title || "主体"}：${defs.map((d) => d.label).join("/")}，成功 ${results.size}/${defs.length}${reference ? "，参考转描述" : ""}${slotWriteFailed ? "，槽位没写回" : ""}`);
       showNotice(
-        batchCancelRef.current
-          ? `多角度已取消，完成 ${results.size}/${defs.length}`
-          : results.size < defs.length
-            ? `多角度完成，${defs.length - results.size} 个角度失败可在队列里重试`
-            : `多角度生成好了：${defs.map((d) => d.label).join("、")}已落到画布${reference ? "（参考转描述）" : ""}`,
+        slotWriteFailed
+          ? "生成好了，但槽位没写回，图片都在画布上，可手动挂到槽位"
+          : batchCancelRef.current
+            ? `多角度已取消，完成 ${results.size}/${defs.length}`
+            : results.size < defs.length
+              ? `多角度完成，${defs.length - results.size} 个角度失败可在队列里重试`
+              : `多角度生成好了：${defs.map((d) => d.label).join("、")}已落到画布${reference ? "（参考转描述）" : ""}`,
+        slotWriteFailed ? { kind: "error" } : undefined,
       );
     },
     [batchGen, nodes, edges, invalidateBoard, logClient, showNotice, runGenerationQueue],

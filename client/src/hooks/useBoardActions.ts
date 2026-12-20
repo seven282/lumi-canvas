@@ -11,7 +11,7 @@ import { useBoardFocus } from "./useBoardFocus";
 export interface BoardActionsProps {
   activeBoardId: number | null;
   animateViewport: (target: Viewport, baseMs?: number) => void;
-  boardQuery: UseQueryResult<{ nodes: CanvasNode[]; edges: CanvasEdge[]; }, Error>;
+  boardQuery: UseQueryResult<{ nodes: CanvasNode[]; edges: CanvasEdge[]; rev: number; }, Error>;
   canvasRef: RefObject<HTMLDivElement | null>;
   cardSearchNav: CardSearchNav | null;
   connectFromId: number | null;

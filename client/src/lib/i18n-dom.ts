@@ -22,6 +22,8 @@ import {
   t,
   translateText,
 } from "./i18n";
+import { translateAttr } from "./i18n-attr";
+export { translateAttr } from "./i18n-attr";
 
 const SKIP_SELECTOR =
   "[data-i18n-ignore], .node-card, " +
@@ -34,15 +36,23 @@ const ATTRS = ["title", "aria-label", "placeholder", "alt", "data-tooltip-text"]
 
 // Original (Chinese) text per node/attribute, so switching back
 // restores verbatim and React re-renders stay authoritative.
-const originalText = new WeakMap<Text, string>();
-const originalAttrs = new WeakMap<Element, Map<string, string>>();
+// `let`, not `const`: after a zh restore pass the maps are reset
+// wholesale (WeakMap has no clear), which is what lets the
+// observer disconnect in zh mode — nothing left to restore.
+let originalText = new WeakMap<Text, string>();
+let originalAttrs = new WeakMap<Element, Map<string, string>>();
 // Last translation we applied per node/attribute: our own
 // writes must never be mistaken for fresh React copy (that
 // would re-translate user titles embedded in aria-labels).
-const appliedText = new WeakMap<Text, string>();
-const appliedAttrs = new WeakMap<Element, Map<string, string>>();
+let appliedText = new WeakMap<Text, string>();
+let appliedAttrs = new WeakMap<Element, Map<string, string>>();
 let observer: MutationObserver | null = null;
+let observing = false;
 let applying = false;
+// True once any en translation has actually been written and not
+// yet restored. zh + !translatedAny means the DOM is already
+// verbatim Chinese: no subtree walk, no observer at all.
+let translatedAny = false;
 
 function isSkipped(node: Node): boolean {
   const el =
@@ -54,18 +64,6 @@ function isSkipped(node: Node): boolean {
   return el.closest(SKIP_SELECTOR) != null;
 }
 
-/** Attribute values that embed a user title: translate only
- *  the system frame ("参考图卡片：" prefix, "参考图" suffix),
- *  never the title itself. */
-function translateAttr(value: string): string {
-  const card = value.match(/^(.{1,8}卡片)：([\s\S]*)$/);
-  if (card) return `${translateText(card[1] ?? "", "en")}: ${card[2] ?? ""}`;
-  if (value.endsWith("参考图") && value.length > 3) {
-    return `${value.slice(0, -3)} reference image`;
-  }
-  return translateText(value, "en");
-}
-
 function applyTextNode(node: Text): void {
   if (isSkipped(node)) return;
   const value = node.nodeValue ?? "";
@@ -75,6 +73,7 @@ function applyTextNode(node: Text): void {
     const next = translateText(originalText.get(node) ?? value, "en");
     if (next !== value) {
       appliedText.set(node, next);
+      translatedAny = true;
       node.nodeValue = next;
     }
   } else {
@@ -106,6 +105,7 @@ function applyAttrs(el: Element): void {
           appliedAttrs.set(el, applied);
         }
         applied.set(attr, next);
+        translatedAny = true;
         el.setAttribute(attr, next);
       }
     } else {
@@ -117,6 +117,16 @@ function applyAttrs(el: Element): void {
   }
 }
 
+// Inside a skipped zone (.node-card user content, ignore, code…)
+// text is never translated, so walking every text node / element
+// of a big card subtree is pure waste. Prune: only the zone
+// root's own attributes (card aria-label frame), attribute-
+// bearing descendants (alt / in-card button labels, still
+// frame-only via translateAttr), and data-i18n-force system copy
+// are visited — one selector scan, no per-node JS for the rest.
+const PRUNED_SCAN =
+  "[data-i18n-force], " + ATTRS.map((attr) => `[${attr}]`).join(", ");
+
 function applySubtree(root: Node): void {
   if (root.nodeType === Node.TEXT_NODE) {
     applyTextNode(root as Text);
@@ -124,21 +134,69 @@ function applySubtree(root: Node): void {
   }
   if (root.nodeType !== Node.ELEMENT_NODE) return;
   const el = root as Element;
-  applyAttrs(el);
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  let node = walker.nextNode();
-  while (node) {
-    applyTextNode(node as Text);
-    node = walker.nextNode();
+  if (isSkipped(el)) {
+    applyAttrs(el);
+    el.querySelectorAll(PRUNED_SCAN).forEach((child) => {
+      if (child.hasAttribute("data-i18n-force")) {
+        // Nested force zones are covered by their ancestor's walk.
+        if (!child.parentElement?.closest("[data-i18n-force]")) {
+          applySubtree(child);
+        }
+      } else {
+        applyAttrs(child);
+      }
+    });
+    return;
   }
-  el.querySelectorAll("*").forEach((child) => applyAttrs(child));
+  applyAttrs(el);
+  el.childNodes.forEach((child) => applySubtree(child));
 }
 
+function startObserving(): void {
+  if (!observer || observing || !document.body) return;
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ATTRS,
+  });
+  observing = true;
+}
+
+function stopObserving(): void {
+  observer?.disconnect();
+  observing = false;
+}
+
+/** Registered as the DOM applier: setLocale() calls this after
+ *  the locale flips, installI18n() calls it once at startup.
+ *  en: (re)connect the observer and translate the whole tree.
+ *  zh: restore verbatim only if something was translated, then
+ *  disconnect — Chinese is the source language, React renders it
+ *  directly, so observing/walking every added subtree (cards
+ *  included) in zh mode was pure overhead. Switching back to en
+ *  reconnects here; no other install step is needed. */
 function applyLocaleToDom(): void {
   if (typeof document === "undefined" || !document.body) return;
+  if (getLocale() === "zh" && !translatedAny) {
+    stopObserving();
+    return;
+  }
   applying = true;
   try {
+    if (getLocale() === "en") startObserving();
     applySubtree(document.body);
+    if (getLocale() === "zh") {
+      // Restored: forget originals/applied values (detached
+      // nodes included) so zh stays observer-free until en.
+      translatedAny = false;
+      originalText = new WeakMap();
+      originalAttrs = new WeakMap();
+      appliedText = new WeakMap();
+      appliedAttrs = new WeakMap();
+      stopObserving();
+    }
   } finally {
     applying = false;
   }
@@ -197,17 +255,9 @@ export function installI18n(): void {
       applying = false;
     }
   });
-  const start = () => {
-    if (!document.body) return;
-    applyLocaleToDom();
-    observer?.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ATTRS,
-    });
-  };
+  // applyLocaleToDom owns the observer lifecycle: en connects
+  // and translates, zh (nothing translated yet) stays disconnected.
+  const start = () => applyLocaleToDom();
   if (document.body) start();
   else document.addEventListener("DOMContentLoaded", start, { once: true });
 }

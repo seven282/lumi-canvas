@@ -179,7 +179,7 @@ export function ImageTextPanel(props: {
                     />
                   ))}
                   <label
-                    className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-caption text-[var(--on-solid)]"
+                    className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-label text-[var(--on-solid)]"
                     title="自定义文字颜色"
                     style={{
                       background:

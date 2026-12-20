@@ -5,6 +5,14 @@
 // lib/card-layers.ts in v1.2.2 (cutout / search-index /
 // layout-smart earlier; reliability engine split in v1.3.9);
 // all are re-exported here so existing imports hold.
+//
+// @deprecated barrel (review item 36): this file re-exports 13
+// submodules and is imported from ~97 places, so touching any
+// submodule recompiles/reviews the whole graph. New code must
+// import the concrete submodule directly (./primitives,
+// ./card-layers, ./reliability, ...); scripts/lint.mjs
+// ratchets the existing reference count down file by file.
+// The re-exports stay until the count reaches zero.
 
 export * from "./primitives";
 export * from "./card-layers";
@@ -197,7 +205,7 @@ export function contrastRatio(fg: string, bg: string): number {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.6.33";
+export const APP_VERSION = "1.6.34";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */

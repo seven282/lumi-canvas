@@ -137,7 +137,7 @@ export function BatchEditDialog(props: {
             {!aiPlan && (
             <ul className="max-h-48 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-[var(--surface-2)] p-3 text-label">
               {smartPlan.slice(0, 12).map((p) => (
-                <li key={p.id} className="truncate">
+                <li key={p.id} className="truncate" title={`${p.from || "未命名"}${p.changed ? ` → ${p.to}` : `（${p.reason}）`}`}>
                   <span className="text-[var(--dim)]">{p.from || "未命名"}</span>
                   {p.changed ? <> → <span className="font-medium">{p.to}</span></> : <span className="text-[var(--dim)]">（{p.reason}）</span>}
                 </li>
@@ -157,13 +157,13 @@ export function BatchEditDialog(props: {
               <Input variant="compact" aria-label="新名后缀" value={suffix} onChange={(e) => setSuffix(e.target.value)} placeholder="后缀，如：定稿" className="min-w-0 flex-1" />
             </div>
             <div className="flex gap-2">
-              <label className="flex min-w-0 flex-1 flex-col gap-1 text-caption font-medium text-[var(--dim)]">起始编号
+              <label className="flex min-w-0 flex-1 flex-col gap-1 text-label font-medium text-[var(--dim)]">起始编号
                 <Input variant="compact" aria-label="起始编号" type="number" min={0} max={999} value={start} onChange={(e) => setStart(Number(e.target.value) || 0)} />
               </label>
-              <label className="flex min-w-0 flex-1 flex-col gap-1 text-caption font-medium text-[var(--dim)]">步长
+              <label className="flex min-w-0 flex-1 flex-col gap-1 text-label font-medium text-[var(--dim)]">步长
                 <Input variant="compact" aria-label="编号步长" type="number" min={1} max={99} value={step} onChange={(e) => setStep(Math.max(1, Number(e.target.value) || 1))} />
               </label>
-              <label className="flex min-w-0 flex-1 flex-col gap-1 text-caption font-medium text-[var(--dim)]">位数
+              <label className="flex min-w-0 flex-1 flex-col gap-1 text-label font-medium text-[var(--dim)]">位数
                 <Input variant="compact" aria-label="编号位数" type="number" min={1} max={6} value={pad} onChange={(e) => setPad(Math.min(6, Math.max(1, Number(e.target.value) || 2)))} />
               </label>
             </div>
@@ -174,7 +174,7 @@ export function BatchEditDialog(props: {
             </div>
             <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-[var(--surface-2)] p-3 text-label">
               {props.nodes.slice(0, 8).map((n, i) => (
-                <li key={n.id} className="truncate"><span className="text-[var(--dim)]">{n.title || "未命名"}</span> → {titles[i]}</li>
+                <li key={n.id} className="truncate" title={`${n.title || "未命名"} → ${titles[i] ?? ""}`}><span className="text-[var(--dim)]">{n.title || "未命名"}</span> → {titles[i]}</li>
               ))}
               {props.nodes.length > 8 && <li className="text-[var(--dim)]">…共 {props.nodes.length} 张</li>}
             </ul>
@@ -205,14 +205,14 @@ export function BatchEditDialog(props: {
               ))}
             </div>
             {resizeMode !== "same" && (
-              <label className="flex flex-col gap-1 text-caption font-medium text-[var(--dim)]">
+              <label className="flex flex-col gap-1 text-label font-medium text-[var(--dim)]">
                 {resizeMode === "scale" ? "缩放百分比（10–300）" : resizeMode === "width" ? "目标宽度 px（等比缩放高度）" : "目标高度 px（等比缩放宽度）"}
                 <Input variant="compact" aria-label={resizeMode === "scale" ? "缩放百分比" : resizeMode === "width" ? "目标宽度" : "目标高度"} type="number" min={resizeMode === "scale" ? 10 : 40} max={resizeMode === "scale" ? 300 : 3000} value={resizeValue} onChange={(e) => setResizeValue(Number(e.target.value) || 0)} />
               </label>
             )}
             <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-[var(--surface-2)] p-3 text-label">
               {props.nodes.slice(0, 8).map((n, i) => (
-                <li key={n.id} className="truncate"><span className="text-[var(--dim)]">{n.title || "未命名"} {Math.round(n.w)}×{Math.round(n.h)}</span> → {resized[i]?.w}×{resized[i]?.h}</li>
+                <li key={n.id} className="truncate" title={`${n.title || "未命名"} ${Math.round(n.w)}×${Math.round(n.h)} → ${resized[i]?.w ?? ""}×${resized[i]?.h ?? ""}`}><span className="text-[var(--dim)]">{n.title || "未命名"} {Math.round(n.w)}×{Math.round(n.h)}</span> → {resized[i]?.w}×{resized[i]?.h}</li>
               ))}
               {props.nodes.length > 8 && <li className="text-[var(--dim)]">…共 {props.nodes.length} 张</li>}
             </ul>

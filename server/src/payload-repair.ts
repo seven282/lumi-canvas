@@ -104,13 +104,18 @@ export function parseBoardPayloadTolerant(
   raw: unknown,
   maxNodes: number,
   maxEdges: number,
-): (BoardPayload & { name?: string }) | null {
+): (BoardPayload & {
+  name?: string;
+  droppedNodes: number;
+  droppedEdges: number;
+}) | null {
   if (!isRecord(raw) || !Array.isArray(raw.nodes)) return null;
   if (raw.nodes.length > maxNodes) return null;
   const nodes = raw.nodes
     .map(repairFullNode)
     .filter((n): n is FullNode => n != null);
-  const edges = (Array.isArray(raw.edges) ? raw.edges : [])
+  const rawEdges = Array.isArray(raw.edges) ? raw.edges : [];
+  const edges = rawEdges
     .slice(0, maxEdges)
     .map(repairFullEdge)
     .filter((e): e is FullEdge => e != null);
@@ -120,6 +125,10 @@ export function parseBoardPayloadTolerant(
       : {}),
     nodes,
     edges,
+    // Never truncate silently (item 43): callers surface these
+    // counts so a restore that lost entries says so.
+    droppedNodes: raw.nodes.length - nodes.length,
+    droppedEdges: rawEdges.length - edges.length,
   };
 }
 

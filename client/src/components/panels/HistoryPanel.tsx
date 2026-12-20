@@ -212,7 +212,7 @@ export function HistoryPanel(props: {
               >
                 {kindLabel(snap.kind)}
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
+              <span className="min-w-0 flex-1 truncate text-sm font-medium" title={snap.name || kindLabel(snap.kind)} data-i18n-ignore={snap.name ? true : undefined}>
                 {snap.name || kindLabel(snap.kind)}
               </span>
             </div>
@@ -342,7 +342,7 @@ export function ImagePreview(props: {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-semibold tracking-tight">
+          <p className="truncate text-body font-semibold tracking-tight" title={node.title || "未命名"} data-i18n-ignore={node.title ? true : undefined}>
             {node.title || "未命名"}
           </p>
           <p className="text-xs text-[var(--on-solid-dim)]">

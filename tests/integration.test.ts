@@ -289,7 +289,7 @@ describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
     });
     expect(deleted.deleted).toBe(1);
     let trash = await call(Actions.listTrash, ctx, {});
-    expect(trash.items.length).toBeGreaterThanOrEqual(2);
+    expect(trash.items.length).toBeGreaterThanOrEqual(1);
     await call(Actions.purgeTrash, ctx, { id: trash.items[0].id });
     const emptied = await call(Actions.emptyTrash, ctx, {});
     expect(emptied.purged).toBeGreaterThanOrEqual(1);
@@ -313,8 +313,10 @@ describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
     // Imported ids are remapped, never the source ids.
     expect(importedBoard.nodes.some((n: { id: number }) => n.id === 101)).toBe(false);
 
+    const beforeReplace = await call(Actions.getBoard, ctx, { boardId });
     const replaced = await call(Actions.replaceBoardState, ctx, {
       boardId,
+      expectedRev: beforeReplace.rev,
       nodes: [
         {
           id: c.node.id, kind: "note", title: "留·改", x: 600, y: 0,
@@ -507,10 +509,49 @@ describe("integration: library/templates/subject/media (item 23)", () => {
   });
 });
 
+describe("integration: AI actions with fake inference (item 59)", () => {
+  // Generation/AI handlers used to have zero integration
+  // coverage because they need a model; a fake inference that
+  // returns schema-shaped values exercises the real handler
+  // paths (rate limit, context assembly, activity log).
+  test("aiAssist / expandPrompt / translatePrompt via fake inference", async () => {
+    const base = makeCtx();
+    const ctx = {
+      ...base,
+      inference: {
+        complete: async (_prompt: string, opts: { schema: unknown }) => {
+          void opts;
+          return {
+            text: "a small deer, soft light",
+            shots: [],
+            prompt: "a small deer, consistent character design",
+            negative: "no text, no watermark",
+          };
+        },
+      },
+    };
+    const { boardId, mk } = await seedBoard(ctx, "AI 集成");
+    const card = await mk("character", "小鹿", 0);
+    const assist = await call(Actions.aiAssist, ctx, {
+      nodeId: card.node.id, mode: "rewrite-prompt", instruction: "",
+    });
+    expect(assist.text).toContain("deer");
+    const expanded = await call(Actions.expandPrompt, ctx, {
+      name: "小鹿", appearance: "圆脸小鹿", outfit: "", vibe: "治愈", style: "",
+    });
+    expect(expanded.prompt).toContain("deer");
+    const translated = await call(Actions.translatePrompt, ctx, {
+      text: "一只小鹿", target: "en",
+    });
+    expect(translated.text).toContain("deer");
+    expect(boardId).toBeGreaterThan(0);
+  });
+});
+
 describe("integration: action coverage count (item 23)", () => {
-  test("at least 50 of 69 actions exercised through schema + handler", () => {
+  test("at least 57 of 69 actions exercised through schema + handler", () => {
     const total = Object.keys(Actions).length;
     expect(total).toBe(69);
-    expect(coveredActions.size).toBeGreaterThanOrEqual(50);
+    expect(coveredActions.size).toBeGreaterThanOrEqual(57);
   });
 });

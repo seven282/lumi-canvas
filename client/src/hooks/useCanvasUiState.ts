@@ -405,6 +405,12 @@ export function useCanvasUiState() {
     setSmoothMode(on);
     try { window.localStorage.setItem("canvas-smooth-mode", on ? "1" : "0"); } catch { /* best-effort */ }
   }, []);
+  // Mirror to <html data-smooth> so CSS can drop backdrop blur /
+  // scroll-fade masks in smooth mode (styles/chrome.css), the same
+  // way theme mirrors to a class above.
+  useEffect(() => {
+    document.documentElement.dataset.smooth = smoothMode ? "1" : "0";
+  }, [smoothMode]);
   const [boardOpenMs, setBoardOpenMs] = useState<number | null>(null);
   const boardOpenStartRef = useRef<{ boardId: number | null; at: number }>({ boardId: null, at: performance.now() });
   const perfHintBoardRef = useRef<number | null>(null);

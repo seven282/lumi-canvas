@@ -4,15 +4,13 @@ import { clamp } from "../lib/core";
 import { snapDelta } from "../lib/canvas-snap";
 import { useCanvasZoom } from "./useCanvasZoom";
 import {
-type CanvasDrag,
-type CanvasPointerProps,
-makePanDrag,
-useEdgeAutoScroll,
-useLongPressMenu,
+  type CanvasDrag, type CanvasPointerProps, makePanDrag,
+  useEdgeAutoScroll, useLongPressMenu,
 } from "./useCanvasPointerAux";
+import { useCoalescedDragMove } from "./useCoalescedDragMove";
 import { recordGapUse } from "../lib/prefs";
 import { prefersReducedMotion } from "../lib/motion";
-import { isLayerLocked, frameMembers } from "../lib/node-utils";
+import { isLayerLocked, frameMembersById } from "../lib/node-utils";
 import { measureTextHeight, textStyleOf } from "../lib/text-style";
 import { expandSelectionToGroups, groupIdOf } from "../lib/canvas-groups";
 import { EMPTY_SNAP_GUIDES, type CanvasNode, type Viewport } from "../lib/types";
@@ -95,7 +93,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   const applyNodeDrag = useCallback(
     (clientX: number, clientY: number) => {
       const drag = dragRef.current;
-      if (!drag || drag.type !== "node") return;
+      if (!drag || drag.type !== "node") return null;
       const k = drag.startViewport.k;
       const snapped = snapDelta(
         nodes,
@@ -119,27 +117,115 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       } else if (!snapLabel) {
         recordedSnapRef.current = null;
       }
-      setOverrides((prev) => {
-        const next = { ...prev };
-        for (const id of drag.dragIds) {
-          const start = drag.startPositions[id];
-          if (!start) continue;
-          next[id] = {
-            x: Math.round(start.x + snapped.dx),
-            y: Math.round(start.y + snapped.dy),
-            w: start.w,
-            h: start.h,
-          };
-        }
-        return next;
-      });
+      const moved: Record<number, { x: number; y: number; w: number; h: number }> = {};
+      for (const id of drag.dragIds) {
+        const start = drag.startPositions[id];
+        if (start) moved[id] = {
+          x: Math.round(start.x + snapped.dx), y: Math.round(start.y + snapped.dy),
+          w: start.w, h: start.h,
+        };
+      }
+      setOverrides((prev) => ({ ...prev, ...moved }));
+      return moved;
     },
     [nodes, lockedGuides],
   );
 
-  // Dragging a card against the screen edge auto-scrolls the canvas,
+  // One drag-move application (marquee / node / resize), run at
+  // most once per frame via useCoalescedDragMove (item 8) and
+  // flushed synchronously on pointer-up. Returns the overrides it
+  // computed so the pointer-up commit uses the final position.
+  function applyDragMove(clientX: number, clientY: number) {
+    const drag = dragRef.current;
+    if (!drag) return null;
+    const dx = clientX - drag.startClientX;
+    const dy = clientY - drag.startClientY;
+    if (drag.type === "marquee") {
+      const rect = canvasRef.current?.getBoundingClientRect();
+      const startWorld = {
+        x: (drag.startClientX - (rect?.left ?? 0) - drag.startViewport.x) /
+          drag.startViewport.k,
+        y: (drag.startClientY - (rect?.top ?? 0) - drag.startViewport.y) /
+          drag.startViewport.k,
+      };
+      const cur = screenToWorld(clientX, clientY);
+      const box = { x1: startWorld.x, y1: startWorld.y, x2: cur.x, y2: cur.y };
+      setMarquee(box);
+      const minX = Math.min(box.x1, box.x2);
+      const maxX = Math.max(box.x1, box.x2);
+      const minY = Math.min(box.y1, box.y2);
+      const maxY = Math.max(box.y1, box.y2);
+      const hit = nodes
+        .filter(
+          (n) =>
+            n.x < maxX && n.x + n.w > minX && n.y < maxY && n.y + n.h > minY,
+        )
+        .map((n) => n.id);
+      setSelection([...drag.baseSelection, ...hit]);
+    } else if (drag.type === "node") {
+      return applyNodeDrag(clientX, clientY);
+    } else if (drag.type === "resize" && drag.nodeId != null && drag.startNode) {
+      const k = drag.startViewport.k;
+      const node = nodeById.get(drag.nodeId);
+      const maxW = node?.kind === "frame" ? 3000 : 900;
+      const maxH = node?.kind === "frame" ? 3000 : 1100;
+      const minW = node?.kind === "text" || node?.kind === "shape" ? 48 : 170;
+      const minH = node?.kind === "text" || node?.kind === "shape" ? 32 : 130;
+      let w = clamp(drag.startNode.w + dx / k, minW, maxW);
+      let h =
+        node?.kind === "text"
+          ? measureTextHeight(
+              node.data.text ?? "",
+              w,
+              textStyleOf(node.data),
+            )
+          : clamp(drag.startNode.h + dy / k, minH, maxH);
+      // Snap the right/bottom edges to neighbouring cards.
+      const threshold = 8 / k;
+      let guideX: number | null = null;
+      let guideY: number | null = null;
+      const edgeX = drag.startNode.x + w;
+      const edgeY = drag.startNode.y + h;
+      for (const o of nodes) {
+        if (o.id === drag.nodeId) continue;
+        const nearX = o.x - threshold <= edgeX && edgeX <= o.x + o.w + threshold;
+        const nearY = o.y - threshold <= edgeY && edgeY <= o.y + o.h + threshold;
+        if (!nearX && !nearY) continue;
+        for (const cand of [o.x, o.x + o.w / 2, o.x + o.w]) {
+          if (Math.abs(drag.startNode.x + w - cand) <= threshold) {
+            w = cand - drag.startNode.x;
+            guideX = cand;
+          }
+        }
+        for (const cand of [o.y, o.y + o.h / 2, o.y + o.h]) {
+          if (Math.abs(drag.startNode.y + h - cand) <= threshold) {
+            h = cand - drag.startNode.y;
+            guideY = cand;
+          }
+        }
+      }
+      setSnapGuides({
+        x: guideX, y: guideY,
+        labelX: guideX != null ? "对齐" : null,
+        labelY: guideY != null ? "对齐" : null,
+        atX: drag.startNode.x + w, atY: drag.startNode.y + h, measures: [],
+      });
+      const resized = { [drag.nodeId as number]: {
+        x: drag.startNode!.x, y: drag.startNode!.y,
+        w: Math.round(clamp(w, minW, maxW)), h: Math.round(clamp(h, minH, maxH)),
+      } };
+      setOverrides((prev) => ({ ...prev, ...resized }));
+      return resized;
+    }
+    return null;
+  }
+
+  const dragMove = useCoalescedDragMove((x, y) => applyDragMove(x, y));
   const { stopEdgeScroll, ensureEdgeScroll } = useEdgeAutoScroll({
-    dragRef, canvasRef, setViewport, applyNodeDrag,
+    dragRef, canvasRef, setViewport,
+    // Edge-scroll tick applies the latest position itself; the
+    // coalesced pending move is the same point, drop it.
+    applyNodeDrag: (x, y) => { dragMove.clearPending(); applyNodeDrag(x, y); },
   });
 
   const onCanvasPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -168,6 +254,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
         };
       }
       dragRef.current = null;
+      dragMove.clearPending();
       setPanning(false);
       setMarquee(null);
       return;
@@ -284,44 +371,27 @@ export function useCanvasPointer(props: CanvasPointerProps) {
         ? [...new Set([...selectedIds, node.id])]
         : [node.id];
     const dragIdSet = new Set(expandSelectionToGroups(nodes, baseIds));
-    for (const id of baseIds) {
-      const n = nodeById.get(id);
-      if (n?.kind === "frame") {
-        for (const m of frameMembers(n, nodes)) dragIdSet.add(m.id);
-      }
+    const frameIds = baseIds.filter((id) => nodeById.get(id)?.kind === "frame");
+    if (frameIds.length > 0) {
+      const byFrame = frameMembersById(nodes);
+      for (const id of frameIds) for (const m of byFrame.get(id) ?? []) dragIdSet.add(m.id);
     }
     const dragIds = [...dragIdSet].filter((id) => {
       const n = nodeById.get(id);
       return n != null && !isLayerLocked(n);
     });
-    const startPositions: Record<
-      number,
-      { x: number; y: number; w: number; h: number }
-    > = {};
+    const startPositions: Record<number, { x: number; y: number; w: number; h: number }> = {};
     for (const id of dragIds) {
       const n = nodeById.get(id);
       if (n) startPositions[id] = { x: n.x, y: n.y, w: n.w, h: n.h };
     }
     dragRef.current = {
-      type: "node",
-      pointerId: e.pointerId,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      startViewport: viewport,
-      nodeId: node.id,
+      type: "node", pointerId: e.pointerId, startClientX: e.clientX,
+      startClientY: e.clientY, startViewport: viewport, nodeId: node.id,
       startNode: { x: node.x, y: node.y, w: node.w, h: node.h },
-      dragIds,
-      startPositions,
-      baseSelection: selectedIds,
-      additive: false,
-      moved: false,
-      lastClientX: e.clientX,
-      lastClientY: e.clientY,
-      lastMoveAt: performance.now(),
-      velX: 0,
-      velY: 0,
-      autoDx: 0,
-      autoDy: 0,
+      dragIds, startPositions, baseSelection: selectedIds, additive: false,
+      moved: false, lastClientX: e.clientX, lastClientY: e.clientY,
+      lastMoveAt: performance.now(), velX: 0, velY: 0, autoDx: 0, autoDy: 0,
     };
     startLongPress(e, node);
     // No auto bring-to-front: layer order is explicit (top bar /
@@ -359,27 +429,14 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     }
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     dragRef.current = {
-      type: "resize",
-      pointerId: e.pointerId,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      startViewport: viewport,
-      nodeId: node.id,
+      type: "resize", pointerId: e.pointerId, startClientX: e.clientX,
+      startClientY: e.clientY, startViewport: viewport, nodeId: node.id,
       startNode: { x: node.x, y: node.y, w: node.w, h: node.h },
       dragIds: [node.id],
-      startPositions: {
-        [node.id]: { x: node.x, y: node.y, w: node.w, h: node.h },
-      },
-      baseSelection: selectedIds,
-      additive: false,
-      moved: false,
-      lastClientX: e.clientX,
-      lastClientY: e.clientY,
-      lastMoveAt: performance.now(),
-      velX: 0,
-      velY: 0,
-      autoDx: 0,
-      autoDy: 0,
+      startPositions: { [node.id]: { x: node.x, y: node.y, w: node.w, h: node.h } },
+      baseSelection: selectedIds, additive: false, moved: false,
+      lastClientX: e.clientX, lastClientY: e.clientY,
+      lastMoveAt: performance.now(), velX: 0, velY: 0, autoDx: 0, autoDy: 0,
     };
   };
 
@@ -447,87 +504,26 @@ export function useCanvasPointer(props: CanvasPointerProps) {
         x: drag.startViewport.x + dx,
         y: drag.startViewport.y + dy,
       });
-    } else if (drag.type === "marquee") {
-      const rect = canvasRef.current?.getBoundingClientRect();
-      const startWorld = {
-        x: (drag.startClientX - (rect?.left ?? 0) - drag.startViewport.x) /
-          drag.startViewport.k,
-        y: (drag.startClientY - (rect?.top ?? 0) - drag.startViewport.y) /
-          drag.startViewport.k,
-      };
-      const cur = screenToWorld(e.clientX, e.clientY);
-      const box = { x1: startWorld.x, y1: startWorld.y, x2: cur.x, y2: cur.y };
-      setMarquee(box);
-      const minX = Math.min(box.x1, box.x2);
-      const maxX = Math.max(box.x1, box.x2);
-      const minY = Math.min(box.y1, box.y2);
-      const maxY = Math.max(box.y1, box.y2);
-      const hit = nodes
-        .filter(
-          (n) =>
-            n.x < maxX && n.x + n.w > minX && n.y < maxY && n.y + n.h > minY,
-        )
-        .map((n) => n.id);
-      setSelection([...drag.baseSelection, ...hit]);
-    } else if (drag.type === "node") {
-      applyNodeDrag(e.clientX, e.clientY);
-      ensureEdgeScroll();
-    } else if (drag.type === "resize" && drag.nodeId != null && drag.startNode) {
-      const k = drag.startViewport.k;
-      const node = nodeById.get(drag.nodeId);
-      const maxW = node?.kind === "frame" ? 3000 : 900;
-      const maxH = node?.kind === "frame" ? 3000 : 1100;
-      const minW = node?.kind === "text" || node?.kind === "shape" ? 48 : 170;
-      const minH = node?.kind === "text" || node?.kind === "shape" ? 32 : 130;
-      let w = clamp(drag.startNode.w + dx / k, minW, maxW);
-      let h =
-        node?.kind === "text"
-          ? measureTextHeight(
-              node.data.text ?? "",
-              w,
-              textStyleOf(node.data),
-            )
-          : clamp(drag.startNode.h + dy / k, minH, maxH);
-      // Snap the right/bottom edges to neighbouring cards.
-      const threshold = 8 / k;
-      let guideX: number | null = null;
-      let guideY: number | null = null;
-      for (const o of nodes) {
-        if (o.id === drag.nodeId) continue;
-        for (const cand of [o.x, o.x + o.w / 2, o.x + o.w]) {
-          if (Math.abs(drag.startNode.x + w - cand) <= threshold) {
-            w = cand - drag.startNode.x;
-            guideX = cand;
-          }
-        }
-        for (const cand of [o.y, o.y + o.h / 2, o.y + o.h]) {
-          if (Math.abs(drag.startNode.y + h - cand) <= threshold) {
-            h = cand - drag.startNode.y;
-            guideY = cand;
-          }
-        }
-      }
-      setSnapGuides({
-        x: guideX, y: guideY,
-        labelX: guideX != null ? "对齐" : null,
-        labelY: guideY != null ? "对齐" : null,
-        atX: drag.startNode.x + w, atY: drag.startNode.y + h, measures: [],
-      });
-      setOverrides((prev) => ({
-        ...prev,
-        [drag.nodeId as number]: {
-          x: drag.startNode!.x,
-          y: drag.startNode!.y,
-          w: Math.round(clamp(w, minW, maxW)),
-          h: Math.round(clamp(h, minH, maxH)),
-        },
-      }));
+    }
+    else {
+      // Marquee / node / resize: coalesce to one application per
+      // frame; pointer-up flushes the final position (item 8).
+      dragMove.schedule(e.clientX, e.clientY);
+      if (drag.type === "node") ensureEdgeScroll();
     }
   };
 
   const endPointer = (e: ReactPointerEvent<HTMLDivElement>) => {
     flushViewport();
     stopEdgeScroll();
+    // Apply the coalesced final position now; its overrides (not
+    // the possibly stale state closure) drive the commit below.
+    const activeDrag = dragRef.current;
+    if (activeDrag?.moved && activeDrag.type !== "pan") {
+      dragMove.schedule(e.clientX, e.clientY);
+    }
+    const flushed = dragMove.flush();
+    const effectiveOverrides = flushed ? { ...overrides, ...flushed } : overrides;
     if (longPressRef.current?.fired) {
       setPanning(false);
       cancelLongPress();
@@ -584,7 +580,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     }
     if ((drag.type === "node" || drag.type === "resize") && drag.moved) {
       const updates = drag.dragIds.flatMap((id) => {
-        const o = overrides[id];
+        const o = effectiveOverrides[id];
         return o ? [{ id, x: o.x, y: o.y, w: o.w, h: o.h }] : [];
       });
       if (updates.length === 1 && updates[0]) {

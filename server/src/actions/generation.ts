@@ -5,7 +5,7 @@ import { and, count, desc, eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampData, clampTitle, coordSchema, parseData, referenceImageSchema } from "../core";
-import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, enforceRateLimit, resolveBlobUrls } from "../shared";
+import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, enforceRateLimit, resolveBlobUrls, pruneRetention, discardBlob } from "../shared";
 import { idSchema, instructionSchema, orientationSchema } from "../validation";
 import { aggregateGenerationStats } from "../generation-stats";
 
@@ -47,7 +47,7 @@ export const generationActions = {
       const db = ctx.db<typeof schema>();
       const fresh = await getNodeRow(ctx, args.nodeId).catch(() => null);
       if (!fresh) {
-        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        await discardBlob(ctx, media.blobKey);
         throw new Error("这张卡在生成期间被删除了，生成图已清理。");
       }
       const genId = await nextGenerationId(ctx);
@@ -71,7 +71,7 @@ export const generationActions = {
       const hit = Array.isArray(results) ? results[0] : null;
       if (Array.isArray(hit) && hit.length === 0) {
         await db.delete(schema.generations).where(eq(schema.generations.id, genId));
-        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        await discardBlob(ctx, media.blobKey);
         throw new Error("这张卡刚在其他设备修改，生成图未覆盖。请刷新后重试。");
       }
       await logActivity(
@@ -81,6 +81,7 @@ export const generationActions = {
         `「${fresh.title || "未命名"}」`,
       );
       ctx.invalidateQueries();
+      await pruneRetention(ctx, "generations");
       return { imageUrl: media.url, referenceUsed: ref.referenceUsed };
     },
   }),
@@ -122,19 +123,19 @@ export const generationActions = {
       // meanwhile must not leave an orphan card/edge/history.
       const freshSource = await getNodeRow(ctx, args.sourceNodeId).catch(() => null);
       if (!freshSource) {
-        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        await discardBlob(ctx, media.blobKey);
         throw new Error("源卡片在生成期间被删除了，生成图已清理。");
       }
       try {
         await assertBoardExists(ctx, freshSource.boardId);
       } catch (e) {
-        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        await discardBlob(ctx, media.blobKey);
         throw e;
       }
       boardNodes = await db.select().from(schema.nodes)
         .where(eq(schema.nodes.boardId, freshSource.boardId));
       if (boardNodes.length >= MAX_BOARD_NODES) {
-        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        await discardBlob(ctx, media.blobKey);
         throw new Error(`这个项目已达 ${MAX_BOARD_NODES} 张卡上限，生成图未落卡。`);
       }
       // Land beside the source card, stepping down until the spot is free.
@@ -213,7 +214,7 @@ export const generationActions = {
           }),
         ]);
       } catch (e) {
-        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        await discardBlob(ctx, media.blobKey);
         throw e;
       }
       await touchBoard(ctx, freshSource.boardId);
@@ -224,6 +225,7 @@ export const generationActions = {
         `从「${freshSource.title || "卡片"}」生成「${resultTitle}」`,
       );
       ctx.invalidateQueries();
+      await pruneRetention(ctx, "generations");
       return { node: await nodeToOut(ctx, result), generationId: genId, referenceUsed: ref.referenceUsed };
     },
   }),
@@ -480,7 +482,7 @@ export const generationActions = {
       });
       const freshSource = await getNodeRow(ctx, args.sourceNodeId).catch(() => null);
       if (!freshSource) {
-        await ctx.blobs.delete(media.blobKey).catch(() => undefined);
+        await discardBlob(ctx, media.blobKey);
         throw new Error("源卡片在生成期间被删除了，候选图已清理。");
       }
       const [gen] = await ctx
@@ -496,6 +498,7 @@ export const generationActions = {
           imageBlobKey: media.blobKey,
         })
         .returning();
+      await pruneRetention(ctx, "generations");
       await logActivity(
         ctx,
         freshSource.boardId,

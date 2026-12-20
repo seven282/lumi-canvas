@@ -2,7 +2,7 @@
 // useExports): build the ZIP entries — notes with music suggestion,
 // storyboard table, prompt pack, shot pictures — the hook only
 // saves the blob and reports.
-import { makeZipBlob, parseDurationSeconds, type ZipEntry } from "./core";
+import { makeZipBlobAsync, parseDurationSeconds, type ZipPartEntry } from "./core";
 import { buildShotPromptPack, buildStoryboardCsv } from "./export-pack";
 import { storyboardPackManifest, suggestMusic } from "./music-suggest";
 import { shotImageNode, sortedShots } from "./node-utils";
@@ -47,7 +47,7 @@ export async function buildStoryboardBatchZip(args: {
     "分镜表.csv": buildStoryboardCsv(nodes, args.linkedCharactersOf, args.linkedPromptsOf, edges),
     "逐镜提示词包.txt": buildShotPromptPack(boardName, nodes, args.linkedCharactersOf, args.linkedPromptsOf, edges),
   };
-  const entries: ZipEntry[] = [];
+  const entries: ZipPartEntry[] = [];
   let imageCount = 0;
   for (const item of manifest) {
     if (item.kind === "text") {
@@ -68,14 +68,12 @@ export async function buildStoryboardBatchZip(args: {
         : blob.type.includes("webp")
           ? "webp"
           : "png";
-      entries.push({
-        name: item.name.replace(/\.png$/, `.${ext}`),
-        data: new Uint8Array(await blob.arrayBuffer()),
-      });
+      // Blob part: async ZIP CRCs in yielding slices (see zip-async).
+      entries.push({ name: item.name.replace(/\.png$/, `.${ext}`), data: blob });
       imageCount += 1;
     } catch {
       // Picture unavailable: the text pack still ships.
     }
   }
-  return { blob: makeZipBlob(entries), shotCount: shots.length, imageCount };
+  return { blob: await makeZipBlobAsync(entries), shotCount: shots.length, imageCount };
 }

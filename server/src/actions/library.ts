@@ -1,10 +1,10 @@
 // Library actions: card templates + asset library (bookmarks split
 // to ./bookmarks.ts in v1.2.5) — see docs/COMPONENTS.md.
 import { defineAction, z } from "@hatch/space-sdk";
-import { count, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, like, notInArray, or, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { clampCardH, clampCardW, clampCoord, clampData, clampDataJson, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
-import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, okResponse, logActivity, resolveBlobUrls } from "../shared";
+import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, pruneRetention } from "../shared";
 import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, boardNameSchema, optionalBoardNameSchema } from "../validation";
 import { PROJECT_TEMPLATE_KEYS, projectTemplateSeeds } from "../project-templates";
@@ -74,6 +74,7 @@ export const libraryActions = {
         })
         .returning();
       if (!row) throw new Error("存为模板失败，请再试一次。");
+      await pruneRetention(ctx, "cardTemplates");
       await logActivity(ctx, node.boardId, "存为模板", `「${row.name}」`);
       ctx.invalidateQueries();
       return { id: row.id };
@@ -94,6 +95,7 @@ export const libraryActions = {
         .where(eq(schema.cardTemplates.id, args.templateId))
         .limit(1);
       if (!tpl) throw new Error("这个模板不存在了，可能已被删除。");
+      await assertBoardCapacity(ctx, args.boardId, 1);
       const siblings = await db
         .select({ z: schema.nodes.z })
         .from(schema.nodes)
@@ -125,14 +127,14 @@ export const libraryActions = {
   deleteTemplate: defineAction({
     description: "删除一个卡片模板（已放上画布的卡不受影响）。",
     request: z.object({ id: idSchema }),
-    response: okResponse,
-    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+    response: z.object({ ok: z.literal(true), deleted: z.boolean() }),
+    async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const [tpl] = await db.select().from(schema.cardTemplates).where(eq(schema.cardTemplates.id, args.id)).limit(1);
       await db.delete(schema.cardTemplates).where(eq(schema.cardTemplates.id, args.id));
       await logActivity(ctx, null, "删除模板", `「${tpl?.name || "模板"}」`);
       ctx.invalidateQueries();
-      return { ok: true };
+      return { ok: true, deleted: !!tpl };
     },
   }),
   createBoardFromTemplate: defineAction({
@@ -184,7 +186,11 @@ export const libraryActions = {
       "跨项目资产库：列出所有项目里的人物/参考图/提示词/镜头等资产，可按分类和关键词找，拖入或放入当前画布复用（可按 kind 过滤，分页含总数）。",
     request: z.object({
       kind: kindSchema.optional(),
-      limit: z.number().int().min(1).max(1000).default(600),
+      // Server-side search/category (item 66): the panel used to
+      // pull 600 full rows and filter in the browser.
+      q: z.string().trim().max(60).default(""),
+      category: z.string().trim().max(40).default(""),
+      limit: z.number().int().min(1).max(1000).default(120),
       offset: z.number().int().min(0).max(100000).default(0),
     }),
     response: z.object({
@@ -218,11 +224,48 @@ export const libraryActions = {
       const kindFilter = args.kind
         ? eq(schema.nodes.kind, args.kind)
         : notInArray(schema.nodes.kind, ["frame", "comment", "note", "shape", "text"]);
-      const rows = await db.select().from(schema.nodes).where(kindFilter)
+      const filters = [kindFilter];
+      if (args.q) {
+        const needle = `%${args.q.replace(/[%_\\]/g, "\\$&")}%`;
+        filters.push(or(
+          like(schema.nodes.title, needle),
+          like(schema.nodes.data, needle),
+        )!);
+      }
+      if (args.category) {
+        // Explicit data.category wins; cards without one fall
+        // under their kind's default category (mirrors the
+        // mapping below).
+        const kindDefaults: Record<string, string[]> = {
+          "人物": ["character"], "参考图": ["image"], "提示词": ["prompt"],
+          "镜头": ["shot"], "适配器": ["ipadapter", "instantid"],
+          "主体": ["subject"], "音频": ["audio"], "Lottie 动画": ["lottie"],
+          "UI 设计": ["ui"],
+        };
+        const kinds = kindDefaults[args.category] ?? [];
+        const explicit = sql`json_extract(${schema.nodes.data}, '$.category') = ${args.category}`;
+        filters.push(kinds.length > 0
+          ? or(explicit, and(
+              sql`coalesce(json_extract(${schema.nodes.data}, '$.category'), '') = ''`,
+              inArray(schema.nodes.kind, kinds as never),
+            ))!
+          : explicit);
+      }
+      const where = and(...filters);
+      // Summary columns only (item 66): geometry/z/createdAt
+      // never leave the server for a list row.
+      const rows = await db.select({
+        id: schema.nodes.id, boardId: schema.nodes.boardId,
+        kind: schema.nodes.kind, title: schema.nodes.title,
+        color: schema.nodes.color, data: schema.nodes.data,
+        imageBlobKey: schema.nodes.imageBlobKey,
+        thumbBlobKey: schema.nodes.thumbBlobKey,
+        updatedAt: schema.nodes.updatedAt,
+      }).from(schema.nodes).where(where)
         .orderBy(desc(schema.nodes.updatedAt), desc(schema.nodes.id))
-        .limit(args.limit ?? 600).offset(args.offset ?? 0);
+        .limit(args.limit ?? 120).offset(args.offset ?? 0);
       const [totalRow] = await db.select({ n: count() })
-        .from(schema.nodes).where(kindFilter);
+        .from(schema.nodes).where(where);
       const urls = await resolveBlobUrls(ctx, rows.map((r) =>
         r.kind === "audio" || r.kind === "lottie" ? null : (r.thumbBlobKey ?? r.imageBlobKey)));
       const kindCategory: Record<string, string> = {
@@ -290,6 +333,7 @@ export const libraryActions = {
     response: z.object({ node: nodeOut }),
     async handler(ctx, args) {
       await assertBoardExists(ctx, args.boardId);
+      await assertBoardCapacity(ctx, args.boardId, 1);
       const db = ctx.db<typeof schema>();
       const src = await getNodeRow(ctx, args.sourceNodeId);
       const siblings = await db

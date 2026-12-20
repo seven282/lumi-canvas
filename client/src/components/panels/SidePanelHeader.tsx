@@ -20,7 +20,7 @@ export function SidePanelHeader(props: {
       <span className="flex h-8 w-8 shrink-0 items-center justify-center r-sm bg-[var(--accent-soft)] text-[var(--accent)]">
         {props.icon}
       </span>
-      <p className="min-w-0 flex-1 truncate text-sm font-medium">
+      <p className="min-w-0 flex-1 truncate text-sm font-medium" title={props.subtitle ? `${props.title} · ${props.subtitle}` : props.title}>
         {props.title}
         <span className="ml-2 text-xs font-normal text-[var(--dim)]">
           {props.subtitle}

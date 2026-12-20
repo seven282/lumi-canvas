@@ -71,17 +71,34 @@
   touch-action: none;
 }
 
-/* Older Android WebViews (pre-Chrome 104) ignore the CSS `translate`
-   property Tailwind v4's translate utilities compile to, which left
-   centred chrome shifted half its width right, off the screen edge.
-   Chrome here centres with margins instead; the desktop tool rail
-   still needs a vertical nudge, done with classic transform. The two
-   utility overrides are a safety net for any future -translate-*
-   class so it degrades to transform instead of doing nothing. */
+/* Older Android WebViews (pre-Chrome 104) ignore the independent
+   `translate` / `rotate` properties Tailwind v4's translate/rotate
+   utilities compile to, which left centred chrome shifted half its
+   width right, off the screen edge, and rotate utilities unrotated.
+   These overrides redo the same offset/rotation with classic
+   transform for old engines — and must also switch the independent
+   property off (`translate: none` / `rotate: none`), or modern
+   browsers apply BOTH (independent properties compose with
+   transform): search icons sat at -100%, chevrons spun 360deg
+   (rotate-180 plus motion.css's transform rotation). Unlayered, so
+   they beat Tailwind's @layer utilities. Only the variants actually
+   used in client/src are listed (-translate-x/y-1/2, rotate-45,
+   rotate-180; no scale-* / other translate-* utilities in use) —
+   add a line here when a new one is introduced. */
 .-translate-x-1\/2 {
+  translate: none;
   transform: translateX(-50%);
 }
 .-translate-y-1\/2 {
+  translate: none;
   transform: translateY(-50%);
+}
+.rotate-45 {
+  rotate: none;
+  transform: rotate(45deg);
+}
+.rotate-180 {
+  rotate: none;
+  transform: rotate(180deg);
 }
 

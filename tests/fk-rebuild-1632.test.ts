@@ -251,6 +251,7 @@ describe("FK rebuild: trash detach/reattach/purge with enforcement ON", () => {
     const board = await call(Actions.getBoard, ctx, { boardId });
     await call(Actions.replaceBoardState, ctx, {
       boardId,
+      expectedRev: board.rev,
       nodes: board.nodes.map((n: Record<string, unknown>) => ({
         id: n.id, kind: n.kind, title: n.title, x: n.x, y: n.y, w: n.w, h: n.h,
         z: 1, color: n.color, data: n.data, imageBlobKey: n.imageBlobKey, thumbBlobKey: n.thumbBlobKey,

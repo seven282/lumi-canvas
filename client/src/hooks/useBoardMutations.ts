@@ -1,12 +1,12 @@
 // Component engineering (v1.3.3): board mutations split verbatim from
 // useBoardActions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { patchBoardData } from "../lib/board-patch";
+import { patchBoardData, removeBoardEdges, removeBoardNodes, upsertBoardEdges, upsertBoardNodes } from "../lib/board-patch";
 import type { BoardData, CanvasNode } from "../lib/types";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { useSnapshotMutations } from "./useSnapshotMutations";
 import { useCallback } from "react";
 import type { BoardActionsProps } from "./useBoardActions";
-
 export function useBoardMutations(props: BoardActionsProps) {
   const {
     activeBoardId, boardQuery, connectFromId, flushInspector, invalidateBoard, lastSavedUpdatedAtRef,
@@ -28,12 +28,29 @@ export function useBoardMutations(props: BoardActionsProps) {
     if (patched) void queryClient.invalidateQueries({ queryKey: ["workspace"] });
     return patched;
   };
-  const snapshotsQuery = useQuery({
-    queryKey: ["snapshots", activeBoardId],
-    queryFn: () => api.listSnapshots({ boardId: activeBoardId ?? 0 }),
-    enabled: showHistory && activeBoardId != null,
-    retry: 1,
-  });
+  // Local patch instead of whole-board refetch (item 48);
+  // falls back to invalidateBoard with no cached board.
+  const applyBoardPatch = (
+    fn: (old: BoardData | undefined) => BoardData | null,
+    // Mirror server touchBoard rev bump (item 40) for undo.
+    revDelta = 0,
+  ): boolean => {
+    if (activeBoardId == null) return false;
+    let patched = false;
+    queryClient.setQueryData<BoardData>(["board", activeBoardId], (old) => {
+      const next = fn(old);
+      if (next) patched = true;
+      return next ? { ...next, rev: next.rev + revDelta } : old;
+    });
+    if (patched) void queryClient.invalidateQueries({ queryKey: ["workspace"] });
+    return patched;
+  };
+  const { snapshotsQuery, createSnapshot, restoreSnapshot, deleteSnapshot } =
+    useSnapshotMutations({
+      activeBoardId, boardQuery, invalidateBoard, queryClient,
+      setConnectFromId, setSelectedEdgeId, setSelectedId,
+      showError, showHistory, showNotice,
+    });
 
   const createNode = useMutation({
     mutationFn: (args: Parameters<typeof api.createNode>[0]) => api.createNode(args),
@@ -42,7 +59,9 @@ export function useBoardMutations(props: BoardActionsProps) {
       setSelectedEdgeId(null);
       markFreshNode(node.id);
       if (node.kind === "text") setEditingTextId(node.id);
-      invalidateBoard();
+      if (!applyBoardPatch((old) => upsertBoardNodes(old, [node]), 1)) {
+        invalidateBoard();
+      }
     },
     onError: (_e, args) =>
       showError("新建卡片失败，内容没丢", () => createNode.mutate(args)),
@@ -85,7 +104,7 @@ export function useBoardMutations(props: BoardActionsProps) {
   const deleteNode = useMutation({
     mutationFn: (id: number) =>
       runEdit("deleteNode", { id }, "删除卡片", () => api.deleteNode({ id }), {
-        ok: true as const,
+        ok: true as const, deleted: true,
       }),
     onSuccess: (_d, id) => {
       if (selectedId === id) setSelectedId(null);
@@ -94,7 +113,9 @@ export function useBoardMutations(props: BoardActionsProps) {
         actionLabel: "撤销",
         onAction: () => undoDelete([id]),
       });
-      invalidateBoard();
+      if (!applyBoardPatch((old) => removeBoardNodes(old, [id]))) {
+        invalidateBoard();
+      }
     },
     onError: (_e, id) => showError("删除失败", () => deleteNode.mutate(id)),
   });
@@ -104,15 +125,19 @@ export function useBoardMutations(props: BoardActionsProps) {
       setSelectedId(node.id);
       markFreshNode(node.id);
       showNotice("已复制一张");
-      invalidateBoard();
+      if (!applyBoardPatch((old) => upsertBoardNodes(old, [node]))) {
+        invalidateBoard();
+      }
     },
     onError: (_e, id) => showError("复制失败", () => duplicateNode.mutate(id)),
   });
   const removeNodeImage = useMutation({
     mutationFn: (id: number) => api.clearImage({ nodeId: id }),
-    onSuccess: () => {
+    onSuccess: (_d, id) => {
       showNotice("图片已移除");
-      invalidateBoard();
+      if (!patchBoardNodes(new Map([[id, {
+        imageUrl: null, thumbUrl: null, imageBlobKey: null, thumbBlobKey: null,
+      }]]))) invalidateBoard();
     },
     onError: () => showNotice("移除失败，请再试一次"),
   });
@@ -142,7 +167,7 @@ export function useBoardMutations(props: BoardActionsProps) {
         () => api.createEdge(args),
         { id: -1 },
       ),
-    onSuccess: ({ id }) => {
+    onSuccess: ({ id }, args) => {
       // The new edge draws itself from source to target, then the
       // draw class comes off so selection dashes work normally.
       setFreshEdgeId(id);
@@ -151,22 +176,30 @@ export function useBoardMutations(props: BoardActionsProps) {
         520,
       );
       if (id > 0) showNotice("连上了");
-      invalidateBoard();
+      // Patch locally only when the label is known client-side;
+      // a server-defaulted label needs the refetch to show right.
+      const patched = id > 0 && args.label != null &&
+        applyBoardPatch((old) => upsertBoardEdges(old, [{
+          id, fromId: args.fromId, toId: args.toId, label: args.label ?? "",
+        }]));
+      if (!patched) invalidateBoard();
     },
     onError: (_e, args) => showError("连线失败", () => createEdge.mutate(args)),
   });
   const deleteEdge = useMutation({
     mutationFn: (id: number) =>
       runEdit("deleteEdge", { id }, "删除连线", () => api.deleteEdge({ id }), {
-        ok: true as const,
+        ok: true as const, deleted: true,
       }),
-    onSuccess: () => {
+    onSuccess: (_d, id) => {
       setSelectedEdgeId(null);
       showNotice("连线已删除", {
         actionLabel: "撤销",
         onAction: () => undo(),
       });
-      invalidateBoard();
+      if (!applyBoardPatch((old) => removeBoardEdges(old, [id]))) {
+        invalidateBoard();
+      }
     },
     onError: (_e, id) => showError("删除连线失败", () => deleteEdge.mutate(id)),
   });
@@ -258,7 +291,9 @@ export function useBoardMutations(props: BoardActionsProps) {
         actionLabel: "撤销",
         onAction: () => undoDelete(ids),
       });
-      invalidateBoard();
+      if (!applyBoardPatch((old) => removeBoardNodes(old, ids))) {
+        invalidateBoard();
+      }
     },
     onError: (_e, ids) =>
       showError("批量删除失败", () => deleteNodes.mutate(ids)),
@@ -266,11 +301,13 @@ export function useBoardMutations(props: BoardActionsProps) {
   const cloneNodes = useMutation({
     mutationFn: (args: Parameters<typeof api.cloneNodes>[0]) =>
       api.cloneNodes(args),
-    onSuccess: ({ nodes: created }) => {
+    onSuccess: ({ nodes: created }, args) => {
       setSelection(created.map((n) => n.id));
       setSelectedEdgeId(null);
       showNotice(`已复制 ${created.length} 张卡`);
-      invalidateBoard();
+      const patched = (args.edges?.length ?? 0) === 0 &&
+        applyBoardPatch((old) => upsertBoardNodes(old, created), 1);
+      if (!patched) invalidateBoard();
     },
     onError: (_e, args) => showError("复制失败", () => cloneNodes.mutate(args)),
   });
@@ -283,57 +320,20 @@ export function useBoardMutations(props: BoardActionsProps) {
         () => api.updateEdgeLabel(args),
         { ok: true as const },
       ),
-    onSuccess: () => {
+    onSuccess: (_d, args) => {
       showNotice("连线标签已保存");
-      invalidateBoard();
+      const patched = applyBoardPatch((old) =>
+        old
+          ? {
+              ...old,
+              edges: old.edges.map((e) =>
+                e.id === args.id ? { ...e, label: args.label } : e),
+            }
+          : null);
+      if (!patched) invalidateBoard();
     },
     onError: (_e, args) =>
       showError("标签保存失败", () => updateEdgeLabel.mutate(args)),
-  });
-  const createSnapshot = useMutation({
-    mutationFn: (name: string) =>
-      api.createSnapshot({
-        boardId: activeBoardId ?? 0,
-        name,
-        kind: "manual",
-        minIntervalMinutes: 0,
-      }),
-    onSuccess: () => {
-      showNotice("版本已保存");
-      void queryClient.invalidateQueries({
-        queryKey: ["snapshots", activeBoardId],
-      });
-    },
-    onError: (_e, name) =>
-      showError("保存版本失败", () => createSnapshot.mutate(name)),
-  });
-  const restoreSnapshot = useMutation({
-    mutationFn: (id: number) => api.restoreSnapshot({ id }),
-    onSuccess: ({ nodeCount }) => {
-      setSelectedId(null);
-      setSelectedEdgeId(null);
-      setConnectFromId(null);
-      showNotice(`已恢复到这个版本（${nodeCount} 张卡），恢复前的状态也自动备份了`);
-      invalidateBoard();
-      void queryClient.invalidateQueries({
-        queryKey: ["snapshots", activeBoardId],
-      });
-    },
-    onError: (e, id) =>
-      showError(e instanceof Error ? e.message : "恢复失败", () =>
-        restoreSnapshot.mutate(id),
-      ),
-  });
-  const deleteSnapshot = useMutation({
-    mutationFn: (id: number) => api.deleteSnapshot({ id }),
-    onSuccess: () => {
-      showNotice("版本已删除");
-      void queryClient.invalidateQueries({
-        queryKey: ["snapshots", activeBoardId],
-      });
-    },
-    onError: (_e, id) =>
-      showError("删除版本失败", () => deleteSnapshot.mutate(id)),
   });
   const centerWorld = useCallback((): { x: number; y: number } => {
     const el = canvasRef.current;

@@ -23,7 +23,7 @@ import { useExportCode } from "./useExportCode";
 const IMPORT_MAX_NODES = 5000, IMPORT_MAX_EDGES = 10000, IMPORT_MAX_BYTES = 20 * 1024 * 1024;
 
 export interface ExportsProps {
-  activeBoard: { id: number; name: string; nodeCount: number; updatedAt: string; } | null;
+  activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
   activeBoardId: number | null;
   autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastKey: string; };
   edges: CanvasEdge[];
@@ -270,7 +270,7 @@ export function useExports(props: ExportsProps) {
           action: "导出资产包",
           detail: result.filename,
         })
-        .catch(() => undefined);
+        .catch(() => undefined); // log write only; export already succeeded
       showNotice(
         saveNoticeText(
           result,
@@ -414,7 +414,7 @@ export function useExports(props: ExportsProps) {
             ? str((root.board as Record<string, unknown>).name, 60)
             : "";
         const name = boardName || file.name.replace(/\.json$/i, "").slice(0, 60) || "导入的项目";
-        const { id, nodeCount } = await api.importBoard({
+        const { id, nodeCount, droppedEdges } = await api.importBoard({
           name,
           nodes: importNodes,
           edges: importEdges,
@@ -425,7 +425,8 @@ export function useExports(props: ExportsProps) {
         setConnectFromId(null);
         invalidateBoard();
         showNotice(
-          `已导入项目「${name}」（${nodeCount} 张卡），图片请按资产包 images 文件夹重新上传`,
+          `已导入项目「${name}」（${nodeCount} 张卡），图片请按资产包 images 文件夹重新上传` +
+            (droppedEdges > 0 ? `；${droppedEdges} 条无效连线已跳过` : ""),
         );
       } catch (e) {
         showNotice(

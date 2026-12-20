@@ -37,6 +37,11 @@ const NODE_KINDS = [
 export const boards = sqliteTable("boards", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
+  /** Optimistic-lock revision (v1.6.34, migration 0012): bumped by
+   *  touchBoard and whole-board replace/restore; undo/restore must
+   *  present the rev they based on so a stale device cannot
+   *  silently overwrite newer edits. */
+  rev: integer("rev").notNull().default(0),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -70,6 +75,7 @@ export const nodes = sqliteTable("nodes", {
     .$defaultFn(() => new Date()),
 }, (table) => [
   index("idx_nodes_board").on(table.boardId, table.z, table.id),
+  index("idx_nodes_kind_updated").on(table.kind, table.updatedAt, table.id),
   index("idx_nodes_image_blob").on(table.imageBlobKey),
   index("idx_nodes_thumb_blob").on(table.thumbBlobKey),
   // Target of the edges composite FKs (same-board endpoints).

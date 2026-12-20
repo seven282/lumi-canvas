@@ -44,7 +44,7 @@ export function ShapeStyleSection(props: {
                       style={{ background: hex, borderColor: style[field] === hex ? "var(--text)" : "var(--border)" }}
                     />
                   ))}
-                  <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-caption text-[var(--on-solid)]" title={`自定义${label}`} style={{ background: SWATCH_RAINBOW }}>
+                  <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-label text-[var(--on-solid)]" title={`自定义${label}`} style={{ background: SWATCH_RAINBOW }}>
                     +
                     <ColorInput aria-label={`自定义${label}`} className="absolute inset-0 cursor-pointer opacity-0" value={style[field] || CONTENT_SHAPE_FILL} onChange={(e) => apply({ [field]: e.target.value })} />
                   </label>

@@ -3,7 +3,7 @@
 /* ---- Motion system -------------------------------------------------
    Only transform / opacity / box-shadow animate (compositor-friendly
    and understood by older Android WebViews — no standalone
-   translate/scale properties, no color-mix). Entrances decelerate
+   translate/scale properties, no color mix). Entrances decelerate
    and run longer; exits accelerate at ~65% of the entrance time. */
 
 /* Press feedback (Corporate: scale 0.97, micro duration in, settle on release).

@@ -121,6 +121,9 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     (action: string, detail: string) => {
       void api
         .logClientActivity({ boardId: activeBoardId, action, detail })
+        // This IS the reporting channel: a failed log write has
+        // nowhere further to report to and must never break the
+        // action it was logging.
         .catch(() => undefined);
     },
     [activeBoardId],

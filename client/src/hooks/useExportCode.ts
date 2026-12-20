@@ -1,7 +1,7 @@
 // Component engineering (v1.3.3): UI code exports split verbatim from
 // useExports.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { parseDesign } from "../lib/ui-design-io";
-import { resolveCodeExportTarget, sanitizeFileBase, buildImagePageHtml, type ZipEntry, makeZipBlob } from "../lib/core";
+import { resolveCodeExportTarget, sanitizeFileBase, buildImagePageHtml, type ZipEntry, makeZipBlobAsync } from "../lib/core";
 import { blobToBase64 } from "../lib/image-tools";
 import { exportFileName, saveTextFile, saveNoticeText, requestSaveTarget, exportStamp, saveBlob } from "../lib/save-file";
 import { type CanvasNode } from "../lib/types";
@@ -157,7 +157,7 @@ export function useExportCode(props: ExportsProps) {
           return;
         }
         setExportBusy("uicode");
-        const result = await saveBlob(makeZipBlob(entries), filename, target);
+        const result = await saveBlob(await makeZipBlobAsync(entries), filename, target);
         showNotice(saveNoticeText(result, `${frames.length} 个画板，每画板一个文件夹，代码可直接编辑`));
       } catch {
         showNotice("导出代码失败，请再试一次");

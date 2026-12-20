@@ -1,17 +1,22 @@
 // Bookmark actions （书签视角， v1.2.5 split from library.ts):
 // saved viewports per board — list / create / rename / delete.
 import { defineAction, z } from "@hatch/space-sdk";
-import { asc, eq } from "drizzle-orm";
+import { asc, count, eq } from "drizzle-orm";
 import * as schema from "../schema";
 import { coordSchema } from "../core";
-import { assertBoardExists, okResponse, logActivity } from "../shared";
+import { assertBoardExists, logActivity } from "../shared";
 import { idSchema, labelSchema } from "../validation";
 
 export const bookmarkActions = {
   listBookmarks: defineAction({
     description: "列出这个项目保存的书签视角（常用区域一键跳回）。",
-    request: z.object({ boardId: idSchema }),
+    request: z.object({
+      boardId: idSchema,
+      limit: z.number().int().min(1).max(500).default(200),
+      offset: z.number().int().min(0).max(100000).default(0),
+    }),
     response: z.object({
+      total: z.number(),
       bookmarks: z.array(
         z.object({
           id: z.number(),
@@ -24,13 +29,18 @@ export const bookmarkActions = {
       ),
     }),
     async handler(ctx, args) {
-      const rows = await ctx
-        .db<typeof schema>()
+      const db = ctx.db<typeof schema>();
+      const rows = await db
         .select()
         .from(schema.viewBookmarks)
         .where(eq(schema.viewBookmarks.boardId, args.boardId))
-        .orderBy(asc(schema.viewBookmarks.id));
+        .orderBy(asc(schema.viewBookmarks.id))
+        .limit(args.limit ?? 200).offset(args.offset ?? 0);
+      const [totalRow] = await db.select({ n: count() })
+        .from(schema.viewBookmarks)
+        .where(eq(schema.viewBookmarks.boardId, args.boardId));
       return {
+        total: totalRow?.n ?? rows.length,
         bookmarks: rows.map((r) => ({
           id: r.id,
           name: r.name,
@@ -103,14 +113,14 @@ export const bookmarkActions = {
   deleteBookmark: defineAction({
     description: "删除一个书签视角。",
     request: z.object({ id: idSchema }),
-    response: okResponse,
-    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+    response: z.object({ ok: z.literal(true), deleted: z.boolean() }),
+    async handler(ctx, args): Promise<{ ok: true; deleted: boolean }> {
       const db = ctx.db<typeof schema>();
       const [bm] = await db.select().from(schema.viewBookmarks).where(eq(schema.viewBookmarks.id, args.id)).limit(1);
       await db.delete(schema.viewBookmarks).where(eq(schema.viewBookmarks.id, args.id));
       if (bm) await logActivity(ctx, bm.boardId, "删除书签视角", `「${bm.name}」`);
       ctx.invalidateQueries();
-      return { ok: true };
+      return { ok: true, deleted: !!bm };
     },
   }),
 };

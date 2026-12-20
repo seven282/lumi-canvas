@@ -13,8 +13,16 @@
 说明：
 
 - 门禁零依赖（`scripts/*.mjs` + `bun:test`），CI 无需
-  install。typecheck/build 在 Muse Space 运行时跑，
-  因为 SDK 是 `file:` 依赖、未发布到 npm，CI 装不了。
+  install；例外是两套工作流都显式 `npm pack` 装
+  drizzle-orm（集成测试）与 typescript + @types/bun
+  （typecheck 子集），安装清单由 `check-workflows`
+  强制两边一致——Release 曾漏装后者，发版路径静默
+  跳过 typecheck。包体积预算在 CI 构建不出产物
+  （SDK 是 `file:` 依赖、未发布到 npm），两套工作流
+  以 `BUNDLE_BUDGET_SKIP=1` 显式声明跳过并在日志
+  打印警告，缺声明时门禁直接红；预算由本地 /
+  pre-commit 守。typecheck 全量与 build 在 Muse
+  Space 运行时跑。
   测试经服务端 core/validation 导入 SDK 的 `z`：
   v1.3.8 起 SDK 未安装时门禁自动生成转发到
   `tests/sdk-shim.ts` 的 stub 跑同一套用例，本地装有

@@ -180,7 +180,7 @@ describe("no duplicated chrome outside the library", () => {
     const all = walk("client/src").filter((f) => /\.(ts|tsx)$/.test(f));
     for (const [needle, where] of [
       ["export const NodeCard = memo(function NodeCard", "client/src/components/canvas/NodeCard.tsx"],
-      ["export function Inspector(", "client/src/components/panels/Inspector.tsx"],
+      ["export const Inspector = memo(function Inspector(", "client/src/components/panels/Inspector.tsx"],
       ["export function ImageEditor", "client/src/components/panels/ImageEditor.tsx"],
       ["export const FIELDS", "client/src/lib/fields.ts"],
     ] as const) {
@@ -312,7 +312,8 @@ describe("tokens and icons are single-source", () => {
     expect(Object.keys(CARD_COLOR_RGB).sort()).toEqual(Object.keys(CARD_COLORS).sort());
     expect(tintOf("orange", 0.5)).toBe("rgba(232,93,4, 0.5)");
     expect(tintOf("nope", 1)).toBe("rgba(232,93,4, 1)");
-    expect(ICON_SIZE).toEqual({ xs: 13, sm: 15, md: 18, lg: 22 });
+    // Ladder revised to the measured mainstream (item 31).
+    expect(ICON_SIZE).toEqual({ xs: 13, sm: 15, md: 17, lg: 22 });
   });
 
   test("CSS variables live in tokens.css only", () => {

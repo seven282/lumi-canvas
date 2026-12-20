@@ -176,6 +176,18 @@ export function TimelinePanel(props: {
               const subjects = linkedOfKind(props.nodes, props.edges, shot.id, ["subject", "character"]);
               const active = props.selectedId === shot.id;
               const verdict = shot.data.qcVerdict;
+              const shotMeta = [
+                shot.data.shotSize,
+                shot.data.camera,
+                subjects.map((x) => x.title || "主体").join("、"),
+                (() => {
+                  const src = shotImageNode(shot, props.nodes, props.edges);
+                  const label = src ? animLabel(animSettingsOf(src.data)) : null;
+                  return label ? `动画 ${label}` : "";
+                })(),
+              ]
+                .filter(Boolean)
+                .join(" · ") || shot.data.scene || "还没填内容";
               return (
                 <div
                   key={shot.id}
@@ -234,20 +246,9 @@ export function TimelinePanel(props: {
                         />
                       ))}
                     </span>
-                    <span className="block truncate px-2 pt-1.5 text-xs font-semibold" data-i18n-ignore={shot.title ? true : undefined}>{shot.title || "未命名镜头"}</span>
-                    <span className="block truncate px-2 pb-1 text-caption text-[var(--dim)]">
-                      {[
-                        shot.data.shotSize,
-                        shot.data.camera,
-                        subjects.map((x) => x.title || "主体").join("、"),
-                        (() => {
-                          const src = shotImageNode(shot, props.nodes, props.edges);
-                          const label = src ? animLabel(animSettingsOf(src.data)) : null;
-                          return label ? `动画 ${label}` : "";
-                        })(),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ") || shot.data.scene || "还没填内容"}
+                    <span className="block truncate px-2 pt-1.5 text-xs font-semibold" title={shot.title || "未命名镜头"} data-i18n-ignore={shot.title ? true : undefined}>{shot.title || "未命名镜头"}</span>
+                    <span className="block truncate px-2 pb-1 text-caption text-[var(--dim)]" title={shotMeta}>
+                      {shotMeta}
                     </span>
                   </TileButton>
                   {!props.readOnly && (

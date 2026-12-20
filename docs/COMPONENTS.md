@@ -143,7 +143,12 @@ tests/                     单元 + 安全 + 组件护栏测试
    阴影色/z-index/时长，`scripts/check-tokens.mjs` 守门
    无白名单。改一处，全站生效；主题切换只换令牌值。
 4. **图标统一 Lucide**：全站只用 `lucide-react` 一套，
-   尺寸走 `ICON_SIZE`（13/15/18/22）；禁止混用其他图标库、
+   尺寸走 `ICON_SIZE` 阶梯（13/15/17/22，按实测主流
+   修订：15 最多、17 次之；旧 18 档与实际用法脱节）。
+   存量阶梯外尺寸（12/14/16/18/19/20）由
+   `check-tokens` 棘轮封顶只降不升，`size={n}` 新值
+   不在白名单内直接红；更大的 size 是头像/按钮/
+   Spinner 几何，不是图标。禁止混用其他图标库、
    禁止在 ui 组件里手写 SVG 图标（画布图形 SVG 除外）。
 5. **导出复用同一套**：UI 设计模式导出的 HTML/React/CSS
    令牌（`lib/ui-design-export.ts` 的 `exportTokens`）与画布共用
@@ -157,8 +162,9 @@ tests/                     单元 + 安全 + 组件护栏测试
    同步更新本文件目录与 `components/ui/index.ts` 出口，
    护栏测试会检查。
 7. **App.tsx 只做组合**：新功能优先拆到上述目录；
-   App.tsx（≤600）、NodeCard（≤600）、Inspector（≤700）、
-   server actions 入口（≤40）与各域（≤700）都有护栏上限
+   全仓源文件 ≤600 行（App.tsx、NodeCard、Inspector、
+   server actions 入口与各域同此上限，个别文件另有更严
+   棘轮）都有护栏上限
    （棘轮，只降不升，见测试）。
 8. **原生控件棘轮**（v1.6.22 起）：`components/ui` 之外裸
    `<button>` / `<input>` / `<select>` / `<textarea>` 数量由

@@ -1,76 +1,14 @@
 // Subject asset bundles （主体资产包， v1.4.4 split from library.ts):
 // 主图 + up to 3 辅助图 + 音色/@名 stored as one bundle in
 // card_templates, applied back as subject + aux cards together.
-import { defineAction, z, type Ctx } from "@hatch/space-sdk";
+import { defineAction, z } from "@hatch/space-sdk";
 import { count, desc, eq, inArray, sql } from "drizzle-orm";
 import * as schema from "../schema";
-import { clampCardH, clampCardW, clampCoord, clampData, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
-import { assertBoardExists, nodeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls } from "../shared";
+import { clampCardH, clampCardW, clampData, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
+import { assertBoardExists, nodeOut, nodeToOut, touchBoard, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, pruneRetention } from "../shared";
+import { parseAuxImages, parseRefIdList, placeAuxCards, type AuxImage } from "./subject-aux";
+export { parseAuxImages, parseRefIdList, placeAuxCards, type AuxImage } from "./subject-aux";
 import { idSchema } from "../validation";
-
-/** 主体资产包 (v1.4.4): 主图 + up to 3 辅助图 + 音色/@名 travel as
- *  one bundle in card_templates (marker data.subjectAsset="1", aux
- *  blob keys JSON in data.auxImages). One entry: 主体库页签. */
-export const SUBJECT_AUX_MAX = 3;
-export type AuxImage = { title: string; imageBlobKey: string; thumbBlobKey: string | null };
-export function parseAuxImages(raw: string | undefined): AuxImage[] {
-  try {
-    const v: unknown = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(v)) return [];
-    return v
-      .filter((a): a is AuxImage =>
-        typeof a === "object" && a != null &&
-        typeof (a as AuxImage).imageBlobKey === "string" && !!(a as AuxImage).imageBlobKey)
-      .slice(0, SUBJECT_AUX_MAX)
-      .map((a) => ({
-        title: String(a.title ?? "").slice(0, 80),
-        imageBlobKey: a.imageBlobKey,
-        thumbBlobKey: typeof a.thumbBlobKey === "string" ? a.thumbBlobKey : null,
-      }));
-  } catch { return []; }
-}
-export function parseRefIdList(raw: string | undefined): number[] {
-  const ids = (raw ?? "").split(",").map(Number).filter((v) => Number.isFinite(v) && v > 0);
-  return [...new Set(ids)].slice(0, SUBJECT_AUX_MAX);
-}
-
-/** Land a subject's auxiliary pictures beside it, wired + refIds
- *  hung back on the subject card. Shared by bundle apply and
- *  cross-project library insert. Returns how many landed. */
-export async function placeAuxCards(
-  ctx: Ctx,
-  input: {
-    boardId: number; subjectId: number; subjectTitle: string;
-    subjectData: Record<string, string>;
-    x: number; y: number; subjectW: number; zBase: number;
-    auxImages: AuxImage[];
-  },
-): Promise<number> {
-  const db = ctx.db<typeof schema>();
-  const placed: number[] = [];
-  for (const [i, aux] of input.auxImages.entries()) {
-    const [auxRow] = await db.insert(schema.nodes).values({
-      boardId: input.boardId, kind: "image",
-      title: clampTitle(aux.title || `${input.subjectTitle || "主体"} · 辅助参考`),
-      x: clampCoord(Math.round(input.x + input.subjectW + 48)), y: clampCoord(Math.round(input.y + i * 348)),
-      w: 264, h: 330, z: input.zBase + i, color: "violet",
-      data: JSON.stringify(clampData({ caption: `「${input.subjectTitle || "主体"}」辅助参考图` })),
-      imageBlobKey: aux.imageBlobKey, thumbBlobKey: aux.thumbBlobKey,
-    }).returning();
-    if (auxRow) {
-      placed.push(auxRow.id);
-      await db.insert(schema.edges).values({
-        boardId: input.boardId, fromId: input.subjectId, toId: auxRow.id, label: "辅助参考",
-      });
-    }
-  }
-  if (placed.length > 0) {
-    await db.update(schema.nodes)
-      .set({ data: JSON.stringify(clampData({ ...input.subjectData, refIds: placed.join(",") })) })
-      .where(eq(schema.nodes.id, input.subjectId));
-  }
-  return placed.length;
-}
 
 export const subjectAssetActions = {
   saveSubjectAsset: defineAction({
@@ -102,6 +40,7 @@ export const subjectAssetActions = {
         imageBlobKey: node.imageBlobKey, thumbBlobKey: node.thumbBlobKey,
       }).returning();
       if (!row) throw new Error("存为主体资产包失败，请再试一次。");
+      await pruneRetention(ctx, "cardTemplates");
       await logActivity(ctx, node.boardId, "存主体资产包", `「${row.name}」辅助图 ${auxImages.length} 张`);
       ctx.invalidateQueries();
       return { id: row.id, auxCount: auxImages.length };
@@ -163,6 +102,7 @@ export const subjectAssetActions = {
       }
       const data = parseData(stripCardLockJson(tpl.data));
       const auxImages = parseAuxImages(data.auxImages);
+      await assertBoardCapacity(ctx, args.boardId, 1 + auxImages.length, auxImages.length);
       delete data.subjectAsset; delete data.auxImages; delete data.refIds;
       const siblings = await db.select({ z: schema.nodes.z }).from(schema.nodes)
         .where(eq(schema.nodes.boardId, args.boardId));

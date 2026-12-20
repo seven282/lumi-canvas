@@ -4,8 +4,8 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { eq } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { clampCoord, coordSchema, dataInSchema, deltaSchema, remapDataRefs, stripCardLock } from "../core";
-import { assertBoardExists, kindSchema, nodeOut, type NodeRow, nodeToOut, touchBoard, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId } from "../shared";
+import { clampCoord, coordSchema, dataInSchema, deltaSchema, payloadWithinBudget, remapDataRefs, stripCardLock } from "../core";
+import { assertBoardExists, kindSchema, nodeOut, type NodeRow, nodeToOut, touchBoard, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity } from "../shared";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 export const nodeCloneActions = {
@@ -32,6 +32,8 @@ export const nodeCloneActions = {
         .default([]),
       dx: deltaSchema.default(36),
       dy: deltaSchema.default(36),
+    }).refine((v) => payloadWithinBudget({ nodes: v.nodes, edges: v.edges }), {
+      message: "复制数据太大了（超过 16MB），先减少要复制的卡片再操作。",
     }),
     response: z.object({ nodes: z.array(nodeOut) }),
     async handler(ctx, args) {
@@ -145,6 +147,7 @@ export const nodeCloneActions = {
       if (!edge || edge.boardId !== args.boardId) {
         throw new Error("这条连线不存在了，可能已被删除。");
       }
+      await assertBoardCapacity(ctx, args.boardId, 1, 1);
       const siblings = await db
         .select({ z: schema.nodes.z })
         .from(schema.nodes)

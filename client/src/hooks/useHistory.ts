@@ -26,7 +26,7 @@ export function pushHistoryStep<T>(
 
 export function useHistory(props: {
   activeBoardId: number | null;
-  boardQuery: UseQueryResult<{ nodes: CanvasNode[]; edges: CanvasEdge[]; }, Error>;
+  boardQuery: UseQueryResult<{ nodes: CanvasNode[]; edges: CanvasEdge[]; rev: number; }, Error>;
   edges: CanvasEdge[];
   historyBusy: boolean;
   invalidateBoard: () => void;
@@ -121,6 +121,9 @@ export function useHistory(props: {
       try {
         await api.replaceBoardState({
           boardId,
+          // Whole-board optimistic lock (item 40): refuse if
+          // another device edited since this state was observed.
+          expectedRev: boardQuery.data?.rev ?? 0,
           nodes: target.nodes.map(nodeToFull),
           edges: target.edges.map((e) => ({
             id: e.id,
@@ -136,8 +139,9 @@ export function useHistory(props: {
         }
         invalidateBoard();
         showNotice(direction === "undo" ? "已撤销" : "已重做");
-      } catch {
+      } catch (err) {
         applyingRef.current = null;
+        const message = err instanceof Error ? err.message : "";
         // Put the stacks back the way they were.
         if (direction === "undo") {
           futureRef.current = futureRef.current.slice(0, -1);
@@ -147,12 +151,17 @@ export function useHistory(props: {
           futureRef.current = [...futureRef.current, target];
         }
         bumpHistory();
-        showNotice("撤销失败，请再试一次", { kind: "error" });
+        if (/其他设备/.test(message)) {
+          invalidateBoard();
+          showNotice(message, { kind: "error" });
+        } else {
+          showNotice("撤销失败，请再试一次", { kind: "error" });
+        }
       } finally {
         setHistoryBusy(false);
       }
     },
-    [activeBoardId, historyBusy, invalidateBoard, selectedIds, selectedEdgeId, setSelection, showNotice, bumpHistory],
+    [activeBoardId, boardQuery.data?.rev, historyBusy, invalidateBoard, selectedIds, selectedEdgeId, setSelection, showNotice, bumpHistory],
   );
 
   const undo = useCallback(() => {

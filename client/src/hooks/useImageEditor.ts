@@ -14,6 +14,14 @@ export type { BrushStroke } from "../lib/brush-paint";
 
 export function useImageEditor(props: ImageEditorProps) {
   const { node } = props;
+  // Link a freshly created card back to its source. Failure is
+  // partial success (card exists, provenance link missing), so
+  // callers fold it into their closing notice instead of the
+  // link silently not existing.
+  const linkNewCard = async (fromId: number, toId: number, label: string): Promise<boolean> =>
+    api
+      .createEdge({ boardId: node.boardId, fromId, toId, label })
+      .then(() => true, () => false);
   const [tab, setTab] = useState<"crop" | "upscale" | "annotate" | "text" | "paint" | "inpaint">(
     props.initialTab ?? "crop",
   );
@@ -394,12 +402,10 @@ export function useImageEditor(props: ImageEditorProps) {
           dataBase64: await blobToBase64(blob),
           mimeType: blob.type || "image/png",
         });
-        await api
-          .createEdge({ boardId: node.boardId, fromId: node.id, toId: created.id, label: "编辑自" })
-          .catch(() => undefined);
+        const linked = await linkNewCard(node.id, created.id, "编辑自");
         props.invalidate();
         props.onSelectNode(created.id);
-        props.showNotice(`已存为新卡「${created.title}」，图层可继续改`);
+        props.showNotice(`已存为新卡「${created.title}」，图层可继续改${linked ? "" : "，但连线没连上，可手动连"}`);
       }
       props.onClose();
     } catch (e) {
@@ -471,10 +477,10 @@ export function useImageEditor(props: ImageEditorProps) {
               data: { caption: `由「${node.title || "图片"}」局部重绘得到：${inpaintText.trim()}`, prompt: node.data.prompt ?? "" },
             });
             await api.uploadImage({ nodeId: created.id, ...upload });
-            await api.createEdge({ boardId: node.boardId, fromId: node.id, toId: created.id, label: "编辑自" }).catch(() => undefined);
+            const linked = await linkNewCard(node.id, created.id, "编辑自");
             props.invalidate();
             props.onSelectNode(created.id);
-            props.showNotice(`局部重绘好了，已存为新卡「${created.title}」`);
+            props.showNotice(`局部重绘好了，已存为新卡「${created.title}」${linked ? "" : "，但连线没连上，可手动连"}`);
           }
           props.onClose();
         } finally {
@@ -515,17 +521,10 @@ export function useImageEditor(props: ImageEditorProps) {
           },
         });
         await api.uploadImage({ nodeId: created.id, ...upload });
-        await api
-          .createEdge({
-            boardId: node.boardId,
-            fromId: node.id,
-            toId: created.id,
-            label: "编辑自",
-          })
-          .catch(() => undefined);
+        const linked = await linkNewCard(node.id, created.id, "编辑自");
         props.invalidate();
         props.onSelectNode(created.id);
-        props.showNotice(`已存为新卡「${created.title}」`);
+        props.showNotice(`已存为新卡「${created.title}」${linked ? "" : "，但连线没连上，可手动连"}`);
       }
       props.onClose();
     } catch (e) {
@@ -545,6 +544,7 @@ export function useImageEditor(props: ImageEditorProps) {
         id: node.id,
         data: { ...node.data, annotations: JSON.stringify(annotations) },
       });
+      let commentLinked = true;
       if (makeComment && annotations.length > 0) {
         const text = annotations
           .map(
@@ -563,19 +563,12 @@ export function useImageEditor(props: ImageEditorProps) {
           color: "rose",
           data: { status: "open", text },
         });
-        await api
-          .createEdge({
-            boardId: node.boardId,
-            fromId: created.id,
-            toId: node.id,
-            label: "批注",
-          })
-          .catch(() => undefined);
+        commentLinked = await linkNewCard(created.id, node.id, "批注");
       }
       props.invalidate();
       props.showNotice(
         annotations.length > 0
-          ? `已保存 ${annotations.length} 处标注${makeComment ? "，批注卡已连上" : ""}`
+          ? `已保存 ${annotations.length} 处标注${makeComment ? (commentLinked ? "，批注卡已连上" : "，批注卡已建，但连线没连上，可手动连") : ""}`
           : "标注已清除",
       );
       props.onClose();

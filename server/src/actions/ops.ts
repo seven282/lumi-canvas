@@ -19,7 +19,11 @@ export const opsActions = {
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const rows = await db
-        .select()
+        .select({
+          id: schema.trashItems.id, kind: schema.trashItems.kind,
+          title: schema.trashItems.title, boardName: schema.trashItems.boardName,
+          nodeCount: schema.trashItems.nodeCount, createdAt: schema.trashItems.createdAt,
+        })
         .from(schema.trashItems)
         .orderBy(desc(schema.trashItems.createdAt), desc(schema.trashItems.id))
         .limit(args.limit ?? 100)
@@ -48,6 +52,8 @@ export const opsActions = {
       boardId: z.number(),
       nodeCount: z.number(),
       kind: z.enum(["nodes", "board"]),
+      droppedNodes: z.number(),
+      droppedEdges: z.number(),
     }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
@@ -59,7 +65,7 @@ export const opsActions = {
       if (!item) throw new Error("回收站里没有这一项了。");
       // Tolerant repair (fix 3): clamp out-of-bounds stored
       // values instead of declaring the whole entry corrupt.
-      let payload: BoardPayload & { name?: string };
+      let payload: BoardPayload & { name?: string; droppedNodes: number; droppedEdges: number };
       try {
         const repaired = parseBoardPayloadTolerant(
           JSON.parse(item.payload), MAX_BOARD_NODES, MAX_BOARD_EDGES);
@@ -201,6 +207,8 @@ export const opsActions = {
         boardId: targetBoardId,
         nodeCount: idMap.size,
         kind: item.kind,
+        droppedNodes: payload.droppedNodes,
+        droppedEdges: payload.droppedEdges,
       };
     },
   }),
@@ -445,8 +453,8 @@ export const opsActions = {
     }),
     async handler(ctx): Promise<{ ok: true; boards: number; nodes: number; foreignKeys: boolean; serverTime: string }> {
       const db = ctx.db<typeof schema>();
-      const boardRows = await db.select({ id: schema.boards.id }).from(schema.boards);
-      const nodeRows = await db.select({ id: schema.nodes.id }).from(schema.nodes);
+      const [boardCount] = await db.select({ n: count() }).from(schema.boards);
+      const [nodeCount] = await db.select({ n: count() }).from(schema.nodes);
       let foreignKeys = false;
       try {
         const row: unknown = await db.get(sql`PRAGMA foreign_keys`);
@@ -462,8 +470,8 @@ export const opsActions = {
       }
       return {
         ok: true,
-        boards: boardRows.length,
-        nodes: nodeRows.length,
+        boards: boardCount?.n ?? 0,
+        nodes: nodeCount?.n ?? 0,
         foreignKeys,
         serverTime: new Date().toISOString(),
       };
