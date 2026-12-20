@@ -192,6 +192,28 @@ export class NumberSchema extends Schema<number> {
   }
 }
 
+export class ObjectSchema extends Schema<Record<string, unknown>> {
+  constructor(private readonly shape: Record<string, Schema<unknown>>) {
+    super((input) => {
+      if (!isPlainObject(input)) return fail("Expected object");
+      const out: Record<string, unknown> = {};
+      for (const [key, schema] of Object.entries(shape)) {
+        const r = schema.safeParse(input[key]);
+        if (!r.success) return r;
+        out[key] = r.data;
+      }
+      return ok(out);
+    });
+  }
+
+  // v1.6.10: server actions use fullNodeSchema.extend(...) at
+  // module load (cloneNodes); without it the integration test
+  // crashed on import in CI before running an assertion.
+  extend(extra: Record<string, Schema<unknown>>): ObjectSchema {
+    return new ObjectSchema({ ...this.shape, ...extra });
+  }
+}
+
 export const z = {
   boolean: (): Schema<boolean> =>
     new Schema((input) =>
@@ -210,19 +232,8 @@ export const z = {
         ? ok(input)
         : fail(`Invalid enum value: ${String(input)}`),
     ),
-  object: (
-    shape: Record<string, Schema<unknown>>,
-  ): Schema<Record<string, unknown>> =>
-    new Schema((input) => {
-      if (!isPlainObject(input)) return fail("Expected object");
-      const out: Record<string, unknown> = {};
-      for (const [key, schema] of Object.entries(shape)) {
-        const r = schema.safeParse(input[key]);
-        if (!r.success) return r;
-        out[key] = r.data;
-      }
-      return ok(out);
-    }),
+  object: (shape: Record<string, Schema<unknown>>): ObjectSchema =>
+    new ObjectSchema(shape),
   record: (
     keySchema: Schema<string>,
     valueSchema: Schema<string>,

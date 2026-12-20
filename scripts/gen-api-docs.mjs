@@ -2,19 +2,34 @@
 // defineAction descriptions in server/src/actions/*.ts — never
 // hand-edit it. `bun scripts/gen-api-docs.mjs` rewrites it;
 // `--check` fails when it is stale (CI / pre-commit gate).
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const DOMAINS = [
   ["boards", "项目与版本"],
   ["nodes", "卡片与连线"],
+  ["nodes-clone", "卡片复制与连线插入"],
   ["media", "图片与媒体"],
   ["generation", "AI 生成"],
   ["library", "素材库与模板"],
   ["ai", "AI 助手"],
+  ["ai-ui", "UI 设计 AI"],
+  ["bookmarks", "书签视角"],
+  ["subject-assets", "主体资产包"],
   ["ops", "回收站、运行状态与健康检查"],
 ];
+
+// v1.6.16: ai-ui/bookmarks/subject-assets were missing here, so
+// 11 of 69 actions had no docs and the freshness gate still
+// passed. Fail loudly when a new action file is not listed.
+const listed = new Set(DOMAINS.map(([d]) => `${d}.ts`));
+for (const file of readdirSync(join(root, "server/src/actions"))) {
+  if (file.endsWith(".ts") && !listed.has(file)) {
+    console.error(`server/src/actions/${file} 未登记在 gen-api-docs DOMAINS，API 文档会漏掉它`);
+    process.exit(1);
+  }
+}
 
 let total = 0;
 const sections = [];

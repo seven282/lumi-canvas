@@ -321,6 +321,29 @@ export function rateLimitDecision(
   return { allowed: true, retryAfterSec: 0, window: null };
 }
 
+/** Which ops_log rows pruning may delete (v1.6.10): rate rows
+ *  inside the 1h window are never pruned — client-reported
+ *  error rows must not flush live rate-limit hits and reset
+ *  every bucket. Stale rate rows and non-rate rows past the
+ *  newest 800 go. Rows arrive newest-first. */
+export function opsPruneStaleIds(
+  rows: { id: number; kind: string; createdAtMs: number }[],
+  nowMs: number,
+): number[] {
+  if (rows.length <= 1200) return [];
+  const hourAgo = nowMs - 3_600_000;
+  let nonRateKept = 0;
+  const stale: number[] = [];
+  for (const r of rows) {
+    if (r.kind === "rate") {
+      if (r.createdAtMs <= hourAgo) stale.push(r.id);
+    } else if (++nonRateKept > 800) {
+      stale.push(r.id);
+    }
+  }
+  return stale;
+}
+
 /** Optimistic lock: the client sends the updatedAt it based its edit
  *  on. A mismatch beyond clock/serialisation slack means another
  *  device saved in between — refuse instead of silently overwriting.
@@ -332,7 +355,10 @@ export function optimisticLockConflict(
   if (!expectedUpdatedAt) return false;
   const expectedMs = Date.parse(expectedUpdatedAt);
   if (!Number.isFinite(expectedMs)) return false;
-  return Math.abs(currentUpdatedAtMs - expectedMs) > 1;
+  // Exact: expectedUpdatedAt always originates from a server
+  // response, and v1.6.12 makes updatedAt strictly increase per
+  // card, so even same-millisecond saves are distinguishable.
+  return currentUpdatedAtMs !== expectedMs;
 }
 
 export const expectedUpdatedAtSchema = z.string().max(40).optional();

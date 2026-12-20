@@ -1,4 +1,5 @@
-import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
 
 export const boards = sqliteTable("boards", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -67,6 +68,13 @@ export const edges = sqliteTable("edges", {
     .$defaultFn(() => new Date()),
 }, (table) => [
   index("idx_edges_board").on(table.boardId, table.id),
+  // One undirected edge per card pair per board (v1.6.11);
+  // migration 0009 dedupes existing rows before creating it.
+  uniqueIndex("idx_edges_unique_pair").on(
+    table.boardId,
+    sql`min(${table.fromId}, ${table.toId})`,
+    sql`max(${table.fromId}, ${table.toId})`,
+  ),
 ]);
 
 /** Whole-board version snapshots (auto / manual / before-restore). */

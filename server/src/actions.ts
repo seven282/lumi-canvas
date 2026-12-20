@@ -5,6 +5,7 @@
 import type { ActionsModule } from "@hatch/space-sdk";
 import { boardActions } from "./actions/boards";
 import { nodeActions } from "./actions/nodes";
+import { nodeCloneActions } from "./actions/nodes-clone";
 import { mediaActions } from "./actions/media";
 import { generationActions } from "./actions/generation";
 import { libraryActions } from "./actions/library";
@@ -16,6 +17,7 @@ import { subjectAssetActions } from "./actions/subject-assets";
 export const Actions = {
   ...boardActions,
   ...nodeActions,
+  ...nodeCloneActions,
   ...mediaActions,
   ...generationActions,
   ...libraryActions,

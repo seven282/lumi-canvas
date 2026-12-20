@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): ops actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { touchBoard, okResponse, fullNodeSchema, fullEdgeSchema, type BoardPayload, logActivity, recordOps, trashOut, activityOut, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId } from "../shared";
@@ -10,16 +10,24 @@ import { idSchema, optionalIdSchema, labelSchema } from "../validation";
 export const opsActions = {
   listTrash: defineAction({
     description: "列出回收站里的已删除卡片与项目，新到旧，可恢复或彻底删除。",
-    request: z.object({}),
-    response: z.object({ items: z.array(trashOut) }),
-    async handler(ctx) {
-      const rows = await ctx
-        .db<typeof schema>()
+    request: z.object({
+      limit: z.number().int().min(1).max(500).default(100),
+      offset: z.number().int().min(0).max(100000).default(0),
+    }),
+    response: z.object({ items: z.array(trashOut), total: z.number() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db
         .select()
         .from(schema.trashItems)
         .orderBy(desc(schema.trashItems.createdAt), desc(schema.trashItems.id))
-        .limit(100);
+        .limit(args.limit ?? 100)
+        .offset(args.offset ?? 0);
+      const [totalRow] = await db
+        .select({ n: count() })
+        .from(schema.trashItems);
       return {
+        total: totalRow?.n ?? rows.length,
         items: rows.map((r) => ({
           id: r.id,
           kind: r.kind,
@@ -233,8 +241,10 @@ export const opsActions = {
     description: "列出操作记录（谁改了什么），可只看当前项目或全部，新到旧。",
     request: z.object({
       boardId: optionalIdSchema,
+      limit: z.number().int().min(1).max(500).default(120),
+      offset: z.number().int().min(0).max(100000).default(0),
     }),
-    response: z.object({ entries: z.array(activityOut) }),
+    response: z.object({ entries: z.array(activityOut), total: z.number() }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
       const rows =
@@ -247,7 +257,8 @@ export const opsActions = {
                 desc(schema.activityLog.createdAt),
                 desc(schema.activityLog.id),
               )
-              .limit(120)
+              .limit(args.limit ?? 120)
+              .offset(args.offset ?? 0)
           : await db
               .select()
               .from(schema.activityLog)
@@ -255,8 +266,18 @@ export const opsActions = {
                 desc(schema.activityLog.createdAt),
                 desc(schema.activityLog.id),
               )
-              .limit(120);
+              .limit(args.limit ?? 120)
+              .offset(args.offset ?? 0);
+      const [totalRow] = await db
+        .select({ n: count() })
+        .from(schema.activityLog)
+        .where(
+          args.boardId != null
+            ? eq(schema.activityLog.boardId, args.boardId)
+            : undefined,
+        );
       return {
+        total: totalRow?.n ?? rows.length,
         entries: rows.map((r) => ({
           id: r.id,
           boardId: r.boardId,
@@ -295,12 +316,13 @@ export const opsActions = {
       const db = ctx.db<typeof schema>();
       const [board] = await db.select().from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
       if (!board) throw new Error("这个项目不存在了。");
-      const rows = await db.select({ id: schema.nodes.id, updatedAt: schema.nodes.updatedAt }).from(schema.nodes).where(eq(schema.nodes.boardId, args.boardId));
-      const newest = rows.reduce((m, r) => Math.max(m, r.updatedAt.getTime()), board.updatedAt.getTime());
+      const [countRow] = await db.select({ n: count() }).from(schema.nodes).where(eq(schema.nodes.boardId, args.boardId));
+      const [newestRow] = await db.select({ updatedAt: schema.nodes.updatedAt }).from(schema.nodes).where(eq(schema.nodes.boardId, args.boardId)).orderBy(desc(schema.nodes.updatedAt)).limit(1);
+      const newest = Math.max(board.updatedAt.getTime(), newestRow?.updatedAt.getTime() ?? 0);
       return {
         boardId: board.id,
         updatedAt: new Date(newest).toISOString(),
-        nodeCount: rows.length,
+        nodeCount: countRow?.n ?? 0,
         serverTime: new Date().toISOString(),
       };
     },
@@ -316,7 +338,24 @@ export const opsActions = {
     }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
-      await recordOps(ctx, args.kind, "", args.action, args.boardId, args.message, args.durationMs);
+      // v1.6.10: client-reported rows are capped per minute so a
+      // looping error reporter cannot flood ops_log (and, before
+      // the prune fix, flush rate-limit hits). Excess reports are
+      // dropped silently — the client already has the error.
+      const db = ctx.db<typeof schema>();
+      const recent = await db
+        .select({ id: schema.opsLog.id })
+        .from(schema.opsLog)
+        .where(
+          and(
+            inArray(schema.opsLog.kind, ["error", "slow"]),
+            gt(schema.opsLog.createdAt, new Date(Date.now() - 60_000)),
+          ),
+        )
+        .limit(31);
+      if (recent.length < 30) {
+        await recordOps(ctx, args.kind, "", args.action, args.boardId, args.message, args.durationMs);
+      }
       return { ok: true };
     },
   }),

@@ -5,7 +5,7 @@
 import type { Ctx } from "@hatch/space-sdk";
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import * as schema from "./schema";
-import { RATE_LIMITS, rateLimitDecision, redactLogText } from "./core";
+import { RATE_LIMITS, opsPruneStaleIds, rateLimitDecision, redactLogText } from "./core";
 
 export const KIND_LABELS: Record<string, string> = {
   text: "文字",
@@ -93,14 +93,19 @@ export async function recordOps(
       durationMs: Math.max(0, Math.round(durationMs)),
     });
     const rows = await db
-      .select({ id: schema.opsLog.id })
+      .select({
+        id: schema.opsLog.id,
+        kind: schema.opsLog.kind,
+        createdAt: schema.opsLog.createdAt,
+      })
       .from(schema.opsLog)
       .orderBy(desc(schema.opsLog.id));
-    if (rows.length > 1200) {
-      const stale = rows.slice(1000).map((r) => r.id);
-      if (stale.length > 0) {
-        await db.delete(schema.opsLog).where(inArray(schema.opsLog.id, stale));
-      }
+    const stale = opsPruneStaleIds(
+      rows.map((r) => ({ id: r.id, kind: r.kind, createdAtMs: r.createdAt.getTime() })),
+      Date.now(),
+    );
+    if (stale.length > 0) {
+      await db.delete(schema.opsLog).where(inArray(schema.opsLog.id, stale));
     }
   } catch {
     /* observability must never break editing */

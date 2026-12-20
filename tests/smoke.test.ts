@@ -36,7 +36,7 @@ describe("boot smoke", () => {
 });
 
 describe("action registry smoke", () => {
-  const domains = ["boards", "nodes", "media", "generation", "library", "ai", "ai-ui", "ops", "bookmarks"];
+  const domains = ["boards", "nodes", "nodes-clone", "media", "generation", "library", "ai", "ai-ui", "ops", "bookmarks", "subject-assets"];
 
   test("every action has description + request schema (input boundary)", () => {
     let total = 0;
@@ -51,7 +51,7 @@ describe("action registry smoke", () => {
       expect(responses).toBe(actions);
       total += actions;
     }
-    expect(total).toBe(66); // +aiRenameCards v1.4.6
+    expect(total).toBe(69); // all domains incl. subject-assets
   });
 
   test("entry merges all domains; API docs list every action", () => {

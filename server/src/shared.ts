@@ -9,6 +9,7 @@ import { blobKeySchema, coordSchema, dataInSchema, parseData, zOrderSchema } fro
 import { idSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "./validation";
 
 import { KIND_LABELS, boardNameOf } from "./shared-ops";
+import { MAX_BOARD_NODES, deleteBlobIfUnreferenced } from "./shared-blobs";
 
 export {
   composeGeneration,
@@ -118,7 +119,6 @@ export async function getNodeRow(ctx: Ctx, id: number): Promise<NodeRow> {
 export const okResponse = z.object({ ok: z.literal(true) });
 
 export { MAX_BOARD_NODES, MAX_BOARD_EDGES, isBlobReferenced, deleteBlobIfUnreferenced, nextBoardId, nextNodeId, nextEdgeId } from "./shared-blobs";
-import { MAX_BOARD_NODES, deleteBlobIfUnreferenced } from "./shared-blobs";
 
 export const edgeOut = z.object({
   id: z.number(),
@@ -393,16 +393,20 @@ export function rowToFull(r: NodeRow): FullNode {
  * edges touching them, so a restore brings back pictures and links.
  * Blobs are kept; only a purge deletes unreferenced ones.
  */
-export async function moveNodesToTrash(
+export async function prepareTrashNodes(
   ctx: Ctx,
   ids: number[],
-): Promise<{ title: string; boardId: number | null }> {
+): Promise<{
+  title: string;
+  boardId: number | null;
+  statement: BatchItem<"sqlite"> | null;
+}> {
   const db = ctx.db<typeof schema>();
   const rows = await db
     .select()
     .from(schema.nodes)
     .where(inArray(schema.nodes.id, ids));
-  if (rows.length === 0) return { title: "", boardId: null };
+  if (rows.length === 0) return { title: "", boardId: null, statement: null };
   const idSet = new Set(rows.map((r) => r.id));
   const boardId = rows[0]?.boardId ?? null;
   const edgeRows =
@@ -426,7 +430,11 @@ export async function moveNodesToTrash(
     : "卡片";
   const title =
     rows.length === 1 ? firstTitle : `${rows.length} 张卡片（「${firstTitle}」等）`;
-  await db.insert(schema.trashItems).values({
+  // v1.6.13: hand the trash insert back as a statement so the
+  // caller lands trash + card/edge deletion in ONE batch — a
+  // failure between the two used to leave a trash copy of cards
+  // that were still on the board (restore then duplicated them).
+  const statement = db.insert(schema.trashItems).values({
     boardId,
     boardName: await boardNameOf(ctx, boardId),
     kind: "nodes",
@@ -434,7 +442,7 @@ export async function moveNodesToTrash(
     payload: JSON.stringify({ nodes: rows.map(rowToFull), edges }),
     nodeCount: rows.length,
   });
-  return { title, boardId };
+  return { title, boardId, statement };
 }
 
 export const trashOut = z.object({

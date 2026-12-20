@@ -1,15 +1,15 @@
 // Blob reference safety + explicit-id reservation (v1.5.3/1.5.5),
 // split from shared.ts for the file-size gate.
 import type { Ctx } from "@hatch/space-sdk";
-import { desc, eq, like, or } from "drizzle-orm";
+import { desc, eq, like, or, sql } from "drizzle-orm";
 import * as schema from "./schema";
 
 /** Whole-board payload caps (undo / snapshot / trash / import /
  *  clone). Raised from 500/1000 in v1.5.3: a board that grew past
  *  500 cards could no longer undo, restore a snapshot or leave the
  *  recycle bin — the payload parse failed and read as "损坏". */
-export const MAX_BOARD_NODES = 2000;
-export const MAX_BOARD_EDGES = 4000;
+export const MAX_BOARD_NODES = 5000;
+export const MAX_BOARD_EDGES = 10000;
 
 /**
  * Is this blob still referenced anywhere — a live card, a saved
@@ -101,6 +101,34 @@ export async function deleteBlobIfUnreferenced(
  *  batch instead of sequential inserts that leave a half-written
  *  board behind on failure (v1.5.5). Single-user app: a concurrent
  *  insert racing the reservation fails the whole batch cleanly. */
+// v1.6.11: explicit ids must never reuse a deleted row's id.
+// max(id)+1 reused the id of a just-deleted top card, so stale
+// references (generation history, snapshot payloads, another
+// project's undo stack) silently pointed at the new card.
+// AUTOINCREMENT's sqlite_sequence remembers every id ever
+// issued, explicit inserts included — reserve past it.
+async function nextId(
+  ctx: Ctx,
+  table: "boards" | "nodes" | "edges",
+  maxId: number,
+): Promise<number> {
+  try {
+    const row: unknown = await ctx
+      .db<typeof schema>()
+      .get(sql`SELECT seq FROM sqlite_sequence WHERE name = ${table}`);
+    // drizzle bun-sqlite returns values-mode rows ([seq]); the
+    // Space runtime may return objects. Accept both shapes.
+    const seq =
+      typeof row === "object" && row !== null
+        ? Array.isArray(row)
+          ? Number(row[0])
+          : Number((row as { seq?: unknown }).seq)
+        : NaN;
+    return Math.max(maxId, Number.isFinite(seq) ? seq : 0) + 1;
+  } catch {
+    return maxId + 1;
+  }
+}
 export async function nextBoardId(ctx: Ctx): Promise<number> {
   const [row] = await ctx
     .db<typeof schema>()
@@ -108,7 +136,7 @@ export async function nextBoardId(ctx: Ctx): Promise<number> {
     .from(schema.boards)
     .orderBy(desc(schema.boards.id))
     .limit(1);
-  return (row?.id ?? 0) + 1;
+  return nextId(ctx, "boards", row?.id ?? 0);
 }
 export async function nextNodeId(ctx: Ctx): Promise<number> {
   const [row] = await ctx
@@ -117,7 +145,7 @@ export async function nextNodeId(ctx: Ctx): Promise<number> {
     .from(schema.nodes)
     .orderBy(desc(schema.nodes.id))
     .limit(1);
-  return (row?.id ?? 0) + 1;
+  return nextId(ctx, "nodes", row?.id ?? 0);
 }
 export async function nextEdgeId(ctx: Ctx): Promise<number> {
   const [row] = await ctx
@@ -126,6 +154,6 @@ export async function nextEdgeId(ctx: Ctx): Promise<number> {
     .from(schema.edges)
     .orderBy(desc(schema.edges.id))
     .limit(1);
-  return (row?.id ?? 0) + 1;
+  return nextId(ctx, "edges", row?.id ?? 0);
 }
 

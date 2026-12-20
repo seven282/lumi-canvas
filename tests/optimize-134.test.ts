@@ -204,10 +204,10 @@ describe("交互状态与 HIG 走查", () => {
     expect(styles).toContain("button:active:not(:disabled)");
     expect(styles).toContain("prefers-reduced-motion");
   });
-  test("粗指针触控区：主控件 44px、芯片 36px", () => {
+  test("粗指针触控区：主控件与芯片 44px", () => {
     expect(styles).toContain("pointer: coarse");
     expect(styles).toContain("min-height: 44px");
-    expect(styles).toContain(".ui-chip { min-height: 36px; }");
+    expect(styles).toContain(".ui-chip { min-height: 44px; }");
   });
   test("浅色主题小字对比度 ≥4.5、选中蓝 ≥3（令牌实测）", () => {
     const tokens = read("client/src/styles/tokens.css");

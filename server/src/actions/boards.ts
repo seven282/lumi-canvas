@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): boards actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, count, desc, eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { coordSchema, dataInSchema, zOrderSchema } from "../core";
@@ -23,12 +23,18 @@ export const boardActions = {
           .returning();
         if (created) rows = [created];
       }
-      const allNodes = await db.select({ boardId: schema.nodes.boardId }).from(schema.nodes);
+      // v1.6.16: count in SQL instead of loading every card's
+      // boardId and filtering per board (O(boards x cards)).
+      const counts = await db
+        .select({ boardId: schema.nodes.boardId, n: count() })
+        .from(schema.nodes)
+        .groupBy(schema.nodes.boardId);
+      const countOf = new Map(counts.map((c) => [c.boardId, c.n]));
       return {
         boards: rows.map((b) => ({
           id: b.id,
           name: b.name,
-          nodeCount: allNodes.filter((n) => n.boardId === b.id).length,
+          nodeCount: countOf.get(b.id) ?? 0,
           updatedAt: b.updatedAt.toISOString(),
         })),
       };
@@ -55,11 +61,15 @@ export const boardActions = {
     request: z.object({ id: idSchema, name: boardNameSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
-      await ctx
+      const renamed = await ctx
         .db<typeof schema>()
         .update(schema.boards)
         .set({ name: args.name, updatedAt: new Date() })
-        .where(eq(schema.boards.id, args.id));
+        .where(eq(schema.boards.id, args.id))
+        .returning({ id: schema.boards.id });
+      if (renamed.length === 0) {
+        throw new Error("这个项目不存在了，可能已在其他设备删除。");
+      }
       await logActivity(ctx, args.id, "项目改名", `改名为「${args.name}」`);
       ctx.invalidateQueries();
       return { ok: true };
@@ -78,17 +88,18 @@ export const boardActions = {
         .limit(1);
       if (!board) return { ok: true };
       const payload = await captureBoardPayload(ctx, args.id);
-      await db.insert(schema.trashItems).values({
-        boardId: board.id,
-        boardName: board.name,
-        kind: "board",
-        title: board.name,
-        payload: JSON.stringify({ name: board.name, ...payload }),
-        nodeCount: payload.nodes.length,
-      });
       // Blobs, snapshots, generations and bookmarks stay: restoring
       // from the trash reattaches them. Purge cleans them up.
+      // v1.6.13: trash insert + board deletion in one batch.
       await db.batch([
+        db.insert(schema.trashItems).values({
+          boardId: board.id,
+          boardName: board.name,
+          kind: "board",
+          title: board.name,
+          payload: JSON.stringify({ name: board.name, ...payload }),
+          nodeCount: payload.nodes.length,
+        }),
         db.delete(schema.edges).where(eq(schema.edges.boardId, args.id)),
         db.delete(schema.nodes).where(eq(schema.nodes.boardId, args.id)),
         db.delete(schema.boards).where(eq(schema.boards.id, args.id)),
@@ -154,17 +165,29 @@ export const boardActions = {
   }),
   listSnapshots: defineAction({
     description: "列出一个项目的版本快照（自动/手动），新到旧。",
-    request: z.object({ boardId: idSchema }),
-    response: z.object({ snapshots: z.array(snapshotOut) }),
+    request: z.object({
+      boardId: idSchema,
+      limit: z.number().int().min(1).max(500).default(80),
+      offset: z.number().int().min(0).max(100000).default(0),
+    }),
+    response: z.object({
+      snapshots: z.array(snapshotOut),
+      total: z.number(),
+    }),
     async handler(ctx, args) {
-      const rows = await ctx
-        .db<typeof schema>()
+      const db = ctx.db<typeof schema>();
+      const rows = await db
         .select()
         .from(schema.snapshots)
         .where(eq(schema.snapshots.boardId, args.boardId))
         .orderBy(desc(schema.snapshots.createdAt), desc(schema.snapshots.id))
-        .limit(80);
-      return { snapshots: rows.map(snapshotToOut) };
+        .limit(args.limit ?? 80)
+        .offset(args.offset ?? 0);
+      const [totalRow] = await db
+        .select({ n: count() })
+        .from(schema.snapshots)
+        .where(eq(schema.snapshots.boardId, args.boardId));
+      return { snapshots: rows.map(snapshotToOut), total: totalRow?.n ?? rows.length };
     },
   }),
   getSnapshotPreview: defineAction({
