@@ -14,7 +14,7 @@ import { useCallback, type RefObject } from "react";
 export function useBatchGeneration(props: {
   batchCancelRef: RefObject<boolean>;
   batchGen: BatchGenState | null;
-  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number>>;
+  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number> | null>;
   logClient: (action: string, detail: string) => void;
   showNotice: (text: string) => void;
 }) {
@@ -43,6 +43,7 @@ export function useBatchGeneration(props: {
         presetKey,
       );
       const results = await runGenerationQueue(`批量扩图 · ${preset.label}`, jobs);
+      if (!results) return;
       logClient("批量扩图", `${preset.label} ${queue.length} 张卡，成功 ${results.size}`);
       showNotice(
         batchCancelRef.current
@@ -74,6 +75,7 @@ export function useBatchGeneration(props: {
         instructionB,
       ).map((job) => ({ ...job, orientation }));
       const results = await runGenerationQueue("提示词 A/B 测试", jobs);
+      if (!results) return;
       logClient("提示词 A/B", `${node.title}，成功 ${results.size}/2`);
       showNotice(
         results.size === 2
@@ -106,6 +108,7 @@ export function useBatchGeneration(props: {
         presetKey,
       );
       const results = await runGenerationQueue(`批量风格统一 · ${preset.label}`, jobs);
+      if (!results) return;
       logClient("批量风格统一", `${preset.label} ${queue.length} 张卡，成功 ${results.size}`);
       showNotice(
         batchCancelRef.current

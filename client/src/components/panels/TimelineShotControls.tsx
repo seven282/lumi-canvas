@@ -39,7 +39,7 @@ export function TimelineShotControls(props: {
   const styleKey = subtitleStyleOf(props.shots[0]?.data.subtitleStyle).key;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2.5">
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`镜头「${selectedShot.title || "未命名镜头"}」关键帧`}>
+      <div className="wrap-row" role="group" aria-label={`镜头「${selectedShot.title || "未命名镜头"}」关键帧`}>
         <span className="text-[11px] font-medium text-[var(--dim)]">
           关键帧 · {selectedShot.title || "未命名镜头"}{frames.length > 0 ? `（${frames.length} 个）` : ""}
         </span>
@@ -55,7 +55,7 @@ export function TimelineShotControls(props: {
           />
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="多关键帧预设">
+      <div className="wrap-row" role="group" aria-label="多关键帧预设">
         {KEYFRAME_PRESETS.map((preset) => (
           <Chip
             key={preset.key}
@@ -69,7 +69,7 @@ export function TimelineShotControls(props: {
         ))}
       </div>
       {frames.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="关键帧描述（生成提示词与剪辑清单带上）">
+        <div className="wrap-row" role="group" aria-label="关键帧描述（生成提示词与剪辑清单带上）">
           {frames.map((stop) => {
             const note = parseKeyframeNotes(selectedShot.data.keyframeNotes)[stop] ?? "";
             return (
@@ -94,7 +94,7 @@ export function TimelineShotControls(props: {
           })}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="关键帧缓动">
+      <div className="wrap-row" role="group" aria-label="关键帧缓动">
         <span className="text-[11px] font-medium text-[var(--dim)]">缓动</span>
         {KEYFRAME_EASINGS.map((easing) => (
           <Chip
@@ -108,7 +108,7 @@ export function TimelineShotControls(props: {
           />
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="转场预设">
+      <div className="wrap-row" role="group" aria-label="转场预设">
         <span className="text-[11px] font-medium text-[var(--dim)]">转场</span>
         {TRANSITION_PRESETS.map((preset) => (
           <Chip
@@ -122,7 +122,7 @@ export function TimelineShotControls(props: {
           />
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="字幕样式">
+      <div className="wrap-row" role="group" aria-label="字幕样式">
         <span className="text-[11px] font-medium text-[var(--dim)]">字幕样式</span>
         {SUBTITLE_STYLES.map((style) => (
           <Chip
@@ -134,7 +134,7 @@ export function TimelineShotControls(props: {
           />
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="字幕字号（全部镜头）">
+      <div className="wrap-row" role="group" aria-label="字幕字号（全部镜头）">
         <span className="text-[11px] font-medium text-[var(--dim)]">字幕字号</span>
         {SUBTITLE_SIZES.map((size) => (
           <Chip
@@ -151,7 +151,7 @@ export function TimelineShotControls(props: {
         const withDialogue = props.shots.some((shot) => (shot.data.dialogue ?? "").trim());
         if (!withDialogue) return null;
         return (
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="字幕智能对齐">
+          <div className="wrap-row" role="group" aria-label="字幕智能对齐">
             <span className="text-[11px] font-medium text-[var(--dim)]">字幕对齐</span>
             {misaligned.length > 0 ? (
               <Chip

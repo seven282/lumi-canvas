@@ -50,7 +50,7 @@ export function LockSection(input: {
             </div>
             {node.kind === "subject" && (
               <div className="mt-3 border-t border-[var(--border)] pt-3">
-                <p className="text-xs font-medium text-[var(--dim)]">
+                <p className="field-label">
                   辅助参考图 · 已挂 {parseRefIds(data.refIds).length}/{SUBJECT_AUX_MAX} 张（主图在本卡上，点选挂上/摘下）
                 </p>
                 {imageOptions.length === 0 ? (
@@ -92,7 +92,7 @@ export function LockSection(input: {
             )}
             {node.kind === "character" && (
             <div className="mt-3 border-t border-[var(--border)] pt-3">
-              <p className="text-xs font-medium text-[var(--dim)]">
+              <p className="field-label">
                 多角度资产槽 · {SLOT_DEFS.filter((slot) => nodeTitle(data[slot.key])).length}/4
               </p>
               <div className="mt-2 grid grid-cols-4 gap-2">

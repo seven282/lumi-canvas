@@ -88,7 +88,7 @@ export function ShotFramesSection(input: {
               })}
             </div>
             <div className="mt-3 border-t border-[var(--border)] pt-3">
-              <p className="text-xs font-medium text-[var(--dim)]">
+              <p className="field-label">
                 出场主体 / 人物（点选引用，生成自动带一致性提示词）
               </p>
               {props.allNodes.filter((n) => n.kind === "subject" || n.kind === "character").length === 0 ? (
@@ -204,7 +204,7 @@ export function ShotFramesSection(input: {
               </button>
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">没挂首尾帧时会先带参考图自动生成两帧再打包，ZIP 里有提示词、负面词、首帧、尾帧和出场主体参考图。</p>
               <div className="mt-3 border-t border-[var(--border)] pt-3">
-                <p className="text-xs font-medium text-[var(--dim)]">
+                <p className="field-label">
                   模型适配 · {videoModelOf(data.model).label}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{videoModelOf(data.model).hint}在「更多设定 → 目标模型」切换，复制和逐镜导出自动按该格式打包。</p>

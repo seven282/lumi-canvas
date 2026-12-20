@@ -4,6 +4,7 @@ import { shapeStyleOf, type ShapeStyle, shapeStyleData, SHAPE_TYPES } from "../.
 import { TEXT_COLORS } from "../../../lib/text-style";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
+import { Slider } from "../../ui";
 import { type CanvasNode } from "../../../lib/types";
 
 export function ShapeStyleSection(props: {
@@ -54,7 +55,7 @@ export function ShapeStyleSection(props: {
             const slider = (label: string, value: number, min: number, max: number, unit: string, onChange: (v: number) => void) => (
               <div className="mt-2.5 flex items-center gap-2">
                 <span className="w-10 shrink-0 text-xs font-medium text-[var(--dim)]">{label}</span>
-                <input type="range" aria-label={label} min={min} max={max} step={1} value={value} onChange={(e) => onChange(Number(e.target.value))} className="min-w-0 flex-1" />
+                <Slider label={label} min={min} max={max} value={value} onChange={onChange} />
                 <span className="w-12 shrink-0 text-right text-[13px] tabular-nums">{value}{unit}</span>
               </div>
             );
