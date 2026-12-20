@@ -304,3 +304,64 @@ export function createActionClient(): Record<string, never> {
     },
   ) as Record<string, never>;
 }
+
+/** Privileged contracts (v1.6.46): descriptor shape mirrors the
+ *  real SDK so action code importing "@space/privileged" loads
+ *  in CI, where the build-generated contract file is absent
+ *  (sdk-stub.mjs materialises that module forwarding here).
+ *  Keep resolveHost in step with server/src/privileged.ts. */
+export const PRIVILEGED_CONTRACT_BRAND =
+  "@hatch/space-sdk/privileged-contract/v1";
+export const PRIVILEGED_HANDLERS_FORMAT =
+  "hatch-space-privileged-handlers-v1";
+export interface PrivilegedContractSpec {
+  request: Schema<unknown>;
+  response: Schema<unknown>;
+  capabilities?: readonly string[];
+  timeoutMs?: number;
+}
+export interface PrivilegedContract extends PrivilegedContractSpec {
+  readonly __brand: typeof PRIVILEGED_CONTRACT_BRAND;
+  readonly name: string;
+}
+export function definePrivilegedContracts<
+  S extends Record<string, PrivilegedContractSpec>,
+>(specs: S): { [K in keyof S]: PrivilegedContract } {
+  const out: Record<string, PrivilegedContract> = {};
+  for (const [name, spec] of Object.entries(specs))
+    out[name] = { __brand: PRIVILEGED_CONTRACT_BRAND, name, ...spec };
+  return out as { [K in keyof S]: PrivilegedContract };
+}
+export function definePrivilegedHandlers<
+  C extends Record<string, PrivilegedContract>,
+>(
+  contracts: C,
+  handlers: Partial<Record<keyof C, (args: never) => unknown>>,
+): {
+  format: typeof PRIVILEGED_HANDLERS_FORMAT;
+  entries: { contract: PrivilegedContract | undefined; handler: unknown }[];
+} {
+  return {
+    format: PRIVILEGED_HANDLERS_FORMAT,
+    entries: Object.entries(handlers).map(([name, handler]) => ({
+      contract: contracts[name],
+      handler,
+    })),
+  };
+}
+export function isPrivilegedContract(
+  value: unknown,
+): value is PrivilegedContract {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    (value as { __brand?: unknown }).__brand === PRIVILEGED_CONTRACT_BRAND
+  );
+}
+export const privilegedContracts = definePrivilegedContracts({
+  resolveHost: {
+    request: z.object({ host: z.string() }),
+    response: z.object({ addresses: z.array(z.string()) }),
+    timeoutMs: 10_000,
+  },
+});

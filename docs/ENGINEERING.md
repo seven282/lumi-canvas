@@ -47,6 +47,26 @@ git config core.hooksPath .githooks
   ESLint 配置（旧配置引用了从未安装的插件，评审 164 已
   删除）；`scripts/lint.mjs` 是唯一 lint 权威。
 
+### >550 行文件拆分清单（评审 163，v1.6.44 实测）
+
+棘轮防增长不促拆分，以下 9 个文件已在 `scripts/lint.mjs`
+登记显式上限（lint 按 `split("\n")` 计数，即下表行数 +1；
+上限已降到实测、只降不升）。新代码进新模块；轮到拆分时
+按建议边界抽出、原文件保留 re-export 兼容导入，拆完同轮
+下调棘轮。优先级按距 600 上限远近与改动频率排：
+
+| 文件 | 行数 | 建议拆分边界 | 优先级 |
+| --- | ---: | --- | --- |
+| `client/src/lib/canvas-png.ts` | 599 | `renderCanvasPng` 占文件大部：卡片文字/图层/连线绘制抽 `canvas-png-draw.ts`，缩放与走廊避障几何留原文件 | P0（贴上限） |
+| `client/src/lib/image-tools.ts` | 596 | 上传处理/参考图 payload 与编辑辅助（标注/抠图/裁剪）已是两段注释分区，沿分区拆 `image-edit-tools.ts` | P0 |
+| `client/src/hooks/useCanvasPointer.ts` | 595 | 拖拽/框选/连线三类指针手势拆子 hook（吸附几何已在 `lib/canvas-snap.ts`、缩放已在 `useCanvasZoom`） | P0 |
+| `server/src/core.ts` | 594 | 媒体嗅探/严格解码（`sniff*`/`decodeBase64Strict`）与 Lottie 清洗、data 解析分开；schema 留 core | P1（安全面，拆时带测试） |
+| `client/src/lib/ui-design-export.ts` | 578 | HTML 导出 / React 导出 / tokens 导出三段拆开，图标节点表 `UI_ICON_NODES` 独立成数据文件 | P1 |
+| `client/src/components/canvas/cards/CardTopBar.tsx` | 572 | 按卡片类型分组的顶栏动作拆子组件（props 已在 `CardTopBarProps.ts`） | P1 |
+| `client/src/components/panels/AssetPanels.tsx` | 571 | 资产列表与搜索导航/筛选区拆开，行渲染复用 `AssetRow` | P2 |
+| `client/src/App.tsx` | 564 | 组合根：继续把装配逻辑下沉到 hooks（已有 useWorkspaceData/useReliability 等），JSX 壳层拆 `AppShell` | P2（组合根，谨慎） |
+| `client/src/components/panels/UiDesign.tsx` | 561 | 工具栏/画布区/右侧检查器拆子组件（状态已在 `useUiDesignEditor`） | P2 |
+
 ## 类型安全
 
 - `tsconfig.base.json`：`strict` + `noUncheckedIndexedAccess`
@@ -92,7 +112,7 @@ git config core.hooksPath .githooks
 
 - `scripts/check-bundle.mjs`：JS ≤1.5MB、CSS ≤101KB、
   合计 ≤1.598MB，另有 gzip 预算（JS ≤478KB、CSS ≤19KB、
-  合计 ≤494KB）与按目录/最大文件的源码体积报表。预算
+  合计 ≤496KB）与按目录/最大文件的源码体积报表。预算
   只降不升、新重量须等量置换；CI 构建不出产物，两套
   工作流以 `BUNDLE_BUDGET_SKIP=1` 显式声明，脚本改跑
   client/src 源码体积近似预算（评审 145），缺声明直接

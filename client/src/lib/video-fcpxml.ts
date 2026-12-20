@@ -38,8 +38,9 @@ const clean = (v: string | undefined) => (v ?? "").trim();
 /** Rational time at the shared 25fps, e.g. 63 frames = "63/25s". */
 const time = (frames: number) => `${frames}/${EDL_FPS}s`;
 
-/** Shot display name: "01 开场", falling back like the EDL. */
-function shotName(shot: FcpxmlShot): string {
+/** Shot display name: "01 开场", falling back like the EDL.
+ *  Shared with the OTIO export so both handoffs agree. */
+export function shotName(shot: FcpxmlShot): string {
   const seq = clean(shot.seqLabel);
   const title = clean(shot.title);
   if (seq && title) return `${seq} ${title}`;
@@ -49,7 +50,7 @@ function shotName(shot: FcpxmlShot): string {
 /** Note lines kept on the placeholder: the card note plus the
  * transition to the next shot (also expressed as a real
  * <transition> when it is a dissolve with a next shot). */
-function shotNote(shot: FcpxmlShot): string {
+export function shotNote(shot: FcpxmlShot): string {
   const lines: string[] = [];
   if (clean(shot.data.note)) lines.push(clean(shot.data.note));
   if (clean(shot.data.transition))

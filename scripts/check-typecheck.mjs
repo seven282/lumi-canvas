@@ -5,14 +5,12 @@
 //   @hatch/space-sdk types are installed: full client + server
 //   `tsc --noEmit` (same as `bun run typecheck`).
 // - In GitHub CI the SDK is a file: dependency that cannot be
-//   installed. scripts/sdk-type-shim.d.ts models the SDK
-//   surface the code uses (zod input/output, defineAction
-//   inference, ctx db/inference/tool/agent, action client), so
-//   CI typechecks server/src in full plus client/src/lib and
-//   client/src/api.ts against it — components/hooks still need
-//   the real SDK + @types/react and stay local-only. When
-//   @types/react is absent (CI), react + react/jsx-runtime map
-//   to scripts/react-type-shim.d.ts (ReactNode/JSX only).
+//   installed. scripts/sdk-type-shim.d.ts models the SDK surface
+//   the code uses, so CI typechecks server/src in full plus
+//   client/src/lib and client/src/api.ts against it —
+//   components/hooks still need the real SDK + @types/react and
+//   stay local-only. When @types/react is absent (CI), react +
+//   react/jsx-runtime map to scripts/react-type-shim.d.ts.
 // - Without a TypeScript install at all (bare clone) the step
 //   skips with a notice instead of failing on a missing binary.
 //   In CI (process.env.CI) a missing install is a hard failure:
@@ -66,6 +64,9 @@ if (existsSync(realSdkTypes)) {
     "@hatch/space-sdk": ["./scripts/sdk-type-shim.d.ts"],
     "@hatch/space-sdk/client": ["./scripts/sdk-type-shim.d.ts"],
     "@hatch/space-sdk/fields": ["./scripts/sdk-type-shim.d.ts"],
+    // "@space/privileged": real generated contract when present,
+    // else the CI declaration shim (not in the repo, v1.6.46).
+    "@space/privileged": [existsSync(join(root, "server/.generated/privileged.contract.ts")) ? "./server/.generated/privileged.contract.ts" : "./scripts/privileged-type-shim.d.ts"],
   };
   if (!existsSync(join(root, "node_modules/@types/react/package.json"))) {
     paths.react = ["./scripts/react-type-shim.d.ts"];

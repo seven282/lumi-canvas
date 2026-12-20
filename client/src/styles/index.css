@@ -1,4 +1,4 @@
-/* Styles entry, cascade order (components-* = review 163 domain split, original rule order; glass wins last). */
+/* Styles entry, cascade order (components-* = review 163 split, original order; glass last). No @source blocklist: the SDK's bun-plugin-tailwind (0.0.15, older bundled Tailwind) rejects `@source not inline(...)` and fails the client build (v1.6.46); dead utilities from prose/code words stay until the plugin catches up. */
 @import "tailwindcss";
 @import "tailwindcss-safe-area";
 @import "./tokens.css";
@@ -6,6 +6,5 @@
 @import "./motion.css";
 @import "./components-utilities.css"; @import "./components-dialogs.css";
 @import "./components-controls.css"; @import "./components-chrome.css";
-@import "./components-forms.css";
-@import "./chrome.css";
+@import "./components-forms.css"; @import "./chrome.css";
 @import "./glass.css";

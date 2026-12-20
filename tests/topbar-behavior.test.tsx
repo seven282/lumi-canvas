@@ -31,6 +31,7 @@ function makeProps(overrides: Partial<TopBarProps> = {}): TopBarProps {
     exportEditList: async () => {},
     exportEdl: async () => {},
     exportFcpxml: async () => {},
+    exportOtio: async () => {},
     exportLottieCard: async () => {},
     exportMarkdown: async () => {},
     exportPresence: presence(false),

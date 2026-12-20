@@ -37,6 +37,7 @@ export interface TopBarProps {
   exportEditList: () => Promise<void>;
   exportEdl: () => Promise<void>;
   exportFcpxml: () => Promise<void>;
+  exportOtio: () => Promise<void>;
   exportLottieCard: (node: CanvasNode, format?: "json" | "html") => Promise<void>;
   exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
   exportPresence: { mounted: boolean; leaving: boolean; };
@@ -174,6 +175,7 @@ export type TopBarExportMenuProps = Pick<
   | "exportEditList"
   | "exportEdl"
   | "exportFcpxml"
+  | "exportOtio"
   | "exportLottieCard"
   | "exportMarkdown"
   | "exportPresence"

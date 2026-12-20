@@ -45,7 +45,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
           <span className="truncate text-body font-semibold tracking-tight" title={activeBoard?.name ?? (openError ? "没打开" : "加载中…")} data-i18n-ignore={activeBoard?.name ? true : undefined}>
             {activeBoard?.name ?? (openError ? "没打开" : "加载中…")}
           </span>
-          <ChevronDown size={15} className="chevron-rotate shrink-0 text-[var(--dim)]" />
+          <ChevronDown size={15} className="chevron-rotate shrink-0 text-dim" />
         </ToggleChip>
         {boardsPresence.mounted && (
           <BoardMenu
@@ -68,7 +68,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
             }}
           />
         )}
-        <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-[var(--border)]" />
+        <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-border" />
         <IconButton
           variant="plain"
           type="button"
@@ -81,7 +81,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
             setShowTimeline(false);
             setShowAssets((v) => !v);
           }}
-          className={showAssets ? "bg-[var(--surface-2)] text-[var(--accent)]" : ""}
+          className={showAssets ? "bg-surface-2 text-accent" : ""}
         >
           <LayoutGrid size={17} />
         </IconButton>
@@ -98,11 +98,11 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
             closeMenus();
             onOpenHistory();
           }}
-          className={`hidden sm:flex ${showHistory ? "bg-[var(--surface-2)] text-[var(--accent)]" : ""}`}
+          className={`hidden sm:flex ${showHistory ? "bg-surface-2 text-accent" : ""}`}
         >
           <History size={17} />
         </IconButton>
-        <span className="hidden shrink-0 items-center gap-1.5 border-l border-[var(--border)] pl-2.5 pr-1 text-caption tabular-nums text-[var(--dim)] md:flex">
+        <span className="hidden shrink-0 items-center gap-1.5 border-l border-border pl-2.5 pr-1 text-caption tabular-nums text-dim md:flex">
           <span
             className={`h-1.5 w-1.5 shrink-0 rounded-full ${mutating > 0 ? "save-dot-busy bg-[var(--warning)]" : "bg-[var(--success)]"}`}
           />
@@ -150,6 +150,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
               exportEditList={props.exportEditList}
               exportEdl={props.exportEdl}
               exportFcpxml={props.exportFcpxml}
+              exportOtio={props.exportOtio}
               exportLottieCard={props.exportLottieCard}
               exportMarkdown={props.exportMarkdown}
               exportPresence={exportPresence}

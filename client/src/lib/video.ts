@@ -23,6 +23,7 @@ import { dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "./vi
 export * from "./video-audio";
 export * from "./video-edl";
 export * from "./video-fcpxml";
+export * from "./video-otio";
 
 /* ---- Model adapters （模型适配） ------------------------------------ */
 

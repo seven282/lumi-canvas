@@ -9,7 +9,7 @@ import type { TopBarExportMenuProps } from "./TopBarProps";
 
 export function TopBarExportMenu(props: TopBarExportMenuProps) {
   const {
-    activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml, exportLottieCard,
+    activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml, exportOtio, exportLottieCard,
     exportMarkdown, exportPresence, exportProjectJson, exportQcReport, exportSelectedImageHtml,
     exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode, exportWorkflow,
     exportZip, importInputRef, nodes, openPngExport, selectedUiFrame, setSelectedId, setShowExportMenu,
@@ -24,30 +24,23 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 aria-label="导出菜单"
                 className={`glass-panel menu-panel menu-panel-wide scroll-fade-y absolute right-0 top-full z-menu mt-2 max-h-menu origin-top-right overflow-y-auto ${exportPresence.leaving ? "menu-out leaving" : "menu-in"}`}
               >
-                {/* Slim export menu (Figma/Jimeng spec): one scope
-                    line, common exports only — icon + name + ext,
-                    no group headers, no explanatory paragraphs.
-                    Low-frequency formats fold under 更多格式.
-                    Selection is the code-export scope, stated up
-                    front; no silent card swapping. */}
+                {/* Slim export menu (Figma/Jimeng spec): one scope line,
+                    common exports only; low-frequency formats fold under
+                    更多格式. Selection is the code-export scope. */}
                 <div className="flex items-center gap-2 px-2.5 pb-0.5 pt-2">
                   <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight" title={`导出「${activeBoard?.name ?? "项目"}」 · ${nodes.length} 张卡`}>
                     导出「{activeBoard?.name ?? "项目"}」
-                    <span className="ml-2 text-xs font-normal text-[var(--dim)]">
-                      {nodes.length} 张卡
-                    </span>
+                    <span className="ml-2 text-xs font-normal text-dim">{nodes.length} 张卡</span>
                   </p>
                   {exportSelection.length > 0 && (
-                    <Button variant="ghost" size="sm" className="shrink-0"
-                      aria-label="取消选中，代码改为导出全部画板"
-                      onClick={() => setSelectedId(null)}
-                    >
+                    <Button variant="ghost" size="sm" className="shrink-0" aria-label="取消选中，代码改为导出全部画板"
+                      onClick={() => setSelectedId(null)}>
                       取消选中
                     </Button>
                   )}
                 </div>
                 <p
-                  className="truncate px-2.5 pb-1.5 text-xs text-[var(--dim)]"
+                  className="truncate px-2.5 pb-1.5 text-xs text-dim"
                   role="status"
                   title={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 只导这张卡` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
                 >
@@ -63,7 +56,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     <p
                       aria-label="导出预检结果"
                       role="status"
-                      className={`mx-2.5 mb-1.5 rounded-xl px-2.5 py-1.5 text-xs leading-relaxed ${preflight.ok ? "bg-[var(--surface-2)] text-[var(--dim)]" : "bg-[var(--warning-soft)] text-[var(--warning)]"}`}
+                      className={`mx-2.5 mb-1.5 rounded-xl px-2.5 py-1.5 text-xs leading-relaxed ${preflight.ok ? "bg-surface-2 text-dim" : "bg-[var(--warning-soft)] text-[var(--warning)]"}`}
                     >
                       {preflight.summary}
                     </p>
@@ -212,21 +205,15 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                   aria-label="更多格式"
                   aria-expanded={showExportMore}
                   onClick={() => setShowExportMore((v) => !v)}
-                  size="sm" className="w-full rounded-card px-2.5 py-1.5 focus-visible:bg-[var(--surface-2)]"
+                  size="sm" className="w-full rounded-card px-2.5 py-1.5 focus-visible:bg-surface-2"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--dim)]"
-                  >
+                  <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-dim">
                     <MoreHorizontal size={17} />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-medium leading-snug" title="更多格式">
                     更多格式
                   </span>
-                  <ChevronDown
-                    size={15}
-                    className="chevron-rotate shrink-0 text-[var(--dim)]"
-                  />
+                  <ChevronDown size={15} className="chevron-rotate shrink-0 text-dim" />
                 </RowButton>
                 {showExportMore && (
                   <div>
@@ -377,6 +364,18 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportFcpxml();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<Film size={17} />}
+                      iconBg="var(--accent-soft)"
+                      iconColor="var(--accent)"
+                      title="剪辑 OTIO"
+                      ext=".otio"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportOtio();
                       }}
                     />
                     <ExportMenuItem
