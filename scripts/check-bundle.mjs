@@ -70,6 +70,11 @@
 // No dead weight to displace in a lint-fix round, so JS
 // budget 1.61MB -> 1.612MB and total 1.702MB -> 1.704MB;
 // CSS held. Exact pin in optimize-152, older rounds guard caps.
+// v1.6.20: help content became searchable data + ChipScrollRow
+// arrows landed; JS measured 1.613MB / total 1.704MB, over by
+// 1.1KB / 19B with the single-bundle platform fact unchanged,
+// so JS budget 1.612MB -> 1.614MB and total 1.704MB ->
+// 1.706MB; CSS held. Exact pin stays in optimize-152.
 // Skips (with a
 // notice) when there is no local build, e.g. GitHub CI which
 // cannot install the file: dependencies to build.
@@ -78,7 +83,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-const BUDGET = { js: 1_612_000, css: 92_000, total: 1_704_000 };
+const BUDGET = { js: 1_614_000, css: 92_000, total: 1_706_000 };
 
 if (!existsSync(assetsDir)) {
   console.log("包体积检查跳过：无本地构建产物（client/dist 不存在）");

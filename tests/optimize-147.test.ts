@@ -120,7 +120,7 @@ describe("菜单提示与微交互", () => {
     const version = read("VERSION").trim();
     expect(read("client/src/lib/core.ts")).toContain(`APP_VERSION = "${version}"`);
     expect(read("scripts/check-bundle.mjs")).toContain(
-      "const BUDGET = { js: 1_612_000, css: 92_000, total: 1_704_000 };",
+      "const BUDGET = { js: 1_614_000, css: 92_000, total: 1_706_000 };",
     );
   });
 });

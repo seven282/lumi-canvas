@@ -212,7 +212,7 @@ describe("批量压缩", () => {
     expect(bar).toContain('onBatchImageTool("compress", selectedNodes)');
     expect(bar).toContain('onBatchImageTool("watermark", selectedNodes)');
     expect(read("client/src/App.tsx")).toContain("batchImageTool");
-    expect(read("client/src/components/chrome/HelpDialog.tsx")).toContain(
+    expect(read("client/src/lib/help-content.ts")).toContain(
       "批量压缩",
     );
   });

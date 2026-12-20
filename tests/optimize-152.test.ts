@@ -100,8 +100,10 @@ describe("全局隐藏滚动条", () => {
       ["client/src/components/chrome/GanttBoard.tsx", "scroll-fade-y"],
       ["client/src/components/chrome/CalendarBoard.tsx", "scroll-fade-y"],
       ["client/src/components/panels/TimelinePanel.tsx", "scroll-fade-x"],
-      ["client/src/components/panels/AiChatComposer.tsx", "scroll-fade-x"],
-      ["client/src/components/panels/ChatTemplateLibrary.tsx", "scroll-fade-x"],
+      // v1.6.20: composer chip rows fade via ChipScrollRow.
+      ["client/src/components/panels/AiChatComposer.tsx", "ChipScrollRow"],
+      ["client/src/components/panels/ChatTemplateLibrary.tsx", "ChipScrollRow"],
+      ["client/src/components/ui/Controls.tsx", "scroll-fade-x"],
       ["client/src/components/canvas/cards/CardTopBar.tsx", "scroll-fade-x"],
       ["client/src/components/chrome/MultiSelectBar.tsx", "scroll-fade-x"],
     ];
@@ -113,7 +115,9 @@ describe("全局隐藏滚动条", () => {
       .map((f) => read(f))
       .join("\n");
     expect(all.match(/scroll-fade-y/g)?.length).toBeGreaterThanOrEqual(35);
-    expect(all.match(/scroll-fade-x/g)?.length).toBeGreaterThanOrEqual(10);
+    // 9 since v1.6.20: the two composer chip rows share
+    // ChipScrollRow's one fade instead of writing it twice.
+    expect(all.match(/scroll-fade-x/g)?.length).toBeGreaterThanOrEqual(9);
   });
 
   test("横向条统一无条+渐隐，不再露原生横条", () => {
@@ -130,7 +134,7 @@ describe("全局隐藏滚动条", () => {
 
   test("包体积预算钉死本轮实测后的值", () => {
     expect(read("scripts/check-bundle.mjs")).toContain(
-      "const BUDGET = { js: 1_612_000, css: 92_000, total: 1_704_000 };",
+      "const BUDGET = { js: 1_614_000, css: 92_000, total: 1_706_000 };",
     );
   });
 

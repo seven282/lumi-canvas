@@ -60,7 +60,7 @@ describe("v1.6.9 生成文案与真实通道一致", () => {
       "参考图转文字描述",
     );
     expect(read("client/src/components/panels/GenerateReference.tsx")).toContain("不能锁脸");
-    expect(read("client/src/components/chrome/HelpDialog.tsx")).toContain(
+    expect(read("client/src/lib/help-content.ts")).toContain(
       "出图模型不直接收图、不能锁脸",
     );
     expect(read("client/src/components/panels/inspector/LockSection.tsx")).toContain(
@@ -83,7 +83,7 @@ describe("v1.6.9 生成文案与真实通道一致", () => {
     expect(read("client/src/lib/kind-meta-adapter.tsx")).toContain(
       "导出到 ComfyUI 后生效",
     );
-    expect(read("client/src/components/chrome/HelpDialog.tsx")).toContain(
+    expect(read("client/src/lib/help-content.ts")).toContain(
       "画布内生成不走这两个节点",
     );
   });
