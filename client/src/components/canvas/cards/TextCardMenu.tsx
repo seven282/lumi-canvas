@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { TEXT_PRESETS, hexToRgba, textStrokeShadow, TEXT_COLORS, type TextStyle } from "../../../lib/text-style";
-import { MenuItem } from "../../ui";
+import { ColorInput, MenuItem } from "../../ui";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 
@@ -156,8 +156,7 @@ export function TextCardMenu(input: {
                         <span aria-hidden="true" className="drop-shadow">
                           +
                         </span>
-                        <input
-                          type="color"
+                        <ColorInput
                           aria-label={
                             textMenu === "color"
                               ? "自定义文字颜色"

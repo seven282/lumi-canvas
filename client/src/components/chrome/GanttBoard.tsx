@@ -21,7 +21,7 @@ import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import { KIND_META } from "../../lib/kind-meta";
 import type { CanvasNode } from "../../lib/types";
-import { DateField, DialogHeader, DialogShell } from "../ui";
+import { DateField, DialogHeader, DialogShell, Select } from "../ui";
 
 export function GanttBoard(props: {
   nodes: CanvasNode[];
@@ -212,7 +212,7 @@ export function GanttBoard(props: {
                               </span>
                             )}
                             {candidates.length > 0 && (
-                              <select
+                              <Select
                                 aria-label={`给 ${titleOf(node)} 添加前置依赖卡`}
                                 className="max-w-[150px] rounded-full bg-[var(--surface-2)] px-2 py-1 text-[11px] outline-none"
                                 value=""
@@ -232,7 +232,7 @@ export function GanttBoard(props: {
                                 {candidates.map((c) => (
                                   <option key={c.id} value={c.id}>{titleOf(c)}</option>
                                 ))}
-                              </select>
+                              </Select>
                             )}
                           </span>
                         </div>

@@ -2,7 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { SHAPE_TYPES, type ShapeStyle } from "../../../lib/core";
 import { TEXT_COLORS } from "../../../lib/text-style";
-import { MenuItem, Slider } from "../../ui";
+import { ColorInput, MenuItem, Slider } from "../../ui";
 import { Circle, Triangle, Diamond, MoveUpRight, Minus, Square } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
@@ -65,8 +65,7 @@ export function ShapeCardMenu(input: {
                       ))}
                       <label className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/30 text-[11px] text-white/85" title="自定义颜色" style={{ background: "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)" }}>
                         <span aria-hidden="true" className="drop-shadow">+</span>
-                        <input
-                          type="color"
+                        <ColorInput
                           aria-label={shapeMenu === "fill" ? "自定义填充色" : "自定义描边色"}
                           className="absolute inset-0 cursor-pointer opacity-0"
                           value={(shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) || "#2f8fc4"}

@@ -4,6 +4,28 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.22] - 2026-12-20
+
+### 组件工程化第一批：Select / ColorInput + 原生控件棘轮
+- 深读结论落地（方案第一批）：ui 库此前缺 Select / Color
+  两个原语（Chip 已在库内），导致 18 处原生 `<select>`、
+  8 处 `type="color"` 散落在 panels / inspector / chrome /
+  canvas 各处手写。现补齐 `Select` / `ColorInput`
+  （`components/ui/Input.tsx`，统一出口 + 组件目录同步），
+  17 个文件全部换用，库外原生 select 与取色输入清零；
+  chevron 规格从全局 `select` 元素规则收归组件类
+  `.ui-select`，调用处 className 与外观不变。
+- lint 新增原生控件棘轮（`scripts/lint.mjs`）：`components/ui`
+  之外裸 `<button>`（428）/ `<input>`（63）/ `<textarea>`
+  （13）/ `<select>`（0）/ `type="color"`（0）封顶只降不升，
+  新增原生控件直接拦下（已实测探针文件被拒）。后续批次
+  按此迁移：range→Slider、文本→Input/Textarea、按钮按
+  variant 收敛，每批同步下调上限。`main.tsx` 错误边界
+  按钮除外（崩溃时也要能渲染）。
+- 护栏测试 `tests/ui-primitives-1622.test.ts` 钉住：
+  组件定义/出口/文档、`.ui-select` 规格归属、库外原生
+  select/color 为零、剩余原生控件不超棘轮上限。
+
 ## [1.6.21] - 2026-12-20
 
 ### 横滑箭头同行居中 + 镜头时长解析
