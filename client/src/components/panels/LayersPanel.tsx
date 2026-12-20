@@ -88,7 +88,7 @@ export function LayersPanel(props: LayersPanelProps) {
   return (
     <aside
       aria-label={showCard ? "卡内图层" : "卡片列表"}
-      className="asset-column asset-column-in relative z-40 flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-[320px]"
+      className="asset-column asset-column-in relative z-panel flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-80"
     >
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 pb-2.5 pt-safe-offset-3">
         <Layers size={16} className="shrink-0 text-[var(--accent)]" />
@@ -170,7 +170,7 @@ export function LayersPanel(props: LayersPanelProps) {
                     setDragId(null);
                     setOverId(null);
                   }}
-                  className={`rounded-xl ${active ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-2)]"} ${overId === layer.id && dragId !== layer.id ? "shadow-[inset_0_2px_0_var(--selection)]" : ""} ${dragId === layer.id ? "opacity-50" : ""}`}
+                  className={`rounded-xl ${active ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-2)]"} ${overId === layer.id && dragId !== layer.id ? "shadow-drop" : ""} ${dragId === layer.id ? "opacity-50" : ""}`}
                 >
                   <div className="flex w-full items-center gap-0.5 pr-1">
                     <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--dim)]">
@@ -182,7 +182,7 @@ export function LayersPanel(props: LayersPanelProps) {
                       onClick={() => props.onActiveLayer(active ? null : layer.id)}
                       variant="bare" className="flex-1 min-w-0 rounded-xl px-1 py-1.5"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px]" style={{ background: tintOf(card.color, 0.16), color: colorOf(card) }}>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control" style={{ background: tintOf(card.color, 0.16), color: colorOf(card) }}>
                         {layerTypeIcon(layer.type)}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -280,7 +280,7 @@ export function LayersPanel(props: LayersPanelProps) {
                   setListDragId(null);
                   setListOverId(null);
                 }}
-                className={`flex w-full items-center gap-0.5 rounded-xl pr-1 ${props.selectedId === n.id ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-2)]"} ${listOverId === n.id && listDragId !== n.id ? "shadow-[inset_0_2px_0_var(--selection)]" : ""} ${listDragId === n.id ? "opacity-50" : ""}`}
+                className={`flex w-full items-center gap-0.5 rounded-xl pr-1 ${props.selectedId === n.id ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-2)]"} ${listOverId === n.id && listDragId !== n.id ? "shadow-drop" : ""} ${listDragId === n.id ? "opacity-50" : ""}`}
               >
                 <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-[var(--dim)]">
                   <GripVertical size={14} />
@@ -293,7 +293,7 @@ export function LayersPanel(props: LayersPanelProps) {
                   {hasCardImage(n) ? (
                     <SafeImage src={n.thumbUrl ?? n.imageUrl ?? ""} alt="" compact className="h-8 w-8 shrink-0 rounded-lg object-cover" />
                   ) : (
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px]" style={{ background: tintOf(n.color, 0.16), color: colorOf(n) }}>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control" style={{ background: tintOf(n.color, 0.16), color: colorOf(n) }}>
                       {KIND_META[n.kind].icon}
                     </span>
                   )}

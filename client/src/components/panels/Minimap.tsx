@@ -23,7 +23,7 @@ export function Minimap(props: {
   });
   const { scale, ox, oy, viewX, viewY, viewW, viewH } = layout;
   return (
-    <div className="glass-panel absolute bottom-safe-offset-14 left-3 z-30 rounded-xl p-1 opacity-90 transition-opacity hover:opacity-100 sm:bottom-[60px] sm:left-4 sm:opacity-70">
+    <div className="glass-panel absolute bottom-safe-offset-14 left-3 z-rail rounded-xl p-1 opacity-90 trans-opacity hover:opacity-100 sm:bottom-15 sm:left-4 sm:opacity-70">
       <Pressable
         aria-label="小地图：点击或拖动跳转到画布位置，方向键步进"
         title="小地图"
@@ -52,7 +52,7 @@ export function Minimap(props: {
           <span
             key={n.id}
             aria-hidden="true"
-            className="absolute rounded-[3px]"
+            className="absolute rounded-micro"
             style={{
               left: ox + n.x * scale,
               top: oy + n.y * scale,

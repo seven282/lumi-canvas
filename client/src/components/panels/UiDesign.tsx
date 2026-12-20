@@ -118,7 +118,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 const gaps = measureGaps(selected, design.elements, design.theme.space);
                 const fmt = (v: number | null) => (v == null ? "—" : `${v}pt`);
                 return (
-                  <div aria-label="间距标尺" className="rounded-[12px] bg-[var(--surface-2)] px-3 py-2 text-xs leading-relaxed text-[var(--dim)]">
+                  <div aria-label="间距标尺" className="rounded-row bg-[var(--surface-2)] px-3 py-2 text-xs leading-relaxed text-[var(--dim)]">
                     <p className="font-semibold text-[var(--text)]">
                       间距标尺 · 基准 {Math.round(design.theme.space)}pt{gaps.onScale ? " · 已对齐阶梯" : " · 未对齐阶梯"}
                     </p>
@@ -380,7 +380,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
 
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`UI 设计编辑器：${props.title}`}
-      className="fixed inset-0 z-[70] flex flex-col bg-[var(--bg)]">
+      className="fixed inset-0 z-stage flex flex-col bg-[var(--bg)]">
       <header className="flex shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2">
         <LayoutDashboard size={18} className="shrink-0 text-[var(--accent)]" />
         <div className="min-w-0 flex-1">
@@ -393,7 +393,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           <Button variant="ghost" size="sm"  aria-label="撤销"  onClick={undo}>撤销</Button>
           <Button variant="ghost" size="sm"  aria-label="重做"  onClick={redo}>重做</Button>
           <Button variant="ghost" size="sm"  aria-label="缩小画板"  onClick={() => setScale((s) => Math.max(0.08, s / 1.25))}>−</Button>
-          <span className="min-w-[44px] text-center text-xs tabular-nums text-[var(--dim)]">{Math.round(scale * 100)}%</span>
+          <span className="min-w-11 text-center text-xs tabular-nums text-[var(--dim)]">{Math.round(scale * 100)}%</span>
           <Button variant="ghost" size="sm"  aria-label="放大画板"  onClick={() => setScale((s) => Math.min(3, s * 1.25))}>+</Button>
           <Button variant="ghost" size="sm"  aria-label="适应画板"  onClick={fit}>适应</Button>
         </div>
@@ -488,14 +488,13 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
       </div>)}
       <div className="flex min-h-0 flex-1">
         <aside aria-label="组件与图层"
-          className={`${reviewMode ? "hidden" : mobileView === "left" ? "flex" : "hidden"} w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] ${reviewMode ? "" : "sm:flex"} sm:w-[240px]`}>
+          className={`${reviewMode ? "hidden" : mobileView === "left" ? "flex" : "hidden"} w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] ${reviewMode ? "" : "sm:flex"} sm:w-60`}>
           {leftPanel}
         </aside>
         <div ref={stageRef}
-          className={`${reviewMode || mobileView === "canvas" ? "flex" : "hidden"} canvas-dots relative min-w-0 flex-1 items-start justify-center overflow-auto p-6 sm:flex`}
-          style={{ backgroundSize: "22px 22px" }}
+          className={`${reviewMode || mobileView === "canvas" ? "flex" : "hidden"} canvas-dots dot-grid-22 relative min-w-0 flex-1 items-start justify-center overflow-auto p-6 sm:flex`}
           onPointerDown={() => setSelectedId(null)}>
-          <div className="relative shrink-0 shadow-[var(--shadow-panel)]"
+          <div className="relative shrink-0 shadow-panel"
             style={{
               width: previewW * scale, height: design.frame.h * scale,
             }}>
@@ -532,8 +531,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     )}
                     {selectedId === el.id && !el.locked && !props.readOnly && (
                       <span aria-hidden="true"
-                        className="absolute -bottom-2 -right-2 block h-5 w-5 cursor-nwse-resize rounded-full border-2 border-[var(--on-solid)] bg-[var(--selection)]"
-                        style={{ touchAction: "none" }}
+                        className="absolute -bottom-2 -right-2 block h-5 w-5 cursor-nwse-resize touch-none rounded-full border-2 border-[var(--on-solid)] bg-[var(--selection)]"
                         onPointerDown={(e) => onElementPointerDown(e as unknown as ReactPointerEvent<HTMLDivElement>, el, "resize")}
                         onPointerMove={onElementPointerMove as unknown as React.PointerEventHandler<HTMLSpanElement>}
                         onPointerUp={onElementPointerUp}
@@ -563,7 +561,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           </div>
         </div>
         <aside aria-label="属性与导出"
-          className={`${reviewMode ? "hidden" : mobileView === "right" ? "flex" : "hidden"} w-full shrink-0 flex-col border-l border-[var(--border)] bg-[var(--surface)] ${reviewMode ? "" : "sm:flex"} sm:w-[300px]`}>
+          className={`${reviewMode ? "hidden" : mobileView === "right" ? "flex" : "hidden"} w-full shrink-0 flex-col border-l border-[var(--border)] bg-[var(--surface)] ${reviewMode ? "" : "sm:flex"} sm:w-75`}>
           {rightPanel}
         </aside>
       </div>

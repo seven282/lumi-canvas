@@ -270,8 +270,7 @@ export function GlobalSearch(props: {
   let rowIndex = -1;
   return (
     <div
-      className="backdrop-in absolute inset-0 z-50 flex items-start justify-center px-3 pt-[72px] backdrop-blur-sm sm:pt-[9vh]"
-      style={{ background: "rgba(0,0,0,0.45)" }}
+      className="backdrop-in absolute inset-0 z-dialog flex items-start justify-center bg-[var(--overlay-soft)] px-3 pt-18 backdrop-blur-sm sm:pt-[9vh]"
       onClick={props.onClose}
     >
       <DialogPanel label="全局搜索" size="xl" column flush maxHeight="76%">
@@ -292,7 +291,7 @@ export function GlobalSearch(props: {
                 e.preventDefault();
                 runItem(flat[active]);
               }
-            }} placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…" className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-[var(--dim)]" style={{ boxShadow: "none" }} />
+            }} placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…" className="min-w-0 flex-1 bg-transparent text-body shadow-none outline-none placeholder:text-[var(--dim)]" />
           </div>
         </DialogHeader>
         <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
@@ -319,8 +318,7 @@ export function GlobalSearch(props: {
                     <TextButton
                       aria-label={`${sec.action.label}${sec.label}`}
                       onClick={sec.action.run}
-                      tone="dim" size="xs" className="hover:text-[var(--accent)]"
-                      style={{ minHeight: 0 }}
+                      tone="dim" size="xs" className="min-h-0 hover:text-[var(--accent)]"
                     >
                       {sec.action.label}
                     </TextButton>
@@ -375,13 +373,12 @@ export function GlobalSearch(props: {
                         </span>
                       </RowButton>
                       {item.insertId != null && !props.readOnly && (
-                        <Button variant="ghost" size="sm" className="shrink-0 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                        <Button variant="ghost" size="sm" className="min-h-0 shrink-0 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                           aria-label={`把「${item.title}」放入当前画布`}
                           onClick={() => {
                             const id = item.insertId;
                             if (id != null) props.onInsert(id);
                           }}
-                          style={{ minHeight: 0 }}
                         >
                           放入画布
                         </Button>

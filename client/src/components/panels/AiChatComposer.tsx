@@ -289,10 +289,9 @@ export function AiChatComposer(props: {
   return (
     <aside
       aria-label="与 AI 对话"
-      className={`glass-panel absolute inset-x-3 bottom-safe-offset-3 z-40 r-xl p-3 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[420px] text-[var(--text)] ${
+      className={`glass-panel absolute inset-x-3 bottom-safe-offset-3 z-panel r-xl p-3 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-105 text-[var(--text)] ${
         props.leaving ? "menu-up-out leaving" : "menu-up-in"
-      }`}
-      style={{ transformOrigin: "100% 100%" }}
+      } origin-bottom-right`}
     >
       <div className="flex items-center gap-1.5 px-1">
         <Sparkles size={15} className="shrink-0 text-[var(--info)]" />
@@ -337,9 +336,8 @@ export function AiChatComposer(props: {
               <img
                 src={n.thumbUrl ?? n.imageUrl ?? ""}
                 alt={n.title || "引用的图"}
-                className="h-9 w-9 shrink-0 rounded-full object-cover"
-                style={{ background: "var(--surface)" }} loading="lazy" decoding="async" />
-              <span className="max-w-[128px] truncate text-label text-[var(--text)]">
+                className="h-9 w-9 shrink-0 rounded-full bg-[var(--surface)] object-cover" loading="lazy" decoding="async" />
+              <span className="max-w-32 truncate text-label text-[var(--text)]">
                 {n.title || "未命名"}
               </span>
               <IconButton
@@ -359,7 +357,7 @@ export function AiChatComposer(props: {
               <span className="shrink-0 text-[var(--dim)]">
                 {KIND_META[nodeChip.kind].icon}
               </span>
-              <span className="max-w-[160px] truncate text-label text-[var(--text)]">
+              <span className="max-w-40 truncate text-label text-[var(--text)]">
                 {nodeChip.title || KIND_META[nodeChip.kind].label}
               </span>
               <IconButton
@@ -464,7 +462,7 @@ export function AiChatComposer(props: {
               e.preventDefault();
               send.mutate();
             }
-          }} placeholder={placeholder} className="capsule-input max-h-[128px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm leading-relaxed text-[var(--text)] outline-none placeholder:text-[var(--dim)]" />
+          }} placeholder={placeholder} className="capsule-input max-h-32 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm leading-relaxed text-[var(--text)] outline-none placeholder:text-[var(--dim)]" />
         <IconButton
           aria-label={
             activeRefs.length > 0

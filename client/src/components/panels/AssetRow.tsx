@@ -32,7 +32,7 @@ export function AssetRow(props: {
     <div
       key={n.id}
       id={`asset-row-${n.id}`}
-      className={`${query ? "" : "stagger-in"} flex w-full items-center gap-0.5 rounded-xl pr-1 hover:bg-[var(--surface-2)] ${n.id === currentHitId ? "bg-[var(--accent-soft)]" : ""} ${indent ? "ml-5 w-[calc(100%-20px)]" : ""}`}
+      className={`${query ? "" : "stagger-in"} flex w-full items-center gap-0.5 rounded-xl pr-1 hover:bg-[var(--surface-2)] ${n.id === currentHitId ? "bg-[var(--accent-soft)]" : ""} ${indent ? "ml-5 w-indent" : ""}`}
       style={query ? undefined : { animationDelay: `${Math.min(i * 25, 200)}ms` }}
     >
       <RowButton

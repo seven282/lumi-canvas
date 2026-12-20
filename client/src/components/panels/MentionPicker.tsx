@@ -76,7 +76,7 @@ export function MentionChips(props: {
         .filter((n) => !props.excludeIds.includes(n.id))
         .map((n) => (
           <span key={`m-${n.id}`} className="flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] py-1 pl-2.5 pr-1">
-            <span className="max-w-[140px] truncate text-label font-medium text-[var(--accent)]">
+            <span className="max-w-35 truncate text-label font-medium text-[var(--accent)]">
               @{(n.data.alias ?? "").trim() || n.title || KIND_META[n.kind].label}
             </span>
             <IconButton

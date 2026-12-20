@@ -26,7 +26,7 @@ export function UiChecklistPanel(props: {
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]" aria-hidden="true">
         <div
-          className="h-full rounded-full bg-[var(--accent)] transition-all"
+          className="h-full rounded-full bg-[var(--accent)] trans-all"
           style={{ width: `${progress.percent}%` }}
         />
       </div>

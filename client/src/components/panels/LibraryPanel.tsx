@@ -55,7 +55,7 @@ export function LibraryPanel(props: {
   return (
     <aside
       aria-label="资产管理：全部资产"
-      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-40 flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-[340px]`}
+      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-85`}
     >
       <AssetsHeader
         tab={props.tab}

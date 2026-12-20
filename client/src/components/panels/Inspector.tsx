@@ -367,7 +367,7 @@ export function Inspector(props: InspectorProps) {
   return (
     <aside
       aria-label={`编辑${meta.label}卡片`}
-      className={`glass-panel inspector-float ${props.leaving ? "inspector-out leaving" : "inspector-in"} absolute inset-x-0 bottom-0 z-40 flex max-h-[62%] flex-col r-t-xl sm:inset-x-auto sm:bottom-[76px] sm:right-4 sm:top-[76px] sm:max-h-none sm:r-xl`}
+      className={`glass-panel inspector-float ${props.leaving ? "inspector-out leaving" : "inspector-in"} absolute inset-x-0 bottom-0 z-panel flex max-h-[62%] flex-col r-t-xl sm:inset-x-auto sm:bottom-19 sm:right-4 sm:top-19 sm:max-h-none sm:r-xl`}
       style={{ "--insp-w": `${props.width}px` } as CSSProperties}
     >
       {/* Drag to resize (desktop); double-click resets. */}
@@ -380,7 +380,7 @@ export function Inspector(props: InspectorProps) {
         aria-valuemax={INSPECTOR_MAX_W}
         tabIndex={0}
         title="拖动调宽"
-        className="inspector-resizer absolute bottom-0 left-0 top-0 z-10 hidden w-2 sm:block"
+        className="inspector-resizer absolute bottom-0 left-0 top-0 z-raised hidden w-2 sm:block"
         onDoubleClick={() => props.onWidthChange(INSPECTOR_DEFAULT_W)}
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") {
@@ -453,7 +453,7 @@ export function Inspector(props: InspectorProps) {
       </div>
 
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-3.5 pb-4 pt-3">
-        <Input variant="compact" id="node-title" aria-label="卡片名称" className="font-semibold tracking-tight" style={{ fontSize: 15 }} {...FIELDS.expandPrompt.name} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={meta.defaultTitle} />
+        <Input variant="compact" id="node-title" aria-label="卡片名称" className="text-body font-semibold tracking-tight" {...FIELDS.expandPrompt.name} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={meta.defaultTitle} />
 
         {primaryFields.map(renderField)}
 

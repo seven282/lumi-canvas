@@ -70,7 +70,7 @@ export function TimelinePanel(props: {
     <>
     <section
       aria-label="时间线"
-      className="glass-panel banner-in scroll-fade-y absolute inset-x-2 bottom-safe-offset-20 z-30 max-h-[64%] overflow-y-auto r-lg sm:inset-x-4 sm:bottom-[64px]"
+      className="glass-panel banner-in scroll-fade-y absolute inset-x-2 bottom-safe-offset-20 z-rail max-h-[64%] overflow-y-auto r-lg sm:inset-x-4 sm:bottom-16"
     >
       <div className="flex flex-wrap items-center gap-1.5 px-3 sm:gap-2 sm:px-3.5 pt-2.5">
         <Film size={15} className="shrink-0 text-[var(--accent)]" />
@@ -204,7 +204,7 @@ export function TimelinePanel(props: {
                     onClick={() => props.onSelect(shot)}
                     className="w-full rounded-none overflow-visible"
                   >
-                    <span className="relative block h-[40px] bg-[var(--surface-2)] sm:h-[62px]">
+                    <span className="relative block h-10 bg-[var(--surface-2)] sm:h-15.5">
                       {thumb ? (
                         <SafeImage src={thumb} alt="" compact className="absolute inset-0 h-full w-full object-cover" />
                       ) : (
@@ -297,16 +297,16 @@ export function TimelinePanel(props: {
                   style={{ width: widths[i] }}
                   className={`flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-lg px-2 text-caption leading-tight ${
                     audios.length
-                      ? "bg-[rgba(26,158,143,0.14)] text-[var(--text)]"
+                      ? "bg-[var(--success-soft)] text-[var(--text)]"
                       : "bg-[var(--surface-2)] text-[var(--dim)] opacity-60"
                   }`}
                   title={audios.length ? audios.map((a) => audioMixHint(a.data)).join("；") : "还没连音频卡"}
                 >
                   <AudioLines size={11} className="shrink-0" />
                   {audios[0] && (audios[0].data.waveform ?? "").split(",").filter(Boolean).length >= 8 && (
-                    <span aria-hidden="true" className="flex h-4 shrink-0 items-center gap-[1.5px]" title={`音频波形：${audios[0].title || "音频"}`}>
+                    <span aria-hidden="true" className="flex h-4 shrink-0 items-center gap-px" title={`音频波形：${audios[0].title || "音频"}`}>
                       {resamplePeaks(waveformPeaks(audios[0]), 18).map((peak, bi) => (
-                        <span key={bi} className="w-[2px] rounded-full bg-[var(--accent)]" style={{ height: `${Math.max(18, peak)}%` }} />
+                        <span key={bi} className="w-0.5 rounded-full bg-[var(--accent)]" style={{ height: `${Math.max(18, peak)}%` }} />
                       ))}
                     </span>
                   )}

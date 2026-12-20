@@ -21,7 +21,7 @@ export function CutoutSlider(props: {
 }) {
   return (
     <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">
-      <span className="w-[76px] shrink-0">
+      <span className="w-19 shrink-0">
         {props.label} {props.valueLabel}
       </span>
       <Slider

@@ -158,7 +158,7 @@ function GenerationCost() {
               <div key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1">
                 <span className="text-caption tabular-nums text-[var(--dim)]">{d.count > 0 ? d.count : ""}</span>
                 <div
-                  className="w-full rounded-t bg-[var(--accent)]"
+                  className="w-full rounded-t-micro bg-[var(--accent)]"
                   style={{ height: `${Math.max(4, (d.count / maxDay) * 40)}px`, opacity: d.count > 0 ? 1 : 0.25 }}
                 />
                 <span className="text-caption tabular-nums text-[var(--dim)]">{d.day.slice(8)}</span>

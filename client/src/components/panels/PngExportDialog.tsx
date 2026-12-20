@@ -84,14 +84,13 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 {watermark.position === "tile" ? (
                   <div className="absolute inset-[-30%] grid grid-cols-3 items-center justify-items-center" style={{ transform: "rotate(-24deg)", opacity: watermark.opacity / 100 }}>
                     {Array.from({ length: 9 }).map((_, i) => (
-                      <span key={i} className="whitespace-nowrap text-sm font-semibold text-[var(--on-solid)]" style={{ textShadow: "var(--shadow-text)" }}>{watermark.text}</span>
+                      <span key={i} className="text-shadow whitespace-nowrap text-sm font-semibold text-[var(--on-solid)]">{watermark.text}</span>
                     ))}
                   </div>
                 ) : (
-                  <span className="absolute whitespace-nowrap text-sm font-semibold text-[var(--on-solid)]"
+                  <span className="text-shadow absolute whitespace-nowrap text-sm font-semibold text-[var(--on-solid)]"
                     style={{
                       opacity: watermark.opacity / 100,
-                      textShadow: "var(--shadow-text)",
                       ...(watermark.position === "bottom-right" ? { right: 12, bottom: 10 }
                         : watermark.position === "bottom-left" ? { left: 12, bottom: 10 }
                         : watermark.position === "top-right" ? { right: 12, top: 10 }

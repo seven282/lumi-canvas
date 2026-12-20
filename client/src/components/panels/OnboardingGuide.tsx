@@ -48,8 +48,7 @@ export function OnboardingGuide(props: {
         </DialogHeader>
         <div key={props.step} className="rise-in flex flex-col items-center text-center">
           <span
-            className="empty-medallion mt-2"
-            style={{ width: 64, height: 64, borderRadius: 22 }}
+            className="empty-medallion mt-2 h-16 w-16 r-xl"
             aria-hidden="true"
           >
             {step.icon}
@@ -68,7 +67,7 @@ export function OnboardingGuide(props: {
           {steps.map((_, i) => (
             <span
               key={i}
-              className="h-1.5 rounded-full transition-all"
+              className="h-1.5 rounded-full trans-all"
               style={{
                 width: i === props.step ? 20 : 6,
                 background:

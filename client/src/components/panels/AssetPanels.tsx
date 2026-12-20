@@ -206,7 +206,7 @@ export function AssetList(props: {
   return (
     <aside
       aria-label="资产管理：画布资产"
-      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-40 flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-[340px]`}
+      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] sm:w-85`}
     >
       <AssetsHeader
         tab={props.tab}
@@ -218,8 +218,7 @@ export function AssetList(props: {
         <div className="relative min-w-0 flex-1">
           <Search
             size={15}
-            className="pointer-events-none absolute left-3 top-1/2 text-[var(--dim)]"
-            style={{ transform: "translateY(-50%)" }}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--dim)]"
           />
           <Input
             aria-label="搜索卡片"

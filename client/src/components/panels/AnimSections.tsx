@@ -248,7 +248,7 @@ export function ImageAnimSection(props: {
         </IconButton>
         <div className="relative min-w-0 flex-1">
           <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
-            <div ref={fillRef} className="h-full rounded-full bg-[var(--accent)]" style={{ width: "0%" }} />
+            <div ref={fillRef} className="h-full w-0 rounded-full bg-[var(--accent)]" />
           </div>
           <Slider ref={sliderRef} label="动画预览进度" min={0} max={1000} step={1} defaultValue={0} disabled={s.preset === "none"} onChange={(v) => {
               const period = Math.max(0.1, exportDurationSec(settingsRef.current, "gif"));

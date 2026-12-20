@@ -69,8 +69,7 @@ export function BookmarkMenu(props: {
       data-popup
       role="menu"
       aria-label="书签视角菜单"
-      className={`glass-panel menu-panel absolute bottom-full left-0 z-50 mb-2 ${props.leaving ? "menu-out leaving" : "menu-in"}`}
-      style={{ transformOrigin: "0 100%" }}
+      className={`glass-panel menu-panel absolute bottom-full left-0 z-menu mb-2 origin-bottom-left ${props.leaving ? "menu-out leaving" : "menu-in"}`}
     >
       <div className="flex items-center gap-1 pb-1 pl-2.5 pr-1 pt-1.5">
         <p className="flex-1 text-sm font-semibold tracking-tight">

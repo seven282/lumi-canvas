@@ -59,7 +59,7 @@ export function TimelinePreview(props: {
       : null;
   const subjects = linkedOfKind(props.nodes, props.edges, shot.id, ["subject", "character"]);
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-50 flex flex-col bg-[var(--stage-overlay)] backdrop-blur-sm">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-dialog flex flex-col bg-[var(--stage-overlay)] backdrop-blur-sm">
       <div className="flex items-center gap-2 px-4 pt-safe-offset-3 text-[var(--on-solid)]">
         <p className="flex-1 truncate text-sm font-semibold">
           镜 {shotSeqLabel(shot, index)} · {shot.title || "未命名镜头"}
@@ -81,7 +81,7 @@ export function TimelinePreview(props: {
                 ? {
                     transform: animCssTransform(animTr),
                     opacity: animTr.opacity,
-                    transition: "transform 100ms linear, opacity 100ms linear",
+                    transition: "transform var(--dur-micro) linear, opacity var(--dur-micro) linear",
                   }
                 : undefined
             } loading="lazy" decoding="async" />
@@ -96,7 +96,7 @@ export function TimelinePreview(props: {
       </div>
       <div className="px-4 pb-safe-offset-4">
         <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-[var(--solid-fill-hover)]">
-          <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-100" style={{ width: `${clamp((elapsed / shotDur) * 100, 0, 100)}%` }} />
+          <div className="h-full rounded-full bg-[var(--accent)] trans-width dur-micro" style={{ width: `${clamp((elapsed / shotDur) * 100, 0, 100)}%` }} />
         </div>
         <div className="mt-3 flex items-center justify-center gap-2">
           <IconButton aria-label="上一镜" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))} variant="overlayStrong" size={40} className="justify-center bg-[var(--solid-fill)]">

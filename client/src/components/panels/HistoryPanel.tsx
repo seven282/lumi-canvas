@@ -102,7 +102,7 @@ export function HistoryPanel(props: {
   return (
     <aside
       aria-label="版本历史"
-      className="glass-panel list-in absolute inset-x-3 top-[72px] z-40 flex max-h-[80%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-[72px] sm:w-[380px]"
+      className="glass-panel list-in absolute inset-x-3 top-18 z-panel flex max-h-[80%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-18 sm:w-95"
     >
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
         <History size={17} className="text-[var(--accent)]" />
@@ -144,7 +144,7 @@ export function HistoryPanel(props: {
       )}
       {previewError && <p className="px-4 pt-2 text-label text-[var(--danger)]">{previewError}</p>}
       {(preview || pairDiff) && (
-        <div aria-label="版本对比结果" className="mx-3 mt-2.5 shrink-0 overflow-y-auto rounded-card bg-[var(--surface-2)] p-3" style={{ maxHeight: "42%" }}>
+        <div aria-label="版本对比结果" className="mx-3 mt-2.5 max-h-[42%] shrink-0 overflow-y-auto rounded-card bg-[var(--surface-2)] p-3">
           {pairDiff ? (
             <>
               <p className="flex items-center gap-1.5 text-sm font-semibold">
@@ -335,8 +335,7 @@ export function ImagePreview(props: {
       role="dialog"
       aria-modal="true"
       aria-label={`图片预览：${node.title || "未命名"}`}
-      className="backdrop-in absolute inset-0 z-50 flex flex-col backdrop-blur-sm"
-      style={{ background: "rgba(10,10,14,0.88)" }}
+      className="backdrop-in absolute inset-0 z-dialog flex flex-col bg-[var(--stage-overlay)] backdrop-blur-sm"
       onClick={props.onClose}
     >
       <div
@@ -433,16 +432,14 @@ export function ImagePreview(props: {
             <IconButton
               aria-label="上一张图片"
               onClick={() => step(-1)}
-              variant="overlay" size={44} className="absolute left-2 sm:left-4 top-1/2 justify-center"
-              style={{ transform: "translateY(-50%)" }}
+              variant="overlay" size={44} className="center-y absolute left-2 top-1/2 justify-center sm:left-4"
             >
               <ChevronLeft size={22} />
             </IconButton>
             <IconButton
               aria-label="下一张图片"
               onClick={() => step(1)}
-              variant="overlay" size={44} className="absolute right-2 sm:right-4 top-1/2 justify-center"
-              style={{ transform: "translateY(-50%)" }}
+              variant="overlay" size={44} className="center-y absolute right-2 top-1/2 justify-center sm:right-4"
             >
               <ChevronRight size={22} />
             </IconButton>

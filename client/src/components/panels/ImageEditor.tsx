@@ -71,11 +71,7 @@ export function ImageEditor(props: ImageEditorProps) {
 
         <div
           ref={stageRef}
-          className="relative mt-3 h-[50vh] overflow-hidden rounded-card sm:h-[54vh]"
-          style={{
-            background:
-              "repeating-conic-gradient(var(--surface-2) 0% 25%, var(--surface) 0% 50%) 0 0 / 20px 20px",
-          }}
+          className="checkerboard relative mt-3 h-[50vh] overflow-hidden rounded-card sm:h-[54vh]"
         >
           {img && (
             <>
@@ -327,7 +323,7 @@ export function ImageEditor(props: ImageEditorProps) {
                     <div
                       key={i}
                       aria-hidden="true"
-                      className="absolute rounded-[50%] border-2 border-[var(--danger)]"
+                      className="absolute rounded-full border-2 border-[var(--danger)]"
                       style={{
                         left: `${a.x * 100}%`,
                         top: `${a.y * 100}%`,

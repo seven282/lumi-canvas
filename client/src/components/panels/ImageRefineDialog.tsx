@@ -379,7 +379,7 @@ export function ImageRefineDialog(props: {
                 }}
               >
                 {Array.from({ length: grid.cols * grid.rows }, (_, i) => (
-                  <div key={i} className="border border-[var(--solid-border-strong)] shadow-[var(--shadow-inset-line)]" />
+                  <div key={i} className="border border-[var(--solid-border-strong)] shadow-inset-line" />
                 ))}
               </div>
               </div>

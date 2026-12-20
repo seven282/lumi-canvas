@@ -124,8 +124,7 @@ export function BoardMenu(props: {
     <div
       data-popup
       aria-label="项目菜单"
-      className={`glass-panel menu-panel menu-panel-wide scroll-fade-y absolute left-0 top-full z-50 mt-2 max-h-[calc(100vh-96px)] overflow-y-auto ${props.leaving ? "menu-out leaving" : "menu-in"}`}
-      style={{ transformOrigin: "0 0" }}
+      className={`glass-panel menu-panel menu-panel-wide scroll-fade-y absolute left-0 top-full z-menu mt-2 max-h-menu origin-top-left overflow-y-auto ${props.leaving ? "menu-out leaving" : "menu-in"}`}
     >
       <MenuGroup>项目</MenuGroup>
       <ul className="scroll-fade-y max-h-64 overflow-y-auto">
@@ -314,7 +313,7 @@ export function BoardMenu(props: {
         <span className="flex-1 font-medium">新建画布</span>
         <Plus
           size={17}
-          className={`shrink-0 text-[var(--dim)] transition-transform duration-200 ${
+          className={`shrink-0 text-[var(--dim)] trans-transform dur-standard ${
             creating ? "rotate-45" : ""
           }`}
         />

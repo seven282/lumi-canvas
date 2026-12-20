@@ -118,7 +118,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
           aria-label={`参数对比：${chosen[0].name} 与 ${chosen[1].name}`}
           className="overflow-hidden rounded-card bg-[var(--surface-2)] text-xs"
         >
-          <div className="grid grid-cols-[64px_1fr_1fr] gap-2 px-2.5 py-1.5 font-semibold">
+          <div className="grid grid-cols-compare gap-2 px-2.5 py-1.5 font-semibold">
             <span className="text-[var(--dim)]">参数</span>
             <span className="min-w-0 truncate">{chosen[0].name}</span>
             <span className="min-w-0 truncate">{chosen[1].name}</span>
@@ -126,7 +126,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
           {compareGenPresets(chosen[0], chosen[1]).map((row) => (
             <div
               key={row.key}
-              className={`grid grid-cols-[64px_1fr_1fr] gap-2 px-2.5 py-1.5 ${row.differs ? "bg-[var(--accent-soft)] font-medium" : "text-[var(--dim)]"}`}
+              className={`grid grid-cols-compare gap-2 px-2.5 py-1.5 ${row.differs ? "bg-[var(--accent-soft)] font-medium" : "text-[var(--dim)]"}`}
             >
               <span>{row.label}</span>
               <span className="min-w-0 break-words">{row.a}</span>

@@ -317,7 +317,7 @@ export function GeneratePanel(props: {
         <div className="mt-2 flex gap-1.5">
           <Select
             aria-label="生成图片方向"
-            className="w-[76px] shrink-0 rounded-full border border-transparent bg-[var(--surface-2)] px-2.5 py-2 text-label outline-none focus:border-[var(--accent)]"
+            className="w-19 shrink-0 rounded-full border border-transparent bg-[var(--surface-2)] px-2.5 py-2 text-label outline-none focus:border-[var(--accent)]"
             value={orientation}
             onChange={(e) =>
               setOrientation(

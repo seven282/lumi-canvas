@@ -42,7 +42,7 @@ export function EmotionCurve(props: {
       </p>
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="mt-1 h-[72px] w-full"
+        className="mt-1 h-18 w-full"
         role="img"
         aria-label={`情绪曲线共 ${points.length} 镜，高潮第 ${summary.peakIndex + 1} 镜，低谷第 ${summary.valleyIndex + 1} 镜`}
         preserveAspectRatio="none"
