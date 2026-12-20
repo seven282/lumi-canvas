@@ -202,3 +202,20 @@ html:not([data-tooltips="off"]) .zoom-tip-btn:hover .zoom-tip {
   summary { min-height: 44px; }
   .ui-chip { min-height: 36px; }
 }
+
+/* Main chrome touch targets (v1.6.8, code-review P1): the top
+ * bar, left rail and zoom capsule were 36px/32px on touch —
+ * below the 44pt HIG minimum the menus/dialogs already met.
+ * Coarse pointers only; desktop density unchanged. The zoom
+ * capsule keeps 40px-wide segments (9 segments x 44px would
+ * overflow a 390px phone and collide with the AI capsule);
+ * height is the full 44px and the % segment is 44px wide. */
+@media (pointer: coarse) {
+  .tool-rail-btn { width: 44px; height: 44px; }
+  .ui-icon-plain { width: 44px; height: 44px; }
+  .chrome-top button { min-height: 44px; }
+  .chrome-zoom button {
+    min-height: 44px;
+    min-width: 40px;
+  }
+}

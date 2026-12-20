@@ -145,7 +145,7 @@ tests/                     单元 + 安全 + 组件护栏测试
 | 组件 | 用途 | 关键参数 |
 |---|---|---|
 | `Button` | 弹窗/面板胶囊按钮 | `variant: primary/ghost/danger` |
-| `IconButton` | 圆形图标按钮（关闭/工具） | `variant: ghost/plain`，必须有 `aria-label` |
+| `IconButton` | 圆形图标按钮（关闭/工具） | `variant: ghost/plain/rail`（rail=左工具栏，粗指针 44px），必须有 `aria-label` |
 | `DarkBarButton` | 深色悬浮顶栏按钮 | `iconOnly` 方形图标位 |
 | `DarkBarDivider` | 深色顶栏分组竖线 | — |
 | `MenuItem` | 菜单行 | `sub` 缩进、`tone: danger/confirm` |
