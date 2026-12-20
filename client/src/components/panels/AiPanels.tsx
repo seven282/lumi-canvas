@@ -37,7 +37,7 @@ import { recipeOfGeneration, recipeSummary } from "../../lib/gen-reuse";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
-import { AdvancedFold, Chip, Spinner } from "../ui";
+import { AdvancedFold, Chip, Select, Spinner } from "../ui";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
@@ -325,7 +325,7 @@ export function GeneratePanel(props: {
           onInsertExample={() => setGenInstruction((cur) => `${cur ? `${cur}，` : ""}{{表情:挥手打招呼}}，{{背景:浅色纯背景}}`)} />
         <PromptStructured instruction={genInstruction} onReplace={setGenInstruction} />
         <div className="mt-2 flex gap-1.5">
-          <select
+          <Select
             aria-label="生成图片方向"
             className="w-[76px] shrink-0 rounded-full border border-transparent bg-[var(--surface-2)] px-2.5 py-2 text-[13px] outline-none focus:border-[var(--accent)]"
             value={orientation}
@@ -338,7 +338,7 @@ export function GeneratePanel(props: {
             <option value="portrait">竖版</option>
             <option value="square">方形</option>
             <option value="landscape">横版</option>
-          </select>
+          </Select>
           <button
             type="button"
             aria-label={

@@ -8,6 +8,7 @@ import { LayerSwatches } from "./LayersPanel";
 import { Bold, Trash2 } from "lucide-react";
 import type { useImageEditor } from "../../hooks/useImageEditor";
 
+import { ColorInput } from "../ui";
 export function ImageTextPanel(props: {
   ed: ReturnType<typeof useImageEditor>;
   showNotice: (t: string) => void;
@@ -219,8 +220,7 @@ export function ImageTextPanel(props: {
                     }}
                   >
                     +
-                    <input
-                      type="color"
+                    <ColorInput
                       aria-label="自定义文字颜色"
                       className="absolute inset-0 cursor-pointer opacity-0"
                       value={selectedLayer.color}

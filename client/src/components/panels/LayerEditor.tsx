@@ -10,6 +10,7 @@ import { LayerSwatches } from "./LayerSwatches";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Copy, ScissorsLineDashed, Trash2, Type, Upload } from "lucide-react";
 import type { LayersPanelProps } from "./LayersPanel";
 
+import { Select } from "../ui";
 export function LayerEditor(props: {
   layer: CardLayer;
   card: CanvasNode | null;
@@ -49,7 +50,7 @@ export function LayerEditor(props: {
       <div className="flex items-center gap-2">
         <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-[var(--dim)]">
           <span className="shrink-0">混合模式</span>
-          <select
+          <Select
             aria-label={`图层「${layer.name}」混合模式`}
             value={layer.blend}
             disabled={locked}
@@ -62,7 +63,7 @@ export function LayerEditor(props: {
             {BLEND_MODES.map((m) => (
               <option key={m.key} value={m.key}>{m.label}</option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <label className="flex items-center gap-2 text-xs font-medium text-[var(--dim)]">

@@ -5,7 +5,7 @@
 import type { CardLayerType } from "../../lib/core";
 import { TEXT_COLORS } from "../../lib/text-style";
 import { Image as ImageIcon, Paintbrush, Shapes, Square, Type } from "lucide-react";
-
+import { ColorInput } from "../ui";
 /** Colour swatches for layer editors (background / text / fill /
  *  stroke), with a custom colour picker and an optional 无/默认. */
 export function LayerSwatches(props: {
@@ -47,8 +47,7 @@ export function LayerSwatches(props: {
       ))}
       <label className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-[var(--border)] text-[var(--dim)]" title="自定义颜色">
         <Paintbrush size={13} aria-hidden="true" />
-        <input
-          type="color"
+        <ColorInput
           aria-label={`${props.label}：自定义颜色`}
           disabled={props.disabled}
           value={/^#[0-9a-f]{6}$/i.test(props.value) ? props.value : "#f96302"}
