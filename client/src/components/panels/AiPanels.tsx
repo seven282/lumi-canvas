@@ -317,7 +317,7 @@ export function GeneratePanel(props: {
         <div className="mt-2 flex gap-1.5">
           <Select
             aria-label="生成图片方向"
-            className="w-[76px] shrink-0 rounded-full border border-transparent bg-[var(--surface-2)] px-2.5 py-2 text-[13px] outline-none focus:border-[var(--accent)]"
+            className="w-[76px] shrink-0 rounded-full border border-transparent bg-[var(--surface-2)] px-2.5 py-2 text-label outline-none focus:border-[var(--accent)]"
             value={orientation}
             onChange={(e) =>
               setOrientation(
@@ -432,7 +432,7 @@ export function GeneratePanel(props: {
           <div className="space-y-2">
             {NEGATIVE_GROUPS.map((group) => (
               <div key={group.label} className="wrap-row" role="group" aria-label={`负向词：${group.label}`}>
-                <span className="text-[11px] font-medium text-[var(--dim)]">{group.label}</span>
+                <span className="text-caption font-medium text-[var(--dim)]">{group.label}</span>
                 {group.terms.map((term) => (
                   <Chip
                     key={term}

@@ -27,11 +27,11 @@ export function AiRenameBlock(props: {
           >
           {props.aiBusy ? "AI 起名中…" : props.aiPlan ? "AI 重新起名" : "AI 重命名"}
         </Button>
-        {props.nodeCount > 30 && <span className="text-[11px] text-[var(--dim)]">AI 一次最多 30 张，先处理前 30 张</span>}
+        {props.nodeCount > 30 && <span className="text-caption text-[var(--dim)]">AI 一次最多 30 张，先处理前 30 张</span>}
       </div>
       {props.aiError && <p role="alert" className="text-xs text-[var(--danger)]">{props.aiError}</p>}
       {props.aiPlan && (
-        <ul className="max-h-48 space-y-1 scroll-fade-y overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3 text-[13px]" aria-label="AI 重命名预览">
+        <ul className="max-h-48 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-[var(--surface-2)] p-3 text-label" aria-label="AI 重命名预览">
           {props.aiPlan.slice(0, 12).map((p) => (
             <li key={p.id} className="truncate"><span className="text-[var(--dim)]">{p.from || "未命名"}</span> → <span className="font-medium">{p.to}</span></li>
           ))}
@@ -64,10 +64,10 @@ export function ExtendSection(props: {
         ))}
       </div>
       <Checkbox align="start" label="以第一张卡为版式源套版" checked={props.templateFirst}
-        onChange={props.onTemplateFirst} className="text-[13px]">
+        onChange={props.onTemplateFirst} className="text-label">
         <span>批量套版：以第一张「{props.firstTitle || "未命名"}」为版式源，把它的颜色标记、标签、收藏夹套到所有副本</span>
       </Checkbox>
-      <p className="rounded-2xl bg-[var(--surface-2)] px-3 py-2 text-[13px]">{sizeExtendSummary(props.nodeCount, props.extendKeys)}</p>
+      <p className="rounded-card bg-[var(--surface-2)] px-3 py-2 text-label">{sizeExtendSummary(props.nodeCount, props.extendKeys)}</p>
       {props.extendError && <p role="alert" className="text-xs text-[var(--danger)]">{props.extendError}</p>}
     </div>
   );

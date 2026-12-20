@@ -19,11 +19,11 @@ export function TagCloud(props: {
   if (props.entries.length === 0) return null;
   return (
     <div
-      className="flex w-full flex-wrap items-baseline gap-x-2 gap-y-1 rounded-2xl bg-[var(--surface-2)] px-3 py-2"
+      className="flex w-full flex-wrap items-baseline gap-x-2 gap-y-1 rounded-card bg-[var(--surface-2)] px-3 py-2"
       role="group"
       aria-label="标签云：字越大，用这个标签的卡越多"
     >
-      <span className="text-[11px] font-medium text-[var(--dim)]">标签云</span>
+      <span className="text-caption font-medium text-[var(--dim)]">标签云</span>
       {props.entries.map((entry) => (
         <ToggleChip
           key={entry.tag}
@@ -34,7 +34,7 @@ export function TagCloud(props: {
           style={{ fontSize: tagCloudFontSize(entry.weight) }}
         >
           {entry.tag}
-          <span className="ml-0.5 text-[10px] tabular-nums opacity-70">
+          <span className="ml-0.5 text-caption tabular-nums opacity-70">
             {entry.count}
           </span>
         </ToggleChip>
@@ -58,7 +58,7 @@ export function CleanupSuggestions(props: {
   }
   return (
     <div className="w-full space-y-1" role="group" aria-label="智能清理建议">
-      <p className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--dim)]">
+      <p className="flex items-center gap-1.5 text-caption font-medium text-[var(--dim)]">
         <Sparkles size={12} className="shrink-0 text-[var(--accent)]" />
         智能清理建议（点一条只看这类卡，不会自动删）
         {props.activeKey && (

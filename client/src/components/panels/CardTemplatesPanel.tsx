@@ -3,7 +3,7 @@
 import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
-import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, SkeletonRows, RowButton, ToggleChip } from "../ui";
+import { DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, SkeletonRows, RowButton, ToggleChip } from "../ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, Trash2, X } from "lucide-react";
 
@@ -67,17 +67,7 @@ export function CardTemplatesPanel(props: {
           {templatesQuery.isPending ? (
 <SkeletonRows rows={3} label="读取模板中" />
           ) : templatesQuery.isError ? (
-            <div className="py-8 text-center">
-              <p className="text-sm text-[var(--dim)]">模板没读出来，模板还在。</p>
-              <Button
-                type="button"
-                aria-label="重新读取卡片模板"
-                onClick={() => void templatesQuery.refetch()}
-                variant="ghost" className="mt-3"
-              >
-                重新读取
-              </Button>
-            </div>
+            <EmptyState compact title="模板没读出来" hint="模板还在。" actionLabel="重新读取" actionAriaLabel="重新读取卡片模板" onAction={() => void templatesQuery.refetch()} />
           ) : templates.length === 0 ? (
             <EmptyState
               icon={<LayoutGrid size={22} />}
@@ -111,7 +101,7 @@ export function CardTemplatesPanel(props: {
                       <span className="block truncate font-medium">
                         {tpl.name}
                       </span>
-                      <span className="block text-[11px] text-[var(--dim)]">
+                      <span className="block text-caption text-[var(--dim)]">
                         {KIND_META[tpl.kind].label}卡
                       </span>
                     </span>
@@ -144,7 +134,7 @@ export function AssetsHeader(props: {
   return (
     <div className="border-b border-[var(--border)] px-3 pb-2.5 pt-safe-offset-3">
       <div className="flex items-center gap-2">
-        <h2 className="flex-1 text-[15px] font-semibold tracking-tight">
+        <h2 className="flex-1 text-body font-semibold tracking-tight">
           资产管理
           <span className="ml-2 text-xs font-normal text-[var(--dim)]">
             {props.countLabel}

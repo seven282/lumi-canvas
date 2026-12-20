@@ -429,7 +429,7 @@ export function Inspector(props: InspectorProps) {
             <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-[var(--dim)]">
               <span
                 aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${saveState === "saved" ? "bg-emerald-500" : "save-dot-busy bg-amber-500"}`}
+                className={`h-1.5 w-1.5 rounded-full ${saveState === "saved" ? "bg-[var(--success)]" : "save-dot-busy bg-[var(--warning)]"}`}
               />
               {saveState === "saved"
                 ? "已保存"

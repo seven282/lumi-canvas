@@ -8,8 +8,8 @@ import { tintOf } from "../../lib/tokens";
 import { type AssetSortMode } from "../../lib/smart-assets";
 import { type CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { Eye, EyeOff, Maximize, Sparkles, Star } from "lucide-react";
-import { IconButton, RowButton } from "../ui";
+import { Eye, EyeOff, Maximize, Sparkles } from "lucide-react";
+import { FavoriteStar, IconButton, RowButton } from "../ui";
 
 export function AssetRow(props: {
   node: CanvasNode;
@@ -56,12 +56,12 @@ export function AssetRow(props: {
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1 truncate text-[13px] font-medium">
+          <span className="flex items-center gap-1 truncate text-label font-medium">
             <span className={`truncate ${isHidden(n) ? "text-[var(--dim)] line-through" : ""}`} data-i18n-ignore={n.title ? true : undefined}>
               {n.title || "未命名"}
             </span>
             {isFavorite(n) && (
-              <Star size={12} fill="#f59e0b" color="#f59e0b" className="shrink-0" />
+              <FavoriteStar size={12} className="shrink-0" />
             )}
           </span>
           <span className="block truncate text-xs text-[var(--dim)]">
@@ -108,11 +108,7 @@ export function AssetRow(props: {
         onClick={() => onToggleFavorite(n)}
         variant="row" width={32} shape="square" className="shrink-0 justify-center hover:bg-[var(--surface)]"
       >
-        <Star
-          size={15}
-          fill={isFavorite(n) ? "#f59e0b" : "none"}
-          color={isFavorite(n) ? "#f59e0b" : "currentColor"}
-        />
+        <FavoriteStar size={15} filled={isFavorite(n)} />
       </IconButton>
     </div>
   );

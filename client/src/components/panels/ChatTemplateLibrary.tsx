@@ -65,7 +65,7 @@ export function ChatTemplateLibrary(props: {
           onClick={() => pick(tpl)}
           className="flex-1 min-w-0 items-baseline min-h-0 rounded-xl px-2.5 py-2"
         >
-          <span className="shrink-0 text-[13px] font-medium">{tpl.label}</span>
+          <span className="shrink-0 text-label font-medium">{tpl.label}</span>
           <span className="min-w-0 truncate text-xs text-[var(--dim)]">
             {tpl.text}
           </span>
@@ -85,7 +85,7 @@ export function ChatTemplateLibrary(props: {
   const section = (title: string, tpls: ChatTemplate[]) =>
     tpls.length > 0 ? (
       <div key={title}>
-        <p className="px-2.5 pb-0.5 pt-2 text-[11px] font-medium text-[var(--dim)]">
+        <p className="px-2.5 pb-0.5 pt-2 text-caption font-medium text-[var(--dim)]">
           {title}
         </p>
         {tpls.map(row)}
@@ -121,7 +121,7 @@ export function ChatTemplateLibrary(props: {
       {open && (
         <div
           aria-label="模板库"
-          className="mt-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5"
+          className="mt-2 rounded-card border border-[var(--border)] bg-[var(--surface)] p-1.5"
         >
           <ScrollRow
             label="模板分组"

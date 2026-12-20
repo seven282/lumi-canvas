@@ -4,7 +4,7 @@
 import { localeTag } from "../../lib/i18n";
 import { api } from "../../api";
 import { parseOpsLog, perfAssessment, summarizeOps } from "../../lib/core";
-import { Button, Spinner, Switch } from "../ui";
+import { Button, EmptyState, SkeletonRows, Switch } from "../ui";
 import { useQuery } from "@tanstack/react-query";
 import { Coins, Gauge, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -70,11 +70,11 @@ function PerfProfile(props: {
     window.setTimeout(finish, 3200);
   };
   return (
-    <div aria-label="画布性能剖析" className="mb-2 rounded-2xl bg-[var(--surface-2)] p-3.5">
+    <div aria-label="画布性能剖析" className="mb-2 rounded-card bg-[var(--surface-2)] p-3.5">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
         <Play size={16} className="text-[var(--accent)]" /> 性能剖析
         {result && (
-          <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${result.level === "high" ? "bg-[var(--danger-soft)] text-[var(--danger)]" : result.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${result.level === "high" ? "bg-[var(--danger-soft)] text-[var(--danger)]" : result.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
             {result.level === "high" ? "卡顿" : result.level === "warn" ? "略卡" : "流畅"}
           </span>
         )}
@@ -91,13 +91,13 @@ function PerfProfile(props: {
       </Button>
       {result && (
         <>
-          <div className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
+          <div className="mt-2 grid grid-cols-2 gap-2 text-label">
             <p>FPS<br /><span className="font-semibold tabular-nums">{result.fps}</span></p>
             <p>平均 / P95 帧<br /><span className="font-semibold tabular-nums">{result.avgMs} / {result.p95Ms} ms</span></p>
             <p>最慢一帧<br /><span className="font-semibold tabular-nums">{result.worstMs} ms</span></p>
             <p>卡顿帧（&gt;50ms）<br /><span className="font-semibold tabular-nums">{result.jankFrames} / {result.frames} 帧</span>{longTasks != null && <span className="text-[var(--dim)]"> · 长任务 {longTasks}</span>}</p>
           </div>
-          <p className="mt-2 text-[13px] leading-relaxed text-[var(--dim)]">{result.advice}</p>
+          <p className="mt-2 text-label leading-relaxed text-[var(--dim)]">{result.advice}</p>
           {result.level !== "ok" && !props.smoothMode && (
             <Button variant="primary" size="sm" className="mt-2 w-full"
               aria-label="剖析后开启流畅模式"
@@ -126,33 +126,21 @@ function GenerationCost() {
   const orientationLabel = (o: string) =>
     o === "portrait" ? "竖版" : o === "landscape" ? "横版" : o === "square" ? "方图" : o;
   return (
-    <div aria-label="生成成本统计" className="mb-2 rounded-2xl bg-[var(--surface-2)] p-3.5">
+    <div aria-label="生成成本统计" className="mb-2 rounded-card bg-[var(--surface-2)] p-3.5">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
         <Coins size={16} className="text-[var(--accent)]" /> 生成成本统计
-        <span className="text-[11px] font-normal text-[var(--dim)]">按生成次数计</span>
+        <span className="text-caption font-normal text-[var(--dim)]">按生成次数计</span>
       </p>
-      {statsQuery.isPending && (
-        <p className="flex items-center gap-2 py-4 text-sm text-[var(--dim)]">
-          <Spinner size={16} /> 统计生成记录…
-        </p>
-      )}
+      {statsQuery.isPending && <SkeletonRows rows={2} label="统计生成记录" />}
       {statsQuery.isError && (
-        <div className="py-3 text-center">
-          <p className="text-sm text-[var(--dim)]">生成统计没读出来。</p>
-          <Button variant="surface" size="sm" className="mt-2"
-            aria-label="重新读取生成成本统计"
-            onClick={() => void statsQuery.refetch()}
-          >
-            重新读取
-          </Button>
-        </div>
+        <EmptyState compact title="生成统计没读出来" actionLabel="重新读取" actionAriaLabel="重新读取生成成本统计" onAction={() => void statsQuery.refetch()} />
       )}
       {data && data.total === 0 && (
-        <p className="py-3 text-sm text-[var(--dim)]">还没有生成记录。</p>
+        <EmptyState inline title="还没有生成记录" />
       )}
       {data && data.total > 0 && (
         <>
-          <div className="mt-2 grid grid-cols-4 gap-2 text-center text-[13px]">
+          <div className="mt-2 grid grid-cols-4 gap-2 text-center text-label">
             {([
               ["今天", data.today],
               ["近 7 天", data.last7Days],
@@ -161,32 +149,32 @@ function GenerationCost() {
             ] as const).map(([label, value]) => (
               <p key={label} className="rounded-xl bg-[var(--surface)] px-1 py-2">
                 <span className="block text-base font-semibold tabular-nums">{value}</span>
-                <span className="text-[11px] text-[var(--dim)]">{label} 次</span>
+                <span className="text-caption text-[var(--dim)]">{label} 次</span>
               </p>
             ))}
           </div>
           <div aria-label="近 14 天生成趋势" className="mt-3 flex h-16 items-end gap-1">
             {data.byDay.map((d) => (
               <div key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                <span className="text-[10px] tabular-nums text-[var(--dim)]">{d.count > 0 ? d.count : ""}</span>
+                <span className="text-caption tabular-nums text-[var(--dim)]">{d.count > 0 ? d.count : ""}</span>
                 <div
                   className="w-full rounded-t bg-[var(--accent)]"
                   style={{ height: `${Math.max(4, (d.count / maxDay) * 40)}px`, opacity: d.count > 0 ? 1 : 0.25 }}
                 />
-                <span className="text-[9px] tabular-nums text-[var(--dim)]">{d.day.slice(8)}</span>
+                <span className="text-caption tabular-nums text-[var(--dim)]">{d.day.slice(8)}</span>
               </div>
             ))}
           </div>
-          <p className="mt-1 text-[11px] text-[var(--dim)]">近 14 天（柱下为日期）</p>
+          <p className="mt-1 text-caption text-[var(--dim)]">近 14 天（柱下为日期）</p>
           {data.byOrientation.length > 0 && (
-            <p className="mt-2 text-[13px]">
+            <p className="mt-2 text-label">
               {data.byOrientation
                 .map((o) => `${orientationLabel(o.orientation)} ${o.count} 次`)
                 .join(" · ")}
             </p>
           )}
           {data.byBoard.length > 0 && (
-            <ul className="mt-1.5 space-y-0.5 text-[13px] text-[var(--dim)]">
+            <ul className="mt-1.5 space-y-0.5 text-label text-[var(--dim)]">
               {data.byBoard.map((b) => (
                 <li key={b.boardId} className="flex justify-between gap-2">
                   <span className="min-w-0 truncate">「{b.boardName}」</span>
@@ -196,7 +184,7 @@ function GenerationCost() {
             </ul>
           )}
           {data.truncated && (
-            <p className="mt-1.5 text-[11px] text-[var(--dim)]">
+            <p className="mt-1.5 text-caption text-[var(--dim)]">
               记录超过 10000 次，趋势与排行按最近 10000 次统计，累计为总数。
             </p>
           )}
@@ -254,28 +242,28 @@ export function OpsTab(props: {
                   heapUsedMb, heapLimitMb, deviceMemoryGb,
                 });
                 return (
-                  <div aria-label="画布性能" className="mb-2 rounded-2xl bg-[var(--surface-2)] p-3.5">
+                  <div aria-label="画布性能" className="mb-2 rounded-card bg-[var(--surface-2)] p-3.5">
                     <p className="flex items-center gap-1.5 text-sm font-semibold">
                       <Gauge size={16} className="text-[var(--accent)]" /> 画布性能
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${assessment.level === "high" ? "bg-[var(--danger-soft)] text-[var(--danger)]" : assessment.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${assessment.level === "high" ? "bg-[var(--danger-soft)] text-[var(--danger)]" : assessment.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
                         {assessment.level === "high" ? "偏重" : assessment.level === "warn" ? "略重" : "流畅"}
                       </span>
                     </p>
-                    <div className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-label">
                       <p>打开耗时<br /><span className="font-semibold tabular-nums">{props.perf.openMs != null ? `${props.perf.openMs} ms` : "测量中…"}</span></p>
                       <p>卡片 / 图片卡<br /><span className="font-semibold tabular-nums">{props.perf.nodeCount} / {props.perf.imageCount} 张</span></p>
                       <p>当前渲染<br /><span className="font-semibold tabular-nums">{props.perf.visibleCount} 张</span><span className="text-[var(--dim)]">（画布外不渲染）</span></p>
                       <p>页面内存<br /><span className="font-semibold tabular-nums">{heapUsedMb != null ? `${Math.round(heapUsedMb)} MB` : "浏览器不提供"}</span>{deviceMemoryGb != null && <span className="text-[var(--dim)]"> · 设备约 {deviceMemoryGb}GB</span>}</p>
                     </div>
                     {assessment.reasons.length > 0 && (
-                      <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[13px] leading-relaxed text-[var(--dim)]">
+                      <ul className="mt-2 list-disc space-y-0.5 pl-4 text-label leading-relaxed text-[var(--dim)]">
                         {assessment.reasons.map((r) => <li key={r}>{r}</li>)}
                       </ul>
                     )}
                     <div className="mt-2.5 flex items-center gap-2">
                       <Switch checked={props.perf.smoothMode} label="流畅模式开关"
                         onChange={(v) => props.onToggleSmoothMode(v)} />
-                      <p className="min-w-0 flex-1 text-[13px]">
+                      <p className="min-w-0 flex-1 text-label">
                         流畅模式<span className="block text-xs text-[var(--dim)]">画布外的卡更早卸载、图片渐进加载（先缩略图后大图）</span>
                       </p>
                     </div>
@@ -292,7 +280,7 @@ export function OpsTab(props: {
               <PerfProfile smoothMode={props.perf.smoothMode} onToggleSmoothMode={props.onToggleSmoothMode} />
               <GenerationCost />
               <div className="grid grid-cols-2 gap-2" role="status" aria-label="运行状态概览">
-                <div className="rounded-2xl bg-[var(--surface-2)] p-3">
+                <div className="rounded-card bg-[var(--surface-2)] p-3">
                   <p className="text-xs text-[var(--dim)]">服务状态</p>
                   <p className="mt-1 text-sm font-semibold">
                     {healthQuery.isPending
@@ -310,7 +298,7 @@ export function OpsTab(props: {
                     </Button>
                   )}
                 </div>
-                <div className="rounded-2xl bg-[var(--surface-2)] p-3">
+                <div className="rounded-card bg-[var(--surface-2)] p-3">
                   <p className="text-xs text-[var(--dim)]">待同步离线编辑</p>
                   <p className="mt-1 text-sm font-semibold">
                     {props.offlineQueueCount} 项
@@ -324,24 +312,24 @@ export function OpsTab(props: {
                     </Button>
                   )}
                 </div>
-                <div className="rounded-2xl bg-[var(--surface-2)] p-3">
+                <div className="rounded-card bg-[var(--surface-2)] p-3">
                   <p className="text-xs text-[var(--dim)]">近 1 小时生成 / AI</p>
                   <p className="mt-1 text-sm font-semibold">
                     {opsQuery.data
                       ? `${opsQuery.data.counts.generateLastHour} 次生成 · ${opsQuery.data.counts.aiLastHour} 次 AI`
                       : "—"}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--dim)]">
+                  <p className="mt-0.5 text-caption text-[var(--dim)]">
                     防刷上限：每分钟 60 次
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[var(--surface-2)] p-3">
+                <div className="rounded-card bg-[var(--surface-2)] p-3">
                   <p className="text-xs text-[var(--dim)]">本机记录</p>
                   <p className="mt-1 text-sm font-semibold">
                     错误 {localSummary.errors} · 慢操作 {localSummary.slow} ·
                     离线排队 {localSummary.offline}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--dim)]">
+                  <p className="mt-0.5 text-caption text-[var(--dim)]">
                     保存冲突 {localSummary.conflicts} 次
                     {localSummary.slowestMs > 0
                       ? ` · 最慢 ${(localSummary.slowestMs / 1000).toFixed(1)} 秒`
@@ -349,32 +337,14 @@ export function OpsTab(props: {
                   </p>
                 </div>
               </div>
-              {opsQuery.isPending && (
-                <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-                  <Spinner size={16} /> 读取运行记录…
-                </p>
-              )}
+              {opsQuery.isPending && <SkeletonRows rows={3} label="读取运行记录" />}
               {opsQuery.isError && (
-                <div className="py-8 text-center">
-                  <p className="text-sm text-[var(--dim)]">
-                    运行记录没读出来，画布数据不受影响。
-                  </p>
-                  <Button
-                    type="button"
-                    aria-label="重新读取运行记录"
-                    onClick={() => void opsQuery.refetch()}
-                    variant="ghost" className="mt-3"
-                  >
-                    重新读取
-                  </Button>
-                </div>
+                <EmptyState compact title="运行记录没读出来" hint="画布数据不受影响。" actionLabel="重新读取" actionAriaLabel="重新读取运行记录" onAction={() => void opsQuery.refetch()} />
               )}
               {!opsQuery.isPending &&
                 !opsQuery.isError &&
                 (opsQuery.data?.entries.length ?? 0) === 0 && (
-                  <p className="py-8 text-center text-sm text-[var(--dim)]">
-                    还没有异常记录。
-                  </p>
+                  <EmptyState compact title="还没有异常记录" />
                 )}
               <ul className="mt-2 divide-y divide-[var(--border)]">
                 {(opsQuery.data?.entries ?? []).map((entry) => (

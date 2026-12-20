@@ -32,12 +32,12 @@ export function TemplateVarsField(props: {
     );
   }
   return (
-    <div className="mt-2 space-y-1.5 rounded-2xl bg-[var(--surface-2)] p-2.5" aria-label="提示词模板变量">
-      <p className="text-[11px] font-medium text-[var(--dim)]">模板变量 · 填好再生成，模板本身会进历史方便复用</p>
+    <div className="mt-2 space-y-1.5 rounded-card bg-[var(--surface-2)] p-2.5" aria-label="提示词模板变量">
+      <p className="text-caption font-medium text-[var(--dim)]">模板变量 · 填好再生成，模板本身会进历史方便复用</p>
       {props.vars.map((v) => (
-        <label key={v.name} className="flex items-center gap-2 text-[13px]">
+        <label key={v.name} className="flex items-center gap-2 text-label">
           <span className="w-20 shrink-0 truncate font-medium">{v.name}</span>
-          <Input variant="bare" aria-label={`模板变量 ${v.name}`} value={props.values[v.name] ?? ""} onChange={(e) => props.onChange(v.name, e.target.value)} placeholder={v.defaultValue ? `默认：${v.defaultValue}` : `填${v.name}`} className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface)] px-3 py-1.5 text-[13px] outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]" />
+          <Input variant="bare" aria-label={`模板变量 ${v.name}`} value={props.values[v.name] ?? ""} onChange={(e) => props.onChange(v.name, e.target.value)} placeholder={v.defaultValue ? `默认：${v.defaultValue}` : `填${v.name}`} className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface)] px-3 py-1.5 text-label outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)]" />
         </label>
       ))}
       {props.missing.length > 0 && (

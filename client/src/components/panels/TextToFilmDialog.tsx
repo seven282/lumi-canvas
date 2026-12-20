@@ -41,7 +41,7 @@ export function TextToFilmDialog(props: {
         />
         {sources.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-3" role="group" aria-label="从画布文本卡取文案">
-            <span className="text-[11px] font-medium text-[var(--dim)]">取自画布</span>
+            <span className="text-caption font-medium text-[var(--dim)]">取自画布</span>
             {sources.slice(0, 8).map((node) => (
               <Chip
                 key={node.id}
@@ -60,7 +60,7 @@ export function TextToFilmDialog(props: {
         <label className="block pt-3 text-xs font-medium text-[var(--dim)]" htmlFor="text-to-film-script">
           文案（空行分段，每段一镜；长段按句拆）
         </label>
-        <Textarea variant="bare" id="text-to-film-script" aria-label="图文成片文案" value={script} onChange={(e) => setScript(e.target.value)} rows={7} placeholder={"小鹿推开木门，探出头来。\n\n等我一下，马上就好！"} className="mt-1.5 w-full resize-y rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm leading-relaxed outline-none focus:border-[var(--accent)]" />
+        <Textarea variant="bare" id="text-to-film-script" aria-label="图文成片文案" value={script} onChange={(e) => setScript(e.target.value)} rows={7} placeholder={"小鹿推开木门，探出头来。\n\n等我一下，马上就好！"} className="mt-1.5 w-full resize-y rounded-card border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm leading-relaxed outline-none focus:border-[var(--accent)]" />
         <p aria-label="拆镜预览摘要" className="pt-2 text-xs text-[var(--dim)]">
           {filmSummary(segments)}
           {segments.length > 0 && props.existingShots > 0
@@ -84,7 +84,7 @@ export function TextToFilmDialog(props: {
               </li>
             ))}
             {segments.length > 8 && (
-              <li className="px-2.5 text-[11px] text-[var(--dim)]">
+              <li className="px-2.5 text-caption text-[var(--dim)]">
                 还有 {segments.length - 8} 镜…
               </li>
             )}

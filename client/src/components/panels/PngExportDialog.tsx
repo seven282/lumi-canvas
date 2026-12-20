@@ -5,7 +5,7 @@
 import { formatMeta } from "../../lib/image-format";
 import { type CanvasNode } from "../../lib/types";
 import { FormatPicker, WatermarkFold } from "./PngExportExtras";
-import { Button, AdvancedFold, Checkbox, DialogHeader, DialogPanel, DialogShell, Spinner, ToggleChip } from "../ui";
+import { Button, AdvancedFold, Checkbox, DialogHeader, DialogPanel, DialogShell, SkeletonBlock, Spinner, ToggleChip } from "../ui";
 import { CutoutSlider } from "./CutoutSlider";
 import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
 import { usePngExport } from "../../hooks/usePngExport";
@@ -57,7 +57,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
         </div>
 
         <div
-          className="relative mt-3 max-h-[44vh] overflow-auto rounded-2xl"
+          className="relative mt-3 max-h-[44vh] overflow-auto rounded-card"
           style={previewBgStyle}
         >
           <div
@@ -84,14 +84,14 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 {watermark.position === "tile" ? (
                   <div className="absolute inset-[-30%] grid grid-cols-3 items-center justify-items-center" style={{ transform: "rotate(-24deg)", opacity: watermark.opacity / 100 }}>
                     {Array.from({ length: 9 }).map((_, i) => (
-                      <span key={i} className="whitespace-nowrap text-sm font-semibold text-white" style={{ textShadow: "0 1px 4px rgba(0,0,0,0.6)" }}>{watermark.text}</span>
+                      <span key={i} className="whitespace-nowrap text-sm font-semibold text-[var(--on-solid)]" style={{ textShadow: "var(--shadow-text)" }}>{watermark.text}</span>
                     ))}
                   </div>
                 ) : (
-                  <span className="absolute whitespace-nowrap text-sm font-semibold text-white"
+                  <span className="absolute whitespace-nowrap text-sm font-semibold text-[var(--on-solid)]"
                     style={{
                       opacity: watermark.opacity / 100,
-                      textShadow: "0 1px 4px rgba(0,0,0,0.6)",
+                      textShadow: "var(--shadow-text)",
                       ...(watermark.position === "bottom-right" ? { right: 12, bottom: 10 }
                         : watermark.position === "bottom-left" ? { left: 12, bottom: 10 }
                         : watermark.position === "top-right" ? { right: 12, top: 10 }
@@ -149,19 +149,13 @@ export function PngExportDialog(props: PngExportDialogProps) {
               </div>
             )}
           </div>
-          {!img && (
-            <p className="flex h-48 items-center justify-center gap-2 text-sm text-[var(--dim)]">
-              {loadError ? (
-                "图片加载失败"
-              ) : (
-                <>
-                  <Spinner size={16} /> 加载图片中…
-                </>
-              )}
-            </p>
-          )}
+          {!img && (loadError ? (
+            <p className="flex h-48 items-center justify-center text-sm text-[var(--dim)]">图片加载失败</p>
+          ) : (
+            <SkeletonBlock label="加载图片中…" className="h-48" />
+          ))}
           {computing && (
-            <p className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white">
+            <p className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full bg-[var(--overlay)] px-2.5 py-1 text-xs font-medium text-[var(--on-solid)]">
               <Spinner size={13} /> 精细抠图中…
             </p>
           )}
@@ -215,12 +209,12 @@ export function PngExportDialog(props: PngExportDialogProps) {
           result &&
           !result.alreadyTransparent &&
           result.coverage > 0.97 && (
-            <p className="mt-1.5 text-xs leading-relaxed text-amber-600 dark:text-amber-400">
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--warning)]">
               背景几乎没去掉：展开高级设置调高「去除强度」，或用擦除笔刷。
             </p>
           )}
         {mode === "transparent" && result && result.coverage < 0.03 && (
-          <p className="mt-1.5 text-xs leading-relaxed text-amber-600 dark:text-amber-400">
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--warning)]">
             主体快被去没了：展开高级设置调低「去除强度」，或用补回笔刷。
           </p>
         )}
@@ -367,7 +361,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
               label="裁掉透明边距"
               checked={trim}
               onChange={setTrim}
-              className="ml-1 text-[13px] font-medium"
+              className="ml-1 text-label font-medium"
             >
               裁掉透明边距
             </Checkbox>

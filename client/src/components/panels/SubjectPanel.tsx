@@ -5,7 +5,7 @@ import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { subjectBundleSummary } from "../../lib/subject-asset";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, Input } from "../ui";
+import { Button, EmptyState, Input, SkeletonRows } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fingerprint, Package, Plus, Search, Trash2 } from "lucide-react";
@@ -16,7 +16,7 @@ function SubjectRow(props: {
   summary?: string; accent?: boolean; children?: ReactNode;
 }) {
   return (
-    <div className={`mb-1.5 flex items-center gap-2.5 rounded-2xl p-2 ${props.accent ? "bg-[var(--accent-soft)]" : "bg-[var(--surface-2)]"}`}>
+    <div className={`mb-1.5 flex items-center gap-2.5 rounded-card p-2 ${props.accent ? "bg-[var(--accent-soft)]" : "bg-[var(--surface-2)]"}`}>
       {props.imageUrl ? (
         <SafeImage src={props.imageUrl} alt="" compact className="h-14 w-14 shrink-0 rounded-xl object-cover" />
       ) : (
@@ -106,11 +106,9 @@ export function SubjectPanel(props: {
             <p className="px-2 pb-1.5 pt-2 text-xs font-semibold text-[var(--dim)]">各项目主体卡</p>
           </>
         )}
-        {library.isPending && <p className="px-2 py-6 text-center text-sm text-[var(--dim)]">加载主体库…</p>}
+        {library.isPending && <SkeletonRows rows={3} label="加载主体库" />}
         {!library.isPending && items.length === 0 && (
-          <p className="px-3 py-8 text-center text-sm leading-relaxed text-[var(--dim)]">
-            还没有主体，先建主体卡。参考图转文字描述，不能锁脸。
-          </p>
+          <EmptyState compact title="还没有主体" hint="先建主体卡。参考图转文字描述，不能锁脸。" />
         )}
         {items.map((it) => (
           <SubjectRow key={it.id} imageUrl={it.imageUrl} title={it.title || "未命名主体"}

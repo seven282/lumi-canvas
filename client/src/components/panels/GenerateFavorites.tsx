@@ -4,8 +4,7 @@
 // two saved parameter presets side by side with differences
 // highlighted before either is applied.
 import { useState } from "react";
-import { Star } from "lucide-react";
-import { Chip, ToggleChip } from "../ui";
+import { Chip, FavoriteStar, ToggleChip } from "../ui";
 import { isPromptFavorite } from "../../lib/prompt-history";
 import {
 compareGenPresets,
@@ -35,8 +34,8 @@ export function PromptHistoryFavorites(props: {
           role="group"
           aria-label="提示词收藏"
         >
-          <span className="flex items-center gap-0.5 text-[11px] font-medium text-[var(--dim)]">
-            <Star size={11} fill="#f59e0b" color="#f59e0b" /> 收藏
+          <span className="flex items-center gap-0.5 text-caption font-medium text-[var(--dim)]">
+            <FavoriteStar size={11} /> 收藏
           </span>
           {props.favorites.slice(0, 8).map((entry) => (
             <Chip
@@ -55,7 +54,7 @@ export function PromptHistoryFavorites(props: {
         aria-label="提示词历史"
       >
         {props.history.length > 0 && (
-          <span className="text-[11px] font-medium text-[var(--dim)]">历史</span>
+          <span className="text-caption font-medium text-[var(--dim)]">历史</span>
         )}
         {props.history.slice(0, 6).map((entry) => (
           <Chip
@@ -73,11 +72,7 @@ export function PromptHistoryFavorites(props: {
             onClick={() => props.onToggleFavorite(current)}
             active={starred} tone="warning" size="xs" className="gap-1 px-2.5 py-1 text-xs"
           >
-            <Star
-              size={12}
-              fill={starred ? "#f59e0b" : "none"}
-              color={starred ? "#f59e0b" : "currentColor"}
-            />
+            <FavoriteStar size={12} filled={starred} />
             {starred ? "已收藏" : "收藏这句"}
           </ToggleChip>
         )}
@@ -105,7 +100,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
         role="group"
         aria-label="模型参数对比：选两个预设"
       >
-        <span className="text-[11px] font-medium text-[var(--dim)]">
+        <span className="text-caption font-medium text-[var(--dim)]">
           参数对比（选两个）
         </span>
         {props.presets.map((preset) => (
@@ -121,7 +116,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
       {chosen.length === 2 && chosen[0] && chosen[1] && (
         <div
           aria-label={`参数对比：${chosen[0].name} 与 ${chosen[1].name}`}
-          className="overflow-hidden rounded-2xl bg-[var(--surface-2)] text-xs"
+          className="overflow-hidden rounded-card bg-[var(--surface-2)] text-xs"
         >
           <div className="grid grid-cols-[64px_1fr_1fr] gap-2 px-2.5 py-1.5 font-semibold">
             <span className="text-[var(--dim)]">参数</span>
@@ -138,7 +133,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
               <span className="min-w-0 break-words">{row.b}</span>
             </div>
           ))}
-          <p className="px-2.5 py-1.5 text-[11px] text-[var(--dim)]">
+          <p className="px-2.5 py-1.5 text-caption text-[var(--dim)]">
             高亮行是两个配方不一样的地方，套用前先看这里。
           </p>
         </div>

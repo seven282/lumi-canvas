@@ -9,7 +9,7 @@ import { summaryLines, tagsOf } from "../../lib/node-utils";
 import { saveBlob, saveNoticeText } from "../../lib/save-file";
 import { type CanvasNode, type Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, ScrollRow, Spinner, useDialogKeyboard, Input, IconButton, ToggleChip } from "../ui";
+import { Button, EmptyState, ScrollRow, SkeletonRows, Spinner, useDialogKeyboard, Input, IconButton, ToggleChip } from "../ui";
 import { ChevronLeft, ChevronRight, Copy, Download, Eye, GitCompare, History, Maximize, ScissorsLineDashed, SquarePen, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { FIELDS } from "../../lib/fields";
@@ -81,7 +81,7 @@ export function HistoryPanel(props: {
   const diffLines = (diff: ReturnType<typeof diffBoardStates>, labels: {
     added: string; removed: string;
   }) => (
-    <div className="mt-2 space-y-1.5 text-[13px] leading-relaxed">
+    <div className="mt-2 space-y-1.5 text-label leading-relaxed">
       <p className="flex flex-wrap gap-1.5">
         <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-xs font-medium text-[var(--success)]">{labels.added} {diff.added.length}</span>
         <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-xs font-medium text-[var(--danger)]">{labels.removed} {diff.removed.length}</span>
@@ -106,7 +106,7 @@ export function HistoryPanel(props: {
     >
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
         <History size={17} className="text-[var(--accent)]" />
-        <h2 className="flex-1 text-[15px] font-semibold tracking-tight">
+        <h2 className="flex-1 text-body font-semibold tracking-tight">
           版本历史
         </h2>
         <IconButton
@@ -142,9 +142,9 @@ export function HistoryPanel(props: {
           </Button>
         </div>
       )}
-      {previewError && <p className="px-4 pt-2 text-[13px] text-[var(--danger)]">{previewError}</p>}
+      {previewError && <p className="px-4 pt-2 text-label text-[var(--danger)]">{previewError}</p>}
       {(preview || pairDiff) && (
-        <div aria-label="版本对比结果" className="mx-3 mt-2.5 shrink-0 overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-3" style={{ maxHeight: "42%" }}>
+        <div aria-label="版本对比结果" className="mx-3 mt-2.5 shrink-0 overflow-y-auto rounded-card bg-[var(--surface-2)] p-3" style={{ maxHeight: "42%" }}>
           {pairDiff ? (
             <>
               <p className="flex items-center gap-1.5 text-sm font-semibold">
@@ -189,38 +189,22 @@ export function HistoryPanel(props: {
         </div>
       )}
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-2 py-2">
-        {props.loading && (
-          <p className="flex items-center justify-center gap-2 px-2 py-6 text-sm text-[var(--dim)]">
-            <Spinner size={16} /> 读取版本中…
-          </p>
-        )}
+        {props.loading && <SkeletonRows rows={3} label="读取版本中" />}
         {!props.loading && props.loadError && (
-          <div className="px-2 py-6 text-center">
-            <p className="text-sm text-[var(--dim)]">版本没读出来，版本还在。</p>
-            <Button
-              type="button"
-              aria-label="重新读取版本历史"
-              onClick={props.onRetryLoad}
-              variant="ghost" className="mt-3"
-            >
-              重新读取
-            </Button>
-          </div>
+          <EmptyState compact title="版本没读出来" hint="版本还在。" actionLabel="重新读取" actionAriaLabel="重新读取版本历史" onAction={props.onRetryLoad} />
         )}
         {!props.loading && !props.loadError && props.snapshots.length === 0 && (
-          <p className="px-2 py-6 text-center text-sm text-[var(--dim)]">
-            还没有版本
-          </p>
+          <EmptyState compact title="还没有版本" />
         )}
         {props.snapshots.map((snap, i) => (
           <div
             key={snap.id}
-            className="stagger-in rounded-2xl px-2.5 py-2.5 hover:bg-[var(--surface-2)]"
+            className="stagger-in rounded-card px-2.5 py-2.5 hover:bg-[var(--surface-2)]"
             style={{ animationDelay: `${Math.min(i * 25, 200)}ms` }}
           >
             <div className="flex items-center gap-2">
               <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${
                   snap.kind === "manual"
                     ? "bg-[var(--accent-soft)] text-[var(--accent)]"
                     : "bg-[var(--surface-2)] text-[var(--dim)]"
@@ -356,14 +340,14 @@ export function ImagePreview(props: {
       onClick={props.onClose}
     >
       <div
-        className="flex items-center gap-2 px-4 pb-2 pt-safe-offset-3 text-white"
+        className="flex items-center gap-2 px-4 pb-2 pt-safe-offset-3 text-[var(--on-solid)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold tracking-tight">
+          <p className="truncate text-body font-semibold tracking-tight">
             {node.title || "未命名"}
           </p>
-          <p className="text-xs text-white/60">
+          <p className="text-xs text-[var(--on-solid-dim)]">
             {KIND_META[node.kind].label} · {index + 1} / {sorted.length}
             {tagsOf(node).length > 0 ? ` · ${tagsOf(node).join(" ")}` : ""}
           </p>
@@ -442,7 +426,7 @@ export function ImagePreview(props: {
           src={node.imageUrl ?? ""}
           placeholderSrc={node.thumbUrl ?? undefined}
           alt={`${node.title || KIND_META[node.kind].label}大图预览`}
-          className="dialog-in max-h-full max-w-full rounded-2xl object-contain shadow-2xl"
+          className="dialog-in max-h-full max-w-full rounded-card object-contain shadow-2xl"
         />
         {sorted.length > 1 && (
           <>
@@ -470,7 +454,7 @@ export function ImagePreview(props: {
           className="mx-auto w-full max-w-3xl px-4 pb-safe-offset-4"
           onClick={(e) => e.stopPropagation()}
         >
-          <p className="max-h-24 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl bg-white/10 p-3 text-[13px] leading-relaxed text-white/85">
+          <p className="max-h-24 overflow-y-auto whitespace-pre-wrap break-words rounded-card bg-[var(--solid-fill)] p-3 text-label leading-relaxed text-[var(--on-solid)]">
             {promptText}
           </p>
         </div>

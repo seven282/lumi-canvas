@@ -50,7 +50,7 @@ export function MultiAngleDialog(props: {
             <ToggleChip key={preset.key}  aria-label={`套用预设：${preset.label}（${preset.desc}）`}
               aria-pressed={preset.angleKeys.length === picked.length && preset.angleKeys.every((k) => picked.includes(k))}
               onClick={() => setPicked(preset.angleKeys)}
-              active={preset.angleKeys.length === picked.length && preset.angleKeys.every((k) => picked.includes(k))} size="sm" className="py-1.5 text-[13px]">
+              active={preset.angleKeys.length === picked.length && preset.angleKeys.every((k) => picked.includes(k))} size="sm" className="py-1.5 text-label">
               {preset.label}
             </ToggleChip>
           ))}
@@ -58,7 +58,7 @@ export function MultiAngleDialog(props: {
         <div className="mt-2.5 grid grid-cols-3 gap-2" role="group" aria-label="选择要生成的角度">
           {ANGLE_DEFS.map((def) => (
             <ToggleChip key={def.key}  aria-label={`生成${def.label}角度`} aria-pressed={picked.includes(def.key)} onClick={() => toggle(def.key)}
-              active={picked.includes(def.key)} size="lg" className="rounded-2xl py-3 text-sm">
+              active={picked.includes(def.key)} size="lg" className="rounded-card py-3 text-sm">
               {def.label}
             </ToggleChip>
           ))}
@@ -315,7 +315,7 @@ export function VariantPicker(props: {
             </p>
             <p className="mt-1 text-xs text-[var(--dim)]">点候选图右下角「对比」选两版并排看，再选优放回。</p>
             {compareIds.length === 2 && (
-              <div aria-label="两版候选并排对比" className="mt-2 grid grid-cols-2 gap-2 rounded-2xl bg-[var(--surface-2)] p-2">
+              <div aria-label="两版候选并排对比" className="mt-2 grid grid-cols-2 gap-2 rounded-card bg-[var(--surface-2)] p-2">
                 {compareIds.map((ci) => {
                   const slot = slots[ci];
                   if (!slot?.imageUrl) return null;
@@ -356,7 +356,7 @@ export function VariantPicker(props: {
                         setSelected(i);
                       }
                     }}
-                    variant="surface" className="w-full aspect-[4/5] rounded-2xl opacity-70"
+                    variant="surface" className="w-full aspect-[4/5] rounded-card opacity-70"
                     style={{
                       boxShadow:
                         selected === i
@@ -392,7 +392,7 @@ export function VariantPicker(props: {
                       </span>
                     )}
                   </TileButton>
-                  <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white">
+                  <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-[var(--overlay)] px-1.5 py-0.5 text-caption font-medium text-[var(--on-solid)]">
                     {i + 1}
                     {slot.placed ? " · 已放回" : ""}
                   </span>
@@ -408,7 +408,7 @@ export function VariantPicker(props: {
                       onClick={() => setCompareIds((prev) =>
                         prev.includes(i) ? prev.filter((x) => x !== i) : [...prev.slice(-1), i],
                       )}
-                      active={compareIds.includes(i)} tone="selection" inactive="overlay" size="xs" className={`absolute bottom-1.5 right-1.5 px-2 py-1 font-semibold text-[11px] bg-black/55 ${compareIds.includes(i) ? "" : "bg-black/55"}`}
+                      active={compareIds.includes(i)} tone="selection" inactive="overlay" size="xs" className={`absolute bottom-1.5 right-1.5 px-2 py-1 font-semibold text-caption bg-[var(--overlay)] ${compareIds.includes(i) ? "" : "bg-[var(--overlay)]"}`}
                     >
                       对比
                     </ToggleChip>

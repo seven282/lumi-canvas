@@ -262,7 +262,7 @@ export function BoardMenu(props: {
             aria-expanded={showArchived}
             aria-label={`${showArchived ? "收起" : "展开"}已归档项目，共 ${archivedBoards.length} 个`}
             onClick={() => setShowArchived((v) => !v)}
-            size="sm" className="w-full rounded-xl gap-1.5 px-2.5 py-2 text-[13px] text-[var(--dim)]"
+            size="sm" className="w-full rounded-xl gap-1.5 px-2.5 py-2 text-label text-[var(--dim)]"
           >
             <Archive size={14} className="shrink-0" />
             已归档 · {archivedBoards.length}
@@ -343,7 +343,7 @@ export function BoardMenu(props: {
           <RowButton
             aria-label="一句话 AI 建项目"
             onClick={props.onOpenStory}
-            variant="accentSoft" size="lg" className="w-full mt-2 rounded-2xl py-2.5"
+            variant="accentSoft" size="lg" className="w-full mt-2 rounded-card py-2.5"
           >
             <Bot size={17} className="shrink-0 text-[var(--accent)]" />
             <span className="text-sm font-semibold text-[var(--accent)]">
@@ -365,12 +365,12 @@ export function BoardMenu(props: {
                     name: newName.trim() || label,
                   })
                 }
-                variant="surface" className="rounded-2xl px-2 py-2.5 hover:bg-[var(--border)]"
+                variant="surface" className="rounded-card px-2 py-2.5 hover:bg-[var(--border)]"
               >
-                <span className="block text-[13px] font-medium leading-snug">
+                <span className="block text-label font-medium leading-snug">
                   {label}
                 </span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-[var(--dim)]">
+                <span className="mt-0.5 block text-caption leading-snug text-[var(--dim)]">
                   {desc} · {cardCount} 卡
                 </span>
               </TileButton>

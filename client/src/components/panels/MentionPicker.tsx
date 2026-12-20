@@ -4,7 +4,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { mentionNameOf, type MentionCandidate } from "../../lib/at-mention";
 import { type CanvasNode } from "../../lib/types";
 import { X } from "lucide-react";
-import { IconButton, RowButton } from "../ui";
+import { EmptyState, IconButton, RowButton } from "../ui";
 
 export function MentionPicker(props: {
   candidates: MentionCandidate[];
@@ -13,16 +13,16 @@ export function MentionPicker(props: {
 }) {
   if (props.candidates.length === 0) {
     return (
-      <p className="mt-2 px-3 text-[13px] text-[var(--dim)]">
-        没有匹配的卡，给主体填 @名后再试。
-      </p>
+      <div className="mt-2 px-3">
+        <EmptyState inline title="没有匹配的卡，给主体填 @名后再试。" />
+      </div>
     );
   }
   return (
     <div
       role="listbox"
       aria-label="@引用选择"
-      className="scroll-fade-y mt-2 max-h-56 overflow-y-auto rounded-2xl bg-[var(--surface-2)] p-1.5"
+      className="scroll-fade-y mt-2 max-h-56 overflow-y-auto rounded-card bg-[var(--surface-2)] p-1.5"
     >
       {props.candidates.map((c) => {
         const node = props.nodesById.get(c.id);
@@ -76,7 +76,7 @@ export function MentionChips(props: {
         .filter((n) => !props.excludeIds.includes(n.id))
         .map((n) => (
           <span key={`m-${n.id}`} className="flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] py-1 pl-2.5 pr-1">
-            <span className="max-w-[140px] truncate text-[13px] font-medium text-[var(--accent)]">
+            <span className="max-w-[140px] truncate text-label font-medium text-[var(--accent)]">
               @{(n.data.alias ?? "").trim() || n.title || KIND_META[n.kind].label}
             </span>
             <IconButton

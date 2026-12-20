@@ -21,7 +21,7 @@ export function SmartAlbumGrid(props: {
   }
   return (
     <div aria-label={`智能相册：${albumSummary(props.albums)}`} className="px-1.5 py-1">
-      <p className="px-1.5 pb-1.5 text-[11px] font-medium text-[var(--dim)]">
+      <p className="px-1.5 pb-1.5 text-caption font-medium text-[var(--dim)]">
         {albumSummary(props.albums)}，点相册只看里面的图
       </p>
       <div className="grid grid-cols-2 gap-2">
@@ -30,7 +30,7 @@ export function SmartAlbumGrid(props: {
             key={album.key}
             aria-label={`打开智能相册「${album.label}」，共 ${album.count} 张图片`}
             onClick={() => props.onPick(album)}
-            variant="surface" className="min-w-0 rounded-2xl p-1.5"
+            variant="surface" className="min-w-0 rounded-card p-1.5"
           >
             <span className="grid grid-cols-2 gap-1 overflow-hidden rounded-xl">
               {album.coverIds.map((id) => {
@@ -55,7 +55,7 @@ export function SmartAlbumGrid(props: {
                 ))}
             </span>
             <span className="flex items-baseline justify-between gap-1 px-1 pb-0.5 pt-1.5">
-              <span className="truncate text-[13px] font-semibold">{album.label}</span>
+              <span className="truncate text-label font-semibold">{album.label}</span>
               <span className="shrink-0 text-xs text-[var(--dim)]">{album.count} 张</span>
             </span>
           </TileButton>

@@ -11,12 +11,12 @@ function StrengthSlider(props: {
 }) {
   return (
     <label className="block">
-      <span className="flex items-center justify-between text-[13px]">
+      <span className="flex items-center justify-between text-label">
         <span className="font-medium">{props.label}</span>
         <span className="tabular-nums text-[var(--dim)]">{props.value} · {strengthLabel(props.value)}</span>
       </span>
       <Slider min={0} max={100} step={5} value={props.value} disabled={props.disabled} label={`${props.label}，当前 ${props.value}`} onChange={(v) => props.onChange(v)} className="mt-1 w-full disabled:opacity-40" />
-      <span className="text-[11px] leading-relaxed text-[var(--dim)]">{props.hint}</span>
+      <span className="text-caption leading-relaxed text-[var(--dim)]">{props.hint}</span>
     </label>
   );
 }
@@ -61,14 +61,14 @@ export function StrengthSliders(props: {
           onChange={(v) => props.onChange({ ...strength, styleStrength: v })}
         />
         <label className="block">
-          <span className="text-[13px] font-medium">风格参考图</span>
+          <span className="text-label font-medium">风格参考图</span>
           <Select variant="compact" aria-label="选择风格参考图" value={props.styleRefId ?? ""} onChange={(e) => props.onStyleRefChange(e.target.value ? Number(e.target.value) : null)} className="mt-1 focus:ring-2 focus:ring-[var(--accent)]">
             <option value="">不用风格参考</option>
             {props.styleCandidates.map((n) => (
               <option key={n.id} value={n.id}>{n.title || "未命名图片"}</option>
             ))}
           </Select>
-          <span className="text-[11px] leading-relaxed text-[var(--dim)]">转成画风文字描述，只借画风不借主体，可与主体参考图同用。</span>
+          <span className="text-caption leading-relaxed text-[var(--dim)]">转成画风文字描述，只借画风不借主体，可与主体参考图同用。</span>
         </label>
         {props.styleRefId != null && (
           <StrengthSlider

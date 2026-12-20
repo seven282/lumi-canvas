@@ -12,7 +12,7 @@ import { ChevronDown, Eye, EyeOff, GripVertical, Layers, Lock, LockOpen, Plus, X
 import { useEffect, useState } from "react";
 import { LAYER_TYPE_LABEL, layerTypeIcon } from "./LayerSwatches";
 import { LayerEditor } from "./LayerEditor";
-import { Button, IconButton, RowButton, ToggleChip } from "../ui";
+import { Button, EmptyState, IconButton, RowButton, ToggleChip } from "../ui";
 
 /** Layers panel, two scopes like the big tools:
  *  - one card selected: 图层 = that card's internal stack
@@ -92,7 +92,7 @@ export function LayersPanel(props: LayersPanelProps) {
     >
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 pb-2.5 pt-safe-offset-3">
         <Layers size={16} className="shrink-0 text-[var(--accent)]" />
-        <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-tight">
+        <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-tight">
           {showCard && card ? (
             <>
               图层
@@ -186,10 +186,10 @@ export function LayersPanel(props: LayersPanelProps) {
                         {layerTypeIcon(layer.type)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className={`block truncate text-[13px] font-medium ${layer.hidden ? "text-[var(--dim)] line-through" : ""}`}>
+                        <span className={`block truncate text-label font-medium ${layer.hidden ? "text-[var(--dim)] line-through" : ""}`}>
                           {layer.name}
                         </span>
-                        <span className="block truncate text-[11px] text-[var(--dim)]">
+                        <span className="block truncate text-caption text-[var(--dim)]">
                           {LAYER_TYPE_LABEL[layer.type]}
                           {layer.builtin ? "" : " · 添加层"}
                           {layer.hidden ? " · 已隐藏" : ""}
@@ -257,7 +257,7 @@ export function LayersPanel(props: LayersPanelProps) {
         <>
           <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
             {props.nodes.length === 0 && (
-              <p className="px-3 py-8 text-center text-sm text-[var(--dim)]">画布是空的，先建一张卡。</p>
+              <EmptyState compact title="画布是空的" hint="先建一张卡。" />
             )}
             {props.nodes.map((n) => (
               <div
@@ -298,10 +298,10 @@ export function LayersPanel(props: LayersPanelProps) {
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-[13px] font-medium ${isHidden(n) ? "text-[var(--dim)] line-through" : ""}`}>
+                    <span className={`block truncate text-label font-medium ${isHidden(n) ? "text-[var(--dim)] line-through" : ""}`}>
                       {n.title || KIND_META[n.kind].label}
                     </span>
-                    <span className="block truncate text-[11px] text-[var(--dim)]">
+                    <span className="block truncate text-caption text-[var(--dim)]">
                       {KIND_META[n.kind].label}{isPinned(n) ? " · 置顶" : ""}{isHidden(n) ? " · 已隐藏" : ""}{isLayerLocked(n) ? " · 已锁定" : ""}
                     </span>
                   </span>

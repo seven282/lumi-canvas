@@ -3,9 +3,10 @@
 import { clamp, fontPresetOf } from "../../lib/core";
 
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
+import { CONTENT_BRAND } from "../../lib/tokens";
 import { type CanvasNode } from "../../lib/types";
 import { OverlayShapeSvg } from "../canvas/OverlaySvg";
-import { Button, DialogHeader, DialogPanel, DialogShell, Spinner, Input, Slider, IconButton, SwatchButton, ToggleChip } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, SkeletonBlock, Input, Slider, IconButton, SwatchButton, ToggleChip } from "../ui";
 import { Crop, Eraser, Paintbrush, PenLine, Sparkles, Trash2, Type } from "lucide-react";
 import { useImageEditor } from "../../hooks/useImageEditor";
 import { ImageTextPanel } from "./ImageTextPanel";
@@ -60,7 +61,7 @@ export function ImageEditor(props: ImageEditorProps) {
               aria-selected={tab === key}
               aria-label={label}
               onClick={() => setTab(key)}
-              active={tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-[13px]"
+              active={tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-label"
             >
               <Icon size={14} /> {label}
             </ToggleChip>
@@ -70,7 +71,7 @@ export function ImageEditor(props: ImageEditorProps) {
 
         <div
           ref={stageRef}
-          className="relative mt-3 h-[50vh] overflow-hidden rounded-2xl sm:h-[54vh]"
+          className="relative mt-3 h-[50vh] overflow-hidden rounded-card sm:h-[54vh]"
           style={{
             background:
               "repeating-conic-gradient(var(--surface-2) 0% 25%, var(--surface) 0% 50%) 0 0 / 20px 20px",
@@ -137,7 +138,7 @@ export function ImageEditor(props: ImageEditorProps) {
               ))}
               {tab === "paint" && (
                 <ToggleChip  aria-label="橡皮擦涂抹" aria-pressed={brushErase} onClick={() => setBrushErase((v) => !v)}
-                  active={brushErase} size="sm" className="gap-1 py-1.5 text-[13px]">
+                  active={brushErase} size="sm" className="gap-1 py-1.5 text-label">
                   <Eraser size={14} /> 橡皮
                 </ToggleChip>
               )}
@@ -170,7 +171,7 @@ export function ImageEditor(props: ImageEditorProps) {
                       boxShadow: "0 0 0 9999px rgba(0,0,0,0.45)",
                     }}
                   >
-                    <span className="absolute -bottom-2 -right-2 h-5 w-5 rounded-full border-2 border-white bg-[var(--accent)]" />
+                    <span className="absolute -bottom-2 -right-2 h-5 w-5 rounded-full border-2 border-[var(--on-solid)] bg-[var(--accent)]" />
                   </div>
                 )}
                 {tab === "text" &&
@@ -253,7 +254,7 @@ export function ImageEditor(props: ImageEditorProps) {
                           background: layer.bg
                             ? hexToRgba(
                                 layer.bg,
-                                layer.bg === "#f96302" ? 0.92 : 0.55,
+                                layer.bg === CONTENT_BRAND ? 0.92 : 0.55,
                               )
                             : "transparent",
                           color: layer.color,
@@ -326,7 +327,7 @@ export function ImageEditor(props: ImageEditorProps) {
                     <div
                       key={i}
                       aria-hidden="true"
-                      className="absolute rounded-[50%] border-2 border-rose-500"
+                      className="absolute rounded-[50%] border-2 border-[var(--danger)]"
                       style={{
                         left: `${a.x * 100}%`,
                         top: `${a.y * 100}%`,
@@ -335,7 +336,7 @@ export function ImageEditor(props: ImageEditorProps) {
                         boxShadow: "0 0 0 1.5px rgba(255,255,255,0.85)",
                       }}
                     >
-                      <span className="absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-[11px] font-semibold text-white">
+                      <span className="absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--danger)] text-caption font-semibold text-[var(--on-solid)]">
                         {i + 1}
                       </span>
                     </div>
@@ -343,17 +344,11 @@ export function ImageEditor(props: ImageEditorProps) {
               </div>
             </>
           )}
-          {!img && (
-            <p className="flex h-full items-center justify-center gap-2 text-sm text-[var(--dim)]">
-              {loadError ? (
-                "图片加载失败"
-              ) : (
-                <>
-                  <Spinner size={16} /> 加载图片中…
-                </>
-              )}
-            </p>
-          )}
+          {!img && (loadError ? (
+            <p className="flex h-full items-center justify-center text-sm text-[var(--dim)]">图片加载失败</p>
+          ) : (
+            <SkeletonBlock label="加载图片中…" className="h-full" />
+          ))}
         </div>
 
         <ImageTextPanel ed={ed} showNotice={props.showNotice} />
@@ -383,7 +378,7 @@ export function ImageEditor(props: ImageEditorProps) {
                     }));
                   }
                 }}
-                active={aspect === value} size="sm" className="py-1.5 text-[13px]"
+                active={aspect === value} size="sm" className="py-1.5 text-label"
               >
                 {label}
               </ToggleChip>
@@ -402,7 +397,7 @@ export function ImageEditor(props: ImageEditorProps) {
               <ul className="mt-2 space-y-1.5">
                 {annotations.map((a, i) => (
                   <li key={i} className="flex items-center gap-1.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500 text-[11px] font-semibold text-white">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--danger)] text-caption font-semibold text-[var(--on-solid)]">
                       {i + 1}
                     </span>
                     <Input variant="compact" aria-label={`标注 ${i + 1} 的意见`} className="min-w-0 flex-1" value={a.note} placeholder="这里要改什么，如：手太长了，改短" onChange={(e) =>

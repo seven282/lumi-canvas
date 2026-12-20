@@ -72,7 +72,7 @@ export function GenerationHistory(props: {
                   onClick={() => props.onToggleCompare((prev) =>
                     prev.includes(g.id) ? prev.filter((x) => x !== g.id) : [...prev.slice(-1), g.id],
                   )}
-                  active={props.compareGenIds.includes(g.id)} tone="selection" size="xs" className="px-2 py-0.5 font-semibold text-[11px] text-[var(--dim)]"
+                  active={props.compareGenIds.includes(g.id)} tone="selection" size="xs" className="px-2 py-0.5 font-semibold text-caption text-[var(--dim)]"
                 >
                   对比
                 </ToggleChip>
@@ -80,7 +80,7 @@ export function GenerationHistory(props: {
               ))}
             </ScrollRow>
             {props.compareGenIds.length === 2 && (
-              <div aria-label="两张生成图并排对比" className="mt-2 rounded-2xl bg-[var(--surface-2)] p-2">
+              <div aria-label="两张生成图并排对比" className="mt-2 rounded-card bg-[var(--surface-2)] p-2">
                 <p className="pb-1.5 text-xs font-medium text-[var(--dim)]">并排对比选优</p>
                 <div className="grid grid-cols-2 gap-2">
                   {props.compareGenIds.map((gid) => {
@@ -91,7 +91,7 @@ export function GenerationHistory(props: {
                         {g.imageUrl
                           ? <img src={g.imageUrl} alt={`对比生成图 ${g.instruction || g.id}`} className="h-36 w-full rounded-xl bg-[var(--surface)] object-contain" loading="lazy" decoding="async" />
                           : <div className="flex h-36 items-center justify-center rounded-xl bg-[var(--surface)] text-xs text-[var(--dim)]">图片已失效</div>}
-                        <figcaption className="mt-1 truncate text-center text-[11px] text-[var(--dim)]">
+                        <figcaption className="mt-1 truncate text-center text-caption text-[var(--dim)]">
                           {g.instruction || "生成图"} · {new Date(g.createdAt).toLocaleDateString(localeTag())}
                         </figcaption>
                         <div className="mt-1 flex gap-1">
@@ -130,7 +130,7 @@ export function GenerationHistory(props: {
                         本卡暂无图
                       </div>
                     )}
-                    <figcaption className="mt-1 text-center text-[11px] text-[var(--dim)]">
+                    <figcaption className="mt-1 text-center text-caption text-[var(--dim)]">
                       本卡当前图
                     </figcaption>
                   </figure>
@@ -145,7 +145,7 @@ export function GenerationHistory(props: {
                         图片已失效
                       </div>
                     )}
-                    <figcaption className="mt-1 truncate text-center text-[11px] text-[var(--dim)]">
+                    <figcaption className="mt-1 truncate text-center text-caption text-[var(--dim)]">
                       {selectedGen.instruction || "生成图"} ·{" "}
                       {new Date(selectedGen.createdAt).toLocaleDateString(
                         localeTag(),

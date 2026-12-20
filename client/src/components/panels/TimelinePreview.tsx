@@ -59,14 +59,14 @@ export function TimelinePreview(props: {
       : null;
   const subjects = linkedOfKind(props.nodes, props.edges, shot.id, ["subject", "character"]);
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-50 flex flex-col bg-black/92 backdrop-blur-sm">
-      <div className="flex items-center gap-2 px-4 pt-safe-offset-3 text-white">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-50 flex flex-col bg-[var(--stage-overlay)] backdrop-blur-sm">
+      <div className="flex items-center gap-2 px-4 pt-safe-offset-3 text-[var(--on-solid)]">
         <p className="flex-1 truncate text-sm font-semibold">
           镜 {shotSeqLabel(shot, index)} · {shot.title || "未命名镜头"}
-          <span className="ml-2 text-xs font-normal text-white/60">{index + 1}/{props.shots.length}{subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}{index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "硬切"}` : ""}</span>
+          <span className="ml-2 text-xs font-normal text-[var(--on-solid-dim)]">{index + 1}/{props.shots.length}{subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}{index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "硬切"}` : ""}</span>
         </p>
-        <Button aria-label="定位到当前镜头卡" onClick={() => { props.onSelect(shot); props.onClose(); }} variant="overlay" size="sm" className="shrink-0 py-1.5 text-xs bg-white/12">定位到卡</Button>
-        <IconButton aria-label="关闭时间线预览" onClick={props.onClose} variant="overlayStrong" className="shrink-0 justify-center bg-white/12">
+        <Button aria-label="定位到当前镜头卡" onClick={() => { props.onSelect(shot); props.onClose(); }} variant="overlay" size="sm" className="shrink-0 py-1.5 text-xs bg-[var(--solid-fill)]">定位到卡</Button>
+        <IconButton aria-label="关闭时间线预览" onClick={props.onClose} variant="overlayStrong" className="shrink-0 justify-center bg-[var(--solid-fill)]">
           <X size={17} />
         </IconButton>
       </div>
@@ -75,7 +75,7 @@ export function TimelinePreview(props: {
           <img
             src={thumb}
             alt={`${shot.title || "镜头"}预览图`}
-            className="absolute inset-0 m-auto max-h-full max-w-full rounded-2xl object-contain"
+            className="absolute inset-0 m-auto max-h-full max-w-full rounded-card object-contain"
             style={
               animTr
                 ? {
@@ -86,20 +86,20 @@ export function TimelinePreview(props: {
                 : undefined
             } loading="lazy" decoding="async" />
         ) : (
-          <div className="flex h-full items-center justify-center text-white/50"><Clapperboard size={44} /></div>
+          <div className="flex h-full items-center justify-center text-[var(--on-solid-faint)]"><Clapperboard size={44} /></div>
         )}
         {(shot.data.dialogue ?? "").trim() && (
-          <p className="absolute inset-x-4 bottom-5 mx-auto w-fit max-w-[92%] rounded-xl bg-black/65 px-4 py-2 text-center text-base font-semibold leading-snug text-white">
+          <p className="absolute inset-x-4 bottom-5 mx-auto w-fit max-w-[92%] rounded-xl bg-[var(--overlay-strong)] px-4 py-2 text-center text-base font-semibold leading-snug text-[var(--on-solid)]">
             {shot.data.dialogue}
           </p>
         )}
       </div>
       <div className="px-4 pb-safe-offset-4">
-        <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-white/20">
+        <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-[var(--solid-fill-hover)]">
           <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-100" style={{ width: `${clamp((elapsed / shotDur) * 100, 0, 100)}%` }} />
         </div>
         <div className="mt-3 flex items-center justify-center gap-2">
-          <IconButton aria-label="上一镜" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))} variant="overlayStrong" size={40} className="justify-center bg-white/12">
+          <IconButton aria-label="上一镜" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))} variant="overlayStrong" size={40} className="justify-center bg-[var(--solid-fill)]">
             <ChevronLeft size={18} />
           </IconButton>
           <IconButton
@@ -112,10 +112,10 @@ export function TimelinePreview(props: {
           >
             {playing ? <Pause size={18} /> : <Play size={18} />}
           </IconButton>
-          <IconButton aria-label="下一镜" disabled={index >= props.shots.length - 1} onClick={() => setIndex(Math.min(props.shots.length - 1, index + 1))} variant="overlayStrong" size={40} className="justify-center bg-white/12">
+          <IconButton aria-label="下一镜" disabled={index >= props.shots.length - 1} onClick={() => setIndex(Math.min(props.shots.length - 1, index + 1))} variant="overlayStrong" size={40} className="justify-center bg-[var(--solid-fill)]">
             <ChevronRight size={18} />
           </IconButton>
-          <span className="ml-2 text-xs tabular-nums text-white/60">{shot.data.duration || `${shotDur} 秒`}{animSettings && animLabel(animSettings) ? ` · 动画 ${animLabel(animSettings)}` : ""}{linkedAudio ? ` · 音频「${linkedAudio.title || "音频"}」` : ""}</span>
+          <span className="ml-2 text-xs tabular-nums text-[var(--on-solid-dim)]">{shot.data.duration || `${shotDur} 秒`}{animSettings && animLabel(animSettings) ? ` · 动画 ${animLabel(animSettings)}` : ""}{linkedAudio ? ` · 音频「${linkedAudio.title || "音频"}」` : ""}</span>
         </div>
       </div>
       {linkedAudio?.imageUrl && <audio key={linkedAudio.id} ref={audioRef} src={linkedAudio.imageUrl} preload="auto" />}

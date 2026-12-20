@@ -428,7 +428,7 @@ export function AssetList(props: {
       </div>
       )}
       {similarFor && (
-        <div aria-label={`与「${similarFor.title || "未命名"}」相似的卡`} className="mx-3 mt-2 rounded-2xl bg-[var(--surface-2)] px-3 py-2">
+        <div aria-label={`与「${similarFor.title || "未命名"}」相似的卡`} className="mx-3 mt-2 rounded-card bg-[var(--surface-2)] px-3 py-2">
           <div className="flex items-center gap-1.5">
             <Sparkles size={13} className="shrink-0 text-[var(--accent)]" />
             <p className="min-w-0 flex-1 truncate text-xs font-semibold">
@@ -514,7 +514,7 @@ export function AssetList(props: {
           : smartGroup
           ? smartGroupsOf(shown).map((group) => (
               <div key={group.label} className="mb-1">
-                <p className="px-2 pb-0.5 pt-1.5 text-[11px] font-medium text-[var(--dim)]">
+                <p className="px-2 pb-0.5 pt-1.5 text-caption font-medium text-[var(--dim)]">
                   {group.label} · {group.nodes.length}
                 </p>
                 {group.nodes.map((n, i) => renderRow(n, i))}
@@ -534,7 +534,7 @@ export function AssetList(props: {
             if (group.length === 0) return null;
             return (
               <div key={kind} className="mb-1">
-                <p className="px-2 pb-0.5 pt-1.5 text-[11px] font-medium text-[var(--dim)]">
+                <p className="px-2 pb-0.5 pt-1.5 text-caption font-medium text-[var(--dim)]">
                   {KIND_META[kind].label} · {group.length}
                 </p>
                 {group.map((n, i) => renderRow(n, i))}

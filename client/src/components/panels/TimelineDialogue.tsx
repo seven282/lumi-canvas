@@ -98,13 +98,13 @@ export function TimelineDialogue(props: {
         </Button>
       </p>
       {stats.totalChars > 0 && (
-        <div className="flex flex-wrap gap-x-2 gap-y-0.5 pt-1 text-[11px] tabular-nums text-[var(--dim)]">
+        <div className="flex flex-wrap gap-x-2 gap-y-0.5 pt-1 text-caption tabular-nums text-[var(--dim)]">
           {stats.perShot
             .filter((s) => s.chars > 0)
             .map((s) => (
               <span
                 key={s.index}
-                className={s.over ? "font-semibold text-[#ff9f0a]" : undefined}
+                className={s.over ? "font-semibold text-[var(--warning)]" : undefined}
                 title={
                   s.over
                     ? `台词约 ${s.seconds.toFixed(1)} 秒，超过镜头 ${s.durationSec} 秒`

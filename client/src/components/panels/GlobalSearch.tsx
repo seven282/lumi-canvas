@@ -292,7 +292,7 @@ export function GlobalSearch(props: {
                 e.preventDefault();
                 runItem(flat[active]);
               }
-            }} placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[var(--dim)]" style={{ boxShadow: "none" }} />
+            }} placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…" className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-[var(--dim)]" style={{ boxShadow: "none" }} />
           </div>
         </DialogHeader>
         <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
@@ -312,7 +312,7 @@ export function GlobalSearch(props: {
             sections.map((sec) => (
               <div key={sec.label} className="mb-1">
                 <div className="flex items-center justify-between px-2.5 pb-1 pt-2">
-                  <p className="text-[11px] font-medium text-[var(--dim)]">
+                  <p className="text-caption font-medium text-[var(--dim)]">
                     {sec.label}
                   </p>
                   {sec.action && (
@@ -335,13 +335,13 @@ export function GlobalSearch(props: {
                       id={`global-search-row-${idx}`}
                       role="option"
                       aria-selected={idx === active}
-                      className="search-row flex items-center gap-1 rounded-2xl pr-1.5"
+                      className="search-row flex items-center gap-1 rounded-card pr-1.5"
                       onMouseEnter={() => setActive(idx)}
                     >
                       <RowButton
                         aria-label={`打开${item.title}`}
                         onClick={() => runItem(item)}
-                        variant="bare" className="flex-1 min-w-0 rounded-2xl px-2.5 py-2"
+                        variant="bare" className="flex-1 min-w-0 rounded-card px-2.5 py-2"
                       >
                         {item.imageUrl ? (
                           <SafeImage
@@ -399,7 +399,7 @@ export function GlobalSearch(props: {
             </p>
           )}
         </div>
-        <div className="hidden items-center gap-3 border-t border-[var(--border)] px-4 py-2 text-[11px] text-[var(--dim)] sm:flex">
+        <div className="hidden items-center gap-3 border-t border-[var(--border)] px-4 py-2 text-caption text-[var(--dim)] sm:flex">
           <span className="flex items-center gap-1">
             <Keyboard size={13} /> <span className="kbd">↑</span>
             <span className="kbd">↓</span> 选择

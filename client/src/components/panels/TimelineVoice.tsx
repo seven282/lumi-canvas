@@ -83,7 +83,7 @@ export function TimelineVoice(props: {
       <div className="mt-1.5 flex items-end gap-2" aria-label="各时长区间镜头数">
         {dist.buckets.map((bucket) => (
           <div key={bucket.label} className="flex min-w-0 flex-1 flex-col items-center gap-0.5">
-            <span className="text-[11px] tabular-nums text-[var(--dim)]">
+            <span className="text-caption tabular-nums text-[var(--dim)]">
               {bucket.count} 镜
             </span>
             <div
@@ -94,7 +94,7 @@ export function TimelineVoice(props: {
                 opacity: bucket.count ? 0.45 + bucket.share * 0.55 : 0.15,
               }}
             />
-            <span className="w-full truncate text-center text-[10px] text-[var(--dim)]">
+            <span className="w-full truncate text-center text-caption text-[var(--dim)]">
               {bucket.label}
             </span>
           </div>

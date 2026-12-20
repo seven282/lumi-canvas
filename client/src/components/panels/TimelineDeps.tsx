@@ -128,7 +128,7 @@ export function TimelineDeps(props: {
                 }}
               >
                 {item.pass ? (
-                  <CheckCircle2 size={14} className="shrink-0 text-emerald-500" />
+                  <CheckCircle2 size={14} className="shrink-0 text-[var(--success)]" />
                 ) : (
                   <CircleAlert size={14} className="shrink-0 text-[var(--warning)]" />
                 )}

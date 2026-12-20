@@ -4,6 +4,7 @@
 import { FONT_PRESETS, MAX_OVERLAY_LAYERS, SHAPE_TYPES, newOverlayLayer } from "../../lib/core";
 import { IMAGE_TEXT_PRESETS } from "../../lib/image-tools";
 import { TEXT_COLORS } from "../../lib/text-style";
+import { SWATCH_NONE, SWATCH_RAINBOW } from "../../lib/tokens";
 import { LayerSwatches } from "./LayersPanel";
 import { Bold, Trash2 } from "lucide-react";
 import type { useImageEditor } from "../../hooks/useImageEditor";
@@ -127,7 +128,7 @@ export function ImageTextPanel(props: {
                       stroke: !selectedLayer.stroke,
                     })
                   }
-                  active={selectedLayer.stroke} size="md" className="px-3.5 py-2 text-[13px]"
+                  active={selectedLayer.stroke} size="md" className="px-3.5 py-2 text-label"
                 >
                   描边
                 </ToggleChip>
@@ -146,7 +147,7 @@ export function ImageTextPanel(props: {
                 {FONT_PRESETS.map((f) => (
                   <ToggleChip key={f.key}  aria-label={`字体：${f.label}`} aria-pressed={(selectedLayer.font ?? "sans") === f.key}
                     onClick={() => patchLayer(selectedLayer.id, { font: f.key })}
-                    active={(selectedLayer.font ?? "sans") === f.key} size="sm" className="py-1.5 text-[13px]"
+                    active={(selectedLayer.font ?? "sans") === f.key} size="sm" className="py-1.5 text-label"
                     style={{ fontFamily: f.family }}>{f.label}</ToggleChip>
                 ))}
               </div>
@@ -178,11 +179,11 @@ export function ImageTextPanel(props: {
                     />
                   ))}
                   <label
-                    className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-[11px] text-white"
+                    className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--border)] text-caption text-[var(--on-solid)]"
                     title="自定义文字颜色"
                     style={{
                       background:
-                        "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)",
+                        SWATCH_RAINBOW,
                     }}
                   >
                     +
@@ -213,7 +214,7 @@ export function ImageTextPanel(props: {
                     size={28}
                     style={{
                       background:
-                        "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)",
+                        SWATCH_NONE,
                       borderColor: !selectedLayer.bg
                         ? "var(--text)"
                         : "var(--border)",

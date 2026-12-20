@@ -12,7 +12,7 @@ export function GenerateReference(props: {
   const { referenceNode, useReference } = props;
   if (!referenceNode?.imageUrl) {
     return (
-      <p className="mt-2 rounded-2xl bg-[var(--surface-2)] px-3 py-2 text-xs leading-relaxed text-[var(--dim)]">
+      <p className="mt-2 rounded-card bg-[var(--surface-2)] px-3 py-2 text-xs leading-relaxed text-[var(--dim)]">
         还没有参考图：放定稿图并连上，参考图转文字描述，不能锁脸。
       </p>
     );

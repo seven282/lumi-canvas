@@ -187,7 +187,7 @@ export function LottieSection(props: {
     <div>
       <div
         ref={observeRef}
-        className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[var(--border)]"
+        className="relative aspect-[4/3] overflow-hidden rounded-card border border-[var(--border)]"
         style={{ background: checker }}
       >
         {props.node.imageUrl ? (
@@ -203,7 +203,7 @@ export function LottieSection(props: {
             还没上传动画，点下面「上传 Lottie JSON」
           </div>
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white">
+        <span className="absolute left-2 top-2 rounded-full bg-[var(--overlay)] px-2 py-0.5 text-caption font-medium text-[var(--on-solid)]">
           {lottieSummaryOf(props.data)}
         </span>
       </div>

@@ -2,7 +2,7 @@
 // from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { localeTag } from "../../lib/i18n";
 import { api } from "../../api";
-import { Button, DialogHeader, DialogPanel, DialogShell, Spinner, Switch, ToggleChip } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState, SkeletonRows, Spinner, Switch, ToggleChip } from "../ui";
 import { OpsTab } from "./OpsTab";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, Archive, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
@@ -130,7 +130,7 @@ export function DataPanel(props: {
                 aria-selected={props.tab === key}
                 aria-label={ariaLabel}
                 onClick={() => props.onTab(key)}
-                active={props.tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-[13px]"
+                active={props.tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-label"
               >
                 <Icon size={14} /> {label}
               </ToggleChip>
@@ -141,40 +141,22 @@ export function DataPanel(props: {
         <div className="scroll-fade-y mt-3 min-h-0 flex-1 overflow-y-auto">
           {props.tab === "trash" && (
             <>
-              {trashQuery.isPending && (
-                <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-                  <Spinner size={16} /> 读取回收站…
-                </p>
-              )}
+              {trashQuery.isPending && <SkeletonRows rows={3} label="读取回收站" />}
               {trashQuery.isError && (
-                <div className="py-8 text-center">
-                  <p className="text-sm text-[var(--dim)]">
-                    回收站没读出来，里面的卡还在。
-                  </p>
-                  <Button
-                    type="button"
-                    aria-label="重新读取回收站"
-                    onClick={() => void trashQuery.refetch()}
-                    variant="ghost" className="mt-3"
-                  >
-                    重新读取
-                  </Button>
-                </div>
+                <EmptyState compact title="回收站没读出来" hint="里面的卡还在。" actionLabel="重新读取" actionAriaLabel="重新读取回收站" onAction={() => void trashQuery.refetch()} />
               )}
               {!trashQuery.isPending && !trashQuery.isError && trashItems.length === 0 && (
-                <p className="py-8 text-center text-sm text-[var(--dim)]">
-                  回收站是空的
-                </p>
+                <EmptyState compact title="回收站是空的" />
               )}
               <ul className="mt-2 space-y-2">
                 {trashItems.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-2xl bg-[var(--surface-2)] p-3"
+                    className="rounded-card bg-[var(--surface-2)] p-3"
                   >
                     <div className="flex items-center gap-2">
                       <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${
                           item.kind === "board"
                             ? "bg-[var(--accent-soft)] text-[var(--accent)]"
                             : "bg-[var(--surface)] text-[var(--dim)]"
@@ -260,36 +242,18 @@ export function DataPanel(props: {
                     aria-label={scope === "board" ? "只看当前项目记录" : "看全部项目记录"}
                     aria-pressed={activityScope === scope}
                     onClick={() => setActivityScope(scope)}
-                    active={activityScope === scope} size="sm" className="truncate max-w-[60%] py-1.5 text-[13px]"
+                    active={activityScope === scope} size="sm" className="truncate max-w-[60%] py-1.5 text-label"
                   >
                     {label}
                   </ToggleChip>
                 ))}
               </div>
-              {activityQuery.isPending && (
-                <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-                  <Spinner size={16} /> 读取记录…
-                </p>
-              )}
+              {activityQuery.isPending && <SkeletonRows rows={3} label="读取记录" />}
               {activityQuery.isError && (
-                <div className="py-8 text-center">
-                  <p className="text-sm text-[var(--dim)]">
-                    操作记录没读出来。
-                  </p>
-                  <Button
-                    type="button"
-                    aria-label="重新读取操作记录"
-                    onClick={() => void activityQuery.refetch()}
-                    variant="ghost" className="mt-3"
-                  >
-                    重新读取
-                  </Button>
-                </div>
+                <EmptyState compact title="操作记录没读出来" actionLabel="重新读取" actionAriaLabel="重新读取操作记录" onAction={() => void activityQuery.refetch()} />
               )}
               {!activityQuery.isPending && !activityQuery.isError && entries.length === 0 && (
-                <p className="py-8 text-center text-sm text-[var(--dim)]">
-                  还没有操作记录
-                </p>
+                <EmptyState compact title="还没有操作记录" />
               )}
               {activityTotal > entries.length && (
                 <p className="mt-2 text-xs text-[var(--dim)]">
@@ -334,9 +298,9 @@ export function DataPanel(props: {
 
           {props.tab === "backup" && (
             <>
-              <div className="rounded-2xl bg-[var(--surface-2)] p-3.5">
+              <div className="rounded-card bg-[var(--surface-2)] p-3.5">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={17} className="text-emerald-500" />
+                  <ShieldCheck size={17} className="text-[var(--success)]" />
                   <p className="flex-1 text-sm font-semibold">
                     自动备份到导出包
                   </p>
@@ -363,7 +327,7 @@ export function DataPanel(props: {
                       onClick={() =>
                         props.onAutoBackupChange({ intervalMin: min })
                       }
-                      active={props.autoBackup.intervalMin === min} inactive="surface" size="sm" className="py-1.5 text-[13px]"
+                      active={props.autoBackup.intervalMin === min} inactive="surface" size="sm" className="py-1.5 text-label"
                     >
                       {min} 分钟
                     </ToggleChip>
@@ -379,7 +343,7 @@ export function DataPanel(props: {
                     : "还没有"}
                 </p>
               </div>
-              <div className="mt-3 rounded-2xl bg-[var(--surface-2)] p-3.5">
+              <div className="mt-3 rounded-card bg-[var(--surface-2)] p-3.5">
                 <p className="text-sm font-semibold">备份提醒</p>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">
                   {props.autoBackup.enabled
@@ -408,7 +372,7 @@ export function DataPanel(props: {
                             : `备份提醒：每 ${option.days} 天没备份就提醒`,
                         );
                       }}
-                      active={reminderDays === option.days} inactive="surface" size="sm" className="py-1.5 text-[13px]"
+                      active={reminderDays === option.days} inactive="surface" size="sm" className="py-1.5 text-label"
                     >
                       {option.label}
                     </ToggleChip>

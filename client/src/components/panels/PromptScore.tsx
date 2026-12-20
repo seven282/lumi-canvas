@@ -8,7 +8,7 @@ export function PromptScore(props: { text: string }) {
   const result = scorePrompt(props.text);
   return (
     <div
-      className="mt-2 rounded-2xl bg-[var(--surface-2)] px-3 py-2"
+      className="mt-2 rounded-card bg-[var(--surface-2)] px-3 py-2"
       role="group"
       aria-label={`提示词评分 ${result.score} 分，${result.grade}`}
     >
@@ -22,7 +22,7 @@ export function PromptScore(props: { text: string }) {
         </span>
       </p>
       {result.suggestions.length > 0 && (
-        <p className="pt-0.5 text-[11px] leading-relaxed text-[var(--dim)]">
+        <p className="pt-0.5 text-caption leading-relaxed text-[var(--dim)]">
           还可以补：{result.suggestions.join("；")}
         </p>
       )}

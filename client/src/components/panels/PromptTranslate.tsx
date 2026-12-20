@@ -39,7 +39,7 @@ export function PromptTranslate(props: {
     <AdvancedFold label="提示词翻译" hint={`译成${translateTargetLabel(effectiveTarget)}`}>
       <div className="space-y-2" aria-label="提示词翻译">
         <div className="wrap-row" role="group" aria-label="选择翻译目标语言">
-          <span className="flex items-center gap-1 text-[11px] font-medium text-[var(--dim)]">
+          <span className="flex items-center gap-1 text-caption font-medium text-[var(--dim)]">
             <Languages size={12} /> 译成
           </span>
           {TRANSLATE_TARGETS.map((t) => (
@@ -64,7 +64,7 @@ export function PromptTranslate(props: {
           </Button>
         </div>
         {result && (
-          <div className="rounded-2xl bg-[var(--surface-2)] p-2.5 text-xs leading-relaxed">
+          <div className="rounded-card bg-[var(--surface-2)] p-2.5 text-xs leading-relaxed">
             <p className="break-words">{result}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               <Button variant="surface" size="sm" className="text-[var(--accent)]"

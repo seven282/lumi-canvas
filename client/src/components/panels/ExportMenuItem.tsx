@@ -20,7 +20,7 @@ export function ExportMenuItem(props: {
       aria-label={props.ariaLabel ?? `导出${props.title}`}
       disabled={props.disabled}
       onClick={props.onClick}
-      size="sm" className="w-full rounded-2xl px-2.5 py-1.5 focus-visible:bg-[var(--surface-2)] focus-visible:outline-none"
+      size="sm" className="w-full rounded-card px-2.5 py-1.5 focus-visible:bg-[var(--surface-2)] focus-visible:outline-none"
     >
       <span
         aria-hidden="true"
@@ -33,7 +33,7 @@ export function ExportMenuItem(props: {
         <span className="flex items-center gap-1.5 text-sm font-medium leading-snug">
           <span className="truncate">{props.title}</span>
           {props.badge && (
-            <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-1.5 py-px text-[10px] font-semibold text-[var(--accent)]">
+            <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-1.5 py-px text-caption font-semibold text-[var(--accent)]">
               {props.badge}
             </span>
           )}
@@ -47,7 +47,7 @@ export function ExportMenuItem(props: {
       {props.ext && (
         <span
           aria-hidden="true"
-          className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-[var(--dim)]"
+          className="shrink-0 text-caption font-medium uppercase tracking-wide text-[var(--dim)]"
         >
           {props.ext}
         </span>

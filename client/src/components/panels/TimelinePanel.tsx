@@ -6,7 +6,7 @@ import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl, waveformPeaks 
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, ScrollRow, IconButton, TileButton } from "../ui";
+import { Button, EmptyState, ScrollRow, IconButton, TileButton } from "../ui";
 import { parseKeyframes, resamplePeaks } from "../../lib/timeline-keyframes";
 import type { FilmSegment } from "../../lib/video-batch";
 import { TimelineShotControls } from "./TimelineShotControls";
@@ -166,9 +166,7 @@ export function TimelinePanel(props: {
         <ExportNamingPicker boardName={props.boardName} showNotice={props.showNotice} />
       )}
       {props.shots.length === 0 ? (
-        <p className="px-3.5 pb-3.5 pt-1 text-sm text-[var(--dim)]">
-          还没有镜头卡，先建一张。
-        </p>
+        <EmptyState compact title="还没有镜头卡" hint="先建一张。" />
       ) : (
         <ScrollRow label="视频轨" arrows={false} contentClassName="px-3.5 pb-3 pt-2">
           <div className="flex gap-2" role="group" aria-label="视频轨">
@@ -198,7 +196,7 @@ export function TimelinePanel(props: {
                     props.onReorder(list);
                     setDragId(null);
                   }}
-                  className={`shrink-0 overflow-hidden rounded-2xl border ${active ? "border-[var(--selection)]" : "border-[var(--border)]"} bg-[var(--surface)] ${dragId === shot.id ? "opacity-50" : ""}`}
+                  className={`shrink-0 overflow-hidden rounded-card border ${active ? "border-[var(--selection)]" : "border-[var(--border)]"} bg-[var(--surface)] ${dragId === shot.id ? "opacity-50" : ""}`}
                   style={{ width: widths[i] }}
                 >
                   <TileButton
@@ -212,32 +210,32 @@ export function TimelinePanel(props: {
                       ) : (
                         <span className="flex h-full items-center justify-center text-[var(--dim)]"><Clapperboard size={20} /></span>
                       )}
-                      <span className="absolute left-1.5 top-1.5 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white">
+                      <span className="absolute left-1.5 top-1.5 rounded-full bg-[var(--overlay)] px-1.5 py-0.5 text-caption font-semibold tabular-nums text-[var(--on-solid)]">
                         镜 {shotSeqLabel(shot, i)}
                       </span>
                       {verdict && verdict !== "未检" && (
-                        <span className={`absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white ${verdict === "通过" ? "bg-emerald-600/85" : verdict === "需修复" ? "bg-amber-600/90" : "bg-red-600/85"}`}>
+                        <span className={`absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-caption font-semibold text-[var(--on-solid)] ${verdict === "通过" ? "bg-[var(--success)]" : verdict === "需修复" ? "bg-[var(--warning)]" : "bg-[var(--danger)]"}`}>
                           {verdict}
                         </span>
                       )}
-                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] tabular-nums text-white">
+                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[var(--overlay)] px-1.5 py-0.5 text-caption tabular-nums text-[var(--on-solid)]">
                         {formatTimecode(ranges[i]?.start ?? 0)}
                       </span>
                       {dur > 0 && (
-                        <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] tabular-nums text-white">{shot.data.duration}</span>
+                        <span className="absolute bottom-1.5 right-1.5 rounded-full bg-[var(--overlay)] px-1.5 py-0.5 text-caption tabular-nums text-[var(--on-solid)]">{shot.data.duration}</span>
                       )}
                       {parseKeyframes(shot.data.keyframes).map((stop) => (
                         <span
                           key={stop}
                           aria-hidden="true"
                           title={`关键帧 ${stop}%`}
-                          className="absolute bottom-1 h-2 w-2 rotate-45 bg-[var(--accent)] ring-1 ring-white"
+                          className="absolute bottom-1 h-2 w-2 rotate-45 bg-[var(--accent)] ring-1 ring-[var(--on-solid)]"
                           style={{ left: `calc(${stop}% - 4px)` }}
                         />
                       ))}
                     </span>
                     <span className="block truncate px-2 pt-1.5 text-xs font-semibold" data-i18n-ignore={shot.title ? true : undefined}>{shot.title || "未命名镜头"}</span>
-                    <span className="block truncate px-2 pb-1 text-[11px] text-[var(--dim)]">
+                    <span className="block truncate px-2 pb-1 text-caption text-[var(--dim)]">
                       {[
                         shot.data.shotSize,
                         shot.data.camera,
@@ -257,7 +255,7 @@ export function TimelinePanel(props: {
                       <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 前移`} disabled={i === 0} onClick={() => props.onMove(shot, -1)} size={28} width={32} shape="square" className="justify-center">
                         <ChevronLeft size={14} />
                       </IconButton>
-                      <span aria-hidden="true" className="truncate text-[10px] text-[var(--dim)]">
+                      <span aria-hidden="true" className="truncate text-caption text-[var(--dim)]">
                         {i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}
                       </span>
                       <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 后移`} disabled={i === props.shots.length - 1} onClick={() => props.onMove(shot, 1)} size={28} width={32} shape="square" className="justify-center">
@@ -276,7 +274,7 @@ export function TimelinePanel(props: {
                 <div
                   key={shot.id}
                   style={{ width: widths[i] }}
-                  className={`flex h-6 shrink-0 items-center overflow-hidden rounded-lg px-2 text-[11px] leading-tight ${
+                  className={`flex h-6 shrink-0 items-center overflow-hidden rounded-lg px-2 text-caption leading-tight ${
                     shot.data.dialogue
                       ? fit.level === "over"
                         ? "bg-[var(--danger-soft)] text-[var(--danger)]"
@@ -297,7 +295,7 @@ export function TimelinePanel(props: {
                 <div
                   key={shot.id}
                   style={{ width: widths[i] }}
-                  className={`flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-lg px-2 text-[11px] leading-tight ${
+                  className={`flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-lg px-2 text-caption leading-tight ${
                     audios.length
                       ? "bg-[rgba(26,158,143,0.14)] text-[var(--text)]"
                       : "bg-[var(--surface-2)] text-[var(--dim)] opacity-60"

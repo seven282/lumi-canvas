@@ -4,6 +4,7 @@
 // re-exports them.
 import type { CardLayerType } from "../../lib/core";
 import { TEXT_COLORS } from "../../lib/text-style";
+import { CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER } from "../../lib/tokens";
 import { Image as ImageIcon, Paintbrush, Shapes, Square, Type } from "lucide-react";
 import { ColorInput, SwatchButton, ToggleChip } from "../ui";
 /** Colour swatches for layer editors (background / text / fill /
@@ -15,7 +16,7 @@ export function LayerSwatches(props: {
   noneLabel?: string;
   onPick: (color: string) => void;
 }) {
-  const colors = ["#ffffff", "#17171a", ...TEXT_COLORS.filter((c) => c !== "#ffffff" && c !== "#17171a")];
+  const colors = [CONTENT_PAPER, CONTENT_INK, ...TEXT_COLORS.filter((c) => c !== CONTENT_PAPER && c !== CONTENT_INK)];
   return (
     <div className="wrap-row" role="group" aria-label={props.label}>
       {props.noneLabel && (
@@ -48,7 +49,7 @@ export function LayerSwatches(props: {
         <ColorInput
           aria-label={`${props.label}：自定义颜色`}
           disabled={props.disabled}
-          value={/^#[0-9a-f]{6}$/i.test(props.value) ? props.value : "#f96302"}
+          value={/^#[0-9a-f]{6}$/i.test(props.value) ? props.value : CONTENT_BRAND}
           onChange={(e) => props.onPick(e.target.value)}
           className="absolute inset-0 cursor-pointer opacity-0"
         />

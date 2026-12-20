@@ -6,10 +6,10 @@ import { type ApiResponse, api } from "../../api";
 import { matchesAllTerms } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, EmptyState, Input, Spinner, IconButton, ToggleChip } from "../ui";
+import { Button, EmptyState, FavoriteStar, Input, SkeletonRows, IconButton, ToggleChip } from "../ui";
 import { AssetsHeader } from "./BoardMenu";
 import { useQuery } from "@tanstack/react-query";
-import { Library, Search, SlidersHorizontal, Star } from "lucide-react";
+import { Library, Search, SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 
 export type LibraryItem = ApiResponse<typeof api, "listLibrary">["items"][number];
@@ -109,19 +109,9 @@ export function LibraryPanel(props: {
       </div>
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-2.5 py-2.5">
         {library.isPending ? (
-          <p className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--dim)]">
-            <Spinner size={16} /> 正在汇总各项目资产…
-          </p>
+          <SkeletonRows rows={4} label="正在汇总各项目资产" />
         ) : library.isError ? (
-          <div className="py-8 text-center">
-            <p className="text-sm text-[var(--dim)]">资产库没打开，可能是网络问题。</p>
-            <Button variant="primary" className="mt-3"
-              aria-label="重新加载资产库"
-              onClick={() => void library.refetch()}
-            >
-              重新加载
-            </Button>
-          </div>
+          <EmptyState compact title="资产库没打开" hint="可能是网络问题。" actionLabel="重新加载" actionAriaLabel="重新加载资产库" onAction={() => void library.refetch()} />
         ) : visible.length === 0 ? (
           items.length === 0 ? (
             <EmptyState
@@ -174,11 +164,11 @@ export function LibraryPanel(props: {
                 <div className="p-1.5">
                   <p className="flex items-center gap-1 truncate text-xs font-medium">
                     {item.favorite && (
-                      <Star size={12} fill="#f59e0b" color="#f59e0b" className="shrink-0" />
+                      <FavoriteStar size={12} className="shrink-0" />
                     )}
                     <span className="truncate">{item.title || "未命名"}</span>
                   </p>
-                  <p className="mt-0.5 truncate text-[11px] text-[var(--dim)]">
+                  <p className="mt-0.5 truncate text-caption text-[var(--dim)]">
                     {item.category} · {item.boardName}
                     {item.boardId === props.activeBoardId ? "（本项目）" : ""}
                   </p>

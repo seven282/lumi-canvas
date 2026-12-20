@@ -104,15 +104,7 @@ export function BookmarkMenu(props: {
         {bookmarksQuery.isPending ? (
           <SkeletonRows rows={2} label="读取书签中" />
         ) : bookmarksQuery.isError ? (
-          <div className="px-2.5 py-3">
-            <p className="text-sm text-[var(--dim)]">书签没读出来。</p>
-            <Button variant="ghost" size="sm" className="mt-2"
-              aria-label="重新读取书签视角"
-              onClick={() => void bookmarksQuery.refetch()}
-            >
-              重新读取
-            </Button>
-          </div>
+          <EmptyState compact title="书签没读出来" actionLabel="重新读取" actionAriaLabel="重新读取书签视角" onAction={() => void bookmarksQuery.refetch()} />
         ) : bookmarks.length === 0 ? (
           <EmptyState
             compact
@@ -145,7 +137,7 @@ export function BookmarkMenu(props: {
               >
                 <Bookmark size={14} className="shrink-0 text-[var(--accent)]" />
                 <span className="min-w-0 flex-1 truncate" data-i18n-ignore>{b.name}</span>
-                <span className="shrink-0 text-[11px] tabular-nums text-[var(--dim)]">
+                <span className="shrink-0 text-caption tabular-nums text-[var(--dim)]">
                   {Math.round(b.k * 100)}%
                 </span>
               </RowButton>

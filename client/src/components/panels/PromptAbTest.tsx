@@ -37,13 +37,13 @@ export function PromptAbTest(props: {
                   : "bg-[var(--surface-2)]"
               }`}
             >
-              <p className="text-[13px] font-semibold">
+              <p className="text-label font-semibold">
                 {side.key} 版 · {side.score.score} 分
                 <span className="ml-1 font-normal text-[var(--dim)]">
                   {side.score.grade}
                 </span>
               </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--dim)]">
+              <p className="mt-0.5 text-caption leading-relaxed text-[var(--dim)]">
                 {side.onlyHits.length > 0
                   ? `独有：${side.onlyHits.join("、")}`
                   : side.instruction

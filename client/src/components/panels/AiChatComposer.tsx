@@ -296,7 +296,7 @@ export function AiChatComposer(props: {
     >
       <div className="flex items-center gap-1.5 px-1">
         <Sparkles size={15} className="shrink-0 text-[var(--info)]" />
-        <p className="min-w-0 flex-1 truncate text-[13px] font-medium">
+        <p className="min-w-0 flex-1 truncate text-label font-medium">
           与 AI 对话
           {(activeRefs.length > 0 || nodeChip) && (
             <span className="ml-2 text-xs font-normal text-[var(--dim)]">
@@ -339,7 +339,7 @@ export function AiChatComposer(props: {
                 alt={n.title || "引用的图"}
                 className="h-9 w-9 shrink-0 rounded-full object-cover"
                 style={{ background: "var(--surface)" }} loading="lazy" decoding="async" />
-              <span className="max-w-[128px] truncate text-[13px] text-[var(--text)]">
+              <span className="max-w-[128px] truncate text-label text-[var(--text)]">
                 {n.title || "未命名"}
               </span>
               <IconButton
@@ -359,7 +359,7 @@ export function AiChatComposer(props: {
               <span className="shrink-0 text-[var(--dim)]">
                 {KIND_META[nodeChip.kind].icon}
               </span>
-              <span className="max-w-[160px] truncate text-[13px] text-[var(--text)]">
+              <span className="max-w-[160px] truncate text-label text-[var(--text)]">
                 {nodeChip.title || KIND_META[nodeChip.kind].label}
               </span>
               <IconButton
@@ -380,7 +380,7 @@ export function AiChatComposer(props: {
             onRemove={at.remove}
           />
           {activeRefs.length > 12 && (
-            <span className="self-center text-[11px] text-[var(--dim)]">
+            <span className="self-center text-caption text-[var(--dim)]">
               一次最多带 12 张
             </span>
           )}
@@ -484,7 +484,7 @@ export function AiChatComposer(props: {
         </IconButton>
       </div>
       {error && (
-        <p className="mt-1.5 px-3 text-[13px] text-[var(--danger)]">{error}</p>
+        <p className="mt-1.5 px-3 text-label text-[var(--danger)]">{error}</p>
       )}
     </aside>
   );

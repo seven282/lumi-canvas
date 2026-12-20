@@ -31,7 +31,7 @@ export function FormatPicker(props: {
             {f.label}
           </ToggleChip>
         ))}
-        <span className="text-[11px] text-[var(--dim)]">
+        <span className="text-caption text-[var(--dim)]">
           {props.format === "png"
             ? "无损，保留透明"
             : props.format === "jpeg"

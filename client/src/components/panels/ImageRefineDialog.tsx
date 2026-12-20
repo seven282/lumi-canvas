@@ -282,7 +282,7 @@ export function ImageRefineDialog(props: {
               aria-selected={tab === key}
               aria-label={label}
               onClick={() => setTab(key)}
-              active={tab === key} size="xs" className="flex-1 justify-center gap-1 px-1 py-2 whitespace-nowrap text-xs text-[13px]"
+              active={tab === key} size="xs" className="flex-1 justify-center gap-1 px-1 py-2 whitespace-nowrap text-xs text-label"
             >
               <Icon size={14} /> {label}
             </ToggleChip>
@@ -365,7 +365,7 @@ export function ImageRefineDialog(props: {
 
         {tab === "grid" && (
           <div className="mt-4">
-            <div className="flex justify-center overflow-hidden rounded-2xl bg-[var(--surface-2)]">
+            <div className="flex justify-center overflow-hidden rounded-card bg-[var(--surface-2)]">
               <div className="relative">
               {node.imageUrl && (
                 <img src={node.thumbUrl ?? node.imageUrl} alt={`${title}宫格切分预览`} className="block max-h-64 w-auto max-w-full" draggable={false} loading="lazy" decoding="async" />
@@ -379,7 +379,7 @@ export function ImageRefineDialog(props: {
                 }}
               >
                 {Array.from({ length: grid.cols * grid.rows }, (_, i) => (
-                  <div key={i} className="border border-white/70 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.25)]" />
+                  <div key={i} className="border border-[var(--solid-border-strong)] shadow-[var(--shadow-inset-line)]" />
                 ))}
               </div>
               </div>
@@ -391,7 +391,7 @@ export function ImageRefineDialog(props: {
                   aria-label={`宫格规格${preset.label}`}
                   aria-pressed={gridKey === preset.key}
                   onClick={() => setGridKey(preset.key)}
-                  active={gridKey === preset.key} size="md" className="px-2 py-2 text-[13px]"
+                  active={gridKey === preset.key} size="md" className="px-2 py-2 text-label"
                 >
                   {preset.label}
                 </ToggleChip>
@@ -430,7 +430,7 @@ export function ImageRefineDialog(props: {
                   props.onClose();
                   props.onRunViews(preset.angleKeys);
                 }}
-                variant="surface" size="lg" className="w-full rounded-2xl gap-3 px-4 py-3"
+                variant="surface" size="lg" className="w-full rounded-card gap-3 px-4 py-3"
               >
                 <Rotate3d size={18} className="shrink-0 text-[var(--accent)]" />
                 <span className="min-w-0">

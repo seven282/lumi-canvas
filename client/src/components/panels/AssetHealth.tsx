@@ -39,14 +39,14 @@ export function AssetHealth(props: {
   const counts = cardStatusCounts(props.nodes);
   const barColor =
     health.score >= 75
-      ? "var(--success, #30d158)"
+      ? "var(--success)"
       : health.score >= 55
-        ? "#ff9f0a"
-        : "#ff453a";
+        ? "var(--warning)"
+        : "var(--danger)";
   return (
     <div className="w-full space-y-2">
       <div
-        className="rounded-2xl bg-[var(--surface-2)] px-3 py-2"
+        className="rounded-card bg-[var(--surface-2)] px-3 py-2"
         role="group"
         aria-label={`项目健康度 ${health.score} 分，${health.grade}`}
       >
@@ -68,7 +68,7 @@ export function AssetHealth(props: {
             style={{ width: `${health.score}%`, background: barColor }}
           />
         </div>
-        <p className="pt-1 text-[11px] leading-relaxed text-[var(--dim)]">
+        <p className="pt-1 text-caption leading-relaxed text-[var(--dim)]">
           {health.total === 0
             ? "空项目，先加几张卡。"
             : health.issues.length === 0
@@ -80,7 +80,7 @@ export function AssetHealth(props: {
       </div>
       {coverNode?.imageUrl && (
         <div
-          className="flex items-center gap-2.5 rounded-2xl bg-[var(--surface-2)] px-3 py-2"
+          className="flex items-center gap-2.5 rounded-card bg-[var(--surface-2)] px-3 py-2"
           role="group"
           aria-label="智能封面"
         >
@@ -97,7 +97,7 @@ export function AssetHealth(props: {
               {coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：
               {coverNode.title || "未命名"}
             </p>
-            <p className="truncate text-[11px] text-[var(--dim)]">
+            <p className="truncate text-caption text-[var(--dim)]">
               {coverReason?.reasons.join(" · ") ?? "你选定的封面"}
             </p>
           </div>
@@ -125,7 +125,7 @@ export function AssetHealth(props: {
         role="group"
         aria-label="按卡片状态筛选"
       >
-        <span className="text-[11px] font-medium text-[var(--dim)]">状态</span>
+        <span className="text-caption font-medium text-[var(--dim)]">状态</span>
         {counts.map((entry) => (
           <ToggleChip
             key={entry.key}

@@ -3,6 +3,7 @@
 import { type AnimExportFormat, animFileName, animOutputSize, renderAnimatedBlob } from "../../lib/anim-export";
 import { ANIM_PRESETS, ANIM_SIZES, ANIM_SPEEDS, type AnimBg, type AnimEasing, type AnimLoop, type AnimSettings, STICKER_SETTINGS, animCssTransform, animLabel, animPresetOf, animProgressAt, animSettingsOf, animSettingsToData, animTransform, cycleSec, exportDurationSec } from "../../lib/animation";
 import { parseDurationSeconds } from "../../lib/core";
+import { CONTENT_BLACK, CONTENT_PAPER } from "../../lib/tokens";
 import { loadImageElement } from "../../lib/image-tools";
 import { buildImageLottie } from "../../lib/lottie";
 import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile } from "../../lib/save-file";
@@ -163,7 +164,7 @@ export function ImageAnimSection(props: {
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("这个浏览器不支持画布导出");
         if (s.bg !== "transparent") {
-          ctx.fillStyle = s.bg === "white" ? "#ffffff" : "#000000";
+          ctx.fillStyle = s.bg === "white" ? CONTENT_PAPER : CONTENT_BLACK;
           ctx.fillRect(0, 0, w, h);
         }
         ctx.imageSmoothingEnabled = true;
@@ -200,10 +201,10 @@ export function ImageAnimSection(props: {
   return (
     <div>
       <div
-        className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[var(--border)]"
+        className="relative aspect-[4/3] overflow-hidden rounded-card border border-[var(--border)]"
         style={{
           background:
-            s.bg === "transparent" ? checker : s.bg === "white" ? "#ffffff" : "#000000",
+            s.bg === "transparent" ? checker : s.bg === "white" ? CONTENT_PAPER : CONTENT_BLACK,
         }}
       >
         {props.node.imageUrl && (
@@ -214,7 +215,7 @@ export function ImageAnimSection(props: {
             className="absolute inset-0 h-full w-full object-contain p-[3%]"
             draggable={false} loading="lazy" decoding="async" />
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white">
+        <span className="absolute left-2 top-2 rounded-full bg-[var(--overlay)] px-2 py-0.5 text-caption font-medium text-[var(--on-solid)]">
           {animLabel(s) ?? "静态图片 · 选预设开始动"}
         </span>
       </div>
@@ -256,7 +257,7 @@ export function ImageAnimSection(props: {
               apply(elapsedRef.current);
             }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
         </div>
-        <span ref={timeRef} className="shrink-0 text-[11px] tabular-nums text-[var(--dim)]">
+        <span ref={timeRef} className="shrink-0 text-caption tabular-nums text-[var(--dim)]">
           0.0 / {exportDurationSec(s, "gif").toFixed(1)}秒
         </span>
       </div>
@@ -278,7 +279,7 @@ export function ImageAnimSection(props: {
                 aria-pressed={s.preset === p.key}
                 title={p.hint}
                 onClick={() => pickPreset(p.key)}
-                active={s.preset === p.key} size="md" className="truncate rounded-xl px-1 py-2 text-[13px]"
+                active={s.preset === p.key} size="md" className="truncate rounded-xl px-1 py-2 text-label"
               >
                 {p.label}
               </ToggleChip>

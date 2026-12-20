@@ -10,7 +10,7 @@ import { LayerSwatches } from "./LayerSwatches";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Copy, ScissorsLineDashed, Trash2, Type, Upload } from "lucide-react";
 import type { LayersPanelProps } from "./LayersPanel";
 
-import { Select, Input, Slider, Textarea, Button, ToggleChip } from "../ui";
+import { EmptyState, Select, Input, Slider, Textarea, Button, ToggleChip } from "../ui";
 export function LayerEditor(props: {
   layer: CardLayer;
   card: CanvasNode | null;
@@ -46,7 +46,7 @@ export function LayerEditor(props: {
               if (layer.builtin) props.onPatchBuiltin(card, layer.id, { blend: e.target.value });
               else props.onPatchOverlay(card, layer.id, { blend: e.target.value });
             }}
-            className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface-2)] px-2.5 py-1.5 text-[13px] text-[var(--text)] outline-none focus:border-[var(--accent)]"
+            className="min-w-0 flex-1 rounded-full border border-transparent bg-[var(--surface-2)] px-2.5 py-1.5 text-label text-[var(--text)] outline-none focus:border-[var(--accent)]"
           >
             {BLEND_MODES.map((m) => (
               <option key={m.key} value={m.key}>{m.label}</option>
@@ -84,7 +84,7 @@ export function LayerEditor(props: {
           {hasCardImage(card) ? (
             <SafeImage src={card.thumbUrl ?? card.imageUrl ?? ""} alt="" compact className="h-20 w-full rounded-xl bg-[var(--surface-2)] object-contain" />
           ) : (
-            <p className="text-xs text-[var(--dim)]">这张卡还没有图片</p>
+            <EmptyState inline title="这张卡还没有图片" />
           )}
           <div className="flex flex-wrap gap-1.5">
             <ToggleChip aria-label={hasCardImage(card) ? "替换这张卡的图片" : "上传图片到这张卡"} disabled={locked} onClick={() => props.onPickImage(card)} active={false} size="sm">
