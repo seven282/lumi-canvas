@@ -1,22 +1,15 @@
-// Typecheck gate (review items 21/145): strict tsconfig existed
-// but no gate ran tsc, so a type error could land with CI green
-// (bun test only transpiles). This step runs the real thing:
-// - Locally / pre-commit / Space runtime, where the real
-//   @hatch/space-sdk types are installed: full client + server
-//   `tsc --noEmit` (same as `bun run typecheck`).
-// - In GitHub CI the SDK is a file: dependency that cannot be
-//   installed. scripts/sdk-type-shim.d.ts models the SDK surface
-//   the code uses, so CI typechecks server/src in full plus
-//   client/src in full against it (components/hooks/App/main
-//   included; gate-deps composite installs @types/react).
-//   When @types/react is absent (bare clone), react +
-//   react/jsx-runtime map to scripts/react-type-shim.d.ts.
-// - Without a TypeScript install at all (bare clone) the step
-//   skips with a notice instead of failing on a missing binary.
-//   In CI (process.env.CI) a missing install is a hard failure:
-//   both workflows install typescript + @types/bun explicitly,
-//   and a silent skip once let the Release path ship without
-//   ever typechecking (review item 11).
+// Typecheck gate (items 21/145): bun test only transpiles,
+// so this runs the real tsc. Locally (real @hatch/space-sdk
+// types installed): full client + server. In CI the SDK is
+// file:-only, so sdk-type-shim models its surface and the
+// full client + server source typechecks against it. The
+// remote legacy workflows install no @types/react(-dom) /
+// csstype (GitHub App cannot push workflows; CI #216: 382
+// missing-React-declaration errors), so each absent type
+// package maps to its in-repo scripts/*-type-shim.d.ts and
+// the log names the shims used; real types win when
+// installed. No typescript at all: skip locally, hard-fail
+// in CI (item 11, silent skip shipped unchecked once).
 import { spawnSync } from "node:child_process";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -32,27 +25,19 @@ if (!existsSync(tscBin)) {
     );
     process.exit(1);
   }
-  console.log(
-    "typecheck 跳过：未安装 typescript（CI 会显式安装后跑子集，本地装依赖后跑全量）",
-  );
+  console.log("typecheck 跳过：未安装 typescript（CI 会显式安装，本地装依赖后跑全量）");
   process.exit(0);
 }
 
 function runTsc(args, label) {
-  const run = spawnSync("bun", [tscBin, "--noEmit", ...args], {
-    cwd: root,
-    stdio: "inherit",
-  });
+  const run = spawnSync("bun", [tscBin, "--noEmit", ...args], { cwd: root, stdio: "inherit" });
   if (run.status !== 0) {
     console.error(`typecheck 未通过：${label}`);
     process.exit(run.status ?? 1);
   }
 }
 
-const realSdkTypes = join(
-  root,
-  "node_modules/@hatch/space-sdk/dist/index.d.ts",
-);
+const realSdkTypes = join(root, "node_modules/@hatch/space-sdk/dist/index.d.ts");
 if (existsSync(realSdkTypes)) {
   runTsc(["-p", "client/tsconfig.json"], "client");
   runTsc(["-p", "server/tsconfig.json"], "server");
@@ -64,40 +49,39 @@ if (existsSync(realSdkTypes)) {
     "@hatch/space-sdk": ["./scripts/sdk-type-shim.d.ts"],
     "@hatch/space-sdk/client": ["./scripts/sdk-type-shim.d.ts"],
     "@hatch/space-sdk/fields": ["./scripts/sdk-type-shim.d.ts"],
-    // "@space/privileged": real generated contract when present,
-    // else the CI declaration shim (not in the repo, v1.6.46).
+    // "@space/privileged": generated contract, else CI shim.
     "@space/privileged": [existsSync(join(root, "server/.generated/privileged.contract.ts")) ? "./server/.generated/privileged.contract.ts" : "./scripts/privileged-type-shim.d.ts"],
   };
-  if (!existsSync(join(root, "node_modules/@types/react/package.json"))) {
-    paths.react = ["./scripts/react-type-shim.d.ts"];
-    paths["react/jsx-runtime"] = ["./scripts/react-type-shim.d.ts"];
+  // Legacy-workflow CI (CI #216): map each absent type
+  // package to its in-repo shim; installed = real types.
+  const shimsUsed = ["sdk-type-shim"];
+  const TYPE_SHIMS = [
+    ["@types/react", { react: "./scripts/react-type-shim.d.ts",
+      "react/jsx-runtime": "./scripts/react-type-shim.d.ts" }],
+    ["@types/react-dom", { "react-dom": "./scripts/react-dom-type-shim.d.ts",
+      "react-dom/client": "./scripts/react-dom-type-shim.d.ts" }],
+    ["csstype", { csstype: "./scripts/csstype-type-shim.d.ts" }],
+  ];
+  for (const [pkg, map] of TYPE_SHIMS) {
+    if (existsSync(join(root, `node_modules/${pkg}/package.json`))) continue;
+    for (const [spec, shim] of Object.entries(map)) paths[spec] = [shim];
+    shimsUsed.push(`${Object.values(map)[0].split("/").pop()}（${pkg} 未安装）`);
   }
-  writeFileSync(
-    subsetConfig,
-    JSON.stringify(
-      {
-        extends: "./tsconfig.base.json",
-        compilerOptions: {
-          lib: ["ES2022", "DOM"],
-          jsx: "react-jsx",
-          types: ["bun-types"],
-          noEmit: true,
-          incremental: false,
-          paths,
-        },
-        include: ["server/src/**/*", "client/src/**/*"],
-      },
-      null,
-      2,
-    ) + "\n",
-  );
+  writeFileSync(subsetConfig, JSON.stringify({
+    extends: "./tsconfig.base.json",
+    compilerOptions: { lib: ["ES2022", "DOM"], jsx: "react-jsx",
+      types: ["bun-types"], noEmit: true, incremental: false, paths },
+    include: ["server/src/**/*", "client/src/**/*"],
+  }, null, 2) + "\n");
   try {
     runTsc(["-p", ".typecheck-tsconfig.json"], "server + client 全量（sdk-type-shim）");
   } finally {
     rmSync(subsetConfig, { force: true });
   }
   console.log(
-    "typecheck 通过（CI）：server + client 全量源码（sdk-type-shim 类型）；" +
-      "真实 SDK 类型精度在本地/pre-commit 运行",
+    "typecheck 通过（CI）：server + client 全量源码；" +
+      `使用 shim：${shimsUsed.join("、")}；` +
+      "真实 SDK/React 类型精度在本地/pre-commit 运行" +
+      "（粘贴新版 workflow 装齐 @types 后 CI 自动改用真实类型）",
   );
 }

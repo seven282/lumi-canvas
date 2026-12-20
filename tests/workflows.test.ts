@@ -7,6 +7,10 @@ import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import {
+  isLegacyWorkflow,
+  LEGACY_PACKS,
+} from "../scripts/workflow-shape.mjs";
 
 const root = join(import.meta.dir, "..");
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
@@ -80,11 +84,21 @@ describe("Dependabot + safety invariants", () => {
     // The old 3-pack set never passed in CI: bun-types +
     // @types/node (typecheck subset) and react/lucide/
     // react-query (behaviour tests) were missing.
-    // One shared gate-deps composite; workflows carry no packs.
-    expect(packs(ci)).toEqual([]);
-    expect(packs(release)).toEqual([]);
-    expect(ci).toContain("uses: ./.github/actions/gate-deps");
-    expect(release).toContain("uses: ./.github/actions/gate-deps");
+    // Canonical shape: one shared gate-deps composite,
+    // workflows carry no packs. Until the owner pastes the
+    // canonical workflows, the remote repo runs the exact
+    // legacy fingerprint (inline 11-pack list, v1.6.49 /
+    // CI #216); assert that shape precisely instead of
+    // pretending it is canonical. Any other shape fails.
+    for (const text of [ci, release]) {
+      if (isLegacyWorkflow(text)) {
+        expect(packs(text)).toEqual(LEGACY_PACKS);
+        expect(text).toContain('BUNDLE_BUDGET_SKIP: "1"');
+      } else {
+        expect(packs(text)).toEqual([]);
+        expect(text).toContain("uses: ./.github/actions/gate-deps");
+      }
+    }
     const gateDeps = read(".github/actions/gate-deps/action.yml");
     for (const spec of [
       "bun-types@1.4.2",

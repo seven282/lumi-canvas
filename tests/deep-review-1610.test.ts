@@ -7,6 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Actions } from "../server/src/actions";
+import { isLegacyWorkflow } from "../scripts/workflow-shape.mjs";
 import { z } from "./sdk-shim";
 
 const root = join(import.meta.dir, "..");
@@ -82,12 +83,20 @@ describe("v1.6.10 CI + rate limit", () => {
     const version = pkg.dependencies["drizzle-orm"];
     expect(version).toBeTruthy();
     // One shared gate-deps composite installs the pinned set;
-    // both workflows must use it (no duplicated pack lists).
+    // canonical workflows must use it (no duplicated pack
+    // lists). The remote legacy workflows (exact fingerprint,
+    // v1.6.49 / CI #216) install the same pinned drizzle-orm
+    // inline until the canonical files are pasted.
     expect(read(".github/actions/gate-deps/action.yml")).toContain(
       `npm pack drizzle-orm@${version}`,
     );
     for (const file of [".github/workflows/ci.yml", ".github/workflows/release.yml"]) {
-      expect(read(file)).toContain("uses: ./.github/actions/gate-deps");
+      const text = read(file);
+      if (isLegacyWorkflow(text)) {
+        expect(text).toContain(`npm pack drizzle-orm@${version} --silent`);
+      } else {
+        expect(text).toContain("uses: ./.github/actions/gate-deps");
+      }
     }
   });
 

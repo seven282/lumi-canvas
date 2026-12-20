@@ -643,7 +643,7 @@ for (const [type, component] of [
     "scripts/format-check.mjs": 87,
     "scripts/gen-api-docs.mjs": 92,
     "scripts/lint.mjs": 1094,
-    "scripts/sdk-stub.mjs": 63,
+    "scripts/sdk-stub.mjs": 63, "scripts/workflow-shape.mjs": 51,
   };
   for (const file of walk("scripts").filter((f) => f.endsWith(".mjs"))) {
     const cap = SCRIPT_CAPS[file];

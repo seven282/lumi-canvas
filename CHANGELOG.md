@@ -4,6 +4,56 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.49] - 2026-12-21
+
+### CI #216 修复：旧 workflow 口径下 typecheck 跑绿
+
+- 失败原因：v1.6.48 已发布并同步 GitHub，但托管 CI
+  #216 仍红。版本一致性与 lint（409 文件 0 违规）已过，
+  挂在 typecheck（exit 2）：远端 ci.yml/release.yml 仍是
+  旧版内联安装清单（11 包，无 @types/react/
+  @types/react-dom/csstype，GitHub App 无 Workflows
+  权限推不了新版），而 v1.6.48 把 CI typecheck 扩到
+  client+server 全量，React 类型声明成片缺失共 382 个
+  错误（React 命名空间、react/jsx-runtime 导出、
+  react-dom/client 无声明、隐式 any 等）。本地干净模拟
+  当时按新版 gate-deps 清单装包，与远端旧 workflow
+  口径不一致，未能复现。
+- 修复：仓内补齐类型 shim——`scripts/react-type-shim.d.ts`
+  重写为 React 19 全量表面（hooks、refs、事件、JSX
+  内置元素逐标签映射、memo/forwardRef、Component、
+  jsx/jsxs 运行时导出），新增
+  `scripts/react-dom-type-shim.d.ts`（createRoot/
+  createPortal）与 `scripts/csstype-type-shim.d.ts`；
+  `check-typecheck` 仅在对应类型包未安装时映射 shim，
+  装齐时真实类型优先，client+server 全量源码照常
+  typecheck 不跳过，日志明示所用 shim 与未覆盖的类型
+  精度（属性目录/CSS 精度仍由本地真实类型守）。
+- 工作流护栏：`scripts/workflow-shape.mjs` 钉死新版
+  14 包与旧版 11 包清单及旧版精确指纹；护栏仅在 CI
+  且指纹精确匹配时豁免 composite/钉 SHA 两项并打印
+  警告，安全子集（只读、无 pull_request_target、Bun
+  固定版本、显式 BUNDLE_BUDGET_SKIP、同一套门禁）仍
+  强制，本地与任何指纹漂移仍严格按新版检查。粘贴
+  新版 workflow（docs/WORKFLOWS.md 已更新现状说明）
+  后自动恢复严格护栏并改用真实 React 类型，本轮绿
+  不以粘贴为前提。
+- 测试：workflows/deep-review 用例改为旧版感知（旧版
+  指纹精确断言、新版 composite 断言），新增
+  `tests/ci-legacy-shim.test.ts` 钉指纹与 shim 覆盖面。
+- 验证：按远端旧 workflow 实际步骤（旧 ci.yml/
+  release.yml 文件 + 11 包清单、无 node_modules 残留）
+  干净复现 CI #216（exit 2、382 错误）后修复；旧口径
+  干净模拟全门禁绿（1126 测试，源码体积 CI 口径
+  2671/2676KB），粘贴新版 workflow 口径（装齐 @types、
+  canonical 文件）模拟亦绿且只用 sdk-type-shim，本地
+  全门禁绿（1126 测试，真实 SDK 类型，JS 1444/1465KB
+  gzip 469/471KB、CSS 98/99KB）。本轮未增 client
+  源码（APP_VERSION 等长替换）；package.json 清理
+  脚手架回写的 recharts/zod 残留。托管 CI 新 run
+  结果待推送后核查，不预测变绿；旧安卓/Windows
+  未实机。
+
 ## [1.6.48] - 2026-12-20
 
 ### 代码审查第 9 轮 37 项修复（264–300）

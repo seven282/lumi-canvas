@@ -39,8 +39,23 @@
   CI 渲染误调真实 API）与 `/fields` 的
   `actionFields` macro（按源码 `FIELDS.*` 用法生成
   同形空属性对象，限值仍由本地真实 macro 守）。
-  v1.6.37 改动了两个工作流文件的安装步骤，已粘贴的
-  旧版需要按下面步骤重新粘贴覆盖一次，CI 才会绿。
+  v1.6.37 改动了两个工作流文件的安装步骤。
+- 远端现状（v1.6.49 / CI #216）：仓库里仍是旧版
+  ci.yml/release.yml（内联 11 包安装清单、actions 用
+  标签、未装 @types/react/@types/react-dom/csstype），
+  gate-deps composite 已随源码同步进仓库但旧工作流
+  不引用它。v1.6.48 把 CI typecheck 扩到 client 全量
+  后，旧清单缺 React 类型声明导致 382 个错误红在
+  typecheck。v1.6.49 起不依赖粘贴也能绿：缺失的类型
+  包由仓内 shim（`scripts/react-type-shim.d.ts`、
+  `scripts/react-dom-type-shim.d.ts`、
+  `scripts/csstype-type-shim.d.ts`）补齐，client+server
+  全量源码照常 typecheck（日志明示 shim 与未覆盖的
+  类型精度）；工作流护栏在 CI 按旧版精确指纹
+  （`scripts/workflow-shape.mjs`）豁免 composite/钉
+  SHA 两项并打印警告，安全子集仍强制。粘贴新版后
+  自动恢复严格护栏、改用真实 React 类型并钉 SHA，
+  仍建议按下面步骤粘贴一次。
 - Bun 版本在工作流里固定（与 `package.json` 的
   `packageManager` 对齐），不用 `latest`，保证 CI 与
   本地结果一致。
@@ -59,9 +74,10 @@ Muse 的 GitHub App 没有 Workflows 权限，推不了
    自动建目录），把本地同名文件内容整段粘贴进去，
    **Commit changes** 提交到 `main`。
 3. 同样再建 `.github/workflows/release.yml` 并粘贴；
-   再建 `.github/actions/gate-deps/action.yml` 并粘贴
-   （两工作流共用的门禁依赖安装 composite，缺它 CI
-   在安装步骤直接失败）。
+   `.github/actions/gate-deps/action.yml` 已随源码同步
+   在仓库里（两工作流共用的门禁依赖安装 composite，
+   含 @types/react/@types/react-dom/csstype），若缺失
+   再按同样方式建一次。
 4. 打开仓库 **Actions** 页，应能看到 CI 与 Release
    两个工作流；点 CI → **Run workflow** 手动跑一次，
    绿了即生效。
