@@ -191,7 +191,10 @@ html:not([data-tooltips="off"]) .zoom-tip-btn:hover .zoom-tip {
 @media (pointer: coarse) {
   .menu-item { min-height: 44px; }
   .ui-btn { min-height: 44px; }
-  .ui-icon-btn { width: 44px; height: 44px; }
+  /* Dense icon slots (batch 4, size < 36 / toolbar) keep their
+     width so list rows do not reflow; the global button
+     min-height below still gives them a 44px-tall target. */
+  .ui-icon-btn:not(.ui-icon-dense) { width: 44px; height: 44px; }
   .dark-bar-btn { height: 44px; }
   .dark-bar-icon { width: 44px; }
   /* v1.3.4 HIG walk: form controls + summaries reach 44px on

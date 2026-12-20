@@ -152,16 +152,28 @@ tests/                     单元 + 安全 + 组件护栏测试
    FileInput 已清零原生 input/textarea（inputCls 字符串
    与其 prop 传递链一并删除）；第三批（v1.6.24）169 处
    静态类名药丸按钮收敛为 Button（surface 变体 + sm 尺寸
-   补齐规格），button 上限 428→259；剩余图标方钮/行按钮/
-   模板类名按钮按批迁移，每批同步下调上限）。新代码直接用 ui 组件，不新增原生
-   控件。`main.tsx` 错误边界按钮除外（应用崩溃时也要能渲染）。
+   补齐规格），button 上限 428→259；第四批（v1.6.25）剩余
+   259 处图标方钮/行按钮/模板类名按钮全部收敛为按钮家族
+   （IconButton 变体+尺寸 / ToggleChip / RowButton /
+   SwatchButton / TileButton / TextButton，6 处一次性画布
+   几何用 Pressable），chipBtn/segBtn/iconBtn/tabBtn/chipCls
+   类名字符串与其 prop 传递链一并删除，button 上限 259→0）。
+   至此库外原生控件全部清零，棘轮转为零容忍护栏。新代码
+   直接用 ui 组件，不新增原生控件。`main.tsx` 错误边界
+   按钮除外（应用崩溃时也要能渲染）。
 
 ## 组件目录
 
 | 组件 | 用途 | 关键参数 |
 |---|---|---|
-| `Button` | 弹窗/面板胶囊按钮 | `variant: primary/ghost/surface/danger`，`size: sm/md`，`loading` |
-| `IconButton` | 圆形图标按钮（关闭/工具） | `variant: ghost/plain/rail`（rail=左工具栏，粗指针 44px），必须有 `aria-label` |
+| `Button` | 弹窗/面板胶囊按钮 | `variant: primary/ghost/surface/danger/dangerSoft/overlay/glass`，`size: sm/md`，`loading` |
+| `IconButton` | 图标按钮（关闭/工具/行内动作） | `variant: ghost/plain/rail/row/surface/accent/danger/dangerHover/overlay/overlayStrong/overlayGhost/toggle/bordered/toolbar`，`size: 16/24/28/32/36/40/44`，`width/shape/active/loading`，必须有 `aria-label`；密集尺寸粗指针保宽 |
+| `ToggleChip` | 可选药丸（筛选/页签/模式） | `active`（视觉，语义走 aria-pressed/selected），`tone: accent/warning/selection/accentSoft/surface/overlay`，`inactive: surface2/surface/transparent/overlay/dimText`，`size: xs/sm/md/lg` |
+| `RowButton` | 列表行按钮（资产/项目/书签/搜索行） | `variant: plain/bare/surface/accentSoft/dangerSoft/selected`，`size: xs/sm/md/lg`，宽度走 `className` |
+| `SwatchButton` | 颜色色板点 | `size: 24/28/32/44`，颜色走 `style`（background/borderColor） |
+| `TileButton` | 缩略图/瓦片按钮（候选图/相册/日历日） | `variant: plain/surface/accentSoft/accent`，`selected` 选中环，几何走 `className` |
+| `TextButton` | 行内文字动作 | `tone: accent/dim/danger/inherit`，`size: xs/sm/md` |
+| `Pressable` | 裸语义按钮（一次性画布几何：连线端口/小地图/热点/任务勾选） | 原生 button 属性，零 chrome，重复形态必须用上面的变体 |
 | `DarkBarButton` | 深色悬浮顶栏按钮 | `iconOnly` 方形图标位 |
 | `DarkBarDivider` | 深色顶栏分组竖线 | — |
 | `MenuItem` | 菜单行 | `sub` 缩进、`tone: danger/confirm` |

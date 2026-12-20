@@ -13,6 +13,12 @@
   border-top-right-radius: var(--radius-xl);
 }
 
+/* Component specs live in Tailwind's components layer (v1.6.25)
+   so caller layout utilities (hidden / flex-1 / text tone /
+   margin) override the spec, while the spec itself is defined
+   once. Unlayered, these rules would beat every utility. */
+@layer components {
+
 /* Dialog panel takes programmatic focus on open (v1.4.7); the
    panel itself never shows a ring, controls inside still do. */
 [role="dialog"]:focus {
@@ -72,6 +78,20 @@ select[aria-invalid="true"] {
 .ui-btn-surface { background: var(--surface); color: var(--text); }
 .ui-btn-surface:hover { background: var(--border); }
 .ui-btn-danger { background: var(--danger); color: #fff; }
+/* Batch 4 (v1.6.25) pill surfaces: soft-danger retry/delete,
+   dark-preview overlay, floating glass capsule. */
+.ui-btn-dangerSoft { background: var(--danger-soft); color: var(--danger); }
+.ui-btn-dangerSoft:hover { filter: brightness(0.97); }
+.ui-btn-overlay { background: rgb(255 255 255 / 0.1); color: inherit; }
+.ui-btn-overlay:hover { background: rgb(255 255 255 / 0.2); }
+.ui-btn-glass {
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-panel);
+  color: var(--text);
+}
 /* Dense panel-row pill (v1.6.24): the one sm spec behind the
    px-2.5/px-3 + py-1/py-1.5 + text-xs/[13px] strings. */
 .ui-btn-sm {
@@ -88,8 +108,32 @@ select[aria-invalid="true"] {
   font-size: 12px;
   font-weight: 500;
 }
+/* ToggleChip (batch 4): selectable pill, one active/inactive
+   spec replacing the chipBtn/segBtn/tabBtn template strings. */
+.ui-toggle-chip { justify-content: center; line-height: 1.25; }
+.ui-toggle-chip-xs { padding: 4px 10px; font-size: 12px; }
+.ui-toggle-chip-sm { padding: 6px 12px; font-size: 13px; }
+.ui-toggle-chip-md { padding: 8px 14px; font-size: 14px; }
+.ui-toggle-chip-lg { padding: 10px 16px; font-size: 14px; }
+.ui-chip-on-accent { background: var(--accent); color: var(--on-accent); }
+.ui-chip-on-warning { background: var(--warning-soft); color: var(--warning); }
+.ui-chip-on-selection { background: var(--selection); color: #fff; }
+.ui-chip-on-accentSoft { background: var(--accent-soft); color: var(--accent); }
+.ui-chip-on-surface {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.ui-chip-on-overlay { background: var(--accent); color: #fff; }
+.ui-chip-off-surface2 { background: var(--surface-2); color: var(--dim); }
+.ui-chip-off-surface { background: var(--surface); color: var(--dim); }
+.ui-chip-off-transparent { background: transparent; color: var(--dim); }
+.ui-chip-off-overlay { background: rgb(255 255 255 / 0.1); color: inherit; }
+.ui-chip-off-dimText { background: transparent; color: var(--accent); }
+.ui-chip-off-dimText:hover { background: var(--surface); }
 .ui-icon-btn {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: 36px;
@@ -98,6 +142,106 @@ select[aria-invalid="true"] {
   color: var(--dim);
 }
 .ui-icon-btn:hover { background: var(--surface-2); color: var(--text); }
+/* IconButton sizes/shapes (batch 4): desktop box in px; dense
+   sizes keep their width on coarse pointers (chrome.css). */
+.ui-icon-size-16 { width: 16px; height: 16px; min-height: 0; }
+.ui-icon-size-24 { width: 24px; height: 24px; }
+.ui-icon-size-28 { width: 28px; height: 28px; }
+.ui-icon-size-32 { width: 32px; height: 32px; }
+.ui-icon-size-36 { width: 36px; height: 36px; }
+.ui-icon-size-40 { width: 40px; height: 40px; }
+.ui-icon-size-44 { width: 44px; height: 44px; }
+.ui-icon-square { border-radius: 8px; }
+.ui-icon-squircle { border-radius: 12px; }
+.ui-icon-btn.ui-icon-active { background: var(--surface-2); color: var(--accent); }
+.ui-icon-plain { color: inherit; }
+.ui-icon-rail { position: relative; border-radius: 12px; }
+.ui-icon-row:hover { background: var(--surface); }
+.ui-icon-surface { background: var(--surface-2); color: var(--text); }
+.ui-icon-surface:hover { background: var(--border); }
+.ui-icon-accent { background: var(--accent); color: var(--on-accent); }
+.ui-icon-accent:hover { background: var(--accent); color: var(--on-accent); filter: brightness(1.06); }
+.ui-icon-accent.ui-icon-active { background: var(--accent); color: var(--on-accent); }
+.ui-icon-danger { color: var(--danger); }
+.ui-icon-danger:hover { color: var(--danger); }
+.ui-icon-dangerHover:hover { color: var(--danger); }
+.ui-icon-overlay { background: rgb(255 255 255 / 0.1); color: inherit; }
+.ui-icon-overlay:hover { background: rgb(255 255 255 / 0.2); color: inherit; }
+.ui-icon-overlayStrong { background: rgb(255 255 255 / 0.12); color: inherit; }
+.ui-icon-overlayStrong:hover { background: rgb(255 255 255 / 0.2); color: inherit; }
+.ui-icon-overlayGhost { background: transparent; color: inherit; }
+.ui-icon-overlayGhost:hover { background: rgb(255 255 255 / 0.1); color: inherit; }
+/* Toggle icon (bold / align / send): filled accent when active. */
+.ui-icon-toggle { background: var(--surface-2); color: var(--text); }
+.ui-icon-toggle:hover { background: var(--border); }
+.ui-icon-toggle.ui-icon-active { background: var(--accent); color: var(--on-accent); }
+.ui-icon-bordered {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+}
+.ui-icon-bordered:hover { background: var(--surface); color: var(--accent); }
+/* Zoom-capsule segment: 30x32 on phones, 28x28 on desktop. */
+.ui-icon-toolbar { width: 30px; height: 32px; min-height: 0; }
+@media (min-width: 640px) {
+  .ui-icon-toolbar { width: 28px; height: 28px; }
+}
+/* RowButton (batch 4): list rows, one padding/radius/hover. */
+.ui-row-btn {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  color: var(--text);
+}
+.ui-row-xs { gap: 6px; border-radius: 8px; padding: 4px 6px; font-size: 12px; }
+.ui-row-sm { gap: 8px; border-radius: 12px; padding: 6px 10px; font-size: 13px; }
+.ui-row-md { gap: 10px; border-radius: 12px; padding: 8px 10px; font-size: 14px; }
+.ui-row-lg { gap: 12px; border-radius: 16px; padding: 12px 14px; font-size: 14px; }
+.ui-row-plain:hover { background: var(--surface-2); }
+.ui-row-bare { border-radius: 0; padding: 0; }
+.ui-row-surface { background: var(--surface-2); }
+.ui-row-surface:hover { background: var(--border); }
+.ui-row-accentSoft { background: var(--accent-soft); color: var(--accent); }
+.ui-row-dangerSoft { background: var(--danger-soft); color: var(--danger); }
+.ui-row-selected { background: var(--surface-2); font-weight: 500; }
+.ui-row-selected:hover { background: var(--surface-2); }
+/* SwatchButton (batch 4): colour dot; colour via inline style. */
+.ui-swatch {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  min-height: 0;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: 0;
+}
+.ui-swatch-24 { width: 24px; height: 24px; }
+.ui-swatch-28 { width: 28px; height: 28px; }
+.ui-swatch-32 { width: 32px; height: 32px; }
+.ui-swatch-44 { width: 44px; height: 44px; }
+/* TileButton (batch 4): thumbnail/tile surface + selected ring. */
+.ui-tile-btn {
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  text-align: left;
+  color: var(--text);
+}
+.ui-tile-plain { background: transparent; }
+.ui-tile-surface { background: var(--surface-2); }
+.ui-tile-surface:hover { background: var(--border); }
+.ui-tile-accentSoft { background: var(--accent-soft); }
+.ui-tile-accent { background: var(--accent); color: var(--on-accent); }
+.ui-tile-selected { box-shadow: 0 0 0 2px var(--accent); }
+/* TextButton (batch 4): inline text action. */
+.ui-text-btn { font-weight: 500; }
+.ui-text-xs { font-size: 11px; }
+.ui-text-sm { font-size: 12px; }
+.ui-text-md { font-size: 14px; }
+.ui-text-accent { color: var(--accent); }
+.ui-text-dim { color: var(--dim); }
+.ui-text-dim:hover { color: var(--text); }
+.ui-text-danger { color: var(--danger); }
+.ui-text-inherit { color: inherit; }
 .kbd {
   display: inline-block;
   border: 1px solid var(--border);
@@ -602,3 +746,4 @@ select[aria-invalid="true"] {
   background-repeat: no-repeat;
   background-position: right 0.55rem center;
 }
+} /* @layer components */
