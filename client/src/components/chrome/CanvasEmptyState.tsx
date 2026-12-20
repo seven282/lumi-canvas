@@ -1,6 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
-import { Button, Spinner } from "../ui";
+import { Button, Spinner, ToggleChip } from "../ui";
 import { PersonStanding, ImagePlus, Clapperboard, Upload, Files, Bot, MousePointerClick } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
@@ -52,45 +52,41 @@ export function CanvasEmptyState(props: {
                   >
                     <PersonStanding size={16} /> 新建人物卡
                   </Button>
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => pickImageFor(null)}
-                    className="glass-panel flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium"
+                    variant="glass" size="sm" className="gap-1.5 px-5 py-2.5 text-sm"
                   >
                     <Upload size={15} /> 上传参考图
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
                     aria-label="批量导入资产"
                     onClick={() => batchInputRef.current?.click()}
-                    className="glass-panel flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium"
+                    variant="glass" size="sm" className="gap-1.5 px-5 py-2.5 text-sm"
                   >
                     <Files size={15} /> 批量导入
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
                     aria-label="一句话 AI 建项目"
                     onClick={() => setShowStory(true)}
-                    className="glass-panel flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-[var(--accent)]"
+                    variant="glass" size="sm" className="gap-1.5 px-5 py-2.5 text-sm text-[var(--accent)]"
                   >
                     <Bot size={15} /> 一句话 AI 建项目
-                  </button>
+                  </Button>
                 </div>
                 <p className="stagger-in mt-5 text-xs text-[var(--dim)]" style={{ animationDelay: "300ms" }}>
                   拖动框选多张卡 · 把图片或整个文件夹拖进来批量导入 · 双击空白处新建 · Ctrl+K 命令面板
                 </p>
-                <button
-                  type="button"
+                <ToggleChip
                   aria-label="看三步新手引导"
                   onClick={() => {
                     setGuideStep(0);
                     setShowGuide(true);
                   }}
-                  className="stagger-in mt-3 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                  inactive="transparent" size="xs" className="stagger-in mt-3 gap-1.5 py-1.5 text-xs hover:bg-[var(--accent-soft)]"
                   style={{ animationDelay: "360ms" }}
                 >
                   <MousePointerClick size={14} /> 三步上手引导
-                </button>
+                </ToggleChip>
               </div>
             </div>
           )}
@@ -119,13 +115,12 @@ export function CanvasEmptyState(props: {
                   <p className="max-w-xs text-xs leading-relaxed text-[var(--dim)]">
                     打开得有点慢，可能是网络不稳。可以再等一下，或点下面重新加载。
                   </p>
-                  <button
-                    type="button"
+                  <Button
                     onClick={retryOpen}
-                    className="glass-panel rounded-full px-4 py-2 text-sm font-medium"
+                    variant="glass" size="sm" className="px-4 py-2 text-sm"
                   >
                     重新加载
-                  </button>
+                  </Button>
                 </>
               )}
             </div>

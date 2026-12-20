@@ -16,7 +16,7 @@ undatedCards,
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { Button, DateField, DialogHeader, DialogShell } from "../ui";
+import { Button, DateField, DialogHeader, DialogShell, IconButton, RowButton, TileButton } from "../ui";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -38,10 +38,9 @@ export function CalendarBoard(props: {
     const status = cardStatusOf(node.data);
     return (
       <li key={node.id} className="flex items-center gap-2 rounded-xl bg-[var(--surface)] p-2 shadow-sm">
-        <button
-          type="button"
+        <RowButton
           aria-label={`定位到卡片 ${node.title || KIND_META[node.kind].label}`}
-          className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+          variant="bare" className="flex-1 min-w-0 gap-1.5"
           onClick={() => props.onLocate(node)}
         >
           <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
@@ -58,7 +57,7 @@ export function CalendarBoard(props: {
             <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full"
               style={{ background: DUE_STATE_COLORS[state] }} />
           )}
-        </button>
+        </RowButton>
         {!props.readOnly && action === "date" && (
           <DateField
             ariaLabel={`改 ${node.title || "卡片"} 的截止日期`}
@@ -97,19 +96,19 @@ export function CalendarBoard(props: {
           closeLabel="关闭日历视图"
         />
         <div className="mt-3 flex items-center gap-1.5">
-          <button type="button" aria-label="上个月"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-2)]"
+          <IconButton  aria-label="上个月"
+            variant="surface" size={32} className="justify-center"
             onClick={() => setMonth((m) => shiftMonth(m, -1))}>
             <ChevronLeft size={16} />
-          </button>
+          </IconButton>
           <span className="min-w-[92px] text-center text-sm font-semibold" aria-live="polite">
             {monthLabel(month)}
           </span>
-          <button type="button" aria-label="下个月"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-2)]"
+          <IconButton  aria-label="下个月"
+            variant="surface" size={32} className="justify-center"
             onClick={() => setMonth((m) => shiftMonth(m, 1))}>
             <ChevronRight size={16} />
-          </button>
+          </IconButton>
           <Button variant="ghost" size="sm" className="ml-auto text-[var(--accent)]"  aria-label="回到本月今天"
             onClick={() => { setMonth(monthKeyOf(new Date())); setSelectedDay(today); }}>
             今天
@@ -120,19 +119,12 @@ export function CalendarBoard(props: {
         </div>
         <div className="grid grid-cols-7 gap-1" role="group" aria-label={`${monthLabel(month)}日期`}>
           {days.map((day) => (
-            <button
+            <TileButton
               key={day.key}
-              type="button"
               aria-label={`${day.key}${day.isToday ? "，今天" : ""}，${day.cards.length} 张卡${day.overdueCount ? `，${day.overdueCount} 张逾期` : ""}`}
               aria-pressed={selectedDay === day.key}
               onClick={() => setSelectedDay(day.key)}
-              className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-[13px] ${
-                selectedDay === day.key
-                  ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
-                  : day.isToday
-                    ? "bg-[var(--accent-soft)] font-semibold"
-                    : "bg-[var(--surface-2)]"
-              } ${day.inMonth ? "" : "opacity-40"}`}
+              variant={selectedDay === day.key ? "accent" : day.isToday ? "accentSoft" : "surface"} className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-[13px] ${day.inMonth ? "" : "opacity-40"}`}
             >
               <span className="tabular-nums">{day.day}</span>
               {day.cards.length > 0 && (
@@ -142,7 +134,7 @@ export function CalendarBoard(props: {
                   {day.cards.length} 张
                 </span>
               )}
-            </button>
+            </TileButton>
           ))}
         </div>
         <div className="scroll-fade-y mt-3 min-h-0 flex-1 overflow-y-auto pb-1">

@@ -4,6 +4,7 @@ import { searchHitCountLabel } from "../../lib/core";
 import { type CardSearchNav } from "../panels/AssetPanels";
 import { Search, ChevronUp, ChevronDown, X } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
+import { IconButton } from "../ui";
 
 export function SearchNavCapsule(props: {
   activeBoardId: number | null;
@@ -43,33 +44,30 @@ export function SearchNavCapsule(props: {
                   )}
                 </span>
               </span>
-              <button
-                type="button"
+              <IconButton
                 aria-label="上一个命中卡片"
                 title="上一个命中（Shift+回车）"
                 onClick={() => stepCardSearch(-1)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10"
+                variant="overlay" size={44} className="shrink-0 justify-center"
               >
                 <ChevronUp size={18} />
-              </button>
-              <button
-                type="button"
+              </IconButton>
+              <IconButton
                 aria-label="下一个命中卡片"
                 title="下一个命中（回车）"
                 onClick={() => stepCardSearch(1)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10"
+                variant="overlay" size={44} className="shrink-0 justify-center"
               >
                 <ChevronDown size={18} />
-              </button>
-              <button
-                type="button"
+              </IconButton>
+              <IconButton
                 aria-label="结束搜索导航"
                 title="结束搜索导航"
                 onClick={() => setCardSearchNav(null)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10"
+                variant="overlay" size={44} className="shrink-0 justify-center"
               >
                 <X size={16} />
-              </button>
+              </IconButton>
             </div>
           )}
     </>

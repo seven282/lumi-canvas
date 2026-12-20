@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { queueEtaMs, generationCostHint, formatDurationMs } from "../../lib/core";
-import { Button, Spinner } from "../ui";
+import { Button, Spinner, IconButton } from "../ui";
 import { Check, ChevronDown, Square, RefreshCw, X, AlertTriangle, Clock } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type GenJob, type BatchGenState } from "../../lib/app-shared";
@@ -57,15 +57,14 @@ export function GenerationQueue(props: {
                   </span>
                 )}
               </p>
-              <button
-                type="button"
+              <IconButton
                 aria-label={queueExpanded ? "收起生成队列明细" : "展开生成队列明细"}
                 aria-expanded={queueExpanded}
                 onClick={() => setQueueExpanded((v) => !v)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+                variant="plain" size={32} className="shrink-0 justify-center"
               >
                 <ChevronDown size={15} className={`chevron-rotate ${queueExpanded ? "rotate-180" : ""}`} />
-              </button>
+              </IconButton>
               {!batchGen.finished && (
                 <Button variant="ghost" size="sm" className="shrink-0 gap-1"
                   aria-label="取消整个生成队列"
@@ -90,14 +89,13 @@ export function GenerationQueue(props: {
                 </Button>
               )}
               {batchGen.finished && (
-                <button
-                  type="button"
+                <IconButton
                   aria-label="关闭生成队列"
                   onClick={() => setBatchGen(null)}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+                  variant="plain" size={32} className="shrink-0 justify-center"
                 >
                   <X size={15} />
-                </button>
+                </IconButton>
               )}
             </div>
             <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">

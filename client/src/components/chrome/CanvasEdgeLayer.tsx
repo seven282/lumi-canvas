@@ -5,7 +5,7 @@ import { clamp } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { edgeDisplayLabel } from "../../lib/node-utils";
 import { type Kind } from "../../lib/types";
-import { MenuItem } from "../ui";
+import { MenuItem, IconButton, ToggleChip } from "../ui";
 import { Plus } from "lucide-react";
 import type { CanvasWorldProps } from "./CanvasWorld";
 
@@ -132,16 +132,15 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
     );
     if (!label) return null;
     return (
-      <button
+      <ToggleChip
         key={`label-${edge.id}`}
-        type="button"
         aria-label={`连线标签：${label}，点击编辑`}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={() => {
           setSelectedEdgeId(edge.id);
           setSelectedId(null);
         }}
-        className="absolute whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--dim)] shadow-sm"
+        inactive="surface" size="xs" className="absolute px-2 py-0.5 border shadow-sm whitespace-nowrap text-[11px]"
         style={{
           zIndex: 150000,
           left: g.midX,
@@ -150,7 +149,7 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
         }}
       >
         {label}
-      </button>
+      </ToggleChip>
     );
   })}
 
@@ -184,8 +183,7 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
           }}
           onPointerDown={(e) => e.stopPropagation()}
         >
-          <button
-            type="button"
+          <IconButton
             aria-label="在连线中间插入新卡片"
             aria-expanded={edgeInsertId === edge.id}
             title="在连线中间插入新卡"
@@ -194,10 +192,10 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
                 cur === edge.id ? null : edge.id,
               )
             }
-            className="flex h-6 w-6 min-h-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--dim)] shadow-md hover:text-[var(--accent)]"
+            variant="bordered" size={24} className="min-h-0"
           >
             <Plus size={14} />
-          </button>
+          </IconButton>
           {edgeInsertId === edge.id && (
             <div
               role="menu"

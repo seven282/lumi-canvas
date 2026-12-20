@@ -4,7 +4,7 @@ import { TEXT_PAD_Y, TEXT_PAD_X, TEXT_LINE_HEIGHT, textStrokeShadow, type TextSt
 import { useRef, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 import { type CanvasNode } from "../../../lib/types";
-import { LinkifiedText, Textarea } from "../../ui";
+import { LinkifiedText, Textarea, Pressable } from "../../ui";
 import { parseTaskLine, taskStats, toggleTaskLine } from "../../../lib/task-list";
 import { isLayerLocked } from "../../../lib/node-utils";
 import { Check } from "lucide-react";
@@ -140,8 +140,7 @@ function TaskListText(props: {
             className="flex items-start gap-[0.45em]"
             style={{ paddingLeft: `${task.indent.length * 0.5}em` }}
           >
-            <button
-              type="button"
+            <Pressable
               role="checkbox"
               aria-checked={task.done}
               aria-label={`${task.done ? "取消完成" : "标记完成"}：${task.label || "事项"}`}
@@ -160,7 +159,7 @@ function TaskListText(props: {
               style={{ fontSize: "inherit" }}
             >
               <Check size="0.85em" strokeWidth={3} aria-hidden="true" />
-            </button>
+            </Pressable>
             <span
               className={`min-w-0 flex-1 ${task.done ? "line-through opacity-55" : ""}`}
             >

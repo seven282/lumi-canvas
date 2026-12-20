@@ -2,7 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { SHAPE_TYPES, type ShapeStyle } from "../../../lib/core";
 import { TEXT_COLORS } from "../../../lib/text-style";
-import { ColorInput, MenuItem, Slider } from "../../ui";
+import { ColorInput, MenuItem, Slider, SwatchButton } from "../../ui";
 import { Circle, Triangle, Diamond, MoveUpRight, Minus, Square } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
@@ -43,23 +43,21 @@ export function ShapeCardMenu(input: {
                 {shapeMenu !== "type" && (
                   <div className="p-1.5">
                     <div className="wrap-row">
-                      <button
-                        type="button"
+                      <SwatchButton
                         aria-label={shapeMenu === "fill" ? "无填充" : "无描边"}
                         aria-pressed={(shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === ""}
                         title={shapeMenu === "fill" ? "无填充" : "无描边"}
                         onClick={() => { setShapeMenu(null); props.onShapeStyle(shapeMenu === "fill" ? { fill: "" } : { stroke: "" }); }}
-                        className="h-8 w-8 min-h-0 rounded-full border border-white/30"
+                        size={32} className="min-h-0 h-8 border border-white/30"
                         style={{ background: "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)" }}
                       />
                       {TEXT_COLORS.map((hex) => (
-                        <button
+                        <SwatchButton
                           key={hex}
-                          type="button"
                           aria-label={`${shapeMenu === "fill" ? "填充色" : "描边色"} ${hex}`}
                           aria-pressed={(shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === hex}
                           onClick={() => { setShapeMenu(null); props.onShapeStyle(shapeMenu === "fill" ? { fill: hex } : { stroke: hex }); }}
-                          className="color-swatch box-border h-8 w-8 min-h-0 shrink-0 rounded-full border-2 p-0"
+                          size={32}
                           style={{ background: hex, borderColor: (shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === hex ? "#fff" : "rgba(255,255,255,0.25)" }}
                         />
                       ))}

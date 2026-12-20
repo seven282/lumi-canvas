@@ -3,9 +3,7 @@
 // preferences, switchable here and from the command palette.
 import { CANVAS_BG_PRESETS } from "../../lib/canvas-appearance";
 import { GRID_DENSITIES, type GridDensity } from "../../lib/shortcuts";
-
-const chipCls = (active: boolean) =>
-  `rounded-full px-2.5 py-1 text-xs font-medium ${active ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`;
+import { ToggleChip } from "../ui";
 
 export function CanvasAppearanceControls(props: {
   gridDensity: GridDensity;
@@ -22,16 +20,15 @@ export function CanvasAppearanceControls(props: {
       >
         <span className="field-label">画布网格</span>
         {GRID_DENSITIES.map((density) => (
-          <button
+          <ToggleChip
             key={density.key}
-            type="button"
             aria-label={`画布网格密度 ${density.label}`}
             aria-pressed={props.gridDensity === density.key}
             onClick={() => props.onGridDensity(density.key)}
-            className={chipCls(props.gridDensity === density.key)}
+            active={props.gridDensity === density.key} size="xs"
           >
             {density.label}
-          </button>
+          </ToggleChip>
         ))}
       </div>
       <div
@@ -41,13 +38,12 @@ export function CanvasAppearanceControls(props: {
       >
         <span className="field-label">画布背景</span>
         {CANVAS_BG_PRESETS.map((preset) => (
-          <button
+          <ToggleChip
             key={preset.key}
-            type="button"
             aria-label={`画布背景色 ${preset.label}`}
             aria-pressed={props.canvasBg === preset.key}
             onClick={() => props.onCanvasBg(preset.key)}
-            className={`${chipCls(props.canvasBg === preset.key)} flex items-center gap-1.5`}
+            active={props.canvasBg === preset.key} size="xs" className="gap-1.5"
           >
             <span
               aria-hidden="true"
@@ -55,7 +51,7 @@ export function CanvasAppearanceControls(props: {
               style={{ background: preset.bg ?? "var(--canvas)" }}
             />
             {preset.label}
-          </button>
+          </ToggleChip>
         ))}
       </div>
     </>

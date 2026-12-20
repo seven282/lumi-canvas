@@ -21,7 +21,7 @@ import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import { KIND_META } from "../../lib/kind-meta";
 import type { CanvasNode } from "../../lib/types";
-import { DateField, DialogHeader, DialogShell, Select } from "../ui";
+import { DateField, DialogHeader, DialogShell, Select, IconButton, RowButton, TextButton, ToggleChip } from "../ui";
 
 export function GanttBoard(props: {
   nodes: CanvasNode[];
@@ -102,15 +102,14 @@ export function GanttBoard(props: {
                   return (
                     <li key={node.id} className="rounded-2xl bg-[var(--surface)] p-2.5 shadow-sm">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <button
-                          type="button"
+                        <RowButton
                           aria-label={`定位到卡片 ${titleOf(node)}`}
-                          className="flex min-w-0 items-center gap-1.5 text-left"
+                          variant="bare" className="min-w-0 gap-1.5"
                           onClick={() => props.onLocate(node)}
                         >
                           <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
                           <span className="max-w-[180px] truncate text-[13px] font-medium">{titleOf(node)}</span>
-                        </button>
+                        </RowButton>
                         <span className="text-[11px] tabular-nums text-[var(--dim)]">
                           {ganttRangeLabel(row)}
                           {status ? ` · ${status.label}` : ""}
@@ -165,27 +164,25 @@ export function GanttBoard(props: {
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                           {dateInput(node, "start", startOf(node.data))}
                           {dateInput(node, "due", dueOf(node.data))}
-                          <button
-                            type="button"
+                          <ToggleChip
                             aria-label={`${isMilestone(node.data) ? "取消" : "标记"} ${titleOf(node)} 为里程碑`}
                             aria-pressed={isMilestone(node.data)}
-                            className={`flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium ${isMilestone(node.data) ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "bg-[var(--surface-2)] text-[var(--dim)]"}`}
+                            active={isMilestone(node.data)} tone="accentSoft" size="xs" className="gap-1 px-2 py-1 text-[11px]"
                             onClick={() =>
                               props.onSetData(node, milestonePatch(!isMilestone(node.data)))
                             }
                           >
                             <Diamond size={11} aria-hidden="true" />
                             里程碑
-                          </button>
+                          </ToggleChip>
                           <span className="flex flex-wrap items-center gap-1">
                             <Link2 size={12} className="shrink-0 text-[var(--dim)]" aria-hidden="true" />
                             {dep.deps.map((d) => (
                               <span key={d.id} className="flex items-center gap-0.5 rounded-full bg-[var(--surface-2)] py-0.5 pl-2 pr-1 text-[11px]">
                                 先做「{titleOf(d)}」
-                                <button
-                                  type="button"
+                                <IconButton
                                   aria-label={`移除 ${titleOf(node)} 对 ${titleOf(d)} 的依赖`}
-                                  className="flex h-4 w-4 items-center justify-center rounded-full text-[var(--dim)]"
+                                  size={16} className="justify-center"
                                   onClick={() =>
                                     props.onSetData(node, {
                                       dependsOn: serializeDeps(dep.deps.filter((x) => x.id !== d.id).map((x) => x.id)),
@@ -193,22 +190,21 @@ export function GanttBoard(props: {
                                   }
                                 >
                                   <X size={10} />
-                                </button>
+                                </IconButton>
                               </span>
                             ))}
                             {dep.missingIds.length > 0 && (
                               <span className="text-[11px] text-[var(--danger)]">
                                 {dep.missingIds.length} 个前置卡已删除
-                                <button
-                                  type="button"
+                                <TextButton
                                   aria-label={`清理 ${titleOf(node)} 已删除的前置依赖`}
-                                  className="ml-1 font-medium text-[var(--accent)]"
+                                  tone="accent" size="sm" className="ml-1 text-[var(--accent)]"
                                   onClick={() =>
                                     props.onSetData(node, { dependsOn: serializeDeps(dep.deps.map((x) => x.id)) })
                                   }
                                 >
                                   清理
-                                </button>
+                                </TextButton>
                               </span>
                             )}
                             {candidates.length > 0 && (
@@ -249,15 +245,14 @@ export function GanttBoard(props: {
               <ul className="mt-1.5 flex flex-col gap-1.5">
                 {model.unscheduled.slice(0, 20).map((node) => (
                   <li key={node.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-[var(--surface)] px-2.5 py-1.5 shadow-sm">
-                    <button
-                      type="button"
+                    <RowButton
                       aria-label={`定位到卡片 ${titleOf(node)}`}
-                      className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+                      variant="bare" className="flex-1 min-w-0 gap-1.5"
                       onClick={() => props.onLocate(node)}
                     >
                       <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
                       <span className="truncate text-[13px] font-medium">{titleOf(node)}</span>
-                    </button>
+                    </RowButton>
                     {!props.readOnly && dateInput(node, "due", "")}
                   </li>
                 ))}

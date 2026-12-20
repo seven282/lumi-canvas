@@ -3,7 +3,7 @@
 import { type ExportScope, type BoardStateSnapshot, type ContextMenuState } from "../../lib/app-shared";
 import { type OfflineQueueEntry, type CodeExportTarget, type PerfAssessment } from "../../lib/core";
 import { BoardMenu } from "../panels/BoardMenu";
-import { Button, IconButton, Spinner } from "../ui";
+import { Button, IconButton, Spinner, ToggleChip } from "../ui";
 import { type UseQueryResult } from "@tanstack/react-query";
 import { ChevronDown, LayoutGrid, Search, Download, MoreHorizontal } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -121,8 +121,7 @@ export function TopBar(props: TopBarProps) {
           No docked columns — the canvas runs full-screen under it. */}
       <header className="chrome-top pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-2 px-3 pt-safe-offset-3 sm:px-4">
         <div className="glass-panel pointer-events-auto relative flex min-w-0 items-center gap-0.5 rounded-full p-1">
-          <button
-            type="button"
+          <ToggleChip
             data-popup
             aria-label="切换项目"
             aria-expanded={showBoards}
@@ -131,13 +130,13 @@ export function TopBar(props: TopBarProps) {
               closePanels();
               setShowBoards((v) => !v);
             }}
-            className={`flex max-w-[30vw] items-center gap-1 rounded-full px-2.5 py-1.5 text-left hover:bg-[var(--surface-2)] sm:max-w-[240px] ${showBoards ? "bg-[var(--surface-2)]" : ""}`}
+            active={showBoards} tone="surface" inactive="transparent" size="sm" className="max-w-[30vw] justify-start text-left sm:max-w-[240px]"
           >
             <span className="truncate text-[15px] font-semibold tracking-tight">
               {activeBoard?.name ?? (openError ? "没打开" : "加载中…")}
             </span>
             <ChevronDown size={15} className="chevron-rotate shrink-0 text-[var(--dim)]" />
-          </button>
+          </ToggleChip>
           {boardsPresence.mounted && (
             <BoardMenu
               leaving={boardsPresence.leaving}

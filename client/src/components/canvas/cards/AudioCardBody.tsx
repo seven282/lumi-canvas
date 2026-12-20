@@ -4,6 +4,7 @@ import { waveformPeaks, audioDurationOf, formatDuration } from "../../../lib/nod
 import { AudioLines, Lock, Star, Pause, Play } from "lucide-react";
 import { type RefObject, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../../lib/types";
+import { IconButton } from "../../ui";
 
 export function AudioCardBody(props: {
   audioDur: number;
@@ -45,8 +46,7 @@ export function AudioCardBody(props: {
               })}
             </div>
             <div className="mt-2.5 flex items-center gap-2" style={layerVis("text")}>
-              <button
-                type="button"
+              <IconButton
                 aria-label={audioPlaying ? `暂停「${node.title || "音频"}」` : `播放「${node.title || "音频"}」`}
                 disabled={!node.imageUrl}
                 onPointerDown={(e) => e.stopPropagation()}
@@ -58,10 +58,10 @@ export function AudioCardBody(props: {
                   if (audioPlaying) el.pause();
                   else void el.play().catch(() => undefined);
                 }}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-40"
+                variant="accent" className="shrink-0 justify-center"
               >
                 {audioPlaying ? <Pause size={16} /> : <Play size={16} />}
-              </button>
+              </IconButton>
               <span className="shrink-0 text-xs tabular-nums text-[var(--dim)]">
                 {formatDuration(audioTime)} / {formatDuration(audioDur || audioDurationOf(node))}
               </span>

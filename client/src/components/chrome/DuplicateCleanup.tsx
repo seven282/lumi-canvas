@@ -6,7 +6,7 @@ import { CopyCheck, X } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode, type CanvasEdge, type DuplicateGroup } from "../../lib/types";
 import { diffCardVersions, diffSummary } from "../../lib/asset-compare";
-import { Button } from "../ui";
+import { Button, IconButton, TileButton, ToggleChip } from "../ui";
 
 export function DuplicateCleanup(props: {
   deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
@@ -39,14 +39,13 @@ export function DuplicateCleanup(props: {
                   {duplicateGroups.length} 组
                 </span>
               </h2>
-              <button
-                type="button"
+              <IconButton
                 aria-label="关闭重复图片面板"
                 onClick={() => setDuplicateGroups(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--surface-2)]"
+                variant="plain" className="justify-center"
               >
                 <X size={17} />
-              </button>
+              </IconButton>
             </div>
             <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-3 py-3">
               {duplicateGroups.length === 0 ? (
@@ -95,11 +94,10 @@ export function DuplicateCleanup(props: {
                     <div className="mt-2 flex flex-wrap gap-2">
                       {group.map((n) => (
                         <div key={n.id} className="w-[76px]">
-                          <button
-                            type="button"
+                          <TileButton
                             aria-label={`定位到${n.title || "未命名"}`}
                             onClick={() => focusNode(n)}
-                            className="block w-full text-left"
+                            className="w-full rounded-none overflow-visible"
                           >
                             {n.imageUrl && (
                               <img
@@ -113,18 +111,16 @@ export function DuplicateCleanup(props: {
                             <span className="mt-1 block truncate text-[11px] text-[var(--dim)]">
                               {n.title || "未命名"}
                             </span>
-                          </button>
-                          <button
-                            type="button"
+                          </TileButton>
+                          <ToggleChip
                             aria-label={`合并时保留「${n.title || "未命名"}」`}
                             aria-pressed={keeperId === n.id}
                             onClick={() => setDuplicateKeeper((prev) => ({ ...prev, [gi]: n.id }))}
-                            className={`mt-1 w-full rounded-full px-2 py-1 text-[11px] font-semibold ${keeperId === n.id ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface)] text-[var(--dim)]"}`}
-                            style={{ minHeight: 0 }}
+                            active={keeperId === n.id} inactive="surface" size="xs" className="w-full mt-1 px-2 py-1 font-semibold text-[11px]"
                           >
                             {keeperId === n.id ? "保留这张" : "保留"}
                             {suggested?.id === n.id ? " · 推荐" : ""}
-                          </button>
+                          </ToggleChip>
                         </div>
                       ))}
                     </div>

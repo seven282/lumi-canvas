@@ -8,7 +8,7 @@ import { kanbanColumns, kanbanMoveTarget, kanbanSummary } from "../../lib/kanban
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState } from "../../lib/card-due";
 import type { CardStatusKey } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { DateField, DialogHeader, DialogShell } from "../ui";
+import { DateField, DialogHeader, DialogShell, IconButton, RowButton } from "../ui";
 
 export function KanbanBoard(props: {
   nodes: CanvasNode[];
@@ -82,10 +82,9 @@ export function KanbanBoard(props: {
                         key={node.id}
                         className="rounded-xl bg-[var(--surface)] p-2 shadow-sm"
                       >
-                        <button
-                          type="button"
+                        <RowButton
                           aria-label={`定位到卡片 ${node.title || KIND_META[node.kind].label}`}
-                          className="flex w-full min-w-0 items-center gap-1.5 text-left"
+                          variant="bare" className="min-w-0 w-full gap-1.5"
                           onClick={() => props.onLocate(node)}
                         >
                           <span className="shrink-0 text-[var(--dim)]">
@@ -94,7 +93,7 @@ export function KanbanBoard(props: {
                           <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
                             {node.title || KIND_META[node.kind].label}
                           </span>
-                        </button>
+                        </RowButton>
                         {dueLabel(node.data) && (
                           <p
                             className="mt-1 text-[11px] font-semibold"
@@ -110,34 +109,32 @@ export function KanbanBoard(props: {
                         )}
                         {!props.readOnly && (
                           <div className="mt-1.5 flex items-center gap-1">
-                            <button
-                              type="button"
+                            <IconButton
                               aria-label={`把 ${node.title || "卡片"} 移到上一状态`}
                               disabled={left === null}
-                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] disabled:opacity-30"
+                              variant="surface" size={32} shape="square" className="shrink-0 justify-center"
                               onClick={() =>
                                 left !== null && props.onSetStatus(node, left)
                               }
                             >
                               <ChevronLeft size={14} />
-                            </button>
+                            </IconButton>
                             <DateField
                               ariaLabel={`设置 ${node.title || "卡片"} 的截止日期`}
                               className="min-w-0 flex-1 justify-center"
                               value={dueOf(node.data)}
                               onChange={(v) => props.onSetDue(node, v)}
                             />
-                            <button
-                              type="button"
+                            <IconButton
                               aria-label={`把 ${node.title || "卡片"} 移到下一状态`}
                               disabled={right === null}
-                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] disabled:opacity-30"
+                              variant="surface" size={32} shape="square" className="shrink-0 justify-center"
                               onClick={() =>
                                 right !== null && props.onSetStatus(node, right)
                               }
                             >
                               <ChevronRight size={14} />
-                            </button>
+                            </IconButton>
                           </div>
                         )}
                       </li>

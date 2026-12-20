@@ -6,6 +6,7 @@ import { CirclePlay, Lock, Star, Pause, Play } from "lucide-react";
 import { useLottiePlayback } from "../../../hooks/useLottiePlayback";
 import { type CSSProperties } from "react";
 import { type CanvasNode } from "../../../lib/types";
+import { IconButton } from "../../ui";
 
 export function LottieCardBody(props: {
   favorite: boolean;
@@ -43,8 +44,7 @@ export function LottieCardBody(props: {
               )}
             </div>
             <div className="mt-2.5 flex items-center gap-2" style={layerVis("text")}>
-              <button
-                type="button"
+              <IconButton
                 aria-label={lottiePlaying ? `暂停「${node.title || "Lottie 动画"}」` : `播放「${node.title || "Lottie 动画"}」`}
                 disabled={!node.imageUrl}
                 onPointerDown={(e) => e.stopPropagation()}
@@ -53,10 +53,10 @@ export function LottieCardBody(props: {
                   e.stopPropagation();
                   toggle();
                 }}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-40"
+                variant="accent" className="shrink-0 justify-center"
               >
                 {lottiePlaying ? <Pause size={16} /> : <Play size={16} />}
-              </button>
+              </IconButton>
               <span className="min-w-0 flex-1 truncate text-xs text-[var(--dim)]">
                 {node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}
               </span>

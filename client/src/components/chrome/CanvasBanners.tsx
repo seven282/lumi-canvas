@@ -5,6 +5,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { Archive, BellRing, X, WifiOff } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
+import { Button, IconButton } from "../ui";
 
 export function CanvasBanners(props: {
   bannerNode: CanvasNode | null;
@@ -35,15 +36,13 @@ export function CanvasBanners(props: {
             <span className="min-w-0">
               从「{bannerNode.title || KIND_META[bannerNode.kind].label}」连到…点另一张卡
             </span>
-            <button
-              type="button"
+            <IconButton
               aria-label="取消连线"
               onClick={() => setConnectFromId(null)}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-              style={{ background: "rgba(0,0,0,0.15)" }}
+              variant="overlay" size={32} className="shrink-0 justify-center"
             >
               <X size={15} />
-            </button>
+            </IconButton>
           </div>
         )}
 
@@ -51,15 +50,13 @@ export function CanvasBanners(props: {
         {textToolArmed && (
           <div className="banner-in absolute left-2 right-2 top-[76px] z-40 mx-auto flex w-fit max-w-[calc(100%-16px)] items-center gap-2 rounded-full bg-[var(--accent)] py-1.5 pl-4 pr-1.5 text-sm font-medium text-[var(--on-accent)] shadow-lg">
             <span className="min-w-0">点画布任意位置放文字</span>
-            <button
-              type="button"
+            <IconButton
               aria-label="取消文字工具"
               onClick={() => setTextToolArmed(false)}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-              style={{ background: "rgba(0,0,0,0.15)" }}
+              variant="overlay" size={32} className="shrink-0 justify-center"
             >
               <X size={15} />
-            </button>
+            </IconButton>
           </div>
         )}
 
@@ -76,18 +73,16 @@ export function CanvasBanners(props: {
                 ? `离线模式，编辑会保存在本机${offlineQueue.length > 0 ? `（待同步 ${offlineQueue.length} 项）` : ""}，联网后自动同步`
                 : `有 ${offlineQueue.length} 项离线编辑待同步`}
             </span>
-            <button
-              type="button"
+            <Button
               aria-label={isOnline ? "立即同步离线编辑" : "重新连接"}
               onClick={() => {
                 retryOpen();
                 void replayQueue();
               }}
-              className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold"
-              style={{ background: "rgba(127,127,127,0.35)" }}
+              variant="overlay" size="sm" className="shrink-0 py-1.5 font-semibold text-xs"
             >
               {isOnline ? "立即同步" : "重连"}
-            </button>
+            </Button>
           </div>
         )}
         {/* Backup + card reminders stack so both can show at once;
@@ -101,24 +96,20 @@ export function CanvasBanners(props: {
           >
             <Archive size={15} className="shrink-0" />
             <span className="min-w-0">{backupReminderLabel}，备份一份资产包更安心</span>
-            <button
-              type="button"
+            <Button
               aria-label="去备份资产包"
               onClick={onOpenBackup}
-              className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold"
-              style={{ background: "rgba(127,127,127,0.35)" }}
+              variant="overlay" size="sm" className="shrink-0 py-1.5 font-semibold text-xs"
             >
               去备份
-            </button>
-            <button
-              type="button"
+            </Button>
+            <IconButton
               aria-label="明天再提醒备份"
               onClick={onDismissBackupReminder}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-              style={{ background: "rgba(127,127,127,0.35)" }}
+              variant="overlay" size={32} className="shrink-0 justify-center"
             >
               <X size={15} />
-            </button>
+            </IconButton>
           </div>
         )}
         {cardReminderLabel && (
@@ -128,24 +119,20 @@ export function CanvasBanners(props: {
           >
             <BellRing size={15} className="shrink-0" />
             <span className="min-w-0">{cardReminderLabel}</span>
-            <button
-              type="button"
+            <Button
               aria-label="打开日历视图看截止卡片"
               onClick={onOpenCalendar}
-              className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold"
-              style={{ background: "rgba(127,127,127,0.35)" }}
+              variant="overlay" size="sm" className="shrink-0 py-1.5 font-semibold text-xs"
             >
               看日历
-            </button>
-            <button
-              type="button"
+            </Button>
+            <IconButton
               aria-label="明天再提醒卡片截止"
               onClick={onDismissCardReminder}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-              style={{ background: "rgba(127,127,127,0.35)" }}
+              variant="overlay" size={32} className="shrink-0 justify-center"
             >
               <X size={15} />
-            </button>
+            </IconButton>
           </div>
         )}
         </div>

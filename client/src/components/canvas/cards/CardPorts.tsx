@@ -4,6 +4,7 @@
 import { KIND_META } from "../../../lib/kind-meta";
 import { colorOf } from "../../../lib/node-utils";
 import type { CanvasNode } from "../../../lib/types";
+import { Pressable } from "../../ui";
 
 export function CardPorts(props: {
   node: CanvasNode;
@@ -27,8 +28,7 @@ export function CardPorts(props: {
         }}
       />
       {props.hovered || props.selected || props.connectSource ? (
-        <button
-          type="button"
+        <Pressable
           aria-label={`从「${node.title || meta.label}」拉出连线`}
           title="拉出连线"
           onPointerDown={(e) => e.stopPropagation()}

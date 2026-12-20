@@ -4,7 +4,7 @@
 // from the command palette. Bindings persist per device (prefs).
 import { useEffect, useState } from "react";
 import { Keyboard } from "lucide-react";
-import { Button, DialogHeader, DialogPanel, DialogShell } from "../ui";
+import { Button, DialogHeader, DialogPanel, DialogShell, Pressable } from "../ui";
 import { CanvasAppearanceControls } from "./CanvasAppearanceControls";
 import {
 DEFAULT_SHORTCUTS,
@@ -108,8 +108,7 @@ export function ShortcutPanel(props: {
                 {action.label}
               </dt>
               <dd className="shrink-0">
-                <button
-                  type="button"
+                <Pressable
                   aria-label={`改绑${action.label}，当前 ${bindings[action.key].toUpperCase()} 键`}
                   aria-pressed={listening === action.key}
                   onClick={() => {
@@ -123,7 +122,7 @@ export function ShortcutPanel(props: {
                   {listening === action.key
                     ? "按一个键…"
                     : bindings[action.key].toUpperCase()}
-                </button>
+                </Pressable>
               </dd>
             </div>
           ))}

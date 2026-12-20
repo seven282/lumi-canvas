@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { TEXT_PRESETS, hexToRgba, textStrokeShadow, TEXT_COLORS, type TextStyle } from "../../../lib/text-style";
-import { ColorInput, MenuItem } from "../../ui";
+import { ColorInput, MenuItem, SwatchButton } from "../../ui";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 
@@ -86,8 +86,7 @@ export function TextCardMenu(input: {
                 {textMenu !== "preset" && (
                   <div className="p-1.5">
                     <div className="wrap-row">
-                      <button
-                        type="button"
+                      <SwatchButton
                         aria-label={
                           textMenu === "color" ? "跟随主题颜色" : "无背景"
                         }
@@ -105,18 +104,17 @@ export function TextCardMenu(input: {
                               : { bg: "", preset: "" },
                           );
                         }}
-                        className="flex h-8 w-8 min-h-0 items-center justify-center rounded-full border border-white/30 text-[11px] text-white/80"
+                        size={32} className="justify-center min-h-0 h-8 border text-[11px] text-white/80 border-white/30"
                         style={{
                           background:
                             "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)",
                         }}
                       >
                         {textMenu === "color" ? "自" : ""}
-                      </button>
+                      </SwatchButton>
                       {TEXT_COLORS.map((hex) => (
-                        <button
+                        <SwatchButton
                           key={hex}
-                          type="button"
                           aria-label={`${
                             textMenu === "color" ? "文字颜色" : "背景色"
                           } ${hex}`}
@@ -133,7 +131,7 @@ export function TextCardMenu(input: {
                                 : { bg: hex, preset: "" },
                             );
                           }}
-                          className="color-swatch box-border h-8 w-8 min-h-0 shrink-0 rounded-full border-2 p-0"
+                          size={32}
                           style={{
                             background: hex,
                             borderColor:

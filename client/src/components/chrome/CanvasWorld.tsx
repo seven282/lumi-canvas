@@ -285,14 +285,13 @@ export function CanvasWorld(props: CanvasWorldProps) {
                 >
                   保存
                 </Button>
-                <button
-                  type="button"
+                <Button
                   aria-label="删除这条连线"
                   onClick={() => deleteEdge.mutate(selectedEdge.id)}
-                  className="flex items-center gap-1 rounded-full px-2 py-1.5 text-xs font-medium text-[var(--danger)] hover:bg-[var(--surface-2)]"
+                  variant="dangerSoft" size="sm" className="gap-1 px-2 py-1.5 text-xs text-[var(--danger)]"
                 >
                   <Trash2 size={13} /> 删除
-                </button>
+                </Button>
               </form>
             )}
 

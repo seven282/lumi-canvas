@@ -45,15 +45,14 @@ export function RightPanels(props: {
         )}
 
         {readOnlyManual && selected && (
-          <button
-            type="button"
+          <Button
             aria-label={`给选中卡「${selected.title || "未命名"}」加批注评论`}
             onClick={() => void addCommentFor(selected)}
-            className="glass-panel absolute bottom-safe-offset-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium"
+            variant="glass" size="sm" className="absolute gap-1.5 px-4 py-2 text-[13px]"
             style={{ marginLeft: "-72px" }}
           >
             <MessageSquarePlus size={15} className="text-[var(--accent)]" /> 给这张卡加批注
-          </button>
+          </Button>
         )}
     </>
   );

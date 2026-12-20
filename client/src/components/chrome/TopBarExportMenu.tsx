@@ -2,7 +2,7 @@
 // TopBar.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { exportPreflight } from "../../lib/video-rhythm";
 import { ExportMenuItem } from "../panels/ExportMenuItem";
-import { Button, MenuDivider } from "../ui";
+import { Button, MenuDivider, RowButton } from "../ui";
 import { ChevronDown, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow } from "lucide-react";
 
 import type { TopBarProps } from "./TopBar";
@@ -208,12 +208,11 @@ export function TopBarExportMenu(props: TopBarProps) {
                   }}
                 />
                 <MenuDivider />
-                <button
-                  type="button"
+                <RowButton
                   aria-label="更多格式"
                   aria-expanded={showExportMore}
                   onClick={() => setShowExportMore((v) => !v)}
-                  className="flex w-full items-center gap-2.5 rounded-2xl px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--surface-2)] focus-visible:bg-[var(--surface-2)] focus-visible:outline-none"
+                  size="sm" className="w-full rounded-2xl px-2.5 py-1.5 focus-visible:bg-[var(--surface-2)] focus-visible:outline-none"
                 >
                   <span
                     aria-hidden="true"
@@ -228,7 +227,7 @@ export function TopBarExportMenu(props: TopBarProps) {
                     size={15}
                     className="chevron-rotate shrink-0 text-[var(--dim)]"
                   />
-                </button>
+                </RowButton>
                 {showExportMore && (
                   <div>
                     {codeTarget.mode !== "selected-image" &&

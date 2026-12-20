@@ -3,6 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
+import { Pressable } from "../ui";
 
 export function AiChatCapsule(props: {
   openPanel: { kind: "generate" | "inspector"; nodeId: number; } | null;
@@ -18,8 +19,7 @@ export function AiChatCapsule(props: {
             the capsule carries the first thumbnail + count, and
             the composer opens with them as reference chips. */}
         {!showAiChat && (
-          <button
-            type="button"
+          <Pressable
             aria-label={
               selectedImageRefs.length > 0
                 ? `与 AI 对话，已选中 ${selectedImageRefs.length} 张图，打开即带上引用`
@@ -52,7 +52,7 @@ export function AiChatCapsule(props: {
                 {selectedImageRefs.length} 张图
               </span>
             )}
-          </button>
+          </Pressable>
         )}
     </>
   );

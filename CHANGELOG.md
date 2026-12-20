@@ -4,6 +4,40 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.25] - 2026-12-20
+
+### 组件工程化第四批：按钮家族补齐，库外原生控件全部清零
+- 深读结论落地（方案第四批，全部执行）：剩余 259 处原生
+  `<button>`（77 个文件，图标方钮/行按钮/模板类名按钮）
+  全部换用 ui 按钮家族。`Button` 补 `dangerSoft/overlay/
+  glass` 变体；`IconButton` 补齐变体（row/surface/accent/
+  danger/dangerHover/overlay/overlayStrong/overlayGhost/
+  toggle/bordered/toolbar）与尺寸（16/24/28/32/36/40/44，
+  `width/shape/active/loading`）；新增 `ToggleChip`（可选
+  药丸，tone/inactive/size）、`RowButton`（列表行）、
+  `SwatchButton`（色板）、`TileButton`（缩略瓦片）、
+  `TextButton`（行内文字动作）与 `Pressable`（6 处一次性
+  画布几何：连线端口/任务勾选/AI 胶囊/快捷键/小地图/
+  原型热点）。迁移分布：IconButton 93、ToggleChip 84、
+  RowButton 28、Button 19、SwatchButton 14、TileButton 11、
+  TextButton 4、Pressable 6。
+- `chipBtn/segBtn/iconBtn/tabBtn/chipCls` 类名字符串与其
+  prop 传递链（LayersPanel→LayerEditor、PngExportExtras→
+  PngExportDialog、usePngExport 的 segBtn）全部删除；库内
+  Chip/Segmented/MenuItem/ContextMenuItem/ScrollRow 箭头/
+  DateField/Toast/LinkifiedText 同步复用按钮家族，不再
+  各写一份。组件规格移入 Tailwind `components` 层，调用方
+  布局工具类（hidden/flex-1/色调）可正常覆盖规格；密集
+  图标钮粗指针保宽（高度仍 44px），列表行不重排。
+- lint 棘轮 button 上限 259→0：库外原生 button/input/
+  textarea/select 与 type=color/range/file 全部零容忍，
+  新增原生控件直接拦下。护栏测试
+  `tests/ui-primitives-1625.test.ts` 钉住：家族定义/出口/
+  文档、规格归属、库外原生 button 清零、helper 字符串
+  消失、棘轮全零。全套 768 测试。
+- 清理 scaffold 重新引入的 recharts/zod，恢复
+  `package.json` 版本字段与四处版本一致。
+
 ## [1.6.24] - 2026-12-20
 
 ### 组件工程化第三批：Button surface 变体 / sm 尺寸，药丸按钮收敛
