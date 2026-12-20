@@ -5,7 +5,7 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";
 
 import { useUiDesignEditor, type UiDesignEditorProps } from "../../hooks/useUiDesignEditor";
-import { Checkbox, Chip, ChipRow } from "../ui";
+import { Checkbox, Chip, ChipRow, IconButton, useDialogKeyboard } from "../ui";
 import { activeVariantKey, applyVariantToSameType, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
 import { addStateVariants, designSummary, FRAME_PRESETS, IOS_TYPE_SCALE, makeElement, parseDesign, serializeDesign, UI_ELEMENT_STATES, UI_STATE_LABELS, type UiElement } from "../../lib/ui-design";
 import { exportHtml } from "../../lib/ui-design-export";
@@ -38,6 +38,7 @@ function downloadText(filename: string, text: string, mime = "text/plain") {
 }
 
 export function UiDesignEditor(props: UiDesignEditorProps) {
+  const dialogRef = useDialogKeyboard(props.onClose);
   const ed = useUiDesignEditor(props);
   const {
     design, setDesign, designRef, selected, selectedId, setSelectedId,
@@ -398,7 +399,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
   );
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`UI 设计编辑器：${props.title}`}
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`UI 设计编辑器：${props.title}`}
       className="fixed inset-0 z-[70] flex flex-col bg-[var(--bg)]">
       <header className="flex shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2">
         <LayoutDashboard size={18} className="shrink-0 text-[var(--accent)]" />
@@ -419,11 +420,10 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
         <button type="button" aria-label={reviewMode ? "退出设计评审模式" : "进入设计评审模式：隐藏编辑面板，逐条走评审问题"} aria-pressed={reviewMode}
           className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium ${reviewMode ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-[var(--surface-2)]"}`}
           onClick={() => setReviewMode((v) => !v)}>{reviewMode ? "退出评审" : "评审模式"}</button>
-        <button type="button" aria-label="关闭 UI 设计编辑器"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)]"
+        <IconButton type="button" aria-label="关闭 UI 设计编辑器"
           onClick={props.onClose}>
           <X size={17} />
-        </button>
+        </IconButton>
       </header>
       <div className="flex shrink-0 gap-1 border-b border-[var(--border)] bg-[var(--surface)] p-1.5 sm:hidden" role="tablist" aria-label="编辑器视图">
         {([["left", "组件/图层"], ["canvas", "画板"], ["right", "属性/AI"]] as const).map(([view, label]) => (

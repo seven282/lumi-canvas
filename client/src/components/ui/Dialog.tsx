@@ -19,18 +19,24 @@ let nextDialogId = 1;
 
 const FOCUSABLE = "button,[href],input,select,textarea,[tabindex]";
 
-export function DialogShell(props: {
-  onClose: () => void;
-  /** Set false while the dialog itself is capturing keys (e.g.
-   *  shortcut rebinding, where Esc cancels the capture instead). */
-  closeOnEscape?: boolean;
-  children: ReactNode;
-}) {
+/**
+ * The dialog keyboard contract as a hook (v1.6.14): full-screen
+ * surfaces that cannot use DialogShell (UI editor, prototype /
+ * timeline / image preview, help) were bare role="dialog" divs —
+ * no Esc, no Tab trap, focus stayed on the canvas behind them.
+ * Attach the returned ref to the dialog root.
+ */
+export function useDialogKeyboard(
+  onClose: () => void,
+  opts?: { enabled?: boolean; closeOnEscape?: boolean },
+) {
   const shellRef = useRef<HTMLDivElement>(null);
-  const propsRef = useRef(props);
-  propsRef.current = props;
+  const propsRef = useRef({ onClose, closeOnEscape: opts?.closeOnEscape });
+  propsRef.current = { onClose, closeOnEscape: opts?.closeOnEscape };
+  const enabled = opts?.enabled !== false;
 
   useEffect(() => {
+    if (!enabled) return;
     const id = nextDialogId++;
     dialogStack.push(id);
     const shell = shellRef.current;
@@ -78,7 +84,21 @@ export function DialogShell(props: {
         previouslyFocused.focus({ preventScroll: true });
       }
     };
-  }, []);
+  }, [enabled]);
+
+  return shellRef;
+}
+
+export function DialogShell(props: {
+  onClose: () => void;
+  /** Set false while the dialog itself is capturing keys (e.g.
+   *  shortcut rebinding, where Esc cancels the capture instead). */
+  closeOnEscape?: boolean;
+  children: ReactNode;
+}) {
+  const shellRef = useDialogKeyboard(props.onClose, {
+    closeOnEscape: props.closeOnEscape,
+  });
 
   return (
     <div

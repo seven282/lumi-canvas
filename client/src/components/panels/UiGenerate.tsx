@@ -8,7 +8,7 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
-import { Spinner } from "../ui";
+import { IconButton, Spinner, useDialogKeyboard } from "../ui";
 import { defaultDesign, FRAME_PRESETS, parseDesign, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { UiElementView } from "./UiPreview";
 
@@ -24,6 +24,7 @@ export function UiGenerateDialog(props: {
   const [preset, setPreset] = useState("phone");
   const [theme, setTheme] = useState("ios-light");
   const [busy, setBusy] = useState(false);
+  const dialogRef = useDialogKeyboard(props.onClose);
   const examples = ["健康 App 首页，iOS 风格，大标题加步数卡和趋势图", "记账 App 首页，iOS 深色，本月支出图表", "小鹿表情包商店，iOS 浅色，分组列表加标签栏"];
   const run = async () => {
     if (!instruction.trim() || busy) return;
@@ -41,16 +42,16 @@ export function UiGenerateDialog(props: {
   };
   const inputCls = "w-full rounded-[12px] border border-transparent bg-[var(--surface-2)] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]";
   return (
-    <div role="dialog" aria-modal="true" aria-label="AI 生成 UI 界面"
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="AI 生成 UI 界面"
       className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-3 sm:items-center"
       onPointerDown={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
       <div className="dialog-in w-full max-w-[480px] r-xl bg-[var(--surface)] p-5 shadow-[var(--shadow-panel)]">
         <div className="flex items-center gap-2">
           <Sparkles size={19} className="text-[var(--accent)]" />
           <h2 className="flex-1 text-base font-semibold">AI 生成 UI 界面</h2>
-          <button type="button" aria-label="关闭 AI 生成" className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-2)]" onClick={props.onClose}>
+          <IconButton type="button" aria-label="关闭 AI 生成" onClick={props.onClose}>
             <X size={16} />
-          </button>
+          </IconButton>
         </div>
         <label className="mt-4 flex flex-col gap-1.5 text-xs font-medium text-[var(--dim)]">
           一句话描述界面
@@ -118,6 +119,7 @@ export function PrototypePreview(props: {
   const currentId = stack[stack.length - 1] ?? props.startNodeId;
   const screen = props.screens.find((s) => s.nodeId === currentId) ?? props.screens[0];
   const stageRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useDialogKeyboard(props.onClose);
   const [box, setBox] = useState({ w: 390, h: 640 });
   useEffect(() => {
     const el = stageRef.current;
@@ -143,7 +145,7 @@ export function PrototypePreview(props: {
     (e) => e.fromId === currentId && props.screens.some((s) => s.nodeId === e.toId),
   );
   return (
-    <div role="dialog" aria-modal="true" aria-label={`原型预览：${screen.title}`}
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`原型预览：${screen.title}`}
       className="fixed inset-0 z-[70] flex flex-col bg-[#101012] text-white">
       <header className="flex shrink-0 items-center gap-2 px-3 pb-2 pt-safe-offset-3">
         <button type="button" aria-label="原型返回上一屏" disabled={stack.length <= 1}

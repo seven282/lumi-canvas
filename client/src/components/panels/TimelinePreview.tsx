@@ -6,6 +6,7 @@ import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl } from "../../l
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { parseVolumeDb } from "../../lib/video";
 import { ChevronLeft, ChevronRight, Clapperboard, Pause, Play, X } from "lucide-react";
+import { useDialogKeyboard } from "../ui";
 import { useEffect, useRef, useState } from "react";
 
 /** Timeline preview: plays shots in order — image, subtitle, linked audio. */
@@ -20,6 +21,7 @@ export function TimelinePreview(props: {
   const [playing, setPlaying] = useState(true);
   const [elapsed, setElapsed] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const dialogRef = useDialogKeyboard(props.onClose);
   const shot = props.shots[Math.min(index, props.shots.length - 1)];
   const shotDur = shot ? clamp(parseDurationSeconds(shot.data.duration) || 3, 2, 10) : 3;
   useEffect(() => { setElapsed(0); }, [index]);
@@ -57,7 +59,7 @@ export function TimelinePreview(props: {
       : null;
   const subjects = linkedOfKind(props.nodes, props.edges, shot.id, ["subject", "character"]);
   return (
-    <div role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-50 flex flex-col bg-black/92 backdrop-blur-sm">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-50 flex flex-col bg-black/92 backdrop-blur-sm">
       <div className="flex items-center gap-2 px-4 pt-safe-offset-3 text-white">
         <p className="flex-1 truncate text-sm font-semibold">
           镜 {shotSeqLabel(shot, index)} · {shot.title || "未命名镜头"}
