@@ -22,8 +22,8 @@ export function FormatPicker(props: {
 }) {
   return (
     <div className="mt-3">
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="导出格式">
-        <span className="text-xs font-medium text-[var(--dim)]">格式</span>
+      <div className="wrap-row" role="group" aria-label="导出格式">
+        <span className="field-label">格式</span>
         {IMAGE_FORMATS.map((f) => (
           <button
             key={f.key}
@@ -85,8 +85,8 @@ export function WatermarkFold(props: {
           placeholder="水印文字，如：小鹿 lumi · 样张（留空不加）"
           className="w-full rounded-xl border border-transparent bg-[var(--surface-2)] px-3 py-2 text-sm outline-none placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:bg-[var(--surface)]"
         />
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="水印位置">
-          <span className="text-xs font-medium text-[var(--dim)]">位置</span>
+        <div className="wrap-row" role="group" aria-label="水印位置">
+          <span className="field-label">位置</span>
           {WATERMARK_POSITIONS.map((pos) => (
             <button
               key={pos.key}

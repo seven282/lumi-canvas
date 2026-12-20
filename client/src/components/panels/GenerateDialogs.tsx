@@ -272,7 +272,7 @@ export function VariantPicker(props: {
           }
         />
         <div className="mt-3 flex items-center gap-2">
-          <span className="text-xs font-medium text-[var(--dim)]">版本数</span>
+          <span className="field-label">版本数</span>
           {([4, 9] as const).map((n) => (
             <button
               key={n}

@@ -487,7 +487,7 @@ export function Inspector(props: InspectorProps) {
         )}
         {node.kind === "ui" && (
           <div className="mt-3">
-            <p className="text-xs font-medium text-[var(--dim)]">
+            <p className="field-label">
               {designSummary(parseDesign(data.uiDesign))} · 双击卡片也可打开
             </p>
             <button

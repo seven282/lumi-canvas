@@ -17,7 +17,7 @@ export function LayerSwatches(props: {
 }) {
   const colors = ["#ffffff", "#17171a", ...TEXT_COLORS.filter((c) => c !== "#ffffff" && c !== "#17171a")];
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={props.label}>
+    <div className="wrap-row" role="group" aria-label={props.label}>
       {props.noneLabel && (
         <button
           type="button"

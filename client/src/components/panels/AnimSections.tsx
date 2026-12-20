@@ -276,7 +276,7 @@ export function ImageAnimSection(props: {
 
       {(["镜头", "表情"] as const).map((group) => (
         <div key={group} className="mt-3">
-          <p className="text-xs font-medium text-[var(--dim)]">
+          <p className="field-label">
             {group === "镜头" ? "镜头运动" : "表情动效"}
           </p>
           <div

@@ -42,7 +42,7 @@ export function OnboardingGuide(props: {
     <DialogShell onClose={props.onSkip}>
       <DialogPanel label="三步新手引导" roomy>
         <div className="flex items-start justify-between">
-          <span className="text-xs font-medium text-[var(--dim)]">
+          <span className="field-label">
             新手引导 · {props.step + 1} / {steps.length}
           </span>
           <IconButton

@@ -38,7 +38,7 @@ export function PromptTranslate(props: {
   return (
     <AdvancedFold label="提示词翻译" hint={`译成${translateTargetLabel(effectiveTarget)}`}>
       <div className="space-y-2" aria-label="提示词翻译">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="选择翻译目标语言">
+        <div className="wrap-row" role="group" aria-label="选择翻译目标语言">
           <span className="flex items-center gap-1 text-[11px] font-medium text-[var(--dim)]">
             <Languages size={12} /> 译成
           </span>

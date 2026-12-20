@@ -139,7 +139,7 @@ export function ImageEditor(props: ImageEditorProps) {
             {tab === "inpaint" && inpaintError && (
               <p role="alert" className="text-xs font-medium text-[var(--danger)]">{inpaintError}</p>
             )}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="wrap-row">
               {tab === "paint" && TEXT_COLORS.map((hex) => (
                 <button key={hex} type="button" aria-label={`画笔颜色 ${hex}`} aria-pressed={brushColor === hex && !brushErase}
                   onClick={() => { setBrushColor(hex); setBrushErase(false); }}
@@ -372,7 +372,7 @@ export function ImageEditor(props: ImageEditorProps) {
 
         {tab === "crop" && (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-medium text-[var(--dim)]">比例</span>
+            <span className="field-label">比例</span>
             {(
               [
                 [null, "自由"],

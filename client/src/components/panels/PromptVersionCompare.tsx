@@ -28,7 +28,7 @@ export function PromptVersionCompare(props: {
   return (
     <AdvancedFold label="提示词版本对比" hint="比增删">
       <div className="space-y-2" aria-label="提示词版本对比">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="选一版旧提示词对比">
+        <div className="wrap-row" role="group" aria-label="选一版旧提示词对比">
           <span className="flex items-center gap-1 text-[11px] font-medium text-[var(--dim)]">
             <GitCompareArrows size={12} /> 旧版
           </span>

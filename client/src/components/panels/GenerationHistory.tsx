@@ -36,7 +36,7 @@ export function GenerationHistory(props: {
     <>
         {props.generations.length > 0 && (
           <div className="mt-3 border-t border-[var(--border)] pt-3">
-            <p className="text-xs font-medium text-[var(--dim)]">
+            <p className="field-label">
               生成历史 · {props.generations.length} 张
             </p>
             <div className="no-scrollbar scroll-fade-x mt-2 flex gap-2 overflow-x-auto pb-1">

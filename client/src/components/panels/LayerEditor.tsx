@@ -89,7 +89,7 @@ export function LayerEditor(props: {
 
       {layer.id === "background" && (
         <>
-          <p className="text-xs font-medium text-[var(--dim)]">背景颜色</p>
+          <p className="field-label">背景颜色</p>
           <LayerSwatches
             label="背景颜色"
             value={card.data.cardBg ?? ""}
@@ -182,7 +182,7 @@ export function LayerEditor(props: {
               </button>
             ))}
           </div>
-          <p className="text-xs font-medium text-[var(--dim)]">填充颜色</p>
+          <p className="field-label">填充颜色</p>
           <LayerSwatches
             label="图形填充颜色"
             value={card.data.fill ?? ""}
@@ -195,7 +195,7 @@ export function LayerEditor(props: {
 
       {layer.id === "stroke" && layer.builtin && (
         <div className="space-y-2">
-          <p className="text-xs font-medium text-[var(--dim)]">描边颜色</p>
+          <p className="field-label">描边颜色</p>
           {card.kind === "shape" ? (
             <>
               <LayerSwatches
@@ -278,7 +278,7 @@ export function LayerEditor(props: {
               className="min-w-0 flex-1"
             />
           </label>
-          <p className="text-xs font-medium text-[var(--dim)]">文字颜色</p>
+          <p className="field-label">文字颜色</p>
           <LayerSwatches
             label="文字颜色"
             value={ov.color}
@@ -290,7 +290,7 @@ export function LayerEditor(props: {
               文字和背景对比度只有 {contrastRatio(ov.color, ov.bg).toFixed(1)}:1，看着费劲，建议换深一点或浅一点的颜色。
             </p>
           )}
-          <p className="text-xs font-medium text-[var(--dim)]">文字背景</p>
+          <p className="field-label">文字背景</p>
           <LayerSwatches
             label="文字背景"
             value={ov.bg}
@@ -344,7 +344,7 @@ export function LayerEditor(props: {
             <input type="range" aria-label="文字描边宽度" min={0} max={12} step={0.5} value={ov.strokeTextWidth} disabled={locked}
               onChange={(e) => props.onPatchOverlay(card, ov.id, { strokeTextWidth: Number(e.target.value) })} className="min-w-0 flex-1" />
           </label>
-          <p className="text-xs font-medium text-[var(--dim)]">描边颜色</p>
+          <p className="field-label">描边颜色</p>
           <LayerSwatches
             label="文字描边颜色"
             value={ov.strokeTextColor}
@@ -373,7 +373,7 @@ export function LayerEditor(props: {
               </button>
             ))}
           </div>
-          <p className="text-xs font-medium text-[var(--dim)]">填充颜色</p>
+          <p className="field-label">填充颜色</p>
           <LayerSwatches
             label="图形层填充颜色"
             value={ov.fill}
@@ -381,7 +381,7 @@ export function LayerEditor(props: {
             noneLabel="无填充"
             onPick={(color) => props.onPatchOverlay(card, ov.id, { fill: color })}
           />
-          <p className="text-xs font-medium text-[var(--dim)]">描边颜色</p>
+          <p className="field-label">描边颜色</p>
           <LayerSwatches
             label="图形层描边颜色"
             value={ov.strokeColor}

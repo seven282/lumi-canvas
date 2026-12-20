@@ -124,7 +124,7 @@ export function AssetHealth(props: {
         </div>
       )}
       <div
-        className="flex flex-wrap items-center gap-1.5"
+        className="wrap-row"
         role="group"
         aria-label="按卡片状态筛选"
       >

@@ -20,7 +20,7 @@ export function AiRenameBlock(props: {
 }) {
   return (
     <>
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="命名方式">
+      <div className="wrap-row" role="group" aria-label="命名方式">
         <Chip label="按内容规则命名" ariaLabel="命名方式：按内容规则命名" pressed={!props.aiPlan} onClick={props.onClearPlan} />
         <button type="button" aria-label="AI 重命名所选卡片：按每张卡内容起名字，先预览再应用"
           disabled={props.aiBusy} onClick={props.onRunAiRename}

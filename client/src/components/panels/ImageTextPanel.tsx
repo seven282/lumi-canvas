@@ -18,7 +18,7 @@ export function ImageTextPanel(props: {
       {tab === "text" && (
         <div className="mt-3">
           <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-medium text-[var(--dim)]">添加图形层</span>
+            <span className="field-label">添加图形层</span>
             {SHAPE_TYPES.slice(0, 4).map((t) => (
               <button
                 key={t.key}
@@ -45,7 +45,7 @@ export function ImageTextPanel(props: {
           </div>
           {selectedShapeId && shapeLayers.some((l) => l.id === selectedShapeId) && (
             <div className="mb-2.5 space-y-2">
-              <p className="text-xs font-medium text-[var(--dim)]">图形填充颜色（拖动图形移动位置）</p>
+              <p className="field-label">图形填充颜色（拖动图形移动位置）</p>
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <LayerSwatches

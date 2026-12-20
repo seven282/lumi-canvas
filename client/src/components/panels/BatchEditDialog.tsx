@@ -229,7 +229,7 @@ export function BatchEditDialog(props: {
           <div className="mt-4 space-y-2.5">
             <input aria-label="收藏夹名称" value={collectionName} onChange={(e) => setCollectionName(e.target.value)} placeholder="收藏夹名，如：定稿 / 表情包 / 参考" className={inputCls} />
             {(props.collections ?? []).length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="已有收藏夹">
+              <div className="wrap-row" role="group" aria-label="已有收藏夹">
                 <span className="text-[11px] font-medium text-[var(--dim)]">已有</span>
                 {(props.collections ?? []).map((name) => (
                   <Chip key={name} label={name} ariaLabel={`加入收藏夹「${name}」`} pressed={collectionName.trim() === name} onClick={() => setCollectionName(name)} />
@@ -243,7 +243,7 @@ export function BatchEditDialog(props: {
             <input aria-label="要添加的标签，空格分隔" value={addTags} onChange={(e) => setAddTags(e.target.value)} placeholder="添加标签，空格分隔，如：定稿 表情包" className={inputCls} />
             <input aria-label="要移除的标签，空格分隔" value={removeTags} onChange={(e) => setRemoveTags(e.target.value)} placeholder="移除标签（可选），空格分隔" className={inputCls} />
             {suggestedBatchTags(props.nodes).length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="智能标签建议">
+              <div className="wrap-row" role="group" aria-label="智能标签建议">
                 <span className="text-[11px] font-medium text-[var(--dim)]">智能建议</span>
                 {suggestedBatchTags(props.nodes).map((tag) => (
                   <Chip

@@ -449,7 +449,7 @@ export function GeneratePanel(props: {
         <AdvancedFold label="负向词库" hint={negativeTerms.length ? `已选 ${negativeTerms.length}` : "防崩坏"}>
           <div className="space-y-2">
             {NEGATIVE_GROUPS.map((group) => (
-              <div key={group.label} className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`负向词：${group.label}`}>
+              <div key={group.label} className="wrap-row" role="group" aria-label={`负向词：${group.label}`}>
                 <span className="text-[11px] font-medium text-[var(--dim)]">{group.label}</span>
                 {group.terms.map((term) => (
                   <Chip
@@ -483,7 +483,7 @@ export function GeneratePanel(props: {
                 <Chip label={`复用上次 ${lastSeed}`} ariaLabel={`复用上次的种子 ${lastSeed}`} pressed={false} onClick={() => setSeed(lastSeed)} />
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="wrap-row">
               <button
                 type="button"
                 aria-label="把当前要求、方向、种子和参考图设置保存为参数预设"

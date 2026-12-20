@@ -170,7 +170,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-medium text-[var(--dim)]">预览底</span>
+          <span className="field-label">预览底</span>
           {(
             [
               ["checker", "棋盘格"],
@@ -298,7 +298,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-medium text-[var(--dim)]">
+              <span className="field-label">
                 局部修补
               </span>
               <button
@@ -356,7 +356,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
         )}
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-medium text-[var(--dim)]">导出尺寸</span>
+          <span className="field-label">导出尺寸</span>
           {(
             [
               [null, "原尺寸"],

@@ -31,7 +31,7 @@ export function PromptHistoryFavorites(props: {
     <div className="mt-2 space-y-1.5">
       {props.favorites.length > 0 && (
         <div
-          className="flex flex-wrap items-center gap-1.5"
+          className="wrap-row"
           role="group"
           aria-label="提示词收藏"
         >
@@ -50,7 +50,7 @@ export function PromptHistoryFavorites(props: {
         </div>
       )}
       <div
-        className="flex flex-wrap items-center gap-1.5"
+        className="wrap-row"
         role="group"
         aria-label="提示词历史"
       >
@@ -102,7 +102,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
   return (
     <div className="space-y-1.5">
       <div
-        className="flex flex-wrap items-center gap-1.5"
+        className="wrap-row"
         role="group"
         aria-label="模型参数对比：选两个预设"
       >

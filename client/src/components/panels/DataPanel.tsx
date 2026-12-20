@@ -367,7 +367,7 @@ export function DataPanel(props: {
                   有改动时自动下载资产包 ZIP（画布打开时）
                 </p>
                 <div className="mt-3 flex items-center gap-1.5">
-                  <span className="text-xs font-medium text-[var(--dim)]">
+                  <span className="field-label">
                     间隔
                   </span>
                   {[15, 30, 60].map((min) => (
@@ -407,7 +407,7 @@ export function DataPanel(props: {
                     : `${reminderState.label}。超过间隔没备份，画布顶部会提醒一次，点掉可延后一天。`}
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-medium text-[var(--dim)]">
+                  <span className="field-label">
                     每
                   </span>
                   {BACKUP_REMINDER_OPTIONS.map((option) => (
