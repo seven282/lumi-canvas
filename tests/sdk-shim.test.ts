@@ -6,7 +6,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileToBase64, z } from "./sdk-shim";
+import { createActionClient, fileToBase64, z } from "./sdk-shim";
 
 const root = new URL("..", import.meta.url).pathname;
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -28,6 +28,14 @@ describe("sdk shim string/number semantics", () => {
     expect(n.safeParse(NaN).success).toBe(false);
     expect(n.safeParse("1").success).toBe(false);
     expect(z.number().max(10).safeParse(Infinity).success).toBe(false);
+  });
+
+  test("positive rejects zero/negatives, like zod (v1.6.37)", () => {
+    const id = z.number().int().positive();
+    expect(id.parse(1)).toBe(1);
+    expect(id.safeParse(0).success).toBe(false);
+    expect(id.safeParse(-3).success).toBe(false);
+    expect(id.safeParse(1.5).success).toBe(false);
   });
 
   test("parse throws, safeParse reports", () => {
@@ -118,7 +126,7 @@ describe("sdk shim drift guard", () => {
       expect(typeof (s as unknown as Record<string, unknown>)[name]).toBe("function");
     }
     const n = z.number();
-    for (const name of ["int", "min", "max", "nullable"]) {
+    for (const name of ["int", "min", "max", "positive", "nullable"]) {
       expect(typeof (n as unknown as Record<string, unknown>)[name]).toBe("function");
     }
   });
@@ -130,9 +138,17 @@ describe("sdk shim drift guard", () => {
     // Stub must exist before `bun test` resolves the test graph,
     // so the coverage gate creates it pre-spawn; the preload
     // call covers direct `bun test` in a fresh clone.
+    expect(stub).toContain("createActionClient");
+    expect(stub).toContain("./fields");
+    expect(stub).toContain("actionFields");
     expect(read("scripts/check-coverage.mjs")).toContain("ensureSdkStub");
     expect(read("tests/preload.ts")).toContain("ensureSdkStub");
     expect(read("bunfig.toml")).toContain('preload = ["./tests/preload.ts"]');
+  });
+
+  test("createActionClient stub throws on any api access (v1.6.37)", () => {
+    const api = createActionClient() as Record<string, unknown>;
+    expect(() => api.getBoard).toThrow("sdk-shim");
   });
 
   test("fileToBase64 matches the SDK client contract", async () => {

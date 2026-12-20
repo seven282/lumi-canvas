@@ -74,6 +74,27 @@ describe("Dependabot + safety invariants", () => {
     expect(run.stdout).toContain("工作流护栏通过");
   });
 
+  test("gate dependency packs pinned and identical (v1.6.37)", () => {
+    const packs = (text: string) =>
+      [...text.matchAll(/npm pack (\S+) --silent/g)].map((m) => m[1]).sort();
+    // The old 3-pack set never passed in CI: bun-types +
+    // @types/node (typecheck subset) and react/lucide/
+    // react-query (behaviour tests) were missing.
+    expect(packs(ci)).toEqual(packs(release));
+    for (const spec of [
+      "bun-types@1.4.2",
+      "@types/node@26.6.5",
+      "react@19.2.5",
+      "react-dom@19.2.5",
+      "scheduler@0.27.0",
+      "lucide-react@0.469.0",
+      "@tanstack/react-query@5.100.10",
+      "@tanstack/query-core@5.100.10",
+    ]) {
+      expect(packs(ci)).toContain(spec);
+    }
+  });
+
   test("paste-once instructions documented", () => {
     const doc = read("docs/WORKFLOWS.md");
     expect(doc).toContain(".github/workflows/ci.yml");

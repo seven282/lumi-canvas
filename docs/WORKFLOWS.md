@@ -12,12 +12,19 @@
 
 说明：
 
-- 门禁零依赖（`scripts/*.mjs` + `bun:test`），CI 无需
-  install；例外是两套工作流都显式 `npm pack` 装
-  drizzle-orm（集成测试）与 typescript + @types/bun
-  （typecheck 子集），安装清单由 `check-workflows`
-  强制两边一致——Release 曾漏装后者，发版路径静默
-  跳过 typecheck。包体积预算在 CI 构建不出产物
+- 门禁脚本本身零依赖（`scripts/*.mjs` + `bun:test`），
+  但 typecheck 子集与行为测试要真实依赖包：两套工作流
+  都显式 `npm pack` 装齐 drizzle-orm（集成测试）、
+  typescript + @types/bun + bun-types + @types/node
+  （typecheck 子集；`npm pack` 解压不装传递依赖，
+  @types/bun 的 bun-types 必须单独装）、react +
+  react-dom + scheduler + lucide-react +
+  @tanstack/react-query + @tanstack/query-core（两个
+  .tsx 行为测试的导入图）。安装清单由
+  `check-workflows` 钉死并强制两边一致——v1.6.37 前
+  只装前三包，门禁在 CI 从未真正跑通（失败被逐层
+  掩盖：先 bun-types 缺失，再 shim 缺 `positive()`，
+  再行为测试缺 react）。包体积预算在 CI 构建不出产物
   （SDK 是 `file:` 依赖、未发布到 npm），两套工作流
   以 `BUNDLE_BUDGET_SKIP=1` 显式声明跳过并在日志
   打印警告，缺声明时门禁直接红；预算由本地 /
@@ -26,8 +33,13 @@
   测试经服务端 core/validation 导入 SDK 的 `z`：
   v1.3.8 起 SDK 未安装时门禁自动生成转发到
   `tests/sdk-shim.ts` 的 stub 跑同一套用例，本地装有
-  真实 SDK 时不生成、跑真实 zod。工作流文件本身
-  未因此改动，已粘贴的无需重新粘贴。
+  真实 SDK 时不生成、跑真实 zod；stub 同时转发
+  `/client` 的 `createActionClient`（访问即抛错，防
+  CI 渲染误调真实 API）与 `/fields` 的
+  `actionFields` macro（按源码 `FIELDS.*` 用法生成
+  同形空属性对象，限值仍由本地真实 macro 守）。
+  v1.6.37 改动了两个工作流文件的安装步骤，已粘贴的
+  旧版需要按下面步骤重新粘贴覆盖一次，CI 才会绿。
 - Bun 版本在工作流里固定（与 `package.json` 的
   `packageManager` 对齐），不用 `latest`，保证 CI 与
   本地结果一致。
@@ -40,7 +52,7 @@ Muse 的 GitHub App 没有 Workflows 权限，推不了
 `.github/workflows/` 下的文件，所以 CI 与 Release
 需要在 GitHub 网页上粘贴一次，之后长期生效：
 
-1. 打开私有仓库 `seven282/lumi-canvas`，点
+1. 打开仓库 `seven282/lumi-canvas`（已公开），点
    **Add file → Create new file**。
 2. 文件名填 `.github/workflows/ci.yml`（输入 `/` 会
    自动建目录），把本地同名文件内容整段粘贴进去，

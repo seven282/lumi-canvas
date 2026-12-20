@@ -158,6 +158,7 @@ interface NumberChecks {
   int: boolean;
   min?: number;
   max?: number;
+  positive?: boolean;
 }
 
 export class NumberSchema extends Schema<number> {
@@ -171,6 +172,9 @@ export class NumberSchema extends Schema<number> {
       }
       if (checks.min !== undefined && input < checks.min) {
         return fail(`Number must be greater than or equal to ${checks.min}`);
+      }
+      if (checks.positive && input <= 0) {
+        return fail("Number must be greater than 0");
       }
       if (checks.max !== undefined && input > checks.max) {
         return fail(`Number must be less than or equal to ${checks.max}`);
@@ -189,6 +193,13 @@ export class NumberSchema extends Schema<number> {
 
   max(n: number): NumberSchema {
     return new NumberSchema({ ...this.checks, max: n });
+  }
+
+  // v1.6.37: validation.ts idSchema chains .positive(); the
+  // shim lacked it, so the CI typecheck subset failed on
+  // server/src/validation.ts once bun-types resolved.
+  positive(): NumberSchema {
+    return new NumberSchema({ ...this.checks, positive: true });
   }
 }
 
@@ -258,10 +269,14 @@ export async function fileToBase64(
   file: File,
 ): Promise<{ dataBase64: string; mimeType: string }> {
   const bytes = new Uint8Array(await file.arrayBuffer());
-  return {
-    dataBase64: Buffer.from(bytes).toString("base64"),
-    mimeType: file.type,
-  };
+  // Chunked btoa instead of Buffer: this is the /client
+  // contract (browser), and Buffer also needed @types/node
+  // in the CI typecheck subset (v1.6.37).
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return { dataBase64: btoa(binary), mimeType: file.type };
 }
 
 /** Identity stand-in: integration tests call the real handler
@@ -269,4 +284,23 @@ export async function fileToBase64(
  *  returns ({ request, response, description, handler }). */
 export function defineAction<T>(spec: T): T {
   return spec;
+}
+
+/** `/client` subpath: action client factory (v1.6.37). The
+ *  behaviour tests render TopBar, whose import graph reaches
+ *  client/src/api.ts; without this export the stub module
+ *  failed to load in CI. Tests render with injected props and
+ *  must never call the real API there, so any property access
+ *  throws loudly instead of silently succeeding. */
+export function createActionClient(): Record<string, never> {
+  return new Proxy(
+    {},
+    {
+      get(_target, prop) {
+        throw new Error(
+          `sdk-shim: api.${String(prop)} called in CI test render`,
+        );
+      },
+    },
+  ) as Record<string, never>;
 }

@@ -4,6 +4,34 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.37] - 2026-12-20
+
+### CI 修复（公开后仍红的根因链）
+- 根因：仓库改公开后 CI 能启动，但生产门禁在
+  typecheck 步失败——工作流只 `npm pack` 装
+  drizzle-orm/typescript/@types/bun，解压不装传递
+  依赖，typecheck 子集要的 bun-types（@types/bun 的
+  依赖）缺失，报 TS2688——与公开/私有、额度无关，
+  门禁在 CI 环境必红（本地按 CI 环境可复现）。
+- 被掩盖的后续失败（本地按 CI 环境模拟逐层复现）：
+  SDK shim 缺 `z.number().positive()`（validation
+  的 idSchema 在用）且 `fileToBase64` 用 Buffer
+  （缺 @types/node）；两个 .tsx 行为测试的导入图
+  要 react/react-dom/scheduler、lucide-react、
+  @tanstack/react-query，stub 还缺 `/client` 的
+  `createActionClient` 与 `/fields` 的
+  `actionFields` macro。
+- 修复：ci.yml/release.yml 安装步骤补齐上述 11 包
+  （版本与 package.json/本地一致），
+  `check-workflows` 钉死清单并强制两边一致；shim
+  补 `positive()` 语义、`fileToBase64` 改分块
+  btoa、`createActionClient` 访问即抛错；stub 的
+  fields macro 按源码 `FIELDS.*` 用法生成同形空
+  属性对象。新增守卫测试防清单/shim 再漂移。
+- 注意：工作流文件仍需在 GitHub 网页粘贴覆盖一次
+  （App 无 Workflows 权限），粘贴后 CI 才绿；
+  代码部分随源码同步自动推送。
+
 ## [1.6.36] - 2026-12-20
 
 ### 双许可开源（AGPL-3.0 + 商用授权）

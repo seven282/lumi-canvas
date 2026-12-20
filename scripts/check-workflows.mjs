@@ -68,10 +68,29 @@ need(".github/dependabot.yml", dependabot, "groups:", "minor/patch 合并 PR 降
 // `npm pack <pkg>@<version>` sets, and require the explicit
 // bundle-budget skip declaration in both (CI cannot build the
 // file: dependencies; the skip must be declared, not silent).
+// v1.6.37: the set is pinned below — the old 3-pack set
+// never passed in CI (missing bun-types/@types/node and
+// the behaviour tests' react/lucide/react-query).
 const packSpecs = (text) =>
   [...text.matchAll(/npm pack (\S+) --silent/g)].map((m) => m[1]).sort();
 const ciPacks = packSpecs(ci);
 const releasePacks = packSpecs(release);
+const EXPECTED_PACKS = [
+  "@tanstack/query-core@5.100.10", "@tanstack/react-query@5.100.10",
+  "@types/bun@1.4.2", "@types/node@26.6.5", "bun-types@1.4.2",
+  "drizzle-orm@0.45.2", "lucide-react@0.469.0", "react-dom@19.2.5",
+  "react@19.2.5", "scheduler@0.27.0", "typescript@5.6.3",
+];
+for (const [file, packs] of [
+  [".github/workflows/ci.yml", ciPacks],
+  [".github/workflows/release.yml", releasePacks],
+]) {
+  if (JSON.stringify(packs) !== JSON.stringify(EXPECTED_PACKS)) {
+    problems.push(
+      `${file}: 门禁依赖清单与钉死清单不一致：[${packs.join(", ")}]（应为 [${EXPECTED_PACKS.join(", ")}]，见 v1.6.37 说明）`,
+    );
+  }
+}
 if (JSON.stringify(ciPacks) !== JSON.stringify(releasePacks)) {
   problems.push(
     `ci.yml 与 release.yml 安装依赖不一致：CI [${ciPacks.join(", ")}] vs Release [${releasePacks.join(", ")}]（两边须装同一套门禁依赖）`,
