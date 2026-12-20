@@ -26,7 +26,7 @@ export function LockSection(input: {
     <>
         {(node.kind === "character" || node.kind === "subject") && (
           <InspectorSection
-            title={node.kind === "subject" ? "主体参考图与一致性锁定" : "一致性锁定与多角度槽"}
+            title={node.kind === "subject" ? "主体参考与锁定（防改）" : "锁定（防改）与多角度槽"}
             hint={node.kind === "subject" ? `${locked ? "已锁定" : "未锁定"} · 辅助图 ${parseRefIds(data.refIds).length}/${SUBJECT_AUX_MAX}` : `${locked ? "已锁定" : "未锁定"} · 角度 ${SLOT_DEFS.filter((slot) => nodeTitle(data[slot.key])).length}/4`}
             open={lockOpen}
             onToggle={() => setLockOpen((o) => !o)}
@@ -48,6 +48,7 @@ export function LockSection(input: {
                 {locked ? "解锁" : "锁定"}
               </button>
             </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">锁定只是防改参考图与提示词，不能锁脸；生成时参考图转文字描述。</p>
             {node.kind === "subject" && (
               <div className="mt-3 border-t border-[var(--border)] pt-3">
                 <p className="field-label">
@@ -86,7 +87,7 @@ export function LockSection(input: {
                   </div>
                 )}
                 <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
-                  镜头引用后生成自动带一致性提示词。卡片「更多 → 存为主体资产包」整包存入主体库跨项目复用。
+                  镜头引用后生成时拼入一致性提示词；参考图转文字描述，不能锁脸。卡片「更多 → 存为主体资产包」整包存入主体库跨项目复用。
                 </p>
               </div>
             )}

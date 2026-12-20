@@ -142,13 +142,6 @@ input:focus, textarea:focus, select:focus {
   to { opacity: 0; transform: translateY(3px) scale(0.97); }
 }
 .menu-up-out { animation: menu-up-out var(--dur-exit) var(--ease-exit) both; }
-/* Adapter menu: pops up from the dock on phones, out from the
-   left rail on desktop — origin follows the trigger. */
-.adapter-menu { transform-origin: 100% 100%; }
-@media (min-width: 640px) {
-  .adapter-menu { transform-origin: 0 0; }
-}
-
 /* Inspector: bottom sheet on phones (arrives from below), side
    panel on desktop (arrives from the right edge it docks to). */
 @keyframes sheet-in {

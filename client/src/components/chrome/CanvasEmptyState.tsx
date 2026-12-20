@@ -43,7 +43,7 @@ export function CanvasEmptyState(props: {
                 </h2>
                 <p className="stagger-in mt-2 max-w-sm text-sm leading-relaxed text-[var(--dim)]" style={{ animationDelay: "140ms" }}>
                   建人物卡写清外貌、服装和气质，配上定妆参考图，再连到镜头卡——
-                  复制时会自动拼好带人物一致性的视频提示词。也可以加 IP-Adapter /
+                  复制时会自动拼好带人物一致性提示词的视频提示词。也可以加 IP-Adapter /
                   InstantID 节点，导出 ComfyUI 工作流。
                 </p>
                 <div className="stagger-in mt-6 flex flex-wrap justify-center gap-2" style={{ animationDelay: "220ms" }}>

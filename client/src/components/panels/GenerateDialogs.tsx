@@ -41,7 +41,7 @@ export function MultiAngleDialog(props: {
       <DialogPanel label={`多角度生成：${props.node.title || "主体"}`}>
         <DialogHeader
           title="多角度生成"
-          subtitle={`${props.node.title || "主体"}${props.referenceNode ? ` · 带参考图「${props.referenceNode.title || "定稿图"}」${parseAnnotations(props.referenceNode.data).length ? `（含 ${parseAnnotations(props.referenceNode.data).length} 处标注，生成时自动带上）` : ""}` : " · 还没有参考图，建议先放定稿图"}`}
+          subtitle={`${props.node.title || "主体"}${props.referenceNode ? ` · 参考转描述「${props.referenceNode.title || "定稿图"}」${parseAnnotations(props.referenceNode.data).length ? `（含 ${parseAnnotations(props.referenceNode.data).length} 处标注，拼进提示词）` : ""}` : " · 还没有参考图，建议先放定稿图"}`}
           onClose={props.onClose}
           closeLabel="关闭多角度生成"
         />

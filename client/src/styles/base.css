@@ -103,11 +103,6 @@
   height: 100dvh;
 }
 
-.font-display {
-  font-family: inherit;
-  letter-spacing: -0.01em;
-}
-
 /* Floating glass chrome: top bar, tool rail, zoom, panels */
 .glass-panel {
   background: var(--panel);

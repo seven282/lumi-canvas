@@ -495,14 +495,14 @@ export function CardTopBar(input: CardTopBarProps) {
                     type="button"
                     aria-label={
                       lockedCard
-                        ? "解锁参考图与一致性提示词"
-                        : "锁定参考图与一致性提示词"
+                        ? "解锁参考图与一致性提示词（防改）"
+                        : "锁定参考图与提示词（防改）"
                     }
                     aria-pressed={lockedCard}
                     title={
                       lockedCard
-                        ? "已锁定，点解锁"
-                        : "锁定参考图与一致性提示词"
+                        ? "已锁定（防改），点解锁"
+                        : "锁定参考图与提示词（防改）"
                     }
                     iconOnly
                     onClick={props.onToggleLock}

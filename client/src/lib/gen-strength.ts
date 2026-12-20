@@ -1,4 +1,4 @@
-// Reference weight + style strength sliders （参考图权重 /
+// Reference-description strength + style sliders （参考描述强度 /
 // 风格强度， v1.2.7). The hosted image model takes no numeric
 // weight parameter, so — like the seed (generation-presets.ts) —
 // the sliders compose explicit prompt language at the chosen

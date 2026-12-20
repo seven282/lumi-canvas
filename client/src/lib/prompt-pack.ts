@@ -51,7 +51,7 @@ if (field(d.outfit)) lines.push(`服装与标志物：${field(d.outfit)}`);
 if (field(d.vibe)) lines.push(`气质：${field(d.vibe)}`);
 if (field(d.style)) lines.push(`画面风格：${field(d.style)}`);
 if (field(d.consistency)) lines.push(`一致性备注：${field(d.consistency)}`);
-if (d.locked === "1") lines.push("状态：已锁定参考图与一致性提示词，生成时自动带上");
+if (d.locked === "1") lines.push("状态：已锁定（防改，不能锁脸）；一致性提示词生成时拼入，参考图转文字描述");
 return lines.join("\n");
 }
 

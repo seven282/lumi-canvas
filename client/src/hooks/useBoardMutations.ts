@@ -174,7 +174,7 @@ export function useBoardMutations(props: BoardActionsProps) {
       setSelectedId(node.id);
       setSelectedEdgeId(null);
       markFreshNode(node.id);
-      showNotice(`生成好了，新卡「${node.title}」已落到画布上${referenceUsed ? "（已带参考图）" : ""}`);
+      showNotice(`生成好了，新卡「${node.title}」已落到画布上${referenceUsed ? "（参考已转描述）" : ""}`);
       invalidateBoard();
       window.setTimeout(
         () => revealSpot(node.x, node.y, node.w, node.h),

@@ -105,7 +105,7 @@ export function useLibraryActions(props: {
         });
         markFreshNode(node.id);
         invalidateBoard();
-        showNotice(`主体「${node.title || "主体"}」已引用到「${selected.title || "镜头"}」，生成自动带一致性提示词`);
+        showNotice(`主体「${node.title || "主体"}」已引用到「${selected.title || "镜头"}」，生成时自动拼入一致性提示词`);
       } catch (e) {
         showNotice(e instanceof Error ? e.message : "引用主体失败，请再试一次", { kind: "error" });
       }
@@ -224,13 +224,13 @@ export function useLibraryActions(props: {
         await api.updateNode({ id: source.id, data: { ...source.data, ...slotPatch } }).catch(() => undefined);
         invalidateBoard();
       }
-      logClient("多角度生成", `${source.title || "主体"}：${defs.map((d) => d.label).join("/")}，成功 ${results.size}/${defs.length}${reference ? "，带参考图" : ""}`);
+      logClient("多角度生成", `${source.title || "主体"}：${defs.map((d) => d.label).join("/")}，成功 ${results.size}/${defs.length}${reference ? "，参考转描述" : ""}`);
       showNotice(
         batchCancelRef.current
           ? `多角度已取消，完成 ${results.size}/${defs.length}`
           : results.size < defs.length
             ? `多角度完成，${defs.length - results.size} 个角度失败可在队列里重试`
-            : `多角度生成好了：${defs.map((d) => d.label).join("、")}已落到画布${reference ? "（带参考图）" : ""}`,
+            : `多角度生成好了：${defs.map((d) => d.label).join("、")}已落到画布${reference ? "（参考转描述）" : ""}`,
       );
     },
     [batchGen, nodes, edges, invalidateBoard, logClient, showNotice, runGenerationQueue],

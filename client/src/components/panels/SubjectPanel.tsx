@@ -109,7 +109,7 @@ export function SubjectPanel(props: {
         {library.isPending && <p className="px-2 py-6 text-center text-sm text-[var(--dim)]">加载主体库…</p>}
         {!library.isPending && items.length === 0 && (
           <p className="px-3 py-8 text-center text-sm leading-relaxed text-[var(--dim)]">
-            还没有主体。建一张主体卡，挂多张参考图、写一致性提示词，镜头引用后生成自动带上。
+            还没有主体。建主体卡，挂参考图、写一致性提示词，镜头引用后生成时拼入；参考图转文字描述，不能锁脸。
           </p>
         )}
         {items.map((it) => (

@@ -172,7 +172,7 @@ export function defaultEdgeLabel(fromKind: string, toKind: string): string {
     "character->shot": "出场",
     "shot->character": "出场人物",
     "character->ipadapter": "参考人物",
-    "character->instantid": "锁定身份",
+    "character->instantid": "InstantID 参考",
     "image->ipadapter": "参考图",
     "image->instantid": "人脸参考",
     "image->character": "定妆参考",
@@ -199,7 +199,7 @@ export function defaultEdgeLabel(fromKind: string, toKind: string): string {
     "image->subject": "主体参考",
     "subject->image": "主体参考",
     "subject->ipadapter": "主体参考",
-    "subject->instantid": "锁定主体",
+    "subject->instantid": "InstantID 参考",
     "character->subject": "同一主体",
     "subject->character": "同一主体",
   };

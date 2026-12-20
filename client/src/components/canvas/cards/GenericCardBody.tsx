@@ -175,9 +175,9 @@ export function GenericCardBody(input: {
                 : node.kind === "shot"
                   ? "点顶栏属性图标填写场景、动作与运镜…"
                   : node.kind === "ipadapter"
-                    ? "点顶栏属性图标调整权重与参考图…"
+                    ? "点顶栏属性调整 ComfyUI 权重…"
                     : node.kind === "instantid"
-                      ? "点顶栏属性图标调整身份强度与人脸图…"
+                      ? "点顶栏属性调整 ComfyUI 身份强度…"
                       : node.kind === "comment"
                         ? "点顶栏属性图标写修改意见…"
                         : "点顶栏属性图标编辑内容…"}

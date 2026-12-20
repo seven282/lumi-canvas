@@ -153,10 +153,10 @@ export function compareGenPresets(
     ["instruction", "补充要求", a.instruction || "（空）", b.instruction || "（空）"],
     ["orientation", "方向", ORIENTATION_LABEL[a.orientation], ORIENTATION_LABEL[b.orientation]],
     ["seed", "种子", a.seed || "随机", b.seed || "随机"],
-    ["reference", "带参考图", a.useReference ? "开" : "关", b.useReference ? "开" : "关"],
+    ["reference", "参考转描述", a.useReference ? "开" : "关", b.useReference ? "开" : "关"],
     [
       "referenceWeight",
-      "参考图权重",
+      "参考描述强度",
       a.referenceWeight != null ? String(a.referenceWeight) : "默认 70",
       b.referenceWeight != null ? String(b.referenceWeight) : "默认 70",
     ],

@@ -89,7 +89,7 @@ export function ShotFramesSection(input: {
             </div>
             <div className="mt-3 border-t border-[var(--border)] pt-3">
               <p className="field-label">
-                出场主体 / 人物（点选引用，生成自动带一致性提示词）
+                出场主体 / 人物（点选引用，生成时自动拼入一致性提示词）
               </p>
               {props.allNodes.filter((n) => n.kind === "subject" || n.kind === "character").length === 0 ? (
                 <p className="mt-1 text-sm text-[var(--dim)]">画布上还没有主体/人物卡，先在工具条「更多工具」建主体。</p>
@@ -202,7 +202,7 @@ export function ShotFramesSection(input: {
               >
                 <Clapperboard size={15} /> 导出视频包（提示词 + 首尾帧 + 参考图）
               </button>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">没挂首尾帧时会先带参考图自动生成两帧再打包，ZIP 里有提示词、负面词、首帧、尾帧和出场主体参考图。</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">没挂首尾帧时先按参考描述生成两帧再打包，ZIP 含提示词、负面词、首尾帧与主体参考图。</p>
               <div className="mt-3 border-t border-[var(--border)] pt-3">
                 <p className="field-label">
                   模型适配 · {videoModelOf(data.model).label}

@@ -163,7 +163,7 @@ export function useSelectionActions(props: {
       });
       showNotice(
         locking
-          ? "已锁定参考图与一致性提示词，生成时自动带上"
+          ? "已锁定（防改，不能锁脸），一致性提示词生成时拼入"
           : "已解锁，可以改参考图和提示词了",
       );
     },

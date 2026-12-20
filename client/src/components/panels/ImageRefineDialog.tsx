@@ -426,7 +426,7 @@ export function ImageRefineDialog(props: {
         {tab === "views" && (
           <div className="mt-4 space-y-2">
             <p className="text-xs leading-relaxed text-[var(--dim)]">
-              一键预设走已有的多角度生成（带参考图锁定同一主体），每个角度一张卡，人物/主体卡自动填进资产槽。
+              一键预设走多角度生成（参考图转文字描述，不能锁脸），每个角度一张卡，自动填进资产槽。
             </p>
             {VIEW_PRESETS.map((preset) => (
               <button

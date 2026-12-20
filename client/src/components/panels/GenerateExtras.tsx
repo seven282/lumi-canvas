@@ -82,14 +82,14 @@ export function SuffixPresetFolds(props: {
             <Chip
               key={preset.key}
               label={preset.label}
-              ariaLabel={`${activeStyleTransfer(instruction)?.key === preset.key ? "移除" : "套用"}风格迁移：${preset.label}，保持主体构图姿势不变`}
+              ariaLabel={`${activeStyleTransfer(instruction)?.key === preset.key ? "移除" : "套用"}风格迁移：${preset.label}，提示词要求保持主体构图姿势、只换画风`}
               pressed={activeStyleTransfer(instruction)?.key === preset.key}
               onClick={() => onInstruction(applyStyleTransfer(instruction, preset))}
             />
           ))}
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">
-          保持主体、构图、姿势不变，只换画风介质；换一个自动替换，再点一次移除。
+          提示词要求保持主体构图、只换画风，实际按文字重新生成、不保证不变；再点一次移除。
         </p>
       </AdvancedFold>
       <AdvancedFold label="构图预设" hint={activeCompositionPreset(instruction)?.label ?? "特写/全身"}>

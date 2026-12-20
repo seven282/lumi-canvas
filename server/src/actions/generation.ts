@@ -157,7 +157,7 @@ export const generationActions = {
           z: zTop,
           color: "violet",
           data: JSON.stringify({
-            caption: `由「${source.title || "卡片"}」生成${instruction ? `：${instruction}` : ""}${ref.referenceUsed ? "（带参考图）" : ""}${style.styleUsed ? `（风格参考权重 ${args.styleRefWeight}）` : ""}`,
+            caption: `由「${source.title || "卡片"}」生成${instruction ? `：${instruction}` : ""}${ref.referenceUsed ? "（参考图转文字描述）" : ""}${style.styleUsed ? `（风格描述强度 ${args.styleRefWeight}）` : ""}`,
             prompt: finalPrompt.slice(0, 3900),
             generatedFrom: String(source.id),
             ...(seedValue(args.seed) ? { genSeed: seedValue(args.seed) } : {}),

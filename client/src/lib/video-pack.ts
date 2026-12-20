@@ -33,7 +33,7 @@ export async function exportVideoPackFile(args: {
   try {
     const reference = await referencePayloadFor(referenceNodeFor(shot, args.nodes, args.edges));
     if (!first) {
-      args.showNotice("正在生成首帧（带参考图）…");
+      args.showNotice("正在生成首帧（参考转描述）…");
       const r = await api.generateFromCard({
         sourceNodeId: shot.id,
         instruction: "opening frame of this shot, the exact first moment, establish the scene and character position",
@@ -45,7 +45,7 @@ export async function exportVideoPackFile(args: {
       dataPatch.firstFrameId = String(r.node.id);
     }
     if (!last) {
-      args.showNotice("正在生成尾帧（带参考图）…");
+      args.showNotice("正在生成尾帧（参考转描述）…");
       const r = await api.generateFromCard({
         sourceNodeId: shot.id,
         instruction: "closing frame of this shot, the exact final moment after the action completes",

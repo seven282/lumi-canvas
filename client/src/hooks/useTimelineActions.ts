@@ -65,7 +65,7 @@ export function useTimelineActions(props: {
           showNotice(
             target.kind === "audio"
               ? `音频「${target.title || "音频"}」已连到这一镜，导出分镜会带上`
-              : `主体「${target.title || "主体"}」已引用到这一镜，生成自动带一致性提示词`,
+              : `主体「${target.title || "主体"}」已引用到这一镜，生成时自动拼入一致性提示词`,
           );
         }
         invalidateBoard();

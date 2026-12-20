@@ -205,7 +205,7 @@ export function GeneratePanel(props: {
       });
     },
     onSuccess: (r) => {
-      props.showNotice(r.referenceUsed ? "参考图生成好了（已带参考图）" : "参考图生成好了");
+      props.showNotice(r.referenceUsed ? "参考图生成好了（参考已转描述）" : "参考图生成好了");
       props.invalidate();
     },
     onError: () => props.showNotice("生成失败，请换个描述再试"),
@@ -486,7 +486,7 @@ export function GeneratePanel(props: {
             <div className="wrap-row">
               <button
                 type="button"
-                aria-label="把当前要求、方向、种子和参考图设置保存为参数预设"
+                aria-label="把当前要求、方向、种子和参考描述设置保存为参数预设"
                 onClick={savePreset}
                 className="rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--accent)]"
               >
@@ -513,7 +513,7 @@ export function GeneratePanel(props: {
             </div>
             <PresetCompare presets={presets} />
             <p className="text-xs leading-relaxed text-[var(--dim)]">
-              种子会写入提示词并记在这张卡上：同种子 + 同要求 + 同参考图就是可复用的配方，提示词包和 ComfyUI 导出也会带上。
+              种子只写入提示词文字（出图模型不收种子参数），同种子不保证同图；提示词包与 ComfyUI 导出会带上。
             </p>
           </div>
         </AdvancedFold>

@@ -114,8 +114,8 @@ describe("接线：一个功能一个入口", () => {
     expect(read("server/src/actions/ai-ui.ts")).toContain("音色：");
   });
 
-  test("生成面板风格参考选择 + 权重，服务端只描述画风", () => {
-    expect(read("client/src/components/panels/GenerateStrength.tsx")).toContain("风格参考权重");
+  test("生成面板风格参考选择 + 描述强度，服务端只描述画风", () => {
+    expect(read("client/src/components/panels/GenerateStrength.tsx")).toContain("风格描述强度");
     expect(read("server/src/actions/generation.ts")).toContain("stylePromptSuffix");
     expect(read("server/src/shared-style.ts")).toContain("Never mention the subject");
   });
