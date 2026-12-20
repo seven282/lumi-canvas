@@ -225,7 +225,7 @@ export function LeftRail(props: {
                       <MenuGroup>添加</MenuGroup>
                       <MenuItem type="button" role="menuitem" aria-label="新建主体卡"  onClick={() => { setShowMoreTools(false); addNode("subject"); }}>
                         <Fingerprint size={17} className="shrink-0 text-[var(--accent)]" /> 主体
-                        <span className="menu-hint">多参考图 · 一致性</span>
+                        <span className="menu-hint">多参考图 · 转文字描述</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建 UI 设计画板"  onClick={() => { setShowMoreTools(false); addNode("ui"); }}>
                         <LayoutDashboard size={17} className="shrink-0 text-[var(--cat-indigo)]" /> UI 设计

@@ -138,5 +138,6 @@ export const GLOSSARY_F = `
 禁=no|情=feeling|容=content|听=listen|响度=loudness|其=its|往=toward|仍=still|均匀=even|交替=alternate|跃=jump|拖沓=dragging|铺=tile
 代码审查=code review|项修复=fixes|数据安全=data safety|性能=performance|无障碍=accessibility|工程门禁=engineering gates
 表重建=table rebuild|外键=foreign keys|枚举约束=enum constraints|重挂=reattach|与=and
+转文字描述=to text description|锁定只是防改=lock only protects from edits|意见拼进提示词=notes go into the prompt|参考图话术复核=reference wording review|圈注意见=annotation notes
 `;
 

@@ -54,7 +54,7 @@ export function referenceAnnotationInstruction(
   if (annotations.length === 0) return "";
   const who = title.trim() ? `「${title.trim().slice(0, 40)}」` : "";
   const lines = annotationNoteLines(annotations.slice(0, 12));
-  return `参考图${who}带 ${lines.length} 处编号圈注（橙色圆圈+编号，生成时必须遵守）：${lines.join("；")}`.slice(
+  return `参考图${who}带 ${lines.length} 处编号圈注（橙色圆圈+编号，意见拼进提示词）：${lines.join("；")}`.slice(
     0,
     2000,
   );

@@ -38,6 +38,10 @@ const BANNED = [
   "风格参考权重",
   "参考权重与",
   "保持主体、构图、姿势不变",
+  // v1.6.33: annotation notes are prompt text, not a guarantee;
+  // subject lock is edit-protection, not identity locking.
+  "生成时必须遵守",
+  "挂参考图可锁定",
 ];
 
 describe("v1.6.9 生成文案与真实通道一致", () => {
