@@ -70,8 +70,8 @@ export function CanvasBanners(props: {
             <WifiOff size={15} className="shrink-0" />
             <span className="min-w-0">
               {!isOnline || usingCache
-                ? `离线模式，编辑会保存在本机${offlineQueue.length > 0 ? `（待同步 ${offlineQueue.length} 项）` : ""}，联网后自动同步`
-                : `有 ${offlineQueue.length} 项离线编辑待同步`}
+                ? `离线中，编辑存本机${offlineQueue.length > 0 ? `（待同步 ${offlineQueue.length} 项）` : ""}，联网自动同步`
+                : `${offlineQueue.length} 项待同步`}
             </span>
             <Button
               aria-label={isOnline ? "立即同步离线编辑" : "重新连接"}

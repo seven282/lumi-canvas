@@ -130,7 +130,7 @@ export function CardTopBar(input: CardTopBarProps) {
                           ? "居中"
                           : "右对齐"
                     }，点击切换`}
-                    title="对齐（左 / 中 / 右）"
+                    title="对齐"
                     iconOnly
                     onClick={() =>
                       props.onTextStyle({
@@ -304,7 +304,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="打开 UI 设计编辑器"
-                  title="UI 设计（组件库 / 图层 / 令牌 / AI 改稿品评 / 导出）"
+                  title="UI 设计"
 
                   onClick={props.onOpenUiDesign}
                 >
@@ -316,7 +316,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="原型预览：点元素跳转多画板流程"
-                  title="原型预览（点元素跳转；连线也是流程）"
+                  title="原型预览"
 
                   onClick={props.onOpenPrototype}
                 >
@@ -356,7 +356,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="多角度资产槽：正面、侧面、背面、表情集"
-                  title="多角度资产槽（正面 / 侧面 / 背面 / 表情集）"
+                  title="多角度槽位"
                   iconOnly
                   onClick={props.onMultiAngle}
                 >
@@ -367,7 +367,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="多角度生成：同一主体换不同视角"
-                  title="多角度生成（同一主体，换视角出多版挑选）"
+                  title="多角度生成"
                   iconOnly
                   onClick={props.onMultiAngle}
                 >
@@ -378,7 +378,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="首尾帧：挂首帧图和尾帧图"
-                  title="首尾帧（在属性面板挂首帧 / 尾帧图）"
+                  title="首尾帧"
                   iconOnly
                   onClick={props.onOpenFrames}
                 >
@@ -402,7 +402,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="抠图：精细去除背景，导出透明 PNG"
-                    title="抠图（精细去背景，透明 PNG）"
+                    title="抠图"
                     iconOnly
                     onClick={() => props.onExportPng("transparent")}
                   >
@@ -411,7 +411,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="超清：2 倍放大锐化这张图"
-                    title="超清（2 倍放大锐化）"
+                    title="超清"
                     iconOnly
                     onClick={() => props.onEditImage("upscale")}
                   >
@@ -420,7 +420,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="编辑图片：裁剪、文字、圈注"
-                    title="编辑图片（裁剪 / 文字 / 圈注）"
+                    title="编辑图片"
                     iconOnly
                     onClick={() => props.onEditImage("crop")}
                   >
@@ -436,7 +436,7 @@ export function CardTopBar(input: CardTopBarProps) {
                       ? "图片动画：加推拉摇移、弹跳等动效，导出 GIF"
                       : `图片动画：${animLabel(animSettingsOf(node.data)) ?? ""}，点开调整或导出`
                   }
-                  title="图片动画（预设 / 预览 / 导出 GIF·WebP·MP4）"
+                  title="图片动画"
                   iconOnly
                   onClick={props.onOpenAnim}
                 >
@@ -457,7 +457,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="导出 ComfyUI 工作流 JSON"
-                  title="导出 ComfyUI 工作流 JSON"
+                  title="导出工作流"
                   iconOnly
                   onClick={props.onExportWorkflow}
                 >
@@ -467,7 +467,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="导出这张卡的图片为原图 PNG"
-                  title="导出原图 PNG（抠图版点「抠图」）"
+                  title="导出原图"
                   iconOnly
                   onClick={() => props.onExportPng("original")}
                 >
@@ -529,7 +529,7 @@ export function CardTopBar(input: CardTopBarProps) {
               type="button"
               aria-label={props.inspectorOpen ? "收起属性面板" : "编辑属性"}
               aria-pressed={props.inspectorOpen}
-              title="属性（名称、字段、分类、标签）"
+              title="属性"
               iconOnly className="shrink-0"
               onClick={props.onToggleInspector}
             >
@@ -540,7 +540,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 type="button"
                 aria-label="更多操作"
                 aria-expanded={moreOpen}
-                title="更多：复制、连线、收藏、存模板、置顶、删除"
+                title="更多"
                 iconOnly
                 onClick={() => {
                   setMoreOpen((o) => !o);

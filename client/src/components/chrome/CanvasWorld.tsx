@@ -429,7 +429,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
                   onExportWorkflow={() =>
                     void flushInspector().then((ok) => {
                       if (ok) exportWorkflow();
-                      else showNotice("参数没保存成功，先在属性面板重试再导出");
+                      else showNotice("参数没保存，先重试再导出");
                     })
                   }
                   readOnly={readOnly}

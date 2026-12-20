@@ -383,7 +383,7 @@ export function CanvasDialogs(props: {
                 h: design.frame.h,
                 data: { uiDesign: serializeDesign(design) },
               });
-              showNotice("UI 界面已生成，选中卡片点顶栏「UI 设计」打开编辑器");
+              showNotice("UI 已生成，点顶栏打开编辑器");
             }}
             onClose={() => setShowUiGenerate(false)}
             showNotice={showNotice}

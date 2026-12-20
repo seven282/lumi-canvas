@@ -7,6 +7,7 @@ import { writeNumberingRule } from "../../lib/prefs";
 import { setTooltipsEnabled, tooltipsEnabled } from "../../lib/tooltip";
 import { useState } from "react";
 import { TopBarViewMenu } from "./TopBarViewMenu";
+import { TopBarLanguageMenu } from "./TopBarLanguageMenu";
 import { Spinner, MenuGroup, MenuItem } from "../ui";
 import { ChevronDown, LayoutGrid, ShieldCheck, Eye, History, Sun, Moon, Undo2, Redo2, Trash2, Activity, ScrollText, Keyboard, HelpCircle, Info, MousePointerClick, MessageSquareText } from "lucide-react";
 
@@ -94,6 +95,7 @@ export function TopBarMoreMenu(props: TopBarProps) {
                   )}
                   {theme === "dark" ? "浅色主题" : "深色主题"}
                 </MenuItem>
+                <TopBarLanguageMenu />
                 <MenuItem type="button" role="menuitemcheckbox" aria-label="显示工具提示" aria-checked={showTooltips}
                   onClick={() => { const next = !showTooltips; setShowTooltips(next); setTooltipsEnabled(next); }}>
                   <MessageSquareText size={17} className="shrink-0 text-[var(--dim)]" />

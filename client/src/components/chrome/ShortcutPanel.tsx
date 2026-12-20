@@ -78,7 +78,7 @@ export function ShortcutPanel(props: {
     writeShortcuts({ ...DEFAULT_SHORTCUTS });
     setError("");
     setListening(null);
-    props.showNotice("快捷键已恢复默认（V/H/T/F/+/-/0）");
+    props.showNotice("快捷键已恢复默认");
   };
 
   return (

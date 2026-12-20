@@ -137,7 +137,7 @@ export function TailOverlays(props: {
               { label: "原型预览（多画板流程跳转）", keywords: "prototype yuanxing liucheng tiaozhuan 原型 流程 跳转 预览", run: () => {
                 const first = selected?.kind === "ui" ? selected : nodes.find((n) => n.kind === "ui");
                 if (first) setPrototypeStartId(first.id);
-                else showNotice("还没有 UI 画板，先建一张 UI 设计卡");
+                else showNotice("先建一张 UI 设计卡");
               } },
               { label: "AI 一句话生成 UI 界面", keywords: "ui ai generate figma jiemian 生成 界面", run: () => setShowUiGenerate(true) },
               { label: "新建主体卡", keywords: "subject zhuti 新建", run: () => addNode("subject") },

@@ -46,7 +46,7 @@ export function SearchNavCapsule(props: {
               </span>
               <IconButton
                 aria-label="上一个命中卡片"
-                title="上一个命中（Shift+回车）"
+                title="上一个"
                 onClick={() => stepCardSearch(-1)}
                 variant="overlay" size={44} className="shrink-0 justify-center"
               >

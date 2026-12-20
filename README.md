@@ -4,9 +4,9 @@
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
-![版本](https://img.shields.io/badge/version-1.6.25-blue)
-![测试](https://img.shields.io/badge/tests-768%20passing-brightgreen)
-![覆盖率](https://img.shields.io/badge/coverage-92.88%25%20lines-brightgreen)
+![版本](https://img.shields.io/badge/version-1.6.26-blue)
+![测试](https://img.shields.io/badge/tests-776%20passing-brightgreen)
+![覆盖率](https://img.shields.io/badge/coverage-93.04%25%20lines-brightgreen)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 
 > 私有个人项目。当前版本见 `VERSION`（与本页徽章、
@@ -26,6 +26,9 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   截止日期、卡片依赖）
 - 安全网：撤销/重做、版本快照（自动/手动/恢复前备份）、
   回收站、活动日志；选中只显示描边与顶栏，不自动弹窗
+- 中英文双语：顶栏「…」菜单一键切换中文/English，全站
+  即时一致（菜单/弹窗/面板/帮助/toast），记住选择、首次
+  跟随系统，用户卡片内容不译，日期数字按语言格式化
 - 性能剖析：运行状态里 3 秒帧采样算 FPS/P95/卡顿帧，
   给流畅模式建议；与画布性能、生成成本统计同一入口
 
@@ -86,7 +89,7 @@ server actions + SQLite + blob 存储），不在本地起服务。
 
 ```bash
 bun scripts/check.mjs   # 全部生产门禁（版本/README 同步/lint/format/依赖/API 文档/包体积/测试/覆盖率）
-bun test tests          # 只跑测试（768 项）
+bun test tests          # 只跑测试（776 项）
 git config core.hooksPath .githooks   # 启用 pre-commit 门禁（每 clone 一次）
 ```
 

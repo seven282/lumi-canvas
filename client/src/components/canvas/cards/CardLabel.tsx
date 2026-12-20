@@ -46,7 +46,7 @@ export function CardLabel(props: {
       >
         {meta.icon}
       </span>
-      <span className="truncate">{node.title || meta.label}</span>
+      <span className="truncate" data-i18n-ignore={node.title ? true : undefined}>{node.title || meta.label}</span>
       {cardStatusOf(node.data) && (
         <span
           className="shrink-0 rounded-full px-1.5 font-semibold text-white"

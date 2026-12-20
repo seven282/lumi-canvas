@@ -1,4 +1,6 @@
 import { setFailureNoticeText } from "@hatch/space-sdk/client";
+import { t } from "./lib/i18n";
+import { useLocale } from "./hooks/useLocale";
 
 // Component engineering (v0.8.0): UI primitives, canvas/panel
 // components, hooks and tokens live in their own modules — see
@@ -63,11 +65,12 @@ import { useAppReminders } from "./hooks/useAppReminders";
 // panels, dialogs and image/anim helpers live in components/ and
 // lib/ — App.tsx is the composition layer only (docs/COMPONENTS.md).
 
-setFailureNoticeText(
-() => "刚才的操作没成功，内容还在，请再试一次。",
-);
+setFailureNoticeText(() => t("actionFailed"));
 
 export function App() {
+  // Locale switch re-renders the whole tree (dates/formats),
+  // then the i18n DOM layer re-applies the glossary (lib/i18n).
+  useLocale();
   useMenuArrowKeys();
   const {
     queryClient, mutating, boardId, setBoardId, viewport, setViewport,

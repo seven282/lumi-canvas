@@ -55,7 +55,7 @@ export function LeftRail(props: {
             type="button"
             aria-label="选择工具"
             aria-pressed={!handTool && connectFromId == null && !textToolArmed}
-            title="选择（V）：点卡片选中，拖空白框选，按住空格临时抓手"
+            title="选择 V"
             className={`${!handTool && connectFromId == null && !textToolArmed ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
             onClick={() => {
               setHandTool(false);
@@ -70,7 +70,7 @@ export function LeftRail(props: {
             type="button"
             aria-label="抓手工具：按住拖动画布"
             aria-pressed={handTool}
-            title="抓手（H）：按住任意位置拖动画布，再点一次或按 V 回到选择"
+            title="抓手 H"
             className={`${handTool ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
             onClick={() => {
               const next = !handTool;
@@ -78,7 +78,7 @@ export function LeftRail(props: {
               if (next) {
                 setConnectFromId(null);
                 setTextToolArmed(false);
-                showNotice("抓手模式：按住任意位置拖动画布，点选择工具退出");
+                showNotice("抓手模式，点选择退出");
               }
             }}
           >
@@ -90,7 +90,7 @@ export function LeftRail(props: {
             type="button"
             aria-label="文字工具：点画布任意位置输入文字"
             aria-pressed={textToolArmed}
-            title="文字（T）：点画布任意位置输入，双击文字再编辑"
+            title="文字 T"
             className={`${textToolArmed ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]" : ""}`}
             onClick={() => {
               setHandTool(false);
@@ -107,7 +107,7 @@ export function LeftRail(props: {
               data-popup
               aria-label="图形工具：矩形、圆形、线条、箭头"
               aria-expanded={showShapeMenu}
-              title="图形（矩形 / 圆形 / 线条 / 箭头）"
+              title="图形"
               className={`${showShapeMenu ? "bg-[var(--surface-2)] text-[var(--text)]" : ""}`}
               onClick={() => { closeMenus("shape"); closePanels(); setShowShapeMenu((v) => !v); }}
             >
@@ -179,7 +179,7 @@ export function LeftRail(props: {
           <IconButton variant="rail"
             type="button"
             aria-label="新建分组框"
-            title="分组框（选中多张时框成一组）"
+            title="分组框"
 
             onClick={() => {
               if (selectedNodes.length > 0) createFrameAround(selectedNodes);
@@ -200,7 +200,7 @@ export function LeftRail(props: {
               data-popup
               aria-label="更多工具"
               aria-expanded={showMoreTools}
-              title="更多工具：UI 设计、主体、音频、Lottie、卡片模板、便签、批注、适配器"
+              title="更多工具"
               className={`${showMoreTools ? "bg-[var(--surface-2)] text-[var(--text)]" : ""}`}
               onClick={() => {
                 closeMenus("moreTools");

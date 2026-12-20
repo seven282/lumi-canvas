@@ -44,7 +44,7 @@ export function KanbanBoard(props: {
         />
         {summary.total === 0 ? (
           <p className="py-10 text-center text-sm text-[var(--dim)]">
-            画布上还没有卡片，先加几张卡再来看板。
+            还没有卡片，先加几张。
           </p>
         ) : (
           <div className="scroll-fade-y mt-3 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto pb-1 sm:grid-cols-3 lg:grid-cols-5">
@@ -90,7 +90,7 @@ export function KanbanBoard(props: {
                           <span className="shrink-0 text-[var(--dim)]">
                             {KIND_META[node.kind].icon}
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                          <span className="min-w-0 flex-1 truncate text-[13px] font-medium" data-i18n-ignore={node.title ? true : undefined}>
                             {node.title || KIND_META[node.kind].label}
                           </span>
                         </RowButton>

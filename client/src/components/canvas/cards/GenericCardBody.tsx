@@ -113,23 +113,23 @@ export function GenericCardBody(input: {
                 />
               </div>
               {cardAnimLabel && (
-                <span className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white">
+                <span data-i18n-force className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white">
                   <Play size={10} /> {cardAnimLabel}
                 </span>
               )}
             </div>
           ) : (
-            <div className={`mx-3.5 flex min-h-[88px] flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] px-3 text-center text-xs text-[var(--dim)] ${hasMeta ? "mt-2.5" : "mt-3.5"}`} style={layerVis("image")}>
+            <div data-i18n-force className={`mx-3.5 flex min-h-[88px] flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] px-3 text-center text-xs text-[var(--dim)] ${hasMeta ? "mt-2.5" : "mt-3.5"}`} style={layerVis("image")}>
               <ImagePlus size={20} strokeWidth={1.6} />
               {node.kind === "subject"
-                ? "选中后点顶栏上传主体图，或生成图标出图；参考图在属性里挂"
+                ? "点顶栏上传主体图或生成"
                 : node.kind === "character"
-                ? "选中后点顶栏上传图标，或生成图标出定妆图"
+                ? "点顶栏上传或生成定妆图"
                 : node.kind === "ipadapter"
-                  ? "选中后点顶栏上传图标放参考图"
+                  ? "点顶栏上传参考图"
                   : node.kind === "instantid"
-                    ? "选中后点顶栏上传图标放正脸参考图"
-                    : "选中后点顶栏上传图标，或生成图标出图"}
+                    ? "点顶栏上传正脸图"
+                    : "点顶栏上传或生成图片"}
             </div>
           ))}
 
@@ -142,9 +142,9 @@ export function GenericCardBody(input: {
           </div>
         )}
         {props.generating && (
-          <div className="mx-3.5 mt-2.5 flex items-center gap-2 rounded-xl bg-[var(--accent-soft)] px-3 py-2 text-xs font-medium text-[var(--accent)]">
+          <div data-i18n-force className="mx-3.5 mt-2.5 flex items-center gap-2 rounded-xl bg-[var(--accent-soft)] px-3 py-2 text-xs font-medium text-[var(--accent)]">
             <Spinner size={14} />
-            AI 生成中，结果会自动落成新卡…
+            AI 生成中…
           </div>
         )}
         {/* Image cards carry no note text: with nothing to show, the
@@ -167,20 +167,20 @@ export function GenericCardBody(input: {
               </p>
             ))
           ) : (
-            <p className="text-[13px] leading-relaxed text-[var(--dim)]">
+            <p className="text-[13px] leading-relaxed text-[var(--dim)]" data-i18n-force>
               {node.kind === "subject"
-                ? "点顶栏属性图标填写外观、一致性提示词与参考图…"
+                ? "点顶栏属性填写外观与参考图…"
                 : node.kind === "character"
-                ? "点顶栏属性图标填写外貌、服装与气质…"
+                ? "点顶栏属性填写外貌服装…"
                 : node.kind === "shot"
-                  ? "点顶栏属性图标填写场景、动作与运镜…"
+                  ? "点顶栏属性填写场景运镜…"
                   : node.kind === "ipadapter"
                     ? "点顶栏属性调整 ComfyUI 权重…"
                     : node.kind === "instantid"
                       ? "点顶栏属性调整 ComfyUI 身份强度…"
                       : node.kind === "comment"
-                        ? "点顶栏属性图标写修改意见…"
-                        : "点顶栏属性图标编辑内容…"}
+                        ? "点顶栏属性写意见…"
+                        : "点顶栏属性编辑内容…"}
             </p>
           )}
           {node.kind === "shot" &&

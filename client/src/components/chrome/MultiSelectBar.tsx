@@ -160,7 +160,7 @@ export function MultiSelectBar(props: {
                           <DarkBarButton
                             type="button"
                             aria-label="批量导出透明 PNG 打包 ZIP"
-                            title="批量导出透明 PNG（ZIP）"
+                            title="批量抠图"
                             iconOnly
                             onClick={() =>
                               void exportTransparentZip(selectedNodes)
@@ -173,7 +173,7 @@ export function MultiSelectBar(props: {
                           <DarkBarButton
                             type="button"
                             aria-label="批量导出动态表情包 GIF 打包 ZIP"
-                            title="批量动态表情包（每张按自己的动画导出 GIF，没设的按弹跳）"
+                            title="批量表情包"
                             iconOnly
                             onClick={() =>
                               void exportAnimatedZip(selectedNodes)
@@ -279,7 +279,7 @@ export function MultiSelectBar(props: {
                       <DarkBarButton
                         type="button"
                         aria-label="删除所选卡片"
-                        title="删除（进回收站，可撤销）"
+                        title="删除"
                         iconOnly className="shrink-0 text-[#ff8a7a]"
                         onClick={() => deleteSelection()}
                       >
@@ -290,7 +290,7 @@ export function MultiSelectBar(props: {
                           type="button"
                           aria-label="更多批量操作"
                           aria-expanded={showBatchMore}
-                          title="更多：复制、收藏、置顶"
+                          title="更多"
                           iconOnly
                           onClick={() => {
                             closeMenus("batch");

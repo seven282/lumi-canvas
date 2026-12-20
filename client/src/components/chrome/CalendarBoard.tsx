@@ -45,7 +45,7 @@ export function CalendarBoard(props: {
         >
           <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-medium">
+            <span className="block truncate text-[13px] font-medium" data-i18n-ignore={node.title ? true : undefined}>
               {node.title || KIND_META[node.kind].label}
             </span>
             <span className="block text-[11px] text-[var(--dim)]">

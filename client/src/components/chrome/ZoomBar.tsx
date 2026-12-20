@@ -126,7 +126,7 @@ export function ZoomBar(props: {
           </IconButton>
           <IconButton
             aria-label="缩放至选区"
-            title="缩放至选区（Shift+2），无选区时适应全部"
+            title="缩放至选区"
             variant="toolbar" size={32} className="justify-center min-h-0"
             onClick={() => zoomToSelection()}
           >

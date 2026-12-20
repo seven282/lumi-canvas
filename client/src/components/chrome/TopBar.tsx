@@ -1,5 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
+import { localeTag } from "../../lib/i18n";
 import { type ExportScope, type BoardStateSnapshot, type ContextMenuState } from "../../lib/app-shared";
 import { type OfflineQueueEntry, type CodeExportTarget, type PerfAssessment } from "../../lib/core";
 import { BoardMenu } from "../panels/BoardMenu";
@@ -132,7 +133,7 @@ export function TopBar(props: TopBarProps) {
             }}
             active={showBoards} tone="surface" inactive="transparent" size="sm" className="max-w-[30vw] justify-start text-left sm:max-w-[240px]"
           >
-            <span className="truncate text-[15px] font-semibold tracking-tight">
+            <span className="truncate text-[15px] font-semibold tracking-tight" data-i18n-ignore={activeBoard?.name ? true : undefined}>
               {activeBoard?.name ?? (openError ? "没打开" : "加载中…")}
             </span>
             <ChevronDown size={15} className="chevron-rotate shrink-0 text-[var(--dim)]" />
@@ -164,7 +165,7 @@ export function TopBar(props: TopBarProps) {
             type="button"
             aria-label="资产管理：画布资产与全部资产"
             aria-pressed={showAssets}
-            title="资产管理（画布资产 / 全部资产）"
+            title="资产"
             onClick={() => {
               closeMenus();
               setShowLayers(false);
@@ -187,7 +188,7 @@ export function TopBar(props: TopBarProps) {
                 : syncConflict
                   ? "别处有更新"
                   : syncQuery.data
-                    ? `已同步 ${new Date(syncQuery.data.serverTime).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false })}`
+                    ? `已同步 ${new Date(syncQuery.data.serverTime).toLocaleTimeString(localeTag(), { hour: "2-digit", minute: "2-digit", hour12: false })}`
                     : "已保存"}
           </span>
         </div>
@@ -197,7 +198,7 @@ export function TopBar(props: TopBarProps) {
             type="button"
             aria-label="全局搜索"
             aria-pressed={showSearch}
-            title="全局搜索：卡片、提示词、标签、项目（Ctrl+K）"
+            title="搜索 Ctrl+K"
             onClick={() => setShowSearch(true)}
             className={showSearch ? "bg-[var(--surface-2)]" : ""}
           >
@@ -232,7 +233,7 @@ export function TopBar(props: TopBarProps) {
               data-popup
               aria-label="更多"
               aria-expanded={showTopMore}
-              title="更多：历史、主题、整理、预览、帮助"
+              title="更多"
               onClick={() => {
                 closeMenus("topMore");
                 closePanels();
