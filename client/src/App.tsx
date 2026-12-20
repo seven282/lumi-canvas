@@ -24,16 +24,6 @@ import { SearchNavCapsule } from "./components/chrome/SearchNavCapsule";
 import { AiChatCapsule } from "./components/chrome/AiChatCapsule";
 import { PresentationBar } from "./components/chrome/PresentationBar";
 import { BoardDialogs, type BoardView } from "./components/chrome/BoardDialogs";
-import { cardReminders, reminderSnoozed } from "./lib/card-calendar";
-import { todayKey } from "./lib/card-due";
-import { backupReminder, backupSnoozeUntil } from "./lib/backup-reminder";
-import {
-readBackupReminderDays,
-readBackupSnoozeUntil,
-readCardReminderSnooze,
-writeBackupSnoozeUntil,
-writeCardReminderSnooze,
-} from "./lib/prefs";
 import { useState } from "react";
 import { MultiSelectBar } from "./components/chrome/MultiSelectBar";
 import { CanvasWorld } from "./components/chrome/CanvasWorld";
@@ -67,6 +57,7 @@ import { useWorkspaceData } from "./hooks/useWorkspaceData";
 import { useCanvasUiState } from "./hooks/useCanvasUiState";
 import { usePresentation } from "./hooks/usePresentation";
 import { useMenuArrowKeys } from "./hooks/useMenuArrowKeys";
+import { useAppReminders } from "./hooks/useAppReminders";
 
 // Component engineering round 3 (v0.11.0): NodeCard, Inspector,
 // panels, dialogs and image/anim helpers live in components/ and
@@ -284,19 +275,7 @@ export function App() {
     });
   const [boardView, setBoardView] = useState<BoardView>(null); // 看板/日历/甘特
   const [batchImageTool, setBatchImageTool] = useState<{ kind: "watermark" | "compress"; targets: typeof nodes } | null>(null);
-  const [, setBackupTick] = useState(0);
-  const backupState = backupReminder({
-    intervalDays: readBackupReminderDays(),
-    lastAt: autoBackup.lastAt,
-    snoozedUntil: readBackupSnoozeUntil(),
-    autoEnabled: autoBackup.enabled,
-    now: Date.now(),
-  });
-  const cardReminder = cardReminders(nodes);
-  const cardReminderLabel =
-    cardReminder.label && !reminderSnoozed(readCardReminderSnooze())
-      ? cardReminder.label
-      : null;
+  const reminders = useAppReminders({ nodes, autoBackup, showNotice });
   return (
     <div
       data-app-mounted="true"
@@ -461,20 +440,12 @@ export function App() {
         <CanvasBanners
           bannerNode={bannerNode} bannerPresence={bannerPresence} isOnline={isOnline} offlineQueue={offlineQueue} replayQueue={replayQueue}
           retryOpen={retryOpen} setConnectFromId={setConnectFromId} setTextToolArmed={setTextToolArmed} textToolArmed={textToolArmed} usingCache={usingCache}
-          backupReminderLabel={backupState.due ? backupState.label : null}
+          backupReminderLabel={reminders.backupReminderLabel}
           onOpenBackup={() => setDataPanel("backup")}
-          onDismissBackupReminder={() => {
-            writeBackupSnoozeUntil(backupSnoozeUntil(Date.now()));
-            setBackupTick((t) => t + 1);
-            showNotice("明天再提醒备份");
-          }}
-          cardReminderLabel={cardReminderLabel}
+          onDismissBackupReminder={reminders.dismissBackupReminder}
+          cardReminderLabel={reminders.cardReminderLabel}
           onOpenCalendar={() => setBoardView("calendar")}
-          onDismissCardReminder={() => {
-            writeCardReminderSnooze(todayKey());
-            setBackupTick((t) => t + 1);
-            showNotice("明天再提醒卡片截止");
-          }}
+          onDismissCardReminder={reminders.dismissCardReminder}
         />
         <LeftRail
           addNode={addNode} batchInputRef={batchInputRef} closeMenus={closeMenus} closePanels={closePanels} connectFromId={connectFromId}
@@ -587,4 +558,3 @@ export function App() {
     </div>
   );
 }
-

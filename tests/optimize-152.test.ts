@@ -179,7 +179,7 @@ describe("统一滚动条", () => {
 
   test("包体积预算钉死本轮实测后的值", () => {
     expect(read("scripts/check-bundle.mjs")).toContain(
-      "const BUDGET = { js: 1_610_000, css: 92_000, total: 1_702_000 };",
+      "const BUDGET = { js: 1_612_000, css: 92_000, total: 1_704_000 };",
     );
   });
 

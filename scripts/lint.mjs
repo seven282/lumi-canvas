@@ -55,7 +55,8 @@ const BANNED = [
 // File-size ratchets: only ever lowered. App/composition and the
 // split modules stay split; new code goes in a new module.
 const RATCHETS = [
-  ["client/src/App.tsx", 590], // v1.3.0 usePresentation split
+  ["client/src/App.tsx", 565], // v1.6.17 useAppReminders split (was 590)
+  ["client/src/hooks/useAppReminders.ts", 60], // v1.6.17
   ["client/src/lib/core.ts", 420], // v1.3.9 reliability split
   ["client/src/lib/ui-design.ts", 365], // v1.3.9 ui-components split
   ["client/src/lib/ui-design-export.ts", 600],
