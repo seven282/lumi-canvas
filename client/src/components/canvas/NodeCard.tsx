@@ -388,7 +388,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
         onPointerDown={props.onPointerDown}
         onDoubleClick={props.onDoubleClick}
         onContextMenu={props.onContextMenu}
-        className={`node-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--selection)] ${props.dragging ? "node-card--dragging" : ""} ${props.highlighted ? "node-highlight" : ""} absolute inset-0 flex cursor-grab flex-col text-left active:cursor-grabbing ${isShape ? "overflow-visible" : "overflow-hidden"} ${isFrame ? "r-lg" : isText || isShape ? "rounded-xl" : "rounded-2xl border"}`}
+        className={`node-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--selection)] ${props.dragging ? "node-card--dragging" : ""} ${props.highlighted ? "node-highlight" : ""} absolute inset-0 flex cursor-grab flex-col text-left active:cursor-grabbing ${isShape ? "overflow-visible" : "overflow-hidden"} ${isFrame ? "r-lg" : isText || isShape ? "rounded-xl" : "rounded-card border"}`}
         style={{
           transform: rotationOf(node) ? `rotate(${rotationOf(node)}deg)` : undefined,
           // Background colour and border are their own layers

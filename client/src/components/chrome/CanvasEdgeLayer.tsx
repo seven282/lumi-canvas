@@ -140,7 +140,7 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
           setSelectedEdgeId(edge.id);
           setSelectedId(null);
         }}
-        inactive="surface" size="xs" className="absolute px-2 py-0.5 border shadow-sm whitespace-nowrap text-[11px]"
+        inactive="surface" size="xs" className="absolute px-2 py-0.5 border shadow-sm whitespace-nowrap text-caption"
         style={{
           zIndex: 150000,
           left: g.midX,
@@ -200,7 +200,7 @@ export function CanvasEdgeLayer(props: CanvasWorldProps) {
             <div
               role="menu"
               aria-label="插入卡片类型"
-              className="dark-menu menu-in absolute left-1/2 top-full z-40 mt-1.5 w-40 rounded-2xl p-1.5"
+              className="dark-menu menu-in absolute left-1/2 top-full z-40 mt-1.5 w-40 rounded-card p-1.5"
               style={{ transformOrigin: "50% 0", marginLeft: -80 }}
             >
               {(

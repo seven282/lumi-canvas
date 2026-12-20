@@ -16,7 +16,7 @@ undatedCards,
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { Button, DateField, DialogHeader, DialogPanel, DialogShell, IconButton, RowButton, TileButton } from "../ui";
+import { Button, DateField, DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, RowButton, TileButton } from "../ui";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -45,10 +45,10 @@ export function CalendarBoard(props: {
         >
           <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-medium" data-i18n-ignore={node.title ? true : undefined}>
+            <span className="block truncate text-label font-medium" data-i18n-ignore={node.title ? true : undefined}>
               {node.title || KIND_META[node.kind].label}
             </span>
-            <span className="block text-[11px] text-[var(--dim)]">
+            <span className="block text-caption text-[var(--dim)]">
               {status ? `${status.label} · ` : ""}
               {dueLabel(node.data, today) || "未排期"}
             </span>
@@ -109,7 +109,7 @@ export function CalendarBoard(props: {
             今天
           </Button>
         </div>
-        <div className="mt-2 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-[var(--dim)]" aria-hidden="true">
+        <div className="mt-2 grid grid-cols-7 gap-1 text-center text-caption font-medium text-[var(--dim)]" aria-hidden="true">
           {WEEKDAYS.map((d) => <span key={d} className="py-0.5">周{d}</span>)}
         </div>
         <div className="grid grid-cols-7 gap-1" role="group" aria-label={`${monthLabel(month)}日期`}>
@@ -119,11 +119,11 @@ export function CalendarBoard(props: {
               aria-label={`${day.key}${day.isToday ? "，今天" : ""}，${day.cards.length} 张卡${day.overdueCount ? `，${day.overdueCount} 张逾期` : ""}`}
               aria-pressed={selectedDay === day.key}
               onClick={() => setSelectedDay(day.key)}
-              variant={selectedDay === day.key ? "accent" : day.isToday ? "accentSoft" : "surface"} className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-[13px] ${day.inMonth ? "" : "opacity-40"}`}
+              variant={selectedDay === day.key ? "accent" : day.isToday ? "accentSoft" : "surface"} className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-label ${day.inMonth ? "" : "opacity-40"}`}
             >
               <span className="tabular-nums">{day.day}</span>
               {day.cards.length > 0 && (
-                <span className={`text-[10px] leading-none tabular-nums ${
+                <span className={`text-caption leading-none tabular-nums ${
                   day.overdueCount && selectedDay !== day.key ? "font-bold text-[var(--danger)]" : ""
                 }`}>
                   {day.cards.length} 张
@@ -133,22 +133,22 @@ export function CalendarBoard(props: {
           ))}
         </div>
         <div className="scroll-fade-y mt-3 min-h-0 flex-1 overflow-y-auto pb-1">
-          <h3 className="text-[13px] font-semibold">
+          <h3 className="text-label font-semibold">
             {selectedDay}{selectedDay === today ? "（今天）" : ""} · {dayCards.length} 张
           </h3>
           {dayCards.length === 0 ? (
-            <p className="py-2 text-xs text-[var(--dim)]">这天没有截止的卡。</p>
+            <EmptyState inline title="这天没有截止的卡" />
           ) : (
             <ul className="mt-1.5 flex flex-col gap-1.5">{dayCards.map((n) => row(n, "date"))}</ul>
           )}
           {undated.length > 0 && (
             <>
-              <h3 className="mt-3 text-[13px] font-semibold">未排期 · {undated.length} 张</h3>
+              <h3 className="mt-3 text-label font-semibold">未排期 · {undated.length} 张</h3>
               <ul className="mt-1.5 flex flex-col gap-1.5">
                 {undated.slice(0, 20).map((n) => row(n, "assign"))}
               </ul>
               {undated.length > 20 && (
-                <p className="py-1 text-[11px] text-[var(--dim)]">只列前 20 张，其余在画布上右键设截止日期。</p>
+                <p className="py-1 text-caption text-[var(--dim)]">只列前 20 张，其余在画布上右键设截止日期。</p>
               )}
             </>
           )}

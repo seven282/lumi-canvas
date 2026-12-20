@@ -4,6 +4,34 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.29] - 2026-12-20
+
+### UI 令牌统一（颜色/字号/间距圆角阴影/空与加载态）
+- 颜色收归令牌：新增实底墨（`--on-solid*`）、遮罩
+  （`--overlay*`/`--stage`）、深色条（`--bar-*`）、收藏/
+  吸附线、卡片状态与截止色、分类图标色（`--cat-*`，浅色
+  加深、深色提亮）；组件层原始色与 Tailwind 调色板色清零，
+  状态/截止表（`lib/card-status`、`card-due`、看板）改读
+  `var(--…)` 跟随主题。色板彩虹/无色斜线与写入卡片数据的
+  内容默认色收进 `lib/tokens.ts` 常量（唯一来源），收藏星
+  抽统一组件 `FavoriteStar`。
+- 字号阶梯统一：`text-caption` 11 为下限（仅徽章/标注，
+  原 9/10px 全部抬到 11）、`text-label` 13、`text-body` 15、
+  `text-title` 22，任意字号 `text-[Npx]` 清零；样式层字面
+  `font-size` 全改令牌。
+- 间距/圆角/阴影令牌化：4pt 间距网格显式声明；圆角阶梯
+  xs6/control8/sm10/row12/md14/card16/lg20/xl24/full 进
+  `@theme`（`rounded-2xl` 的 16px 归 `rounded-card`，消除
+  xl24 > 2xl16 倒挂）；阴影阶梯 xs–2xl 进 `@theme`，深色
+  （系统+强制）只换阴影值。`check-tokens` 门禁扩到组件层，
+  白名单清零。
+- 空/加载/错误态统一：`EmptyState` 加 `inline` 小节版与
+  独立动作无障碍名，新增 `SkeletonBlock`；版本/回收站/
+  操作记录/运行记录/资产库/主体库列表加载改骨架行，图片
+  加载改骨架块，图层/时间线/看板/甘特/日历/矩阵等散写空态
+  与各面板「没读出来+重新读取」全部走同一形状。护栏
+  `tests/ui-tokens-1629.test.ts`（6 项）。
+
 ## [1.6.28] - 2026-12-20
 
 ### 剪辑 EDL 导出（CMX3600）

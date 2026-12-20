@@ -8,7 +8,7 @@ import { kanbanColumns, kanbanMoveTarget, kanbanSummary } from "../../lib/kanban
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState } from "../../lib/card-due";
 import type { CardStatusKey } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { DateField, DialogHeader, DialogPanel, DialogShell, IconButton, RowButton } from "../ui";
+import { DateField, DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, RowButton } from "../ui";
 
 export function KanbanBoard(props: {
   nodes: CanvasNode[];
@@ -38,16 +38,14 @@ export function KanbanBoard(props: {
           closeLabel="关闭看板视图"
         />
         {summary.total === 0 ? (
-          <p className="py-10 text-center text-sm text-[var(--dim)]">
-            还没有卡片，先加几张。
-          </p>
+          <EmptyState compact title="还没有卡片" hint="先加几张。" />
         ) : (
           <div className="scroll-fade-y mt-3 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto pb-1 sm:grid-cols-3 lg:grid-cols-5">
             {columns.map((column) => (
               <section
                 key={column.key}
                 aria-label={`${column.label}列，共 ${column.cards.length} 张`}
-                className="flex min-w-0 flex-col self-start rounded-2xl bg-[var(--surface-2)] p-2"
+                className="flex min-w-0 flex-col self-start rounded-card bg-[var(--surface-2)] p-2"
               >
                 <header className={`flex items-center gap-1.5 px-1 pt-0.5 ${column.cards.length ? "pb-2" : "pb-0.5"}`}>
                   <span
@@ -55,14 +53,14 @@ export function KanbanBoard(props: {
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ background: column.color }}
                   />
-                  <span className="flex-1 text-[13px] font-semibold">
+                  <span className="flex-1 text-label font-semibold">
                     {column.label}
                   </span>
                   <span className="text-xs tabular-nums text-[var(--dim)]">
                     {column.cards.length}
                   </span>
                   {column.overdueCount > 0 && (
-                    <span className="rounded-full bg-[var(--danger-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--danger)]">
+                    <span className="rounded-full bg-[var(--danger-soft)] px-1.5 py-0.5 text-caption font-semibold text-[var(--danger)]">
                       逾期 {column.overdueCount}
                     </span>
                   )}
@@ -85,13 +83,13 @@ export function KanbanBoard(props: {
                           <span className="shrink-0 text-[var(--dim)]">
                             {KIND_META[node.kind].icon}
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-[13px] font-medium" data-i18n-ignore={node.title ? true : undefined}>
+                          <span className="min-w-0 flex-1 truncate text-label font-medium" data-i18n-ignore={node.title ? true : undefined}>
                             {node.title || KIND_META[node.kind].label}
                           </span>
                         </RowButton>
                         {dueLabel(node.data) && (
                           <p
-                            className="mt-1 text-[11px] font-semibold"
+                            className="mt-1 text-caption font-semibold"
                             style={{
                               color:
                                 state === "none"

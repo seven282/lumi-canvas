@@ -49,7 +49,7 @@ export function CardLabel(props: {
       <span className="truncate" data-i18n-ignore={node.title ? true : undefined}>{node.title || meta.label}</span>
       {cardStatusOf(node.data) && (
         <span
-          className="shrink-0 rounded-full px-1.5 font-semibold text-white"
+          className="shrink-0 rounded-full px-1.5 font-semibold text-[var(--on-solid)]"
           style={{
             background: cardStatusOf(node.data)?.color,
             fontSize: Math.max(9, fontSize * 0.82),
@@ -61,11 +61,11 @@ export function CardLabel(props: {
       )}
       {dueLabel(node.data) && node.data.status !== "done" && (
         <span
-          className="shrink-0 rounded-full px-1.5 font-semibold text-white"
+          className="shrink-0 rounded-full px-1.5 font-semibold text-[var(--on-solid)]"
           style={{
             background:
               dueState(node.data) === "none"
-                ? "#8e8e93"
+                ? "var(--status-todo)"
                 : DUE_STATE_COLORS[dueState(node.data) as keyof typeof DUE_STATE_COLORS],
             fontSize: Math.max(9, fontSize * 0.82),
             lineHeight: 1.5,

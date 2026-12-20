@@ -42,7 +42,7 @@ export function PresentationBar(props: {
         <ChevronLeft size={19} />
       </IconButton>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-center text-[13px] font-semibold">
+        <p className="truncate text-center text-label font-semibold">
           {props.title || "未命名"}
         </p>
         <div
@@ -56,7 +56,7 @@ export function PresentationBar(props: {
             }}
           />
         </div>
-        <p className="pt-0.5 text-center text-[11px] tabular-nums text-[var(--dim)]">
+        <p className="pt-0.5 text-center text-caption tabular-nums text-[var(--dim)]">
           {presentationLabel(props.index, props.total)} · 方向键翻页 · Esc 退出
         </p>
       </div>

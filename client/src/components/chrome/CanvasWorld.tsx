@@ -160,7 +160,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
                   top: -100000,
                   width: 1.5 / viewport.k,
                   height: 200000,
-                  background: "#ff2e7e",
+                  background: "var(--snap-guide)",
                   boxShadow: `0 0 ${6 / viewport.k}px rgba(255,46,126,0.55)`,
                 }}
               />
@@ -175,7 +175,7 @@ export function CanvasWorld(props: CanvasWorldProps) {
                   left: -100000,
                   height: 1.5 / viewport.k,
                   width: 200000,
-                  background: "#ff2e7e",
+                  background: "var(--snap-guide)",
                   boxShadow: `0 0 ${6 / viewport.k}px rgba(255,46,126,0.55)`,
                 }}
               />
@@ -183,13 +183,13 @@ export function CanvasWorld(props: CanvasWorldProps) {
             {snapGuides.x != null && snapGuides.labelX && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute whitespace-nowrap rounded-full font-semibold text-white"
+                className="pointer-events-none absolute whitespace-nowrap rounded-full font-semibold text-[var(--on-solid)]"
                 style={{
                   zIndex: 290001,
                   left: snapGuides.x,
                   top: snapGuides.atY,
                   transform: `translate(-50%, -160%) scale(${clamp(1 / viewport.k, 0.5, 2)})`,
-                  background: "#ff2e7e",
+                  background: "var(--snap-guide)",
                   fontSize: 11,
                   lineHeight: 1.5,
                   padding: "1px 8px",
@@ -201,13 +201,13 @@ export function CanvasWorld(props: CanvasWorldProps) {
             {snapGuides.y != null && snapGuides.labelY && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute whitespace-nowrap rounded-full font-semibold text-white"
+                className="pointer-events-none absolute whitespace-nowrap rounded-full font-semibold text-[var(--on-solid)]"
                 style={{
                   zIndex: 290001,
                   left: snapGuides.atX,
                   top: snapGuides.y,
                   transform: `translate(12%, -50%) scale(${clamp(1 / viewport.k, 0.5, 2)})`,
-                  background: "#ff2e7e",
+                  background: "var(--snap-guide)",
                   fontSize: 11,
                   lineHeight: 1.5,
                   padding: "1px 8px",
@@ -222,16 +222,16 @@ export function CanvasWorld(props: CanvasWorldProps) {
                 <div
                   className="absolute"
                   style={m.vertical
-                    ? { left: m.x1, top: Math.min(m.y1, m.y2), width: 1.2 / viewport.k, height: Math.abs(m.y2 - m.y1), background: "#ff2e7e", opacity: 0.85 }
-                    : { left: Math.min(m.x1, m.x2), top: m.y1, height: 1.2 / viewport.k, width: Math.abs(m.x2 - m.x1), background: "#ff2e7e", opacity: 0.85 }}
+                    ? { left: m.x1, top: Math.min(m.y1, m.y2), width: 1.2 / viewport.k, height: Math.abs(m.y2 - m.y1), background: "var(--snap-guide)", opacity: 0.85 }
+                    : { left: Math.min(m.x1, m.x2), top: m.y1, height: 1.2 / viewport.k, width: Math.abs(m.x2 - m.x1), background: "var(--snap-guide)", opacity: 0.85 }}
                 />
                 <div
-                  className="absolute whitespace-nowrap rounded-md font-semibold text-white"
+                  className="absolute whitespace-nowrap rounded-md font-semibold text-[var(--on-solid)]"
                   style={{
                     left: (m.x1 + m.x2) / 2,
                     top: (m.y1 + m.y2) / 2,
                     transform: `translate(-50%, -50%) scale(${clamp(1 / viewport.k, 0.5, 2)})`,
-                    background: "#ff2e7e",
+                    background: "var(--snap-guide)",
                     fontSize: 11,
                     lineHeight: 1.5,
                     padding: "0 6px",

@@ -32,8 +32,8 @@ export function DuplicateCleanup(props: {
             className="glass-panel list-in absolute inset-x-3 top-[72px] z-40 flex max-h-[74%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-[72px] sm:w-[360px]"
           >
             <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
-              <CopyCheck size={17} className="text-[#fb7185]" />
-              <h2 className="flex-1 text-[15px] font-semibold tracking-tight">
+              <CopyCheck size={17} className="text-[var(--cat-rose)]" />
+              <h2 className="flex-1 text-body font-semibold tracking-tight">
                 重复图片
                 <span className="ml-2 text-xs font-normal text-[var(--dim)]">
                   {duplicateGroups.length} 组
@@ -72,7 +72,7 @@ export function DuplicateCleanup(props: {
                   return (
                   <div
                     key={gi}
-                    className="mb-3 rounded-2xl bg-[var(--surface-2)] p-3"
+                    className="mb-3 rounded-card bg-[var(--surface-2)] p-3"
                   >
                     <p className="field-label">
                       第 {gi + 1} 组 · {group.length} 张 · {dupGroup.label} · 相似度 {dupGroup.similarity}% · 点「保留」选合并到哪张
@@ -84,7 +84,7 @@ export function DuplicateCleanup(props: {
                       return (
                         <div aria-label={`第 ${gi + 1} 组版本对比`} className="mt-1.5 space-y-0.5">
                           {others.map((n) => (
-                            <p key={n.id} className="text-[11px] leading-relaxed text-[var(--dim)]">
+                            <p key={n.id} className="text-caption leading-relaxed text-[var(--dim)]">
                               版本对比「{keeper.title || "未命名"}」vs「{n.title || "未命名"}」：{diffSummary(diffCardVersions(keeper, n))}
                             </p>
                           ))}
@@ -108,7 +108,7 @@ export function DuplicateCleanup(props: {
                                 className={`h-[72px] w-[72px] rounded-xl object-cover ${keeperId === n.id ? "ring-2 ring-[var(--accent)]" : ""}`}
                               />
                             )}
-                            <span className="mt-1 block truncate text-[11px] text-[var(--dim)]">
+                            <span className="mt-1 block truncate text-caption text-[var(--dim)]">
                               {n.title || "未命名"}
                             </span>
                           </TileButton>
@@ -116,7 +116,7 @@ export function DuplicateCleanup(props: {
                             aria-label={`合并时保留「${n.title || "未命名"}」`}
                             aria-pressed={keeperId === n.id}
                             onClick={() => setDuplicateKeeper((prev) => ({ ...prev, [gi]: n.id }))}
-                            active={keeperId === n.id} inactive="surface" size="xs" className="w-full mt-1 px-2 py-1 font-semibold text-[11px]"
+                            active={keeperId === n.id} inactive="surface" size="xs" className="w-full mt-1 px-2 py-1 font-semibold text-caption"
                           >
                             {keeperId === n.id ? "保留这张" : "保留"}
                             {suggested?.id === n.id ? " · 推荐" : ""}

@@ -31,7 +31,7 @@ export function AiChatCapsule(props: {
                 : "与 AI 对话：选中图片会自动带上引用"
             }
             onClick={() => setShowAiChat(true)}
-            className={`glass-panel absolute bottom-safe-offset-3 right-3 text-[var(--text)] z-30 h-9 min-h-0 items-center gap-1.5 rounded-full py-0 pl-2 pr-3.5 text-[13px] font-medium sm:bottom-4 sm:right-4 sm:h-8 ${openPanel ? "hidden sm:flex" : "flex"}`}
+            className={`glass-panel absolute bottom-safe-offset-3 right-3 text-[var(--text)] z-30 h-9 min-h-0 items-center gap-1.5 rounded-full py-0 pl-2 pr-3.5 text-label font-medium sm:bottom-4 sm:right-4 sm:h-8 ${openPanel ? "hidden sm:flex" : "flex"}`}
           >
             {selectedImageRefs.length > 0 ? (
               <img
@@ -48,7 +48,7 @@ export function AiChatCapsule(props: {
             )}
             与 AI 对话
             {selectedImageRefs.length > 1 && (
-              <span className="rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[var(--on-accent)]">
+              <span className="rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-caption font-semibold leading-none text-[var(--on-accent)]">
                 {selectedImageRefs.length} 张图
               </span>
             )}

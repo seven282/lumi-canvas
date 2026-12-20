@@ -28,7 +28,7 @@ export function SearchNavCapsule(props: {
               aria-label="搜索结果导航"
               className="dark-bar banner-in absolute bottom-safe-offset-16 left-1/2 z-40 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-0.5 rounded-full p-1 sm:bottom-[72px]"
             >
-              <span className="flex min-w-0 items-center gap-1.5 pl-2.5 text-[13px]">
+              <span className="flex min-w-0 items-center gap-1.5 pl-2.5 text-label">
                 <Search size={14} className="shrink-0 opacity-70" />
                 <span className="max-w-[110px] truncate">{cardSearchNav.query}</span>
                 <span

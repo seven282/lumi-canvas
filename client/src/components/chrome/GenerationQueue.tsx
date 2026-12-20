@@ -41,7 +41,7 @@ export function GenerationQueue(props: {
           >
             <div className="flex items-center gap-2.5">
               {batchGen.finished ? (
-                <Check size={16} className="shrink-0 text-emerald-500" />
+                <Check size={16} className="shrink-0 text-[var(--success)]" />
               ) : (
                 <Spinner size={16} className="shrink-0 text-[var(--accent)]" />
               )}
@@ -107,7 +107,7 @@ export function GenerationQueue(props: {
             {queueExpanded && (
               <ul className="scroll-fade-y mt-2 max-h-44 space-y-0.5 overflow-y-auto" aria-label="生成队列明细">
                 {batchGen.items.map((it, idx) => (
-                  <li key={it.key} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-[13px] hover:bg-[var(--surface-2)]">
+                  <li key={it.key} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-label hover:bg-[var(--surface-2)]">
                     <span className="w-5 shrink-0 text-center text-xs tabular-nums text-[var(--dim)]">{idx + 1}</span>
                     {it.status === "running"
                       ? <Spinner size={14} className="shrink-0 text-[var(--accent)]" />
@@ -120,7 +120,7 @@ export function GenerationQueue(props: {
                       <span className="block truncate">
                         {it.title}
                         {it.priority && (
-                          <span className="ml-1.5 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
+                          <span className="ml-1.5 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-caption font-semibold text-[var(--accent)]">
                             {it.priority}
                           </span>
                         )}

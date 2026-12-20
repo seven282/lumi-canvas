@@ -55,7 +55,7 @@ export function BatchCompressDialog(props: {
           onClose={props.onClose}
           closeLabel="关闭批量压缩"
         />
-        <p className="mt-1 text-[11px] text-[var(--dim)]">JPEG 不保留透明（垫白底），透明图选 WebP/PNG。</p>
+        <p className="mt-1 text-caption text-[var(--dim)]">JPEG 不保留透明（垫白底），透明图选 WebP/PNG。</p>
         <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="批量压缩预设">
           {COMPRESS_PRESETS.map((preset) => (
             <Chip

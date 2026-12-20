@@ -2,6 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { TEXT_PRESETS, hexToRgba, textStrokeShadow, TEXT_COLORS, type TextStyle } from "../../../lib/text-style";
 import { ColorInput, MenuItem, SwatchButton } from "../../ui";
+import { CONTENT_BRAND, CONTENT_MIST, CONTENT_PAPER, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 
@@ -63,12 +64,12 @@ export function TextCardMenu(input: {
                                 preset.key === "annotation" ? 0.92 : 0.55,
                               )
                             : "rgba(255,255,255,0.08)",
-                          color: preset.style.color || "#f4f4f6",
+                          color: preset.style.color || CONTENT_MIST,
                           fontSize: Math.min(20, preset.style.fontSize),
                           fontWeight: preset.style.bold ? 700 : 400,
                           textShadow: preset.style.stroke
                             ? textStrokeShadow(
-                                preset.style.color || "#ffffff",
+                                preset.style.color || CONTENT_PAPER,
                                 16,
                               )
                             : undefined,
@@ -104,10 +105,10 @@ export function TextCardMenu(input: {
                               : { bg: "", preset: "" },
                           );
                         }}
-                        size={32} className="justify-center min-h-0 h-8 border text-[11px] text-white/80 border-white/30"
+                        size={32} className="justify-center min-h-0 h-8 border text-caption text-[var(--on-solid)] border-[var(--solid-border)]"
                         style={{
                           background:
-                            "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)",
+                            SWATCH_NONE,
                         }}
                       >
                         {textMenu === "color" ? "自" : ""}
@@ -138,17 +139,17 @@ export function TextCardMenu(input: {
                               (textMenu === "color"
                                 ? textStyle.color
                                 : textStyle.bg) === hex
-                                ? "#fff"
-                                : "rgba(255,255,255,0.25)",
+                                ? "var(--on-solid)"
+                                : "var(--solid-border)",
                           }}
                         />
                       ))}
                       <label
-                        className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/30 text-[11px] text-white/85"
+                        className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--solid-border)] text-caption text-[var(--on-solid)]"
                         title="自定义颜色"
                         style={{
                           background:
-                            "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)",
+                            SWATCH_RAINBOW,
                         }}
                       >
                         <span aria-hidden="true" className="drop-shadow">
@@ -164,7 +165,7 @@ export function TextCardMenu(input: {
                           value={
                             (textMenu === "color"
                               ? textStyle.color
-                              : textStyle.bg) || "#f96302"
+                              : textStyle.bg) || CONTENT_BRAND
                           }
                           onChange={(e) =>
                             props.onTextStyle(

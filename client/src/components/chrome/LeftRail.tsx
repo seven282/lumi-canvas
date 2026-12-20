@@ -1,6 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from App.tsx
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { SHAPE_TYPES } from "../../lib/core";
+import { CONTENT_BRAND, CONTENT_INK, CONTENT_SHAPE_FILL } from "../../lib/tokens";
 import { IconButton, MenuGroup, MenuItem } from "../ui";
 import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRight, Minus, Square, FileText, Image as ImageIcon, PersonStanding, Clapperboard, Link2, Frame, Upload, MoreHorizontal, Fingerprint, LayoutDashboard, Sparkles, AudioLines, CirclePlay, Files, FolderUp, LayoutTemplate, StickyNote, MessageSquarePlus, Blend, ScanFace } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -131,7 +132,7 @@ export function LeftRail(props: {
                         title: t.label,
                         w: slim ? 300 : 240,
                         h: slim ? 72 : t.key === "ellipse" ? 200 : 160,
-                        data: { shapeType: t.key, fill: slim ? "" : "#2f8fc4", stroke: slim ? "#f96302" : "#17171a", strokeWidth: slim ? "4" : "2" },
+                        data: { shapeType: t.key, fill: slim ? "" : CONTENT_SHAPE_FILL, stroke: slim ? CONTENT_BRAND : CONTENT_INK, strokeWidth: slim ? "4" : "2" },
                       });
                     }}
                   >
@@ -228,7 +229,7 @@ export function LeftRail(props: {
                         <span className="menu-hint">多参考图 · 一致性</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建 UI 设计画板"  onClick={() => { setShowMoreTools(false); addNode("ui"); }}>
-                        <LayoutDashboard size={17} className="shrink-0 text-[#6366f1]" /> UI 设计
+                        <LayoutDashboard size={17} className="shrink-0 text-[var(--cat-indigo)]" /> UI 设计
                         <span className="menu-hint">画板 · 组件 · 令牌</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="AI 一句话生成 UI 界面"  onClick={() => { closeMenus(); setShowUiGenerate(true); }}>
@@ -236,11 +237,11 @@ export function LeftRail(props: {
                         <span className="menu-hint">一句话出界面</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="上传音频新建音频卡"  onClick={() => { setShowMoreTools(false); pickAudioFor(null); }}>
-                        <AudioLines size={17} className="shrink-0 text-[#14b8a6]" /> 音频
+                        <AudioLines size={17} className="shrink-0 text-[var(--cat-teal)]" /> 音频
                         <span className="menu-hint">配音 / 音效 / 配乐</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="导入 Lottie JSON 新建动画卡"  onClick={() => { setShowMoreTools(false); pickLottieFor(null); }}>
-                        <CirclePlay size={17} className="shrink-0 text-[#d94f70]" /> Lottie 动画
+                        <CirclePlay size={17} className="shrink-0 text-[var(--cat-rose)]" /> Lottie 动画
                         <span className="menu-hint">导入 JSON · 画布播放</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="批量导入图片音频 Lottie"  onClick={() => { setShowMoreTools(false); batchInputRef.current?.click(); }}>
@@ -264,11 +265,11 @@ export function LeftRail(props: {
                       </MenuItem>
                       <MenuGroup>适配器（ComfyUI）</MenuGroup>
                       <MenuItem type="button" role="menuitem" aria-label="新建 IP-Adapter 节点"  onClick={() => { setShowMoreTools(false); addNode("ipadapter"); }}>
-                        <Blend size={17} className="shrink-0 text-[#14b8a6]" /> IP-Adapter
+                        <Blend size={17} className="shrink-0 text-[var(--cat-teal)]" /> IP-Adapter
 
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建 InstantID 节点"  onClick={() => { setShowMoreTools(false); addNode("instantid"); }}>
-                        <ScanFace size={17} className="shrink-0 text-[#6366f1]" /> InstantID
+                        <ScanFace size={17} className="shrink-0 text-[var(--cat-indigo)]" /> InstantID
 
                       </MenuItem>
                     </div>

@@ -31,14 +31,14 @@ export function CanvasEmptyState(props: {
                   </span>
                   <span className="empty-link w-7 border-t border-dashed border-[var(--edge)]" style={{ animationDelay: "90ms" }} />
                   <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium" style={{ animationDelay: "150ms" }}>
-                    <ImagePlus size={15} className="text-[#a78bfa]" /> 参考图
+                    <ImagePlus size={15} className="text-[var(--cat-violet)]" /> 参考图
                   </span>
                   <span className="empty-link w-7 border-t border-dashed border-[var(--edge)]" style={{ animationDelay: "240ms" }} />
                   <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium" style={{ animationDelay: "300ms" }}>
-                    <Clapperboard size={15} className="text-[#84cc16]" /> 镜头卡
+                    <Clapperboard size={15} className="text-[var(--cat-green)]" /> 镜头卡
                   </span>
                 </div>
-                <h2 className="stagger-in mt-6 text-[22px] font-semibold tracking-tight" style={{ animationDelay: "60ms" }}>
+                <h2 className="stagger-in mt-6 text-title font-semibold tracking-tight" style={{ animationDelay: "60ms" }}>
                   把人物资产摊在画布上
                 </h2>
                 <p className="stagger-in mt-2 max-w-sm text-sm leading-relaxed text-[var(--dim)]" style={{ animationDelay: "140ms" }}>

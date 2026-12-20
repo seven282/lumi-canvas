@@ -2,6 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { SHAPE_TYPES, type ShapeStyle } from "../../../lib/core";
 import { TEXT_COLORS } from "../../../lib/text-style";
+import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
 import { ColorInput, MenuItem, Slider, SwatchButton } from "../../ui";
 import { Circle, Triangle, Diamond, MoveUpRight, Minus, Square } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
@@ -48,8 +49,8 @@ export function ShapeCardMenu(input: {
                         aria-pressed={(shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === ""}
                         title={shapeMenu === "fill" ? "无填充" : "无描边"}
                         onClick={() => { setShapeMenu(null); props.onShapeStyle(shapeMenu === "fill" ? { fill: "" } : { stroke: "" }); }}
-                        size={32} className="min-h-0 h-8 border border-white/30"
-                        style={{ background: "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)" }}
+                        size={32} className="min-h-0 h-8 border border-[var(--solid-border)]"
+                        style={{ background: SWATCH_NONE }}
                       />
                       {TEXT_COLORS.map((hex) => (
                         <SwatchButton
@@ -58,35 +59,35 @@ export function ShapeCardMenu(input: {
                           aria-pressed={(shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === hex}
                           onClick={() => { setShapeMenu(null); props.onShapeStyle(shapeMenu === "fill" ? { fill: hex } : { stroke: hex }); }}
                           size={32}
-                          style={{ background: hex, borderColor: (shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === hex ? "#fff" : "rgba(255,255,255,0.25)" }}
+                          style={{ background: hex, borderColor: (shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) === hex ? "var(--on-solid)" : "var(--solid-border)" }}
                         />
                       ))}
-                      <label className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/30 text-[11px] text-white/85" title="自定义颜色" style={{ background: "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)" }}>
+                      <label className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--solid-border)] text-caption text-[var(--on-solid)]" title="自定义颜色" style={{ background: SWATCH_RAINBOW }}>
                         <span aria-hidden="true" className="drop-shadow">+</span>
                         <ColorInput
                           aria-label={shapeMenu === "fill" ? "自定义填充色" : "自定义描边色"}
                           className="absolute inset-0 cursor-pointer opacity-0"
-                          value={(shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) || "#2f8fc4"}
+                          value={(shapeMenu === "fill" ? shapeStyle.fill : shapeStyle.stroke) || CONTENT_SHAPE_FILL}
                           onChange={(e) => props.onShapeStyle(shapeMenu === "fill" ? { fill: e.target.value } : { stroke: e.target.value })}
                         />
                       </label>
                     </div>
                     <div className="mt-2.5 flex items-center gap-2 px-1">
-                      <span className="w-12 shrink-0 text-xs text-white/60">{shapeMenu === "fill" ? "透明度" : "描边宽"}</span>
+                      <span className="w-12 shrink-0 text-xs text-[var(--on-solid-dim)]">{shapeMenu === "fill" ? "透明度" : "描边宽"}</span>
                       {shapeMenu === "fill" ? (
                         <Slider label="图形透明度" min={5} max={100} value={Math.round(shapeStyle.opacity * 100)} onChange={(v) => props.onShapeStyle({ opacity: v / 100 })} />
                       ) : (
                         <Slider label="描边宽度" min={0} max={16} value={shapeStyle.strokeWidth} onChange={(v) => props.onShapeStyle({ strokeWidth: v })} />
                       )}
-                      <span className="w-10 shrink-0 text-right text-xs tabular-nums text-white/70">
+                      <span className="w-10 shrink-0 text-right text-xs tabular-nums text-[var(--on-solid-dim)]">
                         {shapeMenu === "fill" ? `${Math.round(shapeStyle.opacity * 100)}%` : `${shapeStyle.strokeWidth}px`}
                       </span>
                     </div>
                     {shapeStyle.shapeType === "rect" && (
                       <div className="mt-2 flex items-center gap-2 px-1">
-                        <span className="w-12 shrink-0 text-xs text-white/60">圆角</span>
+                        <span className="w-12 shrink-0 text-xs text-[var(--on-solid-dim)]">圆角</span>
                         <Slider label="矩形圆角" min={0} max={80} value={shapeStyle.radius} onChange={(v) => props.onShapeStyle({ radius: v })} />
-                        <span className="w-10 shrink-0 text-right text-xs tabular-nums text-white/70">{shapeStyle.radius}px</span>
+                        <span className="w-10 shrink-0 text-right text-xs tabular-nums text-[var(--on-solid-dim)]">{shapeStyle.radius}px</span>
                       </div>
                     )}
                   </div>

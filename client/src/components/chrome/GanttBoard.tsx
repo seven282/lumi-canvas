@@ -21,7 +21,7 @@ import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import { KIND_META } from "../../lib/kind-meta";
 import type { CanvasNode } from "../../lib/types";
-import { DateField, DialogHeader, DialogPanel, DialogShell, Select, IconButton, RowButton, TextButton, ToggleChip } from "../ui";
+import { DateField, DialogHeader, DialogPanel, DialogShell, EmptyState, Select, IconButton, RowButton, TextButton, ToggleChip } from "../ui";
 
 export function GanttBoard(props: {
   nodes: CanvasNode[];
@@ -37,7 +37,7 @@ export function GanttBoard(props: {
   const milestones = milestoneState(props.nodes, today);
   const titleOf = (node: CanvasNode) => node.title || KIND_META[node.kind].label;
   const dateInput = (node: CanvasNode, field: "start" | "due", value: string) => (
-    <span className="flex items-center gap-1 text-[11px] text-[var(--dim)]">
+    <span className="flex items-center gap-1 text-caption text-[var(--dim)]">
       {field === "start" ? "开始" : "截止"}
       <DateField
         ariaLabel={`改 ${titleOf(node)} 的${field === "start" ? "开始" : "截止"}日期`}
@@ -72,12 +72,10 @@ export function GanttBoard(props: {
         />
         <div className="scroll-fade-y mt-3 min-h-0 flex-1 overflow-y-auto pb-1">
           {model.rows.length === 0 ? (
-            <p className="py-2 text-[13px] text-[var(--dim)]">
-              还没有排期的卡，先设截止日期。
-            </p>
+            <EmptyState compact title="还没有排期的卡" hint="先设截止日期。" />
           ) : (
             <>
-              <div className="flex justify-between text-[11px] tabular-nums text-[var(--dim)]" aria-hidden="true">
+              <div className="flex justify-between text-caption tabular-nums text-[var(--dim)]" aria-hidden="true">
                 <span>{model.rangeStart}</span>
                 <span>今天 {today}</span>
                 <span>{model.rangeEnd}</span>
@@ -90,12 +88,12 @@ export function GanttBoard(props: {
                   const waiting = dependentsOf(props.nodes, node.id);
                   const candidates = depCandidates(props.nodes, node);
                   const barColor = row.done
-                    ? "#30d158"
+                    ? "var(--success)"
                     : row.overdue
-                      ? "#ff453a"
+                      ? "var(--danger)"
                       : (status?.color ?? "var(--accent)");
                   return (
-                    <li key={node.id} className="rounded-2xl bg-[var(--surface)] p-2.5 shadow-sm">
+                    <li key={node.id} className="rounded-card bg-[var(--surface)] p-2.5 shadow-sm">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <RowButton
                           aria-label={`定位到卡片 ${titleOf(node)}`}
@@ -103,37 +101,37 @@ export function GanttBoard(props: {
                           onClick={() => props.onLocate(node)}
                         >
                           <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
-                          <span className="max-w-[180px] truncate text-[13px] font-medium">{titleOf(node)}</span>
+                          <span className="max-w-[180px] truncate text-label font-medium">{titleOf(node)}</span>
                         </RowButton>
-                        <span className="text-[11px] tabular-nums text-[var(--dim)]">
+                        <span className="text-caption tabular-nums text-[var(--dim)]">
                           {ganttRangeLabel(row)}
                           {status ? ` · ${status.label}` : ""}
                           {row.overdue ? " · 已逾期" : ""}
                         </span>
                         {dep.blocked && (
-                          <span className="rounded-full bg-[#ff9f0a]/15 px-2 py-0.5 text-[11px] font-medium text-[#c77400]">
+                          <span className="rounded-full bg-[var(--warning-soft)] px-2 py-0.5 text-caption font-medium text-[var(--warning)]">
                             被「{dep.blockers.map(titleOf).join("、")}」挡住
                           </span>
                         )}
                         {waiting.length > 0 && (
-                          <span className="text-[11px] text-[var(--dim)]">
+                          <span className="text-caption text-[var(--dim)]">
                             {waiting.length} 张卡等它
                           </span>
                         )}
                         {critical.ids.has(node.id) && (
-                          <span className="rounded-full bg-[#ff453a]/12 px-2 py-0.5 text-[11px] font-medium text-[#d70015]">
+                          <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-caption font-medium text-[var(--danger)]">
                             关键路径
                           </span>
                         )}
                         {isMilestone(node.data) && (
-                          <span className="flex items-center gap-0.5 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]">
+                          <span className="flex items-center gap-0.5 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-caption font-medium text-[var(--accent)]">
                             <Diamond size={10} aria-hidden="true" />
                             里程碑{row.done ? " · 已达成" : row.overdue ? " · 已逾期" : ""}
                           </span>
                         )}
                       </div>
                       <div
-                        className={`relative mt-1.5 h-4 rounded-full bg-[var(--surface-2)] ${critical.ids.has(node.id) ? "ring-1 ring-[#ff453a]/60" : ""}`}
+                        className={`relative mt-1.5 h-4 rounded-full bg-[var(--surface-2)] ${critical.ids.has(node.id) ? "ring-1 ring-[var(--danger)]" : ""}`}
                         role="img"
                         aria-label={`${titleOf(node)} ${ganttRangeLabel(row)}，进度 ${Math.round(row.progress * 100)}%`}
                       >
@@ -162,7 +160,7 @@ export function GanttBoard(props: {
                           <ToggleChip
                             aria-label={`${isMilestone(node.data) ? "取消" : "标记"} ${titleOf(node)} 为里程碑`}
                             aria-pressed={isMilestone(node.data)}
-                            active={isMilestone(node.data)} tone="accentSoft" size="xs" className="gap-1 px-2 py-1 text-[11px]"
+                            active={isMilestone(node.data)} tone="accentSoft" size="xs" className="gap-1 px-2 py-1 text-caption"
                             onClick={() =>
                               props.onSetData(node, milestonePatch(!isMilestone(node.data)))
                             }
@@ -173,7 +171,7 @@ export function GanttBoard(props: {
                           <span className="flex flex-wrap items-center gap-1">
                             <Link2 size={12} className="shrink-0 text-[var(--dim)]" aria-hidden="true" />
                             {dep.deps.map((d) => (
-                              <span key={d.id} className="flex items-center gap-0.5 rounded-full bg-[var(--surface-2)] py-0.5 pl-2 pr-1 text-[11px]">
+                              <span key={d.id} className="flex items-center gap-0.5 rounded-full bg-[var(--surface-2)] py-0.5 pl-2 pr-1 text-caption">
                                 先做「{titleOf(d)}」
                                 <IconButton
                                   aria-label={`移除 ${titleOf(node)} 对 ${titleOf(d)} 的依赖`}
@@ -189,7 +187,7 @@ export function GanttBoard(props: {
                               </span>
                             ))}
                             {dep.missingIds.length > 0 && (
-                              <span className="text-[11px] text-[var(--danger)]">
+                              <span className="text-caption text-[var(--danger)]">
                                 {dep.missingIds.length} 个前置卡已删除
                                 <TextButton
                                   aria-label={`清理 ${titleOf(node)} 已删除的前置依赖`}
@@ -205,7 +203,7 @@ export function GanttBoard(props: {
                             {candidates.length > 0 && (
                               <Select
                                 aria-label={`给 ${titleOf(node)} 添加前置依赖卡`}
-                                className="max-w-[150px] rounded-full bg-[var(--surface-2)] px-2 py-1 text-[11px] outline-none"
+                                className="max-w-[150px] rounded-full bg-[var(--surface-2)] px-2 py-1 text-caption outline-none"
                                 value=""
                                 onChange={(e) => {
                                   const depId = Number(e.target.value);
@@ -236,7 +234,7 @@ export function GanttBoard(props: {
           )}
           {model.unscheduled.length > 0 && (
             <>
-              <h3 className="mt-3 text-[13px] font-semibold">未排期 · {model.unscheduled.length} 张</h3>
+              <h3 className="mt-3 text-label font-semibold">未排期 · {model.unscheduled.length} 张</h3>
               <ul className="mt-1.5 flex flex-col gap-1.5">
                 {model.unscheduled.slice(0, 20).map((node) => (
                   <li key={node.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-[var(--surface)] px-2.5 py-1.5 shadow-sm">
@@ -246,14 +244,14 @@ export function GanttBoard(props: {
                       onClick={() => props.onLocate(node)}
                     >
                       <span className="shrink-0 text-[var(--dim)]">{KIND_META[node.kind].icon}</span>
-                      <span className="truncate text-[13px] font-medium">{titleOf(node)}</span>
+                      <span className="truncate text-label font-medium">{titleOf(node)}</span>
                     </RowButton>
                     {!props.readOnly && dateInput(node, "due", "")}
                   </li>
                 ))}
               </ul>
               {model.unscheduled.length > 20 && (
-                <p className="py-1 text-[11px] text-[var(--dim)]">只列前 20 张，其余在日历视图排期。</p>
+                <p className="py-1 text-caption text-[var(--dim)]">只列前 20 张，其余在日历视图排期。</p>
               )}
             </>
           )}

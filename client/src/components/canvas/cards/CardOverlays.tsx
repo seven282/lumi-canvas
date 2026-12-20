@@ -2,6 +2,7 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type OverlayLayer, blendCss, fontPresetOf, clamp, type CardLayer, type BuiltinLayerState } from "../../../lib/core";
 import { colorOf } from "../../../lib/node-utils";
+import { CONTENT_BLACK, CONTENT_BRAND } from "../../../lib/tokens";
 import { hexToRgba, strokeColorFor, TEXT_LINE_HEIGHT, textStrokeShadow } from "../../../lib/text-style";
 import { type NodeCardProps } from "../NodeCard";
 import { OverlayShapeSvg, CurvedTextSvg } from "../OverlaySvg";
@@ -69,7 +70,7 @@ export function CardOverlays(input: {
                   cursor: "move",
                   touchAction: "none",
                   mixBlendMode: blendCss(ov.blend) as CSSProperties["mixBlendMode"],
-                  filter: ov.shadow > 0 ? `drop-shadow(0 ${Math.round(ov.shadow / 3)}px ${ov.shadow}px ${hexToRgba(ov.shadowColor || "#000000", 0.45)})` : undefined,
+                  filter: ov.shadow > 0 ? `drop-shadow(0 ${Math.round(ov.shadow / 3)}px ${ov.shadow}px ${hexToRgba(ov.shadowColor || CONTENT_BLACK, 0.45)})` : undefined,
                   boxShadow: active ? "0 0 0 1.5px var(--selection)" : undefined,
                   borderRadius: ov.type === "text" ? fontPx * 0.32 : 4,
                   ...(ov.type === "text"
@@ -79,7 +80,7 @@ export function CardOverlays(input: {
                           ? `${fontPx * 0.28}px ${fontPx * 0.45}px`
                           : "2px 4px",
                         background: ov.bg
-                          ? hexToRgba(ov.bg, ov.bg === "#f96302" ? 0.92 : 0.55)
+                          ? hexToRgba(ov.bg, ov.bg === CONTENT_BRAND ? 0.92 : 0.55)
                           : "transparent",
                         color: ov.color,
                         fontSize: fontPx,
@@ -165,7 +166,7 @@ export function CardOverlays(input: {
                 {active && ov.type === "shape" && !ov.locked && (
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-1.5 -right-1.5 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-white bg-[var(--selection)]"
+                    className="absolute -bottom-1.5 -right-1.5 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-[var(--on-solid)] bg-[var(--selection)]"
                     style={{ touchAction: "none" }}
                     onPointerDown={(e) => startDrag(e, "resize")}
                   />

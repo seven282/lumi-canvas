@@ -121,7 +121,7 @@ export function MultiSelectBar(props: {
                       data-popup
                       role="toolbar"
                       aria-label="批量操作"
-                      className="dark-bar node-toolbar-in relative flex items-center gap-0.5 whitespace-nowrap rounded-2xl p-1"
+                      className="dark-bar node-toolbar-in relative flex items-center gap-0.5 whitespace-nowrap rounded-card p-1"
                       style={{ maxWidth: (canvasSize.w - 80) / (k * counter) }}
                     >
                       <ScrollRow label="批量操作" tone="dark" size="sm" className="min-w-0 flex-1" contentClassName="items-center gap-0.5">
@@ -133,7 +133,7 @@ export function MultiSelectBar(props: {
                             .join(" · ");
                           return (
                             <span
-                              className="shrink-0 px-2 text-xs font-medium text-white/60"
+                              className="shrink-0 px-2 text-xs font-medium text-[var(--on-solid-dim)]"
                               aria-label={`已选 ${stats.total} 张：${kinds}${stats.withImage ? `，有图 ${stats.withImage} 张` : ""}，范围 ${stats.width} 乘 ${stats.height}`}
                               title={`框选统计：${kinds} · 有图 ${stats.withImage} · 收藏 ${stats.favorites} · 范围 ${stats.width}×${stats.height}`}
                             >
@@ -153,7 +153,7 @@ export function MultiSelectBar(props: {
                               void runBatchGenerate(selectedNodes)
                             }
                           >
-                            <Sparkles size={16} className="text-[#ff8a3d]" />
+                            <Sparkles size={16} className="text-[var(--cat-orange)]" />
                           </DarkBarButton>
                         )}
                         {selectedNodes.some((n) => hasCardImage(n)) && (
@@ -179,7 +179,7 @@ export function MultiSelectBar(props: {
                               void exportAnimatedZip(selectedNodes)
                             }
                           >
-                            <Play size={16} className="text-[#ff8a3d]" />
+                            <Play size={16} className="text-[var(--cat-orange)]" />
                           </DarkBarButton>
                         )}
                         <DarkBarButton
@@ -280,7 +280,7 @@ export function MultiSelectBar(props: {
                         type="button"
                         aria-label="删除所选卡片"
                         title="删除"
-                        iconOnly className="shrink-0 text-[#ff8a7a]"
+                        iconOnly className="shrink-0 text-[var(--bar-danger)]"
                         onClick={() => deleteSelection()}
                       >
                         <Trash2 size={16} />

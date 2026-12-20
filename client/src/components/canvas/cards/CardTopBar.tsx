@@ -52,7 +52,7 @@ export function CardTopBar(input: CardTopBarProps) {
             ref={barRef}
             role="toolbar"
             aria-label="卡片操作"
-            className="dark-bar node-toolbar-in relative flex items-center gap-0.5 whitespace-nowrap rounded-2xl p-1"
+            className="dark-bar node-toolbar-in relative flex items-center gap-0.5 whitespace-nowrap rounded-card p-1"
             style={{
               maxWidth:
                 (props.canvasW - 80) / (props.viewportK * barCounter),
@@ -91,7 +91,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   </DarkBarButton>
                   <span
                     aria-label={`当前字号 ${Math.round(textStyle.fontSize)}`}
-                    className="min-w-[30px] text-center text-[13px] font-medium tabular-nums"
+                    className="min-w-[30px] text-center text-label font-medium tabular-nums"
                   >
                     {Math.round(textStyle.fontSize)}
                   </span>
@@ -165,7 +165,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   >
                     <span
                       aria-hidden="true"
-                      className="h-[18px] w-[18px] rounded-full border border-white/40"
+                      className="h-[18px] w-[18px] rounded-full border border-[var(--solid-border)]"
                       style={{
                         background: textStyle.color || "var(--text)",
                       }}
@@ -183,10 +183,10 @@ export function CardTopBar(input: CardTopBarProps) {
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border border-white/40 text-[10px] font-bold"
+                      className="flex h-[18px] w-[18px] items-center justify-center rounded-xs border border-[var(--solid-border)] text-caption font-bold"
                       style={{
                         background: textStyle.bg || "transparent",
-                        color: textStyle.bg ? "#fff" : "rgba(255,255,255,0.7)",
+                        color: textStyle.bg ? "var(--on-solid)" : "var(--on-solid-dim)",
                       }}
                     >
                       A
@@ -230,7 +230,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => setShapeMenu((m) => (m === "fill" ? null : "fill"))}
                   >
-                    <span aria-hidden="true" className="h-[18px] w-[18px] rounded-[5px] border border-white/40" style={{ background: shapeStyle.fill || "transparent" }} />
+                    <span aria-hidden="true" className="h-[18px] w-[18px] rounded-xs border border-[var(--solid-border)]" style={{ background: shapeStyle.fill || "transparent" }} />
                   </DarkBarButton>
                   <DarkBarButton
                     type="button"
@@ -252,7 +252,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   >
                     <RotateCcw size={15} />
                   </DarkBarButton>
-                  <span aria-label={`当前旋转 ${Math.round(shapeStyle.rotation)} 度`} className="min-w-[34px] text-center text-[12px] font-medium tabular-nums">
+                  <span aria-label={`当前旋转 ${Math.round(shapeStyle.rotation)} 度`} className="min-w-[34px] text-center text-xs font-medium tabular-nums">
                     {Math.round(shapeStyle.rotation)}°
                   </span>
                   <DarkBarButton
@@ -308,7 +308,7 @@ export function CardTopBar(input: CardTopBarProps) {
 
                   onClick={props.onOpenUiDesign}
                 >
-                  <LayoutDashboard size={16} className="text-[#ff8a3d]" />
+                  <LayoutDashboard size={16} className="text-[var(--cat-orange)]" />
                   UI 设计
                 </DarkBarButton>
               )}
@@ -320,7 +320,7 @@ export function CardTopBar(input: CardTopBarProps) {
 
                   onClick={props.onOpenPrototype}
                 >
-                  <Play size={15} className="text-[#ff8a3d]" />
+                  <Play size={15} className="text-[var(--cat-orange)]" />
                   原型
                 </DarkBarButton>
               )}
@@ -348,7 +348,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   {props.generating ? (
                     <Spinner size={16} />
                   ) : (
-                    <Sparkles size={16} className="text-[#ff8a3d]" />
+                    <Sparkles size={16} className="text-[var(--cat-orange)]" />
                   )}
                 </DarkBarButton>
               )}
@@ -440,7 +440,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onOpenAnim}
                 >
-                  <Play size={16} className="text-[#ff8a3d]" />
+                  <Play size={16} className="text-[var(--cat-orange)]" />
                 </DarkBarButton>
               )}
               {isFrame ? (

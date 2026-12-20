@@ -2,8 +2,8 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { hasCardImage } from "../../../lib/core";
 import { isPinned } from "../../../lib/node-utils";
-import { MenuItem, MenuDivider, MenuGroup } from "../../ui";
-import { Expand, WandSparkles, Copy, Link2, Star, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
+import { FavoriteStar, MenuItem, MenuDivider, MenuGroup } from "../../ui";
+import { Expand, WandSparkles, Copy, Link2, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 import { type CanvasNode } from "../../../lib/types";
@@ -79,12 +79,7 @@ export function MoreCardMenu(input: {
 
                     onClick={() => { setMoreOpen(false); props.onToggleFavorite(); }}
                   >
-                    <Star
-                      size={15}
-                      className="shrink-0"
-                      fill={favorite ? "#f59e0b" : "none"}
-                      color={favorite ? "#f59e0b" : undefined}
-                    />{" "}
+                    <FavoriteStar size={15} filled={favorite} className="shrink-0" />{" "}
                     {favorite ? "取消收藏" : "收藏"}
                   </MenuItem>
                   {!isFrame && !copyInBar && (

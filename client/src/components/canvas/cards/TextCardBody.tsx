@@ -8,6 +8,7 @@ import { LinkifiedText, Textarea, Pressable } from "../../ui";
 import { parseTaskLine, taskStats, toggleTaskLine } from "../../../lib/task-list";
 import { isLayerLocked } from "../../../lib/node-utils";
 import { Check } from "lucide-react";
+import { CONTENT_PAPER } from "../../../lib/tokens";
 
 export function TextCardBody(input: {
   layerVis: (id: string) => CSSProperties;
@@ -57,7 +58,7 @@ export function TextCardBody(input: {
                 color: textStyle.color || "var(--text)",
                 textShadow: textStyle.stroke
                   ? textStrokeShadow(
-                      textStyle.color || "#ffffff",
+                      textStyle.color || CONTENT_PAPER,
                       textStyle.fontSize,
                     )
                   : undefined,
@@ -79,7 +80,7 @@ export function TextCardBody(input: {
                 textShadow:
                   textStyle.stroke && (node.data.text ?? "").trim()
                     ? textStrokeShadow(
-                        textStyle.color || "#ffffff",
+                        textStyle.color || CONTENT_PAPER,
                         textStyle.fontSize,
                       )
                     : undefined,

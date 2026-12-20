@@ -2,11 +2,11 @@
 // — see docs/COMPONENTS.md. Behaviour unchanged.
 import { lottieSettingsOf, lottieSummaryOf } from "../../../lib/lottie";
 import { LottiePlayer } from "../../panels/AnimSections";
-import { CirclePlay, Lock, Star, Pause, Play } from "lucide-react";
+import { CirclePlay, Lock, Pause, Play } from "lucide-react";
 import { useLottiePlayback } from "../../../hooks/useLottiePlayback";
 import { type CSSProperties } from "react";
 import { type CanvasNode } from "../../../lib/types";
-import { IconButton } from "../../ui";
+import { FavoriteStar, IconButton } from "../../ui";
 
 export function LottieCardBody(props: {
   favorite: boolean;
@@ -22,11 +22,11 @@ export function LottieCardBody(props: {
   return (
     <>
           <div className="flex h-full flex-col px-3.5 pb-3 pt-3">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--dim)]" style={layerVis("text")}>
+            <div className="flex items-center gap-1.5 text-caption font-medium text-[var(--dim)]" style={layerVis("text")}>
               <CirclePlay size={13} className="shrink-0 text-[var(--accent)]" />
               <span className="truncate">{node.data.category || "Lottie 动画"}</span>
               {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-[var(--accent)]"><Lock size={11} /> 卡片锁定</span>}
-              {favorite && <Star size={13} fill="#f59e0b" color="#f59e0b" aria-label="已收藏" className="ml-auto shrink-0" />}
+              {favorite && <FavoriteStar size={13} label="已收藏" className="ml-auto shrink-0" />}
             </div>
             <div ref={observeRef} className="relative mt-2.5 min-h-12 flex-1 overflow-hidden rounded-xl bg-[var(--surface-2)]" style={layerVis("lottie")}>
               {node.imageUrl ? (
@@ -62,7 +62,7 @@ export function LottieCardBody(props: {
               </span>
             </div>
             {(node.data.note ?? "").trim() && (
-              <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--dim)]" style={layerVis("text")}>{node.data.note}</p>
+              <p className="mt-1.5 line-clamp-2 text-label leading-relaxed text-[var(--dim)]" style={layerVis("text")}>{node.data.note}</p>
             )}
           </div>
     </>

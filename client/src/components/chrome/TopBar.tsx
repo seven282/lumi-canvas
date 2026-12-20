@@ -134,7 +134,7 @@ export function TopBar(props: TopBarProps) {
             }}
             active={showBoards} tone="surface" inactive="transparent" size="sm" className="max-w-[30vw] justify-start text-left sm:max-w-[240px]"
           >
-            <span className="truncate text-[15px] font-semibold tracking-tight" data-i18n-ignore={activeBoard?.name ? true : undefined}>
+            <span className="truncate text-body font-semibold tracking-tight" data-i18n-ignore={activeBoard?.name ? true : undefined}>
               {activeBoard?.name ?? (openError ? "没打开" : "加载中…")}
             </span>
             <ChevronDown size={15} className="chevron-rotate shrink-0 text-[var(--dim)]" />
@@ -177,9 +177,9 @@ export function TopBar(props: TopBarProps) {
           >
             <LayoutGrid size={17} />
           </IconButton>
-          <span className="hidden shrink-0 items-center gap-1.5 border-l border-[var(--border)] pl-2.5 pr-1 text-[11px] tabular-nums text-[var(--dim)] md:flex">
+          <span className="hidden shrink-0 items-center gap-1.5 border-l border-[var(--border)] pl-2.5 pr-1 text-caption tabular-nums text-[var(--dim)] md:flex">
             <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${mutating > 0 ? "save-dot-busy bg-amber-400" : "bg-emerald-500"}`}
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${mutating > 0 ? "save-dot-busy bg-[var(--warning)]" : "bg-[var(--success)]"}`}
             />
             {nodes.length} 节点 ·{" "}
             {!isOnline || usingCache
