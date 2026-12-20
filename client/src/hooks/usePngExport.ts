@@ -351,14 +351,7 @@ export function usePngExport(props: PngExportDialogProps) {
         ? { background: "#17171c" }
         : { background: "#ffffff" };
 
-  const segBtn = (active: boolean) =>
-    `flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium ${
-      active
-        ? "bg-[var(--accent)] text-[var(--on-accent)]"
-        : "bg-[var(--surface-2)]"
-    }`;
-
   return {
-    node, img, loadError, mode, setMode, size, setSize, tolerance, setTolerance, feather, setFeather, shrink, setShrink, decontam, setDecontam, stripOutline, setStripOutline, trim, setTrim, brushTool, setBrushTool, brushSize, setBrushSize, previewBg, setPreviewBg, zoom, setZoom, wmText, setWmText, wmPos, setWmPos, wmOpacity, setWmOpacity, format, setFormat, quality, setQuality, watermark, computing, busy, result, hasPaint, cursor, setCursor, canvasRef, paintingRef, wrapRef, paintTo, pointerInfo, brushActive, download, saveAsCard, clearPaint, previewWidth, previewBgStyle, segBtn,
+    node, img, loadError, mode, setMode, size, setSize, tolerance, setTolerance, feather, setFeather, shrink, setShrink, decontam, setDecontam, stripOutline, setStripOutline, trim, setTrim, brushTool, setBrushTool, brushSize, setBrushSize, previewBg, setPreviewBg, zoom, setZoom, wmText, setWmText, wmPos, setWmPos, wmOpacity, setWmOpacity, format, setFormat, quality, setQuality, watermark, computing, busy, result, hasPaint, cursor, setCursor, canvasRef, paintingRef, wrapRef, paintTo, pointerInfo, brushActive, download, saveAsCard, clearPaint, previewWidth, previewBgStyle,
   };
 }
