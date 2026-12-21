@@ -1,5 +1,5 @@
-// AI batch rename （AI 批量重命名， v1.4.6, researched plan batch
-// 4, Figma 式图层重命名）: the model only proposes names from what
+// AI batch rename (v1.4.6, researched plan batch
+// 4, Figma-style layer rename): the model only proposes names from what
 // each card already says (title + fields); sanitising and the
 // keep-good-names rule live here so they stay unit-testable and
 // the client preview applies through the existing batch update.

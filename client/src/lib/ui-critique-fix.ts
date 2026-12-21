@@ -1,7 +1,7 @@
 // Critique helpers + one-tap fixes (v1.4.0 split from
 // ui-critique.ts): re-exported by ui-critique.ts, which keeps
-// critiqueDesign / spacing / contrast. UiFinding is type-only
-// here, so there is no runtime import cycle.
+// critiqueDesign / spacing / contrast. UiFinding lives in the
+// ui-critique-types leaf (#396), so no import cycle either way.
 import { CONTENT_BLACK, CONTENT_INK, CONTENT_IOS_BLUE, CONTENT_IOS_BLUE_DARK, CONTENT_PAPER } from "./tokens";
 import {
   HEX,
@@ -15,7 +15,7 @@ import {
   type UiElement,
 } from "./ui-design";
 import { fontHierarchyIssues } from "./ui-font";
-import type { UiFinding } from "./ui-critique";
+import type { UiFinding } from "./ui-critique-types";
 
 const EMOJI_RE = /[\u{1F300}-\u{1F5FF}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{1FA70}-\u{1FAFF}\u{2600}-\u{2604}\u{2614}\u{2615}\u{2693}\u{26A1}\u{2708}\u{2712}\u{2764}\u{2B50}\u{FE0F}]/u;
 export function hasEmoji(s: string): boolean {

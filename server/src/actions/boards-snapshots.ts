@@ -3,7 +3,7 @@
 import { defineAction, z } from "@hatch/space-sdk";
 import { count, desc, eq } from "drizzle-orm";
 import * as schema from "../schema";
-import { snapshotMetaCols, snapshotOut, parseBoardPayloadTolerant, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, logActivity, reclaimBlobs, MAX_BOARD_NODES, MAX_BOARD_EDGES, kindSchema, type BoardPayload } from "../shared";
+import { snapshotMetaCols, snapshotOut, parseBoardPayloadTolerant, replaceBoardStateInternal, stableDataHash, snapshotToOut, createSnapshotInternal, enforceRateLimit, logActivity, reclaimBlobs, resolveBlobUrls, MAX_BOARD_NODES, MAX_BOARD_EDGES, kindSchema, type BoardPayload } from "../shared";
 import { extractBlobKeysTolerant } from "../payload-repair";
 import { idSchema, optionalBoardNameSchema } from "../validation";
 export const boardSnapshotActions = {
@@ -68,18 +68,16 @@ export const boardSnapshotActions = {
       } catch {
         throw new Error("这个版本的数据损坏，无法预览。");
       }
-      const nodes = await Promise.all(payload.nodes.map(async (n) => ({
+      const urls = await resolveBlobUrls(ctx, payload.nodes.flatMap(
+        (n) => [n.imageBlobKey, n.thumbBlobKey]));
+      const nodes = payload.nodes.map((n) => ({
         id: n.id, kind: n.kind, title: n.title,
         x: n.x, y: n.y, w: n.w, h: n.h,
         hash: stableDataHash(n.data),
         imageBlobKey: n.imageBlobKey,
-        imageUrl: n.imageBlobKey
-          ? await ctx.blobs.getUrl(n.imageBlobKey).catch(() => null)
-          : null,
-        thumbUrl: n.thumbBlobKey
-          ? await ctx.blobs.getUrl(n.thumbBlobKey).catch(() => null)
-          : null,
-      })));
+        imageUrl: n.imageBlobKey ? urls.get(n.imageBlobKey) ?? null : null,
+        thumbUrl: n.thumbBlobKey ? urls.get(n.thumbBlobKey) ?? null : null,
+      }));
       return { snapshot: snapshotToOut(snap), nodes, edgeCount: payload.edges.length };
     },
   }),
@@ -98,6 +96,7 @@ export const boardSnapshotActions = {
       pruned: z.number(),
     }),
     async handler(ctx, args) {
+      await enforceRateLimit(ctx, "snapshot", "createSnapshot", args.boardId);
       const result = await createSnapshotInternal(
         ctx,
         args.boardId,

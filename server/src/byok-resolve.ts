@@ -7,6 +7,7 @@ import { privilegedContracts } from "@space/privileged";
 /** Declare on every action that may call a BYOK endpoint. */
 export const byokPrivileged = [privilegedContracts.resolveHost];
 
+
 /** resolveFn for callByokChat, backed by ctx.executePrivileged. */
 export function byokResolveFn(
   ctx: Ctx,

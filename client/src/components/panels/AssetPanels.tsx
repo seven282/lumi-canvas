@@ -4,7 +4,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { frameMembers, groupShownByFrame, isFavorite, tagsOf } from "../../lib/node-utils";
 import { CARD_COLORS } from "../../lib/tokens";
 import { COLOR_MARKS } from "../../lib/batch-edit";
-import { assetUsageCounts, similarNodes, smartGroupsOf, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
+import { assetUsageCounts, similarNodes, smartGroupsOf, sameNodeContent, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
 import { assetListMarkdown, collectionCounts, collectionOf } from "../../lib/collections";
 import { exportStamp, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasEdge, type CanvasNode, type Kind } from "../../lib/types";
@@ -65,44 +65,37 @@ export function AssetList(props: {
   const [cleanupFilter, setCleanupFilter] = useState<CleanupSuggestion | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(null);
   const [sortMode, setSortMode] = useState<AssetSortMode>("default");
+  // #392: geometry-only changes (drag frames) reuse the
+  // previous node array for derivations — content identity
+  // (id/title/kind/color/data ref/image) is what they read.
+  const stableRef = useRef<CanvasNode[]>(props.nodes);
+  const stableNodes = useMemo(() => {
+    if (!sameNodeContent(stableRef.current, props.nodes))
+      stableRef.current = props.nodes;
+    return stableRef.current;
+  }, [props.nodes]);
   // Fix 284: O(N) derivations memoised on nodes + filter inputs.
-  const usageCounts = useMemo(() => assetUsageCounts(props.nodes, props.edges), [props.nodes, props.edges]);
+  const usageCounts = useMemo(() => assetUsageCounts(stableNodes, props.edges), [stableNodes, props.edges]);
   // Big boards: render in slices so opening the list stays instant.
   const [visibleLimit, setVisibleLimit] = useState(150);
-  const order: Kind[] = [
-    "frame",
-    "ui",
-    "text",
-    "shape",
-    "subject",
-    "character",
-    "audio",
-    "lottie",
-    "ipadapter",
-    "instantid",
-    "shot",
-    "prompt",
-    "image",
-    "comment",
-    "note",
-  ];
-  const allTags = useMemo(() => [...new Set(props.nodes.flatMap((n) => tagsOf(n)))].sort((a, b) => a.localeCompare(b, "zh-CN")), [props.nodes]);
-  const favCount = useMemo(() => props.nodes.filter((n) => isFavorite(n)).length, [props.nodes]);
+  const order: Kind[] = ["frame", "ui", "text", "shape", "subject", "character", "audio", "lottie", "ipadapter", "instantid", "shot", "prompt", "image", "comment", "note"];
+  const allTags = useMemo(() => [...new Set(stableNodes.flatMap((n) => tagsOf(n)))].sort((a, b) => a.localeCompare(b, "zh-CN")), [stableNodes]);
+  const favCount = useMemo(() => stableNodes.filter((n) => isFavorite(n)).length, [stableNodes]);
   // Derived tags (not saved on cards): filter chips + search merge.
-  const smartTags = useMemo(() => smartTagCounts(props.nodes, allTags), [props.nodes, allTags]);
+  const smartTags = useMemo(() => smartTagCounts(stableNodes, allTags), [stableNodes, allTags]);
   const similarFor = props.nodes.find((n) => n.id === similarForId) ?? null;
-  const similar = useMemo(() => (similarFor ? similarNodes(similarFor, props.nodes) : []), [similarFor, props.nodes]);
-  const kindsPresent = useMemo(() => new Set(props.nodes.map((n) => n.kind)), [props.nodes]);
-  const colorsPresent = useMemo(() => new Set(props.nodes.map((n) => n.color)), [props.nodes]);
-  const collections = useMemo(() => collectionCounts(props.nodes), [props.nodes]);
-  const tagEntries = useMemo(() => tagCloud(props.nodes, (n) => tagsOf(n as CanvasNode)), [props.nodes]);
-  const cleanup = useMemo(() => cleanupSuggestions(props.nodes, props.edges, (n) => tagsOf(n as CanvasNode)), [props.nodes, props.edges]);
-  const albums = useMemo(() => (albumView ? smartAlbums(props.nodes, Date.now()) : []), [albumView, props.nodes]);
-  const nodeById = useMemo(() => new Map(props.nodes.map((n) => [n.id, n])), [props.nodes]);
+  const similar = useMemo(() => (similarFor ? similarNodes(similarFor, stableNodes) : []), [similarFor, stableNodes]);
+  const kindsPresent = useMemo(() => new Set(stableNodes.map((n) => n.kind)), [stableNodes]);
+  const colorsPresent = useMemo(() => new Set(stableNodes.map((n) => n.color)), [stableNodes]);
+  const collections = useMemo(() => collectionCounts(stableNodes), [stableNodes]);
+  const tagEntries = useMemo(() => tagCloud(stableNodes, (n) => tagsOf(n as CanvasNode)), [stableNodes]);
+  const cleanup = useMemo(() => cleanupSuggestions(stableNodes, props.edges, (n) => tagsOf(n as CanvasNode)), [stableNodes, props.edges]);
+  const albums = useMemo(() => (albumView ? smartAlbums(stableNodes, Date.now()) : []), [albumView, stableNodes]);
+  const nodeById = useMemo(() => new Map(stableNodes.map((n) => [n.id, n])), [stableNodes]);
   const assetSearchIndex = useMemo(
     () =>
       buildSearchIndex(
-        props.nodes.map((n) => ({
+        stableNodes.map((n) => ({
           id: n.id,
           title: n.title || "",
           tags: [...tagsOf(n), ...smartTagsOf(n)].join(" "),
@@ -112,7 +105,7 @@ export function AssetList(props: {
           fieldValues: Object.entries(n.data).filter(([k]) => k !== "uiDesign" && k !== "layers").map(([, v]) => v),
         })),
       ),
-    [props.nodes],
+    [stableNodes],
   );
   const matchedIds = useMemo(() => query.trim() ? new Set(searchIndexQuery(assetSearchIndex, query, props.nodes.length).map((hit) => hit.id)) : null, [assetSearchIndex, query, props.nodes.length]);
   const filtered = useMemo(() => props.nodes.filter((n) => {

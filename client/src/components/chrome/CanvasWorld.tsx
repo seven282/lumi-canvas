@@ -1,106 +1,17 @@
 import { memo } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
-import { type ExportScope, type ContextMenuState } from "../../lib/app-shared";
-import { clamp } from "../../lib/primitives"; import { hasCardImage, type OverlayLayer, type ShapeStyle } from "../../lib/card-layers";
+import { clamp } from "../../lib/primitives"; import { hasCardImage } from "../../lib/card-layers";
 import { FIELDS } from "../../lib/fields";
 import { isPinned, frameMembers, frameMembersById, slotFilledCount, sortedShots } from "../../lib/node-utils";
-import { type TextStyle } from "../../lib/text-style";
 import { CANVAS_Z } from "../../lib/tokens";
-import { type LockedGuide } from "../../lib/canvas-groups";
-import { type CanvasEdge, type CanvasNode, type SnapGuides, type Viewport } from "../../lib/types";
+import { type CanvasNode } from "../../lib/types";
 import { NodeCard } from "../canvas/NodeCard";
 import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
-import { type UseMutationResult } from "@tanstack/react-query";
+import type { CanvasWorldProps } from "./canvas-world-props";
 import { Trash2 } from "lucide-react";
-import { useMemo, type RefObject, type PointerEvent, type Dispatch, type SetStateAction } from "react";
+import { useMemo } from "react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
-export interface CanvasWorldProps {
-  activeBoardId: number | null;
-  activeLayerId: string | null;
-  canvasSize: { w: number; h: number; };
-  commitTextEdit: (node: CanvasNode, raw: string) => void;
-  connectFromId: number | null;
-  connectPreview: { d: string; x2: number; y2: number; } | null;
-  copyNodePack: (node: CanvasNode) => Promise<void>;
-  deleteEdge: UseMutationResult<{ ok: true; }, Error, number, unknown>;
-  deleteNode: UseMutationResult<{ ok: true; }, Error, number, unknown>;
-  deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
-  draggingId: number | null;
-  duplicateNode: UseMutationResult<{ node: CanvasNode; }, Error, number, unknown>;
-  edgeInsertId: number | null;
-  edgeLabelDraft: string;
-  edgePath: (edge: CanvasEdge) => { d: string; midX: number; midY: number; x2: number; y2: number; dir: number; } | null;
-  editingTextId: number | null;
-  exportCanvasPng: (scope?: ExportScope | undefined) => Promise<void>;
-  exportLottieCard: (node: CanvasNode, format?: "json" | "html") => Promise<void>;
-  exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
-  exportWorkflow: (scope?: ExportScope | undefined) => Promise<void>;
-  exportZip: (scope?: ExportScope | undefined, opts?: { directDownload?: boolean | undefined; } | undefined) => Promise<boolean>;
-  flushInspector: () => Promise<boolean>;
-  freshEdgeId: number | null;
-  freshNodeId: number | null;
-  generatingId: number | null;
-  groupScopeOf: (frame: CanvasNode) => ExportScope;
-  handToolRef: RefObject<boolean>;
-  highlightId: number | null;
-  lockedGuides: LockedGuide[];
-  insertOnEdge: (edge: CanvasEdge, kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie") => Promise<void>;
-  layoutAnimating: boolean;
-  marquee: { x1: number; y1: number; x2: number; y2: number; } | null;
-  moveLayer: (node: CanvasNode, mode: "top" | "up" | "down" | "bottom") => void;
-  nodeById: Map<number, CanvasNode>;
-  nodes: CanvasNode[];
-  onNodePointerDown: (e: PointerEvent<HTMLDivElement>, node: CanvasNode) => void;
-  onResizePointerDown: (e: PointerEvent<HTMLDivElement>, node: CanvasNode) => void;
-  onResizeBy: (node: CanvasNode, dw: number, dh: number) => void;
-  openImageEditor: (id: number, tab?: "text" | "crop" | "upscale" | "annotate") => void;
-  openPanel: { kind: "generate" | "inspector"; nodeId: number; } | null;
-  openPngExport: (id: number, mode?: "transparent" | "original") => void;
-  patchOverlayLayer: (node: CanvasNode, layerId: string, patch: Partial<OverlayLayer>) => void;
-  pickAudioFor: (nodeId: number | null) => void;
-  pickImageFor: (nodeId: number | null) => void;
-  pickLottieFor: (nodeId: number | null) => void;
-  readOnly: boolean;
-  removeNodeImage: UseMutationResult<{ ok: true; }, Error, number, unknown>;
-  saveNodeTemplate: (node: CanvasNode) => Promise<void>;
-  screenToWorld: (clientX: number, clientY: number) => { x: number; y: number; sx: number; sy: number; };
-  selectCardLayer: (node: CanvasNode, layerId: string, openPanel: boolean) => void;
-  selectedEdge: CanvasEdge | null;
-  selectedEdgeGeom: { d: string; midX: number; midY: number; x2: number; y2: number; dir: number; } | null;
-  selectedEdgeId: number | null;
-  selectedId: number | null;
-  selectedIds: number[];
-  setAngleNodeId: Dispatch<SetStateAction<number | null>>;
-  setRefineNodeId: Dispatch<SetStateAction<number | null>>;
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
-  setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
-  setEdgeInsertId: Dispatch<SetStateAction<number | null>>;
-  setEdgeLabelDraft: Dispatch<SetStateAction<string>>;
-  setEditingTextId: Dispatch<SetStateAction<number | null>>;
-  setInspectorFocus: Dispatch<SetStateAction<{ nodeId: number; section: "frames" | "anim"; nonce: number; } | null>>;
-  setOpenPanel: Dispatch<SetStateAction<{ kind: "generate" | "inspector"; nodeId: number; } | null>>;
-  setPreviewId: Dispatch<SetStateAction<number | null>>;
-  setPrototypeStartId: Dispatch<SetStateAction<number | null>>;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setSelectedId: (id: number | null) => void;
-  setSelectedIdState: Dispatch<SetStateAction<number | null>>;
-  setUiEditorId: Dispatch<SetStateAction<number | null>>;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
-  snapGuides: SnapGuides;
-  spaceDownRef: RefObject<boolean>;
-  staggerBoardId: number | null;
-  toggleFavorite: (targets: CanvasNode[]) => void;
-  toggleLayerLock: (node: CanvasNode) => void;
-  toggleLock: (node: CanvasNode) => void;
-  togglePin: (targets: CanvasNode[]) => void;
-  updateEdgeLabel: UseMutationResult<{ ok: true; }, Error, { id: number; label: string; }, unknown>;
-  updateShapeStyle: (node: CanvasNode, patch: Partial<ShapeStyle>) => void;
-  updateTextStyle: (node: CanvasNode, patch: Partial<TextStyle>) => void;
-  viewport: Viewport;
-  visibleEdges: CanvasEdge[];
-  visibleNodes: CanvasNode[];
-}
 const EMPTY_REFS: string[] = [];
 export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
   const {
@@ -155,8 +66,8 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute"
                 style={guide.axis === "x"
-                  ? { zIndex: CANVAS_Z.guide, left: guide.pos, top: -100000, width: 0, height: 200000, borderLeft: `${1.2 / viewport.k}px dashed rgba(13,148,136,0.75)` }
-                  : { zIndex: CANVAS_Z.guide, top: guide.pos, left: -100000, height: 0, width: 200000, borderTop: `${1.2 / viewport.k}px dashed rgba(13,148,136,0.75)` }}
+                  ? { zIndex: CANVAS_Z.guide, left: guide.pos, top: -100000, width: 0, height: 200000, borderLeft: `${1.2 / viewport.k}px dashed var(--success)` }
+                  : { zIndex: CANVAS_Z.guide, top: guide.pos, left: -100000, height: 0, width: 200000, borderTop: `${1.2 / viewport.k}px dashed var(--success)` }}
               />
             ))}
             {/* Alignment snap guides (Figma pink) + spacing labels */}
@@ -171,7 +82,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   width: 1.5 / viewport.k,
                   height: 200000,
                   background: "var(--snap-guide)",
-                  boxShadow: `0 0 ${6 / viewport.k}px rgba(255,46,126,0.55)`,
+                  boxShadow: `0 0 ${6 / viewport.k}px var(--snap-guide)`,
                 }}
               />
             )}
@@ -186,7 +97,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   height: 1.5 / viewport.k,
                   width: 200000,
                   background: "var(--snap-guide)",
-                  boxShadow: `0 0 ${6 / viewport.k}px rgba(255,46,126,0.55)`,
+                  boxShadow: `0 0 ${6 / viewport.k}px var(--snap-guide)`,
                 }}
               />
             )}

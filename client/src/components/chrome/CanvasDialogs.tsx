@@ -175,7 +175,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
               setSelectedId(null);
               setSelectedEdgeId(null);
               showNotice(
-                `AI 已建好「${name}」：人物与分镜卡排好了（${nodeCount} 张），逐张检查改好再生成`,
+                `AI 已建好「${name}」（${nodeCount} 张）`,
               );
             }}
           />

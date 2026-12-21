@@ -63,7 +63,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
     if (!results) return;
     logClient("逐镜生成", `${plan.jobs.length} 镜单独生成，成功 ${results.size}，跳过已通过 ${plan.skippedPassed}`);
     showNotice(
-      `逐镜生成完成 ${results.size}/${plan.jobs.length} 镜${plan.skippedPassed ? `，已通过的 ${plan.skippedPassed} 镜跳过` : ""}；逐镜验收后标质检结论，需修复的只重出该镜`,
+      `逐镜生成完成 ${results.size}/${plan.jobs.length} 镜`,
     );
   };
   // Pipeline: merged export with transitions/subtitles/audio mix.
@@ -140,7 +140,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
               batchUpdateNodes.mutate({
                 updates: targets.map((s) => ({ id: s.id, data: { ...s.data, sound: soundLine } })),
               });
-              showNotice(`配乐建议已写入 ${targets.length} 个镜头的音效/配乐，分镜导出会带上`);
+              showNotice(`配乐已写入 ${targets.length} 镜`);
             }}
             onGenerateShots={() => void generateShots()}
             onVideoGenShots={() => setShowVideoGen(true)}
@@ -183,7 +183,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
                 );
               });
               showNotice(
-                `图文成片：已生成 ${segments.length} 个镜头接在时间线末尾，补画面和主体就能生成`,
+                `图文成片：已生成 ${segments.length} 个镜头`,
               );
             }}
             onClose={() => setShowTimeline(false)}

@@ -6,11 +6,8 @@
 // blur / scroll-fade masks must yield on coarse pointers and in
 // smooth mode (chrome.css), where they cost a re-blur per frame.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { read } from "./source-read";
 
-const root = new URL("..", import.meta.url).pathname;
-const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 describe("translate/rotate 独立属性兼容覆盖", () => {
   const base = read("client/src/styles/base.css");

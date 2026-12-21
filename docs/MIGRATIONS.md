@@ -137,3 +137,6 @@ UNION ALL SELECT 'view_bookmarks', COUNT(*) FROM view_bookmarks v
 -- DELETE FROM nodes WHERE NOT EXISTS
 --   (SELECT 1 FROM boards b WHERE b.id = nodes.board_id);
 ```
+
+- 0016（ai_models 名称唯一）：重名模型静默改名去重，无备份表、不可逆；改名后可在模型设置里改回（审查 #389 记录）。
+- 0017（search_text 触发器）：新增列+触发器维护搜索投影，删触发器/列即回滚。

@@ -246,7 +246,7 @@ export function HistoryPanel(props: {
                 onClick={() => setCompareIds((prev) =>
                   prev.includes(snap.id) ? prev.filter((x) => x !== snap.id) : [...prev.slice(-1), snap.id],
                 )}
-                active={compareIds.includes(snap.id)} tone="selection" inactive="surface" size="xs" className="py-1.5 text-xs text-dim"
+                active={compareIds.includes(snap.id)} tone="selection" inactive="surface" size="xs" className="py-1.5 text-xs"
               >
                 {compareIds.includes(snap.id) ? "已选入对比" : "选入对比"}
               </ToggleChip>
@@ -343,7 +343,7 @@ export function ImagePreview(props: {
       role="dialog"
       aria-modal="true"
       aria-label={`图片预览：${node.title || "未命名"}`}
-      className="backdrop-in absolute inset-0 z-dialog flex flex-col bg-stage-overlay backdrop-blur-sm"
+      className="backdrop-in absolute inset-0 z-dialog flex flex-col bg-stage-overlay dialog-backdrop backdrop-blur-sm"
       onClick={props.onClose}
     >
       <div

@@ -11,7 +11,7 @@ import { CANVAS_Z } from "../../lib/tokens";
 import { MenuItem } from "../ui/Menu";
 import { IconButton, ToggleChip } from "../ui/Button";
 import { Plus } from "lucide-react";
-import type { CanvasWorldProps } from "./CanvasWorld";
+import type { CanvasWorldProps } from "./canvas-world-props";
 
 export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldProps) {
   const {

@@ -19,14 +19,9 @@ const root = new URL("..", import.meta.url).pathname;
 const tscBin = join(root, "node_modules/typescript/bin/tsc");
 
 if (!existsSync(tscBin)) {
-  if (process.env.CI) {
-    console.error(
-      "typecheck 未通过：CI 环境未安装 typescript（ci.yml/release.yml 应显式安装 typescript + @types/bun），不静默跳过",
-    );
-    process.exit(1);
-  }
-  console.log("typecheck 跳过：未安装 typescript（CI 会显式安装，本地装依赖后跑全量）");
-  process.exit(0);
+  // #408: never fake-green — missing typescript fails everywhere.
+  console.error("typecheck 未通过：未安装 typescript（本地装依赖 / CI 显式安装），不静默跳过");
+  process.exit(1);
 }
 
 /** @param {string[]} args @param {string} label */ function runTsc(args, label) {

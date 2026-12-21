@@ -62,13 +62,14 @@ export async function renderCanvasPng(
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, worldW, worldH);
   ctx.fillStyle = dot;
-  for (let gx = pad % 26; gx < worldW; gx += 26) {
-    for (let gy = (pad + titleH) % 26; gy < worldH; gy += 26) {
+  // Dot step follows export scale (#378): points ∝ output px.
+  const dotStep = Math.max(26, 26 / Math.max(scale, 0.01));
+  if (scale >= 0.05) for (let gx = pad % dotStep; gx < worldW; gx += dotStep)
+    for (let gy = (pad + titleH) % dotStep; gy < worldH; gy += dotStep) {
       ctx.beginPath();
-      ctx.arc(gx, gy, 1, 0, Math.PI * 2);
+      ctx.arc(gx, gy, Math.max(1, 1 / Math.max(scale, 0.2)), 0, Math.PI * 2);
       ctx.fill();
     }
-  }
 
   // Title strip, like a shared board snapshot.
   ctx.fillStyle = text;

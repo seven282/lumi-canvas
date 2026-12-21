@@ -376,3 +376,28 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
   return { level: score >= 3 ? "high" : score >= 1 ? "warn" : "ok", reasons, suggestions };
 }
 
+
+/** Inspector draft restore guard (review #397): localStorage
+ *  is untrusted — keep only string values, bounded keys/lengths. */
+export function sanitizeDraft(raw: unknown): {
+  title?: string; data?: Record<string, string>; color?: string;
+  savedAt?: number; baseline?: string;
+} {
+  if (!raw || typeof raw !== "object") return {};
+  const d = raw as Record<string, unknown>;
+  const out: ReturnType<typeof sanitizeDraft> = {};
+  if (typeof d.title === "string") out.title = d.title.slice(0, 80);
+  if (typeof d.color === "string") out.color = d.color.slice(0, 20);
+  if (typeof d.savedAt === "number" && Number.isFinite(d.savedAt))
+    out.savedAt = d.savedAt;
+  if (typeof d.baseline === "string") out.baseline = d.baseline.slice(0, 200);
+  if (d.data && typeof d.data === "object" && !Array.isArray(d.data)) {
+    const data: Record<string, string> = {};
+    for (const [k, v] of Object.entries(d.data as Record<string, unknown>)) {
+      if (Object.keys(data).length >= 128) break;
+      if (typeof v === "string") data[k.slice(0, 64)] = v.slice(0, 120000);
+    }
+    out.data = data;
+  }
+  return out;
+}

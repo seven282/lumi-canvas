@@ -81,7 +81,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
             setShowTimeline(false);
             setShowAssets((v) => !v);
           }}
-          className={showAssets ? "bg-surface-2 text-accent" : ""}
+          active={showAssets}
         >
           <LayoutGrid size={17} />
         </IconButton>
@@ -98,7 +98,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
             closeMenus();
             onOpenHistory();
           }}
-          className={`hidden sm:flex ${showHistory ? "bg-surface-2 text-accent" : ""}`}
+          active={showHistory} className="hidden sm:flex"
         >
           <History size={17} />
         </IconButton>

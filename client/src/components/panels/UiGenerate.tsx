@@ -197,9 +197,9 @@ export function PrototypePreview(props: {
                 className="absolute"
                 style={{
                   left: el.x, top: el.y, width: el.w, height: el.h,
-                  border: `${Math.max(1.5, 2 / scale)}px solid rgba(13,153,255,0.85)`,
+                  border: `${Math.max(1.5, 2 / scale)}px solid var(--selection)`,
                   borderRadius: el.radius >= 0 ? el.radius : design.theme.radius,
-                  background: "rgba(13,153,255,0.08)",
+                  background: "var(--selection-soft)",
                   minHeight: 0,
                 }}
                 onClick={() => go(el.linkNodeId)} />

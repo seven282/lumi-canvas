@@ -73,7 +73,7 @@ export function GenerationHistory(props: {
                   onClick={() => props.onToggleCompare((prev) =>
                     prev.includes(g.id) ? prev.filter((x) => x !== g.id) : [...prev.slice(-1), g.id],
                   )}
-                  active={props.compareGenIds.includes(g.id)} tone="selection" size="xs" className="px-2 py-0.5 font-semibold text-xs text-dim"
+                  active={props.compareGenIds.includes(g.id)} tone="selection" size="xs" className="px-2 py-0.5 font-semibold text-xs"
                 >
                   对比
                 </ToggleChip>

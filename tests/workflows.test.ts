@@ -5,15 +5,12 @@
 // so these tests keep the local source of truth correct.
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { read, root } from "./source-read";
 import {
   isLegacyWorkflow,
   LEGACY_PACKS,
 } from "../scripts/workflow-shape.mjs";
 
-const root = join(import.meta.dir, "..");
-const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 const ci = read(".github/workflows/ci.yml");
 const release = read(".github/workflows/release.yml");
 const dependabot = read(".github/dependabot.yml");

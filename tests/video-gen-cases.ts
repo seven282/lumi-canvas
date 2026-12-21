@@ -150,5 +150,64 @@ export function registerVideoGenCases({ call, makeCtx, PNG_1PX }: Deps) {
         }),
       ).rejects.toThrow("video:no-key");
     });
+
+    test("attachFinalFilm backfills playable final card + marks shots (v1.6.59)", async () => {
+      const ctx = makeCtx();
+      const { id: boardId } = await call(Actions.createBoard, ctx, {
+        name: "小鹿lumi",
+      });
+      for (const title of ["周末短片 01 · 打招呼（图生视频）", "周末短片 02 · 软乎乎拥抱（图生视频）"]) {
+        await call(Actions.createNode, ctx, {
+          boardId, kind: "shot", title, x: 0, y: 0,
+          w: 320, h: 420, color: "pink",
+          data: { duration: "3", action: "挥爪" },
+        });
+      }
+      const bytes = new Uint8Array(64);
+      bytes.set([0, 0, 0, 24], 0);
+      bytes.set([..."ftypisom"].map((c) => c.charCodeAt(0)), 4);
+      const videoBase64 = Buffer.from(bytes).toString("base64");
+      const args = {
+        boardId, importKey: "lumi-weekend-final",
+        title: "周末短片 · 成片（已生成验收）", durationSec: 12,
+        note: "720x1280 12秒含音乐音效字幕",
+        shotTitles: ["周末短片 01 · 打招呼（图生视频）", "周末短片 02 · 软乎乎拥抱（图生视频）"],
+        shotClips: [
+          { title: "周末短片 01 · 打招呼（图生视频）", videoBase64 },
+          { title: "周末短片 02 · 软乎乎拥抱（图生视频）", videoBase64 },
+        ],
+        videoBase64,
+      };
+      const done = await call(Actions.attachFinalFilm, ctx, args);
+      expect(done.created).toBe(true);
+      expect(done.markedShots).toBe(2);
+      expect(done.videoUrl).toBeTruthy();
+      // Idempotent re-run: same card, no duplicate.
+      const again = await call(Actions.attachFinalFilm, ctx, args);
+      expect(again.created).toBe(false);
+      expect(again.finalNodeId).toBe(done.finalNodeId);
+      const board = await call(Actions.getBoard, ctx, { boardId });
+      const finals = board.nodes.filter(
+        (n: { data: Record<string, string> }) => n.data.finalFilm === "1",
+      );
+      expect(finals).toHaveLength(1);
+      expect(finals[0].genVideoUrl).toBe(again.videoUrl); // #374 re-run swaps in a fresh key
+      expect(finals[0].data.genStatus).toBe("已生成验收");
+      const shots = board.nodes.filter(
+        (n: { data: Record<string, string> }) => n.data.finalFilm !== "1",
+      );
+      expect(shots.map((s: { data: Record<string, string> }) => s.data.seq)).toEqual(["1", "2"]);
+      expect(shots.every((s: { data: Record<string, string> }) =>
+        s.data.genStatus === "已生成验收" && s.data.action === "挥爪")).toBe(true);
+      // Per-shot clips land on the shot cards (playable on face).
+      expect(shots.every((s: { genVideoUrl: string | null }) =>
+        Boolean(s.genVideoUrl))).toBe(true);
+      expect(shots[0].data.trans).toBe("叠化");
+      expect(shots[0].data.visualAnchor).toBeTruthy();
+      expect(shots[0].data.cutPoint).toBeTruthy();
+      await expect(call(Actions.attachFinalFilm, ctx, {
+        ...args, importKey: "bad", videoBase64: PNG_1PX,
+      })).rejects.toThrow("video:bad-mp4");
+    });
   });
 }

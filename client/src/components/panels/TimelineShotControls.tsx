@@ -33,16 +33,21 @@ export function TimelineShotControls(props: {
   onApplySubtitleSize: (sizeKey: string) => void;
   onBatchShotData: (updates: { shot: CanvasNode; patch: Record<string, string> }[]) => void;
   showNotice: (t: string) => void;
+  /** Segmented timeline (v1.6.60): generation keyframes +
+   *  join preset in 镜头 tab, subtitle style in 字幕 tab. */
+  section?: "shot" | "subtitle";
 }) {
   const selectedShot = props.shots.find((s) => s.id === props.selectedId) ?? props.shots[0];
   if (!selectedShot) return null;
   const frames = parseKeyframes(selectedShot.data.keyframes);
   const styleKey = subtitleStyleOf(props.shots[0]?.data.subtitleStyle).key;
+  const shotSection = props.section !== "subtitle";
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2.5">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3.5 pb-2 pt-1">
+      {shotSection && (<>
       <div className="wrap-row" role="group" aria-label={`镜头「${selectedShot.title || "未命名镜头"}」关键帧`}>
         <span className="ui-label">
-          关键帧 · {selectedShot.title || "未命名镜头"}{frames.length > 0 ? `（${frames.length} 个）` : ""}
+          生成关键帧 · {selectedShot.title || "未命名镜头"}{frames.length > 0 ? `（${frames.length} 个）` : ""}
         </span>
         {KEYFRAME_STOPS.map((stop) => (
           <Chip
@@ -116,6 +121,8 @@ export function TimelineShotControls(props: {
           />
         ))}
       </div>
+      </>)}
+      {!shotSection && (<>
       <div className="wrap-row" role="group" aria-label="字幕样式">
         <span className="ui-label">字幕样式</span>
         {SUBTITLE_STYLES.map((style) => (
@@ -166,6 +173,7 @@ export function TimelineShotControls(props: {
           </div>
         );
       })()}
+      </>)}
     </div>
   );
 }

@@ -15,10 +15,15 @@ keyframeTimeSec,
 parseKeyframes,
 } from "./timeline-keyframes";
 import { keyframePromptLine, parseKeyframeNotes } from "./video-batch";
+import { smoothSummaryLine } from "./keyframe-motion";
 
 export type CardData = Record<string, string>;
 
 import { dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "./video-audio";
+import { subtitleChecks } from "./subtitle-qc";
+import { continuityChecks } from "./continuity-qc";
+export { continuityChecks } from "./continuity-qc";
+export { planSubtitleFix, spokenLine, subtitleChecks, subtitleLine } from "./subtitle-qc";
 export * from "./video-audio";
 export * from "./video-edl";
 export * from "./video-fcpxml";
@@ -276,6 +281,11 @@ durationSec: number;
 prevDirection?: string;
 prevLighting?: string;
 prevScene?: string;
+/** Continuity context (v1.6.59): previous shot's anchor /
+ *  last frame, and whether a next shot follows this one. */
+prevVisualAnchor?: string;
+prevLastFrameId?: string;
+hasNext?: boolean;
 }
 
 const OPPOSITE: Record<string, string> = {
@@ -353,6 +363,8 @@ label: "负面词",
 status: clean(data.negative)? "ok": "warn",
 hint: clean(data.negative)? "负面词已写": "补负面词：变形的手、多余人物、字幕、水印",
 },
+...subtitleChecks(data, ctx.durationSec),
+...continuityChecks(data, ctx),
 ];
 const dir = clean(data.screenDir);
 if (ctx.prevDirection && dir && OPPOSITE[ctx.prevDirection] === dir) {
@@ -429,7 +441,7 @@ const bits = [
 clean(d.shotSize),
 clean(d.angle),
 clean(d.camera),
-clean(d.transition)? `转场→${clean(d.transition)}`: "转场→硬切",
+clean(d.transition)? `转场→${clean(d.transition)}`: "转场→叠化",
 ].filter(Boolean);
 lines.push(
 `${formatTimecode(r.start)}-${formatTimecode(r.end)} 镜 ${s.seqLabel}「${s.title || "未命名镜头"}」${bits.length? ` · ${bits.join(" · ")}`: ""}`,
@@ -440,6 +452,8 @@ if (s.subjects.length) lines.push(` 出场：${s.subjects.join("、")}`);
 if (s.animation) lines.push(` 图片动画：${s.animation}（与字幕、音频同轨对齐）`);
 const keyframes = parseKeyframes(d.keyframes);
 if (keyframes.length) { const notes = parseKeyframeNotes(d.keyframeNotes); lines.push(` 关键帧（${keyframeEasingLabel(d.keyframeEasing)}）：${keyframes.map((stop) => `${stop}% @${formatTimecode(keyframeTimeSec(r.start, s.durationSec, stop))}${notes[stop]? ` ${notes[stop]}`: ""}`).join(" · ")}`); }
+const smooth = smoothSummaryLine(d);
+if (smooth) lines.push(` 流畅：${smooth}`);
 });
 lines.push("", "");
 let anyCue = false;

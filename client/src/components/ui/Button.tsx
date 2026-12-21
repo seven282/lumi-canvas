@@ -71,6 +71,7 @@ export type IconButtonSize = 16 | 24 | 28 | 32 | 36 | 40 | 44;
 /** Icon-only button, one spec per surface. `size` = desktop
  *  box px (36); under 36 is dense (coarse pointers keep
  *  width, 44px min-height applies). `active` is visual;
+ *  `filled` = solid accent fill (orthogonal to variant);
  *  callers keep aria-pressed/expanded. Always aria-label. */
 export function IconButton({
   variant = "ghost",
@@ -78,6 +79,7 @@ export function IconButton({
   width,
   shape = "round",
   active = false,
+  filled = false,
   className = "",
   type = "button",
   loading = false,
@@ -92,6 +94,7 @@ export function IconButton({
   width?: number;
   shape?: "round" | "square";
   active?: boolean;
+  filled?: boolean;
   loading?: boolean;
 }) {
   const base =
@@ -109,7 +112,7 @@ export function IconButton({
         shape !== "round" ? ` ui-icon-${shape}` : ""
       }${size < 36 || variant === "toolbar" ? " ui-icon-dense" : ""}${
         active ? " ui-icon-active" : ""
-      }${className ? ` ${className}` : ""}`}
+      }${filled ? " ui-icon-filled" : ""}${className ? ` ${className}` : ""}`}
       {...rest}
     >
       {loading ? (

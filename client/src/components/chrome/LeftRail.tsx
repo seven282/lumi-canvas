@@ -58,7 +58,7 @@ export const LeftRail = memo(function LeftRail(props: {
             type="button"
             aria-label="选择工具"
             aria-pressed={!handTool && connectFromId == null && !textToolArmed}
-            className={`${!handTool && connectFromId == null && !textToolArmed ? "bg-accent text-on-accent hover:bg-accent hover:text-on-accent" : ""}`}
+            filled={!handTool && connectFromId == null && !textToolArmed}
             onClick={() => {
               setHandTool(false);
               setConnectFromId(null);
@@ -72,7 +72,7 @@ export const LeftRail = memo(function LeftRail(props: {
             type="button"
             aria-label="抓手工具：按住拖动画布"
             aria-pressed={handTool}
-            className={`${handTool ? "bg-accent text-on-accent hover:bg-accent hover:text-on-accent" : ""}`}
+            filled={handTool}
             onClick={() => {
               const next = !handTool;
               setHandTool(next);
@@ -91,7 +91,7 @@ export const LeftRail = memo(function LeftRail(props: {
             type="button"
             aria-label="文字工具：点画布任意位置输入文字"
             aria-pressed={textToolArmed}
-            className={`${textToolArmed ? "bg-accent text-on-accent hover:bg-accent hover:text-on-accent" : ""}`}
+            filled={textToolArmed}
             onClick={() => {
               setHandTool(false);
               setConnectFromId(null);
@@ -162,7 +162,7 @@ export const LeftRail = memo(function LeftRail(props: {
             type="button"
             aria-label="连线"
             aria-pressed={connectFromId != null}
-            className={`${connectFromId != null ? "bg-accent text-on-accent hover:bg-accent hover:text-on-accent" : ""}`}
+            filled={connectFromId != null}
             onClick={() => {
               if (connectFromId != null) setConnectFromId(null);
               else if (selected) {

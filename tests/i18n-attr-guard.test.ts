@@ -4,12 +4,9 @@
 // around it translates. Also locks the zh observer lifecycle:
 // Chinese mode with nothing translated must not observe/walk.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { read } from "./source-read";
 import { translateAttr } from "../client/src/lib/i18n-dom";
 
-const root = new URL("..", import.meta.url).pathname;
-const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 describe("translateAttr 「」标题保护", () => {
   test("引号内用户标题原文保留，外框翻译", () => {

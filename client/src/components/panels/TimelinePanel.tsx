@@ -1,15 +1,16 @@
 import { animLabel, animSettingsOf } from "../../lib/animation";
 import { clamp, parseDurationSeconds } from "../../lib/primitives";
-import { buildAdjacency, linkedFromAdjacency, shotSeqLabel, waveformPeaks } from "../../lib/node-utils";
+import { buildAdjacency, linkedFromAdjacency, shotSeqLabel } from "../../lib/node-utils";
 import { hasCardImage } from "../../lib/card-layers";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
-import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
+import { formatTimecode, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, IconButton, TileButton } from "../ui/Button";
+import { Button, IconButton, TileButton, ToggleChip } from "../ui/Button";
 import { EmptyState } from "../ui/Feedback";
 import { ScrollRow } from "../ui/ScrollRow";
-import { parseKeyframes, resamplePeaks } from "../../lib/timeline-keyframes";
+import { AdvancedFold } from "../ui/Controls";
+import { parseKeyframes } from "../../lib/timeline-keyframes";
 import { trackWindow } from "../../lib/timeline-window";
 import type { FilmSegment } from "../../lib/video-batch";
 import { TimelineShotControls } from "./TimelineShotControls";
@@ -21,7 +22,10 @@ import { TimelineDialogue } from "./TimelineDialogue";
 import { TimelineDeps } from "./TimelineDeps";
 import { TimelineVoice } from "./TimelineVoice";
 import { TimelineCheck } from "./TimelineCheck";
-import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Film, Play, Plus, X } from "lucide-react";
+import { TimelineSmooth } from "./TimelineSmooth";
+import { TimelineTrackRows } from "./TimelineTrackRows";
+import { parsePropKeyframes } from "../../lib/keyframe-motion";
+import { ChevronLeft, ChevronRight, Clapperboard, Film, Play, Plus, X } from "lucide-react";
 import { memo, useMemo, useState } from "react";
 
 export function ChevronUpIcon() {
@@ -69,6 +73,10 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
   // scroll window (+overscan) renders in all three tracks.
   const [trackWin, setTrackWin] = useState({ left: 0, width: 0 });
   const [showFilm, setShowFilm] = useState(false);
+  // Segmented layout (v1.6.60): one section at a time —
+  // 镜头 / 字幕 / 流畅 / 导出 — tracks pinned below, never
+  // buried under stacked folds (phone screenshot feedback).
+  const [tab, setTab] = useState<"shot" | "subtitle" | "smooth" | "export">("shot");
   const totalSec = props.shots.reduce((sum, s) => sum + parseDurationSeconds(s.data.duration), 0);
   const ranges = shotTimeRanges(props.shots.map((x) => parseDurationSeconds(x.data.duration)));
   const widths = props.shots.map((shot) =>
@@ -104,7 +112,7 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
     <>
     <section
       aria-label="时间线"
-      className="glass-panel banner-in scroll-fade-y absolute inset-x-2 bottom-safe-offset-20 z-rail max-h-[64%] overflow-y-auto r-lg sm:inset-x-4 sm:bottom-16"
+      className="glass-panel banner-in absolute inset-x-2 bottom-safe-offset-20 z-rail flex max-h-[78%] flex-col overflow-hidden r-lg sm:inset-x-4 sm:bottom-16"
     >
       <div className="flex flex-wrap items-center gap-1.5 px-3 sm:gap-2 sm:px-3.5 pt-2.5">
         <Film size={15} className="shrink-0 text-accent" />
@@ -117,76 +125,48 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
           </span>
         </h2>
         {props.shots.length > 0 && (
-          <>
-            <Button variant="ghost" size="sm" className="shrink-0 gap-1"
-              aria-label="导出字幕 SRT"
-              onClick={props.onExportSrt}
-            >
-              字幕 SRT
-            </Button>
-            <Button variant="ghost" size="sm" className="shrink-0 gap-1"
-              aria-label="导出带样式字幕 ASS"
-              onClick={props.onExportAss}
-            >
-              字幕 ASS
-            </Button>
-            <Button variant="ghost" size="sm" className="shrink-0 gap-1"
-              aria-label="导出剪辑清单"
-              onClick={props.onExportEditList}
-            >
-              剪辑清单
-            </Button>
-            <Button variant="ghost" size="sm" className="shrink-0 gap-1"
-              aria-label="分镜批量导出 ZIP：分镜表、提示词包、说明和分镜图打包"
-              onClick={props.onExportStoryboardBatch}
-            >
-              分镜批量导出
-            </Button>
-            {!props.readOnly && (
-              <Button variant="ghost" size="sm" className="shrink-0 gap-1"
-                aria-label="逐镜单独生成：每镜独立排队生成，已通过的跳过，只重出未检和需修复的镜"
-                onClick={props.onGenerateShots}
-              >
-                逐镜生成
-              </Button>
-            )}
-            {!props.readOnly && (
-              <Button variant="ghost" size="sm" className="shrink-0 gap-1"
-                aria-label="图生视频：用自己的视频模型逐镜生成，首帧加主体参考图真通道"
-                onClick={props.onVideoGenShots}
-              >
-                图生视频
-              </Button>
-            )}
-            <Button variant="ghost" size="sm" className="shrink-0 gap-1"
-              aria-label="合并导出成片：转场字幕配乐音效混音导出"
-              disabled={props.filmExporting}
-              onClick={props.onExportFilm}
-            >
-              {props.filmExporting ? "合并导出中…" : "合并导出成片"}
-            </Button>
             <Button variant="primary" size="sm" className="shrink-0 gap-1"
               aria-label="预览播放时间线"
               onClick={props.onPreview}
             >
               <Play size={13} /> 预览
             </Button>
-          </>
-        )}
-        {!props.readOnly && (
-          <Button variant="ghost" size="sm" className="shrink-0 gap-1"  aria-label="图文成片：文案拆成镜头" onClick={() => setShowFilm(true)} >
-            <Clapperboard size={13} /> 图文成片
-          </Button>
-        )}
-        {!props.readOnly && (
-          <Button variant="ghost" size="sm" className="shrink-0 gap-1"  aria-label="在时间线末尾新建镜头" onClick={props.onAddShot} >
-            <Plus size={13} /> 镜头
-          </Button>
         )}
         <IconButton aria-label="关闭时间线" onClick={props.onClose} variant="plain" size={32} className="shrink-0 justify-center">
           <X size={15} />
         </IconButton>
       </div>
+      <div className="flex shrink-0 gap-1 px-3 pb-1.5 sm:px-3.5" role="group" aria-label="时间线页签">
+        {([
+          ["shot", "镜头"], ["subtitle", "字幕"], ["smooth", "流畅"], ["export", "导出"],
+        ] as const).map(([key, label]) => (
+          <ToggleChip key={key} active={tab === key} size="xs"
+            aria-label={`时间线页签：${label}`} aria-pressed={tab === key}
+            className="min-w-0 flex-1 truncate" title={label} onClick={() => setTab(key)}>
+            {label}
+          </ToggleChip>
+        ))}
+      </div>
+      <div className="scroll-fade-y min-h-0 overflow-y-auto">
+      {tab === "shot" && (<>
+      {!props.readOnly && (
+        <div className="flex flex-wrap gap-1.5 px-3.5 pt-1" role="group" aria-label="镜头生成">
+          {props.shots.length > 0 && (<>
+          <Button variant="ghost" size="sm" className="shrink-0"
+            aria-label="逐镜单独生成：每镜独立排队生成，已通过的跳过，只重出未检和需修复的镜"
+            onClick={props.onGenerateShots}>逐镜生成</Button>
+          <Button variant="ghost" size="sm" className="shrink-0"
+            aria-label="图生视频：用自己的视频模型逐镜生成，首帧加主体参考图真通道"
+            onClick={props.onVideoGenShots}>图生视频</Button>
+          </>)}
+          <Button variant="ghost" size="sm" className="shrink-0" aria-label="图文成片：文案拆成镜头" onClick={() => setShowFilm(true)}>
+            <Clapperboard size={13} /> 图文成片
+          </Button>
+          <Button variant="ghost" size="sm" className="shrink-0" aria-label="在时间线末尾新建镜头" onClick={props.onAddShot}>
+            <Plus size={13} /> 镜头
+          </Button>
+        </div>
+      )}
       {props.shots.length >= 2 && (() => {
         const rhythm = analyzeShotRhythm(props.shots.map((s) => parseDurationSeconds(s.data.duration)));
         return (
@@ -215,17 +195,59 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
         );
       })()}
       <EmotionCurve shots={props.shots} selectedId={props.selectedId} onSelect={props.onSelect} />
-      <TimelineDialogue shots={props.shots} nodes={props.nodes} edges={props.edges} boardName={props.boardName} showNotice={props.showNotice} />
       <TimelineDeps shots={props.shots} nodes={props.nodes} edges={props.edges} onSelect={props.onSelect} />
-      <TimelineVoice shots={props.shots} boardName={props.boardName} showNotice={props.showNotice} />
-      <TimelineCheck shots={props.shots} boardName={props.boardName} readOnly={props.readOnly} onSelect={props.onSelect} onUpdateShotData={props.onUpdateShotData} showNotice={props.showNotice} />
-      {props.shots.length > 0 && (
-        <ExportNamingPicker boardName={props.boardName} showNotice={props.showNotice} />
+      <TimelineCheck section="check" shots={props.shots} boardName={props.boardName} readOnly={props.readOnly} onSelect={props.onSelect} onUpdateShotData={props.onUpdateShotData} showNotice={props.showNotice} />
+      {!props.readOnly && props.shots.length > 0 && (
+        <TimelineShotControls section="shot" shots={props.shots} selectedId={props.selectedId}
+          onUpdateShotData={props.onUpdateShotData} onApplySubtitleStyle={props.onApplySubtitleStyle}
+          onApplySubtitleSize={props.onApplySubtitleSize} onBatchShotData={props.onBatchShotData}
+          showNotice={props.showNotice} />
       )}
+      </>)}
+      {tab === "subtitle" && (<>
+        <TimelineDialogue shots={props.shots} nodes={props.nodes} edges={props.edges} boardName={props.boardName} showNotice={props.showNotice} />
+        <TimelineVoice shots={props.shots} boardName={props.boardName} showNotice={props.showNotice} />
+        <TimelineCheck section="subtitle" shots={props.shots} boardName={props.boardName} readOnly={props.readOnly} onSelect={props.onSelect} onUpdateShotData={props.onUpdateShotData} showNotice={props.showNotice} />
+        {!props.readOnly && props.shots.length > 0 && (
+          <TimelineShotControls section="subtitle" shots={props.shots} selectedId={props.selectedId}
+            onUpdateShotData={props.onUpdateShotData} onApplySubtitleStyle={props.onApplySubtitleStyle}
+            onApplySubtitleSize={props.onApplySubtitleSize} onBatchShotData={props.onBatchShotData}
+            showNotice={props.showNotice} />
+        )}
+      </>)}
+      {tab === "smooth" && props.shots.length > 0 && (
+        <TimelineSmooth shots={props.shots} selectedId={props.selectedId} readOnly={props.readOnly}
+          onUpdateShotData={props.onUpdateShotData} onBatchShotData={props.onBatchShotData}
+          showNotice={props.showNotice} />
+      )}
+      {tab === "export" && props.shots.length > 0 && (<>
+        <div className="flex flex-wrap gap-1.5 px-3.5 pt-1" role="group" aria-label="导出">
+          <Button variant="primary" size="sm" className="shrink-0"
+            aria-label="合并导出成片：转场字幕配乐音效混音导出"
+            disabled={props.filmExporting} onClick={props.onExportFilm}>
+            {props.filmExporting ? "合并导出中…" : "合并导出成片"}
+          </Button>
+          <Button variant="ghost" size="sm" className="shrink-0" aria-label="导出字幕 SRT" onClick={props.onExportSrt}>字幕 SRT</Button>
+          <Button variant="ghost" size="sm" className="shrink-0" aria-label="导出带样式字幕 ASS" onClick={props.onExportAss}>字幕 ASS</Button>
+          <Button variant="ghost" size="sm" className="shrink-0" aria-label="导出剪辑清单" onClick={props.onExportEditList}>剪辑清单</Button>
+          <Button variant="ghost" size="sm" className="shrink-0"
+            aria-label="分镜批量导出 ZIP：分镜表、提示词包、说明和分镜图打包"
+            onClick={props.onExportStoryboardBatch}>分镜批量导出</Button>
+        </div>
+        <div className="px-3.5">
+          <AdvancedFold label="导出设置" hint="命名规则，默认一种即可">
+            <ExportNamingPicker boardName={props.boardName} showNotice={props.showNotice} />
+          </AdvancedFold>
+        </div>
+      </>)}
+      </div>
+      {/* Tracks pinned at the panel bottom: always visible,
+          never covered by the tab content above. */}
+      <div className="shrink-0 border-t border-border">
       {props.shots.length === 0 ? (
         <EmptyState compact title="还没有镜头卡" hint="先建一张。" />
       ) : (
-        <ScrollRow label="视频轨" arrows={false} contentClassName="px-3.5 pb-3 pt-2"
+        <ScrollRow label="视频轨" arrows={false} contentClassName="px-3.5 pb-2.5 pt-2"
           onWindow={(left, width) => setTrackWin({ left, width })}>
           <div className="flex gap-2" role="group" aria-label="视频轨">
             {win.leftSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.leftSpacer - 8) }} />}
@@ -295,12 +317,15 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
                       {dur > 0 && (
                         <span className="absolute bottom-1.5 right-1.5 rounded-full bg-overlay px-1.5 py-0.5 text-caption tabular-nums text-on-solid">{shot.data.duration}</span>
                       )}
-                      {parseKeyframes(shot.data.keyframes).map((stop) => (
+                    </span>
+                    <span className="relative block h-3 bg-surface-2" aria-hidden="true">
+                      {[...parseKeyframes(shot.data.keyframes),
+                        ...parsePropKeyframes(shot.data.propKeyframes).map((f) => f.t),
+                      ].map((stop, di) => (
                         <span
-                          key={stop}
-                          aria-hidden="true"
+                          key={`${stop}-${di}`}
                           title={`关键帧 ${stop}%`}
-                          className="absolute bottom-1 h-2 w-2 rotate-45 bg-accent ring-1 ring-on-solid"
+                          className="absolute top-0.5 h-2 w-2 rotate-45 bg-accent"
                           style={{ left: `calc(${stop}% - 4px)` }}
                         />
                       ))}
@@ -315,8 +340,8 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
                       <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 前移`} disabled={i === 0} onClick={() => props.onMove(shot, -1)} size={28} width={32} shape="square" className="justify-center">
                         <ChevronLeft size={15} />
                       </IconButton>
-                      <span aria-hidden="true" className="truncate text-xs text-dim" title={i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}>
-                        {i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}
+                      <span aria-hidden="true" className="truncate text-xs text-dim" title={i < props.shots.length - 1 ? `转场 ${shot.data.transition || "叠化"}` : `${i + 1}/${props.shots.length}`}>
+                        {i < props.shots.length - 1 ? `转场 ${shot.data.transition || "叠化"}` : `${i + 1}/${props.shots.length}`}
                       </span>
                       <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 后移`} disabled={i === props.shots.length - 1} onClick={() => props.onMove(shot, 1)} size={28} width={32} shape="square" className="justify-center">
                         <ChevronRight size={15} />
@@ -328,80 +353,13 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
             })}
             {win.rightSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.rightSpacer - 8) }} />}
           </div>
-          <div className="mt-1.5 flex gap-2" role="group" aria-label="字幕轨">
-            {win.leftSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.leftSpacer - 8) }} />}
-            {shownShots.map(({ shot, i }) => {
-              const fit = dialogueFit(shot.data.dialogue ?? "", parseDurationSeconds(shot.data.duration));
-              return (
-                <div
-                  key={shot.id}
-                  style={{ width: widths[i] }}
-                  className={`flex h-6 shrink-0 items-center overflow-hidden rounded-lg px-2 text-xs leading-tight ${
-                    shot.data.dialogue
-                      ? fit.level === "over"
-                        ? "bg-danger-soft text-danger"
-                        : "bg-surface-2 text-text"
-                      : "bg-surface-2 text-dim opacity-60"
-                  }`}
-                  title={shot.data.dialogue ? `${shot.data.dialogue}（${fit.hint}）` : "无台词"}
-                >
-                  <span className="truncate">{shot.data.dialogue ? `「${shot.data.dialogue}」` : "字幕 · 无台词"}</span>
-                </div>
-              );
-            })}
-            {win.rightSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.rightSpacer - 8) }} />}
-          </div>
-          <div className="mt-1.5 flex gap-2" role="group" aria-label="音频轨">
-            {win.leftSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.leftSpacer - 8) }} />}
-            {shownShots.map(({ shot, i }) => {
-              const audios = shotLinks.get(shot.id)?.audios ?? [];
-              return (
-                <div
-                  key={shot.id}
-                  style={{ width: widths[i] }}
-                  className={`flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-lg px-2 text-xs leading-tight ${
-                    audios.length
-                      ? "bg-success-soft text-text"
-                      : "bg-surface-2 text-dim opacity-60"
-                  }`}
-                  title={audios.length ? audios.map((a) => audioMixHint(a.data)).join("；") : "还没连音频卡"}
-                >
-                  <AudioLines size={11} className="shrink-0" />
-                  {audios[0] && (audios[0].data.waveform ?? "").split(",").filter(Boolean).length >= 8 && (
-                    <span aria-hidden="true" className="flex h-4 shrink-0 items-center gap-px" title={`音频波形：${audios[0].title || "音频"}`}>
-                      {resamplePeaks(waveformPeaks(audios[0]), 18).map((peak, bi) => (
-                        <span key={bi} className="w-0.5 rounded-full bg-accent" style={{ height: `${Math.max(18, peak)}%` }} />
-                      ))}
-                    </span>
-                  )}
-                  <span className="truncate">
-                    {audios.length
-                      ? audios
-                          .map((a) => {
-                            const db = parseVolumeDb(a.data.volume);
-                            return `${a.title || "音频"}${db != null ? ` ${db > 0 ? "+" : ""}${db}dB` : ""}`;
-                          })
-                          .join("、")
-                      : shot.data.sound || "音频 · 未连"}
-                  </span>
-                </div>
-              );
-            })}
-            {win.rightSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.rightSpacer - 8) }} />}
-          </div>
-          {!props.readOnly && (
-            <TimelineShotControls
-              shots={props.shots}
-              selectedId={props.selectedId}
-              onUpdateShotData={props.onUpdateShotData}
-              onApplySubtitleStyle={props.onApplySubtitleStyle}
-              onApplySubtitleSize={props.onApplySubtitleSize}
-              onBatchShotData={props.onBatchShotData}
-              showNotice={props.showNotice}
-            />
-          )}
+          <TimelineTrackRows shownShots={shownShots} widths={widths}
+            leftSpacer={win.leftSpacer} rightSpacer={win.rightSpacer}
+            total={props.shots.length}
+            audiosByShot={new Map(props.shots.map((s) => [s.id, shotLinks.get(s.id)?.audios ?? []]))} />
         </ScrollRow>
       )}
+      </div>
     </section>
     {showFilm && (
       <TextToFilmDialog

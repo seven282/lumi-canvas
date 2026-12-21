@@ -419,7 +419,7 @@ export function VariantPicker(props: {
                       onClick={() => setCompareIds((prev) =>
                         prev.includes(i) ? prev.filter((x) => x !== i) : [...prev.slice(-1), i],
                       )}
-                      active={compareIds.includes(i)} tone="selection" inactive="overlay" size="xs" className={`absolute bottom-1.5 right-1.5 px-2 py-1 font-semibold text-caption bg-overlay ${compareIds.includes(i) ? "" : "bg-overlay"}`}
+                      active={compareIds.includes(i)} tone="selection" inactive="overlay" size="xs" className="absolute bottom-1.5 right-1.5 px-2 py-1 font-semibold text-caption"
                     >
                       对比
                     </ToggleChip>

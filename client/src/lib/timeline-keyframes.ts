@@ -251,15 +251,16 @@ export function subtitleFontSize(
 }
 
 /** Transition presets stored as data.transition text;
- *  "硬切" default. */
-export const TRANSITION_PRESETS = ([["cut", "硬切"], ["fade", "淡入淡出"], ["dissolve", "叠化"], ["push-in", "推镜转场"], ["pull-out", "拉镜转场"], ["flash", "闪白"], ["black", "黑场"], ["match", "匹配剪辑"]] as const).map(([key, label]) => ({ key, label }));
+ *  dissolve is the default join (v1.6.62 去翻页感：叠化/圆形
+ *  扩散优先，线性擦除降为可选，硬切须明选）。 */
+export const TRANSITION_PRESETS = ([["dissolve", "叠化"], ["circle", "圆形扩散"], ["fade", "淡入淡出"], ["match", "匹配剪辑"], ["push-in", "推镜转场"], ["pull-out", "拉镜转场"], ["flash", "闪白"], ["black", "黑场"], ["linear", "线性擦除（可选）"], ["cut", "硬切"]] as const).map(([key, label]) => ({ key, label }));
 
 /** Which preset a stored transition string matches (exact label),
  *  or null for a hand-written transition. */
 export function transitionPresetOf(
   raw: string | undefined,
 ): (typeof TRANSITION_PRESETS)[number] | null {
-  const value = (raw ?? "").trim() || "硬切";
+  const value = (raw ?? "").trim() || "叠化";
   return TRANSITION_PRESETS.find((p) => p.label === value) ?? null;
 }
 

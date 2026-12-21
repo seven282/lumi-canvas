@@ -1,4 +1,4 @@
-// Project templates （项目模板， v1.3.2 split from actions/library):
+// Project templates (v1.3.2 split from actions/library):
 // seed cards + links for createBoardFromTemplate. Pure data so the
 // template catalogue is testable without the action runtime; the
 // client mirrors key/label/description in lib/project-templates.

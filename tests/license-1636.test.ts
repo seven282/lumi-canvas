@@ -3,10 +3,8 @@
 // stops them being deleted or quietly reworded in a later
 // round (same guard style as the version-consistency tests).
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("dual license (AGPL-3.0 + commercial)", () => {
   test("LICENSE is the full AGPL-3.0 text", () => {

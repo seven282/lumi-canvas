@@ -75,7 +75,12 @@ const assetsDir = join(root, "client/dist/assets");
 // 1,510,327 / CSS 101,702 / total 1,612,029, over JS/total
 // with no dead block left to displace. Small step JS
 // 1.49->1.515MB, total 1.59->1.615MB, CSS holds; down only.
-const BUDGET = { js: 1_515_000, css: 101_900, total: 1_615_000 };
+// v1.6.60: keyframe/smooth suite net-adds client code;
+// measured JS 1,547,870 / CSS 101,733 / total 1,649,603.
+// Small step JS 1.515->1.550MB, total 1.615->1.6519MB.
+// v1.6.61 dist: JS 1,549,135 / CSS 101,943 / total 1,651,078
+// — headroom <0.1%, CSS 43B over; held, displace weight (#399).
+const BUDGET = { js: 1_550_000, css: 101_900, total: 1_651_900 };
 // Gzip budgets (review item 18): what the phone actually
 // downloads/parses over the wire. Set from the measured build
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
@@ -102,7 +107,11 @@ const BUDGET = { js: 1_515_000, css: 101_900, total: 1_615_000 };
 // v1.6.58: measured JS gzip 496,118 / CSS 18,923 / total
 // 515,041 with the image-to-video feature; small step js
 // 487->498KB, total 505.5->517KB, CSS holds; down only.
-const GZIP_BUDGET = { js: 498_000, css: 19_000, total: 517_000 };
+// v1.6.60: measured gzip JS 510,650 / total 529,506;
+// small step js 498->512KB, total 517->531KB.
+// Same build gzip (node zlib): JS 517,746 / CSS 18,910 /
+// total 536,656 — JS/total over; held, down only from here.
+const GZIP_BUDGET = { js: 512_000, css: 19_000, total: 531_000 };
 
 /** @param {number} n */ const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
@@ -176,7 +185,8 @@ if (!existsSync(assetsDir)) {
   // v1.6.52: measured 2,746,263B; step to 2,750,000, down only.
   // v1.6.55: measured 2,746,016B after viewport-sync net-add
   // displaced by dedupe; ratchet to 2,748,000.
-  const SOURCE_BUDGET = 2_748_000;
+  // v1.6.60: measured 2,811,535B; step to 2,814,000.
+  const SOURCE_BUDGET = 2_814_000;
   const sourceBytes = dirBytes("client/src");
   if (sourceBytes > SOURCE_BUDGET) {
     console.error(

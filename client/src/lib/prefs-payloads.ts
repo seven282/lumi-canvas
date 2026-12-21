@@ -121,6 +121,7 @@ function parseCachedNode(
     data: stringRecordOf(value.data),
     imageUrl: nullableString(value.imageUrl),
     thumbUrl: nullableString(value.thumbUrl),
+    genVideoUrl: nullableString(value.genVideoUrl),
     imageBlobKey: nullableString(value.imageBlobKey),
     thumbBlobKey: nullableString(value.thumbBlobKey),
     updatedAt: value.updatedAt,

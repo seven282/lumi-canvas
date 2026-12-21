@@ -41,7 +41,7 @@ export async function buildStoryboardBatchZip(args: {
       `- 场景/动作：${[s.data.scene, s.data.action].filter(Boolean).join("；") || "未填"}`,
       `- 台词：${s.data.dialogue || "无"} · 时长：${s.data.duration || "未填"}`,
       `- 音效/配乐：${s.data.sound || music.soundLine}`,
-      `- 转场：${s.data.transition || "硬切"}`, "",
+      `- 转场：${s.data.transition || "叠化"}`, "",
     ]),
   ].join("\n");
   const textByName: Record<string, string> = {

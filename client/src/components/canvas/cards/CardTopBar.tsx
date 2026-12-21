@@ -246,7 +246,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => setShapeMenu((m) => (m === "stroke" ? null : "stroke"))}
                   >
-                    <span aria-hidden="true" className="flex h-4.5 w-4.5 items-center justify-center rounded-full border-2" style={{ borderColor: shapeStyle.stroke || "rgba(255,255,255,0.5)" }} />
+                    <span aria-hidden="true" className="flex h-4.5 w-4.5 items-center justify-center rounded-full border-2" style={{ borderColor: shapeStyle.stroke || "var(--on-solid)" }} />
                   </DarkBarButton>
                   <DarkBarDivider />
                   <DarkBarButton

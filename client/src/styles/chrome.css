@@ -175,7 +175,17 @@
   .ui-icon-btn.ui-icon-dense,
   .ui-swatch:not(.ui-swatch-44) { position: relative; }
   .ui-icon-btn.ui-icon-dense::after,
-  .ui-swatch:not(.ui-swatch-44)::after,
+  .ui-swatch:not(.ui-swatch-44)::after {
+    /* Review #380: width only +8px so adjacent dense buttons'
+       hit areas never overlap and steal each other's taps. */
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(100% + var(--spacing) * 2);
+    height: var(--touch);
+    transform: translate(-50%, -50%);
+  }
   .chrome-zoom button::after {
     content: "";
     position: absolute;

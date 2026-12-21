@@ -190,8 +190,10 @@ describe("ui spacing + contrast", () => {
 
 describe("transitions + waveform", () => {
   test("presets resolve stored labels, hand-written stays null", () => {
-    expect(TRANSITION_PRESETS[0]?.label).toBe("硬切");
-    expect(transitionPresetOf(undefined)?.key).toBe("cut");
+    expect(TRANSITION_PRESETS[0]?.label).toBe("叠化");
+    expect(transitionPresetOf(undefined)?.key).toBe("dissolve");
+    expect(transitionPresetOf("圆形扩散")?.key).toBe("circle");
+    expect(TRANSITION_PRESETS.at(-1)?.label).toBe("硬切");
     expect(transitionPresetOf("叠化")?.key).toBe("dissolve");
     expect(transitionPresetOf("旋转门转场")).toBeNull();
   });

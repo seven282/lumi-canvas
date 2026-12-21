@@ -1,7 +1,7 @@
 import { parseDurationSeconds } from "../../../lib/primitives";
 import { audioDurationOf, sortedShots } from "../../../lib/node-utils";
 import { suggestedShotDuration, voiceAlignment } from "../../../lib/voice-align";
-import { shotQcChecks, qcSummary } from "../../../lib/video";
+import { planSubtitleFix, shotQcChecks, qcSummary } from "../../../lib/video";
 import { planQcAutofill } from "../../../lib/shot-pipeline";
 import { hasCardImage } from "../../../lib/card-layers";
 import { type InspectorProps } from "../Inspector";
@@ -33,6 +33,9 @@ export function ShotQcSection(input: {
             prevDirection: prev?.data.screenDir,
             prevLighting: prev?.data.lighting,
             prevScene: prev?.data.scene,
+            prevVisualAnchor: prev?.data.visualAnchor,
+            prevLastFrameId: prev?.data.lastFrameId,
+            hasNext: idx >= 0 && idx < order.length - 1,
           });
           const sum = qcSummary(checks);
           const verdict = data.qcVerdict || "未检";
@@ -69,6 +72,24 @@ export function ShotQcSection(input: {
                   }}
                 >
                   一键补齐缺项
+                </Button>
+              )}
+              {checks.some((c) => c.key.startsWith("subtitle-") && c.status !== "ok") && (
+                <Button variant="primary" size="sm" className="mb-2 w-full"
+                  aria-label="一键修复字幕：去重只留一层、提前开始或延长台词、字幕与台词对齐"
+                  onClick={() => {
+                    const fix = planSubtitleFix(data, parseDurationSeconds(data.duration));
+                    if (Object.keys(fix.patch).length > 0) {
+                      setData((d) => ({ ...d, ...fix.patch }));
+                    }
+                    props.showNotice(
+                      fix.fixed.length > 0
+                        ? `字幕已修复：${fix.fixed.join("；")}，保存后质检更新`
+                        : "字幕问题需手动处理（画面内置文字请重出该镜）",
+                    );
+                  }}
+                >
+                  一键修复字幕
                 </Button>
               )}
               <ul className="space-y-1.5">

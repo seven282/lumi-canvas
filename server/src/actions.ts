@@ -1,4 +1,4 @@
-// Server actions split by domain under ./actions/ (79 actions;
+// Server actions split by domain under ./actions/ (80 actions;
 // review 163 split out nodes-edges / generation-place /
 // ops-trash). This entry only merges them — docs/COMPONENTS.md.
 import type { ActionsModule } from "@hatch/space-sdk";

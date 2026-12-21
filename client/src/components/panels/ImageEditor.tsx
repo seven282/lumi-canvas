@@ -165,7 +165,7 @@ export function ImageEditor(props: ImageEditorProps) {
                       top: `${crop.y * 100}%`,
                       width: `${crop.w * 100}%`,
                       height: `${crop.h * 100}%`,
-                      boxShadow: "0 0 0 9999px rgba(0,0,0,0.45)",
+                      boxShadow: "0 0 0 9999px var(--overlay)",
                     }}
                   >
                     <span className="absolute -bottom-2 -right-2 h-5 w-5 rounded-full border-2 border-on-solid bg-accent" />

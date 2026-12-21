@@ -3,8 +3,7 @@
 // untouched. Guards the wiring so a future round cannot
 // quietly fork a second language table or drop the switch.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { read } from "./source-read";
 import {
   formatDate,
   formatNumber,
@@ -16,8 +15,6 @@ import {
   translateText,
 } from "../client/src/lib/i18n";
 
-const root = new URL("..", import.meta.url).pathname;
-const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 describe("双语切换 v1.6.26", () => {
   test("语言解析：保存的选择优先，其次系统，兜底中文", () => {

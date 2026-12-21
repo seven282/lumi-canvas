@@ -3,7 +3,7 @@
 import { defineAction, z } from "@hatch/space-sdk";
 import { and, count, desc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import * as schema from "../schema";
-import { clampCardH, clampCardW, clampCoord, clampData, clampDataJson, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
+import { clampCardH, clampCardW, clampCoord, clampData, clampTitle, coordSchema, parseData, stripCardLockJson, stripServerOwnedData } from "../core";
 import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, edgeOut, nodeToOut, touchBoardStatement, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity, batchWithBoardCapacity, batchWithBoardCountCap, batchWithTemplateCap, templateBlobKeys, reclaimBlobs } from "../shared";
 import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, boardNameSchema, optionalBoardNameSchema } from "../validation";
@@ -73,7 +73,7 @@ export const libraryActions = {
           name: (args.name || node.title || "未命名模板").slice(0, 60),
           kind: node.kind, title: clampTitle(node.title),
           w: clampCardW(node.w), h: clampCardH(node.h),
-          color: node.color.slice(0, 20), data: clampDataJson(node.data),
+          color: node.color.slice(0, 20), data: JSON.stringify(stripServerOwnedData(parseData(node.data))),
           imageBlobKey: node.imageBlobKey,
           thumbBlobKey: node.thumbBlobKey,
         }).returning() as BatchItem<"sqlite">,
@@ -117,7 +117,7 @@ export const libraryActions = {
               ? 0
               : siblings.reduce((m, s) => Math.max(m, s.z), 0) + 1,
           color: tpl.color.slice(0, 20),
-          data: clampDataJson(stripCardLockJson(tpl.data)),
+          data: JSON.stringify(stripServerOwnedData(parseData(stripCardLockJson(tpl.data)))),
           imageBlobKey: tpl.imageBlobKey,
           thumbBlobKey: tpl.thumbBlobKey,
         }).returning() as BatchItem<"sqlite">,
@@ -389,7 +389,7 @@ export const libraryActions = {
               ? 0
               : siblings.reduce((m, s2) => Math.max(m, s2.z), 0) + 1,
           color: src.color.slice(0, 20),
-          data: JSON.stringify(clampData(data)),
+          data: JSON.stringify(clampData(stripServerOwnedData(data))),
           imageBlobKey: src.imageBlobKey,
           thumbBlobKey: src.thumbBlobKey,
         }).returning() as BatchItem<"sqlite">,

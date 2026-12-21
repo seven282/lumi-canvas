@@ -3,15 +3,12 @@
 // entry for layers/timeline, rail buttons on the unified
 // IconButton, README badges not stale.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { read } from "./source-read";
 import {
   isInteractiveTarget,
   shouldYieldNativeKey,
 } from "../client/src/lib/keyboard-yield";
 
-const root = join(import.meta.dir, "..");
-const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
 describe("keyboard: native keys belong to the focused control", () => {
   const body = { tagName: "BODY" };

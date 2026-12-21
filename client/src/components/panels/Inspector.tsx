@@ -2,7 +2,7 @@
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { hasCardImage } from "../../lib/card-layers";
-import { isDraftFresh } from "../../lib/reliability";
+import { isDraftFresh, sanitizeDraft } from "../../lib/reliability";
 import { KIND_META } from "../../lib/kind-meta";
 
 import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "../../lib/prefs";
@@ -192,13 +192,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
     try {
       const raw = window.localStorage.getItem(draftKey);
       if (!raw) return;
-      const draft = JSON.parse(raw) as {
-        title?: string;
-        data?: Record<string, string>;
-        color?: string;
-        savedAt?: number;
-        baseline?: string;
-      };
+      const draft = sanitizeDraft(JSON.parse(raw) as unknown);
       if (!isDraftFresh(draft.savedAt ?? 0, Date.now())) {
         window.localStorage.removeItem(draftKey);
         return;

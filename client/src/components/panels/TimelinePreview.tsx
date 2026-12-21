@@ -9,7 +9,7 @@ import { easedProgress, keyframeEasingOf } from "../../lib/timeline-keyframes";
 import { ChevronLeft, ChevronRight, Clapperboard, Pause, Play, X } from "lucide-react";
 import { useDialogKeyboard } from "../ui/Dialog";
 import { Button, IconButton } from "../ui/Button";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 /** Timeline preview: plays shots in order — image, subtitle, linked audio. */
 export function TimelinePreview(props: {
@@ -37,7 +37,14 @@ export function TimelinePreview(props: {
     if (index < props.shots.length - 1) setIndex(index + 1);
     else setPlaying(false);
   }, [elapsed, shotDur, index, props.shots.length]);
-  const linkedAudio = shot ? linkedOfKind(props.nodes, props.edges, shot.id, ["audio"]).find((a) => a.imageUrl) : undefined;
+  // #403: link scans memoised per shot, not per 100ms tick.
+  const linked = useMemo(() => shot ? {
+    audio: linkedOfKind(props.nodes, props.edges, shot.id, ["audio"]).find((a) => a.imageUrl),
+    subjects: linkedOfKind(props.nodes, props.edges, shot.id, ["subject", "character"]),
+    thumb: shotThumbUrl(shot, props.nodes, props.edges),
+    animSrc: shotImageNode(shot, props.nodes, props.edges),
+  } : null, [shot?.id, props.nodes, props.edges]);
+  const linkedAudio = linked?.audio;
   useEffect(() => {
     const el = audioRef.current;
     if (!el) return;
@@ -47,8 +54,8 @@ export function TimelinePreview(props: {
     else el.pause();
   }, [playing, index, linkedAudio?.id, linkedAudio?.data.volume]);
   if (!shot) return null;
-  const thumb = shotThumbUrl(shot, props.nodes, props.edges);
-  const animSrc = shotImageNode(shot, props.nodes, props.edges);
+  const thumb = linked?.thumb ?? null;
+  const animSrc = linked?.animSrc ?? null;
   const animSettings = animSrc ? animSettingsOf(animSrc.data) : null;
   const animTr =
     animSettings && animSettings.preset !== "none"
@@ -59,13 +66,13 @@ export function TimelinePreview(props: {
           animSettings.easing,
         )
       : null;
-  const subjects = linkedOfKind(props.nodes, props.edges, shot.id, ["subject", "character"]);
+  const subjects = linked?.subjects ?? [];
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-dialog flex flex-col bg-stage-overlay backdrop-blur-sm">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-dialog flex flex-col bg-stage-overlay dialog-backdrop backdrop-blur-sm">
       <div className="flex items-center gap-2 px-4 pt-safe-offset-3 text-on-solid">
-        <p className="flex-1 truncate text-sm font-semibold" title={`镜 ${shotSeqLabel(shot, index)} · ${shot.title || "未命名镜头"} ${index + 1}/${props.shots.length}${subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}${index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "硬切"}` : ""}`}>
+        <p className="flex-1 truncate text-sm font-semibold" title={`镜 ${shotSeqLabel(shot, index)} · ${shot.title || "未命名镜头"} ${index + 1}/${props.shots.length}${subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}${index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "叠化"}` : ""}`}>
           镜 {shotSeqLabel(shot, index)} · {shot.title || "未命名镜头"}
-          <span className="ml-2 text-xs font-normal text-on-solid-dim">{index + 1}/{props.shots.length}{subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}{index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "硬切"}` : ""}</span>
+          <span className="ml-2 text-xs font-normal text-on-solid-dim">{index + 1}/{props.shots.length}{subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}{index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "叠化"}` : ""}</span>
         </p>
         <Button aria-label="定位到当前镜头卡" onClick={() => { props.onSelect(shot); props.onClose(); }} variant="overlay" size="sm" className="shrink-0 py-1.5 text-xs bg-solid-fill">定位到卡</Button>
         <IconButton aria-label="关闭时间线预览" onClick={props.onClose} variant="overlayStrong" className="shrink-0 justify-center bg-solid-fill">

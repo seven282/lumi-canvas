@@ -67,7 +67,8 @@ describe("UI 系统补齐 v1.6.30", () => {
       "--z-rail: 30",
       "--z-banner: 35",
       "--z-panel: 40",
-      "--z-menu: 50",
+      "--z-menu: 55", // #404 menu above dialog
+      "--z-dialog-nested: 56",
       "--z-dialog: 50",
       "--z-toast: 60",
       "--z-stage: 70",
@@ -160,7 +161,7 @@ describe("UI 系统补齐 v1.6.30", () => {
     // v1.6.30: 224 -> 182 in components; gate ratchet mirrors this.
     expect(inline).toBeLessThanOrEqual(182);
     expect(read("scripts/check-tokens.mjs")).toContain(
-      "INLINE_STYLE_MAX = 170",
+      "INLINE_STYLE_MAX = 168",
     );
     const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
     for (const spec of [".img-blur-placeholder", ".checkerboard", ".dot-grid-22"])

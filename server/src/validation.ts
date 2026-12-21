@@ -1,4 +1,4 @@
-// Centralised request validation （服务端校验集中， v1.2.9): every
+// Centralised request validation (v1.2.9): every
 // action boundary schema that repeats across domains lives here —
 // ids, names, titles, instructions, card geometry — so a limit
 // changes in one place and the client FIELDS macro reads the same

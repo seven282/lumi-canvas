@@ -477,9 +477,12 @@ export async function sweepOrphanBlobs(
   const now = Date.now();
   const all: { key: string; createdAtMs?: number }[] =
     await ctx.blobs.list().catch(() => []);
+  // Fail-closed (review #384): unknown age is never old age —
+  // a missing timestamp must not delete in-flight uploads.
   const candidates = all
-    .filter((b) => now - (b.createdAtMs || 0) >= minAgeMs)
-    .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+    .filter((b) => Number.isFinite(b.createdAtMs) &&
+      now - (b.createdAtMs as number) >= minAgeMs)
+    .sort((a, b) => (a.createdAtMs as number) - (b.createdAtMs as number));
   let checked = 0;
   let deleted = 0;
   for (const blob of candidates) {

@@ -11,6 +11,12 @@ import {
   type PipelineAudio,
   type PipelineShot,
 } from "./shot-pipeline";
+import {
+  bezierOf, exportFpsOf, frameInterpOn, motionBlurOn,
+  parsePropKeyframes, parseSpeedKeyframes, pipPlanAt,
+  pipTransitionOf, remapSpeedProgress, samplePropKeyframe,
+  TRANSITION_SEC, type PipTransition,
+} from "./keyframe-motion";
 
 export interface FilmExportShot extends PipelineShot {
   imageUrl: string | null;
@@ -22,11 +28,15 @@ export interface FilmExportShot extends PipelineShot {
 const W = 720;
 const H = 1280;
 
+interface LayerTransform {
+  dx?: number; dy?: number; rotate?: number; opacity?: number; mask?: number;
+}
 function drawCover(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement | HTMLVideoElement,
   scale: number,
   dx: number,
+  tr: LayerTransform = {},
 ) {
   const iw = img instanceof HTMLVideoElement ? img.videoWidth : img.naturalWidth;
   const ih = img instanceof HTMLVideoElement ? img.videoHeight : img.naturalHeight;
@@ -34,7 +44,17 @@ function drawCover(
   const s = Math.max(W / iw, H / ih) * scale;
   const dw = iw * s;
   const dh = ih * s;
-  ctx.drawImage(img, (W - dw) / 2 + dx, (H - dh) / 2, dw, dh);
+  ctx.save();
+  if (tr.mask != null && tr.mask < 100) {
+    ctx.beginPath();
+    ctx.rect(0, 0, (W * tr.mask) / 100, H);
+    ctx.clip();
+  }
+  ctx.globalAlpha *= tr.opacity ?? 1;
+  ctx.translate(W / 2 + dx + (tr.dx ?? 0), H / 2 + (tr.dy ?? 0));
+  if (tr.rotate) ctx.rotate((tr.rotate * Math.PI) / 180);
+  ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
 }
 
 function drawSubtitle(ctx: CanvasRenderingContext2D, text: string) {
@@ -112,7 +132,7 @@ export async function exportMergedFilm(
   // start with gain + fades into the recording stream.
   let audioCtx: AudioContext | null = null;
   const tracks: MediaStreamTrack[] = [
-    ...streamFn.call(canvas, 30).getVideoTracks(),
+    ...streamFn.call(canvas, Math.max(...shots.map((x) => exportFpsOf(x.data)), 30)).getVideoTracks(),
   ];
   if (plan.audioClips.length > 0 && typeof AudioContext !== "undefined") {
     audioCtx = new AudioContext();
@@ -164,6 +184,15 @@ export async function exportMergedFilm(
     recorder.onstop = () => resolve();
   });
   const shotById = new Map(shots.map((s) => [s.id, s]));
+  const layer = document.createElement("canvas");
+  layer.width = W;
+  layer.height = H;
+  const layerCtx = layer.getContext("2d");
+  const prevFrame = document.createElement("canvas");
+  prevFrame.width = W;
+  prevFrame.height = H;
+  const prevCtx = prevFrame.getContext("2d");
+  let hasPrev = false;
   const drawAt = (elapsed: number) => {
     const idx = plan.segments.findIndex(
       (s) => elapsed < s.startSec + s.durationSec,
@@ -175,43 +204,129 @@ export async function exportMergedFilm(
       Math.max(0, elapsed - seg.startSec),
     );
     const progress = seg.durationSec > 0 ? local / seg.durationSec : 1;
-    const camera = shotById.get(seg.shotId)?.data.camera ?? "";
-    const scale = /推近|推/.test(camera)
-      ? 1.02 + 0.08 * progress
+    const segData = shotById.get(seg.shotId)?.data ?? {};
+    const bezier = bezierOf(segData);
+    const propFrames = parsePropKeyframes(segData.propKeyframes);
+    // Speed curve remaps source time; property keyframes run
+    // on output time so the authored move keeps its timing.
+    const sourceProgress = remapSpeedProgress(
+      parseSpeedKeyframes(segData.speedKeyframes), progress,
+    );
+    const kf = samplePropKeyframe(propFrames, progress * 100, bezier);
+    const camera = segData.camera ?? "";
+    const scale = (/推近|推/.test(camera)
+      ? 1.02 + 0.08 * sourceProgress
       : /拉远|拉/.test(camera)
-        ? 1.1 - 0.08 * progress
-        : 1.04;
+        ? 1.1 - 0.08 * sourceProgress
+        : 1.04) * kf.scale;
     const dx = /晃|摇/.test(camera)
       ? 7 * Math.sin(elapsed * 2 * Math.PI * 6) * (1 - progress * 0.6)
       : 0;
     ctx.fillStyle = "#fff4e2";
     ctx.fillRect(0, 0, W, H);
     const clip = videos.get(seg.shotId);
+    const img = images.get(seg.shotId);
+    const source = clip ?? img;
+    const drawSource = (tr: LayerTransform, atScale: number) => {
+      if (!source) return;
+      drawCover(ctx, source, clip ? kf.scale : atScale, dx, tr);
+    };
     if (clip) {
-      if (Math.abs(clip.currentTime - local) > 0.35)
-        clip.currentTime = Math.min(local, Math.max(0, clip.duration - 0.05));
+      const clipLocal = sourceProgress * seg.durationSec;
+      if (Math.abs(clip.currentTime - clipLocal) > 0.35)
+        clip.currentTime = Math.min(clipLocal, Math.max(0, clip.duration - 0.05));
       if (clip.paused) void clip.play().catch(() => undefined);
-      drawCover(ctx, clip, 1, 0);
-    } else {
-      const img = images.get(seg.shotId);
-      if (img) drawCover(ctx, img, scale, dx);
     }
-    // Transition into the next segment over the last 0.35s.
+    // Motion blur (180° shutter): ghost copies along the
+    // keyframed path behind the current transform.
+    if (motionBlurOn(segData) && source && propFrames.length > 1) {
+      for (const back of [0.03, 0.015]) {
+        const ghost = samplePropKeyframe(
+          propFrames, Math.max(0, progress - back) * 100, bezier,
+        );
+        drawSource(
+          { dx: ghost.x, dy: ghost.y, rotate: ghost.rotate,
+            opacity: ghost.opacity * 0.16, mask: ghost.mask },
+          scale * (ghost.scale / Math.max(kf.scale, 0.01)),
+        );
+      }
+    }
+    drawSource(
+      { dx: kf.x, dy: kf.y, rotate: kf.rotate, opacity: kf.opacity, mask: kf.mask },
+      scale,
+    );
+    // Transition into the next segment (v1.6.62 去翻页感）:
+    // default dissolve+zoom or circle diffusion over a short
+    // 0.25s with wide feather; directional linear/diagonal
+    // wipes only when explicitly chosen. Hard cut (explicit,
+    // crossfadeSec 0 and no PiP preset) joins with no blend.
     const next = plan.segments[(idx === -1 ? plan.segments.length - 1 : idx) + 1];
     const remain = seg.durationSec - local;
-    if (next && remain < 0.35 && seg.transition) {
-      const t = 1 - remain / 0.35;
+    const chosen = pipTransitionOf(segData);
+    const pip: PipTransition = chosen !== "none" ? chosen
+      : /圆形/.test(seg.transition) ? "mask-circle"
+      : /线性擦除/.test(seg.transition) ? "mask-linear"
+      : "none";
+    const fadeSec = seg.crossfadeSec > 0
+      ? Math.min(seg.crossfadeSec, TRANSITION_SEC)
+      : TRANSITION_SEC;
+    if (next && remain < fadeSec && (seg.crossfadeSec > 0 || pip !== "none")) {
+      const t = 1 - remain / fadeSec;
       const nextImg = images.get(next.shotId);
-      if (/叠化|匹配/.test(seg.transition) && nextImg) {
-        ctx.globalAlpha = t;
-        drawCover(ctx, nextImg, 1.04, 0);
-        ctx.globalAlpha = 1;
+      const nextClip = videos.get(next.shotId);
+      const nextSource = nextClip ?? nextImg;
+      if (!/淡|闪白|甩镜|遮挡/.test(seg.transition) && nextSource) {
+        // Next-shot layer over the current shot: dissolve+zoom
+        // by default, feathered circle/mask when chosen.
+        const plan2 = pipPlanAt(pip, t, bezier);
+        if (plan2.maskKind === "none" || !layerCtx) {
+          drawCover(ctx, nextSource, plan2.scale * (nextClip ? 1 : 1.04), 0,
+            { opacity: plan2.opacity });
+        } else {
+          layerCtx.clearRect(0, 0, W, H);
+          drawCover(layerCtx, nextSource, nextClip ? 1 : 1.04, 0);
+          layerCtx.globalCompositeOperation = "destination-in";
+          const feather = plan2.feather;
+          if (plan2.maskKind === "circle") {
+            const r = plan2.maskPos * Math.hypot(W, H) * 0.8;
+            const grad = layerCtx.createRadialGradient(W / 2, H / 2, Math.max(0, r * (1 - feather * 2)), W / 2, H / 2, Math.max(1, r));
+            grad.addColorStop(0, "#000");
+            grad.addColorStop(1, "transparent");
+            layerCtx.fillStyle = grad;
+          } else {
+            const diag = plan2.maskKind === "diagonal";
+            const edge = plan2.maskPos * (diag ? W + H * 0.4 : W);
+            const grad = diag
+              ? layerCtx.createLinearGradient(edge - W * feather - H * 0.4, 0, edge, H)
+              : layerCtx.createLinearGradient(edge - W * feather, 0, edge, 0);
+            grad.addColorStop(0, "#000");
+            grad.addColorStop(1, "transparent");
+            layerCtx.fillStyle = grad;
+          }
+          layerCtx.fillRect(0, 0, W, H);
+          layerCtx.globalCompositeOperation = "source-over";
+          ctx.drawImage(layer, 0, 0);
+        }
       } else if (/淡|闪白/.test(seg.transition)) {
         ctx.globalAlpha = t;
         ctx.fillStyle = seg.transition.includes("闪白") ? "#ffffff" : "#000000";
         ctx.fillRect(0, 0, W, H);
         ctx.globalAlpha = 1;
       }
+    }
+    // Frame interpolation: blend the previous rendered frame
+    // under the current one (frame-mix) at the export fps, so
+    // fast moves gain in-between steps instead of juddering.
+    if (frameInterpOn(segData) && prevCtx) {
+      if (hasPrev) {
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.drawImage(prevFrame, 0, 0);
+        ctx.restore();
+      }
+      prevCtx.clearRect(0, 0, W, H);
+      prevCtx.drawImage(canvas, 0, 0);
+      hasPrev = true;
     }
     drawSubtitle(ctx, seg.subtitle);
   };

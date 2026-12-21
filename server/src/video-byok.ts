@@ -116,23 +116,36 @@ export async function downloadVideo(
   } catch {
     throw new ByokError("shape", "video:bad-url");
   }
-  if (parsed.protocol !== "https:" || isBlockedHost(parsed.hostname))
-    throw new ByokError("shape", "video:unsafe-url");
-  if (!hasByokFetchOverride())
-    await assertHostResolvesGlobal(parsed.hostname, opts.resolveFn);
   const fetchFn = opts.fetchFn ?? fetch;
-  const response = await fetchFn(videoUrl, {
-    headers: opts.headers ?? {},
-    signal: AbortSignal.timeout(180_000),
-    redirect: "follow",
-  }).catch(() => {
-    throw new ByokError("http", "video:download-failed");
-  });
-  if (!response.ok || !response.body)
-    throw new ByokError("http", `video:download-failed:${response.status}`);
-  // A redirect must not land on the LAN either.
-  if (response.url && isBlockedHost(new URL(response.url).hostname))
-    throw new ByokError("shape", "video:redirect-unsafe");
+  // Manual redirects (review #375): every hop is re-validated
+  // (https + blocked host + DNS) BEFORE the request is sent,
+  // and vendor key headers never cross an origin boundary.
+  let current = parsed;
+  let headers = opts.headers ?? {};
+  let response: Response | null = null;
+  for (let hop = 0; hop <= 3; hop++) {
+    if (current.protocol !== "https:" || isBlockedHost(current.hostname))
+      throw new ByokError("shape", hop ? "video:redirect-unsafe" : "video:unsafe-url");
+    if (!hasByokFetchOverride())
+      await assertHostResolvesGlobal(current.hostname, opts.resolveFn);
+    response = await fetchFn(current.toString(), {
+      headers,
+      signal: AbortSignal.timeout(180_000),
+      redirect: "manual",
+    }).catch(() => {
+      throw new ByokError("http", "video:download-failed");
+    });
+    if (![301, 302, 303, 307, 308].includes(response.status)) break;
+    const location = response.headers.get("location");
+    if (!location || hop === 3)
+      throw new ByokError("shape", "video:redirect-unsafe");
+    const next = new URL(location, current);
+    if (next.origin !== current.origin) headers = {};
+    current = next;
+    response = null;
+  }
+  if (!response?.ok || !response.body)
+    throw new ByokError("http", `video:download-failed:${response?.status ?? 0}`);
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;

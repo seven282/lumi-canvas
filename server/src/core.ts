@@ -233,6 +233,7 @@ export const RATE_LIMITS: Record<
   generate: { perMinute: 60, perHour: 300, label: "图片生成" },
   ai: { perMinute: 60, perHour: 300, label: "AI 助手" },
   upload: { perMinute: 120, perHour: 600, label: "上传" },
+  snapshot: { perMinute: 10, perHour: 120, label: "保存版本" },
 };
 
 export interface RateDecision {
@@ -373,6 +374,30 @@ export function clampData(
     }
     out[key] = value;
   }
+  return out;
+}
+/** Server-owned identity fields (review #387): only server
+ *  actions stamp these; client writes must not forge/copy them. */
+export const SERVER_OWNED_DATA_KEYS = [
+  "genVideoKey", "genVideoTaskId", "genVideoProvider",
+  "genVideoAt", "importKey", "finalFilm",
+] as const;
+export function stripServerOwnedData(
+  data: Record<string, string>,
+): Record<string, string> {
+  const out = { ...data };
+  for (const k of SERVER_OWNED_DATA_KEYS) delete out[k];
+  return out;
+}
+/** Client update: server-owned fields keep the stored value
+ *  whatever the payload claims (whole-record writes included). */
+export function preserveServerOwnedData(
+  existing: Record<string, string>,
+  incoming: Record<string, string>,
+): Record<string, string> {
+  const out = stripServerOwnedData(incoming);
+  for (const k of SERVER_OWNED_DATA_KEYS)
+    if (existing[k]) out[k] = existing[k];
   return out;
 }
 export const clampDataJson = (raw: string): string =>

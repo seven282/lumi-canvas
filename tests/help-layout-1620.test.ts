@@ -4,16 +4,13 @@
 // 24 wall-of-text sections (one paragraph packing many
 // features, duplicates across sections).
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { read } from "./source-read";
 import {
   HELP_GROUPS,
   countHelpItems,
   filterHelpGroups,
 } from "../client/src/lib/help-content";
 
-const root = new URL("..", import.meta.url).pathname;
-const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 describe("使用帮助内容布局", () => {
   test("按功能分组，每条一句话说明，旧的合并长节已拆开", () => {

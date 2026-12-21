@@ -3,6 +3,7 @@
 // how many shots are affected, and which shot to fix first. Nothing
 // is ticked by hand; fixing the shot ticks the item.
 import { dialogueSeconds } from "./dialogue-stats";
+import { subtitleChecks } from "./subtitle-qc";
 
 export interface FinalCheckShot {
   id: number;
@@ -86,6 +87,14 @@ export function finalChecklist(shots: FinalCheckShot[]): FinalChecklist {
       ),
       "台词都在镜头时长内读得完",
       (n) => `${n} 个镜头台词太长，删字或拉长时长`,
+    ),
+    item(
+      "subtitle", "字幕无双重/不截断",
+      shots.filter((s) =>
+        subtitleChecks(s.data, s.durationSec).some((c) => c.status !== "ok"),
+      ),
+      "字幕单层、完整显示、台词读得完、与台词一致",
+      (n) => `${n} 个镜头字幕有问题（双重文字/截断/对不上），镜头质检里一键修复`,
     ),
     item(
       "sound", "声音有交代",

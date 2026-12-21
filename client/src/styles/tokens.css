@@ -75,6 +75,7 @@
   --accent-soft: rgba(249, 99, 2, 0.1);
   /* Selection blue, distinct from the orange brand accent. */
   --selection: #0878c8;
+  --selection-fill: #0878c8; /* white text >=4.5:1 */
   --on-accent: #ffffff;
   --edge: #82828e; /* >=3.2:1 on canvas/surface (review11) */
   --shadow-panel: 0 12px 36px rgba(20, 20, 30, 0.14), 0 2px 8px rgba(20, 20, 30, 0.08);
@@ -139,8 +140,9 @@
   --z-banner-stack: 34;
   --z-banner: 35;
   --z-panel: 40;
-  --z-menu: 50;
   --z-dialog: 50;
+  --z-menu: 55;
+  --z-dialog-nested: 56;
   --z-toast: 60;
   --z-stage: 70;
   --z-tooltip: 200;
@@ -208,6 +210,7 @@
   --border: rgba(255, 255, 255, 0.09);
   --accent: #ff7a1a;
   --selection: #0d99ff;
+  --selection-fill: #0878c8; /* darker fill: white text >=4.5:1 on dark too */
   --accent-soft: rgba(255, 122, 26, 0.15);
   --on-accent: #1d0e00;
   --edge: #767682; /* >=3.1:1 on dark surfaces (review11) */

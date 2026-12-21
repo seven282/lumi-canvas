@@ -1,16 +1,5 @@
-// Design-token coverage gate (v1.2.0; colour/type/radius
-// completed v1.6.29; spacing/layer/motion/inline completed
-// v1.6.30): raw values may only live in styles/tokens.css
-// (CSS tokens) and lib/tokens.ts (JS mirror: card palette,
-// swatch chrome, stored-content defaults, CANVAS_Z, DUR_MS).
-// Components reference var(--…) / token utilities
-// (text-caption, rounded-card, shadow-md, z-panel, trans);
-// stylesheets other than tokens.css reference var(--…) for
-// colour, font-size, border-radius, shadow, z-index and
-// durations. Proportion arbitrary values (max-h-[68%],
-// h-[50vh], aspect-[4/3], em-scaled card text) are layout
-// ratios, not spacing, and stay legal; px arbitrary values
-// do not. No allowlist left.
+// Design-token gate: raw values only in tokens.css / lib/tokens.ts;
+// components + stylesheets reference var(--…) / token utilities.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkSpacingAndContrast } from "./check-tokens-extra.mjs";
@@ -90,9 +79,12 @@ for (const name of readdirSync(stylesDir).filter((f) => f.endsWith(".css"))) {
   [/animationDelay:\s*(?:"\d+(?:\.\d+)?ms"|`[^`]*ms`)/g, "裸 animationDelay ms，改用 staggerDelay(步数) 或 .delay-step-* 类（--delay-stagger 令牌）"],
 ];
 let inlineStyles = 0;
+let componentRgba = 0; // #391 ratchet: image-scrim shadows only
 for (const file of walk("client/src/components").filter((f) => f.endsWith(".tsx"))) {
-  const text = readFileSync(join(root, file), "utf8");
-  inlineStyles += (text.match(/style=\{\{/g) ?? []).length;
+  const raw = readFileSync(join(root, file), "utf8");
+  inlineStyles += (raw.match(/style=\{\{/g) ?? []).length;
+  componentRgba += (raw.match(/rgba\(/g) ?? []).length;
+  const text = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   for (const [pattern, hint] of BANNED_COMPONENT) {
     const hits = text.match(pattern) ?? [];
     if (hits.length > 0) {
@@ -103,7 +95,10 @@ for (const file of walk("client/src/components").filter((f) => f.endsWith(".tsx"
 // Inline-style ratchet (v1.6.30): what remains is dynamic by
 // design (card geometry, user/design colours, progress widths,
 // stagger delays, preview rendering). Only ever lowered.
-const INLINE_STYLE_MAX = 170; // review 161: measured 160 after UiPreview/empty-state migration
+const INLINE_STYLE_MAX = 168; // #382 measured, only down
+if (componentRgba > 7) {
+  problems.push(`组件层原始 rgba ${componentRgba} 处超过棘轮 7：改用主题令牌（--selection/--overlay/--snap-guide…）`);
+}
 if (inlineStyles > INLINE_STYLE_MAX) {
   problems.push(
     `组件内联样式 ${inlineStyles} 处超过棘轮 ${INLINE_STYLE_MAX}：静态值进组件类，内联只留动态值`,

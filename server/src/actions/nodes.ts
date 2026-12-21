@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange, payloadWithinBudget } from "../core";
+import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange, payloadWithinBudget, preserveServerOwnedData, stripServerOwnedData } from "../core";
 import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoardStatement, touchBoardsStatement, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, batchWithBoardCapacity, pruneRetention } from "../shared";
 import { idSchema, optionalIdSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
@@ -54,7 +54,7 @@ export const nodeActions = {
             h: args.h,
             z: zTop,
             color: args.color,
-            data: JSON.stringify(args.data),
+            data: JSON.stringify(stripServerOwnedData(args.data)),
           })
           .returning() as BatchItem<"sqlite">,
         touchBoardStatement(ctx, args.boardId) as BatchItem<"sqlite">,
@@ -159,7 +159,7 @@ export const nodeActions = {
         db.update(schema.nodes)
           .set({
             ...rest,
-            ...(data ? { data: JSON.stringify(data) } : {}),
+            ...(data ? { data: JSON.stringify(preserveServerOwnedData(parseData(beforeRow.data), data)) } : {}),
             updatedAt: now,
           })
           .where(
@@ -232,7 +232,7 @@ export const nodeActions = {
           h: src.h,
           z: src.kind === "frame" ? Math.min(src.z, 1) : src.z + 1,
           color: src.color.slice(0, 20),
-          data: clampDataJson(src.data),
+          data: JSON.stringify(stripServerOwnedData(JSON.parse(clampDataJson(src.data)) as Record<string, string>)),
           imageBlobKey: src.imageBlobKey,
           thumbBlobKey: src.thumbBlobKey,
         }).returning() as BatchItem<"sqlite">,
@@ -370,8 +370,10 @@ export const nodeActions = {
       }
       // Batch path shares the lock guard (v1.6.3).
       const dataUpdates = updates.filter((u) => u.data);
+      const existingById = new Map<number, Record<string, string>>();
       if (dataUpdates.length > 0) {
         const rows = await db.select().from(schema.nodes).where(inArray(schema.nodes.id, dataUpdates.map((u) => u.id)));
+        for (const row of rows) existingById.set(row.id, parseData(row.data));
         for (const u of dataUpdates) {
           const row = rows.find((r) => r.id === u.id);
           if (row && (row.kind === "character" || row.kind === "subject") && lockedPromptChange(parseData(row.data), u.data)) {
@@ -417,7 +419,7 @@ export const nodeActions = {
             ...(u.z != null ? { z: u.z } : {}),
             ...(u.title != null ? { title: u.title } : {}),
             ...(u.color != null ? { color: u.color } : {}),
-            ...(u.data ? { data: JSON.stringify(u.data) } : {}),
+            ...(u.data ? { data: JSON.stringify(preserveServerOwnedData(existingById.get(u.id) ?? {}, u.data)) } : {}),
             updatedAt: batchNow,
           }).where(u.expectedUpdatedAt
             ? and(eq(schema.nodes.id, u.id),

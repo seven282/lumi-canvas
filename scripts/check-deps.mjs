@@ -1,9 +1,4 @@
-// Dependency hygiene gate (v1.1.0): every declared dependency is
-// actually used, versions are pinned (no ^/~ ranges drifting under
-// us), and known-unused packages stay removed. Vulnerability
-// scanning itself runs on GitHub (Dependabot alerts + weekly
-// version-update PRs, .github/dependabot.yml) because CI here
-// cannot install the file: dependencies to audit them locally.
+// Dependency hygiene gate: declared deps used + pinned; banned stay out.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -66,19 +61,20 @@ for (const name of Object.keys(BANNED)) {
   }
 }
 
-// file: dependencies (supply-chain round): absolute-path
-// file: deps are rewritten by the Space scaffold each build
-// and break `bun install` on a fresh clone. Each one must be
-// registered in vendor/README.md with its real version,
-// source and tarball SHA-256, so the set cannot grow silently.
+// file: deps must be registered in vendor/README.md (version/SHA).
 {
   const manifest = existsSync(join(root, "vendor/README.md"))
     ? readFileSync(join(root, "vendor/README.md"), "utf8")
     : "";
   for (const [name, version] of Object.entries(declared)) {
-    if (version.startsWith("file:") && !manifest.includes(`\`${name}\``)) {
+    if (!version.startsWith("file:")) continue;
+    const row = manifest.split("\n").find((l) => l.includes(`\`${name}\``));
+    if (!row) {
       problems.push(`${name}: file: 依赖未登记 vendor/README.md（版本/来源/SHA-256）`);
+      continue;
     }
+    if (!/\d+\.\d+\.\d+|平台私有/.test(row)) problems.push(`${name}: vendor 登记行缺版本号`);
+    if (!row.includes("平台私有") && !/[0-9a-f]{64}/.test(row)) problems.push(`${name}: vendor 登记行缺 SHA-256`);
   }
 }
 

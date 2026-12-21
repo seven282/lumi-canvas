@@ -265,3 +265,19 @@ export function sortAssets<T extends SmartAssetNode & { updatedAt?: string }>(
     return byTitle(a, b);
   });
 }
+
+/** #392: true when two node arrays differ only in geometry
+ *  (drag frames) — content derivations can reuse the old array. */
+type ContentNode = SmartAssetNode & {
+  data: Record<string, string>; imageBlobKey: string | null;
+};
+export function sameNodeContent(
+  prev: ContentNode[], next: ContentNode[],
+): boolean {
+  return prev.length === next.length && next.every((n, i) => {
+    const o = prev[i];
+    return o != null && o.id === n.id && o.title === n.title &&
+      o.kind === n.kind && o.color === n.color && o.data === n.data &&
+      o.imageBlobKey === n.imageBlobKey;
+  });
+}

@@ -3,7 +3,7 @@
 // built from the shipped drizzle migrations. Every call goes
 // through the action's own request schema first, exactly as
 // the runtime invokes it. Coverage is counted by action name
-// and asserted at the measured 79 of 79 at the bottom (fix
+// and asserted at the measured 80 of 80 at the bottom (fix
 // 280); AI/generation actions run against injected fakes
 // (generate_media/inference/spawnTask/BYOK fetch), including
 // failure-cleanup paths. The floor only rises. In CI the SDK
@@ -587,9 +587,9 @@ registerGenerationCases({ call, makeCtx, seedBoard, PNG_1PX });
 registerVideoGenCases({ call, makeCtx, PNG_1PX });
 
 describe("integration: action coverage count (fix 280)", () => {
-  test("all 79 of 79 actions exercised through schema + handler (floor only rises)", () => {
+  test("all 80 of 80 actions exercised through schema + handler (floor only rises)", () => {
     const total = Object.keys(Actions).length;
-    expect(total).toBe(79);
-    expect(coveredActions.size).toBeGreaterThanOrEqual(79);
+    expect(total).toBe(80);
+    expect(coveredActions.size).toBeGreaterThanOrEqual(80);
   });
 });

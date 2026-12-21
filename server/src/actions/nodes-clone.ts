@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { eq } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { clampCoord, coordSchema, dataInSchema, deltaSchema, payloadWithinBudget, remapDataRefs, stripCardLock } from "../core";
+import { clampCoord, coordSchema, dataInSchema, deltaSchema, payloadWithinBudget, remapDataRefs, stripCardLock, stripServerOwnedData } from "../core";
 import { assertBoardExists, kindSchema, nodeOut, edgeOut, type NodeRow, nodeToOut, touchBoardStatement, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity, batchWithBoardCapacity } from "../shared";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
@@ -74,7 +74,7 @@ export const nodeCloneActions = {
         zTop += 1;
         const id = idMap.get(n.sourceId) ?? 0;
         const z = n.kind === "frame" ? Math.min(n.z, 1) : zTop;
-        const data = JSON.stringify(remapDataRefs(stripCardLock(n.data), idMap));
+        const data = JSON.stringify(remapDataRefs(stripServerOwnedData(stripCardLock(n.data)), idMap));
         const x = clampCoord(n.x + args.dx);
         const y = clampCoord(n.y + args.dy);
         statements.push(
@@ -179,7 +179,7 @@ export const nodeCloneActions = {
       const nodeId = await nextNodeId(ctx);
       const edgeId = await nextEdgeId(ctx);
       const now = new Date();
-      const data = JSON.stringify(args.data);
+      const data = JSON.stringify(stripServerOwnedData(args.data));
       await batchWithBoardCapacity(ctx, args.boardId, 1, 1, [
         db.insert(schema.nodes).values({
           id: nodeId,

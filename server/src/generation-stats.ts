@@ -1,8 +1,8 @@
-// Generation cost statistics （生成成本统计， v1.4.0): pure
-// aggregation over generations rows, counted in 生成次数 (the
+// Generation cost statistics (v1.4.0): pure
+// aggregation over generations rows, counted in generations (the
 // hosted model bills no per-call price we can verify, so the UI
 // never invents a money figure). Day buckets use the client's
-// timezone offset so "今天" matches the user's calendar.
+// timezone offset so "today" matches the user's calendar.
 
 export interface GenerationStatRow {
   createdAtMs: number;

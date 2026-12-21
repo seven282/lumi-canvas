@@ -5,11 +5,10 @@
 // so later batches can only shrink them. Source-reading guards,
 // same style as tests/components.test.ts.
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
+import { read, root } from "./source-read";
 import { join } from "node:path";
 
-const root = join(import.meta.dir, "..");
-const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
 function walk(dir: string): string[] {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {

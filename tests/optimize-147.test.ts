@@ -123,11 +123,4 @@ describe("菜单提示与微交互", () => {
       '[role="dialog"]:focus',
     );
   });
-  test("版本与预算钉版", () => {
-    const version = read("VERSION").trim();
-    expect(read("client/src/lib/constants.ts")).toContain(`APP_VERSION = "${version}"`);
-    expect(read("scripts/check-bundle.mjs")).toContain(
-      "const BUDGET = { js: 1_515_000, css: 101_900, total: 1_615_000 };",
-    );
-  });
 });

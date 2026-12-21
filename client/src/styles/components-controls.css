@@ -47,7 +47,7 @@
 .ui-toggle-chip-md { padding: var(--s2) var(--s35); font-size: var(--text-sm); }
 .ui-toggle-chip-lg { padding: var(--s25) var(--s4); font-size: var(--text-sm); }
 .ui-chip-on-warning { background: var(--warning-soft); color: var(--warning); }
-.ui-chip-on-selection { background: var(--selection); color: var(--on-solid); }
+.ui-chip-on-selection { background: var(--selection-fill); color: var(--on-solid); }
 .ui-chip-on-surface {
   background: var(--surface);
   color: var(--text);
@@ -72,6 +72,8 @@
 /* IconButton size rides --ib-size; dense width via chrome.css. */
 .ui-icon-square { border-radius: var(--radius-control); }
 .ui-icon-btn.ui-icon-active { background: var(--surface-2); color: var(--accent); }
+.ui-icon-btn.ui-icon-filled { background: var(--accent); color: var(--on-accent); }
+@media (hover: hover) { .ui-icon-btn.ui-icon-filled:hover { background: var(--accent); color: var(--on-accent); } }
 .ui-icon-plain { color: inherit; }
 .ui-icon-rail { position: relative; border-radius: var(--radius-row); }
 @media (hover: hover) { .ui-icon-accent:hover { background: var(--accent); color: var(--on-accent); filter: brightness(1.06); } }

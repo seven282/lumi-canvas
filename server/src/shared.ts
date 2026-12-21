@@ -40,6 +40,9 @@ export const nodeOut = z.object({
   data: dataSchema,
   imageUrl: z.string().nullable(),
   thumbUrl: z.string().nullable(),
+  /** Generated clip URL (data.genVideoKey) so shot/final cards
+   *  play on the card face without a per-card fetch (v1.6.59). */
+  genVideoUrl: z.string().nullable(),
   // Returned so the client can restore exact board states (undo /
   // redo) including which stored image each card points at.
   imageBlobKey: z.string().nullable(),
@@ -65,13 +68,15 @@ export async function nodeToOut(
   row: NodeRow,
   urls?: Map<string, string | null>,
 ): Promise<z.infer<typeof nodeOut>> {
-  const resolved = urls ?? (await resolveBlobUrls(ctx, [row.imageBlobKey, row.thumbBlobKey]));
+  const data = parseData(row.data);
+  const resolved = urls ?? (await resolveBlobUrls(ctx, [row.imageBlobKey, row.thumbBlobKey, data.genVideoKey]));
   return {
     id: row.id, boardId: row.boardId, kind: row.kind, title: row.title,
     x: row.x, y: row.y, w: row.w, h: row.h, z: row.z, color: row.color,
-    data: parseData(row.data),
+    data,
     imageUrl: row.imageBlobKey ? (resolved.get(row.imageBlobKey) ?? null) : null,
     thumbUrl: row.thumbBlobKey ? (resolved.get(row.thumbBlobKey) ?? null) : null,
+    genVideoUrl: data.genVideoKey ? (resolved.get(data.genVideoKey) ?? null) : null,
     imageBlobKey: row.imageBlobKey, thumbBlobKey: row.thumbBlobKey,
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -81,7 +86,7 @@ export async function nodeToOut(
  *  resolution for every card instead of 2 serial getUrl per card. */
 export async function nodesToOut(ctx: Ctx, rows: NodeRow[]) {
   const urls = await resolveBlobUrls(
-    ctx, rows.flatMap((r) => [r.imageBlobKey, r.thumbBlobKey]),
+    ctx, rows.flatMap((r) => [r.imageBlobKey, r.thumbBlobKey, parseData(r.data).genVideoKey]),
   );
   return Promise.all(rows.map((r) => nodeToOut(ctx, r, urls)));
 }
@@ -254,7 +259,7 @@ export async function createSnapshotInternal(
     .where(eq(schema.snapshots.boardId, boardId))
     .orderBy(desc(schema.snapshots.createdAt), desc(schema.snapshots.id));
   const [latest] = await meta().limit(1);
-  if (latest && kind !== "manual") {
+  if (latest) {
     // Pre-0010 rows have no hash: compare that one payload, backfill.
     let same = latest.payloadHash === payloadHash && latest.payloadBytes === payloadBytes;
     if (!latest.payloadHash) {

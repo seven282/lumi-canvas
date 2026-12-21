@@ -139,12 +139,6 @@ describe("全局隐藏滚动条", () => {
     }
   });
 
-  test("包体积预算钉死本轮实测后的值", () => {
-    expect(read("scripts/check-bundle.mjs")).toContain(
-      "const BUDGET = { js: 1_515_000, css: 101_900, total: 1_615_000 };",
-    );
-  });
-
   test("全站不再散落自写滚动条样式（只剩 base/components）", () => {
     for (const file of tsxFiles("client/src")) {
       const src = read(file);

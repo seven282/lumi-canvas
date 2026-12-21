@@ -38,7 +38,7 @@ describe("shot pipeline (v1.6.57)", () => {
       hasLastFrame: true,
       durationSec: 3,
     });
-    expect(qcSummary(checks)).toEqual({ ok: 10, warn: 0, missing: 0 });
+    expect(qcSummary(checks)).toEqual({ ok: 18, warn: 0, missing: 0 });
   });
 
   test("autofill does not invent subject/frame without candidates", () => {
@@ -90,6 +90,6 @@ describe("shot pipeline (v1.6.57)", () => {
     expect(plan.audioClips[0]).toMatchObject({
       startSec: 0, gainDb: -18, fadeInSec: 0.8, fadeOutSec: 1.2,
     });
-    expect(plan.audioClips[1]).toMatchObject({ startSec: 3.5, gainDb: -6 });
+    expect(plan.audioClips[1]).toMatchObject({ startSec: 3.3, gainDb: -6 });
   });
 });

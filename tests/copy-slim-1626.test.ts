@@ -46,6 +46,12 @@ describe("全局文案精简 v1.6.26", () => {
       )) {
         if ((m[1] ?? "").length > 24) long.push(`${file}: ${m[1]}`);
       }
+      // #406: template notices count their static text too.
+      for (const m of text.matchAll(/showNotice\(\s*`([^`]*)`/g)) {
+        const statik = (m[1] ?? "").replace(/\$\{[^}]*\}/g, "");
+        if (/[\u4e00-\u9fff]/.test(statik) && statik.length > 24)
+          long.push(`${file}: ${statik}`);
+      }
     }
     expect(long).toEqual([]);
   });

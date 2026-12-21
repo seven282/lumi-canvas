@@ -29,6 +29,9 @@ export function TimelineCheck(props: {
   onSelect: (shot: CanvasNode) => void;
   onUpdateShotData: (shot: CanvasNode, patch: Record<string, string>) => void;
   showNotice: (text: string) => void;
+  /** Segmented timeline (v1.6.60): checklist lives in the
+   *  镜头 tab, subtitle tweak in the 字幕 tab — one at a time. */
+  section?: "check" | "subtitle";
 }) {
   const [exporting, setExporting] = useState(false);
   if (props.shots.length === 0) return null;
@@ -60,6 +63,7 @@ export function TimelineCheck(props: {
   };
   return (
     <div className="px-3.5">
+      {props.section !== "subtitle" && (
       <AdvancedFold label="镜头清单核对" hint={`${check.checkedCount}/${check.total} 已核对`}>
         <div className="space-y-2" aria-label="镜头清单核对">
           <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-dim">
@@ -135,6 +139,8 @@ export function TimelineCheck(props: {
           </ul>
         </div>
       </AdvancedFold>
+      )}
+      {props.section !== "check" && (
       <AdvancedFold label="字幕时间轴微调">
         <div className="space-y-2" aria-label="字幕时间轴微调">
           <p className="flex items-center gap-1.5 text-xs leading-relaxed text-dim">
@@ -187,6 +193,7 @@ export function TimelineCheck(props: {
           </ul>
         </div>
       </AdvancedFold>
+      )}
     </div>
   );
 }

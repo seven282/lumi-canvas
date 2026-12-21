@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.58-blue)
+![version](https://img.shields.io/badge/version-1.6.62-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -115,6 +115,17 @@ and code/workflow export in one place.
 - Multi-keyframe shots: first/last, three- and five-keyframe
   presets, each frame describable, carried into generation
   prompts and edit lists automatically
+- Segmented timeline tabs (Shots / Subtitles / Smooth /
+  Export, tracks pinned at the bottom); the Smooth tab adds
+  property keyframes (position/scale/rotate/opacity/mask),
+  a bezier easing graph editor, speed-curve keyframes,
+  cut snapping, a picture-in-picture track with mask
+  transition presets, frame-interpolation and motion-blur
+  switches, export fps and dropped-frame QC with one-tap
+  fixes — merged export renders the same math
+- Code-review execution: attach/download safety, snapshot
+  rate limits, server-field protection, server-side search
+  (see CHANGELOG 1.6.61)
 - Text-to-film: copy (pasted or taken from canvas text cards)
   split into shot cards, lines and durations aligned to reading
   speed, appended to the timeline
@@ -170,7 +181,7 @@ server/src/
                        nodes-clone/nodes-edges/media/generation/
                        generation-place/library/ai/ai-ui/bookmarks/
                        subject-assets/subject-aux/ops/ops-trash/
-                       ai-models/import-cards/video-gen, 79 actions), viewer write guard
+                       ai-models/import-cards/video-gen, 80 actions), viewer write guard
   schema.ts            Drizzle data model (below)
   shared*.ts / core.ts validation, rate limiting, log redaction, server pure logic
 tests/                 unit + security + component-guard + behavior tests (bun:test)
@@ -212,7 +223,7 @@ in one place, Lucide icons only, one entry point per feature
 - **File cap**: every source file ≤600 lines, directory guards
   tightened to match, ratchets only ever go down.
 - **Type safety**: TypeScript strict with noUncheckedIndexedAccess
-  and friends; all 79 actions carry Zod request/response
+  and friends; all 80 actions carry Zod request/response
   schemas, called type-safely via `client/src/api.ts`.
 - **Security**: upload magic-byte checks, coordinate/blob-key
   boundary validation, export escaping and CSV formula-injection
@@ -245,7 +256,7 @@ in-app UI are bilingual.
 | --- | --- |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Production engineering overview (standards/types/coverage/budgets/security/observability) |
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | Component engineering rules (layout, library, tokens, guards, split history) |
-| [`docs/API.md`](docs/API.md) | API reference (generated, 79 actions, do not hand-edit) |
+| [`docs/API.md`](docs/API.md) | API reference (generated, 80 actions, do not hand-edit) |
 | [`docs/I18N.md`](docs/I18N.md) | Bilingual UI implementation and glossary maintenance |
 | [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md) | Database migration model (foreign keys/CHECK/optimistic locking) |
 | [`docs/E2E.md`](docs/E2E.md) | End-to-end paths and behavior-test notes |

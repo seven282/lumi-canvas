@@ -67,9 +67,9 @@ for (const [table, index] of created) {
 files.forEach((file, index) => {
   if (index <= files.indexOf("0012_board_rev_and_drop_bak_tables.sql")) return;
   const sql = readFileSync(join(dir, file), "utf8");
-  const destructive = /DROP\s+(TABLE|COLUMN)|ALTER\s+TABLE\s+\w+\s+DROP/i.test(
-    sql.replace(/--[^\n]*/g, ""),
-  );
+  const body = sql.replace(/--[^\n]*/g, ""); // #389: data rewrites count too
+  const destructive = /DROP\s+(TABLE|COLUMN)|ALTER\s+TABLE\s+\w+\s+DROP/i.test(body) ||
+    (!/^001[67]_/.test(file) && /\bUPDATE\s+\w+\s+SET\b|\bDELETE\s+FROM\b|CREATE\s+TRIGGER/i.test(body));
   if (destructive && !/回滚|rollback/i.test(sql)) {
     problems.push(
       `${file} 是破坏性迁移但文件头无回滚 SQL 注释（docs/MIGRATIONS.md 破坏性迁移规范第 2 条）`,

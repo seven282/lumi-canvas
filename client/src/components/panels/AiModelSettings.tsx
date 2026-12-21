@@ -266,7 +266,7 @@ export function AiModelSettings(props: {
   const showDefaultAddress =
     !!draft && !!preset?.baseUrl && draft.baseUrl.trim() !== preset.baseUrl;
   return createPortal(
-    <div className="fixed inset-0 z-dialog">
+    <div className="fixed inset-0 z-dialog-nested">
     <DialogShell onClose={requestClose}>
       <DialogPanel label="AI 模型设置" scroll maxHeight="92%">
         <DialogHeader
@@ -451,7 +451,7 @@ export function AiModelSettings(props: {
                   autoCapitalize="off" autoCorrect="off" autoComplete="off"
                   enterKeyHint="done" className="w-full" />
                 <IconButton type="button" size={32} variant="plain" disabled={busy}
-                  className="absolute right-1 top-1/2 -translate-y-1/2"
+                  className="center-y absolute right-1 top-1/2"
                   aria-label={showKey ? "隐藏 Key" : "显示 Key"}
                   onClick={() => setShowKey((v) => !v)}>
                   {showKey ? <EyeOff size={17} /> : <Eye size={17} />}

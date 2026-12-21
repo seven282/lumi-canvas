@@ -20,6 +20,7 @@
 @utility z-panel { z-index: var(--z-panel); }
 @utility z-menu { z-index: var(--z-menu); }
 @utility z-dialog { z-index: var(--z-dialog); }
+@utility z-dialog-nested { z-index: var(--z-dialog-nested); }
 @utility z-toast { z-index: var(--z-toast); }
 @utility z-stage { z-index: var(--z-stage); }
 

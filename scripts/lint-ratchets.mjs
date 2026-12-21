@@ -12,7 +12,7 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
     const testFiles = walk("tests").filter((f) => /\.tsx?$/.test(f));
     const reads = testFiles.reduce(
       (n, f) => n + count(readSrc(f), /readFileSync/g), 0);
-    ratchet("source-assertions", reads, 90, // #346 v1.6.54 zoom-menu 源码测试退役
+    ratchet("source-assertions", reads, 74, // #395 8 个测试文件迁共享 source-read read()，90→74
       "tests 里 readFileSync 源码断言只降不升，新覆盖写行为测试（tests/behavior-*.test.tsx）");
   }
   // Review #350: no ui barrel imports; direct module imports.

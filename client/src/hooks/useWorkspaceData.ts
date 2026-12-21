@@ -323,8 +323,13 @@ export function useWorkspaceData(props: {
   // size cap — over-cap removes the cache and tells the user
   // once instead of leaving a stale cache that looks current.
   const cacheCapNotifiedRef = useRef(false);
+  const cacheWrittenRevRef = useRef<string>("");
   useEffect(() => {
     if (!workspace.data || !boardQuery.data || activeBoardId == null) return;
+    // #400: same board rev already cached — skip the whole
+    // stringify/write; coarse pointers wait for a 5s lull.
+    const revKey = `${activeBoardId}:${boardQuery.data.rev}:${workspace.data.boards.length}`;
+    if (cacheWrittenRevRef.current === revKey) return;
     const boardsSnapshot = workspace.data.boards;
     const boardSnapshot = boardQuery.data;
     const write = () => {
@@ -359,20 +364,27 @@ export function useWorkspaceData(props: {
           return;
         }
         window.localStorage.setItem("canvas-offline-cache", serialized);
+        cacheWrittenRevRef.current = revKey;
       } catch {
         /* quota: cache is best-effort */
       }
     };
     let idleId = 0;
+    const coarse = window.matchMedia?.("(pointer: coarse)").matches;
     const timer = window.setTimeout(() => {
       if (typeof window.requestIdleCallback === "function") {
         idleId = window.requestIdleCallback(write, { timeout: 2000 });
       } else {
         write();
       }
-    }, 800);
+    }, coarse ? 5000 : 800);
+    const onHidden = () => {
+      if (document.visibilityState === "hidden") write();
+    };
+    document.addEventListener("visibilitychange", onHidden);
     return () => {
       window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onHidden);
       if (idleId && typeof window.cancelIdleCallback === "function") {
         window.cancelIdleCallback(idleId);
       }

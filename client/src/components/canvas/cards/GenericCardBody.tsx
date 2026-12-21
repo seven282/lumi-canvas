@@ -101,7 +101,26 @@ export function GenericCardBody(input: {
           )}
         </div>
         )}
-        {(hasImage || props.coverUrl) &&
+        {node.kind === "shot" && node.genVideoUrl && (
+          <div className={`relative min-h-0 flex-1 overflow-hidden bg-overlay ${hasMeta ? "mt-2.5" : ""}`} style={layerVis("image")}>
+            <video
+              className="absolute inset-0 h-full w-full object-contain"
+              src={node.genVideoUrl}
+              poster={props.coverUrl ?? node.imageUrl ?? undefined}
+              controls
+              playsInline
+              preload="metadata"
+              aria-label={node.data.finalFilm === "1" ? "播放成片" : "播放镜头成片"}
+              onPointerDown={(e) => e.stopPropagation()}
+            />
+            {node.data.genStatus && (
+              <span className="pointer-events-none absolute left-2 top-2 z-raised rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
+                {node.data.genStatus}
+              </span>
+            )}
+          </div>
+        )}
+        {(hasImage || props.coverUrl) && !node.genVideoUrl &&
           (props.coverUrl || node.imageUrl ? (
             <div className={`relative min-h-0 flex-1 overflow-hidden bg-surface-2 ${hasMeta ? "mt-2.5" : ""}`} style={layerVis("image")}>
               <div ref={animWrapRef} className="absolute inset-0">
@@ -189,8 +208,14 @@ export function GenericCardBody(input: {
             (node.data.firstFrameId ||
               node.data.lastFrameId ||
               node.data.model ||
+              node.data.genStatus ||
               (node.data.qcVerdict && node.data.qcVerdict !== "未检")) && (
               <div className="mt-2 flex flex-wrap gap-1">
+                {node.data.genStatus && (
+                  <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
+                    {node.data.genStatus}
+                  </span>
+                )}
                 {node.data.firstFrameId && (
                   <span className="rounded-full bg-success-soft px-2 py-0.5 text-caption font-medium text-success">
                     首帧已挂

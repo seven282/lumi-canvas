@@ -102,10 +102,13 @@ export function slotFilledCount(
   }).length;
 }
 
-/** Shots in storyboard order: 镜号 first, then reading position. */
+/** Shots in storyboard order: 镜号 first, then reading position.
+ *  Final-film cards (data.finalFilm) are the merged result, not a
+ *  timeline shot — excluding them keeps the timeline total and
+ *  the per-shot generation queue from double-counting (v1.6.59). */
 export function sortedShots(nodes: CanvasNode[]): CanvasNode[] {
   return nodes
-    .filter((n) => n.kind === "shot")
+    .filter((n) => n.kind === "shot" && n.data.finalFilm !== "1")
     .slice()
     .sort((a, b) => {
       const sa = Number(a.data.seq);

@@ -1,11 +1,12 @@
 // Global search palette (Ctrl/Cmd+K): cards, prompts, tags, projects
 // and commands in one place. Query syntax lives in lib/core
 // (parseSearchQuery) and is shared with the asset-list search.
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Clock, Keyboard, Layers, Search, Sparkles, Star } from "lucide-react";
 import { emptyQuerySuggestions, querySuggestions } from "../../lib/search-suggest";
-import { fetchAllLibrary } from "../../api";
+import { api } from "../../api";
 import { buildSearchIndex, matchesAllTerms, searchIndexQuery } from "../../lib/search-index";
 import { commandMatches, parseRecentSearches, pushRecentSearch } from "../../lib/search-hits";
 import { hasCardImage } from "../../lib/card-layers";
@@ -66,10 +67,16 @@ export function GlobalSearch(props: {
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true });
   }, []);
+  // #393: cross-board hits come from server search (debounced
+  // q, limit 120) — opening search no longer pulls the whole
+  // library (up to 5000 rows) into the browser.
+  const debouncedQ = useDebouncedValue(query.trim());
   const library = useQuery({
-    queryKey: ["library"],
-    queryFn: fetchAllLibrary,
+    queryKey: ["library-search", debouncedQ],
+    queryFn: () => api.listLibrary({ q: debouncedQ.slice(0, 60), limit: 120 }),
+    enabled: debouncedQ.length > 0 && !debouncedQ.startsWith(">"),
     retry: 1,
+    staleTime: 60_000,
   });
   const boardName = useCallback(
     (id: number) => props.boards.find((b) => b.id === id)?.name ?? "项目",
@@ -271,7 +278,7 @@ export function GlobalSearch(props: {
   let rowIndex = -1;
   return (
     <div
-      className="backdrop-in absolute inset-0 z-dialog flex items-start justify-center bg-overlay-soft px-3 pt-18 backdrop-blur-sm sm:pt-[9vh]"
+      className="backdrop-in absolute inset-0 z-dialog flex items-start justify-center bg-overlay-soft px-3 pt-18 dialog-backdrop backdrop-blur-sm sm:pt-[9vh]"
       onClick={props.onClose}
     >
       <DialogPanel label="全局搜索" size="xl" column flush maxHeight="76%">
@@ -296,9 +303,9 @@ export function GlobalSearch(props: {
           </div>
         </DialogHeader>
         <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
-          {library.data?.truncated && (
+          {library.data && library.data.total > library.data.items.length && (
             <p className="px-2.5 pb-1 pt-2 text-xs text-dim">
-              跨项目资产共 {library.data.total} 件，只载入了前 {library.data.items.length} 件，搜不到时去资产库里找。
+              跨项目命中 {library.data.total} 件，只显示前 {library.data.items.length} 件，缩小关键词更准。
             </p>
           )}
           {library.isError && (

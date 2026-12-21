@@ -76,6 +76,9 @@ export function planQcAutofill(
       : `0-${third}s 起势看镜头；${third}-${third * 2}s 主动作展开；${third * 2}-${durationSec}s 收束定格`,
   );
   fill("negative", "负面词", STANDARD_NEGATIVE);
+  fill("trans", "转场", "叠化");
+  fill("visualAnchor", "视觉锚点", "主体居中，头顶留白与相邻镜一致");
+  fill("cutPoint", "切点时机", "动作落点切");
   if (!(data.firstFrameId ?? "").trim() && ctx.imageNodeId) {
     patch.firstFrameId = String(ctx.imageNodeId);
     filled.push("首帧");
@@ -145,7 +148,23 @@ export interface FilmSegment {
   subtitle: string;
   /** Transition into the next segment. */
   transition: string;
+  /** Crossfade into the next segment, seconds (6-8 frames
+   *  at 30fps by default; 0 for an explicit hard cut). */
+  crossfadeSec: number;
 }
+/** Join crossfade: explicit frames field wins (clamped to
+ *  the 6-8 frame house range), hard cut opts out, otherwise
+ *  the default 7-frame dissolve smooths every join. */
+export function crossfadeSecOf(data: Record<string, string>): number {
+  const trans = (data.trans ?? data.transition ?? "").trim();
+  if (/硬切/.test(trans)) return 0;
+  const frames = Number(data.crossfadeFrames);
+  const clamped = Number.isFinite(frames) && frames > 0
+    ? Math.min(8, Math.max(6, Math.round(frames)))
+    : 7;
+  return Math.round((clamped / 30) * 1000) / 1000;
+}
+
 export interface FilmAudioClip {
   audioId: number;
   title: string;
@@ -180,7 +199,8 @@ export function planFilmExport(
       startSec: cursor,
       durationSec,
       subtitle: (shot.data.dialogue ?? "").trim(),
-      transition: (shot.data.trans ?? "").trim(),
+      transition: (shot.data.trans ?? shot.data.transition ?? "").trim(),
+      crossfadeSec: crossfadeSecOf(shot.data),
     });
     cursor += durationSec;
   }
@@ -197,7 +217,14 @@ export function planFilmExport(
       audioId: audio.id,
       title: audio.title,
       url: audio.url,
-      startSec: (startByShot.get(audio.shotId) ?? 0) + offset,
+      // Sound bridge (J-cut): effects/voice start 0.2s before
+      // their shot so the ear crosses the cut first; music
+      // beds keep their planned start.
+      startSec: Math.max(
+        0,
+        (startByShot.get(audio.shotId) ?? 0) + offset -
+          (category === "配乐" ? 0 : 0.2),
+      ),
       gainDb: parseVolumeDb(audio.data.volume) ?? (category === "配乐" ? -18 : -6),
       fadeInSec: fadeIn ? Number(fadeIn[1]) : category === "配乐" ? 0.8 : 0,
       fadeOutSec: fadeOut ? Number(fadeOut[1]) : category === "配乐" ? 1.2 : 0,

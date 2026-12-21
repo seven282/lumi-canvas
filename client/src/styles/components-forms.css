@@ -1,9 +1,6 @@
 /* Form controls (review 163 split 5/5): inputs, slider, select. */
 @layer components {
-/* Unified text inputs (components/ui/Input.tsx). Variants:
-   field = dialog form, pill = search box, compact = panel /
-   inspector spec (v1.6.23, formerly per-file inputCls strings),
-   dense = UI-design inspector density. */
+/* Unified text inputs: field/pill/compact/dense variants. */
 .ui-input {
   width: 100%;
   border: 1px solid transparent;
@@ -12,7 +9,9 @@
   outline: none;
 }
 .ui-input::placeholder { color: var(--dim); }
-@media (pointer: coarse) { .ui-input { font-size: var(--text-base); } } /* 128+169: 16px everywhere on touch, no iOS focus zoom */
+@media (pointer: coarse) { .ui-input, textarea, select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"])
+  { font-size: var(--text-base); } } /* #383: 16px incl. bare, no iOS zoom */
 .ui-input:focus {
   border-color: var(--accent);
   background: var(--surface);
