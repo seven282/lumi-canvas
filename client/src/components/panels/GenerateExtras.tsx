@@ -36,7 +36,7 @@ export function TemplateVarsField(props: {
   }
   return (
     <div className="mt-2 space-y-1.5 rounded-card bg-surface-2 p-2.5" aria-label="提示词模板变量">
-      <p className="text-xs font-medium text-dim">模板变量 · 填好再生成，模板本身会进历史方便复用</p>
+      <p className="ui-label">模板变量 · 填好再生成，模板本身会进历史方便复用</p>
       {props.vars.map((v) => (
         <label key={v.name} className="flex items-center gap-2 text-label">
           <span className="w-20 shrink-0 truncate font-medium" title={v.name} data-i18n-ignore>{v.name}</span>
@@ -69,7 +69,7 @@ export function SuffixPresetFolds(props: {
             />
           ))}
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-dim">
+        <p className="ui-hint-mt">
           点选把风格词缀加到补充要求末尾，换一个自动替换，再点一次移除。
         </p>
       </AdvancedFold>
@@ -85,7 +85,7 @@ export function SuffixPresetFolds(props: {
             />
           ))}
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-dim">
+        <p className="ui-hint-mt">
           提示词要求保持主体构图、只换画风，实际按文字重新生成、不保证不变；再点一次移除。
         </p>
       </AdvancedFold>
@@ -101,7 +101,7 @@ export function SuffixPresetFolds(props: {
             />
           ))}
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-dim">
+        <p className="ui-hint-mt">
           点选添加构图词，再点一次移除。
         </p>
       </AdvancedFold>

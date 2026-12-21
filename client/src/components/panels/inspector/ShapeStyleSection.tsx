@@ -24,9 +24,9 @@ export function ShapeStyleSection(props: {
             const apply = (patch: Partial<ShapeStyle>) =>
               setData((d) => ({ ...d, ...shapeStyleData({ ...shapeStyleOf(d), ...patch }) }));
             const colorRow = (field: "fill" | "stroke", label: string) => (
-              <div className="mt-2.5 flex items-center gap-1.5">
-                <span className="w-10 shrink-0 text-xs font-medium text-dim">{label}</span>
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+              <div className="ui-row-gap-sm">
+                <span className="ui-field-label">{label}</span>
+                <div className="ui-flex-wrap">
                   <SwatchButton
                     aria-label={field === "fill" ? "无填充" : "无描边"}
                     aria-pressed={style[field] === ""}
@@ -51,8 +51,8 @@ export function ShapeStyleSection(props: {
               </div>
             );
             const slider = (label: string, value: number, min: number, max: number, unit: string, onChange: (v: number) => void) => (
-              <div className="mt-2.5 flex items-center gap-2">
-                <span className="w-10 shrink-0 text-xs font-medium text-dim">{label}</span>
+              <div className="ui-row-gap">
+                <span className="ui-field-label">{label}</span>
                 <Slider label={label} min={min} max={max} value={value} onChange={onChange} />
                 <span className="w-12 shrink-0 text-right text-label tabular-nums">{value}{unit}</span>
               </div>

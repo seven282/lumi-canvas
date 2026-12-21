@@ -182,7 +182,7 @@ export function DataPanel(props: {
                 {trashItems.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-card bg-surface-2 p-3"
+                    className="ui-soft-card"
                   >
                     <div className="flex items-center gap-2">
                       <span
@@ -397,7 +397,7 @@ export function DataPanel(props: {
                     ? "自动备份开着，不用提醒；关掉自动备份后按下面间隔提醒。"
                     : `${reminderState.label}。超过间隔没备份，画布顶部会提醒一次，点掉可延后一天。`}
                 </p>
-                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <div className="ui-chip-row">
                   <span className="field-label">
                     每
                   </span>

@@ -50,7 +50,7 @@ export function AssetHealth(props: {
         role="group"
         aria-label={`项目健康度 ${health.score} 分，${health.grade}`}
       >
-        <p className="flex items-center gap-1.5 text-xs font-semibold">
+        <p className="ui-row-title">
           <HeartPulse size={13} className="shrink-0 text-accent" />
           项目健康度 {health.score} 分 · {health.grade}
           {health.progress != null && (
@@ -125,7 +125,7 @@ export function AssetHealth(props: {
         role="group"
         aria-label="按卡片状态筛选"
       >
-        <span className="text-xs font-medium text-dim">状态</span>
+        <span className="ui-label">状态</span>
         {counts.map((entry) => (
           <ToggleChip
             key={entry.key}

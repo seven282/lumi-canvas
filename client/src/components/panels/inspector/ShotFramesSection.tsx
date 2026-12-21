@@ -189,7 +189,7 @@ export function ShotFramesSection(input: {
               >
                 <Clapperboard size={15} /> 导出视频包（提示词 + 首尾帧 + 参考图）
               </Button>
-              <p className="mt-1.5 text-xs leading-relaxed text-dim">没挂首尾帧时先按参考描述生成两帧再打包，ZIP 含提示词、负面词、首尾帧与主体参考图。</p>
+              <p className="ui-hint-mt">没挂首尾帧时先按参考描述生成两帧再打包，ZIP 含提示词、负面词、首尾帧与主体参考图。</p>
               <div className="mt-3 border-t border-border pt-3">
                 <p className="field-label">
                   模型适配 · {videoModelOf(data.model).label}

@@ -73,7 +73,7 @@ export function TextStyleSection(props: {
                   ))}
                 </div>
                 <div className="mt-3 flex items-center gap-2">
-                  <span className="w-10 shrink-0 text-xs font-medium text-dim">
+                  <span className="ui-field-label">
                     字号
                   </span>
                   <Slider label="字号" min={12} max={96} step={1} value={Math.round(style.fontSize)} onChange={(v) =>
@@ -83,7 +83,7 @@ export function TextStyleSection(props: {
                     {Math.round(style.fontSize)}px
                   </span>
                 </div>
-                <div className="mt-2.5 flex items-center gap-1.5">
+                <div className="ui-row-gap-sm">
                   <IconButton
                     aria-label={style.bold ? "取消加粗" : "加粗"}
                     aria-pressed={style.bold}
@@ -121,10 +121,10 @@ export function TextStyleSection(props: {
                   </ToggleChip>
                 </div>
                 <div className="mt-3 flex items-center gap-1.5">
-                  <span className="w-10 shrink-0 text-xs font-medium text-dim">
+                  <span className="ui-field-label">
                     颜色
                   </span>
-                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                  <div className="ui-flex-wrap">
                     {swatch("", "color", "跟随主题颜色")}
                     {TEXT_COLORS.map((hex) =>
                       swatch(hex, "color", `文字颜色 ${hex}`),
@@ -147,11 +147,11 @@ export function TextStyleSection(props: {
                     </SwatchColorInput>
                   </div>
                 </div>
-                <div className="mt-2.5 flex items-center gap-1.5">
-                  <span className="w-10 shrink-0 text-xs font-medium text-dim">
+                <div className="ui-row-gap-sm">
+                  <span className="ui-field-label">
                     背景
                   </span>
-                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                  <div className="ui-flex-wrap">
                     {swatch("", "bg", "无背景")}
                     {TEXT_COLORS.map((hex) =>
                       swatch(hex, "bg", `背景色 ${hex}`),

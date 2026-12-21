@@ -20,7 +20,7 @@ export function CutoutSlider(props: {
   onChange: (v: number) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-xs font-medium text-dim">
+    <label className="ui-field-row">
       <span className="w-19 shrink-0">
         {props.label} {props.valueLabel}
       </span>

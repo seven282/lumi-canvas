@@ -298,7 +298,7 @@ export function AiModelSettings(props: {
                 <p className="truncate text-sm font-medium" data-i18n-ignore
                   title={`${m.name} · ${m.model}`}>
                   {m.name}
-                  <span className="ml-2 text-xs font-normal text-dim">
+                  <span className="ui-hint-inline">
                     {aiProviderPreset(m.provider).label} · {m.model}
                   </span>
                 </p>
@@ -459,7 +459,7 @@ export function AiModelSettings(props: {
                 改地址后需重新填 Key 才能测试或保存，避免已存的 Key 被发到新地址。
               </p>
             )}
-            <p className="text-xs leading-relaxed text-dim">
+            <p className="ui-hint">
               Key 以明文存服务端数据库（平台无密钥托管），不回传页面，
               导出/备份不含它。选自有模型时，卡片标题、内容与连线上下文
               会发往该地址；失败回落内置时同一内容再发内置模型。

@@ -230,11 +230,7 @@ export function LottieSection(props: {
       <Segmented<LottieLoop>
         label="循环"
         value={s.loop}
-        options={[
-          { value: "loop", label: "循环" },
-          { value: "pingpong", label: "往返" },
-          { value: "once", label: "单次" },
-        ]}
+        options={([["loop","循环"],["pingpong","往返"],["once","单次"]] as const).map(([value,label])=>({value,label}))}
         onChange={(v) => patch({ ...s, loop: v })}
       />
       <div className="mt-3 grid grid-cols-2 gap-1.5" role="group" aria-label="导出 Lottie">
@@ -261,7 +257,7 @@ export function LottieSection(props: {
       >
         <Upload size={15} /> {props.node.imageUrl ? "替换动画文件" : "上传 Lottie JSON"}
       </Button>
-      <p className="mt-2 text-xs leading-relaxed text-dim">
+      <p className="ui-hint-mt2">
         画布上自动播放；导出 JSON 完整无损，表达式不在画布运行。
       </p>
     </div>

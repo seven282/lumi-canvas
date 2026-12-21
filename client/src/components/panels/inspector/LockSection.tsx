@@ -47,7 +47,7 @@ export function LockSection(input: {
                 {locked ? "解锁" : "锁定"}
               </ToggleChip>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-dim">锁定只是防改参考图与提示词，不能锁脸；生成时参考图转文字描述。</p>
+            <p className="ui-hint-mt">锁定只是防改参考图与提示词，不能锁脸；生成时参考图转文字描述。</p>
             {node.kind === "subject" && (
               <div className="mt-3 border-t border-border pt-3">
                 <p className="field-label">
@@ -84,7 +84,7 @@ export function LockSection(input: {
                     })}
                   </div>
                 )}
-                <p className="mt-2 text-xs leading-relaxed text-dim">
+                <p className="ui-hint-mt2">
                   引用时拼入一致性提示词；参考图转描述，不能锁脸。
                 </p>
               </div>

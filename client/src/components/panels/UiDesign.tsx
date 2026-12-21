@@ -402,7 +402,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
         ))}
       </div>
       {!reviewMode && (<div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border bg-surface px-3 py-1.5" role="group" aria-label="响应式断点预览">
-        <span className="text-xs font-medium text-dim">断点预览</span>
+        <span className="ui-label">断点预览</span>
         {UI_BREAKPOINTS.map((bp) => (
           <Chip
             key={bp.key}

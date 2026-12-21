@@ -13,7 +13,7 @@ export function UiPreflight(props: { design: UiDesign }) {
       role="group"
       aria-label="导出预检"
     >
-      <p className="flex items-center gap-1.5 text-sm font-semibold">
+      <p className="ui-panel-title">
         {issues.some((i) => i.severity === "error") ? (
           <TriangleAlert size={15} className="shrink-0 text-danger" />
         ) : (

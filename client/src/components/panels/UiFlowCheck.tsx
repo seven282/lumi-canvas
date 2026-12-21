@@ -24,7 +24,7 @@ export function UiFlowCheck(props: {
   const outOf = (nodeId: number) =>
     report.links.filter((l) => l.fromNodeId === nodeId);
   return (
-    <section aria-label="原型流程图与页面跳转检查" className="rounded-card bg-surface-2 p-3">
+    <section aria-label="原型流程图与页面跳转检查" className="ui-soft-card">
       <h3 className="flex items-center gap-1.5 text-label font-semibold">
         <Route size={15} className="text-accent" />
         原型流程图 · 跳转检查
@@ -36,7 +36,7 @@ export function UiFlowCheck(props: {
             <div key={col.depth} className="flex shrink-0 items-start gap-1.5">
               {i > 0 && <ArrowRight size={15} className="mt-3 shrink-0 text-dim" />}
               <div className="flex w-33 flex-col gap-1.5">
-                <p className="text-xs font-medium text-dim">
+                <p className="ui-label">
                   {col.depth === -1 ? "到不了" : col.depth === 0 ? "当前页" : `第 ${col.depth} 跳`}
                 </p>
                 {col.boards.map((board) => (
@@ -92,7 +92,7 @@ export function UiFlowCheck(props: {
         </div>
       )}
       {report.unlinkedButtons.length > 0 && boards.length > 1 && (
-        <p className="mt-2 text-xs leading-relaxed text-dim">
+        <p className="ui-hint-mt2">
           本页还有 {report.unlinkedButtons.length} 个按钮/标签没设跳转：
           {report.unlinkedButtons.slice(0, 4).map((b) => b.name).join("、")}
           {report.unlinkedButtons.length > 4 ? "…" : ""}。选中它在属性里设「点击跳转」。

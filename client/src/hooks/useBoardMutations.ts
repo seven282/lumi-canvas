@@ -1,7 +1,7 @@
 // Component engineering (v1.3.3): board mutations split verbatim from
 // useBoardActions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { applyNodeEdgePatch, patchBoardData, removeBoardEdges, removeBoardNodes, upsertBoardEdges, upsertBoardNodes } from "../lib/board-patch";
+import { patchBoardData, patchOrRefetch, upsertBoardEdges } from "../lib/board-patch";
 import type { CanvasNode } from "../lib/types";
 import { findFreeSpotNear } from "../lib/layout-smart";
 import { useMutation } from "@tanstack/react-query";
@@ -40,9 +40,7 @@ export function useBoardMutations(props: BoardActionsProps) {
       setSelectedEdgeId(null);
       markFreshNode(node.id);
       if (node.kind === "text") setEditingTextId(node.id);
-      if (!applyBoardPatch((old) => upsertBoardNodes(old, [node]), 1)) {
-        invalidateBoard("no-cache-fallback");
-      }
+      patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node] });
     },
     onError: (_e, args) =>
       showError("新建卡片失败，内容没丢", () => createNode.mutate(args)),
@@ -82,9 +80,7 @@ export function useBoardMutations(props: BoardActionsProps) {
       }
       const { id, expectedUpdatedAt: _expected, ...rest } = args;
       const patch: Partial<CanvasNode> = { ...rest, ...(result.updatedAt ? { updatedAt: result.updatedAt } : {}) };
-      if (!patchBoardNodes(new Map([[id, patch]]), queued ? 0 : 1)) {
-        invalidateBoard("no-cache-fallback");
-      }
+      patchOrRefetch(patchBoard, invalidateBoard, { nodePatches: new Map([[id, patch]]) }, queued ? 0 : 1);
     },
     onError: (e, args) => {
       const message = e instanceof Error ? e.message : "";
@@ -116,9 +112,7 @@ export function useBoardMutations(props: BoardActionsProps) {
         actionLabel: "撤销",
         onAction: () => undoDelete([id]),
       });
-      if (!applyBoardPatch((old) => removeBoardNodes(old, [id]), 1)) {
-        invalidateBoard("no-cache-fallback");
-      }
+      patchOrRefetch(patchBoard, invalidateBoard, { removeNodeIds: [id] });
     },
     onError: (_e, id) => showError("删除失败", () => deleteNode.mutate(id)),
   });
@@ -128,9 +122,7 @@ export function useBoardMutations(props: BoardActionsProps) {
       setSelectedId(node.id);
       markFreshNode(node.id);
       showNotice("已复制一张");
-      if (!applyBoardPatch((old) => upsertBoardNodes(old, [node]), 1)) {
-        invalidateBoard("no-cache-fallback");
-      }
+      patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node] });
     },
     onError: (_e, id) => showError("复制失败", () => duplicateNode.mutate(id)),
   });
@@ -138,10 +130,10 @@ export function useBoardMutations(props: BoardActionsProps) {
     mutationFn: (id: number) => api.clearImage({ nodeId: id }),
     onSuccess: (result, id) => {
       showNotice("图片已移除");
-      if (!patchBoardNodes(new Map([[id, {
+      patchOrRefetch(patchBoard, invalidateBoard, { nodePatches: new Map([[id, {
         imageUrl: null, thumbUrl: null, imageBlobKey: null, thumbBlobKey: null,
         updatedAt: result.updatedAt,
-      }]]))) invalidateBoard("no-cache-fallback");
+      }]]) });
     },
     onError: () => showNotice("移除失败，请再试一次"),
   });
@@ -206,9 +198,7 @@ export function useBoardMutations(props: BoardActionsProps) {
         actionLabel: "撤销",
         onAction: () => undo(),
       });
-      if (!applyBoardPatch((old) => removeBoardEdges(old, [id]), 1)) {
-        invalidateBoard("no-cache-fallback");
-      }
+      patchOrRefetch(patchBoard, invalidateBoard, { removeEdgeIds: [id] });
     },
     onError: (_e, id) => showError("删除连线失败", () => deleteEdge.mutate(id)),
   });
@@ -216,11 +206,11 @@ export function useBoardMutations(props: BoardActionsProps) {
     mutationFn: (args: Parameters<typeof api.uploadImage>[0]) => api.uploadImage(args),
     onSuccess: (result, args) => {
       showNotice("参考图已放上卡片");
-      if (!patchBoardNodes(new Map([[args.nodeId, {
+      patchOrRefetch(patchBoard, invalidateBoard, { nodePatches: new Map([[args.nodeId, {
         imageUrl: result.imageUrl, thumbUrl: result.thumbUrl,
         imageBlobKey: result.imageBlobKey, thumbBlobKey: result.thumbBlobKey,
         updatedAt: result.updatedAt,
-      }]]))) invalidateBoard("no-cache-fallback");
+      }]]) });
     },
     onError: (e, args) =>
       showError(e instanceof Error ? e.message : "上传失败", () =>
@@ -237,10 +227,7 @@ export function useBoardMutations(props: BoardActionsProps) {
       setSelectedEdgeId(null);
       markFreshNode(node.id);
       showNotice(`生成好了，新卡「${node.title}」已落到画布上${referenceUsed ? "（参考已转描述）" : ""}`);
-      if (!applyBoardPatch(
-        (old) => applyNodeEdgePatch(old, { nodes: [node], edges: [edge] }),
-        1,
-      )) invalidateBoard("no-cache-fallback");
+      patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node], edges: [edge] });
       window.setTimeout(
         () => revealSpot(node.x, node.y, node.w, node.h),
         60,
@@ -317,9 +304,7 @@ export function useBoardMutations(props: BoardActionsProps) {
         actionLabel: "撤销",
         onAction: () => undoDelete(ids),
       });
-      if (!applyBoardPatch((old) => removeBoardNodes(old, ids), 1)) {
-        invalidateBoard("no-cache-fallback");
-      }
+      patchOrRefetch(patchBoard, invalidateBoard, { removeNodeIds: ids });
     },
     onError: (_e, ids) =>
       showError("批量删除失败", () => deleteNodes.mutate(ids)),
@@ -331,11 +316,7 @@ export function useBoardMutations(props: BoardActionsProps) {
       setSelection(created.map((n) => n.id));
       setSelectedEdgeId(null);
       showNotice(`已复制 ${created.length} 张卡`);
-      const patched = applyBoardPatch(
-        (old) => applyNodeEdgePatch(old, { nodes: created, edges: createdEdges }),
-        1,
-      );
-      if (!patched) invalidateBoard("no-cache-fallback");
+      patchOrRefetch(patchBoard, invalidateBoard, { nodes: created, edges: createdEdges });
     },
     onError: (_e, args) => showError("复制失败", () => cloneNodes.mutate(args)),
   });

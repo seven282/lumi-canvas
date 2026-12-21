@@ -71,7 +71,7 @@ export const AssetRow = memo(function AssetRow(props: {
               <FavoriteStar size={13} className="shrink-0" />
             )}
           </span>
-          <span className="block truncate text-xs text-dim" title={`${n.kind === "frame" ? `${frameMemberCount} 张卡` : (summaryLines(n)[0] ?? "还没填内容")}${isHidden(n) ? " · 已隐藏" : ""}${tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}${sortMode === "usage" ? ` · 使用 ${usageCount} 次` : ""}${sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString(localeTag())}` : ""}`}>
+          <span className="ui-trunc-dim" title={`${n.kind === "frame" ? `${frameMemberCount} 张卡` : (summaryLines(n)[0] ?? "还没填内容")}${isHidden(n) ? " · 已隐藏" : ""}${tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}${sortMode === "usage" ? ` · 使用 ${usageCount} 次` : ""}${sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString(localeTag())}` : ""}`}>
             {n.kind === "frame"
               ? `${frameMemberCount} 张卡`
               : (summaryLines(n)[0] ?? "还没填内容")}
@@ -87,7 +87,7 @@ export const AssetRow = memo(function AssetRow(props: {
         aria-pressed={isSimilar}
         title="相似推荐"
         onClick={() => onToggleSimilar(n.id)}
-        variant="row" width={32} shape="square" active={isSimilar} className="shrink-0 justify-center hover:bg-surface"
+        variant="row" width={32} shape="square" active={isSimilar} className="ui-icon-center"
       >
         <Sparkles size={15} />
       </IconButton>
@@ -95,7 +95,7 @@ export const AssetRow = memo(function AssetRow(props: {
         <IconButton
           aria-label={`预览${n.title || "未命名"}的图片`}
           onClick={() => onPreview(n)}
-          variant="row" width={32} shape="square" className="shrink-0 justify-center hover:bg-surface"
+          variant="row" width={32} shape="square" className="ui-icon-center"
         >
           <Maximize size={15} />
         </IconButton>
@@ -105,7 +105,7 @@ export const AssetRow = memo(function AssetRow(props: {
         aria-pressed={isHidden(n)}
         title={isHidden(n) ? "显示这张卡" : "隐藏这张卡"}
         onClick={() => onToggleHidden(n)}
-        variant="row" width={32} shape="square" className="shrink-0 justify-center hover:bg-surface"
+        variant="row" width={32} shape="square" className="ui-icon-center"
       >
         {isHidden(n) ? <EyeOff size={15} /> : <Eye size={15} />}
       </IconButton>
@@ -113,7 +113,7 @@ export const AssetRow = memo(function AssetRow(props: {
         aria-label={`${isFavorite(n) ? "取消收藏" : "收藏"}${n.title || "未命名"}`}
         aria-pressed={isFavorite(n)}
         onClick={() => onToggleFavorite(n)}
-        variant="row" width={32} shape="square" className="shrink-0 justify-center hover:bg-surface"
+        variant="row" width={32} shape="square" className="ui-icon-center"
       >
         <FavoriteStar size={15} filled={isFavorite(n)} />
       </IconButton>

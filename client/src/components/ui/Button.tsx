@@ -1,14 +1,8 @@
 // Unified buttons — the only place button chrome is defined.
-// Variants map to the .ui-* specs in styles/components-*.css;
-// callers pass layout classes only (margin / flex / position),
-// never a re-invented button style. The family covers every
-// button shape in the app (v1.6.25, component-engineering
-// batch 4): pill (Button), icon (IconButton), dark bar
-// (DarkBarButton), selectable pill (ToggleChip), list row
-// (RowButton), colour swatch (SwatchButton), thumbnail tile
-// (TileButton), inline text action (TextButton) and the bare
-// semantic surface (Pressable) for canvas geometry that is
-// genuinely one-off (ports, minimap, hotspots).
+// Variants map to .ui-* specs in styles/components-*.css;
+// callers pass layout classes only, never a re-invented style.
+// Family: pill / icon / dark bar / toggle chip / row / swatch
+// / tile / text / bare Pressable (one-off canvas geometry).
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { Loader2 } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";

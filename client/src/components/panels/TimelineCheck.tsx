@@ -120,7 +120,7 @@ export function TimelineCheck(props: {
                     variant="bare" size="xs" title={`镜 ${row.seqLabel} ${row.title || "未命名镜头"}${row.issues.length > 0 ? ` · ${row.issues.join("、")}` : ""}`} className="flex-1 min-w-0 truncate text-xs"
                     onClick={() => props.onSelect(shot)}
                   >
-                    <span className="font-semibold tabular-nums">镜 {row.seqLabel}</span>{" "}
+                    <span className="ui-num">镜 {row.seqLabel}</span>{" "}
                     {row.title || "未命名镜头"}
                     {row.issues.length > 0 && (
                       <span className="font-medium text-danger"> · {row.issues.join("、")}</span>
@@ -150,7 +150,7 @@ export function TimelineCheck(props: {
               return (
                 <li key={shot.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface-2 px-2 py-1.5">
                   <span className="min-w-0 flex-1 truncate text-xs" title={`镜 ${shotSeqLabel(shot, i)} ${dialogue} · ${formatTimecode((range?.start ?? 0) + offset)} · ${subOffsetLabel(offset)}`}>
-                    <span className="font-semibold tabular-nums">镜 {shotSeqLabel(shot, i)}</span>{" "}
+                    <span className="ui-num">镜 {shotSeqLabel(shot, i)}</span>{" "}
                     {dialogue}
                     <span className="text-dim">
                       {" "}· {formatTimecode((range?.start ?? 0) + offset)} · {subOffsetLabel(offset)}

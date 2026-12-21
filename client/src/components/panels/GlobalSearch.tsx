@@ -322,7 +322,7 @@ export function GlobalSearch(props: {
             sections.map((sec) => (
               <div key={sec.label} className="mb-1">
                 <div className="flex items-center justify-between px-2.5 pb-1 pt-2">
-                  <p className="text-xs font-medium text-dim">
+                  <p className="ui-label">
                     {sec.label}
                   </p>
                   {sec.action && (
@@ -378,7 +378,7 @@ export function GlobalSearch(props: {
                           <span className="block truncate text-sm font-medium" title={item.title} data-i18n-ignore>
                             {item.title}
                           </span>
-                          <span className="block truncate text-xs text-dim" title={item.subtitle}>
+                          <span className="ui-trunc-dim" title={item.subtitle}>
                             {item.subtitle}
                           </span>
                         </span>

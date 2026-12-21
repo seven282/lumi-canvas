@@ -94,7 +94,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
           <div className="relative min-w-0 flex-1">
             <Search
               size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim"
+              className="ui-icon-inset"
             />
             <Input
               aria-label="搜索资产"

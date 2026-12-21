@@ -98,7 +98,7 @@ export function WatermarkFold(props: {
           value={props.opacity}
           onChange={props.onOpacity}
         />
-        <p className="text-xs leading-relaxed text-dim">
+        <p className="ui-hint">
           预览就在图上；下载时烧录进图，「存为新卡」不带水印。
         </p>
       </div>

@@ -34,7 +34,7 @@ export function EmotionCurve(props: {
     .map((pair) => pair.split(",").map(Number) as [number, number]);
   return (
     <div aria-label="镜头情绪曲线" className="px-3.5 pt-1.5">
-      <p className="text-xs leading-relaxed text-dim">
+      <p className="ui-hint">
         情绪曲线：{summary.verdict}
         <span className="ml-1">
           （按每镜标题/场景/台词里的情绪词估算，点圆点定位到镜）
@@ -118,7 +118,7 @@ export function ExportNamingPicker(props: {
       role="group"
       aria-label="导出命名规则"
     >
-      <span className="text-xs font-medium text-dim">
+      <span className="ui-label">
         导出命名
       </span>
       {EXPORT_NAMING_RULES.map((item) => (
@@ -130,7 +130,7 @@ export function ExportNamingPicker(props: {
           onClick={() => pick(item.key)}
         />
       ))}
-      <span role="status" className="text-xs tabular-nums text-dim">
+      <span role="status" className="ui-num-dim">
         如 {exportFileName(props.boardName || "未命名项目", "分镜表", "csv", rule)}
       </span>
     </div>

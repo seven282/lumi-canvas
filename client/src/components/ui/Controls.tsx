@@ -14,8 +14,8 @@ export function Segmented<T extends string | number>(props: {
   disabled?: boolean;
 }) {
   return (
-    <div className="mt-2.5 flex items-center gap-2">
-      <span className="w-10 shrink-0 text-xs font-medium text-dim">{props.label}</span>
+    <div className="ui-row-gap">
+      <span className="ui-field-label">{props.label}</span>
       <div className="flex min-w-0 flex-1 gap-1" role="group" aria-label={props.label}>
         {props.options.map((o) => (
           <ToggleChip

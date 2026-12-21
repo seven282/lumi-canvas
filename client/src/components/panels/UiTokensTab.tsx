@@ -118,7 +118,7 @@ export function UiTokensTab(props: {
         <div key={label} className="flex flex-col items-center gap-1">
           <span aria-hidden="true" className="block rounded-micro bg-accent-soft"
             style={{ width: Math.max(4, design.theme.space * mult), height: Math.max(4, design.theme.space * mult) }} />
-          <span className="text-xs tabular-nums text-dim">{label} {Math.round(design.theme.space * mult)}</span>
+          <span className="ui-num-dim">{label} {Math.round(design.theme.space * mult)}</span>
         </div>
       ))}
     </div>

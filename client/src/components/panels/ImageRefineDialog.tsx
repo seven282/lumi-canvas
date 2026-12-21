@@ -15,7 +15,7 @@ import { canvasToUpload, computeCutoutAsync, referencePayloadFor } from "../../l
 import { loadImageElement } from "../../lib/image-hash-annotations";
 import { isLocked } from "../../lib/node-utils";
 import { type CanvasNode } from "../../lib/types";
-import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { Button, RowButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Segmented } from "../ui/Controls";
@@ -89,8 +89,7 @@ export function ImageRefineDialog(props: {
       .createEdge({ boardId: node.boardId, fromId: node.id, toId: created.id, label: edgeLabel })
       .catch(() => null);
     // Land the card locally (151); callers no longer refetch.
-    if (!props.patchBoard(
-      (old) => applyNodeEdgePatch(old, {
+    patchOrRefetch(props.patchBoard, props.invalidate, {
         nodes: [created],
         edges: link ? [link.edge] : [],
         nodePatches: uploaded
@@ -101,9 +100,7 @@ export function ImageRefineDialog(props: {
               updatedAt: uploaded.updatedAt,
             }]])
           : undefined,
-      }),
-      1 + (uploaded ? 1 : 0) + (link?.created ? 1 : 0),
-    )) props.invalidate("no-cache-fallback");
+      }, 1 + (uploaded ? 1 : 0) + (link?.created ? 1 : 0));
     return { id: created.id, linked: link != null };
   };
 
@@ -157,12 +154,9 @@ export function ImageRefineDialog(props: {
     try {
       const data = { ...node.data, prompt: result.promptEn, negative: result.negative };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        }),
-        1,
-      )) props.invalidate("no-cache-fallback");
+        });
       props.showNotice("已写回本卡");
       props.onClose();
     } catch (e) {
@@ -307,7 +301,7 @@ export function ImageRefineDialog(props: {
 
         {tab === "reverse" && (
           <div className="mt-4">
-            <p className="text-xs leading-relaxed text-dim">
+            <p className="ui-hint">
               AI 看图反推出可复现同款画面的提示词：英文提示词、中文说明、负面词和风格标签，可改再存。
             </p>
             {!result ? (
@@ -419,7 +413,7 @@ export function ImageRefineDialog(props: {
               options={[0, 1, 2, 4].map((v) => ({ value: v, label: v === 0 ? "不裁" : `${v}%` }))}
               onChange={setInset}
             />
-            <p className="mt-2 text-xs leading-relaxed text-dim">
+            <p className="ui-hint-mt2">
               切成单卡排在原图右侧，并连回原图。
             </p>
             <Button variant="primary" className="mt-3 w-full"
@@ -435,7 +429,7 @@ export function ImageRefineDialog(props: {
 
         {tab === "views" && (
           <div className="mt-4 space-y-2">
-            <p className="text-xs leading-relaxed text-dim">
+            <p className="ui-hint">
               一键预设走多角度生成（参考图转文字描述，不能锁脸），每个角度一张卡，自动填进资产槽。
             </p>
             {VIEW_PRESETS.map((preset) => (
@@ -451,7 +445,7 @@ export function ImageRefineDialog(props: {
                 <Rotate3d size={17} className="shrink-0 text-accent" />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">{preset.label}</span>
-                  <span className="block truncate text-xs text-dim" title={preset.desc}>{preset.desc}</span>
+                  <span className="ui-trunc-dim" title={preset.desc}>{preset.desc}</span>
                 </span>
               </RowButton>
             ))}
@@ -460,7 +454,7 @@ export function ImageRefineDialog(props: {
 
         {tab === "layers" && (
           <div className="mt-4">
-            <p className="text-xs leading-relaxed text-dim">
+            <p className="ui-hint">
               拆成主体层和背景层，可单独换背景。
             </p>
             <Button variant="primary" className="mt-3 w-full"

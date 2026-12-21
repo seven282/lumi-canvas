@@ -72,7 +72,7 @@ function PerfProfile(props: {
   };
   return (
     <div aria-label="画布性能剖析" className="mb-2 rounded-card bg-surface-2 p-3.5">
-      <p className="flex items-center gap-1.5 text-sm font-semibold">
+      <p className="ui-panel-title">
         <Play size={17} className="text-accent" /> 性能剖析
         {result && (
           <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${result.level === "high" ? "bg-danger-soft text-danger" : result.level === "warn" ? "bg-warning-soft text-warning" : "bg-success-soft text-success"}`}>
@@ -93,10 +93,10 @@ function PerfProfile(props: {
       {result && (
         <>
           <div className="mt-2 grid grid-cols-2 gap-2 text-label">
-            <p>FPS<br /><span className="font-semibold tabular-nums">{result.fps}</span></p>
-            <p>平均 / P95 帧<br /><span className="font-semibold tabular-nums">{result.avgMs} / {result.p95Ms} ms</span></p>
-            <p>最慢一帧<br /><span className="font-semibold tabular-nums">{result.worstMs} ms</span></p>
-            <p>卡顿帧（&gt;50ms）<br /><span className="font-semibold tabular-nums">{result.jankFrames} / {result.frames} 帧</span>{longTasks != null && <span className="text-dim"> · 长任务 {longTasks}</span>}</p>
+            <p>FPS<br /><span className="ui-num">{result.fps}</span></p>
+            <p>平均 / P95 帧<br /><span className="ui-num">{result.avgMs} / {result.p95Ms} ms</span></p>
+            <p>最慢一帧<br /><span className="ui-num">{result.worstMs} ms</span></p>
+            <p>卡顿帧（&gt;50ms）<br /><span className="ui-num">{result.jankFrames} / {result.frames} 帧</span>{longTasks != null && <span className="text-dim"> · 长任务 {longTasks}</span>}</p>
           </div>
           <p className="mt-2 text-label leading-relaxed text-dim">{result.advice}</p>
           {result.level !== "ok" && !props.smoothMode && (
@@ -128,7 +128,7 @@ function GenerationCost() {
     o === "portrait" ? "竖版" : o === "landscape" ? "横版" : o === "square" ? "方图" : o;
   return (
     <div aria-label="生成成本统计" className="mb-2 rounded-card bg-surface-2 p-3.5">
-      <p className="flex items-center gap-1.5 text-sm font-semibold">
+      <p className="ui-panel-title">
         <Coins size={17} className="text-accent" /> 生成成本统计
         <span className="text-xs font-normal text-dim">按生成次数计</span>
       </p>
@@ -157,12 +157,12 @@ function GenerationCost() {
           <div aria-label="近 14 天生成趋势" className="mt-3 flex h-16 items-end gap-1">
             {data.byDay.map((d) => (
               <div key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                <span className="text-xs tabular-nums text-dim">{d.count > 0 ? d.count : ""}</span>
+                <span className="ui-num-dim">{d.count > 0 ? d.count : ""}</span>
                 <div
                   className="w-full rounded-t-micro bg-accent"
                   style={{ height: `${Math.max(4, (d.count / maxDay) * 40)}px`, opacity: d.count > 0 ? 1 : 0.25 }}
                 />
-                <span className="text-xs tabular-nums text-dim">{d.day.slice(8)}</span>
+                <span className="ui-num-dim">{d.day.slice(8)}</span>
               </div>
             ))}
           </div>
@@ -244,24 +244,24 @@ export function OpsTab(props: {
                 });
                 return (
                   <div aria-label="画布性能" className="mb-2 rounded-card bg-surface-2 p-3.5">
-                    <p className="flex items-center gap-1.5 text-sm font-semibold">
+                    <p className="ui-panel-title">
                       <Gauge size={17} className="text-accent" /> 画布性能
                       <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${assessment.level === "high" ? "bg-danger-soft text-danger" : assessment.level === "warn" ? "bg-warning-soft text-warning" : "bg-success-soft text-success"}`}>
                         {assessment.level === "high" ? "偏重" : assessment.level === "warn" ? "略重" : "流畅"}
                       </span>
                     </p>
                     <div className="mt-2 grid grid-cols-2 gap-2 text-label">
-                      <p>打开耗时<br /><span className="font-semibold tabular-nums">{props.perf.openMs != null ? `${props.perf.openMs} ms` : "测量中…"}</span></p>
-                      <p>卡片 / 图片卡<br /><span className="font-semibold tabular-nums">{formatNumber(props.perf.nodeCount)} / {formatNumber(props.perf.imageCount)} 张</span></p>
-                      <p>当前渲染<br /><span className="font-semibold tabular-nums">{formatNumber(props.perf.visibleCount)} 张</span><span className="text-dim">（画布外不渲染）</span></p>
-                      <p>页面内存<br /><span className="font-semibold tabular-nums">{heapUsedMb != null ? `${Math.round(heapUsedMb)} MB` : "浏览器不提供"}</span>{deviceMemoryGb != null && <span className="text-dim"> · 设备约 {deviceMemoryGb}GB</span>}</p>
+                      <p>打开耗时<br /><span className="ui-num">{props.perf.openMs != null ? `${props.perf.openMs} ms` : "测量中…"}</span></p>
+                      <p>卡片 / 图片卡<br /><span className="ui-num">{formatNumber(props.perf.nodeCount)} / {formatNumber(props.perf.imageCount)} 张</span></p>
+                      <p>当前渲染<br /><span className="ui-num">{formatNumber(props.perf.visibleCount)} 张</span><span className="text-dim">（画布外不渲染）</span></p>
+                      <p>页面内存<br /><span className="ui-num">{heapUsedMb != null ? `${Math.round(heapUsedMb)} MB` : "浏览器不提供"}</span>{deviceMemoryGb != null && <span className="text-dim"> · 设备约 {deviceMemoryGb}GB</span>}</p>
                     </div>
                     {assessment.reasons.length > 0 && (
                       <ul className="mt-2 list-disc space-y-0.5 pl-4 text-label leading-relaxed text-dim">
                         {assessment.reasons.map((r) => <li key={r}>{r}</li>)}
                       </ul>
                     )}
-                    <div className="mt-2.5 flex items-center gap-2">
+                    <div className="ui-row-gap">
                       <Switch checked={props.perf.smoothMode} label="流畅模式开关"
                         onChange={(v) => props.onToggleSmoothMode(v)} />
                       <p className="min-w-0 flex-1 text-label">
@@ -281,7 +281,7 @@ export function OpsTab(props: {
               <PerfProfile smoothMode={props.perf.smoothMode} onToggleSmoothMode={props.onToggleSmoothMode} />
               <GenerationCost />
               <div className="grid grid-cols-2 gap-2" role="status" aria-label="运行状态概览">
-                <div className="rounded-card bg-surface-2 p-3">
+                <div className="ui-soft-card">
                   <p className="text-xs text-dim">服务状态</p>
                   <p className="mt-1 text-sm font-semibold">
                     {healthQuery.isPending
@@ -299,7 +299,7 @@ export function OpsTab(props: {
                     </Button>
                   )}
                 </div>
-                <div className="rounded-card bg-surface-2 p-3">
+                <div className="ui-soft-card">
                   <p className="text-xs text-dim">待同步离线编辑</p>
                   <p className="mt-1 text-sm font-semibold">
                     {props.offlineQueueCount} 项
@@ -313,7 +313,7 @@ export function OpsTab(props: {
                     </Button>
                   )}
                 </div>
-                <div className="rounded-card bg-surface-2 p-3">
+                <div className="ui-soft-card">
                   <p className="text-xs text-dim">近 1 小时生成 / AI</p>
                   <p className="mt-1 text-sm font-semibold">
                     {opsQuery.data
@@ -324,7 +324,7 @@ export function OpsTab(props: {
                     防刷上限：每分钟 60 次
                   </p>
                 </div>
-                <div className="rounded-card bg-surface-2 p-3">
+                <div className="ui-soft-card">
                   <p className="text-xs text-dim">本机记录</p>
                   <p className="mt-1 text-sm font-semibold">
                     错误 {localSummary.errors} · 慢操作 {localSummary.slow} ·

@@ -118,7 +118,7 @@ export function ShotQcSection(input: {
                 ))}
               </div>
               {verdict === "需修复" && (
-                <p className="mt-1.5 text-xs leading-relaxed text-dim">修复只改一个变量；备注在质检备注里写。</p>
+                <p className="ui-hint-mt">修复只改一个变量；备注在质检备注里写。</p>
               )}
             </InspectorSection>
           );

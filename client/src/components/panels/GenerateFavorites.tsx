@@ -56,7 +56,7 @@ export function PromptHistoryFavorites(props: {
         aria-label="提示词历史"
       >
         {props.history.length > 0 && (
-          <span className="text-xs font-medium text-dim">历史</span>
+          <span className="ui-label">历史</span>
         )}
         {props.history.slice(0, 6).map((entry) => (
           <Chip
@@ -102,7 +102,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
         role="group"
         aria-label="模型参数对比：选两个预设"
       >
-        <span className="text-xs font-medium text-dim">
+        <span className="ui-label">
           参数对比（选两个）
         </span>
         {props.presets.map((preset) => (

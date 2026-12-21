@@ -24,7 +24,7 @@ function SubjectRow(props: {
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold" title={props.title} data-i18n-ignore={props.title !== "未命名主体" ? true : undefined}>{props.title}</span>
-        <span className="block truncate text-xs text-dim" title={props.sub}>{props.sub}</span>
+        <span className="ui-trunc-dim" title={props.sub}>{props.sub}</span>
         {props.summary != null && (
           <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-dim">{props.summary}</span>
         )}
@@ -71,7 +71,7 @@ export function SubjectPanel(props: {
       <AssetsHeader tab={props.tab} onTabChange={props.onTabChange} countLabel={library.data?.truncated ? `${items.length} 个主体（共 ${library.data.total} 件资产，只载入前 ${library.data.items.length}）` : `${items.length} 个主体`} onClose={props.onClose} />
       <div className="flex items-center gap-1.5 px-3 pt-2.5">
         <div className="relative min-w-0 flex-1">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim" />
+          <Search size={15} className="ui-icon-inset" />
           <Input
             aria-label="搜索主体"
             variant="pill" className="pl-9"

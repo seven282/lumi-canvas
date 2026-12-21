@@ -40,8 +40,8 @@ export function PropsSection(props: {
             )}
             <Input variant="compact" aria-label="标签，用空格分隔" className="min-w-0 flex-1" value={data.tags ?? ""} placeholder="标签，空格分隔" onChange={(e) => setData((d) => ({ ...d, tags: e.target.value }))} />
           </div>
-          <div className="mt-2.5 flex items-center gap-1.5">
-            <span className="w-10 shrink-0 text-xs font-medium text-dim">
+          <div className="ui-row-gap-sm">
+            <span className="ui-field-label">
               标记色
             </span>
             {Object.entries(CARD_COLORS).map(([key, hex]) => (
@@ -59,9 +59,9 @@ export function PropsSection(props: {
             ))}
           </div>
           {node.kind !== "frame" && node.kind !== "text" && node.kind !== "shape" && node.kind !== "audio" && node.kind !== "lottie" && (
-            <div className="mt-2.5 flex items-center gap-2">
+            <div className="ui-row-gap">
               <label
-                className="w-10 shrink-0 text-xs font-medium text-dim"
+                className="ui-field-label"
                 htmlFor="field-cover"
               >
                 封面图

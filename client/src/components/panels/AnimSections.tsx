@@ -288,14 +288,14 @@ export function ImageAnimSection(props: {
       ))}
 
       <div className="mt-3 flex items-center gap-2">
-        <span className="w-10 shrink-0 text-xs font-medium text-dim">时长</span>
+        <span className="ui-field-label">时长</span>
         <Slider label="动画单次时长（秒）" min={0.4} max={6} step={0.1} value={s.durationSec} onChange={(v) => patch({ ...s, durationSec: v })} />
         <span className="w-16 shrink-0 text-right text-xs tabular-nums text-dim">
           {s.durationSec.toFixed(1)}秒/次
         </span>
       </div>
       <div className="mt-2 flex items-center gap-2">
-        <span className="w-10 shrink-0 text-xs font-medium text-dim">幅度</span>
+        <span className="ui-field-label">幅度</span>
         <Slider label="动画幅度" min={0} max={100} step={1} value={Math.round(s.intensity * 100)} onChange={(v) => patch({ ...s, intensity: v / 100 })} />
         <span className="w-16 shrink-0 text-right text-xs tabular-nums text-dim">
           {Math.round(s.intensity * 100)}%
@@ -310,30 +310,19 @@ export function ImageAnimSection(props: {
       <Segmented<AnimLoop>
         label="循环"
         value={s.loop}
-        options={[
-          { value: "loop", label: "循环" },
-          { value: "pingpong", label: "往返" },
-          { value: "once", label: "单次" },
-        ]}
+        options={([["loop","循环"],["pingpong","往返"],["once","单次"]] as const).map(([value,label])=>({value,label}))}
         onChange={(v) => patch({ ...s, loop: v })}
       />
       <Segmented<AnimEasing>
         label="缓动"
         value={s.easing}
-        options={[
-          { value: "smooth", label: "平滑" },
-          { value: "linear", label: "匀速" },
-        ]}
+        options={([["smooth","平滑"],["linear","匀速"]] as const).map(([value,label])=>({value,label}))}
         onChange={(v) => patch({ ...s, easing: v })}
       />
       <Segmented<AnimBg>
         label="背景"
         value={s.bg}
-        options={[
-          { value: "transparent", label: "透明" },
-          { value: "white", label: "白色" },
-          { value: "black", label: "黑色" },
-        ]}
+        options={([["transparent","透明"],["white","白色"],["black","黑色"]] as const).map(([value,label])=>({value,label}))}
         onChange={(v) => patch({ ...s, bg: v })}
       />
       <Segmented
@@ -400,7 +389,7 @@ export function ImageAnimSection(props: {
         <Wand2 size={15} /> 一键动态表情包
         <span className="text-xs font-normal opacity-80">弹跳 · 透明 · 360 GIF</span>
       </Button>
-      <p className="mt-2 text-xs leading-relaxed text-dim">
+      <p className="ui-hint-mt2">
         {s.loop === "once"
           ? "单次模式：GIF / WebP / MP4 / Lottie 都只播一遍。"
           : "GIF / WebP / Lottie 无限循环，MP4 录两遍（本机不支持 MP4 时自动存 WebM）。"}

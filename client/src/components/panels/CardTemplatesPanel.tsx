@@ -3,7 +3,7 @@
 import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
-import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { Button, IconButton, RowButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { EmptyState, SkeletonRows } from "../ui/Feedback";
@@ -45,10 +45,7 @@ export function CardTemplatesPanel(props: {
       });
     },
     onSuccess: ({ node }) => {
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, { nodes: [node] }),
-        1,
-      )) props.invalidate("no-cache-fallback");
+      patchOrRefetch(props.patchBoard, props.invalidate, { nodes: [node] });
       props.onClose();
       props.onApplied(node);
       props.showNotice(`模板卡「${node.title || "未命名"}」已放到画布上`);
@@ -159,7 +156,7 @@ export function AssetsHeader(props: {
       <div className="flex items-center gap-2">
         <h2 className="flex-1 text-body font-semibold tracking-tight">
           资产管理
-          <span className="ml-2 text-xs font-normal text-dim">
+          <span className="ui-hint-inline">
             {props.countLabel}
           </span>
         </h2>

@@ -35,7 +35,7 @@ export function LayerEditor(props: {
   const ov = layer.overlay;
   return (
     <div className="space-y-2.5 px-3 pb-3 pt-1">
-      <label className="flex items-center gap-2 text-xs font-medium text-dim">
+      <label className="ui-field-row">
         <span className="w-14 shrink-0">透明度 {Math.round(layer.opacity * 100)}%</span>
         <Slider label={`图层「${layer.name}」透明度`} min={5} max={100} step={1} value={Math.round(layer.opacity * 100)} disabled={locked} onChange={(v) => setLayerOpacity(layer, v / 100)} />
       </label>
@@ -58,7 +58,7 @@ export function LayerEditor(props: {
           </Select>
         </label>
       </div>
-      <label className="flex items-center gap-2 text-xs font-medium text-dim">
+      <label className="ui-field-row">
         <span className="w-14 shrink-0">阴影 {Math.round(layer.shadow)}px</span>
         <Slider label={`图层「${layer.name}」阴影`} min={0} max={32} step={1} value={Math.round(layer.shadow)} disabled={locked} onChange={(v) => {
             const shadow = v;
@@ -169,7 +169,7 @@ export function LayerEditor(props: {
                 noneLabel="无描边"
                 onPick={(color) => props.onSaveCardText(card, { stroke: color })}
               />
-              <label className="flex items-center gap-2 text-xs font-medium text-dim">
+              <label className="ui-field-row">
                 <span className="w-14 shrink-0">描边宽 {shapeStyleOf(card.data).strokeWidth}px</span>
                 <Slider label="描边宽度" min={0} max={16} step={1} value={shapeStyleOf(card.data).strokeWidth} disabled={locked} onChange={(v) => props.onSaveCardText(card, { strokeWidth: String(v) })} />
               </label>
@@ -183,7 +183,7 @@ export function LayerEditor(props: {
                 noneLabel="默认"
                 onPick={(color) => props.onPatchBuiltin(card, "stroke", { color })}
               />
-              <label className="flex items-center gap-2 text-xs font-medium text-dim">
+              <label className="ui-field-row">
                 <span className="w-14 shrink-0">描边宽 {builtinStateOf(card, "stroke").width ?? (card.kind === "frame" ? 1.6 : 1)}px</span>
                 <Slider label="描边宽度" min={0} max={6} step={0.5} value={builtinStateOf(card, "stroke").width ?? (card.kind === "frame" ? 1.6 : 1)} disabled={locked} onChange={(v) => props.onPatchBuiltin(card, "stroke", { width: v })} />
               </label>
@@ -199,7 +199,7 @@ export function LayerEditor(props: {
                 props.onPatchOverlay(card, ov.id, { text: e.target.value });
               }
             }} className="resize-none" />
-          <label className="flex items-center gap-2 text-xs font-medium text-dim">
+          <label className="ui-field-row">
             <span className="w-14 shrink-0">字号</span>
             <Slider label="文字层字号" min={3} max={20} step={0.5} value={Math.round(ov.size * 1000) / 10} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { size: v / 100 })} />
           </label>
@@ -258,11 +258,11 @@ export function LayerEditor(props: {
               </ToggleChip>
             ))}
           </div>
-          <label className="flex items-center gap-2 text-xs font-medium text-dim">
+          <label className="ui-field-row">
             <span className="w-14 shrink-0">弯曲 {Math.round(ov.curve)}</span>
             <Slider label="文字弯曲程度" min={-100} max={100} step={5} value={Math.round(ov.curve)} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { curve: v })} />
           </label>
-          <label className="flex items-center gap-2 text-xs font-medium text-dim">
+          <label className="ui-field-row">
             <span className="w-14 shrink-0">描边宽 {ov.strokeTextWidth}px</span>
             <Slider label="文字描边宽度" min={0} max={12} step={0.5} value={ov.strokeTextWidth} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { strokeTextWidth: v })} />
           </label>
@@ -310,11 +310,11 @@ export function LayerEditor(props: {
             noneLabel="无描边"
             onPick={(color) => props.onPatchOverlay(card, ov.id, { strokeColor: color })}
           />
-          <label className="flex items-center gap-2 text-xs font-medium text-dim">
+          <label className="ui-field-row">
             <span className="w-14 shrink-0">宽度 {Math.round(ov.w * 100)}%</span>
             <Slider label="图形层宽度" min={8} max={110} step={1} value={Math.round(ov.w * 100)} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { w: v / 100 })} />
           </label>
-          <label className="flex items-center gap-2 text-xs font-medium text-dim">
+          <label className="ui-field-row">
             <span className="w-14 shrink-0">高度 {Math.round(ov.h * 100)}%</span>
             <Slider label="图形层高度" min={5} max={110} step={1} value={Math.round(ov.h * 100)} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { h: v / 100 })} />
           </label>

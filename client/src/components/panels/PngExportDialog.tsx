@@ -261,7 +261,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 onChange={setDecontam}
               />
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <div className="ui-chip-row">
               <ToggleChip
                 aria-label="去贴纸描边：去掉白色描边和灰色阴影圈"
                 aria-pressed={stripOutline}
@@ -272,7 +272,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
               </ToggleChip>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <div className="ui-chip-row-lg">
               <span className="field-label">
                 局部修补
               </span>
@@ -325,7 +325,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
           </AdvancedFold>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <div className="ui-chip-row-lg">
           <span className="field-label">导出尺寸</span>
           {(
             [

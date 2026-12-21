@@ -133,7 +133,7 @@ export function BatchEditDialog(props: {
         />
         {props.mode === "smart-name" ? (
           <div className="mt-4 space-y-2.5">
-            <p className="text-xs leading-relaxed text-dim">
+            <p className="ui-hint">
               {smartNameSummary(smartPlan)}。只改「未命名/参考图/镜头 01」这类通用名，按卡里写的场景、动作、说明取名；你起的好名字不动。
             </p>
             <AiRenameBlock nodeCount={props.nodes.length} aiPlan={aiPlan} aiBusy={aiBusy} aiError={aiError}
@@ -198,7 +198,7 @@ export function BatchEditDialog(props: {
                 </SwatchButton>
               ))}
             </div>
-            <p className="text-xs leading-relaxed text-dim">颜色点显示在卡片标题前，资产管理里也能按颜色认卡。当前所选：{[...new Set(props.nodes.map((n) => COLOR_MARKS.find((c) => c.key === n.color)?.label ?? "橙"))].join("、")}。</p>
+            <p className="ui-hint">颜色点显示在卡片标题前，资产管理里也能按颜色认卡。当前所选：{[...new Set(props.nodes.map((n) => COLOR_MARKS.find((c) => c.key === n.color)?.label ?? "橙"))].join("、")}。</p>
           </div>
         ) : props.mode === "resize" ? (
           <div className="mt-4 space-y-2.5">
@@ -230,13 +230,13 @@ export function BatchEditDialog(props: {
             <Input variant="compact" aria-label="收藏夹名称" value={collectionName} onChange={(e) => setCollectionName(e.target.value)} placeholder="收藏夹名，如：定稿 / 表情包 / 参考" />
             {(props.collections ?? []).length > 0 && (
               <div className="wrap-row" role="group" aria-label="已有收藏夹">
-                <span className="text-xs font-medium text-dim">已有</span>
+                <span className="ui-label">已有</span>
                 {(props.collections ?? []).map((name) => (
                   <Chip key={name} label={name} ariaLabel={`加入收藏夹「${name}」`} pressed={collectionName.trim() === name} onClick={() => setCollectionName(name)} />
                 ))}
               </div>
             )}
-            <p className="text-xs leading-relaxed text-dim">加入收藏夹的卡会自动收藏；在资产管理筛选里按收藏夹查看，并可批量导出。留空应用则移出收藏夹。</p>
+            <p className="ui-hint">加入收藏夹的卡会自动收藏；在资产管理筛选里按收藏夹查看，并可批量导出。留空应用则移出收藏夹。</p>
           </div>
         ) : (
           <div className="mt-4 space-y-2.5">
@@ -244,7 +244,7 @@ export function BatchEditDialog(props: {
             <Input variant="compact" aria-label="要移除的标签，空格分隔" value={removeTags} onChange={(e) => setRemoveTags(e.target.value)} placeholder="移除标签（可选），空格分隔" />
             {suggestedBatchTags(props.nodes).length > 0 && (
               <div className="wrap-row" role="group" aria-label="智能标签建议">
-                <span className="text-xs font-medium text-dim">智能建议</span>
+                <span className="ui-label">智能建议</span>
                 {suggestedBatchTags(props.nodes).map((tag) => (
                   <Chip
                     key={tag}
@@ -262,7 +262,7 @@ export function BatchEditDialog(props: {
                 ))}
               </div>
             )}
-            <p className="text-xs leading-relaxed text-dim">现有标签：{[...new Set(props.nodes.flatMap((n) => tagsOf(n)))].join("、") || "无"}。添加会去重，每张最多 12 个标签。</p>
+            <p className="ui-hint">现有标签：{[...new Set(props.nodes.flatMap((n) => tagsOf(n)))].join("、") || "无"}。添加会去重，每张最多 12 个标签。</p>
           </div>
         )}
         <Button variant="primary" className="mt-4 w-full"  aria-label={`应用${titleOf}`}

@@ -25,7 +25,7 @@ export function PromptAbTest(props: {
   return (
     <AdvancedFold label="提示词 A/B 测试" hint="两句各生成一张比">
       <div className="flex flex-col gap-2">
-        <p className="text-xs leading-relaxed text-dim">
+        <p className="ui-hint">
           A 是上面的生成要求，在这里写 B 版。先看评分差在哪，再各生成一张，
           两张图会以「A 版 / B 版」落到画布上挨着比。
         </p>
@@ -56,7 +56,7 @@ export function PromptAbTest(props: {
             </div>
           ))}
         </div>
-        <p className="text-xs leading-relaxed text-dim" role="status">
+        <p className="ui-hint" role="status">
           {comparison.verdict}
         </p>
         <Button variant="ghost"

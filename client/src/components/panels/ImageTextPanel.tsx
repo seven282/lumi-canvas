@@ -97,7 +97,7 @@ export function ImageTextPanel(props: {
                   <Trash2 size={17} />
                 </IconButton>
               </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <div className="ui-chip-row">
                 {IMAGE_TEXT_PRESETS.map((preset) => (
                   <Button variant="ghost" size="sm"
                     key={preset.key}
@@ -135,8 +135,8 @@ export function ImageTextPanel(props: {
                   描边
                 </ToggleChip>
               </div>
-              <div className="mt-2.5 flex items-center gap-2">
-                <span className="w-10 shrink-0 text-xs font-medium text-dim">
+              <div className="ui-row-gap">
+                <span className="ui-field-label">
                   大小
                 </span>
                 <Slider label="文字大小" min={0.02} max={0.18} step={0.002} value={selectedLayer.size} onChange={(v) =>
@@ -153,15 +153,15 @@ export function ImageTextPanel(props: {
                     style={{ fontFamily: f.family }}>{f.label}</ToggleChip>
                 ))}
               </div>
-              <div className="mt-2.5 flex items-center gap-2">
-                <span className="w-10 shrink-0 text-xs font-medium text-dim">弯曲</span>
+              <div className="ui-row-gap">
+                <span className="ui-field-label">弯曲</span>
                 <Slider label="文字弯曲程度" min={-100} max={100} step={5} value={selectedLayer.curve ?? 0} onChange={(v) => patchLayer(selectedLayer.id, { curve: v })} />
               </div>
-              <div className="mt-2.5 flex items-center gap-1.5">
-                <span className="w-10 shrink-0 text-xs font-medium text-dim">
+              <div className="ui-row-gap-sm">
+                <span className="ui-field-label">
                   颜色
                 </span>
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                <div className="ui-flex-wrap">
                   {TEXT_COLORS.map((hex) => (
                     <SwatchButton
                       key={hex}
@@ -200,11 +200,11 @@ export function ImageTextPanel(props: {
                   </SwatchColorInput>
                 </div>
               </div>
-              <div className="mt-2.5 flex items-center gap-1.5">
-                <span className="w-10 shrink-0 text-xs font-medium text-dim">
+              <div className="ui-row-gap-sm">
+                <span className="ui-field-label">
                   背景
                 </span>
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                <div className="ui-flex-wrap">
                   <SwatchButton
                     aria-label="无背景"
                     aria-pressed={!selectedLayer.bg}

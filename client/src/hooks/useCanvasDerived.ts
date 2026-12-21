@@ -6,7 +6,7 @@ import { preloadDecoded } from "../lib/image-cache";
 import { edgeDisplayLabel, isHidden } from "../lib/node-utils";
 import { routeEdge } from "../lib/edge-routing";
 import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../lib/types";
-import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { useCallback, useEffect, useMemo, useRef, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useCanvasDerived(props: {
@@ -294,12 +294,9 @@ export function useCanvasDerived(props: {
       setSelectedId(created.id);
       setSelectedEdgeId(null);
       markFreshNode(created.id);
-      if (!patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(patchBoard, invalidateBoard, {
           nodes: [created], edges: newEdges, removeEdgeIds: [removedEdgeId],
-        }),
-        1,
-      )) invalidateBoard("no-cache-fallback");
+        });
       showNotice(`已在连线中间插入${meta.label}卡`);
     } catch {
       showNotice("插入失败，请再试一次", { kind: "error" });

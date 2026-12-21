@@ -52,7 +52,7 @@ export function MentionPicker(props: {
             )}
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium" title={`@${name}`} data-i18n-ignore>@{name}</span>
-              <span className="block truncate text-xs text-dim" title={`${meta?.label ?? ""}${c.alias && c.title ? ` · ${c.title}` : ""}${c.kind === "subject" ? " · 带主图+辅助图" : ""}`}>
+              <span className="ui-trunc-dim" title={`${meta?.label ?? ""}${c.alias && c.title ? ` · ${c.title}` : ""}${c.kind === "subject" ? " · 带主图+辅助图" : ""}`}>
                 {meta?.label}
                 {c.alias && c.title ? ` · ${c.title}` : ""}
                 {c.kind === "subject" ? " · 带主图+辅助图" : ""}

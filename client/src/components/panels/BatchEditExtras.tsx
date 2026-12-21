@@ -55,7 +55,7 @@ export function ExtendSection(props: {
 }) {
   return (
     <div className="mt-4 space-y-2.5">
-      <p className="text-xs leading-relaxed text-dim">
+      <p className="ui-hint">
         选尺寸延展副本到选区右侧，原卡不动。
       </p>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="平台尺寸选择">

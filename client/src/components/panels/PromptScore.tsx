@@ -12,7 +12,7 @@ export function PromptScore(props: { text: string }) {
       role="group"
       aria-label={`提示词评分 ${result.score} 分，${result.grade}`}
     >
-      <p className="flex items-center gap-1.5 text-xs font-semibold">
+      <p className="ui-row-title">
         <Gauge size={13} className="shrink-0 text-accent" />
         提示词评分 {result.score} 分 · {result.grade}
         <span className="font-normal text-dim">

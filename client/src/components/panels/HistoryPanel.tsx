@@ -113,7 +113,7 @@ export function HistoryPanel(props: {
         <h2 className="flex-1 text-body font-semibold tracking-tight">
           版本历史
           {props.total != null && props.total > 0 && (
-            <span className="ml-2 text-xs font-normal text-dim">
+            <span className="ui-hint-inline">
               已显示 {props.snapshots.length} / 共 {props.total}
             </span>
           )}
@@ -156,7 +156,7 @@ export function HistoryPanel(props: {
         <div aria-label="版本对比结果" className="mx-3 mt-2.5 max-h-[42%] shrink-0 overflow-y-auto rounded-card bg-surface-2 p-3">
           {pairDiff ? (
             <>
-              <p className="flex items-center gap-1.5 text-sm font-semibold">
+              <p className="ui-panel-title">
                 <GitCompare size={15} className="text-accent" />
                 「{pairDiff.aName}」→「{pairDiff.bName}」
               </p>
@@ -164,7 +164,7 @@ export function HistoryPanel(props: {
             </>
           ) : preview ? (
             <>
-              <p className="flex items-center gap-1.5 text-sm font-semibold">
+              <p className="ui-panel-title">
                 <Eye size={15} className="text-accent" />
                 预览「{preview.snapshot.name || kindLabel(preview.snapshot.kind)}」
                 <span className="text-xs font-normal text-dim">{preview.nodes.length} 张卡 · {preview.edgeCount} 条连线</span>

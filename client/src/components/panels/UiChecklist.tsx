@@ -22,7 +22,7 @@ export function UiChecklistPanel(props: {
         <p className="flex-1 text-sm font-semibold">
           走查进度 {progress.done}/{progress.total}
         </p>
-        <span className="text-xs tabular-nums text-dim">{progress.percent}%</span>
+        <span className="ui-num-dim">{progress.percent}%</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
         <div
@@ -56,7 +56,7 @@ export function UiChecklistPanel(props: {
           </span>
         </Checkbox>
       ))}
-      <p className="text-xs leading-relaxed text-dim">
+      <p className="ui-hint">
         自动项随设计实时变；手动项勾选会存进这张画板，下次打开接着走查。
       </p>
     </div>

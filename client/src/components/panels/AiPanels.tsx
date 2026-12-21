@@ -26,7 +26,7 @@ import { recipeOfGeneration, recipeSummary } from "../../lib/gen-reuse";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
-import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { Button, IconButton } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Chip } from "../ui/Form";
@@ -101,12 +101,9 @@ export function GeneratePanel(props: {
       await props.flushBefore();
       const data = { ...node.data, negative: toggleNegativeTerm(node.data.negative, term) };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        }),
-        1,
-      )) props.invalidate("no-cache-fallback");
+        });
     } catch {
       props.showNotice("负向词保存失败，请再试一次");
     }
@@ -129,12 +126,9 @@ export function GeneratePanel(props: {
       return { data, updatedAt };
     },
     onSuccess: ({ data, updatedAt }) => {
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        }),
-        1,
-      )) props.invalidate("no-cache-fallback");
+        });
       props.showNotice("提示词已扩写并保存到卡片");
     },
     onError: (e) =>
@@ -181,17 +175,14 @@ export function GeneratePanel(props: {
     },
     onSuccess: (r) => {
       props.showNotice(r.referenceUsed ? "参考图生成好了（参考已转描述）" : "参考图生成好了");
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodePatches: new Map([[node.id, {
             imageUrl: r.imageUrl, thumbUrl: null,
             imageBlobKey: r.imageBlobKey, thumbBlobKey: null,
             updatedAt: r.updatedAt,
             ...(r.data ? { data: r.data } : {}),
           }]]),
-        }),
-        1,
-      )) props.invalidate("no-cache-fallback");
+        });
     },
     onError: () => props.showNotice("生成失败，请换个描述再试"),
   });
@@ -212,12 +203,9 @@ export function GeneratePanel(props: {
       }),
     onSuccess: ({ node: placed, edge }) => {
       props.showNotice("已放回画布");
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodes: [placed], edges: edge ? [edge] : [],
-        }),
-        1,
-      )) props.invalidate("no-cache-fallback");
+        });
       props.onSelectNode(placed.id);
     },
     onError: () => props.showNotice("放回画布失败，请再试一次"),
@@ -227,16 +215,13 @@ export function GeneratePanel(props: {
       api.applyGeneration({ generationId, nodeId: node.id }),
     onSuccess: (applied) => {
       props.showNotice("已设为这张卡的参考图");
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodePatches: new Map([[node.id, {
             imageUrl: applied.imageUrl, thumbUrl: null,
             imageBlobKey: applied.imageBlobKey, thumbBlobKey: null,
             updatedAt: applied.updatedAt,
           }]]),
-        }),
-        1,
-      )) props.invalidate("no-cache-fallback");
+        });
     },
     onError: () => props.showNotice("设置失败，请再试一次"),
   });
@@ -257,12 +242,9 @@ export function GeneratePanel(props: {
       await props.flushBefore();
       const data = { ...node.data, [key]: String(resultNodeId) };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        }),
-        1,
-      )) props.invalidate("no-cache-fallback");
+        });
       props.showNotice(key === "firstFrameId" ? "已设为首帧" : "已设为尾帧");
     } catch {
       props.showNotice("设置失败，请再试一次");
@@ -436,7 +418,7 @@ export function GeneratePanel(props: {
           <div className="space-y-2">
             {NEGATIVE_GROUPS.map((group) => (
               <div key={group.label} className="wrap-row" role="group" aria-label={`负向词：${group.label}`}>
-                <span className="text-xs font-medium text-dim">{group.label}</span>
+                <span className="ui-label">{group.label}</span>
                 {group.terms.map((term) => (
                   <Chip
                     key={term}
@@ -448,7 +430,7 @@ export function GeneratePanel(props: {
                 ))}
               </div>
             ))}
-            <p className="text-xs leading-relaxed text-dim">
+            <p className="ui-hint">
               点选写入这张卡的负面提示词，提示词包、ComfyUI 工作流和视频提示词导出都会带上。
             </p>
           </div>
@@ -488,7 +470,7 @@ export function GeneratePanel(props: {
               ))}
             </div>
             <PresetCompare presets={presets} />
-            <p className="text-xs leading-relaxed text-dim">
+            <p className="ui-hint">
               种子只写入提示词文字（出图模型不收种子参数），同种子不保证同图；提示词包与 ComfyUI 导出会带上。
             </p>
           </div>

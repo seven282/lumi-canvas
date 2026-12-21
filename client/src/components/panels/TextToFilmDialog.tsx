@@ -44,7 +44,7 @@ export function TextToFilmDialog(props: {
         />
         {sources.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-3" role="group" aria-label="从画布文本卡取文案">
-            <span className="text-xs font-medium text-dim">取自画布</span>
+            <span className="ui-label">取自画布</span>
             {sources.slice(0, 8).map((node) => (
               <Chip
                 key={node.id}

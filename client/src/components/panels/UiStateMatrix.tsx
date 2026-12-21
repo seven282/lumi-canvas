@@ -14,7 +14,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
       role="group"
       aria-label="组件状态矩阵"
     >
-      <p className="flex items-center gap-1.5 text-xs font-semibold">
+      <p className="ui-row-title">
         <LayoutGrid size={13} className="shrink-0 text-accent" />
         组件状态矩阵
       </p>

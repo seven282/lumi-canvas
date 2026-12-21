@@ -227,7 +227,7 @@ export function AssetList(props: {
         <div className="relative min-w-0 flex-1">
           <Search
             size={15}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim"
+            className="ui-icon-inset"
           />
           <Input
             aria-label="搜索卡片"
@@ -443,7 +443,7 @@ export function AssetList(props: {
               与「{similarFor.title || "未命名"}」相似
             </p>
             <IconButton  aria-label="关闭相似推荐" onClick={() => setSimilarForId(null)}
-              variant="row" size={24} className="shrink-0 justify-center hover:bg-surface">
+              variant="row" size={24} className="ui-icon-center">
               <X size={13} />
             </IconButton>
           </div>
@@ -472,7 +472,7 @@ export function AssetList(props: {
           <IconButton
             aria-label="退出相册筛选，看全部资产"
             onClick={() => setAlbumFilter(null)}
-            variant="row" size={24} className="shrink-0 justify-center hover:bg-surface"
+            variant="row" size={24} className="ui-icon-center"
           >
             <X size={13} />
           </IconButton>

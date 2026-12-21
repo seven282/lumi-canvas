@@ -146,11 +146,11 @@ export function ImageEditor(props: ImageEditorProps) {
                 onClick={() => tab === "paint" ? setStrokes([]) : setMaskStrokes([])}
                 >清空</Button>
             </div>
-            <label className="flex items-center gap-2 text-xs font-medium text-dim">
+            <label className="ui-field-row">
               <span className="w-14 shrink-0">笔粗细</span>
               <Slider label="画笔粗细" min={0.008} max={0.12} step={0.004} value={brushSize} onChange={(v) => setBrushSize(v)} />
             </label>
-            <p className="text-xs leading-relaxed text-dim">
+            <p className="ui-hint">
               {tab === "paint" ? "涂抹后应用，烧进图片。" : "涂抹区域后写要求，只换涂抹处。"}
             </p>
           </div>
@@ -351,7 +351,7 @@ export function ImageEditor(props: ImageEditorProps) {
         <ImageTextPanel ed={ed} showNotice={props.showNotice} />
 
         {tab === "crop" && (
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div className="ui-chip-row-lg">
             <span className="field-label">比例</span>
             {(
               [

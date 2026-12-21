@@ -41,7 +41,7 @@ export function TimelineShotControls(props: {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2.5">
       <div className="wrap-row" role="group" aria-label={`镜头「${selectedShot.title || "未命名镜头"}」关键帧`}>
-        <span className="text-xs font-medium text-dim">
+        <span className="ui-label">
           关键帧 · {selectedShot.title || "未命名镜头"}{frames.length > 0 ? `（${frames.length} 个）` : ""}
         </span>
         {KEYFRAME_STOPS.map((stop) => (
@@ -89,7 +89,7 @@ export function TimelineShotControls(props: {
         </div>
       )}
       <div className="wrap-row" role="group" aria-label="关键帧缓动">
-        <span className="text-xs font-medium text-dim">缓动</span>
+        <span className="ui-label">缓动</span>
         {KEYFRAME_EASINGS.map((easing) => (
           <Chip
             key={easing.key}
@@ -103,7 +103,7 @@ export function TimelineShotControls(props: {
         ))}
       </div>
       <div className="wrap-row" role="group" aria-label="转场预设">
-        <span className="text-xs font-medium text-dim">转场</span>
+        <span className="ui-label">转场</span>
         {TRANSITION_PRESETS.map((preset) => (
           <Chip
             key={preset.key}
@@ -117,7 +117,7 @@ export function TimelineShotControls(props: {
         ))}
       </div>
       <div className="wrap-row" role="group" aria-label="字幕样式">
-        <span className="text-xs font-medium text-dim">字幕样式</span>
+        <span className="ui-label">字幕样式</span>
         {SUBTITLE_STYLES.map((style) => (
           <Chip
             key={style.key}
@@ -129,7 +129,7 @@ export function TimelineShotControls(props: {
         ))}
       </div>
       <div className="wrap-row" role="group" aria-label="字幕字号（全部镜头）">
-        <span className="text-xs font-medium text-dim">字幕字号</span>
+        <span className="ui-label">字幕字号</span>
         {SUBTITLE_SIZES.map((size) => (
           <Chip
             key={size.key}
@@ -146,7 +146,7 @@ export function TimelineShotControls(props: {
         if (!withDialogue) return null;
         return (
           <div className="wrap-row" role="group" aria-label="字幕智能对齐">
-            <span className="text-xs font-medium text-dim">字幕对齐</span>
+            <span className="ui-label">字幕对齐</span>
             {misaligned.length > 0 ? (
               <Chip
                 label={`按台词定时长（${misaligned.length} 镜）`}

@@ -5,7 +5,7 @@ import { VIEW_PRESETS } from "../../lib/image-refine";
 import { referencePayloadFor } from "../../lib/image-tools";
 import { parseAnnotations } from "../../lib/image-hash-annotations";
 import { type CanvasNode } from "../../lib/types";
-import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { Button, TileButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Input } from "../ui/Input";
@@ -175,12 +175,9 @@ export function VariantPicker(props: {
       x: Math.round(node.x + node.w + 64 + col * 300),
       y: Math.round(node.y + row * 370),
     });
-    if (!props.patchBoard(
-      (old) => applyNodeEdgePatch(old, {
+    patchOrRefetch(props.patchBoard, props.invalidate, {
         nodes: [placed], edges: edge ? [edge] : [],
-      }),
-      1,
-    )) props.invalidate("no-cache-fallback");
+      });
     setSlots((prev) =>
       prev.map((s, i) => (i === index ? { ...s, placed: true } : s)),
     );
@@ -238,16 +235,13 @@ export function VariantPicker(props: {
         generationId: slot.generationId,
         nodeId: node.id,
       });
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodePatches: new Map([[node.id, {
             imageUrl: applied.imageUrl, thumbUrl: null,
             imageBlobKey: applied.imageBlobKey, thumbBlobKey: null,
             updatedAt: applied.updatedAt,
           }]]),
-        }),
-        1,
-      )) props.invalidate("no-cache-fallback");
+        });
       props.showNotice("已设为这张卡的参考图");
       props.onClose();
     } catch {

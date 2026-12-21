@@ -70,14 +70,14 @@ export function LayersPanel(props: LayersPanelProps) {
           {showCard && card ? (
             <>
               图层
-              <span className="ml-2 text-xs font-normal text-dim">
+              <span className="ui-hint-inline">
                 {card.title || KIND_META[card.kind].label} · {layers.length} 层
               </span>
             </>
           ) : (
             <>
               卡片列表
-              <span className="ml-2 text-xs font-normal text-dim">{props.nodes.length} 张卡 · 上面盖下面</span>
+              <span className="ui-hint-inline">{props.nodes.length} 张卡 · 上面盖下面</span>
             </>
           )}
         </h2>
@@ -163,7 +163,7 @@ export function LayersPanel(props: LayersPanelProps) {
                         <span className={`block truncate text-label font-medium ${layer.hidden ? "text-dim line-through" : ""}`} title={layer.name} data-i18n-ignore>
                           {layer.name}
                         </span>
-                        <span className="block truncate text-xs text-dim">
+                        <span className="ui-trunc-dim">
                           {LAYER_TYPE_LABEL[layer.type]}
                           {layer.builtin ? "" : " · 添加层"}
                           {layer.hidden ? " · 已隐藏" : ""}
@@ -174,10 +174,10 @@ export function LayersPanel(props: LayersPanelProps) {
                     </RowButton>
                     {!props.readOnly && (
                       <>
-                        <IconButton aria-label={`把图层「${layer.name}」上移一层`} title="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface">
+                        <IconButton aria-label={`把图层「${layer.name}」上移一层`} title="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
                           <ChevronUpIcon />
                         </IconButton>
-                        <IconButton aria-label={`把图层「${layer.name}」下移一层`} title="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface">
+                        <IconButton aria-label={`把图层「${layer.name}」下移一层`} title="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
                           <ChevronDown size={15} />
                         </IconButton>
                       </>
@@ -188,7 +188,7 @@ export function LayersPanel(props: LayersPanelProps) {
                       title={layer.locked ? "解锁这一层" : "锁定这一层，防误改"}
                       disabled={props.readOnly}
                       onClick={() => toggleLayerFlag(layer, "locked")}
-                      variant="row" size={32} width={28} shape="square" active={layer.locked} className="shrink-0 justify-center hover:bg-surface"
+                      variant="row" size={32} width={28} shape="square" active={layer.locked} className="ui-icon-center"
                     >
                       {layer.locked ? <Lock size={15} /> : <LockOpen size={15} />}
                     </IconButton>
@@ -198,7 +198,7 @@ export function LayersPanel(props: LayersPanelProps) {
                       title={layer.hidden ? "显示这一层" : "隐藏这一层"}
                       disabled={props.readOnly}
                       onClick={() => toggleLayerFlag(layer, "hidden")}
-                      variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface"
+                      variant="row" size={32} width={28} shape="square" className="ui-icon-center"
                     >
                       {layer.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
                     </IconButton>
@@ -275,17 +275,17 @@ export function LayersPanel(props: LayersPanelProps) {
                     <span className={`block truncate text-label font-medium ${isHidden(n) ? "text-dim line-through" : ""}`} title={n.title || KIND_META[n.kind].label} data-i18n-ignore={n.title ? true : undefined}>
                       {n.title || KIND_META[n.kind].label}
                     </span>
-                    <span className="block truncate text-xs text-dim">
+                    <span className="ui-trunc-dim">
                       {KIND_META[n.kind].label}{isPinned(n) ? " · 置顶" : ""}{isHidden(n) ? " · 已隐藏" : ""}{isLayerLocked(n) ? " · 已锁定" : ""}
                     </span>
                   </span>
                 </RowButton>
                 {!props.readOnly && (
                   <>
-                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」上移一层`} title="上移一层" onClick={() => props.onMove(n, -1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface">
+                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」上移一层`} title="上移一层" onClick={() => props.onMove(n, -1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
                       <ChevronUpIcon />
                     </IconButton>
-                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」下移一层`} title="下移一层" onClick={() => props.onMove(n, 1)} variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface">
+                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」下移一层`} title="下移一层" onClick={() => props.onMove(n, 1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
                       <ChevronDown size={15} />
                     </IconButton>
                   </>
@@ -295,7 +295,7 @@ export function LayersPanel(props: LayersPanelProps) {
                   aria-pressed={isLayerLocked(n)}
                   title={isLayerLocked(n) ? "解锁卡片" : "锁定卡片（防误拖）"}
                   onClick={() => props.onToggleLock(n)}
-                  variant="row" size={32} width={28} shape="square" active={isLayerLocked(n)} className="shrink-0 justify-center hover:bg-surface"
+                  variant="row" size={32} width={28} shape="square" active={isLayerLocked(n)} className="ui-icon-center"
                 >
                   {isLayerLocked(n) ? <Lock size={15} /> : <LockOpen size={15} />}
                 </IconButton>
@@ -304,7 +304,7 @@ export function LayersPanel(props: LayersPanelProps) {
                   aria-pressed={isHidden(n)}
                   title={isHidden(n) ? "显示卡片" : "隐藏卡片"}
                   onClick={() => props.onToggleHidden(n)}
-                  variant="row" size={32} width={28} shape="square" className="shrink-0 justify-center hover:bg-surface"
+                  variant="row" size={32} width={28} shape="square" className="ui-icon-center"
                 >
                   {isHidden(n) ? <EyeOff size={15} /> : <Eye size={15} />}
                 </IconButton>
