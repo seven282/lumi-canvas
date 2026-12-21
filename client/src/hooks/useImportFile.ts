@@ -4,6 +4,7 @@ import { clamp } from "../lib/primitives";
 import { KIND_META } from "../lib/kind-meta";
 import { parseStoredZip, backfillZipAssets } from "../lib/zip-import";
 import type { Kind, StringMap } from "../lib/types";
+import { parseJsonCanvas, JSON_CANVAS_MAX_BYTES } from "../lib/json-canvas";
 import type { SetIdState, ShowNotice, Setter } from "../lib/app-shared";
 const IMPORT_MAX_NODES = 5000, IMPORT_MAX_EDGES = 10000, IMPORT_MAX_BYTES = 20 * 1024 * 1024;
 
@@ -14,15 +15,24 @@ export function useImportFile(props: {
   setSelectedId: (id: number | null) => void; setSelectedEdgeId: SetIdState;
   setConnectFromId: SetIdState; showNotice: ShowNotice;
 }) {
-  const {
-    exportBusy, invalidateWorkspace, setExportBusy, setBoardId,
-    setSelectedId, setSelectedEdgeId, setConnectFromId, showNotice,
-  } = props;
+  const { exportBusy, invalidateWorkspace, setExportBusy, setBoardId,
+    setSelectedId, setSelectedEdgeId, setConnectFromId, showNotice } = props;
   const onImportFile = useCallback(
     async (file: File) => {
       if (exportBusy) return;
       setExportBusy("import");
       try {
+        if (/\.canvas$/i.test(file.name)) {
+          if (file.size > JSON_CANVAS_MAX_BYTES) throw new Error(`JSON Canvas 太大（${(file.size / 1048576).toFixed(1)}MB），上限 20MB，已拒绝导入，未新建画布`);
+          const doc = parseJsonCanvas(await file.text());
+          const name = file.name.replace(/\.canvas$/i, "").slice(0, 60) || "导入的 JSON Canvas";
+          const { id, nodeCount, droppedEdges } = await api.importBoard({ name, nodes: doc.nodes, edges: doc.edges });
+          setBoardId(id); setSelectedId(null); setSelectedEdgeId(null); setConnectFromId(null); invalidateWorkspace();
+          showNotice(`已导入 JSON Canvas「${name}」（${nodeCount} 张卡、${doc.edges.length - droppedEdges} 条连线）` +
+            (doc.skippedNodes ? `；${doc.skippedNodes} 个无效节点已跳过` : "") +
+            (doc.skippedEdges + droppedEdges ? `；${doc.skippedEdges + droppedEdges} 条无效连线已跳过` : ""));
+          return;
+        }
         let zipEntries: Map<string, Uint8Array> | null = null;
         let projectText: string | null = null;
         if (/\.zip$/i.test(file.name) || file.type === "application/zip") {
@@ -69,22 +79,11 @@ export function useImportFile(props: {
                 else droppedFields++;
               }
             }
-            return [
-              {
-                id: Math.trunc(n.id),
-                kind,
-                title: str(n.title, 80),
-                x: num(n.x, 0),
-                y: num(n.y, 0),
-                w: clamp(num(n.w, 272), 40, 3000),
-                h: clamp(num(n.h, 320), 24, 3000),
-                z: Math.trunc(num(n.z, 1)),
-                color: str(n.color, 20) || "orange",
-                data,
-                imageFile: str(n.imageFile, 200),
-                videoFile: str(n.videoFile, 200),
-              },
-            ];
+            return [{ id: Math.trunc(n.id), kind, title: str(n.title, 80),
+              x: num(n.x, 0), y: num(n.y, 0), w: clamp(num(n.w, 272), 40, 3000),
+              h: clamp(num(n.h, 320), 24, 3000), z: Math.trunc(num(n.z, 1)),
+              color: str(n.color, 20) || "orange", data,
+              imageFile: str(n.imageFile, 200), videoFile: str(n.videoFile, 200) }];
           });
         if (importNodes.length === 0) {
           throw new Error("这个项目 JSON 里没有可导入的卡片");
@@ -99,16 +98,11 @@ export function useImportFile(props: {
             }
             return [{ fromId: Math.trunc(e.fromId), toId: Math.trunc(e.toId), label: str(e.label, 60), },];
           });
-        const boardName =
-          root.board && typeof root.board === "object"
-            ? str((root.board as Record<string, unknown>).name, 60)
-            : "";
+        const boardName = root.board && typeof root.board === "object"
+          ? str((root.board as Record<string, unknown>).name, 60) : "";
         const name = boardName || file.name.replace(/\.json$/i, "").slice(0, 60) || "导入的项目";
-        const { id, nodeCount, droppedEdges, idMap } = await api.importBoard({
-          name,
-          nodes: importNodes.map(({ imageFile: _i, videoFile: _v, ...rest }) => rest),
-          edges: importEdges,
-        });
+        const { id, nodeCount, droppedEdges, idMap } = await api.importBoard({ name,
+          nodes: importNodes.map(({ imageFile: _i, videoFile: _v, ...rest }) => rest), edges: importEdges });
         let backfilled = 0, backfillFailed = 0;
         if (zipEntries) {
           const r = await backfillZipAssets(zipEntries, importNodes, idMap,
@@ -116,11 +110,8 @@ export function useImportFile(props: {
             (nodeId, dataBase64, mimeType) => api.importNodeVideo({ nodeId, dataBase64, mimeType }));
           backfilled = r.done; backfillFailed = r.failed;
         }
-        setBoardId(id);
-        setSelectedId(null);
-        setSelectedEdgeId(null);
-        setConnectFromId(null);
-        invalidateWorkspace();
+        setBoardId(id); setSelectedId(null); setSelectedEdgeId(null);
+        setConnectFromId(null); invalidateWorkspace();
         showNotice(
           `已导入项目「${name}」（${nodeCount} 张卡）${zipEntries ? `，回填图片/视频 ${backfilled} 个${backfillFailed ? `，${backfillFailed} 个失败` : ""}` : "，图片请按资产包 images 文件夹重新上传"}` +
             (droppedNodes > 0 ? `；${droppedNodes} 张无效卡已跳过` : "") +

@@ -103,6 +103,7 @@ export async function exportMergedFilm(
     }
   }
   const videos = new Map<number, HTMLVideoElement>();
+  const videoUrls: string[] = []; // #535 revoked in finally below
   if (mode !== "image") {
     for (const shot of shots) {
       checkAbort();
@@ -114,7 +115,9 @@ export async function exportMergedFilm(
         video.muted = true;
         video.playsInline = true;
         video.preload = "auto";
-        video.src = URL.createObjectURL(await res.blob());
+        const objectUrl = URL.createObjectURL(await res.blob());
+        videoUrls.push(objectUrl);
+        video.src = objectUrl;
         await new Promise<void>((resolve, reject) => {
           video.onloadeddata = () => resolve();
           video.onerror = () => reject(new Error("解码失败"));
@@ -123,6 +126,7 @@ export async function exportMergedFilm(
         if (!video.videoWidth) throw new Error("解码失败");
         videos.set(shot.id, video);
       } catch (e) {
+        for (const u of videoUrls) URL.revokeObjectURL(u); // #535
         throw new Error(
           `「${shot.title || "未命名镜头"}」真视频读取失败（${e instanceof Error ? e.message : "未知错误"}），未用图片替代；只重出这一镜再导出`);
       }
@@ -373,6 +377,7 @@ export async function exportMergedFilm(
   } finally {
     if (recorder.state !== "inactive") recorder.stop();
     await stopped;
+    for (const u of videoUrls) URL.revokeObjectURL(u); // #535
   }
   for (const video of videos.values()) video.pause();
   if (audioCtx) await audioCtx.close().catch(() => undefined);

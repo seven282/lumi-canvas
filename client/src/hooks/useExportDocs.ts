@@ -3,6 +3,7 @@ import { copyText, type ExportScope } from "../lib/app-shared";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
 import { stripLeadingTitle, clipSeconds } from "../lib/primitives";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData } from "../lib/export-pack";
+import { buildJsonCanvas } from "../lib/json-canvas";
 import { KIND_META } from "../lib/kind-meta";
 import { linkedOfKind, audioLabel, frameMembers, summaryLines, sortedShots } from "../lib/node-utils";
 import { buildStoryboardBatchZip } from "../lib/storyboard-export";
@@ -310,7 +311,13 @@ export function useExportDocs(props: ExportsProps) {
       filename,
       "application/json;charset=utf-8",
     );
-    showNotice(saveNoticeText(result, "在导出菜单里选「导入项目 JSON」可恢复"),);
+    showNotice(saveNoticeText(result, "在导出菜单里选「导入项目 / .canvas」可恢复"),);
   }, [activeBoard, nodes, edges, showNotice]);
-  return { linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow, exportCsv, exportStoryboard, exportShotPack, exportStoryboardBatch, exportSubtitles, exportSubtitlesAss, exportEditList, exportEdl, exportFcpxml, exportOtio, exportXmeml, exportQcReport, exportProjectJson };
+  const exportJsonCanvas = useCallback(async () => {
+    if (!activeBoard) return;
+    if (nodes.length === 0) { showNotice("画布还是空的，先建一张卡再导出"); return; } const filename = exportFileName(activeBoard.name, "JSONCanvas", "canvas", "project-label");
+    const result = await saveTextFile(JSON.stringify(buildJsonCanvas(nodes, edges), null, 2), filename, "application/json;charset=utf-8");
+    showNotice(saveNoticeText(result, "可在 Obsidian 打开；媒体卡只引用文件名"));
+  }, [activeBoard, nodes, edges, showNotice]);
+  return { linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow, exportCsv, exportStoryboard, exportShotPack, exportStoryboardBatch, exportSubtitles, exportSubtitlesAss, exportEditList, exportEdl, exportFcpxml, exportOtio, exportXmeml, exportQcReport, exportProjectJson, exportJsonCanvas };
 }

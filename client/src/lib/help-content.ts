@@ -104,6 +104,7 @@ const HELP_TUPLES: HelpTuple[] = [
     ["剪辑 OTIO", "更多格式导出，Resolve/Premiere 对齐镜头。"],
     ["剪辑 FCP7 XML", "更多格式导出，Premiere/Resolve 对齐镜头。"],
     ["项目数据", "JSON 备份恢复，图片另传。"],
+    ["JSON Canvas", "更多格式导出 .canvas，导入新建画布。"],
     ["导出命名", "时间线导出页签设置里换规则并预览。"],
   ]],
   ["data", "数据、安全与性能", [
