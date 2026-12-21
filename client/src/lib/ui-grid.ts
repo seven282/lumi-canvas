@@ -1,8 +1,4 @@
 // UI layout grid system （栅格系统， v1.2.7): column grid over
-// the artboard (margin + gutter + N columns, the Figma/Bootstrap
-// model), an overlay geometry the editor draws, an off-grid
-// audit, and one-tap snap of every element's x/width onto column
-// edges. Pure logic over UiDesign; rendering in UiDesign.tsx.
 import type { UiDesign, UiElement } from "./ui-design";
 
 export interface UiGridSpec {

@@ -1,9 +1,4 @@
 // Critical path + milestones （关键路径 + 里程碑， v1.3.3): the
-// longest dependency chain by scheduled duration is the path that
-// decides the finish date — delaying any card on it delays the
-// project. Milestones are cards flagged data.milestone="1", shown
-// as diamonds in the gantt dialog (the one entry; no new surface).
-// Pure logic so the dialog only renders.
 import { dependsOnOf, type DepCard } from "./card-deps";
 import { dayNumber, normalizeDue } from "./card-due";
 

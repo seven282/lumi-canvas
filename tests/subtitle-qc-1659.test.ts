@@ -99,10 +99,14 @@ describe("continuity + merge join (v1.6.59)", () => {
     expect(byKey["cut-point"]).toBe("missing");
   });
 
-  test("crossfade defaults to 7 frames, clamps 6-8, hard cut opts out", () => {
-    expect(crossfadeSecOf({})).toBeCloseTo(0.45, 3);
-    expect(crossfadeSecOf({ crossfadeFrames: "20" })).toBeCloseTo(0.5, 3);
-    expect(crossfadeSecOf({ crossfadeFrames: "2" })).toBeCloseTo(0.4, 3);
+  test("default hard cut; blend only when picked, dur 0.1-2s", () => {
+    expect(crossfadeSecOf({})).toBe(0);
+    expect(crossfadeSecOf({ trans: "叠化" })).toBeCloseTo(0.45, 3);
+    expect(crossfadeSecOf({ pipTransition: "cross", transDur: "1.2" }))
+      .toBeCloseTo(1.2, 3);
+    expect(crossfadeSecOf({ pipTransition: "cross", transDur: "9" }))
+      .toBeCloseTo(2, 3);
+    expect(crossfadeSecOf({ pipTransition: "cut", transDur: "1" })).toBe(0);
     expect(crossfadeSecOf({ trans: "硬切" })).toBe(0);
   });
 

@@ -1,9 +1,4 @@
 // FCPXML export (v1.6.39): Final Cut Pro / DaVinci Resolve
-// handoff beside the CMX3600 EDL (video-edl.ts). Shots have no
-// media file yet, so each one becomes a named <gap> placeholder
-// carrying its duration and notes — no invented media paths.
-// Pure function, re-exported by video.ts; the export menu
-// （更多格式 → 剪辑 FCPXML) is the only entry point.
 import { cleanText as clean } from "./primitives";
 import {
   DISSOLVE_FRAMES,

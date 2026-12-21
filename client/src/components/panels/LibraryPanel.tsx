@@ -1,7 +1,4 @@
 // Component engineering (v1.3.4): cross-project asset library
-// split verbatim from panels/AssetPanels.tsx — see
-// docs/COMPONENTS.md. Behaviour unchanged; AssetPanels
-// re-exports it.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type ApiResponse, api } from "../../api";

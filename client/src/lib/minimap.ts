@@ -1,8 +1,4 @@
 // Minimap geometry （迷你地图点击跳转， v1.2.4 split): the layout
-// math behind the minimap, pure and unit-tested, so the component
-// only paints and forwards pointer/keyboard jumps. Clicking or
-// dragging jumps the view centre to that world point; arrow keys
-// step the centre by half a viewport.
 
 export interface MinimapLayout {
   scale: number;

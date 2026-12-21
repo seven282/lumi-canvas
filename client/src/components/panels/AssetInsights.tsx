@@ -1,8 +1,4 @@
 // Tag cloud + smart cleanup suggestions （标签云 / 智能清理
-// 建议， v1.2.8 split from AssetPanels): cloud tags size by
-// card count and toggle the same tag filter as the chips did;
-// cleanup rows filter the list to the cards worth a look —
-// the user decides what to fix, nothing auto-deletes.
 import { Sparkles, X } from "lucide-react";
 import { Button, ToggleChip } from "../ui/Button";
 import {

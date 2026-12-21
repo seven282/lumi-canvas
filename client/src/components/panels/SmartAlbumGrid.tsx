@@ -1,7 +1,4 @@
 // Smart album grid （智能相册， v1.3.4): picture cards shelved by
-// time inside the asset panel, each album a 2×2 cover collage.
-// Tapping an album filters the asset list to its pictures; the
-// list itself stays the one place cards are opened from.
 import { albumSummary, type SmartAlbum } from "../../lib/smart-album";
 import type { CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";

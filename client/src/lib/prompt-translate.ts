@@ -1,8 +1,4 @@
 // Prompt translation helpers （提示词翻译， v1.3.2): language
-// detection + target table for the generate panel. Translation
-// itself runs server-side (translatePrompt action, inference);
-// this module decides the sensible default direction and whether
-// the text is worth translating at all.
 
 export const TRANSLATE_TARGETS = [
   { key: "en", label: "英文", hint: "多数生成模型更吃英文" },

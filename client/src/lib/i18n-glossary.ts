@@ -1,10 +1,4 @@
 // Bilingual glossary, part 1 (v1.6.26): canvas chrome, cards,
-// menus and common actions. Packed "中文=English|..." pairs —
-// one dictionary for the whole app (see lib/i18n.ts and
-// docs/I18N.md). Longest match wins, so full-label entries here
-// double as exact translations; shorter entries compose the
-// rest. Add new UI copy here (or as a t() message), never as a
-// second hard-coded string elsewhere.
 export const GLOSSARY_A = `
 语言=Language|中文=Chinese|英文=English|无限画布工作台=Infinite Canvas Studio|打开画布中=Opening canvas
 画布没打开=Canvas failed to open|重新加载=Reload|清除本地缓存并重载=Clear local cache and reload|打开得有点慢=This is taking a while

@@ -1,8 +1,4 @@
 // UI component variant library + responsive breakpoints (v1.2.0).
-// Variants are named style presets applied to the selected element
-// (button / card / badge / input); breakpoints drive the editor's
-// preview width so a design can be checked at phone / tablet /
-// desktop widths without changing the saved frame.
 import type { UiDesign, UiElement, UiElementType } from "./ui-design";
 
 export interface UiVariant {

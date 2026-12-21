@@ -1,11 +1,4 @@
 // Task-list lines in text cards (v1.5.0): a line like
-// "- [ ] 事项" / "* [x] 事项" renders as a tappable checkbox in
-// the card body; toggling rewrites that one line's marker in the
-// card text, so undo / sync / export all keep working on plain
-// text — no new field, no panel. Parsing is tolerant of leading
-// spaces and [X], strict about the bullet + bracket shape so
-// ordinary lines ("- 普通列表", "[ ] 没子弹", "- [] 空") never
-// turn into checkboxes by accident.
 
 export interface TaskLine {
   /** Leading whitespace before the bullet, kept verbatim. */

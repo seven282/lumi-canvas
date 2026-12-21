@@ -1,9 +1,4 @@
 // @引用 (v1.4.4, researched batch 2): typing @ in the AI chat
-// composer opens a picker over this board's cards — subjects and
-// characters first (ComfyUI-style @name reference libraries, Jimeng
-// @主体）. Picking inserts "@名字 " into the text and attaches the
-// card as a reference chip; sending carries its picture(s) along
-// through the existing sendToChat path. Pure helpers, unit-tested.
 
 export interface MentionCandidate {
   id: number;

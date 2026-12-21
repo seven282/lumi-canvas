@@ -1,7 +1,4 @@
 // Image-editor save/patch helpers (review 163 split from
-// useImageEditor.ts, which had crossed its 600-line ratchet):
-// provenance linking, local cache landing of editor results
-// (151), and annotation saving. Behaviour unchanged.
 import { api } from "../api";
 import { applyNodeEdgePatch, patchOrRefetch } from "../lib/board-patch";
 import type { Annotation } from "../lib/image-hash-annotations";

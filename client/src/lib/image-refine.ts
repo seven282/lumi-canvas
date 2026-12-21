@@ -1,10 +1,4 @@
 // Image refinement batch 1 (v1.4.2): pure geometry / pixel logic
-// for the 图片精修 dialog — grid splitting （宫格切分）, three-view
-// presets （三视图预设， keys feed the existing multi-angle
-// generation), and foreground/background layer splitting （拆图层，
-// alpha comes from the existing cutout engine). Prompt reverse
-// inference （提示词反推） is the reversePrompt server action; its
-// result shaping helpers live here too. No DOM in this module.
 
 export interface GridPreset {
   key: string;

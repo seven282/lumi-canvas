@@ -1,10 +1,4 @@
 // Prompt template variables + composition presets （提示词模板变量 /
-// 构图预设， v1.2.5). A template instruction carries {{变量}} or
-// {{变量:默认值}} placeholders; the generate panel renders one input
-// per variable and fills them before generating, so a saved preset /
-// history entry becomes a reusable recipe instead of fixed text.
-// Composition presets mirror style presets: a named prompt suffix
-// that swaps instead of stacking.
 
 export interface TemplateVar {
   name: string;

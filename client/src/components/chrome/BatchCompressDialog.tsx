@@ -1,7 +1,4 @@
 // Batch compress dialog （批量压缩， v1.3.9): preset recipes or manual
-// max-edge / format / quality for every selected picture, exported
-// as one ZIP with the size saving reported. Opens only from the
-// multi-select bar's 更多 menu; canvas originals are never changed.
 import { useState } from "react";
 import { Minimize2 } from "lucide-react";
 import {

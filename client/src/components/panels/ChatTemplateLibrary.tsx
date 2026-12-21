@@ -1,10 +1,4 @@
 // Chat template library （对话模板库）: quick chips above the
-// composer (favourites -> recents -> templates for the
-// referenced card's kind) plus an expandable library with
-// group tabs and star-to-favourite. Picking only fills the
-// composer input; sending uses the existing reference-chip
-// path, so results return as a new card linked to the
-// original. One function, one entry.
 import {
 CHAT_TEMPLATE_CONTEXTS,
 quickTemplates,

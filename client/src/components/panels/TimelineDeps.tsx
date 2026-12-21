@@ -1,8 +1,4 @@
 // Shot dependency graph + final-cut checklist （镜头依赖图 /
-// 成片检查清单， v1.3.0) in the timeline dock: two folds under the
-// dialogue stats. Dependencies come from canvas edges; the
-// checklist auto-evaluates and tapping a failing item locates the
-// first shot to fix.
 import { useState } from "react";
 import { CheckCircle2, ChevronDown, CircleAlert, Network } from "lucide-react";
 import { parseDurationSeconds } from "../../lib/primitives";

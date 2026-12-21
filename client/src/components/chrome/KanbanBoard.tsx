@@ -1,7 +1,4 @@
 // Kanban board dialog （看板视图， v1.3.0): cards grouped by status
-// into workflow columns. Move a card with the arrow buttons (writes
-// data.status), set its due date inline, or tap the title to jump
-// to it on the canvas. Opens only from 顶栏「更多 → 看板视图」.
 import { ChevronLeft, ChevronRight, SquareKanban } from "lucide-react";
 import { KIND_META } from "../../lib/kind-meta";
 import { kanbanColumns, kanbanMoveTarget, kanbanSummary } from "../../lib/kanban";

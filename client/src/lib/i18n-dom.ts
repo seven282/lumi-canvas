@@ -1,9 +1,4 @@
 // Bilingual UI, DOM layer: applies the glossary to text
-// nodes + title/aria-label/placeholder/alt so every surface
-// switches together. User content never translates
-// (.node-card, fields, contenteditable, data-i18n-ignore);
-// originals in WeakMaps restore verbatim. The observer
-// watches text/attributes only — pan/zoom pays nothing.
 import {
   getLocale,
   hasChinese,

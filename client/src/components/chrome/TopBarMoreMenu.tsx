@@ -1,13 +1,4 @@
 // Top-bar 更多 menu (review items 80/86-89/97/99): slimmed
-// from ~20 rows to 11 on desktop by promoting 演示/主题/版本
-// 历史 to the top bar (their rows here are mobile-only),
-// merging 数据 4 rows into 数据与备份 (reopens the last tab),
-// 帮助 4 rows into 2 （引导 lives in the help dialog, 关于
-// version sits at its foot), and gathering theme/appearance/
-// language/tooltips under 外观与偏好. 画布外观 （网格+背景）
-// moved here from the 快捷键 dialog, which is shortcuts only
-// again. Language/tooltip rows deliberately keep the menu
-// open (item 92) so the change is visible in place.
 import { useMemo, useState } from "react";
 import {
   ChevronDown, Archive, Eye, HelpCircle, History, Keyboard,

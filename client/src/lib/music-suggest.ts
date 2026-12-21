@@ -1,8 +1,4 @@
 // Music suggestion + storyboard batch-export manifest （配乐建议 /
-// 分镜批量导出， v1.2.5). The suggestion reads shot rhythm and the
-// mood words already written on the shots — it never invents a
-// track, it proposes style/BPM/instrumentation the user can paste
-// into a music tool or write back to each shot's 音效/配乐 field.
 
 export interface MusicSuggestion {
   mood: string;

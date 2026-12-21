@@ -1,8 +1,4 @@
 // Observability (v1.1.0): global error reporting + slow-boot
-// detection. Pure decision logic lives here (unit-tested); main.tsx
-// wires it to window events and the reportOps action. Reports are
-// deduped and capped per session so a render loop cannot flood the
-// ops log, and messages are redacted before they leave the device.
 import { MAX_ERROR_REPORTS_PER_SESSION } from "./constants";
 import { redactLogText } from "./reliability";
 import { SLOW_OP_MS } from "./constants";

@@ -1,10 +1,4 @@
 // Favourite collections （收藏夹） + batch export of a filtered
-// asset list （批量导出， v1.2.3). A collection is a named folder
-// stored on the card (data.collection) — one collection per card,
-// orthogonal to the star （收藏） and tags. The asset list filters
-// by collection and exports whatever list is currently shown as
-// Markdown, so 收藏 / a collection / a tag all batch-export the
-// same way. Pure logic; the download itself is save-file.ts.
 
 export interface CollectableNode {
   id: number;

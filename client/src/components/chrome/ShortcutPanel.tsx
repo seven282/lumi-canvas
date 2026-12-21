@@ -1,7 +1,4 @@
 // Shortcut panel （快捷键自定义）: fixed combos listed, plain
-// tool keys rebindable by pressing a key. Canvas appearance
-// （网格/背景） moved to 更多 → 外观与偏好 (review item 89) so
-// this dialog is shortcuts only. Bindings persist per device.
 import { useEffect, useState } from "react";
 import { Keyboard } from "lucide-react";
 import { Button, Pressable } from "../ui/Button";

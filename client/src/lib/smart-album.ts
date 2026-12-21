@@ -1,9 +1,4 @@
 // Smart albums （智能相册， v1.3.4): image-bearing cards grouped by
-// when they were last touched — 今天 / 本周 / 本月 / 更早 — the way a
-// photo library shelves pictures. Derived on the fly from
-// updatedAt, never stored, so albums can never go stale. Distinct
-// from 智能分组 (smart-tag groups over every card kind): albums are
-// pictures only, by time, with cover collages.
 
 export interface AlbumNode {
   id: number;

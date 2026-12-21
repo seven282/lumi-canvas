@@ -1,7 +1,4 @@
 // Project template catalogue （项目模板， v1.3.2): client mirror of
-// server/src/project-templates.ts keys — label, one-line purpose
-// and preset card count for the 新建画布 picker. Counts are pinned
-// by tests against the server seeds so they cannot drift.
 
 export const PROJECT_TEMPLATES = [
   { key: "short-drama", label: "短剧项目", desc: "人物资产 + 风格 + 三镜起步", cardCount: 8 },

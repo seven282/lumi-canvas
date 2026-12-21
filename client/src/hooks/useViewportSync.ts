@@ -1,8 +1,4 @@
 // Pan-settle viewport sync (v1.6.55): thin effect shell over
-// lib/viewport-merge (policy lives there, behaviour-tested).
-// Failures are silent: the sync poll/banner stay the visible
-// channel and the next pan retries (lastRect advances only
-// on success).
 import { api } from "../api";
 import {
   fetchViewportSlice,

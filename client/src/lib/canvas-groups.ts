@@ -1,11 +1,4 @@
 // Card grouping （编组） + locked reference guides （参考线锁定）.
-// A group is a shared data.groupId: clicking one member
-// selects the whole group, dragging moves it together
-// (distinct from the frame kind, which groups by geometry).
-// Locked guides are world-coordinate lines pinned from a
-// card's edges; drags snap to them with priority until
-// cleared. Pure logic — persistence in prefs.ts, rendering
-// in CanvasWorld.
 
 import { LOCKED_GUIDES_CAP } from "./constants";
 export { LOCKED_GUIDES_CAP };

@@ -1,9 +1,4 @@
 // Single-image PNG export with fine cutout: original or
-// transparent. Transparent mode previews the edge on
-// checker/dark/light before download, with feather/shrink/
-// decontamination sliders and an erase/restore brush. Brush
-// edits live in an override layer, so slider moves recompute
-// the cutout without losing repair work.
 
 import { Slider } from "../ui/Toggles";
 

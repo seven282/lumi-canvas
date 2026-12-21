@@ -1,7 +1,4 @@
 // Professional keyframes (v1.6.60): property/speed keyframes,
-// bezier easing, cut snapping, PiP/mask presets, interp/blur
-// switches, dropped-frame QC. Pure math shared by timeline UI,
-// film-export and QC; stored as strings on the shot card.
 import { parseDurationSeconds } from "./primitives";
 
 export interface PropKeyframe {
@@ -229,7 +226,9 @@ export function snapKeyframeT(
 // Default join (v1.6.62 去翻页感）: dissolve+zoom, then circle;
 // directional wipes = page turn, optional-only, listed last.
 export const PIP_TRANSITIONS = [
-  { key: "none", label: "叠化+缩放（默认）" },
+  { key: "cut", label: "硬切·动作匹配（默认）" },
+  { key: "cross", label: "交叉溶解" },
+  { key: "dissolve", label: "叠化+缩放" },
   { key: "mask-circle", label: "圆形扩散" },
   { key: "pip-zoom", label: "画中画缩放" },
   { key: "pip-fade", label: "画中画淡入" },
@@ -250,9 +249,50 @@ export const isDirectionalTransition = (key: string): boolean =>
 export const TRANSITION_SEC = 0.45;
 export type PipTransition = (typeof PIP_TRANSITIONS)[number]["key"];
 export const pipTransitionOf = (data: Record<string, string>): PipTransition =>
-  PIP_TRANSITIONS.some((p) => p.key === data.pipTransition)
+  data.pipTransition === "none" ? "dissolve" // legacy default key
+  : PIP_TRANSITIONS.some((p) => p.key === data.pipTransition)
     ? (data.pipTransition as PipTransition)
-    : "none";
+    : "cut";
+/** User-tunable join: duration 0.1-2s, feather 0-50%, cut
+ *  offset ±1s, alignment centre/start/end of the cut. */
+export const transDurOf = (data: Record<string, string>): number => {
+  const v = Number(data.transDur);
+  return Number.isFinite(v) && data.transDur?.trim()
+    ? clamp(v, 0.1, 2) : TRANSITION_SEC;
+};
+export const transFeatherOf = (data: Record<string, string>): number | null => {
+  const v = Number(data.transFeather);
+  return Number.isFinite(v) && data.transFeather?.trim()
+    ? clamp(v, 0, 50) / 100 : null;
+};
+export const cutOffsetOf = (data: Record<string, string>): number => {
+  const v = Number(data.cutOffset);
+  return Number.isFinite(v) && data.cutOffset?.trim()
+    ? clamp(v, -1, 1) : 0;
+};
+export const TRANS_ALIGNS = [
+  { key: "center", label: "居中切点" },
+  { key: "start", label: "始于切点" },
+  { key: "end", label: "终于切点" },
+] as const;
+export type TransAlign = (typeof TRANS_ALIGNS)[number]["key"];
+export const transAlignOf = (data: Record<string, string>): TransAlign =>
+  data.transAlign === "start" || data.transAlign === "end"
+    ? data.transAlign : "center";
+/** Redundant-frame handles (seconds kept either side). */
+export const handleOf = (data: Record<string, string>, key: string): number => {
+  const v = Number(data[key]);
+  return Number.isFinite(v) && data[key]?.trim() ? clamp(v, 0, 2) : 0;
+};
+/** Character centre % for composition lock. */
+function charPosOf(data: Record<string, string>):
+  { x: number; y: number } | null {
+  const x = Number(data.charX); const y = Number(data.charY);
+  return data.charX?.trim() && data.charY?.trim() &&
+    Number.isFinite(x) && Number.isFinite(y)
+    ? { x: clamp(Math.round(x), 0, 100), y: clamp(Math.round(y), 0, 100) }
+    : null;
+}
 export interface PipPlan {
   opacity: number; scale: number; maskKind: "none" | "linear" | "circle" | "diagonal";
   maskPos: number; feather: number;
@@ -274,8 +314,10 @@ export function pipPlanAt(kind: PipTransition, p: number, bezier: Bezier): PipPl
       return { opacity: 1, scale: 1, maskKind: "circle", maskPos: e, feather: 0.18 };
     case "mask-diagonal":
       return { opacity: 1, scale: 1, maskKind: "diagonal", maskPos: e, feather: 0.2 };
+    case "cut":
+      return { opacity: 0, scale: 1, maskKind: "none", maskPos: 1, feather: 0 };
     default:
-      // Default dissolve+zoom: next shot settles 1.08 -> 1
+      // Dissolve/cross: next shot settles 1.08 -> 1
       // while fading in over the outgoing shot.
       return { opacity: e, scale: 1.08 - 0.08 * e, maskKind: "none", maskPos: 1, feather: 0 };
   }
@@ -326,8 +368,17 @@ export function smoothIssues(
         issues.push({
           shotId: shot.id,
           label: `镜 ${i + 1} 转场亮度峰差 ${Math.abs(b - pb)}，易闪烁`,
-          fix: { brightness: String(pb), pipTransition: "none",
+          fix: { brightness: String(pb), pipTransition: "cross",
             trans: "叠化", transition: "叠化+缩放（0.45秒）" },
+        });
+      }
+      const pos = charPosOf(d); const ppos = charPosOf(prev);
+      if (pos && ppos && (Math.abs(pos.x - ppos.x) > 10 ||
+          Math.abs(pos.y - ppos.y) > 10)) {
+        issues.push({
+          shotId: shot.id,
+          label: `镜 ${i + 1} 构图未锁定：角色中心偏移 ${Math.abs(pos.x - ppos.x)}/${Math.abs(pos.y - ppos.y)}%`,
+          fix: { charX: String(ppos.x), charY: String(ppos.y), compLock: "1" },
         });
       }
       const c = charScaleOf(d); const pc = charScaleOf(prev);
@@ -377,7 +428,18 @@ export function smoothIssues(
         fix: { pipTransition: "mask-circle" },
       });
     }
-    if (pip !== "none" && i < shots.length - 1) {
+    if (d.compLock === "1" && !charPosOf(d)) {
+      issues.push({ shotId: shot.id,
+        label: `镜 ${i + 1} 构图锁定缺角色位置`,
+        fix: { charX: "50", charY: "55" } });
+    }
+    if (i < shots.length - 1 && handleOf(d, "tailHandle") < 0.3 &&
+        d.tailHandle?.trim()) {
+      issues.push({ shotId: shot.id,
+        label: `镜 ${i + 1} 尾冗余帧手柄不足 0.3 秒`,
+        fix: { tailHandle: "0.5" } });
+    }
+    if (pip !== "cut" && i < shots.length - 1) {
       const frames = parsePropKeyframes(d.propKeyframes);
       const anchored = frames.some((f) => f.t === 0) && frames.some((f) => f.t === 100);
       if (!anchored) {
@@ -406,7 +468,8 @@ export function smoothSummaryLine(data: Record<string, string>): string {
   const speed = parseSpeedKeyframes(data.speedKeyframes);
   if (speed.length) parts.push(`速度曲线 ${speed.map((s) => `${s.t}%×${s.speed}`).join("/")}`);
   const pip = pipTransitionOf(data);
-  if (pip !== "none") parts.push(PIP_TRANSITIONS.find((p) => p.key === pip)?.label ?? pip);
+  if (pip !== "cut") parts.push(
+    `${PIP_TRANSITIONS.find((p) => p.key === pip)?.label ?? pip} ${Math.round(transDurOf(data) * 1000)}ms`);
   if (frameInterpOn(data)) parts.push("补帧开");
   if (motionBlurOn(data)) parts.push("运动模糊开");
   if (parts.length) parts.push(`导出 ${exportFpsOf(data)}fps`);

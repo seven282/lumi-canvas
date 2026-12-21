@@ -1,9 +1,4 @@
 // Generation seed reuse + parameter presets （种子复用 / 参数
-// 预设， v1.2.3). The hosted model takes no seed parameter, so
-// the seed is recorded on the card (data.genSeed), written into
-// the prompt and remembered per device; it travels with
-// prompt-pack / ComfyUI exports where a real seed field exists.
-// Presets bundle instruction + orientation + seed + reference.
 
 import { GEN_PRESETS_CAP } from "./constants";
 export { GEN_PRESETS_CAP };

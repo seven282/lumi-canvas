@@ -1,7 +1,4 @@
 // Prompt A/B test fold （提示词 A/B 测试， v1.3.0) inside the
-// generate panel: A is the instruction above, B is typed here; both
-// are scored with the same checklist, then generated as a pair via
-// the queue so the two results land side by side for a visual pick.
 import { useState } from "react";
 import { FlaskConical } from "lucide-react";
 import { comparePrompts } from "../../lib/prompt-ab";

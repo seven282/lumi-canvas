@@ -1,9 +1,4 @@
 // Bilingual glossary, part 3 (v1.6.26): sentence vocabulary —
-// function words (empty English = drop), verbs, adjectives and
-// single-character fallbacks so composed sentences (help,
-// notices, empty states) read in English end to end instead of
-// stopping at the first unknown word. Same packed format and
-// rules as i18n-glossary.ts (docs/I18N.md).
 export const GLOSSARY_C = `
 的=|了=|把=|被=|将=will|已=already|已经=already|正在=|正=|会=will|可以=can|可=can|能=can|不能=cannot|不会=will not|不要=do not
 别=do not|没=no|没有=none|无=none|不=not|不是=is not|是=is|有=has|还有=also|也=also|都=all|只=only|仅=only|就=|还=still|再=again

@@ -1,11 +1,4 @@
 // Batch template + size extension （批量套版 / 尺寸延展）: one
-// design extended to every platform size at once. Each card
-// × size becomes a copy in a grid right of the selection,
-// frame reshaped to the ratio (area preserved), title
-// suffixed, data.genSize / data.sizePreset recorded. The
-// first card can be the 版式源 (colour/tags/collection
-// templated onto copies); originals are never touched. Pure
-// plan building; the dialog hands the plan to cloneNodes.
 import { clampSize } from "./gen-size";
 
 export interface SizeExtendPreset {

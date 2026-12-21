@@ -8,10 +8,11 @@ import {
   type PipelineShot,
 } from "./shot-pipeline";
 import {
-  bezierOf, exportFpsOf, frameInterpOn, motionBlurOn,
-  parsePropKeyframes, parseSpeedKeyframes, pipPlanAt,
-  pipTransitionOf, remapSpeedProgress, samplePropKeyframe,
-  TRANSITION_SEC, type PipTransition,
+  bezierOf, cutOffsetOf, exportFpsOf, frameInterpOn, handleOf,
+  motionBlurOn, parsePropKeyframes, parseSpeedKeyframes,
+  pipPlanAt, pipTransitionOf, remapSpeedProgress,
+  samplePropKeyframe, transAlignOf, transFeatherOf,
+  type PipTransition,
 } from "./keyframe-motion";
 
 export interface FilmExportShot extends PipelineShot {
@@ -227,7 +228,11 @@ export async function exportMergedFilm(
       drawCover(ctx, source, clip ? kf.scale : atScale, dx, tr);
     };
     if (clip) {
-      const clipLocal = sourceProgress * seg.durationSec;
+      // Redundant-frame handles trim the usable source window.
+      const head = handleOf(segData, "headHandle");
+      const tail = handleOf(segData, "tailHandle");
+      const clipLocal = head + sourceProgress *
+        Math.max(0.1, seg.durationSec - head - tail);
       if (Math.abs(clip.currentTime - clipLocal) > 0.35)
         clip.currentTime = Math.min(clipLocal, Math.max(0, clip.duration - 0.05));
       if (clip.paused) void clip.play().catch(() => undefined);
@@ -253,20 +258,32 @@ export async function exportMergedFilm(
     const next = plan.segments[(idx === -1 ? plan.segments.length - 1 : idx) + 1];
     const remain = seg.durationSec - local;
     const chosen = pipTransitionOf(segData);
-    const pip: PipTransition = chosen !== "none" ? chosen
+    const pip: PipTransition = segData.pipTransition ? chosen
       : /圆形/.test(seg.transition) ? "mask-circle"
       : /线性擦除/.test(seg.transition) ? "mask-linear"
-      : "none";
-    const fadeSec = seg.crossfadeSec > 0 ? seg.crossfadeSec
-      : pip !== "none" ? TRANSITION_SEC : 0;
-    const joining = next && fadeSec > 0 && remain < fadeSec;
+      : /交叉溶解/.test(seg.transition) ? "cross"
+      : /叠化/.test(seg.transition) ? "dissolve"
+      : "cut";
+    const fadeSec = pip === "cut" ? 0 : seg.crossfadeSec;
+    const align = transAlignOf(segData);
+    const outWin = align === "start" ? 0
+      : align === "center" ? fadeSec / 2 : fadeSec;
+    const remainEff = remain + cutOffsetOf(segData);
+    const joining = next && fadeSec > 0 && outWin > 0 &&
+      remainEff < outWin;
     const nextClip = joining ? videos.get(next.shotId) : undefined;
     const nextSource = joining
       ? nextClip ?? images.get(next.shotId) : undefined;
-    const plan2 = joining
-      ? pipPlanAt(pip, 1 - remain / fadeSec, bezier) : null;
+    const rawPlan = joining
+      ? pipPlanAt(pip, align === "center"
+          ? (outWin - remainEff) / fadeSec
+          : 1 - remainEff / fadeSec, bezier)
+      : null;
+    const featherOverride = transFeatherOf(segData);
+    const plan2 = rawPlan && featherOverride !== null
+      ? { ...rawPlan, feather: featherOverride } : rawPlan;
     const dissolving = Boolean(plan2 && nextSource &&
-      plan2.maskKind === "none" &&
+      pip === "cross" &&
       !/淡|闪白|甩镜|遮挡/.test(seg.transition));
     if (dissolving && plan2 && nextSource) {
       drawCover(ctx, nextSource, plan2.scale * (nextClip ? 1 : 1.04), 0);
@@ -279,7 +296,7 @@ export async function exportMergedFilm(
     );
     if (joining && plan2 && !dissolving) {
       if (!/淡|闪白|甩镜|遮挡/.test(seg.transition) && nextSource) {
-        if (!layerCtx) {
+        if (plan2.maskKind === "none" || !layerCtx) {
           drawCover(ctx, nextSource, plan2.scale * (nextClip ? 1 : 1.04), 0,
             { opacity: plan2.opacity });
         } else {
@@ -314,6 +331,29 @@ export async function exportMergedFilm(
         ctx.globalAlpha = 1;
       }
     }
+    // Incoming half of a start/centre-aligned join: previous
+    // shot fades out over this one (dissolve/cross/PiP kinds).
+    const prevSeg = plan.segments[(idx === -1
+      ? plan.segments.length - 1 : idx) - 1];
+    if (prevSeg && prevSeg.crossfadeSec > 0) {
+      const prevData = shotById.get(prevSeg.shotId)?.data ?? {};
+      const prevAlign = transAlignOf(prevData);
+      const inWin = prevAlign === "start" ? prevSeg.crossfadeSec
+        : prevAlign === "center" ? prevSeg.crossfadeSec / 2 : 0;
+      const prevPip = pipTransitionOf(prevData);
+      if (inWin > 0 && local < inWin && prevPip !== "cut") {
+        const pIn = prevAlign === "start"
+          ? local / prevSeg.crossfadeSec
+          : 0.5 + local / prevSeg.crossfadeSec;
+        const inPlan = pipPlanAt(prevPip, pIn, bezierOf(prevData));
+        const prevSource = videos.get(prevSeg.shotId) ??
+          images.get(prevSeg.shotId);
+        if (prevSource && inPlan.maskKind === "none") {
+          drawCover(ctx, prevSource, 1.04, 0,
+            { opacity: 1 - inPlan.opacity });
+        }
+      }
+    }
     // Frame interpolation: blend the previous rendered frame
     // under the current one (frame-mix) at the export fps, so
     // fast moves gain in-between steps instead of juddering.
@@ -328,7 +368,12 @@ export async function exportMergedFilm(
       prevCtx.drawImage(canvas, 0, 0);
       hasPrev = true;
     }
-    drawSubtitle(ctx, seg.subtitle);
+    // Subtitle follows the cut offset: previous line holds
+    // until the shifted boundary, then this segment's line.
+    const prevForSub = plan.segments[(idx === -1
+      ? plan.segments.length - 1 : idx) - 1];
+    drawSubtitle(ctx, local < seg.subtitleShiftSec && prevForSub
+      ? prevForSub.subtitle : seg.subtitle);
   };
   drawAt(0);
   recorder.start(200);

@@ -1,7 +1,4 @@
 // Unified tooltips: 450ms hover delay, instant on focus,
-// one preference. Native titles taken over at runtime
-// (single-sourced text). 500ms long-press shows the tip and
-// suppresses the release click.
 
 export const TOOLTIP_DELAY_MS = 450;
 export const TOOLTIP_LONG_PRESS_MS = 500;

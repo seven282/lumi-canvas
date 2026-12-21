@@ -1,7 +1,4 @@
 // Pointer aux hooks (v1.3.9 review split): touch long-press menu
-// and edge auto-scroll, split verbatim out of useCanvasPointer.ts
-// so every source file stays under the 700-line cap. Both share the
-// main hook's drag ref; behaviour unchanged.
 import type { MenuKey } from "./useCanvasUiState";
 import { type ContextMenuState } from "../lib/app-shared";
 import { edgeScrollSpeed, smoothVelocity } from "../lib/layout-smart";

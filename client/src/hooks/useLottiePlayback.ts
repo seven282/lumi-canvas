@@ -1,10 +1,4 @@
 // Wires the pure Lottie playback policy (lib/lottie-playback.ts)
-// to the live browser signals: prefers-reduced-motion changes,
-// page visibility, and whether the preview element is on screen
-// (IntersectionObserver — canvas pan/zoom moves cards through the
-// viewport, and the observer tracks transformed geometry).
-// Used by the canvas Lottie card and the inspector Lottie preview;
-// the existing play/pause button stays the only control.
 import {
 initialLottiePlayback,
 lottieIsPlaying,

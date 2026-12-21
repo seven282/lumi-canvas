@@ -1,10 +1,4 @@
 // Structured prompt editing （提示词结构化编辑， v1.3.4): split the
-// one-line generation instruction into 主体/场景/动作/风格/光线/镜头
-// fields and compose it back. The composed text is the instruction
-// itself (labels inline), so history, favourites, translation and
-// generation all see exactly what the fields show — no second copy
-// of the prompt to drift. Negative terms already have their own
-// fold in the generate panel and are deliberately not repeated here.
 
 export const PROMPT_FIELDS = [
   { key: "subject", label: "主体", placeholder: "如：一只圆滚滚的小鹿" },

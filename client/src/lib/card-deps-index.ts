@@ -1,11 +1,4 @@
 // Single-pass dependency index for list views (review 155): the
-// gantt used to call depStateOf/dependentsOf/depCandidates per
-// row, each rescanning every card (and depCandidates re-ran a
-// cycle walk per candidate — near O(N^3) on big boards). Build
-// byId + reverse edges once; per-row answers are then O(deps),
-// and candidates use one reverse-reachability sweep per row
-// (memoised): a candidate creates a cycle exactly when it
-// already depends on this card, directly or through a chain.
 import { dependsOnOf, type DepCard, type DepState } from "./card-deps";
 
 export interface DepIndex<T extends DepCard> {

@@ -1,10 +1,4 @@
 // Global menu keyboard behaviour: one listener/observer for
-// every role="menu" instead of per-menu wiring.
-// - ArrowUp/Down/Home/End move focus inside an open menu.
-// - Keyboard-opened menus focus the first enabled item;
-//   mouse-opened menus do not steal focus.
-// - On close, focus inside the menu (or dropped to <body>)
-//   returns to the trigger that opened it.
 import { useEffect } from "react";
 import {
   firstMenuItemIndex,

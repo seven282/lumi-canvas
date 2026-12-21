@@ -1,9 +1,4 @@
 // Subtitle QC + one-tap fix (v1.6.59): the burned-in text a
-// generation baked into the picture vs the subtitle track the
-// edit adds on top. Double text, truncated lines and lines
-// that cannot be read in time are caught per shot; the fix
-// keeps exactly one text layer, starts the line earlier or
-// stretches the shot, and re-syncs subtitle to dialogue.
 import { cleanText as clean } from "./primitives";
 import { estimateSpeechSeconds } from "./video-audio";
 import type { CardData, QcCheck } from "./video";

@@ -1,7 +1,4 @@
 // UI font hierarchy + dark-mode preview （字体层级检查 / 暗色
-// 模式预览， v1.2.3). Split from ui-critique.ts so the critique
-// module stays under its size ratchet; critiqueDesign folds these
-// findings in, the editor renders the preview.
 import {
 THEME_PRESETS,
 type UiDesign,

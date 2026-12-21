@@ -1,10 +1,4 @@
 // Safe-area preview + touch-target check （安全区预览 / 触控区
-// 检查， v1.2.8). Zones follow iOS HIG constants already in
-// IOS_LAYOUT (Dynamic Island 59pt top, home indicator 34pt
-// bottom); only phone-width frames get zones. Touch check lists
-// every interactive element under 44pt in either dimension —
-// the walkthrough checklist counts them, this names them and
-// the editor outlines them on the board.
 import { IOS_LAYOUT, type UiDesign, type UiElement } from "./ui-design";
 
 export interface SafeZone {

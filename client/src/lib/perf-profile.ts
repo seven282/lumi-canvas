@@ -1,8 +1,4 @@
 // Canvas performance profiling （画布性能剖析， v1.4.0): pure
-// frame-time statistics for the 运行状态 panel. The panel samples
-// requestAnimationFrame deltas for a few seconds while the user
-// pans/zooms; this module turns those deltas into FPS / p95 /
-// jank counts and a plain-language verdict. No DOM here.
 
 export interface FrameStats {
   frames: number;

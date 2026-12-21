@@ -1,10 +1,4 @@
 // LinkifiedText (v1.3.5): the one renderer for links inside
-// user-content text (card body, note/prompt previews). Segments
-// and verdicts come from lib/link-safety — allowed links open in
-// a new tab with noopener, blocked schemes render as a button
-// that explains the interception via toast instead of navigating.
-// Pointer events stop here so clicking a link never drags or
-// re-selects the card underneath.
 import { isOpenableLink, splitLinkSegments } from "../../lib/link-safety";
 import { Pressable } from "./Button";
 

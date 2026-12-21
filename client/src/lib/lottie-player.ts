@@ -1,10 +1,4 @@
 // On-demand Lottie player loading: the single-file bundle
-// inlines dynamic import(), so bundling lottie-web put
-// ~170KB into first paint for a rare feature. The player is
-// fetched from the pinned CDN exported HTML already
-// references, only when a Lottie card/preview mounts.
-// Failure rejects; the caller shows its 动画加载失败 fallback
-// and card data stays untouched.
 import { LOTTIE_PLAYER_CDN } from "./lottie";
 
 export interface LottiePlayerGlobal {

@@ -1,7 +1,4 @@
 // Component engineering (v1.3.4): UI-editor state, autosave,
-// undo/redo, element dragging and AI revise/critique split
-// verbatim from panels/UiDesign.tsx — see docs/COMPONENTS.md.
-// Behaviour unchanged; the component keeps only JSX.
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"; import { api } from "../api";
 import { makeElement, type UiDesign, type UiElement } from "../lib/ui-design"; import { parseDesign, serializeDesign } from "../lib/ui-design-io";
 import { UI_BREAKPOINTS, breakpointOverflow } from "../lib/ui-variants";

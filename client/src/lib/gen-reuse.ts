@@ -1,9 +1,4 @@
 // Generation-record reuse （生成记录复用， v1.4.6, researched plan
-// batch 4, ComfyUI 式每图绑参数）: a history record already stores
-// instruction + full prompt + orientation (and the seed rides in
-// the prompt tail), so one tap refills the generate panel with
-// exactly that recipe — tweak one word and regenerate the same
-// shot. Pure parsing; the panel applies the values.
 
 export interface GenerationRecipe {
   instruction: string;

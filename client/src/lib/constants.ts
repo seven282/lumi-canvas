@@ -1,8 +1,4 @@
 // Centralised constants （常量集中， v1.2.4): every cap / limit /
-// threshold that more than one module cares about lives here, so a
-// tuning change is one edit and the guardrail tests can pin the
-// values. Domain modules re-export their own names for compatibility;
-// new code imports from here directly.
 
 /** Generation parameter presets kept per device. */
 export const GEN_PRESETS_CAP = 12;
@@ -50,7 +46,7 @@ export const BATCH_VARIANT_COUNT = 2;
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.6.63";
+export const APP_VERSION = "1.6.64";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */

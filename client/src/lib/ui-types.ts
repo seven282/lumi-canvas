@@ -1,7 +1,4 @@
 // UI element leaf types (#396): extracted from ui-design.ts so
-// ui-components can import UiElement without cycling back into
-// ui-design (which imports the component library). ui-design
-// re-exports these names for existing callers.
 export const UI_ELEMENT_TYPES = [
   "box", "text", "button", "input", "image", "icon", "divider", "badge",
   "avatar", "toggle", "checkbox", "select", "tabs", "table", "chart", "card",

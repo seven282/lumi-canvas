@@ -1,9 +1,4 @@
 // Automatic backup (review item 100), split from useExports:
-// when the board changed since the last successful backup and
-// the interval passed, download an asset ZIP to the device.
-// lastAt/lastKey move only after exportZip reports success; a
-// failure records lastAttemptAt/lastErrorAt and retries after
-// 10 minutes instead of reading as backed up forever.
 import { useEffect, useRef } from "react";
 import { boardStateKey } from "../lib/app-shared";
 import type { AutoBackupPrefs } from "../lib/prefs";

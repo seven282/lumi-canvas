@@ -1,8 +1,4 @@
 // Smart search suggestions （智能搜索建议， v1.3.1): what to type
-// next, derived from the board itself — frequent tags, kinds with
-// cards, and near-miss corrections when a query finds nothing.
-// Suggestions are plain queries in the existing syntax (#标签 /
-// 类型:镜头 / 颜色:橙), so picking one just fills the search box.
 
 export interface SearchSuggestion {
   query: string;

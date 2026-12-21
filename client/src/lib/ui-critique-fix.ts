@@ -1,7 +1,4 @@
 // Critique helpers + one-tap fixes (v1.4.0 split from
-// ui-critique.ts): re-exported by ui-critique.ts, which keeps
-// critiqueDesign / spacing / contrast. UiFinding lives in the
-// ui-critique-types leaf (#396), so no import cycle either way.
 import { CONTENT_BLACK, CONTENT_INK, CONTENT_IOS_BLUE, CONTENT_IOS_BLUE_DARK, CONTENT_PAPER } from "./tokens";
 import {
   HEX,

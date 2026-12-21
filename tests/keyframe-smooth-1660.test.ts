@@ -5,7 +5,9 @@ import { describe, expect, test } from "bun:test";
 import {
   IDENTITY_KF, bezierOf, bezierY, parsePropKeyframes,
   parseSpeedKeyframes, pipPlanAt, pipTransitionOf, PIP_TRANSITIONS,
-  brightnessOf, charScaleOf, isDirectionalTransition,
+  brightnessOf, charScaleOf, cutOffsetOf,
+  handleOf, isDirectionalTransition, transAlignOf,
+  transDurOf, transFeatherOf,
   TRANSITION_SEC, remapSpeedProgress,
   samplePropKeyframe, sampleSpeed, serializePropKeyframes,
   smoothIssues, smoothSummaryLine, snapKeyframeT,
@@ -131,20 +133,21 @@ describe("画中画/蒙版预设与掉帧质检", () => {
   });
 });
 
-describe("去翻页感默认转场 (v1.6.62)", () => {
-  test("默认叠化+缩放、圆形扩散次选、线性擦除降可选", () => {
-    expect(PIP_TRANSITIONS[0]?.key).toBe("none");
-    expect(PIP_TRANSITIONS[1]?.key).toBe("mask-circle");
+describe("去翻页感默认转场 (v1.6.62/64)", () => {
+  test("默认硬切动作匹配、交叉溶解次选、线性擦除降可选", () => {
+    expect(PIP_TRANSITIONS[0]?.key).toBe("cut");
+    expect(PIP_TRANSITIONS[1]?.key).toBe("cross");
     expect(PIP_TRANSITIONS.at(-2)?.key).toBe("mask-linear");
-    expect(pipTransitionOf({})).toBe("none");
+    expect(pipTransitionOf({})).toBe("cut");
+    expect(pipTransitionOf({ pipTransition: "none" })).toBe("dissolve");
     expect(isDirectionalTransition("mask-linear")).toBe(true);
     expect(isDirectionalTransition("mask-circle")).toBe(false);
     expect(TRANSITION_SEC).toBe(0.45);
   });
   test("默认计划：下一镜 1.08 缩回 1 并淡入；圆形大羽化无方向", () => {
     const ease = bezierOf({});
-    const start = pipPlanAt("none", 0, ease);
-    const end = pipPlanAt("none", 1, ease);
+    const start = pipPlanAt("dissolve", 0, ease);
+    const end = pipPlanAt("dissolve", 1, ease);
     expect(start).toMatchObject({ opacity: 0, maskKind: "none" });
     expect(start.scale).toBeCloseTo(1.08, 2);
     expect(end).toMatchObject({ opacity: 1, scale: 1 });
@@ -178,5 +181,33 @@ describe("去闪烁质检 (v1.6.63)", () => {
     expect(remaining).not.toContain("跳变");
     expect(fixed[1]!.data.brightness).toBe("80");
     expect(fixed[1]!.data.charScale).toBe("60");
+  });
+});
+
+describe("转场微调 + 构图锁定 (v1.6.64)", () => {
+  test("时长/羽化/偏移/对齐/手柄钳制，换类型保留时长", () => {
+    expect(transDurOf({})).toBe(0.45);
+    expect(transDurOf({ transDur: "0.05" })).toBe(0.1);
+    expect(transDurOf({ transDur: "9" })).toBe(2);
+    expect(transFeatherOf({ transFeather: "30" })).toBeCloseTo(0.3);
+    expect(cutOffsetOf({ cutOffset: "-9" })).toBe(-1);
+    expect(transAlignOf({})).toBe("center");
+    expect(transAlignOf({ transAlign: "start" })).toBe("start");
+    expect(handleOf({ tailHandle: "0.5" }, "tailHandle")).toBe(0.5);
+    // Changing type patches only pipTransition; duration stays.
+    const data = { pipTransition: "cross", transDur: "1.20" };
+    const changed = { ...data, pipTransition: "mask-circle" };
+    expect(transDurOf(changed)).toBe(1.2);
+  });
+  test("构图锁定偏移/缺位置/手柄不足质检一键修复", () => {
+    const shots = [
+      { id: 1, title: "a", data: { duration: "3", charX: "50", charY: "55", tailHandle: "0.1" } },
+      { id: 2, title: "b", data: { duration: "3", charX: "75", charY: "55", compLock: "1" } },
+      { id: 3, title: "c", data: { duration: "3", compLock: "1" } },
+    ];
+    const labels = smoothIssues(shots).map((i) => i.label).join(" ");
+    expect(labels).toContain("构图未锁定");
+    expect(labels).toContain("构图锁定缺角色位置");
+    expect(labels).toContain("尾冗余帧手柄不足");
   });
 });

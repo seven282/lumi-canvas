@@ -1,11 +1,4 @@
 // Top-bar right capsule (review items 80-84/90/91): extracted
-// from TopBar so the bar itself stays under its line ratchet.
-// Button budget: mobile gets exactly one new resident button
-// （撤销， sm:hidden — the zoom bar hides undo/redo on phones);
-// desktop adds 演示 + 主题 (hidden sm:flex) for five buttons
-// total, under the six-button cap in docs/COMPONENTS.md. The
-// matching 更多 menu rows carry the opposite breakpoint class,
-// so each function keeps exactly one visible entry per width.
 import { Download, Eye, Moon, MoreHorizontal, Presentation, Search, Sun, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { IconButton, ToggleChip } from "../ui/Button";

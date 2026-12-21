@@ -1,11 +1,4 @@
 // Unified form inputs: Input / Textarea / Select /
-// ColorInput / FileInput — the only place native form chrome
-// is defined. Variants: `field` dialog form, `pill` search
-// box (pl-9 leaves room for a leading icon), `compact`
-// panel/inspector, `dense` UI-design inspector, `bare` for
-// bespoke surfaces whose geometry the caller owns. Chrome
-// variants share .ui-input / .ui-select in
-// styles/components-*.css; callers pass layout classes only.
 import {
   useId,
   type CSSProperties,

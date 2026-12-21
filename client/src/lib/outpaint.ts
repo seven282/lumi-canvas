@@ -1,7 +1,4 @@
 // Batch outpaint presets （批量扩图预设， v1.3.0): extend the picture
-// beyond its frame in a chosen direction. Each preset is one clear
-// instruction + output orientation, run through the generation
-// queue with the card's own image as reference.
 
 export interface OutpaintPreset {
   key: string;

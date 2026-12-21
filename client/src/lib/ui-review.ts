@@ -1,8 +1,4 @@
 // Design review mode （设计评审模式， v1.3.2): one score + verdict
-// aggregated from the rule critique, walkthrough checklist, state
-// matrix and variant matrix, plus a Markdown 评审报告 export.
-// The editor's review mode hides the editing panels and walks the
-// findings; this module owns the maths so it stays testable.
 import type { UiDesign } from "./ui-design";
 import { critiqueDesign, type UiFinding } from "./ui-critique";
 import { checklistProgress, designChecklist } from "./ui-checklist";

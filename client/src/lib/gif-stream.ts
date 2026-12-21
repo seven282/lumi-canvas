@@ -1,7 +1,4 @@
 // Streaming GIF encoder (perf item 20), split from anim-encode:
-// palette from sample frames only, then frame-by-frame indexing +
-// LZW so exports never retain every RGBA frame. Re-exported by
-// animation.ts alongside anim-encode.
 import {
   lzwEncode,
   medianCutPalette,

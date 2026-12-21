@@ -1,7 +1,4 @@
 // Storyboard batch export （分镜批量导出， v1.2.5 split from
-// useExports): build the ZIP entries — notes with music suggestion,
-// storyboard table, prompt pack, shot pictures — the hook only
-// saves the blob and reports.
 import { makeZipBlobAsync } from "./zip-async";
 import { parseDurationSeconds } from "./primitives";
 import type { ZipPartEntry } from "./zip-async";

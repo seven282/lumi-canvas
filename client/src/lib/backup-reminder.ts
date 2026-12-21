@@ -1,7 +1,4 @@
 // Backup reminder （备份提醒， v1.3.0): when auto-backup is off and
-// the last asset-pack backup is older than the chosen interval, the
-// canvas shows one dismissible reminder. Dismissing snoozes a day;
-// backing up (manual or auto) resets the clock via lastAt.
 
 export const BACKUP_REMINDER_OPTIONS = [
   { days: 0, label: "不提醒" },

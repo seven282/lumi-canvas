@@ -1,7 +1,4 @@
 // Voice-over script export （配音稿导出， v1.3.1): the dialogue in
-// timeline order as a document a voice actor / TTS tool can read —
-// shot number, time range, line, speaking estimate, sound notes.
-// Plain text and Markdown share one builder so they never disagree.
 import { dialogueChars, dialogueSeconds } from "./dialogue-stats";
 
 export interface VoiceScriptShot {

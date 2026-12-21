@@ -1,8 +1,4 @@
 // Async ZIP parts (perf item 19): Blob entries stay Blob parts in
-// the final ZIP Blob (image bytes never accumulate as JS-heap
-// Uint8Arrays) and each CRC is computed in 1MB yielding slices so
-// packing a big asset bundle never freezes the WebView. Same
-// store-only format as lib/zip.ts makeZipBlob.
 import { crc32Update } from "./zip";
 
 export interface ZipPartEntry {

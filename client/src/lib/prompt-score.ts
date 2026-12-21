@@ -1,8 +1,4 @@
 // Prompt scoring （提示词评分， v1.2.9): a transparent checklist over
-// the instruction text — subject / action / scene / light / style /
-// composition / detail — so the generate panel can say what is
-// missing instead of a black-box number. Keyword-based on purpose:
-// every point is explainable in the UI.
 
 export interface PromptDimension {
   key: string;

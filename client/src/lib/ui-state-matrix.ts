@@ -1,9 +1,4 @@
 // Component state matrix + export preflight （组件状态矩阵 /
-// 导出预检增强， v1.2.9). The matrix shows, per element type, which
-// interaction states exist on the board and which are missing;
-// preflight is the last check before export — out-of-frame,
-// unnamed, empty-text, duplicate names, safe-area intrusions and
-// small touch targets, split into errors and warnings.
 import {
 UI_ELEMENT_STATES,
 UI_STATE_LABELS,

@@ -1,10 +1,4 @@
 // Inline Blob-worker attempt for GIF encoding (perf review item 20):
-// the streaming encoder (anim-encode) is serialised into a Blob
-// worker so palette/LZW work leaves the main thread. The platform
-// bundle may minify identifiers or CSP may block blob workers, so
-// creation is probed with a real init round-trip and ANY failure
-// returns null — callers then run the same encoder on the main
-// thread with per-frame yields. Never throws to the caller.
 import { lzwEncode, medianCutPalette } from "./anim-encode";
 import { createGifEncoder } from "./gif-stream";
 

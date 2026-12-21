@@ -1,7 +1,4 @@
 // Component variant matrix （组件变体矩阵， v1.3.2): per element
-// type, which named variants are actually used on the board, how
-// many elements match each, and how many are hand-styled custom —
-// the consistency check beside the state matrix in 走查.
 import type { UiDesign, UiElementType } from "./ui-design";
 import { UI_VARIANTS, activeVariantKey } from "./ui-variants";
 import { UI_ELEMENT_LABELS } from "./ui-usage";

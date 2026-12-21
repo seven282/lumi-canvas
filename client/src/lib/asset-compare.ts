@@ -1,9 +1,4 @@
 // Duplicate classification + card version comparison （重复检测
-// 升级 / 版本对比， v1.2.4). Detection used to report bare groups;
-// now every group carries why it grouped (same file / same picture /
-// near-duplicate) with a similarity figure, and the cleanup panel
-// can diff any two versions field by field before merging, so
-// nothing unique is deleted blind.
 import {
 AVERAGE_HASH_BITS,
 DUPLICATE_EXACT_DISTANCE,

@@ -1,7 +1,4 @@
 // Gantt view maths （甘特图， v1.3.2): each card spans data.start →
-// data.due (either may be missing; a single date is a one-day bar).
-// Pure geometry + labels so the dialog only renders; dates reuse
-// card-due validation so impossible dates never draw a bar.
 import { dayNumber, normalizeDue, todayKey } from "./card-due";
 
 export interface GanttCard {

@@ -1,7 +1,4 @@
 // 图生视频 dialog: per-shot BYOK generation, first frame +
-// subject references + prompt/negative/duration, poll to
-// completion, failed shot re-runs alone. No model = guidance
-// here; image-animation merge stays the fallback.
 import { api } from "../../api";
 import { bytesToBase64 } from "@hatch/space-sdk/client";
 import { isVideoProviderKey, videoErrorText } from "../../lib/ai-models";

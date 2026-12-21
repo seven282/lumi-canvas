@@ -1,7 +1,4 @@
 // Prompt version comparison （提示词版本对比， v1.3.1 split from
-// AiPanels): pick an older instruction from favourites/history and
-// diff it against the current one before generating; restore the
-// old wording in one tap if the edit made it worse.
 import { useState } from "react";
 import { GitCompareArrows } from "lucide-react";
 import {

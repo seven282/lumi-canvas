@@ -1,8 +1,4 @@
 // 图片精修： one dialog, four tools for a card with a picture
-// — 提示词反推， 宫格切分， 三视图预设， 拆图层 (via the cutout
-// engine). Entry: card top bar → 更多 → 图片精修. Results land
-// as new cards beside the source; source overwritten only on
-// 写回提示词.
 import { api } from "../../api";
 import { copyText as copyTextCompat } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/cutout";

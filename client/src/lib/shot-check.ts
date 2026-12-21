@@ -1,8 +1,4 @@
 // Shot list check-off （镜头清单核对， v1.3.2): walk the timeline
-// shot by shot and tick each one confirmed (data.shotChecked="1"),
-// while sequence problems （缺号/重号/没编号） and duplicate titles
-// are flagged automatically. Distinct from 成片检查清单 (auto
-// quality gates): this is the human pass that nothing is missing.
 
 export interface ShotCheckShot {
   id: number;

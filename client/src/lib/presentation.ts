@@ -1,8 +1,4 @@
 // Canvas presentation mode （画布演示模式， v1.2.9): walk the board
-// card by card with the chrome hidden. Order is reading order —
-// shots first in their timeline sequence when the board has shots,
-// then everything else top-to-bottom, left-to-right. Hidden cards
-// and frames never join the walk.
 
 interface PresentableNode {
   id: number;

@@ -1,7 +1,4 @@
 // CMX3600 EDL export (v1.6.28): one event per shot in storyboard
-// order, so DaVinci Resolve / Premiere can rebuild the cut with
-// the same shot order and durations. Pure function, re-exported
-// by video.ts; the export menu is the only entry point.
 
 export interface EdlShot {
   seqLabel: string;

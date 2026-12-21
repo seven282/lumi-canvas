@@ -1,8 +1,4 @@
 // Image decode cache (v1.2.0 canvas performance): a bounded LRU of
-// URLs the browser has already decoded, so panning a big board back
-// over cards it unloaded (viewport culling) repaints instantly
-// instead of re-decoding + crossfading every tile again. Pure
-// bookkeeping — SafeImage owns the actual <img>.
 
 import { DECODE_CACHE_CAP } from "./constants";
 export { DECODE_CACHE_CAP };

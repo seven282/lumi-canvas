@@ -1,7 +1,4 @@
 // Prompt translation fold （提示词翻译， v1.3.2): translate the
-// current instruction between 中/英/日/韩 via the server action,
-// preview the result, then replace the input or copy it. Default
-// direction follows the detected language of what's typed.
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Languages } from "lucide-react";

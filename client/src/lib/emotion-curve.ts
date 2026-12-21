@@ -1,9 +1,4 @@
 // Shot emotion curve （镜头情绪曲线， v1.2.8): scores each shot
-// -100 (low / tense) .. +100 (bright / warm) from the mood words
-// already written on it (title / scene / dialogue / beat /
-// sound / light), so the timeline can draw the arc and call out
-// a flat stretch or where the peak lands. No words = neutral 0,
-// never invented emotion.
 
 export interface EmotionPoint {
   index: number;

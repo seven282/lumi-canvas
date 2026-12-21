@@ -1,7 +1,4 @@
 // Dialogue stats + printable shot list （台词字数统计 / 镜头清单
-// 打印版， v1.2.9 split from TimelinePanel): word counts with
-// speaking-time estimates and over-duration flags, plus a
-// standalone print-ready HTML export with thumbnails embedded.
 import { localeTag } from "../../lib/i18n";
 import { useState } from "react";
 import { MessageSquareText, Printer } from "lucide-react";

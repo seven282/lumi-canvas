@@ -1,7 +1,4 @@
 // Calendar dialog （日历视图， v1.3.1): deadlines as a month grid.
-// Tap a day to list its cards, tap a card to jump to it, change a
-// date inline, or give an undated card the selected day. Opens
-// only from 顶栏「更多 → 日历视图」or the reminder banner.
 import { useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { KIND_META } from "../../lib/kind-meta";

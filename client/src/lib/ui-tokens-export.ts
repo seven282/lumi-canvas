@@ -1,9 +1,4 @@
 // Design-token export, enhanced （设计令牌导出增强， v1.3.0): the
-// same theme tokens in the shapes other tools eat — W3C design
-// tokens JSON ($value/$type, Style Dictionary / Tokens Studio),
-// SCSS variables, and a Tailwind v4 @theme block — beside the
-// existing CSS variables export. One token table drives all three
-// so formats can never drift apart.
 import { IOS_LAYOUT, IOS_TYPE_SCALE, type UiDesign } from "./ui-design";
 
 export interface TokenEntry {

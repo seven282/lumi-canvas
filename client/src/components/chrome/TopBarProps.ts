@@ -1,11 +1,4 @@
 // Top-bar prop contract (review item 91): split out of
-// TopBar.tsx so the more/export menus import their narrowed
-// Pick<> from here instead of back-importing TopBar (the old
-// type cycle), and TopBar passes each menu only the fields it
-// actually reads instead of spreading the whole 90-field bag.
-// Raw setters that only ever meant one action are semantic
-// callbacks now (onToggleTheme / onOpenHistory / onOpenHelp /
-// onOpenShortcuts).
 import type { Dispatch, ReactNode, RefObject, SetStateAction } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { MenuKey } from "../../hooks/useCanvasUiState";

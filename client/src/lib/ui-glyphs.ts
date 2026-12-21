@@ -1,10 +1,4 @@
 // UI icon library + spacing ruler （图标库 / 间距标尺， v1.2.4).
-// The library names are the single source for what an icon element
-// can show: UiPreview maps each name to a Lucide glyph, the editor
-// inserts/replaces from this list, and exports carry the name.
-// The ruler measures a selected element's gaps to its neighbours
-// and to the frame edges, in theme-space steps, so spacing is
-// checked against the design's own scale instead of eyeballed.
 
 export interface UiIconEntry {
   name: string;

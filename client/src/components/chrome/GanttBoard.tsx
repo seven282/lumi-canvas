@@ -1,8 +1,4 @@
 // Gantt dialog （甘特图 + 卡片依赖， v1.3.2): scheduled cards as
-// time bars (data.start → data.due) with status progress, today
-// marker, overdue colouring, and per-row dependency editing —
-// add a prerequisite card, see who blocks whom, cycles refused.
-// Opens only from 顶栏「更多 → 甘特图」.
 import { ChartGantt, Diamond, Link2, X } from "lucide-react";
 import { serializeDeps } from "../../lib/card-deps";
 import { depIndexOf } from "../../lib/card-deps-index";

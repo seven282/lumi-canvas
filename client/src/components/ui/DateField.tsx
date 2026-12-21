@@ -1,11 +1,4 @@
 // DateField (v1.4.9 UI round): the one date control for board
-// rows. An empty native <input type="date"> shows the browser's
-// raw "yyyy-mm-dd" placeholder, which reads as unfinished UI in
-// every row (kanban / gantt / calendar screenshots). Here the
-// resting state is a quiet chip — 「设日期」 when empty, a short
-// 「12月19日」 label when set, with a clear button — and the
-// native picker only appears while editing, so the platform
-// calendar still does the picking on phone and desktop alike.
 import { CalendarDays, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { dateChipLabel, normalizeDue } from "../../lib/card-due";

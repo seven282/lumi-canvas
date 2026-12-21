@@ -1,10 +1,4 @@
 // Voice-over alignment + shot duration suggestion （配音对齐 /
-// 镜头时长建议， v1.2.3). A shot's duration has three witnesses:
-// the dialogue text (estimated speech time), the linked voice
-// audio (its real length), and whatever duration is typed today.
-// The suggestion trusts the recording first, the estimate second,
-// and always leaves a breath of head/tail room so the cut does
-// not clip the line. Pure logic over video.ts estimates.
 import { estimateSpeechSeconds } from "./video";
 
 export interface VoiceAlignment {

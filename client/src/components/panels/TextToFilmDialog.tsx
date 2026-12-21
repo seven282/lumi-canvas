@@ -1,7 +1,4 @@
 // 图文成片 (v1.4.5, researched batch 3): paste a script (or pick
-// a text card already on the board) and it becomes a row of shot
-// cards with dialogue + reading-time durations, appended to the
-// timeline. Opened only from the timeline header.
 import { Clapperboard } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { CanvasNode } from "../../lib/types";

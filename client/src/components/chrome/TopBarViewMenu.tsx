@@ -1,8 +1,4 @@
 // Top-bar 更多 menu, view entries （演示 / 看板 / 日历 / 甘特）.
-// 演示 also lives on the desktop top bar (item 81), so its menu
-// row is mobile-only (sm:hidden) — one visible entry per width.
-// Board views carry current state (item 96): menuitemradio +
-// aria-checked + Check, same spec as the language row.
 import type { ReactNode } from "react";
 import { CalendarDays, ChartGantt, Check, Presentation, SquareKanban } from "lucide-react";
 import { MenuItem } from "../ui/Menu";

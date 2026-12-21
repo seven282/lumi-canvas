@@ -1,9 +1,4 @@
 // Top bar (review items 80-85/90/91/94): project identity on
-// the left (name + assets + 版本历史 + sync status), actions on
-// the right via TopBarActions. Prop contract lives in
-// TopBarProps.ts; each menu receives only its Pick<> fields,
-// explicitly, and only mounts while its presence is mounted —
-// closed menus no longer execute on every canvas pan frame.
 import { memo } from "react";
 import { ChevronDown, History, LayoutGrid } from "lucide-react";
 import { localeTag } from "../../lib/i18n";

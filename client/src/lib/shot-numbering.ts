@@ -1,9 +1,4 @@
 // Shot numbering rules （镜头编号规则， v1.2.7): one-tap
-// numbering used to always write 1,2,3…. A rule adds a prefix,
-// zero padding, a start value and a step (10-step numbering
-// leaves room to insert shots later, the film-industry habit).
-// The numeric seq field keeps sorting; the formatted label is
-// stored beside it (data.seqLabel) for exports and the timeline.
 
 export interface ShotNumberingRule {
   /** Label prefix, e.g. "S" -> S01. Letters/digits, max 4. */

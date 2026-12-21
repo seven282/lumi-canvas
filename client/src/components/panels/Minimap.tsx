@@ -1,10 +1,4 @@
 // Canvas minimap: card blocks + viewport frame, click/drag or
-// arrow keys to jump （迷你地图点击跳转）. Geometry in lib/minimap.
-// Node blocks paint on one <canvas> (item 16) — the old version
-// rendered one DOM span per card (up to 5000) and re-rendered
-// them every pan frame. The viewport frame stays a single DOM
-// span so panning only moves that layer; the canvas redraws when
-// nodes/selection/layout actually change.
 import { minimapKeyJump, minimapLayout, minimapToWorld } from "../../lib/minimap";
 import { colorOf, isHidden } from "../../lib/node-utils";
 import { CONTENT_SHAPE_FILL } from "../../lib/tokens";

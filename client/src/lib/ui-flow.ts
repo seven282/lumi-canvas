@@ -1,9 +1,4 @@
 // Prototype flow graph + jump check （原型流程图 / 页面跳转检查，
-// v1.3.1): every UI board on the canvas is a page, every element
-// with linkNodeId is a jump. The graph is built from the boards'
-// designs (the editor passes the live design for the current board
-// so unsaved jumps count), then checked for broken targets, self
-// loops, hidden hotspots, unreachable pages and dead ends.
 import type { UiDesign } from "./ui-design";
 
 export interface FlowBoard {

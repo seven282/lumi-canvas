@@ -1,7 +1,4 @@
 // CanvasWorld props leaf type (#396): extracted from
-// CanvasWorld.tsx so CanvasEdgeLayer can import the props
-// type without cycling back into CanvasWorld (which renders
-// the edge layer).
 import type { Dispatch, PointerEvent, RefObject, SetStateAction } from "react";
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { ContextMenuState, ExportScope } from "../../lib/app-shared";

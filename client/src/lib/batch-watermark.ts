@@ -1,7 +1,4 @@
 // Batch watermark export （批量打水印， v1.3.1): the single-card
-// watermark (lib/watermark) applied to every selected picture and
-// packed as one ZIP. Originals on the canvas are never touched —
-// the mark exists only in the exported files.
 import { hasCardImage } from "./card-layers";
 import { makeZipBlobAsync } from "./zip-async";
 import type { ZipPartEntry } from "./zip-async";

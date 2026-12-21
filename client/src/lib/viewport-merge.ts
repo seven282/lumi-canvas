@@ -1,11 +1,4 @@
 // Viewport incremental sync (v1.6.55): first load stays
-// whole-board (search/timeline/export/undo need the complete
-// set); after a pan settles, the visible rect is re-read via
-// getBoardViewport (paged) and reconciled into the cache, so
-// cross-device edits in view land without a whole-board
-// refetch and truncated boards page in cards by panning.
-// The merge never moves rev: undo CAS must not be fooled
-// into overwriting edits outside the rect.
 import type { ApiResponse } from "../api";
 import type { api } from "../api";
 import { applyNodeEdgePatch } from "./board-patch";

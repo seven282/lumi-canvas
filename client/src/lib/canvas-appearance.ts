@@ -1,9 +1,4 @@
 // Canvas appearance + batch stacking order （画布背景色 / 卡片
-// 置顶置底批量， v1.2.8). Background presets are per-device
-// (prefs.ts); "default" follows the theme tokens, the rest pin a
-// board colour + dot colour pair with enough contrast either way.
-// Batch front/back preserves the selection's relative order and
-// only rewrites z for the selected cards.
 
 import { CONTENT_CANVAS_BG } from "./tokens";
 

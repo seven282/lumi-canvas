@@ -1,7 +1,4 @@
 // Story project dialog （一句话 AI 建项目， v1.2.8 split from
-// GenerateDialogs): one synopsis in, a board of character and
-// shot cards out. GenerateDialogs re-exports it so existing
-// imports keep working.
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Sparkles } from "lucide-react";

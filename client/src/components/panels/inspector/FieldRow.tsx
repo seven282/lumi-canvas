@@ -1,7 +1,4 @@
 // Inspector field row （字段组独立， v1.2.4 split from
-// Inspector.tsx): one labelled editor per FieldDef — select /
-// textarea / input — with the prompt copy button. The inspector
-// owns the data; this row only renders and reports changes.
 import { Copy } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { copyText } from "../../../lib/app-shared";

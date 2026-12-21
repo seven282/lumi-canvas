@@ -1,7 +1,4 @@
 // Bilingual glossary, part 5 (v1.6.26): remaining measured
-// vocabulary — animation presets, character sheets, UI patterns
-// and sentence tails. Same packed format and rules as
-// i18n-glossary.ts (docs/I18N.md).
 export const GLOSSARY_E = `
 角=angle|式=style|面=face|带=with|行=row|器=tool|侧=side|包=pack|型=type|步=step|页=page|入=enter|边=edge|格=grid|列=column
 流=flow|段=segment|齐=aligned|库=library|流程=workflow|轨=track|落=land|顺序=order|重=again|片=clip|收=collect|数=number

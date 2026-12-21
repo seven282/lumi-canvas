@@ -1,9 +1,4 @@
 // iOS layout constants + tab-bar element partials (extracted
-// from ui-design.ts to break the ui-design <-> ui-components
-// value-import cycle: both now depend one-way on this leaf
-// module, which imports nothing). ui-design.ts re-exports
-// IOS_LAYOUT and wraps iosTabBarElements with makeElement so
-// existing imports keep working.
 
 /* iOS design spec (apple-design skill / Apple HIG): layout
    constants. Components and AI generation follow the same spec

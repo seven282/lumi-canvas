@@ -365,7 +365,7 @@ export const videoGenActions = {
               // directional-wipe note must not bypass it.
               trans: i < shots.length - 1 ? "叠化" : data.trans ?? "",
               transition: i < shots.length - 1
-                ? "叠化+缩放（0.45秒）"
+                ? "硬切·动作匹配（默认）"
                 : data.transition ?? "",
               pipTransition: i < shots.length - 1
                 ? "none"

@@ -1,7 +1,4 @@
 // Lottie sections (v1.3.9 review split): player + inspector section,
-// split verbatim out of AnimSections.tsx so every source file stays
-// under the 700-line cap. AnimSections.tsx re-exports this module;
-// existing imports hold.
 import { sanitizeFileBase } from "../../lib/primitives";
 import { LOTTIE_SPEEDS, type LottieLoop, type LottieSettings, buildLottieHtmlPage, lottieSettingsOf, lottieSettingsToData, lottieSummaryOf, parseLottieJson } from "../../lib/lottie";
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../../lib/save-file";

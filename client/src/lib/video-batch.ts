@@ -1,8 +1,4 @@
 // Video batch (v1.4.5, researched plan batch 3): multi-keyframe
-// shot notes (Kling-style keyframe control), text-to-film script
-// splitting （剪映图文成片式）, and subtitle cue splitting /
-// duration alignment （智能字幕）. Pure functions, unit-tested in
-// tests/optimize-145.test.ts.
 import { alignedDurationSec } from "./subtitle-align";
 import {
 keyframeEasingLabel,

@@ -1,7 +1,4 @@
 // Structured prompt fold （提示词结构化编辑， v1.3.4): the current
-// instruction split into 主体/场景/动作/风格/光线/镜头 fields inside
-// the generate panel. Editing a field rewrites the instruction
-// itself, so the input above, history and generation stay in sync.
 import {
 PROMPT_FIELDS,
 composeStructuredPrompt,

@@ -1,7 +1,4 @@
 // Batch edit logic （批量重命名 / 颜色标记 / 尺寸批量调整，
-// v1.2.5). Pure functions the batch dialog and multi-select bar
-// share; the dialog only collects options, patches are built here
-// so they stay unit-testable and one-entry (no second rename path).
 import { clampSize } from "./gen-size";
 
 export interface BatchRenameOptions {

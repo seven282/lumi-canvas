@@ -1,8 +1,4 @@
 // Prompt favourites + history + preset comparison （提示词收藏 /
-// 模型参数对比， v1.2.8 split from AiPanels): favourites are
-// starred instructions kept apart from history; comparison puts
-// two saved parameter presets side by side with differences
-// highlighted before either is applied.
 import { useState } from "react";
 import { Chip } from "../ui/Form";
 import { FavoriteStar } from "../ui/Feedback";

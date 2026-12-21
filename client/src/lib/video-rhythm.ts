@@ -1,9 +1,4 @@
 // Shot rhythm analysis + export preflight （镜头节奏分析 / 导出
-// 预检， v1.2.4). Rhythm reads the timeline's shot durations and
-// says whether the cut breathes evenly or lurches; preflight scans
-// the whole board before an export and lists what would ship
-// broken (shots without pictures, characters without a final,
-// empty prompts) so the export menu can warn before, not after.
 
 export interface RhythmReport {
   shotCount: number;

@@ -1,9 +1,4 @@
 // Tag cloud + smart cleanup suggestions （标签云 / 智能清理
-// 建议， v1.2.8). Both read the board as-is and never mutate:
-// the cloud sizes tags by how many cards carry them, cleanup
-// groups cards worth a look (untitled / untagged / hidden /
-// unconnected / duplicate titles / empty) so the user can filter
-// to them and decide — nothing is deleted automatically.
 
 export interface TagCloudEntry {
   tag: string;

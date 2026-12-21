@@ -1,10 +1,4 @@
 // Style preset library + batch variants （风格预设库 / 批量变体，
-// v1.2.4). A style preset is a named prompt suffix the generate
-// panel appends to the instruction; applying another preset swaps
-// the suffix instead of stacking, so the instruction stays readable.
-// Batch variants fan each selected card out into a few directed
-// variations (composition / light / expression / backdrop) that run
-// through the same generation queue as 批量出图.
 import { BATCH_VARIANT_COUNT } from "./constants";
 
 export interface StylePreset {

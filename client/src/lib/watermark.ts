@@ -1,7 +1,4 @@
 // Watermark preview + export burn-in （水印预览， v1.2.5). The PNG
-// export dialog previews the mark over the picture and, when on,
-// draws the same mark into the exported canvas — preview geometry
-// and export geometry share this module so they cannot drift.
 
 import { CONTENT_PAPER } from "./tokens";
 export type WatermarkPosition =

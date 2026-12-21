@@ -1,7 +1,4 @@
 // UI generation dialog + prototype preview (v1.2.4 split from
-// UiDesign.tsx): one-sentence AI generation creating a UI card,
-// and the Figma-Present style prototype player. The editor itself
-// stays in UiDesign.tsx; old imports are re-exported from there.
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, Sparkles, Wand2, X } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };

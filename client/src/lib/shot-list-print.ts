@@ -1,7 +1,4 @@
 // Printable shot list （镜头清单打印版， v1.2.9): a standalone HTML
-// file with print CSS — open it, print or save as PDF. Thumbnails
-// are embedded as data URLs by the caller when available; every
-// user string is escaped before it lands in the markup.
 import { dialogueChars } from "./dialogue-stats";
 import { escapeHtml } from "./primitives";
 export { escapeHtml } from "./primitives";

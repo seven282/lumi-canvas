@@ -1,8 +1,4 @@
 // Batch compress export （批量压缩， v1.3.9): every selected picture
-// re-encoded at a chosen max edge / format / quality and packed as
-// one ZIP, with the before→after size reported honestly. Originals
-// on the canvas are never touched — compression exists only in the
-// exported files (same contract as 批量打水印）.
 import { hasCardImage } from "./card-layers";
 import { makeZipBlobAsync } from "./zip-async";
 import type { ZipPartEntry } from "./zip-async";

@@ -1,7 +1,4 @@
 // Card due dates （卡片截止日期， v1.3.0): data.due = "YYYY-MM-DD"
-// (local calendar day, empty = no deadline). The card badge, the
-// kanban board and the right-click presets all read this one module
-// so "逾期 / 今天 / 还剩 N 天" never disagrees between surfaces.
 
 const DUE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 

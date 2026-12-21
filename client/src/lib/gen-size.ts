@@ -1,8 +1,4 @@
 // Batch generation sizes （生成批量改尺寸， v1.2.9): one tap sets the
-// aspect for every selected card — stored as data.genSize so the
-// generate panel opens on that orientation, and the card frame
-// reshapes to match (area roughly preserved) so the board preview
-// already shows the final proportion.
 import type { GenOrientation } from "./types";
 
 export const GEN_SIZE_PRESETS = [

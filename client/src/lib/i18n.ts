@@ -153,6 +153,7 @@ function loadGlossary(): Map<string, string> {
   return glossary;
 }
 
+// glossarySize: dictionary entry count for diagnostics/tests.
 export function glossarySize(): number {
   return loadGlossary().size;
 }

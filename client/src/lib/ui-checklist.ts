@@ -1,8 +1,4 @@
 // Design walkthrough checklist + component notes （设计走查清单 /
-// 组件注释， v1.2.5). Auto items are derived from the design itself
-// (touch targets, contrast, empty text, hidden layers, note
-// coverage); manual items are the human pass a rule engine cannot
-// judge, ticked by hand and persisted inside the design JSON.
 import { contrastReport } from "./ui-critique";
 import type { UiDesign } from "./ui-design";
 

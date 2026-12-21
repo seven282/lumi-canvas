@@ -1,8 +1,4 @@
 // Menu keyboard navigation (v1.6.7): every role="menu" surface
-// (card more-menu, context menu, top-bar menus, multi-select bar)
-// gets ArrowUp/ArrowDown/Home/End focus movement, matching
-// Figma/Linear menu behaviour. Pure index math lives here so it
-// is unit-testable; the DOM wiring is hooks/useMenuArrowKeys.
 
 export type MenuNavKey = "ArrowDown" | "ArrowUp" | "Home" | "End";
 

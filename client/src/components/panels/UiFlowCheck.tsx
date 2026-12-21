@@ -1,7 +1,4 @@
 // Prototype flow diagram + jump check （原型流程图 / 页面跳转检查，
-// v1.3.1): in the UI editor's 走查 tab. Columns are BFS depth from
-// the current board; problem links are named and, for elements on
-// this board, tappable to select the element and fix it.
 import { ArrowRight, Route } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
 import { flowColumns, uiFlowReport, type FlowBoard } from "../../lib/ui-flow";

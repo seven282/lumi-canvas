@@ -1,8 +1,4 @@
 // Project health + smart cover + status filter （项目健康度 /
-// 智能封面 / 状态筛选， v1.2.9 split from AssetPanels): health is
-// one explainable score over the cleanup signals, the cover row
-// recommends image cards with reasons and remembers the pick, and
-// status chips filter the list by workflow state.
 import { useState } from "react";
 import { HeartPulse, Image as ImageIcon } from "lucide-react";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";

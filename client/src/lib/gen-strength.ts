@@ -1,10 +1,4 @@
 // Reference-description strength + style sliders （参考描述强度 /
-// 风格强度， v1.2.7). The hosted image model takes no numeric
-// weight parameter, so — like the seed (generation-presets.ts) —
-// the sliders compose explicit prompt language at the chosen
-// strength and travel with the instruction into history, presets
-// and prompt-pack exports. Defaults compose nothing, so existing
-// generations are byte-identical until the user moves a slider.
 
 export interface GenStrength {
   /** 0-100: how hard to follow the reference image. */

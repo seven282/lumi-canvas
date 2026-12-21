@@ -1,9 +1,4 @@
 // Component documentation export （组件文档导出， v1.2.7):
-// a Markdown handoff doc generated from the design itself —
-// frame, theme tokens, spacing/type scales, and every element
-// grouped by type with size, state, text and its component note.
-// Pure string building over UiDesign; the editor downloads it
-// from the export tab beside HTML/React/tokens/design.json.
 import {
 IOS_TYPE_SCALE,
 UI_STATE_LABELS,

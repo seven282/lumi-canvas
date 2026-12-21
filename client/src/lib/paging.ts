@@ -1,11 +1,4 @@
 // Paged list fetching (fix 276): several list actions page on
-// the server (limit/offset + total) but the client only ever
-// asked for the first page, so items past the default page size
-// were silently unreachable. fetchAllPages walks every page for
-// lists that must be complete (projects, snapshots); panels
-// that render rows use nextPageLimit to grow their page on
-// demand (the LibraryPanel pattern) with an explicit
-// shown/total count.
 
 export interface Page<T> {
   items: T[];

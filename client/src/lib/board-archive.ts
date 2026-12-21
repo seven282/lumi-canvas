@@ -1,8 +1,4 @@
 // Project archive （项目归档， v1.3.0): finished projects fold away
-// in the project menu instead of competing with active work. The
-// archived set is a per-device preference (like the smart cover) —
-// archiving never deletes or moves server data, and unarchiving is
-// one tap in the same menu.
 
 /** Parse the stored JSON id list; anything malformed → empty. */
 export function parseArchivedBoards(raw: string | null): number[] {

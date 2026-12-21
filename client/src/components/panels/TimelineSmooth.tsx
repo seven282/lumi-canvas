@@ -7,16 +7,19 @@ import { parseDurationSeconds } from "../../lib/primitives";
 import type { CanvasNode } from "../../lib/types";
 import {
   BEZIER_PRESETS, EXPORT_FPS, IDENTITY_KF, PIP_TRANSITIONS,
-  SPEED_PRESETS, bezierOf, exportFpsOf, frameInterpOn,
-  motionBlurOn, parsePropKeyframes, parseSpeedKeyframes,
-  pipTransitionOf, removePropKeyframe, samplePropKeyframe,
-  sampleSpeed, serializeBezier, serializePropKeyframes,
+  SPEED_PRESETS, TRANS_ALIGNS, bezierOf, cutOffsetOf,
+  exportFpsOf, frameInterpOn, motionBlurOn,
+  parsePropKeyframes, parseSpeedKeyframes, pipTransitionOf,
+  removePropKeyframe, samplePropKeyframe, sampleSpeed,
+  serializeBezier, serializePropKeyframes,
   serializeSpeedKeyframes, smoothIssues, snapKeyframeT,
+  transAlignOf, transDurOf, transFeatherOf,
   upsertPropKeyframe, type Bezier, type PropKeyframe,
 } from "../../lib/keyframe-motion";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Form";
 import { Slider, Switch } from "../ui/Toggles";
+import { Input } from "../ui/Input";
 
 const PROPS: {
   key: keyof Omit<PropKeyframe, "t">; label: string;
@@ -229,14 +232,73 @@ export function TimelineSmooth(props: {
               <p className="pt-0.5 text-xs text-dim">点速度点删除；变速过渡拉 S 形，建议至少 10 帧。</p>
             </div>
           </div>
-          <div className="wrap-row" role="group" aria-label="画中画与蒙版转场预设">
-            <span className="ui-label">画中画/蒙版转场</span>
+          <div className="wrap-row" role="group" aria-label="切点转场预设">
+            <span className="ui-label">切点转场</span>
             {PIP_TRANSITIONS.map((preset) => (
               <Chip key={preset.key} label={preset.label}
                 pressed={pipTransitionOf(data) === preset.key}
                 ariaLabel={`转场预设：${preset.label}（下一镜画中画层覆盖本镜）`}
                 onClick={() => patch({ pipTransition: preset.key })} />
             ))}
+          </div>
+          <div className="space-y-1" aria-label="转场微调">
+            <div className="flex items-center gap-2">
+              <span className="ui-label shrink-0">转场时长</span>
+              <Slider label="转场时长秒" value={transDurOf(data)}
+                min={0.1} max={2} step={0.05}
+                onChange={(v) => patch({ transDur: v.toFixed(2) })} />
+              <Input aria-label="转场时长毫秒" type="number"
+                className="w-20 shrink-0" min={100} max={2000} step={50}
+                value={Math.round(transDurOf(data) * 1000)}
+                onChange={(e) => {
+                  const ms = Number(e.target.value);
+                  if (Number.isFinite(ms))
+                    patch({ transDur: String(Math.min(2, Math.max(0.1, ms / 1000))) });
+                }} />
+              <span className="text-xs text-dim">ms</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="ui-label shrink-0">羽化</span>
+              <Slider label="转场羽化百分比"
+                value={Math.round((transFeatherOf(data) ?? 0.18) * 100)}
+                min={0} max={50} step={1}
+                onChange={(v) => patch({ transFeather: String(Math.round(v)) })} />
+              <span className="text-xs text-dim">
+                {Math.round((transFeatherOf(data) ?? 0.18) * 100)}%
+              </span>
+              <span className="ui-label shrink-0">切点偏移</span>
+              <Slider label="切点偏移秒" value={cutOffsetOf(data)}
+                min={-1} max={1} step={0.05}
+                onChange={(v) => patch({ cutOffset: v.toFixed(2) })} />
+              <span className="text-xs text-dim">
+                {cutOffsetOf(data).toFixed(2)}s
+              </span>
+            </div>
+            <div className="wrap-row" role="group" aria-label="转场对齐">
+              <span className="ui-label">对齐</span>
+              {TRANS_ALIGNS.map((a) => (
+                <Chip key={a.key} label={a.label}
+                  pressed={transAlignOf(data) === a.key}
+                  ariaLabel={`转场对齐：${a.label}`}
+                  onClick={() => patch({ transAlign: a.key })} />
+              ))}
+              <Button variant="ghost" size="sm"
+                aria-label="将当前转场设为默认并应用全部镜头"
+                onClick={() => {
+                  const fix = {
+                    pipTransition: pipTransitionOf(data),
+                    transDur: data.transDur ?? "",
+                    transAlign: transAlignOf(data),
+                    transFeather: data.transFeather ?? "",
+                  };
+                  props.onBatchShotData(props.shots.map((s) => ({
+                    shot: s, patch: fix,
+                  })));
+                  props.showNotice("已将当前转场应用全部镜头");
+                }}>
+                默认转场应用全部
+              </Button>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="流畅开关">
             {([

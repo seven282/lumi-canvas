@@ -1,7 +1,4 @@
 // Component usage stats （组件使用统计， v1.3.0): what this screen is
-// actually made of — counts and share per element type, the types
-// never used, and hygiene counts (hidden / locked / unnamed) so a
-// walkthrough can spot bloat at a glance.
 import {
 UI_ELEMENT_TYPES,
 type UiDesign,

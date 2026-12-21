@@ -1,7 +1,4 @@
 // Prompt A/B test （提示词 A/B 测试， v1.3.0): two instruction
-// variants scored side by side with the same transparent checklist
-// as 提示词评分， then generated as two queue jobs so the results land
-// next to each other on the canvas for a visual pick.
 import { scorePrompt, type PromptScore } from "./prompt-score";
 
 export interface PromptAbSide {

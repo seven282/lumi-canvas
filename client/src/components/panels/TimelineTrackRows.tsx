@@ -91,13 +91,13 @@ export function TimelineTrackRows(props: {
         <Spacer width={win.leftSpacer} />
         {shownShots.map(({ shot, i }) => {
           const pip = pipTransitionOf(shot.data);
-          const label = PIP_TRANSITIONS.find((x) => x.key === pip)?.label ?? "叠化+缩放（默认）";
+          const label = PIP_TRANSITIONS.find((x) => x.key === pip)?.label ?? "硬切·动作匹配（默认）";
           return (
             <div
               key={shot.id}
               style={{ width: widths[i] }}
               className={`flex h-6 shrink-0 items-center overflow-hidden rounded-lg px-2 text-xs leading-tight ${
-                pip !== "none" ? "bg-accent-soft text-text" : "bg-surface-2 text-dim opacity-60"
+                pip !== "cut" ? "bg-accent-soft text-text" : "bg-surface-2 text-dim opacity-60"
               }`}
               title={i < total - 1 ? `转场到下一镜：${label}` : "最后一镜，无转场"}
             >

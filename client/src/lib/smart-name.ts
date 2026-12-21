@@ -1,7 +1,4 @@
 // Smart naming （智能命名， v1.3.2): derive a readable title from a
-// card's own fields when its current title is generic （未命名 /
-// 参考图 / 镜头 01 …). Good hand-written titles are never touched;
-// the batch dialog previews old → new and only changed cards apply.
 
 export interface SmartNameCard {
   id: number;

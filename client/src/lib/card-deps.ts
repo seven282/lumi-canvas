@@ -1,8 +1,4 @@
 // Card dependencies （卡片依赖， v1.3.2): data.dependsOn = comma ids
-// of cards that must finish first. The gantt dialog is the one
-// entry; this module owns parsing, cycle checks and blocked state
-// so a dependency can never form a loop or point at a deleted card
-// without being named.
 
 export interface DepCard {
   id: number;

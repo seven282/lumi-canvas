@@ -1,10 +1,4 @@
 // Customisable single-key shortcuts + canvas grid density
-// （快捷键自定义 / 画布网格密度， v1.2.7). Pure logic: the
-// keyboard hook resolves keys through here, the shortcut panel
-// rebinds through here, prefs.ts persists. Modifier combos
-// (Ctrl+K/Z/C/V/D/A), Esc, Tab, Enter, arrows and Space stay
-// fixed — they are muscle memory and browser-adjacent; only the
-// plain tool keys are rebindable, one printable character each.
 
 export const SHORTCUT_ACTIONS = [
   { key: "select", label: "选择工具", fallback: "v" },

@@ -1,7 +1,4 @@
 // Pinch registration (review11): any second finger — canvas,
-// card or resize handle — enters pinch and rolls the in-flight
-// drag back (overrides/dragging cleared, no card stuck at an
-// unsaved offset). Pinch starts from the flushed viewport.
 import { EMPTY_SNAP_GUIDES, type SnapGuides, type Viewport } from "../lib/types";
 import type { CanvasDrag } from "./useCanvasPointerAux";
 import type {

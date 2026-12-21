@@ -1,7 +1,4 @@
 // Export image fetching (review11 split from useExports):
-// bounded concurrency, identical URLs downloaded once,
-// progress throttled to every 5. Results stay index-aligned
-// with the input so naming/failure counts are unchanged.
 export type FetchedImage = { bytes: Blob; contentType: string } | null;
 
 export async function fetchExportImages(

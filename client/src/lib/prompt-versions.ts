@@ -1,7 +1,4 @@
 // Prompt version comparison （提示词版本对比， v1.3.1): an older
-// instruction from history/favourites against the one being edited.
-// Term-level diff (split on punctuation) plus the shared prompt
-// score, so "改了什么、变好没有" is answered before generating.
 import { scorePrompt } from "./prompt-score";
 
 export function promptTerms(text: string): string[] {

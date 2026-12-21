@@ -1,7 +1,4 @@
 // One-click video pack for a shot （单镜视频包， v1.2.5 split from
-// useExports): generate missing first/last frames (with subject
-// reference), then ZIP prompt, negative prompt, frames and linked
-// subject references.
 import { api } from "../api";
 import { hasCardImage } from "../lib/card-layers";
 import { makeZipBlobAsync } from "../lib/zip-async";

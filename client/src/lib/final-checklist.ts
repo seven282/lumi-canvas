@@ -1,7 +1,4 @@
 // Final-cut checklist （成片检查清单， v1.3.0): auto-evaluated
-// pre-export checks over the timeline — every item says pass/fail,
-// how many shots are affected, and which shot to fix first. Nothing
-// is ticked by hand; fixing the shot ticks the item.
 import { dialogueSeconds } from "./dialogue-stats";
 import { subtitleChecks } from "./subtitle-qc";
 

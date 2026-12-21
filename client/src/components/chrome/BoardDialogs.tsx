@@ -1,7 +1,4 @@
 // Board-view dialogs （看板 / 日历 / 批量水印 / 批量压缩， v1.3.1
-// split from App): App holds which one is open, this renders it.
-// Kanban and calendar share locate + due-date wiring so they
-// cannot drift; the two batch image tools share one open state.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import type { CardStatusKey } from "../../lib/card-status";

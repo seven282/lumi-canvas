@@ -1,7 +1,4 @@
 // BYOK AI model presets (v1.6.39, defaults v1.6.40): vendor
-// shortcuts that prefill the OpenAI-compatible base URL plus a
-// sensible default model name and display name — all editable,
-// the key is always the user's own, stored server-side.
 export interface AiProviderPreset {
   key: string;
   label: string;

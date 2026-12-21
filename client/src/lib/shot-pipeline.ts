@@ -147,19 +147,26 @@ export interface FilmSegment {
   /** Cross-dissolve into next segment, seconds (0.45 default,
    *  0.4-0.5 explicit; 0 for an explicit hard cut). */
   crossfadeSec: number;
+  /** Subtitle window shift (字幕跟随切点偏移）, seconds. */
+  subtitleShiftSec: number;
 }
 /** Join crossfade: explicit frames field wins (clamped to
  *  the 6-8 frame house range), hard cut opts out, otherwise
  *  the default 7-frame dissolve smooths every join. */
 export function crossfadeSecOf(data: Record<string, string>): number {
+  // Default join is a hard cut on action match; a blend only
+  // when the user picks one (preset / transition text / frames).
   const trans = (data.trans ?? data.transition ?? "").trim();
-  if (/硬切/.test(trans)) return 0;
+  const pip = (data.pipTransition ?? "").trim();
+  if (pip === "cut" || /硬切/.test(trans)) return 0;
+  const dur = Number(data.transDur);
+  if (Number.isFinite(dur) && data.transDur?.trim() &&
+      (pip || /叠化|溶解|圆形|蒙版|淡/.test(trans)))
+    return Math.min(2, Math.max(0.1, dur));
   const frames = Number(data.crossfadeFrames);
-  // 去闪烁： 12-15 frames at 30fps = 0.4-0.5s true cross-dissolve.
-  const clamped = Number.isFinite(frames) && frames > 0
-    ? Math.min(15, Math.max(12, Math.round(frames)))
-    : 13.5;
-  return Math.round((clamped / 30) * 1000) / 1000;
+  if (Number.isFinite(frames) && frames > 0)
+    return Math.min(2, Math.max(0.1, frames / 30));
+  return pip || /叠化|溶解|圆形|蒙版|淡/.test(trans) ? 0.45 : 0;
 }
 
 export interface FilmAudioClip {
@@ -198,6 +205,8 @@ export function planFilmExport(
       subtitle: (shot.data.dialogue ?? "").trim(),
       transition: (shot.data.trans ?? shot.data.transition ?? "").trim(),
       crossfadeSec: crossfadeSecOf(shot.data),
+      subtitleShiftSec: Math.min(1, Math.max(-1,
+        Number(shot.data.cutOffset) || 0)),
     });
     cursor += durationSec;
   }

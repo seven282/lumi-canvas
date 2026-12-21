@@ -1,8 +1,4 @@
 // Component engineering (v1.3.4): design JSON parse/serialise
-// split verbatim from lib/ui-design.ts — see docs/COMPONENTS.md.
-// Behaviour unchanged; ui-design.ts re-exports it. Function-only
-// module, so the ui-design <-> ui-design-io import cycle never
-// touches a binding at evaluation time.
 import {
 FRAME_PRESETS, HEX, IOS_TYPE_SCALE, TOKEN_KEYS, UI_ELEMENT_TYPES,
 clampNum, defaultDesign, makeElement, newElementId, safeHex, str,

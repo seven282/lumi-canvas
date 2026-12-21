@@ -1,7 +1,4 @@
 // Picture animation: pure preset math + GIF/WebP encoders,
-// no DOM/React (unit-tested). Rasterisation lives in App.
-// Preset/duration/speed/loop/intensity/easing stored as
-// short strings in card data — no schema change.
 
 export type AnimPresetKey =
   | "none"

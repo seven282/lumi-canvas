@@ -1,7 +1,4 @@
 // Component engineering (v1.3.4): layer colour swatches + type
-// labels split verbatim from panels/LayersPanel.tsx — see
-// docs/COMPONENTS.md. Behaviour unchanged; LayersPanel
-// re-exports them.
 import type { CardLayerType } from "../../lib/card-layers";
 import { TEXT_COLORS } from "../../lib/text-style";
 import { CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER } from "../../lib/tokens";

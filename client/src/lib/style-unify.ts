@@ -1,8 +1,4 @@
 // Batch style unification （批量风格统一， v1.3.2): re-render every
-// selected card in one shared style so a set reads as one series.
-// Reuses the style-transfer directives (keep subject/composition,
-// change only the medium) — the single-card fold and this batch
-// menu therefore never drift in wording.
 import { STYLE_TRANSFER_PRESETS, type StyleTransferPreset } from "./style-transfer";
 
 export const STYLE_UNIFY_PRESETS: StyleTransferPreset[] = STYLE_TRANSFER_PRESETS;

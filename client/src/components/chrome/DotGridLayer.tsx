@@ -1,7 +1,4 @@
 // Canvas dot grid (fix 300): independent oversized layer moved
-// by transform; see lib/dot-grid for the phase math. Dots keep
-// their 1px radius at every zoom (backgroundSize scales the
-// spacing only), matching the old backgroundPosition rendering.
 import { DOT_LAYER_INSET, dotGridLayer } from "../../lib/dot-grid";
 
 export function DotGridLayer(props: {

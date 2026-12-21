@@ -1,7 +1,4 @@
 // Subtitle timing tweak （字幕时间轴微调， v1.3.2): per-shot cue
-// offset in seconds (data.subOffset, ±) so a line can start a
-// beat earlier/later than its shot without re-cutting durations.
-// subtitleCuesOf applies it; SRT/ASS exports inherit the tweak.
 
 export const SUB_OFFSET_MIN = -3;
 export const SUB_OFFSET_MAX = 3;

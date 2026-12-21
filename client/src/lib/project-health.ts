@@ -1,8 +1,4 @@
 // Project health + smart cover （项目健康度 / 智能封面， v1.2.9).
-// Health folds the cleanup signals and status progress into one
-// explainable 0..100 score; the cover pick ranks image cards by
-// favourite / pinned / 定稿 tag / connections / size / recency and
-// always says why it won. Neither mutates the board.
 import { cleanupSuggestions } from "./asset-insights";
 import { cardStatusProgress } from "./card-status";
 

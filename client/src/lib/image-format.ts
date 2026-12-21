@@ -1,9 +1,4 @@
 // Image format conversion （格式转换， v1.2.7): the export
-// dialog can download PNG / JPEG / WebP from the same composed
-// canvas. Pure format table + one canvas encoder; JPEG has no
-// alpha so it flattens onto white (the dialog says so), WebP
-// keeps alpha where the browser supports encoding it and falls
-// back to PNG bytes with a PNG filename when it does not.
 
 import { CONTENT_PAPER } from "./tokens";
 export const IMAGE_FORMATS = [

@@ -1,10 +1,4 @@
 // v1.4.7 polish round (Linear / WeChat-grade pass, no new
-// features): the pure rules behind unified feedback. Toasts used
-// to default to the success check even for "…失败，请再试一次"
-// copy (hundreds of call sites, only a handful passed kind), so
-// the kind is now inferred centrally from the copy itself and an
-// explicit kind always wins. Dialog stacking rule lives here too
-// so Esc closes exactly the topmost dialog, never two at once.
 
 export type NoticeKind = "success" | "error" | "info";
 

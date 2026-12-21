@@ -1,7 +1,4 @@
 // AI model picker row + shared models query (split from
-// AiModelSettings.tsx, review 163): the settings dialog and the
-// composer picker share one query; the picker row is always
-// present so async data never shifts layout.
 import { api, type ApiResponse } from "../../api";
 import { AI_MODEL_CHANGED_EVENT, isVideoProviderKey, rememberedAiModelId, rememberAiModelId } from "../../lib/ai-models";
 import { Select } from "../ui/Input";

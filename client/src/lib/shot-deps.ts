@@ -1,8 +1,4 @@
 // Shot dependency graph （镜头依赖图， v1.3.0): what each shot in
-// timeline order depends on — linked character / subject / prompt /
-// audio / image cards and neighbouring shots — derived from canvas
-// edges, so missing links (a shot with no character, no voice) are
-// visible before export instead of after.
 
 export interface DepNode {
   id: number;

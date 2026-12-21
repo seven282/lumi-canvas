@@ -1,7 +1,4 @@
 // Batch generation queue priority (v1.2.1): pinned cards generate
-// first, then favourites, then by kind (characters and subjects
-// before shots, so reference art exists when shots run). Stable
-// within a tier — the user's selection order is otherwise kept.
 
 export interface PrioritizableNode {
   kind: string;

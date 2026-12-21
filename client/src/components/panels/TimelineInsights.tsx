@@ -1,8 +1,4 @@
 // Shot emotion curve + export naming rule （镜头情绪曲线 /
-// 导出命名规则， v1.2.8 split from TimelinePanel): the curve
-// plots each shot's mood score from its own words, dots jump to
-// the shot; the naming rule shapes every export filename and
-// previews itself with a real example.
 import { useState } from "react";
 import { Chip } from "../ui/Form";
 import type { CanvasNode } from "../../lib/types";

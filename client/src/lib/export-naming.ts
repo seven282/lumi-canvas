@@ -1,7 +1,4 @@
 // Export naming rules （导出命名规则， v1.2.8): one per-device
-// rule shapes every exportFileName result (asset pack, storyboard,
-// subtitles, canvas PNG…). Default keeps the historic
-// 项目-标签-日期 shape so existing folders stay consistent.
 
 export type ExportNamingKey =
   | "project-label-date"

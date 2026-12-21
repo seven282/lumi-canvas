@@ -1,9 +1,4 @@
 // Help dialog (v1.6.20 layout): content is data in
-// lib/help-content.ts — grouped by feature, one item per
-// function (title + one short explanation + optional keys).
-// A search box filters items across groups; only the first
-// group starts expanded, the rest fold. Searching forces every
-// matching group open so hits are never hidden behind a fold.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Button } from "../ui/Button";

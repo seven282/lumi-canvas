@@ -1,8 +1,4 @@
 // Calendar view + card reminders （日历视图 / 卡片提醒， v1.3.1):
-// the same data.due deadlines the kanban board edits, laid out as a
-// month grid. Reminders are derived, never stored per card: overdue
-// or due today/tomorrow and not finished. Snoozing is per-device
-// (prefs) and only silences the banner until tomorrow.
 import { dueDaysLeft, dueKeyOf, dueOf, todayKey } from "./card-due";
 
 export interface CalendarCard {

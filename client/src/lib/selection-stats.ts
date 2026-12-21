@@ -1,8 +1,4 @@
 // Marquee / multi-selection statistics （框选统计， v1.2.2): what
-// the batch bar reports about the current selection — count by
-// kind, how many carry a picture, favourites, and the bounding
-// box size — so a big marquee selection is legible at a glance.
-// Pure logic, unit-tested.
 
 export interface SelectionStats {
   total: number;

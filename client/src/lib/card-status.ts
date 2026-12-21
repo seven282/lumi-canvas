@@ -1,9 +1,4 @@
 // Card status marks （卡片状态标记， v1.2.9): one workflow state per
-// card in data.status — 待做 / 进行中 / 待确认 / 已完成， empty = 未标记.
-// The badge on the card, the multi-select batch menu and the asset
-// filter all read this one table so the labels never drift.
-// Colours are theme tokens (styles/tokens.css --status-*), so
-// badges follow light/dark instead of pinning iOS hexes.
 
 export const CARD_STATUSES = [
   { key: "todo", label: "待做", color: "var(--status-todo)", fill: "var(--status-todo-fill)" },

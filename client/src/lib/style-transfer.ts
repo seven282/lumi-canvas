@@ -1,9 +1,4 @@
 // Style-transfer presets （风格迁移预设， v1.3.1): unlike the style
-// library (a suffix describing a look), a transfer preset is a
-// directive that keeps subject/composition/pose and changes only
-// the medium — the wording that actually holds a character steady
-// when re-rendering it in another style. One at a time: applying a
-// second swaps the directive, applying the active one removes it.
 
 export interface StyleTransferPreset {
   key: string;

@@ -1,7 +1,4 @@
 // Dialogue word count （台词字数统计， v1.2.9): per-shot characters,
-// estimated speaking time (Chinese dialogue ≈ 4.5 chars/sec at a
-// natural pace), totals, and shots whose lines cannot fit their
-// planned duration.
 
 /** Speaking pace for estimates, chars per second. */
 export const DIALOGUE_CHARS_PER_SEC = 4.5;
