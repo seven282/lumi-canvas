@@ -36,7 +36,6 @@ input, textarea, select {
     box-shadow var(--dur-micro) var(--ease-standard);
 }
 input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
-.color-swatch[aria-pressed="true"] { transform: scale(1.18); }
 
 /* Cards ease on select; lift dragging, settle on release. */
 .node-card {
