@@ -32,7 +32,7 @@ export const AiChatCapsule = memo(function AiChatCapsule(props: {
                 : "AI助手：选中图片会自动带上引用"
             }
             onClick={() => setShowAiChat(true)}
-            className={`chrome-bottom-right glass-panel absolute text-text z-rail h-9 min-h-0 items-center gap-1.5 rounded-full py-0 pl-2 pr-3.5 text-label font-medium sm:h-8 ${openPanel ? "hidden sm:flex" : "flex"}`}
+            className={`chrome-bottom-right glass-panel absolute text-text z-rail hidden h-9 min-h-0 items-center gap-1.5 rounded-full py-0 pl-2 pr-3.5 text-label font-medium sm:h-8 ${openPanel ? "sm:hidden" : "sm:flex"}`}
           >
             {selectedImageRefs.length > 0 ? (
               <img

@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.80-blue)
+![version](https://img.shields.io/badge/version-1.6.81-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -128,8 +128,17 @@ and code/workflow export in one place.
 - Multi-keyframe shots: first/last, three- and five-keyframe
   presets, each frame describable, carried into generation
   prompts and edit lists automatically
-- Segmented timeline tabs (Shots / Subtitles / Smooth /
-  Export, tracks pinned at the bottom); the Smooth tab adds
+- Five-zone editing workspace (media pool / program monitor /
+  inspector / full-width timeline): project aspect derives from
+  real final/shot dimensions and persists on the editor card,
+  vertical projects centre uncropped (fit/fill/blur, safe
+  areas); ruler, playhead, three tracks and cut marks share one
+  linear geometry and playback follows video time; the pool is
+  role-filtered, rectangular clips trim on both edges with
+  roll/ripple, split, ripple-delete, snap and link, transitions
+  edit at the cut; QC/music/subtitle/smooth/export live in one
+  large tools dialog — no second embedded timeline
+- Smooth tools add
   property keyframes (position/scale/rotate/opacity/mask),
   a bezier easing graph editor, speed-curve keyframes,
   cut snapping, a picture-in-picture track with mask
@@ -142,6 +151,11 @@ and code/workflow export in one place.
 - Text-to-film: copy (pasted or taken from canvas text cards)
   split into shot cards, lines and durations aligned to reading
   speed, appended to the timeline
+- AI assistant bottom sheet on phones (collapsed/half/full
+  drag snap with remembered height, keyboard compresses
+  without shifting, right sidebar in landscape); the mobile
+  bottom bar keeps undo/redo/zoom/fit/AI/more and hides while
+  the assistant is open
 - Smart subtitle alignment: long lines export to SRT/ASS split
   and timed to reading rhythm; shots whose lines cannot fit get
   one-click duration fitting

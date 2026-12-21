@@ -2,7 +2,7 @@ import { TEXT_PRESETS, hexToRgba, textStrokeShadow, TEXT_COLORS, type TextStyle 
 import { SwatchColorInput } from "../../ui/Input";
 import { MenuItem, MenuPanel } from "../../ui/Menu";
 import { SwatchButton } from "../../ui/Button";
-import { CONTENT_BRAND, CONTENT_MIST, CONTENT_PAPER, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
+import { CONTENT_BRAND, CONTENT_MIST, CONTENT_PAPER } from "../../../lib/tokens";
 import type { Dispatch, SetStateAction } from "react";
 import type { NodeCardProps } from "./NodeCardProps";
 
@@ -88,8 +88,7 @@ export function TextCardMenu(input: {
                               : { bg: "", preset: "" },
                           );
                         }}
-                        size={32} className="justify-center min-h-0 h-8 border text-caption text-on-solid border-solid-border"
-                        style={{ background: SWATCH_NONE, }}
+                        size={32} className="swatch-none justify-center min-h-0 h-8 border text-caption text-on-solid border-solid-border"
                       >
                         {textMenu === "color" ? "自" : ""}
                       </SwatchButton>
@@ -120,10 +119,9 @@ export function TextCardMenu(input: {
                           }}
                         />
                       ))}
-                      <SwatchColorInput labelClassName="h-8 w-8 border border-solid-border text-label text-on-solid"
+                      <SwatchColorInput labelClassName="swatch-rainbow h-8 w-8 border border-solid-border text-label text-on-solid"
 
                         title="自定义颜色"
-                        style={{ background: SWATCH_RAINBOW, }}
 
                           aria-label={
                             textMenu === "color"

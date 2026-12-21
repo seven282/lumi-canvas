@@ -17,6 +17,8 @@ import { AiChatResult, type AiChatResultData } from "./AiChatResult";
 import { SkillPickerDialog } from "./SkillPanel";
 import { ASSISTANT_MODES, SKILLS, type AssistantMode, type Skill } from "../../lib/studio-skills";
 import { safeGet, writeJson } from "../../lib/prefs";
+import { sheetLabel } from "../../lib/ai-sheet";
+import { useAiSheet } from "../../hooks/useAiSheet";
 import { useAtMention } from "../../hooks/useAtMention";
 import { MentionPicker } from "./MentionPicker";
 import { AiModelSettings } from "./AiModelSettings";
@@ -84,6 +86,8 @@ export function AiChatComposer(props: {
     return ASSISTANT_MODES.some(([k]) => k === saved) ? (saved as AssistantMode) : "create";
   });
   const [showSkills, setShowSkills] = useState(false);
+  const { sheetFrac, sheetRef, onHandleDown, onHandleKey } =
+    useAiSheet(props.onClose);
   const [skill, setSkill] = useState<Skill | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [uploads, setUploads] = useState<{ name: string; thumb: string | null; nodeId: number | null }[]>([]);
@@ -301,11 +305,23 @@ export function AiChatComposer(props: {
           : "和 Muse 说点什么…";
   return (
     <aside
+      ref={sheetRef}
       aria-label="AI助手"
-      className={`chrome-side-panel glass-panel absolute inset-x-3 bottom-3 top-14 z-panel flex flex-col r-xl p-3 text-text sm:inset-x-auto sm:w-105 ${
+      style={{ "--ai-sheet-h": `${sheetFrac * 100}%` } as React.CSSProperties}
+      className={`ai-sheet chrome-side-panel glass-panel absolute z-panel flex flex-col p-3 text-text ${
         props.leaving ? "menu-up-out leaving" : "menu-up-in"
-      } origin-bottom-right`}
+      } origin-bottom`}
     >
+      <div role="slider" tabIndex={0}
+        aria-label={`拖动调整AI助手高度，当前${sheetLabel(sheetFrac)}`}
+        aria-valuemin={32} aria-valuemax={92}
+        aria-valuenow={Math.round(sheetFrac * 100)}
+        className="mx-auto flex min-h-11 w-24 shrink-0 cursor-grab touch-none items-center justify-center sm:hidden"
+        onPointerDown={onHandleDown}
+        onKeyDown={(e) => onHandleKey(e.key)}>
+        <span aria-hidden="true"
+          className="h-1.5 w-12 rounded-full bg-dim" />
+      </div>
       <div className="flex items-center gap-1.5 px-1">
         <Sparkles size={ICON_SIZE.sm} className="shrink-0 text-info" />
         <p className="min-w-0 flex-1 truncate text-label font-medium" title="AI助手" data-tooltip-text="AI助手">

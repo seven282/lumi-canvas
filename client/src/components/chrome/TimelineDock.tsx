@@ -7,7 +7,7 @@ import { ExportPreflight } from "../panels/timeline/ExportPreflight";
 import type { ShowNotice, AddNodeFn, LogClient, RunGenerationQueueFn, SetBoolState, NodeFn } from "../../lib/app-shared";
 import type { CanvasEdge, CanvasNode, Viewport, StringMap } from "../../lib/types";
 import { Minimap } from "../panels/Minimap";
-import { TimelinePanel, TimelinePreview } from "../panels/TimelinePanel";
+import { TimelinePreview } from "../panels/TimelinePreview";
 import { EditorWorkspace } from "./EditorWorkspace";
 import type { StudioAction } from "../../lib/studio";
 import { VideoGenDialog } from "../panels/VideoGenDialog";
@@ -47,12 +47,13 @@ export const TimelineDock = memo(function TimelineDock(props: {
   onOpenAi: () => void;
   onStudioAction: (a: StudioAction, node: CanvasNode, shot?: CanvasNode, range?: [number, number]) => void;
   editorNode: CanvasNode | null;
+  deleteNodes: { mutate: (ids: number[]) => void };
 }) {
   const {
     addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList, exportStoryboardBatch, showNotice,
     exportSubtitles, exportSubtitlesAss, boardName, updateNode, batchUpdateNodes, focusNode, nodes, readOnly, reorderShots,
     selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
-    timelinePreview, viewport, runGenerationQueue, logClient, videoFocus, mutating, canUndo, canRedo, onUndo, onRedo, setSelectedId, onOpenAi, onStudioAction, editorNode,
+    timelinePreview, viewport, runGenerationQueue, logClient, videoFocus, mutating, canUndo, canRedo, onUndo, onRedo, setSelectedId, onOpenAi, onStudioAction, editorNode, deleteNodes,
   } = props;
   const shots = useMemo(() => sortedShots(nodes), [nodes]);
   const film = useFilmExport({ shots, nodes, edges, boardName, showNotice, logClient, });
@@ -77,86 +78,74 @@ export const TimelineDock = memo(function TimelineDock(props: {
     <>
         {showTimeline && (
           <EditorWorkspace
-            shots={shots} nodes={nodes} boardName={boardName}
-            selectedId={selectedId} readOnly={readOnly} mutating={mutating > 0}
-            canUndo={canUndo} canRedo={canRedo} onUndo={onUndo} onRedo={onRedo}
+            shots={shots} nodes={nodes} edges={edges}
+            boardName={boardName} editorNode={editorNode}
+            selectedId={selectedId} readOnly={readOnly}
+            mutating={mutating > 0}
+            canUndo={canUndo} canRedo={canRedo}
+            onUndo={onUndo} onRedo={onRedo}
             onClose={() => setShowTimeline(false)}
             onSelect={(id) => setSelectedId(id)}
             onReorder={(ordered) => reorderShots(ordered)}
-            onUpdateShotData={(shot, patch) => updateNode.mutate({ id: shot.id, data: { ...shot.data, ...patch } })}
-            onUpdateNodeData={(node, patch) => updateNode.mutate({ id: node.id, data: { ...node.data, ...patch } })}
-            onStudioAction={(a, shot, range) => { if (editorNode) onStudioAction(a, editorNode, shot, range); }}
-            onExport={film.openPreflight} onOpenAi={onOpenAi} showNotice={showNotice}
-            moreTools={(
-          <TimelinePanel embedded
-            shots={shots}
-            nodes={nodes}
-            edges={edges}
-            selectedId={selectedId}
-            readOnly={readOnly}
-            onSelect={(shot) => setSelectedId(shot.id)}
-            onReorder={(ordered) => reorderShots(ordered)}
-            onPreview={() => setTimelinePreview(true)}
-            onExportSrt={() => void exportSubtitles()}
-            onExportAss={() => void exportSubtitlesAss()}
             onUpdateShotData={(shot, patch) =>
-              updateNode.mutate({ id: shot.id, data: { ...shot.data, ...patch } })}
-            onApplySubtitleStyle={(styleKey) =>
-              batchUpdateNodes.mutate({
-                updates: shots.map((s) => ({ id: s.id, data: { ...s.data, subtitleStyle: styleKey }, })),
-              })}
-            onApplySubtitleSize={(sizeKey) =>
-              batchUpdateNodes.mutate({
-                updates: shots.map((s) => ({ id: s.id, data: { ...s.data, subtitleSize: sizeKey }, })),
-              })}
-            onExportEditList={() => void exportEditList()}
-            onExportStoryboardBatch={() => void exportStoryboardBatch()}
-            onApplyMusic={(targets, soundLine) => {
-              batchUpdateNodes.mutate({
-                updates: targets.map((s) => ({ id: s.id, data: { ...s.data, sound: soundLine } })),
-              });
-              showNotice(`配乐已写入 ${targets.length} 镜`);
-            }}
-            onGenerateShots={() => void generateShots()}
-            onVideoGenShots={() => setShowVideoGen(true)}
-            onExportFilm={film.openPreflight}
-            filmExporting={film.exporting}
-            boardName={boardName}
-            showNotice={showNotice}
-            onAddShot={() => addNode("shot")}
+              updateNode.mutate({ id: shot.id,
+                data: { ...shot.data, ...patch } })}
+            onUpdateNodeData={(node, patch) =>
+              updateNode.mutate({ id: node.id,
+                data: { ...node.data, ...patch } })}
             onBatchShotData={(updates) =>
-              batchUpdateNodes.mutate({
-                updates: updates.map(({ shot, patch }) => ({ id: shot.id, data: { ...shot.data, ...patch }, })),
-              })}
-            onCreateFilmShots={(segments) => {
-              const shotsNow = shots;
-              const baseSeq = shotsNow.reduce(
-                (max, shot) => Math.max(max, Number(shot.data.seq) || 0),
-                shotsNow.length,
-              );
-              const startX = shotsNow.length ? Math.min(...shotsNow.map((shot) => shot.x)) : 0;
-              const startY = shotsNow.length ? Math.max(...shotsNow.map((shot) => shot.y + shot.h)) + 60 : 0;
-              segments.forEach((segment, i) => {
-                addNode(
-                  "shot",
-                  { x: startX + i * 328 + 144, y: startY + 165 },
-                  {
-                    title: `镜头 ${String(baseSeq + i + 1).padStart(2, "0")}`,
-                    data: {
-                      seq: String(baseSeq + i + 1),
-                      dialogue: segment.dialogue,
-                      duration: `${segment.durationSec} 秒`,
-                    },
-                  },
-                );
-              });
-              showNotice(
-                `图文成片：已生成 ${segments.length} 个镜头`,
-              );
+              batchUpdateNodes.mutate({ updates: updates.map(
+                ({ shot, patch }) => ({ id: shot.id,
+                  data: { ...shot.data, ...patch } })) })}
+            onStudioAction={(a, shot, range) => {
+              if (editorNode) onStudioAction(a, editorNode, shot, range);
             }}
-            onClose={() => setShowTimeline(false)}
-          />
-            )}
+            onExport={film.openPreflight} onOpenAi={onOpenAi}
+            showNotice={showNotice}
+            tools={{
+              edges,
+              onExportSrt: () => void exportSubtitles(),
+              onExportAss: () => void exportSubtitlesAss(),
+              onExportEditList: () => void exportEditList(),
+              onExportStoryboardBatch: () => void exportStoryboardBatch(),
+              onGenerateShots: () => void generateShots(),
+              onVideoGenShots: () => setShowVideoGen(true),
+              onAddShot: () => addNode("shot"),
+              onPreview: () => setTimelinePreview(true),
+              onBatchShotData: (updates) =>
+                batchUpdateNodes.mutate({ updates: updates.map(
+                  ({ shot, patch }) => ({ id: shot.id,
+                    data: { ...shot.data, ...patch } })) }),
+              onApplyMusic: (targets, soundLine) => {
+                batchUpdateNodes.mutate({ updates: targets.map((s) =>
+                  ({ id: s.id, data: { ...s.data, sound: soundLine } })) });
+                showNotice(`配乐已写入 ${targets.length} 镜`);
+              },
+              onCreateFilmShots: (segments) => {
+                const baseSeq = shots.reduce((max, shot) =>
+                  Math.max(max, Number(shot.data.seq) || 0), shots.length);
+                const startX = shots.length
+                  ? Math.min(...shots.map((shot) => shot.x)) : 0;
+                const startY = shots.length
+                  ? Math.max(...shots.map((shot) => shot.y + shot.h)) + 60
+                  : 0;
+                segments.forEach((segment, i) => {
+                  addNode("shot",
+                    { x: startX + i * 328 + 144, y: startY + 165 },
+                    { title: `镜头 ${String(baseSeq + i + 1).padStart(2, "0")}`,
+                      data: { seq: String(baseSeq + i + 1),
+                        dialogue: segment.dialogue,
+                        duration: `${segment.durationSec} 秒` } });
+                });
+                showNotice(`图文成片：已生成 ${segments.length} 个镜头`);
+              },
+              onDeleteClip: (shot) => {
+                // Ripple delete: followers close the gap (starts are
+                // cumulative), card goes to trash, undo restores it.
+                deleteNodes.mutate([shot.id]);
+                showNotice("片段已波纹删除，后面的镜已前移");
+              },
+            }}
           />
         )}
         {film.open && (

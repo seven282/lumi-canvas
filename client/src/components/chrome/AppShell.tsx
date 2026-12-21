@@ -329,13 +329,14 @@ export function OverlayLayer(p: OverlayProps) {
       showLayers, showMinimap, showNotice, showTimeline, toggleMinimap, undo, viewport, zoomStep,
       showZoomMenu, setShowZoomMenu,
     }}
+    aiOpen={showAiChat} onOpenAi={() => setShowAiChat(true)}
   />
   <TimelineDock
     {...{
       addNode, animateViewport, canvasRef, canvasSize, edges, batchUpdateNodes, exportEditList, exportStoryboardBatch,
       showNotice, exportSubtitles, exportSubtitlesAss, focusNode, nodes, updateNode, readOnly, reorderShots,
       selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline, timelinePreview, viewport,
-      runGenerationQueue, logClient, videoFocus, mutating, canUndo, canRedo,
+      runGenerationQueue, logClient, videoFocus, mutating, canUndo, canRedo, deleteNodes,
     }}
     onUndo={() => void undo()} onRedo={() => void redo()} setSelectedId={setSelectedId}
     onOpenAi={() => setShowAiChat(true)} onStudioAction={onStudioAction}

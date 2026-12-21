@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.6.80-blue)
+![版本](https://img.shields.io/badge/version-1.6.81-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -96,8 +96,14 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   时间线与预览直接播逐镜真视频
 - 多关键帧镜头：首尾帧/三关键帧/五关键帧预设，每帧可写
   描述，生成提示词与剪辑清单自动带上
-- 时间线分段页签（镜头/字幕/流畅/导出，轨道固定底部）；
-  流畅页签：属性关键帧（位置/缩放/旋转/透明度/蒙版）、
+- 独立剪辑窗五区（媒体池/节目监视器/检查器/全宽时间线）：
+  项目画幅由成片与分镜真实尺寸推导并存编辑器卡，竖屏完整
+  居中不裁切（完整/填满/模糊背景、安全区）；标尺、播放头、
+  三轨与切点标记共用一套线性几何，播放以视频时间为准；
+  媒体池按角色过滤，矩形片段左右裁剪、Roll/Ripple、分割、
+  波纹删除、吸附联动，转场在切点编辑；质检/配乐/字幕/
+  流畅/导出收进工具大弹窗，不再内嵌第二套时间线
+- 流畅工具：属性关键帧（位置/缩放/旋转/透明度/蒙版）、
   贝塞尔缓动曲线编辑、速度关键帧曲线变速、吸附切点、
   画中画轨与蒙版转场预设、补帧/运动模糊开关、导出帧率
   与掉帧质检一键修复，合并导出按同一套数学渲染
@@ -105,6 +111,9 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   搜索服务端化（详见 CHANGELOG 1.6.61）
 - 图文成片：文案（粘贴或取画布文本卡）拆成镜头卡，台词与
   时长按朗读速度对齐，接在时间线末尾
+- AI 助手手机端底部抽屉（半屏/全屏/收起拖拽吸附、记住
+  高度、键盘只压缩不移位、横屏右侧栏）；移动端底栏只留
+  撤销/重做/缩放/适应/AI/更多，助手打开时底栏隐藏
 - 智能字幕对齐：长台词导出 SRT/ASS 自动拆条按朗读节奏
   对齐，台词说不完的镜头一键按台词定时长
 - 图片动画：12 种预设，导出 GIF/WebP/MP4；Lottie 播放与导出
@@ -140,6 +149,7 @@ client/src/
   components/chrome/   应用框架（顶栏/左栏/缩放栏/右键菜单/画布层/视图）
   components/canvas/   画布专属组件（cards/ 按 kind 拆卡片）
   components/panels/   面板组件（属性/生成/UI 设计…，inspector/ 按字段组）
+  components/editor/   剪辑窗五区（媒体池/监视器/检查器/时间线/工具弹窗）
   hooks/               状态与逻辑 hooks（拖拽/快捷键/生成队列/导出…）
   lib/                 纯逻辑、设计令牌、类型（可单测，无 DOM 依赖为主）
   styles/              CSS 分层：tokens/base/motion/components/chrome

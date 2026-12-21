@@ -4,7 +4,7 @@ import type { BuiltinLayerState, OverlayLayer } from "../../lib/card-layers";
 import { AssetList, LibraryPanel, type CardSearchNav } from "../panels/AssetPanels";
 import { GenerationHistoryPanel } from "../panels/GenerationHistoryPanel";
 import { LayersPanel } from "../panels/LayersPanel";
-import { SubjectPanel } from "../panels/TimelinePanel";
+import { SubjectPanel } from "../panels/SubjectPanel";
 import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types";
 import type { AddNodeFn, SetBoolState, SetIdState, NodeFn, Setter } from "../../lib/app-shared";
 
