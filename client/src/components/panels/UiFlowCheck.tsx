@@ -48,9 +48,9 @@ export function UiFlowCheck(props: {
                           : "bg-surface"
                     }`}
                   >
-                    <p className="truncate" title={board.title || "UI 画板"} data-i18n-ignore={board.title ? true : undefined}>{board.title || "UI 画板"}</p>
+                    <p className="truncate" title={board.title || "UI 画板"} data-tooltip-text={board.title || "UI 画板"} data-i18n-ignore={board.title ? true : undefined}>{board.title || "UI 画板"}</p>
                     {outOf(board.nodeId).map((link) => (
-                      <p key={link.elementId} className="mt-0.5 truncate text-xs font-normal text-dim" title={`${link.elementName} → ${link.toTitle}${link.broken ? "（断链）" : link.selfLoop ? "（自跳）" : link.hidden ? "（隐藏）" : ""}`}>
+                      <p key={link.elementId} className="mt-0.5 truncate text-xs font-normal text-dim" title={`${link.elementName} → ${link.toTitle}${link.broken ? "（断链）" : link.selfLoop ? "（自跳）" : link.hidden ? "（隐藏）" : ""}`} data-tooltip-text={`${link.elementName} → ${link.toTitle}${link.broken ? "（断链）" : link.selfLoop ? "（自跳）" : link.hidden ? "（隐藏）" : ""}`}>
                         {link.elementName} → {link.toTitle}
                         {link.broken ? "（断链）" : link.selfLoop ? "（自跳）" : link.hidden ? "（隐藏）" : ""}
                       </p>

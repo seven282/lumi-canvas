@@ -154,7 +154,7 @@ export function PrototypePreview(props: {
           <ChevronLeft size={ICON_SIZE.md} />
         </IconButton>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold" title={screen.title || design.name} data-i18n-ignore={screen.title ? true : undefined}>{screen.title || design.name}</p>
+          <p className="truncate text-sm font-semibold" title={screen.title || design.name} data-tooltip-text={screen.title || design.name} data-i18n-ignore={screen.title ? true : undefined}>{screen.title || design.name}</p>
           <p className="truncate text-xs text-on-solid-faint">
             原型预览 · 第 {stack.length} 屏{hotspots.length > 0 ? ` · ${hotspots.length} 个可点区域（蓝框）` : " · 还没设置点击跳转"}
           </p>

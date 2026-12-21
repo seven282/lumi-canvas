@@ -503,6 +503,9 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       let vx = clamp(drag.velX, -2.2, 2.2);
       let vy = clamp(drag.velY, -2.2, 2.2);
       if (Math.hypot(vx, vy) > 0.25) {
+        // #538 rAF inertia: aligns with paint and pauses while
+        // hidden (rAF stops; dt is capped at 50ms so resume does
+        // not jump). cancelViewportAnim cancels the pending frame.
         let last = performance.now();
         const step = () => {
           const now = performance.now();
@@ -512,9 +515,10 @@ export function useCanvasPointer(props: CanvasPointerProps) {
           vx *= decay;
           vy *= decay;
           setViewport((v) => ({ ...v, x: v.x + vx * dt, y: v.y + vy * dt }));
-          if (Math.hypot(vx, vy) <= 0.02) cancelViewportAnim();
+          if (Math.hypot(vx, vy) <= 0.02) { cancelViewportAnim(); return; }
+          viewportAnimRef.current = window.requestAnimationFrame(step);
         };
-        viewportAnimRef.current = window.setInterval(step, 16);
+        viewportAnimRef.current = window.requestAnimationFrame(step);
       }
     }
     if ((drag.type === "node" || drag.type === "resize") && drag.moved) {

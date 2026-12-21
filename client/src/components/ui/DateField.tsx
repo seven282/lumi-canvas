@@ -61,12 +61,12 @@ export function DateField(props: {
       </ToggleChip>
       {value && (
         <IconButton
-          size={24}
+          size={ICON_SIZE.xl}
           aria-label="清除日期"
           onClick={() => props.onChange("")}
           className="h-5 min-h-0 w-5 hover:bg-border"
         >
-          <X size={11} />
+          <X size={ICON_SIZE.badge} />
         </IconButton>
       )}
     </span>

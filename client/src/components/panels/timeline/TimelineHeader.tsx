@@ -57,7 +57,7 @@ export function TimelineHeader(props: {
           onClick={() => props.onHeight(HEIGHT_NEXT[props.height])}
           variant="plain" size={32} className="shrink-0 justify-center">
           {props.height === "collapsed" ? <ChevronUp size={ICON_SIZE.sm} />
-            : props.height === "half" ? <Maximize size={14} />
+            : props.height === "half" ? <Maximize size={ICON_SIZE.sm} />
             : <ChevronDown size={ICON_SIZE.sm} />}
         </IconButton>
         <IconButton aria-label="关闭时间线" onClick={props.onClose}
@@ -72,7 +72,7 @@ export function TimelineHeader(props: {
             <ToggleChip key={key} active={props.tab === key} size="xs"
               aria-label={`时间线页签：${label}`}
               aria-pressed={props.tab === key}
-              className="min-w-0 flex-1 truncate" title={label}
+              className="min-w-0 flex-1 truncate" title={label} data-tooltip-text={label}
               onClick={() => props.onTab(key)}>
               {label}
             </ToggleChip>

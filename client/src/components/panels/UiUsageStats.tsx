@@ -14,7 +14,7 @@ export function UiUsageStats(props: { design: UiDesign }) {
         <ul className="mt-2.5 flex flex-col gap-1.5">
           {stats.rows.map((row) => (
             <li key={row.type} className="flex items-center gap-2 text-label">
-              <span className="w-18 shrink-0 truncate" title={row.label}>{row.label}</span>
+              <span className="w-18 shrink-0 truncate" title={row.label} data-tooltip-text={row.label}>{row.label}</span>
               <span
                 aria-hidden="true"
                 className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-border"

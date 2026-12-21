@@ -97,17 +97,17 @@ export function UiDesignLeftPanel(props: {
           {[...design.elements].reverse().map((el) => (
             <div key={el.id}
               className={`flex items-center gap-1 r-sm px-2 py-1.5 text-label ${selectedId === el.id ? "bg-accent-soft font-semibold" : "hover:bg-surface-2"}`}>
-              <RowButton  aria-label={`选中图层「${el.name}」`} variant="bare" title={`${el.name} ${ELEMENT_LABELS[el.type]}`} className="flex-1 min-w-0 truncate"
+              <RowButton  aria-label={`选中图层「${el.name}」`} variant="bare" title={`${el.name} ${ELEMENT_LABELS[el.type]}`} data-tooltip-text={`${el.name} ${ELEMENT_LABELS[el.type]}`} className="flex-1 min-w-0 truncate"
                 onClick={() => { setSelectedId(el.id); setMobileView("canvas"); }}>
                 {el.name}
                 <span className="ml-1.5 text-xs font-normal text-dim">{ELEMENT_LABELS[el.type]}</span>
                 {el.note.trim() && <span className="ml-1.5 text-xs font-normal text-accent" title={el.note}>注</span>}
               </RowButton>
-              <IconButton  aria-label={`${el.hidden ? "显示" : "隐藏"}图层「${el.name}」`} size={24} shape="square" className="shrink-0"
+              <IconButton  aria-label={`${el.hidden ? "显示" : "隐藏"}图层「${el.name}」`} size={ICON_SIZE.xl} shape="square" className="shrink-0"
                 onClick={() => patchElement(el.id, { hidden: !el.hidden })}>
                 {el.hidden ? <EyeOff size={ICON_SIZE.sm} /> : <Eye size={ICON_SIZE.sm} />}
               </IconButton>
-              <IconButton  aria-label={`${el.locked ? "解锁" : "锁定"}图层「${el.name}」`} size={24} shape="square" className="shrink-0"
+              <IconButton  aria-label={`${el.locked ? "解锁" : "锁定"}图层「${el.name}」`} size={ICON_SIZE.xl} shape="square" className="shrink-0"
                 onClick={() => patchElement(el.id, { locked: !el.locked })}>
                 {el.locked ? <Lock size={ICON_SIZE.sm} /> : <LockOpen size={ICON_SIZE.sm} />}
               </IconButton>

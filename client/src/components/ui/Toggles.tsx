@@ -24,15 +24,10 @@ export function Switch(props: {
       <span
         aria-hidden="true"
         className="ui-switch-track relative block rounded-full"
-        style={{
-          background: props.checked
-            ? "var(--switch-on)"
-            : "var(--switch-off)",
-        }}
+        data-on={props.checked}
       >
         <span
           className="ui-switch-knob absolute rounded-full bg-switch-thumb"
-          style={{ left: props.checked ? 22 : 2 }}
         />
       </span>
     </button>

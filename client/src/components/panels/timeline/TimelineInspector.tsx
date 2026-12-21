@@ -4,6 +4,7 @@ import { Button } from "../../ui/Button";
 import type { CanvasNode, StringMap } from "../../../lib/types";
 import { shotSeqLabel } from "../../../lib/node-utils";
 import { resolveShotMedia, shotRoleOf, SHOT_ROLE_LABEL } from "../../../lib/shot-media";
+import { ICON_SIZE } from "../../../lib/tokens";
 
 export function TimelineInspector(props: {
   shot: CanvasNode | null;
@@ -36,7 +37,7 @@ export function TimelineInspector(props: {
         media.hasVideo ? "bg-success-soft text-success"
         : media.status === "failed" ? "bg-danger-soft text-danger"
         : "bg-surface-2 text-dim"}`}>
-        {media.hasVideo && <Play size={10} />}
+        {media.hasVideo && <Play size={ICON_SIZE.badge} />}
         {media.label}
       </span>
       <span className="shrink-0 tabular-nums text-dim">

@@ -143,7 +143,7 @@ export function DialogPanel(props: {
       tabIndex={-1}
       className={`glass-panel ${props.leaving ? "dialog-out" : "dialog-in"} w-full ${PANEL_SIZES[props.size ?? "md"]} ${
         props.column ? "flex flex-col" : ""
-      } ${props.column || props.flush ? "" : "overflow-y-auto"} ${
+      } ${props.column || props.flush ? "" : "overflow-y-auto scroll-fade-y"} /* #542 hidden scrollbar needs edge fade */ ${
         props.flush
           ? "overflow-hidden r-xl"
           : "r-t-xl sm:r-xl"
@@ -183,7 +183,7 @@ export function DialogHeader(props: {
           <h2
             id={titleCtx?.titleId}
             className="flex items-center gap-2 truncate text-lg font-semibold tracking-tight"
-            title={typeof props.title === "string" ? props.title : undefined}
+            title={typeof props.title === "string" ? props.title : undefined} data-tooltip-text={typeof props.title === "string" ? props.title : undefined}
           >
             {props.title}
           </h2>
@@ -191,7 +191,7 @@ export function DialogHeader(props: {
             <p
               id={titleCtx?.descId}
               className="mt-0.5 truncate text-xs text-dim"
-              title={typeof props.subtitle === "string" ? props.subtitle : undefined}
+              title={typeof props.subtitle === "string" ? props.subtitle : undefined} data-tooltip-text={typeof props.subtitle === "string" ? props.subtitle : undefined}
             >
               {props.subtitle}
             </p>

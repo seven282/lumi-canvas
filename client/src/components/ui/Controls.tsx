@@ -24,7 +24,7 @@ export function Segmented<T extends string | number>(props: {
             aria-pressed={props.value === o.value}
             disabled={props.disabled}
             onClick={() => props.onChange(o.value)}
-            className="min-h-9 min-w-0 flex-1 truncate" title={o.label}
+            className="min-h-9 min-w-0 flex-1 truncate" title={o.label} data-tooltip-text={o.label}
           >
             {o.label}
           </ToggleChip>
@@ -54,7 +54,7 @@ export function AdvancedFold(props: {
         <SlidersHorizontal size={ICON_SIZE.sm} className="shrink-0" />
         {label}
         {props.hint && (
-          <span className="min-w-0 flex-1 truncate text-right text-xs font-normal" title={props.hint}>
+          <span className="min-w-0 flex-1 truncate text-right text-xs font-normal" title={props.hint} data-tooltip-text={props.hint}>
             {props.hint}
           </span>
         )}

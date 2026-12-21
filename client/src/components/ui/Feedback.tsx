@@ -14,7 +14,7 @@ export function FavoriteStar(props: {
   const filled = props.filled ?? true;
   return (
     <Star
-      size={props.size ?? 13}
+      size={props.size ?? ICON_SIZE.xs}
       aria-label={props.label}
       aria-hidden={props.label ? undefined : true}
       className={`${filled ? "fill-favorite text-favorite" : "fill-none"}${props.className ? ` ${props.className}` : ""}`}
@@ -55,7 +55,7 @@ export function Spinner(props: {
       className="inline-flex shrink-0"
     >
       <Loader2
-        size={props.size ?? 16}
+        size={props.size ?? ICON_SIZE.md}
         className={`animate-spin${props.className ? ` ${props.className}` : ""}`}
         aria-hidden="true"
       />
@@ -143,7 +143,7 @@ export function EmptyState(props: {
   const c = props.compact;
   if (props.inline) {
     return (
-      <p role="status" className="py-1 text-xs leading-relaxed text-dim">
+      <p role="status" className="py-1 text-label leading-relaxed text-dim">
         {props.title}
         {props.hint ? ` ${props.hint}` : ""}
       </p>
@@ -153,7 +153,7 @@ export function EmptyState(props: {
     <div className={`rise-in text-center ${c ? "px-2.5 py-4" : "flex flex-col items-center px-4 py-8"}`}>
       {!c && (<span className="empty-medallion" aria-hidden="true"> {props.icon} </span>)}
       <p className={`text-sm ${c ? "font-medium" : "mt-3 font-semibold"}`}>{props.title}</p>
-      {props.hint && (<p className="mx-auto mt-1 max-w-65 text-xs text-dim"> {props.hint} </p>)}
+      {props.hint && (<p className="mx-auto mt-1 max-w-65 text-label text-dim"> {props.hint} </p>)}
       {props.actionLabel && props.onAction && (
         <Button
           variant={c ? "ghost" : "primary"}

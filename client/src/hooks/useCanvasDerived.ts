@@ -70,9 +70,21 @@ export function useCanvasDerived(props: {
       const anchorX1 = forward ? a.x + a.w : a.x;
       const anchorX2 = forward ? b.x : b.x + b.w;
       const corridor = corridorObstacles(edgeObstacles, Math.min(anchorX1, anchorX2), Math.max(anchorX1, anchorX2),).filter((n) => n.id !== a.id && n.id !== b.id);
-      const signature = corridor
-        .map((n) => `${n.id},${n.x},${n.y},${n.w},${n.h}`)
-        .join(";");
+      // #532 incremental dual hash over corridor geometry instead of
+      // building a signature string per edge per frame. Two
+      // independent 32-bit mixes + length make a cache-key collision
+      // (stale route) negligible; coordinates quantize to 0.01px.
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (const n of corridor) {
+        h1 = Math.imul(h1 ^ n.id, 0x01000193);
+        h1 = Math.imul(h1 ^ Math.round(n.x * 100), 0x01000193);
+        h1 = Math.imul(h1 ^ Math.round(n.y * 100), 0x01000193);
+        h2 = Math.imul(h2 ^ Math.round(n.w * 100), 0x85ebca6b);
+        h2 = Math.imul(h2 ^ Math.round(n.h * 100), 0xc2b2ae35);
+        h2 = Math.imul(h2 ^ (n.id * 31), 0x27d4eb2f);
+      }
+      const signature = `${corridor.length}.${h1 >>> 0}.${h2 >>> 0}`;
       const key = [edge.id, a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h, signature,].join(":");
       let routed = cache.map.get(key);
       if (!routed) {

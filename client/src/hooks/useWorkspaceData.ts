@@ -2,7 +2,7 @@ import { api } from "../api";
 import { type OfflineQueueEntry, parseOfflineQueue } from "../lib/reliability";
 import { writeSavedBoardId } from "../lib/prefs";
 import { offlineCacheCapFor, parseOfflineCache, shouldLoadOfflineCache, type OfflineCache } from "../lib/offline-cache";
-import { isBigBoard, sliceToBoardData } from "../lib/viewport-merge";
+import { BOARD_FILL_MAX_BYTES, BOARD_FILL_MAX_NODES, fetchBoardPaged, isBigBoard, sliceToBoardData } from "../lib/viewport-merge";
 import type { Board, CanvasEdge, CanvasNode, NodeMap } from "../lib/types";
 import { usePresence } from "./usePresence";
 import { fetchAllPages } from "../lib/paging";
@@ -156,7 +156,20 @@ export function useWorkspaceData(props: {
   const queryBoardId = activeBoardId ?? boardId;
   const queryClient = useQueryClient();
   // 472: big board slice-first, fill behind (read-only until then).
+  // #517 fill is paged (not one getBoard payload), capped by
+  // nodes/bytes, and aborted on board switch; above the cap the
+  // board stays viewport-incremental (pan sync + on-demand export).
   const [fillingBoardId, setFillingBoardId] = useState<number | null>(null);
+  const fillAbortRef = useRef<{ boardId: number; ctrl: AbortController } | null>(null);
+  useEffect(() => {
+    // 切板取消: a fill for a board no longer active stops paging.
+    if (fillAbortRef.current && fillAbortRef.current.boardId !== activeBoardId) {
+      fillAbortRef.current.ctrl.abort();
+      fillAbortRef.current = null;
+      setFillingBoardId((v) => (v === activeBoardId ? v : null));
+    }
+  }, [activeBoardId]);
+  useEffect(() => () => fillAbortRef.current?.ctrl.abort(), []);
   const boardQuery = useQuery({
     queryKey: ["board", queryBoardId],
     queryFn: async () => {
@@ -165,21 +178,42 @@ export function useWorkspaceData(props: {
       if (known == null) {
         try {
           const [sid, count] = (window.localStorage.getItem("canvas-board-count") ?? "").split(":");
-          if (Number(sid) === id) known = Number(count);
-        } catch { /* storage unavailable: whole-board path */ }
+          if (Number(sid) === id && Number.isFinite(Number(count))) known = Number(count);
+        } catch { /* storage unavailable: slice probe below */ }
       }
-      if (!isBigBoard(known) || queryClient.getQueryData(["board", id]))
-        return api.getBoard({ boardId: id });
+      // Known-small or already-cached boards keep the whole-board
+      // path (refetch reconcile after mutations needs it).
+      if (known != null && !isBigBoard(known)) return api.getBoard({ boardId: id });
+      if (queryClient.getQueryData(["board", id])) return api.getBoard({ boardId: id });
+      // Big or unknown size: slice first — the slice itself reports
+      // totalNodes, so unknown never goes straight to whole-board.
       const slice = await api.getBoardViewport({ boardId: id,
         minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
         limit: 300, offset: 0, recentFirst: true });
+      const sliceData = sliceToBoardData(slice);
+      if (!sliceData.truncated) return sliceData; // probe was complete
+      if (!isBigBoard(slice.totalNodes)) return api.getBoard({ boardId: id });
+      if (slice.totalNodes > BOARD_FILL_MAX_NODES) return sliceData; // capped: viewport-incremental
+      fillAbortRef.current?.ctrl.abort();
+      const ctrl = new AbortController();
+      fillAbortRef.current = { boardId: id, ctrl };
       setFillingBoardId(id);
-      void api.getBoard({ boardId: id }).then((full) => {
+      void fetchBoardPaged(
+        (offset, excludeEdgeIds) => api.getBoardViewport({ boardId: id,
+          minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
+          limit: 300, offset, recentFirst: true, excludeEdgeIds }),
+        { initial: slice, signal: ctrl.signal,
+          maxNodes: BOARD_FILL_MAX_NODES, maxBytes: BOARD_FILL_MAX_BYTES },
+      ).then(({ data, complete }) => {
+        if (!complete || ctrl.signal.aborted) return; // capped/rev-moved: slice + warning
         const cur = queryClient.getQueryData<{ rev: number }>(["board", id]);
-        if (cur?.rev === slice.rev) queryClient.setQueryData(["board", id], full);
-      }).catch(() => undefined)
-        .finally(() => setFillingBoardId((v) => (v === id ? null : v)));
-      return sliceToBoardData(slice);
+        if (cur?.rev === slice.rev) queryClient.setQueryData(["board", id], data);
+      }).catch(() => undefined) // aborted / page failed: slice stays, pan sync continues
+        .finally(() => {
+          if (fillAbortRef.current?.ctrl === ctrl) fillAbortRef.current = null;
+          setFillingBoardId((v) => (v === id ? null : v));
+        });
+      return sliceData;
     },
     enabled: queryBoardId != null,
     ...BOARD_QUERY_OPTIONS,

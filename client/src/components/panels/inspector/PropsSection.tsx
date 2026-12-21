@@ -6,6 +6,7 @@ import { InspectorSection } from "./InspectorSection";
 import { Select, Input } from "../../ui/Input";
 import { SwatchButton } from "../../ui/Button";
 import type { SetCardData, Setter } from "../../../lib/app-shared";
+import { ICON_SIZE } from "../../../lib/tokens";
 export function PropsSection(props: {
   categoryField: FieldDef | null;
   color: string;
@@ -47,7 +48,7 @@ export function PropsSection(props: {
                 aria-label={`标记色 ${key}`}
                 aria-pressed={color === key}
                 onClick={() => setColor(key)}
-                size={24}
+                size={ICON_SIZE.xl}
                 style={{ background: hex, borderColor: color === key ? "var(--text)" : "transparent", }}
               />
             ))}

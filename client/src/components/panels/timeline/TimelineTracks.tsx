@@ -138,7 +138,7 @@ export function TimelineTracks(props: {
                       <span className="tl-media-badge"
                         data-video={media.hasVideo ? "1" : "0"}
                         data-status={media.status}>
-                        {media.hasVideo && <Play size={10} />}
+                        {media.hasVideo && <Play size={ICON_SIZE.badge} />}
                         {media.label}
                       </span>
                     </span>
@@ -156,7 +156,7 @@ export function TimelineTracks(props: {
                       data-i18n-ignore={shot.title ? true : undefined}>
                       {shot.title || "未命名镜头"}
                     </span>
-                    <span className="block truncate px-2 pb-1.5 text-xs text-dim" title={meta}>
+                    <span className="block truncate px-2 pb-1.5 text-xs text-dim" title={meta} data-tooltip-text={meta}>
                       {meta}
                     </span>
                   </TileButton>

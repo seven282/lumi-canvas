@@ -152,7 +152,7 @@ export function ShotFramesSection(input: {
               <p className="mt-2 text-xs font-medium text-dim">
                 视频提示词预览
               </p>
-              <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-2.5 text-label leading-relaxed text-dim">
+              <p className="mt-1 max-h-40 overflow-y-auto scroll-fade-y whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-2.5 text-label leading-relaxed text-dim">
                 {shotVideoPrompt(
                   { ...node, title, data },
                   props.linkedCharacters,
@@ -190,7 +190,7 @@ export function ShotFramesSection(input: {
                   模型适配 · {videoModelOf(data.model).label}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-dim">{videoModelOf(data.model).hint}在「更多设定 → 目标模型」切换，复制和逐镜导出自动按该格式打包。</p>
-                <p className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-2.5 text-label leading-relaxed text-dim">
+                <p className="mt-1.5 max-h-40 overflow-y-auto scroll-fade-y whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-2.5 text-label leading-relaxed text-dim">
                   {formatModelPrompt(
                     data.model ?? "",
                     shotPartsOf(

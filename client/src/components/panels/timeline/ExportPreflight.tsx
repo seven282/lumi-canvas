@@ -47,7 +47,7 @@ export function ExportPreflight(props: {
           {mode === "video" && pf.blockers.length > 0 && (
             <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-danger"
               role="alert">
-              <TriangleAlert size={14} className="mt-0.5 shrink-0" />
+              <TriangleAlert size={ICON_SIZE.sm} className="mt-0.5 shrink-0" />
               真视频成片缺 {pf.blockers.length} 镜，补齐逐镜视频后才能导出；
               点下方镜头可定位。
             </p>
@@ -109,7 +109,7 @@ export function ExportPreflight(props: {
               <Button variant="ghost"
                 aria-label={`下载已有成片：${props.finalTitle}`}
                 onClick={props.onDownloadFinal}>
-                <Download size={14} /> 下载成片
+                <Download size={ICON_SIZE.sm} /> 下载成片
               </Button>
             )}
             {props.exporting ? (

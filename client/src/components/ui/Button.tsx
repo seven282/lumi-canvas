@@ -65,6 +65,8 @@ export type IconButtonVariant =
   | "bordered"
   | "toolbar";
 export type IconButtonSize = 16 | 24 | 28 | 32 | 36 | 40 | 44;
+/** Dense 16px icon-button box (chip-inline remove buttons); geometry, not an icon size (#545). */
+export const ICON_BUTTON_DENSE = 16 as const;
 
 /** Icon-only button, one spec per surface. `size` = desktop box px (36); under 36 is dense (coarse pointers get a real 44px box, incl. size 16). `active` is visual; `filled` = solid accent fill (orthogonal to variant);
  *  callers keep aria-pressed/expanded. Always aria-label. */

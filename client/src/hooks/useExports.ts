@@ -10,7 +10,7 @@ import { makeZipBlobAsync, type ZipPartEntry } from "../lib/zip-async"; import {
 import { CUTOUT_DEFAULTS } from "../lib/cutout";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData, buildPromptsText } from "../lib/export-pack";
 import { imageExt } from "../lib/image-canvas";
-import { fetchExportBlob, fetchRequired } from "../lib/export-fetch";
+import { fetchExportBlob, fetchRequired, makeThrottledProgress } from "../lib/export-fetch";
 import { computeCutoutAsync, cutoutToCanvas, cutoutBBox, cropCanvas, canvasToPngBlob } from "../lib/image-tools";
 import { loadImageElement } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
@@ -26,6 +26,10 @@ import { useAutoBackup } from "./useAutoBackup";
 import { useImportFile } from "./useImportFile";
 import type { ExportsProps } from "./useExportsProps";
 export type { ExportsProps } from "./useExportsProps";
+import { mapWithConcurrency } from "../lib/canvas-png-scale";
+import { fetchBoardPaged } from "../lib/viewport-merge";
+import type { CanvasEdge } from "../lib/types";
+
 
 export function useExports(props: ExportsProps) {
   const {
@@ -36,10 +40,34 @@ export function useExports(props: ExportsProps) {
   const { linkedCharactersOf, linkedPromptsOf } = docs;
   const code = useExportCode(props);
 
+  // #517 export truly needs the whole board: when the resident board
+  // is a truncated slice (capped fill), page the rest in on demand
+  // instead of silently exporting a partial pack. Queued offline
+  // deletes (serverNodes longer than nodes) keep the local view so
+  // deleted cards never resurrect into an export.
+  const ensureWholeBoard = useCallback(async (
+    scope?: ExportScope,
+  ): Promise<{ nodes: CanvasNode[]; edges: CanvasEdge[] }> => {
+    if (scope) return { nodes: scope.nodes, edges: scope.edges };
+    if (!activeBoard || nodes.length >= activeBoard.nodeCount ||
+        serverNodes.length !== nodes.length) {
+      return { nodes, edges };
+    }
+    showNotice("项目较大，正在分页读取整板再导出…");
+    const { data, complete } = await fetchBoardPaged(
+      (offset, excludeEdgeIds) => api.getBoardViewport({ boardId: activeBoard.id,
+        minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
+        limit: 500, offset, excludeEdgeIds }),
+    );
+    if (complete) return { nodes: data.nodes, edges: data.edges };
+    // Dense edges / cards outside the rect: whole-board fallback.
+    const full = await api.getBoard({ boardId: activeBoard.id });
+    return { nodes: full.nodes, edges: full.edges };
+  }, [activeBoard, nodes, edges, serverNodes, showNotice]);
+
   const exportCanvasPng = useCallback(async (scope?: ExportScope) => {
     if (!activeBoard || exportBusy) return;
     const useNodes = scope?.nodes ?? nodes;
-    const useEdges = scope?.edges ?? edges;
     const baseName = scope ? `${activeBoard.name}-${scope.label}` : activeBoard.name;
     if (useNodes.length === 0) {
       showNotice("画布还是空的，先建一张卡再导出");
@@ -54,8 +82,9 @@ export function useExports(props: ExportsProps) {
     setExportBusy("png");
     showNotice("正在生成画布图片…");
     try {
+      const whole = await ensureWholeBoard(scope);
       let downscaledNote = "";
-      const blob = await renderCanvasPng(baseName, useNodes, useEdges, {
+      const blob = await renderCanvasPng(baseName, whole.nodes, whole.edges, {
         onDownscaled: (w, h) => {
           downscaledNote = `（画布太大，图片已缩小到 ${w}×${h}，避免手机内存不足）`;
         },
@@ -67,14 +96,14 @@ export function useExports(props: ExportsProps) {
     } finally {
       setExportBusy(null);
     }
-  }, [activeBoard, nodes, edges, exportBusy, showNotice]);
+  }, [activeBoard, nodes, edges, exportBusy, showNotice, ensureWholeBoard]);
 
   const exportZip = useCallback(
     async (scope?: ExportScope, opts?: { directDownload?: boolean; maxImageBytes?: number }): Promise<boolean> => {
     // Returns success: auto-backup must only record "backed up" after the ZIP actually saved.
     if (!activeBoard || exportBusy) return false;
-    const useNodes = scope?.nodes ?? nodes;
-    const useEdges = scope?.edges ?? edges;
+    let useNodes = scope?.nodes ?? nodes;
+    let useEdges = scope?.edges ?? edges;
     const baseName = scope ? `${activeBoard.name}-${scope.label}` : activeBoard.name;
     if (useNodes.length === 0) {
       showNotice("画布还是空的，先建一张卡再导出");
@@ -88,6 +117,9 @@ export function useExports(props: ExportsProps) {
     }
     setExportBusy("zip");
     try {
+      const whole = await ensureWholeBoard(scope);
+      useNodes = whole.nodes;
+      useEdges = whole.edges;
       const enc = new TextEncoder();
       const imageNodes = useNodes.filter((n) => n.imageUrl);
       const imageEntries: ZipPartEntry[] = [];
@@ -95,20 +127,35 @@ export function useExports(props: ExportsProps) {
       const imageFileByNodeId = new Map<number, string>();
       const usedNames = new Set<string>();
       let failed = 0;
-      // #494 stream one asset at a time into zip entries instead
-      // of holding every fetched blob in an array first.
+      // #534 fetch at concurrency 4 (was serial await per asset);
+      // naming/entries still process in index order below, so file
+      // names and order are unchanged. Progress is throttled.
+      // Entries remain Blob parts resident until the zip is built
+      // (no streaming writer in save-file yet — see report).
       const fetchOne = fetchExportBlob;
+      const reportImages = makeThrottledProgress(showNotice, "图片", imageNodes.length);
+      let imagesDone = 0;
+      let fetchedBytes = 0;
+      let overCap = false;
+      const imageResults = await mapWithConcurrency(imageNodes, 4, async (node) => {
+        if (overCap) return null;
+        const got = await fetchOne(node.imageUrl);
+        imagesDone++;
+        reportImages(imagesDone);
+        if (got && opts?.maxImageBytes != null) {
+          fetchedBytes += got.bytes.size;
+          if (fetchedBytes > opts.maxImageBytes) overCap = true;
+        }
+        return got;
+      });
+      if (overCap) throw new Error("auto-backup-too-large");
       for (let i = 0; i < imageNodes.length; i++) {
         const node = imageNodes[i];
         if (!node) continue;
-        showNotice(`正在打包图片 ${i + 1}/${imageNodes.length}…`);
-        const got = await fetchOne(node.imageUrl);
+        const got = imageResults[i];
         if (!got) { failed++; continue; }
         const bytes = got.bytes;
         imageBytesTotal += bytes.size;
-        if (opts?.maxImageBytes != null && imageBytesTotal > opts.maxImageBytes) {
-          throw new Error("auto-backup-too-large");
-        }
         const isAudio = node.kind === "audio";
         const isLottie = node.kind === "lottie";
         const folder = isLottie ? "lottie" : isAudio ? "audio" : "images";
@@ -126,11 +173,18 @@ export function useExports(props: ExportsProps) {
       // #493 true videos ride along in videos/ (backup completeness).
       const videoFileByNodeId = new Map<number, string>();
       const videoNodes = useNodes.filter((n) => n.genVideoUrl);
+      const reportVideos = makeThrottledProgress(showNotice, "视频", videoNodes.length);
+      let videosDone = 0;
+      const videoResults = await mapWithConcurrency(videoNodes, 4, async (node) => {
+        const got = await fetchOne(node.genVideoUrl);
+        videosDone++;
+        reportVideos(videosDone);
+        return got;
+      });
       for (let i = 0; i < videoNodes.length; i++) {
         const node = videoNodes[i];
         if (!node) continue;
-        showNotice(`正在打包视频 ${i + 1}/${videoNodes.length}…`);
-        const got = await fetchOne(node.genVideoUrl);
+        const got = videoResults[i];
         if (!got) { failed++; continue; }
         const ext = got.contentType.includes("webm") ? "webm" : "mp4";
         const base = `${String(i + 1).padStart(2, "0")}-${sanitizeFileBase(node.title || "镜头", "镜头")}`;
@@ -245,7 +299,7 @@ export function useExports(props: ExportsProps) {
       setExportBusy(null);
     }
     },
-    [activeBoard, nodes, edges, exportBusy, linkedCharactersOf, linkedPromptsOf, showNotice],
+    [activeBoard, nodes, edges, exportBusy, linkedCharactersOf, linkedPromptsOf, showNotice, ensureWholeBoard],
   );
 
   useAutoBackup({

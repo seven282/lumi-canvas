@@ -12,7 +12,7 @@ import { Button } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { EmptyState } from "../ui/Feedback";
 import { Select } from "../ui/Input";
-import { useAiModels } from "./AiModelSettings";
+import { AiModelSettings, useAiModels } from "./AiModelSettings";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -49,6 +49,7 @@ export function VideoGenDialog(props: {
     videoModels.find((m) => m.id === modelId) ?? videoModels[0] ?? null;
   const [states, setStates] = useState<Record<number, ShotState>>({});
   const [running, setRunning] = useState(false);
+  const [showModelSettings, setShowModelSettings] = useState(false);
   const stopRef = useRef(false);
   const idempotencyRef = useRef(new Map<number, string>());
   const queryClient = useQueryClient();
@@ -192,7 +193,9 @@ export function VideoGenDialog(props: {
               <EmptyState
                 compact
                 title="还没有配置视频模型"
-                hint="在 AI 助手的模型设置里填自己的可灵 / Seedance / Vidu / 通义万相 / 海螺 / Veo Key，再回来逐镜生成。没有 Key 时，合并导出成片的图片动画仍可兜底。"
+                hint="填自己的视频模型 Key 后逐镜生成；无 Key 可用图片动画合并导出。"
+                actionLabel="去配置模型"
+                onAction={() => setShowModelSettings(true)}
               />
             </div>
           ) : (
@@ -224,7 +227,7 @@ export function VideoGenDialog(props: {
                   return (
                     <div key={shot.id} className="flex items-center gap-2 rounded-card bg-surface-2 px-3 py-2" >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium" data-i18n-ignore title={shot.title || "未命名镜头"}>
+                        <p className="truncate text-sm font-medium" data-i18n-ignore title={shot.title || "未命名镜头"} data-tooltip-text={shot.title || "未命名镜头"}>
                           {shot.title || "未命名镜头"}
                         </p>
                         <p className="text-xs text-dim">
@@ -308,6 +311,12 @@ export function VideoGenDialog(props: {
           )}
         </DialogPanel>
       </DialogShell>
+      {showModelSettings && (
+        <AiModelSettings
+          onClose={() => setShowModelSettings(false)}
+          showNotice={props.showNotice}
+        />
+      )}
     </div>,
     document.body,
   );
