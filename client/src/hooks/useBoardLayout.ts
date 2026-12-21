@@ -13,7 +13,7 @@ import type { useBoardMutations } from "./useBoardMutations";
 
 export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnType<typeof useBoardMutations> }) {
   const {
-    activeBoardId, animateViewport, canvasRef, nodes, selectedIds, setEditingTextId, setLayoutAnimating,
+    activeBoardId, animateViewport, boardQuery, canvasRef, nodes, selectedIds, setEditingTextId, setLayoutAnimating,
     setOverrides, setViewport, showNotice,
   } = props;
   const { createNode, updateNode, deleteNode, batchUpdateNodes, centerWorld, findFreeSpot, revealSpot } = props.mutations;
@@ -113,8 +113,10 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
     if (!target) return;
     if (animate) animateViewport(target);
     else setViewport(target);
+    if (animate && boardQuery.data?.truncated)
+      showNotice("大项目只适应已加载卡片，平移缩放增量加载更多", { kind: "info" });
     },
-    [nodes, animateViewport],
+    [nodes, animateViewport, boardQuery.data?.truncated, showNotice],
   );
 
   // Zoom to selection: frame the selected cards' bounding box. Locked cards count too — this only looks, never
@@ -135,6 +137,10 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
 
   const tidyLayout = useCallback(
     (mode: "type" | "grid" | "rows" = "type") => {
+    if (boardQuery.data?.truncated) {
+      showNotice("大项目视口模式不整理整板，避免移动未加载卡片；全选拉全后再整理", { kind: "info" });
+      return;
+    }
     const framedIds = new Set<number>();
     for (const f of nodes.filter((n) => n.kind === "frame")) {
       for (const m of frameMembers(f, nodes)) framedIds.add(m.id);
@@ -268,7 +274,7 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
         (lockedCount > 0 ? `；${lockedCount} 张锁定卡没动` : ""),
     );
     },
-    [nodes, batchUpdateNodes, showNotice, animateViewport],
+    [nodes, batchUpdateNodes, showNotice, animateViewport, boardQuery.data?.truncated],
   );
   return { addNode, commitTextEdit, updateTextStyle, fitAll, zoomToSelection, tidyLayout };
 }

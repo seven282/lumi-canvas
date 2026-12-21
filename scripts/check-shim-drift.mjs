@@ -1,13 +1,5 @@
-// Shim drift gate (review #421): CI cannot install the file:
-// SDK, so it typechecks/tests against scripts/sdk-type-shim.d.ts
-// + tests/sdk-shim.ts. This gate makes that approximation hard:
-// every SDK name the source imports must exist in BOTH shims,
-// and when the real SDK is installed (local/pre-commit) every
-// shim export must still exist in the real .d.ts surface, so a
-// renamed/removed SDK export cannot leave CI green on a stale
-// shim. Remaining gap (stated, not hidden): shim type *shapes*
-// are approximations; real-SDK type precision and the real
-// bundle budget stay local/pre-commit only.
+// Shim drift gate (#421): source SDK names must exist in both shims;
+// real SDK exports checked locally when installed.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -39,22 +31,11 @@ const used = new Map();
 for (const file of [...walk("client/src"), ...walk("server/src")]) {
   if (!/\.tsx?$/.test(file)) continue;
   const text = read(file);
-  for (const m of text.matchAll(
-    /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@hatch\/space-sdk(?:\/[a-z]+)?"/g,
-  )) {
+  for (const m of text.matchAll(/(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@hatch\/space-sdk(?:\/[a-z]+)?"/g))
     for (const part of (m[1] ?? "").split(",")) {
       const name = part.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0]?.trim();
       if (name && !used.has(name)) used.set(name, file);
     }
-  }
-  for (const m of text.matchAll(
-    /export\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@hatch\/space-sdk(?:\/[a-z]+)?"/g,
-  )) {
-    for (const part of (m[1] ?? "").split(",")) {
-      const name = part.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0]?.trim();
-      if (name && !used.has(name)) used.set(name, file);
-    }
-  }
 }
 
 const problems = [];
@@ -66,6 +47,21 @@ for (const [name, file] of used) {
   }
   if (!testShim.has(name)) {
     problems.push(`${file} 用了 SDK 导出 ${name}，tests/sdk-shim.ts 未声明（CI 测试会与本地不一致）`);
+  }
+}
+
+// CI #336: stub client export list is a third surface.
+{
+  const stub = read("scripts/sdk-stub.mjs");
+  const m = stub.match(/join\(dir, "client\.ts"\),\s*'export \{([^}]*)\}/);
+  const clientStub = new Set((m?.[1] ?? "").split(",").map((s) => s.trim()).filter(Boolean));
+  for (const file of walk("client/src")) {
+    if (!/\.tsx?$/.test(file)) continue;
+    for (const im of read(file).matchAll(/import\s+\{([^}]*)\}\s+from\s+"@hatch\/space-sdk\/client"/g))
+      for (const part of (im[1] ?? "").split(",")) {
+        const name = part.trim().split(/\s+as\s+/)[0]?.trim();
+        if (name && !clientStub.has(name)) problems.push(`${file} 用了 /client 导出 ${name}，sdk-stub client.ts 未转发（CI #336 同类）`);
+      }
   }
 }
 
@@ -83,11 +79,7 @@ if (existsSync(join(distDir, "index.d.ts"))) {
     }
   };
   collect(distDir);
-  // `z` is re-exported by the SDK from zod; the shim declares it
-  // locally, so it never appears as a declaration in dist.
-  real.add("z");
-  // Shim-internal helper types (model DbQuery rows / field
-  // attrs inside the shim itself; source never imports them).
+  real.add("z"); // re-exported from zod, not declared in dist
   for (const n of ["ColumnData", "SelectRow", "DbQuery", "FieldAttrs"]) real.add(n);
   for (const name of typeShim) {
     if (!real.has(name)) {

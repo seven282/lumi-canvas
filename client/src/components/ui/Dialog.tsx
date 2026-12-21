@@ -42,7 +42,7 @@ export function useDialogKeyboard(
         e.stopPropagation();
         propsRef.current.onClose();
       } else if (e.key === "Tab" && shell) {
-        const items = Array.from(shell.querySelectorAll<HTMLElement>(FOCUSABLE),).filter((el) => el.offsetParent !== null && !el.hasAttribute("disabled") && el.tabIndex >= 0);
+        const items = Array.from(shell.querySelectorAll<HTMLElement>(FOCUSABLE),).filter((el) => el.getClientRects().length > 0 && !el.hasAttribute("disabled") && el.tabIndex >= 0);
         const first = items[0];
         const last = items[items.length - 1];
         if (!first || !last) return;
@@ -143,7 +143,7 @@ export function DialogPanel(props: {
       tabIndex={-1}
       className={`glass-panel ${props.leaving ? "dialog-out" : "dialog-in"} w-full ${PANEL_SIZES[props.size ?? "md"]} ${
         props.column ? "flex flex-col" : ""
-      } ${props.column || props.flush ? "" : "overflow-y-auto scroll-fade-y"} /* #542 hidden scrollbar needs edge fade */ ${
+      } ${props.column || props.flush ? "" : "overflow-y-auto scroll-fade-y"} ${
         props.flush
           ? "overflow-hidden r-xl"
           : "r-t-xl sm:r-xl"

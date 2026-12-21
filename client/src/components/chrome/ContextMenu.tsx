@@ -43,6 +43,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
   pickImageFor: (nodeId: number | null) => void;
   runBatchGenerate: (targets: CanvasNode[]) => Promise<void>;
   selectedIds: number[];
+  selectAllWhole: VoidFn;
   selectedNodes: CanvasNode[];
   setConnectFromId: SetIdState;
   setContextMenu: Setter<ContextMenuState | null>;
@@ -69,7 +70,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
     clearLockedGuides, exportTransparentZip, exportZip, fitAll, generateFromCard, groupScopeOf, lockGuidesFor, lockedGuideCount, moveLayer,
     nodeById, nodes, openImageEditor, openPngExport, pasteClipboard, pickImageFor,
     runBatchGenerate, selectedIds, selectedNodes, setConnectFromId, setContextMenu, setDataPanel,
-    setPreviewId, setSelectedEdgeId, setSelectedId, setSelection, setShowStory, setVariantInstruction,
+    setPreviewId, setSelectedEdgeId, setSelectedId, setShowStory, setVariantInstruction,
     setVariantNodeId, showNotice, tidyLayout, toggleFavorite, toggleLayerLock, togglePin, setCardStatus, setCardDue,
     uploadSpotRef,
   } = props;
@@ -390,7 +391,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           label="全选"
                           hint="Ctrl+A"
                           onClick={() => {
-                            setSelection(nodes.map((n) => n.id));
+                            props.selectAllWhole();
                             close();
                           }}
                         />

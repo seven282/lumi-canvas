@@ -25,6 +25,7 @@ export function useKeyboardShortcuts(props: {
   zoomToSelection: VoidFn;
   toggleMinimap: VoidFn;
   handTool: boolean;
+  selectAllWhole: VoidFn;
   importFiles: (files: File[], origin?: { x: number; y: number; } | undefined) => Promise<void>;
   nodeById: NodeMap;
   nodes: CanvasNode[];
@@ -84,7 +85,7 @@ export function useKeyboardShortcuts(props: {
 }) {
   const {
     batchUpdateNodes, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -268,7 +269,7 @@ export function useKeyboardShortcuts(props: {
         duplicateSelection();
       } else if (mod && key === "a") {
         e.preventDefault();
-        setSelection(nodes.map((n) => n.id));
+        selectAllWhole();
       } else if ((e.key === "Delete" || e.key === "Backspace") && !keyInfo.inDialog && !keyInfo.inMenu) {
         if (selectedEdgeId != null) {
           e.preventDefault();

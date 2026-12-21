@@ -459,6 +459,11 @@ checkInteractionAndNative({ root, srcFiles, fail });
   ratchet("field-label",
     count(clientText, /<label[^>]*className="[^"]*flex flex-col gap-1/g), 0,
     "手写 label 改用 ui Field 原语（统一 text-label 字号）");
+  // #542: a /* comment inside a className template is literal
+  // class text — its word "hidden" display:none'd every dialog.
+  ratchet("classname-comment",
+    count(clientText, /className=\{`(?:[^`\\]|\\.)*?\/\*/g), 0,
+    "className 模板内禁止 /* 注释（会变成类名，如 hidden 让弹窗消失），注释放 JSX 外");
   // Review 164: ENGINEERING key numbers match the gate scripts.
   {
     const doc = readSrc("docs/ENGINEERING.md");
