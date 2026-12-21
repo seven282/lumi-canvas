@@ -1,11 +1,8 @@
-// Join continuity QC (v1.6.59): transition type, visual
-// anchor carried across the cut, first/last-frame handoff,
-// cut timing. Pure; wired into shotQcChecks in video.ts.
+// Join continuity QC (v1.6.59): transition, visual anchor,
+// first/last-frame handoff, cut timing.
 import { cleanText as clean } from "./primitives";
 import type { CardData, QcCheck, ShotQcContext } from "./video";
 
-/** Join continuity: transition type, visual anchor carried
- *  across the cut, first/last-frame handoff, cut timing. */
 export function continuityChecks(
 data: CardData,
 ctx: ShotQcContext,

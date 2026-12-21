@@ -1,14 +1,6 @@
-// Bilingual UI, zh / en: one locale state, switchable at
-// runtime, remembered per device, system language until the
-// user picks one (docs/I18N.md). Copy reaches the screen via
-// 1) the t(key) catalog below (new copy goes here),
-// 2) translateText() over the shared glossary
-// (i18n-glossary*.ts, longest-match) for hard-coded Chinese,
-// 3) installI18n() applying (2) to rendered text + title/
-// aria-label/placeholder/alt. User content is never
-// translated (.node-card, form fields, contenteditable,
-// data-i18n-ignore skipped; switching back restores verbatim).
-// Dates/numbers go through Intl with the locale tag.
+// Bilingual UI zh/en (docs/I18N.md): t(key) catalog for new copy,
+// glossary longest-match for hard-coded Chinese, installI18n()
+// applies it to rendered text/attrs. User content never translated.
 import { GLOSSARY_A } from "./i18n-glossary";
 import { GLOSSARY_B } from "./i18n-glossary2";
 import { GLOSSARY_C } from "./i18n-glossary3";

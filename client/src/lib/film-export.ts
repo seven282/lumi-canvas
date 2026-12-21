@@ -1,10 +1,6 @@
-// Merged-film export (v1.6.57): render the timeline's shots
-// segment by segment on a canvas — per-shot camera move from
-// the shot card, transition into the next segment, dialogue
-// subtitle pill — while linked audio cards (配乐/音效/配音）
-// mix through WebAudio at their planned gain/fades, and record
-// the combined stream (MP4 where supported, WebM otherwise).
-// Plan math lives in lib/shot-pipeline.ts (pure, tested).
+// Merged-film export (v1.6.57): canvas-render shots segment by
+// segment (camera, transition, subtitle), mix linked audio via
+// WebAudio, record MP4/WebM. Plan math: lib/shot-pipeline.ts.
 import { loadImageElement } from "./image-hash-annotations";
 import {
   planFilmExport,
@@ -93,9 +89,8 @@ export async function exportMergedFilm(
       URL.revokeObjectURL(url);
     }
   }
-  // Generated clips: one muted <video> per shot that has one,
-  // played in sync with its segment (image animation remains
-  // the fallback for shots without a clip).
+  // Generated clips: muted <video> per shot, synced to segment;
+  // image animation is the fallback.
   const videos = new Map<number, HTMLVideoElement>();
   for (const shot of shots) {
     if (!shot.videoUrl) continue;
@@ -255,11 +250,9 @@ export async function exportMergedFilm(
       { dx: kf.x, dy: kf.y, rotate: kf.rotate, opacity: kf.opacity, mask: kf.mask },
       scale,
     );
-    // Transition into the next segment (v1.6.62 去翻页感）:
-    // default dissolve+zoom or circle diffusion over a short
-    // 0.25s with wide feather; directional linear/diagonal
-    // wipes only when explicitly chosen. Hard cut (explicit,
-    // crossfadeSec 0 and no PiP preset) joins with no blend.
+    // Join (v1.6.62 去翻页感）: default dissolve+zoom/circle,
+    // 0.25s wide feather; directional wipes opt-in only;
+    // explicit hard cut joins with no blend.
     const next = plan.segments[(idx === -1 ? plan.segments.length - 1 : idx) + 1];
     const remain = seg.durationSec - local;
     const chosen = pipTransitionOf(segData);

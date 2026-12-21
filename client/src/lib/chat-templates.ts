@@ -1,13 +1,6 @@
-// Chat template library （对话面板模板库， v1.4.1): researched
-// against Jimeng's inspiration-library presets (pick -> fills the
-// composer), tldraw Make Real (selection drives the AI action,
-// result writes back to canvas) and open-source infinite-canvas
-// prompt libraries (search/pick -> insert, result links back).
-// Templates are grouped by the referenced card's kind; picking one
-// only fills the composer input so the user edits before sending —
-// the send path (reference chips -> main chat -> new card linked
-// back) is unchanged. Favourites + recents are per-device ids,
-// parsed defensively here, stored via prefs.ts.
+// Chat template library (v1.4.1): grouped by referenced card kind;
+// picking fills the composer only (user edits before sending).
+// Favourites + recents are per-device ids via prefs.ts.
 
 export type ChatTemplateContext =
   | "image"

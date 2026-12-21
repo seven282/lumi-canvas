@@ -1,13 +1,6 @@
-// Chrome/panel memo comparator (review item 7): viewport lives in
-// App state, so every pan/zoom frame re-rendered the whole tree —
-// only NodeCard was memoized. Chrome components receive dozens of
-// callback props recreated each App render, which defeats React's
-// default shallow compare; like NodeCard's comparator, function
-// props are ignored (any state a callback captures that affects
-// rendering is also passed as a data prop, so a real change still
-// re-renders with fresh closures). Small plain objects (presence
-// {mounted, leaving}, canvasSize, edge geometry) compare by value
-// because several are rebuilt per render in App/hooks.
+// Chrome/panel memo comparator (review 7): ignore callback props
+// (render-affecting state also arrives as data props); small plain
+// objects compare by value. Stops pan/zoom re-rendering the tree.
 type Props = Record<string, unknown>;
 
 function isSmallPlainObject(v: unknown): v is Props {

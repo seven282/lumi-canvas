@@ -1,10 +1,6 @@
-// Shot pipeline plans (v1.6.57): QC one-click autofill, per-shot
-// generation queue planning, and merged-film export planning.
-// Pure — the DOM/recording side lives in lib/film-export.ts and
-// the queue runner in hooks/useGenerationQueue.ts. Pipeline
-// rule: shots are generated one by one (never one whole-film
-// generation), accepted per shot, only the failed shot re-runs,
-// then segments merge with transitions/subtitles/audio mix.
+// Shot pipeline plans (v1.6.57): QC autofill, per-shot
+// generation queue, merged-film export planning. Pure; DOM side
+// in lib/film-export.ts. Shots generate/accept one by one.
 import { parseDurationSeconds } from "./primitives";
 import { parseVolumeDb } from "./video-audio";
 

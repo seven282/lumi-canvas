@@ -1,12 +1,7 @@
-// Professional keyframes (v1.6.60): property keyframes
-// (position/scale/rotate/opacity/mask), cubic-bezier easing,
-// speed-curve remapping, cut snapping, PiP/mask transition
-// presets, frame-interpolation + motion-blur switches and
-// dropped-frame QC. Pure math — the timeline UI edits it and
-// film-export renders it, so preview/export/QC agree.
-// Stored on the shot card data (all strings, like the rest):
-// propKeyframes / speedKeyframes JSON, bezier "x1,y1,x2,y2",
-// pipTransition, frameInterp, motionBlur, exportFps, kfSnap.
+// Professional keyframes (v1.6.60): property/speed keyframes,
+// bezier easing, cut snapping, PiP/mask presets, interp/blur
+// switches, dropped-frame QC. Pure math shared by timeline UI,
+// film-export and QC; stored as strings on the shot card.
 import { parseDurationSeconds } from "./primitives";
 
 export interface PropKeyframe {
@@ -231,10 +226,8 @@ export function snapKeyframeT(
 }
 
 /* ---- PiP / mask transition presets （画中画 + 蒙版） ---- */
-// Default join (v1.6.62, 去翻页感): dissolve + gentle zoom
-// first, circle diffusion second; directional wipes
-// (linear/diagonal) read as a page turn, so they are
-// optional-only, listed last.
+// Default join (v1.6.62 去翻页感）: dissolve+zoom, then circle;
+// directional wipes = page turn, optional-only, listed last.
 export const PIP_TRANSITIONS = [
   { key: "none", label: "叠化+缩放（默认）" },
   { key: "mask-circle", label: "圆形扩散" },
@@ -298,12 +291,9 @@ export const motionBlurOn = (data: Record<string, string>) =>
   data.motionBlur === "1";
 
 export interface SmoothIssue { shotId: number; label: string; fix: Record<string, string> }
-/** Dropped-frame / judder checks per shot, each with the
- *  one-tap fix patch. Fast camera or a speed ramp without
- *  interpolation judders; speed stops closer than 10 frames
- *  step instead of ramping; export fps below the source fps
- *  drops frames; a mask/PiP transition needs its keyframes
- *  snapped onto the cut (0% and 100% anchors). */
+/** Dropped-frame/judder checks per shot + one-tap fix patch:
+ *  interp/blur, speed-stop spacing, export fps, cut anchors,
+ *  directional-wipe page-turn. */
 export function smoothIssues(
   shots: { id: number; title: string; data: Record<string, string> }[],
 ): SmoothIssue[] {

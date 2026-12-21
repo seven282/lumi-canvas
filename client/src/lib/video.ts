@@ -1,12 +1,6 @@
-// Video production logic （镜头 / 音频 / 图片 / 时间线 / 质检）, modelled on
-// the universal-video-skills playbooks installed for this workspace
-// (cinematic-direction, video-prompt-craft, model-adapters,
-// dialogue-and-audio, character-consistency, video-qa,
-// assembly-and-delivery): a shot is a brief with camera + light +
-// beats + negatives, dialogue is timed to the shot, each model gets
-// its own prompt format, and every shot passes a written QC check
-// before it ships. Pure functions only — unit-tested in
-// tests/video.test.ts, shared by the inspector, timeline and exports.
+// Video production logic （镜头/音频/图片/时间线/质检）: shot briefs,
+// per-model prompt formats, written QC per shot. Pure functions,
+// shared by inspector, timeline and exports.
 
 import { cleanText as clean } from "./primitives";
 import {

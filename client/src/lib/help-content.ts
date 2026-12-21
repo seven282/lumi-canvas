@@ -1,13 +1,6 @@
-// Help content as data (v1.6.20, slimmed v1.6.26): grouped by
-// feature, one item per function — title + ONE short sentence
-// + optional keys. HelpDialog renders this; search filters it.
-// Slimming rule: a body says where it is and what it does,
-// nothing else — detail lives in the feature itself. New
-// feature = one item, body under 90 chars (test-guarded).
-// Stored tuple-compacted ([id, title, [[title, body, keys?]]])
-// so the single first-paint bundle does not pay for repeated
-// object keys on a low-frequency catalogue; HELP_GROUPS below
-// restores the typed shape every consumer already uses.
+// Help content as data: grouped, one item per function, body
+// under 90 chars (test-guarded). Tuple-compacted for bundle size;
+// HELP_GROUPS restores the typed shape.
 export interface HelpItem {
   title: string;
   body: string;
@@ -72,7 +65,7 @@ const HELP_TUPLES: HelpTuple[] = [
     ["关键帧与台词", "生成关键帧写描述，台词定时长拆字幕。"],
     ["属性关键帧", "流畅页签打点：位置缩放旋转透明度蒙版，贝塞尔缓动。"],
     ["速度曲线", "速度关键帧慢-快-慢，过渡至少 10 帧。"],
-    ["画中画与蒙版", "默认叠化+缩放、圆形扩散羽化；线性擦除可选（有翻页感）。"],
+    ["画中画与蒙版", "叠化+缩放（默认）、圆形扩散；线性蒙版擦除（可选）。"],
     ["补帧与掉帧质检", "补帧/运动模糊开关，掉帧质检一键修复。"],
     ["图片动画", "选预设导出动图，多选打包表情包。"],
     ["视频分镜", "填镜头字段，按模型拼词并质检。"],

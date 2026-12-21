@@ -1,9 +1,6 @@
-// Smooth tab (v1.6.60): property keyframe editor (diamond
-// stops + sliders), bezier graph editor, speed-curve stops,
-// PiP/mask join presets, frame-interpolation / motion
-// blur / export-fps switches and dropped-frame QC with
-// one-tap fixes. All state lives on the shot card data via
-// lib/keyframe-motion, so film export renders the same math.
+// Smooth tab (v1.6.60): keyframe/bezier/speed editors, PiP/mask
+// presets, interp/blur/fps switches, dropped-frame QC. State on
+// shot card data via lib/keyframe-motion (export renders same).
 import { useMemo, useRef, useState } from "react";
 import { Diamond, Gauge, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { parseDurationSeconds } from "../../lib/primitives";
