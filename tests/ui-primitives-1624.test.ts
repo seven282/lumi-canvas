@@ -37,8 +37,6 @@ describe("ui primitives batch 3 (Button surface variant + sm size)", () => {
     expect(button).toContain('"surface"');
     expect(button).toContain("ButtonSize");
     expect(button).toContain("ui-btn-sm");
-    const barrel = read("client/src/components/ui/index.ts");
-    expect(barrel).toContain("ButtonSize");
     const docs = read("docs/COMPONENTS.md");
     expect(docs).toContain("primary/ghost/surface/danger");
     expect(docs).toContain("size: sm/md");

@@ -296,10 +296,5 @@ export function addStateVariants(design: UiDesign, elementId: string): UiDesign 
 }
 
 /** Prototype flow targets referenced by a design's elements. */
-export function prototypeTargets(design: UiDesign): number[] {
-  return [...new Set(
-    design.elements.filter((e) => !e.hidden && e.linkNodeId > 0).map((e) => e.linkNodeId),
-  )];
-}
 
 

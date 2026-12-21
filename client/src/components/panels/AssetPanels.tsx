@@ -8,7 +8,10 @@ import { assetUsageCounts, similarNodes, smartGroupsOf, smartTagCounts, smartTag
 import { assetListMarkdown, collectionCounts, collectionOf } from "../../lib/collections";
 import { exportStamp, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasEdge, type CanvasNode, type Kind } from "../../lib/types";
-import { Button, Chip, EmptyState, Input, IconButton, ToggleChip } from "../ui";
+import { Button, IconButton, ToggleChip } from "../ui/Button";
+import { Chip } from "../ui/Form";
+import { EmptyState } from "../ui/Feedback";
+import { Input } from "../ui/Input";
 import { AssetsHeader } from "./BoardMenu";
 import { AssetRow } from "./AssetRow";
 import { CleanupSuggestions, TagCloud } from "./AssetInsights";
@@ -123,7 +126,6 @@ export function AssetList(props: {
     if (albumFilter && !albumFilter.nodeIds.includes(n.id)) return false;
     return matchedIds == null || matchedIds.has(n.id);
   }), [props.nodes, kindFilter, tagFilter, favOnly, collectionFilter, colorFilter, cleanupFilter, statusFilter, albumFilter, matchedIds]);
-
   // Search-result navigation: while searching, the visible hits
   // (search + active filters) form the walk list, in canvas reading
   // order. Report it up so prev/next works from the panel and from
@@ -520,7 +522,7 @@ export function AssetList(props: {
           : smartGroup
           ? smartGroups.map((group) => (
               <div key={group.label} className="mb-1">
-                <p className="px-2 pb-0.5 pt-1.5 text-caption font-medium text-dim">
+                <p className="px-2 pb-0.5 pt-1.5 text-xs font-medium text-dim">
                   {group.label} · {group.nodes.length}
                 </p>
                 {group.nodes.map((n, i) => renderRow(n, i))}
@@ -540,7 +542,7 @@ export function AssetList(props: {
             if (group.length === 0) return null;
             return (
               <div key={kind} className="mb-1">
-                <p className="px-2 pb-0.5 pt-1.5 text-caption font-medium text-dim">
+                <p className="px-2 pb-0.5 pt-1.5 text-xs font-medium text-dim">
                   {KIND_META[kind].label} · {group.length}
                 </p>
                 {group.map((n, i) => renderRow(n, i))}

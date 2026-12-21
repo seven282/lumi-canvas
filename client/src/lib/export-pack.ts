@@ -12,7 +12,7 @@ sortedShots, summaryLines, tagsOf, type LinkedCharacters,
 import { adapterPack, characterPack, frameTitlesOf, shotVideoPrompt } from "./prompt-pack";
 import type { CanvasEdge, CanvasNode, Kind } from "./types";
 import { videoModelOf } from "./video";
-import { parseAnnotations } from "./image-tools";
+import { parseAnnotations } from "./image-hash-annotations";
 import { annotationNoteLines } from "./reference-annotations";
 
 export function buildMarkdownPack(

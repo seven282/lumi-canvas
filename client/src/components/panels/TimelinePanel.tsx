@@ -6,8 +6,11 @@ import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, EmptyState, ScrollRow, IconButton, TileButton } from "../ui";
+import { Button, IconButton, TileButton } from "../ui/Button";
+import { EmptyState } from "../ui/Feedback";
+import { ScrollRow } from "../ui/ScrollRow";
 import { parseKeyframes, resamplePeaks } from "../../lib/timeline-keyframes";
+import { trackWindow } from "../../lib/timeline-window";
 import type { FilmSegment } from "../../lib/video-batch";
 import { TimelineShotControls } from "./TimelineShotControls";
 import { TextToFilmDialog } from "./TextToFilmDialog";
@@ -58,12 +61,21 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
   onClose: () => void;
 }) {
   const [dragId, setDragId] = useState<number | null>(null);
+  // Track windowing (review #365): above 36 shots only the
+  // scroll window (+overscan) renders in all three tracks.
+  const [trackWin, setTrackWin] = useState({ left: 0, width: 0 });
   const [showFilm, setShowFilm] = useState(false);
   const totalSec = props.shots.reduce((sum, s) => sum + parseDurationSeconds(s.data.duration), 0);
   const ranges = shotTimeRanges(props.shots.map((x) => parseDurationSeconds(x.data.duration)));
   const widths = props.shots.map((shot) =>
     Math.round(clamp(104 + parseDurationSeconds(shot.data.duration) * 22, 112, 240)),
   );
+  const win = props.shots.length > 36
+    ? trackWindow(widths, 8, trackWin.left, trackWin.width)
+    : { start: 0, end: props.shots.length, leftSpacer: 0, rightSpacer: 0 };
+  const shownShots = props.shots
+    .slice(win.start, win.end)
+    .map((shot, j) => ({ shot, i: win.start + j }));
   const unchecked = props.shots.filter((x) => !x.data.qcVerdict || x.data.qcVerdict === "未检").length;
   const needsFix = props.shots.filter((x) => x.data.qcVerdict === "需修复").length;
   // Review11: one adjacency index for all three tracks.
@@ -186,9 +198,11 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
       {props.shots.length === 0 ? (
         <EmptyState compact title="还没有镜头卡" hint="先建一张。" />
       ) : (
-        <ScrollRow label="视频轨" arrows={false} contentClassName="px-3.5 pb-3 pt-2">
+        <ScrollRow label="视频轨" arrows={false} contentClassName="px-3.5 pb-3 pt-2"
+          onWindow={(left, width) => setTrackWin({ left, width })}>
           <div className="flex gap-2" role="group" aria-label="视频轨">
-            {props.shots.map((shot, i) => {
+            {win.leftSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.leftSpacer - 8) }} />}
+            {shownShots.map(({ shot, i }) => {
               const dur = parseDurationSeconds(shot.data.duration);
               const thumb = shotLinks.get(shot.id)?.thumb ?? null;
               const subjects = shotLinks.get(shot.id)?.subjects ?? [];
@@ -265,7 +279,7 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
                       ))}
                     </span>
                     <span className="block truncate px-2 pt-1.5 text-xs font-semibold" title={shot.title || "未命名镜头"} data-i18n-ignore={shot.title ? true : undefined}>{shot.title || "未命名镜头"}</span>
-                    <span className="block truncate px-2 pb-1 text-caption text-dim" title={shotMeta}>
+                    <span className="block truncate px-2 pb-1 text-xs text-dim" title={shotMeta}>
                       {shotMeta}
                     </span>
                   </TileButton>
@@ -285,15 +299,17 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
                 </div>
               );
             })}
+            {win.rightSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.rightSpacer - 8) }} />}
           </div>
           <div className="mt-1.5 flex gap-2" role="group" aria-label="字幕轨">
-            {props.shots.map((shot, i) => {
+            {win.leftSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.leftSpacer - 8) }} />}
+            {shownShots.map(({ shot, i }) => {
               const fit = dialogueFit(shot.data.dialogue ?? "", parseDurationSeconds(shot.data.duration));
               return (
                 <div
                   key={shot.id}
                   style={{ width: widths[i] }}
-                  className={`flex h-6 shrink-0 items-center overflow-hidden rounded-lg px-2 text-caption leading-tight ${
+                  className={`flex h-6 shrink-0 items-center overflow-hidden rounded-lg px-2 text-xs leading-tight ${
                     shot.data.dialogue
                       ? fit.level === "over"
                         ? "bg-danger-soft text-danger"
@@ -306,15 +322,17 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
                 </div>
               );
             })}
+            {win.rightSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.rightSpacer - 8) }} />}
           </div>
           <div className="mt-1.5 flex gap-2" role="group" aria-label="音频轨">
-            {props.shots.map((shot, i) => {
+            {win.leftSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.leftSpacer - 8) }} />}
+            {shownShots.map(({ shot, i }) => {
               const audios = shotLinks.get(shot.id)?.audios ?? [];
               return (
                 <div
                   key={shot.id}
                   style={{ width: widths[i] }}
-                  className={`flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-lg px-2 text-caption leading-tight ${
+                  className={`flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-lg px-2 text-xs leading-tight ${
                     audios.length
                       ? "bg-success-soft text-text"
                       : "bg-surface-2 text-dim opacity-60"
@@ -342,6 +360,7 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
                 </div>
               );
             })}
+            {win.rightSpacer > 0 && <div aria-hidden="true" className="shrink-0" style={{ width: Math.max(0, win.rightSpacer - 8) }} />}
           </div>
           {!props.readOnly && (
             <TimelineShotControls

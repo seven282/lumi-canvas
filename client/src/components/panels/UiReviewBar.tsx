@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ClipboardCheck, Download } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
 import { buildReviewReport, uiReview } from "../../lib/ui-review";
-import { Button, RowButton } from "../ui";
+import { Button, RowButton } from "../ui/Button";
 
 export function UiReviewBar(props: {
   design: UiDesign;

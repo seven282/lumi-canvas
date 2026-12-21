@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Image as ImageIcon, RefreshCw } from "lucide-react";
 import { isDecoded, markDecoded } from "../../lib/image-cache";
-import { Button } from "../ui";
+import { Button } from "../ui/Button";
 
 /** Image with automatic retry: transient network drops reload the
  *  picture (cache-busted, twice, backing off) instead of leaving a

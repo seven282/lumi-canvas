@@ -1,6 +1,7 @@
 import { hasCardImage } from "../../../lib/card-layers";
 import { isPinned } from "../../../lib/node-utils";
-import { FavoriteStar, MenuItem, MenuDivider, MenuGroup, MenuPanel } from "../../ui";
+import { FavoriteStar } from "../../ui/Feedback";
+import { MenuItem, MenuDivider, MenuGroup, MenuPanel } from "../../ui/Menu";
 import { Expand, WandSparkles, Copy, Link2, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";

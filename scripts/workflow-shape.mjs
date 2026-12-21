@@ -13,6 +13,7 @@
 // restores full strictness automatically once the canonical
 // workflows are pasted. Locally the canonical files are the
 // source of truth and are always checked strictly.
+/** @param {string} text */
 export const packSpecs = (text) =>
   [...text.matchAll(/npm pack (\S+) --silent/g)].map((m) => m[1]).sort();
 
@@ -41,6 +42,7 @@ export const LEGACY_PACKS = [
 // Exact legacy fingerprint: any drift (different packs,
 // different action tags, partial composite adoption) is not
 // legacy and must pass the canonical strict checks instead.
+/** @param {string} text */
 export function isLegacyWorkflow(text) {
   return (
     JSON.stringify(packSpecs(text)) === JSON.stringify(LEGACY_PACKS) &&

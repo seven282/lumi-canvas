@@ -10,7 +10,7 @@ import { durationDistribution } from "../../lib/shot-duration";
 import { buildVoiceScript } from "../../lib/voice-script";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import type { CanvasNode } from "../../lib/types";
-import { Button } from "../ui";
+import { Button } from "../ui/Button";
 
 export function TimelineVoice(props: {
   shots: CanvasNode[];

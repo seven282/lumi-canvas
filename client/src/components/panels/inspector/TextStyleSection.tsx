@@ -5,7 +5,9 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { SwatchColorInput, Slider, IconButton, SwatchButton, ToggleChip } from "../../ui";
+import { SwatchColorInput } from "../../ui/Input";
+import { Slider } from "../../ui/Toggles";
+import { IconButton, SwatchButton, ToggleChip } from "../../ui/Button";
 export function TextStyleSection(props: {
   data: Record<string, string>;
   node: CanvasNode;

@@ -6,18 +6,18 @@
    更多 / context / bookmarks): same width, radius, padding, group
    titles and item rows, so low-frequency actions hide in one
    predictable place instead of crowding the canvas edges. */
-.field-label { font-size: var(--text-xs); line-height: 16px; font-weight: 500; color: var(--dim); }
+.field-label { font-size: var(--text-xs); line-height: var(--s4); font-weight: 500; color: var(--dim); }
 .wrap-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .menu-panel {
-  width: min(272px, calc(100vw - 24px));
+  width: min(272px, calc(100vw - var(--s6)));
   border-radius: var(--radius-lg);
-  padding: 8px;
+  padding: var(--s2);
 }
 .menu-panel-wide {
-  width: min(304px, calc(100vw - 24px));
+  width: min(304px, calc(100vw - var(--s6)));
 }
 .menu-group {
-  padding: 10px 10px 4px;
+  padding: 10px 10px var(--s1);
   font-size: var(--text-caption);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -116,7 +116,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: 5px;
-  height: 36px;
+  height: var(--s9);
   padding: 0 10px;
   border-radius: var(--radius-sm);
   font-size: var(--text-label);
@@ -138,14 +138,14 @@
   background: var(--bar-hover-strong);
 }
 .dark-bar-icon {
-  width: 36px;
+  width: var(--s9);
   padding: 0;
   justify-content: center;
 }
 .dark-bar-divider {
   flex-shrink: 0;
   width: 1px;
-  height: 20px;
+  height: var(--s5);
   margin: 0 3px;
   background: var(--bar-hover-strong);
 }
@@ -243,15 +243,15 @@
   to { --scroll-fade-top: 10px; }
 }
 @keyframes scroll-fade-bottom {
-  from { --scroll-fade-bottom: 16px; }
+  from { --scroll-fade-bottom: var(--s4); }
   to { --scroll-fade-bottom: 0px; }
 }
 @keyframes scroll-fade-left {
   from { --scroll-fade-left: 0px; }
-  to { --scroll-fade-left: 24px; }
+  to { --scroll-fade-left: var(--s6); }
 }
 @keyframes scroll-fade-right {
-  from { --scroll-fade-right: 24px; }
+  from { --scroll-fade-right: var(--s6); }
   to { --scroll-fade-right: 0px; }
 }
 .scroll-fade-y {

@@ -46,7 +46,7 @@ export function useAtMention(props: {
     setMention(null);
     setMentionedIds((prev) => (prev.includes(c.id) ? prev : [...prev, c.id]));
     requestAnimationFrame(() => {
-      props.inputRef.current?.focus();
+      props.inputRef.current?.focus({ preventScroll: true });
       props.inputRef.current?.setSelectionRange(next.caret, next.caret);
     });
   };

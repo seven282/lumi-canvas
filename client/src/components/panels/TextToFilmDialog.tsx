@@ -10,7 +10,10 @@ filmSummary,
 splitScriptToShots,
 type FilmSegment,
 } from "../../lib/video-batch";
-import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Textarea } from "../ui";
+import { Button } from "../ui/Button";
+import { Chip } from "../ui/Form";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { Textarea } from "../ui/Input";
 
 export function TextToFilmDialog(props: {
   nodes: CanvasNode[];

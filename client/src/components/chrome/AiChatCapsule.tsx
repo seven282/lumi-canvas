@@ -3,7 +3,7 @@ import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Sparkles } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
-import { Pressable } from "../ui";
+import { Pressable } from "../ui/Button";
 
 export const AiChatCapsule = memo(function AiChatCapsule(props: {
   openPanel: { kind: "generate" | "inspector"; nodeId: number; } | null;

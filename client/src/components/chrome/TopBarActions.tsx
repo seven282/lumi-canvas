@@ -8,7 +8,8 @@
 // so each function keeps exactly one visible entry per width.
 import { Download, Eye, Moon, MoreHorizontal, Presentation, Search, Sun, Undo2 } from "lucide-react";
 import { t } from "../../lib/i18n";
-import { IconButton, Spinner, ToggleChip } from "../ui";
+import { IconButton, ToggleChip } from "../ui/Button";
+import { Spinner } from "../ui/Feedback";
 import type { TopBarActionsProps } from "./TopBarProps";
 
 export function TopBarActions(props: TopBarActionsProps) {

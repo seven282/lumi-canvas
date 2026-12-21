@@ -4,7 +4,8 @@ import { KIND_META } from "../../lib/kind-meta";
 import { mentionNameOf, type MentionCandidate } from "../../lib/at-mention";
 import { type CanvasNode } from "../../lib/types";
 import { X } from "lucide-react";
-import { EmptyState, IconButton, RowButton } from "../ui";
+import { EmptyState } from "../ui/Feedback";
+import { IconButton, RowButton } from "../ui/Button";
 
 export function MentionPicker(props: {
   candidates: MentionCandidate[];

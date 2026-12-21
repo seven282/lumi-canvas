@@ -12,7 +12,7 @@ import { dialogueStats } from "../../lib/dialogue-stats";
 import { buildShotListHtml } from "../../lib/shot-list-print";
 import { cardStatusOf } from "../../lib/card-status";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
-import { Button } from "../ui";
+import { Button } from "../ui/Button";
 
 async function thumbDataUrl(url: string | null): Promise<string | null> {
   if (!url) return null;

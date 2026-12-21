@@ -4,7 +4,8 @@ import { CirclePlay, Lock, Pause, Play } from "lucide-react";
 import { useLottiePlayback } from "../../../hooks/useLottiePlayback";
 import { type CSSProperties } from "react";
 import { type CanvasNode } from "../../../lib/types";
-import { FavoriteStar, IconButton } from "../../ui";
+import { FavoriteStar } from "../../ui/Feedback";
+import { IconButton } from "../../ui/Button";
 
 export function LottieCardBody(props: {
   favorite: boolean;

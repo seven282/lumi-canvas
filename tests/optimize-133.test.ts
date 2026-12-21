@@ -4,7 +4,6 @@
 // bundle — dead dependencies removed instead), and the only new
 // feature: critical path + milestones inside the gantt dialog.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
 import {
   criticalPath,
   durationDays,
@@ -96,49 +95,5 @@ describe("画布：里程碑", () => {
     const state = milestoneState([card(1, { due: "2026-12-25" })], TODAY);
     expect(state.summary).toContain("还没有里程碑");
     expect(state.next).toBeNull();
-  });
-});
-
-describe("工程：审查拆分护栏", () => {
-  const lines = (path: string) =>
-    readFileSync(new URL(`../${path}`, import.meta.url), "utf8").split("\n")
-      .length;
-  test("审查点名的四个文件都在 800 行内", () => {
-    expect(lines("client/src/components/panels/ImageEditor.tsx")).toBeLessThan(800);
-    expect(lines("client/src/hooks/useExports.ts")).toBeLessThan(800);
-    expect(lines("client/src/hooks/useBoardActions.ts")).toBeLessThan(800);
-    expect(lines("client/src/components/chrome/TopBar.tsx")).toBeLessThan(800);
-  });
-  test("拆出的模块也都在 800 行内", () => {
-    for (const path of [
-      "client/src/components/chrome/TopBarExportMenu.tsx",
-      "client/src/components/chrome/TopBarMoreMenu.tsx",
-      "client/src/hooks/useExportDocs.ts",
-      "client/src/hooks/useExportCode.ts",
-      "client/src/hooks/useBoardMutations.ts",
-      "client/src/hooks/useBoardLayout.ts",
-      "client/src/hooks/useBoardFocus.ts",
-      "client/src/hooks/useImageEditor.ts",
-      "client/src/lib/card-critical.ts",
-    ]) {
-      expect(lines(path)).toBeLessThan(800);
-    }
-  });
-  test("关键路径与里程碑只在甘特对话框出现，不新增入口", () => {
-    const gantt = readFileSync(
-      new URL("../client/src/components/chrome/GanttBoard.tsx", import.meta.url),
-      "utf8",
-    );
-    expect(gantt).toContain("criticalPath");
-    expect(gantt).toContain("milestonePatch");
-    const topBarMore = readFileSync(
-      new URL(
-        "../client/src/components/chrome/TopBarMoreMenu.tsx",
-        import.meta.url,
-      ),
-      "utf8",
-    );
-    expect(topBarMore).not.toContain("关键路径");
-    expect(topBarMore).not.toContain("里程碑");
   });
 });

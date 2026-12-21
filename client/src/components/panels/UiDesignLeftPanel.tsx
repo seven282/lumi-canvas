@@ -11,7 +11,8 @@ type UiElementType,
 } from "../../lib/ui-design";
 import { iconGroups } from "../../lib/ui-glyphs";
 import type { useUiDesignEditor } from "../../hooks/useUiDesignEditor";
-import { Button, EmptyState, IconButton, RowButton, TileButton, ToggleChip } from "../ui";
+import { Button, IconButton, RowButton, TileButton, ToggleChip } from "../ui/Button";
+import { EmptyState } from "../ui/Feedback";
 
 const ELEMENT_LABELS: Record<UiElementType, string> = {
   box: "容器", text: "文字", button: "按钮", input: "输入框", image: "图片",
@@ -42,7 +43,7 @@ export function UiDesignLeftPanel(props: {
     <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-2 pb-3">
       {leftTab === "components" ? (
         <>
-          <p className="px-1 pb-1 pt-2 text-caption font-semibold text-dim">基础元素</p>
+          <p className="px-1 pb-1 pt-2 text-xs font-semibold text-dim">基础元素</p>
           <div className="flex flex-wrap gap-1.5">
             {UI_ELEMENT_TYPES.map((type) => (
               <Button variant="ghost" size="sm" className="hover:bg-accent-soft" key={type}  aria-label={`添加${ELEMENT_LABELS[type]}`}
@@ -56,10 +57,10 @@ export function UiDesignLeftPanel(props: {
               </Button>
             ))}
           </div>
-          <p className="px-1 pb-1 pt-3 text-caption font-semibold text-dim">图标库{selected?.type === "icon" ? "（点选替换选中图标）" : "（点选插入）"}</p>
+          <p className="px-1 pb-1 pt-3 text-xs font-semibold text-dim">图标库{selected?.type === "icon" ? "（点选替换选中图标）" : "（点选插入）"}</p>
           {iconGroups().map(({ group, icons }) => (
             <div key={group} className="pb-1">
-              <p className="px-1 pb-1 text-caption text-dim">{group}</p>
+              <p className="px-1 pb-1 text-xs text-dim">{group}</p>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label={`图标库：${group}`}>
                 {icons.map((icon) => (
                   <ToggleChip key={icon.name}
@@ -84,7 +85,7 @@ export function UiDesignLeftPanel(props: {
           ))}
           {[...new Set(UI_COMPONENTS.map((c) => c.group))].map((group) => (
             <div key={group}>
-              <p className="px-1 pb-1 pt-3 text-caption font-semibold text-dim">{group}模块</p>
+              <p className="px-1 pb-1 pt-3 text-xs font-semibold text-dim">{group}模块</p>
               <div className="grid grid-cols-2 gap-1.5">
                 {UI_COMPONENTS.filter((c) => c.group === group).map((c) => (
                   <TileButton key={c.key}  aria-label={`插入组件：${c.label}`}

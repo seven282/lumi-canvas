@@ -4,7 +4,8 @@
 // this dialog is shortcuts only. Bindings persist per device.
 import { useEffect, useState } from "react";
 import { Keyboard } from "lucide-react";
-import { Button, DialogHeader, DialogPanel, DialogShell, Pressable } from "../ui";
+import { Button, Pressable } from "../ui/Button";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import {
 DEFAULT_SHORTCUTS,
 SHORTCUT_ACTIONS,

@@ -4,7 +4,7 @@
 import { describe, expect, test } from "bun:test";
 import { alignCards, edgeScrollSpeed, smoothVelocity } from "../client/src/lib/layout-smart";
 import { diffBoardStates, duplicateKeeperScore, formatDurationMs, mergeDuplicateData, perfAssessment, queueEtaMs, stableDataHash, type BoardDiffNode } from "../client/src/lib/reliability";
-import { addStateVariants, defaultDesign, makeElement, prototypeTargets } from "../client/src/lib/ui-design";
+import { addStateVariants, defaultDesign, makeElement } from "../client/src/lib/ui-design";
 import { parseDesign, serializeDesign } from "../client/src/lib/ui-design-io";
 import { exportHtml, exportReact } from "../client/src/lib/ui-design-export";
 
@@ -152,7 +152,6 @@ describe("UI component states + prototype links", () => {
     const again = parsed.elements.find((e) => e.id === btn.id);
     expect(again?.state).toBe("disabled");
     expect(again?.linkNodeId).toBe(42);
-    expect(prototypeTargets(parsed)).toEqual([42]);
     const crafted = parseDesign(JSON.stringify({
       elements: [{ type: "button", state: "hacked", linkNodeId: -5 }],
     }));

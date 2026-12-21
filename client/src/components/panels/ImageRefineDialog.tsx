@@ -11,24 +11,25 @@ import { copyText as copyTextCompat } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/cutout";
 import { GRID_PRESETS, VIEW_PRESETS, cleanReversePrompt, gridTiles,
   splitLayerPixels, tileCardPositions, type ReversePromptResult } from "../../lib/image-refine";
-import { canvasToUpload, computeCutoutAsync, loadImageElement,
-  referencePayloadFor } from "../../lib/image-tools";
+import { canvasToUpload, computeCutoutAsync, referencePayloadFor } from "../../lib/image-tools";
+import { loadImageElement } from "../../lib/image-hash-annotations";
 import { isLocked } from "../../lib/node-utils";
 import { type CanvasNode } from "../../lib/types";
 import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
-import { Button, DialogHeader, DialogPanel, DialogShell, Segmented, Spinner, Textarea, RowButton, ToggleChip } from "../ui";
+import { Button, RowButton, ToggleChip } from "../ui/Button";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { Segmented } from "../ui/Controls";
+import { Spinner } from "../ui/Feedback";
+import { Textarea } from "../ui/Input";
 import { Copy, Grid2x2, Layers, Rotate3d, ScanSearch, Wand2 } from "lucide-react";
 import { useState } from "react";
-
 type RefineTab = "reverse" | "grid" | "views" | "layers";
-
 const TABS: { key: RefineTab; label: string; icon: typeof ScanSearch }[] = [
   { key: "reverse", label: "提示词反推", icon: ScanSearch },
   { key: "grid", label: "宫格切分", icon: Grid2x2 },
   { key: "views", label: "三视图预设", icon: Rotate3d },
   { key: "layers", label: "拆图层", icon: Layers },
 ];
-
 async function loadSourceImage(node: CanvasNode): Promise<HTMLImageElement> {
   const res = await fetch(node.imageUrl ?? "");
   if (!res.ok) throw new Error("图片读取失败，确认这张卡的图片能打开");

@@ -12,7 +12,9 @@ import { boardRevGuardStatement } from "./board-guard";
 import { MAX_BOARD_EDGES, MAX_BOARD_NODES } from "./shared-blobs";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "./validation";
 
-export type NodeRow = typeof schema.nodes.$inferSelect;
+// searchText is a DB-maintained projection (0017), never
+// part of the wire/payload row shape.
+export type NodeRow = Omit<typeof schema.nodes.$inferSelect, "searchText">;
 
 export const kindSchema = z.enum([
   "text",

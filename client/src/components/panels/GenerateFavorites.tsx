@@ -4,7 +4,9 @@
 // two saved parameter presets side by side with differences
 // highlighted before either is applied.
 import { useState } from "react";
-import { Chip, FavoriteStar, ToggleChip } from "../ui";
+import { Chip } from "../ui/Form";
+import { FavoriteStar } from "../ui/Feedback";
+import { ToggleChip } from "../ui/Button";
 import { isPromptFavorite } from "../../lib/prompt-history";
 import {
 compareGenPresets,
@@ -133,7 +135,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
               <span className="min-w-0 break-words">{row.b}</span>
             </div>
           ))}
-          <p className="px-2.5 py-1.5 text-caption text-dim">
+          <p className="px-2.5 py-1.5 text-xs text-dim">
             高亮行是两个配方不一样的地方，套用前先看这里。
           </p>
         </div>

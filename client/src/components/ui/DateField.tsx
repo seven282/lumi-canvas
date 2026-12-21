@@ -28,7 +28,7 @@ export function DateField(props: {
     if (!editing) return;
     const el = inputRef.current;
     if (!el) return;
-    el.focus();
+    el.focus({ preventScroll: true });
     try {
       el.showPicker?.();
     } catch {

@@ -4,7 +4,7 @@ import { searchHitCountLabel } from "../../lib/core";
 import { type CardSearchNav } from "../panels/AssetPanels";
 import { Search, ChevronUp, ChevronDown, X } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
-import { IconButton } from "../ui";
+import { IconButton } from "../ui/Button";
 
 export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
   activeBoardId: number | null;

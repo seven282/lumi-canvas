@@ -1,5 +1,5 @@
 import { type CardSearchNav } from "../components/panels/AssetPanels";
-import { type ToastNotice } from "../components/ui";
+import { type ToastNotice } from "../components/ui/Feedback";
 import { type ContextMenuState, type BoardStateSnapshot, type BatchGenState } from "../lib/app-shared";
 import { clamp } from "../lib/primitives";
 import { prefersReducedMotion } from "../lib/motion";

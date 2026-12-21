@@ -1,7 +1,8 @@
-import { parseAnnotations } from "../../../lib/image-tools";
+import { parseAnnotations } from "../../../lib/image-hash-annotations";
 import { shotSeqLabel, isLocked, isPinned } from "../../../lib/node-utils";
 import { videoModelOf } from "../../../lib/video";
-import { FavoriteStar, LinkifiedText, Spinner } from "../../ui";
+import { FavoriteStar, Spinner } from "../../ui/Feedback";
+import { LinkifiedText } from "../../ui/LinkifiedText";
 import { SafeImage } from "../SafeImage";
 import { Lock, Pin, Play, ImagePlus, PenLine } from "lucide-react";
 import { useRef, type RefObject, type CSSProperties, type ReactNode } from "react";

@@ -8,7 +8,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { isFavorite, isPinned, isLayerLocked } from "../../lib/node-utils";
 import { cardStatusOf, nextCardStatus, type CardStatusKey } from "../../lib/card-status";
 import { dueLabel, duePresets } from "../../lib/card-due";
-import { ContextMenuItem, MenuPanel } from "../ui";
+import { ContextMenuItem, MenuPanel } from "../ui/Menu";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode, type CanvasEdge } from "../../lib/types";

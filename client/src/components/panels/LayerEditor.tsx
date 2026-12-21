@@ -11,7 +11,10 @@ import { LayerSwatches } from "./LayerSwatches";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Copy, ScissorsLineDashed, Trash2, Type, Upload } from "lucide-react";
 import type { LayersPanelProps } from "./LayersPanel";
 
-import { EmptyState, Select, Input, Slider, Textarea, Button, ToggleChip } from "../ui";
+import { EmptyState } from "../ui/Feedback";
+import { Select, Input, Textarea } from "../ui/Input";
+import { Slider } from "../ui/Toggles";
+import { Button, ToggleChip } from "../ui/Button";
 export function LayerEditor(props: {
   layer: CardLayer;
   card: CanvasNode | null;

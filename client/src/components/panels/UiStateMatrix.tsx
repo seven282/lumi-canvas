@@ -2,7 +2,7 @@
 // UiDesign): per element type, which of 默认/按下/禁用 exist on the
 // board and which are missing, in the walkthrough tab.
 import { LayoutGrid } from "lucide-react";
-import { EmptyState } from "../ui";
+import { EmptyState } from "../ui/Feedback";
 import { UI_ELEMENT_STATES, UI_STATE_LABELS, type UiDesign } from "../../lib/ui-design";
 import { stateMatrix, stateMatrixSummary } from "../../lib/ui-state-matrix";
 

@@ -398,10 +398,6 @@ export function cardLayerOf(node: LayerNodeInput, id: string): CardLayer | null 
 }
 
 /** z-index of a layer inside its card (1 = bottom). */
-export function layerZOf(node: LayerNodeInput, id: string): number {
-  const idx = cardLayersOf(node).findIndex((l) => l.id === id);
-  return idx >= 0 ? idx + 1 : 1;
-}
 
 export function builtinStateOf(node: LayerNodeInput, id: string): BuiltinLayerState {
   return parseLayerState(node.data)[id] ?? {};

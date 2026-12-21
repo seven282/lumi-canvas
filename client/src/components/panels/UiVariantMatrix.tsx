@@ -2,7 +2,7 @@
 // walkthrough tab beside the state matrix — which named variants
 // each component type uses, and how many are hand-styled custom.
 import { Shapes } from "lucide-react";
-import { EmptyState } from "../ui";
+import { EmptyState } from "../ui/Feedback";
 import type { UiDesign } from "../../lib/ui-design";
 import { variantMatrix, variantMatrixSummary } from "../../lib/ui-variant-matrix";
 

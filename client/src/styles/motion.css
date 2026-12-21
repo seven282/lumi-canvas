@@ -95,14 +95,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 .port.port-visible {
   opacity: 1;
 }
-@keyframes port-ring {
-  0% { box-shadow: 0 0 0 0 var(--accent-soft); }
-  70% { box-shadow: 0 0 0 9px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
-.port-source {
-  animation: port-ring var(--dur-loop) var(--ease-enter) infinite;
-}
 .port-target {
   box-shadow: 0 0 0 5px var(--accent-soft);
 }
@@ -312,11 +304,11 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
   .inspector-in, .inspector-out, .list-in,
   .dialog-in, .dialog-out, .backdrop-in, .backdrop-out,
   .toast-in, .toast-out, .toast-check, .banner-in, .banner-out,
-  .stagger-in, .empty-link, .save-dot-busy, .port-source, .node-highlight {
+  .stagger-in, .empty-link, .save-dot-busy, .node-highlight {
     animation: none;
   }
   .node-card, .node-layout-anim, .port, button, input, textarea, select,
-  .trans, .trans-colors, .trans-opacity, .trans-transform,
+  .trans, .trans-opacity, .trans-transform,
   .trans-all, .trans-width, .ui-switch-track, .ui-switch-knob,
   .ui-check-box, .ui-radio-dot {
     transition: none;
