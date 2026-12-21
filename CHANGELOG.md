@@ -4,6 +4,37 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.53] - 2026-12-21
+
+### 托管 CI #225 修复：@space/privileged 在 CI 无模块可解析
+
+- 失败形态：v1.6.52 托管 CI #225 前置门禁全过（版本/
+  lint/typecheck/format/依赖/工作流/体积），挂最后
+  「测试 + 覆盖率」：6 处 Unhandled error between tests，
+  根因 `Cannot find module '@space/privileged'` from
+  `server/src/byok-resolve.ts`。
+- 根源：`server/.generated/privileged.contract.ts` 已随
+  源码同步进仓库（旧注释误称不在仓内），而
+  `scripts/sdk-stub.mjs` 的旧条件「生成契约存在就不
+  stub」在 CI 跳过了 stub；CI 钉的 bun 1.3.10 运行时
+  不解析 tsconfig paths（无 baseUrl），于是既无
+  node_modules 模块、路径映射也不生效。本地 bun
+  1.4.4 能解析路径映射、干净模拟又排除了 .generated，
+  两边都没复现——模拟口径与远端不一致是本轮教训。
+- 修法：`ensureSdkStub` 改以「真实 SDK 是否缺失」判
+  CI（缺失或已是自家 stub）：CI 时无条件把
+  `@space/privileged` stub 进 node_modules（转发
+  `tests/sdk-shim.ts` 同形契约）；本地真实 SDK 在场
+  时不生成 stub、仍走生成契约，生产行为与 BYOK
+  DNS 重绑定校验不削弱，相关测试不跳过。
+- 回归测试：`tests/sdk-shim.test.ts` 新增两项行为
+  测试（生成契约在场时 CI 仍 stub 且重复调用幂等；
+  本地真实 SDK 时不 stub 不遮蔽契约）。
+- 验证：本地全门禁 + 远端旧 workflow 口径干净模拟
+  （含 .generated、明确无 @space/privileged 模块、
+  旧 11 包清单）exit 0 后同步 GitHub，托管 CI 新
+  run 待查、不预判。旧安卓/Windows 真机仍未确认。
+
 ## [1.6.52] - 2026-12-21
 
 ### 代码审查第 11 轮续攻：13 项部分逐项推进

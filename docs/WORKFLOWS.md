@@ -60,9 +60,13 @@
   1.32% vs 本地/干净模拟 1.60%，同文件集同 bun
   版本，属 runner 方差吃掉贴线余量）；v1.6.50 真补
   hooks 行为测试把实测抬到 9.32/14.12 并上调下限
-  棘轮（8/12），余量不再贴线。v1.6.51（审查 11 轮）
-  本地全门禁 + 旧 workflow 口径干净模拟均绿后同步，
-  托管 CI 新 run 结果以 Actions 页面为准，不预判。
+  棘轮（8/12），余量不再贴线。v1.6.52 的 CI #225
+  挂测试步 `Cannot find module '@space/privileged'`：
+  生成契约已在仓内、旧 stub 条件因此跳过，而 CI bun
+  1.3.10 运行时不解析 tsconfig paths；v1.6.53 改为
+  CI（真实 SDK 缺失）时无条件 stub 该模块进
+  node_modules，本地仍走真实契约。托管 CI 新 run
+  结果以 Actions 页面为准，不预判。
 - Bun 版本在工作流里固定（与 `package.json` 的
   `packageManager` 对齐），不用 `latest`，保证 CI 与
   本地结果一致。

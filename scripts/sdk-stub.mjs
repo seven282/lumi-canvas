@@ -1,15 +1,9 @@
 // CI test stub for `@hatch/space-sdk` (v1.3.8; v1.6.37
-// /client + /fields, v1.6.46 @space/privileged). GitHub
-// Actions cannot install the SDK (file: dependency, not on
-// npm), yet tests reach it transitively: server core /
-// validation import `{ z }`, image-tools `{ fileToBase64 }`,
-// TopBar behaviour tests reach api.ts + lib/fields.ts, and
-// BYOK actions reach "@space/privileged" whose generated
-// contract file is not in the repo. ensureSdkStub
-// materialises node_modules stubs forwarding to
-// tests/sdk-shim.ts — only when no SDK / generated contract
-// is installed, so locally tests run against the real thing.
-// node_modules is gitignored: never committed or synced.
+// /client + /fields, v1.6.46 @space/privileged, v1.6.53
+// CI #225). Actions cannot install the SDK (file: dep, not
+// on npm) yet tests reach it transitively (core/validation
+// `{ z }`, TopBar, BYOK). Stubs forward to tests/sdk-shim.ts
+// only when the real SDK is absent; production untouched.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -25,15 +19,18 @@ function stubModule(dir, name, entry) {
 export function ensureSdkStub(root) {
   let made = false;
   const dir = join(root, "node_modules/@hatch/space-sdk");
-  if (!existsSync(join(dir, "package.json"))) {
+  const sdkPkg = join(dir, "package.json");
+  // CI = real SDK absent (or our own stub from an earlier
+  // gate step); locally the real package.json wins.
+  const ci = !existsSync(sdkPkg) ||
+    readFileSync(sdkPkg, "utf8").includes("0.0.0-test-shim");
+  if (!existsSync(sdkPkg)) {
     stubModule(dir, "@hatch/space-sdk",
       'export * from "../../../tests/sdk-shim.ts";\n');
     writeFileSync(join(dir, "client.ts"),
       'export { createActionClient, fileToBase64 } from "../../../tests/sdk-shim.ts";\n');
-    // Stub fields macro: same nested shape as the real one
-    // (every FIELDS.<action>.<field> in client/src) with empty
-    // attribute objects; limit values stay asserted locally
-    // against the real macro, not faked here.
+    // Stub fields macro: same FIELDS.<action>.<field> shape
+    // with empty attrs; limits asserted locally, not faked.
     const fields = {};
     const walk = (d) => readdirSync(join(root, d), { withFileTypes: true })
       .flatMap((e) => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
@@ -49,12 +46,13 @@ export function ensureSdkStub(root) {
       `export function actionFields() { return ${JSON.stringify(fields)}; }\n`);
     made = true;
   }
-  // "@space/privileged" resolves via tsconfig paths to the
-  // build-generated contract locally; a CI clone has neither
-  // that file nor the module, so stub it from the same shim.
+  // "@space/privileged": locally tsconfig paths map it to the
+  // generated contract. CI #225: that file IS in the repo but
+  // pinned CI bun 1.3.10 ignores tsconfig paths at runtime,
+  // so CI always stubs it into node_modules; locally the real
+  // contract wins, BYOK checks unweakened.
   const privDir = join(root, "node_modules/@space/privileged");
-  if (!existsSync(join(root, "server/.generated/privileged.contract.ts")) &&
-      !existsSync(join(privDir, "package.json"))) {
+  if (ci && !existsSync(join(privDir, "package.json"))) {
     stubModule(privDir, "@space/privileged",
       'export { privilegedContracts } from "../../../tests/sdk-shim.ts";\n');
     made = true;

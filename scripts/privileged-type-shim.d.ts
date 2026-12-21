@@ -2,9 +2,10 @@
 //
 // Locally the build generates server/.generated/
 // privileged.contract.ts from server/src/privileged.ts and the
-// tsconfigs path-map "@space/privileged" to it; that generated
-// file is not in the GitHub repo, so a CI clone cannot resolve
-// the module. check-typecheck.mjs maps it here instead when no
+// tsconfigs path-map "@space/privileged" to it. The generated
+// file is synced to the repo, but CI bun 1.3.10 does not
+// resolve tsconfig paths at runtime (CI #225; runtime stub
+// lives in scripts/sdk-stub.mjs). check-typecheck maps here when no
 // generated contract exists. Keep this shape in step with
 // server/src/privileged.ts: same contract names, same request
 // and response payloads (schema refinements like min/max live

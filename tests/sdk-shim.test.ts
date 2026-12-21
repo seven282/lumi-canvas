@@ -4,8 +4,10 @@
 // that drift is what would silently re-break GitHub CI, where
 // the real SDK cannot be installed (see tests/preload.ts).
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ensureSdkStub } from "../scripts/sdk-stub.mjs";
 import { createActionClient, fileToBase64, z } from "./sdk-shim";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -144,6 +146,43 @@ describe("sdk shim drift guard", () => {
     expect(read("scripts/check-coverage.mjs")).toContain("ensureSdkStub");
     expect(read("tests/preload.ts")).toContain("ensureSdkStub");
     expect(read("bunfig.toml")).toContain('preload = ["./tests/preload.ts"]');
+  });
+
+  // CI #225 regression: server/.generated/privileged.contract.ts
+  // IS synced to the repo, but pinned CI bun 1.3.10 ignores
+  // tsconfig paths at runtime; the old stub condition skipped
+  // @space/privileged whenever the contract existed, leaving
+  // "Cannot find module" in 6 server test files. In CI (real
+  // SDK absent) the stub must be made regardless; locally
+  // (real SDK installed) it must not shadow the real contract.
+  test("CI stubs @space/privileged even when generated contract exists", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "lumi-sdk-stub-"));
+    try {
+      mkdirSync(join(tmp, "client/src"), { recursive: true });
+      mkdirSync(join(tmp, "server/.generated"), { recursive: true });
+      writeFileSync(join(tmp, "server/.generated/privileged.contract.ts"), "// generated\n");
+      expect(ensureSdkStub(tmp)).toBe(true);
+      const priv = join(tmp, "node_modules/@space/privileged");
+      expect(existsSync(join(priv, "package.json"))).toBe(true);
+      expect(existsSync(join(priv, "index.ts"))).toBe(true);
+      // Repeat call (later gate step) stays a no-op success.
+      expect(ensureSdkStub(tmp)).toBe(false);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  test("local real SDK: no @space/privileged stub shadows contract", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "lumi-sdk-stub-"));
+    try {
+      const sdk = join(tmp, "node_modules/@hatch/space-sdk");
+      mkdirSync(sdk, { recursive: true });
+      writeFileSync(join(sdk, "package.json"), JSON.stringify({ name: "@hatch/space-sdk", version: "1.0.0" }));
+      expect(ensureSdkStub(tmp)).toBe(false);
+      expect(existsSync(join(tmp, "node_modules/@space/privileged"))).toBe(false);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 
   test("createActionClient stub throws on any api access (v1.6.37)", () => {
