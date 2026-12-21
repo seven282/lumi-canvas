@@ -1,6 +1,10 @@
-import { memo, useMemo } from "react";
+import { memo, useMemo, useState } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
-import { sortedShots } from "../../lib/node-utils";
+import { buildAdjacency, linkedFromAdjacency, shotImageNode, sortedShots } from "../../lib/node-utils";
+import { planShotGeneration } from "../../lib/shot-pipeline";
+import { exportMergedFilm } from "../../lib/film-export";
+import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "../../lib/save-file";
+import type { GenJob } from "../../lib/app-shared";
 import { type CanvasEdge, type CanvasNode, type Viewport } from "../../lib/types";
 import { Minimap } from "../panels/Minimap";
 import { TimelinePanel, TimelinePreview } from "../panels/TimelinePanel";
@@ -33,14 +37,66 @@ export const TimelineDock = memo(function TimelineDock(props: {
   showTimeline: boolean;
   timelinePreview: boolean;
   viewport: Viewport;
+  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number> | null>;
+  logClient: (action: string, detail: string) => void;
 }) {
   const {
     addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList, exportStoryboardBatch, showNotice,
     exportSubtitles, exportSubtitlesAss, boardName, updateNode, batchUpdateNodes, focusNode, moveShotInTimeline, nodes, readOnly, reorderShots,
     selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
-    timelinePreview, viewport,
+    timelinePreview, viewport, runGenerationQueue, logClient,
   } = props;
   const shots = useMemo(() => sortedShots(nodes), [nodes]);
+  const [filmExporting, setFilmExporting] = useState(false);
+  // Pipeline: per-shot generation queue (accepted shots skip,
+  // only unchecked / needs-fix re-run — never whole-film).
+  const generateShots = async () => {
+    const plan = planShotGeneration(shots);
+    if (plan.jobs.length === 0) {
+      showNotice(`逐镜生成：${plan.skippedPassed} 镜已质检通过，无需重出`);
+      return;
+    }
+    const results = await runGenerationQueue("逐镜生成", plan.jobs);
+    if (!results) return;
+    logClient("逐镜生成", `${plan.jobs.length} 镜单独生成，成功 ${results.size}，跳过已通过 ${plan.skippedPassed}`);
+    showNotice(
+      `逐镜生成完成 ${results.size}/${plan.jobs.length} 镜${plan.skippedPassed ? `，已通过的 ${plan.skippedPassed} 镜跳过` : ""}；逐镜验收后标质检结论，需修复的只重出该镜`,
+    );
+  };
+  // Pipeline: merged export with transitions/subtitles/audio mix.
+  const exportFilm = async () => {
+    if (filmExporting || shots.length === 0) return;
+    const filename = exportFileName(boardName || "画布", "成片", "mp4");
+    const target = await requestSaveTarget(filename);
+    if (target.kind === "cancelled") {
+      showNotice(saveNoticeText({ status: "cancelled", filename }));
+      return;
+    }
+    setFilmExporting(true);
+    try {
+      const adj = buildAdjacency(nodes, edges);
+      const audios = shots.flatMap((shot) =>
+        linkedFromAdjacency(adj, shot.id, ["audio"]).map((audio) => ({
+          id: audio.id, title: audio.title, data: audio.data,
+          shotId: shot.id, url: audio.imageUrl,
+        })));
+      const film = await exportMergedFilm(
+        shots.map((shot) => ({
+          id: shot.id, title: shot.title, data: shot.data,
+          imageUrl: shotImageNode(shot, nodes, edges)?.imageUrl ?? null,
+        })),
+        audios,
+      );
+      const actualName = filename.replace(/\.mp4$/, `.${film.ext}`);
+      const result = await saveBlob(film.blob, actualName, target);
+      logClient("合并导出成片", `${shots.length} 镜 · ${film.totalSec} 秒 · ${result.filename}`);
+      showNotice(saveNoticeText(result, `${shots.length} 镜合并 · ${film.totalSec} 秒 · 转场字幕配乐音效已混音`));
+    } catch (e) {
+      showNotice(e instanceof Error ? e.message : "合并导出失败，请再试一次");
+    } finally {
+      setFilmExporting(false);
+    }
+  };
   return (
     <>
         {showTimeline && (
@@ -80,6 +136,9 @@ export const TimelineDock = memo(function TimelineDock(props: {
               });
               showNotice(`配乐建议已写入 ${targets.length} 个镜头的音效/配乐，分镜导出会带上`);
             }}
+            onGenerateShots={() => void generateShots()}
+            onExportFilm={() => void exportFilm()}
+            filmExporting={filmExporting}
             boardName={boardName}
             showNotice={showNotice}
             onAddShot={() => addNode("shot")}

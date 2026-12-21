@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.56-blue)
+![version](https://img.shields.io/badge/version-1.6.57-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -131,8 +131,9 @@ and code/workflow export in one place.
 - Asset column and cross-project library, card templates, smart
   albums, smart naming, smart search suggestions, duplicate
   cleanup, asset health checks
-- Image tools: fine transparent-PNG cutout (sticker-outline
-  removal), batch watermarking, batch compression
+- Image tools: fine transparent-PNG cutout (auto white-fringe and
+  ground-shadow removal, feather/shrink/expand, brush repair,
+  three-backdrop preview, batch ZIP), batch watermarking, batch compression
   (preset/long edge/format/quality, with size savings reported),
   format conversion; exports can pick a save folder where the
   browser supports it

@@ -471,6 +471,7 @@ export function App() {
           batchUpdateNodes={batchUpdateNodes} boardName={activeBoard?.name ?? ""} exportEditList={exportEditList} exportStoryboardBatch={exportStoryboardBatch} showNotice={showNotice} exportSubtitles={exportSubtitles} exportSubtitlesAss={exportSubtitlesAss} focusNode={focusNode} moveShotInTimeline={moveShotInTimeline} nodes={nodes} updateNode={updateNode}
           readOnly={readOnly} reorderShots={reorderShots} selectedId={selectedId} selectedIds={selectedIds} setShowTimeline={setShowTimeline}
           setTimelinePreview={setTimelinePreview} showMinimap={showMinimap} showTimeline={showTimeline} timelinePreview={timelinePreview} viewport={viewport}
+          runGenerationQueue={runGenerationQueue} logClient={logClient}
         />
         <RightPanels
           activeBoardId={activeBoardId} edges={edges} generatingId={generatingId} inspectorFocus={inspectorFocus}

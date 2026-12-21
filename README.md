@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.6.56-blue)
+![版本](https://img.shields.io/badge/version-1.6.57-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -98,7 +98,7 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
 
 - 资产列与跨项目素材库、卡片模板、智能相册、智能命名、
   智能搜索建议、重复资产清理、资产健康检查
-- 图片工具：透明 PNG 精细抠图（去贴纸描边）、批量水印、
+- 图片工具：透明 PNG 精细抠图（自动去白边/脚下阴影、羽化/收缩/扩张、笔刷修补、三底预览、批量打包）、批量水印、
   批量压缩（预设/长边/格式/质量，报体积节省）、格式转换；
   导出可选保存文件夹（浏览器支持时）
 - 项目归档与模板、备份提醒、整项目 JSON 导入导出
