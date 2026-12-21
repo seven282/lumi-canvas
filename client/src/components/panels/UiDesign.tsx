@@ -3,16 +3,18 @@
 // inspector / theme tokens / AI generate-revise-critique / export).
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";
-
 import { useUiDesignEditor, type UiDesignEditorProps } from "../../hooks/useUiDesignEditor";
-import { Button, Checkbox, Chip, ChipRow, IconButton, Select, useDialogKeyboard, Input, Slider, Textarea, ToggleChip, Field } from "../ui";
+import { Button, IconButton, ToggleChip } from "../ui/Button";
+import { Checkbox, Slider } from "../ui/Toggles";
+import { Chip, ChipRow, Field } from "../ui/Form";
+import { Select, Input, Textarea } from "../ui/Input";
+import { useDialogKeyboard } from "../ui/Dialog";
 import { activeVariantKey, applyVariantToSameType, designAtBreakpoint, UI_BREAKPOINTS, variantsForType } from "../../lib/ui-variants";
 import { addStateVariants, designSummary, FRAME_PRESETS, IOS_TYPE_SCALE, makeElement, UI_ELEMENT_STATES, UI_STATE_LABELS, type UiElement } from "../../lib/ui-design";
 import { parseDesign, serializeDesign } from "../../lib/ui-design-io";
 import { exportHtml } from "../../lib/ui-design-export";
 import { isDarkDesign } from "../../lib/ui-font";
 import { measureGaps, snapToStep } from "../../lib/ui-glyphs";
-
 import { UiElementView } from "./UiPreview";
 import { UiChecklistPanel } from "./UiChecklist";
 import { UiDesignLeftPanel } from "./UiDesignLeftPanel";
@@ -26,9 +28,7 @@ import { UiUsageStats } from "./UiUsageStats";
 import { UiFlowCheck } from "./UiFlowCheck";
 import { UiSafeAreaControls, UiSafeAreaOverlay } from "./UiSafeArea";
 import { UI_GRID_PRESETS, gridColumns, offGridCount, snapDesignToGrid } from "../../lib/ui-grid";
-
 export { UiDesignPreview, UiElementView } from "./UiPreview";
-
 function downloadText(filename: string, text: string, mime = "text/plain") {
   const blob = new Blob([text], { type: `${mime};charset=utf-8` });
   const url = URL.createObjectURL(blob);
@@ -167,7 +167,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 {numField("圆角（-1 跟随）", selected.radius, (v) => patchElement(selected.id, { radius: Math.min(999, Math.max(-1, v)) }, false))}
               </div>
               <div>
-                <p className="pb-1.5 text-caption font-medium text-dim">iOS 字阶</p>
+                <p className="pb-1.5 text-xs font-medium text-dim">iOS 字阶</p>
                 <div className="flex flex-wrap gap-1.5">
                   {IOS_TYPE_SCALE.map((scale) => (
                     <ToggleChip key={scale.key}
@@ -245,7 +245,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 </>
               )}
               <div>
-                <p className="pb-1.5 text-caption font-medium text-dim">组件状态（变体）</p>
+                <p className="pb-1.5 text-xs font-medium text-dim">组件状态（变体）</p>
                 <div className="flex gap-1.5" role="group" aria-label="组件状态">
                   {UI_ELEMENT_STATES.map((state) => (
                     <ToggleChip key={state}

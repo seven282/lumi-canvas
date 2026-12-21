@@ -55,7 +55,9 @@ export const boardOut = z.object({
   updatedAt: z.string(),
 });
 
-export type NodeRow = typeof schema.nodes.$inferSelect;
+// searchText is a DB-maintained projection (0017), never
+// part of the wire/payload row shape.
+export type NodeRow = Omit<typeof schema.nodes.$inferSelect, "searchText">;
 
 
 export async function nodeToOut(

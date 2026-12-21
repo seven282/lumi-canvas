@@ -22,7 +22,8 @@ misalignedShots,
 parseKeyframeNotes,
 withKeyframeNote,
 } from "../../lib/video-batch";
-import { Chip, Input } from "../ui";
+import { Chip } from "../ui/Form";
+import { Input } from "../ui/Input";
 
 export function TimelineShotControls(props: {
   shots: CanvasNode[];

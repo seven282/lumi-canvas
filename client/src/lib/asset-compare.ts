@@ -7,7 +7,6 @@
 import {
 AVERAGE_HASH_BITS,
 DUPLICATE_EXACT_DISTANCE,
-DUPLICATE_NEAR_DISTANCE,
 } from "./constants";
 
 export type DuplicateKind = "same-file" | "same-picture" | "near";
@@ -21,16 +20,6 @@ export interface DuplicateGroupInfo {
 
 /** Classify one pair by shared blob + perceptual-hash distance.
  *  Null when the pair is not a duplicate at all. */
-export function classifyDuplicatePair(
-  sameBlob: boolean,
-  hashDistance: number | null,
-): DuplicateKind | null {
-  if (sameBlob) return "same-file";
-  if (hashDistance == null) return null;
-  if (hashDistance <= DUPLICATE_EXACT_DISTANCE) return "same-picture";
-  if (hashDistance <= DUPLICATE_NEAR_DISTANCE) return "near";
-  return null;
-}
 
 export function similarityOf(hashDistance: number): number {
   const clamped = Math.max(0, Math.min(AVERAGE_HASH_BITS, hashDistance));

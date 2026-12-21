@@ -3,7 +3,7 @@
 // UI-design vocabulary). Same packed format and rules as
 // i18n-glossary.ts (docs/I18N.md).
 export const GLOSSARY_D = `
-在=in|如=such as|例如=for example|比如=for example|自动=automatic|手动=manual|按=by|改=change|多=many|层=layer
+在=in|如=such as|自动=automatic|手动=manual|按=by|改=change|多=many|层=layer
 描述=description|选=select|换=change|看=view|张=sheets|视频=video|分镜=storyboard|加=add|透明=transparent|元素=element
 底=base|空=empty|度=degree|时=when|要求=requirements|所选=selected|镜=shot|新=new|用=use|放=place
 到=to|同=same|对比=compare|存为=save as|键=key|填=fill|建=create|加载=load|直接=directly|整=whole
@@ -30,7 +30,7 @@ export const GLOSSARY_D = `
 结束状态=end state|直述=state directly|分段写=write in segments|已挂=attached|还没=not yet|无从谈起=out of the question|用途=purpose|标明=state|锚点=anchor|冻结=frozen
 逐字复用=reuse verbatim|长相=looks|标志物=signature item|别改写=do not rewrite|无需=no need|视线=gaze|朝哪=which way|没定=not set|猜=guess|构图=composition
 固定机位=fixed camera|明说=state explicitly|软硬=softness|决定=decides|电影感=cinematic feel|都排不了=cannot be scheduled|容易每镜换一张脸=may change face every shot|锁住=lock in|收束=closing|起点靠文字猜=start is guessed from text
-图生视频=image-to-video|文生图=text-to-image|文生视频=text-to-video|一句话=one sentence|一句话描述=one-line description|一段=a paragraph|第一=first|第二=second|第三=third|二=two
+图生视频=image-to-video|文生图=text-to-image|一句话=one sentence|一句话描述=one-line description|一段=a paragraph|第一=first|第二=second|第三=third|二=two
 四=four|五=five|六=six|百=hundred|千=thousand|我=I|你=you|他=he|谁=who
 某=some|各=each
 `;

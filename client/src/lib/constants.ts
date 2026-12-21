@@ -47,5 +47,3 @@ export const AVERAGE_HASH_BITS = 64;
 
 /** Batch variants: versions generated per selected card. */
 export const BATCH_VARIANT_COUNT = 2;
-/** Bookmark name length cap (mirrors the server schema). */
-export const BOOKMARK_NAME_CAP = 40;

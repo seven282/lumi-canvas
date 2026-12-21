@@ -14,7 +14,10 @@ import { isFavorite, isPinned, summaryLines, tagsOf } from "../../lib/node-utils
 import { CARD_COLORS, tintOf } from "../../lib/tokens";
 import type { Board, CanvasNode, Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, DialogHeader, DialogPanel, EmptyState, Spinner, Input, RowButton, TextButton } from "../ui";
+import { Button, RowButton, TextButton } from "../ui/Button";
+import { DialogHeader, DialogPanel } from "../ui/Dialog";
+import { EmptyState, Spinner } from "../ui/Feedback";
+import { Input } from "../ui/Input";
 
 /* ---- Round 5 components: onboarding, global search, empty states,
    resilient images ---- */
@@ -319,7 +322,7 @@ export function GlobalSearch(props: {
             sections.map((sec) => (
               <div key={sec.label} className="mb-1">
                 <div className="flex items-center justify-between px-2.5 pb-1 pt-2">
-                  <p className="text-caption font-medium text-dim">
+                  <p className="text-xs font-medium text-dim">
                     {sec.label}
                   </p>
                   {sec.action && (

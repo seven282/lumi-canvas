@@ -13,7 +13,11 @@ type CompressSettings,
 } from "../../lib/batch-compress";
 import { IMAGE_FORMATS, type ImageFormat } from "../../lib/image-format";
 import type { CanvasNode } from "../../lib/types";
-import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Spinner, Slider } from "../ui";
+import { Button } from "../ui/Button";
+import { Chip } from "../ui/Form";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { Spinner } from "../ui/Feedback";
+import { Slider } from "../ui/Toggles";
 
 export function BatchCompressDialog(props: {
   targets: CanvasNode[];
@@ -55,7 +59,7 @@ export function BatchCompressDialog(props: {
           onClose={props.onClose}
           closeLabel="关闭批量压缩"
         />
-        <p className="mt-1 text-caption text-dim">JPEG 不保留透明（垫白底），透明图选 WebP/PNG。</p>
+        <p className="mt-1 text-xs text-dim">JPEG 不保留透明（垫白底），透明图选 WebP/PNG。</p>
         <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="批量压缩预设">
           {COMPRESS_PRESETS.map((preset) => (
             <Chip

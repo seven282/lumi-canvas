@@ -9,7 +9,8 @@ parseStructuredPrompt,
 structuredSummary,
 type PromptFieldKey,
 } from "../../lib/prompt-structured";
-import { AdvancedFold, Input } from "../ui";
+import { AdvancedFold } from "../ui/Controls";
+import { Input } from "../ui/Input";
 
 export function PromptStructured(props: {
   instruction: string;

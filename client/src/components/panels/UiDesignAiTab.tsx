@@ -2,7 +2,10 @@
 // UiDesign.tsx): same editor state object as the left panel.
 import type { ReactNode } from "react";
 import { Sparkles, Wand2 } from "lucide-react";
-import { Button, Spinner, Textarea, Field } from "../ui";
+import { Button } from "../ui/Button";
+import { Spinner } from "../ui/Feedback";
+import { Textarea } from "../ui/Input";
+import { Field } from "../ui/Form";
 import { FIELDS } from "../../lib/fields";
 import type { useUiDesignEditor } from "../../hooks/useUiDesignEditor";
 

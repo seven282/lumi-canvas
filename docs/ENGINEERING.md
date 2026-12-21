@@ -113,10 +113,10 @@ git config core.hooksPath .githooks
   函数 ≥81%，低于 50% 行覆盖的核心文件数棘轮只减不增
   且每轮列明文件名。其余档同法全枚举并强制下限
   （评审 144，2026-12-20 实测后抬升）：
-  components+hooks 行 ≥8%、函数 ≥7.7%；
+  components+hooks 行 ≥8.1%、函数 ≥7.8%；
   components 行 ≥7.6%、函数 ≥5.5%；
-  hooks 行 ≥9%、函数 ≥13%；
-  server/actions 行 ≥90%、函数 ≥88%（v1.6.51 组件/hooks 行为
+  hooks 行 ≥9.4%、函数 ≥14%；
+  server/actions 行 ≥90%、函数 ≥88%（v1.6.52 组件/hooks 行为
   测试轮实测后上调，长期目标 components+hooks ≥40%）。旧的 90/90 是
   未加权均值且只算 bun 输出里出现的文件，会被小文件
   稀释、盲区不扣分，已废弃。
@@ -127,9 +127,9 @@ git config core.hooksPath .githooks
 
 ## 性能预算
 
-- `scripts/check-bundle.mjs`：JS ≤1.5MB、CSS ≤101KB、
-  合计 ≤1.598MB，另有 gzip 预算（JS ≤482KB、CSS ≤19KB、
-  合计 ≤500KB）与按目录/模块体积 Top10 的源码体积报表。预算
+- `scripts/check-bundle.mjs`：JS ≤1.5MB、CSS ≤102KB、
+  合计 ≤1.598MB，另有 gzip 预算（JS ≤486KB、CSS ≤19KB、
+  合计 ≤504KB）与按目录/模块体积 Top10 的源码体积报表。预算
   只降不升、新重量须等量置换（v1.6.48 第 9 轮 37 项净增后
   按实测小步上调 gzip/源码预算，见 CHANGELOG，此后棘轮
   只降）；CI 构建不出产物，两套

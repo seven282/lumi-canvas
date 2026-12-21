@@ -2,7 +2,9 @@ import { ANIMATABLE_KINDS } from "../../../lib/anim-export";
 import { animSettingsOf, animLabel } from "../../../lib/animation";
 import { clamp } from "../../../lib/primitives";
 
-import { DarkBarButton, DarkBarDivider, ScrollRow, Spinner } from "../../ui";
+import { DarkBarButton, DarkBarDivider } from "../../ui/Button";
+import { ScrollRow } from "../../ui/ScrollRow";
+import { Spinner } from "../../ui/Feedback";
 import { ChevronDown, Minus, Plus, Bold, AlignLeft, AlignCenter, AlignRight, Shapes, RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, ScissorsLineDashed, Scaling, SquarePen, Copy, Lock, LockOpen, Shield, ShieldCheck, SlidersHorizontal, MoreHorizontal } from "lucide-react";
 import { ShapeCardMenu } from "./ShapeCardMenu";
 import { TextCardMenu } from "./TextCardMenu";

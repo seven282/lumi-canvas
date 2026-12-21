@@ -16,7 +16,6 @@ import {
   batchVariantJobs,
 } from "../client/src/lib/style-presets";
 import {
-  classifyDuplicatePair,
   diffCardVersions,
   diffSummary,
   duplicateGroupInfo,
@@ -33,7 +32,6 @@ import {
   exportPreflight,
 } from "../client/src/lib/video-rhythm";
 import {
-  BOOKMARK_NAME_CAP,
   DUPLICATE_NEAR_DISTANCE,
   GEN_PRESETS_CAP,
   INSPECTOR_DEFAULT_W,
@@ -70,9 +68,6 @@ describe("minimap jump + bookmark naming", () => {
     expect(minimapKeyJump(layout, "Enter")).toBeNull();
   });
 
-  test("bookmark name cap mirrors the server schema", () => {
-    expect(BOOKMARK_NAME_CAP).toBe(40);
-  });
 });
 
 describe("style presets + batch variants", () => {
@@ -104,12 +99,7 @@ describe("style presets + batch variants", () => {
 });
 
 describe("duplicate classification + version comparison", () => {
-  test("pair classification by blob and distance", () => {
-    expect(classifyDuplicatePair(true, null)).toBe("same-file");
-    expect(classifyDuplicatePair(false, 2)).toBe("same-picture");
-    expect(classifyDuplicatePair(false, DUPLICATE_NEAR_DISTANCE)).toBe("near");
-    expect(classifyDuplicatePair(false, 20)).toBeNull();
-    expect(classifyDuplicatePair(false, null)).toBeNull();
+  test("similarity by hash distance", () => {
     expect(similarityOf(0)).toBe(100);
     expect(similarityOf(64)).toBe(0);
   });

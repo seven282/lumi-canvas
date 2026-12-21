@@ -2,7 +2,7 @@
 // 检查， v1.2.8 split from UiDesign): toolbar toggles with live
 // counts, and the board overlay — translucent safe zones plus
 // red outlines on interactive elements under 44pt.
-import { Chip } from "../ui";
+import { Chip } from "../ui/Form";
 import type { UiDesign } from "../../lib/ui-design";
 import {
 isPhoneFrame,

@@ -13,7 +13,8 @@ import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { useMemo, type RefObject, type PointerEvent, type Dispatch, type SetStateAction } from "react";
-import { Button, Input } from "../ui";
+import { Button } from "../ui/Button";
+import { Input } from "../ui/Input";
 export interface CanvasWorldProps {
   activeBoardId: number | null;
   activeLayerId: string | null;

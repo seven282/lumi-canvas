@@ -6,7 +6,8 @@ import type { CardLayerType } from "../../lib/card-layers";
 import { TEXT_COLORS } from "../../lib/text-style";
 import { CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER } from "../../lib/tokens";
 import { Image as ImageIcon, Paintbrush, Shapes, Square, Type } from "lucide-react";
-import { SwatchButton, SwatchColorInput, ToggleChip } from "../ui";
+import { SwatchButton, ToggleChip } from "../ui/Button";
+import { SwatchColorInput } from "../ui/Input";
 /** Colour swatches for layer editors (background / text / fill /
  *  stroke), with a custom colour picker and an optional 无/默认. */
 export function LayerSwatches(props: {

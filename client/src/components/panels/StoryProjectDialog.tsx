@@ -6,7 +6,10 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Sparkles } from "lucide-react";
 import { api } from "../../api";
-import { Button, DialogHeader, DialogPanel, DialogShell, Input, Spinner, Textarea } from "../ui";
+import { Button } from "../ui/Button";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { Input, Textarea } from "../ui/Input";
+import { Spinner } from "../ui/Feedback";
 import { FIELDS } from "../../lib/fields";
 
 export function StoryProjectDialog(props: {

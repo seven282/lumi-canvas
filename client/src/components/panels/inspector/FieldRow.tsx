@@ -7,7 +7,8 @@ import type { Dispatch, SetStateAction } from "react";
 import { copyText } from "../../../lib/app-shared";
 import type { FieldDef } from "../../../lib/types";
 
-import { Button, Select, Input, Textarea } from "../../ui";
+import { Button } from "../../ui/Button";
+import { Select, Input, Textarea } from "../../ui/Input";
 export function FieldRow(props: {
   field: FieldDef;
   data: Record<string, string>;

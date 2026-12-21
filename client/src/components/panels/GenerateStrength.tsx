@@ -1,7 +1,10 @@
 // Reference-description strength + style sliders （参考描述强度 /
 // 风格强度 / 风格描述强度）: defaults compose nothing; sliders only
 // change prompt wording (no numeric weight reaches the model).
-import { Button, AdvancedFold, Select, Slider } from "../ui";
+import { Button } from "../ui/Button";
+import { AdvancedFold } from "../ui/Controls";
+import { Select } from "../ui/Input";
+import { Slider } from "../ui/Toggles";
 import { type CanvasNode } from "../../lib/types";
 import { DEFAULT_GEN_STRENGTH, strengthLabel, type GenStrength } from "../../lib/gen-strength";
 

@@ -159,8 +159,8 @@ tests/                     单元 + 安全 + 组件护栏测试
    面板/弹窗 → `components/panels`（属性字段组 →
    `panels/inspector`）；纯逻辑 → `lib`；状态逻辑 → `hooks`；
    服务端接口按域 → `server/src/actions/`。新增 ui 组件必须
-   同步更新本文件目录与 `components/ui/index.ts` 出口，
-   护栏测试会检查。
+   同步更新本文件目录；ui 无 barrel 出口（审查 #350，index.ts 为空桩），
+   使用方直引 `components/ui/<模块>`，护栏测试会检查。
 7. **App.tsx 只做组合**：新功能优先拆到上述目录；
    全仓源文件 ≤600 行（App.tsx、NodeCard、Inspector、
    server actions 入口与各域同此上限，个别文件另有更严

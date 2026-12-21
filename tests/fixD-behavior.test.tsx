@@ -18,19 +18,11 @@ import type { ReactElement, ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { CardTopBar } from "../client/src/components/canvas/cards/CardTopBar";
 import type { CardTopBarProps } from "../client/src/components/canvas/cards/CardTopBarProps";
-import {
-  Button,
-  Checkbox,
-  ContextMenuItem,
-  DialogHeader,
-  DialogPanel,
-  MenuItem,
-  Radio,
-  Segmented,
-  Slider,
-  Switch,
-  ToggleChip,
-} from "../client/src/components/ui";
+import { Button, ToggleChip } from "../client/src/components/ui/Button";
+import { Checkbox, Radio, Slider, Switch } from "../client/src/components/ui/Toggles";
+import { DialogHeader, DialogPanel } from "../client/src/components/ui/Dialog";
+import { ContextMenuItem, MenuItem } from "../client/src/components/ui/Menu";
+import { Segmented } from "../client/src/components/ui/Controls";
 import { BOARD_QUERY_OPTIONS, SYNC_POLL_MS } from "../client/src/hooks/useWorkspaceData";
 import { makePanDrag } from "../client/src/hooks/useCanvasPointerAux";
 import {

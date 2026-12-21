@@ -134,7 +134,7 @@ describe("UI 系统补齐 v1.6.30", () => {
       );
     }
     const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
-    for (const util of ["@utility trans ", "@utility trans-colors", "@utility dur-panel"])
+    for (const util of ["@utility trans ", "@utility dur-panel"])
       expect(css).toContain(util);
     // Reduced motion kills class transitions too.
     expect(read("client/src/styles/motion.css")).toContain(

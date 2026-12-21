@@ -1,6 +1,9 @@
 import { localeTag } from "../../lib/i18n";
 import { api } from "../../api";
-import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState, SkeletonRows, Spinner, Switch, ToggleChip } from "../ui";
+import { Button, ToggleChip } from "../ui/Button";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { EmptyState, SkeletonRows, Spinner } from "../ui/Feedback";
+import { Switch } from "../ui/Toggles";
 import { OpsTab } from "./OpsTab";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, Archive, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";

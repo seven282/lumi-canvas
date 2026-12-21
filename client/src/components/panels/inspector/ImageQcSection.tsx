@@ -3,7 +3,7 @@ import { imageConsistencyChecks, qcSummary, frameLinkHint } from "../../../lib/v
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
-import { Button } from "../../ui";
+import { Button } from "../../ui/Button";
 
 export function ImageQcSection(props: {
   data: Record<string, string>;

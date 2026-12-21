@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): extracted verbatim from Inspector.tsx
 import { ChevronDown } from "lucide-react";
 import { type ReactNode } from "react";
-import { RowButton } from "../../ui";
+import { RowButton } from "../../ui/Button";
 
 export function InspectorSection(props: {
   title: string;

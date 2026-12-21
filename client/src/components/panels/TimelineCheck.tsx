@@ -18,7 +18,9 @@ subTimingSummary,
 import { formatTimecode, shotTimeRanges } from "../../lib/video";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import type { CanvasNode } from "../../lib/types";
-import { Button, AdvancedFold, Checkbox, RowButton } from "../ui";
+import { Button, RowButton } from "../ui/Button";
+import { AdvancedFold } from "../ui/Controls";
+import { Checkbox } from "../ui/Toggles";
 
 export function TimelineCheck(props: {
   shots: CanvasNode[];

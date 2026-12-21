@@ -10,7 +10,7 @@ import { shotDependencyGraph } from "../../lib/shot-deps";
 import { finalChecklist } from "../../lib/final-checklist";
 import { shotImageNode } from "../../lib/node-utils";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
-import { RowButton, TextButton } from "../ui";
+import { RowButton, TextButton } from "../ui/Button";
 
 function Fold(props: {
   label: string;

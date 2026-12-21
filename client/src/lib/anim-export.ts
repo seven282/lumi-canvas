@@ -1,7 +1,7 @@
 import { type AnimSettings, animFramePlan, animPresetOf, animProgressAt, animTransform, createGifEncoder, exportDurationSec, extractWebpFramePayload, muxAnimatedWebp } from "./animation";
 import { createGifWorkerEncoder } from "./gif-worker";
 import { sanitizeFileBase } from "./primitives";
-import { loadImageElement } from "./image-tools";
+import { loadImageElement } from "./image-hash-annotations";
 import { type Kind } from "./types";
 
 // ---- Picture animation （图片动画） rendering -------------------------

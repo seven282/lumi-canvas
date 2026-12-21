@@ -1,5 +1,7 @@
 import { TEXT_PRESETS, hexToRgba, textStrokeShadow, TEXT_COLORS, type TextStyle } from "../../../lib/text-style";
-import { SwatchColorInput, MenuItem, SwatchButton, MenuPanel } from "../../ui";
+import { SwatchColorInput } from "../../ui/Input";
+import { MenuItem, MenuPanel } from "../../ui/Menu";
+import { SwatchButton } from "../../ui/Button";
 import { CONTENT_BRAND, CONTENT_MIST, CONTENT_PAPER, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";

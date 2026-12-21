@@ -2,11 +2,14 @@ import { type AnimExportFormat, animFileName, animOutputSize, renderAnimatedBlob
 import { ANIM_PRESETS, ANIM_SIZES, ANIM_SPEEDS, type AnimBg, type AnimEasing, type AnimLoop, type AnimSettings, STICKER_SETTINGS, animCssTransform, animLabel, animPresetOf, animProgressAt, animSettingsOf, animSettingsToData, animTransform, cycleSec, exportDurationSec } from "../../lib/animation";
 import { parseDurationSeconds } from "../../lib/primitives";
 import { CONTENT_BLACK, CONTENT_PAPER } from "../../lib/tokens";
-import { loadImageElement } from "../../lib/image-tools";
+import { loadImageElement } from "../../lib/image-hash-annotations";
 import { buildImageLottie } from "../../lib/lottie";
 import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
-import { Button, Segmented, Spinner, Slider, IconButton, ToggleChip } from "../ui";
+import { Button, IconButton, ToggleChip } from "../ui/Button";
+import { Segmented } from "../ui/Controls";
+import { Spinner } from "../ui/Feedback";
+import { Slider } from "../ui/Toggles";
 import { CirclePlay, Download, Pause, Play, RotateCcw, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 

@@ -3,7 +3,8 @@ import { api } from "../api";
 import { CUTOUT_DEFAULTS, type CutoutResult } from "../lib/cutout";
 import { cardLayerOf } from "../lib/card-layers";
 import { sanitizeFileBase } from "../lib/primitives";
-import { canvasToUpload, computeCutoutAsync, cropCanvas, cutoutBBox, cutoutToCanvas, loadImageElement, resizeCanvasToLongEdge, writeCutoutPixels } from "../lib/image-tools";
+import { canvasToUpload, computeCutoutAsync, cropCanvas, cutoutBBox, cutoutToCanvas, resizeCanvasToLongEdge, writeCutoutPixels } from "../lib/image-tools";
+import { loadImageElement } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
 import { drawOverlaysOnCanvas } from "../lib/overlay-canvas";
 import { requestSaveTarget, saveBlob, saveNoticeText } from "../lib/save-file";
@@ -60,7 +61,6 @@ export function usePngExport(props: PngExportDialogProps) {
   const overrideRef = useRef<Float32Array | null>(null);
   const paintingRef = useRef<{ x: number; y: number } | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
-
   useEffect(() => {
     let objectUrl = "";
     let cancelled = false;

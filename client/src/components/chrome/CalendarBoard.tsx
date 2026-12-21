@@ -16,7 +16,10 @@ undatedCards,
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { Button, DateField, DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, RowButton, TileButton } from "../ui";
+import { Button, IconButton, RowButton, TileButton } from "../ui/Button";
+import { DateField } from "../ui/DateField";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { EmptyState } from "../ui/Feedback";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -148,7 +151,7 @@ export function CalendarBoard(props: {
                 {undated.slice(0, 20).map((n) => row(n, "assign"))}
               </ul>
               {undated.length > 20 && (
-                <p className="py-1 text-caption text-dim">只列前 20 张，其余在画布上右键设截止日期。</p>
+                <p className="py-1 text-xs text-dim">只列前 20 张，其余在画布上右键设截止日期。</p>
               )}
             </>
           )}

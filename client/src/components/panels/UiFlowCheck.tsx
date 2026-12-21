@@ -5,7 +5,8 @@
 import { ArrowRight, Route } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
 import { flowColumns, uiFlowReport, type FlowBoard } from "../../lib/ui-flow";
-import { ScrollRow, RowButton } from "../ui";
+import { ScrollRow } from "../ui/ScrollRow";
+import { RowButton } from "../ui/Button";
 
 export function UiFlowCheck(props: {
   design: UiDesign;
@@ -35,7 +36,7 @@ export function UiFlowCheck(props: {
             <div key={col.depth} className="flex shrink-0 items-start gap-1.5">
               {i > 0 && <ArrowRight size={15} className="mt-3 shrink-0 text-dim" />}
               <div className="flex w-33 flex-col gap-1.5">
-                <p className="text-caption font-medium text-dim">
+                <p className="text-xs font-medium text-dim">
                   {col.depth === -1 ? "到不了" : col.depth === 0 ? "当前页" : `第 ${col.depth} 跳`}
                 </p>
                 {col.boards.map((board) => (
@@ -51,13 +52,13 @@ export function UiFlowCheck(props: {
                   >
                     <p className="truncate" title={board.title || "UI 画板"} data-i18n-ignore={board.title ? true : undefined}>{board.title || "UI 画板"}</p>
                     {outOf(board.nodeId).map((link) => (
-                      <p key={link.elementId} className="mt-0.5 truncate text-caption font-normal text-dim" title={`${link.elementName} → ${link.toTitle}${link.broken ? "（断链）" : link.selfLoop ? "（自跳）" : link.hidden ? "（隐藏）" : ""}`}>
+                      <p key={link.elementId} className="mt-0.5 truncate text-xs font-normal text-dim" title={`${link.elementName} → ${link.toTitle}${link.broken ? "（断链）" : link.selfLoop ? "（自跳）" : link.hidden ? "（隐藏）" : ""}`}>
                         {link.elementName} → {link.toTitle}
                         {link.broken ? "（断链）" : link.selfLoop ? "（自跳）" : link.hidden ? "（隐藏）" : ""}
                       </p>
                     ))}
                     {outOf(board.nodeId).length === 0 && (
-                      <p className="mt-0.5 text-caption font-normal text-dim">无去向</p>
+                      <p className="mt-0.5 text-xs font-normal text-dim">无去向</p>
                     )}
                   </div>
                 ))}

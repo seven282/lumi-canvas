@@ -10,7 +10,7 @@ import { tagsOf } from "../../lib/node-utils";
 import { projectHealth, smartCoverCandidates } from "../../lib/project-health";
 import { cardStatusCounts, type CardStatusKey } from "../../lib/card-status";
 import { readBoardCover, writeBoardCover } from "../../lib/prefs";
-import { Button, ToggleChip } from "../ui";
+import { Button, ToggleChip } from "../ui/Button";
 
 export type StatusFilter = CardStatusKey | "none" | null;
 
@@ -97,7 +97,7 @@ export function AssetHealth(props: {
               {coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：
               {coverNode.title || "未命名"}
             </p>
-            <p className="truncate text-caption text-dim" title={coverReason?.reasons.join(" · ") ?? "你选定的封面"}>
+            <p className="truncate text-xs text-dim" title={coverReason?.reasons.join(" · ") ?? "你选定的封面"}>
               {coverReason?.reasons.join(" · ") ?? "你选定的封面"}
             </p>
           </div>

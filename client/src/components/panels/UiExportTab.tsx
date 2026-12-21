@@ -11,7 +11,7 @@ exportTokensScss,
 exportTokensTailwind,
 } from "../../lib/ui-tokens-export";
 import { UiPreflight } from "./UiPreflight";
-import { RowButton } from "../ui";
+import { RowButton } from "../ui/Button";
 
 export function UiExportTab(props: {
   design: UiDesign;

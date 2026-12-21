@@ -7,7 +7,7 @@ import { GEN_SIZE_PRESETS } from "../../lib/gen-size";
 import { OUTPAINT_PRESETS } from "../../lib/outpaint";
 import { STYLE_UNIFY_PRESETS } from "../../lib/style-unify";
 import type { CanvasNode } from "../../lib/types";
-import { MenuGroup, MenuItem } from "../ui";
+import { MenuGroup, MenuItem } from "../ui/Menu";
 
 export function MultiSelectBatchGroups(props: {
   selectedNodes: CanvasNode[];

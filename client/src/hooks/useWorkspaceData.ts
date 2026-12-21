@@ -9,6 +9,8 @@ import {
 import { type Board, type CanvasEdge, type CanvasNode } from "../lib/types";
 import { usePresence } from "./usePresence";
 import { fetchAllPages } from "../lib/paging";
+import { reconcileNodeIndex } from "../lib/node-index";
+import { clearDecodeCache } from "../lib/image-cache";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useCallback, useMemo, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 
@@ -221,6 +223,9 @@ export function useWorkspaceData(props: {
     if (boardOpenStartRef.current.boardId !== activeBoardId) {
       boardOpenStartRef.current = { boardId: activeBoardId, at: performance.now() };
       setBoardOpenMs(null);
+      // Review #352: previous board's decoded bitmaps are dead
+      // weight on old phones; forget them on switch.
+      clearDecodeCache();
     }
   }, [activeBoardId]);
   useEffect(() => {
@@ -423,10 +428,13 @@ export function useWorkspaceData(props: {
         }),
     [serverNodes, overrides, pendingDeleteIds],
   );
+  // Incremental index (review #364): drag frames patch one
+  // entry instead of rebuilding the whole map; unchanged
+  // entry sets keep the previous map identity.
+  const nodeIndexRef = useRef<Map<number, CanvasNode>>(new Map());
   const nodeById = useMemo(() => {
-    const m = new Map<number, CanvasNode>();
-    for (const n of nodes) m.set(n.id, n);
-    return m;
+    nodeIndexRef.current = reconcileNodeIndex(nodeIndexRef.current, nodes);
+    return nodeIndexRef.current;
   }, [nodes]);
   const selected = selectedId != null ? (nodeById.get(selectedId) ?? null) : null;
 

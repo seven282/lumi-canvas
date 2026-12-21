@@ -2,14 +2,16 @@
 // controls, split verbatim out of ImageEditor.tsx so every source
 // file stays under the 700-line cap. Receives the editor hook state.
 import { FONT_PRESETS, MAX_OVERLAY_LAYERS, SHAPE_TYPES, newOverlayLayer } from "../../lib/card-layers";
-import { IMAGE_TEXT_PRESETS } from "../../lib/image-tools";
+import { IMAGE_TEXT_PRESETS } from "../../lib/image-hash-annotations";
 import { TEXT_COLORS } from "../../lib/text-style";
 import { SWATCH_NONE, SWATCH_RAINBOW } from "../../lib/tokens";
 import { LayerSwatches } from "./LayersPanel";
 import { Bold, Trash2 } from "lucide-react";
 import type { useImageEditor } from "../../hooks/useImageEditor";
 
-import { Button, SwatchColorInput, Slider, Textarea, IconButton, SwatchButton, ToggleChip } from "../ui";
+import { Button, IconButton, SwatchButton, ToggleChip } from "../ui/Button";
+import { SwatchColorInput, Textarea } from "../ui/Input";
+import { Slider } from "../ui/Toggles";
 export function ImageTextPanel(props: {
   ed: ReturnType<typeof useImageEditor>;
   showNotice: (t: string) => void;

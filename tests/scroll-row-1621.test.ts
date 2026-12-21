@@ -40,10 +40,8 @@ describe("ScrollRow 统一横滑组件", () => {
     expect(src).toContain("el.clientWidth * 0.8");
     expect(src).toContain("prefers-reduced-motion");
     expect(src).toContain("ResizeObserver");
-    // Exported from the ui barrel like every primitive.
-    expect(read("client/src/components/ui/index.ts")).toContain(
-      'export { ScrollRow } from "./ScrollRow";',
-    );
+    // Review #350: no barrel; consumers import ScrollRow directly.
+    expect(src).toContain("export function ScrollRow");
     // The old component is gone, not kept as a second shape.
     expect(read("client/src/components/ui/Controls.tsx")).not.toContain(
       "ChipScrollRow",
