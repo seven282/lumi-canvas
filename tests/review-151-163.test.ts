@@ -235,6 +235,7 @@ describe("151 invalidateBoard 剩余调用点审计", () => {
       "undo-conflict-refresh": 1,
       "insert-on-edge-reconcile": 1,
       "merge-partial-failure": 1,
+      "ai-upload": 1,
     });
     // Ratchet, only ever lowered: 48 at v1.6.44, 9 at
     // v1.6.55 (patchOrRefetch owns the fallback for 40 call

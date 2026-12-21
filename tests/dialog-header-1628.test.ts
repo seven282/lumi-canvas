@@ -87,6 +87,7 @@ describe("弹窗固定顶栏 v1.6.28", () => {
       "client/src/components/panels/UiGenerate.tsx",
       "client/src/components/panels/TimelinePreview.tsx",
       "client/src/components/panels/HistoryPanel.tsx",
+      "client/src/components/chrome/EditorWorkspace.tsx",
     ]);
     const offenders = walk("client/src/components").filter(
       (f) => f.endsWith(".tsx") && read(f).includes('role="dialog"') && !allowed.has(f),

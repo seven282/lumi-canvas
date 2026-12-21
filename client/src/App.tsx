@@ -20,7 +20,7 @@ import { AppOverlays } from "./components/chrome/AppOverlays";
 import { useState } from "react";
 import { MultiSelectBar } from "./components/chrome/MultiSelectBar";
 import { CanvasWorld } from "./components/chrome/CanvasWorld";
-import { TimelineDock } from "./components/chrome/TimelineDock";
+import { TimelineDock } from "./components/chrome/TimelineDock"; import { isEditorNode } from "./lib/studio";
 import { RightPanels } from "./components/chrome/RightPanels";
 import { DotGridLayer } from "./components/chrome/DotGridLayer";
 import { FileInputs } from "./components/chrome/FileInputs";
@@ -471,8 +471,11 @@ export function App() {
             addNode, animateViewport, canvasRef, canvasSize, edges, batchUpdateNodes, exportEditList, exportStoryboardBatch,
             showNotice, exportSubtitles, exportSubtitlesAss, focusNode, nodes, updateNode, readOnly, reorderShots,
             selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline, timelinePreview, viewport,
-            runGenerationQueue, logClient, videoFocus,
+            runGenerationQueue, logClient, videoFocus, mutating, canUndo, canRedo,
           }}
+          onUndo={() => void undo()} onRedo={() => void redo()} setSelectedId={setSelectedId}
+          onOpenAi={() => setShowAiChat(true)} onStudioAction={onStudioAction}
+          editorNode={nodes.find(isEditorNode) ?? null}
           boardName={activeBoard?.name ?? ""}
         />
         <RightPanels
