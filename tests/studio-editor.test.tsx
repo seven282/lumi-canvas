@@ -2,6 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { renderToString } from "react-dom/server";
 import { EditorCardBody } from "../client/src/components/canvas/cards/EditorCardBody";
+import { EditorWorkspace } from "../client/src/components/chrome/EditorWorkspace";
 import {
   clampRange, editorClips, smartSubtitleUpdates,
 } from "../client/src/lib/studio";
@@ -50,15 +51,37 @@ describe("多轨剪辑器节点", () => {
     expect(clampRange(3, -1, 9)).toEqual([0, 3]);
     expect(clampRange(3, 2.8, 2.9)).toEqual([2.5, 3]);
   });
-  test("渲染预览/标尺/三轨/片段动作", () => {
+  test("剪辑器卡只作封面入口：镜数/总时长/状态/打开剪辑", () => {
+    const four = [1, 2, 3, 4].map((i) => node({ id: i,
+      genVideoUrl: `v${i}.mp4`,
+      data: { duration: "3 秒", genStatus: "已生成验收", genVideoKey: `k${i}` } }));
     const html = renderToString(
       <EditorCardBody node={node({ kind: "frame",
-        data: { cardType: "editor" } })} shots={shots} nodes={shots}
-        readOnly={false} onAction={() => {}} onSelectShot={() => {}} />);
+        data: { cardType: "editor" } })} shots={four} nodes={four}
+        readOnly={false} onAction={() => {}} onSelectShot={() => {}} />).replaceAll("<!-- -->", "");
+    // 4 shots x 3s recomputed from clips = 00:12 everywhere
+    for (const text of ["4 镜 · 00:12", "真视频 4", "图片动画 0", "打开剪辑"])
+      expect(html).toContain(text);
+    expect(html).not.toContain("视频轨");
+  });
+  test("独立剪辑工作区五区与三轨矩形片段", () => {
+    const four = [1, 2, 3, 4].map((i) => node({ id: i,
+      genVideoUrl: `v${i}.mp4`,
+      data: { duration: "3 秒", dialogue: `台词${i}`,
+        genStatus: "已生成验收", genVideoKey: `k${i}` } }));
+    const html = renderToString(
+      <EditorWorkspace shots={four} nodes={four} boardName="小鹿"
+        selectedId={1} readOnly={false} mutating={false}
+        canUndo canRedo onUndo={() => {}} onRedo={() => {}}
+        onClose={() => {}} onSelect={() => {}} onReorder={() => {}}
+        onUpdateShotData={() => {}} onUpdateNodeData={() => {}}
+        onStudioAction={() => {}} onExport={() => {}}
+        onOpenAi={() => {}} showNotice={() => {}}
+        moreTools={<p>更多</p>} />).replaceAll("<!-- -->", "");
     for (const text of [
-      "多轨剪辑器", "智能字幕", "全屏编辑", "时间标尺",
-      "视频轨", "字幕轨", "音频轨", "重拍", "换素材",
-      "按台词字幕", "分离音频", "框选重生成", "播放预览",
+      "独立剪辑工作区", "返回画布", "素材区", "属性区", "多轨时间线",
+      "视频轨", "字幕轨", "音频轨", "4 镜 · 00:12", "AI 助手",
+      "安全框", "吸附", "时间线缩放", "视频属性", "字幕属性", "音频属性",
     ]) expect(html).toContain(text);
   });
 });

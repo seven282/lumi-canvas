@@ -203,7 +203,7 @@ describe("shell anchoring contract (v1.6.68)", () => {
       ["client/src/components/chrome/AiChatCapsule.tsx", "chrome-bottom-right"],
       ["client/src/components/panels/Minimap.tsx", "chrome-minimap"],
       ["client/src/components/panels/TimelinePanel.tsx", "chrome-timeline"],
-      ["client/src/components/panels/AiChatComposer.tsx", "chrome-bottom-right"],
+      ["client/src/components/panels/AiChatComposer.tsx", "chrome-side-panel"],
     ];
     for (const [file, slot] of slots) expect(read(file)).toContain(slot);
     const positioned = slots.map(([file]) => read(file)).join("\n");

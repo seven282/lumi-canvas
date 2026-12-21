@@ -73,7 +73,7 @@ describe("对话模板库：接线与版本", () => {
     );
     expect(library).toContain("搜索技能");
     expect(library).toContain("创建技能");
-    expect(library).toContain("一键套用");
+    expect(library).toContain("套用到输入框");
     expect(library).toContain("toggleChatTemplateFavoriteStored");
   });
 
