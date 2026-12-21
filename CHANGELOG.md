@@ -4,6 +4,61 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.54] - 2026-12-21
+
+### 第 11 轮剩余项 + 第 9 轮部分项续攻（逐项实测）
+
+- #342 caption 小字：109 → 42。标签/说明/输入框升
+  text-xs（12px），剩余 42 均为徽章/角标/tabular 数字。
+- #343 间距 px 字面：76 → 9。间距/尺寸改
+  calc(var(--spacing) * n)；剩余 1px 发丝线与奇数组件
+  尺寸（开关/旋钮/圆点，不随间距网格缩放）。令牌门禁
+  修复 @media 断点与 border-bottom 类误报。
+- #350 core barrel：23 → 0，client/src/lib/core.ts
+  （388 行）按域拆完删除（primitives/export-target/
+  search-hits/import-files/card-lock/constants 等）；
+  类型循环 SCC 13 → 10（PngExport/LayersPanel/
+  KindMetaEntry 叶子类型模块断环）。
+- #349 近上限文件（>550 行）：7 → 6。server core
+  593 → 458 行，媒体嗅探拆 server/src/media-sniff.ts。
+- #352 test-only 导出：11 → 6。isOpenableLink/
+  imageFormatOf/lottiePauseReason/easedProgress/
+  isDefaultNumbering 接入生产 UI（链接纵深防御、批量
+  压缩格式、Lottie 减动效提示、时间线缓动进度、编号
+  默认标记）。
+- #364 拖拽增量：nodes 对账改增量 reconcileNodes
+  （索引 patch，未变卡保对象身份，无变化保数组身份），
+  不再每帧 filter+map 全量重建；数组 slice 拷贝为
+  React 不可变要求保留。
+- #348 scripts 全量类型检查：tsconfig include 6 →
+  全部 scripts/*.mjs（checkJs+strict）；hooks 依赖
+  规则改 TypeScript AST（scripts/lint-ast.mjs，抓缺
+  依赖数组/重复依赖，字符串字面量不误报），其余
+  lint 规则仍为正则，接线断言拆 lint-wiring.mjs。
+- #345/#346 行为测试：新增 review1654 行为测试
+  （ZoomBar/ScrollRow 渲染、reconcileNodes 身份、
+  LinkifiedText 安全、lottiePauseReason）；zoom-menu
+  与 scroll-row 两个源码断言测试退役，接线断言迁
+  lint，源码断言棘轮 94 → 90（远未清零，如实保留）。
+- 覆盖率实测：components+hooks 行 9.22%/函数 8.40%
+  （下限 8.1/7.8 → 8.6/7.8），components 8.94/6.19
+  （下限 7.6/5.5 → 8.3/5.6），hooks 10.05/14.72，
+  低覆盖核心文件 15（棘轮 19 → 15）。1192 测试。
+- Dependabot 红因修复：PR #1（checkout 4->7）打破旧
+  workflow 精确指纹（checkout@v4）触发严格护栏红
+  CI #227；npm Updates #7 因 file: 绝对路径依赖在
+  GitHub 不存在解析失败。dependabot.yml 改为只收
+  github-actions minor/patch、忽略 checkout/setup-bun
+  major，停用 npm 生态（升级走人工轮次同步 gate-deps
+  清单）；护栏同步钉死该策略。PR #1 不要合并，配置
+  落地后由 Dependabot 关闭或手动关闭。
+- 平台限制未变：#347 workflow 推送权限（主代理网页
+  更新中，本轮未动 .github/workflows）、#367 平台
+  单包无代码分割、DOM 测试环境缺失（行为测试仍为
+  renderToString + 纯状态探针）、file: 依赖 vendor
+  被脚手架重写、getBoard 视口增量与全板功能冲突。
+  #365 时间线虚拟化 v1.6.52 已落地。
+
 ## [1.6.53] - 2026-12-21
 
 ### 托管 CI #225 修复：@space/privileged 在 CI 无模块可解析

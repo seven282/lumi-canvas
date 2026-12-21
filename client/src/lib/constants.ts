@@ -47,3 +47,12 @@ export const AVERAGE_HASH_BITS = 64;
 
 /** Batch variants: versions generated per selected card. */
 export const BATCH_VARIANT_COUNT = 2;
+
+/** App version, kept in sync with package.json / VERSION / CHANGELOG
+ *  (the lumi-canvas repo mirrors these files on every release). */
+export const APP_VERSION = "1.6.54";
+
+/** One-line summary of this release, shown by 关于 / command palette.
+ *  Kept beside APP_VERSION so a version bump updates both together. */
+export const APP_RELEASE_NOTE =
+  "代码审查剩余项续攻：core 拆完、AST lint、令牌收尾";
