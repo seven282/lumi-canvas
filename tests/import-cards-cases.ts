@@ -61,5 +61,88 @@ describe("integration: importCards row import (v1.6.56)", () => {
     })).rejects.toThrow();
   });
 
+  test("matchTitle updates in place, borrows image, hangs frames, links subject, audio card", async () => {
+    const ctx = makeCtx();
+    const { id: boardId } = await call(Actions.createBoard, ctx, { name: "分镜" });
+    const subject = await call(Actions.createNode, ctx, {
+      boardId, kind: "subject", title: "IP主体", x: 0, y: 0, w: 288, h: 420,
+      color: "orange", data: {},
+    });
+    const frame = await call(Actions.createNode, ctx, {
+      boardId, kind: "image", title: "首帧图", x: 400, y: 0, w: 264, h: 330,
+      color: "pink", data: {},
+    });
+    await call(Actions.uploadImage, ctx, {
+      nodeId: frame.node.id, dataBase64: PNG_1PX, mimeType: "image/png",
+    });
+    const shot = await call(Actions.createNode, ctx, {
+      boardId, kind: "shot", title: "旧镜头", x: 800, y: 0, w: 320, h: 420,
+      color: "pink", data: { duration: "12" },
+    });
+    // Minimal MP3 frame-sync bytes sniff as audio/mpeg.
+    const mp3 = Buffer.from([0xff, 0xfb, 0x90, 0x00, ...new Array(200).fill(0)])
+      .toString("base64");
+    const res = await call(Actions.importCards, ctx, {
+      boardId,
+      cards: [
+        {
+          importKey: "w:shot1", kind: "shot", title: "镜1 · 打招呼",
+          w: 320, h: 420, color: "pink", matchTitle: "旧镜头",
+          imageFromTitle: "首帧图", firstFrameTitle: "首帧图",
+          linkFromTitle: "IP主体", linkLabel: "主体",
+          data: { seq: "1", duration: "3", shotSize: "全景", camera: "固定机位" },
+        },
+        {
+          importKey: "w:bgm", kind: "audio", title: "配乐",
+          w: 300, h: 190, color: "teal",
+          linkFromTitle: "镜1 · 打招呼", linkLabel: "配乐",
+          audioBase64: mp3, audioMimeType: "audio/mpeg",
+          data: { category: "配乐", durationSec: "12", volume: "-18" },
+        },
+      ],
+    });
+    expect(res.cards.map((c: { created: boolean }) => c.created))
+      .toEqual([false, true]);
+    expect(res.cards[0].id).toBe(shot.node.id);
+    expect([res.cards[0].x, res.cards[0].y]).toEqual([800, 0]);
+    const board = await call(Actions.getBoard, ctx, { boardId });
+    expect(board.totalNodes).toBe(4);
+    const updated = board.nodes.find((n: { id: number }) => n.id === shot.node.id);
+    expect(updated.title).toBe("镜1 · 打招呼");
+    expect(updated.data.seq).toBe("1");
+    expect(updated.data.firstFrameId).toBe(String(frame.node.id));
+    expect(updated.imageBlobKey).toBeTruthy();
+    const bgm = board.nodes.find((n: { title: string }) => n.title === "配乐");
+    expect(bgm.kind).toBe("audio");
+    expect(bgm.imageBlobKey).toBeTruthy();
+    const labels = board.edges.map((e: { label: string }) => e.label).sort();
+    expect(labels).toEqual(["主体", "配乐"]);
+    expect(board.edges.some((e: { fromId: number; toId: number }) =>
+      e.fromId === subject.node.id && e.toId === shot.node.id)).toBe(true);
+    // Re-run is a no-op: no duplicates, no duplicate edges.
+    await call(Actions.importCards, ctx, {
+      boardId,
+      cards: [{
+        importKey: "w:shot1", kind: "shot", title: "镜1 · 打招呼",
+        w: 320, h: 420, color: "pink",
+        data: { seq: "9" },
+      }],
+    });
+    const after = await call(Actions.getBoard, ctx, { boardId });
+    expect(after.totalNodes).toBe(4);
+    expect(after.edges.length).toBe(2);
+    expect(after.nodes.find((n: { id: number }) => n.id === shot.node.id)
+      .data.seq).toBe("1");
+    // Unknown reference title rejects the batch before writes.
+    await expect(call(Actions.importCards, ctx, {
+      boardId,
+      cards: [{
+        importKey: "w:bad", kind: "shot", title: "坏镜", w: 320, h: 420,
+        color: "pink", firstFrameTitle: "不存在", data: {},
+      }],
+    })).rejects.toThrow();
+    expect((await call(Actions.getBoard, ctx, { boardId })).totalNodes).toBe(4);
+  });
+
 });
 }
