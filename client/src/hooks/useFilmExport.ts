@@ -1,4 +1,3 @@
-// Merged-film export state: preflight first, then strict-mode merge with progress + cancel. TimelineDock only
 // orchestrates; this hook owns the export lifecycle.
 import { useMemo, useRef, useState } from "react";
 import { fetchRequired } from "../lib/export-fetch";

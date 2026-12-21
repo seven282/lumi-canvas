@@ -90,7 +90,6 @@ export function useExports(props: ExportsProps) {
     try {
       const enc = new TextEncoder();
       const imageNodes = useNodes.filter((n) => n.imageUrl);
-      // Blob parts: image bytes stay Blobs referenced by the final ZIP Blob instead of accumulating Uint8Arrays.
       const imageEntries: ZipPartEntry[] = [];
       let imageBytesTotal = 0;
       const imageFileByNodeId = new Map<number, string>();
@@ -247,7 +246,6 @@ export function useExports(props: ExportsProps) {
 
   const onImportFile = useImportFile(props);
 
-  // Batch transparent PNG export: fine-cutout every selected card image, pack one trimmed PNG per card into a ZIP.
   const exportTransparentZip = useCallback(
     async (targets: CanvasNode[]) => {
       const imageNodes = targets.filter((n) => hasCardImage(n));

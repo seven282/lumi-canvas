@@ -1,4 +1,3 @@
-// Component engineering: UI code exports split verbatim from useExports.ts — see docs/COMPONENTS.md. Behaviour
 // unchanged.
 import { parseDesign, toSkillDesignJson } from "../lib/ui-design-io";
 import { fetchRequired } from "../lib/export-fetch";
@@ -137,7 +136,6 @@ export function useExportCode(props: ExportsProps) {
           for (const f of files) entries.push({ name: `${folder}/${f.name}`, data: enc.encode(f.content) });
         }
         const label = kind === "package" ? "UI代码包" : kind === "html" ? "UI代码-HTML" : kind === "react" ? "UI代码-React" : kind === "tokens" ? "UI设计令牌" : "UI设计源";
-        // Filename carries the frame name(s) so a wrong-card export is visible before the file is even opened.
         const filename = single
           ? `${sanitizeFileBase(single.design.name, "UI设计")}-${label}-${exportStamp()}.zip`
           : exportFileName(activeBoard.name, label, "zip");

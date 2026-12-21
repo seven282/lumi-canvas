@@ -1,4 +1,3 @@
-// Current-shot summary: media state, duration and role in one row — the shot tab's default content, replacing the
 // stacked analysis blocks that buried the tracks.
 import { Play } from "lucide-react";
 import { Button } from "../../ui/Button";

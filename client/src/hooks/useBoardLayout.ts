@@ -1,4 +1,3 @@
-// Component engineering: board layout split verbatim from useBoardActions.ts — see docs/COMPONENTS.md. Behaviour
 // unchanged.
 import { defaultDesign } from "../lib/ui-design";
 import { serializeDesign } from "../lib/ui-design-io";
@@ -64,7 +63,6 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
     [activeBoardId, centerWorld, createNode, findFreeSpot, nodes, revealSpot],
   );
 
-  // Inline text editing commit: empty new text removes itself (Figma behaviour); title follows the first line so
   // asset list / search stay meaningful; height re-derives from content.
   const commitTextEdit = useCallback(
     (node: CanvasNode, raw: string) => {
@@ -220,7 +218,6 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
         x += colW + 84;
       }
     }
-    // Cards glide to their slots (overrides + left/top transition) while the server saves the same positions; the
     // eye can follow each card instead of the whole board teleporting.
     const moved = tidyNodes.filter((n) => {
       const pos = planned.get(n.id);

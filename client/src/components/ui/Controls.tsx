@@ -1,5 +1,4 @@
 // Unified small controls: segmented row, advanced-params fold, help fold. One shape each, reused by every panel and
-// dialog. (The horizontal chip row lives in./ScrollRow since v1.6.21.)
 import { useState, type ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";

@@ -106,7 +106,6 @@ export function useKeyboardShortcuts(props: {
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
           target.isContentEditable);
-      // v1.6.8 keyboard contract: Tab/Space/Enter/arrows belong to the focused control / dialog / menu first; the
       // canvas claims them only from canvas focus with no overlay open (lib/keyboard-yield.ts
       // shouldYieldNativeKey).
       const interactiveEl = target?.closest?.(
@@ -176,7 +175,6 @@ export function useKeyboardShortcuts(props: {
         setShowShortcuts((v) => !v);
         return;
       }
-      // F6 / Shift+F6: rotate focus top bar -> left rail -> canvas, so chrome is keyboard-reachable even though Tab
       // from the canvas cycles cards. Once focus is on a chrome button, Tab walks it natively (yield rule).
       if (e.key === "F6" && !typing && !keyInfo.inDialog && !keyInfo.inMenu) {
         e.preventDefault();
@@ -223,16 +221,12 @@ export function useKeyboardShortcuts(props: {
         return;
       }
       if (typing || previewId != null) return;
-      // Shift+2 zoom to selection (Figma): e.code, not e.key — Shift+2 types "@" on US layouts and "2" on others.
-      // Before the readOnly guard: looking is allowed read-only, same as fit / zoom. No selection falls back to
       // fit-all inside zoomToSelection.
       if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.code === "Digit2") {
         e.preventDefault();
         zoomToSelection();
         return;
       }
-      // Alt+M minimap toggle: same switch + persistence as the zoom-capsule button; typing/composition already
-      // returned above, read-only may still look around.
       if (isMinimapToggleKey(e)) {
         e.preventDefault();
         toggleMinimap();

@@ -15,7 +15,6 @@ export function useAnimatedViewport(props: {
   // capped). Any direct manipulation cancels the glide instantly.
   const viewportRef = useRef(viewport);
   viewportRef.current = viewport;
-  // Interval-driven, not rAF: progress is computed from timestamps, so if the WebView throttles timers/rAF the next
   // tick still lands the glide instead of leaving the viewport stranded mid-move.
   const viewportAnimRef = useRef<number | null>(null);
   const cancelViewportAnim = useCallback(() => {

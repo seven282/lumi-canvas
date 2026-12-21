@@ -1,4 +1,3 @@
-// Unified menu rows — every dropdown / context menu in the canvas renders these, so menu rhythm (padding, radius,
 // hint slot, danger tone) stays one spec (.menu-* in styles/components-*.css).
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { Pressable, RowButton } from "./Button";

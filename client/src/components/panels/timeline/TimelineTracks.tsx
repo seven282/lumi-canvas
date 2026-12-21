@@ -1,5 +1,4 @@
 // Timeline tracks: ruler + playhead, video clips with media badges, join chips between clips, then
-// subtitle/audio/join rows — all on the shared timeline-geometry widths. Drag to reorder; no arrow buttons or
 // repeated join text inside clips.
 import { useState, type ReactNode } from "react";
 import { Badge } from "../../ui/Feedback";

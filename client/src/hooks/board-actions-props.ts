@@ -1,4 +1,3 @@
-// Leaf props type (review #419): board sub-hooks import this
 // instead of useBoardActions, breaking the type SCC.
 import type { CardSearchNav } from "../components/panels/AssetPanels";
 import type { BoardData, CanvasEdge, DuplicateGroup, Viewport, NodeMap } from "../lib/types";

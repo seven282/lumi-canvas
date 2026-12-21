@@ -46,7 +46,6 @@ export function useAutoBackup(props: {
       if (Date.now() - cfg.lastAt < cfg.intervalMin * 60_000) return;
       // Failed attempts retry after 10 minutes, not every tick.
       if (Date.now() - (cfg.lastAttemptAt ?? 0) < 10 * 60_000 && (cfg.lastErrorAt ?? 0) > cfg.lastAt) return;
-      // Idle/battery gate + size cap: skip while hidden or low-battery/not-charging; next minute tick retries.
       if (document.hidden) return;
       const start = () => {
         // Bookkeeping after success only: lastAt/ lastKey used to be written before packing, so a failed or

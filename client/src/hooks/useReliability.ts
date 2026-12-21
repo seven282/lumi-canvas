@@ -16,14 +16,12 @@ export function useReliability(props: {
   showNotice: ShowNotice;
 }) {
   const { activeBoardId, isOnline, offlineQueueRef, persistQueue, queryClient, setFreshNodeId, showNotice } = props;
-  // Whole-board refetch: reserved for undo/redo, snapshot/trash restore, offline-replay reconciliation and no-cache
   // fallbacks. Every call site names its reason so the remaining sites stay auditable; ordinary mutations patch the
   // cache locally through patchBoard instead.
   const invalidateBoard = useCallback((_reason: string) => {
     void queryClient.invalidateQueries({ queryKey: ["board", activeBoardId] });
     void queryClient.invalidateQueries({ queryKey: ["workspace"] });
   }, [queryClient, activeBoardId]);
-  // Project-list-only refetch: board create/rename/delete and import/story creation change the workspace list, not
   // the open board's cards.
   const invalidateWorkspace = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: ["workspace"] });
@@ -168,7 +166,6 @@ export function useReliability(props: {
           if (!navigator.onLine || isRetryableFailure(message, true)) {
             break; // still unreachable: keep the rest queued
           }
-          // Permanent failure (conflict / card gone / validation): drop it, tell the user, keep syncing the rest.
           persistQueue(offlineQueueRef.current.filter((x) => x.id !== entry.id),);
           recordOpsLocal(
             /已在其他/.test(message) ? "conflict" : "error",

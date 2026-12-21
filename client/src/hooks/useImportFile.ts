@@ -52,7 +52,6 @@ export function useImportFile(props: {
             `${rawEdges.length} 条连线（上限 ${IMPORT_MAX_EDGES}，多 ${Math.max(0, rawEdges.length - IMPORT_MAX_EDGES)} 条），已拒绝导入，未丢弃任何数据`,
           );
         }
-        // Review11: count dropped cards/fields/edges for the notice.
         let droppedNodes = 0, droppedFields = 0, droppedRawEdges = 0;
         const importNodes = (root.nodes as unknown[])
           .flatMap((raw) => {
@@ -109,7 +108,6 @@ export function useImportFile(props: {
         setSelectedId(null);
         setSelectedEdgeId(null);
         setConnectFromId(null);
-        // Import lands as a NEW board (151): only the project list is stale; switching boards fetches the new one.
         invalidateWorkspace();
         showNotice(
           `已导入项目「${name}」（${nodeCount} 张卡），图片请按资产包 images 文件夹重新上传` +

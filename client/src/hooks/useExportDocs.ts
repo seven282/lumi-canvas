@@ -1,4 +1,3 @@
-// Component engineering: document exports split verbatim from useExports.ts — see docs/COMPONENTS.md. Behaviour
 // unchanged.
 import { copyText, type ExportScope } from "../lib/app-shared";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";

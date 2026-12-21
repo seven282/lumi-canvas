@@ -107,7 +107,6 @@ export function useWorkspaceData(props: {
     // Fail into the retry UI quickly, not long backoff.
     retry: 1,
   });
-  // Offline cache: last workspace + board in localStorage, so a network drop shows the canvas read-only. Parsing is
   // lazy (online opens never parse the 2.5MB payload) and the parsed copy is released once live data lands.
   const [offlineCache, setOfflineCache] = useState<OfflineCache | null>(null);
   const [offlineCacheSavedAt, setOfflineCacheSavedAt] = useState(0);
@@ -223,7 +222,6 @@ export function useWorkspaceData(props: {
       setBoardOpenMs(Math.round(performance.now() - boardOpenStartRef.current.at));
     }
   }, [activeBoardId, boardQuery.data]);
-  // Opening covers both requests (workspace failure alone would spin forever). Truncated boards warn once per open:
   // never let a partial board pass as complete.
   const truncatedWarnedRef = useRef<number | null>(null);
   useEffect(() => {
@@ -245,7 +243,6 @@ export function useWorkspaceData(props: {
     retry: 0,
   });
   const [syncDismissedAt, setSyncDismissedAt] = useState("");
-  // 60s background poll + one check after our edits settle, so conflicts surface quickly without constant polling.
   const prevMutatingRef = useRef(mutating);
   useEffect(() => {
     const was = prevMutatingRef.current;
@@ -282,7 +279,6 @@ export function useWorkspaceData(props: {
     const t = window.setTimeout(() => setSlowOpen(true), 6000);
     return () => window.clearTimeout(t);
   }, [opening]);
-  // Review #454: no auto modal on first open; TailOverlays shows a one-time non-modal hint, guide opens on click.
   const retryOpen = useCallback(() => {
     void workspace.refetch();
     if (activeBoardId != null) void boardQuery.refetch();
@@ -299,22 +295,18 @@ export function useWorkspaceData(props: {
     [effectiveBoardData, pendingDeleteEdgeIds, pendingDeleteIds],
   );
 
-  // Keep the offline cache fresh: debounced + idle-scheduled, slimmed fields (thumbUrl/oversized values dropped),
-  // hard size cap — over-cap removes the cache and tells the user once instead of leaving a stale cache that looks
   // current.
   const cacheCapNotifiedRef = useRef(false);
   const cacheWrittenRevRef = useRef<string>("");
   useEffect(() => {
     if (!workspace.data || !boardQuery.data || activeBoardId == null) return;
     if (boardQuery.data.truncated) return; // 472 slice must not pose as whole
-    // #400: same board rev already cached — skip the whole stringify/write; coarse pointers wait for a 5s lull.
     const revKey = `${activeBoardId}:${boardQuery.data.rev}:${workspace.data.boards.length}`;
     if (cacheWrittenRevRef.current === revKey) return;
     const boardsSnapshot = workspace.data.boards;
     const boardSnapshot = boardQuery.data;
     const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
     const write = () => {
-      // Review #444: idle/timer may both fire for one rev; only the first writes.
       // 476: never serialize while hidden; visible again re-schedules below.
       if (cacheWrittenRevRef.current === revKey) return;
       if (document.visibilityState === "hidden") return;
@@ -397,7 +389,6 @@ export function useWorkspaceData(props: {
   }, [nodes]);
   const selected = selectedId != null ? (nodeById.get(selectedId) ?? null) : null;
 
-  // Panels stay mounted ~190ms after closing to exit toward their origin, keeping last content during the window.
   const boardsPresence = usePresence(showBoards);
   const exportPresence = usePresence(showExportMenu);
   const topMorePresence = usePresence(showTopMore);

@@ -1,4 +1,3 @@
-// Component engineering: wheel/button zoom split verbatim from hooks/useCanvasPointer.ts — see docs/COMPONENTS.md.
 // Behaviour unchanged.
 import { clamp } from "../lib/primitives";
 import type { Viewport } from "../lib/types";

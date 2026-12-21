@@ -54,7 +54,6 @@ export function useAutoSnapshots(props: {
           autoSnapKeyRef.current = key;
           failStreakRef.current = 0;
           notifiedRef.current = false;
-          // List refresh only: a failure here leaves a stale list until the panel reopens, it does not lose the
           // snapshot, so it must not count toward the failure streak.
           void queryClient .invalidateQueries({ queryKey: ["snapshots", activeBoardId] }) .catch(() => undefined);
         })
@@ -90,8 +89,6 @@ export function useAutoSnapshots(props: {
       attempt(last.key, 5);
     }, 5 * 60_000);
     return () => window.clearInterval(timer);
-    // edges/serverNodes are read only for the opening snapshot key; re-running on every board change would reset
-    // the 5-minute timer and starve it. logClient/showNotice are stable enough (board-scoped / useCallback) and
     // listed for correctness.
   }, [activeBoardId, boardQuery.isPending, boardQuery.isError, logClient, showNotice]);
 

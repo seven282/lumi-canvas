@@ -1,4 +1,3 @@
-// Batch generation runners （批量扩图/提示词 A/B/批量风格统一): preset-driven batches on top of the one queue engine — no second
 // generation channel.
 import { GENERATABLE_KINDS, type BatchGenState, type ShowNotice, type LogClient, type RunGenerationQueueFn } from "../lib/app-shared";
 import { prioritizeGenerationTargets } from "../lib/generation-queue";
@@ -18,7 +17,6 @@ export function useBatchGeneration(props: {
   showNotice: ShowNotice;
 }) {
   const { batchCancelRef, batchGen, runGenerationQueue, logClient, showNotice } = props;
-  // Batch outpaint （批量扩图预设): every selected card with a picture extends in the preset direction, own image as
   // reference.
   const runBatchOutpaint = useCallback(
     async (targets: CanvasNode[], presetKey: string) => {
@@ -53,7 +51,6 @@ export function useBatchGeneration(props: {
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
 
-  // Prompt A/B test （提示词 A/B 测试): two variants of one card through the same queue, titled A 版 / B 版 for comparison.
   const runPromptAb = useCallback(
     async (
       node: CanvasNode,
@@ -82,7 +79,6 @@ export function useBatchGeneration(props: {
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
 
-  // Batch style unification （批量风格统一): every selected card re-rendered in one shared style, same queue as outpaint.
   const runBatchStyleUnify = useCallback(
     async (targets: CanvasNode[], presetKey: string) => {
       const preset = styleUnifyPresetOf(presetKey);

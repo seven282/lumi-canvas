@@ -1,4 +1,3 @@
-// Component engineering: board mutations split verbatim from useBoardActions.ts — see docs/COMPONENTS.md. Behaviour
 // unchanged.
 import { api } from "../api";
 import { patchBoardData, patchOrRefetch, upsertBoardEdges } from "../lib/board-patch";
@@ -43,7 +42,6 @@ export function useBoardMutations(props: BoardActionsProps) {
     onError: (_e, args) =>
       showError("新建卡片失败，内容没丢", () => createNode.mutate(args)),
   });
-  // Review11 P0: the server requires a version stamp on content (title/data) edits; inject the freshest known stamp
   // centrally so every caller is CAS-guarded without each call site remembering. Geometry-only edits stay
   // stamp-free (drags never conflict).
   const stampOf = (id: number) =>
@@ -64,8 +62,6 @@ export function useBoardMutations(props: BoardActionsProps) {
       );
     },
     onSuccess: (result, args) => {
-      // Queued offline edits have not bumped the server rev yet (runEdit resolves with the expected stamp, injected
-      // or explicit); replay does. Check before recording the new stamp so stampOf still yields the pre-save one.
       const queued =
         !result.updatedAt ||
         result.updatedAt === (args.expectedUpdatedAt ?? stampOf(args.id));
@@ -99,7 +95,6 @@ export function useBoardMutations(props: BoardActionsProps) {
       if (selectedId === id) setSelectedId(null);
       if (connectFromId === id) setConnectFromId(null);
       if (!result.deleted) {
-        // Review #428: another device already deleted it. Remove the stale local copy, but do not offer a fake undo
         // or bump the cached board rev.
         showNotice("这张卡已在其他设备删除", { kind: "info" });
         patchOrRefetch(patchBoard, invalidateBoard, { removeNodeIds: [id] }, 0,);
@@ -163,7 +158,6 @@ export function useBoardMutations(props: BoardActionsProps) {
       setFreshEdgeId(id);
       window.setTimeout(() => setFreshEdgeId((cur) => (cur === id ? null : cur)), 520,);
       if (id > 0) showNotice("连上了");
-      // The server returns the stored edge (default label included), so the patch is exact; a duplicate edge or a
       // queued offline edit bumps no rev.
       const patched = id > 0 &&
         applyBoardPatch((old) => upsertBoardEdges(old, [edge]), created ? 1 : 0,);

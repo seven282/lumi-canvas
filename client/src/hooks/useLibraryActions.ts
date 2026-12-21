@@ -221,7 +221,6 @@ export function useLibraryActions(props: {
         const nodeId = results.get(`angle-${def.key}`);
         if (def.slot && nodeId != null) slotPatch[def.slot] = String(nodeId);
       }
-      // Slot write-back is part of success: if it fails the images exist but the character's slots still point at
       // the old cards, so report partial failure instead of full success.
       let slotWriteFailed = false;
       if (Object.keys(slotPatch).length > 0 && (source.kind === "character" || source.kind === "subject")) {

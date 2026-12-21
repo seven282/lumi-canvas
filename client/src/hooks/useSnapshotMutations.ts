@@ -24,7 +24,6 @@ export function useSnapshotMutations(props: {
   } = props;
   const snapshotsQuery = useQuery({
     queryKey: ["snapshots", activeBoardId],
-    // Fix 276: retention keeps up to ~100 snapshots but the default page was 80, hiding the oldest manual versions.
     queryFn: async () => {
       const { items, total } = await fetchAllPages(async (limit, offset) => {
         const page = await api.listSnapshots({ boardId: activeBoardId ?? 0, limit, offset, });
@@ -48,7 +47,6 @@ export function useSnapshotMutations(props: {
       showError("保存版本失败", () => createSnapshot.mutate(name)),
   });
   const restoreSnapshot = useMutation({
-    // expectedRev is required server-side: without a loaded rev, refresh the board first instead of skipping CAS.
     mutationFn: async (id: number) => {
       const rev = boardQuery.data?.rev
         ?? (await boardQuery.refetch()).data?.rev;

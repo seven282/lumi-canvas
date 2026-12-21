@@ -44,7 +44,6 @@ export function useCanvasDerived(props: {
     pointerWorld, readOnly, selectedEdgeId, selectedIds, setEdgeInsertId, setEdgeLabelDraft,
     setSelectedEdgeId, setSelectedId, showNotice, smoothMode, toggleSmoothMode, viewport,
   } = props;
-  // Edge-routing obstacles, once per node set (one shared list is exact; corridor test excludes endpoints). Frozen
   // during drag — per-frame identity changes re-routed every edge. Detours refresh on drop.
   const obstaclesRef = useRef<CanvasNode[]>([]);
   const edgeObstacles = useMemo(() => {
@@ -53,7 +52,6 @@ export function useCanvasDerived(props: {
     }
     return obstaclesRef.current;
   }, [nodes, draggingId]);
-  // Edge-path cache: same path asked 3x per render. Keyed by (edge, endpoint geometry); resets when the node set
   // identity changes, so no stale routes.
   const edgePathCacheRef = useRef<{
     nodes: CanvasNode[];
@@ -66,7 +64,6 @@ export function useCanvasDerived(props: {
       if (!a || !b) return null;
       const cache = edgePathCacheRef.current;
       cache.nodes = nodes;
-      // Review #441: corridor candidates via binary search (O(log N + corridor), not O(N) per edge), and the cache
       // key carries the corridor geometry signature so unrelated card moves keep cached routes while a moved
       // blocker re-routes only affected edges.
       const forward = b.x + b.w / 2 >= a.x + a.w / 2;
@@ -135,7 +132,6 @@ export function useCanvasDerived(props: {
   const nodeVisible = (n: CanvasNode) =>
     !culling || selectedSet.has(n.id) || n.id === draggingId || n.id === connectFromId || n.id === highlightId ||
     (n.x + n.w >= visibleRect.x1 && n.x <= visibleRect.x2 && n.y + n.h >= visibleRect.y1 && n.y <= visibleRect.y2);
-  // Quantized viewport: cull rect snapped outward to a 160-unit grid, so panning inside a cell reuses the same
   // arrays. Superset of the exact rect — nothing culled early.
   const CELL = 160;
   const qRect = {
@@ -261,7 +257,6 @@ export function useCanvasDerived(props: {
       showNotice(`已在连线中间插入${meta.label}卡`);
     } catch {
       showNotice("插入失败，请再试一次", { kind: "error" });
-      // Retained full refetch (151): the atomic insert either landed whole or not at all, but a lost response
       // cannot tell which — reconcile from the server.
       invalidateBoard("insert-on-edge-reconcile");
     }

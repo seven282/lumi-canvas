@@ -12,7 +12,6 @@ export function useLottiePlayback() {
   );
   const [host, setHost] = useState<HTMLElement | null>(null);
 
-  // System reduced-motion setting, live: turning it on stops the animation, turning it off resumes autoplay (manual
   // pause and manual play are handled by the state machine).
   useEffect(() => {
     let mq: MediaQueryList;
@@ -33,7 +32,6 @@ export function useLottiePlayback() {
     return () => mq.removeListener(onChange);
   }, []);
 
-  // Background tab / app switch: pause, resume on return unless the user paused manually.
   useEffect(() => {
     const onChange = () =>
       dispatch({ type: "page-visible", value: !document.hidden });
@@ -42,8 +40,6 @@ export function useLottiePlayback() {
     return () => document.removeEventListener("visibilitychange", onChange);
   }, []);
 
-  // Off-screen (panned/zoomed away or scrolled out of the panel): pause so unseen Lotties do not burn frames;
-  // resume on return unless manually paused. Without IntersectionObserver the element counts as in view (previous
   // behaviour).
   useEffect(() => {
     if (!host || typeof IntersectionObserver === "undefined") return;

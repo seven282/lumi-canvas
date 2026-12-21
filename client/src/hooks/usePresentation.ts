@@ -1,4 +1,3 @@
-// Presentation mode （演示模式; extracted from App in v1.3.0 hooks archiving): shots in timeline order first, then the
 // rest in reading order; chrome hides while presenting.
 import { presentationOrder, presentationStep } from "../lib/presentation";
 import { sortedShots } from "../lib/node-utils";

@@ -1,4 +1,3 @@
-// Unified feedback pieces: spinner, skeletons, empty state, favourite star, toast. One shape each, everywhere.
 import type { HTMLAttributes, ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { AlertTriangle, Check, Info, Loader2, Star, X } from "lucide-react";

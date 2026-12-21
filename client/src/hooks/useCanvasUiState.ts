@@ -40,7 +40,6 @@ export function useCanvasUiState() {
     setSelectedIdState(primary !== undefined ? primary : (unique[unique.length - 1] ?? null),);
   }, []);
   const [selectedEdgeId, setSelectedEdgeId] = useState<number | null>(null);
-  // On-demand panels: selecting a card shows only outline + top bar; a panel opens only when the user picks that
   // function, one at a time; deselect closes it.
   const [openPanel, setOpenPanel] = useState<{ kind: "inspector" | "generate"; nodeId: number; } | null>(null);
   const [inspectorWidth, setInspectorWidthState] = useState(readSavedInspectorWidth,);
@@ -65,7 +64,6 @@ export function useCanvasUiState() {
   const [highlightId, setHighlightId] = useState<number | null>(null);
   const [spaceDown, setSpaceDown] = useState(false);
   const spaceDownRef = useRef(false);
-  // Hand tool: persistent pan mode (H toggles, V select). Pressing anywhere drags the canvas; a plain click changes
   // nothing. Space-hold / middle-button stay temporary hand.
   const [handTool, setHandToolState] = useState(false);
   const handToolRef = useRef(false);
@@ -90,7 +88,6 @@ export function useCanvasUiState() {
   // opens inline editing (editingTextId; double-click reopens).
   const [textToolArmed, setTextToolArmed] = useState(false);
   const [editingTextId, setEditingTextId] = useState<number | null>(null);
-  // Typed toast: success / error / info + optional action button （撤销 after delete, 重试 after failure).
   const [notice, setNotice] = useState<ToastNotice | null>(null);
   const [noticeLeaving, setNoticeLeaving] = useState(false);
   // Motion state: just-landed card, dragged card, tidy-up glide, first-open stagger window.
@@ -112,7 +109,6 @@ export function useCanvasUiState() {
   const [timelinePreview, setTimelinePreview] = useState(false);
   const [showMinimap, setShowMinimap] = useState(readMinimap);
   const toggleMinimap = useCallback(() => { setShowMinimap((v) => { writeMinimap(!v); return !v; }); }, []);
-  // Immersive canvas, dark by default, light switchable (per device). Class on <html> so every token follows.
   const [theme, setTheme] = useState<"dark" | "light">(readTheme);
   useEffect(() => {
     document.documentElement.classList.toggle("theme-dark", theme === "dark");
@@ -125,7 +121,6 @@ export function useCanvasUiState() {
     setGridDensityState(density);
     writeGridDensity(density);
   }, []);
-  // Canvas background colour preset, remembered per device.
   const [canvasBg, setCanvasBgState] = useState<string>(readCanvasBg);
   const setCanvasBg = useCallback((key: string) => { setCanvasBgState(key); writeCanvasBg(key); }, []);
   const [edgeInsertId, setEdgeInsertId] = useState<number | null>(null);
@@ -161,7 +156,6 @@ export function useCanvasUiState() {
       /* best-effort */
     }
   }, []);
-  // Board view （看板/日历/甘特） + stable top-bar callbacks (inline arrows would defeat TopBar memo per pan frame).
   const [boardView, setBoardView] = useState<BoardView>(null);
   const onOpenKanban = useCallback(() => setBoardView("kanban"), []);
   const onOpenCalendar = useCallback(() => setBoardView("calendar"), []);
@@ -177,11 +171,9 @@ export function useCanvasUiState() {
   // Running export ("zip"|"png"|"import"): spinner + no double-tap.
   const [exportBusy, setExportBusy] = useState<string | null>(null);
   const [showTidyMenu, setShowTidyMenu] = useState(false); // 整理 section inside 更多
-  // Read-only presentation: pan/zoom/preview/export only; effective readOnly also turns on offline / cache.
   const [readOnlyManual, setReadOnly] = useState(false);
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [showZoomMenu, setShowZoomMenu] = useState(false);
-  // One dismissal spec for transient menus: tap outside, Esc, or tap the trigger again; opening one closes the
   // rest. Roots/triggers carry data-popup for inside detection. Every menu registers once under a MenuKey so
   // closeMenus' exception is type-checked; adding a menu = one line.
   const closeMenus = useCallback((except?: MenuKey) => {
@@ -244,7 +236,6 @@ export function useCanvasUiState() {
   const [pngExportMode, setPngExportMode] = useState<
     "transparent" | "original"
   >("transparent");
-  // 与 AI 对话 composer: selected pictures ride along as reference chips automatically, no confirm dialog.
   const [showAiChat, setShowAiChat] = useState(false);
   // Presentation mode （演示模式): chrome hides, bottom bar walks cards.
   const [presenting, setPresenting] = useState(false);
@@ -291,7 +282,6 @@ export function useCanvasUiState() {
     const t = window.setInterval(() => setQueueNow(Date.now()), 1000);
     return () => window.clearInterval(t);
   }, [batchGen?.finished, batchGen == null]);
-  // Automatic backup ZIP; storage in prefs. lastAt/lastKey move only on success; attempt/error carry retry state.
   const [autoBackup, setAutoBackup] = useState<AutoBackupPrefs>(readAutoBackup);
   const saveAutoBackup = useCallback((next: AutoBackupPrefs) => { setAutoBackup(next); writeAutoBackup(next); }, []);
   const [duplicateGroups, setDuplicateGroups] = useState< DuplicateGroup[] | null >(null);

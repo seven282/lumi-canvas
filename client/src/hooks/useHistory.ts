@@ -85,7 +85,6 @@ export function useHistory(props: {
     selectedIds, serverNodes, setHistoryBusy, setHistoryVersion, setSelectedEdgeId, setSelection,
     showNotice,
   } = props;
-  // Undo/redo: observed changes push the previous state (bursts ~900ms coalesce). Restore is exact, ids included.
   const budgetRef = useRef(historyBudgetFor(
     typeof window !== "undefined" &&
       (window.matchMedia?.("(pointer: coarse)").matches ?? false),

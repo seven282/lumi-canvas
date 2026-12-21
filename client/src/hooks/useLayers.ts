@@ -100,7 +100,6 @@ export function useLayers(props: {
   const toggleLayerLock = useCallback((node: CanvasNode) => toggleLayerLocks([node]), [toggleLayerLocks],);
 
   // ---- Card-internal layers （卡内图层） ---
-  // One selected card -> its own background / image / text / shape /
   // stroke stack. Saves flush the inspector first so a stale property
   // draft can never overwrite layer data (both write node.data).
   const saveCardLayerData = useCallback(

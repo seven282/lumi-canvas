@@ -1,4 +1,3 @@
-// Unified horizontal scroll row for every sideways strip. Arrows keep their slot at either end (no jump while
 // paging), page by most of a screenful, hide when all fits.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";

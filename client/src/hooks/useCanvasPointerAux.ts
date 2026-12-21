@@ -157,7 +157,6 @@ export function useEdgeAutoScroll(args: {
   const edgeScrollRef = useRef<number | null>(null);
 
   // so cards can be carried further than one screen on a phone. requestAnimationFrame + eased target speed +
-  // velocity smoothing: entering the edge zone starts gentle, pushing deeper goes faster, leaving the zone glides
   // to a stop instead of lurching.
   const edgeVelRef = useRef({ vx: 0, vy: 0, last: 0 });
   const stopEdgeScroll = useCallback(() => {

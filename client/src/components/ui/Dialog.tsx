@@ -1,4 +1,3 @@
-// Unified dialog base: DialogShell + DialogPanel + DialogHeader own all sheet chrome (bottom sheet on phones,
 // centred card on desktop, safe-area, guards).
 import { X } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -148,7 +147,6 @@ export function DialogPanel(props: {
           : "r-t-xl sm:r-xl"
       } ${pad}`}
       style={{
-        // Review #409: every panel caps at 92% by default; non-column/flush panels scroll instead of clipping on
         // small screens.
         maxHeight: props.maxHeight ?? "92%",
       }}

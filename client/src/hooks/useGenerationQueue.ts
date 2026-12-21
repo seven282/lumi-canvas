@@ -97,7 +97,6 @@ export function useGenerationQueue(props: {
           } catch (firstError) {
             const message = firstError instanceof Error ? firstError.message : "";
             if (batchCancelRef.current || !shouldAutoRetryGeneration(message, 0)) throw firstError;
-            // Transient failure: one automatic retry after a short backoff, visible in the queue as 第 2 次尝试.
             setBatchGen((prev) => prev
               ? { ...prev, items: prev.items.map((it) => it.key === job.key ? { ...it, attempts: 1 } : it) }
               : prev);
@@ -107,7 +106,6 @@ export function useGenerationQueue(props: {
           }
           results.set(job.key, r.node.id);
           markFreshNode(r.node.id);
-          // Land each result locally as it arrives (151) — the queue used to refetch the whole board per job.
           patchOrRefetch(patchBoard, invalidateBoard, { nodes: [r.node], edges: [r.edge] });
           attachGeneratedThumbnail(r.node.id, r.node.imageBlobKey, r.node.imageUrl,
             (patch) => patchOrRefetch(patchBoard, invalidateBoard,
@@ -133,7 +131,6 @@ export function useGenerationQueue(props: {
 
   const runBatchGenerate = useCallback(
     async (targets: CanvasNode[]) => {
-      // Priority order: pinned → favourite → characters/subjects before shots, so the important art lands first.
       const queue = prioritizeGenerationTargets(targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),);
       if (queue.length === 0) {
         showNotice("选中的卡里没有可生成的（人物/镜头/参考图/提示词）");
@@ -166,7 +163,6 @@ export function useGenerationQueue(props: {
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
 
-  // Batch variants （批量变体）: every selected card fans out into directed variations (composition / light /...) in one
   // queue.
   const runBatchVariants = useCallback(
     async (targets: CanvasNode[]) => {

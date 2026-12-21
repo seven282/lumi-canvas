@@ -1,4 +1,3 @@
-// Generate-panel seed/preset/history state: prompt history + favorites, seed reuse and parameter presets, all
 // device-local. Behaviour unchanged.
 import { useState } from "react";
 import { normalizeSeed, presetNameOf, type GenPreset } from "../lib/generation-presets";
@@ -33,7 +32,6 @@ export function useGenPresets(deps: {
     }
     if (normalizeSeed(seed)) writeLastSeed(seed);
   };
-  // Seed reuse + parameter presets （种子复用 / 参数预设）: the seed starts from the card's recorded genSeed, presets live on
   // this device and bundle instruction + orientation + seed + reference.
   const [seed, setSeed] = useState(() => normalizeSeed(node.data.genSeed));
   const [presets, setPresets] = useState<GenPreset[]>(() => readGenPresets());

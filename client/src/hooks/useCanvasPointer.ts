@@ -29,7 +29,6 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   const recordedSnapRef = useRef<string | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const pinchRef = useRef<{ dist: number; mid: { x: number; y: number }; startViewport: Viewport; } | null>(null);
-  // rAF-coalesced viewport writes: pan/pinch needs only the latest position per frame; flushed on pointer-up.
   const pendingViewportRef = useRef<Viewport | null>(null);
   const viewportRafRef = useRef(0);
   const flushViewport = () => {
@@ -194,7 +193,6 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   const dragMove = useCoalescedDragMove((x, y) => applyDragMove(x, y));
   const { stopEdgeScroll, ensureEdgeScroll } = useEdgeAutoScroll({
     dragRef, canvasRef, setViewport,
-    // Edge-scroll tick applies the latest position itself; the coalesced pending move is the same point, drop it.
     applyNodeDrag: (x, y) => { dragMove.clearPending(); applyNodeDrag(x, y); },
   });
 
@@ -397,7 +395,6 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     };
   };
 
-  // Review11: connect preview coalesced to one rect read + state write per frame (was per pointermove event).
   const previewMove = useCoalescedDragMove((clientX, clientY) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     setPointerWorld({
@@ -454,7 +451,6 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       scheduleViewport({ ...drag.startViewport, x: drag.startViewport.x + dx, y: drag.startViewport.y + dy, });
     }
     else {
-      // Marquee / node / resize: coalesce to one application per frame; pointer-up flushes the final position.
       dragMove.schedule(e.clientX, e.clientY);
       if (drag.type === "node") ensureEdgeScroll();
     }

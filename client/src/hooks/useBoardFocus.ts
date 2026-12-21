@@ -123,7 +123,6 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     [activeBoardId],
   );
 
-  // Merge duplicates into keeper: tags/fields merged, edges rewired (deduped, no self-loops), extras to trash.
   const mergeDuplicateGroup = useCallback(
     async (group: CanvasNode[], keeperId: number) => {
       const keeper = group.find((n) => n.id === keeperId) ?? group[0];
@@ -134,7 +133,6 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
       try {
         const merged = mergeDuplicateData(keeper.data, extras.map((n) => n.data));
         const { updatedAt: keeperUpdatedAt } = await api.updateNode({ id: keeper.id, data: merged });
-        // Local patch bookkeeping (151): rewired edges in, incident edges + extra cards out, keeper data merged.
         const rewired: CanvasEdge[] = [];
         let revDelta = 1;
         const extraIds = new Set(extras.map((n) => n.id));
@@ -172,7 +170,6 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
         showNotice(`已合并到「${keeper.title || "未命名"}」：标签、字段和连线都保留，多余 ${extras.length} 张进了回收站`);
       } catch {
         showNotice("合并失败，卡片还在，请再试一次", { kind: "error" });
-        // Retained full refetch (151): a mid-merge failure may have landed some steps; only the server knows which.
         invalidateBoard("merge-partial-failure");
       } finally {
         setDuplicateMerging(false);

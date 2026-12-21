@@ -1,4 +1,3 @@
-// @引用 state for the AI chat composer: typing @ picks a board card (subjects by @名 first); mentioned cards ride
 // along as reference chips, a subject carrying its main + auxiliary pictures.
 import { hasCardImage } from "../lib/card-layers";
 import { applyMention, filterMentions, mentionNameOf, mentionQueryAt, MENTION_KINDS, type MentionCandidate } from "../lib/at-mention";

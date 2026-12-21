@@ -33,12 +33,10 @@ export function usePngExport(props: PngExportDialogProps) {
     "none",
   );
   const [brushSize, setBrushSize] = useState(56);
-  // Dark preview by default: a leftover white ring is obvious on it.
   const [previewBg, setPreviewBg] = useState<"checker" | "dark" | "light">(
     "dark",
   );
   const [zoom, setZoom] = useState<"fit" | 1 | 2>("fit");
-  // Watermark preview （水印预览）: text/position/opacity previewed
   // over the picture and burned into the downloaded PNG only.
   const [wmText, setWmText] = useState("");
   const [wmPos, setWmPos] = useState<WatermarkPosition>("bottom-right");
@@ -82,7 +80,6 @@ export function usePngExport(props: PngExportDialogProps) {
     setComputing(true);
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      // Review11: Worker pixel engine; stale slider results drop.
       void computeCutoutAsync(img, {
         tolerance: tolerance ?? -1,
         feather,
