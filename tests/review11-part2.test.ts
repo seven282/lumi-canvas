@@ -11,10 +11,10 @@ import type { CanvasNode } from "../client/src/lib/types";
 
 function node(id: number, x = 0): CanvasNode {
   return {
-    id, kind: "note", title: "", x, y: 0, w: 100, h: 80, z: 0,
-    color: "", data: {}, imageUrl: null, thumbUrl: null,
-    createdAt: "", updatedAt: "",
-  } as CanvasNode;
+    id, boardId: 1, kind: "note", title: "", x, y: 0, w: 100, h: 80, z: 0,
+    color: "", data: {}, imageUrl: null, thumbUrl: null, genVideoUrl: null,
+    imageBlobKey: null, thumbBlobKey: null, updatedAt: "",
+  };
 }
 
 describe("reconcileNodeIndex (#364)", () => {

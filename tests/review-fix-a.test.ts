@@ -282,9 +282,9 @@ describe("fix 4: remapDataRefs on re-id paths", () => {
       boardId, nodes: [full(img), full(subject), full(shot)],
       edges: [], dx: 36, dy: 36,
     });
-    const byTitle = new Map(cloned.nodes.map((n: { title: string }) => [n.title, n]));
-    expect(byTitle.get("主体").data.refIds).toBe(String(byTitle.get("辅助图").id));
-    expect(byTitle.get("镜头").data.firstFrameId).toBe(String(byTitle.get("辅助图").id));
+    const byTitle = new Map<string, { id: number; data: Record<string, string> }>(cloned.nodes.map((n: { title: string; id: number; data: Record<string, string> }) => [n.title, n]));
+    expect(byTitle.get("主体")?.data.refIds).toBe(String(byTitle.get("辅助图")?.id));
+    expect(byTitle.get("镜头")?.data.firstFrameId).toBe(String(byTitle.get("辅助图")?.id));
     await expect(
       call(Actions.cloneNodes, ctx, {
         boardId, nodes: [full(img), full(img)], edges: [], dx: 0, dy: 0,

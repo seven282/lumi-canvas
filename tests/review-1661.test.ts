@@ -28,7 +28,7 @@ describe("审查执行 v1.6.61", () => {
         status: 302,
         headers: { location: "https://169.254.169.254/latest/meta-data" },
       });
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
     await expect(
       downloadVideo("https://vendor.example.com/v.mp4", {
         fetchFn,

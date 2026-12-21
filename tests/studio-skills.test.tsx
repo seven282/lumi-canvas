@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { renderToString } from "react-dom/server";
 import { ASSISTANT_MODES, FEATURE_REGISTRY, SKILLS, filterSkills, parseCustomSkills } from "../client/src/lib/studio-skills";
-import { SkillPanel } from "../client/src/components/panels/SkillPanel";
+import { SkillPickerDialog } from "../client/src/components/panels/SkillPanel";
 import { ComposerBar, ComposerChips } from "../client/src/components/panels/AiComposerBar";
 import { AiModelPicker } from "../client/src/components/panels/AiModelPicker";
 import { translateText } from "../client/src/lib/i18n";
@@ -27,8 +27,8 @@ describe("AI助手六模式与技能", () => {
     expect(parseCustomSkills("bad")).toEqual([]);
     expect(parseCustomSkills('[{"id":"a","name":"x","prompt":"y","mode":"create"},42]')).toHaveLength(1);
   });
-  test("技能面板渲染搜索/分类/卡片", () => {
-    const html = renderToString(<SkillPanel mode="drama" onPick={() => {}} />);
+  test("技能弹窗渲染搜索/分类/卡片", () => {
+    const html = renderToString(<SkillPickerDialog mode="drama" onPick={() => {}} onClose={() => {}} />);
     expect(html).toContain("搜索技能");
     expect(html).toContain("剧本医生");
     expect(html).toContain("套用到输入框");

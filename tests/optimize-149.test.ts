@@ -9,12 +9,11 @@ import { dateChipLabel } from "../client/src/lib/card-due";
 
 describe("对话框：提示词在输入框上面", () => {
   const src = read("client/src/components/panels/AiChatComposer.tsx");
-  test("模板库与 AI 快捷 chips 都在胶囊输入框之前渲染", () => {
-    const tpl = src.indexOf("<SkillPanel");
+  test("技能走独立弹窗，AI 快捷 chips 在胶囊输入框之前", () => {
+    const tpl = src.indexOf("<SkillPickerDialog");
     const ai = src.indexOf('aria-label={`AI ${label}`}');
     const capsule = src.indexOf("ai-capsule relative mt-2");
-    expect(tpl).toBeGreaterThan(-1);
-    expect(ai).toBeGreaterThan(tpl);
+    expect(tpl).toBeGreaterThan(capsule);
     expect(capsule).toBeGreaterThan(ai);
   });
   test("标题行只留名称与引用状态，没有常驻说明", () => {

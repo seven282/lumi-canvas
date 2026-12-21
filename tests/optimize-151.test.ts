@@ -4,7 +4,7 @@
 // spec. Source guards keep new surfaces from re-rolling their own.
 import { describe, expect, test } from "bun:test";
 import { read, root } from "./source-read";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 

@@ -157,8 +157,8 @@ describe("Field primitive (157)", () => {
     const html = renderToString(
       createElement(
         Field,
-        { label: "模型名", hint: "留空用默认", className: "mt-4" },
-        createElement("input", { defaultValue: "x" }),
+        { label: "模型名", hint: "留空用默认", className: "mt-4",
+          children: createElement("input", { defaultValue: "x" }) },
       ),
     );
     expect(html).toContain("text-label");

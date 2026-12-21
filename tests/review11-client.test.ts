@@ -63,11 +63,11 @@ describe("minimap（#370）", () => {
 describe("adjacency（#365）", () => {
   test("邻接表与逐边查找等价，方向无关", () => {
     const nodes = [node(1, "shot"), node(2), node(3, "audio"), node(4)];
-    const edges = [
-      { id: 1, boardId: 1, fromId: 1, toId: 2, label: "" },
-      { id: 2, boardId: 1, fromId: 3, toId: 1, label: "" },
-      { id: 3, boardId: 1, fromId: 2, toId: 4, label: "" },
-    ] as CanvasEdge[];
+    const edges: CanvasEdge[] = [
+      { id: 1, fromId: 1, toId: 2, label: "" },
+      { id: 2, fromId: 3, toId: 1, label: "" },
+      { id: 3, fromId: 2, toId: 4, label: "" },
+    ];
     const adj = buildAdjacency(nodes, edges);
     expect(linkedFromAdjacency(adj, 1, ["image", "audio"]).map((n) => n.id).sort()).toEqual([2, 3]);
     expect(linkedFromAdjacency(adj, 2, ["shot", "image"]).map((n) => n.id).sort()).toEqual([1, 4]);
@@ -77,7 +77,7 @@ describe("adjacency（#365）", () => {
 
 describe("hash 对齐（#353）", () => {
   test("client/server stableDataHash 同输入同输出", () => {
-    for (const data of [{}, { a: "1" }, { b: "二", a: "1" }, { prompt: "小鹿" }]) {
+    for (const data of [{}, { a: "1" }, { b: "二", a: "1" }, { prompt: "小鹿" }] as Record<string, string>[]) {
       expect(clientHash(data)).toBe(serverHash(data));
     }
     expect(clientHash({ a: "1" })).not.toBe(clientHash({ a: "2" }));

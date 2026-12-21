@@ -19,7 +19,7 @@ type AnyAction = { handler: (ctx: any, args: any) => Promise<any> };
 const call = (action: unknown, ctx: unknown, args: unknown) =>
   (action as AnyAction).handler(ctx, args);
 
-function makeCtx(hooks: { beforeBatch?: () => void } = {}) {
+function makeCtx(hooks: { beforeBatch?: () => boolean | void } = {}) {
   const sqlite = new Database(":memory:");
   const migrations = readdirSync(join(root, "drizzle"))
     .filter((f) => f.endsWith(".sql"))

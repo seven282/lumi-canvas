@@ -72,7 +72,7 @@ describe("UI 系统补齐 v1.6.30", () => {
       "--z-dialog-nested: 56",
       "--z-dialog: 50",
       "--z-toast: 60",
-      "--z-stage: 70",
+      "--z-stage: 58",
       "--z-tooltip: 200",
     ])
       expect(tokens).toContain(decl);

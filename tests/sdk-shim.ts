@@ -288,13 +288,6 @@ export async function fileToBase64(
 }
 
 /** `/client` subpath: bytes -> base64 (zip-import). */
-export function bytesToBase64(bytes: Uint8Array): string {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(binary);
-}
 
 /** Identity stand-in: integration tests call the real handler
  *  with a stub ctx (in-memory SQLite), same shape the real SDK
@@ -395,7 +388,7 @@ export type ApiResponse<C, K extends keyof C> = C[K] extends {
 } ? R : never;
 export type ActionsModule = Record<string, unknown>;
 export interface Ctx {
-  db<T>(): unknown;
+  db<T>(): unknown & { __schema?: T };
   blobs: unknown;
   invalidateQueries(): void;
 }

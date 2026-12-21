@@ -83,7 +83,7 @@ describe("snapDelta candidate prefilter (item 8)", () => {
     const far: SnapNode[] = Array.from({ length: 500 }, (_, i) => ({
       id: 100 + i, x: 100000 + i * 500, y: -100000 - i * 500, w: 200, h: 100,
     }));
-    for (const [dx, dy] of [[198, 0], [150, 40], [425, 0], [0, 190], [100, 100]]) {
+    for (const [dx = 0, dy = 0] of [[198, 0], [150, 40], [425, 0], [0, 190], [100, 100]]) {
       expect(snapDelta([...near, ...far], [], drag, dx, dy))
         .toEqual(snapDelta(near, [], drag, dx, dy));
     }

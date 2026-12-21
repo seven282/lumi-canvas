@@ -65,7 +65,7 @@ describe("对话模板库：收藏与最近使用", () => {
 describe("对话模板库：接线与版本", () => {
   test("对话面板挂模板库，旧写死标签已移除", () => {
     const composer = read("client/src/components/panels/AiChatComposer.tsx");
-    expect(composer).toContain("<SkillPanel");
+    expect(composer).toContain("<SkillPickerDialog");
     expect(composer).toContain("ASSISTANT_MODES");
     expect(composer).not.toContain('["换表情", "换一个表情，其他不变"]');
     const library = read(

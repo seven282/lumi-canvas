@@ -6,6 +6,7 @@ import { Database } from "bun:sqlite";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Actions } from "../server/src/actions";
 import { applyMigrations } from "./migration-harness";
+import { callAction } from "./action-call";
 import { fetchRequired } from "../client/src/lib/export-fetch";
 import { COMPRESS_MAX_IMAGES, exportBatchCompress } from "../client/src/lib/batch-compress";
 import { isBlockedHost } from "../server/src/ai-byok";
@@ -55,22 +56,15 @@ function makeCtx(viewer?: { role: string }) {
   };
 }
 
-type AnyAction = {
-  request: { parse: (args: unknown) => unknown };
-  handler: (ctx: unknown, args: unknown) => Promise<never>;
-};
-const call = async (action: unknown, ctx: unknown, args: unknown) => {
-  const a = action as AnyAction;
-  return a.handler(ctx, a.request.parse(args)) as Promise<Record<string, never>>;
-};
+const call = callAction;
 
 async function boardWithCard(ctx: unknown) {
   const board = await call(Actions.createBoard, ctx, { name: "审查板" });
-  const boardId = board.id as unknown as number;
+  const boardId = board.id;
   const created = await call(Actions.createNode, ctx, {
     boardId, kind: "image", title: "生成卡", x: 0, y: 0, w: 260, h: 320,
   });
-  const node = created.node as unknown as { id: number };
+  const node = created.node;
   return { boardId, nodeId: node.id };
 }
 
@@ -90,8 +84,8 @@ describe("review13 #437 generated thumbnail", () => {
       nodeId, imageBlobKey: up.imageBlobKey,
       thumbBase64: PNG_1PX, thumbMimeType: "image/png",
     });
-    expect(ok.thumbUrl).toContain("blob://");
-    expect(ok.thumbBlobKey).toContain("thumb-");
+    expect(ok.thumbUrl ?? "").toContain("blob://");
+    expect(ok.thumbBlobKey ?? "").toContain("thumb-");
   });
 });
 
@@ -139,13 +133,13 @@ describe("review13 #428/#429 import + delete honesty", () => {
   test("deleteNode on missing card reports deleted=false", async () => {
     const { ctx } = makeCtx();
     const r = await call(Actions.deleteNode, ctx, { id: 99999 });
-    expect(r.deleted).toBe(false);
+    expect(r.deleted).toEqual(false);
   });
 
   test("import strips server-owned fields", async () => {
     const { ctx } = makeCtx();
     const board = await call(Actions.createBoard, ctx, { name: "导入板" });
-    const boardId = board.id as unknown as number;
+    const boardId = board.id;
     await call(Actions.importCards, ctx, {
       boardId,
       cards: [{
@@ -219,12 +213,12 @@ describe("review13 pure logic", () => {
     attachGeneratedThumbnail(1, null, null, () => { patched = true; });
     attachGeneratedThumbnail(1, "key", "", () => { patched = true; });
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = (async () => new Response("nope", { status: 404 })) as typeof fetch;
+    globalThis.fetch = (async () => new Response("nope", { status: 404 })) as unknown as typeof fetch;
     try {
       attachGeneratedThumbnail(1, "key", "blob://missing", () => { patched = true; });
       await new Promise((r) => setTimeout(r, 30));
       globalThis.fetch = (async () =>
-        new Response(new Blob(["x"], { type: "text/plain" }))) as typeof fetch;
+        new Response(new Blob(["x"], { type: "text/plain" }))) as unknown as typeof fetch;
       attachGeneratedThumbnail(1, "key", "blob://text", () => { patched = true; });
       await new Promise((r) => setTimeout(r, 30));
     } finally {

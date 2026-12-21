@@ -90,7 +90,7 @@ describe("ui primitives render states", () => {
       <MenuGroup>
         <MenuItem>复制</MenuItem>
         <MenuDivider />
-        <MenuItem danger>删除</MenuItem>
+        <MenuItem tone="danger">删除</MenuItem>
       </MenuGroup>,
     );
     expect(menu).toContain("复制");

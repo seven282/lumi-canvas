@@ -53,7 +53,7 @@ describe("shot pipeline (v1.6.57)", () => {
   });
 
   test("per-shot generation: one job per unaccepted shot, passed skip", () => {
-    const shots = [
+    const shots: { id: number; title: string; data: Record<string, string> }[] = [
       { id: 1, title: "镜1", data: { qcVerdict: "通过", prompt: "a" } },
       { id: 2, title: "镜2", data: { qcVerdict: "需修复", prompt: "b" } },
       { id: 3, title: "镜3", data: { action: "跳", camera: "固定机位" } },
@@ -66,7 +66,7 @@ describe("shot pipeline (v1.6.57)", () => {
   });
 
   test("film plan: segments, transitions, subtitles, audio mix alignment", () => {
-    const shots = [
+    const shots: { id: number; title: string; data: Record<string, string> }[] = [
       { id: 1, title: "镜1", data: { duration: "3", dialogue: "周末到啦", trans: "叠化" } },
       { id: 2, title: "镜2", data: { duration: "3", dialogue: "", trans: "" } },
       { id: 3, title: "镜3", data: { duration: "3", dialogue: "还是躺平吧" } },

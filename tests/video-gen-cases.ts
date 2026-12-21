@@ -31,7 +31,7 @@ export function registerVideoGenCases({ call, makeCtx, PNG_1PX }: Deps) {
 
       let createBody = "";
       let pollCount = 0;
-      setByokFetchForTest(async (url, init) => {
+      setByokFetchForTest(async (_url, init) => {
         const json = (value: unknown) => ({
           ok: true,
           status: 200,
@@ -63,7 +63,7 @@ export function registerVideoGenCases({ call, makeCtx, PNG_1PX }: Deps) {
           status: 200,
           headers: { "content-type": "video/mp4" },
         });
-      }) as typeof fetch;
+      }) as unknown as typeof fetch;
       try {
         const started = await call(Actions.startShotVideo, ctx, {
           modelId: saved.model.id,
