@@ -266,8 +266,14 @@ describe("review11 #357/#363 rate limit + upload order", () => {
       boardId: node.boardId, kind: "audio", title: "配音", x: 0, y: 400,
       w: 272, h: 200, color: "orange", data: {},
     });
-    ctx.sqlite.exec(
+    // Review14 #469: the json_valid CHECK rejects '{broken'
+    // outright; a valid-JSON non-object is the remaining
+    // corrupt shape the handler guard must still refuse.
+    expect(() => ctx.sqlite.exec(
       `UPDATE nodes SET data = '{broken' WHERE id = ${audio.node.id}`,
+    )).toThrow();
+    ctx.sqlite.exec(
+      `UPDATE nodes SET data = '"broken"' WHERE id = ${audio.node.id}`,
     );
     // Minimal MP3 frame header bytes the sniffer accepts.
     const mp3 = Buffer.from([0xff, 0xfb, 0x90, 0x00, 0, 0, 0, 0]);

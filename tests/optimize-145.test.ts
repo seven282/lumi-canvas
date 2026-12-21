@@ -2,7 +2,7 @@
 // shot notes, text-to-film script splitting, smart subtitle
 // alignment (cue splitting + one-tap duration alignment).
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import { subtitleCuesOf } from "../client/src/lib/timeline-keyframes";
 import { formatModelPrompt, shotPartsOf } from "../client/src/lib/video";
 import {
@@ -17,8 +17,6 @@ import {
   withKeyframeNote,
 } from "../client/src/lib/video-batch";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("多关键帧镜头：预设、描述与提示词", () => {
   test("预设是首尾/三/五关键帧", () => {

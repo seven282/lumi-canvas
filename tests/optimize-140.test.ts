@@ -3,21 +3,19 @@
 // 画布性能剖析面板 (3s frame sampling in 运行状态) and 生成成本统计
 // (generation counts by day/orientation/board, no invented money).
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { read, root } from "./source-read";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { frameStats } from "../client/src/lib/perf-profile";
 import {
-  aggregateGenerationStats,
+  assembleGenerationStats,
   generationDayKey,
 } from "../server/src/generation-stats";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("工程：600 行上限", () => {
   test("全部源文件 ≤600 行，目录护栏已收紧到 600", () => {
-    const root = new URL("..", import.meta.url).pathname;
-    const walk = (dir: string): string[] =>
+        const walk = (dir: string): string[] =>
       readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
         e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`],
       );
@@ -150,51 +148,35 @@ describe("画布性能剖析：帧统计", () => {
 
 describe("生成成本统计：聚合", () => {
   const now = Date.UTC(2026, 11, 19, 4, 0, 0); // 上海 12:00
-  const row = (hoursAgo: number, orientation = "portrait", boardId = 1) => ({
-    createdAtMs: now - hoursAgo * 3_600_000,
-    orientation,
-    boardId,
-  });
 
   test("今天/近7天/近30天与方向、项目排行", () => {
-    const stats = aggregateGenerationStats(
-      [
-        row(1),
-        row(2, "landscape"),
-        row(30, "portrait", 2),
-        row(24 * 10, "square", 2),
-        row(24 * 40),
-      ],
-      { 1: "小鹿lumi", 2: "青禾健康" },
-      now,
-      480,
-    );
+    const stats = assembleGenerationStats({
+      sampled: 5, today: 2, last7Days: 3, last30Days: 4,
+      byOrientation: [{ orientation: "portrait", count: 3 }, { orientation: "landscape", count: 1 }, { orientation: "square", count: 1 }],
+      dayCounts: new Map([["2026-12-19", 2], ["2026-12-18", 1]]),
+      byBoard: [{ boardId: 1, count: 3 }, { boardId: 2, count: 2 }],
+    }, { 1: "小鹿lumi", 2: "青禾健康" }, now, 480);
     expect(stats.sampled).toBe(5);
     expect(stats.today).toBe(2);
     expect(stats.last7Days).toBe(3);
     expect(stats.last30Days).toBe(4);
     expect(stats.byOrientation[0]).toEqual({ orientation: "portrait", count: 3 });
-    expect(stats.byBoard[0]).toEqual({
-      boardId: 1,
-      boardName: "小鹿lumi",
-      count: 3,
-    });
+    expect(stats.byBoard[0]).toEqual({ boardId: 1, boardName: "小鹿lumi", count: 3 });
     expect(stats.byDay).toHaveLength(14);
     expect(stats.byDay[13]).toEqual({ day: "2026-12-19", count: 2 });
     expect(stats.byDay[0]?.day).toBe("2026-12-06");
   });
 
   test("时区偏移决定今天的边界", () => {
-    // UTC 2026-12-18 17:30 = 上海 12-19 01:30
     const ms = Date.UTC(2026, 11, 18, 17, 30);
     expect(generationDayKey(ms, 480)).toBe("2026-12-19");
     expect(generationDayKey(ms, 0)).toBe("2026-12-18");
   });
 
   test("已删除项目与空记录如实呈现", () => {
-    const stats = aggregateGenerationStats([row(1, "square", 99)], {}, now, 480);
+    const stats = assembleGenerationStats({ sampled: 1, today: 1, last7Days: 1, last30Days: 1, byOrientation: [{ orientation: "square", count: 1 }], dayCounts: new Map(), byBoard: [{ boardId: 99, count: 1 }] }, {}, now, 480);
     expect(stats.byBoard[0]?.boardName).toBe("已删除项目");
-    const empty = aggregateGenerationStats([], {}, now, 480);
+    const empty = assembleGenerationStats({ sampled: 0, today: 0, last7Days: 0, last30Days: 0, byOrientation: [], dayCounts: new Map(), byBoard: [] }, {}, now, 480);
     expect(empty.today).toBe(0);
     expect(empty.byDay.every((d) => d.count === 0)).toBe(true);
   });

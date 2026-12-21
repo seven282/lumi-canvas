@@ -4,7 +4,8 @@
 // structured prompt editing in the generate panel and smart albums
 // in the asset panel. No new entry points.
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { read, root } from "./source-read";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   composeStructuredPrompt,
@@ -15,8 +16,6 @@ import { albumSummary, smartAlbums } from "../client/src/lib/smart-album";
 import { snapDelta, type SnapDrag, type SnapNode } from "../client/src/lib/canvas-snap";
 import { contrastRatio } from "../client/src/lib/primitives";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const lines = (path: string) => read(path).split("\n").length;
 
 describe("生成：提示词结构化编辑", () => {
@@ -151,8 +150,7 @@ describe("工程：审查拆分护栏", () => {
     }
   });
   test("全仓源文件无一超过 800 行", () => {
-    const root = new URL("..", import.meta.url).pathname;
-    const walk = (dir: string): string[] =>
+        const walk = (dir: string): string[] =>
       readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
         const rel = `${dir}/${e.name}`;
         return e.isDirectory() ? walk(rel) : [rel];

@@ -4,14 +4,13 @@
 // that drift is what would silently re-break GitHub CI, where
 // the real SDK cannot be installed (see tests/preload.ts).
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { read } from "./source-read";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ensureSdkStub } from "../scripts/sdk-stub.mjs";
 import { createActionClient, fileToBase64, z } from "./sdk-shim";
 
-const root = new URL("..", import.meta.url).pathname;
-const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 describe("sdk shim string/number semantics", () => {
   test("trim runs before min/max, like zod", () => {

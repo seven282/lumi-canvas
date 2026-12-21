@@ -5,11 +5,10 @@
 // element's own scroll timeline is the affordance. The v1.5.2
 // thin floating thumb + --scroll-thumb tokens were removed.
 import { describe, expect, test } from "bun:test";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { read, root } from "./source-read";
+import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
-const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 function tsxFiles(dir: string): string[] {
   return readdirSync(join(root, dir)).flatMap((name) => {

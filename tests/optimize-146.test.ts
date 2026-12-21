@@ -2,7 +2,7 @@
 // size extension, generation-record reuse, AI batch rename,
 // multi-signal find-similar.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import {
   SIZE_EXTEND_PRESETS,
   baseTitleOf,
@@ -14,8 +14,6 @@ import { recipeOfGeneration, recipeSummary, seedFromPrompt } from "../client/src
 import { similarNodes } from "../client/src/lib/smart-assets";
 import { renameDigest, renamePlan, sanitizeAiName } from "../server/src/ai-rename";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 const src = (id: number, title: string, x = 0, y = 0) => ({
   id, title, x, y, w: 300, h: 400, color: "orange",

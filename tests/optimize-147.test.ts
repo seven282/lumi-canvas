@@ -2,7 +2,7 @@
 // contract, toast kind inference, skeleton loading, menu shortcut
 // hints, micro-interactions on the duration token (120ms since v1.6.30).
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import {
   isErrorNoticeText,
   isTopmostDialog,
@@ -10,8 +10,6 @@ import {
   noticeStayMs,
 } from "../client/src/lib/polish";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("toast 文案统一", () => {
   test("失败类文案自动是错误样式，不再绿勾", () => {

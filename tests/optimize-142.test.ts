@@ -6,7 +6,7 @@
 // control, both driven by lib/lottie-playback.ts via
 // hooks/useLottiePlayback.ts.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import {
   initialLottiePlayback,
   lottieIsPlaying,
@@ -15,8 +15,6 @@ import {
   type LottiePlaybackState,
 } from "../client/src/lib/lottie-playback";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 const run = (
   state: LottiePlaybackState,

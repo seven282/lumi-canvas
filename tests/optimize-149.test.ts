@@ -3,11 +3,9 @@
 // instructions), DateField chips instead of raw yyyy-mm-dd
 // placeholders, compact empty kanban columns, radius tokens.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import { dateChipLabel } from "../client/src/lib/card-due";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("对话框：提示词在输入框上面", () => {
   const src = read("client/src/components/panels/AiChatComposer.tsx");

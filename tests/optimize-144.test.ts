@@ -1,7 +1,7 @@
 // v1.4.4 round (researched plan batch 2): 主体资产库 （主图+3辅助
 // 图+音色+@名整包跨项目） + 对话 @引用 + 风格参考权重 (sref-style).
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import {
   applyMention,
   filterMentions,
@@ -19,8 +19,6 @@ import {
 import { parseGenStrength } from "../client/src/lib/gen-strength";
 import { withStyleDescription } from "../server/src/core";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 const CANDIDATES: MentionCandidate[] = [
   { id: 1, kind: "image", title: "lumi 表情九宫格", alias: "", hasImage: true },

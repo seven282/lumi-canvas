@@ -6,11 +6,10 @@
 // scripts/check-tokens.mjs enforces zero raw values; these
 // tests pin the scale and the unified surfaces.
 import { describe, expect, test } from "bun:test";
-import { readFileSync, readdirSync } from "node:fs";
+import { read, root } from "./source-read";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
-const read = (path: string) => readFileSync(join(root, path), "utf8");
 const walk = (dir: string): string[] =>
   readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`],

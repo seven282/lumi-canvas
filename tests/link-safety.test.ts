@@ -2,6 +2,7 @@
 // allowlist, blocked schemes, obfuscation, protocol-relative
 // normalisation, relative links, and text segmentation.
 import { describe, expect, test } from "bun:test";
+import { read } from "./source-read";
 import {
   classifyLink,
   isOpenableLink,
@@ -158,7 +159,7 @@ describe("splitLinkSegments", () => {
 
 describe("source guard: one opening path", () => {
   test("no window.open anywhere; _blank only in LinkifiedText", async () => {
-    const { readdirSync, readFileSync } = await import("node:fs");
+    const { readdirSync } = await import("node:fs");
     const { join } = await import("node:path");
     const root = join(import.meta.dir, "..", "client", "src");
     const walk = (dir: string): string[] =>
@@ -167,7 +168,7 @@ describe("source guard: one opening path", () => {
       );
     for (const file of walk(root)) {
       if (!/\.(ts|tsx)$/.test(file)) continue;
-      const src = readFileSync(file, "utf8");
+      const src = read(file.slice(file.indexOf("client/src/")));
       expect(src.includes("window.open")).toBe(false);
       if (!file.endsWith("LinkifiedText.tsx")) {
         expect(src.includes('"_blank"')).toBe(false);

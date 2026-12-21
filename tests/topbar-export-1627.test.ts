@@ -3,14 +3,9 @@
 // no labelled pill). Guards against the text pill creeping
 // back and pins the accessible name + busy state.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { read } from "./source-read";
 
-const root = new URL("..", import.meta.url).pathname;
-const topBar = readFileSync(
-  join(root, "client/src/components/chrome/TopBarActions.tsx"),
-  "utf8",
-);
+const topBar = read("client/src/components/chrome/TopBarActions.tsx");
 
 describe("顶栏导出纯图标 v1.6.27", () => {
   test("导出是与搜索/更多同规格的 plain IconButton", () => {
@@ -30,7 +25,7 @@ describe("顶栏导出纯图标 v1.6.27", () => {
     expect(topBar).toContain('aria-label={exportBusy ? "导出中…" : "导出"}');
     expect(topBar).toContain("只读预览中不能导出");
     expect(topBar).toContain('"导出中…"');
-    expect(topBar).toContain("<Spinner size={ICON_SIZE.md} />");
+    expect(topBar).toContain("loading={exportBusy != null}");
   });
 
   test("菜单展开态与相邻按钮一致（surface-2 底）", () => {

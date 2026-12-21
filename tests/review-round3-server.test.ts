@@ -4,8 +4,9 @@
 // review-fix-a, so a guard statement placed first must stop
 // the whole batch before any update lands.
 import { describe, expect, test } from "bun:test";
+import { read } from "./source-read";
 import { Database } from "bun:sqlite";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Actions } from "../server/src/actions";
@@ -24,7 +25,7 @@ function makeCtx(hooks: { beforeBatch?: () => void } = {}) {
     .filter((f) => f.endsWith(".sql"))
     .sort();
   for (const file of migrations) {
-    const sql = readFileSync(join(root, "drizzle", file), "utf8");
+    const sql = read(`drizzle/${file}`);
     for (const stmt of sql.split("--> statement-breakpoint")) {
       if (stmt.trim()) sqlite.exec(stmt.trim());
     }

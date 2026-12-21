@@ -3,7 +3,8 @@
 // 参考图标注 (annotation circles ride into generation + export) and
 // 批量压缩 (batch re-encode ZIP with honest size reporting).
 import { describe, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { read, root } from "./source-read";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   annotationNoteLines,
@@ -26,13 +27,10 @@ import {
   withReferenceAnnotations,
 } from "../server/src/core";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("工程：行数上限（v1.4.0 再收紧到 600）", () => {
   test("全部源文件 ≤600 行，目录护栏已收紧到 600", () => {
-    const root = new URL("..", import.meta.url).pathname;
-    const walk = (dir: string): string[] =>
+        const walk = (dir: string): string[] =>
       readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
         e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`],
       );

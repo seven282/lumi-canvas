@@ -373,3 +373,38 @@ export const privilegedContracts = definePrivilegedContracts({
     timeoutMs: 10_000,
   },
 });
+
+/** Drift-gate completions (review #421): every SDK name the
+ *  source imports must exist here too, so CI test renders load
+ *  the same module surface as local. Types are erased; runtime
+ *  stubs throw/no-op loudly instead of faking behaviour. */
+export type ApiRequest<C, K extends keyof C> = C[K] extends {
+  request: { _output: infer R };
+} ? R : never;
+export type ApiResponse<C, K extends keyof C> = C[K] extends {
+  response: { _output: infer R };
+} ? R : never;
+export type ActionsModule = Record<string, unknown>;
+export interface Ctx {
+  db<T>(): unknown;
+  blobs: unknown;
+  invalidateQueries(): void;
+}
+export function setFailureNoticeText(
+  _text: string | (() => string),
+): void {}
+export function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+export const spaceQueryClient = {
+  getQueryData: () => undefined,
+  setQueryData: () => undefined,
+  invalidateQueries: async () => undefined,
+};
+export function actionFields(): Record<string, Record<string, object>> {
+  return {};
+}

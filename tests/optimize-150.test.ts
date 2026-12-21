@@ -3,15 +3,13 @@
 // text through the existing commit path. Pure logic in
 // lib/task-list; rendering guards read the component source.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import {
   parseTaskLine,
   taskStats,
   toggleTaskLine,
 } from "../client/src/lib/task-list";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("任务清单解析", () => {
   test("基本形：- [ ] / - [x] / * [ ] / [X] 大写", () => {

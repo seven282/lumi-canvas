@@ -51,10 +51,11 @@ describe("ZoomBar 比例菜单（行为渲染）", () => {
     expect(html).toContain('aria-expanded="true"');
     expect(html).toContain("50%");
   });
-  test("菜单含适应全部与 100/50/200 三档，当前档有勾", () => {
+  test("菜单只含 100/50/200 三档（适应全部是相邻图标单入口，#452），当前档有勾", () => {
     const html = renderToString(<ZoomBar {...zoomProps} />);
     expect(html).toContain('aria-label="缩放菜单"');
-    expect(html).toContain("适应全部");
+    expect(html).toContain('aria-label="适应全部卡片"');
+    expect(html).not.toContain(">适应全部</span>");
     expect(html).toContain('aria-label="缩放到 100%"');
     expect(html).toContain('aria-label="缩放到 50%"');
     expect(html).toContain('aria-label="缩放到 200%"');

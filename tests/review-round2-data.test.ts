@@ -6,8 +6,9 @@
 // against in-memory SQLite built from shipped migrations, same
 // harness shape as tests/integration.test.ts.
 import { describe, expect, test } from "bun:test";
+import { read } from "./source-read";
 import { Database } from "bun:sqlite";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Actions } from "../server/src/actions";
@@ -20,7 +21,7 @@ function makeCtx() {
     .filter((f) => f.endsWith(".sql"))
     .sort();
   for (const file of migrations) {
-    const sql = readFileSync(join(root, "drizzle", file), "utf8");
+    const sql = read(`drizzle/${file}`);
     for (const stmt of sql.split("--> statement-breakpoint")) {
       const trimmed = stmt.trim();
       if (trimmed) sqlite.exec(trimmed);
@@ -235,12 +236,20 @@ describe("review round 2: capacity, ids, deletes, budget (43/58/61)", () => {
 });
 
 describe("review round 2: retention + snapshot bytes + bak gate (62/63/77)", () => {
-  test("migration chain leaves no *_bak_* tables", () => {
+  test("migration chain leaves only in-retention *_bak_* tables", () => {
     const ctx = makeCtx();
     const rows = ctx.sqlite
       .query("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%\\_bak\\_%' ESCAPE '\\'")
       .all() as Array<{ name: string }>;
-    expect(rows).toEqual([]);
+    // Review14 #469: 0019's rebuild backups stay for one full
+    // migration cycle (drop in 0021+, check-migrations gate);
+    // anything older must already be gone.
+    expect(rows.map((r) => r.name).sort()).toEqual([
+      "ai_models_bak_20261221", "boards_bak_20261221",
+      "card_templates_bak_20261221", "edges_bak_20261221",
+      "nodes_bak_20261221", "snapshots_bak_20261221",
+      "trash_items_bak_20261221",
+    ]);
     const cols = ctx.sqlite.query("PRAGMA table_info(boards)").all() as Array<{ name: string }>;
     expect(cols.map((c) => c.name)).toContain("rev");
   });

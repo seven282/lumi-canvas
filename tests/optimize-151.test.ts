@@ -3,11 +3,10 @@
 // native checkbox replaced, native range/select share one CSS
 // spec. Source guards keep new surfaces from re-rolling their own.
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { read, root } from "./source-read";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
-const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 function tsxFiles(dir: string): string[] {
   return readdirSync(join(root, dir)).flatMap((name) => {

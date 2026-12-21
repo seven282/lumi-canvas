@@ -3,11 +3,13 @@
 // returns per-statement results like the Space runtime, so CAS
 // returning checks are actually exercised.
 import { describe, expect, test } from "bun:test";
+import { read } from "./source-read";
 import { Database } from "bun:sqlite";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Actions } from "../server/src/actions";
+import { BLOB_TOMBSTONE_GRACE_MS, sweepBlobTombstones } from "../server/src/shared-blobs";
 import {
   expectedUpdatedAtSchema,
   remapDataRefs,
@@ -30,7 +32,7 @@ function makeCtx(hooks: {
     .filter((f) => f.endsWith(".sql"))
     .sort();
   for (const file of migrations) {
-    const sql = readFileSync(join(root, "drizzle", file), "utf8");
+    const sql = read(`drizzle/${file}`);
     for (const stmt of sql.split("--> statement-breakpoint")) {
       if (stmt.trim()) sqlite.exec(stmt.trim());
     }
@@ -224,6 +226,9 @@ describe("fix 3: server-produced data clamped, tolerant restore", () => {
     );
     const trash2 = await call(Actions.listTrash, ctx, {});
     await call(Actions.purgeTrash, ctx, { id: trash2.items[0].id });
+    // #434: purge tombstones; sweep after grace really deletes.
+    expect(ctx.deletedBlobs).not.toContain("img/leak.png");
+    await sweepBlobTombstones(ctx as never, Date.now() + BLOB_TOMBSTONE_GRACE_MS + 1);
     expect(ctx.deletedBlobs).toContain("img/leak.png");
   });
 

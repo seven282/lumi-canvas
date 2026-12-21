@@ -295,7 +295,12 @@ describe("141/143/165 pure guards", () => {
     const { ctx, sqlite } = makeCtx();
     const { mk } = await seed(ctx);
     const audio = await mk("配音", "audio");
-    sqlite.query("UPDATE nodes SET data = '{broken' WHERE id = ?").run(audio.node.id);
+    // Review14 #469: '{broken' is CHECK-rejected now; use a
+    // valid-JSON non-object as the corrupt shape.
+    expect(() =>
+      sqlite.query("UPDATE nodes SET data = '{broken' WHERE id = ?").run(audio.node.id),
+    ).toThrow();
+    sqlite.query(`UPDATE nodes SET data = '"broken"' WHERE id = ?`).run(audio.node.id);
     // Minimal WAV header bytes the sniffer accepts.
     const wav = Buffer.concat([
       Buffer.from("RIFF"), Buffer.from([36, 0, 0, 0]), Buffer.from("WAVEfmt "),
@@ -306,7 +311,7 @@ describe("141/143/165 pure guards", () => {
       mimeType: "audio/wav", fileName: "a.wav", durationSec: "1", waveform: "",
     })).rejects.toThrow("损坏");
     const row = sqlite.query("SELECT data FROM nodes WHERE id = ?").get(audio.node.id) as { data: string };
-    expect(row.data).toBe("{broken");
+    expect(row.data).toBe('"broken"');
   });
 });
 

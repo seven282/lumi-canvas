@@ -5,11 +5,10 @@
 // The old round's test now parses BUDGET and guards caps; the
 // exact current budget is pinned here, in the current round.
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { read, root } from "./source-read";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 const parseBudget = () => {
   const bundle = read("scripts/check-bundle.mjs");
@@ -30,8 +29,7 @@ describe("CI 修复：包体积预算不再钉死旧字符串", () => {
   });
 
   test("旧轮次测试不钉死预算字符串（漏同步不再红 CI）", () => {
-    const root = new URL("..", import.meta.url).pathname;
-    const files = readdirSync(join(root, "tests")).filter((f) =>
+        const files = readdirSync(join(root, "tests")).filter((f) =>
       f.endsWith(".test.ts"),
     );
     expect(files.length).toBeGreaterThan(20);

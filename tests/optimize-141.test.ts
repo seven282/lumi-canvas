@@ -6,7 +6,7 @@
 // Make Real selection->AI->write-back, open-source infinite
 // canvas prompt libraries.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import {
   CHAT_TEMPLATES,
   CHAT_TEMPLATE_CONTEXTS,
@@ -20,8 +20,6 @@ import {
   toggleTemplateFavorite,
 } from "../client/src/lib/chat-templates";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("对话模板库：目录与分组", () => {
   test("五组齐全，每组至少 6 个模板，id 唯一", () => {
