@@ -80,7 +80,11 @@ const assetsDir = join(root, "client/dist/assets");
 // Small step JS 1.515->1.550MB, total 1.615->1.6519MB.
 // v1.6.61 dist: JS 1,549,135 / CSS 101,943 / total 1,651,078
 // — headroom <0.1%, CSS 43B over; held, displace weight (#399).
-const BUDGET = { js: 1_550_000, css: 101_900, total: 1_651_900 };
+// v1.6.64: tunable-transition suite net-adds client code;
+// measured JS 1,555,919 / CSS 101,874 / total 1,657,793 after
+// glossary/copy displacement. Small step JS 1.550->1.5565MB,
+// total 1.6519->1.6584MB, CSS holds; down only from here.
+const BUDGET = { js: 1_556_500, css: 101_900, total: 1_658_400 };
 // Gzip budgets (review item 18): what the phone actually
 // downloads/parses over the wire. Set from the measured build
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and

@@ -237,7 +237,7 @@ export function TimelineSmooth(props: {
             {PIP_TRANSITIONS.map((preset) => (
               <Chip key={preset.key} label={preset.label}
                 pressed={pipTransitionOf(data) === preset.key}
-                ariaLabel={`转场预设：${preset.label}（下一镜画中画层覆盖本镜）`}
+                ariaLabel={`转场预设：${preset.label}`}
                 onClick={() => patch({ pipTransition: preset.key })} />
             ))}
           </div>
@@ -283,7 +283,7 @@ export function TimelineSmooth(props: {
                   onClick={() => patch({ transAlign: a.key })} />
               ))}
               <Button variant="ghost" size="sm"
-                aria-label="将当前转场设为默认并应用全部镜头"
+                aria-label="默认转场应用全部"
                 onClick={() => {
                   const fix = {
                     pipTransition: pipTransitionOf(data),
