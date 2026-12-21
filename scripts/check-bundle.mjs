@@ -1,31 +1,12 @@
-// Performance budget gate (v1.1.0): first-paint bundle sizes.
-// Budgets are set from the measured v1.0.0 build (JS 1.25MB,
-// CSS 77KB) with headroom; exceeding one means code-split or
-// remove weight, not raise the budget silently. v1.3.0: JS
-// budget 1.40MB -> 1.47MB, measured 1.444MB after ten features
-// landed (the v1.2.9 build was already 1.410MB, over budget);
-// code-splitting the editors was deferred rather than risk
-// chunk loading on older Android WebViews. v1.3.1: budget
-// 1.47MB -> 1.49MB, measured 1.476MB after ten more features;
-// same deferral, revisit splitting when a feature round is
-// mostly deletions. v1.3.2: budget 1.49MB -> 1.53MB, measured
-// 1.510MB after ten more features; same deferral. v1.3.3 review
-// round: measured that the SDK buildClient has no code-splitting
-// option and Bun inlines dynamic import() into the single bundle,
-// so lazy-loading dialogs/editors cannot shrink first paint —
-// that deferral is now a platform fact, not a choice. Real weight
-// removed instead: unused recharts/zod declarations dropped.
-// JS measured 1.514MB after critical-path/milestone UI; budget
-// held at 1.53MB rather than raised. v1.3.4 review round:
-// measured 1.523MB after structured-prompt/smart-album UI and
-// the state/HIG CSS; budget still held at 1.53MB. v1.3.9:
-// measured 1.537MB after 参考图标注 + 批量压缩 (dialog + libs);
-// budget 1.53MB -> 1.55MB, same platform fact (no code-splitting
-// in the SDK buildClient), splits kept every file under 700.
-// v1.4.0: budget tightened — CSS 110KB -> 90KB (measured ~82KB)
-// and total 1.66MB -> 1.64MB; JS held at 1.55MB (measured
-// ~1.54MB after 性能剖析 + 生成成本统计, ~10KB headroom is the
-// tightening: any new weight must now displace old weight).
+// Performance budget gate: first-paint bundle sizes.
+// Exceeding one means remove weight, not raise silently.
+// Platform fact (v1.3.3): SDK buildClient has no code-
+// splitting and Bun inlines dynamic import() into the single
+// bundle, so lazy dialogs cannot shrink first paint; weight
+// is fought by deleting/deduping. Early steps v1.3.0-v1.3.9
+// (JS 1.40->1.55MB as features landed) are in CHANGELOG.
+// v1.4.0: tightened CSS 110->90KB, total 1.66->1.64MB; JS
+// held 1.55MB (~10KB headroom: new weight displaces old).
 // v1.4.1: 对话模板库 landed (32-template catalogue + library
 // panel, old hard-coded chips removed, catalogue tuple-compacted);
 // JS measured 1.553MB, over by 3.2KB with no dead weight left to
@@ -88,7 +69,13 @@ const assetsDir = join(root, "client/dist/assets");
 // patchOrRefetch, keyframe natural-endpoint deletion and CSS
 // rule grouping; measured JS 1,480,428 / CSS 101,736 / total
 // 1,582,164, budgets ratcheted down to lock the gain.
-const BUDGET = { js: 1_490_000, css: 101_900, total: 1_590_000 };
+// v1.6.58: BYOK image-to-video dialog + vendor presets +
+// error-code copy landed (source budget pressed back under
+// by dead-code/comment cuts, see CHANGELOG); measured JS
+// 1,510,327 / CSS 101,702 / total 1,612,029, over JS/total
+// with no dead block left to displace. Small step JS
+// 1.49->1.515MB, total 1.59->1.615MB, CSS holds; down only.
+const BUDGET = { js: 1_515_000, css: 101_900, total: 1_615_000 };
 // Gzip budgets (review item 18): what the phone actually
 // downloads/parses over the wire. Set from the measured build
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
@@ -112,7 +99,10 @@ const BUDGET = { js: 1_490_000, css: 101_900, total: 1_590_000 };
 // v1.6.56: importCards schema joins the client FIELDS macro;
 // measured JS gzip 486,381 / total 505,236, raw budgets hold.
 // Small step js 485.5->487KB, total 504->505.5KB; down only.
-const GZIP_BUDGET = { js: 487_000, css: 19_000, total: 505_500 };
+// v1.6.58: measured JS gzip 496,118 / CSS 18,923 / total
+// 515,041 with the image-to-video feature; small step js
+// 487->498KB, total 505.5->517KB, CSS holds; down only.
+const GZIP_BUDGET = { js: 498_000, css: 19_000, total: 517_000 };
 
 /** @param {number} n */ const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 

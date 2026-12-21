@@ -3,7 +3,7 @@
 // and shot durations can be aligned to their dialogue in one tap.
 import { estimateSpeechSeconds } from "./video-audio";
 
-/* ---- Subtitle alignment （智能字幕对齐） --------------------------- */
+/* ---- Subtitle alignment （智能字幕对齐） --- */
 
 const CUE_MAX_CHARS = 16;
 

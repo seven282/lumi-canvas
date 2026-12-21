@@ -1,5 +1,4 @@
-// Component engineering (v1.3.3): duplicates + focus split verbatim from
-// useBoardActions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
+// Duplicates + focus, split from useBoardActions.ts.
 import { api } from "../api";
 import { clamp } from "../lib/primitives";
 import { hasCardImage } from "../lib/card-layers";
@@ -29,8 +28,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
   const { updateNode } = props.mutations;
   const { fitAll } = props;
 
-  // Duplicate-image detection: exact shared blobs first, then a
-  // perceptual hash so the same picture uploaded twice is caught too.
+  // Duplicate detection: shared blobs, then perceptual hash.
   const detectDuplicates = useCallback(async () => {
     const imageNodes = nodes.filter((n) => hasCardImage(n));
     if (imageNodes.length < 2) {
@@ -95,8 +93,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
         const root = find(n.id);
         groups.set(root, [...(groups.get(root) ?? []), n]);
       }
-      // Classify each group （重复检测升级）: same file / same
-      // picture / near-duplicate, with a similarity figure.
+      // Classify: same file / picture / near-duplicate.
       const dupes: DuplicateGroup[] = [...groups.values()]
         .filter((g) => g.length > 1)
         .map((nodes) => {
@@ -126,18 +123,14 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     (action: string, detail: string) => {
       void api
         .logClientActivity({ boardId: activeBoardId, action, detail })
-        // This IS the reporting channel: a failed log write has
-        // nowhere further to report to and must never break the
-        // action it was logging.
+        // Failed log write must never break the action.
         .catch(() => undefined);
     },
     [activeBoardId],
   );
 
-  // Merge a duplicate group into the keeper card: tags/fields merged,
-  // edges from the extras rewired onto the keeper (deduped, no
-  // self-loops), then the extra cards go to the trash. Nothing the
-  // extras carried is silently lost.
+  // Merge duplicates into keeper: tags/fields merged, edges
+  // rewired (deduped, no self-loops), extras to trash.
   const mergeDuplicateGroup = useCallback(
     async (group: CanvasNode[], keeperId: number) => {
       const keeper = group.find((n) => n.id === keeperId) ?? group[0];
@@ -216,8 +209,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
       animateViewport({
         k,
         x: rect.width / 2 - (node.x + node.w / 2) * k,
-        // On phones the property sheet covers the bottom ~62%, so
-        // centre the card (and its top bar) in the visible strip.
+        // Phones: sheet covers bottom ~62%; centre in strip.
         y:
           (window.innerWidth < 640 ? rect.height * 0.2 : rect.height / 2) -
           (node.y + node.h / 2) * k,
@@ -233,8 +225,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     [viewport.k, animateViewport, setSelectedId, updateNode],
   );
 
-  // 最近使用: every card the user lands on is remembered (newest
-  // first, deduped) for the search palette's empty-query view.
+  // 最近使用 for the search palette's empty-query view.
   useEffect(() => {
     if (selectedId == null || activeBoardId == null) return;
     const node = nodeById.get(selectedId);
@@ -293,10 +284,8 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     [activeBoardId, nodeById, focusNode, setSelectedId],
   );
 
-  // Step to the previous / next card-search hit: smooth-focus it
-  // (focusNode animates the viewport and highlights the card). On
-  // phones the asset panel covers the canvas, so close it first and
-  // let the floating capsule carry on the navigation.
+  // Step search hits with smooth focus; on phones close the
+  // asset panel first, capsule carries navigation.
   const stepCardSearch = (delta: number) => {
     if (!cardSearchNav || cardSearchNav.boardId !== activeBoardId) return;
     const liveIds = cardSearchNav.hitIds.filter((id) => nodeById.has(id));
@@ -313,9 +302,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     }
   };
 
-  // First open of a board with cards: frame them all (instantly —
-  // the cards themselves stagger in, 35ms apart, capped so the
-  // whole cascade stays inside the 500ms stagger budget).
+  // First open: frame all cards; stagger-in capped at 500ms.
   useEffect(() => {
     if (activeBoardId == null || boardQuery.isPending) return;
     if (fittedBoardsRef.current.has(activeBoardId)) return;

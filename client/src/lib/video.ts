@@ -25,7 +25,7 @@ export * from "./video-fcpxml";
 export * from "./video-otio";
 export * from "./video-xmeml";
 
-/* ---- Model adapters （模型适配） ------------------------------------ */
+/* ---- Model adapters （模型适配） --- */
 
 export interface VideoModel {
 key: string;
@@ -205,7 +205,7 @@ return [...head,...tail].join("；");
 }
 }
 
-/* ---- Image consistency / frame linking （图片一致性） --------------- */
+/* ---- Image consistency / frame linking （图片一致性） --- */
 
 export interface QcCheck {
 key: string;
@@ -265,7 +265,7 @@ return `从「${title || "首帧"}」状态起动：${subject}；第一帧构图
 return `参考「${title || "参考图"}」：${subject}；生成时逐字复用锚点描述，漂移就在接缝处查。`;
 }
 
-/* ---- Shot QC + continuity （质检清单） ------------------------------ */
+/* ---- Shot QC + continuity （质检清单） --- */
 
 export interface ShotQcContext {
 linkedSubjects: number;
@@ -396,7 +396,7 @@ missing: checks.filter((c) => c.status === "missing").length,
 };
 }
 
-/* ---- Edit list / QC report exports （剪辑清单 / 质检报告） ----------- */
+/* ---- Edit list / QC report exports （剪辑清单 / 质检报告） --- */
 
 export interface EditShot {
 seqLabel: string;

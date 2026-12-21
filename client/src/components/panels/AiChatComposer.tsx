@@ -1,5 +1,4 @@
-// AI chat composer （与 AI 对话， v1.2.3 split from AiPanels.tsx
-// so the generate panel and the composer evolve separately).
+// AI chat composer （与 AI 对话）, split from AiPanels.tsx.
 import { api } from "../../api";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
@@ -22,11 +21,9 @@ import { AiModelPicker, AiModelSettings } from "./AiModelSettings";
 import { fellBackNotice } from "../../lib/ai-models";
 import { saveAiResultAsNote } from "../../lib/ai-chat-note";
 
-/** 与 AI 对话 composer: selected pictures ride along as reference
- *  chips; typing @引用 picks any board card (subjects by @名，带主图
- *  与辅助图）; template library (v1.4.1) above the input (v1.4.9); AI quick
- *  tags when one card is selected. Send hands words + referenced
- *  originals to the main chat; results return as new cards. */
+/** Composer: selected pictures as reference chips, @引用
+ *  picks any card, templates above input. Send hands words +
+ *  originals to main chat; results return as new cards. */
 export function AiChatComposer(props: {
   leaving: boolean;
   boardId: number | null;
@@ -51,8 +48,7 @@ export function AiChatComposer(props: {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const single = props.singleNode;
 
-  // A removed chip stays removed while its card stays selected;
-  // deselecting forgets the removal, so re-selecting re-attaches it.
+  // Removed chip stays removed while selected.
   useEffect(() => {
     const live = new Set([
       ...props.refs.map((n) => n.id),
@@ -231,8 +227,7 @@ export function AiChatComposer(props: {
         if (firstId == null) firstId = created.id;
         createdNodes.push(created);
         revDelta += 1;
-        // A failed link is partial success, not silence: the shot
-        // card exists but generation will not see the reference.
+        // Failed link = partial success, reported.
         const linked = await api
           .createEdge({
             boardId: node.boardId,

@@ -23,6 +23,7 @@ const DOMAINS = [
   ["ops", "运行状态与健康检查"],
   ["ops-trash", "回收站"],
   ["ai-models", "自有 AI 模型（BYOK）"], ["import-cards", "批量导入卡片"],
+  ["video-gen", "图生视频（BYOK）"],
 ];
 
 // v1.6.16: ai-ui/bookmarks/subject-assets were missing here, so
@@ -87,7 +88,4 @@ if (process.argv.includes("--check")) {
     process.exit(1);
   }
   console.log(`API 文档最新：${total} 个 action`);
-} else {
-  writeFileSync(path, doc);
-  console.log(`docs/API.md 已生成：${total} 个 action`);
-}
+} else { writeFileSync(path, doc); console.log(`docs/API.md 已生成：${total} 个 action`); }

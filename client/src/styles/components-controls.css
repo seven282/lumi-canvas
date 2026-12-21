@@ -69,9 +69,7 @@
   color: var(--dim);
 }
 @media (hover: hover) { .ui-icon-btn:hover { background: var(--surface-2); color: var(--text); } }
-/* IconButton size rides --ib-size (review 150: 7 size rules
-   deleted for CSS budget); dense sizes keep width on coarse
-   pointers via chrome.css, which overrides width/height. */
+/* IconButton size rides --ib-size; dense width via chrome.css. */
 .ui-icon-square { border-radius: var(--radius-control); }
 .ui-icon-btn.ui-icon-active { background: var(--surface-2); color: var(--accent); }
 .ui-icon-plain { color: inherit; }
@@ -108,11 +106,8 @@
 .ui-row-surface { background: var(--surface-2); }
 .ui-chip-on-accentSoft, .ui-row-accentSoft { background: var(--accent-soft); color: var(--accent); }
 .ui-row-selected { background: var(--surface-2); font-weight: 500; }
-/* Toggle geometry (v1.6.30): iOS HIG switch 51x31 + 27 knob in
-   a 59px hit slot, checkbox/radio box 22px with a 1.5px stroke,
-   radio dot 11px — exact platform geometry, so it lives in the
-   component spec instead of arbitrary-value classes. State
-   colours stay in markup (checked on/off); motion on tokens. */
+/* Toggle geometry: exact iOS sizes in the spec; state
+   colours in markup, motion on tokens. */
 .ui-switch-hit { width: 59px; }
 .ui-switch-track {
   width: 51px;
@@ -141,10 +136,8 @@
   height: 11px;
   transition: background-color var(--dur-micro) var(--ease-standard);
 }
-/* Static surfaces that used to be inline styles (v1.6.30):
-   blurred image placeholder, transparency checkerboard and
-   the UI-design dot grid. Dynamic values (user colours,
-   positions, progress) stay inline by design. */
+/* Static surfaces (placeholder/checkerboard/dot grid);
+   dynamic values stay inline. */
 .img-blur-placeholder {
   position: absolute;
   left: 0;

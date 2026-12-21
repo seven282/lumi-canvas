@@ -110,7 +110,7 @@ export function isDefaultShortcuts(bindings: ShortcutBindings): boolean {
   );
 }
 
-/* ---- Canvas grid density （画布网格密度） ----------------------- */
+/* ---- Canvas grid density （画布网格密度） --- */
 
 export const GRID_DENSITIES = [
   { key: "off", label: "关闭", spacing: 0 },

@@ -101,7 +101,7 @@ export function useKeyboardShortcuts(props: {
     showShortcuts, showTemplates, showTimeline, showTopMore, spaceDownRef, textToolArmed,
     undo, zoomStep,
   } = props;
-  // ---- Keyboard shortcuts (Figma-style) ----------------------------
+  // ---- Keyboard shortcuts (Figma-style) ---
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;

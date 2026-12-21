@@ -1,14 +1,9 @@
-/* Motion system: keyframes + entrance/exit classes.
-   Only transform / opacity / box-shadow animate. */
-/* ---- Motion system -------------------------------------------------
-   Only transform / opacity / box-shadow animate (compositor-friendly
-   and understood by older Android WebViews — no standalone
-   translate/scale properties, no color mix). Entrances decelerate
-   and run longer; exits accelerate at ~65% of the entrance time. */
+/* Motion system: keyframes + entrance/exit classes. */
+/* Only transform/opacity/box-shadow animate (older Android
+   WebViews: no standalone translate/scale, no color mix).
+   Entrances decelerate; exits ~65% of entrance time. */
 
-/* Press feedback (Corporate: scale 0.97, micro duration in, settle on release).
-   Buttons carrying an inline transform (ports, edge delete) keep
-   theirs — inline style wins over this rule, nothing jumps. */
+/* Press feedback scale 0.97; inline transforms win. */
 button {
   transition:
     transform var(--dur-micro) var(--ease-standard),
@@ -19,9 +14,7 @@ button {
 button:active:not(:disabled):not(.no-press) {
   transform: scale(0.97);
 }
-/* Vertically centred floating buttons (image-preview prev/next):
-   centring and press scale compose instead of the press
-   replacing the centring transform and jumping half a height. */
+/* Centred floating buttons: centring + press compose. */
 .center-y { transform: translateY(-50%); }
 button.center-y:active:not(:disabled):not(.no-press) { transform: translateY(-50%) scale(0.97); }
 button[aria-expanded] .chevron-rotate, .help-section .help-chevron { transition: transform var(--dur-standard) var(--ease-standard); }
@@ -45,8 +38,7 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
 .color-swatch[aria-pressed="true"] { transform: scale(1.18); }
 
-/* Cards: shadow/border ease on select; lift while dragging, settle
-   back on release (follow-through). */
+/* Cards ease on select; lift dragging, settle on release. */
 .node-card {
   transition:
     box-shadow var(--dur-standard) var(--ease-standard),
@@ -58,15 +50,13 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
   transform: scale(1.015);
   transition-duration: var(--dur-micro);
 }
-/* Tidy-up glide: left/top only transition while arranging, never
-   while dragging (that would lag behind the finger). */
+/* Tidy glide only while arranging, never dragging. */
 .node-layout-anim {
   transition:
     left var(--dur-layout) var(--ease-standard),
     top var(--dur-layout) var(--ease-standard);
 }
-/* New / first-seen card: rises 14px, scales 0.94 -> 1.015 -> 1
-   (paper material, ~3% overshoot, shadow arrives with it). */
+/* New card rises, ~3% overshoot. */
 @keyframes node-enter {
   0% { opacity: 0; transform: translateY(14px) scale(0.94); }
   70% { opacity: 1; transform: translateY(-2px) scale(1.015); }
@@ -76,9 +66,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
   transform-origin: 50% 60%;
 }
 
-/* Connection ports: grow toward the pointer state; the connect
-   source breathes a ring (ambient layer) while targets pulse once
-   in sympathy. Box-shadow only — inline transform stays untouched. */
+/* Ports grow to pointer; source ring breathes. Shadow only. */
 .port {
   opacity: 0;
   transition:
@@ -87,8 +75,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
     border-color var(--dur-micro) var(--ease-standard),
     box-shadow var(--dur-standard) var(--ease-standard);
 }
-/* Ports stay out of the picture until the card is hovered,
-   keyboard-focused, selected or part of a connection in flight. */
+/* Ports hidden until hover/focus/select/connecting. */
 .node-wrap:hover .port,
 .node-wrap:focus-within .port,
 .port.port-visible {

@@ -2,7 +2,7 @@
 // data.due (either may be missing; a single date is a one-day bar).
 // Pure geometry + labels so the dialog only renders; dates reuse
 // card-due validation so impossible dates never draw a bar.
-import { normalizeDue, todayKey } from "./card-due";
+import { dayNumber, normalizeDue, todayKey } from "./card-due";
 
 export interface GanttCard {
   id: number;
@@ -39,10 +39,6 @@ export interface GanttModel<T extends GanttCard = GanttCard> {
 
 const DAY_MS = 86400000;
 
-function dayNumber(key: string): number {
-  const [y = 1970, mo = 1, d = 1] = key.split("-").map(Number);
-  return Math.round(Date.UTC(y, mo - 1, d) / DAY_MS);
-}
 
 function keyOfDay(day: number): string {
   const date = new Date(day * DAY_MS);

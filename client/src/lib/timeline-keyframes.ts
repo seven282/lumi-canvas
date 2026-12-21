@@ -1,8 +1,5 @@
-// Timeline keyframes + subtitle styles (v1.2.0).
-// Keyframes are percentage marks inside a shot (0 = 首帧, 100 =
-// 尾帧), stored as node.data.keyframes = "0,50,100". Subtitle
-// styles are named presets stored per shot (data.subtitleStyle)
-// and honoured by the ASS export (SRT carries no styling).
+// Timeline keyframes (percent marks, data.keyframes) +
+// subtitle style presets (data.subtitleStyle, ASS export).
 import { applySubOffset, subOffsetOf } from "./subtitle-timing";
 import { splitDialogueCues } from "./subtitle-align";
 import { estimateSpeechSeconds } from "./video-audio";
@@ -129,8 +126,7 @@ function assTime(sec: number): string {
   return `${h}:${pad(m)}:${pad(s)}.${pad(cs)}`;
 }
 
-/** ASS subtitle file with the chosen style baked in — import into
- *  剪映 / Premiere / ffmpeg and the look travels with the text. */
+/** ASS subtitles with style baked in. */
 export function buildAss(cues: AssCue[], style: SubtitleStyle): string {
   const lines = [
     "[Script Info]",
@@ -173,9 +169,8 @@ export function subtitleCuesOf(
     const translation = (shot.data.dialogueEn ?? "").trim();
     const timed = applySubOffset(range, subOffsetOf(shot.data));
     const speaker = linkedVoice?.data.speaker?.trim();
-    // Smart alignment (v1.4.5): a long line becomes several cues
-    // inside the shot, each timed by its reading length. A
-    // translated line stays one cue so the pair never desyncs.
+    // Long lines split into cues by reading length; a
+    // translated line stays one cue (pair never desyncs).
     const pieces = translation ? [text] : splitDialogueCues(text);
     if (pieces.length <= 1) {
       return [{
@@ -207,9 +202,7 @@ export function subtitleCuesOf(
   });
 }
 
-/** Keyframe easing （关键帧缓动）: how motion between keyframes
- *  accelerates, stored per shot as data.keyframeEasing and written
- *  into the edit list so the editor applies the same curve. */
+/** Keyframe easing, stored per shot, written to edit list. */
 export const KEYFRAME_EASINGS = ([["linear", "线性"], ["ease-in", "缓入"], ["ease-out", "缓出"], ["ease-in-out", "缓入缓出"]] as const).map(([key, label]) => ({ key, label }));
 
 export type KeyframeEasing = (typeof KEYFRAME_EASINGS)[number]["key"];
@@ -241,8 +234,7 @@ export function easedProgress(t: number, easing: KeyframeEasing): number {
   }
 }
 
-/** Batch subtitle sizes （字幕批量样式）: one tap sets every shot's
- *  data.subtitleSize; the ASS export honours it over the preset. */
+/** Batch subtitle size; ASS honours it over the preset. */
 export const SUBTITLE_SIZES = [
   { key: "small", label: "小字", fontSize: 40 },
   { key: "standard", label: "标准", fontSize: 48 },
@@ -258,9 +250,8 @@ export function subtitleFontSize(
   return size ? size.fontSize : fallback;
 }
 
-/** Transition presets （转场预设， v1.2.2): named cuts stored as the
- *  shot's data.transition free text (the edit list / storyboard
- *  exports already carry it verbatim). "硬切" is the default. */
+/** Transition presets stored as data.transition text;
+ *  "硬切" default. */
 export const TRANSITION_PRESETS = ([["cut", "硬切"], ["fade", "淡入淡出"], ["dissolve", "叠化"], ["push-in", "推镜转场"], ["pull-out", "拉镜转场"], ["flash", "闪白"], ["black", "黑场"], ["match", "匹配剪辑"]] as const).map(([key, label]) => ({ key, label }));
 
 /** Which preset a stored transition string matches (exact label),
@@ -272,10 +263,7 @@ export function transitionPresetOf(
   return TRANSITION_PRESETS.find((p) => p.label === value) ?? null;
 }
 
-/** Resample waveform peaks to a fixed bar count for the timeline
- *  audio track (max-pooling, so loud moments stay visible).
- *  Peaks are 0..100; the result is clamped to 8..100 so bars
- *  never vanish. */
+/** Resample peaks to fixed bars (max-pooling, clamp 8..100). */
 export function resamplePeaks(peaks: number[], bars: number): number[] {
   if (bars <= 0) return [];
   const clean = peaks.filter((p) => Number.isFinite(p));
@@ -288,8 +276,7 @@ export function resamplePeaks(peaks: number[], bars: number): number[] {
   });
 }
 
-/** Translation coverage （字幕翻译预留）: how many dialogue shots
- *  already carry an English line, for export notices. */
+/** Translation coverage for export notices. */
 export function translationCoverage(
   shots: { data: Record<string, string> }[],
 ): { translated: number; total: number } {

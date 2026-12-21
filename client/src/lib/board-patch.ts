@@ -1,7 +1,6 @@
-// Local board-cache patching (perf item 13): apply single/batch
-// node edits to the cached board instead of refetching up to 5000
-// cards. Untouched nodes keep object identity so NodeCard memo,
-// history snapshots and the offline cache share references.
+// Local board-cache patching: apply edits to the cached
+// board instead of refetching. Untouched nodes keep identity
+// (memo/history/offline cache share references).
 import type { Board, BoardData, CanvasEdge, CanvasNode } from "./types";
 
 /** Returns the patched board, or null when there is nothing to
@@ -20,9 +19,7 @@ export function patchBoardData(
   };
 }
 
-/** Insert-or-replace nodes by id (create/duplicate/clone results),
- *  so a mutation that already returned the node does not need a
- *  full-board refetch (code-review item 9). Null = no cache. */
+/** Insert-or-replace nodes by id; null = no cache. */
 export function upsertBoardNodes(
   old: BoardData | undefined,
   nodes: CanvasNode[],
@@ -78,12 +75,8 @@ export function removeBoardEdges(
   return { ...old, edges: old.edges.filter((e) => !drop.has(e.id)) };
 }
 
-/** Local workspace-cache patch (review 151): after a board-cache
- *  patch the workspace list only needs this board's nodeCount/rev
- *  refreshed — refetching getWorkspace (groupBy over every card)
- *  on every edit was the waste. Untouched boards keep identity;
- *  null = no workspace cache / board not listed (caller may
- *  invalidate instead). */
+/** Patch workspace list nodeCount/rev in place; untouched
+ *  boards keep identity. Null = no cache entry. */
 export function patchWorkspaceBoard(
   old: { boards: Board[]; total: number } | undefined,
   boardId: number,
@@ -99,9 +92,8 @@ export function patchWorkspaceBoard(
   };
 }
 
-/** One structural board change described by what the server
- *  already returned (review 151): upsert these nodes/edges,
- *  remove those ids. Null = no cache to patch. */
+/** One structural change from server results: upsert +
+ *  remove ids. Null = no cache. */
 export function applyNodeEdgePatch(
   old: BoardData | undefined,
   change: {
@@ -136,17 +128,13 @@ export type BoardPatchFn = (
   old: BoardData | undefined,
 ) => BoardData | null;
 
-/** The one local-patch channel every mutation flow uses instead
- *  of invalidateBoard (review 151). revDelta mirrors how many
- *  server mutations in the flow bumped boards.rev (each content
- *  write bumps exactly once), so the cached rev stays exact for
- *  the undo/restore CAS. Returns false when there is no cached
- *  board — the caller then falls back to a full refetch. */
+/** The one local-patch channel instead of invalidateBoard.
+ *  revDelta mirrors server rev bumps (one per write) so the
+ *  cached rev stays exact for undo CAS. False = no cache,
+ *  caller refetches. */
 export type PatchBoard = (fn: BoardPatchFn, revDelta?: number) => boolean;
 
-/** Structural subset of the query client the patcher needs, so
- *  behaviour tests can drive it with a fake and prove no
- *  getBoard/getWorkspace refetch is triggered. */
+/** Query-client subset, so tests can drive it with a fake. */
 export interface BoardCacheClient {
   setQueryData<T>(
     queryKey: unknown[],
@@ -155,10 +143,8 @@ export interface BoardCacheClient {
   invalidateQueries(options: { queryKey: unknown[] }): Promise<unknown>;
 }
 
-/** Patch the cached board + workspace counts in place. Totals
- *  move by the node/edge delta (exact even on a truncated
- *  board); the workspace list is patched, never refetched,
- *  unless it has no cache entry for this board at all. */
+/** Patch board + workspace counts; totals move by delta
+ *  (exact even truncated). */
 export function applyBoardCachePatch(
   client: BoardCacheClient,
   boardId: number | null,
@@ -206,10 +192,7 @@ export function applyBoardCachePatch(
   return true;
 }
 
-/** Patch-or-refetch (v1.6.55): the structural-change idiom
- *  every mutation flow repeated — patch the cached board, and
- *  only when there is no cache fall back to a whole-board
- *  refetch. One home for the fallback reason string. */
+/** Patch-or-refetch idiom; one home for the fallback reason. */
 export function patchOrRefetch(
   patchBoard: PatchBoard,
   invalidate: (reason: string) => void,

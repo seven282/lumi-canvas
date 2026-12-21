@@ -9,9 +9,8 @@ import { parseTags } from "./primitives";
    owns storage + network; everything decision-shaped lives here so
    tests/reliability.test.ts can pin it down. */
 
-/** Actions safe to replay after a network drop: idempotent-ish edits
- *  of existing cards/edges. Creates/generation/uploads are excluded —
- *  they return new ids or carry megabytes and need a live round-trip. */
+/** Replay-safe actions: idempotent edits of existing
+ *  cards/edges. Creates/generation/uploads excluded. */
 export const OFFLINE_REPLAYABLE = [
   "updateNode",
   "batchUpdateNodes",
@@ -31,9 +30,8 @@ export interface OfflineQueueEntry {
   label: string;
 }
 
-/** Enqueue with coalescing: repeated edits of the same card collapse
- *  into the newest payload (position drags / typing bursts offline
- *  must not replay hundreds of stale writes), deletes dedupe. */
+/** Enqueue coalescing: repeated edits collapse to the
+ *  newest payload; deletes dedupe. */
 export function enqueueOffline(
   queue: OfflineQueueEntry[],
   entry: OfflineQueueEntry,
@@ -101,9 +99,8 @@ export function enqueueOffline(
     : next;
 }
 
-/** Parse a persisted queue; anything malformed is dropped, never
- *  replayed blind (a crafted localStorage entry must not become a
- *  server call with arbitrary action/args). */
+/** Parse a persisted queue; malformed entries drop, never
+ *  replay blind (crafted localStorage must not call server). */
 export function parseOfflineQueue(raw: string | null): OfflineQueueEntry[] {
   if (!raw) return [];
   try {
@@ -175,11 +172,9 @@ export interface OpsLogEntry {
   durationMs: number;
   at: number;
 }
-/** Log desensitization: ops/activity logs keep action + short
- *  message only. Emails, bearer/token-like strings, data URLs and
- *  long opaque ids are masked before anything is stored or sent.
- *  Mirrored in server/src/core.ts (separate bundles, same rules,
- *  both unit-tested). */
+/** Log desensitization: emails, token-like strings, data
+ *  URLs, long ids masked before storage. Mirrored in
+ *  server/src/core.ts, both unit-tested. */
 export function redactLogText(text: string): string {
   return text
     .replace(/data:[^\s"']+/gi, "data:[已脱敏]")
@@ -237,10 +232,8 @@ export function summarizeOps(log: OpsLogEntry[]): {
   };
 }
 
-/** Stable content hash of a card's data record (sorted keys, FNV-1a).
- *  The server computes the same hash for snapshot previews so the
- *  client can diff a version against the live board without shipping
- *  every card's full data. */
+/** Stable data hash (sorted keys, FNV-1a); server computes
+ *  the same for snapshot diffs without shipping full data. */
 export function stableDataHash(data: Record<string, string>): string {
   const keys = Object.keys(data).sort();
   let hash = 0x811c9dc5;
@@ -289,9 +282,9 @@ export function diffBoardStates(a: BoardDiffNode[], b: BoardDiffNode[]): BoardDi
   return diff;
 }
 
-/** Merge duplicate cards into the keeper: tags union, blank fields
- *  filled from the extras (first non-blank wins), favourite/lock kept
- *  if any copy had them. The keeper's own non-blank values always win. */
+/** Merge duplicates into the keeper: tags union, blanks
+ *  filled (first non-blank), favourite/lock kept. Keeper
+ *  non-blank values always win. */
 export function mergeDuplicateData(
   keeper: Record<string, string>,
   extras: Record<string, string>[],
@@ -353,9 +346,8 @@ export interface PerfAssessment {
   suggestions: string[];
 }
 
-/** Honest performance read-out: only signals the browser actually
- *  exposes (card/image counts are exact; JS heap only where
- *  performance.memory exists; deviceMemory is a coarse bucket). */
+/** Performance read-out: only signals the browser exposes
+ *  (heap only where performance.memory exists). */
 export function perfAssessment(input: PerfInput): PerfAssessment {
   const reasons: string[] = [];
   const suggestions: string[] = [];

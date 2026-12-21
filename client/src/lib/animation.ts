@@ -1,13 +1,7 @@
-// Picture animation （图片动画）: pure preset math + GIF89a / animated
-// WebP encoders. No DOM, no React — everything here is unit-tested in
-// tests/animation.test.ts. App.tsx keeps the canvas rasterisation
-// (draw each frame, feed pixels / still-WebP payloads in here).
-//
-// Model follows Jimeng 图生视频 / CapCut 动效 / 剪映动画： a preset
-// （推拉摇移 / 呼吸 / 弹跳…), one-cycle duration, speed, loop mode
-// （循环 / 往返 / 单次）, intensity, easing — stored as short strings
-// in the card's data record (animPreset / animDuration / …), so no
-// schema change and old cards simply have no animation.
+// Picture animation: pure preset math + GIF/WebP encoders,
+// no DOM/React (unit-tested). Rasterisation lives in App.
+// Preset/duration/speed/loop/intensity/easing stored as
+// short strings in card data — no schema change.
 
 export type AnimPresetKey =
   | "none"
@@ -33,13 +27,11 @@ export interface AnimPreset {
   label: string;
   hint: string;
   group: "镜头" | "表情";
-  /** Loop mode that looks right for this preset; picking the preset
-   *  applies it (the user can still change it afterwards). */
+  /** Default loop mode for this preset (user can change). */
   loop: AnimLoop;
   easing: AnimEasing;
-  /** camera = cover-fit with overscan so pan/zoom never reveals an
-   *  edge; contain = whole picture visible with a small margin so
-   *  bounce/rotate is not clipped (sticker style). */
+  /** camera = cover + overscan; contain = whole picture with
+   *  margin so bounce/rotate is not clipped. */
   fit: "camera" | "contain";
 }
 
@@ -85,9 +77,8 @@ function num(raw: string | undefined, fallback: number, lo: number, hi: number):
   return Number.isFinite(v) && v > 0 ? Math.min(hi, Math.max(lo, v)) : fallback;
 }
 
-/** Parse animation settings from a card's data record. Anything
- *  missing or malformed falls back to a sane default, so imported
- *  project JSON can never break the preview or an export. */
+/** Parse animation settings; malformed values fall back to
+ *  defaults so imported JSON cannot break preview/export. */
 export function animSettingsOf(data: Record<string, string>): AnimSettings {
   const preset = animPresetOf(data.animPreset);
   const loop: AnimLoop =
@@ -120,8 +111,7 @@ export function animSettingsToData(s: AnimSettings): Record<string, string> {
   };
 }
 
-/** One-click sticker recipe （动态表情包）: bounce, transparent, 360px
- *  — the size chat apps accept without recompressing to mush. */
+/** Sticker recipe: bounce, transparent, 360px. */
 export const STICKER_SETTINGS: AnimSettings = {
   preset: "bounce",
   durationSec: 1.2,
@@ -149,9 +139,8 @@ export function animLabel(s: AnimSettings): string | null {
   return `${animPresetOf(s.preset).label} · ${Math.round(c * 10) / 10}秒 · ${LOOP_LABEL[s.loop]}`;
 }
 
-/** Map elapsed seconds to cycle progress 0..1 under the loop mode.
- *  pingpong period is two cycles (there and back, seamless for
- *  directional moves); once holds the final frame. */
+/** Elapsed -> cycle progress 0..1 (pingpong = two cycles;
+ *  once holds the final frame). */
 export function animProgressAt(elapsedSec: number, s: AnimSettings): number {
   const cycles = Math.max(0, elapsedSec) / cycleSec(s);
   if (s.loop === "once") return Math.min(1, cycles);
@@ -162,9 +151,8 @@ export function animProgressAt(elapsedSec: number, s: AnimSettings): number {
   return cycles % 1;
 }
 
-/** How long an exported file plays. GIF/WebP carry a loop flag, so
- *  one period is enough (pingpong period = two cycles); a video
- *  file has no loop flag, so loop mode records two cycles. */
+/** Export play length: GIF/WebP one period (loop flag);
+ *  video loop mode records two cycles. */
 export function exportDurationSec(s: AnimSettings, format: "gif" | "webp" | "video"): number {
   const c = cycleSec(s);
   if (s.loop === "once") return c;
@@ -178,9 +166,7 @@ export interface AnimFramePlan {
   durationSec: number;
 }
 
-/** Frame plan for GIF/WebP: 20fps is the sticker sweet spot (smooth
- *  enough, file stays small); count is capped so a 12s cycle at
- *  720px cannot lock the phone up. */
+/** GIF/WebP frame plan: 20fps, count capped for phones. */
 export function animFramePlan(s: AnimSettings, format: "gif" | "webp"): AnimFramePlan {
   const durationSec = exportDurationSec(s, format);
   const fps = 20;
@@ -210,10 +196,8 @@ function pulse(t: number, centre: number, width: number): number {
   return Math.exp(-((d / width) ** 2));
 }
 
-/** The transform for one cycle progress t (0..1). Directional
- *  presets （推近/摇移/旋转） travel from t=0 to t=1; cyclic presets
- *  （呼吸/弹跳…) are seamless at the wrap. Intensity scales every
- *  amplitude, so 0 is always a still picture. */
+/** Transform at progress t: directional presets travel
+ *  0->1, cyclic ones wrap seamlessly. Intensity 0 = still. */
 export function animTransform(
   preset: AnimPresetKey,
   tRaw: number,
@@ -294,9 +278,7 @@ export function animTransform(
   }
 }
 
-/** CSS transform for previews. Translate percentages refer to the
- *  element box, which fills the preview frame, so tx/ty fractions
- *  map directly. */
+/** CSS transform for previews; tx/ty fractions map directly. */
 export function animCssTransform(tr: AnimTransform): string {
   return `translate(${(tr.tx * 100).toFixed(3)}%, ${(tr.ty * 100).toFixed(3)}%) rotate(${tr.rotateDeg.toFixed(2)}deg) scale(${tr.scaleX.toFixed(4)}, ${tr.scaleY.toFixed(4)})`;
 }

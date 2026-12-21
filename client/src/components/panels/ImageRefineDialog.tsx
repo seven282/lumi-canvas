@@ -1,11 +1,8 @@
-// 图片精修 (v1.4.2, batch 1 of the approved plan): one dialog,
-// four tools for a card that already has a picture — 提示词反推
-// (vision reverse-engineers a reusable prompt), 宫格切分 (slice an
-// expression sheet / storyboard into cards), 三视图预设 (one-click
-// presets over the existing multi-angle generation), 拆图层
-// (subject/background layers via the existing cutout engine).
-// Entry: card top bar → 更多 → 图片精修. Results land as new
-// cards beside the source; source overwritten only on 写回提示词.
+// 图片精修： one dialog, four tools for a card with a picture
+// — 提示词反推， 宫格切分， 三视图预设， 拆图层 (via the cutout
+// engine). Entry: card top bar → 更多 → 图片精修. Results land
+// as new cards beside the source; source overwritten only on
+// 写回提示词.
 import { api } from "../../api";
 import { copyText as copyTextCompat } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/cutout";

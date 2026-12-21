@@ -3,11 +3,13 @@ import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { buildAdjacency, linkedFromAdjacency, shotImageNode, sortedShots } from "../../lib/node-utils";
 import { planShotGeneration } from "../../lib/shot-pipeline";
 import { exportMergedFilm } from "../../lib/film-export";
+import { api } from "../../api";
 import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "../../lib/save-file";
 import type { GenJob } from "../../lib/app-shared";
 import { type CanvasEdge, type CanvasNode, type Viewport } from "../../lib/types";
 import { Minimap } from "../panels/Minimap";
 import { TimelinePanel, TimelinePreview } from "../panels/TimelinePanel";
+import { VideoGenDialog } from "../panels/VideoGenDialog";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export const TimelineDock = memo(function TimelineDock(props: {
@@ -48,6 +50,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
   } = props;
   const shots = useMemo(() => sortedShots(nodes), [nodes]);
   const [filmExporting, setFilmExporting] = useState(false);
+  const [showVideoGen, setShowVideoGen] = useState(false);
   // Pipeline: per-shot generation queue (accepted shots skip,
   // only unchecked / needs-fix re-run — never whole-film).
   const generateShots = async () => {
@@ -81,10 +84,13 @@ export const TimelineDock = memo(function TimelineDock(props: {
           shotId: shot.id, url: audio.imageUrl,
         })));
       const film = await exportMergedFilm(
-        shots.map((shot) => ({
+        await Promise.all(shots.map(async (shot) => ({
           id: shot.id, title: shot.title, data: shot.data,
           imageUrl: shotImageNode(shot, nodes, edges)?.imageUrl ?? null,
-        })),
+          videoUrl: shot.data.genVideoKey
+            ? (await api.getShotVideoUrl({ nodeId: shot.id }).catch(() => ({ url: "" }))).url || null
+            : null,
+        }))),
         audios,
       );
       const actualName = filename.replace(/\.mp4$/, `.${film.ext}`);
@@ -137,6 +143,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
               showNotice(`配乐建议已写入 ${targets.length} 个镜头的音效/配乐，分镜导出会带上`);
             }}
             onGenerateShots={() => void generateShots()}
+            onVideoGenShots={() => setShowVideoGen(true)}
             onExportFilm={() => void exportFilm()}
             filmExporting={filmExporting}
             boardName={boardName}
@@ -180,6 +187,15 @@ export const TimelineDock = memo(function TimelineDock(props: {
               );
             }}
             onClose={() => setShowTimeline(false)}
+          />
+        )}
+        {showVideoGen && (
+          <VideoGenDialog
+            shots={shots}
+            nodes={nodes}
+            edges={edges}
+            showNotice={showNotice}
+            onClose={() => setShowVideoGen(false)}
           />
         )}
         {timelinePreview && shots.length > 0 && (

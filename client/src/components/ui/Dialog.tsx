@@ -1,31 +1,20 @@
-// Unified dialog base (v1.2.2): every modal in the app is
-// DialogShell (backdrop) + DialogPanel (the sheet) + DialogHeader
-// (title / subtitle / close). One place owns the sheet chrome —
-// bottom sheet on phones, centred card on desktop, safe-area
-// padding, click-through guard — so dialogs cannot drift apart.
+// Unified dialog base: DialogShell + DialogPanel +
+// DialogHeader own all sheet chrome (bottom sheet on
+// phones, centred card on desktop, safe-area, guards).
 import { X } from "lucide-react";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { IconButton } from "./Button";
 import { isTopmostDialog } from "../../lib/polish";
 
-// v1.4.7 polish: every dialog gets the same keyboard contract —
-// Esc closes exactly the topmost dialog (stacked dialogs unwind
-// one per press), Tab stays inside it, focus lands in the dialog
-// on open and returns to the trigger on close. Before this, Esc
-// only knew about panels the global handler enumerated, so most
-// dialogs (image editor, generate, export…) ignored it.
+// Keyboard contract: Esc closes the topmost dialog only,
+// Tab trapped, focus in on open / back on close.
 const dialogStack: number[] = [];
 let nextDialogId = 1;
 
 const FOCUSABLE = "button,[href],input,select,textarea,[tabindex]";
 
-/**
- * The dialog keyboard contract as a hook (v1.6.14): full-screen
- * surfaces that cannot use DialogShell (UI editor, prototype /
- * timeline / image preview, help) were bare role="dialog" divs —
- * no Esc, no Tab trap, focus stayed on the canvas behind them.
- * Attach the returned ref to the dialog root.
- */
+/** Keyboard contract as a hook for full-screen surfaces
+ *  that cannot use DialogShell. Attach ref to the root. */
 export function useDialogKeyboard(
   onClose: () => void,
   opts?: { enabled?: boolean; closeOnEscape?: boolean },
@@ -44,9 +33,7 @@ export function useDialogKeyboard(
     // Land focus inside unless the dialog already placed it
     // (autoFocus inputs keep theirs).
     if (shell && !shell.contains(document.activeElement)) {
-      // Prefer a field the user came to type in; otherwise the
-      // panel itself (never the close button — a ring on ✕ reads
-      // as "press me" and Enter would dismiss the dialog).
+      // Focus a typing field, else the panel (never ✕).
       const first =
         shell.querySelector<HTMLElement>("[autofocus],input,textarea,select") ??
         shell.querySelector<HTMLElement>("[role=dialog]");
@@ -91,8 +78,7 @@ export function useDialogKeyboard(
 
 export function DialogShell(props: {
   onClose: () => void;
-  /** Set false while the dialog itself is capturing keys (e.g.
-   *  shortcut rebinding, where Esc cancels the capture instead). */
+  /** False while capturing keys (Esc cancels capture). */
   closeOnEscape?: boolean;
   /** Exit animation while the presence wrapper unmounts (help). */
   leaving?: boolean;
@@ -113,13 +99,9 @@ export function DialogShell(props: {
   );
 }
 
-/** DialogPanel <-> DialogHeader naming (fix 294): the panel
- *  owns one titleId; the header's <h2> carries it and the panel
- *  points aria-labelledby at it, so the accessible name is the
- *  visible title by construction instead of a second hand-kept
- *  label string that drifts. `label` remains as the fallback
- *  for headers that are controls (tabs/search) or whose label
- *  carries more than the title (e.g. the card name). */
+/** Panel owns titleId; header <h2> carries it, panel points
+ *  aria-labelledby at it — accessible name = visible title.
+ *  `label` is the fallback for control headers. */
 const DialogTitleContext = createContext<{
   titleId: string;
   descId: string;
@@ -134,13 +116,9 @@ const PANEL_SIZES = {
   "6xl": "max-w-6xl",
 } as const;
 
-/** The dialog sheet itself. `scroll` for long content (the
- *  DialogHeader top bar sticks while the body scrolls),
- *  `column` when the body manages its own scroll region,
- *  `roomy` / `compact` padding variants, `flush` when the
- *  caller lays out padding itself (search palette). Every
- *  modal in the app is this panel + DialogHeader — no
- *  hand-rolled sheets (v1.6.28). */
+/** The sheet: `scroll` long content, `column` own scroll
+ *  region, `roomy`/`compact`/`flush` padding. No hand-rolled
+ *  sheets. */
 export function DialogPanel(props: {
   /** Accessible name fallback; omit when DialogHeader has a
    *  title — the panel is then named by that title. */
@@ -184,9 +162,7 @@ export function DialogPanel(props: {
           : "r-t-xl sm:r-xl"
       } ${pad}`}
       style={{
-        // Scroll panels cap at 92% by default (item 111):
-        // overflow-y-auto without a height never engages, and
-        // long dialogs ran off small screens.
+        // Scroll panels cap at 92% (overflow needs a height).
         maxHeight: props.maxHeight ?? (props.scroll ? "92%" : undefined),
       }}
       onClick={(e) => e.stopPropagation()}
@@ -197,12 +173,8 @@ export function DialogPanel(props: {
   );
 }
 
-/** Fixed top bar of every dialog (v1.6.28): title / subtitle /
- *  close, sticky at the panel top with the panel background and
- *  a hairline, so scrolling the body never takes the title or
- *  the close button away. `children` replaces the title block
- *  for headers that are controls (data tabs, search field);
- *  `flush` matches flush panels. */
+/** Fixed dialog top bar (sticky). `children` replaces the
+ *  title block for control headers; `flush` matches panels. */
 export function DialogHeader(props: {
   title?: ReactNode;
   subtitle?: ReactNode;

@@ -18,7 +18,7 @@ import {
   type CutoutResult,
 } from "./cutout";
 
-// ---- Worker offload (code-review item 26) --------------------------
+// ---- Worker offload (code-review item 26) ---
 // cutoutFromPixels is several synchronous passes over up to ~3.2M
 // pixels; on the main thread every slider tick froze the UI on old
 // phones. Same Blob-worker pattern as lib/gif-worker: serialise the

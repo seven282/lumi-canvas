@@ -1,8 +1,5 @@
-// Design tokens (JS side) — single source for values code needs:
-// card palette, icon sizes, motion durations. The CSS side lives in
-// styles/tokens.css; keep the two in step (docs/COMPONENTS.md).
-// Exported code (UI design mode) reads its own design tokens from
-// lib/ui-design.ts, which follows the same naming.
+// Design tokens (JS side): card palette, icon sizes, motion
+// durations. CSS side in styles/tokens.css — keep in step.
 
 /** Card type palette: deeper, less saturated so type badges read as
  *  labels, not stickers, in both themes. Colour only sorts; the
@@ -37,10 +34,8 @@ export function tintOf(colorKey: string, alpha: number): string {
   return `rgba(${CARD_COLOR_RGB[colorKey] ?? CARD_COLOR_RGB.orange}, ${alpha})`;
 }
 
-/** Colour-picker swatch chrome (v1.6.29): the custom-colour
- *  rainbow and the "no colour" slash, defined once instead of
- *  copy-pasted gradient strings in every style menu. These are
- *  picker data, not theme colours — they stay literal. */
+/** Colour-picker swatch chrome, defined once. Picker data,
+ *  not theme colours — stays literal. */
 export const SWATCH_RAINBOW =
   "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)";
 export const SWATCH_NONE =
@@ -66,11 +61,9 @@ export const CONTENT_IOS_BLUE_DARK = "#0a84ff";
  *  (usePngExport): preview chrome, not theme surfaces. */
 export const CONTENT_CHECKER = "#d6d6dc";
 export const CONTENT_PREVIEW_DARK = "#17171c";
-/** Boot crash screen palette (fix 287): main.tsx renders it
- *  with inline styles so it survives a broken stylesheet, but
- *  the values live here once and a test asserts they still
- *  match styles/tokens.css (--bg/--text/--dim/--accent/
- *  --on-accent/--surface-2 dark, --surface light). */
+/** Boot crash palette: inline-styled in main.tsx so it
+ *  survives a broken stylesheet; a test asserts these match
+ *  styles/tokens.css. */
 export const CRASH_THEME = {
   dark: {
     bg: "#101012", text: "#f4f4f6", dim: "#a6a6b0",
@@ -87,16 +80,10 @@ export const CONTENT_CANVAS_BG: Record<string, string> = {
   mist: "#dfe8f2", sage: "#e2ead9",
 };
 
-/** Icon size scale (Lucide is the only icon set). Revised to
- *  the measured mainstream (review item 31): size={15} x196,
- *  17 x90, 16 x85, 14 x66, 13 x63, 18 x25, 12 x25 across
- *  client/src — the old 13/15/18/22 ladder had zero call-site
- *  references and its md step (18) was not what the UI
- *  actually uses. 13/15/17/22 are the ladder; 12/14/16/18
- *  remain as legacy off-ladder sizes ratcheted in
- *  scripts/check-tokens.mjs (only ever fewer), and larger
- *  size={} values are avatar/button/spinner geometry, not
- *  icons. New icon call sites use a ladder value. */
+/** Icon size ladder 13/15/17/22 (Lucide only). 12/14/16/18
+ *  are legacy off-ladder, ratcheted in check-tokens.mjs;
+ *  larger size={} is avatar/button geometry. New call
+ *  sites use a ladder value. */
 export const ICON_SIZE = {
   xs: 13,
   sm: 15,
@@ -104,12 +91,8 @@ export const ICON_SIZE = {
   lg: 22,
 } as const;
 
-/** Light-theme token fallbacks for canvas rendering code that
- *  reads CSS variables via getComputedStyle (canvas-png
- *  export): when a variable is missing the export must still
- *  match styles/tokens.css :root values exactly — the --dim
- *  fallback had drifted to #6f6f78 vs the token #5f5f69
- *  (review item 32). Keep in step with tokens.css. */
+/** Light-theme fallbacks for canvas code reading CSS vars:
+ *  must match styles/tokens.css :root exactly. */
 export const LIGHT_TOKEN_FALLBACK: Record<string, string> = {
   "--canvas": "#ececee",
   "--dot": "#c6c6cd",
@@ -121,12 +104,9 @@ export const LIGHT_TOKEN_FALLBACK: Record<string, string> = {
   "--edge": "#82828e",
 };
 
-/** Canvas-world stacking (v1.6.30): cards stack by their own z
- *  (small integers), so world overlays sit in named bands far
- *  above any card count — edges under cards' menus, multi-select
- *  bar above edges, snap/selection guides on top. Shell chrome
- *  uses the CSS --z-* scale instead; the two never interleave
- *  because the world is its own stacking context. */
+/** Canvas-world stacking: overlays in named bands far above
+ *  card z. Shell chrome uses CSS --z-*; the two never
+ *  interleave (world is its own stacking context). */
 export const CANVAS_Z = {
   guide: 5,
   edge: 150000,

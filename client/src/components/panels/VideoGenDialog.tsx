@@ -1,0 +1,288 @@
+// 图生视频 dialog: per-shot BYOK generation, first frame +
+// subject references + prompt/negative/duration, poll to
+// completion, failed shot re-runs alone. No model = guidance
+// here; image-animation merge stays the fallback.
+import { api } from "../../api";
+import { bytesToBase64 } from "@hatch/space-sdk/client";
+import { isVideoProviderKey, videoErrorText } from "../../lib/ai-models";
+import { buildAdjacency, linkedFromAdjacency, shotImageNode } from "../../lib/node-utils";
+import { parseDurationSeconds } from "../../lib/primitives";
+import { STANDARD_NEGATIVE } from "../../lib/shot-pipeline";
+import type { CanvasEdge, CanvasNode } from "../../lib/types";
+import { Button, TextButton } from "../ui/Button";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { EmptyState } from "../ui/Feedback";
+import { Select } from "../ui/Input";
+import { AiModelSettings, useAiModels } from "./AiModelSettings";
+import { useQueryClient } from "@tanstack/react-query";
+import { useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+type ShotState =
+  | { status: "idle" }
+  | { status: "running"; note: string }
+  | { status: "succeeded"; videoUrl: string }
+  | { status: "failed"; error: string };
+
+async function imagePayload(url: string): Promise<{ base64: string; mime: string }> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("参考图读不出来，刷新画布再试。");
+  const blob = await res.blob();
+  if (blob.size > 4_500_000)
+    throw new Error("参考图超过 4.5MB，先在图片编辑里压缩再生成。");
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  return { base64: bytesToBase64(bytes), mime: blob.type || "image/png" };
+}
+
+export function VideoGenDialog(props: {
+  shots: CanvasNode[];
+  nodes: CanvasNode[];
+  edges: CanvasEdge[];
+  showNotice: (t: string) => void;
+  onClose: () => void;
+}) {
+  const modelsQuery = useAiModels();
+  const videoModels = (modelsQuery.data?.models ?? []).filter((m) =>
+    isVideoProviderKey(m.provider),
+  );
+  const [modelId, setModelId] = useState<number | null>(null);
+  const activeModel =
+    videoModels.find((m) => m.id === modelId) ?? videoModels[0] ?? null;
+  const [states, setStates] = useState<Record<number, ShotState>>({});
+  const [running, setRunning] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const stopRef = useRef(false);
+  const queryClient = useQueryClient();
+  const adjacency = useMemo(
+    () => buildAdjacency(props.nodes, props.edges),
+    [props.nodes, props.edges],
+  );
+  const setShot = (id: number, state: ShotState) =>
+    setStates((prev) => ({ ...prev, [id]: state }));
+
+  const frameNode = (shot: CanvasNode, key: string) => {
+    const node = props.nodes.find((n) => n.id === Number(shot.data[key]));
+    return node?.imageUrl ? node : null;
+  };
+
+  const runShot = async (shot: CanvasNode): Promise<boolean> => {
+    if (!activeModel) return false;
+    try {
+      const first = frameNode(shot, "firstFrameId") ??
+        shotImageNode(shot, props.nodes, props.edges);
+      if (!first?.imageUrl)
+        throw new Error("这一镜还没有首帧图，先挂首帧或连主体/图片卡。");
+      const last = frameNode(shot, "lastFrameId");
+      const subjects = linkedFromAdjacency(adjacency, shot.id, [
+        "subject",
+        "character",
+      ]);
+      const refs = subjects.filter((n) => n.imageUrl).slice(0, 3);
+      setShot(shot.id, { status: "running", note: "提交中（首帧 + 主体参考图）…" });
+      const prompt =
+        (shot.data.prompt ?? "").trim() ||
+        [
+          shot.data.action,
+          shot.data.shotSize && `景别：${shot.data.shotSize}`,
+          shot.data.camera && `运镜：${shot.data.camera}`,
+          shot.data.lighting && `光线：${shot.data.lighting}`,
+          shot.data.beats && `节拍：${shot.data.beats}`,
+        ]
+          .filter(Boolean)
+          .join("；");
+      const started = await api.startShotVideo({
+        modelId: activeModel.id,
+        nodeId: shot.id,
+        prompt: prompt || "主体按首帧画面自然动起来，构图不变",
+        negative: (shot.data.negative ?? "").trim() || STANDARD_NEGATIVE,
+        durationSec: parseDurationSeconds(shot.data.duration) || 5,
+        subjectText: subjects
+          .map((n) => n.data.appearance || n.data.description || n.title)
+          .filter(Boolean)
+          .join("；"),
+        firstFrame: await imagePayload(first.imageUrl),
+        lastFrame: last?.imageUrl ? await imagePayload(last.imageUrl) : null,
+        refs: await Promise.all(refs.map((n) => imagePayload(n.imageUrl!))),
+      });
+      if (started.note) props.showNotice(videoErrorText(started.note));
+      setShot(shot.id, { status: "running", note: "生成中，逐镜等待…" });
+      for (let i = 0; i < 75 && !stopRef.current; i++) {
+        await new Promise((r) => setTimeout(r, 8000));
+        const poll = await api.pollShotVideo({
+          modelId: activeModel.id,
+          nodeId: shot.id,
+          taskId: started.taskId,
+        });
+        if (poll.status === "succeeded") {
+          setShot(shot.id, { status: "succeeded", videoUrl: poll.videoUrl });
+          void queryClient.invalidateQueries({
+            predicate: (q) => q.queryKey[0] === "board",
+          });
+          return true;
+        }
+        if (poll.status === "failed") throw new Error(poll.error);
+      }
+      throw new Error(
+        stopRef.current ? "已停止等待，任务可能还在服务商那边生成。" : "等了 10 分钟还没出片，稍后只重出这一镜。",
+      );
+    } catch (e) {
+      setShot(shot.id, {
+        status: "failed",
+        error: videoErrorText(e instanceof Error ? e.message : "生成失败，只重出这一镜。"),
+      });
+      return false;
+    }
+  };
+
+  const runAll = async () => {
+    if (running || !activeModel) return;
+    stopRef.current = false;
+    setRunning(true);
+    let done = 0;
+    let total = 0;
+    for (const shot of props.shots) {
+      if (stopRef.current) break;
+      if (shot.data.genVideoKey && states[shot.id]?.status !== "failed")
+        continue;
+      total++;
+      if (await runShot(shot)) done++;
+    }
+    setRunning(false);
+    props.showNotice(
+      total === 0
+        ? "每一镜都已有成片，合并导出成片会直接用它们。"
+        : `图生视频完成 ${done}/${total} 镜；失败的只重出该镜，成片已回时间线，合并导出优先用真视频。`,
+    );
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-dialog">
+      <DialogShell onClose={props.onClose}>
+        <DialogPanel label="图生视频" scroll maxHeight="92%">
+          <DialogHeader
+            title="图生视频 · 逐镜生成"
+            subtitle="首帧 + 定妆图，每镜单独生成"
+            onClose={props.onClose}
+            closeLabel="关闭图生视频"
+          />
+          {modelsQuery.isPending ? (
+            <p className="mt-4 text-sm text-dim">正在读取已配置的模型…</p>
+          ) : videoModels.length === 0 ? (
+            <div className="mt-4">
+              <EmptyState
+                compact
+                title="还没有配置视频模型"
+                hint="填自己的可灵 / Seedance / Vidu / 通义万相 / 海螺 / Veo Key，逐镜带首帧和定妆图生成。没有 Key 时，合并导出成片的图片动画仍可兜底。"
+                actionLabel="配置视频模型"
+                onAction={() => setShowSettings(true)}
+              />
+            </div>
+          ) : (
+            <>
+              <div className="mt-3 flex items-center gap-2">
+                <span className="shrink-0 text-label text-dim">视频模型</span>
+                <Select
+                  variant="compact"
+                  aria-label="选择视频模型"
+                  value={activeModel?.id ?? ""}
+                  onChange={(e) => setModelId(Number(e.target.value))}
+                >
+                  {videoModels.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} · {m.model}
+                    </option>
+                  ))}
+                </Select>
+                <TextButton
+                  aria-label="管理视频模型配置"
+                  onClick={() => setShowSettings(true)}
+                >
+                  配置
+                </TextButton>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-dim">
+                每镜单独提交：首帧图 + 连线主体的定妆图 + 提示词/负面词/时长。失败只重出该镜；成片回镜头卡，合并导出成片优先用真视频段。
+              </p>
+              <div className="mt-3 space-y-2">
+                {props.shots.map((shot) => {
+                  const state = states[shot.id] ?? { status: "idle" as const };
+                  const hasClip = Boolean(shot.data.genVideoKey);
+                  return (
+                    <div
+                      key={shot.id}
+                      className="flex items-center gap-2 rounded-card bg-surface-2 px-3 py-2"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium" data-i18n-ignore title={shot.title || "未命名镜头"}>
+                          {shot.title || "未命名镜头"}
+                        </p>
+                        <p className="text-xs text-dim">
+                          {state.status === "running"
+                            ? state.note
+                            : state.status === "succeeded"
+                              ? "成片已回画布"
+                              : state.status === "failed"
+                                ? state.error
+                                : hasClip
+                                  ? "已有成片（重出会覆盖）"
+                                  : "待生成"}
+                        </p>
+                      </div>
+                      {state.status === "succeeded" && (
+                        <video
+                          className="h-10 w-16 shrink-0 rounded-control object-cover"
+                          src={state.videoUrl}
+                          controls
+                          playsInline
+                          aria-label="看成片"
+                        />
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={running}
+                        aria-label={`只生成这一镜：${shot.title || "未命名镜头"}`}
+                        onClick={() => {
+                          stopRef.current = false;
+                          setRunning(true);
+                          void runShot(shot).finally(() => setRunning(false));
+                        }}
+                      >
+                        {hasClip || state.status === "failed" ? "重出" : "生成"}
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-4 flex gap-2">
+                <Button
+                  variant="primary"
+                  disabled={running || props.shots.length === 0}
+                  aria-label="逐镜生成全部镜头"
+                  onClick={() => void runAll()}
+                >
+                  {running ? "逐镜生成中…" : "逐镜生成全部"}
+                </Button>
+                {running && (
+                  <Button
+                    variant="ghost"
+                    aria-label="停止等待生成"
+                    onClick={() => {
+                      stopRef.current = true;
+                    }}
+                  >
+                    停止等待
+                  </Button>
+                )}
+              </div>
+            </>
+          )}
+        </DialogPanel>
+      </DialogShell>
+      {showSettings && (
+        <AiModelSettings onClose={() => setShowSettings(false)} showNotice={props.showNotice} />
+      )}
+    </div>,
+    document.body,
+  );
+}

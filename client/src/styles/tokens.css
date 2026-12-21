@@ -1,11 +1,9 @@
-/* Design tokens — single source for colour/type/radius/shadow/
-   spacing/motion/status (light/dark/forced). JS mirror:
-   lib/tokens.ts. Raw hex/px live only here (check-tokens). */
+/* Design tokens — single source for colour/type/radius/
+   shadow/spacing/motion/status. JS mirror: lib/tokens.ts.
+   Raw hex/px live only here (check-tokens). */
 @theme {
-  /* Type scale (v1.6.29): caption is the floor — 11px is for
-     badges/annotations only, nothing renders smaller. label =
-     dense rows/menus, body = reading text, title = empty-state
-     and sheet headlines. xs/sm/base… keep the Tailwind steps. */
+  /* Type scale: caption 11px is the floor (badges only);
+     label = dense rows, body = reading, title = headlines. */
   --text-caption: 11px; --text-caption--line-height: 14px;
   --text-xs: 12px; --text-xs--line-height: 16px;
   --text-label: 13px; --text-label--line-height: 18px;
@@ -17,10 +15,9 @@
   --text-title: 22px; --text-title--line-height: 28px;
   --text-2xl: 24px; --text-2xl--line-height: 32px;
   --text-3xl: 30px; --text-3xl--line-height: 36px;
-  /* Radius scale: xs = ticks, sm = chips/thumbs, md = inputs,
-     card = cards/panel blocks, lg = menus, xl = dialogs/sheets.
-     Declared here (not :root) so rounded-* utilities and the
-     r-* aliases read the same values. */
+  /* Radius scale: xs ticks, sm chips, md inputs, card
+     blocks, lg menus, xl dialogs. In @theme so rounded-*
+     utilities and r-* aliases share values. */
   --radius-micro: 4px;
   --radius-xs: 6px;
   --radius-control: 8px;
@@ -31,26 +28,22 @@
   --radius-lg: 20px;
   --radius-xl: 24px;
   --radius-full: 999px;
-  /* Shadow scale (light values; dark themes override below).
-     panel/node stay the floating-chrome / card elevations. */
+  /* Shadow scale (light; dark overrides below). */
   --shadow-xs: 0 1px 2px rgb(20 20 30 / 0.08);
   --shadow-sm: 0 1px 4px rgb(20 20 30 / 0.12);
   --shadow-md: 0 4px 16px rgb(20 20 30 / 0.14);
   --shadow-lg: 0 8px 28px rgb(20 20 30 / 0.16);
   --shadow-xl: 0 12px 36px rgb(20 20 30 / 0.18), 0 2px 8px rgb(20 20 30 / 0.1);
   --shadow-2xl: 0 20px 52px rgb(20 20 30 / 0.24), 0 4px 14px rgb(20 20 30 / 0.14);
-  /* 4pt spacing grid (--sN = N*4px; --sN5 = N.5*4px half
-     steps, review #343). */
+  /* 4pt spacing grid (--sN = N*4px, --sN5 half steps). */
   --spacing: 4px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
   --s5: 20px; --s6: 24px; --s7: 28px; --s8: 32px; --s9: 36px;
   --s10: 40px; --s13: 52px; --s24: 96px; --touch: 44px;
   --s05: 2px; --s15: 6px; --s25: 10px; --s35: 14px; --s55: 22px; --s125: 5px; --s225: 9px; --s37: 148px; --s160: 640px;
-  /* Semantic colour utilities (v1.6.44): text-dim etc.;
-     theme values stay in :root/.theme-dark below. */
+  /* Semantic colour utilities; values in :root below. */
   --color-dim: var(--dim); --color-surface: var(--surface); --color-surface-2: var(--surface-2);
   --color-accent: var(--accent); --color-danger: var(--danger); --color-border: var(--border);
-  /* Review11: every semantic colour utility registered;
-     arbitrary var() colour classes are ratcheted to zero. */
+  /* Every semantic colour utility registered here. */
   --color-accent-soft: var(--accent-soft); --color-bar-danger: var(--bar-danger); --color-bg: var(--bg);
   --color-cat-green: var(--cat-green); --color-cat-indigo: var(--cat-indigo); --color-cat-orange: var(--cat-orange);
   --color-cat-rose: var(--cat-rose); --color-cat-teal: var(--cat-teal); --color-cat-violet: var(--cat-violet);
@@ -80,17 +73,15 @@
   --border: rgba(20, 20, 25, 0.09);
   --accent: #b54502;
   --accent-soft: rgba(249, 99, 2, 0.1);
-  /* Selection outline (Figma/Jimeng blue), distinct from the orange
-     brand accent so a selected card reads instantly. */
+  /* Selection blue, distinct from the orange brand accent. */
   --selection: #0878c8;
   --on-accent: #ffffff;
   --edge: #82828e; /* >=3.2:1 on canvas/surface (review11) */
   --shadow-panel: 0 12px 36px rgba(20, 20, 30, 0.14), 0 2px 8px rgba(20, 20, 30, 0.08);
   --shadow-node: 0 10px 28px rgba(20, 20, 30, 0.13), 0 1px 4px rgba(20, 20, 30, 0.08);
   --radius: 14px;
-  /* Solid-surface ink (v1.6.29): text/fills/borders that sit on
-     photos, scrims, dark bars and status fills — white in both
-     themes, named by role instead of text-white/bg-black. */
+  /* Solid-surface ink: on photos/scrims/dark bars — white
+     in both themes, named by role. */
   --on-solid: #ffffff;
   --on-solid-dim: rgba(255, 255, 255, 0.72);
   --on-solid-faint: rgba(255, 255, 255, 0.55);
@@ -104,8 +95,7 @@
   --overlay-strong: rgba(0, 0, 0, 0.65);
   --stage: #101012;
   --stage-overlay: rgba(0, 0, 0, 0.92);
-  /* Dark floating bar (card toolbar / menus): dark in both
-     themes, so its ink/fills are tokens too. */
+  /* Dark floating bar (toolbar/menus): dark in both themes. */
   --bar-bg: rgba(26, 26, 30, 0.92);
   --bar-bg-strong: rgba(30, 30, 35, 0.97);
   --bar-fg: #f4f4f6;
@@ -123,18 +113,13 @@
   --shadow-thumb: 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-inset-line: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
   --shadow-text: 0 1px 4px rgba(0, 0, 0, 0.6);
-  /* Motion identity (motion-design skill, Corporate archetype for a pro
-     tool; cards are "paper" so they alone get a 3% overshoot):
-     one signature easing for on-screen moves, decelerate to enter,
-     accelerate to exit, durations — micro / standard / panel / exit (below). */
+  /* Motion: one signature easing, decelerate to enter,
+     accelerate to exit; cards alone get a 3% overshoot. */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
-  /* Duration scale (v1.6.30): micro 120 = hover/press/colour,
-     standard 220 = menus/toolbars, panel 320 = sheets/dialogs,
-     exit 180 = leave faster than enter. Layout glide and the
-     ambient loops are named separately so UI transitions never
-     borrow their timings. */
+  /* Durations: micro hover/press, standard menus, panel
+     sheets, exit faster than enter. Glide/loops named apart. */
   --dur-micro: 120ms;
   --dur-standard: 220ms;
   --dur-panel: 320ms;
@@ -146,16 +131,8 @@
   --dur-highlight: 950ms;
   --delay-tooltip: 450ms;
   --delay-stagger: 60ms;
-  /* Layer scale (v1.6.30): one stacking order for the whole
-     shell — canvas cards live in their own world (lib/tokens
-     CANVAS_Z), chrome floats above in these named steps.
-     raised = in-card badges/ports, sticky = card toolbar +
-     dialog header, rail = tool rail/minimap/timeline dock,
-     banner = transient pills under panels, panel = top bar /
-     side panels / capsules, menu+dialog = popovers and sheets,
-     toast above them, stage = full-screen UI-design mode,
-     tooltip always on top. Markup uses z-raised/z-panel/…
-     utilities (components-*.css), never a bare number. */
+  /* Layer scale: one stacking order (cards in CANVAS_Z
+     world). Markup uses z-* utilities, never bare numbers. */
   --z-raised: 10;
   --z-sticky: 20;
   --z-rail: 30;
@@ -173,10 +150,7 @@
   --space-border: var(--border);
   --space-accent: var(--accent);
 }
-/* ---- Round 5: one visual spec ------------------------------------
-   Radius scale, semantic status colours and shared control styles so
-   every panel/menu/dialog speaks the same language in light + dark.
-   sm = chips/thumbs, md = cards/inputs, lg = menus, xl = dialogs. */
+/* One visual spec for light + dark. */
 :root {
   --danger: #c81e1e;
   --danger-soft: rgba(220, 38, 38, 0.1);
@@ -188,9 +162,7 @@
   --info-soft: rgba(2, 132, 199, 0.12);
   --switch-on: #34c759;
   --switch-off: rgba(120, 120, 128, 0.32);
-  /* Card status / due hues (lib/card-status, lib/card-due read
-     these as var() so kanban, calendar and labels follow the
-     theme instead of pinning iOS hexes). */
+  /* Status/due hues read as var() by card-status/due. */
   --status-todo: #8e8e93;
   --status-doing: #0878c8;
   --status-review: #b45309;
@@ -220,17 +192,9 @@
   --cat-teal-soft: rgba(13, 148, 136, 0.14);
   --cat-green-soft: rgba(77, 124, 15, 0.16);
 }
-/* ---- Round 10: Jimeng immersive layout ---------------------------
-   Full-screen canvas, no docked columns. Dark is the default theme
-   (class on <html>, remembered per device); light is one tap away
-   in the top bar. All chrome floats: top bar, left icon rail,
-   asset drawer, right property panel, zoom + AI capsules.
-   The theme class is the single source (review item 33): the
-   index.html boot script always adds theme-dark/theme-light
-   before first paint, so the old system-dark media-query
-   copies — whose values had drifted from .theme-dark —
-   were deleted; status/category colours now exist once per
-   theme instead of twice. */
+/* Immersive layout: full-screen canvas, floating chrome.
+   Theme class on <html> is the single source (boot script
+   sets it pre-paint); colours exist once per theme. */
 :root.theme-dark {
   color-scheme: dark;
   --bg: #101012;
@@ -293,9 +257,7 @@
   --cat-teal-soft: rgba(45, 212, 191, 0.14);
   --cat-green-soft: rgba(163, 230, 53, 0.16);
 }
-/* Light is the :root default above, so .theme-light only
-   overrides what actually differs (v1.6.44 dedup: the full
-   copy had drifted-risk and cost bundle bytes for nothing). */
+/* .theme-light overrides only what differs from :root. */
 :root.theme-light {
   color-scheme: light;
   --favorite: #b45309; /* 5.02:1 on white (shared #f59e0b is 2.15:1) */

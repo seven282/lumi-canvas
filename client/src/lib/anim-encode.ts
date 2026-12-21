@@ -2,7 +2,7 @@
 // pure byte encoders, re-exported by animation.ts so importers
 // keep one entry. No DOM, no React.
 
-// ---- GIF89a encoder -------------------------------------------------
+// ---- GIF89a encoder ---
 // Median-cut palette (255 colours + 1 transparent index), full-frame
 // disposal-to-background so transparent stickers composite cleanly,
 // NETSCAPE2.0 loop extension. Written from the GIF89a spec; no
@@ -111,7 +111,7 @@ export function lzwEncode(indices: Uint8Array, minCodeSize: number): Uint8Array 
   return new Uint8Array(out);
 }
 
-// ---- Animated WebP muxer --------------------------------------------
+// ---- Animated WebP muxer ---
 // Browsers encode still WebP but not animated WebP. The container is
 // simple enough to mux by hand: take each still frame's bitstream
 // chunk (VP8L, or ALPH+VP8) and wrap it in ANMF chunks under a

@@ -1,23 +1,14 @@
-// Bilingual UI, zh / en (v1.6.26): one locale state for the
-// whole app, switchable at runtime, remembered per device,
-// following the system language until the user picks one —
-// the Figma model. See docs/I18N.md for the full design.
-//
-// How copy reaches the screen, in order:
-// 1. t(key) message catalog below — new UI copy goes here.
-// 2. translateText() over the shared glossary (i18n-glossary*.ts)
-//    for the existing hard-coded Chinese copy: longest-match
-//    segmentation, so full labels match exactly and sentences
-//    compose from the same dictionary. One dictionary, no
-//    per-component string tables to drift apart.
-// 3. installI18n() applies (2) globally to rendered text and
-//    title/aria-label/placeholder/alt attributes, so every
-//    surface — top bar, menus, dialogs, panels, help, toasts —
-//    switches together. User content is never translated:
-//    card bodies (.node-card), form fields, contenteditable
-//    and anything marked data-i18n-ignore are skipped, and
-//    switching back restores the original text verbatim.
-// Dates/numbers go through Intl with the active locale tag.
+// Bilingual UI, zh / en: one locale state, switchable at
+// runtime, remembered per device, system language until the
+// user picks one (docs/I18N.md). Copy reaches the screen via
+// 1) the t(key) catalog below (new copy goes here),
+// 2) translateText() over the shared glossary
+// (i18n-glossary*.ts, longest-match) for hard-coded Chinese,
+// 3) installI18n() applying (2) to rendered text + title/
+// aria-label/placeholder/alt. User content is never
+// translated (.node-card, form fields, contenteditable,
+// data-i18n-ignore skipped; switching back restores verbatim).
+// Dates/numbers go through Intl with the locale tag.
 import { GLOSSARY_A } from "./i18n-glossary";
 import { GLOSSARY_B } from "./i18n-glossary2";
 import { GLOSSARY_C } from "./i18n-glossary3";

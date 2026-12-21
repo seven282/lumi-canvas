@@ -1,8 +1,6 @@
-// Per-device preferences in localStorage. The canvas runs in a
-// sandboxed iframe on phones, where touching localStorage can throw
-// a SecurityError — remembering is a nicety, never a render blocker.
-// All storage access goes through the four helpers below; every
-// preference is a one-liner on top of them plus its lib parser.
+// Per-device localStorage preferences. Sandboxed iframes can
+// throw on access — remembering never blocks rendering. All
+// storage goes through the helpers below + lib parsers.
 import { clamp } from "./primitives";
 import { rememberedGap } from "./layout-smart";
 import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "./constants";
@@ -107,9 +105,8 @@ export function writeSavedInspectorWidth(w: number): void {
   safeSet("canvas-inspector-width", String(Math.round(w)));
 }
 
-/** Snap-spacing memory: the gaps a drag snapped to, most recent
- *  last, capped at 12. The median becomes the preferred snap
- *  candidate and the default align gap on this device. */
+/** Snap-spacing memory (last 12 gaps); median is the
+ *  preferred snap candidate / default align gap. */
 const GAP_HISTORY_KEY = "canvas-gap-history";
 
 export function readGapHistory(): number[] {
@@ -193,8 +190,8 @@ export function writeLastSeed(seed: string): void {
   if (normalized) safeSet(LAST_SEED_KEY, normalized);
 }
 
-/** Custom shortcuts + grid density + shot numbering + generation
- *  strength: per-device, parsed defensively in their lib modules. */
+/** Shortcuts/grid/numbering/strength: per-device, parsed
+ *  defensively in their lib modules. */
 const SHORTCUTS_KEY = "canvas-shortcuts";
 const GRID_DENSITY_KEY = "canvas-grid-density";
 const NUMBERING_KEY = "canvas-shot-numbering";
@@ -358,13 +355,9 @@ export function writeCardReminderSnooze(dayKey: string): void {
   safeSet(CARD_REMINDER_SNOOZE_KEY, dayKey);
 }
 
-/** Theme / minimap / smooth mode / auto-backup (review item
- *  89): these four used to read/write localStorage directly in
- *  useCanvasUiState (and main.tsx re-parsed the theme key), so
- *  the "all storage goes through prefs" claim was false. One
- *  parser per key now; semantics unchanged (light only when the
- *  stored value says so, minimap on unless "off", smooth on
- *  only when "1"). */
+/** Theme/minimap/smooth/auto-backup: one parser per key
+ *  (light only when stored so, minimap on unless "off",
+ *  smooth on only when "1"). */
 export type ThemePref = "dark" | "light";
 
 export function readTheme(): ThemePref {

@@ -1,8 +1,5 @@
-// Unified buttons — the only place button chrome is defined.
-// Variants map to .ui-* specs in styles/components-*.css;
-// callers pass layout classes only, never a re-invented style.
-// Family: pill / icon / dark bar / toggle chip / row / swatch
-// / tile / text / bare Pressable (one-off canvas geometry).
+// Unified buttons — the only button chrome. Variants map
+// to .ui-* specs; callers pass layout classes only.
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { Loader2 } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -21,13 +18,8 @@ export type ButtonVariant =
   | "glass";
 export type ButtonSize = "sm" | "md";
 
-/** Pill button for dialogs and panels （主按钮 / 次按钮 / 表面按钮 /
- *  危险按钮 / 深色浮层按钮 / 玻璃胶囊）. `surface` is the white
- *  pill used on surface-2 panels; `size="sm"` is the dense
- *  panel-row spec (v1.6.24 batch 3). `loading` is the loading
- *  state of the 8-state system: spinner, disabled and aria-busy
- *  together, label kept for context. Callers pass layout
- *  classes only. */
+/** Pill button. `loading`: spinner + disabled + aria-busy,
+ *  label kept. Layout classes only. */
 export function Button({
   variant = "ghost",
   size = "md",
@@ -76,20 +68,10 @@ export type IconButtonVariant =
   | "toolbar";
 export type IconButtonSize = 16 | 24 | 28 | 32 | 36 | 40 | 44;
 
-/** Icon-only button. One spec per surface: `ghost` panel close,
- *  `plain` bare header circle, `rail` left tool rail, `row`
- *  dense list-row action (hover surface), `surface` filled
- *  surface-2, `accent` filled primary (play / send / confirm),
- *  `danger` / `dangerHover` destructive, `overlay` /
- *  `overlayStrong` on dark preview chrome, `bordered` floating
- *  canvas chip, `toolbar` zoom-capsule segment. `size` is the
- *  desktop box in px (default 36); `width` narrows dense row
- *  slots without shrinking the hit height. Sizes under 36 are
- *  dense: coarse pointers keep their width (the global 44px
- *  min-height still applies) so list rows do not reflow.
- *  `active` is the pressed/selected visual; callers keep
- *  aria-pressed / aria-expanded for semantics. Always
- *  aria-label it. */
+/** Icon-only button, one spec per surface. `size` = desktop
+ *  box px (36); under 36 is dense (coarse pointers keep
+ *  width, 44px min-height applies). `active` is visual;
+ *  callers keep aria-pressed/expanded. Always aria-label. */
 export function IconButton({
   variant = "ghost",
   size = 36,
@@ -139,8 +121,7 @@ export function IconButton({
   );
 }
 
-/** Button inside the dark floating bars (selected-card top bar,
- *  multi-selection bar). `iconOnly` for the square icon slots. */
+/** Dark floating-bar button; `iconOnly` for square slots. */
 export function DarkBarButton({
   iconOnly = false,
   className = "",
@@ -174,15 +155,9 @@ export type ToggleChipTone =
   | "overlay";
 export type ToggleChipSize = "xs" | "sm" | "md" | "lg";
 
-/** Selectable pill (filter / tab / option / mode): the one
- *  active-vs-inactive spec behind the hand-written template
- *  class strings (chipBtn / segBtn / tabBtn helpers, deleted
- *  in batch 4). `active` is visual only — callers keep
- *  aria-pressed semantics (review11: no fake tablist).
- *  `inactive` picks the resting surface: surface-2 (default),
- *  surface (on surface-2 panels), transparent (segmented track)
- *  or overlay (dark chrome). Layout (flex-1 / shrink-0 /
- *  text truncation) stays with the caller. */
+/** Selectable pill. `active` visual only (callers keep
+ *  aria-pressed; no fake tablist). `inactive` picks the
+ *  resting surface. Layout stays with the caller. */
 export function ToggleChip({
   active = false,
   tone = "accent",
@@ -221,12 +196,8 @@ export type RowButtonVariant =
   | "selected";
 export type RowButtonSize = "xs" | "sm" | "md" | "lg";
 
-/** List-row button (asset / board / bookmark / template /
- *  search rows): left-aligned flex row, one padding/radius/
- *  hover spec per size. `bare` is the no-chrome row (title +
- *  meta inside an already-surfaced parent); `selected` is the
- *  active board/row surface. Width (w-full / flex-1 / min-w-0)
- *  stays with the caller. */
+/** List-row button. `bare` = no chrome; `selected` = active
+ *  surface. Width stays with the caller. */
 export function RowButton({
   variant = "plain",
   size = "md",
@@ -250,10 +221,7 @@ export function RowButton({
   );
 }
 
-/** Colour swatch (text / shape / layer / brush colours): round
- *  bordered dot; the colour itself arrives via `style`
- *  (background + borderColor), geometry and the pressed scale
- *  (.color-swatch) live here. */
+/** Colour swatch; colour via `style`, geometry here. */
 export function SwatchButton({
   size = 28,
   className = "",
@@ -273,10 +241,8 @@ export function SwatchButton({
   );
 }
 
-/** Thumbnail / tile button (generation candidates, history
- *  thumbs, album covers, calendar days, preset tiles):
- *  block surface with an optional selected ring. Content
- *  geometry (aspect / grid) stays with the caller. */
+/** Thumbnail/tile button, optional selected ring. Content
+ *  geometry stays with the caller. */
 export function TileButton({
   variant = "plain",
   selected = false,
@@ -325,12 +291,8 @@ export function TextButton({
   );
 }
 
-/** Bare semantic button for genuinely one-off canvas geometry
- *  (connection ports, minimap, prototype hotspots, task
- *  checkboxes, edge labels, glass capsules): native button
- *  semantics + type="button" default, zero chrome — the
- *  caller's classes own the surface. Anything that repeats
- *  belongs in one of the variants above instead. */
+/** Bare button for one-off canvas geometry: semantics +
+ *  type="button", zero chrome. Repeats belong above. */
 export function Pressable({
   className = "",
   type = "button",

@@ -21,7 +21,7 @@ export function useAutoSnapshots(props: {
   showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; } | undefined) => void;
 }) {
   const { activeBoardId, boardQuery, edges, lastStateRef, logClient, queryClient, serverNodes, showNotice } = props;
-  // ---- Automatic version snapshots --------------------------------
+  // ---- Automatic version snapshots ---
   // On open (throttled to hourly server-side) and every 5 minutes
   // while the board keeps changing. Manual versions live in the
   // history panel.

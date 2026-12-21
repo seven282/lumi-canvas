@@ -28,8 +28,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   } = props;
   // ---- pointer interaction: pan / drag node / resize / pinch ----
   const dragRef = useRef<CanvasDrag | null>(null);
-  // Last spacing-snap label recorded into gap memory, so one drag
-  // holding a snap records the gap once, not per pointer move.
+  // Last snap label recorded; one drag records a gap once.
   const recordedSnapRef = useRef<string | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const pinchRef = useRef<{
@@ -131,10 +130,8 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     [nodes, lockedGuides],
   );
 
-  // One drag-move application (marquee / node / resize), run at
-  // most once per frame via useCoalescedDragMove (item 8) and
-  // flushed synchronously on pointer-up. Returns the overrides it
-  // computed so the pointer-up commit uses the final position.
+  // One drag-move application, ≤once/frame, flushed on
+  // pointer-up; returns overrides for the commit.
   function applyDragMove(clientX: number, clientY: number) {
     const drag = dragRef.current;
     if (!drag) return null;
@@ -248,8 +245,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     cancelViewportAnim();
     (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
     if (registerPointer(e)) return;
-    // Figma-style: mouse drag on blank = marquee select; hand tool /
-    // space / middle button / touch drag = pan. Shift adds to selection.
+    // Blank mouse drag = marquee; hand/space/middle/touch = pan.
     const wantPan =
       readOnly ||
       handToolRef.current ||
@@ -387,8 +383,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       lastMoveAt: performance.now(), velX: 0, velY: 0, autoDx: 0, autoDy: 0,
     };
     startLongPress(e, node);
-    // No auto bring-to-front: layer order is explicit (top bar /
-    // layer list), like Figma — clicking must not reshuffle z.
+    // No auto bring-to-front; clicking must not reshuffle z.
   };
 
   const onResizePointerDown = (
@@ -516,8 +511,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   const endPointer = (e: ReactPointerEvent<HTMLDivElement>) => {
     flushViewport();
     stopEdgeScroll();
-    // Apply the coalesced final position now; its overrides (not
-    // the possibly stale state closure) drive the commit below.
+    // Apply final position; overrides drive the commit.
     const activeDrag = dragRef.current;
     if (activeDrag?.moved && activeDrag.type !== "pan") {
       dragMove.schedule(e.clientX, e.clientY);

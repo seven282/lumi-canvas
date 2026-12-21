@@ -21,7 +21,12 @@ import {
 } from "../ai-byok";
 import { isOwnerViewer } from "../viewer-guard";
 import { byokPrivileged, byokResolveFn } from "../byok-resolve";
+import { isVideoProvider } from "../video-byok";
 import type { Ctx } from "@hatch/space-sdk";
+
+const MODEL_GONE = "这个模型配置不存在了，刷新后再试。";
+const NAME_TAKEN = "已经有一个同名的模型了，换个名字好区分。";
+const MAX_MODELS = "最多配置 12 个模型，先删掉不用的。";
 
 function assertOwner(ctx: Ctx) {
   if (!isOwnerViewer(ctx))
@@ -54,7 +59,8 @@ const configFields = {
   // Same closed set as the client presets (item 118): an
   // unknown provider is rejected, not silently relabelled.
   provider: z
-    .enum(["openai", "deepseek", "qwen", "kimi", "zhipu", "openrouter", "custom"])
+    .enum(["openai", "deepseek", "qwen", "kimi", "zhipu", "openrouter", "custom",
+      "kling", "seedance", "vidu", "wanxiang", "hailuo", "veo", "custom-video"])
     .default("custom"),
   baseUrl: z.string().trim().min(1).max(300),
   model: z.string().trim().min(1).max(120),
@@ -97,13 +103,13 @@ export const aiModelActions = {
         .select({ id: schema.aiModels.id, name: schema.aiModels.name })
         .from(schema.aiModels);
       if (isDuplicateModelName(all, args.name, args.id))
-        throw new Error("已经有一个同名的模型了，换个名字好区分。");
+        throw new Error(NAME_TAKEN);
       if (args.id != null) {
         const [existing] = await db
           .select()
           .from(schema.aiModels)
           .where(eq(schema.aiModels.id, args.id));
-        if (!existing) throw new Error("这个模型配置不存在了，刷新后再试。");
+        if (!existing) throw new Error(MODEL_GONE);
         // Never redirect a stored key to a new endpoint: changing
         // the base URL requires re-entering the key.
         if (checked.url !== existing.baseUrl && !args.apiKey)
@@ -136,14 +142,14 @@ export const aiModelActions = {
             .select({ id: schema.aiModels.id, name: schema.aiModels.name })
             .from(schema.aiModels);
           if (isDuplicateModelName(rows, args.name, args.id))
-            throw new Error("已经有一个同名的模型了，换个名字好区分。");
+            throw new Error(NAME_TAKEN);
           throw new Error("配置已被别处修改，刷新后再试，你这次的修改没有保存。");
         }
         return { model: toOut(row) };
       }
       if (!args.apiKey) throw new Error("先填 API Key 再保存。");
       if (all.length >= 12)
-        throw new Error("最多配置 12 个模型，先删掉不用的。");
+        throw new Error(MAX_MODELS);
       // Conditional insert: cap + duplicate name enforced in the
       // same statement, so concurrent saves cannot slip past.
       const now = Date.now();
@@ -166,8 +172,8 @@ export const aiModelActions = {
           .select({ id: schema.aiModels.id, name: schema.aiModels.name })
           .from(schema.aiModels);
         if (rows.length >= 12)
-          throw new Error("最多配置 12 个模型，先删掉不用的。");
-        throw new Error("已经有一个同名的模型了，换个名字好区分。");
+          throw new Error(MAX_MODELS);
+        throw new Error(NAME_TAKEN);
       }
       return {
         model: toOut({
@@ -196,7 +202,7 @@ export const aiModelActions = {
         .where(eq(schema.aiModels.id, args.id))
         .returning({ id: schema.aiModels.id });
       if (deleted.length === 0)
-        throw new Error("这个模型配置不存在了，刷新后再试。");
+        throw new Error(MODEL_GONE);
       return { ok: true };
     },
   }),
@@ -252,7 +258,13 @@ export const aiModelActions = {
           .select()
           .from(schema.aiModels)
           .where(eq(schema.aiModels.id, args.id));
-        if (!row) throw new Error("这个模型配置不存在了，刷新后再试。");
+        if (!row) throw new Error(MODEL_GONE);
+        if (isVideoProvider(row.provider))
+          return {
+            ok: false,
+            message: "video:no-chat-test",
+            latencyMs: 0,
+          };
         if (!row.apiKey)
           throw new Error("这个模型的 Key 已清空，先重新填 Key 再测试。");
         const wanted = validateBaseUrl(config.baseUrl || row.baseUrl);

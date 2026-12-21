@@ -54,6 +54,7 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
   onExportStoryboardBatch: () => void;
   onApplyMusic: (targets: CanvasNode[], soundLine: string) => void;
   onGenerateShots: () => void;
+  onVideoGenShots: () => void;
   onExportFilm: () => void;
   filmExporting: boolean;
   boardName: string;
@@ -147,6 +148,14 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
                 onClick={props.onGenerateShots}
               >
                 逐镜生成
+              </Button>
+            )}
+            {!props.readOnly && (
+              <Button variant="ghost" size="sm" className="shrink-0 gap-1"
+                aria-label="图生视频：用自己的视频模型逐镜生成，首帧加主体参考图真通道"
+                onClick={props.onVideoGenShots}
+              >
+                图生视频
               </Button>
             )}
             <Button variant="ghost" size="sm" className="shrink-0 gap-1"

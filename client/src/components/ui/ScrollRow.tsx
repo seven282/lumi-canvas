@@ -1,16 +1,6 @@
-// Unified horizontal scroll row (v1.6.21): the one shape for
-// every sideways-scrolling strip in the app — chip rows, dark
-// toolbars, thumbnail strips, tab rows, the timeline track.
-// Replaces the v1.6.20 ChipScrollRow, whose arrows were
-// absolutely positioned over the row and could drift out of
-// line with the chips (reported on the AI chat dialog: the ›
-// arrow floated up beside the close button). Here the arrows
-// are in-flow flex siblings of the scroll area, vertically
-// centred on the same row by construction, and keep their
-// slot (invisible + disabled) at either end so the row never
-// jumps sideways while paging. Swipe / wheel scrolling stays;
-// arrows page by most of a screenful for mouse users who
-// cannot drag-scroll, and both hide when everything fits.
+// Unified horizontal scroll row for every sideways strip.
+// Arrows keep their slot at either end (no jump while
+// paging), page by most of a screenful, hide when all fits.
 import {
   useEffect,
   useLayoutEffect,
@@ -29,9 +19,7 @@ export function ScrollRow(props: {
   regionLabel?: string;
   /** Role for the scroll region (tablist / toolbar / group). */
   role?: string;
-  /** Page arrows on overflow. Off for the timeline track,
-   *  which has its own transport controls; the scroll chrome
-   *  (hidden scrollbar + edge fade) is still unified. */
+  /** Page arrows on overflow (off for timeline track). */
   arrows?: boolean;
   /** Arrow colours: light surfaces vs the dark toolbars /
    *  prototype footer. */
@@ -43,9 +31,7 @@ export function ScrollRow(props: {
   /** Scroll area extras: gap / alignment / padding. Defaults
    *  to the chip-row shape (centred, gap-2). */
   contentClassName?: string;
-  /** Scroll window for virtualized content (review #365):
-   *  reported quantized to 160px cells so scrolling does not
-   *  re-render the row per pixel. */
+  /** Virtualized scroll window, quantized to 160px cells. */
   onWindow?: (scrollLeft: number, viewportWidth: number) => void;
   children: ReactNode;
 }) {
@@ -81,10 +67,7 @@ export function ScrollRow(props: {
     );
   };
 
-  // Content changes (context switch, favourites) and panel
-  // resizes both move the ends; re-sync before paint after
-  // every render and on container resize, so arrows never
-  // flash in a frame late.
+  // Re-sync arrow state before paint + on resize.
   useLayoutEffect(syncEdges);
   useEffect(() => {
     const el = scrollRef.current;

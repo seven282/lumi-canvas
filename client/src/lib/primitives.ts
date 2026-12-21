@@ -1,16 +1,16 @@
-// Shared primitives: tiny pure helpers (clamp, colour sanitising,
-// escaping, tag/duration parsing). Import directly, no barrel.
+// Shared primitives: tiny pure helpers. Import directly.
+
+export function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
 
 export function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
 
-/** Finite clamp (review 166: one implementation for the former
- *  ui-design / cutout copies). Two shapes: clampNum(v, lo, hi)
- *  for pixel math (non-finite -> lo) and clampNum(v, fallback,
- *  lo, hi) for untrusted JSON (non-finite / non-number ->
- *  fallback). Self-contained: cutout-worker serialises it into
- *  a Blob worker via toString(). */
+/** Finite clamp, two shapes: (v, lo, hi) pixel math,
+ *  (v, fallback, lo, hi) untrusted JSON. Self-contained:
+ *  serialised into the cutout worker via toString(). */
 export function clampNum(v: number, lo: number, hi: number): number;
 export function clampNum(v: unknown, fallback: number, lo: number, hi: number): number;
 export function clampNum(v: unknown, a: number, b: number, c?: number): number {
@@ -21,20 +21,16 @@ export function clampNum(v: unknown, a: number, b: number, c?: number): number {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
 }
 
-/** Colours enter from card data (incl. imported project JSON) and
- *  land in SVG attributes, canvas fillStyle and the exported
- *  read-only HTML style attribute. Only plain hex / transparent /
- *  empty (meaning "none") survive; anything else — e.g. a crafted
- *  `red;position:fixed;inset:0` — falls back. */
+/** Colour sanitising: only hex / transparent / empty
+ *  survive; crafted values fall back. */
 export function safeColor(raw: string, fallback: string): string {
   const v = raw.trim();
   if (v === "" || v === "transparent") return v;
   return /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : fallback;
 }
 
-/** Filename base for downloads / ZIP entries: no path separators,
- *  control chars, leading/trailing dots (hidden files, Windows
- *  trailing-dot stripping) or reserved Windows device names. */
+/** Filename base: no separators/controls/edge dots or
+ *  reserved Windows names. */
 export function sanitizeFileBase(name: string, fallback: string): string {
   const cleaned = name
     .replace(/[\u0000-\u001f\u007f]/g, "")
@@ -63,9 +59,7 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
-/** CSV cell: RFC-4180 quoting plus spreadsheet formula-injection
- *  guard (a title starting with = + - @ must not execute when the
- *  exported清单 is opened in Excel/Sheets). */
+/** CSV cell: RFC-4180 + formula-injection guard. */
 export function csvCell(value: string): string {
   const guarded = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return `"${guarded.replace(/"/g, '""')}"`;
@@ -80,13 +74,8 @@ export function parseTags(raw: string | undefined): string[] {
 
 export { parseDurationSeconds } from "./duration";
 
-/** A card's title lives only above the card （顶部标题）; the card body
- *  and every export show content alone. Older / AI-written cards
- *  often repeat the title as the body's first line (plain, a
- *  Markdown heading, bold, or with a trailing colon / role note) —
- *  strip that one line so the title never appears twice. Anything
- *  else is returned untouched, and stored data is never rewritten:
- *  this is display/export normalisation only. */
+/** Strip a repeated title first line (plain/heading/bold/
+ *  colon variants). Display/export only; stored data kept. */
 export function stripLeadingTitle(
   text: string | undefined,
   title: string | undefined,
@@ -114,7 +103,7 @@ export function stripLeadingTitle(
     .replace(/^\n+/, "");
 }
 
-// ---- Contrast (WCAG relative luminance) -----------------------------
+// ---- Contrast (WCAG relative luminance) ---
 export function contrastRatio(fg: string, bg: string): number {
   const lum = (hex: string) => {
     const m = hex.replace("#", "");

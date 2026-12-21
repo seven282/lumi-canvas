@@ -34,6 +34,9 @@ export class ByokError extends Error {
   }
 }
 
+const TOO_LARGE = "接口返回内容过大，已停止读取。";
+const UNREACHABLE = "连不上这个接口地址，检查地址和网络后再试。";
+
 export const byokErrorCode = (e: unknown): ByokErrorCode =>
   e instanceof ByokError ? e.code : "http";
 
@@ -276,12 +279,12 @@ type FetchResponse = {
   text?: () => Promise<string>;
   json: () => Promise<unknown>;
 };
-type FetchLike = (
+export type FetchLike = (
   url: string,
   init: {
     method: string;
     headers: Record<string, string>;
-    body: string;
+    body?: string;
     signal: AbortSignal;
     redirect: "error";
   },
@@ -293,16 +296,22 @@ let fetchOverride: FetchLike | null = null;
 export function setByokFetchForTest(fn: FetchLike | null): void {
   fetchOverride = fn;
 }
+export const hasByokFetchOverride = (): boolean => fetchOverride !== null;
 
 const MAX_RESPONSE_BYTES = 1_048_576;
+
+/** The fetch implementation BYOK calls use (test seam included). */
+export function byokFetchFn(fetchFn?: FetchLike): FetchLike {
+  return fetchFn ?? fetchOverride ?? ((url, init) => fetch(url, init));
+}
 
 /** Read a JSON body with a hard size cap: declared length,
  *  content type, then streamed bytes (item 120). A hostile or
  *  broken endpoint cannot exhaust server memory. */
-async function readJsonCapped(response: FetchResponse): Promise<unknown> {
+export async function readJsonCapped(response: FetchResponse): Promise<unknown> {
   const declared = Number(response.headers?.get("content-length") ?? "");
   if (declared > MAX_RESPONSE_BYTES)
-    throw new ByokError("shape", "接口返回内容过大，已停止读取。", response.status);
+    throw new ByokError("shape", TOO_LARGE, response.status);
   const type = response.headers?.get("content-type") ?? "";
   if (type && !/json|text\/plain/i.test(type))
     throw new ByokError("shape", "接口返回的不是 JSON，检查地址是否填对。", response.status);
@@ -317,7 +326,7 @@ async function readJsonCapped(response: FetchResponse): Promise<unknown> {
       total += value.byteLength;
       if (total > MAX_RESPONSE_BYTES) {
         await reader.cancel().catch(() => {});
-        throw new ByokError("shape", "接口返回内容过大，已停止读取。", response.status);
+        throw new ByokError("shape", TOO_LARGE, response.status);
       }
       chunks.push(value);
     }
@@ -336,7 +345,7 @@ async function readJsonCapped(response: FetchResponse): Promise<unknown> {
   if (response.text) {
     const text = await response.text();
     if (text.length > MAX_RESPONSE_BYTES)
-      throw new ByokError("shape", "接口返回内容过大，已停止读取。", response.status);
+      throw new ByokError("shape", TOO_LARGE, response.status);
     try {
       return JSON.parse(text) as unknown;
     } catch {
@@ -350,7 +359,7 @@ async function readJsonCapped(response: FetchResponse): Promise<unknown> {
  *  (rebinding to the LAN). IP literals were already checked.
  *  Residual TOCTOU between this lookup and fetch's own
  *  resolution remains; TLS + redirect refusal bound impact. */
-async function assertHostResolvesGlobal(
+export async function assertHostResolvesGlobal(
   hostname: string,
   resolveFn?: (host: string) => Promise<string[]>,
 ): Promise<void> {
@@ -360,7 +369,7 @@ async function assertHostResolvesGlobal(
   // action callers always inject the privileged resolver.
   if (!resolveFn) return;
   const addresses = await resolveFn(host).catch(() => {
-    throw new ByokError("http", "连不上这个接口地址，检查地址和网络后再试。");
+    throw new ByokError("http", UNREACHABLE);
   });
   if (addresses.length === 0 || addresses.some((a) => isBlockedHost(a)))
     throw new ByokError("http", "接口地址解析到了本机或内网，已拒绝请求。");
@@ -413,7 +422,7 @@ export async function callByokChat(
     const name = e instanceof Error ? e.name : "";
     if (name === "TimeoutError" || name === "AbortError")
       throw new ByokError("timeout", "接口响应超时，检查地址或换个模型再试。");
-    throw new ByokError("http", "连不上这个接口地址，检查地址和网络后再试。");
+    throw new ByokError("http", UNREACHABLE);
   }
   if (!response.ok)
     throw new ByokError(

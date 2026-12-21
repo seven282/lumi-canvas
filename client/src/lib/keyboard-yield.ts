@@ -1,7 +1,7 @@
 // Native-key yield (v1.6.8): split from lib/shortcuts.ts
 // (file-size gate). See shouldYieldNativeKey below.
 
-/* ---- Native-key yield (v1.6.8, code-review P0) ------------------
+/* ---- Native-key yield (v1.6.8, code-review P0) ---
  * Tab / Space / Enter / arrows belong to the focused control
  * first (iOS/HIG + WCAG keyboard contract): a focused button
  * activates with Space/Enter, Tab moves focus through chrome,
@@ -72,7 +72,7 @@ export function shouldYieldNativeKey(
   return true;
 }
 
-/* ---- F6 focus zones (review 147) --------------------------------
+/* ---- F6 focus zones (review 147) ---
  * Tab from canvas focus cycles cards, so chrome (top bar / left
  * rail) was unreachable by keyboard alone. F6 / Shift+F6 rotates
  * focus between the zones that are actually mounted; once focus

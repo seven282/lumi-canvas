@@ -1,7 +1,7 @@
 // Card lock flag helpers (split from lib/core.ts, review
 // #350 v1.6.54).
 
-/* ---- Card lock （卡片锁定，防误拖定稿资产） -------------------------
+/* ---- Card lock （卡片锁定，防误拖定稿资产） ---
  * The lock flag lives in the card's existing JSON data
  * (data.layerLocked === "1"); old cards without the field are
  * unlocked. Distinct from data.locked, which locks a character /

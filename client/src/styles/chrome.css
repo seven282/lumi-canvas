@@ -1,8 +1,5 @@
-/* App chrome: tool rail, tooltips, asset column, dialogs folds,
-   AI capsule, touch targets. */
-/* Left icon rail: floats over the canvas area; when the asset
-   column opens the whole canvas area (rail included) shifts
-   right of it, like Jimeng. */
+/* App chrome: rail, tooltips, asset column, capsule. */
+/* Left rail floats over canvas; asset column shifts it. */
 .tool-rail {
   left: var(--s3);
   transition: left var(--dur-panel) var(--ease-standard);
@@ -10,10 +7,7 @@
 @media (min-width: 640px) {
   .tool-rail { left: var(--s4); }
 }
-/* Rail / zoom-bar tooltips: pure icons, name appears on hover /
-   keyboard focus. Shared spec in one rule (v1.5.9 dedupe — the two
-   tips had drifted into near-identical copies); each keeps only
-   its placement below. */
+/* Rail/zoom tooltips: shared spec, placement below. */
 .tool-tip, .zoom-tip {
   position: absolute;
   padding: var(--s125) var(--s25);
@@ -36,10 +30,8 @@
   top: 50%;
   transform: translateY(-50%) translateX(-4px);
 }
-/* Unified tooltip trigger (v1.5.8): hover shows after the shared
-   --delay-tooltip delay (lib/tooltip.ts TOOLTIP_DELAY_MS), keyboard focus
-   shows instantly and ignores the preference, touch never shows a
-   hover tip, and html[data-tooltips="off"] suppresses hover tips. */
+/* Tooltip trigger: hover after --delay-tooltip, focus
+   instant, touch never, data-tooltips="off" suppresses. */
 @media (hover: hover) {
   html:not([data-tooltips="off"]) .tool-rail-btn:hover .tool-tip {
     opacity: 1;
@@ -68,9 +60,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tool-rail, .tool-tip { transition: none; }
 }
-/* Zoom-bar tooltips （时间线 / 图层 / 书签）: pure icons in the
-   bottom-left capsule, name floats above the button on hover /
-   keyboard focus, same spec as the rail tooltips. */
+/* Zoom-bar tooltips float above the button. */
 .zoom-tip {
   bottom: calc(100% + var(--s25));
   left: 50%;
@@ -104,7 +94,7 @@
   }
 }
 
-/* ---- Round 11: docked asset column + on-demand panels ----------
+/* ---- Round 11: docked asset column + on-demand panels ---
    资产管理 expands as its own column left of the canvas (Jimeng):
    the canvas area shrinks instead of being covered. The column
    pushes in via negative margin so the canvas glides narrower;
@@ -135,7 +125,7 @@
   .asset-column-in, .asset-column-out { animation: none; }
 }
 
-/* ---- Round 12: slim dialogs ---------------------------------------
+/* ---- Round 12: slim dialogs ---
    Every dialog/panel: preview + necessary options + one primary
    button. Explanatory paragraphs are gone; advanced parameters
    fold into 高级设置 (collapsed by default), help sections fold
@@ -154,7 +144,7 @@
   .help-section .help-chevron { transition: none; }
 }
 
-/* ---- Round 13: capsule AI input ----------------------------------
+/* ---- Round 13: capsule AI input ---
    The 与 AI 对话 input is a pill in the panel's own surface tones
    (light panel = pale grey pill, dark panel = charcoal pill). The
    focus ring follows the capsule; the textarea itself shows no
@@ -177,16 +167,10 @@
   .ai-capsule { transition: none; }
 }
 
-/* ---- Shipwright round: accessibility touch targets ----
-   Coarse pointers get WCAG-sized targets without bloating the
-   desktop chrome: menu rows, dialog buttons and the card top bar
-   grow to 44px tall on touch devices only. */
+/* Touch targets: 44px on coarse pointers only. */
 @media (pointer: coarse) {
-  /* Dense icon slots (batch 4, size < 36 / toolbar) keep their
-     visual width so list rows do not reflow; a transparent
-     centred ::after expands the hit area to 44x44 (code-review
-     32) — same for colour swatches under 44px. Adjacent hit
-     areas may overlap by a few px; centres stay unambiguous. */
+  /* Dense slots keep visual width; centred ::after expands
+     hit area to 44x44. Centres stay unambiguous. */
   .ui-icon-btn:not(.ui-icon-dense), .tool-rail-btn, .ui-icon-plain { width: var(--touch); height: var(--touch); }
   .ui-icon-btn.ui-icon-dense,
   .ui-swatch:not(.ui-swatch-44) { position: relative; }
@@ -203,28 +187,18 @@
   }
   .dark-bar-btn { height: var(--touch); }
   .dark-bar-icon { width: var(--touch); }
-  /* v1.3.4 HIG walk: form controls + summaries reach 44px on
-     touch; filter chips grow to 36px (dense rows stay scannable,
-     primary/icon/menu targets above already meet 44). */
+  /* Form controls 44px on touch; chips 36px. */
   button, .menu-item,
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   summary { min-height: var(--touch); }
-  /* v1.6.14: raw buttons outside the ui/ library (card menus,
-     preview bars, editor headers — 92 measured under 44px)
-     reach the HIG minimum on coarse pointers too. Height only:
-     forcing 44px width on text buttons would reflow dense rows;
-     icon buttons already get width from .ui-icon-btn above. */
+  /* Raw buttons reach 44px height on coarse pointers
+     (height only — width would reflow dense rows). */
 }
 
-/* Main chrome touch targets (v1.6.8, code-review P1): the top
- * bar, left rail and zoom capsule were 36px/32px on touch —
- * below the 44pt HIG minimum the menus/dialogs already met.
- * Coarse pointers only; desktop density unchanged. The zoom
- * capsule keeps 40px-wide visual segments (9 segments x 44px
- * would overflow a 390px phone and collide with the AI
- * capsule); height is the full 44px and a transparent ::after
- * expands each segment's hit width to 44px (code-review 32). */
+/* Main chrome 44px touch targets, coarse pointers only.
+ * Zoom segments stay 40px visual (9x44 overflows phones);
+ * ::after expands hit width to 44px. */
 @media (pointer: coarse) {
   .chrome-zoom button {
     position: relative;

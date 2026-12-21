@@ -1,15 +1,13 @@
-// Old-WebView compatibility fallbacks (v1.6.1). Audit of modern
-// APIs in client/src: Intl.Segmenter / structuredClone /
-// Array.prototype.at / Object.hasOwn / visualViewport /
-// crypto.randomUUID / String.replaceAll / Promise.allSettled are
-// not used at all; ResizeObserver and IntersectionObserver are
-// already typeof-guarded at every call site; showSaveFilePicker
-// is feature-detected in save-file.ts. The one real gap was
-// navigator.clipboard: absent on older Android WebViews (and in
-// non-secure contexts), where `navigator.clipboard.writeText`
-// throws synchronously before any .catch can attach. Every copy
-// action now goes through here: async clipboard when present,
-// hidden-textarea execCommand otherwise, never throws.
+// Old-WebView compatibility fallbacks. Modern APIs audited:
+// Intl.Segmenter / structuredClone / .at / Object.hasOwn /
+// visualViewport / crypto.randomUUID / replaceAll /
+// Promise.allSettled unused; Resize/IntersectionObserver
+// typeof-guarded at call sites; showSaveFilePicker detected
+// in save-file.ts. The real gap is navigator.clipboard:
+// absent on older Android WebViews, where writeText throws
+// synchronously before any .catch. Every copy action goes
+// through here: async clipboard, else hidden-textarea
+// execCommand, never throws.
 
 export interface CopyEnv {
   /** Async clipboard writer, or null when unavailable. */

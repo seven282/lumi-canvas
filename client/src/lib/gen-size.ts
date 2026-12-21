@@ -13,7 +13,6 @@ export const GEN_SIZE_PRESETS = [
   { key: "16:9", label: "横版 16:9", ratio: 16 / 9, orientation: "landscape" },
 ] as const;
 
-export type GenSizeKey = (typeof GEN_SIZE_PRESETS)[number]["key"];
 
 export function genSizeOf(key: string | undefined) {
   return GEN_SIZE_PRESETS.find((p) => p.key === key) ?? null;
@@ -26,7 +25,7 @@ export function genOrientationOf(
   return genSizeOf(data.genSize)?.orientation ?? null;
 }
 
-const clampSize = (v: number, lo: number) =>
+export const clampSize = (v: number, lo: number) =>
   Math.round(Math.min(3000, Math.max(lo, v)));
 
 /** Patches for a batch size change: data.genSize + reshaped frame.

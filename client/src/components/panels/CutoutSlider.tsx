@@ -1,12 +1,9 @@
-// Component engineering (v1.3.3): cutout slider split verbatim
-// from ImageEditor.tsx — see docs/COMPONENTS.md.
-// ---- Single-image PNG export with fine cutout ----
-// One card -> one PNG: original (with background) or transparent
-// (fine cutout). The transparent mode previews the edge on checker /
-// dark / light backgrounds before download, with feather / shrink /
-// decontamination sliders and an erase/restore brush for local
-// repair. Brush edits live in an override layer, so moving a slider
-// recomputes the cutout without losing the repair work.
+// Single-image PNG export with fine cutout: original or
+// transparent. Transparent mode previews the edge on
+// checker/dark/light before download, with feather/shrink/
+// decontamination sliders and an erase/restore brush. Brush
+// edits live in an override layer, so slider moves recompute
+// the cutout without losing repair work.
 
 import { Slider } from "../ui/Toggles";
 

@@ -2,6 +2,7 @@
 // v1.2.5). Pure functions the batch dialog and multi-select bar
 // share; the dialog only collects options, patches are built here
 // so they stay unit-testable and one-entry (no second rename path).
+import { clampSize } from "./gen-size";
 
 export interface BatchRenameOptions {
   prefix: string;
@@ -69,8 +70,6 @@ export interface BatchResizeOptions {
   value: number;
 }
 
-const clampSize = (v: number, lo: number) =>
-  Math.round(Math.min(3000, Math.max(lo, v)));
 
 /** Batch resize patches （尺寸批量调整）: scale keeps each card's
  *  ratio, width/height pin one side and scale the other, same makes

@@ -4,7 +4,7 @@ import { clamp } from "./primitives";
 import { taskStats } from "./task-list";
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER, CONTENT_SWATCHES } from "./tokens";
 
-// ---- Text cards （文字编辑） ----------------------------------------
+// ---- Text cards （文字编辑） ---
 // A text card is pure styled text on the canvas — no card chrome.
 // Style lives in node.data as strings: text / preset / fontSize /
 // bold / color ("" = follow theme) / align / bg ("" = none) /

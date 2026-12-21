@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 76 个 action，按域拆分：
+共 79 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -167,3 +167,11 @@
 | Action | 说明 |
 | --- | --- |
 | `importCards` | 把一批卡片（可带图片/音频）导入画布：新卡整行加到现有内容上方不遮挡；带 matchTitle 的更新已有卡（位置不动），同一 importKey 重跑不重复建卡；可借图、挂首尾帧、连线到主体/镜头。 |
+
+## 图生视频（BYOK）（`server/src/actions/video-gen.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `startShotVideo` | 用所有者自己的视频模型（BYOK：可灵/Seedance/Vidu/通义万相/海螺/Veo/自定义）为单个镜头启动图生视频：请求带首帧图、主体参考图（定妆图）、提示词、负面词与时长，返回任务 ID 供轮询。 |
+| `pollShotVideo` | 轮询单个镜头的图生视频任务；成功时把成片下载进画布存储并记到镜头卡上（合并导出成片优先用它），失败只影响这一镜，可单独重出。 |
+| `getShotVideoUrl` | 取镜头卡已生成的视频地址（图生视频成片），没有则返回空；合并导出成片用它优先于图片动画。 |

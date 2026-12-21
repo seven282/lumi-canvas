@@ -3,7 +3,7 @@
 // composer picker share one query; the picker row is always
 // present so async data never shifts layout.
 import { api, type ApiResponse } from "../../api";
-import { AI_MODEL_CHANGED_EVENT, rememberedAiModelId, rememberAiModelId } from "../../lib/ai-models";
+import { AI_MODEL_CHANGED_EVENT, isVideoProviderKey, rememberedAiModelId, rememberAiModelId } from "../../lib/ai-models";
 import { Select } from "../ui/Input";
 import { TextButton } from "../ui/Button";
 import { useQuery } from "@tanstack/react-query";
@@ -27,7 +27,9 @@ export function AiModelPicker(props: {
 }) {
   const [modelId, setModelId] = useState<number | null>(rememberedAiModelId);
   const modelsQuery = useAiModels();
-  const models = modelsQuery.data?.models ?? [];
+  const models = (modelsQuery.data?.models ?? []).filter(
+    (m) => !isVideoProviderKey(m.provider),
+  );
   const activeId =
     modelId != null && models.some((m) => m.id === modelId) ? modelId : null;
   const { onModelChange } = props;

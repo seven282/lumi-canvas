@@ -18,7 +18,7 @@ export function useTimelineActions(props: {
   updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
 }) {
   const { activeBoardId, batchUpdateNodes, edges, invalidateBoard, patchBoard, nodes, showNotice, updateNode } = props;
-  // ---- Timeline （时间线） ---------------------------------------------
+  // ---- Timeline （时间线） ---
   const reorderShots = useCallback(
     (ordered: CanvasNode[]) => {
       const updates = ordered
@@ -47,7 +47,7 @@ export function useTimelineActions(props: {
     [nodes, reorderShots],
   );
 
-  // ---- Subject / audio reference from a shot --------------------------
+  // ---- Subject / audio reference from a shot ---
   const toggleShotLink = useCallback(
     async (shot: CanvasNode, target: CanvasNode) => {
       if (activeBoardId == null) return;
@@ -88,7 +88,7 @@ export function useTimelineActions(props: {
     [updateNode],
   );
 
-  // ---- Audio upload ----------------------------------------------------
+  // ---- Audio upload ---
 
   return { reorderShots, moveShotInTimeline, toggleShotLink, updateShapeStyle };
 }

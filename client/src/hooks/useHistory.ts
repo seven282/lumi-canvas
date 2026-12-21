@@ -4,9 +4,8 @@ import { type UseQueryResult } from "@tanstack/react-query";
 import { useRef, useState, useCallback, useEffect, type Dispatch, type SetStateAction } from "react";
 import { type BoardData, type CanvasNode, type CanvasEdge } from "../lib/types";
 
-/** Dynamic depth (item 17): each step retains a whole-board
- *  snapshot, so big boards keep fewer steps instead of 60 copies
- *  of thousands of nodes. Pure — behaviour-tested directly. */
+/** Dynamic depth: big boards keep fewer whole-board steps.
+ *  Pure — behaviour-tested directly. */
 export function historyCapFor(nodeCount: number): number {
   return nodeCount > 1000 ? 15 : nodeCount > 400 ? 30 : 60;
 }
@@ -22,9 +21,8 @@ export function pushHistoryStep<T>(
   return [...stack.slice(-(cap - 1)), state];
 }
 
-/** Rough retained size of one snapshot in chars (review 167):
- *  card data values dominate; shared card objects between steps
- *  make this an over-estimate, which is the safe direction. */
+/** Rough snapshot size in chars; shared objects make it an
+ *  over-estimate (the safe direction). */
 export function snapshotBytes(state: BoardStateSnapshot): number {
   let total = state.edges.length * 48;
   for (const n of state.nodes) {
@@ -34,15 +32,11 @@ export function snapshotBytes(state: BoardStateSnapshot): number {
   return total;
 }
 
-/** Total snapshot chars retained per stack before oldest steps
- *  are dropped (review 167). ~24M chars worst-case; steps are
- *  shed, never truncated, so undo stays exact for kept steps. */
+/** Retained-char budget per stack (~24M worst case); steps
+ *  shed whole, never truncated — kept undo stays exact. */
 export const HISTORY_BYTE_BUDGET = 24_000_000;
 
-/** Push a snapshot capped by both step count and total bytes:
- *  a board with huge data fields (UI-design blobs) keeps fewer
- *  steps instead of pinning every version in memory. At least
- *  the newest step is always kept. Pure. */
+/** Push capped by steps + bytes; newest step always kept. */
 export function pushHistorySnapshot(
   stack: readonly BoardStateSnapshot[],
   state: BoardStateSnapshot,
@@ -78,11 +72,8 @@ export function useHistory(props: {
     selectedIds, serverNodes, setHistoryBusy, setHistoryVersion, setSelectedEdgeId, setSelection,
     showNotice,
   } = props;
-  // ---- Undo / redo -------------------------------------------------
-  // Every observed board change pushes the previous state (bursts
-  // within ~900ms coalesce into one step, so tidy-up / batch moves
-  // undo as one). Undo restores the exact state server-side, ids and
-  // images included.
+  // Undo/redo: observed changes push the previous state
+  // (bursts ~900ms coalesce). Restore is exact, ids included.
   const pastRef = useRef<BoardStateSnapshot[]>([]);
   const futureRef = useRef<BoardStateSnapshot[]>([]);
   const lastStateRef = useRef<{
@@ -92,12 +83,8 @@ export function useHistory(props: {
   } | null>(null);
   const coalesceUntilRef = useRef(0);
   const applyingRef = useRef<{ key: string; until: number } | null>(null);
-  // Reactive undo/redo availability (review item 84): the stacks
-  // are refs, so a memoised top bar reading pastRef.current
-  // would show a stale disabled state. Every stack mutation
-  // already funnels through bumpHistory, which now also syncs
-  // these booleans; ZoomBar and the mobile top-bar undo share
-  // them.
+  // Reactive availability: stacks are refs, so bumpHistory
+  // syncs these booleans for the memoised chrome.
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
   const bumpHistory = useCallback(() => {
@@ -146,10 +133,8 @@ export function useHistory(props: {
     async (target: BoardStateSnapshot, direction: "undo" | "redo") => {
       if (activeBoardId == null || historyBusy) return;
       const last = lastStateRef.current;
-      // Stacks belong to the board they were recorded on. Right
-      // after a board switch (before the observer effect resets
-      // them) an undo would replay the old board's state onto the
-      // new one (v1.6.4).
+      // Stacks belong to their board; undo right after a
+      // switch must not replay onto the new board.
       if (!last || last.boardId !== activeBoardId) return;
       const boardId = activeBoardId;
       setHistoryBusy(true);
@@ -176,9 +161,8 @@ export function useHistory(props: {
         if (selectedEdgeId != null && !target.edges.some((e) => e.id === selectedEdgeId)) {
           setSelectedEdgeId(null);
         }
-        // Retained full refetch (151): undo/redo replaces the
-        // whole board server-side; the target snapshot may name
-        // cards the truncated cache never held.
+        // Full refetch: snapshot may name cards the truncated
+        // cache never held.
         invalidateBoard("undo-redo-replace");
         showNotice(direction === "undo" ? "已撤销" : "已重做");
       } catch (err) {
@@ -228,9 +212,8 @@ export function useHistory(props: {
     void applyHistoryState(target, "redo");
   }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);
 
-  // Toast 撤销 after a delete: the history stack only learns about
-  // the deletion once the refetched board lands, so wait until the
-  // observed state no longer contains the deleted ids, then undo.
+  // Toast 撤销： wait until observed state drops the deleted
+  // ids, then undo.
   const undoDelete = useCallback(
     (ids: number[]) => {
       const started = Date.now();

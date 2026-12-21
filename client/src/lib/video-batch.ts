@@ -15,7 +15,7 @@ export {
   splitDialogueCues,
 } from "./subtitle-align";
 
-/* ---- Multi-keyframe notes （多关键帧镜头） ------------------------- */
+/* ---- Multi-keyframe notes （多关键帧镜头） --- */
 
 /** One-tap keyframe layouts, stored in data.keyframes as before. */
 export const KEYFRAME_PRESETS = [
@@ -90,7 +90,7 @@ export function keyframePromptLine(data: Record<string, string>): string {
   return `多关键帧（${keyframeEasingLabel(data.keyframeEasing)}）：${parts.join("；")}`;
 }
 
-/* ---- Text to film （图文成片） ------------------------------------ */
+/* ---- Text to film （图文成片） --- */
 
 export interface FilmSegment {
   /** Dialogue / narration for the shot. */

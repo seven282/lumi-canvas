@@ -1,12 +1,9 @@
-// AI 模型设置 (BYOK v1.6.39; 弹窗 v1.6.40; 审查补齐 v1.6.41
-// items 109-129): own OpenAI-compatible models for the AI
-// chat. Key is write-only (masked hint only); dirty drafts
-// confirm before discard, one busy state locks all actions,
-// field errors focus the field, picker row never jumps.
+// AI 模型设置 (BYOK): own models for chat + video. Key is
+// write-only (masked hint); dirty drafts confirm discard.
 import { api } from "../../api";
 import { FIELDS } from "../../lib/fields";
-import { AI_MODEL_CHANGED_EVENT, AI_PROVIDER_PRESETS, aiProviderPreset,
-  applyProviderPreset, rememberedAiModelId, rememberAiModelId,
+import { AI_MODEL_CHANGED_EVENT, AI_PROVIDER_PRESETS, VIDEO_PROVIDER_PRESETS,
+  aiProviderPreset, applyProviderPreset, rememberedAiModelId, rememberAiModelId, videoErrorText,
 } from "../../lib/ai-models";
 import { Button, IconButton, TextButton } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -184,7 +181,7 @@ export function AiModelSettings(props: {
       if (!draftRef.current || fingerprint(draftRef.current) !== fingerprint(d)) return;
       setTestNote({
         ok: r.ok,
-        text: r.ok ? `${r.message}（${r.latencyMs}ms）` : r.message,
+        text: r.ok ? `${videoErrorText(r.message)}（${r.latencyMs}ms）` : videoErrorText(r.message),
       });
     },
     onError: (e, d) => {
@@ -251,7 +248,7 @@ export function AiModelSettings(props: {
     // Custom host: confirm where data will go.
     let host = "";
     try { host = new URL(draft.baseUrl.trim()).hostname; } catch { /* validated */ }
-    const presetHosts = AI_PROVIDER_PRESETS
+    const presetHosts = [...AI_PROVIDER_PRESETS, ...VIDEO_PROVIDER_PRESETS]
       .map((p) => { try { return new URL(p.baseUrl).hostname; } catch { return ""; } })
       .filter(Boolean);
     if (host && !presetHosts.includes(host) && confirmHost !== host)
@@ -387,9 +384,16 @@ export function AiModelSettings(props: {
               <Select variant="compact" aria-label="厂商" disabled={busy}
                 value={draft.provider}
                 onChange={(e) => patch(applyProviderPreset(draft, e.target.value))}>
-                {AI_PROVIDER_PRESETS.map((p) => (
-                  <option key={p.key} value={p.key}>{p.label}</option>
-                ))}
+                <optgroup label="对话模型">
+                  {AI_PROVIDER_PRESETS.map((p) => (
+                    <option key={p.key} value={p.key}>{p.label}</option>
+                  ))}
+                </optgroup>
+                <optgroup label="图生视频模型">
+                  {VIDEO_PROVIDER_PRESETS.map((p) => (
+                    <option key={p.key} value={p.key}>{p.label}</option>
+                  ))}
+                </optgroup>
               </Select>
             </FormField>
             <FormField label="名称">

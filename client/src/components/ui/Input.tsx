@@ -1,16 +1,11 @@
-// Unified form inputs (v1.6.22 completed the set, v1.6.23
-// absorbed every remaining native input/textarea): Input /
-// Textarea / Select / ColorInput / FileInput — the only place
-// native form chrome is defined. Variants: `field` is the dialog
-// form spec, `pill` the search-box spec (room for a leading icon
-// via pl-9 in the class), `compact` the panel/inspector spec
-// (the old per-file `inputCls` strings, now one CSS spec),
-// `dense` the UI-design inspector density, `bare` for bespoke
-// surfaces (chat capsule, global search, in-card text editing)
-// whose geometry the caller owns entirely. All chrome variants
-// share .ui-input / .ui-select in styles/components-*.css so focus
-// ring, placeholder, chevron and surface tones never drift
-// apart. Callers pass layout classes only.
+// Unified form inputs: Input / Textarea / Select /
+// ColorInput / FileInput — the only place native form chrome
+// is defined. Variants: `field` dialog form, `pill` search
+// box (pl-9 leaves room for a leading icon), `compact`
+// panel/inspector, `dense` UI-design inspector, `bare` for
+// bespoke surfaces whose geometry the caller owns. Chrome
+// variants share .ui-input / .ui-select in
+// styles/components-*.css; callers pass layout classes only.
 import {
   useId,
   type CSSProperties,

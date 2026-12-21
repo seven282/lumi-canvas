@@ -44,19 +44,13 @@ export function splitSearchTerms(rawQuery: string): string[] {
     .filter(Boolean)
     .slice(0, 8);
 }
-/** Search syntax on top of space-separated AND terms:
- *  `#定稿` matches only the tags field, `-森林` excludes any card
- *  containing the term, and `"小鹿 lumi"` is one exact phrase (spaces
- *  inside the quotes do not split; `-"小鹿 lumi"` excludes the whole
- *  phrase, Chinese curly quotes “…” work too). Lone `#` / `-` tokens
- *  and empty quotes are ignored; an unclosed quote degrades to plain
- *  terms with the quote dropped, so search never breaks mid-typing.
- *  `type:shot` / `类型:镜头` filters by card kind (Chinese labels
- *  and aliases resolve; unknown types degrade to plain keywords,
- *  empty `type:` is ignored) and combines with the rest, e.g.
- *  `类型:镜头 #夜景 -"特写"`. `color:橙` / `颜色:玫红` filters
- *  by colour mark the same way (v1.2.7). This is the one parser shared by
- *  global search (Ctrl+K), the card list and the asset library. */
+/** Search syntax over space-separated AND terms: `#定稿`
+ *  tags only, `-森林` excludes, `"小鹿 lumi"` exact phrase
+ *  (curly quotes too). Lone `#`/`-`/empty quotes ignored;
+ *  unclosed quotes degrade to plain terms. `type:shot` /
+ *  `类型:镜头` filters by kind, `color:橙` by colour mark;
+ *  unknown values degrade to keywords. The one parser for
+ *  global search, card list and asset library. */
 export interface ParsedSearchQuery {
   include: string[];
   tags: string[];
@@ -179,12 +173,9 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
   return parsed;
 }
 
-/** Multi-keyword AND match: every include term must appear in the
- *  haystack, no excluded term may, and `#tag` terms must appear in
- *  `tagsText` (the item's tags field) when the caller provides it —
- *  pass "" for items with no tags (projects) so `#tag` never matches
- *  them. Without `tagsText`, `#tag` falls back to the haystack.
- *  An empty query matches everything (callers gate on that). */
+/** AND match: every include term in the haystack, no
+ *  excluded term, `#tag` in `tagsText` when provided (pass
+ *  "" for tagless items). Empty query matches everything. */
 export function matchesAllTerms(
   haystack: string,
   rawQuery: string,

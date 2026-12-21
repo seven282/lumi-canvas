@@ -17,12 +17,10 @@ import { useState, useRef, useCallback, useMemo, useEffect, type RefObject, type
 /** Background sync-status poll interval (review 168). */
 export const SYNC_POLL_MS = 60_000;
 
-/** Board query freshness (fix 274): the whole board (up to 5000
- *  cards) must not refetch on window focus / panel remount —
+/** Board query freshness: no refetch on focus/remount —
  *  cross-device changes surface via the 60s sync poll +
- *  conflict banner, and every local mutation path invalidates
- *  or patches ["board", id] explicitly, which bypasses
- *  staleTime. Exported so tests lock the configuration. */
+ *  conflict banner; local mutations invalidate/patch
+ *  ["board", id] explicitly (bypasses staleTime). */
 export const BOARD_QUERY_OPTIONS = {
   staleTime: 45_000,
   refetchOnWindowFocus: false,
@@ -107,8 +105,7 @@ export function useWorkspaceData(props: {
 
   const workspace = useQuery({
     queryKey: ["workspace"],
-    // Fix 276: walk every page — the default first page (200)
-    // made projects past it invisible and unreachable.
+    // Walk every page — first page only hid later projects.
     queryFn: async () => {
       const { items, total } = await fetchAllPages(async (limit, offset) => {
         const page = await api.getWorkspace({ limit, offset });
@@ -116,24 +113,17 @@ export function useWorkspaceData(props: {
       });
       return { boards: items, total };
     },
-    // Review 151: nodeCount/rev are patched locally on every
-    // structural edit, so the list only needs a refetch when a
-    // project is created/renamed/deleted/imported — those paths
-    // invalidate ["workspace"] explicitly (invalidateWorkspace),
-    // which bypasses staleTime. 45s stops focus/remount refetches
-    // from re-running the server-side per-board node count.
+    // nodeCount/rev patch locally per edit; the list refetches
+    // only on create/rename/delete/import (explicit
+    // invalidateWorkspace). 45s stops focus refetch storms.
     staleTime: 45_000,
-    // Fail into the retry UI quickly instead of spinning through long
-    // backoff retries, which reads as "打不开".
+    // Fail into the retry UI quickly, not long backoff.
     retry: 1,
   });
-  // Offline cache: the last successfully loaded workspace + board are
-  // kept in localStorage, so a network drop still shows the canvas
-  // (read-only) instead of an error screen. Review 153: parsing is
-  // lazy — a normal online open never reads/parses the up-to-2.5MB
-  // payload, and the parsed copy is released once live data lands
-  // (only its savedAt metadata is kept), so it does not sit in
-  // memory next to the live board for the whole session.
+  // Offline cache: last workspace + board in localStorage, so
+  // a network drop shows the canvas read-only. Parsing is
+  // lazy (online opens never parse the 2.5MB payload) and the
+  // parsed copy is released once live data lands.
   const [offlineCache, setOfflineCache] = useState<OfflineCache | null>(null);
   const [offlineCacheSavedAt, setOfflineCacheSavedAt] = useState(0);
   const cacheLoadTriedRef = useRef(false);
@@ -176,11 +166,9 @@ export function useWorkspaceData(props: {
     }
   }, [activeBoardId, boardId]);
 
-  // Review11: cold start in parallel — the saved board id is
-  // known before the workspace list lands, so getBoard starts
-  // alongside getWorkspace instead of after every page. Once
-  // the list lands activeBoardId validates ownership; a stale
-  // saved id just switches the query key to the first board.
+  // Cold start in parallel: getBoard starts from the saved
+  // id alongside getWorkspace; a stale id switches to the
+  // first board once the list lands.
   const queryBoardId = activeBoardId ?? boardId;
   const boardQuery = useQuery({
     queryKey: ["board", queryBoardId],
@@ -189,9 +177,7 @@ export function useWorkspaceData(props: {
     ...BOARD_QUERY_OPTIONS,
     retry: 1,
   });
-  // Board request failed while the workspace loaded: pull the
-  // cache in now (the workspace-error/offline path above already
-  // covers the other cases).
+  // Board failed but workspace loaded: pull the cache in now.
   useEffect(() => {
     if (!boardQuery.isError || offlineCache != null) return;
     if (cacheLoadTriedRef.current) return;
@@ -208,9 +194,7 @@ export function useWorkspaceData(props: {
       /* storage unavailable */
     }
   }, [boardQuery.isError, offlineCache]);
-  // Live data landed: release the parsed cache copy (review 153);
-  // the persisted payload stays for the next offline open and is
-  // refreshed by the write effect below.
+  // Live data landed: release the parsed cache copy.
   useEffect(() => {
     if (isOnline && workspace.data && boardQuery.data && offlineCache != null) {
       setOfflineCacheSavedAt(offlineCache.savedAt);
@@ -223,8 +207,7 @@ export function useWorkspaceData(props: {
     if (boardOpenStartRef.current.boardId !== activeBoardId) {
       boardOpenStartRef.current = { boardId: activeBoardId, at: performance.now() };
       setBoardOpenMs(null);
-      // Review #352: previous board's decoded bitmaps are dead
-      // weight on old phones; forget them on switch.
+      // Forget the previous board's decoded bitmaps on switch.
       clearDecodeCache();
     }
   }, [activeBoardId]);
@@ -233,12 +216,9 @@ export function useWorkspaceData(props: {
       setBoardOpenMs(Math.round(performance.now() - boardOpenStartRef.current.at));
     }
   }, [activeBoardId, boardQuery.data]);
-  // Opening covers both requests: if the workspace list fails, the board
-  // query never runs, so its own flags alone would spin forever with no
-  // way out. Surface either failure (and a slow-open hint) instead.
-  // Truncated board warning (item 106): the server caps the
-  // payload at the board limits and says so; never let a
-  // partial board pass as complete. Once per board per open.
+  // Opening covers both requests (workspace failure alone
+  // would spin forever). Truncated boards warn once per open:
+  // never let a partial board pass as complete.
   const truncatedWarnedRef = useRef<number | null>(null);
   useEffect(() => {
     const data = boardQuery.data;
@@ -258,9 +238,8 @@ export function useWorkspaceData(props: {
     retry: 0,
   });
   const [syncDismissedAt, setSyncDismissedAt] = useState("");
-  // Review 168: 60s background poll (was 20s), plus one prompt
-  // check right after our own edits settle so a conflict banner
-  // still appears quickly without constant polling.
+  // 60s background poll + one check after our edits settle,
+  // so conflicts surface quickly without constant polling.
   const prevMutatingRef = useRef(mutating);
   useEffect(() => {
     const was = prevMutatingRef.current;
@@ -305,8 +284,7 @@ export function useWorkspaceData(props: {
     const t = window.setTimeout(() => setSlowOpen(true), 6000);
     return () => window.clearTimeout(t);
   }, [opening]);
-  // First open ever: three-step guide. Skipping or finishing marks
-  // it done forever; help can reopen it any time.
+  // First open: three-step guide; help can reopen it.
   const guideCheckedRef = useRef(false);
   useEffect(() => {
     if (opening || openError || guideCheckedRef.current) return;
@@ -340,16 +318,10 @@ export function useWorkspaceData(props: {
     [effectiveBoardData, pendingDeleteEdgeIds, pendingDeleteIds],
   );
 
-  // Keep the offline cache fresh whenever real data lands.
-  // Debounced (v1.5.4) + idle-scheduled with slimmed fields and a
-  // hard size cap (item 17): whole-board JSON.stringify on the
-  // edit path janked big boards, and an over-quota write failed
-  // silently leaving a stale cache that looked current. Now:
-  // thumbUrl dropped (imageUrl suffices read-only), oversized
-  // data values (e.g. uiDesign blobs) dropped, serialization in
-  // requestIdleCallback (setTimeout fallback for old WebViews),
-  // and anything over the cap removes the cache + tells the user
-  // once instead of pretending.
+  // Keep the offline cache fresh: debounced + idle-scheduled,
+  // slimmed fields (thumbUrl/oversized values dropped), hard
+  // size cap — over-cap removes the cache and tells the user
+  // once instead of leaving a stale cache that looks current.
   const cacheCapNotifiedRef = useRef(false);
   useEffect(() => {
     if (!workspace.data || !boardQuery.data || activeBoardId == null) return;
@@ -418,8 +390,8 @@ export function useWorkspaceData(props: {
     wasOnlineRef.current = isOnline;
   }, [isOnline]);
 
-  // Incremental visible list (#364): drag frames patch only the
-  // overridden entries; see lib/node-index reconcileNodes.
+  // Incremental visible list: drag frames patch overridden
+  // entries only (lib/node-index reconcileNodes).
   const nodesCacheRef = useRef<NodesCache | null>(null);
   const nodes = useMemo(() => {
     nodesCacheRef.current = reconcileNodes(
@@ -427,9 +399,8 @@ export function useWorkspaceData(props: {
     );
     return nodesCacheRef.current.nodes;
   }, [serverNodes, overrides, pendingDeleteIds]);
-  // Incremental index (review #364): drag frames patch one
-  // entry instead of rebuilding the whole map; unchanged
-  // entry sets keep the previous map identity.
+  // Incremental index: patch one entry per drag frame;
+  // unchanged sets keep the previous map identity.
   const nodeIndexRef = useRef<Map<number, CanvasNode>>(new Map());
   const nodeById = useMemo(() => {
     nodeIndexRef.current = reconcileNodeIndex(nodeIndexRef.current, nodes);
@@ -437,9 +408,8 @@ export function useWorkspaceData(props: {
   }, [nodes]);
   const selected = selectedId != null ? (nodeById.get(selectedId) ?? null) : null;
 
-  // Panels stay mounted ~190ms after closing so they can exit toward
-  // where they came from instead of vanishing. The inspector and
-  // connect banner keep their last content during that window.
+  // Panels stay mounted ~190ms after closing to exit toward
+  // their origin, keeping last content during the window.
   const boardsPresence = usePresence(showBoards);
   const exportPresence = usePresence(showExportMenu);
   const topMorePresence = usePresence(showTopMore);
@@ -459,10 +429,8 @@ export function useWorkspaceData(props: {
     200,
   );
   const aiPresence = usePresence(showAiChat, 200);
-  // Panel lifetime follows the selection: deselect / multi-select
-  // closes it; the property panel retargets to the newly clicked
-  // card (it was opened by choice), generate/AI close (task panels
-  // for one card — a landed result selects the new card).
+  // Panel lifetime follows selection: deselect/multi closes;
+  // property panel retargets, generate/AI close.
   useEffect(() => {
     setOpenPanel((panel) => {
       if (!panel) return panel;
@@ -473,8 +441,7 @@ export function useWorkspaceData(props: {
         : null;
     });
   }, [selectedId, selectedIds.length]);
-  // One right-side panel at a time (v1.5.6): opening the AI chat
-  // closes 属性/生成 instead of stacking two panels over the canvas.
+  // One right-side panel at a time; AI chat closes 属性/生成.
   useEffect(() => {
     if (showAiChat) setOpenPanel((panel) => (panel ? null : panel));
   }, [showAiChat]);

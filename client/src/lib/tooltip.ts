@@ -1,20 +1,7 @@
-// Unified tooltips (v1.5.8, borrowing tldraw's "Show tooltips"
-// preference). Audit before this: the left rail + zoom bar had
-// custom CSS tips (instant on hover), while 150+ other buttons used
-// native `title` (browser delay ~1s, inconsistent, long-press on
-// touch could pop it over the action). No preference existed.
-//
-// Now: one delay (450ms hover, instant on keyboard focus), one
-// preference (default on, localStorage), touch never triggers a
-// hover tip, and turning it off suppresses hover tips everywhere
-// while aria-labels and keyboard-focus tips stay (a11y unchanged).
-// Native titles are taken over at runtime: stashed on first hover /
-// focus and rendered by the shared tip element, so the text stays
-// single-sourced from the element's own title / aria-label.
-// Touch has no hover: a 500ms long-press on a titled element
-// (truncated card/shot names, icon buttons) shows the same tip
-// and suppresses the click that would otherwise fire on release,
-// so reading the full text never triggers the action.
+// Unified tooltips: 450ms hover delay, instant on focus,
+// one preference. Native titles taken over at runtime
+// (single-sourced text). 500ms long-press shows the tip and
+// suppresses the release click.
 
 export const TOOLTIP_DELAY_MS = 450;
 export const TOOLTIP_LONG_PRESS_MS = 500;
@@ -53,9 +40,7 @@ export function shouldShowHoverTooltip(input: {
   return input.enabled && input.pointerType !== "touch";
 }
 
-/** Long-press tips: touch/pen press-and-hold only, preference
- *  respected (turning tooltips off stays off everywhere except
- *  keyboard focus). */
+/** Long-press tips: touch/pen only, preference respected. */
 export function shouldShowLongPressTooltip(input: {
   enabled: boolean;
   pointerType: string;
@@ -122,9 +107,7 @@ function placeTip(target: HTMLElement, text: string): void {
   el.style.top = `${Math.round(top)}px`;
 }
 
-/** The element's tooltip text, single-sourced: its title if it has
- *  one (stashed after takeover), else nothing — aria-label-only
- *  buttons keep their custom CSS tips / screen-reader name. */
+/** Tooltip text: title if present (stashed), else nothing. */
 function tooltipTextOf(el: HTMLElement): string {
   return el.dataset.tooltipText ?? el.getAttribute("title") ?? "";
 }
@@ -212,10 +195,8 @@ export function installTooltips(): void {
     },
     true,
   );
-  // Any press / scroll dismisses: a tip must never cover the action.
-  // Touch press-and-hold is the exception that SHOWS the tip:
-  // truncated names and icon explanations are otherwise
-  // unreachable on touch (no hover, native title never pops).
+  // Press/scroll dismisses; touch hold SHOWS the tip (no
+  // hover on touch).
   let longPressTimer: number | null = null;
   let longPressTarget: HTMLElement | null = null;
   let longPressFired = false;

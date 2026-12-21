@@ -14,6 +14,9 @@ import {
 
 export interface FilmExportShot extends PipelineShot {
   imageUrl: string | null;
+  /** BYOK generated clip (v1.6.58): preferred over the image
+   *  animation for this segment when present. */
+  videoUrl?: string | null;
 }
 
 const W = 720;
@@ -21,13 +24,16 @@ const H = 1280;
 
 function drawCover(
   ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
+  img: HTMLImageElement | HTMLVideoElement,
   scale: number,
   dx: number,
 ) {
-  const s = Math.max(W / img.naturalWidth, H / img.naturalHeight) * scale;
-  const dw = img.naturalWidth * s;
-  const dh = img.naturalHeight * s;
+  const iw = img instanceof HTMLVideoElement ? img.videoWidth : img.naturalWidth;
+  const ih = img instanceof HTMLVideoElement ? img.videoHeight : img.naturalHeight;
+  if (!iw || !ih) return;
+  const s = Math.max(W / iw, H / ih) * scale;
+  const dw = iw * s;
+  const dh = ih * s;
   ctx.drawImage(img, (W - dw) / 2 + dx, (H - dh) / 2, dw, dh);
 }
 
@@ -65,6 +71,30 @@ export async function exportMergedFilm(
       images.set(shot.id, await loadImageElement(url));
     } finally {
       URL.revokeObjectURL(url);
+    }
+  }
+  // Generated clips: one muted <video> per shot that has one,
+  // played in sync with its segment (image animation remains
+  // the fallback for shots without a clip).
+  const videos = new Map<number, HTMLVideoElement>();
+  for (const shot of shots) {
+    if (!shot.videoUrl) continue;
+    try {
+      const res = await fetch(shot.videoUrl);
+      if (!res.ok) continue;
+      const video = document.createElement("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.src = URL.createObjectURL(await res.blob());
+      await new Promise<void>((resolve) => {
+        video.onloadeddata = () => resolve();
+        video.onerror = () => resolve();
+        setTimeout(resolve, 4000);
+      });
+      if (video.videoWidth) videos.set(shot.id, video);
+    } catch {
+      // Unreadable clip: fall back to the image animation.
     }
   }
   const canvas = document.createElement("canvas");
@@ -156,8 +186,16 @@ export async function exportMergedFilm(
       : 0;
     ctx.fillStyle = "#fff4e2";
     ctx.fillRect(0, 0, W, H);
-    const img = images.get(seg.shotId);
-    if (img) drawCover(ctx, img, scale, dx);
+    const clip = videos.get(seg.shotId);
+    if (clip) {
+      if (Math.abs(clip.currentTime - local) > 0.35)
+        clip.currentTime = Math.min(local, Math.max(0, clip.duration - 0.05));
+      if (clip.paused) void clip.play().catch(() => undefined);
+      drawCover(ctx, clip, 1, 0);
+    } else {
+      const img = images.get(seg.shotId);
+      if (img) drawCover(ctx, img, scale, dx);
+    }
     // Transition into the next segment over the last 0.35s.
     const next = plan.segments[(idx === -1 ? plan.segments.length - 1 : idx) + 1];
     const remain = seg.durationSec - local;
@@ -194,6 +232,7 @@ export async function exportMergedFilm(
   });
   recorder.stop();
   await stopped;
+  for (const video of videos.values()) video.pause();
   if (audioCtx) await audioCtx.close().catch(() => undefined);
   return {
     blob: new Blob(chunks, { type: mime.split(";")[0] }),

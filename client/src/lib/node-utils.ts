@@ -1,6 +1,5 @@
-// Pure per-card helpers shared by canvas, panels, search and exports:
-// colour/tags/flags, shot ordering, frame membership, edge labels and
-// the one-line summary every surface shows for a card.
+// Pure per-card helpers: colour/tags/flags, shot ordering,
+// frame membership, edge labels, one-line summary.
 import { isCardLocked } from "./card-lock";
 import { stripLeadingTitle } from "./primitives";
 import { parseTags } from "./primitives";
@@ -37,10 +36,8 @@ export function isLocked(node: CanvasNode): boolean {
   return (node.kind === "character" || node.kind === "subject") && node.data.locked === "1";
 }
 
-/** Layer lock （卡片锁定）: card can be selected but not dragged
- *  or resized until unlocked from the card top bar. Deleting a
- *  locked card still follows the normal trash flow (recoverable).
- *  Flag + batch rules live in lib/card-lock (unit-tested). */
+/** Layer lock: selectable, not draggable/resizable; delete
+ *  still follows trash flow. Rules in lib/card-lock. */
 export function isLayerLocked(node: CanvasNode): boolean {
   return isCardLocked(node.data);
 }
@@ -144,9 +141,8 @@ export function frameMembers(frame: CanvasNode, nodes: CanvasNode[]): CanvasNode
   );
 }
 
-/** Single-pass frame membership for every frame at once (item 8):
- *  one sweep over the node list instead of frameMembers() rescanning
- *  all nodes per frame. Same centre-inside rule. */
+/** Single-pass frame membership for all frames (centre-
+ *  inside rule). */
 export function frameMembersById(nodes: CanvasNode[]): Map<number, CanvasNode[]> {
   const frames = nodes.filter((n) => n.kind === "frame");
   const out = new Map<number, CanvasNode[]>(frames.map((f) => [f.id, []]));
@@ -164,11 +160,7 @@ export function frameMembersById(nodes: CanvasNode[]): Map<number, CanvasNode[]>
   return out;
 }
 
-/** Asset-list grouping (review 156): frame membership for the
- *  shown slice from one frameMembersById sweep, plus the grouped
- *  id set and the ungrouped remainder — the panel used to rescan
- *  every node per frame, twice per render. Shown order is kept
- *  for members and ungrouped alike. */
+/** Asset-list grouping from one sweep; shown order kept. */
 export function groupShownByFrame(
   nodes: CanvasNode[],
   shown: CanvasNode[],
@@ -248,10 +240,8 @@ export function summaryLines(node: CanvasNode): string[] {
 const d = node.data;
 const pick = (...keys: string[]) =>
 keys.map((k) => (d[k]?? "").trim()).filter(Boolean);
-// The title sits above the card only; body lines that merely repeat
-// it (older / AI-written cards) are dropped here so the card, the
-// asset list and every export show the title exactly once. Text,
-// shape and UI cards are exempt: their content IS the card.
+// Body lines repeating the title are dropped (title shows
+// once). Text/shape/UI cards exempt: content IS the card.
 const dedupe = (lines: string[]) =>
 node.kind === "text" || node.kind === "shape" || node.kind === "ui"
 ? lines
@@ -358,8 +348,5 @@ export function shotThumbUrl(shot: CanvasNode, nodes: CanvasNode[], edges: Canva
   return n ? (n.thumbUrl ?? n.imageUrl) : null;
 }
 
-/** Bottom timeline （时间线）: three aligned tracks — video clips in
- *  storyboard order (width ∝ duration, drag or arrows to reorder,
- *  transition badge on each clip), subtitle track with the dialogue,
- *  audio track with linked voice/music/effects and mix levels.
- *  Preview plays image + subtitle (+ linked audio) shot by shot. */
+/** Timeline: video/subtitle/audio tracks; preview plays
+ *  shot by shot. */

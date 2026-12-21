@@ -1,22 +1,17 @@
-/* Component utilities (review 163 split of components.css 1/5):
-   radius/layer/motion/layout @utility rules, unlayered exactly
-   as before; import order in index.css preserves the cascade. */
+/* Component utilities: radius/layer/motion/layout @utility,
+   unlayered; import order preserves the cascade. */
 /* Component specs for components/ui primitives: buttons, menus,
    dark bars, inputs, empty states, skeletons. */
 
-/* Radius scale utilities (v1.4.9): r-sm/md/lg/xl bind the
-   --radius-* tokens so markup never hard-codes a px radius;
-   sm:r-xl etc. work like any Tailwind utility. */
+/* r-* utilities bind --radius-* tokens. */
 @utility r-sm { border-radius: var(--radius-sm); }
 @utility r-md { border-radius: var(--radius-md); }
 @utility r-lg { border-radius: var(--radius-lg); }
 @utility r-xl { border-radius: var(--radius-xl); }
 @utility r-t-xl { border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
 
-/* Layer utilities (v1.6.30): markup names the layer it sits in
-   (z-panel / z-menu / z-toast …); the numbers live once in
-   tokens.css (--z-*). Bare z-40 / z-[60] are banned by
-   scripts/check-tokens.mjs. */
+/* Layer utilities name the layer; numbers in tokens.css.
+   Bare z-40/z-[60] banned by check-tokens. */
 @utility z-raised { z-index: var(--z-raised); }
 @utility z-sticky { z-index: var(--z-sticky); }
 @utility z-rail { z-index: var(--z-rail); }
@@ -28,12 +23,8 @@
 @utility z-toast { z-index: var(--z-toast); }
 @utility z-stage { z-index: var(--z-stage); }
 
-/* Motion utilities (v1.6.30): every class-driven transition runs
-   on the duration/easing tokens — Tailwind's transition-*
-   defaults (150ms, its own curve) are banned in markup.
-   trans = the standard property set at micro duration;
-   dur-* steps a trans up to standard/panel when the move is
-   bigger than a hover. Reduced motion kills them in motion.css. */
+/* Motion utilities on duration/easing tokens; Tailwind
+   transition-* defaults banned. Reduced motion in motion.css. */
 @utility trans { transition-property: color, background-color, border-color, opacity, transform, box-shadow; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-standard); }
 @utility trans-opacity { transition-property: opacity; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-standard); }
 @utility trans-transform { transition-property: transform; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-standard); }
@@ -43,12 +34,8 @@
 @utility dur-standard { transition-duration: var(--dur-standard); }
 @utility dur-panel { transition-duration: var(--dur-panel); }
 
-/* Layout constraint utilities (v1.6.30): the recurring
-   calc() ceilings, named once instead of arbitrary values.
-   gutter = floating pill keeps 8px each side; menu = popover
-   under the top bar; context = right-click menu; rail = tool
-   rail between top bar and zoom capsule (vh first for older
-   WebViews, dvh where supported). */
+/* Layout ceilings named once (gutter/menu/context/rail;
+   vh first, dvh where supported). */
 @utility max-w-gutter { max-width: calc(100% - var(--s4)); }
 @utility max-w-gutter-vw { max-width: calc(100vw - var(--s6)); }
 /* Menu height (item 95): vh fallback, then dvh + safe area. */
@@ -69,10 +56,7 @@
   max-height: min(82dvh, var(--s160));
 }
 
-/* Named shadows that are not on the xs–2xl elevation scale:
-   panel = floating chrome, drop = drag-insertion line,
-   inset-line = preview frame hairline, text-shadow = ink on
-   photos (a text shadow, not a box shadow). */
+/* Named shadows off the elevation scale. */
 @utility shadow-panel { box-shadow: var(--shadow-panel); }
 @utility shadow-drop { box-shadow: inset 0 2px 0 var(--selection); }
 @utility shadow-inset-line { box-shadow: var(--shadow-inset-line); }
@@ -80,10 +64,8 @@
 @utility grid-cols-compare { grid-template-columns: 64px 1fr 1fr; }
 @utility w-indent { width: calc(100% - var(--s5)); }
 
-/* Panel text/row specs (v1.6.55): label/hint/row class
-   strings that repeated verbatim across panels, named once
-   for the single-bundle + source budgets. Values mirror the
-   Tailwind utilities they replace token for token. */
+/* Panel text/row specs named once; values mirror the
+   Tailwind utilities they replace. */
 .ui-hint, .ui-hint-mt, .ui-hint-mt2 { font-size: var(--text-xs); line-height: 1.625; color: var(--dim); }
 .ui-hint-mt { margin-top: var(--s15); }
 .ui-hint-mt2 { margin-top: var(--s2); }

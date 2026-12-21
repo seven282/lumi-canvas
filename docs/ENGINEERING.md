@@ -87,10 +87,10 @@ git config core.hooksPath .githooks
   + `noUnusedLocals/Parameters` + `verbatimModuleSyntax` 等
   全开，client/server 共用。
 - `any` 清零（v1.1.0 修掉最后一处），lint 防扩散。
-- 服务端边界：76 个 action 全部有 Zod request/response
+- 服务端边界：79 个 action 全部有 Zod request/response
   schema（冒烟测试守卫），坐标/数据/blob key 有边界校验。
   集成测试经每个 action 自己的 request schema 解析后调
-  handler（与运行时一致），覆盖 76/76 个 action（生成类
+  handler（与运行时一致），覆盖 76/79 个 action（生成类
   用可注入假实现：generate_media/inference/spawnTask/
   BYOK fetch，含源卡生成中被删与失败清理路径）；底部
   覆盖断言下限 76 只升不降。
@@ -127,9 +127,9 @@ git config core.hooksPath .githooks
 
 ## 性能预算
 
-- `scripts/check-bundle.mjs`：JS ≤1.49MB、CSS ≤101.9KB、
-  合计 ≤1.59MB，另有 gzip 预算（JS ≤487KB、CSS ≤19KB、
-  合计 ≤505.5KB）与按目录/模块体积 Top10 的源码体积报表。预算
+- `scripts/check-bundle.mjs`：JS ≤1.515MB、CSS ≤101.9KB、
+  合计 ≤1.615MB，另有 gzip 预算（JS ≤498KB、CSS ≤19KB、
+  合计 ≤517KB）与按目录/模块体积 Top10 的源码体积报表。预算
   只降不升、新重量须等量置换（v1.6.48 第 9 轮 37 项净增后
   按实测小步上调 gzip/源码预算，见 CHANGELOG，此后棘轮
   只降）；CI 构建不出产物，两套

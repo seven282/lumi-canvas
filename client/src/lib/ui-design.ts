@@ -1,9 +1,6 @@
-// UI design mode (ui-designer skill model, adapted to a canvas card):
-// one card = one frame (画板) whose design.json lives in node.data.uiDesign.
-// Pure logic only — rendering in ../UiDesign.tsx, AI in server actions.
-// Everything here is unit-tested in tests/ui-design.test.ts.
-// The insertable component library lives in lib/ui-components.ts
-// (v1.3.9 split) and is re-exported below.
+// UI design mode: one card = one frame, design.json in
+// node.data.uiDesign. Pure logic (unit-tested); rendering in
+// UiDesign.tsx. Component library in lib/ui-components.ts.
 import { E, UI_COMPONENTS } from "./ui-components";
 import { clampNum } from "./primitives";
 export { clampNum } from "./primitives";
@@ -41,8 +38,7 @@ export interface UiElement {
   icon: string;
   /** Component variant state (Figma variants): default / pressed / disabled. */
   state: UiElementState;
-  /** Prototype flow: canvas node id of the UI board this element jumps
-   *  to when tapped in prototype preview; 0 = no jump. */
+  /** Prototype jump target node id; 0 = no jump. */
   linkNodeId: number;
   /** Component note （组件注释）: intent / handoff remark, exported
    *  as a code comment and design.json props.note. */
@@ -59,8 +55,7 @@ export interface UiTheme {
   surface2: string; text: string; muted: string; border: string;
   success: string; warning: string; danger: string;
   radius: number; fontSize: number;
-  /** Spacing base unit (pt): the exported space scale derives from
-   *  it (xs = unit/2 … 2xl = unit×6); 8 = the iOS 8pt grid. */
+  /** Spacing base unit (pt); exported scale derives from it. */
   space: number;
 }
 
@@ -105,8 +100,7 @@ export const IOS_FONT_SIZES: readonly number[] = IOS_TYPE_SCALE.map((s) => s.siz
 
 export const THEME_PRESETS: { key: string; label: string; theme: UiTheme }[] = [
   {
-    // iOS light: systemGroupedBackground / secondarySystemGroupedBackground,
-    // label / secondaryLabel, separator, systemBlue tint.
+    // iOS light system colours.
     key: "ios-light", label: "iOS 浅色",
     theme: { primary: "#007aff", onPrimary: "#ffffff", bg: "#f2f2f7", surface: "#ffffff", surface2: "#e5e5ea", text: "#000000", muted: "#6e6e73", border: "#c6c6c8", success: "#34c759", warning: "#ff9500", danger: "#ff3b30", radius: 12, fontSize: 17, space: 8 },
   },
@@ -220,9 +214,7 @@ export function defaultDesign(presetKey = "phone", themeKey = "ios-light"): UiDe
   const phone = W <= 430;
   const margin = W >= 1000 ? 32 : IOS_LAYOUT.margin;
   const cw = W - margin * 2;
-  // iOS large-title page: content starts below the safe area, 34pt
-  // large title, search field, grouped card, one prominent button,
-  // tab bar pinned over the home-indicator safe area on phones.
+  // iOS large-title page template.
   const top = phone ? 68 : 48; // below the 59pt safe area, on the 4pt grid
   const els: UiElement[] = [
     makeElement(E("text", "大标题", margin, top, cw - 60, 41, { text: "新页面", fontSize: 34, weight: 700 })),
@@ -269,10 +261,8 @@ export function designSummary(design: UiDesign): string {
   return `画板 ${design.frame.w}×${design.frame.h} · ${design.elements.length} 个元素`;
 }
 
-/** One-tap state variants (Figma-style): duplicate an element into a
- *  默认 / 按下 / 禁用 row under the original so all three states can be
- *  reviewed and exported side by side. Copies keep the prototype link
- *  off (they are specimens, not flow hotspots). */
+/** State variants: 默认/按下/禁用 row under the original;
+ *  copies keep prototype link off. */
 export function addStateVariants(design: UiDesign, elementId: string): UiDesign {
   const src = design.elements.find((e) => e.id === elementId);
   if (!src) return design;

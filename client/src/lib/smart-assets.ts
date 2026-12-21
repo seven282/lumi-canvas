@@ -1,9 +1,5 @@
-// Smart asset tags + similar-card recommendation (v1.2.0;
-// v1.4.6 multi-signal 找相似：主体/收藏夹/来源/提示词）。
-// Derived on the fly from title / fields — never written back to
-// the card, so a user's own tags stay exactly as they typed them.
-// The asset panel merges these into search + filter chips and uses
-// the same signals to rank 相似推荐.
+// Smart tags + similar-card ranking, derived on the fly —
+// never written back (user tags stay as typed).
 
 export interface SmartAssetNode {
   id: number;
@@ -62,9 +58,7 @@ export function smartTagsOf(node: SmartAssetNode): string[] {
   return [...new Set(tags)];
 }
 
-/** Most common derived tags across a board, for filter chips.
- *  Tags the user already maintains by hand are excluded — the
- *  manual chips already cover them (one function, one entry). */
+/** Common derived tags for chips; hand-maintained excluded. */
 export function smartTagCounts(
   nodes: SmartAssetNode[],
   manualTags: string[],
@@ -95,8 +89,7 @@ function titleTokens(title: string): Set<string> {
   return tokens;
 }
 
-/** Rank other cards by shared smart tags, title overlap and kind.
- *  Only cards with a real signal (score > 0) are recommended. */
+/** Rank by shared tags/title/kind; score > 0 only. */
 export function similarNodes<T extends SmartAssetNode>(
   target: T,
   nodes: T[],
@@ -120,9 +113,8 @@ export function similarNodes<T extends SmartAssetNode>(
       reasons.push("标题相近");
     }
     if (node.kind === target.kind) score += 1;
-    // v1.4.6 找相似增强 (Figma AI search 式多信号): same subject,
-    // same collection, same generation lineage and overlapping
-    // prompt wording all count, each with its own reason label.
+    // Multi-signal: subject/collection/lineage/prompt overlap,
+    // each with its reason label.
     const subjectOf = (n: SmartAssetNode) =>
       (n.data.subjectName || n.data.atName || "").trim();
     if (subjectOf(target) && subjectOf(node) === subjectOf(target)) {
@@ -160,11 +152,8 @@ export function similarNodes<T extends SmartAssetNode>(
     .slice(0, limit);
 }
 
-/** Smart grouping （智能分组） for the asset list: favourites first,
- *  then one group per shared smart tag (≥2 cards; a card joins its
- *  first matching group only, so nothing lists twice), the rest
- *  under 其他. Kind tags and 有图 never form groups — the kind
- *  grouping already covers those. */
+/** Smart grouping: favourites, then per-tag groups (≥2,
+ *  first match only), rest 其他. Kind/有图 never group. */
 export function smartGroupsOf<T extends SmartAssetNode>(
   nodes: T[],
 ): { label: string; nodes: T[] }[] {
@@ -201,9 +190,8 @@ export function smartGroupsOf<T extends SmartAssetNode>(
   return groups;
 }
 
-/** Tags worth suggesting in the batch-tag dialog: smart tags at
- *  least half the selection shares, minus tags every card already
- *  carries by hand. One tap adds them to the batch. */
+/** Batch-tag suggestions: tags ≥half the selection shares,
+ *  minus hand-carried ones. */
 export function suggestedBatchTags(
   nodes: SmartAssetNode[],
   limit = 6,
@@ -228,10 +216,8 @@ export function suggestedBatchTags(
     .slice(0, limit);
 }
 
-/** Asset usage （使用次数， v1.2.2): how much a card is actually
- *  wired into the project — connection degree plus being
- *  referenced as an asset slot / first / last frame by another
- *  card. Derived, never stored, so it can never go stale. */
+/** Usage: connection degree + slot/frame references.
+ *  Derived, never stored. */
 export function assetUsageCounts(
   nodes: SmartAssetNode[],
   edges: { fromId: number; toId: number }[],
@@ -257,9 +243,8 @@ export function assetUsageCounts(
 
 export type AssetSortMode = "default" | "usage" | "recent";
 
-/** Sort assets by usage （常用在前） or last edit （最近使用）.
- *  Ties fall back to title so the order is stable and scannable;
- *  "default" returns the list untouched (grouped view). */
+/** Sort by usage or last edit; ties by title. "default"
+ *  untouched. */
 export function sortAssets<T extends SmartAssetNode & { updatedAt?: string }>(
   nodes: T[],
   mode: AssetSortMode,

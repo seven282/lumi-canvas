@@ -1,12 +1,10 @@
-/* Base layer: document, shell, glass chrome, canvas dots,
-   older-WebView fallbacks. */
+/* Base layer: document, shell, glass, WebView fallbacks. */
 @layer base {
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
     min-height: 2rem;
   }
-  /* Document never scrolls (all scroll regions internal):
-     focusing a bottom-sheet dialog otherwise scrolls the
-     whole shell up and clips top bar / banners off-screen. */
+  /* Document never scrolls (regions internal), or focusing
+     a sheet scrolls the shell and clips the top bar. */
   html, body, #root {
     height: 100%;
     overscroll-behavior: none;
@@ -20,16 +18,8 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  /* Hidden scrollbars everywhere (v1.6.19): no visible bar on
-     any scroll region — menus, dialogs, panels, asset drawer,
-     horizontal strips, textareas — on desktop or touch alike
-     (iOS / Figma-mobile behaviour). Scrolling itself is
-     untouched: wheel, trackpad, swipe and keyboard all still
-     work, momentum stays, and the scroll-edge fade
-     (components-*.css) is the "more below" affordance.
-     scrollbar-width covers Firefox + standards Chrome;
-     ::-webkit-scrollbar covers older Chrome/WebViews;
-     -ms-overflow-style covers legacy Edge. */
+  /* Hidden scrollbars everywhere; scrolling untouched,
+     edge fade is the "more below" affordance. */
   * {
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -39,8 +29,7 @@
     width: 0;
     height: 0;
   }
-  /* Scrolling inside a menu/dialog/panel never chains out to
-     the canvas behind it (wheel-zoom / pull gestures). */
+  /* Panel scrolling never chains to the canvas. */
   .menu-panel,
   .dark-menu,
   [role="dialog"],
@@ -49,10 +38,8 @@
   }
 }
 
-/* Full-screen shell, fixed to the viewport: in the Muse
-   shell iframe a 100dvh box can start above the visible
-   area (top bar / banners clipped); fixed inset-0 anchors
-   it. Height lines stay as the older-WebView fallback. */
+/* Shell fixed inset-0 (100dvh can clip in the iframe);
+   height lines are the older-WebView fallback. */
 .app-shell { position: fixed; inset: 0; height: 100vh; height: 100dvh; }
 
 /* Floating glass chrome: top bar, tool rail, zoom, panels */
@@ -71,20 +58,11 @@
 
 .no-touch-action { touch-action: none; }
 
-/* Older Android WebViews (pre-Chrome 104) ignore the independent
-   `translate` / `rotate` properties Tailwind v4's translate/rotate
-   utilities compile to, which left centred chrome shifted half its
-   width right, off the screen edge, and rotate utilities unrotated.
-   These overrides redo the same offset/rotation with classic
-   transform for old engines — and must also switch the independent
-   property off (`translate: none` / `rotate: none`), or modern
-   browsers apply BOTH (independent properties compose with
-   transform): search icons sat at -100%, chevrons spun 360deg
-   (rotate-180 plus motion.css's transform rotation). Unlayered, so
-   they beat Tailwind's @layer utilities. Only the variants actually
-   used in client/src are listed (-translate-x/y-1/2, rotate-45,
-   rotate-180; no scale-* / other translate-* utilities in use) —
-   add a line here when a new one is introduced. */
+/* Older WebViews ignore independent translate/rotate
+   (Tailwind v4 output). Redo with classic transform AND
+   switch the independent property off, or modern browsers
+   apply both. Unlayered to beat @layer utilities. Only
+   variants in use are listed — add lines for new ones. */
 .-translate-x-1\/2 { translate: none; transform: translateX(-50%); }
 .-translate-y-1\/2 { translate: none; transform: translateY(-50%); }
 .rotate-45 { rotate: none; transform: rotate(45deg); }

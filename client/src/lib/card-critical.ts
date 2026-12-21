@@ -5,7 +5,7 @@
 // as diamonds in the gantt dialog (the one entry; no new surface).
 // Pure logic so the dialog only renders.
 import { dependsOnOf, type DepCard } from "./card-deps";
-import { normalizeDue } from "./card-due";
+import { dayNumber, normalizeDue } from "./card-due";
 
 export function isMilestone(data: Record<string, string>): boolean {
   return data.milestone === "1";
@@ -15,12 +15,6 @@ export function milestonePatch(on: boolean): Record<string, string> {
   return { milestone: on ? "1" : "" };
 }
 
-const DAY_MS = 86400000;
-
-function dayNumber(key: string): number {
-  const [y = 1970, mo = 1, d = 1] = key.split("-").map(Number);
-  return Math.round(Date.UTC(y, mo - 1, d) / DAY_MS);
-}
 
 /** Scheduled length in days: start→due inclusive; a single date or
  *  no date counts as one day so undated prerequisites still weigh. */

@@ -85,7 +85,6 @@ export const GLOSSARY_F = `
 更多里切看板日历甘特。=Switch board, calendar and Gantt under More.
 低频格式收在更多格式。=Low-frequency formats live under More formats.
 分层显隐锁定排序，导出自动合并。=Show, hide, lock and reorder layers; export merges them.
-剪刀抠透明图，超清 2 倍放大。=Cut out transparent images; 2x super-resolution upscale.
 视觉层级一扫能懂=Visual hierarchy readable at a glance|大标题副题=Heading and subtitle
 副标题补充说明，让访客三秒内知道这是什么、能做什么。=A subtitle that tells visitors in three seconds what this is and does.
 摘要三行以内，勾起阅读兴趣，不重复标题信息。=A summary within three lines that hooks interest without repeating the title.
@@ -197,7 +196,6 @@ Key 已清空，重新填=Key was cleared — enter it again
 代码审查剩余项续攻：core 拆完、AST lint、令牌收尾=Review follow-ups: core split done, AST lint, token cleanup
 去脚下阴影：去掉主体脚下的地面阴影和残留灰影=Remove ground shadow: strip the shadow under the subject and grey residue
 去脚下阴影=Remove ground shadow|边缘收缩/扩张=Edge shrink/expand|原图已透明，自动去掉残留白边和脚下阴影=Already transparent — leftover fringe and ground shadow are removed automatically
-剪刀抠透明图：自动去白边/脚下阴影，羽化收缩扩张、笔刷修补、三底预览，批量打包 ZIP；超清 2 倍放大。=Cut out transparent images: auto fringe/ground-shadow removal, feather/shrink/expand, brush repair, three-backdrop preview, batch ZIP; 2x upscale.
 收 =Shrink |扩 =Expand |
 一键补齐缺项=Fill missing items|一键补齐镜头质检缺项：景别运镜光线节拍主体引用首尾帧负面词=Fill shot QC gaps: size, camera, lighting, beats, subject link, frames, negative
 逐镜生成=Generate per shot|逐镜单独生成：每镜独立排队生成，已通过的跳过，只重出未检和需修复的镜=Generate shots one by one: each shot queues independently, accepted shots skip, only unchecked/needs-fix re-run
@@ -215,4 +213,27 @@ Key 已清空，重新填=Key was cleared — enter it again
 起势=opening|软光=soft light
 
 剪刀抠透明图，去白边脚下阴影；超清 2 倍。=Cut out transparent images, remove fringe and ground shadow; 2x upscale.
-`;
+时间线图生视频，自己的视频模型逐镜带定妆图生成。=Timeline image-to-video: your own video model, per shot with subject references.|图生视频=Image to video|图生视频 · 逐镜生成=Image to video · per shot|首帧 + 定妆图，每镜单独生成=First frame + subject references, one shot at a time
+还没有配置视频模型=No video model configured|配置视频模型=Configure video model|视频模型=Video model|选择视频模型=Choose video model
+管理视频模型配置=Manage video model configs|关闭图生视频=Close image to video|逐镜生成全部=Generate all shots|逐镜生成全部镜头=Generate every shot one by one
+逐镜生成中=Generating shot by shot|停止等待=Stop waiting|停止等待生成=Stop waiting for generation|成片已回画布=Clip is back on the canvas
+看成片=View clip|待生成=Pending|已有成片（重出会覆盖）=Clip exists (re-run overwrites)|只生成这一镜=Generate only this shot
+对话模型=Chat models|图生视频模型=Image-to-video models|正在读取已配置的模型=Reading configured models
+每镜单独提交：首帧图 + 连线主体的定妆图 + 提示词/负面词/时长。失败只重出该镜；成片回镜头卡，合并导出成片优先用真视频段。=Each shot submits alone: first frame + linked subject reference images + prompt/negative/duration. Only a failed shot re-runs; clips land on shot cards and the merged export prefers real video.
+填自己的可灵 / Seedance / Vidu / 通义万相 / 海螺 / Veo Key，逐镜带首帧和定妆图生成。没有 Key 时，合并导出成片的图片动画仍可兜底。=Add your own Kling / Seedance / Vidu / Wanxiang / Hailuo / Veo key to generate per shot with first frame and subject references. Without a key, the merged export image animation still works.
+火山方舟控制台开通的模型 ID=Model ID enabled in the Volcengine Ark console|通义万相 · 视频=Wanxiang · video
+提交中（首帧 + 主体参考图）…=Submitting (first frame + subject references)…|主体按首帧画面自然动起来，构图不变=Subject moves naturally from the first frame, composition unchanged
+已停止等待，任务可能还在服务商那边生成。=Stopped waiting; the task may still be generating at the vendor.|配置=Configure
+只有画布所有者能用自己的视频模型生成。=Only the canvas owner can generate with their video model.|参考图格式不对，只支持 PNG/JPEG/WebP 图片。=Reference image format unsupported; PNG/JPEG/WebP only.
+这个模型配置不存在了，刷新后再试。=This model config is gone; refresh and retry.|选的不是视频模型，在 AI 模型设置里添加视频模型。=Not a video model; add one in AI model settings.
+这个视频模型还没有保存 Key，先补填；没有 Key 时可用图片动画兜底。=No key saved for this video model yet; without one, image animation is the fallback.|只能给镜头卡生成视频。=Only shot cards can generate video.
+这个厂商不收主体参考图，已用首帧 + 主体文字描述生成；真参考图可选可灵/Seedance/Vidu/Veo。=This vendor takes no subject references; generated from first frame + subject text. For true references pick Kling/Seedance/Vidu/Veo.
+服务商返回了文件 ID 但没有下载通道。=Vendor returned a file ID but no download channel.|服务商没有返回任务 ID，检查模型名和额度。=Vendor returned no task ID; check model name and quota.
+服务商返回成功但没有视频地址。=Vendor reported success but no video URL.|生成失败，只重出这一镜。=Generation failed; re-run this shot only.
+服务商拒绝了这个请求，检查模型名和额度。=Vendor rejected the request; check model name and quota.|服务商返回成功但没有文件 ID。=Vendor reported success but no file ID.
+任务 ID 格式不对。=Task ID format is invalid.|视频接口响应超时，稍后再试。=Video API timed out; retry later.
+连不上视频接口，检查地址和网络后再试。=Cannot reach the video API; check address and network.|服务商返回的视频地址格式不对。=Vendor video URL format is invalid.
+服务商返回的视频地址不安全，已拒绝下载。=Vendor video URL is unsafe; download refused.|下载生成视频失败，稍后再点一次轮询重试。=Video download failed; poll again to retry.
+视频下载被重定向到内网地址，已拒绝。=Video download redirected to a LAN address; refused.|生成视频超过 96MB，已停止下载。=Generated video exceeds 96MB; download stopped.
+下载到的不是 MP4/WebM 视频，已丢弃。=Downloaded file is not MP4/WebM; discarded.|视频模型没有聊天测试接口，保存后在时间线「图生视频」里逐镜生成验证。=Video models have no chat test; save and verify via timeline image-to-video.
+`

@@ -23,7 +23,7 @@ export function useLayers(props: {
     batchUpdateNodes, flushInspector, nodeById, nodes, setActiveLayerId, setSelectedId,
     setShowAssets, setShowLayers, setShowTimeline, showNotice, updateNode,
   } = props;
-  // ---- Layers （层级） -------------------------------------------------
+  // ---- Layers （层级） ---
   /** Effective stacking order, bottom first. Pinned cards float above
    *  everything; frames sit at the back. */
   const layerOrder = useCallback((): CanvasNode[] => {
@@ -106,7 +106,7 @@ export function useLayers(props: {
     [toggleLayerLocks],
   );
 
-  // ---- Card-internal layers （卡内图层） -------------------------------
+  // ---- Card-internal layers （卡内图层） ---
   // One selected card -> its own background / image / text / shape /
   // stroke stack. Saves flush the inspector first so a stale property
   // draft can never overwrite layer data (both write node.data).

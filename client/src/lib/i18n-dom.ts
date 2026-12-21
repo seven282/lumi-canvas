@@ -1,14 +1,9 @@
-// Bilingual UI, DOM layer (v1.6.26): applies the shared
-// glossary (lib/i18n.ts) to every rendered surface at once —
-// text nodes plus title/aria-label/placeholder/alt — so top
-// bar, menus, dialogs, panels, help and toasts switch
-// together. User content is never translated: card bodies
-// (.node-card), form fields, contenteditable and anything
-// marked data-i18n-ignore are skipped; originals are kept in
-// WeakMaps so switching back restores verbatim and React
-// re-renders stay authoritative. The observer watches text
-// and translatable attributes only — canvas pan/zoom mutates
-// style/class, never observed, so dragging pays nothing.
+// Bilingual UI, DOM layer: applies the glossary to text
+// nodes + title/aria-label/placeholder/alt so every surface
+// switches together. User content never translates
+// (.node-card, fields, contenteditable, data-i18n-ignore);
+// originals in WeakMaps restore verbatim. The observer
+// watches text/attributes only — pan/zoom pays nothing.
 import {
   getLocale,
   hasChinese,
@@ -28,17 +23,13 @@ export { translateAttr } from "./i18n-attr";
 const SKIP_SELECTOR =
   "[data-i18n-ignore], .node-card, " +
   '[contenteditable="true"], code, pre, script, style';
-// System copy that lives inside a user card (empty-state
-// placeholder, animation chip) opts back in with
-// data-i18n-force; form fields keep their value untouched
-// but their aria-label/placeholder still translate.
+// System copy inside a user card opts in via
+// data-i18n-force; field values stay, labels translate.
 const ATTRS = ["title", "aria-label", "placeholder", "alt", "data-tooltip-text"];
 
-// Original (Chinese) text per node/attribute, so switching back
-// restores verbatim and React re-renders stay authoritative.
-// `let`, not `const`: after a zh restore pass the maps are reset
-// wholesale (WeakMap has no clear), which is what lets the
-// observer disconnect in zh mode — nothing left to restore.
+// Original text per node/attribute for verbatim restore.
+// `let`: maps reset wholesale after a zh pass (WeakMap has
+// no clear), letting the observer disconnect in zh mode.
 let originalText = new WeakMap<Text, string>();
 let originalAttrs = new WeakMap<Element, Map<string, string>>();
 // Last translation we applied per node/attribute: our own
@@ -49,9 +40,8 @@ let appliedAttrs = new WeakMap<Element, Map<string, string>>();
 let observer: MutationObserver | null = null;
 let observing = false;
 let applying = false;
-// True once any en translation has actually been written and not
-// yet restored. zh + !translatedAny means the DOM is already
-// verbatim Chinese: no subtree walk, no observer at all.
+// True once en text was written and not yet restored;
+// zh + !translatedAny needs no walk and no observer.
 let translatedAny = false;
 
 function isSkipped(node: Node): boolean {
@@ -117,13 +107,9 @@ function applyAttrs(el: Element): void {
   }
 }
 
-// Inside a skipped zone (.node-card user content, ignore, code…)
-// text is never translated, so walking every text node / element
-// of a big card subtree is pure waste. Prune: only the zone
-// root's own attributes (card aria-label frame), attribute-
-// bearing descendants (alt / in-card button labels, still
-// frame-only via translateAttr), and data-i18n-force system copy
-// are visited — one selector scan, no per-node JS for the rest.
+// Skipped zones (.node-card, ignore, code) are pruned: only
+// root attributes, attribute-bearing descendants and
+// data-i18n-force copy are visited — one selector scan.
 const PRUNED_SCAN =
   "[data-i18n-force], " + ATTRS.map((attr) => `[${attr}]`).join(", ");
 
@@ -169,14 +155,9 @@ function stopObserving(): void {
   observing = false;
 }
 
-/** Registered as the DOM applier: setLocale() calls this after
- *  the locale flips, installI18n() calls it once at startup.
- *  en: (re)connect the observer and translate the whole tree.
- *  zh: restore verbatim only if something was translated, then
- *  disconnect — Chinese is the source language, React renders it
- *  directly, so observing/walking every added subtree (cards
- *  included) in zh mode was pure overhead. Switching back to en
- *  reconnects here; no other install step is needed. */
+/** DOM applier: setLocale/installI18n call this. en:
+ *  connect observer + translate tree. zh: restore if needed,
+ *  then disconnect (React renders Chinese directly). */
 function applyLocaleToDom(): void {
   if (typeof document === "undefined" || !document.body) return;
   if (getLocale() === "zh" && !translatedAny) {
@@ -202,12 +183,8 @@ function applyLocaleToDom(): void {
   }
 }
 
-/** Install once at app start (main.tsx, beside installTooltips).
- *  Resolves the locale, then keeps every rendered surface in
- *  that language via a MutationObserver scoped to text and the
- *  translatable attributes only — canvas pan/zoom mutates
- *  style/class, which is never observed, so dragging pays
- *  nothing for i18n. */
+/** Install once at app start: resolve locale, keep surfaces
+ *  translated via a text/attribute-scoped MutationObserver. */
 export function installI18n(): void {
   if (isInstalled() || typeof document === "undefined") return;
   markInstalled();

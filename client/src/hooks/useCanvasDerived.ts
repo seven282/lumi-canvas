@@ -42,15 +42,10 @@ export function useCanvasDerived(props: {
     pointerWorld, readOnly, selectedEdgeId, selectedIds, setEdgeInsertId, setEdgeLabelDraft,
     setSelectedEdgeId, setSelectedId, showNotice, smoothMode, toggleSmoothMode, viewport,
   } = props;
-  // Obstacles for edge routing, computed once per node set (v1.5.4):
-  // edgePath used to filter ALL nodes for EVERY edge on EVERY render
-  // (O(E x N) allocations per drag frame). routeEdge's corridor test
-  // already excludes the two endpoints, so one shared list is exact.
-  // During a drag the obstacle set is frozen at drag start
-  // (review #364): recomputing it per frame changed its
-  // identity, which recreated edgePath and re-routed every
-  // visible edge. Detours refresh on drop, as the path cache
-  // already documented.
+  // Edge-routing obstacles, once per node set (one shared
+  // list is exact; corridor test excludes endpoints). Frozen
+  // during drag — per-frame identity changes re-routed every
+  // edge. Detours refresh on drop.
   const obstaclesRef = useRef<CanvasNode[]>([]);
   const edgeObstacles = useMemo(() => {
     if (draggingId == null) {
@@ -58,11 +53,9 @@ export function useCanvasDerived(props: {
     }
     return obstaclesRef.current;
   }, [nodes, draggingId]);
-  // Edge-path cache (item 11): the edge layer asks for the same
-  // path 3x per render (hit area, stroke, label/insert), and
-  // routeEdge scans every obstacle. Cache per (edge, endpoint
-  // geometry); the whole map resets when the node set identity
-  // changes, so obstacle moves can never serve a stale route.
+  // Edge-path cache: same path asked 3x per render. Keyed by
+  // (edge, endpoint geometry); resets when the node set
+  // identity changes, so no stale routes.
   const edgePathCacheRef = useRef<{
     nodes: CanvasNode[];
     map: Map<string, ReturnType<typeof routeEdge>>;
@@ -73,11 +66,9 @@ export function useCanvasDerived(props: {
       const b = nodeById.get(edge.toId);
       if (!a || !b) return null;
       const cache = edgePathCacheRef.current;
-      // Review11: during a drag the node array identity changes
-      // per frame; clearing here re-routed every edge O(E x N).
-      // Endpoint geometry is in the key, so dragged-endpoint
-      // edges recompute and the rest hit; obstacle detours
-      // refresh on drop when the cache resets.
+      // Drag changes node identity per frame; clearing here
+      // re-routed every edge. Geometry is in the key, so only
+      // dragged-endpoint edges recompute.
       if (cache.nodes !== nodes) {
         cache.nodes = nodes;
         if (draggingId == null) cache.map.clear();
@@ -158,13 +149,9 @@ export function useCanvasDerived(props: {
       n.x <= visibleRect.x2 &&
       n.y + n.h >= visibleRect.y1 &&
       n.y <= visibleRect.y2);
-  // Quantized viewport (item 11): visibleNodes/Edges used to be
-  // fresh arrays every render, defeating every downstream useMemo
-  // on each pan frame. The cull rect is snapped outward to a
-  // 160-world-unit grid, so panning inside one cell reuses the
-  // exact same arrays; crossing a cell recomputes once. The
-  // quantized rect is a superset of the exact rect (plus the cull
-  // margin), so nothing on screen is ever culled early.
+  // Quantized viewport: cull rect snapped outward to a
+  // 160-unit grid, so panning inside a cell reuses the same
+  // arrays. Superset of the exact rect — nothing culled early.
   const CELL = 160;
   const qRect = {
     x1: Math.floor(visibleRect.x1 / CELL) * CELL,
@@ -192,9 +179,8 @@ export function useCanvasDerived(props: {
     // qRect is captured via qKey (its quantized identity).
     [nodes, culling, selectedSet, draggingId, connectFromId, highlightId, qKey],
   );
-  // Decode-ahead: warm thumbnails in the ring just outside the
-  // culled viewport so panning into them paints without a decode
-  // stall. Debounced + capped; smooth mode skips it (memory first).
+  // Decode-ahead thumbnails outside the viewport; debounced,
+  // capped, skipped in smooth mode.
   const ringKey = [
     Math.round(visibleRect.x1 / 200), Math.round(visibleRect.y1 / 200),
     Math.round(visibleRect.x2 / 200), Math.round(visibleRect.y2 / 200),
@@ -242,10 +228,8 @@ export function useCanvasDerived(props: {
       });
     }
   }, [activeBoardId, opening, perfNow.level]);
-  // nodeById identity changes per drag frame; reading it via
-  // ref keeps visibleEdges from recomputing O(E) per frame
-  // (review #364). Hidden state cannot change mid-drag, and
-  // visibleNodes identity drives real visibility changes.
+  // nodeById via ref: identity changes per drag frame and
+  // must not recompute visibleEdges O(E) each frame.
   const nodeByIdRef = useRef(nodeById);
   nodeByIdRef.current = nodeById;
   const visibleEdges = useMemo(() => {

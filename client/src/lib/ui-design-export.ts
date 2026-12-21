@@ -1,6 +1,5 @@
-// UI design code export (v1.2.1): editable HTML / React+Tailwind /
-// tokens, split out of lib/ui-design.ts (the design model stays
-// there; this module only turns a design into code).
+// UI design code export: editable HTML / React+Tailwind /
+// tokens. The design model stays in lib/ui-design.ts.
 import { IOS_LAYOUT, IOS_TYPE_SCALE, safeHex, TOKEN_KEYS, type ThemeColorKey, type UiDesign, type UiElement, type UiTheme } from "./ui-design";
 import { toSkillDesignJson } from "./ui-design-io";
 import { LOTTIE_PLAYER_CDN, placeholderLottie } from "./lottie";
@@ -13,9 +12,8 @@ import { LOTTIE_PLAYER_CDN, placeholderLottie } from "./lottie";
    explains how to edit. */
 export { escapeHtml as escapeHtmlText } from "./primitives";
 import { escapeHtml as escapeHtmlText } from "./primitives";
-/** Names interpolated into exported comments (HTML/CSS/JSX/JS headers)
- *  must not break out of the comment: strip angle brackets, newlines
- *  and comment terminators. */
+/** Names in exported comments must not break out: strip
+ *  angle brackets, newlines, comment terminators. */
 export function commentSafeText(s: string): string {
   return s.replace(/[<>\r\n]/g, " ").replace(/--+/g, "-").replace(/\*\//g, "* /").trim();
 }
@@ -25,8 +23,8 @@ const TOKEN_VAR: Record<ThemeColorKey, string> = {
   muted: "--color-muted", border: "--color-border", success: "--color-success",
   warning: "--color-warning", danger: "--color-danger",
 };
-/** Colour value for exported code: token colours stay var(--…) so the
- *  exported file is rethemeable from :root; raw hex stays literal. */
+/** Exported colour: tokens stay var(--…) (rethemeable),
+ *  raw hex stays literal. */
 export function cssColorValue(theme: UiTheme, value: string, fallbackKey: ThemeColorKey): string {
   if (!value) return `var(${TOKEN_VAR[fallbackKey]})`;
   if ((TOKEN_KEYS as readonly string[]).includes(value)) return `var(${TOKEN_VAR[value as ThemeColorKey]})`;
@@ -51,9 +49,8 @@ function elementStyle(design: UiDesign, e: UiElement): Record<string, string> {
     boxSizing: "border-box",
     overflow: "hidden",
   };
-  // A chart's fill is its series colour (bars / line / donut), not a
-  // container background — painting the box with it hides the bars
-  // behind a solid block of the same colour.
+  // Chart fill is the series colour, not a container
+  // background (painting the box hides the bars).
   if (e.fill && e.type !== "chart") style.background = cssColorValue(t, e.fill, "surface");
   if (["input", "select", "card", "table"].includes(e.type)) style.border = `1px solid var(--color-border)`;
   if (e.type === "button" || e.type === "badge" || e.type === "avatar") {
@@ -205,9 +202,8 @@ function elementInnerHtml(design: UiDesign, e: UiElement): string {
         const pts = e.data.map((v, i) => `${(i / Math.max(1, e.data.length - 1)) * 100},${100 - (v / max) * 92}`).join(" ");
         return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%" role="img" aria-label="${escapeHtmlText(e.name)}"><polyline points="${pts}" fill="none" stroke="${series}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
       }
-      // Same rendering as the canvas: baseline, last bar full strength
-      // and the rest at 55%, axis labels from items underneath — a row
-      // of solid full-height bars reads as one block, not a chart.
+      // Canvas rendering: baseline, last bar full strength,
+      // rest 55%, axis labels underneath.
       const bars = e.data.map((v, i) =>
         `<div style="flex:1;background:${series};border-radius:4px 4px 0 0;height:${Math.max(4, (v / max) * 96)}%;opacity:${i === e.data.length - 1 ? 1 : 0.55}"></div>`,
       ).join("");
@@ -269,9 +265,8 @@ export function exportHtml(design: UiDesign): string {
   }).join("\n");
   const els = visible.map((e, i) => elementHtml(design, e, `el-${i + 1}`)).join("\n");
   const hasLottie = visible.some((e) => e.type === "lottie");
-  // Lottie elements play via the official lottie-web player: the
-  // script is referenced (not inlined), each element loads the
-  // JSON named in its data-lottie-src beside this file.
+  // Lottie plays via referenced lottie-web; each element
+  // loads the JSON in data-lottie-src beside this file.
   const lottieScripts = hasLottie
     ? `
   <script src="${LOTTIE_PLAYER_CDN}"></script>
@@ -437,8 +432,8 @@ function elementInnerJsx(design: UiDesign, e: UiElement): string {
       return jsxText(e.text);
   }
 }
-/** PascalCase component name from the frame name; Chinese-only names
- *  fall back to Screen, short ones get a Screen suffix (UI -> UiScreen). */
+/** PascalCase name from the frame name; Chinese-only falls
+ *  back to Screen, short names get a Screen suffix. */
 export function componentName(design: UiDesign): string {
   const raw = design.name.replace(/[^a-zA-Z0-9]/g, "");
   if (!raw) return "Screen";
@@ -449,9 +444,8 @@ export function exportReact(design: UiDesign): string {
   const name = componentName(design);
   const visible = design.elements.filter((e) => !e.hidden);
   const hasLottie = visible.some((e) => e.type === "lottie");
-  // Lottie placeholder component: loads the animation JSON named
-  // by src and plays it with lottie-web (npm i lottie-web). The
-  // code package ships a placeholder animation.json beside it.
+  // Lottie placeholder: loads src JSON, plays via lottie-web;
+  // the package ships a placeholder animation.json.
   const lottiePlayer = hasLottie
     ? `import { useEffect, useRef } from "react";
 import lottie from "lottie-web";

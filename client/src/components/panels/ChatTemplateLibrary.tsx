@@ -1,12 +1,10 @@
-// Chat template library （对话面板模板库， v1.4.1): quick chips
-// above the composer input (v1.4.9, one scrolling row) (favourites -> recents -> templates for the
-// referenced card's kind) plus an expandable library with group
-// tabs and star-to-favourite. Picking a template only fills the
-// composer input — the user edits, then sends through the existing
-// reference-chip path, so results still come back as a new card
-// linked to the original. The old hard-coded image quick chips
-// （换表情/加字幕/换背景/抠干净） live in the catalogue now: one
-// function, one entry.
+// Chat template library （对话模板库）: quick chips above the
+// composer (favourites -> recents -> templates for the
+// referenced card's kind) plus an expandable library with
+// group tabs and star-to-favourite. Picking only fills the
+// composer input; sending uses the existing reference-chip
+// path, so results return as a new card linked to the
+// original. One function, one entry.
 import {
 CHAT_TEMPLATE_CONTEXTS,
 quickTemplates,

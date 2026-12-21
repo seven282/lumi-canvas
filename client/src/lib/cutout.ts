@@ -15,18 +15,12 @@ export interface CutoutOptions {
   /** Alpha erosion in px （收边去白圈）, -2..4; negative dilates
    *  （扩张补回被吃掉的边缘）. */
   shrink: number;
-  /** Halo colour removal strength, 0..1. Also drives how pale /
-   *  desaturated a pixel may be and still count as sticker outline. */
+  /** Halo removal strength 0..1; also the outline window. */
   decontaminate: number;
-  /** Peel the white sticker outline （贴纸描边） and its grey shadow
-   *  ring: bright low-saturation pixels connected to the background
-   *  are removed with it, enclosed whites stay. */
+  /** Peel sticker outline + shadow ring; enclosed whites stay. */
   stripOutline: boolean;
-  /** Peel the soft ground shadow under the subject's feet
-   *  （脚下阴影）: low-saturation grey connected to the background
-   *  in the lower part of the subject, including the dark
-   *  semi-transparent residue baked into already-transparent
-   *  PNGs. Saturated subject colours stop the flood. */
+  /** Peel ground shadow （脚下阴影）, incl. residue in already-
+   *  transparent PNGs; saturated colours stop the flood. */
   stripShadow: boolean;
 }
 
@@ -155,8 +149,8 @@ export function blurAlphaOnce(
   return out;
 }
 
-/** Shrink （收边） then feather （羽化） the alpha edge. Fractional
- *  values blend between integer steps so sliders move smoothly. */
+/** Shrink then feather the alpha edge; fractional values
+ *  blend steps for smooth sliders. */
 export function refineAlphaEdge(
   alpha: Float32Array,
   w: number,
@@ -200,8 +194,7 @@ export function refineAlphaEdge(
   return current;
 }
 
-/** Remove dust-sized opaque islands (background noise) while keeping
- *  the subject and any real detached parts (sparkles, props). */
+/** Remove dust-sized opaque islands; keep detached parts. */
 export function removeSpeckles(
   alpha: Float32Array,
   w: number,
@@ -263,8 +256,7 @@ export function cutoutFromPixels(
   const alpha = new Float32Array(n).fill(1);
   rgba.set(src.subarray(0, n * 4));
 
-  // Backdrop colour from the border (median, so a subject touching
-  // one edge cannot skew it) plus its spread for the auto tolerance.
+  // Backdrop colour: border median + spread (auto tolerance).
   const step = Math.max(1, Math.floor((w + h) / 500));
   const borderR: number[] = [];
   const borderG: number[] = [];
@@ -449,9 +441,8 @@ export function cutoutFromPixels(
     peelGroundShadow(alpha, src, w, h, opts.decontaminate);
   }
   fillSmallHoles(alpha, src, w, h, bg);
-  // Solid interior: near-opaque pixels (the 254/255 alpha baked
-  // into exported PNGs) become fully opaque so the subject never
-  // looks washed out on a dark backdrop.
+  // Near-opaque pixels become fully opaque (no washed-out
+  // subject on dark backdrops).
   for (let i = 0; i < n; i++) {
     if ((alpha[i] ?? 0) >= 0.93) alpha[i] = 1;
   }
@@ -471,9 +462,7 @@ export function cutoutFromPixels(
         rgba[p + 1] = 0;
         rgba[p + 2] = 0;
       } else if (a < 0.999) {
-        // Un-blend almost fully even at low alpha: a faint pixel
-        // that keeps its near-white RGB is exactly the white
-        // fringe seen on dark backdrops.
+        // Un-blend fully even at low alpha (white fringe).
         const blend = strength * clampNum(a * 6, 0.85, 1);
         for (let c = 0; c < 3; c++) {
           const observed = src[p + c] ?? 0;

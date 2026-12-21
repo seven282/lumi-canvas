@@ -56,16 +56,12 @@ export function shapeStyleData(style: ShapeStyle): Record<string, string> {
   };
 }
 
-// ---- Card-internal layers （卡内图层） --------------------------------
-// Like Figma / Jimeng, 图层 belongs to ONE selected card: its own
-// background colour, image, text, shapes and stroke stack inside the
-// card. The canvas-wide stacking of cards is the separate 卡片列表.
-// Built-in layers derive from the card kind; their hide / lock /
-// opacity / colour state lives in data.layerState (JSON). Extra
-// text / shape layers the user adds on top of a card (sticker
-// captions, badges) are independent overlays in data.layers (JSON) —
-// movable, deletable, never burned into the image; export merges
-// them. Stacking order (bottom-first ids) lives in data.layerOrder.
+// Card-internal layers （卡内图层）: 图层 belongs to ONE card
+// (background/image/text/shapes/stroke); canvas-wide card
+// stacking is the separate 卡片列表. Built-in layer state in
+// data.layerState; user overlays in data.layers (movable,
+// never burned into the image; export merges them); order
+// (bottom-first) in data.layerOrder.
 
 export type CardLayerType = "background" | "image" | "text" | "shape" | "stroke";
 
@@ -169,11 +165,9 @@ export function newOverlayLayer(type: "text" | "shape", count: number): OverlayL
   };
 }
 
-/** Parse caches (v1.5.4): cardLayersOf runs for every visible card
- *  on every render (drag frames included) and used to JSON.parse
- *  layers/layerState/layerOrder each time. Keyed by the raw stored
- *  strings, bounded, cleared wholesale when full. Returned arrays /
- *  objects are shared — callers must not mutate them. */
+/** Parse caches: cardLayersOf runs per visible card per
+ *  render; keyed by raw strings, bounded. Returned values
+ *  are shared — callers must not mutate them. */
 const parseCache = new Map<string, unknown>();
 function cachedParse<T>(key: string, compute: () => T): T {
   const hit = parseCache.get(key);
@@ -393,7 +387,7 @@ export function builtinStateOf(node: LayerNodeInput, id: string): BuiltinLayerSt
   return parseLayerState(node.data)[id] ?? {};
 }
 
-// ---- Blend modes, fonts, curved text (layer effects) ---------------
+// ---- Blend modes, fonts, curved text (layer effects) ---
 export const BLEND_MODES = [
   { key: "normal", label: "正常", css: "normal", canvas: "source-over" },
   { key: "multiply", label: "正片叠底", css: "multiply", canvas: "multiply" },
@@ -426,9 +420,8 @@ export function fontPresetOf(raw: string | undefined) {
   return FONT_PRESETS.find((f) => f.key === raw) ?? FONT_PRESETS[0];
 }
 
-/** Per-character placement along an arc for curved text export.
- *  curve -100..100 bends up (positive) or down; returns centre-relative
- *  offsets + rotation per character, widths supplied by the caller. */
+/** Per-character arc placement for curved text export
+ *  (curve -100..100); centre-relative offsets + rotation. */
 export function curvedTextLayout(
   widths: number[],
   curve: number,

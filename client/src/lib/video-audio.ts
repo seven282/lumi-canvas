@@ -3,7 +3,7 @@
 import { cleanText as clean } from "./primitives";
 import type { CardData } from "./video";
 
-/* ---- Dialogue timing （台词配音 / 字幕时间轴） ---------------------- */
+/* ---- Dialogue timing （台词配音 / 字幕时间轴） --- */
 
 /** Rough speakable duration: ~4.2 Chinese chars/sec at a natural
 * pace, ~2.5 Latin words/sec, plus a breath per sentence break.
@@ -107,7 +107,7 @@ return `${i + 1}\n${srtStamp(c.start)} --> ${srtStamp(c.end)}\n${line}${translat
 .concat(usable.length? "\n": "");
 }
 
-/* ---- Audio mixing （混音） ------------------------------------------ */
+/* ---- Audio mixing （混音） --- */
 
 /** Volume stored as dB text ("-6", "0", "+3"); empty means unity. */
 export function parseVolumeDb(raw: string | undefined): number | null {

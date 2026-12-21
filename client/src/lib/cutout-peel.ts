@@ -1,20 +1,14 @@
-// Cutout peel passes (split from cutout.ts, v1.6.57): sticker
-// outline, ground shadow and interior-hole protection. Pure
-// alpha-in/alpha-out; serialised into the Blob worker by
-// cutout-worker.ts, so helpers must stay self-contained
-// (clampNum / colorDistance are serialised alongside).
+// Cutout peel passes: sticker outline, ground shadow,
+// interior-hole protection. Pure alpha-in/out; serialised
+// into the Blob worker — helpers must stay self-contained.
 import { clampNum } from "./primitives";
 import { colorDistance } from "./cutout-color";
 
-/** Peel the white sticker outline + grey shadow ring off the
- *  subject. Floods from every background pixel (alpha < 0.05)
- *  through bright, low-saturation pixels — white outline, pale
- *  anti-alias fringe, grey shadow — and zeroes them. Saturated
- *  subject colours stop the flood, and enclosed whites (eye
- *  whites, tears, cream dots) are never reached. Strength widens
- *  the brightness / saturation window. Safety net: if the peel
- *  would eat more than 35% of the opaque pixels the subject
- *  itself is probably white/grey, so the peel is reverted. */
+/** Peel sticker outline + shadow ring: flood from
+ *  background through bright low-saturation pixels, zero
+ *  them. Saturated colours stop it; enclosed whites are
+ *  never reached. Reverts if it would eat >35% of opaque
+ *  pixels (subject itself is white/grey). */
 export function peelStickerOutline(
   alpha: Float32Array,
   src: Uint8ClampedArray,
@@ -73,20 +67,11 @@ export function peelStickerOutline(
   if (peeled > opaque * 0.35) alpha.set(backup);
 }
 
-/** Peel the ground shadow under the subject's feet. The soft
- *  ellipse a studio render drops under the feet is a low-
- *  saturation grey gradient: on a white backdrop its darker core
- *  reads as "subject" to the colour-distance flood, and in an
- *  already-transparent PNG it survives as dark semi-transparent
- *  residue (grey RGB, partial alpha) that no brightness window
- *  catches. Floods from the background through shadow-like
- *  pixels — saturation at most ~34 and either semi-transparent
- *  or not near-black — but only inside the lower part of the
- *  subject's bounding box, where a ground shadow can live.
- *  Saturated feet/fur stop the flood; enclosed greys (eyes,
- *  nose) are never reached. Safety net: peeling more than 20%
- *  of the opaque pixels means the subject itself is grey, so
- *  the peel is reverted. */
+/** Peel the ground shadow under the feet: flood from
+ *  background through shadow-like pixels (saturation ≤~34,
+ *  semi-transparent or not near-black), only in the lower
+ *  bounding box. Saturated feet stop it; enclosed greys
+ *  never reached. Reverts past 20% of opaque pixels. */
 export function peelGroundShadow(
   alpha: Float32Array,
   src: Uint8ClampedArray,
@@ -164,10 +149,8 @@ export function peelGroundShadow(
   if (peeled > opaque * 0.2) alpha.set(backup);
 }
 
-/** Interior solid protection （内部实心）: fill small transparent
- *  holes fully enclosed by the subject (eye whites eaten by the
- *  flood, dust holes in fur) back to opaque. Holes connected to
- *  the border and large enclosed gaps (between legs, arm loops)
+/** Interior solid protection: small enclosed transparent
+ *  holes refill opaque; border-connected and large gaps
  *  stay transparent. */
 export function fillSmallHoles(
   alpha: Float32Array,

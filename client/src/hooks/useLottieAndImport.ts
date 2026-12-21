@@ -35,7 +35,7 @@ export function useLottieAndImport(props: {
     logClient, lottieInputRef, lottieTargetRef, markFreshNode, onAudioChosen, onFileChosen,
     readOnly, revealSpot, setSelectedId, showNotice, uploadTargetRef,
   } = props;
-  // ---- Lottie upload / export ----------------------------------------
+  // ---- Lottie upload / export ---
   const pickLottieFor = useCallback((nodeId: number | null) => {
     lottieTargetRef.current = nodeId;
     lottieInputRef.current?.click();

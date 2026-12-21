@@ -11,11 +11,10 @@ import { fileToBase64 } from "@hatch/space-sdk/client";
 import { loadImageElement, parseAnnotations } from "./image-hash-annotations";
 import { CONTENT_PAPER } from "./tokens";
 
-// ---- Image upload processing (performance) ----
-// Large photos are downscaled/compressed in the browser before upload
-// and a small thumbnail is generated alongside, so cards render the
-// thumbnail and only previews load the full image. Transparent PNGs
-// stay PNG; GIFs keep their animation (thumbnail from first frame).
+// Image upload processing: large photos downscale/compress
+// in-browser before upload, thumbnail alongside (cards render
+// it, previews load full). Transparent PNGs stay PNG; GIFs
+// keep animation (thumbnail from first frame).
 export interface ProcessedImage {
   dataBase64: string;
   mimeType: string;
@@ -36,10 +35,9 @@ export function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-/** Reference picture for generation: the card's own finalized image,
- *  else a linked character/subject/image, else its angle slot front.
- *  Generation carries this picture (vision-described server-side)
- *  so the subject design stays identical instead of text-only. */
+/** Reference picture for generation: own finalized image,
+ *  else linked character/subject/image, else angle front.
+ *  Carried into generation so the design stays identical. */
 export function referenceNodeFor(
   source: CanvasNode,
   nodes: CanvasNode[],
@@ -236,36 +234,21 @@ export async function canvasToUpload(canvas: HTMLCanvasElement): Promise<{
 }
 
 /**
- * Fine cutout （精细抠图） for 定稿图-style images: a subject on a
- * plain / white backdrop, exported as a transparent PNG whose edge
- * stays clean on any background. Three problems with a plain flood
- * fill are handled explicitly:
- *
- * 1. 毛边 (ragged fur edge): pixels in the uncertain band between
- *    backdrop and subject get a real alpha from colour matting —
- *    nearest solid-subject colour F and nearest backdrop colour B
- *    are propagated into the band, then C = a·F + (1-a)·B is solved
- *    for a per pixel, so semi-transparent fur strands survive.
- * 2. 白边 (white halo): sticker-style art carries a thick white
- *    outline plus a grey shadow ring that a plain flood fill
- *    cannot cross (the shadow stops it, the outline survives
- *    inside). Peel （去贴纸描边） floods in from the transparent /
- *    backdrop side through bright low-saturation pixels only, so
- *    outline + shadow ring go with the background while saturated
- *    fur stops the flood. Edge shrink （收边， default 2px) then
- *    erodes the alpha, feather （羽化） softens it back, and colour
- *    decontamination un-blends the backdrop colour out of
- *    semi-transparent pixels (F = (C - (1-a)·B) / a), so no pale
- *    ring shows on dark backgrounds. Already-transparent inputs
- *    get the same peel — that is where the leftover white ring
- *    used to survive untouched.
- * 3. 内部透底 (see-through interior): only pixels connected to the
- *    image border can become background, so enclosed whites — eye
- *    whites, highlights, cream bellies — stay fully opaque.
- *
- * Works best on plain / light backgrounds; complex scenes keep
- * whatever differs from the border colour. The export dialog adds
- * brush repair （擦除 / 补回） on top of this alpha.
+ * Fine cutout （精细抠图）: subject on a plain backdrop ->
+ * transparent PNG, edge clean on any background. Beyond a
+ * plain flood fill:
+ * 1. 毛边： uncertain-band pixels get real alpha from colour
+ *    matting (nearest subject F / backdrop B propagated in,
+ *    C = a·F + (1-a)·B solved per pixel).
+ * 2. 白边： peel floods through bright low-saturation pixels
+ *    only, so sticker outline + shadow ring leave with the
+ *    background while saturated fur stops it; shrink erodes,
+ *    feather softens, decontamination un-blends backdrop
+ *    colour. Already-transparent inputs get the same peel.
+ * 3. 内部透底： only border-connected pixels become
+ *    background, so enclosed whites stay opaque.
+ * Best on plain/light backgrounds; the dialog adds brush
+ * repair on top of this alpha.
  */
 /** DOM wrapper: rasterise, then run the pure cutout engine. */
 export function computeCutout(
@@ -300,10 +283,8 @@ export function computeCutout(
   return cutoutFromPixels(ctx.getImageData(0, 0, w, h).data, w, h, opts);
 }
 
-/** Async variant (code-review item 26): same rasterise step, then
- *  the pixel engine runs in a Blob worker (main-thread fallback
- *  inside cutoutFromPixelsAsync). Preview callers pass a smaller
- *  maxDim; export callers keep the full 1800. */
+/** Async variant: pixel engine in a Blob worker (main-
+ *  thread fallback inside). Preview passes smaller maxDim. */
 export async function computeCutoutAsync(
   img: HTMLImageElement,
   opts: CutoutOptions,

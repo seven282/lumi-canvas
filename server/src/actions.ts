@@ -1,4 +1,4 @@
-// Server actions split by domain under ./actions/ (76 actions;
+// Server actions split by domain under ./actions/ (79 actions;
 // review 163 split out nodes-edges / generation-place /
 // ops-trash). This entry only merges them — docs/COMPONENTS.md.
 import type { ActionsModule } from "@hatch/space-sdk";
@@ -18,6 +18,7 @@ import { bookmarkActions } from "./actions/bookmarks";
 import { subjectAssetActions } from "./actions/subject-assets";
 import { aiModelActions } from "./actions/ai-models";
 import { importCardActions } from "./actions/import-cards";
+import { videoGenActions } from "./actions/video-gen";
 import { guardActions } from "./viewer-guard";
 
 // Viewer-role guard (item 64): view-role connections are
@@ -28,4 +29,5 @@ export const Actions = guardActions({
   ...generationPlaceActions, ...libraryActions, ...aiActions,
   ...opsActions, ...opsTrashActions, ...bookmarkActions,
   ...subjectAssetActions, ...aiModelActions, ...importCardActions,
+  ...videoGenActions,
 }) satisfies ActionsModule;

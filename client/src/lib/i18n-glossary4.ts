@@ -5,7 +5,7 @@
 export const GLOSSARY_D = `
 在=in|如=such as|自动=automatic|手动=manual|按=by|改=change|多=many|层=layer|描述=description|选=select|换=change|看=view
 张=sheets|视频=video|分镜=storyboard|加=add|透明=transparent|元素=element|底=base|空=empty|度=degree|时=when|要求=requirements
-所选=selected|镜=shot|新=new|用=use|放=place|到=to|同=same|对比=compare|存为=save as|键=key|填=fill|建=create|加载=load
+所选=selected|新=new|用=use|放=place|到=to|同=same|对比=compare|存为=save as|键=key|填=fill|建=create|加载=load
 直接=directly|整=whole|版=version|给=to|结果=result|反推=reverse-engineer|编号=number|名=name|目标=target|建议=suggestion
 等=etc.|本=this|动=move|变=change|并=and|抓手=handle|主=main|挂=attach|留空=leave blank|区域=area|三=three|色=colour
 设为=set as|句话=sentence|衔接=continuity|词=word|出来=out|去=go|拖=drag|复用=reuse|服装=outfit|要=need|保持=keep|顶=top|补充=add

@@ -32,9 +32,8 @@ import { ShapeStyleSection } from "./inspector/ShapeStyleSection";
 import { TextStyleSection } from "./inspector/TextStyleSection";
 import { FieldRow } from "./inspector/FieldRow";
 
-/** Fields shown up front per kind; the rest fold into 「更多设定」.
- *  Adapters keep every parameter visible (they are the point).
- *  `category` is always pulled into the one-line 分类/标签 row. */
+/** Up-front fields per kind; rest fold into 「更多设定」.
+ *  Adapters show all. `category` joins the 分类/标签 row. */
 export const PRIMARY_FIELDS: Partial<Record<Kind, string[]>> = {
   text: ["text"],
   shape: ["label"],
@@ -90,10 +89,8 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   const [saveState, setSaveState] = useState<
     "saved" | "pending" | "saving" | "error"
   >("saved");
-  // Figma groups, all open by default so one screen shows the whole
-  // card; each folds from its title row. Actions (upload / edit /
-  // export / delete / template) live on the card's top bar; this
-  // panel only edits properties.
+  // Groups open by default, fold from title rows. Actions
+  // live on the card top bar; this panel edits properties.
   const [propsOpen, setPropsOpen] = useState(true);
   const [textStyleOpen, setTextStyleOpen] = useState(true);
   const [moreFieldsOpen, setMoreFieldsOpen] = useState(false);
@@ -123,11 +120,8 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   const dirty =
     JSON.stringify({ title: title.trim(), data, color }) !== baseline;
 
-  // Auto-save: edits debounce-save on their own; the header shows the
-  // state instead of a big save button. flushSave() is awaited before
-  // actions that read the card server-side (generate / template /
-  // workflow export / AI assistant) and on unmount, so nothing typed
-  // is ever left behind unsaved.
+  // Auto-save (debounced; header shows state). flushSave()
+  // is awaited before server-side reads and on unmount.
   const stateRef = useRef({ title, data, color, baseline });
   stateRef.current = { title, data, color, baseline };
   const propsRef = useRef(props);
@@ -150,8 +144,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
     p = (async () => {
       try {
         await propsRef.current.onSave({
-          // Title only rides along when it changed, so field edits
-          // don't spam the activity log with an edit entry per burst.
+          // Title rides along only when changed (activity log).
           title: cur.title.trim() !== base.title ? cur.title.trim() : undefined,
           data: cur.data,
           color: cur.color,
@@ -210,9 +203,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
         window.localStorage.removeItem(draftKey);
         return;
       }
-      // Only restore when the card itself has not moved on since the
-      // draft was taken (same baseline) — otherwise the server copy
-      // is newer and wins.
+      // Restore only on same baseline; newer server copy wins.
       if (draft.baseline !== baseline) {
         window.localStorage.removeItem(draftKey);
         return;
@@ -300,14 +291,11 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   const registerFlush = props.registerFlush;
   useEffect(() => {
     registerFlush(flushSave);
-    // No unregister on unmount: the 生成 / AI panel that replaces
-    // this one awaits flushInspector() before reading the card
-    // server-side, and flushSave is idempotent once saved. The
-    // next inspector mount overwrites the registration.
+    // No unregister on unmount: the replacing panel awaits
+    // flushInspector(); flushSave is idempotent once saved.
   }, [registerFlush, flushSave]);
 
-  // Adopt outside changes (toolbar favourite, image-editor annotations…)
-  // when the user has no unsaved edits of their own in flight.
+  // Adopt outside changes when no unsaved edits in flight.
   const nodeSnapshot = JSON.stringify({
     title: node.title,
     data: node.data,
@@ -344,8 +332,8 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
         (f) =>
           f.key !== "category" &&
           !primaryKeys.includes(f.key) &&
-          // Image cards have no 说明/提示词 fields in the sidebar;
-          // stored values still feed generation server-side.
+          // Image cards: no 说明/提示词 fields; stored values
+          // still feed generation.
           !(node.kind === "image" && (f.key === "caption" || f.key === "prompt")),
       )
     : [];
@@ -492,8 +480,5 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   );
 }, chromePropsEqual);
 
-/** Generate panel: opens only from the card top-bar 生成 icon.
- *  Instruction + orientation + the one generate button, with
- *  多版本 / 换到本卡 / 扩写提示词 as small options and the
- *  generation history below — everything generation in one place,
- *  nothing duplicated in the property panel. */
+/** Generate panel (card top-bar 生成 icon only): instruction,
+ *  orientation, generate, small options, history below. */

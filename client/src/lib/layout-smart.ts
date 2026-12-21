@@ -11,9 +11,9 @@ export type AlignMode =
 
 export interface AlignCard { id: number; x: number; y: number; w: number; h: number }
 
-/** Figma-style alignment for a multi-selection. Distribute keeps the
- *  outer span and equalises gaps (needs 3+); row/column-gap packs the
- *  cards in reading order with a fixed gap and aligns the cross axis. */
+/** Multi-selection alignment. Distribute keeps the outer
+ *  span, equalises gaps (3+); row/column-gap packs in
+ *  reading order with a fixed gap. */
 export function alignCards(
   cards: AlignCard[],
   mode: AlignMode,
@@ -81,12 +81,9 @@ export interface AlignPlan {
   skippedLocked: number;
 }
 
-/** Plan one align/distribute step over a selection (v1.5.9): locked
- *  cards never move and stay out of the reference box (the behaviour
- *  the hook always had, now pure + unit-tested); fewer than two
- *  movable cards plans no updates at all, so a single-card or empty
- *  selection never triggers a save or an undo entry. The caller
- *  applies `updates` in one batch = one undo history entry. */
+/** Plan one align/distribute step: locked cards never move
+ *  nor enter the reference box; <2 movable plans nothing
+ *  (no save/undo). Caller applies in one batch. */
 export function planAlign(
   cards: AlignPlanCard[],
   mode: AlignMode,
@@ -104,9 +101,8 @@ export function planAlign(
   };
 }
 
-/** Cluster cards into bands along one axis: two cards share a band
- *  when their spans on the cross axis overlap by more than half of
- *  the smaller span (roughly the same row / column). */
+/** Band clustering: cards share a band when cross-axis
+ *  spans overlap by >half the smaller span. */
 function clusterBands(
   cards: AlignCard[],
   axis: "row" | "column",
@@ -133,13 +129,9 @@ function clusterBands(
   return bands;
 }
 
-/** Smart distribute (智能分布): recognise the rows (or columns) the
- *  selection already roughly forms, then pack each band with one
- *  equal gap and align its cross axis — a messy grid becomes tidy
- *  without flattening it into a single row. Bands keep their own
- *  origin, so the overall composition stays where the user put it.
- *  Whichever clustering (rows vs columns) finds fewer bands wins;
- *  ties go to rows (reading order). */
+/** Smart distribute: recognise rough rows/columns, pack
+ *  each band with one equal gap, align cross axis. Bands
+ *  keep their origin; fewer bands wins, ties go to rows. */
 export function smartDistribute(
   cards: AlignCard[],
   gap = 24,
@@ -172,9 +164,8 @@ export function smartDistribute(
   return out;
 }
 
-/** The gap the user keeps choosing: median of the recent snapped /
- *  applied gaps (last 12), clamped to a sane range. Falls back to
- *  24 with no history — the 8pt-family default. */
+/** Remembered gap: median of recent gaps (last 12),
+ *  clamped; falls back to 24. */
 export function rememberedGap(history: number[], fallback = 24): number {
   const valid = history
     .filter((g) => Number.isFinite(g) && g >= 4 && g <= 128)
@@ -189,9 +180,8 @@ export function rememberedGap(history: number[], fallback = 24): number {
   return Math.round(Math.min(128, Math.max(4, median)));
 }
 
-/** Snap candidates with the remembered gap first: dragging prefers
- *  the spacing this user actually uses, the 8pt family stays as
- *  backup. De-duplicated, remembered value kept exact. */
+/** Snap candidates, remembered gap first, 8pt family as
+ *  backup; de-duplicated. */
 export function snapGapCandidates(remembered: number): number[] {
   const gaps: number[] = [];
   if (Number.isFinite(remembered) && remembered >= 4 && remembered <= 128) {
@@ -201,18 +191,14 @@ export function snapGapCandidates(remembered: number): number[] {
   return gaps;
 }
 
-/** Edge auto-scroll speed (px/frame at 60fps): quadratic ease-in as the
- *  pointer pushes deeper into the margin, so entering the edge zone
- *  starts gentle instead of lurching (Figma/Jimeng behaviour). */
+/** Edge auto-scroll speed: quadratic ease-in with depth. */
 export function edgeScrollSpeed(intoMargin: number, margin: number, maxSpeed = 16): number {
   if (intoMargin <= 0 || margin <= 0) return 0;
   const t = Math.min(1, intoMargin / margin);
   return maxSpeed * t * t;
 }
 
-/** Frame-rate independent velocity smoothing for edge auto-scroll:
- *  current velocity lerps toward the target with a ~90ms time constant,
- *  so acceleration and stopping both glide. */
+/** Velocity smoothing (~90ms lerp) for edge auto-scroll. */
 export function smoothVelocity(current: number, target: number, dtMs: number): number {
   const t = 1 - Math.exp(-Math.max(0, dtMs) / 90);
   return current + (target - current) * t;

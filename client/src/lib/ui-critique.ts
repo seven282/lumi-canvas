@@ -1,7 +1,5 @@
-// UI design critique (v1.2.2 split from lib/ui-design.ts): the
-// deterministic HIG + anti-slop rubric and its one-tap fixes.
-// Importers point here directly (ui-design.ts does not re-export,
-// so there is no import cycle — same pattern as ui-design-export).
+// UI design critique: deterministic HIG + anti-slop rubric
+// and one-tap fixes. Imported directly (no re-export cycle).
 import {
 HEX,
 IOS_FONT_SIZES,
@@ -57,8 +55,7 @@ export interface UiFinding {
     | null;
 }
 
-/** Pictographic emoji only — ★☆✓›· are typographic glyphs real
- *  products use (ratings, checks, chevrons) and stay. */
+/** Pictographic emoji only; ★☆✓›· glyphs stay. */
 export function critiqueDesign(design: UiDesign): UiFinding[] {
   const out: UiFinding[] = [];
   const { theme, frame } = design;
@@ -77,14 +74,12 @@ export function critiqueDesign(design: UiDesign): UiFinding[] {
     if (e.x < 0 || e.y < 0 || e.x + e.w > frame.w + 1 || e.y + e.h > frame.h + 1) {
       add({ severity: "high", title: `「${e.name}」超出画板`, detail: `位置 ${Math.round(e.x)},${Math.round(e.y)} 尺寸 ${Math.round(e.w)}×${Math.round(e.h)}，画板 ${frame.w}×${frame.h}。`, targetId: e.id, fix: "clamp-inside" });
     }
-    // HIG: default control size 44×44pt (the switch's visual 51×31 is
-    // the system size, its hit area is larger — exempt).
+    // HIG 44×44pt controls (switch visual size exempt).
     const interactive = ["button", "input", "select", "checkbox", "tabs"].includes(e.type);
     if (interactive && (e.h < IOS_LAYOUT.touchTarget || (e.type === "button" && e.w < IOS_LAYOUT.touchTarget))) {
       add({ severity: "medium", title: `「${e.name}」点击区域偏小`, detail: `高 ${Math.round(e.h)}pt，iOS 规范默认控件 44×44pt，太小容易误触。`, targetId: e.id, fix: "target-size" });
     }
-    // HIG safe areas on phones: keep tappable content clear of the
-    // Dynamic Island (top 59pt) and home indicator (bottom 34pt).
+    // Safe areas: clear of Dynamic Island / home indicator.
     if (phone && interactive && e.y < IOS_LAYOUT.safeTop && e.y + e.h > 20) {
       add({ severity: "medium", title: `「${e.name}」侵入顶部安全区`, detail: `y=${Math.round(e.y)}pt，灵动岛安全区高 ${IOS_LAYOUT.safeTop}pt，可点内容应下移到安全区以下。`, targetId: e.id, fix: "safe-area" });
     } else if (phone && interactive && e.y + e.h > frame.h - 20 && e.y < frame.h - IOS_LAYOUT.safeBottom) {
@@ -111,8 +106,7 @@ export function critiqueDesign(design: UiDesign): UiFinding[] {
       add({ severity: "low", title: `「${e.name}」不在 iOS 字阶`, detail: `${Math.round(e.fontSize)}pt 不是系统字阶，建议用${nearest.label} ${nearest.size}pt，层级更成体系。`, targetId: e.id, fix: "type-scale" });
     }
     const offGrid = [e.x, e.y].some((v) => Math.abs(v % 4) > 0.01 && Math.abs(v % 4) < 3.99);
-    // Full-bleed bars and the tab-bar zone sit where the system puts
-    // them (83pt from the bottom), not on the content grid.
+    // Full-bleed bars/tab zone sit at system positions.
     const systemPlaced = (e.x === 0 && e.w >= frame.w) || (phone && e.y >= frame.h - IOS_LAYOUT.tabBarTotalH) || e.x + e.w === frame.w - IOS_LAYOUT.margin;
     if (offGrid && e.type !== "divider" && !systemPlaced) {
       add({ severity: "low", title: `「${e.name}」不在 4pt 网格`, detail: `位置 ${Math.round(e.x)},${Math.round(e.y)}，对齐到 4 的倍数间距更成体系。`, targetId: e.id, fix: "snap-grid" });
@@ -127,9 +121,8 @@ export function critiqueDesign(design: UiDesign): UiFinding[] {
     add({ severity: "low", title: "字号阶梯过多", detail: `用了 ${sizes.size} 种字号，建议收敛到 iOS 字阶的 4–5 级。`, targetId: null, fix: null });
   }
 
-  // Component spacing （组件间距检查）: neighbours closer than
-  // 8pt read as one blob; a column whose gaps disagree breaks
-  // rhythm.
+  // Spacing: <8pt neighbours read as one blob; disagreeing
+  // column gaps break rhythm.
   for (const issue of spacingIssues(design).slice(0, 6)) {
     const el = visible.find((e) => e.id === issue.targetId);
     if (!el) continue;
@@ -261,9 +254,8 @@ export function critiqueDesign(design: UiDesign): UiFinding[] {
     .slice(0, 32);
 }
 
-/** Accessibility contrast report （无障碍对比度， v1.2.2): the
- *  theme token pairs real screens rely on, each against its WCAG
- *  AA threshold (4.5:1 body text, 3:1 large text / controls). */
+/** Contrast report: theme token pairs vs WCAG AA
+ *  (4.5:1 body, 3:1 large/controls). */
 export interface ContrastRow {
   label: string;
   ratio: number;

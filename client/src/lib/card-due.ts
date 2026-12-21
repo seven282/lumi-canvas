@@ -30,7 +30,7 @@ export function dueKeyOf(date: Date): string {
 export function todayKey(now: Date = new Date()): string {
   return dueKeyOf(now);
 }
-function dayNumber(key: string): number {
+export function dayNumber(key: string): number {
   const [y = 1970, mo = 1, d = 1] = key.split("-").map(Number);
   return Math.round(Date.UTC(y, mo - 1, d) / 86400000);
 }

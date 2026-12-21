@@ -1,4 +1,4 @@
-/* ---- Glass / scroll-fade cost on touch + smooth mode ------------
+/* ---- Glass / scroll-fade cost on touch + smooth mode ---
    backdrop-filter blur(16-18px) over a panning canvas re-blurs
    every frame on phone GPUs, and the scroll-fade masks keep a
    scroll-driven animation + mask layer alive per list. On coarse

@@ -1,21 +1,11 @@
-// Runtime validation for localStorage payloads (review item
-// 18), split from prefs.ts when theme/minimap/smooth/auto-backup
-// joined it (item 89) so neither file regrows past the cap.
-// prefs.ts re-exports these, so importers do not change.
+// Runtime validation for localStorage payloads, split from
+// prefs.ts (which re-exports these; importers unchanged).
+import { isRecord } from "./primitives";
 import type { Board, BoardData } from "./types";
 
-/** Runtime validation for localStorage payloads (review item
- *  18): JSON.parse + `as` assertions let a corrupted offline
- *  cache crash the very fallback meant to survive a network
- *  drop (boards.find on a non-array), and a corrupted
- *  inspector draft could push non-string values into card
- *  data that the server then rejects on save. These parsers
- *  check structure field by field and return null / drop the
- *  bad entries instead of trusting the stored shape. */
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+/** Parsers check structure field by field and drop bad
+ *  entries — a corrupted cache must not crash the offline
+ *  fallback or push bad values into card data. */
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);

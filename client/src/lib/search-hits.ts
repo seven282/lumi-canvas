@@ -2,7 +2,7 @@
 // navigation (split from lib/core.ts, review #350 v1.6.54).
 import { RECENT_SEARCH_CAP } from "./constants";
 
-// ---- Command palette filtering --------------------------------------
+// ---- Command palette filtering ---
 export function commandMatches(query: string, label: string, keywords: string): boolean {
   const q = query.trim().toLowerCase().replace(/^>/, "").trim();
   if (!q) return true;

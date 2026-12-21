@@ -4,10 +4,8 @@ import { sanitizeFileBase } from "./primitives";
 import { loadImageElement } from "./image-hash-annotations";
 import { type Kind } from "./types";
 
-// ---- Picture animation （图片动画） rendering -------------------------
-// Preset math + GIF/WebP encoders live in lib/animation.ts (pure,
-// tested); here is the DOM side: draw each frame on a canvas, then
-// encode GIF / animated WebP / MP4-or-WebM entirely on-device.
+// Picture animation rendering (DOM side): draw frames,
+// encode GIF/WebP/MP4-or-WebM on-device. Math in animation.ts.
 
 export const ANIMATABLE_KINDS: Kind[] = ["image", "character", "subject", "shot"];
 
@@ -36,9 +34,7 @@ export function drawAnimFrame(
   const tr = animTransform(settings.preset, progress, settings.intensity, settings.easing);
   const iw = Math.max(1, img.naturalWidth);
   const ih = Math.max(1, img.naturalHeight);
-  // Camera moves cover the frame with overscan so pan/zoom never
-  // reveals an edge; sticker moves contain with a margin so bounce /
-  // rotate is not clipped.
+  // Camera: cover + overscan. Sticker: contain + margin.
   const scale =
     preset.fit === "camera"
       ? Math.max(w / iw, h / ih) * 1.12
@@ -58,9 +54,8 @@ export function drawAnimFrame(
 
 export type AnimExportFormat = "gif" | "webp" | "video";
 
-/** Render one card picture into an animated file. Progress is
- *  0..100. Video uses MediaRecorder: MP4 where the browser supports
- *  it, WebM otherwise — the returned ext always tells the truth. */
+/** Render an animated file; video MP4 where supported,
+ *  else WebM — ext always tells the truth. */
 export async function renderAnimatedBlob(
   imageUrl: string,
   settings: AnimSettings,
@@ -127,11 +122,9 @@ export async function renderAnimatedBlob(
 
     const plan = animFramePlan(settings, format);
     if (format === "gif") {
-      // Streaming encode (item 20): palette from two sample frames,
-      // then draw -> encode -> release one frame at a time instead
-      // of retaining every RGBA frame. Tries an inline Blob worker
-      // first; any worker failure re-runs the same loop on the main
-      // thread with per-frame yields (frames redraw deterministically).
+      // Streaming encode: palette from two samples, one frame
+      // at a time. Blob worker first; failure re-runs on the
+      // main thread with yields.
       const drawAt = (i: number) => {
         const elapsed = (i / plan.count) * plan.durationSec;
         drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h);
@@ -208,10 +201,8 @@ export function animFileName(title: string, settings: AnimSettings, ext: string)
   return `${sanitizeFileBase(title || "图片", "图片")}-${label}动画.${ext}`;
 }
 
-/** Pure unsharp pass over rows [y0, y1) of an RGBA buffer
- *  (fix 273). Self-contained on purpose: it is serialised into
- *  the inline Blob worker below, so it must not close over
- *  module scope. Writes into `out` (same size as `src`). */
+/** Pure unsharp pass; self-contained (serialised into the
+ *  Blob worker, no module closure). */
 export function unsharpPixelsRows(
   src: Uint8ClampedArray,
   out: Uint8ClampedArray,
@@ -275,9 +266,7 @@ function drawUpscaled(img: HTMLImageElement, factor: number) {
 export function upscaleCanvas(img: HTMLImageElement, factor: number): HTMLCanvasElement {
   const { canvas, ctx, w, h } = drawUpscaled(img, factor);
   if (!ctx) return canvas;
-  // Gentle unsharp convolution so the enlarged image keeps its
-  // edges. Synchronous — prefer upscaleCanvasAsync (fix 273);
-  // this stays for callers that cannot await.
+  // Synchronous unsharp; prefer upscaleCanvasAsync.
   try {
     const src = ctx.getImageData(0, 0, w, h);
     const out = ctx.createImageData(w, h);
@@ -291,13 +280,9 @@ export function upscaleCanvas(img: HTMLImageElement, factor: number): HTMLCanvas
 
 let upscaleWorkerFailed = false;
 
-/** Async upscale (fix 273): the unsharp convolution (up to
- *  3072^2 px) runs in an inline Blob worker — same pattern as
- *  cutout-worker — so the main thread never freezes. Any
- *  worker failure (CSP, old WebView) falls back to row-banded
- *  main-thread passes that yield between bands, report
- *  progress and honour cancellation. Result pixels are
- *  identical to upscaleCanvas. */
+/** Async upscale in a Blob worker; failure falls back to
+ *  row-banded main-thread passes with progress/cancel.
+ *  Pixels identical to upscaleCanvas. */
 export async function upscaleCanvasAsync(
   img: HTMLImageElement,
   factor: number,

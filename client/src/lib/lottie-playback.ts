@@ -1,20 +1,13 @@
-// Lottie playback policy (v1.4.2): one pure state machine decides
-// whether a Lottie card / preview actually moves, so the canvas
-// card and the inspector preview behave identically and the rules
-// are unit-testable without a DOM.
-//
-// Rules (dotLottie / platform guidance, no new UI entry points —
-// the existing play/pause button is the only control):
-// - Autoplay only when the system does not ask for reduced motion,
-//   the card is on screen, and the page is in the foreground.
-// - Pressing play is an explicit choice: it overrides reduced
-//   motion (the animation the user asked for plays), but it still
-//   pauses off-screen / in the background and resumes on return.
-// - Pressing pause is sticky: returning to view, foregrounding the
-//   page, or toggling reduced motion never restarts it.
-// - Turning reduced motion ON stops even a manually started
-//   animation and drops the manual override back to auto, so
-//   turning it OFF resumes autoplay; turning it ON while manually
+// Lottie playback policy: one pure state machine decides
+// whether a Lottie card / preview moves (card and inspector
+// preview identical, unit-testable without a DOM). Rules:
+// - Autoplay only without reduced motion, on screen, foreground.
+// - Play overrides reduced motion, still pauses off-screen /
+//   background and resumes on return.
+// - Pause is sticky: view/foreground/reduced-motion changes
+//   never restart it.
+// - Reduced motion ON stops even manual play and drops the
+//   override to auto (OFF resumes autoplay); ON while manually
 //   paused keeps the manual pause.
 
 export type LottieIntent = "auto" | "play" | "pause";

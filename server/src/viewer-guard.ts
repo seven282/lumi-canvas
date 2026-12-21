@@ -47,6 +47,7 @@ export const VIEWER_READ_ACTIONS = new Set([
   "listSubjectAssets",
   "listBookmarks",
   "listGenerations",
+  "getShotVideoUrl",
   "listActivity",
   "reportOps",
   "logClientActivity",

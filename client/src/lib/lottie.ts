@@ -1,15 +1,7 @@
-// Lottie support （对齐 Figma 插件 / 剪映 / AE Bodymovin 的通行做法）:
-// import a Lottie JSON onto a canvas card and play it with the
-// official lottie-web player; turn a picture-animation preset into
-// a real Lottie file (image asset + keyframed transform, the same
-// shape Bodymovin exports); and hand exported UI code a player
-// reference so a Lottie placeholder actually plays.
-//
-// Pure logic only — the player component lives in App.tsx, file
-// storage in server actions. Everything here is unit-tested in
-// tests/lottie.test.ts.
+// Lottie support: import JSON onto a card, preset -> Lottie
+// file, player reference for exported code. Pure, tested.
 
-import { escapeHtml } from "./primitives";
+import { escapeHtml, isRecord } from "./primitives";
 import {
 animPresetOf,
 animProgressAt,
@@ -18,9 +10,8 @@ exportDurationSec,
 type AnimSettings,
 } from "./animation";
 
-/** Pinned lottie-web player for exported HTML (single-file pages
- *  reference the player instead of inlining 300KB of JS; the
- *  animation JSON itself is embedded or shipped beside the page). */
+/** Pinned lottie-web player for exported HTML (referenced,
+ *  not inlined). */
 export const LOTTIE_PLAYER_CDN =
   "https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js";
 
@@ -37,18 +28,12 @@ export interface LottieMeta {
   layerCount: number;
 }
 
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return !!v && typeof v === "object" && !Array.isArray(v);
-}
-
 function posNum(v: unknown): number {
   return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0;
 }
 
-/** Validate a parsed value as a Lottie animation. The required
- *  fields are the ones every Bodymovin / LottieFiles export has:
- *  version, frame rate, in/out frames, stage size and layers.
- *  Returns null for anything else (project JSON, design.json…). */
+/** Validate as Lottie (version/fps/in-out/size/layers);
+ *  null for anything else. */
 export function lottieMetaOf(value: unknown): LottieMeta | null {
   if (!isRecord(value)) return null;
   const fr = posNum(value.fr);
@@ -73,15 +58,10 @@ export function lottieMetaOf(value: unknown): LottieMeta | null {
   };
 }
 
-/** Strip Lottie expressions + external asset refs (review 133):
- *  lottie-web EVALUATES the string `x` expression field in the
- *  page context, so an uploaded animation was stored XSS for
- *  whoever opened the board; external asset URLs also phone
- *  home. Expressions are deleted (the keyframed `k` values stay,
- *  so the animation still plays), external assets lose their
- *  u/p reference (embedded data: assets keep working), and the
- *  counts are reported so upload can tell the user. Keyframe
- *  tangent `x` ARRAYS are untouched. Mirrored — keep in sync. */
+/** Strip expressions + external asset refs: lottie-web
+ *  EVALUATES string `x` (stored XSS), external URLs phone
+ *  home. Keyframed `k` stays; tangent `x` arrays untouched.
+ *  Mirrored — keep in sync. */
 export function sanitizeLottie(value: unknown): {
   data: unknown; expressions: number; externalAssets: number;
 } {
@@ -193,12 +173,8 @@ export function lottieSummaryOf(data: Record<string, string>): string {
   return bits.join(" · ");
 }
 
-// ---- Picture animation preset -> Lottie JSON ----------------------
-// One embedded image asset + one image layer whose transform is
-// keyframed by sampling the same preset math the GIF exporter
-// uses, so the Lottie file moves exactly like the preview. Frame
-// rate 30 (AE default); keyframes are sampled densely enough that
-// linear interpolation between them is indistinguishable.
+// Preset -> Lottie: one image layer keyframed from the same
+// preset math as GIF export, 30fps, dense sampling.
 
 type Keyframe = {
   t: number;
@@ -243,8 +219,7 @@ export function buildImageLottie(
   if (times[times.length - 1] !== totalFrames) times.push(totalFrames);
 
   const preset = animPresetOf(settings.preset);
-  // Same fit as the canvas/GIF renderer: camera moves overscan so
-  // pan/zoom never reveals an edge; sticker moves keep a margin.
+  // Same fit as canvas/GIF: camera overscan, sticker margin.
   const fit =
     preset.fit === "camera" ? 1.12 : settings.preset === "spin" ? 0.82 : 0.94;
   const W = Math.max(2, Math.round(opts.imageW));
@@ -256,9 +231,7 @@ export function buildImageLottie(
   const opacity: { t: number; s: number[] }[] = [];
   for (const f of times) {
     const elapsed = (f / totalFrames) * periodSec;
-    // At the wrap frame of a looping preset the transform must be
-    // back at the start value, which animProgressAt gives for
-    // elapsed == period only via the modulo; sample just inside.
+    // Wrap frame: sample just inside the period.
     const progress = animProgressAt(
       settings.loop === "loop" && f === totalFrames
         ? periodSec - 1e-6
@@ -321,10 +294,7 @@ export function buildImageLottie(
   };
 }
 
-// ---- Placeholder animation for exported UI code -------------------
-// A small bouncing-dot Lottie shipped beside exported UI code that
-// contains a Lottie element, so the page plays something real out
-// of the box; swapping in the designer's own file is one rename.
+// Placeholder Lottie shipped beside exported UI code.
 
 export function placeholderLottie(name = "animation"): Record<string, unknown> {
   const fps = 30;
@@ -405,9 +375,7 @@ export function placeholderLottie(name = "animation"): Record<string, unknown> {
   };
 }
 
-// ---- Standalone HTML player page ----------------------------------
-// One Lottie card exported as a page: animation JSON embedded,
-// player referenced from CDN (the standard lottie-web embed).
+// Standalone HTML player page (JSON embedded, CDN player).
 
 export function buildLottieHtmlPage(opts: {
   title: string;
@@ -415,9 +383,8 @@ export function buildLottieHtmlPage(opts: {
   settings: LottieSettings;
 }): string {
   const title = opts.title.trim() || "Lottie 动画";
-  // Embedded JSON must not break out of the script tag, and
-  // expressions/external assets are stripped (review 133) so the
-  // exported page cannot run uploaded code either.
+  // JSON cannot break out of the script tag; expressions
+  // stripped so the page cannot run uploaded code.
   let embedded = opts.animationJson;
   try {
     embedded = JSON.stringify(sanitizeLottie(JSON.parse(embedded)).data);

@@ -1,11 +1,7 @@
 /* Canvas chrome (review 163 split 4/5): menus, card top bar,
    strips, scroll fades. */
 @layer components {
-/* ---- Round 6: decluttered chrome ----------------------------------
-   One menu spec everywhere (top 更多 / export / more-tools / card
-   更多 / context / bookmarks): same width, radius, padding, group
-   titles and item rows, so low-frequency actions hide in one
-   predictable place instead of crowding the canvas edges. */
+/* One menu spec everywhere: width/radius/padding/rows. */
 .field-label { font-size: var(--text-xs); line-height: var(--s4); font-weight: 500; color: var(--dim); }
 .wrap-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s15); }
 .menu-panel {
@@ -71,8 +67,7 @@
   height: 1px;
   background: var(--border);
 }
-/* More-tools menu: pops up from the dock on phones, out from the
-   left rail's bottom on desktop — origin follows the trigger. */
+/* More-tools menu origin follows the trigger. */
 .rail-menu { transform-origin: 100% 100%; }
 
 /* Inspector width drag handle: invisible 8px grab strip on the
@@ -98,11 +93,8 @@
   background: var(--accent);
 }
 
-/* ---- Round 9: Jimeng-style card top bar --------------------------
-   Selected card floats a dark translucent capsule above it (icon +
-   text, one row), whatever the canvas theme — like Jimeng's image
-   toolbar and Figma's bottom toolbar. Its 更多 menu and the
-   multi-selection bar share the same dark spec. */
+/* Card top bar: dark capsule, theme-independent; 更多 menu
+   and multi-select bar share the spec. */
 .dark-bar {
   background: var(--bar-bg);
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
@@ -193,9 +185,7 @@
     background: var(--danger);
   }
 }
-/* Horizontal strips (chips / toolbars / timeline): bars are
-   hidden globally (base.css); this class keeps touch momentum
-   scrolling on the strip, edge fade is the affordance. */
+/* Horizontal strips: momentum scrolling, fade affordance. */
 .no-scrollbar {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -206,18 +196,9 @@
   height: 0;
 }
 
-/* Scroll-edge fade (v1.5.2): content dissolves at the edge it
-   can still scroll toward, hinting there is more (iOS sheets /
-   ChatGPT chip rows). Driven by the element's own scroll
-   timeline, so a surface that fits — or is already at that
-   edge — shows no fade at all; engines without scroll-driven
-   animations (older Android WebViews, Firefox) show no fade,
-   never a washed-out last row (bars hidden globally).
-   The mask box is expanded 48px past the element with the
-   shadow region painted opaque: a plain mask clips the glass
-   panel's box-shadow off entirely (mask-clip: no-clip lets the
-   expanded area paint; older engines ignore it and simply
-   lose the shadow, fade intact). */
+/* Scroll-edge fade via scroll timeline; engines without
+   it show no fade. Mask box expanded 48px so the glass
+   shadow is not clipped (mask-clip: no-clip). */
 @property --scroll-fade-top {
   syntax: "<length>";
   inherits: false;
@@ -311,9 +292,7 @@
     animation-timeline: scroll(self inline), scroll(self inline);
     animation-range: 0 24px, calc(100% - 24px) 100%;
   }
-  /* Scrollable menus / timeline carry their entrance on the
-     same element; list it first so neither animation clobbers
-     the other. */
+  /* Entrance listed first; neither animation clobbers. */
   .scroll-fade-y.menu-in {
     --fade-entrance: menu-in var(--dur-standard) var(--ease-enter) both;
   }

@@ -7,19 +7,10 @@ exportNamingOf,
 type ExportNamingKey,
 } from "./export-naming";
 
-// ---- Saving an export where the user chooses ----
-// Chromium (Chrome / Edge / the Windows desktop app) offers the
-// system save dialog via showSaveFilePicker: the user picks the
-// folder and can rename the file, and the dialog reopens in the
-// last folder used (the picker `id`). The picker must be called
-// during the click (transient activation), so exports that take a
-// while to prepare request the save target FIRST and write the
-// finished blob into it afterwards. Where the picker doesn't exist
-// (Firefox / Safari / some WebViews) or the shell refuses it, fall
-// back to a plain browser download into the default download
-// folder — and the toast says which happened, with the filename,
-// so the file is never "downloaded to nowhere". Cancelling the
-// dialog cancels the export; it never silently downloads instead.
+// Save-where-you-choose: Chromium showSaveFilePicker (call
+// during the click; slow exports request the target FIRST).
+// No picker = plain download, toast says which happened.
+// Cancelling cancels the export, never silently downloads.
 interface SaveFileHandleLike {
   name: string;
   createWritable(): Promise<{
@@ -66,11 +57,8 @@ const SAVE_FILE_TYPES: Record<string, { description: string; mime: string }> =
     tsx: { description: "React 组件", mime: "text/plain" },
   };
 
-/**
- * Ask where to save, right now (call synchronously from the click
- * handler chain, before any slow preparation). Resolves to a picker
- * handle, a plain-download fallback, or cancelled.
- */
+/** Ask where to save now (synchronously from the click).
+ *  Resolves picker handle / download fallback / cancelled. */
 export async function requestSaveTarget(filename: string): Promise<SaveTarget> {
   const picker = (window as SavePickerWindow).showSaveFilePicker;
   if (!picker) return { kind: "download" };
@@ -95,8 +83,7 @@ export async function requestSaveTarget(filename: string): Promise<SaveTarget> {
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError")
       return { kind: "cancelled" };
-    // No user gesture (auto backup), sandboxed frame, unsupported
-    // shell…: a plain download still gets the file to the device.
+    // No gesture/sandbox/unsupported: plain download.
     return { kind: "download" };
   }
 }
@@ -154,11 +141,8 @@ export function saveNoticeText(result: SaveResult, extra?: string): string {
   return extra ? `${head}，${extra}` : head;
 }
 
-// ---- Export formats ----
-// One builder per format, shared by the export menu, the asset list
-// and the ZIP bundle so every surface exports identical content.
-// Filenames carry the project name and date, e.g.
-// 小鹿lumi-资产包-20261218.zip.
+// Export formats: one builder per format, shared by menu,
+// asset list and ZIP. Filenames carry project + date.
 export function exportStamp(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;

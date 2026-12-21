@@ -42,10 +42,9 @@ export function useCanvasUiState() {
     );
   }, []);
   const [selectedEdgeId, setSelectedEdgeId] = useState<number | null>(null);
-  // On-demand panels: selecting a card shows only its outline + top
-  // bar — no popup. A panel appears only when the user picks that
-  // function （属性 in the top bar / 生成 / the AI capsule), one at a
-  // time; clicking blank canvas (deselect) closes it.
+  // On-demand panels: selecting a card shows only outline +
+  // top bar; a panel opens only when the user picks that
+  // function, one at a time; deselect closes it.
   const [openPanel, setOpenPanel] = useState<{
     kind: "inspector" | "generate";
     nodeId: number;
@@ -58,9 +57,8 @@ export function useCanvasUiState() {
     setInspectorWidthState(next);
     writeSavedInspectorWidth(next);
   }, []);
-  // The inspector registers its auto-save flush here so card-toolbar
-  // actions (generate / export / duplicate / template) can save any
-  // just-typed property edits before reading the card server-side.
+  // Inspector auto-save flush, so toolbar actions save
+  // just-typed edits before reading the card server-side.
   const inspectorFlushRef = useRef<(() => Promise<boolean>) | null>(null);
   const registerInspectorFlush = useCallback(
     (fn: (() => Promise<boolean>) | null) => {
@@ -76,11 +74,9 @@ export function useCanvasUiState() {
   const [highlightId, setHighlightId] = useState<number | null>(null);
   const [spaceDown, setSpaceDown] = useState(false);
   const spaceDownRef = useRef(false);
-  // Hand tool (Figma/Jimeng): persistent pan mode from the left rail
-  // (H toggles, V back to select). While on, pressing anywhere on the
-  // canvas — blank, card, edge, resize handle — drags the canvas
-  // instead of selecting/moving; a plain click changes nothing.
-  // Space-hold and middle-button stay as temporary hand in select mode.
+  // Hand tool: persistent pan mode (H toggles, V select).
+  // Pressing anywhere drags the canvas; a plain click changes
+  // nothing. Space-hold / middle-button stay temporary hand.
   const [handTool, setHandToolState] = useState(false);
   const handToolRef = useRef(false);
   const setHandTool = useCallback((v: boolean) => {
@@ -93,8 +89,7 @@ export function useCanvasUiState() {
     x1: number; y1: number; x2: number; y2: number;
   } | null>(null);
   const [snapGuides, setSnapGuides] = useState<SnapGuides>(EMPTY_SNAP_GUIDES);
-  // Locked reference guides （参考线锁定）: pinned lines for this
-  // board, restored from this device when the board changes.
+  // Locked reference guides （参考线锁定）, restored per board.
   const [lockedGuides, setLockedGuides] = useState<LockedGuide[]>([]);
   useEffect(() => {
     setLockedGuides(readLockedGuides(boardId));
@@ -108,30 +103,26 @@ export function useCanvasUiState() {
   const clipboardRef = useRef<BoardStateSnapshot | null>(null);
   const pasteCountRef = useRef(0);
   const [connectFromId, setConnectFromId] = useState<number | null>(null);
-  // Text tool: armed from the rail, next canvas tap places the text
-  // there and opens inline editing. editingTextId is the text card
-  // currently being typed in (double-click reopens it).
+  // Text tool: armed from the rail, next tap places text and
+  // opens inline editing (editingTextId; double-click reopens).
   const [textToolArmed, setTextToolArmed] = useState(false);
   const [editingTextId, setEditingTextId] = useState<number | null>(null);
-  // Typed toast (round 5): success / error / info, with an optional
-  // action button — 撤销 after a delete, 重试 after a failure.
+  // Typed toast: success / error / info + optional action
+  // button （撤销 after delete, 重试 after failure).
   const [notice, setNotice] = useState<ToastNotice | null>(null);
   const [noticeLeaving, setNoticeLeaving] = useState(false);
-  // Motion state: which card just landed (entrance pop), which is
-  // being dragged (lift), whether tidy-up is gliding cards, and
-  // which board is still in its first-open stagger window.
+  // Motion state: just-landed card, dragged card, tidy-up
+  // glide, first-open stagger window.
   const [freshNodeId, setFreshNodeId] = useState<number | null>(null);
   const [freshEdgeId, setFreshEdgeId] = useState<number | null>(null);
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [layoutAnimating, setLayoutAnimating] = useState(false);
   const [staggerBoardId, setStaggerBoardId] = useState<number | null>(null);
-  // Jimeng 资产管理 drawer: 画布资产 / 全部资产 tabs, closed by
-  // default so the canvas is full-screen.
+  // 资产管理 drawer tabs, closed by default (full-screen canvas).
   const [showAssets, setShowAssets] = useState(false);
   const [assetsTab, setAssetsTab] = useState<"list" | "library" | "subjects">("list");
-  // Card-search result navigation （资产列表「搜索卡片」): ordered hit
-  // ids + current hit, owned here so the floating prev/next capsule
-  // survives the asset panel closing on phones after a jump.
+  // Card-search navigation: ordered hit ids + current hit,
+  // owned here so the prev/next capsule survives panel close.
   const [cardSearchNav, setCardSearchNav] = useState<CardSearchNav | null>(null);
   const [showLayers, setShowLayers] = useState(false);
   // Active card-internal layer （图层面板 / 卡上点选覆盖层共用）.
@@ -145,9 +136,8 @@ export function useCanvasUiState() {
       return !v;
     });
   }, []);
-  // Jimeng layout: immersive full-screen canvas, dark by default,
-  // light switchable (remembered per device). The class goes on
-  // <html> so every token (incl. canvas PNG export) follows.
+  // Immersive canvas, dark by default, light switchable
+  // (per device). Class on <html> so every token follows.
   const [theme, setTheme] = useState<"dark" | "light">(readTheme);
   useEffect(() => {
     document.documentElement.classList.toggle("theme-dark", theme === "dark");
@@ -174,8 +164,7 @@ export function useCanvasUiState() {
   const [showBatchAlign, setShowBatchAlign] = useState(false);
   const batchBarRef = useRef<HTMLDivElement>(null);
   const [showHelp, setShowHelp] = useState(false);
-  // Round 5: three-step onboarding (once, skippable, reopenable from
-  // help), global search palette (Ctrl/Cmd+K), recent cards.
+  // Onboarding (once, skippable), search palette, recent cards.
   const [showGuide, setShowGuide] = useState(false);
   const [guideStep, setGuideStep] = useState(0);
   const [showSearch, setShowSearch] = useState(false);
@@ -203,8 +192,7 @@ export function useCanvasUiState() {
     }
   }, []);
   // Board view （看板/日历/甘特） + stable top-bar callbacks
-  // (items 94/96): inline arrows in App would defeat TopBar's
-  // memo on every pan frame.
+  // (inline arrows would defeat TopBar memo per pan frame).
   const [boardView, setBoardView] = useState<BoardView>(null);
   const onOpenKanban = useCallback(() => setBoardView("kanban"), []);
   const onOpenCalendar = useCallback(() => setBoardView("calendar"), []);
@@ -218,28 +206,21 @@ export function useCanvasUiState() {
   const onOpenShortcuts = useCallback(() => setShowShortcuts(true), []);
   const [showBoards, setShowBoards] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
-  // Export menu: low-frequency formats fold under 更多格式 so the
-  // common exports fit one screen (Figma/Jimeng export spec).
+  // Export menu: low-frequency formats fold under 更多格式.
   const [showExportMore, setShowExportMore] = useState(false);
-  // Which export is running ("zip" | "png" | "import"), for the
-  // button spinner and to stop double-taps starting a second pack.
+  // Running export ("zip"|"png"|"import"): spinner + no double-tap.
   const [exportBusy, setExportBusy] = useState<string | null>(null);
   const [showTidyMenu, setShowTidyMenu] = useState(false); // 整理 section inside 更多
-  // Read-only presentation mode: pan/zoom/preview/export only.
-  // Effective readOnly (below) also turns on offline / on cache.
+  // Read-only presentation: pan/zoom/preview/export only;
+  // effective readOnly also turns on offline / cache.
   const [readOnlyManual, setReadOnly] = useState(false);
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [showZoomMenu, setShowZoomMenu] = useState(false);
-  // One dismissal spec for every transient menu （项目 / 导出 / 更多 /
-  // 更多工具 / 图形 / 书签 / 缩放 / 批量）: tap outside, press Esc, or tap
-  // the trigger again to close; opening one closes the rest so menus
-  // never stack. Menu roots and their triggers carry data-popup so
-  // the outside-tap handler can tell inside from outside. Docked
-  // panels （资产 / 图层 / 时间线） keep their X + toggle + Esc.
-  // Menu registry (review item 92): every transient menu is
-  // registered once under a MenuKey, so closeMenus' exception is
-  // type-checked — a typo or an unregistered new menu used to
-  // silently stack layers. Adding a menu = one registry line.
+  // One dismissal spec for transient menus: tap outside, Esc,
+  // or tap the trigger again; opening one closes the rest.
+  // Roots/triggers carry data-popup for inside detection.
+  // Every menu registers once under a MenuKey so closeMenus'
+  // exception is type-checked; adding a menu = one line.
   const closeMenus = useCallback((except?: MenuKey) => {
     const closers: Record<MenuKey, () => void> = {
       boards: () => setShowBoards(false),
@@ -258,8 +239,8 @@ export function useCanvasUiState() {
       if (key !== except) closers[key]();
     }
   }, []);
-  // Docked panels （资产 / 图层 / 时间线） never stack with a menu:
-  // opening any menu folds them away, opening a panel closes menus.
+  // Docked panels never stack with menus (either opening
+  // folds the other away).
   const closePanels = useCallback(() => {
     setShowAssets(false);
     setShowLayers(false);
@@ -289,8 +270,8 @@ export function useCanvasUiState() {
     };
   }, []);
   const [generatingId, setGeneratingId] = useState<number | null>(null);
-  // Round 4: AI story project, variant picker, image editor,
-  // trash/activity/backup panel, batch generation queue.
+  // AI story project, variants, image editor, data panel,
+  // batch generation queue.
   const [showStory, setShowStory] = useState(false);
   const [variantNodeId, setVariantNodeId] = useState<number | null>(null);
   const [angleNodeId, setAngleNodeId] = useState<number | null>(null);
@@ -300,8 +281,8 @@ export function useCanvasUiState() {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [variantInstruction, setVariantInstruction] = useState("");
   const [imageEditId, setImageEditId] = useState<number | null>(null);
-  // Edit dialog holds only 裁剪 / 圈注; 超清 is its own top-bar entry
-  // (same dialog, no tab row), 抠图 lives in the PNG export dialog.
+  // Edit dialog: 裁剪 / 圈注 only; 超清 is its own entry,
+  // 抠图 lives in the PNG export dialog.
   const [imageEditTab, setImageEditTab] = useState<
     "crop" | "upscale" | "annotate" | "text"
   >("crop");
@@ -309,14 +290,13 @@ export function useCanvasUiState() {
   const [pngExportMode, setPngExportMode] = useState<
     "transparent" | "original"
   >("transparent");
-  // 与 AI 对话 composer (Jimeng-style): selected pictures ride along
-  // as reference chips automatically — no confirm dialog in between.
+  // 与 AI 对话 composer: selected pictures ride along as
+  // reference chips automatically, no confirm dialog.
   const [showAiChat, setShowAiChat] = useState(false);
   // Presentation mode （演示模式， v1.2.9): chrome hides, bottom bar walks cards.
   const [presenting, setPresenting] = useState(false);
   const [presentIndex, setPresentIndex] = useState(0);
-  // Card top bar 「首尾帧」 asks the inspector to open + scroll to its
-  // first/last-frame group.
+  // Card top bar 首尾帧 opens the inspector at that group.
   const [inspectorFocus, setInspectorFocus] = useState<{
     nodeId: number;
     section: "frames" | "anim";
@@ -339,16 +319,14 @@ export function useCanvasUiState() {
   const [dataPanel, setDataPanel] = useState<
     null | "trash" | "activity" | "backup" | "ops"
   >(null);
-  // The merged 数据与备份 menu row reopens the last tab used
-  // (review item 86) instead of forcing four menu rows.
+  // 数据与备份 row reopens the last tab used.
   const [lastDataTab, setLastDataTab] = useState<
     "trash" | "activity" | "backup" | "ops"
   >("trash");
   useEffect(() => {
     if (dataPanel) setLastDataTab(dataPanel);
   }, [dataPanel]);
-  // Saved card templates live in 更多工具 → 卡片模板 (not the
-  // project popup, which is just switch + 新建画布).
+  // Card templates live in 更多工具 → 卡片模板.
   const [showTemplates, setShowTemplates] = useState(false);
   // UI design mode: editor dialog for one ui card + AI generate dialog.
   const [uiEditorId, setUiEditorId] = useState<number | null>(null);
@@ -364,10 +342,8 @@ export function useCanvasUiState() {
     const t = window.setInterval(() => setQueueNow(Date.now()), 1000);
     return () => window.clearInterval(t);
   }, [batchGen?.finished, batchGen == null]);
-  // Automatic backup to an export ZIP on the user's device.
-  // Storage lives in prefs (item 89); lastAt/lastKey only move
-  // on success, lastAttemptAt/lastErrorAt carry retry state
-  // (item 100).
+  // Automatic backup ZIP; storage in prefs. lastAt/lastKey
+  // move only on success; attempt/error carry retry state.
   const [autoBackup, setAutoBackup] = useState<AutoBackupPrefs>(readAutoBackup);
   const saveAutoBackup = useCallback((next: AutoBackupPrefs) => {
     setAutoBackup(next);
@@ -379,16 +355,14 @@ export function useCanvasUiState() {
   const [duplicateBusy, setDuplicateBusy] = useState(false);
   const [duplicateKeeper, setDuplicateKeeper] = useState<Record<number, number>>({});
   const [duplicateMerging, setDuplicateMerging] = useState(false);
-  // 流畅模式: earlier viewport culling + thumbnail-first images for
-  // big boards / low-memory phones. Remembered per device.
+  // 流畅模式： earlier culling + thumbnail-first images,
+  // remembered per device.
   const [smoothMode, setSmoothMode] = useState<boolean>(readSmoothMode);
   const toggleSmoothMode = useCallback((on: boolean) => {
     setSmoothMode(on);
     writeSmoothMode(on);
   }, []);
-  // Mirror to <html data-smooth> so CSS can drop backdrop blur /
-  // scroll-fade masks in smooth mode (styles/chrome.css), the same
-  // way theme mirrors to a class above.
+  // Mirror to <html data-smooth> so CSS drops blur/masks.
   useEffect(() => {
     document.documentElement.dataset.smooth = smoothMode ? "1" : "0";
   }, [smoothMode]);
@@ -453,9 +427,8 @@ export function useCanvasUiState() {
         onAction?: () => void;
       },
     ) => {
-      // v1.4.7: failure copy is an error toast even when the call
-      // site forgot kind (lib/polish noticeKindOf) — no more
-      // green-check "删除失败，请再试一次".
+      // Failure copy is an error toast even if kind was
+      // forgotten (lib/polish noticeKindOf).
       const kind = noticeKindOf(text, opts?.kind);
       setNotice({
         text,

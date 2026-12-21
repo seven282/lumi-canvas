@@ -94,18 +94,14 @@ export interface NodeCardProps {
 }
 
 function nodeCardPropsEqual(a: NodeCardProps, b: NodeCardProps): boolean {
-  // Panning re-renders the whole canvas; a card only cares about
-  // viewportX/Y when it is the primary (its top bar shifts/flips),
-  // and callbacks are recreated inline every render but capture
-  // the same node while node identity is unchanged. Comparing
-  // everything else lets unchanged cards skip the pan frame
-  // entirely (v1.6.5) — before, every card re-rendered per frame.
+  // Memo compare: viewportX/Y matter only for the primary
+  // card; callbacks capture the same node while identity is
+  // unchanged. Unchanged cards skip pan frames entirely.
   for (const key of Object.keys(a) as (keyof NodeCardProps)[]) {
     if (key.startsWith("on")) continue;
     if ((key === "viewportX" || key === "viewportY") && !b.primary) continue;
-    // Zoom (item 12): non-primary cards only consume k quantized
-    // to 0.05 steps (label scale / image threshold); a k change
-    // inside one bucket must not re-render every visible card.
+    // Non-primary cards consume k quantized to 0.05 steps;
+    // in-bucket changes must not re-render every card.
     if (
       key === "viewportK" &&
       !b.primary &&
@@ -182,9 +178,8 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
   const lockedCard =
     (node.kind === "character" || node.kind === "subject") && node.data.locked === "1";
   const layerLocked = isLayerLocked(node);
-  // Card-internal layers （背景 / 图片 / 文字 / 图形 / 描边 + added
-  // text/shape overlays): order, visibility and opacity drive the
-  // rendering below; the panel edits the same model.
+  // Card-internal layers: order/visibility/opacity drive
+  // rendering; the panel edits the same model.
   const cardLayers = cardLayersOf(node);
   const layerMap = new Map(cardLayers.map((l) => [l.id, l]));
   const zOf = (id: string) => {
@@ -219,9 +214,8 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
   // clickable port only exists while revealed, so an invisible
   // control never sits on the canvas edge.
   const [hovered, setHovered] = useState(false);
-  // Picture animation on the card itself: plays while the card is
-  // selected or hovered (Jimeng pattern — a still board stays still),
-  // driven by direct DOM writes so the card never re-renders per frame.
+  // Card picture animation plays on select/hover only,
+  // via direct DOM writes (no per-frame re-render).
   const animWrapRef = useRef<HTMLDivElement | null>(null);
   const cardAnim = animSettingsOf(node.data);
   const cardAnimLabel = animLabel(cardAnim);
@@ -277,10 +271,8 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [moreOpen]);
 
-  // Jimeng-style top bar geometry. The bar counter-scales against
-  // the canvas zoom so it stays finger-sized; near a canvas edge it
-  // shifts sideways to stay fully visible, and when the card hugs
-  // the top it flips below the card instead of sliding off-screen.
+  // Top bar counter-scales vs zoom (finger-sized), shifts
+  // sideways near edges, flips below near the top.
   const showBar =
     !props.readOnly &&
     props.primary &&
@@ -308,9 +300,8 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
     node.y * props.viewportK + props.viewportY < 88 &&
     (node.y + node.h) * props.viewportK + props.viewportY <
       props.canvasH - 64;
-  // More-menu opens toward the larger space and caps its height
-  // to it (v1.6.7): top-row cards used to clip the menu's first
-  // items off-screen. CSS height is counter-scaled by net zoom.
+  // More-menu opens toward larger space, height capped and
+  // counter-scaled by net zoom.
   const barScreenY = node.y * props.viewportK + props.viewportY;
   const menuUp = barScreenY > props.canvasH - barScreenY;
   const menuMaxH =
@@ -354,11 +345,8 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
                 measureTextHeight(textDraft, node.w, textStyle),
               )
             : node.h,
-        // The primary (selected) card floats above all others —
-        // pinned included — so its top bar and menus are never
-        // covered by a neighbouring card. DB z is untouched;
-        // deselecting restores the stored stacking. Frames are
-        // exempt: boosting one would trap its members under it.
+        // Primary card floats above all (DB z untouched);
+        // frames exempt (boosting traps members under it).
         zIndex:
           node.z +
           (isPinned(node) ? 100000 : 0) +

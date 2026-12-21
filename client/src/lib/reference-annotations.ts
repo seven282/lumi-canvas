@@ -1,11 +1,9 @@
-// Reference-image annotations （参考图标注， v1.3.9): the circles a
-// user draws on a reference card in the image editor （圈注） used to
-// stop at a comment card. Now they ride along with generation: the
-// reference picture sent for vision description carries numbered
-// orange circles, and the notes travel as text the server appends
-// to the prompt — so "耳朵再小一点" marked on the 定稿图 actually
-// constrains the next generation. Pure logic + a canvas painter
-// over a minimal ctx shape, unit-tested in tests/optimize-139.
+// Reference-image annotations （参考图标注）: circles drawn on
+// a reference card ride along with generation — the picture
+// sent for vision description carries numbered orange
+// circles, notes travel as text the server appends to the
+// prompt, so a mark on the 定稿图 constrains the next
+// generation. Pure logic + canvas painter, unit-tested.
 
 import { CONTENT_BRAND, CONTENT_PAPER } from "./tokens";
 /** One circled spot on a card image; x/y/w/h are 0-1 fractions. */
