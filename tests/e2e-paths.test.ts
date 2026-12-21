@@ -76,9 +76,9 @@ describe("路径3 时间线图文成片", () => {
   });
   test("时间线开关与面板关闭按钮 aria 不重名", () => {
     const zoom = read("client/src/components/chrome/ZoomBar.tsx");
-    const panel = read("client/src/components/panels/timeline/TimelineHeader.tsx");
+    const panel = read("client/src/components/chrome/EditorWorkspace.tsx");
     expect(zoom).toContain("收起时间线面板");
-    expect(panel).toContain('aria-label="关闭时间线"');
+    expect(panel).toContain('aria-label="返回画布（保留位置与选中）"');
   });
 });
 

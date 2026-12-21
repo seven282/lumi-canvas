@@ -158,7 +158,7 @@ describe("no duplicated chrome outside the library", () => {
       "client/src/components/panels/AiPanels.tsx",
       "client/src/components/panels/BoardMenu.tsx",
       "client/src/components/panels/LayersPanel.tsx",
-      "client/src/components/panels/TimelinePanel.tsx",
+      "client/src/components/editor/EditorToolsDialog.tsx",
       "client/src/components/panels/AssetPanels.tsx",
       "client/src/components/panels/HistoryPanel.tsx",
       "client/src/components/panels/GenerateDialogs.tsx",
