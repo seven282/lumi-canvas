@@ -29,7 +29,7 @@ export function AiRenameBlock(props: {
           >
           {props.aiBusy ? "AI 起名中…" : props.aiPlan ? "AI 重新起名" : "AI 重命名"}
         </Button>
-        {props.nodeCount > 30 && <span className="text-caption text-dim">AI 一次最多 30 张，先处理前 30 张</span>}
+        {props.nodeCount > 30 && <span className="text-xs text-dim">AI 一次最多 30 张，先处理前 30 张</span>}
       </div>
       {props.aiError && <p role="alert" className="text-xs text-danger">{props.aiError}</p>}
       {props.aiPlan && (

@@ -392,7 +392,7 @@ export function AiChatComposer(props: {
             onRemove={at.remove}
           />
           {activeRefs.length > 12 && (
-            <span className="self-center text-caption text-dim">
+            <span className="self-center text-xs text-dim">
               一次最多带 12 张
             </span>
           )}

@@ -73,7 +73,7 @@ export function GenerationHistory(props: {
                   onClick={() => props.onToggleCompare((prev) =>
                     prev.includes(g.id) ? prev.filter((x) => x !== g.id) : [...prev.slice(-1), g.id],
                   )}
-                  active={props.compareGenIds.includes(g.id)} tone="selection" size="xs" className="px-2 py-0.5 font-semibold text-caption text-dim"
+                  active={props.compareGenIds.includes(g.id)} tone="selection" size="xs" className="px-2 py-0.5 font-semibold text-xs text-dim"
                 >
                   对比
                 </ToggleChip>
@@ -92,7 +92,7 @@ export function GenerationHistory(props: {
                         {g.imageUrl
                           ? <img src={g.imageUrl} alt={`对比生成图 ${g.instruction || g.id}`} className="h-36 w-full rounded-xl bg-surface object-contain" loading="lazy" decoding="async" />
                           : <div className="flex h-36 items-center justify-center rounded-xl bg-surface text-xs text-dim">图片已失效</div>}
-                        <figcaption className="mt-1 truncate text-center text-caption text-dim" title={g.instruction || "生成图"} data-i18n-ignore={g.instruction ? true : undefined}>
+                        <figcaption className="mt-1 truncate text-center text-xs text-dim" title={g.instruction || "生成图"} data-i18n-ignore={g.instruction ? true : undefined}>
                           {g.instruction || "生成图"} · {formatDate(new Date(g.createdAt))}
                         </figcaption>
                         <div className="mt-1 flex gap-1">
@@ -131,7 +131,7 @@ export function GenerationHistory(props: {
                         本卡暂无图
                       </div>
                     )}
-                    <figcaption className="mt-1 text-center text-caption text-dim">
+                    <figcaption className="mt-1 text-center text-xs text-dim">
                       本卡当前图
                     </figcaption>
                   </figure>
@@ -146,7 +146,7 @@ export function GenerationHistory(props: {
                         图片已失效
                       </div>
                     )}
-                    <figcaption className="mt-1 truncate text-center text-caption text-dim" title={selectedGen.instruction || "生成图"} data-i18n-ignore={selectedGen.instruction ? true : undefined}>
+                    <figcaption className="mt-1 truncate text-center text-xs text-dim" title={selectedGen.instruction || "生成图"} data-i18n-ignore={selectedGen.instruction ? true : undefined}>
                       {selectedGen.instruction || "生成图"} ·{" "}
                       {new Date(selectedGen.createdAt).toLocaleDateString(
                         localeTag(),

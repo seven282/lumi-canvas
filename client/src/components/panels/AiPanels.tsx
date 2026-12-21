@@ -436,7 +436,7 @@ export function GeneratePanel(props: {
           <div className="space-y-2">
             {NEGATIVE_GROUPS.map((group) => (
               <div key={group.label} className="wrap-row" role="group" aria-label={`负向词：${group.label}`}>
-                <span className="text-caption font-medium text-dim">{group.label}</span>
+                <span className="text-xs font-medium text-dim">{group.label}</span>
                 {group.terms.map((term) => (
                   <Chip
                     key={term}

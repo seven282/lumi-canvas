@@ -1,5 +1,5 @@
 import { buildSearchIndex, searchIndexQuery } from "../../lib/search-index";
-import { orderSearchHits, searchHitCountLabel } from "../../lib/core";
+import { orderSearchHits, searchHitCountLabel } from "../../lib/search-hits";
 import { KIND_META } from "../../lib/kind-meta";
 import { frameMembers, groupShownByFrame, isFavorite, tagsOf } from "../../lib/node-utils";
 import { CARD_COLORS } from "../../lib/tokens";

@@ -139,7 +139,7 @@ export function BookmarkMenu(props: {
               >
                 <Bookmark size={15} className="shrink-0 text-accent" />
                 <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
-                <span className="shrink-0 text-caption tabular-nums text-dim">
+                <span className="shrink-0 text-xs tabular-nums text-dim">
                   {Math.round(b.k * 100)}%
                 </span>
               </RowButton>

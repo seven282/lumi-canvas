@@ -115,7 +115,7 @@ export function CardTemplatesPanel(props: {
                       <span className="block truncate font-medium" title={tpl.name} data-i18n-ignore>
                         {tpl.name}
                       </span>
-                      <span className="block text-caption text-dim">
+                      <span className="block text-xs text-dim">
                         {KIND_META[tpl.kind].label}卡
                       </span>
                     </span>

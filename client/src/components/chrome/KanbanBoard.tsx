@@ -97,7 +97,7 @@ export function KanbanBoard(props: {
                         </RowButton>
                         {dueLabel(node.data) && (
                           <p
-                            className="mt-1 text-caption font-semibold"
+                            className="mt-1 text-xs font-semibold"
                             style={{
                               color:
                                 state === "none"

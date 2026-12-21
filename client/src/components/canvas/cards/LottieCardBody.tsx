@@ -17,11 +17,11 @@ export function LottieCardBody(props: {
   // Autoplay policy (v1.4.2): reduced motion / off-screen /
   // background pause + resume, manual pause stays paused — see
   // lib/lottie-playback.ts. The button below is the only control.
-  const { playing: lottiePlaying, toggle, observeRef } = useLottiePlayback();
+  const { playing: lottiePlaying, pauseReason, toggle, observeRef } = useLottiePlayback();
   return (
     <>
           <div className="flex h-full flex-col px-3.5 pb-3 pt-3">
-            <div className="flex items-center gap-1.5 text-caption font-medium text-dim" style={layerVis("text")}>
+            <div className="flex items-center gap-1.5 text-xs font-medium text-dim" style={layerVis("text")}>
               <CirclePlay size={13} className="shrink-0 text-accent" />
               <span className="truncate" title={node.data.category || "Lottie 动画"}>{node.data.category || "Lottie 动画"}</span>
               {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={11} /> 卡片锁定</span>}
@@ -56,8 +56,8 @@ export function LottieCardBody(props: {
               >
                 {lottiePlaying ? <Pause size={17} /> : <Play size={17} />}
               </IconButton>
-              <span className="min-w-0 flex-1 truncate text-xs text-dim" title={node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}>
-                {node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}
+              <span className="min-w-0 flex-1 truncate text-xs text-dim" title={pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}>
+                {pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}
               </span>
             </div>
             {(node.data.note ?? "").trim() && (

@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { queueEtaMs, formatDurationMs } from "../../lib/reliability";
-import { generationCostHint } from "../../lib/core";
+import { generationCostHint } from "../../lib/generation-queue";
 import { Button, IconButton } from "../ui/Button";
 import { Spinner } from "../ui/Feedback";
 import { Check, ChevronDown, Square, RefreshCw, X, AlertTriangle, Clock } from "lucide-react";

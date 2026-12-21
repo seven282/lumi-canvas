@@ -22,7 +22,7 @@ export function AudioCardBody(props: {
   return (
     <>
           <div className="flex h-full flex-col px-3.5 pb-3 pt-3">
-            <div className="flex items-center gap-1.5 text-caption font-medium text-dim" style={layerVis("text")}>
+            <div className="flex items-center gap-1.5 text-xs font-medium text-dim" style={layerVis("text")}>
               <AudioLines size={13} className="shrink-0 text-accent" />
               <span>{node.data.category || "音频"}</span>
               {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={11} /> 卡片锁定</span>}

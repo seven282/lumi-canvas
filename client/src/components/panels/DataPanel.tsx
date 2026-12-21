@@ -79,7 +79,6 @@ export function DataPanel(props: {
     retry: 1,
   });
 
-
   const restore = useMutation({
     mutationFn: (id: number) => api.restoreTrash({ id }),
     onSuccess: ({ boardId, nodeCount, kind, droppedNodes, droppedEdges }) => {

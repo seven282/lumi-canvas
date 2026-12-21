@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type ExportScope } from "../../lib/app-shared";
-import { APP_VERSION, APP_RELEASE_NOTE } from "../../lib/core";
+import { APP_VERSION, APP_RELEASE_NOTE } from "../../lib/constants";
 import { GlobalSearch } from "../panels/GlobalSearch";
 import { OnboardingGuide } from "../panels/OnboardingGuide";
 import { Toast } from "../ui/Feedback";

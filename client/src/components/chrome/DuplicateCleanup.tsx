@@ -116,7 +116,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                             aria-label={`合并时保留「${n.title || "未命名"}」`}
                             aria-pressed={keeperId === n.id}
                             onClick={() => setDuplicateKeeper((prev) => ({ ...prev, [gi]: n.id }))}
-                            active={keeperId === n.id} inactive="surface" size="xs" className="w-full mt-1 px-2 py-1 font-semibold text-caption"
+                            active={keeperId === n.id} inactive="surface" size="xs" className="w-full mt-1 px-2 py-1 font-semibold text-xs"
                           >
                             {keeperId === n.id ? "保留这张" : "保留"}
                             {suggested?.id === n.id ? " · 推荐" : ""}

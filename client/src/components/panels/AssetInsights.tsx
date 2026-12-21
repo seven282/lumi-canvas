@@ -23,7 +23,7 @@ export function TagCloud(props: {
       role="group"
       aria-label="标签云：字越大，用这个标签的卡越多"
     >
-      <span className="text-caption font-medium text-dim">标签云</span>
+      <span className="text-xs font-medium text-dim">标签云</span>
       {props.entries.map((entry) => (
         <ToggleChip
           key={entry.tag}

@@ -38,7 +38,7 @@ export function GenericCardBody(input: {
     <>
           <>
         {hasMeta && (
-        <div className="flex items-center gap-1.5 px-3.5 pt-3 text-caption font-medium text-dim" style={layerVis("text")}>
+        <div className="flex items-center gap-1.5 px-3.5 pt-3 text-xs font-medium text-dim" style={layerVis("text")}>
           {(node.kind === "character" || node.kind === "subject") && node.data.role && (
             <span className="truncate" title={node.data.role}>{node.data.role}</span>
           )}
@@ -140,7 +140,7 @@ export function GenericCardBody(input: {
             {props.subjectRefUrls.slice(0, 6).map((url, i) => (
               <img key={i} src={url} alt="" loading="lazy" decoding="async" className="h-11 w-11 shrink-0 rounded-lg bg-surface-2 object-cover" />
             ))}
-            <span className="self-center text-caption font-medium text-dim">参考 {props.subjectRefUrls.length}</span>
+            <span className="self-center text-xs font-medium text-dim">参考 {props.subjectRefUrls.length}</span>
           </div>
         )}
         {props.generating && (

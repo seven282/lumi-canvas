@@ -2,7 +2,7 @@
 // v1.3.2 split from GenerateDialogs): one dialog, one mode at a
 // time; patch building stays in lib/batch-edit + lib/smart-name.
 import { useState } from "react";
-import { batchTags } from "../../lib/core";
+import { batchTags } from "../../lib/batch-edit";
 import { parseTags } from "../../lib/primitives";
 import { COLOR_MARKS, batchRenameTitles, batchResizePatches, colorMarkPatches, type BatchResizeMode } from "../../lib/batch-edit";
 import { CARD_COLORS } from "../../lib/tokens";
@@ -230,7 +230,7 @@ export function BatchEditDialog(props: {
             <Input variant="compact" aria-label="收藏夹名称" value={collectionName} onChange={(e) => setCollectionName(e.target.value)} placeholder="收藏夹名，如：定稿 / 表情包 / 参考" />
             {(props.collections ?? []).length > 0 && (
               <div className="wrap-row" role="group" aria-label="已有收藏夹">
-                <span className="text-caption font-medium text-dim">已有</span>
+                <span className="text-xs font-medium text-dim">已有</span>
                 {(props.collections ?? []).map((name) => (
                   <Chip key={name} label={name} ariaLabel={`加入收藏夹「${name}」`} pressed={collectionName.trim() === name} onClick={() => setCollectionName(name)} />
                 ))}
@@ -244,7 +244,7 @@ export function BatchEditDialog(props: {
             <Input variant="compact" aria-label="要移除的标签，空格分隔" value={removeTags} onChange={(e) => setRemoveTags(e.target.value)} placeholder="移除标签（可选），空格分隔" />
             {suggestedBatchTags(props.nodes).length > 0 && (
               <div className="wrap-row" role="group" aria-label="智能标签建议">
-                <span className="text-caption font-medium text-dim">智能建议</span>
+                <span className="text-xs font-medium text-dim">智能建议</span>
                 {suggestedBatchTags(props.nodes).map((tag) => (
                   <Chip
                     key={tag}

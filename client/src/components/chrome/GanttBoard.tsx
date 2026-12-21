@@ -81,7 +81,7 @@ export function GanttBoard(props: {
             <EmptyState compact title="还没有排期的卡" hint="先设截止日期。" />
           ) : (
             <>
-              <div className="flex justify-between text-caption tabular-nums text-dim" aria-hidden="true">
+              <div className="flex justify-between text-xs tabular-nums text-dim" aria-hidden="true">
                 <span>{model.rangeStart}</span>
                 <span>今天 {today}</span>
                 <span>{model.rangeEnd}</span>
@@ -209,7 +209,7 @@ export function GanttBoard(props: {
                             {candidates.length > 0 && (
                               <Select
                                 aria-label={`给 ${titleOf(node)} 添加前置依赖卡`}
-                                className="max-w-37.5 rounded-full border border-transparent bg-surface-2 px-2 py-1 text-caption outline-none focus:border-accent"
+                                className="max-w-37.5 rounded-full border border-transparent bg-surface-2 px-2 py-1 text-xs outline-none focus:border-accent"
                                 value=""
                                 onChange={(e) => {
                                   const depId = Number(e.target.value);

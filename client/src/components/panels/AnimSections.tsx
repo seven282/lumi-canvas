@@ -256,7 +256,7 @@ export function ImageAnimSection(props: {
               apply(elapsedRef.current);
             }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
         </div>
-        <span ref={timeRef} className="shrink-0 text-caption tabular-nums text-dim">
+        <span ref={timeRef} className="shrink-0 text-xs tabular-nums text-dim">
           0.0 / {exportDurationSec(s, "gif").toFixed(1)}秒
         </span>
       </div>

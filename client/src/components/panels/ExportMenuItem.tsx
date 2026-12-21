@@ -50,7 +50,7 @@ export function ExportMenuItem(props: {
       {props.ext && (
         <span
           aria-hidden="true"
-          className="shrink-0 text-caption font-medium uppercase tracking-wide text-dim"
+          className="shrink-0 text-xs font-medium uppercase tracking-wide text-dim"
         >
           {props.ext}
         </span>

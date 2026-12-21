@@ -125,7 +125,7 @@ export function AssetHealth(props: {
         role="group"
         aria-label="按卡片状态筛选"
       >
-        <span className="text-caption font-medium text-dim">状态</span>
+        <span className="text-xs font-medium text-dim">状态</span>
         {counts.map((entry) => (
           <ToggleChip
             key={entry.key}

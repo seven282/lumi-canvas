@@ -1,8 +1,6 @@
 // v1.3.9 review split: state + canvas ops live in
 // hooks/usePngExport.ts; this file keeps only the dialog JSX.
 import { formatMeta } from "../../lib/image-format";
-import { type CanvasNode } from "../../lib/types";
-import { type PatchBoard } from "../../lib/board-patch";
 import { FormatPicker, WatermarkFold } from "./PngExportExtras";
 import { Button, ToggleChip } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
@@ -12,18 +10,7 @@ import { SkeletonBlock, Spinner } from "../ui/Feedback";
 import { CutoutSlider } from "./CutoutSlider";
 import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
 import { usePngExport } from "../../hooks/usePngExport";
-
-export interface PngExportDialogProps {
-  node: CanvasNode;
-  canSave: boolean;
-  initialMode?: "transparent" | "original";
-  onClose: () => void;
-  showNotice: (t: string) => void;
-  invalidate: (reason: string) => void;
-  patchBoard: PatchBoard;
-  onSelectNode: (id: number) => void;
-  onLog: (action: string, detail: string) => void;
-}
+import type { PngExportDialogProps } from "./PngExportProps";
 
 export function PngExportDialog(props: PngExportDialogProps) {
   const {

@@ -1,15 +1,15 @@
-import { type BuiltinLayerState, type CardLayer, MAX_OVERLAY_LAYERS, type OverlayLayer, hasCardImage, parseOverlayLayers, cardLayersOf } from "../../lib/card-layers";
+import { type CardLayer, MAX_OVERLAY_LAYERS, hasCardImage, parseOverlayLayers, cardLayersOf } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, isHidden, isLayerLocked, isPinned } from "../../lib/node-utils";
 
 import { tintOf } from "../../lib/tokens";
-import { type CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { ChevronUpIcon } from "./TimelinePanel";
 import { ChevronDown, Eye, EyeOff, GripVertical, Layers, Lock, LockOpen, Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LAYER_TYPE_LABEL, layerTypeIcon } from "./LayerSwatches";
 import { LayerEditor } from "./LayerEditor";
+import type { LayersPanelProps } from "./LayersPanelProps";
 import { Button, IconButton, RowButton, ToggleChip } from "../ui/Button";
 import { EmptyState } from "../ui/Feedback";
 
@@ -19,30 +19,6 @@ import { EmptyState } from "../ui/Feedback";
  *    each with show/hide, lock, opacity and drag reorder;
  *  - nothing / many selected: 卡片列表 = canvas card stacking.
  *  A segmented switch keeps both reachable while a card is selected. */
-export interface LayersPanelProps {
-  nodes: CanvasNode[]; // top-first, for the card list
-  selectedId: number | null;
-  card: CanvasNode | null; // the single selected card, if any
-  activeLayerId: string | null;
-  onActiveLayer: (id: string | null) => void;
-  onPatchBuiltin: (node: CanvasNode, layerId: string, patch: BuiltinLayerState) => void;
-  onPatchOverlay: (node: CanvasNode, layerId: string, patch: Partial<OverlayLayer>) => void;
-  onAddOverlay: (node: CanvasNode, type: "text" | "shape") => void;
-  onDeleteOverlay: (node: CanvasNode, layerId: string) => void;
-  onDuplicateOverlay: (node: CanvasNode, layerId: string) => void;
-  onReorderCardLayers: (node: CanvasNode, topFirstIds: string[]) => void;
-  onSaveCardText: (node: CanvasNode, dataPatch: Record<string, string>, title?: string) => void;
-  onPickImage: (node: CanvasNode) => void;
-  onCutout: (node: CanvasNode) => void;
-  onEditImageText: (node: CanvasNode) => void;
-  readOnly: boolean;
-  onSelect: (n: CanvasNode) => void;
-  onToggleHidden: (n: CanvasNode) => void;
-  onToggleLock: (n: CanvasNode) => void;
-  onReorder: (topFirst: CanvasNode[]) => void;
-  onMove: (n: CanvasNode, dir: -1 | 1) => void;
-  onClose: () => void;
-}
 
 export function LayersPanel(props: LayersPanelProps) {
   const [tab, setTab] = useState<"card" | "list">("card");
@@ -82,7 +58,6 @@ export function LayersPanel(props: LayersPanelProps) {
     if (layer.builtin) props.onPatchBuiltin(card, layer.id, { opacity });
     else props.onPatchOverlay(card, layer.id, { opacity });
   };
-
 
   return (
     <aside

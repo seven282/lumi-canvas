@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { searchHitCountLabel } from "../../lib/core";
+import { searchHitCountLabel } from "../../lib/search-hits";
 import { type CardSearchNav } from "../panels/AssetPanels";
 import { Search, ChevronUp, ChevronDown, X } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";

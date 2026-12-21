@@ -14,7 +14,7 @@ import { Input } from "../ui/Input";
 import { MousePointerClick, Search } from "lucide-react";
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { HELP_GROUPS, countHelpItems, filterHelpGroups } from "../../lib/help-content";
-import { APP_RELEASE_NOTE, APP_VERSION } from "../../lib/core";
+import { APP_RELEASE_NOTE, APP_VERSION } from "../../lib/constants";
 
 export const HelpDialog = memo(function HelpDialog(props: {
   helpPresence: { mounted: boolean; leaving: boolean; };

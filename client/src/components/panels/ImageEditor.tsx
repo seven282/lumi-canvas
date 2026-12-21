@@ -383,7 +383,6 @@ export function ImageEditor(props: ImageEditorProps) {
           </div>
         )}
 
-
         {tab === "annotate" && (
           <div className="mt-3">
             {annotations.length === 0 ? (

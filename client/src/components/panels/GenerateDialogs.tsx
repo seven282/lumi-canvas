@@ -1,6 +1,6 @@
 import { api } from "../../api";
 
-import { ANGLE_DEFS } from "../../lib/core";
+import { ANGLE_DEFS } from "../../lib/generation-presets";
 import { VIEW_PRESETS } from "../../lib/image-refine";
 import { referencePayloadFor } from "../../lib/image-tools";
 import { parseAnnotations } from "../../lib/image-hash-annotations";
@@ -25,7 +25,6 @@ export interface VariantSlot {
   imageUrl?: string;
   placed?: boolean;
 }
-
 
 export { BatchEditDialog } from "./BatchEditDialog";
 

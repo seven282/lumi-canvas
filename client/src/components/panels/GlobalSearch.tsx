@@ -7,7 +7,7 @@ import { Clock, Keyboard, Layers, Search, Sparkles, Star } from "lucide-react";
 import { emptyQuerySuggestions, querySuggestions } from "../../lib/search-suggest";
 import { fetchAllLibrary } from "../../api";
 import { buildSearchIndex, matchesAllTerms, searchIndexQuery } from "../../lib/search-index";
-import { commandMatches, parseRecentSearches, pushRecentSearch } from "../../lib/core";
+import { commandMatches, parseRecentSearches, pushRecentSearch } from "../../lib/search-hits";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { isFavorite, isPinned, summaryLines, tagsOf } from "../../lib/node-utils";
@@ -407,7 +407,7 @@ export function GlobalSearch(props: {
             </p>
           )}
         </div>
-        <div className="hidden items-center gap-3 border-t border-border px-4 py-2 text-caption text-dim sm:flex">
+        <div className="hidden items-center gap-3 border-t border-border px-4 py-2 text-xs text-dim sm:flex">
           <span className="flex items-center gap-1">
             <Keyboard size={13} /> <span className="kbd">↑</span>
             <span className="kbd">↓</span> 选择

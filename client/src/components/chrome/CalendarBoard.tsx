@@ -51,7 +51,7 @@ export function CalendarBoard(props: {
             <span className="block truncate text-label font-medium" title={node.title || KIND_META[node.kind].label} data-i18n-ignore={node.title ? true : undefined}>
               {node.title || KIND_META[node.kind].label}
             </span>
-            <span className="block text-caption text-dim">
+            <span className="block text-xs text-dim">
               {status ? `${status.label} · ` : ""}
               {dueLabel(node.data, today) || "未排期"}
             </span>
@@ -112,7 +112,7 @@ export function CalendarBoard(props: {
             今天
           </Button>
         </div>
-        <div className="mt-2 grid grid-cols-7 gap-1 text-center text-caption font-medium text-dim" aria-hidden="true">
+        <div className="mt-2 grid grid-cols-7 gap-1 text-center text-xs font-medium text-dim" aria-hidden="true">
           {WEEKDAYS.map((d) => <span key={d} className="py-0.5">周{d}</span>)}
         </div>
         <div className="grid grid-cols-7 gap-1" role="group" aria-label={`${monthLabel(month)}日期`}>

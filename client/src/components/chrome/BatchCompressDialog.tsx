@@ -11,7 +11,7 @@ compressTargets,
 exportBatchCompress,
 type CompressSettings,
 } from "../../lib/batch-compress";
-import { IMAGE_FORMATS, type ImageFormat } from "../../lib/image-format";
+import { IMAGE_FORMATS, imageFormatOf } from "../../lib/image-format";
 import type { CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Form";
@@ -95,7 +95,7 @@ export function BatchCompressDialog(props: {
               label={format.label}
               ariaLabel={`批量压缩格式 ${format.label}`}
               pressed={settings.format === format.key}
-              onClick={() => patch({ format: format.key as ImageFormat })}
+              onClick={() => patch({ format: imageFormatOf(format.key) })}
             />
           ))}
         </div>

@@ -17,7 +17,7 @@ import {
 import { t } from "../../lib/i18n";
 import { sortedShots } from "../../lib/node-utils";
 import { writeNumberingRule } from "../../lib/prefs";
-import { NUMBERING_PRESETS } from "../../lib/shot-numbering";
+import { isDefaultNumbering, NUMBERING_PRESETS } from "../../lib/shot-numbering";
 import { setTooltipsEnabled, tooltipsEnabled } from "../../lib/tooltip";
 import { MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
 import { Spinner } from "../ui/Feedback";
@@ -190,7 +190,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
                     numberShots();
                   }}
                 >
-                  编号规则 · {preset.label}
+                  编号规则 · {preset.label}{isDefaultNumbering(preset.rule) ? "（默认）" : ""}
                 </MenuItem>
               ))}
               <MenuItem

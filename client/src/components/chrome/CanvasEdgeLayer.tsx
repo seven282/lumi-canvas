@@ -144,7 +144,7 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
           setSelectedEdgeId(edge.id);
           setSelectedId(null);
         }}
-        inactive="surface" size="xs" className="absolute px-2 py-0.5 border shadow-sm whitespace-nowrap text-caption"
+        inactive="surface" size="xs" className="absolute px-2 py-0.5 border shadow-sm whitespace-nowrap text-xs"
         style={{
           zIndex: CANVAS_Z.edge,
           left: g.midX,

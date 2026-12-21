@@ -12,7 +12,6 @@ import { Coins, Gauge, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { frameStats, type FrameStats } from "../../lib/perf-profile";
 
-
 /** 画布性能剖析 (v1.4.0): 3s rAF frame sampling while the user
  *  pans/zooms, verdict from lib/perf-profile. Same 运行状态 entry
  *  as the static perf card above — no second menu. */
@@ -151,19 +150,19 @@ function GenerationCost() {
             ] as const).map(([label, value]) => (
               <p key={label} className="rounded-xl bg-surface px-1 py-2">
                 <span className="block text-base font-semibold tabular-nums">{value}</span>
-                <span className="text-caption text-dim">{label} 次</span>
+                <span className="text-xs text-dim">{label} 次</span>
               </p>
             ))}
           </div>
           <div aria-label="近 14 天生成趋势" className="mt-3 flex h-16 items-end gap-1">
             {data.byDay.map((d) => (
               <div key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                <span className="text-caption tabular-nums text-dim">{d.count > 0 ? d.count : ""}</span>
+                <span className="text-xs tabular-nums text-dim">{d.count > 0 ? d.count : ""}</span>
                 <div
                   className="w-full rounded-t-micro bg-accent"
                   style={{ height: `${Math.max(4, (d.count / maxDay) * 40)}px`, opacity: d.count > 0 ? 1 : 0.25 }}
                 />
-                <span className="text-caption tabular-nums text-dim">{d.day.slice(8)}</span>
+                <span className="text-xs tabular-nums text-dim">{d.day.slice(8)}</span>
               </div>
             ))}
           </div>

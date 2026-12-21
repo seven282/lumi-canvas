@@ -102,7 +102,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
         >
           <History size={17} />
         </IconButton>
-        <span className="hidden shrink-0 items-center gap-1.5 border-l border-border pl-2.5 pr-1 text-caption tabular-nums text-dim md:flex">
+        <span className="hidden shrink-0 items-center gap-1.5 border-l border-border pl-2.5 pr-1 text-xs tabular-nums text-dim md:flex">
           <span
             className={`h-1.5 w-1.5 shrink-0 rounded-full ${mutating > 0 ? "save-dot-busy bg-warning" : "bg-success"}`}
           />

@@ -1,25 +1,23 @@
 # 依赖自动更新（每周一上午，上海时间）。
-# file: 依赖（Space SDK、lucide/lottie tarball）不在 npm
-# 上，Dependabot 自动跳过；npm 上的依赖走下面的更新 PR。
-# minor/patch 合并成一个 PR 减少噪音，major 单独提 PR
-# 人工确认。漏洞告警在仓库 Settings -> Security 里开启
-# Dependabot alerts。
+#
+# npm 生态已停用（v1.6.54，Dependabot Updates #7 红）：
+# package.json 含 file: 绝对路径依赖（Space SDK、
+# lottie-web、lucide-react tarball），GitHub 上不存在，
+# npm updater 解析清单即失败；且门禁依赖版本钉死在
+# scripts/workflow-shape.mjs 的 gate-deps 清单里，单独
+# bump package.json 必然红护栏。npm 依赖升级走人工
+# 轮次（同步 gate-deps 清单 + 全门禁）。漏洞告警在
+# 仓库 Settings -> Security 开 Dependabot alerts，
+# 安全更新与本文件版本更新相互独立。
+#
+# github-actions 只收 minor/patch（v1.6.54，PR #1 红）：
+# 远端仍是旧版 workflow，护栏按 checkout@v4 +
+# setup-bun@v2 精确指纹豁免；major bump（checkout
+# 4->7）打破指纹触发严格检查必红。待新版 workflow
+# （SHA 钉版）粘贴落地后，Dependabot 负责更新 SHA，
+# major 仍人工确认（同步护栏指纹/钉版注释）。
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-      timezone: "Asia/Shanghai"
-    open-pull-requests-limit: 5
-    labels: ["dependencies"]
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      npm-minor-patch:
-        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -31,6 +29,12 @@ updates:
     labels: ["dependencies", "ci"]
     commit-message:
       prefix: "ci(deps)"
+    ignore:
+      - dependency-name: "actions/checkout"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "oven-sh/setup-bun"
+        update-types: ["version-update:semver-major"]
     groups:
-      actions-all:
+      actions-minor-patch:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
