@@ -1,4 +1,3 @@
-// Component variant matrix panel （组件变体矩阵): in the walkthrough tab beside the state matrix — which named variants
 // each component type uses, and how many are hand-styled custom.
 import { Shapes } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";

@@ -1,4 +1,3 @@
-// Shot duration distribution + voice script export （镜头时长分布 / 配音稿导出): bucket bars over the timeline's durations and
 // a readable 配音稿 (txt / Markdown) in shot order.
 import { localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";

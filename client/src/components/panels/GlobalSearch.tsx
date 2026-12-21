@@ -1,4 +1,3 @@
-// Global search palette (Ctrl/Cmd+K): cards, prompts, tags, projects and commands in one place. Query syntax lives
 // in lib/core (parseSearchQuery) and is shared with the asset-list search.
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -64,7 +63,6 @@ export function GlobalSearch(props: {
   }, []);
   const inputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => { inputRef.current?.focus({ preventScroll: true }); }, []);
-  // #393: cross-board hits come from server search (debounced q, limit 120) — opening search no longer pulls the
   // whole library (up to 5000 rows) into the browser.
   const debouncedQ = useDebouncedValue(query.trim());
   const library = useQuery({

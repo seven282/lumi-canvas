@@ -1,4 +1,3 @@
-// Layers panel props (leaf type module, review #350 breaks the LayerEditor <-> LayersPanel type cycle).
 import type { BuiltinLayerState, OverlayLayer } from "../../lib/card-layers";
 import type { CanvasNode, StringMap } from "../../lib/types";
 

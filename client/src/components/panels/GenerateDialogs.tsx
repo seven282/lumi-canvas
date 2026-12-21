@@ -17,7 +17,6 @@ import { useCallback, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
-// ---- Round 4 components: AI story project / variant picker /
 // image editor / trash-activity-backup panel ----
 
 export { StoryProjectDialog } from "./StoryProjectDialog";

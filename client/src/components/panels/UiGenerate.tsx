@@ -1,4 +1,3 @@
-// UI generation dialog + prototype preview (v1.2.4 split from
 import { useEffect, useRef, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronLeft, Sparkles, Wand2, X } from "lucide-react";

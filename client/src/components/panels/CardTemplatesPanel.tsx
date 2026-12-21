@@ -23,7 +23,6 @@ export function CardTemplatesPanel(props: {
   patchBoard: PatchBoard;
   showNotice: ShowNotice;
 }) {
-  // Fix 276: page grows on demand (LibraryPanel pattern); the subtitle always shows 已显示/总数 instead of passing the
   // first page off as the whole library.
   const [pageLimit, setPageLimit] = useState(100);
   const templatesQuery = useQuery({

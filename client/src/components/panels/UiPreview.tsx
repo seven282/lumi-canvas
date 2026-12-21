@@ -1,4 +1,3 @@
-// UI design element rendering （v1.2.3 split from UiDesign.tsx): how one design element and a whole frame preview
 // paint, shared by the canvas card, the editor stage and the prototype player.
 import type { CSSProperties } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -30,7 +29,6 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
     fontWeight: e.weight,
     color: resolveColor(t, e.color, e.type === "button" || e.type === "badge" ? "onPrimary" : "text"),
     // A chart's fill is its series colour, not a container
-    // background — painting the box hides the bars in a solid block.
     background: e.fill && e.type !== "chart" ? resolveColor(t, e.fill, "surface") : undefined,
     borderRadius: radius,
     border: ["input", "select", "card", "table"].includes(e.type) ? `1px solid ${t.border}` : undefined,

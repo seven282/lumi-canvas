@@ -1,4 +1,3 @@
-// Leaf props type (review #419): sections import this instead
 // of Inspector, breaking the type SCC.
 import type { CanvasNode, StringMap } from "../../../lib/types";
 import type { ShowNotice, VoidFn } from "../../../lib/app-shared";

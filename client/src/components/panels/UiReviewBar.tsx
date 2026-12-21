@@ -1,4 +1,3 @@
-// Design review bar （设计评审模式): shown at the editor's bottom in review mode (editing panels hidden) — score, verdict,
 // findings walk (tap to locate the element), and 评审报告 export.
 import { localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";

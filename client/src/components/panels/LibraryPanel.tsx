@@ -29,10 +29,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
   const [category, setCategory] = useState("全部");
   const [showFilters, setShowFilters] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(60);
-  // Server-side search/category/paging: plain terms go to the server (title/data LIKE), #tag/-exclude syntax stays
-  // a client refinement over the returned page. Page size grows with 显示更多 instead of pulling 600 rows up front.
   const [pageLimit, setPageLimit] = useState(120);
-  // Review11: debounce server search (was one listLibrary per keystroke) and keep the previous page while fetching.
   const [debouncedQuery, setDebouncedQuery] = useState("");
   useEffect(() => {
     const t = window.setTimeout(() => setDebouncedQuery(query), 250);

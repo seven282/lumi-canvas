@@ -1,4 +1,3 @@
-// v1.3.9 review split: state + canvas ops live in hooks/usePngExport.ts; this file keeps only the dialog JSX.
 import { formatMeta } from "../../lib/image-format";
 import { ICON_SIZE } from "../../lib/tokens";
 import { FormatPicker, WatermarkFold } from "./PngExportExtras";

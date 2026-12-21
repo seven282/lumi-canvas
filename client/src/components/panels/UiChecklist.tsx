@@ -1,4 +1,3 @@
-// Design walkthrough checklist panel （设计走查清单): auto items read the design, manual items are ticked by hand and
 // persisted in the design JSON.
 import { checklistProgress, designChecklist, toggleChecklistItem } from "../../lib/ui-checklist";
 import type { UiDesign } from "../../lib/ui-design";

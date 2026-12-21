@@ -1,4 +1,3 @@
-// Ops tab （运行状态): canvas performance, service health, generation/AI counts and the anomaly log. Rendered by
 // DataPanel when tab === "ops".
 import { formatNumber, localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -58,7 +57,6 @@ function PerfProfile(props: {
       }
     };
     rafRef.current = requestAnimationFrame(tick);
-    // rAF can be throttled (background tab / older WebView): finish on time with whatever frames were sampled.
     window.setTimeout(finish, 3200);
   };
   return (

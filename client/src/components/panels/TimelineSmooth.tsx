@@ -1,4 +1,3 @@
-// Smooth tab: keyframe/bezier/speed editors, PiP/mask presets, interp/blur/fps switches, dropped-frame QC. State on
 // shot card data via lib/keyframe-motion (export renders same).
 import { useMemo, useRef, useState } from "react";
 import { Diamond, Gauge, Sparkles, Trash2, Wand2 } from "lucide-react";

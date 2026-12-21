@@ -1,4 +1,3 @@
-// PNG export dialog props (leaf type module, review #350 breaks PngExportDialog <-> usePngExport type cycle).
 import type { PatchBoard } from "../../lib/board-patch";
 import type { CanvasNode } from "../../lib/types";
 import type { ShowNotice } from "../../lib/app-shared";

@@ -1,4 +1,3 @@
-// Reference-image toggle （参考图开关): shows the linked subject/character定稿图 that generation will carry, or explains how
 // to add one.
 import type { CanvasNode } from "../../lib/types";
 import { RowButton } from "../ui/Button";

@@ -1,4 +1,3 @@
-// Safe-area preview + touch-target check （安全区预览 / 触控区
 import { Chip } from "../ui/Form";
 import type { UiDesign } from "../../lib/ui-design";
 import { isPhoneFrame, safeAreaIntrusions, safeAreaZones, touchTargetIssues } from "../../lib/ui-safe-area";

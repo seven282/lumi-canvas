@@ -1,5 +1,4 @@
 import { Badge } from "../ui/Feedback";
-// UI design mode UI: live frame preview on the canvas card + a Figma-style editor dialog (component library / layer
 // tree / inspector / theme tokens / AI generate-revise-critique / export).
 import type { PointerEvent as ReactPointerEvent } from "react"; import { ICON_SIZE } from "../../lib/tokens";
 import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";

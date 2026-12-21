@@ -1,4 +1,3 @@
-// Timeline preview.
 import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation";
 import { ICON_SIZE } from "../../lib/tokens";
 import { clamp, parseDurationSeconds } from "../../lib/primitives";

@@ -94,7 +94,6 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   const dirty =
     JSON.stringify({ title: title.trim(), data, color }) !== baseline;
 
-  // Auto-save (debounced; header shows state). flushSave() is awaited before server-side reads and on unmount.
   const stateRef = useRef({ title, data, color, baseline });
   stateRef.current = { title, data, color, baseline };
   const propsRef = useRef(props);
@@ -238,7 +237,6 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   const registerFlush = props.registerFlush;
   useEffect(() => {
     registerFlush(flushSave);
-    // No unregister on unmount: the replacing panel awaits flushInspector(); flushSave is idempotent once saved.
   }, [registerFlush, flushSave]);
 
   // Adopt outside changes when no unsaved edits in flight.

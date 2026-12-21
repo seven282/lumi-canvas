@@ -54,7 +54,6 @@ export function DataPanel(props: {
     now: Date.now(),
   });
 
-  // Fix 276: trash pages on demand so items 101-200 can be restored/purged individually, not only via 清空.
   const [trashLimit, setTrashLimit] = useState(100);
   const trashQuery = useQuery({
     queryKey: ["trash", trashLimit],
@@ -100,7 +99,6 @@ export function DataPanel(props: {
     onError: (e) => props.showNotice(e instanceof Error ? e.message : "彻底删除失败，请再试一次"),
   });
   const empty = useMutation({
-    // Server purges at most 200 per call; keep calling while progress is made, stop on failures so a stuck entry
     // cannot loop forever.
     mutationFn: async () => {
       let purged = 0;

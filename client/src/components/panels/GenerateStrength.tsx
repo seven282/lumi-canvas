@@ -1,4 +1,3 @@
-// Reference-description strength + style sliders （参考描述强度 / 风格强度 / 风格描述强度）: defaults compose nothing; sliders only
 // change prompt wording (no numeric weight reaches the model).
 import { Button } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";

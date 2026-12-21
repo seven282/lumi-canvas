@@ -1,4 +1,3 @@
-// Bookmark menu （书签视角): saved viewport bookmarks hanging off the zoom cluster — save, rename, jump, delete.
 // AssetPanels re-exports it so callers are unchanged.
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";

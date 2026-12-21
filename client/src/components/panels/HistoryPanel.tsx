@@ -450,5 +450,4 @@ export function ImagePreview(props: {
   );
 }
 
-// ---- Round 4 components: AI story project / variant picker /
 // image editor / trash-activity-backup panel ----

@@ -1,6 +1,5 @@
 import type { ShowNotice } from "../../lib/app-shared";
 import { Divider } from "../ui/Feedback";
-// Image editor text panel: shape/text layer controls, split verbatim out of ImageEditor.tsx so every source file
 // stays under the 700-line cap. Receives the editor hook state.
 import { FONT_PRESETS, MAX_OVERLAY_LAYERS, SHAPE_TYPES, newOverlayLayer } from "../../lib/card-layers";
 import { IMAGE_TEXT_PRESETS } from "../../lib/image-hash-annotations";

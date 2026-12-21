@@ -1,4 +1,3 @@
-// Timeline header + tab toolbar: fixed 44px bar with shot count, total time, media summary, preview, panel-height
 // cycle and close; tabs stay one row below.
 import { ChevronDown, ChevronUp, Film, Maximize, Play, X } from "lucide-react";
 import { ICON_SIZE } from "../../../lib/tokens";

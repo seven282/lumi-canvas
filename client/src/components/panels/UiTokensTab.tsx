@@ -1,5 +1,4 @@
 import { Badge } from "../ui/Feedback";
-// UI design tokens tab （令牌页签): theme presets, live preview, colour tokens + contrast report, radius/font/space
 // sliders, iOS type scale, copy tokens CSS.
 import { IOS_TYPE_SCALE, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { exportTokens } from "../../lib/ui-design-export";

@@ -1,4 +1,3 @@
-// @引用 picker: list shown while typing @ in the AI chat composer — subjects/characters first, @名 shown for subjects.
 import { KIND_META } from "../../lib/kind-meta";
 import { ICON_SIZE } from "../../lib/tokens";
 import { mentionNameOf, type MentionCandidate } from "../../lib/at-mention";

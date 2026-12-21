@@ -1,4 +1,3 @@
-// Generation history strip （生成历史): thumbnails, two-up compare, place/apply/frame/delete actions. State and
 // mutations stay in the generate panel; this renders.
 import { formatDate, localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";

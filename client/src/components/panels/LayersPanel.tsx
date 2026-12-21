@@ -26,7 +26,6 @@ export function LayersPanel(props: LayersPanelProps) {
   const [overId, setOverId] = useState<string | null>(null);
   const [listDragId, setListDragId] = useState<number | null>(null);
   const [listOverId, setListOverId] = useState<number | null>(null);
-  // Review #438: window the card list (120 rows at a time) instead of rendering every card on a 5000-card board.
   const [visibleCount, setVisibleCount] = useState(120);
   const propsRef = useRef(props);
   propsRef.current = props;
@@ -298,5 +297,4 @@ export function LayersPanel(props: LayersPanelProps) {
   );
 }
 
-// v1.3.4 split: swatches/labels live in LayerSwatches.tsx.
 export { LayerSwatches, LAYER_TYPE_LABEL, layerTypeIcon } from "./LayerSwatches";

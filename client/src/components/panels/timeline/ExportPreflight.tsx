@@ -1,5 +1,3 @@
-// Export preflight dialog: per-shot source list and three explicit modes before any merge runs. 真视频 mode is blocked
-// while a shot lacks a real clip; the blocker row locates that shot. An existing final film downloads from this
 // same entry — no duplicate export button elsewhere.
 import { createPortal } from "react-dom";
 import { ICON_SIZE } from "../../../lib/tokens";

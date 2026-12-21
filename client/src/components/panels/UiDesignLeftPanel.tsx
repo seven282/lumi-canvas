@@ -1,5 +1,4 @@
 import type { ShowNotice } from "../../lib/app-shared";
-// UI design left panel: component library + layer tree, split verbatim out of UiDesign.tsx so every source file
 // stays under the 700-line cap. Receives the editor hook state.
 import { Eye, EyeOff, Lock, LockOpen } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";

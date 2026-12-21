@@ -1,5 +1,4 @@
 import type { ShowNotice, VoidFn } from "../../lib/app-shared";
-// Timeline shell: bottom editor panel — fixed header/toolbar, tab content scrolls in the middle, tracks pinned at
 // the bottom and always visible. Header/Inspector/ Tracks/ExportPreflight live in panels/timeline/.
 import { animLabel, animSettingsOf } from "../../lib/animation";
 import { ICON_SIZE } from "../../lib/tokens";

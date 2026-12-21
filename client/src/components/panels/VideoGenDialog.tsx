@@ -35,6 +35,7 @@ async function imagePayload(url: string): Promise<{ base64: string; mime: string
 }
 
 export function VideoGenDialog(props: {
+  focusShotId?: number | null;
   shots: CanvasNode[];
   nodes: CanvasNode[];
   edges: CanvasEdge[];
@@ -61,7 +62,6 @@ export function VideoGenDialog(props: {
     return node?.imageUrl ? node : null;
   };
 
-  // Poll one persisted task; success is only claimed after the server stamped the clip on the card and returned its
   // URL, then the board is invalidated so the canvas reads it back.
   const pollTask = async (shot: CanvasNode, taskId: string): Promise<boolean> => {
     if (!activeModel) return false;
@@ -101,8 +101,10 @@ export function VideoGenDialog(props: {
       ]);
       const refs = subjects.filter((n) => n.imageUrl).slice(0, 3);
       setShot(shot.id, { status: "running", note: "提交中（首帧 + 主体参考图）…" });
+      const range = (shot.data.regenRange ?? "").split("-").map(Number);
       const prompt =
-        (shot.data.prompt ?? "").trim() ||
+        ((shot.data.prompt ?? "").trim() ||
+
         [
           shot.data.action,
           shot.data.shotSize && `景别：${shot.data.shotSize}`,
@@ -111,7 +113,10 @@ export function VideoGenDialog(props: {
           shot.data.beats && `节拍：${shot.data.beats}`,
         ]
           .filter(Boolean)
-          .join("；");
+          .join("；")) +
+        (range.length === 2 && range.every(Number.isFinite)
+          ? `；只重生成 ${range[0]}–${range[1]} 秒这一段，其余画面与镜头保持不变`
+          : "");
       const idempotencyKey =
         idempotencyRef.current.get(shot.id) ??
         (typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -124,7 +129,7 @@ export function VideoGenDialog(props: {
         nodeId: shot.id,
         prompt: prompt || "主体按首帧画面自然动起来，构图不变",
         negative: (shot.data.negative ?? "").trim() || STANDARD_NEGATIVE,
-        durationSec: parseDurationSeconds(shot.data.duration) || 5,
+        durationSec: range.length === 2 && range.every(Number.isFinite) ? Math.max(1, Math.round(range[1]! - range[0]!)) : parseDurationSeconds(shot.data.duration) || 5,
         subjectText: subjects .map((n) => n.data.appearance || n.data.description || n.title) .filter(Boolean)
           .join("；"),
         firstFrame: await imagePayload(first.imageUrl),
@@ -177,7 +182,7 @@ export function VideoGenDialog(props: {
         <DialogPanel label="图生视频" scroll maxHeight="92%">
           <DialogHeader
             title="图生视频 · 逐镜生成"
-            subtitle="首帧 + 定妆图，每镜单独生成"
+            subtitle={props.focusShotId ? "只重生成这一镜，其余镜头保留" : "首帧 + 定妆图，每镜单独生成"}
             onClose={props.onClose}
             closeLabel="关闭图生视频"
           />
@@ -213,9 +218,8 @@ export function VideoGenDialog(props: {
                 每镜单独提交：首帧图 + 连线主体的定妆图 + 提示词/负面词/时长。失败只重出该镜；成片回镜头卡，合并导出成片优先用真视频段。
               </p>
               <div className="mt-3 space-y-2">
-                {props.shots.map((shot) => {
+                {props.shots.filter((shot) => !props.focusShotId || shot.id === props.focusShotId).map((shot) => {
                   const state = states[shot.id] ?? { status: "idle" as const };
-                  // Read back persisted state: reopening the dialog shows 生成中/失败/已有成片 as stored.
                   const persisted = shotGenStatusOf(shot.data);
                   const media = resolveShotMedia(shot);
                   const hasClip = media.hasVideo;
