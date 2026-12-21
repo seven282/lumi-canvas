@@ -1,6 +1,8 @@
-// Composer integrated toolbar: +添加 / 技能 / 模型 / @资产
-// on the left of the input box, send on the right; selected
-// skill, attachments and references show as removable chips.
+// Composer integrated toolbar: icon-only +添加 / 技能 / 模型 /
+// @资产 on the left of the input box, send on the right
+// (major-product pattern: no text labels, tooltip + aria-label
+// name each icon); selected skill, attachments and references
+// show as removable chips that keep their names.
 import { ArrowUp, AtSign, Plus, Wand2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -8,7 +10,7 @@ import type { Skill } from "../../lib/studio-skills";
 import type { CanvasNode } from "../../lib/types";
 import { KIND_META } from "../../lib/kind-meta";
 import { MentionChips } from "./MentionPicker";
-import { Button, IconButton, Pressable } from "../ui/Button";
+import { IconButton, Pressable } from "../ui/Button";
 import { FileInput } from "../ui/Input";
 import { AiModelPicker } from "./AiModelSettings";
 
@@ -109,6 +111,7 @@ export function ComposerBar(props: {
     <div className="flex items-center gap-1">
       <span className="relative shrink-0">
         <IconButton aria-label="添加：本地上传、素材库、粘贴文本、引用选中卡"
+          data-tooltip-text="添加"
           aria-haspopup="menu" aria-expanded={showPlus} size={44}
           className="justify-center" onClick={() => setShowPlus(!showPlus)}>
           <Plus size={ICON_SIZE.md} /></IconButton>
@@ -128,18 +131,21 @@ export function ComposerBar(props: {
           if (f) props.onUpload(f);
           e.target.value = "";
         }} />
-      <Button size="sm" variant="ghost" aria-label="技能：打开技能面板"
-        aria-expanded={props.showSkills} onClick={props.onToggleSkills}>
-        <Wand2 size={ICON_SIZE.xs} /> 技能</Button>
+      <IconButton aria-label="技能：打开技能面板" data-tooltip-text="技能"
+        aria-expanded={props.showSkills} active={props.showSkills}
+        size={44} className="shrink-0 justify-center"
+        onClick={props.onToggleSkills}>
+        <Wand2 size={ICON_SIZE.md} /></IconButton>
       {!props.readOnly && (
         <AiModelPicker onModelChange={props.onModelChange}
           onOpenSettings={props.onOpenModelSettings} />
       )}
-      <IconButton aria-label="@资产：引用角色场景道具分镜音频" size={44}
+      <IconButton aria-label="@资产：引用角色场景道具分镜音频"
+        data-tooltip-text="@资产" size={44}
         className="shrink-0 justify-center" onClick={props.onOpenAssets}>
         <AtSign size={ICON_SIZE.md} /></IconButton>
       <span className="min-w-0 flex-1" />
-      <IconButton aria-label={props.sendLabel}
+      <IconButton aria-label={props.sendLabel} data-tooltip-text={props.sendLabel}
         disabled={!props.canSend} loading={props.sending}
         onClick={props.onSend} variant="toggle" size={44}
         active={props.canSend} className="shrink-0 justify-center">
