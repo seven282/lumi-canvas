@@ -287,6 +287,15 @@ export async function fileToBase64(
   return { dataBase64: btoa(binary), mimeType: file.type };
 }
 
+/** `/client` subpath: bytes -> base64 (zip-import). */
+export function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
 /** Identity stand-in: integration tests call the real handler
  *  with a stub ctx (in-memory SQLite), same shape the real SDK
  *  returns ({ request, response, description, handler }). */
