@@ -290,7 +290,7 @@ export const videoGenActions = {
       }
       if (freshData.genVideoKey && freshData.genVideoKey !== key)
         await deleteBlobIfUnreferenced(ctx, freshData.genVideoKey);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       await logActivity(
         ctx,
         node.boardId,

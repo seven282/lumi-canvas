@@ -6,7 +6,7 @@ import * as schema from "../schema";
 import { coordSchema, dataInSchema, payloadWithinBudget, remapDataRefs, stripServerOwnedData, zOrderSchema, BOARD_GONE_MSG } from "../core";
 import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, okResponse, edgeOut, fullNodeSchema, fullEdgeSchema, captureBoardState, replaceBoardStateInternal, logActivity, logActivityStatement, enforceRateLimit, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention, batchWithBoardCountCap } from "../shared";
 import { idSchema, boardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
-import { isReadOnlyViewer } from "../viewer-guard";
+import { isOwnerViewer } from "../viewer-guard";
 const BOARD_GONE = BOARD_GONE_MSG;
 
 export const boardActions = {
@@ -25,7 +25,12 @@ export const boardActions = {
       // and a view-role viewer could farm unlimited projects.
       const [totalRow] = await db.select({ n: count() }).from(schema.boards);
       let total = totalRow?.n ?? 0;
-      if (total === 0 && !isReadOnlyViewer(ctx)) {
+      // Review17 #580: auto-create is a write hiding in a read;
+      // only the owner triggers it, through createBoard's rate
+      // bucket + audit. Non-owners on an empty workspace get an
+      // empty list and the client prompts the owner to init.
+      if (total === 0 && isOwnerViewer(ctx)) {
+        await enforceRateLimit(ctx, "board-write", "createBoard", null);
         // Conditional insert: concurrent first-opens create ONE
         // board, not one per request.
         const now = Date.now();
@@ -35,6 +40,11 @@ export const boardActions = {
           WHERE NOT EXISTS (SELECT 1 FROM boards)`);
         const [after] = await db.select({ n: count() }).from(schema.boards);
         total = after?.n ?? 0;
+        if (total > 0) {
+          const [first] = await db.select({ id: schema.boards.id })
+            .from(schema.boards).limit(1);
+          if (first) await logActivity(ctx, first.id, "createBoard", "auto-created on first open");
+        }
       }
       const rows = await db.select().from(schema.boards)
         .orderBy(desc(schema.boards.updatedAt), desc(schema.boards.id))
@@ -73,7 +83,7 @@ export const boardActions = {
       const row = (insertedRows as { id: number }[])?.[0];
       if (!row) throw new Error("新建项目失败，请再试一次。");
       await logActivity(ctx, row.id, "新建项目", `「${args.name}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { id: row.id };
     },
   }),
@@ -92,7 +102,7 @@ export const boardActions = {
         throw new Error(BOARD_GONE);
       }
       await logActivity(ctx, args.id, "项目改名", `改名为「${args.name}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { ok: true };
     },
   }),
@@ -169,11 +179,11 @@ export const boardActions = {
         if (still) {
           throw new Error("画布刚被其他设备更新，未删除。刷新看最新版再删。");
         }
-        ctx.invalidateQueries();
+        ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
         return { ok: true, deleted: false };
       }
       await pruneRetention(ctx, "trashItems");
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { ok: true, deleted: true };
     },
   }),
@@ -290,7 +300,7 @@ export const boardActions = {
         edges: args.edges,
       }, args.expectedRev);
       await logActivity(ctx, args.boardId, "撤销/重做", `画布恢复为 ${args.nodes.length} 张卡的状态`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { ok: true, rev };
     },
   }),
@@ -395,7 +405,7 @@ export const boardActions = {
         "导入项目",
         `「${args.name}」（${idMap.size} 张卡）`,
       );
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { id: boardId, nodeCount: idMap.size, droppedEdges, idMap: [...idMap].map(([from, to]) => ({ from, to })) };
     },
   }),

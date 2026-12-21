@@ -21,6 +21,6 @@ export async function stampGenState(
       ...data, ...patch, genUpdatedAt: new Date().toISOString(),
     })),
   });
-  ctx.invalidateQueries();
+  ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
 }
 

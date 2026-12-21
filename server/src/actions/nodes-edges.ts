@@ -70,7 +70,7 @@ export const nodeEdgeActions = {
       ]) as [[typeof schema.edges.$inferSelect]];
       if (!row) throw new Error("连线失败，请再试一次。");
       await logActivity(ctx, args.boardId, "连线", `「${from.title || "未命名"}」→「${to.title || "未命名"}」（${label}）`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return {
         id: row.id, created: true,
         edge: { id: row.id, fromId: row.fromId, toId: row.toId, label: row.label },
@@ -107,7 +107,7 @@ export const nodeEdgeActions = {
       if (deleted && edge) {
         await logActivity(ctx, edge.boardId, "删除连线", edge.label || "引用关系");
       }
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return { ok: true, deleted };
     },
   }),
@@ -139,7 +139,7 @@ export const nodeEdgeActions = {
         throw new Error("这条连线不存在了，可能已被删除。");
       }
       await logActivity(ctx, edge.boardId, "连线标签", `改为「${args.label || "（空）"}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return { ok: true };
     },
   }),

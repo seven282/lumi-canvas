@@ -460,6 +460,8 @@ export const INTERNAL_DATA_KEYS = [
   "groupId", "sourceShotId", "coverNodeId", "refIds",
   "layerLocked", "generatedFrom", "extendedFrom",
   "firstFrameId", "lastFrameId",
+  // Review17 #565: slot refs are board-local card ids too.
+  "slotFront", "slotSide", "slotBack", "slotExpressions",
 ] as const;
 export function stripInternalData(
   data: Record<string, string>,

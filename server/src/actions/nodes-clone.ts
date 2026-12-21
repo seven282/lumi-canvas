@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, coordSchema, dataInSchema, deltaSchema, payloadWithinBudget, remapDataRefs, stripCardLock, stripServerOwnedData } from "../core";
-import { assertBoardExists, kindSchema, nodeOut, edgeOut, type NodeRow, nodeToOut, touchBoardStatement, fullNodeSchema, KIND_LABELS, logActivity, logActivityStatement, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity, batchWithBoardCapacity, enforceRateLimit } from "../shared";
+import { assertBoardExists, kindSchema, nodeOut, edgeOut, type NodeRow, nodeToOut, touchBoardStatement, fullNodeSchema, KIND_LABELS, logActivity, logActivityStatement, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity, batchWithBoardCapacity, enforceRateLimit, boardReferencedBlobKeys, recordOps } from "../shared";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 /** Clone-local key (fix 270): sourceId only keys the id remap,
@@ -61,6 +61,21 @@ export const nodeCloneActions = {
       if (siblings.length + args.nodes.length > MAX_BOARD_NODES) {
         throw new Error(`复制后会超过 ${MAX_BOARD_NODES} 张卡上限，先删掉一些或拆到新项目再复制。`);
       }
+      // Review17 #554: same board-reference authorization as
+      // whole-board restore — a foreign/guessed blob key is
+      // dropped to null and counted, never attached.
+      const cloneKeys = args.nodes.flatMap((n) =>
+        [n.imageBlobKey, n.thumbBlobKey].filter((k): k is string => !!k));
+      const allowedKeys = cloneKeys.length === 0
+        ? new Set<string>()
+        : await boardReferencedBlobKeys(ctx, args.boardId, cloneKeys);
+      let droppedBlobKeys = 0;
+      const keepKey = (k: string | null | undefined): string | null => {
+        if (!k) return null;
+        if (allowedKeys.has(k)) return k;
+        droppedBlobKeys += 1;
+        return null;
+      };
       let zTop = siblings.reduce((m, s) => Math.max(m, s.z), 0);
       // Atomic clone (v1.5.5): pre-assign ids, one batch for cards
       // + edges — no half-copied group on failure.
@@ -78,6 +93,8 @@ export const nodeCloneActions = {
         const data = JSON.stringify(remapDataRefs(stripServerOwnedData(stripCardLock(n.data)), idMap));
         const x = clampCoord(n.x + args.dx);
         const y = clampCoord(n.y + args.dy);
+        const imageBlobKey = keepKey(n.imageBlobKey);
+        const thumbBlobKey = keepKey(n.thumbBlobKey);
         statements.push(
           db.insert(schema.nodes).values({
             id,
@@ -91,15 +108,15 @@ export const nodeCloneActions = {
             z,
             color: n.color,
             data,
-            imageBlobKey: n.imageBlobKey,
-            thumbBlobKey: n.thumbBlobKey ?? null,
+            imageBlobKey,
+            thumbBlobKey,
           }),
         );
         created.push({
           id, boardId: args.boardId, kind: n.kind, title: n.title,
           x, y, w: n.w, h: n.h, z,
-          color: n.color, data, imageBlobKey: n.imageBlobKey,
-          thumbBlobKey: n.thumbBlobKey ?? null,
+          color: n.color, data, imageBlobKey,
+          thumbBlobKey,
           createdAt: now, updatedAt: now,
         });
       }
@@ -131,7 +148,11 @@ export const nodeCloneActions = {
       await batchWithBoardCapacity(
         ctx, args.boardId, args.nodes.length, createdEdges.length,
         statements);
-      ctx.invalidateQueries();
+      if (droppedBlobKeys > 0) {
+        await recordOps(ctx, "conflict", "blob", "cloneNodes", args.boardId,
+          `clone dropped ${droppedBlobKeys} foreign blob keys`);
+      }
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return {
         nodes: await Promise.all(created.map((r) => nodeToOut(ctx, r))),
         edges: createdEdges,
@@ -219,7 +240,7 @@ export const nodeCloneActions = {
         "连线插入",
         `在连线中间插入${KIND_LABELS[args.kind] ?? "卡片"}「${args.title || "未命名"}」`,
       );
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return {
         node: await nodeToOut(ctx, {
           id: nodeId, boardId: args.boardId, kind: args.kind,

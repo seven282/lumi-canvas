@@ -117,7 +117,7 @@ export const mediaActions = {
         node.boardId,
         "上传图片", `给「${node.title || KIND_LABELS[node.kind] || "卡片"}」换了图片`,
       );
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return {
         imageUrl: await ctx.blobs.getUrl(key),
         thumbUrl: thumbKey ? await ctx.blobs.getUrl(thumbKey) : null,
@@ -166,7 +166,7 @@ export const mediaActions = {
       }
       if (oldKey && oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
       await logActivity(ctx, node.boardId, "import-video", node.title);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return { videoUrl: await ctx.blobs.getUrl(key), updatedAt: updatedAt.toISOString() };
     },
   }),
@@ -225,7 +225,7 @@ export const mediaActions = {
         .where(eq(schema.generations.imageBlobKey, args.imageBlobKey))
         .catch(() => undefined);
       if (oldThumbKey !== thumbKey) await deleteBlobIfUnreferenced(ctx, oldThumbKey);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return {
         thumbUrl: await ctx.blobs.getUrl(thumbKey),
         thumbBlobKey: thumbKey,
@@ -290,7 +290,7 @@ export const mediaActions = {
       if (oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
       await deleteBlobIfUnreferenced(ctx, oldThumbKey);
       await logActivity(ctx, node.boardId, "上传音频", `给「${node.title || "音频"}」换了音频`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return {
         audioUrl: await ctx.blobs.getUrl(key),
         imageBlobKey: key,
@@ -376,7 +376,7 @@ export const mediaActions = {
       await deleteBlobIfUnreferenced(ctx, oldThumbKey);
       await logActivity(ctx, node.boardId, "上传 Lottie",
         `给「${node.title || "Lottie 动画"}」换了动画${clean.expressions + clean.externalAssets > 0 ? `（已剥离 ${clean.expressions} 条表达式、${clean.externalAssets} 个外部资源引用）` : ""}`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return {
         lottieUrl: await ctx.blobs.getUrl(key),
         imageBlobKey: key,
@@ -395,7 +395,7 @@ export const mediaActions = {
       await deleteBlobIfUnreferenced(ctx, node.imageBlobKey);
       await deleteBlobIfUnreferenced(ctx, node.thumbBlobKey);
       await logActivity(ctx, node.boardId, "移除图片", `「${node.title || "未命名"}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return { ok: true, updatedAt: updatedAt.toISOString() };
     },
   }),

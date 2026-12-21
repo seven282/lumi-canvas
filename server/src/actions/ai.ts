@@ -332,7 +332,7 @@ export const aiActions = {
       const nodeCount = charIdByName.size + shotIds.length + 1;
       await logActivity(ctx, boardId, "一句话建项目",
         `「${boardName}」${plan.characters.length} 个人物、${shotIds.length} 个镜头`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["ai-models"]] });
       return { id: boardId, name: boardName, nodeCount };
     },
   }),

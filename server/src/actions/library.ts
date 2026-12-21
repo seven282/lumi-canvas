@@ -3,7 +3,7 @@
 import { defineAction, z } from "@hatch/space-sdk";
 import { and, count, desc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import * as schema from "../schema";
-import { clampCardH, clampCardW, clampCoord, clampData, clampTitle, coordSchema, parseData, stripCardLockJson, stripServerOwnedData } from "../core";
+import { clampCardH, clampCardW, clampCoord, clampData, clampTitle, coordSchema, parseData, stripCardLockJson, stripInternalData, stripServerOwnedData } from "../core";
 import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, edgeOut, nodeToOut, touchBoardStatement, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity, batchWithBoardCapacity, batchWithBoardCountCap, batchWithTemplateCap, templateBlobKeys, reclaimBlobs } from "../shared";
 import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema, boardNameSchema, optionalBoardNameSchema } from "../validation";
@@ -62,8 +62,10 @@ export const libraryActions = {
     response: z.object({ id: z.number(), pruned: z.number() }),
     async handler(ctx, args) {
       const node = await getNodeRow(ctx, args.nodeId);
-      // At cap: refuse, never silently delete the oldest
-      // template (review 139).
+      // Review17 #565: subject cards travel as asset packs, not templates.
+      if (node.kind === "subject")
+        throw new Error("Save subject cards as subject asset packs.");
+      // At cap: refuse, never silently delete oldest (139).
       await assertTemplateCapacity(ctx);
       const db = ctx.db<typeof schema>();
       // Fix 275: count guard + insert in one batch so concurrent
@@ -73,7 +75,7 @@ export const libraryActions = {
           name: (args.name || node.title || "未命名模板").slice(0, 60),
           kind: node.kind, title: clampTitle(node.title),
           w: clampCardW(node.w), h: clampCardH(node.h),
-          color: node.color.slice(0, 20), data: JSON.stringify(stripServerOwnedData(parseData(node.data))),
+          color: node.color.slice(0, 20), data: JSON.stringify(stripInternalData(parseData(node.data))),
           imageBlobKey: node.imageBlobKey,
           thumbBlobKey: node.thumbBlobKey,
         }).returning() as BatchItem<"sqlite">,
@@ -81,7 +83,7 @@ export const libraryActions = {
       const row = (batchResults as { id: number; name: string }[][])[0]?.[0];
       if (!row) throw new Error("存为模板失败，请再试一次。");
       await logActivity(ctx, node.boardId, "存为模板", `「${row.name}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["card-templates"], ["subjectAssets"], ["library"], ["activity"]] });
       return { id: row.id, pruned: 0 };
     },
   }),
@@ -100,6 +102,9 @@ export const libraryActions = {
         .where(eq(schema.cardTemplates.id, args.templateId))
         .limit(1);
       if (!tpl) throw new Error("这个模板不存在了，可能已被删除。");
+      // Review17 #565: a subject bundle is not a plain template.
+      if (parseData(tpl.data).subjectAsset === "1")
+        throw new Error("Subject asset pack: apply it from the subject library.");
       await assertBoardCapacity(ctx, args.boardId, 1);
       const siblings = await db
         .select({ z: schema.nodes.z })
@@ -117,7 +122,7 @@ export const libraryActions = {
               ? 0
               : siblings.reduce((m, s) => Math.max(m, s.z), 0) + 1,
           color: tpl.color.slice(0, 20),
-          data: JSON.stringify(stripServerOwnedData(parseData(stripCardLockJson(tpl.data)))),
+          data: JSON.stringify(stripInternalData(parseData(stripCardLockJson(tpl.data)))),
           imageBlobKey: tpl.imageBlobKey,
           thumbBlobKey: tpl.thumbBlobKey,
         }).returning() as BatchItem<"sqlite">,
@@ -127,7 +132,7 @@ export const libraryActions = {
       const row = (insertedRows as (typeof schema.nodes.$inferSelect)[])?.[0];
       if (!row) throw new Error("使用模板失败，请再试一次。");
       await logActivity(ctx, args.boardId, "使用模板", `「${tpl.name}」放上画布`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["card-templates"], ["subjectAssets"], ["library"], ["activity"]] });
       return { node: await nodeToOut(ctx, row) };
     },
   }),
@@ -145,7 +150,7 @@ export const libraryActions = {
       // Fix 266: reclaim image/thumb/aux blobs nothing else uses.
       if (deleted && tpl) await reclaimBlobs(ctx, templateBlobKeys(tpl), "deleteTemplate");
       if (deleted) await logActivity(ctx, null, "删除模板", `「${tpl?.name || "模板"}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["card-templates"], ["subjectAssets"], ["library"], ["activity"]] });
       return { ok: true, deleted };
     },
   }),
@@ -188,7 +193,7 @@ export const libraryActions = {
       }
       await batchWithBoardCountCap(ctx, statements);
       await logActivity(ctx, boardId, "模板新建项目", `${idByKey.size} 张预置卡`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["card-templates"], ["subjectAssets"], ["library"], ["activity"]] });
       return { id: boardId, nodeCount: idByKey.size };
     },
   }),
@@ -436,7 +441,7 @@ export const libraryActions = {
         if (auxCount > 0) row.data = (await getNodeRow(ctx, row.id)).data;
       }
       await logActivity(ctx, args.boardId, "资产库放入", `「${src.title || "未命名"}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["card-templates"], ["subjectAssets"], ["library"], ["activity"]] });
       return { node: await nodeToOut(ctx, row), auxNodes, edges: auxEdges };
     },
   }),

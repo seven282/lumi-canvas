@@ -110,7 +110,7 @@ export const boardSnapshotActions = {
       if (args.kind === "manual" && result.created) {
         await logActivity(ctx, args.boardId, "保存版本", `「${args.name || "手动版本"}」`);
       }
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["snapshots"], ["activity"]] });
       return result;
     },
   }),
@@ -179,7 +179,7 @@ export const boardSnapshotActions = {
         "恢复版本",
         `恢复到「${snap.name || "未命名版本"}」（${payload.nodes.length} 张卡）`,
       );
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["snapshots"], ["activity"]] });
       return {
         nodeCount: payload.nodes.length,
         edgeCount: payload.edges.length,
@@ -207,7 +207,7 @@ export const boardSnapshotActions = {
         await reclaimBlobs(ctx, extractBlobKeysTolerant(snap.payload), "deleteSnapshot");
         await logActivity(ctx, snap.boardId, "删除版本", `「${snap.name || "未命名版本"}」`);
       }
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["snapshots"], ["activity"]] });
       return { ok: true, deleted };
     },
   }),

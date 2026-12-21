@@ -256,7 +256,7 @@ export const videoFinalActions = {
       const verifiedCount = manifestShots.filter((s) => s.verified).length;
       await logActivity(ctx, args.boardId, "final-film",
         `${args.title} · ${verifiedCount}/${shots.length} shots ${VERIFIED}`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return {
         finalNodeId: finalId,
         created: !existing,

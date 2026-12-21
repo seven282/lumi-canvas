@@ -116,7 +116,7 @@ export async function captureBoardState(
  *  board, or this board's snapshot/trash payload (undo of a
  *  deleted card). A key belonging only to another project (or
  *  guessed) is dropped to null and counted, never attached. */
-async function boardReferencedBlobKeys(
+export async function boardReferencedBlobKeys(
   ctx: Ctx,
   boardId: number,
   keys: string[],
@@ -157,6 +157,14 @@ async function boardReferencedBlobKeys(
   for (const key of wanted) {
     if (allowed.has(key)) continue;
     const needle = `%${key.replace(/[\\%_]/g, "\\$&")}%`;
+    // Live card data on this board (genVideoKey/audio keys live
+    // in data JSON, not columns) — review17 #568.
+    const [live] = await db.select({ id: schema.nodes.id })
+      .from(schema.nodes)
+      .where(and(eq(schema.nodes.boardId, boardId),
+        sql`${schema.nodes.data} LIKE ${needle} ESCAPE '\\'`))
+      .limit(1);
+    if (live) { allowed.add(key); continue; }
     const [snap] = await db.select({ id: schema.snapshots.id })
       .from(schema.snapshots)
       .where(and(
@@ -248,8 +256,11 @@ export async function replaceBoardStateInternal(
   }
   // #526: honour only blob keys this board already references;
   // foreign/guessed keys become null and are counted in ops.
+  // Review17 #568: genVideoKey gets the same board-reference
+  // authorization as image keys, not just a shape check.
   const payloadKeys = payload.nodes.flatMap((n) =>
-    [n.imageBlobKey, n.thumbBlobKey].filter((k): k is string => !!k));
+    [n.imageBlobKey, n.thumbBlobKey, n.data?.genVideoKey]
+      .filter((k): k is string => !!k));
   const allowedKeys = payloadKeys.length === 0
     ? new Set<string>()
     : await boardReferencedBlobKeys(ctx, boardId, payloadKeys);
@@ -280,6 +291,10 @@ export async function replaceBoardStateInternal(
         ? ["queued", "running", "succeeded", "failed", "ready", "已生成"].includes(v)
         : /^[A-Za-z0-9][A-Za-z0-9._/-]{0,200}$/.test(v) && !v.includes("..");
       if (!ok) delete data[k];
+      else if (k === "genVideoKey" && !allowedKeys.has(v)) {
+        delete data[k];
+        droppedBlobKeys += 1;
+      }
     }
     statements.push(
       db.insert(schema.nodes).values({

@@ -27,12 +27,37 @@ export async function pruneRetention(
   const db = ctx.db<typeof schema>();
   const cap = RETENTION_CAPS[table];
   const target = schema[table];
-  const [row] = await db.select({ n: count() }).from(target);
-  const excess = (row?.n ?? 0) - cap;
-  if (excess > 0) {
-    const stale = await db.select().from(target)
-      .orderBy(asc(target.createdAt), asc(target.id))
-      .limit(excess);
+  // Review17 #567: trash/generations caps are PER BOARD bucket
+  // (boardId, else detachedBoardId, else one global bucket), so
+  // one project's bulk delete/generate can never permanently
+  // evict another project's trash/history. Whole-board trash
+  // entries are exempt from auto-prune. Templates stay global
+  // (save paths refuse at cap instead of pruning).
+  let stale: (typeof target.$inferSelect)[] = [];
+  if (table === "cardTemplates") {
+    const [row] = await db.select({ n: count() }).from(target);
+    const excess = (row?.n ?? 0) - cap;
+    if (excess > 0) {
+      stale = await db.select().from(target)
+        .orderBy(asc(target.createdAt), asc(target.id))
+        .limit(excess);
+    }
+  } else {
+    const rows = await db.select().from(target)
+      .orderBy(asc(target.createdAt), asc(target.id));
+    const buckets = new Map<string, typeof rows>();
+    for (const r of rows as { boardId?: number | null; detachedBoardId?: number | null; kind?: string }[]) {
+      if (table === "trashItems" && r.kind === "board") continue;
+      const key = String(r.boardId ?? r.detachedBoardId ?? "global");
+      const list = buckets.get(key) ?? [];
+      list.push(r as typeof rows[number]);
+      buckets.set(key, list);
+    }
+    for (const list of buckets.values()) {
+      if (list.length > cap) stale.push(...list.slice(0, list.length - cap));
+    }
+  }
+  {
     if (stale.length > 0) {
       const blobKeys: string[] = [];
       const statements: BatchItem<"sqlite">[] = [];
@@ -85,7 +110,7 @@ export async function pruneRetention(
         await reclaimBlobs(ctx, blobKeys, "pruneRetention");
         const what = table === "trashItems" ? "回收站" : table === "generations" ? "生成历史" : "模板/主体资产包";
         await logActivity(ctx, null, "保留上限清理",
-          `${what}超过 ${cap} 条上限，清理了最旧的 ${goneIds.size} 条${titles.length ? `（${titles.slice(0, 3).join("、")}等）` : ""}`);
+          `${what}单项目超过 ${cap} 条上限，清理了该项目最旧的 ${goneIds.size} 条${titles.length ? `（${titles.slice(0, 3).join("、")}等）` : ""}`);
       }
       await maybeSweepOrphanBlobs(ctx);
       return { count: goneIds.size, titles };

@@ -14,8 +14,8 @@ import { count, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import {
-  clampData, dataInSchema, parseDataStrict,
-  preserveServerOwnedData, stripServerOwnedData,
+  clampData, dataInSchema, lockedPromptChange, nextUpdatedAt,
+  parseDataStrict, preserveServerOwnedData, stripServerOwnedData,
 } from "../core";
 import {
   audioFamilyOf, decodeBase64Strict, IMAGE_DATA_ERROR,
@@ -137,6 +137,7 @@ export const importCardActions = {
           importKey: sql<string | null>`CASE WHEN json_valid(${schema.nodes.data}) THEN json_extract(${schema.nodes.data}, '$.importKey') END`,
           imageBlobKey: schema.nodes.imageBlobKey,
           thumbBlobKey: schema.nodes.thumbBlobKey,
+          updatedAt: schema.nodes.updatedAt,
         })
         .from(schema.nodes)
         .where(eq(schema.nodes.boardId, args.boardId))
@@ -338,6 +339,17 @@ export const importCardActions = {
               : {}),
           });
           if (target) {
+            // Review17 #555: matchTitle update must honour the
+            // locked-prompt guard updateNode/batchUpdateNodes use,
+            // and must not change a locked card's kind either.
+            const beforeData = parseDataStrict(target.data) ?? {};
+            if (
+              (target.kind === "character" || target.kind === "subject") &&
+              (lockedPromptChange(beforeData, data) ||
+                (beforeData.locked === "1" && card.kind !== target.kind))
+            ) {
+              fail("Locked prompt: unlock the card before importing over it.");
+            }
             if (imageBlobKey !== undefined) {
               if (target.imageBlobKey !== imageBlobKey) replacedKeys.push(target.imageBlobKey);
               if (target.thumbBlobKey !== (thumbBlobKey ?? null)) replacedKeys.push(target.thumbBlobKey);
@@ -349,7 +361,7 @@ export const importCardActions = {
               ...(imageBlobKey !== undefined
                 ? { imageBlobKey, thumbBlobKey: thumbBlobKey ?? null }
                 : {}),
-              updatedAt: new Date(),
+              updatedAt: nextUpdatedAt(target.updatedAt),
             }).where(eq(schema.nodes.id, target.id)) as BatchItem<"sqlite">);
           } else {
             const pos = posByKey.get(card.importKey) ?? { x: 0, y: 0 };
@@ -421,7 +433,7 @@ export const importCardActions = {
       await logActivity(
         ctx, args.boardId, "导入卡片", `新增 ${toCreate.length} 张、更新 ${updated} 张：${args.cards.map((c) => `「${c.title || "未命名"}」`).join("、")}`,
       );
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["activity"]] });
       return {
         cards: args.cards.map((card) => {
           const target = targetOf(card);

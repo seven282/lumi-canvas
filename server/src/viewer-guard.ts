@@ -47,6 +47,10 @@ export const VIEWER_READ_ACTIONS = new Set([
   "listSubjectAssets",
   "listBookmarks",
   "listGenerations",
+  // Review17 #579: board-scoped pure read, same class as
+  // listGenerations (scoped to a board the viewer can see).
+  "listBoardGenerations",
+  "getGlossary", // review17 #570: public UI strings, pure read
   "getShotVideoUrl",
   "listActivity",
   "reportOps",
@@ -70,6 +74,11 @@ export function isOwnerViewer(ctx: Ctx): boolean {
   if (viewer.source === "local" && viewer.onBehalfOf) return false;
   return viewer.isOwner === true;
 }
+
+/** Owner-only actions (review17 #549): sendToChat spawns an
+ *  owner agent task framed as the user speaking, so use/edit
+ *  visitors must never reach it. */
+export const OWNER_ONLY_ACTIONS = new Set(["sendToChat"]);
 
 /** Permanent / whole-board-replacing actions: owner or "edit"
  *  only. A "use" viewer keeps ordinary editing but cannot purge
@@ -119,6 +128,9 @@ export function assertViewerMayRun(
     (args as { boardId?: unknown } | undefined)?.boardId == null
   ) {
     throw new Error("查看权限只能看当前项目的操作记录。");
+  }
+  if (ctx.viewer && !isOwnerViewer(ctx) && OWNER_ONLY_ACTIONS.has(actionName)) {
+    throw new Error("Owner only.");
   }
   if (
     ctx.viewer &&

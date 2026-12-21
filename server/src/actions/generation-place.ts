@@ -1,6 +1,4 @@
-// Generation placement actions (review 163 split from
-// generation.ts): place/apply/delete history results and
-// variants. Behaviour unchanged.
+// Generation placement actions (review 163 split): place/apply/delete history results.
 import { defineAction, z } from "@hatch/space-sdk";
 import { and, eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
@@ -54,8 +52,7 @@ export const generationPlaceActions = {
         w: landscape ? 340 : 264, h: landscape ? 260 : 330,
         z: siblings.reduce((m, s2) => Math.max(m, s2.z), 0) + 1,
         color: "violet",
-        // Clamped (fix 3): a long stored prompt must not make
-        // the card unrestorable from snapshot/trash.
+        // Clamped (fix 3): long prompt must stay restorable.
         data: JSON.stringify(clampData({
           caption: gen.instruction ? `生成历史：${gen.instruction}` : "生成历史",
           prompt: gen.prompt,
@@ -80,7 +77,7 @@ export const generationPlaceActions = {
       statements.push(touchBoardStatement(ctx, genBoardId)); // rev in-batch (267)
       await batchWithBoardCapacity(ctx, genBoardId, 1, placedEdge ? 1 : 0, statements);
       await logActivity(ctx, genBoardId, "生成图放回画布", `「${row.title}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["generations"], ["board-generations"], ["generation-stats"], ["activity"]] });
       return { node: await nodeToOut(ctx, row), edge: placedEdge };
     },
   }),
@@ -107,6 +104,9 @@ export const generationPlaceActions = {
         .limit(1);
       if (!gen) throw new Error("这条生成记录不存在了。");
       const target = await getNodeRow(ctx, args.nodeId);
+      // Review17 #556: detached/other-board generation cannot paste here.
+      if (gen.boardId == null || gen.boardId !== target.boardId)
+        throw new Error("Generation belongs to another project.");
       const nextUpdatedAt = new Date(Math.max(Date.now(), target.updatedAt.getTime() + 1));
       const [applied] = await db.batch([
         db.update(schema.nodes)
@@ -124,7 +124,7 @@ export const generationPlaceActions = {
         throw new Error("这张卡刚在其他设备修改或已被删除，刷新后再试。");
       }
       await logActivity(ctx, target.boardId, "设为参考图", `生成图设到「${target.title || "未命名"}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["generations"], ["board-generations"], ["generation-stats"], ["activity"]] });
       return {
         ok: true,
         imageUrl: await ctx.blobs.getUrl(gen.imageBlobKey),
@@ -147,7 +147,7 @@ export const generationPlaceActions = {
         await reclaimBlobs(ctx, [gen.imageBlobKey], "deleteGeneration");
         await logActivity(ctx, gen.boardId, "删除生成记录", gen.instruction.slice(0, 40) || "生成图");
       }
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["generations"], ["board-generations"], ["generation-stats"], ["activity"]] });
       return { ok: true };
     },
   }),
@@ -220,7 +220,7 @@ export const generationPlaceActions = {
         "AI 多版本生成",
         `「${freshSource.title || "卡片"}」第 ${args.variantIndex + 1} 版候选图`,
       );
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["generations"], ["board-generations"], ["generation-stats"], ["activity"]] });
       return {
         generationId: gen?.id ?? 0,
         imageUrl: media.url,

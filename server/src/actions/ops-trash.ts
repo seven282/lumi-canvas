@@ -260,7 +260,7 @@ export const opsTrashActions = {
         throw new Error("回收站里没有这一项了，可能已在其他设备恢复或彻底删除。");
       }
 
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return {
         boardId: targetBoardId,
         nodeCount: idMap.size,
@@ -286,7 +286,7 @@ export const opsTrashActions = {
       if (!purged) {
         throw new Error("回收站里没有这一项了，可能已在其他设备彻底删除。");
       }
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { ok: true };
     },
   }),
@@ -320,7 +320,7 @@ export const opsTrashActions = {
         await logActivity(ctx, null, "清空回收站",
           `彻底删除 ${purged} 项${failed > 0 ? `，${failed} 项失败` : ""}${remaining > purged + failed ? `，还剩 ${remaining} 项待续跑` : ""}`);
       }
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { purged, failed, remaining };
     },
   }),

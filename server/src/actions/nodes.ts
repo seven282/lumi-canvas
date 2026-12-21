@@ -66,7 +66,7 @@ export const nodeActions = {
         "新建卡片",
         `${KIND_LABELS[args.kind] ?? "卡片"}「${args.title || "未命名"}」`,
       );
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { node: await nodeToOut(ctx, row) };
     },
   }),
@@ -204,7 +204,7 @@ export const nodeActions = {
           );
         }
       }
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { ok: true, updatedAt: now.toISOString() };
     },
   }),
@@ -245,7 +245,7 @@ export const nodeActions = {
         "复制卡片",
         `${KIND_LABELS[src.kind] ?? "卡片"}「${src.title || "未命名"}」`,
       );
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { node: await nodeToOut(ctx, row) };
     },
   }),
@@ -290,7 +290,7 @@ export const nodeActions = {
           `「${trashed.title}」已移入回收站`,
         );
       }
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { ok: true, deleted };
     },
   }),
@@ -463,7 +463,7 @@ export const nodeActions = {
         await logActivity(ctx, targetRows[0]?.boardId ?? null, "批量编辑",
           `${contentEdits.length} 张卡${contentEdits.some((u) => u.title != null) ? "改名" : ""}${contentEdits.some((u) => u.data != null) ? "更新字段/标签" : ""}`);
       }
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
       return { ok: true };
     },
   }),
@@ -494,7 +494,7 @@ export const nodeActions = {
           throw new Error("所选卡片不全在这个项目里，已暂停删除。刷新画布看最新版再操作。");
         }
         if (rows.length === 0) {
-          ctx.invalidateQueries();
+          ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
           return { deleted: 0 };
         }
         const allIds = rows.map((r) => r.id);
@@ -536,7 +536,7 @@ export const nodeActions = {
           for (const boardId of byBoard.keys()) {
             await logActivity(ctx, boardId, "批量删除", `${titles.join("；")}已移入回收站`);
           }
-          ctx.invalidateQueries();
+          ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["trash"], ["activity"]] });
           return { deleted: rows.length };
         }
         // Lost a race: nothing landed. Loop re-reads survivors.

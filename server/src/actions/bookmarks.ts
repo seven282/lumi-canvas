@@ -88,7 +88,7 @@ export const bookmarkActions = {
         );
       }
       await logActivity(ctx, args.boardId, "保存书签视角", `「${row.name}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["bookmarks"]] });
       return { id: row.id, name: row.name };
     },
   }),
@@ -116,7 +116,7 @@ export const bookmarkActions = {
         throw new Error("这个书签已经不在了，请刷新再试。");
       }
       await logActivity(ctx, bm.boardId, "书签改名", `「${bm.name}」→「${args.name}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["bookmarks"]] });
       return { id: args.id, name: args.name };
     },
   }),
@@ -132,7 +132,7 @@ export const bookmarkActions = {
         .returning({ id: schema.viewBookmarks.id });
       const deleted = gone.length > 0;
       if (deleted && bm) await logActivity(ctx, bm.boardId, "删除书签视角", `「${bm.name}」`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["bookmarks"]] });
       return { ok: true, deleted };
     },
   }),

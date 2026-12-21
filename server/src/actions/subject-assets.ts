@@ -46,7 +46,7 @@ export const subjectAssetActions = {
       const row = (insertedRows as { id: number; name: string }[])?.[0];
       if (!row) throw new Error("存为主体资产包失败，请再试一次。");
       await logActivity(ctx, node.boardId, "存主体资产包", `「${row.name}」辅助图 ${auxImages.length} 张`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["subjectAssets"], ["card-templates"], ["activity"]] });
       return { id: row.id, auxCount: auxImages.length, pruned: 0 };
     },
   }),
@@ -138,7 +138,7 @@ export const subjectAssetActions = {
       });
       const row = await getNodeRow(ctx, subjectId);
       await logActivity(ctx, args.boardId, "放入主体资产包", `「${tpl.name}」辅助图 ${placed.count} 张`);
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["subjectAssets"], ["card-templates"], ["activity"]] });
       return {
         node: await nodeToOut(ctx, row), auxCount: placed.count,
         auxNodes: placed.auxNodes, edges: placed.edges,

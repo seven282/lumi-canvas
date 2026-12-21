@@ -122,7 +122,7 @@ export const generationActions = {
         "AI 生成参考图",
         `「${fresh.title || "未命名"}」`,
       );
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["generations"], ["board-generations"], ["generation-stats"], ["activity"]] });
       await pruneRetention(ctx, "generations");
       return {
         imageUrl: media.url,
@@ -279,7 +279,7 @@ export const generationActions = {
         "AI 生成新图",
         `从「${freshSource.title || "卡片"}」生成「${resultTitle}」`,
       );
-      ctx.invalidateQueries();
+      ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["generations"], ["board-generations"], ["generation-stats"], ["activity"]] });
       await pruneRetention(ctx, "generations");
       return {
         node: await nodeToOut(ctx, result), generationId: genId,
