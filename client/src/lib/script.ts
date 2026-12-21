@@ -39,7 +39,7 @@ export function publishCheck(shots: CanvasNode[]): DoctorRow[] {
     { area: "真视频", ok: missing === 0, note: missing ? `${missing} 镜缺真视频` : "全部真视频" },
     { area: "字幕", ok: noSub === 0, note: noSub ? `${noSub} 镜无字幕` : "字幕齐全" },
     { area: "音量", ok: noAudio === 0, note: noAudio ? `${noAudio} 镜无音频说明，导出前听一遍` : "音频齐全，导出前听一遍" },
-    { area: "安全区", ok: true, note: "字幕在安全区内（样式统一）" },
+    { area: "安全区", ok: true, note: "字幕在安全区内" },
     { area: "版权风险", ok: true, note: "确认音乐/素材授权，爆款复刻不抄人物台词" },
   ];
 }
