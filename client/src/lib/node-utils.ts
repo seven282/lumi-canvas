@@ -132,16 +132,44 @@ export function frameMembers(frame: CanvasNode, nodes: CanvasNode[]): CanvasNode
   );
 }
 
-/** Single-pass frame membership for all frames (centre- inside rule). */
+/** Single-pass frame membership for all frames (centre- inside rule).
+ *  #533 spatial grid: frames bucketed into the 512px cells they cover
+ *  (frames spanning >64 cells go to an always-checked large list), so
+ *  a card centre only tests frames overlapping its cell instead of
+ *  O(cards x frames) per drag frame. Member order = nodes order. */
 export function frameMembersById(nodes: CanvasNode[]): Map<number, CanvasNode[]> {
   const frames = nodes.filter((n) => n.kind === "frame");
   const out = new Map<number, CanvasNode[]>(frames.map((f) => [f.id, []]));
   if (frames.length === 0) return out;
+  const CELL = 512;
+  const grid = new Map<string, CanvasNode[]>();
+  const large: CanvasNode[] = [];
+  for (const f of frames) {
+    const x1 = Math.floor(f.x / CELL);
+    const x2 = Math.floor((f.x + f.w) / CELL);
+    const y1 = Math.floor(f.y / CELL);
+    const y2 = Math.floor((f.y + f.h) / CELL);
+    if ((x2 - x1 + 1) * (y2 - y1 + 1) > 64) { large.push(f); continue; }
+    for (let gx = x1; gx <= x2; gx++)
+      for (let gy = y1; gy <= y2; gy++) {
+        const key = `${gx}:${gy}`;
+        const bucket = grid.get(key);
+        if (bucket) bucket.push(f);
+        else grid.set(key, [f]);
+      }
+  }
   for (const n of nodes) {
     if (n.kind === "frame") continue;
     const cx = n.x + n.w / 2;
     const cy = n.y + n.h / 2;
-    for (const f of frames) {
+    const bucket = grid.get(`${Math.floor(cx / CELL)}:${Math.floor(cy / CELL)}`);
+    if (bucket)
+      for (const f of bucket) {
+        if (cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h) {
+          out.get(f.id)?.push(n);
+        }
+      }
+    for (const f of large) {
       if (cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h) {
         out.get(f.id)?.push(n);
       }

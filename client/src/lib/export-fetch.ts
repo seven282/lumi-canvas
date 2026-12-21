@@ -27,3 +27,22 @@ export async function fetchExportBlob(
     return null;
   }
 }
+
+/** #534 progress notices throttled to 250ms / 5% steps (was one
+ *  showNotice + render per asset). First and final always emit. */
+export function makeThrottledProgress(
+  showNotice: (msg: string) => void,
+  label: string,
+  total: number,
+): (done: number) => void {
+  let lastAt = 0;
+  let lastPct = -1;
+  return (done: number) => {
+    const pct = total > 0 ? Math.floor((done / total) * 100) : 100;
+    const now = Date.now();
+    if (done < total && now - lastAt < 250 && pct - lastPct < 5) return;
+    lastAt = now;
+    lastPct = pct;
+    showNotice(`正在打包${label} ${done}/${total}…`);
+  };
+}

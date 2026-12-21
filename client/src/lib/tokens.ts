@@ -77,9 +77,10 @@ export const CONTENT_CANVAS_BG: StringMap = {
   mist: "#dfe8f2", sage: "#e2ead9",
 };
 
-/** Icon size ladder 13/15/17/22 (Lucide only). 12/14/16/18 are legacy off-ladder, ratcheted in check-tokens.mjs;
- *  larger size={} is avatar/button geometry. New call sites use a ladder value. */
-export const ICON_SIZE = { xs: 13, sm: 15, md: 17, lg: 22, } as const;
+/** Icon size ladder (#545): badge 11 (inline badge/lock glyphs), xs 13, sm 15, md 17, lg 22, xl 24 (empty-state
+ *  medallions; also the dense 24px icon-button box). Off-ladder literals ratcheted to zero in check-tokens.mjs;
+ *  larger size={} (28+) is avatar/button geometry. New call sites use a ladder token, never a bare number. */
+export const ICON_SIZE = { badge: 11, xs: 13, sm: 15, md: 17, lg: 22, xl: 24, } as const;
 
 /** Light-theme fallbacks for canvas code reading CSS vars: must match styles/tokens.css:root exactly. */
 export const LIGHT_TOKEN_FALLBACK: StringMap = {

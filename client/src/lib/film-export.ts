@@ -1,6 +1,7 @@
 // WebAudio, record MP4/WebM. Plan math: lib/shot-pipeline.ts.
 import { loadImageElement } from "./image-hash-annotations";
 import { fetchRequired } from "./export-fetch";
+import { mapWithConcurrency } from "./canvas-png-scale";
 import { planFilmExport, type PipelineAudio, type PipelineShot } from "./shot-pipeline";
 import { bezierOf, cutOffsetOf, exportFpsOf, frameInterpOn, handleOf, motionBlurOn, parsePropKeyframes, parseSpeedKeyframes, pipPlanAt, pipTransitionOf, pushCapOf, remapSpeedProgress, samplePropKeyframe, transAlignOf, transFeatherOf, type PipTransition } from "./keyframe-motion";
 
@@ -103,15 +104,34 @@ export async function exportMergedFilm(
     }
   }
   const videos = new Map<number, HTMLVideoElement>();
-  const videoUrls: string[] = []; // #535 revoked in finally below
-  if (mode !== "image") {
-    for (const shot of shots) {
-      checkAbort();
-      if (!shot.videoUrl) continue;
+  const allVideoEls: HTMLVideoElement[] = [];
+  const videoUrls: string[] = [];
+  // #535 full release: pause + drop src + load() forces the decoder
+  // to free buffers; revoking alone left elements holding blobs.
+  const releaseVideos = () => {
+    for (const video of allVideoEls) {
       try {
-        const res = await fetchRequired(shot.videoUrl);
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+      } catch { /* element already detached */ }
+    }
+    videos.clear();
+    allVideoEls.length = 0;
+    for (const u of videoUrls) URL.revokeObjectURL(u);
+    videoUrls.length = 0;
+  };
+  if (mode !== "image") {
+    // #535 prefetch at most 3 clips at once (was serial fetch+decode
+    // per shot); failures keep shot order for the error message.
+    const clipShots = shots.filter((s) => s.videoUrl);
+    const results = await mapWithConcurrency(clipShots, 3, async (shot) => {
+      try {
+        checkAbort();
+        const res = await fetchRequired(shot.videoUrl, { signal: opts.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const video = document.createElement("video");
+        allVideoEls.push(video);
         video.muted = true;
         video.playsInline = true;
         video.preload = "auto";
@@ -119,19 +139,29 @@ export async function exportMergedFilm(
         videoUrls.push(objectUrl);
         video.src = objectUrl;
         await new Promise<void>((resolve, reject) => {
-          video.onloadeddata = () => resolve();
-          video.onerror = () => reject(new Error("解码失败"));
-          setTimeout(() => reject(new Error("读取超时")), 8000);
+          const timer = setTimeout(() => reject(new Error("读取超时")), 8000);
+          video.onloadeddata = () => { clearTimeout(timer); resolve(); };
+          video.onerror = () => { clearTimeout(timer); reject(new Error("解码失败")); };
         });
         if (!video.videoWidth) throw new Error("解码失败");
-        videos.set(shot.id, video);
+        return { shot, video, error: null as Error | null };
       } catch (e) {
-        for (const u of videoUrls) URL.revokeObjectURL(u); // #535
-        throw new Error(
-          `「${shot.title || "未命名镜头"}」真视频读取失败（${e instanceof Error ? e.message : "未知错误"}），未用图片替代；只重出这一镜再导出`);
+        return { shot, video: null, error: e instanceof Error ? e : new Error("未知错误") };
       }
+    });
+    for (const r of results) if (r.video) videos.set(r.shot.id, r.video);
+    const failed = results.find((r) => r.error);
+    if (failed) {
+      releaseVideos();
+      if (opts.signal?.aborted || failed.error?.message === "导出已取消")
+        throw new Error("导出已取消");
+      throw new Error(
+        `「${failed.shot.title || "未命名镜头"}」真视频读取失败（${failed.error?.message ?? "未知错误"}），未用图片替代；只重出这一镜再导出`);
     }
   }
+  // #535 every exit below (unsupported recorder, abort, success)
+  // releases the clip elements and their ObjectURLs.
+  try {
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -377,9 +407,7 @@ export async function exportMergedFilm(
   } finally {
     if (recorder.state !== "inactive") recorder.stop();
     await stopped;
-    for (const u of videoUrls) URL.revokeObjectURL(u); // #535
   }
-  for (const video of videos.values()) video.pause();
   if (audioCtx) await audioCtx.close().catch(() => undefined);
   return {
     blob: new Blob(chunks, { type: mime.split(";")[0] }),
@@ -388,4 +416,7 @@ export async function exportMergedFilm(
     videoCount: videos.size,
     imageCount: shots.length - videos.size,
   };
+  } finally {
+    releaseVideos();
+  }
 }
