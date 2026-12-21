@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.81-blue)
+![version](https://img.shields.io/badge/version-1.6.82-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -208,7 +208,7 @@ server/src/
                        nodes-clone/nodes-edges/media/generation/
                        generation-place/library/ai/ai-ui/bookmarks/
                        subject-assets/subject-aux/ops/ops-trash/
-                       ai-models/import-cards/video-gen, 83 actions), viewer write guard
+                       ai-models/import-cards/video-gen/video-final, 83 actions), viewer write guard
   schema.ts            Drizzle data model (below)
   shared*.ts / core.ts validation, rate limiting, log redaction, server pure logic
 tests/                 unit + security + component-guard + behavior tests (bun:test)

@@ -38,7 +38,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
     exportMarkdown, finishGuide, zoomToSelection, folderInputRef, guideStep, handTool, insertFromLibrary, jumpToCard,
     notice, noticeLeaving, opening, pickLottieFor, recentCards, selected, setHandTool, setShowAssets,
     setShowLayers, setShowMinimap, setShowShortcuts, setShowTimeline, setTextToolArmed, setTheme, showGuide, showMinimap,
-    showSearch, showShortcuts, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg,
+    showSearch, showShortcuts, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg, aiOpen,
   } = p;
   return (
     <>
@@ -90,7 +90,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
         setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory} setShowLayers={setShowLayers} setShowMinimap={setShowMinimap}
         setShowSearch={setShowSearch} setShowShortcuts={setShowShortcuts} setShowTimeline={setShowTimeline} setShowUiGenerate={setShowUiGenerate} setTextToolArmed={setTextToolArmed}
         setTheme={setTheme} showGuide={showGuide} showMinimap={showMinimap} showNotice={showNotice} showSearch={showSearch}
-        showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} canvasBg={canvasBg} setCanvasBg={setCanvasBg} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode}
+        showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} canvasBg={canvasBg} setCanvasBg={setCanvasBg} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode} aiOpen={aiOpen}
       />
     </>
   );

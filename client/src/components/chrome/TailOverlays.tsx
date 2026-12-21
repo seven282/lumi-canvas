@@ -67,6 +67,8 @@ export const TailOverlays = memo(function TailOverlays(props: {
   setCanvasBg: (key: string) => void;
   tidyLayout: (mode?: "type" | "grid" | "rows") => void;
   toggleSmoothMode: (on: boolean) => void;
+  /** AI sheet open: guide hint moves top-centre, never covered. */
+  aiOpen?: boolean;
 }) {
   const {
     activeBoardId, addNode, batchInputRef, boards, dismissNotice, exportMarkdown,
@@ -88,7 +90,7 @@ export const TailOverlays = memo(function TailOverlays(props: {
   return (
     <>
         {guideHint && !opening && !showGuide && (
-          <div role="status" className="glass-panel absolute bottom-24 left-1/2 z-banner flex w-fit max-w-gutter -translate-x-1/2 items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-sm shadow-xl">
+          <div role="status" className={`glass-panel absolute left-1/2 flex w-fit max-w-gutter -translate-x-1/2 items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-sm shadow-xl ${props.aiOpen ? "top-20 z-dialog" : "bottom-24 z-banner"}`}>
             <span className="whitespace-nowrap">第一次来？三步上手</span>
             <Button variant="primary" size="sm" aria-label="看三步新手引导"
               onClick={() => { setGuideHint(false); setGuideStep(0); setShowGuide(true); }}>

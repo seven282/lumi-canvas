@@ -120,9 +120,10 @@ export function Radio(props: {
   );
 }
 
-/** Slider: native range with the shared.ui-slider spec (track, thumb, hit height) from styles/components-*.css.
- *  Controlled via `value`, or uncontrolled via `defaultValue` + `ref` for the animation-preview scrubber (driven
- *  imperatively per frame). */
+/** Slider: native range, shared .ui-slider spec (16px thumb,
+ *  14px `dense` for editor/panel rows; hit height separate).
+ *  A width className (w-20/w-24/w-full) replaces the default
+ *  flex-1 instead of being overridden by it (v1.6.82). */
 export function Slider(props: {
   value?: number;
   defaultValue?: number;
@@ -132,6 +133,7 @@ export function Slider(props: {
   max?: number;
   step?: number;
   disabled?: boolean;
+  dense?: boolean;
   className?: string;
   ref?: Ref<HTMLInputElement>;
 }) {
@@ -147,7 +149,8 @@ export function Slider(props: {
       defaultValue={props.defaultValue}
       disabled={props.disabled}
       onChange={(e) => props.onChange(Number(e.target.value))}
-      className={`ui-slider min-w-0 flex-1 ${props.className ?? ""}`}
+      className={`ui-slider min-w-0 ${props.dense ? "ui-slider-dense " : ""}${
+        props.className ? `shrink-0 ${props.className}` : "flex-1"}`}
     />
   );
 }

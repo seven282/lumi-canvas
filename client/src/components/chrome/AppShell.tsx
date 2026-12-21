@@ -340,6 +340,7 @@ export function OverlayLayer(p: OverlayProps) {
     }}
     onUndo={() => void undo()} onRedo={() => void redo()} setSelectedId={setSelectedId}
     onOpenAi={() => setShowAiChat(true)} onStudioAction={onStudioAction}
+    aiOpen={showAiChat}
     editorNode={nodes.find(isEditorNode) ?? null}
     boardName={activeBoard?.name ?? ""}
   />
@@ -373,7 +374,7 @@ export function OverlayLayer(p: OverlayProps) {
     noticeLeaving, opening, pickLottieFor, recentCards, selected, setHandTool, setShowAssets, setShowLayers,
     setShowMinimap, setShowShortcuts, setShowTimeline, setTextToolArmed, setTheme, showGuide, showMinimap, showSearch,
     showShortcuts, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg,
-      lockedGuideCount: lockedGuides.length,
+      lockedGuideCount: lockedGuides.length, aiOpen: showAiChat,
     }}
   />
   {(boardView || batchImageTool) && (

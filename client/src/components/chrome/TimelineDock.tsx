@@ -47,6 +47,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
   onOpenAi: () => void;
   onStudioAction: (a: StudioAction, node: CanvasNode, shot?: CanvasNode, range?: [number, number]) => void;
   editorNode: CanvasNode | null;
+  aiOpen?: boolean;
   deleteNodes: { mutate: (ids: number[]) => void };
 }) {
   const {
@@ -188,6 +189,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
         {/* Minimap */}
         {showMinimap && !showTimeline && nodes.length > 0 && (
           <Minimap
+            raised={props.aiOpen}
             nodes={nodes}
             viewport={viewport}
             canvasW={canvasSize.w}

@@ -167,12 +167,14 @@ describe("chrome 胶囊行为", () => {
     const menu = renderToString(<ZoomBar {...base} showZoomMenu canUndo />);
     expect(menu).toContain("适应全部");
     expect(menu).toContain("100%");
-    // v1.6.81 mobile bar: AI entry + more menu; assistant open
-    // hides the whole bar so it never covers the sheet.
+    // v1.6.82 coexistence: assistant open never hides the bar;
+    // it raises above the sheet's reserved strip instead.
     const bar = renderToString(<ZoomBar {...base} onOpenAi={noop} />);
     expect(bar).toContain('aria-label="AI助手"');
     expect(bar).toContain('aria-label="底栏更多"');
-    expect(renderToString(<ZoomBar {...base} aiOpen />)).toBe("");
+    const co = renderToString(<ZoomBar {...base} aiOpen />);
+    expect(co).toMatch(/43%/);
+    expect(co).toMatch(/z-dialog/);
   });
   test("panels 小组件：SidePanelHeader/PromptScore/CutoutSlider", () => {
     expect(renderToString(<SidePanelHeader icon={<span>i</span>} title="属性" subtitle="镜头卡" onClose={noop} closeLabel="关闭属性" />)).toContain("属性");

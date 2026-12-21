@@ -41,11 +41,18 @@ export function editorClips(
       audioByShot.set(sid, [...(audioByShot.get(sid) ?? []),
         n.title || "音频"]);
   }
+  const byId = new Map(nodes.map((n) => [n.id, n]));
   let start = 0;
   return shots.map((shot, index) => {
     const dur = clipSeconds(shot.data) || 3;
+    // Poster = linked first-frame card when the shot itself has
+    // no image, so monitor/timeline never show a blank clip.
+    const frame = byId.get(Number(shot.data.firstFrameId));
+    const poster = shot.thumbUrl ?? shot.imageUrl ??
+      frame?.thumbUrl ?? frame?.imageUrl ?? null;
     const clip: EditorClip = {
-      shot, index, start, dur, media: resolveShotMedia(shot),
+      shot, index, start, dur,
+      media: resolveShotMedia(shot, poster),
       subtitle: subtitleLine(shot.data),
       audio: (audioByShot.get(shot.id) ?? []).join("、") ||
         shot.data.sound || shot.data.dialogue || "",

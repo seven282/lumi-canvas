@@ -205,7 +205,7 @@ export function EditorTimeline(props: {
           }}>
           <Trash2 size={ICON_SIZE.md} /></IconButton>
         <label className="flex items-center gap-1 text-xs text-dim">缩放
-          <Slider label="时间线缩放" min={16} max={160} step={4}
+          <Slider dense label="时间线缩放" min={16} max={160} step={4}
             value={px} className="w-24" onChange={props.onPx} />
         </label>
         <ToggleChip size="sm" aria-label="适应全部时间线"
