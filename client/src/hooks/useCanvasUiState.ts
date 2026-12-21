@@ -146,7 +146,7 @@ export function useCanvasUiState() {
       return [];
     }
   });
-  const pendingFocusRef = useRef<{ boardId: number; nodeId: number } | null>(null,);
+  const pendingFocusRef = useRef<{ boardId: number; nodeId: number; box?: Pick<CanvasNode, "x" | "y" | "w" | "h">; moved?: boolean } | null>(null,);
   const finishGuide = useCallback(() => {
     setShowGuide(false);
     setGuideStep(0);
