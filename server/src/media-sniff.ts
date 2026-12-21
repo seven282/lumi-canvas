@@ -43,6 +43,11 @@ export function sniffImageMime(bytes: Uint8Array): string | null {
 }
 
 export const IMAGE_MIMES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+// Shared upload error copy (v1.6.56): one definition for
+// uploadImage and importCards instead of repeated literals.
+export const IMAGE_MIME_ERROR = "只支持 PNG、JPEG、WebP 或 GIF 图片。";
+export const IMAGE_SIZE_ERROR = "图片太大了，请选 12MB 以内的图片。";
+export const IMAGE_DATA_ERROR = "图片数据损坏，或格式和扩展名对不上。";
 
 /** Magic-byte audio sniffing for the formats the client accepts.
  *  Returns a canonical MIME (stored as the blob content type, so

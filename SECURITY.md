@@ -19,10 +19,13 @@
   一个组件（新标签页 + noopener），全站无 window.open。
 - SQL 全参数化（Drizzle），无硬编码密钥。
 - 生成/AI 接口有速率限制与操作日志（画布内「运行状态」可查）。
-- 74 个 action 全部有 Zod 请求/响应 schema，边界校验全覆盖
+- 76 个 action 全部有 Zod 请求/响应 schema，边界校验全覆盖
   （冒烟测试守卫）；lint 禁硬编码密钥模式与原始 HTML 注入。
 - 日志脱敏：邮箱、token/bearer、data URL、长串 ID 掩盖后
   才落 ops/activity 日志（`redactLogText` 双镜像 + 测试）。
+- 批量导入（v1.6.56）：`importCards` 图片走 base64 +
+  魔数与 12MB 校验（同单图上传），`importKey` 幂等去重；
+  viewer 写守卫同其他写 action，只读角色不可导入。
 - 依赖卫生门禁（声明必在用、版本锁定）+ Dependabot 每周
   更新与漏洞告警；未用依赖 recharts/直连 zod 已移除。
 

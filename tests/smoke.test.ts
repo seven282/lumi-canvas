@@ -36,7 +36,7 @@ describe("boot smoke", () => {
 });
 
 describe("action registry smoke", () => {
-  const domains = ["boards", "boards-snapshots", "nodes", "nodes-edges", "nodes-clone", "media", "generation", "generation-place", "library", "ai", "ai-ui", "ops", "ops-trash", "bookmarks", "subject-assets", "ai-models"];
+  const domains = ["boards", "boards-snapshots", "nodes", "nodes-edges", "nodes-clone", "media", "generation", "generation-place", "library", "ai", "ai-ui", "ops", "ops-trash", "bookmarks", "subject-assets", "ai-models", "import-cards"];
 
   test("every action has description + request schema (input boundary)", () => {
     let total = 0;
@@ -51,7 +51,7 @@ describe("action registry smoke", () => {
       expect(responses).toBe(actions);
       total += actions;
     }
-    expect(total).toBe(75); // all domains incl. subject-assets + ai-models
+    expect(total).toBe(76); // all domains incl. subject-assets + ai-models + import-cards
   });
 
   test("entry merges all domains; API docs list every action", () => {

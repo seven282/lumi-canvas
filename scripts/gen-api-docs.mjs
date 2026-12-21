@@ -22,7 +22,7 @@ const DOMAINS = [
   ["subject-assets", "主体资产包"],
   ["ops", "运行状态与健康检查"],
   ["ops-trash", "回收站"],
-  ["ai-models", "自有 AI 模型（BYOK）"],
+  ["ai-models", "自有 AI 模型（BYOK）"], ["import-cards", "批量导入卡片"],
 ];
 
 // v1.6.16: ai-ui/bookmarks/subject-assets were missing here, so

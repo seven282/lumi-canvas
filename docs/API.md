@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 75 个 action，按域拆分：
+共 76 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -161,3 +161,9 @@
 | `deleteAiModel` | 删除一个自有 AI 模型配置，连同服务端保存的 Key 一起删掉。 |
 | `clearAiModelKeys` | 一键清空全部自有 AI 模型的 Key（配置保留，Key 抹掉）；Key 明文存服务端数据库，怀疑泄露时用它全部作废。 |
 | `testAiModel` | 测试自有 AI 模型连接：用填好的地址/模型名/Key（或已保存配置）发一条最小请求，返回是否连通与耗时。 |
+
+## 批量导入卡片（`server/src/actions/import-cards.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `importCards` | 把一批新卡片（可带图片）整行加到画布现有内容上方，不遮挡已有卡；同一 importKey 重跑不重复建卡。 |

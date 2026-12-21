@@ -1,7 +1,7 @@
 // Component engineering (v1.0.0): media actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { audioFamilyOf, decodeBase64Strict, IMAGE_MIMES, sanitizeLottie, sniffAudioMime, sniffImageMime } from "../media-sniff";
+import { audioFamilyOf, decodeBase64Strict, IMAGE_DATA_ERROR, IMAGE_MIME_ERROR, IMAGE_MIMES, IMAGE_SIZE_ERROR, sanitizeLottie, sniffAudioMime, sniffImageMime } from "../media-sniff";
 import { clampData, parseDataStrict } from "../core";
 import { getNodeRow, KIND_LABELS, logActivity, recordOps, enforceRateLimit, deleteBlobIfUnreferenced, discardBlob, casUpdateNodeAndTouchBoard } from "../shared";
 import { idSchema } from "../validation";
@@ -42,7 +42,7 @@ export const mediaActions = {
     }),
     async handler(ctx, args) {
       if (!IMAGE_MIMES.includes(args.mimeType)) {
-        throw new Error("只支持 PNG、JPEG、WebP 或 GIF 图片。");
+        throw new Error(IMAGE_MIME_ERROR);
       }
       const node = await getNodeRow(ctx, args.nodeId);
       await enforceRateLimit(ctx, "upload", "uploadImage", node.boardId);
@@ -53,14 +53,14 @@ export const mediaActions = {
         throw new Error("Lottie 卡不能放图片，请上传 Lottie JSON 动画文件。");
       }
       const bytes = decodeBase64Strict(args.dataBase64);
-      if (!bytes) throw new Error("图片数据损坏，请重新选择文件。");
+      if (!bytes) throw new Error(IMAGE_DATA_ERROR);
       if (bytes.byteLength > 12 * 1024 * 1024) {
-        throw new Error("图片太大了，请选 12MB 以内的图片。");
+        throw new Error(IMAGE_SIZE_ERROR);
       }
       // Magic bytes must agree with the declared type: a renamed
       // HTML/SVG/script file is never stored as an "image".
       if (sniffImageMime(bytes) !== args.mimeType) {
-        throw new Error("这个文件不是有效的图片，或格式和扩展名对不上。");
+        throw new Error(IMAGE_DATA_ERROR);
       }
       const ext = args.mimeType.split("/")[1] ?? "png";
       const key = `nodes/${args.nodeId}/${crypto.randomUUID()}.${ext}`;

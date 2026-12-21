@@ -1,26 +1,19 @@
-// Integration tests (v1.6.8, code-review P1; expanded review
-// item 23): the real server action handlers against a real
-// in-memory SQLite database built from the shipped drizzle
-// migrations — not pure-logic chains. Every call goes through
-// the action's own request schema first (request.parse), so
-// boundary validation (lengths, enums, defaults, the
-// optimistic-lock datetime refine) is tested with the handler,
-// exactly as the runtime invokes it. Coverage is counted by
-// action name and asserted at the measured 75 of 75 at the
-// bottom (fix 280): the AI/generation actions run against
-// injected fakes (ctx.tool.generate_media, ctx.inference,
-// ctx.agent.spawnTask, setByokFetchForTest) instead of a live
-// model, including source-card-deleted-mid-generation and
-// generation-failure cleanup paths. The floor only rises.
-// In CI the SDK is the tests/sdk-shim.ts stand-in (identity
-// defineAction, same schema subset); locally the real SDK
-// (real zod) is used. The handler shape is identical either
-// way.
+// Integration tests (v1.6.8, expanded review item 23): real
+// server action handlers against a real in-memory SQLite DB
+// built from the shipped drizzle migrations. Every call goes
+// through the action's own request schema first, exactly as
+// the runtime invokes it. Coverage is counted by action name
+// and asserted at the measured 76 of 76 at the bottom (fix
+// 280); AI/generation actions run against injected fakes
+// (generate_media/inference/spawnTask/BYOK fetch), including
+// failure-cleanup paths. The floor only rises. In CI the SDK
+// is the tests/sdk-shim.ts stand-in; locally the real SDK.
 import { describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Actions } from "../server/src/actions";
 import { registerGenerationCases } from "./fixD-generation-cases";
+import { registerImportCases } from "./import-cards-cases";
 import { applyMigrations } from "./migration-harness";
 
 function makeCtx() {
@@ -586,12 +579,14 @@ describe("integration: getBoardViewport rect paging (v1.6.55)", () => {
   });
 });
 
+registerImportCases({ call, makeCtx, PNG_1PX });
+
 registerGenerationCases({ call, makeCtx, seedBoard, PNG_1PX });
 
 describe("integration: action coverage count (fix 280)", () => {
-  test("all 75 of 75 actions exercised through schema + handler (floor only rises)", () => {
+  test("all 76 of 76 actions exercised through schema + handler (floor only rises)", () => {
     const total = Object.keys(Actions).length;
-    expect(total).toBe(75);
-    expect(coveredActions.size).toBeGreaterThanOrEqual(75);
+    expect(total).toBe(76);
+    expect(coveredActions.size).toBeGreaterThanOrEqual(76);
   });
 });

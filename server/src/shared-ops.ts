@@ -6,21 +6,10 @@ import * as schema from "./schema";
 import { redactLogText } from "./core";
 
 export const KIND_LABELS: Record<string, string> = {
-  text: "文字",
-  character: "人物",
-  image: "参考图",
-  prompt: "提示词",
-  shot: "镜头",
-  note: "便签",
-  ipadapter: "IP-Adapter",
-  instantid: "InstantID",
-  frame: "分组框",
-  comment: "批注",
-  shape: "图形",
-  audio: "音频",
-  subject: "主体",
-  ui: "UI 设计",
-  lottie: "Lottie 动画",
+  text: "文字", character: "人物", image: "参考图", prompt: "提示词",
+  shot: "镜头", note: "便签", ipadapter: "IP-Adapter", instantid: "InstantID",
+  frame: "分组框", comment: "批注", shape: "图形", audio: "音频",
+  subject: "主体", ui: "UI 设计", lottie: "Lottie 动画",
 };
 
 export async function boardNameOf(ctx: Ctx, boardId: number | null): Promise<string> {
