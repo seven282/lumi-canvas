@@ -1,4 +1,3 @@
-// Canvas appearance controls （画布网格密度 + 画布背景色): both are per-device canvas preferences, switchable here and from the
 // command palette.
 import { CANVAS_BG_PRESETS } from "../../lib/canvas-appearance";
 import { GRID_DENSITIES, type GridDensity } from "../../lib/shortcuts";

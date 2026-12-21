@@ -57,13 +57,11 @@ export function AssetList(props: {
   const [showFilters, setShowFilters] = useState(false);
   const [similarForId, setSimilarForId] = useState<number | null>(null);
   const [smartGroup, setSmartGroup] = useState(false);
-  // Smart albums （智能相册）: picture cards by time; picking one filters this same list to its pictures.
   const [albumView, setAlbumView] = useState(false);
   const [albumFilter, setAlbumFilter] = useState<SmartAlbum | null>(null);
   const [cleanupFilter, setCleanupFilter] = useState<CleanupSuggestion | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(null);
   const [sortMode, setSortMode] = useState<AssetSortMode>("default");
-  // #392: geometry-only changes (drag frames) reuse the previous node array for derivations — content identity
   // (id/title/kind/color/data ref/image) is what they read.
   const stableRef = useRef<CanvasNode[]>(props.nodes);
   const stableNodes = useMemo(() => {
@@ -71,7 +69,6 @@ export function AssetList(props: {
       stableRef.current = props.nodes;
     return stableRef.current;
   }, [props.nodes]);
-  // Fix 284: O(N) derivations memoised on nodes + filter inputs.
   const usageCounts = useMemo(() => assetUsageCounts(stableNodes, props.edges), [stableNodes, props.edges]);
   // Big boards: render in slices so opening the list stays instant.
   const [visibleLimit, setVisibleLimit] = useState(150);
@@ -116,8 +113,6 @@ export function AssetList(props: {
     if (albumFilter && !albumFilter.nodeIds.includes(n.id)) return false;
     return matchedIds == null || matchedIds.has(n.id);
   }), [props.nodes, kindFilter, tagFilter, favOnly, collectionFilter, colorFilter, cleanupFilter, statusFilter, albumFilter, matchedIds]);
-  // Search-result navigation: while searching, the visible hits (search + active filters) form the walk list, in
-  // canvas reading order. Report it up so prev/next works from the panel and from the floating capsule after the
   // panel closes; the current hit survives list changes as long as it is still a hit.
   const searchHits = useMemo(() => (query.trim() ? orderSearchHits(filtered) : []), [query, filtered]);
   const searchHitIds = searchHits.map((n) => n.id);
@@ -162,7 +157,6 @@ export function AssetList(props: {
   const shown = useMemo(() => sortAssets(filtered, sortMode, usageCounts).slice(0, visibleLimit), [filtered, sortMode, usageCounts, visibleLimit]);
   const frames = useMemo(() => shown.filter((n) => n.kind === "frame"), [shown]);
   const smartGroups = useMemo(() => (smartGroup ? smartGroupsOf(shown) : []), [smartGroup, shown]);
-  // one frameMembersById sweep (memoised on the node list + shown ids) instead of rescanning every node per frame
   // for groupedIds and again per frame while rendering.
   const shownIdsKey = shown.map((n) => n.id).join(",");
   const grouping = useMemo(() => {
@@ -544,5 +538,4 @@ export function AssetList(props: {
 
 export { BookmarkMenu } from "./BookmarkMenu";
 
-// v1.3.4 split: the cross-project library lives in LibraryPanel.tsx.
 export { LibraryPanel, type LibraryItem } from "./LibraryPanel";

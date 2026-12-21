@@ -1,4 +1,3 @@
-// Card top-bar tail (review #420 split): text/shape menus,
 // layer lock, inspector toggle and the more-menu, split from
 // CardTopBar so neither file sits at the size cap.
 import { DarkBarButton, DarkBarDivider } from "../../ui/Button";

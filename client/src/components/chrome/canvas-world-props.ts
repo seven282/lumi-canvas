@@ -6,6 +6,7 @@ import type { OverlayLayer, ShapeStyle } from "../../lib/card-layers";
 import type { LockedGuide } from "../../lib/canvas-groups";
 import type { TextStyle } from "../../lib/text-style";
 import type { CanvasEdge, CanvasNode, SnapGuides, Viewport, NodeMap } from "../../lib/types";
+import type { StudioActionFn } from "../../lib/studio";
 
 export interface CanvasWorldProps extends BoardChromeProps {
   activeLayerId: string | null;
@@ -88,4 +89,5 @@ export interface CanvasWorldProps extends BoardChromeProps {
   viewport: Viewport;
   visibleEdges: CanvasEdge[];
   visibleNodes: CanvasNode[];
+  onStudioAction: StudioActionFn;
 }

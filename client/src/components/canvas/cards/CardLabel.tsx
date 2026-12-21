@@ -1,4 +1,3 @@
-// Card title label （卡片标题 + 颜色标记色点): the name above the card's top-left corner, with the colour-mark dot so batch
 // colour marks read at a glance.
 import { clamp } from "../../../lib/primitives";
 import { KIND_META } from "../../../lib/kind-meta";

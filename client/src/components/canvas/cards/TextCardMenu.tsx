@@ -27,10 +27,9 @@ export function TextCardMenu(input: {
                       ? "文字颜色"
                       : "文字背景色"
                 }
-                tone="dark" layer="rail" flipUp={barFlipped} className={`left-0 whitespace-normal ${
-                  barFlipped ? "bottom-full mb-1.5" : "top-full mt-1.5"
+                tone="dark" layer="rail" flipUp={barFlipped} className={`left-0 w-56 whitespace-normal ${
+                  barFlipped ? "bottom-full mb-1.5 origin-bottom-left" : "top-full mt-1.5 origin-top-left"
                 }`}
-                style={{ width: 232, transformOrigin: barFlipped ? "0 100%" : "0 0", }}
               >
                 {textMenu === "preset" &&
                   TEXT_PRESETS.map((preset) => (

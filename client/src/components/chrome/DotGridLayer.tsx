@@ -1,4 +1,3 @@
-// Canvas dot grid (fix 300): independent oversized layer moved
 import { DOT_LAYER_INSET, dotGridLayer } from "../../lib/dot-grid";
 
 export function DotGridLayer(props: {

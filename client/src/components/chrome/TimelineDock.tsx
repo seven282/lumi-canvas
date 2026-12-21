@@ -1,4 +1,4 @@
-import { memo, useMemo, useState, type RefObject } from "react";
+import { memo, useEffect, useMemo, useState, type RefObject } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { sortedShots } from "../../lib/node-utils";
 import { planShotGeneration } from "../../lib/shot-pipeline";
@@ -38,16 +38,18 @@ export const TimelineDock = memo(function TimelineDock(props: {
   viewport: Viewport;
   runGenerationQueue: RunGenerationQueueFn;
   logClient: LogClient;
+  videoFocus: { shotId: number; nonce: number } | null;
 }) {
   const {
     addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList, exportStoryboardBatch, showNotice,
     exportSubtitles, exportSubtitlesAss, boardName, updateNode, batchUpdateNodes, focusNode, nodes, readOnly, reorderShots,
     selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
-    timelinePreview, viewport, runGenerationQueue, logClient,
+    timelinePreview, viewport, runGenerationQueue, logClient, videoFocus,
   } = props;
   const shots = useMemo(() => sortedShots(nodes), [nodes]);
   const film = useFilmExport({ shots, nodes, edges, boardName, showNotice, logClient, });
   const [showVideoGen, setShowVideoGen] = useState(false);
+  useEffect(() => { if (videoFocus) setShowVideoGen(true); }, [videoFocus]);
   // Pipeline: per-shot generation queue (accepted shots skip,
   // only unchecked / needs-fix re-run — never whole-film).
   const generateShots = async () => {
@@ -154,6 +156,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
         )}
         {showVideoGen && (
           <VideoGenDialog
+            focusShotId={videoFocus?.shotId ?? null}
             shots={shots}
             nodes={nodes}
             edges={edges}

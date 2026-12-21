@@ -1,4 +1,3 @@
-// Component engineering: export menu split verbatim from TopBar.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { exportPreflight } from "../../lib/video-rhythm";
 import { ICON_SIZE } from "../../lib/tokens";
 import { ExportMenuItem } from "../panels/ExportMenuItem";

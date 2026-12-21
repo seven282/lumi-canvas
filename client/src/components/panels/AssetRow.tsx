@@ -1,4 +1,3 @@
-// One asset-list row: thumbnail/icon, title, summary, similar/preview/hide/fav.
 import { localeTag } from "../../lib/i18n"; import { staggerDelay } from "../../lib/motion";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
@@ -13,7 +12,6 @@ import { Eye, EyeOff, Maximize, Sparkles } from "lucide-react";
 import { FavoriteStar } from "../ui/Feedback";
 import { IconButton, RowButton } from "../ui/Button";
 
-// Memoised (fix 284): props are narrowed to per-row values (isCurrentHit / isSimilar / frameMemberCount instead of
 // the whole node list + ids) so chromePropsEqual can actually skip unchanged rows when the panel re-renders.
 export const AssetRow = memo(function AssetRow(props: {
   node: CanvasNode;

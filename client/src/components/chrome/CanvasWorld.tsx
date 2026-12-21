@@ -12,6 +12,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 const EMPTY_REFS: string[] = [];
+const EMPTY_NODES: CanvasNode[] = [];
 export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
   const {
     activeBoardId, activeLayerId, canvasSize, commitTextEdit, connectFromId,     copyNodePack, deleteEdge, deleteNode, deleteNodes, draggingId, duplicateNode,
@@ -28,10 +29,9 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
     toggleLayerLock, toggleLock, togglePin, updateEdgeLabel, updateShapeStyle, updateTextStyle,
     viewport, visibleNodes,
   } = props;
-  // Per-card derived data once per data change: these used to run inside every card render — O(cards x shots) per
-  // pan. Split: board-wide derivations depend only on the node set; only the visible sort follows the viewport.
   const derived = useMemo(() => {
-    const shotIndexById = new Map(sortedShots(nodes).map((n, i) => [n.id, i]));
+    const shots = sortedShots(nodes);
+    const shotIndexById = new Map(shots.map((n, i) => [n.id, i]));
     const membersByFrame = frameMembersById(nodes);
     const memberCountById = new Map<number, number>();
     const slotCountById = new Map<number, number>();
@@ -42,7 +42,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
       if (n.kind === "character") slotCountById.set(n.id, slotFilledCount(n, nodes, allIds));
       if (n.kind === "subject") subjectRefsById.set(n.id, (n.data.refIds ?? "").split(",").map(Number).filter((v) => v > 0).map((id) => nodeById.get(id)).filter((x): x is CanvasNode => x != null && hasCardImage(x)).map((x) => x.thumbUrl ?? x.imageUrl ?? ""));
     }
-    return { shotIndexById, memberCountById, slotCountById, subjectRefsById };
+    return { shots, shotIndexById, memberCountById, slotCountById, subjectRefsById };
   }, [nodes, nodeById]);
   const sortedVisible = useMemo(
     () => [...visibleNodes].sort((a, b) => a.z + (isPinned(a) ? 100000 : 0) - (b.z + (isPinned(b) ? 100000 : 0))),
@@ -246,6 +246,10 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                       : staggerBoardId != null && staggerBoardId === activeBoardId ? Math.min(i * 0.5, 4.5) : null
                   }
                   onNotice={showNotice}
+                  studioShots={node.data.cardType ? derived.shots : EMPTY_NODES}
+                  studioNodes={node.data.cardType ? nodes : EMPTY_NODES}
+                  onStudioAction={props.onStudioAction}
+                  onSelectShot={(id) => setSelectedId(id)}
                   onPointerDown={(e) => onNodePointerDown(e, node)}
                   onResizePointerDown={(e) => onResizePointerDown(e, node)}
                   onResizeBy={(dw, dh) => props.onResizeBy(node, dw, dh)}

@@ -67,7 +67,6 @@ export function AiChatComposer(props: {
     el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
   }, [input]);
   const activeRefs = props.refs.filter((n) => !dismissedIds.includes(n.id));
-  // One selected card drives the quick tags; removing its chip (or its picture reference) drops that context too.
   const aiNode = single && !dismissedIds.includes(single.id) ? single : null;
   const nodeChip = aiNode && !hasCardImage(aiNode) ? aiNode : null;
 

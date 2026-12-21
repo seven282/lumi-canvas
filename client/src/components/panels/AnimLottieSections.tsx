@@ -46,7 +46,6 @@ export function LottiePlayer(props: {
   const loop = props.settings.loop;
   const speed = props.settings.speed;
   const playing = props.playing;
-  // Latest intent, read when the async load lands: a pause from reduced motion / off-screen / background that
   // arrives while the JSON is still loading must not autoplay on arrival.
   const playingRef = useRef(playing);
   playingRef.current = playing;
@@ -131,7 +130,6 @@ export function LottieSection(props: {
   showNotice: ShowNotice;
 }) {
   const s = lottieSettingsOf(props.data);
-  // Same autoplay policy as the canvas card: reduced motion / off-screen / background pause + resume, manual pause
   // stays paused — lib/lottie-playback.ts via useLottiePlayback.
   const { playing, toggle, observeRef } = useLottiePlayback();
   const [busy, setBusy] = useState<"json" | "html" | null>(null);

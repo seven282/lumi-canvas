@@ -45,7 +45,6 @@ export function GanttBoard(props: {
       />
     </span>
   );
-  // Header subtitle: live stats only. The "还没有…" guidance sentences the summary libs return stay out of the header
   // — the empty state below says the next step in one line.
   const subtitle = [
     model.rows.length && model.summary,

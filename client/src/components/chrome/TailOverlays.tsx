@@ -79,7 +79,6 @@ export const TailOverlays = memo(function TailOverlays(props: {
     showMinimap, showNotice, showSearch, showShortcuts, smoothMode, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg,
     tidyLayout, toggleSmoothMode,
   } = props;
-  // Review #454: one-time non-modal hint; the guide itself only
   // opens on click (empty canvas / help keep their entries).
   const [guideHint, setGuideHint] = useState(() => {
     try { return window.localStorage.getItem("canvas-guide-v1") !== "done"; }

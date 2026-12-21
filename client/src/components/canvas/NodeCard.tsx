@@ -22,7 +22,6 @@ export type { NodeCardProps } from "./cards/NodeCardProps";
 
 
 function nodeCardPropsEqual(a: NodeCardProps, b: NodeCardProps): boolean {
-  // Memo compare: viewportX/Y matter only for the primary card; callbacks capture the same node while identity is
   // unchanged. Unchanged cards skip pan frames entirely.
   for (const key of Object.keys(a) as (keyof NodeCardProps)[]) {
     if (key.startsWith("on")) continue;
@@ -124,7 +123,6 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
   const isAdapterKind =
     node.kind === "ipadapter" || node.kind === "instantid";
   const [moreOpen, setMoreOpen] = useState(false);
-  // Ports reveal on hover (desktop) / selection (touch): the clickable port only exists while revealed, so an
   // invisible control never sits on the canvas edge.
   const [hovered, setHovered] = useState(false);
   // Card picture animation plays on select/hover only, via direct DOM writes (no per-frame re-render).
@@ -272,7 +270,6 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
         className={`node-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-selection ${props.dragging ? "node-card--dragging" : ""} ${props.highlighted ? "node-highlight" : ""} absolute inset-0 flex cursor-grab flex-col text-left active:cursor-grabbing ${isShape ? "overflow-visible" : "overflow-hidden"} ${isFrame ? "r-lg" : isText || isShape ? "rounded-xl" : "rounded-card border"}`}
         style={{
           transform: rotationOf(node) ? `rotate(${rotationOf(node)}deg)` : undefined,
-          // Background colour and border are their own layers
           // (rendered as absolute divs below), not container paint.
           background: "transparent",
           borderColor: "transparent",

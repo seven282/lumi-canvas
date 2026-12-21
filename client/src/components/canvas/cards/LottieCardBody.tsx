@@ -15,7 +15,6 @@ export function LottieCardBody(props: {
   node: CanvasNode;
 }) {
   const { favorite, layerLocked, layerVis, node } = props;
-  // Autoplay policy: reduced motion / off-screen / background pause + resume, manual pause stays paused — see
   // lib/lottie-playback.ts. The button below is the only control.
   const { playing: lottiePlaying, pauseReason, toggle, observeRef } = useLottiePlayback();
   return (

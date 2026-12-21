@@ -1,4 +1,3 @@
-// Card top-bar text-style group (review #420 split).
 import { DarkBarButton, DarkBarDivider } from "../../ui/Button";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { clamp } from "../../../lib/primitives";

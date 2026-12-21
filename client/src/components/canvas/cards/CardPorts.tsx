@@ -16,7 +16,6 @@ export function CardPorts(props: {
 }) {
   const { node } = props;
   const meta = KIND_META[node.kind];
-  // Review11: transparent hit layer counter-scaled so the port
   // stays >=44 screen px at any zoom (visual dot unchanged).
   const hit = Math.min(120, Math.max(14, 44 / props.viewportK));
   return (

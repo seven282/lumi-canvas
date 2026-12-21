@@ -9,6 +9,7 @@ import { MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
 import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRight, Minus, Square, FileText, Image as ImageIcon, PersonStanding, Clapperboard, Link2, Frame, Upload, MoreHorizontal, Fingerprint, LayoutDashboard, Sparkles, AudioLines, CirclePlay, Files, FolderUp, LayoutTemplate, StickyNote, MessageSquarePlus, Blend, ScanFace } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
 import type { ShowNotice, AddNodeFn, SetIdState, SetBoolState } from "../../lib/app-shared";
+import { EDITOR_NODE } from "../../lib/studio";
 
 export const LeftRail = memo(function LeftRail(props: {
   addNode: AddNodeFn;
@@ -46,7 +47,6 @@ export const LeftRail = memo(function LeftRail(props: {
     setTextToolArmed, showMoreTools, showNotice, showShapeMenu, textToolArmed,
   } = props;
   const railRef = useRef<HTMLElement | null>(null);
-  // Opening or resizing returns the rail to its first tool; otherwise a prior internal scroll can hide 选择/抓手 with
   // no visible scrollbar to explain where they went.
   useEffect(() => {
     if (readOnly) return;
@@ -240,6 +240,10 @@ export const LeftRail = memo(function LeftRail(props: {
                       scroll leaving={moreToolsPresence.leaving} className="chrome-rail-menu max-h-rail-menu origin-top-left overflow-y-auto"
                     >
                       <MenuGroup>添加</MenuGroup>
+                      <MenuItem type="button" role="menuitem" aria-label="新建多轨剪辑器节点" onClick={() => { setShowMoreTools(false); addNode("frame", undefined, EDITOR_NODE); }}>
+                        <Clapperboard size={ICON_SIZE.md} className="shrink-0 text-accent" /> 多轨剪辑器
+                        <span className="menu-hint">预览 · 视频/字幕/音频轨</span>
+                      </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建主体卡"  onClick={() => { setShowMoreTools(false); addNode("subject"); }}>
                         <Fingerprint size={ICON_SIZE.md} className="shrink-0 text-accent" /> 主体
                         <span className="menu-hint">多参考图 · 转文字描述</span>

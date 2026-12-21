@@ -1,4 +1,3 @@
-// Batch watermark dialog （批量打水印): one mark for every selected picture, exported as a ZIP of PNGs. Opens only from
 // the multi-select bar's 更多 menu; canvas originals are never changed.
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";

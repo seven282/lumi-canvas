@@ -1,7 +1,6 @@
 import { setFailureNoticeText } from "@hatch/space-sdk/client";
 import { t } from "./lib/i18n";
 import { useLocale } from "./hooks/useLocale";
-// App.tsx is the composition layer only: primitives, panels, hooks, lib logic and tokens live in their own modules
 // (docs/COMPONENTS.md).
 
 import { collectDroppedFiles } from "./lib/drop-files";
@@ -50,6 +49,7 @@ import { useCanvasUiState } from "./hooks/useCanvasUiState";
 import { usePresentation } from "./hooks/usePresentation";
 import { useMenuArrowKeys } from "./hooks/useMenuArrowKeys";
 import { useAppReminders } from "./hooks/useAppReminders";
+import { useStudioActions, type VideoFocus } from "./hooks/useStudioActions";
 
 
 setFailureNoticeText(() => t("actionFailed"));
@@ -210,6 +210,11 @@ export function App() {
   } = useTimelineActions({
     activeBoardId, batchUpdateNodes, edges, invalidateBoard, patchBoard, nodes, showNotice,
     updateNode,
+  });
+  const [videoFocus, setVideoFocus] = useState<VideoFocus | null>(null);
+  const onStudioAction = useStudioActions({
+    nodes, readOnly, batchUpdateNodes, updateNode, invalidateBoard, patchBoard,
+    pickImageFor, setSelectedId, setShowTimeline, setVideoFocus, showNotice,
   });
   const {
     pickAudioFor, onAudioChosen,
@@ -383,7 +388,7 @@ export function App() {
                 setConnectFromId, setContextMenu, setEdgeInsertId, setEdgeLabelDraft, setEditingTextId, setInspectorFocus, setOpenPanel, setPreviewId,
                 setPrototypeStartId, setSelectedEdgeId, setSelectedId, setSelectedIdState, setUiEditorId, showNotice, snapGuides, spaceDownRef,
                 staggerBoardId, toggleFavorite, toggleLayerLock, toggleLock, togglePin, updateEdgeLabel, updateShapeStyle, updateTextStyle,
-                viewport, visibleEdges, visibleNodes,
+                viewport, visibleEdges, visibleNodes, onStudioAction,
               }}
               onResizeBy={(node, dw, dh) => updateNode.mutate({ id: node.id, w: Math.min(3000, Math.max(40, node.w + dw)), h: Math.min(3000, Math.max(24, node.h + dh)) })}
             />
@@ -466,7 +471,7 @@ export function App() {
             addNode, animateViewport, canvasRef, canvasSize, edges, batchUpdateNodes, exportEditList, exportStoryboardBatch,
             showNotice, exportSubtitles, exportSubtitlesAss, focusNode, nodes, updateNode, readOnly, reorderShots,
             selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline, timelinePreview, viewport,
-            runGenerationQueue, logClient,
+            runGenerationQueue, logClient, videoFocus,
           }}
           boardName={activeBoard?.name ?? ""}
         />

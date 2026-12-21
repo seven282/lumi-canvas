@@ -55,7 +55,6 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
               ) : (
                 duplicateGroups.map((dupGroup, gi) => {
                   const group = dupGroup.nodes;
-                  // Precomputed once per group render instead of scanning every edge for every card in the sort.
                   const edgeCounts = new Map<number, number>();
                   for (const e of edges) {
                     edgeCounts.set(e.fromId, (edgeCounts.get(e.fromId) ?? 0) + 1);

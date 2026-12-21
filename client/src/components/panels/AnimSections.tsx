@@ -90,7 +90,6 @@ export function ImageAnimSection(props: {
     return () => window.cancelAnimationFrame(raf);
   }, [playing, s.preset, apply]);
 
-  // Parameter edits while paused update the preview frame at once.
   useEffect(() => { if (!playing) apply(elapsedRef.current); });
 
   const patch = (next: AnimSettings) => props.onPatch(animSettingsToData(next));

@@ -1,9 +1,9 @@
-// Leaf props type (review #419): card bodies/menus import this
 // instead of NodeCard, breaking the type SCC.
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
 import type { CanvasNode } from "../../../lib/types";
 import type { ShapeStyle } from "../../../lib/card-layers";
 import type { TextStyle } from "../../../lib/text-style";
+import type { StudioActionFn } from "../../../lib/studio";
 
 export interface NodeCardProps {
   node: CanvasNode;
@@ -78,4 +78,8 @@ export interface NodeCardProps {
   onContextMenu: (e: ReactMouseEvent<HTMLDivElement>) => void;
   /** Toast for blocked unsafe links in card text. */
   onNotice: (text: string) => void;
+  studioShots: CanvasNode[];
+  studioNodes: CanvasNode[];
+  onStudioAction: StudioActionFn;
+  onSelectShot: (id: number) => void;
 }

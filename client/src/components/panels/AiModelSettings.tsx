@@ -1,4 +1,3 @@
-// AI 模型设置 (BYOK): own models for chat + video. Key is write-only (masked hint); dirty drafts confirm discard.
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
 import { FIELDS } from "../../lib/fields";

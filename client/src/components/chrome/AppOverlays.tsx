@@ -1,4 +1,3 @@
-// App overlay composition (review #420): context menu, queue,
 // dialogs and tail overlays split from App so the composition
 // root stays under the size cap and its fan-out shrinks.
 import type { ComponentProps } from "react";

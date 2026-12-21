@@ -1,4 +1,3 @@
-// Canvas edge layer: edge paths, relation labels and the "+" insert menu, split verbatim out of CanvasWorld.tsx so
 // every source file stays under the 700-line cap.
 import { memo } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";

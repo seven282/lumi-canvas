@@ -1,4 +1,3 @@
-// Batch edit dialog （批量重命名/智能命名/标签/收藏夹/颜色/尺寸): one dialog, one mode at a time; patch building stays in
 // lib/batch-edit + lib/smart-name.
 import { useState } from "react";
 import { batchTags, COLOR_MARKS, batchRenameTitles, batchResizePatches, colorMarkPatches, type BatchResizeMode } from "../../lib/batch-edit";

@@ -39,7 +39,6 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
     !isOnline || usingCache || offlineQueue.length > 0 ||
     backupReminderLabel != null || cardReminderLabel != null;
   if (!anyBanner) return null;
-  // One vertical stack for every banner: sync conflict first, then offline, connect/text hints, reminders. The
   // stack shares the chrome content-top slot.
   return (
     <div className="chrome-banner-stack absolute left-2 right-2 z-banner-stack mx-auto flex w-fit max-w-gutter flex-col items-center gap-2">

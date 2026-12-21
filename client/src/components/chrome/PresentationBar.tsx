@@ -1,4 +1,3 @@
-// Presentation mode bar （画布演示模式): chrome hides, this bottom bar walks the board card by card. Arrow keys / space
 // step, Esc exits; touch targets stay thumb-sized on phones.
 import { memo, useEffect } from "react";
 import { ICON_SIZE } from "../../lib/tokens";

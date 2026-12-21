@@ -24,8 +24,7 @@ export function ShapeCardMenu(input: {
               <MenuPanel
                 role="menu"
                 aria-label={shapeMenu === "type" ? "图形类型" : shapeMenu === "fill" ? "填充色" : "描边色"}
-                tone="dark" layer="rail" flipUp={barFlipped} className={`left-0 whitespace-normal ${barFlipped ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}
-                style={{ width: 232, transformOrigin: barFlipped ? "0 100%" : "0 0" }}
+                tone="dark" layer="rail" flipUp={barFlipped} className={`left-0 w-56 whitespace-normal ${barFlipped ? "bottom-full mb-1.5 origin-bottom-left" : "top-full mt-1.5 origin-top-left"}`}
               >
                 {shapeMenu === "type" &&
                   SHAPE_TYPES.map((t) => (
