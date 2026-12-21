@@ -1,4 +1,5 @@
 import { hasCardImage } from "../../../lib/card-layers";
+import { CARD_ACTION, CARD_LAYER_ACTIONS } from "../../../lib/card-actions";
 import { canFlipKind, isFlipLocked } from "../../../lib/card-flip";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { isPinned } from "../../../lib/node-utils";
@@ -47,8 +48,8 @@ export function MoreCardMenu(input: {
                   style={{ width: 224, maxHeight: menuMaxH, transformOrigin: menuUp ? "100% 100%" : "100% 0", }}
                 >
                   {hasCardImage(node) && (
-                    <MenuItem type="button" role="menuitem" aria-label="放大预览图片"  onClick={() => { setMoreOpen(false); props.onPreview(); }}>
-                      <Expand size={ICON_SIZE.sm} className="shrink-0" /> 放大预览
+                    <MenuItem type="button" role="menuitem" aria-label={CARD_ACTION.preview.ariaLabel}  onClick={() => { setMoreOpen(false); props.onPreview(); }}>
+                      <Expand size={ICON_SIZE.sm} className="shrink-0" /> {CARD_ACTION.preview.label}
 
                     </MenuItem>
                   )}
@@ -58,12 +59,12 @@ export function MoreCardMenu(input: {
                       <span className="menu-hint">反推 / 切分 / 拆层</span>
                     </MenuItem>
                   )}
-                  <MenuItem type="button" role="menuitem" aria-label="复制这张卡"  onClick={() => { setMoreOpen(false); props.onDuplicate(); }}>
-                    <Copy size={ICON_SIZE.sm} className="shrink-0" /> 复制这张卡
-                    <span className="menu-hint">Ctrl+D</span>
+                  <MenuItem type="button" role="menuitem" aria-label={CARD_ACTION.duplicate.ariaLabel}  onClick={() => { setMoreOpen(false); props.onDuplicate(); }}>
+                    <Copy size={ICON_SIZE.sm} className="shrink-0" /> {CARD_ACTION.duplicate.label}
+                    <span className="menu-hint">{CARD_ACTION.duplicate.hint}</span>
                   </MenuItem>
                   {!isFrame && (
-                    <MenuItem type="button" role="menuitem" aria-label="连线到另一张卡"  onClick={() => { setMoreOpen(false); props.onConnect(); }}>
+                    <MenuItem type="button" role="menuitem" aria-label={CARD_ACTION.connect.ariaLabel}  onClick={() => { setMoreOpen(false); props.onConnect(); }}>
                       <Link2 size={ICON_SIZE.sm} className="shrink-0" /> 连线
                     </MenuItem>
                   )}
@@ -127,18 +128,11 @@ export function MoreCardMenu(input: {
                   )}
                   <MenuDivider />
                   <MenuGroup>卡片层级</MenuGroup>
-                  <MenuItem type="button" role="menuitem" aria-label="卡片移到最上层"  onClick={() => { setMoreOpen(false); props.onLayerAction("top"); }}>
-                    <ChevronsUp size={ICON_SIZE.sm} className="shrink-0" /> 移到最上层
-                  </MenuItem>
-                  <MenuItem type="button" role="menuitem" aria-label="卡片上移一层"  onClick={() => { setMoreOpen(false); props.onLayerAction("up"); }}>
-                    <ArrowUp size={ICON_SIZE.sm} className="shrink-0" /> 上移一层
-                  </MenuItem>
-                  <MenuItem type="button" role="menuitem" aria-label="卡片下移一层"  onClick={() => { setMoreOpen(false); props.onLayerAction("down"); }}>
-                    <ArrowDown size={ICON_SIZE.sm} className="shrink-0" /> 下移一层
-                  </MenuItem>
-                  <MenuItem type="button" role="menuitem" aria-label="卡片移到最下层"  onClick={() => { setMoreOpen(false); props.onLayerAction("bottom"); }}>
-                    <ChevronsDown size={ICON_SIZE.sm} className="shrink-0" /> 移到最下层
-                  </MenuItem>
+                  {CARD_LAYER_ACTIONS.map((a) => (
+                    <MenuItem key={a.key} type="button" role="menuitem" aria-label={a.ariaLabel} onClick={() => { setMoreOpen(false); props.onLayerAction(a.mode); }}>
+                      {a.mode === "top" ? <ChevronsUp size={ICON_SIZE.sm} className="shrink-0" /> : a.mode === "up" ? <ArrowUp size={ICON_SIZE.sm} className="shrink-0" /> : a.mode === "down" ? <ArrowDown size={ICON_SIZE.sm} className="shrink-0" /> : <ChevronsDown size={ICON_SIZE.sm} className="shrink-0" />} {a.label}
+                    </MenuItem>
+                  ))}
                   {isAudio && node.imageUrl && (
                     <MenuItem type="button" role="menuitem" aria-label="移除这张卡的音频"  onClick={() => { setMoreOpen(false); props.onRemoveImage(); }}>
                       <Trash2 size={ICON_SIZE.sm} className="shrink-0" /> 移除音频

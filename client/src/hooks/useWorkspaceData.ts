@@ -332,21 +332,28 @@ export function useWorkspaceData(props: {
     const boardsSnapshot = workspace.data.boards;
     const boardSnapshot = boardQuery.data;
     const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-    const write = () => {
+    const write = async () => {
       // 476: never serialize while hidden; visible again re-schedules below.
       if (cacheWrittenRevRef.current === revKey) return;
       if (document.visibilityState === "hidden") return;
       try {
-        const slimBoard = {
-          ...boardSnapshot,
-          nodes: boardSnapshot.nodes.map((n) => ({
+        // Review17 #573: chunked serialization yielding to the
+        // main thread every 200 cards instead of one long
+        // JSON.stringify task on big boards.
+        const slimNodes: unknown[] = [];
+        for (let i = 0; i < boardSnapshot.nodes.length; i++) {
+          const n = boardSnapshot.nodes[i]!;
+          slimNodes.push({
             ...n,
             thumbUrl: null,
             data: Object.fromEntries(
               Object.entries(n.data).filter(([, v]) => typeof v !== "string" || v.length <= 4000,),
             ),
-          })),
-        };
+          });
+          if (i % 200 === 199) await new Promise((r) => setTimeout(r, 0));
+        }
+        if (cacheWrittenRevRef.current === revKey) return;
+        const slimBoard = { ...boardSnapshot, nodes: slimNodes };
         const serialized = JSON.stringify({
           boards: boardsSnapshot,
           boardId: activeBoardId,
@@ -374,12 +381,12 @@ export function useWorkspaceData(props: {
     let idleId = 0;
     const timer = window.setTimeout(() => {
       if (typeof window.requestIdleCallback === "function") {
-        idleId = window.requestIdleCallback(write, { timeout: 2000 });
+        idleId = window.requestIdleCallback(() => void write(), { timeout: 2000 });
       } else {
-        write();
+        void write();
       }
     }, coarse ? 5000 : 800);
-    const onVisible = () => { if (document.visibilityState === "visible") write(); };
+    const onVisible = () => { if (document.visibilityState === "visible") void write(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.clearTimeout(timer);

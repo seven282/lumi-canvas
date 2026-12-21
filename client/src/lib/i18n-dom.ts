@@ -1,5 +1,5 @@
 // Bilingual UI, DOM layer: applies the glossary to text
-import { getLocale, hasChinese, isInstalled, localeTag, markInstalled, readSavedLocale, registerDomApplier, resolveLocale, setResolvedLocale, t, translateText } from "./i18n";
+import { getLocale, hasChinese, isInstalled, localeTag, markInstalled, readSavedLocale, registerDomApplier, resolveLocale, setResolvedLocale, t, translateText, ensureGlossary } from "./i18n";
 import { translateAttr } from "./i18n-attr";
 export { translateAttr } from "./i18n-attr";
 
@@ -206,7 +206,12 @@ export function installI18n(): void {
   });
   // applyLocaleToDom owns the observer lifecycle: en connects
   // and translates, zh (nothing translated yet) stays disconnected.
-  const start = () => applyLocaleToDom();
+  const start = () => {
+    applyLocaleToDom();
+    // Review17 #570: saved-English first open loads the
+    // dictionary on demand, then re-applies.
+    if (getLocale() === "en") void ensureGlossary().then(applyLocaleToDom);
+  };
   if (document.body) start();
   else document.addEventListener("DOMContentLoaded", start, { once: true });
 }

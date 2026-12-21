@@ -3,6 +3,7 @@ import { Expand, Palette, Scaling, X } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { CARD_STATUSES, type CardStatusKey } from "../../lib/card-status";
 import { GEN_SIZE_PRESETS } from "../../lib/gen-size";
+import { duePresets } from "../../lib/card-due";
 import { OUTPAINT_PRESETS } from "../../lib/outpaint";
 import { STYLE_UNIFY_PRESETS } from "../../lib/style-unify";
 import type { CanvasNode } from "../../lib/types";
@@ -15,8 +16,9 @@ export function MultiSelectBatchGroups(props: {
   runBatchOutpaint: (targets: CanvasNode[], presetKey: string) => Promise<void>;
   runBatchStyleUnify: (targets: CanvasNode[], presetKey: string) => Promise<void>;
   setGenSize: (targets: CanvasNode[], key: string) => void;
+  setCardDue: (targets: CanvasNode[], due: string) => void;
 }) {
-  const { selectedNodes, onCloseMenu, setCardStatus, runBatchOutpaint, runBatchStyleUnify, setGenSize } = props;
+  const { selectedNodes, onCloseMenu, setCardStatus, runBatchOutpaint, runBatchStyleUnify, setGenSize, setCardDue } = props;
   const close = () => onCloseMenu();
   return (
     <>
@@ -28,6 +30,15 @@ export function MultiSelectBatchGroups(props: {
       ))}
       <MenuItem type="button" role="menuitem" aria-label="清除所选卡片的状态标记" onClick={() => { close(); setCardStatus(selectedNodes, ""); }}>
         <X size={ICON_SIZE.sm} className="shrink-0" /> 清除状态
+      </MenuItem>
+      <MenuGroup>截止日期（批量）</MenuGroup>
+      {duePresets().map((preset) => (
+        <MenuItem key={preset.key} type="button" role="menuitem" aria-label={`把所选卡片截止设为${preset.label}（${preset.due}）`} onClick={() => { close(); setCardDue(selectedNodes, preset.due); }}>
+          {preset.label}<span className="menu-hint">{preset.due}</span>
+        </MenuItem>
+      ))}
+      <MenuItem type="button" role="menuitem" aria-label="清除所选卡片的截止日期" onClick={() => { close(); setCardDue(selectedNodes, ""); }}>
+        <X size={ICON_SIZE.sm} className="shrink-0" /> 清除截止
       </MenuItem>
       <MenuGroup>批量扩图预设</MenuGroup>
       {OUTPAINT_PRESETS.map((preset) => (

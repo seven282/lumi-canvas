@@ -202,7 +202,7 @@ export function EditorWorkspace(props: {
         <aside aria-label="属性区" className={asideCls("props")}>
           <EditorInspector sel={sel} selType={selType}
             onSelType={setSelType} readOnly={props.readOnly}
-            time={pb.time}
+            time={Math.round(pb.time * 10) / 10}
             onUpdateShotData={props.onUpdateShotData}
             onStudioAction={props.onStudioAction}
             onDeleteClip={props.tools.onDeleteClip}

@@ -3,16 +3,16 @@ import { ICON_SIZE } from "../../lib/tokens";
 import { ExportMenuItem } from "../panels/ExportMenuItem";
 import { Button, RowButton } from "../ui/Button";
 import { MenuDivider, MenuPanel } from "../ui/Menu";
-import { ChevronDown, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow } from "lucide-react";
+import { ChevronDown, Archive, Image as ImageIcon, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck } from "lucide-react";
 
 import type { TopBarExportMenuProps } from "./TopBarPropsMenus";
 
 export function TopBarExportMenu(props: TopBarExportMenuProps) {
   const {
-    activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml, exportOtio, exportXmeml, exportLottieCard,
-    exportMarkdown, exportPresence, exportProjectJson, exportJsonCanvas, exportQcReport, exportSelectedImageHtml,
-    exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode, exportWorkflow,
-    exportZip, importInputRef, nodes, openPngExport, selectedUiFrame, setSelectedId, setShowExportMenu,
+    activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml, exportOtio, exportXmeml,
+    exportMarkdown, exportPresence, exportProjectJson, exportJsonCanvas, exportQcReport,
+    exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode,
+    exportZip, importInputRef, nodes, selectedUiFrame, setSelectedId, setShowExportMenu,
     setShowExportMore, showExportMore, showNotice, uiFrameNodes,
   } = props;
   return (
@@ -42,12 +42,12 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 <p
                   className="truncate px-2.5 pb-1.5 text-xs text-dim"
                   role="status"
-                  title={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 只导这张卡` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`} data-tooltip-text={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 只导这张卡` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
+                  title={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 单卡导出在卡片工具条，这里导整项目` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`} data-tooltip-text={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 单卡导出在卡片工具条，这里导整项目` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
                 >
                   {exportSelection.length === 0
                     ? "未选中 · 代码导出全部 UI 画板，其余导出整项目"
                     : exportSelection.length === 1
-                      ? `已选中「${exportSelection[0]?.title || "未命名"}」· 只导这张卡`
+                      ? `已选中「${exportSelection[0]?.title || "未命名"}」· 单卡导出在卡片工具条，这里导整项目`
                       : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
                 </p>
                 {(() => {
@@ -89,62 +89,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     void exportCanvasPng();
                   }}
                 />
-                {codeTarget.mode === "selected-lottie" ? (
-                  <>
-                    <ExportMenuItem
-                      icon={<CirclePlay size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-rose-soft)"
-                      iconColor="var(--cat-rose)"
-                      title="选中卡 Lottie JSON"
-                      ext=".json"
-                      disabled={exportBusy != null}
-                      onClick={() => {
-                        setShowExportMenu(false);
-                        void exportLottieCard(codeTarget.node, "json");
-                      }}
-                    />
-                    <ExportMenuItem
-                      icon={<FileCode2 size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-orange-soft)"
-                      iconColor="var(--cat-orange)"
-                      title="选中卡 HTML 播放页"
-                      ext=".html"
-                      disabled={exportBusy != null}
-                      onClick={() => {
-                        setShowExportMenu(false);
-                        void exportLottieCard(codeTarget.node, "html");
-                      }}
-                    />
-                  </>
-                ) : codeTarget.mode === "selected-image" ? (
-                  <>
-                    <ExportMenuItem
-                      icon={<ImageIcon size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-violet-soft)"
-                      iconColor="var(--cat-violet)"
-                      title="选中卡 PNG"
-                      ext=".png"
-                      disabled={exportBusy != null}
-                      onClick={() => {
-                        setShowExportMenu(false);
-                        openPngExport(codeTarget.node.id, "original");
-                      }}
-                    />
-                    <ExportMenuItem
-                      icon={<FileCode2 size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-orange-soft)"
-                      iconColor="var(--cat-orange)"
-                      title="选中卡 HTML 图片页"
-                      ext=".html"
-                      busy={exportBusy === "uicode"}
-                      disabled={exportBusy != null}
-                      onClick={() => {
-                        setShowExportMenu(false);
-                        void exportSelectedImageHtml(codeTarget.node);
-                      }}
-                    />
-                  </>
-                ) : codeTarget.mode === "blocked" ? (
+                {codeTarget.mode === "blocked" ? (
                   <ExportMenuItem
                     icon={<Archive size={ICON_SIZE.md} />}
                     iconBg="var(--cat-teal-soft)"
@@ -217,8 +162,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 </RowButton>
                 {showExportMore && (
                   <div>
-                    {codeTarget.mode !== "selected-image" &&
-                      codeTarget.mode !== "blocked" && (
+                    {codeTarget.mode !== "blocked" && (
                         <>
                           <ExportMenuItem
                             icon={<FileCode2 size={ICON_SIZE.md} />}
@@ -396,18 +340,6 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     <ExportMenuItem icon={<FileJson size={ICON_SIZE.md} />} iconBg="var(--cat-indigo-soft)" iconColor="var(--cat-indigo)"
                       title="JSON Canvas" ext=".canvas" disabled={exportBusy != null}
                       onClick={() => { setShowExportMenu(false); void exportJsonCanvas(); }} />
-                    <ExportMenuItem
-                      icon={<Workflow size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-teal-soft)"
-                      iconColor="var(--cat-teal)"
-                      title="ComfyUI 工作流"
-                      ext=".json"
-                      disabled={exportBusy != null}
-                      onClick={() => {
-                        setShowExportMenu(false);
-                        exportWorkflow();
-                      }}
-                    />
                   </div>
                 )}
               </MenuPanel>

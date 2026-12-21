@@ -1,12 +1,13 @@
 import { memo, type RefObject } from "react";
 import { Divider } from "../ui/Feedback";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { GENERATABLE_KINDS, type ContextMenuState, type ExportScope, type ShowNotice, type AddNodeFn, type SetSelectedId, type SetIdState, type ExportZipFn, type SetBoolState, type SetStringState, type NodeFn, type Setter, type VoidFn } from "../../lib/app-shared";
+import { type ContextMenuState, type ExportScope, type ShowNotice, type AddNodeFn, type SetSelectedId, type SetIdState, type ExportZipFn, type SetBoolState, type SetStringState, type NodeFn, type Setter, type VoidFn } from "../../lib/app-shared";
 import { clamp } from "../../lib/primitives";
 import { hasCardImage } from "../../lib/card-layers";
 import { referencePayloadFor, referenceNodeFor } from "../../lib/image-tools";
 import { KIND_META } from "../../lib/kind-meta";
-import { isFavorite, isPinned, isLayerLocked } from "../../lib/node-utils";
+import { CARD_ACTION, CARD_LAYER_ACTIONS } from "../../lib/card-actions";
+import { isFavorite, isPinned } from "../../lib/node-utils";
 import { cardStatusOf, nextCardStatus, type CardStatusKey } from "../../lib/card-status";
 import { dueLabel, duePresets } from "../../lib/card-due";
 import { ContextMenuItem, MenuPanel } from "../ui/Menu";
@@ -65,13 +66,13 @@ export const ContextMenu = memo(function ContextMenu(props: {
   uploadSpotRef: RefObject<{ x: number; y: number; } | null>;
 }) {
   const {
-    addCommentFor, addNode, canvasRef, canvasSize, contextMenu, copyNodePack,
-    createFrameAround, deleteEdge, deleteSelection, detectDuplicates, duplicateSelection, edges,
-    clearLockedGuides, exportTransparentZip, exportZip, fitAll, generateFromCard, groupScopeOf, lockGuidesFor, lockedGuideCount, moveLayer,
-    nodeById, nodes, openImageEditor, openPngExport, pasteClipboard, pickImageFor,
-    runBatchGenerate, selectedIds, selectedNodes, setConnectFromId, setContextMenu, setDataPanel,
-    setPreviewId, setSelectedEdgeId, setSelectedId, setShowStory, setVariantInstruction,
-    setVariantNodeId, showNotice, tidyLayout, toggleFavorite, toggleLayerLock, togglePin, setCardStatus, setCardDue,
+    addCommentFor, addNode, canvasRef, canvasSize, contextMenu,
+    createFrameAround, deleteEdge, deleteSelection, duplicateSelection, edges,
+    clearLockedGuides, fitAll, generateFromCard, lockGuidesFor, lockedGuideCount, moveLayer,
+    nodeById, nodes, openImageEditor, pasteClipboard, pickImageFor,
+    selectedIds, selectedNodes, setConnectFromId, setContextMenu,
+    setPreviewId, setSelectedEdgeId, setSelectedId, setVariantInstruction,
+    setVariantNodeId, showNotice, toggleFavorite, togglePin, setCardStatus, setCardDue,
     uploadSpotRef,
   } = props;
   return (
@@ -144,7 +145,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}
                       </p>
                       {hasCardImage(targetNode) && !multi && (
-                        <ContextMenuItem label="放大预览图片" onClick={() => { setPreviewId(targetNode.id); close(); }} />
+                        <ContextMenuItem label={CARD_ACTION.preview.ariaLabel} onClick={() => { setPreviewId(targetNode.id); close(); }} />
                       )}
                       {!multi &&
                         (targetNode.kind === "character" ||
@@ -192,48 +193,19 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           }}
                         />
                       )}
-                      {!multi && hasCardImage(targetNode) && (
-                        <ContextMenuItem
-                          label="导出 PNG（原图 / 透明抠图）…"
-                          onClick={() => {
-                            openPngExport(targetNode.id);
-                            close();
-                          }}
-                        />
-                      )}
-                      {multi && selectedNodes.some((n) => GENERATABLE_KINDS.includes(n.kind),) && (
-                          <ContextMenuItem
-                            label="批量出图所选卡片"
-                            onClick={() => {
-                              void runBatchGenerate(selectedNodes);
-                              close();
-                            }}
-                          />
-                        )}
-                      {multi && selectedNodes.some((n) => hasCardImage(n)) && (
-                          <ContextMenuItem
-                            label="批量导出透明 PNG（ZIP）"
-                            onClick={() => {
-                              void exportTransparentZip(selectedNodes);
-                              close();
-                            }}
-                          />
-                        )}
                       {!multi && targetNode.kind !== "comment" && (
                         <ContextMenuItem label="加批注" onClick={() => { void addCommentFor(targetNode); close(); }} />
                       )}
-                      {!multi && (
+                      {multi ? (
                         <ContextMenuItem
-                          label="复制提示词"
-                          onClick={() => {
-                            void copyNodePack(targetNode);
-                            close();
-                          }}
+                          label="取消多选（批量操作在多选栏）"
+                          onClick={() => { props.setSelection([]); close(); }}
                         />
-                      )}
+                      ) : (
+                        <>
                       <ContextMenuItem
-                        label={multi ? "复制所选卡片" : "复制这张卡"}
-                        hint="Ctrl+D"
+                        label={CARD_ACTION.duplicate.label}
+                        hint={CARD_ACTION.duplicate.hint}
                         onClick={() => {
                           duplicateSelection();
                           close();
@@ -246,7 +218,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                             : "取消收藏"
                         }
                         onClick={() => {
-                          toggleFavorite(multi ? selectedNodes : [targetNode],);
+                          toggleFavorite([targetNode]);
                           close();
                         }}
                       />
@@ -257,24 +229,16 @@ export const ContextMenu = memo(function ContextMenu(props: {
                             : "取消置顶"
                         }
                         onClick={() => {
-                          togglePin(multi ? selectedNodes : [targetNode]);
+                          togglePin([targetNode]);
                           close();
                         }}
                       />
-                      {targetNode.kind === "frame" && !multi ? (
-                        <ContextMenuItem
-                          label="导出这一组（ZIP）"
-                          onClick={() => {
-                            void exportZip(groupScopeOf(targetNode));
-                            close();
-                          }}
-                        />
-                      ) : (
+                      {(
                         <ContextMenuItem
                           label="框成一组"
                           hint="F"
                           onClick={() => {
-                            createFrameAround(multi ? selectedNodes : [targetNode],);
+                            createFrameAround([targetNode]);
                             close();
                           }}
                         />
@@ -287,7 +251,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                       )}
                       {!multi && targetNode.kind !== "frame" && (
                         <ContextMenuItem
-                          label="连线到另一张卡"
+                          label={CARD_ACTION.connect.ariaLabel}
                           onClick={() => {
                             setConnectFromId(targetNode.id);
                             setSelectedId(targetNode.id);
@@ -298,20 +262,15 @@ export const ContextMenu = memo(function ContextMenu(props: {
                       )}
                       {!multi && (
                         <>
-                          <ContextMenuItem label="移到最上层" onClick={() => { moveLayer(targetNode, "top"); close(); }} />
-                          <ContextMenuItem label="上移一层" onClick={() => { moveLayer(targetNode, "up"); close(); }} />
-                          <ContextMenuItem label="下移一层" onClick={() => { moveLayer(targetNode, "down"); close(); }} />
-                          <ContextMenuItem label="移到最下层" onClick={() => { moveLayer(targetNode, "bottom"); close(); }} />
-                          <ContextMenuItem
-                            label={isLayerLocked(targetNode) ? "解锁卡片" : "锁定卡片"}
-                            onClick={() => { toggleLayerLock(targetNode); close(); }}
-                          />
+                          {CARD_LAYER_ACTIONS.map((a) => (
+                            <ContextMenuItem key={a.key} label={a.label} onClick={() => { moveLayer(targetNode, a.mode); close(); }} />
+                          ))}
                         </>
                       )}
                       <ContextMenuItem
                         label={`状态标记：${cardStatusOf(targetNode.data)?.label ?? "未标记"}（点按切换）`}
                         onClick={() => {
-                          setCardStatus(multi ? selectedNodes : [targetNode], nextCardStatus(targetNode.data),);
+                          setCardStatus([targetNode], nextCardStatus(targetNode.data));
                           close();
                         }}
                       />
@@ -323,7 +282,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           key={preset.key}
                           label={`截止：${preset.label}（${preset.due}）`}
                           onClick={() => {
-                            setCardDue(multi ? selectedNodes : [targetNode], preset.due);
+                            setCardDue([targetNode], preset.due);
                             close();
                           }}
                         />
@@ -332,13 +291,13 @@ export const ContextMenu = memo(function ContextMenu(props: {
                         <ContextMenuItem
                           label="清除截止日期"
                           onClick={() => {
-                            setCardDue(multi ? selectedNodes : [targetNode], "");
+                            setCardDue([targetNode], "");
                             close();
                           }}
                         />
                       )}
                       <ContextMenuItem
-                        label={multi ? "删除所选卡片" : "删除这张卡"}
+                        label="删除这张卡"
                         hint="Del"
                         danger
                         onClick={() => {
@@ -346,6 +305,8 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           close();
                         }}
                       />
+                        </>
+                      )}
                     </>
                   );
                 }
@@ -357,10 +318,6 @@ export const ContextMenu = memo(function ContextMenu(props: {
                     <ContextMenuItem label="文字" hint="T" onClick={() => { addNode("text", at); close(); }} />
                     <ContextMenuItem label="图形（矩形）" onClick={() => { addNode("shape", at); close(); }} />
                     <ContextMenuItem label="UI 设计画板" onClick={() => { addNode("ui", at); close(); }} />
-                    <ContextMenuItem label="主体卡" onClick={() => { addNode("subject", at); close(); }} />
-                    <ContextMenuItem label="音频卡" onClick={() => { addNode("audio", at); close(); }} />
-                    <ContextMenuItem label="Lottie 动画卡" onClick={() => { addNode("lottie", at); close(); }} />
-                    <ContextMenuItem label="人物卡" onClick={() => { addNode("character", at); close(); }} />
                     <ContextMenuItem
                       label="上传参考图"
                       onClick={() => {
@@ -371,11 +328,6 @@ export const ContextMenu = memo(function ContextMenu(props: {
                     />
                     <ContextMenuItem label="镜头卡" onClick={() => { addNode("shot", at); close(); }} />
                     <ContextMenuItem label="提示词卡" onClick={() => { addNode("prompt", at); close(); }} />
-                    <ContextMenuItem label="便签" onClick={() => { addNode("note", at); close(); }} />
-                    <ContextMenuItem label="批注卡" onClick={() => { addNode("comment", at); close(); }} />
-                    <ContextMenuItem label="分组框" onClick={() => { addNode("frame", at); close(); }} />
-                    <ContextMenuItem label="IP-Adapter 节点" onClick={() => { addNode("ipadapter", at); close(); }} />
-                    <ContextMenuItem label="InstantID 节点" onClick={() => { addNode("instantid", at); close(); }} />
                     {!contextMenu.createOnly && (
                       <>
                         <Divider className="mx-2" />
@@ -403,43 +355,12 @@ export const ContextMenu = memo(function ContextMenu(props: {
                             close();
                           }}
                         />
-                        <ContextMenuItem
-                          label="按类型排齐"
-                          onClick={() => {
-                            tidyLayout("type");
-                            close();
-                          }}
-                        />
-                        <ContextMenuItem
-                          label="网格排版"
-                          onClick={() => {
-                            tidyLayout("grid");
-                            close();
-                          }}
-                        />
                         {lockedGuideCount > 0 && (
                           <ContextMenuItem
                             label={`清除锁定参考线（${lockedGuideCount} 条）`}
                             onClick={() => { clearLockedGuides(); close(); }}
                           />
                         )}
-                        <ContextMenuItem label="检测重复图片" onClick={() => { void detectDuplicates(); close(); }} />
-                        <Divider className="mx-2" />
-                        <ContextMenuItem label="一句话 AI 建项目" onClick={() => { setShowStory(true); close(); }} />
-                        <ContextMenuItem
-                          label="回收站"
-                          onClick={() => {
-                            setDataPanel("trash");
-                            close();
-                          }}
-                        />
-                        <ContextMenuItem
-                          label="操作记录"
-                          onClick={() => {
-                            setDataPanel("activity");
-                            close();
-                          }}
-                        />
                       </>
                     )}
                   </>

@@ -63,7 +63,13 @@ export function usePlayback(clips: EditorClip[], total: number,
       if (next >= total) {
         setT(total); setPlaying(false); el?.pause(); return;
       }
-      setT(next);
+      // Review17 #572: emit at 20fps, not per rAF — the exact
+      // clock stays in timeRef/video.currentTime; seek, clip
+      // change and end always emit immediately.
+      const nc0 = clipAt(next);
+      if (Math.floor(next * 20) !== Math.floor(timeRef.current * 20) ||
+          (nc0 && clip && nc0.shot.id !== clip.shot.id)) setT(next);
+      else timeRef.current = next;
       const nc = clipAt(next);
       if (nc && clip && nc.shot.id !== clip.shot.id) {
         onClipRef.current(nc.shot.id);

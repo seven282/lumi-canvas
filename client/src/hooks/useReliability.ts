@@ -18,9 +18,11 @@ export function useReliability(props: {
   const { activeBoardId, isOnline, offlineQueueRef, persistQueue, queryClient, setFreshNodeId, showNotice } = props;
   // fallbacks. Every call site names its reason so the remaining sites stay auditable; ordinary mutations patch the
   // cache locally through patchBoard instead.
+  // Review17 #569: targeted — board fallback refetches only
+  // this board; the workspace list refetches via
+  // invalidateWorkspace on create/rename/delete/import.
   const invalidateBoard = useCallback((_reason: string) => {
     void queryClient.invalidateQueries({ queryKey: ["board", activeBoardId] });
-    void queryClient.invalidateQueries({ queryKey: ["workspace"] });
   }, [queryClient, activeBoardId]);
   // the open board's cards.
   const invalidateWorkspace = useCallback(() => {

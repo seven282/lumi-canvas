@@ -107,13 +107,15 @@ export function useImportFile(props: {
         if (zipEntries) {
           const r = await backfillZipAssets(zipEntries, importNodes, idMap,
             (nodeId, dataBase64, mimeType) => api.uploadImage({ nodeId, dataBase64, mimeType }),
-            (nodeId, dataBase64, mimeType) => api.importNodeVideo({ nodeId, dataBase64, mimeType }));
+            (nodeId, dataBase64, mimeType) => api.importNodeVideo({ nodeId, dataBase64, mimeType }),
+            (nodeId, dataBase64, mimeType, fileName) => api.uploadAudio({ nodeId, dataBase64, mimeType, fileName }),
+            (nodeId, dataBase64, fileName) => api.uploadLottie({ nodeId, dataBase64, fileName }));
           backfilled = r.done; backfillFailed = r.failed;
         }
         setBoardId(id); setSelectedId(null); setSelectedEdgeId(null);
         setConnectFromId(null); invalidateWorkspace();
         showNotice(
-          `已导入项目「${name}」（${nodeCount} 张卡）${zipEntries ? `，回填图片/视频 ${backfilled} 个${backfillFailed ? `，${backfillFailed} 个失败` : ""}` : "，图片请按资产包 images 文件夹重新上传"}` +
+          `已导入项目「${name}」（${nodeCount} 张卡）${zipEntries ? `，回填图片/视频/音频/Lottie ${backfilled} 个${backfillFailed ? `，${backfillFailed} 个失败（不支持的格式或文件缺失）` : ""}` : "，图片请按资产包 images 文件夹重新上传"}` +
             (droppedNodes > 0 ? `；${droppedNodes} 张无效卡已跳过` : "") +
             (droppedFields > 0 ? `；${droppedFields} 个非文本字段已跳过` : "") +
             (droppedEdges + droppedRawEdges > 0 ? `；${droppedEdges + droppedRawEdges} 条无效连线已跳过` : ""),

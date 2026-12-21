@@ -1,5 +1,5 @@
 // Top-bar right capsule: extracted
-import { Download, Eye, Moon, MoreHorizontal, Presentation, Search, Sun, Undo2 } from "lucide-react";
+import { Download, Eye, Moon, MoreHorizontal, Presentation, Search, Sun } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { t } from "../../lib/i18n";
 import { IconButton, ToggleChip } from "../ui/Button";
@@ -7,10 +7,10 @@ import type { TopBarActionsProps } from "./TopBarPropsMenus";
 
 export function TopBarActions(props: TopBarActionsProps) {
   const {
-    canUndo, closeMenus, closePanels, exportBusy, historyBusy,
+    closeMenus, closePanels, exportBusy,
     onStartPresentation, onToggleTheme, readOnlyManual, setReadOnly,
     setShowExportMenu, setShowExportMore, setShowSearch, setShowTopMore,
-    showExportMenu, showNotice, showSearch, showTopMore, theme, undo,
+    showExportMenu, showNotice, showSearch, showTopMore, theme,
     exportMenu, moreMenu,
   } = props;
   const themeLabel = theme === "dark" ? "切换浅色主题" : "切换深色主题";
@@ -37,17 +37,6 @@ export function TopBarActions(props: TopBarActionsProps) {
         </ToggleChip>
       )}
       <div className="glass-panel flex shrink-0 flex-nowrap items-center gap-0.5 rounded-full p-1">
-        <IconButton
-          variant="plain"
-          type="button"
-          aria-label="撤销"
-          data-tooltip-text="撤销（Ctrl+Z）"
-          disabled={!canUndo || historyBusy}
-          onClick={undo}
-          className="sm:hidden"
-        >
-          <Undo2 size={ICON_SIZE.md} />
-        </IconButton>
         <IconButton
           variant="plain"
           type="button"

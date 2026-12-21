@@ -6,6 +6,8 @@ export const TOOLTIP_PREF_KEY = "canvas-show-tooltips";
 
 let enabled = true;
 let installed = false;
+// Review17 #582: module flag, not a dataset read per pointermove.
+let tipsSuppressed = false;
 
 export function readTooltipPref(
   storage: Pick<Storage, "getItem"> | null | undefined,
@@ -236,9 +238,17 @@ export function installTooltips(): void {
     },
     true,
   );
+  // Review17 #582: ONE pointermove listener, early-out when
+  // neither long-press nor Escape-suppression is active, so
+  // canvas pan / card drag frames pay ~nothing here.
   document.addEventListener(
     "pointermove",
     (event) => {
+      if (!longPressTarget && !tipsSuppressed) return;
+      if (tipsSuppressed) {
+        tipsSuppressed = false;
+        delete document.documentElement.dataset.tipsSuppressed;
+      }
       if (
         longPressTarget &&
         Math.hypot(event.clientX - pressX, event.clientY - pressY) > 10
@@ -267,11 +277,7 @@ export function installTooltips(): void {
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     hideTip();
+    tipsSuppressed = true;
     document.documentElement.dataset.tipsSuppressed = "1";
-  }, true);
-  document.addEventListener("pointermove", () => {
-    if (document.documentElement.dataset.tipsSuppressed) {
-      delete document.documentElement.dataset.tipsSuppressed;
-    }
   }, true);
 }

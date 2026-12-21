@@ -2,6 +2,7 @@
 // video / subtitle / audio / cut-point — slider + numeric input
 // pairs, common actions at the bottom. QC/music/subtitle tools
 // live in the tools dialog, not a second timeline.
+import { memo } from "react";
 import {
   Captions, RefreshCw, Replace, Scissors, Trash2, Volume2,
 } from "lucide-react";
@@ -36,7 +37,7 @@ function Num(props: { label: string; value: number; min: number;
   );
 }
 
-export function EditorInspector(props: {
+function EditorInspectorInner(props: {
   sel: EditorClip | null; selType: SelType;
   onSelType: (t: SelType) => void; readOnly: boolean; time: number;
   onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
@@ -241,3 +242,9 @@ export function EditorInspector(props: {
     </div>
   );
 }
+
+// Review17 #572: skip playback-frame re-renders; time is
+// quantized to 0.1s by the workspace (keyframe offset only).
+export const EditorInspector = memo(EditorInspectorInner, (a, b) =>
+  a.sel === b.sel && a.selType === b.selType &&
+  a.readOnly === b.readOnly && a.time === b.time);

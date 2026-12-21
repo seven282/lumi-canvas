@@ -217,7 +217,7 @@
   /* Raw buttons reach 44px height on coarse pointers (height only — width would reflow dense rows). */
 }
 
-/* Main chrome 44px touch targets, coarse pointers only. Zoom segments are real 44px boxes (undo/redo hide on phones, so the bar fits). */
+/* Main chrome 44px touch targets, coarse pointers only. Zoom segments are real 44px boxes (undo/redo live only in this bar, review17). */
 @media (pointer: coarse) {
   .chrome-zoom button {
     position: relative;

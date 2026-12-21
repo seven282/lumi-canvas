@@ -1,11 +1,6 @@
 // Bilingual UI zh/en (docs/I18N.md): t(key) catalog for new copy, glossary longest-match for hard-coded Chinese,
 // installI18n() applies it to rendered text/attrs. User content never translated.
-import { GLOSSARY_A } from "./i18n-glossary";
-import { GLOSSARY_B } from "./i18n-glossary2";
-import { GLOSSARY_C } from "./i18n-glossary3";
-import { GLOSSARY_D } from "./i18n-glossary4";
-import { GLOSSARY_E } from "./i18n-glossary5";
-import { GLOSSARY_F } from "./i18n-glossary6";
+import { api } from "../api";
 
 export type Locale = "zh" | "en";
 
@@ -125,17 +120,37 @@ export function setLocale(next: Locale): void {
   }
   for (const fn of listeners) fn();
   domApplier?.();
+  // Review17 #570: English dictionary loads on demand; the
+  // DOM layer re-applies once it lands.
+  if (next === "en") void ensureGlossary().then(() => domApplier?.());
 }
 
 /* ---- glossary translation (existing hard-coded copy) ---- */
 
 let glossary: Map<string, string> | null = null;
 let maxPhrase = 0;
+let glossaryPromise: Promise<void> | null = null;
 
-function loadGlossary(): Map<string, string> {
+/** Register the packed dictionary (server fetch, or tests). */
+export function registerGlossary(packedParts: string[]): void {
+  glossary = null;
+  maxPhrase = 0;
+  loadGlossary(packedParts);
+}
+
+/** Fetch the dictionary once; failure keeps Chinese copy. */
+export function ensureGlossary(): Promise<void> {
+  if (glossary) return Promise.resolve();
+  glossaryPromise ??= api.getGlossary({})
+    .then((r) => registerGlossary(r.packed))
+    .catch(() => { glossaryPromise = null; });
+  return glossaryPromise;
+}
+
+function loadGlossary(packedParts: string[] = []): Map<string, string> {
   if (glossary) return glossary;
   glossary = new Map();
-  for (const packed of [GLOSSARY_A, GLOSSARY_B, GLOSSARY_C, GLOSSARY_D, GLOSSARY_E, GLOSSARY_F]) {
+  for (const packed of packedParts) {
     for (const pair of packed.split(/[|\n]/)) {
       const eq = pair.indexOf("=");
       if (eq <= 0) continue;

@@ -233,6 +233,11 @@
   to { --scroll-fade-right: 0px; }
 }
 .scroll-fade-y {
+  /* Review17 #581: defaults so the mask stays valid where
+     @property is ignored (old WebView); scroll-timeline
+     animation below overrides them where supported. */
+  --scroll-fade-top: 0px;
+  --scroll-fade-bottom: var(--s4);
   mask-repeat: no-repeat;
   -webkit-mask-size: calc(100% + 96px) calc(100% + 96px);
   mask-size: calc(100% + 96px) calc(100% + 96px);
@@ -259,6 +264,8 @@
   );
 }
 .scroll-fade-x {
+  --scroll-fade-left: var(--s6);
+  --scroll-fade-right: var(--s6);
   -webkit-mask-image: linear-gradient(
     to right,
     transparent,

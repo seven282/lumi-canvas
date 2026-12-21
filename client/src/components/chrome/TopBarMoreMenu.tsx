@@ -1,7 +1,7 @@
 // Top-bar 更多 menu: slimmed
 import { useMemo, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
-import { ChevronDown, Archive, Eye, HelpCircle, History, Keyboard, MessageSquareText, Moon, Palette, Redo2, Sun, WandSparkles } from "lucide-react";
+import { ChevronDown, Archive, Eye, HelpCircle, History, Keyboard, MessageSquareText, Moon, Palette , Sun, WandSparkles } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { sortedShots } from "../../lib/node-utils";
 import { writeNumberingRule } from "../../lib/prefs";
@@ -16,12 +16,12 @@ import type { TopBarMoreMenuProps } from "./TopBarPropsMenus";
 
 export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
   const {
-    autoBackup, boardView, canRedo, canvasBg, detectDuplicates,
-    duplicateBusy, gridDensity, historyBusy, lastDataTab, nodes,
+    autoBackup, boardView, canvasBg,
+    duplicateBusy, gridDensity, lastDataTab, nodes,
     numberShots, offlineQueue, onCanvasBg, onGridDensity,
     onOpenCalendar, onOpenGantt, onOpenHelp, onOpenHistory,
     onOpenKanban, onOpenShortcuts, onStartPresentation, onToggleTheme,
-    perfNow, readOnly, readOnlyManual, redo, runBatchGenerate,
+    perfNow, readOnly, readOnlyManual, runBatchGenerate,
     setConnectFromId, setContextMenu, setDataPanel, setReadOnly,
     setShowTidyMenu, setShowTopMore, showHistory, showNotice,
     showTidyMenu, theme, tidyLayout, topMorePresence, usingCache,
@@ -50,10 +50,13 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
       scroll leaving={topMorePresence.leaving} className="right-0 top-full mt-2 max-h-menu origin-top-right overflow-y-auto scroll-fade-y"
     >
       <MenuGroup>画布</MenuGroup>
+      {/* Review17 #562: exit lives only on the top-bar pill;
+          this row only enters read-only. */}
+      {!readOnlyManual && (
       <MenuItem
         type="button"
         role="menuitem"
-        aria-label={readOnlyManual ? "退出只读预览" : "只读预览"}
+        aria-label="只读预览"
         aria-pressed={readOnlyManual}
         disabled={usingCache}
         onClick={() => {
@@ -69,9 +72,9 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
         }}
       >
         <Eye size={ICON_SIZE.md} className="shrink-0 text-dim" />
-        {readOnlyManual ? "退出只读预览" : "只读预览"}
-        {readOnlyManual && <span className="menu-hint">开</span>}
+        只读预览
       </MenuItem>
+      )}
       <TopBarViewMenu
         boardView={boardView}
         onCloseMenu={() => setShowTopMore(false)}
@@ -93,21 +96,6 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
       >
         <History size={ICON_SIZE.md} className="shrink-0 text-dim" />
         版本历史
-      </MenuItem>
-      <MenuItem
-        type="button"
-        role="menuitem"
-        aria-label="重做"
-        disabled={!canRedo || historyBusy}
-        className="sm:hidden"
-        onClick={() => {
-          setShowTopMore(false);
-          redo();
-        }}
-      >
-        <Redo2 size={ICON_SIZE.md} className="shrink-0 text-dim" />
-        重做
-        <span className="menu-hint">Ctrl+Shift+Z</span>
       </MenuItem>
       {!readOnly && (
         <>
@@ -191,16 +179,6 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
               >
                 全部镜头批量出图
                 <span className="menu-hint">{shots.length} 镜</span>
-              </MenuItem>
-              <MenuItem
-                type="button"
-                role="menuitem"
-                aria-label="检测重复图片"
-                disabled={duplicateBusy}
-                sub
-                onClick={() => void detectDuplicates()}
-              >
-                检测重复图片
               </MenuItem>
             </>
           )}

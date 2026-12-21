@@ -15,7 +15,7 @@ import { Button, IconButton } from "../ui/Button";
 import { Input } from "../ui/Input";
 
 import { parseDesign } from "../../lib/ui-design-io";
-import { LayoutDashboard, X } from "lucide-react";
+import { X } from "lucide-react";
 import { FIELDS } from "../../lib/fields";
 
 import { AudioMixSection } from "./inspector/AudioMixSection";
@@ -387,14 +387,8 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
         {node.kind === "ui" && (
           <div className="mt-3">
             <p className="field-label">
-              {designSummary(parseDesign(data.uiDesign))} · 双击卡片也可打开
+              {designSummary(parseDesign(data.uiDesign))} · 点卡片工具条「UI 设计」或双击卡片打开编辑器
             </p>
-            <Button variant="primary" className="mt-2 w-full"
-              aria-label="打开 UI 设计编辑器"
-              onClick={props.onOpenUiDesign}
-            >
-              <LayoutDashboard size={ICON_SIZE.md} /> 打开 UI 设计编辑器
-            </Button>
           </div>
         )}
 

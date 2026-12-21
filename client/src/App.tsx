@@ -279,7 +279,7 @@ export function App() {
           alignSelection, flipSelection, batchBarRef, closeMenus, createFrameAround, deleteSelection, duplicateSelection, exportAnimatedZip,
           groupSelection, ungroupSelection, exportTransparentZip, runBatchGenerate, runBatchVariants, runBatchOutpaint, runBatchStyleUnify,
           selectedNodes, setBatchDialog, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore, stackSelection,
-          toggleLayerLocks, setCardStatus, setGenSize, addNode, batchInputRef, openError, opening,
+          toggleLayerLocks, setCardStatus, setGenSize, setCardDue, addNode, batchInputRef, openError, opening,
           retryOpen, setGuideStep, setShowGuide, setShowStory, slowOpen, canvasRef, panning,
           handTool, spaceDown, canvasBg, gridDensity, onCanvasPointerDown, onCanvasPointerMove, endPointer,
           importFiles, insertFromLibrary, updateNode, setBatchImageTool, textToolArmed,

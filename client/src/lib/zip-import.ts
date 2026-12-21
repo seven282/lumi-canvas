@@ -22,14 +22,23 @@ const IMAGE_MIME_BY_EXT: Record<string, string> = {
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
   webp: "image/webp", gif: "image/gif",
 };
+const AUDIO_MIME_BY_EXT: Record<string, string> = {
+  mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4",
+  ogg: "audio/ogg", aac: "audio/aac", flac: "audio/flac",
+  webm: "audio/webm",
+};
 
 
 export async function backfillZipAssets(
   entries: Map<string, Uint8Array>,
-  nodes: { id: number; imageFile: string; videoFile: string }[],
+  nodes: { id: number; kind?: string; imageFile: string; videoFile: string }[],
   idMap: { from: number; to: number }[],
   uploadImage: (nodeId: number, dataBase64: string, mimeType: string) => Promise<unknown>,
   importVideo: (nodeId: number, dataBase64: string, mimeType: "video/mp4" | "video/webm") => Promise<unknown>,
+  // Review17 #566: audio/Lottie entries ride in imageFile too;
+  // dispatch by kind/path instead of silently skipping them.
+  uploadAudio?: (nodeId: number, dataBase64: string, mimeType: string, fileName: string) => Promise<unknown>,
+  uploadLottie?: (nodeId: number, dataBase64: string, fileName: string) => Promise<unknown>,
 ): Promise<{ done: number; failed: number }> {
   const newId = new Map(idMap.map((m) => [m.from, m.to]));
   let done = 0, failed = 0;
@@ -38,11 +47,26 @@ export async function backfillZipAssets(
     if (targetId == null) continue;
     const img = n.imageFile ? entries.get(n.imageFile) : undefined;
     const ext = (n.imageFile.split(".").pop() ?? "").toLowerCase();
-    if (img && IMAGE_MIME_BY_EXT[ext]) {
-      try { await uploadImage(targetId, bytesToBase64(img), IMAGE_MIME_BY_EXT[ext]); done++; }
-      catch { failed++; }
+    if (n.imageFile && !img) failed++;
+    else if (img) {
+      try {
+        if (n.kind === "audio" || n.imageFile.startsWith("audio/")) {
+          const mime = AUDIO_MIME_BY_EXT[ext];
+          if (!mime || !uploadAudio) throw new Error("unsupported audio");
+          await uploadAudio(targetId, bytesToBase64(img), mime, n.imageFile.split("/").pop() ?? "audio");
+        } else if (n.kind === "lottie" || n.imageFile.startsWith("lottie/")) {
+          if (ext !== "json" || !uploadLottie) throw new Error("unsupported lottie");
+          await uploadLottie(targetId, bytesToBase64(img), n.imageFile.split("/").pop() ?? "anim.json");
+        } else if (IMAGE_MIME_BY_EXT[ext]) {
+          await uploadImage(targetId, bytesToBase64(img), IMAGE_MIME_BY_EXT[ext]);
+        } else {
+          throw new Error("unsupported asset");
+        }
+        done++;
+      } catch { failed++; }
     }
     const vid = n.videoFile ? entries.get(n.videoFile) : undefined;
+    if (n.videoFile && !vid) failed++;
     if (vid) {
       try {
         await importVideo(targetId, bytesToBase64(vid),

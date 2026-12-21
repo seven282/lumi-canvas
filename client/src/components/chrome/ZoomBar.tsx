@@ -98,11 +98,6 @@ export const ZoomBar = memo(function ZoomBar(props: {
                 aria-label="缩放菜单"
                 className="bottom-full left-0 mb-2 w-42 origin-bottom-left"
               >
-                <MenuItem role="menuitem" aria-label="适应全部"
-                  onClick={() => { setShowZoomMenu(false); fitAll(); }}>
-                  <span className="flex w-3.5 shrink-0 justify-center" />
-                  <span className="flex-1">适应全部</span>
-                </MenuItem>
                 {[1, 0.5, 2].map((target) => (
                   <MenuItem
                     key={target}

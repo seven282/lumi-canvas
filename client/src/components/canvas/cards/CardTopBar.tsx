@@ -5,7 +5,7 @@ import { clamp } from "../../../lib/primitives";
 import { DarkBarButton, DarkBarDivider } from "../../ui/Button";
 import { ScrollRow } from "../../ui/ScrollRow";
 import { Spinner } from "../../ui/Feedback";
-import { Shapes, RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, ScissorsLineDashed, Scaling, SquarePen, Copy, Shield, ShieldCheck } from "lucide-react";
+import { RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, ScissorsLineDashed, Scaling, SquarePen, Copy } from "lucide-react";
 import { CardTopBarTail } from "./CardTopBarTail";
 import { CardTopBarTextGroup } from "./CardTopBarTextGroup";
 import type { CardTopBarProps } from "./CardTopBarProps";
@@ -15,7 +15,7 @@ export type { CardTopBarProps } from "./CardTopBarProps";
 export function CardTopBar(input: CardTopBarProps) {
   const {
     barCounter, barFlipped, barRef, barShift, canGenerate, copyInBar, hasImage, isAdapterKind, isAudio,
-    isFrame, isLottie, isShape, isText, isUi, lockedCard, node, props, setShapeMenu, shapeMenu, shapeStyle,
+    isFrame, isLottie, isShape, isText, isUi, lockedCard, node, props, shapeStyle,
     showBar,
   } = input;
   return (
@@ -51,39 +51,6 @@ export function CardTopBar(input: CardTopBarProps) {
               <CardTopBarTextGroup {...input} />
               {isShape && (
                 <>
-                  <DarkBarButton
-                    type="button"
-                    aria-label="图形类型：矩形、圆形、三角、菱形、线条、箭头"
-                    aria-haspopup="menu"
-                    aria-expanded={shapeMenu === "type"}
-                    iconOnly
-                    onClick={() => setShapeMenu((m) => (m === "type" ? null : "type"))}
-                  >
-                    <Shapes size={ICON_SIZE.md} />
-                  </DarkBarButton>
-                  <DarkBarButton
-                    type="button"
-                    aria-label="图形填充色"
-                    aria-haspopup="menu"
-                    aria-expanded={shapeMenu === "fill"}
-                    data-tooltip-text="填充色"
-                    iconOnly
-                    onClick={() => setShapeMenu((m) => (m === "fill" ? null : "fill"))}
-                  >
-                    <span aria-hidden="true" className="h-4.5 w-4.5 rounded-xs border border-solid-border" style={{ background: shapeStyle.fill || "transparent" }} />
-                  </DarkBarButton>
-                  <DarkBarButton
-                    type="button"
-                    aria-label="图形描边色"
-                    aria-haspopup="menu"
-                    aria-expanded={shapeMenu === "stroke"}
-                    data-tooltip-text="描边色"
-                    iconOnly
-                    onClick={() => setShapeMenu((m) => (m === "stroke" ? null : "stroke"))}
-                  >
-                    <span aria-hidden="true" className="flex h-4.5 w-4.5 items-center justify-center rounded-full border-2" style={{ borderColor: shapeStyle.stroke || "var(--on-solid)" }} />
-                  </DarkBarButton>
-                  <DarkBarDivider />
                   <DarkBarButton
                     type="button"
                     aria-label="逆时针旋转 15 度"
@@ -330,29 +297,6 @@ export function CardTopBar(input: CardTopBarProps) {
                   <Copy size={ICON_SIZE.md} />
                 </DarkBarButton>
               ) : null}
-              {(node.kind === "character" || node.kind === "subject") && (
-                <>
-                  <DarkBarDivider />
-                  <DarkBarButton
-                    type="button"
-                    aria-label={
-                      lockedCard
-                        ? "解锁参考图与一致性提示词（防改）"
-                        : "锁定参考图与提示词（防改）"
-                    }
-                    aria-pressed={lockedCard}
-                    data-tooltip-text={
-                      lockedCard
-                        ? "已锁定（防改），点解锁"
-                        : "锁定参考图与提示词（防改）"
-                    }
-                    iconOnly
-                    onClick={props.onToggleLock}
-                  >
-                    {lockedCard ? <ShieldCheck size={ICON_SIZE.md} /> : <Shield size={ICON_SIZE.md} />}
-                  </DarkBarButton>
-                </>
-              )}
             </ScrollRow>
             <CardTopBarTail {...input} />
           </div>

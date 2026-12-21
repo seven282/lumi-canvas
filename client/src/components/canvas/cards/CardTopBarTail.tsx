@@ -3,27 +3,22 @@
 import { DarkBarButton, DarkBarDivider } from "../../ui/Button";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { Lock, LockOpen, SlidersHorizontal, MoreHorizontal } from "lucide-react";
-import { ShapeCardMenu } from "./ShapeCardMenu";
-import { TextCardMenu } from "./TextCardMenu";
 import { MoreCardMenu } from "./MoreCardMenu";
 import type { CardTopBarProps } from "./CardTopBarProps";
 
 export function CardTopBarTail(input: CardTopBarProps) {
-  const { barFlipped, confirmDelete, confirmDeleteGroup, copyInBar, favorite, hasImage,
-    isAdapterKind, isAudio, isFrame, isLottie, isShape, isText, layerLocked, lockedCard,
+  const { confirmDelete, confirmDeleteGroup, copyInBar, favorite, hasImage,
+    isAdapterKind, isAudio, isFrame, isLottie, layerLocked, lockedCard,
     menuMaxH, menuUp, moreOpen, moreRef, node, props, setConfirmDelete,
-    setConfirmDeleteGroup, setMoreOpen, setShapeMenu, setTextMenu, shapeMenu, shapeStyle,
-    textMenu, textStyle } = input;
+    setConfirmDeleteGroup, setMoreOpen } = input;
   return (
     <>
-      <TextCardMenu barFlipped={barFlipped} isText={isText} props={props} setTextMenu={setTextMenu} textMenu={textMenu} textStyle={textStyle} />
-      <ShapeCardMenu barFlipped={barFlipped} isShape={isShape} props={props} setShapeMenu={setShapeMenu} shapeMenu={shapeMenu} shapeStyle={shapeStyle} />
       <DarkBarDivider />
       <DarkBarButton
         type="button"
-        aria-label={layerLocked ? "解锁卡片" : "锁定卡片，防误拖"}
+        aria-label={layerLocked ? "解锁位置（防误拖）" : "锁定位置（防误拖，与提示词防改锁不同）"}
         aria-pressed={layerLocked}
-        title={layerLocked ? "卡片已锁定，点解锁" : "锁定卡片（防误拖/缩放）"}
+        title={layerLocked ? "位置已锁定（防误拖），点解锁" : "锁定位置（防误拖/缩放；提示词防改在属性面板）"}
         iconOnly className="shrink-0"
         onClick={props.onToggleLayerLock}
       >

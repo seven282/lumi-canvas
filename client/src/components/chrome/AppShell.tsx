@@ -71,7 +71,7 @@ export function CanvasStage(p: StageProps) {
     alignSelection, flipSelection, batchBarRef, closeMenus, createFrameAround, deleteSelection, duplicateSelection,
     exportAnimatedZip, groupSelection, ungroupSelection, exportTransparentZip, runBatchGenerate, runBatchVariants,
     runBatchOutpaint, runBatchStyleUnify, selectedNodes, setBatchDialog, setShowBatchAlign, setShowBatchMore,
-    showBatchAlign, showBatchMore, stackSelection, toggleLayerLocks, setCardStatus, setGenSize,
+    showBatchAlign, showBatchMore, stackSelection, toggleLayerLocks, setCardStatus, setGenSize, setCardDue,
     addNode, batchInputRef, openError, opening, retryOpen, setGuideStep,
     setShowGuide, setShowStory, slowOpen, canvasRef, panning, handTool,
     spaceDown, textToolArmed, canvasBg, gridDensity, onCanvasPointerDown, onCanvasPointerMove, endPointer,
@@ -179,7 +179,7 @@ export function CanvasStage(p: StageProps) {
           alignSelection, flipSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection, duplicateSelection, exportAnimatedZip,
           groupSelection, ungroupSelection, exportTransparentZip, readOnly, runBatchGenerate, runBatchVariants, runBatchOutpaint, runBatchStyleUnify,
           selectedIds, selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore,
-          stackSelection, toggleFavorite, toggleLayerLocks, togglePin, setCardStatus, setGenSize, viewport,
+          stackSelection, toggleFavorite, toggleLayerLocks, togglePin, setCardStatus, setGenSize, setCardDue, viewport,
         }}
         onBatchImageTool={(kind, targets) => setBatchImageTool({ kind, targets })}
       />

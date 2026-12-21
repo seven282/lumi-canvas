@@ -47,6 +47,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
   stackSelection: (targets: CanvasNode[], mode: "front" | "back") => void;
   setCardStatus: (targets: CanvasNode[], status: CardStatusKey | "") => void;
   setGenSize: (targets: CanvasNode[], key: string) => void;
+  setCardDue: (targets: CanvasNode[], due: string) => void;
   onBatchImageTool: (kind: "watermark" | "compress", targets: CanvasNode[]) => void;
   viewport: Viewport;
 }) {
@@ -54,7 +55,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
     alignSelection, flipSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection,
     duplicateSelection, exportAnimatedZip, exportTransparentZip, groupSelection, readOnly, runBatchGenerate, runBatchVariants, runBatchOutpaint, runBatchStyleUnify, selectedIds,
     selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign,
-    showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, stackSelection, setCardStatus, setGenSize, onBatchImageTool, ungroupSelection, viewport,
+    showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, stackSelection, setCardStatus, setGenSize, setCardDue, onBatchImageTool, ungroupSelection, viewport,
   } = props;
   return (
     <>
@@ -344,7 +345,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             <MenuItem type="button" role="menuitem" aria-label="把所选卡片加入收藏夹"  onClick={() => { setShowBatchMore(false); setBatchDialog("collection"); }}>
                               <FolderHeart size={ICON_SIZE.sm} className="shrink-0" /> 加入收藏夹
                             </MenuItem>
-                            <MultiSelectBatchGroups selectedNodes={selectedNodes} onCloseMenu={() => setShowBatchMore(false)} setCardStatus={setCardStatus} runBatchOutpaint={runBatchOutpaint} runBatchStyleUnify={runBatchStyleUnify} setGenSize={setGenSize} />
+                            <MultiSelectBatchGroups selectedNodes={selectedNodes} onCloseMenu={() => setShowBatchMore(false)} setCardStatus={setCardStatus} runBatchOutpaint={runBatchOutpaint} runBatchStyleUnify={runBatchStyleUnify} setGenSize={setGenSize} setCardDue={setCardDue} />
                           </MenuPanel>
                         )}
                       </div>

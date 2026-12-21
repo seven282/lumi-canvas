@@ -2,7 +2,7 @@
 // and final-film cards never mix into the shot pool; double-click
 // previews in the monitor, + / drag applies to the playhead clip.
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { poolItems, type PoolTab } from "../../lib/editor-model";
 import { resolveShotMedia, SHOT_ROLE_LABEL, shotRoleOf }
   from "../../lib/shot-media";
@@ -18,7 +18,7 @@ const TABS: [PoolTab, string][] = [
   ["trans", "转场"], ["filter", "特效/滤镜"], ["adjust", "调节"],
 ];
 
-export function MediaPool(props: {
+function MediaPoolInner(props: {
   nodes: CanvasNode[]; sel: EditorClip | null; readOnly: boolean;
   onPreviewNode: (n: CanvasNode) => void;
   onApply: (n: CanvasNode) => void;
@@ -27,7 +27,11 @@ export function MediaPool(props: {
   onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
 }) {
   const [tab, setTab] = useState<PoolTab>("shot");
+  // Review17 #572: incremental render, big boards don't mount
+  // hundreds of thumbnails at once.
+  const [visibleLimit, setVisibleLimit] = useState(60);
   const items = poolItems(props.nodes, tab);
+  const visibleItems = items.slice(0, visibleLimit);
   const sel = props.sel;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 p-2">
@@ -35,7 +39,7 @@ export function MediaPool(props: {
         {TABS.map(([k, label]) => (
           <ToggleChip key={k} size="sm" active={tab === k}
             aria-pressed={tab === k} aria-label={`素材分类 ${label}`}
-            onClick={() => setTab(k)}>{label}</ToggleChip>
+            onClick={() => { setTab(k); setVisibleLimit(60); }}>{label}</ToggleChip>
         ))}
       </div>
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto">
@@ -85,7 +89,7 @@ export function MediaPool(props: {
             这一类还没有素材，先在画布上建卡。</p>
         ) : (
           <div className="grid grid-cols-2 gap-1.5">
-            {items.map((n) => {
+            {visibleItems.map((n) => {
               const media = n.kind === "shot" || n.kind === "image"
                 ? resolveShotMedia(n) : null;
               const thumb = media?.poster ?? n.thumbUrl ?? n.imageUrl;
@@ -135,7 +139,21 @@ export function MediaPool(props: {
             })}
           </div>
         )}
+        {items.length > visibleLimit && tab !== "trans" && tab !== "filter" && tab !== "adjust" && (
+          <Button size="sm" variant="ghost" aria-label={`显示更多素材（还有 ${items.length - visibleLimit} 个）`}
+            onClick={() => setVisibleLimit((v) => v + 60)}>
+            显示更多（{visibleLimit}/{items.length}）
+          </Button>
+        )}
       </div>
     </div>
   );
 }
+
+// Review17 #572: playback clock re-renders the workspace every
+// frame; the pool takes no time prop and must not re-render
+// with it. Callbacks are recreated per render, so compare the
+// data props only.
+export const MediaPool = memo(MediaPoolInner, (a, b) =>
+  a.nodes === b.nodes && a.sel === b.sel && a.clips === b.clips &&
+  a.readOnly === b.readOnly);
