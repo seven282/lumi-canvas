@@ -12,7 +12,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
-const read = (rel) => readFileSync(join(root, rel), "utf8");
+/** @param {string} rel */ const read = (rel) => readFileSync(join(root, rel), "utf8");
 /** @param {string} dir @returns {string[]} */
 function walk(dir) {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
@@ -73,7 +73,7 @@ const distDir = join(root, "node_modules/@hatch/space-sdk/dist");
 let realNote = "真实 SDK 未安装（CI）：只查源码用名 ⊆ 双 shim";
 if (existsSync(join(distDir, "index.d.ts"))) {
   const real = new Set();
-  const collect = (dir) => {
+  /** @param {string} dir */ const collect = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const p = join(dir, e.name);
       if (e.isDirectory()) collect(p);

@@ -3,7 +3,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { okResponse, type BoardPayload, logActivity, trashOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, batchWithBoardCapacity, boardCountGuardStatement, assertBoardCountCapacity } from "../shared";
+import { okResponse, type BoardPayload, logActivity, logActivityStatement, trashOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, batchWithBoardCapacity, boardCountGuardStatement, assertBoardCountCapacity } from "../shared";
 import { remapDataRefs } from "../core"; import { idSchema } from "../validation";
 export const opsTrashActions = {
   listTrash: defineAction({
@@ -227,6 +227,13 @@ export const opsTrashActions = {
       // Rev bump in the same batch (fix 267), conditional on
       // the trash row still existing; trash delete goes last.
       statements.push(
+        // #531 audit in the same batch, guarded on the trash
+        // row still existing (the restore verdict condition).
+        logActivityStatement(ctx, targetBoardId, "回收站恢复",
+          item.kind === "board"
+            ? `项目「${item.title}」（${idMap.size} 张卡）`
+            : `「${item.title}」`,
+          trashExists, item.boardName || item.title),
         db.update(schema.boards)
           .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })
           .where(and(eq(schema.boards.id, targetBoardId), trashExists)),
@@ -252,14 +259,7 @@ export const opsTrashActions = {
       if (!Array.isArray(gone) || gone.length === 0) {
         throw new Error("回收站里没有这一项了，可能已在其他设备恢复或彻底删除。");
       }
-      await logActivity(
-        ctx,
-        targetBoardId,
-        "回收站恢复",
-        item.kind === "board"
-          ? `项目「${item.title}」（${idMap.size} 张卡）`
-          : `「${item.title}」`,
-      );
+
       ctx.invalidateQueries();
       return {
         boardId: targetBoardId,
@@ -280,11 +280,12 @@ export const opsTrashActions = {
         .where(eq(schema.trashItems.id, args.id)).limit(1);
       // Honest result (review item 104): a missing entry is an
       // error, not a logged false success.
-      const purged = await purgeTrashInternal(ctx, args.id);
+      const purged = await purgeTrashInternal(ctx, args.id, {
+        action: "彻底删除", detail: `回收站「${item?.title ?? ""}」`,
+      });
       if (!purged) {
         throw new Error("回收站里没有这一项了，可能已在其他设备彻底删除。");
       }
-      await logActivity(ctx, null, "彻底删除", `回收站「${item?.title ?? ""}」`);
       ctx.invalidateQueries();
       return { ok: true };
     },

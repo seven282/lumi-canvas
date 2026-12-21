@@ -47,7 +47,7 @@ const TIER_ENFORCE = true; // v1.6.35 (items 16/93/144): tiers ratchet like core
   "server/actions": { lines: 93.5, funcs: 95 }, // 458 measured 94.04/97.27
   "server-all": { lines: 91.7, funcs: 92.5 }, // 458 measured 92.25/93.02
   total: { lines: 48.1, funcs: 47.9 }, // 455 measured 48.67/48.47, gap to 95 disclosed
-  entry: { lines: 0, funcs: 0 }, // App/main/privileged: report-only until DOM tests
+  entry: { lines: 60, funcs: 10 }, // #520 App assembly smoke renders App (lines ~69% weighted)
 };
 const root = new URL("..", import.meta.url).pathname;
 

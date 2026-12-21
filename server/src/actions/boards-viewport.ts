@@ -3,11 +3,10 @@
 import { defineAction, z } from "@hatch/space-sdk";
 import { and, asc, count, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import * as schema from "../schema";
-import { coordSchema, BOARD_GONE_MSG, BOARD_BUSY_MSG } from "../core";
-import { nodeOut, edgeOut, nodesToOut, MAX_BOARD_EDGES } from "../shared";
+import { coordSchema } from "../core";
+import { nodeOut, edgeOut, nodesToOut, withBoardRevSandwich, MAX_BOARD_EDGES } from "../shared";
 import { idSchema } from "../validation";
 
-const BOARD_GONE = BOARD_GONE_MSG;
 
 export const boardViewportActions = {
   getBoardViewport: defineAction({
@@ -59,32 +58,29 @@ export const boardViewportActions = {
         lt(schema.nodes.y, args.maxY),
         gt(sql`${schema.nodes.y} + ${schema.nodes.h}`, args.minY),
       );
-      // #530 rev sandwich: rev before and after the slice reads;
-      // a concurrent edit retries instead of returning a slice
-      // whose rev does not describe its rows (reconcile would
-      // treat absence as deletion at the wrong rev).
-      for (let attempt = 0; ; attempt++) {
-      const [revBefore] = await db.select({ rev: schema.boards.rev })
-        .from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
-      if (!revBefore) throw new Error(BOARD_GONE);
-      const [[rectTotal], [nodeTotal], [edgeTotal], nodeRows, [boardRow]] =
-        await Promise.all([
-          db.select({ n: count() }).from(schema.nodes).where(inRect),
-          db.select({ n: count() }).from(schema.nodes)
-            .where(eq(schema.nodes.boardId, args.boardId)),
-          db.select({ n: count() }).from(schema.edges)
-            .where(eq(schema.edges.boardId, args.boardId)),
-          db.select().from(schema.nodes).where(inRect)
-            .orderBy(...(args.recentFirst
-              ? [desc(schema.nodes.updatedAt), desc(schema.nodes.id)]
-              : [asc(schema.nodes.z), asc(schema.nodes.id)]))
-            .limit(args.limit ?? 500).offset(args.offset ?? 0),
-          db.select({ rev: schema.boards.rev }).from(schema.boards)
-            .where(eq(schema.boards.id, args.boardId)).limit(1),
-        ]);
-      if (!boardRow) {
-        throw new Error(BOARD_GONE);
-      }
+      // #530 rev sandwich (shared helper): rev before and
+      // after the slice reads; a concurrent edit retries
+      // instead of returning a slice whose rev does not
+      // describe its rows (reconcile would treat absence as
+      // deletion at the wrong rev).
+      const { rev, value } = await withBoardRevSandwich(ctx, args.boardId, async () => {
+      // #537 one aggregate round-trip for all three totals
+      // (rect count rides idx_nodes_board_xy, 0022) instead of
+      // three parallel COUNT queries per page.
+      const [totals, nodeRows] = await Promise.all([
+        (async () => (await db.all(sql`
+          SELECT
+            (SELECT COUNT(*) FROM nodes WHERE board_id = ${args.boardId}
+              AND x < ${args.maxX} AND x + w > ${args.minX}
+              AND y < ${args.maxY} AND y + h > ${args.minY}) AS rect_n,
+            (SELECT COUNT(*) FROM nodes WHERE board_id = ${args.boardId}) AS node_n,
+            (SELECT COUNT(*) FROM edges WHERE board_id = ${args.boardId}) AS edge_n`))[0] as Record<string, unknown> | undefined)(),
+        db.select().from(schema.nodes).where(inRect)
+          .orderBy(...(args.recentFirst
+            ? [desc(schema.nodes.updatedAt), desc(schema.nodes.id)]
+            : [asc(schema.nodes.z), asc(schema.nodes.id)]))
+          .limit(args.limit ?? 500).offset(args.offset ?? 0),
+      ]);
       // #505 byte cap per chunk: a page of fat cards (layers/uiDesign
       // JSON) must not blow the response; client pages by offset.
       const BYTE_CAP = 2_000_000;
@@ -120,12 +116,6 @@ export const boardViewportActions = {
               .where(incidentWhere)
               .then((rows) => rows[0]?.n ?? 0),
           ]);
-      const [revAfter] = await db.select({ rev: schema.boards.rev })
-        .from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
-      if (!boardRow || !revAfter || revAfter.rev !== revBefore.rev) {
-        if (attempt >= 2) throw new Error(BOARD_BUSY_MSG);
-        continue;
-      }
       return {
         nodes: await nodesToOut(ctx, pageRows),
         edges: edgeRows.map((e) => ({
@@ -134,13 +124,13 @@ export const boardViewportActions = {
           toId: e.toId,
           label: e.label ?? "",
         })),
-        rev: boardRow.rev,
-        totalInRect: rectTotal?.n ?? nodeRows.length,
-        totalNodes: nodeTotal?.n ?? nodeRows.length,
-        totalEdges: edgeTotal?.n ?? edgeRows.length,
+        totalInRect: Number(totals?.rect_n ?? nodeRows.length),
+        totalNodes: Number(totals?.node_n ?? nodeRows.length),
+        totalEdges: Number(totals?.edge_n ?? edgeRows.length),
         totalIncidentEdges: incidentTotal,
         edgesTruncated: incidentTotal > edgeRows.length,
       };
-      }
+      });
+      return { ...value, rev };
     },
   }),};

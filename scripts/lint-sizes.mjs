@@ -38,9 +38,9 @@ export function checkSizes({ cssFiles, walk, readSrc, fail }) {
     "scripts/check.mjs": 35, "scripts/check-shim-drift.mjs": 107,
     "scripts/format-check.mjs": 87,
     "scripts/gen-api-docs.mjs": 93,
-    "scripts/lint.mjs": 860, "scripts/lint-interaction.mjs": 80, // #426 interaction/native split out
+    "scripts/lint.mjs": 600, "scripts/lint-interaction.mjs": 80, // #426 interaction/native split out
     "scripts/sdk-stub.mjs": 63, "scripts/workflow-shape.mjs": 53,
-    "scripts/check-tokens-extra.mjs": 68, "scripts/lint-ast.mjs": 80, "scripts/lint-hooks-missing.mjs": 99, "scripts/lint-wiring.mjs": 49, "scripts/lint-sizes.mjs": 64, "scripts/lint-graph.mjs": 108, "scripts/lint-copy.mjs": 26, "scripts/lint-ratchets.mjs": 65,
+    "scripts/check-tokens-extra.mjs": 68, "scripts/lint-ast.mjs": 80, "scripts/lint-hooks-missing.mjs": 99, "scripts/lint-wiring.mjs": 49, "scripts/lint-sizes.mjs": 64, "scripts/lint-graph.mjs": 108, "scripts/lint-copy.mjs": 26, "scripts/lint-ratchets.mjs": 65, "scripts/lint-file-ratchets.mjs": 360,
   };
   for (const file of walk("scripts").filter((f) => f.endsWith(".mjs"))) {
     const cap = SCRIPT_CAPS[file];

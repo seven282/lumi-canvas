@@ -63,7 +63,7 @@
 }
 .menu-divider {
   margin: var(--s15) var(--s25);
-  height: 1px;
+  height: var(--hairline);
   background: var(--border);
 }
 /* More-tools menu origin follows the trigger. */
@@ -134,7 +134,7 @@
 }
 .dark-bar-divider {
   flex-shrink: 0;
-  width: 1px;
+  width: var(--hairline);
   height: var(--s5);
   margin: 0 calc(var(--spacing)*0.75);
   background: var(--bar-hover-strong);

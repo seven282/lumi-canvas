@@ -44,6 +44,10 @@ const declared = {
 };
 for (const [name, version] of Object.entries(declared)) {
   if (BANNED[name]) problems.push(`${name}: ${BANNED[name]}`);
+  // #525: no /home absolute deps; scaffold rewrite = red on purpose.
+  if (version.includes("/home/") && name !== "@hatch/space-sdk") {
+    problems.push(`${name}: 禁止 /home 绝对路径依赖（${version}），公共包改 npm 精确版本或相对 vendor tarball`);
+  }
   if (/^[\^~>=<*]/.test(version)) {
     problems.push(`${name}: 版本 ${version} 未锁定，应为精确版本`);
   }

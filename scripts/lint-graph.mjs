@@ -1,5 +1,4 @@
-// Import-cycle gate (review11 split from lint.mjs): value
-// cycles zero-tolerance, type-inclusive SCCs ratcheted.
+// Import-cycle gate: value cycles zero, type SCCs ratcheted.
 /** @param {{srcFiles:string[],readSrc:(f:string)=>string,fail:(f:string,l:number,r:string,d:string)=>void,ratchet:(r:string,n:number,cap:number,d:string)=>void}} ctx */
 export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
   // Item 25: value-import cycles (type-only imports are erased
@@ -45,14 +44,15 @@ export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
         (typeOnly ? typeSpecs : specs).push(m[3]);
         if (!typeOnly) typeSpecs.push(m[3]);
       }
+      // #522: export * / dynamic import() are module edges too.
+      for (const m of text.matchAll(/export\s+(type\s+)?\*(?:\s+as\s+[\w$]+)?\s*from\s+"(\.[^"]+)"/g)) {
+        (m[1] ? typeSpecs : specs).push(m[2]); if (!m[1]) typeSpecs.push(m[2]); }
+      for (const m of text.matchAll(/\bimport\s*\(\s*"(\.[^"]+)"\s*\)/g)) { specs.push(m[1]); typeSpecs.push(m[1]); }
+      for (const m of text.matchAll(/^import\s+"(\.[^"]+)";/gm)) { specs.push(m[1]); typeSpecs.push(m[1]); }
       for (const spec of specs) { if (!spec) continue;
-        const target = resolveRel(file, spec);
-        if (target && target !== file) deps.add(target);
-      }
+        const t = resolveRel(file, spec); if (t && t !== file) deps.add(t); }
       for (const spec of typeSpecs) { if (!spec) continue;
-        const target = resolveRel(file, spec);
-        if (target && target !== file) typeDeps.add(target);
-      }
+        const t = resolveRel(file, spec); if (t && t !== file) typeDeps.add(t); }
       graph.set(file, [...deps]);
       typeGraph.set(file, [...typeDeps]);
     }

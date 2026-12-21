@@ -22,6 +22,28 @@ function seedValue(seed: string | undefined): string {
   return digits ? String(Number(digits) % 2147483648) : "";
 }
 
+/** #536 list rows carry thumbUrl (generation thumb first, then
+ *  the result card's thumb) so 48px history rows stop decoding
+ *  the full image; imageUrl stays the original for preview. */
+async function generationThumbUrls(
+  ctx: Parameters<typeof resolveBlobUrls>[0],
+  rows: { thumbBlobKey: string | null; resultNodeId: number | null }[],
+): Promise<Map<number, string | null>> {
+  const db = ctx.db<typeof schema>();
+  const needNode = rows.filter((r) => !r.thumbBlobKey && r.resultNodeId != null)
+    .map((r) => r.resultNodeId as number);
+  const nodeThumbs = new Map<number, string | null>();
+  if (needNode.length > 0) {
+    const nodes = await db.select({ id: schema.nodes.id, thumb: schema.nodes.thumbBlobKey })
+      .from(schema.nodes).where(inArray(schema.nodes.id, [...new Set(needNode)]));
+    for (const n of nodes) nodeThumbs.set(n.id, n.thumb);
+  }
+  const keyOf = (r: (typeof rows)[number]) =>
+    r.thumbBlobKey ?? (r.resultNodeId != null ? nodeThumbs.get(r.resultNodeId) ?? null : null);
+  const urls = await resolveBlobUrls(ctx, rows.map(keyOf));
+  return new Map(rows.map((r, i) => [i, keyOf(r) ? urls.get(keyOf(r) as string) ?? null : null]));
+}
+
 export const generationActions = {
   generateImage: defineAction({
     description: "按提示词 AI 生成一张人物参考图，存到卡片上。",
@@ -277,6 +299,7 @@ export const generationActions = {
       generations: z.array(z.object({
         id: z.number(), instruction: z.string(), prompt: z.string(),
         orientation: z.string(), imageUrl: z.string().nullable(),
+        thumbUrl: z.string().nullable(),
         resultNodeId: z.number().nullable(), createdAt: z.string(),
       })),
       total: z.number(),
@@ -290,12 +313,14 @@ export const generationActions = {
       const [totalRow] = await db.select({ n: count() }).from(schema.generations)
         .where(eq(schema.generations.sourceNodeId, args.nodeId));
       const urls = await resolveBlobUrls(ctx, rows.map((r) => r.imageBlobKey));
+      const thumbs = await generationThumbUrls(ctx, rows);
       return {
         total: totalRow?.n ?? rows.length,
-        generations: rows.map((r) => ({
+        generations: rows.map((r, i) => ({
           id: r.id, instruction: r.instruction, prompt: r.prompt,
           orientation: r.orientation,
           imageUrl: urls.get(r.imageBlobKey) ?? null,
+          thumbUrl: thumbs.get(i) ?? null,
           resultNodeId: r.resultNodeId,
           createdAt: r.createdAt.toISOString(),
         })),
@@ -312,6 +337,7 @@ export const generationActions = {
     response: z.object({
       generations: z.array(z.object({
         id: z.number(), instruction: z.string(), imageUrl: z.string().nullable(),
+        thumbUrl: z.string().nullable(),
         sourceNodeId: z.number().nullable(), resultNodeId: z.number().nullable(),
         createdAt: z.string(),
       })),
@@ -327,11 +353,13 @@ export const generationActions = {
         .from(schema.generations)
         .where(eq(schema.generations.boardId, args.boardId));
       const urls = await resolveBlobUrls(ctx, rows.map((r) => r.imageBlobKey));
+      const thumbs = await generationThumbUrls(ctx, rows);
       return {
         total: totalRow?.n ?? rows.length,
-        generations: rows.map((r) => ({
+        generations: rows.map((r, i) => ({
           id: r.id, instruction: r.instruction,
           imageUrl: urls.get(r.imageBlobKey) ?? null,
+          thumbUrl: thumbs.get(i) ?? null,
           sourceNodeId: r.sourceNodeId, resultNodeId: r.resultNodeId,
           createdAt: r.createdAt.toISOString(),
         })),

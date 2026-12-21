@@ -165,6 +165,104 @@ export function sliceToBoardData(slice: ViewportSlice): BoardData {
     truncated: slice.totalNodes > slice.nodes.length ||
       slice.totalEdges > slice.edges.length } as BoardData;
 }
+/** #517 background fill caps: above these the board stays in
+ *  viewport-incremental mode (pan sync merges visible rects; export
+ *  pulls the whole board on demand) instead of resident whole-board
+ *  payload + JSON parse on an old phone. */
+export const BOARD_FILL_MAX_NODES = 3000;
+export const BOARD_FILL_MAX_BYTES = 32 * 1024 * 1024;
+
+/** Rough resident-size estimate: data string payload + fixed overhead
+ *  per card. Deliberately cheap (no JSON.stringify of fat cards). */
+export function estimateNodesBytes(nodes: readonly CanvasNode[]): number {
+  let bytes = 0;
+  for (const n of nodes) {
+    bytes += 400;
+    for (const v of Object.values(n.data)) {
+      if (typeof v === "string") bytes += v.length;
+      else if (v != null && typeof v === "object") bytes += JSON.stringify(v).length;
+    }
+  }
+  return bytes;
+}
+
+export interface PagedBoardResult {
+  data: BoardData;
+  /** Every card+edge read at one rev. */
+  complete: boolean;
+  /** Stopped by node/byte cap: data is a partial (truncated) board. */
+  capped: boolean;
+}
+
+/** #517 page a whole board through getBoardViewport instead of one
+ *  getBoard payload: offset advances by rows actually received (the
+ *  server byte-cap may cut a page), edges dedupe via excludeEdgeIds,
+ *  rev must stay constant across pages, and the caller can abort
+ *  between pages (board switch) or cap nodes/bytes. `initial` seeds
+ *  the accumulator with an already-fetched first page (same order). */
+export async function fetchBoardPaged(
+  fetchPage: (offset: number, excludeEdgeIds: number[]) => Promise<ViewportSlice>,
+  opts: {
+    maxNodes?: number;
+    maxBytes?: number;
+    signal?: AbortSignal;
+    initial?: ViewportSlice;
+  } = {},
+): Promise<PagedBoardResult> {
+  const nodeIds = new Set<number>();
+  const edgeIds = new Set<number>();
+  const nodes: ViewportSlice["nodes"] = [];
+  const edges: ViewportSlice["edges"] = [];
+  let rev: number | null = null;
+  let totalNodes = 0;
+  let totalEdges = 0;
+  let totalInRect = 0;
+  let edgesTruncated = false;
+  let bytes = 0;
+  let received = 0;
+  const absorb = (slice: ViewportSlice): boolean => {
+    if (rev == null) rev = slice.rev;
+    else if (slice.rev !== rev) return false;
+    totalNodes = slice.totalNodes;
+    totalEdges = slice.totalEdges;
+    totalInRect = slice.totalInRect;
+    if (slice.edgesTruncated) edgesTruncated = true;
+    received += slice.nodes.length;
+    for (const n of slice.nodes) {
+      if (!nodeIds.has(n.id)) { nodeIds.add(n.id); nodes.push(n); bytes += estimateNodesBytes([n]); }
+    }
+    for (const e of slice.edges) {
+      if (!edgeIds.has(e.id)) { edgeIds.add(e.id); edges.push(e); }
+    }
+    return true;
+  };
+  const finish = (capped: boolean): PagedBoardResult => {
+    const complete = !capped && !edgesTruncated &&
+      totalInRect >= totalNodes && nodes.length >= totalNodes &&
+      edges.length >= totalEdges;
+    return {
+      capped,
+      complete,
+      data: {
+        nodes, edges, rev: rev ?? 0, totalNodes, totalEdges,
+        truncated: !complete,
+      } as BoardData,
+    };
+  };
+  if (opts.initial && !absorb(opts.initial)) return finish(false);
+  if (opts.maxNodes != null && totalNodes > opts.maxNodes) return finish(true);
+  while (received < totalInRect || rev == null) {
+    if (opts.signal?.aborted) throw new Error("board-fill-aborted");
+    const page = await fetchPage(received, [...edgeIds]);
+    if (opts.signal?.aborted) throw new Error("board-fill-aborted");
+    if (!absorb(page)) return finish(false); // rev moved mid-fill
+    if (opts.maxNodes != null && totalNodes > opts.maxNodes) return finish(true);
+    if (opts.maxBytes != null && bytes > opts.maxBytes) return finish(true);
+    if (page.nodes.length === 0) break;
+  }
+  return finish(false);
+}
+
 export interface ViewportSeed { boardId: number | null; rect: WorldRect | null; seededRev: number | null }
 const INF_RECT: WorldRect = { minX: -1e9, minY: -1e9, maxX: 1e9, maxY: 1e9 };
 /** 473: seed lastRect from whole-board load; rev move shrinks seed to the

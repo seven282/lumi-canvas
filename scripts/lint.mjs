@@ -8,6 +8,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkSizes } from "./lint-sizes.mjs";
+import { RATCHETS, DIR_CAPS, validateRatchets } from "./lint-file-ratchets.mjs";
 import { checkImportCycles } from "./lint-graph.mjs";
 import { checkCopyHonesty } from "./lint-copy.mjs";
 import { checkCountRatchets } from "./lint-ratchets.mjs";
@@ -33,7 +34,7 @@ const srcFiles = [
   problems.push(`${file}:${line} [${rule}] ${detail}`);
 
 /** @type {[RegExp,string,string][]} */ const BANNED = [
-  [/:\s*any\b|as\s+any\b|<any>|\bany\[\]|Array<any>|Record<[^>]*,\s*any>/, "no-any", "禁止 any，用精确类型或 unknown + 收窄"],
+  [/\bany\b(?=\s*(?:[;,)\]}>]|\[\]|$))|:\s*any\b|as\s+any\b|<any\b|,\s*any\s*>|\(\s*any\s*[,)]/, "no-any", "禁止 any（含泛型位置），用精确类型或 unknown + 收窄"],
   [/@ts-ignore|@ts-nocheck/, "no-ts-suppress", "禁止 @ts-ignore/@ts-nocheck"],
   [/\bconsole\.(log|debug|info|warn|error)\s*\(/, "no-console", "禁止 console，错误走运行状态日志（reportOps）"],
   [/\bdebugger\b/, "no-debugger", "禁止 debugger"],
@@ -48,289 +49,6 @@ const srcFiles = [
     "疑似硬编码密钥",
   ],
   [/\b(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})\b/, "no-secret", "疑似密钥字面量"],
-];
-
-// File-size ratchets: only ever lowered. App/composition and the
-// split modules stay split; new code goes in a new module.
-/** @type {[string,number][]} */ const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
-  ["client/src/lib/canvas-png.ts", 530], ["client/src/lib/image-tools.ts", 460], // review #349 split ["server/src/core.ts", 595],
-  ["client/src/components/canvas/cards/CardTopBar.tsx", 573], ["client/src/hooks/useImageEditorSave.ts", 145],
-  ["client/src/hooks/useImportFile.ts", 140], ["client/src/hooks/useGenPresets.ts", 75],
-  ["server/src/actions/nodes-edges.ts", 147], ["server/src/actions/generation-place.ts", 232], // v1.6.48 rev/source guards
-  ["server/src/actions/ops-trash.ts", 335], ["client/src/lib/ai-chat-note.ts", 62], // v1.6.48 restore guard
-  ["client/src/App.tsx", 565], // v1.6.17 useAppReminders split
-  ["client/src/hooks/useAppReminders.ts", 60], // v1.6.17
-  ["client/src/lib/ui-design.ts", 365], // v1.3.9 ui-components split
-  ["client/src/lib/ui-design-export.ts", 579], // v1.6.44 ratchet to measured (wc 578, lint counts split)
-  ["client/src/lib/layout-smart.ts", 250],
-  ["client/src/lib/primitives.ts", 135], // #350 core.ts deleted; stripLeadingTitle/contrastRatio merged here
-  ["client/src/lib/card-layers.ts", 480],
-  ["client/src/lib/ui-critique.ts", 395],
-  ["client/src/lib/edge-routing.ts", 170],
-  ["client/src/lib/prompt-history.ts", 130], // v1.2.8 favourites
-  ["client/src/lib/selection-stats.ts", 80],
-  ["client/src/lib/cutout.ts", 600],
-  ["client/src/lib/search-index.ts", 275], // v1.2.7 colour filter
-  ["client/src/lib/canvas-groups.ts", 180],
-  ["client/src/lib/generation-presets.ts", 185], // v1.2.8 preset compare
-  ["client/src/lib/collections.ts", 130],
-  ["client/src/lib/voice-align.ts", 130],
-  ["client/src/lib/ui-font.ts", 130],
-  ["client/src/components/canvas/NodeCard.tsx", 470],
-  ["client/src/components/panels/Inspector.tsx", 560],
-  ["client/src/components/panels/AiPanels.tsx", 520], // review 163 useGenPresets split (was 545)
-  ["client/src/components/panels/AiChatComposer.tsx", 515],
-  ["client/src/components/panels/UiDesign.tsx", 562], // v1.6.44 ratchet to measured (wc 561)
-  ["client/src/components/panels/UiPreview.tsx", 220],
-  ["client/src/components/panels/UiGenerate.tsx", 280],
-  ["client/src/components/panels/inspector/FieldRow.tsx", 120],
-  ["client/src/lib/constants.ts", 80],
-  ["client/src/lib/style-presets.ts", 130],
-  ["client/src/lib/asset-compare.ts", 140],
-  ["client/src/lib/video-rhythm.ts", 150],
-  ["client/src/lib/video-edl.ts", 100], // v1.6.28 EDL export
-  ["client/src/lib/ui-glyphs.ts", 180],
-  ["client/src/lib/minimap.ts", 100],
-  ["server/src/actions.ts", 40],
-  // v1.2.5 splits + archived utils stay split.
-  ["client/src/components/canvas/cards/CardLabel.tsx", 80],
-  ["client/src/components/canvas/cards/CardPorts.tsx", 80],
-  ["client/src/components/panels/GenerateExtras.tsx", 120],
-  ["client/src/components/panels/UiChecklist.tsx", 90],
-  ["client/src/lib/batch-edit.ts", 130],
-  ["client/src/lib/prompt-template.ts", 120],
-  ["client/src/lib/watermark.ts", 110],
-  ["client/src/lib/ui-checklist.ts", 130],
-  ["client/src/lib/music-suggest.ts", 110],
-  ["server/src/actions/bookmarks.ts", 140],
-  ["server/src/actions/library.ts", 450],
-  // v1.2.7 splits + new pure modules stay split.
-  ["client/src/components/chrome/ShortcutPanel.tsx", 175],
-  ["client/src/components/chrome/TailOverlays.tsx", 190],
-  ["client/src/components/panels/GenerateStrength.tsx", 110],
-  ["client/src/components/panels/PngExportExtras.tsx", 140],
-  ["client/src/components/panels/PngExportDialog.tsx", 455], // v1.3.9 usePngExport split
-  ["client/src/components/panels/UiExportTab.tsx", 60],
-  ["client/src/lib/shortcuts.ts", 150],
-  ["client/src/lib/gen-strength.ts", 145],
-  ["client/src/lib/image-format.ts", 90],
-  ["client/src/lib/shot-numbering.ts", 90],
-  ["client/src/lib/ui-grid.ts", 120],
-  ["client/src/lib/ui-docs.ts", 100],
-  // v1.2.8 splits + domain modules stay split; caps tightened.
-  ["client/src/components/panels/GenerateDialogs.tsx", 470], // v1.3.2 BatchEditDialog split
-  ["client/src/components/panels/AssetPanels.tsx", 572], // v1.6.44 ratchet to measured (wc 571)
-  ["client/src/components/panels/TimelinePanel.tsx", 425],
-  ["client/src/components/panels/StoryProjectDialog.tsx", 130],
-  ["client/src/components/panels/GenerateFavorites.tsx", 160],
-  ["client/src/components/panels/AssetInsights.tsx", 110],
-  ["client/src/components/panels/UiSafeArea.tsx", 125],
-  ["client/src/components/panels/TimelineInsights.tsx", 150],
-  ["client/src/components/chrome/CanvasAppearanceControls.tsx", 75],
-  ["client/src/lib/canvas-appearance.ts", 95],
-  ["client/src/lib/asset-insights.ts", 140],
-  ["client/src/lib/ui-safe-area.ts", 100],
-  ["client/src/lib/emotion-curve.ts", 120],
-  ["client/src/lib/export-naming.ts", 60],
-  // v1.2.9 splits + domain modules stay split.
-  ["client/src/components/panels/BookmarkMenu.tsx", 205],
-  ["client/src/components/panels/AssetHealth.tsx", 175],
-  ["client/src/components/panels/PromptScore.tsx", 45],
-  ["client/src/components/panels/UiStateMatrix.tsx", 75],
-  ["client/src/components/panels/TimelineDialogue.tsx", 135],
-  ["client/src/components/chrome/PresentationBar.tsx", 95],
-  ["client/src/lib/card-status.ts", 95],
-  ["client/src/lib/presentation.ts", 70],
-  ["client/src/lib/prompt-score.ts", 125],
-  ["client/src/lib/gen-size.ts", 60],
-  ["client/src/lib/project-health.ts", 140],
-  ["client/src/lib/ui-state-matrix.ts", 170],
-  ["client/src/lib/dialogue-stats.ts", 90],
-  ["client/src/lib/shot-list-print.ts", 95],
-  ["server/src/validation.ts", 60],
-  ["client/src/components/panels/GenerateReference.tsx", 45],
-  ["client/src/components/panels/UiPreflight.tsx", 45],
-  // v1.3.0 splits + domain modules stay split.
-  ["client/src/components/chrome/KanbanBoard.tsx", 185],
-  ["client/src/components/panels/PromptAbTest.tsx", 95],
-  ["client/src/components/panels/UiUsageStats.tsx", 60],
-  ["client/src/components/panels/TimelineDeps.tsx", 165],
-  ["client/src/components/panels/UiTokensTab.tsx", 175],
-  ["client/src/hooks/usePresentation.ts", 65],
-  ["client/src/lib/card-due.ts", 145],
-  ["client/src/lib/kanban.ts", 115],
-  ["client/src/lib/prompt-ab.ts", 105],
-  ["client/src/lib/outpaint.ts", 95],
-  ["client/src/lib/board-archive.ts", 80],
-  ["client/src/lib/backup-reminder.ts", 75],
-  ["client/src/lib/ui-usage.ts", 90],
-  ["client/src/lib/ui-tokens-export.ts", 100],
-  ["client/src/lib/shot-deps.ts", 140],
-  ["client/src/lib/final-checklist.ts", 130],
-  ["client/src/components/panels/BoardMenu.tsx", 435],
-  ["client/src/components/panels/DataPanel.tsx", 495],
-  ["client/src/components/chrome/ContextMenu.tsx", 505],
-  ["client/src/components/chrome/MultiSelectBar.tsx", 385], // v1.3.2 batch groups split
-  ["client/src/components/chrome/TopBar.tsx", 230], // v1.6.35 actions/props split (was 275)
-  ["client/src/components/chrome/TopBarActions.tsx", 150], ["client/src/components/chrome/TopBarProps.ts", 235],
-  ["client/src/components/chrome/CanvasBanners.tsx", 165], // v1.3.1 card reminder banner
-  ["client/src/hooks/useGenerationQueue.ts", 220], // v1.3.2 useBatchGeneration split
-  ["client/src/hooks/useSelectionActions.ts", 325],
-  // v1.3.1 splits + domain modules stay split.
-  ["client/src/components/chrome/CalendarBoard.tsx", 195],
-  ["client/src/components/chrome/BatchWatermarkDialog.tsx", 130],
-  ["client/src/components/chrome/BoardDialogs.tsx", 70],
-  ["client/src/components/chrome/TopBarViewMenu.tsx", 75],
-  ["client/src/components/panels/PromptVersionCompare.tsx", 90],
-  ["client/src/components/panels/UiFlowCheck.tsx", 120],
-  ["client/src/components/panels/TimelineVoice.tsx", 125],
-  ["client/src/components/panels/GenerationHistory.tsx", 240],
-  ["client/src/lib/card-calendar.ts", 145],
-  ["client/src/lib/prompt-versions.ts", 100],
-  ["client/src/lib/style-transfer.ts", 70],
-  ["client/src/lib/search-suggest.ts", 135],
-  ["client/src/lib/batch-watermark.ts", 120],
-  ["client/src/lib/ui-flow.ts", 145],
-  ["client/src/lib/shot-duration.ts", 85],
-  ["client/src/lib/voice-script.ts", 100],
-  // v1.3.2 splits + domain modules stay split.
-  ["client/src/components/chrome/GanttBoard.tsx", 285], // v1.3.3 critical path + milestones
-  ["client/src/components/chrome/MultiSelectBatchGroups.tsx", 65],
-  ["client/src/components/panels/BatchEditDialog.tsx", 280], // v1.4.6 extend/AI-rename wiring, sections split to BatchEditExtras
-  ["client/src/components/panels/PromptTranslate.tsx", 115],
-  ["client/src/components/panels/UiVariantMatrix.tsx", 60],
-  ["client/src/components/panels/UiReviewBar.tsx", 120],
-  ["client/src/components/panels/TimelineCheck.tsx", 215],
-  ["client/src/lib/card-gantt.ts", 165],
-  ["client/src/lib/card-deps.ts", 120],
-  ["client/src/lib/prompt-translate.ts", 60],
-  ["client/src/lib/style-unify.ts", 55],
-  ["client/src/lib/smart-name.ts", 130],
-  ["client/src/lib/project-templates.ts", 30],
-  ["client/src/lib/ui-variant-matrix.ts", 70],
-  ["client/src/lib/ui-review.ts", 105],
-  ["client/src/lib/shot-check.ts", 130],
-  ["client/src/lib/subtitle-timing.ts", 65],
-  ["server/src/project-templates.ts", 140],
-  ["server/src/actions/library.ts", 360],
-  ["client/src/hooks/useBatchGeneration.ts", 135],
-  // v1.3.3 review splits: the four largest files under 800 lines.
-  ["client/src/components/panels/ImageEditor.tsx", 520], // v1.3.9 text-panel split
-  ["client/src/components/panels/CutoutSlider.tsx", 50],
-  ["client/src/components/chrome/TopBarExportMenu.tsx", 420],
-  ["client/src/components/chrome/TopBarMoreMenu.tsx", 360],
-  ["client/src/hooks/useExports.ts", 490], // review 163 useImportFile split (was 590)
-  ["client/src/hooks/useAutoBackup.ts", 110], ["client/src/lib/prefs-payloads.ts", 215],
-  ["client/src/hooks/useExportDocs.ts", 340],
-  ["client/src/hooks/useExportCode.ts", 200],
-  ["client/src/hooks/useBoardActions.ts", 90],
-  ["client/src/hooks/useBoardMutations.ts", 420],
-  ["client/src/hooks/useBoardLayout.ts", 340],
-  ["client/src/hooks/useBoardFocus.ts", 340],
-  ["client/src/hooks/useImageEditor.ts", 550], // review 163 useImageEditorSave split (was 600)
-  ["client/src/lib/card-critical.ts", 170],
-  // v1.3.4 review splits: every file under 800 lines, new modules
-  // ratcheted at birth so the split cannot regrow.
-  ["client/src/hooks/useCanvasPointer.ts", 596], // review 163 ratchet down (measured 595)
-  ["client/src/hooks/useCanvasZoom.ts", 75],
-  ["client/src/hooks/useUiDesignEditor.ts", 250],
-  ["client/src/lib/canvas-snap.ts", 180],
-  ["client/src/lib/zip.ts", 100],
-  ["client/src/lib/ui-design-io.ts", 140],
-  ["client/src/lib/prompt-structured.ts", 85],
-  ["client/src/lib/smart-album.ts", 90],
-  ["client/src/components/panels/LibraryPanel.tsx", 235],
-  ["client/src/components/panels/LayerSwatches.tsx", 90],
-  ["client/src/components/panels/LayersPanel.tsx", 380], // v1.3.9 LayerEditor split
-  ["client/src/components/panels/PromptStructured.tsx", 60],
-  ["client/src/components/panels/SmartAlbumGrid.tsx", 80],
-  ["server/src/shared.ts", 560], // v1.3.9 shared-generation split
-  ["server/src/shared-ops.ts", 118], ["server/src/shared-ops-record.ts", 79], // review14 ops split
-  // v1.3.9 review splits: the ten >700-line files split under the
-  // new 700 cap; new modules ratcheted at birth.
-  ["client/src/lib/reliability.ts", 405],
-  ["client/src/lib/ui-components.ts", 380],
-  ["server/src/shared-generation.ts", 250],
-  ["client/src/components/panels/AnimSections.tsx", 465],
-  ["client/src/components/panels/AnimLottieSections.tsx", 280],
-  ["client/src/hooks/usePngExport.ts", 380],
-  ["client/src/components/panels/ImageTextPanel.tsx", 295],
-  ["client/src/components/panels/LayerEditor.tsx", 435],
-  ["client/src/components/panels/UiDesignLeftPanel.tsx", 140],
-  ["client/src/components/chrome/CanvasWorld.tsx", 510],
-  ["client/src/components/chrome/CanvasEdgeLayer.tsx", 245],
-  // v1.3.9 features: reference annotations + batch compress.
-  ["client/src/lib/reference-annotations.ts", 135],
-  ["client/src/lib/batch-compress.ts", 215],
-  ["client/src/components/chrome/BatchCompressDialog.tsx", 145],
-  // v1.4.0 review splits + features: 600 cap, new modules ratcheted.
-  ["client/src/lib/anim-encode.ts", 335],
-  ["client/src/lib/video-audio.ts", 155],
-  ["client/src/lib/ui-critique-fix.ts", 375],
-  ["client/src/lib/kind-meta-adapter.tsx", 295],
-  ["client/src/lib/brush-paint.ts", 40],
-  ["client/src/lib/perf-profile.ts", 75],
-  ["client/src/components/panels/CardTemplatesPanel.tsx", 235],
-  ["client/src/components/panels/TimelinePreview.tsx", 230],
-  ["client/src/components/panels/OpsTab.tsx", 430],
-  ["client/src/components/panels/AssetRow.tsx", 135],
-  ["client/src/components/panels/UiDesignAiTab.tsx", 70],
-  ["client/src/components/panels/AiChatResult.tsx", 160],
-  ["client/src/components/canvas/cards/CardTopBarProps.ts", 55],
-  ["server/src/actions/ai-ui.ts", 240],
-  ["server/src/generation-stats.ts", 90],
-  ["client/src/hooks/useCanvasPointerAux.ts", 285],
-  // v1.4.1 chat template library: catalogue + panel module ratcheted.
-  ["client/src/lib/chat-templates.ts", 200],
-  ["client/src/components/panels/ChatTemplateLibrary.tsx", 190],
-  // v1.4.2 Lottie playback policy: pure lib + wiring hook.
-  ["client/src/lib/lottie-playback.ts", 110],
-  ["client/src/hooks/useLottiePlayback.ts", 95],
-  // v1.4.2 image refinement batch 1: pure lib + dialog.
-  ["client/src/lib/image-refine.ts", 175],
-  ["client/src/components/panels/ImageRefineDialog.tsx", 480],
-  // v1.4.4 batch 2: subject bundles + @mention + style reference.
-  ["client/src/lib/at-mention.ts", 95],
-  ["client/src/lib/subject-asset.ts", 60],
-  ["client/src/components/panels/MentionPicker.tsx", 105],
-  ["client/src/components/panels/SubjectPanel.tsx", 150],
-  ["client/src/hooks/useAtMention.ts", 85],
-  ["server/src/actions/subject-assets.ts", 190],
-  // v1.4.5 video batch splits + new modules stay split.
-  ["client/src/lib/video-batch.ts", 160],
-  ["client/src/lib/subtitle-align.ts", 90],
-  ["client/src/components/panels/TextToFilmDialog.tsx", 125],
-  ["client/src/components/panels/TimelineShotControls.tsx", 190],
-  ["server/src/shared-style.ts", 55],
-  // v1.4.6 batch 4: size extension + gen reuse + AI rename.
-  ["client/src/lib/size-extend.ts", 155],
-  ["client/src/lib/gen-reuse.ts", 60],
-  ["server/src/ai-rename.ts", 85],
-  ["client/src/components/panels/BatchEditExtras.tsx", 85],
-  // v1.4.7 polish round: unified feedback rules stay a small lib.
-  ["client/src/lib/polish.ts", 60],
-  // v1.4.9 UI round + v1.5.0 task lists: new modules ratcheted.
-  ["client/src/components/ui/DateField.tsx", 95],
-  ["client/src/lib/task-list.ts", 70],
-  // v1.6.26 bilingual UI: core + glossary parts stay split.
-  ["client/src/lib/i18n.ts", 285],
-  ["client/src/lib/i18n-dom.ts", 265], // v1.6.34 zh observer disconnect + attr guard (translateAttr split to i18n-attr.ts; observer state stays one module)
-  ["client/src/components/chrome/TopBarLanguageMenu.tsx", 45],
-  ["client/src/hooks/useLocale.ts", 20],
-  ["client/src/components/panels/AiModelSettings.tsx", 540], // review 163 split, measured 531
-  ["client/src/components/panels/AiModelPicker.tsx", 80], // review 163 split-out, measured 73
-  ["client/src/lib/shell-layout.ts", 160], // v1.6.68 host-root scroll guard + chrome geometry
-];
-// v1.4.0: the review split list is done again at the tighter cap —
-// every source file is under 600 lines (largest 599), so every
-// directory cap is 600. A file that wants to grow past 600 splits
-// into a new module.
-/** @type {[string,number][]} */ const DIR_CAPS = [
-  ["client/src/components/", 600],
-  ["client/src/hooks/", 600],
-  ["client/src/lib/", 600],
-  ["server/src/actions/", 600],
-  ["server/src/", 600],
 ];
 
 for (const file of srcFiles) {
@@ -356,6 +74,7 @@ for (const file of srcFiles) {
       inBlockComment = true;
     }
     code = code
+      .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/\/\/.*$/, "")
       .replace(/"(?:[^"\\]|\\.)*"/g, '""')
       .replace(/'(?:[^'\\]|\\.)*'/g, "''")
@@ -397,6 +116,7 @@ for (const file of srcFiles) {
   }
 }
 
+validateRatchets(root, fail);
 checkInteractionAndNative({ root, srcFiles, fail });
 
 // Bilingual coverage gate: every hard-coded Chinese UI string
@@ -768,7 +488,7 @@ checkInteractionAndNative({ root, srcFiles, fail });
       fail("docs/ENGINEERING.md", 0, "doc-numbers", `关键数字「${w}」与门禁脚本不一致，同步文档或脚本`);
   }
 
-  checkCountRatchets({ walk, readSrc, ratchet, count, clientText, srcFiles, fail });
+  checkCountRatchets({ walk, readSrc, ratchet, count, clientText, serverText: srcFiles.filter((f) => f.startsWith("server/src/")).map(readSrc).join("\n"), srcFiles, fail });
 
   // Item 24 + #348: no react-hooks plugin; deps arrays are
   // guarded by the TypeScript AST (scripts/lint-ast.mjs, regex
@@ -819,8 +539,17 @@ checkInteractionAndNative({ root, srcFiles, fail });
       const text = readSrc(file);
       const names = [];
       for (const m of text.matchAll(
-        /export\s+(?:const|function|class|let)\s+([A-Za-z_$][\w$]*)/g,
+        /export\s+(?:async\s+)?(?:const|function|class|let)\s+([A-Za-z_$][\w$]*)/g,
       )) names.push(m[1] ?? "");
+      // #522: re-exported names (export { x } from / export *
+      // as ns from) are part of this module's surface too.
+      for (const m of text.matchAll(/export\s*\{([^}]+)\}\s*from/g)) {
+        for (const part of (m[1] ?? "").split(",")) {
+          const name = part.trim();
+          if (name && !name.startsWith("type ")) names.push((name.split(" as ").pop() ?? "").trim());
+        }
+      }
+      for (const m of text.matchAll(/export\s*\*\s+as\s+([A-Za-z_$][\w$]*)\s*from/g)) names.push(m[1] ?? "");
       for (const m of text.matchAll(/export\s*\{([^}]+)\}(?!\s*from)/g)) {
         for (const part of (m[1] ?? "").split(",")) {
           const name = part.trim();

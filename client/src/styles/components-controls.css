@@ -110,15 +110,19 @@
 .ui-switch-track {
   width: 51px;
   height: 31px;
+  background: var(--switch-off);
   transition: background-color var(--dur-standard) var(--ease-standard);
 }
+.ui-switch-track[data-on="true"] { background: var(--switch-on); }
 .ui-switch-knob {
   top: var(--s05);
   width: 27px;
   height: 27px;
+  left: calc(var(--spacing) * 0.5);
   box-shadow: var(--shadow-thumb);
   transition: left var(--dur-standard) var(--ease-standard);
 }
+.ui-switch-track[data-on="true"] .ui-switch-knob { left: calc(var(--spacing) * 5.5); }
 .ui-check-box {
   width: var(--s55);
   height: var(--s55);

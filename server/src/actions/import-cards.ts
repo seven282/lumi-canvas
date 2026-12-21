@@ -24,7 +24,7 @@ import {
 } from "../media-sniff";
 import {
   assertBoardExists, batchWithBoardCapacity, boardRevGuardStatement,
-  discardBlob, enforceRateLimit, kindSchema, logActivity,
+  deleteBlobIfUnreferenced, discardBlob, enforceRateLimit, kindSchema, logActivity,
   MAX_BOARD_EDGES, MAX_BOARD_NODES, nextNodeId, touchBoardStatement,
 } from "../shared";
 import {
@@ -285,6 +285,9 @@ export const importCardActions = {
         fail(`这个项目超过整板上限（${MAX_BOARD_EDGES} 条连线），先拆分项目再导入。`);
       }
       const blobKeys: string[] = [];
+      // #528 superseded image/thumb keys of updated cards,
+      // reclaimed after the batch lands.
+      const replacedKeys: (string | null)[] = [];
       try {
         const statements: BatchItem<"sqlite">[] = [];
         let newEdgeCount = 0;
@@ -335,6 +338,10 @@ export const importCardActions = {
               : {}),
           });
           if (target) {
+            if (imageBlobKey !== undefined) {
+              if (target.imageBlobKey !== imageBlobKey) replacedKeys.push(target.imageBlobKey);
+              if (target.thumbBlobKey !== (thumbBlobKey ?? null)) replacedKeys.push(target.thumbBlobKey);
+            }
             statements.push(db.update(schema.nodes).set({
               kind: card.kind, title: card.title,
               w: card.w, h: card.h, color: card.color,
@@ -402,6 +409,11 @@ export const importCardActions = {
           fail(MSG.conflict);
         }
         throw err;
+      }
+      for (const key of replacedKeys) {
+        if (key && !blobKeys.includes(key)) {
+          await deleteBlobIfUnreferenced(ctx, key);
+        }
       }
       const updated = args.cards.filter(
         (c) => targetOf(c) && c.matchTitle,

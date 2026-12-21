@@ -1,20 +1,7 @@
 // Migration backup-table gate (review item 38; retention
 // window added in the rollback-window round): destructive
 // migrations copy affected tables to *_bak_YYYYMMDD first
-// (docs/MIGRATIONS.md). Two-sided rule, static scan only:
-// - Retention: a backup created in migration N must survive
-//   at least one full later migration (drop index >= N+2),
-//   so users upgrading across versions in one chain still
-//   have a verified rollback window; same-batch or
 //   next-migration drops are rejected. Historical pair
-//   0011->0012 predates the rule and is grandfathered by
-//   name below (already applied everywhere; rewriting
-//   history is worse).
-// - Deadline: once two later migrations exist without the
-//   DROP the gate fails (forgotten backups double the DB
-//   and make "permanent delete" untrue).
-// Destructive migrations (DROP TABLE/COLUMN, table rebuild)
-// must also carry a rollback-SQL comment header.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -23,7 +10,6 @@ const dir = join(root, "drizzle");
 const files = readdirSync(dir)
   .filter((name) => /^\d+.*\.sql$/.test(name))
   .sort();
-
 const created = new Map(); // bak table -> migration index
 const dropped = new Map(); // bak table -> first drop index
 const GRANDFATHERED = new Set(["0011_fk_check_table_rebuild.sql"]);
@@ -62,8 +48,6 @@ for (const [table, index] of created) {
     pending.push(table);
   }
 }
-// Rollback-SQL header for destructive migrations after the
-// historical set (0012 and earlier predate the rule).
 files.forEach((file, index) => {
   if (index <= files.indexOf("0012_board_rev_and_drop_bak_tables.sql")) return;
   const sql = readFileSync(join(dir, file), "utf8");
@@ -77,6 +61,22 @@ files.forEach((file, index) => {
   }
 });
 
+// #548 (post-0021): destructive migrations declare affected
+// rows/PKs; invalid JSON goes to quarantine, never silently
+// '{}'; dropping a bak table declares its retention window
+// was verified. Historical files predate the rule.
+files.forEach((file, index) => {
+  if (index <= files.indexOf("0021_drop_bak_tables.sql")) return;
+  const sql = readFileSync(join(dir, file), "utf8");
+  const body = sql.replace(/--[^\n]*/g, "");
+  if (/DROP\s+(TABLE|COLUMN)|DELETE\s+FROM|UPDATE\s+\w+\s+SET/i.test(body) &&
+      !/影响行数|主键|affected/i.test(sql))
+    problems.push(`${file} 破坏性迁移未声明预计影响行数/主键清单（docs/MIGRATIONS.md #548）`);
+  if (/json_valid/i.test(body) && /'\{\}'/.test(body) && !/quarantine/i.test(body))
+    problems.push(`${file} 非法 JSON 直接清零为 {}：先隔离到 quarantine 表（#548）`);
+  if (/DROP\s+TABLE[^;]*_bak_/i.test(body) && !/保留窗口|retention/i.test(sql))
+    problems.push(`${file} 删 bak 表未声明保留窗口已验证（#548）`);
+});
 if (problems.length > 0) {
   console.error(`迁移备份表门禁未通过（${problems.length} 处）：`);
   for (const p of problems) console.error("  " + p);

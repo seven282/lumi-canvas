@@ -110,7 +110,7 @@ const BUDGET = { js: 1_650_000, css: 108_000, total: 1_758_000 };
 // after glossary displacement. Small step js 512->515KB,
 // total 531->534KB, CSS holds; down only from here.
 // v1.6.67: step js 515->518KB, css ->19.3KB, total ->537.3KB.
-const GZIP_BUDGET = { js: 552_000, css: 20_500, total: 572_000 }; // v1.6.78 JSON Canvas + skill dialog/store, measured JS gzip 548,520
+const GZIP_BUDGET = { js: 550_000, css: 20_500, total: 570_000 }; // #516 ratchet down: measured JS gzip 549,131 (BoardDialogs lazy; platform inlines dynamic import, weight fought by dedupe + Top10 report above)
 
 /** @param {number} n */ const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
@@ -186,7 +186,7 @@ if (!existsSync(assetsDir)) {
   // displaced by dedupe; ratchet to 2,748,000.
   // v1.6.60: measured 2,811,535B; step to 2,814,000.
   // v1.6.67: measured 2,818,236B; step to 2,820,000.
-  const SOURCE_BUDGET = 2_892_000; // v1.6.78 JSON Canvas + skill dialog/store; measured ~2,886,000
+  const SOURCE_BUDGET = 2_940_000; // v1.6.79 review round 16; measured 2,933,269
   const sourceBytes = dirBytes("client/src");
   if (sourceBytes > SOURCE_BUDGET) {
     console.error(

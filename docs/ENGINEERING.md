@@ -61,21 +61,14 @@ git config core.hooksPath .githooks
   bun 内置能力把 format --check 与 hooks 规则纳入
   check.mjs。
 
-### >550 行文件拆分清单（审查 #407，v1.6.61 实测）
+### 大文件拆分清单（审查 #407/#547）
 
-棘轮防增长不促拆分；以下 6 个文件 >550 行（lint 按
-`split("\n")` 计数，即下表行数 +1；上限只降不升）。
-新代码进新模块；轮到拆分时按建议边界抽出、原文件保留
-re-export 兼容导入，拆完同轮下调棘轮。
-
-| 文件 | 行数 | 建议拆分边界 | 优先级 |
-| --- | ---: | --- | --- |
-| `client/src/hooks/useCanvasPointer.ts` | 589 | 拖拽/框选/连线三类指针手势拆子 hook | P0 |
-| `client/src/components/canvas/cards/CardTopBar.tsx` | 572 | 按卡片类型分组的顶栏动作拆子组件 | P1 |
-| `client/src/lib/ui-design-export.ts` | 571 | HTML/React/tokens 导出三段拆开 | P1 |
-| `client/src/components/panels/AssetPanels.tsx` | 571 | 资产列表与搜索导航/筛选区拆开 | P2 |
-| `client/src/App.tsx` | 564 | 装配逻辑下沉 hooks，JSX 壳层拆 `AppShell` | P2 |
-| `client/src/components/panels/UiDesign.tsx` | 561 | 工具栏/画布区/右侧检查器拆子组件 | P2 |
+行数棘轮（`scripts/lint-file-ratchets.mjs`，上限只降不升、
+重复登记与失效条目直接报错）防增长；当前 >500 行文件
+由 lint 的 over-500 棘轮计数并在超限时列名，本文不再
+写死行数清单（曾与实测脱节，#547）。拆分时按域抽出、
+原文件保留 re-export 兼容导入，拆完同轮下调棘轮；
+App 装配层与 server shared/board-guard 已按此拆分。
 
 ## 类型安全
 
@@ -86,10 +79,10 @@ re-export 兼容导入，拆完同轮下调棘轮。
 - 服务端边界：83 个 action 全部有 Zod request/response
   schema（冒烟测试守卫），坐标/数据/blob key 有边界校验。
   集成测试经每个 action 自己的 request schema 解析后调
-  handler（与运行时一致），覆盖 81/83 个 action（生成类
+  handler（与运行时一致），覆盖 83/83 个 action（生成类
   用可注入假实现：generate_media/inference/spawnTask/
   BYOK fetch，含源卡生成中被删与失败清理路径）；底部
-  覆盖断言下限 81 只升不降。
+  覆盖断言下限 83 只升不降。
 
 ## 测试与覆盖率
 
@@ -114,7 +107,7 @@ re-export 兼容导入，拆完同轮下调棘轮。
   hooks 行 ≥9.5%、函数 ≥14.3%；
   server/actions 行 ≥93.5%、函数 ≥95%；
   server/all 行 ≥91.7%、函数 ≥92.5%；
-  total 行 ≥48.1%、函数 ≥47.9%；entry 行 ≥0%、函数 ≥0%（只报不拦，距 95% 差距每轮披露）（v1.6.52 组件/hooks 行为
+  total 行 ≥48.1%、函数 ≥47.9%；entry 行 ≥60%、函数 ≥10%（App 装配冒烟实测后设非零下限，距 95% 差距每轮披露）（v1.6.52 组件/hooks 行为
   测试轮实测后上调，长期目标 components+hooks ≥40%）。旧的 90/90 是
   未加权均值且只算 bun 输出里出现的文件，会被小文件
   稀释、盲区不扣分，已废弃。
@@ -126,8 +119,8 @@ re-export 兼容导入，拆完同轮下调棘轮。
 ## 性能预算
 
 - `scripts/check-bundle.mjs`：JS ≤1.65MB、CSS ≤108KB、
-  合计 ≤1.758MB，另有 gzip 预算（JS ≤552KB、CSS ≤20.5KB、
-  合计 ≤572KB；v1.6.78 JSON Canvas+技能弹窗净增后按实测小步上调）与按目录/模块体积 Top10 的源码体积报表。预算
+  合计 ≤1.758MB，另有 gzip 预算（JS ≤550KB、CSS ≤20.5KB、
+  合计 ≤570KB；v1.6.78 JSON Canvas+技能弹窗净增后按实测小步上调）与按目录/模块体积 Top10 的源码体积报表。预算
   只降不升、新重量须等量置换（v1.6.48 第 9 轮 37 项净增后
   按实测小步上调 gzip/源码预算，见 CHANGELOG，此后棘轮
   只降）；CI 构建不出产物，两套

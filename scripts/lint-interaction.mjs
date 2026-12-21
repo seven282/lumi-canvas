@@ -24,12 +24,7 @@ export function checkInteractionAndNative({ root, srcFiles, fail }) {
     }
   }
 
-  /** @type {[string,number][]} */ const NATIVE_CAPS = [
-    ["button", 0], // v1.6.25 batch 4: all 259 -> button family
-    ["input", 0], // v1.6.23 batch 2: all -> Input/Slider/FileInput
-    ["textarea", 0], // v1.6.23 batch 2: all -> Textarea
-    ["select", 0], // v1.6.22: all 18 -> Select
-  ];
+  /** @type {[string,number][]} */ const NATIVE_CAPS = [["button", 0], ["input", 0], ["textarea", 0], ["select", 0]]; // all -> ui primitives
   const nativeScope = srcFiles.filter(
     (f) =>
       (f.startsWith("client/src/components/") &&
@@ -51,6 +46,13 @@ export function checkInteractionAndNative({ root, srcFiles, fail }) {
       );
     }
   }
+  // #519: native title is hover-only; icon buttons/truncated text use ui/Tooltip or data-tooltip-text
+  // (hover/focus-visible/long-press). Truncate sites keep title= as native fallback (lint truncate-title
+  // rule) alongside data-tooltip-text; count only shrinks, remainder incl. component title props.
+  { const TITLE_MAX = 266; let titles = 0; // measured after migration; only down
+    for (const file of srcFiles.filter((f) => f.startsWith("client/src/") && f.endsWith(".tsx")))
+      titles += (readFileSync(join(root, file), "utf8").match(/(?<![\w.-])title=/g) ?? []).length;
+    if (titles > TITLE_MAX) fail("client/src", 0, "native-title-ratchet", `title= ${titles} 处超过棘轮 ${TITLE_MAX}：改用 ui/Tooltip 或 data-tooltip-text（触屏长按可达）`); }
   for (const [type, component] of [
     ["color", "ColorInput"],
     ["range", "Slider"],

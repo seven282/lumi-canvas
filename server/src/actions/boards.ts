@@ -4,7 +4,7 @@ import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { coordSchema, dataInSchema, payloadWithinBudget, remapDataRefs, stripServerOwnedData, zOrderSchema, BOARD_GONE_MSG } from "../core";
-import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, okResponse, edgeOut, fullNodeSchema, fullEdgeSchema, captureBoardState, replaceBoardStateInternal, logActivity, enforceRateLimit, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention, batchWithBoardCountCap } from "../shared";
+import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, okResponse, edgeOut, fullNodeSchema, fullEdgeSchema, captureBoardState, replaceBoardStateInternal, logActivity, logActivityStatement, enforceRateLimit, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention, batchWithBoardCountCap } from "../shared";
 import { idSchema, boardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
 import { isReadOnlyViewer } from "../viewer-guard";
 const BOARD_GONE = BOARD_GONE_MSG;
@@ -150,6 +150,11 @@ export const boardActions = {
         db.update(schema.viewBookmarks)
           .set({ boardId: null, detachedBoardId: args.id })
           .where(and(eq(schema.viewBookmarks.boardId, args.id), boardExists)),
+        // #531 audit in the same batch, guarded by the same
+        // rev condition: no delete without its audit row.
+        logActivityStatement(ctx, null, "删除项目",
+          `「${board.name}」（${payload.nodes.length} 张卡）已移入回收站`,
+          boardExists, board.name),
         db.delete(schema.edges)
           .where(and(eq(schema.edges.boardId, args.id), boardExists)),
         db.delete(schema.nodes)
@@ -168,12 +173,6 @@ export const boardActions = {
         return { ok: true, deleted: false };
       }
       await pruneRetention(ctx, "trashItems");
-      await logActivity(
-        ctx,
-        null,
-        "删除项目",
-        `「${board.name}」（${payload.nodes.length} 张卡）已移入回收站`,
-      );
       ctx.invalidateQueries();
       return { ok: true, deleted: true };
     },

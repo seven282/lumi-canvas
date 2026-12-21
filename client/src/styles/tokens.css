@@ -33,7 +33,7 @@
   --shadow-xl: 0 12px 36px rgb(20 20 30 / 0.18), 0 2px 8px rgb(20 20 30 / 0.1);
   --shadow-2xl: 0 20px 52px rgb(20 20 30 / 0.24), 0 4px 14px rgb(20 20 30 / 0.14);
   /* 4pt spacing grid (--sN = N*4px, --sN5 half steps). */
-  --spacing: 4px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
+  --hairline: 1px; --spacing: 4px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
   --s5: 20px; --s6: 24px; --s7: 28px; --s8: 32px; --s9: 36px;
   --s10: 40px; --s13: 52px; --s24: 96px; --touch: 44px;
   --s05: 2px; --s15: 6px; --s25: 10px; --s35: 14px; --s55: 22px; --s125: 5px; --s225: 9px; --s37: 148px; --s160: 640px;
@@ -49,6 +49,9 @@
   --chrome-timeline-bottom: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s3));
   --chrome-search-bottom: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s5));
   --chrome-viewport-h: calc(100vh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)));
+  /* Mobile bottom-sheet heights (#543): one scale, no per-panel arbitrary %. xs timeline-collapsed, sm inspector,
+     md side panels, lg history, xl timeline-full. Utilities: max-h-sheet-* (components-utilities). */
+  --sheet-h-xs: 46%; --sheet-h-sm: 62%; --sheet-h-md: 74%; --sheet-h-lg: 86%; --sheet-h-xl: 94%;
   /* Semantic colour utilities; values in :root below. */
   --color-dim: var(--dim); --color-surface: var(--surface); --color-surface-2: var(--surface-2);
   --color-accent: var(--accent); --color-danger: var(--danger); --color-border: var(--border);

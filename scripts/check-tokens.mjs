@@ -47,6 +47,7 @@ for (const name of readdirSync(stylesDir).filter((f) => f.endsWith(".css"))) {
     "Tailwind 调色板色，改用语义令牌（--danger/--success/--on-solid/--overlay…）",
   ],
   [/\btext-\[\d+(?:\.\d+)?px\]/g, "任意字号，改用字号阶梯（text-caption/label/body/title…）"],
+  [/\bmax-h-\[\d+(?:\.\d+)?%\]/g, "任意百分比面板高度，改用 max-h-sheet-xs/sm/md/lg/xl 令牌（#543）"],
   [/\brounded-(?:2xl|3xl)\b/g, "圆角阶梯外尺寸，卡片用 rounded-card，弹窗 rounded-xl"],
   // v1.6.30: spacing/size/position px arbitrary values walk the
   // 4pt scale (w-85 = 340px); platform geometry (iOS switch)
@@ -71,6 +72,12 @@ for (const name of readdirSync(stylesDir).filter((f) => f.endsWith(".css"))) {
   // bare ms literals that drift from the motion token.
   [/animationDelay:\s*(?:"\d+(?:\.\d+)?ms"|`[^`]*ms`)/g, "裸 animationDelay ms，改用 staggerDelay(步数) 或 .delay-step-* 类（--delay-stagger 令牌）"],
 ];
+// #518: semantic colour utilities (text-cat-amber, bg-accent-soft…) must exist in the tokens.css
+// --color-* registry; Tailwind silently drops unknown classes (cat-amber shipped undefined).
+const COLOR_REGISTRY = new Set(
+  [...readFileSync(join(stylesDir, "tokens.css"), "utf8").matchAll(/--color-([\w-]+):/g)].map((m) => m[1]),
+);
+const SEMANTIC_COLOR_RE = /\b(?:text|bg|border|ring|fill|stroke|from|to|via|divide|outline|decoration|caret|placeholder)-((?:cat|accent|danger|success|warning|info|dim|surface|border|overlay|selection|favorite|edge|stage|solid|on|bar|switch|text|bg)[\w-]*)/g;
 let inlineStyles = 0;
 let componentRgba = 0; // #391/#448 ratchet: rgb/hsl image-scrim shadows only
 let inlineNumeric = 0; // #448 ratchet, design-preview files whitelisted below
@@ -82,6 +89,11 @@ for (const file of walk("client/src/components").filter((f) => f.endsWith(".tsx"
   const text = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   const compHex = hexHits(text);
   if (compHex.length > 0) problems.push(`${file}: ${compHex.length} 处原始色值（如 ${compHex[0]}），改用 var(--…) 令牌或 lib/tokens.ts 的 CONTENT_* 常量`);
+  for (const m of text.matchAll(SEMANTIC_COLOR_RE)) {
+    if (!COLOR_REGISTRY.has(m[1] ?? "")) {
+      problems.push(`${file}: 语义色工具类 ${m[0]} 未在 tokens.css 注册 --color-${m[1]}（Tailwind 会静默丢弃）`);
+    }
+  }
   for (const [pattern, hint] of BANNED_COMPONENT) {
     const hits = text.match(pattern) ?? [];
     if (hits.length > 0) {
@@ -123,12 +135,12 @@ if (libHex > LIB_HEX_MAX) {
   );
 }
 
-// Icon sizes: ICON_SIZE ladder 13/15/17/22; off-ladder ratcheted down.
+// Icon sizes (#545): ICON_SIZE ladder badge11/xs13/sm15/md17/lg22/xl24; off-ladder ratcheted to zero.
 const SIZE_ALLOWLIST = new Set([
   10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 28, 32, 36, 40, 44,
 ]);
-const OFF_LADDER_ICON_SIZES = new Set([12, 14, 16, 18, 19, 20]);
-const OFF_LADDER_MAX = 9; // review #415: ladder literals tokenised (577 sites), measured 9
+const OFF_LADDER_ICON_SIZES = new Set([10, 12, 14, 16, 18, 19, 20, 26]);
+const OFF_LADDER_MAX = 0; // #545: badge/xl named, all off-ladder sites migrated
 let offLadder = 0;
 for (const file of walk("client/src").filter((f) => f.endsWith(".tsx"))) {
   const text = readFileSync(join(root, file), "utf8");
@@ -138,8 +150,8 @@ for (const file of walk("client/src").filter((f) => f.endsWith(".tsx"))) {
       problems.push(
         `${file}: size={${size}} 不在尺寸白名单内，图标走 ICON_SIZE 阶梯（13/15/17/22）`,
       );
-    } else if ([13, 15, 17, 22].includes(size)) {
-      problems.push(`${file}: size={${size}} 阶梯值须写 ICON_SIZE 令牌（#415）`);
+    } else if ([11, 13, 15, 17, 22, 24].includes(size)) {
+      problems.push(`${file}: size={${size}} 阶梯值须写 ICON_SIZE 令牌（#415/#545）`);
     } else if (OFF_LADDER_ICON_SIZES.has(size)) {
       offLadder += 1;
     }
@@ -147,7 +159,7 @@ for (const file of walk("client/src").filter((f) => f.endsWith(".tsx"))) {
 }
 if (offLadder > OFF_LADDER_MAX) {
   problems.push(
-    `阶梯外图标尺寸 ${offLadder} 处超过棘轮 ${OFF_LADDER_MAX}：新图标用 ICON_SIZE 阶梯值（13/15/17/22）`,
+    `阶梯外图标尺寸 ${offLadder} 处超过棘轮 ${OFF_LADDER_MAX}：新图标用 ICON_SIZE 阶梯（badge/xs/sm/md/lg/xl）`,
   );
 }
 

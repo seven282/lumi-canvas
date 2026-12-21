@@ -1,6 +1,8 @@
 // Component engineering (v1.0.0): media actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
+import { eq } from "drizzle-orm";
+import * as schema from "../schema";
 import { audioFamilyOf, decodeBase64Strict, IMAGE_DATA_ERROR, IMAGE_MIME_ERROR, IMAGE_MIMES, IMAGE_SIZE_ERROR, sanitizeLottie, sniffAudioMime, sniffImageMime } from "../media-sniff";
 import { clampData, parseDataStrict } from "../core";
 import { getNodeRow, KIND_LABELS, logActivity, recordOps, enforceRateLimit, deleteBlobIfUnreferenced, discardBlob, casUpdateNodeAndTouchBoard } from "../shared";
@@ -216,6 +218,12 @@ export const mediaActions = {
         await discardBlob(ctx, thumbKey);
         throw err;
       }
+      // #536 backfill the generation-history thumb for this
+      // image so history lists use it instead of the original.
+      await ctx.db<typeof schema>().update(schema.generations)
+        .set({ thumbBlobKey: thumbKey })
+        .where(eq(schema.generations.imageBlobKey, args.imageBlobKey))
+        .catch(() => undefined);
       if (oldThumbKey !== thumbKey) await deleteBlobIfUnreferenced(ctx, oldThumbKey);
       ctx.invalidateQueries();
       return {
