@@ -60,7 +60,7 @@ export function BatchCompressDialog(props: {
           closeLabel="关闭批量压缩"
         />
         <p className="mt-1 text-xs text-dim">JPEG 不保留透明（垫白底），透明图选 WebP/PNG。</p>
-        <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="批量压缩预设">
+        <div className="ui-chip-row-lg" role="group" aria-label="批量压缩预设">
           {COMPRESS_PRESETS.map((preset) => (
             <Chip
               key={preset.key}
@@ -75,7 +75,7 @@ export function BatchCompressDialog(props: {
             />
           ))}
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="批量压缩长边上限">
+        <div className="ui-chip-row" role="group" aria-label="批量压缩长边上限">
           <span className="text-xs text-dim">长边</span>
           {COMPRESS_MAX_EDGES.map((edge) => (
             <Chip
@@ -87,7 +87,7 @@ export function BatchCompressDialog(props: {
             />
           ))}
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="批量压缩格式">
+        <div className="ui-chip-row" role="group" aria-label="批量压缩格式">
           <span className="text-xs text-dim">格式</span>
           {IMAGE_FORMATS.map((format) => (
             <Chip

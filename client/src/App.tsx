@@ -1,12 +1,9 @@
 import { setFailureNoticeText } from "@hatch/space-sdk/client";
 import { t } from "./lib/i18n";
 import { useLocale } from "./hooks/useLocale";
-// Component engineering (v0.8.0): UI primitives, canvas/panel
-// components, hooks and tokens live in their own modules — see
-// docs/COMPONENTS.md. App.tsx is composition + canvas logic only.
-// Component engineering round 2 (v0.9.0): card registry, node/text/
-// prompt/export/save logic, canvas SVG, minimap and global search live
-// in their own modules — see docs/COMPONENTS.md.
+// App.tsx is the composition layer only: primitives, panels,
+// hooks, lib logic and tokens live in their own modules
+// (docs/COMPONENTS.md).
 
 import { collectDroppedFiles } from "./lib/drop-files";
 import { gridSpacing } from "./lib/shortcuts";
@@ -54,14 +51,12 @@ import { useRightPanelRenderers } from "./hooks/useRightPanelRenderers";
 import { useAnimatedViewport } from "./hooks/useAnimatedViewport";
 import { useAutoSnapshots } from "./hooks/useAutoSnapshots";
 import { useWorkspaceData } from "./hooks/useWorkspaceData";
+import { useViewportSync } from "./hooks/useViewportSync";
 import { useCanvasUiState } from "./hooks/useCanvasUiState";
 import { usePresentation } from "./hooks/usePresentation";
 import { useMenuArrowKeys } from "./hooks/useMenuArrowKeys";
 import { useAppReminders } from "./hooks/useAppReminders";
 
-// Component engineering round 3 (v0.11.0): NodeCard, Inspector,
-// panels, dialogs and image/anim helpers live in components/ and
-// lib/ — App.tsx is the composition layer only (docs/COMPONENTS.md).
 
 setFailureNoticeText(() => t("actionFailed"));
 
@@ -121,6 +116,13 @@ export function App() {
     setBoardOpenMs, setOpenPanel, setOverrides, setShowGuide, showAiChat, showAssets,
     showBoards, showBookmarks, showExportMenu, showHelp, showMoreTools, showNotice,
     showTopMore,
+  });
+  // Pan-settle viewport merge (v1.6.55): visible rect re-read
+  // + reconcile; whole-board load/undo/import unchanged.
+  useViewportSync({
+    activeBoardId, boardLoaded: boardQuery.data != null, canvasSize,
+    hasOverrides: Object.keys(overrides).length > 0, isOnline, mutating,
+    panning, queryClient, queuedEdits: offlineQueue.length, viewport,
   });
   const {
     invalidateBoard, invalidateWorkspace, patchBoard, runEdit, replayQueue, lastSavedUpdatedAtRef, markFreshNode,

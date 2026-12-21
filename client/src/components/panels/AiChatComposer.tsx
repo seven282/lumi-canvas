@@ -4,7 +4,7 @@ import { api } from "../../api";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
-import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { ScrollRow } from "../ui/ScrollRow";
 import { Spinner } from "../ui/Feedback";
 import { Textarea } from "../ui/Input";
@@ -146,12 +146,9 @@ export function AiChatComposer(props: {
       await props.flushBefore();
       const data = { ...node.data, ...patch };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        }),
-        1,
-      )) props.invalidate("no-cache-fallback");
+        });
       props.showNotice(notice);
     } catch {
       props.showNotice("写回失败，请再试一次");
@@ -256,10 +253,7 @@ export function AiChatComposer(props: {
           linkFailed += 1;
         }
       }
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, { nodes: createdNodes, edges: createdEdges }),
-        revDelta,
-      )) props.invalidate("no-cache-fallback");
+      patchOrRefetch(props.patchBoard, props.invalidate, { nodes: createdNodes, edges: createdEdges }, revDelta);
       props.showNotice(
         linkFailed > 0
           ? `已拆出 ${aiResult.shots.length} 个镜头卡，排在这张卡右边，${linkFailed} 条连线没连上，可手动连`
@@ -304,7 +298,7 @@ export function AiChatComposer(props: {
         <p className="min-w-0 flex-1 truncate text-label font-medium" title={activeRefs.length > 0 ? `与 AI 对话 · 已引用 ${activeRefs.length} 张图` : nodeChip ? `与 AI 对话 · 已引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」` : "与 AI 对话"}>
           与 AI 对话
           {(activeRefs.length > 0 || nodeChip) && (
-            <span className="ml-2 text-xs font-normal text-dim">
+            <span className="ui-hint-inline">
               {activeRefs.length > 0
                 ? `已引用 ${activeRefs.length} 张图`
                 : `已引用「${nodeChip?.title || (nodeChip ? KIND_META[nodeChip.kind].label : "")}」`}

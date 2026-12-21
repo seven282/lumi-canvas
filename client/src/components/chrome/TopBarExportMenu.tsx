@@ -31,7 +31,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 <div className="flex items-center gap-2 px-2.5 pb-0.5 pt-2">
                   <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight" title={`导出「${activeBoard?.name ?? "项目"}」 · ${nodes.length} 张卡`}>
                     导出「{activeBoard?.name ?? "项目"}」
-                    <span className="ml-2 text-xs font-normal text-dim">{nodes.length} 张卡</span>
+                    <span className="ui-hint-inline">{nodes.length} 张卡</span>
                   </p>
                   {exportSelection.length > 0 && (
                     <Button variant="ghost" size="sm" className="shrink-0" aria-label="取消选中，代码改为导出全部画板"

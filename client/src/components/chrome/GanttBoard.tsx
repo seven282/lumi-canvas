@@ -109,7 +109,7 @@ export function GanttBoard(props: {
                           <span className="shrink-0 text-dim">{KIND_META[node.kind].icon}</span>
                           <span className="max-w-45 truncate text-label font-medium" title={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
                         </RowButton>
-                        <span className="text-xs tabular-nums text-dim">
+                        <span className="ui-num-dim">
                           {ganttRangeLabel(row)}
                           {status ? ` · ${status.label}` : ""}
                           {row.overdue ? " · 已逾期" : ""}

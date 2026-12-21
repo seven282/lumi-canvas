@@ -62,7 +62,7 @@ export function BatchWatermarkDialog(props: {
           closeLabel="关闭批量打水印"
         />
         <Input variant="compact" aria-label="批量水印文字" value={text} maxLength={40} onChange={(e) => setText(e.target.value)} placeholder="水印文字，如：小鹿 lumi · 样张" className="mt-3" />
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="批量水印位置">
+        <div className="ui-chip-row" role="group" aria-label="批量水印位置">
           {WATERMARK_POSITIONS.map((pos) => (
             <Chip
               key={pos.key}

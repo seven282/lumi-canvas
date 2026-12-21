@@ -44,7 +44,7 @@ export function AudioCardBody(props: {
                 );
               })}
             </div>
-            <div className="mt-2.5 flex items-center gap-2" style={layerVis("text")}>
+            <div className="ui-row-gap" style={layerVis("text")}>
               <IconButton
                 aria-label={audioPlaying ? `暂停「${node.title || "音频"}」` : `播放「${node.title || "音频"}」`}
                 disabled={!node.imageUrl}

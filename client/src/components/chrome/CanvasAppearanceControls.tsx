@@ -32,7 +32,7 @@ export function CanvasAppearanceControls(props: {
         ))}
       </div>
       <div
-        className="mt-3 flex flex-wrap items-center gap-1.5"
+        className="ui-chip-row-lg"
         role="group"
         aria-label="画布背景色"
       >

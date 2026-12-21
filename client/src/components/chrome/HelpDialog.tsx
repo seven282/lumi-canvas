@@ -96,7 +96,7 @@ export const HelpDialog = memo(function HelpDialog(props: {
               <div className="relative mt-4">
                 <Search
                   size={15}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim"
+                  className="ui-icon-inset"
                 />
                 <Input
                   aria-label="搜索帮助"

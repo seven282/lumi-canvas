@@ -89,7 +89,7 @@ export function ShortcutPanel(props: {
           onClose={props.onClose}
           closeLabel="关闭快捷键面板"
         />
-        <p className="mt-2 text-xs leading-relaxed text-dim">
+        <p className="ui-hint-mt2">
           工具键可以改：点右侧按键，再按一下想绑的键（Esc 取消）。
           组合键固定，避免和浏览器冲突。改绑只存在这台设备。
         </p>

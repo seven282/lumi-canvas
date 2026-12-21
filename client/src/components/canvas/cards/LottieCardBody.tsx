@@ -42,7 +42,7 @@ export function LottieCardBody(props: {
                 </div>
               )}
             </div>
-            <div className="mt-2.5 flex items-center gap-2" style={layerVis("text")}>
+            <div className="ui-row-gap" style={layerVis("text")}>
               <IconButton
                 aria-label={lottiePlaying ? `暂停「${node.title || "Lottie 动画"}」` : `播放「${node.title || "Lottie 动画"}」`}
                 disabled={!node.imageUrl}

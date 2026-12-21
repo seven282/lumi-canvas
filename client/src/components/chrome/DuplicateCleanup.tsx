@@ -35,7 +35,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
               <CopyCheck size={17} className="text-cat-rose" />
               <h2 className="flex-1 text-body font-semibold tracking-tight">
                 重复图片
-                <span className="ml-2 text-xs font-normal text-dim">
+                <span className="ui-hint-inline">
                   {duplicateGroups.length} 组
                 </span>
               </h2>
@@ -84,7 +84,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                       return (
                         <div aria-label={`第 ${gi + 1} 组版本对比`} className="mt-1.5 space-y-0.5">
                           {others.map((n) => (
-                            <p key={n.id} className="text-xs leading-relaxed text-dim">
+                            <p key={n.id} className="ui-hint">
                               版本对比「{keeper.title || "未命名"}」vs「{n.title || "未命名"}」：{diffSummary(diffCardVersions(keeper, n))}
                             </p>
                           ))}

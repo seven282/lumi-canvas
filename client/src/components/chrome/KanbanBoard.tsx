@@ -64,7 +64,7 @@ export function KanbanBoard(props: {
                   <span className="flex-1 text-label font-semibold">
                     {column.label}
                   </span>
-                  <span className="text-xs tabular-nums text-dim">
+                  <span className="ui-num-dim">
                     {column.cards.length}
                   </span>
                   {column.overdueCount > 0 && (

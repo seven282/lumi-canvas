@@ -18,7 +18,7 @@ import { type Dispatch, type SetStateAction } from "react";
 import { collectionCounts } from "../../lib/collections";
 import { type BatchDialogMode, type CanvasNode, type CanvasEdge } from "../../lib/types";
 import type { AutoBackupPrefs } from "../../lib/prefs";
-import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 
 export const CanvasDialogs = memo(function CanvasDialogs(props: {
   activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
@@ -208,10 +208,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
             collections={collectionCounts(nodes).map((c) => c.name)}
             onClose={() => setBatchDialog(null)}
             onExtended={(created) => {
-              if (!patchBoard(
-                (old) => applyNodeEdgePatch(old, { nodes: created }),
-                1,
-              )) invalidateBoard("no-cache-fallback");
+              patchOrRefetch(patchBoard, invalidateBoard, { nodes: created });
               showNotice(`已延展出 ${created.length} 张平台尺寸副本，排在选区右侧`);
               logClient("批量套版/尺寸延展", `${created.length} 张副本`);
             }}
