@@ -85,7 +85,7 @@ export function KanbanBoard(props: {
                           <span className="shrink-0 text-dim">
                             {KIND_META[node.kind].icon}
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-label font-medium" title={node.title || KIND_META[node.kind].label} data-i18n-ignore={node.title ? true : undefined}>
+                          <span className="min-w-0 flex-1 truncate text-label font-medium" title={node.title || KIND_META[node.kind].label} data-tooltip-text={node.title || KIND_META[node.kind].label} data-i18n-ignore={node.title ? true : undefined}>
                             {node.title || KIND_META[node.kind].label}
                           </span>
                         </RowButton>

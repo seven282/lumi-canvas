@@ -29,7 +29,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
         {duplicateGroups != null && (
           <aside
             aria-label="重复图片检测结果"
-            className="chrome-content-top glass-panel list-in absolute inset-x-3 z-panel flex max-h-[74%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:w-90"
+            className="chrome-content-top glass-panel list-in absolute inset-x-3 z-panel flex max-h-sheet-md flex-col r-xl sm:inset-x-auto sm:right-4 sm:w-90"
           >
             <div className="flex items-center gap-2 border-b border-border px-4 py-3">
               <CopyCheck size={ICON_SIZE.md} className="text-cat-rose" />
@@ -103,7 +103,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                                 className={`h-18 w-18 rounded-xl object-cover ${keeperId === n.id ? "ring-2 ring-accent" : ""}`}
                               />
                             )}
-                            <span className="mt-1 block truncate text-xs text-dim" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
+                            <span className="mt-1 block truncate text-xs text-dim" title={n.title || "未命名"} data-tooltip-text={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
                               {n.title || "未命名"}
                             </span>
                           </TileButton>

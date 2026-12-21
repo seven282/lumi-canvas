@@ -40,11 +40,11 @@ export function GenericCardBody(input: {
         {hasMeta && (
         <div className="flex items-center gap-1.5 px-3.5 pt-3 text-xs font-medium text-dim" style={layerVis("text")}>
           {(node.kind === "character" || node.kind === "subject") && node.data.role && (
-            <span className="truncate" title={node.data.role}>{node.data.role}</span>
+            <span className="truncate" title={node.data.role} data-tooltip-text={node.data.role}>{node.data.role}</span>
           )}
           {layerLocked && (
             <span className="flex shrink-0 items-center gap-0.5 font-semibold text-accent">
-              <Lock size={11} /> 卡片锁定
+              <Lock size={ICON_SIZE.badge} /> 卡片锁定
             </span>
           )}
           {node.kind === "shot" && props.shotIndex != null && props.shotIndex >= 0 && (
@@ -65,7 +65,7 @@ export function GenericCardBody(input: {
           )}
           {isLocked(node) && (
             <span className="ml-auto flex shrink-0 items-center gap-0.5 font-semibold text-accent">
-              <Lock size={11} /> 已锁定
+              <Lock size={ICON_SIZE.badge} /> 已锁定
             </span>
           )}
           {node.kind === "character" && props.slotCount != null && (
@@ -130,7 +130,7 @@ export function GenericCardBody(input: {
               </div>
               {cardAnimLabel && (
                 <Badge data-i18n-force tone="overlay" className="absolute bottom-2 left-2 z-raised">
-                  <Play size={10} /> {cardAnimLabel}
+                  <Play size={ICON_SIZE.badge} /> {cardAnimLabel}
                 </Badge>
               )}
             </div>
@@ -236,7 +236,7 @@ export function GenericCardBody(input: {
           {parseAnnotations(node.data).length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               <Badge tone="warning">
-                <PenLine size={11} /> 标注 {parseAnnotations(node.data).length} 处
+                <PenLine size={ICON_SIZE.badge} /> 标注 {parseAnnotations(node.data).length} 处
               </Badge>
             </div>
           )}

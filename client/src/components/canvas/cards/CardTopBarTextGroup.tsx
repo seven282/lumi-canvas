@@ -15,7 +15,7 @@ export function CardTopBarTextGroup(input: CardTopBarProps) {
             aria-label="文字预设：标题、正文、字幕、标注"
             aria-haspopup="menu"
             aria-expanded={textMenu === "preset"}
-            title="预设样式"
+            data-tooltip-text="预设样式"
 
             onClick={() =>
               setTextMenu((m) => (m === "preset" ? null : "preset"))
@@ -28,7 +28,7 @@ export function CardTopBarTextGroup(input: CardTopBarProps) {
           <DarkBarButton
             type="button"
             aria-label="减小字号"
-            title="减小字号"
+            data-tooltip-text="减小字号"
             iconOnly
             onClick={() =>
               props.onTextStyle({ fontSize: clamp(textStyle.fontSize - 2, 12, 96), preset: "", })
@@ -45,7 +45,7 @@ export function CardTopBarTextGroup(input: CardTopBarProps) {
           <DarkBarButton
             type="button"
             aria-label="加大字号"
-            title="加大字号"
+            data-tooltip-text="加大字号"
             iconOnly
             onClick={() =>
               props.onTextStyle({ fontSize: clamp(textStyle.fontSize + 2, 12, 96), preset: "", })
@@ -57,7 +57,7 @@ export function CardTopBarTextGroup(input: CardTopBarProps) {
             type="button"
             aria-label={textStyle.bold ? "取消加粗" : "加粗"}
             aria-pressed={textStyle.bold}
-            title="加粗"
+            data-tooltip-text="加粗"
             iconOnly
             onClick={() =>
               props.onTextStyle({ bold: !textStyle.bold, preset: "" })
@@ -74,7 +74,7 @@ export function CardTopBarTextGroup(input: CardTopBarProps) {
                   ? "居中"
                   : "右对齐"
             }，点击切换`}
-            title="对齐"
+            data-tooltip-text="对齐"
             iconOnly
             onClick={() =>
               props.onTextStyle({
@@ -102,7 +102,7 @@ export function CardTopBarTextGroup(input: CardTopBarProps) {
             aria-label="文字颜色"
             aria-haspopup="menu"
             aria-expanded={textMenu === "color"}
-            title="文字颜色"
+            data-tooltip-text="文字颜色"
             iconOnly
             onClick={() =>
               setTextMenu((m) => (m === "color" ? null : "color"))
@@ -119,7 +119,7 @@ export function CardTopBarTextGroup(input: CardTopBarProps) {
             aria-label="文字背景色"
             aria-haspopup="menu"
             aria-expanded={textMenu === "bg"}
-            title="背景色"
+            data-tooltip-text="背景色"
             iconOnly
             onClick={() =>
               setTextMenu((m) => (m === "bg" ? null : "bg"))
@@ -140,7 +140,7 @@ export function CardTopBarTextGroup(input: CardTopBarProps) {
             type="button"
             aria-label={textStyle.stroke ? "关闭描边" : "开启描边"}
             aria-pressed={textStyle.stroke}
-            title="描边（压图更清楚）"
+            data-tooltip-text="描边（压图更清楚）"
 
             onClick={() =>
               props.onTextStyle({ stroke: !textStyle.stroke, preset: "", })

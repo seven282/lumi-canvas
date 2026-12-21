@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.6.78-blue)
+![版本](https://img.shields.io/badge/version-1.6.79-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -195,12 +195,14 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
   Release（打 tag 校验版本后自动发版，说明取自
   CHANGELOG）、Dependabot（每周一依赖更新 PR）三套
   已自动生成并由门禁护栏维护；因 GitHub App 无
-  Workflows 权限，CI/Release 需在仓库网页粘贴一次
-  生效，步骤见 [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md)。
+  Workflows 权限，源码同步排除 `.github/workflows/`；
+  远端工作流已生效（经浏览器更新），无需再手动粘贴，
+  今后改工作流文件仍经浏览器更新远端，见
+  [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md)。
   CI 装不了 SDK（`file:` 依赖）时，测试自动用
   `tests/sdk-shim.ts` 替身跑同一套用例（v1.3.8），
   本地仍跑真实 SDK；工作流文件改动后需按
-  docs/WORKFLOWS.md 重新粘贴一次。
+  docs/WORKFLOWS.md 经浏览器更新远端。
 
 ## 文档索引
 
@@ -213,7 +215,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 | [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md) | 数据库迁移模型（外键/CHECK/乐观锁） |
 | [`docs/E2E.md`](docs/E2E.md) | 端到端路径与行为测试说明 |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | 运维手册（日常检查、故障、发布与回滚） |
-| [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md) | GitHub 工作流（CI/Release/Dependabot 与粘贴生效步骤） |
+| [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md) | GitHub 工作流（CI/Release/Dependabot 与远端生效状态） |
 | [`CHANGELOG.md`](CHANGELOG.md) | 变更记录（每版功能、拆分与门禁实测） |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 分支、测试、版本与发布约定 |
 | [`SECURITY.md`](SECURITY.md) | 安全策略与已有防护 |

@@ -22,8 +22,8 @@ export function LottieCardBody(props: {
           <div className="flex h-full flex-col px-3.5 pb-3 pt-3">
             <div className="flex items-center gap-1.5 text-xs font-medium text-dim" style={layerVis("text")}>
               <CirclePlay size={ICON_SIZE.xs} className="shrink-0 text-accent" />
-              <span className="truncate" title={node.data.category || "Lottie 动画"}>{node.data.category || "Lottie 动画"}</span>
-              {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={11} /> 卡片锁定</span>}
+              <span className="truncate" title={node.data.category || "Lottie 动画"} data-tooltip-text={node.data.category || "Lottie 动画"}>{node.data.category || "Lottie 动画"}</span>
+              {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={ICON_SIZE.badge} /> 卡片锁定</span>}
               {favorite && <FavoriteStar size={ICON_SIZE.xs} label="已收藏" className="ml-auto shrink-0" />}
             </div>
             <div ref={observeRef} className="relative mt-2.5 min-h-12 flex-1 overflow-hidden rounded-xl bg-surface-2" style={layerVis("lottie")}>
@@ -55,7 +55,7 @@ export function LottieCardBody(props: {
               >
                 {lottiePlaying ? <Pause size={ICON_SIZE.md} /> : <Play size={ICON_SIZE.md} />}
               </IconButton>
-              <span className="min-w-0 flex-1 truncate text-xs text-dim" title={pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}>
+              <span className="min-w-0 flex-1 truncate text-xs text-dim" title={pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"} data-tooltip-text={pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}>
                 {pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}
               </span>
             </div>

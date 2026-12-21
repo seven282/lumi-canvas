@@ -7,13 +7,14 @@ import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import { KIND_META } from "../../lib/kind-meta";
 import type { CanvasNode, StringMap } from "../../lib/types";
-import { Button, IconButton, RowButton, TextButton, ToggleChip } from "../ui/Button";
+import { Button, IconButton, ICON_BUTTON_DENSE, RowButton, TextButton, ToggleChip } from "../ui/Button";
 import { DateField } from "../ui/DateField";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Badge, EmptyState } from "../ui/Feedback";
 import { Input } from "../ui/Input";
 import { useMemo, useState } from "react";
 import type { ShowNotice, NodeFn } from "../../lib/app-shared";
+import { ICON_SIZE } from "../../lib/tokens";
 
 export function GanttBoard(props: {
   nodes: CanvasNode[];
@@ -59,7 +60,7 @@ export function GanttBoard(props: {
         <DialogHeader
           title={
             <>
-              <ChartGantt size={18} className="shrink-0 text-accent" />
+              <ChartGantt size={ICON_SIZE.md} className="shrink-0 text-accent" />
               甘特图
             </>
           }
@@ -98,7 +99,7 @@ export function GanttBoard(props: {
                           onClick={() => props.onLocate(node)}
                         >
                           <span className="shrink-0 text-dim">{KIND_META[node.kind].icon}</span>
-                          <span className="max-w-45 truncate text-label font-medium" title={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
+                          <span className="max-w-45 truncate text-label font-medium" title={titleOf(node)} data-tooltip-text={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
                         </RowButton>
                         <span className="ui-num-dim">
                           {ganttRangeLabel(row)}
@@ -118,7 +119,7 @@ export function GanttBoard(props: {
                         )}
                         {isMilestone(node.data) && (
                           <Badge tone="accent" className="gap-0.5">
-                            <Diamond size={10} aria-hidden="true" />
+                            <Diamond size={ICON_SIZE.badge} aria-hidden="true" />
                             里程碑{row.done ? " · 已达成" : row.overdue ? " · 已逾期" : ""}
                           </Badge>
                         )}
@@ -158,24 +159,24 @@ export function GanttBoard(props: {
                               props.onSetData(node, milestonePatch(!isMilestone(node.data)))
                             }
                           >
-                            <Diamond size={11} aria-hidden="true" />
+                            <Diamond size={ICON_SIZE.badge} aria-hidden="true" />
                             里程碑
                           </ToggleChip>
                           <span className="flex flex-wrap items-center gap-1">
-                            <Link2 size={12} className="shrink-0 text-dim" aria-hidden="true" />
+                            <Link2 size={ICON_SIZE.xs} className="shrink-0 text-dim" aria-hidden="true" />
                             {dep.deps.map((d) => (
                               <span key={d.id} className="flex items-center gap-0.5 rounded-full bg-surface-2 py-0.5 pl-2 pr-1 text-caption">
                                 先做「{titleOf(d)}」
                                 <IconButton
                                   aria-label={`移除 ${titleOf(node)} 对 ${titleOf(d)} 的依赖`}
-                                  size={16} className="justify-center"
+                                  size={ICON_BUTTON_DENSE} className="justify-center"
                                   onClick={() =>
                                     props.onSetData(node, {
                                       dependsOn: serializeDeps(dep.deps.filter((x) => x.id !== d.id).map((x) => x.id)),
                                     })
                                   }
                                 >
-                                  <X size={10} />
+                                  <X size={ICON_SIZE.badge} />
                                 </IconButton>
                               </span>
                             ))}
@@ -212,7 +213,7 @@ export function GanttBoard(props: {
                                   value={pickerQuery}
                                   onChange={(e) => setPickerQuery(e.target.value)}
                                 />
-                                <span className="flex max-h-40 flex-col overflow-y-auto">
+                                <span className="flex max-h-40 flex-col overflow-y-auto scroll-fade-y">
                                   {candidates.filter((c) => titleOf(c).includes(pickerQuery.trim())).slice(0, 50).map((c) => (
                                       <RowButton
                                         key={c.id} variant="bare"
@@ -259,7 +260,7 @@ export function GanttBoard(props: {
                       onClick={() => props.onLocate(node)}
                     >
                       <span className="shrink-0 text-dim">{KIND_META[node.kind].icon}</span>
-                      <span className="truncate text-label font-medium" title={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
+                      <span className="truncate text-label font-medium" title={titleOf(node)} data-tooltip-text={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
                     </RowButton>
                     {!props.readOnly && dateInput(node, "due", "")}
                   </li>

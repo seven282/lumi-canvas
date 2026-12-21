@@ -90,7 +90,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
             <MenuPanel
               role="menu"
               aria-label="画布菜单"
-              scroll className="max-h-context overflow-y-auto"
+              scroll className="max-h-context overflow-y-auto scroll-fade-y"
               style={{
                 left: clamp(
                   contextMenu.x - (canvasRef.current?.getBoundingClientRect().left ?? 0),
@@ -137,7 +137,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                   const multi = selectedIds.length > 1;
                   return (
                     <>
-                      <p className="truncate px-3 pb-1 pt-2 text-xs font-medium text-dim" title={multi ? `已选 ${selectedIds.length} 张卡` : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}>
+                      <p className="truncate px-3 pb-1 pt-2 text-xs font-medium text-dim" title={multi ? `已选 ${selectedIds.length} 张卡` : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`} data-tooltip-text={multi ? `已选 ${selectedIds.length} 张卡` : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}>
                         {multi
                           ? `已选 ${selectedIds.length} 张卡`
                           : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}

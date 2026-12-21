@@ -19,7 +19,7 @@
   一个组件（新标签页 + noopener），全站无 window.open。
 - SQL 全参数化（Drizzle），无硬编码密钥。
 - 生成/AI 接口有速率限制与操作日志（画布内「运行状态」可查）。
-- 76 个 action 全部有 Zod 请求/响应 schema，边界校验全覆盖
+- 83 个 action 全部有 Zod 请求/响应 schema，边界校验全覆盖
   （冒烟测试守卫）；lint 禁硬编码密钥模式与原始 HTML 注入。
 - 日志脱敏：邮箱、token/bearer、data URL、长串 ID 掩盖后
   才落 ops/activity 日志（`redactLogText` 双镜像 + 测试）。
@@ -79,12 +79,35 @@
   edit/view、Cloudflare 分享访客一律拒绝）；无 viewer
   是所有者自己的页面任务/agent/定时任务（SDK 契约：
   这类工作不带 viewer），按所有者放行。
-- **Key 存储**：`ai_models.api_key` 是普通 text 列，
-  **明文存 app.db**——平台 SDK 没有 secret/密钥托管
-  接口，无法做信封加密。弹窗已明示；导出与自动备份
-  只含画布数据、不含 `ai_models`；怀疑泄露时弹窗里
-  「清空全部 Key」一键抹掉全部 Key（配置保留）。不要
-  把 app.db 备份/拷贝给不可信的人。
+- **Key 存储（#515 调研结论）**：`ai_models.api_key`
+  仍是普通 text 列、**明文存 app.db**。已核实平台 SDK
+  （`server-contract.d.ts` 全文）与 privileged 通道均无
+  secret/密钥托管接口；privileged 只有自声明契约
+  （现仅 DNS 解析），没有平台保管的密钥材料。所谓
+  「owner 派生密钥」在本平台没有稳定高熵来源：
+  `viewer.ownerUserId` 仅 LocalViewer 有、agent/定时
+  任务无 viewer，slug/spaceDir 是已知低熵值——用它们
+  派生 AES-GCM 只是混淆，拿到 app.db 的人同样能派生，
+  给出虚假安全感，故本轮**不落地伪加密**。弹窗已
+  明示；导出与自动备份只含画布数据、不含
+  `ai_models`；0019 的 `ai_models_bak_20261221` 明文
+  副本已由 0021 删除，后续迁移备份敏感表须排除
+  api_key 列或加密（docs/MIGRATIONS.md #548）。
+  **残余风险**：app.db 文件级泄露 = 全部供应商 Key
+  泄露。不要把 app.db 备份/拷贝给不可信的人；怀疑
+  泄露时先在供应商侧轮换/吊销 Key，再用弹窗「清空
+  全部 Key」抹掉存量，最后重新填新 Key（只清本地
+  不等于供应商侧失效）。
+  **加密迁移路径（平台提供 secret store 后执行）**：
+  1) 新增 `api_key_enc`/`api_key_nonce` 列，写入时
+  以平台密钥做 AES-GCM 信封加密（随机 nonce、AAD 绑
+  model id+provider）；2) 读取兼容旧明文：有密文走
+  解密、只有明文走旧值并在下次保存时迁移；全部读
+  路径（ai-models/ai/video-gen/byok-reply）同批切换，
+  任一漏改都会把密文当 Key 发出；3) 存量行后台逐行
+  加密后清零明文列，验证 keyHint 不变；4) 轮换 =
+  平台密钥版本字段 + 重加密任务，旧版本保留一个
+  发布周期。
 - **SSRF 守卫**：接口地址强制 https、拒凭据与重定向；
   host 按 IP 解析判定，拒绝 IANA 非全局网段（私网/
   回环/CGNAT/链路本地/文档/基准/组播/保留、IPv4

@@ -119,7 +119,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                           ? <AlertTriangle size={ICON_SIZE.sm} className="shrink-0 text-danger" />
                           : <Clock size={ICON_SIZE.sm} className="shrink-0 text-dim" />}
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate" title={it.title} data-i18n-ignore>
+                      <span className="block truncate" title={it.title} data-tooltip-text={it.title} data-i18n-ignore>
                         {it.title}
                         {it.priority && (
                           <Badge tone="accent" size="xs" className="ml-1.5 py-0.5 font-semibold">{it.priority}</Badge>

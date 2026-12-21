@@ -1,5 +1,5 @@
 // every source file stays under the 700-line cap.
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { clamp } from "../../lib/primitives";
 import { KIND_META } from "../../lib/kind-meta";
@@ -15,6 +15,19 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
   const {
     connectPreview, edgeInsertId, edgePath, freshEdgeId, handToolRef, insertOnEdge, nodeById, readOnly, screenToWorld, selectedEdgeId, selectedId, setContextMenu, setEdgeInsertId, setSelectedEdgeId, setSelectedId, spaceDownRef, viewport, visibleEdges,
   } = props;
+  // #532 single pass: route + label computed once per edge and shared
+  // by the SVG, label and insert layers (was edgePath x3 per edge).
+  // Geometry is k-independent, so pan/zoom buckets never re-route.
+  const items = useMemo(
+    () =>
+      visibleEdges.flatMap((edge) => {
+        const g = edgePath(edge);
+        if (!g) return [];
+        const label = edgeDisplayLabel(edge, nodeById.get(edge.fromId), nodeById.get(edge.toId),);
+        return [{ edge, g, label }];
+      }),
+    [visibleEdges, edgePath, nodeById],
+  );
   return (
     <>
   {/* Edges */}
@@ -37,9 +50,7 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
         <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--edge)" />
       </marker>
     </defs>
-    {visibleEdges.map((edge) => {
-      const g = edgePath(edge);
-      if (!g) return null;
+    {items.map(({ edge, g }) => {
       const isSel = edge.id === selectedEdgeId;
       return (
         <g key={edge.id}>
@@ -120,11 +131,8 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
   </svg>
 
   {/* Edge relation labels */}
-  {visibleEdges.map((edge) => {
-    const g = edgePath(edge);
-    if (!g || edge.id === selectedEdgeId) return null;
-    const label = edgeDisplayLabel(edge, nodeById.get(edge.fromId), nodeById.get(edge.toId),);
-    if (!label) return null;
+  {items.map(({ edge, g, label }) => {
+    if (edge.id === selectedEdgeId || !label) return null;
     return (
       <ToggleChip
         key={`label-${edge.id}`}
@@ -151,13 +159,10 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
       edge touching the selected card, a plus at the
       midpoint inserts a new card between the two ends. */}
   {!readOnly &&
-    visibleEdges.map((edge) => {
+    items.map(({ edge, g, label }) => {
       const active =
         edge.id === selectedEdgeId || edge.fromId === selectedId || edge.toId === selectedId;
       if (!active) return null;
-      const g = edgePath(edge);
-      if (!g) return null;
-      const label = edgeDisplayLabel(edge, nodeById.get(edge.fromId), nodeById.get(edge.toId),);
       const counter = clamp(1 / viewport.k, 0.4, 3.5);
       return (
         <div
@@ -179,7 +184,7 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
             onClick={() =>
               setEdgeInsertId((cur) => cur === edge.id ? null : edge.id,)
             }
-            variant="bordered" size={24} className="min-h-0"
+            variant="bordered" size={ICON_SIZE.xl} className="min-h-0"
           >
             <Plus size={ICON_SIZE.sm} />
           </IconButton>

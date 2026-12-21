@@ -66,7 +66,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     aria-label="图形填充色"
                     aria-haspopup="menu"
                     aria-expanded={shapeMenu === "fill"}
-                    title="填充色"
+                    data-tooltip-text="填充色"
                     iconOnly
                     onClick={() => setShapeMenu((m) => (m === "fill" ? null : "fill"))}
                   >
@@ -77,7 +77,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     aria-label="图形描边色"
                     aria-haspopup="menu"
                     aria-expanded={shapeMenu === "stroke"}
-                    title="描边色"
+                    data-tooltip-text="描边色"
                     iconOnly
                     onClick={() => setShapeMenu((m) => (m === "stroke" ? null : "stroke"))}
                   >
@@ -87,7 +87,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="逆时针旋转 15 度"
-                    title="旋转 -15°"
+                    data-tooltip-text="旋转 -15°"
                     iconOnly
                     onClick={() => props.onShapeStyle({ rotation: ((shapeStyle.rotation - 15 + 540) % 360) - 180 })}
                   >
@@ -99,7 +99,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="顺时针旋转 15 度"
-                    title="旋转 +15°"
+                    data-tooltip-text="旋转 +15°"
                     iconOnly
                     onClick={() => props.onShapeStyle({ rotation: ((shapeStyle.rotation + 15 + 540) % 360) - 180 })}
                   >
@@ -112,7 +112,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label={node.imageUrl ? "替换音频文件" : "上传音频文件"}
-                  title={node.imageUrl ? "替换音频" : "上传音频（MP3/WAV/M4A）"}
+                  data-tooltip-text={node.imageUrl ? "替换音频" : "上传音频（MP3/WAV/M4A）"}
                   iconOnly
                   onClick={props.onPickAudio}
                 >
@@ -123,7 +123,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label={node.imageUrl ? "替换 Lottie 动画文件" : "上传 Lottie JSON 动画文件"}
-                  title={node.imageUrl ? "替换动画" : "上传 Lottie JSON（AE / LottieFiles 导出）"}
+                  data-tooltip-text={node.imageUrl ? "替换动画" : "上传 Lottie JSON（AE / LottieFiles 导出）"}
                   iconOnly
                   onClick={props.onPickLottie}
                 >
@@ -134,7 +134,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="导出这张卡的 Lottie JSON"
-                  title="导出 Lottie JSON"
+                  data-tooltip-text="导出 Lottie JSON"
                   iconOnly
                   onClick={props.onExportLottie}
                 >
@@ -145,7 +145,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="打开 UI 设计编辑器"
-                  title="UI 设计"
+                  data-tooltip-text="UI 设计"
 
                   onClick={props.onOpenUiDesign}
                 >
@@ -157,7 +157,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="原型预览：点元素跳转多画板流程"
-                  title="原型预览"
+                  data-tooltip-text="原型预览"
 
                   onClick={props.onOpenPrototype}
                 >
@@ -175,7 +175,7 @@ export function CardTopBar(input: CardTopBarProps) {
                         ? "生成分镜图"
                         : "AI 生成新图"
                   }
-                  title={
+                  data-tooltip-text={
                     props.generating
                       ? "生成中…"
                       : node.kind === "shot"
@@ -198,7 +198,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="多角度资产槽：正面、侧面、背面、表情集"
-                  title="多角度槽位"
+                  data-tooltip-text="多角度槽位"
                   iconOnly
                   onClick={props.onMultiAngle}
                 >
@@ -209,7 +209,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="多角度生成：同一主体换不同视角"
-                  title="多角度生成"
+                  data-tooltip-text="多角度生成"
                   iconOnly
                   onClick={props.onMultiAngle}
                 >
@@ -220,7 +220,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="首尾帧：挂首帧图和尾帧图"
-                  title="首尾帧"
+                  data-tooltip-text="首尾帧"
                   iconOnly
                   onClick={props.onOpenFrames}
                 >
@@ -231,7 +231,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="上传图片到这张卡"
-                  title={lockedCard ? "已锁定，先解锁" : "上传图片"}
+                  data-tooltip-text={lockedCard ? "已锁定，先解锁" : "上传图片"}
                   disabled={lockedCard}
                   iconOnly
                   onClick={props.onPickImage}
@@ -244,7 +244,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="抠图：精细去除背景，导出透明 PNG"
-                    title="抠图"
+                    data-tooltip-text="抠图"
                     iconOnly
                     onClick={() => props.onExportPng("transparent")}
                   >
@@ -253,7 +253,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="超清：2 倍放大锐化这张图"
-                    title="超清"
+                    data-tooltip-text="超清"
                     iconOnly
                     onClick={() => props.onEditImage("upscale")}
                   >
@@ -262,7 +262,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   <DarkBarButton
                     type="button"
                     aria-label="编辑图片：裁剪、文字、圈注"
-                    title="编辑图片"
+                    data-tooltip-text="编辑图片"
                     iconOnly
                     onClick={() => props.onEditImage("crop")}
                   >
@@ -278,7 +278,7 @@ export function CardTopBar(input: CardTopBarProps) {
                       ? "图片动画：加推拉摇移、弹跳等动效，导出 GIF"
                       : `图片动画：${animLabel(animSettingsOf(node.data)) ?? ""}，点开调整或导出`
                   }
-                  title="图片动画"
+                  data-tooltip-text="图片动画"
                   iconOnly
                   onClick={props.onOpenAnim}
                 >
@@ -289,7 +289,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="导出这一组为 ZIP"
-                  title="导出这一组（ZIP）"
+                  data-tooltip-text="导出这一组（ZIP）"
                   iconOnly
                   onClick={props.onExportGroup}
                 >
@@ -299,7 +299,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="导出 ComfyUI 工作流 JSON"
-                  title="导出工作流"
+                  data-tooltip-text="导出工作流"
                   iconOnly
                   onClick={props.onExportWorkflow}
                 >
@@ -309,7 +309,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 <DarkBarButton
                   type="button"
                   aria-label="导出这张卡的图片为原图 PNG"
-                  title="导出原图"
+                  data-tooltip-text="导出原图"
                   iconOnly
                   onClick={() => props.onExportPng("original")}
                 >
@@ -323,7 +323,7 @@ export function CardTopBar(input: CardTopBarProps) {
                       ? "复制拼好的视频提示词"
                       : "复制提示词"
                   }
-                  title="复制提示词"
+                  data-tooltip-text="复制提示词"
                   iconOnly
                   onClick={props.onCopy}
                 >
@@ -341,7 +341,7 @@ export function CardTopBar(input: CardTopBarProps) {
                         : "锁定参考图与提示词（防改）"
                     }
                     aria-pressed={lockedCard}
-                    title={
+                    data-tooltip-text={
                       lockedCard
                         ? "已锁定（防改），点解锁"
                         : "锁定参考图与提示词（防改）"

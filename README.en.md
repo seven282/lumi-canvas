@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.78-blue)
+![version](https://img.shields.io/badge/version-1.6.79-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -244,13 +244,14 @@ in one place, Lucide icons only, one entry point per feature
 - **Workflows**: CI (full gate on push/PR, read-only
   permissions), Release (tag-checked, notes from the CHANGELOG)
   and Dependabot (weekly dependency PRs), all generated and
-  guard-maintained; because the GitHub App lacks Workflows
-  permission, CI/Release need a one-time paste in the repo web
-  UI — see [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md). Where CI
+  guard-maintained; the remote workflows are already live
+  (updated via the browser, since the GitHub App lacks
+  Workflows permission and source sync excludes
+  `.github/workflows/`) — see [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md). Where CI
   cannot install the SDK (`file:` dependency), tests run the
   same suite against the `tests/sdk-shim.ts` stand-in (v1.3.8)
-  while local runs use the real SDK; re-paste after workflow
-  file changes per docs/WORKFLOWS.md.
+  while local runs use the real SDK; workflow file changes
+  go to the remote via the browser per docs/WORKFLOWS.md.
 
 ## Documentation
 
@@ -266,7 +267,7 @@ in-app UI are bilingual.
 | [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md) | Database migration model (foreign keys/CHECK/optimistic locking) |
 | [`docs/E2E.md`](docs/E2E.md) | End-to-end paths and behavior-test notes |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Operations runbook (checks, incidents, release and rollback) |
-| [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md) | GitHub workflows (CI/Release/Dependabot and the paste-to-enable steps) |
+| [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md) | GitHub workflows (CI/Release/Dependabot and remote status) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Changelog (features, splits and measured gate results per release) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branch, test, version and release conventions |
 | [`SECURITY.md`](SECURITY.md) | Security policy and existing protections |

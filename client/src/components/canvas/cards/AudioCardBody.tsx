@@ -27,7 +27,7 @@ export function AudioCardBody(props: {
             <div className="flex items-center gap-1.5 text-xs font-medium text-dim" style={layerVis("text")}>
               <AudioLines size={ICON_SIZE.xs} className="shrink-0 text-accent" />
               <span>{node.data.category || "音频"}</span>
-              {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={11} /> 卡片锁定</span>}
+              {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={ICON_SIZE.badge} /> 卡片锁定</span>}
               {favorite && <FavoriteStar size={ICON_SIZE.xs} label="已收藏" className="ml-auto shrink-0" />}
             </div>
             <div aria-hidden="true" className="mt-2.5 flex min-h-12 flex-1 items-center gap-0.5 overflow-hidden rounded-xl bg-surface-2 px-2.5" style={layerVis("waveform")}>
@@ -66,7 +66,7 @@ export function AudioCardBody(props: {
               <span className="shrink-0 text-xs tabular-nums text-dim">
                 {formatDuration(audioTime)} / {formatDuration(audioDur || audioDurationOf(node))}
               </span>
-              <span className="min-w-0 flex-1 truncate text-xs text-dim" title={node.imageUrl ? (node.data.note || node.data.fileName || "") : "点顶栏上传图标放音频"}>
+              <span className="min-w-0 flex-1 truncate text-xs text-dim" title={node.imageUrl ? (node.data.note || node.data.fileName || "") : "点顶栏上传图标放音频"} data-tooltip-text={node.imageUrl ? (node.data.note || node.data.fileName || "") : "点顶栏上传图标放音频"}>
                 {node.imageUrl ? (node.data.note || node.data.fileName || "") : "点顶栏上传图标放音频"}
               </span>
             </div>

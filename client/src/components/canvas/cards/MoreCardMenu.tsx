@@ -40,7 +40,7 @@ export function MoreCardMenu(input: {
                 <MenuPanel
                   role="menu"
                   aria-label="卡片更多操作"
-                  tone="dark" layer="rail" flipUp={menuUp} className={`right-0 overflow-y-auto whitespace-normal ${
+                  tone="dark" layer="rail" flipUp={menuUp} className={`right-0 overflow-y-auto scroll-fade-y whitespace-normal ${
                     menuUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
                   }`}
                   style={{ width: 224, maxHeight: menuMaxH, transformOrigin: menuUp ? "100% 100%" : "100% 0", }}

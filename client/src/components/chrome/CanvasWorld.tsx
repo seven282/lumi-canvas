@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo, useMemo, useRef } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { clamp } from "../../lib/primitives"; import { hasCardImage } from "../../lib/card-layers";
 import { FIELDS } from "../../lib/fields";
@@ -29,7 +29,23 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
     toggleLayerLock, toggleLock, togglePin, updateEdgeLabel, updateShapeStyle, updateTextStyle,
     viewport, visibleNodes,
   } = props;
-  const derived = useMemo(() => {
+  // #533 drag frames: freeze shots/slot/subject derivation until
+  // pointerup (position-only changes cannot affect them except shot
+  // tie-break order, which settles on drop); only frame member counts
+  // stay live, via the spatial-grid frameMembersById.
+  type Derived = {
+    shots: CanvasNode[]; shotIndexById: Map<number, number>;
+    memberCountById: Map<number, number>; slotCountById: Map<number, number>;
+    subjectRefsById: Map<number, string[]>;
+  };
+  const derivedRef = useRef<{ count: number; value: Derived } | null>(null);
+  const derived = useMemo<Derived>(() => {
+    if (draggingId != null && derivedRef.current?.count === nodes.length) {
+      const membersByFrame = frameMembersById(nodes);
+      const memberCountById = new Map<number, number>();
+      for (const [id, members] of membersByFrame) memberCountById.set(id, members.length);
+      return { ...derivedRef.current.value, memberCountById };
+    }
     const shots = sortedShots(nodes);
     const shotIndexById = new Map(shots.map((n, i) => [n.id, i]));
     const membersByFrame = frameMembersById(nodes);
@@ -42,12 +58,26 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
       if (n.kind === "character") slotCountById.set(n.id, slotFilledCount(n, nodes, allIds));
       if (n.kind === "subject") subjectRefsById.set(n.id, (n.data.refIds ?? "").split(",").map(Number).filter((v) => v > 0).map((id) => nodeById.get(id)).filter((x): x is CanvasNode => x != null && hasCardImage(x)).map((x) => x.thumbUrl ?? x.imageUrl ?? ""));
     }
-    return { shots, shotIndexById, memberCountById, slotCountById, subjectRefsById };
-  }, [nodes, nodeById]);
-  const sortedVisible = useMemo(
-    () => [...visibleNodes].sort((a, b) => a.z + (isPinned(a) ? 100000 : 0) - (b.z + (isPinned(b) ? 100000 : 0))),
-    [visibleNodes],
-  );
+    const value = { shots, shotIndexById, memberCountById, slotCountById, subjectRefsById };
+    derivedRef.current = { count: nodes.length, value };
+    return value;
+  }, [nodes, nodeById, draggingId]);
+  // #533 z-order cannot change mid-drag: reuse the pre-drag order,
+  // remapped to current node objects, instead of re-sorting per frame.
+  const sortedOrderRef = useRef<number[]>([]);
+  const sortedVisible = useMemo(() => {
+    if (draggingId != null && sortedOrderRef.current.length === visibleNodes.length) {
+      const byId = new Map(visibleNodes.map((n) => [n.id, n]));
+      const ordered = sortedOrderRef.current.flatMap((id) => {
+        const n = byId.get(id);
+        return n ? [n] : [];
+      });
+      if (ordered.length === visibleNodes.length) return ordered;
+    }
+    const sorted = [...visibleNodes].sort((a, b) => a.z + (isPinned(a) ? 100000 : 0) - (b.z + (isPinned(b) ? 100000 : 0)));
+    sortedOrderRef.current = sorted.map((n) => n.id);
+    return sorted;
+  }, [visibleNodes, draggingId]);
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   // Quantized zoom for non-primary cards: label scale and image threshold are fine at 0.05 steps, memo survives.
   const quantizedK = Math.round(viewport.k / 0.05) * 0.05;

@@ -4,6 +4,18 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.79] - 2026-12-21
+
+### 代码审查第 16 轮（37 项批准修复）
+
+- 数据一致性：capture/视口读走 rev sandwich，删项目/快照以捕获 rev 为条件，竞态不再丢新卡；审计日志纳入破坏性操作同一 batch；blobKey 白名单 + 整板恢复引用校验，跨项目 blob 置空计数；成片/导入/回收站补容量守卫（边数、MAX_BOARDS）；生成历史加 thumb 列与列表 thumbUrl，视口查询加坐标索引并合并 COUNT（迁移 0022/0023）。
+- 工程门禁：tests 纳入 typecheck 并清零类型错误；行数棘轮去重/删失效/批量收紧，lint 拆分至 589 行并补 async 导出、export*、动态 import、type-escapes、no-any 盲区；语义色工具类注册校验、color-mix/透明度色标、max-h 百分比、overflow 无 fade、title 棘轮等新门禁；entry 覆盖下限非零；公共依赖改回 npm 精确版并禁止 /home 绝对路径；文档与代码同步并加校验；迁移规范（quarantine、bak 保留窗口）写入 MIGRATIONS 并加门禁。
+- 客户端性能：大板分页回填+上限+Abort、导出前拉全；连线单遍预计算+增量哈希；frame 成员空间网格+拖拽冻结派生；资产包/成片导出限并发、进度节流、ObjectURL 全回收；AppOverlays memo、动画改 rAF；BoardDialogs 懒加载，gzip 预算收紧。
+- UI/设计：stage 层级低于 toast；cat-amber 令牌补齐；统一 Tooltip 原语（长按/焦点/Esc）并迁移截断与图标按钮；hint/空状态/错误升 13px；图生视频空状态直达模型配置；滚动区边缘渐隐；面板高度 sheet 令牌；更多工具菜单颜色/hint 规则统一；图标尺寸全归 ICON_SIZE 阶梯（badge/xl）。
+- 结构：App 拆 AppShell/CanvasStage/OverlayLayer（550→350 行）；shared/board-guard 拆分瘦身。
+- 源码预算经用户批准随功能小步上调：2.892MB→2.94MB（实测 2,933,269B，余量约 6.7KB）。
+- 已知部分项：BYOK Key 仍明文存 app.db（平台无 secret store，派生加密为伪安全；SECURITY.md 已写残余风险、轮换与迁移路径）；单包仍为平台内联；大板全量视口化、资产包流式写、视口 transform 直写 DOM、useCanvasUiState 四分未做，详见审查执行报告。
+
 ## [1.6.78] - 2026-12-21
 
 ### JSON Canvas（.canvas）互通导入/导出

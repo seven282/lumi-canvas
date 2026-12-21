@@ -225,7 +225,7 @@ export function EditorWorkspace(props: {
     </div>
   );
   const propsPanel = sel ? (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto scroll-fade-y p-2">
       <div className="flex gap-1" role="group" aria-label="属性类型">
         {([["video", "视频"], ["subtitle", "字幕"], ["audio", "音频"]] as const).map(([k, label]) => (
           <ToggleChip key={k} size="sm" aria-pressed={selType === k}
@@ -432,7 +432,7 @@ export function EditorWorkspace(props: {
             </div>
           </ScrollRow>
         )}
-        {showMore && <div className="max-h-[38vh] overflow-y-auto">{props.moreTools}</div>}
+        {showMore && <div className="max-h-[38vh] overflow-y-auto scroll-fade-y">{props.moreTools}</div>}
       </section>
     </div>
   );

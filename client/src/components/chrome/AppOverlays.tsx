@@ -1,6 +1,7 @@
 // dialogs and tail overlays split from App so the composition
 // root stays under the size cap and its fan-out shrinks.
-import type { ComponentProps } from "react";
+import { memo, type ComponentProps } from "react";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { ContextMenu } from "./ContextMenu";
 import { GenerationQueue } from "./GenerationQueue";
 import { DuplicateCleanup } from "./DuplicateCleanup";
@@ -13,7 +14,10 @@ export type AppOverlaysProps = ComponentProps<typeof ContextMenu> &
   ComponentProps<typeof CanvasDialogs> & ComponentProps<typeof HelpDialog> &
   ComponentProps<typeof TailOverlays>;
 
-export function AppOverlays(p: AppOverlaysProps) {
+// #538 memo: pan/zoom re-renders App every frame; overlays take no
+// viewport prop, so chromePropsEqual (callbacks ignored, data by
+// identity/value) lets the whole overlay tree skip those frames.
+export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
   const {
     addCommentFor, addNode, canvasRef, canvasSize, contextMenu, copyNodePack, createFrameAround, deleteEdge,
     deleteSelection, detectDuplicates, duplicateSelection, edges, exportTransparentZip, exportZip, fitAll, generateFromCard,
@@ -90,4 +94,4 @@ export function AppOverlays(p: AppOverlaysProps) {
       />
     </>
   );
-}
+}, chromePropsEqual);

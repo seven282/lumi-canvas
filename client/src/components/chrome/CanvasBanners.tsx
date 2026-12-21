@@ -45,7 +45,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
         {syncConflictNodeCount != null && (
           <div role="alert" className="glass-panel banner-in flex max-w-full items-center gap-2 rounded-full py-1.5 pl-3.5 pr-1.5 text-label font-medium">
             <AlertTriangle size={ICON_SIZE.sm} className="shrink-0 text-warning" />
-            <span className="min-w-0 truncate" title={`画布已在别处更新（${syncConflictNodeCount} 张卡），刷新看最新版`}>画布已在别处更新（{syncConflictNodeCount} 张卡），刷新看最新版</span>
+            <span className="min-w-0 truncate" title={`画布已在别处更新（${syncConflictNodeCount} 张卡），刷新看最新版`} data-tooltip-text={`画布已在别处更新（${syncConflictNodeCount} 张卡），刷新看最新版`}>画布已在别处更新（{syncConflictNodeCount} 张卡），刷新看最新版</span>
             <Button variant="primary" size="sm" className="shrink-0" aria-label="刷新画布到最新版" onClick={() => void onSyncRefresh()}>刷新</Button>
             <Button variant="ghost" size="sm" className="shrink-0" aria-label="暂不刷新，继续看当前版" onClick={onSyncDismiss}>先不刷</Button>
           </div>
