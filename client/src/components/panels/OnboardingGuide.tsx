@@ -1,5 +1,6 @@
 // Three-step onboarding panel (see below).
 import { Link2, PersonStanding, Sparkles } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Button, TextButton } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 
@@ -104,7 +105,7 @@ export function OnboardingGuide(props: {
                 onClick={props.onCreateCharacter}
                 variant="ghost"
               >
-                <PersonStanding size={15} /> 新建人物卡
+                <PersonStanding size={ICON_SIZE.sm} /> 新建人物卡
               </Button>
               <Button
                 type="button"

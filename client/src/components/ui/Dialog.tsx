@@ -2,6 +2,7 @@
 // DialogHeader own all sheet chrome (bottom sheet on
 // phones, centred card on desktop, safe-area, guards).
 import { X } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { IconButton } from "./Button";
 import { isTopmostDialog } from "../../lib/polish";
@@ -156,14 +157,16 @@ export function DialogPanel(props: {
       tabIndex={-1}
       className={`glass-panel ${props.leaving ? "dialog-out" : "dialog-in"} w-full ${PANEL_SIZES[props.size ?? "md"]} ${
         props.column ? "flex flex-col" : ""
-      } ${props.scroll ? "overflow-y-auto" : ""} ${
+      } ${props.column || props.flush ? "" : "overflow-y-auto"} ${
         props.flush
           ? "overflow-hidden r-xl"
           : "r-t-xl sm:r-xl"
       } ${pad}`}
       style={{
-        // Scroll panels cap at 92% (overflow needs a height).
-        maxHeight: props.maxHeight ?? (props.scroll ? "92%" : undefined),
+        // Review #409: every panel caps at 92% by default;
+        // non-column/flush panels scroll instead of clipping
+        // on small screens.
+        maxHeight: props.maxHeight ?? "92%",
       }}
       onClick={(e) => e.stopPropagation()}
     >
@@ -221,7 +224,7 @@ export function DialogHeader(props: {
         variant="plain"
         className="shrink-0"
       >
-        <X size={17} />
+        <X size={ICON_SIZE.md} />
       </IconButton>
     </div>
   );

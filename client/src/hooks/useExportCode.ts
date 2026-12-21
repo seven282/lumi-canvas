@@ -1,6 +1,7 @@
 // Component engineering (v1.3.3): UI code exports split verbatim from
 // useExports.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { parseDesign } from "../lib/ui-design-io";
+import { fetchRequired } from "../lib/export-fetch";
 import { resolveCodeExportTarget, buildImagePageHtml } from "../lib/export-target";
 import { makeZipBlobAsync } from "../lib/zip-async";
 import { sanitizeFileBase } from "../lib/primitives";
@@ -11,7 +12,7 @@ import { type CanvasNode } from "../lib/types";
 import { toSkillDesignJson } from "../lib/ui-design-io";
 import { exportHtml as exportUiHtml, exportReact as exportUiReact, exportTokens as exportUiTokens, codeExportFiles } from "../lib/ui-design-export";
 import { useCallback, useMemo } from "react";
-import type { ExportsProps } from "./useExports";
+import type { ExportsProps } from "./useExportsProps";
 
 export function useExportCode(props: ExportsProps) {
   const {
@@ -50,7 +51,7 @@ export function useExportCode(props: ExportsProps) {
       }
       setExportBusy("uicode");
       try {
-        const res = await fetch(node.imageUrl);
+        const res = await fetchRequired(node.imageUrl);
         if (!res.ok) throw new Error("fetch failed");
         const blob = await res.blob();
         const mime = blob.type.startsWith("image/") ? blob.type : "image/png";

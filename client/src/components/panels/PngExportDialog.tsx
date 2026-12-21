@@ -1,6 +1,7 @@
 // v1.3.9 review split: state + canvas ops live in
 // hooks/usePngExport.ts; this file keeps only the dialog JSX.
 import { formatMeta } from "../../lib/image-format";
+import { ICON_SIZE } from "../../lib/tokens";
 import { FormatPicker, WatermarkFold } from "./PngExportExtras";
 import { Button, ToggleChip } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
@@ -33,7 +34,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
             onClick={() => setMode("transparent")}
             active={mode === "transparent"} size="md" className="flex-1"
           >
-            <ScissorsLineDashed size={15} /> 透明 PNG
+            <ScissorsLineDashed size={ICON_SIZE.sm} /> 透明 PNG
           </ToggleChip>
           <ToggleChip
             aria-pressed={mode === "original"}
@@ -41,7 +42,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
             onClick={() => setMode("original")}
             active={mode === "original"} size="md" className="flex-1"
           >
-            <ImageIcon size={15} /> 原图 PNG
+            <ImageIcon size={ICON_SIZE.sm} /> 原图 PNG
           </ToggleChip>
         </div>
 
@@ -144,7 +145,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
           ))}
           {computing && (
             <p className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full bg-overlay px-2.5 py-1 text-xs font-medium text-on-solid">
-              <Spinner size={13} /> 精细抠图中…
+              <Spinner size={ICON_SIZE.xs} /> 精细抠图中…
             </p>
           )}
         </div>
@@ -304,7 +305,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 onClick={() => setBrushTool("erase")}
                 active={brushTool === "erase"} size="sm" className="gap-1"
               >
-                <Eraser size={13} /> 擦除残留
+                <Eraser size={ICON_SIZE.xs} /> 擦除残留
               </ToggleChip>
               <ToggleChip
                 aria-label="补回主体笔刷"
@@ -312,7 +313,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 onClick={() => setBrushTool("restore")}
                 active={brushTool === "restore"} size="sm" className="gap-1"
               >
-                <Paintbrush size={13} /> 补回主体
+                <Paintbrush size={ICON_SIZE.xs} /> 补回主体
               </ToggleChip>
               {hasPaint && (
                 <Button variant="ghost" size="sm" className="text-danger"
@@ -393,9 +394,9 @@ export function PngExportDialog(props: PngExportDialogProps) {
             onClick={() => void download()}
           >
             {busy === "download" ? (
-              <Spinner size={15} />
+              <Spinner size={ICON_SIZE.sm} />
             ) : (
-              <Download size={15} />
+              <Download size={ICON_SIZE.sm} />
             )}
             {busy === "download"
               ? "导出中…"

@@ -2,11 +2,12 @@
 // over the canvas on desktop, bottom-sheet on phones, and appear
 // only when their function is picked — never on selection.
 import type { ReactNode } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { X } from "lucide-react";
 import { IconButton } from "../ui/Button";
 
 export const SIDE_PANEL_CLS =
-  "glass-panel absolute inset-x-0 bottom-0 z-panel flex max-h-[68%] flex-col r-t-xl sm:inset-x-auto sm:bottom-19 sm:right-4 sm:top-19 sm:max-h-none sm:w-85 sm:r-xl";
+  "chrome-side-panel glass-panel absolute inset-x-0 bottom-0 z-panel flex max-h-[68%] flex-col r-t-xl sm:inset-x-auto sm:max-h-none sm:w-85 sm:r-xl";
 
 export function SidePanelHeader(props: {
   icon: ReactNode;
@@ -32,7 +33,7 @@ export function SidePanelHeader(props: {
         onClick={props.onClose}
         variant="plain"
       >
-        <X size={17} />
+        <X size={ICON_SIZE.md} />
       </IconButton>
     </div>
   );

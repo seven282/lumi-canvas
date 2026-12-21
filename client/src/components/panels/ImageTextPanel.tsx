@@ -4,7 +4,7 @@
 import { FONT_PRESETS, MAX_OVERLAY_LAYERS, SHAPE_TYPES, newOverlayLayer } from "../../lib/card-layers";
 import { IMAGE_TEXT_PRESETS } from "../../lib/image-hash-annotations";
 import { TEXT_COLORS } from "../../lib/text-style";
-import { SWATCH_NONE, SWATCH_RAINBOW } from "../../lib/tokens";
+import { SWATCH_NONE, SWATCH_RAINBOW, ICON_SIZE } from "../../lib/tokens";
 import { LayerSwatches } from "./LayersPanel";
 import { Bold, Trash2 } from "lucide-react";
 import type { useImageEditor } from "../../hooks/useImageEditor";
@@ -69,7 +69,7 @@ export function ImageTextPanel(props: {
                   }}
                   variant="danger" className="shrink-0 justify-center text-danger"
                 >
-                  <Trash2 size={15} />
+                  <Trash2 size={ICON_SIZE.sm} />
                 </IconButton>
               </div>
             </div>
@@ -94,7 +94,7 @@ export function ImageTextPanel(props: {
                   }}
                   variant="danger" className="shrink-0 justify-center text-danger"
                 >
-                  <Trash2 size={17} />
+                  <Trash2 size={ICON_SIZE.md} />
                 </IconButton>
               </div>
               <div className="ui-chip-row">
@@ -120,7 +120,7 @@ export function ImageTextPanel(props: {
                   }
                   variant="toggle" active={selectedLayer.bold} className="justify-center"
                 >
-                  <Bold size={17} />
+                  <Bold size={ICON_SIZE.md} />
                 </IconButton>
                 <ToggleChip
                   aria-label={selectedLayer.stroke ? "关闭描边" : "开启描边"}

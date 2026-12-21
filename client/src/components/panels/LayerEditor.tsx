@@ -2,6 +2,7 @@
 // layers panel, split verbatim out of LayersPanel.tsx so every
 // source file stays under the 700-line cap.
 import { BLEND_MODES, type CardLayer, FONT_PRESETS, SHAPE_TYPES, builtinStateOf, hasCardImage, shapeStyleOf } from "../../lib/card-layers";
+import { ICON_SIZE } from "../../lib/tokens";
 import { contrastRatio } from "../../lib/primitives";
 import { primaryTextFieldOf } from "../../lib/node-utils";
 import { type CanvasNode } from "../../lib/types";
@@ -92,15 +93,15 @@ export function LayerEditor(props: {
           )}
           <div className="flex flex-wrap gap-1.5">
             <ToggleChip aria-label={hasCardImage(card) ? "替换这张卡的图片" : "上传图片到这张卡"} disabled={locked} onClick={() => props.onPickImage(card)} active={false} size="sm">
-              <Upload size={13} /> {hasCardImage(card) ? "换图" : "上传图片"}
+              <Upload size={ICON_SIZE.xs} /> {hasCardImage(card) ? "换图" : "上传图片"}
             </ToggleChip>
             {hasCardImage(card) && (
               <>
                 <ToggleChip aria-label="抠图导出透明 PNG" disabled={props.readOnly} onClick={() => props.onCutout(card)} active={false} size="sm">
-                  <ScissorsLineDashed size={13} /> 抠图
+                  <ScissorsLineDashed size={ICON_SIZE.xs} /> 抠图
                 </ToggleChip>
                 <ToggleChip aria-label="在图片上加文字或图形图层" disabled={locked} onClick={() => props.onEditImageText(card)} active={false} size="sm">
-                  <Type size={13} /> 加字 / 图形
+                  <Type size={ICON_SIZE.xs} /> 加字 / 图形
                 </ToggleChip>
               </>
             )}
@@ -225,16 +226,16 @@ export function LayerEditor(props: {
           />
           <div className="flex flex-wrap gap-1.5">
             <ToggleChip aria-label="文字层加粗" aria-pressed={ov.bold} disabled={locked} onClick={() => props.onPatchOverlay(card, ov.id, { bold: !ov.bold })} active={ov.bold} size="sm">
-              <Bold size={13} /> 加粗
+              <Bold size={ICON_SIZE.xs} /> 加粗
             </ToggleChip>
             <ToggleChip aria-label="文字层描边" aria-pressed={ov.textStroke} disabled={locked} onClick={() => props.onPatchOverlay(card, ov.id, { textStroke: !ov.textStroke })} active={ov.textStroke} size="sm">
               描边
             </ToggleChip>
             {(
               [
-                ["left", "左对齐", <AlignLeft key="l" size={13} />],
-                ["center", "居中", <AlignCenter key="c" size={13} />],
-                ["right", "右对齐", <AlignRight key="r" size={13} />],
+                ["left", "左对齐", <AlignLeft key="l" size={ICON_SIZE.xs} />],
+                ["center", "居中", <AlignCenter key="c" size={ICON_SIZE.xs} />],
+                ["right", "右对齐", <AlignRight key="r" size={ICON_SIZE.xs} />],
               ] as const
             ).map(([align, label, icon]) => (
               <ToggleChip
@@ -325,7 +326,7 @@ export function LayerEditor(props: {
       {ov && (
         <div className="flex gap-1.5">
           <ToggleChip aria-label={`复制图层「${ov.name}」`} disabled={props.readOnly} onClick={() => props.onDuplicateOverlay(card, ov.id)} active={false} size="sm">
-            <Copy size={13} /> 复制图层
+            <Copy size={ICON_SIZE.xs} /> 复制图层
           </ToggleChip>
           <Button
             aria-label={`删除图层「${ov.name}」`}
@@ -333,7 +334,7 @@ export function LayerEditor(props: {
             onClick={() => props.onDeleteOverlay(card, ov.id)}
             variant="dangerSoft" size="sm" className="h-8 gap-1 px-2.5 text-xs text-danger"
           >
-            <Trash2 size={13} /> 删除图层
+            <Trash2 size={ICON_SIZE.xs} /> 删除图层
           </Button>
         </div>
       )}

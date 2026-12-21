@@ -1,4 +1,4 @@
-import { builtinStateOf, cardLayerOf, hasCardImage, shapeStyleOf } from "./card-layers";
+import { builtinStateOf, cardLayerOf, hasCardImage, shapeStyleOf } from "./card-layers"; import { fetchRequired } from "./export-fetch";
 import { roundRectPath, truncateToWidth, wrapToLines } from "./image-canvas";
 import { routeEdge } from "./edge-routing";
 import { KIND_META } from "./kind-meta";
@@ -165,7 +165,7 @@ export async function renderCanvasPng(
     );
     for (const src of urls) {
       try {
-        const res = await fetch(src);
+        const res = await fetchRequired(src);
         if (!res.ok) continue;
         const blob = await res.blob();
         const targetW = Math.max(1, Math.round(n.w * scale));

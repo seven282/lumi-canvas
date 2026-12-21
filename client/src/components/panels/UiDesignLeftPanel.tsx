@@ -2,6 +2,7 @@
 // layer tree, split verbatim out of UiDesign.tsx so every source
 // file stays under the 700-line cap. Receives the editor hook state.
 import { Eye, EyeOff, Lock, LockOpen } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import {
 UI_COMPONENTS,
 UI_ELEMENT_TYPES,
@@ -111,11 +112,11 @@ export function UiDesignLeftPanel(props: {
               </RowButton>
               <IconButton  aria-label={`${el.hidden ? "显示" : "隐藏"}图层「${el.name}」`} size={24} shape="square" className="shrink-0"
                 onClick={() => patchElement(el.id, { hidden: !el.hidden })}>
-                {el.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
+                {el.hidden ? <EyeOff size={ICON_SIZE.sm} /> : <Eye size={ICON_SIZE.sm} />}
               </IconButton>
               <IconButton  aria-label={`${el.locked ? "解锁" : "锁定"}图层「${el.name}」`} size={24} shape="square" className="shrink-0"
                 onClick={() => patchElement(el.id, { locked: !el.locked })}>
-                {el.locked ? <Lock size={15} /> : <LockOpen size={15} />}
+                {el.locked ? <Lock size={ICON_SIZE.sm} /> : <LockOpen size={ICON_SIZE.sm} />}
               </IconButton>
             </div>
           ))}

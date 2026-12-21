@@ -1,5 +1,6 @@
 // Inspector field row （字段组独立， v1.2.4 split from
 import { Copy } from "lucide-react";
+import { ICON_SIZE } from "../../../lib/tokens";
 import type { Dispatch, SetStateAction } from "react";
 import { copyText } from "../../../lib/app-shared";
 import type { FieldDef } from "../../../lib/types";
@@ -33,7 +34,7 @@ export function FieldRow(props: {
               )
             }
           >
-            <Copy size={13} /> 复制
+            <Copy size={ICON_SIZE.xs} /> 复制
           </Button>
         )}
       </div>

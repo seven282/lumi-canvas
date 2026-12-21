@@ -1,6 +1,7 @@
 // UI design export tab （导出页签， v1.2.7 split from UiDesign):
 // HTML / React / tokens / design.json / component docs, one list.
 import { Download } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { designSummary, type UiDesign } from "../../lib/ui-design";
 import { toSkillDesignJson } from "../../lib/ui-design-io";
 import { exportHtml, exportReact, exportTokens } from "../../lib/ui-design-export";
@@ -38,7 +39,7 @@ export function UiExportTab(props: {
           variant="accentSoft" size="lg" className="px-3.5 py-3 hover:bg-accent-soft r-md"
           onClick={run}
         >
-          <Download size={17} className="shrink-0 text-accent" />
+          <Download size={ICON_SIZE.md} className="shrink-0 text-accent" />
           <span className="min-w-0">
             <span className="block text-sm font-semibold">{label}</span>
             <span className="block text-xs text-dim">{hint}</span>

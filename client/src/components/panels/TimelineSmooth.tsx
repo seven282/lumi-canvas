@@ -20,7 +20,7 @@ import { Button } from "../ui/Button";
 import { Chip } from "../ui/Form";
 import { Slider, Switch } from "../ui/Toggles";
 import { ColorInput, Input } from "../ui/Input";
-import { CONTENT_CREAM } from "../../lib/tokens";
+import { CONTENT_CREAM, ICON_SIZE } from "../../lib/tokens";
 
 const PROPS: {
   key: keyof Omit<PropKeyframe, "t">; label: string;
@@ -119,7 +119,7 @@ export function TimelineSmooth(props: {
           </div>
           <div aria-label="属性关键帧编辑">
             <div className="flex items-center gap-2">
-              <Diamond size={13} className="shrink-0 text-accent" />
+              <Diamond size={ICON_SIZE.xs} className="shrink-0 text-accent" />
               <span className="ui-label shrink-0">关键帧位置 {t}%</span>
               <Slider label="关键帧位置百分比" value={playhead} min={0} max={100} step={1}
                 onChange={seek} />
@@ -135,7 +135,7 @@ export function TimelineSmooth(props: {
                 <Button variant="ghost" size="sm" className="shrink-0"
                   aria-label={`删除 ${t}% 关键帧`}
                   onClick={() => { patch({ propKeyframes: removePropKeyframe(data.propKeyframes, t) }); setDraft(null); }}>
-                  <Trash2 size={13} /> 删除
+                  <Trash2 size={ICON_SIZE.xs} /> 删除
                 </Button>
               )}
             </div>
@@ -193,7 +193,7 @@ export function TimelineSmooth(props: {
             </div>
             <div className="min-w-52 flex-1" aria-label="速度关键帧曲线变速">
               <p className="ui-label flex items-center gap-1 pb-1">
-                <Gauge size={13} className="text-accent" /> 速度曲线（当前 {sampleSpeed(speedFrames, t).toFixed(2)}×）
+                <Gauge size={ICON_SIZE.xs} className="text-accent" /> 速度曲线（当前 {sampleSpeed(speedFrames, t).toFixed(2)}×）
               </p>
               <div className="wrap-row" role="group" aria-label="速度曲线预设">
                 {SPEED_PRESETS.map((preset) => (
@@ -340,7 +340,7 @@ export function TimelineSmooth(props: {
       )}
       <div aria-label="掉帧质检" className="rounded-xl bg-surface-2 px-3 py-2">
         <p className="flex flex-wrap items-center gap-2 text-xs">
-          <Sparkles size={13} className="shrink-0 text-accent" />
+          <Sparkles size={ICON_SIZE.xs} className="shrink-0 text-accent" />
           <span className="min-w-0 flex-1">
             掉帧质检：{issues.length === 0
               ? "全部镜头流畅设置齐全，未发现掉帧风险"
@@ -362,7 +362,7 @@ export function TimelineSmooth(props: {
                 );
                 props.showNotice(`已修复 ${issues.length} 处掉帧风险`);
               }}>
-              <Wand2 size={13} /> 一键修复
+              <Wand2 size={ICON_SIZE.xs} /> 一键修复
             </Button>
           )}
         </p>

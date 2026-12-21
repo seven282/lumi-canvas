@@ -1,5 +1,6 @@
 // 图文成片 (v1.4.5, researched batch 3): paste a script (or pick
 import { Clapperboard } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { useMemo, useState } from "react";
 import type { CanvasNode } from "../../lib/types";
 import {
@@ -31,7 +32,7 @@ export function TextToFilmDialog(props: {
         <DialogHeader
           title={
             <>
-              <Clapperboard size={17} className="text-accent" />
+              <Clapperboard size={ICON_SIZE.md} className="text-accent" />
               图文成片
             </>
           }

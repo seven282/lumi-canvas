@@ -1,5 +1,6 @@
 // Shot list check-off + subtitle timing tweak （镜头清单核对 /
 import { localeTag } from "../../lib/i18n";
+import { ICON_SIZE } from "../../lib/tokens";
 import { useState } from "react";
 import { Captions, ClipboardList, Download } from "lucide-react";
 import { parseDurationSeconds } from "../../lib/primitives";
@@ -64,14 +65,14 @@ export function TimelineCheck(props: {
       <AdvancedFold label="镜头清单核对" hint={`${check.checkedCount}/${check.total} 已核对`}>
         <div className="space-y-2" aria-label="镜头清单核对">
           <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-dim">
-            <ClipboardList size={13} className="shrink-0 text-accent" />
+            <ClipboardList size={ICON_SIZE.xs} className="shrink-0 text-accent" />
             <span className="min-w-0 flex-1">{check.verdict}。逐镜看过点勾，缺号重号会自动标。</span>
             <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-accent"
               aria-label="导出镜头清单核对表 Markdown"
               disabled={exporting}
               onClick={() => void exportSheet()}
             >
-              <Download size={13} /> {exporting ? "导出中…" : "核对表"}
+              <Download size={ICON_SIZE.xs} /> {exporting ? "导出中…" : "核对表"}
             </Button>
             {!props.readOnly && check.checkedCount > 0 && (
               <Button variant="ghost" size="sm" className="shrink-0"
@@ -141,7 +142,7 @@ export function TimelineCheck(props: {
       <AdvancedFold label="字幕时间轴微调">
         <div className="space-y-2" aria-label="字幕时间轴微调">
           <p className="flex items-center gap-1.5 text-xs leading-relaxed text-dim">
-            <Captions size={13} className="shrink-0 text-accent" />
+            <Captions size={ICON_SIZE.xs} className="shrink-0 text-accent" />
             {subTimingSummary(props.shots)}。微调只移字幕出入点，不改镜头时长。
           </p>
           <ul className="scroll-fade-y flex max-h-44 flex-col gap-1 overflow-y-auto">

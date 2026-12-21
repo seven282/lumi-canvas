@@ -1,7 +1,7 @@
 // UI design mode UI: live frame preview on the canvas card + a
 // Figma-style editor dialog (component library / layer tree /
 // inspector / theme tokens / AI generate-revise-critique / export).
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react"; import { ICON_SIZE } from "../../lib/tokens";
 import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";
 import { useUiDesignEditor, type UiDesignEditorProps } from "../../hooks/useUiDesignEditor";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
@@ -290,7 +290,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     const [moved] = els.splice(idx, 1);
                     if (moved) els.splice(idx + 1, 0, moved);
                     commit({ ...design, elements: els });
-                  }}><ArrowUp size={15} /> 上移</Button>
+                  }}><ArrowUp size={ICON_SIZE.sm} /> 上移</Button>
                 <Button variant="ghost" size="sm" className="gap-1"  aria-label="下移一层"
                   onClick={() => {
                     const idx = design.elements.findIndex((e) => e.id === selected.id);
@@ -299,18 +299,18 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     const [moved] = els.splice(idx, 1);
                     if (moved) els.splice(idx - 1, 0, moved);
                     commit({ ...design, elements: els });
-                  }}><ArrowDown size={15} /> 下移</Button>
+                  }}><ArrowDown size={ICON_SIZE.sm} /> 下移</Button>
                 <Button variant="ghost" size="sm" className="gap-1"  aria-label="复制元素"
                   onClick={() => {
                     const copy = makeElement({ ...selected, id: undefined, x: selected.x + 16, y: selected.y + 16, name: `${selected.name} 副本` });
                     commit({ ...design, elements: [...design.elements, copy] });
                     setSelectedId(copy.id);
-                  }}><Copy size={15} /> 复制</Button>
+                  }}><Copy size={ICON_SIZE.sm} /> 复制</Button>
                 <Button  aria-label="删除元素" variant="dangerSoft" size="sm" className="gap-1 py-1.5 text-label text-danger"
                   onClick={() => {
                     commit({ ...design, elements: design.elements.filter((e) => e.id !== selected.id) });
                     setSelectedId(null);
-                  }}><Trash2 size={15} /> 删除</Button>
+                  }}><Trash2 size={ICON_SIZE.sm} /> 删除</Button>
               </div>
             </div>
           ) : (
@@ -369,7 +369,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`UI 设计编辑器：${props.title}`}
       className="fixed inset-0 z-stage flex flex-col bg-bg">
       <header className="flex shrink-0 items-center gap-2 border-b border-border bg-surface px-3 py-2">
-        <LayoutDashboard size={17} className="shrink-0 text-accent" />
+        <LayoutDashboard size={ICON_SIZE.md} className="shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold" title={props.title || design.name} data-i18n-ignore={props.title ? true : undefined}>{props.title || design.name}</p>
           <p className="truncate text-xs text-dim" title={`${designSummary(design)} · ${saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}`}>
@@ -389,7 +389,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           onClick={() => setReviewMode((v) => !v)}>{reviewMode ? "退出评审" : "评审模式"}</ToggleChip>
         <IconButton type="button" aria-label="关闭 UI 设计编辑器"
           onClick={props.onClose}>
-          <X size={17} />
+          <X size={ICON_SIZE.md} />
         </IconButton>
       </header>
       <div className="flex shrink-0 gap-1 border-b border-border bg-surface p-1.5 sm:hidden" role="group" aria-label="编辑器视图">

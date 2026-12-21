@@ -2,6 +2,7 @@
 // UiDesign): per element type, which of 默认/按下/禁用 exist on the
 // board and which are missing, in the walkthrough tab.
 import { LayoutGrid } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { EmptyState } from "../ui/Feedback";
 import { UI_ELEMENT_STATES, UI_STATE_LABELS, type UiDesign } from "../../lib/ui-design";
 import { stateMatrix, stateMatrixSummary } from "../../lib/ui-state-matrix";
@@ -15,7 +16,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
       aria-label="组件状态矩阵"
     >
       <p className="ui-row-title">
-        <LayoutGrid size={13} className="shrink-0 text-accent" />
+        <LayoutGrid size={ICON_SIZE.xs} className="shrink-0 text-accent" />
         组件状态矩阵
       </p>
       {rows.length === 0 ? (

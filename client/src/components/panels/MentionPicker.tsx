@@ -1,6 +1,7 @@
 // @引用 picker (v1.4.4): list shown while typing @ in the AI chat
 // composer — subjects/characters first, @名 shown for subjects.
 import { KIND_META } from "../../lib/kind-meta";
+import { ICON_SIZE } from "../../lib/tokens";
 import { mentionNameOf, type MentionCandidate } from "../../lib/at-mention";
 import { type CanvasNode } from "../../lib/types";
 import { X } from "lucide-react";
@@ -85,7 +86,7 @@ export function MentionChips(props: {
               onClick={() => props.onRemove(n.id)}
               size={24} className="shrink-0 justify-center min-h-0 hover:bg-border"
             >
-              <X size={13} />
+              <X size={ICON_SIZE.xs} />
             </IconButton>
           </span>
         ))}

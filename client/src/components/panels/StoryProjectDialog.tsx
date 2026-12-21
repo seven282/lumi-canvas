@@ -1,5 +1,6 @@
 // Story project dialog （一句话 AI 建项目， v1.2.8 split from
 import { useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, Sparkles } from "lucide-react";
 import { api } from "../../api";
@@ -37,7 +38,7 @@ export function StoryProjectDialog(props: {
     <DialogShell onClose={props.onClose}>
       <DialogPanel size="lg" scroll roomy maxHeight="88%">
         <DialogHeader
-          title={<><Bot size={17} className="text-accent" />一句话 AI 建项目</>}
+          title={<><Bot size={ICON_SIZE.md} className="text-accent" />一句话 AI 建项目</>}
           onClose={props.onClose}
           closeLabel="关闭一句话建项目"
         />
@@ -92,12 +93,12 @@ export function StoryProjectDialog(props: {
         >
           {create.isPending ? (
             <>
-              <Spinner size={17} />
+              <Spinner size={ICON_SIZE.md} />
               AI 正在拆人物和分镜，稍等…
             </>
           ) : (
             <>
-              <Sparkles size={17} /> 生成人物与分镜项目
+              <Sparkles size={ICON_SIZE.md} /> 生成人物与分镜项目
             </>
           )}
         </Button>

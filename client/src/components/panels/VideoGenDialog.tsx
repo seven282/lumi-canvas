@@ -1,9 +1,11 @@
 // 图生视频 dialog: per-shot BYOK generation, first frame +
 import { api } from "../../api";
+import { fetchRequired } from "../../lib/export-fetch";
 import { bytesToBase64 } from "@hatch/space-sdk/client";
 import { isVideoProviderKey, videoErrorText } from "../../lib/ai-models";
 import { buildAdjacency, linkedFromAdjacency, shotImageNode } from "../../lib/node-utils";
 import { parseDurationSeconds } from "../../lib/primitives";
+import { resolveShotMedia, shotGenStatusOf } from "../../lib/shot-media";
 import { STANDARD_NEGATIVE } from "../../lib/shot-pipeline";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
 import { Button, TextButton } from "../ui/Button";
@@ -22,7 +24,7 @@ type ShotState =
   | { status: "failed"; error: string };
 
 async function imagePayload(url: string): Promise<{ base64: string; mime: string }> {
-  const res = await fetch(url);
+  const res = await fetchRequired(url);
   if (!res.ok) throw new Error("参考图读不出来，刷新画布再试。");
   const blob = await res.blob();
   if (blob.size > 4_500_000)
@@ -49,6 +51,7 @@ export function VideoGenDialog(props: {
   const [running, setRunning] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const stopRef = useRef(false);
+  const idempotencyRef = useRef(new Map<number, string>());
   const queryClient = useQueryClient();
   const adjacency = useMemo(
     () => buildAdjacency(props.nodes, props.edges),
@@ -60,6 +63,39 @@ export function VideoGenDialog(props: {
   const frameNode = (shot: CanvasNode, key: string) => {
     const node = props.nodes.find((n) => n.id === Number(shot.data[key]));
     return node?.imageUrl ? node : null;
+  };
+
+  // Poll one persisted task; success is only claimed after the
+  // server stamped the clip on the card and returned its URL,
+  // then the board is invalidated so the canvas reads it back.
+  const pollTask = async (shot: CanvasNode, taskId: string): Promise<boolean> => {
+    if (!activeModel) return false;
+    try {
+      setShot(shot.id, { status: "running", note: "生成中，逐镜等待…" });
+      for (let i = 0; i < 75 && !stopRef.current; i++) {
+        await new Promise((r) => setTimeout(r, 8000));
+        const poll = await api.pollShotVideo({
+          modelId: activeModel.id, nodeId: shot.id, taskId,
+        });
+        if (poll.status === "succeeded") {
+          setShot(shot.id, { status: "succeeded", videoUrl: poll.videoUrl });
+          await queryClient.invalidateQueries({
+            predicate: (q) => q.queryKey[0] === "board",
+          });
+          return true;
+        }
+        if (poll.status === "failed") throw new Error(poll.error);
+      }
+      throw new Error(
+        stopRef.current ? "已停止等待，任务状态已存镜头卡，回来可继续等待。" : "等了 10 分钟还没出片，稍后只重出这一镜。",
+      );
+    } catch (e) {
+      setShot(shot.id, {
+        status: "failed",
+        error: videoErrorText(e instanceof Error ? e.message : "生成失败，只重出这一镜。"),
+      });
+      return false;
+    }
   };
 
   const runShot = async (shot: CanvasNode): Promise<boolean> => {
@@ -87,7 +123,14 @@ export function VideoGenDialog(props: {
         ]
           .filter(Boolean)
           .join("；");
+      const idempotencyKey =
+        idempotencyRef.current.get(shot.id) ??
+        (typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`);
+      idempotencyRef.current.set(shot.id, idempotencyKey);
       const started = await api.startShotVideo({
+        idempotencyKey,
         modelId: activeModel.id,
         nodeId: shot.id,
         prompt: prompt || "主体按首帧画面自然动起来，构图不变",
@@ -102,27 +145,15 @@ export function VideoGenDialog(props: {
         refs: await Promise.all(refs.map((n) => imagePayload(n.imageUrl!))),
       });
       if (started.note) props.showNotice(videoErrorText(started.note));
-      setShot(shot.id, { status: "running", note: "生成中，逐镜等待…" });
-      for (let i = 0; i < 75 && !stopRef.current; i++) {
-        await new Promise((r) => setTimeout(r, 8000));
-        const poll = await api.pollShotVideo({
-          modelId: activeModel.id,
-          nodeId: shot.id,
-          taskId: started.taskId,
-        });
-        if (poll.status === "succeeded") {
-          setShot(shot.id, { status: "succeeded", videoUrl: poll.videoUrl });
-          void queryClient.invalidateQueries({
-            predicate: (q) => q.queryKey[0] === "board",
-          });
-          return true;
-        }
-        if (poll.status === "failed") throw new Error(poll.error);
-      }
-      throw new Error(
-        stopRef.current ? "已停止等待，任务可能还在服务商那边生成。" : "等了 10 分钟还没出片，稍后只重出这一镜。",
-      );
+      const done = await pollTask(shot, started.taskId);
+      if (done) idempotencyRef.current.delete(shot.id);
+      return done;
     } catch (e) {
+      const raw = e instanceof Error ? e.message : "";
+      if (raw.includes("video:submit-unknown")) {
+        // The next click is the user's explicit new submission.
+        idempotencyRef.current.delete(shot.id);
+      }
       setShot(shot.id, {
         status: "failed",
         error: videoErrorText(e instanceof Error ? e.message : "生成失败，只重出这一镜。"),
@@ -139,7 +170,8 @@ export function VideoGenDialog(props: {
     let total = 0;
     for (const shot of props.shots) {
       if (stopRef.current) break;
-      if (shot.data.genVideoKey && states[shot.id]?.status !== "failed")
+      if (resolveShotMedia(shot).hasVideo &&
+          states[shot.id]?.status !== "failed")
         continue;
       total++;
       if (await runShot(shot)) done++;
@@ -203,7 +235,15 @@ export function VideoGenDialog(props: {
               <div className="mt-3 space-y-2">
                 {props.shots.map((shot) => {
                   const state = states[shot.id] ?? { status: "idle" as const };
-                  const hasClip = Boolean(shot.data.genVideoKey);
+                  // Read back persisted state (v1.6.67): reopening
+                  // the dialog shows 生成中/失败/已有成片 as stored.
+                  const persisted = shotGenStatusOf(shot.data);
+                  const media = resolveShotMedia(shot);
+                  const hasClip = media.hasVideo;
+                  const clipUrl = state.status === "succeeded"
+                    ? state.videoUrl : shot.genVideoUrl;
+                  const resumeTask = persisted === "running"
+                    ? shot.data.genTaskId || shot.data.genVideoTaskId : "";
                   return (
                     <div
                       key={shot.id}
@@ -217,36 +257,55 @@ export function VideoGenDialog(props: {
                           {state.status === "running"
                             ? state.note
                             : state.status === "succeeded"
-                              ? "成片已回画布"
+                              ? "成片已回画布（服务端已确认）"
                               : state.status === "failed"
                                 ? state.error
-                                : hasClip
-                                  ? "已有成片（重出会覆盖）"
-                                  : "待生成"}
+                                : persisted === "running"
+                                  ? "生成中（关掉弹窗回来可继续等待）"
+                                  : persisted === "failed"
+                                    ? shot.data.genError || "生成失败，只重出这一镜"
+                                    : hasClip
+                                      ? `${media.label} · 已有成片（重出会覆盖）`
+                                      : "待生成"}
                         </p>
                       </div>
-                      {state.status === "succeeded" && (
+                      {clipUrl && (
                         <video
                           className="h-10 w-16 shrink-0 rounded-control object-cover"
-                          src={state.videoUrl}
+                          src={clipUrl}
                           controls
                           playsInline
+                          preload="none"
                           aria-label="看成片"
                         />
                       )}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={running}
-                        aria-label={`只生成这一镜：${shot.title || "未命名镜头"}`}
-                        onClick={() => {
-                          stopRef.current = false;
-                          setRunning(true);
-                          void runShot(shot).finally(() => setRunning(false));
-                        }}
-                      >
-                        {hasClip || state.status === "failed" ? "重出" : "生成"}
-                      </Button>
+                      {resumeTask && state.status !== "running" ? (
+                        <Button variant="ghost" size="sm" disabled={running}
+                          aria-label={`继续等待这一镜的生成：${shot.title || "未命名镜头"}`}
+                          onClick={() => {
+                            stopRef.current = false;
+                            setRunning(true);
+                            void pollTask(shot, resumeTask)
+                              .finally(() => setRunning(false));
+                          }}>
+                          继续等待
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={running}
+                          aria-label={`只生成这一镜：${shot.title || "未命名镜头"}`}
+                          onClick={() => {
+                            stopRef.current = false;
+                            setRunning(true);
+                            void runShot(shot).finally(() => setRunning(false));
+                          }}
+                        >
+                          {hasClip || state.status === "failed" ||
+                            persisted === "failed" ? "重出" : "生成"}
+                        </Button>
+                      )}
                     </div>
                   );
                 })}

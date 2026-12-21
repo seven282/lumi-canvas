@@ -2,6 +2,7 @@
 // walkthrough tab beside the state matrix — which named variants
 // each component type uses, and how many are hand-styled custom.
 import { Shapes } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { EmptyState } from "../ui/Feedback";
 import type { UiDesign } from "../../lib/ui-design";
 import { variantMatrix, variantMatrixSummary } from "../../lib/ui-variant-matrix";
@@ -15,7 +16,7 @@ export function UiVariantMatrix(props: { design: UiDesign }) {
       aria-label="组件变体矩阵"
     >
       <p className="ui-row-title">
-        <Shapes size={13} className="shrink-0 text-accent" />
+        <Shapes size={ICON_SIZE.xs} className="shrink-0 text-accent" />
         组件变体矩阵
       </p>
       {rows.length === 0 ? (

@@ -1,4 +1,5 @@
 import { copyText } from "../../../lib/app-shared";
+import { ICON_SIZE } from "../../../lib/tokens";
 import { hasCardImage } from "../../../lib/card-layers";
 import { audioDurationOf, formatDuration } from "../../../lib/node-utils";
 import { shotVideoPrompt, frameTitlesOf } from "../../../lib/prompt-pack";
@@ -103,10 +104,10 @@ export function ShotFramesSection(input: {
                           {hasCardImage(c) ? (
                             <img src={c.thumbUrl ?? c.imageUrl ?? ""} alt="" className="h-6 w-6 rounded-full object-cover" loading="lazy" decoding="async" />
                           ) : (
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface text-dim"><Fingerprint size={13} /></span>
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface text-dim"><Fingerprint size={ICON_SIZE.xs} /></span>
                           )}
                           {c.title || "未命名"}
-                          {active && <Check size={13} />}
+                          {active && <Check size={ICON_SIZE.xs} />}
                         </ToggleChip>
                       );
                     })}
@@ -131,10 +132,10 @@ export function ShotFramesSection(input: {
                           onClick={() => props.onToggleShotLink(a)}
                           active={active} size="xs" className="gap-1 px-2.5 py-1.5 text-xs"
                         >
-                          <AudioLines size={13} />
+                          <AudioLines size={ICON_SIZE.xs} />
                           {a.title || "音频"}
                           {audioDurationOf(a) > 0 && <span className="tabular-nums opacity-75">{formatDuration(audioDurationOf(a))}</span>}
-                          {active && <Check size={13} />}
+                          {active && <Check size={ICON_SIZE.xs} />}
                         </ToggleChip>
                       );
                     })}
@@ -181,13 +182,13 @@ export function ShotFramesSection(input: {
                   );
                 }}
               >
-                <Copy size={15} /> 一键复制拼好的提示词
+                <Copy size={ICON_SIZE.sm} /> 一键复制拼好的提示词
               </Button>
               <Button variant="ghost" className="mt-2 w-full"
                 aria-label="导出视频提示词包，缺首尾帧时先自动生成"
                 onClick={() => props.onVideoPack()}
               >
-                <Clapperboard size={15} /> 导出视频包（提示词 + 首尾帧 + 参考图）
+                <Clapperboard size={ICON_SIZE.sm} /> 导出视频包（提示词 + 首尾帧 + 参考图）
               </Button>
               <p className="ui-hint-mt">没挂首尾帧时先按参考描述生成两帧再打包，ZIP 含提示词、负面词、首尾帧与主体参考图。</p>
               <div className="mt-3 border-t border-border pt-3">

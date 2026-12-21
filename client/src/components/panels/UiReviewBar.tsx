@@ -2,6 +2,7 @@
 // bottom in review mode (editing panels hidden) — score, verdict,
 // findings walk (tap to locate the element), and 评审报告 export.
 import { localeTag } from "../../lib/i18n";
+import { ICON_SIZE } from "../../lib/tokens";
 import { useState } from "react";
 import { ClipboardCheck, Download } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
@@ -34,7 +35,7 @@ export function UiReviewBar(props: {
       aria-label="设计评审"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <ClipboardCheck size={15} className="shrink-0 text-accent" />
+        <ClipboardCheck size={ICON_SIZE.sm} className="shrink-0 text-accent" />
         <span className="text-sm font-semibold tabular-nums">
           评审 {review.score} 分 · {review.grade}
         </span>
@@ -56,7 +57,7 @@ export function UiReviewBar(props: {
             props.showNotice("评审报告已导出");
           }}
         >
-          <Download size={13} /> 评审报告
+          <Download size={ICON_SIZE.xs} /> 评审报告
         </Button>
       </div>
       {current ? (

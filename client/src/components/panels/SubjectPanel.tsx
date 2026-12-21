@@ -1,4 +1,4 @@
-import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue"; import { ICON_SIZE } from "../../lib/tokens";
 import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { fetchSubjects, subjectBundleSummary } from "../../lib/subject-asset";
@@ -20,7 +20,7 @@ function SubjectRow(props: {
       {props.imageUrl ? (
         <SafeImage src={props.imageUrl} alt="" compact className="h-14 w-14 shrink-0 rounded-xl object-cover" />
       ) : (
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Fingerprint size={22} /></span>
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Fingerprint size={ICON_SIZE.lg} /></span>
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold" title={props.title} data-i18n-ignore={props.title !== "未命名主体" ? true : undefined}>{props.title}</span>
@@ -71,7 +71,7 @@ export function SubjectPanel(props: {
       <AssetsHeader tab={props.tab} onTabChange={props.onTabChange} countLabel={library.data && library.data.total > items.length ? `${items.length} 个主体（共 ${library.data.total} 个，缩小关键词更准）` : `${items.length} 个主体`} onClose={props.onClose} />
       <div className="flex items-center gap-1.5 px-3 pt-2.5">
         <div className="relative min-w-0 flex-1">
-          <Search size={15} className="ui-icon-inset" />
+          <Search size={ICON_SIZE.sm} className="ui-icon-inset" />
           <Input
             aria-label="搜索主体"
             variant="pill" className="pl-9"
@@ -82,7 +82,7 @@ export function SubjectPanel(props: {
         </div>
         {!props.readOnly && (
           <Button variant="primary" size="sm" className="shrink-0 gap-1"  aria-label="新建主体卡" onClick={props.onCreateSubject} >
-            <Plus size={13} /> 主体
+            <Plus size={ICON_SIZE.xs} /> 主体
           </Button>
         )}
       </div>
@@ -93,7 +93,7 @@ export function SubjectPanel(props: {
         {(bundles.data?.assets.length ?? 0) > 0 && (
           <>
             <p className="flex items-center gap-1.5 px-2 pb-1.5 pt-1 text-xs font-semibold text-dim">
-              <Package size={13} /> 主体资产包 <span className="font-normal">已显示 {bundles.data?.assets.length ?? 0} / 共 {bundlesTotal}</span>
+              <Package size={ICON_SIZE.xs} /> 主体资产包 <span className="font-normal">已显示 {bundles.data?.assets.length ?? 0} / 共 {bundlesTotal}</span>
             </p>
             {bundles.data?.assets.map((a) => (
               <SubjectRow key={a.id} accent imageUrl={a.imageUrl} title={a.name || "未命名主体"}
@@ -102,7 +102,7 @@ export function SubjectPanel(props: {
                   <span className="flex shrink-0 flex-col gap-1">
                     <Button variant="primary" size="sm"  aria-label={`整包放入主体「${a.name || "未命名"}」`} onClick={() => props.onApplyAsset(a.id)} >整包放入</Button>
                     <Button variant="surface" size="sm" className="gap-1 text-dim"  aria-label={`删除主体包「${a.name || "未命名"}」`} disabled={deleteBundle.isPending} onClick={() => deleteBundle.mutate(a.id)} >
-                      <Trash2 size={13} /> 删除
+                      <Trash2 size={ICON_SIZE.xs} /> 删除
                     </Button>
                   </span>
                 )}

@@ -7,7 +7,7 @@ import { KIND_META } from "../../lib/kind-meta";
 
 import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "../../lib/prefs";
 
-import { CARD_COLORS, tintOf } from "../../lib/tokens";
+import { CARD_COLORS, tintOf, ICON_SIZE } from "../../lib/tokens";
 import { type CanvasNode, type FieldDef, type Kind } from "../../lib/types";
 import { designSummary } from "../../lib/ui-design";
 
@@ -349,7 +349,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   return (
     <aside
       aria-label={`编辑${meta.label}卡片`}
-      className={`glass-panel inspector-float ${props.leaving ? "inspector-out leaving" : "inspector-in"} absolute inset-x-0 bottom-0 z-panel flex max-h-[62%] flex-col r-t-xl sm:inset-x-auto sm:bottom-19 sm:right-4 sm:top-19 sm:max-h-none sm:r-xl`}
+      className={`glass-panel inspector-float ${props.leaving ? "inspector-out leaving" : "inspector-in"} chrome-side-panel absolute inset-x-0 bottom-0 z-panel flex max-h-[62%] flex-col r-t-xl sm:inset-x-auto sm:max-h-none sm:r-xl`}
       style={{ "--insp-w": `${props.width}px` } as CSSProperties}
     >
       {/* Drag to resize (desktop); double-click resets. */}
@@ -430,7 +430,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
           }}
           variant="plain"
         >
-          <X size={17} />
+          <X size={ICON_SIZE.md} />
         </IconButton>
       </div>
 
@@ -464,7 +464,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
               aria-label="打开 UI 设计编辑器"
               onClick={props.onOpenUiDesign}
             >
-              <LayoutDashboard size={17} /> 打开 UI 设计编辑器
+              <LayoutDashboard size={ICON_SIZE.md} /> 打开 UI 设计编辑器
             </Button>
           </div>
         )}

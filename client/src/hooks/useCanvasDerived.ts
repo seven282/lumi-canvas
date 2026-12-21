@@ -5,6 +5,7 @@ import { KIND_META } from "../lib/kind-meta";
 import { preloadDecoded } from "../lib/image-cache";
 import { edgeDisplayLabel, isHidden } from "../lib/node-utils";
 import { routeEdge } from "../lib/edge-routing";
+import { corridorObstacles } from "../lib/canvas-png-scale";
 import { type CanvasEdge, type CanvasNode, type Kind, type Viewport } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { useCallback, useEffect, useMemo, useRef, type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -49,7 +50,9 @@ export function useCanvasDerived(props: {
   const obstaclesRef = useRef<CanvasNode[]>([]);
   const edgeObstacles = useMemo(() => {
     if (draggingId == null) {
-      obstaclesRef.current = nodes.filter((n) => !isHidden(n));
+      obstaclesRef.current = nodes
+        .filter((n) => !isHidden(n))
+        .sort((p, q) => p.x + p.w / 2 - (q.x + q.w / 2));
     }
     return obstaclesRef.current;
   }, [nodes, draggingId]);
@@ -66,22 +69,37 @@ export function useCanvasDerived(props: {
       const b = nodeById.get(edge.toId);
       if (!a || !b) return null;
       const cache = edgePathCacheRef.current;
-      // Drag changes node identity per frame; clearing here
-      // re-routed every edge. Geometry is in the key, so only
-      // dragged-endpoint edges recompute.
-      if (cache.nodes !== nodes) {
-        cache.nodes = nodes;
-        if (draggingId == null) cache.map.clear();
-      }
+      cache.nodes = nodes;
+      // Review #441: corridor candidates via binary search
+      // (O(log N + corridor), not O(N) per edge), and the
+      // cache key carries the corridor geometry signature so
+      // unrelated card moves keep cached routes while a moved
+      // blocker re-routes only affected edges.
+      const forward = b.x + b.w / 2 >= a.x + a.w / 2;
+      const anchorX1 = forward ? a.x + a.w : a.x;
+      const anchorX2 = forward ? b.x : b.x + b.w;
+      const corridor = corridorObstacles(
+        edgeObstacles,
+        Math.min(anchorX1, anchorX2),
+        Math.max(anchorX1, anchorX2),
+      ).filter((n) => n.id !== a.id && n.id !== b.id);
+      const signature = corridor
+        .map((n) => `${n.id},${n.x},${n.y},${n.w},${n.h}`)
+        .join(";");
       const key = [
-        edge.id, a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h,
+        edge.id, a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h, signature,
       ].join(":");
       let routed = cache.map.get(key);
       if (!routed) {
-        // 连线自动避让： detour around cards sitting between the ends
-        // so the line and its label stay in empty canvas.
-        routed = routeEdge(a, b, edgeObstacles);
-        if (cache.map.size > 4000) cache.map.clear();
+        routed = routeEdge(a, b, corridor);
+        if (cache.map.size > 4000) {
+          // Evict oldest quarter, never clear the whole cache.
+          let evict = 1000;
+          for (const oldKey of cache.map.keys()) {
+            cache.map.delete(oldKey);
+            if (--evict <= 0) break;
+          }
+        }
         cache.map.set(key, routed);
       }
       return {

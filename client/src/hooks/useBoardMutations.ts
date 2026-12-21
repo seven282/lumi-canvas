@@ -3,7 +3,7 @@
 import { api } from "../api";
 import { patchBoardData, patchOrRefetch, upsertBoardEdges } from "../lib/board-patch";
 import type { CanvasNode } from "../lib/types";
-import { findFreeSpotNear } from "../lib/layout-smart";
+import { findFreeSpotNear } from "../lib/layout-smart"; import { attachGeneratedThumbnail } from "../lib/generated-thumbnail";
 import { useMutation } from "@tanstack/react-query";
 import { useSnapshotMutations } from "./useSnapshotMutations";
 import { useCallback } from "react";
@@ -105,9 +105,19 @@ export function useBoardMutations(props: BoardActionsProps) {
       runEdit("deleteNode", { id }, "删除卡片", () => api.deleteNode({ id }), {
         ok: true as const, deleted: true,
       }),
-    onSuccess: (_d, id) => {
+    onSuccess: (result, id) => {
       if (selectedId === id) setSelectedId(null);
       if (connectFromId === id) setConnectFromId(null);
+      if (!result.deleted) {
+        // Review #428: another device already deleted it. Remove
+        // the stale local copy, but do not offer a fake undo or
+        // bump the cached board rev.
+        showNotice("这张卡已在其他设备删除", { kind: "info" });
+        patchOrRefetch(
+          patchBoard, invalidateBoard, { removeNodeIds: [id] }, 0,
+        );
+        return;
+      }
       showNotice("已移入回收站", {
         actionLabel: "撤销",
         onAction: () => undoDelete([id]),
@@ -228,6 +238,8 @@ export function useBoardMutations(props: BoardActionsProps) {
       markFreshNode(node.id);
       showNotice(`生成好了，新卡「${node.title}」已落到画布上${referenceUsed ? "（参考已转描述）" : ""}`);
       patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node], edges: [edge] });
+      attachGeneratedThumbnail(node.id, node.imageBlobKey, node.imageUrl, (patch) =>
+        patchOrRefetch(patchBoard, invalidateBoard, { nodePatches: new Map([[node.id, patch]]) }));
       window.setTimeout(
         () => revealSpot(node.x, node.y, node.w, node.h),
         60,
@@ -295,15 +307,28 @@ export function useBoardMutations(props: BoardActionsProps) {
         () => api.deleteNodes({ ids, boardId: activeBoardId }),
         { deleted: ids.length },
       ),
-    onSuccess: (_d, ids) => {
+    onSuccess: (result, ids) => {
       setSelection(selectedIds.filter((id) => !ids.includes(id)));
       if (connectFromId != null && ids.includes(connectFromId)) {
         setConnectFromId(null);
       }
-      showNotice(`已把 ${ids.length} 张卡移入回收站`, {
-        actionLabel: "撤销",
-        onAction: () => undoDelete(ids),
-      });
+      if (result.deleted <= 0) {
+        showNotice("这些卡已在其他设备删除", { kind: "info" });
+        patchOrRefetch(
+          patchBoard, invalidateBoard, { removeNodeIds: ids }, 0,
+        );
+        return;
+      }
+      const partial = result.deleted < ids.length;
+      showNotice(
+        partial
+          ? `已把 ${result.deleted} 张卡移入回收站，其余已在其他设备删除`
+          : `已把 ${result.deleted} 张卡移入回收站`,
+        {
+          actionLabel: "撤销",
+          onAction: () => undoDelete(ids),
+        },
+      );
       patchOrRefetch(patchBoard, invalidateBoard, { removeNodeIds: ids });
     },
     onError: (_e, ids) =>

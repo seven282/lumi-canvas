@@ -1,7 +1,6 @@
 import { api } from "../api";
 import { type ShapeStyle, shapeStyleOf, shapeStyleData } from "../lib/card-layers";
 import { KIND_META } from "../lib/kind-meta";
-import { sortedShots } from "../lib/node-utils";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { type UseMutationResult } from "@tanstack/react-query";
@@ -17,7 +16,7 @@ export function useTimelineActions(props: {
   showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
   updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
 }) {
-  const { activeBoardId, batchUpdateNodes, edges, invalidateBoard, patchBoard, nodes, showNotice, updateNode } = props;
+  const { activeBoardId, batchUpdateNodes, edges, invalidateBoard, patchBoard, showNotice, updateNode } = props;
   // ---- Timeline （时间线） ---
   const reorderShots = useCallback(
     (ordered: CanvasNode[]) => {
@@ -30,21 +29,6 @@ export function useTimelineActions(props: {
       if (updates.length > 0) batchUpdateNodes.mutate({ updates });
     },
     [batchUpdateNodes],
-  );
-
-  const moveShotInTimeline = useCallback(
-    (shot: CanvasNode, dir: -1 | 1) => {
-      const shots = sortedShots(nodes);
-      const idx = shots.findIndex((n) => n.id === shot.id);
-      const target = idx + dir;
-      if (idx < 0 || target < 0 || target >= shots.length) return;
-      const next = [...shots];
-      const [moved] = next.splice(idx, 1);
-      if (!moved) return;
-      next.splice(target, 0, moved);
-      reorderShots(next);
-    },
-    [nodes, reorderShots],
   );
 
   // ---- Subject / audio reference from a shot ---
@@ -90,5 +74,5 @@ export function useTimelineActions(props: {
 
   // ---- Audio upload ---
 
-  return { reorderShots, moveShotInTimeline, toggleShotLink, updateShapeStyle };
+  return { reorderShots, toggleShotLink, updateShapeStyle };
 }

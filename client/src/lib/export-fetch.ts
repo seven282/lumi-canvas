@@ -1,6 +1,19 @@
 // Export image fetching (review11 split from useExports):
 export type FetchedImage = { bytes: Blob; contentType: string } | null;
 
+/** Review #424: the one client fetch entry. An empty URL must
+ *  never reach fetch("") — that downloads the page itself and
+ *  callers then pack HTML as an image/video. */
+export function fetchRequired(
+  url: string | null | undefined,
+  init?: RequestInit,
+): Promise<Response> {
+  if (!url || !url.trim()) {
+    return Promise.reject(new Error("资源地址为空，已暂停读取。"));
+  }
+  return fetch(url, init);
+}
+
 export async function fetchExportImages(
   urls: readonly (string | null | undefined)[],
   onProgress: (done: number, total: number) => void,
@@ -12,7 +25,7 @@ export async function fetchExportImages(
     if (!hit) {
       hit = (async () => {
         try {
-          const res = await fetch(url);
+          const res = await fetchRequired(url);
           if (!res.ok) return null;
           return {
             bytes: await res.blob(),
@@ -32,7 +45,7 @@ export async function fetchExportImages(
     while (next < urls.length) {
       const i = next++;
       const url = urls[i];
-      // Empty URL must not fetch("") — that downloads the page
+      // Empty URL must not be fetched — that downloads the page
       // itself and would pack HTML as an image.
       fetched[i] = url ? await fetchOne(url) : null;
       done++;

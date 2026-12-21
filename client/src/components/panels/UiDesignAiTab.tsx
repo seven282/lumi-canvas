@@ -1,6 +1,7 @@
 // UI editor AI tab （一句话改稿/品评， v1.4.0 split from
 // UiDesign.tsx): same editor state object as the left panel.
 import type { ReactNode } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Sparkles, Wand2 } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Spinner } from "../ui/Feedback";
@@ -22,12 +23,12 @@ export function UiDesignAiTab(props: {
             </Field>
             <Button variant="primary"  aria-label="AI 改稿" disabled={!aiText.trim() || aiBusy != null}
               onClick={() => void runAiRevise()}>
-              {aiBusy === "revise" ? <Spinner size={15} /> : <Wand2 size={15} />}
+              {aiBusy === "revise" ? <Spinner size={ICON_SIZE.sm} /> : <Wand2 size={ICON_SIZE.sm} />}
               AI 改稿
             </Button>
             <Button variant="ghost"  aria-label="AI 品评" disabled={aiBusy != null}
               onClick={() => void runAiCritique()}>
-              {aiBusy === "critique" ? <Spinner size={15} /> : <Sparkles size={15} />}
+              {aiBusy === "critique" ? <Spinner size={ICON_SIZE.sm} /> : <Sparkles size={ICON_SIZE.sm} />}
               AI 品评
             </Button>
             <Button variant="ghost"  aria-label="规则品评检查"  onClick={runCritique}>

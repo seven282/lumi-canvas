@@ -1,5 +1,6 @@
 // Batch watermark export （批量打水印， v1.3.1): the single-card
 import { hasCardImage } from "./card-layers";
+import { fetchRequired } from "./export-fetch";
 import { makeZipBlobAsync } from "./zip-async";
 import type { ZipPartEntry } from "./zip-async";
 import { canvasToPngBlob } from "./image-tools";
@@ -71,7 +72,7 @@ export async function exportBatchWatermark(
     await new Promise((resolve) => window.setTimeout(resolve, 30));
     let objectUrl = "";
     try {
-      const res = await fetch(node.imageUrl);
+      const res = await fetchRequired(node.imageUrl);
       if (!res.ok) throw new Error("fetch failed");
       objectUrl = URL.createObjectURL(await res.blob());
       const img = await loadImageElement(objectUrl);

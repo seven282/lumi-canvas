@@ -2,6 +2,7 @@
 // 配音稿导出， v1.3.1): bucket bars over the timeline's durations
 // and a readable 配音稿 (txt / Markdown) in shot order.
 import { localeTag } from "../../lib/i18n";
+import { ICON_SIZE } from "../../lib/tokens";
 import { useState } from "react";
 import { AudioLines, BarChart3 } from "lucide-react";
 import { parseDurationSeconds } from "../../lib/primitives";
@@ -59,7 +60,7 @@ export function TimelineVoice(props: {
   return (
     <div className="px-3.5 pt-2" role="group" aria-label="镜头时长分布与配音稿导出">
       <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-dim">
-        <BarChart3 size={13} className="shrink-0 text-accent" />
+        <BarChart3 size={ICON_SIZE.xs} className="shrink-0 text-accent" />
         <span className="min-w-0 flex-1">
           时长分布：{dist.verdict}
           {dist.unsetCount > 0 ? `（${dist.unsetCount} 镜没填时长）` : ""}
@@ -69,7 +70,7 @@ export function TimelineVoice(props: {
           disabled={exporting != null}
           onClick={() => void exportScript("txt")}
         >
-          <AudioLines size={13} />
+          <AudioLines size={ICON_SIZE.xs} />
           {exporting === "txt" ? "导出中…" : "配音稿 TXT"}
         </Button>
         <Button variant="ghost" size="sm" className="shrink-0 text-accent"

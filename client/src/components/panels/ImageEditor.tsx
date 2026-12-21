@@ -2,7 +2,7 @@ import { clamp } from "../../lib/primitives";
 import { fontPresetOf } from "../../lib/card-layers";
 
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
-import { CONTENT_BRAND } from "../../lib/tokens";
+import { CONTENT_BRAND, ICON_SIZE } from "../../lib/tokens";
 import { type CanvasNode } from "../../lib/types";
 import { type PatchBoard } from "../../lib/board-patch";
 import { OverlayShapeSvg } from "../canvas/OverlaySvg";
@@ -67,7 +67,7 @@ export function ImageEditor(props: ImageEditorProps) {
               onClick={() => setTab(key)}
               active={tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-label"
             >
-              <Icon size={15} /> {label}
+              <Icon size={ICON_SIZE.sm} /> {label}
             </ToggleChip>
           ))}
         </div>
@@ -136,7 +136,7 @@ export function ImageEditor(props: ImageEditorProps) {
               {tab === "paint" && (
                 <ToggleChip  aria-label="橡皮擦涂抹" aria-pressed={brushErase} onClick={() => setBrushErase((v) => !v)}
                   active={brushErase} size="sm" className="gap-1 py-1.5 text-label">
-                  <Eraser size={15} /> 橡皮
+                  <Eraser size={ICON_SIZE.sm} /> 橡皮
                 </ToggleChip>
               )}
               <Button variant="ghost" size="sm"  aria-label="撤销最后一笔" disabled={(tab === "paint" ? strokes : maskStrokes).length === 0}
@@ -412,7 +412,7 @@ export function ImageEditor(props: ImageEditorProps) {
                       }
                       variant="danger" className="shrink-0 justify-center text-danger"
                     >
-                      <Trash2 size={15} />
+                      <Trash2 size={ICON_SIZE.sm} />
                     </IconButton>
                   </li>
                 ))}

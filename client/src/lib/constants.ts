@@ -46,9 +46,9 @@ export const BATCH_VARIANT_COUNT = 2;
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.6.66";
+export const APP_VERSION = "1.6.68";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "代码审查执行：成片回填/下载安全、快照限流、服务端字段防伪、搜索服务端化、掉帧与布局收尾";
+  "布局修复 + 代码审查第13轮37项：数据正确性、生成图缩略图、图层窗口化、触控与无障碍";

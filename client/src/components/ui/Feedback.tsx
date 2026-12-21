@@ -1,6 +1,7 @@
 // Unified feedback pieces: spinner, skeletons, empty state,
 // favourite star, toast. One shape each, everywhere (v1.6.29).
 import type { ReactNode } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { AlertTriangle, Check, Info, Loader2, Star, X } from "lucide-react";
 import { Button, IconButton } from "./Button";
 
@@ -23,14 +24,59 @@ export function FavoriteStar(props: {
   );
 }
 
-/** Loading spinner — the one spinning icon in the app. */
-export function Spinner(props: { size?: number; className?: string }) {
+/** Loading spinner — the one spinning icon in the app.
+ *  Review #411: every hand-written spinner carries status
+ *  semantics; button loading still goes through Button /
+ *  IconButton `loading` (spinner + disabled + aria-busy). */
+export function Spinner(props: {
+  size?: number;
+  className?: string;
+  label?: string;
+}) {
   return (
-    <Loader2
-      size={props.size ?? 16}
-      className={`animate-spin${props.className ? ` ${props.className}` : ""}`}
-      aria-hidden="true"
-    />
+    <span
+      role="status"
+      aria-label={props.label ?? "加载中"}
+      aria-busy="true"
+      className="inline-flex shrink-0"
+    >
+      <Loader2
+        size={props.size ?? 16}
+        className={`animate-spin${props.className ? ` ${props.className}` : ""}`}
+        aria-hidden="true"
+      />
+    </span>
+  );
+}
+
+/** Non-button loading row: spinner + visible label, one shape. */
+export function LoadingState(props: { label: string; className?: string }) {
+  return (
+    <p
+      role="status"
+      aria-busy="true"
+      className={`flex items-center gap-2 text-sm text-dim${props.className ? ` ${props.className}` : ""}`}
+    >
+      <Spinner size={ICON_SIZE.sm} label={props.label} />
+      {props.label}
+    </p>
+  );
+}
+
+/** Progress bar — one shape for export/preview/presentation. */
+export function ProgressBar(props: {
+  pct: number;
+  label: string;
+  className?: string;
+}) {
+  const pct = Math.min(100, Math.max(0, props.pct));
+  return (
+    <div className={`h-1.5 overflow-hidden rounded-full bg-surface-2 ${props.className ?? ""}`}
+      role="progressbar" aria-label={props.label}
+      aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-full rounded-full bg-accent trans-width dur-micro"
+        style={{ width: `${pct}%` }} />
+    </div>
   );
 }
 
@@ -63,7 +109,7 @@ export function SkeletonBlock(props: { label: string; className?: string }) {
       aria-label={props.label}
       className={`skeleton flex items-center justify-center gap-2 text-sm text-dim${props.className ? ` ${props.className}` : ""}`}
     >
-      <Spinner size={17} /> {props.label}
+      <Spinner size={ICON_SIZE.md} /> {props.label}
     </div>
   );
 }
@@ -146,11 +192,11 @@ export function Toast(props: {
       }`}
     >
       {notice.kind === "error" ? (
-        <AlertTriangle size={15} className="toast-check shrink-0" />
+        <AlertTriangle size={ICON_SIZE.sm} className="toast-check shrink-0" />
       ) : notice.kind === "info" ? (
-        <Info size={15} className="toast-check shrink-0" />
+        <Info size={ICON_SIZE.sm} className="toast-check shrink-0" />
       ) : (
-        <Check size={15} className="toast-check shrink-0" />
+        <Check size={ICON_SIZE.sm} className="toast-check shrink-0" />
       )}
       <span className="min-w-0">{notice.text}</span>
       {notice.onAction && (
@@ -181,7 +227,7 @@ export function Toast(props: {
             : "bg-transparent opacity-70 hover:bg-transparent hover:opacity-100"
         }`}
       >
-        <X size={15} />
+        <X size={ICON_SIZE.sm} />
       </IconButton>
     </div>
   );

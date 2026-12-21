@@ -2,6 +2,7 @@
 // errors must fix, warnings are advice — shown before the export
 // list so problems surface before a file is produced.
 import { ShieldCheck, TriangleAlert } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import type { UiDesign } from "../../lib/ui-design";
 import { exportPreflight, preflightVerdict } from "../../lib/ui-state-matrix";
 
@@ -15,9 +16,9 @@ export function UiPreflight(props: { design: UiDesign }) {
     >
       <p className="ui-panel-title">
         {issues.some((i) => i.severity === "error") ? (
-          <TriangleAlert size={15} className="shrink-0 text-danger" />
+          <TriangleAlert size={ICON_SIZE.sm} className="shrink-0 text-danger" />
         ) : (
-          <ShieldCheck size={15} className="shrink-0 text-accent" />
+          <ShieldCheck size={ICON_SIZE.sm} className="shrink-0 text-accent" />
         )}
         {preflightVerdict(issues)}
       </p>

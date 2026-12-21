@@ -9,6 +9,7 @@ import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
+import { attachGeneratedThumbnail } from "../lib/generated-thumbnail";
 import { useCallback, useRef, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useGenerationQueue(props: {
@@ -111,6 +112,9 @@ export function useGenerationQueue(props: {
           // Land each result locally as it arrives (151) —
           // the queue used to refetch the whole board per job.
           patchOrRefetch(patchBoard, invalidateBoard, { nodes: [r.node], edges: [r.edge] });
+          attachGeneratedThumbnail(r.node.id, r.node.imageBlobKey, r.node.imageUrl,
+            (patch) => patchOrRefetch(patchBoard, invalidateBoard,
+              { nodePatches: new Map([[r.node.id, patch]]) }));
           patchItem(job.key, "done");
         } catch (error) {
           failed.push({ id: job.nodeId, title: job.title });

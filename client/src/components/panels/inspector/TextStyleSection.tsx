@@ -1,6 +1,6 @@
 import { textStyleOf, type TextStyle, textStyleData, TEXT_PRESETS, TEXT_COLORS } from "../../../lib/text-style";
 import { Bold, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
-import { CONTENT_BLACK, CONTENT_BRAND, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
+import { CONTENT_BLACK, CONTENT_BRAND, SWATCH_NONE, SWATCH_RAINBOW, ICON_SIZE } from "../../../lib/tokens";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
@@ -90,7 +90,7 @@ export function TextStyleSection(props: {
                     onClick={() => apply({ bold: !style.bold, preset: "" })}
                     variant="toggle" active={style.bold} className="justify-center"
                   >
-                    <Bold size={17} />
+                    <Bold size={ICON_SIZE.md} />
                   </IconButton>
                   {(
                     [
@@ -106,7 +106,7 @@ export function TextStyleSection(props: {
                       onClick={() => apply({ align, preset: "" })}
                       variant="toggle" active={style.align === align} className="justify-center"
                     >
-                      <Icon size={17} />
+                      <Icon size={ICON_SIZE.md} />
                     </IconButton>
                   ))}
                   <ToggleChip

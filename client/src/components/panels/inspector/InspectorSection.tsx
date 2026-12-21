@@ -1,5 +1,6 @@
 // Component engineering (v1.0.0): extracted verbatim from Inspector.tsx
 import { ChevronDown } from "lucide-react";
+import { ICON_SIZE } from "../../../lib/tokens";
 import { type ReactNode } from "react";
 import { RowButton } from "../../ui/Button";
 
@@ -30,7 +31,7 @@ export function InspectorSection(props: {
           </span>
         )}
         <ChevronDown
-          size={15}
+          size={ICON_SIZE.sm}
           className="chevron-rotate shrink-0 text-dim"
         />
       </RowButton>

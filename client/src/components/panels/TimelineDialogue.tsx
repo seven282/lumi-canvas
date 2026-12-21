@@ -1,5 +1,7 @@
 // Dialogue stats + printable shot list （台词字数统计 / 镜头清单
 import { localeTag } from "../../lib/i18n";
+import { ICON_SIZE } from "../../lib/tokens";
+import { fetchRequired } from "../../lib/export-fetch";
 import { useState } from "react";
 import { MessageSquareText, Printer } from "lucide-react";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
@@ -14,7 +16,7 @@ import { Button } from "../ui/Button";
 async function thumbDataUrl(url: string | null): Promise<string | null> {
   if (!url) return null;
   try {
-    const response = await fetch(url);
+    const response = await fetchRequired(url);
     if (!response.ok) return null;
     const blob = await response.blob();
     if (blob.size > 1_500_000) return null;
@@ -83,14 +85,14 @@ export function TimelineDialogue(props: {
   return (
     <div className="px-3.5 pt-2" role="group" aria-label="台词字数统计">
       <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-dim">
-        <MessageSquareText size={13} className="shrink-0 text-accent" />
+        <MessageSquareText size={ICON_SIZE.xs} className="shrink-0 text-accent" />
         <span className="min-w-0 flex-1">台词统计：{stats.summary}</span>
         <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-accent"
           aria-label="导出镜头清单打印版 HTML"
           disabled={printing}
           onClick={() => void printList()}
         >
-          <Printer size={13} />
+          <Printer size={ICON_SIZE.xs} />
           {printing ? "生成中…" : "镜头清单打印版"}
         </Button>
       </p>

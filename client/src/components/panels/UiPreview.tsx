@@ -2,6 +2,7 @@
 // how one design element and a whole frame preview paint, shared
 // by the canvas card, the editor stage and the prototype player.
 import { type CSSProperties } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Bell, Calendar, Camera, Check, ChevronDown, CirclePlay, Clock, Download, File, Folder, Grid2x2, Heart, Home, Image as ImageIcon, Inbox, LayoutDashboard, Activity, ChevronRight, MapPin, MessageSquare, Moon, Music, Play, Plus, Search, Settings, Share2, Shield, ShoppingBag, Star, TrendingUp, User, Video, Zap } from "lucide-react";
 import { resolveColor, type UiDesign, type UiElement } from "../../lib/ui-design";
 
@@ -136,7 +137,7 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
       </div>
     );
   } else if (e.type === "select") {
-    inner = (<><span className="flex-1">{e.text}</span><ChevronDown size={17} /></>);
+    inner = (<><span className="flex-1">{e.text}</span><ChevronDown size={ICON_SIZE.md} /></>);
   } else if (e.type === "divider") {
     inner = null;
   }

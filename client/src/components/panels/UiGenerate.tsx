@@ -1,5 +1,6 @@
 // UI generation dialog + prototype preview (v1.2.4 split from
 import { useEffect, useRef, useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronLeft, Sparkles, Wand2, X } from "lucide-react";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
@@ -56,7 +57,7 @@ export function UiGenerateDialog(props: {
         <DialogHeader
           title={
             <>
-              <Sparkles size={17} className="shrink-0 text-accent" />
+              <Sparkles size={ICON_SIZE.md} className="shrink-0 text-accent" />
               AI 生成 UI 界面
             </>
           }
@@ -88,7 +89,7 @@ export function UiGenerateDialog(props: {
         </div>
         <Button variant="primary" className="mt-5 w-full"  aria-label="开始生成 UI" disabled={busy}
           onClick={() => void run()}>
-          {busy ? <Spinner size={17} /> : <Wand2 size={17} />}
+          {busy ? <Spinner size={ICON_SIZE.md} /> : <Wand2 size={ICON_SIZE.md} />}
           {busy ? "生成中…" : "生成界面"}
         </Button>
         <p className="mt-3 text-center text-xs text-dim">按 iOS 规范生成，生成后在编辑器继续改。</p>
@@ -154,7 +155,7 @@ export function PrototypePreview(props: {
         <IconButton  aria-label="原型返回上一屏" disabled={stack.length <= 1}
           variant="overlay" className="justify-center"
           onClick={() => setStack((prev) => prev.slice(0, -1))}>
-          <ChevronLeft size={17} />
+          <ChevronLeft size={ICON_SIZE.md} />
         </IconButton>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold" title={screen.title || design.name} data-i18n-ignore={screen.title ? true : undefined}>{screen.title || design.name}</p>
@@ -170,7 +171,7 @@ export function PrototypePreview(props: {
         <IconButton  aria-label="关闭原型预览"
           variant="overlay" className="justify-center"
           onClick={props.onClose}>
-          <X size={17} />
+          <X size={ICON_SIZE.md} />
         </IconButton>
       </header>
       <div ref={stageRef} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">

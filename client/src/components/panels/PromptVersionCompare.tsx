@@ -1,5 +1,6 @@
 // Prompt version comparison （提示词版本对比， v1.3.1 split from
 import { useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { GitCompareArrows } from "lucide-react";
 import {
 comparePromptVersions,
@@ -29,7 +30,7 @@ export function PromptVersionCompare(props: {
       <div className="space-y-2" aria-label="提示词版本对比">
         <div className="wrap-row" role="group" aria-label="选一版旧提示词对比">
           <span className="flex items-center gap-1 text-xs font-medium text-dim">
-            <GitCompareArrows size={13} /> 旧版
+            <GitCompareArrows size={ICON_SIZE.xs} /> 旧版
           </span>
           {candidates.slice(0, 6).map((entry) => (
             <Chip

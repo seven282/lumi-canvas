@@ -1,5 +1,6 @@
 // Component engineering (v1.3.4): cross-project asset library
 import { memo } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type ApiResponse, api } from "../../api";
 import { matchesAllTerms } from "../../lib/search-index";
@@ -90,7 +91,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
         <div className="flex items-center gap-1.5">
           <div className="relative min-w-0 flex-1">
             <Search
-              size={15}
+              size={ICON_SIZE.sm}
               className="ui-icon-inset"
             />
             <Input
@@ -108,7 +109,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
             onClick={() => setShowFilters((v) => !v)}
             active={showFilters} className="relative shrink-0 justify-center"
           >
-            <SlidersHorizontal size={17} />
+            <SlidersHorizontal size={ICON_SIZE.md} />
             {category !== "全部" && (
               <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
             )}
@@ -187,7 +188,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                 <div className="p-1.5">
                   <p className="flex items-center gap-1 truncate text-xs font-medium">
                     {item.favorite && (
-                      <FavoriteStar size={13} className="shrink-0" />
+                      <FavoriteStar size={ICON_SIZE.xs} className="shrink-0" />
                     )}
                     <span className="truncate" title={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>{item.title || "未命名"}</span>
                   </p>

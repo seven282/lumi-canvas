@@ -1,5 +1,5 @@
 // PNG export state + canvas ops (split from PngExportDialog).
-import { api } from "../api";
+import { api } from "../api"; import { fetchRequired } from "../lib/export-fetch";
 import { CUTOUT_DEFAULTS, type CutoutResult } from "../lib/cutout";
 import { cardLayerOf } from "../lib/card-layers";
 import { sanitizeFileBase } from "../lib/primitives";
@@ -65,7 +65,7 @@ export function usePngExport(props: PngExportDialogProps) {
     let cancelled = false;
     void (async () => {
       try {
-        const res = await fetch(node.imageUrl ?? "");
+        const res = await fetchRequired(node.imageUrl ?? "");
         if (!res.ok) throw new Error("fetch failed");
         const blob = await res.blob();
         objectUrl = URL.createObjectURL(blob);

@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { IconButton } from "./Button";
 
@@ -103,7 +104,7 @@ export function ScrollRow(props: {
         props.tone === "dark" ? "border border-solid-border text-on-solid" : ""
       } ${enabled ? "" : "pointer-events-none opacity-0"}`}
     >
-      {dir < 0 ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}
+      {dir < 0 ? <ChevronLeft size={ICON_SIZE.md} /> : <ChevronRight size={ICON_SIZE.md} />}
     </IconButton>
   );
 

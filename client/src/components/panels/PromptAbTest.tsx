@@ -1,5 +1,6 @@
 // Prompt A/B test fold （提示词 A/B 测试， v1.3.0) inside the
 import { useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { FlaskConical } from "lucide-react";
 import { comparePrompts } from "../../lib/prompt-ab";
 import { Button } from "../ui/Button";
@@ -61,7 +62,7 @@ export function PromptAbTest(props: {
           disabled={!canRun}
           onClick={() => props.onRun(instructionB.trim())}
         >
-          {props.busy ? <Spinner size={15} /> : <FlaskConical size={15} />}
+          {props.busy ? <Spinner size={ICON_SIZE.sm} /> : <FlaskConical size={ICON_SIZE.sm} />}
           A / B 各生成一张
         </Button>
       </div>

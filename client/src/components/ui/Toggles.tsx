@@ -1,5 +1,6 @@
 // Unified toggle controls (v1.5.1): Switch / Checkbox / Radio /
 import type { ReactNode, Ref } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Check } from "lucide-react";
 
 /** iOS-style switch: green when on, system-fill grey when off
@@ -73,7 +74,7 @@ export function Checkbox(props: {
             : "border-edge bg-surface text-transparent"
         }`}
       >
-        <Check size={15} strokeWidth={3.5} />
+        <Check size={ICON_SIZE.sm} strokeWidth={3.5} />
       </span>
       {props.children}
     </label>

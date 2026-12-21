@@ -2,6 +2,7 @@
 // performance, service health, generation/AI counts and the
 // anomaly log. Rendered by DataPanel when tab === "ops".
 import { formatNumber, localeTag } from "../../lib/i18n";
+import { ICON_SIZE } from "../../lib/tokens";
 import { api } from "../../api";
 import { parseOpsLog, perfAssessment, summarizeOps } from "../../lib/reliability";
 import { Button } from "../ui/Button";
@@ -73,7 +74,7 @@ function PerfProfile(props: {
   return (
     <div aria-label="画布性能剖析" className="mb-2 rounded-card bg-surface-2 p-3.5">
       <p className="ui-panel-title">
-        <Play size={17} className="text-accent" /> 性能剖析
+        <Play size={ICON_SIZE.md} className="text-accent" /> 性能剖析
         {result && (
           <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${result.level === "high" ? "bg-danger-soft text-danger" : result.level === "warn" ? "bg-warning-soft text-warning" : "bg-success-soft text-success"}`}>
             {result.level === "high" ? "卡顿" : result.level === "warn" ? "略卡" : "流畅"}
@@ -129,7 +130,7 @@ function GenerationCost() {
   return (
     <div aria-label="生成成本统计" className="mb-2 rounded-card bg-surface-2 p-3.5">
       <p className="ui-panel-title">
-        <Coins size={17} className="text-accent" /> 生成成本统计
+        <Coins size={ICON_SIZE.md} className="text-accent" /> 生成成本统计
         <span className="text-xs font-normal text-dim">按生成次数计</span>
       </p>
       {statsQuery.isPending && <SkeletonRows rows={2} label="统计生成记录" />}
@@ -245,7 +246,7 @@ export function OpsTab(props: {
                 return (
                   <div aria-label="画布性能" className="mb-2 rounded-card bg-surface-2 p-3.5">
                     <p className="ui-panel-title">
-                      <Gauge size={17} className="text-accent" /> 画布性能
+                      <Gauge size={ICON_SIZE.md} className="text-accent" /> 画布性能
                       <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${assessment.level === "high" ? "bg-danger-soft text-danger" : assessment.level === "warn" ? "bg-warning-soft text-warning" : "bg-success-soft text-success"}`}>
                         {assessment.level === "high" ? "偏重" : assessment.level === "warn" ? "略重" : "流畅"}
                       </span>

@@ -1,5 +1,6 @@
 // Prototype flow diagram + jump check （原型流程图 / 页面跳转检查，
 import { ArrowRight, Route } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import type { UiDesign } from "../../lib/ui-design";
 import { flowColumns, uiFlowReport, type FlowBoard } from "../../lib/ui-flow";
 import { ScrollRow } from "../ui/ScrollRow";
@@ -23,7 +24,7 @@ export function UiFlowCheck(props: {
   return (
     <section aria-label="原型流程图与页面跳转检查" className="ui-soft-card">
       <h3 className="flex items-center gap-1.5 text-label font-semibold">
-        <Route size={15} className="text-accent" />
+        <Route size={ICON_SIZE.sm} className="text-accent" />
         原型流程图 · 跳转检查
       </h3>
       <p className="mt-1 text-xs leading-relaxed text-dim">{report.summary}</p>
@@ -31,7 +32,7 @@ export function UiFlowCheck(props: {
         <ScrollRow label="流程图" regionLabel="流程图：按跳转层级分列" className="mt-2" contentClassName="items-start gap-1.5 pb-1">
           {columns.map((col, i) => (
             <div key={col.depth} className="flex shrink-0 items-start gap-1.5">
-              {i > 0 && <ArrowRight size={15} className="mt-3 shrink-0 text-dim" />}
+              {i > 0 && <ArrowRight size={ICON_SIZE.sm} className="mt-3 shrink-0 text-dim" />}
               <div className="flex w-33 flex-col gap-1.5">
                 <p className="ui-label">
                   {col.depth === -1 ? "到不了" : col.depth === 0 ? "当前页" : `第 ${col.depth} 跳`}

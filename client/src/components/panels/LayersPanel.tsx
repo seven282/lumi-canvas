@@ -1,14 +1,14 @@
-import { type CardLayer, MAX_OVERLAY_LAYERS, hasCardImage, parseOverlayLayers, cardLayersOf } from "../../lib/card-layers";
+import { type CardLayer, MAX_OVERLAY_LAYERS, parseOverlayLayers, cardLayersOf } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
-import { colorOf, isHidden, isLayerLocked, isPinned } from "../../lib/node-utils";
+import { colorOf } from "../../lib/node-utils";
 
-import { tintOf } from "../../lib/tokens";
-import { SafeImage } from "../canvas/SafeImage";
+import { tintOf, ICON_SIZE } from "../../lib/tokens";
 import { ChevronUpIcon } from "./TimelinePanel";
 import { ChevronDown, Eye, EyeOff, GripVertical, Layers, Lock, LockOpen, Plus, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LAYER_TYPE_LABEL, layerTypeIcon } from "./LayerSwatches";
 import { LayerEditor } from "./LayerEditor";
+import { LayersCardRow } from "./LayersCardRow";
 import type { LayersPanelProps } from "./LayersPanelProps";
 import { Button, IconButton, RowButton, ToggleChip } from "../ui/Button";
 import { EmptyState } from "../ui/Feedback";
@@ -26,6 +26,40 @@ export function LayersPanel(props: LayersPanelProps) {
   const [overId, setOverId] = useState<string | null>(null);
   const [listDragId, setListDragId] = useState<number | null>(null);
   const [listOverId, setListOverId] = useState<number | null>(null);
+  // Review #438: window the card list (120 rows at a time)
+  // instead of rendering every card on a 5000-card board.
+  const [visibleCount, setVisibleCount] = useState(120);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  const listDragRef = useRef<number | null>(null);
+  const listOverRef = useRef<number | null>(null);
+  const rowSelect = useCallback((n: Parameters<typeof props.onSelect>[0]) => propsRef.current.onSelect(n), []);
+  const rowMove = useCallback((n: Parameters<typeof props.onMove>[0], dir: -1 | 1) => propsRef.current.onMove(n, dir), []);
+  const rowLock = useCallback((n: Parameters<typeof props.onToggleLock>[0]) => propsRef.current.onToggleLock(n), []);
+  const rowHidden = useCallback((n: Parameters<typeof props.onToggleHidden>[0]) => propsRef.current.onToggleHidden(n), []);
+  const rowDragStart = useCallback((id: number) => { listDragRef.current = id; setListDragId(id); }, []);
+  const rowDragEnd = useCallback(() => {
+    listDragRef.current = null; listOverRef.current = null;
+    setListDragId(null); setListOverId(null);
+  }, []);
+  const rowDragOver = useCallback((id: number) => {
+    if (listOverRef.current === id) return;
+    listOverRef.current = id; setListOverId(id);
+  }, []);
+  const rowDrop = useCallback((id: number) => {
+    const dragId = listDragRef.current;
+    listDragRef.current = null; listOverRef.current = null;
+    setListDragId(null); setListOverId(null);
+    if (dragId == null || dragId === id) return;
+    const list = [...propsRef.current.nodes];
+    const from = list.findIndex((x) => x.id === dragId);
+    const to = list.findIndex((x) => x.id === id);
+    if (from < 0 || to < 0) return;
+    const [moved] = list.splice(from, 1);
+    if (!moved) return;
+    list.splice(to, 0, moved);
+    propsRef.current.onReorder(list);
+  }, []);
   const card = props.card;
   const cardId = card?.id ?? null;
   useEffect(() => {
@@ -65,7 +99,7 @@ export function LayersPanel(props: LayersPanelProps) {
       className="asset-column asset-column-in relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-80"
     >
       <div className="flex items-center gap-2 border-b border-border px-3 pb-2.5 pt-safe-offset-3">
-        <Layers size={17} className="shrink-0 text-accent" />
+        <Layers size={ICON_SIZE.md} className="shrink-0 text-accent" />
         <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-tight" title={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`}>
           {showCard && card ? (
             <>
@@ -82,7 +116,7 @@ export function LayersPanel(props: LayersPanelProps) {
           )}
         </h2>
         <IconButton aria-label={showCard ? "关闭图层面板" : "关闭卡片列表"} onClick={props.onClose} variant="plain" size={32} className="shrink-0 justify-center">
-          <X size={17} />
+          <X size={ICON_SIZE.md} />
         </IconButton>
       </div>
 
@@ -109,14 +143,14 @@ export function LayersPanel(props: LayersPanelProps) {
               disabled={props.readOnly || overlayCount >= MAX_OVERLAY_LAYERS}
               onClick={() => props.onAddOverlay(card, "text")}
             >
-              <Plus size={15} /> 文字层
+              <Plus size={ICON_SIZE.sm} /> 文字层
             </Button>
             <Button variant="ghost" size="sm" className="flex-1 gap-1"
               aria-label="给这张卡添加图形层"
               disabled={props.readOnly || overlayCount >= MAX_OVERLAY_LAYERS}
               onClick={() => props.onAddOverlay(card, "shape")}
             >
-              <Plus size={15} /> 图形层
+              <Plus size={ICON_SIZE.sm} /> 图形层
             </Button>
           </div>
           <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
@@ -128,7 +162,7 @@ export function LayersPanel(props: LayersPanelProps) {
                   draggable={!props.readOnly}
                   onDragStart={(e) => { setDragId(layer.id); e.dataTransfer.effectAllowed = "move"; }}
                   onDragEnd={() => { setDragId(null); setOverId(null); }}
-                  onDragOver={(e) => { e.preventDefault(); setOverId(layer.id); }}
+                  onDragOver={(e) => { e.preventDefault(); if (overId !== layer.id) setOverId(layer.id); }}
                   onDrop={(e) => {
                     e.preventDefault();
                     if (!dragId || dragId === layer.id) return;
@@ -148,7 +182,7 @@ export function LayersPanel(props: LayersPanelProps) {
                 >
                   <div className="flex w-full items-center gap-0.5 pr-1">
                     <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-dim">
-                      <GripVertical size={15} />
+                      <GripVertical size={ICON_SIZE.sm} />
                     </span>
                     <RowButton
                       aria-label={`选中图层「${layer.name}」`}
@@ -178,7 +212,7 @@ export function LayersPanel(props: LayersPanelProps) {
                           <ChevronUpIcon />
                         </IconButton>
                         <IconButton aria-label={`把图层「${layer.name}」下移一层`} title="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
-                          <ChevronDown size={15} />
+                          <ChevronDown size={ICON_SIZE.sm} />
                         </IconButton>
                       </>
                     )}
@@ -190,7 +224,7 @@ export function LayersPanel(props: LayersPanelProps) {
                       onClick={() => toggleLayerFlag(layer, "locked")}
                       variant="row" size={32} width={28} shape="square" active={layer.locked} className="ui-icon-center"
                     >
-                      {layer.locked ? <Lock size={15} /> : <LockOpen size={15} />}
+                      {layer.locked ? <Lock size={ICON_SIZE.sm} /> : <LockOpen size={ICON_SIZE.sm} />}
                     </IconButton>
                     <IconButton
                       aria-label={`${layer.hidden ? "显示" : "隐藏"}图层「${layer.name}」`}
@@ -200,7 +234,7 @@ export function LayersPanel(props: LayersPanelProps) {
                       onClick={() => toggleLayerFlag(layer, "hidden")}
                       variant="row" size={32} width={28} shape="square" className="ui-icon-center"
                     >
-                      {layer.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
+                      {layer.hidden ? <EyeOff size={ICON_SIZE.sm} /> : <Eye size={ICON_SIZE.sm} />}
                     </IconButton>
                   </div>
                   {active && (
@@ -233,83 +267,32 @@ export function LayersPanel(props: LayersPanelProps) {
             {props.nodes.length === 0 && (
               <EmptyState compact title="画布是空的" hint="先建一张卡。" />
             )}
-            {props.nodes.map((n) => (
-              <div
+            {props.nodes.slice(0, visibleCount).map((n) => (
+              <LayersCardRow
                 key={n.id}
-                draggable={!props.readOnly}
-                onDragStart={(e) => { setListDragId(n.id); e.dataTransfer.effectAllowed = "move"; }}
-                onDragEnd={() => { setListDragId(null); setListOverId(null); }}
-                onDragOver={(e) => { e.preventDefault(); setListOverId(n.id); }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (listDragId == null || listDragId === n.id) return;
-                  const list = [...props.nodes];
-                  const from = list.findIndex((x) => x.id === listDragId);
-                  const to = list.findIndex((x) => x.id === n.id);
-                  if (from < 0 || to < 0) return;
-                  const [moved] = list.splice(from, 1);
-                  if (!moved) return;
-                  list.splice(to, 0, moved);
-                  props.onReorder(list);
-                  setListDragId(null);
-                  setListOverId(null);
-                }}
-                className={`flex w-full items-center gap-0.5 rounded-xl pr-1 ${props.selectedId === n.id ? "bg-accent-soft" : "hover:bg-surface-2"} ${listOverId === n.id && listDragId !== n.id ? "shadow-drop" : ""} ${listDragId === n.id ? "opacity-50" : ""}`}
-              >
-                <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-dim">
-                  <GripVertical size={15} />
-                </span>
-                <RowButton
-                  aria-label={`选中卡片「${n.title || KIND_META[n.kind].label}」`}
-                  onClick={() => props.onSelect(n)}
-                  variant="bare" className="flex-1 min-w-0 rounded-xl px-1 py-1.5"
-                >
-                  {hasCardImage(n) ? (
-                    <SafeImage src={n.thumbUrl ?? n.imageUrl ?? ""} alt="" compact className="h-8 w-8 shrink-0 rounded-lg object-cover" />
-                  ) : (
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control" style={{ background: tintOf(n.color, 0.16), color: colorOf(n) }}>
-                      {KIND_META[n.kind].icon}
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-label font-medium ${isHidden(n) ? "text-dim line-through" : ""}`} title={n.title || KIND_META[n.kind].label} data-i18n-ignore={n.title ? true : undefined}>
-                      {n.title || KIND_META[n.kind].label}
-                    </span>
-                    <span className="ui-trunc-dim">
-                      {KIND_META[n.kind].label}{isPinned(n) ? " · 置顶" : ""}{isHidden(n) ? " · 已隐藏" : ""}{isLayerLocked(n) ? " · 已锁定" : ""}
-                    </span>
-                  </span>
-                </RowButton>
-                {!props.readOnly && (
-                  <>
-                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」上移一层`} title="上移一层" onClick={() => props.onMove(n, -1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
-                      <ChevronUpIcon />
-                    </IconButton>
-                    <IconButton aria-label={`把卡片「${n.title || "未命名"}」下移一层`} title="下移一层" onClick={() => props.onMove(n, 1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
-                      <ChevronDown size={15} />
-                    </IconButton>
-                  </>
-                )}
-                <IconButton
-                  aria-label={`${isLayerLocked(n) ? "解锁" : "锁定"}卡片「${n.title || "未命名"}」`}
-                  aria-pressed={isLayerLocked(n)}
-                  title={isLayerLocked(n) ? "解锁卡片" : "锁定卡片（防误拖）"}
-                  onClick={() => props.onToggleLock(n)}
-                  variant="row" size={32} width={28} shape="square" active={isLayerLocked(n)} className="ui-icon-center"
-                >
-                  {isLayerLocked(n) ? <Lock size={15} /> : <LockOpen size={15} />}
-                </IconButton>
-                <IconButton
-                  aria-label={`${isHidden(n) ? "显示" : "隐藏"}卡片「${n.title || "未命名"}」`}
-                  aria-pressed={isHidden(n)}
-                  title={isHidden(n) ? "显示卡片" : "隐藏卡片"}
-                  onClick={() => props.onToggleHidden(n)}
-                  variant="row" size={32} width={28} shape="square" className="ui-icon-center"
-                >
-                  {isHidden(n) ? <EyeOff size={15} /> : <Eye size={15} />}
-                </IconButton>
-              </div>
+                node={n}
+                selected={props.selectedId === n.id}
+                dragging={listDragId === n.id}
+                over={listOverId === n.id && listDragId !== n.id}
+                readOnly={props.readOnly}
+                onSelect={rowSelect}
+                onMove={rowMove}
+                onToggleLock={rowLock}
+                onToggleHidden={rowHidden}
+                onDragStart={rowDragStart}
+                onDragEnd={rowDragEnd}
+                onDragOver={rowDragOver}
+                onDrop={rowDrop}
+              />
             ))}
+            {props.nodes.length > visibleCount && (
+              <Button variant="ghost" size="sm" className="mt-1.5 w-full justify-center"
+                aria-label={`显示更多卡片（已显示 ${visibleCount} / ${props.nodes.length}）`}
+                onClick={() => setVisibleCount((c) => c + 120)}
+              >
+                显示更多（{visibleCount} / {props.nodes.length}）
+              </Button>
+            )}
           </div>
           <p className="border-t border-border px-3.5 py-2.5 text-xs leading-relaxed text-dim">
             拖行调整叠放顺序；选中卡可切到卡内图层。

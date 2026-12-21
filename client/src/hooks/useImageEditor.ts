@@ -2,6 +2,7 @@
 // split verbatim from ImageEditor.tsx — see docs/COMPONENTS.md.
 // Behaviour unchanged; the component keeps only the dialog JSX.
 import { api } from "../api";
+import { fetchRequired } from "../lib/export-fetch";
 import { upscaleCanvas, upscaleCanvasAsync } from "../lib/anim-export";
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER } from "../lib/tokens";
 import { MAX_OVERLAY_LAYERS, type OverlayLayer, cardLayersOf, parseOverlayLayers, serializeOverlayLayers, overlayDefaults } from "../lib/card-layers";
@@ -100,7 +101,7 @@ export function useImageEditor(props: ImageEditorProps) {
     let cancelled = false;
     void (async () => {
       try {
-        const res = await fetch(node.imageUrl ?? "");
+        const res = await fetchRequired(node.imageUrl ?? "");
         if (!res.ok) throw new Error("fetch failed");
         const blob = await res.blob();
         objectUrl = URL.createObjectURL(blob);
@@ -371,7 +372,7 @@ export function useImageEditor(props: ImageEditorProps) {
           });
         props.showNotice("已保存为独立图层，不烧进原图；在图层面板可再改，导出时自动合并");
       } else {
-        const res = await fetch(node.imageUrl ?? "");
+        const res = await fetchRequired(node.imageUrl ?? "");
         if (!res.ok) throw new Error("fetch failed");
         const blob = await res.blob();
         const { node: created } = await api.createNode({
@@ -430,7 +431,7 @@ export function useImageEditor(props: ImageEditorProps) {
         });
         const genUrl = gen.node.imageUrl;
         if (!genUrl) throw new Error("生成图还没回来");
-        const res = await fetch(genUrl);
+        const res = await fetchRequired(genUrl);
         if (!res.ok) throw new Error("生成图加载失败");
         const genBlob = await res.blob();
         const genObjUrl = URL.createObjectURL(genBlob);

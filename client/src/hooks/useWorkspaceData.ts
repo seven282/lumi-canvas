@@ -333,6 +333,9 @@ export function useWorkspaceData(props: {
     const boardsSnapshot = workspace.data.boards;
     const boardSnapshot = boardQuery.data;
     const write = () => {
+      // Review #444: hidden/idle/timer may all fire for one rev;
+      // only the first actually stringifies and writes.
+      if (cacheWrittenRevRef.current === revKey) return;
       try {
         const slimBoard = {
           ...boardSnapshot,
@@ -353,6 +356,7 @@ export function useWorkspaceData(props: {
           savedAt: Date.now(),
         });
         if (serialized.length > 2_500_000) {
+          cacheWrittenRevRef.current = revKey;
           window.localStorage.removeItem("canvas-offline-cache");
           if (!cacheCapNotifiedRef.current) {
             cacheCapNotifiedRef.current = true;

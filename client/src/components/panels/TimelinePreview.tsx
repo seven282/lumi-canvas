@@ -1,14 +1,17 @@
 // Timeline preview (v1.4.0 split from TimelinePanel.tsx;
 // subject panel moved to SubjectPanel.tsx in v1.4.4).
 import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation";
+import { ICON_SIZE } from "../../lib/tokens";
 import { clamp, parseDurationSeconds } from "../../lib/primitives";
 import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl } from "../../lib/node-utils";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { parseVolumeDb } from "../../lib/video";
+import { resolveShotMedia } from "../../lib/shot-media";
 import { easedProgress, keyframeEasingOf } from "../../lib/timeline-keyframes";
 import { ChevronLeft, ChevronRight, Clapperboard, Pause, Play, X } from "lucide-react";
 import { useDialogKeyboard } from "../ui/Dialog";
 import { Button, IconButton } from "../ui/Button";
+import { ProgressBar } from "../ui/Feedback";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 /** Timeline preview: plays shots in order — image, subtitle, linked audio. */
@@ -23,9 +26,10 @@ export function TimelinePreview(props: {
   const [playing, setPlaying] = useState(true);
   const [elapsed, setElapsed] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const dialogRef = useDialogKeyboard(props.onClose);
   const shot = props.shots[Math.min(index, props.shots.length - 1)];
-  const shotDur = shot ? clamp(parseDurationSeconds(shot.data.duration) || 3, 2, 10) : 3;
+  const shotDur = shot ? Math.max(1, parseDurationSeconds(shot.data.duration) || 3) : 3;
   useEffect(() => { setElapsed(0); }, [index]);
   useEffect(() => {
     if (!playing || !shot) return;
@@ -53,6 +57,12 @@ export function TimelinePreview(props: {
     if (playing) void el.play().catch(() => undefined); // accompaniment only: autoplay rejection leaves a silent visual preview, nothing is lost
     else el.pause();
   }, [playing, index, linkedAudio?.id, linkedAudio?.data.volume]);
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (playing) void el.play().catch(() => undefined);
+    else el.pause();
+  }, [playing, index, shot?.genVideoUrl]);
   if (!shot) return null;
   const thumb = linked?.thumb ?? null;
   const animSrc = linked?.animSrc ?? null;
@@ -67,6 +77,8 @@ export function TimelinePreview(props: {
         )
       : null;
   const subjects = linked?.subjects ?? [];
+  const media = resolveShotMedia(shot, thumb);
+  const playVideo = media.hasVideo && media.url;
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-dialog flex flex-col bg-stage-overlay dialog-backdrop backdrop-blur-sm">
       <div className="flex items-center gap-2 px-4 pt-safe-offset-3 text-on-solid">
@@ -76,11 +88,20 @@ export function TimelinePreview(props: {
         </p>
         <Button aria-label="定位到当前镜头卡" onClick={() => { props.onSelect(shot); props.onClose(); }} variant="overlay" size="sm" className="shrink-0 py-1.5 text-xs bg-solid-fill">定位到卡</Button>
         <IconButton aria-label="关闭时间线预览" onClick={props.onClose} variant="overlayStrong" className="shrink-0 justify-center bg-solid-fill">
-          <X size={17} />
+          <X size={ICON_SIZE.md} />
         </IconButton>
       </div>
       <div className="relative min-h-0 flex-1 px-4 py-3">
-        {thumb ? (
+        {playVideo ? (
+          <video key={shot.id} ref={videoRef} src={media.url!}
+            poster={thumb ?? undefined} muted playsInline preload="auto"
+            aria-label={`${shot.title || "镜头"}真视频预览`}
+            className="absolute inset-0 m-auto max-h-full max-w-full rounded-card object-contain"
+            onEnded={() => {
+              if (index < props.shots.length - 1) setIndex(index + 1);
+              else setPlaying(false);
+            }} />
+        ) : thumb ? (
           <img
             src={thumb}
             alt={`${shot.title || "镜头"}预览图`}
@@ -104,12 +125,10 @@ export function TimelinePreview(props: {
         )}
       </div>
       <div className="px-4 pb-safe-offset-4">
-        <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-solid-fill-hover">
-          <div className="h-full rounded-full bg-accent trans-width dur-micro" style={{ width: `${easedProgress(elapsed / shotDur, keyframeEasingOf(shot.data.keyframeEasing)) * 100}%` }} />
-        </div>
+        <ProgressBar pct={easedProgress(elapsed / shotDur, keyframeEasingOf(shot.data.keyframeEasing)) * 100} label="预览进度" />
         <div className="mt-3 flex items-center justify-center gap-2">
           <IconButton aria-label="上一镜" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))} variant="overlayStrong" size={40} className="justify-center bg-solid-fill">
-            <ChevronLeft size={17} />
+            <ChevronLeft size={ICON_SIZE.md} />
           </IconButton>
           <IconButton
             aria-label={playing ? "暂停预览" : "播放预览"}
@@ -119,12 +138,12 @@ export function TimelinePreview(props: {
             }}
             variant="accent" size={44} className="justify-center"
           >
-            {playing ? <Pause size={17} /> : <Play size={17} />}
+            {playing ? <Pause size={ICON_SIZE.md} /> : <Play size={ICON_SIZE.md} />}
           </IconButton>
           <IconButton aria-label="下一镜" disabled={index >= props.shots.length - 1} onClick={() => setIndex(Math.min(props.shots.length - 1, index + 1))} variant="overlayStrong" size={40} className="justify-center bg-solid-fill">
-            <ChevronRight size={17} />
+            <ChevronRight size={ICON_SIZE.md} />
           </IconButton>
-          <span className="ml-2 text-xs tabular-nums text-on-solid-dim">{shot.data.duration || `${shotDur} 秒`}{animSettings && animLabel(animSettings) ? ` · 动画 ${animLabel(animSettings)}` : ""}{linkedAudio ? ` · 音频「${linkedAudio.title || "音频"}」` : ""}</span>
+          <span className="ml-2 text-xs tabular-nums text-on-solid-dim">{media.label} · {shot.data.duration || `${shotDur} 秒`}{animSettings && animLabel(animSettings) ? ` · 动画 ${animLabel(animSettings)}` : ""}{linkedAudio ? ` · 音频「${linkedAudio.title || "音频"}」` : ""}</span>
         </div>
       </div>
       {linkedAudio?.imageUrl && <audio key={linkedAudio.id} ref={audioRef} src={linkedAudio.imageUrl} preload="auto" />}

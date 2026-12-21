@@ -1,7 +1,7 @@
 // Component engineering (v1.3.4): layer colour swatches + type
 import type { CardLayerType } from "../../lib/card-layers";
 import { TEXT_COLORS } from "../../lib/text-style";
-import { CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER } from "../../lib/tokens";
+import { CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import { Image as ImageIcon, Paintbrush, Shapes, Square, Type } from "lucide-react";
 import { SwatchButton, ToggleChip } from "../ui/Button";
 import { SwatchColorInput } from "../ui/Input";
@@ -50,7 +50,7 @@ export function LayerSwatches(props: {
         value={/^#[0-9a-f]{6}$/i.test(props.value) ? props.value : CONTENT_BRAND}
         onChange={(e) => props.onPick(e.target.value)}
       >
-        <Paintbrush size={13} aria-hidden="true" />
+        <Paintbrush size={ICON_SIZE.xs} aria-hidden="true" />
       </SwatchColorInput>
     </div>
   );
@@ -66,10 +66,10 @@ export const LAYER_TYPE_LABEL: Record<CardLayerType, string> = {
 
 export function layerTypeIcon(type: CardLayerType) {
   switch (type) {
-    case "background": return <Square size={15} fill="currentColor" />;
-    case "image": return <ImageIcon size={15} />;
-    case "text": return <Type size={15} />;
-    case "shape": return <Shapes size={15} />;
-    case "stroke": return <Square size={15} />;
+    case "background": return <Square size={ICON_SIZE.sm} fill="currentColor" />;
+    case "image": return <ImageIcon size={ICON_SIZE.sm} />;
+    case "text": return <Type size={ICON_SIZE.sm} />;
+    case "shape": return <Shapes size={ICON_SIZE.sm} />;
+    case "stroke": return <Square size={ICON_SIZE.sm} />;
   }
 }

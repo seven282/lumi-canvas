@@ -2,6 +2,7 @@
 // help fold. One shape each, reused by every panel and dialog.
 // (The horizontal chip row lives in ./ScrollRow since v1.6.21.)
 import { useState, type ReactNode } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { Pressable, ToggleChip } from "./Button";
 
@@ -52,14 +53,14 @@ export function AdvancedFold(props: {
         onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center gap-1.5 py-1.5 text-left text-label font-medium text-dim"
       >
-        <SlidersHorizontal size={15} className="shrink-0" />
+        <SlidersHorizontal size={ICON_SIZE.sm} className="shrink-0" />
         {label}
         {props.hint && (
           <span className="min-w-0 flex-1 truncate text-right text-xs font-normal" title={props.hint}>
             {props.hint}
           </span>
         )}
-        <ChevronDown size={15} className="chevron-rotate shrink-0" />
+        <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate shrink-0" />
       </Pressable>
       {open && <div className="pb-1 pt-1">{props.children}</div>}
     </div>
@@ -91,7 +92,7 @@ export function HelpSection(props: {
             {props.hint}
           </span>
         )}
-        <ChevronDown size={15} className="help-chevron shrink-0 text-dim" />
+        <ChevronDown size={ICON_SIZE.sm} className="help-chevron shrink-0 text-dim" />
       </summary>
       {props.children}
     </details>

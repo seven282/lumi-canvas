@@ -1,5 +1,7 @@
 // 图片精修： one dialog, four tools for a card with a picture
 import { api } from "../../api";
+import { ICON_SIZE } from "../../lib/tokens";
+import { fetchRequired } from "../../lib/export-fetch";
 import { copyText as copyTextCompat } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/cutout";
 import { GRID_PRESETS, VIEW_PRESETS, cleanReversePrompt, gridTiles,
@@ -24,7 +26,7 @@ const TABS: { key: RefineTab; label: string; icon: typeof ScanSearch }[] = [
   { key: "layers", label: "拆图层", icon: Layers },
 ];
 async function loadSourceImage(node: CanvasNode): Promise<HTMLImageElement> {
-  const res = await fetch(node.imageUrl ?? "");
+  const res = await fetchRequired(node.imageUrl ?? "");
   if (!res.ok) throw new Error("图片读取失败，确认这张卡的图片能打开");
   const url = URL.createObjectURL(await res.blob());
   try {
@@ -287,7 +289,7 @@ export function ImageRefineDialog(props: {
               onClick={() => setTab(key)}
               active={tab === key} size="xs" className="flex-1 justify-center gap-1 px-1 py-2 whitespace-nowrap text-xs text-label"
             >
-              <Icon size={15} /> {label}
+              <Icon size={ICON_SIZE.sm} /> {label}
             </ToggleChip>
           ))}
         </div>
@@ -303,7 +305,7 @@ export function ImageRefineDialog(props: {
                 disabled={busy != null}
                 onClick={() => void runReverse()}
               >
-                {busy === "reverse" ? <Spinner size={15} /> : <Wand2 size={15} />}
+                {busy === "reverse" ? <Spinner size={ICON_SIZE.sm} /> : <Wand2 size={ICON_SIZE.sm} />}
                 {busy === "reverse" ? "正在看图反推…" : "反推这张图的提示词"}
               </Button>
             ) : (
@@ -349,7 +351,7 @@ export function ImageRefineDialog(props: {
                 )}
                 <div className="flex flex-wrap gap-2">
                   <Button variant="ghost" size="sm" className="gap-1"  aria-label="复制英文提示词" onClick={() => void copyText(result.promptEn, "英文提示词")} >
-                    <Copy size={15} /> 复制英文
+                    <Copy size={ICON_SIZE.sm} /> 复制英文
                   </Button>
                   <Button variant="primary" size="sm"  aria-label="存为提示词卡" disabled={busy != null} onClick={() => void savePromptCard()} >
                     存为提示词卡
@@ -414,7 +416,7 @@ export function ImageRefineDialog(props: {
               disabled={busy != null}
               onClick={() => void runGrid()}
             >
-              {busy?.startsWith("grid") ? <Spinner size={15} /> : <Grid2x2 size={15} />}
+              {busy?.startsWith("grid") ? <Spinner size={ICON_SIZE.sm} /> : <Grid2x2 size={ICON_SIZE.sm} />}
               {busy?.startsWith("grid") ? `切分落卡中 ${busy.slice(5)}…` : `切成 ${grid.cols * grid.rows} 张卡`}
             </Button>
           </div>
@@ -435,7 +437,7 @@ export function ImageRefineDialog(props: {
                 }}
                 variant="surface" size="lg" className="w-full rounded-card gap-3 px-4 py-3"
               >
-                <Rotate3d size={17} className="shrink-0 text-accent" />
+                <Rotate3d size={ICON_SIZE.md} className="shrink-0 text-accent" />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">{preset.label}</span>
                   <span className="ui-trunc-dim" title={preset.desc}>{preset.desc}</span>
@@ -455,7 +457,7 @@ export function ImageRefineDialog(props: {
               disabled={busy != null}
               onClick={() => void runLayers()}
             >
-              {busy === "layers" ? <Spinner size={15} /> : <Layers size={15} />}
+              {busy === "layers" ? <Spinner size={ICON_SIZE.sm} /> : <Layers size={ICON_SIZE.sm} />}
               {busy === "layers" ? "正在拆图层…" : "拆成主体层 + 背景层"}
             </Button>
           </div>

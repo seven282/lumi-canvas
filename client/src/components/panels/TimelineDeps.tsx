@@ -1,5 +1,6 @@
 // Shot dependency graph + final-cut checklist （镜头依赖图 /
 import { useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { CheckCircle2, ChevronDown, CircleAlert, Network } from "lucide-react";
 import { parseDurationSeconds } from "../../lib/primitives";
 import { shotDependencyGraph } from "../../lib/shot-deps";
@@ -22,12 +23,12 @@ function Fold(props: {
         onClick={() => setOpen((o) => !o)}
         variant="bare" size="xs" className="w-full gap-1.5 py-1 text-xs text-dim"
       >
-        <Network size={13} className="shrink-0" />
+        <Network size={ICON_SIZE.xs} className="shrink-0" />
         {props.label}
         <span className="min-w-0 flex-1 truncate font-normal" title={props.summary}>
           {props.summary}
         </span>
-        <ChevronDown size={15} className="chevron-rotate shrink-0" />
+        <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate shrink-0" />
       </RowButton>
       {open && <div className="pb-1.5">{props.children}</div>}
     </div>
@@ -124,9 +125,9 @@ export function TimelineDeps(props: {
                 }}
               >
                 {item.pass ? (
-                  <CheckCircle2 size={15} className="shrink-0 text-success" />
+                  <CheckCircle2 size={ICON_SIZE.sm} className="shrink-0 text-success" />
                 ) : (
-                  <CircleAlert size={15} className="shrink-0 text-warning" />
+                  <CircleAlert size={ICON_SIZE.sm} className="shrink-0 text-warning" />
                 )}
                 <span className="shrink-0 font-semibold">{item.label}</span>
                 <span className="min-w-0 flex-1 text-dim">

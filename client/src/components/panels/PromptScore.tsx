@@ -1,6 +1,7 @@
 // Prompt score （提示词评分， v1.2.9 split from AiPanels): score,
 // grade and the missing dimensions, live under the instruction box.
 import { Gauge } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { scorePrompt } from "../../lib/prompt-score";
 
 export function PromptScore(props: { text: string }) {
@@ -13,7 +14,7 @@ export function PromptScore(props: { text: string }) {
       aria-label={`提示词评分 ${result.score} 分，${result.grade}`}
     >
       <p className="ui-row-title">
-        <Gauge size={13} className="shrink-0 text-accent" />
+        <Gauge size={ICON_SIZE.xs} className="shrink-0 text-accent" />
         提示词评分 {result.score} 分 · {result.grade}
         <span className="font-normal text-dim">
           {result.dimensions

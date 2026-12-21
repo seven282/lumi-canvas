@@ -14,7 +14,7 @@ import { type CanvasNode } from "../lib/types";
 import { shotTimeRanges, buildSrt, buildEditList, buildEdl, buildFcpxml, buildOtio, buildXmeml, buildQcReport, qcSummary } from "../lib/video";
 import { buildAss, subtitleCuesOf, subtitleFontSize, subtitleStyleOf, translationCoverage } from "../lib/timeline-keyframes";
 import { useCallback } from "react";
-import type { ExportsProps } from "./useExports";
+import type { ExportsProps } from "./useExportsProps";
 
 export function useExportDocs(props: ExportsProps) {
   const {

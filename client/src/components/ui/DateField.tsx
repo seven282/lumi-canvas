@@ -1,5 +1,6 @@
 // DateField (v1.4.9 UI round): the one date control for board
 import { CalendarDays, X } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { useEffect, useRef, useState } from "react";
 import { dateChipLabel, normalizeDue } from "../../lib/card-due";
 import { IconButton, ToggleChip } from "./Button";
@@ -56,7 +57,7 @@ export function DateField(props: {
         onClick={() => setEditing(true)}
         className="min-h-0 px-1.5 py-1"
       >
-        <CalendarDays size={13} aria-hidden="true" />
+        <CalendarDays size={ICON_SIZE.xs} aria-hidden="true" />
         {value ? dateChipLabel(value) : "设日期"}
       </ToggleChip>
       {value && (

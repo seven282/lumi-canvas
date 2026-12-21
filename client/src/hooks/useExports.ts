@@ -10,46 +10,22 @@ import { makeZipBlobAsync, type ZipPartEntry } from "../lib/zip-async"; import {
 import { CUTOUT_DEFAULTS } from "../lib/cutout";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData, buildPromptsText } from "../lib/export-pack";
 import { imageExt } from "../lib/image-canvas";
-import { fetchExportImages } from "../lib/export-fetch";
+import { fetchExportImages, fetchRequired } from "../lib/export-fetch";
 import { computeCutoutAsync, cutoutToCanvas, cutoutBBox, cropCanvas, canvasToPngBlob } from "../lib/image-tools";
 import { loadImageElement } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
 import { exportVideoPackFile } from "../lib/video-pack";
-import { type PatchBoard } from "../lib/board-patch";
 import { editShotsOf } from "../lib/prompt-pack";
 import { exportFileName, saveNoticeText, requestSaveTarget, exportStamp, saveBlob, type SaveTarget } from "../lib/save-file";
-import { type CanvasEdge, type CanvasNode } from "../lib/types";
-import type { AutoBackupPrefs } from "../lib/prefs";
+import { type CanvasNode } from "../lib/types";
 import { shotTimeRanges, buildSrt, buildEditList, buildQcReport } from "../lib/video";
-import { useCallback, type Dispatch, type SetStateAction } from "react";
+import { useCallback } from "react";
 import { useExportDocs } from "./useExportDocs";
 import { useExportCode } from "./useExportCode";
 import { useAutoBackup } from "./useAutoBackup";
 import { useImportFile } from "./useImportFile";
-
-export interface ExportsProps {
-  activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
-  activeBoardId: number | null;
-  autoBackup: AutoBackupPrefs;
-  edges: CanvasEdge[];
-  exportBusy: string | null;
-  invalidateBoard: (reason: string) => void;
-  invalidateWorkspace: () => void;
-  patchBoard: PatchBoard;
-  logClient: (action: string, detail: string) => void;
-  nodeById: Map<number, CanvasNode>;
-  nodes: CanvasNode[];
-  readOnly: boolean;
-  saveAutoBackup: (next: AutoBackupPrefs) => void;
-  selectedIds: number[];
-  serverNodes: CanvasNode[];
-  setBoardId: Dispatch<SetStateAction<number | null>>;
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
-  setExportBusy: Dispatch<SetStateAction<string | null>>;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setSelectedId: (id: number | null) => void;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
-}
+import type { ExportsProps } from "./useExportsProps";
+export type { ExportsProps } from "./useExportsProps";
 
 export function useExports(props: ExportsProps) {
   const {
@@ -351,7 +327,7 @@ export function useExports(props: ExportsProps) {
           await new Promise((resolve) => window.setTimeout(resolve, 30));
           let objectUrl = "";
           try {
-            const res = await fetch(node.imageUrl ?? "");
+            const res = await fetchRequired(node.imageUrl ?? "");
             if (!res.ok) throw new Error("fetch failed");
             const blob = await res.blob();
             objectUrl = URL.createObjectURL(blob);

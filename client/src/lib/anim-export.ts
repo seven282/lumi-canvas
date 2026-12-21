@@ -1,4 +1,5 @@
 import { type AnimSettings, animFramePlan, animPresetOf, animProgressAt, animTransform, createGifEncoder, exportDurationSec, extractWebpFramePayload, muxAnimatedWebp } from "./animation";
+import { fetchRequired } from "./export-fetch";
 import { createGifWorkerEncoder } from "./gif-worker";
 import { sanitizeFileBase } from "./primitives";
 import { loadImageElement } from "./image-hash-annotations";
@@ -62,7 +63,7 @@ export async function renderAnimatedBlob(
   format: AnimExportFormat,
   onProgress?: (pct: number) => void,
 ): Promise<{ blob: Blob; ext: string }> {
-  const res = await fetch(imageUrl);
+  const res = await fetchRequired(imageUrl);
   if (!res.ok) throw new Error("图片读取失败，确认这张卡的图片能打开");
   const objectUrl = URL.createObjectURL(await res.blob());
   try {
