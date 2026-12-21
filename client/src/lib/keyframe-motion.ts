@@ -456,6 +456,15 @@ export function smoothIssues(
     if ((d.negative ?? "").trim() && !/变形/.test(d.negative ?? ""))
       add("负面词缺防变形约束",
         { negative: `${d.negative}，变形，多余肢体，斑点错位` });
+    if (d.bgFrame === "双层") {
+      add("背景双层框线警告", { bgFrame: "无" });
+    }
+    if (i > 0) {
+      const bg = (d.bgColor ?? "").trim().toLowerCase();
+      const pbg = (shots[i - 1]!.data.bgColor ?? "").trim().toLowerCase();
+      if (bg && pbg && bg !== pbg)
+        add(`背景不统一：${pbg} → ${bg}`, { bgColor: pbg });
+    }
     if (d.compLock === "1" && !charPosOf(d)) {
       issues.push({ shotId: shot.id,
         label: `镜 ${i + 1} 构图锁定缺角色位置`,

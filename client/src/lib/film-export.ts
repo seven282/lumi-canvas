@@ -219,7 +219,8 @@ export async function exportMergedFilm(
     const dx = /晃|摇/.test(camera)
       ? 7 * Math.sin(elapsed * 2 * Math.PI * 6) * (1 - progress * 0.6)
       : 0;
-    ctx.fillStyle = "#fff4e2";
+    ctx.fillStyle = /^#[0-9a-f]{6}$/i.test(segData.bgColor ?? "")
+      ? segData.bgColor! : "#fff4e2";
     ctx.fillRect(0, 0, W, H);
     const clip = videos.get(seg.shotId);
     const img = images.get(seg.shotId);

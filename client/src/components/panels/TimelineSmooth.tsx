@@ -19,7 +19,8 @@ import {
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Form";
 import { Slider, Switch } from "../ui/Toggles";
-import { Input } from "../ui/Input";
+import { ColorInput, Input } from "../ui/Input";
+import { CONTENT_CREAM } from "../../lib/tokens";
 
 const PROPS: {
   key: keyof Omit<PropKeyframe, "t">; label: string;
@@ -306,6 +307,11 @@ export function TimelineSmooth(props: {
               min={0} max={15} step={1}
               onChange={(v) => patch({ pushCap: String(Math.round(v)) })} />
             <span className="text-xs text-dim">{pushCapOf(data)}%</span>
+            <span className="ui-label shrink-0">背景色</span>
+            <ColorInput aria-label="背景色"
+              value={/^#[0-9a-f]{6}$/i.test(data.bgColor ?? "")
+                ? data.bgColor : CONTENT_CREAM}
+              onChange={(e) => patch({ bgColor: e.target.value })} />
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="流畅开关">
             {([

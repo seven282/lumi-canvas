@@ -6,10 +6,7 @@
 /* Press feedback scale 0.97; inline transforms win. */
 button {
   transition:
-    transform var(--dur-micro) var(--ease-standard),
-    background-color var(--dur-micro) var(--ease-standard),
-    color var(--dur-micro) var(--ease-standard),
-    opacity var(--dur-micro) var(--ease-standard);
+    transform var(--dur-micro) var(--ease-standard);
 }
 button:active:not(:disabled):not(.no-press) {
   transform: scale(0.97);
@@ -17,7 +14,7 @@ button:active:not(:disabled):not(.no-press) {
 /* Centred floating buttons: centring + press compose. */
 .center-y { transform: translateY(-50%); }
 button.center-y:active:not(:disabled):not(.no-press) { transform: translateY(-50%) scale(0.97); }
-button[aria-expanded] .chevron-rotate, .help-section .help-chevron { transition: transform var(--dur-standard) var(--ease-standard); }
+button[aria-expanded] .chevron-rotate, .help-chevron { transition: transform var(--dur-standard) var(--ease-standard); }
 button[aria-expanded="true"] .chevron-rotate { transform: rotate(180deg); }
 @media (hover: hover) {
   .icon-lift:hover svg {
@@ -30,9 +27,7 @@ button[aria-expanded="true"] .chevron-rotate { transform: rotate(180deg); }
 
 /* Form fields: border + soft ring arrive together on focus */
 input, textarea, select {
-  transition:
-    border-color var(--dur-micro) var(--ease-standard),
-    box-shadow var(--dur-micro) var(--ease-standard);
+  transition: box-shadow var(--dur-micro) var(--ease-standard);
 }
 input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
 
@@ -40,7 +35,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 .node-card {
   transition:
     box-shadow var(--dur-standard) var(--ease-standard),
-    border-color var(--dur-micro) var(--ease-standard),
     transform var(--dur-standard) var(--ease-standard);
 }
 .node-card--dragging {

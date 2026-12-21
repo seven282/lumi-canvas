@@ -48,6 +48,7 @@ export const CONTENT_INK = "#17171a";
 export const CONTENT_PAPER = "#ffffff";
 export const CONTENT_BLACK = "#000000";
 export const CONTENT_MIST = "#f4f4f6";
+export const CONTENT_CREAM = "#fff4e2";
 export const CONTENT_SHAPE_FILL = "#2f8fc4";
 /** Text-card colour swatches (stored into card data on pick). */
 export const CONTENT_SWATCHES = [

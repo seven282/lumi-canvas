@@ -66,14 +66,14 @@ export const GLOSSARY_F = `
 解散所选卡片所在的编组=Ungroup the selected cards|先不刷=Not now|防崩坏=Anti-distortion|必须修=Must fix|棋盘格=Checkerboard
 局部修补=Spot repair|打磨=Polish|粗=Bold
 键盘选中卡后，顶栏、图层方向键和属性面板都可用键盘操作；焦点环在深浅主题下都可见。=Keyboard works across chrome and panels.
-还没找到相似的卡，给卡片补标题或标签后推荐会更准。=No similar cards yet — add title or tags for better recommendations.
+还没找到相似的卡，给卡片补标题或标签后推荐会更准。=No similar cards; add tags.
 越高风格越浓烈夸张，越低越朴素克制。默认 50 不加额外要求。=Higher bolder, lower plainer. 50 neutral.
 恢复后消失（当前新增）=Gone after restore (added since)
 涂抹区域要变成什么，如：换成一顶红色帽子=What should the painted area become, e.g. a red hat
 补回笔刷，在图上涂抹补回被误删的主体=Restore brush — paint over image to bring back subject
-暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来=Dark preview; saved theme unchanged, hard-coded colours exposed
-已拦截不安全链接：只允许打开 http/https、邮箱和电话链接=Blocked unsafe link: only http/https, email and phone links may open
-图层内容太多了，先删掉一层或缩短文字再保存=Too much layer content — delete layer or shorten text, then save|测量中=Measuring
+暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来=Dark preview; theme unchanged
+已拦截不安全链接：只允许打开 http/https、邮箱和电话链接=Unsafe link blocked
+图层内容太多了，先删掉一层或缩短文字再保存=Layer too big; trim then save|测量中=Measuring
 浏览器不提供=Not provided by the browser|近 14 天（柱下为日期）=Last 14 days (dates under bars)|拥抱=Hug|胜利=Victory
 陪伴=Companionship|奔跑=Running|希望=Hope|眼泪=Tears|秘密=Secret|想念=Longing|回忆=Memory|孤单=Lonely|平静=Calm|低沉=Low|青柠=Lime
 靛=Indigo|石板灰=Slate grey|鼠尾草=Sage|宋体=Songti|楷体=Kaiti|客厅=Living room|卧室=Bedroom|厨房=Kitchen|办公室=Office|公园=Park
@@ -86,7 +86,7 @@ export const GLOSSARY_F = `
 低频格式收在更多格式。=Low-frequency formats live under More formats.
 分层显隐锁定排序，导出自动合并。=Show, hide, lock and reorder layers; export merges them.
 视觉层级一扫能懂=Visual hierarchy readable at a glance|大标题副题=Heading and subtitle
-副标题补充说明，让访客三秒内知道这是什么、能做什么。=A subtitle that tells visitors in three seconds what this is and does.
+副标题补充说明，让访客三秒内知道这是什么、能做什么。=Subtitle: what it is, in 3s.
 摘要三行以内，勾起阅读兴趣，不重复标题信息。=Three-line hook summary.
 系统今晚 23:00 维护=Maintenance tonight at 23:00|团队晨会=Team standup|健身=Workout|另=another|摊=spread|们=|择=choose|编=group
 散=disperse|刷=refresh|深=deep|浅=light|崩=collapse|坏=bad|录=record|准=accurate|觉=feel|现=now|额外=extra|消=disappear
@@ -113,10 +113,10 @@ export const GLOSSARY_F = `
 UI 设计保存失败，改动可能没存上，请重新打开检查=Save failed; reopen to check
 主体库没读出来=Subject library failed to load|主体资产包没读出来=Subject packs failed to load
 主体还在，可能是网络问题。=Your subjects are still there — it may be network issue.
-主体包还在，可能是网络问题。=Your subject packs are still there — it may be network issue.
+主体包还在，可能是网络问题。=Packs safe; network issue?
 重新读取主体库=Reload the subject library|重新读取主体资产包=Reload subject packs
 其他项目资产没读出来=Assets from other projects failed to load
-本项目结果还能搜，可能是网络问题。=Results in this project still work — it may be network issue.
+本项目结果还能搜，可能是网络问题。=Results safe; network issue?
 重新读取其他项目资产=Reload assets from other projects
 其他项目资产还没读出来，先重新读取，或清掉重搜本项目。=Other projects not loaded — reload or clear search.
 生成历史没读出来=Generation history failed to load
@@ -133,23 +133,23 @@ AI 模型=AI models|AI 模型设置=AI model settings|关闭 AI 模型设置=Clo
 如 gpt-4o-mini=e.g. gpt-4o-mini|如 deepseek-chat=e.g. deepseek-chat|如 qwen-plus=e.g. qwen-plus
 如 moonshot-v1-8k=e.g. moonshot-v1-8k|如 glm-4-flash=e.g. glm-4-flash
 如 openai/gpt-4o-mini=e.g. openai/gpt-4o-mini
-对话里配自己的模型，失败回落内置。=Configure own model in chat; failures fall back to built-in one.|已回复=replied
+对话里配自己的模型，失败回落内置。=Own model in chat; fallback built-in.|已回复=replied
 服务端=server|只存在=only stored|自己的模型，失败回落内置=Your own model, built-in fallback|使用中=In use
 已切换到这个模型=Switched to this model|显示 Key=Show key|隐藏 Key=Hide key|再想想=Keep it|取消删除模型=Cancel deleting model
 确认删除模型=Confirm deleting model
-确定删除这个模型？Key 一并删掉，不能恢复。=Delete this model? The key goes with it and cannot be recovered.
+确定删除这个模型？Key 一并删掉，不能恢复。=Delete model and its key?
 模型已保存，已切换到这个模型=Model saved and switched to it
-接口地址必须用 https，Key 不能明文传输。=The base URL must use https so key is never sent in plain text.
-接口地址格式不对，应是 https://… 的完整地址。=That base URL is malformed — it should be full https://… address.|已保存（=Saved (
+接口地址必须用 https，Key 不能明文传输。=Base URL must be https.
+接口地址格式不对，应是 https://… 的完整地址。=Malformed URL; use full https://|已保存（=Saved (
 ），留空不改=), leave blank to keep|添加自己的模型=Add your own model|模型读取失败 · 重试=Models failed to load · Retry
 清空全部 Key=Clear all keys|确认清空全部 Key？配置保留，Key 全部抹掉。=Clear every key? Configs stay, keys are wiped.
 确认清空=Clear all|取消清空=Cancel clearing|放弃未保存的修改？=Discard unsaved changes?|放弃修改=Discard|继续编辑=Keep editing
 使用厂商默认地址=Use vendor default URL|改地址后重新填 Key=Re-enter the key after changing the URL
 Key 已清空，重新填=Key was cleared — enter it again
-改地址后需重新填 Key 才能测试或保存，避免已存的 Key 被发到新地址。=Re-enter key after URL changes; stored keys never go to new addresses.
+改地址后需重新填 Key 才能测试或保存，避免已存的 Key 被发到新地址。=Re-enter key after URL change.
 卡片上下文将发送到=Card context will be sent to|，确认无误再点一次保存。=— tap Save again to confirm.|模型没读出来=Models failed to load
 配置还在，可能是网络问题。=Your configs are still there — it may be network issue.
-选厂商或填自定义的 OpenAI 兼容地址、模型名和 Key。=Pick vendor or enter custom OpenAI-compatible URL, model name and key.
+选厂商或填自定义的 OpenAI 兼容地址、模型名和 Key。=Vendor or custom URL/model/key.
 已配=Configured|全部 Key 已清空，配置保留=All keys cleared, configs kept|清空失败，请再试一次=Clear failed, please retry
 自有模型拒绝了 Key，已回落内置=Your model rejected the key; fell back to built-in
 自有模型响应超时，已回落内置=Your model timed out; fell back to built-in
@@ -158,9 +158,9 @@ Key 已清空，重新填=Key was cleared — enter it again
 自有模型没连上，已回落内置=Your model was unreachable; fell back to built-in|发到主对话=, sent to the main chat
 模型写好，检查后写回卡片=model — review before writing back|正在读取已配置的模型=Loading configured models
 还没有配置自己的模型=No own model configured yet
-演示模式：隐藏工具栏，逐张走卡片=Presentation mode: hide toolbar and step through cards
+演示模式：隐藏工具栏，逐张走卡片=Presentation mode: hide the toolbar and step through cards
 暂不刷新，继续看当前版=Not now — keep viewing this version
-首尾帧：挂首帧图和尾帧图=First/last frames: attach first and last frame images
+首尾帧：挂首帧图和尾帧图=First/last frames: attach the first and last frame images
 已移入回收站，可恢复=Moved to trash — you can restore it|已彻底删除，图片一并清理=Deleted forever, images cleaned up too
 先填场景或动作，再复制=Fill in the scene or action first, then copy
 用模板新建失败，请再试一次=Could not create from the template — please try again
@@ -170,7 +170,7 @@ Key 已清空，重新填=Key was cleared — enter it again
 ，联网自动同步=, and sync automatically when back online|只读预览中，点击退出只读=Read-only preview on — tap to exit
 刷新画布到最新版=Refresh the canvas to the latest version|优化=optimize|语义化=semantic|转化率=conversion rate|几乎=almost
 这么=this|要么=either|只读预览=Read-only preview
-选中卡看卡内图层；现在是全部卡片的叠放顺序。=Select card to see its layers; this is stacking order of all cards.
+选中卡看卡内图层；现在是全部卡片的叠放顺序。=Select a card for its layers.
 拖行调顺序，点图层改内容；导出时自动合并。=Drag rows to reorder, tap layer to edit; export merges them.
 拖行调整叠放顺序；选中卡可切到卡内图层。=Drag rows to change stacking; select card for its layers.
 按 iOS 规范生成，生成后在编辑器继续改。=Generated to iOS rules; keep editing in editor afterwards.
@@ -186,12 +186,12 @@ Key 已清空，重新填=Key was cleared — enter it again
 画布上自动播放；导出 JSON 完整无损，表达式不在画布运行。=Autoplays; JSON lossless, no expressions.
 涂抹后应用，烧进图片。=Paint, then apply to burn into the image.
 涂抹区域后写要求，只换涂抹处。=Paint area and describe change; only that area is replaced.
-拆成主体层和背景层，可单独换背景。=Splits into subject and background layers; swap background on its own.
-把音频连到镜头，时间线与字幕自动带上=Link audio to shot; timeline and subtitles include it automatically
+拆成主体层和背景层，可单独换背景。=Subject/bg layers; swap bg alone.
+把音频连到镜头，时间线与字幕自动带上=Link audio; auto-included
 音量等在更多设定里改。=Volume and more live in More settings.|加载更多模板=Load more templates
 加载更多主体资产包=Load more subject packs|加载更多回收站项目=Load more trash items|个主体（共=subjects (of|张无效卡已跳过=invalid cards skipped
 个非文本字段已跳过=non-text fields skipped|条无效连线已跳过=invalid links skipped|正在打包图片=Packing images
-去脚下阴影：去掉主体脚下的地面阴影和残留灰影=Remove ground shadow: strip shadow under subject and grey residue
+去脚下阴影：去掉主体脚下的地面阴影和残留灰影=Remove ground shadow/residue
 去脚下阴影=Remove ground shadow|边缘收缩/扩张=Edge shrink/expand|原图已透明，自动去掉残留白边和脚下阴影=Transparent; fringe/shadow auto-removed
 收 =Shrink |扩 =Expand |
 一键补齐缺项=Fill missing items|一键补齐镜头质检缺项：景别运镜光线节拍主体引用首尾帧负面词=Fill QC gaps in one tap
@@ -219,7 +219,7 @@ Key 已清空，重新填=Key was cleared — enter it again
 每镜单独提交：首帧图 + 连线主体的定妆图 + 提示词/负面词/时长。失败只重出该镜；成片回镜头卡，合并导出成片优先用真视频段。=Per shot submit; only failures re-run.
 填自己的可灵 / Seedance / Vidu / 通义万相 / 海螺 / Veo Key，逐镜带首帧和定妆图生成。没有 Key 时，合并导出成片的图片动画仍可兜底。=Your vendor key generates per shot; else image animation.
 火山方舟控制台开通的模型 ID=Model ID enabled in the Volcengine Ark console|通义万相 · 视频=Wanxiang · video
-提交中（首帧 + 主体参考图）…=Submitting (first frame + subject references)…|主体按首帧画面自然动起来，构图不变=Subject moves naturally from first frame, composition unchanged
+提交中（首帧 + 主体参考图）…=Submitting (first frame + subject references)…|主体按首帧画面自然动起来，构图不变=Natural move, composition fixed
 已停止等待，任务可能还在服务商那边生成。=Stopped waiting; task may still be generating at vendor.|配置=Configure
 只有画布所有者能用自己的视频模型生成。=Only canvas owner can generate with their video model.|参考图格式不对，只支持 PNG/JPEG/WebP 图片。=Reference image format unsupported; PNG/JPEG/WebP only.
 这个模型配置不存在了，刷新后再试。=This model config is gone; refresh and retry.|选的不是视频模型，在 AI 模型设置里添加视频模型。=Not a video model; add one in AI model settings.
@@ -234,15 +234,15 @@ Key 已清空，重新填=Key was cleared — enter it again
 视频下载被重定向到内网地址，已拒绝。=Video download redirected to a LAN address; refused.|生成视频超过 96MB，已停止下载。=Generated video exceeds 96MB; download stopped.
 下载到的不是 MP4/WebM 视频，已丢弃。=Downloaded file is not MP4/WebM; discarded.|视频模型没有聊天测试接口，保存后在时间线「图生视频」里逐镜生成验证。=No chat test; verify in timeline.
 字幕双重文字=Double subtitle text|字幕完整显示=Subtitle fully shown|字幕台词时长=Subtitle line timing|字幕与台词一致=Subtitle matches dialogue|一键修复字幕=Fix subtitles|字幕轨文字=Subtitle track text|画面内置文字=Burned-in picture text|字幕开始秒=Subtitle start (s)|字幕无双重/不截断=Subtitles single-layer, untruncated
-画面有内置文字、字幕轨也有字，两层会打架，只留一层=Burned-in text and subtitle track both present; keep one layer|只有画面内置文字一层，无双重字幕=Only the burned-in layer; no double subtitles|只有字幕轨一层，无双重字幕=Only the subtitle track; no double subtitles|有台词但没字幕，观众只能听=Dialogue without subtitles|字幕在显示窗口内读得完=Subtitle readable within its window|无台词无字幕=No dialogue, no subtitle|无台词，不占字幕时长=No dialogue; no subtitle time needed|字幕与台词一致=Subtitle matches the dialogue|去重只留画面内置文字一层=Deduped to the burned-in layer only|字幕已与台词对齐=Subtitle re-synced to dialogue|已按台词补上字幕=Subtitle added from dialogue|字幕单层、完整显示、台词读得完、与台词一致=Subtitles single-layer, fully shown, readable, matching dialogue|一键修复字幕：去重只留一层、提前开始或延长台词、字幕与台词对齐=Fix subtitles: one layer, match dialogue|字幕问题需手动处理（画面内置文字请重出该镜）=Subtitle issue: handle manually|留空按台词自动生成；与画面内置文字重复会被质检拦下=Empty = from dialogue; dup flagged|生成画面里已经烧进去的文字（没有留空）；与字幕轨重复即双层字幕=Burned-in text (empty if none); duplicating track doubles subtitles|如：0.5；太晚开始台词会被截断=e.g. 0.5; starting too late truncates the line
+画面有内置文字、字幕轨也有字，两层会打架，只留一层=Double text; keep one layer|只有画面内置文字一层，无双重字幕=Only the burned-in layer; no double subtitles|只有字幕轨一层，无双重字幕=Only the subtitle track; no double subtitles|有台词但没字幕，观众只能听=Dialogue without subtitles|字幕在显示窗口内读得完=Subtitle readable within its window|无台词无字幕=No dialogue, no subtitle|无台词，不占字幕时长=No dialogue; no subtitle time needed|字幕与台词一致=Subtitle matches the dialogue|去重只留画面内置文字一层=Deduped to the burned-in layer only|字幕已与台词对齐=Subtitle re-synced to dialogue|已按台词补上字幕=Subtitle added from dialogue|字幕单层、完整显示、台词读得完、与台词一致=Subtitles: one layer, full, matching|一键修复字幕：去重只留一层、提前开始或延长台词、字幕与台词对齐=Fix subtitles: one layer, match dialogue|字幕问题需手动处理（画面内置文字请重出该镜）=Subtitle issue: handle manually|留空按台词自动生成；与画面内置文字重复会被质检拦下=Empty = from dialogue; dup flagged|生成画面里已经烧进去的文字（没有留空）；与字幕轨重复即双层字幕=Burned-in text; dup doubles subs|如：0.5；太晚开始台词会被截断=e.g. 0.5; starting too late truncates the line
 画面内置文字「=Burned-in text "|」与字幕轨重复，成片会出现双层字幕=" duplicates subtitle track; film would show double subtitles|字幕 =Subtitle | 字约需 = chars need about | 秒读完，显示窗口只有 =s to read; window is only | 秒，会看不全=s, it will not be fully seen|台词约需 =Line needs about | 秒，=s, | 秒才开始，=s start, | 镜头 =shot | 秒内读不完会被截断=s cannot finish; it will be truncated| 秒，镜头内读得完不截断=s; readable within the shot|字幕「=Subtitle "|」与台词「=" vs dialogue "|」对不上，观众会出戏=" mismatch breaks immersion|字幕提前到 =Subtitle moved earlier to | 秒开始=s|镜头延长到 =Shot extended to | 秒，台词读得完=s so the line finishes|个镜头字幕有问题（双重文字/截断/对不上），镜头质检里一键修复= shots: subtitle issues; fix in QC|字幕已修复：=Subtitles fixed: |，保存后质检更新=; save to refresh QC
 保存后质检更新=save to refresh QC|镜头字幕有问题=shots have subtitle issues|双重文字=double text|对不上=mismatch|镜头质检里一键修复=fix in shot QC|字幕已修复=Subtitles fixed|提前开始=start earlier|延长台词=extend the line
 秒=seconds
 镜头=shot|才开始=only starts at
 与字幕轨重复，成片会出现双层字幕=duplicates subtitle track; double subtitles in film|字约需=chars need about|秒读完，显示窗口只有=s to read; window is only|会看不全=will not be fully seen|秒才开始，镜头=s start, shot|秒内读不完会被截断=s cannot finish; truncated|与台词=vs dialogue|对不上，观众会出戏=mismatch breaks immersion|个镜头字幕有问题=shots have subtitle issues
 
-转场衔接=Transition join|视觉锚点=Visual anchor|切点时机=Cut timing|首尾帧衔接=First/last frame handoff|最后一镜，无需转场=Last shot; no transition needed|写一个与相邻镜共用的画面元素，叠化才不漂=Shared element with neighbour shot; dissolve stays put|上一镜尾帧与本镜首帧不是同一张，接缝可能跳变=Previous last frame differs from this first frame; join may jump|首尾帧衔接已对上=Frame handoff aligned|未挂首尾帧，靠视觉锚点衔接=No frames hung; join relies on the visual anchor|定切点时机（动作落点/眨眼时切），切在动作中间会跳=Set cut timing (on action landing / blink); cutting mid-action jumps|锚点「=Anchor "|」与相邻镜对齐叠化=" aligned with neighbouring shots|上一镜锚点「=Previous anchor "|」到这镜断了，补同一锚点衔接=" breaks at this shot; carry the same anchor|切点 =Cut at | 秒超过镜头 =s exceeds shot | 秒，切不到=s; unreachable|切点：=Cut:
-流畅=Smooth|画中画=Picture-in-picture|画中画轨=PiP track|蒙版=Mask|补帧=Frame interpolation|运动模糊=Motion blur|掉帧=Dropped frames|掉帧质检=Dropped-frame QC|贝塞尔=Bezier|速度曲线=Speed curve|属性关键帧=Property keyframes|生成关键帧=Generation keyframes|吸附切点=Snap to cut|导出帧率=Export fps|动效预设=Motion preset|蒙版位置=Mask position|蒙版擦除=Mask wipe|线性蒙版擦除=Linear mask wipe|斜切蒙版=Diagonal mask|画中画淡入=PiP fade|画中画缩放=PiP zoom|硬切·动作匹配（默认）=Hard cut (default)|推近上限=Push-in cap|过大易变形=too high, deforms|运镜推近上限百分比=Push-in cap %|防变形=Anti-deform|%，默认 5=%, default 5|动作分级=Action level|静止=Still|小幅=Small|大幅=Large|主体绑定=Subject binding|未绑定=Unbound|已绑定=Bound|主体引用=Subject ref|主体卡名/@名=subject name/@|变形质检=Deform QC|未检=Unchecked|通过=Pass|变形=Deformed|待重生成=Regenerate|待检=To check|主体贴边，安全框警告=edge warning|主体占比=subject size|贴边易裁切变形=edge deform|推近上限过大易变形=push cap too high|大幅动作叠推近，易变形=large+push deforms|主体绑定矛盾：已绑定但无主体引用=bound without ref|变形质检未过（耳朵/鹿角/斑点）=deform QC failed|未做变形质检（耳朵/鹿角/斑点）=deform QC pending|负面词缺防变形约束=no anti-deform negative|多余肢体=extra limbs|斑点错位=spot shift|交叉溶解=Cross dissolve|叠化+缩放=Dissolve + zoom|切点转场=Cut transition|切点转场预设=Cut transition presets|转场微调=Transition fine-tune|转场时长=Transition duration|转场时长秒=Transition seconds|转场时长毫秒=Transition milliseconds|羽化=Feather|转场羽化百分比=Transition feather %|切点偏移=Cut offset|切点偏移秒=Cut offset seconds|对齐=Align|转场对齐=Transition alignment|居中切点=Center on cut|始于切点=Start at cut|终于切点=End at cut|默认转场应用全部=Apply to all shots|将当前转场设为默认并应用全部镜头=Apply to all|已将当前转场应用全部镜头=Applied to all|角色中心 X=Character centre X|角色中心 Y=Character centre Y|占画面宽 %=of frame width %|构图锁定对齐用=for composition lock|头冗余帧手柄=Head handle|尾冗余帧手柄=Tail handle|秒；导出跳过头冗余帧=s; skipped on export|秒；建议≥0.3 供转场延续=s; ≥0.3 advised|构图未锁定：角色中心偏移=unlocked centre offset|构图锁定缺角色位置=lock needs position|尾冗余帧手柄不足 0.3 秒=tail handle under 0.3s|硬切·动作匹配=Hard cut · action match|没定转场类型，合并导出按默认硬切·动作匹配；要叠化请明说=Defaults to hard cut|画面亮度=Brightness|角色大小占比=Character size %|转场亮度峰差=brightness peak gap|易闪烁=flicker risk|角色大小差=character size gap|转场跳变=join jump|占画面高 %=of frame height %|相邻镜峰差≥15 易闪烁，质检一键对齐=gap ≥15 flickers; QC aligns|相邻镜差≥15 转场跳变=gap ≥15 jumps at join|合并导出 0.45 秒转场=merge export uses a 0.45s transition|圆形扩散=Circle diffusion|线性蒙版擦除（可选）=Linear mask wipe (optional)|斜切蒙版（可选）=Diagonal mask (optional)|线性擦除（可选）=Linear wipe (optional)|蒙版擦除（可选）=Mask wipe (optional)|叠化缩放=Dissolve zoom|线性擦除有翻页感，建议改圆形扩散=Linear wipe = page turn; use circle diffusion|一键修复=Fix all|打点=Set keyframe|速度点=Speed point|缓动曲线=Easing curve|时间线页签=Timeline tabs|当前镜=Current shot|关键帧位置=Keyframe position|已有属性关键帧=Property keyframes set|已有速度关键帧=Speed keyframes set|流畅开关=Smooth switches|镜头/字幕/流畅/导出分段，轨道固定底部。=Shots/Subtitles/Smooth/Export segments; tracks pinned at bottom.|速度关键帧慢-快-慢，过渡至少 10 帧。=Speed keyframes slow-fast-slow; transitions at least 10 frames.|全部镜头流畅设置齐全，未发现掉帧风险=All shots have smooth settings; no dropped-frame risk found|一键修复全部掉帧风险=Fix all dropped-frame risks|点下方轨道卡切换镜头=Tap a track card below to switch shots|缓动曲线（拖手柄）=Easing curve (drag handles)|缓入手柄=Ease-in handle|缓出手柄=Ease-out handle|手柄=handle|点速度点删除；变速过渡拉 S 形，建议至少 10 帧。=Tap to delete; S-curve, ≥10 frames.|补帧：导出按所选帧率采样并做帧混合插值；运动模糊：快速运动时叠加 180° 快门拖影。两者在合并导出成片时生效。=Frame-mix at export fps; 180° blur trail.|快速运动未开补帧，易掉帧=fast motion without frame interpolation; may judder|快速运动未开运动模糊，边缘生硬=fast motion without motion blur; edges look harsh|变速过渡仅=speed transition only|低于源=below source|缺切点锚帧=missing cut anchor keyframes|处速度倍率=speed multiplier here|处风险（补帧/运动模糊/变速过渡/帧率/切点锚帧）=risks (interp/blur/speed/fps/anchors)|拖滑杆改值，点「打点」写入该位置；两点之间按下方贝塞尔曲线插值。=Drag sliders, tap Set; bezier interpolates between points.|当前镜：=Current shot:|关键帧与流畅=Keyframes and smoothness|属性关键帧编辑=Property keyframe editor|速度关键帧曲线变速=Speed-curve keyframes|已有属性关键帧=Property keyframes set|已有速度关键帧=Speed keyframes set|动效预设（一键首尾关键帧）=Motion presets (one-tap first/last keyframes)|缓动贝塞尔曲线编辑=Bezier easing editor|缓动曲线预设=Easing presets|速度曲线预设=Speed presets|流畅开关=Smooth switches|掉帧质检=Dropped-frame QC
+转场衔接=Transition join|视觉锚点=Visual anchor|切点时机=Cut timing|首尾帧衔接=First/last frame handoff|最后一镜，无需转场=Last shot; no transition needed|写一个与相邻镜共用的画面元素，叠化才不漂=Shared element with neighbour shot; dissolve stays put|上一镜尾帧与本镜首帧不是同一张，接缝可能跳变=Frame handoff differs; may jump|首尾帧衔接已对上=Frame handoff aligned|未挂首尾帧，靠视觉锚点衔接=No frames hung; join relies on the visual anchor|定切点时机（动作落点/眨眼时切），切在动作中间会跳=Cut on landing/blink, not mid-action|锚点「=Anchor "|」与相邻镜对齐叠化=" aligned with neighbouring shots|上一镜锚点「=Previous anchor "|」到这镜断了，补同一锚点衔接=" breaks at this shot; carry the same anchor|切点 =Cut at | 秒超过镜头 =s exceeds shot | 秒，切不到=s; unreachable|切点：=Cut:
+流畅=Smooth|画中画=Picture-in-picture|画中画轨=PiP track|蒙版=Mask|补帧=Frame interpolation|运动模糊=Motion blur|掉帧=Dropped frames|掉帧质检=Dropped-frame QC|贝塞尔=Bezier|速度曲线=Speed curve|属性关键帧=Property keyframes|生成关键帧=Generation keyframes|吸附切点=Snap to cut|导出帧率=Export fps|动效预设=Motion preset|蒙版位置=Mask position|蒙版擦除=Mask wipe|线性蒙版擦除=Linear mask wipe|斜切蒙版=Diagonal mask|画中画淡入=PiP fade|画中画缩放=PiP zoom|硬切·动作匹配（默认）=Hard cut (default)|推近上限=Push-in cap|背景色=Background|背景框线=Bg frame|单层=Single|双层=Double|如 #fff4e2；相邻镜不一致质检提醒=e.g. #fff4e2; QC flags mismatch|背景双层框线警告=double bg frame warning|背景不统一=bg mismatch|过大易变形=too high, deforms|运镜推近上限百分比=Push-in cap %|防变形=Anti-deform|%，默认 5=%, default 5|动作分级=Action level|静止=Still|小幅=Small|大幅=Large|主体绑定=Subject binding|未绑定=Unbound|已绑定=Bound|主体引用=Subject ref|主体卡名/@名=subject name/@|变形质检=Deform QC|未检=Unchecked|通过=Pass|变形=Deformed|待重生成=Regenerate|待检=To check|主体贴边，安全框警告=edge warning|主体占比=subject size|贴边易裁切变形=edge deform|推近上限过大易变形=push cap too high|大幅动作叠推近，易变形=large+push deforms|主体绑定矛盾：已绑定但无主体引用=bound without ref|变形质检未过（耳朵/鹿角/斑点）=deform QC failed|未做变形质检（耳朵/鹿角/斑点）=deform QC pending|负面词缺防变形约束=no anti-deform negative|多余肢体=extra limbs|斑点错位=spot shift|交叉溶解=Cross dissolve|叠化+缩放=Dissolve + zoom|切点转场=Cut transition|切点转场预设=Cut transition presets|转场微调=Transition fine-tune|转场时长=Transition duration|转场时长秒=Transition seconds|转场时长毫秒=Transition milliseconds|羽化=Feather|转场羽化百分比=Transition feather %|切点偏移=Cut offset|切点偏移秒=Cut offset seconds|对齐=Align|转场对齐=Transition alignment|居中切点=Center on cut|始于切点=Start at cut|终于切点=End at cut|默认转场应用全部=Apply to all shots|将当前转场设为默认并应用全部镜头=Apply to all|已将当前转场应用全部镜头=Applied to all|角色中心 X=Character centre X|角色中心 Y=Character centre Y|占画面宽 %=of frame width %|构图锁定对齐用=for composition lock|头冗余帧手柄=Head handle|尾冗余帧手柄=Tail handle|秒；导出跳过头冗余帧=s; skipped on export|秒；建议≥0.3 供转场延续=s; ≥0.3 advised|构图未锁定：角色中心偏移=unlocked centre offset|构图锁定缺角色位置=lock needs position|尾冗余帧手柄不足 0.3 秒=tail handle under 0.3s|硬切·动作匹配=Hard cut · action match|没定转场类型，合并导出按默认硬切·动作匹配；要叠化请明说=Defaults to hard cut|画面亮度=Brightness|角色大小占比=Character size %|转场亮度峰差=brightness peak gap|易闪烁=flicker risk|角色大小差=character size gap|转场跳变=join jump|占画面高 %=of frame height %|相邻镜峰差≥15 易闪烁，质检一键对齐=gap ≥15 flickers; QC aligns|相邻镜差≥15 转场跳变=gap ≥15 jumps at join|合并导出 0.45 秒转场=merge export uses a 0.45s transition|圆形扩散=Circle diffusion|线性蒙版擦除（可选）=Linear mask wipe (optional)|斜切蒙版（可选）=Diagonal mask (optional)|线性擦除（可选）=Linear wipe (optional)|蒙版擦除（可选）=Mask wipe (optional)|叠化缩放=Dissolve zoom|线性擦除有翻页感，建议改圆形扩散=Linear wipe = page turn; use circle diffusion|一键修复=Fix all|打点=Set keyframe|速度点=Speed point|缓动曲线=Easing curve|时间线页签=Timeline tabs|当前镜=Current shot|关键帧位置=Keyframe position|已有属性关键帧=Property keyframes set|已有速度关键帧=Speed keyframes set|流畅开关=Smooth switches|镜头/字幕/流畅/导出分段，轨道固定底部。=Segments; tracks pinned bottom.|速度关键帧慢-快-慢，过渡至少 10 帧。=Slow-fast-slow, ≥10 frames.|全部镜头流畅设置齐全，未发现掉帧风险=All shots have smooth settings; no dropped-frame risk found|一键修复全部掉帧风险=Fix all dropped-frame risks|点下方轨道卡切换镜头=Tap a track card below to switch shots|缓动曲线（拖手柄）=Easing curve (drag handles)|缓入手柄=Ease-in handle|缓出手柄=Ease-out handle|手柄=handle|点速度点删除；变速过渡拉 S 形，建议至少 10 帧。=Tap to delete; S-curve, ≥10 frames.|补帧：导出按所选帧率采样并做帧混合插值；运动模糊：快速运动时叠加 180° 快门拖影。两者在合并导出成片时生效。=Frame-mix at export fps; 180° blur trail.|快速运动未开补帧，易掉帧=fast motion without frame interpolation; may judder|快速运动未开运动模糊，边缘生硬=fast motion without motion blur; edges look harsh|变速过渡仅=speed transition only|低于源=below source|缺切点锚帧=missing cut anchor keyframes|处速度倍率=speed multiplier here|处风险（补帧/运动模糊/变速过渡/帧率/切点锚帧）=risks (interp/blur/speed/fps/anchors)|拖滑杆改值，点「打点」写入该位置；两点之间按下方贝塞尔曲线插值。=Drag sliders, tap Set; bezier interpolates between points.|当前镜：=Current shot:|关键帧与流畅=Keyframes and smoothness|属性关键帧编辑=Property keyframe editor|速度关键帧曲线变速=Speed-curve keyframes|已有属性关键帧=Property keyframes set|已有速度关键帧=Speed keyframes set|动效预设（一键首尾关键帧）=Motion presets (one-tap first/last keyframes)|缓动贝塞尔曲线编辑=Bezier easing editor|缓动曲线预设=Easing presets|速度曲线预设=Speed presets|流畅开关=Smooth switches|掉帧质检=Dropped-frame QC
 导出设置=Export settings|命名规则，默认一种即可=Naming rule; the default is fine
 代码审查执行：成片回填/下载安全、快照限流、服务端字段防伪、搜索服务端化、掉帧与布局收尾=Review execution round|跨项目命中=cross-project hits|件，只显示前=items, showing first|件，缩小关键词更准=items; narrow the keywords|个主体（共=subjects (of|个，缩小关键词更准=; narrow the keywords|配乐已写入=music written to|镜=shots
 `

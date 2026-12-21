@@ -230,3 +230,19 @@ describe("防变形质检 (v1.6.65)", () => {
       expect(labels).toContain(k);
   });
 });
+
+describe("背景统一检查 (v1.6.66)", () => {
+  test("双层框线警告 + 背景色不一致一键对齐", () => {
+    const shots = [
+      { id: 1, title: "a", data: { duration: "3", bgColor: "#fff4e2" } },
+      { id: 2, title: "b", data: { duration: "3", bgColor: "#ffffff", bgFrame: "双层" } },
+    ];
+    const issues = smoothIssues(shots);
+    const labels = issues.map((i) => i.label).join(" ");
+    expect(labels).toContain("背景双层框线警告");
+    expect(labels).toContain("背景不统一");
+    const fix = Object.assign({}, ...issues.map((i) => i.fix));
+    expect(fix.bgColor).toBe("#fff4e2");
+    expect(fix.bgFrame).toBe("无");
+  });
+});
