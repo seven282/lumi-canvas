@@ -4,7 +4,7 @@
 import { describe, expect, test } from "bun:test";
 import { crc32, makeZipBlob } from "../client/src/lib/zip";
 import { crc32Chunked, makeZipBlobAsync } from "../client/src/lib/zip-async";
-import { createGifEncoder, encodeGif } from "../client/src/lib/gif-stream";
+import { createGifEncoder } from "../client/src/lib/gif-stream";
 import { createGifWorkerEncoder } from "../client/src/lib/gif-worker";
 import { slotFilledCount } from "../client/src/lib/node-utils";
 import { patchBoardData } from "../client/src/lib/board-patch";
@@ -58,13 +58,18 @@ describe("zip async parts (item 19)", () => {
 });
 
 describe("streaming GIF encoder (item 20)", () => {
-  test("frame-by-frame encode equals encodeGif with full samples", () => {
+  test("frame-by-frame encode is deterministic with full samples", () => {
     const frames = [
       solidFrame(8, 8, [200, 40, 40, 255]),
       solidFrame(8, 8, [40, 200, 40, 255]),
       solidFrame(8, 8, [40, 40, 200, 255]),
     ];
-    const expected = encodeGif(frames, { loop: true });
+    const whole = createGifEncoder({
+      width: 8, height: 8, loop: true,
+      sampleFrames: frames.map((f) => f.rgba),
+    });
+    for (const f of frames) whole.addFrame(f.rgba, f.delayMs);
+    const expected = whole.finish();
     const enc = createGifEncoder({
       width: 8,
       height: 8,

@@ -169,7 +169,7 @@ describe("UI 系统补齐 v1.6.30", () => {
 
   test("8 状态：焦点环/按压/禁用/加载/错误在原语层齐全", () => {
     const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));
-    expect(css).toContain(":focus-visible {");
+    expect(css).toContain(":focus-visible, .swatch-color-input:focus-within {");
     expect(css).toContain("outline: 2px solid var(--accent)");
     expect(css).toContain("button:disabled");
     expect(css).toContain('[aria-busy="true"]');

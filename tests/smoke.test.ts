@@ -51,7 +51,7 @@ describe("action registry smoke", () => {
       expect(responses).toBe(actions);
       total += actions;
     }
-    expect(total).toBe(74); // all domains incl. subject-assets + ai-models
+    expect(total).toBe(75); // all domains incl. subject-assets + ai-models
   });
 
   test("entry merges all domains; API docs list every action", () => {

@@ -236,11 +236,13 @@ describe("151 invalidateBoard 剩余调用点审计", () => {
       "insert-on-edge-reconcile": 1,
       "merge-partial-failure": 1,
     });
-    // Ratchet, only ever lowered: measured 48 at v1.6.44
-    // (29 invalidateBoard + 19 props.invalidate aliases). New
+    // Ratchet, only ever lowered: 48 at v1.6.44, 9 at
+    // v1.6.55 (patchOrRefetch owns the fallback for 40 call
+    // sites; the rest are applyBoardPatch/patchBoardNodes/
+    // patched shapes in useBoardMutations + uploads). New
     // structural paths must patch locally instead of adding a
     // fallback; removing one lowers this cap in the same round.
-    expect(reasons.get("no-cache-fallback") ?? 0).toBeLessThanOrEqual(48);
+    expect(reasons.get("no-cache-fallback") ?? 0).toBeLessThanOrEqual(9);
   });
 
   test("workspace 查询带 staleTime，结构性变更仍靠显式失效", () => {

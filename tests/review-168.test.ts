@@ -75,9 +75,8 @@ describe("keyboard: native keys belong to the focused control", () => {
 describe("touch targets: main chrome reaches 44px on coarse pointers", () => {
   const css = read("client/src/styles/chrome.css");
   test("rail, plain icon, top bar and zoom capsule rules exist", () => {
-    expect(css).toContain(".tool-rail-btn { width: var(--touch); height: var(--touch); }");
-    expect(css).toContain(".ui-icon-plain { width: var(--touch); height: var(--touch); }");
-    expect(css).toContain(".chrome-top button { min-height: var(--touch); }");
+    expect(css).toContain(".ui-icon-btn:not(.ui-icon-dense), .tool-rail-btn, .ui-icon-plain { width: var(--touch); height: var(--touch); }");
+    expect(css).toContain("button, .menu-item,"); // top-bar buttons ride the grouped coarse rule (v1.6.55)
     expect(css).toContain(".chrome-zoom button");
     expect(css).toContain("min-height: var(--touch)");
   });

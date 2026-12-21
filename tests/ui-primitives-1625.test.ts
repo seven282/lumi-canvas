@@ -72,12 +72,12 @@ describe("ui primitives batch 4 (button family complete, native button zero)", (
     expect(css).toContain("@layer components {");
     for (const spec of [
       ".ui-btn-dangerSoft {",
-      ".ui-btn-overlay {",
+      ".ui-btn-overlay, .ui-chip-off-overlay, .ui-icon-overlay {",
       ".ui-btn-glass {",
       ".ui-toggle-chip {",
-      ".ui-chip-on-accent {",
+      ".ui-btn-primary, .ui-chip-on-accent, .ui-icon-accent,",
       ".ui-icon-toolbar {",
-      ".ui-icon-toggle.ui-icon-active {",
+      ".ui-icon-accent.ui-icon-active, .ui-icon-toggle.ui-icon-active,",
       ".ui-row-btn {",
       ".ui-swatch {",
       ".ui-tile-btn {",
