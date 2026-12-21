@@ -3,13 +3,12 @@ import { type BoardStateSnapshot, boardStateKey, nodeToFull, type ShowNotice, ty
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useRef, useState, useCallback, useEffect } from "react";
 import type { BoardData, CanvasNode, CanvasEdge } from "../lib/types";
+import { fetchBoardPaged, wholePullPlan } from "../lib/viewport-merge";
 
-/** Dynamic depth: big boards keep fewer whole-board steps. Pure — behaviour-tested directly. */
 export function historyCapFor(nodeCount: number): number {
   return nodeCount > 1000 ? 15 : nodeCount > 400 ? 30 : 60;
 }
 
-/** Push one step onto a history stack, capped by board size. Pure: returns a new array, never mutates the stack. */
 export function pushHistoryStep<T>(
   stack: readonly T[],
   state: T,
@@ -19,7 +18,6 @@ export function pushHistoryStep<T>(
   return [...stack.slice(-(cap - 1)), state];
 }
 
-/** Rough snapshot size in chars; shared objects make it an over-estimate (the safe direction). */
 export function snapshotBytes(state: BoardStateSnapshot): number {
   let total = state.edges.length * 48;
   for (const n of state.nodes) {
@@ -29,14 +27,13 @@ export function snapshotBytes(state: BoardStateSnapshot): number {
   return total;
 }
 
-/** Shared past+future budget (475; was per-stack ~48M); steps shed whole. */
 export const HISTORY_BYTE_BUDGET = 24_000_000;
-/** Coarse-pointer / low-memory devices get a smaller shared budget. Pure. */
+
 export function historyBudgetFor(coarse: boolean, deviceMemory?: number): number {
   return coarse || (deviceMemory != null && deviceMemory <= 4)
     ? 10_000_000 : HISTORY_BYTE_BUDGET;
 }
-/** Trim both stacks to the shared budget, oldest first; lone step kept. */
+
 export function trimHistoryStacks(
   past: readonly BoardStateSnapshot[], future: readonly BoardStateSnapshot[],
   budget: number,
@@ -49,7 +46,6 @@ export function trimHistoryStacks(
   return [p, f];
 }
 
-/** Push capped by steps + bytes; newest step always kept. */
 export function pushHistorySnapshot(
   stack: readonly BoardStateSnapshot[],
   state: BoardStateSnapshot,
@@ -96,7 +92,10 @@ export function useHistory(props: {
   const lastStateRef = useRef<{ boardId: number; key: string; state: BoardStateSnapshot; } | null>(null);
   const coalesceUntilRef = useRef(0);
   const applyingRef = useRef<{ key: string; until: number } | null>(null);
-  // Reactive availability: stacks are refs, so bumpHistory syncs these booleans for the memoised chrome.
+  // Viewport undo baseline: paged, non-resident, cancellable.
+  const wholeRef = useRef<{ boardId: number; rev: number } | null>(null);
+  const firstRevRef = useRef<{ boardId: number; rev: number } | null>(null);
+
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
   const bumpHistory = useCallback(() => {
@@ -109,8 +108,51 @@ export function useHistory(props: {
     if (activeBoardId == null || boardQuery.isPending || boardQuery.isError) {
       return;
     }
-    // 472: truncated slice is no baseline (undo must not replay it).
-    if (boardQuery.data?.truncated) { lastStateRef.current = null; return; }
+    if (boardQuery.data?.truncated) {
+      const data = boardQuery.data;
+      const boardId = activeBoardId;
+      if (!firstRevRef.current || firstRevRef.current.boardId !== boardId) {
+        // Board switch: old stacks must never replay here.
+        firstRevRef.current = { boardId, rev: data.rev };
+        pastRef.current = []; futureRef.current = [];
+        wholeRef.current = null; lastStateRef.current = null;
+        applyingRef.current = null; bumpHistory();
+      }
+      if (wholePullPlan(data.totalNodes) === "too-big") {
+        lastStateRef.current = null; return;
+      }
+      if (wholeRef.current?.boardId === boardId && wholeRef.current.rev === data.rev) return;
+      // Baseline after first selection/rev change, not on open.
+      if (selectedIds.length === 0 && data.rev === firstRevRef.current.rev) return;
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => {
+        void fetchBoardPaged(
+          (offset, excludeEdgeIds) => api.getBoardViewport({ boardId,
+            minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
+            limit: 500, offset, excludeEdgeIds }),
+          { signal: ctrl.signal },
+        ).then(({ data: whole, complete }) => {
+          if (!complete || ctrl.signal.aborted) return;
+          const state: BoardStateSnapshot = { nodes: whole.nodes, edges: whole.edges };
+          const key = boardStateKey(state);
+          const prev = lastStateRef.current;
+          const applying = applyingRef.current;
+          if (applying && key === applying.key) {
+            applyingRef.current = null;
+          } else if (prev && prev.boardId === boardId && prev.key !== key &&
+              wholeRef.current?.boardId === boardId) {
+            pastRef.current = pushHistorySnapshot(pastRef.current, prev.state, budgetRef.current);
+            futureRef.current = [];
+            [pastRef.current, futureRef.current] =
+              trimHistoryStacks(pastRef.current, futureRef.current, budgetRef.current);
+            bumpHistory();
+          }
+          wholeRef.current = { boardId, rev: whole.rev };
+          lastStateRef.current = { boardId, key, state };
+        }).catch(() => undefined);
+      }, 900);
+      return () => { window.clearTimeout(timer); ctrl.abort(); };
+    }
     const state: BoardStateSnapshot = { nodes: serverNodes, edges };
     const key = boardStateKey(state);
     const last = lastStateRef.current;
@@ -143,13 +185,13 @@ export function useHistory(props: {
     }
     coalesceUntilRef.current = now + 900;
     lastStateRef.current = { boardId: activeBoardId, key, state };
-  }, [activeBoardId, boardQuery.isPending, boardQuery.isError, serverNodes, edges]);
+  }, [activeBoardId, boardQuery.isPending, boardQuery.isError, boardQuery.data, serverNodes, edges, selectedIds.length, bumpHistory]);
 
   const applyHistoryState = useCallback(
     async (target: BoardStateSnapshot, direction: "undo" | "redo") => {
       if (activeBoardId == null || historyBusy) return;
       const last = lastStateRef.current;
-      // Stacks belong to their board; undo right after a switch must not replay onto the new board.
+
       if (!last || last.boardId !== activeBoardId) return;
       const boardId = activeBoardId;
       setHistoryBusy(true);
@@ -157,7 +199,7 @@ export function useHistory(props: {
       try {
         await api.replaceBoardState({
           boardId,
-          // Whole-board optimistic lock: refuse if another device edited since this state was observed.
+
           expectedRev: boardQuery.data?.rev ?? 0,
           nodes: target.nodes.map(nodeToFull),
           edges: target.edges.map((e) => ({ id: e.id, fromId: e.fromId, toId: e.toId, label: e.label ?? "", })),
@@ -167,13 +209,13 @@ export function useHistory(props: {
         if (selectedEdgeId != null && !target.edges.some((e) => e.id === selectedEdgeId)) {
           setSelectedEdgeId(null);
         }
-        // Full refetch: snapshot may name cards the truncated cache never held.
+
         invalidateBoard("undo-redo-replace");
         showNotice(direction === "undo" ? "已撤销" : "已重做");
       } catch (err) {
         applyingRef.current = null;
         const message = err instanceof Error ? err.message : "";
-        // Put the stacks back the way they were.
+
         if (direction === "undo") {
           futureRef.current = futureRef.current.slice(0, -1);
           pastRef.current = [...pastRef.current, target];
@@ -221,14 +263,14 @@ export function useHistory(props: {
     void applyHistoryState(target, "redo");
   }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);
 
-  // Toast 撤销： wait until observed state drops the deleted ids, then undo.
+  // Toast 撤销 waits for observed deletion.
   const undoDelete = useCallback(
     (ids: number[]) => {
       const started = Date.now();
       const boardId = lastStateRef.current?.boardId;
       const tick = () => {
         const last = lastStateRef.current;
-        // Switched boards while waiting: the toast undo belongs to the old board, never replay it here.
+
         if (boardId != null && last && last.boardId !== boardId) return;
         const gone =
           last != null && !last.state.nodes.some((n) => ids.includes(n.id));

@@ -25,7 +25,7 @@ export const TailOverlays = memo(function TailOverlays(props: {
   guideStep: number;
   handTool: boolean;
   insertFromLibrary: (sourceNodeId: number, at?: { x: number; y: number; } | undefined) => Promise<void>;
-  jumpToCard: (boardId: number, nodeId: number) => void;
+  jumpToCard: (boardId: number, nodeId: number, box?: Pick<CanvasNode, "x" | "y" | "w" | "h">) => void;
   nodes: CanvasNode[];
   notice: ToastNotice | null;
   noticeLeaving: boolean;

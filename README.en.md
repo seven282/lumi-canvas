@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.79-blue)
+![version](https://img.shields.io/badge/version-1.6.80-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -60,6 +60,14 @@ and code/workflow export in one place.
 - Performance profiling: a 3-second frame sample in the status
   panel reports FPS/P95/jank frames with a smooth-mode hint,
   next to canvas performance and generation-cost stats
+- Full viewport loading for big boards: over 400 cards only the
+  current viewport and its edges load; pan/zoom increments,
+  far cards evict (900 resident cap; selected/editing/dragging
+  kept). Export/select-all/undo page the whole board in on
+  demand, cancellable, board switches abort stale requests,
+  and there is no background whole-board fill; small boards
+  keep the direct whole-board read. The status panel shows
+  first-screen/pan/eviction/whole-page/cancel metrics
 
 ### AI generation
 
