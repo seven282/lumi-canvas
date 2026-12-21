@@ -9,7 +9,6 @@ import type { CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Form";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
-import { Spinner } from "../ui/Feedback";
 import { Input } from "../ui/Input";
 import { Slider } from "../ui/Toggles";
 import type { ShowNotice, VoidFn } from "../../lib/app-shared";
@@ -74,10 +73,10 @@ export function BatchWatermarkDialog(props: {
         </label>
         <Button variant="primary" className="mt-4 w-full"
           aria-label={`给 ${images.length} 张图批量打水印并导出 ZIP`}
-          disabled={busy || images.length === 0}
+          disabled={busy || images.length === 0} loading={busy}
           onClick={() => void run()}
         >
-          {busy ? <Spinner size={ICON_SIZE.sm} /> : <Stamp size={ICON_SIZE.sm} />}
+          <Stamp size={ICON_SIZE.sm} />
           {busy ? "正在打水印…" : `导出 ${images.length} 张水印图 ZIP`}
         </Button>
       </DialogPanel>

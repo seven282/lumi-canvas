@@ -10,8 +10,6 @@ import { canvasBgOf } from "./lib/canvas-appearance";
 import { ZoomBar } from "./components/chrome/ZoomBar";
 import { TopBar } from "./components/chrome/TopBar";
 import { LeftRail } from "./components/chrome/LeftRail";
-import { ContextMenu } from "./components/chrome/ContextMenu";
-import { HelpDialog } from "./components/chrome/HelpDialog";
 import { AssetColumn } from "./components/chrome/AssetColumn";
 import { CanvasEmptyState } from "./components/chrome/CanvasEmptyState";
 import { CanvasBanners } from "./components/chrome/CanvasBanners";
@@ -19,16 +17,13 @@ import { SearchNavCapsule } from "./components/chrome/SearchNavCapsule";
 import { AiChatCapsule } from "./components/chrome/AiChatCapsule";
 import { PresentationBar } from "./components/chrome/PresentationBar";
 import { BoardDialogs } from "./components/chrome/BoardDialogs";
+import { AppOverlays } from "./components/chrome/AppOverlays";
 import { useState } from "react";
 import { MultiSelectBar } from "./components/chrome/MultiSelectBar";
 import { CanvasWorld } from "./components/chrome/CanvasWorld";
-import { GenerationQueue } from "./components/chrome/GenerationQueue";
-import { DuplicateCleanup } from "./components/chrome/DuplicateCleanup";
-import { CanvasDialogs } from "./components/chrome/CanvasDialogs";
 import { TimelineDock } from "./components/chrome/TimelineDock";
 import { RightPanels } from "./components/chrome/RightPanels";
 import { DotGridLayer } from "./components/chrome/DotGridLayer";
-import { TailOverlays } from "./components/chrome/TailOverlays";
 import { FileInputs } from "./components/chrome/FileInputs";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { useCanvasPointer } from "./hooks/useCanvasPointer";
@@ -118,7 +113,9 @@ export function App() {
   });
   // Pan-settle viewport merge: visible rect re-read + reconcile; whole-board load/undo/import unchanged.
   useViewportSync({
-    activeBoardId, boardLoaded: boardQuery.data != null, canvasSize,
+    activeBoardId, boardLoaded: boardQuery.data != null,
+    boardRev: boardQuery.data?.rev ?? 0,
+    boardTruncated: boardQuery.data?.truncated ?? false, canvasSize,
     hasOverrides: Object.keys(overrides).length > 0, isOnline, mutating,
     panning, queryClient, queuedEdits: offlineQueue.length, viewport,
   });
@@ -283,15 +280,13 @@ export function App() {
       className="app-shell flex overflow-hidden bg-bg text-text"
     >
       <AssetColumn
-        edges={edges}
-        activeBoardId={activeBoardId} activeLayerId={activeLayerId} addNode={addNode} addOverlayLayer={addOverlayLayer} assetsPresence={assetsPresence}
-        assetsTab={assetsTab} cardSearchNav={cardSearchNav} deleteOverlayLayer={deleteOverlayLayer} duplicateOverlayLayer={duplicateOverlayLayer} focusNode={focusNode}
-        insertFromLibrary={insertFromLibrary} insertSubjectAndLink={insertSubjectAndLink} applySubjectAsset={applySubjectAsset} layerOrder={layerOrder} moveLayer={moveLayer} nodes={nodes}
-        openImageEditor={openImageEditor} openPngExport={openPngExport} patchBuiltinLayer={patchBuiltinLayer} patchOverlayLayer={patchOverlayLayer} pickImageFor={pickImageFor}
-        readOnly={readOnly} reorderCardLayers={reorderCardLayers} reorderLayersTopFirst={reorderLayersTopFirst} saveCardLayerData={saveCardLayerData} selected={selected}
-        selectedId={selectedId} selectedIds={selectedIds} setActiveLayerId={setActiveLayerId} setAssetsTab={setAssetsTab} setCardSearchNav={setCardSearchNav}
-        setPreviewId={setPreviewId} setShowAssets={setShowAssets} setShowLayers={setShowLayers} showLayers={showLayers} stepCardSearch={stepCardSearch}
-        toggleFavorite={toggleFavorite} toggleHidden={toggleHidden} toggleLayerLock={toggleLayerLock}
+        {...{
+          edges, activeBoardId, activeLayerId, addNode, addOverlayLayer, assetsPresence, assetsTab, cardSearchNav,
+          deleteOverlayLayer, duplicateOverlayLayer, focusNode, insertFromLibrary, insertSubjectAndLink, applySubjectAsset, layerOrder, moveLayer,
+          nodes, openImageEditor, openPngExport, patchBuiltinLayer, patchOverlayLayer, pickImageFor, readOnly, reorderCardLayers,
+          reorderLayersTopFirst, saveCardLayerData, selected, selectedId, selectedIds, setActiveLayerId, setAssetsTab, setCardSearchNav,
+          setPreviewId, setShowAssets, setShowLayers, showLayers, stepCardSearch, toggleFavorite, toggleHidden, toggleLayerLock,
+        }}
       />
       {/* Canvas area: chrome floats above it (top bar / left rail /
           on-demand right panels / zoom / AI capsule). */}
@@ -377,154 +372,136 @@ export function App() {
             }}
           >
             <CanvasWorld
-              activeBoardId={activeBoardId} activeLayerId={activeLayerId} canvasSize={canvasSize} commitTextEdit={commitTextEdit} connectFromId={connectFromId}
-              connectPreview={connectPreview} copyNodePack={copyNodePack} deleteEdge={deleteEdge} deleteNode={deleteNode} deleteNodes={deleteNodes}
-              draggingId={draggingId} duplicateNode={duplicateNode} edgeInsertId={edgeInsertId} edgeLabelDraft={edgeLabelDraft} edgePath={edgePath}
-              editingTextId={editingTextId} exportCanvasPng={exportCanvasPng} exportLottieCard={exportLottieCard} exportMarkdown={exportMarkdown} exportWorkflow={exportWorkflow}
-              exportZip={exportZip} flushInspector={flushInspector} freshEdgeId={freshEdgeId} freshNodeId={freshNodeId} generatingId={generatingId}
-              groupScopeOf={groupScopeOf} handToolRef={handToolRef} highlightId={highlightId} lockedGuides={lockedGuides} insertOnEdge={insertOnEdge} layoutAnimating={layoutAnimating}
-              marquee={marquee} moveLayer={moveLayer} nodeById={nodeById} nodes={nodes} onNodePointerDown={onNodePointerDown}
-              onResizePointerDown={onResizePointerDown} onResizeBy={(node, dw, dh) => updateNode.mutate({ id: node.id, w: Math.min(3000, Math.max(40, node.w + dw)), h: Math.min(3000, Math.max(24, node.h + dh)) })} openImageEditor={openImageEditor} openPanel={openPanel} openPngExport={openPngExport} patchOverlayLayer={patchOverlayLayer}
-              pickAudioFor={pickAudioFor} pickImageFor={pickImageFor} pickLottieFor={pickLottieFor} readOnly={readOnly} removeNodeImage={removeNodeImage}
-              saveNodeTemplate={saveNodeTemplate} screenToWorld={screenToWorld} selectCardLayer={selectCardLayer} selectedEdge={selectedEdge} selectedEdgeGeom={selectedEdgeGeom}
-              selectedEdgeId={selectedEdgeId} selectedId={selectedId} selectedIds={selectedIds} setAngleNodeId={setAngleNodeId} setRefineNodeId={setRefineNodeId} setConnectFromId={setConnectFromId}
-              setContextMenu={setContextMenu} setEdgeInsertId={setEdgeInsertId} setEdgeLabelDraft={setEdgeLabelDraft} setEditingTextId={setEditingTextId} setInspectorFocus={setInspectorFocus}
-              setOpenPanel={setOpenPanel} setPreviewId={setPreviewId} setPrototypeStartId={setPrototypeStartId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId}
-              setSelectedIdState={setSelectedIdState} setUiEditorId={setUiEditorId} showNotice={showNotice} snapGuides={snapGuides} spaceDownRef={spaceDownRef}
-              staggerBoardId={staggerBoardId} toggleFavorite={toggleFavorite} toggleLayerLock={toggleLayerLock} toggleLock={toggleLock} togglePin={togglePin}
-              updateEdgeLabel={updateEdgeLabel} updateShapeStyle={updateShapeStyle} updateTextStyle={updateTextStyle} viewport={viewport} visibleEdges={visibleEdges}
-              visibleNodes={visibleNodes}
+              {...{
+                activeBoardId, activeLayerId, canvasSize, commitTextEdit, connectFromId, connectPreview, copyNodePack, deleteEdge,
+                deleteNode, deleteNodes, draggingId, duplicateNode, edgeInsertId, edgeLabelDraft, edgePath, editingTextId,
+                exportCanvasPng, exportLottieCard, exportMarkdown, exportWorkflow, exportZip, flushInspector, freshEdgeId, freshNodeId,
+                generatingId, groupScopeOf, handToolRef, highlightId, lockedGuides, insertOnEdge, layoutAnimating, marquee,
+                moveLayer, nodeById, nodes, onNodePointerDown, onResizePointerDown, openImageEditor, openPanel, openPngExport,
+                patchOverlayLayer, pickAudioFor, pickImageFor, pickLottieFor, readOnly, removeNodeImage, saveNodeTemplate, screenToWorld,
+                selectCardLayer, selectedEdge, selectedEdgeGeom, selectedEdgeId, selectedId, selectedIds, setAngleNodeId, setRefineNodeId,
+                setConnectFromId, setContextMenu, setEdgeInsertId, setEdgeLabelDraft, setEditingTextId, setInspectorFocus, setOpenPanel, setPreviewId,
+                setPrototypeStartId, setSelectedEdgeId, setSelectedId, setSelectedIdState, setUiEditorId, showNotice, snapGuides, spaceDownRef,
+                staggerBoardId, toggleFavorite, toggleLayerLock, toggleLock, togglePin, updateEdgeLabel, updateShapeStyle, updateTextStyle,
+                viewport, visibleEdges, visibleNodes,
+              }}
+              onResizeBy={(node, dw, dh) => updateNode.mutate({ id: node.id, w: Math.min(3000, Math.max(40, node.w + dw)), h: Math.min(3000, Math.max(24, node.h + dh)) })}
             />
             <MultiSelectBar
-              alignSelection={alignSelection} batchBarRef={batchBarRef} canvasSize={canvasSize} closeMenus={closeMenus} createFrameAround={createFrameAround}
-              deleteSelection={deleteSelection} duplicateSelection={duplicateSelection} exportAnimatedZip={exportAnimatedZip} groupSelection={groupSelection} ungroupSelection={ungroupSelection} exportTransparentZip={exportTransparentZip} readOnly={readOnly}
-              runBatchGenerate={runBatchGenerate} runBatchVariants={runBatchVariants} runBatchOutpaint={runBatchOutpaint} runBatchStyleUnify={runBatchStyleUnify} selectedIds={selectedIds} selectedNodes={selectedNodes} setBatchDialog={setBatchDialog} setSelectedId={setSelectedId}
-              setShowBatchAlign={setShowBatchAlign} setShowBatchMore={setShowBatchMore} showBatchAlign={showBatchAlign} showBatchMore={showBatchMore} stackSelection={stackSelection} toggleFavorite={toggleFavorite}
-              toggleLayerLocks={toggleLayerLocks} togglePin={togglePin} setCardStatus={setCardStatus} setGenSize={setGenSize} viewport={viewport} onBatchImageTool={(kind, targets) => setBatchImageTool({ kind, targets })}
+              {...{
+                alignSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection, duplicateSelection, exportAnimatedZip,
+                groupSelection, ungroupSelection, exportTransparentZip, readOnly, runBatchGenerate, runBatchVariants, runBatchOutpaint, runBatchStyleUnify,
+                selectedIds, selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore,
+                stackSelection, toggleFavorite, toggleLayerLocks, togglePin, setCardStatus, setGenSize, viewport,
+              }}
+              onBatchImageTool={(kind, targets) => setBatchImageTool({ kind, targets })}
             />
           </div>
 
           <CanvasEmptyState
-            addNode={addNode} batchInputRef={batchInputRef} nodes={nodes} openError={openError} opening={opening}
-            pickImageFor={pickImageFor} retryOpen={retryOpen} setGuideStep={setGuideStep} setShowGuide={setShowGuide} setShowStory={setShowStory}
-            slowOpen={slowOpen}
+
+            {...{
+
+              addNode, batchInputRef, nodes, openError, opening, pickImageFor, retryOpen, setGuideStep,
+
+              setShowGuide, setShowStory, slowOpen,
+
+            }}
+
           />
         </div>
 
       <div className={presenting ? "hidden" : "contents"}>
       <TopBar
-        activeBoard={activeBoard} activeBoardId={activeBoardId} autoBackup={autoBackup} boards={boards} boardsPresence={boardsPresence}
-        closeMenus={closeMenus} closePanels={closePanels} codeTarget={codeTarget} detectDuplicates={detectDuplicates} duplicateBusy={duplicateBusy}
-        exportBusy={exportBusy} exportCanvasPng={exportCanvasPng} exportCsv={exportCsv} exportEditList={exportEditList} exportEdl={exportEdl} exportFcpxml={exportFcpxml} exportOtio={exportOtio} exportXmeml={exportXmeml} exportLottieCard={exportLottieCard}
-        exportMarkdown={exportMarkdown} exportPresence={exportPresence} exportProjectJson={exportProjectJson} exportQcReport={exportQcReport} exportSelectedImageHtml={exportSelectedImageHtml}
-        exportSelection={exportSelection} exportShotPack={exportShotPack} exportStoryboard={exportStoryboard} exportSubtitles={exportSubtitles} exportUiCode={exportUiCode}
-        exportWorkflow={exportWorkflow} exportZip={exportZip} canRedo={canRedo} canUndo={canUndo} historyBusy={historyBusy} importInputRef={importInputRef}
-        invalidateWorkspace={invalidateWorkspace} isOnline={isOnline} mutating={mutating} nodes={nodes} numberShots={numberShots}
-        offlineQueue={offlineQueue} openError={openError} openPngExport={openPngExport} perfNow={perfNow} boardView={boardView} lastDataTab={lastDataTab}
-        readOnly={readOnly} readOnlyManual={readOnlyManual} redo={redo} runBatchGenerate={runBatchGenerate} selectedUiFrame={selectedUiFrame}
-        setBoardId={setBoardId} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel} gridDensity={gridDensity} onGridDensity={setGridDensity} canvasBg={canvasBg} onCanvasBg={setCanvasBg}
-        setReadOnly={setReadOnly} onStartPresentation={startPresentation} onOpenKanban={onOpenKanban} onOpenCalendar={onOpenCalendar} onOpenGantt={onOpenGantt} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets} setShowBoards={setShowBoards}
-        setShowExportMenu={setShowExportMenu} setShowExportMore={setShowExportMore} onOpenHelp={onOpenHelp} onOpenHistory={onOpenHistory}
-        setShowLayers={setShowLayers} setShowSearch={setShowSearch} onOpenShortcuts={onOpenShortcuts} setShowStory={setShowStory} setShowTidyMenu={setShowTidyMenu} setShowTimeline={setShowTimeline}
-        setShowTopMore={setShowTopMore} onToggleTheme={onToggleTheme} showAssets={showAssets} showBoards={showBoards} showExportMenu={showExportMenu}
-        showExportMore={showExportMore} showHistory={showHistory} showNotice={showNotice} showSearch={showSearch} showTidyMenu={showTidyMenu}
-        showTopMore={showTopMore} syncConflict={syncConflict} syncQuery={syncQuery} theme={theme} tidyLayout={tidyLayout}
-        topMorePresence={topMorePresence} uiFrameNodes={uiFrameNodes} undo={undo} usingCache={usingCache}
+        {...{
+          activeBoard, activeBoardId, autoBackup, boards, boardsPresence, closeMenus, closePanels, codeTarget,
+          detectDuplicates, duplicateBusy, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml,
+          exportOtio, exportXmeml, exportLottieCard, exportMarkdown, exportPresence, exportProjectJson, exportQcReport, exportSelectedImageHtml,
+          exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode, exportWorkflow, exportZip, canRedo,
+          canUndo, historyBusy, importInputRef, invalidateWorkspace, isOnline, mutating, nodes, numberShots,
+          offlineQueue, openError, openPngExport, perfNow, boardView, lastDataTab, readOnly, readOnlyManual,
+          redo, runBatchGenerate, selectedUiFrame, setBoardId, setConnectFromId, setContextMenu, setDataPanel, gridDensity,
+          canvasBg, setReadOnly, onOpenKanban, onOpenCalendar, onOpenGantt, setSelectedEdgeId, setSelectedId, setShowAssets,
+          setShowBoards, setShowExportMenu, setShowExportMore, onOpenHelp, onOpenHistory, setShowLayers, setShowSearch, onOpenShortcuts,
+          setShowStory, setShowTidyMenu, setShowTimeline, setShowTopMore, onToggleTheme, showAssets, showBoards, showExportMenu,
+          showExportMore, showHistory, showNotice, showSearch, showTidyMenu, showTopMore, syncConflict, syncQuery,
+          theme, tidyLayout, topMorePresence, uiFrameNodes, undo, usingCache,
+        }}
+        onGridDensity={setGridDensity} onCanvasBg={setCanvasBg} onStartPresentation={startPresentation}
       />
         <CanvasBanners
-          bannerNode={bannerNode} bannerPresence={bannerPresence} isOnline={isOnline} offlineQueue={offlineQueue} replayQueue={replayQueue}
-          retryOpen={retryOpen} setConnectFromId={setConnectFromId} setTextToolArmed={setTextToolArmed} textToolArmed={textToolArmed} usingCache={usingCache}
+          {...{
+            bannerNode, bannerPresence, isOnline, offlineQueue, replayQueue, retryOpen, setConnectFromId, setTextToolArmed,
+            textToolArmed, usingCache, onOpenCalendar,
+          }}
           backupReminderLabel={reminders.backupReminderLabel}
           onOpenBackup={() => setDataPanel("backup")}
           onDismissBackupReminder={reminders.dismissBackupReminder}
           cardReminderLabel={reminders.cardReminderLabel}
-          onOpenCalendar={onOpenCalendar}
           onDismissCardReminder={reminders.dismissCardReminder}
           syncConflictNodeCount={syncConflict && syncQuery.data ? syncQuery.data.nodeCount : null} syncConflictUpdatedAt={syncQuery.data?.updatedAt ?? ""}
           onSyncRefresh={() => { setSyncDismissedAt(syncQuery.data?.updatedAt ?? ""); void boardQuery.refetch(); void syncQuery.refetch(); showNotice("已刷新到最新版"); }} onSyncDismiss={() => setSyncDismissedAt(syncQuery.data?.updatedAt ?? "")}
         />
         <LeftRail
-          addNode={addNode} batchInputRef={batchInputRef} closeMenus={closeMenus} closePanels={closePanels} connectFromId={connectFromId}
-          createFrameAround={createFrameAround} folderInputRef={folderInputRef} handTool={handTool} moreToolsPresence={moreToolsPresence} pickAudioFor={pickAudioFor}
-          pickImageFor={pickImageFor} pickLottieFor={pickLottieFor} readOnly={readOnly} selected={selected} selectedNodes={selectedNodes}
-          setConnectFromId={setConnectFromId} setHandTool={setHandTool} setShowMoreTools={setShowMoreTools}
-          setShowShapeMenu={setShowShapeMenu} setShowTemplates={setShowTemplates} setShowUiGenerate={setShowUiGenerate} setTextToolArmed={setTextToolArmed}
-          showMoreTools={showMoreTools} showNotice={showNotice} showShapeMenu={showShapeMenu} textToolArmed={textToolArmed}
+          {...{
+            addNode, batchInputRef, closeMenus, closePanels, connectFromId, createFrameAround, folderInputRef, handTool,
+            moreToolsPresence, pickAudioFor, pickImageFor, pickLottieFor, readOnly, selected, selectedNodes, setConnectFromId,
+            setHandTool, setShowMoreTools, setShowShapeMenu, setShowTemplates, setShowUiGenerate, setTextToolArmed, showMoreTools, showNotice,
+            showShapeMenu, textToolArmed,
+          }}
         />
         <SearchNavCapsule
           activeBoardId={activeBoardId} assetsPresence={assetsPresence} cardSearchNav={cardSearchNav} setCardSearchNav={setCardSearchNav} stepCardSearch={stepCardSearch}
         />
         <ZoomBar
-          activeBoardId={activeBoardId} animateViewport={animateViewport} bookmarksPresence={bookmarksPresence} closeMenus={closeMenus} closePanels={closePanels}
-          fitAll={fitAll} zoomToSelection={zoomToSelection} canRedo={canRedo} canUndo={canUndo} historyBusy={historyBusy} redo={redo}
-          setShowAssets={setShowAssets} setShowBookmarks={setShowBookmarks} setShowLayers={setShowLayers} setShowTimeline={setShowTimeline} showBookmarks={showBookmarks}
-          showLayers={showLayers} showMinimap={showMinimap} showNotice={showNotice} showTimeline={showTimeline} toggleMinimap={toggleMinimap}
-          undo={undo} viewport={viewport} zoomStep={zoomStep} showZoomMenu={showZoomMenu} setShowZoomMenu={setShowZoomMenu}
+          {...{
+            activeBoardId, animateViewport, bookmarksPresence, closeMenus, closePanels, fitAll, zoomToSelection, canRedo,
+            canUndo, historyBusy, redo, setShowAssets, setShowBookmarks, setShowLayers, setShowTimeline, showBookmarks,
+            showLayers, showMinimap, showNotice, showTimeline, toggleMinimap, undo, viewport, zoomStep,
+            showZoomMenu, setShowZoomMenu,
+          }}
         />
         <TimelineDock
-          addNode={addNode} animateViewport={animateViewport} canvasRef={canvasRef} canvasSize={canvasSize} edges={edges}
-          batchUpdateNodes={batchUpdateNodes} boardName={activeBoard?.name ?? ""} exportEditList={exportEditList} exportStoryboardBatch={exportStoryboardBatch} showNotice={showNotice} exportSubtitles={exportSubtitles} exportSubtitlesAss={exportSubtitlesAss} focusNode={focusNode} nodes={nodes} updateNode={updateNode}
-          readOnly={readOnly} reorderShots={reorderShots} selectedId={selectedId} selectedIds={selectedIds} setShowTimeline={setShowTimeline}
-          setTimelinePreview={setTimelinePreview} showMinimap={showMinimap} showTimeline={showTimeline} timelinePreview={timelinePreview} viewport={viewport}
-          runGenerationQueue={runGenerationQueue} logClient={logClient}
+          {...{
+            addNode, animateViewport, canvasRef, canvasSize, edges, batchUpdateNodes, exportEditList, exportStoryboardBatch,
+            showNotice, exportSubtitles, exportSubtitlesAss, focusNode, nodes, updateNode, readOnly, reorderShots,
+            selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline, timelinePreview, viewport,
+            runGenerationQueue, logClient,
+          }}
+          boardName={activeBoard?.name ?? ""}
         />
         <RightPanels
-          activeBoardId={activeBoardId} edges={edges} generatingId={generatingId} inspectorFocus={inspectorFocus}
-          inspectorNode={inspectorNode} inspectorWidth={inspectorWidth} nodes={nodes} readOnly={readOnly}
-          selectedIds={selectedIds} selectedImageRefs={selectedImageRefs}
-          addCommentFor={addCommentFor} aiPresence={aiPresence} generatePresence={generatePresence} inspectorPresence={inspectorPresence}
-          readOnlyManual={readOnlyManual} renderAiChat={renderAiChat} renderGeneratePanel={renderGeneratePanel} renderInspector={renderInspector} selected={selected}
+          {...{
+            activeBoardId, edges, generatingId, inspectorFocus, inspectorNode, inspectorWidth, nodes, readOnly,
+            selectedIds, selectedImageRefs, addCommentFor, aiPresence, generatePresence, inspectorPresence, readOnlyManual, renderAiChat,
+            renderGeneratePanel, renderInspector, selected,
+          }}
         />
         <AiChatCapsule openPanel={openPanel} selectedImageRefs={selectedImageRefs} setShowAiChat={setShowAiChat} showAiChat={showAiChat} />
-        <ContextMenu
-          addCommentFor={addCommentFor} addNode={addNode} canvasRef={canvasRef} canvasSize={canvasSize} contextMenu={contextMenu}
-          copyNodePack={copyNodePack} createFrameAround={createFrameAround} deleteEdge={deleteEdge} deleteSelection={deleteSelection} detectDuplicates={detectDuplicates}
-          duplicateSelection={duplicateSelection} edges={edges} exportTransparentZip={exportTransparentZip} exportZip={exportZip} fitAll={fitAll}
-          generateFromCard={generateFromCard} groupScopeOf={groupScopeOf} lockGuidesFor={lockGuidesFor} clearLockedGuides={clearLockedGuides} lockedGuideCount={lockedGuides.length} moveLayer={moveLayer} nodeById={nodeById} nodes={nodes}
-          openImageEditor={openImageEditor} openPngExport={openPngExport} pasteClipboard={pasteClipboard} pickImageFor={pickImageFor} runBatchGenerate={runBatchGenerate}
-          selectedIds={selectedIds} selectedNodes={selectedNodes} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel}
-          setPreviewId={setPreviewId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setSelection={setSelection} setShowStory={setShowStory}
-          setVariantInstruction={setVariantInstruction} setVariantNodeId={setVariantNodeId} showNotice={showNotice} tidyLayout={tidyLayout} toggleFavorite={toggleFavorite}
-          toggleLayerLock={toggleLayerLock} togglePin={togglePin} setCardStatus={setCardStatus} setCardDue={setCardDue} uploadSpotRef={uploadSpotRef}
-        />
-        <GenerationQueue
-          batchCancelRef={batchCancelRef} batchGen={batchGen} batchSkipRef={batchSkipRef} queueExpanded={queueExpanded} queueNow={queueNow}
-          runGenerationQueue={runGenerationQueue} setBatchGen={setBatchGen} setQueueExpanded={setQueueExpanded}
-        />
-        <DuplicateCleanup
-          deleteNodes={deleteNodes} duplicateGroups={duplicateGroups} duplicateKeeper={duplicateKeeper} duplicateMerging={duplicateMerging} edges={edges}
-          focusNode={focusNode} mergeDuplicateGroup={mergeDuplicateGroup} setDuplicateGroups={setDuplicateGroups} setDuplicateKeeper={setDuplicateKeeper}
-        />
-        <CanvasDialogs
-          activeBoard={activeBoard} activeBoardId={activeBoardId} addNode={addNode} angleNodeId={angleNodeId} refineNodeId={refineNodeId} setRefineNodeId={setRefineNodeId} autoBackup={autoBackup}
-          batchDialog={batchDialog} batchUpdateNodes={batchUpdateNodes} boardOpenMs={boardOpenMs} centerWorld={centerWorld} copyNodePack={copyNodePack}
-          createAngleSlots={createAngleSlots} createSnapshot={createSnapshot} dataPanel={dataPanel} deleteSnapshot={deleteSnapshot} detectDuplicates={detectDuplicates}
-          edges={edges} exportBusy={exportBusy} exportZip={exportZip} focusNode={focusNode} imageEditId={imageEditId}
-          imageEditTab={imageEditTab} invalidateBoard={invalidateBoard} invalidateWorkspace={invalidateWorkspace} patchBoard={patchBoard} logClient={logClient} markFreshNode={markFreshNode} nodeById={nodeById}
-          nodes={nodes} offlineQueue={offlineQueue} openImageEditor={openImageEditor} openPngExport={openPngExport} pngExportId={pngExportId}
-          pngExportMode={pngExportMode} previewId={previewId} prototypeStartId={prototypeStartId} readOnly={readOnly} replayQueue={replayQueue}
-          restoreSnapshot={restoreSnapshot} revealSpot={revealSpot} runMultiAngle={runMultiAngle} saveAutoBackup={saveAutoBackup} selectedNodes={selectedNodes}
-          serverNodes={serverNodes} setAngleNodeId={setAngleNodeId} setBatchDialog={setBatchDialog} setBoardId={setBoardId} setDataPanel={setDataPanel}
-          setImageEditId={setImageEditId} setPngExportId={setPngExportId} setPreviewId={setPreviewId} setPrototypeStartId={setPrototypeStartId} setSelectedEdgeId={setSelectedEdgeId}
-          setSelectedId={setSelectedId} setShowHistory={setShowHistory} setShowStory={setShowStory} setShowTemplates={setShowTemplates} setShowUiGenerate={setShowUiGenerate}
-          setUiEditorId={setUiEditorId} setVariantNodeId={setVariantNodeId} showHistory={showHistory} showNotice={showNotice} showStory={showStory}
-          showTemplates={showTemplates} smoothMode={smoothMode} showUiGenerate={showUiGenerate} snapshotsQuery={snapshotsQuery} toggleSmoothMode={toggleSmoothMode}
-          uiEditorId={uiEditorId} updateNode={updateNode} variantInstruction={variantInstruction} variantNodeId={variantNodeId} visibleNodes={visibleNodes}
-        />
-        <HelpDialog
-          helpPresence={helpPresence} setGuideStep={setGuideStep} setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowSearch={setShowSearch}
-        />
-        <TailOverlays
-          activeBoardId={activeBoardId} addNode={addNode} batchInputRef={batchInputRef} boards={boards} dismissNotice={dismissNotice}
-          exportMarkdown={exportMarkdown} finishGuide={finishGuide} fitAll={fitAll} zoomToSelection={zoomToSelection} folderInputRef={folderInputRef} guideStep={guideStep}
-          handTool={handTool} insertFromLibrary={insertFromLibrary} jumpToCard={jumpToCard} nodes={nodes} notice={notice}
-          noticeLeaving={noticeLeaving} opening={opening} pickLottieFor={pickLottieFor} readOnly={readOnly} recentCards={recentCards}
-          selected={selected} setBoardId={setBoardId} setConnectFromId={setConnectFromId} setDataPanel={setDataPanel} setGuideStep={setGuideStep}
-          setHandTool={setHandTool} setPrototypeStartId={setPrototypeStartId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets}
-          setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory} setShowLayers={setShowLayers} setShowMinimap={setShowMinimap}
-          setShowSearch={setShowSearch} setShowShortcuts={setShowShortcuts} setShowTimeline={setShowTimeline} setShowUiGenerate={setShowUiGenerate} setTextToolArmed={setTextToolArmed}
-          setTheme={setTheme} showGuide={showGuide} showMinimap={showMinimap} showNotice={showNotice} showSearch={showSearch}
-          showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} canvasBg={canvasBg} setCanvasBg={setCanvasBg} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode}
+        <AppOverlays
+          {...{
+          addCommentFor, addNode, canvasRef, canvasSize, contextMenu, copyNodePack, createFrameAround, deleteEdge,
+          deleteSelection, detectDuplicates, duplicateSelection, edges, exportTransparentZip, exportZip, fitAll, generateFromCard,
+          groupScopeOf, lockGuidesFor, clearLockedGuides, moveLayer, nodeById, nodes, openImageEditor, openPngExport,
+          pasteClipboard, pickImageFor, runBatchGenerate, selectedIds, selectedNodes, setConnectFromId, setContextMenu, setDataPanel,
+          setPreviewId, setSelectedEdgeId, setSelectedId, setSelection, setShowStory, setVariantInstruction, setVariantNodeId, showNotice,
+          tidyLayout, toggleFavorite, toggleLayerLock, togglePin, setCardStatus, setCardDue, uploadSpotRef, batchCancelRef,
+          batchGen, batchSkipRef, queueExpanded, queueNow, runGenerationQueue, setBatchGen, setQueueExpanded, deleteNodes,
+          duplicateGroups, duplicateKeeper, duplicateMerging, focusNode, mergeDuplicateGroup, setDuplicateGroups, setDuplicateKeeper, activeBoard,
+          activeBoardId, angleNodeId, refineNodeId, setRefineNodeId, autoBackup, batchDialog, batchUpdateNodes, boardOpenMs,
+          centerWorld, createAngleSlots, createSnapshot, dataPanel, deleteSnapshot, exportBusy, imageEditId, imageEditTab,
+          invalidateBoard, invalidateWorkspace, patchBoard, logClient, markFreshNode, offlineQueue, pngExportId, pngExportMode,
+          previewId, prototypeStartId, readOnly, replayQueue, restoreSnapshot, revealSpot, runMultiAngle, saveAutoBackup,
+          serverNodes, setAngleNodeId, setBatchDialog, setBoardId, setImageEditId, setPngExportId, setPrototypeStartId, setShowHistory,
+          setShowTemplates, setShowUiGenerate, setUiEditorId, showHistory, showStory, showTemplates, smoothMode, showUiGenerate,
+          snapshotsQuery, toggleSmoothMode, uiEditorId, updateNode, variantInstruction, variantNodeId, visibleNodes, helpPresence,
+          setGuideStep, setShowGuide, setShowHelp, setShowSearch, batchInputRef, boards, dismissNotice, exportMarkdown,
+          finishGuide, zoomToSelection, folderInputRef, guideStep, handTool, insertFromLibrary, jumpToCard, notice,
+          noticeLeaving, opening, pickLottieFor, recentCards, selected, setHandTool, setShowAssets, setShowLayers,
+          setShowMinimap, setShowShortcuts, setShowTimeline, setTextToolArmed, setTheme, showGuide, showMinimap, showSearch,
+          showShortcuts, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg,
+            lockedGuideCount: lockedGuides.length,
+          }}
         />
         <BoardDialogs
           boardView={boardView} batchImageTool={batchImageTool} nodes={nodes}
@@ -550,9 +527,15 @@ export function App() {
       </main>
 
       <FileInputs
-        audioInputRef={audioInputRef} batchInputRef={batchInputRef} fileInputRef={fileInputRef} folderInputRef={folderInputRef} importFiles={importFiles}
-        importInputRef={importInputRef} lottieInputRef={lottieInputRef} onAudioChosen={onAudioChosen} onFileChosen={onFileChosen} onImportFile={onImportFile}
-        onLottieChosen={onLottieChosen}
+
+        {...{
+
+          audioInputRef, batchInputRef, fileInputRef, folderInputRef, importFiles, importInputRef, lottieInputRef, onAudioChosen,
+
+          onFileChosen, onImportFile, onLottieChosen,
+
+        }}
+
       />
     </div>
   );

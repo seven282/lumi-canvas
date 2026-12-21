@@ -5,22 +5,18 @@ import { clamp } from "../../../lib/primitives";
 import { DarkBarButton, DarkBarDivider } from "../../ui/Button";
 import { ScrollRow } from "../../ui/ScrollRow";
 import { Spinner } from "../../ui/Feedback";
-import { ChevronDown, Minus, Plus, Bold, AlignLeft, AlignCenter, AlignRight, Shapes, RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, ScissorsLineDashed, Scaling, SquarePen, Copy, Lock, LockOpen, Shield, ShieldCheck, SlidersHorizontal, MoreHorizontal } from "lucide-react";
-import { ShapeCardMenu } from "./ShapeCardMenu";
-import { TextCardMenu } from "./TextCardMenu";
-import { MoreCardMenu } from "./MoreCardMenu";
+import { Shapes, RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, ScissorsLineDashed, Scaling, SquarePen, Copy, Shield, ShieldCheck } from "lucide-react";
+import { CardTopBarTail } from "./CardTopBarTail";
+import { CardTopBarTextGroup } from "./CardTopBarTextGroup";
 import type { CardTopBarProps } from "./CardTopBarProps";
 
 export type { CardTopBarProps } from "./CardTopBarProps";
 
 export function CardTopBar(input: CardTopBarProps) {
   const {
-    barCounter, barFlipped, menuUp, menuMaxH, barRef, barShift, canGenerate, confirmDelete,
-    confirmDeleteGroup, copyInBar, favorite, hasImage, isAdapterKind, isAudio,
-    isFrame, isLottie, isShape, isText, isUi, layerLocked,
-    lockedCard, moreOpen, moreRef, node, props, setConfirmDelete,
-    setConfirmDeleteGroup, setMoreOpen, setShapeMenu, setTextMenu, shapeMenu, shapeStyle,
-    showBar, textMenu, textStyle,
+    barCounter, barFlipped, barRef, barShift, canGenerate, copyInBar, hasImage, isAdapterKind, isAudio,
+    isFrame, isLottie, isShape, isText, isUi, lockedCard, node, props, setShapeMenu, shapeMenu, shapeStyle,
+    showBar,
   } = input;
   return (
     <>
@@ -52,149 +48,7 @@ export function CardTopBar(input: CardTopBarProps) {
             style={{ maxWidth: (props.canvasW - 80) / (props.viewportK * barCounter), }}
           >
             <ScrollRow label="卡片操作" tone="dark" size="sm" className="min-w-0 flex-1" contentClassName="items-center gap-0.5">
-              {isText && (
-                <>
-                  <DarkBarButton
-                    type="button"
-                    aria-label="文字预设：标题、正文、字幕、标注"
-                    aria-haspopup="menu"
-                    aria-expanded={textMenu === "preset"}
-                    title="预设样式"
-
-                    onClick={() =>
-                      setTextMenu((m) => (m === "preset" ? null : "preset"))
-                    }
-                  >
-                    预设
-                    <ChevronDown size={ICON_SIZE.xs} />
-                  </DarkBarButton>
-                  <DarkBarDivider />
-                  <DarkBarButton
-                    type="button"
-                    aria-label="减小字号"
-                    title="减小字号"
-                    iconOnly
-                    onClick={() =>
-                      props.onTextStyle({ fontSize: clamp(textStyle.fontSize - 2, 12, 96), preset: "", })
-                    }
-                  >
-                    <Minus size={ICON_SIZE.sm} />
-                  </DarkBarButton>
-                  <span
-                    aria-label={`当前字号 ${Math.round(textStyle.fontSize)}`}
-                    className="min-w-7.5 text-center text-label font-medium tabular-nums"
-                  >
-                    {Math.round(textStyle.fontSize)}
-                  </span>
-                  <DarkBarButton
-                    type="button"
-                    aria-label="加大字号"
-                    title="加大字号"
-                    iconOnly
-                    onClick={() =>
-                      props.onTextStyle({ fontSize: clamp(textStyle.fontSize + 2, 12, 96), preset: "", })
-                    }
-                  >
-                    <Plus size={ICON_SIZE.sm} />
-                  </DarkBarButton>
-                  <DarkBarButton
-                    type="button"
-                    aria-label={textStyle.bold ? "取消加粗" : "加粗"}
-                    aria-pressed={textStyle.bold}
-                    title="加粗"
-                    iconOnly
-                    onClick={() =>
-                      props.onTextStyle({ bold: !textStyle.bold, preset: "" })
-                    }
-                  >
-                    <Bold size={ICON_SIZE.md} />
-                  </DarkBarButton>
-                  <DarkBarButton
-                    type="button"
-                    aria-label={`对齐方式：${
-                      textStyle.align === "left"
-                        ? "左对齐"
-                        : textStyle.align === "center"
-                          ? "居中"
-                          : "右对齐"
-                    }，点击切换`}
-                    title="对齐"
-                    iconOnly
-                    onClick={() =>
-                      props.onTextStyle({
-                        align:
-                          textStyle.align === "left"
-                            ? "center"
-                            : textStyle.align === "center"
-                              ? "right"
-                              : "left",
-                        preset: "",
-                      })
-                    }
-                  >
-                    {textStyle.align === "left" ? (
-                      <AlignLeft size={ICON_SIZE.md} />
-                    ) : textStyle.align === "center" ? (
-                      <AlignCenter size={ICON_SIZE.md} />
-                    ) : (
-                      <AlignRight size={ICON_SIZE.md} />
-                    )}
-                  </DarkBarButton>
-                  <DarkBarDivider />
-                  <DarkBarButton
-                    type="button"
-                    aria-label="文字颜色"
-                    aria-haspopup="menu"
-                    aria-expanded={textMenu === "color"}
-                    title="文字颜色"
-                    iconOnly
-                    onClick={() =>
-                      setTextMenu((m) => (m === "color" ? null : "color"))
-                    }
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="h-4.5 w-4.5 rounded-full border border-solid-border"
-                      style={{ background: textStyle.color || "var(--text)", }}
-                    />
-                  </DarkBarButton>
-                  <DarkBarButton
-                    type="button"
-                    aria-label="文字背景色"
-                    aria-haspopup="menu"
-                    aria-expanded={textMenu === "bg"}
-                    title="背景色"
-                    iconOnly
-                    onClick={() =>
-                      setTextMenu((m) => (m === "bg" ? null : "bg"))
-                    }
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="flex h-4.5 w-4.5 items-center justify-center rounded-xs border border-solid-border text-caption font-bold"
-                      style={{
-                        background: textStyle.bg || "transparent",
-                        color: textStyle.bg ? "var(--on-solid)" : "var(--on-solid-dim)",
-                      }}
-                    >
-                      A
-                    </span>
-                  </DarkBarButton>
-                  <DarkBarButton
-                    type="button"
-                    aria-label={textStyle.stroke ? "关闭描边" : "开启描边"}
-                    aria-pressed={textStyle.stroke}
-                    title="描边（压图更清楚）"
-
-                    onClick={() =>
-                      props.onTextStyle({ stroke: !textStyle.stroke, preset: "", })
-                    }
-                  >
-                    描边
-                  </DarkBarButton>
-                  <DarkBarDivider />
-                </>
-              )}
+              <CardTopBarTextGroup {...input} />
               {isShape && (
                 <>
                   <DarkBarButton
@@ -330,6 +184,7 @@ export function CardTopBar(input: CardTopBarProps) {
                         : "生成新图（点开写补充要求）"
                   }
                   disabled={props.generating}
+                  aria-busy={props.generating || undefined}
                   iconOnly
                   onClick={props.onGenerate}
                 >
@@ -500,52 +355,7 @@ export function CardTopBar(input: CardTopBarProps) {
                 </>
               )}
             </ScrollRow>
-            <TextCardMenu barFlipped={barFlipped} isText={isText} props={props} setTextMenu={setTextMenu} textMenu={textMenu} textStyle={textStyle} />
-            <ShapeCardMenu barFlipped={barFlipped} isShape={isShape} props={props} setShapeMenu={setShapeMenu} shapeMenu={shapeMenu} shapeStyle={shapeStyle} />
-            <DarkBarDivider />
-            <DarkBarButton
-              type="button"
-              aria-label={layerLocked ? "解锁卡片" : "锁定卡片，防误拖"}
-              aria-pressed={layerLocked}
-              title={layerLocked ? "卡片已锁定，点解锁" : "锁定卡片（防误拖/缩放）"}
-              iconOnly className="shrink-0"
-              onClick={props.onToggleLayerLock}
-            >
-              {layerLocked ? <Lock size={ICON_SIZE.md} /> : <LockOpen size={ICON_SIZE.md} />}
-            </DarkBarButton>
-            <DarkBarButton
-              type="button"
-              aria-label={props.inspectorOpen ? "收起属性面板" : "编辑属性"}
-              aria-pressed={props.inspectorOpen}
-              title="属性"
-              iconOnly className="shrink-0"
-              onClick={props.onToggleInspector}
-            >
-              <SlidersHorizontal size={ICON_SIZE.md} />
-            </DarkBarButton>
-            <div ref={moreRef} className="relative shrink-0">
-              <DarkBarButton
-                type="button"
-                aria-label="更多操作"
-                aria-haspopup="menu"
-                aria-expanded={moreOpen}
-                title="更多"
-                iconOnly
-                onClick={() => {
-                  setMoreOpen((o) => !o);
-                  setConfirmDelete(false);
-                  setConfirmDeleteGroup(false);
-                }}
-              >
-                <MoreHorizontal size={ICON_SIZE.md} />
-              </DarkBarButton>
-              <MoreCardMenu
-                menuUp={menuUp} menuMaxH={menuMaxH} confirmDelete={confirmDelete} confirmDeleteGroup={confirmDeleteGroup} copyInBar={copyInBar} favorite={favorite}
-                hasImage={hasImage} isAdapterKind={isAdapterKind} isAudio={isAudio} isFrame={isFrame} isLottie={isLottie}
-                lockedCard={lockedCard} moreOpen={moreOpen} node={node} props={props} setConfirmDelete={setConfirmDelete}
-                setConfirmDeleteGroup={setConfirmDeleteGroup} setMoreOpen={setMoreOpen}
-              />
-            </div>
+            <CardTopBarTail {...input} />
           </div>
         </div>
       )}

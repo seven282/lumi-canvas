@@ -3,7 +3,7 @@ import { clamp } from "../../../lib/primitives";
 import { colorOf } from "../../../lib/node-utils";
 import { CONTENT_BLACK, CONTENT_BRAND } from "../../../lib/tokens";
 import { hexToRgba, strokeColorFor, TEXT_LINE_HEIGHT, textStrokeShadow } from "../../../lib/text-style";
-import type { NodeCardProps } from "../NodeCard";
+import type { NodeCardProps } from "./NodeCardProps";
 import { OverlayShapeSvg, CurvedTextSvg } from "../OverlaySvg";
 import type { PointerEvent as ReactPointerEvent, CSSProperties, RefObject, Dispatch, SetStateAction } from "react";
 import type { CanvasNode } from "../../../lib/types";

@@ -4,7 +4,7 @@ import { MenuItem, MenuPanel } from "../../ui/Menu";
 import { SwatchButton } from "../../ui/Button";
 import { CONTENT_BRAND, CONTENT_MIST, CONTENT_PAPER, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
 import type { Dispatch, SetStateAction } from "react";
-import type { NodeCardProps } from "../NodeCard";
+import type { NodeCardProps } from "./NodeCardProps";
 
 export function TextCardMenu(input: {
   barFlipped: boolean;

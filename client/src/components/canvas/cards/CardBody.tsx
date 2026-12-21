@@ -2,7 +2,7 @@ import type { ShapeStyle, CardLayer } from "../../../lib/card-layers";
 
 import type { TextStyle } from "../../../lib/text-style";
 
-import type { NodeCardProps } from "../NodeCard";
+import type { NodeCardProps } from "./NodeCardProps";
 
 import type { CSSProperties, RefObject, ReactNode } from "react";
 import { GenericCardBody } from "./GenericCardBody";

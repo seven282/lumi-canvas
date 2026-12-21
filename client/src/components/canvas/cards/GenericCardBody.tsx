@@ -3,12 +3,12 @@ import { ICON_SIZE } from "../../../lib/tokens";
 import { shotSeqLabel, isLocked, isPinned } from "../../../lib/node-utils";
 import { videoModelOf } from "../../../lib/video";
 import { resolveShotMedia, shotRoleOf, SHOT_ROLE_LABEL } from "../../../lib/shot-media";
-import { FavoriteStar, Spinner } from "../../ui/Feedback";
+import { Badge, FavoriteStar, Spinner } from "../../ui/Feedback";
 import { LinkifiedText } from "../../ui/LinkifiedText";
 import { SafeImage } from "../SafeImage";
 import { Lock, Pin, Play, ImagePlus, PenLine } from "lucide-react";
 import { useRef, type RefObject, type CSSProperties, type ReactNode } from "react";
-import type { NodeCardProps } from "../NodeCard";
+import type { NodeCardProps } from "./NodeCardProps";
 import type { FieldDef, CanvasNode, StringMap } from "../../../lib/types";
 
 export function GenericCardBody(input: {
@@ -129,9 +129,9 @@ export function GenericCardBody(input: {
                 />
               </div>
               {cardAnimLabel && (
-                <span data-i18n-force className="absolute bottom-2 left-2 z-raised flex items-center gap-1 rounded-full bg-overlay px-2 py-0.5 text-caption font-medium text-on-solid">
+                <Badge data-i18n-force tone="overlay" className="absolute bottom-2 left-2 z-raised">
                   <Play size={10} /> {cardAnimLabel}
-                </span>
+                </Badge>
               )}
             </div>
           ) : (
@@ -209,56 +209,41 @@ export function GenericCardBody(input: {
                   </span>
                 )}
                 {node.data.firstFrameId && (
-                  <span className="rounded-full bg-success-soft px-2 py-0.5 text-caption font-medium text-success">
+                  <Badge tone="success">
                     首帧已挂
-                  </span>
+                  </Badge>
                 )}
                 {node.data.lastFrameId && (
-                  <span className="rounded-full bg-info-soft px-2 py-0.5 text-caption font-medium text-info">
+                  <Badge tone="info">
                     尾帧已挂
-                  </span>
+                  </Badge>
                 )}
                 {node.data.transition && (
-                  <span className="rounded-full bg-surface-2 px-2 py-0.5 text-caption font-medium text-dim">
+                  <Badge tone="neutral">
                     转场：{node.data.transition}
-                  </span>
+                  </Badge>
                 )}
                 {node.data.model && (
-                  <span className="rounded-full bg-accent-soft px-2 py-0.5 text-caption font-medium text-accent">
+                  <Badge tone="accent">
                     {videoModelOf(node.data.model).label}
-                  </span>
+                  </Badge>
                 )}
                 {node.data.qcVerdict && node.data.qcVerdict !== "未检" && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-caption font-medium ${
-                      node.data.qcVerdict === "通过"
-                        ? "bg-success-soft text-success"
-                        : node.data.qcVerdict === "需修复"
-                          ? "bg-warning-soft text-warning"
-                          : "bg-danger-soft text-danger"
-                    }`}
-                  >
-                    质检{node.data.qcVerdict}
-                  </span>
+<Badge tone={node.data.qcVerdict === "通过" ? "success" : node.data.qcVerdict === "需修复" ? "warning" : "danger"}>质检{node.data.qcVerdict}</Badge>
                 )}
               </div>
             )}
           {parseAnnotations(node.data).length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
-              <span className="flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-caption font-medium text-warning">
+              <Badge tone="warning">
                 <PenLine size={11} /> 标注 {parseAnnotations(node.data).length} 处
-              </span>
+              </Badge>
             </div>
           )}
           {tags.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {tags.slice(0, 4).map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full bg-accent-soft px-2 py-0.5 text-caption font-medium text-accent"
-                >
-                  {t}
-                </span>
+<Badge key={t} tone="accent">{t}</Badge>
               ))}
             </div>
           )}

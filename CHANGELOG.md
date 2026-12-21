@@ -4,6 +4,72 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.71] - 2026-12-21
+
+### 代码审查第 13 轮剩余 8 项接管（#418-#422/#434/#439/#440）
+
+- #419 类型 SCC 清零（landed）：NodeCard/Inspector/ImageEditor/
+  BoardActions props、video QC 类型、payload schema 与 kind
+  枚举抽叶子模块，含类型 SCC 6→0，棘轮下调到 0。
+- #420 近上限文件（landed/partial）：App 561→542（AppOverlays
+  拆分，扇出 -6）、CardTopBar 555→366（Tail/TextGroup 拆分）、
+  boards.ts 视口域拆分；>550 行文件 2→0、>500 行 12→11，
+  两道棘轮同步下调。App 仍为装配层，扇出继续靠拆分收敛。
+- #422 源码断言（partial）：31 个测试文件统一走共享
+  source-read，readFileSync 计数 65→2 并下调棘轮；断言本身
+  仍保留在文案/CSS 即契约处，新覆盖走行为测试。
+- #418 覆盖（partial）：新增 ui/chrome/panels 行为渲染测试，
+  components+hooks 实测 11.87%/10.14%（原约 9.98/8.79），
+  下限抬到 11.3/9.6，components 抬到 11.9/8.1；距 95%
+  仍远，不冒充达标。
+- #421 CI 等价（partial/platform-limited）：新增 shim 漂移
+  硬门禁接入 check（源码用 SDK 名 ⊆ 类型/测试双 shim，真实
+  SDK 在场时 shim 导出逐个核对真实 .d.ts），首跑抓到 8 个
+  测试 shim 缺导出并补齐；shim 类型形状近似与真实包体积
+  预算仍只在本地守，CI 跑源码体积近似并明示。
+- #434 blob 删除 TOCTOU（partial/platform-limited）：迁移
+  0020 新增 blob_tombstones，删除改墓碑+24h 宽限，清扫时
+  复查引用（宽限内被重新引用的 blob 保留）；平台无跨
+  DB/blob CAS，清扫后新引用仍有竞态，30 天孤儿清扫兜底。
+- #439 首包（platform-limited）：平台单包无 code-splitting
+  不变；FIELDS 只解构表单实际使用的 15 个 action，剪掉约
+  67 个未用字段表，JS 1,589,694→1,575,116B（gzip
+  525,700B），CSS 105,334B（gzip 19,589B），client/src
+  2,812,427B；全部守住原预算不抬。
+- #440 首开整板（partial）：大板阈值 800→400，首开切片
+  500→300 张且 recentFirst 按最近编辑排序，后台补全整板、
+  补全前只读；小板仍整板读取。
+- 全量门禁通过，1347 个测试通过（覆盖下限上调后复跑确认）。
+
+## [1.6.70] - 2026-12-21
+
+### 代码审查第 14 轮 32 项执行（#446-#477）
+
+- UI/a11y：danger-fill/selection-fill 实底白字达 AA 且对比度门禁扩到
+  fill 与语义色对 surface（4.5:1）；令牌门禁补 3-8 位 hex、rgb/hsl、
+  内联数值棘轮；新增 Badge/Divider 原语并批量替换；按钮 loading/
+  aria-busy 统一；缩放栏粗指针真实 44px 不重叠、删 size=16 豁免；
+  适应全部单入口；样式层序门禁补 timeline/glass/a11y 并断言集合一致；
+  首次打开改非模态气泡，不再自动弹模态引导。
+- i18n/断言：插值 dirty 片段清零（棘轮 62→0）；删恒真桩，新增
+  expect(true)=0 与源码 toContain 棘轮。
+- 覆盖率：分母正则补 export async function，纳入 App/main/privileged
+  与 server 全量、total tier 并披露距 95% 差距（total 约 48.7%，
+  components/hooks 约 10%，95% 为长期目标未达）；新增 22 个纯逻辑/
+  服务端分支测试，core 升至约 85.3%，floor 按实数棘轮；>500 行文件
+  数棘轮（App 未拆，装配层保留）。
+- 数据/安全：board-write 限流桶；saveAiModel 更新 version 必填；
+  importBoard 剥离服务端字段；审计日志 actor 字段+90 天/5000 条双限
+  +BYOK 审计同 batch（专用导出未做，靠 listActivity 分页）；
+  遥测原子限流；视口边截断标记+from/to 索引+excludeEdgeIds；
+  importCards 窄列加载；DB CHECK 表重建（boards.rev 为触发器，
+  备份表保留至 0021 后删）；删 search_text 无效索引（FTS5 另行评估）；
+  生成统计 SQL 聚合 + 客户端 staleTime 5 分钟。
+- 性能：大板首开视口切片先渲染后台补全；整板后不重复拉视口；
+  甘特前置卡点击才挂载搜索选择器（限 50）；撤销双栈共享预算、
+  低内存降 10M；离线缓存粗指针 1MB、hidden 不序列化
+  （IndexedDB 未迁）；bundle 预算未抬，gzip 等量置换待构建实测。
+
 ## [1.6.69] - 2026-12-21
 
 ### 源码体积削减约 52KB（CI 预算修复，不抬预算、不删功能）

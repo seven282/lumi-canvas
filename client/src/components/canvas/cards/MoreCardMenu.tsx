@@ -5,7 +5,7 @@ import { FavoriteStar } from "../../ui/Feedback";
 import { MenuItem, MenuDivider, MenuGroup, MenuPanel } from "../../ui/Menu";
 import { Expand, WandSparkles, Copy, Link2, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
 
-import type { NodeCardProps } from "../NodeCard";
+import type { NodeCardProps } from "./NodeCardProps";
 import type { CanvasNode } from "../../../lib/types";
 import type { SetBoolState } from "../../../lib/app-shared";
 
@@ -152,7 +152,7 @@ export function MoreCardMenu(input: {
                       type="button"
                       role="menuitem"
                       aria-label={isFrame ? "确认删除分组框，保留组内卡片" : "确认删除这张卡"}
-                      tone="confirm" className="bg-danger font-medium"
+                      tone="confirm" className="bg-danger-fill font-medium"
                       onClick={() => {
                         setMoreOpen(false);
                         props.onDelete();
@@ -178,7 +178,7 @@ export function MoreCardMenu(input: {
                         type="button"
                         role="menuitem"
                         aria-label="确认删除分组和组内全部卡片"
-                        tone="confirm" className="bg-danger font-medium"
+                        tone="confirm" className="bg-danger-fill font-medium"
                         onClick={() => {
                           setMoreOpen(false);
                           props.onDeleteGroupContents();

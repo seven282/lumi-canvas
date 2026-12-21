@@ -1,4 +1,3 @@
-// Gantt dialog （甘特图 + 卡片依赖): scheduled cards as
 import { ChartGantt, Diamond, Link2, X } from "lucide-react";
 import { serializeDeps } from "../../lib/card-deps";
 import { depIndexOf } from "../../lib/card-deps-index";
@@ -11,8 +10,8 @@ import type { CanvasNode, StringMap } from "../../lib/types";
 import { Button, IconButton, RowButton, TextButton, ToggleChip } from "../ui/Button";
 import { DateField } from "../ui/DateField";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
-import { EmptyState } from "../ui/Feedback";
-import { Select } from "../ui/Input";
+import { Badge, EmptyState } from "../ui/Feedback";
+import { Input } from "../ui/Input";
 import { useMemo, useState } from "react";
 import type { ShowNotice, NodeFn } from "../../lib/app-shared";
 
@@ -28,6 +27,9 @@ export function GanttBoard(props: {
   const model = ganttModel(props.nodes, today);
   // render in slices like the asset list (150) and answer every row's dependency questions from one index.
   const [visibleLimit, setVisibleLimit] = useState(150);
+  // 474: picker mounts per clicked row only (search, ≤50), not rows×cards.
+  const [pickerFor, setPickerFor] = useState<number | null>(null);
+  const [pickerQuery, setPickerQuery] = useState("");
   const depIndex = useMemo(() => depIndexOf(props.nodes), [props.nodes]);
   const visibleRows = model.rows.slice(0, visibleLimit);
   const critical = criticalPath(props.nodes);
@@ -105,21 +107,21 @@ export function GanttBoard(props: {
                           {row.overdue ? " · 已逾期" : ""}
                         </span>
                         {dep.blocked && (
-                          <span className="rounded-full bg-warning-soft px-2 py-0.5 text-caption font-medium text-warning">
+                          <Badge tone="warning">
                             被「{dep.blockers.map(titleOf).join("、")}」挡住
-                          </span>
+                          </Badge>
                         )}
                         {waiting.length > 0 && (<span className="text-xs text-dim"> {waiting.length} 张卡等它 </span>)}
                         {critical.ids.has(node.id) && (
-                          <span className="rounded-full bg-danger-soft px-2 py-0.5 text-caption font-medium text-danger">
+                          <Badge tone="danger">
                             关键路径
-                          </span>
+                          </Badge>
                         )}
                         {isMilestone(node.data) && (
-                          <span className="flex items-center gap-0.5 rounded-full bg-accent-soft px-2 py-0.5 text-caption font-medium text-accent">
+                          <Badge tone="accent" className="gap-0.5">
                             <Diamond size={10} aria-hidden="true" />
                             里程碑{row.done ? " · 已达成" : row.overdue ? " · 已逾期" : ""}
-                          </span>
+                          </Badge>
                         )}
                       </div>
                       <div
@@ -192,26 +194,42 @@ export function GanttBoard(props: {
                                 </TextButton>
                               </span>
                             )}
-                            {candidates.length > 0 && (
-                              <Select
+                            {candidates.length > 0 && pickerFor !== node.id && (
+                              <TextButton
                                 aria-label={`给 ${titleOf(node)} 添加前置依赖卡`}
-                                className="max-w-37.5 rounded-full border border-transparent bg-surface-2 px-2 py-1 text-xs outline-none focus:border-accent"
-                                value=""
-                                onChange={(e) => {
-                                  const depId = Number(e.target.value);
-                                  if (!depId) return;
-                                  props.onSetData(node, {
-                                    dependsOn: serializeDeps([...dep.deps.map((x) => x.id), depId]),
-                                  });
-                                  const target = candidates.find((c) => c.id === depId);
-                                  props.showNotice(
-                                    `「${titleOf(node)}」要等「${target ? titleOf(target) : "前置卡"}」完成后再做`,
-                                  );
-                                }}
+                                tone="accent" size="sm"
+                                className="rounded-full bg-surface-2 px-2 py-1 text-xs"
+                                onClick={() => { setPickerFor(node.id); setPickerQuery(""); }}
                               >
-                                <option value="">+ 前置卡</option>
-                                {candidates.map((c) => (<option key={c.id} value={c.id}>{titleOf(c)}</option>))}
-                              </Select>
+                                + 前置卡
+                              </TextButton>
+                            )}
+                            {candidates.length > 0 && pickerFor === node.id && (
+                              <span className="flex max-w-55 flex-col gap-1">
+                                <Input
+                                  variant="compact" autoFocus
+                                  aria-label={`搜索 ${titleOf(node)} 的前置依赖卡`}
+                                  placeholder="搜索前置卡"
+                                  value={pickerQuery}
+                                  onChange={(e) => setPickerQuery(e.target.value)}
+                                />
+                                <span className="flex max-h-40 flex-col overflow-y-auto">
+                                  {candidates.filter((c) => titleOf(c).includes(pickerQuery.trim())).slice(0, 50).map((c) => (
+                                      <RowButton
+                                        key={c.id} variant="bare"
+                                        aria-label={`把 ${titleOf(c)} 设为 ${titleOf(node)} 的前置卡`}
+                                        className="overflow-hidden text-ellipsis whitespace-nowrap px-2 py-1 text-left text-xs"
+                                        onClick={() => {
+                                          setPickerFor(null);
+                                          props.onSetData(node, { dependsOn: serializeDeps([...dep.deps.map((x) => x.id), c.id]) });
+                                          props.showNotice(`「${titleOf(node)}」要等「${titleOf(c)}」完成后再做`);
+                                        }}
+                                      >
+                                        {titleOf(c)}
+                                      </RowButton>
+                                    ))}
+                                </span>
+                              </span>
                             )}
                           </span>
                         </div>

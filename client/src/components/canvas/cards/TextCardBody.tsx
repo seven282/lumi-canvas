@@ -1,6 +1,6 @@
 import { TEXT_PAD_Y, TEXT_PAD_X, TEXT_LINE_HEIGHT, textStrokeShadow, type TextStyle } from "../../../lib/text-style";
 import { useRef, type CSSProperties, type Dispatch, type SetStateAction } from "react";
-import type { NodeCardProps } from "../NodeCard";
+import type { NodeCardProps } from "./NodeCardProps";
 import type { CanvasNode } from "../../../lib/types";
 import { LinkifiedText } from "../../ui/LinkifiedText";
 import { Textarea } from "../../ui/Input";

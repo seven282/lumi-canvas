@@ -1,4 +1,5 @@
 import { memo, type Dispatch, type SetStateAction } from "react";
+import { Badge } from "../ui/Feedback";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Sparkles } from "lucide-react";
@@ -45,9 +46,9 @@ export const AiChatCapsule = memo(function AiChatCapsule(props: {
             )}
             <span className="hidden sm:inline">与 AI 对话</span>
             {selectedImageRefs.length > 1 && (
-              <span className="rounded-full bg-accent px-1.5 py-0.5 text-caption font-semibold leading-none text-on-accent">
+              <Badge tone="accentSolid" size="xs" className="font-semibold leading-none">
                 {selectedImageRefs.length} 张图
-              </span>
+              </Badge>
             )}
           </Pressable>
         )}

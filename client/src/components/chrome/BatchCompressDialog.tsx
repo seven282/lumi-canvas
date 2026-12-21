@@ -8,7 +8,6 @@ import type { CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Form";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
-import { Spinner } from "../ui/Feedback";
 import { Slider } from "../ui/Toggles";
 import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
@@ -103,10 +102,10 @@ export function BatchCompressDialog(props: {
         </label>
         <Button variant="primary" className="mt-4 w-full"
           aria-label={`给 ${images.length} 张图批量压缩并导出 ZIP`}
-          disabled={busy || images.length === 0}
+          disabled={busy || images.length === 0} loading={busy}
           onClick={() => void run()}
         >
-          {busy ? <Spinner size={ICON_SIZE.sm} /> : <Minimize2 size={ICON_SIZE.sm} />}
+          <Minimize2 size={ICON_SIZE.sm} />
           {busy ? "正在压缩…" : `导出 ${images.length} 张压缩图 ZIP`}
         </Button>
         {busy && (

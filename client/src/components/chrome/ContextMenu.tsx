@@ -1,4 +1,5 @@
 import { memo, type RefObject } from "react";
+import { Divider } from "../ui/Feedback";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { GENERATABLE_KINDS, type ContextMenuState, type ExportScope, type ShowNotice, type AddNodeFn, type SetSelectedId, type SetIdState, type ExportZipFn, type SetBoolState, type SetStringState, type NodeFn, type Setter, type VoidFn } from "../../lib/app-shared";
 import { clamp } from "../../lib/primitives";
@@ -376,7 +377,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                     <ContextMenuItem label="InstantID 节点" onClick={() => { addNode("instantid", at); close(); }} />
                     {!contextMenu.createOnly && (
                       <>
-                        <div aria-hidden="true" className="mx-2 my-1 h-px bg-border" />
+                        <Divider className="mx-2" />
                         <ContextMenuItem
                           label="粘贴"
                           hint="Ctrl+V"
@@ -422,7 +423,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           />
                         )}
                         <ContextMenuItem label="检测重复图片" onClick={() => { void detectDuplicates(); close(); }} />
-                        <div aria-hidden="true" className="mx-2 my-1 h-px bg-border" />
+                        <Divider className="mx-2" />
                         <ContextMenuItem label="一句话 AI 建项目" onClick={() => { setShowStory(true); close(); }} />
                         <ContextMenuItem
                           label="回收站"

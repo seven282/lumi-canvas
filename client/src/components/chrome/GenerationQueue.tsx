@@ -4,7 +4,7 @@ import { chromePropsEqual } from "../../lib/memo-chrome";
 import { queueEtaMs, formatDurationMs } from "../../lib/reliability";
 import { generationCostHint } from "../../lib/generation-queue";
 import { Button, IconButton } from "../ui/Button";
-import { Spinner } from "../ui/Feedback";
+import { Badge, Spinner } from "../ui/Feedback";
 import { Check, ChevronDown, Square, RefreshCw, X, AlertTriangle, Clock } from "lucide-react";
 import type { BatchGenState, RunGenerationQueueFn, SetBoolState, Setter } from "../../lib/app-shared";
 
@@ -122,9 +122,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                       <span className="block truncate" title={it.title} data-i18n-ignore>
                         {it.title}
                         {it.priority && (
-                          <span className="ml-1.5 rounded-full bg-accent-soft px-1.5 py-0.5 text-caption font-semibold text-accent">
-                            {it.priority}
-                          </span>
+                          <Badge tone="accent" size="xs" className="ml-1.5 py-0.5 font-semibold">{it.priority}</Badge>
                         )}
                       </span>
                       {it.status === "failed" && it.errorLabel && (
