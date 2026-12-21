@@ -250,4 +250,6 @@ Key 已清空，重新填=Key was cleared — enter it again
 多轨剪辑器节点：预览/三轨/智能字幕/片段重拍与框选重生成=Multi-track editor node: preview, tracks, smart subtitles, reshoot and range regeneration
 顶栏/左栏/右下 AI。=Top/left bars, AI bottom-right.|双指缩放、单指平移、长按菜单。=Pinch zoom, pan, long-press menu.|参考图转文字，不能锁脸。=Refs become text; no face lock.|分段页签，轨道固定底部。=Tabs; tracks pinned bottom.|四轨对齐，拖拽调序。=Four aligned tracks, drag to reorder.|参考/封面/成片不进时间线。=Reference/cover/final excluded.|预检逐镜来源，缺真视频会拦。=Preflight blocks missing video.|流畅页签打点，贝塞尔缓动。=Smooth tab keyframes, bezier.|逐镜生成，状态存镜头卡。=Per-shot generation, state on card.|预览优先播真视频。=Preview plays real video first.|仅导出 ComfyUI 生效。=ComfyUI export only.|更多工具建节点，三轨剪辑回流成片。=Create in More tools; three-track edit back to final.
 第一次来？三步上手=New here? Start in 3 steps|知道了=Got it|关闭新手提示=Dismiss tour tip
+出图模型不直接收图、不能锁脸，参考图转文字。=Image models do not take images directly or lock faces; references become text.
+画布内生成不走这两个节点，仅导出 ComfyUI 生效。=In-canvas generation does not use these nodes; they only affect ComfyUI export.
 `;
