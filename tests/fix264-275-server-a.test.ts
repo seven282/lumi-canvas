@@ -313,7 +313,7 @@ describe("266 retention prune cleans detached rows and blobs", () => {
 
 describe("440 recentFirst cold-start slice", () => {
   test("recentFirst cold-start slice pages by recency, not z (#440)", async () => {
-    const { ctx } = makeCtx();
+    const { ctx, sqlite } = makeCtx();
     const { id: boardId } = await call(Actions.createBoard, ctx, { name: "首开" });
     const mk = (title: string) =>
       call(Actions.createNode, ctx, {
@@ -327,6 +327,7 @@ describe("440 recentFirst cold-start slice", () => {
       id: first.node.id, boardId, title: "先建改",
       expectedUpdatedAt: first.node.updatedAt,
     });
+    sqlite.query("UPDATE nodes SET updated_at=updated_at+1000 WHERE id=?").run(first.node.id);
     const slice = await call(Actions.getBoardViewport, ctx, {
       boardId, minX: -100000, minY: -100000, maxX: 100000, maxY: 100000,
       limit: 1, offset: 0, recentFirst: true,
