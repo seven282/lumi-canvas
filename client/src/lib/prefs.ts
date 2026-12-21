@@ -13,7 +13,7 @@ import { canvasBgOf } from "./canvas-appearance";
 import { parseArchivedBoards } from "./board-archive";
 import { parseBackupReminderDays } from "./backup-reminder";
 import { exportNamingOf, type ExportNamingKey } from "./export-naming";
-import { parseTemplateIds, pushTemplateRecent, toggleTemplateFavorite } from "./chat-templates";
+import { parseTemplateIds, toggleTemplateFavorite } from "./chat-templates";
 
 export { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W };
 
@@ -222,7 +222,6 @@ export function togglePromptFavoriteStored(instruction: string): string[] {
 /** Chat template library (favourites/recents): template ids only,
  *  parsed against the catalogue in chat-templates.ts. */
 const CHAT_TEMPLATE_FAVORITES_KEY = "canvas-chat-template-favorites";
-const CHAT_TEMPLATE_RECENTS_KEY = "canvas-chat-template-recents";
 
 export function readChatTemplateFavorites(): string[] {
   return parseTemplateIds(safeGet(CHAT_TEMPLATE_FAVORITES_KEY));
@@ -234,15 +233,6 @@ export function toggleChatTemplateFavoriteStored(id: string): string[] {
   return next;
 }
 
-export function readChatTemplateRecents(): string[] {
-  return parseTemplateIds(safeGet(CHAT_TEMPLATE_RECENTS_KEY));
-}
-
-export function recordChatTemplateUse(id: string): string[] {
-  const next = pushTemplateRecent(readChatTemplateRecents(), id);
-  writeJson(CHAT_TEMPLATE_RECENTS_KEY, next);
-  return next;
-}
 
 export function readExportNaming(): ExportNamingKey {
   return exportNamingOf(safeGet(EXPORT_NAMING_KEY));

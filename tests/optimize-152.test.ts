@@ -106,7 +106,7 @@ describe("全局隐藏滚动条", () => {
       // v1.6.21: every horizontal strip fades via the one
       // ScrollRow; no site writes the fade itself any more.
       ["client/src/components/panels/AiChatComposer.tsx", "ScrollRow"],
-      ["client/src/components/panels/ChatTemplateLibrary.tsx", "ScrollRow"],
+      ["client/src/components/panels/SkillPanel.tsx", "ScrollRow"],
       ["client/src/components/ui/ScrollRow.tsx", "scroll-fade-x"],
       ["client/src/components/canvas/cards/CardTopBar.tsx", "ScrollRow"],
       ["client/src/components/chrome/MultiSelectBar.tsx", "ScrollRow"],

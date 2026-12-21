@@ -15,7 +15,7 @@ export const AiChatCapsule = memo(function AiChatCapsule(props: {
   const { openPanel, selectedImageRefs, setShowAiChat, showAiChat } = props;
   return (
     <>
-        {/* 与 AI 对话 capsule (Jimeng bottom-right): opens the
+        {/* AI助手 capsule (Jimeng bottom-right): opens the
             composer. Selecting picture(s) is sensed right here —
             the capsule carries the first thumbnail + count, and
             the composer opens with them as reference chips. */}
@@ -23,13 +23,13 @@ export const AiChatCapsule = memo(function AiChatCapsule(props: {
           <Pressable
             aria-label={
               selectedImageRefs.length > 0
-                ? `与 AI 对话，已选中 ${selectedImageRefs.length} 张图，打开即带上引用`
-                : "与 AI 对话"
+                ? `AI助手，已选中 ${selectedImageRefs.length} 张图，打开即带上引用`
+                : "AI助手"
             }
             title={
               selectedImageRefs.length > 0
-                ? `与 AI 对话：已选中 ${selectedImageRefs.length} 张图，打开就能带图说话`
-                : "与 AI 对话：选中图片会自动带上引用"
+                ? `AI助手：已选中 ${selectedImageRefs.length} 张图，打开就能带图说话`
+                : "AI助手：选中图片会自动带上引用"
             }
             onClick={() => setShowAiChat(true)}
             className={`chrome-bottom-right glass-panel absolute text-text z-rail h-9 min-h-0 items-center gap-1.5 rounded-full py-0 pl-2 pr-3.5 text-label font-medium sm:h-8 ${openPanel ? "hidden sm:flex" : "flex"}`}
@@ -44,7 +44,7 @@ export const AiChatCapsule = memo(function AiChatCapsule(props: {
             ) : (
               <Sparkles size={ICON_SIZE.sm} className="ml-1.5 text-info" />
             )}
-            <span className="hidden sm:inline">与 AI 对话</span>
+            <span className="hidden sm:inline">AI助手</span>
             {selectedImageRefs.length > 1 && (
               <Badge tone="accentSolid" size="xs" className="font-semibold leading-none">
                 {selectedImageRefs.length} 张图

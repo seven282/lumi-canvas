@@ -1,4 +1,4 @@
-// AI chat composer （与 AI 对话）, split from AiPanels.tsx.
+// AI chat composer （AI助手）, split from AiPanels.tsx.
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
 import { hasCardImage } from "../../lib/card-layers";
@@ -9,12 +9,13 @@ import { ScrollRow } from "../ui/ScrollRow";
 import { Textarea } from "../ui/Input";
 import { IconButton, ToggleChip } from "../ui/Button";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowUp, Bot, Settings2, Sparkles, X } from "lucide-react";
+import { ArrowUp, Bot, Plus, Settings2, Sparkles, Wand2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 import { AiChatResult, type AiChatResultData } from "./AiChatResult";
-import { ChatTemplateLibrary } from "./ChatTemplateLibrary";
-import { chatTemplateContextOf } from "../../lib/chat-templates";
+import { SkillPanel } from "./SkillPanel";
+import { ASSISTANT_MODES, type AssistantMode } from "../../lib/studio-skills";
+import { safeGet, writeJson } from "../../lib/prefs";
 import { useAtMention } from "../../hooks/useAtMention";
 import { MentionChips, MentionPicker } from "./MentionPicker";
 import { AiModelPicker, AiModelSettings } from "./AiModelSettings";
@@ -76,6 +77,12 @@ export function AiChatComposer(props: {
   const [activeModelId, setActiveModelId] = useState<number | null>(null);
   const [showModelSettings, setShowModelSettings] = useState(false);
   const [aiCreatingShots, setAiCreatingShots] = useState(false);
+  const [mode, setMode] = useState<AssistantMode>(() => {
+    const saved = safeGet("canvas-assistant-mode");
+    return ASSISTANT_MODES.some(([k]) => k === saved) ? (saved as AssistantMode) : "create";
+  });
+  const [showSkills, setShowSkills] = useState(false);
+  const switchMode = (next: AssistantMode) => { setMode(next); writeJson("canvas-assistant-mode", next); };
   const singleId = single?.id ?? null;
   useEffect(() => { setAiResult(null); }, [singleId]);
 
@@ -266,15 +273,15 @@ export function AiChatComposer(props: {
           : "和 Muse 说点什么…";
   return (
     <aside
-      aria-label="与 AI 对话"
+      aria-label="AI助手"
       className={`chrome-bottom-right glass-panel absolute inset-x-3 z-panel r-xl p-3 sm:inset-x-auto sm:w-105 text-text ${
         props.leaving ? "menu-up-out leaving" : "menu-up-in"
       } origin-bottom-right`}
     >
       <div className="flex items-center gap-1.5 px-1">
         <Sparkles size={ICON_SIZE.sm} className="shrink-0 text-info" />
-        <p className="min-w-0 flex-1 truncate text-label font-medium" title={activeRefs.length > 0 ? `与 AI 对话 · 已引用 ${activeRefs.length} 张图` : nodeChip ? `与 AI 对话 · 已引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」` : "与 AI 对话"}>
-          与 AI 对话
+        <p className="min-w-0 flex-1 truncate text-label font-medium" title="AI助手">
+          AI助手
           {(activeRefs.length > 0 || nodeChip) && (
             <span className="ui-hint-inline">
               {activeRefs.length > 0
@@ -283,13 +290,19 @@ export function AiChatComposer(props: {
             </span>
           )}
         </p>
+        <IconButton aria-label="新对话" size={36} className="shrink-0 justify-center"
+            onClick={() => { setSentLog([]); setInput(""); setAiResult(null); setError(""); }}>
+            <Plus size={ICON_SIZE.sm} /></IconButton>
+        <IconButton aria-label="技能与工具" size={36} className="shrink-0 justify-center"
+            onClick={() => setShowSkills(!showSkills)}>
+            <Wand2 size={ICON_SIZE.sm} /></IconButton>
         {!props.readOnly && (
           <IconButton aria-label="AI 模型设置" title="AI 模型设置" size={36}
             className="shrink-0 justify-center" onClick={() => setShowModelSettings(true)}>
             <Settings2 size={ICON_SIZE.sm} /></IconButton>
         )}
         <IconButton
-          aria-label="关闭与 AI 对话"
+          aria-label="关闭AI助手"
           onClick={props.onClose}
           size={32} className="shrink-0 justify-center min-h-0"
         >
@@ -297,6 +310,12 @@ export function AiChatComposer(props: {
         </IconButton>
       </div>
 
+      <ScrollRow label="工作模式" className="mt-1.5 px-1">
+        {ASSISTANT_MODES.map(([key, label]) => (
+          <ToggleChip key={key} size="sm" active={mode === key} className="shrink-0"
+            aria-label={`模式${label}`} onClick={() => switchMode(key)}>{label}</ToggleChip>
+        ))}
+      </ScrollRow>
       {!props.readOnly && <AiModelPicker onModelChange={setActiveModelId}
         onOpenSettings={() => setShowModelSettings(true)} />}
 
@@ -374,10 +393,7 @@ export function AiChatComposer(props: {
           referenced card's kind) + AI quick actions, one
           horizontally scrolling row each; picking a template
           fills the input below for editing before send. */}
-      <ChatTemplateLibrary
-        context={chatTemplateContextOf(aiNode?.kind ?? null, activeRefs.length > 0,)}
-        onPick={fillInput}
-      />
+      {showSkills && <SkillPanel mode={mode} onPick={fillInput} />}
 
       {aiNode && !props.readOnly && (
         <ScrollRow label="AI 快捷标签" className="mt-2 px-1">

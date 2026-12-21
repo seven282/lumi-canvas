@@ -126,7 +126,7 @@ describe("ui Feedback/Controls/Form/Input/Menu", () => {
 
 describe("chrome 胶囊行为", () => {
   test("AiChatCapsule 无引用/带引用/已打开隐藏", () => {
-    expect(renderToString(<AiChatCapsule openPanel={null} selectedImageRefs={[]} setShowAiChat={noop} showAiChat={false} />)).toContain("与 AI 对话");
+    expect(renderToString(<AiChatCapsule openPanel={null} selectedImageRefs={[]} setShowAiChat={noop} showAiChat={false} />)).toContain("AI助手");
     const withRefs = renderToString(
       <AiChatCapsule openPanel={null} selectedImageRefs={[node({}), node({ id: 2 })]} setShowAiChat={noop} showAiChat={false} />,
     );

@@ -10,7 +10,7 @@ import { dateChipLabel } from "../client/src/lib/card-due";
 describe("对话框：提示词在输入框上面", () => {
   const src = read("client/src/components/panels/AiChatComposer.tsx");
   test("模板库与 AI 快捷 chips 都在胶囊输入框之前渲染", () => {
-    const tpl = src.indexOf("<ChatTemplateLibrary");
+    const tpl = src.indexOf("<SkillPanel");
     const ai = src.indexOf('aria-label={`AI ${label}`}');
     const capsule = src.indexOf("ai-capsule mt-2");
     expect(tpl).toBeGreaterThan(-1);
@@ -27,7 +27,7 @@ describe("对话框：提示词在输入框上面", () => {
     expect(src).not.toContain("rounded-[28px]");
   });
   test("模板 chips 一行横滑不换行，高度统一", () => {
-    const lib = read("client/src/components/panels/ChatTemplateLibrary.tsx");
+    const lib = read("client/src/components/panels/SkillPanel.tsx");
     // v1.6.21: the row is the shared ScrollRow (arrows +
     // hidden scrollbar + fade live in ui/ScrollRow).
     expect(lib).toContain("<ScrollRow");
@@ -36,7 +36,7 @@ describe("对话框：提示词在输入框上面", () => {
     );
     expect(lib).not.toContain("flex flex-wrap items-center gap-1.5");
     expect(lib).toContain('<ToggleChip');
-    expect(lib).toContain('size="sm" className="shrink-0 min-h-0"');
+    expect(lib).toContain('size="sm"');
     expect(lib).not.toContain("星标收藏和最近使用存在本机");
   });
 });

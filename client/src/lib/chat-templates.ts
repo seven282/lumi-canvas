@@ -16,13 +16,6 @@ export interface ChatTemplate {
   text: string;
 }
 
-export const CHAT_TEMPLATE_CONTEXTS: {
-  key: ChatTemplateContext;
-  label: string;
-}[] = ([
-  ["image", "改图"], ["shot", "镜头"], ["ui", "UI"],
-  ["prompt", "提示词"], ["general", "通用"],
-] as [ChatTemplateContext, string][]).map(([key, label]) => ({ key, label }));
 
 // Tuple catalogue [id, context, label, text]: 32 entries stay
 // compact in the bundle (JS budget is tight, see check-bundle).
@@ -70,44 +63,6 @@ export const CHAT_TEMPLATES: ChatTemplate[] = ROWS.map(
   ([id, context, label, text]) => ({ id, context, label, text }),
 );
 
-/** Which template group the composer shows: referenced pictures
- *  win, then the single selected card's kind, else general. */
-export function chatTemplateContextOf(
-  kind: string | null,
-  hasImageRefs: boolean,
-): ChatTemplateContext {
-  if (hasImageRefs) return "image";
-  switch (kind) {
-    case "image":
-    case "character":
-    case "subject":
-    case "ipadapter":
-    case "instantid":
-      return "image";
-    case "shot":
-      return "shot";
-    case "ui":
-      return "ui";
-    case "prompt":
-    case "text":
-    case "note":
-    case "comment":
-      return "prompt";
-    default:
-      return "general";
-  }
-}
-
-export function templatesForContext(
-  context: ChatTemplateContext,
-): ChatTemplate[] {
-  return CHAT_TEMPLATES.filter((tpl) => tpl.context === context);
-}
-
-export function templateById(id: string): ChatTemplate | null {
-  return CHAT_TEMPLATES.find((tpl) => tpl.id === id) ?? null;
-}
-
 /** Stored favourite/recent ids: keep only known ids, deduped, in
  *  stored order — a stale id from an older build never renders. */
 export function parseTemplateIds(raw: string | null): string[] {
@@ -117,7 +72,7 @@ export function parseTemplateIds(raw: string | null): string[] {
     if (!Array.isArray(parsed)) return [];
     const seen = new Set<string>();
     return parsed.filter((id): id is string => {
-      if (typeof id !== "string" || seen.has(id) || !templateById(id)) {
+      if (typeof id !== "string" || seen.has(id)) {
         return false;
       }
       seen.add(id);
@@ -132,34 +87,6 @@ export function toggleTemplateFavorite(
   ids: string[],
   id: string,
 ): string[] {
-  if (!templateById(id)) return ids;
   return ids.includes(id) ? ids.filter((x) => x !== id) : [id, ...ids];
 }
 
-/** Most recent first, deduped, capped (default 6). */
-export function pushTemplateRecent(
-  ids: string[],
-  id: string,
-  cap = 6,
-): string[] {
-  if (!templateById(id)) return ids;
-  return [id, ...ids.filter((x) => x !== id)].slice(0, Math.max(0, cap));
-}
-
-export function resolveTemplates(ids: string[]): ChatTemplate[] {
-  return ids .map((id) => templateById(id)) .filter((tpl): tpl is ChatTemplate => tpl != null);
-}
-
-/** Quick chips above the composer: favourites, then recents, then the current context's templates — deduped and
- *  capped so the row stays one line on a phone. */
-export function quickTemplates(
-  context: ChatTemplateContext,
-  favorites: string[],
-  recents: string[],
-  cap = 5,
-): ChatTemplate[] {
-  const ordered = [...resolveTemplates(favorites), ...resolveTemplates(recents), ...templatesForContext(context),];
-  const seen = new Set<string>();
-  return ordered .filter((tpl) => { if (seen.has(tpl.id)) return false; seen.add(tpl.id); return true; })
-    .slice(0, Math.max(0, cap));
-}
