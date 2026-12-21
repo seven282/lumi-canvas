@@ -1,4 +1,3 @@
-// Video production logic （镜头/音频/图片/时间线/质检）: shot briefs, per-model prompt formats, written QC per shot. Pure
 // functions, shared by inspector, timeline and exports.
 
 import { cleanText as clean } from "./primitives";

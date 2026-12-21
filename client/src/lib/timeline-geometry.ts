@@ -1,5 +1,3 @@
-// Timeline geometry: every track (video/subtitle/ audio/transition) and the ruler share one width rule — clip width
-// is strictly proportional to duration, clamped only so a 1s clip stays tappable and a 30s clip cannot hog the row.
 import { clamp } from "./primitives";
 
 export const PX_PER_SEC = 44;

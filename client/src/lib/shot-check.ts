@@ -46,7 +46,6 @@ export function shotCheck(shots: ShotCheckShot[]): ShotCheck {
     const first = sorted[0] ?? 1;
     const last = sorted[sorted.length - 1] ?? first;
     // Count gaps arithmetically first: a hand-typed seq like 999999999 must not turn this into a billion-iteration
-    // loop that freezes the tab. Only walk the range when the gap count is small, which also bounds the walk by 2x
     // shots.
     const gapCount = last - first + 1 - sorted.length;
     const missing: number[] = [];

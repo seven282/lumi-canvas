@@ -1,4 +1,3 @@
-// Timeline keyframes (percent marks, data.keyframes) + subtitle style presets (data.subtitleStyle, ASS export).
 import { applySubOffset, subOffsetOf } from "./subtitle-timing";
 import { splitDialogueCues } from "./subtitle-align";
 import { estimateSpeechSeconds } from "./video-audio";

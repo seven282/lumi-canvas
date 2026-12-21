@@ -1,4 +1,3 @@
-// Design review mode （设计评审模式): one score + verdict
 import type { UiDesign } from "./ui-design";
 import { critiqueDesign, type UiFinding } from "./ui-critique";
 import { checklistProgress, designChecklist } from "./ui-checklist";

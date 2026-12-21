@@ -1,4 +1,3 @@
-// Shot pipeline plans: QC autofill, per-shot generation queue, merged-film export planning. Pure; DOM side in
 // lib/film-export.ts. Shots generate/accept one by one.
 import { parseDurationSeconds } from "./primitives";
 import { parseVolumeDb } from "./video-audio";
@@ -214,7 +213,6 @@ export function planFilmExport(
       audioId: audio.id,
       title: audio.title,
       url: audio.url,
-      // Sound bridge (J-cut): effects/voice start 0.2s before their shot so the ear crosses the cut first; music
       // beds keep their planned start.
       startSec: Math.max(0, (startByShot.get(audio.shotId) ?? 0) + offset - (category === "配乐" ? 0 : 0.2),),
       gainDb: parseVolumeDb(audio.data.volume) ?? (category === "配乐" ? -18 : -6),

@@ -1,4 +1,3 @@
-// Shell layout guard: the canvas frame lives inside the host root's padded content box. Focus, scrollIntoView and
 // visual-viewport changes must never leave that root scrolled, or the top bar/rail/bottom chrome drift as one
 // shifted frame.
 

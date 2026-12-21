@@ -1,4 +1,3 @@
-// Safe-area preview + touch-target check （安全区预览 / 触控区
 import { IOS_LAYOUT, type UiDesign, type UiElement } from "./ui-design";
 
 export interface SafeZone {

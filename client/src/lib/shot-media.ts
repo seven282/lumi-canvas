@@ -1,4 +1,3 @@
-// Shot role + media resolution: one rule set for card face, timeline, preview and export. A reference/cover/ final
 // card is never a timeline shot; a generated clip always beats the first-frame image animation, never the reverse.
 import { parseDurationSeconds } from "./primitives";
 

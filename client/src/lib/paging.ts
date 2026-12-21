@@ -1,4 +1,3 @@
-// Paged list fetching (fix 276): several list actions page on
 
 export interface Page<T> {
   items: T[];

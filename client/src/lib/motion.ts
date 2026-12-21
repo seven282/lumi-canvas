@@ -1,4 +1,3 @@
-// JS-driven motion helpers. Viewport glides / pan inertia honour the same reduced-motion setting and signature
 // easing as the CSS side (--ease-standard in styles/tokens.css).
 import { clamp } from "./primitives";
 

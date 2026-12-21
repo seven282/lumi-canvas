@@ -1,4 +1,3 @@
-// Watermark preview + export burn-in （水印预览). The PNG
 
 import { CONTENT_PAPER } from "./tokens";
 export type WatermarkPosition =

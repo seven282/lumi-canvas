@@ -74,7 +74,6 @@ export async function fetchViewportSlice(
   let slice: ViewportSlice | null = null;
   let edgesTruncated = false;
   for (let page = 0; page < maxPages; page++) {
-    // Review14 #467: tell the server which edges earlier
     // pages already delivered so it does not re-send them.
     const next = await fetchPage(page * pageSize, [...edgeIds]);
     if (next.edgesTruncated) edgesTruncated = true;
@@ -87,7 +86,6 @@ export async function fetchViewportSlice(
       if (!edgeIds.has(e.id)) { edgeIds.add(e.id); slice.edges.push(e); }
     }
     if (next.nodes.length === 0 || nodeIds.size >= next.totalInRect) {
-      // Edge truncation (review14 #467) also blocks the
       // deletion reconcile: absent edges may just be unreturned.
       if (slice) slice = { ...slice, edgesTruncated };
       return { slice: slice as ViewportSlice,
@@ -128,7 +126,6 @@ export function mergeViewportSlice(
   const nodes = slice.nodes.filter((n) => { const cur = oldById.get(n.id); return !cur || !sameNode(cur, n); });
   const sliceEdgeIds = new Set(slice.edges.map((e) => e.id));
   const oldEdgeById = new Map(old.edges.map((e) => [e.id, e]));
-  // Review14 #467: when the server truncated the incident
   // edge set, absence proves nothing — only dangling edges
   // (endpoint card gone) may be reconciled away.
   const removeEdgeIds = complete

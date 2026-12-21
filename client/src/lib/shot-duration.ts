@@ -1,4 +1,3 @@
-// Shot duration distribution （镜头时长分布): where the runtime actually sits — buckets, the longest shot's share, and
 // pacing warnings rhythm averages hide (one 20s shot among 2s cuts).
 
 export interface DurationBucket {

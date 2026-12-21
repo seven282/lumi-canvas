@@ -1,4 +1,3 @@
-// Subtitle smart alignment: long dialogue splits into readable cues timed by reading length, and shot durations can
 // be aligned to their dialogue in one tap.
 import { estimateSpeechSeconds } from "./video-audio";
 

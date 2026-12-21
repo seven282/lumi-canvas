@@ -8,23 +8,7 @@ export interface UiVariant {
   patch: Partial<UiElement>;
 }
 
-export const UI_VARIANTS: UiVariant[] = [
-  { key: "btn-primary", label: "主按钮", types: ["button"], patch: { fill: "primary", color: "onPrimary", weight: 600, radius: 999 } },
-  { key: "btn-secondary", label: "次按钮", types: ["button"], patch: { fill: "surface2", color: "text", weight: 600, radius: 999 } },
-  { key: "btn-ghost", label: "幽灵按钮", types: ["button"], patch: { fill: "", color: "primary", weight: 600, radius: 999 } },
-  { key: "btn-danger", label: "危险按钮", types: ["button"], patch: { fill: "danger", color: "onPrimary", weight: 600, radius: 999 } },
-  { key: "card-flat", label: "平面卡片", types: ["card", "box"], patch: { fill: "surface", radius: -1 } },
-  { key: "card-soft", label: "柔和卡片", types: ["card", "box"], patch: { fill: "surface2", radius: 20 } },
-  { key: "card-outline", label: "描边卡片", types: ["card", "box"], patch: { fill: "", radius: -1 } },
-  { key: "badge-solid", label: "实心徽章", types: ["badge"], patch: { fill: "primary", color: "onPrimary", weight: 600, radius: 999 } },
-  { key: "badge-soft", label: "柔和徽章", types: ["badge"], patch: { fill: "surface2", color: "muted", weight: 600, radius: 999 } },
-  { key: "input-filled", label: "填充输入框", types: ["input", "select"], patch: { fill: "surface2", color: "text", radius: 12 } },
-  { key: "input-plain", label: "无底输入框", types: ["input", "select"], patch: { fill: "", color: "text", radius: 12 } },
-  { key: "title-large", label: "大标题", types: ["text"], patch: { fontSize: 28, weight: 700, color: "text" } },
-  { key: "title-section", label: "小节标题", types: ["text"], patch: { fontSize: 17, weight: 600, color: "text" } },
-  { key: "text-body", label: "正文", types: ["text"], patch: { fontSize: 15, weight: 400, color: "text" } },
-  { key: "text-caption", label: "说明文字", types: ["text"], patch: { fontSize: 12, weight: 400, color: "muted" } },
-];
+export const UI_VARIANTS: UiVariant[] = ([["btn-primary","主按钮",["button"],{ fill: "primary", color: "onPrimary", weight: 600, radius: 999 }],["btn-secondary","次按钮",["button"],{ fill: "surface2", color: "text", weight: 600, radius: 999 }],["btn-ghost","幽灵按钮",["button"],{ fill: "", color: "primary", weight: 600, radius: 999 }],["btn-danger","危险按钮",["button"],{ fill: "danger", color: "onPrimary", weight: 600, radius: 999 }],["card-flat","平面卡片",["card", "box"],{ fill: "surface", radius: -1 }],["card-soft","柔和卡片",["card", "box"],{ fill: "surface2", radius: 20 }],["card-outline","描边卡片",["card", "box"],{ fill: "", radius: -1 }],["badge-solid","实心徽章",["badge"],{ fill: "primary", color: "onPrimary", weight: 600, radius: 999 }],["badge-soft","柔和徽章",["badge"],{ fill: "surface2", color: "muted", weight: 600, radius: 999 }],["input-filled","填充输入框",["input", "select"],{ fill: "surface2", color: "text", radius: 12 }],["input-plain","无底输入框",["input", "select"],{ fill: "", color: "text", radius: 12 }],["title-large","大标题",["text"],{ fontSize: 28, weight: 700, color: "text" }],["title-section","小节标题",["text"],{ fontSize: 17, weight: 600, color: "text" }],["text-body","正文",["text"],{ fontSize: 15, weight: 400, color: "text" }],["text-caption","说明文字",["text"],{ fontSize: 12, weight: 400, color: "muted" }]] as [string,string,UiElementType[],Partial<UiElement>][]).map(([key,label,types,patch])=>({key,label,types,patch}));
 
 export function variantsForType(type: UiElementType): UiVariant[] {
   return UI_VARIANTS.filter((v) => v.types.includes(type));
@@ -48,12 +32,7 @@ export interface UiBreakpoint {
   width: number | null;
 }
 
-export const UI_BREAKPOINTS: UiBreakpoint[] = [
-  { key: "frame", label: "画板", width: null },
-  { key: "phone", label: "手机 375", width: 375 },
-  { key: "tablet", label: "平板 768", width: 768 },
-  { key: "desktop", label: "桌面 1280", width: 1280 },
-];
+export const UI_BREAKPOINTS: UiBreakpoint[] = ([["frame","画板",null],["phone","手机 375",375],["tablet","平板 768",768],["desktop","桌面 1280",1280]] as [string,string,number|null][]).map(([key,label,width])=>({key,label,width}));
 
 /** Elements that would overflow a breakpoint width (right edge past the preview, hidden ones excluded) — the honest
  *  check a responsive preview exists for. */

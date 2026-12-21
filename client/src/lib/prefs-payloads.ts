@@ -1,4 +1,3 @@
-// Runtime validation for localStorage payloads, split from prefs.ts (which re-exports these; importers unchanged).
 import { isRecord } from "./primitives";
 import type { Board, BoardData, StringMap } from "./types";
 
@@ -76,7 +75,6 @@ function parseCachedBoard(value: unknown): Board | null {
     id: value.id,
     name: value.name,
     nodeCount: value.nodeCount,
-    // Caches written before boards carried a revision have no rev; 0 marks "unknown" and loses any revision check.
     rev: isFiniteNumber(value.rev) ? value.rev : 0,
     updatedAt: value.updatedAt,
   };

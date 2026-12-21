@@ -1,4 +1,3 @@
-// UI design mode: one card = one frame, design.json in node.data.uiDesign. Pure logic (unit-tested); rendering in
 // UiDesign.tsx. Component library in lib/ui-components.ts.
 import { E, UI_COMPONENTS } from "./ui-components";
 import { clampNum } from "./primitives";

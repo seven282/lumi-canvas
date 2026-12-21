@@ -1,4 +1,3 @@
-// UI design code export: editable HTML / React+Tailwind / tokens. The design model stays in lib/ui-design.ts.
 import { IOS_LAYOUT, IOS_TYPE_SCALE, safeHex, TOKEN_KEYS, type ThemeColorKey, type UiDesign, type UiElement, type UiTheme } from "./ui-design";
 import { toSkillDesignJson } from "./ui-design-io";
 import { LOTTIE_PLAYER_CDN, placeholderLottie } from "./lottie";
@@ -48,7 +47,6 @@ function elementStyle(design: UiDesign, e: UiElement): Record<string, string> {
     boxSizing: "border-box",
     overflow: "hidden",
   };
-  // Chart fill is the series colour, not a container background (painting the box hides the bars).
   if (e.fill && e.type !== "chart") style.background = cssColorValue(t, e.fill, "surface");
   if (["input", "select", "card", "table"].includes(e.type)) style.border = `1px solid var(--color-border)`;
   if (e.type === "button" || e.type === "badge" || e.type === "avatar") {
@@ -96,7 +94,6 @@ export function semanticTag(e: UiElement): string {
    stroke="currentColor" so the icon follows the element colour token (retheme via:root --color-* and icons follow).
    One node table renders both the HTML and the React export. */
 function iconSize(e: UiElement): number {
-  // Same sizing as the canvas preview: 62% of the smaller side, min 14.
   return Math.max(14, Math.round(Math.min(e.w, e.h) * 0.62));
 }
 function iconSvgHtml(e: UiElement): string {
@@ -438,8 +435,6 @@ function LottiePlayer({ src }: { src: string }) {
     return `${comment}\n      <${tag} className="absolute" style={{ ${styleJs} }}${extra}>${elementInnerJsx(design, e)}</${tag}>`;
   }).join("\n");
   return `// ${commentSafeText(design.name)} — 由无限画布工作台 UI 设计导出（React + Tailwind，可直接编辑）
-// 画板 ${design.frame.w}×${design.frame.h} · ${visible.length} 个元素，语义化标签 + 绝对定位。 颜色走 CSS 变量：先把同包的 tokens.css 引入全局样式，改
-// --color-* 即可换主题； 改位置/字号改对应元素的 style，改文字直接改标签内容。图标是内联 SVG （Lucide 路径，data-icon 写了图标名，stroke=currentColor 跟随令牌色），
 // 不用装图标包也能跑；接入项目后可换成 lucide-react 同名组件。按需拆组件、接真实数据。
 ${hasLottie ? "// Lottie 元素用文件顶部的 LottiePlayer 组件播放（需 npm i lottie-web），\n// src 指向同目录的动画 JSON，换动画替换该文件即可。\n" : ""}${lottiePlayer}export default function ${name}() {
   return (

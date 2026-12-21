@@ -1,4 +1,3 @@
-// UI font hierarchy + dark-mode preview （字体层级检查 / 暗色
 import { THEME_PRESETS, type UiDesign, type UiElement } from "./ui-design";
 
 /** One font-hierarchy problem （字体层级检查): the screen has no title level, or two levels sit 1pt apart and read as a

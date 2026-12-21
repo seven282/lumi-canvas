@@ -1,4 +1,3 @@
-// Async ZIP parts (perf item 19): Blob entries stay Blob parts in
 import { crc32Update } from "./zip";
 
 export interface ZipPartEntry {

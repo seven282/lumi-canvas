@@ -1,4 +1,3 @@
-// Leaf video QC types (review #419): subtitle/continuity/audio
 // modules import these instead of video.ts, breaking the SCC.
 
 export type CardData = Record<string, string>;

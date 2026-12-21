@@ -17,7 +17,6 @@ const GENERIC_TITLES = new Set([
 export function isGenericTitle(title: string): boolean {
   const trimmed = title.trim();
   if (GENERIC_TITLES.has(trimmed)) return true;
-  // 镜头 01 / 图片 3 / 未命名 2 / 01 打招呼 keeps its meaning: only pure kind+number counts as generic.
   return /^(镜头|图片|人物|参考图|提示词|主体|音频|未命名|shot|image)\s*[-_]?\s*\d*$/i.test(trimmed);
 }
 

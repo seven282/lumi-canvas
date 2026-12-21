@@ -1,4 +1,3 @@
-// Critique helpers + one-tap fixes (v1.4.0 split from
 import { CONTENT_BLACK, CONTENT_INK, CONTENT_IOS_BLUE, CONTENT_IOS_BLUE_DARK, CONTENT_PAPER } from "./tokens";
 import { HEX, IOS_LAYOUT, IOS_TYPE_SCALE, TOKEN_KEYS, resolveColor, safeHex, type ThemeColorKey, type UiDesign, type UiElement } from "./ui-design";
 import { fontHierarchyIssues } from "./ui-font";
@@ -75,7 +74,6 @@ export function spacingIssues(design: UiDesign): SpacingIssue[] {
   const visible = design.elements.filter(
     (e) =>
       !e.hidden && e.type !== "divider" && e.w < design.frame.w &&
-      // Tab-bar zone is system-placed (icon over label, 2pt apart by design) — not the designer's spacing to fix.
       !(phone && e.y >= design.frame.h - IOS_LAYOUT.tabBarTotalH),
   );
   const issues: SpacingIssue[] = [];
@@ -103,7 +101,6 @@ export function spacingIssues(design: UiDesign): SpacingIssue[] {
       flagged.add(e.id);
     }
   }
-  // Inconsistent column gaps: same left edge (within 4pt), stacked with 8..48pt gaps that disagree by 8pt or more.
   // The median gap (snapped to the scale) is the standard for the outliers.
   const columns = new Map<number, UiElement[]>();
   for (const e of visible) {
@@ -298,7 +295,6 @@ export function applyFindingFix(design: UiDesign, finding: UiFinding): UiDesign 
       case "strip-copy": {
         const text = stripSlopCopy(e.text);
         const items = e.items.map(stripSlopCopy).filter(Boolean);
-        // Nothing real left: drop the element rather than leave a blank box (undo in the editor brings it back).
         if (!text && items.length === 0 && e.type !== "table") return [];
         return [{ ...e, text, items: items.length ? items : e.items }];
       }

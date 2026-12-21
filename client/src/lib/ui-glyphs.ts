@@ -6,40 +6,7 @@ export interface UiIconEntry {
   group: string;
 }
 
-export const UI_ICON_LIBRARY: UiIconEntry[] = [
-  { name: "home", label: "首页", group: "导航" },
-  { name: "grid", label: "发现", group: "导航" },
-  { name: "message", label: "消息", group: "导航" },
-  { name: "user", label: "我的", group: "导航" },
-  { name: "search", label: "搜索", group: "导航" },
-  { name: "chevron", label: "箭头", group: "导航" },
-  { name: "layout", label: "布局", group: "导航" },
-  { name: "bell", label: "通知", group: "常用" },
-  { name: "settings", label: "设置", group: "常用" },
-  { name: "plus", label: "添加", group: "常用" },
-  { name: "check", label: "完成", group: "常用" },
-  { name: "star", label: "收藏", group: "常用" },
-  { name: "heart", label: "喜欢", group: "常用" },
-  { name: "share", label: "分享", group: "常用" },
-  { name: "download", label: "下载", group: "常用" },
-  { name: "camera", label: "相机", group: "媒体" },
-  { name: "image", label: "图片", group: "媒体" },
-  { name: "video", label: "视频", group: "媒体" },
-  { name: "music", label: "音乐", group: "媒体" },
-  { name: "play", label: "播放", group: "媒体" },
-  { name: "folder", label: "文件夹", group: "文件" },
-  { name: "file", label: "文件", group: "文件" },
-  { name: "inbox", label: "收件箱", group: "文件" },
-  { name: "calendar", label: "日历", group: "生活" },
-  { name: "clock", label: "时钟", group: "生活" },
-  { name: "map-pin", label: "定位", group: "生活" },
-  { name: "shopping-bag", label: "购物", group: "生活" },
-  { name: "chart", label: "图表", group: "数据" },
-  { name: "activity", label: "动态", group: "数据" },
-  { name: "zap", label: "快捷", group: "数据" },
-  { name: "shield", label: "安全", group: "数据" },
-  { name: "moon", label: "深色", group: "数据" },
-];
+export const UI_ICON_LIBRARY: UiIconEntry[] = ([["home","首页","导航"], ["grid","发现","导航"], ["message","消息","导航"], ["user","我的","导航"], ["search","搜索","导航"], ["chevron","箭头","导航"], ["layout","布局","导航"], ["bell","通知","常用"], ["settings","设置","常用"], ["plus","添加","常用"], ["check","完成","常用"], ["star","收藏","常用"], ["heart","喜欢","常用"], ["share","分享","常用"], ["download","下载","常用"], ["camera","相机","媒体"], ["image","图片","媒体"], ["video","视频","媒体"], ["music","音乐","媒体"], ["play","播放","媒体"], ["folder","文件夹","文件"], ["file","文件","文件"], ["inbox","收件箱","文件"], ["calendar","日历","生活"], ["clock","时钟","生活"], ["map-pin","定位","生活"], ["shopping-bag","购物","生活"], ["chart","图表","数据"], ["activity","动态","数据"], ["zap","快捷","数据"], ["shield","安全","数据"], ["moon","深色","数据"]] as [string,string,string][]).map(([name,label,group])=>({name,label,group}));
 
 export function iconGroups(): { group: string; icons: UiIconEntry[] }[] {
   const groups: { group: string; icons: UiIconEntry[] }[] = [];

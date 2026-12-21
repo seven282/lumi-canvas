@@ -91,7 +91,6 @@ export function slotFilledCount(
   nodes: CanvasNode[],
   sharedIds?: Set<number>,
 ): number {
-  // Callers counting many cards pass one shared id set instead of rebuilding a full-board Set per character card.
   const ids = sharedIds ?? new Set(nodes.map((n) => n.id));
   return SLOT_DEFS.filter((slot) => {
     const id = Number(node.data[slot.key]);
@@ -231,7 +230,6 @@ export function summaryLines(node: CanvasNode): string[] {
 const d = node.data;
 const pick = (...keys: string[]) =>
 keys.map((k) => (d[k]?? "").trim()).filter(Boolean);
-// Body lines repeating the title are dropped (title shows once). Text/shape/UI cards exempt: content IS the card.
 const dedupe = (lines: string[]) =>
 node.kind === "text" || node.kind === "shape" || node.kind === "ui"
 ? lines

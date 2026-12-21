@@ -1,6 +1,4 @@
 import { api } from "../api";
-// 主体资产包: a subject travels as a bundle — main picture + up to 3 auxiliary reference pictures + voice note + @名 —
-// across projects (Jimeng 主体资产： 主图 + 3 辅助图 + 音色）. The bundle is stored server-side in card_templates (marker
 // data.subjectAsset="1", aux blob keys in data.auxImages); these pure helpers hold the shared rules, unit-tested.
 /** Auxiliary reference pictures per subject (besides the main one). */
 export const SUBJECT_AUX_MAX = 3;

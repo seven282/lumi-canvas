@@ -134,7 +134,6 @@ export function saveNoticeText(result: SaveResult, extra?: string): string {
   return extra ? `${head}，${extra}` : head;
 }
 
-// Export formats: one builder per format, shared by menu, asset list and ZIP. Filenames carry project + date.
 export function exportStamp(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;

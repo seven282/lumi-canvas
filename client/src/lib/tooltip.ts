@@ -79,7 +79,6 @@ function hideTip(): void {
     window.clearTimeout(showTimer);
     showTimer = null;
   }
-  // Review #414: unlink the describedby we added on show.
   if (currentTarget) {
     const described = currentTarget.getAttribute("aria-describedby");
     if (described) {
@@ -265,7 +264,6 @@ export function installTooltips(): void {
   );
   document.addEventListener("scroll", hideTip, true);
   window.addEventListener("resize", hideTip);
-  // Review #414: Esc dismisses the tip (and CSS rail/zoom tips via a suppress flag) until the pointer moves again.
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     hideTip();

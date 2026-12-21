@@ -13,7 +13,6 @@ import { installI18n } from "./lib/i18n-dom";
 import { installShellScrollGuard } from "./lib/shell-layout";
 import "./styles/index.css";
 
-// Observability: uncaught errors / unhandled rejections and a slow first paint land in the same bounded ops log the
 // 数据与安全 panel reads (deduped, capped, redacted — see lib/observability.ts).
 const reportError = createErrorReporter((report) => {
   if (!navigator.onLine) return;
@@ -35,7 +34,6 @@ if (!rootEl) {
   throw new Error("missing generated space root element");
 }
 
-// Last line of defence against a blank page: if the first render throws on some phone WebView, show a way back
 // instead of an empty screen. Inline styles on purpose — this must render even if the stylesheet is part of what
 // went wrong.
 class BootErrorBoundary extends Component<
@@ -50,8 +48,6 @@ class BootErrorBoundary extends Component<
 
   override render(): ReactNode {
     if (!this.state.failed) return this.props.children;
-    // Follow the saved app theme (dark by default, light only when canvas-theme says so — useCanvasUiState's rule),
-    // not the system theme. Palette is CRASH_THEME (lib/tokens, fix 287) — inline styles so it renders even if the
     // stylesheet is what broke, values test-locked to tokens.css. Same parser as the app (prefs.readTheme).
     const dark = readTheme() !== "light";
     const crash = dark ? CRASH_THEME.dark : CRASH_THEME.light;
@@ -113,9 +109,7 @@ class BootErrorBoundary extends Component<
   }
 }
 
-// If you edit this file: keep `<QueryClientProvider client={spaceQueryClient}>` wrapping the app (every space
 // shares the SDK's QueryClient), and keep BOTH the `hatch-space-root` class AND the `data-hatch-space-root`
-// attribute on the outer div. The SDK styles select on `.hatch-space-root[data-hatch-space-root]` to apply mobile
 // safe-area insets (notches, gesture bars, etc.), correct viewport sizing, and the hosting header/chrome offsets —
 // dropping either breaks layout silently. The static boot fallback from index.html stays in place until React's
 // first render replaces it, so a slow or failed mount is never blank.
@@ -131,5 +125,4 @@ createRoot(rootEl).render(
   </StrictMode>,
 );
 
-// Slow first paint (> slow-op budget) gets one ops record so the 运行状态 panel can show it; fast opens report nothing.
 window.setTimeout(() => { const slow = slowBootReport(performance.now()); if (slow) reportError(slow); }, 0);

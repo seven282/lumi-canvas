@@ -210,7 +210,6 @@ export function searchIndexQuery(
       )
     )
       continue;
-    // Every term must hit somewhere; score sums each term's best tier (title prefix 0 < title 1 < tags 2 < kind 3 <
     // fields 4), so a card matching all terms in its title still ranks first.
     let score = tags.length * 2;
     let matched = true;

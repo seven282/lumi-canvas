@@ -60,7 +60,6 @@ return range;
 }
 
 export function formatTimecode(sec: number): string {
-// Round once in tenths so carry propagates: 59.96s is 01:00, never 00:59.10. Non-finite / negative → 00:00.
 if (!Number.isFinite(sec) || sec <= 0) return "00:00";
 const tenths = Math.round(sec * 10);
 const m = Math.floor(tenths / 600);

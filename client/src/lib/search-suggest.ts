@@ -86,7 +86,6 @@ export function querySuggestions(
       push({ query: `类型:${label}`, label: `只看${label}`, hint: `${n} 张` });
     }
   }
-  // Typo correction against tags + title words, only for short single-token queries where a near miss is plausible.
   if (!/\s/.test(q) && q.length >= 2 && out.length === 0) {
     const vocab = [
       ...allTags.map(([tag]) => tag),

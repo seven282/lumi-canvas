@@ -189,7 +189,6 @@ export function critiqueDesign(design: UiDesign): UiFinding[] {
     slop({ severity: "medium", title: `数字「${value}」重复出现 ${owners.length} 次`, detail: "同一指标在标题区和卡片里各说一遍是生成稿的常见冗余。真实产品一个指标只出现一次，其余位置放下钻信息。修复保留字号最大的一处。", targetId: owners[0]?.id ?? null, fix: "dedupe-metric" });
     break;
   }
-  // Over-rounding.
   const roundEls = visible.filter((e) => e.radius >= 24 && e.radius < 999);
   if (theme.radius > 20 || roundEls.length >= 3) {
     slop({ severity: "low", title: "圆角过大", detail: `主题圆角 ${Math.round(theme.radius)}pt${roundEls.length ? `，另有 ${roundEls.length} 个元素圆角 ≥24pt` : ""}。大厂克制用圆角（iOS 卡片 12、按钮 14），全屏大圆角显廉价。修复收回 12/16。`, targetId: null, fix: "restrain-radius" });

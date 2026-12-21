@@ -1,4 +1,3 @@
-// v1.4.7 polish round (Linear / WeChat-grade pass, no new
 
 export type NoticeKind = "success" | "error" | "info";
 

@@ -8,16 +8,7 @@ export interface StylePreset {
   suffix: string;
 }
 
-export const STYLE_PRESETS: StylePreset[] = [
-  { key: "photo", label: "写实摄影", suffix: "photorealistic, natural light, detailed skin texture, 85mm lens" },
-  { key: "anime", label: "日系动漫", suffix: "anime style, clean line art, cel shading, vibrant colors" },
-  { key: "watercolor", label: "水彩手绘", suffix: "watercolor painting, soft washes, visible paper texture" },
-  { key: "clay3d", label: "3D 黏土", suffix: "3D clay render, soft studio light, rounded shapes, plush material" },
-  { key: "guofeng", label: "国风水墨", suffix: "Chinese ink painting style, elegant brush strokes, muted palette" },
-  { key: "pixel", label: "像素风", suffix: "pixel art, 16-bit game sprite, crisp pixels, limited palette" },
-  { key: "flat", label: "扁平插画", suffix: "flat vector illustration, minimal shapes, bold color blocks" },
-  { key: "cinematic", label: "电影感", suffix: "cinematic still, dramatic lighting, shallow depth of field, film grain" },
-];
+export const STYLE_PRESETS: StylePreset[] = ([["photo","写实摄影","photorealistic, natural light, detailed skin texture, 85mm lens"],["anime","日系动漫","anime style, clean line art, cel shading, vibrant colors"],["watercolor","水彩手绘","watercolor painting, soft washes, visible paper texture"],["clay3d","3D 黏土","3D clay render, soft studio light, rounded shapes, plush material"],["guofeng","国风水墨","Chinese ink painting style, elegant brush strokes, muted palette"],["pixel","像素风","pixel art, 16-bit game sprite, crisp pixels, limited palette"],["flat","扁平插画","flat vector illustration, minimal shapes, bold color blocks"],["cinematic","电影感","cinematic still, dramatic lighting, shallow depth of field, film grain"]] as [string,string,string][]).map(([key,label,suffix])=>({key,label,suffix}));
 
 /** Which preset (if any) an instruction already carries. */
 export function activeStylePreset(instruction: string): StylePreset | null {
@@ -45,12 +36,7 @@ export function applyStylePreset(
 }
 
 /** Directed variation axes for batch variants, in rotation order. */
-export const VARIANT_AXES = [
-  { key: "composition", label: "换构图", instruction: "换一个构图和视角，主体不变" },
-  { key: "light", label: "换光线", instruction: "换一种光线氛围（时段/光源方向），主体不变" },
-  { key: "expression", label: "换表情动作", instruction: "换一个表情和动作，主体不变" },
-  { key: "backdrop", label: "换背景", instruction: "换一个背景场景，主体不变" },
-] as const;
+export const VARIANT_AXES = ([["composition","换构图","换一个构图和视角，主体不变"],["light","换光线","换一种光线氛围（时段/光源方向），主体不变"],["expression","换表情动作","换一个表情和动作，主体不变"],["backdrop","换背景","换一个背景场景，主体不变"]] as [string,string,string][]).map(([key,label,instruction])=>({key,label,instruction}));
 
 export interface BatchVariantJob {
   nodeId: number;

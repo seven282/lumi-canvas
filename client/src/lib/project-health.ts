@@ -52,7 +52,6 @@ export function projectHealth(
     penalty += weight * Math.min(1, s.nodeIds.length / total);
     return { key: s.key, label: s.label, count: s.nodeIds.length, nodeIds: s.nodeIds };
   });
-  // Marked-but-unfinished work is normal mid-project; only a board with marks and zero completions loses a little.
   if (progress != null && progress === 0) penalty += 4;
   const score = Math.max(0, Math.min(100, Math.round(100 - penalty)));
   const grade =

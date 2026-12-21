@@ -1,7 +1,5 @@
-// Component engineering: store-only ZIP writer split verbatim from lib/core.ts — see docs/COMPONENTS.md. Behaviour
 // unchanged; core.ts re-exports it.
 
-// Minimal store-only ZIP writer (no compression: card images are already PNG/JPEG/WebP, text entries are small).
 // Keeps the export dependency-free and works in older WebViews.
 export interface ZipEntry {
   name: string;
