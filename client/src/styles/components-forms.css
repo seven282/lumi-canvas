@@ -9,9 +9,8 @@
   outline: none;
 }
 .ui-input::placeholder { color: var(--dim); }
-@media (pointer: coarse) { .ui-input, textarea, select,
-  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"])
-  { font-size: var(--text-base); } } /* #383: 16px incl. bare, no iOS zoom */
+/* #383 coarse 16px rule lives unlayered in chrome.css:
+   inside @layer components it lost to text-* utilities. */
 .ui-input:focus {
   border-color: var(--accent);
   background: var(--surface);

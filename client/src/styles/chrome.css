@@ -195,6 +195,15 @@
     height: var(--touch);
     transform: translate(-50%, -50%);
   }
+  /* #383: 16px on coarse pointers incl. bare inputs, so iOS
+     never auto-zooms on focus. Unlayered on purpose: the
+     components-layer copy lost to text-sm/text-body
+     utilities. Inline fontSize (text-card WYSIWYG) still
+     wins and stays exempt. */
+  .ui-input, textarea, select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]) {
+    font-size: var(--text-base);
+  }
   .dark-bar-btn { height: var(--touch); }
   .dark-bar-icon { width: var(--touch); }
   /* Form controls 44px on touch; chips 36px. */

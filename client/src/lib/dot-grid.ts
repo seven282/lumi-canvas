@@ -1,12 +1,5 @@
-// Dot-grid layer geometry (fix 300): the dots live on their own
-// oversized layer moved with transform (composite) instead of
-// rewriting backgroundPosition/backgroundSize on the full canvas
-// every pan frame (paint). The layer is inset by
-// DOT_LAYER_INSET on every side — more than the largest dot
-// spacing (52 * max zoom 2.5 = 130) — and translated by the
-// viewport offset modulo the spacing, so the pattern phase
-// matches the old backgroundPosition exactly and no edge is
-// ever exposed. backgroundSize only changes on zoom.
+// Dot-grid layer geometry: dots on their own oversized layer so
+// pan/zoom transforms it instead of repainting a background.
 export const DOT_LAYER_INSET = 160;
 
 export function dotGridLayer(

@@ -1,14 +1,5 @@
-// Lottie playback policy: one pure state machine decides
-// whether a Lottie card / preview moves (card and inspector
-// preview identical, unit-testable without a DOM). Rules:
-// - Autoplay only without reduced motion, on screen, foreground.
-// - Play overrides reduced motion, still pauses off-screen /
-//   background and resumes on return.
-// - Pause is sticky: view/foreground/reduced-motion changes
-//   never restart it.
-// - Reduced motion ON stops even manual play and drops the
-//   override to auto (OFF resumes autoplay); ON while manually
-//   paused keeps the manual pause.
+// Lottie playback policy: one pure state machine decides whether
+// a Lottie card plays (visibility, reduced motion, quality).
 
 export type LottieIntent = "auto" | "play" | "pause";
 

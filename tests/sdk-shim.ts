@@ -124,6 +124,7 @@ interface StringChecks {
   trim: boolean;
   min?: number;
   max?: number;
+  regex?: RegExp;
 }
 
 export class StringSchema extends Schema<string> {
@@ -136,6 +137,9 @@ export class StringSchema extends Schema<string> {
       }
       if (checks.max !== undefined && value.length > checks.max) {
         return fail(`String must contain at most ${checks.max} character(s)`);
+      }
+      if (checks.regex && !checks.regex.test(value)) {
+        return fail("Invalid string format");
       }
       return ok(value);
     });
@@ -151,6 +155,10 @@ export class StringSchema extends Schema<string> {
 
   max(n: number): StringSchema {
     return new StringSchema({ ...this.checks, max: n });
+  }
+
+  regex(re: RegExp): StringSchema {
+    return new StringSchema({ ...this.checks, regex: re });
   }
 }
 

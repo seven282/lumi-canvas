@@ -306,7 +306,9 @@ describe("163 components.css 按域拆分 + 棘轮", () => {
   });
 
   test("拆分不丢规则：关键选择器仍在且层级不变", () => {
-    const all = parts
+    // Coarse-pointer rules live unlayered in chrome.css (#383),
+    // so the needle search spans the split parts + chrome.
+    const all = [...parts, "chrome.css"]
       .map((p) => read(`client/src/styles/${p}`))
       .join("\n");
     for (const needle of [
