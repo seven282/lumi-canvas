@@ -98,7 +98,7 @@ export function useCanvasUiState() {
   const [staggerBoardId, setStaggerBoardId] = useState<number | null>(null);
   // 资产管理 drawer tabs, closed by default (full-screen canvas).
   const [showAssets, setShowAssets] = useState(false);
-  const [assetsTab, setAssetsTab] = useState<"list" | "library" | "subjects">("list");
+  const [assetsTab, setAssetsTab] = useState<"list" | "library" | "subjects" | "history">("list");
   // Card-search navigation: ordered hit ids + current hit,
   // owned here so the prev/next capsule survives panel close.
   const [cardSearchNav, setCardSearchNav] = useState<CardSearchNav | null>(null);

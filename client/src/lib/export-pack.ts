@@ -244,6 +244,7 @@ export function buildProjectData(
   nodes: CanvasNode[],
   edges: CanvasEdge[],
   imageFileByNodeId?: Map<number, string>,
+  videoFileByNodeId?: Map<number, string>,
 ): Record<string, unknown> {
   return {
     format: "infinite-canvas-project",
@@ -262,6 +263,7 @@ export function buildProjectData(
       color: n.color,
       data: n.data,
       imageFile: imageFileByNodeId?.get(n.id) ?? null,
+      videoFile: videoFileByNodeId?.get(n.id) ?? null,
     })),
     edges: edges.map((e) => ({ fromId: e.fromId, toId: e.toId, label: e.label ?? "", })),
   };

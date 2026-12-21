@@ -10,7 +10,7 @@ import { makeZipBlobAsync, type ZipPartEntry } from "../lib/zip-async"; import {
 import { CUTOUT_DEFAULTS } from "../lib/cutout";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData, buildPromptsText } from "../lib/export-pack";
 import { imageExt } from "../lib/image-canvas";
-import { fetchExportImages, fetchRequired } from "../lib/export-fetch";
+import { fetchExportBlob, fetchRequired } from "../lib/export-fetch";
 import { computeCutoutAsync, cutoutToCanvas, cutoutBBox, cropCanvas, canvasToPngBlob } from "../lib/image-tools";
 import { loadImageElement } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
@@ -95,41 +95,51 @@ export function useExports(props: ExportsProps) {
       const imageFileByNodeId = new Map<number, string>();
       const usedNames = new Set<string>();
       let failed = 0;
-      const fetched = await fetchExportImages(
-        imageNodes.map((n) => n.imageUrl),
-        (done, total) => showNotice(`正在打包图片 ${done}/${total}…`),
-      );
+      // #494 stream one asset at a time into zip entries instead
+      // of holding every fetched blob in an array first.
+      const fetchOne = fetchExportBlob;
       for (let i = 0; i < imageNodes.length; i++) {
         const node = imageNodes[i];
-        const got = fetched[i];
         if (!node) continue;
-        if (!got) {
-          failed++;
-          continue;
-        }
+        showNotice(`正在打包图片 ${i + 1}/${imageNodes.length}…`);
+        const got = await fetchOne(node.imageUrl);
+        if (!got) { failed++; continue; }
         const bytes = got.bytes;
         imageBytesTotal += bytes.size;
         if (opts?.maxImageBytes != null && imageBytesTotal > opts.maxImageBytes) {
-          throw new Error("auto-backup-too-large"); // item 100: no partial ZIP
+          throw new Error("auto-backup-too-large");
         }
         const isAudio = node.kind === "audio";
         const isLottie = node.kind === "lottie";
         const folder = isLottie ? "lottie" : isAudio ? "audio" : "images";
-        const ext = isLottie
-          ? "json"
-          : isAudio
-            ? ((node.data.fileName ?? "").split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3"
-            : imageExt(got.contentType, node.imageUrl ?? "");
+        const ext = isLottie ? "json"
+          : isAudio ? ((node.data.fileName ?? "").split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3"
+          : imageExt(got.contentType, node.imageUrl ?? "");
         const base = `${String(i + 1).padStart(2, "0")}-${sanitizeFileBase(node.title || KIND_META[node.kind].label, isLottie ? "Lottie动画" : isAudio ? "音频" : "图片")}`;
         let name = `${folder}/${base}.${ext}`;
         let suffix = 2;
-        while (usedNames.has(name)) {
-          name = `${folder}/${base}-${suffix}.${ext}`;
-          suffix++;
-        }
+        while (usedNames.has(name)) { name = `${folder}/${base}-${suffix}.${ext}`; suffix++; }
         usedNames.add(name);
         imageEntries.push({ name, data: bytes });
         imageFileByNodeId.set(node.id, name);
+      }
+      // #493 true videos ride along in videos/ (backup completeness).
+      const videoFileByNodeId = new Map<number, string>();
+      const videoNodes = useNodes.filter((n) => n.genVideoUrl);
+      for (let i = 0; i < videoNodes.length; i++) {
+        const node = videoNodes[i];
+        if (!node) continue;
+        showNotice(`正在打包视频 ${i + 1}/${videoNodes.length}…`);
+        const got = await fetchOne(node.genVideoUrl);
+        if (!got) { failed++; continue; }
+        const ext = got.contentType.includes("webm") ? "webm" : "mp4";
+        const base = `${String(i + 1).padStart(2, "0")}-${sanitizeFileBase(node.title || "镜头", "镜头")}`;
+        let name = `videos/${base}.${ext}`;
+        let suffix = 2;
+        while (usedNames.has(name)) { name = `videos/${base}-${suffix}.${ext}`; suffix++; }
+        usedNames.add(name);
+        imageEntries.push({ name, data: got.bytes });
+        videoFileByNodeId.set(node.id, name);
       }
       const stamp = exportStamp();
       const readme = [
@@ -154,7 +164,7 @@ export function useExports(props: ExportsProps) {
           : []),
         "",
         "恢复项目：回到无限画布工作台，点右上角「导出」→「导入项目 JSON」，选项目数据.json。",
-        "图片不随 JSON 恢复，导入后按 images/ 里的文件名把图片重新上传到对应卡片。",
+        "恢复：导入本资产包 ZIP 即可自动回填图片与真视频；只导入 JSON 时需手动重新上传。",
         ...(failed > 0
           ? ["", `注意：有 ${failed} 张图片打包失败，回到画布确认图片能打开后再导出一次。`]
           : []),
@@ -170,7 +180,7 @@ export function useExports(props: ExportsProps) {
         {
           name: "项目数据.json",
           data: enc.encode(
-            JSON.stringify(buildProjectData(baseName, useNodes, useEdges, imageFileByNodeId), null, 2,),
+            JSON.stringify(buildProjectData(baseName, useNodes, useEdges, imageFileByNodeId, videoFileByNodeId), null, 2,),
           ),
         },
         ...(useNodes.some((n) => n.kind === "shot")

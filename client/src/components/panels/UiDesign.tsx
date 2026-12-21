@@ -1,4 +1,5 @@
 import { Badge } from "../ui/Feedback";
+import { saveTextFile } from "../../lib/save-file";
 // tree / inspector / theme tokens / AI generate-revise-critique / export).
 import type { PointerEvent as ReactPointerEvent } from "react"; import { ICON_SIZE } from "../../lib/tokens";
 import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";
@@ -28,13 +29,9 @@ import { UiFlowCheck } from "./UiFlowCheck";
 import { UiSafeAreaControls, UiSafeAreaOverlay } from "./UiSafeArea";
 import { UI_GRID_PRESETS, gridColumns, offGridCount, snapDesignToGrid } from "../../lib/ui-grid";
 export { UiDesignPreview, UiElementView } from "./UiPreview";
+// #491 same save-folder dialog as every other export.
 function downloadText(filename: string, text: string, mime = "text/plain") {
-  const blob = new Blob([text], { type: `${mime};charset=utf-8` });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  void saveTextFile(text, filename, `${mime};charset=utf-8`);
 }
 
 export function UiDesignEditor(props: UiDesignEditorProps) {

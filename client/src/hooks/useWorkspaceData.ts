@@ -239,7 +239,9 @@ export function useWorkspaceData(props: {
     queryKey: ["sync", activeBoardId],
     queryFn: () => api.getSyncStatus({ boardId: activeBoardId ?? 0 }),
     enabled: activeBoardId != null && isOnline,
-    refetchInterval: SYNC_POLL_MS,
+    // #511 backoff: failed polls slow down (60s→2m→4m→8m cap),
+    // success returns to the normal cadence.
+    refetchInterval: (query) => Math.min(SYNC_POLL_MS * 2 ** Math.min(query.state.fetchFailureCount, 3), 480_000),
     retry: 0,
   });
   const [syncDismissedAt, setSyncDismissedAt] = useState("");

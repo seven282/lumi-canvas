@@ -8,11 +8,11 @@ import { parseDurationSeconds } from "../../lib/primitives";
 import { resolveShotMedia, shotGenStatusOf } from "../../lib/shot-media";
 import { STANDARD_NEGATIVE } from "../../lib/shot-pipeline";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
-import { Button, TextButton } from "../ui/Button";
+import { Button } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { EmptyState } from "../ui/Feedback";
 import { Select } from "../ui/Input";
-import { AiModelSettings, useAiModels } from "./AiModelSettings";
+import { useAiModels } from "./AiModelSettings";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -49,7 +49,6 @@ export function VideoGenDialog(props: {
     videoModels.find((m) => m.id === modelId) ?? videoModels[0] ?? null;
   const [states, setStates] = useState<Record<number, ShotState>>({});
   const [running, setRunning] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   const stopRef = useRef(false);
   const idempotencyRef = useRef(new Map<number, string>());
   const queryClient = useQueryClient();
@@ -193,9 +192,7 @@ export function VideoGenDialog(props: {
               <EmptyState
                 compact
                 title="还没有配置视频模型"
-                hint="填自己的可灵 / Seedance / Vidu / 通义万相 / 海螺 / Veo Key，逐镜带首帧和定妆图生成。没有 Key 时，合并导出成片的图片动画仍可兜底。"
-                actionLabel="配置视频模型"
-                onAction={() => setShowSettings(true)}
+                hint="在 AI 助手的模型设置里填自己的可灵 / Seedance / Vidu / 通义万相 / 海螺 / Veo Key，再回来逐镜生成。没有 Key 时，合并导出成片的图片动画仍可兜底。"
               />
             </div>
           ) : (
@@ -210,9 +207,7 @@ export function VideoGenDialog(props: {
                 >
                   {videoModels.map((m) => (<option key={m.id} value={m.id}> {m.name} · {m.model} </option>))}
                 </Select>
-                <TextButton aria-label="管理视频模型配置" onClick={() => setShowSettings(true)} >
-                  配置
-                </TextButton>
+                <span className="text-caption text-dim">配置在 AI 助手</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-dim">
                 每镜单独提交：首帧图 + 连线主体的定妆图 + 提示词/负面词/时长。失败只重出该镜；成片回镜头卡，合并导出成片优先用真视频段。
@@ -313,7 +308,6 @@ export function VideoGenDialog(props: {
           )}
         </DialogPanel>
       </DialogShell>
-      {showSettings && (<AiModelSettings onClose={() => setShowSettings(false)} showNotice={props.showNotice} />)}
     </div>,
     document.body,
   );

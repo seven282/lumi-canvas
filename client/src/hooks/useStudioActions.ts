@@ -38,12 +38,12 @@ export function useStudioActions(props: {
       if (!updates.length) {
         props.showNotice(targets.some((s) => s.data.dialogue)
           ? "字幕已与台词对齐，无需修改"
-          : "没有台词可识别，先给镜头写台词");
+          : "没有台词，先给镜头写台词（智能字幕按台词生成，非语音识别）");
         return;
       }
       props.batchUpdateNodes.mutate({ updates });
       props.showNotice(
-        `智能字幕已写入 ${updates.length} 镜（${fixed} 处修正，含去重）`);
+        `智能字幕已按台词写入 ${updates.length} 镜（${fixed} 处修正，含去重；非语音识别）`);
       return;
     }
     if (action === "subtitle-style") {
