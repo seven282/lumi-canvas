@@ -6,11 +6,12 @@
 // Only native <button> remains for later batches. Source-reading
 // guards, same style as tests/ui-primitives-1622.test.ts.
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { read } from "./source-read";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
-const read = (rel: string) => readFileSync(join(root, rel), "utf8");
+
 
 function walk(dir: string): string[] {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
@@ -71,7 +72,7 @@ describe("ui primitives batch 2 (Input variants / Slider / FileInput)", () => {
   });
 
   test("lint ratchet caps input/textarea/button at zero", () => {
-    const lint = read("scripts/lint.mjs");
+    const lint = read("scripts/lint-interaction.mjs");
     expect(lint).toContain('["input", 0]');
     expect(lint).toContain('["textarea", 0]');
     expect(lint).toContain('["button", 0]');

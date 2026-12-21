@@ -4,11 +4,12 @@
 // build; this file catches structural breakage in CI where no
 // browser/runtime is available.
 import { describe, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { read } from "./source-read";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
-const read = (rel: string) => readFileSync(join(root, rel), "utf8");
+
 
 describe("boot smoke", () => {
   test("index.html has boot fallback, viewport and root mount", () => {
@@ -51,7 +52,7 @@ describe("action registry smoke", () => {
       expect(responses).toBe(actions);
       total += actions;
     }
-    expect(total).toBe(76); // all domains incl. subject-assets + ai-models + import-cards
+    expect(total).toBe(77); // all domains incl. subject-assets + ai-models + import-cards
   });
 
   test("entry merges all domains; API docs list every action", () => {

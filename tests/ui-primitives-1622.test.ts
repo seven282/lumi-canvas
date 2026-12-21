@@ -70,7 +70,7 @@ describe("ui primitives batch 1 (Select / ColorInput)", () => {
   });
 
   test("remaining native controls stay at or under the lint ratchet", () => {
-    const lint = read("scripts/lint.mjs");
+    const lint = read("scripts/lint-interaction.mjs");
     expect(lint).toContain("native-control-ratchet");
     // Caps recorded in lint.mjs; counts must not exceed them.
     // Lower both together in later batches, never raise.

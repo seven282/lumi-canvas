@@ -29,11 +29,13 @@ describe("UI 系统补齐 v1.6.30", () => {
     expect(read("client/src/components/panels/AssetPanels.tsx")).toContain(
       "sm:w-85",
     );
+    // v1.6.68: rail position/ceiling live in the shared
+    // --chrome-* geometry (styles/chrome.css), not utilities.
     expect(read("client/src/components/chrome/LeftRail.tsx")).toContain(
-      "top-18",
+      "tool-rail",
     );
-    expect(read("client/src/components/chrome/LeftRail.tsx")).toContain(
-      "max-h-rail",
+    expect(read("client/src/styles/chrome.css")).toContain(
+      "max-height: calc(100% - var(--chrome-content-top)",
     );
     // iOS switch/checkbox geometry: one spec, not arbitrary classes.
     const css = (["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"));

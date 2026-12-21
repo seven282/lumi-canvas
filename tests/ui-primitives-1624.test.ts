@@ -7,11 +7,12 @@
 // template-class buttons for later batches. Source-reading
 // guards, same style as tests/ui-primitives-1623.test.ts.
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { read } from "./source-read";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
-const read = (rel: string) => readFileSync(join(root, rel), "utf8");
+
 
 function walk(dir: string): string[] {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
@@ -69,7 +70,7 @@ describe("ui primitives batch 3 (Button surface variant + sm size)", () => {
   });
 
   test("lint ratchet button cap drops 428 -> 0 (batch 4)", () => {
-    const lint = read("scripts/lint.mjs");
+    const lint = read("scripts/lint-interaction.mjs");
     expect(lint).toContain('["button", 0]');
     expect(countInApp(/<button\b/g)).toBe(0);
   });

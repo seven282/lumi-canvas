@@ -16,7 +16,7 @@ describe("顶栏导出纯图标 v1.6.27", () => {
   test("导出是与搜索/更多同规格的 plain IconButton", () => {
     const exportBlock = topBar.slice(topBar.indexOf("aria-label={exportBusy"));
     expect(exportBlock).toContain('variant="plain"');
-    expect(exportBlock).toContain("<Download size={17} />");
+    expect(exportBlock).toContain("<Download size={ICON_SIZE.md} />");
     expect(exportBlock).toContain('aria-expanded={showExportMenu}');
   });
 
@@ -30,7 +30,7 @@ describe("顶栏导出纯图标 v1.6.27", () => {
     expect(topBar).toContain('aria-label={exportBusy ? "导出中…" : "导出"}');
     expect(topBar).toContain("只读预览中不能导出");
     expect(topBar).toContain('"导出中…"');
-    expect(topBar).toContain("<Spinner size={17} />");
+    expect(topBar).toContain("<Spinner size={ICON_SIZE.md} />");
   });
 
   test("菜单展开态与相邻按钮一致（surface-2 底）", () => {

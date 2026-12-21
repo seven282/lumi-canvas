@@ -107,6 +107,13 @@ export function registerVideoGenCases({ call, makeCtx, PNG_1PX }: Deps) {
         );
         expect(row.data.genVideoProvider).toBe("seedance");
         expect(row.data.genVideoKey).toContain("gen-video/");
+        // Persisted generation state (v1.6.67): reopening the
+        // dialog reads status/task back from the card.
+        expect(row.data.genStatus).toBe("已生成");
+        expect(row.data.genTaskId).toBe("task-9");
+        expect(row.data.genError).toBe("");
+        expect(row.data.genUpdatedAt).toBeTruthy();
+        expect(row.genVideoUrl).toBe(done.videoUrl);
       } finally {
         setByokFetchForTest(null);
         globalThis.fetch = realFetch;
@@ -179,6 +186,12 @@ export function registerVideoGenCases({ call, makeCtx, PNG_1PX }: Deps) {
         videoBase64,
       };
       const done = await call(Actions.attachFinalFilm, ctx, args);
+      // Verifiable manifest (v1.6.67).
+      expect(done.manifest.final.attached).toBe(true);
+      expect(done.manifest.final.nodeId).toBe(done.finalNodeId);
+      expect(done.manifest.shots).toHaveLength(2);
+      expect(done.manifest.shots.every(
+        (x: { clipAttached: boolean }) => x.clipAttached)).toBe(true);
       expect(done.created).toBe(true);
       expect(done.markedShots).toBe(2);
       expect(done.videoUrl).toBeTruthy();
@@ -193,12 +206,14 @@ export function registerVideoGenCases({ call, makeCtx, PNG_1PX }: Deps) {
       expect(finals).toHaveLength(1);
       expect(finals[0].genVideoUrl).toBe(again.videoUrl); // #374 re-run swaps in a fresh key
       expect(finals[0].data.genStatus).toBe("已生成验收");
+      expect(finals[0].data.shotRole).toBe("final");
       const shots = board.nodes.filter(
         (n: { data: Record<string, string> }) => n.data.finalFilm !== "1",
       );
       expect(shots.map((s: { data: Record<string, string> }) => s.data.seq)).toEqual(["1", "2"]);
       expect(shots.every((s: { data: Record<string, string> }) =>
-        s.data.genStatus === "已生成验收" && s.data.action === "挥爪")).toBe(true);
+        s.data.genStatus === "已生成验收" && s.data.action === "挥爪" &&
+        s.data.shotRole === "timeline")).toBe(true);
       // Per-shot clips land on the shot cards (playable on face).
       expect(shots.every((s: { genVideoUrl: string | null }) =>
         Boolean(s.genVideoUrl))).toBe(true);
@@ -208,6 +223,15 @@ export function registerVideoGenCases({ call, makeCtx, PNG_1PX }: Deps) {
       await expect(call(Actions.attachFinalFilm, ctx, {
         ...args, importKey: "bad", videoBase64: PNG_1PX,
       })).rejects.toThrow("video:bad-mp4");
+      // A reference card can never be marked as a timeline shot.
+      await call(Actions.createNode, ctx, {
+        boardId, kind: "shot", title: "周末短片 · 分镜参考", x: 0, y: 900,
+        w: 320, h: 420, color: "pink", data: { duration: "12" },
+      });
+      await expect(call(Actions.attachFinalFilm, ctx, {
+        ...args, importKey: "ref-guard",
+        shotTitles: ["周末短片 · 分镜参考"], shotClips: [],
+      })).rejects.toThrow("video:shot-not-timeline");
     });
   });
 }
