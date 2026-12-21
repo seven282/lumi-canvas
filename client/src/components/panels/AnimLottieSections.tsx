@@ -8,7 +8,9 @@ import { requestSaveTarget, saveNoticeText, saveTextFile } from "../../lib/save-
 import { type CanvasNode } from "../../lib/types";
 import { useLottiePlayback } from "../../hooks/useLottiePlayback";
 import { loadLottiePlayer } from "../../lib/lottie-player";
-import { Button, Segmented, Spinner, IconButton } from "../ui";
+import { Button, IconButton } from "../ui/Button";
+import { Segmented } from "../ui/Controls";
+import { Spinner } from "../ui/Feedback";
 import { CirclePlay, Download, Pause, Play, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 

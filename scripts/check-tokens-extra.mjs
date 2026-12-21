@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+/** @param {string[]} problems @param {string} stylesDir */
 export function checkSpacingAndContrast(problems, stylesDir) {
   // CSS spacing literals (spacing-token round): tokens.css
   // declares --spacing:4px 4pt grid, but component/chrome/base
@@ -12,7 +13,7 @@ export function checkSpacingAndContrast(problems, stylesDir) {
   // spacing uses calc(var(--spacing)*n) or a registered
   // optical-correction comment.
   {
-    const SPACING_PX_MAX = 135; // review11: 44px touch geometry -> var(--touch)
+    const SPACING_PX_MAX = 76; // review #343: 4pt multiples -> calc(var(--spacing)*n), 44px -> var(--touch)
     let spacingPx = 0;
     for (const name of readdirSync(stylesDir).filter(
       (f) => f.endsWith(".css") && f !== "tokens.css",
@@ -40,19 +41,19 @@ export function checkSpacingAndContrast(problems, stylesDir) {
   // identification cues, so >=3:1 vs canvas+surface in both themes.
   {
     const css = readFileSync(join(stylesDir, "tokens.css"), "utf8");
-    const [lightCss, darkCss = ""] = css.split(":root.theme-dark");
-    const tokenOf = (block, name) =>
+    const [lightCss = "", darkCss = ""] = css.split(":root.theme-dark");
+    /** @param {string} block @param {string} name */ const tokenOf = (block, name) =>
       block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
-    const lum = (hex) => {
+    /** @param {string} hex */ const lum = (hex) => {
       const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
         .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      return 0.2126 * (c[0] ?? 0) + 0.7152 * (c[1] ?? 0) + 0.0722 * (c[2] ?? 0);
     };
-    const ratio = (a, b) => {
+    /** @param {string} a @param {string} b */ const ratio = (a, b) => {
       const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-      return (hi + 0.05) / (lo + 0.05);
+      return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
     };
-    for (const [label, block] of [["浅色", lightCss], ["深色", darkCss]]) {
+    for (const [label, block] of [["浅色", lightCss], ["深色", darkCss]]) { if (!block) continue;
       for (const fg of ["edge", "status-none"]) {
         for (const bg of ["canvas", "surface", "surface-2"]) {
           const f = tokenOf(block, fg) ?? tokenOf(lightCss, fg);

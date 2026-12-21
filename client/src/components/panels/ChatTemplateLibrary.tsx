@@ -22,7 +22,8 @@ recordChatTemplateUse,
 toggleChatTemplateFavoriteStored,
 } from "../../lib/prefs";
 import { LayoutTemplate, Star } from "lucide-react";
-import { ScrollRow, IconButton, RowButton, ToggleChip } from "../ui";
+import { ScrollRow } from "../ui/ScrollRow";
+import { IconButton, RowButton, ToggleChip } from "../ui/Button";
 import { useEffect, useState } from "react";
 
 export function ChatTemplateLibrary(props: {
@@ -85,7 +86,7 @@ export function ChatTemplateLibrary(props: {
   const section = (title: string, tpls: ChatTemplate[]) =>
     tpls.length > 0 ? (
       <div key={title}>
-        <p className="px-2.5 pb-0.5 pt-2 text-caption font-medium text-dim">
+        <p className="px-2.5 pb-0.5 pt-2 text-xs font-medium text-dim">
           {title}
         </p>
         {tpls.map(row)}

@@ -1,7 +1,10 @@
 import { SHAPE_TYPES, type ShapeStyle } from "../../../lib/card-layers";
 import { TEXT_COLORS } from "../../../lib/text-style";
 import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
-import { SwatchColorInput, MenuItem, Slider, SwatchButton, MenuPanel } from "../../ui";
+import { SwatchColorInput } from "../../ui/Input";
+import { MenuItem, MenuPanel } from "../../ui/Menu";
+import { Slider } from "../../ui/Toggles";
+import { SwatchButton } from "../../ui/Button";
 import { Circle, Triangle, Diamond, MoveUpRight, Minus, Square } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";

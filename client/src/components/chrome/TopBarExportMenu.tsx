@@ -2,7 +2,8 @@
 // TopBar.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { exportPreflight } from "../../lib/video-rhythm";
 import { ExportMenuItem } from "../panels/ExportMenuItem";
-import { Button, MenuDivider, RowButton, MenuPanel } from "../ui";
+import { Button, RowButton } from "../ui/Button";
+import { MenuDivider, MenuPanel } from "../ui/Menu";
 import { ChevronDown, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow } from "lucide-react";
 
 import type { TopBarExportMenuProps } from "./TopBarProps";

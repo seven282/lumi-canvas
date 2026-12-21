@@ -3,7 +3,9 @@ import { TEXT_COLORS } from "../../../lib/text-style";
 import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
-import { Slider, SwatchButton, SwatchColorInput, ToggleChip } from "../../ui";
+import { Slider } from "../../ui/Toggles";
+import { SwatchButton, ToggleChip } from "../../ui/Button";
+import { SwatchColorInput } from "../../ui/Input";
 import { type CanvasNode } from "../../../lib/types";
 
 export function ShapeStyleSection(props: {

@@ -6,7 +6,6 @@ import { ganttModel, ganttRangeLabel } from "../client/src/lib/card-gantt";
 import {
   depCandidates,
   depStateOf,
-  depSummary,
   serializeDeps,
   wouldCreateCycle,
   type DepCard,
@@ -112,11 +111,8 @@ describe("画布：卡片依赖", () => {
     expect(ids).not.toContain(6);
     expect(ids).toContain(4);
   });
-  test("序列化去重，汇总点名挡住与已删除", () => {
+  test("序列化去重", () => {
     expect(serializeDeps([1, 1, 2, -3])).toBe("1,2");
-    expect(depSummary(cards)).toContain("被前置卡挡住");
-    expect(depSummary(cards)).toContain("已删除");
-    expect(depSummary([card(1)])).toContain("还没有卡片依赖");
   });
 });
 

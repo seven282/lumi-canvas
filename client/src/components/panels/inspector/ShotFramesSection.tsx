@@ -9,7 +9,9 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { Button, EmptyState, Select, TileButton, ToggleChip } from "../../ui";
+import { Button, TileButton, ToggleChip } from "../../ui/Button";
+import { EmptyState } from "../../ui/Feedback";
+import { Select } from "../../ui/Input";
 export function ShotFramesSection(input: {
   data: Record<string, string>;
   imageOptions: CanvasNode[];

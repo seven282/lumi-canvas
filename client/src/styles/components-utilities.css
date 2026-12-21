@@ -44,11 +44,6 @@
   transition-duration: var(--dur-micro);
   transition-timing-function: var(--ease-standard);
 }
-@utility trans-colors {
-  transition-property: color, background-color, border-color;
-  transition-duration: var(--dur-micro);
-  transition-timing-function: var(--ease-standard);
-}
 @utility trans-opacity {
   transition-property: opacity;
   transition-duration: var(--dur-micro);
@@ -79,11 +74,11 @@
    under the top bar; context = right-click menu; rail = tool
    rail between top bar and zoom capsule (vh first for older
    WebViews, dvh where supported). */
-@utility max-w-gutter { max-width: calc(100% - 16px); }
-@utility max-w-gutter-vw { max-width: calc(100vw - 24px); }
+@utility max-w-gutter { max-width: calc(100% - var(--s4)); }
+@utility max-w-gutter-vw { max-width: calc(100vw - var(--s6)); }
 /* Menu height (item 95): vh fallback, then dvh + safe area. */
-@utility max-h-menu { max-height: calc(100vh - 96px - env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px)); }
-@utility max-h-context { max-height: calc(100vh - 32px); }
+@utility max-h-menu { max-height: calc(100vh - var(--s24) - env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - var(--s24) - env(safe-area-inset-bottom, 0px)); }
+@utility max-h-context { max-height: calc(100vh - var(--s8)); }
 @utility max-h-rail {
   max-height: calc(100vh - 148px);
   max-height: calc(100dvh - 148px);
@@ -108,4 +103,4 @@
 @utility shadow-inset-line { box-shadow: var(--shadow-inset-line); }
 @utility text-shadow { text-shadow: var(--shadow-text); }
 @utility grid-cols-compare { grid-template-columns: 64px 1fr 1fr; }
-@utility w-indent { width: calc(100% - 20px); }
+@utility w-indent { width: calc(100% - var(--s5)); }

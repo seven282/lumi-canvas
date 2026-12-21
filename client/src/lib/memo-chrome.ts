@@ -49,6 +49,11 @@ function valueEqual(a: unknown, b: unknown): boolean {
  *  the primary card's top-bar flip then updates in bucket steps. */
 export function makeChromePropsEqual(opts?: {
   viewportBucket?: { k: number; xy: number };
+  /** Skip the viewport comparison entirely while this holds
+   *  for both renders (review #365: TimelineDock only reads
+   *  viewport for the minimap, which is hidden while the
+   *  timeline is open — panning must not re-render it). */
+  ignoreViewportIf?: (props: Props) => boolean;
 }): (a: Props, b: Props) => boolean {
   return (a, b) => {
     const keys = Object.keys(a);
@@ -57,6 +62,8 @@ export function makeChromePropsEqual(opts?: {
       const va = a[key];
       const vb = b[key];
       if (typeof va === "function" && typeof vb === "function") continue;
+      if (key === "viewport" && opts?.ignoreViewportIf?.(a) &&
+          opts.ignoreViewportIf(b)) continue;
       if (key === "viewport" && opts?.viewportBucket &&
           isSmallPlainObject(va) && isSmallPlainObject(vb)) {
         const { k, xy } = opts.viewportBucket;

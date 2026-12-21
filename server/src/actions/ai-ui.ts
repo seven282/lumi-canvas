@@ -125,12 +125,11 @@ export const aiUiActions = {
       // carry a picture can be sent (audio cards store audio in the
       // same blob column, so they are excluded).
       const byId = new Map(rows.map((r) => [r.id, r]));
-      const picked = args.nodeIds
-        .map((id) => byId.get(id))
-        .filter(
-          (r): r is NodeRow =>
-            r != null && r.boardId === args.boardId && !!r.imageBlobKey && r.kind !== "audio",
-        );
+      const picked: NodeRow[] = args.nodeIds.flatMap((id) => {
+        const r = byId.get(id);
+        return r && r.boardId === args.boardId && r.imageBlobKey &&
+          r.kind !== "audio" ? [r] : [];
+      });
       if (args.nodeIds.length > 0 && picked.length === 0) {
         throw new Error("引用的卡还没有图片，先上传或生成一张再发送。");
       }

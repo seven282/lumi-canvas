@@ -3,7 +3,8 @@ import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type Viewport } from "../../lib/types";
 import { BookmarkMenu } from "../panels/BookmarkMenu";
-import { MenuDivider, MenuItem, IconButton, ToggleChip, MenuPanel } from "../ui";
+import { MenuDivider, MenuItem, MenuPanel } from "../ui/Menu";
+import { IconButton, ToggleChip } from "../ui/Button";
 import { Undo2, Redo2, Check, Maximize, Focus, Film, Layers, Map as MapIcon, Bookmark } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 

@@ -46,7 +46,7 @@ export function useMenuArrowKeys(): void {
       const next = nextMenuIndex(items.length, current, e.key);
       if (next < 0) return;
       e.preventDefault();
-      items[next]?.focus();
+      items[next]?.focus({ preventScroll: true });
     };
     const onPointer = () => {
       lastInputWasKeyboard = false;

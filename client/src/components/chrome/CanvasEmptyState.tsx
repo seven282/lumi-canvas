@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { Button, Spinner, TextButton } from "../ui";
+import { Button, TextButton } from "../ui/Button";
+import { Spinner } from "../ui/Feedback";
 import { PersonStanding, ImagePlus, Clapperboard, Upload, Bot } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";

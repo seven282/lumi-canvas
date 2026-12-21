@@ -4,7 +4,7 @@
 // (151), and annotation saving. Behaviour unchanged.
 import { api } from "../api";
 import { applyNodeEdgePatch } from "../lib/board-patch";
-import type { Annotation } from "../lib/image-tools";
+import type { Annotation } from "../lib/image-hash-annotations";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
 import type { ImageEditorProps } from "../components/panels/ImageEditor";
 

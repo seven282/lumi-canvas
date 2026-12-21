@@ -15,7 +15,10 @@ import { AiRenameBlock, ExtendSection } from "./BatchEditExtras";
 import { nodeToFull } from "../../lib/app-shared";
 import { api } from "../../api";
 import type { BatchDialogMode, CanvasNode } from "../../lib/types";
-import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Input, SwatchButton, Field } from "../ui";
+import { Button, SwatchButton } from "../ui/Button";
+import { Chip, Field } from "../ui/Form";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { Input } from "../ui/Input";
 
 export function BatchEditDialog(props: {
   mode: BatchDialogMode;

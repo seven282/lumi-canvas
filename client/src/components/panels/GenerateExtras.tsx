@@ -13,7 +13,10 @@ STYLE_TRANSFER_PRESETS,
 activeStyleTransfer,
 applyStyleTransfer,
 } from "../../lib/style-transfer";
-import { Button, AdvancedFold, Chip, Input } from "../ui";
+import { Button } from "../ui/Button";
+import { AdvancedFold } from "../ui/Controls";
+import { Chip } from "../ui/Form";
+import { Input } from "../ui/Input";
 
 export function TemplateVarsField(props: {
   vars: TemplateVar[];
@@ -33,7 +36,7 @@ export function TemplateVarsField(props: {
   }
   return (
     <div className="mt-2 space-y-1.5 rounded-card bg-surface-2 p-2.5" aria-label="提示词模板变量">
-      <p className="text-caption font-medium text-dim">模板变量 · 填好再生成，模板本身会进历史方便复用</p>
+      <p className="text-xs font-medium text-dim">模板变量 · 填好再生成，模板本身会进历史方便复用</p>
       {props.vars.map((v) => (
         <label key={v.name} className="flex items-center gap-2 text-label">
           <span className="w-20 shrink-0 truncate font-medium" title={v.name} data-i18n-ignore>{v.name}</span>

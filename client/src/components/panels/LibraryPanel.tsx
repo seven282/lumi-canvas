@@ -8,7 +8,9 @@ import { type ApiResponse, api } from "../../api";
 import { matchesAllTerms } from "../../lib/search-index";
 import { KIND_META } from "../../lib/kind-meta";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, EmptyState, FavoriteStar, Input, SkeletonRows, IconButton, ToggleChip } from "../ui";
+import { Button, IconButton, ToggleChip } from "../ui/Button";
+import { EmptyState, FavoriteStar, SkeletonRows } from "../ui/Feedback";
+import { Input } from "../ui/Input";
 import { AssetsHeader } from "./BoardMenu";
 import { useQuery } from "@tanstack/react-query";
 import { Library, Search, SlidersHorizontal } from "lucide-react";
@@ -192,7 +194,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                     )}
                     <span className="truncate" title={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>{item.title || "未命名"}</span>
                   </p>
-                  <p className="mt-0.5 truncate text-caption text-dim" title={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`}>
+                  <p className="mt-0.5 truncate text-xs text-dim" title={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`}>
                     {item.category} · {item.boardName}
                     {item.boardId === props.activeBoardId ? "（本项目）" : ""}
                   </p>

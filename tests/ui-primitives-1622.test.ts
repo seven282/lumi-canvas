@@ -36,14 +36,11 @@ describe("ui primitives batch 1 (Select / ColorInput)", () => {
     expect(input).toContain("export function Select(");
     expect(input).toContain("export function ColorInput(");
     expect(input).toContain('type="color"');
-    const barrel = read("client/src/components/ui/index.ts");
-    expect(barrel).toContain("Select");
-    expect(barrel).toContain("ColorInput");
     const docs = read("docs/COMPONENTS.md");
     expect(docs).toContain("`Select`");
     expect(docs).toContain("`ColorInput`");
     // Chip was already in the library before this batch.
-    expect(barrel).toContain("Chip");
+    expect(docs).toContain("Chip");
   });
 
   test("chevron spec is owned by .ui-select, not the raw element", () => {

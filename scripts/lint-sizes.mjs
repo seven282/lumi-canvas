@@ -1,8 +1,9 @@
 // CSS + gate-script line-count ratchets (review11 split from
 // lint.mjs by rule domain; caps only ever lowered).
+/** @param {{cssFiles:string[],walk:(d:string)=>string[],readSrc:(f:string)=>string,fail:(f:string,l:number,r:string,d:string)=>void}} ctx */
 export function checkSizes({ cssFiles, walk, readSrc, fail }) {
   // Item 27: CSS line-count ratchet (review 163: components-*).
-  const CSS_CAPS = {
+  /** @type {Record<string,number>} */ const CSS_CAPS = {
     "client/src/styles/base.css": 104, // item 10 rotate/translate overrides
     "client/src/styles/chrome.css": 255,
     "client/src/styles/glass.css": 66, // item 40: glass downgrade split from chrome.css
@@ -25,7 +26,7 @@ export function checkSizes({ cssFiles, walk, readSrc, fail }) {
 
   // Item 37: gate scripts join the line-count ratchet too;
   // caps are current sizes plus small headroom, only down.
-  const SCRIPT_CAPS = {
+  /** @type {Record<string,number>} */ const SCRIPT_CAPS = {
     "scripts/check-bundle.mjs": 240,
     "scripts/check-coverage.mjs": 197,
     "scripts/check-deps.mjs": 92,
@@ -37,9 +38,9 @@ export function checkSizes({ cssFiles, walk, readSrc, fail }) {
     "scripts/check.mjs": 34,
     "scripts/format-check.mjs": 87,
     "scripts/gen-api-docs.mjs": 93,
-    "scripts/lint.mjs": 993, // review11 sizes split out
-    "scripts/sdk-stub.mjs": 63, "scripts/workflow-shape.mjs": 51,
-    "scripts/check-tokens-extra.mjs": 67, "scripts/lint-sizes.mjs": 53, "scripts/lint-graph.mjs": 107, "scripts/lint-copy.mjs": 25,
+    "scripts/lint.mjs": 966, // review #348 ratchets split out
+    "scripts/sdk-stub.mjs": 63, "scripts/workflow-shape.mjs": 53,
+    "scripts/check-tokens-extra.mjs": 68, "scripts/lint-sizes.mjs": 54, "scripts/lint-graph.mjs": 108, "scripts/lint-copy.mjs": 26, "scripts/lint-ratchets.mjs": 65,
   };
   for (const file of walk("scripts").filter((f) => f.endsWith(".mjs"))) {
     const cap = SCRIPT_CAPS[file];

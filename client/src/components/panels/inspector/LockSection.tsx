@@ -6,7 +6,9 @@ import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
 
-import { Button, EmptyState, Select, TileButton, ToggleChip } from "../../ui";
+import { Button, TileButton, ToggleChip } from "../../ui/Button";
+import { EmptyState } from "../../ui/Feedback";
+import { Select } from "../../ui/Input";
 export function LockSection(input: {
   data: Record<string, string>;
   flushSave: () => Promise<boolean>;
@@ -76,7 +78,7 @@ export function LockSection(input: {
                           {active && (
                             <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-selection text-on-solid"><Check size={13} /></span>
                           )}
-                          <span className="block truncate px-1 py-1 text-caption font-medium" title={img.title || "未命名"} data-i18n-ignore={img.title ? true : undefined}>{img.title || "未命名"}</span>
+                          <span className="block truncate px-1 py-1 text-xs font-medium" title={img.title || "未命名"} data-i18n-ignore={img.title ? true : undefined}>{img.title || "未命名"}</span>
                         </TileButton>
                       );
                     })}

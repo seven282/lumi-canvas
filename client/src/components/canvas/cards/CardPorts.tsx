@@ -4,7 +4,7 @@
 import { KIND_META } from "../../../lib/kind-meta";
 import { colorOf } from "../../../lib/node-utils";
 import type { CanvasNode } from "../../../lib/types";
-import { Pressable } from "../../ui";
+import { Pressable } from "../../ui/Button";
 
 export function CardPorts(props: {
   node: CanvasNode;

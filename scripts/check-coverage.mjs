@@ -38,13 +38,13 @@ const FLOOR = { lines: 80, funcs: 81 };
 const LOW_FILE_CAP = 19; // core files under 50% lines, only down
 const TIER_ENFORCE = true; // v1.6.35 (items 16/93/144): tiers ratchet like core
 const TIER_FLOORS = {
-  // v1.6.51 measured 8.74/8.42, 8.32/6.24, 9.91/14.64,
-  // 94.37/92.68. CI #217: hooks lines 1.60 local vs 1.32
+  // v1.6.52 measured 8.68/8.32, 8.20/6.08, 10.04/14.72,
+  // 94.27/92.94. CI #217: hooks lines 1.60 local vs 1.32
   // on the runner (same files/bun) — floors keep >0.5
   // margin under measured, never hug it.
-  "components+hooks": { lines: 8, funcs: 7.7 },
+  "components+hooks": { lines: 8.1, funcs: 7.8 },
   components: { lines: 7.6, funcs: 5.5 },
-  hooks: { lines: 9, funcs: 13 },
+  hooks: { lines: 9.4, funcs: 14 },
   "server/actions": { lines: 90, funcs: 88 },
 };
 const root = new URL("..", import.meta.url).pathname;

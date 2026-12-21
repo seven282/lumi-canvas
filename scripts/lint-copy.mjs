@@ -12,6 +12,7 @@ const BANNED = [
   "保持主体、构图、姿势不变", "生成时必须遵守", "挂参考图可锁定",
 ];
 
+/** @param {{srcFiles:string[],readSrc:(f:string)=>string,fail:(f:string,l:number,r:string,d:string)=>void}} ctx */
 export function checkCopyHonesty({ srcFiles, readSrc, fail }) {
   for (const file of [...srcFiles, "README.md"]) {
     const text = readSrc(file);

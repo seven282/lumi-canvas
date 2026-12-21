@@ -8,7 +8,12 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../../../server/src/actions";
 
 import { api } from "../../api";
-import { Button, DialogHeader, DialogPanel, IconButton, ScrollRow, Select, Spinner, useDialogKeyboard, Textarea, Pressable, ToggleChip, Field } from "../ui";
+import { Button, IconButton, Pressable, ToggleChip } from "../ui/Button";
+import { DialogHeader, DialogPanel, useDialogKeyboard } from "../ui/Dialog";
+import { ScrollRow } from "../ui/ScrollRow";
+import { Select, Textarea } from "../ui/Input";
+import { Spinner } from "../ui/Feedback";
+import { Field } from "../ui/Form";
 import { defaultDesign, FRAME_PRESETS, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { parseDesign } from "../../lib/ui-design-io";
 import { UiElementView } from "./UiPreview";

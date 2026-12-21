@@ -6,7 +6,7 @@
 import { hasCardImage } from "./card-layers";
 import { makeZipBlobAsync } from "./zip-async";
 import type { ZipPartEntry } from "./zip-async";
-import { loadImageElement } from "./image-tools";
+import { loadImageElement } from "./image-hash-annotations";
 import {
 canvasToFormatBlob,
 formatMeta,

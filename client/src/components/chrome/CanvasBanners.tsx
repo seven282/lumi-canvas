@@ -5,7 +5,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { Archive, AlertTriangle, BellRing, X, WifiOff } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
-import { Button, IconButton } from "../ui";
+import { Button, IconButton } from "../ui/Button";
 
 export const CanvasBanners = memo(function CanvasBanners(props: {
   bannerNode: CanvasNode | null;

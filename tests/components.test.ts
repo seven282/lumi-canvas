@@ -60,11 +60,11 @@ describe("component library structure", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  test("barrel exports every ui component and docs list them", () => {
-    const barrel = read("client/src/components/ui/index.ts");
+  test("no ui barrel; docs list every ui component", () => {
+    // Review #350: direct module imports only, barrel deleted.
+    expect(read("client/src/components/ui/index.ts")).not.toContain("from \"./");
     const docs = read("docs/COMPONENTS.md");
     for (const name of UI_COMPONENTS) {
-      expect(barrel).toContain(name);
       expect(docs).toContain(name);
     }
   });

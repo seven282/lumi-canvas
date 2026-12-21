@@ -1,5 +1,5 @@
 import { memo, useMemo } from "react";
-import { chromePropsEqual } from "../../lib/memo-chrome";
+import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { sortedShots } from "../../lib/node-utils";
 import { type CanvasEdge, type CanvasNode, type Viewport } from "../../lib/types";
 import { Minimap } from "../panels/Minimap";
@@ -155,4 +155,6 @@ export const TimelineDock = memo(function TimelineDock(props: {
         )}
     </>
   );
-}, chromePropsEqual);
+}, makeChromePropsEqual({
+  ignoreViewportIf: (p) => p.showTimeline === true,
+}));

@@ -5,7 +5,7 @@
 import { albumSummary, type SmartAlbum } from "../../lib/smart-album";
 import type { CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { TileButton } from "../ui";
+import { TileButton } from "../ui/Button";
 
 export function SmartAlbumGrid(props: {
   albums: SmartAlbum[];
@@ -21,7 +21,7 @@ export function SmartAlbumGrid(props: {
   }
   return (
     <div aria-label={`智能相册：${albumSummary(props.albums)}`} className="px-1.5 py-1">
-      <p className="px-1.5 pb-1.5 text-caption font-medium text-dim">
+      <p className="px-1.5 pb-1.5 text-xs font-medium text-dim">
         {albumSummary(props.albums)}，点相册只看里面的图
       </p>
       <div className="grid grid-cols-2 gap-2">

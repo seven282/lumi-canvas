@@ -81,7 +81,9 @@ const assetsDir = join(root, "client/dist/assets");
 // v1.6.34: Lottie player left the first bundle (CDN on demand,
 // review item 45) — JS 1616KB -> measured 1446KB, budget
 // ratcheted down to lock the gain; CSS/total follow.
-const BUDGET = { js: 1_500_000, css: 101_000, total: 1_598_000 };
+// v1.6.52 (round 11, 13 partials): measured CSS 101,690B
+// after caption/spacing token work; css 101->102KB, JS/total hold.
+const BUDGET = { js: 1_500_000, css: 102_000, total: 1_598_000 };
 // Gzip budgets (review item 18): what the phone actually
 // downloads/parses over the wire. Set from the measured build
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
@@ -96,7 +98,10 @@ const BUDGET = { js: 1_500_000, css: 101_000, total: 1_598_000 };
 // glossary deletion, no dead block to displace (raw budgets
 // hold). Small step js 478->482KB, total 496->500KB, CSS
 // holds; ratchet down only from here (CHANGELOG 1.6.48).
-const GZIP_BUDGET = { js: 482_000, css: 19_000, total: 500_000 };
+// v1.6.52: measured JS gzip 484,453 / total 503,148 after
+// search_text + timeline virtualisation net-add; small step
+// js 482->486KB, total 500->504KB, CSS holds; down only.
+const GZIP_BUDGET = { js: 486_000, css: 19_000, total: 504_000 };
 
 const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
@@ -167,7 +172,8 @@ if (!existsSync(assetsDir)) {
   }
   // v1.6.48: measured 2,735,341B (v1.6.47 already over the
   // old 2,720,000 in CI #213); step to 2,740,000, down only.
-  const SOURCE_BUDGET = 2_740_000;
+  // v1.6.52: measured 2,746,263B; step to 2,750,000, down only.
+  const SOURCE_BUDGET = 2_750_000;
   const sourceBytes = dirBytes("client/src");
   if (sourceBytes > SOURCE_BUDGET) {
     console.error(

@@ -2,10 +2,14 @@ import { api } from "../../api";
 
 import { ANGLE_DEFS } from "../../lib/core";
 import { VIEW_PRESETS } from "../../lib/image-refine";
-import { parseAnnotations, referencePayloadFor } from "../../lib/image-tools";
+import { referencePayloadFor } from "../../lib/image-tools";
+import { parseAnnotations } from "../../lib/image-hash-annotations";
 import { type CanvasNode } from "../../lib/types";
 import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
-import { Button, DialogHeader, DialogPanel, DialogShell, Input, Spinner, TileButton, ToggleChip } from "../ui";
+import { Button, TileButton, ToggleChip } from "../ui/Button";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { Input } from "../ui/Input";
+import { Spinner } from "../ui/Feedback";
 import { Check, LayoutGrid, Loader2, Play, RefreshCw, Square } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";

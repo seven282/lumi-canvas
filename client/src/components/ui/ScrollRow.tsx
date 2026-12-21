@@ -43,6 +43,10 @@ export function ScrollRow(props: {
   /** Scroll area extras: gap / alignment / padding. Defaults
    *  to the chip-row shape (centred, gap-2). */
   contentClassName?: string;
+  /** Scroll window for virtualized content (review #365):
+   *  reported quantized to 160px cells so scrolling does not
+   *  re-render the row per pixel. */
+  onWindow?: (scrollLeft: number, viewportWidth: number) => void;
   children: ReactNode;
 }) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -52,9 +56,17 @@ export function ScrollRow(props: {
     right: false,
   });
 
+  const windowCellRef = useRef("");
   const syncEdges = () => {
     const el = scrollRef.current;
     if (!el) return;
+    if (props.onWindow) {
+      const cell = `${Math.floor(el.scrollLeft / 160)}:${Math.round(el.clientWidth / 160)}`;
+      if (cell !== windowCellRef.current) {
+        windowCellRef.current = cell;
+        props.onWindow(el.scrollLeft, el.clientWidth);
+      }
+    }
     const next = {
       overflow: el.scrollWidth > el.clientWidth + 4,
       left: el.scrollLeft > 4,
