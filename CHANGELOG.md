@@ -4,6 +4,45 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.86] - 2026-12-21
+
+### 代码审查第 17 轮（34 项批准修复）
+
+- 安全：sendToChat 改 owner-only（访客不能冒充用户派发
+  agent 任务）；cloneNodes 与整板恢复 genVideoKey 做本项目
+  blob 引用授权，外国 key 丢弃计数；applyGeneration 拒绝
+  跨项目/已删项目生成图；importCards 尊重锁定提示词且
+  updatedAt 单调；模板剥离 board-local 引用 id 且主体卡
+  只能存主体资产包；getWorkspace 自动建板只限 owner 并走
+  限流+审计；listBoardGenerations 进只读白名单。
+- 数据：回收站/生成历史保留上限改按项目分桶，整项目
+  回收站条目豁免自动清理，不再跨项目挤掉；ZIP 备份恢复
+  回填音频/Lottie，不支持/缺失计失败并在提示明示。
+- 入口唯一：撤销/重做只留底栏，适应全部只留相邻图标，
+  选中卡导出只留卡片工具条，文字/图形样式只留属性面板
+  （工具条留字号/加粗），防改锁只留属性面板（位置锁文案
+  区分），空白右键只留粘贴/全选/适应全部+常用新建，
+  多选操作只留多选条，检测重复只留运行状态，一句话 AI
+  只留项目菜单（空状态为上下文入口），只读退出只留药丸，
+  UI 编辑器留工具条+双击，复制提示词删右键行；新增入口
+  登记 lint 门禁，卡片动作抽共享定义表。
+- 性能：服务端 51 处全量失效改定向 queryKeys 并加 lint
+  禁令；剪辑素材池/检查器 memo + 素材增量渲染；离线缓存
+  分片序列化让出主线程；tooltip 合并单条 pointermove；
+  旧 WebView scale-110 与 scroll-fade 变量兜底。
+- 门禁：package.json 恢复 version/license、删 recharts/zod、
+  lottie/lucide 改 npm 精确版并清理 bun.lock；check-version
+  对缺失 version/license/禁用依赖硬失败；覆盖率分层下限
+  抬到实测附近（总量行 56.71%，距 95% 仍差 38.29pp，
+  如实披露），再导出 barrel 计入分母，纯类型文件逐个列行数。
+- 英文词表（约 85KB）移服务端，`getGlossary` 切英文时
+  按需下发一次（action 83→84，只读白名单）；首包 JS
+  1,711,940→1,617,222B，预算下调 JS 1.625MB / 合计
+  1.7335MB / gzip 532KB，只降不升。客户端 invalidateBoard
+  定向只失效本项目；播放时钟 20fps 发射；多选截止日期
+  迁入多选栏，右键多选只留取消多选。
+- 新增 review17 行为测试 14 项；旧入口钉子测试同步更新。
+
 ## [1.6.85] - 2026-12-21
 
 ### AI助手顶部去白条

@@ -1,7 +1,7 @@
 // Wiring assertions (review #346): entry-point uniqueness and
 // hook wiring live in lint, not source-string tests.
-/** @param {{readSrc:(f:string)=>string,fail:(f:string,l:number,r:string,d:string)=>void,clientFiles:string[]}} ctx */
-export function checkWiring({ readSrc, fail, clientFiles }) {
+/** @param {{readSrc:(f:string)=>string,fail:(f:string,l:number,r:string,d:string)=>void,clientFiles:string[],serverFiles?:string[]}} ctx */
+export function checkWiring({ readSrc, fail, clientFiles, serverFiles = [] }) {
   const pointer = readSrc("client/src/hooks/useCanvasPointer.ts");
   for (const needle of ["dragMove.schedule(e.clientX, e.clientY)",
     "const flushed = dragMove.flush()", "effectiveOverrides"]) {
@@ -40,6 +40,51 @@ export function checkWiring({ readSrc, fail, clientFiles }) {
       "scroll-row", "横滑统一走 ui/ScrollRow，不要裸 overflow-x-auto");
     if (readSrc(file).includes("ChipScrollRow")) fail(file, 0,
       "scroll-row", "ChipScrollRow 已退役，统一 ui/ScrollRow");
+  }
+  // Review17 #564 entry-point registry: one function, one
+  // visible entry. A second file carrying the label must be
+  // registered here with its mutual-exclusion / accelerator /
+  // separate-surface reason, or lint goes red.
+  /** @type {[string,string,string[]][]} */ const ENTRY_REGISTRY = [
+    ["撤销", 'aria-label="撤销"', [
+      "client/src/components/chrome/ZoomBar.tsx", // sole canvas entry
+      "client/src/components/chrome/EditorWorkspace.tsx", // separate editor surface
+      "client/src/components/panels/UiDesign.tsx", // separate UI-editor surface
+    ]],
+    ["检测重复图片", "检测重复图片", ["client/src/components/panels/OpsTab.tsx"]],
+    ["一句话AI建项目", "一句话 AI 建项目", [
+      "client/src/components/panels/BoardMenu.tsx", // sole entry
+      "client/src/components/chrome/CanvasEmptyState.tsx", // context: empty canvas only
+      "client/src/components/panels/StoryProjectDialog.tsx", // dialog title, not an entry
+    ]],
+    ["适应全部", "适应全部", [
+      "client/src/components/chrome/ZoomBar.tsx", // sole visible entry
+      "client/src/components/chrome/ContextMenu.tsx", // accelerator: right-click at point
+      "client/src/components/chrome/TailOverlays.tsx", // accelerator: command palette
+      "client/src/components/chrome/ShortcutPanel.tsx", // help text
+      "client/src/components/editor/EditorTimeline.tsx", // separate editor surface
+    ]],
+    ["打开UI编辑器", "打开 UI 设计编辑器", ["client/src/components/canvas/cards/CardTopBar.tsx"]],
+    ["导出原图", "导出这张卡的图片为原图 PNG", ["client/src/components/canvas/cards/CardTopBar.tsx"]],
+    ["位置锁定", "锁定位置（防误拖", ["client/src/components/canvas/cards/CardTopBarTail.tsx"]],
+    ["复制提示词", "复制提示词", [
+      "client/src/components/canvas/cards/CardTopBar.tsx", // bar XOR more-menu (copyInBar)
+      "client/src/components/canvas/cards/MoreCardMenu.tsx",
+      "client/src/components/panels/HistoryPanel.tsx", // history row copy, different object
+    ]],
+  ];
+  for (const [name, needle, allowed] of ENTRY_REGISTRY) {
+    for (const file of clientFiles) {
+      if (!file.endsWith(".tsx") || allowed.includes(file)) continue;
+      if (readSrc(file).includes(needle)) fail(file, 0, "entry-registry",
+        `${name} 已有登记入口（${allowed[0]}），新增第二可见入口须在 lint-wiring 登记互斥/加速理由`);
+    }
+  }
+  // Review17 #569: no-arg invalidateQueries() nukes every
+  // open client's whole query cache; targeted keys only.
+  for (const file of serverFiles) {
+    if (readSrc(file).includes("invalidateQueries()")) fail(file, 0,
+      "targeted-invalidate", "禁止无参 invalidateQueries()，按动作传 queryKeys 定向失效");
   }
   const topBarMore = readSrc("client/src/components/chrome/TopBarMoreMenu.tsx");
   if (topBarMore.includes("关键路径") || topBarMore.includes("里程碑")) {

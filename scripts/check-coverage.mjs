@@ -1,53 +1,27 @@
-// Coverage gate (v1.1.0; weighted + full enumeration, review
-// item 22): core pure-logic modules (client lib + server
-// core/validation) must stay at/above the floor.
-//
-// The old gate averaged per-file percentages unweighted and
-// only over files bun happened to print: a 20-line file at
-// 100% diluted a 600-line file at 50%, and a lib module no
-// test imported never appeared, so it never counted. Now:
-// - every client/src/lib file is enumerated; one missing from
-//   bun's output counts as 0% (type-only files with no runtime
-//   exports are excluded — they have nothing to cover);
-// - percentages are weighted by file line count;
-// - the number of core files under 50% line coverage is
-//   ratcheted (only ever lowered), so no single file can
-//   quietly collapse while the average holds.
-// Floors ratchet only up as coverage improves, never lower
-// a floor to make a red build green. 455-458/461: enumeration
-// fixed for `export async function` (9 lib files/1487 lines were
-// invisible), server-all + total tiers added (App/main/privileged
-// included), pure-type/props files listed by name instead of
-// silently excluded; every tier prints its gap to the 95% target.
-// Tiers (items 16/144): components+hooks, components and
-// hooks alone, and server/actions are enumerated the same
-// way instead of being invisible. Floors are enforced and
-// ratcheted from measurements (2026-12-20: components+hooks
-// 3.35/2.96, components 4.13/2.14, hooks 1.05/5.38 — mostly
-// renderToString smoke, no DOM event tests yet; floors keep
-// a small margin for in-flight parallel work). Low-coverage
-// core files are listed by name so LOW_FILE_CAP can be
-// lowered file by file instead of argued in the abstract.
+// Coverage gate: full enumeration (missing = 0%), line-weighted,
+// per-tier floors ratcheted up from measurements, gap to 95%
+// printed every run. Pure-type files listed by name + lines;
+// re-export barrels count as runtime (review17 #577).
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ensureSdkStub } from "./sdk-stub.mjs";
 
-const FLOOR = { lines: 84.8, funcs: 85.7 }; // 456/457 measured 85.33/86.26 (async files in + pack tests), floor = measured-0.5
-const LOW_FILE_CAP = 15; // 457: pack/canvas tests brought 22 -> 15; only down
+const FLOOR = { lines: 85.5, funcs: 86.3 }; // review17 measured 86.08/86.90, floor = measured-0.5
+const LOW_FILE_CAP = 14; // review17 measured 14 low core files; only down
 const TIER_ENFORCE = true; // v1.6.35 (items 16/93/144): tiers ratchet like core
 /** @type {Record<string,{lines:number,funcs:number}>} */ const TIER_FLOORS = {
-  // CI #217 variance ate a hugging margin — floors keep >0.5
-  // under measured. #394 v1.6.61: 8.89/8.11, 8.53/5.87,
-  // 9.98/14.74, 94.21/94.54 — component/hook tiers sit <0.5
-  // above floors, so they hold; only core stepped up.
-  "components+hooks": { lines: 11.3, funcs: 9.6 }, // #418 v1.6.71 measured 11.87/10.14
-  components: { lines: 11.9, funcs: 8.1 }, // #418 v1.6.71 measured 12.46/8.62
-  hooks: { lines: 9.5, funcs: 14.3 }, // 455 measured 10.06/14.84
-  "server/actions": { lines: 93.5, funcs: 95 }, // 458 measured 94.04/97.27
-  "server-all": { lines: 91.7, funcs: 92.5 }, // 458 measured 92.25/93.02
-  total: { lines: 48.1, funcs: 47.9 }, // 455 measured 48.67/48.47, gap to 95 disclosed
-  entry: { lines: 60, funcs: 10 }, // #520 App assembly smoke renders App (lines ~69% weighted)
+  // Review17: floors raised to measured-~1 (components+hooks
+  // 25.09/16.60, components 24.08/13.18, hooks 28.09/26.81,
+  // server/actions 94.29/97.07, server-all 92.50/92.81,
+  // total 56.71/52.52, entry 69.13/23.04). Gap to 95 disclosed.
+  "components+hooks": { lines: 24.0, funcs: 15.5 }, // #418 v1.6.71 measured 11.87/10.14
+  components: { lines: 23.0, funcs: 12.1 }, // #418 v1.6.71 measured 12.46/8.62
+  hooks: { lines: 27.0, funcs: 25.7 }, // 455 measured 10.06/14.84
+  "server/actions": { lines: 93.7, funcs: 96.5 }, // 458 measured 94.04/97.27
+  "server-all": { lines: 92.0, funcs: 92.3 }, // 458 measured 92.25/93.02
+  total: { lines: 55.7, funcs: 51.5 }, // 455 measured 48.67/48.47, gap to 95 disclosed
+  entry: { lines: 68.0, funcs: 22.0 }, // #520 App assembly smoke renders App (lines ~69% weighted)
 };
 const root = new URL("..", import.meta.url).pathname;
 
@@ -142,9 +116,14 @@ if (core.low.length > LOW_FILE_CAP) {
 // Enforced tiers: same measurement, floors recorded above.
 // Type-only modules excluded from tiers too (review #419:
 // leaf props types have nothing to cover).
-/** @param {string} f */ const hasRuntime = (f) =>
-  f === "client/src/main.tsx" || // entry: side effects, no exports
-  /export\s+(async\s+)?(const|function|class|let)\b/.test(readFileSync(join(root, f), "utf8"));
+/** @param {string} f */ const hasRuntime = (f) => {
+  if (f === "client/src/main.tsx") return true; // entry side effects
+  const text = readFileSync(join(root, f), "utf8");
+  // Review17 #577: re-export barrels are runtime modules too.
+  return /export\s+(async\s+)?(const|function|class|let)\b/.test(text) ||
+    /export\s*\{[^}]*\}\s*from\s*"/.test(text.replace(/export\s+type\s*\{[^}]*\}\s*from\s*"[^"]*";?/g, "")) ||
+    /export\s*\*\s*from\s*"/.test(text);
+};
 const compFiles = walk("client/src/components").filter(isSource).filter(hasRuntime);
 const hookFiles = walk("client/src/hooks").filter(isSource).filter(hasRuntime);
 const allSource = [...walk("client/src"), ...walk("server/src")].filter(isSource);
@@ -206,12 +185,7 @@ for (const [name, tier] of tiers) {
   );
   if (tier.low.length) console.log(`  ${name} 低覆盖文件（<50% 行）：${tier.low.join("、")}`);
 }
-if (core.low.length > 0) {
-  console.log(`低覆盖核心文件（<50% 行，逐个补测试后下调 LOW_FILE_CAP）：${core.low.join("、")}`);
-}
-if (core.missing.length > 0) {
-  console.log(`未被测试触达（按 0% 计）：${core.missing.join("、")}`);
-}
-
-console.log(`纯类型/props 文件（${pureTypeFiles.length} 个，无运行时代码，契约靠 typecheck+报表披露）：${pureTypeFiles.join("、")}`);
+if (core.low.length) console.log(`低覆盖核心文件（<50% 行，逐个补测试后下调 LOW_FILE_CAP）：${core.low.join("、")}`);
+if (core.missing.length) console.log(`未被测试触达（按 0% 计）：${core.missing.join("、")}`);
+console.log(`纯类型/props 文件（${pureTypeFiles.length} 个，契约靠 typecheck+报表披露）：${pureTypeFiles.map((f) => `${f} ${readFileSync(join(root, f), "utf8").split("\n").length}行`).join("、")}`);
 console.log(`枚举断言：运行时 ${runtimeFiles.length} + 纯类型 ${pureTypeFiles.length} = 源码 ${allSource.length}`);

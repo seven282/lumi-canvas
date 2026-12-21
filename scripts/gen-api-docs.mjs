@@ -24,6 +24,7 @@ const DOMAINS = [
   ["ops-trash", "回收站"],
   ["ai-models", "自有 AI 模型（BYOK）"], ["import-cards", "批量导入卡片"],
   ["video-gen", "图生视频（BYOK）"], ["video-final", "成片回填"],
+  ["i18n", "双语词表"],
 ];
 
 // v1.6.16: ai-ui/bookmarks/subject-assets were missing here, so

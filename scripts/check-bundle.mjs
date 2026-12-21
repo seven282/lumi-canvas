@@ -64,7 +64,8 @@ const assetsDir = join(root, "client/dist/assets");
 // deleted (~37KB) but pool/monitor/inspector/tools net-add;
 // measured JS 1,700,599 / total 1,808,420. Small step up,
 // CSS holds; down only from here.
-const BUDGET = { js: 1_715_000, css: 108_500, total: 1_823_500 };
+// v1.6.86 glossary server-side: JS 1,617,222 measured, ratcheted down
+const BUDGET = { js: 1_625_000, css: 108_500, total: 1_733_500 };
 // Gzip budgets (review item 18): what the phone actually
 // downloads/parses over the wire. Set from the measured build
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
@@ -99,7 +100,7 @@ const BUDGET = { js: 1_715_000, css: 108_500, total: 1_823_500 };
 // after glossary displacement. Small step js 512->515KB,
 // total 531->534KB, CSS holds; down only from here.
 // v1.6.67: step js 515->518KB, css ->19.3KB, total ->537.3KB.
-const GZIP_BUDGET = { js: 566_000, css: 20_500, total: 586_000 }; // v1.6.81 measured JS gzip 563,007 / total 583,059 after editor refactor; small step, down only
+const GZIP_BUDGET = { js: 532_000, css: 20_500, total: 552_000 }; // v1.6.86 measured JS gzip 526,053 / total 546,309; down only
 
 /** @param {number} n */ const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 

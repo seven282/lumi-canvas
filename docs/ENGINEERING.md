@@ -76,10 +76,10 @@ App 装配层与 server shared/board-guard 已按此拆分。
   + `noUnusedLocals/Parameters` + `verbatimModuleSyntax` 等
   全开，client/server 共用。
 - `any` 清零（v1.1.0 修掉最后一处），lint 防扩散。
-- 服务端边界：83 个 action 全部有 Zod request/response
+- 服务端边界：84 个 action 全部有 Zod request/response
   schema（冒烟测试守卫），坐标/数据/blob key 有边界校验。
   集成测试经每个 action 自己的 request schema 解析后调
-  handler（与运行时一致），覆盖 83/83 个 action（生成类
+  handler（与运行时一致），覆盖 84/84 个 action（生成类
   用可注入假实现：generate_media/inference/spawnTask/
   BYOK fetch，含源卡生成中被删与失败清理路径）；底部
   覆盖断言下限 83 只升不降。
@@ -98,16 +98,16 @@ App 装配层与 server shared/board-guard 已按此拆分。
   留到无并行改动的轮次整批做，避免与在途编辑冲突。
 - 覆盖率三档报表（`scripts/check-coverage.mjs`）：核心档
   （client lib 全部文件全枚举 + server core/validation，
-  未被测试触达按 0% 计）按文件行数加权硬门槛行 ≥84.8%、
-  函数 ≥85.7%，低于 50% 行覆盖的核心文件数棘轮只减不增
+  未被测试触达按 0% 计）按文件行数加权硬门槛行 ≥85.5%、
+  函数 ≥86.3%，低于 50% 行覆盖的核心文件数棘轮只减不增
   且每轮列明文件名。其余档同法全枚举并强制下限
   （评审 144，2026-12-20 实测后抬升）：
-  components+hooks 行 ≥11.3%、函数 ≥9.6%；
-  components 行 ≥11.9%、函数 ≥8.1%；
-  hooks 行 ≥9.5%、函数 ≥14.3%；
-  server/actions 行 ≥93.5%、函数 ≥95%；
-  server/all 行 ≥91.7%、函数 ≥92.5%；
-  total 行 ≥48.1%、函数 ≥47.9%；entry 行 ≥60%、函数 ≥10%（App 装配冒烟实测后设非零下限，距 95% 差距每轮披露）（v1.6.52 组件/hooks 行为
+  components+hooks 行 ≥24.0%、函数 ≥15.5%；
+  components 行 ≥23.0%、函数 ≥12.1%；
+  hooks 行 ≥27.0%、函数 ≥25.7%；
+  server/actions 行 ≥93.7%、函数 ≥96.5%；
+  server/all 行 ≥92.0%、函数 ≥92.3%；
+  total 行 ≥55.7%、函数 ≥51.5%；entry 行 ≥68.0%、函数 ≥22.0%（App 装配冒烟实测后设非零下限，距 95% 差距每轮披露）（v1.6.52 组件/hooks 行为
   测试轮实测后上调，长期目标 components+hooks ≥40%）。旧的 90/90 是
   未加权均值且只算 bun 输出里出现的文件，会被小文件
   稀释、盲区不扣分，已废弃。
@@ -118,9 +118,9 @@ App 装配层与 server shared/board-guard 已按此拆分。
 
 ## 性能预算
 
-- `scripts/check-bundle.mjs`：JS ≤1.715MB、CSS ≤108.5KB、
-  合计 ≤1.8235MB，另有 gzip 预算（JS ≤566KB、CSS ≤20.5KB、
-  合计 ≤586KB；v1.6.81 剪辑窗五区重构删旧面板后净增按实测小步上调）与按目录/模块体积 Top10 的源码体积报表。预算
+- `scripts/check-bundle.mjs`：JS ≤1.625MB、CSS ≤108.5KB、
+  合计 ≤1.7335MB，另有 gzip 预算（JS ≤532KB、CSS ≤20.5KB、
+  合计 ≤552KB；v1.6.86 英文词表移服务端按需下发，首包实测后棘轮下调）与按目录/模块体积 Top10 的源码体积报表。预算
   只降不升、新重量须等量置换（v1.6.48 第 9 轮 37 项净增后
   按实测小步上调 gzip/源码预算，见 CHANGELOG，此后棘轮
   只降）；CI 构建不出产物，两套

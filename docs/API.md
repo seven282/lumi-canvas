@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 83 个 action，按域拆分：
+共 84 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -189,3 +189,9 @@
 | --- | --- |
 | `attachFinalFilm` | 把已生成验收的成片（MP4）回填画布：成片卡挂完整视频可在卡面播放；只有真正挂上逐镜片段（或已有片段）的镜头才标注已生成验收，无片段镜头不标；manifest 逐镜读回 genVideoKey/genVideoUrl/时长供核验。同一 importKey 重跑不重复建卡。 |
 | `getShotVideoUrl` | 取镜头卡已生成的视频地址（图生视频成片），没有则返回空；合并导出成片用它优先于图片动画。 |
+
+## 双语词表（`server/src/actions/i18n.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `getGlossary` | Fetch the English UI glossary, loaded once when switching to English. |

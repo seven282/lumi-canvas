@@ -16,7 +16,7 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
   } // Review #350: no ui barrel imports; direct module imports.
   ratchet("ui-barrel-imports", count(clientText, /from "[^"]*components\/ui"|from "(?:\.\.\/)+ui"|from "\.\/ui"/g), 0, "ui 组件直引 components/ui/<模块>，不要经 barrel"); // Review11 (#338): server Chinese lines/throws only-down.
   {
-    const serverFiles = srcFiles.filter((f) => f.startsWith("server/src/")); let zhLines = 0, zhThrows = 0;
+    const serverFiles = srcFiles.filter((f) => f.startsWith("server/src/") && !/i18n-glossary\d*\.ts$/.test(f)); let zhLines = 0, zhThrows = 0;
     for (const f of serverFiles) for (const line of readSrc(f).split("\n")) {
       if (/[\u4e00-\u9fff]/.test(line)) zhLines += 1;
       if (line.includes("throw new Error") && /[\u4e00-\u9fff]/.test(line)) zhThrows += 1; }
@@ -61,5 +61,5 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
         if (!/overflow-(?:y|x)-auto|overflow-auto/.test(seg) || seg.includes("scroll-fade")) continue;
         if (!FADE_EXEMPT.some(([name, mark]) => f.endsWith(name ?? "") && seg.includes(mark ?? ""))) noFade += 1; }
     ratchet("overflow-no-fade", noFade, 0, "滚动区无 scroll-fade 边缘渐隐：补 scroll-fade-y/x，或登记豁免理由"); }
-  checkWiring({ readSrc, fail, clientFiles: srcFiles.filter((f) => f.startsWith("client/src/")) });
+  checkWiring({ readSrc, fail, clientFiles: srcFiles.filter((f) => f.startsWith("client/src/")), serverFiles: srcFiles.filter((f) => f.startsWith("server/src/")) });
 }

@@ -1,12 +1,7 @@
-// Version consistency: VERSION, package.json, APP_VERSION in
-// client/src/lib/constants.ts, the newest CHANGELOG heading and the
-// README version badges (Chinese README.md + English
-// README.en.md, v1.6.38) must agree, so every release syncs
-// both GitHub READMEs. Also guards README facts that drifted
-// silently (review item 35): action counts in both languages
-// match the defineAction registry and docs/API.md, the two
-// READMEs link to each other, no hard-coded test count, and
-// the carry rule stated as 满 100 / "carries at 100".
+// Version consistency: VERSION, package.json, APP_VERSION, CHANGELOG
+// heading and both README badges must agree. Also guards README facts
+// (item 35): action counts, cross-links, no hard-coded test count,
+// carry rule 满 100 / "carries at 100".
 import { readdirSync, readFileSync } from "node:fs";
 
 /** @param {string} path */ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -18,12 +13,19 @@ const readmeEn = read("README.en.md");
 
 const found = {
   VERSION: version,
-  ...(pkg.version ? { "package.json": pkg.version } : {}),
+  "package.json": pkg.version,
   APP_VERSION: read("client/src/lib/constants.ts").match(/APP_VERSION = "([^"]+)"/)?.[1],
   "CHANGELOG 最新条目": read("CHANGELOG.md").match(/^## \[([^\]]+)\]/m)?.[1],
   "README 版本徽章": badge(readme),
   "README.en 版本徽章": badge(readmeEn),
 };
+// Review17 #551: missing version/license/banned dep = hard fail, never silent skip.
+if (!pkg.version) { console.error("package.json 缺 version"); process.exit(1); }
+if (pkg.license !== "AGPL-3.0-only OR LicenseRef-Commercial") {
+  console.error(`package.json license 不对：${pkg.license ?? "(缺失)"}`); process.exit(1); }
+for (const banned of ["recharts", "zod"])
+  if (pkg.dependencies?.[banned] || pkg.devDependencies?.[banned]) {
+    console.error(`package.json 含已移除依赖 ${banned}`); process.exit(1); }
 const mismatched = Object.entries(found).filter(([, v]) => v !== version);
 if (!/^\d+\.\d+\.\d+$/.test(version) || mismatched.length > 0) {
   console.error("版本不一致：", found);
