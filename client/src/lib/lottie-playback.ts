@@ -61,20 +61,15 @@ export function reduceLottiePlayback(
       return {
         ...state,
         reducedMotion: event.value,
-        // A fresh reduced-motion request outranks an earlier manual
-        // play; dropping to auto lets autoplay resume when the
-        // setting is turned back off. Manual pause stays manual.
+        // A fresh reduced-motion request outranks an earlier manual play; dropping to auto lets autoplay resume
+        // when the setting is turned back off. Manual pause stays manual.
         intent:
           event.value && state.intent === "play" ? "auto" : state.intent,
       };
     }
     case "in-view":
-      return event.value === state.inView
-        ? state
-        : { ...state, inView: event.value };
+      return event.value === state.inView ? state : { ...state, inView: event.value };
     case "page-visible":
-      return event.value === state.pageVisible
-        ? state
-        : { ...state, pageVisible: event.value };
+      return event.value === state.pageVisible ? state : { ...state, pageVisible: event.value };
   }
 }

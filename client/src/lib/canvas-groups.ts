@@ -11,8 +11,7 @@ export function groupIdOf(node: GroupableNode): string {
   return (node.data.groupId ?? "").trim();
 }
 
-/** All members of the group `node` belongs to (itself included);
- *  an ungrouped card is its own one-card group. */
+/** All members of the group `node` belongs to (itself included); an ungrouped card is its own one-card group. */
 export function groupMembers<T extends GroupableNode>(
   nodes: T[],
   node: T,
@@ -64,24 +63,18 @@ export function groupPatches<T extends GroupableNode>(
 ): { id: number; data: Record<string, string> }[] {
   if (targets.length < 2) return [];
   const gid = nextGroupId(nodes);
-  return targets.map((n) => ({
-    id: n.id,
-    data: { ...n.data, groupId: gid },
-  }));
+  return targets.map((n) => ({ id: n.id, data: { ...n.data, groupId: gid }, }));
 }
 
-/** Data patches that dissolve the groups `targets` belong to —
- *  every member is ungrouped, not just the selected ones, so no
- *  orphan groupId is left behind. */
+/** Data patches that dissolve the groups `targets` belong to — every member is ungrouped, not just the selected
+ *  ones, so no orphan groupId is left behind. */
 export function ungroupPatches<T extends GroupableNode>(
   nodes: T[],
   targets: T[],
 ): { id: number; data: Record<string, string> }[] {
   const gids = new Set(targets.map(groupIdOf).filter(Boolean));
   if (gids.size === 0) return [];
-  return nodes
-    .filter((n) => gids.has(groupIdOf(n)))
-    .map((n) => ({ id: n.id, data: { ...n.data, groupId: "" } }));
+  return nodes .filter((n) => gids.has(groupIdOf(n))) .map((n) => ({ id: n.id, data: { ...n.data, groupId: "" } }));
 }
 
 /* ---- Locked reference guides ---- */
@@ -92,8 +85,7 @@ export interface LockedGuide {
   pos: number;
 }
 
-/** Guides pinned from a card: its left/right edges (vertical
- *  lines) and top/bottom edges (horizontal lines). */
+/** Guides pinned from a card: its left/right edges (vertical lines) and top/bottom edges (horizontal lines). */
 export function guidesFromRect(rect: {
   x: number;
   y: number;
@@ -117,9 +109,7 @@ export function mergeGuides(
   const out = [...current];
   for (const g of added) {
     if (!Number.isFinite(g.pos)) continue;
-    const dup = out.some(
-      (o) => o.axis === g.axis && Math.abs(o.pos - g.pos) <= 1,
-    );
+    const dup = out.some((o) => o.axis === g.axis && Math.abs(o.pos - g.pos) <= 1,);
     if (!dup) out.push({ axis: g.axis, pos: Math.round(g.pos) });
   }
   return out.slice(-LOCKED_GUIDES_CAP);

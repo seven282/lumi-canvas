@@ -1,5 +1,4 @@
-// Brush-stroke rasterisation for the image editor (v1.4.0
-// split from useImageEditor.ts): paint + inpaint-mask modes.
+// Brush-stroke rasterisation for the image editor: paint + inpaint-mask modes.
 
 import { CONTENT_PAPER } from "./tokens";
 export type BrushStroke = { color: string; size: number; erase: boolean; points: { x: number; y: number }[] };

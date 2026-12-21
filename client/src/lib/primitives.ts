@@ -8,8 +8,7 @@ export function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
 
-/** Finite clamp, two shapes: (v, lo, hi) pixel math,
- *  (v, fallback, lo, hi) untrusted JSON. Self-contained:
+/** Finite clamp, two shapes: (v, lo, hi) pixel math, (v, fallback, lo, hi) untrusted JSON. Self-contained:
  *  serialised into the cutout worker via toString(). */
 export function clampNum(v: number, lo: number, hi: number): number;
 export function clampNum(v: unknown, fallback: number, lo: number, hi: number): number;
@@ -21,20 +20,16 @@ export function clampNum(v: unknown, a: number, b: number, c?: number): number {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
 }
 
-/** Colour sanitising: only hex / transparent / empty
- *  survive; crafted values fall back. */
+/** Colour sanitising: only hex / transparent / empty survive; crafted values fall back. */
 export function safeColor(raw: string, fallback: string): string {
   const v = raw.trim();
   if (v === "" || v === "transparent") return v;
   return /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : fallback;
 }
 
-/** Filename base: no separators/controls/edge dots or
- *  reserved Windows names. */
+/** Filename base: no separators/controls/edge dots or reserved Windows names. */
 export function sanitizeFileBase(name: string, fallback: string): string {
-  const cleaned = name
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .trim()
+  const cleaned = name .replace(/[\u0000-\u001f\u007f]/g, "") .trim()
     .replace(/[\\/:*?"<>|]+/g, "-")
     .replace(/\s+/g, "-")
     .replace(/^[.-]+|[.-]+$/g, "")
@@ -46,8 +41,7 @@ export function sanitizeFileBase(name: string, fallback: string): string {
     : cleaned;
 }
 
-/** Trimmed optional text (review11: one copy for the five
- *  video-export modules that each defined it). */
+/** Trimmed optional text. */
 export const cleanText = (v: string | undefined) => (v ?? "").trim();
 
 export function escapeHtml(text: string): string {
@@ -66,16 +60,13 @@ export function csvCell(value: string): string {
 }
 
 export function parseTags(raw: string | undefined): string[] {
-  return (raw ?? "")
-    .split(/[\s,，、]+/)
-    .map((t) => t.trim())
-    .filter(Boolean);
+  return (raw ?? "") .split(/[\s,，、]+/) .map((t) => t.trim()) .filter(Boolean);
 }
 
 export { parseDurationSeconds } from "./duration";
 
-/** Strip a repeated title first line (plain/heading/bold/
- *  colon variants). Display/export only; stored data kept. */
+/** Strip a repeated title first line (plain/heading/bold/ colon variants). Display/export only; stored data kept.
+ */
 export function stripLeadingTitle(
   text: string | undefined,
   title: string | undefined,
@@ -97,9 +88,7 @@ export function stripLeadingTitle(
     first === t ||
     (first.startsWith(t) && /^[（(].*[）)]$/.test(first.slice(t.length).trim()));
   if (!isTitleLine) return body;
-  return lines
-    .slice(firstIdx + 1)
-    .join("\n")
+  return lines .slice(firstIdx + 1) .join("\n")
     .replace(/^\n+/, "");
 }
 

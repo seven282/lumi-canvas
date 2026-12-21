@@ -1,4 +1,5 @@
-// Card due dates （卡片截止日期， v1.3.0): data.due = "YYYY-MM-DD"
+import type { StringMap } from "./types";
+// Card due dates （卡片截止日期): data.due = "YYYY-MM-DD"
 
 const DUE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -10,13 +11,11 @@ export function normalizeDue(value: string | undefined): string {
   const [, y = "0", mo = "0", d = "0"] = m;
   const date = new Date(Number(y), Number(mo) - 1, Number(d));
   const ok =
-    date.getFullYear() === Number(y) &&
-    date.getMonth() === Number(mo) - 1 &&
-    date.getDate() === Number(d);
+    date.getFullYear() === Number(y) && date.getMonth() === Number(mo) - 1 && date.getDate() === Number(d);
   return ok ? raw : "";
 }
 
-export function dueOf(data: Record<string, string>): string {
+export function dueOf(data: StringMap): string {
   return normalizeDue(data.due);
 }
 /** Local "YYYY-MM-DD" for a Date (never UTC — deadlines are local). */
@@ -33,7 +32,7 @@ export function dayNumber(key: string): number {
 }
 /** Whole days from today to the due date; null when no deadline. */
 export function dueDaysLeft(
-  data: Record<string, string>,
+  data: StringMap,
   today: string = todayKey(),
 ): number | null {
   const due = dueOf(data);
@@ -43,7 +42,7 @@ export function dueDaysLeft(
 export type DueState = "overdue" | "today" | "soon" | "later" | "none";
 
 export function dueState(
-  data: Record<string, string>,
+  data: StringMap,
   today: string = todayKey(),
 ): DueState {
   const left = dueDaysLeft(data, today);
@@ -68,7 +67,7 @@ export const DUE_STATE_FILLS: Record<Exclude<DueState, "none">, string> = {
 
 /** Short badge text: 逾期 2 天 / 今天截止 / 明天 / 12月25日. */
 export function dueLabel(
-  data: Record<string, string>,
+  data: StringMap,
   today: string = todayKey(),
 ): string {
   const due = dueOf(data);
@@ -82,8 +81,7 @@ export function dueLabel(
   return `${Number(mo)}月${Number(d)}日截止`;
 }
 
-/** Short chip label: 12月19日，跨年带年份；空/无效为 ""。
- *  DateField 用它，行里永不露 yyyy-mm-dd 原形。 */
+/** Short chip label: 12月19日，跨年带年份；空/无效为 ""。 DateField 用它，行里永不露 yyyy-mm-dd 原形。 */
 export function dateChipLabel(value: string, today: string = todayKey()): string {
   const key = normalizeDue(value);
   if (!key) return "";
@@ -112,7 +110,7 @@ export function duePresets(
 }
 
 /** Cards past due and not finished, most overdue first. */
-export function overdueCards<T extends { kind: string; data: Record<string, string> }>(
+export function overdueCards<T extends { kind: string; data: StringMap }>(
   nodes: T[],
   today: string = todayKey(),
 ): T[] {
@@ -128,8 +126,8 @@ export function overdueCards<T extends { kind: string; data: Record<string, stri
 
 /** Sort comparator: dated cards first (earliest first), undated last. */
 export function compareByDue(
-  a: { data: Record<string, string> },
-  b: { data: Record<string, string> },
+  a: { data: StringMap },
+  b: { data: StringMap },
 ): number {
   const da = dueOf(a.data);
   const db = dueOf(b.data);

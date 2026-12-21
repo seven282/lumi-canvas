@@ -1,4 +1,4 @@
-// Calendar view + card reminders （日历视图 / 卡片提醒， v1.3.1):
+// Calendar view + card reminders （日历视图 / 卡片提醒):
 import { dueDaysLeft, dueKeyOf, dueOf, todayKey } from "./card-due";
 
 export interface CalendarCard {
@@ -59,9 +59,7 @@ export function calendarMonth<T extends CalendarCard>(
       inMonth: date.getMonth() === m - 1,
       isToday: key === today,
       cards: dayCards,
-      overdueCount: dayCards.filter(
-        (c) => c.data.status !== "done" && key < today,
-      ).length,
+      overdueCount: dayCards.filter((c) => c.data.status !== "done" && key < today,).length,
     };
   });
 }
@@ -82,9 +80,7 @@ export function cardReminders(
   cards: CalendarCard[],
   today: string = todayKey(),
 ): CardReminders {
-  const open = cards.filter(
-    (c) => c.kind !== "frame" && c.data.status !== "done" && dueOf(c.data),
-  );
+  const open = cards.filter((c) => c.kind !== "frame" && c.data.status !== "done" && dueOf(c.data),);
   const byDue = (a: CalendarCard, b: CalendarCard) =>
     dueOf(a.data).localeCompare(dueOf(b.data));
   const overdue = open.filter((c) => (dueDaysLeft(c.data, today) ?? 0) < 0).sort(byDue);
@@ -115,9 +111,7 @@ export function calendarSummary(
   monthKey: string,
   today: string = todayKey(),
 ): string {
-  const dated = cards.filter(
-    (c) => c.kind !== "frame" && dueOf(c.data).startsWith(monthKey),
-  );
+  const dated = cards.filter((c) => c.kind !== "frame" && dueOf(c.data).startsWith(monthKey),);
   const done = dated.filter((c) => c.data.status === "done").length;
   const reminders = cardReminders(cards, today);
   const bits = [`本月 ${dated.length} 张有截止日期`];

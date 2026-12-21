@@ -15,8 +15,7 @@ scheme: string | null;
 const ALLOWED_SCHEMES = new Set(["https", "http", "mailto", "tel"]);
 const SCHEME_RE = /^([a-zA-Z][a-zA-Z0-9+.-]*):([\s\S]*)$/;
 
-/** Normalise like browsers (strip tab/LF/CR, leading C0)
- *  before judging, or check and browser disagree. */
+/** Normalise like browsers (strip tab/LF/CR, leading C0) before judging, or check and browser disagree. */
 function normalise(raw: string): string {
 return raw
 .replace(/[\t\n\r]/g, "")
@@ -50,8 +49,7 @@ return { kind: "blocked", href: null, scheme};
 return { kind: "external", href: `${scheme}:${rest}`, scheme};
 }
 
-// Obfuscated schemes ("java script:") block, never render
-// as harmless relative links.
+// Obfuscated schemes ("java script:") block, never render as harmless relative links.
 const squeezed = cleaned.replace(/[\u0000-\u0020]/g, "");
 const squeezedMatch = SCHEME_RE.exec(squeezed);
 if (squeezedMatch) {
@@ -76,8 +74,7 @@ export type LinkSegment =
 | { type: "text"; text: string}
 | { type: "link"; text: string; href: string | null; kind: LinkKind};
 
-// Linkifiable bare URLs + dangerous schemes (rendered
-// blocked) + Markdown links; prefix avoids mid-word match.
+// Linkifiable bare URLs + dangerous schemes (rendered blocked) + Markdown links; prefix avoids mid-word match.
 const LINK_RE =
   /(^|[\s(（【《"'“‘])(\[([^\]\n]{1,120})\]\(([^)\s]{1,2048})\)|(?:https?:\/\/|www\.|mailto:|tel:|java[\t ]?script:|vb[\t ]?script:|data:|file:|[a-zA-Z][a-zA-Z0-9+.-]*:\/\/)[^\s<>"'，。、；：！？【】《》]+)/gi;
 
@@ -85,8 +82,7 @@ const TRAILING_PUNCT = /[.,;:!?]+$/;
 
 function trimToken(token: string): string {
 let out = token.replace(TRAILING_PUNCT, "");
-// Drop closing brackets the sentence added, keep balanced ones
-// that belong to the URL itself (…/wiki/A_(b)).
+// Drop closing brackets the sentence added, keep balanced ones that belong to the URL itself (…/wiki/A_(b)).
 for (const [open, close] of [["(", ")"], ["[", "]"], ["{", "}"]] as const) {
 while (
 out.endsWith(close) &&
@@ -98,8 +94,7 @@ out = out.slice(0, -1).replace(TRAILING_PUNCT, "");
 return out;
 }
 
-/** Split text into segments; links carry their verdict so
- *  the renderer never re-judges a scheme. */
+/** Split text into segments; links carry their verdict so the renderer never re-judges a scheme. */
 export function splitLinkSegments(text: string): LinkSegment[] {
 const segments: LinkSegment[] = [];
 let cursor = 0;
@@ -118,28 +113,13 @@ segments.push({ type: "text", text: text.slice(cursor, tokenStart)});
 }
 if (label!== undefined && markdownUrl!== undefined) {
 const verdict = classifyLink(markdownUrl);
-segments.push({
-type: "link",
-text: label,
-href: verdict.href,
-kind: verdict.kind,
-});
+segments.push({ type: "link", text: label, href: verdict.href, kind: verdict.kind, });
 } else if (/^www\./i.test(token)) {
 const verdict = classifyLink(`https://${token}`);
-segments.push({
-type: "link",
-text: token,
-href: verdict.href,
-kind: verdict.kind,
-});
+segments.push({ type: "link", text: token, href: verdict.href, kind: verdict.kind, });
 } else {
 const verdict = classifyLink(token);
-segments.push({
-type: "link",
-text: token,
-href: verdict.href,
-kind: verdict.kind,
-});
+segments.push({ type: "link", text: token, href: verdict.href, kind: verdict.kind, });
 }
 cursor = tokenStart + token.length;
 // Trailing punctuation trimmed off the token stays plain text:

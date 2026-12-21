@@ -1,11 +1,9 @@
-// Pure per-card helpers: colour/tags/flags, shot ordering,
-// frame membership, edge labels, one-line summary.
+// Pure per-card helpers: colour/tags/flags, shot ordering, frame membership, edge labels, one-line summary.
 import { isCardLocked } from "./card-lock";
-import { stripLeadingTitle } from "./primitives";
-import { parseTags } from "./primitives";
+import { stripLeadingTitle, parseTags } from "./primitives";
 import { lottieSummaryOf } from "./lottie";
 import { CARD_COLORS, CONTENT_BRAND } from "./tokens";
-import type { CanvasEdge, CanvasNode, Kind } from "./types";
+import type { CanvasEdge, CanvasNode, Kind, StringMap, NodeMap } from "./types";
 import { designSummary } from "./ui-design";
 import { hasCardImage } from "./card-layers";
 import { parseDesign } from "./ui-design-io";
@@ -27,8 +25,8 @@ export function isPinned(node: CanvasNode): boolean {
   return node.data.pinned === "1";
 }
 
-/** Figma-style layer visibility: hidden cards leave the canvas but
- *  stay in the Layers list (eye toggles them back). */
+/** Figma-style layer visibility: hidden cards leave the canvas but stay in the Layers list (eye toggles them back).
+ */
 export function isHidden(node: CanvasNode): boolean {
   return node.data.hidden === "1";
 }
@@ -37,8 +35,7 @@ export function isLocked(node: CanvasNode): boolean {
   return (node.kind === "character" || node.kind === "subject") && node.data.locked === "1";
 }
 
-/** Layer lock: selectable, not draggable/resizable; delete
- *  still follows trash flow. Rules in lib/card-lock. */
+/** Layer lock: selectable, not draggable/resizable; delete still follows trash flow. Rules in lib/card-lock. */
 export function isLayerLocked(node: CanvasNode): boolean {
   return isCardLocked(node.data);
 }
@@ -94,8 +91,7 @@ export function slotFilledCount(
   nodes: CanvasNode[],
   sharedIds?: Set<number>,
 ): number {
-  // Callers counting many cards pass one shared id set instead of
-  // rebuilding a full-board Set per character card (item 11).
+  // Callers counting many cards pass one shared id set instead of rebuilding a full-board Set per character card.
   const ids = sharedIds ?? new Set(nodes.map((n) => n.id));
   return SLOT_DEFS.filter((slot) => {
     const id = Number(node.data[slot.key]);
@@ -103,14 +99,10 @@ export function slotFilledCount(
   }).length;
 }
 
-/** Timeline shots in storyboard order: 镜号 first, then reading
- *  position. Only role=timeline counts (v1.6.67): reference /
- *  cover / final cards never enter the timeline, per-shot
- *  generation, preview, QC counts or merged export. */
+/** Timeline shots in storyboard order: 镜号 first, then reading position. Only role=timeline counts: reference /
+ *  cover / final cards never enter the timeline, per-shot generation, preview, QC counts or merged export. */
 export function sortedShots(nodes: CanvasNode[]): CanvasNode[] {
-  return nodes
-    .filter((n) => isTimelineShot(n))
-    .slice()
+  return nodes .filter((n) => isTimelineShot(n)) .slice()
     .sort((a, b) => {
       const sa = Number(a.data.seq);
       const sb = Number(b.data.seq);
@@ -123,8 +115,7 @@ export function sortedShots(nodes: CanvasNode[]): CanvasNode[] {
 }
 
 export function shotSeqLabel(node: CanvasNode, index: number): string {
-  // Numbering-rule label (v1.2.7, e.g. S01 / SC020) wins when the
-  // one-tap numbering wrote one; otherwise the padded number.
+  // Numbering-rule label wins when the one-tap numbering wrote one; otherwise the padded number.
   const label = (node.data.seqLabel ?? "").trim();
   if (label) return label;
   const seq = Number(node.data.seq);
@@ -136,17 +127,13 @@ export function shotSeqLabel(node: CanvasNode, index: number): string {
 export function frameMembers(frame: CanvasNode, nodes: CanvasNode[]): CanvasNode[] {
   return nodes.filter(
     (n) =>
-      n.id !== frame.id &&
-      n.kind !== "frame" &&
-      n.x + n.w / 2 >= frame.x &&
-      n.x + n.w / 2 <= frame.x + frame.w &&
+      n.id !== frame.id && n.kind !== "frame" && n.x + n.w / 2 >= frame.x && n.x + n.w / 2 <= frame.x + frame.w &&
       n.y + n.h / 2 >= frame.y &&
       n.y + n.h / 2 <= frame.y + frame.h,
   );
 }
 
-/** Single-pass frame membership for all frames (centre-
- *  inside rule). */
+/** Single-pass frame membership for all frames (centre- inside rule). */
 export function frameMembersById(nodes: CanvasNode[]): Map<number, CanvasNode[]> {
   const frames = nodes.filter((n) => n.kind === "frame");
   const out = new Map<number, CanvasNode[]>(frames.map((f) => [f.id, []]));
@@ -194,11 +181,11 @@ export function groupShownByFrame(
   };
 }
 
-export function nodeW(byId: Map<number, CanvasNode>, id: number): number {
+export function nodeW(byId: NodeMap, id: number): number {
   return byId.get(id)?.w ?? 272;
 }
 
-const EDGE_LABEL_TABLE: Record<string, string> = {
+const EDGE_LABEL_TABLE: StringMap = {
   "character->shot": "出场",
   "shot->character": "出场人物",
   "character->ipadapter": "参考人物",
@@ -244,14 +231,11 @@ export function summaryLines(node: CanvasNode): string[] {
 const d = node.data;
 const pick = (...keys: string[]) =>
 keys.map((k) => (d[k]?? "").trim()).filter(Boolean);
-// Body lines repeating the title are dropped (title shows
-// once). Text/shape/UI cards exempt: content IS the card.
+// Body lines repeating the title are dropped (title shows once). Text/shape/UI cards exempt: content IS the card.
 const dedupe = (lines: string[]) =>
 node.kind === "text" || node.kind === "shape" || node.kind === "ui"
 ? lines
-: lines
-.map((l) => stripLeadingTitle(l, node.title).trim())
-.filter(Boolean);
+: lines .map((l) => stripLeadingTitle(l, node.title).trim()) .filter(Boolean);
 switch (node.kind) {
 case "text":
 return dedupe(pick("text"));
@@ -314,8 +298,7 @@ export function linkedOfKind(nodes: CanvasNode[], edges: CanvasEdge[], id: numbe
   return nodes.filter((n) => ids.has(n.id) && kinds.includes(n.kind));
 }
 
-/** Adjacency index (review11): timeline tracks used to scan
- *  nodes+edges per shot per track — O(S x (N+E)). Build once. */
+/** Adjacency index: timeline tracks used to scan nodes+edges per shot per track — O(S x (N+E)). Build once. */
 export function buildAdjacency(nodes: CanvasNode[], edges: CanvasEdge[]): Map<number, CanvasNode[]> {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const adj = new Map<number, CanvasNode[]>();
@@ -352,5 +335,4 @@ export function shotThumbUrl(shot: CanvasNode, nodes: CanvasNode[], edges: Canva
   return n ? (n.thumbUrl ?? n.imageUrl) : null;
 }
 
-/** Timeline: video/subtitle/audio tracks; preview plays
- *  shot by shot. */
+/** Timeline: video/subtitle/audio tracks; preview plays shot by shot. */

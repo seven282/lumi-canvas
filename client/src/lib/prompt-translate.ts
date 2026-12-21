@@ -1,4 +1,4 @@
-// Prompt translation helpers （提示词翻译， v1.3.2): language
+// Prompt translation helpers （提示词翻译): language
 
 export const TRANSLATE_TARGETS = [
   { key: "en", label: "英文", hint: "多数生成模型更吃英文" },

@@ -10,14 +10,13 @@ export interface GenPreset {
   orientation: GenOrientation;
   seed: string;
   useReference: boolean;
-  /** Reference weight / style strength (v1.2.7), optional so
-   *  presets saved earlier keep loading. */
+  /** Reference weight / style strength, optional so presets saved earlier keep loading. */
   referenceWeight?: number;
   styleStrength?: number;
 }
 
-/** Normalise a typed seed: digits only, up to 10 of them (the
- *  ComfyUI seed range), empty stays empty (= no seed). */
+/** Normalise a typed seed: digits only, up to 10 of them (the ComfyUI seed range), empty stays empty (= no seed).
+ */
 export function normalizeSeed(raw: string | undefined): string {
   const digits = (raw ?? "").replace(/\D/g, "").slice(0, 10);
   if (!digits) return "";
@@ -63,10 +62,7 @@ export function upsertGenPreset(
       ? { styleStrength: Math.min(100, Math.max(0, Math.round(preset.styleStrength))) }
       : {}),
   };
-  return [entry, ...list.filter((p) => p.name !== name)].slice(
-    0,
-    GEN_PRESETS_CAP,
-  );
+  return [entry, ...list.filter((p) => p.name !== name)].slice(0, GEN_PRESETS_CAP,);
 }
 
 export function removeGenPreset(
@@ -110,10 +106,8 @@ export function parseGenPresets(raw: string | null): GenPreset[] {
   }
 }
 
-/** Model-parameter comparison （模型参数对比， v1.2.8): two saved
- *  parameter presets side by side, one row per parameter, with
- *  differing rows flagged so the recipe difference is obvious
- *  before applying either. */
+/** Model-parameter comparison （模型参数对比): two saved parameter presets side by side, one row per parameter, with
+ *  differing rows flagged so the recipe difference is obvious before applying either. */
 export interface PresetCompareRow {
   key: string;
   label: string;
@@ -150,13 +144,7 @@ export function compareGenPresets(
       b.styleStrength != null ? String(b.styleStrength) : "默认 50",
     ],
   ];
-  return rows.map(([key, label, va, vb]) => ({
-    key,
-    label,
-    a: va,
-    b: vb,
-    differs: va !== vb,
-  }));
+  return rows.map(([key, label, va, vb]) => ({ key, label, a: va, b: vb, differs: va !== vb, }));
 }
 
 // Multi-angle generation presets.

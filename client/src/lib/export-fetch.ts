@@ -1,9 +1,8 @@
-// Export image fetching (review11 split from useExports):
+// Export image fetching:
 export type FetchedImage = { bytes: Blob; contentType: string } | null;
 
-/** Review #424: the one client fetch entry. An empty URL must
- *  never reach fetch("") — that downloads the page itself and
- *  callers then pack HTML as an image/video. */
+/** Review #424: the one client fetch entry. An empty URL must never reach fetch("") — that downloads the page
+ *  itself and callers then pack HTML as an image/video. */
 export function fetchRequired(
   url: string | null | undefined,
   init?: RequestInit,
@@ -27,10 +26,7 @@ export async function fetchExportImages(
         try {
           const res = await fetchRequired(url);
           if (!res.ok) return null;
-          return {
-            bytes: await res.blob(),
-            contentType: res.headers.get("content-type") ?? "",
-          };
+          return { bytes: await res.blob(), contentType: res.headers.get("content-type") ?? "", };
         } catch {
           return null;
         }
@@ -45,8 +41,7 @@ export async function fetchExportImages(
     while (next < urls.length) {
       const i = next++;
       const url = urls[i];
-      // Empty URL must not be fetched — that downloads the page
-      // itself and would pack HTML as an image.
+      // Empty URL must not be fetched — that downloads the page itself and would pack HTML as an image.
       fetched[i] = url ? await fetchOne(url) : null;
       done++;
       if (done % 5 === 0 || done === urls.length) onProgress(done, urls.length);

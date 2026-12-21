@@ -1,6 +1,5 @@
-// Generation failure classification (v1.2.0): turn a raw error
-// message into a category + a next step the user can act on, shown
-// per job in the generation queue instead of a bare 失败.
+// Generation failure classification: turn a raw error message into a category + a next step the user can act on,
+// shown per job in the generation queue instead of a bare 失败.
 
 export type GenerationFailureKind =
   | "network"
@@ -19,9 +18,8 @@ export interface GenerationFailure {
   hint: string;
   /** Whether pressing 重试 as-is has a real chance. */
   retryable: boolean;
-  /** Fallback route when plain retry keeps failing: change the
-   *  wording / shrink the batch / wait — the honest equivalent of
-   *  "换个模型试试" in a product with one generation channel. */
+  /** Fallback route when plain retry keeps failing: change the wording / shrink the batch / wait — the honest
+   *  equivalent of "换个模型试试" in a product with one generation channel. */
   fallbackHint: string;
 }
 

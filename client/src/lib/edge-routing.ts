@@ -1,5 +1,4 @@
-// Edge routing with obstacle avoidance (v1.2.2): connections
-// route around cards instead of crossing them.
+// Edge routing with obstacle avoidance: connections route around cards instead of crossing them.
 
 export interface EdgeRect {
   x: number;
@@ -37,9 +36,8 @@ export interface RoutedEdge {
 
 const CLEARANCE = 28;
 
-/** Route a→b around `obstacles` (every other visible card).
- *  Obstacles outside the endpoint corridor are ignored cheaply,
- *  so this stays fast on big boards. */
+/** Route a→b around `obstacles` (every other visible card). Obstacles outside the endpoint corridor are ignored
+ *  cheaply, so this stays fast on big boards. */
 export function routeEdge(
   a: EdgeRect,
   b: EdgeRect,
@@ -54,9 +52,7 @@ export function routeEdge(
   const bend = Math.max(50, Math.abs(x2 - x1) / 2);
   const plain: RoutedEdge = {
     d: `M ${x1} ${y1} C ${x1 + bend * dir} ${y1}, ${x2 - bend * dir} ${y2}, ${x2} ${y2}`,
-    curves: [
-      { x1, y1, c1x: x1 + bend * dir, c1y: y1, c2x: x2 - bend * dir, c2y: y2, x2, y2 },
-    ],
+    curves: [{ x1, y1, c1x: x1 + bend * dir, c1y: y1, c2x: x2 - bend * dir, c2y: y2, x2, y2 },],
     midX: (x1 + x2) / 2,
     midY: (y1 + y2) / 2,
     x2,
@@ -64,10 +60,8 @@ export function routeEdge(
     dir,
     avoided: 0,
   };
-  // Corridor: the horizontal span between the anchors, padded.
-  // A card blocks only if the straight anchor-to-anchor line
-  // passes through it (sampled at the card's centre x) — cards
-  // merely near the line keep the plain curve.
+  // Corridor: the horizontal span between the anchors, padded. A card blocks only if the straight anchor-to-anchor
+  // line passes through it (sampled at the card's centre x) — cards merely near the line keep the plain curve.
   const loX = Math.min(x1, x2);
   const hiX = Math.max(x1, x2);
   if (hiX - loX < 40) return plain;

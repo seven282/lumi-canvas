@@ -1,4 +1,4 @@
-// Component engineering (v1.3.4): alignment/spacing snapping
+// Component engineering: alignment/spacing snapping
 import { snapGapCandidates } from "./layout-smart";
 import { preferredGap } from "./prefs";
 import type { LockedGuide } from "./canvas-groups";
@@ -13,11 +13,9 @@ export interface SnapNode {
   id: number; x: number; y: number; w: number; h: number;
 }
 
-/** Alignment + spacing snapping: adjust a drag delta so moving
- *  edges/centres line up with other cards, or the gap to a neighbour
- *  lands on a common spacing (8/16/24/32/40/48/64). Returns guide
- *  lines with labels plus live gap measurements to nearest
- *  neighbours, Figma-style. */
+/** Alignment + spacing snapping: adjust a drag delta so moving edges/centres line up with other cards, or the gap
+ *  to a neighbour lands on a common spacing (8/16/24/32/40/48/64). Returns guide lines with labels plus live gap
+ *  measurements to nearest neighbours, Figma-style. */
 export function snapDelta(
   nodes: SnapNode[],
   lockedGuides: LockedGuide[],
@@ -73,8 +71,7 @@ export function snapDelta(
       best.y = { adjust, guide, label, bias };
     }
   };
-  // Locked reference guides （参考线锁定） snap with priority
-  // (bias < 1 wins near-ties against card alignment).
+  // Locked reference guides （参考线锁定） snap with priority (bias < 1 wins near-ties against card alignment).
   for (const guide of lockedGuides) {
     if (guide.axis === "x") {
       for (const anchor of anchorsX) {
@@ -86,11 +83,9 @@ export function snapDelta(
       }
     }
   }
-  // Candidate prefilter (item 8): a card can only influence the
-  // result if an x-anchor is within snap range of the drag box
-  // (alignment/spacing on X), a y-anchor is (Y), or it sits within
-  // the 480px gap-measure range. Everything else is skipped in
-  // both passes below — exact superset, results unchanged.
+  // Candidate prefilter: a card can only influence the result if an x-anchor is within snap range of the drag box
+  // (alignment/spacing on X), a y-anchor is (Y), or it sits within the 480px gap-measure range. Everything else is
+  // skipped in both passes below — exact superset, results unchanged.
   const maxGap = Math.max(...gapCandidates);
   const candidates = nodes.filter((o) => {
     if (dragSet.has(o.id)) return false;

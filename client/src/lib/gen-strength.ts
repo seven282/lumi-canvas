@@ -5,15 +5,11 @@ export interface GenStrength {
   referenceWeight: number;
   /** 0-100: how hard to push the chosen style. */
   styleStrength: number;
-  /** 0-100: style-reference weight (sref-style, v1.4.4). */
+  /** 0-100: style-reference weight (sref-style). */
   styleRefWeight: number;
 }
 
-export const DEFAULT_GEN_STRENGTH: GenStrength = {
-  referenceWeight: 70,
-  styleStrength: 50,
-  styleRefWeight: 50,
-};
+export const DEFAULT_GEN_STRENGTH: GenStrength = { referenceWeight: 70, styleStrength: 50, styleRefWeight: 50, };
 
 export function clampStrength(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -24,15 +20,9 @@ export function normalizeGenStrength(
   raw: Partial<GenStrength> | null | undefined,
 ): GenStrength {
   return {
-    referenceWeight: clampStrength(
-      raw?.referenceWeight ?? DEFAULT_GEN_STRENGTH.referenceWeight,
-    ),
-    styleStrength: clampStrength(
-      raw?.styleStrength ?? DEFAULT_GEN_STRENGTH.styleStrength,
-    ),
-    styleRefWeight: clampStrength(
-      raw?.styleRefWeight ?? DEFAULT_GEN_STRENGTH.styleRefWeight,
-    ),
+    referenceWeight: clampStrength(raw?.referenceWeight ?? DEFAULT_GEN_STRENGTH.referenceWeight,),
+    styleStrength: clampStrength(raw?.styleStrength ?? DEFAULT_GEN_STRENGTH.styleStrength,),
+    styleRefWeight: clampStrength(raw?.styleRefWeight ?? DEFAULT_GEN_STRENGTH.styleRefWeight,),
   };
 }
 
@@ -63,9 +53,8 @@ export function strengthLabel(value: number): string {
   return "很强";
 }
 
-/** Prompt phrase for the reference weight; empty at the default
- *  band so untouched panels compose exactly what they did before.
- *  Only meaningful when a reference image is actually attached. */
+/** Prompt phrase for the reference weight; empty at the default band so untouched panels compose exactly what they
+ *  did before. Only meaningful when a reference image is actually attached. */
 export function referenceWeightSuffix(
   weight: number,
   useReference: boolean,

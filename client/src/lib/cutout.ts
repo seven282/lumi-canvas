@@ -12,15 +12,13 @@ export interface CutoutOptions {
   tolerance: number;
   /** Alpha blur in px, 0..3. */
   feather: number;
-  /** Alpha erosion in px （收边去白圈）, -2..4; negative dilates
-   *  （扩张补回被吃掉的边缘）. */
+  /** Alpha erosion in px （收边去白圈）, -2..4; negative dilates （扩张补回被吃掉的边缘）. */
   shrink: number;
   /** Halo removal strength 0..1; also the outline window. */
   decontaminate: number;
   /** Peel sticker outline + shadow ring; enclosed whites stay. */
   stripOutline: boolean;
-  /** Peel ground shadow （脚下阴影）, incl. residue in already-
-   *  transparent PNGs; saturated colours stop the flood. */
+  /** Peel ground shadow （脚下阴影）, incl. residue in already- transparent PNGs; saturated colours stop the flood. */
   stripShadow: boolean;
 }
 
@@ -84,8 +82,7 @@ export function erodeAlpha(
   return out;
 }
 
-/** Alpha dilation （扩张）: max filter, the inverse of erodeAlpha,
- *  for recovering edge pixels the matte ate into. */
+/** Alpha dilation （扩张）: max filter, the inverse of erodeAlpha, for recovering edge pixels the matte ate into. */
 export function dilateAlpha(
   alpha: Float32Array,
   w: number,
@@ -141,16 +138,13 @@ export function blurAlphaOnce(
     const row = y * w;
     const down = Math.min(h - 1, y + 1) * w;
     for (let x = 0; x < w; x++) {
-      out[row + x] =
-        ((tmp[up + x] ?? 0) + 2 * (tmp[row + x] ?? 0) + (tmp[down + x] ?? 0)) /
-        4;
+      out[row + x] = ((tmp[up + x] ?? 0) + 2 * (tmp[row + x] ?? 0) + (tmp[down + x] ?? 0)) / 4;
     }
   }
   return out;
 }
 
-/** Shrink then feather the alpha edge; fractional values
- *  blend steps for smooth sliders. */
+/** Shrink then feather the alpha edge; fractional values blend steps for smooth sliders. */
 export function refineAlphaEdge(
   alpha: Float32Array,
   w: number,
@@ -276,16 +270,10 @@ export function cutoutFromPixels(
     sampleBorder(0, y);
     sampleBorder(w - 1, y);
   }
-  const bg: [number, number, number] = [
-    medianOf(borderR),
-    medianOf(borderG),
-    medianOf(borderB),
-  ];
+  const bg: [number, number, number] = [medianOf(borderR), medianOf(borderG), medianOf(borderB),];
   const borderDist: number[] = [];
   for (let i = 0; i < borderR.length; i++) {
-    borderDist.push(
-      colorDistance(borderR[i] ?? 255, borderG[i] ?? 255, borderB[i] ?? 255, bg[0], bg[1], bg[2]),
-    );
+    borderDist.push(colorDistance(borderR[i] ?? 255, borderG[i] ?? 255, borderB[i] ?? 255, bg[0], bg[1], bg[2]),);
   }
   borderDist.sort((a, b) => a - b);
   const spread =
@@ -306,14 +294,7 @@ export function cutoutFromPixels(
     const dist = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const p = i * 4;
-      dist[i] = colorDistance(
-        src[p] ?? 0,
-        src[p + 1] ?? 0,
-        src[p + 2] ?? 0,
-        bg[0],
-        bg[1],
-        bg[2],
-      );
+      dist[i] = colorDistance(src[p] ?? 0, src[p + 1] ?? 0, src[p + 2] ?? 0, bg[0], bg[1], bg[2],);
     }
     const tolLo = toleranceUsed * 0.45;
     const tolHi = toleranceUsed * 1.6;
@@ -416,18 +397,11 @@ export function cutoutFromPixels(
         const fb = (fgColors[c3 + 2] ?? 0) - bb;
         const denom = fr * fr + fg * fg + fb * fb;
         if (denom < 100) {
-          // Subject colour nearly equals backdrop: fall back to a
-          // distance ramp across the band.
-          alpha[idx] = clampNum(
-            ((dist[idx] ?? 0) - tolLo) / Math.max(1, tolHi - tolLo),
-            0,
-            1,
-          );
+          // Subject colour nearly equals backdrop: fall back to a distance ramp across the band.
+          alpha[idx] = clampNum(((dist[idx] ?? 0) - tolLo) / Math.max(1, tolHi - tolLo), 0, 1,);
         } else {
           const dot =
-            ((src[p] ?? 0) - br) * fr +
-            ((src[p + 1] ?? 0) - bgc) * fg +
-            ((src[p + 2] ?? 0) - bb) * fb;
+            ((src[p] ?? 0) - br) * fr + ((src[p + 1] ?? 0) - bgc) * fg + ((src[p + 2] ?? 0) - bb) * fb;
           alpha[idx] = clampNum(dot / denom, 0, 1);
         }
       }
@@ -441,8 +415,7 @@ export function cutoutFromPixels(
     peelGroundShadow(alpha, src, w, h, opts.decontaminate);
   }
   fillSmallHoles(alpha, src, w, h, bg);
-  // Near-opaque pixels become fully opaque (no washed-out
-  // subject on dark backdrops).
+  // Near-opaque pixels become fully opaque (no washed-out subject on dark backdrops).
   for (let i = 0; i < n; i++) {
     if ((alpha[i] ?? 0) >= 0.93) alpha[i] = 1;
   }
@@ -450,8 +423,7 @@ export function cutoutFromPixels(
   const refined = refineAlphaEdge(alpha, w, h, opts.shrink, opts.feather);
   alpha.set(refined);
 
-  // Colour decontamination: un-blend the backdrop out of
-  // semi-transparent edge pixels so no white halo remains.
+  // Colour decontamination: un-blend the backdrop out of semi-transparent edge pixels so no white halo remains.
   if (opts.decontaminate > 0.01) {
     const strength = clampNum(opts.decontaminate, 0, 1);
     for (let idx = 0; idx < n; idx++) {
@@ -467,11 +439,7 @@ export function cutoutFromPixels(
         for (let c = 0; c < 3; c++) {
           const observed = src[p + c] ?? 0;
           const unblended = (observed - (1 - a) * (bg[c] ?? 255)) / a;
-          rgba[p + c] = clampNum(
-            Math.round(observed * (1 - blend) + unblended * blend),
-            0,
-            255,
-          );
+          rgba[p + c] = clampNum(Math.round(observed * (1 - blend) + unblended * blend), 0, 255,);
         }
       }
     }

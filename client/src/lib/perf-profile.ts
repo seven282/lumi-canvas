@@ -1,4 +1,4 @@
-// Canvas performance profiling （画布性能剖析， v1.4.0): pure
+// Canvas performance profiling （画布性能剖析): pure
 
 export interface FrameStats {
   frames: number;
@@ -13,9 +13,7 @@ export interface FrameStats {
 }
 
 export function frameStats(deltasMs: number[]): FrameStats {
-  const usable = deltasMs.filter(
-    (d) => Number.isFinite(d) && d > 0 && d <= 1000,
-  );
+  const usable = deltasMs.filter((d) => Number.isFinite(d) && d > 0 && d <= 1000,);
   if (usable.length === 0) {
     return {
       frames: 0,

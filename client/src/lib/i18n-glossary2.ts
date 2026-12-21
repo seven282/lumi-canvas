@@ -1,4 +1,4 @@
-// Bilingual glossary, part 2 (v1.6.26): panels, AI generation,
+// Bilingual glossary, part 2: panels, AI generation,
 export const GLOSSARY_B = `
 属性=Properties|检查器=Inspector|面板=Panel|弹窗=Dialog|侧栏=Sidebar|左栏=Left rail|工具栏=Toolbar|工具=Tool|更多工具=More tools
 连线=Connector|连线标签=Connector label|节点=Node|边缘=Edge|箭头=Arrow|曲线=Curve|线宽=Line width|宽度=Width|高度=Height|尺寸=Size

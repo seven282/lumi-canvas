@@ -37,20 +37,12 @@ export function buildSearchIndex(
 /** Space-separated search terms, lowercased and capped so a pasted
  *  paragraph can't turn one keystroke into hundreds of scans. */
 export function splitSearchTerms(rawQuery: string): string[] {
-  return rawQuery
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 8);
+  return rawQuery .trim() .toLowerCase() .split(/\s+/) .filter(Boolean) .slice(0, 8);
 }
-/** Search syntax over space-separated AND terms: `#定稿`
- *  tags only, `-森林` excludes, `"小鹿 lumi"` exact phrase
- *  (curly quotes too). Lone `#`/`-`/empty quotes ignored;
- *  unclosed quotes degrade to plain terms. `type:shot` /
- *  `类型:镜头` filters by kind, `color:橙` by colour mark;
- *  unknown values degrade to keywords. The one parser for
- *  global search, card list and asset library. */
+/** Search syntax over space-separated AND terms: `#定稿` tags only, `-森林` excludes, `"小鹿 lumi"` exact phrase (curly
+ *  quotes too). Lone `#`/`-`/empty quotes ignored; unclosed quotes degrade to plain terms. `type:shot` / `类型:镜头`
+ *  filters by kind, `color:橙` by colour mark; unknown values degrade to keywords. The one parser for global search,
+ *  card list and asset library. */
 export interface ParsedSearchQuery {
   include: string[];
   tags: string[];
@@ -62,9 +54,8 @@ export interface ParsedSearchQuery {
   colors: string[];
 }
 
-/** type:/类型: value -> canonical card kind. Keys are the real kind
- *  ids plus their Chinese labels and common aliases （文本=文字卡）;
- *  anything else is not a kind and degrades to a plain keyword. */
+/** type:/类型: value -> canonical card kind. Keys are the real kind ids plus their Chinese labels and common aliases
+ *  （文本=文字卡）; anything else is not a kind and degrades to a plain keyword. */
 export const SEARCH_KIND_ALIASES: Record<string, string> = {
   text: "text", "文字": "text", "文本": "text", character: "character",
   "人物": "character", "角色": "character", image: "image", "参考图": "image",
@@ -154,10 +145,8 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
       if (kind) {
         if (!parsed.kinds.includes(kind)) parsed.kinds.push(kind);
       } else if (value) {
-        // Unknown type degrades to a plain keyword search for the
-        // whole token — never an error, never an empty result set
-        // just because the filter was unrecognised. Empty type:
-        // is ignored entirely.
+        // Unknown type degrades to a plain keyword search for the whole token — never an error, never an empty
+        // result set just because the filter was unrecognised. Empty type: is ignored entirely.
         push("", token);
       }
     } else if (token !== "#" && token !== "-") push(prefix, token);
@@ -173,9 +162,8 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
   return parsed;
 }
 
-/** AND match: every include term in the haystack, no
- *  excluded term, `#tag` in `tagsText` when provided (pass
- *  "" for tagless items). Empty query matches everything. */
+/** AND match: every include term in the haystack, no excluded term, `#tag` in `tagsText` when provided (pass "" for
+ *  tagless items). Empty query matches everything. */
 export function matchesAllTerms(
   haystack: string,
   rawQuery: string,
@@ -186,8 +174,7 @@ export function matchesAllTerms(
   const { include, tags, exclude, kinds, colors } = parseSearchQuery(rawQuery);
   if (include.length + tags.length + exclude.length + kinds.length + colors.length === 0)
     return true;
-  // A type filter only matches items of that kind; items with no
-  // kind (projects) never match a type-filtered query.
+  // A type filter only matches items of that kind; items with no kind (projects) never match a type-filtered query.
   if (kinds.length > 0 && (!kind || !kinds.includes(kind.toLowerCase())))
     return false;
   if (colors.length > 0 && (!color || !colors.includes(color.toLowerCase())))
@@ -218,16 +205,13 @@ export function searchIndexQuery(
     if (
       exclude.some(
         (term) =>
-          entry.title.includes(term) ||
-          entry.tags.includes(term) ||
-          entry.kindLabel.includes(term) ||
+          entry.title.includes(term) || entry.tags.includes(term) || entry.kindLabel.includes(term) ||
           entry.fields.includes(term),
       )
     )
       continue;
-    // Every term must hit somewhere; score sums each term's best tier
-    // (title prefix 0 < title 1 < tags 2 < kind 3 < fields 4), so a
-    // card matching all terms in its title still ranks first.
+    // Every term must hit somewhere; score sums each term's best tier (title prefix 0 < title 1 < tags 2 < kind 3 <
+    // fields 4), so a card matching all terms in its title still ranks first.
     let score = tags.length * 2;
     let matched = true;
     let fieldHit = false;

@@ -1,4 +1,4 @@
-// Prompt scoring （提示词评分， v1.2.9): a transparent checklist over
+// Prompt scoring （提示词评分): a transparent checklist over
 
 export interface PromptDimension {
   key: string;
@@ -77,15 +77,9 @@ export function scorePrompt(text: string): PromptScore {
   const hitCount = dimensions.filter((d) => d.hit).length;
   // Length bonus: too short lacks information, very long dilutes.
   const lengthBonus =
-    trimmed.length >= 12 && trimmed.length <= 160
-      ? 10
-      : trimmed.length > 0
-        ? 4
-        : 0;
+    trimmed.length >= 12 && trimmed.length <= 160 ? 10 : trimmed.length > 0 ? 4 : 0;
   const score =
-    trimmed.length === 0
-      ? 0
-      : Math.min(100, Math.round((hitCount / DIMENSIONS.length) * 90) + lengthBonus);
+    trimmed.length === 0 ? 0 : Math.min(100, Math.round((hitCount / DIMENSIONS.length) * 90) + lengthBonus);
   const grade =
     score >= 85
       ? "很完整"
@@ -96,10 +90,7 @@ export function scorePrompt(text: string): PromptScore {
           : score > 0
             ? "偏单薄"
             : "还没写";
-  const suggestions = dimensions
-    .filter((d) => !d.hit)
-    .slice(0, 3)
-    .map((d) => d.hint);
+  const suggestions = dimensions .filter((d) => !d.hit) .slice(0, 3) .map((d) => d.hint);
   if (trimmed.length > 160) {
     suggestions.push("有点长，删掉重复形容，主体要求放前面");
   }

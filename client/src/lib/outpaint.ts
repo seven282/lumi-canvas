@@ -1,4 +1,4 @@
-// Batch outpaint presets （批量扩图预设， v1.3.0): extend the picture
+// Batch outpaint presets （批量扩图预设): extend the picture
 
 export interface OutpaintPreset {
   key: string;

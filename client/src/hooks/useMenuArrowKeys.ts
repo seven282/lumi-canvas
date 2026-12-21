@@ -1,11 +1,6 @@
 // Global menu keyboard behaviour: one listener/observer for
 import { useEffect } from "react";
-import {
-  firstMenuItemIndex,
-  isMenuNavKey,
-  nextMenuIndex,
-  shouldAutoFocusMenu,
-} from "../lib/menu-nav";
+import { firstMenuItemIndex, isMenuNavKey, nextMenuIndex, shouldAutoFocusMenu } from "../lib/menu-nav";
 
 const ITEM_SELECTOR =
   '[role="menuitem"]:not([disabled]), button:not([disabled])';
@@ -57,9 +52,7 @@ export function useMenuArrowKeys(): void {
             }
             if (shouldAutoFocusMenu(lastInputWasKeyboard)) {
               const items = menuItems(menu);
-              const idx = firstMenuItemIndex(
-                items.map((el) => el.hasAttribute("disabled")),
-              );
+              const idx = firstMenuItemIndex(items.map((el) => el.hasAttribute("disabled")),);
               if (idx >= 0) items[idx]?.focus({ preventScroll: true });
             }
           }

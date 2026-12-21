@@ -1,4 +1,4 @@
-// Shot list check-off （镜头清单核对， v1.3.2): walk the timeline
+// Shot list check-off （镜头清单核对): walk the timeline
 
 export interface ShotCheckShot {
   id: number;
@@ -31,9 +31,7 @@ function seqNumberOf(shot: ShotCheckShot): number | null {
 }
 
 export function shotCheck(shots: ShotCheckShot[]): ShotCheck {
-  const numbers = shots
-    .map(seqNumberOf)
-    .filter((n): n is number => n != null);
+  const numbers = shots .map(seqNumberOf) .filter((n): n is number => n != null);
   const seqIssues: string[] = [];
   if (shots.length > 0 && numbers.length === 0) {
     seqIssues.push("镜头还没编号，先用编号规则统一编号再核对");
@@ -47,10 +45,9 @@ export function shotCheck(shots: ShotCheckShot[]): ShotCheck {
     const sorted = [...new Set(numbers)].sort((a, b) => a - b);
     const first = sorted[0] ?? 1;
     const last = sorted[sorted.length - 1] ?? first;
-    // Count gaps arithmetically first: a hand-typed seq like
-    // 999999999 must not turn this into a billion-iteration loop
-    // that freezes the tab (v1.6.3). Only walk the range when the
-    // gap count is small, which also bounds the walk by 2x shots.
+    // Count gaps arithmetically first: a hand-typed seq like 999999999 must not turn this into a billion-iteration
+    // loop that freezes the tab. Only walk the range when the gap count is small, which also bounds the walk by 2x
+    // shots.
     const gapCount = last - first + 1 - sorted.length;
     const missing: number[] = [];
     if (gapCount > 0 && gapCount <= sorted.length) {

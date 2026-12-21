@@ -1,4 +1,4 @@
-// @引用 (v1.4.4, researched batch 2): typing @ in the AI chat
+// @引用: typing @ in the AI chat
 
 export interface MentionCandidate {
   id: number;
@@ -9,9 +9,8 @@ export interface MentionCandidate {
   hasImage: boolean;
 }
 
-/** The @query being typed at the caret, or null when not mentioning.
- *  A mention starts at line start or after whitespace and has no
- *  whitespace inside; "@" alone lists everything. */
+/** The @query being typed at the caret, or null when not mentioning. A mention starts at line start or after
+ *  whitespace and has no whitespace inside; "@" alone lists everything. */
 export function mentionQueryAt(
   text: string,
   caret: number,
@@ -59,8 +58,7 @@ export function filterMentions(
   return scored.slice(0, limit).map((s) => s.c);
 }
 
-/** Replace the in-progress @query with "@名字 " and report the new
- *  caret position (just past the trailing space). */
+/** Replace the in-progress @query with "@名字 " and report the new caret position (just past the trailing space). */
 export function applyMention(
   text: string,
   start: number,
@@ -68,8 +66,5 @@ export function applyMention(
   name: string,
 ): { text: string; caret: number } {
   const inserted = `@${name} `;
-  return {
-    text: text.slice(0, start) + inserted + text.slice(caret),
-    caret: start + inserted.length,
-  };
+  return { text: text.slice(0, start) + inserted + text.slice(caret), caret: start + inserted.length, };
 }

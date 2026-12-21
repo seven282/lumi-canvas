@@ -1,4 +1,4 @@
-// Minimap geometry （迷你地图点击跳转， v1.2.4 split): the layout
+// Minimap geometry （迷你地图点击跳转 split): the layout
 
 export interface MinimapLayout {
   scale: number;
@@ -25,8 +25,7 @@ export function minimapLayout(input: {
   const viewX = -v.x / v.k;
   const viewY = -v.y / v.k;
   const pad = input.pad ?? 80;
-  // Review11: nodes-only bbox, single pass — pan no longer
-  // rescales/redraws the map; no spread into Math.min.
+  // Review11: nodes-only bbox, single pass — pan no longer rescales/redraws the map; no spread into Math.min.
   let minX = viewX, minY = viewY, maxX = viewX + viewW, maxY = viewY + viewH;
   if (nodes.length > 0) {
     minX = Infinity; minY = Infinity; maxX = -Infinity; maxY = -Infinity;
@@ -56,14 +55,10 @@ export function minimapToWorld(
   px: number,
   py: number,
 ): { x: number; y: number } {
-  return {
-    x: (px - layout.ox) / layout.scale,
-    y: (py - layout.oy) / layout.scale,
-  };
+  return { x: (px - layout.ox) / layout.scale, y: (py - layout.oy) / layout.scale, };
 }
 
-/** Arrow-key jump: step the view centre half a viewport that way.
- *  Returns null for keys that are not arrows. */
+/** Arrow-key jump: step the view centre half a viewport that way. Returns null for keys that are not arrows. */
 export function minimapKeyJump(
   layout: MinimapLayout,
   key: string,

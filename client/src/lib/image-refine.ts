@@ -1,4 +1,4 @@
-// Image refinement batch 1 (v1.4.2): pure geometry / pixel logic
+// Image refinement batch 1: pure geometry / pixel logic
 
 export interface GridPreset {
   key: string;
@@ -26,10 +26,9 @@ export interface GridTile {
   h: number;
 }
 
-/** Cut rectangles for a cols×rows grid. `insetPct` trims that share
- *  of each cell from every side, which removes the divider lines /
- *  gutters expression sheets and storyboards usually carry. Tiles
- *  are row-major and never empty (at least 1px). */
+/** Cut rectangles for a cols×rows grid. `insetPct` trims that share of each cell from every side, which removes the
+ *  divider lines / gutters expression sheets and storyboards usually carry. Tiles are row-major and never empty (at
+ *  least 1px). */
 export function gridTiles(
   width: number,
   height: number,
@@ -110,10 +109,9 @@ export const VIEW_PRESETS: ViewPreset[] = [
   },
 ];
 
-/** Split RGBA pixels into a subject layer (cutout alpha applied)
- *  and a background layer (subject area filled with the estimated
- *  backdrop colour, feathered by the same alpha so the two layers
- *  recompose without a seam). Pure: inputs are not mutated. */
+/** Split RGBA pixels into a subject layer (cutout alpha applied) and a background layer (subject area filled with
+ *  the estimated backdrop colour, feathered by the same alpha so the two layers recompose without a seam). Pure:
+ *  inputs are not mutated. */
 export function splitLayerPixels(
   rgba: Uint8ClampedArray,
   alpha: Float32Array,
@@ -129,8 +127,7 @@ export function splitLayerPixels(
     subject[o + 1] = rgba[o + 1] ?? 0;
     subject[o + 2] = rgba[o + 2] ?? 0;
     subject[o + 3] = Math.round(a * (rgba[o + 3] ?? 255));
-    // Background keeps the original where the subject is absent
-    // and fades to the backdrop colour under the subject.
+    // Background keeps the original where the subject is absent and fades to the backdrop colour under the subject.
     background[o] = Math.round((rgba[o] ?? 0) * (1 - a) + bg[0] * a);
     background[o + 1] = Math.round((rgba[o + 1] ?? 0) * (1 - a) + bg[1] * a);
     background[o + 2] = Math.round((rgba[o + 2] ?? 0) * (1 - a) + bg[2] * a);
@@ -146,8 +143,8 @@ export interface ReversePromptResult {
   styleTags: string[];
 }
 
-/** Normalise a reverse-prompt result for display / saving: trim,
- *  cap lengths, drop empty or duplicate style tags. */
+/** Normalise a reverse-prompt result for display / saving: trim, cap lengths, drop empty or duplicate style tags.
+ */
 export function cleanReversePrompt(
   raw: ReversePromptResult,
 ): ReversePromptResult {

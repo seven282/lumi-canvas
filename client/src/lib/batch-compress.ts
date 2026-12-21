@@ -1,21 +1,11 @@
-// Batch compress export （批量压缩， v1.3.9): every selected picture
+// Batch compress export （批量压缩): every selected picture
 import { hasCardImage } from "./card-layers";
 import { fetchRequired } from "./export-fetch";
-import { makeZipBlobAsync } from "./zip-async";
-import type { ZipPartEntry } from "./zip-async";
+import { makeZipBlobAsync, type ZipPartEntry } from "./zip-async";
 import { loadImageElement } from "./image-hash-annotations";
-import {
-canvasToFormatBlob,
-formatMeta,
-type ImageFormat,
-} from "./image-format";
+import { canvasToFormatBlob, formatMeta, type ImageFormat } from "./image-format";
 import { sanitizeFileBase } from "./primitives";
-import {
-exportFileName,
-requestSaveTarget,
-saveBlob,
-saveNoticeText,
-} from "./save-file";
+import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "./save-file";
 
 export interface CompressTarget {
   kind: string;
@@ -81,10 +71,7 @@ export function scaledSize(
   const h = Math.max(1, Math.round(height) || 1);
   if (!maxEdge || Math.max(w, h) <= maxEdge) return { width: w, height: h };
   const scale = maxEdge / Math.max(w, h);
-  return {
-    width: Math.max(1, Math.round(w * scale)),
-    height: Math.max(1, Math.round(h * scale)),
-  };
+  return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)), };
 }
 
 /** Entry names inside the ZIP: numbered, deduped, format extension. */
@@ -140,10 +127,7 @@ export async function exportBatchCompress(
   if (target.kind === "cancelled") {
     return saveNoticeText({ status: "cancelled", filename });
   }
-  const names = compressEntryNames(
-    images.map((n) => n.title),
-    settings.format,
-  );
+  const names = compressEntryNames(images.map((n) => n.title), settings.format,);
   const entries: ZipPartEntry[] = [];
   let failed = 0;
   let beforeBytes = 0;
@@ -163,22 +147,14 @@ export async function exportBatchCompress(
         return `批量压缩总量超过 ${formatBytes(COMPRESS_MAX_TOTAL_BYTES)} 上限，先分批导出`;
       objectUrl = URL.createObjectURL(original);
       const img = await loadImageElement(objectUrl);
-      const size = scaledSize(
-        img.naturalWidth || img.width,
-        img.naturalHeight || img.height,
-        settings.maxEdge,
-      );
+      const size = scaledSize(img.naturalWidth || img.width, img.naturalHeight || img.height, settings.maxEdge,);
       const canvas = document.createElement("canvas");
       canvas.width = size.width;
       canvas.height = size.height;
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("canvas failed");
       ctx.drawImage(img, 0, 0, size.width, size.height);
-      const encoded = await canvasToFormatBlob(
-        canvas,
-        settings.format,
-        settings.quality,
-      );
+      const encoded = await canvasToFormatBlob(canvas, settings.format, settings.quality,);
       if (!encoded) throw new Error("encode failed");
       // WebP encode can silently fall back to PNG on older WebViews:
       // the entry name must match the bytes actually produced.

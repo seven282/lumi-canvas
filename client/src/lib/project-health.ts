@@ -1,4 +1,4 @@
-// Project health + smart cover （项目健康度 / 智能封面， v1.2.9).
+// Project health + smart cover （项目健康度 / 智能封面).
 import { cleanupSuggestions } from "./asset-insights";
 import { cardStatusProgress } from "./card-status";
 
@@ -52,8 +52,7 @@ export function projectHealth(
     penalty += weight * Math.min(1, s.nodeIds.length / total);
     return { key: s.key, label: s.label, count: s.nodeIds.length, nodeIds: s.nodeIds };
   });
-  // Marked-but-unfinished work is normal mid-project; only a board
-  // with marks and zero completions loses a little.
+  // Marked-but-unfinished work is normal mid-project; only a board with marks and zero completions loses a little.
   if (progress != null && progress === 0) penalty += 4;
   const score = Math.max(0, Math.min(100, Math.round(100 - penalty)));
   const grade =
@@ -85,10 +84,7 @@ export function smartCoverCandidates(
     degree.set(e.fromId, (degree.get(e.fromId) ?? 0) + 1);
     degree.set(e.toId, (degree.get(e.toId) ?? 0) + 1);
   }
-  const newest = Math.max(
-    0,
-    ...nodes.map((n) => Date.parse(n.updatedAt ?? "") || 0),
-  );
+  const newest = Math.max(0, ...nodes.map((n) => Date.parse(n.updatedAt ?? "") || 0),);
   return nodes
     .filter((n) => n.imageUrl && n.data.hidden !== "1")
     .map((n) => {

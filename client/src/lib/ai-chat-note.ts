@@ -1,17 +1,16 @@
-// Save an AI chat result as a linked note card (review 163
-// split from AiChatComposer.tsx). Lands locally in one cache
-// patch (151); behaviour unchanged.
+// Save an AI chat result as a linked note card. Lands locally in one cache patch (151); behaviour unchanged.
 import { api } from "../api";
 import { type PatchBoard, patchOrRefetch } from "./board-patch";
 import { KIND_META } from "./kind-meta";
 import type { CanvasNode } from "./types";
+import type { ShowNotice } from "./app-shared";
 
 export async function saveAiResultAsNote(deps: {
   aiNode: CanvasNode | null;
   aiText: string;
   patchBoard: PatchBoard;
   invalidate: (reason: string) => void;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
 }): Promise<void> {
   const props = deps;
   const aiNode = deps.aiNode;
@@ -34,17 +33,10 @@ export async function saveAiResultAsNote(deps: {
         data: { text: aiText },
       });
       const link = await api
-        .createEdge({
-          boardId: node.boardId,
-          fromId: node.id,
-          toId: created.id,
-          label: "AI 助手",
-        })
+        .createEdge({ boardId: node.boardId, fromId: node.id, toId: created.id, label: "AI 助手", })
         .catch(() => null);
       const linked = link != null;
-      patchOrRefetch(props.patchBoard, props.invalidate, {
-          nodes: [created], edges: link ? [link.edge] : [],
-        }, link?.created ? 2 : 1);
+      patchOrRefetch(props.patchBoard, props.invalidate, { nodes: [created], edges: link ? [link.edge] : [], }, link?.created ? 2 : 1);
       props.showNotice(
         linked
           ? "已存为便签卡，连在这张卡旁边"

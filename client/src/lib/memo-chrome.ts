@@ -1,6 +1,5 @@
-// Chrome/panel memo comparator (review 7): ignore callback props
-// (render-affecting state also arrives as data props); small plain
-// objects compare by value. Stops pan/zoom re-rendering the tree.
+// Chrome/panel memo comparator: ignore callback props (render-affecting state also arrives as data props); small
+// plain objects compare by value. Stops pan/zoom re-rendering the tree.
 type Props = Record<string, unknown>;
 
 function isSmallPlainObject(v: unknown): v is Props {
@@ -12,8 +11,7 @@ function isSmallPlainObject(v: unknown): v is Props {
     values.every((x) => x === null || ["string", "number", "boolean"].includes(typeof x));
 }
 
-// React Query mutation/query results are rebuilt every render;
-// compare the fields rendering actually reads.
+// React Query mutation/query results are rebuilt every render; compare the fields rendering actually reads.
 const QUERY_FIELDS = ["status", "fetchStatus", "isPending", "isError",
   "isSuccess", "isFetching", "data", "error", "variables"] as const;
 function isQueryLike(v: unknown): v is Props {
@@ -35,17 +33,12 @@ function valueEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
-/** Props equality for memo(): data props must match, callbacks are
- *  ignored. `viewportBucket` additionally quantizes a `viewport`
- *  prop (k to the bucket step, x/y to the pixel bucket) so the
- *  canvas world does not re-map every visible card per pan frame;
- *  the primary card's top-bar flip then updates in bucket steps. */
+/** Props equality for memo(): data props must match, callbacks are ignored. `viewportBucket` additionally quantizes
+ *  a `viewport` prop (k to the bucket step, x/y to the pixel bucket) so the canvas world does not re-map every
+ *  visible card per pan frame; the primary card's top-bar flip then updates in bucket steps. */
 export function makeChromePropsEqual(opts?: {
   viewportBucket?: { k: number; xy: number };
-  /** Skip the viewport comparison entirely while this holds
-   *  for both renders (review #365: TimelineDock only reads
-   *  viewport for the minimap, which is hidden while the
-   *  timeline is open — panning must not re-render it). */
+  /** Skip the viewport comparison entirely while this holds for both renders. */
   ignoreViewportIf?: (props: Props) => boolean;
 }): (a: Props, b: Props) => boolean {
   return (a, b) => {

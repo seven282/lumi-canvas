@@ -1,22 +1,22 @@
-// Presentation mode （演示模式， v1.2.9; extracted from App in
-// v1.3.0 hooks archiving): shots in timeline order first, then the
+// Presentation mode （演示模式; extracted from App in v1.3.0 hooks archiving): shots in timeline order first, then the
 // rest in reading order; chrome hides while presenting.
 import { presentationOrder, presentationStep } from "../lib/presentation";
 import { sortedShots } from "../lib/node-utils";
 import type { CanvasNode } from "../lib/types";
-import type { Dispatch, SetStateAction } from "react";
+
+import type { ShowNotice, SetBoolState, NodeFn, Setter, VoidFn } from "../lib/app-shared";
 
 export function usePresentation(props: {
   nodes: CanvasNode[];
   selectedId: number | null;
   presentIndex: number;
-  setPresenting: Dispatch<SetStateAction<boolean>>;
-  setPresentIndex: Dispatch<SetStateAction<number>>;
+  setPresenting: SetBoolState;
+  setPresentIndex: Setter<number>;
   setSelectedId: (id: number | null) => void;
-  focusNode: (node: CanvasNode) => void;
-  closeMenus: () => void;
-  closePanels: () => void;
-  showNotice: (text: string) => void;
+  focusNode: NodeFn;
+  closeMenus: VoidFn;
+  closePanels: VoidFn;
+  showNotice: ShowNotice;
 }) {
   const presentOrder = presentationOrder(props.nodes, sortedShots(props.nodes));
   const presentAt = (index: number) => {
@@ -35,17 +35,11 @@ export function usePresentation(props: {
     props.closeMenus();
     props.closePanels();
     props.setPresenting(true);
-    const selectedIndex = presentOrder.findIndex(
-      (n) => n.id === props.selectedId,
-    );
+    const selectedIndex = presentOrder.findIndex((n) => n.id === props.selectedId,);
     presentAt(selectedIndex >= 0 ? selectedIndex : 0);
   };
   const stepPresentation = (delta: number) => {
-    const next = presentationStep(
-      props.presentIndex,
-      delta,
-      presentOrder.length,
-    );
+    const next = presentationStep(props.presentIndex, delta, presentOrder.length,);
     if (next >= 0) presentAt(next);
   };
   return { presentOrder, startPresentation, stepPresentation };

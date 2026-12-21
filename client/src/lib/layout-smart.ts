@@ -1,5 +1,4 @@
-// Canvas layout engine: align/distribute/snap spacing.
-// Pure logic, unit-tested; no DOM, no React.
+// Canvas layout engine: align/distribute/snap spacing. Pure logic, unit-tested; no DOM, no React.
 
 export type AlignMode =
   | "left" | "center-x" | "right"
@@ -11,9 +10,8 @@ export type AlignMode =
 
 export interface AlignCard { id: number; x: number; y: number; w: number; h: number }
 
-/** Multi-selection alignment. Distribute keeps the outer
- *  span, equalises gaps (3+); row/column-gap packs in
- *  reading order with a fixed gap. */
+/** Multi-selection alignment. Distribute keeps the outer span, equalises gaps (3+); row/column-gap packs in reading
+ *  order with a fixed gap. */
 export function alignCards(
   cards: AlignCard[],
   mode: AlignMode,
@@ -32,9 +30,8 @@ export function alignCards(
     case "top": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round(minY) }));
     case "bottom": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round(maxY - c.h) }));
     case "middle-y": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round((minY + maxY) / 2 - c.h / 2) }));
-    // 双轴居中 (v1.5.9, tldraw "align center" idea): one step to the
-    // selection bounding-box centre on both axes — exactly the
-    // center-x x and the middle-y y, same reference box.
+    // 双轴居中: one step to the selection bounding-box centre on both axes — exactly the center-x x and the middle-y y,
+    // same reference box.
     case "center-both": return cards.map((c) => ({
       id: c.id,
       x: round((minX + maxX) / 2 - c.w / 2),
@@ -81,8 +78,7 @@ export interface AlignPlan {
   skippedLocked: number;
 }
 
-/** Plan one align/distribute step: locked cards never move
- *  nor enter the reference box; <2 movable plans nothing
+/** Plan one align/distribute step: locked cards never move nor enter the reference box; <2 movable plans nothing
  *  (no save/undo). Caller applies in one batch. */
 export function planAlign(
   cards: AlignPlanCard[],
@@ -94,22 +90,15 @@ export function planAlign(
   if (movableCards.length < 2) {
     return { updates: [], movable: movableCards.length, skippedLocked };
   }
-  return {
-    updates: alignCards(movableCards, mode, gap),
-    movable: movableCards.length,
-    skippedLocked,
-  };
+  return { updates: alignCards(movableCards, mode, gap), movable: movableCards.length, skippedLocked, };
 }
 
-/** Band clustering: cards share a band when cross-axis
- *  spans overlap by >half the smaller span. */
+/** Band clustering: cards share a band when cross-axis spans overlap by >half the smaller span. */
 function clusterBands(
   cards: AlignCard[],
   axis: "row" | "column",
 ): AlignCard[][] {
-  const sorted = [...cards].sort((a, b) =>
-    axis === "row" ? a.y - b.y || a.x - b.x : a.x - b.x || a.y - b.y,
-  );
+  const sorted = [...cards].sort((a, b) => axis === "row" ? a.y - b.y || a.x - b.x : a.x - b.x || a.y - b.y,);
   const bands: AlignCard[][] = [];
   for (const card of sorted) {
     const start = axis === "row" ? card.y : card.x;
@@ -129,9 +118,8 @@ function clusterBands(
   return bands;
 }
 
-/** Smart distribute: recognise rough rows/columns, pack
- *  each band with one equal gap, align cross axis. Bands
- *  keep their origin; fewer bands wins, ties go to rows. */
+/** Smart distribute: recognise rough rows/columns, pack each band with one equal gap, align cross axis. Bands keep
+ *  their origin; fewer bands wins, ties go to rows. */
 export function smartDistribute(
   cards: AlignCard[],
   gap = 24,
@@ -164,13 +152,9 @@ export function smartDistribute(
   return out;
 }
 
-/** Remembered gap: median of recent gaps (last 12),
- *  clamped; falls back to 24. */
+/** Remembered gap: median of recent gaps (last 12), clamped; falls back to 24. */
 export function rememberedGap(history: number[], fallback = 24): number {
-  const valid = history
-    .filter((g) => Number.isFinite(g) && g >= 4 && g <= 128)
-    .slice(-12)
-    .sort((a, b) => a - b);
+  const valid = history .filter((g) => Number.isFinite(g) && g >= 4 && g <= 128) .slice(-12) .sort((a, b) => a - b);
   if (valid.length === 0) return fallback;
   const mid = Math.floor(valid.length / 2);
   const median =
@@ -180,8 +164,7 @@ export function rememberedGap(history: number[], fallback = 24): number {
   return Math.round(Math.min(128, Math.max(4, median)));
 }
 
-/** Snap candidates, remembered gap first, 8pt family as
- *  backup; de-duplicated. */
+/** Snap candidates, remembered gap first, 8pt family as backup; de-duplicated. */
 export function snapGapCandidates(remembered: number): number[] {
   const gaps: number[] = [];
   if (Number.isFinite(remembered) && remembered >= 4 && remembered <= 128) {

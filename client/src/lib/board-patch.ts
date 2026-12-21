@@ -1,5 +1,4 @@
-// Local board-cache patching: apply edits to the cached
-// board instead of refetching. Untouched nodes keep identity
+// Local board-cache patching: apply edits to the cached board instead of refetching. Untouched nodes keep identity
 // (memo/history/offline cache share references).
 import type { Board, BoardData, CanvasEdge, CanvasNode } from "./types";
 
@@ -12,10 +11,7 @@ export function patchBoardData(
   if (!old || patches.size === 0) return null;
   return {
     ...old,
-    nodes: old.nodes.map((n) => {
-      const patch = patches.get(n.id);
-      return patch ? { ...n, ...patch } : n;
-    }),
+    nodes: old.nodes.map((n) => { const patch = patches.get(n.id); return patch ? { ...n, ...patch } : n; }),
   };
 }
 
@@ -27,11 +23,7 @@ export function upsertBoardNodes(
   if (!old || nodes.length === 0) return null;
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const seen = new Set<number>();
-  const merged = old.nodes.map((n) => {
-    const next = byId.get(n.id);
-    if (next) seen.add(n.id);
-    return next ?? n;
-  });
+  const merged = old.nodes.map((n) => { const next = byId.get(n.id); if (next) seen.add(n.id); return next ?? n; });
   for (const n of nodes) if (!seen.has(n.id)) merged.push(n);
   return { ...old, nodes: merged };
 }
@@ -57,11 +49,7 @@ export function upsertBoardEdges(
   if (!old || edges.length === 0) return null;
   const byId = new Map(edges.map((e) => [e.id, e]));
   const seen = new Set<number>();
-  const merged = old.edges.map((e) => {
-    const next = byId.get(e.id);
-    if (next) seen.add(e.id);
-    return next ?? e;
-  });
+  const merged = old.edges.map((e) => { const next = byId.get(e.id); if (next) seen.add(e.id); return next ?? e; });
   for (const e of edges) if (!seen.has(e.id)) merged.push(e);
   return { ...old, edges: merged };
 }
@@ -75,8 +63,7 @@ export function removeBoardEdges(
   return { ...old, edges: old.edges.filter((e) => !drop.has(e.id)) };
 }
 
-/** Patch workspace list nodeCount/rev in place; untouched
- *  boards keep identity. Null = no cache entry. */
+/** Patch workspace list nodeCount/rev in place; untouched boards keep identity. Null = no cache entry. */
 export function patchWorkspaceBoard(
   old: { boards: Board[]; total: number } | undefined,
   boardId: number,
@@ -84,16 +71,10 @@ export function patchWorkspaceBoard(
   rev: number,
 ): { boards: Board[]; total: number } | null {
   if (!old || !old.boards.some((b) => b.id === boardId)) return null;
-  return {
-    ...old,
-    boards: old.boards.map((b) =>
-      b.id === boardId ? { ...b, nodeCount, rev } : b,
-    ),
-  };
+  return { ...old, boards: old.boards.map((b) => b.id === boardId ? { ...b, nodeCount, rev } : b,), };
 }
 
-/** One structural change from server results: upsert +
- *  remove ids. Null = no cache. */
+/** One structural change from server results: upsert + remove ids. Null = no cache. */
 export function applyNodeEdgePatch(
   old: BoardData | undefined,
   change: {
@@ -128,10 +109,8 @@ export type BoardPatchFn = (
   old: BoardData | undefined,
 ) => BoardData | null;
 
-/** The one local-patch channel instead of invalidateBoard.
- *  revDelta mirrors server rev bumps (one per write) so the
- *  cached rev stays exact for undo CAS. False = no cache,
- *  caller refetches. */
+/** The one local-patch channel instead of invalidateBoard. revDelta mirrors server rev bumps (one per write) so the
+ *  cached rev stays exact for undo CAS. False = no cache, caller refetches. */
 export type PatchBoard = (fn: BoardPatchFn, revDelta?: number) => boolean;
 
 /** Query-client subset, so tests can drive it with a fake. */
@@ -143,8 +122,7 @@ export interface BoardCacheClient {
   invalidateQueries(options: { queryKey: unknown[] }): Promise<unknown>;
 }
 
-/** Patch board + workspace counts; totals move by delta
- *  (exact even truncated). */
+/** Patch board + workspace counts; totals move by delta (exact even truncated). */
 export function applyBoardCachePatch(
   client: BoardCacheClient,
   boardId: number | null,
@@ -159,14 +137,8 @@ export function applyBoardCachePatch(
     patched = {
       ...next,
       rev: next.rev + revDelta,
-      totalNodes: Math.max(
-        next.nodes.length,
-        old.totalNodes + (next.nodes.length - old.nodes.length),
-      ),
-      totalEdges: Math.max(
-        next.edges.length,
-        old.totalEdges + (next.edges.length - old.edges.length),
-      ),
+      totalNodes: Math.max(next.nodes.length, old.totalNodes + (next.nodes.length - old.nodes.length),),
+      totalEdges: Math.max(next.edges.length, old.totalEdges + (next.edges.length - old.edges.length),),
     };
     return patched;
   });
@@ -176,12 +148,7 @@ export function applyBoardCachePatch(
   client.setQueryData<{ boards: Board[]; total: number }>(
     ["workspace"],
     (old) => {
-      const next = patchWorkspaceBoard(
-        old,
-        boardId,
-        done.totalNodes,
-        done.rev,
-      );
+      const next = patchWorkspaceBoard(old, boardId, done.totalNodes, done.rev,);
       if (next) workspacePatched = true;
       return next ?? old;
     },

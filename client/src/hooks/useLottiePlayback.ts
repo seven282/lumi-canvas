@@ -1,10 +1,5 @@
 // Wires the pure Lottie playback policy (lib/lottie-playback.ts)
-import {
-initialLottiePlayback,
-lottieIsPlaying,
-lottiePauseReason,
-reduceLottiePlayback,
-} from "../lib/lottie-playback";
+import { initialLottiePlayback, lottieIsPlaying, lottiePauseReason, reduceLottiePlayback } from "../lib/lottie-playback";
 import { prefersReducedMotion } from "../lib/motion";
 import { useCallback, useEffect, useReducer, useState } from "react";
 
@@ -13,16 +8,12 @@ export function useLottiePlayback() {
     reduceLottiePlayback,
     undefined,
     () =>
-      initialLottiePlayback(
-        prefersReducedMotion(),
-        typeof document === "undefined" || !document.hidden,
-      ),
+      initialLottiePlayback(prefersReducedMotion(), typeof document === "undefined" || !document.hidden,),
   );
   const [host, setHost] = useState<HTMLElement | null>(null);
 
-  // System reduced-motion setting, live: turning it on stops the
-  // animation, turning it off resumes autoplay (manual pause and
-  // manual play are handled by the state machine).
+  // System reduced-motion setting, live: turning it on stops the animation, turning it off resumes autoplay (manual
+  // pause and manual play are handled by the state machine).
   useEffect(() => {
     let mq: MediaQueryList;
     try {
@@ -42,8 +33,7 @@ export function useLottiePlayback() {
     return () => mq.removeListener(onChange);
   }, []);
 
-  // Background tab / app switch: pause, resume on return unless
-  // the user paused manually.
+  // Background tab / app switch: pause, resume on return unless the user paused manually.
   useEffect(() => {
     const onChange = () =>
       dispatch({ type: "page-visible", value: !document.hidden });
@@ -52,10 +42,9 @@ export function useLottiePlayback() {
     return () => document.removeEventListener("visibilitychange", onChange);
   }, []);
 
-  // Off-screen (panned/zoomed away or scrolled out of the panel):
-  // pause so unseen Lotties do not burn frames; resume on return
-  // unless manually paused. Without IntersectionObserver the
-  // element counts as in view (previous behaviour).
+  // Off-screen (panned/zoomed away or scrolled out of the panel): pause so unseen Lotties do not burn frames;
+  // resume on return unless manually paused. Without IntersectionObserver the element counts as in view (previous
+  // behaviour).
   useEffect(() => {
     if (!host || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(

@@ -2,30 +2,29 @@ import { cardLockBatchTarget } from "../lib/card-lock";
 import { type BuiltinLayerState, parseLayerState, type OverlayLayer, parseOverlayLayers, serializeOverlayLayers, MAX_OVERLAY_LAYERS, newOverlayLayer, cardLayersOf } from "../lib/card-layers";
 import { clamp } from "../lib/primitives";
 import { isPinned, isLayerLocked } from "../lib/node-utils";
-import { type CanvasNode } from "../lib/types";
-import { type UseMutationResult } from "@tanstack/react-query";
-import { useCallback, type Dispatch, type SetStateAction } from "react";
+import type { CanvasNode, StringMap, NodeMap } from "../lib/types";
+import { useCallback } from "react";
+import type { ShowNotice, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, SetBoolState, Setter } from "../lib/app-shared";
 
 export function useLayers(props: {
-  batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
+  batchUpdateNodes: BatchUpdateNodesMutation;
   flushInspector: () => Promise<boolean>;
-  nodeById: Map<number, CanvasNode>;
+  nodeById: NodeMap;
   nodes: CanvasNode[];
-  setActiveLayerId: Dispatch<SetStateAction<string | null>>;
-  setSelectedId: (id: number | null) => void;
-  setShowAssets: Dispatch<SetStateAction<boolean>>;
-  setShowLayers: Dispatch<SetStateAction<boolean>>;
-  setShowTimeline: Dispatch<SetStateAction<boolean>>;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
-  updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
+  setActiveLayerId: Setter<string | null>;
+  setSelectedId: SetSelectedId;
+  setShowAssets: SetBoolState;
+  setShowLayers: SetBoolState;
+  setShowTimeline: SetBoolState;
+  showNotice: ShowNotice;
+  updateNode: UpdateNodeMutation;
 }) {
   const {
     batchUpdateNodes, flushInspector, nodeById, nodes, setActiveLayerId, setSelectedId,
     setShowAssets, setShowLayers, setShowTimeline, showNotice, updateNode,
   } = props;
   // ---- Layers （层级） ---
-  /** Effective stacking order, bottom first. Pinned cards float above
-   *  everything; frames sit at the back. */
+  /** Effective stacking order, bottom first. Pinned cards float above everything; frames sit at the back. */
   const layerOrder = useCallback((): CanvasNode[] => {
     return [...nodes].sort(
       (a, b) =>
@@ -84,10 +83,7 @@ export function useLayers(props: {
       if (locking == null) return;
       for (const n of targets) {
         if (isLayerLocked(n) === locking) continue;
-        updateNode.mutate({
-          id: n.id,
-          data: { ...n.data, layerLocked: locking ? "1" : "" },
-        });
+        updateNode.mutate({ id: n.id, data: { ...n.data, layerLocked: locking ? "1" : "" }, });
       }
       showNotice(
         targets.length === 1
@@ -101,23 +97,16 @@ export function useLayers(props: {
     },
     [updateNode, showNotice],
   );
-  const toggleLayerLock = useCallback(
-    (node: CanvasNode) => toggleLayerLocks([node]),
-    [toggleLayerLocks],
-  );
+  const toggleLayerLock = useCallback((node: CanvasNode) => toggleLayerLocks([node]), [toggleLayerLocks],);
 
   // ---- Card-internal layers （卡内图层） ---
   // One selected card -> its own background / image / text / shape /
   // stroke stack. Saves flush the inspector first so a stale property
   // draft can never overwrite layer data (both write node.data).
   const saveCardLayerData = useCallback(
-    (node: CanvasNode, dataPatch: Record<string, string>, extra?: { title?: string; color?: string }) => {
+    (node: CanvasNode, dataPatch: StringMap, extra?: { title?: string; color?: string }) => {
       void flushInspector().then(() => {
-        updateNode.mutate({
-          id: node.id,
-          data: { ...node.data, ...dataPatch },
-          ...extra,
-        });
+        updateNode.mutate({ id: node.id, data: { ...node.data, ...dataPatch }, ...extra, });
       });
     },
     [flushInspector, updateNode],
@@ -134,9 +123,7 @@ export function useLayers(props: {
 
   const patchOverlayLayer = useCallback(
     (node: CanvasNode, layerId: string, patch: Partial<OverlayLayer>) => {
-      const layers = parseOverlayLayers(node.data).map((l) =>
-        l.id === layerId ? { ...l, ...patch } : l,
-      );
+      const layers = parseOverlayLayers(node.data).map((l) => l.id === layerId ? { ...l, ...patch } : l,);
       const serialized = serializeOverlayLayers(layers);
       if (serialized.length > 3900) {
         showNotice("图层内容太多了，先删掉一层或缩短文字再保存");
@@ -155,9 +142,7 @@ export function useLayers(props: {
         return;
       }
       const layer = newOverlayLayer(type, layers.length);
-      saveCardLayerData(node, {
-        layers: serializeOverlayLayers([...layers, layer]),
-      });
+      saveCardLayerData(node, { layers: serializeOverlayLayers([...layers, layer]), });
       setActiveLayerId(layer.id);
       showNotice(
         type === "text"
@@ -171,13 +156,8 @@ export function useLayers(props: {
   const deleteOverlayLayer = useCallback(
     (node: CanvasNode, layerId: string) => {
       const layers = parseOverlayLayers(node.data).filter((l) => l.id !== layerId);
-      const order = cardLayersOf(node)
-        .map((l) => l.id)
-        .filter((id) => id !== layerId);
-      saveCardLayerData(node, {
-        layers: serializeOverlayLayers(layers),
-        layerOrder: JSON.stringify(order),
-      });
+      const order = cardLayersOf(node) .map((l) => l.id) .filter((id) => id !== layerId);
+      saveCardLayerData(node, { layers: serializeOverlayLayers(layers), layerOrder: JSON.stringify(order), });
       setActiveLayerId(null);
       showNotice("图层已删除");
     },
@@ -201,9 +181,7 @@ export function useLayers(props: {
         y: clamp(source.y + 0.04, -0.1, 1.1),
         locked: false,
       };
-      saveCardLayerData(node, {
-        layers: serializeOverlayLayers([...layers, copy]),
-      });
+      saveCardLayerData(node, { layers: serializeOverlayLayers([...layers, copy]), });
       setActiveLayerId(copy.id);
       showNotice("图层已复制");
     },
@@ -213,9 +191,7 @@ export function useLayers(props: {
   /** Panel list is top-first; stored order is bottom-first. */
   const reorderCardLayers = useCallback(
     (node: CanvasNode, topFirstIds: string[]) => {
-      saveCardLayerData(node, {
-        layerOrder: JSON.stringify([...topFirstIds].reverse()),
-      });
+      saveCardLayerData(node, { layerOrder: JSON.stringify([...topFirstIds].reverse()), });
     },
     [saveCardLayerData],
   );

@@ -1,5 +1,5 @@
 import { api } from "../api";
-import { type ExportScope, type GenJob, type BatchGenState } from "../lib/app-shared";
+import type { ExportScope, BatchGenState, ShowNotice, AddNodeFn, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, InvalidateBoard, LogClient, RevealSpot, RunGenerationQueueFn } from "../lib/app-shared";
 import { ANGLE_DEFS } from "../lib/generation-presets";
 import { clamp, sanitizeFileBase } from "../lib/primitives";
 import { type AlignMode, planAlign } from "../lib/layout-smart";
@@ -8,35 +8,35 @@ import { KIND_META } from "../lib/kind-meta";
 import { sortedShots, nodeW, SLOT_DEFS, frameMembers, isLayerLocked } from "../lib/node-utils";
 import { preferredGap, readNumberingRule, recordGapUse } from "../lib/prefs";
 import { numberingPreview, shotLabelAt, shotNumberAt } from "../lib/shot-numbering";
-import { type CanvasEdge, type CanvasNode } from "../lib/types";
+import type { CanvasEdge, CanvasNode, StringMap, NodeMap } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
-import { type UseMutationResult } from "@tanstack/react-query";
+import type { UseMutationResult } from "@tanstack/react-query";
 import { useCallback, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useLibraryActions(props: {
   activeBoardId: number | null;
-  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+  addNode: AddNodeFn;
   batchCancelRef: RefObject<boolean>;
   batchGen: BatchGenState | null;
-  batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
+  batchUpdateNodes: BatchUpdateNodesMutation;
   centerWorld: () => { x: number; y: number; };
-  createNode: UseMutationResult<{ node: CanvasNode; }, Error, { boardId: number; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; x: number; y: number; w: number; h: number; title?: string | undefined; color?: string | undefined; data?: Record<string, string> | undefined; z?: number | undefined; }, unknown>;
+  createNode: UseMutationResult<{ node: CanvasNode; }, Error, { boardId: number; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; x: number; y: number; w: number; h: number; title?: string | undefined; color?: string | undefined; data?: StringMap | undefined; z?: number | undefined; }, unknown>;
   edges: CanvasEdge[];
-  invalidateBoard: (reason: string) => void;
+  invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
-  logClient: (action: string, detail: string) => void;
+  logClient: LogClient;
   markFreshNode: (id: number) => void;
-  nodeById: Map<number, CanvasNode>;
+  nodeById: NodeMap;
   nodes: CanvasNode[];
   readOnly: boolean;
-  revealSpot: (x: number, y: number, w: number, h: number) => void;
-  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number> | null>;
+  revealSpot: RevealSpot;
+  runGenerationQueue: RunGenerationQueueFn;
   selected: CanvasNode | null;
   selectedNodes: CanvasNode[];
   setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
-  setSelectedId: (id: number | null) => void;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
-  updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
+  setSelectedId: SetSelectedId;
+  showNotice: ShowNotice;
+  updateNode: UpdateNodeMutation;
 }) {
   const {
     activeBoardId, addNode, batchCancelRef, batchGen, batchUpdateNodes, centerWorld,
@@ -54,11 +54,7 @@ export function useLibraryActions(props: {
     shots.forEach((shot, i) => {
       updateNode.mutate({
         id: shot.id,
-        data: {
-          ...shot.data,
-          seq: String(shotNumberAt(rule, i)),
-          seqLabel: shotLabelAt(rule, i),
-        },
+        data: { ...shot.data, seq: String(shotNumberAt(rule, i)), seqLabel: shotLabelAt(rule, i), },
       });
     });
     showNotice(
@@ -106,9 +102,7 @@ export function useLibraryActions(props: {
           toId: selected.id,
         });
         markFreshNode(node.id);
-        patchOrRefetch(patchBoard, invalidateBoard, {
-            nodes: [node, ...auxNodes], edges: [...auxEdges, edge],
-          }, created ? 2 : 1);
+        patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node, ...auxNodes], edges: [...auxEdges, edge], }, created ? 2 : 1);
         showNotice(`主体「${node.title || "主体"}」已引用到「${selected.title || "镜头"}」，生成时自动拼入一致性提示词`);
       } catch (e) {
         showNotice(e instanceof Error ? e.message : "引用主体失败，请再试一次", { kind: "error" });
@@ -138,14 +132,12 @@ export function useLibraryActions(props: {
     [activeBoardId, readOnly, centerWorld, invalidateBoard, patchBoard, markFreshNode, showNotice],
   );
 
-  /**
-   * Create the four multi-angle slot cards beside a character and wire
-   * them in. Returns the slot data patch for the inspector to merge.
-   */
+  /** Create the four multi-angle slot cards beside a character and wire them in. Returns the slot data patch for
+   *  the inspector to merge. */
   const createAngleSlots = useCallback(
-    async (character: CanvasNode): Promise<Record<string, string>> => {
+    async (character: CanvasNode): Promise<StringMap> => {
       if (activeBoardId == null) return {};
-      const patch: Record<string, string> = {};
+      const patch: StringMap = {};
       const missing = SLOT_DEFS.filter((slot) => {
         const id = Number(character.data[slot.key]);
         return !(Number.isFinite(id) && id > 0 && nodeById.has(id));
@@ -183,16 +175,11 @@ export function useLibraryActions(props: {
         row += 1;
       }
       if (missing.length > 0) {
-        const { updatedAt } = await api.updateNode({
-          id: character.id,
-          data: { ...character.data, ...patch },
-        });
+        const { updatedAt } = await api.updateNode({ id: character.id, data: { ...character.data, ...patch }, });
         revDelta += 1;
         patchOrRefetch(patchBoard, invalidateBoard, {
             nodes: createdNodes, edges: createdEdges,
-            nodePatches: new Map([[character.id, {
-              data: { ...character.data, ...patch }, updatedAt,
-            }]]),
+            nodePatches: new Map([[character.id, { data: { ...character.data, ...patch }, updatedAt, }]]),
           }, revDelta);
         showNotice(
           `多角度资产槽已建好（${missing.map((m) => m.label).join("、")}），把对应图片上传到槽位卡上`,
@@ -205,10 +192,8 @@ export function useLibraryActions(props: {
     [activeBoardId, nodeById, invalidateBoard, patchBoard, showNotice],
   );
 
-  /** True multi-angle generation: one referenced generation per
-   *  chosen view （正/侧/背/俯视/表情集）, landing as titled cards and
-   *  filling the character's angle slots when they exist. Runs on the
-   *  shared generation queue. */
+  /** True multi-angle generation: one referenced generation per chosen view （正/侧/背/俯视/表情集）, landing as titled cards
+   *  and filling the character's angle slots when they exist. Runs on the shared generation queue. */
   const runMultiAngle = useCallback(
     async (source: CanvasNode, angleKeys: string[]) => {
       const defs = ANGLE_DEFS.filter((d) => angleKeys.includes(d.key));
@@ -231,24 +216,20 @@ export function useLibraryActions(props: {
         })),
       );
       if (!results) return;
-      const slotPatch: Record<string, string> = {};
+      const slotPatch: StringMap = {};
       for (const def of defs) {
         const nodeId = results.get(`angle-${def.key}`);
         if (def.slot && nodeId != null) slotPatch[def.slot] = String(nodeId);
       }
-      // Slot write-back is part of success: if it fails the images
-      // exist but the character's slots still point at the old
-      // cards, so report partial failure instead of full success.
+      // Slot write-back is part of success: if it fails the images exist but the character's slots still point at
+      // the old cards, so report partial failure instead of full success.
       let slotWriteFailed = false;
       if (Object.keys(slotPatch).length > 0 && (source.kind === "character" || source.kind === "subject")) {
         try {
           const { updatedAt } = await api.updateNode({ id: source.id, data: { ...source.data, ...slotPatch } });
-          // Generated cards already patched in by the queue;
-          // only the slot write-back lands here (151).
+          // Generated cards already patched in by the queue; only the slot write-back lands here (151).
           patchOrRefetch(patchBoard, invalidateBoard, {
-              nodePatches: new Map([[source.id, {
-                data: { ...source.data, ...slotPatch }, updatedAt,
-              }]]),
+              nodePatches: new Map([[source.id, { data: { ...source.data, ...slotPatch }, updatedAt, }]]),
             });
         } catch {
           slotWriteFailed = true;

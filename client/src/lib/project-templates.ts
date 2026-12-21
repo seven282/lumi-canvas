@@ -1,4 +1,4 @@
-// Project template catalogue （项目模板， v1.3.2): client mirror of
+// Project template catalogue （项目模板): client mirror of
 
 export const PROJECT_TEMPLATES = [
   { key: "short-drama", label: "短剧项目", desc: "人物资产 + 风格 + 三镜起步", cardCount: 8 },

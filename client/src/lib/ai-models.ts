@@ -1,4 +1,4 @@
-// BYOK AI model presets (v1.6.39, defaults v1.6.40): vendor
+// BYOK AI model presets: vendor
 export interface AiProviderPreset {
   key: string;
   label: string;
@@ -18,11 +18,9 @@ export const AI_PROVIDER_PRESETS: AiProviderPreset[] = [
   { key: "custom", label: "自定义", baseUrl: "", modelHint: "填服务商给的模型名", defaultModel: "" },
 ];
 
-/** Image-to-video vendors (v1.6.58): same config table and
- *  settings dialog as chat models; the composer picker filters
- *  these out, the timeline 图生视频 dialog lists only these.
- *  Base URLs are the vendor roots the server adapters append
- *  their native paths to — all editable. */
+/** Image-to-video vendors: same config table and settings dialog as chat models; the composer picker filters these
+ *  out, the timeline 图生视频 dialog lists only these. Base URLs are the vendor roots the server adapters append their
+ *  native paths to — all editable. */
 export const VIDEO_PROVIDER_PRESETS: AiProviderPreset[] = [
   { key: "kling", label: "可灵 Kling · 视频", baseUrl: "https://api.klingai.com", modelHint: "Key 填 AK:SK 或静态 API Key", defaultModel: "kling-v2-1" },
   { key: "seedance", label: "即梦 Seedance · 视频", baseUrl: "https://ark.cn-beijing.volces.com", modelHint: "火山方舟控制台开通的模型 ID", defaultModel: "doubao-seedance-2-0-260128" },
@@ -53,9 +51,8 @@ export interface AiModelDraftFields {
   model: string;
 }
 
-/** Switching vendor refills address/name/model only where the
- *  user has not typed their own value (empty, or still the
- *  previous vendor's default) — never clobbers typed input. */
+/** Switching vendor refills address/name/model only where the user has not typed their own value (empty, or still
+ *  the previous vendor's default) — never clobbers typed input. */
 export function applyProviderPreset<T extends AiModelDraftFields>(
   draft: T,
   key: string,
@@ -70,22 +67,15 @@ export function applyProviderPreset<T extends AiModelDraftFields>(
     baseUrl:
       key === "custom"
         ? draft.baseUrl
-        : untouched(draft.baseUrl, [previous.baseUrl])
-          ? preset.baseUrl
-          : draft.baseUrl,
-    name: untouched(draft.name, [previous.label]) && key !== "custom"
-      ? preset.label
-      : draft.name,
-    model: untouched(draft.model, [previous.defaultModel])
-      ? preset.defaultModel
-      : draft.model,
+        : untouched(draft.baseUrl, [previous.baseUrl]) ? preset.baseUrl : draft.baseUrl,
+    name: untouched(draft.name, [previous.label]) && key !== "custom" ? preset.label : draft.name,
+    model: untouched(draft.model, [previous.defaultModel]) ? preset.defaultModel : draft.model,
   };
 }
 
 /** Selected chat model per device: "" = built-in, else config id. */
 const SELECTED_KEY = "lumi-ai-model-id";
-/** Fired on rememberAiModelId so the composer picker and the
- *  settings dialog stay in sync without lifting state. */
+/** Fired on rememberAiModelId so the composer picker and the settings dialog stay in sync without lifting state. */
 export const AI_MODEL_CHANGED_EVENT = "lumi-ai-model-changed";
 
 export function rememberedAiModelId(): number | null {
@@ -111,7 +101,7 @@ export function rememberAiModelId(id: number | null): void {
   }
 }
 
-/** Targeted fallback copy per failure reason (item 121). */
+/** Targeted fallback copy per failure reason. */
 export function fellBackNotice(
   reason: string | null | undefined,
   suffix: string,

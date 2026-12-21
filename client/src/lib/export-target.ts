@@ -1,12 +1,9 @@
-// Code/image export target resolution (split from lib/core.ts,
-// review #350 v1.6.54): what the export menu acts on.
+// Code/image export target resolution : what the export menu acts on.
 import { escapeHtml } from "./primitives";
 
-/** What the export menu's 代码 group acts on. The selection is the
- *  scope (Figma/Jimeng export-selected semantics): a selected UI
- *  frame exports its own code, a selected picture card exports that
- *  picture (PNG / image-page HTML) — never some other frame's code —
- *  and only an empty selection falls back to every UI frame. */
+/** What the export menu's 代码 group acts on. The selection is the scope (Figma/Jimeng export-selected semantics): a
+ *  selected UI frame exports its own code, a selected picture card exports that picture (PNG / image-page HTML) —
+ *  never some other frame's code — and only an empty selection falls back to every UI frame. */
 export interface ExportTargetNode {
   id: number;
   kind: string;
@@ -43,20 +40,16 @@ export function resolveCodeExportTarget<T extends ExportTargetNode>(
   };
 }
 
-/** Single-file HTML page for one picture card （视觉稿）: the image is
- *  embedded as a data URL so the file is self-contained offline,
- *  title shown once above it, matching the canvas top label. Only
- *  raster data URLs are embedded; anything else renders no image
- *  rather than an attacker-controlled src. */
+/** Single-file HTML page for one picture card （视觉稿）: the image is embedded as a data URL so the file is
+ *  self-contained offline, title shown once above it, matching the canvas top label. Only raster data URLs are
+ *  embedded; anything else renders no image rather than an attacker-controlled src. */
 export function buildImagePageHtml(opts: {
   title: string;
   boardName: string;
   imageDataUrl: string;
 }): string {
   const title = opts.title.trim() || "未命名";
-  const safeSrc = /^data:image\/(?:png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(
-    opts.imageDataUrl,
-  )
+  const safeSrc = /^data:image\/(?:png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(opts.imageDataUrl,)
     ? opts.imageDataUrl
     : "";
   return `<!doctype html>

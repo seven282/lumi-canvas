@@ -1,4 +1,4 @@
-// Centralised constants （常量集中， v1.2.4): every cap / limit /
+// Centralised constants （常量集中): every cap / limit /
 
 /** Generation parameter presets kept per device. */
 export const GEN_PRESETS_CAP = 12;
@@ -33,9 +33,8 @@ export const INSPECTOR_MIN_W = 260;
 export const INSPECTOR_MAX_W = 480;
 export const INSPECTOR_DEFAULT_W = 320;
 
-/** Duplicate-image detection: perceptual-hash distance at or below
- *  this is the same picture; up to NEAR is a near-duplicate worth
- *  surfacing (labelled, never silently merged). */
+/** Duplicate-image detection: perceptual-hash distance at or below this is the same picture; up to NEAR is a
+ *  near-duplicate worth surfacing (labelled, never silently merged). */
 export const DUPLICATE_EXACT_DISTANCE = 4;
 export const DUPLICATE_NEAR_DISTANCE = 8;
 /** Hash bits in the average hash (8x8), for similarity percentages. */
@@ -46,9 +45,9 @@ export const BATCH_VARIANT_COUNT = 2;
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.6.68";
+export const APP_VERSION = "1.6.69";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "布局修复 + 代码审查第13轮37项：数据正确性、生成图缩略图、图层窗口化、触控与无障碍";
+  "源码削减约52KB回预算内：删失效词条、共享类型与注释合并，不删功能";

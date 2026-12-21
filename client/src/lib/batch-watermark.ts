@@ -1,22 +1,12 @@
-// Batch watermark export （批量打水印， v1.3.1): the single-card
+// Batch watermark export （批量打水印): the single-card
 import { hasCardImage } from "./card-layers";
 import { fetchRequired } from "./export-fetch";
-import { makeZipBlobAsync } from "./zip-async";
-import type { ZipPartEntry } from "./zip-async";
+import { makeZipBlobAsync, type ZipPartEntry } from "./zip-async";
 import { canvasToPngBlob } from "./image-tools";
 import { loadImageElement } from "./image-hash-annotations";
 import { sanitizeFileBase } from "./primitives";
-import {
-exportFileName,
-requestSaveTarget,
-saveBlob,
-saveNoticeText,
-} from "./save-file";
-import {
-drawWatermark,
-normalizeWatermark,
-type WatermarkSettings,
-} from "./watermark";
+import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "./save-file";
+import { drawWatermark, normalizeWatermark, type WatermarkSettings } from "./watermark";
 
 export interface WatermarkTarget {
   kind: string;

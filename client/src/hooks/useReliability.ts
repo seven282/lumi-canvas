@@ -2,8 +2,9 @@ import { api } from "../api";
 import { type OpsLogEntry, parseOpsLog, appendOpsLog, type OfflineAction, type OfflineQueueEntry, enqueueOffline, isRetryableFailure, retryDelayMs } from "../lib/reliability";
 import { MAX_AUTO_RETRIES, SLOW_OP_MS } from "../lib/constants";
 import { applyBoardCachePatch, type PatchBoard } from "../lib/board-patch";
-import { type QueryClient } from "@tanstack/react-query";
-import { useCallback, useRef, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
+import type { QueryClient } from "@tanstack/react-query";
+import { useCallback, useRef, useEffect, type RefObject } from "react";
+import type { ShowNotice, SetIdState } from "../lib/app-shared";
 
 export function useReliability(props: {
   activeBoardId: number | null;
@@ -11,22 +12,19 @@ export function useReliability(props: {
   offlineQueueRef: RefObject<OfflineQueueEntry[]>;
   persistQueue: (next: OfflineQueueEntry[]) => void;
   queryClient: QueryClient;
-  setFreshNodeId: Dispatch<SetStateAction<number | null>>;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  setFreshNodeId: SetIdState;
+  showNotice: ShowNotice;
 }) {
   const { activeBoardId, isOnline, offlineQueueRef, persistQueue, queryClient, setFreshNodeId, showNotice } = props;
-  // Whole-board refetch (review 151): reserved for undo/redo,
-  // snapshot/trash restore, offline-replay reconciliation and
-  // no-cache fallbacks. Every call site names its reason so the
-  // remaining sites stay auditable; ordinary mutations patch
-  // the cache locally through patchBoard instead.
+  // Whole-board refetch: reserved for undo/redo, snapshot/trash restore, offline-replay reconciliation and no-cache
+  // fallbacks. Every call site names its reason so the remaining sites stay auditable; ordinary mutations patch the
+  // cache locally through patchBoard instead.
   const invalidateBoard = useCallback((_reason: string) => {
     void queryClient.invalidateQueries({ queryKey: ["board", activeBoardId] });
     void queryClient.invalidateQueries({ queryKey: ["workspace"] });
   }, [queryClient, activeBoardId]);
-  // Project-list-only refetch: board create/rename/delete and
-  // import/story creation change the workspace list, not the
-  // open board's cards (review 151).
+  // Project-list-only refetch: board create/rename/delete and import/story creation change the workspace list, not
+  // the open board's cards.
   const invalidateWorkspace = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: ["workspace"] });
   }, [queryClient]);
@@ -53,15 +51,7 @@ export function useReliability(props: {
         const log = parseOpsLog(window.localStorage.getItem("canvas-ops-log-v1"));
         window.localStorage.setItem(
           "canvas-ops-log-v1",
-          JSON.stringify(
-            appendOpsLog(log, {
-              kind,
-              action,
-              message,
-              durationMs,
-              at: Date.now(),
-            }),
-          ),
+          JSON.stringify(appendOpsLog(log, { kind, action, message, durationMs, at: Date.now(), }),),
         );
       } catch {
         /* best-effort */
@@ -94,9 +84,8 @@ export function useReliability(props: {
     },
     [persistQueue, recordOpsLocal],
   );
-  /** Run an edit with backoff retry; on unreachable network, queue it
-   *  and resolve with `queuedResult` (marked queued) instead of
-   *  throwing the user's work away. */
+  /** Run an edit with backoff retry; on unreachable network, queue it and resolve with `queuedResult` (marked
+   *  queued) instead of throwing the user's work away. */
   const runEdit = useCallback(
     async <T,>(
       action: OfflineAction,
@@ -122,9 +111,7 @@ export function useReliability(props: {
             attempt < MAX_AUTO_RETRIES &&
             isRetryableFailure(message, navigator.onLine)
           ) {
-            await new Promise((r) =>
-              window.setTimeout(r, retryDelayMs(attempt)),
-            );
+            await new Promise((r) => window.setTimeout(r, retryDelayMs(attempt)),);
             continue;
           }
           break;
@@ -136,20 +123,13 @@ export function useReliability(props: {
         !navigator.onLine || isRetryableFailure(message, true);
       if (unreachable && !/已在其他|锁定|太频繁/.test(message)) {
         queueEdit(action, args, label);
-        showNotice(`网络不稳，「${label}」已保存在本机，联网后自动同步`, {
-          kind: "info",
-        });
+        showNotice(`网络不稳，「${label}」已保存在本机，联网后自动同步`, { kind: "info", });
         return queuedResult;
       }
       if (/已在其他/.test(message)) {
         recordOpsLocal("conflict", action, message);
       } else {
-        recordOpsLocal(
-          "error",
-          action,
-          message,
-          performance.now() - started,
-        );
+        recordOpsLocal("error", action, message, performance.now() - started,);
       }
       throw lastError instanceof Error ? lastError : new Error(message);
     },
@@ -170,9 +150,7 @@ export function useReliability(props: {
           if (entry.action === "updateNode")
             await api.updateNode(a as Parameters<typeof api.updateNode>[0]);
           else if (entry.action === "batchUpdateNodes")
-            await api.batchUpdateNodes(
-              a as Parameters<typeof api.batchUpdateNodes>[0],
-            );
+            await api.batchUpdateNodes(a as Parameters<typeof api.batchUpdateNodes>[0],);
           else if (entry.action === "deleteNode")
             await api.deleteNode(a as Parameters<typeof api.deleteNode>[0]);
           else if (entry.action === "deleteNodes")
@@ -182,31 +160,22 @@ export function useReliability(props: {
           else if (entry.action === "deleteEdge")
             await api.deleteEdge(a as Parameters<typeof api.deleteEdge>[0]);
           else if (entry.action === "updateEdgeLabel")
-            await api.updateEdgeLabel(
-              a as Parameters<typeof api.updateEdgeLabel>[0],
-            );
-          persistQueue(
-            offlineQueueRef.current.filter((e) => e.id !== entry.id),
-          );
+            await api.updateEdgeLabel(a as Parameters<typeof api.updateEdgeLabel>[0],);
+          persistQueue(offlineQueueRef.current.filter((e) => e.id !== entry.id),);
           synced += 1;
         } catch (e) {
           const message = e instanceof Error ? e.message : "";
           if (!navigator.onLine || isRetryableFailure(message, true)) {
             break; // still unreachable: keep the rest queued
           }
-          // Permanent failure (conflict / card gone / validation):
-          // drop it, tell the user, keep syncing the rest.
-          persistQueue(
-            offlineQueueRef.current.filter((x) => x.id !== entry.id),
-          );
+          // Permanent failure (conflict / card gone / validation): drop it, tell the user, keep syncing the rest.
+          persistQueue(offlineQueueRef.current.filter((x) => x.id !== entry.id),);
           recordOpsLocal(
             /已在其他/.test(message) ? "conflict" : "error",
             entry.action,
             `离线「${entry.label}」同步失败：${message}`,
           );
-          showNotice(`离线「${entry.label}」没同步上：${message}`, {
-            kind: "error",
-          });
+          showNotice(`离线「${entry.label}」没同步上：${message}`, { kind: "error", });
         }
       }
     } finally {
@@ -218,19 +187,14 @@ export function useReliability(props: {
     }
   }, [invalidateBoard, persistQueue, recordOpsLocal, showNotice]);
   // Replay on reconnect and once on open (crash/close with a queue).
-  useEffect(() => {
-    if (isOnline) void replayQueue();
-  }, [isOnline, replayQueue]);
+  useEffect(() => { if (isOnline) void replayQueue(); }, [isOnline, replayQueue]);
 
   // Newest updatedAt we know per card (own saves included), so the
   // optimistic-lock token never goes stale between autosave bursts.
   const lastSavedUpdatedAtRef = useRef(new Map<number, string>());
   const markFreshNode = useCallback((id: number) => {
     setFreshNodeId(id);
-    window.setTimeout(
-      () => setFreshNodeId((cur) => (cur === id ? null : cur)),
-      460,
-    );
+    window.setTimeout(() => setFreshNodeId((cur) => (cur === id ? null : cur)), 460,);
   }, []);
 
   return { invalidateBoard, invalidateWorkspace, patchBoard, runEdit, replayQueue, lastSavedUpdatedAtRef, markFreshNode };

@@ -1,10 +1,9 @@
 // Prompt text packs assembled from cards: adapter / character / shot
 // prompts, edit-shot list and frame-title resolution.
 import { animLabel, animSettingsOf } from "./animation";
-import { parseDurationSeconds } from "./primitives";
-import { stripLeadingTitle } from "./primitives";
+import { parseDurationSeconds, stripLeadingTitle } from "./primitives";
 import { isLocked, linkedOfKind, shotImageNode, shotSeqLabel, sortedShots, type LinkedCharacters } from "./node-utils";
-import type { CanvasEdge, CanvasNode } from "./types";
+import type { CanvasEdge, CanvasNode, StringMap } from "./types";
 import { formatModelPrompt, shotPartsOf, shotQcChecks, type EditShot, type QcCheck } from "./video";
 
 export function adapterPack(node: CanvasNode): string {
@@ -36,7 +35,7 @@ d.note ? `备注：${stripLeadingTitle(d.note, node.title)}` : "",
 
 export function characterPack(
 title: string,
-d: Record<string, string>,
+d: StringMap,
 includeTitle = true,
 ): string {
 const field = (v: string | undefined) => stripLeadingTitle(v, title).trim();
@@ -63,9 +62,7 @@ linkedPrompts: CanvasNode[] = [],
 frames: { first?: string; last?: string } = {},
 ): string {
 const d = shot.data;
-const promptParts = linkedPrompts
-.map((c) => (c.data.prompt ?? "").trim())
-.filter(Boolean);
+const promptParts = linkedPrompts .map((c) => (c.data.prompt ?? "").trim()) .filter(Boolean);
 const charBits = linkedCharacters.flatMap((c) => {
 const bits = [(c.data.prompt ?? "").trim() || c.title].filter(Boolean);
 if (isLocked(c) && c.data.consistency) {
@@ -75,8 +72,7 @@ return bits;
 });
 const parts = shotPartsOf(d, [...charBits, ...promptParts], frames);
 if (!d.model) {
-// Generic brief, same shape as before plus the new directing
-// fields （机位/光线/焦段/节拍） folded into the tail.
+// Generic brief, same shape as before plus the new directing fields （机位/光线/焦段/节拍） folded into the tail.
 const tail = [
 d.shotSize ? `景别：${d.shotSize}` : "",
 d.angle ? `机位：${d.angle}` : "",
@@ -124,10 +120,7 @@ title: s.title,
 data: s.data,
 durationSec,
 subjects: linkedCharactersOf(s.id).map((c) => c.title || "未命名"),
-audios: linkedOfKind(nodes, edges, s.id, ["audio"]).map((a) => ({
-title: a.title,
-data: a.data,
-})),
+audios: linkedOfKind(nodes, edges, s.id, ["audio"]).map((a) => ({ title: a.title, data: a.data, })),
 firstFrame: frames.first,
 lastFrame: frames.last,
 animation: (() => {

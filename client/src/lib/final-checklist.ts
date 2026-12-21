@@ -1,4 +1,4 @@
-// Final-cut checklist （成片检查清单， v1.3.0): auto-evaluated
+// Final-cut checklist （成片检查清单): auto-evaluated
 import { dialogueSeconds } from "./dialogue-stats";
 import { subtitleChecks } from "./subtitle-qc";
 
@@ -33,13 +33,7 @@ export interface FinalChecklist {
 
 export function finalChecklist(shots: FinalCheckShot[]): FinalChecklist {
   if (shots.length === 0) {
-    return {
-      items: [],
-      passed: 0,
-      total: 0,
-      ready: false,
-      verdict: "还没有镜头，先加镜头再做成片检查",
-    };
+    return { items: [], passed: 0, total: 0, ready: false, verdict: "还没有镜头，先加镜头再做成片检查", };
   }
   const item = (
     key: string,
@@ -77,19 +71,13 @@ export function finalChecklist(shots: FinalCheckShot[]): FinalChecklist {
     ),
     item(
       "dialogue-fit", "台词读得完",
-      shots.filter(
-        (s) =>
-          s.durationSec > 0 &&
-          dialogueSeconds(s.data.dialogue ?? "") > s.durationSec + 0.5,
-      ),
+      shots.filter((s) => s.durationSec > 0 && dialogueSeconds(s.data.dialogue ?? "") > s.durationSec + 0.5,),
       "台词都在镜头时长内读得完",
       (n) => `${n} 个镜头台词太长，删字或拉长时长`,
     ),
     item(
       "subtitle", "字幕无双重/不截断",
-      shots.filter((s) =>
-        subtitleChecks(s.data, s.durationSec).some((c) => c.status !== "ok"),
-      ),
+      shots.filter((s) => subtitleChecks(s.data, s.durationSec).some((c) => c.status !== "ok"),),
       "字幕单层、完整显示、台词读得完、与台词一致",
       (n) => `${n} 个镜头字幕有问题（双重文字/截断/对不上），镜头质检里一键修复`,
     ),

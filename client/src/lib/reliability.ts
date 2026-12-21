@@ -2,6 +2,7 @@
 // expiry, ops log, board diff, duplicate merge, perf assessment.
 import { OFFLINE_QUEUE_CAP, OPS_LOG_CAP } from "./constants";
 import { parseTags } from "./primitives";
+import type { StringMap } from "./types";
 
 /* ---- Shipwright round: reliability / search index / observability ----
    Pure logic for offline queueing, retry policy, crash-draft expiry,
@@ -9,8 +10,7 @@ import { parseTags } from "./primitives";
    owns storage + network; everything decision-shaped lives here so
    tests/reliability.test.ts can pin it down. */
 
-/** Replay-safe actions: idempotent edits of existing
- *  cards/edges. Creates/generation/uploads excluded. */
+/** Replay-safe actions: idempotent edits of existing cards/edges. Creates/generation/uploads excluded. */
 export const OFFLINE_REPLAYABLE = [
   "updateNode",
   "batchUpdateNodes",
@@ -30,8 +30,7 @@ export interface OfflineQueueEntry {
   label: string;
 }
 
-/** Enqueue coalescing: repeated edits collapse to the
- *  newest payload; deletes dedupe. */
+/** Enqueue coalescing: repeated edits collapse to the newest payload; deletes dedupe. */
 export function enqueueOffline(
   queue: OfflineQueueEntry[],
   entry: OfflineQueueEntry,
@@ -39,28 +38,16 @@ export function enqueueOffline(
   let next = queue;
   if (entry.action === "updateNode") {
     const id = entry.args.id;
-    const prev = next.find(
-      (e) => e.action === "updateNode" && e.args.id === id,
-    );
-    next = next.filter(
-      (e) => !(e.action === "updateNode" && e.args.id === id),
-    );
+    const prev = next.find((e) => e.action === "updateNode" && e.args.id === id,);
+    next = next.filter((e) => !(e.action === "updateNode" && e.args.id === id),);
     if (prev) {
       // Merge, don't replace: a drag (x/y only) after a text edit
       // (data/title) must keep both halves of the offline work.
-      entry = {
-        ...entry,
-        args: { ...prev.args, ...entry.args },
-        queuedAt: prev.queuedAt,
-      };
+      entry = { ...entry, args: { ...prev.args, ...entry.args }, queuedAt: prev.queuedAt, };
     }
   } else if (entry.action === "batchUpdateNodes") {
     // A newer batch supersedes older batches touching the same cards.
-    const ids = new Set(
-      ((entry.args.updates as { id?: number }[] | undefined) ?? []).map(
-        (u) => u.id,
-      ),
-    );
+    const ids = new Set(((entry.args.updates as { id?: number }[] | undefined) ?? []).map((u) => u.id,),);
     const keptUpdates: Record<string, unknown>[] = [];
     next = next.filter((e) => {
       if (e.action !== "batchUpdateNodes") return true;
@@ -75,32 +62,23 @@ export function enqueueOffline(
         ...entry,
         args: {
           ...entry.args,
-          updates: [
-            ...keptUpdates,
-            ...((entry.args.updates as Record<string, unknown>[] | undefined) ?? []),
-          ],
+          updates: [...keptUpdates, ...((entry.args.updates as Record<string, unknown>[] | undefined) ?? []),],
         },
       };
     }
   } else if (entry.action === "deleteNode" || entry.action === "deleteEdge") {
-    next = next.filter(
-      (e) => !(e.action === entry.action && e.args.id === entry.args.id),
-    );
+    next = next.filter((e) => !(e.action === entry.action && e.args.id === entry.args.id),);
   } else if (entry.action === "updateEdgeLabel") {
-    next = next.filter(
-      (e) => !(e.action === "updateEdgeLabel" && e.args.id === entry.args.id),
-    );
+    next = next.filter((e) => !(e.action === "updateEdgeLabel" && e.args.id === entry.args.id),);
   }
   next = [...next, entry];
   // Cap: drop oldest first — the newest edits matter most, and a
   // runaway queue must not blow the localStorage quota.
-  return next.length > OFFLINE_QUEUE_CAP
-    ? next.slice(next.length - OFFLINE_QUEUE_CAP)
-    : next;
+  return next.length > OFFLINE_QUEUE_CAP ? next.slice(next.length - OFFLINE_QUEUE_CAP) : next;
 }
 
-/** Parse a persisted queue; malformed entries drop, never
- *  replay blind (crafted localStorage must not call server). */
+/** Parse a persisted queue; malformed entries drop, never replay blind (crafted localStorage must not call server).
+ */
 export function parseOfflineQueue(raw: string | null): OfflineQueueEntry[] {
   if (!raw) return [];
   try {
@@ -145,15 +123,11 @@ export function isRetryableFailure(message: string, online: boolean): boolean {
   if (!online) return false;
   const m = message.toLowerCase();
   if (
-    /锁定|太频繁|上限|冲突|已在其他|不存在|不合法|太大了|格式|先在|请等/.test(
-      message,
-    )
+    /锁定|太频繁|上限|冲突|已在其他|不存在|不合法|太大了|格式|先在|请等/.test(message,)
   ) {
     return false;
   }
-  return /network|fetch|timeout|timed out|连接|网络|超时|503|502|504|econn|socket|aborted/.test(
-    m,
-  ) || m === "";
+  return /network|fetch|timeout|timed out|连接|网络|超时|503|502|504|econn|socket|aborted/.test(m,) || m === "";
 }
 
 /** Crash-recovery draft: unsaved inspector text persisted locally.
@@ -162,9 +136,8 @@ export function isDraftFresh(savedAt: number, now: number): boolean {
   return savedAt > 0 && now - savedAt < 7 * 24 * 3600_000 && savedAt <= now + 60_000;
 }
 
-/* Local observability: bounded error / slow-operation log kept on
-   device and shown in the 数据与安全 panel. No PII, no card content —
-   action name, short message, duration, time. */
+/* Local observability: bounded error / slow-operation log kept on device and shown in the 数据与安全 panel. No PII, no
+   card content — action name, short message, duration, time. */
 export interface OpsLogEntry {
   kind: "error" | "slow" | "offline" | "conflict";
   action: string;
@@ -172,8 +145,7 @@ export interface OpsLogEntry {
   durationMs: number;
   at: number;
 }
-/** Log desensitization: emails, token-like strings, data
- *  URLs, long ids masked before storage. Mirrored in
+/** Log desensitization: emails, token-like strings, data URLs, long ids masked before storage. Mirrored in
  *  server/src/core.ts, both unit-tested. */
 export function redactLogText(text: string): string {
   return text
@@ -232,9 +204,9 @@ export function summarizeOps(log: OpsLogEntry[]): {
   };
 }
 
-/** Stable data hash (sorted keys, FNV-1a); server computes
- *  the same for snapshot diffs without shipping full data. */
-export function stableDataHash(data: Record<string, string>): string {
+/** Stable data hash (sorted keys, FNV-1a); server computes the same for snapshot diffs without shipping full data.
+ */
+export function stableDataHash(data: StringMap): string {
   const keys = Object.keys(data).sort();
   let hash = 0x811c9dc5;
   const mix = (s: string) => {
@@ -282,14 +254,13 @@ export function diffBoardStates(a: BoardDiffNode[], b: BoardDiffNode[]): BoardDi
   return diff;
 }
 
-/** Merge duplicates into the keeper: tags union, blanks
- *  filled (first non-blank), favourite/lock kept. Keeper
+/** Merge duplicates into the keeper: tags union, blanks filled (first non-blank), favourite/lock kept. Keeper
  *  non-blank values always win. */
 export function mergeDuplicateData(
-  keeper: Record<string, string>,
-  extras: Record<string, string>[],
-): Record<string, string> {
-  const out: Record<string, string> = { ...keeper };
+  keeper: StringMap,
+  extras: StringMap[],
+): StringMap {
+  const out: StringMap = { ...keeper };
   const tags = new Set(parseTags(out.tags));
   for (const extra of extras) {
     for (const t of parseTags(extra.tags)) tags.add(t);
@@ -308,7 +279,7 @@ export function mergeDuplicateData(
 /** Which duplicate to keep by default: the copy carrying the most
  *  information (title, filled fields, tags, favourite, edges). */
 export function duplicateKeeperScore(node: {
-  title: string; data: Record<string, string>; edgeCount?: number;
+  title: string; data: StringMap; edgeCount?: number;
 }): number {
   const filled = Object.values(node.data).filter((v) => v.trim()).length;
   return filled * 2 + parseTags(node.data.tags).length * 3 +
@@ -346,8 +317,7 @@ export interface PerfAssessment {
   suggestions: string[];
 }
 
-/** Performance read-out: only signals the browser exposes
- *  (heap only where performance.memory exists). */
+/** Performance read-out: only signals the browser exposes (heap only where performance.memory exists). */
 export function perfAssessment(input: PerfInput): PerfAssessment {
   const reasons: string[] = [];
   const suggestions: string[] = [];
@@ -377,10 +347,9 @@ export function perfAssessment(input: PerfInput): PerfAssessment {
 }
 
 
-/** Inspector draft restore guard (review #397): localStorage
- *  is untrusted — keep only string values, bounded keys/lengths. */
+/** Inspector draft restore guard: localStorage is untrusted — keep only string values, bounded keys/lengths. */
 export function sanitizeDraft(raw: unknown): {
-  title?: string; data?: Record<string, string>; color?: string;
+  title?: string; data?: StringMap; color?: string;
   savedAt?: number; baseline?: string;
 } {
   if (!raw || typeof raw !== "object") return {};
@@ -392,7 +361,7 @@ export function sanitizeDraft(raw: unknown): {
     out.savedAt = d.savedAt;
   if (typeof d.baseline === "string") out.baseline = d.baseline.slice(0, 200);
   if (d.data && typeof d.data === "object" && !Array.isArray(d.data)) {
-    const data: Record<string, string> = {};
+    const data: StringMap = {};
     for (const [k, v] of Object.entries(d.data as Record<string, unknown>)) {
       if (Object.keys(data).length >= 128) break;
       if (typeof v === "string") data[k.slice(0, 64)] = v.slice(0, 120000);

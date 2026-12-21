@@ -1,4 +1,4 @@
-// Bilingual glossary, part 4 (v1.6.26): domain phrases measured
+// Bilingual glossary, part 4: domain phrases measured
 export const GLOSSARY_D = `
 在=in|如=such as|自动=automatic|手动=manual|按=by|改=change|多=many|层=layer|描述=description|选=select|换=change|看=view
 张=sheets|视频=video|分镜=storyboard|加=add|透明=transparent|元素=element|底=base|空=empty|度=degree|时=when|要求=requirements

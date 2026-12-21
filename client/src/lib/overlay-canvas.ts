@@ -1,5 +1,4 @@
-// Painting added overlay layers onto export canvases (pixels only;
-// the stored image stays clean).
+// Painting added overlay layers onto export canvases (pixels only; the stored image stays clean).
 import { blendCanvas, cardLayersOf, curvedTextLayout, fontPresetOf } from "./card-layers";
 import { roundRectPath } from "./image-canvas";
 import { hexToRgba, strokeColorFor, TEXT_LINE_HEIGHT } from "./text-style";
@@ -9,10 +8,9 @@ import { CONTENT_BLACK, CONTENT_BRAND } from "./tokens";
 export const fontFamily =
   '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif';
 
-/** Merge a card's added text/shape layers onto an export canvas.
- *  Coordinates are card fractions mapped onto the target box, in
- *  stacking order, honouring hidden + opacity. This is the only
- *  place overlays touch pixels — the stored image stays clean. */
+/** Merge a card's added text/shape layers onto an export canvas. Coordinates are card fractions mapped onto the
+ *  target box, in stacking order, honouring hidden + opacity. This is the only place overlays touch pixels — the
+ *  stored image stays clean. */
 export function drawOverlaysOnCanvas(
   ctx: CanvasRenderingContext2D,
   node: CanvasNode,

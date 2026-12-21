@@ -1,5 +1,4 @@
-// Batch-import file classification and placement (split from
-// lib/core.ts, review #350 v1.6.54).
+// Batch-import file classification and placement .
 import { IMPORT_BATCH_CAP } from "./constants";
 
 export type ImportFileKind = "image" | "audio" | "lottie";
@@ -18,8 +17,8 @@ export function classifyImportFile(name: string, mime: string): ImportFileKind |
   return null;
 }
 
-/** One batch import is capped so a whole photo library dropped by
- *  accident cannot flood the board / upload queue. */
+/** One batch import is capped so a whole photo library dropped by accident cannot flood the board / upload queue.
+ */
 
 export interface ImportPlan<T> {
   accepted: { file: T; kind: ImportFileKind }[];

@@ -1,5 +1,4 @@
-// Native-key yield (v1.6.8): split from lib/shortcuts.ts
-// (file-size gate). See shouldYieldNativeKey below.
+// See shouldYieldNativeKey below.
 
 /* ---- Native-key yield (v1.6.8, code-review P0) ---
  * Tab / Space / Enter / arrows belong to the focused control
@@ -23,9 +22,7 @@ export interface KeyTargetInfo {
   isCard?: boolean;
 }
 
-const INTERACTIVE_TAGS = new Set([
-  "BUTTON", "A", "INPUT", "TEXTAREA", "SELECT", "SUMMARY",
-]);
+const INTERACTIVE_TAGS = new Set(["BUTTON", "A", "INPUT", "TEXTAREA", "SELECT", "SUMMARY",]);
 const INTERACTIVE_ROLES = new Set([
   "button", "link", "menuitem", "menuitemcheckbox", "menuitemradio",
   "tab", "checkbox", "radio", "switch", "slider", "spinbutton",
@@ -47,9 +44,8 @@ export function isInteractiveTarget(info: KeyTargetInfo): boolean {
   return info.role != null && INTERACTIVE_ROLES.has(info.role);
 }
 
-/** True when the canvas must NOT claim this key: native focus /
- *  activation / menu / dialog behaviour wins. `overlayOpen`
- *  covers panels & menus whose focus may still sit on body. */
+/** True when the canvas must NOT claim this key: native focus / activation / menu / dialog behaviour wins.
+ *  `overlayOpen` covers panels & menus whose focus may still sit on body. */
 export function shouldYieldNativeKey(
   key: string,
   info: KeyTargetInfo,
@@ -65,9 +61,8 @@ export function shouldYieldNativeKey(
     return true;
   }
   if (!isInteractiveTarget(info)) return false;
-  // A focused card keeps arrow-key nudging (canvas behaviour);
-  // its own handler owns Space/Enter selection, Tab moves on
-  // to the next focusable element natively.
+  // A focused card keeps arrow-key nudging (canvas behaviour); its own handler owns Space/Enter selection, Tab
+  // moves on to the next focusable element natively.
   if (info.isCard && key.startsWith("Arrow")) return false;
   return true;
 }
@@ -81,8 +76,7 @@ export function shouldYieldNativeKey(
 export type FocusZone = "topbar" | "rail" | "canvas";
 export const FOCUS_ZONES: readonly FocusZone[] = ["topbar", "rail", "canvas"];
 
-/** Next mounted zone after `current` (canvas when focus is
- *  nowhere in chrome), wrapping; Shift reverses. */
+/** Next mounted zone after `current` (canvas when focus is nowhere in chrome), wrapping; Shift reverses. */
 export function nextFocusZone(
   available: readonly FocusZone[],
   current: FocusZone | null,

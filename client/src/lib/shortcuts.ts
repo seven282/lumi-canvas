@@ -31,9 +31,8 @@ export function normalizeShortcutKey(raw: string): string | null {
   return key === "=" ? "+" : key;
 }
 
-/** Parse persisted bindings; anything malformed falls back to the
- *  default for that action, and duplicate keys keep the first
- *  action (later ones revert to their default if free). */
+/** Parse persisted bindings; anything malformed falls back to the default for that action, and duplicate keys keep
+ *  the first action (later ones revert to their default if free). */
 export function parseShortcuts(raw: string | null): ShortcutBindings {
   const out: ShortcutBindings = { ...DEFAULT_SHORTCUTS };
   try {
@@ -41,17 +40,14 @@ export function parseShortcuts(raw: string | null): ShortcutBindings {
     if (typeof parsed !== "object" || parsed == null) return out;
     const taken = new Set<string>();
     for (const { key } of SHORTCUT_ACTIONS) {
-      const value = normalizeShortcutKey(
-        String((parsed as Record<string, unknown>)[key] ?? ""),
-      );
+      const value = normalizeShortcutKey(String((parsed as Record<string, unknown>)[key] ?? ""),);
       if (value && !taken.has(value)) {
         out[key] = value;
         taken.add(value);
       }
     }
-    // Actions left on a default that another action claimed move
-    // back only if their default is still free; otherwise keep
-    // the default and let resolve order decide (first wins).
+    // Actions left on a default that another action claimed move back only if their default is still free;
+    // otherwise keep the default and let resolve order decide (first wins).
     return out;
   } catch {
     return out;
@@ -86,9 +82,7 @@ export function rebindShortcut(
   if (!key) {
     return { ok: false, reason: "只能绑单个字母、数字或 + - 等符号键" };
   }
-  const holder = SHORTCUT_ACTIONS.find(
-    (a) => a.key !== action && bindings[a.key] === key,
-  );
+  const holder = SHORTCUT_ACTIONS.find((a) => a.key !== action && bindings[a.key] === key,);
   if (holder) {
     return {
       ok: false,
@@ -99,9 +93,7 @@ export function rebindShortcut(
 }
 
 export function isDefaultShortcuts(bindings: ShortcutBindings): boolean {
-  return SHORTCUT_ACTIONS.every(
-    (a) => bindings[a.key] === DEFAULT_SHORTCUTS[a.key],
-  );
+  return SHORTCUT_ACTIONS.every((a) => bindings[a.key] === DEFAULT_SHORTCUTS[a.key],);
 }
 
 /* ---- Canvas grid density （画布网格密度） --- */
@@ -116,9 +108,7 @@ export const GRID_DENSITIES = [
 export type GridDensity = (typeof GRID_DENSITIES)[number]["key"];
 
 export function gridDensityOf(raw: string | null | undefined): GridDensity {
-  return GRID_DENSITIES.some((g) => g.key === raw)
-    ? (raw as GridDensity)
-    : "standard";
+  return GRID_DENSITIES.some((g) => g.key === raw) ? (raw as GridDensity) : "standard";
 }
 
 /** Dot spacing in world px for a density (0 = no dots). */
@@ -132,8 +122,7 @@ export function nextGridDensity(density: GridDensity): GridDensity {
   return order[(idx + 1) % order.length] ?? "standard";
 }
 
-/* Alt+M minimap toggle (v1.6.2): fixed combo, e.code-matched
- * (macOS Option+M types µ); modifiers/composition disqualify. */
+/* Alt+M minimap toggle: fixed combo, e.code-matched (macOS Option+M types µ); modifiers/composition disqualify. */
 export function isMinimapToggleKey(e: {
   altKey: boolean; ctrlKey: boolean; metaKey: boolean;
   shiftKey: boolean; code: string; isComposing?: boolean;

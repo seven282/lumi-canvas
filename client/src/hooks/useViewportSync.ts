@@ -1,12 +1,6 @@
-// Pan-settle viewport sync (v1.6.55): thin effect shell over
+// Pan-settle viewport sync: thin effect shell over
 import { api } from "../api";
-import {
-  fetchViewportSlice,
-  mergeViewportSlice,
-  shouldFetchViewport,
-  visibleWorldRect,
-  type WorldRect,
-} from "../lib/viewport-merge";
+import { fetchViewportSlice, mergeViewportSlice, shouldFetchViewport, visibleWorldRect, type WorldRect } from "../lib/viewport-merge";
 import type { BoardData, Viewport } from "../lib/types";
 import { useEffect, useRef } from "react";
 import type { QueryClient } from "@tanstack/react-query";
@@ -28,10 +22,7 @@ export function useViewportSync(props: {
     activeBoardId, boardLoaded, canvasSize, hasOverrides, isOnline,
     mutating, panning, queryClient, queuedEdits, viewport,
   } = props;
-  const lastRef = useRef<{ boardId: number | null; rect: WorldRect | null }>({
-    boardId: null,
-    rect: null,
-  });
+  const lastRef = useRef<{ boardId: number | null; rect: WorldRect | null }>({ boardId: null, rect: null, });
   const boardRef = useRef(activeBoardId);
   boardRef.current = activeBoardId;
   useEffect(() => {
@@ -59,12 +50,7 @@ export function useViewportSync(props: {
         try {
           const { slice, complete } = await fetchViewportSlice(
             (offset) =>
-              api.getBoardViewport({
-                boardId,
-                ...rect,
-                limit: 500,
-                offset,
-              }),
+              api.getBoardViewport({ boardId, ...rect, limit: 500, offset, }),
             500,
           );
           if (boardRef.current !== boardId) return;

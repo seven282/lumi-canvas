@@ -13,8 +13,7 @@ export interface ReferenceAnnotation {
 const clamp01 = (v: number) =>
   Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;
 
-/** Where on the picture a circle sits, in words a prompt can use:
- *  thirds grid （左上 / 上中 / … / 中央）. */
+/** Where on the picture a circle sits, in words a prompt can use: thirds grid （左上 / 上中 / … / 中央）. */
 export function annotationRegionLabel(a: ReferenceAnnotation): string {
   const cx = clamp01(a.x + a.w / 2);
   const cy = clamp01(a.y + a.h / 2);
@@ -26,8 +25,7 @@ export function annotationRegionLabel(a: ReferenceAnnotation): string {
   return `${col}${row}`;
 }
 
-/** Numbered note lines matching the circles burned into the
- *  reference picture: `1. [左上] 耳朵再小一点`. Circles without a
+/** Numbered note lines matching the circles burned into the reference picture: `1. [左上] 耳朵再小一点`. Circles without a
  *  note still count — the mark itself says "pay attention here". */
 export function annotationNoteLines(
   annotations: ReferenceAnnotation[],
@@ -38,9 +36,8 @@ export function annotationNoteLines(
   });
 }
 
-/** The instruction text sent with the reference payload; "" when
- *  the card has no annotations, so unmarked references are
- *  byte-identical to before. Capped to the server schema bound. */
+/** The instruction text sent with the reference payload; "" when the card has no annotations, so unmarked
+ *  references are byte-identical to before. Capped to the server schema bound. */
 export function referenceAnnotationInstruction(
   title: string,
   annotations: ReferenceAnnotation[],
@@ -56,8 +53,7 @@ export function referenceAnnotationInstruction(
 
 /** Minimal 2D context shape the painter needs (fakeable in tests). */
 export interface AnnotationMarkCtx {
-  // unknown: the real ctx accepts gradients/patterns too; we only
-  // ever assign plain colour strings.
+  // unknown: the real ctx accepts gradients/patterns too; we only ever assign plain colour strings.
   strokeStyle: unknown;
   fillStyle: unknown;
   lineWidth: number;
@@ -80,9 +76,8 @@ export interface AnnotationMarkCtx {
   fillText(text: string, x: number, y: number): void;
 }
 
-/** Burn numbered orange circles into the reference picture copy
- *  sent for vision description, so the model can tie each note to
- *  the spot it marks. The card's own image is never touched. */
+/** Burn numbered orange circles into the reference picture copy sent for vision description, so the model can tie
+ *  each note to the spot it marks. The card's own image is never touched. */
 export function drawAnnotationMarks(
   ctx: AnnotationMarkCtx,
   width: number,

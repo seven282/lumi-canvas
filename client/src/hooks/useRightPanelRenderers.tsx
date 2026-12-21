@@ -4,15 +4,16 @@ import { Inspector } from "../components/panels/Inspector";
 import { referenceNodeFor, referencePayloadFor } from "../lib/image-tools";
 import { frameMembers } from "../lib/node-utils";
 import { measureTextHeight, textStyleOf } from "../lib/text-style";
-import { type UseMutationResult } from "@tanstack/react-query";
-import { type RefObject, type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode, type CanvasEdge } from "../lib/types";
-import { type PatchBoard } from "../lib/board-patch";
+import type { UseMutationResult } from "@tanstack/react-query";
+import type { RefObject, Dispatch, SetStateAction } from "react";
+import type { CanvasNode, CanvasEdge, StringMap } from "../lib/types";
+import type { PatchBoard } from "../lib/board-patch";
+import type { ShowNotice, UpdateNodeMutation, SetSelectedId, InvalidateBoard, SetBoolState, SetIdState, Setter } from "../lib/app-shared";
 
 export function useRightPanelRenderers(props: {
   activeBoardId: number | null;
   aiPresence: { mounted: boolean; leaving: boolean; };
-  createAngleSlots: (character: CanvasNode) => Promise<Record<string, string>>;
+  createAngleSlots: (character: CanvasNode) => Promise<StringMap>;
   edges: CanvasEdge[];
   exportVideoPack: (shot: CanvasNode) => Promise<void>;
   flushInspector: () => Promise<boolean>;
@@ -23,7 +24,7 @@ export function useRightPanelRenderers(props: {
   inspectorNode: CanvasNode | null;
   inspectorPresence: { mounted: boolean; leaving: boolean; };
   inspectorWidth: number;
-  invalidateBoard: (reason: string) => void;
+  invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
   lastSavedUpdatedAtRef: RefObject<Map<number, string>>;
   linkedAudioOf: (shotId: number) => CanvasNode[];
@@ -38,12 +39,12 @@ export function useRightPanelRenderers(props: {
   selectedImageRefs: CanvasNode[];
   setInspectorWidth: (w: number) => void;
   setOpenPanel: Dispatch<SetStateAction<{ kind: "generate" | "inspector"; nodeId: number; } | null>>;
-  setSelectedId: (id: number | null) => void;
-  setShowAiChat: Dispatch<SetStateAction<boolean>>;
-  setUiEditorId: Dispatch<SetStateAction<number | null>>;
-  setVariantInstruction: Dispatch<SetStateAction<string>>;
-  setVariantNodeId: Dispatch<SetStateAction<number | null>>;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  setSelectedId: SetSelectedId;
+  setShowAiChat: SetBoolState;
+  setUiEditorId: SetIdState;
+  setVariantInstruction: Setter<string>;
+  setVariantNodeId: SetIdState;
+  showNotice: ShowNotice;
   toggleShotLink: (shot: CanvasNode, target: CanvasNode) => Promise<void>;
   runPromptAb: (
     node: CanvasNode,
@@ -51,7 +52,7 @@ export function useRightPanelRenderers(props: {
     instructionB: string,
     orientation: "portrait" | "square" | "landscape",
   ) => Promise<void>;
-  updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
+  updateNode: UpdateNodeMutation;
 }) {
   const {
     activeBoardId, aiPresence, createAngleSlots, edges, exportVideoPack, flushInspector,
@@ -70,14 +71,10 @@ export function useRightPanelRenderers(props: {
           leaving={inspectorPresence.leaving}
           node={node}
           linkedCharacters={
-            node.kind === "shot"
-              ? linkedCharactersOf(node.id)
-              : []
+            node.kind === "shot" ? linkedCharactersOf(node.id) : []
           }
           linkedPrompts={
-            node.kind === "shot"
-              ? linkedPromptsOf(node.id)
-              : []
+            node.kind === "shot" ? linkedPromptsOf(node.id) : []
           }
           linkedAudio={node.kind === "shot" ? linkedAudioOf(node.id) : []}
           onToggleShotLink={(target) => void toggleShotLink(node, target)}
@@ -85,9 +82,7 @@ export function useRightPanelRenderers(props: {
           onOpenUiDesign={() => setUiEditorId(node.id)}
           onPickLottie={() => pickLottieFor(node.id)}
           memberCount={
-            node.kind === "frame"
-              ? frameMembers(node, nodes).length
-              : 0
+            node.kind === "frame" ? frameMembers(node, nodes).length : 0
           }
           width={inspectorWidth}
           onWidthChange={setInspectorWidth}
@@ -96,21 +91,13 @@ export function useRightPanelRenderers(props: {
           onSave={async (patch) => {
             const known = lastSavedUpdatedAtRef.current.get(node.id);
             const expectedUpdatedAt =
-              known && Date.parse(known) > Date.parse(node.updatedAt)
-                ? known
-                : node.updatedAt;
+              known && Date.parse(known) > Date.parse(node.updatedAt) ? known : node.updatedAt;
             await updateNode.mutateAsync({
               id: node.id,
               expectedUpdatedAt,
               ...patch,
               ...(node.kind === "text"
-                ? {
-                    h: measureTextHeight(
-                      patch.data.text ?? "",
-                      node.w,
-                      textStyleOf(patch.data),
-                    ),
-                  }
+                ? { h: measureTextHeight(patch.data.text ?? "", node.w, textStyleOf(patch.data),), }
                 : {}),
             });
           }}
@@ -149,12 +136,8 @@ export function useRightPanelRenderers(props: {
               instruction,
               orientation,
               seed: seed || undefined,
-              reference: useReference
-                ? await referencePayloadFor(referenceNodeFor(node, nodes, edges))
-                : undefined,
-              styleReference: styleRefNode
-                ? await referencePayloadFor(styleRefNode)
-                : undefined,
+              reference: useReference ? await referencePayloadFor(referenceNodeFor(node, nodes, edges)) : undefined,
+              styleReference: styleRefNode ? await referencePayloadFor(styleRefNode) : undefined,
               styleRefWeight,
             });
           })();

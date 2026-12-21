@@ -1,10 +1,8 @@
-// Runtime validation for localStorage payloads, split from
-// prefs.ts (which re-exports these; importers unchanged).
+// Runtime validation for localStorage payloads, split from prefs.ts (which re-exports these; importers unchanged).
 import { isRecord } from "./primitives";
-import type { Board, BoardData } from "./types";
+import type { Board, BoardData, StringMap } from "./types";
 
-/** Parsers check structure field by field and drop bad
- *  entries — a corrupted cache must not crash the offline
+/** Parsers check structure field by field and drop bad entries — a corrupted cache must not crash the offline
  *  fallback or push bad values into card data. */
 
 function isFiniteNumber(value: unknown): value is number {
@@ -14,7 +12,7 @@ function isFiniteNumber(value: unknown): value is number {
 /** True when every value is a string (card data invariant). */
 export function isStringRecord(
   value: unknown,
-): value is Record<string, string> {
+): value is StringMap {
   return (
     isRecord(value) &&
     Object.values(value).every((v) => typeof v === "string")
@@ -22,9 +20,9 @@ export function isStringRecord(
 }
 
 /** Keep only the string-valued entries of a stored record. */
-export function stringRecordOf(value: unknown): Record<string, string> {
+export function stringRecordOf(value: unknown): StringMap {
   if (!isRecord(value)) return {};
-  const out: Record<string, string> = {};
+  const out: StringMap = {};
   for (const [key, v] of Object.entries(value)) {
     if (typeof v === "string") out[key] = v;
   }
@@ -33,16 +31,15 @@ export function stringRecordOf(value: unknown): Record<string, string> {
 
 export interface InspectorDraft {
   title?: string;
-  data?: Record<string, string>;
+  data?: StringMap;
   color?: string;
   savedAt: number;
   baseline?: string;
 }
 
-/** Parse a stored inspector draft (`canvas-draft-<nodeId>`).
- *  Null when unparseable or not an object; wrong-typed fields
- *  are dropped, non-string data values are filtered out so
- *  the restored draft always satisfies the card-data shape. */
+/** Parse a stored inspector draft (`canvas-draft-<nodeId>`). Null when unparseable or not an object; wrong-typed
+ *  fields are dropped, non-string data values are filtered out so the restored draft always satisfies the card-data
+ *  shape. */
 export function parseInspectorDraft(raw: string | null): InspectorDraft | null {
   if (!raw) return null;
   let parsed: unknown;
@@ -52,9 +49,7 @@ export function parseInspectorDraft(raw: string | null): InspectorDraft | null {
     return null;
   }
   if (!isRecord(parsed)) return null;
-  const draft: InspectorDraft = {
-    savedAt: isFiniteNumber(parsed.savedAt) ? parsed.savedAt : 0,
-  };
+  const draft: InspectorDraft = { savedAt: isFiniteNumber(parsed.savedAt) ? parsed.savedAt : 0, };
   if (typeof parsed.title === "string") draft.title = parsed.title;
   if (isRecord(parsed.data)) draft.data = stringRecordOf(parsed.data);
   if (typeof parsed.color === "string") draft.color = parsed.color;
@@ -72,9 +67,7 @@ export interface OfflineCache {
 function parseCachedBoard(value: unknown): Board | null {
   if (!isRecord(value)) return null;
   if (
-    !isFiniteNumber(value.id) ||
-    typeof value.name !== "string" ||
-    !isFiniteNumber(value.nodeCount) ||
+    !isFiniteNumber(value.id) || typeof value.name !== "string" || !isFiniteNumber(value.nodeCount) ||
     typeof value.updatedAt !== "string"
   ) {
     return null;
@@ -83,8 +76,7 @@ function parseCachedBoard(value: unknown): Board | null {
     id: value.id,
     name: value.name,
     nodeCount: value.nodeCount,
-    // Caches written before boards carried a revision have no
-    // rev; 0 marks "unknown" and loses any revision check.
+    // Caches written before boards carried a revision have no rev; 0 marks "unknown" and loses any revision check.
     rev: isFiniteNumber(value.rev) ? value.rev : 0,
     updatedAt: value.updatedAt,
   };
@@ -133,9 +125,7 @@ function parseCachedEdge(
 ): BoardData["edges"][number] | null {
   if (!isRecord(value)) return null;
   if (
-    !isFiniteNumber(value.id) ||
-    !isFiniteNumber(value.fromId) ||
-    !isFiniteNumber(value.toId)
+    !isFiniteNumber(value.id) || !isFiniteNumber(value.fromId) || !isFiniteNumber(value.toId)
   ) {
     return null;
   }
@@ -147,12 +137,10 @@ function parseCachedEdge(
   };
 }
 
-/** Parse the offline workspace cache (`canvas-offline-cache`).
- *  Null when anything structural is off — boards/boardData
- *  must be arrays of well-formed entries, boardId a finite
- *  number — so the caller falls back to the error/retry UI
- *  instead of crashing on a corrupted cache. Individual
- *  malformed boards/nodes/edges are dropped, not fatal. */
+/** Parse the offline workspace cache (`canvas-offline-cache`). Null when anything structural is off —
+ *  boards/boardData must be arrays of well-formed entries, boardId a finite number — so the caller falls back to
+ *  the error/retry UI instead of crashing on a corrupted cache. Individual malformed boards/nodes/edges are
+ *  dropped, not fatal. */
 export function parseOfflineCache(raw: string | null): OfflineCache | null {
   if (!raw) return null;
   let parsed: unknown;
@@ -172,9 +160,7 @@ export function parseOfflineCache(raw: string | null): OfflineCache | null {
   ) {
     return null;
   }
-  const boards = parsed.boards
-    .map(parseCachedBoard)
-    .filter((b): b is Board => b !== null);
+  const boards = parsed.boards .map(parseCachedBoard) .filter((b): b is Board => b !== null);
   const nodes = parsed.boardData.nodes
     .map(parseCachedNode)
     .filter((n): n is BoardData["nodes"][number] => n !== null);
@@ -189,14 +175,9 @@ export function parseOfflineCache(raw: string | null): OfflineCache | null {
       edges,
       // Pre-revision caches have no rev; 0 loses revision checks.
       rev: isFiniteNumber(parsed.boardData.rev) ? parsed.boardData.rev : 0,
-      // Completeness markers (item 106); older caches default
-      // to "everything cached is everything there is".
-      totalNodes: isFiniteNumber(parsed.boardData.totalNodes)
-        ? parsed.boardData.totalNodes
-        : nodes.length,
-      totalEdges: isFiniteNumber(parsed.boardData.totalEdges)
-        ? parsed.boardData.totalEdges
-        : edges.length,
+      // Completeness markers; older caches default to "everything cached is everything there is".
+      totalNodes: isFiniteNumber(parsed.boardData.totalNodes) ? parsed.boardData.totalNodes : nodes.length,
+      totalEdges: isFiniteNumber(parsed.boardData.totalEdges) ? parsed.boardData.totalEdges : edges.length,
       truncated: parsed.boardData.truncated === true,
     },
     savedAt: isFiniteNumber(parsed.savedAt) ? parsed.savedAt : 0,

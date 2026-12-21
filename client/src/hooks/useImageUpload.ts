@@ -3,20 +3,21 @@ import { classifyImportFile } from "../lib/import-files";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { processImageFile } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
-import { type UseMutationResult } from "@tanstack/react-query";
+import type { UseMutationResult } from "@tanstack/react-query";
 import { useCallback, type RefObject } from "react";
+import type { ShowNotice, SetSelectedId, InvalidateBoard, RevealSpot } from "../lib/app-shared";
 
 export function useImageUpload(props: {
   activeBoardId: number | null;
   centerWorld: () => { x: number; y: number; };
   fileInputRef: RefObject<HTMLInputElement | null>;
   findFreeSpot: (w: number, h: number, center: { x: number; y: number; }) => { x: number; y: number; };
-  invalidateBoard: (reason: string) => void;
+  invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
   markFreshNode: (id: number) => void;
-  revealSpot: (x: number, y: number, w: number, h: number) => void;
-  setSelectedId: (id: number | null) => void;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  revealSpot: RevealSpot;
+  setSelectedId: SetSelectedId;
+  showNotice: ShowNotice;
   uploadImage: UseMutationResult<{ imageUrl: string; thumbUrl: string | null; imageBlobKey: string; thumbBlobKey: string | null; updatedAt: string; }, Error, { nodeId: number; dataBase64: string; mimeType: string; thumbBase64?: string | undefined; thumbMimeType?: string | undefined; }, unknown>;
   uploadSpotRef: RefObject<{ x: number; y: number; } | null>;
   uploadTargetRef: RefObject<number | null>;
@@ -69,8 +70,7 @@ export function useImageUpload(props: {
         target = node.id;
         setSelectedId(node.id);
         markFreshNode(node.id);
-        // Card lands locally now; the upload mutation patches
-        // its image in when it returns (151).
+        // Card lands locally now; the upload mutation patches its image in when it returns (151).
         patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node] });
       }
       uploadImage.mutate({

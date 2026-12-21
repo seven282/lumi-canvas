@@ -1,4 +1,4 @@
-// Smart search suggestions （智能搜索建议， v1.3.1): what to type
+// Smart search suggestions （智能搜索建议): what to type
 
 export interface SearchSuggestion {
   query: string;
@@ -20,9 +20,7 @@ function topCounts(values: string[], limit: number): [string, number][] {
     if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   // Count desc; ties keep first-seen order (stable sort).
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, limit);
+  return [...counts.entries()] .sort((a, b) => b[1] - a[1]) .slice(0, limit);
 }
 
 /** Empty-query suggestions: the board's own vocabulary, most used
@@ -54,11 +52,7 @@ function editDistance(a: string, b: string): number {
     rows[0] = j;
     for (let i = 1; i <= a.length; i++) {
       const cur = rows[i] ?? 0;
-      rows[i] = Math.min(
-        cur + 1,
-        (rows[i - 1] ?? 0) + 1,
-        prev + (a[i - 1] === b[j - 1] ? 0 : 1),
-      );
+      rows[i] = Math.min(cur + 1, (rows[i - 1] ?? 0) + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1),);
       prev = cur;
     }
   }
@@ -92,8 +86,7 @@ export function querySuggestions(
       push({ query: `类型:${label}`, label: `只看${label}`, hint: `${n} 张` });
     }
   }
-  // Typo correction against tags + title words, only for short
-  // single-token queries where a near miss is plausible.
+  // Typo correction against tags + title words, only for short single-token queries where a near miss is plausible.
   if (!/\s/.test(q) && q.length >= 2 && out.length === 0) {
     const vocab = [
       ...allTags.map(([tag]) => tag),

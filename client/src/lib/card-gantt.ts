@@ -1,4 +1,4 @@
-// Gantt view maths （甘特图， v1.3.2): each card spans data.start →
+// Gantt view maths （甘特图): each card spans data.start →
 import { dayNumber, normalizeDue, todayKey } from "./card-due";
 
 export interface GanttCard {
@@ -16,7 +16,7 @@ export interface GanttRow<T extends GanttCard = GanttCard> {
   leftPct: number;
   widthPct: number;
   days: number;
-  /** 0..1 from workflow status: 待做 0 / 进行中 .5 / 待确认 .8 / 已完成 1. */
+  /** 0..1 from workflow status: 待做 0 / 进行中.5 / 待确认.8 / 已完成 1. */
   progress: number;
   overdue: boolean;
   done: boolean;
@@ -47,12 +47,7 @@ export function startOf(data: Record<string, string>): string {
   return normalizeDue(data.start);
 }
 
-const PROGRESS: Record<string, number> = {
-  todo: 0,
-  doing: 0.5,
-  review: 0.8,
-  done: 1,
-};
+const PROGRESS: Record<string, number> = { todo: 0, doing: 0.5, review: 0.8, done: 1, };
 
 export function ganttModel<T extends GanttCard>(
   cards: T[],
@@ -70,18 +65,9 @@ export function ganttModel<T extends GanttCard>(
     }
     const from = start || due;
     const to = due || start;
-    dated.push({
-      card,
-      start: from <= to ? from : to,
-      end: from <= to ? to : from,
-    });
+    dated.push({ card, start: from <= to ? from : to, end: from <= to ? to : from, });
   }
-  dated.sort(
-    (a, b) =>
-      a.start.localeCompare(b.start) ||
-      a.end.localeCompare(b.end) ||
-      a.card.id - b.card.id,
-  );
+  dated.sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.card.id - b.card.id,);
   if (dated.length === 0) {
     return {
       rows: [],
@@ -95,14 +81,8 @@ export function ganttModel<T extends GanttCard>(
   }
   // Pad the range by a day each side so bars never touch the edges,
   // and always include today so the marker is meaningful.
-  const firstDay = Math.min(
-    dayNumber(dated[0]?.start ?? today),
-    dayNumber(today),
-  ) - 1;
-  const lastDay = Math.max(
-    ...dated.map((d) => dayNumber(d.end)),
-    dayNumber(today),
-  ) + 1;
+  const firstDay = Math.min(dayNumber(dated[0]?.start ?? today), dayNumber(today),) - 1;
+  const lastDay = Math.max(...dated.map((d) => dayNumber(d.end)), dayNumber(today),) + 1;
   const totalDays = lastDay - firstDay + 1;
   const pct = (day: number) => ((day - firstDay) / totalDays) * 100;
   const rows = dated.map(({ card, start, end }) => {

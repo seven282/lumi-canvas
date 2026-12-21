@@ -1,4 +1,4 @@
-// Image format conversion （格式转换， v1.2.7): the export
+// Image format conversion （格式转换): the export
 
 import { CONTENT_PAPER } from "./tokens";
 export const IMAGE_FORMATS = [
@@ -10,9 +10,7 @@ export const IMAGE_FORMATS = [
 export type ImageFormat = (typeof IMAGE_FORMATS)[number]["key"];
 
 export function imageFormatOf(raw: string | null | undefined): ImageFormat {
-  return IMAGE_FORMATS.some((f) => f.key === raw)
-    ? (raw as ImageFormat)
-    : "png";
+  return IMAGE_FORMATS.some((f) => f.key === raw) ? (raw as ImageFormat) : "png";
 }
 
 export function formatMeta(format: ImageFormat) {
@@ -31,10 +29,9 @@ export function filenameForFormat(filename: string, format: ImageFormat): string
   return filename.replace(/\.[a-z0-9]+$/i, "") + `.${ext}`;
 }
 
-/** Encode a canvas in the chosen format. Returns the blob plus
- *  the format actually produced (WebP encode unsupported on some
- *  older WebViews silently yields PNG — detect via blob.type and
- *  report honestly so the filename matches the bytes). */
+/** Encode a canvas in the chosen format. Returns the blob plus the format actually produced (WebP encode
+ *  unsupported on some older WebViews silently yields PNG — detect via blob.type and report honestly so the
+ *  filename matches the bytes). */
 export async function canvasToFormatBlob(
   canvas: HTMLCanvasElement,
   format: ImageFormat,
@@ -54,11 +51,7 @@ export async function canvasToFormatBlob(
     source = flat;
   }
   const blob = await new Promise<Blob | null>((resolve) => {
-    source.toBlob(
-      resolve,
-      meta.mime,
-      meta.lossy ? encoderQuality(qualityPercent) : undefined,
-    );
+    source.toBlob(resolve, meta.mime, meta.lossy ? encoderQuality(qualityPercent) : undefined,);
   });
   if (!blob) return null;
   const actual: ImageFormat =

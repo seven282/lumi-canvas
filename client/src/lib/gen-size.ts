@@ -1,5 +1,5 @@
-// Batch generation sizes （生成批量改尺寸， v1.2.9): one tap sets the
-import type { GenOrientation } from "./types";
+// Batch generation sizes （生成批量改尺寸): one tap sets the
+import type { GenOrientation, StringMap } from "./types";
 
 export const GEN_SIZE_PRESETS = [
   { key: "9:16", label: "竖版 9:16", ratio: 9 / 16, orientation: "portrait" },
@@ -16,7 +16,7 @@ export function genSizeOf(key: string | undefined) {
 
 /** Orientation a card's stored genSize asks the generate panel for. */
 export function genOrientationOf(
-  data: Record<string, string>,
+  data: StringMap,
 ): GenOrientation | null {
   return genSizeOf(data.genSize)?.orientation ?? null;
 }
@@ -24,12 +24,11 @@ export function genOrientationOf(
 export const clampSize = (v: number, lo: number) =>
   Math.round(Math.min(3000, Math.max(lo, v)));
 
-/** Patches for a batch size change: data.genSize + reshaped frame.
- *  Unknown preset keys change nothing. */
+/** Patches for a batch size change: data.genSize + reshaped frame. Unknown preset keys change nothing. */
 export function genSizePatches(
-  targets: { id: number; w: number; h: number; data: Record<string, string> }[],
+  targets: { id: number; w: number; h: number; data: StringMap }[],
   key: string,
-): { id: number; w: number; h: number; data: Record<string, string> }[] {
+): { id: number; w: number; h: number; data: StringMap }[] {
   const preset = genSizeOf(key);
   if (!preset) return [];
   return targets.map((t) => {

@@ -3,12 +3,13 @@
 import { MAX_OVERLAY_LAYERS } from "./constants";
 import { clamp, safeColor } from "./primitives";
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER, CONTENT_SHAPE_FILL } from "./tokens";
+import type { StringMap } from "./types";
 export { MAX_OVERLAY_LAYERS };
 
 /** Structural minimum the layer logic needs from a card. */
 export interface LayerNodeInput {
   kind: string;
-  data: Record<string, string>;
+  data: StringMap;
   imageUrl: string | null;
 }
 
@@ -29,7 +30,7 @@ export interface ShapeStyle {
   opacity: number;
   rotation: number;
 }
-export function shapeStyleOf(data: Record<string, string>): ShapeStyle {
+export function shapeStyleOf(data: StringMap): ShapeStyle {
   const num = (raw: string | undefined, fallback: number, lo: number, hi: number) => {
     const v = Number(raw);
     return Number.isFinite(v) ? clamp(v, lo, hi) : fallback;
@@ -44,7 +45,7 @@ export function shapeStyleOf(data: Record<string, string>): ShapeStyle {
     rotation: num(data.rotation, 0, -360, 360),
   };
 }
-export function shapeStyleData(style: ShapeStyle): Record<string, string> {
+export function shapeStyleData(style: ShapeStyle): StringMap {
   return {
     shapeType: style.shapeType,
     fill: style.fill,
@@ -56,12 +57,9 @@ export function shapeStyleData(style: ShapeStyle): Record<string, string> {
   };
 }
 
-// Card-internal layers （卡内图层）: 图层 belongs to ONE card
-// (background/image/text/shapes/stroke); canvas-wide card
-// stacking is the separate 卡片列表. Built-in layer state in
-// data.layerState; user overlays in data.layers (movable,
-// never burned into the image; export merges them); order
-// (bottom-first) in data.layerOrder.
+// Card-internal layers （卡内图层）: 图层 belongs to ONE card (background/image/text/shapes/stroke); canvas-wide card
+// stacking is the separate 卡片列表. Built-in layer state in data.layerState; user overlays in data.layers (movable,
+// never burned into the image; export merges them); order (bottom-first) in data.layerOrder.
 
 export type CardLayerType = "background" | "image" | "text" | "shape" | "stroke";
 
@@ -165,9 +163,8 @@ export function newOverlayLayer(type: "text" | "shape", count: number): OverlayL
   };
 }
 
-/** Parse caches: cardLayersOf runs per visible card per
- *  render; keyed by raw strings, bounded. Returned values
- *  are shared — callers must not mutate them. */
+/** Parse caches: cardLayersOf runs per visible card per render; keyed by raw strings, bounded. Returned values are
+ *  shared — callers must not mutate them. */
 const parseCache = new Map<string, unknown>();
 function cachedParse<T>(key: string, compute: () => T): T {
   const hit = parseCache.get(key);
@@ -178,11 +175,11 @@ function cachedParse<T>(key: string, compute: () => T): T {
   return value;
 }
 
-export function parseOverlayLayers(data: Record<string, string>): OverlayLayer[] {
+export function parseOverlayLayers(data: StringMap): OverlayLayer[] {
   return cachedParse(`ov:${data.layers ?? ""}`, () => parseOverlayLayersRaw(data));
 }
 
-function parseOverlayLayersRaw(data: Record<string, string>): OverlayLayer[] {
+function parseOverlayLayersRaw(data: StringMap): OverlayLayer[] {
   try {
     const parsed: unknown = JSON.parse(data.layers ?? "[]");
     if (!Array.isArray(parsed)) return [];
@@ -272,11 +269,11 @@ export function serializeOverlayLayers(layers: OverlayLayer[]): string {
   );
 }
 
-export function parseLayerState(data: Record<string, string>): Record<string, BuiltinLayerState> {
+export function parseLayerState(data: StringMap): Record<string, BuiltinLayerState> {
   return cachedParse(`ls:${data.layerState ?? ""}`, () => parseLayerStateRaw(data));
 }
 
-function parseLayerStateRaw(data: Record<string, string>): Record<string, BuiltinLayerState> {
+function parseLayerStateRaw(data: StringMap): Record<string, BuiltinLayerState> {
   try {
     const parsed: unknown = JSON.parse(data.layerState ?? "{}");
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
@@ -353,8 +350,7 @@ function cardLayersOfRaw(node: LayerNodeInput): CardLayer[] {
       blend: blendModeOf(ov.blend), shadow: ov.shadow ?? 0,
     });
   }
-  // Default stack: built-ins in kind order, overlays above the card
-  // content but under the stroke frame.
+  // Default stack: built-ins in kind order, overlays above the card content but under the stroke frame.
   const defaults = [
     ...builtins.filter((b) => b.id !== "stroke").map((b) => b.id),
     ...overlays.map((o) => o.id),
@@ -371,10 +367,7 @@ function cardLayersOfRaw(node: LayerNodeInput): CardLayer[] {
   } catch {
     /* keep defaults */
   }
-  return order.flatMap((id) => {
-    const layer = byId.get(id);
-    return layer ? [layer] : [];
-  });
+  return order.flatMap((id) => { const layer = byId.get(id); return layer ? [layer] : []; });
 }
 
 export function cardLayerOf(node: LayerNodeInput, id: string): CardLayer | null {
@@ -420,8 +413,7 @@ export function fontPresetOf(raw: string | undefined) {
   return FONT_PRESETS.find((f) => f.key === raw) ?? FONT_PRESETS[0];
 }
 
-/** Per-character arc placement for curved text export
- *  (curve -100..100); centre-relative offsets + rotation. */
+/** Per-character arc placement for curved text export (curve -100..100); centre-relative offsets + rotation. */
 export function curvedTextLayout(
   widths: number[],
   curve: number,

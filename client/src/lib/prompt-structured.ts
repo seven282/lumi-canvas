@@ -1,4 +1,4 @@
-// Structured prompt editing （提示词结构化编辑， v1.3.4): split the
+// Structured prompt editing （提示词结构化编辑): split the
 
 export const PROMPT_FIELDS = [
   { key: "subject", label: "主体", placeholder: "如：一只圆滚滚的小鹿" },
@@ -12,18 +12,15 @@ export const PROMPT_FIELDS = [
 export type PromptFieldKey = (typeof PROMPT_FIELDS)[number]["key"];
 export type StructuredPrompt = Record<PromptFieldKey, string>;
 
-const LABEL_TO_KEY = new Map<string, PromptFieldKey>(
-  PROMPT_FIELDS.map((f) => [f.label, f.key]),
-);
+const LABEL_TO_KEY = new Map<string, PromptFieldKey>(PROMPT_FIELDS.map((f) => [f.label, f.key]),);
 const MARKER = /(主体|场景|动作|风格|光线|镜头)\s*[:：]/g;
 
 function emptyFields(): StructuredPrompt {
   return { subject: "", scene: "", action: "", style: "", light: "", camera: "" };
 }
 
-/** Parse an instruction into fields. Unlabelled text is the subject;
- *  text before the first label joins the subject too, so nothing the
- *  user typed is dropped when the fold opens. */
+/** Parse an instruction into fields. Unlabelled text is the subject; text before the first label joins the subject
+ *  too, so nothing the user typed is dropped when the fold opens. */
 export function parseStructuredPrompt(text: string): StructuredPrompt {
   const fields = emptyFields();
   const markers = [...text.matchAll(MARKER)];
@@ -38,10 +35,7 @@ export function parseStructuredPrompt(text: string): StructuredPrompt {
     if (!key) return;
     const start = (m.index ?? 0) + m[0].length;
     const end = markers[i + 1]?.index ?? text.length;
-    const value = text
-      .slice(start, end)
-      .replace(/^[，,、\s]+|[，,、\s]+$/g, "")
-      .trim();
+    const value = text .slice(start, end) .replace(/^[，,、\s]+|[，,、\s]+$/g, "") .trim();
     // A repeated label appends instead of overwriting.
     fields[key] = fields[key] ? `${fields[key]}，${value}` : value;
   });

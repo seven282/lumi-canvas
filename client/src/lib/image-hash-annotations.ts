@@ -1,6 +1,5 @@
-// Image hash + annotation/text-layer model split from
-// image-tools (review #349): perceptual hash for duplicate
-// detection, annotation parsing, image text presets.
+// Image hash + annotation/text-layer model split from image-tools: perceptual hash for duplicate detection,
+// annotation parsing, image text presets.
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER } from "./tokens";
 import { fetchRequired } from "./export-fetch";
 
@@ -32,11 +31,7 @@ export async function imageAverageHash(url: string): Promise<string | null> {
       const pixels = ctx.getImageData(0, 0, 8, 8).data;
       const grays: number[] = [];
       for (let i = 0; i < pixels.length; i += 4) {
-        grays.push(
-          0.299 * (pixels[i] ?? 0) +
-            0.587 * (pixels[i + 1] ?? 0) +
-            0.114 * (pixels[i + 2] ?? 0),
-        );
+        grays.push(0.299 * (pixels[i] ?? 0) + 0.587 * (pixels[i + 1] ?? 0) + 0.114 * (pixels[i + 2] ?? 0),);
       }
       const avg = grays.reduce((a, b) => a + b, 0) / grays.length;
       return grays.map((g) => (g >= avg ? "1" : "0")).join("");
@@ -126,13 +121,7 @@ export function parseAnnotations(data: Record<string, string>): Annotation[] {
       const num = (v: unknown) =>
         typeof v === "number" && Number.isFinite(v) ? v : 0;
       return [
-        {
-          x: num(r.x),
-          y: num(r.y),
-          w: num(r.w),
-          h: num(r.h),
-          note: typeof r.note === "string" ? r.note : "",
-        },
+        { x: num(r.x), y: num(r.y), w: num(r.w), h: num(r.h), note: typeof r.note === "string" ? r.note : "", },
       ];
     });
   } catch {

@@ -1,4 +1,4 @@
-// Marquee / multi-selection statistics （框选统计， v1.2.2): what
+// Marquee / multi-selection statistics （框选统计): what
 
 export interface SelectionStats {
   total: number;
@@ -30,23 +30,15 @@ export function selectionStats(
   const width =
     nodes.length === 0
       ? 0
-      : Math.round(
-          Math.max(...nodes.map((n) => n.x + n.w)) -
-            Math.min(...nodes.map((n) => n.x)),
-        );
+      : Math.round(Math.max(...nodes.map((n) => n.x + n.w)) - Math.min(...nodes.map((n) => n.x)),);
   const height =
     nodes.length === 0
       ? 0
-      : Math.round(
-          Math.max(...nodes.map((n) => n.y + n.h)) -
-            Math.min(...nodes.map((n) => n.y)),
-        );
+      : Math.round(Math.max(...nodes.map((n) => n.y + n.h)) - Math.min(...nodes.map((n) => n.y)),);
   return {
     total: nodes.length,
     byKind,
-    withImage: nodes.filter(
-      (n) => n.imageUrl && n.kind !== "audio" && n.kind !== "lottie",
-    ).length,
+    withImage: nodes.filter((n) => n.imageUrl && n.kind !== "audio" && n.kind !== "lottie",).length,
     favorites: nodes.filter((n) => n.data.favorite === "1").length,
     width,
     height,

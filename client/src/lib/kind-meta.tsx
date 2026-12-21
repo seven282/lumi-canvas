@@ -1,17 +1,11 @@
-// Card-kind registry: label, icon, default size/colour/title and the
-// property-form fields for every card kind. Single source used by the
-// toolbar, asset list, inspector, search and exports (docs/COMPONENTS.md).
-import {
-AudioLines, CirclePlay, Clapperboard, FileText, Fingerprint,
-Frame, ImagePlus, LayoutDashboard, MessageSquarePlus, PersonStanding,
-Shapes, StickyNote, Type,
-} from "lucide-react";
-import { ICON_SIZE } from "./tokens";
+// Card-kind registry: label, icon, default size/colour/title and the property-form fields for every card kind.
+// Single source used by the toolbar, asset list, inspector, search and exports (docs/COMPONENTS.md).
+import { AudioLines, CirclePlay, Clapperboard, FileText, Fingerprint, Frame, ImagePlus, LayoutDashboard, MessageSquarePlus, PersonStanding, Shapes, StickyNote, Type } from "lucide-react";
+import { ICON_SIZE, CONTENT_INK, CONTENT_SHAPE_FILL } from "./tokens";
 import { VIDEO_MODELS } from "./video";
 import type { Kind } from "./types";
 import { ADAPTER_KIND_META } from "./kind-meta-adapter";
 import { F, UNSET, type KindMetaEntry } from "./kind-meta-entry";
-import { CONTENT_INK, CONTENT_SHAPE_FILL } from "./tokens";
 
 export const KIND_META: Record<Kind, KindMetaEntry> = {
 text: {
@@ -31,9 +25,7 @@ align: "left",
 bg: "",
 stroke: "",
 },
-fields: [
-F("text", "文字内容", "输入文字，支持换行", { rows: 3}),
-],
+fields: [F("text", "文字内容", "输入文字，支持换行", { rows: 3}),],
 },
 character: {
 label: "人物",
@@ -110,10 +102,7 @@ key: "frameRole",
 label: "用途（首尾帧/参考）",
 placeholder: "",
 type: "select",
-options: [
-UNSET,
-...["首帧", "尾帧", "角色参考", "场景参考", "风格参考", "道具参考"].map((v) => ({ value: v, label: v })),
-],
+options: [UNSET, ...["首帧", "尾帧", "角色参考", "场景参考", "风格参考", "道具参考"].map((v) => ({ value: v, label: v })),],
 hint: "首帧定起点、尾帧定收束；参考图转文字描述再出图。",
 },
 F("anchor", "一致性锚点（冻结描述）", "一句冻结描述：长相/服装/标志物。每镜逐字复用，别改写", { rows: 2}),
@@ -162,10 +151,7 @@ key: "shotSize",
 label: "景别",
 placeholder: "",
 type: "select",
-options: [
-UNSET,
-...["远景", "全景", "中景", "近景", "特写", "大特写"].map((v) => ({ value: v, label: v })),
-],
+options: [UNSET, ...["远景", "全景", "中景", "近景", "特写", "大特写"].map((v) => ({ value: v, label: v })),],
 },
 F("brightness", "画面亮度", "0-100；相邻镜峰差≥15 易闪烁，质检一键对齐", { type: "number", min: 0, max: 100, step: 1 }),
 F("charScale", "角色大小占比", "占画面高 %；相邻镜差≥15 转场跳变", { type: "number", min: 1, max: 100, step: 1 }),
@@ -197,10 +183,7 @@ key: "angle",
 label: "机位角度",
 placeholder: "",
 type: "select",
-options: [
-UNSET,
-...["平视", "俯拍", "仰拍", "过肩", "主观视角", "鸟瞰"].map((v) => ({ value: v, label: v })),
-],
+options: [UNSET, ...["平视", "俯拍", "仰拍", "过肩", "主观视角", "鸟瞰"].map((v) => ({ value: v, label: v })),],
 },
 F("lighting", "光线", "如：黄昏侧光，暖色；雨夜冷色街灯，湿地面反光"),
 {
@@ -208,10 +191,7 @@ key: "lens",
 label: "焦段",
 placeholder: "",
 type: "select",
-options: [
-UNSET,
-...["广角 24mm", "35mm", "50mm", "85mm 人像", "长焦压缩"].map((v) => ({ value: v, label: v })),
-],
+options: [UNSET, ...["广角 24mm", "35mm", "50mm", "85mm 人像", "长焦压缩"].map((v) => ({ value: v, label: v })),],
 },
 F("beats", "节拍（按秒分段）", "如：0-2s 推门，2-4s 回头，4-5s 定格微笑", { rows: 2}),
 F("duration", "时长", "如：5 秒 / 1分30秒 / 1:30"),
@@ -220,10 +200,7 @@ key: "screenDir",
 label: "运动方向（接缝连续性）",
 placeholder: "",
 type: "select",
-options: [
-UNSET,
-...["左→右", "右→左", "朝镜头", "远离镜头", "静止"].map((v) => ({ value: v, label: v })),
-],
+options: [UNSET, ...["左→右", "右→左", "朝镜头", "远离镜头", "静止"].map((v) => ({ value: v, label: v })),],
 hint: "相邻镜头方向翻转会跳轴，质检清单会提醒。",
 },
 {
@@ -270,9 +247,7 @@ w: 240,
 h: 190,
 color: "sand",
 defaultTitle: "便签",
-fields: [
-F("text", "内容", "想法、待办、灵感…", { rows: 6}),
-],
+fields: [F("text", "内容", "想法、待办、灵感…", { rows: 6}),],
 },
 ...ADAPTER_KIND_META,
 comment: {
@@ -313,9 +288,7 @@ opacity: "1",
 rotation: "0",
 label: "",
 },
-fields: [
-F("label", "图形内文字", "如：重点 / 区域 A（可留空）", { rows: 2}),
-],
+fields: [F("label", "图形内文字", "如：重点 / 区域 A（可留空）", { rows: 2}),],
 },
 audio: {
 label: "音频",
@@ -375,9 +348,7 @@ w: 390,
 h: 844,
 color: "indigo",
 defaultTitle: "UI 设计",
-fields: [
-F("note", "设计说明", "这个界面给谁用、解决什么问题…", { rows: 2 }),
-],
+fields: [F("note", "设计说明", "这个界面给谁用、解决什么问题…", { rows: 2 }),],
 },
 lottie: {
 label: "Lottie 动画",
@@ -406,9 +377,7 @@ w: 760,
 h: 560,
 color: "blue",
 defaultTitle: "新分组",
-fields: [
-F("note", "分组说明", "这一组是什么：如 第一季定稿 / 表情包", { rows: 2}),
-],
+fields: [F("note", "分组说明", "这一组是什么：如 第一季定稿 / 表情包", { rows: 2}),],
 },
 };
 

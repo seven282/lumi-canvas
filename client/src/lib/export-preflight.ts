@@ -1,20 +1,13 @@
-// Export preflight (v1.6.67): the merged-film export never
-// silently swaps a missing clip for an image again. Three
-// explicit modes; 真视频 mode refuses while any shot lacks a
-// real clip, 混合 lists every image fallback per shot.
+// Export preflight: the merged-film export never silently swaps a missing clip for an image again. Three explicit
+// modes; 真视频 mode refuses while any shot lacks a real clip, 混合 lists every image fallback per shot.
 import type { ShotMedia } from "./shot-media";
 
 export type ExportMode = "video" | "image" | "mixed";
 
-export const EXPORT_MODE_LABEL: Record<ExportMode, string> = {
-  video: "真视频成片", image: "图片动画预览", mixed: "混合导出",
-};
+export const EXPORT_MODE_LABEL: Record<ExportMode, string> = { video: "真视频成片", image: "图片动画预览", mixed: "混合导出", };
 
-/** Filename suffix so an image preview is never mistaken for
- *  the real film on disk. */
-export const EXPORT_MODE_SUFFIX: Record<ExportMode, string> = {
-  video: "真视频成片", image: "图片动画预览", mixed: "混合导出",
-};
+/** Filename suffix so an image preview is never mistaken for the real film on disk. */
+export const EXPORT_MODE_SUFFIX: Record<ExportMode, string> = { video: "真视频成片", image: "图片动画预览", mixed: "混合导出", };
 
 export interface PreflightRow {
   shotId: number;
@@ -65,8 +58,8 @@ export function buildPreflight(
   };
 }
 
-/** Default mode: all-video boards export 真视频， anything else
- *  starts on 混合 so the fallback is visible, never silent. */
+/** Default mode: all-video boards export 真视频， anything else starts on 混合 so the fallback is visible, never silent.
+ */
 export function defaultExportMode(media: ShotMedia[]): ExportMode {
   return media.length > 0 && media.every((m) => m.hasVideo)
     ? "video" : "mixed";

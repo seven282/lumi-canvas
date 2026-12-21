@@ -1,4 +1,4 @@
-// Backup reminder （备份提醒， v1.3.0): when auto-backup is off and
+// Backup reminder （备份提醒): when auto-backup is off and
 
 export const BACKUP_REMINDER_OPTIONS = [
   { days: 0, label: "不提醒" },
@@ -13,9 +13,7 @@ const DAY_MS = 86400000;
 /** Stored interval → a supported option; unknown → default 7. */
 export function parseBackupReminderDays(raw: string | null): number {
   const value = Number(raw);
-  return BACKUP_REMINDER_OPTIONS.some((o) => o.days === value)
-    ? value
-    : DEFAULT_BACKUP_REMINDER_DAYS;
+  return BACKUP_REMINDER_OPTIONS.some((o) => o.days === value) ? value : DEFAULT_BACKUP_REMINDER_DAYS;
 }
 
 export interface BackupReminderState {
@@ -37,9 +35,7 @@ export function backupReminder(input: {
   now: number;
 }): BackupReminderState {
   const daysSince =
-    input.lastAt > 0
-      ? Math.max(0, Math.floor((input.now - input.lastAt) / DAY_MS))
-      : null;
+    input.lastAt > 0 ? Math.max(0, Math.floor((input.now - input.lastAt) / DAY_MS)) : null;
   const label =
     daysSince === null
       ? "还没有备份过资产包"
@@ -47,9 +43,7 @@ export function backupReminder(input: {
         ? "今天已备份"
         : `上次备份是 ${daysSince} 天前`;
   const due =
-    input.intervalDays > 0 &&
-    !input.autoEnabled &&
-    input.now >= input.snoozedUntil &&
+    input.intervalDays > 0 && !input.autoEnabled && input.now >= input.snoozedUntil &&
     (daysSince === null || daysSince >= input.intervalDays);
   return { due, daysSince, label };
 }

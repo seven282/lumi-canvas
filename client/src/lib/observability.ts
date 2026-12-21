@@ -1,7 +1,6 @@
-// Observability (v1.1.0): global error reporting + slow-boot
-import { MAX_ERROR_REPORTS_PER_SESSION } from "./constants";
+// Observability: global error reporting + slow-boot
+import { MAX_ERROR_REPORTS_PER_SESSION, SLOW_OP_MS } from "./constants";
 import { redactLogText } from "./reliability";
-import { SLOW_OP_MS } from "./constants";
 export { MAX_ERROR_REPORTS_PER_SESSION };
 
 export interface ErrorReport {
@@ -51,15 +50,13 @@ export function slowBootReport(bootMs: number): ErrorReport | null {
   };
 }
 
-/** Install window error / unhandled-rejection reporting.
- *  Returns an uninstall function (tests, teardown). */
+/** Install window error / unhandled-rejection reporting. Returns an uninstall function (tests, teardown). */
 export function installGlobalErrorReporting(
   report: (report: ErrorReport) => boolean,
   target: Pick<Window, "addEventListener" | "removeEventListener"> = window,
 ): () => void {
   const onError = (event: Event) => {
-    // Defensive reads: older WebViews may lack ErrorEvent /
-    // PromiseRejectionEvent constructors entirely.
+    // Defensive reads: older WebViews may lack ErrorEvent / PromiseRejectionEvent constructors entirely.
     const e = event as Event & { error?: unknown; message?: string };
     const message = errorMessageOf(e.error ?? e.message ?? "页面错误");
     report({ kind: "error", action: "页面错误", message, durationMs: 0 });

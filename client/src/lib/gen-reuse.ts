@@ -1,12 +1,11 @@
-// Generation-record reuse （生成记录复用， v1.4.6, researched plan
+// Generation-record reuse （生成记录复用, researched plan
 
 export interface GenerationRecipe {
   instruction: string;
   orientation: "portrait" | "square" | "landscape";
   seed: string;
-  /** True when the record only has a full prompt (reference-image
-   *  generations store no instruction): the prompt itself becomes
-   *  the instruction so nothing is lost. */
+  /** True when the record only has a full prompt (reference-image generations store no instruction): the prompt
+   *  itself becomes the instruction so nothing is lost. */
   fromPrompt: boolean;
 }
 

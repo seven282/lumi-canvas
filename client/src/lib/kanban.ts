@@ -1,6 +1,5 @@
-// Kanban board view （看板视图， v1.3.0): the same cards grouped by
-// their status mark into workflow columns. Pure grouping here; the
-// dialog renders it and moves cards by writing data.status.
+// Kanban board view （看板视图): the same cards grouped by their status mark into workflow columns. Pure grouping here;
+// the dialog renders it and moves cards by writing data.status.
 import { CARD_STATUSES, cardStatusOf, type CardStatusKey } from "./card-status";
 import { compareByDue, dueState, overdueCards, todayKey } from "./card-due";
 
@@ -23,11 +22,7 @@ export function kanbanColumns<T extends KanbanNode>(
   today: string = todayKey(),
 ): KanbanColumn<T>[] {
   const defs: { key: KanbanColumnKey; label: string; color: string }[] = [
-    ...CARD_STATUSES.map((s) => ({
-      key: s.key as KanbanColumnKey,
-      label: s.label,
-      color: s.color,
-    })),
+    ...CARD_STATUSES.map((s) => ({ key: s.key as KanbanColumnKey, label: s.label, color: s.color, })),
     { key: "none", label: "未标记", color: "var(--status-none)" },
   ];
   return defs.map((def) => {
@@ -44,17 +39,14 @@ export function kanbanColumns<T extends KanbanNode>(
     return {
       ...def,
       cards,
-      overdueCount: cards.filter(
-        (n) => def.key !== "done" && dueState(n.data, today) === "overdue",
-      ).length,
+      overdueCount: cards.filter((n) => def.key !== "done" && dueState(n.data, today) === "overdue",).length,
     };
   });
 }
 
 const ORDER: KanbanColumnKey[] = ["none", "todo", "doing", "review", "done"];
 
-/** Status one step left/right in workflow order; null at the ends.
- *  Moving into 未标记 clears the mark (""). */
+/** Status one step left/right in workflow order; null at the ends. Moving into 未标记 clears the mark (""). */
 export function kanbanMoveTarget(
   data: Record<string, string>,
   dir: -1 | 1,
@@ -82,20 +74,11 @@ export function kanbanSummary(
   const cards = nodes.filter((n) => n.kind !== "frame");
   const done = cards.filter((n) => cardStatusOf(n.data)?.key === "done").length;
   const overdue = overdueCards(nodes, today).length;
-  const dueToday = cards.filter(
-    (n) => n.data.status !== "done" && dueState(n.data, today) === "today",
-  ).length;
+  const dueToday = cards.filter((n) => n.data.status !== "done" && dueState(n.data, today) === "today",).length;
   const progress =
     cards.length === 0 ? null : Math.round((done / cards.length) * 100);
   const parts = [`共 ${cards.length} 张`, `已完成 ${done}`];
   if (overdue > 0) parts.push(`逾期 ${overdue}`);
   if (dueToday > 0) parts.push(`今天截止 ${dueToday}`);
-  return {
-    total: cards.length,
-    done,
-    overdue,
-    dueToday,
-    progress,
-    label: parts.join(" · "),
-  };
+  return { total: cards.length, done, overdue, dueToday, progress, label: parts.join(" · "), };
 }

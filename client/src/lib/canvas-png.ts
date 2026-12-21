@@ -7,10 +7,9 @@ import { drawOverlaysOnCanvas, fontFamily } from "./overlay-canvas";
 import { exportStamp } from "./save-file";
 import { TEXT_LINE_HEIGHT, TEXT_PAD_X, TEXT_PAD_Y, hexToRgba, strokeColorFor, textBgAlpha, textStyleOf } from "./text-style";
 import { CONTENT_PAPER, LIGHT_TOKEN_FALLBACK, tintOf } from "./tokens";
-import { type CanvasEdge, type CanvasNode } from "./types";
+import type { CanvasEdge, CanvasNode } from "./types";
 import { corridorObstacles, mapWithConcurrency, pngExportScale } from "./canvas-png-scale";
-/** Yield to the next frame so a big-board draw loop cannot
- *  freeze the page in one long task (review 154). */
+/** Yield to the next frame so a big-board draw loop cannot freeze the page in one long task. */
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => {
     if (typeof requestAnimationFrame === "function") {
@@ -26,8 +25,7 @@ export async function renderCanvasPng(
   opts?: { onDownscaled?: (width: number, height: number) => void },
 ): Promise<Blob> {
   const css = getComputedStyle(document.documentElement);
-  // Fallbacks come from lib/tokens (mirroring tokens.css) so
-  // they cannot drift from the token values again (item 32).
+  // Fallbacks come from lib/tokens (mirroring tokens.css) so they cannot drift from the token values again.
   const token = (name: string) =>
     css.getPropertyValue(name).trim() || LIGHT_TOKEN_FALLBACK[name] || "";
   const bg = token("--canvas");
@@ -62,7 +60,7 @@ export async function renderCanvasPng(
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, worldW, worldH);
   ctx.fillStyle = dot;
-  // Dot step follows export scale (#378): points ∝ output px.
+  // Dot step follows export scale: points ∝ output px.
   const dotStep = Math.max(26, 26 / Math.max(scale, 0.01));
   if (scale >= 0.05) for (let gx = pad % dotStep; gx < worldW; gx += dotStep)
     for (let gy = (pad + titleH) % dotStep; gy < worldH; gy += dotStep) {
@@ -75,11 +73,7 @@ export async function renderCanvasPng(
   ctx.fillStyle = text;
   ctx.font = `600 22px ${fontFamily}`;
   ctx.textBaseline = "alphabetic";
-  ctx.fillText(
-    truncateToWidth(ctx, boardName || "未命名项目", worldW - pad * 2 - 220),
-    pad,
-    pad - 8,
-  );
+  ctx.fillText(truncateToWidth(ctx, boardName || "未命名项目", worldW - pad * 2 - 220), pad, pad - 8,);
   ctx.fillStyle = dim;
   ctx.font = `13px ${fontFamily}`;
   const meta = `${nodes.length} 张卡 · ${exportStamp()}`;
@@ -87,9 +81,7 @@ export async function renderCanvasPng(
 
   const byId = new Map(nodes.map((n) => [n.id, n]));
   // Centre-x index built once: each edge only tests corridor cards.
-  const byCentreX = [...nodes].sort(
-    (p, q) => p.x + p.w / 2 - (q.x + q.w / 2),
-  );
+  const byCentreX = [...nodes].sort((p, q) => p.x + p.w / 2 - (q.x + q.w / 2),);
   ctx.strokeStyle = edgeColor;
   ctx.fillStyle = edgeColor;
   ctx.lineWidth = 1.6;
@@ -107,11 +99,7 @@ export async function renderCanvasPng(
     const routed = routeEdge(
       a,
       b,
-      corridorObstacles(
-        byCentreX,
-        Math.min(anchorX1, anchorX2),
-        Math.max(anchorX1, anchorX2),
-      ).filter((n) => n.id !== a.id && n.id !== b.id),
+      corridorObstacles(byCentreX, Math.min(anchorX1, anchorX2), Math.max(anchorX1, anchorX2),).filter((n) => n.id !== a.id && n.id !== b.id),
     );
     const x2 = ox + routed.x2;
     const y2 = oy + routed.y2;
@@ -153,16 +141,12 @@ export async function renderCanvasPng(
     }
   }
 
-  // Load card images as blobs first so the canvas stays untainted.
-  // Review 154: at most 5 fetch+decodes at once, thumbnail first
-  // (full image only as fallback), decoded near the drawn size
-  // instead of holding every original in memory.
+  // Load card images as blobs first so the canvas stays untainted. at most 5 fetch+decodes at once, thumbnail first
+  // (full image only as fallback), decoded near the drawn size instead of holding every original in memory.
   const images = new Map<number, { src: CanvasImageSource; w: number; h: number }>();
   const objectUrls: string[] = [];
   const loadOne = async (n: CanvasNode) => {
-    const urls = [n.thumbUrl, n.imageUrl].filter(
-      (u, i, all): u is string => !!u && all.indexOf(u) === i,
-    );
+    const urls = [n.thumbUrl, n.imageUrl].filter((u, i, all): u is string => !!u && all.indexOf(u) === i,);
     for (const src of urls) {
       try {
         const res = await fetchRequired(src);
@@ -171,10 +155,7 @@ export async function renderCanvasPng(
         const targetW = Math.max(1, Math.round(n.w * scale));
         if (typeof createImageBitmap === "function") {
           try {
-            const bmp = await createImageBitmap(blob, {
-              resizeWidth: targetW,
-              resizeQuality: "high",
-            });
+            const bmp = await createImageBitmap(blob, { resizeWidth: targetW, resizeQuality: "high", });
             images.set(n.id, { src: bmp, w: bmp.width, h: bmp.height });
             return;
           } catch {
@@ -198,11 +179,7 @@ export async function renderCanvasPng(
       }
     }
   };
-  await mapWithConcurrency(
-    nodes.filter((n) => hasCardImage(n)),
-    5,
-    loadOne,
-  );
+  await mapWithConcurrency(nodes.filter((n) => hasCardImage(n)), 5, loadOne,);
 
   const sorted = [...nodes].sort((a, b) => a.z - b.z);
   let drawnCards = 0;
@@ -237,11 +214,7 @@ export async function renderCanvasPng(
       ctx.save();
       ctx.fillStyle = dim;
       ctx.font = `500 12px ${fontFamily}`;
-      ctx.fillText(
-        truncateToWidth(ctx, node.title || "分组", w),
-        x,
-        y - 8,
-      );
+      ctx.fillText(truncateToWidth(ctx, node.title || "分组", w), x, y - 8,);
       ctx.restore();
       drawOverlaysOnCanvas(ctx, node, x, y, w, h);
       continue;
@@ -332,14 +305,10 @@ export async function renderCanvasPng(
         const tx =
           style.align === "left"
             ? x + TEXT_PAD_X
-            : style.align === "right"
-              ? x + w - TEXT_PAD_X
-              : x + w / 2;
+            : style.align === "right" ? x + w - TEXT_PAD_X : x + w / 2;
         let ly = y + TEXT_PAD_Y + style.fontSize;
         for (const paragraph of content.split("\n")) {
-          const wrapped = paragraph
-            ? wrapToLines(ctx, paragraph, maxW, 40)
-            : [""];
+          const wrapped = paragraph ? wrapToLines(ctx, paragraph, maxW, 40) : [""];
           for (const line of wrapped) {
             if (style.stroke) {
               ctx.lineWidth = Math.max(2, style.fontSize / 7);
@@ -433,11 +402,7 @@ export async function renderCanvasPng(
       ctx.fillStyle = dim;
       ctx.font = `11px ${fontFamily}`;
       const sideText = truncateToWidth(ctx, side, w - labelW - 44);
-      ctx.fillText(
-        sideText,
-        x + w - 14 - ctx.measureText(sideText).width,
-        y + 26,
-      );
+      ctx.fillText(sideText, x + w - 14 - ctx.measureText(sideText).width, y + 26,);
     }
     ctx.restore();
 
@@ -466,11 +431,7 @@ export async function renderCanvasPng(
         ctx.fillStyle = dim;
         ctx.font = `12px ${fontFamily}`;
         const hint = "暂无参考图";
-        ctx.fillText(
-          hint,
-          x + (w - ctx.measureText(hint).width) / 2,
-          imgTop + imgH / 2 + 4,
-        );
+        ctx.fillText(hint, x + (w - ctx.measureText(hint).width) / 2, imgTop + imgH / 2 + 4,);
       }
       ctx.restore();
     }
@@ -485,24 +446,17 @@ export async function renderCanvasPng(
         ? `11px ui-monospace, Menlo, monospace`
         : `13px ${fontFamily}`;
     textLines.forEach((line, i) => {
-      const ly = hasImageKind
-        ? y + h - textBlockH + 22 + i * lineH
-        : y + 54 + i * lineH;
+      const ly = hasImageKind ? y + h - textBlockH + 22 + i * lineH : y + 54 + i * lineH;
       if (ly < y + h - 10) ctx.fillText(line, x + 14, ly);
     });
     ctx.restore();
     ctx.restore();
 
-    // Title above the card only, like the canvas top label — the
-    // card body starts straight with its content.
+    // Title above the card only, like the canvas top label — the card body starts straight with its content.
     ctx.save();
     ctx.fillStyle = dim;
     ctx.font = `500 12px ${fontFamily}`;
-    ctx.fillText(
-      truncateToWidth(ctx, node.title || meta2.label, w),
-      x,
-      y - 8,
-    );
+    ctx.fillText(truncateToWidth(ctx, node.title || meta2.label, w), x, y - 8,);
     ctx.restore();
 
     drawOverlaysOnCanvas(ctx, node, x, y, w, h);
@@ -521,9 +475,7 @@ export async function renderCanvasPng(
   for (const img of images.values()) {
     if (typeof ImageBitmap !== "undefined" && img.src instanceof ImageBitmap) img.src.close();
   }
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/png"),
-  );
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"),);
   if (!blob) throw new Error("生成图片失败，请再试一次");
   return blob;
 }

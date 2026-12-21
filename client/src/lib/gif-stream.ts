@@ -1,21 +1,15 @@
-// Streaming GIF encoder (perf item 20), split from anim-encode:
-import {
-  lzwEncode,
-  medianCutPalette,
-  type Rgb,
-} from "./anim-encode";
+// Streaming GIF encoder (perf item 20), split from anim-encode
+import { lzwEncode, medianCutPalette, type Rgb } from "./anim-encode";
 
 export interface GifStreamEncoder {
   addFrame: (rgba: Uint8ClampedArray | Uint8Array, delayMs: number) => void;
   finish: () => Uint8Array;
 }
 
-/** Streaming GIF encoder: the shared palette is built from the
- *  supplied sample frames only (callers pass 1-2 frames), then each
- *  frame is indexed + LZW-encoded and released — a 160-frame export
- *  no longer retains every full-size RGBA frame before encoding.
- *  Self-contained apart from medianCutPalette/lzwEncode above so it
- *  can also run inside an inline Blob worker (lib/gif-worker.ts). */
+/** Streaming GIF encoder: the shared palette is built from the supplied sample frames only (callers pass 1-2
+ *  frames), then each frame is indexed + LZW-encoded and released — a 160-frame export no longer retains every
+ *  full-size RGBA frame before encoding. Self-contained apart from medianCutPalette/lzwEncode above so it can also
+ *  run inside an inline Blob worker (lib/gif-worker.ts). */
 export function createGifEncoder(opts: {
   width: number;
   height: number;
@@ -23,10 +17,7 @@ export function createGifEncoder(opts: {
   sampleFrames: (Uint8ClampedArray | Uint8Array)[];
 }): GifStreamEncoder {
   const { width, height } = opts;
-  const totalPx = opts.sampleFrames.reduce(
-    (n, f) => n + Math.floor(f.length / 4),
-    0,
-  );
+  const totalPx = opts.sampleFrames.reduce((n, f) => n + Math.floor(f.length / 4), 0,);
   const step = Math.max(1, Math.floor(totalPx / 65536));
   const samples: Rgb[] = [];
   let seen = 0;

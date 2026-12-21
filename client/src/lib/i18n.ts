@@ -1,6 +1,5 @@
-// Bilingual UI zh/en (docs/I18N.md): t(key) catalog for new copy,
-// glossary longest-match for hard-coded Chinese, installI18n()
-// applies it to rendered text/attrs. User content never translated.
+// Bilingual UI zh/en (docs/I18N.md): t(key) catalog for new copy, glossary longest-match for hard-coded Chinese,
+// installI18n() applies it to rendered text/attrs. User content never translated.
 import { GLOSSARY_A } from "./i18n-glossary";
 import { GLOSSARY_B } from "./i18n-glossary2";
 import { GLOSSARY_C } from "./i18n-glossary3";
@@ -16,9 +15,8 @@ export function parseLocale(raw: string | null | undefined): Locale | null {
   return raw === "zh" || raw === "en" ? raw : null;
 }
 
-/** Saved choice wins; otherwise the first system language that
- *  is Chinese or English; otherwise Chinese (existing users
- *  never wake up in a language they did not pick). */
+/** Saved choice wins; otherwise the first system language that is Chinese or English; otherwise Chinese (existing
+ *  users never wake up in a language they did not pick). */
 export function resolveLocale(
   saved: string | null | undefined,
   languages: readonly string[] = [],
@@ -75,8 +73,7 @@ export function t(key: MessageKey, locale: Locale = getLocale()): string {
 
 let current: Locale = "zh";
 let installed = false;
-// Registered by i18n-dom.ts (the DOM consistency layer) so the
-// core stays DOM-free and unit-testable.
+// Registered by i18n-dom.ts (the DOM consistency layer) so the core stays DOM-free and unit-testable.
 let domApplier: (() => void) | null = null;
 export function registerDomApplier(fn: () => void): void {
   domApplier = fn;
@@ -169,11 +166,9 @@ export function hasChinese(text: string): boolean {
   return ZH_CHAR.test(text);
 }
 
-/** Translate one UI string to English via the shared glossary.
- *  Full-label entries match exactly (longest match); sentences
- *  compose phrase by phrase; numbers, names in Latin script and
- *  punctuation survive. Unknown characters are kept as-is —
- *  visible, never silently dropped. */
+/** Translate one UI string to English via the shared glossary. Full-label entries match exactly (longest match);
+ *  sentences compose phrase by phrase; numbers, names in Latin script and punctuation survive. Unknown characters
+ *  are kept as-is — visible, never silently dropped. */
 export function translateText(
   text: string,
   locale: Locale = getLocale(),

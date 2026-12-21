@@ -1,9 +1,8 @@
-// Pinch registration (review11): any second finger — canvas,
+// Pinch registration: any second finger — canvas,
 import { EMPTY_SNAP_GUIDES, type SnapGuides, type Viewport } from "../lib/types";
 import type { CanvasDrag } from "./useCanvasPointerAux";
-import type {
-  Dispatch, PointerEvent as ReactPointerEvent, RefObject, SetStateAction,
-} from "react";
+import type { Dispatch, PointerEvent as ReactPointerEvent, RefObject, SetStateAction } from "react";
+import type { Setter } from "../lib/app-shared";
 
 export interface PinchState {
   dist: number;
@@ -23,11 +22,11 @@ export function makePinchRegister(args: {
   flushViewport: () => void;
   setOverrides: Dispatch<SetStateAction<
     Record<number, { x: number; y: number; w: number; h: number }>>>;
-  setDraggingId: Dispatch<SetStateAction<number | null>>;
-  setPanning: Dispatch<SetStateAction<boolean>>;
+  setDraggingId: Setter<number | null>;
+  setPanning: Setter<boolean>;
   setMarquee: Dispatch<SetStateAction<
     { x1: number; y1: number; x2: number; y2: number } | null>>;
-  setSnapGuides: Dispatch<SetStateAction<SnapGuides>>;
+  setSnapGuides: Setter<SnapGuides>;
 }) {
   return (e: ReactPointerEvent<HTMLDivElement>): boolean => {
     args.pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });

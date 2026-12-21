@@ -1,11 +1,8 @@
-// Pure PNG-export planning helpers split from canvas-png
-// (review #349): scale caps, bounded concurrency, corridor
-// obstacle lookup. Unit-tested without a DOM.
+// Unit-tested without a DOM.
 
-/** Export canvas caps (review 154): side ≤4096 AND area ≤4096×2048
- *  (~33MB RGBA) — a square board used to reach 4096² (~67MB) and
- *  OOM old phones. `capped` tells the caller to warn the user the
- *  image was downscaled instead of silently shrinking it. Pure. */
+/** Export canvas caps: side ≤4096 AND area ≤4096×2048 (~33MB RGBA) — a square board used to reach 4096² (~67MB) and
+ *  OOM old phones. `capped` tells the caller to warn the user the image was downscaled instead of silently
+ *  shrinking it. Pure. */
 export const PNG_MAX_SIDE = 4096;
 export const PNG_MAX_AREA = 4096 * 2048;
 export function pngExportScale(
@@ -23,9 +20,7 @@ export function pngExportScale(
   };
 }
 
-/** Run async work with a hard concurrency ceiling (review 154:
- *  image fetch+decode used to fan out over every card at once).
- *  Results keep input order. Pure scheduling, unit-tested. */
+/** Run async work with a hard concurrency ceiling. Results keep input order. Pure scheduling, unit-tested. */
 export async function mapWithConcurrency<T, R>(
   items: readonly T[],
   limit: number,
@@ -45,10 +40,9 @@ export async function mapWithConcurrency<T, R>(
   return out;
 }
 
-/** Obstacle candidates for one edge from nodes pre-sorted by centre
- *  x (review 154): binary-search the anchor corridor instead of
- *  filtering every card per edge — O(log N + corridor) not O(N).
- *  routeEdge still applies its exact blocker test to these. Pure. */
+/** Obstacle candidates for one edge from nodes pre-sorted by centre x: binary-search the anchor corridor instead of
+ *  filtering every card per edge — O(log N + corridor) not O(N). routeEdge still applies its exact blocker test to
+ *  these. Pure. */
 export function corridorObstacles<T extends { x: number; w: number }>(
   sortedByCentreX: readonly T[],
   loX: number,

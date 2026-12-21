@@ -1,4 +1,4 @@
-// Shot emotion curve （镜头情绪曲线， v1.2.8): scores each shot
+// Shot emotion curve （镜头情绪曲线): scores each shot
 
 export interface EmotionPoint {
   index: number;
@@ -85,8 +85,7 @@ export function emotionSummary(points: EmotionPoint[]): EmotionSummary {
   return { peakIndex: peak.index, valleyIndex: valley.index, range, verdict };
 }
 
-/** SVG polyline points for a width×height plot, score -100..100
- *  mapped bottom..top with padding. */
+/** SVG polyline points for a width×height plot, score -100..100 mapped bottom..top with padding. */
 export function emotionPolyline(
   points: EmotionPoint[],
   width: number,

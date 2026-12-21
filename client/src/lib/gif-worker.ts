@@ -52,9 +52,7 @@ export async function createGifWorkerEncoder(opts: {
   let worker: Worker;
   let url = "";
   try {
-    url = URL.createObjectURL(
-      new Blob([workerSource()], { type: "text/javascript" }),
-    );
+    url = URL.createObjectURL(new Blob([workerSource()], { type: "text/javascript" }),);
     worker = new Worker(url);
   } catch {
     probeFailed = true;
@@ -63,10 +61,7 @@ export async function createGifWorkerEncoder(opts: {
   }
   const waitFor = (type: string, timeoutMs: number) =>
     new Promise<MessageEvent>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        cleanup();
-        reject(new Error("gif worker timeout"));
-      }, timeoutMs);
+      const timer = setTimeout(() => { cleanup(); reject(new Error("gif worker timeout")); }, timeoutMs);
       const onMsg = (e: MessageEvent) => {
         const data = e.data as { type?: string; message?: string };
         if (data.type === "error") {
@@ -98,19 +93,10 @@ export async function createGifWorkerEncoder(opts: {
     URL.revokeObjectURL(url);
   };
   try {
-    // Copies: the caller still needs its sample frames for the
-    // main-thread fallback path.
-    const samples = opts.sampleFrames.map(
-      (f) => new Uint8ClampedArray(f).buffer,
-    );
+    // Copies: the caller still needs its sample frames for the main-thread fallback path.
+    const samples = opts.sampleFrames.map((f) => new Uint8ClampedArray(f).buffer,);
     worker.postMessage(
-      {
-        type: "init",
-        width: opts.width,
-        height: opts.height,
-        loop: opts.loop,
-        samples,
-      },
+      { type: "init", width: opts.width, height: opts.height, loop: opts.loop, samples, },
       samples,
     );
     await waitFor("ready", 2500);
@@ -122,21 +108,15 @@ export async function createGifWorkerEncoder(opts: {
   return {
     async addFrame(rgba, delayMs) {
       const copy = new Uint8ClampedArray(rgba);
-      worker.postMessage(
-        { type: "frame", rgba: copy.buffer, delayMs },
-        [copy.buffer],
-      );
-      // Ack per frame: the producer never queues unbounded RGBA
-      // buffers into the worker (that would re-create the memory
-      // problem this path exists to avoid).
+      worker.postMessage({ type: "frame", rgba: copy.buffer, delayMs }, [copy.buffer],);
+      // Ack per frame: the producer never queues unbounded RGBA buffers into the worker (that would re-create the
+      // memory problem this path exists to avoid).
       await waitFor("frame-done", 30000);
     },
     async finish() {
       worker.postMessage({ type: "finish" });
       const e = await waitFor("done", 30000);
-      const bytes = new Uint8Array(
-        (e.data as { bytes: ArrayBuffer }).bytes,
-      );
+      const bytes = new Uint8Array((e.data as { bytes: ArrayBuffer }).bytes,);
       dispose();
       return bytes;
     },

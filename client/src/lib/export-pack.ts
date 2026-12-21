@@ -1,14 +1,9 @@
 // Text export packs: Markdown / prompts / project JSON / CSV /
   // storyboard CSV / shot prompt pack, all from the same card summaries.
 import { localeTag } from "./i18n";
-import { csvCell, parseDurationSeconds } from "./primitives";
-import { stripLeadingTitle } from "./primitives";
+import { csvCell, parseDurationSeconds, stripLeadingTitle } from "./primitives";
 import { KIND_META } from "./kind-meta";
-import {
-audioLabel, edgeDisplayLabel,
-frameMembers, isFavorite, linkedOfKind, shotSeqLabel, slotFilledCount, SLOT_DEFS,
-sortedShots, summaryLines, tagsOf, type LinkedCharacters,
-} from "./node-utils";
+import { audioLabel, edgeDisplayLabel, frameMembers, isFavorite, linkedOfKind, shotSeqLabel, slotFilledCount, SLOT_DEFS, sortedShots, summaryLines, tagsOf, type LinkedCharacters } from "./node-utils";
 import { adapterPack, characterPack, frameTitlesOf, shotVideoPrompt } from "./prompt-pack";
 import type { CanvasEdge, CanvasNode, Kind } from "./types";
 import { videoModelOf } from "./video";
@@ -85,10 +80,7 @@ export function buildMarkdownPack(
   }
   const shots = sortedShots(nodes);
   if (shots.length) {
-    const totalSec = shots.reduce(
-      (sum, s) => sum + parseDurationSeconds(s.data.duration),
-      0,
-    );
+    const totalSec = shots.reduce((sum, s) => sum + parseDurationSeconds(s.data.duration), 0,);
     lines.push(
       `## 分镜序列（${shots.length} 镜${totalSec > 0 ? ` · 总时长约 ${totalSec} 秒` : ""}）`,
       "",
@@ -130,9 +122,7 @@ export function buildMarkdownPack(
       lines.push("");
     }
   }
-  const adapters = nodes.filter(
-    (n) => n.kind === "ipadapter" || n.kind === "instantid",
-  );
+  const adapters = nodes.filter((n) => n.kind === "ipadapter" || n.kind === "instantid",);
   if (adapters.length) {
     lines.push("## IP-Adapter / InstantID", "");
     for (const a of adapters) {
@@ -243,9 +233,7 @@ export function buildPromptsText(
     if (p.data.params) lines.push(`参数：${p.data.params}`);
     lines.push("");
   }
-  for (const a of nodes.filter(
-    (n) => n.kind === "ipadapter" || n.kind === "instantid",
-  )) {
+  for (const a of nodes.filter((n) => n.kind === "ipadapter" || n.kind === "instantid",)) {
     lines.push(adapterPack(a), "");
   }
   return lines.join("\n");
@@ -275,11 +263,7 @@ export function buildProjectData(
       data: n.data,
       imageFile: imageFileByNodeId?.get(n.id) ?? null,
     })),
-    edges: edges.map((e) => ({
-      fromId: e.fromId,
-      toId: e.toId,
-      label: e.label ?? "",
-    })),
+    edges: edges.map((e) => ({ fromId: e.fromId, toId: e.toId, label: e.label ?? "", })),
   };
 }
 
@@ -382,10 +366,7 @@ export function buildShotPromptPack(
   edges: CanvasEdge[] = [],
 ): string {
   const shots = sortedShots(nodes);
-  const totalSec = shots.reduce(
-    (sum, s) => sum + parseDurationSeconds(s.data.duration),
-    0,
-  );
+  const totalSec = shots.reduce((sum, s) => sum + parseDurationSeconds(s.data.duration), 0,);
   const lines: string[] = [
     `${boardName} · 逐镜提示词包（${shots.length} 镜${totalSec > 0 ? ` · 总时长约 ${totalSec} 秒` : ""}）`,
     "按镜号顺序逐段粘贴到视频生成工具；人物一致性、运镜、音效、首尾帧都已拼好。",
@@ -399,9 +380,7 @@ export function buildShotPromptPack(
     );
     if (frames.first) lines.push(`首帧图：${frames.first}（图生视频时选这张）`);
     if (frames.last) lines.push(`尾帧图：${frames.last}`);
-    lines.push(
-      shotVideoPrompt(s, linkedCharactersOf(s.id), linkedPromptsOf(s.id), frames),
-    );
+    lines.push(shotVideoPrompt(s, linkedCharactersOf(s.id), linkedPromptsOf(s.id), frames),);
     if (d.dialogue) lines.push(`台词：「${d.dialogue}」`);
     if (d.sound) lines.push(`音效/配乐：${d.sound}`);
     const linkedAudio = linkedOfKind(nodes, edges, s.id, ["audio"]);

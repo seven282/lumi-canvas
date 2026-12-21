@@ -1,6 +1,5 @@
-// Chat template library (v1.4.1): grouped by referenced card kind;
-// picking fills the composer only (user edits before sending).
-// Favourites + recents are per-device ids via prefs.ts.
+// Chat template library: grouped by referenced card kind; picking fills the composer only (user edits before
+// sending). Favourites + recents are per-device ids via prefs.ts.
 
 export type ChatTemplateContext =
   | "image"
@@ -148,31 +147,19 @@ export function pushTemplateRecent(
 }
 
 export function resolveTemplates(ids: string[]): ChatTemplate[] {
-  return ids
-    .map((id) => templateById(id))
-    .filter((tpl): tpl is ChatTemplate => tpl != null);
+  return ids .map((id) => templateById(id)) .filter((tpl): tpl is ChatTemplate => tpl != null);
 }
 
-/** Quick chips above the composer: favourites, then recents, then
- *  the current context's templates — deduped and capped so the row
- *  stays one line on a phone. */
+/** Quick chips above the composer: favourites, then recents, then the current context's templates — deduped and
+ *  capped so the row stays one line on a phone. */
 export function quickTemplates(
   context: ChatTemplateContext,
   favorites: string[],
   recents: string[],
   cap = 5,
 ): ChatTemplate[] {
-  const ordered = [
-    ...resolveTemplates(favorites),
-    ...resolveTemplates(recents),
-    ...templatesForContext(context),
-  ];
+  const ordered = [...resolveTemplates(favorites), ...resolveTemplates(recents), ...templatesForContext(context),];
   const seen = new Set<string>();
-  return ordered
-    .filter((tpl) => {
-      if (seen.has(tpl.id)) return false;
-      seen.add(tpl.id);
-      return true;
-    })
+  return ordered .filter((tpl) => { if (seen.has(tpl.id)) return false; seen.add(tpl.id); return true; })
     .slice(0, Math.max(0, cap));
 }

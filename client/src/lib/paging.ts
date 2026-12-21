@@ -5,9 +5,8 @@ export interface Page<T> {
   total: number;
 }
 
-/** Fetch every page (pageSize per request, server cap 500) and
- *  return the merged list. Stops on a short/empty page even if
- *  total disagrees, so a shrinking list cannot loop forever. */
+/** Fetch every page (pageSize per request, server cap 500) and return the merged list. Stops on a short/empty page
+ *  even if total disagrees, so a shrinking list cannot loop forever. */
 export async function fetchAllPages<T>(
   fetchPage: (limit: number, offset: number) => Promise<Page<T>>,
   pageSize = 500,
@@ -23,8 +22,7 @@ export async function fetchAllPages<T>(
   return { items, total: Math.max(total, items.length) };
 }
 
-/** Next page-limit for a 加载更多 panel: grow by one page,
- *  never past the server's 500 cap or the known total. */
+/** Next page-limit for a 加载更多 panel: grow by one page, never past the server's 500 cap or the known total. */
 export function nextPageLimit(
   current: number,
   total: number,

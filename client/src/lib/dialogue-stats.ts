@@ -1,4 +1,4 @@
-// Dialogue word count （台词字数统计， v1.2.9): per-shot characters,
+// Dialogue word count （台词字数统计): per-shot characters,
 
 /** Speaking pace for estimates, chars per second. */
 export const DIALOGUE_CHARS_PER_SEC = 4.5;
@@ -67,8 +67,5 @@ export function dialogueStats(
           (overCount > 0
             ? `；${overCount} 镜台词超过镜头时长，考虑加时长或删词`
             : "；每镜台词都装得下");
-  return {
-    perShot, totalChars, totalSeconds, shotsWithDialogue,
-    overCount, longestIndex, summary,
-  };
+  return { perShot, totalChars, totalSeconds, shotsWithDialogue, overCount, longestIndex, summary, };
 }

@@ -23,9 +23,7 @@ export function suggestMusic(
   durationsSec: number[],
 ): MusicSuggestion {
   const text = shots
-    .map((s) => [s.title, s.data.dialogue, s.data.sound, s.data.beat, s.data.light]
-      .filter(Boolean)
-      .join(" "))
+    .map((s) => [s.title, s.data.dialogue, s.data.sound, s.data.beat, s.data.light] .filter(Boolean) .join(" "))
     .join(" ");
   let best = MOODS[0] as (typeof MOODS)[number];
   let bestHits = -1;
@@ -37,9 +35,7 @@ export function suggestMusic(
     }
   }
   const known = durationsSec.filter((d) => d > 0);
-  const avg = known.length
-    ? known.reduce((a, b) => a + b, 0) / known.length
-    : 0;
+  const avg = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 0;
   // Faster cutting wants a faster pulse; long takes breathe slower.
   const bpm = avg === 0 ? "80–95" : avg <= 2.5 ? "115–130" : avg <= 4.5 ? "90–110" : "65–85";
   const total = known.reduce((a, b) => a + b, 0);
@@ -57,9 +53,8 @@ export function suggestMusic(
   };
 }
 
-/** Files a storyboard batch export packs, in order. Image entries
- *  are per shot with a picture; text entries always ride along so
- *  the pack is useful even before any frame is generated. */
+/** Files a storyboard batch export packs, in order. Image entries are per shot with a picture; text entries always
+ *  ride along so the pack is useful even before any frame is generated. */
 export function storyboardPackManifest(
   shots: { title: string; hasImage: boolean }[],
 ): { name: string; kind: "text" | "image"; shotIndex: number | null }[] {

@@ -35,9 +35,8 @@ export type StackMode = "front" | "back";
 
 const Z_LIMIT = 1_000_000;
 
-/** Patches that move every target above ("front") or below
- *  ("back") all unselected cards, keeping their relative order.
- *  Already-there cards are omitted so a no-op tap saves nothing. */
+/** Patches that move every target above ("front") or below ("back") all unselected cards, keeping their relative
+ *  order. Already-there cards are omitted so a no-op tap saves nothing. */
 export function batchStackPatches(
   all: { id: number; z: number }[],
   targets: { id: number; z: number }[],
@@ -48,19 +47,14 @@ export function batchStackPatches(
   const others = all.filter((n) => !targetIds.has(n.id));
   if (others.length === 0) return [];
   const ordered = [...targets].sort((a, b) => a.z - b.z || a.id - b.id);
-  // Already entirely above/below everything else: keep the
-  // existing z gaps instead of rewriting them for nothing.
+  // Already entirely above/below everything else: keep the existing z gaps instead of rewriting them for nothing.
   if (
-    mode === "front" &&
-    Math.min(...ordered.map((n) => n.z)) >
-      Math.max(...others.map((n) => n.z))
+    mode === "front" && Math.min(...ordered.map((n) => n.z)) > Math.max(...others.map((n) => n.z))
   ) {
     return [];
   }
   if (
-    mode === "back" &&
-    Math.max(...ordered.map((n) => n.z)) <
-      Math.min(...others.map((n) => n.z))
+    mode === "back" && Math.max(...ordered.map((n) => n.z)) < Math.min(...others.map((n) => n.z))
   ) {
     return [];
   }

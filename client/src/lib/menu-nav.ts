@@ -1,4 +1,4 @@
-// Menu keyboard navigation (v1.6.7): every role="menu" surface
+// Menu keyboard navigation: every role="menu" surface
 
 export type MenuNavKey = "ArrowDown" | "ArrowUp" | "Home" | "End";
 
@@ -21,10 +21,8 @@ export function nextMenuIndex(
   return (current + delta + count) % count;
 }
 
-/** Menu autofocus policy (review 148): only steal focus into a
- *  freshly opened menu when the user is driving by keyboard —
- *  a mouse-opened menu keeps focus on its trigger so hover/click
- *  behaviour is unchanged. */
+/** Menu autofocus policy: only steal focus into a freshly opened menu when the user is driving by keyboard — a
+ *  mouse-opened menu keeps focus on its trigger so hover/click behaviour is unchanged. */
 export function shouldAutoFocusMenu(lastInputWasKeyboard: boolean): boolean {
   return lastInputWasKeyboard;
 }

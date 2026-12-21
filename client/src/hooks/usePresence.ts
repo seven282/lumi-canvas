@@ -23,10 +23,7 @@ export function usePresence(
       return;
     }
     setLeaving(true);
-    const t = window.setTimeout(() => {
-      setMounted(false);
-      setLeaving(false);
-    }, exitMs);
+    const t = window.setTimeout(() => { setMounted(false); setLeaving(false); }, exitMs);
     return () => window.clearTimeout(t);
   }, [open, exitMs]);
   return { mounted, leaving };

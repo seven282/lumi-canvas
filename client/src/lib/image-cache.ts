@@ -1,4 +1,4 @@
-// Image decode cache (v1.2.0 canvas performance): a bounded LRU of
+// Image decode cache: a bounded LRU of
 
 import { DECODE_CACHE_CAP } from "./constants";
 export { DECODE_CACHE_CAP };
@@ -33,9 +33,8 @@ export function clearDecodeCache(): void {
   decoded.clear();
 }
 
-/** Warm the cache for URLs about to enter the viewport. Uses
- *  Image.decode() so the bitmap is ready before the tile mounts;
- *  failures are silent (the tile's own retry path handles them). */
+/** Warm the cache for URLs about to enter the viewport. Uses Image.decode() so the bitmap is ready before the tile
+ *  mounts; failures are silent (the tile's own retry path handles them). */
 export function preloadDecoded(srcs: string[]): void {
   if (typeof Image === "undefined") return;
   for (const src of srcs) {
@@ -43,9 +42,6 @@ export function preloadDecoded(srcs: string[]): void {
     const img = new Image();
     img.decoding = "async";
     img.src = src;
-    img.decode().then(
-      () => markDecoded(src),
-      () => undefined,
-    );
+    img.decode().then(() => markDecoded(src), () => undefined,);
   }
 }

@@ -1,16 +1,10 @@
-// Saving an export where the user chooses (system save dialog with
-// download fallback) plus export filename helpers.
+// Saving an export where the user chooses (system save dialog with download fallback) plus export filename helpers.
 import { sanitizeFileBase } from "./primitives";
-import {
-buildExportFileName,
-exportNamingOf,
-type ExportNamingKey,
-} from "./export-naming";
+import { buildExportFileName, exportNamingOf, type ExportNamingKey } from "./export-naming";
 
-// Save-where-you-choose: Chromium showSaveFilePicker (call
-// during the click; slow exports request the target FIRST).
-// No picker = plain download, toast says which happened.
-// Cancelling cancels the export, never silently downloads.
+// Save-where-you-choose: Chromium showSaveFilePicker (call during the click; slow exports request the target
+// FIRST). No picker = plain download, toast says which happened. Cancelling cancels the export, never silently
+// downloads.
 interface SaveFileHandleLike {
   name: string;
   createWritable(): Promise<{
@@ -57,8 +51,7 @@ const SAVE_FILE_TYPES: Record<string, { description: string; mime: string }> =
     tsx: { description: "React 组件", mime: "text/plain" },
   };
 
-/** Ask where to save now (synchronously from the click).
- *  Resolves picker handle / download fallback / cancelled. */
+/** Ask where to save now (synchronously from the click). Resolves picker handle / download fallback / cancelled. */
 export async function requestSaveTarget(filename: string): Promise<SaveTarget> {
   const picker = (window as SavePickerWindow).showSaveFilePicker;
   if (!picker) return { kind: "download" };
@@ -141,15 +134,13 @@ export function saveNoticeText(result: SaveResult, extra?: string): string {
   return extra ? `${head}，${extra}` : head;
 }
 
-// Export formats: one builder per format, shared by menu,
-// asset list and ZIP. Filenames carry project + date.
+// Export formats: one builder per format, shared by menu, asset list and ZIP. Filenames carry project + date.
 export function exportStamp(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
 }
 
-/** The user's naming rule (v1.2.8), read at export time so a
- *  change in the timeline applies to the very next export. */
+/** The user's naming rule, read at export time so a change in the timeline applies to the very next export. */
 export function currentExportNaming(): ExportNamingKey {
   try {
     return exportNamingOf(window.localStorage.getItem("canvas-export-naming"));

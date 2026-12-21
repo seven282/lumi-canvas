@@ -1,4 +1,4 @@
-// Single-pass dependency index for list views (review 155): the
+// Single-pass dependency index for list views: the
 import { dependsOnOf, type DepCard, type DepState } from "./card-deps";
 
 export interface DepIndex<T extends DepCard> {
@@ -43,12 +43,7 @@ export function depIndexOf<T extends DepCard>(cards: T[]): DepIndex<T> {
         else missingIds.push(id);
       }
       const blockers = deps.filter((d) => d.data.status !== "done");
-      return {
-        deps,
-        missingIds,
-        blockers,
-        blocked: blockers.length > 0 && card.data.status !== "done",
-      };
+      return { deps, missingIds, blockers, blocked: blockers.length > 0 && card.data.status !== "done", };
     },
     dependentsOf: (cardId) => dependents.get(cardId) ?? [],
     candidatesFor: (card) => {
@@ -56,10 +51,7 @@ export function depIndexOf<T extends DepCard>(cards: T[]): DepIndex<T> {
       const wouldCycle = dependentsClosure(card.id);
       return cards.filter(
         (c) =>
-          c.id !== card.id &&
-          c.kind !== "frame" &&
-          !existing.has(c.id) &&
-          !wouldCycle.has(c.id),
+          c.id !== card.id && c.kind !== "frame" && !existing.has(c.id) && !wouldCycle.has(c.id),
       );
     },
   };

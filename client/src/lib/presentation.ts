@@ -1,4 +1,4 @@
-// Canvas presentation mode （画布演示模式， v1.2.9): walk the board
+// Canvas presentation mode （画布演示模式): walk the board
 
 interface PresentableNode {
   id: number;
@@ -14,9 +14,7 @@ export function presentationOrder<T extends PresentableNode>(
   nodes: T[],
   shotOrder: T[] = [],
 ): T[] {
-  const visible = nodes.filter(
-    (n) => n.kind !== "frame" && n.data.hidden !== "1",
-  );
+  const visible = nodes.filter((n) => n.kind !== "frame" && n.data.hidden !== "1",);
   const shotIds = new Set(shotOrder.map((n) => n.id));
   const shots = shotOrder.filter((n) => visible.some((v) => v.id === n.id));
   const rest = visible

@@ -25,9 +25,8 @@ export function collectionCounts(
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-CN"));
 }
 
-/** Data patches that file `targets` into `name` (empty name =
- *  remove from any collection). Filing also stars the card —
- *  a collection is a kind of favourite. */
+/** Data patches that file `targets` into `name` (empty name = remove from any collection). Filing also stars the
+ *  card — a collection is a kind of favourite. */
 export function collectionPatches<T extends CollectableNode>(
   targets: T[],
   rawName: string,
@@ -35,11 +34,7 @@ export function collectionPatches<T extends CollectableNode>(
   const name = rawName.trim().slice(0, 24);
   return targets.map((n) => ({
     id: n.id,
-    data: {
-      ...n.data,
-      collection: name,
-      ...(name ? { favorite: "1" } : {}),
-    },
+    data: { ...n.data, collection: name, ...(name ? { favorite: "1" } : {}), },
   }));
 }
 
@@ -56,8 +51,7 @@ const EXPORT_FIELDS: [string, string][] = [
   ["note", "备注"],
 ];
 
-/** Markdown batch export of an asset list: title, kind,
- *  collection and the fields a downstream tool actually reads.
+/** Markdown batch export of an asset list: title, kind, collection and the fields a downstream tool actually reads.
  *  `kindLabel` is injected so this lib stays icon-free. */
 export function assetListMarkdown(
   nodes: CollectableNode[],

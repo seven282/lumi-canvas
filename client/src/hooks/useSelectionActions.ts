@@ -1,4 +1,4 @@
-import { type BoardStateSnapshot, nodeToFull } from "../lib/app-shared";
+import { type BoardStateSnapshot, nodeToFull, type ShowNotice, type UpdateNodeMutation, type SetSelectedId, type SetBoolState, type Setter } from "../lib/app-shared";
 import { hasCardImage } from "../lib/card-layers";
 import { withoutCardLock } from "../lib/card-lock";
 import { KIND_META } from "../lib/kind-meta";
@@ -7,9 +7,9 @@ import { groupPatches, ungroupPatches } from "../lib/canvas-groups";
 import { batchStackPatches, type StackMode } from "../lib/canvas-appearance";
 import { CARD_STATUSES, type CardStatusKey } from "../lib/card-status";
 import { genSizeOf, genSizePatches } from "../lib/gen-size";
-import { type CanvasEdge, type CanvasNode } from "../lib/types";
-import { type UseMutationResult } from "@tanstack/react-query";
-import { useMemo, useCallback, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
+import type { CanvasEdge, CanvasNode, StringMap, NodeMap } from "../lib/types";
+import type { UseMutationResult } from "@tanstack/react-query";
+import { useMemo, useCallback, useEffect, type RefObject } from "react";
 
 /** Selected nodes in selection order, stale ids dropped. Pure. */
 export function selectedNodesOf(
@@ -32,23 +32,23 @@ export function useSelectionActions(props: {
   activeBoardId: number | null;
   batchBarRef: RefObject<HTMLDivElement | null>;
   clipboardRef: RefObject<BoardStateSnapshot | null>;
-  cloneNodes: UseMutationResult<{ nodes: CanvasNode[]; }, Error, { boardId: number; nodes: { id: number; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; title: string; x: number; y: number; w: number; h: number; z: number; color: string; data: Record<string, string>; imageBlobKey: string | null; sourceId: number; thumbBlobKey?: string | null | undefined; }[]; edges?: { fromId: number; toId: number; label?: string | undefined; }[] | undefined; dx?: number | undefined; dy?: number | undefined; }, unknown>;
+  cloneNodes: UseMutationResult<{ nodes: CanvasNode[]; }, Error, { boardId: number; nodes: { id: number; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; title: string; x: number; y: number; w: number; h: number; z: number; color: string; data: StringMap; imageBlobKey: string | null; sourceId: number; thumbBlobKey?: string | null | undefined; }[]; edges?: { fromId: number; toId: number; label?: string | undefined; }[] | undefined; dx?: number | undefined; dy?: number | undefined; }, unknown>;
   deleteNode: UseMutationResult<{ ok: true; }, Error, number, unknown>;
   deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
   edges: CanvasEdge[];
-  nodeById: Map<number, CanvasNode>;
+  nodeById: NodeMap;
   nodes: CanvasNode[];
   pasteCountRef: RefObject<number>;
   selectedId: number | null;
   selectedIds: number[];
-  setActiveLayerId: Dispatch<SetStateAction<string | null>>;
-  setSelectedId: (id: number | null) => void;
-  setShowBatchAlign: Dispatch<SetStateAction<boolean>>;
-  setShowBatchMore: Dispatch<SetStateAction<boolean>>;
+  setActiveLayerId: Setter<string | null>;
+  setSelectedId: SetSelectedId;
+  setShowBatchAlign: SetBoolState;
+  setShowBatchMore: SetBoolState;
   showBatchAlign: boolean;
   showBatchMore: boolean;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
-  updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
+  showNotice: ShowNotice;
+  updateNode: UpdateNodeMutation;
 }) {
   const {
     activeBoardId, batchBarRef, clipboardRef, cloneNodes, deleteNode, deleteNodes,
@@ -56,17 +56,11 @@ export function useSelectionActions(props: {
     setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore, showNotice,
     updateNode,
   } = props;
-  const selectedNodes = useMemo(
-    () => selectedNodesOf(selectedIds, nodeById),
-    [selectedIds, nodeById],
-  );
+  const selectedNodes = useMemo(() => selectedNodesOf(selectedIds, nodeById), [selectedIds, nodeById],);
 
   // Pictures in the current selection: the AI composer's reference
   // chips and the capsule's sensed-thumbnail both read this.
-  const selectedImageRefs = useMemo(
-    () => selectedNodes.filter((n) => hasCardImage(n)),
-    [selectedNodes],
-  );
+  const selectedImageRefs = useMemo(() => selectedNodes.filter((n) => hasCardImage(n)), [selectedNodes],);
 
   const copySelectionToClipboard = useCallback(() => {
     if (selectedNodes.length === 0) return false;
@@ -80,16 +74,8 @@ export function useSelectionActions(props: {
       if (activeBoardId == null || source.nodes.length === 0) return;
       cloneNodes.mutate({
         boardId: activeBoardId,
-        nodes: source.nodes.map((n) => ({
-          ...nodeToFull(n),
-          data: withoutCardLock(n.data),
-          sourceId: n.id,
-        })),
-        edges: source.edges.map((e) => ({
-          fromId: e.fromId,
-          toId: e.toId,
-          label: e.label ?? "",
-        })),
+        nodes: source.nodes.map((n) => ({ ...nodeToFull(n), data: withoutCardLock(n.data), sourceId: n.id, })),
+        edges: source.edges.map((e) => ({ fromId: e.fromId, toId: e.toId, label: e.label ?? "", })),
         dx,
         dy,
       });
@@ -112,10 +98,7 @@ export function useSelectionActions(props: {
     if (selectedNodes.length === 0) return;
     const ids = new Set(selectedNodes.map((n) => n.id));
     cloneSelection(
-      {
-        nodes: selectedNodes,
-        edges: edges.filter((e) => ids.has(e.fromId) && ids.has(e.toId)),
-      },
+      { nodes: selectedNodes, edges: edges.filter((e) => ids.has(e.fromId) && ids.has(e.toId)), },
       36,
       36,
     );
@@ -137,10 +120,7 @@ export function useSelectionActions(props: {
       if (targets.length === 0) return;
       const makeFav = targets.some((n) => !isFavorite(n));
       for (const n of targets) {
-        updateNode.mutate({
-          id: n.id,
-          data: { ...n.data, favorite: makeFav ? "1" : "" },
-        });
+        updateNode.mutate({ id: n.id, data: { ...n.data, favorite: makeFav ? "1" : "" }, });
       }
       showNotice(makeFav ? "已收藏" : "已取消收藏");
     },
@@ -152,10 +132,7 @@ export function useSelectionActions(props: {
       if (targets.length === 0) return;
       const makePinned = targets.some((n) => !isPinned(n));
       for (const n of targets) {
-        updateNode.mutate({
-          id: n.id,
-          data: { ...n.data, pinned: makePinned ? "1" : "" },
-        });
+        updateNode.mutate({ id: n.id, data: { ...n.data, pinned: makePinned ? "1" : "" }, });
       }
       showNotice(makePinned ? "已置顶，重要卡始终在最上面" : "已取消置顶");
     },
@@ -166,10 +143,7 @@ export function useSelectionActions(props: {
   const toggleLock = useCallback(
     (node: CanvasNode) => {
       const locking = node.data.locked !== "1";
-      updateNode.mutate({
-        id: node.id,
-        data: { ...node.data, locked: locking ? "1" : "" },
-      });
+      updateNode.mutate({ id: node.id, data: { ...node.data, locked: locking ? "1" : "" }, });
       showNotice(
         locking
           ? "已锁定（防改，不能锁脸），一致性提示词生成时拼入"
@@ -179,8 +153,7 @@ export function useSelectionActions(props: {
     [updateNode, showNotice],
   );
 
-  // Batch top-bar dropdowns （对齐 / 更多） close on outside tap and
-  // when the multi-selection ends.
+  // Batch top-bar dropdowns （对齐 / 更多） close on outside tap and when the multi-selection ends.
   useEffect(() => {
     if (!showBatchMore && !showBatchAlign) return;
     const onDown = (e: PointerEvent) => {
@@ -202,18 +175,13 @@ export function useSelectionActions(props: {
     }
   }, [selectedIds.length]);
 
-  useEffect(() => {
-    setActiveLayerId(null);
-  }, [selectedId]);
+  useEffect(() => { setActiveLayerId(null); }, [selectedId]);
 
   /** Layers eye: hide/show a card on the canvas (persisted in data). */
   const toggleHidden = useCallback(
     (node: CanvasNode) => {
       const hidden = !isHidden(node);
-      updateNode.mutate({
-        id: node.id,
-        data: { ...node.data, hidden: hidden ? "1" : "" },
-      });
+      updateNode.mutate({ id: node.id, data: { ...node.data, hidden: hidden ? "1" : "" }, });
       if (hidden && selectedId === node.id) setSelectedId(null);
       showNotice(
         hidden
@@ -224,8 +192,7 @@ export function useSelectionActions(props: {
     [updateNode, selectedId, setSelectedId, showNotice],
   );
 
-  /** 编组： one shared groupId — clicking any member later selects
-   *  and drags the whole group (canvas-groups.ts). */
+  /** 编组： one shared groupId — clicking any member later selects and drags the whole group (canvas-groups.ts). */
   const groupSelection = useCallback(
     (targets: CanvasNode[]) => {
       const patches = groupPatches(nodes, targets);
@@ -246,8 +213,7 @@ export function useSelectionActions(props: {
     [nodes, updateNode, showNotice],
   );
 
-  /** Batch stacking （置顶/置底批量）: move the whole selection
-   *  above/below every other card, relative order kept. Distinct
+  /** Batch stacking （置顶/置底批量）: move the whole selection above/below every other card, relative order kept. Distinct
    *  from pin （置顶标记）, which only flags importance. */
   const stackSelection = useCallback(
     (targets: CanvasNode[], mode: StackMode) => {
@@ -266,8 +232,7 @@ export function useSelectionActions(props: {
     [nodes, updateNode, showNotice],
   );
 
-  /** Card status marks （卡片状态标记， v1.2.9): one workflow state
-   *  for the whole selection; "" clears the mark. */
+  /** Card status marks （卡片状态标记): one workflow state for the whole selection; "" clears the mark. */
   const setCardStatus = useCallback(
     (targets: CanvasNode[], status: CardStatusKey | "") => {
       if (targets.length === 0) return;
@@ -284,8 +249,7 @@ export function useSelectionActions(props: {
     [updateNode, showNotice],
   );
 
-  /** Batch generation size （生成批量改尺寸， v1.2.9): aspect preset
-   *  for every selected card; the generate panel opens on it. */
+  /** Batch generation size （生成批量改尺寸): aspect preset for every selected card; the generate panel opens on it. */
   const setGenSize = useCallback(
     (targets: CanvasNode[], key: string) => {
       const patches = genSizePatches(targets, key);
@@ -298,8 +262,7 @@ export function useSelectionActions(props: {
     [updateNode, showNotice],
   );
 
-  /** Card due dates （卡片截止日期， v1.3.0): one deadline for the
-   *  whole selection; "" clears it. Badge + kanban read data.due. */
+  /** Card due dates （卡片截止日期): one deadline for the whole selection; "" clears it. Badge + kanban read data.due. */
   const setCardDue = useCallback(
     (targets: CanvasNode[], due: string) => {
       if (targets.length === 0) return;

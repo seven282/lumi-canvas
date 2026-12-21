@@ -1,44 +1,19 @@
-// Per-device localStorage preferences. Sandboxed iframes can
-// throw on access — remembering never blocks rendering. All
-// storage goes through the helpers below + lib parsers.
+// Per-device localStorage preferences. Sandboxed iframes can throw on access — remembering never blocks rendering.
+// All storage goes through the helpers below + lib parsers.
 import { clamp } from "./primitives";
 import { rememberedGap } from "./layout-smart";
 import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "./constants";
-import {
-  parsePromptFavorites,
-  parsePromptHistory,
-  pushPromptHistory,
-  togglePromptFavorite,
-} from "./prompt-history";
+import { parsePromptFavorites, parsePromptHistory, pushPromptHistory, togglePromptFavorite } from "./prompt-history";
 import { parseLockedGuides, type LockedGuide } from "./canvas-groups";
-import {
-  normalizeSeed,
-  parseGenPresets,
-  removeGenPreset,
-  upsertGenPreset,
-  type GenPreset,
-} from "./generation-presets";
-import {
-  gridDensityOf,
-  parseShortcuts,
-  type GridDensity,
-  type ShortcutBindings,
-} from "./shortcuts";
+import { normalizeSeed, parseGenPresets, removeGenPreset, upsertGenPreset, type GenPreset } from "./generation-presets";
+import { gridDensityOf, parseShortcuts, type GridDensity, type ShortcutBindings } from "./shortcuts";
 import { parseNumbering, type ShotNumberingRule } from "./shot-numbering";
-import {
-  normalizeGenStrength,
-  parseGenStrength,
-  type GenStrength,
-} from "./gen-strength";
+import { normalizeGenStrength, parseGenStrength, type GenStrength } from "./gen-strength";
 import { canvasBgOf } from "./canvas-appearance";
 import { parseArchivedBoards } from "./board-archive";
 import { parseBackupReminderDays } from "./backup-reminder";
 import { exportNamingOf, type ExportNamingKey } from "./export-naming";
-import {
-  parseTemplateIds,
-  pushTemplateRecent,
-  toggleTemplateFavorite,
-} from "./chat-templates";
+import { parseTemplateIds, pushTemplateRecent, toggleTemplateFavorite } from "./chat-templates";
 
 export { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W };
 
@@ -96,26 +71,20 @@ export function writeSavedBoardId(id: number): void {
 /** Docked inspector width: drag-resizable, remembered per device. */
 export function readSavedInspectorWidth(): number {
   const saved = Number(safeGet("canvas-inspector-width"));
-  return Number.isFinite(saved) && saved > 0
-    ? clamp(saved, INSPECTOR_MIN_W, INSPECTOR_MAX_W)
-    : INSPECTOR_DEFAULT_W;
+  return Number.isFinite(saved) && saved > 0 ? clamp(saved, INSPECTOR_MIN_W, INSPECTOR_MAX_W) : INSPECTOR_DEFAULT_W;
 }
 
 export function writeSavedInspectorWidth(w: number): void {
   safeSet("canvas-inspector-width", String(Math.round(w)));
 }
 
-/** Snap-spacing memory (last 12 gaps); median is the
- *  preferred snap candidate / default align gap. */
+/** Snap-spacing memory (last 12 gaps); median is the preferred snap candidate / default align gap. */
 const GAP_HISTORY_KEY = "canvas-gap-history";
 
 export function readGapHistory(): number[] {
   const parsed = readJson(GAP_HISTORY_KEY);
   return Array.isArray(parsed)
-    ? parsed.filter(
-        (g): g is number =>
-          typeof g === "number" && Number.isFinite(g) && g >= 4 && g <= 128,
-      )
+    ? parsed.filter((g): g is number => typeof g === "number" && Number.isFinite(g) && g >= 4 && g <= 128,)
     : [];
 }
 
@@ -129,8 +98,8 @@ export function preferredGap(): number {
   return rememberedGap(readGapHistory());
 }
 
-/** Prompt history: instructions the user generated with on this
- *  device, most recent first (see prompt-history.ts). */
+/** Prompt history: instructions the user generated with on this device, most recent first (see prompt-history.ts).
+ */
 const PROMPT_HISTORY_KEY = "canvas-prompt-history";
 
 export function readPromptHistory(): string[] {
@@ -143,8 +112,7 @@ export function recordPromptUse(instruction: string): string[] {
   return next;
 }
 
-/** Locked reference guides: per board, this device. Keyed by
- *  board id so each project keeps its own lines. */
+/** Locked reference guides: per board, this device. Keyed by board id so each project keeps its own lines. */
 const lockedGuidesKey = (boardId: number) => `canvas-locked-guides-${boardId}`;
 
 export function readLockedGuides(boardId: number | null): LockedGuide[] {
@@ -190,8 +158,7 @@ export function writeLastSeed(seed: string): void {
   if (normalized) safeSet(LAST_SEED_KEY, normalized);
 }
 
-/** Shortcuts/grid/numbering/strength: per-device, parsed
- *  defensively in their lib modules. */
+/** Shortcuts/grid/numbering/strength: per-device, parsed defensively in their lib modules. */
 const SHORTCUTS_KEY = "canvas-shortcuts";
 const GRID_DENSITY_KEY = "canvas-grid-density";
 const NUMBERING_KEY = "canvas-shot-numbering";
@@ -229,8 +196,7 @@ export function writeGenStrength(strength: GenStrength): void {
   writeJson(GEN_STRENGTH_KEY, normalizeGenStrength(strength));
 }
 
-/** Canvas background + prompt favourites + export naming:
- *  per-device, parsed defensively in their lib modules. */
+/** Canvas background + prompt favourites + export naming: per-device, parsed defensively in their lib modules. */
 const CANVAS_BG_KEY = "canvas-bg";
 const PROMPT_FAVORITES_KEY = "canvas-prompt-favorites";
 const EXPORT_NAMING_KEY = "canvas-export-naming";
@@ -286,8 +252,7 @@ export function writeExportNaming(rule: ExportNamingKey): void {
   safeSet(EXPORT_NAMING_KEY, exportNamingOf(rule));
 }
 
-/** Smart-cover choice: the card the user picked as this project's
- *  cover, per device and per board. */
+/** Smart-cover choice: the card the user picked as this project's cover, per device and per board. */
 const BOARD_COVER_KEY = "canvas-board-cover";
 
 export function readBoardCover(boardId: number | null): number | null {
@@ -304,9 +269,7 @@ export function writeBoardCover(boardId: number | null, nodeId: number): void {
   if (boardId == null) return;
   const parsed = readJson(BOARD_COVER_KEY);
   const map =
-    parsed && typeof parsed === "object"
-      ? (parsed as Record<string, unknown>)
-      : {};
+    parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
   map[String(boardId)] = nodeId;
   writeJson(BOARD_COVER_KEY, map);
 }
@@ -343,8 +306,7 @@ export function writeBackupSnoozeUntil(until: number): void {
   safeSet(BACKUP_SNOOZE_KEY, String(until));
 }
 
-/** Card reminder snooze: local date key through which the
- *  overdue/today banner stays quiet. */
+/** Card reminder snooze: local date key through which the overdue/today banner stays quiet. */
 const CARD_REMINDER_SNOOZE_KEY = "canvas-card-reminder-snooze";
 
 export function readCardReminderSnooze(): string {
@@ -355,9 +317,8 @@ export function writeCardReminderSnooze(dayKey: string): void {
   safeSet(CARD_REMINDER_SNOOZE_KEY, dayKey);
 }
 
-/** Theme/minimap/smooth/auto-backup: one parser per key
- *  (light only when stored so, minimap on unless "off",
- *  smooth on only when "1"). */
+/** Theme/minimap/smooth/auto-backup: one parser per key (light only when stored so, minimap on unless "off", smooth
+ *  on only when "1"). */
 export type ThemePref = "dark" | "light";
 
 export function readTheme(): ThemePref {
@@ -411,14 +372,7 @@ export function readAutoBackup(): AutoBackupPrefs {
       lastErrorAt: parsed.lastErrorAt ?? 0,
     };
   }
-  return {
-    enabled: true,
-    intervalMin: 30,
-    lastAt: Date.now(),
-    lastKey: "",
-    lastAttemptAt: 0,
-    lastErrorAt: 0,
-  };
+  return { enabled: true, intervalMin: 30, lastAt: Date.now(), lastKey: "", lastAttemptAt: 0, lastErrorAt: 0, };
 }
 
 export function writeAutoBackup(next: AutoBackupPrefs): void {

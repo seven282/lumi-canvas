@@ -1,6 +1,5 @@
-// Help content as data: grouped, one item per function, body
-// under 90 chars (test-guarded). Tuple-compacted for bundle size;
-// HELP_GROUPS restores the typed shape.
+// Help content as data: grouped, one item per function, body under 90 chars (test-guarded). Tuple-compacted for
+// bundle size; HELP_GROUPS restores the typed shape.
 export interface HelpItem {
   title: string;
   body: string;
@@ -126,9 +125,8 @@ export const HELP_GROUPS: HelpGroup[] = HELP_TUPLES.map(([id, title, items]) => 
   ),
 }));
 
-/** Filter help by query: every space-separated term must match.
- *  A group whose title matches keeps all its items; otherwise
- *  only matching items stay. Empty query returns everything. */
+/** Filter help by query: every space-separated term must match. A group whose title matches keeps all its items;
+ *  otherwise only matching items stay. Empty query returns everything. */
 export function filterHelpGroups(query: string): HelpGroup[] {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) return HELP_GROUPS;

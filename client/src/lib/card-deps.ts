@@ -1,4 +1,4 @@
-// Card dependencies （卡片依赖， v1.3.2): data.dependsOn = comma ids
+// Card dependencies （卡片依赖): data.dependsOn = comma ids
 
 export interface DepCard {
   id: number;
@@ -10,9 +10,7 @@ export interface DepCard {
 /** Dependency ids stored on a card, deduped, self-reference dropped. */
 export function dependsOnOf(card: DepCard): number[] {
   const raw = card.data.dependsOn ?? "";
-  const ids = raw
-    .split(/[,\s]+/)
-    .map((part) => Number(part))
+  const ids = raw .split(/[,\s]+/) .map((part) => Number(part))
     .filter((id) => Number.isInteger(id) && id > 0 && id !== card.id);
   return [...new Set(ids)];
 }
@@ -49,10 +47,7 @@ export function depCandidates<T extends DepCard>(cards: T[], card: T): T[] {
   const existing = new Set(dependsOnOf(card));
   return cards.filter(
     (c) =>
-      c.id !== card.id &&
-      c.kind !== "frame" &&
-      !existing.has(c.id) &&
-      !wouldCreateCycle(cards, card.id, c.id),
+      c.id !== card.id && c.kind !== "frame" && !existing.has(c.id) && !wouldCreateCycle(cards, card.id, c.id),
   );
 }
 
@@ -76,12 +71,7 @@ export function depStateOf<T extends DepCard>(cards: T[], card: DepCard): DepSta
     else missingIds.push(id);
   }
   const blockers = deps.filter((d) => d.data.status !== "done");
-  return {
-    deps,
-    missingIds,
-    blockers,
-    blocked: blockers.length > 0 && card.data.status !== "done",
-  };
+  return { deps, missingIds, blockers, blocked: blockers.length > 0 && card.data.status !== "done", };
 }
 
 /** Cards waiting on this one (reverse edges), for the gantt row. */

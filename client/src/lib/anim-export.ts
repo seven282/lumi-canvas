@@ -3,10 +3,9 @@ import { fetchRequired } from "./export-fetch";
 import { createGifWorkerEncoder } from "./gif-worker";
 import { sanitizeFileBase } from "./primitives";
 import { loadImageElement } from "./image-hash-annotations";
-import { type Kind } from "./types";
+import type { Kind } from "./types";
 
-// Picture animation rendering (DOM side): draw frames,
-// encode GIF/WebP/MP4-or-WebM on-device. Math in animation.ts.
+// Picture animation rendering (DOM side): draw frames, encode GIF/WebP/MP4-or-WebM on-device. Math in animation.ts.
 
 export const ANIMATABLE_KINDS: Kind[] = ["image", "character", "subject", "shot"];
 
@@ -55,8 +54,7 @@ export function drawAnimFrame(
 
 export type AnimExportFormat = "gif" | "webp" | "video";
 
-/** Render an animated file; video MP4 where supported,
- *  else WebM — ext always tells the truth. */
+/** Render an animated file; video MP4 where supported, else WebM — ext always tells the truth. */
 export async function renderAnimatedBlob(
   imageUrl: string,
   settings: AnimSettings,
@@ -94,12 +92,8 @@ export async function renderAnimatedBlob(
         videoBitsPerSecond: 5_000_000,
       });
       const chunks: Blob[] = [];
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunks.push(e.data);
-      };
-      const stopped = new Promise<void>((resolve) => {
-        recorder.onstop = () => resolve();
-      });
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      const stopped = new Promise<void>((resolve) => { recorder.onstop = () => resolve(); });
       drawAnimFrame(ctx, img, settings, animProgressAt(0, settings), w, h);
       recorder.start(200);
       const start = performance.now();
@@ -123,8 +117,7 @@ export async function renderAnimatedBlob(
 
     const plan = animFramePlan(settings, format);
     if (format === "gif") {
-      // Streaming encode: palette from two samples, one frame
-      // at a time. Blob worker first; failure re-runs on the
+      // Streaming encode: palette from two samples, one frame at a time. Blob worker first; failure re-runs on the
       // main thread with yields.
       const drawAt = (i: number) => {
         const elapsed = (i / plan.count) * plan.durationSec;
@@ -144,9 +137,7 @@ export async function renderAnimatedBlob(
         }
       };
       let gif: Uint8Array | null = null;
-      const workerEnc = await createGifWorkerEncoder({
-        width: w, height: h, loop, sampleFrames: samples,
-      });
+      const workerEnc = await createGifWorkerEncoder({ width: w, height: h, loop, sampleFrames: samples, });
       if (workerEnc) {
         try {
           await runLoop((rgba) => workerEnc.addFrame(rgba, plan.delayMs));
@@ -157,9 +148,7 @@ export async function renderAnimatedBlob(
         }
       }
       if (!gif) {
-        const enc = createGifEncoder({
-          width: w, height: h, loop, sampleFrames: samples,
-        });
+        const enc = createGifEncoder({ width: w, height: h, loop, sampleFrames: samples, });
         await runLoop((rgba) => enc.addFrame(rgba, plan.delayMs));
         gif = enc.finish();
       }
@@ -172,9 +161,7 @@ export async function renderAnimatedBlob(
     for (let i = 0; i < plan.count; i++) {
       const elapsed = (i / plan.count) * plan.durationSec;
       drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h);
-      const still = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/webp", 0.92),
-      );
+      const still = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.92),);
       if (!still || still.type !== "image/webp") {
         throw new Error("这个浏览器不能编码 WebP，改导出 GIF 动图");
       }
@@ -202,8 +189,7 @@ export function animFileName(title: string, settings: AnimSettings, ext: string)
   return `${sanitizeFileBase(title || "图片", "图片")}-${label}动画.${ext}`;
 }
 
-/** Pure unsharp pass; self-contained (serialised into the
- *  Blob worker, no module closure). */
+/** Pure unsharp pass; self-contained (serialised into the Blob worker, no module closure). */
 export function unsharpPixelsRows(
   src: Uint8ClampedArray,
   out: Uint8ClampedArray,
@@ -222,11 +208,7 @@ export function unsharpPixelsRows(
       const right = (y * w + Math.min(w - 1, x + 1)) * 4;
       for (let c = 0; c < 3; c++) {
         const blur =
-          ((src[up + c] ?? 0) +
-            (src[down + c] ?? 0) +
-            (src[left + c] ?? 0) +
-            (src[right + c] ?? 0)) /
-          4;
+          ((src[up + c] ?? 0) + (src[down + c] ?? 0) + (src[left + c] ?? 0) + (src[right + c] ?? 0)) / 4;
         const v = (src[i + c] ?? 0) + amount * ((src[i + c] ?? 0) - blur);
         out[i + c] = Math.min(255, Math.max(0, Math.round(v)));
       }
@@ -236,15 +218,11 @@ export function unsharpPixelsRows(
 }
 
 function upscaleSize(img: HTMLImageElement, factor: number) {
-  // Cap lowered from 4096 (item 20): low-memory devices get a
-  // smaller ceiling still.
+  // Cap lowered from 4096: low-memory devices get a smaller ceiling still.
   const deviceMemory =
     (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8;
   const cap = deviceMemory <= 4 ? 2048 : 3072;
-  const scale = Math.min(
-    factor,
-    cap / Math.max(img.naturalWidth, img.naturalHeight),
-  );
+  const scale = Math.min(factor, cap / Math.max(img.naturalWidth, img.naturalHeight),);
   return {
     w: Math.max(1, Math.round(img.naturalWidth * scale)),
     h: Math.max(1, Math.round(img.naturalHeight * scale)),
@@ -281,9 +259,8 @@ export function upscaleCanvas(img: HTMLImageElement, factor: number): HTMLCanvas
 
 let upscaleWorkerFailed = false;
 
-/** Async upscale in a Blob worker; failure falls back to
- *  row-banded main-thread passes with progress/cancel.
- *  Pixels identical to upscaleCanvas. */
+/** Async upscale in a Blob worker; failure falls back to row-banded main-thread passes with progress/cancel. Pixels
+ *  identical to upscaleCanvas. */
 export async function upscaleCanvasAsync(
   img: HTMLImageElement,
   factor: number,
@@ -329,16 +306,11 @@ export async function upscaleCanvasAsync(
         "  }",
         "};",
       ].join("\n");
-      url = URL.createObjectURL(
-        new Blob([source], { type: "text/javascript" }),
-      );
+      url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }),);
       worker = new Worker(url);
       const copy = new Uint8ClampedArray(src.data);
       const pixels = await new Promise<Uint8ClampedArray>((resolve, reject) => {
-        const timer = setTimeout(
-          () => reject(new Error("upscale worker timeout")),
-          60000,
-        );
+        const timer = setTimeout(() => reject(new Error("upscale worker timeout")), 60000,);
         const onAbort = () => {
           clearTimeout(timer);
           reject(new Error("已取消超清"));
@@ -362,8 +334,7 @@ export async function upscaleCanvasAsync(
       return finish(pixels);
     } catch (err) {
       if (opts?.signal?.aborted) throw err;
-      // One failure disables the worker for the session; the
-      // banded path below keeps the feature alive.
+      // One failure disables the worker for the session; the banded path below keeps the feature alive.
       upscaleWorkerFailed = true;
     } finally {
       worker?.terminate();

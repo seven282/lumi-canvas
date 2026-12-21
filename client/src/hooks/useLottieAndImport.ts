@@ -5,10 +5,11 @@ import { sanitizeFileBase } from "../lib/primitives";
 import { KIND_META } from "../lib/kind-meta";
 import { parseLottieJson, buildLottieHtmlPage, lottieSettingsOf } from "../lib/lottie";
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../lib/save-file";
-import { type CanvasNode } from "../lib/types";
+import type { CanvasNode } from "../lib/types";
 import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import { fileToBase64 } from "@hatch/space-sdk/client";
 import { useCallback, type RefObject } from "react";
+import type { ShowNotice, SetSelectedId, InvalidateBoard, LogClient, RevealSpot } from "../lib/app-shared";
 
 export function useLottieAndImport(props: {
   activeBoardId: number | null;
@@ -16,18 +17,18 @@ export function useLottieAndImport(props: {
   centerWorld: () => { x: number; y: number; };
   findFreeSpot: (w: number, h: number, center: { x: number; y: number; }) => { x: number; y: number; };
   importingRef: RefObject<boolean>;
-  invalidateBoard: (reason: string) => void;
+  invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
-  logClient: (action: string, detail: string) => void;
+  logClient: LogClient;
   lottieInputRef: RefObject<HTMLInputElement | null>;
   lottieTargetRef: RefObject<number | null>;
   markFreshNode: (id: number) => void;
   onAudioChosen: (file: File, opts?: { spot?: { x: number; y: number; } | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
   onFileChosen: (file: File, opts?: { spot?: { x: number; y: number; } | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
   readOnly: boolean;
-  revealSpot: (x: number, y: number, w: number, h: number) => void;
-  setSelectedId: (id: number | null) => void;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  revealSpot: RevealSpot;
+  setSelectedId: SetSelectedId;
+  showNotice: ShowNotice;
   uploadTargetRef: RefObject<number | null>;
 }) {
   const {
@@ -92,11 +93,7 @@ export function useLottieAndImport(props: {
           markFreshNode(node.id);
         }
         const { dataBase64 } = await fileToBase64(file);
-        const uploaded = await api.uploadLottie({
-          nodeId: target,
-          dataBase64,
-          fileName: file.name.slice(0, 120),
-        });
+        const uploaded = await api.uploadLottie({ nodeId: target, dataBase64, fileName: file.name.slice(0, 120), });
         const patched = patchBoard(
           (old) => applyNodeEdgePatch(old, {
             nodes: created ? [created] : [],
@@ -123,10 +120,9 @@ export function useLottieAndImport(props: {
     [activeBoardId, centerWorld, findFreeSpot, invalidateBoard, patchBoard, markFreshNode, revealSpot, setSelectedId, showNotice],
   );
 
-  /* Batch / folder import: many files (or a whole dropped folder)
-     land as a grid of cards around the drop point. Sequential on
-     purpose — uploads stay ordered and the board never floods;
-     unsupported files are skipped and counted, batch capped. */
+  /* Batch / folder import: many files (or a whole dropped folder) land as a grid of cards around the drop point.
+     Sequential on purpose — uploads stay ordered and the board never floods; unsupported files are skipped and
+     counted, batch capped. */
   const importFiles = useCallback(
     async (files: File[], origin?: { x: number; y: number }) => {
       if (readOnly) { showNotice("只读模式不能导入"); return; }
@@ -159,8 +155,7 @@ export function useLottieAndImport(props: {
       } finally {
         importingRef.current = false;
       }
-      // No whole-board refetch (151): each file patched its own
-      // card into the cache as it landed.
+      // No whole-board refetch (151): each file patched its own card into the cache as it landed.
       if (total > 1 || plan.skipped > 0 || plan.overflow > 0) {
         const extra = [
           plan.skipped > 0 ? `跳过 ${plan.skipped} 个不支持的文件` : "",

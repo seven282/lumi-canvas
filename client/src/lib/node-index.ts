@@ -1,11 +1,10 @@
-// Incremental node index (#364): unchanged sets keep the
-// previous Map identity; otherwise copy + patch changed ids.
-import { type CanvasNode } from "./types";
+// Incremental node index: unchanged sets keep the previous Map identity; otherwise copy + patch changed ids.
+import type { CanvasNode, NodeMap } from "./types";
 
 export function reconcileNodeIndex(
-  prev: Map<number, CanvasNode>,
+  prev: NodeMap,
   nodes: CanvasNode[],
-): Map<number, CanvasNode> {
+): NodeMap {
   if (prev.size === nodes.length) {
     let same = true;
     for (const n of nodes) {
@@ -38,14 +37,12 @@ export interface NodesCache {
   pending: ReadonlySet<number>;
   nodes: CanvasNode[];
   indexById: Map<number, number>;
-  baseById: Map<number, CanvasNode>;
+  baseById: NodeMap;
 }
 
-/** Incremental visible-nodes list (#364): a drag frame only
- *  changes override values, so patch the previous array copy at
- *  the changed indices instead of filter+map over every card.
- *  Structural changes (new server list / pending deletes) rebuild
- *  once and re-index. Unchanged inputs keep array identity. */
+/** Incremental visible-nodes list: a drag frame only changes override values, so patch the previous array copy at
+ *  the changed indices instead of filter+map over every card. Structural changes (new server list / pending
+ *  deletes) rebuild once and re-index. Unchanged inputs keep array identity. */
 export function reconcileNodes(
   cache: NodesCache | null,
   server: CanvasNode[],
@@ -55,10 +52,7 @@ export function reconcileNodes(
   if (cache && cache.server === server && cache.pending === pending) {
     if (cache.overrides === overrides) return cache;
     const changed: number[] = [];
-    const ids = new Set([
-      ...Object.keys(cache.overrides),
-      ...Object.keys(overrides),
-    ]);
+    const ids = new Set([...Object.keys(cache.overrides), ...Object.keys(overrides),]);
     for (const key of ids) {
       const id = Number(key);
       const a = cache.overrides[id];

@@ -1,4 +1,4 @@
-// Printable shot list （镜头清单打印版， v1.2.9): a standalone HTML
+// Printable shot list （镜头清单打印版): a standalone HTML
 import { dialogueChars } from "./dialogue-stats";
 import { escapeHtml } from "./primitives";
 export { escapeHtml } from "./primitives";

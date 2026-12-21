@@ -1,8 +1,5 @@
 // Duplicate classification + card version comparison （重复检测
-import {
-AVERAGE_HASH_BITS,
-DUPLICATE_EXACT_DISTANCE,
-} from "./constants";
+import { AVERAGE_HASH_BITS, DUPLICATE_EXACT_DISTANCE } from "./constants";
 
 export type DuplicateKind = "same-file" | "same-picture" | "near";
 
@@ -13,8 +10,7 @@ export interface DuplicateGroupInfo {
   label: string;
 }
 
-/** Classify one pair by shared blob + perceptual-hash distance.
- *  Null when the pair is not a duplicate at all. */
+/** Classify one pair by shared blob + perceptual-hash distance. Null when the pair is not a duplicate at all. */
 
 export function similarityOf(hashDistance: number): number {
   const clamped = Math.max(0, Math.min(AVERAGE_HASH_BITS, hashDistance));
@@ -27,9 +23,8 @@ const KIND_LABELS: Record<DuplicateKind, string> = {
   near: "近似图 · 合并前请确认",
 };
 
-/** Summarise a detected group from its closest pair. A group with a
- *  shared blob anywhere is 同一文件； otherwise the minimum hash
- *  distance decides same-picture vs near. */
+/** Summarise a detected group from its closest pair. A group with a shared blob anywhere is 同一文件； otherwise the
+ *  minimum hash distance decides same-picture vs near. */
 export function duplicateGroupInfo(input: {
   hasSharedBlob: boolean;
   minHashDistance: number | null;
@@ -43,11 +38,7 @@ export function duplicateGroupInfo(input: {
   return {
     kind,
     similarity:
-      kind === "same-file"
-        ? 100
-        : input.minHashDistance == null
-          ? 0
-          : similarityOf(input.minHashDistance),
+      kind === "same-file" ? 100 : input.minHashDistance == null ? 0 : similarityOf(input.minHashDistance),
     label: KIND_LABELS[kind],
   };
 }
@@ -60,8 +51,7 @@ export interface CardVersionDiff {
   right: string;
 }
 
-/** Fields that are bookkeeping, not content — never shown as a
- *  version difference. */
+/** Fields that are bookkeeping, not content — never shown as a version difference. */
 const IGNORED_FIELDS = new Set([
   "groupId",
   "locked",
@@ -71,9 +61,8 @@ const IGNORED_FIELDS = new Set([
   "collection",
 ]);
 
-/** Field-by-field diff between two card versions （版本对比）:
- *  title first, then every data field that differs, sorted by key
- *  for a stable reading order. Identical versions diff to []. */
+/** Field-by-field diff between two card versions （版本对比）: title first, then every data field that differs, sorted by
+ *  key for a stable reading order. Identical versions diff to []. */
 export function diffCardVersions(
   left: { title: string; data: Record<string, string> },
   right: { title: string; data: Record<string, string> },
@@ -82,9 +71,7 @@ export function diffCardVersions(
   if (left.title !== right.title) {
     diffs.push({ field: "名称", left: left.title, right: right.title });
   }
-  const keys = [
-    ...new Set([...Object.keys(left.data), ...Object.keys(right.data)]),
-  ]
+  const keys = [...new Set([...Object.keys(left.data), ...Object.keys(right.data)]),]
     .filter((k) => !IGNORED_FIELDS.has(k))
     .sort();
   for (const key of keys) {

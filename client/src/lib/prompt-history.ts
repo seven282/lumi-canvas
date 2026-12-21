@@ -1,18 +1,15 @@
-// Prompt history + negative-word library (v1.2.2), per-device.
+// Prompt history + negative-word library, per-device.
 
 import { PROMPT_FAVORITES_CAP, PROMPT_HISTORY_CAP } from "./constants";
 export { PROMPT_FAVORITES_CAP, PROMPT_HISTORY_CAP };
-/** Most-recent-first, de-duplicated (case-insensitive), capped.
- *  Blank instructions are never recorded. */
+/** Most-recent-first, de-duplicated (case-insensitive), capped. Blank instructions are never recorded. */
 export function pushPromptHistory(
   list: string[],
   raw: string,
 ): string[] {
   const entry = raw.trim().replace(/\s+/g, " ").slice(0, 200);
   if (!entry) return list;
-  const rest = list.filter(
-    (item) => item.toLowerCase() !== entry.toLowerCase(),
-  );
+  const rest = list.filter((item) => item.toLowerCase() !== entry.toLowerCase(),);
   return [entry, ...rest].slice(0, PROMPT_HISTORY_CAP);
 }
 
@@ -20,11 +17,7 @@ export function parsePromptHistory(raw: string | null): string[] {
   try {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed)
-      ? parsed
-          .filter(
-            (item): item is string =>
-              typeof item === "string" && item.trim().length > 0,
-          )
+      ? parsed .filter((item): item is string => typeof item === "string" && item.trim().length > 0,)
           .slice(0, PROMPT_HISTORY_CAP)
       : [];
   } catch {
@@ -32,9 +25,8 @@ export function parsePromptHistory(raw: string | null): string[] {
   }
 }
 
-/** Negative-word groups. Terms match what the video/prompt
- *  exports already suggest avoiding; English terms ride along
- *  because most image models read them best. */
+/** Negative-word groups. Terms match what the video/prompt exports already suggest avoiding; English terms ride
+ *  along because most image models read them best. */
 export const NEGATIVE_GROUPS: { label: string; terms: string[] }[] = [
   {
     label: "通用",
@@ -50,13 +42,10 @@ export const NEGATIVE_GROUPS: { label: string; terms: string[] }[] = [
   },
 ];
 
-/** Split a stored negative string into terms (comma / 、/ space
- *  separated, as users and AI expansion both write it). */
+/** Split a stored negative string into terms (comma / 、/ space separated, as users and AI expansion both write it).
+ */
 export function negativeTermsOf(raw: string | undefined): string[] {
-  return (raw ?? "")
-    .split(/[,，、\n]+/)
-    .map((t) => t.trim())
-    .filter(Boolean);
+  return (raw ?? "") .split(/[,，、\n]+/) .map((t) => t.trim()) .filter(Boolean);
 }
 
 /** Toggle one term in a negative string; result is comma-joined,
@@ -66,15 +55,12 @@ export function toggleNegativeTerm(
   term: string,
 ): string {
   const terms = negativeTermsOf(raw);
-  const next = terms.includes(term)
-    ? terms.filter((t) => t !== term)
-    : [...terms, term];
+  const next = terms.includes(term) ? terms.filter((t) => t !== term) : [...terms, term];
   return [...new Set(next)].join(", ");
 }
 
-/** Prompt favourites （提示词收藏， v1.2.8): starred instructions
- *  kept apart from history, so a good recipe is never pushed out
- *  by newer generations. Same normalisation as history. */
+/** Prompt favourites （提示词收藏): starred instructions kept apart from history, so a good recipe is never pushed out by
+ *  newer generations. Same normalisation as history. */
 export function normalizePromptEntry(raw: string): string {
   return raw.trim().replace(/\s+/g, " ").slice(0, 200);
 }
@@ -98,11 +84,7 @@ export function parsePromptFavorites(raw: string | null): string[] {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return [];
     const seen = new Set<string>();
-    return parsed
-      .filter(
-        (item): item is string =>
-          typeof item === "string" && item.trim().length > 0,
-      )
+    return parsed .filter((item): item is string => typeof item === "string" && item.trim().length > 0,)
       .map((item) => normalizePromptEntry(item))
       .filter((item) => {
         const key = item.toLowerCase();

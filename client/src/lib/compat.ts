@@ -1,5 +1,4 @@
-// Old-WebView compatibility fallbacks — feature-detect,
-// never UA-sniff.
+// Old-WebView compatibility fallbacks — feature-detect, never UA-sniff.
 
 export interface CopyEnv {
   /** Async clipboard writer, or null when unavailable. */
@@ -8,8 +7,7 @@ export interface CopyEnv {
   execCopy: ((text: string) => boolean) | null;
 }
 
-/** Extract a bound clipboard writer from a navigator-like value
- *  without assuming `clipboard` exists. */
+/** Extract a bound clipboard writer from a navigator-like value without assuming `clipboard` exists. */
 export function clipboardWriterOf(
   nav: unknown,
 ): ((text: string) => Promise<void>) | null {
@@ -27,8 +25,7 @@ export function clipboardWriterOf(
   }
 }
 
-/** Copy via the given environment: clipboard first, legacy
- *  fallback second, false when both are missing/fail. */
+/** Copy via the given environment: clipboard first, legacy fallback second, false when both are missing/fail. */
 export async function copyTextWith(
   text: string,
   env: CopyEnv,
@@ -72,9 +69,7 @@ function legacyExecCopy(text: string): boolean {
 export function browserCopyEnv(): CopyEnv {
   return {
     clipboardWrite:
-      typeof navigator === "undefined"
-        ? null
-        : clipboardWriterOf(navigator),
+      typeof navigator === "undefined" ? null : clipboardWriterOf(navigator),
     execCopy:
       typeof document === "undefined" ||
       typeof document.execCommand !== "function"
@@ -83,8 +78,7 @@ export function browserCopyEnv(): CopyEnv {
   };
 }
 
-/** Copy text on any WebView generation; resolves false instead
- *  of throwing when no copy path exists. */
+/** Copy text on any WebView generation; resolves false instead of throwing when no copy path exists. */
 export function copyTextCompat(text: string): Promise<boolean> {
   return copyTextWith(text, browserCopyEnv());
 }

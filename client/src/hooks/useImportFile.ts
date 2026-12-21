@@ -1,20 +1,21 @@
 // Project JSON import: validate + recreate as a new board.
-import { useCallback, type Dispatch, type SetStateAction } from "react";
+import { useCallback } from "react";
 import { api } from "../api";
 import { clamp } from "../lib/primitives";
-import type { Kind } from "../lib/types";
+import type { Kind, StringMap } from "../lib/types";
+import type { SetIdState, ShowNotice, Setter } from "../lib/app-shared";
 // Import caps mirror the server (MAX_BOARD_NODES/EDGES in shared-blobs.ts).
 const IMPORT_MAX_NODES = 5000, IMPORT_MAX_EDGES = 10000, IMPORT_MAX_BYTES = 20 * 1024 * 1024;
 
 export function useImportFile(props: {
   exportBusy: string | null;
   invalidateWorkspace: () => void;
-  setExportBusy: Dispatch<SetStateAction<string | null>>;
-  setBoardId: Dispatch<SetStateAction<number | null>>;
+  setExportBusy: Setter<string | null>;
+  setBoardId: SetIdState;
   setSelectedId: (id: number | null) => void;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
-  showNotice: (text: string) => void;
+  setSelectedEdgeId: SetIdState;
+  setConnectFromId: SetIdState;
+  showNotice: ShowNotice;
 }) {
   const {
     exportBusy, invalidateWorkspace, setExportBusy, setBoardId,
@@ -59,11 +60,9 @@ export function useImportFile(props: {
             const n = raw as Record<string, unknown>;
             const kind = kinds.find((k) => k === n.kind);
             if (!kind || typeof n.id !== "number") { droppedNodes++; return []; }
-            const data: Record<string, string> = {};
+            const data: StringMap = {};
             if (n.data && typeof n.data === "object" && !Array.isArray(n.data)) {
-              for (const [k, v] of Object.entries(
-                n.data as Record<string, unknown>,
-              )) {
+              for (const [k, v] of Object.entries(n.data as Record<string, unknown>,)) {
                 if (typeof v === "string") data[k] = v.slice(0, k === "uiDesign" ? 120000 : 4000);
                 else droppedFields++;
               }
@@ -94,13 +93,7 @@ export function useImportFile(props: {
               droppedRawEdges++;
               return [];
             }
-            return [
-              {
-                fromId: Math.trunc(e.fromId),
-                toId: Math.trunc(e.toId),
-                label: str(e.label, 60),
-              },
-            ];
+            return [{ fromId: Math.trunc(e.fromId), toId: Math.trunc(e.toId), label: str(e.label, 60), },];
           });
         const boardName =
           root.board && typeof root.board === "object"
@@ -116,8 +109,7 @@ export function useImportFile(props: {
         setSelectedId(null);
         setSelectedEdgeId(null);
         setConnectFromId(null);
-        // Import lands as a NEW board (151): only the project
-        // list is stale; switching boards fetches the new one.
+        // Import lands as a NEW board (151): only the project list is stale; switching boards fetches the new one.
         invalidateWorkspace();
         showNotice(
           `已导入项目「${name}」（${nodeCount} 张卡），图片请按资产包 images 文件夹重新上传` +
@@ -126,9 +118,7 @@ export function useImportFile(props: {
             (droppedEdges + droppedRawEdges > 0 ? `；${droppedEdges + droppedRawEdges} 条无效连线已跳过` : ""),
         );
       } catch (e) {
-        showNotice(
-          e instanceof Error ? e.message : "导入失败，请确认是导出的项目 JSON",
-        );
+        showNotice(e instanceof Error ? e.message : "导入失败，请确认是导出的项目 JSON",);
       } finally {
         setExportBusy(null);
       }

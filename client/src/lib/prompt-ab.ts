@@ -1,4 +1,4 @@
-// Prompt A/B test （提示词 A/B 测试， v1.3.0): two instruction
+// Prompt A/B test （提示词 A/B 测试): two instruction
 import { scorePrompt, type PromptScore } from "./prompt-score";
 
 export interface PromptAbSide {
@@ -21,23 +21,9 @@ export function comparePrompts(aText: string, bText: string): PromptAbComparison
   const aScore = scorePrompt(aText);
   const bScore = scorePrompt(bText);
   const only = (mine: PromptScore, other: PromptScore) =>
-    mine.dimensions
-      .filter(
-        (d, i) => d.hit && !(other.dimensions[i]?.hit ?? false),
-      )
-      .map((d) => d.label);
-  const a: PromptAbSide = {
-    key: "A",
-    instruction: aText.trim(),
-    score: aScore,
-    onlyHits: only(aScore, bScore),
-  };
-  const b: PromptAbSide = {
-    key: "B",
-    instruction: bText.trim(),
-    score: bScore,
-    onlyHits: only(bScore, aScore),
-  };
+    mine.dimensions .filter((d, i) => d.hit && !(other.dimensions[i]?.hit ?? false),) .map((d) => d.label);
+  const a: PromptAbSide = { key: "A", instruction: aText.trim(), score: aScore, onlyHits: only(aScore, bScore), };
+  const b: PromptAbSide = { key: "B", instruction: bText.trim(), score: bScore, onlyHits: only(bScore, aScore), };
   if (!a.instruction || !b.instruction) {
     return { a, b, winner: "empty", verdict: "两边都写上要求，再比哪句更完整" };
   }

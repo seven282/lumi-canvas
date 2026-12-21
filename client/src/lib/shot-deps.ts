@@ -1,4 +1,4 @@
-// Shot dependency graph （镜头依赖图， v1.3.0): what each shot in
+// Shot dependency graph （镜头依赖图): what each shot in
 
 export interface DepNode {
   id: number;
@@ -58,11 +58,7 @@ export function shotDependencyGraph(
     const dependsOn: ShotDependency[] = [];
     for (const edge of edges) {
       const otherId =
-        edge.fromId === shot.id
-          ? edge.toId
-          : edge.toId === shot.id
-            ? edge.fromId
-            : null;
+        edge.fromId === shot.id ? edge.toId : edge.toId === shot.id ? edge.fromId : null;
       if (otherId === null || otherId === shot.id || seen.has(otherId)) continue;
       const other = byId.get(otherId);
       if (!other || other.kind === "frame") continue;
@@ -106,9 +102,7 @@ export function shotDependencyGraph(
       };
     })
     .sort((a, b) => b.shotCount - a.shotCount || a.title.localeCompare(b.title, "zh-CN"));
-  const orphanShotIndexes = rows
-    .filter((r) => r.dependsOn.length === 0)
-    .map((r) => r.index);
+  const orphanShotIndexes = rows .filter((r) => r.dependsOn.length === 0) .map((r) => r.index);
   const gapCount = rows.filter((r) => r.gaps.length > 0).length;
   const summary =
     shots.length === 0

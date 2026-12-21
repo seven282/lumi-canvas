@@ -1,6 +1,5 @@
-// GIF89a / animated WebP encoders (v1.4.0 split from animation.ts):
-// pure byte encoders, re-exported by animation.ts so importers
-// keep one entry. No DOM, no React.
+// GIF89a / animated WebP encoders: pure byte encoders, re-exported by animation.ts so importers keep one entry. No
+// DOM, no React.
 
 // ---- GIF89a encoder ---
 // Median-cut palette (255 colours + 1 transparent index), full-frame
@@ -125,9 +124,8 @@ function fourCc(b: Uint8Array, off: number): string {
   return String.fromCharCode(b[off]!, b[off + 1]!, b[off + 2]!, b[off + 3]!);
 }
 
-/** Extract the frame payload (chunk headers included) from a still
- *  WebP file: ALPH (if present) followed by VP8 / VP8L. Returns
- *  null when the bytes are not a WebP with a usable bitstream. */
+/** Extract the frame payload (chunk headers included) from a still WebP file: ALPH (if present) followed by VP8 /
+ *  VP8L. Returns null when the bytes are not a WebP with a usable bitstream. */
 export function extractWebpFramePayload(bytes: Uint8Array): Uint8Array | null {
   if (bytes.length < 20 || fourCc(bytes, 0) !== "RIFF" || fourCc(bytes, 8) !== "WEBP") {
     return null;

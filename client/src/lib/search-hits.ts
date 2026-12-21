@@ -1,5 +1,4 @@
-// Command-palette matching, recent searches and search-hit
-// navigation (split from lib/core.ts, review #350 v1.6.54).
+// Command-palette matching, recent searches and search-hit navigation .
 import { RECENT_SEARCH_CAP } from "./constants";
 
 // ---- Command palette filtering ---
@@ -10,9 +9,8 @@ export function commandMatches(query: string, label: string, keywords: string): 
   return q.split(/\s+/).every((part) => hay.includes(part));
 }
 
-/** Recent searches for the global search palette: newest first,
- *  de-duplicated case-insensitively, capped. Command queries
- *  (leading ">") and blanks are never recorded. */
+/** Recent searches for the global search palette: newest first, de-duplicated case-insensitively, capped. Command
+ *  queries (leading ">") and blanks are never recorded. */
 
 export function pushRecentSearch(list: string[], rawQuery: string): string[] {
   const query = rawQuery.trim().replace(/\s+/g, " ");
@@ -21,9 +19,8 @@ export function pushRecentSearch(list: string[], rawQuery: string): string[] {
   return [query, ...rest].slice(0, RECENT_SEARCH_CAP);
 }
 
-/** Parse the persisted recent-search list; anything malformed
- *  (non-JSON, non-array, non-string / blank / command entries,
- *  duplicates) is dropped instead of breaking the palette. */
+/** Parse the persisted recent-search list; anything malformed (non-JSON, non-array, non-string / blank / command
+ *  entries, duplicates) is dropped instead of breaking the palette. */
 export function parseRecentSearches(raw: string | null): string[] {
   if (!raw) return [];
   let parsed: unknown;
@@ -45,10 +42,8 @@ export function parseRecentSearches(raw: string | null): string[] {
   return out;
 }
 
-/* Search-result navigation for the asset list's card search
-   （搜索卡片）: hits are walked in canvas reading order
-   (top-to-bottom, then left-to-right) so 上一个 / 下一个 moves
-   predictably across the board instead of jumping around by
+/* Search-result navigation for the asset list's card search （搜索卡片）: hits are walked in canvas reading order
+   (top-to-bottom, then left-to-right) so 上一个 / 下一个 moves predictably across the board instead of jumping around by
    relevance score. Pure logic — the UI only renders and focuses. */
 export interface SearchHitSpot {
   id: number;
@@ -64,10 +59,9 @@ export function orderSearchHits<T extends SearchHitSpot>(
   return [...hits].sort((a, b) => a.y - b.y || a.x - b.x || a.id - b.id);
 }
 
-/** Index after stepping through hits, wrapping at both ends.
- *  `current < 0` means "not jumped yet": 下一个 lands on the first
- *  hit, 上一个 on the last. Returns -1 when there are no hits, so
- *  callers can show the empty state instead of jumping nowhere. */
+/** Index after stepping through hits, wrapping at both ends. `current < 0` means "not jumped yet": 下一个 lands on the
+ *  first hit, 上一个 on the last. Returns -1 when there are no hits, so callers can show the empty state instead of
+ *  jumping nowhere. */
 export function stepSearchHitIndex(
   current: number,
   total: number,
@@ -78,10 +72,9 @@ export function stepSearchHitIndex(
   return (((current + delta) % total) + total) % total;
 }
 
-/** Id of the hit to jump to next, given ordered hit ids and the
- *  current hit id (null before the first jump, or an id that has
- *  left the hit list after the query / filters changed — both
- *  restart from the nearest end). Null when there are no hits. */
+/** Id of the hit to jump to next, given ordered hit ids and the current hit id (null before the first jump, or an
+ *  id that has left the hit list after the query / filters changed — both restart from the nearest end). Null when
+ *  there are no hits. */
 export function nextSearchHitId(
   hitIds: readonly number[],
   currentId: number | null,

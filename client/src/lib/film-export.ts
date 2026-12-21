@@ -1,25 +1,13 @@
-// Merged-film export (v1.6.57): canvas-render shots segment by
-// segment (camera, transition, subtitle), mix linked audio via
+// Merged-film export: canvas-render shots segment by segment (camera, transition, subtitle), mix linked audio via
 // WebAudio, record MP4/WebM. Plan math: lib/shot-pipeline.ts.
 import { loadImageElement } from "./image-hash-annotations";
 import { fetchRequired } from "./export-fetch";
-import {
-  planFilmExport,
-  type PipelineAudio,
-  type PipelineShot,
-} from "./shot-pipeline";
-import {
-  bezierOf, cutOffsetOf, exportFpsOf, frameInterpOn, handleOf,
-  motionBlurOn, parsePropKeyframes, parseSpeedKeyframes,
-  pipPlanAt, pipTransitionOf, pushCapOf, remapSpeedProgress,
-  samplePropKeyframe, transAlignOf, transFeatherOf,
-  type PipTransition,
-} from "./keyframe-motion";
+import { planFilmExport, type PipelineAudio, type PipelineShot } from "./shot-pipeline";
+import { bezierOf, cutOffsetOf, exportFpsOf, frameInterpOn, handleOf, motionBlurOn, parsePropKeyframes, parseSpeedKeyframes, pipPlanAt, pipTransitionOf, pushCapOf, remapSpeedProgress, samplePropKeyframe, transAlignOf, transFeatherOf, type PipTransition } from "./keyframe-motion";
 
 export interface FilmExportShot extends PipelineShot {
   imageUrl: string | null;
-  /** BYOK generated clip (v1.6.58): preferred over the image
-   *  animation for this segment when present. */
+  /** BYOK generated clip: preferred over the image animation for this segment when present. */
   videoUrl?: string | null;
 }
 
@@ -73,10 +61,8 @@ function drawSubtitle(ctx: CanvasRenderingContext2D, text: string) {
 }
 
 export interface FilmExportOptions {
-  /** video: every shot must be a real clip. image: ignore
-   *  clips. mixed: clips where present, image fallback listed
-   *  in preflight. A clip that fails to load is an error
-   *  naming the shot in video/mixed — never a silent swap. */
+  /** video: every shot must be a real clip. image: ignore clips. mixed: clips where present, image fallback listed
+   *  in preflight. A clip that fails to load is an error naming the shot in video/mixed — never a silent swap. */
   mode?: "video" | "image" | "mixed";
   signal?: AbortSignal;
 }
@@ -154,8 +140,7 @@ export async function exportMergedFilm(
   if (!streamFn || typeof MediaRecorder === "undefined") {
     throw new Error("这个浏览器不支持录制成片，换 Chrome/Edge 再试");
   }
-  // Audio mix: decode each linked clip, schedule at its aligned
-  // start with gain + fades into the recording stream.
+  // Audio mix: decode each linked clip, schedule at its aligned start with gain + fades into the recording stream.
   let audioCtx: AudioContext | null = null;
   const tracks: MediaStreamTrack[] = [
     ...streamFn.call(canvas, Math.max(...shots.map((x) => exportFpsOf(x.data)), 30)).getVideoTracks(),
@@ -180,10 +165,7 @@ export async function exportMergedFilm(
           gain.gain.linearRampToValueAtTime(level, t0 + clip.fadeInSec);
         }
         if (clip.fadeOutSec > 0) {
-          gain.gain.setValueAtTime(
-            level,
-            Math.max(t0, tEnd - clip.fadeOutSec),
-          );
+          gain.gain.setValueAtTime(level, Math.max(t0, tEnd - clip.fadeOutSec),);
           gain.gain.linearRampToValueAtTime(0, tEnd);
         }
         source.connect(gain).connect(dest);
@@ -198,17 +180,10 @@ export async function exportMergedFilm(
       (m) => MediaRecorder.isTypeSupported(m),
     ) ?? "";
   if (!mime) throw new Error("这个浏览器不支持录制成片，换 Chrome/Edge 再试");
-  const recorder = new MediaRecorder(new MediaStream(tracks), {
-    mimeType: mime,
-    videoBitsPerSecond: 6_000_000,
-  });
+  const recorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 6_000_000, });
   const chunks: Blob[] = [];
-  recorder.ondataavailable = (e) => {
-    if (e.data.size > 0) chunks.push(e.data);
-  };
-  const stopped = new Promise<void>((resolve) => {
-    recorder.onstop = () => resolve();
-  });
+  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  const stopped = new Promise<void>((resolve) => { recorder.onstop = () => resolve(); });
   const shotById = new Map(shots.map((s) => [s.id, s]));
   const layer = document.createElement("canvas");
   layer.width = W;
@@ -220,35 +195,23 @@ export async function exportMergedFilm(
   const prevCtx = prevFrame.getContext("2d");
   let hasPrev = false;
   const drawAt = (elapsed: number) => {
-    const idx = plan.segments.findIndex(
-      (s) => elapsed < s.startSec + s.durationSec,
-    );
+    const idx = plan.segments.findIndex((s) => elapsed < s.startSec + s.durationSec,);
     const seg = plan.segments[idx === -1 ? plan.segments.length - 1 : idx];
     if (!seg) return;
-    const local = Math.min(
-      seg.durationSec,
-      Math.max(0, elapsed - seg.startSec),
-    );
+    const local = Math.min(seg.durationSec, Math.max(0, elapsed - seg.startSec),);
     const progress = seg.durationSec > 0 ? local / seg.durationSec : 1;
     const segData = shotById.get(seg.shotId)?.data ?? {};
     const bezier = bezierOf(segData);
     const propFrames = parsePropKeyframes(segData.propKeyframes);
-    // Speed curve remaps source time; property keyframes run
-    // on output time so the authored move keeps its timing.
-    const sourceProgress = remapSpeedProgress(
-      parseSpeedKeyframes(segData.speedKeyframes), progress,
-    );
+    // Speed curve remaps source time; property keyframes run on output time so the authored move keeps its timing.
+    const sourceProgress = remapSpeedProgress(parseSpeedKeyframes(segData.speedKeyframes), progress,);
     const kf = samplePropKeyframe(propFrames, progress * 100, bezier);
     const camera = segData.camera ?? "";
     const push = pushCapOf(segData) / 100;
     const scale = (/推近|推/.test(camera)
       ? 1 + push * sourceProgress
-      : /拉远|拉/.test(camera)
-        ? 1 + push - push * sourceProgress
-        : 1.04) * kf.scale;
-    const dx = /晃|摇/.test(camera)
-      ? 7 * Math.sin(elapsed * 2 * Math.PI * 6) * (1 - progress * 0.6)
-      : 0;
+      : /拉远|拉/.test(camera) ? 1 + push - push * sourceProgress : 1.04) * kf.scale;
+    const dx = /晃|摇/.test(camera) ? 7 * Math.sin(elapsed * 2 * Math.PI * 6) * (1 - progress * 0.6) : 0;
     ctx.fillStyle = /^#[0-9a-f]{6}$/i.test(segData.bgColor ?? "")
       ? segData.bgColor! : "#fff4e2";
     ctx.fillRect(0, 0, W, H);
@@ -269,13 +232,10 @@ export async function exportMergedFilm(
         clip.currentTime = Math.min(clipLocal, Math.max(0, clip.duration - 0.05));
       if (clip.paused) void clip.play().catch(() => undefined);
     }
-    // Motion blur (180° shutter): ghost copies along the
-    // keyframed path behind the current transform.
+    // Motion blur (180° shutter): ghost copies along the keyframed path behind the current transform.
     if (motionBlurOn(segData) && source && propFrames.length > 1) {
       for (const back of [0.03, 0.015]) {
-        const ghost = samplePropKeyframe(
-          propFrames, Math.max(0, progress - back) * 100, bezier,
-        );
+        const ghost = samplePropKeyframe(propFrames, Math.max(0, progress - back) * 100, bezier,);
         drawSource(
           { dx: ghost.x, dy: ghost.y, rotate: ghost.rotate,
             opacity: ghost.opacity * 0.16, mask: ghost.mask },
@@ -283,10 +243,8 @@ export async function exportMergedFilm(
         );
       }
     }
-    // Join (v1.6.62 去翻页感 + v1.6.63 去闪烁）: default true
-    // cross-dissolve 0.45s — incoming drawn first, outgoing
-    // fades over it with weight 1-e, so brightness never peaks
-    // mid-join. Circle/mask opt-in; hard cut joins unblended.
+    // Join (v1.6.62 去翻页感 + v1.6.63 去闪烁）: default true cross-dissolve 0.45s — incoming drawn first, outgoing fades
+    // over it with weight 1-e, so brightness never peaks mid-join. Circle/mask opt-in; hard cut joins unblended.
     const next = plan.segments[(idx === -1 ? plan.segments.length - 1 : idx) + 1];
     const remain = seg.durationSec - local;
     const chosen = pipTransitionOf(segData);
@@ -307,16 +265,12 @@ export async function exportMergedFilm(
     const nextSource = joining
       ? nextClip ?? images.get(next.shotId) : undefined;
     const rawPlan = joining
-      ? pipPlanAt(pip, align === "center"
-          ? (outWin - remainEff) / fadeSec
-          : 1 - remainEff / fadeSec, bezier)
+      ? pipPlanAt(pip, align === "center" ? (outWin - remainEff) / fadeSec : 1 - remainEff / fadeSec, bezier)
       : null;
     const featherOverride = transFeatherOf(segData);
     const plan2 = rawPlan && featherOverride !== null
       ? { ...rawPlan, feather: featherOverride } : rawPlan;
-    const dissolving = Boolean(plan2 && nextSource &&
-      pip === "cross" &&
-      !/淡|闪白|甩镜|遮挡/.test(seg.transition));
+    const dissolving = Boolean(plan2 && nextSource && pip === "cross" && !/淡|闪白|甩镜|遮挡/.test(seg.transition));
     if (dissolving && plan2 && nextSource) {
       drawCover(ctx, nextSource, plan2.scale * (nextClip ? 1 : 1.04), 0);
     }
@@ -374,9 +328,7 @@ export async function exportMergedFilm(
         : prevAlign === "center" ? prevSeg.crossfadeSec / 2 : 0;
       const prevPip = pipTransitionOf(prevData);
       if (inWin > 0 && local < inWin && prevPip !== "cut") {
-        const pIn = prevAlign === "start"
-          ? local / prevSeg.crossfadeSec
-          : 0.5 + local / prevSeg.crossfadeSec;
+        const pIn = prevAlign === "start" ? local / prevSeg.crossfadeSec : 0.5 + local / prevSeg.crossfadeSec;
         const inPlan = pipPlanAt(prevPip, pIn, bezierOf(prevData));
         const prevSource = videos.get(prevSeg.shotId) ??
           images.get(prevSeg.shotId);
@@ -386,9 +338,8 @@ export async function exportMergedFilm(
         }
       }
     }
-    // Frame interpolation: blend the previous rendered frame
-    // under the current one (frame-mix) at the export fps, so
-    // fast moves gain in-between steps instead of juddering.
+    // Frame interpolation: blend the previous rendered frame under the current one (frame-mix) at the export fps,
+    // so fast moves gain in-between steps instead of juddering.
     if (frameInterpOn(segData) && prevCtx) {
       if (hasPrev) {
         ctx.save();
@@ -400,8 +351,7 @@ export async function exportMergedFilm(
       prevCtx.drawImage(canvas, 0, 0);
       hasPrev = true;
     }
-    // Subtitle follows the cut offset: previous line holds
-    // until the shifted boundary, then this segment's line.
+    // Subtitle follows the cut offset: previous line holds until the shifted boundary, then this segment's line.
     const prevForSub = plan.segments[(idx === -1
       ? plan.segments.length - 1 : idx) - 1];
     drawSubtitle(ctx, local < seg.subtitleShiftSec && prevForSub
@@ -419,9 +369,7 @@ export async function exportMergedFilm(
       }
       const elapsed = (performance.now() - start) / 1000;
       drawAt(elapsed);
-      onProgress?.(
-        Math.min(100, Math.round((elapsed / plan.totalSec) * 100)),
-      );
+      onProgress?.(Math.min(100, Math.round((elapsed / plan.totalSec) * 100)),);
       if (elapsed >= plan.totalSec) resolve();
       else window.requestAnimationFrame(tick);
     };

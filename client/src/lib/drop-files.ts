@@ -1,9 +1,8 @@
 // Dropped-file collection (folder drops walk directory entries).
 
-/** Files from a drop, walking dropped folders recursively when the
- *  browser exposes directory entries (webkitGetAsEntry). Falls back
- *  to the flat files list; depth/size bounded so a huge tree cannot
- *  hang the tab. Hidden files are skipped. */
+/** Files from a drop, walking dropped folders recursively when the browser exposes directory entries
+ *  (webkitGetAsEntry). Falls back to the flat files list; depth/size bounded so a huge tree cannot hang the tab.
+ *  Hidden files are skipped. */
 export async function collectDroppedFiles(dt: DataTransfer): Promise<File[]> {
   const items = Array.from(dt.items ?? []).filter((it) => it.kind === "file");
   const entries = items

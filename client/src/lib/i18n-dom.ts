@@ -1,49 +1,31 @@
 // Bilingual UI, DOM layer: applies the glossary to text
-import {
-  getLocale,
-  hasChinese,
-  isInstalled,
-  localeTag,
-  markInstalled,
-  readSavedLocale,
-  registerDomApplier,
-  resolveLocale,
-  setResolvedLocale,
-  t,
-  translateText,
-} from "./i18n";
+import { getLocale, hasChinese, isInstalled, localeTag, markInstalled, readSavedLocale, registerDomApplier, resolveLocale, setResolvedLocale, t, translateText } from "./i18n";
 import { translateAttr } from "./i18n-attr";
 export { translateAttr } from "./i18n-attr";
 
 const SKIP_SELECTOR =
   "[data-i18n-ignore], .node-card, " +
   '[contenteditable="true"], code, pre, script, style';
-// System copy inside a user card opts in via
-// data-i18n-force; field values stay, labels translate.
+// System copy inside a user card opts in via data-i18n-force; field values stay, labels translate.
 const ATTRS = ["title", "aria-label", "placeholder", "alt", "data-tooltip-text"];
 
-// Original text per node/attribute for verbatim restore.
-// `let`: maps reset wholesale after a zh pass (WeakMap has
+// Original text per node/attribute for verbatim restore. `let`: maps reset wholesale after a zh pass (WeakMap has
 // no clear), letting the observer disconnect in zh mode.
 let originalText = new WeakMap<Text, string>();
 let originalAttrs = new WeakMap<Element, Map<string, string>>();
-// Last translation we applied per node/attribute: our own
-// writes must never be mistaken for fresh React copy (that
+// Last translation we applied per node/attribute: our own writes must never be mistaken for fresh React copy (that
 // would re-translate user titles embedded in aria-labels).
 let appliedText = new WeakMap<Text, string>();
 let appliedAttrs = new WeakMap<Element, Map<string, string>>();
 let observer: MutationObserver | null = null;
 let observing = false;
 let applying = false;
-// True once en text was written and not yet restored;
-// zh + !translatedAny needs no walk and no observer.
+// True once en text was written and not yet restored; zh +!translatedAny needs no walk and no observer.
 let translatedAny = false;
 
 function isSkipped(node: Node): boolean {
   const el =
-    node.nodeType === Node.ELEMENT_NODE
-      ? (node as Element)
-      : node.parentElement;
+    node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
   if (!el) return true;
   if (el.closest("[data-i18n-force]")) return false;
   return el.closest(SKIP_SELECTOR) != null;
@@ -102,8 +84,7 @@ function applyAttrs(el: Element): void {
   }
 }
 
-// Skipped zones (.node-card, ignore, code) are pruned: only
-// root attributes, attribute-bearing descendants and
+// Skipped zones (.node-card, ignore, code) are pruned: only root attributes, attribute-bearing descendants and
 // data-i18n-force copy are visited — one selector scan.
 const PRUNED_SCAN =
   "[data-i18n-force], " + ATTRS.map((attr) => `[${attr}]`).join(", ");
@@ -150,9 +131,8 @@ function stopObserving(): void {
   observing = false;
 }
 
-/** DOM applier: setLocale/installI18n call this. en:
- *  connect observer + translate tree. zh: restore if needed,
- *  then disconnect (React renders Chinese directly). */
+/** DOM applier: setLocale/installI18n call this. en: connect observer + translate tree. zh: restore if needed, then
+ *  disconnect (React renders Chinese directly). */
 function applyLocaleToDom(): void {
   if (typeof document === "undefined" || !document.body) return;
   if (getLocale() === "zh" && !translatedAny) {
@@ -164,8 +144,7 @@ function applyLocaleToDom(): void {
     if (getLocale() === "en") startObserving();
     applySubtree(document.body);
     if (getLocale() === "zh") {
-      // Restored: forget originals/applied values (detached
-      // nodes included) so zh stays observer-free until en.
+      // Restored: forget originals/applied values (detached nodes included) so zh stays observer-free until en.
       translatedAny = false;
       originalText = new WeakMap();
       originalAttrs = new WeakMap();
@@ -186,9 +165,7 @@ export function installI18n(): void {
   registerDomApplier(applyLocaleToDom);
   setResolvedLocale(resolveLocale(
     readSavedLocale(),
-    typeof navigator !== "undefined"
-      ? (navigator.languages ?? [navigator.language])
-      : [],
+    typeof navigator !== "undefined" ? (navigator.languages ?? [navigator.language]) : [],
   ));
   document.documentElement.lang = localeTag(getLocale());
   document.documentElement.dataset.locale = getLocale();

@@ -1,4 +1,4 @@
-// Prompt version comparison （提示词版本对比， v1.3.1): an older
+// Prompt version comparison （提示词版本对比): an older
 import { scorePrompt } from "./prompt-score";
 
 export function promptTerms(text: string): string[] {
@@ -65,8 +65,7 @@ export function comparePromptVersions(
   };
 }
 
-/** Candidate old versions: favourites first, then history, deduped,
- *  excluding the current text itself. */
+/** Candidate old versions: favourites first, then history, deduped, excluding the current text itself. */
 export function promptVersionCandidates(
   history: string[],
   favorites: string[],

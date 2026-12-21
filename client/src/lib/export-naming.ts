@@ -1,4 +1,4 @@
-// Export naming rules （导出命名规则， v1.2.8): one per-device
+// Export naming rules （导出命名规则): one per-device
 
 export type ExportNamingKey =
   | "project-label-date"
@@ -20,9 +20,7 @@ export const EXPORT_NAMING_RULES: {
 ];
 
 export function exportNamingOf(raw: string | null | undefined): ExportNamingKey {
-  return EXPORT_NAMING_RULES.some((r) => r.key === raw)
-    ? (raw as ExportNamingKey)
-    : "project-label-date";
+  return EXPORT_NAMING_RULES.some((r) => r.key === raw) ? (raw as ExportNamingKey) : "project-label-date";
 }
 
 export function buildExportFileName(args: {
@@ -40,8 +38,6 @@ export function buildExportFileName(args: {
         ? [stamp, project, label]
         : rule === "project-label"
           ? [project, label]
-          : rule === "label-date"
-            ? [label, stamp]
-            : [project, label, stamp];
+          : rule === "label-date" ? [label, stamp] : [project, label, stamp];
   return `${parts.filter(Boolean).join("-")}.${ext}`;
 }

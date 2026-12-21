@@ -24,10 +24,7 @@ export function tagCloud(
     .slice(0, cap);
   const max = entries[0]?.count ?? 1;
   const min = entries[entries.length - 1]?.count ?? 1;
-  return entries.map((e) => ({
-    ...e,
-    weight: max === min ? 0.5 : (e.count - min) / (max - min),
-  }));
+  return entries.map((e) => ({ ...e, weight: max === min ? 0.5 : (e.count - min) / (max - min), }));
 }
 
 /** Font size (px) for a cloud entry: 11..17 by weight. */
@@ -81,9 +78,7 @@ export function cleanupSuggestions(
       key: "untagged",
       label: "没有标签",
       hint: "打上标签后能按标签筛选和分组",
-      nodeIds: nodes
-        .filter((n) => n.kind !== "frame" && tagsOfNode(n).length === 0)
-        .map((n) => n.id),
+      nodeIds: nodes .filter((n) => n.kind !== "frame" && tagsOfNode(n).length === 0) .map((n) => n.id),
     },
     {
       key: "hidden",
@@ -95,17 +90,13 @@ export function cleanupSuggestions(
       key: "unconnected",
       label: "没连线",
       hint: "孤立卡：连到相关卡，或确认是独立素材",
-      nodeIds: nodes
-        .filter((n) => n.kind !== "frame" && !connected.has(n.id))
-        .map((n) => n.id),
+      nodeIds: nodes .filter((n) => n.kind !== "frame" && !connected.has(n.id)) .map((n) => n.id),
     },
     {
       key: "duplicate-title",
       label: "标题重复",
       hint: "同名卡容易混，改名或批量重命名区分",
-      nodeIds: nodes
-        .filter((n) => (titleCounts.get(n.title.trim()) ?? 0) > 1)
-        .map((n) => n.id),
+      nodeIds: nodes .filter((n) => (titleCounts.get(n.title.trim()) ?? 0) > 1) .map((n) => n.id),
     },
     {
       key: "empty",

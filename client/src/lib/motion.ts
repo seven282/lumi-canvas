@@ -1,6 +1,5 @@
-// JS-driven motion helpers. Viewport glides / pan inertia honour
-// the same reduced-motion setting and signature easing as the CSS
-// side (--ease-standard in styles/tokens.css).
+// JS-driven motion helpers. Viewport glides / pan inertia honour the same reduced-motion setting and signature
+// easing as the CSS side (--ease-standard in styles/tokens.css).
 import { clamp } from "./primitives";
 
 export function prefersReducedMotion(): boolean {
@@ -40,10 +39,8 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
 
 export const easeStandard = cubicBezier(0.2, 0, 0, 1);
 
-/** Stagger delay in --delay-stagger steps (60ms token): the one
- *  way components express entrance delays, so the rhythm stays
- *  unified instead of bare ms literals per surface. Fractional
- *  steps are half-beats (0.5 = 30ms). */
+/** Stagger delay in --delay-stagger steps (60ms token): the one way components express entrance delays, so the
+ *  rhythm stays unified instead of bare ms literals per surface. Fractional steps are half-beats (0.5 = 30ms). */
 export function staggerDelay(steps: number): string {
   return `calc(var(--delay-stagger) * ${steps})`;
 }

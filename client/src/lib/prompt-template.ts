@@ -14,15 +14,11 @@ export function templateVarsOf(text: string): TemplateVar[] {
     const name = (m[1] ?? "").trim();
     if (name && !seen.has(name)) seen.set(name, (m[2] ?? "").trim());
   }
-  return [...seen.entries()].map(([name, defaultValue]) => ({
-    name,
-    defaultValue,
-  }));
+  return [...seen.entries()].map(([name, defaultValue]) => ({ name, defaultValue, }));
 }
 
-/** Fill placeholders from values, falling back to each default.
- *  A variable with neither stays visible as {{name}} so the user
- *  notices before generating instead of silently dropping it. */
+/** Fill placeholders from values, falling back to each default. A variable with neither stays visible as {{name}}
+ *  so the user notices before generating instead of silently dropping it. */
 export function fillTemplate(
   text: string,
   values: Record<string, string>,
@@ -39,9 +35,7 @@ export function missingTemplateVars(
   text: string,
   values: Record<string, string>,
 ): string[] {
-  return templateVarsOf(text)
-    .filter((v) => !(values[v.name] ?? "").trim() && !v.defaultValue)
-    .map((v) => v.name);
+  return templateVarsOf(text) .filter((v) => !(values[v.name] ?? "").trim() && !v.defaultValue) .map((v) => v.name);
 }
 
 export interface CompositionPreset {

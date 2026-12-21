@@ -1,30 +1,26 @@
 import { api } from "../api";
 import { type ShapeStyle, shapeStyleOf, shapeStyleData } from "../lib/card-layers";
 import { KIND_META } from "../lib/kind-meta";
-import { type CanvasEdge, type CanvasNode } from "../lib/types";
+import type { CanvasEdge, CanvasNode } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
-import { type UseMutationResult } from "@tanstack/react-query";
 import { useCallback } from "react";
+import type { ShowNotice, UpdateNodeMutation, BatchUpdateNodesMutation, InvalidateBoard } from "../lib/app-shared";
 
 export function useTimelineActions(props: {
   activeBoardId: number | null;
-  batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
+  batchUpdateNodes: BatchUpdateNodesMutation;
   edges: CanvasEdge[];
-  invalidateBoard: (reason: string) => void;
+  invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
   nodes: CanvasNode[];
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
-  updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
+  showNotice: ShowNotice;
+  updateNode: UpdateNodeMutation;
 }) {
   const { activeBoardId, batchUpdateNodes, edges, invalidateBoard, patchBoard, showNotice, updateNode } = props;
   // ---- Timeline （时间线） ---
   const reorderShots = useCallback(
     (ordered: CanvasNode[]) => {
-      const updates = ordered
-        .map((shot, i) => ({
-          id: shot.id,
-          data: { ...shot.data, seq: String(i + 1) },
-        }))
+      const updates = ordered .map((shot, i) => ({ id: shot.id, data: { ...shot.data, seq: String(i + 1) }, }))
         .filter((_, i) => ordered[i]?.data.seq !== String(i + 1));
       if (updates.length > 0) batchUpdateNodes.mutate({ updates });
     },
@@ -64,10 +60,7 @@ export function useTimelineActions(props: {
   const updateShapeStyle = useCallback(
     (node: CanvasNode, patch: Partial<ShapeStyle>) => {
       const style = { ...shapeStyleOf(node.data), ...patch };
-      updateNode.mutate({
-        id: node.id,
-        data: { ...node.data, ...shapeStyleData(style) },
-      });
+      updateNode.mutate({ id: node.id, data: { ...node.data, ...shapeStyleData(style) }, });
     },
     [updateNode],
   );

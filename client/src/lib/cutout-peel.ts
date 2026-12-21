@@ -1,14 +1,11 @@
-// Cutout peel passes: sticker outline, ground shadow,
-// interior-hole protection. Pure alpha-in/out; serialised
-// into the Blob worker — helpers must stay self-contained.
+// Cutout peel passes: sticker outline, ground shadow, interior-hole protection. Pure alpha-in/out; serialised into
+// the Blob worker — helpers must stay self-contained.
 import { clampNum } from "./primitives";
 import { colorDistance } from "./cutout-color";
 
-/** Peel sticker outline + shadow ring: flood from
- *  background through bright low-saturation pixels, zero
- *  them. Saturated colours stop it; enclosed whites are
- *  never reached. Reverts if it would eat >35% of opaque
- *  pixels (subject itself is white/grey). */
+/** Peel sticker outline + shadow ring: flood from background through bright low-saturation pixels, zero them.
+ *  Saturated colours stop it; enclosed whites are never reached. Reverts if it would eat >35% of opaque pixels
+ *  (subject itself is white/grey). */
 export function peelStickerOutline(
   alpha: Float32Array,
   src: Uint8ClampedArray,
@@ -67,10 +64,8 @@ export function peelStickerOutline(
   if (peeled > opaque * 0.35) alpha.set(backup);
 }
 
-/** Peel the ground shadow under the feet: flood from
- *  background through shadow-like pixels (saturation ≤~34,
- *  semi-transparent or not near-black), only in the lower
- *  bounding box. Saturated feet stop it; enclosed greys
+/** Peel the ground shadow under the feet: flood from background through shadow-like pixels (saturation ≤~34,
+ *  semi-transparent or not near-black), only in the lower bounding box. Saturated feet stop it; enclosed greys
  *  never reached. Reverts past 20% of opaque pixels. */
 export function peelGroundShadow(
   alpha: Float32Array,
@@ -95,9 +90,8 @@ export function peelGroundShadow(
   if (opaque === 0 || bottom < 0) return;
   // Ground shadow sits under the feet: lower 45% of the subject.
   const bandTop = top + Math.floor((bottom - top + 1) * 0.55);
-  // Warm contact shadow between the feet reaches saturation
-  // ~45; subject fur/feet sit far above that, so the window can
-  // open this wide in the lower band only.
+  // Warm contact shadow between the feet reaches saturation ~45; subject fur/feet sit far above that, so the window
+  // can open this wide in the lower band only.
   const maxSat = 20 + 28 * clampNum(strength, 0, 1);
   const shadowLike = (idx: number): boolean => {
     if (Math.floor(idx / w) < bandTop) return false;
@@ -107,8 +101,7 @@ export function peelGroundShadow(
     const b = src[p + 2] ?? 0;
     const mn = Math.min(r, g, b);
     if (Math.max(r, g, b) - mn > maxSat) return false;
-    // Semi-transparent grey residue at any brightness, or an
-    // opaque shadow core that is grey but not near-black
+    // Semi-transparent grey residue at any brightness, or an opaque shadow core that is grey but not near-black
     // (near-black opaque = shoe / dark foot, keep it).
     return (alpha[idx] ?? 0) < 0.95 || mn >= 110;
   };
@@ -149,9 +142,8 @@ export function peelGroundShadow(
   if (peeled > opaque * 0.2) alpha.set(backup);
 }
 
-/** Interior solid protection: small enclosed transparent
- *  holes refill opaque; border-connected and large gaps
- *  stay transparent. */
+/** Interior solid protection: small enclosed transparent holes refill opaque; border-connected and large gaps stay
+ *  transparent. */
 export function fillSmallHoles(
   alpha: Float32Array,
   src: Uint8ClampedArray,
@@ -221,17 +213,13 @@ export function fillSmallHoles(
       }
     }
     if (hole.length > maxHole) continue;
-    // A larger hole whose colour is the backdrop itself is a
-    // real gap (between the feet, under an arm), not eaten
+    // A larger hole whose colour is the backdrop itself is a real gap (between the feet, under an arm), not eaten
     // subject — leave it transparent.
     if (hole.length > 256) {
       let distSum = 0;
       for (const idx of hole) {
         const p = idx * 4;
-        distSum += colorDistance(
-          src[p] ?? 0, src[p + 1] ?? 0, src[p + 2] ?? 0,
-          bg[0], bg[1], bg[2],
-        );
+        distSum += colorDistance(src[p] ?? 0, src[p + 1] ?? 0, src[p + 2] ?? 0, bg[0], bg[1], bg[2],);
       }
       if (distSum / hole.length < 16) continue;
     }

@@ -27,8 +27,7 @@ export interface AnimPreset {
   /** Default loop mode for this preset (user can change). */
   loop: AnimLoop;
   easing: AnimEasing;
-  /** camera = cover + overscan; contain = whole picture with
-   *  margin so bounce/rotate is not clipped. */
+  /** camera = cover + overscan; contain = whole picture with margin so bounce/rotate is not clipped. */
   fit: "camera" | "contain";
 }
 
@@ -74,8 +73,8 @@ function num(raw: string | undefined, fallback: number, lo: number, hi: number):
   return Number.isFinite(v) && v > 0 ? Math.min(hi, Math.max(lo, v)) : fallback;
 }
 
-/** Parse animation settings; malformed values fall back to
- *  defaults so imported JSON cannot break preview/export. */
+/** Parse animation settings; malformed values fall back to defaults so imported JSON cannot break preview/export.
+ */
 export function animSettingsOf(data: Record<string, string>): AnimSettings {
   const preset = animPresetOf(data.animPreset);
   const loop: AnimLoop =
@@ -136,8 +135,7 @@ export function animLabel(s: AnimSettings): string | null {
   return `${animPresetOf(s.preset).label} · ${Math.round(c * 10) / 10}秒 · ${LOOP_LABEL[s.loop]}`;
 }
 
-/** Elapsed -> cycle progress 0..1 (pingpong = two cycles;
- *  once holds the final frame). */
+/** Elapsed -> cycle progress 0..1 (pingpong = two cycles; once holds the final frame). */
 export function animProgressAt(elapsedSec: number, s: AnimSettings): number {
   const cycles = Math.max(0, elapsedSec) / cycleSec(s);
   if (s.loop === "once") return Math.min(1, cycles);
@@ -148,8 +146,7 @@ export function animProgressAt(elapsedSec: number, s: AnimSettings): number {
   return cycles % 1;
 }
 
-/** Export play length: GIF/WebP one period (loop flag);
- *  video loop mode records two cycles. */
+/** Export play length: GIF/WebP one period (loop flag); video loop mode records two cycles. */
 export function exportDurationSec(s: AnimSettings, format: "gif" | "webp" | "video"): number {
   const c = cycleSec(s);
   if (s.loop === "once") return c;
@@ -193,8 +190,7 @@ function pulse(t: number, centre: number, width: number): number {
   return Math.exp(-((d / width) ** 2));
 }
 
-/** Transform at progress t: directional presets travel
- *  0->1, cyclic ones wrap seamlessly. Intensity 0 = still. */
+/** Transform at progress t: directional presets travel 0->1, cyclic ones wrap seamlessly. Intensity 0 = still. */
 export function animTransform(
   preset: AnimPresetKey,
   tRaw: number,
@@ -228,21 +224,12 @@ export function animTransform(
       return { ...IDENTITY, scaleX: s, scaleY: s, ty: -0.012 * a * Math.sin(tau * t) };
     }
     case "float": {
-      return {
-        ...IDENTITY,
-        ty: -0.045 * a * Math.sin(tau * t),
-        rotateDeg: 2.2 * a * Math.sin(tau * t + 0.6),
-      };
+      return { ...IDENTITY, ty: -0.045 * a * Math.sin(tau * t), rotateDeg: 2.2 * a * Math.sin(tau * t + 0.6), };
     }
     case "bounce": {
       const hop = Math.sin(Math.PI * t);
       const squash = Math.cos(tau * t);
-      return {
-        ...IDENTITY,
-        ty: -0.14 * a * hop,
-        scaleX: 1 + 0.07 * a * squash,
-        scaleY: 1 - 0.1 * a * squash,
-      };
+      return { ...IDENTITY, ty: -0.14 * a * hop, scaleX: 1 + 0.07 * a * squash, scaleY: 1 - 0.1 * a * squash, };
     }
     case "wiggle": {
       return {
@@ -256,11 +243,7 @@ export function animTransform(
       return { ...IDENTITY, scaleX: s, scaleY: s };
     }
     case "shake": {
-      return {
-        ...IDENTITY,
-        tx: 0.028 * a * Math.sin(tau * 6 * t),
-        rotateDeg: 3 * a * Math.sin(tau * 6 * t + 1),
-      };
+      return { ...IDENTITY, tx: 0.028 * a * Math.sin(tau * 6 * t), rotateDeg: 3 * a * Math.sin(tau * 6 * t + 1), };
     }
     case "spin": {
       return { ...IDENTITY, rotateDeg: 360 * e };

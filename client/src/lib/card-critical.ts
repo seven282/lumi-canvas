@@ -1,4 +1,4 @@
-// Critical path + milestones （关键路径 + 里程碑， v1.3.3): the
+// Critical path + milestones （关键路径 + 里程碑): the
 import { dependsOnOf, type DepCard } from "./card-deps";
 import { dayNumber, normalizeDue } from "./card-due";
 
@@ -28,9 +28,8 @@ export interface CriticalPath {
   summary: string;
 }
 
-/** Longest dependency chain by duration. Cycle-safe: imported data
- *  with a loop is cut at the repeat instead of recursing forever,
- *  and dependencies on deleted cards are ignored (named elsewhere). */
+/** Longest dependency chain by duration. Cycle-safe: imported data with a loop is cut at the repeat instead of
+ *  recursing forever, and dependencies on deleted cards are ignored (named elsewhere). */
 export function criticalPath<T extends DepCard>(cards: T[]): CriticalPath {
   const usable = cards.filter((c) => c.kind !== "frame");
   const byId = new Map(usable.map((c) => [c.id, c]));
@@ -50,10 +49,7 @@ export function criticalPath<T extends DepCard>(cards: T[]): CriticalPath {
       if (sub.days > best.days) best = sub;
     }
     visiting.delete(id);
-    const result = {
-      days: best.days + durationDays(card),
-      chain: [...best.chain, id],
-    };
+    const result = { days: best.days + durationDays(card), chain: [...best.chain, id], };
     memo.set(id, result);
     return result;
   };
@@ -65,12 +61,7 @@ export function criticalPath<T extends DepCard>(cards: T[]): CriticalPath {
     if (candidate.days > winner.days) winner = candidate;
   }
   if (winner.chain.length < 2) {
-    return {
-      chain: [],
-      ids: new Set(),
-      totalDays: 0,
-      summary: "还没有依赖链，添加前置卡后会标出关键路径",
-    };
+    return { chain: [], ids: new Set(), totalDays: 0, summary: "还没有依赖链，添加前置卡后会标出关键路径", };
   }
   return {
     chain: winner.chain,
@@ -101,25 +92,15 @@ export function milestoneState<T extends DepCard>(
       ),
     );
   if (milestones.length === 0) {
-    return {
-      milestones,
-      doneCount: 0,
-      overdueCount: 0,
-      next: null,
-      summary: "还没有里程碑，在每行点「里程碑」标记关键节点",
-    };
+    return { milestones, doneCount: 0, overdueCount: 0, next: null, summary: "还没有里程碑，在每行点「里程碑」标记关键节点", };
   }
   const doneCount = milestones.filter((c) => c.data.status === "done").length;
   const overdue = milestones.filter(
     (c) =>
-      c.data.status !== "done" &&
-      normalizeDue(c.data.due) &&
-      normalizeDue(c.data.due) < today,
+      c.data.status !== "done" && normalizeDue(c.data.due) && normalizeDue(c.data.due) < today,
   );
   const next =
-    milestones.find(
-      (c) => c.data.status !== "done" && normalizeDue(c.data.due) >= today,
-    ) ?? null;
+    milestones.find((c) => c.data.status !== "done" && normalizeDue(c.data.due) >= today,) ?? null;
   const parts = [`里程碑 ${doneCount}/${milestones.length} 已达成`];
   if (overdue.length > 0) parts.push(`${overdue.length} 个已逾期`);
   if (next) {
@@ -127,11 +108,5 @@ export function milestoneState<T extends DepCard>(
       `下一个「${next.title || "未命名"}」${normalizeDue(next.data.due)}`,
     );
   }
-  return {
-    milestones,
-    doneCount,
-    overdueCount: overdue.length,
-    next,
-    summary: parts.join(" · "),
-  };
+  return { milestones, doneCount, overdueCount: overdue.length, next, summary: parts.join(" · "), };
 }

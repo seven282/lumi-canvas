@@ -1,7 +1,6 @@
-// Shell layout guard (v1.6.68): the canvas frame lives inside
-// the host root's padded content box. Focus, scrollIntoView and
-// visual-viewport changes must never leave that root scrolled,
-// or the top bar/rail/bottom chrome drift as one shifted frame.
+// Shell layout guard: the canvas frame lives inside the host root's padded content box. Focus, scrollIntoView and
+// visual-viewport changes must never leave that root scrolled, or the top bar/rail/bottom chrome drift as one
+// shifted frame.
 
 export interface ShellRect {
   top: number;
@@ -32,9 +31,8 @@ const ROOT_SELECTORS = [
   ".hatch-space-root[data-hatch-space-root]",
 ] as const;
 
-/** Reset only the document/host roots; panel and rail scrolling
- *  are user-owned regions and stay untouched. Returns how many
- *  root offsets were actually corrected. */
+/** Reset only the document/host roots; panel and rail scrolling are user-owned regions and stay untouched. Returns
+ *  how many root offsets were actually corrected. */
 export function resetShellScroll(
   doc: ShellDocument = document,
   win: ShellWindow = window,
@@ -68,18 +66,14 @@ function isShellScrollTarget(target: EventTarget | null): boolean {
 function repairChromeGeometry(): void {
   const shell = document.querySelector<HTMLElement>(".app-shell");
   const top = document.querySelector<HTMLElement>("header.chrome-top");
-  const rail = document.querySelector<HTMLElement>(
-    'nav[aria-label="添加卡片"]',
-  );
+  const rail = document.querySelector<HTMLElement>('nav[aria-label="添加卡片"]',);
   const railFirst = rail?.querySelector<HTMLElement>("button");
   const bottom = document.querySelector<HTMLElement>(".chrome-zoom");
   if (!shell || !top || !rail || !railFirst || !bottom) return;
   const shellRect = shell.getBoundingClientRect();
   const topRect = top.getBoundingClientRect();
   if (shellRect.width === 0 || topRect.width === 0) return;
-  const edge = Number.parseFloat(
-    getComputedStyle(shell).getPropertyValue("--chrome-edge"),
-  ) || 12;
+  const edge = Number.parseFloat(getComputedStyle(shell).getPropertyValue("--chrome-edge"),) || 12;
   const issues = chromeGeometryIssues({
     shell: shellRect,
     top: topRect,
@@ -99,11 +93,7 @@ export function installShellScrollGuard(): () => void {
   let frame = 0;
   const resetSoon = () => {
     if (frame) cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      resetShellScroll();
-      repairChromeGeometry();
-    });
+    frame = requestAnimationFrame(() => { frame = 0; resetShellScroll(); repairChromeGeometry(); });
   };
   const onScroll = (event: Event) => {
     if (isShellScrollTarget(event.target)) resetShellScroll();
@@ -126,9 +116,8 @@ export function installShellScrollGuard(): () => void {
   };
 }
 
-/** Geometry contract used by regression tests and device checks:
- *  top chrome starts at the shell edge, the rail's first tool is
- *  fully inside, and bottom chrome ends at the shell edge. */
+/** Geometry contract used by regression tests and device checks: top chrome starts at the shell edge, the rail's
+ *  first tool is fully inside, and bottom chrome ends at the shell edge. */
 export function chromeGeometryIssues(input: {
   shell: ShellRect;
   top: ShellRect;

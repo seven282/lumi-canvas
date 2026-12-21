@@ -1,10 +1,11 @@
-// Component engineering (v1.3.4): UI-editor state, autosave,
+// Component engineering: UI-editor state, autosave,
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"; import { api } from "../api";
 import { makeElement, type UiDesign, type UiElement } from "../lib/ui-design"; import { parseDesign, serializeDesign } from "../lib/ui-design-io";
 import { UI_BREAKPOINTS, breakpointOverflow } from "../lib/ui-variants";
 import { applyFindingFix, critiqueDesign, type UiFinding } from "../lib/ui-critique";
 import { darkPreviewDesign } from "../lib/ui-font";
 import { gridPresetOf } from "../lib/ui-grid";
+import type { ShowNotice } from "../lib/app-shared";
 export interface UiDesignEditorProps {
   nodeId: number;
   title: string;
@@ -14,7 +15,7 @@ export interface UiDesignEditorProps {
   flowTargets?: { nodeId: number; title: string; design: UiDesign }[];
   onSave: (design: UiDesign) => Promise<void>;
   onClose: () => void;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
 }
 export function useUiDesignEditor(props: UiDesignEditorProps) {
   const [design, setDesign] = useState<UiDesign>(() => parseDesign(props.designJson));
@@ -66,7 +67,7 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     setSaveState("pending");
     const t = window.setTimeout(() => {
       setSaveState("saving");
-      // Capture what is sent: in-flight edits stay dirty (v1.6.4).
+      // Capture what is sent: in-flight edits stay dirty.
       const sent = designRef.current;
       const sentJson = serializeDesign(sent);
       void onSaveRef.current(sent)
@@ -78,10 +79,9 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     }, 800);
     return () => window.clearTimeout(t);
   }, [design]);
-  // Flush on unmount (v1.6.4): no silent drop in debounce window.
-  // The editor is gone by the time a failure lands, but showNotice
-  // is app-level, so the user still hears the save did not stick;
-  // the failure also lands in the activity log.
+  // Flush on unmount: no silent drop in debounce window. The editor is gone by the time a failure lands, but
+  // showNotice is app-level, so the user still hears the save did not stick; the failure also lands in the activity
+  // log.
   const showNoticeRef = useRef(props.showNotice); showNoticeRef.current = props.showNotice;
   const nodeIdRef = useRef(props.nodeId); nodeIdRef.current = props.nodeId;
   useEffect(() => () => {
@@ -95,9 +95,7 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
   }, []);
   const breakpoint = UI_BREAKPOINTS.find((b) => b.key === breakpointKey) ?? UI_BREAKPOINTS[0];
   const previewW = breakpoint?.width ?? design.frame.w;
-  const overflowCount = breakpoint?.width != null
-    ? breakpointOverflow(design.elements, breakpoint.width)
-    : 0;
+  const overflowCount = breakpoint?.width != null ? breakpointOverflow(design.elements, breakpoint.width) : 0;
   const fit = useCallback(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -167,10 +165,7 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     if (d.mode === "move") {
       patchElement(d.id, { x: Math.round(d.orig.x + dx), y: Math.round(d.orig.y + dy) }, false);
     } else {
-      patchElement(d.id, {
-        w: Math.max(8, Math.round(d.orig.w + dx)),
-        h: Math.max(4, Math.round(d.orig.h + dy)),
-      }, false);
+      patchElement(d.id, { w: Math.max(8, Math.round(d.orig.w + dx)), h: Math.max(4, Math.round(d.orig.h + dy)), }, false);
     }
   };
   const onElementPointerUp = () => {

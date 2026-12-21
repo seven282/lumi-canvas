@@ -1,17 +1,9 @@
-// Lottie support: import JSON onto a card, preset -> Lottie
-// file, player reference for exported code. Pure, tested.
+// Lottie support: import JSON onto a card, preset -> Lottie file, player reference for exported code. Pure, tested.
 
 import { escapeHtml, isRecord } from "./primitives";
-import {
-animPresetOf,
-animProgressAt,
-animTransform,
-exportDurationSec,
-type AnimSettings,
-} from "./animation";
+import { animPresetOf, animProgressAt, animTransform, exportDurationSec, type AnimSettings } from "./animation";
 
-/** Pinned lottie-web player for exported HTML (referenced,
- *  not inlined). */
+/** Pinned lottie-web player for exported HTML (referenced, not inlined). */
 export const LOTTIE_PLAYER_CDN =
   "https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js";
 
@@ -32,8 +24,7 @@ function posNum(v: unknown): number {
   return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0;
 }
 
-/** Validate as Lottie (version/fps/in-out/size/layers);
- *  null for anything else. */
+/** Validate as Lottie (version/fps/in-out/size/layers); null for anything else. */
 export function lottieMetaOf(value: unknown): LottieMeta | null {
   if (!isRecord(value)) return null;
   const fr = posNum(value.fr);
@@ -58,10 +49,8 @@ export function lottieMetaOf(value: unknown): LottieMeta | null {
   };
 }
 
-/** Strip expressions + external asset refs: lottie-web
- *  EVALUATES string `x` (stored XSS), external URLs phone
- *  home. Keyframed `k` stays; tangent `x` arrays untouched.
- *  Mirrored — keep in sync. */
+/** Strip expressions + external asset refs: lottie-web EVALUATES string `x` (stored XSS), external URLs phone home.
+ *  Keyframed `k` stays; tangent `x` arrays untouched. Mirrored — keep in sync. */
 export function sanitizeLottie(value: unknown): {
   data: unknown; expressions: number; externalAssets: number;
 } {
@@ -111,13 +100,9 @@ export function parseLottieJson(text: string): LottieParseResult {
   }
   const meta = lottieMetaOf(value);
   if (!meta || !isRecord(value)) {
-    return {
-      ok: false,
-      error: "这不是 Lottie 动画文件（缺帧率/图层），请选 AE Bodymovin 或 LottieFiles 导出的 .json",
-    };
+    return { ok: false, error: "这不是 Lottie 动画文件（缺帧率/图层），请选 AE Bodymovin 或 LottieFiles 导出的 .json", };
   }
-  // Sanitised copy (review 133): expressions/external assets
-  // never reach loadAnimation, even for pre-fix stored files.
+  // Sanitised copy: expressions/external assets never reach loadAnimation, even for pre-fix stored files.
   return { ok: true, data: sanitizeLottie(value).data as Record<string, unknown>, meta };
 }
 
@@ -134,9 +119,7 @@ export const LOTTIE_SPEEDS = [0.5, 1, 1.5, 2] as const;
 
 export function lottieSettingsOf(data: Record<string, string>): LottieSettings {
   const speedRaw = Number(data.lottieSpeed);
-  const speed = (LOTTIE_SPEEDS as readonly number[]).includes(speedRaw)
-    ? speedRaw
-    : 1;
+  const speed = (LOTTIE_SPEEDS as readonly number[]).includes(speedRaw) ? speedRaw : 1;
   const loop: LottieLoop =
     data.lottieLoop === "pingpong" || data.lottieLoop === "once"
       ? data.lottieLoop
@@ -173,8 +156,7 @@ export function lottieSummaryOf(data: Record<string, string>): string {
   return bits.join(" · ");
 }
 
-// Preset -> Lottie: one image layer keyframed from the same
-// preset math as GIF export, 30fps, dense sampling.
+// Preset -> Lottie: one image layer keyframed from the same preset math as GIF export, 30fps, dense sampling.
 
 type Keyframe = {
   t: number;
@@ -194,8 +176,7 @@ function keyframed(values: { t: number; s: number[] }[]): { a: 1; k: Keyframe[] 
         : {
             t: v.t,
             s: v.s,
-            // Near-linear easing handles: the motion curve already
-            // lives in the sampled values themselves.
+            // Near-linear easing handles: the motion curve already lives in the sampled values themselves.
             o: { x: lin(0.167), y: lin(0.167) },
             i: { x: lin(0.833), y: lin(0.833) },
           },
@@ -233,25 +214,12 @@ export function buildImageLottie(
     const elapsed = (f / totalFrames) * periodSec;
     // Wrap frame: sample just inside the period.
     const progress = animProgressAt(
-      settings.loop === "loop" && f === totalFrames
-        ? periodSec - 1e-6
-        : elapsed,
+      settings.loop === "loop" && f === totalFrames ? periodSec - 1e-6 : elapsed,
       settings,
     );
-    const tr = animTransform(
-      settings.preset,
-      progress,
-      settings.intensity,
-      settings.easing,
-    );
-    pos.push({
-      t: f,
-      s: [round3(W / 2 + tr.tx * W), round3(H / 2 + tr.ty * H), 0],
-    });
-    scale.push({
-      t: f,
-      s: [round3(tr.scaleX * fit * 100), round3(tr.scaleY * fit * 100), 100],
-    });
+    const tr = animTransform(settings.preset, progress, settings.intensity, settings.easing,);
+    pos.push({ t: f, s: [round3(W / 2 + tr.tx * W), round3(H / 2 + tr.ty * H), 0], });
+    scale.push({ t: f, s: [round3(tr.scaleX * fit * 100), round3(tr.scaleY * fit * 100), 100], });
     rotate.push({ t: f, s: [round3(tr.rotateDeg)] });
     opacity.push({ t: f, s: [round3(tr.opacity * 100)] });
   }
@@ -265,9 +233,7 @@ export function buildImageLottie(
     h: H,
     nm: opts.name || "图片动画",
     ddd: 0,
-    assets: [
-      { id: "image_0", w: W, h: H, u: "", p: opts.imageDataUri, e: 1 },
-    ],
+    assets: [{ id: "image_0", w: W, h: H, u: "", p: opts.imageDataUri, e: 1 },],
     layers: [
       {
         ddd: 0,
@@ -306,10 +272,7 @@ export function placeholderLottie(name = "animation"): Record<string, unknown> {
     const hop = Math.sin(Math.PI * t);
     const squash = Math.cos(Math.PI * 2 * t);
     pos.push({ t: f, s: [120, round3(150 - 56 * hop), 0] });
-    scale.push({
-      t: f,
-      s: [round3(100 + 8 * squash), round3(100 - 10 * squash), 100],
-    });
+    scale.push({ t: f, s: [round3(100 + 8 * squash), round3(100 - 10 * squash), 100], });
   }
   return {
     v: "5.7.4",
@@ -383,8 +346,7 @@ export function buildLottieHtmlPage(opts: {
   settings: LottieSettings;
 }): string {
   const title = opts.title.trim() || "Lottie 动画";
-  // JSON cannot break out of the script tag; expressions
-  // stripped so the page cannot run uploaded code.
+  // JSON cannot break out of the script tag; expressions stripped so the page cannot run uploaded code.
   let embedded = opts.animationJson;
   try {
     embedded = JSON.stringify(sanitizeLottie(JSON.parse(embedded)).data);

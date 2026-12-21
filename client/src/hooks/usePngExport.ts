@@ -1,4 +1,4 @@
-// PNG export state + canvas ops (split from PngExportDialog).
+// PNG export state + canvas ops .
 import { api } from "../api"; import { fetchRequired } from "../lib/export-fetch";
 import { CUTOUT_DEFAULTS, type CutoutResult } from "../lib/cutout";
 import { cardLayerOf } from "../lib/card-layers";
@@ -50,11 +50,7 @@ export function usePngExport(props: PngExportDialogProps) {
   const [busy, setBusy] = useState<"download" | "save" | null>(null);
   const [result, setResult] = useState<CutoutResult | null>(null);
   const [hasPaint, setHasPaint] = useState(false);
-  const [cursor, setCursor] = useState<{
-    x: number;
-    y: number;
-    d: number;
-  } | null>(null);
+  const [cursor, setCursor] = useState<{ x: number; y: number; d: number; } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imageDataRef = useRef<ImageData | null>(null);
   const overrideRef = useRef<Float32Array | null>(null);
@@ -100,9 +96,7 @@ export function usePngExport(props: PngExportDialogProps) {
         !overrideRef.current ||
         overrideRef.current.length !== res.width * res.height
       ) {
-        overrideRef.current = new Float32Array(res.width * res.height).fill(
-          -1,
-        );
+        overrideRef.current = new Float32Array(res.width * res.height).fill(-1,);
         setHasPaint(false);
       }
       setResult(res);
@@ -120,15 +114,7 @@ export function usePngExport(props: PngExportDialogProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const imageData = ctx.createImageData(result.width, result.height);
-    writeCutoutPixels(
-      imageData.data,
-      result,
-      overrideRef.current,
-      0,
-      0,
-      result.width,
-      result.height,
-    );
+    writeCutoutPixels(imageData.data, result, overrideRef.current, 0, 0, result.width, result.height,);
     ctx.putImageData(imageData, 0, 0);
     imageDataRef.current = imageData;
   }, [result, mode]);
@@ -150,9 +136,7 @@ export function usePngExport(props: PngExportDialogProps) {
         const d = Math.hypot(x - cx, y - cy);
         if (d > radius) continue;
         let falloff =
-          d <= radius * 0.55
-            ? 1
-            : 1 - (d - radius * 0.55) / Math.max(1, radius * 0.45);
+          d <= radius * 0.55 ? 1 : 1 - (d - radius * 0.55) / Math.max(1, radius * 0.45);
         falloff = falloff * falloff * (3 - 2 * falloff);
         const idx = y * res.width + x;
         const painted = override[idx] ?? -1;
@@ -293,12 +277,7 @@ export function usePngExport(props: PngExportDialogProps) {
       });
       const uploaded = await api.uploadImage({ nodeId: created.id, ...upload });
       const link = await api
-        .createEdge({
-          boardId: node.boardId,
-          fromId: node.id,
-          toId: created.id,
-          label: "抠图自",
-        })
+        .createEdge({ boardId: node.boardId, fromId: node.id, toId: created.id, label: "抠图自", })
         .catch(() => null);
       const linked = link != null;
       if (!props.patchBoard(
@@ -323,9 +302,7 @@ export function usePngExport(props: PngExportDialogProps) {
       );
       props.onClose();
     } catch (e) {
-      props.showNotice(
-        e instanceof Error ? e.message : "保存透明版失败，请再试一次",
-      );
+      props.showNotice(e instanceof Error ? e.message : "保存透明版失败，请再试一次",);
     } finally {
       setBusy(null);
     }
@@ -339,15 +316,7 @@ export function usePngExport(props: PngExportDialogProps) {
     const canvas = canvasRef.current;
     const imageData = imageDataRef.current;
     if (canvas && imageData) {
-      writeCutoutPixels(
-        imageData.data,
-        res,
-        overrideRef.current,
-        0,
-        0,
-        res.width,
-        res.height,
-      );
+      writeCutoutPixels(imageData.data, res, overrideRef.current, 0, 0, res.width, res.height,);
       const ctx = canvas.getContext("2d");
       if (ctx) ctx.putImageData(imageData, 0, 0);
     }
@@ -356,9 +325,7 @@ export function usePngExport(props: PngExportDialogProps) {
   const aspect =
     result && mode === "transparent"
       ? result.width / result.height
-      : img
-        ? img.naturalWidth / Math.max(1, img.naturalHeight)
-        : 1;
+      : img ? img.naturalWidth / Math.max(1, img.naturalHeight) : 1;
   const previewWidth =
     zoom === "fit"
       ? `min(100%, calc(44vh * ${aspect.toFixed(4)}))`
@@ -369,9 +336,7 @@ export function usePngExport(props: PngExportDialogProps) {
           background:
             `repeating-conic-gradient(${CONTENT_CHECKER} 0% 25%, ${CONTENT_PAPER} 0% 50%) 0 0 / 16px 16px`,
         }
-      : previewBg === "dark"
-        ? { background: CONTENT_PREVIEW_DARK }
-        : { background: CONTENT_PAPER };
+      : previewBg === "dark" ? { background: CONTENT_PREVIEW_DARK } : { background: CONTENT_PAPER };
 
   return {
     node, img, loadError, mode, setMode, size, setSize, tolerance, setTolerance, feather, setFeather, shrink, setShrink, decontam, setDecontam, stripOutline, setStripOutline, stripShadow, setStripShadow, trim, setTrim, brushTool, setBrushTool, brushSize, setBrushSize, previewBg, setPreviewBg, zoom, setZoom, wmText, setWmText, wmPos, setWmPos, wmOpacity, setWmOpacity, format, setFormat, quality, setQuality, watermark, computing, busy, result, hasPaint, cursor, setCursor, canvasRef, paintingRef, wrapRef, paintTo, pointerInfo, brushActive, download, saveAsCard, clearPaint, previewWidth, previewBgStyle,

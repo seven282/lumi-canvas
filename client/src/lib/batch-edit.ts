@@ -68,10 +68,9 @@ export interface BatchResizeOptions {
 }
 
 
-/** Batch resize patches （尺寸批量调整）: scale keeps each card's
- *  ratio, width/height pin one side and scale the other, same makes
- *  every card match the first target's size. Sizes clamp to the
- *  server batch limits (w>=40, h>=24, both <=3000). */
+/** Batch resize patches （尺寸批量调整）: scale keeps each card's ratio, width/height pin one side and scale the other,
+ *  same makes every card match the first target's size. Sizes clamp to the server batch limits (w>=40, h>=24, both
+ *  <=3000). */
 export function batchResizePatches(
   targets: { id: number; w: number; h: number }[],
   opts: BatchResizeOptions,

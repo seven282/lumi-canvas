@@ -1,68 +1,63 @@
 import type { MenuKey } from "./useCanvasUiState";
-import { type BoardStateSnapshot, type ContextMenuState } from "../lib/app-shared";
+import type { BoardStateSnapshot, ContextMenuState, ShowNotice, BatchUpdateNodesMutation, SetSelectedId, SetIdState, RevealSpot, SetBoolState, Setter, VoidFn } from "../lib/app-shared";
 import { classifyImportFile } from "../lib/import-files";
 import { KIND_META } from "../lib/kind-meta";
 import { frameMembers, isLayerLocked } from "../lib/node-utils";
-import { type UseMutationResult } from "@tanstack/react-query";
+import type { UseMutationResult } from "@tanstack/react-query";
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode } from "../lib/types";
+import type { CanvasNode, NodeMap } from "../lib/types";
 import { isMinimapToggleKey, shortcutActionOf } from "../lib/shortcuts";
-import {
-  nextFocusZone,
-  shouldYieldNativeKey,
-  type FocusZone,
-  type KeyTargetInfo,
-} from "../lib/keyboard-yield";
+import { nextFocusZone, shouldYieldNativeKey, type FocusZone, type KeyTargetInfo } from "../lib/keyboard-yield";
 import { readShortcuts } from "../lib/prefs";
 
 export function useKeyboardShortcuts(props: {
-  batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
+  batchUpdateNodes: BatchUpdateNodesMutation;
   clipboardRef: RefObject<BoardStateSnapshot | null>;
   closeMenus: (except?: MenuKey | undefined) => void;
   contextMenu: ContextMenuState | null;
   copySelectionToClipboard: () => boolean;
   createFrameAround: (targets: CanvasNode[]) => void;
   deleteEdge: UseMutationResult<{ ok: true; }, Error, number, unknown>;
-  deleteSelection: () => void;
-  duplicateSelection: () => void;
-  finishGuide: () => void;
+  deleteSelection: VoidFn;
+  duplicateSelection: VoidFn;
+  finishGuide: VoidFn;
   fitAll: (animate?: boolean) => void;
-  zoomToSelection: () => void;
-  toggleMinimap: () => void;
+  zoomToSelection: VoidFn;
+  toggleMinimap: VoidFn;
   handTool: boolean;
   importFiles: (files: File[], origin?: { x: number; y: number; } | undefined) => Promise<void>;
-  nodeById: Map<number, CanvasNode>;
+  nodeById: NodeMap;
   nodes: CanvasNode[];
   openPanel: { kind: "generate" | "inspector"; nodeId: number; } | null;
-  pasteClipboard: () => void;
+  pasteClipboard: VoidFn;
   previewId: number | null;
   readOnly: boolean;
-  redo: () => void;
-  revealSpot: (x: number, y: number, w: number, h: number) => void;
+  redo: VoidFn;
+  revealSpot: RevealSpot;
   selectedEdgeId: number | null;
   selectedId: number | null;
   selectedIds: number[];
   selectedNodes: CanvasNode[];
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
-  setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
+  setConnectFromId: SetIdState;
+  setContextMenu: Setter<ContextMenuState | null>;
   setHandTool: (v: boolean) => void;
   setOpenPanel: Dispatch<SetStateAction<{ kind: "generate" | "inspector"; nodeId: number; } | null>>;
   setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
-  setPreviewId: Dispatch<SetStateAction<number | null>>;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setSelectedId: (id: number | null) => void;
+  setPreviewId: SetIdState;
+  setSelectedEdgeId: SetIdState;
+  setSelectedId: SetSelectedId;
   setSelection: (ids: number[], primary?: number | null | undefined) => void;
-  setShowAiChat: Dispatch<SetStateAction<boolean>>;
-  setShowAssets: Dispatch<SetStateAction<boolean>>;
-  setShowHelp: Dispatch<SetStateAction<boolean>>;
-  setShowHistory: Dispatch<SetStateAction<boolean>>;
-  setShowLayers: Dispatch<SetStateAction<boolean>>;
-  setShowSearch: Dispatch<SetStateAction<boolean>>;
-  setShowShortcuts: Dispatch<SetStateAction<boolean>>;
-  setShowTemplates: Dispatch<SetStateAction<boolean>>;
-  setShowTimeline: Dispatch<SetStateAction<boolean>>;
-  setSpaceDown: Dispatch<SetStateAction<boolean>>;
-  setTextToolArmed: Dispatch<SetStateAction<boolean>>;
+  setShowAiChat: SetBoolState;
+  setShowAssets: SetBoolState;
+  setShowHelp: SetBoolState;
+  setShowHistory: SetBoolState;
+  setShowLayers: SetBoolState;
+  setShowSearch: SetBoolState;
+  setShowShortcuts: SetBoolState;
+  setShowTemplates: SetBoolState;
+  setShowTimeline: SetBoolState;
+  setSpaceDown: SetBoolState;
+  setTextToolArmed: SetBoolState;
   showAiChat: boolean;
   showAssets: boolean;
   showBatchAlign: boolean;
@@ -75,7 +70,7 @@ export function useKeyboardShortcuts(props: {
   showHistory: boolean;
   showLayers: boolean;
   showMoreTools: boolean;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  showNotice: ShowNotice;
   showSearch: boolean;
   showShapeMenu: boolean;
   showShortcuts: boolean;
@@ -84,7 +79,7 @@ export function useKeyboardShortcuts(props: {
   showTopMore: boolean;
   spaceDownRef: RefObject<boolean>;
   textToolArmed: boolean;
-  undo: () => void;
+  undo: VoidFn;
   zoomStep: (factor: number) => void;
 }) {
   const {
@@ -111,10 +106,9 @@ export function useKeyboardShortcuts(props: {
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
           target.isContentEditable);
-      // v1.6.8 keyboard contract: Tab/Space/Enter/arrows belong
-      // to the focused control / dialog / menu first; the canvas
-      // claims them only from canvas focus with no overlay open
-      // (lib/keyboard-yield.ts shouldYieldNativeKey).
+      // v1.6.8 keyboard contract: Tab/Space/Enter/arrows belong to the focused control / dialog / menu first; the
+      // canvas claims them only from canvas focus with no overlay open (lib/keyboard-yield.ts
+      // shouldYieldNativeKey).
       const interactiveEl = target?.closest?.(
         'button,a[href],input,textarea,select,summary,[contenteditable="true"],[role="button"],[role="link"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="checkbox"],[role="radio"],[role="switch"],[role="slider"],[role="spinbutton"],[role="listbox"],[role="option"],[role="combobox"],[role="textbox"],[role="searchbox"]',
       ) as HTMLElement | null | undefined;
@@ -159,12 +153,7 @@ export function useKeyboardShortcuts(props: {
         else if (showAiChat) setShowAiChat(false);
         else if (openPanel) setOpenPanel(null);
         else if (
-          showBookmarks ||
-          showShapeMenu ||
-          showBoards ||
-          showExportMenu ||
-          showTopMore ||
-          showMoreTools ||
+          showBookmarks || showShapeMenu || showBoards || showExportMenu || showTopMore || showMoreTools ||
           showBatchMore ||
           showBatchAlign
         )
@@ -187,10 +176,8 @@ export function useKeyboardShortcuts(props: {
         setShowShortcuts((v) => !v);
         return;
       }
-      // F6 / Shift+F6 (review 147): rotate focus top bar -> left
-      // rail -> canvas, so chrome is keyboard-reachable even
-      // though Tab from the canvas cycles cards. Once focus is on
-      // a chrome button, Tab walks it natively (yield rule).
+      // F6 / Shift+F6: rotate focus top bar -> left rail -> canvas, so chrome is keyboard-reachable even though Tab
+      // from the canvas cycles cards. Once focus is on a chrome button, Tab walks it natively (yield rule).
       if (e.key === "F6" && !typing && !keyInfo.inDialog && !keyInfo.inMenu) {
         e.preventDefault();
         const zoneEls: Partial<Record<FocusZone, HTMLElement | null>> = {
@@ -198,9 +185,7 @@ export function useKeyboardShortcuts(props: {
           rail: document.querySelector<HTMLElement>('nav[aria-label="添加卡片"]'),
           canvas: document.querySelector<HTMLElement>('[role="application"]'),
         };
-        const available = (Object.keys(zoneEls) as FocusZone[]).filter(
-          (z) => zoneEls[z] != null,
-        );
+        const available = (Object.keys(zoneEls) as FocusZone[]).filter((z) => zoneEls[z] != null,);
         const current: FocusZone | null = target?.closest?.("header.chrome-top")
           ? "topbar"
           : target?.closest?.('nav[aria-label="添加卡片"]')
@@ -214,10 +199,7 @@ export function useKeyboardShortcuts(props: {
           root.tabIndex = -1;
           root.focus({ preventScroll: true });
         } else if (root) {
-          root
-            .querySelector<HTMLElement>(
-              'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-            )
+          root .querySelector<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',)
             ?.focus({ preventScroll: true });
         }
         return;
@@ -226,9 +208,7 @@ export function useKeyboardShortcuts(props: {
         e.preventDefault();
         const sorted = [...nodes].sort((a, b) => a.z - b.z || a.id - b.id);
         const cur = sorted.findIndex((n) => n.id === selectedId);
-        const next = e.shiftKey
-          ? sorted[(cur <= 0 ? sorted.length : cur) - 1]
-          : sorted[(cur + 1) % sorted.length];
+        const next = e.shiftKey ? sorted[(cur <= 0 ? sorted.length : cur) - 1] : sorted[(cur + 1) % sorted.length];
         if (next) {
           setSelectedId(next.id);
           setSelectedEdgeId(null);
@@ -243,18 +223,15 @@ export function useKeyboardShortcuts(props: {
         return;
       }
       if (typing || previewId != null) return;
-      // Shift+2 zoom to selection (Figma): e.code, not e.key —
-      // Shift+2 types "@" on US layouts and "2" on others.
-      // Before the readOnly guard: looking is allowed read-only,
-      // same as fit / zoom. No selection falls back to fit-all
-      // inside zoomToSelection.
+      // Shift+2 zoom to selection (Figma): e.code, not e.key — Shift+2 types "@" on US layouts and "2" on others.
+      // Before the readOnly guard: looking is allowed read-only, same as fit / zoom. No selection falls back to
+      // fit-all inside zoomToSelection.
       if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.code === "Digit2") {
         e.preventDefault();
         zoomToSelection();
         return;
       }
-      // Alt+M minimap toggle (v1.6.2): same switch + persistence
-      // as the zoom-capsule button; typing/composition already
+      // Alt+M minimap toggle: same switch + persistence as the zoom-capsule button; typing/composition already
       // returned above, read-only may still look around.
       if (isMinimapToggleKey(e)) {
         e.preventDefault();
@@ -265,8 +242,7 @@ export function useKeyboardShortcuts(props: {
       const key = e.key.toLowerCase();
       // Plain tool keys never fire behind a dialog/menu.
       if ((keyInfo.inDialog || keyInfo.inMenu) && !mod) return;
-      // Custom tool keys: resolved per press so a rebind in the
-      // shortcut panel applies immediately.
+      // Custom tool keys: resolved per press so a rebind in the shortcut panel applies immediately.
       const toolAction = mod ? null : shortcutActionOf(readShortcuts(), e.key);
       if (
         readOnly &&
@@ -345,9 +321,7 @@ export function useKeyboardShortcuts(props: {
         }
         const updates = [...dragSet].flatMap((id) => {
           const n = nodeById.get(id);
-          return n && !isLayerLocked(n)
-            ? [{ id, x: n.x + dx, y: n.y + dy }]
-            : [];
+          return n && !isLayerLocked(n) ? [{ id, x: n.x + dx, y: n.y + dy }] : [];
         });
         if (updates.length === 0) {
           showNotice("卡片已锁定，点顶栏锁图标解锁后再移动");

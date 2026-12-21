@@ -1,5 +1,6 @@
-// Professional keyframes (v1.6.60): property/speed keyframes,
+// Professional keyframes: property/speed keyframes,
 import { parseDurationSeconds } from "./primitives";
+import type { StringMap } from "./types";
 
 export interface PropKeyframe {
   /** Percent through the shot, 0..100. */
@@ -11,9 +12,7 @@ export interface PropKeyframe {
   opacity: number; // 0..1
   mask: number; // mask wipe position 0..100
 }
-export const IDENTITY_KF: Omit<PropKeyframe, "t"> = {
-  x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, mask: 100,
-};
+export const IDENTITY_KF: Omit<PropKeyframe, "t"> = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, mask: 100, };
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 const num = (v: unknown, fallback: number) =>
@@ -65,10 +64,7 @@ export function upsertPropKeyframe(
 ): string {
   const clean = cleanKf(kf);
   if (!clean) return raw ?? "";
-  return serializePropKeyframes([
-    ...parsePropKeyframes(raw).filter((f) => f.t !== clean.t),
-    clean,
-  ]);
+  return serializePropKeyframes([...parsePropKeyframes(raw).filter((f) => f.t !== clean.t), clean,]);
 }
 export const removePropKeyframe = (raw: string | undefined, t: number) =>
   serializePropKeyframes(parsePropKeyframes(raw).filter((f) => f.t !== t));
@@ -82,7 +78,7 @@ export const BEZIER_PRESETS: { key: string; label: string; bezier: Bezier }[] = 
   { key: "ease-in-out", label: "缓入缓出", bezier: { x1: 0.42, y1: 0, x2: 0.58, y2: 1 } },
   { key: "s-curve", label: "S 曲线", bezier: { x1: 0.65, y1: 0, x2: 0.35, y2: 1 } },
 ];
-export function bezierOf(data: Record<string, string>): Bezier {
+export function bezierOf(data: StringMap): Bezier {
   const parts = (data.bezier ?? "").split(",").map(Number);
   if (parts.length === 4 && parts.every(Number.isFinite)) {
     return {
@@ -116,8 +112,7 @@ export function bezierY(x: number, b: Bezier): number {
   return sample(t, b.y1, b.y2);
 }
 
-/** Sample the property transform at percent t (0..100),
- *  bezier-eased between the surrounding keyframes. */
+/** Sample the property transform at percent t (0..100), bezier-eased between the surrounding keyframes. */
 export function samplePropKeyframe(
   frames: PropKeyframe[],
   t: number,
@@ -188,8 +183,7 @@ export function sampleSpeed(frames: SpeedKeyframe[], t: number): number {
   const eased = p * p * (3 - 2 * p);
   return a.speed + (b.speed - a.speed) * eased;
 }
-/** Map output progress (0..1) to source progress under the
- *  speed curve, normalised so the shot still ends at 1. */
+/** Map output progress (0..1) to source progress under the speed curve, normalised so the shot still ends at 1. */
 export function remapSpeedProgress(frames: SpeedKeyframe[], progress: number): number {
   const p = clamp(progress, 0, 1);
   if (!frames.length) return p;
@@ -205,8 +199,7 @@ export function remapSpeedProgress(frames: SpeedKeyframe[], progress: number): n
   return total > 0 ? clamp(upto / total, 0, 1) : p;
 }
 
-/** Snap a keyframe percent to the frame grid and to the cut
- *  points (0 / 100) when close — transition keyframes land
+/** Snap a keyframe percent to the frame grid and to the cut points (0 / 100) when close — transition keyframes land
  *  exactly on the cut instead of a frame off. */
 export function snapKeyframeT(
   t: number,
@@ -235,37 +228,29 @@ export const PIP_TRANSITIONS = [
   { key: "mask-linear", label: "线性蒙版擦除（可选）" },
   { key: "mask-diagonal", label: "斜切蒙版（可选）" },
 ] as const;
-/** Directional wipes: sweep one way across the frame, the
- *  page-turn feel — opt-in only, QC suggests circle. */
-export const DIRECTIONAL_TRANSITIONS: readonly string[] = [
-  "mask-linear", "mask-diagonal",
-];
+/** Directional wipes: sweep one way across the frame, the page-turn feel — opt-in only, QC suggests circle. */
+export const DIRECTIONAL_TRANSITIONS: readonly string[] = ["mask-linear", "mask-diagonal",];
 export const isDirectionalTransition = (key: string): boolean =>
   DIRECTIONAL_TRANSITIONS.includes(key);
-/** Join length: 0.45s dissolve/circle, wide feather,
- *  so the seam is felt as continuity, not an effect.
- *  v1.6.63 去闪烁： true cross-dissolve 0.45s (0.4-0.5 range),
- *  outgoing/incoming weights sum to 1, no brightness peak. */
+/** Join length: 0.45s dissolve/circle, wide feather, so the seam is felt as continuity, not an effect. v1.6.63 去闪烁：
+ *  true cross-dissolve 0.45s (0.4-0.5 range), outgoing/incoming weights sum to 1, no brightness peak. */
 export const TRANSITION_SEC = 0.45;
 export type PipTransition = (typeof PIP_TRANSITIONS)[number]["key"];
-export const pipTransitionOf = (data: Record<string, string>): PipTransition =>
+export const pipTransitionOf = (data: StringMap): PipTransition =>
   data.pipTransition === "none" ? "dissolve" // legacy default key
-  : PIP_TRANSITIONS.some((p) => p.key === data.pipTransition)
-    ? (data.pipTransition as PipTransition)
-    : "cut";
-/** User-tunable join: duration 0.1-2s, feather 0-50%, cut
- *  offset ±1s, alignment centre/start/end of the cut. */
-export const transDurOf = (data: Record<string, string>): number => {
+  : PIP_TRANSITIONS.some((p) => p.key === data.pipTransition) ? (data.pipTransition as PipTransition) : "cut";
+/** User-tunable join: duration 0.1-2s, feather 0-50%, cut offset ±1s, alignment centre/start/end of the cut. */
+export const transDurOf = (data: StringMap): number => {
   const v = Number(data.transDur);
   return Number.isFinite(v) && data.transDur?.trim()
     ? clamp(v, 0.1, 2) : TRANSITION_SEC;
 };
-export const transFeatherOf = (data: Record<string, string>): number | null => {
+export const transFeatherOf = (data: StringMap): number | null => {
   const v = Number(data.transFeather);
   return Number.isFinite(v) && data.transFeather?.trim()
     ? clamp(v, 0, 50) / 100 : null;
 };
-export const cutOffsetOf = (data: Record<string, string>): number => {
+export const cutOffsetOf = (data: StringMap): number => {
   const v = Number(data.cutOffset);
   return Number.isFinite(v) && data.cutOffset?.trim()
     ? clamp(v, -1, 1) : 0;
@@ -276,16 +261,16 @@ export const TRANS_ALIGNS = [
   { key: "end", label: "终于切点" },
 ] as const;
 export type TransAlign = (typeof TRANS_ALIGNS)[number]["key"];
-export const transAlignOf = (data: Record<string, string>): TransAlign =>
+export const transAlignOf = (data: StringMap): TransAlign =>
   data.transAlign === "start" || data.transAlign === "end"
     ? data.transAlign : "center";
 /** Redundant-frame handles (seconds kept either side). */
-export const handleOf = (data: Record<string, string>, key: string): number => {
+export const handleOf = (data: StringMap, key: string): number => {
   const v = Number(data[key]);
   return Number.isFinite(v) && data[key]?.trim() ? clamp(v, 0, 2) : 0;
 };
 /** Character centre % for composition lock. */
-function charPosOf(data: Record<string, string>):
+function charPosOf(data: StringMap):
   { x: number; y: number } | null {
   const x = Number(data.charX); const y = Number(data.charY);
   return data.charX?.trim() && data.charY?.trim() &&
@@ -297,8 +282,7 @@ export interface PipPlan {
   opacity: number; scale: number; maskKind: "none" | "linear" | "circle" | "diagonal";
   maskPos: number; feather: number;
 }
-/** Next-shot layer state at transition progress p (0..1):
- *  PiP ramps opacity/scale to full frame, masks sweep a
+/** Next-shot layer state at transition progress p (0..1): PiP ramps opacity/scale to full frame, masks sweep a
  *  feathered edge — both bezier-eased, never linear. */
 export function pipPlanAt(kind: PipTransition, p: number, bezier: Bezier): PipPlan {
   const e = clamp(bezierY(p, bezier), 0, 1);
@@ -317,55 +301,51 @@ export function pipPlanAt(kind: PipTransition, p: number, bezier: Bezier): PipPl
     case "cut":
       return { opacity: 0, scale: 1, maskKind: "none", maskPos: 1, feather: 0 };
     default:
-      // Dissolve/cross: next shot settles 1.08 -> 1
-      // while fading in over the outgoing shot.
+      // Dissolve/cross: next shot settles 1.08 -> 1 while fading in over the outgoing shot.
       return { opacity: e, scale: 1.08 - 0.08 * e, maskKind: "none", maskPos: 1, feather: 0 };
   }
 }
 
 /* ---- Smooth switches + dropped-frame QC （掉帧质检） ---- */
 export const EXPORT_FPS = [24, 30, 60] as const;
-export const exportFpsOf = (data: Record<string, string>): number => {
+export const exportFpsOf = (data: StringMap): number => {
   const fps = Number(data.exportFps);
   return (EXPORT_FPS as readonly number[]).includes(fps) ? fps : 30;
 };
-export const pushCapOf = (data: Record<string, string>): number => {
+export const pushCapOf = (data: StringMap): number => {
   const v = Number(data.pushCap);
   return Number.isFinite(v) && data.pushCap?.trim()
     ? clamp(v, 0, 15) : 5;
 };
-export const frameInterpOn = (data: Record<string, string>) =>
+export const frameInterpOn = (data: StringMap) =>
   data.frameInterp === "1";
-export const motionBlurOn = (data: Record<string, string>) =>
+export const motionBlurOn = (data: StringMap) =>
   data.motionBlur === "1";
 
-export interface SmoothIssue { shotId: number; label: string; fix: Record<string, string> }
+export interface SmoothIssue { shotId: number; label: string; fix: StringMap }
 /** Shot brightness 0-100 (data.brightness), null when unset. */
-export function brightnessOf(data: Record<string, string>): number | null {
+export function brightnessOf(data: StringMap): number | null {
   const v = Number(data.brightness);
   return Number.isFinite(v) && data.brightness?.trim()
     ? clamp(Math.round(v), 0, 100) : null;
 }
-/** Character size % of frame: charScale field wins, else the
- *  percent written in shotSize （占画面高约 60%). */
-export function charScaleOf(data: Record<string, string>): number | null {
+/** Character size % of frame: charScale field wins, else the percent written in shotSize （占画面高约 60%). */
+export function charScaleOf(data: StringMap): number | null {
   const v = Number(data.charScale);
   if (Number.isFinite(v) && data.charScale?.trim())
     return clamp(Math.round(v), 1, 100);
   const m = /(\d+(?:\.\d+)?)\s*%/.exec(data.shotSize ?? "");
   return m ? clamp(Math.round(Number(m[1])), 1, 100) : null;
 }
-/** Dropped-frame/judder checks per shot + one-tap fix patch:
- *  interp/blur, speed-stop spacing, export fps, cut anchors,
- *  directional-wipe page-turn. */
+/** Dropped-frame/judder checks per shot + one-tap fix patch: interp/blur, speed-stop spacing, export fps, cut
+ *  anchors, directional-wipe page-turn. */
 export function smoothIssues(
-  shots: { id: number; title: string; data: Record<string, string> }[],
+  shots: { id: number; title: string; data: StringMap }[],
 ): SmoothIssue[] {
   const issues: SmoothIssue[] = [];
   shots.forEach((shot, i) => {
     const d = shot.data;
-    // 去闪烁： brightness peak / character-size jump across the
-    // join flickers even under a dissolve; align to previous.
+    // 去闪烁： brightness peak / character-size jump across the join flickers even under a dissolve; align to previous.
     if (i > 0) {
       const prev = shots[i - 1]!.data;
       const b = brightnessOf(d); const pb = brightnessOf(prev);
@@ -434,7 +414,7 @@ export function smoothIssues(
       });
     }
     // 防变形： safe-frame edge warning.
-    const add = (label: string, fix: Record<string, string>) =>
+    const add = (label: string, fix: StringMap) =>
       issues.push({ shotId: shot.id, label: `镜 ${i + 1} ${label}`, fix });
     const spos = charPosOf(d);
     if (spos && (spos.x < 15 || spos.x > 85 || spos.y < 12 || spos.y > 88))
@@ -498,7 +478,7 @@ export function smoothIssues(
 }
 
 /** One-line smooth summary for the edit list / prompts. */
-export function smoothSummaryLine(data: Record<string, string>): string {
+export function smoothSummaryLine(data: StringMap): string {
   const parts: string[] = [];
   const frames = parsePropKeyframes(data.propKeyframes);
   if (frames.length) parts.push(`属性关键帧 ${frames.map((f) => `${f.t}%`).join("/")}`);

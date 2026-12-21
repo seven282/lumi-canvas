@@ -1,5 +1,4 @@
-// IP-Adapter / InstantID card-kind entries (v1.4.0 split from
-// kind-meta.tsx): spread into KIND_META there, one registry.
+// IP-Adapter / InstantID card-kind entries: spread into KIND_META there, one registry.
 import { Blend, ScanFace } from "lucide-react";
 import { ICON_SIZE } from "./tokens";
 import { F, type KindMetaEntry } from "./kind-meta-entry";
@@ -79,19 +78,14 @@ key: "combineEmbeds",
 label: "多图合并 combine_embeds",
 placeholder: "",
 type: "select",
-options: ["concat", "add", "subtract", "average", "norm average"].map((v) => ({
-value: v,
-label: v,
-})),
+options: ["concat", "add", "subtract", "average", "norm average"].map((v) => ({ value: v, label: v, })),
 },
 {
 key: "embedsScaling",
 label: "嵌入缩放 embeds_scaling",
 placeholder: "",
 type: "select",
-options: ["V only", "K+V", "K+V w/ C penalty", "K+mean(V) w/ C penalty"].map(
-(v) => ({ value: v, label: v }),
-),
+options: ["V only", "K+V", "K+V w/ C penalty", "K+mean(V) w/ C penalty"].map((v) => ({ value: v, label: v }),),
 },
 {
 key: "startAt",
@@ -201,10 +195,7 @@ key: "combineEmbeds",
 label: "多图合并 combine_embeds",
 placeholder: "",
 type: "select",
-options: ["average", "norm average", "concat"].map((v) => ({
-value: v,
-label: v,
-})),
+options: ["average", "norm average", "concat"].map((v) => ({ value: v, label: v, })),
 },
 {
 key: "startAt",
@@ -229,10 +220,7 @@ key: "provider",
 label: "人脸分析 provider",
 placeholder: "",
 type: "select",
-options: ["CUDA", "CPU", "ROCM", "CoreML"].map((v) => ({
-value: v,
-label: v === "CUDA" ? "CUDA（NVIDIA 显卡）" : v,
-})),
+options: ["CUDA", "CPU", "ROCM", "CoreML"].map((v) => ({ value: v, label: v === "CUDA" ? "CUDA（NVIDIA 显卡）" : v, })),
 hint: "InstantID Face Analysis 的计算设备；没有 N 卡选 CPU。",
 },
 {

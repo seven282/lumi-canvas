@@ -1,4 +1,4 @@
-// Cutout colour helpers (split from cutout.ts, v1.6.57).
+// Cutout colour helpers .
 
 export function medianOf(values: number[]): number {
   if (values.length === 0) return 255;
@@ -21,9 +21,7 @@ export function colorDistance(
   const dg = g - tg;
   const db = b - tb;
   return (
-    Math.sqrt(
-      (2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db,
-    ) / 3
+    Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db,) / 3
   );
 }
 

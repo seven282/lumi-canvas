@@ -1,6 +1,6 @@
 // ComfyUI workflow JSON export built from the board's adapter cards.
 import { clamp, sanitizeFileBase } from "./primitives";
-import type { CanvasEdge, CanvasNode, Kind } from "./types";
+import type { CanvasEdge, CanvasNode, Kind, StringMap } from "./types";
 
 // ---- ComfyUI workflow export ----
 // Builds a standard ComfyUI workflow JSON (the format ComfyUI itself
@@ -30,7 +30,7 @@ export interface ComfyNode {
   mode: number;
   inputs: ComfyInput[];
   outputs: ComfyOutput[];
-  properties: Record<string, string>;
+  properties: StringMap;
   widgets_values: ComfyWidgetValue[];
   title?: string;
 }
@@ -113,9 +113,7 @@ export function buildComfyWorkflow(
       if (e.fromId === id) ids.add(e.toId);
       if (e.toId === id) ids.add(e.fromId);
     }
-    return [...ids]
-      .map((n) => byId.get(n))
-      .filter((n): n is CanvasNode => n != null);
+    return [...ids] .map((n) => byId.get(n)) .filter((n): n is CanvasNode => n != null);
   };
 
   const adapters = nodes
@@ -139,18 +137,14 @@ export function buildComfyWorkflow(
     ...chars.map(
       (c) =>
         (c.data.prompt ?? "").trim() ||
-        [c.data.appearance, c.data.outfit, c.data.vibe, c.data.style]
-          .map((s) => (s ?? "").trim())
-          .filter(Boolean)
+        [c.data.appearance, c.data.outfit, c.data.vibe, c.data.style] .map((s) => (s ?? "").trim()) .filter(Boolean)
           .join(", "),
     ),
     ...promptCards.map((p) => (p.data.prompt ?? "").trim()),
     ...shots.map(
       (s) =>
         (s.data.prompt ?? "").trim() ||
-        [s.data.scene, s.data.action, s.data.camera]
-          .map((v) => (v ?? "").trim())
-          .filter(Boolean)
+        [s.data.scene, s.data.action, s.data.camera] .map((v) => (v ?? "").trim()) .filter(Boolean)
           .join(", "),
     ),
   ]).join(", ");
@@ -173,9 +167,7 @@ export function buildComfyWorkflow(
     const explicit = (adapter.data.imageName ?? "").trim();
     if (explicit) return explicit;
     const source =
-      neighborsOf(adapter.id).find(
-        (n) => (n.kind === "character" || n.kind === "image") && n.title.trim(),
-      )?.title ?? adapter.title;
+      neighborsOf(adapter.id).find((n) => (n.kind === "character" || n.kind === "image") && n.title.trim(),)?.title ?? adapter.title;
     return `${sanitizeFileBase(source, "reference")}.png`;
   };
 
@@ -208,9 +200,7 @@ export function buildComfyWorkflow(
       (a) =>
         `- ${a.kind === "ipadapter" ? "IP-Adapter" : "InstantID"}「${a.title || "未命名"}」→ 参考图 \`${imageNameFor(a)}\``,
     ),
-    ...(adapters.length === 0
-      ? ["- 还没有 IP-Adapter / InstantID 节点，这是一条基础文生图管线；回画布加节点后再导出即可串上。"]
-      : []),
+    ...(adapters.length === 0 ? ["- 还没有 IP-Adapter / InstantID 节点，这是一条基础文生图管线；回画布加节点后再导出即可串上。"] : []),
   ];
   addNode("MarkdownNote", [40, -320], [820, 260], [], [], [noteLines.join("\n")], "使用说明");
 

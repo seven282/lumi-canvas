@@ -1,22 +1,6 @@
-// Cutout worker offload (code-review item 26): see cutout.ts for
-// the pixel engine. Helpers are exported from cutout.ts solely so
-// they can be serialised into the Blob worker here.
-import {
-  blurAlphaOnce,
-  clampNum,
-  colorDistance,
-  cutoutFromPixels,
-  dilateAlpha,
-  erodeAlpha,
-  fillSmallHoles,
-  medianOf,
-  peelGroundShadow,
-  peelStickerOutline,
-  refineAlphaEdge,
-  removeSpeckles,
-  type CutoutOptions,
-  type CutoutResult,
-} from "./cutout";
+// Cutout worker offload (code-review item 26): see cutout.ts for the pixel engine. Helpers are exported from
+// cutout.ts solely so they can be serialised into the Blob worker here.
+import { blurAlphaOnce, clampNum, colorDistance, cutoutFromPixels, dilateAlpha, erodeAlpha, fillSmallHoles, medianOf, peelGroundShadow, peelStickerOutline, refineAlphaEdge, removeSpeckles, type CutoutOptions, type CutoutResult } from "./cutout";
 
 // ---- Worker offload (code-review item 26) ---
 // cutoutFromPixels is several synchronous passes over up to ~3.2M
@@ -58,9 +42,8 @@ function cutoutWorkerSource(): string {
   ].join("\n");
 }
 
-/** Async cutout: worker when available, main thread otherwise.
- *  The caller's pixel buffer is copied before transfer so it is
- *  never detached. Result is identical to cutoutFromPixels. */
+/** Async cutout: worker when available, main thread otherwise. The caller's pixel buffer is copied before transfer
+ *  so it is never detached. Result is identical to cutoutFromPixels. */
 export async function cutoutFromPixelsAsync(
   pixels: Uint8ClampedArray,
   w: number,
@@ -73,9 +56,7 @@ export async function cutoutFromPixelsAsync(
   let worker: Worker;
   let url = "";
   try {
-    url = URL.createObjectURL(
-      new Blob([cutoutWorkerSource()], { type: "text/javascript" }),
-    );
+    url = URL.createObjectURL(new Blob([cutoutWorkerSource()], { type: "text/javascript" }),);
     worker = new Worker(url);
   } catch {
     cutoutWorkerFailed = true;
@@ -85,10 +66,7 @@ export async function cutoutFromPixelsAsync(
   try {
     const copy = new Uint8ClampedArray(pixels);
     const result = await new Promise<CutoutResult>((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error("cutout worker timeout")),
-        30000,
-      );
+      const timer = setTimeout(() => reject(new Error("cutout worker timeout")), 30000,);
       worker.onmessage = (e: MessageEvent) => {
         clearTimeout(timer);
         const m = e.data as {
@@ -120,10 +98,7 @@ export async function cutoutFromPixelsAsync(
           toleranceUsed: m.toleranceUsed,
         });
       };
-      worker.onerror = () => {
-        clearTimeout(timer);
-        reject(new Error("cutout worker error"));
-      };
+      worker.onerror = () => { clearTimeout(timer); reject(new Error("cutout worker error")); };
       worker.postMessage({ pixels: copy.buffer, w, h, opts }, [copy.buffer]);
     });
     return result;

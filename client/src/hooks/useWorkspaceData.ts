@@ -1,30 +1,22 @@
 import { api } from "../api";
 import { type OfflineQueueEntry, parseOfflineQueue } from "../lib/reliability";
 import { writeSavedBoardId } from "../lib/prefs";
-import {
-  parseOfflineCache,
-  shouldLoadOfflineCache,
-  type OfflineCache,
-} from "../lib/offline-cache";
-import { type Board, type CanvasEdge, type CanvasNode } from "../lib/types";
+import { parseOfflineCache, shouldLoadOfflineCache, type OfflineCache } from "../lib/offline-cache";
+import type { Board, CanvasEdge, CanvasNode, NodeMap } from "../lib/types";
 import { usePresence } from "./usePresence";
 import { fetchAllPages } from "../lib/paging";
 import { reconcileNodeIndex, reconcileNodes, type NodesCache } from "../lib/node-index";
 import { clearDecodeCache } from "../lib/image-cache";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useCallback, useMemo, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
+import type { ShowNotice, SetBoolState, SetIdState } from "../lib/app-shared";
 
-/** Background sync-status poll interval (review 168). */
+/** Background sync-status poll interval. */
 export const SYNC_POLL_MS = 60_000;
 
-/** Board query freshness: no refetch on focus/remount —
- *  cross-device changes surface via the 60s sync poll +
- *  conflict banner; local mutations invalidate/patch
- *  ["board", id] explicitly (bypasses staleTime). */
-export const BOARD_QUERY_OPTIONS = {
-  staleTime: 45_000,
-  refetchOnWindowFocus: false,
-} as const;
+/** Board query freshness: no refetch on focus/remount — cross-device changes surface via the 60s sync poll +
+ *  conflict banner; local mutations invalidate/patch ["board", id] explicitly (bypasses staleTime). */
+export const BOARD_QUERY_OPTIONS = { staleTime: 45_000, refetchOnWindowFocus: false, } as const;
 
 export function useWorkspaceData(props: {
   boardId: number | null;
@@ -38,11 +30,11 @@ export function useWorkspaceData(props: {
   readOnlyManual: boolean;
   selectedId: number | null;
   selectedIds: number[];
-  setBoardId: Dispatch<SetStateAction<number | null>>;
-  setBoardOpenMs: Dispatch<SetStateAction<number | null>>;
+  setBoardId: SetIdState;
+  setBoardOpenMs: SetIdState;
   setOpenPanel: Dispatch<SetStateAction<{ kind: "inspector" | "generate"; nodeId: number; } | null>>;
   setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
-  setShowGuide: Dispatch<SetStateAction<boolean>>;
+  setShowGuide: SetBoolState;
   showAiChat: boolean;
   showAssets: boolean;
   showBoards: boolean;
@@ -50,7 +42,7 @@ export function useWorkspaceData(props: {
   showExportMenu: boolean;
   showHelp: boolean;
   showMoreTools: boolean;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  showNotice: ShowNotice;
   showTopMore: boolean;
 }) {
   const {
@@ -62,9 +54,7 @@ export function useWorkspaceData(props: {
   } = props;
   const [offlineQueue, setOfflineQueue] = useState<OfflineQueueEntry[]>(() => {
     try {
-      return parseOfflineQueue(
-        window.localStorage.getItem("canvas-offline-queue-v1"),
-      );
+      return parseOfflineQueue(window.localStorage.getItem("canvas-offline-queue-v1"),);
     } catch {
       return [];
     }
@@ -75,10 +65,7 @@ export function useWorkspaceData(props: {
     offlineQueueRef.current = next;
     setOfflineQueue(next);
     try {
-      window.localStorage.setItem(
-        "canvas-offline-queue-v1",
-        JSON.stringify(next),
-      );
+      window.localStorage.setItem("canvas-offline-queue-v1", JSON.stringify(next),);
     } catch {
       /* quota: queue stays in memory for this session */
     }
@@ -113,17 +100,14 @@ export function useWorkspaceData(props: {
       });
       return { boards: items, total };
     },
-    // nodeCount/rev patch locally per edit; the list refetches
-    // only on create/rename/delete/import (explicit
+    // nodeCount/rev patch locally per edit; the list refetches only on create/rename/delete/import (explicit
     // invalidateWorkspace). 45s stops focus refetch storms.
     staleTime: 45_000,
     // Fail into the retry UI quickly, not long backoff.
     retry: 1,
   });
-  // Offline cache: last workspace + board in localStorage, so
-  // a network drop shows the canvas read-only. Parsing is
-  // lazy (online opens never parse the 2.5MB payload) and the
-  // parsed copy is released once live data lands.
+  // Offline cache: last workspace + board in localStorage, so a network drop shows the canvas read-only. Parsing is
+  // lazy (online opens never parse the 2.5MB payload) and the parsed copy is released once live data lands.
   const [offlineCache, setOfflineCache] = useState<OfflineCache | null>(null);
   const [offlineCacheSavedAt, setOfflineCacheSavedAt] = useState(0);
   const cacheLoadTriedRef = useRef(false);
@@ -140,9 +124,7 @@ export function useWorkspaceData(props: {
     if (offlineCache != null || cacheLoadTriedRef.current) return;
     cacheLoadTriedRef.current = true;
     try {
-      const parsed = parseOfflineCache(
-        window.localStorage.getItem("canvas-offline-cache"),
-      );
+      const parsed = parseOfflineCache(window.localStorage.getItem("canvas-offline-cache"),);
       if (parsed) {
         setOfflineCache(parsed);
         setOfflineCacheSavedAt(parsed.savedAt);
@@ -166,8 +148,7 @@ export function useWorkspaceData(props: {
     }
   }, [activeBoardId, boardId]);
 
-  // Cold start in parallel: getBoard starts from the saved
-  // id alongside getWorkspace; a stale id switches to the
+  // Cold start in parallel: getBoard starts from the saved id alongside getWorkspace; a stale id switches to the
   // first board once the list lands.
   const queryBoardId = activeBoardId ?? boardId;
   const boardQuery = useQuery({
@@ -183,9 +164,7 @@ export function useWorkspaceData(props: {
     if (cacheLoadTriedRef.current) return;
     cacheLoadTriedRef.current = true;
     try {
-      const parsed = parseOfflineCache(
-        window.localStorage.getItem("canvas-offline-cache"),
-      );
+      const parsed = parseOfflineCache(window.localStorage.getItem("canvas-offline-cache"),);
       if (parsed) {
         setOfflineCache(parsed);
         setOfflineCacheSavedAt(parsed.savedAt);
@@ -216,8 +195,7 @@ export function useWorkspaceData(props: {
       setBoardOpenMs(Math.round(performance.now() - boardOpenStartRef.current.at));
     }
   }, [activeBoardId, boardQuery.data]);
-  // Opening covers both requests (workspace failure alone
-  // would spin forever). Truncated boards warn once per open:
+  // Opening covers both requests (workspace failure alone would spin forever). Truncated boards warn once per open:
   // never let a partial board pass as complete.
   const truncatedWarnedRef = useRef<number | null>(null);
   useEffect(() => {
@@ -238,8 +216,7 @@ export function useWorkspaceData(props: {
     retry: 0,
   });
   const [syncDismissedAt, setSyncDismissedAt] = useState("");
-  // 60s background poll + one check after our edits settle,
-  // so conflicts surface quickly without constant polling.
+  // 60s background poll + one check after our edits settle, so conflicts surface quickly without constant polling.
   const prevMutatingRef = useRef(mutating);
   useEffect(() => {
     const was = prevMutatingRef.current;
@@ -250,25 +227,17 @@ export function useWorkspaceData(props: {
   }, [mutating, isOnline, activeBoardId]);
   const localNewestMs = useMemo(
     () =>
-      (boardQuery.data?.nodes ?? []).reduce(
-        (m, n) => Math.max(m, Date.parse(n.updatedAt) || 0),
-        0,
-      ),
+      (boardQuery.data?.nodes ?? []).reduce((m, n) => Math.max(m, Date.parse(n.updatedAt) || 0), 0,),
     [boardQuery.data],
   );
   const serverNewestMs = syncQuery.data ? Date.parse(syncQuery.data.updatedAt) || 0 : 0;
   const syncConflict =
-    !!syncQuery.data &&
-    mutating === 0 &&
-    !!boardQuery.data &&
-    serverNewestMs > localNewestMs + 3000 &&
+    !!syncQuery.data && mutating === 0 && !!boardQuery.data && serverNewestMs > localNewestMs + 3000 &&
     syncQuery.data.updatedAt !== syncDismissedAt;
   const rawOpenError =
     workspace.isError || (boardQuery.isError && !workspace.isPending);
   const usingCache =
-    offlineCache != null &&
-    !boardQuery.data &&
-    offlineCache.boardId === activeBoardId &&
+    offlineCache != null && !boardQuery.data && offlineCache.boardId === activeBoardId &&
     (rawOpenError || !isOnline);
   const opening =
     !usingCache &&
@@ -303,38 +272,30 @@ export function useWorkspaceData(props: {
   }, [activeBoardId]);
   const effectiveBoardData =
     boardQuery.data ?? (usingCache ? offlineCache.boardData : undefined);
-  const serverNodes = useMemo(
-    () => effectiveBoardData?.nodes ?? [],
-    [effectiveBoardData],
-  );
+  const serverNodes = useMemo(() => effectiveBoardData?.nodes ?? [], [effectiveBoardData],);
   const edges: CanvasEdge[] = useMemo(
     () =>
       (effectiveBoardData?.edges ?? []).filter(
         (e) =>
-          !pendingDeleteEdgeIds.has(e.id) &&
-          !pendingDeleteIds.has(e.fromId) &&
-          !pendingDeleteIds.has(e.toId),
+          !pendingDeleteEdgeIds.has(e.id) && !pendingDeleteIds.has(e.fromId) && !pendingDeleteIds.has(e.toId),
       ),
     [effectiveBoardData, pendingDeleteEdgeIds, pendingDeleteIds],
   );
 
-  // Keep the offline cache fresh: debounced + idle-scheduled,
-  // slimmed fields (thumbUrl/oversized values dropped), hard
-  // size cap — over-cap removes the cache and tells the user
-  // once instead of leaving a stale cache that looks current.
+  // Keep the offline cache fresh: debounced + idle-scheduled, slimmed fields (thumbUrl/oversized values dropped),
+  // hard size cap — over-cap removes the cache and tells the user once instead of leaving a stale cache that looks
+  // current.
   const cacheCapNotifiedRef = useRef(false);
   const cacheWrittenRevRef = useRef<string>("");
   useEffect(() => {
     if (!workspace.data || !boardQuery.data || activeBoardId == null) return;
-    // #400: same board rev already cached — skip the whole
-    // stringify/write; coarse pointers wait for a 5s lull.
+    // #400: same board rev already cached — skip the whole stringify/write; coarse pointers wait for a 5s lull.
     const revKey = `${activeBoardId}:${boardQuery.data.rev}:${workspace.data.boards.length}`;
     if (cacheWrittenRevRef.current === revKey) return;
     const boardsSnapshot = workspace.data.boards;
     const boardSnapshot = boardQuery.data;
     const write = () => {
-      // Review #444: hidden/idle/timer may all fire for one rev;
-      // only the first actually stringifies and writes.
+      // Review #444: hidden/idle/timer may all fire for one rev; only the first actually stringifies and writes.
       if (cacheWrittenRevRef.current === revKey) return;
       try {
         const slimBoard = {
@@ -343,9 +304,7 @@ export function useWorkspaceData(props: {
             ...n,
             thumbUrl: null,
             data: Object.fromEntries(
-              Object.entries(n.data).filter(
-                ([, v]) => typeof v !== "string" || v.length <= 4000,
-              ),
+              Object.entries(n.data).filter(([, v]) => typeof v !== "string" || v.length <= 4000,),
             ),
           })),
         };
@@ -406,26 +365,21 @@ export function useWorkspaceData(props: {
     wasOnlineRef.current = isOnline;
   }, [isOnline]);
 
-  // Incremental visible list: drag frames patch overridden
-  // entries only (lib/node-index reconcileNodes).
+  // Incremental visible list: drag frames patch overridden entries only (lib/node-index reconcileNodes).
   const nodesCacheRef = useRef<NodesCache | null>(null);
   const nodes = useMemo(() => {
-    nodesCacheRef.current = reconcileNodes(
-      nodesCacheRef.current, serverNodes, overrides, pendingDeleteIds,
-    );
+    nodesCacheRef.current = reconcileNodes(nodesCacheRef.current, serverNodes, overrides, pendingDeleteIds,);
     return nodesCacheRef.current.nodes;
   }, [serverNodes, overrides, pendingDeleteIds]);
-  // Incremental index: patch one entry per drag frame;
-  // unchanged sets keep the previous map identity.
-  const nodeIndexRef = useRef<Map<number, CanvasNode>>(new Map());
+  // Incremental index: patch one entry per drag frame; unchanged sets keep the previous map identity.
+  const nodeIndexRef = useRef<NodeMap>(new Map());
   const nodeById = useMemo(() => {
     nodeIndexRef.current = reconcileNodeIndex(nodeIndexRef.current, nodes);
     return nodeIndexRef.current;
   }, [nodes]);
   const selected = selectedId != null ? (nodeById.get(selectedId) ?? null) : null;
 
-  // Panels stay mounted ~190ms after closing to exit toward
-  // their origin, keeping last content during the window.
+  // Panels stay mounted ~190ms after closing to exit toward their origin, keeping last content during the window.
   const boardsPresence = usePresence(showBoards);
   const exportPresence = usePresence(showExportMenu);
   const topMorePresence = usePresence(showTopMore);
@@ -434,19 +388,12 @@ export function useWorkspaceData(props: {
   const assetsPresence = usePresence(showAssets, 200);
   const helpPresence = usePresence(showHelp, 210);
   const inspectorPresence = usePresence(
-    openPanel?.kind === "inspector" &&
-      selected != null &&
-      selectedIds.length <= 1 &&
-      !readOnly,
+    openPanel?.kind === "inspector" && selected != null && selectedIds.length <= 1 && !readOnly,
     200,
   );
-  const generatePresence = usePresence(
-    openPanel?.kind === "generate" && selected != null && !readOnly,
-    200,
-  );
+  const generatePresence = usePresence(openPanel?.kind === "generate" && selected != null && !readOnly, 200,);
   const aiPresence = usePresence(showAiChat, 200);
-  // Panel lifetime follows selection: deselect/multi closes;
-  // property panel retargets, generate/AI close.
+  // Panel lifetime follows selection: deselect/multi closes; property panel retargets, generate/AI close.
   useEffect(() => {
     setOpenPanel((panel) => {
       if (!panel) return panel;
@@ -458,9 +405,7 @@ export function useWorkspaceData(props: {
     });
   }, [selectedId, selectedIds.length]);
   // One right-side panel at a time; AI chat closes 属性/生成.
-  useEffect(() => {
-    if (showAiChat) setOpenPanel((panel) => (panel ? null : panel));
-  }, [showAiChat]);
+  useEffect(() => { if (showAiChat) setOpenPanel((panel) => (panel ? null : panel)); }, [showAiChat]);
   const bannerPresence = usePresence(connectFromId != null);
   const lastSelectedRef = useRef<CanvasNode | null>(null);
   if (selected) lastSelectedRef.current = selected;

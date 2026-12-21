@@ -1,4 +1,5 @@
-// Card status marks （卡片状态标记， v1.2.9): one workflow state per
+import type { StringMap } from "./types";
+// Card status marks （卡片状态标记): one workflow state per
 
 export const CARD_STATUSES = [
   { key: "todo", label: "待做", color: "var(--status-todo)", fill: "var(--status-todo-fill)" },
@@ -14,17 +15,15 @@ export function isCardStatusKey(value: string): value is CardStatusKey {
 }
 
 export function cardStatusOf(
-  data: Record<string, string>,
+  data: StringMap,
 ): (typeof CARD_STATUSES)[number] | null {
   const status = data.status ?? "";
-  return isCardStatusKey(status)
-    ? CARD_STATUSES.find((s) => s.key === status) ?? null
-    : null;
+  return isCardStatusKey(status) ? CARD_STATUSES.find((s) => s.key === status) ?? null : null;
 }
 
 /** Next state when the badge is tapped: 未标记→待做→…→已完成→未标记. */
 export function nextCardStatus(
-  data: Record<string, string>,
+  data: StringMap,
 ): CardStatusKey | "" {
   const current = cardStatusOf(data);
   if (!current) return "todo";
@@ -41,7 +40,7 @@ export interface CardStatusCount {
 
 /** Counts per status (plus 未标记）, in workflow order, for filter chips. */
 export function cardStatusCounts(
-  nodes: { kind: string; data: Record<string, string> }[],
+  nodes: { kind: string; data: StringMap }[],
 ): CardStatusCount[] {
   const counts = new Map<string, number>();
   for (const node of nodes) {
@@ -67,7 +66,7 @@ export function cardStatusCounts(
 
 /** Completion share 0..1 among marked cards; null when nothing marked. */
 export function cardStatusProgress(
-  nodes: { kind: string; data: Record<string, string> }[],
+  nodes: { kind: string; data: StringMap }[],
 ): number | null {
   let marked = 0;
   let done = 0;

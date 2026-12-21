@@ -1,5 +1,4 @@
-// Join continuity QC (v1.6.59): transition, visual anchor,
-// first/last-frame handoff, cut timing.
+// Join continuity QC: transition, visual anchor, first/last-frame handoff, cut timing.
 import { cleanText as clean } from "./primitives";
 import type { CardData, QcCheck, ShotQcContext } from "./video";
 
