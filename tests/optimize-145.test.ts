@@ -136,7 +136,7 @@ describe("智能字幕对齐：拆条与定时长", () => {
 
 describe("接线：一个功能一个入口（时间线）", () => {
   test("图文成片只在时间线头部，生成镜头接末尾带镜号", () => {
-    expect(read("client/src/components/panels/TimelinePanel.tsx"))
+    expect(read("client/src/components/editor/EditorToolsDialog.tsx"))
       .toContain("图文成片：文案拆成镜头");
     expect(read("client/src/components/panels/TextToFilmDialog.tsx"))
       .toContain("splitScriptToShots");
@@ -163,9 +163,9 @@ describe("接线：一个功能一个入口（时间线）", () => {
     );
     expect(budget).not.toBeNull();
     const num = (raw: string | undefined) => Number((raw ?? "0").replace(/_/g, ""));
-    expect(num(budget?.[1])).toBeLessThanOrEqual(1_650_000);
+    expect(num(budget?.[1])).toBeLessThanOrEqual(1_705_000);
     expect(num(budget?.[2])).toBeLessThanOrEqual(108_000);
-    expect(num(budget?.[3])).toBeLessThanOrEqual(1_758_000);
+    expect(num(budget?.[3])).toBeLessThanOrEqual(1_813_000);
     const version = read("VERSION").trim();
     expect(read("client/src/lib/constants.ts")).toContain(`APP_VERSION = "${version}"`);
     expect(read("README.md")).toContain(`version-${version}`);

@@ -3,7 +3,6 @@
 // viewport-ignoring memo comparator, wired test-only exports.
 import { describe, expect, test } from "bun:test";
 import { reconcileNodeIndex } from "../client/src/lib/node-index";
-import { trackWindow } from "../client/src/lib/timeline-window";
 import { makeChromePropsEqual } from "../client/src/lib/memo-chrome";
 import { kanbanSummary } from "../client/src/lib/kanban";
 import { cardStatusOf, isCardStatusKey } from "../client/src/lib/card-status";
@@ -38,34 +37,6 @@ describe("reconcileNodeIndex (#364)", () => {
     const prev = new Map([[1, a], [2, b]]);
     const next = reconcileNodeIndex(prev, [b, c]);
     expect([...next.keys()].sort()).toEqual([2, 3]);
-  });
-});
-
-describe("trackWindow (#365)", () => {
-  const widths = Array.from({ length: 100 }, () => 100);
-  test("window covers scroll position with spacers summing to total", () => {
-    const win = trackWindow(widths, 8, 5000, 800);
-    expect(win.start).toBeGreaterThan(0);
-    expect(win.end).toBeLessThan(100);
-    const rendered = widths.slice(win.start, win.end)
-      .reduce((s, w) => s + w, 0) + 8 * (win.end - win.start - 1);
-    const total = 100 * 100 + 8 * 99;
-    expect(win.leftSpacer + rendered + 8 + win.rightSpacer).toBe(total);
-    // First rendered shot starts at or before the scroll offset.
-    expect(win.leftSpacer).toBeLessThanOrEqual(5000);
-  });
-  test("start and end windows clamp", () => {
-    const head = trackWindow(widths, 8, 0, 800);
-    expect(head.start).toBe(0);
-    expect(head.leftSpacer).toBe(0);
-    const tail = trackWindow(widths, 8, 99999, 800);
-    expect(tail.end).toBe(100);
-    expect(tail.rightSpacer).toBe(0);
-  });
-  test("no viewport renders everything", () => {
-    expect(trackWindow(widths, 8, 0, 0).end).toBe(100);
-    expect(trackWindow([], 8, 0, 800)).toEqual(
-      { start: 0, end: 0, leftSpacer: 0, rightSpacer: 0 });
   });
 });
 

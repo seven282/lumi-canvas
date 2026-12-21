@@ -128,7 +128,6 @@ describe("UI 令牌统一 v1.6.29", () => {
       ["client/src/components/panels/PngExportDialog.tsx", "<SkeletonBlock"],
       ["client/src/components/panels/ImageEditor.tsx", "<SkeletonBlock"],
       ["client/src/components/panels/LayersPanel.tsx", "<EmptyState compact"],
-      ["client/src/components/panels/TimelinePanel.tsx", "<EmptyState compact"],
       ["client/src/components/chrome/KanbanBoard.tsx", "<EmptyState compact"],
       ["client/src/components/chrome/GanttBoard.tsx", "<EmptyState compact"],
       ["client/src/components/chrome/CalendarBoard.tsx", "<EmptyState inline"],
@@ -153,6 +152,6 @@ describe("UI 令牌统一 v1.6.29", () => {
       expect(src).not.toContain('fill="#f59e0b"');
     }
     expect(read("client/src/components/panels/AssetRow.tsx")).toContain("<FavoriteStar");
-    expect(read("client/src/components/canvas/cards/TextCardMenu.tsx")).toContain("SWATCH_RAINBOW");
+    expect(read("client/src/components/canvas/cards/TextCardMenu.tsx")).toContain("swatch-rainbow");
   });
 });

@@ -98,8 +98,8 @@ describe("ui primitives batch 4 (button family complete, native button zero)", (
     expect(countInApp(/<IconButton\b/g)).toBeGreaterThanOrEqual(93);
     expect(countInApp(/<ToggleChip\b/g)).toBeGreaterThanOrEqual(83) // 83 after empty-state slimming (item 39);
     expect(countInApp(/<RowButton\b/g)).toBeGreaterThanOrEqual(28);
-    expect(countInApp(/<SwatchButton\b/g)).toBeGreaterThanOrEqual(14);
-    expect(countInApp(/<TileButton\b/g)).toBeGreaterThanOrEqual(11);
+    expect(countInApp(/<SwatchButton\b/g)).toBeGreaterThanOrEqual(10); // 10 after v1.6.81 old timeline panel deletion
+    expect(countInApp(/<TileButton\b/g)).toBeGreaterThanOrEqual(10); // 10 after v1.6.81 old timeline panel deletion
     expect(countInApp(/<TextButton\b/g)).toBeGreaterThanOrEqual(4);
     expect(countInApp(/<Pressable\b/g)).toBeGreaterThanOrEqual(6);
   });

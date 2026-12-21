@@ -183,13 +183,13 @@ describe("shell anchoring contract (v1.6.68)", () => {
     const tokens = read("client/src/styles/tokens.css");
     for (const name of [
       "--chrome-edge", "--chrome-content-top", "--chrome-bottom-stack",
-      "--chrome-minimap-bottom", "--chrome-timeline-bottom",
+      "--chrome-minimap-bottom",
       "--chrome-viewport-h",
     ]) expect(tokens).toContain(name);
     const chrome = read("client/src/styles/chrome.css");
     for (const slot of [
       ".chrome-top", ".chrome-banner-stack", ".chrome-bottom-left",
-      ".chrome-bottom-right", ".chrome-minimap", ".chrome-timeline",
+      ".chrome-bottom-right", ".chrome-minimap",
       ".chrome-side-panel", ".tool-rail",
     ]) expect(chrome).toContain(slot);
     expect(chrome).toContain(
@@ -202,7 +202,6 @@ describe("shell anchoring contract (v1.6.68)", () => {
       ["client/src/components/chrome/ZoomBar.tsx", "chrome-bottom-left"],
       ["client/src/components/chrome/AiChatCapsule.tsx", "chrome-bottom-right"],
       ["client/src/components/panels/Minimap.tsx", "chrome-minimap"],
-      ["client/src/components/panels/TimelinePanel.tsx", "chrome-timeline"],
       ["client/src/components/panels/AiChatComposer.tsx", "chrome-side-panel"],
     ];
     for (const [file, slot] of slots) expect(read(file)).toContain(slot);

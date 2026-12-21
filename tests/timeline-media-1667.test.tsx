@@ -4,9 +4,8 @@
 // silently used image animation instead of real clips.
 import { describe, expect, test } from "bun:test";
 import { renderToString } from "react-dom/server";
-import { TimelineHeader } from "../client/src/components/panels/timeline/TimelineHeader";
-import { TimelineInspector } from "../client/src/components/panels/timeline/TimelineInspector";
-import { TimelineTracks } from "../client/src/components/panels/timeline/TimelineTracks";
+import { EditorTimeline } from "../client/src/components/editor/EditorTimeline";
+import { editorClips } from "../client/src/lib/studio";
 import {
   isTimelineShot, resolveShotMedia, shotGenStatusOf, shotRoleOf,
   summarizeShotMedia,
@@ -15,9 +14,6 @@ import { sortedShots } from "../client/src/lib/node-utils";
 import {
   buildPreflight, defaultExportMode,
 } from "../client/src/lib/export-preflight";
-import {
-  clipWidth, clipWidths, playheadX, rulerTicks, trackWidth,
-} from "../client/src/lib/timeline-geometry";
 import type { CanvasNode } from "../client/src/lib/types";
 
 function node(partial: Partial<CanvasNode>): CanvasNode {
@@ -155,78 +151,34 @@ describe("导出预检三模式 (v1.6.67)", () => {
   });
 });
 
-describe("时间线几何 (v1.6.67)", () => {
-  test("width strictly proportional, clamped for touch", () => {
-    expect(clipWidth(3)).toBe(132);
-    expect(clipWidth(6)).toBe(264);
-    expect(clipWidth(1)).toBe(112);
-    expect(clipWidth(30)).toBe(360);
-    expect(clipWidths([3, 3, 3, 3])).toEqual([132, 132, 132, 132]);
-    expect(trackWidth([132, 132])).toBe(272);
-  });
-
-  test("ruler ticks and playhead share the clip geometry", () => {
-    const widths = clipWidths([3, 3]);
-    expect(rulerTicks([3, 3], widths)).toEqual([
-      { x: 0, sec: 0 }, { x: 140, sec: 3 }, { x: 272, sec: 6 },
-    ]);
-    expect(playheadX([3, 3], widths, 0)).toBe(0);
-    expect(playheadX([3, 3], widths, 4.5)).toBe(140 + 66);
-  });
-});
-
-describe("时间线组件渲染 (v1.6.67)", () => {
-  test("header shows media summary and height toggle", () => {
-    const html = renderToString(
-      <TimelineHeader shotCount={4}
-        summary={{ total: 4, video: 4, image: 0, missing: 0,
-          running: 0, failed: 0, totalSec: 12 }}
-        unchecked={0} needsFix={0} tab="shot" height="half"
-        onTab={() => undefined} onHeight={() => undefined}
-        onPreview={() => undefined} onClose={() => undefined} />,
-    );
-    expect(html).toContain("00:12");
-    expect(html).toContain("真视频 4");
-    expect(html).toContain("时间线面板高度：半屏");
-    expect(html).toContain('aria-label="关闭时间线"');
-  });
-
-  test("inspector shows current shot media + set-reference", () => {
-    const shot = node({
-      title: "周末短片 01", genVideoUrl: "v",
-      data: { duration: "3", genStatus: "已生成验收" },
-    });
-    const html = renderToString(
-      <TimelineInspector shot={shot} index={0} thumb="i.png"
-        readOnly={false} onUpdateShotData={() => undefined} />,
-    );
-    expect(html).toContain("已验收");
-    expect(html).toContain("设为参考");
-  });
-
-  test("tracks: media badges + transition chips, no arrows", () => {
-    const shots = [1, 2].map((i) => node({
+describe("时间线组件渲染 (v1.6.81 单一几何)", () => {
+  test("ruler/playhead/tracks share timeToX; 12s ends last clip", () => {
+    const shots = [1, 2, 3, 4].map((i) => node({
       id: i, title: `镜${i}`, genVideoUrl: "v",
-      data: { duration: "3", seq: String(i), trans: "叠化" },
+      data: { duration: "3", seq: String(i), dialogue: `台词${i}` },
     }));
+    const clips = editorClips(shots, shots);
     const html = renderToString(
-      <TimelineTracks
-        shown={shots.map((shot, i) => ({
-          shot, i, thumb: "i.png", meta: "全景",
-          media: resolveShotMedia(shot, "i.png"),
-        }))}
-        shots={shots} widths={[132, 132]} durations={[3, 3]}
-        starts={[0, 3]} leftSpacer={0} rightSpacer={0}
-        selectedId={1} readOnly={false}
-        audiosByShot={new Map()}
-        onSelect={() => undefined} onReorder={() => undefined}
-        onWindow={() => undefined} />,
-    );
-    expect(html).toContain("tl-media-badge");
-    expect(html).toContain("真视频");
-    expect(html).toContain("tl-trans-chip");
-    expect(html).toContain("tl-ruler");
-    expect(html).not.toContain("前移");
-    expect(html).not.toContain("后移");
+      <EditorTimeline clips={clips} nodes={shots} total={12}
+        time={12} selId={4} selType="video" readOnly={false}
+        px={56} onPx={() => undefined} snap onSnap={() => undefined}
+        link onLink={() => undefined} onSeek={() => undefined}
+        onPick={() => undefined} onReorder={() => undefined}
+        shots={shots} onUpdateShotData={() => undefined}
+        onBatchShotData={() => undefined} onSplit={() => undefined}
+        onDeleteClip={() => undefined} onDropNode={() => undefined}
+        onTransition={() => undefined} />,
+    ).replaceAll("<!-- -->", "");
+    // 00:00 at x=0 (clip 1 left edge), 00:12 tick at 12*56=672,
+    // playhead full-height at track-head 64 + 672 = 736.
+    expect(html).toContain("left:0;");
+    expect(html).toContain("left:672px");
+    expect(html).toContain("left:736px");
+    expect(html).toContain("00:00");
+    expect(html).toContain("00:12");
+    expect(html).toContain("视频轨");
+    expect(html).toContain("切点转场");
+    expect(html).toContain("裁剪片段 1 左边缘");
+    expect(html).toContain("裁剪片段 4 右边缘");
   });
 });

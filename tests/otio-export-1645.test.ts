@@ -232,7 +232,7 @@ describe("剪辑 OTIO 导出 v1.6.45", () => {
     expect(labelled).toEqual([
       "client/src/components/chrome/TopBarExportMenu.tsx",
     ]);
-    const timeline = read("client/src/components/panels/TimelinePanel.tsx");
+    const timeline = read("client/src/components/editor/EditorToolsDialog.tsx");
     expect(timeline).not.toContain("exportOtio");
   });
 

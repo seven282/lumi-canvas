@@ -102,7 +102,7 @@ describe("全局隐藏滚动条", () => {
       ["client/src/components/chrome/KanbanBoard.tsx", "scroll-fade-y"],
       ["client/src/components/chrome/GanttBoard.tsx", "scroll-fade-y"],
       ["client/src/components/chrome/CalendarBoard.tsx", "scroll-fade-y"],
-      ["client/src/components/panels/timeline/TimelineTracks.tsx", "ScrollRow"],
+      ["client/src/components/editor/EditorTimeline.tsx", "ScrollRow"],
       // v1.6.21: every horizontal strip fades via the one
       // ScrollRow; no site writes the fade itself any more.
       ["client/src/components/panels/AiChatComposer.tsx", "ScrollRow"],

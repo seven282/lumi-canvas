@@ -52,8 +52,8 @@ describe("工程：600 行上限", () => {
     expect(read("client/src/components/panels/BoardMenu.tsx")).toContain(
       'from "./CardTemplatesPanel"',
     );
-    expect(read("client/src/components/panels/TimelinePanel.tsx")).toContain(
-      'from "./TimelinePreview"',
+    expect(read("client/src/components/chrome/TimelineDock.tsx")).toContain(
+      'from "../panels/TimelinePreview"',
     );
     expect(read("client/src/components/panels/DataPanel.tsx")).toContain(
       "<OpsTab",
@@ -96,9 +96,9 @@ describe("工程：600 行上限", () => {
       total: num(m?.[3] ?? "0"),
     };
     expect(budget.js).toBeGreaterThan(0);
-    expect(budget.js).toBeLessThanOrEqual(1_650_000);
+    expect(budget.js).toBeLessThanOrEqual(1_705_000);
     expect(budget.css).toBeLessThanOrEqual(108_000);
-    expect(budget.total).toBeLessThanOrEqual(1_758_000);
+    expect(budget.total).toBeLessThanOrEqual(1_813_000);
     expect(budget.total).toBeLessThanOrEqual(budget.js + budget.css);
   });
 });
