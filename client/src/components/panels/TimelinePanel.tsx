@@ -72,6 +72,7 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
   onCreateFilmShots: (segments: FilmSegment[]) => void;
   onBatchShotData: (updates: { shot: CanvasNode; patch: StringMap }[]) => void;
   onClose: VoidFn;
+  embedded?: boolean;
 }) {
   const [trackWin, setTrackWin] = useState({ left: 0, width: 0 });
   const [showFilm, setShowFilm] = useState(false);
@@ -130,7 +131,7 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
   return (
     <>
     <section aria-label="时间线"
-      className={`chrome-timeline glass-panel banner-in absolute inset-x-2 z-rail flex ${HEIGHT_CLASS[height]} flex-col overflow-hidden r-lg sm:inset-x-4`}>
+      className={props.embedded ? "flex flex-col overflow-hidden" : `chrome-timeline glass-panel banner-in absolute inset-x-2 z-rail flex ${HEIGHT_CLASS[height]} flex-col overflow-hidden r-lg sm:inset-x-4`}>
       <TimelineHeader
         shotCount={props.shots.length} summary={summary}
         unchecked={unchecked} needsFix={needsFix}

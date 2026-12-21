@@ -8,6 +8,8 @@ import type { ShowNotice, AddNodeFn, LogClient, RunGenerationQueueFn, SetBoolSta
 import type { CanvasEdge, CanvasNode, Viewport, StringMap } from "../../lib/types";
 import { Minimap } from "../panels/Minimap";
 import { TimelinePanel, TimelinePreview } from "../panels/TimelinePanel";
+import { EditorWorkspace } from "./EditorWorkspace";
+import type { StudioAction } from "../../lib/studio";
 import { VideoGenDialog } from "../panels/VideoGenDialog";
 
 export const TimelineDock = memo(function TimelineDock(props: {
@@ -39,12 +41,18 @@ export const TimelineDock = memo(function TimelineDock(props: {
   runGenerationQueue: RunGenerationQueueFn;
   logClient: LogClient;
   videoFocus: { shotId: number; nonce: number } | null;
+  mutating: number; canUndo: boolean; canRedo: boolean;
+  onUndo: () => void; onRedo: () => void;
+  setSelectedId: (id: number) => void;
+  onOpenAi: () => void;
+  onStudioAction: (a: StudioAction, node: CanvasNode, shot?: CanvasNode, range?: [number, number]) => void;
+  editorNode: CanvasNode | null;
 }) {
   const {
     addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList, exportStoryboardBatch, showNotice,
     exportSubtitles, exportSubtitlesAss, boardName, updateNode, batchUpdateNodes, focusNode, nodes, readOnly, reorderShots,
     selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
-    timelinePreview, viewport, runGenerationQueue, logClient, videoFocus,
+    timelinePreview, viewport, runGenerationQueue, logClient, videoFocus, mutating, canUndo, canRedo, onUndo, onRedo, setSelectedId, onOpenAi, onStudioAction, editorNode,
   } = props;
   const shots = useMemo(() => sortedShots(nodes), [nodes]);
   const film = useFilmExport({ shots, nodes, edges, boardName, showNotice, logClient, });
@@ -68,13 +76,25 @@ export const TimelineDock = memo(function TimelineDock(props: {
   return (
     <>
         {showTimeline && (
-          <TimelinePanel
+          <EditorWorkspace
+            shots={shots} nodes={nodes} boardName={boardName}
+            selectedId={selectedId} readOnly={readOnly} mutating={mutating > 0}
+            canUndo={canUndo} canRedo={canRedo} onUndo={onUndo} onRedo={onRedo}
+            onClose={() => setShowTimeline(false)}
+            onSelect={(id) => setSelectedId(id)}
+            onReorder={(ordered) => reorderShots(ordered)}
+            onUpdateShotData={(shot, patch) => updateNode.mutate({ id: shot.id, data: { ...shot.data, ...patch } })}
+            onUpdateNodeData={(node, patch) => updateNode.mutate({ id: node.id, data: { ...node.data, ...patch } })}
+            onStudioAction={(a, shot, range) => { if (editorNode) onStudioAction(a, editorNode, shot, range); }}
+            onExport={film.openPreflight} onOpenAi={onOpenAi} showNotice={showNotice}
+            moreTools={(
+          <TimelinePanel embedded
             shots={shots}
             nodes={nodes}
             edges={edges}
             selectedId={selectedId}
             readOnly={readOnly}
-            onSelect={(shot) => focusNode(shot)}
+            onSelect={(shot) => setSelectedId(shot.id)}
             onReorder={(ordered) => reorderShots(ordered)}
             onPreview={() => setTimelinePreview(true)}
             onExportSrt={() => void exportSubtitles()}
@@ -135,6 +155,8 @@ export const TimelineDock = memo(function TimelineDock(props: {
               );
             }}
             onClose={() => setShowTimeline(false)}
+          />
+            )}
           />
         )}
         {film.open && (

@@ -12,7 +12,7 @@ describe("对话框：提示词在输入框上面", () => {
   test("模板库与 AI 快捷 chips 都在胶囊输入框之前渲染", () => {
     const tpl = src.indexOf("<SkillPanel");
     const ai = src.indexOf('aria-label={`AI ${label}`}');
-    const capsule = src.indexOf("ai-capsule mt-2");
+    const capsule = src.indexOf("ai-capsule relative mt-2");
     expect(tpl).toBeGreaterThan(-1);
     expect(ai).toBeGreaterThan(tpl);
     expect(capsule).toBeGreaterThan(ai);
@@ -21,9 +21,9 @@ describe("对话框：提示词在输入框上面", () => {
     expect(src).not.toContain("选中图片或输入 @引用主体");
     expect(src).toContain("已引用 ${activeRefs.length} 张图");
   });
-  test("输入框圆角走令牌，发送按钮 40px", () => {
+  test("输入框圆角走令牌，发送按钮 44px 在框内工具栏", () => {
     expect(src).toContain("r-xl");
-    expect(src).toContain("size={40}");
+    expect(read("client/src/components/panels/AiComposerBar.tsx")).toContain("size={44}");
     expect(src).not.toContain("rounded-[28px]");
   });
   test("模板 chips 一行横滑不换行，高度统一", () => {

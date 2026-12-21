@@ -20,7 +20,7 @@ export type StudioActionFn = (
 export const cardTypeOf = (n: CanvasNode) => n.data.cardType ?? "";
 export const isEditorNode = (n: CanvasNode) => cardTypeOf(n) === "editor";
 export const EDITOR_NODE = {
-  title: "多轨剪辑器", w: 760, h: 520,
+  title: "多轨剪辑器", w: 420, h: 320,
   data: { cardType: "editor" },
 };
 
