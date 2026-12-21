@@ -26,8 +26,8 @@ status: ctx.hasNext === false || trans? "ok": "warn",
 hint: ctx.hasNext === false
 ? "最后一镜，无需转场"
 : trans
-? `${trans}到下一镜，合并导出 0.25 秒转场`
-: "没定转场类型，合并导出按默认叠化+缩放 0.25 秒；要硬切请明说",
+? `${trans}到下一镜，合并导出 0.45 秒转场`
+: "没定转场类型，合并导出按默认叠化+缩放 0.45 秒；要硬切请明说",
 },
 {
 key: "visual-anchor",

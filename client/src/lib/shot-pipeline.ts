@@ -144,8 +144,8 @@ export interface FilmSegment {
   subtitle: string;
   /** Transition into the next segment. */
   transition: string;
-  /** Crossfade into the next segment, seconds (6-8 frames
-   *  at 30fps by default; 0 for an explicit hard cut). */
+  /** Cross-dissolve into next segment, seconds (0.45 default,
+   *  0.4-0.5 explicit; 0 for an explicit hard cut). */
   crossfadeSec: number;
 }
 /** Join crossfade: explicit frames field wins (clamped to
@@ -155,9 +155,10 @@ export function crossfadeSecOf(data: Record<string, string>): number {
   const trans = (data.trans ?? data.transition ?? "").trim();
   if (/硬切/.test(trans)) return 0;
   const frames = Number(data.crossfadeFrames);
+  // 去闪烁： 12-15 frames at 30fps = 0.4-0.5s true cross-dissolve.
   const clamped = Number.isFinite(frames) && frames > 0
-    ? Math.min(8, Math.max(6, Math.round(frames)))
-    : 7;
+    ? Math.min(15, Math.max(12, Math.round(frames)))
+    : 13.5;
   return Math.round((clamped / 30) * 1000) / 1000;
 }
 

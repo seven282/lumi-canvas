@@ -100,9 +100,9 @@ describe("continuity + merge join (v1.6.59)", () => {
   });
 
   test("crossfade defaults to 7 frames, clamps 6-8, hard cut opts out", () => {
-    expect(crossfadeSecOf({})).toBeCloseTo(7 / 30, 3);
-    expect(crossfadeSecOf({ crossfadeFrames: "20" })).toBeCloseTo(8 / 30, 3);
-    expect(crossfadeSecOf({ crossfadeFrames: "2" })).toBeCloseTo(6 / 30, 3);
+    expect(crossfadeSecOf({})).toBeCloseTo(0.45, 3);
+    expect(crossfadeSecOf({ crossfadeFrames: "20" })).toBeCloseTo(0.5, 3);
+    expect(crossfadeSecOf({ crossfadeFrames: "2" })).toBeCloseTo(0.4, 3);
     expect(crossfadeSecOf({ trans: "硬切" })).toBe(0);
   });
 
@@ -117,7 +117,7 @@ describe("continuity + merge join (v1.6.59)", () => {
         { id: 11, title: "配乐", shotId: 1, url: "b.mp3", data: { category: "配乐" } },
       ],
     );
-    expect(plan.segments[0]?.crossfadeSec).toBeCloseTo(7 / 30, 3);
+    expect(plan.segments[0]?.crossfadeSec).toBeCloseTo(0.45, 3);
     const sfx = plan.audioClips.find((c) => c.audioId === 10);
     const music = plan.audioClips.find((c) => c.audioId === 11);
     expect(sfx?.startSec).toBeCloseTo(2.8, 5);

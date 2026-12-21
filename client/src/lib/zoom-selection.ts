@@ -1,11 +1,4 @@
-// Zoom to selection （缩放至选区， v1.6.0, Figma Shift+2 / tldraw
-// zoom-to-selection idea, own code): frame the selected cards'
-// bounding box inside the chrome insets. Pure logic — the hook
-// feeds selected rects (locked cards included: this only looks,
-// never moves) and animates to the returned viewport, which
-// already honours prefers-reduced-motion via animateViewport.
-// fitAll / tidy share viewportForBounds so the insets and the
-// centring math live in exactly one place.
+// Zoom to selection (v1.6.0): fit viewport to selected cards.
 import { clamp } from "./primitives";
 import type { Viewport } from "./types";
 

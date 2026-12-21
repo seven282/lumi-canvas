@@ -246,13 +246,10 @@ export async function exportMergedFilm(
         );
       }
     }
-    drawSource(
-      { dx: kf.x, dy: kf.y, rotate: kf.rotate, opacity: kf.opacity, mask: kf.mask },
-      scale,
-    );
-    // Join (v1.6.62 去翻页感）: default dissolve+zoom/circle,
-    // 0.25s wide feather; directional wipes opt-in only;
-    // explicit hard cut joins with no blend.
+    // Join (v1.6.62 去翻页感 + v1.6.63 去闪烁）: default true
+    // cross-dissolve 0.45s — incoming drawn first, outgoing
+    // fades over it with weight 1-e, so brightness never peaks
+    // mid-join. Circle/mask opt-in; hard cut joins unblended.
     const next = plan.segments[(idx === -1 ? plan.segments.length - 1 : idx) + 1];
     const remain = seg.durationSec - local;
     const chosen = pipTransitionOf(segData);
@@ -260,19 +257,29 @@ export async function exportMergedFilm(
       : /圆形/.test(seg.transition) ? "mask-circle"
       : /线性擦除/.test(seg.transition) ? "mask-linear"
       : "none";
-    const fadeSec = seg.crossfadeSec > 0
-      ? Math.min(seg.crossfadeSec, TRANSITION_SEC)
-      : TRANSITION_SEC;
-    if (next && remain < fadeSec && (seg.crossfadeSec > 0 || pip !== "none")) {
-      const t = 1 - remain / fadeSec;
-      const nextImg = images.get(next.shotId);
-      const nextClip = videos.get(next.shotId);
-      const nextSource = nextClip ?? nextImg;
+    const fadeSec = seg.crossfadeSec > 0 ? seg.crossfadeSec
+      : pip !== "none" ? TRANSITION_SEC : 0;
+    const joining = next && fadeSec > 0 && remain < fadeSec;
+    const nextClip = joining ? videos.get(next.shotId) : undefined;
+    const nextSource = joining
+      ? nextClip ?? images.get(next.shotId) : undefined;
+    const plan2 = joining
+      ? pipPlanAt(pip, 1 - remain / fadeSec, bezier) : null;
+    const dissolving = Boolean(plan2 && nextSource &&
+      plan2.maskKind === "none" &&
+      !/淡|闪白|甩镜|遮挡/.test(seg.transition));
+    if (dissolving && plan2 && nextSource) {
+      drawCover(ctx, nextSource, plan2.scale * (nextClip ? 1 : 1.04), 0);
+    }
+    drawSource(
+      { dx: kf.x, dy: kf.y, rotate: kf.rotate,
+        opacity: kf.opacity * (dissolving && plan2 ? 1 - plan2.opacity : 1),
+        mask: kf.mask },
+      scale,
+    );
+    if (joining && plan2 && !dissolving) {
       if (!/淡|闪白|甩镜|遮挡/.test(seg.transition) && nextSource) {
-        // Next-shot layer over the current shot: dissolve+zoom
-        // by default, feathered circle/mask when chosen.
-        const plan2 = pipPlanAt(pip, t, bezier);
-        if (plan2.maskKind === "none" || !layerCtx) {
+        if (!layerCtx) {
           drawCover(ctx, nextSource, plan2.scale * (nextClip ? 1 : 1.04), 0,
             { opacity: plan2.opacity });
         } else {
@@ -301,7 +308,7 @@ export async function exportMergedFilm(
           ctx.drawImage(layer, 0, 0);
         }
       } else if (/淡|闪白/.test(seg.transition)) {
-        ctx.globalAlpha = t;
+        ctx.globalAlpha = plan2.opacity;
         ctx.fillStyle = seg.transition.includes("闪白") ? "#ffffff" : "#000000";
         ctx.fillRect(0, 0, W, H);
         ctx.globalAlpha = 1;

@@ -5,7 +5,8 @@ import { describe, expect, test } from "bun:test";
 import {
   IDENTITY_KF, bezierOf, bezierY, parsePropKeyframes,
   parseSpeedKeyframes, pipPlanAt, pipTransitionOf, PIP_TRANSITIONS,
-  isDirectionalTransition, TRANSITION_SEC, remapSpeedProgress,
+  brightnessOf, charScaleOf, isDirectionalTransition,
+  TRANSITION_SEC, remapSpeedProgress,
   samplePropKeyframe, sampleSpeed, serializePropKeyframes,
   smoothIssues, smoothSummaryLine, snapKeyframeT,
   upsertPropKeyframe,
@@ -138,7 +139,7 @@ describe("去翻页感默认转场 (v1.6.62)", () => {
     expect(pipTransitionOf({})).toBe("none");
     expect(isDirectionalTransition("mask-linear")).toBe(true);
     expect(isDirectionalTransition("mask-circle")).toBe(false);
-    expect(TRANSITION_SEC).toBe(0.25);
+    expect(TRANSITION_SEC).toBe(0.45);
   });
   test("默认计划：下一镜 1.08 缩回 1 并淡入；圆形大羽化无方向", () => {
     const ease = bezierOf({});
@@ -150,5 +151,32 @@ describe("去翻页感默认转场 (v1.6.62)", () => {
     const circle = pipPlanAt("mask-circle", 0.5, ease);
     expect(circle.maskKind).toBe("circle");
     expect(circle.feather).toBeGreaterThanOrEqual(0.18);
+  });
+});
+
+describe("去闪烁质检 (v1.6.63)", () => {
+  test("亮度峰差/角色大小差检测，一键对齐上一镜", () => {
+    expect(brightnessOf({ brightness: "80" })).toBe(80);
+    expect(brightnessOf({})).toBeNull();
+    expect(charScaleOf({ shotSize: "全身中景，人物居中占画面高约 60%" })).toBe(60);
+    expect(charScaleOf({ charScale: "45", shotSize: "占 60%" })).toBe(45);
+    const shots = [
+      { id: 1, title: "a", data: { duration: "3", brightness: "80", charScale: "60" } },
+      { id: 2, title: "b", data: { duration: "3", brightness: "50", charScale: "35" } },
+    ];
+    const issues = smoothIssues(shots);
+    const labels = issues.map((i) => i.label).join(" ");
+    expect(labels).toContain("转场亮度峰差 30");
+    expect(labels).toContain("角色大小差 25%");
+    const fixed = shots.map((shot) => ({
+      ...shot,
+      data: { ...shot.data, ...Object.assign({}, ...issues
+        .filter((i) => i.shotId === shot.id).map((i) => i.fix)) },
+    }));
+    const remaining = smoothIssues(fixed).map((i) => i.label).join(" ");
+    expect(remaining).not.toContain("闪烁");
+    expect(remaining).not.toContain("跳变");
+    expect(fixed[1]!.data.brightness).toBe("80");
+    expect(fixed[1]!.data.charScale).toBe("60");
   });
 });

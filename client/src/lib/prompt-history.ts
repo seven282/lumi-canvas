@@ -1,11 +1,4 @@
-// Prompt history + negative-word library （提示词历史 / 负向词库，
-// v1.2.2). History is per-device (localStorage via prefs.ts):
-// every instruction the user actually generates with is remembered
-// most-recent-first, de-duplicated, capped — one tap reuses it.
-// The negative library is a curated set of avoid-terms grouped by
-// scene; toggling a term edits the card's data.negative in place
-// (the same field the inspector, prompt pack, ComfyUI workflow
-// and video prompts already read).
+// Prompt history + negative-word library (v1.2.2), per-device.
 
 import { PROMPT_FAVORITES_CAP, PROMPT_HISTORY_CAP } from "./constants";
 export { PROMPT_FAVORITES_CAP, PROMPT_HISTORY_CAP };

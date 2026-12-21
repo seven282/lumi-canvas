@@ -1,12 +1,5 @@
-// OpenTimelineIO export (v1.6.45): .otio handoff for DaVinci
-// Resolve / Premiere beside the EDL (video-edl.ts) and FCPXML
-// (video-fcpxml.ts). Schema strings follow the published OTIO
-// 0.18 schemas. Shots have no media file yet, so each clip
-// points at a MissingReference carrying the shot name — no
-// invented media paths, and no Gap (importers skip gaps and
-// the shot name would be lost). Pure function, re-exported by
-// video.ts; the export menu （更多格式 → 剪辑 OTIO) is the
-// only entry point.
+// OpenTimelineIO export (v1.6.45): .otio handoff for DaVinci/
+// Premiere; dissolve joins become symmetric Transitions.
 import { cleanText as clean } from "./primitives";
 import {
   DISSOLVE_FRAMES,

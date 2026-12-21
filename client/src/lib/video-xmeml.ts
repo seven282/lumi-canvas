@@ -1,11 +1,4 @@
-// FCP7 XML (xmeml) export (v1.6.47): Premiere Pro / DaVinci
-// Resolve handoff beside the EDL (video-edl.ts), FCPXML
-// (video-fcpxml.ts) and OTIO (video-otio.ts). Shots have no
-// media file yet, so each clipitem references a <file> with a
-// name and duration but no <pathurl> — an offline placeholder
-// that keeps its timeline slot and shot name, with no invented
-// media path. Pure function, re-exported by video.ts; the
-// export menu （更多格式 → 剪辑 FCP7 XML) is the only entry point.
+// FCP7 XML (xmeml) export (v1.6.47): Premiere/DaVinci handoff.
 import { cleanText as clean } from "./primitives";
 import {
   DISSOLVE_FRAMES,

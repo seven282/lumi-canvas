@@ -360,12 +360,12 @@ export const videoGenActions = {
                 genVideoProvider: "agent",
                 genVideoAt: now.toISOString(),
               } : {}),
-              // Accepted-film joins dissolve+zoom 0.25s
+              // Accepted-film joins dissolve+zoom 0.45s
               // (v1.6.62 去翻页感）; a stale hard-cut or
               // directional-wipe note must not bypass it.
               trans: i < shots.length - 1 ? "叠化" : data.trans ?? "",
               transition: i < shots.length - 1
-                ? "叠化+缩放（0.25秒）"
+                ? "叠化+缩放（0.45秒）"
                 : data.transition ?? "",
               pipTransition: i < shots.length - 1
                 ? "none"

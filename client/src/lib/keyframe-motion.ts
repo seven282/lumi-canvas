@@ -243,9 +243,11 @@ export const DIRECTIONAL_TRANSITIONS: readonly string[] = [
 ];
 export const isDirectionalTransition = (key: string): boolean =>
   DIRECTIONAL_TRANSITIONS.includes(key);
-/** Join length: short 0.25s dissolve/circle, wide feather,
- *  so the seam is felt as continuity, not an effect. */
-export const TRANSITION_SEC = 0.25;
+/** Join length: 0.45s dissolve/circle, wide feather,
+ *  so the seam is felt as continuity, not an effect.
+ *  v1.6.63 去闪烁： true cross-dissolve 0.45s (0.4-0.5 range),
+ *  outgoing/incoming weights sum to 1, no brightness peak. */
+export const TRANSITION_SEC = 0.45;
 export type PipTransition = (typeof PIP_TRANSITIONS)[number]["key"];
 export const pipTransitionOf = (data: Record<string, string>): PipTransition =>
   PIP_TRANSITIONS.some((p) => p.key === data.pipTransition)
@@ -291,6 +293,21 @@ export const motionBlurOn = (data: Record<string, string>) =>
   data.motionBlur === "1";
 
 export interface SmoothIssue { shotId: number; label: string; fix: Record<string, string> }
+/** Shot brightness 0-100 (data.brightness), null when unset. */
+export function brightnessOf(data: Record<string, string>): number | null {
+  const v = Number(data.brightness);
+  return Number.isFinite(v) && data.brightness?.trim()
+    ? clamp(Math.round(v), 0, 100) : null;
+}
+/** Character size % of frame: charScale field wins, else the
+ *  percent written in shotSize （占画面高约 60%). */
+export function charScaleOf(data: Record<string, string>): number | null {
+  const v = Number(data.charScale);
+  if (Number.isFinite(v) && data.charScale?.trim())
+    return clamp(Math.round(v), 1, 100);
+  const m = /(\d+(?:\.\d+)?)\s*%/.exec(data.shotSize ?? "");
+  return m ? clamp(Math.round(Number(m[1])), 1, 100) : null;
+}
 /** Dropped-frame/judder checks per shot + one-tap fix patch:
  *  interp/blur, speed-stop spacing, export fps, cut anchors,
  *  directional-wipe page-turn. */
@@ -300,6 +317,28 @@ export function smoothIssues(
   const issues: SmoothIssue[] = [];
   shots.forEach((shot, i) => {
     const d = shot.data;
+    // 去闪烁： brightness peak / character-size jump across the
+    // join flickers even under a dissolve; align to previous.
+    if (i > 0) {
+      const prev = shots[i - 1]!.data;
+      const b = brightnessOf(d); const pb = brightnessOf(prev);
+      if (b !== null && pb !== null && Math.abs(b - pb) >= 15) {
+        issues.push({
+          shotId: shot.id,
+          label: `镜 ${i + 1} 转场亮度峰差 ${Math.abs(b - pb)}，易闪烁`,
+          fix: { brightness: String(pb), pipTransition: "none",
+            trans: "叠化", transition: "叠化+缩放（0.45秒）" },
+        });
+      }
+      const c = charScaleOf(d); const pc = charScaleOf(prev);
+      if (c !== null && pc !== null && Math.abs(c - pc) >= 15) {
+        issues.push({
+          shotId: shot.id,
+          label: `镜 ${i + 1} 角色大小差 ${Math.abs(c - pc)}%，转场跳变`,
+          fix: { charScale: String(pc) },
+        });
+      }
+    }
     const name = `镜 ${i + 1}${shot.title ? `「${shot.title}」` : ""}`;
     const dur = parseDurationSeconds(d.duration) || 3;
     const speed = parseSpeedKeyframes(d.speedKeyframes);

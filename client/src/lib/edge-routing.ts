@@ -1,11 +1,5 @@
-// Edge routing with obstacle avoidance （连线自动避让， v1.2.2).
-// A connection normally draws as one cubic from the source card's
-// side to the target's side. When another card sits in the
-// corridor between them, the curve would cross it and the label
-// would land on top of that card; instead the path detours
-// through a waypoint above or below the blocking cards (whichever
-// side is closer to the straight line), so the line and its
-// midpoint label stay in empty canvas. Pure geometry, unit-tested.
+// Edge routing with obstacle avoidance (v1.2.2): connections
+// route around cards instead of crossing them.
 
 export interface EdgeRect {
   x: number;
