@@ -83,7 +83,12 @@ const assetsDir = join(root, "client/dist/assets");
 // ratcheted down to lock the gain; CSS/total follow.
 // v1.6.52 (round 11, 13 partials): measured CSS 101,690B
 // after caption/spacing token work; css 101->102KB, JS/total hold.
-const BUDGET = { js: 1_500_000, css: 102_000, total: 1_598_000 };
+// v1.6.55 (platform workaround round): viewport sync net-add
+// displaced by ui-* spec classes, E/F literal helpers,
+// patchOrRefetch, keyframe natural-endpoint deletion and CSS
+// rule grouping; measured JS 1,480,428 / CSS 101,736 / total
+// 1,582,164, budgets ratcheted down to lock the gain.
+const BUDGET = { js: 1_490_000, css: 101_900, total: 1_590_000 };
 // Gzip budgets (review item 18): what the phone actually
 // downloads/parses over the wire. Set from the measured build
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
@@ -101,7 +106,10 @@ const BUDGET = { js: 1_500_000, css: 102_000, total: 1_598_000 };
 // v1.6.52: measured JS gzip 484,453 / total 503,148 after
 // search_text + timeline virtualisation net-add; small step
 // js 482->486KB, total 500->504KB, CSS holds; down only.
-const GZIP_BUDGET = { js: 486_000, css: 19_000, total: 504_000 };
+// v1.6.55: measured JS gzip 485,033 / CSS gzip 18,937 /
+// total 503,970; js ratchets to 485,500, css/total hold
+// (30B total headroom — next weight must displace old).
+const GZIP_BUDGET = { js: 485_500, css: 19_000, total: 504_000 };
 
 /** @param {number} n */ const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
@@ -173,7 +181,9 @@ if (!existsSync(assetsDir)) {
   // v1.6.48: measured 2,735,341B (v1.6.47 already over the
   // old 2,720,000 in CI #213); step to 2,740,000, down only.
   // v1.6.52: measured 2,746,263B; step to 2,750,000, down only.
-  const SOURCE_BUDGET = 2_750_000;
+  // v1.6.55: measured 2,746,016B after viewport-sync net-add
+  // displaced by dedupe; ratchet to 2,748,000.
+  const SOURCE_BUDGET = 2_748_000;
   const sourceBytes = dirBytes("client/src");
   if (sourceBytes > SOURCE_BUDGET) {
     console.error(

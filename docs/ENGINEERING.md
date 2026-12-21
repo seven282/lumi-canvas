@@ -87,13 +87,13 @@ git config core.hooksPath .githooks
   + `noUnusedLocals/Parameters` + `verbatimModuleSyntax` 等
   全开，client/server 共用。
 - `any` 清零（v1.1.0 修掉最后一处），lint 防扩散。
-- 服务端边界：74 个 action 全部有 Zod request/response
+- 服务端边界：75 个 action 全部有 Zod request/response
   schema（冒烟测试守卫），坐标/数据/blob key 有边界校验。
   集成测试经每个 action 自己的 request schema 解析后调
-  handler（与运行时一致），覆盖 74/74 个 action（生成类
+  handler（与运行时一致），覆盖 75/75 个 action（生成类
   用可注入假实现：generate_media/inference/spawnTask/
   BYOK fetch，含源卡生成中被删与失败清理路径）；底部
-  覆盖断言下限 74 只升不降。
+  覆盖断言下限 75 只升不降。
 
 ## 测试与覆盖率
 
@@ -109,14 +109,14 @@ git config core.hooksPath .githooks
   留到无并行改动的轮次整批做，避免与在途编辑冲突。
 - 覆盖率三档报表（`scripts/check-coverage.mjs`）：核心档
   （client lib 全部文件全枚举 + server core/validation，
-  未被测试触达按 0% 计）按文件行数加权硬门槛行 ≥80%、
-  函数 ≥81%，低于 50% 行覆盖的核心文件数棘轮只减不增
+  未被测试触达按 0% 计）按文件行数加权硬门槛行 ≥81%、
+  函数 ≥82%，低于 50% 行覆盖的核心文件数棘轮只减不增
   且每轮列明文件名。其余档同法全枚举并强制下限
   （评审 144，2026-12-20 实测后抬升）：
-  components+hooks 行 ≥8.6%、函数 ≥7.8%；
+  components+hooks 行 ≥8.7%、函数 ≥7.9%；
   components 行 ≥8.3%、函数 ≥5.6%；
-  hooks 行 ≥9.4%、函数 ≥14%；
-  server/actions 行 ≥90%、函数 ≥88%（v1.6.52 组件/hooks 行为
+  hooks 行 ≥9.4%、函数 ≥14.3%；
+  server/actions 行 ≥93%、函数 ≥92%（v1.6.52 组件/hooks 行为
   测试轮实测后上调，长期目标 components+hooks ≥40%）。旧的 90/90 是
   未加权均值且只算 bun 输出里出现的文件，会被小文件
   稀释、盲区不扣分，已废弃。
@@ -127,8 +127,8 @@ git config core.hooksPath .githooks
 
 ## 性能预算
 
-- `scripts/check-bundle.mjs`：JS ≤1.5MB、CSS ≤102KB、
-  合计 ≤1.598MB，另有 gzip 预算（JS ≤486KB、CSS ≤19KB、
+- `scripts/check-bundle.mjs`：JS ≤1.49MB、CSS ≤101.9KB、
+  合计 ≤1.59MB，另有 gzip 预算（JS ≤485.5KB、CSS ≤19KB、
   合计 ≤504KB）与按目录/模块体积 Top10 的源码体积报表。预算
   只降不升、新重量须等量置换（v1.6.48 第 9 轮 37 项净增后
   按实测小步上调 gzip/源码预算，见 CHANGELOG，此后棘轮

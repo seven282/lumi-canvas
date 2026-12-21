@@ -13,15 +13,12 @@
   font-weight: 500;
   line-height: 1.25;
 }
-.ui-btn-primary { background: var(--accent); color: var(--on-accent); }
-.ui-btn-ghost { background: var(--surface-2); color: var(--text); }
 .ui-btn-surface { background: var(--surface); color: var(--text); }
 .ui-btn-danger { background: var(--danger); color: var(--on-solid); }
 /* Batch 4 (v1.6.25) pill surfaces: soft-danger retry/delete,
    dark-preview overlay, floating glass capsule. */
 .ui-btn-dangerSoft { background: var(--danger-soft); color: var(--danger); }
 @media (hover: hover) { .ui-btn-dangerSoft:hover { filter: brightness(0.97); } }
-.ui-btn-overlay { background: var(--bar-hover); color: inherit; }
 .ui-btn-glass {
   background: var(--panel);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
@@ -32,10 +29,6 @@
 }
 /* Dense panel-row pill (v1.6.24): the one sm spec behind the
    px-2.5/px-3 + py-1/py-1.5 + text-xs/[13px] strings. */
-.ui-btn-sm {
-  padding: var(--s15) var(--s3);
-  font-size: var(--text-label);
-}
 .ui-btn:disabled { opacity: 0.5; }
 .ui-chip {
   display: inline-flex;
@@ -50,13 +43,11 @@
    spec replacing the chipBtn/segBtn/tabBtn template strings. */
 .ui-toggle-chip { justify-content: center; line-height: 1.25; }
 .ui-toggle-chip-xs { padding: var(--s1) var(--s25); font-size: var(--text-xs); }
-.ui-toggle-chip-sm { padding: var(--s15) var(--s3); font-size: var(--text-label); }
+.ui-btn-sm, .ui-toggle-chip-sm { padding: var(--s15) var(--s3); font-size: var(--text-label); }
 .ui-toggle-chip-md { padding: var(--s2) var(--s35); font-size: var(--text-sm); }
 .ui-toggle-chip-lg { padding: var(--s25) var(--s4); font-size: var(--text-sm); }
-.ui-chip-on-accent { background: var(--accent); color: var(--on-accent); }
 .ui-chip-on-warning { background: var(--warning-soft); color: var(--warning); }
 .ui-chip-on-selection { background: var(--selection); color: var(--on-solid); }
-.ui-chip-on-accentSoft { background: var(--accent-soft); color: var(--accent); }
 .ui-chip-on-surface {
   background: var(--surface);
   color: var(--text);
@@ -66,7 +57,6 @@
 .ui-chip-off-surface2 { background: var(--surface-2); color: var(--dim); }
 .ui-chip-off-surface { background: var(--surface); color: var(--dim); }
 .ui-chip-off-transparent { background: transparent; color: var(--dim); }
-.ui-chip-off-overlay { background: var(--bar-hover); color: inherit; }
 .ui-chip-off-dimText { background: transparent; color: var(--accent); }
 .ui-icon-btn {
   display: flex;
@@ -86,16 +76,12 @@
 .ui-icon-btn.ui-icon-active { background: var(--surface-2); color: var(--accent); }
 .ui-icon-plain { color: inherit; }
 .ui-icon-rail { position: relative; border-radius: var(--radius-row); }
-.ui-icon-surface { background: var(--surface-2); color: var(--text); }
-.ui-icon-accent { background: var(--accent); color: var(--on-accent); }
 @media (hover: hover) { .ui-icon-accent:hover { background: var(--accent); color: var(--on-accent); filter: brightness(1.06); } }
-.ui-icon-accent.ui-icon-active { background: var(--accent); color: var(--on-accent); }
 .ui-icon-danger { color: var(--danger); }
-.ui-icon-overlay { background: var(--bar-hover); color: inherit; }
+.ui-btn-overlay, .ui-chip-off-overlay, .ui-icon-overlay { background: var(--bar-hover); color: inherit; }
 .ui-icon-overlayStrong { background: var(--solid-fill); color: inherit; }
 /* Toggle icon (bold / align / send): filled accent when active. */
-.ui-icon-toggle { background: var(--surface-2); color: var(--text); }
-.ui-icon-toggle.ui-icon-active { background: var(--accent); color: var(--on-accent); }
+.ui-btn-ghost, .ui-icon-surface, .ui-icon-toggle { background: var(--surface-2); color: var(--text); }
 .ui-icon-bordered {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -120,7 +106,7 @@
 .ui-row-lg { gap: var(--s3); border-radius: var(--radius-card); padding: var(--s3) var(--s35); font-size: var(--text-sm); }
 .ui-row-bare { border-radius: 0; padding: 0; }
 .ui-row-surface { background: var(--surface-2); }
-.ui-row-accentSoft { background: var(--accent-soft); color: var(--accent); }
+.ui-chip-on-accentSoft, .ui-row-accentSoft { background: var(--accent-soft); color: var(--accent); }
 .ui-row-selected { background: var(--surface-2); font-weight: 500; }
 /* Toggle geometry (v1.6.30): iOS HIG switch 51x31 + 27 knob in
    a 59px hit slot, checkbox/radio box 22px with a 1.5px stroke,
@@ -188,7 +174,6 @@
 .ui-swatch-28 { width: var(--s7); height: var(--s7); }
 .ui-swatch-32 { width: var(--s8); height: var(--s8); }
 .ui-swatch-44 { width: var(--touch); height: var(--touch); }
-/* SwatchColorInput focus ring (fix 286). */ .swatch-color-input:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* TileButton (batch 4): thumbnail/tile surface + selected ring. */
 .ui-tile-btn {
   display: block;
@@ -200,6 +185,8 @@
 .ui-tile-plain { background: transparent; }
 .ui-tile-surface { background: var(--surface-2); }
 .ui-tile-accentSoft { background: var(--accent-soft); }
+.ui-btn-primary, .ui-chip-on-accent, .ui-icon-accent,
+.ui-icon-accent.ui-icon-active, .ui-icon-toggle.ui-icon-active,
 .ui-tile-accent { background: var(--accent); color: var(--on-accent); }
 .ui-tile-selected { box-shadow: 0 0 0 2px var(--accent); }
 /* TextButton (batch 4): inline text action. */

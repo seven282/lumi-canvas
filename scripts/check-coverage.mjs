@@ -34,18 +34,18 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ensureSdkStub } from "./sdk-stub.mjs";
 
-const FLOOR = { lines: 80, funcs: 81 };
+const FLOOR = { lines: 81, funcs: 82 }; // v1.6.55 measured 83.26/84.72
 const LOW_FILE_CAP = 15; // v1.6.54 measured 15 // core files under 50% lines, only down
 const TIER_ENFORCE = true; // v1.6.35 (items 16/93/144): tiers ratchet like core
 /** @type {Record<string,{lines:number,funcs:number}>} */ const TIER_FLOORS = {
-  // v1.6.54 measured 9.22/8.40, 8.94/6.19, 10.05/14.72,
-  // 94.27/92.94. CI #217: hooks lines 1.60 local vs 1.32
-  // on the runner (same files/bun) — floors keep >0.5
-  // margin under measured, never hug it.
-  "components+hooks": { lines: 8.6, funcs: 7.8 },
+  // v1.6.54 measured 9.22/8.40, 8.94/6.19, 10.05/14.72, 94.27/92.94.
+  // CI #217 runner variance ate a hugging margin — floors keep
+  // >0.5 under measured. v1.6.55 measured 9.23/8.44, 8.94/6.18,
+  // 10.05/14.88, 94.36/93.08; floors step up.
+  "components+hooks": { lines: 8.7, funcs: 7.9 },
   components: { lines: 8.3, funcs: 5.6 },
-  hooks: { lines: 9.4, funcs: 14 },
-  "server/actions": { lines: 90, funcs: 88 },
+  hooks: { lines: 9.4, funcs: 14.3 },
+  "server/actions": { lines: 93, funcs: 92 },
 };
 const root = new URL("..", import.meta.url).pathname;
 

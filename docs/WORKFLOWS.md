@@ -40,66 +40,33 @@
   `actionFields` macro（按源码 `FIELDS.*` 用法生成
   同形空属性对象，限值仍由本地真实 macro 守）。
   v1.6.37 改动了两个工作流文件的安装步骤。
-- 远端现状（v1.6.51，托管 CI 待查）：仓库里仍是旧版
-  ci.yml/release.yml（内联 11 包安装清单、actions 用
-  标签、未装 @types/react/@types/react-dom/csstype），
-  gate-deps composite 已随源码同步进仓库但旧工作流
-  不引用它。v1.6.48 把 CI typecheck 扩到 client 全量
-  后，旧清单缺 React 类型声明导致 382 个错误红在
-  typecheck。v1.6.49 起不依赖粘贴也能绿：缺失的类型
-  包由仓内 shim（`scripts/react-type-shim.d.ts`、
-  `scripts/react-dom-type-shim.d.ts`、
-  `scripts/csstype-type-shim.d.ts`）补齐，client+server
-  全量源码照常 typecheck（日志明示 shim 与未覆盖的
-  类型精度）；工作流护栏在 CI 按旧版精确指纹
-  （`scripts/workflow-shape.mjs`）豁免 composite/钉
-  SHA 两项并打印警告，安全子集仍强制。粘贴新版后
-  自动恢复严格护栏、改用真实 React 类型并钉 SHA，
-  仍建议按下面步骤粘贴一次。v1.6.49 的 CI #217
-  typecheck 已绿，改挂 hooks 行覆盖率（托管 runner
-  1.32% vs 本地/干净模拟 1.60%，同文件集同 bun
-  版本，属 runner 方差吃掉贴线余量）；v1.6.50 真补
-  hooks 行为测试把实测抬到 9.32/14.12 并上调下限
-  棘轮（8/12），余量不再贴线。v1.6.52 的 CI #225
-  挂测试步 `Cannot find module '@space/privileged'`：
-  生成契约已在仓内、旧 stub 条件因此跳过，而 CI bun
-  1.3.10 运行时不解析 tsconfig paths；v1.6.53 改为
-  CI（真实 SDK 缺失）时无条件 stub 该模块进
-  node_modules，本地仍走真实契约。托管 CI 新 run
-  结果以 Actions 页面为准，不预判。
+- 远端现状（v1.6.55）：ci.yml/release.yml 已是新版
+  （gate-deps composite + 第三方 action 钉全长 SHA），
+  2026-12-21 经浏览器直接更新（提交 `5b4832b` /
+  `48b92b7`），CI #238 全绿（约 50 秒；#237 被新推送
+  按 concurrency 取消，属预期），无需再手动粘贴。
+  Muse 的 GitHub App 仍无 Workflows 权限，源码同步
+  排除 `.github/workflows/` 以免覆盖远端新版；今后若
+  改工作流文件，仍需经浏览器更新远端。CI typecheck
+  用真实 React 类型 + sdk-type-shim 跑 client+server
+  全量源码，工作流护栏按严格口径（composite/钉 SHA）
+  执行。托管 CI 新 run 结果以 Actions 页面为准，
+  不预判。
 - Bun 版本在工作流里固定（与 `package.json` 的
   `packageManager` 对齐），不用 `latest`，保证 CI 与
   本地结果一致。
 - CI 只有只读权限；只有 Release 工作流能写仓库。
   不使用 `pull_request_target`。
 
-## 生效方式（手动粘贴一次）
+## 生效方式
 
-Muse 的 GitHub App 没有 Workflows 权限，推不了
-`.github/workflows/` 下的文件，所以 CI 与 Release
-需要在 GitHub 网页上粘贴一次，之后长期生效：
-
-1. 打开仓库 `seven282/lumi-canvas`（私有），点
-   **Add file → Create new file**。
-2. 文件名填 `.github/workflows/ci.yml`（输入 `/` 会
-   自动建目录），把本地同名文件内容整段粘贴进去，
-   **Commit changes** 提交到 `main`。
-3. 同样再建 `.github/workflows/release.yml` 并粘贴；
-   `.github/actions/gate-deps/action.yml` 已随源码同步
-   在仓库里（两工作流共用的门禁依赖安装 composite，
-   含 @types/react/@types/react-dom/csstype），若缺失
-   再按同样方式建一次。
-4. 打开仓库 **Actions** 页，应能看到 CI 与 Release
-   两个工作流；点 CI → **Run workflow** 手动跑一次，
-   绿了即生效。
-5. `.github/dependabot.yml` 不在 workflows 目录里，
-   随源码同步自动推送，无需粘贴；若仓库里没有，
-   按同样方式建一次即可。漏洞告警另在
-   **Settings → Security** 开启 Dependabot alerts。
-
-之后每轮优化若改动了工作流文件，本地文件仍是准绳，
-需要按上面步骤把新内容粘贴覆盖一次（或等 GitHub App
-获得 Workflows 权限后自动同步）；没改动的轮次不用管。
+已生效（见上「远端现状」）：两套工作流与 gate-deps
+composite 都在仓库里，推送 `main` 自动跑 CI。源码同步
+时排除 `.github/workflows/`（GitHub App 无 Workflows
+权限，且远端已是新版不得覆盖）；`.github/actions/` 与
+`.github/dependabot.yml` 随源码同步正常推送。今后改动
+工作流文件时，经浏览器把新内容更新到远端同名文件，
+或等 GitHub App 获得 Workflows 权限后自动同步。
 
 ## 发布一版
 

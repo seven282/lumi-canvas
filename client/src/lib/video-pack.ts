@@ -11,7 +11,7 @@ import { referenceNodeFor, referencePayloadFor } from "../lib/image-tools";
 import { shotVideoPrompt } from "../lib/prompt-pack";
 import { saveBlob, saveNoticeText } from "../lib/save-file";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
-import { applyNodeEdgePatch, type PatchBoard } from "./board-patch";
+import { type PatchBoard, patchOrRefetch } from "./board-patch";
 import { videoModelOf } from "../lib/video";
 
 export async function exportVideoPackFile(args: {
@@ -69,15 +69,12 @@ export async function exportVideoPackFile(args: {
     }
     if (Object.keys(dataPatch).length > 0) {
       const { updatedAt } = await api.updateNode({ id: shot.id, data: { ...shot.data, ...dataPatch } });
-      if (!args.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(args.patchBoard, args.invalidateBoard, {
           nodes: generated, edges: generatedEdges,
           nodePatches: new Map([[shot.id, {
             data: { ...shot.data, ...dataPatch }, updatedAt,
           }]]),
-        }),
-        generated.length + 1,
-      )) args.invalidateBoard("no-cache-fallback");
+        }, generated.length + 1);
     }
   } catch (e) {
     args.showNotice(e instanceof Error ? `首尾帧生成失败：${e.message}` : "首尾帧生成失败，仍打包已有内容");

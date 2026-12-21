@@ -210,12 +210,7 @@ export function subtitleCuesOf(
 /** Keyframe easing （关键帧缓动）: how motion between keyframes
  *  accelerates, stored per shot as data.keyframeEasing and written
  *  into the edit list so the editor applies the same curve. */
-export const KEYFRAME_EASINGS = [
-  { key: "linear", label: "线性" },
-  { key: "ease-in", label: "缓入" },
-  { key: "ease-out", label: "缓出" },
-  { key: "ease-in-out", label: "缓入缓出" },
-] as const;
+export const KEYFRAME_EASINGS = ([["linear", "线性"], ["ease-in", "缓入"], ["ease-out", "缓出"], ["ease-in-out", "缓入缓出"]] as const).map(([key, label]) => ({ key, label }));
 
 export type KeyframeEasing = (typeof KEYFRAME_EASINGS)[number]["key"];
 
@@ -266,16 +261,7 @@ export function subtitleFontSize(
 /** Transition presets （转场预设， v1.2.2): named cuts stored as the
  *  shot's data.transition free text (the edit list / storyboard
  *  exports already carry it verbatim). "硬切" is the default. */
-export const TRANSITION_PRESETS = [
-  { key: "cut", label: "硬切" },
-  { key: "fade", label: "淡入淡出" },
-  { key: "dissolve", label: "叠化" },
-  { key: "push-in", label: "推镜转场" },
-  { key: "pull-out", label: "拉镜转场" },
-  { key: "flash", label: "闪白" },
-  { key: "black", label: "黑场" },
-  { key: "match", label: "匹配剪辑" },
-] as const;
+export const TRANSITION_PRESETS = ([["cut", "硬切"], ["fade", "淡入淡出"], ["dissolve", "叠化"], ["push-in", "推镜转场"], ["pull-out", "拉镜转场"], ["flash", "闪白"], ["black", "黑场"], ["match", "匹配剪辑"]] as const).map(([key, label]) => ({ key, label }));
 
 /** Which preset a stored transition string matches (exact label),
  *  or null for a hand-written transition. */

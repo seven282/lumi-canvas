@@ -11,13 +11,11 @@ export type WatermarkPosition =
   | "center"
   | "tile";
 
-export const WATERMARK_POSITIONS: { key: WatermarkPosition; label: string }[] = [
-  { key: "bottom-right", label: "右下" },
-  { key: "bottom-left", label: "左下" },
-  { key: "top-right", label: "右上" },
-  { key: "center", label: "居中" },
-  { key: "tile", label: "平铺" },
-];
+export const WATERMARK_POSITIONS: { key: WatermarkPosition; label: string }[] =
+  ([
+    ["bottom-right", "右下"], ["bottom-left", "左下"],
+    ["top-right", "右上"], ["center", "居中"], ["tile", "平铺"],
+  ] as [WatermarkPosition, string][]).map(([key, label]) => ({ key, label }));
 
 export interface WatermarkSettings {
   text: string;

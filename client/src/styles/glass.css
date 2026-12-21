@@ -12,42 +12,33 @@
    WebViews drop it silently). One merged selector list per rule
    (v1.6.44: the three identical downgrade copies collapsed). */
 /* Scrolling menus: lighter blur (item 95); coarse drops it. */
-.menu-panel {
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
-  backdrop-filter: blur(10px) saturate(1.2);
-}
+.menu-panel { -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
 @media (pointer: coarse) {
-  .glass-panel, .dialog-header, .ui-btn-glass {
-    background: var(--surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  .glass-panel, .dialog-header, .ui-btn-glass { background: var(--surface); }
+  .glass-panel, .dialog-header, .ui-btn-glass,
   .dark-bar, .dark-menu, .dialog-backdrop {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .scroll-fade-y, .scroll-fade-x {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
+  .scroll-fade-y, .scroll-fade-x { -webkit-mask-image: none; mask-image: none; }
   .scroll-fade-y:not(.menu-in, .menu-up-in, .menu-out, .banner-in),
-  .scroll-fade-x {
-    animation: none;
-  }
+  .scroll-fade-x { animation: none; }
 }
 html[data-smooth="1"] .glass-panel,
 html[data-smooth="1"] .dialog-header,
 html[data-smooth="1"] .ui-btn-glass,
 [data-panning="1"] .glass-panel,
 [data-panning="1"] .dialog-header,
-[data-panning="1"] .ui-btn-glass {
-  background: var(--surface);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
+[data-panning="1"] .ui-btn-glass { background: var(--surface); }
+html[data-smooth="1"] .glass-panel,
+html[data-smooth="1"] .dialog-header,
+html[data-smooth="1"] .ui-btn-glass,
 html[data-smooth="1"] .dark-bar,
 html[data-smooth="1"] .dark-menu,
 html[data-smooth="1"] .dialog-backdrop,
+[data-panning="1"] .glass-panel,
+[data-panning="1"] .dialog-header,
+[data-panning="1"] .ui-btn-glass,
 [data-panning="1"] .dark-bar,
 [data-panning="1"] .dark-menu,
 [data-panning="1"] .dialog-backdrop {
@@ -55,12 +46,11 @@ html[data-smooth="1"] .dialog-backdrop,
   backdrop-filter: none;
 }
 html[data-smooth="1"] .scroll-fade-y,
-html[data-smooth="1"] .scroll-fade-x {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-html[data-smooth="1"]
-  .scroll-fade-y:not(.menu-in, .menu-up-in, .menu-out, .banner-in),
-html[data-smooth="1"] .scroll-fade-x {
-  animation: none;
-}
+html[data-smooth="1"] .scroll-fade-x { -webkit-mask-image: none; mask-image: none; }
+html[data-smooth="1"] .scroll-fade-y:not(.menu-in, .menu-up-in, .menu-out, .banner-in),
+html[data-smooth="1"] .scroll-fade-x { animation: none; }
+
+/* Dense row icon centring (v1.6.55): unlayered + last so the
+   hover surface wins over .ui-icon-btn:hover. */
+.ui-icon-center { flex-shrink: 0; justify-content: center; }
+@media (hover: hover) { .ui-icon-center:hover { background: var(--surface); } }

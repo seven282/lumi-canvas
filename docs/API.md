@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 74 个 action，按域拆分：
+共 75 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -16,6 +16,7 @@
 | `renameBoard` | 给项目画布改名。 |
 | `deleteBoard` | 删除一个项目画布；整项目先进回收站，可恢复，彻底删除才清图片。 |
 | `getBoard` | 读取一个画布的全部卡片与连线。 |
+| `getBoardViewport` | 按世界坐标范围分页读取画布一角的卡片与连线（平移增量同步用；整板读取仍走 getBoard）。 |
 | `replaceBoardState` | 把画布恢复成一份完整状态（撤销/重做用，保留卡片 id 与图片）。 |
 | `importBoard` | 导入导出的项目 JSON，新建一个项目画布并恢复卡片与连线（图片不随 JSON 导入，需按资产包重新上传）。 |
 

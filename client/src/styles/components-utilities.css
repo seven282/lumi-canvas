@@ -11,10 +11,7 @@
 @utility r-md { border-radius: var(--radius-md); }
 @utility r-lg { border-radius: var(--radius-lg); }
 @utility r-xl { border-radius: var(--radius-xl); }
-@utility r-t-xl {
-  border-top-left-radius: var(--radius-xl);
-  border-top-right-radius: var(--radius-xl);
-}
+@utility r-t-xl { border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
 
 /* Layer utilities (v1.6.30): markup names the layer it sits in
    (z-panel / z-menu / z-toast …); the numbers live once in
@@ -30,7 +27,6 @@
 @utility z-dialog { z-index: var(--z-dialog); }
 @utility z-toast { z-index: var(--z-toast); }
 @utility z-stage { z-index: var(--z-stage); }
-@utility z-tooltip { z-index: var(--z-tooltip); }
 
 /* Motion utilities (v1.6.30): every class-driven transition runs
    on the duration/easing tokens — Tailwind's transition-*
@@ -38,32 +34,11 @@
    trans = the standard property set at micro duration;
    dur-* steps a trans up to standard/panel when the move is
    bigger than a hover. Reduced motion kills them in motion.css. */
-@utility trans {
-  transition-property: color, background-color, border-color,
-    opacity, transform, box-shadow;
-  transition-duration: var(--dur-micro);
-  transition-timing-function: var(--ease-standard);
-}
-@utility trans-opacity {
-  transition-property: opacity;
-  transition-duration: var(--dur-micro);
-  transition-timing-function: var(--ease-standard);
-}
-@utility trans-transform {
-  transition-property: transform;
-  transition-duration: var(--dur-micro);
-  transition-timing-function: var(--ease-standard);
-}
-@utility trans-all {
-  transition-property: all;
-  transition-duration: var(--dur-standard);
-  transition-timing-function: var(--ease-standard);
-}
-@utility trans-width {
-  transition-property: width;
-  transition-duration: var(--dur-standard);
-  transition-timing-function: var(--ease-standard);
-}
+@utility trans { transition-property: color, background-color, border-color, opacity, transform, box-shadow; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-standard); }
+@utility trans-opacity { transition-property: opacity; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-standard); }
+@utility trans-transform { transition-property: transform; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-standard); }
+@utility trans-all { transition-property: all; transition-duration: var(--dur-standard); transition-timing-function: var(--ease-standard); }
+@utility trans-width { transition-property: width; transition-duration: var(--dur-standard); transition-timing-function: var(--ease-standard); }
 @utility dur-micro { transition-duration: var(--dur-micro); }
 @utility dur-standard { transition-duration: var(--dur-standard); }
 @utility dur-panel { transition-duration: var(--dur-panel); }
@@ -104,3 +79,31 @@
 @utility text-shadow { text-shadow: var(--shadow-text); }
 @utility grid-cols-compare { grid-template-columns: 64px 1fr 1fr; }
 @utility w-indent { width: calc(100% - var(--s5)); }
+
+/* Panel text/row specs (v1.6.55): label/hint/row class
+   strings that repeated verbatim across panels, named once
+   for the single-bundle + source budgets. Values mirror the
+   Tailwind utilities they replace token for token. */
+.ui-hint, .ui-hint-mt, .ui-hint-mt2 { font-size: var(--text-xs); line-height: 1.625; color: var(--dim); }
+.ui-hint-mt { margin-top: var(--s15); }
+.ui-hint-mt2 { margin-top: var(--s2); }
+.ui-field-label, .ui-field-row, .ui-label, .ui-hint-inline,
+.ui-num-dim, .ui-trunc-dim { font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--dim); }
+.ui-field-label { width: var(--s10); flex-shrink: 0; font-weight: 500; }
+.ui-field-row { display: flex; align-items: center; gap: var(--s2); font-weight: 500; }
+.ui-label { font-weight: 500; }
+.ui-hint-inline { margin-left: var(--s2); font-weight: 400; }
+.ui-panel-title, .ui-row-title { display: flex; align-items: center; gap: var(--s15); font-weight: 600; }
+.ui-panel-title { font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
+.ui-row-title { font-size: var(--text-xs); line-height: var(--text-xs--line-height); }
+.ui-num { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ui-num-dim { font-variant-numeric: tabular-nums; }
+.ui-row-gap, .ui-row-gap-sm, .ui-chip-row { margin-top: var(--s25); display: flex; align-items: center; }
+.ui-row-gap { gap: var(--s2); }
+.ui-row-gap-sm { gap: var(--s15); }
+.ui-chip-row { flex-wrap: wrap; gap: var(--s15); }
+.ui-chip-row-lg { margin-top: var(--s3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s15); }
+.ui-flex-wrap { display: flex; min-width: 0; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--s15); }
+.ui-trunc-dim { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-icon-inset { pointer-events: none; position: absolute; left: var(--s3); top: 50%; transform: translateY(-50%); color: var(--dim); }
+.ui-soft-card { border-radius: var(--radius-card); background: var(--surface-2); padding: var(--s3); }

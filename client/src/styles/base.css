@@ -85,20 +85,8 @@
    used in client/src are listed (-translate-x/y-1/2, rotate-45,
    rotate-180; no scale-* / other translate-* utilities in use) —
    add a line here when a new one is introduced. */
-.-translate-x-1\/2 {
-  translate: none;
-  transform: translateX(-50%);
-}
-.-translate-y-1\/2 {
-  translate: none;
-  transform: translateY(-50%);
-}
-.rotate-45 {
-  rotate: none;
-  transform: rotate(45deg);
-}
-.rotate-180 {
-  rotate: none;
-  transform: rotate(180deg);
-}
+.-translate-x-1\/2 { translate: none; transform: translateX(-50%); }
+.-translate-y-1\/2 { translate: none; transform: translateY(-50%); }
+.rotate-45 { rotate: none; transform: rotate(45deg); }
+.rotate-180 { rotate: none; transform: rotate(180deg); }
 

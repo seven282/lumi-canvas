@@ -4,7 +4,7 @@
 // Everything here is unit-tested in tests/ui-design.test.ts.
 // The insertable component library lives in lib/ui-components.ts
 // (v1.3.9 split) and is re-exported below.
-import { UI_COMPONENTS } from "./ui-components";
+import { E, UI_COMPONENTS } from "./ui-components";
 import { clampNum } from "./primitives";
 export { clampNum } from "./primitives";
 import { IOS_LAYOUT, iosTabBarElements as tabBarPartials } from "./ui-layout";
@@ -225,11 +225,11 @@ export function defaultDesign(presetKey = "phone", themeKey = "ios-light"): UiDe
   // tab bar pinned over the home-indicator safe area on phones.
   const top = phone ? 68 : 48; // below the 59pt safe area, on the 4pt grid
   const els: UiElement[] = [
-    makeElement({ type: "text", name: "大标题", x: margin, y: top, w: cw - 60, h: 41, text: "新页面", fontSize: 34, weight: 700 }),
-    makeElement({ type: "avatar", name: "头像", x: W - margin - 44, y: top, w: 44, h: 44, text: "我" }),
-    makeElement({ type: "input", name: "搜索框", x: margin, y: top + 56, w: cw, h: IOS_LAYOUT.searchH, text: "搜索", radius: IOS_LAYOUT.radiusSearch }),
-    makeElement({ type: "card", name: "主卡片", x: margin, y: top + 120, w: cw, h: 150, text: "主卡片\n点顶栏「UI 设计」打开编辑器，拖组件、改令牌，或让 AI 一句话生成。" }),
-    makeElement({ type: "button", name: "主按钮", x: margin, y: top + 288, w: cw, h: IOS_LAYOUT.buttonH, text: "开始使用", radius: IOS_LAYOUT.radiusButton }),
+    makeElement(E("text", "大标题", margin, top, cw - 60, 41, { text: "新页面", fontSize: 34, weight: 700 })),
+    makeElement(E("avatar", "头像", W - margin - 44, top, 44, 44, { text: "我" })),
+    makeElement(E("input", "搜索框", margin, top + 56, cw, IOS_LAYOUT.searchH, { text: "搜索", radius: IOS_LAYOUT.radiusSearch })),
+    makeElement(E("card", "主卡片", margin, top + 120, cw, 150, { text: "主卡片\n点顶栏「UI 设计」打开编辑器，拖组件、改令牌，或让 AI 一句话生成。" })),
+    makeElement(E("button", "主按钮", margin, top + 288, cw, IOS_LAYOUT.buttonH, { text: "开始使用", radius: IOS_LAYOUT.radiusButton })),
   ];
   if (phone) {
     els.push(...iosTabBarElements(W, preset.h - IOS_LAYOUT.tabBarTotalH));

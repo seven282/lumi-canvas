@@ -24,7 +24,7 @@ button:active:not(:disabled):not(.no-press) {
    replacing the centring transform and jumping half a height. */
 .center-y { transform: translateY(-50%); }
 button.center-y:active:not(:disabled):not(.no-press) { transform: translateY(-50%) scale(0.97); }
-button[aria-expanded] .chevron-rotate { transition: transform var(--dur-standard) var(--ease-standard); }
+button[aria-expanded] .chevron-rotate, .help-section .help-chevron { transition: transform var(--dur-standard) var(--ease-standard); }
 button[aria-expanded="true"] .chevron-rotate { transform: rotate(180deg); }
 @media (hover: hover) {
   .icon-lift:hover svg {
@@ -70,7 +70,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 @keyframes node-enter {
   0% { opacity: 0; transform: translateY(14px) scale(0.94); }
   70% { opacity: 1; transform: translateY(-2px) scale(1.015); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 .node-enter {
   animation: node-enter var(--dur-panel) var(--ease-enter) both;
@@ -102,7 +101,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 /* Selected-card toolbar pops from the card's top edge */
 @keyframes toolbar-pop {
   from { opacity: 0; transform: translateY(6px) scale(0.92); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .node-toolbar-in {
   animation: toolbar-pop var(--dur-standard) var(--ease-enter) both;
@@ -113,21 +111,17 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
    collapse back toward it, faster, on exit. Origin set per menu. */
 @keyframes menu-in {
   from { opacity: 0; transform: translateY(-4px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes menu-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
   to { opacity: 0; transform: translateY(-3px) scale(0.97); }
 }
 .menu-in { animation: menu-in var(--dur-standard) var(--ease-enter) both; }
 .menu-out { animation: menu-out var(--dur-exit) var(--ease-exit) both; }
 @keyframes menu-up-in {
   from { opacity: 0; transform: translateY(6px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .menu-up-in { animation: menu-up-in var(--dur-standard) var(--ease-enter) both; }
 @keyframes menu-up-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
   to { opacity: 0; transform: translateY(3px) scale(0.97); }
 }
 .menu-up-out { animation: menu-up-out var(--dur-exit) var(--ease-exit) both; }
@@ -135,21 +129,15 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
    panel on desktop (arrives from the right edge it docks to). */
 @keyframes sheet-in {
   from { opacity: 0; transform: translateY(32px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes sheet-out {
-  from { opacity: 1; transform: translateY(0); }
   to { opacity: 0; transform: translateY(24px); }
 }
-.inspector-in { animation: sheet-in var(--dur-panel) var(--ease-enter) both; }
-.inspector-out { animation: sheet-out var(--dur-exit) var(--ease-exit) both; }
 @media (min-width: 640px) {
   @keyframes sheet-in {
     from { opacity: 0; transform: translateX(28px); }
-    to { opacity: 1; transform: translateX(0); }
   }
   @keyframes sheet-out {
-    from { opacity: 1; transform: translateX(0); }
     to { opacity: 0; transform: translateX(20px); }
   }
 }
@@ -157,7 +145,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 /* Asset list slides from the header corner it hangs under */
 @keyframes list-in {
   from { opacity: 0; transform: translateY(-10px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .list-in {
   animation: list-in var(--dur-panel) var(--ease-enter) both;
@@ -166,26 +153,22 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 
 /* Help dialog: sheet on phones, centred scale-in on desktop;
    backdrop fades in step (secondary layer). */
-.dialog-in { animation: sheet-in var(--dur-panel) var(--ease-enter) both; }
-.dialog-out { animation: sheet-out var(--dur-exit) var(--ease-exit) both; }
+.inspector-in, .dialog-in { animation: sheet-in var(--dur-panel) var(--ease-enter) both; }
+.inspector-out, .dialog-out { animation: sheet-out var(--dur-exit) var(--ease-exit) both; }
 @media (min-width: 640px) {
   @keyframes dialog-pop {
     from { opacity: 0; transform: translateY(10px) scale(0.96); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
+    }
   @keyframes dialog-pop-out {
-    from { opacity: 1; transform: translateY(0) scale(1); }
-    to { opacity: 0; transform: translateY(6px) scale(0.97); }
+      to { opacity: 0; transform: translateY(6px) scale(0.97); }
   }
   .dialog-in { animation: dialog-pop var(--dur-panel) var(--ease-enter) both; }
   .dialog-out { animation: dialog-pop-out var(--dur-exit) var(--ease-exit) both; }
 }
 @keyframes backdrop-in {
   from { opacity: 0; }
-  to { opacity: 1; }
 }
 @keyframes backdrop-out {
-  from { opacity: 1; }
   to { opacity: 0; }
 }
 .backdrop-in { animation: backdrop-in var(--dur-standard) var(--ease-standard) both; }
@@ -196,10 +179,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 @keyframes toast-in {
   0% { opacity: 0; transform: translateY(14px) scale(0.96); }
   70% { opacity: 1; transform: translateY(-2px) scale(1.01); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes toast-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
   to { opacity: 0; transform: translateY(10px) scale(0.97); }
 }
 .toast-in { animation: toast-in var(--dur-standard) var(--ease-enter) both; }
@@ -207,7 +188,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 @keyframes check-pop {
   0% { transform: scale(0.4); opacity: 0; }
   70% { transform: scale(1.25); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
 }
 .toast-check {
   animation: check-pop var(--dur-standard) var(--ease-enter) var(--delay-stagger) both;
@@ -216,10 +196,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 /* Connect banner drops from the header; leaves the same way */
 @keyframes banner-in {
   from { opacity: 0; transform: translateY(-14px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes banner-out {
-  from { opacity: 1; transform: translateY(0) scale(1); }
   to { opacity: 0; transform: translateY(-10px) scale(0.98); }
 }
 .banner-in { animation: banner-in var(--dur-standard) var(--ease-enter) both; }
@@ -232,7 +210,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
    Delay comes inline; total budget stays under the panel duration. */
 @keyframes stagger-in {
   from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 .stagger-in { animation: stagger-in var(--dur-standard) var(--ease-enter) both; }
 /* Fixed stagger steps (empty-state choreography): delay in
@@ -242,7 +219,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
    components.css) that would reset the delay to 0. */
 @keyframes link-grow {
   from { transform: scaleX(0); opacity: 0; }
-  to { transform: scaleX(1); opacity: 1; }
 }
 .empty-link { transform-origin: 0 50%; animation: link-grow var(--dur-panel) var(--ease-enter) both; }
 .delay-step-1.delay-step-1 { animation-delay: var(--delay-stagger); }
@@ -264,7 +240,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 /* Generic gentle rise (empty state, legacy panels) */
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 .rise-in {
   animation: rise-in var(--dur-panel) var(--ease-enter) both;
@@ -281,7 +256,6 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
    (pathLength=1 normalises the dash math for any curve). */
 @keyframes edge-draw {
   from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
 }
 .edge-draw {
   stroke-dasharray: 1;

@@ -84,7 +84,6 @@ if (existsSync(realSdkTypes)) {
   console.log(
     "typecheck 通过（CI）：server + client 全量源码；" +
       `使用 shim：${shimsUsed.join("、")}；` +
-      "真实 SDK/React 类型精度在本地/pre-commit 运行" +
-      "（粘贴新版 workflow 装齐 @types 后 CI 自动改用真实类型）",
+      "真实 SDK 类型精度在本地/pre-commit 运行（React 类型为 gate-deps 装齐的真实 @types）",
   );
 }
