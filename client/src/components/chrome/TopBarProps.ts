@@ -32,6 +32,7 @@ export interface TopBarProps extends BoardChromeProps {
   exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
   exportPresence: { mounted: boolean; leaving: boolean; };
   exportProjectJson: (scope?: ExportScope | undefined) => Promise<void>;
+  exportJsonCanvas: () => Promise<void>;
   exportQcReport: () => Promise<void>;
   exportSelectedImageHtml: (node: CanvasNode) => Promise<void>;
   exportSelection: CanvasNode[];

@@ -14,7 +14,7 @@ import { Bot, ChevronRight, History, Plus, Settings2, Sparkles, X } from "lucide
 import { useEffect, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 import { AiChatResult, type AiChatResultData } from "./AiChatResult";
-import { SkillPanel } from "./SkillPanel";
+import { SkillPickerDialog } from "./SkillPanel";
 import { ASSISTANT_MODES, SKILLS, type AssistantMode, type Skill } from "../../lib/studio-skills";
 import { safeGet, writeJson } from "../../lib/prefs";
 import { useAtMention } from "../../hooks/useAtMention";
@@ -389,7 +389,6 @@ export function AiChatComposer(props: {
           referenced card's kind) + AI quick actions, one
           horizontally scrolling row each; picking a template
           fills the input below for editing before send. */}
-      {showSkills && <SkillPanel mode={mode} onPick={pickSkill} />}
 
       {aiNode && !props.readOnly && (
         <ScrollRow label="AI 快捷标签" className="mt-2 px-1">
@@ -479,6 +478,9 @@ export function AiChatComposer(props: {
           {canSend && <Button size="sm" variant="ghost" aria-label="重试发送"
             onClick={() => send.mutate()}>重试</Button>}
         </p>
+      )}
+      {showSkills && (
+        <SkillPickerDialog mode={mode} onPick={pickSkill} onClose={() => setShowSkills(false)} />
       )}
       {showModelSettings && (
         <AiModelSettings onClose={() => setShowModelSettings(false)}

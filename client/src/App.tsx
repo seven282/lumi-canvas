@@ -171,7 +171,7 @@ export function App() {
   const {
     linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow,
     exportCsv, exportStoryboard, exportShotPack, exportSubtitles, exportEditList, exportEdl, exportFcpxml, exportOtio, exportXmeml, exportQcReport,
-    exportProjectJson, exportSubtitlesAss, exportStoryboardBatch, uiFrameNodes, exportSelection, codeTarget, selectedUiFrame, exportSelectedImageHtml,
+    exportProjectJson, exportJsonCanvas, exportSubtitlesAss, exportStoryboardBatch, uiFrameNodes, exportSelection, codeTarget, selectedUiFrame, exportSelectedImageHtml,
     exportUiCode, exportCanvasPng, exportZip, onImportFile, exportTransparentZip, exportAnimatedZip,
     exportVideoPack,
   } = useExports({
@@ -421,7 +421,7 @@ export function App() {
         {...{
           activeBoard, activeBoardId, autoBackup, boards, boardsPresence, closeMenus, closePanels, codeTarget,
           detectDuplicates, duplicateBusy, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml,
-          exportOtio, exportXmeml, exportLottieCard, exportMarkdown, exportPresence, exportProjectJson, exportQcReport, exportSelectedImageHtml,
+          exportOtio, exportXmeml, exportLottieCard, exportMarkdown, exportPresence, exportProjectJson, exportJsonCanvas, exportQcReport, exportSelectedImageHtml,
           exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode, exportWorkflow, exportZip, canRedo,
           canUndo, historyBusy, importInputRef, invalidateWorkspace, isOnline, mutating, nodes, numberShots,
           offlineQueue, openError, openPngExport, perfNow, boardView, lastDataTab, readOnly, readOnlyManual,

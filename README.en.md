@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.77-blue)
+![version](https://img.shields.io/badge/version-1.6.78-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -154,7 +154,7 @@ and code/workflow export in one place.
   format conversion; exports can pick a save folder where the
   browser supports it
 - Project archiving and templates, backup reminders, whole
-  project JSON import/export
+  project JSON and JSON Canvas (.canvas) import/export
 
 ## Quick start
 

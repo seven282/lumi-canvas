@@ -10,7 +10,7 @@ import type { TopBarExportMenuProps } from "./TopBarPropsMenus";
 export function TopBarExportMenu(props: TopBarExportMenuProps) {
   const {
     activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml, exportOtio, exportXmeml, exportLottieCard,
-    exportMarkdown, exportPresence, exportProjectJson, exportQcReport, exportSelectedImageHtml,
+    exportMarkdown, exportPresence, exportProjectJson, exportJsonCanvas, exportQcReport, exportSelectedImageHtml,
     exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode, exportWorkflow,
     exportZip, importInputRef, nodes, openPngExport, selectedUiFrame, setSelectedId, setShowExportMenu,
     setShowExportMore, showExportMore, showNotice, uiFrameNodes,
@@ -190,8 +190,8 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                   icon={<Upload size={ICON_SIZE.md} />}
                   iconBg="var(--surface-2)"
                   iconColor="var(--dim)"
-                  title="导入项目 JSON"
-                  ariaLabel="导入项目 JSON"
+                  title="导入项目 / .canvas"
+                  ariaLabel="导入项目 / .canvas"
                   ext="导入"
                   busy={exportBusy === "import"}
                   disabled={exportBusy != null}
@@ -393,6 +393,9 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                         void exportQcReport();
                       }}
                     />
+                    <ExportMenuItem icon={<FileJson size={ICON_SIZE.md} />} iconBg="var(--cat-indigo-soft)" iconColor="var(--cat-indigo)"
+                      title="JSON Canvas" ext=".canvas" disabled={exportBusy != null}
+                      onClick={() => { setShowExportMenu(false); void exportJsonCanvas(); }} />
                     <ExportMenuItem
                       icon={<Workflow size={ICON_SIZE.md} />}
                       iconBg="var(--cat-teal-soft)"

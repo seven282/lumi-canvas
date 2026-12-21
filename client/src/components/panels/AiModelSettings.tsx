@@ -2,7 +2,7 @@ import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
 import { FIELDS } from "../../lib/fields";
 import { AI_MODEL_CHANGED_EVENT, AI_PROVIDER_PRESETS, VIDEO_PROVIDER_PRESETS, aiProviderPreset, applyProviderPreset, rememberedAiModelId, rememberAiModelId, videoErrorText } from "../../lib/ai-models";
-import { Button, IconButton, TextButton } from "../ui/Button";
+import { Button, TextButton } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { EmptyState, SkeletonRows } from "../ui/Feedback";
 import { Input, Select } from "../ui/Input";
@@ -10,7 +10,7 @@ import { Field as FormField } from "../ui/Form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAiModels, type AiModelConfig } from "./AiModelPicker";
 export { AiModelPicker, useAiModels, type AiModelConfig } from "./AiModelPicker";
-import { Check, Eye, EyeOff, Pencil, Plus, Trash2, XCircle } from "lucide-react";
+import { Check, Pencil, Plus, Trash2, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ShowNotice, VoidFn } from "../../lib/app-shared";
@@ -79,7 +79,6 @@ export function AiModelSettings(props: {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState("");
   const [testNote, setTestNote] = useState<{ ok: boolean; text: string } | null>(null);
-  const [showKey, setShowKey] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState<(VoidFn) | null>(null);
@@ -198,7 +197,6 @@ export function AiModelSettings(props: {
       setFieldErrors({});
       setError("");
       setTestNote(null);
-      setShowKey(false);
       setConfirmDelete(false);
       setConfirmHost("");
       if (trigger) returnFocusRef.current = trigger;
@@ -253,13 +251,14 @@ export function AiModelSettings(props: {
   return createPortal(
     <div className="fixed inset-0 z-dialog-nested">
     <DialogShell onClose={requestClose}>
-      <DialogPanel label="AI 模型设置" scroll maxHeight="92%">
+      <DialogPanel label="AI 模型设置" size="lg" column maxHeight="94%">
         <DialogHeader
           title="AI 模型"
           subtitle="自己的模型，失败回落内置"
           onClose={requestClose}
           closeLabel="关闭 AI 模型设置"
         />
+        <div className="min-h-0 flex-1 overflow-y-auto scroll-fade-y pr-0.5">
         <div className="mt-3 space-y-2">
           {modelsQuery.isPending && <SkeletonRows rows={2} label="正在读取已配置的模型" />}
           {modelsQuery.isError && (
@@ -411,10 +410,9 @@ export function AiModelSettings(props: {
                 enterKeyHint="next" autoComplete="off" />
             </FormField>
             <FormField label="API Key">
-              <span className="relative block">
                 <Input variant="compact" aria-label="API Key" disabled={busy}
                   ref={(el) => { fieldRefs.current.apiKey = el; }}
-                  type={showKey ? "text" : "password"}
+                  type="password"
                   {...FIELDS.saveAiModel.apiKey}
                   value={draft.apiKey} error={fieldErrors.apiKey}
                   onChange={(e) => patch({ apiKey: e.target.value })}
@@ -429,13 +427,6 @@ export function AiModelSettings(props: {
                   }
                   autoCapitalize="off" autoCorrect="off" autoComplete="off"
                   enterKeyHint="done" className="w-full" />
-                <IconButton type="button" size={32} variant="plain" disabled={busy}
-                  className="center-y absolute right-1 top-1/2"
-                  aria-label={showKey ? "隐藏 Key" : "显示 Key"}
-                  onClick={() => setShowKey((v) => !v)}>
-                  {showKey ? <EyeOff size={ICON_SIZE.md} /> : <Eye size={ICON_SIZE.md} />}
-                </IconButton>
-              </span>
             </FormField>
             {testBlocked && (
               <p className="text-xs text-danger" role="alert">
@@ -506,6 +497,7 @@ export function AiModelSettings(props: {
             )}
           </form>
         )}
+        </div>
       </DialogPanel>
     </DialogShell>
     </div>,

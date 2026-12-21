@@ -135,7 +135,7 @@ export function EditorWorkspace(props: {
               <span role="slider" aria-label={`裁剪片段 ${c.index + 1} 右边缘时长`}
                 aria-valuemin={0.5} aria-valuemax={60} aria-valuenow={c.dur}
                 tabIndex={0}
-                className="absolute inset-y-0 right-0 w-3 cursor-ew-resize bg-accent/40"
+                className="absolute inset-y-0 right-0 w-3 cursor-ew-resize bg-accent-soft"
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   const x0 = e.clientX; const d0 = c.dur;

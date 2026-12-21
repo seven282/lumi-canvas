@@ -64,6 +64,7 @@ export type TopBarExportMenuProps = Pick<
   | "exportMarkdown"
   | "exportPresence"
   | "exportProjectJson"
+  | "exportJsonCanvas"
   | "exportQcReport"
   | "exportSelectedImageHtml"
   | "exportSelection"
