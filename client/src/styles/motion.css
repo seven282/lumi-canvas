@@ -32,7 +32,6 @@ button[aria-expanded="true"] .chevron-rotate { transform: rotate(180deg); }
 input, textarea, select {
   transition:
     border-color var(--dur-micro) var(--ease-standard),
-    background-color var(--dur-micro) var(--ease-standard),
     box-shadow var(--dur-micro) var(--ease-standard);
 }
 input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
