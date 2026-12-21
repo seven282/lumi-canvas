@@ -60,6 +60,8 @@ export interface ShotMedia {
   poster: string | null;
   durationSec: number;
   hasVideo: boolean;
+  /** Real media size when persisted (genVideoW/H etc.); 0 = unknown. */
+  width: number; height: number; aspect: number;
 }
 
 /** Resolve what a shot plays: verified/generated clip > imported clip > first-frame image animation > missing.
@@ -75,38 +77,44 @@ export function resolveShotMedia(
   const genUrl = shot.genVideoUrl ||
     (data.genVideoKey ? data.genVideoUrl : null) || null;
   const imported = (data.importedVideoUrl ?? "").trim() || null;
+  const width = Number(data.genVideoW) || Number(data.mediaW) ||
+    Number(data.imageW) || 0;
+  const height = Number(data.genVideoH) || Number(data.mediaH) ||
+    Number(data.imageH) || 0;
+  const dims = { width, height,
+    aspect: width > 0 && height > 0 ? width / height : 0 };
   if (genUrl || data.genVideoKey) {
     return {
       kind: "video", source: "generated", status,
       label: status === "verified" ? "已验收" : "真视频",
-      url: genUrl, poster, durationSec, hasVideo: true,
+      url: genUrl, poster, durationSec, hasVideo: true, ...dims,
     };
   }
   if (imported) {
     return {
       kind: "video", source: "imported", status,
       label: "真视频", url: imported, poster, durationSec,
-      hasVideo: true,
+      hasVideo: true, ...dims,
     };
   }
   if (status === "running" || status === "failed") {
     return {
       kind: poster ? "image" : "missing", source: poster ? "image" : "none",
       status, label: status === "running" ? "生成中" : "失败",
-      url: poster, poster, durationSec, hasVideo: false,
+      url: poster, poster, durationSec, hasVideo: false, ...dims,
     };
   }
   if (poster) {
     return {
       kind: "image", source: "image", status,
       label: "图片动画", url: poster, poster, durationSec,
-      hasVideo: false,
+      hasVideo: false, ...dims,
     };
   }
   return {
     kind: "missing", source: "none", status,
     label: "待生成", url: null, poster: null, durationSec,
-    hasVideo: false,
+    hasVideo: false, ...dims,
   };
 }
 
