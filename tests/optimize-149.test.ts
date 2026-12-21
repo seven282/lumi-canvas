@@ -12,7 +12,7 @@ describe("对话框：提示词在输入框上面", () => {
   test("技能走独立弹窗，AI 快捷 chips 在胶囊输入框之前", () => {
     const tpl = src.indexOf("<SkillPickerDialog");
     const ai = src.indexOf('aria-label={`AI ${label}`}');
-    const capsule = src.indexOf("ai-capsule relative mt-2");
+    const capsule = src.indexOf("ai-capsule mt-2");
     expect(tpl).toBeGreaterThan(capsule);
     expect(capsule).toBeGreaterThan(ai);
   });
@@ -20,9 +20,9 @@ describe("对话框：提示词在输入框上面", () => {
     expect(src).not.toContain("选中图片或输入 @引用主体");
     expect(src).toContain("已引用 ${activeRefs.length} 张图");
   });
-  test("输入框圆角走令牌，发送按钮 44px 在框内工具栏", () => {
+  test("输入框圆角走令牌，发送按钮在框内工具栏（桌面36/手机44）", () => {
     expect(src).toContain("r-xl");
-    expect(read("client/src/components/panels/AiComposerBar.tsx")).toContain("size={44}");
+    expect(read("client/src/components/panels/AiComposerBar.tsx")).toContain("ai-tb");
     expect(src).not.toContain("rounded-[28px]");
   });
   test("模板 chips 一行横滑不换行，高度统一", () => {

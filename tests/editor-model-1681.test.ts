@@ -112,16 +112,16 @@ import {
 } from "../client/src/lib/ai-sheet";
 describe("AI 助手底部抽屉", () => {
   test("三档吸附半屏/全屏/收起，拖拽换算与关闭阈值", () => {
-    expect(snapSheet(0.48)).toBe(0.5);
+    expect(snapSheet(0.6)).toBe(0.62);
     expect(snapSheet(0.85)).toBe(0.92);
-    expect(snapSheet(0.35)).toBe(0.32);
+    expect(snapSheet(0.38)).toBe(0.36);
     expect(dragSheet(0.5, -100, 800)).toBeCloseTo(0.625);
     expect(dragSheet(0.5, 100, 800)).toBeCloseTo(0.375);
     expect(clampSheet(9)).toBe(0.96);
     expect(sheetShouldClose(0.2)).toBe(true);
-    expect(sheetShouldClose(0.32)).toBe(false);
+    expect(sheetShouldClose(0.36)).toBe(false);
     expect(sheetLabel(0.92)).toBe("全屏");
-    expect(sheetLabel(0.5)).toBe("半屏");
-    expect(sheetLabel(0.32)).toBe("收起");
+    expect(sheetLabel(0.62)).toBe("半屏");
+    expect(sheetLabel(0.36)).toBe("收起");
   });
 });
