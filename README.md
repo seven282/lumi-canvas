@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.6.82-blue)
+![版本](https://img.shields.io/badge/version-1.6.83-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -111,9 +111,10 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   搜索服务端化（详见 CHANGELOG 1.6.61）
 - 图文成片：文案（粘贴或取画布文本卡）拆成镜头卡，台词与
   时长按朗读速度对齐，接在时间线末尾
-- AI 助手手机端底部抽屉（半屏/全屏/收起拖拽吸附、记住
-  高度、键盘只压缩不移位、横屏右侧栏）；移动端底栏只留
-  撤销/重做/缩放/适应/AI/更多，助手打开时底栏隐藏
+- AI 助手底部抽屉（半屏/全屏/收起拖拽吸附、记住高度、
+  键盘只压缩不移位）；Web 端底边与底部栏同一水平线、
+  限宽避让左下小地图与底栏，助手打开时左下簇保持可见；
+  移动端底栏只留撤销/重做/缩放/适应/AI/更多
 - 智能字幕对齐：长台词导出 SRT/ASS 自动拆条按朗读节奏
   对齐，台词说不完的镜头一键按台词定时长
 - 图片动画：12 种预设，导出 GIF/WebP/MP4；Lottie 播放与导出

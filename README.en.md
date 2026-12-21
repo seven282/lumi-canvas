@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.82-blue)
+![version](https://img.shields.io/badge/version-1.6.83-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -151,11 +151,12 @@ and code/workflow export in one place.
 - Text-to-film: copy (pasted or taken from canvas text cards)
   split into shot cards, lines and durations aligned to reading
   speed, appended to the timeline
-- AI assistant bottom sheet on phones (collapsed/half/full
-  drag snap with remembered height, keyboard compresses
-  without shifting, right sidebar in landscape); the mobile
-  bottom bar keeps undo/redo/zoom/fit/AI/more and hides while
-  the assistant is open
+- AI assistant bottom sheet (collapsed/half/full drag snap
+  with remembered height, keyboard compresses without
+  shifting); on Web its bottom edge shares the bottom bar's
+  baseline, width-capped clear of the minimap/bottom-bar
+  cluster, which stays visible while it is open; the mobile
+  bottom bar keeps undo/redo/zoom/fit/AI/more
 - Smart subtitle alignment: long lines export to SRT/ASS split
   and timed to reading rhythm; shots whose lines cannot fit get
   one-click duration fitting
