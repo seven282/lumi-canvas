@@ -7,7 +7,7 @@ import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { ScrollRow } from "../ui/ScrollRow";
 const CUSTOM_KEY = "canvas-custom-skills";
-export function SkillPanel(props: { mode: AssistantMode; onPick: (prompt: string) => void }) {
+export function SkillPanel(props: { mode: AssistantMode; onPick: (skill: Skill) => void }) {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState("all");
   const [cat, setCat] = useState("");
@@ -71,7 +71,7 @@ export function SkillPanel(props: { mode: AssistantMode; onPick: (prompt: string
             <p className="mt-0.5 line-clamp-2 text-xs text-dim">{s.desc}</p>
             <p className="mt-0.5 text-xs text-dim">输入：{s.need} · {s.status}</p>
             <Button size="sm" className="mt-1.5 w-full" aria-label={`套用技能「${s.name}」`}
-              onClick={() => props.onPick(s.prompt)}>一键套用</Button>
+              onClick={() => props.onPick(s)}>套用到输入框</Button>
           </div>
         ))}
         {list.length > 0 && <p className="col-span-2 text-center text-xs text-dim">功能注册表 {FEATURE_REGISTRY.length} 项 · 未接通标部分可用</p>}

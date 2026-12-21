@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { renderToString } from "react-dom/server";
 import { ASSISTANT_MODES, FEATURE_REGISTRY, SKILLS, filterSkills, parseCustomSkills } from "../client/src/lib/studio-skills";
 import { SkillPanel } from "../client/src/components/panels/SkillPanel";
+import { ComposerBar, ComposerChips } from "../client/src/components/panels/AiComposerBar";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 describe("AI助手六模式与技能", () => {
   test("六模式齐全，短剧只是其一", () => {
@@ -27,6 +29,28 @@ describe("AI助手六模式与技能", () => {
     const html = renderToString(<SkillPanel mode="drama" onPick={() => {}} />);
     expect(html).toContain("搜索技能");
     expect(html).toContain("剧本医生");
-    expect(html).toContain("一键套用");
+    expect(html).toContain("套用到输入框");
+  });
+  test("输入框整合：+技能模型@在框内，技能附件 chips 可移除", () => {
+    const qc = new QueryClient();
+    const html = renderToString(
+      <QueryClientProvider client={qc}>
+        <ComposerBar readOnly={false} canSend sending={false}
+          showSkills={false} sendLabel="发送到对话"
+          onToggleSkills={() => {}} onModelChange={() => {}}
+          onOpenModelSettings={() => {}} onUpload={() => {}}
+          onOpenAssets={() => {}} onPasteText={() => {}}
+          onRefSelected={() => {}} onSend={() => {}} />
+        <ComposerChips skill={SKILLS[0]!} uploads={[{ name: "a.png", thumb: null, nodeId: 1 }]}
+          onRemoveSkill={() => {}} onRemoveUpload={() => {}} />
+      </QueryClientProvider>);
+    for (const text of ["添加：本地上传", "技能：打开技能面板",
+      "@资产：引用角色场景道具分镜音频", "发送到对话",
+      "去掉技能", "去掉附件", "a.png"])
+      expect(html).toContain(text);
+  });
+  test("每模式都有工作流卡片素材", () => {
+    for (const [mode] of ASSISTANT_MODES)
+      expect(SKILLS.filter((s) => s.mode === mode).length).toBeGreaterThan(0);
   });
 });
