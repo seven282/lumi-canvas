@@ -1,14 +1,10 @@
-// Script node logic: parse assets, doctor checks, publish check.
-// Pure functions; creation happens in useStudioActions after confirm.
 import type { CanvasNode } from "./types";
 import { editorClips } from "./studio";
-
 export const SCRIPT_NODE = {
   title: "剧本", w: 520, h: 560,
   data: { cardType: "script", scriptSetting: "", scriptOutline: "", scriptBody: "" },
 };
 export const isScriptNode = (n: CanvasNode) => n.data.cardType === "script";
-
 export interface ScriptAssets { characters: string[]; scenes: string[]; props: string[] }
 const uniq = (xs: string[]) => [...new Set(xs.map((x) => x.trim()).filter(Boolean))].slice(0, 30);
 export function parseScriptAssets(body: string): ScriptAssets {

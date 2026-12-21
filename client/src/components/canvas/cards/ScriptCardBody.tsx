@@ -1,10 +1,7 @@
-// Script node: setting / episode outline / body + doctor, asset
-// parse, shot split, previs and publish check actions.
 import type { CanvasNode } from "../../../lib/types";
 import type { StudioActionFn } from "../../../lib/studio";
 import { parseScriptAssets, scriptDoctor } from "../../../lib/script";
 import { Button } from "../../ui/Button";
-
 export function ScriptCardBody(props: {
   node: CanvasNode; shots: CanvasNode[]; onStudioAction: StudioActionFn;
 }) {

@@ -1,20 +1,14 @@
-// AI助手 modes + skill/tool registry: one table drives the panel,
-// mode filtering and the feature registry (entry/mode/input/output/
-// status). Skills fill the composer; sending runs the real channel.
 import { CHAT_TEMPLATES } from "./chat-templates";
-
 export const ASSISTANT_MODES = [
   ["create", "创作"], ["drama", "短剧"], ["edit", "剪辑"],
   ["assets", "资产"], ["ui", "UI设计"], ["tools", "工具"],
 ] as const;
 export type AssistantMode = (typeof ASSISTANT_MODES)[number][0];
 export const SKILL_CATEGORIES = ["短剧剧本", "画布创作", "分镜编辑", "3D导演", "智能剪辑"] as const;
-
 export interface Skill {
   id: string; mode: AssistantMode; cat: string; name: string;
   desc: string; need: string; prompt: string; status: "可用" | "部分可用";
 }
-// [id, mode, cat, name, desc, need, prompt, status]
 const ROWS: [string, AssistantMode, string, string, string, string, string, Skill["status"]][] = [
   ["idea-script", "drama", "短剧剧本", "从点子写剧本", "点子扩成设定、大纲与正文", "一句话点子", "把这个点子写成短剧剧本：故事设定、分集大纲、正文，冲突明确：", "可用"],
   ["upload-script", "drama", "短剧剧本", "上传剧本创作", "贴入剧本后拆资产与分镜", "剧本正文", "解析我贴入的剧本，列角色/场景/道具与分镜，先确认再生成：", "可用"],
@@ -37,7 +31,7 @@ export const SKILLS: Skill[] = [
   ...ROWS.map(([id, mode, cat, name, desc, need, prompt, status]) => ({ id, mode, cat, name, desc, need, prompt, status })),
   ...CHAT_TEMPLATES.map((t) => {
     const [mode, cat] = CTX_MODE[t.context] ?? ["create", "画布创作"];
-    return { id: t.id, mode, cat, name: t.label, desc: t.text, need: "@资产或选中卡", prompt: t.text, status: "可用" as const };
+    return { id: t.id, mode, cat, name: t.label, desc: t.text, need: "@资产", prompt: t.text, status: "可用" as const };
   }),
 ];
 export interface CustomSkill { id: string; name: string; prompt: string; mode: AssistantMode }

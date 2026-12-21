@@ -1,5 +1,3 @@
-// Skill/tool panel inside AI助手: search, 全部/我的/收藏, categories,
-// one-click apply fills the composer. Preset + personal toolbox unified.
 import { useState } from "react";
 import { Plus, Search, Star } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -8,7 +6,6 @@ import { readChatTemplateFavorites, safeGet, toggleChatTemplateFavoriteStored, w
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { ScrollRow } from "../ui/ScrollRow";
-
 const CUSTOM_KEY = "canvas-custom-skills";
 export function SkillPanel(props: { mode: AssistantMode; onPick: (prompt: string) => void }) {
   const [q, setQ] = useState("");
@@ -21,7 +18,7 @@ export function SkillPanel(props: { mode: AssistantMode; onPick: (prompt: string
   const [prompt, setPrompt] = useState("");
   const mine: Skill[] = custom.map((c) => ({
     id: c.id, mode: c.mode, cat: "画布创作", name: c.name,
-    desc: c.prompt, need: "@资产或选中卡", prompt: c.prompt, status: "可用",
+    desc: c.prompt, need: "@资产", prompt: c.prompt, status: "可用",
   }));
   const list = filterSkills([...mine, ...SKILLS], q, props.mode, tab, favs, mine.map((s) => s.id))
     .filter((s) => !cat || s.cat === cat);

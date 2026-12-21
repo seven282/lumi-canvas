@@ -10,9 +10,7 @@ import type { CanvasNode, StringMap } from "../lib/types";
 import type { ShowNotice } from "../lib/app-shared";
 import { patchOrRefetch, type PatchBoard } from "../lib/board-patch";
 import { parseScriptAssets, publishCheck, scriptDoctor, splitScriptShots } from "../lib/script";
-
 export interface VideoFocus { shotId: number; nonce: number }
-
 export function useStudioActions(props: {
   nodes: CanvasNode[]; readOnly: boolean;
   batchUpdateNodes: { mutate: (a: {
