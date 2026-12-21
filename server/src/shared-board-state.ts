@@ -3,13 +3,14 @@
 // capture + rev-guarded replace, row->payload clamping.
 // shared.ts re-exports everything here so callers are unchanged.
 import type { Ctx } from "@hatch/space-sdk";
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
 import { clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, parseData, SERVER_OWNED_DATA_KEYS, BOARD_GONE_MSG, BOARD_BUSY_MSG } from "./core";
 import { assertBoardExists } from "./payload-repair";
 import { boardRevGuardStatement } from "./board-guard";
 import { MAX_BOARD_EDGES, MAX_BOARD_NODES } from "./shared-blobs";
+import { recordOps } from "./shared-ops-record";
 import type { FullNode, BoardPayload } from "./payload-schema";
 export { fullNodeSchema, fullEdgeSchema, type FullNode, type FullEdge, type BoardPayload } from "./payload-schema";
 
@@ -37,6 +38,28 @@ export function rowToFull(r: NodeRow): FullNode {
   };
 }
 
+/** #512/#530 shared rev sandwich: read rev, run `read`, read rev
+ *  again; every content write bumps rev, so equal revs prove the
+ *  rows belong to that rev. A concurrent edit retries (bounded)
+ *  instead of returning a torn cross-version mix. */
+export async function withBoardRevSandwich<T>(
+  ctx: Ctx,
+  boardId: number,
+  read: (rev: number) => Promise<T>,
+): Promise<{ rev: number; value: T }> {
+  const db = ctx.db<typeof schema>();
+  for (let attempt = 0; ; attempt++) {
+    const [before] = await db.select({ rev: schema.boards.rev })
+      .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
+    if (!before) throw new Error(BOARD_GONE_MSG);
+    const value = await read(before.rev);
+    const [after] = await db.select({ rev: schema.boards.rev })
+      .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
+    if (after && after.rev === before.rev) return { rev: before.rev, value };
+    if (attempt >= 2) throw new Error(BOARD_BUSY_MSG);
+  }
+}
+
 /** Capture a board's full payload: every card plus the
  * edges touching them, so a restore brings back pictures and links. */
 export async function captureBoardPayload(
@@ -46,56 +69,110 @@ export async function captureBoardPayload(
   return (await captureBoardState(ctx, boardId)).payload;
 }
 
-/** #512 rev sandwich: rev read before AND after the node/edge
- * reads; a concurrent edit in between retries (bounded) instead
- * of snapshotting/trashing a torn half-old half-new board. */
+/** #512 rev sandwich via withBoardRevSandwich: a concurrent
+ * edit in between retries instead of snapshotting/trashing a
+ * torn half-old half-new board. Returns the captured rev so
+ * callers (deleteBoard, createSnapshotInternal) can guard
+ * their write on exactly the version they captured. */
 export async function captureBoardState(
   ctx: Ctx,
   boardId: number,
 ): Promise<{ payload: BoardPayload; rev: number }> {
   const db = ctx.db<typeof schema>();
-  for (let attempt = 0; ; attempt++) {
-  const [before] = await db.select({ rev: schema.boards.rev })
-    .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
-  if (!before) throw new Error(BOARD_GONE_MSG);
-  // Bounded capture (review 141): fetch cap+1 and refuse a board
-  // past the whole-board limits instead of serialising an
-  // unbounded payload into a snapshot/trash row (truncated
-  // payloads would silently lose cards on restore).
-  const [nodeRows, edgeRows] = await Promise.all([
-    db.select().from(schema.nodes)
-      .where(eq(schema.nodes.boardId, boardId))
-      .orderBy(asc(schema.nodes.z), asc(schema.nodes.id))
-      .limit(MAX_BOARD_NODES + 1),
-    db.select().from(schema.edges)
-      .where(eq(schema.edges.boardId, boardId))
-      .orderBy(asc(schema.edges.id))
-      .limit(MAX_BOARD_EDGES + 1),
-  ]);
-  if (nodeRows.length > MAX_BOARD_NODES || edgeRows.length > MAX_BOARD_EDGES) {
-    throw new Error(
-      `这个项目超过整板上限（${MAX_BOARD_NODES} 张卡 / ${MAX_BOARD_EDGES} 条连线），无法完整保存版本。先拆分项目再操作。`,
-    );
-  }
-  const [after] = await db.select({ rev: schema.boards.rev })
-    .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
-  if (!after || after.rev !== before.rev) {
-    if (attempt >= 2) {
-      throw new Error(BOARD_BUSY_MSG);
+  const { rev, value: payload } = await withBoardRevSandwich(ctx, boardId, async () => {
+    // Bounded capture (review 141): fetch cap+1 and refuse a board
+    // past the whole-board limits instead of serialising an
+    // unbounded payload into a snapshot/trash row (truncated
+    // payloads would silently lose cards on restore).
+    const [nodeRows, edgeRows] = await Promise.all([
+      db.select().from(schema.nodes)
+        .where(eq(schema.nodes.boardId, boardId))
+        .orderBy(asc(schema.nodes.z), asc(schema.nodes.id))
+        .limit(MAX_BOARD_NODES + 1),
+      db.select().from(schema.edges)
+        .where(eq(schema.edges.boardId, boardId))
+        .orderBy(asc(schema.edges.id))
+        .limit(MAX_BOARD_EDGES + 1),
+    ]);
+    if (nodeRows.length > MAX_BOARD_NODES || edgeRows.length > MAX_BOARD_EDGES) {
+      throw new Error(
+        `这个项目超过整板上限（${MAX_BOARD_NODES} 张卡 / ${MAX_BOARD_EDGES} 条连线），无法完整保存版本。先拆分项目再操作。`,
+      );
     }
-    continue;
-  }
-  return {
-    rev: before.rev,
-    payload: {
+    return {
       nodes: nodeRows.map(rowToFull),
       edges: edgeRows.map((e) => ({
         id: e.id, fromId: e.fromId, toId: e.toId,
         label: (e.label ?? "").slice(0, 60),
       })),
-    },
-  };
+    };
+  });
+  return { payload, rev };
+}
+
+/** #526 board-scoped blob authorization for whole-board replace:
+ *  a payload key is honoured only when this board already
+ *  references it — a live card, a template, a generation of this
+ *  board, or this board's snapshot/trash payload (undo of a
+ *  deleted card). A key belonging only to another project (or
+ *  guessed) is dropped to null and counted, never attached. */
+async function boardReferencedBlobKeys(
+  ctx: Ctx,
+  boardId: number,
+  keys: string[],
+): Promise<Set<string>> {
+  const db = ctx.db<typeof schema>();
+  const allowed = new Set<string>();
+  const wanted = [...new Set(keys)];
+  // Column references first (indexed), chunked for SQLite vars.
+  for (let i = 0; i < wanted.length; i += 400) {
+    const chunk = wanted.slice(i, i + 400);
+    const [nodeRows, tplRows, genRows] = await Promise.all([
+      db.select({ image: schema.nodes.imageBlobKey, thumb: schema.nodes.thumbBlobKey })
+        .from(schema.nodes)
+        .where(and(eq(schema.nodes.boardId, boardId),
+          or(inArray(schema.nodes.imageBlobKey, chunk),
+            inArray(schema.nodes.thumbBlobKey, chunk)))),
+      db.select({ image: schema.cardTemplates.imageBlobKey, thumb: schema.cardTemplates.thumbBlobKey })
+        .from(schema.cardTemplates)
+        .where(or(inArray(schema.cardTemplates.imageBlobKey, chunk),
+          inArray(schema.cardTemplates.thumbBlobKey, chunk))),
+      db.select({ image: schema.generations.imageBlobKey, thumb: schema.generations.thumbBlobKey })
+        .from(schema.generations)
+        .where(and(
+          or(eq(schema.generations.boardId, boardId),
+            eq(schema.generations.detachedBoardId, boardId)),
+          or(inArray(schema.generations.imageBlobKey, chunk),
+            inArray(schema.generations.thumbBlobKey, chunk)))),
+    ]);
+    for (const r of [...nodeRows, ...tplRows, ...genRows]) {
+      if (r.image) allowed.add(r.image);
+      if (r.thumb) allowed.add(r.thumb);
+    }
   }
+  // Payload references only for keys no column vouched for
+  // (normally none on undo; a deleted card's picture lives in
+  // this board's trash/snapshot payload). LIKE is escaped so
+  // "_" in a key cannot widen the match.
+  for (const key of wanted) {
+    if (allowed.has(key)) continue;
+    const needle = `%${key.replace(/[\\%_]/g, "\\$&")}%`;
+    const [snap] = await db.select({ id: schema.snapshots.id })
+      .from(schema.snapshots)
+      .where(and(
+        or(eq(schema.snapshots.boardId, boardId),
+          eq(schema.snapshots.detachedBoardId, boardId)),
+        sql`${schema.snapshots.payload} LIKE ${needle} ESCAPE '\\'`,
+      )).limit(1);
+    if (snap) { allowed.add(key); continue; }
+    const [trash] = await db.select({ id: schema.trashItems.id })
+      .from(schema.trashItems)
+      .where(and(eq(schema.trashItems.boardId, boardId),
+        sql`${schema.trashItems.payload} LIKE ${needle} ESCAPE '\\'`))
+      .limit(1);
+    if (trash) allowed.add(key);
+  }
+  return allowed;
 }
 
 /**
@@ -169,6 +246,20 @@ export async function replaceBoardStateInternal(
       throw new Error("恢复数据和别的项目冲突，无法恢复。");
     }
   }
+  // #526: honour only blob keys this board already references;
+  // foreign/guessed keys become null and are counted in ops.
+  const payloadKeys = payload.nodes.flatMap((n) =>
+    [n.imageBlobKey, n.thumbBlobKey].filter((k): k is string => !!k));
+  const allowedKeys = payloadKeys.length === 0
+    ? new Set<string>()
+    : await boardReferencedBlobKeys(ctx, boardId, payloadKeys);
+  let droppedBlobKeys = 0;
+  const keepKey = (k: string | null | undefined): string | null => {
+    if (!k) return null;
+    if (allowedKeys.has(k)) return k;
+    droppedBlobKeys += 1;
+    return null;
+  };
   const statements: BatchItem<"sqlite">[] = [
     boardRevGuardStatement(ctx, boardId, expectedRev) as BatchItem<"sqlite">,
     db.update(schema.boards)
@@ -203,8 +294,8 @@ export async function replaceBoardStateInternal(
         z: n.z,
         color: n.color,
         data: JSON.stringify(data),
-        imageBlobKey: n.imageBlobKey,
-        thumbBlobKey: n.thumbBlobKey ?? null,
+        imageBlobKey: keepKey(n.imageBlobKey),
+        thumbBlobKey: keepKey(n.thumbBlobKey),
         updatedAt: new Date(),
       }),
     );
@@ -236,6 +327,10 @@ export async function replaceBoardStateInternal(
       }
     }
     throw err;
+  }
+  if (droppedBlobKeys > 0) {
+    await recordOps(ctx, "conflict", "blob", "replaceBoardState", boardId,
+      `整板恢复丢弃 ${droppedBlobKeys} 个非本项目引用的图片 key（已置空）`);
   }
   const [after] = await db.select({ rev: schema.boards.rev })
     .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);

@@ -72,14 +72,19 @@ export function payloadWithinBudget(value: unknown): boolean {
   return jsonByteLength(value) <= PAYLOAD_MAX_BYTES;
 }
 
+/** #526 whitelist of server-generated key shapes: every key this
+ *  server mints is `nodes/<id>/…`, `gen-video/…` or a platform
+ *  generate_media key, all plain [A-Za-z0-9._-] path segments.
+ *  Anything else (spaces, %, backslash, empty/dot segments,
+ *  traversal) never came from the server and is refused at the
+ *  boundary. Shape alone is not authorization — replaceBoardState
+ *  additionally checks the key is referenced by this board. */
 export const blobKeySchema = z
   .string()
   .max(500)
   .refine(
     (k) =>
-      k.length > 0 &&
-      !k.startsWith("/") &&
-      !/[\u0000-\u001f\u007f]/.test(k) &&
+      /^[A-Za-z0-9][A-Za-z0-9._-]*(\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/.test(k) &&
       !k.split("/").includes(".."),
     { message: "图片引用不合法。" },
   );

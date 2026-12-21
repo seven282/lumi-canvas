@@ -15,6 +15,7 @@ import { clampData, parseData } from "../core";
 import { stampGenState, strictData } from "../video-state";
 import {
   assertBoardExists,
+  batchWithBoardCapacity,
   boardRevGuardStatement,
   casUpdateNodeAndTouchBoard,
   deleteBlobIfUnreferenced,
@@ -505,8 +506,9 @@ export const videoGenActions = {
         statements.unshift(boardRevGuardStatement(
           ctx, args.boardId, board.rev,
         ) as BatchItem<"sqlite">);
-        const [first, ...rest] = statements;
-        if (first) await db.batch([first, ...rest]);
+        // #527 insert path rides the atomic capacity guard.
+        await batchWithBoardCapacity(
+          ctx, args.boardId, existing ? 0 : 1, 0, statements);
       } catch (err) {
         for (const k of newKeys) await discardBlob(ctx, k);
         throw err;

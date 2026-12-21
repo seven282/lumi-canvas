@@ -46,7 +46,7 @@ export async function isBlobReferenced(
   const [inGenerations] = await db
     .select({ id: schema.generations.id })
     .from(schema.generations)
-    .where(eq(schema.generations.imageBlobKey, key))
+    .where(or(eq(schema.generations.imageBlobKey, key), eq(schema.generations.thumbBlobKey, key)))
     .limit(1);
   if (inGenerations) return true;
   // Payload / data JSON references: snapshot & trash payloads carry

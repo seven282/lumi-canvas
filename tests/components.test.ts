@@ -298,7 +298,8 @@ describe("no duplicated chrome outside the library", () => {
     }
     // App composes chrome + hooks; it defines no card/panel itself.
     const app = read("client/src/App.tsx");
-    expect(app).toContain("./components/chrome/TopBar");
+    expect(app).toContain("./components/chrome/AppShell"); // #523 composition layers
+    expect(read("client/src/components/chrome/AppShell.tsx").includes("TopBar")).toBe(true);
     expect(app).toContain("./hooks/useCanvasUiState");
     expect(app).not.toContain("export const NodeCard = memo(function NodeCard");
   });
@@ -313,7 +314,7 @@ describe("tokens and icons are single-source", () => {
     expect(tintOf("orange", 0.5)).toBe("rgba(232,93,4, 0.5)");
     expect(tintOf("nope", 1)).toBe("rgba(232,93,4, 1)");
     // Ladder revised to the measured mainstream (item 31).
-    expect(ICON_SIZE).toEqual({ xs: 13, sm: 15, md: 17, lg: 22 });
+    expect(ICON_SIZE).toEqual({ badge: 11, xs: 13, sm: 15, md: 17, lg: 22, xl: 24 });
   });
 
   test("CSS variables live in tokens.css only", () => {

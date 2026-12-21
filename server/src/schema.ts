@@ -187,6 +187,10 @@ export const generations = sqliteTable("generations", {
     .notNull()
     .default("square"),
   imageBlobKey: text("image_blob_key").notNull(),
+  /** Review16 #536 (0023): list thumbnail, backfilled when the
+   *  client attaches the result card's thumb (setNodeThumbnail)
+   *  so history lists stop decoding the full image. */
+  thumbBlobKey: text("thumb_blob_key"),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -288,6 +292,8 @@ export const activityLog = sqliteTable("activity_log", {
     .$defaultFn(() => new Date()),
 }, (table) => [
   index("idx_activity_board").on(table.boardId, table.createdAt),
+  // Review16 #531 (0023): retention cutoff delete by age.
+  index("idx_activity_created").on(table.createdAt),
 ]);
 
 /** Observability + rate limiting: expensive-action hits (bucket),
