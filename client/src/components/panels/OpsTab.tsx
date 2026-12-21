@@ -10,9 +10,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Coins, Gauge, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { frameStats, type FrameStats } from "../../lib/perf-profile";
+import { getViewportPerf } from "../../lib/viewport-merge";
 
-/** 画布性能剖析: 3s rAF frame sampling while the user pans/zooms, verdict from lib/perf-profile. Same 运行状态 entry as the
- *  static perf card above — no second menu. */
+/** 画布性能剖析: 3s rAF sampling, same 运行状态 entry. */
 function PerfProfile(props: {
   smoothMode: boolean;
   onToggleSmoothMode: (on: boolean) => void;
@@ -72,6 +72,11 @@ function PerfProfile(props: {
       <p className="mt-1 text-xs leading-relaxed text-dim">
         点开始后拖动画布、缩放 3 秒，按真实帧时间算 FPS 与卡顿帧。
       </p>
+      <p className="mt-1 text-xs leading-relaxed text-dim" aria-label="视口加载指标">
+        视口加载：首屏 {getViewportPerf().firstScreenCards} 张 · 平移增量 {getViewportPerf().panCards} 张 ·
+        淘汰远卡 {getViewportPerf().evicted} 张 · 整板分页 {getViewportPerf().wholePages} 页 ·
+        取消 {getViewportPerf().cancels} 次
+      </p>
       <Button variant="surface" size="sm" className="mt-2 w-full"
         aria-label={profiling ? "性能剖析采样中" : "开始性能剖析"}
         disabled={profiling}
@@ -102,13 +107,12 @@ function PerfProfile(props: {
   );
 }
 
-/** 生成成本统计: counts in 生成次数 from the generations table — no invented money figure. */
 function GenerationCost() {
   const statsQuery = useQuery({
     queryKey: ["generation-stats"],
     queryFn: () =>
       api.generationStats({ tzOffsetMin: -new Date().getTimezoneOffset() }),
-    // 477: remount/focus must not re-aggregate; generation mutation invalidates.
+
     staleTime: 5 * 60_000,
     retry: 1,
   });

@@ -23,7 +23,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
     deleteSelection, detectDuplicates, duplicateSelection, edges, exportTransparentZip, exportZip, fitAll, generateFromCard,
     groupScopeOf, lockGuidesFor, clearLockedGuides, lockedGuideCount, moveLayer, nodeById, nodes, openImageEditor,
     openPngExport, pasteClipboard, pickImageFor, runBatchGenerate, selectedIds, selectedNodes, setConnectFromId, setContextMenu,
-    setDataPanel, setPreviewId, setSelectedEdgeId, setSelectedId, setSelection, setShowStory, setVariantInstruction, setVariantNodeId,
+    setDataPanel, setPreviewId, setSelectedEdgeId, setSelectedId, setSelection, selectAllWhole, setShowStory, setVariantInstruction, setVariantNodeId,
     showNotice, tidyLayout, toggleFavorite, toggleLayerLock, togglePin, setCardStatus, setCardDue, uploadSpotRef,
     batchCancelRef, batchGen, batchSkipRef, queueExpanded, queueNow, runGenerationQueue, setBatchGen, setQueueExpanded,
     deleteNodes, duplicateGroups, duplicateKeeper, duplicateMerging, focusNode, mergeDuplicateGroup, setDuplicateGroups, setDuplicateKeeper,
@@ -49,7 +49,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
         generateFromCard={generateFromCard} groupScopeOf={groupScopeOf} lockGuidesFor={lockGuidesFor} clearLockedGuides={clearLockedGuides} lockedGuideCount={lockedGuideCount} moveLayer={moveLayer} nodeById={nodeById} nodes={nodes}
         openImageEditor={openImageEditor} openPngExport={openPngExport} pasteClipboard={pasteClipboard} pickImageFor={pickImageFor} runBatchGenerate={runBatchGenerate}
         selectedIds={selectedIds} selectedNodes={selectedNodes} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel}
-        setPreviewId={setPreviewId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setSelection={setSelection} setShowStory={setShowStory}
+        setPreviewId={setPreviewId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setSelection={setSelection} selectAllWhole={selectAllWhole} setShowStory={setShowStory}
         setVariantInstruction={setVariantInstruction} setVariantNodeId={setVariantNodeId} showNotice={showNotice} tidyLayout={tidyLayout} toggleFavorite={toggleFavorite}
         toggleLayerLock={toggleLayerLock} togglePin={togglePin} setCardStatus={setCardStatus} setCardDue={setCardDue} uploadSpotRef={uploadSpotRef}
       />
