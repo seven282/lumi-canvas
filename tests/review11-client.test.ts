@@ -3,7 +3,7 @@
 // equivalence, client/server hash alignment, paged fetching,
 // pinch rollback.
 import { describe, expect, test } from "bun:test";
-import { fetchExportImages } from "../client/src/lib/export-fetch";
+import { fetchExportBlob } from "../client/src/lib/export-fetch";
 import { minimapLayout } from "../client/src/lib/minimap";
 import { buildAdjacency, linkedFromAdjacency } from "../client/src/lib/node-utils";
 import { stableDataHash as clientHash } from "../client/src/lib/reliability";
@@ -18,57 +18,23 @@ const node = (id: number, kind = "image"): CanvasNode => ({
   createdAt: "", updatedAt: "",
 } as unknown as CanvasNode);
 
-describe("export fetch（#373）", () => {
-  test("相同 URL 只下载一次，结果按下标对齐，失败为 null", async () => {
+describe("export fetch（#373/#494）", () => {
+  test("逐个抓取：成功带类型，失败/空 URL 为 null 且不请求", async () => {
     let calls = 0;
     const orig = globalThis.fetch;
     globalThis.fetch = (async (url: string) => {
       calls += 1;
       if (url.includes("bad")) return { ok: false } as Response;
       return {
-        ok: true,
-        blob: async () => new Blob([url]),
+        ok: true, blob: async () => new Blob([url]),
         headers: new Headers({ "content-type": "image/png" }),
       } as unknown as Response;
     }) as typeof fetch;
     try {
-      const progress: number[] = [];
-      const out = await fetchExportImages(
-        ["a.png", "b.png", "a.png", "bad.png", null, "a.png"],
-        (done) => progress.push(done),
-      );
-      expect(calls).toBe(3); // a, b, bad; null never fetches
-      expect(out[0]?.contentType).toBe("image/png");
-      expect(out[2]).toBe(out[0]);
-      expect(out[5]).toBe(out[0]);
-      expect(out[3]).toBeNull();
-      expect(out[4]).toBeNull();
-      expect(progress.at(-1)).toBe(6);
-    } finally {
-      globalThis.fetch = orig;
-    }
-  });
-
-  test("并发不超过 4", async () => {
-    let active = 0;
-    let peak = 0;
-    const orig = globalThis.fetch;
-    globalThis.fetch = (async () => {
-      active += 1;
-      peak = Math.max(peak, active);
-      await new Promise((r) => setTimeout(r, 5));
-      active -= 1;
-      return {
-        ok: true, blob: async () => new Blob(["x"]),
-        headers: new Headers(),
-      } as unknown as Response;
-    }) as typeof fetch;
-    try {
-      await fetchExportImages(
-        Array.from({ length: 12 }, (_, i) => `u${i}.png`), () => {},
-      );
-      expect(peak).toBeLessThanOrEqual(4);
-      expect(peak).toBeGreaterThan(1);
+      expect((await fetchExportBlob("a.png"))?.contentType).toBe("image/png");
+      expect(await fetchExportBlob("bad.png")).toBeNull();
+      expect(await fetchExportBlob(null)).toBeNull();
+      expect(calls).toBe(2);
     } finally {
       globalThis.fetch = orig;
     }

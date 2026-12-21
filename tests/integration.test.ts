@@ -16,7 +16,6 @@ import { registerGenerationCases } from "./fixD-generation-cases";
 import { registerImportCases } from "./import-cards-cases";
 import { registerVideoGenCases } from "./video-gen-cases";
 import { applyMigrations } from "./migration-harness";
-
 function makeCtx() {
   const sqlite = new Database(":memory:");
   applyMigrations(sqlite);
@@ -63,7 +62,6 @@ function makeCtx() {
     blobStore: blobs,
   };
 }
-
 // Handler invocation the way the runtime does it: parse the
 // request through the action's own schema (defaults fill,
 // unknown keys strip, invalid values throw before the handler
@@ -82,16 +80,13 @@ const call = async (action: unknown, ctx: unknown, args: unknown) => {
   const a = action as AnyAction;
   return a.handler(ctx, a.request.parse(args));
 };
-
 describe("integration: board -> cards -> edge -> snapshot -> trash -> restore", () => {
   test("full core path against in-memory SQLite", async () => {
     const ctx = makeCtx();
-
     const { id: boardId } = await call(Actions.createBoard, ctx, {
       name: "集成测试项目",
     });
     expect(boardId).toBeGreaterThan(0);
-
     const a = await call(Actions.createNode, ctx, {
       boardId, kind: "character", title: "小鹿lumi",
       x: 0, y: 0, w: 272, h: 340, color: "orange", data: {},
@@ -102,7 +97,6 @@ describe("integration: board -> cards -> edge -> snapshot -> trash -> restore", 
     });
     expect(a.node.id).not.toBe(b.node.id);
     expect(b.node.z).toBeGreaterThan(a.node.z);
-
     const edge = await call(Actions.createEdge, ctx, {
       boardId, fromId: a.node.id, toId: b.node.id,
     });
@@ -117,12 +111,10 @@ describe("integration: board -> cards -> edge -> snapshot -> trash -> restore", 
         boardId, fromId: a.node.id, toId: a.node.id,
       }),
     ).rejects.toThrow();
-
     const board = await call(Actions.getBoard, ctx, { boardId });
     expect(board.nodes).toHaveLength(2);
     expect(board.edges).toHaveLength(1);
     expect(board.edges[0].label.length).toBeGreaterThan(0);
-
     await call(Actions.updateNode, ctx, {
       id: a.node.id, title: "小鹿lumi · 定稿", x: 40,
       expectedUpdatedAt: a.node.updatedAt,
@@ -133,7 +125,6 @@ describe("integration: board -> cards -> edge -> snapshot -> trash -> restore", 
     );
     expect(moved.title).toBe("小鹿lumi · 定稿");
     expect(moved.x).toBe(40);
-
     const snap = await call(Actions.createSnapshot, ctx, {
       boardId, name: "集成快照", kind: "manual", minIntervalMinutes: 0,
     });
@@ -142,7 +133,6 @@ describe("integration: board -> cards -> edge -> snapshot -> trash -> restore", 
     expect(snap.snapshot.nodeCount).toBe(2);
     const snaps = await call(Actions.listSnapshots, ctx, { boardId });
     expect(snaps.snapshots).toHaveLength(1);
-
     // Delete the whole board: it lands in trash, workspace
     // no longer lists it, restore brings cards + edge back.
     await call(Actions.deleteBoard, ctx, { id: boardId });
@@ -159,7 +149,6 @@ describe("integration: board -> cards -> edge -> snapshot -> trash -> restore", 
     expect(back.nodes).toHaveLength(2);
     expect(back.edges).toHaveLength(1);
   });
-
   test("cross-board edge is rejected (v1.6.3 guard, integrated)", async () => {
     const ctx = makeCtx();
     const one = await call(Actions.createBoard, ctx, { name: "甲" });
@@ -180,7 +169,6 @@ describe("integration: board -> cards -> edge -> snapshot -> trash -> restore", 
     const board = await call(Actions.getBoard, ctx, { boardId: one.id });
     expect(board.edges).toHaveLength(0);
   });
-
   test("getWorkspace auto-creates the first board", async () => {
     const ctx = makeCtx();
     const ws = await call(Actions.getWorkspace, ctx, {});
@@ -188,11 +176,9 @@ describe("integration: board -> cards -> edge -> snapshot -> trash -> restore", 
     expect(ws.boards[0].nodeCount).toBe(0);
   });
 });
-
 const PNG_1PX =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=";
 const b64 = (bytes: number[]) => Buffer.from(bytes).toString("base64");
-
 async function seedBoard(ctx: unknown, name = "集成扩展") {
   const { id: boardId } = await call(Actions.createBoard, ctx, { name });
   const mk = (kind: string, title: string, x: number) =>
@@ -201,18 +187,15 @@ async function seedBoard(ctx: unknown, name = "集成扩展") {
     });
   return { boardId, mk };
 }
-
 describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
   test("duplicate, batch update, clone, insert-on-edge, edge label/delete", async () => {
     const ctx = makeCtx();
     const { boardId, mk } = await seedBoard(ctx);
     const a = await mk("character", "甲", 0);
     const b = await mk("shot", "乙", 400);
-
     const dup = await call(Actions.duplicateNode, ctx, { id: a.node.id });
     expect(dup.node.id).not.toBe(a.node.id);
     expect(dup.node.title).toContain("甲");
-
     // Schema parse fills defaults and rejects a garbage
     // optimistic-lock timestamp before the handler runs.
     await expect(
@@ -227,7 +210,6 @@ describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
       ],
     });
     expect(okBatch.ok).toBe(true);
-
     const edge = await call(Actions.createEdge, ctx, {
       boardId, fromId: a.node.id, toId: b.node.id,
     });
@@ -235,7 +217,6 @@ describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
       id: edge.id, label: "参考",
     });
     expect(labelled.ok).toBe(true);
-
     const inserted = await call(Actions.insertNodeOnEdge, ctx, {
       boardId, edgeId: edge.id, kind: "note", title: "中间卡",
       x: 200, y: 0, w: 240, h: 200,
@@ -243,7 +224,6 @@ describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
     expect(inserted.node.id).toBeGreaterThan(0);
     let board = await call(Actions.getBoard, ctx, { boardId });
     expect(board.edges).toHaveLength(2);
-
     const clone = await call(Actions.cloneNodes, ctx, {
       boardId,
       nodes: [
@@ -263,20 +243,17 @@ describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
     });
     expect(clone.nodes).toHaveLength(2);
     expect(clone.nodes[0].id).not.toBe(a.node.id);
-
     const edgeId = board.edges[0].id;
     await call(Actions.deleteEdge, ctx, { id: edgeId });
     board = await call(Actions.getBoard, ctx, { boardId });
     expect(board.edges.some((e: { id: number }) => e.id === edgeId)).toBe(false);
   });
-
   test("deleteNode/deleteNodes trash + purge/empty, import + replace state", async () => {
     const ctx = makeCtx();
     const { boardId, mk } = await seedBoard(ctx, "删除与导入");
     const a = await mk("note", "删一", 0);
     const b = await mk("note", "删二", 300);
     const c = await mk("note", "留", 600);
-
     await call(Actions.deleteNode, ctx, { id: a.node.id });
     const deleted = await call(Actions.deleteNodes, ctx, {
       ids: [b.node.id], boardId,
@@ -289,7 +266,6 @@ describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
     expect(emptied.purged).toBeGreaterThanOrEqual(1);
     trash = await call(Actions.listTrash, ctx, {});
     expect(trash.items).toHaveLength(0);
-
     const imported = await call(Actions.importBoard, ctx, {
       name: "导入项目",
       nodes: [
@@ -306,7 +282,6 @@ describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
     expect(importedBoard.edges).toHaveLength(1);
     // Imported ids are remapped, never the source ids.
     expect(importedBoard.nodes.some((n: { id: number }) => n.id === 101)).toBe(false);
-
     const beforeReplace = await call(Actions.getBoard, ctx, { boardId });
     const replaced = await call(Actions.replaceBoardState, ctx, {
       boardId,
@@ -324,7 +299,6 @@ describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
     expect(after.nodes).toHaveLength(1);
     expect(after.nodes[0].title).toBe("留·改");
   });
-
   test("schema rejects out-of-bound args before the handler", async () => {
     const ctx = makeCtx();
     const { boardId } = await seedBoard(ctx, "校验");
@@ -341,7 +315,6 @@ describe("integration: nodes/edges/clone/import/batch (item 23)", () => {
     ).rejects.toThrow();
   });
 });
-
 describe("integration: boards/bookmarks/snapshots/ops (item 23)", () => {
   test("rename, sync status, health, bookmarks, snapshot lifecycle", async () => {
     const ctx = makeCtx();
@@ -355,7 +328,6 @@ describe("integration: boards/bookmarks/snapshots/ops (item 23)", () => {
     const health = await call(Actions.getHealth, ctx, {});
     expect(health.ok).toBe(true);
     expect(health.boards).toBeGreaterThanOrEqual(1);
-
     const bm = await call(Actions.createBookmark, ctx, {
       boardId, name: "常用区", x: 10, y: 20, k: 1,
     });
@@ -367,7 +339,6 @@ describe("integration: boards/bookmarks/snapshots/ops (item 23)", () => {
     await call(Actions.deleteBookmark, ctx, { id: bm.id });
     bookmarks = await call(Actions.listBookmarks, ctx, { boardId });
     expect(bookmarks.bookmarks).toHaveLength(0);
-
     const snap = await call(Actions.createSnapshot, ctx, {
       boardId, name: "版本一", kind: "manual", minIntervalMinutes: 0,
     });
@@ -388,7 +359,6 @@ describe("integration: boards/bookmarks/snapshots/ops (item 23)", () => {
       ),
     ).toBe(false);
   });
-
   test("activity + ops logging and listing", async () => {
     const ctx = makeCtx();
     const { boardId } = await seedBoard(ctx, "日志");
@@ -404,7 +374,6 @@ describe("integration: boards/bookmarks/snapshots/ops (item 23)", () => {
     expect(ops.entries.length).toBeGreaterThanOrEqual(1);
   });
 });
-
 describe("integration: library/templates/subject/media (item 23)", () => {
   test("template save/list/apply/delete, library list/insert, board template", async () => {
     const ctx = makeCtx();
@@ -420,14 +389,12 @@ describe("integration: library/templates/subject/media (item 23)", () => {
     });
     expect(applied.node.id).not.toBe(a.node.id);
     await call(Actions.deleteTemplate, ctx, { id: tpl.id });
-
     const library = await call(Actions.listLibrary, ctx, {});
     expect(library.items.length).toBeGreaterThanOrEqual(1);
     const inserted = await call(Actions.insertFromLibrary, ctx, {
       sourceNodeId: a.node.id, boardId, x: 900, y: 0,
     });
     expect(inserted.node.id).not.toBe(a.node.id);
-
     const fromTemplate = await call(Actions.createBoardFromTemplate, ctx, {
       template: "short-drama", name: "短剧项目",
     });
@@ -436,7 +403,6 @@ describe("integration: library/templates/subject/media (item 23)", () => {
     });
     expect(templated.nodes.length).toBeGreaterThan(0);
   });
-
   test("subject asset save/list/apply", async () => {
     const ctx = makeCtx();
     const { boardId, mk } = await seedBoard(ctx, "主体包");
@@ -451,7 +417,6 @@ describe("integration: library/templates/subject/media (item 23)", () => {
     });
     expect(applied.node.id).not.toBe(subject.node.id);
   });
-
   test("uploadImage magic-byte rejection + valid PNG, clear, audio, lottie", async () => {
     const ctx = makeCtx();
     const { mk } = await seedBoard(ctx, "媒体");
@@ -474,7 +439,6 @@ describe("integration: library/templates/subject/media (item 23)", () => {
     });
     expect(thumb.thumbUrl).toContain("blob://");
     await call(Actions.clearImage, ctx, { nodeId: img.node.id });
-
     const audio = await mk("audio", "音频卡", 400);
     const audioUp = await call(Actions.uploadAudio, ctx, {
       nodeId: audio.node.id,
@@ -483,7 +447,6 @@ describe("integration: library/templates/subject/media (item 23)", () => {
       fileName: "voice.mp3",
     });
     expect(audioUp.audioUrl).toContain("blob://");
-
     const lottie = await mk("lottie", "动画卡", 800);
     const lottieJson = JSON.stringify({
       v: "5.7.4", fr: 30, ip: 0, op: 60, w: 200, h: 200,
@@ -496,7 +459,6 @@ describe("integration: library/templates/subject/media (item 23)", () => {
     });
     expect(lottieUp.lottieUrl).toContain("blob://");
   });
-
   test("generation history list/stats/delete on empty history", async () => {
     const ctx = makeCtx();
     const { mk } = await seedBoard(ctx, "生成历史");
@@ -508,7 +470,6 @@ describe("integration: library/templates/subject/media (item 23)", () => {
     await call(Actions.deleteGeneration, ctx, { id: 999999 });
   });
 });
-
 describe("integration: AI actions with fake inference (item 59)", () => {
   // Generation/AI handlers used to have zero integration
   // coverage because they need a model; a fake inference that
@@ -547,7 +508,6 @@ describe("integration: AI actions with fake inference (item 59)", () => {
     expect(boardId).toBeGreaterThan(0);
   });
 });
-
 describe("integration: getBoardViewport rect paging (v1.6.55)", () => {
   test("rect intersection, paging, incident edges, totals, bad rect/board", async () => {
     const ctx = makeCtx();
@@ -582,19 +542,38 @@ describe("integration: getBoardViewport rect paging (v1.6.55)", () => {
     await expect(call(Actions.getBoardViewport, ctx, { boardId, minX: 100, minY: 0, maxX: 0, maxY: 100 })).rejects.toThrow();
     await expect(call(Actions.getBoardViewport, ctx, { boardId: 999999, minX: 0, minY: 0, maxX: 100, maxY: 100 })).rejects.toThrow();
   });
-
 });
-
 registerImportCases({ call, makeCtx, PNG_1PX });
-
 registerGenerationCases({ call, makeCtx, seedBoard, PNG_1PX });
-
 registerVideoGenCases({ call, makeCtx, PNG_1PX });
-
+describe("integration: round15 actions", () => {
+  test("listBoardGenerations + importNodeVideo backfill", async () => {
+    const ctx = makeCtx();
+    const { id: boardId } = await call(Actions.createBoard, ctx, { name: "历史与视频" });
+    const shot = await call(Actions.createNode, ctx, {
+      boardId, kind: "shot", title: "镜1", x: 0, y: 0, w: 320, h: 240,
+      color: "orange", data: {},
+    });
+    const hist = await call(Actions.listBoardGenerations, ctx, { boardId });
+    expect(hist.total).toBe(0);
+    const mp4 = Buffer.from([0, 0, 0, 24, 102, 116, 121, 112, 105, 115, 111, 109, 0, 0, 0, 0]);
+    const out = await call(Actions.importNodeVideo, ctx, {
+      nodeId: shot.node.id, dataBase64: mp4.toString("base64"), mimeType: "video/mp4",
+    });
+    expect(out.videoUrl).toContain("gen-video/import-");
+    const board = await call(Actions.getBoard, ctx, { boardId });
+    expect(board.nodes[0].genVideoUrl).toContain("gen-video/import-");
+    await expect(call(Actions.importNodeVideo, ctx, {
+      nodeId: shot.node.id,
+      dataBase64: Buffer.from("not a video").toString("base64"),
+      mimeType: "video/mp4",
+    })).rejects.toThrow();
+  });
+});
 describe("integration: action coverage count (fix 280)", () => {
-  test("all 81 of 81 actions exercised through schema + handler (floor only rises)", () => {
+  test("all 83 of 83 actions exercised through schema + handler (floor only rises)", () => {
     const total = Object.keys(Actions).length;
-    expect(total).toBe(81);
-    expect(coveredActions.size).toBeGreaterThanOrEqual(81);
+    expect(total).toBe(83);
+    expect(coveredActions.size).toBeGreaterThanOrEqual(83);
   });
 });
