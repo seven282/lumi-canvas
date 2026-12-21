@@ -1,5 +1,6 @@
 // Help dialog (v1.6.20 layout): content is data in
 import { memo } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Button } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -73,7 +74,7 @@ export const HelpDialog = memo(function HelpDialog(props: {
                   }}
                   variant="primary"
                 >
-                  <MousePointerClick size={15} /> 三步新手引导
+                  <MousePointerClick size={ICON_SIZE.sm} /> 三步新手引导
                 </Button>
                 <Button
                   type="button"
@@ -84,13 +85,13 @@ export const HelpDialog = memo(function HelpDialog(props: {
                   }}
                   variant="ghost"
                 >
-                  <Search size={15} /> 全局搜索
+                  <Search size={ICON_SIZE.sm} /> 全局搜索
                   <span className="kbd">Ctrl K</span>
                 </Button>
               </div>
               <div className="relative mt-4">
                 <Search
-                  size={15}
+                  size={ICON_SIZE.sm}
                   className="ui-icon-inset"
                 />
                 <Input

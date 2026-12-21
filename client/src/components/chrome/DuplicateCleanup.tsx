@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { duplicateKeeperScore } from "../../lib/reliability";
 import { type UseMutationResult } from "@tanstack/react-query";
@@ -29,10 +30,10 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
         {duplicateGroups != null && (
           <aside
             aria-label="重复图片检测结果"
-            className="glass-panel list-in absolute inset-x-3 top-18 z-panel flex max-h-[74%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-18 sm:w-90"
+            className="chrome-content-top glass-panel list-in absolute inset-x-3 z-panel flex max-h-[74%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:w-90"
           >
             <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-              <CopyCheck size={17} className="text-cat-rose" />
+              <CopyCheck size={ICON_SIZE.md} className="text-cat-rose" />
               <h2 className="flex-1 text-body font-semibold tracking-tight">
                 重复图片
                 <span className="ui-hint-inline">
@@ -44,7 +45,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                 onClick={() => setDuplicateGroups(null)}
                 variant="plain" className="justify-center"
               >
-                <X size={17} />
+                <X size={ICON_SIZE.md} />
               </IconButton>
             </div>
             <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-3 py-3">

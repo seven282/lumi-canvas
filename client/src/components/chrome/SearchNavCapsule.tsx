@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { searchHitCountLabel } from "../../lib/search-hits";
 import { type CardSearchNav } from "../panels/AssetPanels";
@@ -26,10 +27,10 @@ export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
             <div
               role="group"
               aria-label="搜索结果导航"
-              className="dark-bar banner-in absolute bottom-safe-offset-16 left-1/2 z-panel flex max-w-gutter-vw -translate-x-1/2 items-center gap-0.5 rounded-full p-1 sm:bottom-18"
+              className="chrome-search dark-bar banner-in absolute left-1/2 z-panel flex max-w-gutter-vw -translate-x-1/2 items-center gap-0.5 rounded-full p-1"
             >
               <span className="flex min-w-0 items-center gap-1.5 pl-2.5 text-label">
-                <Search size={15} className="shrink-0 opacity-70" />
+                <Search size={ICON_SIZE.sm} className="shrink-0 opacity-70" />
                 <span className="max-w-27.5 truncate" title={cardSearchNav.query} data-i18n-ignore>{cardSearchNav.query}</span>
                 <span
                   role="status"
@@ -50,7 +51,7 @@ export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
                 onClick={() => stepCardSearch(-1)}
                 variant="overlay" size={44} className="shrink-0 justify-center"
               >
-                <ChevronUp size={17} />
+                <ChevronUp size={ICON_SIZE.md} />
               </IconButton>
               <IconButton
                 aria-label="下一个命中卡片"
@@ -58,7 +59,7 @@ export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
                 onClick={() => stepCardSearch(1)}
                 variant="overlay" size={44} className="shrink-0 justify-center"
               >
-                <ChevronDown size={17} />
+                <ChevronDown size={ICON_SIZE.md} />
               </IconButton>
               <IconButton
                 aria-label="结束搜索导航"
@@ -66,7 +67,7 @@ export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
                 onClick={() => setCardSearchNav(null)}
                 variant="overlay" size={44} className="shrink-0 justify-center"
               >
-                <X size={17} />
+                <X size={ICON_SIZE.md} />
               </IconButton>
             </div>
           )}

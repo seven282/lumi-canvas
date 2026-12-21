@@ -3,7 +3,7 @@ import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { clamp } from "../../lib/primitives"; import { hasCardImage } from "../../lib/card-layers";
 import { FIELDS } from "../../lib/fields";
 import { isPinned, frameMembers, frameMembersById, slotFilledCount, sortedShots } from "../../lib/node-utils";
-import { CANVAS_Z } from "../../lib/tokens";
+import { CANVAS_Z, ICON_SIZE } from "../../lib/tokens";
 import { type CanvasNode } from "../../lib/types";
 import { NodeCard } from "../canvas/NodeCard";
 import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
@@ -210,7 +210,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   onClick={() => deleteEdge.mutate(selectedEdge.id)}
                   variant="dangerSoft" size="sm" className="gap-1 px-2 py-1.5 text-xs text-danger"
                 >
-                  <Trash2 size={13} /> 删除
+                  <Trash2 size={ICON_SIZE.xs} /> 删除
                 </Button>
               </form>
             )}

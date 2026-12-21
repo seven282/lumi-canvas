@@ -1,6 +1,7 @@
 // AI 模型设置 (BYOK): own models for chat + video. Key is
 // write-only (masked hint); dirty drafts confirm discard.
 import { api } from "../../api";
+import { ICON_SIZE } from "../../lib/tokens";
 import { FIELDS } from "../../lib/fields";
 import { AI_MODEL_CHANGED_EVENT, AI_PROVIDER_PRESETS, VIDEO_PROVIDER_PRESETS,
   aiProviderPreset, applyProviderPreset, rememberedAiModelId, rememberAiModelId, videoErrorText,
@@ -306,7 +307,7 @@ export function AiModelSettings(props: {
               </div>
               {activeId === m.id ? (
                 <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-success">
-                  <Check size={15} /> 使用中
+                  <Check size={ICON_SIZE.sm} /> 使用中
                 </span>
               ) : (
                 <Button variant="ghost" size="sm" className="shrink-0" disabled={busy}
@@ -321,7 +322,7 @@ export function AiModelSettings(props: {
               <Button variant="ghost" size="sm" className="shrink-0" disabled={busy}
                 aria-label={`编辑模型「${m.name}」`}
                 onClick={(e) => openDraft(draftOf(m), e.currentTarget)}>
-                <Pencil size={15} /> 编辑
+                <Pencil size={ICON_SIZE.sm} /> 编辑
               </Button>
             </div>
           ))}
@@ -329,7 +330,7 @@ export function AiModelSettings(props: {
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="ghost" size="sm" aria-label="添加模型" disabled={busy || models.length >= 12}
                 onClick={(e) => openDraft(emptyDraft(), e.currentTarget)}>
-                <Plus size={15} /> 添加模型
+                <Plus size={ICON_SIZE.sm} /> 添加模型
               </Button>
               {models.length >= 10 && (
                 <span className="text-xs text-dim">已配 {models.length}/12 个</span>
@@ -454,7 +455,7 @@ export function AiModelSettings(props: {
                   className="center-y absolute right-1 top-1/2"
                   aria-label={showKey ? "隐藏 Key" : "显示 Key"}
                   onClick={() => setShowKey((v) => !v)}>
-                  {showKey ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showKey ? <EyeOff size={ICON_SIZE.md} /> : <Eye size={ICON_SIZE.md} />}
                 </IconButton>
               </span>
             </FormField>
@@ -481,9 +482,9 @@ export function AiModelSettings(props: {
                   testNote.ok ? "text-success" : "text-danger"
                 }`} role="status">
                 {testNote.ok ? (
-                  <Check size={17} className="mt-0.5 shrink-0" />
+                  <Check size={ICON_SIZE.md} className="mt-0.5 shrink-0" />
                 ) : (
-                  <XCircle size={17} className="mt-0.5 shrink-0" />
+                  <XCircle size={ICON_SIZE.md} className="mt-0.5 shrink-0" />
                 )}
                 <span>{testNote.text}</span>
               </p>
@@ -522,7 +523,7 @@ export function AiModelSettings(props: {
                   <Button variant="ghost" size="sm" className="ml-auto text-danger"
                     aria-label={`删除模型「${draft.name}」`} disabled={busy}
                     onClick={() => setConfirmDelete(true)}>
-                    <Trash2 size={15} /> 删除
+                    <Trash2 size={ICON_SIZE.sm} /> 删除
                   </Button>
                 )}
               </div>

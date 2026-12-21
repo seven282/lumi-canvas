@@ -1,6 +1,7 @@
 // Card templates panel + assets header (v1.4.0 split from
 // BoardMenu.tsx): re-exported by BoardMenu.tsx.
 import { api } from "../../api";
+import { ICON_SIZE } from "../../lib/tokens";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasNode } from "../../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
@@ -81,7 +82,7 @@ export function CardTemplatesPanel(props: {
             <EmptyState compact title="模板没读出来" hint="模板还在。" actionLabel="重新读取" actionAriaLabel="重新读取卡片模板" onAction={() => void templatesQuery.refetch()} />
           ) : templates.length === 0 ? (
             <EmptyState
-              icon={<LayoutGrid size={22} />}
+              icon={<LayoutGrid size={ICON_SIZE.lg} />}
               title="还没有模板"
               hint="选中卡，在顶栏「更多」存为模板。"
             />
@@ -122,7 +123,7 @@ export function CardTemplatesPanel(props: {
                     onClick={() => deleteTemplate.mutate(tpl.id)}
                     variant="danger" shape="square" className="shrink-0 justify-center text-danger"
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={ICON_SIZE.sm} />
                   </IconButton>
                 </li>
               ))}
@@ -166,7 +167,7 @@ export function AssetsHeader(props: {
             onClick={props.onClose}
             variant="plain" size={32} className="justify-center"
           >
-            <X size={17} />
+            <X size={ICON_SIZE.md} />
           </IconButton>
         )}
       </div>

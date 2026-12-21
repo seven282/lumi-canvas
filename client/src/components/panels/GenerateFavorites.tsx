@@ -1,5 +1,6 @@
 // Prompt favourites + history + preset comparison （提示词收藏 /
 import { useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Chip } from "../ui/Form";
 import { FavoriteStar } from "../ui/Feedback";
 import { ToggleChip } from "../ui/Button";
@@ -70,7 +71,7 @@ export function PromptHistoryFavorites(props: {
             onClick={() => props.onToggleFavorite(current)}
             active={starred} tone="warning" size="xs" className="gap-1 px-2.5 py-1 text-xs"
           >
-            <FavoriteStar size={13} filled={starred} />
+            <FavoriteStar size={ICON_SIZE.xs} filled={starred} />
             {starred ? "已收藏" : "收藏这句"}
           </ToggleChip>
         )}

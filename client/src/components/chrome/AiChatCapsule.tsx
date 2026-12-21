@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Sparkles } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
@@ -31,7 +32,7 @@ export const AiChatCapsule = memo(function AiChatCapsule(props: {
                 : "与 AI 对话：选中图片会自动带上引用"
             }
             onClick={() => setShowAiChat(true)}
-            className={`glass-panel absolute bottom-safe-offset-3 right-3 text-text z-rail h-9 min-h-0 items-center gap-1.5 rounded-full py-0 pl-2 pr-3.5 text-label font-medium sm:bottom-4 sm:right-4 sm:h-8 ${openPanel ? "hidden sm:flex" : "flex"}`}
+            className={`chrome-bottom-right glass-panel absolute text-text z-rail h-9 min-h-0 items-center gap-1.5 rounded-full py-0 pl-2 pr-3.5 text-label font-medium sm:h-8 ${openPanel ? "hidden sm:flex" : "flex"}`}
           >
             {selectedImageRefs.length > 0 ? (
               <img
@@ -43,9 +44,9 @@ export const AiChatCapsule = memo(function AiChatCapsule(props: {
                 alt=""
                 className="h-6 w-6 shrink-0 rounded-full bg-surface-2 object-cover" loading="lazy" decoding="async" />
             ) : (
-              <Sparkles size={15} className="ml-1.5 text-info" />
+              <Sparkles size={ICON_SIZE.sm} className="ml-1.5 text-info" />
             )}
-            与 AI 对话
+            <span className="hidden sm:inline">与 AI 对话</span>
             {selectedImageRefs.length > 1 && (
               <span className="rounded-full bg-accent px-1.5 py-0.5 text-caption font-semibold leading-none text-on-accent">
                 {selectedImageRefs.length} 张图

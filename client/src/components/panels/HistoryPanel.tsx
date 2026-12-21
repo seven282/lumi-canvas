@@ -1,4 +1,6 @@
 import { localeTag } from "../../lib/i18n"; import { staggerDelay } from "../../lib/motion";
+import { ICON_SIZE } from "../../lib/tokens";
+import { fetchRequired } from "../../lib/export-fetch";
 import { type ApiResponse, api } from "../../api";
 import { type BoardDiffNode, diffBoardStates } from "../../lib/reliability";
 import { sanitizeFileBase } from "../../lib/primitives";
@@ -106,10 +108,10 @@ export function HistoryPanel(props: {
   return (
     <aside
       aria-label="版本历史"
-      className="glass-panel list-in absolute inset-x-3 top-18 z-panel flex max-h-[80%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:top-18 sm:w-95"
+      className="chrome-content-top glass-panel list-in absolute inset-x-3 z-panel flex max-h-[80%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:w-95"
     >
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <History size={17} className="text-accent" />
+        <History size={ICON_SIZE.md} className="text-accent" />
         <h2 className="flex-1 text-body font-semibold tracking-tight">
           版本历史
           {props.total != null && props.total > 0 && (
@@ -123,7 +125,7 @@ export function HistoryPanel(props: {
           onClick={props.onClose}
           variant="plain" className="justify-center"
         >
-          <X size={17} />
+          <X size={ICON_SIZE.md} />
         </IconButton>
       </div>
       <form
@@ -147,7 +149,7 @@ export function HistoryPanel(props: {
           <Button variant="primary" className="w-full"  aria-label="对比所选两个版本" disabled={previewBusy != null}
             onClick={() => void comparePair()}
             >
-            <GitCompare size={15} /> {previewBusy === -1 ? "对比中…" : "对比所选两个版本"}
+            <GitCompare size={ICON_SIZE.sm} /> {previewBusy === -1 ? "对比中…" : "对比所选两个版本"}
           </Button>
         </div>
       )}
@@ -157,7 +159,7 @@ export function HistoryPanel(props: {
           {pairDiff ? (
             <>
               <p className="ui-panel-title">
-                <GitCompare size={15} className="text-accent" />
+                <GitCompare size={ICON_SIZE.sm} className="text-accent" />
                 「{pairDiff.aName}」→「{pairDiff.bName}」
               </p>
               {diffLines(pairDiff.diff, { added: "新增", removed: "删除" })}
@@ -165,7 +167,7 @@ export function HistoryPanel(props: {
           ) : preview ? (
             <>
               <p className="ui-panel-title">
-                <Eye size={15} className="text-accent" />
+                <Eye size={ICON_SIZE.sm} className="text-accent" />
                 预览「{preview.snapshot.name || kindLabel(preview.snapshot.kind)}」
                 <span className="text-xs font-normal text-dim">{preview.nodes.length} 张卡 · {preview.edgeCount} 条连线</span>
               </p>
@@ -237,7 +239,7 @@ export function HistoryPanel(props: {
                 disabled={previewBusy != null}
                 onClick={() => void loadPreview(snap.id)}
               >
-                {previewBusy === snap.id ? <Spinner size={13} /> : <Eye size={13} />}
+                {previewBusy === snap.id ? <Spinner size={ICON_SIZE.xs} /> : <Eye size={ICON_SIZE.xs} />}
                 预览对比
               </Button>
               <ToggleChip
@@ -287,7 +289,7 @@ export function HistoryPanel(props: {
                   onClick={() => setConfirmDeleteId(snap.id)}
                   variant="danger" size={32} className="justify-center text-danger hover:bg-surface"
                 >
-                  <Trash2 size={15} />
+                  <Trash2 size={ICON_SIZE.sm} />
                 </IconButton>
               )}
             </div>
@@ -364,7 +366,7 @@ export function ImagePreview(props: {
           onClick={() => props.onCopy(node)}
           variant="overlay" size="md" className="gap-1 py-2 text-sm"
         >
-          <Copy size={15} /> <span className="hidden sm:inline">复制提示词</span>
+          <Copy size={ICON_SIZE.sm} /> <span className="hidden sm:inline">复制提示词</span>
         </Button>
         {props.onEdit && (
           <Button
@@ -372,7 +374,7 @@ export function ImagePreview(props: {
             onClick={() => props.onEdit?.(node)}
             variant="overlay" size="md" className="gap-1 py-2 text-sm"
           >
-            <SquarePen size={15} /> 编辑
+            <SquarePen size={ICON_SIZE.sm} /> 编辑
           </Button>
         )}
         {props.onExportPng && (
@@ -380,7 +382,7 @@ export function ImagePreview(props: {
             aria-label="导出这张图片为 PNG"
             onClick={() => props.onExportPng?.(node)}
           >
-            <ScissorsLineDashed size={15} /> 导出 PNG
+            <ScissorsLineDashed size={ICON_SIZE.sm} /> 导出 PNG
           </Button>
         )}
         <Button
@@ -388,14 +390,14 @@ export function ImagePreview(props: {
           onClick={() => props.onFocus(node)}
           variant="overlay" size="md" className="hidden sm:flex gap-1 py-2 text-sm"
         >
-          <Maximize size={15} /> 定位
+          <Maximize size={ICON_SIZE.sm} /> 定位
         </Button>
         <IconButton
           aria-label="下载这张图片"
           onClick={() => {
             void (async () => {
               try {
-                const res = await fetch(node.imageUrl ?? "");
+                const res = await fetchRequired(node.imageUrl ?? "");
                 if (!res.ok) throw new Error("fetch failed");
                 const blob = await res.blob();
                 const ext = imageExt(
@@ -414,14 +416,14 @@ export function ImagePreview(props: {
           }}
           variant="overlay" size={40} className="justify-center"
         >
-          <Download size={17} />
+          <Download size={ICON_SIZE.md} />
         </IconButton>
         <IconButton
           aria-label="关闭图片预览"
           onClick={props.onClose}
           variant="overlay" size={40} className="justify-center"
         >
-          <X size={17} />
+          <X size={ICON_SIZE.md} />
         </IconButton>
       </div>
       <div
@@ -442,14 +444,14 @@ export function ImagePreview(props: {
               onClick={() => step(-1)}
               variant="overlay" size={44} className="center-y absolute left-2 top-1/2 justify-center sm:left-4"
             >
-              <ChevronLeft size={22} />
+              <ChevronLeft size={ICON_SIZE.lg} />
             </IconButton>
             <IconButton
               aria-label="下一张图片"
               onClick={() => step(1)}
               variant="overlay" size={44} className="center-y absolute right-2 top-1/2 justify-center sm:right-4"
             >
-              <ChevronRight size={22} />
+              <ChevronRight size={ICON_SIZE.lg} />
             </IconButton>
           </>
         )}

@@ -1,4 +1,5 @@
 import { waveformPeaks, audioDurationOf, formatDuration } from "../../../lib/node-utils";
+import { ICON_SIZE } from "../../../lib/tokens";
 import { AudioLines, Lock, Pause, Play } from "lucide-react";
 import { type RefObject, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../../lib/types";
@@ -23,10 +24,10 @@ export function AudioCardBody(props: {
     <>
           <div className="flex h-full flex-col px-3.5 pb-3 pt-3">
             <div className="flex items-center gap-1.5 text-xs font-medium text-dim" style={layerVis("text")}>
-              <AudioLines size={13} className="shrink-0 text-accent" />
+              <AudioLines size={ICON_SIZE.xs} className="shrink-0 text-accent" />
               <span>{node.data.category || "音频"}</span>
               {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={11} /> 卡片锁定</span>}
-              {favorite && <FavoriteStar size={13} label="已收藏" className="ml-auto shrink-0" />}
+              {favorite && <FavoriteStar size={ICON_SIZE.xs} label="已收藏" className="ml-auto shrink-0" />}
             </div>
             <div aria-hidden="true" className="mt-2.5 flex min-h-12 flex-1 items-center gap-0.5 overflow-hidden rounded-xl bg-surface-2 px-2.5" style={layerVis("waveform")}>
               {waveformPeaks(node).map((peak, i, arr) => {
@@ -59,7 +60,7 @@ export function AudioCardBody(props: {
                 }}
                 variant="accent" className="shrink-0 justify-center"
               >
-                {audioPlaying ? <Pause size={17} /> : <Play size={17} />}
+                {audioPlaying ? <Pause size={ICON_SIZE.md} /> : <Play size={ICON_SIZE.md} />}
               </IconButton>
               <span className="shrink-0 text-xs tabular-nums text-dim">
                 {formatDuration(audioTime)} / {formatDuration(audioDur || audioDurationOf(node))}

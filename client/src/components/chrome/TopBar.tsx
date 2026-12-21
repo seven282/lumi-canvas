@@ -1,5 +1,6 @@
 // Top bar (review items 80-85/90/91/94): project identity on
 import { memo } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronDown, History, LayoutGrid } from "lucide-react";
 import { localeTag } from "../../lib/i18n";
 import { chromePropsEqual } from "../../lib/memo-chrome";
@@ -23,7 +24,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
     usingCache,
   } = props;
   return (
-    <header className="chrome-top pointer-events-none absolute inset-x-0 top-0 z-panel flex items-start justify-between gap-2 px-3 pt-safe-offset-3 sm:px-4">
+    <header className="chrome-top pointer-events-none absolute inset-x-0 z-panel flex items-start justify-between gap-2">
       <div className="glass-panel pointer-events-auto relative flex min-w-0 items-center gap-0.5 rounded-full p-1">
         <ToggleChip
           data-popup
@@ -40,7 +41,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
           <span className="truncate text-body font-semibold tracking-tight" title={activeBoard?.name ?? (openError ? "没打开" : "加载中…")} data-i18n-ignore={activeBoard?.name ? true : undefined}>
             {activeBoard?.name ?? (openError ? "没打开" : "加载中…")}
           </span>
-          <ChevronDown size={15} className="chevron-rotate shrink-0 text-dim" />
+          <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate shrink-0 text-dim" />
         </ToggleChip>
         {boardsPresence.mounted && (
           <BoardMenu
@@ -78,7 +79,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
           }}
           active={showAssets}
         >
-          <LayoutGrid size={17} />
+          <LayoutGrid size={ICON_SIZE.md} />
         </IconButton>
         {/* 版本历史 beside the project name (item 85, desktop):
             the recovery entry lives with file identity; mobile
@@ -95,7 +96,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
           }}
           active={showHistory} className="hidden sm:flex"
         >
-          <History size={17} />
+          <History size={ICON_SIZE.md} />
         </IconButton>
         <span className="hidden shrink-0 items-center gap-1.5 border-l border-border pl-2.5 pr-1 text-xs tabular-nums text-dim md:flex">
           <span

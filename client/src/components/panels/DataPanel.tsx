@@ -1,4 +1,5 @@
 import { localeTag } from "../../lib/i18n";
+import { ICON_SIZE } from "../../lib/tokens";
 import { api } from "../../api";
 import { Button, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -162,7 +163,7 @@ export function DataPanel(props: {
                 onClick={() => props.onTab(key)}
                 active={props.tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-label"
               >
-                <Icon size={15} /> {label}
+                <Icon size={ICON_SIZE.sm} /> {label}
               </ToggleChip>
             ))}
           </div>
@@ -212,7 +213,7 @@ export function DataPanel(props: {
                         disabled={restore.isPending}
                         onClick={() => restore.mutate(item.id)}
                       >
-                        <RotateCcw size={15} /> 恢复
+                        <RotateCcw size={ICON_SIZE.sm} /> 恢复
                       </Button>
                       {confirmPurgeId === item.id ? (
                         <Button variant="danger" size="sm" className="flex-1"
@@ -341,7 +342,7 @@ export function DataPanel(props: {
             <>
               <div className="rounded-card bg-surface-2 p-3.5">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={17} className="text-success" />
+                  <ShieldCheck size={ICON_SIZE.md} className="text-success" />
                   <p className="flex-1 text-sm font-semibold">
                     自动备份到导出包
                   </p>
@@ -432,9 +433,9 @@ export function DataPanel(props: {
                 onClick={props.onBackupNow}
               >
                 {props.backupBusy ? (
-                  <Spinner size={15} />
+                  <Spinner size={ICON_SIZE.sm} />
                 ) : (
-                  <Archive size={15} />
+                  <Archive size={ICON_SIZE.sm} />
                 )}
                 立即备份（下载资产包 ZIP）
               </Button>

@@ -1,5 +1,6 @@
 // Top-bar 更多 menu (review items 80/86-89/97/99): slimmed
 import { useMemo, useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import {
   ChevronDown, Archive, Eye, HelpCircle, History, Keyboard,
   MessageSquareText, Moon, Palette, Redo2, Sun,
@@ -75,7 +76,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           );
         }}
       >
-        <Eye size={17} className="shrink-0 text-dim" />
+        <Eye size={ICON_SIZE.md} className="shrink-0 text-dim" />
         {readOnlyManual ? "退出只读预览" : "只读预览"}
         {readOnlyManual && <span className="menu-hint">开</span>}
       </MenuItem>
@@ -98,7 +99,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           onOpenHistory();
         }}
       >
-        <History size={17} className="shrink-0 text-dim" />
+        <History size={ICON_SIZE.md} className="shrink-0 text-dim" />
         版本历史
       </MenuItem>
       <MenuItem
@@ -112,7 +113,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           redo();
         }}
       >
-        <Redo2 size={17} className="shrink-0 text-dim" />
+        <Redo2 size={ICON_SIZE.md} className="shrink-0 text-dim" />
         重做
         <span className="menu-hint">Ctrl+Shift+Z</span>
       </MenuItem>
@@ -126,12 +127,12 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
             onClick={() => setShowTidyMenu((v) => !v)}
           >
             {duplicateBusy ? (
-              <Spinner size={17} className="shrink-0 text-dim" />
+              <Spinner size={ICON_SIZE.md} className="shrink-0 text-dim" />
             ) : (
-              <WandSparkles size={17} className="shrink-0 text-dim" />
+              <WandSparkles size={ICON_SIZE.md} className="shrink-0 text-dim" />
             )}
             智能整理
-            <ChevronDown size={15} className="chevron-rotate menu-hint" />
+            <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate menu-hint" />
           </MenuItem>
           {showTidyMenu && (
             <>
@@ -221,7 +222,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           setDataPanel(lastDataTab);
         }}
       >
-        <Archive size={17} className="shrink-0 text-dim" />
+        <Archive size={ICON_SIZE.md} className="shrink-0 text-dim" />
         {t("dataAndBackup")}
         <span className="menu-hint">{dataHint}</span>
       </MenuItem>
@@ -237,9 +238,9 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
         }}
       >
         {theme === "dark" ? (
-          <Sun size={17} className="shrink-0 text-dim" />
+          <Sun size={ICON_SIZE.md} className="shrink-0 text-dim" />
         ) : (
-          <Moon size={17} className="shrink-0 text-dim" />
+          <Moon size={ICON_SIZE.md} className="shrink-0 text-dim" />
         )}
         {theme === "dark" ? "浅色主题" : "深色主题"}
       </MenuItem>
@@ -250,9 +251,9 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
         aria-expanded={showAppearance}
         onClick={() => setShowAppearance((v) => !v)}
       >
-        <Palette size={17} className="shrink-0 text-dim" />
+        <Palette size={ICON_SIZE.md} className="shrink-0 text-dim" />
         {t("canvasAppearance")}
-        <ChevronDown size={15} className="chevron-rotate menu-hint" />
+        <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate menu-hint" />
       </MenuItem>
       {showAppearance && (
         <div className="px-2.5 pb-2">
@@ -276,7 +277,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           setTooltipsEnabled(next);
         }}
       >
-        <MessageSquareText size={17} className="shrink-0 text-dim" />
+        <MessageSquareText size={ICON_SIZE.md} className="shrink-0 text-dim" />
         显示工具提示
         <span className="menu-hint">{showTooltips ? "开" : "关"}</span>
       </MenuItem>
@@ -290,7 +291,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           onOpenShortcuts();
         }}
       >
-        <Keyboard size={17} className="shrink-0 text-dim" />
+        <Keyboard size={ICON_SIZE.md} className="shrink-0 text-dim" />
         快捷键
         <span className="menu-hint">?</span>
       </MenuItem>
@@ -303,7 +304,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           onOpenHelp();
         }}
       >
-        <HelpCircle size={17} className="shrink-0 text-dim" />
+        <HelpCircle size={ICON_SIZE.md} className="shrink-0 text-dim" />
         使用帮助
       </MenuItem>
     </MenuPanel>

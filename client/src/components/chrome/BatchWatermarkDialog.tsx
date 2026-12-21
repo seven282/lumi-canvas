@@ -2,6 +2,7 @@
 // selected picture, exported as a ZIP of PNGs. Opens only from the
 // multi-select bar's 更多 menu; canvas originals are never changed.
 import { useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Stamp } from "lucide-react";
 import {
 exportBatchWatermark,
@@ -54,7 +55,7 @@ export function BatchWatermarkDialog(props: {
       <DialogPanel compact scroll maxHeight="92%">
         <DialogHeader
           title={<>
-            <Stamp size={17} className="shrink-0 text-accent" />
+            <Stamp size={ICON_SIZE.md} className="shrink-0 text-accent" />
             批量打水印
           </>}
           subtitle={`所选 ${props.targets.length} 张 · ${images.length} 张有图 · 打包 ZIP，原图不动`}
@@ -82,7 +83,7 @@ export function BatchWatermarkDialog(props: {
           disabled={busy || images.length === 0}
           onClick={() => void run()}
         >
-          {busy ? <Spinner size={15} /> : <Stamp size={15} />}
+          {busy ? <Spinner size={ICON_SIZE.sm} /> : <Stamp size={ICON_SIZE.sm} />}
           {busy ? "正在打水印…" : `导出 ${images.length} 张水印图 ZIP`}
         </Button>
       </DialogPanel>

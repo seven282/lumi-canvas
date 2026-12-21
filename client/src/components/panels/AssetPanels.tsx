@@ -2,7 +2,7 @@ import { buildSearchIndex, searchIndexQuery } from "../../lib/search-index";
 import { orderSearchHits, searchHitCountLabel } from "../../lib/search-hits";
 import { KIND_META } from "../../lib/kind-meta";
 import { frameMembers, groupShownByFrame, isFavorite, tagsOf } from "../../lib/node-utils";
-import { CARD_COLORS } from "../../lib/tokens";
+import { CARD_COLORS, ICON_SIZE } from "../../lib/tokens";
 import { COLOR_MARKS } from "../../lib/batch-edit";
 import { assetUsageCounts, similarNodes, smartGroupsOf, sameNodeContent, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
 import { assetListMarkdown, collectionCounts, collectionOf } from "../../lib/collections";
@@ -219,7 +219,7 @@ export function AssetList(props: {
       <div className="flex items-center gap-1.5 px-3 pt-2.5">
         <div className="relative min-w-0 flex-1">
           <Search
-            size={15}
+            size={ICON_SIZE.sm}
             className="ui-icon-inset"
           />
           <Input
@@ -431,13 +431,13 @@ export function AssetList(props: {
       {similarFor && (
         <div aria-label={`与「${similarFor.title || "未命名"}」相似的卡`} className="mx-3 mt-2 rounded-card bg-surface-2 px-3 py-2">
           <div className="flex items-center gap-1.5">
-            <Sparkles size={13} className="shrink-0 text-accent" />
+            <Sparkles size={ICON_SIZE.xs} className="shrink-0 text-accent" />
             <p className="min-w-0 flex-1 truncate text-xs font-semibold" title={`与「${similarFor.title || "未命名"}」相似`}>
               与「{similarFor.title || "未命名"}」相似
             </p>
             <IconButton  aria-label="关闭相似推荐" onClick={() => setSimilarForId(null)}
               variant="row" size={24} className="ui-icon-center">
-              <X size={13} />
+              <X size={ICON_SIZE.xs} />
             </IconButton>
           </div>
           {similar.length === 0 ? (
@@ -467,7 +467,7 @@ export function AssetList(props: {
             onClick={() => setAlbumFilter(null)}
             variant="row" size={24} className="ui-icon-center"
           >
-            <X size={13} />
+            <X size={ICON_SIZE.xs} />
           </IconButton>
         </div>
       )}

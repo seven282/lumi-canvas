@@ -1,6 +1,6 @@
 import { SHAPE_TYPES, type ShapeStyle } from "../../../lib/card-layers";
 import { TEXT_COLORS } from "../../../lib/text-style";
-import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
+import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW, ICON_SIZE } from "../../../lib/tokens";
 import { SwatchColorInput } from "../../ui/Input";
 import { MenuItem, MenuPanel } from "../../ui/Menu";
 import { Slider } from "../../ui/Toggles";
@@ -38,7 +38,7 @@ export function ShapeCardMenu(input: {
 
                       onClick={() => { setShapeMenu(null); props.onShapeStyle({ shapeType: t.key }); }}
                     >
-                      {t.key === "ellipse" ? <Circle size={15} /> : t.key === "triangle" ? <Triangle size={15} /> : t.key === "diamond" ? <Diamond size={15} /> : t.key === "arrow" ? <MoveUpRight size={15} /> : t.key === "line" ? <Minus size={15} /> : <Square size={15} />}
+                      {t.key === "ellipse" ? <Circle size={ICON_SIZE.sm} /> : t.key === "triangle" ? <Triangle size={ICON_SIZE.sm} /> : t.key === "diamond" ? <Diamond size={ICON_SIZE.sm} /> : t.key === "arrow" ? <MoveUpRight size={ICON_SIZE.sm} /> : t.key === "line" ? <Minus size={ICON_SIZE.sm} /> : <Square size={ICON_SIZE.sm} />}
                       {t.label}
                     </MenuItem>
                   ))}

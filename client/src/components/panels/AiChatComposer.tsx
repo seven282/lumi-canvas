@@ -1,5 +1,6 @@
 // AI chat composer （与 AI 对话）, split from AiPanels.tsx.
 import { api } from "../../api";
+import { ICON_SIZE } from "../../lib/tokens";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
@@ -284,12 +285,12 @@ export function AiChatComposer(props: {
   return (
     <aside
       aria-label="与 AI 对话"
-      className={`glass-panel absolute inset-x-3 bottom-safe-offset-3 z-panel r-xl p-3 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-105 text-text ${
+      className={`chrome-bottom-right glass-panel absolute inset-x-3 z-panel r-xl p-3 sm:inset-x-auto sm:w-105 text-text ${
         props.leaving ? "menu-up-out leaving" : "menu-up-in"
       } origin-bottom-right`}
     >
       <div className="flex items-center gap-1.5 px-1">
-        <Sparkles size={15} className="shrink-0 text-info" />
+        <Sparkles size={ICON_SIZE.sm} className="shrink-0 text-info" />
         <p className="min-w-0 flex-1 truncate text-label font-medium" title={activeRefs.length > 0 ? `与 AI 对话 · 已引用 ${activeRefs.length} 张图` : nodeChip ? `与 AI 对话 · 已引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」` : "与 AI 对话"}>
           与 AI 对话
           {(activeRefs.length > 0 || nodeChip) && (
@@ -303,14 +304,14 @@ export function AiChatComposer(props: {
         {!props.readOnly && (
           <IconButton aria-label="AI 模型设置" title="AI 模型设置" size={36}
             className="shrink-0 justify-center" onClick={() => setShowModelSettings(true)}>
-            <Settings2 size={15} /></IconButton>
+            <Settings2 size={ICON_SIZE.sm} /></IconButton>
         )}
         <IconButton
           aria-label="关闭与 AI 对话"
           onClick={props.onClose}
           size={32} className="shrink-0 justify-center min-h-0"
         >
-          <X size={17} />
+          <X size={ICON_SIZE.md} />
         </IconButton>
       </div>
 
@@ -351,7 +352,7 @@ export function AiChatComposer(props: {
                 }
                 size={24} className="shrink-0 justify-center min-h-0 text-dim hover:bg-border"
               >
-                <X size={13} />
+                <X size={ICON_SIZE.xs} />
               </IconButton>
             </span>
           ))}
@@ -371,7 +372,7 @@ export function AiChatComposer(props: {
                 }
                 size={24} className="shrink-0 justify-center min-h-0 text-dim hover:bg-border"
               >
-                <X size={13} />
+                <X size={ICON_SIZE.xs} />
               </IconButton>
             </span>
           )}
@@ -427,7 +428,7 @@ export function AiChatComposer(props: {
                 onClick={() => aiAssist.mutate(mode)}
                 size="sm" className="shrink-0 min-h-0"
               >
-                <Bot size={13} className="text-info" />
+                <Bot size={ICON_SIZE.xs} className="text-info" />
                 {label}
               </ToggleChip>
             ))}
@@ -478,9 +479,9 @@ export function AiChatComposer(props: {
           variant="toggle" size={40} active={canSend} className="shrink-0 justify-center min-h-0"
         >
           {send.isPending ? (
-            <Spinner size={17} />
+            <Spinner size={ICON_SIZE.md} />
           ) : (
-            <ArrowUp size={17} />
+            <ArrowUp size={ICON_SIZE.md} />
           )}
         </IconButton>
       </div>

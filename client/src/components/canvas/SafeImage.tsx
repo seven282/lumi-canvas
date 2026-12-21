@@ -1,5 +1,6 @@
 // Canvas image tile with resilient loading (see below).
 import { useEffect, useRef, useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Image as ImageIcon, RefreshCw } from "lucide-react";
 import { isDecoded, markDecoded } from "../../lib/image-cache";
 import { Button } from "../ui/Button";
@@ -52,7 +53,7 @@ export function SafeImage(props: {
                 setAttempt((a) => a + 1);
               }}
             >
-              <RefreshCw size={13} /> 重新加载
+              <RefreshCw size={ICON_SIZE.xs} /> 重新加载
             </Button>
           </>
         )}

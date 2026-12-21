@@ -1,4 +1,5 @@
 import type { MenuKey } from "../../hooks/useCanvasUiState";
+import { ICON_SIZE } from "../../lib/tokens";
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type Viewport } from "../../lib/types";
@@ -47,7 +48,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
         {/* Zoom controls: bottom-left capsule (Jimeng) */}
         {/* z-panel: the bookmark menu hangs off this capsule and must
             paint above the minimap (z-rail) sitting just over it. */}
-        <div className="chrome-zoom glass-panel absolute bottom-safe-offset-3 left-3 z-panel flex items-center gap-0 rounded-full p-0.5 sm:bottom-4 sm:left-4">
+        <div className="chrome-zoom chrome-bottom-left glass-panel absolute z-panel flex items-center gap-0 rounded-full p-0.5">
           <IconButton
             aria-label="撤销"
             title="撤销（Ctrl+Z）"
@@ -55,7 +56,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             variant="toolbar" size={32} className="hidden sm:flex justify-center min-h-0"
             onClick={undo}
           >
-            <Undo2 size={15} />
+            <Undo2 size={ICON_SIZE.sm} />
           </IconButton>
           <IconButton
             aria-label="重做"
@@ -64,7 +65,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             variant="toolbar" size={32} className="hidden sm:flex justify-center min-h-0"
             onClick={redo}
           >
-            <Redo2 size={15} />
+            <Redo2 size={ICON_SIZE.sm} />
           </IconButton>
           <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px bg-border sm:block" />
           {/* Zoom % only (v1.6.19, Figma-style): no +/- buttons —
@@ -93,7 +94,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
                   role="menuitem"
                   onClick={() => { setShowZoomMenu(false); fitAll(); }}
                 >
-                  <Maximize size={15} className="shrink-0 text-dim" />
+                  <Maximize size={ICON_SIZE.sm} className="shrink-0 text-dim" />
                   <span className="flex-1">适应全部</span>
                 </MenuItem>
                 <MenuDivider />
@@ -106,7 +107,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
                   >
                     <span className="flex w-3.5 shrink-0 justify-center">
                       {Math.round(viewport.k * 100) === target * 100 && (
-                        <Check size={15} className="text-accent" />
+                        <Check size={ICON_SIZE.sm} className="text-accent" />
                       )}
                     </span>
                     <span className="flex-1 tabular-nums">{target * 100}%</span>
@@ -122,7 +123,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             variant="toolbar" size={32} className="justify-center min-h-0"
             onClick={() => fitAll()}
           >
-            <Maximize size={13} />
+            <Maximize size={ICON_SIZE.xs} />
           </IconButton>
           <IconButton
             aria-label="缩放至选区"
@@ -130,7 +131,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             variant="toolbar" size={32} className="justify-center min-h-0"
             onClick={() => zoomToSelection()}
           >
-            <Focus size={13} />
+            <Focus size={ICON_SIZE.xs} />
           </IconButton>
           <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
           <IconButton
@@ -139,7 +140,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             variant="toolbar" size={32} active={showTimeline} className="relative zoom-tip-btn justify-center min-h-0"
             onClick={() => { closeMenus(); setShowLayers(false); setShowAssets(false); setShowTimeline((v) => !v); }}
           >
-            <Film size={13} />
+            <Film size={ICON_SIZE.xs} />
             <span className="zoom-tip" aria-hidden="true">时间线</span>
           </IconButton>
           <IconButton
@@ -148,7 +149,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             variant="toolbar" size={32} active={showLayers} className="relative zoom-tip-btn justify-center min-h-0"
             onClick={() => { closeMenus(); setShowAssets(false); setShowTimeline(false); setShowLayers((v) => !v); }}
           >
-            <Layers size={13} />
+            <Layers size={ICON_SIZE.xs} />
             <span className="zoom-tip" aria-hidden="true">图层</span>
           </IconButton>
           <IconButton
@@ -157,7 +158,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             variant="toolbar" size={32} active={showMinimap} className="relative zoom-tip-btn justify-center min-h-0"
             onClick={() => { closeMenus(); toggleMinimap(); }}
           >
-            <MapIcon size={13} />
+            <MapIcon size={ICON_SIZE.xs} />
             <span className="zoom-tip" aria-hidden="true">小地图</span>
           </IconButton>
           <span aria-hidden="true" className="mx-0.5 hidden h-4 w-px bg-border sm:block" />
@@ -170,7 +171,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
               variant="toolbar" size={32} active={showBookmarks} className="relative zoom-tip-btn justify-center min-h-0"
               onClick={() => { closeMenus("bookmarks"); closePanels(); setShowBookmarks((v) => !v); }}
             >
-              <Bookmark size={13} />
+              <Bookmark size={ICON_SIZE.xs} />
               <span className="zoom-tip" aria-hidden="true">书签视角</span>
             </IconButton>
           </div>

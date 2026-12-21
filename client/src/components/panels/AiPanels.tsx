@@ -1,4 +1,5 @@
 import { api } from "../../api";
+import { ICON_SIZE } from "../../lib/tokens";
 import { referencePayloadFor } from "../../lib/image-tools";
 import { NEGATIVE_GROUPS, negativeTermsOf, toggleNegativeTerm } from "../../lib/prompt-history";
 import {
@@ -27,6 +28,7 @@ import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
+import { attachGeneratedThumbnail } from "../../lib/generated-thumbnail";
 import { Button, IconButton } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Chip } from "../ui/Form";
@@ -183,6 +185,9 @@ export function GeneratePanel(props: {
             ...(r.data ? { data: r.data } : {}),
           }]]),
         });
+      attachGeneratedThumbnail(node.id, r.imageBlobKey, r.imageUrl,
+        (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
+          { nodePatches: new Map([[node.id, patch]]) }));
     },
     onError: () => props.showNotice("生成失败，请换个描述再试"),
   });
@@ -206,6 +211,9 @@ export function GeneratePanel(props: {
       patchOrRefetch(props.patchBoard, props.invalidate, {
           nodes: [placed], edges: edge ? [edge] : [],
         });
+      attachGeneratedThumbnail(placed.id, placed.imageBlobKey, placed.imageUrl,
+        (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
+          { nodePatches: new Map([[placed.id, patch]]) }));
       props.onSelectNode(placed.id);
     },
     onError: () => props.showNotice("放回画布失败，请再试一次"),
@@ -222,6 +230,9 @@ export function GeneratePanel(props: {
             updatedAt: applied.updatedAt,
           }]]),
         });
+      attachGeneratedThumbnail(node.id, applied.imageBlobKey, applied.imageUrl,
+        (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
+          { nodePatches: new Map([[node.id, patch]]) }));
     },
     onError: () => props.showNotice("设置失败，请再试一次"),
   });
@@ -257,7 +268,7 @@ export function GeneratePanel(props: {
       className={`${SIDE_PANEL_CLS} ${props.leaving ? "inspector-out leaving" : "inspector-in"}`}
     >
       <SidePanelHeader
-        icon={<Sparkles size={17} />}
+        icon={<Sparkles size={ICON_SIZE.md} />}
         title="生成"
         subtitle={node.title || meta.label}
         onClose={props.onClose}
@@ -339,11 +350,11 @@ export function GeneratePanel(props: {
           >
             {props.generating ? (
               <>
-                <Spinner size={15} /> 生成中…
+                <Spinner size={ICON_SIZE.sm} /> 生成中…
               </>
             ) : (
               <>
-                <Sparkles size={15} />
+                <Sparkles size={ICON_SIZE.sm} />
                 {node.kind === "shot"
                   ? "生成分镜图"
                   : node.kind === "character"
@@ -372,7 +383,7 @@ export function GeneratePanel(props: {
                 .then(() => props.onOpenVariants(effectiveInstruction.trim()));
             }}
           >
-            <LayoutGrid size={13} /> 多版本 4 / 9
+            <LayoutGrid size={ICON_SIZE.xs} /> 多版本 4 / 9
           </Button>
           {(node.kind === "character" || node.kind === "image") && (
             <Button variant="ghost" size="sm" className="gap-1 text-accent"
@@ -382,9 +393,9 @@ export function GeneratePanel(props: {
               onClick={() => { rememberInstruction(); generate.mutate(); }}
             >
               {generate.isPending ? (
-                <Spinner size={13} />
+                <Spinner size={ICON_SIZE.xs} />
               ) : (
-                <RefreshCw size={13} />
+                <RefreshCw size={ICON_SIZE.xs} />
               )}
               {generate.isPending ? "生成中…" : "换到本卡"}
             </Button>
@@ -396,9 +407,9 @@ export function GeneratePanel(props: {
               onClick={() => expand.mutate()}
             >
               {expand.isPending ? (
-                <Spinner size={13} />
+                <Spinner size={ICON_SIZE.xs} />
               ) : (
-                <Wand2 size={13} />
+                <Wand2 size={ICON_SIZE.xs} />
               )}
               {expand.isPending ? "扩写中…" : "扩写提示词"}
             </Button>

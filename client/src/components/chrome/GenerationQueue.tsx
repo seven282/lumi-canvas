@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { queueEtaMs, formatDurationMs } from "../../lib/reliability";
 import { generationCostHint } from "../../lib/generation-queue";
@@ -39,13 +40,13 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
           <div
             role="status"
             aria-label="生成队列"
-            className="glass-panel banner-in absolute left-2 right-2 top-18 z-panel mx-auto w-105 max-w-gutter r-lg px-4 py-3"
+            className="chrome-content-top glass-panel banner-in absolute left-2 right-2 z-panel mx-auto w-105 max-w-gutter r-lg px-4 py-3"
           >
             <div className="flex items-center gap-2.5">
               {batchGen.finished ? (
-                <Check size={17} className="shrink-0 text-success" />
+                <Check size={ICON_SIZE.md} className="shrink-0 text-success" />
               ) : (
-                <Spinner size={17} className="shrink-0 text-accent" />
+                <Spinner size={ICON_SIZE.md} className="shrink-0 text-accent" />
               )}
               <p className="min-w-0 flex-1 text-sm font-medium">
                 {batchGen.finished
@@ -65,14 +66,14 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                 onClick={() => setQueueExpanded((v) => !v)}
                 variant="plain" size={32} className="shrink-0 justify-center"
               >
-                <ChevronDown size={15} className={`chevron-rotate ${queueExpanded ? "rotate-180" : ""}`} />
+                <ChevronDown size={ICON_SIZE.sm} className={`chevron-rotate ${queueExpanded ? "rotate-180" : ""}`} />
               </IconButton>
               {!batchGen.finished && (
                 <Button variant="ghost" size="sm" className="shrink-0 gap-1"
                   aria-label="取消整个生成队列"
                   onClick={() => { batchCancelRef.current = true; }}
                 >
-                  <Square size={13} /> 取消队列
+                  <Square size={ICON_SIZE.xs} /> 取消队列
                 </Button>
               )}
               {batchGen.finished && failedItems.length > 0 && (
@@ -87,7 +88,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                     void runGenerationQueue(`${batchGen.label}重试`, jobs);
                   }}
                 >
-                  <RefreshCw size={13} /> 重试失败 {failedItems.length}
+                  <RefreshCw size={ICON_SIZE.xs} /> 重试失败 {failedItems.length}
                 </Button>
               )}
               {batchGen.finished && (
@@ -96,7 +97,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                   onClick={() => setBatchGen(null)}
                   variant="plain" size={32} className="shrink-0 justify-center"
                 >
-                  <X size={15} />
+                  <X size={ICON_SIZE.sm} />
                 </IconButton>
               )}
             </div>
@@ -112,12 +113,12 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                   <li key={it.key} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-label hover:bg-surface-2">
                     <span className="w-5 shrink-0 text-center text-xs tabular-nums text-dim">{idx + 1}</span>
                     {it.status === "running"
-                      ? <Spinner size={15} className="shrink-0 text-accent" />
+                      ? <Spinner size={ICON_SIZE.sm} className="shrink-0 text-accent" />
                       : it.status === "done"
-                        ? <Check size={15} className="shrink-0 text-success" />
+                        ? <Check size={ICON_SIZE.sm} className="shrink-0 text-success" />
                         : it.status === "failed"
-                          ? <AlertTriangle size={15} className="shrink-0 text-danger" />
-                          : <Clock size={15} className="shrink-0 text-dim" />}
+                          ? <AlertTriangle size={ICON_SIZE.sm} className="shrink-0 text-danger" />
+                          : <Clock size={ICON_SIZE.sm} className="shrink-0 text-dim" />}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate" title={it.title} data-i18n-ignore>
                         {it.title}

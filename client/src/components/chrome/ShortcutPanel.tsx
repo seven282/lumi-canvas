@@ -1,5 +1,6 @@
 // Shortcut panel （快捷键自定义）: fixed combos listed, plain
 import { useEffect, useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Keyboard } from "lucide-react";
 import { Button, Pressable } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -79,7 +80,7 @@ export function ShortcutPanel(props: {
         <DialogHeader
           title={
             <>
-              <Keyboard size={17} className="text-accent" />
+              <Keyboard size={ICON_SIZE.md} className="text-accent" />
               快捷键
             </>
           }

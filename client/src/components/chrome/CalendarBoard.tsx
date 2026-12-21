@@ -1,5 +1,6 @@
 // Calendar dialog （日历视图， v1.3.1): deadlines as a month grid.
 import { useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { KIND_META } from "../../lib/kind-meta";
 import {
@@ -82,7 +83,7 @@ export function CalendarBoard(props: {
         <DialogHeader
           title={
             <>
-              <CalendarDays size={17} className="shrink-0 text-accent" />
+              <CalendarDays size={ICON_SIZE.md} className="shrink-0 text-accent" />
               日历视图
             </>
           }
@@ -94,7 +95,7 @@ export function CalendarBoard(props: {
           <IconButton  aria-label="上个月"
             variant="surface" size={32} className="justify-center"
             onClick={() => setMonth((m) => shiftMonth(m, -1))}>
-            <ChevronLeft size={17} />
+            <ChevronLeft size={ICON_SIZE.md} />
           </IconButton>
           <span className="min-w-23 text-center text-sm font-semibold" aria-live="polite">
             {monthLabel(month)}
@@ -102,7 +103,7 @@ export function CalendarBoard(props: {
           <IconButton  aria-label="下个月"
             variant="surface" size={32} className="justify-center"
             onClick={() => setMonth((m) => shiftMonth(m, 1))}>
-            <ChevronRight size={17} />
+            <ChevronRight size={ICON_SIZE.md} />
           </IconButton>
           <Button variant="ghost" size="sm" className="ml-auto text-accent"  aria-label="回到本月今天"
             onClick={() => { setMonth(monthKeyOf(new Date())); setSelectedDay(today); }}>

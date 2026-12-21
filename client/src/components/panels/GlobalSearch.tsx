@@ -12,7 +12,7 @@ import { commandMatches, parseRecentSearches, pushRecentSearch } from "../../lib
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { isFavorite, isPinned, summaryLines, tagsOf } from "../../lib/node-utils";
-import { CARD_COLORS, tintOf } from "../../lib/tokens";
+import { CARD_COLORS, tintOf, ICON_SIZE } from "../../lib/tokens";
 import type { Board, CanvasNode, Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { Button, RowButton, TextButton } from "../ui/Button";
@@ -108,7 +108,7 @@ export function GlobalSearch(props: {
         key: `cmd-${c.label}`,
         title: c.label,
         subtitle: "命令",
-        icon: <Keyboard size={15} />,
+        icon: <Keyboard size={ICON_SIZE.sm} />,
         run: () => { props.onClose(); c.run(); },
       }));
     const suggestCards = props.nodes.map((n) => ({
@@ -122,7 +122,7 @@ export function GlobalSearch(props: {
         key: `sug-${sug.query}`,
         title: sug.label,
         subtitle: `智能建议 · ${sug.hint}`,
-        icon: <Sparkles size={15} />,
+        icon: <Sparkles size={ICON_SIZE.sm} />,
         run: () => setQuery(sug.query),
       }));
     const nodeItem = (n: CanvasNode, subtitle: string): SearchItem => ({
@@ -145,7 +145,7 @@ export function GlobalSearch(props: {
             key: `search-${term}`,
             title: term,
             subtitle: "再次搜索",
-            icon: <Search size={15} />,
+            icon: <Search size={ICON_SIZE.sm} />,
             run: () => setQuery(term),
           })),
         });
@@ -159,7 +159,7 @@ export function GlobalSearch(props: {
           key: `recent-${r.boardId}-${r.nodeId}`,
           title: r.title,
           subtitle: `${KIND_META[r.kind].label} · ${boardName(r.boardId)}`,
-          icon: <Clock size={15} />,
+          icon: <Clock size={ICON_SIZE.sm} />,
           run: () => props.onJump(r.boardId, r.nodeId),
         }));
       if (recentItems.length > 0)
@@ -182,7 +182,7 @@ export function GlobalSearch(props: {
           title: b.name,
           subtitle:
             b.id === props.activeBoardId ? "当前项目" : "切换到这个项目",
-          icon: <Layers size={15} />,
+          icon: <Layers size={ICON_SIZE.sm} />,
           run: () => props.onSwitchBoard(b.id),
         })),
       });
@@ -254,7 +254,7 @@ export function GlobalSearch(props: {
           key: `board-${b.id}`,
           title: b.name,
           subtitle: b.id === props.activeBoardId ? "当前项目" : "切换到这个项目",
-          icon: <Layers size={15} />,
+          icon: <Layers size={ICON_SIZE.sm} />,
           run: () => props.onSwitchBoard(b.id),
         }),
       );
@@ -284,7 +284,7 @@ export function GlobalSearch(props: {
       <DialogPanel label="全局搜索" size="xl" column flush maxHeight="76%">
         <DialogHeader flush onClose={props.onClose} closeLabel="关闭全局搜索">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-          <Search size={17} className="shrink-0 text-accent" />
+          <Search size={ICON_SIZE.md} className="shrink-0 text-accent" />
           <Input variant="bare" ref={inputRef} aria-label="全局搜索与命令面板：卡片、标签、项目、命令" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
               // IME composition: Enter/arrows belong to the candidate
               // window, not to search navigation (v1.5.5).
@@ -409,14 +409,14 @@ export function GlobalSearch(props: {
           )}
           {q && library.isPending && flat.length > 0 && (
             <p className="flex items-center gap-2 px-3 py-2 text-xs text-dim">
-              <Spinner size={13} />
+              <Spinner size={ICON_SIZE.xs} />
               正在汇总其他项目资产…
             </p>
           )}
         </div>
         <div className="hidden items-center gap-3 border-t border-border px-4 py-2 text-xs text-dim sm:flex">
           <span className="flex items-center gap-1">
-            <Keyboard size={13} /> <span className="kbd">↑</span>
+            <Keyboard size={ICON_SIZE.xs} /> <span className="kbd">↑</span>
             <span className="kbd">↓</span> 选择
           </span>
           <span>
@@ -426,7 +426,7 @@ export function GlobalSearch(props: {
             <span className="kbd">Esc</span> 关闭
           </span>
           <span className="ml-auto flex items-center gap-1">
-            <Star size={13} /> 收藏和置顶的卡会出现在常用里
+            <Star size={ICON_SIZE.xs} /> 收藏和置顶的卡会出现在常用里
           </span>
         </div>
       </DialogPanel>

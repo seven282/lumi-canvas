@@ -1,7 +1,8 @@
 import { memo } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Button, TextButton } from "../ui/Button";
-import { Spinner } from "../ui/Feedback";
+import { LoadingState } from "../ui/Feedback";
 import { PersonStanding, ImagePlus, Clapperboard, Upload, Bot } from "lucide-react";
 import { type RefObject, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../lib/types";
@@ -28,15 +29,15 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
               <div className="pointer-events-auto flex w-full max-w-md flex-col items-center text-center">
                 <div className="flex items-center" aria-hidden="true">
                   <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium">
-                    <PersonStanding size={15} className="text-accent" /> 人物卡
+                    <PersonStanding size={ICON_SIZE.sm} className="text-accent" /> 人物卡
                   </span>
                   <span className="empty-link w-7 border-t border-dashed border-edge delay-step-15" />
                   <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium delay-step-25">
-                    <ImagePlus size={15} className="text-cat-violet" /> 参考图
+                    <ImagePlus size={ICON_SIZE.sm} className="text-cat-violet" /> 参考图
                   </span>
                   <span className="empty-link w-7 border-t border-dashed border-edge delay-step-4" />
                   <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium delay-step-5">
-                    <Clapperboard size={15} className="text-cat-green" /> 镜头卡
+                    <Clapperboard size={ICON_SIZE.sm} className="text-cat-green" /> 镜头卡
                   </span>
                 </div>
                 <h2 className="stagger-in mt-6 text-title font-semibold tracking-tight delay-step-1">
@@ -49,20 +50,20 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
                   <Button variant="primary" className="shadow-lg"
                     onClick={() => addNode("character")}
                   >
-                    <PersonStanding size={17} /> 新建人物卡
+                    <PersonStanding size={ICON_SIZE.md} /> 新建人物卡
                   </Button>
                   <Button
                     onClick={() => pickImageFor(null)}
                     variant="glass" size="sm" className="gap-1.5 px-5 py-2.5 text-sm"
                   >
-                    <Upload size={15} /> 上传参考图
+                    <Upload size={ICON_SIZE.sm} /> 上传参考图
                   </Button>
                   <Button
                     aria-label="一句话 AI 建项目"
                     onClick={() => setShowStory(true)}
                     variant="glass" size="sm" className="gap-1.5 px-5 py-2.5 text-sm text-accent"
                   >
-                    <Bot size={15} /> 一句话 AI 建项目
+                    <Bot size={ICON_SIZE.sm} /> 一句话 AI 建项目
                   </Button>
                 </div>
                 <p className="stagger-in mt-5 flex items-center gap-2 text-xs text-dim delay-step-5">
@@ -103,9 +104,7 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
                   className="skeleton hidden h-32 w-24 sm:block sm:h-40 sm:w-32 delay-step-5"
                 />
               </div>
-              <p className="flex items-center text-sm text-dim">
-                <Spinner size={17} className="mr-2" /> 打开画布中…
-              </p>
+              <LoadingState label="打开画布中…" />
               {slowOpen && (
                 <>
                   <p className="max-w-xs text-xs leading-relaxed text-dim">

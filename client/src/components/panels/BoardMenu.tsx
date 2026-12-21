@@ -1,4 +1,5 @@
 import { api } from "../../api"; import { staggerDelay } from "../../lib/motion";
+import { ICON_SIZE } from "../../lib/tokens";
 import { type Board } from "../../lib/types";
 import { Button, IconButton, RowButton, TileButton } from "../ui/Button";
 import { MenuDivider, MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
@@ -164,14 +165,14 @@ export function BoardMenu(props: {
                     disabled={!draft.trim() || renameBoard.isPending}
                     variant="accent" shape="square" className="shrink-0 justify-center"
                   >
-                    <Check size={17} />
+                    <Check size={ICON_SIZE.md} />
                   </IconButton>
                   <IconButton
                     aria-label="取消改名"
                     onClick={() => setEditingId(null)}
                     variant="ghost" size={36} shape="square"
                   >
-                    <X size={15} />
+                    <X size={ICON_SIZE.sm} />
                   </IconButton>
                 </form>
               ) : (
@@ -200,12 +201,12 @@ export function BoardMenu(props: {
                           : undefined
                       }
                     >
-                      <LayoutGrid size={15} />
+                      <LayoutGrid size={ICON_SIZE.sm} />
                     </span>
                     <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
                     {isActive && (
                       <Check
-                        size={17}
+                        size={ICON_SIZE.md}
                         className="shrink-0 text-accent"
                       />
                     )}
@@ -216,7 +217,7 @@ export function BoardMenu(props: {
                     onClick={() => startRename(b)}
                     variant="ghost" size={36} shape="square"
                   >
-                    <PenLine size={15} />
+                    <PenLine size={ICON_SIZE.sm} />
                   </IconButton>
                   <IconButton
                     aria-label={
@@ -233,9 +234,9 @@ export function BoardMenu(props: {
                     variant="ghost" size={36} shape="square"
                   >
                     {archivedIds.includes(b.id) ? (
-                      <ArchiveRestore size={15} />
+                      <ArchiveRestore size={ICON_SIZE.sm} />
                     ) : (
-                      <Archive size={15} />
+                      <Archive size={ICON_SIZE.sm} />
                     )}
                   </IconButton>
                   {props.boards.length > 1 &&
@@ -254,7 +255,7 @@ export function BoardMenu(props: {
                         onClick={() => setConfirmDeleteId(b.id)}
                         variant="dangerHover" size={36} shape="square"
                       >
-                        <Trash2 size={15} />
+                        <Trash2 size={ICON_SIZE.sm} />
                       </IconButton>
                     ))}
                 </div>
@@ -271,10 +272,10 @@ export function BoardMenu(props: {
             onClick={() => setShowArchived((v) => !v)}
             size="sm" className="w-full rounded-xl gap-1.5 px-2.5 py-2 text-label text-dim"
           >
-            <Archive size={15} className="shrink-0" />
+            <Archive size={ICON_SIZE.sm} className="shrink-0" />
             已归档 · {archivedBoards.length}
             <ChevronDown
-              size={15}
+              size={ICON_SIZE.sm}
               className={`chevron-rotate ml-auto shrink-0 ${showArchived ? "rotate-180" : ""}`}
             />
           </RowButton>
@@ -291,7 +292,7 @@ export function BoardMenu(props: {
                       aria-hidden="true"
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-dim"
                     >
-                      <LayoutGrid size={15} />
+                      <LayoutGrid size={ICON_SIZE.sm} />
                     </span>
                     <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
                   </RowButton>
@@ -301,7 +302,7 @@ export function BoardMenu(props: {
                     onClick={() => toggleArchive(b)}
                     variant="ghost" size={36} shape="square"
                   >
-                    <ArchiveRestore size={15} />
+                    <ArchiveRestore size={ICON_SIZE.sm} />
                   </IconButton>
                 </li>
               ))}
@@ -320,7 +321,7 @@ export function BoardMenu(props: {
       >
         <span className="flex-1 font-medium">新建画布</span>
         <Plus
-          size={17}
+          size={ICON_SIZE.md}
           className={`shrink-0 text-dim trans-transform dur-standard ${
             creating ? "rotate-45" : ""
           }`}
@@ -341,9 +342,9 @@ export function BoardMenu(props: {
             disabled={create.isPending}
           >
             {create.isPending ? (
-              <Spinner size={15} />
+              <Spinner size={ICON_SIZE.sm} />
             ) : (
-              <Plus size={15} />
+              <Plus size={ICON_SIZE.sm} />
             )}
             空白画布
           </Button>
@@ -352,7 +353,7 @@ export function BoardMenu(props: {
             onClick={props.onOpenStory}
             variant="accentSoft" size="lg" className="w-full mt-2 rounded-card py-2.5"
           >
-            <Bot size={17} className="shrink-0 text-accent" />
+            <Bot size={ICON_SIZE.md} className="shrink-0 text-accent" />
             <span className="text-sm font-semibold text-accent">
               一句话 AI 建项目
             </span>

@@ -7,7 +7,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { selectionStats } from "../../lib/selection-stats";
 import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/types";
 import { groupIdOf } from "../../lib/canvas-groups"; import { type CardStatusKey } from "../../lib/card-status";
-import { CANVAS_Z } from "../../lib/tokens";
+import { CANVAS_Z, ICON_SIZE } from "../../lib/tokens";
 import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
 import { DarkBarButton } from "../ui/Button";
 import { MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
@@ -148,7 +148,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               void runBatchGenerate(selectedNodes)
                             }
                           >
-                            <Sparkles size={17} className="text-cat-orange" />
+                            <Sparkles size={ICON_SIZE.md} className="text-cat-orange" />
                           </DarkBarButton>
                         )}
                         {selectedNodes.some((n) => hasCardImage(n)) && (
@@ -161,7 +161,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               void exportTransparentZip(selectedNodes)
                             }
                           >
-                            <Download size={17} />
+                            <Download size={ICON_SIZE.md} />
                           </DarkBarButton>
                         )}
                         {selectedNodes.some((n) => hasCardImage(n)) && (
@@ -174,7 +174,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               void exportAnimatedZip(selectedNodes)
                             }
                           >
-                            <Play size={17} className="text-cat-orange" />
+                            <Play size={ICON_SIZE.md} className="text-cat-orange" />
                           </DarkBarButton>
                         )}
                         <DarkBarButton
@@ -184,7 +184,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                           iconOnly
                           onClick={() => createFrameAround(selectedNodes)}
                         >
-                          <Group size={17} />
+                          <Group size={ICON_SIZE.md} />
                         </DarkBarButton>
                       </ScrollRow>
                       <span
@@ -205,7 +205,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             setShowBatchMore(false);
                           }}
                         >
-<AlignStartVertical size={17} />
+<AlignStartVertical size={ICON_SIZE.md} />
                         </DarkBarButton>
                         {showBatchAlign && (
                           <MenuPanel role="menu" aria-label="对齐菜单" tone="dark" layer="rail" scroll
@@ -213,13 +213,13 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             className={`max-h-select-menu right-0 whitespace-normal ${flipped ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}>
                             <MenuGroup>对齐</MenuGroup>
                             {([
-                              ["left", "左对齐", <AlignStartVertical key="l" size={15} className="shrink-0" />],
-                              ["center-x", "水平居中", <AlignCenterVertical key="cx" size={15} className="shrink-0" />],
-                              ["right", "右对齐", <AlignEndVertical key="r" size={15} className="shrink-0" />],
-                              ["top", "顶对齐", <AlignStartHorizontal key="t" size={15} className="shrink-0" />],
-                              ["middle-y", "垂直居中", <AlignCenterHorizontal key="my" size={15} className="shrink-0" />],
-                              ["bottom", "底对齐", <AlignEndHorizontal key="b" size={15} className="shrink-0" />],
-                              ["center-both", "双轴居中", <Crosshair key="cb" size={15} className="shrink-0" />],
+                              ["left", "左对齐", <AlignStartVertical key="l" size={ICON_SIZE.sm} className="shrink-0" />],
+                              ["center-x", "水平居中", <AlignCenterVertical key="cx" size={ICON_SIZE.sm} className="shrink-0" />],
+                              ["right", "右对齐", <AlignEndVertical key="r" size={ICON_SIZE.sm} className="shrink-0" />],
+                              ["top", "顶对齐", <AlignStartHorizontal key="t" size={ICON_SIZE.sm} className="shrink-0" />],
+                              ["middle-y", "垂直居中", <AlignCenterHorizontal key="my" size={ICON_SIZE.sm} className="shrink-0" />],
+                              ["bottom", "底对齐", <AlignEndHorizontal key="b" size={ICON_SIZE.sm} className="shrink-0" />],
+                              ["center-both", "双轴居中", <Crosshair key="cb" size={ICON_SIZE.sm} className="shrink-0" />],
                             ] as [AlignMode, string, ReactNode][]).map(([mode, label, icon]) => (
                               <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`}  onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
                                 {icon} {label}
@@ -227,11 +227,11 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             ))}
                             <MenuGroup>分布与等距排列</MenuGroup>
                             {([
-                              ["distribute-x", "横向等距分布", <AlignHorizontalDistributeCenter key="dx" size={15} className="shrink-0" />],
-                              ["distribute-y", "纵向等距分布", <AlignVerticalDistributeCenter key="dy" size={15} className="shrink-0" />],
-                              ["smart", "智能分布（认行列）", <Sparkles key="sm" size={15} className="shrink-0" />],
-                              ["row-gap", "横排等距排列", <Columns3 key="rg" size={15} className="shrink-0" />],
-                              ["column-gap", "竖排等距排列", <Rows3 key="cg" size={15} className="shrink-0" />],
+                              ["distribute-x", "横向等距分布", <AlignHorizontalDistributeCenter key="dx" size={ICON_SIZE.sm} className="shrink-0" />],
+                              ["distribute-y", "纵向等距分布", <AlignVerticalDistributeCenter key="dy" size={ICON_SIZE.sm} className="shrink-0" />],
+                              ["smart", "智能分布（认行列）", <Sparkles key="sm" size={ICON_SIZE.sm} className="shrink-0" />],
+                              ["row-gap", "横排等距排列", <Columns3 key="rg" size={ICON_SIZE.sm} className="shrink-0" />],
+                              ["column-gap", "竖排等距排列", <Rows3 key="cg" size={ICON_SIZE.sm} className="shrink-0" />],
                             ] as [AlignMode, string, ReactNode][]).map(([mode, label, icon]) => (
                               <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`}  onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
                                 {icon} {label}
@@ -262,9 +262,9 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             onClick={() => toggleLayerLocks(selectedNodes)}
                           >
                             {allLocked ? (
-                              <Lock size={17} />
+                              <Lock size={ICON_SIZE.md} />
                             ) : (
-                              <LockOpen size={17} />
+                              <LockOpen size={ICON_SIZE.md} />
                             )}
                           </DarkBarButton>
                         );
@@ -276,7 +276,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                         iconOnly className="shrink-0 text-bar-danger"
                         onClick={() => deleteSelection()}
                       >
-                        <Trash2 size={17} />
+                        <Trash2 size={ICON_SIZE.md} />
                       </DarkBarButton>
                       <div className="relative shrink-0">
                         <DarkBarButton
@@ -292,66 +292,66 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             setShowBatchAlign(false);
                           }}
                         >
-<MoreHorizontal size={17} />
+<MoreHorizontal size={ICON_SIZE.md} />
                         </DarkBarButton>
                         {showBatchMore && (
                           <MenuPanel role="menu" aria-label="更多批量操作菜单" tone="dark" layer="rail" scroll
                             flipUp={flipped} style={menuStyle}
                             className={`max-h-select-menu right-0 whitespace-normal ${flipped ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}>
                             <MenuItem type="button" role="menuitem" aria-label="复制所选卡片"  onClick={() => { setShowBatchMore(false); duplicateSelection(); }}>
-                              <Copy size={15} className="shrink-0" /> 复制
+                              <Copy size={ICON_SIZE.sm} className="shrink-0" /> 复制
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="收藏所选卡片"  onClick={() => { setShowBatchMore(false); toggleFavorite(selectedNodes); }}>
-                              <Star size={15} className="shrink-0" /> 收藏
+                              <Star size={ICON_SIZE.sm} className="shrink-0" /> 收藏
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="置顶所选卡片"  onClick={() => { setShowBatchMore(false); togglePin(selectedNodes); }}>
-                              <Pin size={15} className="shrink-0" /> 置顶标记
+                              <Pin size={ICON_SIZE.sm} className="shrink-0" /> 置顶标记
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="把所选卡片移到最上面"  onClick={() => { setShowBatchMore(false); stackSelection(selectedNodes, "front"); }}>
-                              <ArrowUpToLine size={15} className="shrink-0" /> 移到最上（批量）
+                              <ArrowUpToLine size={ICON_SIZE.sm} className="shrink-0" /> 移到最上（批量）
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="把所选卡片移到最下面"  onClick={() => { setShowBatchMore(false); stackSelection(selectedNodes, "back"); }}>
-                              <ArrowDownToLine size={15} className="shrink-0" /> 移到最下（批量）
+                              <ArrowDownToLine size={ICON_SIZE.sm} className="shrink-0" /> 移到最下（批量）
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="批量重命名所选卡片"  onClick={() => { setShowBatchMore(false); setBatchDialog("rename"); }}>
-                              <SquarePen size={15} className="shrink-0" /> 批量重命名
+                              <SquarePen size={ICON_SIZE.sm} className="shrink-0" /> 批量重命名
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="智能命名所选卡片：按卡片内容给通用名改名"  onClick={() => { setShowBatchMore(false); setBatchDialog("smart-name"); }}>
-                              <Wand2 size={15} className="shrink-0" /> 智能命名
+                              <Wand2 size={ICON_SIZE.sm} className="shrink-0" /> 智能命名
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="批量打标签所选卡片"  onClick={() => { setShowBatchMore(false); setBatchDialog("tags"); }}>
-                              <Bookmark size={15} className="shrink-0" /> 批量打标签
+                              <Bookmark size={ICON_SIZE.sm} className="shrink-0" /> 批量打标签
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="把所选卡片编成一组，整组选中一起拖动"  onClick={() => { setShowBatchMore(false); groupSelection(selectedNodes); }}>
-                              <Group size={15} className="shrink-0" /> 编组（整组拖动）
+                              <Group size={ICON_SIZE.sm} className="shrink-0" /> 编组（整组拖动）
                             </MenuItem>
                             {selectedNodes.some((n) => groupIdOf(n)) && (
                               <MenuItem type="button" role="menuitem" aria-label="解散所选卡片所在的编组"  onClick={() => { setShowBatchMore(false); ungroupSelection(selectedNodes); }}>
-                                <Ungroup size={15} className="shrink-0" /> 解组
+                                <Ungroup size={ICON_SIZE.sm} className="shrink-0" /> 解组
                               </MenuItem>
                             )}
                             {selectedNodes.some((n) => hasCardImage(n)) && (
                               <>
                                 <MenuItem type="button" role="menuitem" aria-label="批量打水印：给所选有图卡加同一个水印导出 ZIP"  onClick={() => { setShowBatchMore(false); onBatchImageTool("watermark", selectedNodes); }}>
-                                  <Stamp size={15} className="shrink-0" /> 批量打水印
+                                  <Stamp size={ICON_SIZE.sm} className="shrink-0" /> 批量打水印
                                 </MenuItem>
                                 <MenuItem type="button" role="menuitem" aria-label="批量压缩：给所选有图卡按同一套参数压缩导出 ZIP"  onClick={() => { setShowBatchMore(false); onBatchImageTool("compress", selectedNodes); }}>
-                                  <Minimize2 size={15} className="shrink-0" /> 批量压缩
+                                  <Minimize2 size={ICON_SIZE.sm} className="shrink-0" /> 批量压缩
                                 </MenuItem>
                               </>
                             )}
                             <MenuItem type="button" role="menuitem" aria-label="批量变体：每张所选卡生成两版不同构图光线"  onClick={() => { setShowBatchMore(false); void runBatchVariants(selectedNodes); }}>
-                              <Layers2 size={15} className="shrink-0" /> 批量变体（每张 2 版）
+                              <Layers2 size={ICON_SIZE.sm} className="shrink-0" /> 批量变体（每张 2 版）
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="给所选卡片打颜色标记"  onClick={() => { setShowBatchMore(false); setBatchDialog("color"); }}>
-                              <Palette size={15} className="shrink-0" /> 颜色标记
+                              <Palette size={ICON_SIZE.sm} className="shrink-0" /> 颜色标记
                             </MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="批量调整所选卡片尺寸"  onClick={() => { setShowBatchMore(false); setBatchDialog("resize"); }}>
-                              <Scaling size={15} className="shrink-0" /> 尺寸批量调整
+                              <Scaling size={ICON_SIZE.sm} className="shrink-0" /> 尺寸批量调整
                             </MenuItem>
-                            <MenuItem type="button" role="menuitem" aria-label="批量套版尺寸延展：所选卡一次延展到小红书抖音等平台尺寸"  onClick={() => { setShowBatchMore(false); setBatchDialog("extend"); }}><LayoutTemplate size={15} className="shrink-0" /> 批量套版 / 尺寸延展</MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="批量套版尺寸延展：所选卡一次延展到小红书抖音等平台尺寸"  onClick={() => { setShowBatchMore(false); setBatchDialog("extend"); }}><LayoutTemplate size={ICON_SIZE.sm} className="shrink-0" /> 批量套版 / 尺寸延展</MenuItem>
                             <MenuItem type="button" role="menuitem" aria-label="把所选卡片加入收藏夹"  onClick={() => { setShowBatchMore(false); setBatchDialog("collection"); }}>
-                              <FolderHeart size={15} className="shrink-0" /> 加入收藏夹
+                              <FolderHeart size={ICON_SIZE.sm} className="shrink-0" /> 加入收藏夹
                             </MenuItem>
                             <MultiSelectBatchGroups selectedNodes={selectedNodes} onCloseMenu={() => setShowBatchMore(false)} setCardStatus={setCardStatus} runBatchOutpaint={runBatchOutpaint} runBatchStyleUnify={runBatchStyleUnify} setGenSize={setGenSize} />
                           </MenuPanel>
@@ -364,7 +364,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                         iconOnly className="shrink-0"
                         onClick={() => setSelectedId(null)}
                       >
-                        <X size={15} />
+                        <X size={ICON_SIZE.sm} />
                       </DarkBarButton>
                     </div>
                   </div>

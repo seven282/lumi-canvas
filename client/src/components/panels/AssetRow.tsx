@@ -6,7 +6,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, isFavorite, isHidden, summaryLines, tagsOf } from "../../lib/node-utils";
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { tintOf } from "../../lib/tokens";
+import { tintOf, ICON_SIZE } from "../../lib/tokens";
 import { type AssetSortMode } from "../../lib/smart-assets";
 import { type CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
@@ -68,7 +68,7 @@ export const AssetRow = memo(function AssetRow(props: {
               {n.title || "未命名"}
             </span>
             {isFavorite(n) && (
-              <FavoriteStar size={13} className="shrink-0" />
+              <FavoriteStar size={ICON_SIZE.xs} className="shrink-0" />
             )}
           </span>
           <span className="ui-trunc-dim" title={`${n.kind === "frame" ? `${frameMemberCount} 张卡` : (summaryLines(n)[0] ?? "还没填内容")}${isHidden(n) ? " · 已隐藏" : ""}${tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}${sortMode === "usage" ? ` · 使用 ${usageCount} 次` : ""}${sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString(localeTag())}` : ""}`}>
@@ -89,7 +89,7 @@ export const AssetRow = memo(function AssetRow(props: {
         onClick={() => onToggleSimilar(n.id)}
         variant="row" width={32} shape="square" active={isSimilar} className="ui-icon-center"
       >
-        <Sparkles size={15} />
+        <Sparkles size={ICON_SIZE.sm} />
       </IconButton>
       {hasCardImage(n) && (
         <IconButton
@@ -97,7 +97,7 @@ export const AssetRow = memo(function AssetRow(props: {
           onClick={() => onPreview(n)}
           variant="row" width={32} shape="square" className="ui-icon-center"
         >
-          <Maximize size={15} />
+          <Maximize size={ICON_SIZE.sm} />
         </IconButton>
       )}
       <IconButton
@@ -107,7 +107,7 @@ export const AssetRow = memo(function AssetRow(props: {
         onClick={() => onToggleHidden(n)}
         variant="row" width={32} shape="square" className="ui-icon-center"
       >
-        {isHidden(n) ? <EyeOff size={15} /> : <Eye size={15} />}
+        {isHidden(n) ? <EyeOff size={ICON_SIZE.sm} /> : <Eye size={ICON_SIZE.sm} />}
       </IconButton>
       <IconButton
         aria-label={`${isFavorite(n) ? "取消收藏" : "收藏"}${n.title || "未命名"}`}
@@ -115,7 +115,7 @@ export const AssetRow = memo(function AssetRow(props: {
         onClick={() => onToggleFavorite(n)}
         variant="row" width={32} shape="square" className="ui-icon-center"
       >
-        <FavoriteStar size={15} filled={isFavorite(n)} />
+        <FavoriteStar size={ICON_SIZE.sm} filled={isFavorite(n)} />
       </IconButton>
     </div>
   );

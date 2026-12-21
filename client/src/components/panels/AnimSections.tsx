@@ -1,7 +1,8 @@
 import { type AnimExportFormat, animFileName, animOutputSize, renderAnimatedBlob } from "../../lib/anim-export";
+import { fetchRequired } from "../../lib/export-fetch";
 import { ANIM_PRESETS, ANIM_SIZES, ANIM_SPEEDS, type AnimBg, type AnimEasing, type AnimLoop, type AnimSettings, STICKER_SETTINGS, animCssTransform, animLabel, animPresetOf, animProgressAt, animSettingsOf, animSettingsToData, animTransform, cycleSec, exportDurationSec } from "../../lib/animation";
 import { parseDurationSeconds } from "../../lib/primitives";
-import { CONTENT_BLACK, CONTENT_PAPER } from "../../lib/tokens";
+import { CONTENT_BLACK, CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import { loadImageElement } from "../../lib/image-hash-annotations";
 import { buildImageLottie } from "../../lib/lottie";
 import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile } from "../../lib/save-file";
@@ -152,7 +153,7 @@ export function ImageAnimSection(props: {
     }
     setExporting("lottie");
     try {
-      const res = await fetch(props.node.imageUrl);
+      const res = await fetchRequired(props.node.imageUrl);
       if (!res.ok) throw new Error("图片读取失败，确认这张卡的图片能打开");
       const objectUrl = URL.createObjectURL(await res.blob());
       try {
@@ -230,7 +231,7 @@ export function ImageAnimSection(props: {
           }}
           variant="accent" className="shrink-0 justify-center"
         >
-          {playing && s.preset !== "none" ? <Pause size={15} /> : <Play size={15} />}
+          {playing && s.preset !== "none" ? <Pause size={ICON_SIZE.sm} /> : <Play size={ICON_SIZE.sm} />}
         </IconButton>
         <IconButton
           aria-label="从头播放动画预览"
@@ -243,7 +244,7 @@ export function ImageAnimSection(props: {
           }}
           variant="surface" className="shrink-0 justify-center"
         >
-          <RotateCcw size={15} />
+          <RotateCcw size={ICON_SIZE.sm} />
         </IconButton>
         <div className="relative min-w-0 flex-1">
           <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-surface-2">
@@ -354,11 +355,11 @@ export function ImageAnimSection(props: {
           >
             {exporting === format ? (
               <>
-                <Spinner size={15} /> {pct}%
+                <Spinner size={ICON_SIZE.sm} /> {pct}%
               </>
             ) : (
               <>
-                <Download size={15} /> {label}
+                <Download size={ICON_SIZE.sm} /> {label}
               </>
             )}
           </Button>
@@ -369,9 +370,9 @@ export function ImageAnimSection(props: {
           onClick={() => void runLottieExport()}
         >
           {exporting === "lottie" ? (
-            <Spinner size={15} />
+            <Spinner size={ICON_SIZE.sm} />
           ) : (
-            <CirclePlay size={15} />
+            <CirclePlay size={ICON_SIZE.sm} />
           )}
           Lottie JSON
         </Button>
@@ -386,7 +387,7 @@ export function ImageAnimSection(props: {
           void runExport("gif", STICKER_SETTINGS);
         }}
       >
-        <Wand2 size={15} /> 一键动态表情包
+        <Wand2 size={ICON_SIZE.sm} /> 一键动态表情包
         <span className="text-xs font-normal opacity-80">弹跳 · 透明 · 360 GIF</span>
       </Button>
       <p className="ui-hint-mt2">

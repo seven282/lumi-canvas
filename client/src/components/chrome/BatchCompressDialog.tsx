@@ -1,5 +1,6 @@
 // Batch compress dialog （批量压缩， v1.3.9): preset recipes or manual
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Minimize2 } from "lucide-react";
 import {
 COMPRESS_MAX_EDGES,
@@ -27,20 +28,25 @@ export function BatchCompressDialog(props: {
     COMPRESS_PRESETS[0]?.settings ?? { maxEdge: 1600, format: "jpeg", quality: 82 },
   );
   const [busy, setBusy] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
   const patch = (p: Partial<CompressSettings>) =>
     setSettings((prev) => ({ ...prev, ...p }));
   const run = async () => {
     setBusy(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
       const message = await exportBatchCompress(
         props.targets,
         settings,
         props.boardName,
         props.showNotice,
+        controller.signal,
       );
       props.showNotice(message);
       if (!message.startsWith("已取消")) props.onClose();
     } finally {
+      abortRef.current = null;
       setBusy(false);
     }
   };
@@ -49,7 +55,7 @@ export function BatchCompressDialog(props: {
       <DialogPanel compact scroll maxHeight="92%">
         <DialogHeader
           title={<>
-            <Minimize2 size={17} className="shrink-0 text-accent" />
+            <Minimize2 size={ICON_SIZE.md} className="shrink-0 text-accent" />
             批量压缩
           </>}
           subtitle={`所选 ${props.targets.length} 张 · ${images.length} 张有图 · 打包 ZIP，原图不动`}
@@ -105,9 +111,17 @@ export function BatchCompressDialog(props: {
           disabled={busy || images.length === 0}
           onClick={() => void run()}
         >
-          {busy ? <Spinner size={15} /> : <Minimize2 size={15} />}
+          {busy ? <Spinner size={ICON_SIZE.sm} /> : <Minimize2 size={ICON_SIZE.sm} />}
           {busy ? "正在压缩…" : `导出 ${images.length} 张压缩图 ZIP`}
         </Button>
+        {busy && (
+          <Button variant="ghost" className="mt-2 w-full"
+            aria-label="取消批量压缩"
+            onClick={() => abortRef.current?.abort()}
+          >
+            取消压缩
+          </Button>
+        )}
       </DialogPanel>
     </DialogShell>
   );

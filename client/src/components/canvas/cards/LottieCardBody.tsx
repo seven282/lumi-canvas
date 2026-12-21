@@ -1,4 +1,5 @@
 import { lottieSettingsOf, lottieSummaryOf } from "../../../lib/lottie";
+import { ICON_SIZE } from "../../../lib/tokens";
 import { LottiePlayer } from "../../panels/AnimSections";
 import { CirclePlay, Lock, Pause, Play } from "lucide-react";
 import { useLottiePlayback } from "../../../hooks/useLottiePlayback";
@@ -22,10 +23,10 @@ export function LottieCardBody(props: {
     <>
           <div className="flex h-full flex-col px-3.5 pb-3 pt-3">
             <div className="flex items-center gap-1.5 text-xs font-medium text-dim" style={layerVis("text")}>
-              <CirclePlay size={13} className="shrink-0 text-accent" />
+              <CirclePlay size={ICON_SIZE.xs} className="shrink-0 text-accent" />
               <span className="truncate" title={node.data.category || "Lottie 动画"}>{node.data.category || "Lottie 动画"}</span>
               {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={11} /> 卡片锁定</span>}
-              {favorite && <FavoriteStar size={13} label="已收藏" className="ml-auto shrink-0" />}
+              {favorite && <FavoriteStar size={ICON_SIZE.xs} label="已收藏" className="ml-auto shrink-0" />}
             </div>
             <div ref={observeRef} className="relative mt-2.5 min-h-12 flex-1 overflow-hidden rounded-xl bg-surface-2" style={layerVis("lottie")}>
               {node.imageUrl ? (
@@ -37,7 +38,7 @@ export function LottieCardBody(props: {
                 />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3 text-center text-xs text-dim">
-                  <CirclePlay size={22} strokeWidth={1.6} />
+                  <CirclePlay size={ICON_SIZE.lg} strokeWidth={1.6} />
                   选中后点顶栏上传图标，放 Lottie JSON
                 </div>
               )}
@@ -54,7 +55,7 @@ export function LottieCardBody(props: {
                 }}
                 variant="accent" className="shrink-0 justify-center"
               >
-                {lottiePlaying ? <Pause size={17} /> : <Play size={17} />}
+                {lottiePlaying ? <Pause size={ICON_SIZE.md} /> : <Play size={ICON_SIZE.md} />}
               </IconButton>
               <span className="min-w-0 flex-1 truncate text-xs text-dim" title={pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}>
                 {pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}

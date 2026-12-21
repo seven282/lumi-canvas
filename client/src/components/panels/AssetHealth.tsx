@@ -1,5 +1,6 @@
 // Project health + smart cover + status filter （项目健康度 /
 import { useState } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { HeartPulse, Image as ImageIcon } from "lucide-react";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
 import { tagsOf } from "../../lib/node-utils";
@@ -47,7 +48,7 @@ export function AssetHealth(props: {
         aria-label={`项目健康度 ${health.score} 分，${health.grade}`}
       >
         <p className="ui-row-title">
-          <HeartPulse size={13} className="shrink-0 text-accent" />
+          <HeartPulse size={ICON_SIZE.xs} className="shrink-0 text-accent" />
           项目健康度 {health.score} 分 · {health.grade}
           {health.progress != null && (
             <span className="font-normal text-dim">
@@ -89,7 +90,7 @@ export function AssetHealth(props: {
           />
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1 truncate text-xs font-semibold" title={`${coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：${coverNode.title || "未命名"}`}>
-              <ImageIcon size={13} className="shrink-0 text-accent" />
+              <ImageIcon size={ICON_SIZE.xs} className="shrink-0 text-accent" />
               {coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：
               {coverNode.title || "未命名"}
             </p>

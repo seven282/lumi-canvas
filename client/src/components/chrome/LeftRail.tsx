@@ -1,8 +1,8 @@
 import type { MenuKey } from "../../hooks/useCanvasUiState";
-import { memo } from "react";
+import { memo, useEffect, useRef } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { SHAPE_TYPES } from "../../lib/card-layers";
-import { CONTENT_BRAND, CONTENT_INK, CONTENT_SHAPE_FILL } from "../../lib/tokens";
+import { CONTENT_BRAND, CONTENT_INK, CONTENT_SHAPE_FILL, ICON_SIZE } from "../../lib/tokens";
 import { IconButton } from "../ui/Button";
 import { MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
 import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRight, Minus, Square, FileText, Image as ImageIcon, PersonStanding, Clapperboard, Link2, Frame, Upload, MoreHorizontal, Fingerprint, LayoutDashboard, Sparkles, AudioLines, CirclePlay, Files, FolderUp, LayoutTemplate, StickyNote, MessageSquarePlus, Blend, ScanFace } from "lucide-react";
@@ -44,6 +44,25 @@ export const LeftRail = memo(function LeftRail(props: {
     setShowMoreTools, setShowShapeMenu, setShowTemplates, setShowUiGenerate,
     setTextToolArmed, showMoreTools, showNotice, showShapeMenu, textToolArmed,
   } = props;
+  const railRef = useRef<HTMLElement | null>(null);
+  // Opening or resizing returns the rail to its first tool;
+  // otherwise a prior internal scroll can hide 选择/抓手 with
+  // no visible scrollbar to explain where they went.
+  useEffect(() => {
+    if (readOnly) return;
+    const reset = () => {
+      if (railRef.current) railRef.current.scrollTop = 0;
+    };
+    reset();
+    window.addEventListener("resize", reset);
+    window.addEventListener("orientationchange", reset);
+    window.visualViewport?.addEventListener("resize", reset);
+    return () => {
+      window.removeEventListener("resize", reset);
+      window.removeEventListener("orientationchange", reset);
+      window.visualViewport?.removeEventListener("resize", reset);
+    };
+  }, [readOnly]);
   return (
     <>
         {/* Jimeng left rail: floating vertical icon toolbar.
@@ -51,8 +70,9 @@ export const LeftRail = memo(function LeftRail(props: {
             title. Slides right when the asset drawer is open. */}
         {!readOnly && (
         <nav
+          ref={railRef}
           aria-label="添加卡片"
-          className="glass-panel tool-rail no-scrollbar absolute top-18 z-rail flex max-h-rail flex-col gap-0 overflow-y-auto rounded-card p-1"
+          className="glass-panel tool-rail no-scrollbar absolute z-rail flex flex-col gap-0 overflow-y-auto rounded-card p-1"
         >
           <IconButton variant="rail"
             type="button"
@@ -65,7 +85,7 @@ export const LeftRail = memo(function LeftRail(props: {
               setTextToolArmed(false);
             }}
           >
-            <MousePointer2 size={17} strokeWidth={1.8} />
+            <MousePointer2 size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">选择 V</span>
           </IconButton>
           <IconButton variant="rail"
@@ -83,7 +103,7 @@ export const LeftRail = memo(function LeftRail(props: {
               }
             }}
           >
-            <Hand size={17} strokeWidth={1.8} />
+            <Hand size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">抓手 H</span>
           </IconButton>
           <span aria-hidden="true" className="mx-auto my-1 h-px w-5 shrink-0 bg-border" />
@@ -98,7 +118,7 @@ export const LeftRail = memo(function LeftRail(props: {
               setTextToolArmed((v) => !v);
             }}
           >
-            <Type size={17} strokeWidth={1.8} />
+            <Type size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">文字 T</span>
           </IconButton>
           <div className="relative shrink-0">
@@ -111,7 +131,7 @@ export const LeftRail = memo(function LeftRail(props: {
               className={`${showShapeMenu ? "bg-surface-2 text-text" : ""}`}
               onClick={() => { closeMenus("shape"); closePanels(); setShowShapeMenu((v) => !v); }}
             >
-              <Shapes size={17} strokeWidth={1.8} />
+              <Shapes size={ICON_SIZE.md} strokeWidth={1.8} />
               <span className="tool-tip" aria-hidden="true">图形</span>
             </IconButton>
             {showShapeMenu && (
@@ -135,7 +155,7 @@ export const LeftRail = memo(function LeftRail(props: {
                       });
                     }}
                   >
-                    {t.key === "ellipse" ? <Circle size={17} /> : t.key === "triangle" ? <Triangle size={17} /> : t.key === "diamond" ? <Diamond size={17} /> : t.key === "arrow" ? <MoveUpRight size={17} /> : t.key === "line" ? <Minus size={17} /> : <Square size={17} />}
+                    {t.key === "ellipse" ? <Circle size={ICON_SIZE.md} /> : t.key === "triangle" ? <Triangle size={ICON_SIZE.md} /> : t.key === "diamond" ? <Diamond size={ICON_SIZE.md} /> : t.key === "arrow" ? <MoveUpRight size={ICON_SIZE.md} /> : t.key === "line" ? <Minus size={ICON_SIZE.md} /> : <Square size={ICON_SIZE.md} />}
                     {t.label}
                   </MenuItem>
                 ))}
@@ -143,19 +163,19 @@ export const LeftRail = memo(function LeftRail(props: {
             )}
           </div>
           <IconButton variant="rail" type="button" aria-label="新建提示词卡" onClick={() => addNode("prompt")}>
-            <FileText size={17} strokeWidth={1.8} />
+            <FileText size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">提示词</span>
           </IconButton>
           <IconButton variant="rail" type="button" aria-label="新建参考图卡" onClick={() => addNode("image")}>
-            <ImageIcon size={17} strokeWidth={1.8} />
+            <ImageIcon size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">图片</span>
           </IconButton>
           <IconButton variant="rail" type="button" aria-label="新建人物卡" onClick={() => addNode("character")}>
-            <PersonStanding size={17} strokeWidth={1.8} />
+            <PersonStanding size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">人物</span>
           </IconButton>
           <IconButton variant="rail" type="button" aria-label="新建镜头卡" onClick={() => addNode("shot")}>
-            <Clapperboard size={17} strokeWidth={1.8} />
+            <Clapperboard size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">镜头</span>
           </IconButton>
           <IconButton variant="rail"
@@ -172,7 +192,7 @@ export const LeftRail = memo(function LeftRail(props: {
               } else showNotice("先点选一张卡片，再点连线");
             }}
           >
-            <Link2 size={17} strokeWidth={1.8} />
+            <Link2 size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">连线</span>
           </IconButton>
           <IconButton variant="rail"
@@ -184,12 +204,12 @@ export const LeftRail = memo(function LeftRail(props: {
               else addNode("frame");
             }}
           >
-            <Frame size={17} strokeWidth={1.8} />
+            <Frame size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">分组框</span>
           </IconButton>
           <span aria-hidden="true" className="mx-auto my-1 h-px w-5 shrink-0 bg-border" />
           <IconButton variant="rail" type="button" aria-label="上传参考图" onClick={() => pickImageFor(null)}>
-            <Upload size={17} strokeWidth={1.8} />
+            <Upload size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">上传</span>
           </IconButton>
           <div className="relative shrink-0">
@@ -206,7 +226,7 @@ export const LeftRail = memo(function LeftRail(props: {
                 setShowMoreTools((v) => !v);
               }}
             >
-              <MoreHorizontal size={17} strokeWidth={1.8} />
+              <MoreHorizontal size={ICON_SIZE.md} strokeWidth={1.8} />
               <span className="tool-tip" aria-hidden="true">更多工具</span>
             </IconButton>
           </div>
@@ -217,55 +237,55 @@ export const LeftRail = memo(function LeftRail(props: {
                       data-popup
                       role="menu"
                       aria-label="更多工具菜单"
-                      scroll leaving={moreToolsPresence.leaving} className="left-16 top-16 max-h-rail-menu origin-top-left overflow-y-auto"
+                      scroll leaving={moreToolsPresence.leaving} className="chrome-rail-menu max-h-rail-menu origin-top-left overflow-y-auto"
                     >
                       <MenuGroup>添加</MenuGroup>
                       <MenuItem type="button" role="menuitem" aria-label="新建主体卡"  onClick={() => { setShowMoreTools(false); addNode("subject"); }}>
-                        <Fingerprint size={17} className="shrink-0 text-accent" /> 主体
+                        <Fingerprint size={ICON_SIZE.md} className="shrink-0 text-accent" /> 主体
                         <span className="menu-hint">多参考图 · 转文字描述</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建 UI 设计画板"  onClick={() => { setShowMoreTools(false); addNode("ui"); }}>
-                        <LayoutDashboard size={17} className="shrink-0 text-cat-indigo" /> UI 设计
+                        <LayoutDashboard size={ICON_SIZE.md} className="shrink-0 text-cat-indigo" /> UI 设计
                         <span className="menu-hint">画板 · 组件 · 令牌</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="AI 一句话生成 UI 界面"  onClick={() => { closeMenus(); setShowUiGenerate(true); }}>
-                        <Sparkles size={17} className="shrink-0 text-accent" /> AI 生成 UI
+                        <Sparkles size={ICON_SIZE.md} className="shrink-0 text-accent" /> AI 生成 UI
                         <span className="menu-hint">一句话出界面</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="上传音频新建音频卡"  onClick={() => { setShowMoreTools(false); pickAudioFor(null); }}>
-                        <AudioLines size={17} className="shrink-0 text-cat-teal" /> 音频
+                        <AudioLines size={ICON_SIZE.md} className="shrink-0 text-cat-teal" /> 音频
                         <span className="menu-hint">配音 / 音效 / 配乐</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="导入 Lottie JSON 新建动画卡"  onClick={() => { setShowMoreTools(false); pickLottieFor(null); }}>
-                        <CirclePlay size={17} className="shrink-0 text-cat-rose" /> Lottie 动画
+                        <CirclePlay size={ICON_SIZE.md} className="shrink-0 text-cat-rose" /> Lottie 动画
                         <span className="menu-hint">导入 JSON · 画布播放</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="批量导入图片音频 Lottie"  onClick={() => { setShowMoreTools(false); batchInputRef.current?.click(); }}>
-                        <Files size={17} className="shrink-0 text-accent" /> 批量导入
+                        <Files size={ICON_SIZE.md} className="shrink-0 text-accent" /> 批量导入
                         <span className="menu-hint">多选图片 / 音频 / Lottie</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="导入整个文件夹"  onClick={() => { setShowMoreTools(false); folderInputRef.current?.click(); }}>
-                        <FolderUp size={17} className="shrink-0 text-accent" /> 导入文件夹
+                        <FolderUp size={ICON_SIZE.md} className="shrink-0 text-accent" /> 导入文件夹
                         <span className="menu-hint">整文件夹资产一次进画布</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="打开卡片模板"  onClick={() => { closeMenus(); setShowTemplates(true); }}>
-                        <LayoutTemplate size={17} className="shrink-0 text-accent" /> 卡片模板
+                        <LayoutTemplate size={ICON_SIZE.md} className="shrink-0 text-accent" /> 卡片模板
                         <span className="menu-hint">存好的卡一键复用</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建便签"  onClick={() => { setShowMoreTools(false); addNode("note"); }}>
-                        <StickyNote size={17} className="shrink-0 text-dim" /> 便签
+                        <StickyNote size={ICON_SIZE.md} className="shrink-0 text-dim" /> 便签
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建批注卡"  onClick={() => { setShowMoreTools(false); addNode("comment"); }}>
-                        <MessageSquarePlus size={17} className="shrink-0 text-dim" /> 批注
+                        <MessageSquarePlus size={ICON_SIZE.md} className="shrink-0 text-dim" /> 批注
 
                       </MenuItem>
                       <MenuGroup>适配器（ComfyUI）</MenuGroup>
                       <MenuItem type="button" role="menuitem" aria-label="新建 IP-Adapter 节点"  onClick={() => { setShowMoreTools(false); addNode("ipadapter"); }}>
-                        <Blend size={17} className="shrink-0 text-cat-teal" /> IP-Adapter
+                        <Blend size={ICON_SIZE.md} className="shrink-0 text-cat-teal" /> IP-Adapter
 
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建 InstantID 节点"  onClick={() => { setShowMoreTools(false); addNode("instantid"); }}>
-                        <ScanFace size={17} className="shrink-0 text-cat-indigo" /> InstantID
+                        <ScanFace size={ICON_SIZE.md} className="shrink-0 text-cat-indigo" /> InstantID
 
                       </MenuItem>
                     </MenuPanel>

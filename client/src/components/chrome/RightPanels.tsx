@@ -1,4 +1,5 @@
 import { MessageSquarePlus } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { memo, type ReactElement } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
@@ -54,7 +55,7 @@ export const RightPanels = memo(function RightPanels(props: {
             onClick={() => void addCommentFor(selected)}
             variant="glass" size="sm" className="absolute -ml-18 gap-1.5 px-4 py-2 text-label"
           >
-            <MessageSquarePlus size={15} className="text-accent" /> 给这张卡加批注
+            <MessageSquarePlus size={ICON_SIZE.sm} className="text-accent" /> 给这张卡加批注
           </Button>
         )}
     </>

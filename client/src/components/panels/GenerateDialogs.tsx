@@ -1,4 +1,5 @@
 import { api } from "../../api";
+import { ICON_SIZE } from "../../lib/tokens";
 
 import { ANGLE_DEFS } from "../../lib/generation-presets";
 import { VIEW_PRESETS } from "../../lib/image-refine";
@@ -6,6 +7,7 @@ import { referencePayloadFor } from "../../lib/image-tools";
 import { parseAnnotations } from "../../lib/image-hash-annotations";
 import { type CanvasNode } from "../../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
+import { attachGeneratedThumbnail } from "../../lib/generated-thumbnail";
 import { Button, TileButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Input } from "../ui/Input";
@@ -178,6 +180,9 @@ export function VariantPicker(props: {
     patchOrRefetch(props.patchBoard, props.invalidate, {
         nodes: [placed], edges: edge ? [edge] : [],
       });
+    attachGeneratedThumbnail(placed.id, placed.imageBlobKey, placed.imageUrl,
+      (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
+        { nodePatches: new Map([[placed.id, patch]]) }));
     setSlots((prev) =>
       prev.map((s, i) => (i === index ? { ...s, placed: true } : s)),
     );
@@ -242,6 +247,9 @@ export function VariantPicker(props: {
             updatedAt: applied.updatedAt,
           }]]),
         });
+      attachGeneratedThumbnail(node.id, applied.imageBlobKey, applied.imageUrl,
+        (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
+          { nodePatches: new Map([[node.id, patch]]) }));
       props.showNotice("已设为这张卡的参考图");
       props.onClose();
     } catch {
@@ -257,7 +265,7 @@ export function VariantPicker(props: {
     <DialogShell onClose={props.onClose}>
       <DialogPanel label={`多版本生成挑选：${node.title || "未命名"}`} size="xl" scroll maxHeight="90%">
         <DialogHeader
-          title={<><LayoutGrid size={17} className="text-accent" />多版本挑选</>}
+          title={<><LayoutGrid size={ICON_SIZE.md} className="text-accent" />多版本挑选</>}
           subtitle={node.title || "未命名"}
           onClose={props.onClose}
           closeLabel="关闭多版本挑选"
@@ -304,14 +312,14 @@ export function VariantPicker(props: {
                 cancelRef.current = true;
               }}
             >
-              <Square size={13} /> 取消
+              <Square size={ICON_SIZE.xs} /> 取消
             </Button>
           ) : (
             <Button variant="primary"
               aria-label="开始多版本生成"
               onClick={() => void start()}
             >
-              <Play size={15} />
+              <Play size={ICON_SIZE.sm} />
               {slots.length > 0 ? "重新生成" : `生成 ${count} 版`}
             </Button>
           )}
@@ -387,15 +395,15 @@ export function VariantPicker(props: {
                       <span className="flex h-full flex-col items-center justify-center gap-1.5 text-xs text-dim">
                         {slot.status === "error" ? (
                           <>
-                            <RefreshCw size={17} className="text-danger" />
+                            <RefreshCw size={ICON_SIZE.md} className="text-danger" />
                             失败，点重试
                           </>
                         ) : (
                           <>
                             {slot.status === "loading" ? (
-                              <Spinner size={17} className="text-accent" />
+                              <Spinner size={ICON_SIZE.md} className="text-accent" />
                             ) : (
-                              <Loader2 size={17} />
+                              <Loader2 size={ICON_SIZE.md} />
                             )}
                             {slot.status === "loading" ? "生成中…" : "排队中"}
                           </>
@@ -409,7 +417,7 @@ export function VariantPicker(props: {
                   </span>
                   {selected === i && slot.status === "done" && (
                     <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-on-accent">
-                      <Check size={15} />
+                      <Check size={ICON_SIZE.sm} />
                     </span>
                   )}
                   {slot.status === "done" && (

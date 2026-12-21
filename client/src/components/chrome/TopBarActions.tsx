@@ -1,5 +1,6 @@
 // Top-bar right capsule (review items 80-84/90/91): extracted
 import { Download, Eye, Moon, MoreHorizontal, Presentation, Search, Sun, Undo2 } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { t } from "../../lib/i18n";
 import { IconButton, ToggleChip } from "../ui/Button";
 import { Spinner } from "../ui/Feedback";
@@ -32,7 +33,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           }}
           className="glass-panel shrink-0 rounded-full"
         >
-          <Eye size={15} className="shrink-0" />
+          <Eye size={ICON_SIZE.sm} className="shrink-0" />
           <span className="whitespace-nowrap">{t("readOnlyExitPill")}</span>
         </ToggleChip>
       )}
@@ -46,7 +47,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           onClick={undo}
           className="sm:hidden"
         >
-          <Undo2 size={17} />
+          <Undo2 size={ICON_SIZE.md} />
         </IconButton>
         <IconButton
           variant="plain"
@@ -59,7 +60,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           }}
           className="hidden sm:flex"
         >
-          <Presentation size={17} />
+          <Presentation size={ICON_SIZE.md} />
         </IconButton>
         <IconButton
           variant="plain"
@@ -69,7 +70,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           onClick={onToggleTheme}
           className="hidden sm:flex"
         >
-          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+          {theme === "dark" ? <Sun size={ICON_SIZE.md} /> : <Moon size={ICON_SIZE.md} />}
         </IconButton>
         <IconButton
           variant="plain"
@@ -85,7 +86,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           }}
           className={showSearch ? "bg-surface-2" : ""}
         >
-          <Search size={17} />
+          <Search size={ICON_SIZE.md} />
         </IconButton>
         <div className="relative">
           <IconButton
@@ -111,7 +112,7 @@ export function TopBarActions(props: TopBarActionsProps) {
             }}
             className={showExportMenu ? "bg-surface-2" : ""}
           >
-            {exportBusy ? <Spinner size={17} /> : <Download size={17} />}
+            {exportBusy ? <Spinner size={ICON_SIZE.md} /> : <Download size={ICON_SIZE.md} />}
           </IconButton>
           {exportMenu}
         </div>
@@ -131,7 +132,7 @@ export function TopBarActions(props: TopBarActionsProps) {
             }}
             className={showTopMore ? "bg-surface-2" : ""}
           >
-            <MoreHorizontal size={17} />
+            <MoreHorizontal size={ICON_SIZE.md} />
           </IconButton>
           {moreMenu}
         </div>

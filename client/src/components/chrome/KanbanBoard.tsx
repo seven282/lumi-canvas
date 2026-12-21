@@ -1,5 +1,6 @@
 // Kanban board dialog （看板视图， v1.3.0): cards grouped by status
 import { ChevronLeft, ChevronRight, SquareKanban } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { KIND_META } from "../../lib/kind-meta";
 import { kanbanColumns, kanbanMoveTarget, kanbanSummary } from "../../lib/kanban";
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState } from "../../lib/card-due";
@@ -31,7 +32,7 @@ export function KanbanBoard(props: {
         <DialogHeader
           title={
             <>
-              <SquareKanban size={17} className="shrink-0 text-accent" />
+              <SquareKanban size={ICON_SIZE.md} className="shrink-0 text-accent" />
               看板视图
             </>
           }
@@ -115,7 +116,7 @@ export function KanbanBoard(props: {
                                 left !== null && props.onSetStatus(node, left)
                               }
                             >
-                              <ChevronLeft size={15} />
+                              <ChevronLeft size={ICON_SIZE.sm} />
                             </IconButton>
                             <DateField
                               ariaLabel={`设置 ${node.title || "卡片"} 的截止日期`}
@@ -131,7 +132,7 @@ export function KanbanBoard(props: {
                                 right !== null && props.onSetStatus(node, right)
                               }
                             >
-                              <ChevronRight size={15} />
+                              <ChevronRight size={ICON_SIZE.sm} />
                             </IconButton>
                           </div>
                         )}

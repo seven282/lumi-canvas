@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type OfflineQueueEntry } from "../../lib/reliability";
 import { KIND_META } from "../../lib/kind-meta";
@@ -42,13 +43,12 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
   if (!anyBanner) return null;
   // One vertical stack for every banner (review 149): sync
   // conflict first, then offline, connect/text hints, reminders.
-  // Previously connect/text/offline shared top-19 and the sync
-  // banner sat at top-17, so two pills overlapped unreadably.
+  // The stack shares the chrome content-top slot (v1.6.68).
   return (
-    <div className="absolute left-2 right-2 top-19 z-banner-stack mx-auto flex w-fit max-w-gutter flex-col items-center gap-2">
+    <div className="chrome-banner-stack absolute left-2 right-2 z-banner-stack mx-auto flex w-fit max-w-gutter flex-col items-center gap-2">
         {syncConflictNodeCount != null && (
           <div role="alert" className="glass-panel banner-in flex max-w-full items-center gap-2 rounded-full py-1.5 pl-3.5 pr-1.5 text-label font-medium">
-            <AlertTriangle size={15} className="shrink-0 text-warning" />
+            <AlertTriangle size={ICON_SIZE.sm} className="shrink-0 text-warning" />
             <span className="min-w-0 truncate" title={`画布已在别处更新（${syncConflictNodeCount} 张卡），刷新看最新版`}>画布已在别处更新（{syncConflictNodeCount} 张卡），刷新看最新版</span>
             <Button variant="primary" size="sm" className="shrink-0" aria-label="刷新画布到最新版" onClick={onSyncRefresh}>刷新</Button>
             <Button variant="ghost" size="sm" className="shrink-0" aria-label="暂不刷新，继续看当前版" onClick={onSyncDismiss}>先不刷</Button>
@@ -65,7 +65,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
               onClick={() => setConnectFromId(null)}
               variant="overlay" size={32} className="shrink-0 justify-center"
             >
-              <X size={15} />
+              <X size={ICON_SIZE.sm} />
             </IconButton>
           </div>
         )}
@@ -79,7 +79,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
               onClick={() => setTextToolArmed(false)}
               variant="overlay" size={32} className="shrink-0 justify-center"
             >
-              <X size={15} />
+              <X size={ICON_SIZE.sm} />
             </IconButton>
           </div>
         )}
@@ -91,7 +91,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
             aria-live="polite"
             className="banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg"
           >
-            <WifiOff size={15} className="shrink-0" />
+            <WifiOff size={ICON_SIZE.sm} className="shrink-0" />
             <span className="min-w-0">
               {!isOnline || usingCache
                 ? `离线中，编辑存本机${offlineQueue.length > 0 ? `（待同步 ${offlineQueue.length} 项）` : ""}，联网自动同步`
@@ -116,7 +116,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
             role="status"
             className="banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg"
           >
-            <Archive size={15} className="shrink-0" />
+            <Archive size={ICON_SIZE.sm} className="shrink-0" />
             <span className="min-w-0">{backupReminderLabel}，备份一份资产包更安心</span>
             <Button
               aria-label="去备份资产包"
@@ -130,7 +130,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
               onClick={onDismissBackupReminder}
               variant="overlay" size={32} className="shrink-0 justify-center"
             >
-              <X size={15} />
+              <X size={ICON_SIZE.sm} />
             </IconButton>
           </div>
         )}
@@ -139,7 +139,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
             role="status"
             className="banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg"
           >
-            <BellRing size={15} className="shrink-0" />
+            <BellRing size={ICON_SIZE.sm} className="shrink-0" />
             <span className="min-w-0">{cardReminderLabel}</span>
             <Button
               aria-label="打开日历视图看截止卡片"
@@ -153,7 +153,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
               onClick={onDismissCardReminder}
               variant="overlay" size={32} className="shrink-0 justify-center"
             >
-              <X size={15} />
+              <X size={ICON_SIZE.sm} />
             </IconButton>
           </div>
         )}

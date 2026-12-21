@@ -1,5 +1,6 @@
 // Top-bar 更多 menu, language row (review item 88): one row
 import { Languages } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { setLocale, t } from "../../lib/i18n";
 import { useLocale } from "../../hooks/useLocale";
 import { MenuItem } from "../ui/Menu";
@@ -14,7 +15,7 @@ export function TopBarLanguageMenu() {
       aria-label={next === "zh" ? t("switchToZh") : t("switchToEn")}
       onClick={() => setLocale(next)}
     >
-      <Languages size={17} className="shrink-0 text-dim" />
+      <Languages size={ICON_SIZE.md} className="shrink-0 text-dim" />
       {t("languageRow")}
       <span className="menu-hint" data-i18n-ignore>
         {locale === "zh" ? t("languageZh") : t("languageEn")}

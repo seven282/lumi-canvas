@@ -1,5 +1,6 @@
 // Tag cloud + smart cleanup suggestions （标签云 / 智能清理
 import { Sparkles, X } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Button, ToggleChip } from "../ui/Button";
 import {
 tagCloudFontSize,
@@ -47,7 +48,7 @@ export function CleanupSuggestions(props: {
   if (props.suggestions.length === 0) {
     return (
       <p className="flex w-full items-center gap-1.5 text-xs text-dim">
-        <Sparkles size={13} className="shrink-0 text-accent" />
+        <Sparkles size={ICON_SIZE.xs} className="shrink-0 text-accent" />
         智能清理：没发现未命名、空内容或重复标题，资产很整齐。
       </p>
     );
@@ -55,7 +56,7 @@ export function CleanupSuggestions(props: {
   return (
     <div className="w-full space-y-1" role="group" aria-label="智能清理建议">
       <p className="flex items-center gap-1.5 text-xs font-medium text-dim">
-        <Sparkles size={13} className="shrink-0 text-accent" />
+        <Sparkles size={ICON_SIZE.xs} className="shrink-0 text-accent" />
         智能清理建议（点一条只看这类卡，不会自动删）
         {props.activeKey && (
           <Button variant="ghost" size="sm" className="gap-0.5 text-accent"

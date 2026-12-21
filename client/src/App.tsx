@@ -211,7 +211,7 @@ export function App() {
     setShowAssets, setShowLayers, setShowTimeline, showNotice, updateNode,
   });
   const {
-    reorderShots, moveShotInTimeline, toggleShotLink, updateShapeStyle,
+    reorderShots, toggleShotLink, updateShapeStyle,
   } = useTimelineActions({
     activeBoardId, batchUpdateNodes, edges, invalidateBoard, patchBoard, nodes, showNotice,
     updateNode,
@@ -468,7 +468,7 @@ export function App() {
         />
         <TimelineDock
           addNode={addNode} animateViewport={animateViewport} canvasRef={canvasRef} canvasSize={canvasSize} edges={edges}
-          batchUpdateNodes={batchUpdateNodes} boardName={activeBoard?.name ?? ""} exportEditList={exportEditList} exportStoryboardBatch={exportStoryboardBatch} showNotice={showNotice} exportSubtitles={exportSubtitles} exportSubtitlesAss={exportSubtitlesAss} focusNode={focusNode} moveShotInTimeline={moveShotInTimeline} nodes={nodes} updateNode={updateNode}
+          batchUpdateNodes={batchUpdateNodes} boardName={activeBoard?.name ?? ""} exportEditList={exportEditList} exportStoryboardBatch={exportStoryboardBatch} showNotice={showNotice} exportSubtitles={exportSubtitles} exportSubtitlesAss={exportSubtitlesAss} focusNode={focusNode} nodes={nodes} updateNode={updateNode}
           readOnly={readOnly} reorderShots={reorderShots} selectedId={selectedId} selectedIds={selectedIds} setShowTimeline={setShowTimeline}
           setTimelinePreview={setTimelinePreview} showMinimap={showMinimap} showTimeline={showTimeline} timelinePreview={timelinePreview} viewport={viewport}
           runGenerationQueue={runGenerationQueue} logClient={logClient}

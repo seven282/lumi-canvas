@@ -1,10 +1,9 @@
 import { memo, useMemo, useState } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
-import { buildAdjacency, linkedFromAdjacency, shotImageNode, sortedShots } from "../../lib/node-utils";
+import { sortedShots } from "../../lib/node-utils";
 import { planShotGeneration } from "../../lib/shot-pipeline";
-import { exportMergedFilm } from "../../lib/film-export";
-import { api } from "../../api";
-import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "../../lib/save-file";
+import { useFilmExport } from "../../hooks/useFilmExport";
+import { ExportPreflight } from "../panels/timeline/ExportPreflight";
 import type { GenJob } from "../../lib/app-shared";
 import { type CanvasEdge, type CanvasNode, type Viewport } from "../../lib/types";
 import { Minimap } from "../panels/Minimap";
@@ -27,7 +26,6 @@ export const TimelineDock = memo(function TimelineDock(props: {
   updateNode: { mutate: (args: { id: number; data: Record<string, string> }) => void };
   batchUpdateNodes: { mutate: (args: { updates: { id: number; data: Record<string, string> }[] }) => void };
   focusNode: (node: CanvasNode) => void;
-  moveShotInTimeline: (shot: CanvasNode, dir: 1 | -1) => void;
   nodes: CanvasNode[];
   readOnly: boolean;
   reorderShots: (ordered: CanvasNode[]) => void;
@@ -44,12 +42,14 @@ export const TimelineDock = memo(function TimelineDock(props: {
 }) {
   const {
     addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList, exportStoryboardBatch, showNotice,
-    exportSubtitles, exportSubtitlesAss, boardName, updateNode, batchUpdateNodes, focusNode, moveShotInTimeline, nodes, readOnly, reorderShots,
+    exportSubtitles, exportSubtitlesAss, boardName, updateNode, batchUpdateNodes, focusNode, nodes, readOnly, reorderShots,
     selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
     timelinePreview, viewport, runGenerationQueue, logClient,
   } = props;
   const shots = useMemo(() => sortedShots(nodes), [nodes]);
-  const [filmExporting, setFilmExporting] = useState(false);
+  const film = useFilmExport({
+    shots, nodes, edges, boardName, showNotice, logClient,
+  });
   const [showVideoGen, setShowVideoGen] = useState(false);
   // Pipeline: per-shot generation queue (accepted shots skip,
   // only unchecked / needs-fix re-run — never whole-film).
@@ -66,43 +66,6 @@ export const TimelineDock = memo(function TimelineDock(props: {
       `逐镜生成完成 ${results.size}/${plan.jobs.length} 镜`,
     );
   };
-  // Pipeline: merged export with transitions/subtitles/audio mix.
-  const exportFilm = async () => {
-    if (filmExporting || shots.length === 0) return;
-    const filename = exportFileName(boardName || "画布", "成片", "mp4");
-    const target = await requestSaveTarget(filename);
-    if (target.kind === "cancelled") {
-      showNotice(saveNoticeText({ status: "cancelled", filename }));
-      return;
-    }
-    setFilmExporting(true);
-    try {
-      const adj = buildAdjacency(nodes, edges);
-      const audios = shots.flatMap((shot) =>
-        linkedFromAdjacency(adj, shot.id, ["audio"]).map((audio) => ({
-          id: audio.id, title: audio.title, data: audio.data,
-          shotId: shot.id, url: audio.imageUrl,
-        })));
-      const film = await exportMergedFilm(
-        await Promise.all(shots.map(async (shot) => ({
-          id: shot.id, title: shot.title, data: shot.data,
-          imageUrl: shotImageNode(shot, nodes, edges)?.imageUrl ?? null,
-          videoUrl: shot.data.genVideoKey
-            ? (await api.getShotVideoUrl({ nodeId: shot.id }).catch(() => ({ url: "" }))).url || null
-            : null,
-        }))),
-        audios,
-      );
-      const actualName = filename.replace(/\.mp4$/, `.${film.ext}`);
-      const result = await saveBlob(film.blob, actualName, target);
-      logClient("合并导出成片", `${shots.length} 镜 · ${film.totalSec} 秒 · ${result.filename}`);
-      showNotice(saveNoticeText(result, `${shots.length} 镜合并 · ${film.totalSec} 秒 · 转场字幕配乐音效已混音`));
-    } catch (e) {
-      showNotice(e instanceof Error ? e.message : "合并导出失败，请再试一次");
-    } finally {
-      setFilmExporting(false);
-    }
-  };
   return (
     <>
         {showTimeline && (
@@ -113,7 +76,6 @@ export const TimelineDock = memo(function TimelineDock(props: {
             selectedId={selectedId}
             readOnly={readOnly}
             onSelect={(shot) => focusNode(shot)}
-            onMove={(shot, dir) => moveShotInTimeline(shot, dir)}
             onReorder={(ordered) => reorderShots(ordered)}
             onPreview={() => setTimelinePreview(true)}
             onExportSrt={() => void exportSubtitles()}
@@ -144,8 +106,8 @@ export const TimelineDock = memo(function TimelineDock(props: {
             }}
             onGenerateShots={() => void generateShots()}
             onVideoGenShots={() => setShowVideoGen(true)}
-            onExportFilm={() => void exportFilm()}
-            filmExporting={filmExporting}
+            onExportFilm={film.openPreflight}
+            filmExporting={film.exporting}
             boardName={boardName}
             showNotice={showNotice}
             onAddShot={() => addNode("shot")}
@@ -187,6 +149,23 @@ export const TimelineDock = memo(function TimelineDock(props: {
               );
             }}
             onClose={() => setShowTimeline(false)}
+          />
+        )}
+        {film.open && (
+          <ExportPreflight
+            preflight={film.preflight} mode={film.mode}
+            exporting={film.exporting} progress={film.progress}
+            finalTitle={film.finalTitle}
+            onMode={film.setMode}
+            onExport={() => void film.exportFilm()}
+            onCancelExport={film.cancelExport}
+            onDownloadFinal={() => void film.downloadFinal()}
+            onLocate={(shotId) => {
+              const shot = shots.find((x) => x.id === shotId);
+              if (shot) focusNode(shot);
+              film.close();
+            }}
+            onClose={film.close}
           />
         )}
         {showVideoGen && (

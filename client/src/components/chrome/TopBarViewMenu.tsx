@@ -1,5 +1,6 @@
 // Top-bar 更多 menu, view entries （演示 / 看板 / 日历 / 甘特）.
 import type { ReactNode } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { CalendarDays, ChartGantt, Check, Presentation, SquareKanban } from "lucide-react";
 import { MenuItem } from "../ui/Menu";
 import type { BoardView } from "./BoardDialogs";
@@ -23,7 +24,7 @@ export function TopBarViewMenu(props: {
       {icon}
       {label}
       {props.boardView === view
-        ? <Check size={15} className="menu-hint" />
+        ? <Check size={ICON_SIZE.sm} className="menu-hint" />
         : <span className="menu-hint">{hint}</span>}
     </MenuItem>
   );
@@ -32,16 +33,16 @@ export function TopBarViewMenu(props: {
       <MenuItem type="button" role="menuitem" className="sm:hidden"
         aria-label="演示模式：隐藏工具栏，逐张走卡片"
         onClick={() => { props.onCloseMenu(); props.onStartPresentation(); }}>
-        <Presentation size={17} className={iconCls} />
+        <Presentation size={ICON_SIZE.md} className={iconCls} />
         演示模式
         <span className="menu-hint">逐张走卡</span>
       </MenuItem>
       {viewItem("kanban", "看板视图", "看板视图：按状态分列管理卡片和截止日期",
-        "状态分列", <SquareKanban size={17} className={iconCls} />, props.onOpenKanban)}
+        "状态分列", <SquareKanban size={ICON_SIZE.md} className={iconCls} />, props.onOpenKanban)}
       {viewItem("calendar", "日历视图", "日历视图：按截止日期看卡片和提醒",
-        "截止排期", <CalendarDays size={17} className={iconCls} />, props.onOpenCalendar)}
+        "截止排期", <CalendarDays size={ICON_SIZE.md} className={iconCls} />, props.onOpenCalendar)}
       {viewItem("gantt", "甘特图", "甘特图：按开始和截止日期看时间条与卡片依赖",
-        "排期依赖", <ChartGantt size={17} className={iconCls} />, props.onOpenGantt)}
+        "排期依赖", <ChartGantt size={ICON_SIZE.md} className={iconCls} />, props.onOpenGantt)}
     </>
   );
 }

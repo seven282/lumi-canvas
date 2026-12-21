@@ -1,4 +1,4 @@
-import { ANIMATABLE_KINDS } from "../../../lib/anim-export";
+import { ANIMATABLE_KINDS } from "../../../lib/anim-export"; import { ICON_SIZE } from "../../../lib/tokens";
 import { animSettingsOf, animLabel } from "../../../lib/animation";
 import { clamp } from "../../../lib/primitives";
 
@@ -73,7 +73,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     }
                   >
                     预设
-                    <ChevronDown size={13} />
+                    <ChevronDown size={ICON_SIZE.xs} />
                   </DarkBarButton>
                   <DarkBarDivider />
                   <DarkBarButton
@@ -88,7 +88,7 @@ export function CardTopBar(input: CardTopBarProps) {
                       })
                     }
                   >
-                    <Minus size={15} />
+                    <Minus size={ICON_SIZE.sm} />
                   </DarkBarButton>
                   <span
                     aria-label={`当前字号 ${Math.round(textStyle.fontSize)}`}
@@ -108,7 +108,7 @@ export function CardTopBar(input: CardTopBarProps) {
                       })
                     }
                   >
-                    <Plus size={15} />
+                    <Plus size={ICON_SIZE.sm} />
                   </DarkBarButton>
                   <DarkBarButton
                     type="button"
@@ -120,7 +120,7 @@ export function CardTopBar(input: CardTopBarProps) {
                       props.onTextStyle({ bold: !textStyle.bold, preset: "" })
                     }
                   >
-                    <Bold size={17} />
+                    <Bold size={ICON_SIZE.md} />
                   </DarkBarButton>
                   <DarkBarButton
                     type="button"
@@ -146,11 +146,11 @@ export function CardTopBar(input: CardTopBarProps) {
                     }
                   >
                     {textStyle.align === "left" ? (
-                      <AlignLeft size={17} />
+                      <AlignLeft size={ICON_SIZE.md} />
                     ) : textStyle.align === "center" ? (
-                      <AlignCenter size={17} />
+                      <AlignCenter size={ICON_SIZE.md} />
                     ) : (
-                      <AlignRight size={17} />
+                      <AlignRight size={ICON_SIZE.md} />
                     )}
                   </DarkBarButton>
                   <DarkBarDivider />
@@ -224,7 +224,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => setShapeMenu((m) => (m === "type" ? null : "type"))}
                   >
-                    <Shapes size={17} />
+                    <Shapes size={ICON_SIZE.md} />
                   </DarkBarButton>
                   <DarkBarButton
                     type="button"
@@ -256,7 +256,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => props.onShapeStyle({ rotation: ((shapeStyle.rotation - 15 + 540) % 360) - 180 })}
                   >
-                    <RotateCcw size={15} />
+                    <RotateCcw size={ICON_SIZE.sm} />
                   </DarkBarButton>
                   <span aria-label={`当前旋转 ${Math.round(shapeStyle.rotation)} 度`} className="min-w-8.5 text-center text-xs font-medium tabular-nums">
                     {Math.round(shapeStyle.rotation)}°
@@ -268,7 +268,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => props.onShapeStyle({ rotation: ((shapeStyle.rotation + 15 + 540) % 360) - 180 })}
                   >
-                    <RotateCw size={15} />
+                    <RotateCw size={ICON_SIZE.sm} />
                   </DarkBarButton>
                   <DarkBarDivider />
                 </>
@@ -281,7 +281,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onPickAudio}
                 >
-                  <Upload size={17} />
+                  <Upload size={ICON_SIZE.md} />
                 </DarkBarButton>
               )}
               {isLottie && (
@@ -292,7 +292,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onPickLottie}
                 >
-                  <Upload size={17} />
+                  <Upload size={ICON_SIZE.md} />
                 </DarkBarButton>
               )}
               {isLottie && node.imageUrl && (
@@ -303,7 +303,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onExportLottie}
                 >
-                  <Download size={17} />
+                  <Download size={ICON_SIZE.md} />
                 </DarkBarButton>
               )}
               {isUi && (
@@ -314,7 +314,7 @@ export function CardTopBar(input: CardTopBarProps) {
 
                   onClick={props.onOpenUiDesign}
                 >
-                  <LayoutDashboard size={17} className="text-cat-orange" />
+                  <LayoutDashboard size={ICON_SIZE.md} className="text-cat-orange" />
                   UI 设计
                 </DarkBarButton>
               )}
@@ -326,7 +326,7 @@ export function CardTopBar(input: CardTopBarProps) {
 
                   onClick={props.onOpenPrototype}
                 >
-                  <Play size={15} className="text-cat-orange" />
+                  <Play size={ICON_SIZE.sm} className="text-cat-orange" />
                   原型
                 </DarkBarButton>
               )}
@@ -352,9 +352,9 @@ export function CardTopBar(input: CardTopBarProps) {
                   onClick={props.onGenerate}
                 >
                   {props.generating ? (
-                    <Spinner size={17} />
+                    <Spinner size={ICON_SIZE.md} />
                   ) : (
-                    <Sparkles size={17} className="text-cat-orange" />
+                    <Sparkles size={ICON_SIZE.md} className="text-cat-orange" />
                   )}
                 </DarkBarButton>
               )}
@@ -366,7 +366,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onMultiAngle}
                 >
-                  <Rotate3d size={17} />
+                  <Rotate3d size={ICON_SIZE.md} />
                 </DarkBarButton>
               )}
               {(node.kind === "image" || node.kind === "subject") && node.imageUrl && (
@@ -377,7 +377,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onMultiAngle}
                 >
-                  <Rotate3d size={17} />
+                  <Rotate3d size={ICON_SIZE.md} />
                 </DarkBarButton>
               )}
               {node.kind === "shot" && (
@@ -388,7 +388,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onOpenFrames}
                 >
-                  <Film size={17} />
+                  <Film size={ICON_SIZE.md} />
                 </DarkBarButton>
               )}
               {hasImage && !node.imageUrl && (
@@ -400,7 +400,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onPickImage}
                 >
-                  <Upload size={17} />
+                  <Upload size={ICON_SIZE.md} />
                 </DarkBarButton>
               )}
               {hasImage && node.imageUrl && (
@@ -412,7 +412,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => props.onExportPng("transparent")}
                   >
-                    <ScissorsLineDashed size={17} />
+                    <ScissorsLineDashed size={ICON_SIZE.md} />
                   </DarkBarButton>
                   <DarkBarButton
                     type="button"
@@ -421,7 +421,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => props.onEditImage("upscale")}
                   >
-                    <Scaling size={17} />
+                    <Scaling size={ICON_SIZE.md} />
                   </DarkBarButton>
                   <DarkBarButton
                     type="button"
@@ -430,7 +430,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={() => props.onEditImage("crop")}
                   >
-                    <SquarePen size={17} />
+                    <SquarePen size={ICON_SIZE.md} />
                   </DarkBarButton>
                 </>
               )}
@@ -446,7 +446,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onOpenAnim}
                 >
-                  <Play size={17} className="text-cat-orange" />
+                  <Play size={ICON_SIZE.md} className="text-cat-orange" />
                 </DarkBarButton>
               )}
               {isFrame ? (
@@ -457,7 +457,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onExportGroup}
                 >
-                  <Download size={17} />
+                  <Download size={ICON_SIZE.md} />
                 </DarkBarButton>
               ) : isAdapterKind ? (
                 <DarkBarButton
@@ -467,7 +467,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onExportWorkflow}
                 >
-                  <Download size={17} />
+                  <Download size={ICON_SIZE.md} />
                 </DarkBarButton>
               ) : hasImage && node.imageUrl ? (
                 <DarkBarButton
@@ -477,7 +477,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={() => props.onExportPng("original")}
                 >
-                  <Download size={17} />
+                  <Download size={ICON_SIZE.md} />
                 </DarkBarButton>
               ) : copyInBar ? (
                 <DarkBarButton
@@ -491,7 +491,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   iconOnly
                   onClick={props.onCopy}
                 >
-                  <Copy size={17} />
+                  <Copy size={ICON_SIZE.md} />
                 </DarkBarButton>
               ) : null}
               {(node.kind === "character" || node.kind === "subject") && (
@@ -513,7 +513,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     iconOnly
                     onClick={props.onToggleLock}
                   >
-                    {lockedCard ? <ShieldCheck size={17} /> : <Shield size={17} />}
+                    {lockedCard ? <ShieldCheck size={ICON_SIZE.md} /> : <Shield size={ICON_SIZE.md} />}
                   </DarkBarButton>
                 </>
               )}
@@ -529,7 +529,7 @@ export function CardTopBar(input: CardTopBarProps) {
               iconOnly className="shrink-0"
               onClick={props.onToggleLayerLock}
             >
-              {layerLocked ? <Lock size={17} /> : <LockOpen size={17} />}
+              {layerLocked ? <Lock size={ICON_SIZE.md} /> : <LockOpen size={ICON_SIZE.md} />}
             </DarkBarButton>
             <DarkBarButton
               type="button"
@@ -539,7 +539,7 @@ export function CardTopBar(input: CardTopBarProps) {
               iconOnly className="shrink-0"
               onClick={props.onToggleInspector}
             >
-              <SlidersHorizontal size={17} />
+              <SlidersHorizontal size={ICON_SIZE.md} />
             </DarkBarButton>
             <div ref={moreRef} className="relative shrink-0">
               <DarkBarButton
@@ -555,7 +555,7 @@ export function CardTopBar(input: CardTopBarProps) {
                   setConfirmDeleteGroup(false);
                 }}
               >
-                <MoreHorizontal size={17} />
+                <MoreHorizontal size={ICON_SIZE.md} />
               </DarkBarButton>
               <MoreCardMenu
                 menuUp={menuUp} menuMaxH={menuMaxH} confirmDelete={confirmDelete} confirmDeleteGroup={confirmDeleteGroup} copyInBar={copyInBar} favorite={favorite}

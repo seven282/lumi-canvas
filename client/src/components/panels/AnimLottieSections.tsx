@@ -1,5 +1,7 @@
 // Lottie sections (v1.3.9 review split): player + inspector section,
 import { sanitizeFileBase } from "../../lib/primitives";
+import { ICON_SIZE } from "../../lib/tokens";
+import { fetchRequired } from "../../lib/export-fetch";
 import { LOTTIE_SPEEDS, type LottieLoop, type LottieSettings, buildLottieHtmlPage, lottieSettingsOf, lottieSettingsToData, lottieSummaryOf, parseLottieJson } from "../../lib/lottie";
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { type CanvasNode } from "../../lib/types";
@@ -23,7 +25,7 @@ export const lottieTextCache = new Map<string, Promise<string>>();
 export function fetchLottieText(url: string): Promise<string> {
   let p = lottieTextCache.get(url);
   if (!p) {
-    p = fetch(url).then(async (res) => {
+    p = fetchRequired(url).then(async (res) => {
       if (!res.ok) throw new Error("fetch failed");
       return res.text();
     });
@@ -194,7 +196,7 @@ export function LottieSection(props: {
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-1.5 px-4 text-center text-xs text-dim">
-            <CirclePlay size={22} strokeWidth={1.6} />
+            <CirclePlay size={ICON_SIZE.lg} strokeWidth={1.6} />
             还没上传动画，点下面「上传 Lottie JSON」
           </div>
         )}
@@ -209,7 +211,7 @@ export function LottieSection(props: {
           onClick={toggle}
           variant="accent" className="shrink-0 justify-center"
         >
-          {playing ? <Pause size={15} /> : <Play size={15} />}
+          {playing ? <Pause size={ICON_SIZE.sm} /> : <Play size={ICON_SIZE.sm} />}
         </IconButton>
         <span className="min-w-0 flex-1 truncate text-xs text-dim" title={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}>
           {props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}
@@ -236,7 +238,7 @@ export function LottieSection(props: {
           disabled={!props.node.imageUrl || busy != null}
           onClick={() => void runExport("json")}
         >
-          {busy === "json" ? <Spinner size={15} /> : <Download size={15} />}
+          {busy === "json" ? <Spinner size={ICON_SIZE.sm} /> : <Download size={ICON_SIZE.sm} />}
           Lottie JSON
         </Button>
         <Button variant="ghost" size="sm" className="gap-1"
@@ -244,7 +246,7 @@ export function LottieSection(props: {
           disabled={!props.node.imageUrl || busy != null}
           onClick={() => void runExport("html")}
         >
-          {busy === "html" ? <Spinner size={15} /> : <Download size={15} />}
+          {busy === "html" ? <Spinner size={ICON_SIZE.sm} /> : <Download size={ICON_SIZE.sm} />}
           HTML 播放页
         </Button>
       </div>
@@ -252,7 +254,7 @@ export function LottieSection(props: {
         aria-label={props.node.imageUrl ? "替换 Lottie 动画文件" : "上传 Lottie JSON 动画文件"}
         onClick={props.onPickLottie}
       >
-        <Upload size={15} /> {props.node.imageUrl ? "替换动画文件" : "上传 Lottie JSON"}
+        <Upload size={ICON_SIZE.sm} /> {props.node.imageUrl ? "替换动画文件" : "上传 Lottie JSON"}
       </Button>
       <p className="ui-hint-mt2">
         画布上自动播放；导出 JSON 完整无损，表达式不在画布运行。

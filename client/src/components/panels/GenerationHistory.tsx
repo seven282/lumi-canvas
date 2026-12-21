@@ -2,6 +2,7 @@
 // thumbnails, two-up compare, place/apply/frame/delete actions.
 // State and mutations stay in the generate panel; this renders.
 import { formatDate, localeTag } from "../../lib/i18n";
+import { ICON_SIZE } from "../../lib/tokens";
 import { Image as ImageIcon } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
 import { Button, TileButton, ToggleChip } from "../ui/Button";
@@ -63,7 +64,7 @@ export function GenerationHistory(props: {
                     />
                   ) : (
                     <span className="flex h-12 w-12 items-center justify-center bg-surface-2 text-dim">
-                      <ImageIcon size={17} />
+                      <ImageIcon size={ICON_SIZE.md} />
                     </span>
                   )}
                 </TileButton>

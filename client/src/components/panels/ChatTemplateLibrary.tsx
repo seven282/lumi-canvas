@@ -7,6 +7,7 @@ templatesForContext,
 type ChatTemplate,
 type ChatTemplateContext,
 } from "../../lib/chat-templates";
+import { ICON_SIZE } from "../../lib/tokens";
 import {
 readChatTemplateFavorites,
 readChatTemplateRecents,
@@ -69,7 +70,7 @@ export function ChatTemplateLibrary(props: {
           onClick={() => toggleFavorite(tpl)}
           size={32} active={fav} className="shrink-0 justify-center min-h-0"
         >
-          <Star size={15} fill={fav ? "currentColor" : "none"} />
+          <Star size={ICON_SIZE.sm} fill={fav ? "currentColor" : "none"} />
         </IconButton>
       </div>
     );
@@ -94,7 +95,7 @@ export function ChatTemplateLibrary(props: {
           onClick={() => setOpen((v) => !v)}
           size="sm" className="shrink-0 min-h-0"
         >
-          <LayoutTemplate size={13} />
+          <LayoutTemplate size={ICON_SIZE.xs} />
           {open ? "收起模板" : "模板"}
         </ToggleChip>
         {quick.map((tpl) => (

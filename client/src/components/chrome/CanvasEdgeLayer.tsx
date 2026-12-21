@@ -7,7 +7,7 @@ import { clamp } from "../../lib/primitives";
 import { KIND_META } from "../../lib/kind-meta";
 import { edgeDisplayLabel } from "../../lib/node-utils";
 import { type Kind } from "../../lib/types";
-import { CANVAS_Z } from "../../lib/tokens";
+import { CANVAS_Z, ICON_SIZE } from "../../lib/tokens";
 import { MenuItem } from "../ui/Menu";
 import { IconButton, ToggleChip } from "../ui/Button";
 import { Plus } from "lucide-react";
@@ -199,7 +199,7 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
             }
             variant="bordered" size={24} className="min-h-0"
           >
-            <Plus size={15} />
+            <Plus size={ICON_SIZE.sm} />
           </IconButton>
           {edgeInsertId === edge.id && (
             <div

@@ -1,6 +1,8 @@
 import { parseAnnotations } from "../../../lib/image-hash-annotations";
+import { ICON_SIZE } from "../../../lib/tokens";
 import { shotSeqLabel, isLocked, isPinned } from "../../../lib/node-utils";
 import { videoModelOf } from "../../../lib/video";
+import { resolveShotMedia, shotRoleOf, SHOT_ROLE_LABEL } from "../../../lib/shot-media";
 import { FavoriteStar, Spinner } from "../../ui/Feedback";
 import { LinkifiedText } from "../../ui/LinkifiedText";
 import { SafeImage } from "../SafeImage";
@@ -52,6 +54,11 @@ export function GenericCardBody(input: {
               镜 {shotSeqLabel(node, props.shotIndex)}
             </span>
           )}
+          {node.kind === "shot" && shotRoleOf(node) !== "timeline" && (
+            <span className="shrink-0 rounded-full bg-surface-2 px-1.5 py-0.5 font-semibold text-dim">
+              {SHOT_ROLE_LABEL[shotRoleOf(node)]}
+            </span>
+          )}
           {node.kind === "shot" && node.data.shotSize && (
             <span className="shrink-0">{node.data.shotSize}</span>
           )}
@@ -69,7 +76,7 @@ export function GenericCardBody(input: {
             </span>
           )}
           {isPinned(node) && (
-            <Pin size={13} className="shrink-0 text-accent" aria-label="已置顶" />
+            <Pin size={ICON_SIZE.xs} className="shrink-0 text-accent" aria-label="已置顶" />
           )}
           {node.kind === "ipadapter" && (
             <span className="ml-auto tabular-nums">权重 {node.data.weight || "0.8"}</span>
@@ -94,7 +101,7 @@ export function GenericCardBody(input: {
             </span>
           )}
           {favorite && (
-            <FavoriteStar size={13} label="已收藏" className="ml-auto shrink-0" />
+            <FavoriteStar size={ICON_SIZE.xs} label="已收藏" className="ml-auto shrink-0" />
           )}
           {props.connectSource && (
             <span className="ml-auto font-medium text-accent">连线中…</span>
@@ -106,18 +113,16 @@ export function GenericCardBody(input: {
             <video
               className="absolute inset-0 h-full w-full object-contain"
               src={node.genVideoUrl}
-              poster={props.coverUrl ?? node.imageUrl ?? undefined}
+              poster={node.thumbUrl ?? props.coverUrl ?? undefined}
               controls
               playsInline
-              preload="metadata"
+              preload="none"
               aria-label={node.data.finalFilm === "1" ? "播放成片" : "播放镜头成片"}
               onPointerDown={(e) => e.stopPropagation()}
             />
-            {node.data.genStatus && (
-              <span className="pointer-events-none absolute left-2 top-2 z-raised rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
-                {node.data.genStatus}
-              </span>
-            )}
+            <span className="pointer-events-none absolute left-2 top-2 z-raised rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
+              {resolveShotMedia(node, props.coverUrl ?? node.imageUrl).label}
+            </span>
           </div>
         )}
         {(hasImage || props.coverUrl) && !node.genVideoUrl &&
@@ -141,7 +146,7 @@ export function GenericCardBody(input: {
             </div>
           ) : (
             <div data-i18n-force className={`mx-3.5 flex min-h-22 flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-surface-2 px-3 text-center text-xs text-dim ${hasMeta ? "mt-2.5" : "mt-3.5"}`} style={layerVis("image")}>
-              <ImagePlus size={22} strokeWidth={1.6} />
+              <ImagePlus size={ICON_SIZE.lg} strokeWidth={1.6} />
               {node.kind === "subject"
                 ? "点顶栏上传主体图或生成"
                 : node.kind === "character"
@@ -164,7 +169,7 @@ export function GenericCardBody(input: {
         )}
         {props.generating && (
           <div data-i18n-force className="mx-3.5 mt-2.5 flex items-center gap-2 rounded-xl bg-accent-soft px-3 py-2 text-xs font-medium text-accent">
-            <Spinner size={15} />
+            <Spinner size={ICON_SIZE.sm} />
             AI 生成中…
           </div>
         )}

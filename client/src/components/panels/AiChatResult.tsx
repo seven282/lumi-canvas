@@ -1,9 +1,10 @@
 // AI chat sent-log + assistant result (v1.4.0 split from
 // AiChatComposer.tsx): write-back / create-shots / save-note.
 import { copyText } from "../../lib/app-shared";
+import { ICON_SIZE } from "../../lib/tokens";
 import { type CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
-import { Spinner } from "../ui/Feedback";
+import { LoadingState, Spinner } from "../ui/Feedback";
 import { Clapperboard } from "lucide-react";
 
 export interface AiChatResultData {
@@ -56,9 +57,7 @@ export function AiChatResult(props: {
             </div>
           ))}
           {props.aiPending && (
-            <p className="flex items-center gap-1.5 text-xs text-dim">
-              <Spinner size={13} /> AI 正在看这张卡…
-            </p>
+            <LoadingState label="AI 正在看这张卡…" className="text-xs" />
           )}
           {aiResult && aiNode && aiResult.nodeId === aiNode.id && (
             <div className="rounded-card bg-surface-2 p-2.5">
@@ -107,9 +106,9 @@ export function AiChatResult(props: {
                       onClick={() => void createAiShots()}
                     >
                       {aiCreatingShots ? (
-                        <Spinner size={13} />
+                        <Spinner size={ICON_SIZE.xs} />
                       ) : (
-                        <Clapperboard size={13} />
+                        <Clapperboard size={ICON_SIZE.xs} />
                       )}
                       创建 {aiResult.shots.length} 张镜头卡
                     </Button>

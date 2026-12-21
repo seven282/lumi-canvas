@@ -4,6 +4,95 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.68] - 2026-12-21
+
+### 顶栏和侧栏布局修复
+
+- 外框锚定：画布壳层改填宿主根容器的 padded content box，
+  不再 `fixed + 100dvh` 绕过宿主顶栏/底栏占位；生成根与
+  hatch 根封死滚动，崩溃页同步锚定壳层。
+- 根滚动复位：新增 `lib/shell-layout`，聚焦、弹窗、
+  `scrollIntoView`、窗口/visualViewport 变化后自动把
+  document/body/宿主根滚动清零，面板与侧栏内部滚动不受影响。
+- chrome 几何统一：顶栏、侧栏、横幅、侧面板、小地图、
+  时间线、缩放栏、AI 胶囊、搜索/演示条共用 `--chrome-*`
+  令牌与槽位类，删除壳内重复 safe-area/top/bottom 定位；
+  菜单高度改按宿主可见壳高计算。
+- 侧栏：高度按画布实际高度百分比封顶，打开和窗口变化时
+  回到顶部，首个「选择」工具不再被内部滚动带出。
+- 几何回归：新增 `tests/shell-layout-1668.test.ts`，覆盖
+  时间线/导出预检/AI 输入类聚焦偏移复位、顶栏/首工具/
+  底栏几何契约与统一槽位；发布后待用户在原 Windows
+  位置复查确认。
+
+### 代码审查第 13 轮 37 项接管执行（#409-#445）
+
+- 数据正确性：importCards 加 board rev CAS、同名/重复
+  importKey 明确失败、导入剥离 server-owned 字段且更新
+  保留真视频；视频建任务前 CAS 占位 + 幂等键、提交结果
+  未知不重复付费、损坏 data 拒绝写回；删卡按服务端实际
+  结果提示；getNodeRow 只吞 not-found；快照修剪回收 blob；
+  批量删边一板一条语句；离线缓存同 rev 只写一次。
+- 体验一致性：AI 生成图客户端补 480px 缩略图
+  （`setNodeThumbnail`，共 81 个 action）；图层卡片列表
+  窗口化 120 行 + memo 行；密集触控目标粗指针真实 44px；
+  Spinner 统一 status 语义 + LoadingState；i18n 字典去重
+  27 条并加棘轮；访客不再写活动日志；getHealth 只读 +
+  告警去重；getBoard rev sandwich 快照；blob 删除双检 +
+  同 key 串行（平台无 CAS，剩余竞态见 ENGINEERING）；
+  批量压缩 200 张/256MB 上限 + 取消；连线走廊二分 +
+  签名缓存 + 分批淘汰；hooks 缺失依赖近似分析棘轮；
+  CI 摘要明示与本地门禁差距（平台限制）。
+- 长期工程：图标尺寸 577 处令牌化；源码断言 74→65；
+  类型 SCC 7→6；lint 929→859 行；ui-design-export 拆
+  glyph 表；tooltip aria-describedby + Esc；
+  forced-colors/对比/减透明适配；迁移 0018 模型名去重
+  安全网；BYOK 非全局网段补全；覆盖下限上调
+  （components+hooks 9.4/8.2）。单包体积与首开整板为
+  平台/正确性取舍，预算按实测小步上调并记录。
+- 全量门禁：1291 测试通过，核心覆盖行 84.20%。
+
+## [1.6.67] - 2026-12-21
+
+### 真视频回填 + 导出预检 + 时间线重构
+
+- 镜头角色：新增 `data.shotRole`（timeline/reference/cover/
+  final；finalFilm=1 视为 final，legacy 分镜参考按 importKey/
+  标题识别）。时间线、逐镜生成、预览、质检计数与合并导出
+  只认 timeline；参考/封面/成片不计入时长。新建镜头默认
+  timeline，属性检查区可设参考/恢复分镜，卡面显示角色徽标。
+  当前画布恢复为 4 镜、12 秒。
+- 统一媒体解析 `lib/shot-media`：已验收/生成视频 > 导入
+  视频 > 首帧图片动画 > 缺失，卡面/时间线/预览/导出共用；
+  时间线每镜显示真视频/图片动画/待生成/生成中/失败/已验收
+  徽标与播放标识，预览优先播逐镜真视频。
+- 生成状态持久化：图生视频提交/轮询/成功/失败写入镜头
+  data（genStatus/genTaskId/genError/genUpdatedAt，服务端
+  字段防伪），关弹窗/刷新后读回状态与已有成片，可继续
+  等待；attachFinalFilm 返回可验证 manifest（final + 每镜
+  clip 是否挂载），参考卡拒绝被标记为分镜。
+- 导出预检：合并导出先出逐镜清单（来源/时长/状态/分辨率）
+  与真视频/图片动画/缺失汇总；真视频成片（缺一镜禁用并
+  定位）、图片动画预览、混合导出（逐镜明示兜底）三模式。
+  视频读取/解码失败报具体镜头，不再静默换图；导出进度
+  可见可取消，文件名带模式后缀；已有成片在同一入口
+  下载成片/重新合并。
+- 时间线布局：底部编辑器式面板，固定工具栏（标题/总时长/
+  媒体汇总/预览/关闭），收起/半屏/全屏三档，轨道始终固定
+  可见；镜头页默认只留生成入口、媒体汇总与当前镜摘要，
+  节奏/配乐/情绪曲线/依赖/成片检查收进质检折叠区；时间
+  标尺+播放头，四轨共用 timeline-geometry 宽度（严格按
+  时长比例），去掉轨道卡左右箭头与重复转场文字，拖拽
+  排序 + 片段间转场芯片。
+- 性能预算小步：JS 1.5565→1.5735MB、CSS 101.9→103.4KB
+  （实测 1,572,878/103,154，无死代码可置换，理由记
+  check-bundle）。
+- 组件工程化：TimelinePanel 拆为 Shell/Header/Inspector/
+  Tracks/ExportPreflight（panels/timeline/），TimelineDock
+  只编排，导出状态进 hooks/useFilmExport，纯逻辑进 lib
+  （shot-media/timeline-geometry/export-preflight），独立
+  styles/timeline.css；中英文文案与帮助同步。
+
 ## [1.6.66] - 2026-12-21
 
 ### 背景统一检查 + 背景色可调

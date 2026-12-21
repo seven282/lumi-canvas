@@ -2,6 +2,7 @@
 // bottom bar walks the board card by card. Arrow keys / space step,
 // Esc exits; touch targets stay thumb-sized on phones.
 import { memo } from "react";
+import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { useEffect } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -10,6 +11,7 @@ presentationLabel,
 presentationProgress,
 } from "../../lib/presentation";
 import { IconButton } from "../ui/Button";
+import { ProgressBar } from "../ui/Feedback";
 
 export const PresentationBar = memo(function PresentationBar(props: {
   index: number;
@@ -34,30 +36,20 @@ export const PresentationBar = memo(function PresentationBar(props: {
     <div
       role="toolbar"
       aria-label="演示模式"
-      className="glass-panel banner-in absolute inset-x-3 bottom-safe-offset-4 z-panel mx-auto flex max-w-140 items-center gap-2 rounded-full px-2 py-1.5 sm:bottom-6"
+      className="chrome-presentation glass-panel banner-in absolute inset-x-3 z-panel mx-auto flex max-w-140 items-center gap-2 rounded-full px-2 py-1.5"
     >
       <IconButton
         aria-label="上一张"
         onClick={() => onStep(-1)}
         variant="plain" size={40} className="shrink-0 justify-center"
       >
-        <ChevronLeft size={17} />
+        <ChevronLeft size={ICON_SIZE.md} />
       </IconButton>
       <div className="min-w-0 flex-1">
         <p className="truncate text-center text-label font-semibold" title={props.title || "未命名"} data-i18n-ignore={props.title ? true : undefined}>
           {props.title || "未命名"}
         </p>
-        <div
-          className="mx-auto mt-1 h-1 max-w-55 overflow-hidden rounded-full bg-surface-2"
-          aria-hidden="true"
-        >
-          <div
-            className="h-full rounded-full bg-accent trans-width dur-panel"
-            style={{
-              width: `${presentationProgress(props.index, props.total) * 100}%`,
-            }}
-          />
-        </div>
+        <ProgressBar pct={presentationProgress(props.index, props.total) * 100} label="演示进度" className="mx-auto mt-1 max-w-55" />
         <p className="pt-0.5 text-center text-xs tabular-nums text-dim">
           {presentationLabel(props.index, props.total)} · 方向键翻页 · Esc 退出
         </p>
@@ -67,14 +59,14 @@ export const PresentationBar = memo(function PresentationBar(props: {
         onClick={() => onStep(1)}
         variant="plain" size={40} className="shrink-0 justify-center"
       >
-        <ChevronRight size={17} />
+        <ChevronRight size={ICON_SIZE.md} />
       </IconButton>
       <IconButton
         aria-label="退出演示模式"
         onClick={onExit}
         variant="plain" size={40} className="shrink-0 justify-center"
       >
-        <X size={17} />
+        <X size={ICON_SIZE.md} />
       </IconButton>
     </div>
   );
