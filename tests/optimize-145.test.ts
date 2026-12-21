@@ -163,9 +163,9 @@ describe("接线：一个功能一个入口（时间线）", () => {
     );
     expect(budget).not.toBeNull();
     const num = (raw: string | undefined) => Number((raw ?? "0").replace(/_/g, ""));
-    expect(num(budget?.[1])).toBeLessThanOrEqual(1_616_000);
-    expect(num(budget?.[2])).toBeLessThanOrEqual(106_000);
-    expect(num(budget?.[3])).toBeLessThanOrEqual(1_714_000);
+    expect(num(budget?.[1])).toBeLessThanOrEqual(1_640_000);
+    expect(num(budget?.[2])).toBeLessThanOrEqual(108_000);
+    expect(num(budget?.[3])).toBeLessThanOrEqual(1_748_000);
     const version = read("VERSION").trim();
     expect(read("client/src/lib/constants.ts")).toContain(`APP_VERSION = "${version}"`);
     expect(read("README.md")).toContain(`version-${version}`);

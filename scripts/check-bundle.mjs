@@ -74,7 +74,8 @@ const assetsDir = join(root, "client/dist/assets");
 // JS 1,572,878/CSS 103,154/total 1,676,032; no dead block to
 // displace). Step JS 1.5565->1.5735MB, CSS ->103.4KB.
 // v1.6.68 round-13 net-add, measured JS 1,582,901 / CSS 105,074
-const BUDGET = { js: 1_586_000, css: 105_500, total: 1_691_500 };
+// v1.6.74 user-approved raise for editor/assistant/script features; measured JS 1,602,634 CSS 105,610
+const BUDGET = { js: 1_640_000, css: 108_000, total: 1_748_000 };
 // Gzip budgets (review item 18): what the phone actually
 // downloads/parses over the wire. Set from the measured build
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
@@ -109,7 +110,7 @@ const BUDGET = { js: 1_586_000, css: 105_500, total: 1_691_500 };
 // after glossary displacement. Small step js 512->515KB,
 // total 531->534KB, CSS holds; down only from here.
 // v1.6.67: step js 515->518KB, css ->19.3KB, total ->537.3KB.
-const GZIP_BUDGET = { js: 528_000, css: 19_800, total: 547_800 }; // v1.6.68 measured gzip JS 525,590 / CSS 19,610
+const GZIP_BUDGET = { js: 545_000, css: 20_500, total: 565_500 }; // v1.6.74 user-approved raise, see BUDGET // v1.6.68 measured gzip JS 525,590 / CSS 19,610
 
 /** @param {number} n */ const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
@@ -185,7 +186,7 @@ if (!existsSync(assetsDir)) {
   // displaced by dedupe; ratchet to 2,748,000.
   // v1.6.60: measured 2,811,535B; step to 2,814,000.
   // v1.6.67: measured 2,818,236B; step to 2,820,000.
-  const SOURCE_BUDGET = 2_820_000;
+  const SOURCE_BUDGET = 2_880_000; // v1.6.74 user-approved raise; measured 2,819,920
   const sourceBytes = dirBytes("client/src");
   if (sourceBytes > SOURCE_BUDGET) {
     console.error(
