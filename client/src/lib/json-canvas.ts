@@ -2,6 +2,7 @@
 // link-like->link, rest->text; import validates before any board exists.
 import { clamp, isRecord, sanitizeFileBase } from "./primitives";
 import { CARD_COLORS } from "./tokens";
+import { resolveShotMedia } from "./shot-media";
 import type { CanvasEdge, CanvasNode, Kind, StringMap } from "./types";
 const JSON_CANVAS_MAX_NODES = 5000, JSON_CANVAS_MAX_EDGES = 10000;
 export const JSON_CANVAS_MAX_BYTES = 20 * 1024 * 1024;
@@ -40,8 +41,9 @@ function fileNameOf(n: CanvasNode): string | null {
     const ext = /\.(png|jpe?g|webp|gif)(?:[?#]|$)/i.exec(n.imageUrl)?.[1]?.toLowerCase() ?? "png";
     return `${base}-${n.id}.${ext === "jpeg" ? "jpg" : ext}`;
   }
-  if (n.kind === "shot" && n.genVideoUrl)
-    return named || `${base}-${n.id}.${/\.webm(?:[?#]|$)/i.test(n.genVideoUrl) ? "webm" : "mp4"}`;
+  const media = n.kind === "shot" ? resolveShotMedia(n) : null;
+  if (media?.hasVideo && media.url)
+    return named || `${base}-${n.id}.${/\.webm(?:[?#]|$)/i.test(media.url) ? "webm" : "mp4"}`;
   return null;
 }
 export function buildJsonCanvas(nodes: CanvasNode[], edges: CanvasEdge[]) {

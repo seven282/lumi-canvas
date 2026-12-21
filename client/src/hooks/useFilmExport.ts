@@ -30,7 +30,9 @@ export function useFilmExport(props: {
     [props.shots, props.nodes, props.edges],
   );
   const preflight = useMemo(() => buildPreflight(props.shots, media), [props.shots, media],);
-  const finalNode = props.nodes.find((n) => shotRoleOf(n) === "final" && n.genVideoUrl,) ?? null;
+  const finalNode = props.nodes.find((n) =>
+    shotRoleOf(n) === "final" && resolveShotMedia(n).hasVideo) ?? null;
+  const finalUrl = finalNode ? resolveShotMedia(finalNode).url : null;
 
   const openPreflight = () => {
     if (props.shots.length === 0) return;
@@ -39,9 +41,9 @@ export function useFilmExport(props: {
   };
 
   const downloadFinal = async () => {
-    if (!finalNode?.genVideoUrl) return;
+    if (!finalUrl) return;
     try {
-      const res = await fetchRequired(finalNode.genVideoUrl);
+      const res = await fetchRequired(finalUrl);
       if (!res.ok) throw new Error(`成片读取失败（${res.status}）`);
       const filename = exportFileName(
         props.boardName || "画布", "成片", "mp4");
@@ -73,14 +75,16 @@ export function useFilmExport(props: {
           shotId: shot.id, url: audio.imageUrl,
         })));
       const film = await exportMergedFilm(
-        await Promise.all(props.shots.map(async (shot) => ({
+        await Promise.all(props.shots.map(async (shot, i) => ({
           id: shot.id, title: shot.title, data: shot.data,
           imageUrl: shotImageNode(shot, props.nodes, props.edges)?.imageUrl ?? null,
-          videoUrl: shot.genVideoUrl ??
-            (shot.data.genVideoKey
+          // Unified resolution; only a key-unresolved shot retries
+          // the server URL lookup before falling back to image.
+          videoUrl: media[i]?.hasVideo ? media[i].url
+            : media[i]?.state === "key-unresolved"
               ? (await api.getShotVideoUrl({ nodeId: shot.id })
                   .catch(() => ({ url: "" }))).url || null
-              : null),
+              : null,
         }))),
         audios,
         setProgress,

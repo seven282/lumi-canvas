@@ -19,6 +19,7 @@ import { editShotsOf } from "../lib/prompt-pack";
 import { exportFileName, saveNoticeText, requestSaveTarget, exportStamp, saveBlob, type SaveTarget } from "../lib/save-file";
 import type { CanvasNode } from "../lib/types";
 import { shotTimeRanges, buildSrt, buildEditList, buildQcReport } from "../lib/video";
+import { resolveShotMedia } from "../lib/shot-media";
 import { useCallback } from "react";
 import { useExportDocs } from "./useExportDocs";
 import { useExportCode } from "./useExportCode";
@@ -169,11 +170,12 @@ export function useExports(props: ExportsProps) {
       }
       // #493 true videos ride along in videos/ (backup completeness).
       const videoFileByNodeId = new Map<number, string>();
-      const videoNodes = useNodes.filter((n) => n.genVideoUrl);
+      const videoNodes = useNodes.filter((n) =>
+        resolveShotMedia(n).hasVideo);
       const reportVideos = makeThrottledProgress(showNotice, "视频", videoNodes.length);
       let videosDone = 0;
       const videoResults = await mapWithConcurrency(videoNodes, 4, async (node) => {
-        const got = await fetchOne(node.genVideoUrl);
+        const got = await fetchOne(resolveShotMedia(node).url);
         videosDone++;
         reportVideos(videosDone);
         return got;

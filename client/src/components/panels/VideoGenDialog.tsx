@@ -221,7 +221,8 @@ export function VideoGenDialog(props: {
                   const persisted = shotGenStatusOf(shot.data);
                   const media = resolveShotMedia(shot);
                   const hasClip = media.hasVideo;
-                  const clipUrl = state.status === "succeeded" ? state.videoUrl : shot.genVideoUrl;
+                  const clipUrl = state.status === "succeeded" ? state.videoUrl
+                    : media.hasVideo ? media.url : null;
                   const resumeTask = persisted === "running"
                     ? shot.data.genTaskId || shot.data.genVideoTaskId : "";
                   return (

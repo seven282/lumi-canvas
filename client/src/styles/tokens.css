@@ -39,6 +39,9 @@
   --hairline: 1px; --spacing: 4px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
   --s5: 20px; --s6: 24px; --s7: 28px; --s8: 32px; --s9: 36px;
   --s10: 40px; --s13: 52px; --s24: 96px; --touch: 44px;
+  /* Slider geometry (v1.6.82): visual thumb 16/14px dense, hit height separate. */
+  --slider-thumb: 16px; --slider-thumb-dense: 14px; --slider-track: 4px;
+  --slider-hit: 32px; --slider-hit-dense: 24px;
   --s05: 2px; --s15: 6px; --s25: 10px; --s35: 14px; --s55: 22px; --s125: 5px; --s225: 9px; --s37: 148px; --s160: 640px;
   /* Canvas chrome geometry: one edge/content-top/ bottom-stack contract for top bar, rail, banners, panels,
      minimap, timeline and bottom capsules. The shell already sits inside the host header/bottom padding, so these

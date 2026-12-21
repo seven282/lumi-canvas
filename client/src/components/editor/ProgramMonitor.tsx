@@ -12,6 +12,7 @@ import { ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode } from "../../lib/types";
 import { IconButton, ToggleChip } from "../ui/Button";
 import { Slider } from "../ui/Toggles";
+import { resolveShotMedia } from "../../lib/shot-media";
 import { filterCss, fmt, type EditorClip, type FitMode } from "./shared";
 
 export function ProgramMonitor(props: {
@@ -27,7 +28,8 @@ export function ProgramMonitor(props: {
 }) {
   const sel = props.sel;
   const pv = props.previewNode;
-  const pvUrl = pv?.genVideoUrl ?? pv?.imageUrl ?? pv?.thumbUrl;
+  const pvMedia = pv ? resolveShotMedia(pv) : null;
+  const pvUrl = pvMedia?.url ?? pv?.imageUrl ?? pv?.thumbUrl;
   const fitCls = props.fit === "cover" ? "object-cover"
     : "object-contain";
   return (
@@ -48,8 +50,9 @@ export function ProgramMonitor(props: {
                 ? `scale(${sel.shot.data.frameScale || 1}) translate(${sel.shot.data.frameX || 0}%, ${sel.shot.data.frameY || 0}%)`
                 : undefined }}>
             {pv ? (
-              pv.genVideoUrl ? (
-                <video key={pv.id} src={pv.genVideoUrl} controls
+              pvMedia?.hasVideo && pvMedia.url ? (
+                <video key={pv.id} src={pvMedia.url}
+                  poster={pvMedia.poster ?? undefined} controls
                   className={`h-full w-full ${fitCls}`} playsInline
                   aria-label={`素材预览 ${pv.title || pv.kind}`} />
               ) : pvUrl ? (
@@ -90,7 +93,15 @@ export function ProgramMonitor(props: {
           )}
           {pv && (
             <span className="absolute left-2 top-2 rounded bg-surface px-2 py-0.5 text-xs">
-              素材预览 · {pv.title || pv.kind}</span>
+              素材预览 · {pv.title || pv.kind}
+              {pvMedia ? ` · ${pvMedia.label}` : ""}</span>
+          )}
+          {!pv && sel && (
+            <span className="absolute left-2 top-2 rounded bg-surface px-2 py-0.5 text-xs font-semibold"
+              aria-label={`片段媒体状态 ${sel.media.label}`}>
+              {sel.media.hasVideo ? "真视频" : sel.media.label}
+              {sel.media.hasVideo && sel.media.label !== "真视频"
+                ? ` · ${sel.media.label}` : ""}</span>
           )}
         </div>
       </div>
@@ -112,7 +123,7 @@ export function ProgramMonitor(props: {
           {fmt(props.time)} / {fmt(props.total)}</span>
         <label className="flex items-center gap-1 text-xs text-dim">
           <Volume2 size={ICON_SIZE.xs} />
-          <Slider label="预览音量" min={0} max={1} step={0.05}
+          <Slider dense label="预览音量" min={0} max={1} step={0.05}
             value={props.volume} className="w-20"
             onChange={props.onVolume} />
         </label>

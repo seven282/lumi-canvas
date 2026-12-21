@@ -22,14 +22,15 @@ function Num(props: { label: string; value: number; min: number;
   max: number; step: number; disabled: boolean;
   onChange: (v: number) => void }) {
   return (
-    <label className="flex items-center gap-2 text-xs text-dim">
-      <span className="w-16 shrink-0">{props.label}</span>
-      <Slider label={props.label} min={props.min} max={props.max}
+    <label className="flex items-center gap-1.5 text-xs text-dim">
+      <span className="w-14 shrink-0">{props.label}</span>
+      <Slider dense label={props.label} min={props.min} max={props.max}
         step={props.step} value={props.value}
         disabled={props.disabled} onChange={props.onChange} />
-      <Input aria-label={`${props.label}数值`} type="number"
+      <Input variant="dense" aria-label={`${props.label}数值`} type="number"
         min={props.min} max={props.max} step={props.step}
-        value={props.value} className="w-20" disabled={props.disabled}
+        value={props.value} className="w-14 shrink-0 text-center tabular-nums"
+        disabled={props.disabled}
         onChange={(e) => props.onChange(Number(e.target.value) || 0)} />
     </label>
   );

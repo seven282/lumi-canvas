@@ -38,8 +38,8 @@ export const ZoomBar = memo(function ZoomBar(props: {
   zoomStep: (factor: number) => void;
   showZoomMenu: boolean;
   setShowZoomMenu: SetBoolState;
-  /** AI assistant open: bottom bar hides so it never covers the
-   *  sheet; closing restores it (v1.6.81). */
+  /** AI assistant open: bar stays visible above the sheet's
+   *  reserved strip (v1.6.82 coexistence, never hidden). */
   aiOpen?: boolean;
   onOpenAi?: () => void;
 }) {
@@ -51,13 +51,12 @@ export const ZoomBar = memo(function ZoomBar(props: {
     aiOpen, onOpenAi,
   } = props;
   const [showMore, setShowMore] = useState(false);
-  if (aiOpen) return null;
   return (
     <>
         {/* Zoom controls: bottom-left capsule (Jimeng) */}
         {/* z-panel: the bookmark menu hangs off this capsule and must
             paint above the minimap (z-rail) sitting just over it. */}
-        <div className="chrome-zoom chrome-bottom-left glass-panel absolute z-panel flex items-center gap-0 rounded-full p-0.5">
+        <div className={`chrome-zoom chrome-bottom-left glass-panel absolute flex items-center gap-0 rounded-full p-0.5 ${aiOpen ? "z-dialog" : "z-panel"}`}>
           <IconButton
             aria-label="撤销"
             data-tooltip-text="撤销（Ctrl+Z）"

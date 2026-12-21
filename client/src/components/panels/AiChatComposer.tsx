@@ -316,7 +316,7 @@ export function AiChatComposer(props: {
         aria-label={`拖动调整AI助手高度，当前${sheetLabel(sheetFrac)}`}
         aria-valuemin={32} aria-valuemax={92}
         aria-valuenow={Math.round(sheetFrac * 100)}
-        className="mx-auto flex min-h-11 w-24 shrink-0 cursor-grab touch-none items-center justify-center sm:hidden"
+        className="mx-auto flex min-h-11 w-24 shrink-0 cursor-grab touch-none items-center justify-center"
         onPointerDown={onHandleDown}
         onKeyDown={(e) => onHandleKey(e.key)}>
         <span aria-hidden="true"

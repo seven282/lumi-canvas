@@ -38,52 +38,41 @@
     background-color var(--dur-micro) var(--ease-standard);
 }
 
-/* Slider (ui/Slider): 4px track, 20px white thumb with hairline + shadow, 32px hit height (HIG slider geometry,
-   Figma-density panels). */
+/* Slider (ui/Slider, v1.6.82): 4px track, 16px thumb (14 dense),
+   hit height from --slider-hit* — visual size and touch area are
+   separate; coarse-pointer 44px rule excludes range (chrome.css). */
 .ui-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 2rem;
-  background: transparent;
-  cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  height: var(--slider-hit); background: transparent; cursor: pointer;
+  --slider-thumb-size: var(--slider-thumb);
 }
+.ui-slider-dense { height: var(--slider-hit-dense);
+  --slider-thumb-size: var(--slider-thumb-dense); }
 .ui-slider::-webkit-slider-runnable-track {
-  height: var(--s1);
-  border-radius: var(--radius-full);
+  height: var(--slider-track); border-radius: var(--radius-full);
   background: var(--switch-off);
 }
 .ui-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  margin-top: -var(--s2);
-  height: var(--s5);
-  width: var(--s5);
-  border-radius: var(--radius-full);
-  background: var(--switch-thumb);
-  border: 0.5px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  -webkit-appearance: none; appearance: none;
+  margin-top: calc((var(--slider-track) - var(--slider-thumb-size)) / 2);
+  height: var(--slider-thumb-size); width: var(--slider-thumb-size);
+  border-radius: var(--radius-full); background: var(--switch-thumb);
+  border: 0.5px solid var(--border); box-shadow: var(--shadow-sm);
 }
 .ui-slider::-moz-range-track {
-  height: var(--s1);
-  border-radius: var(--radius-full);
+  height: var(--slider-track); border-radius: var(--radius-full);
   background: var(--switch-off);
 }
 .ui-slider::-moz-range-progress {
-  height: var(--s1);
-  border-radius: var(--radius-full);
+  height: var(--slider-track); border-radius: var(--radius-full);
   background: var(--accent);
 }
 .ui-slider::-moz-range-thumb {
-  height: var(--s5);
-  width: var(--s5);
-  border-radius: var(--radius-full);
-  background: var(--switch-thumb);
-  border: 0.5px solid var(--border);
-  box-shadow: var(--shadow-sm);
+  height: var(--slider-thumb-size); width: var(--slider-thumb-size);
+  border-radius: var(--radius-full); background: var(--switch-thumb);
+  border: 0.5px solid var(--border); box-shadow: var(--shadow-sm);
 }
-.ui-slider:disabled {
-  cursor: not-allowed;
-}
+.ui-slider:disabled { cursor: not-allowed; }
 /* Select (ui/Select): one chevron, room for it, no native chrome variance between Android WebView / Windows / iOS.
  */
 .ui-select {

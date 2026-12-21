@@ -34,6 +34,8 @@ export function GenericCardBody(input: {
   if (screenW > 560) fullResRef.current = true;
   else if (screenW < 480) fullResRef.current = false;
   const useFullRes = fullResRef.current;
+  const shotMedia = node.kind === "shot"
+    ? resolveShotMedia(node, props.coverUrl ?? node.imageUrl) : null;
   return (
     <>
           <>
@@ -98,12 +100,12 @@ export function GenericCardBody(input: {
           {props.connectSource && (<span className="ml-auto font-medium text-accent">连线中…</span>)}
         </div>
         )}
-        {node.kind === "shot" && node.genVideoUrl && (
+        {shotMedia?.hasVideo && shotMedia.url && (
           <div className={`relative min-h-0 flex-1 overflow-hidden bg-overlay ${hasMeta ? "mt-2.5" : ""}`} style={layerVis("image")}>
             <video
               className="absolute inset-0 h-full w-full object-contain"
-              src={node.genVideoUrl}
-              poster={node.thumbUrl ?? props.coverUrl ?? undefined}
+              src={shotMedia.url}
+              poster={shotMedia.poster ?? undefined}
               controls
               playsInline
               preload="none"
@@ -111,11 +113,11 @@ export function GenericCardBody(input: {
               onPointerDown={(e) => e.stopPropagation()}
             />
             <span className="pointer-events-none absolute left-2 top-2 z-raised rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
-              {resolveShotMedia(node, props.coverUrl ?? node.imageUrl).label}
+              {shotMedia.label === "真视频" ? "真视频" : `${shotMedia.label} · 真视频`}
             </span>
           </div>
         )}
-        {(hasImage || props.coverUrl) && !node.genVideoUrl &&
+        {(hasImage || props.coverUrl) && !shotMedia?.hasVideo &&
           (props.coverUrl || node.imageUrl ? (
             <div className={`relative min-h-0 flex-1 overflow-hidden bg-surface-2 ${hasMeta ? "mt-2.5" : ""}`} style={layerVis("image")}>
               <div ref={animWrapRef} className="absolute inset-0">
@@ -128,6 +130,11 @@ export function GenericCardBody(input: {
                   className="absolute inset-0 h-full w-full object-contain"
                 />
               </div>
+              {shotMedia && !shotMedia.hasVideo && (
+                <span className="pointer-events-none absolute left-2 top-2 z-raised rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-dim">
+                  {shotMedia.label}
+                </span>
+              )}
               {cardAnimLabel && (
                 <Badge data-i18n-force tone="overlay" className="absolute bottom-2 left-2 z-raised">
                   <Play size={ICON_SIZE.badge} /> {cardAnimLabel}
