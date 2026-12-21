@@ -129,7 +129,7 @@ export async function casUpdateNodeAndTouchBoard(
 
 export const okResponse = z.object({ ok: z.literal(true) });
 
-export { MAX_BOARD_NODES, MAX_BOARD_EDGES, isBlobReferenced, deleteBlobIfUnreferenced, discardBlob, resolveBlobUrls, nextBoardId, nextNodeId, nextEdgeId, nextGenerationId } from "./shared-blobs";
+export { MAX_BOARD_NODES, MAX_BOARD_EDGES, isBlobReferenced, deleteBlobIfUnreferenced, discardBlob, sweepBlobTombstones, BLOB_TOMBSTONE_GRACE_MS, resolveBlobUrls, nextBoardId, nextNodeId, nextEdgeId, nextGenerationId } from "./shared-blobs";
 
 export const edgeOut = z.object({
   id: z.number(),
@@ -453,6 +453,9 @@ export const activityOut = z.object({
   boardName: z.string(),
   action: z.string(),
   detail: z.string(),
+  // Audit actor (review14 #465): role/kind only, no PII.
+  actorRole: z.string(),
+  actorKind: z.string(),
   createdAt: z.string(),
 });
 
@@ -515,5 +518,5 @@ export async function purgeTrashInternal(
 
 
 // v1.3.4 split: activity/ops/rate-limit live in shared-ops.ts.
-export { KIND_LABELS, boardNameOf, logActivity, recordOps } from "./shared-ops";
+export { KIND_LABELS, boardNameOf, logActivity, logActivityStatement, recordOps, recordOpsCapped } from "./shared-ops";
 export { enforceRateLimit } from "./shared-rate";

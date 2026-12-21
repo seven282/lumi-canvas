@@ -8,7 +8,7 @@
 // chains (not isolated units) plus entry-point guards found by the
 // live probe audit. Path list + manual probe results: docs/E2E.md.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import { applyMention, filterMentions, mentionQueryAt } from "../client/src/lib/at-mention";
 import { recipeOfGeneration, recipeSummary } from "../client/src/lib/gen-reuse";
 import { sizeExtendPlan, sizeExtendSummary } from "../client/src/lib/size-extend";
@@ -16,8 +16,6 @@ import { defaultDesign } from "../client/src/lib/ui-design";
 import { codeExportFiles } from "../client/src/lib/ui-design-export";
 import { filmSummary, splitScriptToShots } from "../client/src/lib/video-batch";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("路径1 建卡→生成→导出", () => {
   test("生成记录复用链：记录→配方→摘要可读", () => {

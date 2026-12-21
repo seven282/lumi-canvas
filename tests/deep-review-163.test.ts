@@ -2,12 +2,10 @@
 // performance, entry slimming, a11y/component adoption.
 // Source guards pin the fixes so they cannot silently regress.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import { shotCheck } from "../client/src/lib/shot-check";
 import { isMenuNavKey, nextMenuIndex } from "../client/src/lib/menu-nav";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 describe("1.6.3 数据安全", () => {
   test("镜号填大数不卡死核对（缺号算术计数，不遍历区间）", () => {

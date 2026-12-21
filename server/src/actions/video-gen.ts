@@ -475,7 +475,7 @@ export const videoGenActions = {
                 genVideoAt: now.toISOString(),
               } : {}),
               // Accepted-film joins dissolve+zoom 0.45s
-              // (v1.6.62 去翻页感）; a stale hard-cut or
+              // (v1.6.62 ; a stale hard-cut or
               // directional-wipe note must not bypass it.
               trans: i < shots.length - 1 ? "叠化" : data.trans ?? "",
               transition: i < shots.length - 1

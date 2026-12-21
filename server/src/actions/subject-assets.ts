@@ -1,5 +1,5 @@
-// Subject asset bundles （主体资产包， v1.4.4 split from library.ts):
-// 主图 + up to 3 辅助图 + 音色/@名 stored as one bundle in
+// Subject asset bundles  v1.4.4 split from library.ts):
+//  + up to 3  + /@ stored as one bundle in
 // card_templates, applied back as subject + aux cards together.
 import { defineAction, z } from "@hatch/space-sdk";
 import { count, desc, eq, inArray, sql } from "drizzle-orm";

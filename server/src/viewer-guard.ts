@@ -4,7 +4,7 @@
 // connections (PeerViewer.role) and for work the owner's Muse
 // does on a connection's behalf (LocalViewer.onBehalfOf.role),
 // and the SDK explicitly leaves authorization to the action
-// side. The canvas "只读" toggle is client state only, so a
+// side. The canvas "" toggle is client state only, so a
 // view-role connection calling write actions directly must be
 // refused here. Fix 265 (default-deny): a present viewer who
 // is not the owner and whose role is not "use"/"edit" —
@@ -151,4 +151,20 @@ export function guardActions<T extends Record<string, ActionLike>>(
     };
   }
   return wrapped as T;
+}
+
+/** Audit actor (review14 #465): role + kind only, never PII
+ *  (no name/museId/shareId). No viewer = owner's own task /
+ *  agent / schedule per the SDK contract. A present non-owner
+ *  without a role (Cloudflare share) audits as view. */
+export function actorOf(ctx: Ctx): { role: string; kind: string } {
+  const viewer = ctx.viewer;
+  if (!viewer) return { role: "owner", kind: "none" };
+  if (viewer.source === "peer") return { role: viewer.role, kind: "peer" };
+  if (viewer.source === "local") {
+    const kind = viewer.delegate ? `local-${viewer.delegate}` : "local";
+    if (viewer.onBehalfOf) return { role: viewer.onBehalfOf.role, kind };
+    return { role: viewer.isOwner ? "owner" : "view", kind };
+  }
+  return { role: viewer.isOwner ? "owner" : "view", kind: "cloudflare" };
 }

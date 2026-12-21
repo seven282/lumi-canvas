@@ -10,11 +10,11 @@
 // reuses another card's picture, firstFrameTitle/lastFrameTitle
 // hang frame references, linkFromTitle ensures a labelled edge.
 import { defineAction, z } from "@hatch/space-sdk";
-import { eq } from "drizzle-orm";
+import { count, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import {
-  clampData, dataInSchema, parseData, parseDataStrict,
+  clampData, dataInSchema, parseDataStrict,
   preserveServerOwnedData, stripServerOwnedData,
 } from "../core";
 import {
@@ -24,8 +24,8 @@ import {
 } from "../media-sniff";
 import {
   assertBoardExists, batchWithBoardCapacity, boardRevGuardStatement,
-  discardBlob, enforceRateLimit, kindSchema, logActivity, nextNodeId,
-  touchBoardStatement,
+  discardBlob, enforceRateLimit, kindSchema, logActivity,
+  MAX_BOARD_EDGES, MAX_BOARD_NODES, nextNodeId, touchBoardStatement,
 } from "../shared";
 import {
   cardHeightSchema, cardWidthSchema, idSchema, titleDefaultSchema,
@@ -112,24 +112,42 @@ export const importCardActions = {
         .where(eq(schema.boards.id, args.boardId))
         .limit(1);
       if (!board) fail(MSG.gone);
-      const existing = await db
+      // Review14 #468: count first — a legacy over-limit board
+      // is refused up front instead of loading every card's
+      // data blob into memory to find out.
+      const [[nodeTotal], [edgeTotal]] = await Promise.all([
+        db.select({ n: count() }).from(schema.nodes)
+          .where(eq(schema.nodes.boardId, args.boardId)),
+        db.select({ n: count() }).from(schema.edges)
+          .where(eq(schema.edges.boardId, args.boardId)),
+      ]);
+      if ((nodeTotal?.n ?? 0) > MAX_BOARD_NODES ||
+          (edgeTotal?.n ?? 0) > MAX_BOARD_EDGES) {
+        fail(`这个项目超过整板上限（${MAX_BOARD_NODES} 张卡 / ${MAX_BOARD_EDGES} 条连线），先拆分项目再导入。`);
+      }
+      // Narrow projection only (review14 #468): importKey via
+      // json_extract, full data fetched later for matched
+      // update targets alone.
+      const existingNarrow = await db
         .select({
           id: schema.nodes.id, title: schema.nodes.title,
           kind: schema.nodes.kind,
           x: schema.nodes.x, y: schema.nodes.y,
           w: schema.nodes.w, h: schema.nodes.h, z: schema.nodes.z,
-          data: schema.nodes.data,
+          importKey: sql<string | null>`CASE WHEN json_valid(${schema.nodes.data}) THEN json_extract(${schema.nodes.data}, '$.importKey') END`,
           imageBlobKey: schema.nodes.imageBlobKey,
           thumbBlobKey: schema.nodes.thumbBlobKey,
         })
         .from(schema.nodes)
-        .where(eq(schema.nodes.boardId, args.boardId));
+        .where(eq(schema.nodes.boardId, args.boardId))
+        .limit(MAX_BOARD_NODES);
+      const existing = existingNarrow.map((r) => ({ ...r, data: "{}" }));
       const byKey = new Map<string, (typeof existing)[number]>();
       const byTitle = new Map<string, (typeof existing)[number]>();
       const titleCounts = new Map<string, number>();
       const keyCounts = new Map<string, number>();
       for (const row of existing) {
-        const key = parseData(row.data).importKey;
+        const key = row.importKey ?? undefined;
         if (key && keys.includes(key)) {
           keyCounts.set(key, (keyCounts.get(key) ?? 0) + 1);
           byKey.set(key, row);
@@ -161,6 +179,22 @@ export const importCardActions = {
       const targetOf = (card: (typeof args.cards)[number]) =>
         byKey.get(card.importKey) ??
         (card.matchTitle ? byTitle.get(card.matchTitle) : undefined);
+      // Full data only for cards this import will update
+      // (review14 #468) — at most one row per imported card.
+      const targetIds = [...new Set(args.cards
+        .map((c) => targetOf(c)?.id)
+        .filter((id): id is number => id != null))];
+      if (targetIds.length > 0) {
+        const dataRows = await db
+          .select({ id: schema.nodes.id, data: schema.nodes.data })
+          .from(schema.nodes)
+          .where(inArray(schema.nodes.id, targetIds));
+        const dataById = new Map(dataRows.map((r) => [r.id, r.data]));
+        for (const row of existing) {
+          const data = dataById.get(row.id);
+          if (data != null) row.data = data;
+        }
+      }
       // Resolve every cross-card reference before any write, so a
       // typo'd title cannot leave a half-imported batch behind.
       const resolveTitle = (title: string | undefined, what: string) => {
@@ -245,7 +279,11 @@ export const importCardActions = {
           toId: schema.edges.toId, label: schema.edges.label,
         })
         .from(schema.edges)
-        .where(eq(schema.edges.boardId, args.boardId));
+        .where(eq(schema.edges.boardId, args.boardId))
+        .limit(MAX_BOARD_EDGES + 1);
+      if (existingEdges.length > MAX_BOARD_EDGES) {
+        fail(`这个项目超过整板上限（${MAX_BOARD_EDGES} 条连线），先拆分项目再导入。`);
+      }
       const blobKeys: string[] = [];
       try {
         const statements: BatchItem<"sqlite">[] = [];

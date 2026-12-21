@@ -27,7 +27,7 @@ export const aiActions = {
     }),
     response: z.object({
       text: z.string(),
-      /** Which engine answered: 内置模型 or the config name. */
+      /** Which engine answered:  or the config name. */
       engine: z.string(),
       /** True when the chosen BYOK model failed and the
        *  built-in model answered instead. */

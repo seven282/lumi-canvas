@@ -14,6 +14,15 @@ import {
   pruneRetention, sweepOrphanBlobs, MAX_BOARDS,
   MAX_BOOKMARKS_PER_BOARD,
 } from "../server/src/board-guard";
+import {
+  BLOB_TOMBSTONE_GRACE_MS, deleteBlobIfUnreferenced,
+  sweepBlobTombstones,
+} from "../server/src/shared-blobs";
+
+// Review #434: reclaim tombstones first; the blob is really
+// deleted by the sweep after the grace + reference re-check.
+const expireTombstones = async (ctx: unknown) =>
+  sweepBlobTombstones(ctx as never, Date.now() + BLOB_TOMBSTONE_GRACE_MS + 1);
 
 function makeCtx(viewer?: unknown) {
   const sqlite = new Database(":memory:");
@@ -222,6 +231,9 @@ describe("266 retention prune cleans detached rows and blobs", () => {
     expect(left("snapshots")).toBe(0);
     expect(left("generations")).toBe(0);
     expect(left("view_bookmarks")).toBe(0);
+    expect(blobs.has("orphan/key")).toBe(true); // tombstoned, grace pending
+    expect(left("blob_tombstones")).toBeGreaterThan(0);
+    await expireTombstones(ctx);
     expect(blobs.has("orphan/key")).toBe(false);
     expect(blobs.has("snap/key")).toBe(false);
     expect(blobs.has("gen/key")).toBe(false);
@@ -243,6 +255,7 @@ describe("266 retention prune cleans detached rows and blobs", () => {
     })();
     const pruned = await pruneRetention(ctx as never, "generations");
     expect(pruned.count).toBe(1);
+    await expireTombstones(ctx);
     expect(blobs.has("gen/old")).toBe(false);
 
     // deleteTemplate reclaims image + aux keys.
@@ -255,6 +268,7 @@ describe("266 retention prune cleans detached rows and blobs", () => {
     }));
     const tplId = (sqlite.query("SELECT id FROM card_templates").get() as { id: number }).id;
     await call(Actions.deleteTemplate, ctx, { id: tplId });
+    await expireTombstones(ctx);
     expect(blobs.has("tpl/key")).toBe(false);
     expect(blobs.has("tpl/aux")).toBe(false);
 
@@ -267,6 +281,7 @@ describe("266 retention prune cleans detached rows and blobs", () => {
     }));
     const snapId = (sqlite.query("SELECT id FROM snapshots").get() as { id: number }).id;
     await call(Actions.deleteSnapshot, ctx, { id: snapId });
+    await expireTombstones(ctx);
     expect(blobs.has("snap2/key")).toBe(false);
 
     gen.run(boardId, "gen2/key", 3000);
@@ -274,6 +289,7 @@ describe("266 retention prune cleans detached rows and blobs", () => {
       "SELECT id FROM generations WHERE image_blob_key='gen2/key'",
     ).get() as { id: number }).id;
     await call(Actions.deleteGeneration, ctx, { id: genId });
+    await expireTombstones(ctx);
     expect(blobs.has("gen2/key")).toBe(false);
   });
 
@@ -292,6 +308,58 @@ describe("266 retention prune cleans detached rows and blobs", () => {
     expect(blobs.has("orphan/old")).toBe(false);
     expect(blobs.has("keep/key")).toBe(true);
     expect(blobs.has("orphan/young")).toBe(true);
+  });
+});
+
+describe("440 recentFirst cold-start slice", () => {
+  test("recentFirst cold-start slice pages by recency, not z (#440)", async () => {
+    const { ctx } = makeCtx();
+    const { id: boardId } = await call(Actions.createBoard, ctx, { name: "首开" });
+    const mk = (title: string) =>
+      call(Actions.createNode, ctx, {
+        boardId, kind: "note", title, x: 0, y: 0, w: 200, h: 200,
+        color: "orange", data: {},
+      });
+    const first = await mk("先建");
+    await mk("后建");
+    // Touch the first card so it becomes most recent.
+    await call(Actions.updateNode, ctx, {
+      id: first.node.id, boardId, title: "先建改",
+      expectedUpdatedAt: first.node.updatedAt,
+    });
+    const slice = await call(Actions.getBoardViewport, ctx, {
+      boardId, minX: -100000, minY: -100000, maxX: 100000, maxY: 100000,
+      limit: 1, offset: 0, recentFirst: true,
+    });
+    expect(slice.nodes[0].id).toBe(first.node.id);
+    expect(slice.totalNodes).toBe(2);
+  });
+
+});
+
+describe("434 blob tombstone grace", () => {
+  test("reference landing during grace keeps blob; unreferenced deleted after grace", async () => {
+    const { ctx, sqlite, blobs } = makeCtx();
+    const { id: boardId } = await call(Actions.createBoard, ctx, { name: "墓" });
+    blobs.set("race/key", { bytes: new Uint8Array([1]), createdAtMs: Date.now() });
+    blobs.set("dead/key", { bytes: new Uint8Array([1]), createdAtMs: Date.now() });
+    await deleteBlobIfUnreferenced(ctx as never, "race/key");
+    await deleteBlobIfUnreferenced(ctx as never, "dead/key");
+    // Grace pending: nothing deleted yet, sweep before deadline no-op.
+    const early = await sweepBlobTombstones(ctx as never, Date.now());
+    expect(early.checked).toBe(0);
+    expect(blobs.has("race/key")).toBe(true);
+    // A card references race/key during grace (restore/import race).
+    const live = await call(Actions.createNode, ctx, nodeArgs(boardId));
+    sqlite.query("UPDATE nodes SET image_blob_key='race/key' WHERE id=?")
+      .run(live.node.id);
+    const swept = await expireTombstones(ctx);
+    expect(swept.kept).toBe(1);
+    expect(swept.deleted).toBe(1);
+    expect(blobs.has("race/key")).toBe(true);
+    expect(blobs.has("dead/key")).toBe(false);
+    const left = (sqlite.query("SELECT COUNT(*) AS n FROM blob_tombstones").get() as { n: number }).n;
+    expect(left).toBe(0);
   });
 });
 

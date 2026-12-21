@@ -7,7 +7,7 @@ import { unionAll } from "drizzle-orm/sqlite-core";
 import * as schema from "./schema";
 import {
   MAX_BOARD_EDGES, MAX_BOARD_NODES, deleteBlobIfUnreferenced,
-  isBlobReferenced,
+  isBlobReferenced, sweepBlobTombstones,
 } from "./shared-blobs";
 import { nextUpdatedAt, parseData } from "./core";
 import { extractBlobKeysTolerant } from "./payload-repair";
@@ -503,6 +503,7 @@ async function maybeSweepOrphanBlobs(ctx: Ctx): Promise<void> {
   const now = Date.now();
   if (now - lastOrphanSweepMs < 6 * 3600_000) return;
   lastOrphanSweepMs = now;
+  await sweepBlobTombstones(ctx).catch(() => undefined);
   await sweepOrphanBlobs(ctx).catch(() => undefined);
 }
 

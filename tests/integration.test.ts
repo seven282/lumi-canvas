@@ -548,7 +548,6 @@ describe("integration: AI actions with fake inference (item 59)", () => {
   });
 });
 
-
 describe("integration: getBoardViewport rect paging (v1.6.55)", () => {
   test("rect intersection, paging, incident edges, totals, bad rect/board", async () => {
     const ctx = makeCtx();
@@ -583,6 +582,7 @@ describe("integration: getBoardViewport rect paging (v1.6.55)", () => {
     await expect(call(Actions.getBoardViewport, ctx, { boardId, minX: 100, minY: 0, maxX: 0, maxY: 100 })).rejects.toThrow();
     await expect(call(Actions.getBoardViewport, ctx, { boardId: 999999, minX: 0, minY: 0, maxX: 100, maxY: 100 })).rejects.toThrow();
   });
+
 });
 
 registerImportCases({ call, makeCtx, PNG_1PX });

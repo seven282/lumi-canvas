@@ -2,13 +2,12 @@
 // per shot at 25fps, reachable only from the export menu
 // （更多格式 → 剪辑 EDL), beside 剪辑清单（三轨）.
 import { describe, expect, test } from "bun:test";
-import { readFileSync, readdirSync } from "node:fs";
+import { read, root } from "./source-read";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { buildEdl, EDL_FPS, type EdlShot } from "../client/src/lib/video-edl";
 import { translateText } from "../client/src/lib/i18n";
 
-const root = new URL("..", import.meta.url).pathname;
-const read = (path: string) => readFileSync(join(root, path), "utf8");
 
 const shot = (over: Partial<EdlShot> = {}): EdlShot => ({
   seqLabel: "01",

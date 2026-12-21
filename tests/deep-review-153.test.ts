@@ -2,7 +2,7 @@
 // atomicity/state, entry slimming, a11y, tooltip preference.
 // Source guards pin the fixes so they cannot silently regress.
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { read } from "./source-read";
 import { boardStateKey } from "../client/src/lib/app-shared";
 import { cardLayersOf, parseOverlayLayers } from "../client/src/lib/card-layers";
 import {
@@ -13,8 +13,6 @@ import {
 } from "../client/src/lib/tooltip";
 import type { CanvasNode } from "../client/src/lib/types";
 
-const read = (path: string) =>
-  readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 function node(patch: Partial<CanvasNode>): CanvasNode {
   return {

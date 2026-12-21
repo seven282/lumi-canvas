@@ -8,7 +8,7 @@ import * as schema from "../schema";
 import { clampCoord, clampData, clampTitle, parseData } from "../core";
 import { assertBoardCapacity, batchWithBoardCapacity, getNodeRow, nextEdgeId, nextNodeId, nodesToOut, touchBoardStatement, type NodeRow } from "../shared";
 
-/** 主体资产包 (v1.4.4): aux blob keys JSON in data.auxImages. */
+/**  (v1.4.4): aux blob keys JSON in data.auxImages. */
 export const SUBJECT_AUX_MAX = 3;
 export type AuxImage = { title: string; imageBlobKey: string; thumbBlobKey: string | null };
 export function parseAuxImages(raw: string | undefined): AuxImage[] {

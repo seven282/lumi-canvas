@@ -3,7 +3,7 @@
 // paths may exceed today's strict payload schema (long duplicate
 // titles, clone offsets past the coord bound, long AI fields).
 // Restoring must clamp those values back into bounds instead of
-// declaring the whole payload "损坏" and losing the cards.
+// declaring the whole payload "" and losing the cards.
 import type { Ctx } from "@hatch/space-sdk";
 import { eq } from "drizzle-orm";
 import * as schema from "./schema";
@@ -16,7 +16,7 @@ import {
   clampTitle,
   clampZOrder,
 } from "./core";
-import type { BoardPayload, FullEdge, FullNode } from "./shared";
+import type { BoardPayload, FullEdge, FullNode } from "./payload-schema";
 
 const KINDS = new Set([
   "text", "character", "image", "prompt", "shot", "note",

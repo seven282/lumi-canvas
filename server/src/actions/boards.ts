@@ -1,10 +1,10 @@
 // Boards actions (split from actions.ts; see docs/COMPONENTS.md).
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, asc, count, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { coordSchema, dataInSchema, payloadWithinBudget, remapDataRefs, zOrderSchema } from "../core";
-import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, okResponse, edgeOut, fullNodeSchema, fullEdgeSchema, captureBoardPayload, replaceBoardStateInternal, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention, batchWithBoardCountCap } from "../shared";
+import { coordSchema, dataInSchema, payloadWithinBudget, remapDataRefs, stripServerOwnedData, zOrderSchema } from "../core";
+import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, okResponse, edgeOut, fullNodeSchema, fullEdgeSchema, captureBoardPayload, replaceBoardStateInternal, logActivity, enforceRateLimit, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention, batchWithBoardCountCap } from "../shared";
 import { idSchema, boardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
 import { isReadOnlyViewer } from "../viewer-guard";
 const BOARD_GONE = "这个项目不存在了，可能已在其他设备删除。";
@@ -64,6 +64,7 @@ export const boardActions = {
     request: z.object({ name: boardNameSchema }),
     response: z.object({ id: z.number() }),
     async handler(ctx, args) {
+      await enforceRateLimit(ctx, "board-write", "createBoard", null);
       const db = ctx.db<typeof schema>();
       const [insertedRows] = await batchWithBoardCountCap(ctx, [
         db.insert(schema.boards).values({ name: args.name })
@@ -262,84 +263,6 @@ export const boardActions = {
       };
     },
   }),
-  getBoardViewport: defineAction({
-    description:
-      "按世界坐标范围分页读取画布一角的卡片与连线（平移增量同步用；整板读取仍走 getBoard）。",
-    request: z.object({
-      boardId: idSchema,
-      minX: coordSchema,
-      minY: coordSchema,
-      maxX: coordSchema,
-      maxY: coordSchema,
-      limit: z.number().int().min(1).max(1000).default(500),
-      offset: z.number().int().min(0).max(100000).default(0),
-    }).refine((v) => v.minX <= v.maxX && v.minY <= v.maxY),
-    response: z.object({
-      nodes: z.array(nodeOut),
-      // Edges incident to this page's cards (either endpoint),
-      // so a merged slice never references a card the client
-      // has not seen in some page of the same rect.
-      edges: z.array(edgeOut),
-      rev: z.number(),
-      // Cards intersecting the rect (all pages) vs board totals:
-      // the client pages until offset+nodes reaches totalInRect
-      // before it may treat absence as deletion (reconcile).
-      totalInRect: z.number(),
-      totalNodes: z.number(),
-      totalEdges: z.number(),
-    }),
-    async handler(ctx, args) {
-      const db = ctx.db<typeof schema>();
-      const inRect = and(
-        eq(schema.nodes.boardId, args.boardId),
-        lt(schema.nodes.x, args.maxX),
-        gt(sql`${schema.nodes.x} + ${schema.nodes.w}`, args.minX),
-        lt(schema.nodes.y, args.maxY),
-        gt(sql`${schema.nodes.y} + ${schema.nodes.h}`, args.minY),
-      );
-      const [[rectTotal], [nodeTotal], [edgeTotal], nodeRows, [boardRow]] =
-        await Promise.all([
-          db.select({ n: count() }).from(schema.nodes).where(inRect),
-          db.select({ n: count() }).from(schema.nodes)
-            .where(eq(schema.nodes.boardId, args.boardId)),
-          db.select({ n: count() }).from(schema.edges)
-            .where(eq(schema.edges.boardId, args.boardId)),
-          db.select().from(schema.nodes).where(inRect)
-            .orderBy(asc(schema.nodes.z), asc(schema.nodes.id))
-            .limit(args.limit ?? 500).offset(args.offset ?? 0),
-          db.select({ rev: schema.boards.rev }).from(schema.boards)
-            .where(eq(schema.boards.id, args.boardId)).limit(1),
-        ]);
-      if (!boardRow) {
-        throw new Error(BOARD_GONE);
-      }
-      const pageIds = nodeRows.map((n) => n.id);
-      const edgeRows = pageIds.length === 0 ? [] : await db
-        .select().from(schema.edges)
-        .where(and(
-          eq(schema.edges.boardId, args.boardId),
-          or(
-            inArray(schema.edges.fromId, pageIds),
-            inArray(schema.edges.toId, pageIds),
-          ),
-        ))
-        .orderBy(asc(schema.edges.id))
-        .limit(MAX_BOARD_EDGES);
-      return {
-        nodes: await nodesToOut(ctx, nodeRows),
-        edges: edgeRows.map((e) => ({
-          id: e.id,
-          fromId: e.fromId,
-          toId: e.toId,
-          label: e.label ?? "",
-        })),
-        rev: boardRow.rev,
-        totalInRect: rectTotal?.n ?? nodeRows.length,
-        totalNodes: nodeTotal?.n ?? nodeRows.length,
-        totalEdges: edgeTotal?.n ?? edgeRows.length,
-      };
-    },
-  }),
   replaceBoardState: defineAction({
     description:
       "把画布恢复成一份完整状态（撤销/重做用，保留卡片 id 与图片）。",
@@ -403,6 +326,7 @@ export const boardActions = {
     }),
     response: z.object({ id: z.number(), nodeCount: z.number(), droppedEdges: z.number() }),
     async handler(ctx, args) {
+      await enforceRateLimit(ctx, "board-write", "importBoard", null);
       const db = ctx.db<typeof schema>();
       // Atomic import (v1.5.5): pre-assign ids and land board +
       // cards + edges as one batch — a failure midway used to leave
@@ -431,7 +355,11 @@ export const boardActions = {
             h: n.h,
             z: n.z,
             color: n.color,
-            data: JSON.stringify(remapDataRefs(n.data, idMap)),
+            // Review14 #464: strip server-owned generation/video
+            // identity before remapping refs, like every other
+            // import path — imported JSON must not forge a
+            // generated state or point at an arbitrary blob key.
+            data: JSON.stringify(remapDataRefs(stripServerOwnedData(n.data), idMap)),
           }),
         );
       }

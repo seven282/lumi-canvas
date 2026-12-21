@@ -1,9 +1,9 @@
 // Component engineering (v1.0.0): ops actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, count, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, ne, sql } from "drizzle-orm";
 import * as schema from "../schema";
-import { okResponse, logActivity, recordOps, activityOut } from "../shared";
+import { okResponse, logActivity, recordOps, recordOpsCapped, activityOut } from "../shared";
 import { idSchema, optionalIdSchema, labelSchema } from "../validation";
 import { isOwnerViewer } from "../viewer-guard";
 
@@ -55,6 +55,8 @@ export const opsActions = {
           boardName: r.boardName,
           action: r.action,
           detail: r.detail,
+          actorRole: r.actorRole ?? "",
+          actorKind: r.actorKind ?? "",
           createdAt: r.createdAt.toISOString(),
         })),
       };
@@ -81,16 +83,12 @@ export const opsActions = {
           .from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
         if (!board) return { ok: true };
       }
-      const recent = await db.select({ id: schema.opsLog.id })
-        .from(schema.opsLog)
-        .where(and(
-          eq(schema.opsLog.kind, "rate"),
-          eq(schema.opsLog.bucket, "client-act"),
-          gt(schema.opsLog.createdAt, new Date(Date.now() - 60_000)),
-        ))
-        .limit(31);
-      if (recent.length >= 30) return { ok: true };
-      await recordOps(ctx, "rate", "client-act", "logClientActivity", args.boardId, "");
+      // Atomic cap (review14 #466): check+record in one
+      // conditional insert; concurrent callers cannot all pass.
+      const landed = await recordOpsCapped(ctx,
+        { kind: "rate", bucket: "client-act", action: "logClientActivity", boardId: args.boardId, detail: "" },
+        { kinds: ["rate"], bucket: "client-act", perMinute: 30 });
+      if (!landed) return { ok: true };
       // Review #432: visitors may not write the formal activity
       // log at all (arbitrary action/detail forged entries and
       // flushed real history). Their hits stay in ops rate rows.
@@ -143,20 +141,11 @@ export const opsActions = {
       // looping error reporter cannot flood ops_log (and, before
       // the prune fix, flush rate-limit hits). Excess reports are
       // dropped silently — the client already has the error.
-      const db = ctx.db<typeof schema>();
-      const recent = await db
-        .select({ id: schema.opsLog.id })
-        .from(schema.opsLog)
-        .where(
-          and(
-            inArray(schema.opsLog.kind, ["error", "slow"]),
-            gt(schema.opsLog.createdAt, new Date(Date.now() - 60_000)),
-          ),
-        )
-        .limit(31);
-      if (recent.length < 30) {
-        await recordOps(ctx, args.kind, "", args.action, args.boardId, args.message, args.durationMs);
-      }
+      // Atomic cap (review14 #466), same conditional-insert
+      // pattern as enforceRateLimit.
+      await recordOpsCapped(ctx,
+        { kind: args.kind, bucket: "", action: args.action, boardId: args.boardId, detail: args.message, durationMs: args.durationMs },
+        { kinds: ["error", "slow"], perMinute: 30 });
       return { ok: true };
     },
   }),

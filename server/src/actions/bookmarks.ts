@@ -1,4 +1,4 @@
-// Bookmark actions （书签视角， v1.2.5 split from library.ts):
+// Bookmark actions  v1.2.5 split from library.ts):
 // saved viewports per board — list / create / rename / delete.
 import { defineAction, z } from "@hatch/space-sdk";
 import { asc, count, eq, sql } from "drizzle-orm";

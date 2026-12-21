@@ -6,7 +6,7 @@ import { z, type Ctx } from "@hatch/space-sdk";
 import { eq } from "drizzle-orm";
 import * as schema from "./schema";
 import { parseData, withReferenceAnnotations, withReferenceDescription } from "./core";
-import type { NodeRow } from "./shared";
+import type { NodeRow } from "./node-row";
 
 /**
  * Compose the generation prompt for a card (character consistency /
@@ -139,7 +139,7 @@ export async function composeGeneration(
       .join(", ");
     resultTitle = `${source.title || "镜头"} · 分镜图`;
   } else if (source.kind === "image" || source.kind === "prompt") {
-    // Image cards have no 备注/提示词 box in the sidebar any more:
+    // Image cards have no / box in the sidebar any more:
     // stored prompt/caption from older cards still counts, otherwise
     // the card title is the subject and the instruction refines it.
     const base =

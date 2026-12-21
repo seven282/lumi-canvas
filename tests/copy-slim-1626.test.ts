@@ -4,11 +4,11 @@
 // sentence. Length caps keep copy from regrowing; the i18n
 // coverage gate in lint keeps zh/en in sync.
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { read, root } from "./source-read";
+import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { HELP_GROUPS } from "../client/src/lib/help-content";
 
-const root = new URL("..", import.meta.url).pathname;
 
 function walk(dir: string): string[] {
   return readdirSync(join(root, dir)).flatMap((name) => {
@@ -21,7 +21,7 @@ describe("全局文案精简 v1.6.26", () => {
   test("tooltip 三五字：title 属性不超 18 字", () => {
     const long: string[] = [];
     for (const file of walk("client/src").filter((f) => f.endsWith(".tsx"))) {
-      const text = readFileSync(join(root, file), "utf8");
+      const text = read(file);
       for (const m of text.matchAll(/title="([^"]*[\u4e00-\u9fff][^"]*)"/g)) {
         if ((m[1] ?? "").length > 18) long.push(`${file}: ${m[1]}`);
       }
@@ -40,7 +40,7 @@ describe("全局文案精简 v1.6.26", () => {
   test("提示一句话：showNotice 文案不超 24 字", () => {
     const long: string[] = [];
     for (const file of walk("client/src").filter((f) => f.endsWith(".tsx"))) {
-      const text = readFileSync(join(root, file), "utf8");
+      const text = read(file);
       for (const m of text.matchAll(
         /showNotice\(\s*"([^"]*[\u4e00-\u9fff][^"]*)"/g,
       )) {

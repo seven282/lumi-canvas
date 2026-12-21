@@ -2,37 +2,22 @@
 // responsibility, review item 76): full node/edge schemas,
 // capture + rev-guarded replace, row->payload clamping.
 // shared.ts re-exports everything here so callers are unchanged.
-import { z, type Ctx } from "@hatch/space-sdk";
+import type { Ctx } from "@hatch/space-sdk";
 import { asc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
-import { blobKeySchema, clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, coordSchema, dataInSchema, parseData, zOrderSchema } from "./core";
+import { clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, parseData } from "./core";
 import { assertBoardExists } from "./payload-repair";
 import { boardRevGuardStatement } from "./board-guard";
 import { MAX_BOARD_EDGES, MAX_BOARD_NODES } from "./shared-blobs";
-import { idSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "./validation";
+import type { FullNode, BoardPayload } from "./payload-schema";
+export { fullNodeSchema, fullEdgeSchema, type FullNode, type FullEdge, type BoardPayload } from "./payload-schema";
 
 // searchText is a DB-maintained projection (0017), never
 // part of the wire/payload row shape.
 export type NodeRow = Omit<typeof schema.nodes.$inferSelect, "searchText">;
 
-export const kindSchema = z.enum([
-  "text",
-  "character",
-  "image",
-  "prompt",
-  "shot",
-  "note",
-  "ipadapter",
-  "instantid",
-  "frame",
-  "comment",
-  "shape",
-  "audio",
-  "subject",
-  "ui",
-  "lottie",
-]);
+export { kindSchema } from "./kind-schema";
 
 export function rowToFull(r: NodeRow): FullNode {
   // Clamped so a stored payload always re-parses (fix 3).
@@ -52,41 +37,8 @@ export function rowToFull(r: NodeRow): FullNode {
   };
 }
 
-/**
- * edges touching them, so a restore brings back pictures and links.
-
-/** A full node as carried by undo/redo, clone and snapshot payloads. */
-export const fullNodeSchema = z.object({
-  id: idSchema,
-  kind: kindSchema,
-  title: titleSchema,
-  x: coordSchema,
-  y: coordSchema,
-  w: cardWidthSchema,
-  h: cardHeightSchema,
-  z: zOrderSchema,
-  color: z.string().max(20),
-  data: dataInSchema,
-  imageBlobKey: blobKeySchema.nullable(),
-  thumbBlobKey: blobKeySchema.nullable().optional().default(null),
-});
-export const fullEdgeSchema = z.object({
-  id: idSchema,
-  fromId: idSchema,
-  toId: idSchema,
-  label: z.string().max(60).default(""),
-}).refine((e) => e.fromId !== e.toId, {
-  message: "连线不能连接卡片自己。",
-});
-export type FullNode = z.infer<typeof fullNodeSchema>;
-export type FullEdge = z.infer<typeof fullEdgeSchema>;
-export interface BoardPayload {
-  nodes: FullNode[];
-  edges: FullEdge[];
-}
-
-
-
+/** Capture a board's full payload: every card plus the
+ * edges touching them, so a restore brings back pictures and links. */
 export async function captureBoardPayload(
   ctx: Ctx,
   boardId: number,

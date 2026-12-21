@@ -1,13 +1,13 @@
 // Blob reference safety + explicit-id reservation (v1.5.3/1.5.5),
 // split from shared.ts for the file-size gate.
 import type { Ctx } from "@hatch/space-sdk";
-import { desc, eq, like, or, sql } from "drizzle-orm";
+import { asc, desc, eq, like, lte, or, sql } from "drizzle-orm";
 import * as schema from "./schema";
 
 /** Whole-board payload caps (undo / snapshot / trash / import /
  *  clone). Raised from 500/1000 in v1.5.3: a board that grew past
  *  500 cards could no longer undo, restore a snapshot or leave the
- *  recycle bin — the payload parse failed and read as "损坏". */
+ *  recycle bin  the payload parse failed and read as "". */
 export const MAX_BOARD_NODES = 5000;
 export const MAX_BOARD_EDGES = 10000;
 
@@ -72,7 +72,7 @@ export async function isBlobReferenced(
     .where(like(schema.nodes.data, needle))
     .limit(1);
   if (inData) return true;
-  // Subject asset bundles （主体资产包） keep aux-image blob keys in
+  // Subject asset bundles  keep aux-image blob keys in
   // card_templates.data.auxImages — without this check, replacing
   // the source card's image deleted the bundle's aux pictures
   // (v1.6.3).
@@ -99,23 +99,78 @@ export async function discardBlob(
   await ctx.blobs.delete(key).catch(() => undefined);
 }
 
+/** Grace before a tombstoned blob is really deleted (#434). */
+export const BLOB_TOMBSTONE_GRACE_MS = 24 * 3600_000;
+
 const blobDeleteChains = new Map<string, Promise<void>>();
+
+/** Delete expired tombstones' blobs after a final reference
+ *  re-check; a blob referenced again during grace keeps living
+ *  and its tombstone is dropped. Bounded per sweep. */
+export async function sweepBlobTombstones(
+  ctx: Ctx,
+  nowMs: number = Date.now(),
+  limit = 200,
+): Promise<{ checked: number; deleted: number; kept: number }> {
+  const db = ctx.db<typeof schema>();
+  let rows: { blobKey: string }[] = [];
+  try {
+    rows = await db.select({ blobKey: schema.blobTombstones.blobKey })
+      .from(schema.blobTombstones)
+      .where(lte(schema.blobTombstones.deleteAfter, new Date(nowMs)))
+      .orderBy(asc(schema.blobTombstones.deleteAfter))
+      .limit(limit);
+  } catch {
+    return { checked: 0, deleted: 0, kept: 0 };
+  }
+  let deleted = 0;
+  let kept = 0;
+  for (const row of rows) {
+    if (await isBlobReferenced(ctx, row.blobKey)) {
+      kept++;
+    } else {
+      await ctx.blobs.delete(row.blobKey).catch(() => undefined);
+      deleted++;
+    }
+    await db.delete(schema.blobTombstones)
+      .where(eq(schema.blobTombstones.blobKey, row.blobKey))
+      .catch(() => undefined);
+  }
+  return { checked: rows.length, deleted, kept };
+}
 
 export async function deleteBlobIfUnreferenced(
   ctx: Ctx,
   key: string | null | undefined,
 ): Promise<void> {
   if (!key) return;
-  // Review #434 workaround: the platform offers no CAS/claim
-  // spanning DB references and blob deletion, so serialize
-  // same-key deletes in this isolate and re-check references
-  // immediately before deleting. A reference created in the
-  // final check->delete window on another isolate can still
-  // race; the orphan sweep remains the backstop.
+  // Review #434: no platform CAS spans DB references and blob
+  // deletion, so serialize same-key work in this isolate,
+  // double-check references, then tombstone with a 24h grace
+  // and re-check at sweep time. Remaining gap: a reference
+  // created after the sweep's final check still races; the
+  // 30-day orphan sweep remains the backstop.
   const run = async () => {
     if (await isBlobReferenced(ctx, key)) return;
     if (await isBlobReferenced(ctx, key)) return;
-    await ctx.blobs.delete(key).catch(() => undefined);
+    // Review #434 tombstone+grace: record instead of deleting
+    // now; sweepBlobTombstones re-checks after the grace, so a
+    // reference landing in/after the check window keeps its
+    // blob. Earliest deadline wins (insert-or-ignore). If the
+    // tombstone table is unavailable (pre-0020 DB), fall back
+    // to the old immediate delete rather than leaking forever.
+    try {
+      const now = new Date();
+      await ctx.db<typeof schema>().insert(schema.blobTombstones)
+        .values({
+          blobKey: key,
+          deleteAfter: new Date(now.getTime() + BLOB_TOMBSTONE_GRACE_MS),
+          createdAt: now,
+        })
+        .onConflictDoNothing();
+    } catch {
+      await ctx.blobs.delete(key).catch(() => undefined);
+    }
   };
   const chained = (blobDeleteChains.get(key) ?? Promise.resolve())
     .then(run, run);

@@ -401,7 +401,7 @@ export const libraryActions = {
       if (!row) throw new Error("放入画布失败，请再试一次。");
       let auxNodes: Awaited<ReturnType<typeof placeAuxCards>>["auxNodes"] = [];
       let auxEdges: Awaited<ReturnType<typeof placeAuxCards>>["edges"] = [];
-      // 主体资产包：辅助参考图跟着主体一起进画布并挂回 refIds。
+      //  refIds
       if (src.kind === "subject") {
         const auxIds = parseRefIdList(parseData(src.data).refIds);
         const auxRows = auxIds.length

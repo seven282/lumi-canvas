@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, coordSchema, dataInSchema, deltaSchema, payloadWithinBudget, remapDataRefs, stripCardLock, stripServerOwnedData } from "../core";
-import { assertBoardExists, kindSchema, nodeOut, edgeOut, type NodeRow, nodeToOut, touchBoardStatement, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity, batchWithBoardCapacity } from "../shared";
+import { assertBoardExists, kindSchema, nodeOut, edgeOut, type NodeRow, nodeToOut, touchBoardStatement, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity, batchWithBoardCapacity, enforceRateLimit } from "../shared";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 /** Clone-local key (fix 270): sourceId only keys the id remap,
@@ -48,6 +48,7 @@ export const nodeCloneActions = {
     // edges ride along for the client's local cache patch (151).
     response: z.object({ nodes: z.array(nodeOut), edges: z.array(edgeOut) }),
     async handler(ctx, args) {
+      await enforceRateLimit(ctx, "board-write", "cloneNodes", args.boardId);
       await assertBoardExists(ctx, args.boardId);
       if (new Set(args.nodes.map((n) => n.sourceId)).size !== args.nodes.length) {
         throw new Error("复制数据里有重复的卡片，无法复制。");

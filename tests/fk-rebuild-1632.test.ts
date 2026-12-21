@@ -8,8 +8,9 @@
 // -> trash restore reattach -> purge) run with FK enforcement
 // ON against the real handlers.
 import { describe, expect, test } from "bun:test";
+import { read } from "./source-read";
 import { Database } from "bun:sqlite";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Actions } from "../server/src/actions";
@@ -23,7 +24,7 @@ function migrationFiles(): string[] {
 }
 
 function applyMigration(sqlite: Database, file: string) {
-  const sql = readFileSync(join(root, "drizzle", file), "utf8");
+  const sql = read(`drizzle/${file}`);
   for (const stmt of sql.split("--> statement-breakpoint")) {
     const trimmed = stmt.trim();
     if (trimmed) sqlite.exec(trimmed);
@@ -69,12 +70,23 @@ function seedLegacy(sqlite: Database) {
 function rebuiltDb(foreignKeys: boolean): Database {
   const sqlite = new Database(":memory:");
   const files = migrationFiles();
-  for (const file of files.filter((f) => !f.startsWith("0011"))) {
+  // Pre-0019 chain (except 0011) first, legacy seed, then
+  // 0011, then 0019+ (its CHECKs would reject the legacy
+  // seed if applied before it — chronology is the point).
+  for (const file of files.filter(
+    (f) => !f.startsWith("0011") && f < "0019")) {
     applyMigration(sqlite, file);
   }
   seedLegacy(sqlite);
   if (foreignKeys) sqlite.exec("PRAGMA foreign_keys = ON");
   applyMigration(sqlite, "0011_fk_check_table_rebuild.sql");
+  // The artificial order above ran 0017 before 0011, whose
+  // rebuild dropped search_text again; re-apply 0017 so the
+  // schema matches the real chain before 0019+ runs.
+  applyMigration(sqlite, "0017_nodes_search_text.sql");
+  for (const file of files.filter((f) => f >= "0019")) {
+    applyMigration(sqlite, file);
+  }
   return sqlite;
 }
 

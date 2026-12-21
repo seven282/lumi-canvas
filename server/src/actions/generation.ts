@@ -1,15 +1,15 @@
 // Component engineering (v1.0.0): generation actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampData, clampTitle, parseDataStrict, referenceImageSchema } from "../core";
 import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, getNodeRow, getNodeRowOrNull, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, recordOps, touchBoardStatement, enforceRateLimit, resolveBlobUrls, pruneRetention, discardBlob, batchWithBoardCapacity } from "../shared";
 import { idSchema, instructionSchema, orientationSchema } from "../validation";
-import { aggregateGenerationStats } from "../generation-stats";
+import { assembleGenerationStats } from "../generation-stats";
 
-/** Seed reuse （种子复用， v1.2.3): the hosted model takes no seed
+/** Seed reuse  v1.2.3): the hosted model takes no seed
  *  parameter, so the seed rides in the prompt and is recorded on
  *  the card (data.genSeed) — same seed + instruction + reference
  *  is the reproducible recipe, and exports carry it onward. */
@@ -126,7 +126,7 @@ export const generationActions = {
       titleOverride: z.string().trim().max(80).optional(),
       seed: z.string().trim().max(10).optional(),
     }),
-    // The 生成结果 edge rides along for the local patch (151).
+    // The  edge rides along for the local patch (151).
     response: z.object({
       node: nodeOut, generationId: z.number(), referenceUsed: z.boolean(),
       edge: z.object({
@@ -329,43 +329,72 @@ export const generationActions = {
     }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
+      const nowMs = Date.now();
+      const tzMs = args.tzOffsetMin * 60_000;
+      const dayMs = 86_400_000;
+      // Today window in the client's timezone (same boundary
+      // generationDayKey uses).
+      const todayStart = Math.floor((nowMs + tzMs) / dayMs) * dayMs - tzMs;
+      // SQL GROUP BY over the sampled subquery (review14 #477):
+      // semantics unchanged — newest 10000 rows, truncated
+      // flagged — but no 10001-row haul into JS. Detached rows
+      // group under their origin board (v1.6.32).
+      const sampled = sql`(
+        SELECT created_at, orientation,
+               COALESCE(board_id, detached_board_id, 0) AS bid
+        FROM generations
+        ORDER BY created_at DESC, id DESC LIMIT 10000)`;
       const [totalRow] = await db
         .select({ n: count() })
         .from(schema.generations);
-      const rows = await db
-        .select({
-          createdAt: schema.generations.createdAt,
-          orientation: schema.generations.orientation,
-          boardId: schema.generations.boardId,
-          detachedBoardId: schema.generations.detachedBoardId,
-        })
-        .from(schema.generations)
-        .orderBy(desc(schema.generations.createdAt), desc(schema.generations.id))
-        .limit(10001);
-      const truncated = rows.length > 10000;
-      // Board names for the sampled rows only (review 142), not
-      // a full boards table scan.
-      const statBoardIds = [...new Set(rows.map((r) => r.boardId ?? r.detachedBoardId)
-        .filter((id): id is number => id != null))];
+      const total = totalRow?.n ?? 0;
+      const windows = await db.all(sql`
+        SELECT COUNT(*) AS sampled,
+          COALESCE(SUM(CASE WHEN created_at >= ${todayStart}
+            AND created_at < ${todayStart + dayMs} THEN 1 ELSE 0 END), 0) AS today,
+          COALESCE(SUM(CASE WHEN created_at > ${nowMs - 7 * dayMs}
+            THEN 1 ELSE 0 END), 0) AS last7,
+          COALESCE(SUM(CASE WHEN created_at > ${nowMs - 30 * dayMs}
+            THEN 1 ELSE 0 END), 0) AS last30
+        FROM ${sampled}`) as Record<string, unknown>[];
+      const byOrientation = await db.all(sql`
+        SELECT orientation, COUNT(*) AS n FROM ${sampled}
+        GROUP BY orientation ORDER BY n DESC, orientation ASC`,
+      ) as Record<string, unknown>[];
+      const byDayRows = await db.all(sql`
+        SELECT strftime('%Y-%m-%d', (created_at + ${tzMs}) / 1000,
+                 'unixepoch') AS day, COUNT(*) AS n
+        FROM ${sampled}
+        WHERE created_at >= ${todayStart - 13 * dayMs}
+        GROUP BY day`) as Record<string, unknown>[];
+      const byBoardRows = await db.all(sql`
+        SELECT bid, COUNT(*) AS n FROM ${sampled}
+        GROUP BY bid ORDER BY n DESC, bid ASC LIMIT 5`,
+      ) as Record<string, unknown>[];
+      const statBoardIds = byBoardRows
+        .map((r) => Number(r.bid)).filter((id) => id > 0);
       const boards = statBoardIds.length === 0 ? [] : await db
         .select({ id: schema.boards.id, name: schema.boards.name })
         .from(schema.boards)
         .where(inArray(schema.boards.id, statBoardIds));
       const boardNames: Record<number, string> = {};
       for (const b of boards) boardNames[b.id] = b.name;
-      const stats = aggregateGenerationStats(
-        rows.slice(0, 10000).map((r) => ({
-          createdAtMs: r.createdAt.getTime(),
-          orientation: r.orientation,
-          // Detached rows (board in trash) group under their
-          // origin board, shown as 已删除项目 (v1.6.32).
-          boardId: r.boardId ?? r.detachedBoardId ?? 0,
+      const w = windows[0] ?? {};
+      const stats = assembleGenerationStats({
+        sampled: Number(w.sampled ?? 0),
+        today: Number(w.today ?? 0),
+        last7Days: Number(w.last7 ?? 0),
+        last30Days: Number(w.last30 ?? 0),
+        byOrientation: byOrientation.map((r) => ({
+          orientation: String(r.orientation), count: Number(r.n),
         })),
-        boardNames,
-        Date.now(),
-        args.tzOffsetMin,
-      );
-      return { total: totalRow?.n ?? 0, truncated, ...stats };
+        dayCounts: new Map(byDayRows.map((r) =>
+          [String(r.day), Number(r.n)] as const)),
+        byBoard: byBoardRows.map((r) => ({
+          boardId: Number(r.bid), count: Number(r.n),
+        })),
+      }, boardNames, nowMs, args.tzOffsetMin);
+      return { total, truncated: total > 10000, ...stats };
     },
   }),
 };

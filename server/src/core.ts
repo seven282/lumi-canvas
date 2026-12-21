@@ -164,7 +164,7 @@ export const referenceImageSchema = z.object({
   dataBase64: z.string().min(100).max(2_800_000),
   mimeType: z.enum(["image/jpeg", "image/png"]),
   title: z.string().max(80).default(""),
-  /** 参考图标注 (v1.3.9): numbered-circle notes from the reference
+  /**  (v1.3.9): numbered-circle notes from the reference
    *  card, appended to the prompt verbatim (capped). */
   annotations: z.string().max(2000).default(""),
 });
@@ -234,6 +234,11 @@ export const RATE_LIMITS: Record<
   ai: { perMinute: 60, perHour: 300, label: "AI 助手" },
   upload: { perMinute: 120, perHour: 600, label: "上传" },
   snapshot: { perMinute: 10, perHour: 120, label: "保存版本" },
+  // Review14 #462: whole-board writes (create/import/clone)
+  // were unlimited — a use-role visitor could farm projects
+  // up to the 500 cap. Viewer bucket is quarter quota via
+  // the shared mechanism in shared-rate.ts.
+  "board-write": { perMinute: 10, perHour: 60, label: "项目写入" },
 };
 
 export interface RateDecision {
@@ -269,29 +274,6 @@ export function rateLimitDecision(
     };
   }
   return { allowed: true, retryAfterSec: 0, window: null };
-}
-
-/** Which ops_log rows pruning may delete (v1.6.10): rate rows
- *  inside the 1h window are never pruned — client-reported
- *  error rows must not flush live rate-limit hits and reset
- *  every bucket. Stale rate rows and non-rate rows past the
- *  newest 800 go. Rows arrive newest-first. */
-export function opsPruneStaleIds(
-  rows: { id: number; kind: string; createdAtMs: number }[],
-  nowMs: number,
-): number[] {
-  if (rows.length <= 1200) return [];
-  const hourAgo = nowMs - 3_600_000;
-  let nonRateKept = 0;
-  const stale: number[] = [];
-  for (const r of rows) {
-    if (r.kind === "rate") {
-      if (r.createdAtMs <= hourAgo) stale.push(r.id);
-    } else if (++nonRateKept > 800) {
-      stale.push(r.id);
-    }
-  }
-  return stale;
 }
 
 /** Optimistic lock: the client sends the updatedAt it based its edit
@@ -338,7 +320,7 @@ export const expectedUpdatedAtSchema = z
  *  Write paths that derive values server-side (duplicate title,
  *  clone offset, AI plan fields, generation prompt) must never
  *  store a row the strict payload schema would later reject as
- *  "损坏" on snapshot/trash restore. Clamp at write time. */
+ *  "" on snapshot/trash restore. Clamp at write time. */
 export const clampCoord = (v: number): number =>
   Number.isFinite(v) ? Math.min(100_000, Math.max(-100_000, v)) : 0;
 export const clampTitle = (v: string): string => v.slice(0, 80);

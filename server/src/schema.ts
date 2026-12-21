@@ -48,7 +48,13 @@ export const boards = sqliteTable("boards", {
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
-});
+}, (table) => [
+  // Review14 #469: rev >= 0. Enforced in migration 0019 by
+  // trigger (rebuilding boards would cascade through the
+  // nodes/snapshots/generations/bookmarks FKs); declared here
+  // so the model documents the invariant.
+  check("boards_rev_check", sql`${table.rev} >= 0`),
+]);
 
 export const nodes = sqliteTable("nodes", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -84,7 +90,9 @@ export const nodes = sqliteTable("nodes", {
   // Review 168 (migration 0015): newest-card / sync lookups.
   index("idx_nodes_board_updated").on(table.boardId, table.updatedAt),
   index("idx_nodes_kind_updated").on(table.kind, table.updatedAt, table.id),
-  index("idx_nodes_search_text").on(table.searchText),
+  // Review14 #470: idx_nodes_search_text dropped (0019) — a
+  // B-tree on the long projection cannot serve LIKE %term%;
+  // the column+triggers stay as the narrow LIKE target.
   index("idx_nodes_image_blob").on(table.imageBlobKey),
   index("idx_nodes_thumb_blob").on(table.thumbBlobKey),
   // Target of the edges composite FKs (same-board endpoints).
@@ -93,6 +101,10 @@ export const nodes = sqliteTable("nodes", {
     "nodes_kind_check",
     sql`${table.kind} IN ('text','character','image','prompt','shot','note','ipadapter','instantid','frame','comment','shape','audio','subject','ui','lottie')`,
   ),
+  // Review14 #469 (migration 0019): geometry/JSON bounds at
+  // the DB layer, mirroring validation.ts + core clamps.
+  check("nodes_geometry_check", sql`${table.x} BETWEEN -100000 AND 100000 AND ${table.y} BETWEEN -100000 AND 100000 AND ${table.w} BETWEEN 40 AND 3000 AND ${table.h} BETWEEN 24 AND 3000 AND ${table.z} BETWEEN -1000000 AND 1000000`),
+  check("nodes_data_json_check", sql`json_valid(${table.data})`),
 ]);
 
 export const edges = sqliteTable("edges", {
@@ -108,6 +120,10 @@ export const edges = sqliteTable("edges", {
     .$defaultFn(() => new Date()),
 }, (table) => [
   index("idx_edges_board").on(table.boardId, table.id),
+  // Review14 #467 (migration 0019): viewport incident-edge
+  // lookups by endpoint instead of scanning the board's edges.
+  index("idx_edges_board_from").on(table.boardId, table.fromId),
+  index("idx_edges_board_to").on(table.boardId, table.toId),
   // One undirected edge per card pair per board (v1.6.11);
   // migration 0009 dedupes existing rows before creating it.
   uniqueIndex("idx_edges_unique_pair").on(
@@ -160,6 +176,8 @@ export const snapshots = sqliteTable("snapshots", {
     "snapshots_kind_check",
     sql`${table.kind} IN ('auto','manual','before-restore')`,
   ),
+  check("snapshots_counts_check", sql`${table.payloadBytes} >= 0 AND ${table.nodeCount} >= 0 AND ${table.edgeCount} >= 0`),
+  check("snapshots_payload_json_check", sql`json_valid(${table.payload})`),
 ]);
 
 /** AI generation history: every generated image, kept per source card.
@@ -218,9 +236,11 @@ export const cardTemplates = sqliteTable("card_templates", {
     "card_templates_kind_check",
     sql`${table.kind} IN ('text','character','image','prompt','shot','note','ipadapter','instantid','frame','comment','shape','audio','subject','ui','lottie')`,
   ),
+  check("card_templates_geometry_check", sql`${table.w} BETWEEN 40 AND 3000 AND ${table.h} BETWEEN 24 AND 3000`),
+  check("card_templates_data_json_check", sql`json_valid(${table.data})`),
 ]);
 
-/** Saved viewport bookmarks per board （书签视角）: name + pan/zoom.
+/** Saved viewport bookmarks per board : name + pan/zoom.
  *  boardId/detachedBoardId as on snapshots. */
 export const viewBookmarks = sqliteTable("view_bookmarks", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -259,6 +279,8 @@ export const trashItems = sqliteTable("trash_items", {
 }, (table) => [
   index("idx_trash_created").on(table.createdAt),
   check("trash_items_kind_check", sql`${table.kind} IN ('nodes','board')`),
+  check("trash_items_counts_check", sql`${table.nodeCount} >= 0`),
+  check("trash_items_payload_json_check", sql`json_valid(${table.payload})`),
 ]);
 
 /** Activity log: who/what changed, newest first in the UI.
@@ -269,6 +291,11 @@ export const activityLog = sqliteTable("activity_log", {
   boardName: text("board_name").notNull().default(""),
   action: text("action").notNull().default(""),
   detail: text("detail").notNull().default(""),
+  /** Audit actor (review14 #465, migration 0019): role
+   *  (owner/view/use/edit) + kind (none/local/local-agent/
+   *  local-schedule/peer/cloudflare). Never PII. */
+  actorRole: text("actor_role").notNull().default(""),
+  actorKind: text("actor_kind").notNull().default(""),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -331,4 +358,26 @@ export const aiModels = sqliteTable("ai_models", {
   // 0016), not just an insert-path check — concurrent renames
   // cannot land duplicates.
   uniqueIndex("ai_models_name_lower_unique").on(sql`lower(${table.name})`),
+  // Review14 #469 (migration 0019): provider closed set +
+  // CAS version floor at the DB layer.
+  check("ai_models_provider_check", sql`${table.provider} IN ('openai','deepseek','qwen','kimi','zhipu','openrouter','custom','kling','seedance','vidu','wanxiang','hailuo','veo','custom-video')`),
+  check("ai_models_version_check", sql`${table.version} >= 1`),
+]);
+
+/** Blob deletion tombstones (review #434, migration 0020):
+ *  deleteBlobIfUnreferenced no longer deletes immediately; it
+ *  records the key here with a grace deadline, and the sweep
+ *  re-checks references after the grace before deleting. A
+ *  reference created inside the old check->delete window (or
+ *  shortly after, e.g. a restore/import on another device)
+ *  therefore keeps its blob. Platform still offers no CAS
+ *  spanning DB+blob, so this is grace+recheck, not atomicity. */
+export const blobTombstones = sqliteTable("blob_tombstones", {
+  blobKey: text("blob_key").primaryKey(),
+  deleteAfter: integer("delete_after", { mode: "timestamp_ms" }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+}, (table) => [
+  index("idx_blob_tombstones_delete_after").on(table.deleteAfter),
 ]);
