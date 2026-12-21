@@ -1,7 +1,7 @@
 // Storyboard batch export （分镜批量导出 split from
 import { makeZipBlobAsync, type ZipPartEntry } from "./zip-async";
 import { fetchRequired } from "./export-fetch";
-import { parseDurationSeconds } from "./primitives";
+import { clipSeconds } from "./primitives";
 import { buildShotPromptPack, buildStoryboardCsv } from "./export-pack";
 import { storyboardPackManifest, suggestMusic } from "./music-suggest";
 import { shotImageNode, sortedShots } from "./node-utils";
@@ -17,7 +17,7 @@ export async function buildStoryboardBatchZip(args: {
   const { boardName, nodes, edges } = args;
   const shots = sortedShots(nodes);
   if (shots.length === 0) return null;
-  const music = suggestMusic(shots, shots.map((s) => parseDurationSeconds(s.data.duration)),);
+  const music = suggestMusic(shots, shots.map((s) => clipSeconds(s.data)),);
   const enc = new TextEncoder();
   const manifest = storyboardPackManifest(
     shots.map((s) => ({ title: s.title, hasImage: !!(s.imageUrl || shotImageNode(s, nodes, edges)?.imageUrl), })),

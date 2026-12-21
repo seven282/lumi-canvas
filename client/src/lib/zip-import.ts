@@ -1,3 +1,4 @@
+import { bytesToBase64 } from "@hatch/space-sdk/client";
 // Stored-zip reader for our own asset packs (#493): entries are
 // uncompressed (zip-async), so local headers walk directly.
 export function parseStoredZip(buf: ArrayBuffer): Map<string, Uint8Array> {
@@ -17,13 +18,6 @@ export function parseStoredZip(buf: ArrayBuffer): Map<string, Uint8Array> {
   }
   return out;
 }
-const bytesToBase64 = (bytes: Uint8Array): string => {
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(bin);
-};
 const IMAGE_MIME_BY_EXT: Record<string, string> = {
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
   webp: "image/webp", gif: "image/gif",

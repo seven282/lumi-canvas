@@ -1,7 +1,7 @@
 // unchanged.
 import { copyText, type ExportScope } from "../lib/app-shared";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
-import { stripLeadingTitle, parseDurationSeconds } from "../lib/primitives";
+import { stripLeadingTitle, clipSeconds } from "../lib/primitives";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData } from "../lib/export-pack";
 import { KIND_META } from "../lib/kind-meta";
 import { linkedOfKind, audioLabel, frameMembers, summaryLines, sortedShots } from "../lib/node-utils";
@@ -166,7 +166,7 @@ export function useExportDocs(props: ExportsProps) {
       filename,
       "text/csv;charset=utf-8",
     );
-    const totalSec = shots.reduce((sum, s) => sum + parseDurationSeconds(s.data.duration), 0,);
+    const totalSec = shots.reduce((sum, s) => sum + clipSeconds(s.data), 0,);
     showNotice(
       saveNoticeText(
         result,

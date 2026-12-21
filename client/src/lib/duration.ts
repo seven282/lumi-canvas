@@ -52,3 +52,16 @@ export function parseDurationSeconds(raw: string | undefined): number {
   }
   return Number.isFinite(total) && total > 0 ? Math.min(total, MAX_DURATION_SEC) : 0;
 }
+
+/** Real clip seconds: timed beats ("0-0.8s …;1.8-3s …") are
+ *  the actual edited segment, so their last end wins over a
+ *  stale duration field (shot planned 4s, beats/film 3s).
+ *  Falls back to the duration field; 0 = unset. */
+export function clipSeconds(data: Record<string, string>): number {
+  let end = 0;
+  for (const m of (data.beats ?? "").matchAll(
+    /(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)\s*s/g))
+    end = Math.max(end, Number(m[2]) || 0);
+  if (end > 0) return Math.min(end, MAX_DURATION_SEC);
+  return parseDurationSeconds(data.duration);
+}

@@ -1,7 +1,7 @@
 // Text export packs: Markdown / prompts / project JSON / CSV /
   // storyboard CSV / shot prompt pack, all from the same card summaries.
 import { localeTag } from "./i18n";
-import { csvCell, parseDurationSeconds, stripLeadingTitle } from "./primitives";
+import { csvCell, clipSeconds, stripLeadingTitle } from "./primitives";
 import { KIND_META } from "./kind-meta";
 import { audioLabel, edgeDisplayLabel, frameMembers, isFavorite, linkedOfKind, shotSeqLabel, slotFilledCount, SLOT_DEFS, sortedShots, summaryLines, tagsOf, type LinkedCharacters } from "./node-utils";
 import { adapterPack, characterPack, frameTitlesOf, shotVideoPrompt } from "./prompt-pack";
@@ -80,7 +80,7 @@ export function buildMarkdownPack(
   }
   const shots = sortedShots(nodes);
   if (shots.length) {
-    const totalSec = shots.reduce((sum, s) => sum + parseDurationSeconds(s.data.duration), 0,);
+    const totalSec = shots.reduce((sum, s) => sum + clipSeconds(s.data), 0,);
     lines.push(
       `## 分镜序列（${shots.length} 镜${totalSec > 0 ? ` · 总时长约 ${totalSec} 秒` : ""}）`,
       "",
@@ -368,7 +368,7 @@ export function buildShotPromptPack(
   edges: CanvasEdge[] = [],
 ): string {
   const shots = sortedShots(nodes);
-  const totalSec = shots.reduce((sum, s) => sum + parseDurationSeconds(s.data.duration), 0,);
+  const totalSec = shots.reduce((sum, s) => sum + clipSeconds(s.data), 0,);
   const lines: string[] = [
     `${boardName} · 逐镜提示词包（${shots.length} 镜${totalSec > 0 ? ` · 总时长约 ${totalSec} 秒` : ""}）`,
     "按镜号顺序逐段粘贴到视频生成工具；人物一致性、运镜、音效、首尾帧都已拼好。",

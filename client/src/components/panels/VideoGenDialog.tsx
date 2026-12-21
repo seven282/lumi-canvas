@@ -4,7 +4,7 @@ import { fetchRequired } from "../../lib/export-fetch";
 import { bytesToBase64 } from "@hatch/space-sdk/client";
 import { isVideoProviderKey, videoErrorText } from "../../lib/ai-models";
 import { buildAdjacency, linkedFromAdjacency, shotImageNode } from "../../lib/node-utils";
-import { parseDurationSeconds } from "../../lib/primitives";
+import { clipSeconds } from "../../lib/primitives";
 import { resolveShotMedia, shotGenStatusOf } from "../../lib/shot-media";
 import { STANDARD_NEGATIVE } from "../../lib/shot-pipeline";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
@@ -128,7 +128,7 @@ export function VideoGenDialog(props: {
         nodeId: shot.id,
         prompt: prompt || "主体按首帧画面自然动起来，构图不变",
         negative: (shot.data.negative ?? "").trim() || STANDARD_NEGATIVE,
-        durationSec: range.length === 2 && range.every(Number.isFinite) ? Math.max(1, Math.round(range[1]! - range[0]!)) : parseDurationSeconds(shot.data.duration) || 5,
+        durationSec: range.length === 2 && range.every(Number.isFinite) ? Math.max(1, Math.round(range[1]! - range[0]!)) : clipSeconds(shot.data) || 5,
         subjectText: subjects .map((n) => n.data.appearance || n.data.description || n.title) .filter(Boolean)
           .join("；"),
         firstFrame: await imagePayload(first.imageUrl),

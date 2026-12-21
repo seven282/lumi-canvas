@@ -1,7 +1,7 @@
 import { type AnimExportFormat, animFileName, animOutputSize, renderAnimatedBlob } from "../../lib/anim-export";
 import { fetchRequired } from "../../lib/export-fetch";
 import { ANIM_PRESETS, ANIM_SIZES, ANIM_SPEEDS, type AnimBg, type AnimEasing, type AnimLoop, type AnimSettings, STICKER_SETTINGS, animCssTransform, animLabel, animPresetOf, animProgressAt, animSettingsOf, animSettingsToData, animTransform, cycleSec, exportDurationSec } from "../../lib/animation";
-import { parseDurationSeconds } from "../../lib/primitives";
+import { clipSeconds } from "../../lib/primitives";
 import { CONTENT_BLACK, CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import { loadImageElement } from "../../lib/image-hash-annotations";
 import { buildImageLottie } from "../../lib/lottie";
@@ -192,7 +192,7 @@ export function ImageAnimSection(props: {
     }
   };
 
-  const shotDur = props.node.kind === "shot" ? parseDurationSeconds(props.data.duration) : 0;
+  const shotDur = props.node.kind === "shot" ? clipSeconds(props.data) : 0;
   return (
     <div>
       <div

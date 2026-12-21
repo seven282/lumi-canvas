@@ -1,4 +1,4 @@
-import { parseDurationSeconds } from "../../../lib/primitives";
+import { clipSeconds } from "../../../lib/primitives";
 import { audioDurationOf, sortedShots } from "../../../lib/node-utils";
 import { suggestedShotDuration, voiceAlignment } from "../../../lib/voice-align";
 import { planSubtitleFix, shotQcChecks, qcSummary } from "../../../lib/video";
@@ -29,7 +29,7 @@ export function ShotQcSection(input: {
             linkedSubjects: props.linkedCharacters.length,
             hasFirstFrame: !!data.firstFrameId,
             hasLastFrame: !!data.lastFrameId,
-            durationSec: parseDurationSeconds(data.duration),
+            durationSec: clipSeconds(data),
             prevDirection: prev?.data.screenDir,
             prevLighting: prev?.data.lighting,
             prevScene: prev?.data.scene,
@@ -76,7 +76,7 @@ export function ShotQcSection(input: {
                 <Button variant="primary" size="sm" className="mb-2 w-full"
                   aria-label="一键修复字幕：去重只留一层、提前开始或延长台词、字幕与台词对齐"
                   onClick={() => {
-                    const fix = planSubtitleFix(data, parseDurationSeconds(data.duration));
+                    const fix = planSubtitleFix(data, clipSeconds(data));
                     if (Object.keys(fix.patch).length > 0) {
                       setData((d) => ({ ...d, ...fix.patch }));
                     }
@@ -115,7 +115,7 @@ export function ShotQcSection(input: {
               {(() => {
                 // 配音对齐 + 镜头时长建议： linked voice audio is the witness, dialogue estimate is the fallback.
                 const audioSec = Math.max(0, ...props.linkedAudio.map((a) => audioDurationOf(a)),);
-                const shotSec = parseDurationSeconds(data.duration);
+                const shotSec = clipSeconds(data);
                 const align = voiceAlignment(shotSec, audioSec);
                 const suggestion = suggestedShotDuration({ dialogue: data.dialogue, audioSec, });
                 return (

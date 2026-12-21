@@ -1,5 +1,5 @@
 // card is never a timeline shot; a generated clip always beats the first-frame image animation, never the reverse.
-import { parseDurationSeconds } from "./primitives";
+import { clipSeconds } from "./primitives";
 
 export type ShotRole = "timeline" | "reference" | "cover" | "final";
 export type ShotMediaKind = "video" | "image" | "missing";
@@ -71,7 +71,7 @@ export function resolveShotMedia(
   const data = shot.data;
   const status = shotGenStatusOf(data);
   const poster = imageUrl ?? shot.thumbUrl ?? shot.imageUrl ?? null;
-  const durationSec = parseDurationSeconds(data.duration) || 3;
+  const durationSec = clipSeconds(data) || 3;
   const genUrl = shot.genVideoUrl ||
     (data.genVideoKey ? data.genVideoUrl : null) || null;
   const imported = (data.importedVideoUrl ?? "").trim() || null;

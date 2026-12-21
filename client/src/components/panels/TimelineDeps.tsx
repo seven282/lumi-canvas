@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { CheckCircle2, ChevronDown, CircleAlert, Network } from "lucide-react";
-import { parseDurationSeconds } from "../../lib/primitives";
+import { clipSeconds } from "../../lib/primitives";
 import { shotDependencyGraph } from "../../lib/shot-deps";
 import { finalChecklist } from "../../lib/final-checklist";
 import { shotImageNode } from "../../lib/node-utils";
@@ -49,7 +49,7 @@ export function TimelineDeps(props: {
       title: shot.title,
       data: shot.data,
       hasImage: shotImageNode(shot, props.nodes, props.edges) !== null,
-      durationSec: parseDurationSeconds(shot.data.duration),
+      durationSec: clipSeconds(shot.data),
     })),
   );
   const shotById = new Map(props.shots.map((s) => [s.id, s]));

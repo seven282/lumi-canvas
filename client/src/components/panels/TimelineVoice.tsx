@@ -3,7 +3,7 @@ import { localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";
 import { useState } from "react";
 import { AudioLines, BarChart3 } from "lucide-react";
-import { parseDurationSeconds } from "../../lib/primitives";
+import { clipSeconds } from "../../lib/primitives";
 import { shotSeqLabel } from "../../lib/node-utils";
 import { durationDistribution } from "../../lib/shot-duration";
 import { buildVoiceScript } from "../../lib/voice-script";
@@ -19,7 +19,7 @@ export function TimelineVoice(props: {
 }) {
   const [exporting, setExporting] = useState<string | null>(null);
   if (props.shots.length === 0) return null;
-  const dist = durationDistribution(props.shots.map((s) => parseDurationSeconds(s.data.duration)),);
+  const dist = durationDistribution(props.shots.map((s) => clipSeconds(s.data)),);
   const maxCount = Math.max(1, ...dist.buckets.map((b) => b.count));
   const exportScript = async (format: "txt" | "md") => {
     setExporting(format);
@@ -31,7 +31,7 @@ export function TimelineVoice(props: {
           title: shot.title,
           dialogue: shot.data.dialogue ?? "",
           sound: shot.data.sound ?? "",
-          durationSec: parseDurationSeconds(shot.data.duration),
+          durationSec: clipSeconds(shot.data),
         })),
         new Date().toLocaleDateString(localeTag()),
       );

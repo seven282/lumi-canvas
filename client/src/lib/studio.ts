@@ -1,7 +1,7 @@
 // Studio nodes (editor/script subtypes) + editor clip model.
 // Subtypes ride existing kinds (frame/text) so no table rebuild
 // or user-data migration is needed; data.cardType is the mark.
-import { parseDurationSeconds } from "./primitives";
+import { clipSeconds } from "./primitives";
 import { resolveShotMedia, type ShotMedia } from "./shot-media";
 import { planSubtitleFix, spokenLine, subtitleLine } from "./subtitle-qc";
 import type { CanvasNode, StringMap } from "./types";
@@ -43,7 +43,7 @@ export function editorClips(
   }
   let start = 0;
   return shots.map((shot, index) => {
-    const dur = parseDurationSeconds(shot.data.duration) || 3;
+    const dur = clipSeconds(shot.data) || 3;
     const clip: EditorClip = {
       shot, index, start, dur, media: resolveShotMedia(shot),
       subtitle: subtitleLine(shot.data),
@@ -63,7 +63,7 @@ export function smartSubtitleUpdates(shots: CanvasNode[]) {
   const updates: { id: number; data: StringMap }[] = [];
   let fixed = 0;
   for (const shot of shots) {
-    const dur = parseDurationSeconds(shot.data.duration) || 3;
+    const dur = clipSeconds(shot.data) || 3;
     const spoken = spokenLine(shot.data.dialogue ?? "");
     const plan = planSubtitleFix(shot.data, dur);
     const patch: StringMap = { ...plan.patch };

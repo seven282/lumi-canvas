@@ -64,6 +64,14 @@ describe("多轨剪辑器节点", () => {
       expect(html).toContain(text);
     expect(html).not.toContain("视频轨");
   });
+  test("节拍末点为真实片段时长：4秒字段+0-3s节拍=3秒", () => {
+    const clips = editorClips([
+      node({ id: 1, data: { duration: "3" } }),
+      node({ id: 2, data: { duration: "4 秒",
+        beats: "0-0.8s 乖巧；0.8-1.8s 收起；1.8-3s 跺脚" } }),
+    ], []);
+    expect(clips.map((c) => c.dur)).toEqual([3, 3]);
+  });
   test("独立剪辑工作区五区与三轨矩形片段", () => {
     const four = [1, 2, 3, 4].map((i) => node({ id: i,
       genVideoUrl: `v${i}.mp4`,

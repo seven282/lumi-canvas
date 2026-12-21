@@ -5,7 +5,7 @@ import { fetchRequired } from "../../lib/export-fetch";
 import { useState } from "react";
 import { MessageSquareText, Printer } from "lucide-react";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
-import { parseDurationSeconds } from "../../lib/primitives";
+import { clipSeconds } from "../../lib/primitives";
 import { shotSeqLabel, shotThumbUrl } from "../../lib/node-utils";
 import { dialogueStats } from "../../lib/dialogue-stats";
 import { buildShotListHtml } from "../../lib/shot-list-print";
@@ -42,7 +42,7 @@ export function TimelineDialogue(props: {
 }) {
   const [printing, setPrinting] = useState(false);
   if (props.shots.length === 0) return null;
-  const stats = dialogueStats(props.shots, (s) => parseDurationSeconds(s.data.duration),);
+  const stats = dialogueStats(props.shots, (s) => clipSeconds(s.data),);
   const printList = async () => {
     setPrinting(true);
     try {

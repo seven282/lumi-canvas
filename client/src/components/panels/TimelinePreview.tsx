@@ -1,6 +1,6 @@
 import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation";
 import { ICON_SIZE } from "../../lib/tokens";
-import { clamp, parseDurationSeconds } from "../../lib/primitives";
+import { clamp, clipSeconds } from "../../lib/primitives";
 import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl } from "../../lib/node-utils";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
 import { parseVolumeDb } from "../../lib/video";
@@ -27,7 +27,7 @@ export function TimelinePreview(props: {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const dialogRef = useDialogKeyboard(props.onClose);
   const shot = props.shots[Math.min(index, props.shots.length - 1)];
-  const shotDur = shot ? Math.max(1, parseDurationSeconds(shot.data.duration) || 3) : 3;
+  const shotDur = shot ? Math.max(1, clipSeconds(shot.data) || 3) : 3;
   useEffect(() => { setElapsed(0); }, [index]);
   useEffect(() => {
     if (!playing || !shot) return;

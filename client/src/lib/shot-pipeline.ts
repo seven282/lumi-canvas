@@ -1,5 +1,5 @@
 // lib/film-export.ts. Shots generate/accept one by one.
-import { parseDurationSeconds } from "./primitives";
+import { clipSeconds } from "./primitives";
 import { parseVolumeDb } from "./video-audio";
 import type { StringMap } from "./types";
 
@@ -44,7 +44,7 @@ export function planQcAutofill(
       filled.push(label);
     }
   };
-  const durationSec = parseDurationSeconds(data.duration) || 3;
+  const durationSec = clipSeconds(data) || 3;
   fill("duration", "时长", "3");
   fill("shotSize", "景别", "全景");
   fill("camera", "运镜", "固定机位");
@@ -186,7 +186,7 @@ export function planFilmExport(
   const segments: FilmSegment[] = [];
   let cursor = 0;
   for (const shot of shots) {
-    const durationSec = parseDurationSeconds(shot.data.duration) || 3;
+    const durationSec = clipSeconds(shot.data) || 3;
     segments.push({
       shotId: shot.id,
       title: shot.title,

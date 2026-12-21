@@ -1,6 +1,6 @@
 // Selected-shot controls under the timeline tracks: multi-keyframes + notes, easing, transition, subtitle
 // style/size and smart subtitle alignment.
-import { parseDurationSeconds } from "../../lib/primitives";
+import { clipSeconds } from "../../lib/primitives";
 import { KEYFRAME_EASINGS, KEYFRAME_STOPS, SUBTITLE_SIZES, SUBTITLE_STYLES, TRANSITION_PRESETS, keyframeEasingOf, parseKeyframes, serializeKeyframes, subtitleStyleOf, toggleKeyframe, transitionPresetOf } from "../../lib/timeline-keyframes";
 import type { CanvasNode, StringMap } from "../../lib/types";
 import { KEYFRAME_PRESETS, misalignedShots, parseKeyframeNotes, withKeyframeNote } from "../../lib/video-batch";
@@ -126,7 +126,7 @@ export function TimelineShotControls(props: {
         ))}
       </div>
       {(() => {
-        const misaligned = misalignedShots(props.shots, (shot) => parseDurationSeconds(shot.data.duration));
+        const misaligned = misalignedShots(props.shots, (shot) => clipSeconds(shot.data));
         const withDialogue = props.shots.some((shot) => (shot.data.dialogue ?? "").trim());
         if (!withDialogue) return null;
         return (

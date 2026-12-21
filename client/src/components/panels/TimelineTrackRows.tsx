@@ -1,6 +1,6 @@
 // spacers.
 import { AudioLines } from "lucide-react";
-import { parseDurationSeconds } from "../../lib/primitives";
+import { clipSeconds } from "../../lib/primitives";
 import { waveformPeaks } from "../../lib/node-utils";
 import type { CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, parseVolumeDb } from "../../lib/video";
@@ -27,7 +27,7 @@ export function TimelineTrackRows(props: {
       <div className="mt-1.5 flex gap-2" role="group" aria-label="字幕轨">
         <Spacer width={win.leftSpacer} />
         {shownShots.map(({ shot, i }) => {
-          const fit = dialogueFit(shot.data.dialogue ?? "", parseDurationSeconds(shot.data.duration));
+          const fit = dialogueFit(shot.data.dialogue ?? "", clipSeconds(shot.data));
           return (
             <div
               key={shot.id}

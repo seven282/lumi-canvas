@@ -3,7 +3,7 @@ import { localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";
 import { useState } from "react";
 import { Captions, ClipboardList, Download } from "lucide-react";
-import { parseDurationSeconds } from "../../lib/primitives";
+import { clipSeconds } from "../../lib/primitives";
 import { shotSeqLabel } from "../../lib/node-utils";
 import { buildShotCheckSheet, shotCheck } from "../../lib/shot-check";
 import { SUB_OFFSET_STEPS, serializeSubOffset, subOffsetLabel, subOffsetOf, subTimingSummary } from "../../lib/subtitle-timing";
@@ -28,7 +28,7 @@ export function TimelineCheck(props: {
   const [exporting, setExporting] = useState(false);
   if (props.shots.length === 0) return null;
   const check = shotCheck(props.shots);
-  const ranges = shotTimeRanges(props.shots.map((s) => parseDurationSeconds(s.data.duration)),);
+  const ranges = shotTimeRanges(props.shots.map((s) => clipSeconds(s.data)),);
   const exportSheet = async () => {
     setExporting(true);
     try {
@@ -36,7 +36,7 @@ export function TimelineCheck(props: {
         props.boardName || "未命名项目",
         props.shots.map((shot) => ({
           ...shot,
-          durationSec: parseDurationSeconds(shot.data.duration),
+          durationSec: clipSeconds(shot.data),
           dialogue: shot.data.dialogue ?? "",
         })),
         new Date().toLocaleDateString(localeTag()),

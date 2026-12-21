@@ -1,7 +1,7 @@
 // shot card data via lib/keyframe-motion (export renders same).
 import { useMemo, useRef, useState } from "react";
 import { Diamond, Gauge, Sparkles, Trash2, Wand2 } from "lucide-react";
-import { parseDurationSeconds } from "../../lib/primitives";
+import { clipSeconds } from "../../lib/primitives";
 import type { CanvasNode, StringMap } from "../../lib/types";
 import { BEZIER_PRESETS, EXPORT_FPS, IDENTITY_KF, PIP_TRANSITIONS, SPEED_PRESETS, TRANS_ALIGNS, bezierOf, cutOffsetOf, exportFpsOf, frameInterpOn, motionBlurOn, parsePropKeyframes, parseSpeedKeyframes, pipTransitionOf, pushCapOf, removePropKeyframe, samplePropKeyframe, sampleSpeed, serializeBezier, serializePropKeyframes, serializeSpeedKeyframes, smoothIssues, snapKeyframeT, transAlignOf, transDurOf, transFeatherOf, upsertPropKeyframe, type Bezier, type PropKeyframe } from "../../lib/keyframe-motion";
 import { Button } from "../ui/Button";
@@ -50,7 +50,7 @@ export function TimelineSmooth(props: {
   const frames = parsePropKeyframes(data.propKeyframes);
   const speedFrames = parseSpeedKeyframes(data.speedKeyframes);
   const bezier = bezierOf(data);
-  const dur = parseDurationSeconds(data.duration) || 3;
+  const dur = clipSeconds(data) || 3;
   const snap = data.kfSnap !== "0";
   const t = snapKeyframeT(playhead, dur, exportFpsOf(data), snap);
   const current = draft ?? samplePropKeyframe(frames, t, bezier);

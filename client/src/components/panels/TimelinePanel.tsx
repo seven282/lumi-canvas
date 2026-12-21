@@ -2,7 +2,7 @@ import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 // the bottom and always visible. Header/Inspector/ Tracks/ExportPreflight live in panels/timeline/.
 import { animLabel, animSettingsOf } from "../../lib/animation";
 import { ICON_SIZE } from "../../lib/tokens";
-import { parseDurationSeconds } from "../../lib/primitives";
+import { clipSeconds } from "../../lib/primitives";
 import { buildAdjacency, linkedFromAdjacency } from "../../lib/node-utils";
 import { hasCardImage } from "../../lib/card-layers";
 import { chromePropsEqual } from "../../lib/memo-chrome";
@@ -79,7 +79,7 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
   const [tab, setTab] = useState<TimelineTab>("shot");
   const [height, setHeight] = useState<TimelineHeight>("half");
   const durations = props.shots.map((s) =>
-    parseDurationSeconds(s.data.duration) || 3);
+    clipSeconds(s.data) || 3);
   const ranges = shotTimeRanges(durations);
   const widths = clipWidths(durations);
   const win = props.shots.length > 36

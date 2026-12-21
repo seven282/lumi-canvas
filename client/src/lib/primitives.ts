@@ -63,7 +63,7 @@ export function parseTags(raw: string | undefined): string[] {
   return (raw ?? "") .split(/[\s,，、]+/) .map((t) => t.trim()) .filter(Boolean);
 }
 
-export { parseDurationSeconds } from "./duration";
+export { clipSeconds, parseDurationSeconds } from "./duration";
 
 /** Strip a repeated title first line (plain/heading/bold/ colon variants). Display/export only; stored data kept.
  */
