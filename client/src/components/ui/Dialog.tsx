@@ -98,11 +98,13 @@ const DialogTitleContext = createContext<{
 } | null>(null);
 
 const PANEL_SIZES = {
+  sm: "max-w-sm",
   md: "max-w-md",
   lg: "max-w-lg",
   xl: "max-w-xl",
   "3xl": "max-w-3xl",
   "6xl": "max-w-6xl",
+  full: "max-w-6xl",
 } as const;
 
 /** The sheet: `scroll` long content, `column` own scroll region, `roomy`/`compact`/`flush` padding. No hand-rolled

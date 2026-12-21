@@ -75,9 +75,11 @@ export function useAudioUpload(props: {
           durationSec = await new Promise<number>((resolve) => {
             const el = document.createElement("audio");
             el.preload = "metadata";
-            el.onloadedmetadata = () => resolve(Number.isFinite(el.duration) ? el.duration : 0);
-            el.onerror = () => resolve(0);
-            el.src = URL.createObjectURL(file);
+            const objectUrl = URL.createObjectURL(file);
+            const done = (v: number) => { URL.revokeObjectURL(objectUrl); resolve(v); }; // #535
+            el.onloadedmetadata = () => done(Number.isFinite(el.duration) ? el.duration : 0);
+            el.onerror = () => done(0);
+            el.src = objectUrl;
           });
         }
         let target = audioTargetRef.current;
