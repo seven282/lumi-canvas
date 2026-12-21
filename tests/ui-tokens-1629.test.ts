@@ -152,6 +152,6 @@ describe("UI 令牌统一 v1.6.29", () => {
       expect(src).not.toContain('fill="#f59e0b"');
     }
     expect(read("client/src/components/panels/AssetRow.tsx")).toContain("<FavoriteStar");
-    expect(read("client/src/components/canvas/cards/TextCardMenu.tsx")).toContain("swatch-rainbow");
+    expect(read("client/src/components/panels/inspector/TextStyleSection.tsx")).toContain("SWATCH_RAINBOW");
   });
 });

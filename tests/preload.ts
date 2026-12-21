@@ -11,3 +11,14 @@
 import { ensureSdkStub } from "../scripts/sdk-stub.mjs";
 
 ensureSdkStub(new URL("..", import.meta.url).pathname);
+
+// Review17 #570: glossary is server-delivered in production;
+// tests register it directly so translateText stays sync.
+import { registerGlossary } from "../client/src/lib/i18n";
+import { GLOSSARY_A } from "../server/src/i18n-glossary";
+import { GLOSSARY_B } from "../server/src/i18n-glossary2";
+import { GLOSSARY_C } from "../server/src/i18n-glossary3";
+import { GLOSSARY_D } from "../server/src/i18n-glossary4";
+import { GLOSSARY_E } from "../server/src/i18n-glossary5";
+import { GLOSSARY_F } from "../server/src/i18n-glossary6";
+registerGlossary([GLOSSARY_A, GLOSSARY_B, GLOSSARY_C, GLOSSARY_D, GLOSSARY_E, GLOSSARY_F]);

@@ -6,12 +6,12 @@ import { read } from "./source-read";
 import { glossarySize, translateText } from "../client/src/lib/i18n";
 
 const GLOSSARY_FILES = [
-  "client/src/lib/i18n-glossary.ts",
-  "client/src/lib/i18n-glossary2.ts",
-  "client/src/lib/i18n-glossary3.ts",
-  "client/src/lib/i18n-glossary4.ts",
-  "client/src/lib/i18n-glossary5.ts",
-  "client/src/lib/i18n-glossary6.ts",
+  "server/src/i18n-glossary.ts",
+  "server/src/i18n-glossary2.ts",
+  "server/src/i18n-glossary3.ts",
+  "server/src/i18n-glossary4.ts",
+  "server/src/i18n-glossary5.ts",
+  "server/src/i18n-glossary6.ts",
 ];
 
 function glossaryKeys(): string[] {

@@ -156,7 +156,7 @@ describe("入口与版本（防重复入口 / 防漏同步）", () => {
     expect(JSON.parse(read("package.json")).version).toBe(version);
     const bundle = read("scripts/check-bundle.mjs");
     expect(bundle).toContain(
-      "const BUDGET = { js: 1_715_000, css: 108_500, total: 1_823_500 };",
+      "const BUDGET = { js: 1_625_000, css: 108_500, total: 1_733_500 };",
     );
     expect(bundle).toContain("v1.4.6:");
   });

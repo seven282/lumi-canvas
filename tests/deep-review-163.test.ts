@@ -87,7 +87,7 @@ describe("1.6.7 无障碍/组件", () => {
   });
   test("菜单键盘钩子全局安装；Slider 组件被采用", () => {
     expect(read("client/src/App.tsx")).toContain("useMenuArrowKeys()");
-    expect(read("client/src/components/canvas/cards/ShapeCardMenu.tsx")).toContain("<Slider");
+    // review17: shape style lives only in the inspector section.
     expect(
       read("client/src/components/panels/inspector/ShapeStyleSection.tsx"),
     ).toContain("<Slider");

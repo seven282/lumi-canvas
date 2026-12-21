@@ -65,7 +65,7 @@ describe("ui primitives batch 1 (Select / ColorInput)", () => {
     expect(uses("Select")).toBeGreaterThanOrEqual(18);
     // Custom-colour entries moved to SwatchColorInput (focus-
     // visible label); visible ColorInput remains for token tab.
-    expect(uses("SwatchColorInput")).toBeGreaterThanOrEqual(7);
+    expect(uses("SwatchColorInput")).toBeGreaterThanOrEqual(5); // review17: card style menus deleted, inspector only
     expect(uses("ColorInput") + uses("SwatchColorInput")).toBeGreaterThanOrEqual(8);
   });
 

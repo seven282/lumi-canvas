@@ -10,12 +10,12 @@ import { callAction } from "./action-call";
 import { fetchRequired } from "../client/src/lib/export-fetch";
 import { COMPRESS_MAX_IMAGES, exportBatchCompress } from "../client/src/lib/batch-compress";
 import { isBlockedHost } from "../server/src/ai-byok";
-import { GLOSSARY_A } from "../client/src/lib/i18n-glossary";
-import { GLOSSARY_B } from "../client/src/lib/i18n-glossary2";
-import { GLOSSARY_C } from "../client/src/lib/i18n-glossary3";
-import { GLOSSARY_D } from "../client/src/lib/i18n-glossary4";
-import { GLOSSARY_E } from "../client/src/lib/i18n-glossary5";
-import { GLOSSARY_F } from "../client/src/lib/i18n-glossary6";
+import { GLOSSARY_A } from "../server/src/i18n-glossary";
+import { GLOSSARY_B } from "../server/src/i18n-glossary2";
+import { GLOSSARY_C } from "../server/src/i18n-glossary3";
+import { GLOSSARY_D } from "../server/src/i18n-glossary4";
+import { GLOSSARY_E } from "../server/src/i18n-glossary5";
+import { GLOSSARY_F } from "../server/src/i18n-glossary6";
 import { attachGeneratedThumbnail } from "../client/src/lib/generated-thumbnail";
 
 const PNG_1PX =

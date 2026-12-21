@@ -127,9 +127,8 @@ describe("top bar promoted entries (items 81-85)", () => {
     expect(html).toContain('aria-label="切换浅色主题"');
     expect(html).toContain('aria-label="版本历史"');
     expect(html).toMatch(/hidden sm:flex[^>]*aria-label="演示模式|aria-label="演示模式[^>]*hidden sm:flex/);
-    // 撤销： mobile-only top-bar button.
-    expect(html).toContain('aria-label="撤销"');
-    expect(html).toMatch(/aria-label="撤销"[^>]*sm:hidden|sm:hidden[^>]*aria-label="撤销"/);
+    // review17: undo/redo live only in ZoomBar, not the top bar.
+    expect(html).not.toContain('aria-label="撤销"');
     // No duplicate aria-labels in the closed-menu render.
     const labels = ariaLabels(html);
     expect(new Set(labels).size).toBe(labels.length);
@@ -179,15 +178,15 @@ describe("more menu slimming (items 80/86-89/96)", () => {
     expect(html).toContain('aria-label="使用帮助"');
     // Mobile-only menu rows carry sm:hidden (desktop uses the
     // top-bar buttons instead — one visible entry per width).
-    for (const label of ["演示模式", "版本历史", "重做", "切换浅色主题"]) {
+    for (const label of ["演示模式", "版本历史", "切换浅色主题"]) {
       const row = new RegExp(
         `aria-label="${label}[^"]*"[^>]*class="[^"]*sm:hidden|class="[^"]*sm:hidden[^"]*"[^>]*aria-label="${label}`,
       );
       expect(html).toMatch(row);
     }
-    // 撤销 left the menu entirely (mobile top bar owns it).
+    // review17: undo/redo left top bar + menu (ZoomBar owns both).
     const labels = ariaLabels(html);
-    expect(labels.filter((l) => l === "撤销")).toHaveLength(1);
+    expect(labels.filter((l) => l === "撤销" || l === "重做")).toHaveLength(0);
   });
 
   test("view rows expose current state as menuitemradio", () => {
@@ -205,6 +204,8 @@ describe("more menu slimming (items 80/86-89/96)", () => {
     const html = openMenu({ readOnly: true, readOnlyManual: true });
     expect(html).not.toContain('aria-label="智能整理"');
     expect(html).toContain("数据与备份");
-    expect(html).toContain('aria-label="退出只读预览"');
+    // review17: exit lives only on the top-bar pill.
+    expect(html).not.toContain('aria-label="退出只读预览"');
+    expect(html).toContain("只读中 · 退出");
   });
 });

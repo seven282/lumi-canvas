@@ -171,15 +171,14 @@ describe("CardTopBar events (fix 277)", () => {
     expect(nodes.some((n) => n.props["aria-label"] === "更多操作")).toBe(false);
   });
 
-  test("generate / upload / lock / inspector dispatch to their callbacks", () => {
+  test("generate / upload / layer-lock / inspector dispatch (review17: no shield)", () => {
     const { nodes, calls } = topBar();
     click(byLabel(nodes, "AI 生成新图"));
     click(byLabel(nodes, "上传图片到这张卡"));
-    click(byLabel(nodes, "锁定参考图与提示词（防改）"));
-    click(byLabel(nodes, "锁定卡片，防误拖"));
+    click(byLabel(nodes, "锁定位置（防误拖，与提示词防改锁不同）"));
     click(byLabel(nodes, "编辑属性"));
     expect(calls.map((c) => c[0])).toEqual([
-      "onGenerate", "onPickImage", "onToggleLock",
+      "onGenerate", "onPickImage",
       "onToggleLayerLock", "onToggleInspector",
     ]);
   });
@@ -219,7 +218,7 @@ describe("CardTopBar events (fix 277)", () => {
     expect(stopped).toBe(2);
   });
 
-  test("text card: size clamps, bold/align cycle, menu toggle updater", () => {
+  test("text card: size clamps + bold only (review17 style in inspector)", () => {
     const base = {
       isText: true, canGenerate: false, hasImage: false,
     } as Partial<CardTopBarProps>;
@@ -227,20 +226,12 @@ describe("CardTopBar events (fix 277)", () => {
     click(byLabel(nodes, "加大字号"));
     click(byLabel(nodes, "减小字号"));
     click(byLabel(nodes, "加粗"));
-    click(byLabel(nodes, "对齐方式：左对齐，点击切换"));
     expect(calls.filter((c) => c[0] === "onTextStyle").map((c) => c[1]))
       .toEqual([
         { fontSize: 22, preset: "" },
         { fontSize: 18, preset: "" },
         { bold: true, preset: "" },
-        { align: "center", preset: "" },
       ]);
-    click(byLabel(nodes, "文字颜色"));
-    const setMenu = calls.find((c) => c[0] === "setTextMenu")?.[1] as (
-      m: string | null,
-    ) => string | null;
-    expect(setMenu(null)).toBe("color");
-    expect(setMenu("color")).toBeNull();
 
     // Clamp ends: 96 max, 12 min.
     const big = topBar({
@@ -251,9 +242,8 @@ describe("CardTopBar events (fix 277)", () => {
       },
     });
     click(byLabel(big.nodes, "加大字号"));
-    click(byLabel(big.nodes, "对齐方式：右对齐，点击切换"));
     expect(big.calls.filter((c) => c[0] === "onTextStyle").map((c) => c[1]))
-      .toEqual([{ fontSize: 96, preset: "" }, { align: "left", preset: "" }]);
+      .toEqual([{ fontSize: 96, preset: "" }]);
     const small = topBar({
       ...base,
       textStyle: {
@@ -289,9 +279,7 @@ describe("CardTopBar events (fix 277)", () => {
       { inspectorOpen: true },
     );
     expect(byLabel(nodes, "上传图片到这张卡").props.disabled).toBe(true);
-    expect(byLabel(nodes, "解锁参考图与一致性提示词（防改）").props["aria-pressed"])
-      .toBe(true);
-    expect(byLabel(nodes, "解锁卡片").props["aria-pressed"]).toBe(true);
+    expect(byLabel(nodes, "解锁位置（防误拖）").props["aria-pressed"]).toBe(true);
     expect(byLabel(nodes, "收起属性面板").props["aria-pressed"]).toBe(true);
   });
 });

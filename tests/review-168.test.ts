@@ -105,9 +105,9 @@ describe("component adoption: rail + top bar on unified IconButton", () => {
   test("top bar asset/search/more use IconButton plain", () => {
     const top = read("client/src/components/chrome/TopBar.tsx") +
       read("client/src/components/chrome/TopBarActions.tsx");
-    // v1.6.35: left capsule asset/history (2) + right capsule
-    // undo/presentation/theme/search/export/more (6), all plain.
-    expect(top.match(/variant="plain"/g)?.length).toBe(8);
+    // review17: undo left the top bar (ZoomBar sole entry);
+    // left capsule (2) + right capsule (5), all plain.
+    expect(top.match(/variant="plain"/g)?.length).toBe(7);
   });
 });
 

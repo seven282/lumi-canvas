@@ -571,9 +571,14 @@ describe("integration: round15 actions", () => {
   });
 });
 describe("integration: action coverage count (fix 280)", () => {
-  test("all 83 of 83 actions exercised through schema + handler (floor only rises)", () => {
+  test("getGlossary serves the packed dictionary (review17 #570)", async () => {
+    const ctx = makeCtx();
+    const r = await call(Actions.getGlossary, ctx, {});
+    expect(r.packed.length).toBe(6);
+  });
+  test("all 84 of 84 actions exercised through schema + handler (floor only rises)", () => {
     const total = Object.keys(Actions).length;
-    expect(total).toBe(83);
-    expect(coveredActions.size).toBeGreaterThanOrEqual(83);
+    expect(total).toBe(84);
+    expect(coveredActions.size).toBeGreaterThanOrEqual(84);
   });
 });

@@ -104,13 +104,12 @@ describe("加载与空状态统一", () => {
 });
 
 describe("菜单提示与微交互", () => {
-  test("顶栏更多：撤销/重做/快捷键带快捷键提示", () => {
+  test("撤销/重做只在 ZoomBar 带快捷键提示（review17）", () => {
     const src = read("client/src/components/chrome/TopBarMoreMenu.tsx");
-    const actions = read("client/src/components/chrome/TopBarActions.tsx");
-    // v1.6.35: 撤销 moved to the mobile top bar (hint in its
-    // title), 重做 stays in the menu, data rows merged.
-    expect(actions).toContain("Ctrl+Z");
-    expect(src).toContain("Ctrl+Shift+Z");
+    const zoom = read("client/src/components/chrome/ZoomBar.tsx");
+    expect(zoom).toContain("Ctrl+Z");
+    expect(zoom).toContain("Ctrl+Shift+Z");
+    expect(src).not.toContain("Ctrl+Shift+Z");
     expect(src).toContain('aria-label="快捷键面板"');
     expect(src).toContain("dataAndBackup");
   });

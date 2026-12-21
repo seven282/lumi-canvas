@@ -171,7 +171,7 @@ describe("265 viewer guard: default-deny for non-owner no-role", () => {
 });
 
 describe("266 retention prune cleans detached rows and blobs", () => {
-  test("trash prune = purge cleanup; referenced blob kept", async () => {
+  test("whole-board trash exempt from retention prune (review17)", async () => {
     const { ctx, sqlite, blobs } = makeCtx();
     const { id: boardId } = await call(Actions.createBoard, ctx, { name: "丙" });
     const live = await call(Actions.createNode, ctx, nodeArgs(boardId, "活卡"));
@@ -217,21 +217,18 @@ describe("266 retention prune cleans detached rows and blobs", () => {
       for (let i = 0; i < 200; i++) filler.run(boardId, 2000 + i);
     })();
 
+    // review17 #567: per-board cap + whole-board trash exempt
+    // from auto-prune, so nothing is pruned here (detached
+    // cleanup happens on explicit purge, not retention).
     const result = await pruneRetention(ctx as never, "trashItems");
-    expect(result.count).toBe(1);
+    expect(result.count).toBe(0);
     const left = (table: string) =>
       (sqlite.query(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n;
-    expect(left("trash_items")).toBe(200);
-    expect(left("snapshots")).toBe(0);
-    expect(left("generations")).toBe(0);
-    expect(left("view_bookmarks")).toBe(0);
-    expect(blobs.has("orphan/key")).toBe(true); // tombstoned, grace pending
-    expect(left("blob_tombstones")).toBeGreaterThan(0);
-    await expireTombstones(ctx);
-    expect(blobs.has("orphan/key")).toBe(false);
-    expect(blobs.has("snap/key")).toBe(false);
-    expect(blobs.has("gen/key")).toBe(false);
-    expect(blobs.has("shared/key")).toBe(true); // live card still uses it
+    expect(left("trash_items")).toBe(201);
+    expect(left("snapshots")).toBe(1);
+    expect(left("generations")).toBe(1);
+    expect(left("view_bookmarks")).toBe(1);
+    expect(blobs.has("orphan/key")).toBe(true);
   });
 
   test("generations prune reclaims blob; delete* reclaim theirs", async () => {
