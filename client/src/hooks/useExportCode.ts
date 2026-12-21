@@ -1,6 +1,6 @@
-// Component engineering (v1.3.3): UI code exports split verbatim from
-// useExports.ts — see docs/COMPONENTS.md. Behaviour unchanged.
-import { parseDesign } from "../lib/ui-design-io";
+// Component engineering: UI code exports split verbatim from useExports.ts — see docs/COMPONENTS.md. Behaviour
+// unchanged.
+import { parseDesign, toSkillDesignJson } from "../lib/ui-design-io";
 import { fetchRequired } from "../lib/export-fetch";
 import { resolveCodeExportTarget, buildImagePageHtml } from "../lib/export-target";
 import { makeZipBlobAsync } from "../lib/zip-async";
@@ -8,8 +8,7 @@ import { sanitizeFileBase } from "../lib/primitives";
 import type { ZipEntry } from "../lib/zip";
 import { blobToBase64 } from "../lib/image-tools";
 import { exportFileName, saveTextFile, saveNoticeText, requestSaveTarget, exportStamp, saveBlob } from "../lib/save-file";
-import { type CanvasNode } from "../lib/types";
-import { toSkillDesignJson } from "../lib/ui-design-io";
+import type { CanvasNode } from "../lib/types";
 import { exportHtml as exportUiHtml, exportReact as exportUiReact, exportTokens as exportUiTokens, codeExportFiles } from "../lib/ui-design-export";
 import { useCallback, useMemo } from "react";
 import type { ExportsProps } from "./useExportsProps";
@@ -18,17 +17,12 @@ export function useExportCode(props: ExportsProps) {
   const {
     activeBoard, exportBusy, nodeById, nodes, selectedIds, setExportBusy, showNotice,
   } = props;
-  /* UI 设计代码导出（顶层导出菜单）：选中即范围——选中 UI
-     画板导出该画板（多选只导选中的画板），选中图片卡导出这张图的
-     PNG / HTML 图片页，选中其它卡不偷换成别的画板；没选中才导出
-     全部画板。单画板单文件，多画板打包 ZIP、每画板一个文件夹。
-     代码可编辑：语义化标签、CSS 变量令牌、组件注释（见 lib/ui-design）。 */
+  /* UI 设计代码导出（顶层导出菜单）：选中即范围——选中 UI 画板导出该画板（多选只导选中的画板），选中图片卡导出这张图的 PNG / HTML 图片页，选中其它卡不偷换成别的画板；没选中才导出
+     全部画板。单画板单文件，多画板打包 ZIP、每画板一个文件夹。 代码可编辑：语义化标签、CSS 变量令牌、组件注释（见 lib/ui-design）。 */
   const uiFrameNodes = useMemo(() => nodes.filter((n) => n.kind === "ui"), [nodes]);
   const exportSelection = useMemo(
     () =>
-      selectedIds
-        .map((id) => nodeById.get(id))
-        .filter((n): n is CanvasNode => n != null),
+      selectedIds .map((id) => nodeById.get(id)) .filter((n): n is CanvasNode => n != null),
     [selectedIds, nodeById],
   );
   const codeTarget = useMemo(
@@ -36,9 +30,7 @@ export function useExportCode(props: ExportsProps) {
     [exportSelection, uiFrameNodes],
   );
   const selectedUiFrame =
-    codeTarget.mode === "selected-ui" && codeTarget.frames.length === 1
-      ? (codeTarget.frames[0] ?? null)
-      : null;
+    codeTarget.mode === "selected-ui" && codeTarget.frames.length === 1 ? (codeTarget.frames[0] ?? null) : null;
   const exportSelectedImageHtml = useCallback(
     async (node: CanvasNode) => {
       if (!activeBoard || exportBusy || !node.imageUrl) return;
@@ -60,12 +52,7 @@ export function useExportCode(props: ExportsProps) {
           boardName: activeBoard.name,
           imageDataUrl: `data:${mime};base64,${await blobToBase64(blob)}`,
         });
-        const result = await saveTextFile(
-          html,
-          filename,
-          "text/html;charset=utf-8",
-          target,
-        );
+        const result = await saveTextFile(html, filename, "text/html;charset=utf-8", target,);
         showNotice(
           saveNoticeText(result, `已导出选中卡「${node.title || "视觉稿"}」的图片页，图片内嵌、离线可看`),
         );
@@ -150,8 +137,7 @@ export function useExportCode(props: ExportsProps) {
           for (const f of files) entries.push({ name: `${folder}/${f.name}`, data: enc.encode(f.content) });
         }
         const label = kind === "package" ? "UI代码包" : kind === "html" ? "UI代码-HTML" : kind === "react" ? "UI代码-React" : kind === "tokens" ? "UI设计令牌" : "UI设计源";
-        // Filename carries the frame name(s) so a wrong-card export
-        // is visible before the file is even opened.
+        // Filename carries the frame name(s) so a wrong-card export is visible before the file is even opened.
         const filename = single
           ? `${sanitizeFileBase(single.design.name, "UI设计")}-${label}-${exportStamp()}.zip`
           : exportFileName(activeBoard.name, label, "zip");

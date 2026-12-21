@@ -1,17 +1,9 @@
-// @引用 state for the AI chat composer (v1.4.4): typing @ picks a
-// board card (subjects by @名 first); mentioned cards ride along as
-// reference chips, a subject carrying its main + auxiliary pictures.
+// @引用 state for the AI chat composer: typing @ picks a board card (subjects by @名 first); mentioned cards ride
+// along as reference chips, a subject carrying its main + auxiliary pictures.
 import { hasCardImage } from "../lib/card-layers";
-import {
-applyMention,
-filterMentions,
-mentionNameOf,
-mentionQueryAt,
-MENTION_KINDS,
-type MentionCandidate,
-} from "../lib/at-mention";
+import { applyMention, filterMentions, mentionNameOf, mentionQueryAt, MENTION_KINDS, type MentionCandidate } from "../lib/at-mention";
 import { parseRefIds } from "../lib/subject-asset";
-import { type CanvasNode } from "../lib/types";
+import type { CanvasNode } from "../lib/types";
 import { useState, type RefObject } from "react";
 
 export function useAtMention(props: {
@@ -23,10 +15,7 @@ export function useAtMention(props: {
   const [mentionedIds, setMentionedIds] = useState<number[]>([]);
   const [mention, setMention] = useState<{ query: string; start: number } | null>(null);
   const nodesById = new Map(props.nodes.map((n) => [n.id, n]));
-  const mentioned = mentionedIds.flatMap((id) => {
-    const n = nodesById.get(id);
-    return n ? [n] : [];
-  });
+  const mentioned = mentionedIds.flatMap((id) => { const n = nodesById.get(id); return n ? [n] : []; });
   const candidates = mention
     ? filterMentions(
         props.nodes
@@ -60,9 +49,7 @@ export function useAtMention(props: {
       : []),
   ]);
   const context =
-    mentioned.find((n) => n.kind === "subject") ??
-    mentioned.find((n) => !hasCardImage(n)) ??
-    null;
+    mentioned.find((n) => n.kind === "subject") ?? mentioned.find((n) => !hasCardImage(n)) ?? null;
   return {
     mentioned, candidates, nodesById, pick, imageIds, context,
     pickerOpen: mention != null,

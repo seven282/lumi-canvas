@@ -1,36 +1,27 @@
-// Prompt translation fold （提示词翻译， v1.3.2): translate the
+// Prompt translation fold （提示词翻译): translate the
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { useMutation } from "@tanstack/react-query";
 import { Languages } from "lucide-react";
 import { api } from "../../api";
-import {
-TRANSLATE_TARGETS,
-canTranslate,
-defaultTranslateTarget,
-translateTargetLabel,
-type TranslateTarget,
-} from "../../lib/prompt-translate";
+import { TRANSLATE_TARGETS, canTranslate, defaultTranslateTarget, translateTargetLabel, type TranslateTarget } from "../../lib/prompt-translate";
 import { Button } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Chip } from "../ui/Form";
 import { Spinner } from "../ui/Feedback";
-import { copyText } from "../../lib/app-shared";
+import { copyText, type ShowNotice } from "../../lib/app-shared";
 
 export function PromptTranslate(props: {
   instruction: string;
   onReplace: (text: string) => void;
-  showNotice: (text: string) => void;
+  showNotice: ShowNotice;
 }) {
   const [target, setTarget] = useState<TranslateTarget | null>(null);
   const [result, setResult] = useState("");
   const effectiveTarget = target ?? defaultTranslateTarget(props.instruction);
   const translate = useMutation({
     mutationFn: () =>
-      api.translatePrompt({
-        text: props.instruction.trim(),
-        target: effectiveTarget,
-      }),
+      api.translatePrompt({ text: props.instruction.trim(), target: effectiveTarget, }),
     onSuccess: (r) => setResult(r.text),
     onError: (e) =>
       props.showNotice(e instanceof Error ? e.message : "翻译失败，请再试一次"),
@@ -81,11 +72,7 @@ export function PromptTranslate(props: {
               <Button variant="surface" size="sm" className="text-accent"
                 aria-label="复制译文"
                 onClick={() => {
-                  void copyText(result).then((ok) =>
-                    props.showNotice(
-                      ok ? "译文已复制" : "复制失败，长按译文手动复制",
-                    ),
-                  );
+                  void copyText(result).then((ok) => props.showNotice(ok ? "译文已复制" : "复制失败，长按译文手动复制",),);
                 }}
               >
                 复制译文

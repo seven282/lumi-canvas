@@ -1,8 +1,6 @@
-// Export preflight dialog (v1.6.67): per-shot source list and
-// three explicit modes before any merge runs. 真视频 mode is
-// blocked while a shot lacks a real clip; the blocker row
-// locates that shot. An existing final film downloads from
-// this same entry — no duplicate export button elsewhere.
+// Export preflight dialog: per-shot source list and three explicit modes before any merge runs. 真视频 mode is blocked
+// while a shot lacks a real clip; the blocker row locates that shot. An existing final film downloads from this
+// same entry — no duplicate export button elsewhere.
 import { createPortal } from "react-dom";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { Download, Film, Image as ImageIcon, TriangleAlert } from "lucide-react";
@@ -10,9 +8,7 @@ import { Button, ToggleChip } from "../../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../../ui/Dialog";
 import { ProgressBar } from "../../ui/Feedback";
 import { formatTimecode } from "../../../lib/video";
-import {
-  EXPORT_MODE_LABEL, type ExportMode, type Preflight,
-} from "../../../lib/export-preflight";
+import { EXPORT_MODE_LABEL, type ExportMode, type Preflight } from "../../../lib/export-preflight";
 
 export function ExportPreflight(props: {
   preflight: Preflight;

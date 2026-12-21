@@ -1,14 +1,12 @@
-// Unified menu rows — every dropdown / context menu in the canvas
-// renders these, so menu rhythm (padding, radius, hint slot, danger
-// tone) stays one spec (.menu-* in styles/components-*.css).
+// Unified menu rows — every dropdown / context menu in the canvas renders these, so menu rhythm (padding, radius,
+// hint slot, danger tone) stays one spec (.menu-* in styles/components-*.css).
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { Pressable, RowButton } from "./Button";
 
 type NativeButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
-/** One menu row. `sub` indents under a group; `tone` colours the
- *  destructive / confirm states. Hint text goes in a trailing
- *  <span className="menu-hint"> inside children. */
+/** One menu row. `sub` indents under a group; `tone` colours the destructive / confirm states. Hint text goes in a
+ *  trailing <span className="menu-hint"> inside children. */
 export function MenuItem({
   sub = false,
   tone,
@@ -54,20 +52,14 @@ export function ContextMenuItem(props: {
       className={`w-full ${props.danger ? "text-danger" : ""}`}
     >
       <span className="min-w-0 flex-1 truncate" title={props.label}>{props.label}</span>
-      {props.hint && (
-        <span className="shrink-0 text-xs text-dim">
-          {props.hint}
-        </span>
-      )}
+      {props.hint && (<span className="shrink-0 text-xs text-dim"> {props.hint} </span>)}
     </RowButton>
   );
 }
 
-/** Menu panel shell: tone/wide/scroll/layer/animation unified
- *  here so call sites only pass positioning (left/top/origin/
- *  size) in className. flipUp opens upward (menu-up-in);
- *  leaving plays menu-out. Bare menu-panel classes outside
- *  this file are lint-ratcheted. */
+/** Menu panel shell: tone/wide/scroll/layer/animation unified here so call sites only pass positioning
+ *  (left/top/origin/ size) in className. flipUp opens upward (menu-up-in); leaving plays menu-out. Bare menu-panel
+ *  classes outside this file are lint-ratcheted. */
 export function MenuPanel({
   tone = "glass",
   wide = false,

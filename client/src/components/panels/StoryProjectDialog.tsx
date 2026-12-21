@@ -1,4 +1,4 @@
-// Story project dialog （一句话 AI 建项目， v1.2.8 split from
+// Story project dialog （一句话 AI 建项目 split from
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { useMutation } from "@tanstack/react-query";
@@ -9,10 +9,11 @@ import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Input, Textarea } from "../ui/Input";
 import { Spinner } from "../ui/Feedback";
 import { FIELDS } from "../../lib/fields";
+import type { ShowNotice } from "../../lib/app-shared";
 
 export function StoryProjectDialog(props: {
   onClose: () => void;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
   onCreated: (id: number, name: string, nodeCount: number) => void;
 }) {
   const [story, setStory] = useState("");
@@ -25,9 +26,7 @@ export function StoryProjectDialog(props: {
     onSuccess: ({ id, name: createdName, nodeCount }) =>
       props.onCreated(id, createdName, nodeCount),
     onError: (e) =>
-      setError(
-        e instanceof Error ? e.message : "AI 建项目失败，请再试一次",
-      ),
+      setError(e instanceof Error ? e.message : "AI 建项目失败，请再试一次",),
   });
   const examples = [
     "一只怕黑的小鹿在雨夜给迷路的小女孩送伞，最后发现星星一直陪着它",

@@ -1,6 +1,5 @@
-// Export preflight card （导出预检， v1.2.9 split from UiExportTab):
-// errors must fix, warnings are advice — shown before the export
-// list so problems surface before a file is produced.
+// Export preflight card （导出预检): errors must fix, warnings are advice — shown before the export list so problems
+// surface before a file is produced.
 import { ShieldCheck, TriangleAlert } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import type { UiDesign } from "../../lib/ui-design";

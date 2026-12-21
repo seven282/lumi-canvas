@@ -1,11 +1,8 @@
-// Prompt version comparison （提示词版本对比， v1.3.1 split from
+// Prompt version comparison （提示词版本对比 split from
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { GitCompareArrows } from "lucide-react";
-import {
-comparePromptVersions,
-promptVersionCandidates,
-} from "../../lib/prompt-versions";
+import { comparePromptVersions, promptVersionCandidates } from "../../lib/prompt-versions";
 import { Button } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Chip } from "../ui/Form";
@@ -16,11 +13,7 @@ export function PromptVersionCompare(props: {
   favorites: string[];
   onRestore: (entry: string) => void;
 }) {
-  const candidates = promptVersionCandidates(
-    props.history,
-    props.favorites,
-    props.instruction,
-  );
+  const candidates = promptVersionCandidates(props.history, props.favorites, props.instruction,);
   const [picked, setPicked] = useState<string | null>(null);
   const old = picked && candidates.includes(picked) ? picked : candidates[0];
   if (candidates.length === 0 || !props.instruction.trim()) return null;

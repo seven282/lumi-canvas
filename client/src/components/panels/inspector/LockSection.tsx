@@ -1,17 +1,17 @@
 import { SLOT_DEFS } from "../../../lib/node-utils";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { SUBJECT_AUX_MAX, parseRefIds, toggleRefId } from "../../../lib/subject-asset";
-import { type InspectorProps } from "../Inspector";
+import type { InspectorProps } from "../Inspector";
 import { Lock, Check, ImagePlus } from "lucide-react";
-import { type Dispatch, type SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
-import { type CanvasNode } from "../../../lib/types";
+import type { CanvasNode, StringMap } from "../../../lib/types";
 
 import { Button, TileButton, ToggleChip } from "../../ui/Button";
 import { EmptyState } from "../../ui/Feedback";
 import { Select } from "../../ui/Input";
 export function LockSection(input: {
-  data: Record<string, string>;
+  data: StringMap;
   flushSave: () => Promise<boolean>;
   imageOptions: CanvasNode[];
   lockOpen: boolean;
@@ -19,7 +19,7 @@ export function LockSection(input: {
   node: CanvasNode;
   nodeTitle: (raw: string | undefined) => CanvasNode | null;
   props: InspectorProps;
-  setData: Dispatch<SetStateAction<Record<string, string>>>;
+  setData: Dispatch<SetStateAction<StringMap>>;
   setLockOpen: Dispatch<SetStateAction<boolean>>;
 }) {
   const { data, flushSave, imageOptions, lockOpen, locked, node, nodeTitle, props, setData, setLockOpen } = input;
@@ -68,10 +68,7 @@ export function LockSection(input: {
                           aria-pressed={active}
                           title={img.title || "未命名"}
                           onClick={() =>
-                            setData((d) => ({
-                              ...d,
-                              refIds: toggleRefId(parseRefIds(d.refIds), img.id).join(","),
-                            }))
+                            setData((d) => ({ ...d, refIds: toggleRefId(parseRefIds(d.refIds), img.id).join(","), }))
                           }
                           className={`relative rounded-xl ${active ? "" : "opacity-75"}`}
                         >
@@ -156,8 +153,7 @@ export function LockSection(input: {
               <Button variant="ghost" className="mt-2.5 w-full"
                 aria-label="一键创建多角度资产槽卡"
                 onClick={() => {
-                  void flushSave()
-                    .then(() => props.onCreateAngleSlots())
+                  void flushSave() .then(() => props.onCreateAngleSlots())
                     .then((patch) => setData((d) => ({ ...d, ...patch })))
                     .catch(() =>
                       props.showNotice("创建资产槽失败，请再试一次"),

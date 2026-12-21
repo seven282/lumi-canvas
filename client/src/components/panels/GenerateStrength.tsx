@@ -1,11 +1,10 @@
-// Reference-description strength + style sliders （参考描述强度 /
-// 风格强度 / 风格描述强度）: defaults compose nothing; sliders only
+// Reference-description strength + style sliders （参考描述强度 / 风格强度 / 风格描述强度）: defaults compose nothing; sliders only
 // change prompt wording (no numeric weight reaches the model).
 import { Button } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Select } from "../ui/Input";
 import { Slider } from "../ui/Toggles";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
 import { DEFAULT_GEN_STRENGTH, strengthLabel, type GenStrength } from "../../lib/gen-strength";
 
 function StrengthSlider(props: {
@@ -67,9 +66,7 @@ export function StrengthSliders(props: {
           <span className="text-label font-medium">风格参考图</span>
           <Select variant="compact" aria-label="选择风格参考图" value={props.styleRefId ?? ""} onChange={(e) => props.onStyleRefChange(e.target.value ? Number(e.target.value) : null)} className="mt-1 focus:ring-2 focus:ring-accent">
             <option value="">不用风格参考</option>
-            {props.styleCandidates.map((n) => (
-              <option key={n.id} value={n.id}>{n.title || "未命名图片"}</option>
-            ))}
+            {props.styleCandidates.map((n) => (<option key={n.id} value={n.id}>{n.title || "未命名图片"}</option>))}
           </Select>
           <span className="ui-hint">转成画风文字描述，只借画风不借主体，可与主体参考图同用。</span>
         </label>

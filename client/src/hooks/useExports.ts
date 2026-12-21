@@ -1,7 +1,7 @@
 import { api } from "../api";
 import { renderAnimatedBlob } from "../lib/anim-export";
 import { animSettingsOf, STICKER_SETTINGS, animPresetOf } from "../lib/animation";
-import { type ExportScope } from "../lib/app-shared";
+import type { ExportScope } from "../lib/app-shared";
 import { renderCanvasPng } from "../lib/canvas-png";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
 import { sanitizeFileBase } from "../lib/primitives";
@@ -17,7 +17,7 @@ import { KIND_META } from "../lib/kind-meta";
 import { exportVideoPackFile } from "../lib/video-pack";
 import { editShotsOf } from "../lib/prompt-pack";
 import { exportFileName, saveNoticeText, requestSaveTarget, exportStamp, saveBlob, type SaveTarget } from "../lib/save-file";
-import { type CanvasNode } from "../lib/types";
+import type { CanvasNode } from "../lib/types";
 import { shotTimeRanges, buildSrt, buildEditList, buildQcReport } from "../lib/video";
 import { useCallback } from "react";
 import { useExportDocs } from "./useExportDocs";
@@ -71,8 +71,7 @@ export function useExports(props: ExportsProps) {
 
   const exportZip = useCallback(
     async (scope?: ExportScope, opts?: { directDownload?: boolean; maxImageBytes?: number }): Promise<boolean> => {
-    // Returns success (item 100): auto-backup must only record
-    // "backed up" after the ZIP actually saved.
+    // Returns success: auto-backup must only record "backed up" after the ZIP actually saved.
     if (!activeBoard || exportBusy) return false;
     const useNodes = scope?.nodes ?? nodes;
     const useEdges = scope?.edges ?? edges;
@@ -82,9 +81,7 @@ export function useExports(props: ExportsProps) {
       return false;
     }
     const filename = exportFileName(baseName, "资产包", "zip");
-    const target: SaveTarget = opts?.directDownload
-      ? { kind: "download" }
-      : await requestSaveTarget(filename);
+    const target: SaveTarget = opts?.directDownload ? { kind: "download" } : await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
       showNotice(saveNoticeText({ status: "cancelled", filename }));
       return false;
@@ -93,8 +90,7 @@ export function useExports(props: ExportsProps) {
     try {
       const enc = new TextEncoder();
       const imageNodes = useNodes.filter((n) => n.imageUrl);
-      // Blob parts (item 19): image bytes stay Blobs referenced by
-      // the final ZIP Blob instead of accumulating Uint8Arrays.
+      // Blob parts: image bytes stay Blobs referenced by the final ZIP Blob instead of accumulating Uint8Arrays.
       const imageEntries: ZipPartEntry[] = [];
       let imageBytesTotal = 0;
       const imageFileByNodeId = new Map<number, string>();
@@ -168,54 +164,26 @@ export function useExports(props: ExportsProps) {
         { name: "说明.txt", data: enc.encode(readme) },
         {
           name: "人物资产包.md",
-          data: enc.encode(
-            buildMarkdownPack(
-              baseName,
-              useNodes,
-              linkedCharactersOf,
-              imageFileByNodeId,
-              useEdges,
-            ),
-          ),
+          data: enc.encode(buildMarkdownPack(baseName, useNodes, linkedCharactersOf, imageFileByNodeId, useEdges,),),
         },
-        {
-          name: "提示词.txt",
-          data: enc.encode(
-            buildPromptsText(baseName, useNodes, linkedCharactersOf),
-          ),
-        },
-        {
-          name: "资产清单.csv",
-          data: enc.encode(buildCsv(useNodes, linkedCharactersOf)),
-        },
+        { name: "提示词.txt", data: enc.encode(buildPromptsText(baseName, useNodes, linkedCharactersOf),), },
+        { name: "资产清单.csv", data: enc.encode(buildCsv(useNodes, linkedCharactersOf)), },
         {
           name: "项目数据.json",
           data: enc.encode(
-            JSON.stringify(
-              buildProjectData(baseName, useNodes, useEdges, imageFileByNodeId),
-              null,
-              2,
-            ),
+            JSON.stringify(buildProjectData(baseName, useNodes, useEdges, imageFileByNodeId), null, 2,),
           ),
         },
         ...(useNodes.some((n) => n.kind === "shot")
           ? [
               {
                 name: "分镜表.csv",
-                data: enc.encode(
-                  buildStoryboardCsv(useNodes, linkedCharactersOf, linkedPromptsOf, useEdges),
-                ),
+                data: enc.encode(buildStoryboardCsv(useNodes, linkedCharactersOf, linkedPromptsOf, useEdges),),
               },
               {
                 name: "逐镜提示词.txt",
                 data: enc.encode(
-                  buildShotPromptPack(
-                    baseName,
-                    useNodes,
-                    linkedCharactersOf,
-                    linkedPromptsOf,
-                    useEdges,
-                  ),
+                  buildShotPromptPack(baseName, useNodes, linkedCharactersOf, linkedPromptsOf, useEdges,),
                 ),
               },
               ...(() => {
@@ -228,43 +196,24 @@ export function useExports(props: ExportsProps) {
                   return [{ start: r.start, end: r.end, text }];
                 });
                 return [
-                  ...(cues.length
-                    ? [{ name: "字幕.srt", data: enc.encode(buildSrt(cues)) }]
-                    : []),
-                  {
-                    name: "剪辑清单.txt",
-                    data: enc.encode(buildEditList(baseName, editShots)),
-                  },
-                  {
-                    name: "质检报告.md",
-                    data: enc.encode(buildQcReport(baseName, editShots)),
-                  },
+                  ...(cues.length ? [{ name: "字幕.srt", data: enc.encode(buildSrt(cues)) }] : []),
+                  { name: "剪辑清单.txt", data: enc.encode(buildEditList(baseName, editShots)), },
+                  { name: "质检报告.md", data: enc.encode(buildQcReport(baseName, editShots)), },
                 ];
               })(),
             ]
           : []),
         {
           name: "ComfyUI工作流.json",
-          data: enc.encode(
-            JSON.stringify(buildComfyWorkflow(baseName, useNodes, useEdges), null, 2),
-          ),
+          data: enc.encode(JSON.stringify(buildComfyWorkflow(baseName, useNodes, useEdges), null, 2),),
         },
       ];
-      const result = await saveBlob(
-        await makeZipBlobAsync([...textEntries, ...imageEntries]),
-        filename,
-        target,
-      );
+      const result = await saveBlob(await makeZipBlobAsync([...textEntries, ...imageEntries]), filename, target,);
       if (result.status === "cancelled") {
         showNotice(saveNoticeText(result));
         return false;
       }
-      void api
-        .logClientActivity({
-          boardId: activeBoard.id,
-          action: "导出资产包",
-          detail: result.filename,
-        })
+      void api .logClientActivity({ boardId: activeBoard.id, action: "导出资产包", detail: result.filename, })
         .catch(() => undefined); // log write only; export already succeeded
       showNotice(
         saveNoticeText(
@@ -298,8 +247,7 @@ export function useExports(props: ExportsProps) {
 
   const onImportFile = useImportFile(props);
 
-  // Batch transparent PNG export: fine-cutout every selected
-  // card image, pack one trimmed PNG per card into a ZIP.
+  // Batch transparent PNG export: fine-cutout every selected card image, pack one trimmed PNG per card into a ZIP.
   const exportTransparentZip = useCallback(
     async (targets: CanvasNode[]) => {
       const imageNodes = targets.filter((n) => hasCardImage(n));

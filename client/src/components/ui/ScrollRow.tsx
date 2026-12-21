@@ -1,13 +1,6 @@
-// Unified horizontal scroll row for every sideways strip.
-// Arrows keep their slot at either end (no jump while
+// Unified horizontal scroll row for every sideways strip. Arrows keep their slot at either end (no jump while
 // paging), page by most of a screenful, hide when all fits.
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { IconButton } from "./Button";
@@ -15,33 +8,26 @@ import { IconButton } from "./Button";
 export function ScrollRow(props: {
   /** Row name for the arrow labels, e.g. "模板快捷标签". */
   label: string;
-  /** Accessible name for the scroll region itself, when the
-   *  strip needs one beyond its children. */
+  /** Accessible name for the scroll region itself, when the strip needs one beyond its children. */
   regionLabel?: string;
   /** Role for the scroll region (tablist / toolbar / group). */
   role?: string;
   /** Page arrows on overflow (off for timeline track). */
   arrows?: boolean;
-  /** Arrow colours: light surfaces vs the dark toolbars /
-   *  prototype footer. */
+  /** Arrow colours: light surfaces vs the dark toolbars / prototype footer. */
   tone?: "light" | "dark";
   /** Arrow size: md beside chips, sm inside dark toolbars. */
   size?: "sm" | "md";
   /** Wrapper (the flex row holding arrows + scroll area). */
   className?: string;
-  /** Scroll area extras: gap / alignment / padding. Defaults
-   *  to the chip-row shape (centred, gap-2). */
+  /** Scroll area extras: gap / alignment / padding. Defaults to the chip-row shape (centred, gap-2). */
   contentClassName?: string;
   /** Virtualized scroll window, quantized to 160px cells. */
   onWindow?: (scrollLeft: number, viewportWidth: number) => void;
   children: ReactNode;
 }) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const [edges, setEdges] = useState({
-    overflow: false,
-    left: false,
-    right: false,
-  });
+  const [edges, setEdges] = useState({ overflow: false, left: false, right: false, });
 
   const windowCellRef = useRef("");
   const syncEdges = () => {
@@ -60,11 +46,7 @@ export function ScrollRow(props: {
       right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
     };
     setEdges((prev) =>
-      prev.overflow === next.overflow &&
-      prev.left === next.left &&
-      prev.right === next.right
-        ? prev
-        : next,
+      prev.overflow === next.overflow && prev.left === next.left && prev.right === next.right ? prev : next,
     );
   };
 
@@ -81,13 +63,8 @@ export function ScrollRow(props: {
   const page = (dir: -1 | 1) => {
     const el = scrollRef.current;
     if (!el) return;
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    el.scrollBy({
-      left: dir * Math.max(160, el.clientWidth * 0.8),
-      behavior: reduced ? "auto" : "smooth",
-    });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)",).matches;
+    el.scrollBy({ left: dir * Math.max(160, el.clientWidth * 0.8), behavior: reduced ? "auto" : "smooth", });
   };
 
   const showArrows = (props.arrows ?? true) && edges.overflow;

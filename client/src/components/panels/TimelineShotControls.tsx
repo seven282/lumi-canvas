@@ -1,40 +1,22 @@
-// Selected-shot controls under the timeline tracks (v1.4.5 split
-// from TimelinePanel): multi-keyframes + notes, easing,
-// transition, subtitle style/size and smart subtitle alignment.
+// Selected-shot controls under the timeline tracks: multi-keyframes + notes, easing, transition, subtitle
+// style/size and smart subtitle alignment.
 import { parseDurationSeconds } from "../../lib/primitives";
-import {
-KEYFRAME_EASINGS,
-KEYFRAME_STOPS,
-SUBTITLE_SIZES,
-SUBTITLE_STYLES,
-TRANSITION_PRESETS,
-keyframeEasingOf,
-parseKeyframes,
-serializeKeyframes,
-subtitleStyleOf,
-toggleKeyframe,
-transitionPresetOf,
-} from "../../lib/timeline-keyframes";
-import type { CanvasNode } from "../../lib/types";
-import {
-KEYFRAME_PRESETS,
-misalignedShots,
-parseKeyframeNotes,
-withKeyframeNote,
-} from "../../lib/video-batch";
+import { KEYFRAME_EASINGS, KEYFRAME_STOPS, SUBTITLE_SIZES, SUBTITLE_STYLES, TRANSITION_PRESETS, keyframeEasingOf, parseKeyframes, serializeKeyframes, subtitleStyleOf, toggleKeyframe, transitionPresetOf } from "../../lib/timeline-keyframes";
+import type { CanvasNode, StringMap } from "../../lib/types";
+import { KEYFRAME_PRESETS, misalignedShots, parseKeyframeNotes, withKeyframeNote } from "../../lib/video-batch";
 import { Chip } from "../ui/Form";
 import { Input } from "../ui/Input";
+import type { ShowNotice } from "../../lib/app-shared";
 
 export function TimelineShotControls(props: {
   shots: CanvasNode[];
   selectedId: number | null;
-  onUpdateShotData: (shot: CanvasNode, patch: Record<string, string>) => void;
+  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
   onApplySubtitleStyle: (styleKey: string) => void;
   onApplySubtitleSize: (sizeKey: string) => void;
-  onBatchShotData: (updates: { shot: CanvasNode; patch: Record<string, string> }[]) => void;
-  showNotice: (t: string) => void;
-  /** Segmented timeline (v1.6.60): generation keyframes +
-   *  join preset in 镜头 tab, subtitle style in 字幕 tab. */
+  onBatchShotData: (updates: { shot: CanvasNode; patch: StringMap }[]) => void;
+  showNotice: ShowNotice;
+  /** Segmented timeline: generation keyframes + join preset in 镜头 tab, subtitle style in 字幕 tab. */
   section?: "shot" | "subtitle";
 }) {
   const selectedShot = props.shots.find((s) => s.id === props.selectedId) ?? props.shots[0];
@@ -101,9 +83,7 @@ export function TimelineShotControls(props: {
             label={easing.label}
             ariaLabel={`关键帧缓动：${easing.label}`}
             pressed={keyframeEasingOf(selectedShot.data.keyframeEasing) === easing.key}
-            onClick={() => props.onUpdateShotData(selectedShot, {
-              keyframeEasing: easing.key,
-            })}
+            onClick={() => props.onUpdateShotData(selectedShot, { keyframeEasing: easing.key, })}
           />
         ))}
       </div>
@@ -115,9 +95,7 @@ export function TimelineShotControls(props: {
             label={preset.label}
             ariaLabel={`转场预设：${preset.label}（剪辑清单导出带转场）`}
             pressed={transitionPresetOf(selectedShot.data.transition)?.key === preset.key}
-            onClick={() => props.onUpdateShotData(selectedShot, {
-              transition: preset.label,
-            })}
+            onClick={() => props.onUpdateShotData(selectedShot, { transition: preset.label, })}
           />
         ))}
       </div>

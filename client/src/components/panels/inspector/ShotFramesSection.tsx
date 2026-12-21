@@ -1,26 +1,26 @@
-import { copyText } from "../../../lib/app-shared";
+import { copyText, type SetBoolState, type SetCardData } from "../../../lib/app-shared";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { hasCardImage } from "../../../lib/card-layers";
 import { audioDurationOf, formatDuration } from "../../../lib/node-utils";
 import { shotVideoPrompt, frameTitlesOf } from "../../../lib/prompt-pack";
 import { videoModelOf, formatModelPrompt, shotPartsOf } from "../../../lib/video";
-import { type InspectorProps } from "../Inspector";
+import type { InspectorProps } from "../Inspector";
 import { Fingerprint, Check, AudioLines, Copy, Clapperboard } from "lucide-react";
-import { type Dispatch, type SetStateAction } from "react";
+
 import { InspectorSection } from "./InspectorSection";
-import { type CanvasNode } from "../../../lib/types";
+import type { CanvasNode, StringMap } from "../../../lib/types";
 
 import { Button, TileButton, ToggleChip } from "../../ui/Button";
 import { EmptyState } from "../../ui/Feedback";
 import { Select } from "../../ui/Input";
 export function ShotFramesSection(input: {
-  data: Record<string, string>;
+  data: StringMap;
   imageOptions: CanvasNode[];
   node: CanvasNode;
   nodeTitle: (raw: string | undefined) => CanvasNode | null;
   props: InspectorProps;
-  setData: Dispatch<SetStateAction<Record<string, string>>>;
-  setShotExtraOpen: Dispatch<SetStateAction<boolean>>;
+  setData: SetCardData;
+  setShotExtraOpen: SetBoolState;
   shotExtraOpen: boolean;
   title: string;
 }) {
@@ -89,8 +89,7 @@ export function ShotFramesSection(input: {
                 <EmptyState inline title="还没有主体卡，先建一张。" />
               ) : (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {props.allNodes
-                    .filter((n) => n.kind === "subject" || n.kind === "character")
+                  {props.allNodes .filter((n) => n.kind === "subject" || n.kind === "character")
                     .map((c) => {
                       const active = props.linkedCharacters.some((x) => x.id === c.id);
                       return (
@@ -120,8 +119,7 @@ export function ShotFramesSection(input: {
                 <EmptyState inline title="还没有音频卡，先上传。" />
               ) : (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {props.allNodes
-                    .filter((n) => n.kind === "audio")
+                  {props.allNodes .filter((n) => n.kind === "audio")
                     .map((a) => {
                       const active = props.linkedAudio.some((x) => x.id === a.id);
                       return (
@@ -175,11 +173,7 @@ export function ShotFramesSection(input: {
                     props.showNotice("先填场景或动作，再复制");
                     return;
                   }
-                  void copyText(text).then((ok) =>
-                    props.showNotice(
-                      ok ? "拼好的提示词已复制" : "复制失败，请手动选中文字复制",
-                    ),
-                  );
+                  void copyText(text).then((ok) => props.showNotice(ok ? "拼好的提示词已复制" : "复制失败，请手动选中文字复制",),);
                 }}
               >
                 <Copy size={ICON_SIZE.sm} /> 一键复制拼好的提示词

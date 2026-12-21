@@ -1,15 +1,15 @@
 import { hasCardImage } from "../../../lib/card-layers";
 import { imageConsistencyChecks, qcSummary, frameLinkHint } from "../../../lib/video";
-import { type Dispatch, type SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
-import { type CanvasNode } from "../../../lib/types";
+import type { CanvasNode, StringMap } from "../../../lib/types";
 import { Button } from "../../ui/Button";
 
 export function ImageQcSection(props: {
-  data: Record<string, string>;
+  data: StringMap;
   imageQcOpen: boolean;
   node: CanvasNode;
-  setData: Dispatch<SetStateAction<Record<string, string>>>;
+  setData: Dispatch<SetStateAction<StringMap>>;
   setImageQcOpen: Dispatch<SetStateAction<boolean>>;
   title: string;
 }) {

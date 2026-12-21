@@ -1,12 +1,12 @@
-// Smart album grid （智能相册， v1.3.4): picture cards shelved by
+// Smart album grid （智能相册): picture cards shelved by
 import { albumSummary, type SmartAlbum } from "../../lib/smart-album";
-import type { CanvasNode } from "../../lib/types";
+import type { NodeMap } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { TileButton } from "../ui/Button";
 
 export function SmartAlbumGrid(props: {
   albums: SmartAlbum[];
-  nodeById: Map<number, CanvasNode>;
+  nodeById: NodeMap;
   onPick: (album: SmartAlbum) => void;
 }) {
   if (props.albums.length === 0) {

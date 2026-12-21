@@ -58,10 +58,7 @@ export function TimelineDeps(props: {
       <Fold label="镜头依赖图" summary={graph.summary}>
         <ul className="flex flex-col gap-1">
           {graph.rows.map((row) => (
-            <li
-              key={row.shotId}
-              className="flex flex-wrap items-center gap-1 text-xs leading-relaxed"
-            >
+            <li key={row.shotId} className="flex flex-wrap items-center gap-1 text-xs leading-relaxed" >
               <TextButton
                 aria-label={`定位到镜头 ${row.index + 1} ${row.title}`}
                 tone="accent" size="sm" className="shrink-0 font-semibold text-accent"
@@ -77,10 +74,7 @@ export function TimelineDeps(props: {
                 <span className="text-danger">没连任何卡</span>
               ) : (
                 row.dependsOn.map((dep) => (
-                  <span
-                    key={dep.nodeId}
-                    className="rounded-full bg-surface-2 px-2 py-0.5"
-                  >
+                  <span key={dep.nodeId} className="rounded-full bg-surface-2 px-2 py-0.5" >
                     {dep.kindLabel}·{dep.title}
                     {dep.label ? `（${dep.label}）` : ""}
                   </span>
@@ -118,9 +112,7 @@ export function TimelineDeps(props: {
                 size="xs" className="w-full gap-1.5 px-1.5 py-1 leading-relaxed text-xs enabled:hover:bg-surface-2 disabled:cursor-default"
                 onClick={() => {
                   const shot =
-                    item.firstBadShotId !== null
-                      ? shotById.get(item.firstBadShotId)
-                      : undefined;
+                    item.firstBadShotId !== null ? shotById.get(item.firstBadShotId) : undefined;
                   if (shot) props.onSelect(shot);
                 }}
               >

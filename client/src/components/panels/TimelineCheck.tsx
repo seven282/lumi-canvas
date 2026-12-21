@@ -6,37 +6,29 @@ import { Captions, ClipboardList, Download } from "lucide-react";
 import { parseDurationSeconds } from "../../lib/primitives";
 import { shotSeqLabel } from "../../lib/node-utils";
 import { buildShotCheckSheet, shotCheck } from "../../lib/shot-check";
-import {
-SUB_OFFSET_STEPS,
-serializeSubOffset,
-subOffsetLabel,
-subOffsetOf,
-subTimingSummary,
-} from "../../lib/subtitle-timing";
+import { SUB_OFFSET_STEPS, serializeSubOffset, subOffsetLabel, subOffsetOf, subTimingSummary } from "../../lib/subtitle-timing";
 import { formatTimecode, shotTimeRanges } from "../../lib/video";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
-import type { CanvasNode } from "../../lib/types";
+import type { CanvasNode, StringMap } from "../../lib/types";
 import { Button, RowButton } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Checkbox } from "../ui/Toggles";
+import type { ShowNotice } from "../../lib/app-shared";
 
 export function TimelineCheck(props: {
   shots: CanvasNode[];
   boardName: string;
   readOnly: boolean;
   onSelect: (shot: CanvasNode) => void;
-  onUpdateShotData: (shot: CanvasNode, patch: Record<string, string>) => void;
-  showNotice: (text: string) => void;
-  /** Segmented timeline (v1.6.60): checklist lives in the
-   *  镜头 tab, subtitle tweak in the 字幕 tab — one at a time. */
+  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  showNotice: ShowNotice;
+  /** Segmented timeline: checklist lives in the 镜头 tab, subtitle tweak in the 字幕 tab — one at a time. */
   section?: "check" | "subtitle";
 }) {
   const [exporting, setExporting] = useState(false);
   if (props.shots.length === 0) return null;
   const check = shotCheck(props.shots);
-  const ranges = shotTimeRanges(
-    props.shots.map((s) => parseDurationSeconds(s.data.duration)),
-  );
+  const ranges = shotTimeRanges(props.shots.map((s) => parseDurationSeconds(s.data.duration)),);
   const exportSheet = async () => {
     setExporting(true);
     try {
@@ -111,9 +103,7 @@ export function TimelineCheck(props: {
                     checked={row.checked}
                     disabled={props.readOnly}
                     onChange={(checked) =>
-                      props.onUpdateShotData(shot, {
-                        shotChecked: checked ? "1" : "",
-                      })
+                      props.onUpdateShotData(shot, { shotChecked: checked ? "1" : "", })
                     }
                     className="-my-1.5 shrink-0"
                   />
@@ -167,9 +157,7 @@ export function TimelineCheck(props: {
                           key={step}
                           aria-label={`镜 ${shotSeqLabel(shot, i)} 字幕${step > 0 ? "晚" : "早"} ${Math.abs(step)} 秒`}
                           onClick={() =>
-                            props.onUpdateShotData(shot, {
-                              subOffset: serializeSubOffset(offset + step),
-                            })
+                            props.onUpdateShotData(shot, { subOffset: serializeSubOffset(offset + step), })
                           }
                         >
                           {step > 0 ? `+${step}` : step}

@@ -1,4 +1,4 @@
-// Prompt A/B test fold （提示词 A/B 测试， v1.3.0) inside the
+// Prompt A/B test fold （提示词 A/B 测试) inside the
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { FlaskConical } from "lucide-react";
@@ -17,9 +17,7 @@ export function PromptAbTest(props: {
   const [instructionB, setInstructionB] = useState("");
   const comparison = comparePrompts(props.instructionA, instructionB);
   const canRun =
-    comparison.winner !== "empty" &&
-    props.instructionA.trim() !== instructionB.trim() &&
-    !props.busy;
+    comparison.winner !== "empty" && props.instructionA.trim() !== instructionB.trim() && !props.busy;
   return (
     <AdvancedFold label="提示词 A/B 测试" hint="两句各生成一张比">
       <div className="flex flex-col gap-2">

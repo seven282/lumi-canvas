@@ -1,17 +1,17 @@
 import { textStyleOf, type TextStyle, textStyleData, TEXT_PRESETS, TEXT_COLORS } from "../../../lib/text-style";
 import { Bold, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
 import { CONTENT_BLACK, CONTENT_BRAND, SWATCH_NONE, SWATCH_RAINBOW, ICON_SIZE } from "../../../lib/tokens";
-import { type Dispatch, type SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
-import { type CanvasNode } from "../../../lib/types";
+import type { CanvasNode, StringMap } from "../../../lib/types";
 
 import { SwatchColorInput } from "../../ui/Input";
 import { Slider } from "../../ui/Toggles";
 import { IconButton, SwatchButton, ToggleChip } from "../../ui/Button";
 export function TextStyleSection(props: {
-  data: Record<string, string>;
+  data: StringMap;
   node: CanvasNode;
-  setData: Dispatch<SetStateAction<Record<string, string>>>;
+  setData: Dispatch<SetStateAction<StringMap>>;
   setTextStyleOpen: Dispatch<SetStateAction<boolean>>;
   textStyleOpen: boolean;
 }) {
@@ -22,10 +22,7 @@ export function TextStyleSection(props: {
           (() => {
             const style = textStyleOf(data);
             const apply = (patch: Partial<TextStyle>) =>
-              setData((d) => ({
-                ...d,
-                ...textStyleData({ ...textStyleOf(d), ...patch }),
-              }));
+              setData((d) => ({ ...d, ...textStyleData({ ...textStyleOf(d), ...patch }), }));
             const swatch = (
               hex: string,
               field: "color" | "bg",
@@ -39,9 +36,7 @@ export function TextStyleSection(props: {
                 onClick={() => apply({ [field]: hex, preset: "" })}
                 size={28}
                 style={{
-                  background: hex
-                    ? hex
-                    : SWATCH_NONE,
+                  background: hex ? hex : SWATCH_NONE,
                   borderColor:
                     style[field] === hex ? "var(--text)" : "var(--border)",
                 }}
@@ -132,10 +127,7 @@ export function TextStyleSection(props: {
                     <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-on-solid"
 
                       title="自定义文字颜色"
-                      style={{
-                        background:
-                          SWATCH_RAINBOW,
-                      }}
+                      style={{ background: SWATCH_RAINBOW, }}
 
                         aria-label="自定义文字颜色"
                         value={style.color || CONTENT_BRAND}
@@ -159,10 +151,7 @@ export function TextStyleSection(props: {
                     <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-on-solid"
 
                       title="自定义背景色"
-                      style={{
-                        background:
-                          SWATCH_RAINBOW,
-                      }}
+                      style={{ background: SWATCH_RAINBOW, }}
 
                         aria-label="自定义背景色"
                         value={style.bg || CONTENT_BLACK}

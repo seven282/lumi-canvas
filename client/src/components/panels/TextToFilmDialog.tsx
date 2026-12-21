@@ -1,13 +1,9 @@
-// 图文成片 (v1.4.5, researched batch 3): paste a script (or pick
+// 图文成片: paste a script (or pick
 import { Clapperboard } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { useMemo, useState } from "react";
 import type { CanvasNode } from "../../lib/types";
-import {
-filmSummary,
-splitScriptToShots,
-type FilmSegment,
-} from "../../lib/video-batch";
+import { filmSummary, splitScriptToShots, type FilmSegment } from "../../lib/video-batch";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Form";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -50,9 +46,7 @@ export function TextToFilmDialog(props: {
                 pressed={false}
                 ariaLabel={`用文本卡「${node.title || "文本卡"}」的文案拆镜头`}
                 onClick={() =>
-                  setScript(
-                    (node.data.text ?? node.data.prompt ?? node.data.body ?? "").trim(),
-                  )
+                  setScript((node.data.text ?? node.data.prompt ?? node.data.body ?? "").trim(),)
                 }
               />
             ))}
@@ -71,10 +65,7 @@ export function TextToFilmDialog(props: {
         {segments.length > 0 && (
           <ol aria-label="拆镜预览" className="space-y-1 pt-2">
             {segments.slice(0, 8).map((segment, i) => (
-              <li
-                key={i}
-                className="flex items-baseline gap-2 rounded-xl bg-surface-2 px-2.5 py-1.5 text-xs"
-              >
+              <li key={i} className="flex items-baseline gap-2 rounded-xl bg-surface-2 px-2.5 py-1.5 text-xs" >
                 <span className="shrink-0 font-semibold tabular-nums text-dim">
                   镜 {props.existingShots + i + 1}
                 </span>
@@ -84,11 +75,7 @@ export function TextToFilmDialog(props: {
                 </span>
               </li>
             ))}
-            {segments.length > 8 && (
-              <li className="px-2.5 text-xs text-dim">
-                还有 {segments.length - 8} 镜…
-              </li>
-            )}
+            {segments.length > 8 && (<li className="px-2.5 text-xs text-dim"> 还有 {segments.length - 8} 镜… </li>)}
           </ol>
         )}
         <div className="flex justify-end gap-2 pt-4">

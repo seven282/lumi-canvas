@@ -2,14 +2,13 @@
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
 import { fetchRequired } from "../../lib/export-fetch";
-import { copyText as copyTextCompat } from "../../lib/app-shared";
+import { copyText as copyTextCompat, type ShowNotice, type VoidFn } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/cutout";
-import { GRID_PRESETS, VIEW_PRESETS, cleanReversePrompt, gridTiles,
-  splitLayerPixels, tileCardPositions, type ReversePromptResult } from "../../lib/image-refine";
+import { GRID_PRESETS, VIEW_PRESETS, cleanReversePrompt, gridTiles, splitLayerPixels, tileCardPositions, type ReversePromptResult } from "../../lib/image-refine";
 import { canvasToUpload, computeCutoutAsync, referencePayloadFor } from "../../lib/image-tools";
 import { loadImageElement } from "../../lib/image-hash-annotations";
 import { isLocked } from "../../lib/node-utils";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode, StringMap } from "../../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { Button, RowButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -39,8 +38,8 @@ async function loadSourceImage(node: CanvasNode): Promise<HTMLImageElement> {
 
 export function ImageRefineDialog(props: {
   node: CanvasNode;
-  onClose: () => void;
-  showNotice: (t: string) => void;
+  onClose: VoidFn;
+  showNotice: ShowNotice;
   invalidate: (reason: string) => void;
   patchBoard: PatchBoard;
   onSelectNode: (id: number) => void;
@@ -59,7 +58,7 @@ export function ImageRefineDialog(props: {
   const placeCard = async (
     cardTitle: string,
     pos: { x: number; y: number },
-    data: Record<string, string>,
+    data: StringMap,
     canvas: HTMLCanvasElement | null,
     edgeLabel: string,
   ): Promise<{ id: number; linked: boolean }> => {
@@ -105,10 +104,7 @@ export function ImageRefineDialog(props: {
     try {
       const image = await referencePayloadFor(node);
       if (!image) throw new Error("图片读取失败，确认这张卡的图片能打开");
-      const r = await api.reversePrompt({
-        nodeId: node.id,
-        image: { ...image, annotations: "" },
-      });
+      const r = await api.reversePrompt({ nodeId: node.id, image: { ...image, annotations: "" }, });
       setResult(cleanReversePrompt(r));
     } catch (e) {
       props.showNotice(e instanceof Error ? e.message : "提示词反推失败，请再试一次");
@@ -124,12 +120,7 @@ export function ImageRefineDialog(props: {
       const { id, linked } = await placeCard(
         `${title} · 反推提示词`,
         { x: Math.round(node.x + node.w + 64), y: Math.round(node.y) },
-        {
-          prompt: result.promptEn,
-          negative: result.negative,
-          note: result.promptZh,
-          category: "反推提示词",
-        },
+        { prompt: result.promptEn, negative: result.negative, note: result.promptZh, category: "反推提示词", },
         null,
         "反推自",
       );
@@ -149,9 +140,7 @@ export function ImageRefineDialog(props: {
     try {
       const data = { ...node.data, prompt: result.promptEn, negative: result.negative };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      patchOrRefetch(props.patchBoard, props.invalidate, {
-          nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        });
+      patchOrRefetch(props.patchBoard, props.invalidate, { nodePatches: new Map([[node.id, { data, updatedAt }]]), });
       props.showNotice("已写回本卡");
       props.onClose();
     } catch (e) {
@@ -205,9 +194,7 @@ export function ImageRefineDialog(props: {
       props.showNotice(
         done > 0
           ? `宫格切分中途失败，已落 ${done} 张卡；${e instanceof Error ? e.message : "请再试一次"}`
-          : e instanceof Error
-            ? e.message
-            : "宫格切分失败，请再试一次",
+          : e instanceof Error ? e.message : "宫格切分失败，请再试一次",
       );
     } finally {
       setBusy(null);

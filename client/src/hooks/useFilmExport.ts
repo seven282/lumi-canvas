@@ -1,29 +1,22 @@
-// Merged-film export state (v1.6.67): preflight first, then
-// strict-mode merge with progress + cancel. TimelineDock only
+// Merged-film export state: preflight first, then strict-mode merge with progress + cancel. TimelineDock only
 // orchestrates; this hook owns the export lifecycle.
 import { useMemo, useRef, useState } from "react";
 import { fetchRequired } from "../lib/export-fetch";
 import { api } from "../api";
 import { exportMergedFilm } from "../lib/film-export";
-import {
-  buildPreflight, defaultExportMode, EXPORT_MODE_LABEL,
-  EXPORT_MODE_SUFFIX, type ExportMode,
-} from "../lib/export-preflight";
-import {
-  buildAdjacency, linkedFromAdjacency, shotImageNode,
-} from "../lib/node-utils";
+import { buildPreflight, defaultExportMode, EXPORT_MODE_LABEL, EXPORT_MODE_SUFFIX, type ExportMode } from "../lib/export-preflight";
+import { buildAdjacency, linkedFromAdjacency, shotImageNode } from "../lib/node-utils";
 import { resolveShotMedia, shotRoleOf } from "../lib/shot-media";
-import {
-  exportFileName, requestSaveTarget, saveBlob, saveNoticeText,
-} from "../lib/save-file";
+import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "../lib/save-file";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
+import type { ShowNotice } from "../lib/app-shared";
 
 export function useFilmExport(props: {
   shots: CanvasNode[];
   nodes: CanvasNode[];
   edges: CanvasEdge[];
   boardName: string;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
   logClient: (action: string, detail: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -37,13 +30,8 @@ export function useFilmExport(props: {
     )),
     [props.shots, props.nodes, props.edges],
   );
-  const preflight = useMemo(
-    () => buildPreflight(props.shots, media),
-    [props.shots, media],
-  );
-  const finalNode = props.nodes.find(
-    (n) => shotRoleOf(n) === "final" && n.genVideoUrl,
-  ) ?? null;
+  const preflight = useMemo(() => buildPreflight(props.shots, media), [props.shots, media],);
+  const finalNode = props.nodes.find((n) => shotRoleOf(n) === "final" && n.genVideoUrl,) ?? null;
 
   const openPreflight = () => {
     if (props.shots.length === 0) return;

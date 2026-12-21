@@ -1,6 +1,5 @@
-// Generation history strip （生成历史， v1.3.1 split from AiPanels):
-// thumbnails, two-up compare, place/apply/frame/delete actions.
-// State and mutations stay in the generate panel; this renders.
+// Generation history strip （生成历史): thumbnails, two-up compare, place/apply/frame/delete actions. State and
+// mutations stay in the generate panel; this renders.
 import { formatDate, localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";
 import { Image as ImageIcon } from "lucide-react";
@@ -32,7 +31,7 @@ export function GenerationHistory(props: {
   onApply: (generationId: number) => void;
   onDelete: (generationId: number) => void;
   onSetFrame: (key: "firstFrameId" | "lastFrameId", resultNodeId: number) => void;
-  /** 生成记录复用 (v1.4.6): refill instruction/orientation/seed. */
+  /** 生成记录复用: refill instruction/orientation/seed. */
   onReuse: (generation: GenerationItem) => void;
 }) {
   const { selectedGen } = props;
@@ -149,9 +148,7 @@ export function GenerationHistory(props: {
                     )}
                     <figcaption className="mt-1 truncate text-center text-xs text-dim" title={selectedGen.instruction || "生成图"} data-i18n-ignore={selectedGen.instruction ? true : undefined}>
                       {selectedGen.instruction || "生成图"} ·{" "}
-                      {new Date(selectedGen.createdAt).toLocaleDateString(
-                        localeTag(),
-                      )}
+                      {new Date(selectedGen.createdAt).toLocaleDateString(localeTag(),)}
                     </figcaption>
                   </figure>
                 </div>
@@ -174,10 +171,7 @@ export function GenerationHistory(props: {
                       <Button variant="ghost" size="sm" className="flex-1"
                         aria-label="把这张生成图设为首帧"
                         onClick={() =>
-                          void props.onSetFrame(
-                            "firstFrameId",
-                            selectedGen.resultNodeId as number,
-                          )
+                          void props.onSetFrame("firstFrameId", selectedGen.resultNodeId as number,)
                         }
                       >
                         设为首帧
@@ -185,10 +179,7 @@ export function GenerationHistory(props: {
                       <Button variant="ghost" size="sm" className="flex-1"
                         aria-label="把这张生成图设为尾帧"
                         onClick={() =>
-                          void props.onSetFrame(
-                            "lastFrameId",
-                            selectedGen.resultNodeId as number,
-                          )
+                          void props.onSetFrame("lastFrameId", selectedGen.resultNodeId as number,)
                         }
                       >
                         设为尾帧

@@ -16,6 +16,7 @@ import { AiModelSettings, useAiModels } from "./AiModelSettings";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
 type ShotState =
   | { status: "idle" }
@@ -37,13 +38,11 @@ export function VideoGenDialog(props: {
   shots: CanvasNode[];
   nodes: CanvasNode[];
   edges: CanvasEdge[];
-  showNotice: (t: string) => void;
-  onClose: () => void;
+  showNotice: ShowNotice;
+  onClose: VoidFn;
 }) {
   const modelsQuery = useAiModels();
-  const videoModels = (modelsQuery.data?.models ?? []).filter((m) =>
-    isVideoProviderKey(m.provider),
-  );
+  const videoModels = (modelsQuery.data?.models ?? []).filter((m) => isVideoProviderKey(m.provider),);
   const [modelId, setModelId] = useState<number | null>(null);
   const activeModel =
     videoModels.find((m) => m.id === modelId) ?? videoModels[0] ?? null;
@@ -53,10 +52,7 @@ export function VideoGenDialog(props: {
   const stopRef = useRef(false);
   const idempotencyRef = useRef(new Map<number, string>());
   const queryClient = useQueryClient();
-  const adjacency = useMemo(
-    () => buildAdjacency(props.nodes, props.edges),
-    [props.nodes, props.edges],
-  );
+  const adjacency = useMemo(() => buildAdjacency(props.nodes, props.edges), [props.nodes, props.edges],);
   const setShot = (id: number, state: ShotState) =>
     setStates((prev) => ({ ...prev, [id]: state }));
 
@@ -65,30 +61,23 @@ export function VideoGenDialog(props: {
     return node?.imageUrl ? node : null;
   };
 
-  // Poll one persisted task; success is only claimed after the
-  // server stamped the clip on the card and returned its URL,
-  // then the board is invalidated so the canvas reads it back.
+  // Poll one persisted task; success is only claimed after the server stamped the clip on the card and returned its
+  // URL, then the board is invalidated so the canvas reads it back.
   const pollTask = async (shot: CanvasNode, taskId: string): Promise<boolean> => {
     if (!activeModel) return false;
     try {
       setShot(shot.id, { status: "running", note: "生成中，逐镜等待…" });
       for (let i = 0; i < 75 && !stopRef.current; i++) {
         await new Promise((r) => setTimeout(r, 8000));
-        const poll = await api.pollShotVideo({
-          modelId: activeModel.id, nodeId: shot.id, taskId,
-        });
+        const poll = await api.pollShotVideo({ modelId: activeModel.id, nodeId: shot.id, taskId, });
         if (poll.status === "succeeded") {
           setShot(shot.id, { status: "succeeded", videoUrl: poll.videoUrl });
-          await queryClient.invalidateQueries({
-            predicate: (q) => q.queryKey[0] === "board",
-          });
+          await queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === "board", });
           return true;
         }
         if (poll.status === "failed") throw new Error(poll.error);
       }
-      throw new Error(
-        stopRef.current ? "已停止等待，任务状态已存镜头卡，回来可继续等待。" : "等了 10 分钟还没出片，稍后只重出这一镜。",
-      );
+      throw new Error(stopRef.current ? "已停止等待，任务状态已存镜头卡，回来可继续等待。" : "等了 10 分钟还没出片，稍后只重出这一镜。",);
     } catch (e) {
       setShot(shot.id, {
         status: "failed",
@@ -136,9 +125,7 @@ export function VideoGenDialog(props: {
         prompt: prompt || "主体按首帧画面自然动起来，构图不变",
         negative: (shot.data.negative ?? "").trim() || STANDARD_NEGATIVE,
         durationSec: parseDurationSeconds(shot.data.duration) || 5,
-        subjectText: subjects
-          .map((n) => n.data.appearance || n.data.description || n.title)
-          .filter(Boolean)
+        subjectText: subjects .map((n) => n.data.appearance || n.data.description || n.title) .filter(Boolean)
           .join("；"),
         firstFrame: await imagePayload(first.imageUrl),
         lastFrame: last?.imageUrl ? await imagePayload(last.imageUrl) : null,
@@ -216,16 +203,9 @@ export function VideoGenDialog(props: {
                   value={activeModel?.id ?? ""}
                   onChange={(e) => setModelId(Number(e.target.value))}
                 >
-                  {videoModels.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} · {m.model}
-                    </option>
-                  ))}
+                  {videoModels.map((m) => (<option key={m.id} value={m.id}> {m.name} · {m.model} </option>))}
                 </Select>
-                <TextButton
-                  aria-label="管理视频模型配置"
-                  onClick={() => setShowSettings(true)}
-                >
+                <TextButton aria-label="管理视频模型配置" onClick={() => setShowSettings(true)} >
                   配置
                 </TextButton>
               </div>
@@ -235,20 +215,15 @@ export function VideoGenDialog(props: {
               <div className="mt-3 space-y-2">
                 {props.shots.map((shot) => {
                   const state = states[shot.id] ?? { status: "idle" as const };
-                  // Read back persisted state (v1.6.67): reopening
-                  // the dialog shows 生成中/失败/已有成片 as stored.
+                  // Read back persisted state: reopening the dialog shows 生成中/失败/已有成片 as stored.
                   const persisted = shotGenStatusOf(shot.data);
                   const media = resolveShotMedia(shot);
                   const hasClip = media.hasVideo;
-                  const clipUrl = state.status === "succeeded"
-                    ? state.videoUrl : shot.genVideoUrl;
+                  const clipUrl = state.status === "succeeded" ? state.videoUrl : shot.genVideoUrl;
                   const resumeTask = persisted === "running"
                     ? shot.data.genTaskId || shot.data.genVideoTaskId : "";
                   return (
-                    <div
-                      key={shot.id}
-                      className="flex items-center gap-2 rounded-card bg-surface-2 px-3 py-2"
-                    >
+                    <div key={shot.id} className="flex items-center gap-2 rounded-card bg-surface-2 px-3 py-2" >
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium" data-i18n-ignore title={shot.title || "未命名镜头"}>
                           {shot.title || "未命名镜头"}
@@ -285,8 +260,7 @@ export function VideoGenDialog(props: {
                           onClick={() => {
                             stopRef.current = false;
                             setRunning(true);
-                            void pollTask(shot, resumeTask)
-                              .finally(() => setRunning(false));
+                            void pollTask(shot, resumeTask) .finally(() => setRunning(false));
                           }}>
                           继续等待
                         </Button>
@@ -335,9 +309,7 @@ export function VideoGenDialog(props: {
           )}
         </DialogPanel>
       </DialogShell>
-      {showSettings && (
-        <AiModelSettings onClose={() => setShowSettings(false)} showNotice={props.showNotice} />
-      )}
+      {showSettings && (<AiModelSettings onClose={() => setShowSettings(false)} showNotice={props.showNotice} />)}
     </div>,
     document.body,
   );

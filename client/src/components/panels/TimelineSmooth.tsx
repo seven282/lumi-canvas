@@ -1,26 +1,16 @@
-// Smooth tab (v1.6.60): keyframe/bezier/speed editors, PiP/mask
-// presets, interp/blur/fps switches, dropped-frame QC. State on
+// Smooth tab: keyframe/bezier/speed editors, PiP/mask presets, interp/blur/fps switches, dropped-frame QC. State on
 // shot card data via lib/keyframe-motion (export renders same).
 import { useMemo, useRef, useState } from "react";
 import { Diamond, Gauge, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { parseDurationSeconds } from "../../lib/primitives";
-import type { CanvasNode } from "../../lib/types";
-import {
-  BEZIER_PRESETS, EXPORT_FPS, IDENTITY_KF, PIP_TRANSITIONS,
-  SPEED_PRESETS, TRANS_ALIGNS, bezierOf, cutOffsetOf,
-  exportFpsOf, frameInterpOn, motionBlurOn,
-  parsePropKeyframes, parseSpeedKeyframes, pipTransitionOf, pushCapOf,
-  removePropKeyframe, samplePropKeyframe, sampleSpeed,
-  serializeBezier, serializePropKeyframes,
-  serializeSpeedKeyframes, smoothIssues, snapKeyframeT,
-  transAlignOf, transDurOf, transFeatherOf,
-  upsertPropKeyframe, type Bezier, type PropKeyframe,
-} from "../../lib/keyframe-motion";
+import type { CanvasNode, StringMap } from "../../lib/types";
+import { BEZIER_PRESETS, EXPORT_FPS, IDENTITY_KF, PIP_TRANSITIONS, SPEED_PRESETS, TRANS_ALIGNS, bezierOf, cutOffsetOf, exportFpsOf, frameInterpOn, motionBlurOn, parsePropKeyframes, parseSpeedKeyframes, pipTransitionOf, pushCapOf, removePropKeyframe, samplePropKeyframe, sampleSpeed, serializeBezier, serializePropKeyframes, serializeSpeedKeyframes, smoothIssues, snapKeyframeT, transAlignOf, transDurOf, transFeatherOf, upsertPropKeyframe, type Bezier, type PropKeyframe } from "../../lib/keyframe-motion";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Form";
 import { Slider, Switch } from "../ui/Toggles";
 import { ColorInput, Input } from "../ui/Input";
 import { CONTENT_CREAM, ICON_SIZE } from "../../lib/tokens";
+import type { ShowNotice } from "../../lib/app-shared";
 
 const PROPS: {
   key: keyof Omit<PropKeyframe, "t">; label: string;
@@ -46,9 +36,9 @@ export function TimelineSmooth(props: {
   shots: CanvasNode[];
   selectedId: number | null;
   readOnly: boolean;
-  onUpdateShotData: (shot: CanvasNode, patch: Record<string, string>) => void;
-  onBatchShotData: (updates: { shot: CanvasNode; patch: Record<string, string> }[]) => void;
-  showNotice: (t: string) => void;
+  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  onBatchShotData: (updates: { shot: CanvasNode; patch: StringMap }[]) => void;
+  showNotice: ShowNotice;
 }) {
   const shot = props.shots.find((s) => s.id === props.selectedId) ?? props.shots[0];
   const [playhead, setPlayhead] = useState(0);
@@ -66,7 +56,7 @@ export function TimelineSmooth(props: {
   const t = snapKeyframeT(playhead, dur, exportFpsOf(data), snap);
   const current = draft ?? samplePropKeyframe(frames, t, bezier);
   const hasAtT = frames.some((f) => f.t === t);
-  const patch = (p: Record<string, string>) => props.onUpdateShotData(shot, p);
+  const patch = (p: StringMap) => props.onUpdateShotData(shot, p);
   const seek = (v: number) => { setPlayhead(v); setDraft(null); };
   const dragHandle = (which: "p1" | "p2") => (e: React.PointerEvent) => {
     const svg = svgRef.current;
@@ -75,9 +65,7 @@ export function TimelineSmooth(props: {
       const rect = svg.getBoundingClientRect();
       const x = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
       const y = Math.min(1.5, Math.max(-0.5, 1 - (ev.clientY - rect.top) / rect.height));
-      const next: Bezier = which === "p1"
-        ? { ...bezier, x1: x, y1: y }
-        : { ...bezier, x2: x, y2: y };
+      const next: Bezier = which === "p1" ? { ...bezier, x1: x, y1: y } : { ...bezier, x2: x, y2: y };
       patch({ bezier: serializeBezier(next), keyframeEasing: "custom" });
     };
     const up = () => {
@@ -292,9 +280,7 @@ export function TimelineSmooth(props: {
                     transAlign: transAlignOf(data),
                     transFeather: data.transFeather ?? "",
                   };
-                  props.onBatchShotData(props.shots.map((s) => ({
-                    shot: s, patch: fix,
-                  })));
+                  props.onBatchShotData(props.shots.map((s) => ({ shot: s, patch: fix, })));
                   props.showNotice("已将当前转场应用全部镜头");
                 }}>
                 默认转场应用全部
@@ -350,7 +336,7 @@ export function TimelineSmooth(props: {
             <Button variant="primary" size="sm" className="shrink-0"
               aria-label="一键修复全部掉帧风险"
               onClick={() => {
-                const byShot = new Map<number, Record<string, string>>();
+                const byShot = new Map<number, StringMap>();
                 for (const issue of issues) {
                   byShot.set(issue.shotId, { ...byShot.get(issue.shotId), ...issue.fix });
                 }

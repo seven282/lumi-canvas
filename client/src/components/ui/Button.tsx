@@ -1,5 +1,4 @@
-// Unified buttons — the only button chrome. Variants map
-// to .ui-* specs; callers pass layout classes only.
+// Unified buttons — the only button chrome. Variants map to.ui-* specs; callers pass layout classes only.
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { Loader2 } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -18,8 +17,7 @@ export type ButtonVariant =
   | "glass";
 export type ButtonSize = "sm" | "md";
 
-/** Pill button. `loading`: spinner + disabled + aria-busy,
- *  label kept. Layout classes only. */
+/** Pill button. `loading`: spinner + disabled + aria-busy, label kept. Layout classes only. */
 export function Button({
   variant = "ghost",
   size = "md",
@@ -68,10 +66,8 @@ export type IconButtonVariant =
   | "toolbar";
 export type IconButtonSize = 16 | 24 | 28 | 32 | 36 | 40 | 44;
 
-/** Icon-only button, one spec per surface. `size` = desktop
- *  box px (36); under 36 is dense (coarse pointers keep
- *  width, 44px min-height applies). `active` is visual;
- *  `filled` = solid accent fill (orthogonal to variant);
+/** Icon-only button, one spec per surface. `size` = desktop box px (36); under 36 is dense (coarse pointers keep
+ *  width, 44px min-height applies). `active` is visual; `filled` = solid accent fill (orthogonal to variant);
  *  callers keep aria-pressed/expanded. Always aria-label. */
 export function IconButton({
   variant = "ghost",
@@ -115,11 +111,7 @@ export function IconButton({
       }${filled ? " ui-icon-filled" : ""}${className ? ` ${className}` : ""}`}
       {...rest}
     >
-      {loading ? (
-        <Loader2 size={ICON_SIZE.md} className="animate-spin" aria-hidden="true" />
-      ) : (
-        children
-      )}
+      {loading ? (<Loader2 size={ICON_SIZE.md} className="animate-spin" aria-hidden="true" />) : (children)}
     </button>
   );
 }
@@ -158,9 +150,8 @@ export type ToggleChipTone =
   | "overlay";
 export type ToggleChipSize = "xs" | "sm" | "md" | "lg";
 
-/** Selectable pill. `active` visual only (callers keep
- *  aria-pressed; no fake tablist). `inactive` picks the
- *  resting surface. Layout stays with the caller. */
+/** Selectable pill. `active` visual only (callers keep aria-pressed; no fake tablist). `inactive` picks the resting
+ *  surface. Layout stays with the caller. */
 export function ToggleChip({
   active = false,
   tone = "accent",
@@ -199,8 +190,7 @@ export type RowButtonVariant =
   | "selected";
 export type RowButtonSize = "xs" | "sm" | "md" | "lg";
 
-/** List-row button. `bare` = no chrome; `selected` = active
- *  surface. Width stays with the caller. */
+/** List-row button. `bare` = no chrome; `selected` = active surface. Width stays with the caller. */
 export function RowButton({
   variant = "plain",
   size = "md",
@@ -244,8 +234,7 @@ export function SwatchButton({
   );
 }
 
-/** Thumbnail/tile button, optional selected ring. Content
- *  geometry stays with the caller. */
+/** Thumbnail/tile button, optional selected ring. Content geometry stays with the caller. */
 export function TileButton({
   variant = "plain",
   selected = false,
@@ -269,8 +258,7 @@ export function TileButton({
   );
 }
 
-/** Inline text action （清理 / 跳过 / section action): no chrome,
- *  tone + size only. */
+/** Inline text action （清理 / 跳过 / section action): no chrome, tone + size only. */
 export function TextButton({
   tone = "accent",
   size = "sm",
@@ -294,8 +282,7 @@ export function TextButton({
   );
 }
 
-/** Bare button for one-off canvas geometry: semantics +
- *  type="button", zero chrome. Repeats belong above. */
+/** Bare button for one-off canvas geometry: semantics + type="button", zero chrome. Repeats belong above. */
 export function Pressable({
   className = "",
   type = "button",

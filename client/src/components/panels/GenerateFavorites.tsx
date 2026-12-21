@@ -5,10 +5,7 @@ import { Chip } from "../ui/Form";
 import { FavoriteStar } from "../ui/Feedback";
 import { ToggleChip } from "../ui/Button";
 import { isPromptFavorite } from "../../lib/prompt-history";
-import {
-compareGenPresets,
-type GenPreset,
-} from "../../lib/generation-presets";
+import { compareGenPresets, type GenPreset } from "../../lib/generation-presets";
 
 const short = (entry: string) =>
   entry.length > 14 ? `${entry.slice(0, 14)}…` : entry;
@@ -52,9 +49,7 @@ export function PromptHistoryFavorites(props: {
         role="group"
         aria-label="提示词历史"
       >
-        {props.history.length > 0 && (
-          <span className="ui-label">历史</span>
-        )}
+        {props.history.length > 0 && (<span className="ui-label">历史</span>)}
         {props.history.slice(0, 6).map((entry) => (
           <Chip
             key={entry}
@@ -87,11 +82,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
     .map((name) => props.presets.find((p) => p.name === name))
     .filter((p): p is GenPreset => p != null);
   const toggle = (name: string) =>
-    setPicked((cur) =>
-      cur.includes(name)
-        ? cur.filter((n) => n !== name)
-        : [...cur.slice(-1), name],
-    );
+    setPicked((cur) => cur.includes(name) ? cur.filter((n) => n !== name) : [...cur.slice(-1), name],);
   return (
     <div className="space-y-1.5">
       <div

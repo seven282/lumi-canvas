@@ -1,7 +1,6 @@
-// Batch generation runners （批量扩图/提示词 A/B/批量风格统一，
-// v1.3.2 split from useGenerationQueue): preset-driven batches on
-// top of the one queue engine — no second generation channel.
-import { GENERATABLE_KINDS, type BatchGenState, type GenJob } from "../lib/app-shared";
+// Batch generation runners （批量扩图/提示词 A/B/批量风格统一): preset-driven batches on top of the one queue engine — no second
+// generation channel.
+import { GENERATABLE_KINDS, type BatchGenState, type ShowNotice, type LogClient, type RunGenerationQueueFn } from "../lib/app-shared";
 import { prioritizeGenerationTargets } from "../lib/generation-queue";
 import { hasCardImage } from "../lib/card-layers";
 import { outpaintJobs, outpaintPresetOf } from "../lib/outpaint";
@@ -14,21 +13,19 @@ import { useCallback, type RefObject } from "react";
 export function useBatchGeneration(props: {
   batchCancelRef: RefObject<boolean>;
   batchGen: BatchGenState | null;
-  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number> | null>;
-  logClient: (action: string, detail: string) => void;
-  showNotice: (text: string) => void;
+  runGenerationQueue: RunGenerationQueueFn;
+  logClient: LogClient;
+  showNotice: ShowNotice;
 }) {
   const { batchCancelRef, batchGen, runGenerationQueue, logClient, showNotice } = props;
-  // Batch outpaint （批量扩图预设， v1.3.0): every selected card with
-  // a picture extends in the preset direction, own image as reference.
+  // Batch outpaint （批量扩图预设): every selected card with a picture extends in the preset direction, own image as
+  // reference.
   const runBatchOutpaint = useCallback(
     async (targets: CanvasNode[], presetKey: string) => {
       const preset = outpaintPresetOf(presetKey);
       if (!preset) return;
       const queue = prioritizeGenerationTargets(
-        targets.filter(
-          (n) => GENERATABLE_KINDS.includes(n.kind) && hasCardImage(n),
-        ),
+        targets.filter((n) => GENERATABLE_KINDS.includes(n.kind) && hasCardImage(n),),
       );
       if (queue.length === 0) {
         showNotice("扩图要选有图的卡（人物/主体/图片，或已生成图的镜头）");
@@ -56,8 +53,7 @@ export function useBatchGeneration(props: {
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
 
-  // Prompt A/B test （提示词 A/B 测试， v1.3.0): two variants of one
-  // card through the same queue, titled A 版 / B 版 for comparison.
+  // Prompt A/B test （提示词 A/B 测试): two variants of one card through the same queue, titled A 版 / B 版 for comparison.
   const runPromptAb = useCallback(
     async (
       node: CanvasNode,
@@ -86,15 +82,12 @@ export function useBatchGeneration(props: {
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
 
-  // Batch style unification （批量风格统一， v1.3.2): every selected
-  // card re-rendered in one shared style, same queue as outpaint.
+  // Batch style unification （批量风格统一): every selected card re-rendered in one shared style, same queue as outpaint.
   const runBatchStyleUnify = useCallback(
     async (targets: CanvasNode[], presetKey: string) => {
       const preset = styleUnifyPresetOf(presetKey);
       if (!preset) return;
-      const queue = prioritizeGenerationTargets(
-        targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),
-      );
+      const queue = prioritizeGenerationTargets(targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),);
       if (queue.length === 0) {
         showNotice("选中的卡里没有可生成的（人物/镜头/参考图/提示词）");
         return;

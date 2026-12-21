@@ -1,7 +1,5 @@
-// One card-list row in the layers panel (review #438):
-// memoised so drag-over state changes re-render only the
-// rows whose selected/dragging/over flags actually flip,
-// not the whole 5000-card list.
+// One card-list row in the layers panel: memoised so drag-over state changes re-render only the rows whose
+// selected/dragging/over flags actually flip, not the whole 5000-card list.
 import { memo } from "react";
 import { ChevronDown, Eye, EyeOff, GripVertical, Lock, LockOpen } from "lucide-react";
 import { hasCardImage } from "../../lib/card-layers";

@@ -1,12 +1,7 @@
 // Safe-area preview + touch-target check （安全区预览 / 触控区
 import { Chip } from "../ui/Form";
 import type { UiDesign } from "../../lib/ui-design";
-import {
-isPhoneFrame,
-safeAreaIntrusions,
-safeAreaZones,
-touchTargetIssues,
-} from "../../lib/ui-safe-area";
+import { isPhoneFrame, safeAreaIntrusions, safeAreaZones, touchTargetIssues } from "../../lib/ui-safe-area";
 
 export function UiSafeAreaControls(props: {
   design: UiDesign;
@@ -74,12 +69,8 @@ export function UiSafeAreaOverlay(props: {
   showSafeArea: boolean;
   showTouchCheck: boolean;
 }) {
-  const zones = props.showSafeArea
-    ? safeAreaZones({ w: props.previewW, h: props.design.frame.h })
-    : [];
-  const issues = props.showTouchCheck
-    ? touchTargetIssues(props.design)
-    : [];
+  const zones = props.showSafeArea ? safeAreaZones({ w: props.previewW, h: props.design.frame.h }) : [];
+  const issues = props.showTouchCheck ? touchTargetIssues(props.design) : [];
   if (zones.length === 0 && issues.length === 0) return null;
   const issueIds = new Set(issues.map((i) => i.id));
   return (

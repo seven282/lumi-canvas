@@ -1,13 +1,5 @@
 // Unified form inputs: Input / Textarea / Select /
-import {
-  useId,
-  type CSSProperties,
-  type InputHTMLAttributes,
-  type ReactNode,
-  type Ref,
-  type SelectHTMLAttributes,
-  type TextareaHTMLAttributes,
-} from "react";
+import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 export type InputVariant = "field" | "pill" | "compact" | "dense" | "bare";
 
@@ -15,14 +7,10 @@ function variantClass(variant: InputVariant): string {
   return variant === "bare" ? "" : `ui-input ui-input-${variant}`;
 }
 
-/** Field error wiring (code-review 34): `error` on Input /
- *  Textarea / Select sets aria-invalid, points
- *  aria-describedby at the rendered message and shows the
- *  message under the control, so a failed validation is
- *  visible and announced at the field — not only as a toast.
- *  Existing aria-describedby / aria-invalid props are kept
- *  and merged. `errorClassName` lets row layouts make the
- *  message wrap full-width. */
+/** Field error wiring (code-review 34): `error` on Input / Textarea / Select sets aria-invalid, points
+ *  aria-describedby at the rendered message and shows the message under the control, so a failed validation is
+ *  visible and announced at the field — not only as a toast. Existing aria-describedby / aria-invalid props are
+ *  kept and merged. `errorClassName` lets row layouts make the message wrap full-width. */
 function useFieldError(props: {
   error?: string;
   id?: string;
@@ -115,11 +103,9 @@ export function Textarea({
   );
 }
 
-/** Dropdown: native select (platform picker on Android/iOS) with
- *  the one chevron spec (.ui-select) instead of per-surface
- *  appearance resets. `compact` / `dense` add the matching input
- *  chrome; default keeps caller-owned geometry. Options stay as
- *  children. */
+/** Dropdown: native select (platform picker on Android/iOS) with the one chevron spec (.ui-select) instead of
+ *  per-surface appearance resets. `compact` / `dense` add the matching input chrome; default keeps caller-owned
+ *  geometry. Options stay as children. */
 export function Select({
   variant,
   className = "",
@@ -149,10 +135,9 @@ export function Select({
   );
 }
 
-/** Colour picker: the native type="color" input, one entry point
- *  for every swatch / token / custom-colour surface. Callers own
- *  the swatch geometry via className (overlay-in-label or the
- *  visible token well); value must be #rrggbb. */
+/** Colour picker: the native type="color" input, one entry point for every swatch / token / custom-colour surface.
+ *  Callers own the swatch geometry via className (overlay-in-label or the visible token well); value must be
+ *  #rrggbb. */
 export function ColorInput({
   className = "",
   ...rest
@@ -160,12 +145,10 @@ export function ColorInput({
   return <input type="color" className={className || undefined} {...rest} />;
 }
 
-/** Custom-colour swatch (fix 286): the invisible native colour
- *  input overlaid on a round swatch label. The input itself is
- *  opacity-0, so keyboard focus was invisible; the label now
- *  carries .swatch-color-input, whose :focus-within ring shows
- *  exactly where Tab landed. Callers own swatch geometry /
- *  background via labelClassName + style, glyph via children. */
+/** Custom-colour swatch (fix 286): the invisible native colour input overlaid on a round swatch label. The input
+ *  itself is opacity-0, so keyboard focus was invisible; the label now carries.swatch-color-input,
+ *  whose:focus-within ring shows exactly where Tab landed. Callers own swatch geometry / background via
+ *  labelClassName + style, glyph via children. */
 export function SwatchColorInput({
   labelClassName = "",
   title,
@@ -194,9 +177,8 @@ export function SwatchColorInput({
   );
 }
 
-/** Hidden file picker: the native type="file" input every import
- *  surface triggers through a ref. Always visually hidden — the
- *  visible entry point is the caller's button/menu item. */
+/** Hidden file picker: the native type="file" input every import surface triggers through a ref. Always visually
+ *  hidden — the visible entry point is the caller's button/menu item. */
 export function FileInput({
   ref,
   ...rest

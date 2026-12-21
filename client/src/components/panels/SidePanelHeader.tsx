@@ -1,6 +1,5 @@
-// Side panel chrome shared by 属性 / 生成 / AI panels: they float
-// over the canvas on desktop, bottom-sheet on phones, and appear
-// only when their function is picked — never on selection.
+// Side panel chrome shared by 属性 / 生成 / AI panels: they float over the canvas on desktop, bottom-sheet on phones,
+// and appear only when their function is picked — never on selection.
 import type { ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { X } from "lucide-react";

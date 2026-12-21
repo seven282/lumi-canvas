@@ -1,12 +1,12 @@
-// Component engineering (v1.3.3): board layout split verbatim from
-// useBoardActions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
+// Component engineering: board layout split verbatim from useBoardActions.ts — see docs/COMPONENTS.md. Behaviour
+// unchanged.
 import { defaultDesign } from "../lib/ui-design";
 import { serializeDesign } from "../lib/ui-design-io";
 import { KIND_META } from "../lib/kind-meta";
 import { prefersReducedMotion } from "../lib/motion";
 import { frameMembers, isLayerLocked } from "../lib/node-utils";
 import { textStyleOf, measureTextHeight, type TextStyle, textStyleData } from "../lib/text-style";
-import { type CanvasNode, type Kind } from "../lib/types";
+import type { CanvasNode, Kind, StringMap } from "../lib/types";
 import { FIT_ALL_MAX_K, selectionBounds, viewportForBounds, zoomToSelectionViewport } from "../lib/zoom-selection";
 import { useCallback } from "react";
 import type { BoardActionsProps } from "./useBoardActions";
@@ -23,16 +23,14 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
     (
       kind: Kind,
       at?: { x: number; y: number },
-      opts?: { data?: Record<string, string>; w?: number; h?: number; title?: string },
+      opts?: { data?: StringMap; w?: number; h?: number; title?: string },
     ) => {
       if (activeBoardId == null) return;
       const meta = KIND_META[kind];
       const w = opts?.w ?? meta.w;
       const h = opts?.h ?? meta.h;
       const spot = at
-        ? kind === "text"
-          ? { x: at.x, y: at.y }
-          : { x: at.x - w / 2, y: at.y - h / 2 }
+        ? kind === "text" ? { x: at.x, y: at.y } : { x: at.x - w / 2, y: at.y - h / 2 }
         : findFreeSpot(w, h, centerWorld());
       if (!at) revealSpot(spot.x, spot.y, w, h);
       const shotCount = nodes.filter((n) => n.kind === "shot").length;
@@ -66,9 +64,8 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
     [activeBoardId, centerWorld, createNode, findFreeSpot, nodes, revealSpot],
   );
 
-  // Inline text editing commit: empty new text removes itself
-  // (Figma behaviour); title follows the first line so asset list /
-  // search stay meaningful; height re-derives from content.
+  // Inline text editing commit: empty new text removes itself (Figma behaviour); title follows the first line so
+  // asset list / search stay meaningful; height re-derives from content.
   const commitTextEdit = useCallback(
     (node: CanvasNode, raw: string) => {
       setEditingTextId((cur) => (cur === node.id ? null : cur));
@@ -114,11 +111,7 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
       return;
     }
     const rect = el.getBoundingClientRect();
-    const target = viewportForBounds(
-      bounds,
-      { width: rect.width, height: rect.height },
-      FIT_ALL_MAX_K,
-    );
+    const target = viewportForBounds(bounds, { width: rect.width, height: rect.height }, FIT_ALL_MAX_K,);
     if (!target) return;
     if (animate) animateViewport(target);
     else setViewport(target);
@@ -126,11 +119,9 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
     [nodes, animateViewport],
   );
 
-  // Zoom to selection (v1.6.0, Shift+2): frame the selected
-  // cards' bounding box. Locked cards count too — this only
-  // looks, never moves. No selection falls back to fit-all, so
-  // the zoom capsule button / command never dead-end.
-  // animateViewport already honours prefers-reduced-motion.
+  // Zoom to selection: frame the selected cards' bounding box. Locked cards count too — this only looks, never
+  // moves. No selection falls back to fit-all, so the zoom capsule button / command never dead-end. animateViewport
+  // already honours prefers-reduced-motion.
   const zoomToSelection = useCallback(() => {
     const el = canvasRef.current;
     const picked = new Set(selectedIds);
@@ -150,9 +141,7 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
     for (const f of nodes.filter((n) => n.kind === "frame")) {
       for (const m of frameMembers(f, nodes)) framedIds.add(m.id);
     }
-    const lockedCount = nodes.filter(
-      (n) => n.kind !== "frame" && isLayerLocked(n),
-    ).length;
+    const lockedCount = nodes.filter((n) => n.kind !== "frame" && isLayerLocked(n),).length;
     const tidyNodes = nodes.filter(
       (n) =>
         n.kind !== "frame" &&
@@ -201,10 +190,7 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
       const cellW = Math.max(...byKindThenTitle.map((n) => n.w)) + 48;
       const cellH = Math.max(...byKindThenTitle.map((n) => n.h)) + 48;
       byKindThenTitle.forEach((n, i) => {
-        planned.set(n.id, {
-          x: (i % cols) * cellW,
-          y: Math.floor(i / cols) * cellH,
-        });
+        planned.set(n.id, { x: (i % cols) * cellW, y: Math.floor(i / cols) * cellH, });
       });
     } else if (mode === "rows") {
       // One row per type: 人物一排、表情/参考图一排、镜头一排…
@@ -234,9 +220,8 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
         x += colW + 84;
       }
     }
-    // Cards glide to their slots (overrides + left/top transition)
-    // while the server saves the same positions; the eye can follow
-    // each card instead of the whole board teleporting.
+    // Cards glide to their slots (overrides + left/top transition) while the server saves the same positions; the
+    // eye can follow each card instead of the whole board teleporting.
     const moved = tidyNodes.filter((n) => {
       const pos = planned.get(n.id);
       return pos && (pos.x !== n.x || pos.y !== n.y);
@@ -260,9 +245,8 @@ export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnTyp
     if (moved.length > 0 && !prefersReducedMotion()) {
       setLayoutAnimating(true);
       window.setTimeout(() => setLayoutAnimating(false), 560);
-      // One beat with the transition class on, then move: changing
-      // left/top in the same frame as adding the transition would
-      // teleport instead of glide.
+      // One beat with the transition class on, then move: changing left/top in the same frame as adding the
+      // transition would teleport instead of glide.
       window.setTimeout(applyTidy, 40);
     } else {
       applyTidy();

@@ -1,4 +1,4 @@
-// DateField (v1.4.9 UI round): the one date control for board
+// DateField: the one date control for board
 import { CalendarDays, X } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { useEffect, useRef, useState } from "react";
@@ -26,8 +26,7 @@ export function DateField(props: {
     try {
       el.showPicker?.();
     } catch {
-      // Picker refused (no user gesture chain) — the focused
-      // input still accepts typing / tapping.
+      // Picker refused (no user gesture chain) — the focused input still accepts typing / tapping.
     }
   }, [editing]);
 

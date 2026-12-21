@@ -1,11 +1,5 @@
-// Structured prompt fold （提示词结构化编辑， v1.3.4): the current
-import {
-PROMPT_FIELDS,
-composeStructuredPrompt,
-parseStructuredPrompt,
-structuredSummary,
-type PromptFieldKey,
-} from "../../lib/prompt-structured";
+// Structured prompt fold （提示词结构化编辑): the current
+import { PROMPT_FIELDS, composeStructuredPrompt, parseStructuredPrompt, structuredSummary, type PromptFieldKey } from "../../lib/prompt-structured";
 import { AdvancedFold } from "../ui/Controls";
 import { Input } from "../ui/Input";
 
@@ -21,10 +15,7 @@ export function PromptStructured(props: {
     <AdvancedFold label="结构化编辑" hint={structuredSummary(fields)}>
       <div className="grid grid-cols-2 gap-1.5" aria-label="提示词结构化编辑">
         {PROMPT_FIELDS.map((field) => (
-          <label
-            key={field.key}
-            className="flex min-w-0 flex-col gap-1 text-label font-medium text-dim"
-          >
+          <label key={field.key} className="flex min-w-0 flex-col gap-1 text-label font-medium text-dim" >
             {field.label}
             <Input variant="dense" aria-label={`结构化提示词：${field.label}`} value={fields[field.key]} placeholder={field.placeholder} onChange={(e) => setField(field.key, e.target.value)} className="min-w-0 text-text" />
           </label>

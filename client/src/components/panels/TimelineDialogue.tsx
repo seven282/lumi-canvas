@@ -12,6 +12,7 @@ import { buildShotListHtml } from "../../lib/shot-list-print";
 import { cardStatusOf } from "../../lib/card-status";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import { Button } from "../ui/Button";
+import type { ShowNotice } from "../../lib/app-shared";
 
 async function thumbDataUrl(url: string | null): Promise<string | null> {
   if (!url) return null;
@@ -37,13 +38,11 @@ export function TimelineDialogue(props: {
   nodes: CanvasNode[];
   edges: CanvasEdge[];
   boardName: string;
-  showNotice: (text: string) => void;
+  showNotice: ShowNotice;
 }) {
   const [printing, setPrinting] = useState(false);
   if (props.shots.length === 0) return null;
-  const stats = dialogueStats(props.shots, (s) =>
-    parseDurationSeconds(s.data.duration),
-  );
+  const stats = dialogueStats(props.shots, (s) => parseDurationSeconds(s.data.duration),);
   const printList = async () => {
     setPrinting(true);
     try {
@@ -53,31 +52,21 @@ export function TimelineDialogue(props: {
           title: shot.title,
           scene: shot.data.scene ?? "",
           action: shot.data.action ?? "",
-          camera: [shot.data.shotSize, shot.data.angle, shot.data.camera]
-            .filter(Boolean)
-            .join(" · "),
+          camera: [shot.data.shotSize, shot.data.angle, shot.data.camera] .filter(Boolean) .join(" · "),
           dialogue: shot.data.dialogue ?? "",
           sound: shot.data.sound ?? "",
           duration: shot.data.duration ?? "",
           status: cardStatusOf(shot.data)?.label ?? "",
-          thumbDataUrl: await thumbDataUrl(
-            shotThumbUrl(shot, props.nodes, props.edges),
-          ),
+          thumbDataUrl: await thumbDataUrl(shotThumbUrl(shot, props.nodes, props.edges),),
         })),
       );
-      const html = buildShotListHtml(
-        props.boardName || "未命名项目",
-        shots,
-        new Date().toLocaleDateString(localeTag()),
-      );
+      const html = buildShotListHtml(props.boardName || "未命名项目", shots, new Date().toLocaleDateString(localeTag()),);
       const result = await saveTextFile(
         html,
         exportFileName(props.boardName || "未命名项目", "镜头清单打印版", "html"),
         "text/html;charset=utf-8",
       );
-      props.showNotice(
-        saveNoticeText(result, "打开后可直接打印或存 PDF"),
-      );
+      props.showNotice(saveNoticeText(result, "打开后可直接打印或存 PDF"),);
     } finally {
       setPrinting(false);
     }

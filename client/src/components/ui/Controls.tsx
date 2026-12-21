@@ -1,6 +1,5 @@
-// Unified small controls: segmented row, advanced-params fold,
-// help fold. One shape each, reused by every panel and dialog.
-// (The horizontal chip row lives in ./ScrollRow since v1.6.21.)
+// Unified small controls: segmented row, advanced-params fold, help fold. One shape each, reused by every panel and
+// dialog. (The horizontal chip row lives in./ScrollRow since v1.6.21.)
 import { useState, type ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
@@ -67,10 +66,7 @@ export function AdvancedFold(props: {
   );
 }
 
-/** Help fold: one <details> shape for every help section.
- *  Controlled when `open` is passed (v1.6.20 help search forces
- *  matching groups open; the dialog owns which group is open so
- *  only the first group starts expanded). `hint` is the item
+/** Help fold: one <details> shape for every help section. Controlled when `open` is passed. `hint` is the item
  *  count shown at the right of the title row. */
 export function HelpSection(props: {
   title: string;
@@ -80,18 +76,10 @@ export function HelpSection(props: {
   children: ReactNode;
 }) {
   return (
-    <details
-      className="help-section"
-      open={props.open}
-      onToggle={(e) => props.onToggle?.(e.currentTarget.open)}
-    >
+    <details className="help-section" open={props.open} onToggle={(e) => props.onToggle?.(e.currentTarget.open)} >
       <summary className="flex min-h-11 items-center gap-2 py-2.5 font-medium">
         <span className="min-w-0 flex-1">{props.title}</span>
-        {props.hint && (
-          <span className="shrink-0 text-xs font-normal text-dim">
-            {props.hint}
-          </span>
-        )}
+        {props.hint && (<span className="shrink-0 text-xs font-normal text-dim"> {props.hint} </span>)}
         <ChevronDown size={ICON_SIZE.sm} className="help-chevron shrink-0 text-dim" />
       </summary>
       {props.children}

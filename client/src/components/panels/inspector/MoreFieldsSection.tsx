@@ -1,5 +1,5 @@
-import { type FieldDef } from "../../../lib/types";
-import { type ReactElement, type Dispatch, type SetStateAction } from "react";
+import type { FieldDef } from "../../../lib/types";
+import type { ReactElement, Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 
 export function MoreFieldsSection(props: {

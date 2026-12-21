@@ -26,8 +26,7 @@ export function LayersPanel(props: LayersPanelProps) {
   const [overId, setOverId] = useState<string | null>(null);
   const [listDragId, setListDragId] = useState<number | null>(null);
   const [listOverId, setListOverId] = useState<number | null>(null);
-  // Review #438: window the card list (120 rows at a time)
-  // instead of rendering every card on a 5000-card board.
+  // Review #438: window the card list (120 rows at a time) instead of rendering every card on a 5000-card board.
   const [visibleCount, setVisibleCount] = useState(120);
   const propsRef = useRef(props);
   propsRef.current = props;
@@ -62,9 +61,7 @@ export function LayersPanel(props: LayersPanelProps) {
   }, []);
   const card = props.card;
   const cardId = card?.id ?? null;
-  useEffect(() => {
-    setTab(cardId != null ? "card" : "list");
-  }, [cardId]);
+  useEffect(() => { setTab(cardId != null ? "card" : "list"); }, [cardId]);
   const showCard = card != null && tab === "card";
   const layers = card ? [...cardLayersOf(card)].reverse() : []; // top-first
   const overlayCount = card ? parseOverlayLayers(card.data).length : 0;
@@ -264,9 +261,7 @@ export function LayersPanel(props: LayersPanelProps) {
       ) : (
         <>
           <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
-            {props.nodes.length === 0 && (
-              <EmptyState compact title="画布是空的" hint="先建一张卡。" />
-            )}
+            {props.nodes.length === 0 && (<EmptyState compact title="画布是空的" hint="先建一张卡。" />)}
             {props.nodes.slice(0, visibleCount).map((n) => (
               <LayersCardRow
                 key={n.id}

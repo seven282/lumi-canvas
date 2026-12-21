@@ -1,12 +1,11 @@
-// Unified feedback pieces: spinner, skeletons, empty state,
-// favourite star, toast. One shape each, everywhere (v1.6.29).
+// Unified feedback pieces: spinner, skeletons, empty state, favourite star, toast. One shape each, everywhere.
 import type { ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { AlertTriangle, Check, Info, Loader2, Star, X } from "lucide-react";
 import { Button, IconButton } from "./Button";
 
-/** Favourite star — filled amber (--favorite) when on, outline
- *  in currentColor when off. The one star in the app. */
+/** Favourite star — filled amber (--favorite) when on, outline in currentColor when off. The one star in the app.
+ */
 export function FavoriteStar(props: {
   size?: number;
   filled?: boolean;
@@ -24,10 +23,8 @@ export function FavoriteStar(props: {
   );
 }
 
-/** Loading spinner — the one spinning icon in the app.
- *  Review #411: every hand-written spinner carries status
- *  semantics; button loading still goes through Button /
- *  IconButton `loading` (spinner + disabled + aria-busy). */
+/** Loading spinner — the one spinning icon in the app. Review #411: every hand-written spinner carries status
+ *  semantics; button loading still goes through Button / IconButton `loading` (spinner + disabled + aria-busy). */
 export function Spinner(props: {
   size?: number;
   className?: string;
@@ -80,9 +77,8 @@ export function ProgressBar(props: {
   );
 }
 
-/** Skeleton list rows while a panel reads its data — same shape
- *  as the rows that replace them, instead of a lone "加载中…"
- *  line or spinner (v1.4.7 polish). */
+/** Skeleton list rows while a panel reads its data — same shape as the rows that replace them, instead of a lone
+ *  "加载中…" line or spinner. */
 export function SkeletonRows(props: { rows?: number; label: string }) {
   return (
     <div role="status" aria-label={props.label} className="space-y-2 p-3">
@@ -100,8 +96,7 @@ export function SkeletonRows(props: { rows?: number; label: string }) {
   );
 }
 
-/** Skeleton block while an image/preview loads — same shimmer
- *  as SkeletonRows, sized by the caller (h-48 etc.). */
+/** Skeleton block while an image/preview loads — same shimmer as SkeletonRows, sized by the caller (h-48 etc.). */
 export function SkeletonBlock(props: { label: string; className?: string }) {
   return (
     <div
@@ -114,12 +109,10 @@ export function SkeletonBlock(props: { label: string; className?: string }) {
   );
 }
 
-/** One empty-state shape everywhere: medallion, title, hint, next step.
- *  `compact` for menus / small panels where the full medallion
- *  would outweigh the surface; `inline` for a section inside a
- *  panel (one left-aligned line, no medallion); hint optional
- *  when the title already says the next step. Error states use
- *  compact + actionLabel 重新读取 — same shape, one retry. */
+/** One empty-state shape everywhere: medallion, title, hint, next step. `compact` for menus / small panels where
+ *  the full medallion would outweigh the surface; `inline` for a section inside a panel (one left-aligned line, no
+ *  medallion); hint optional when the title already says the next step. Error states use compact + actionLabel 重新读取
+ *  — same shape, one retry. */
 export function EmptyState(props: {
   icon?: ReactNode;
   title: string;
@@ -141,17 +134,9 @@ export function EmptyState(props: {
   }
   return (
     <div className={`rise-in text-center ${c ? "px-2.5 py-4" : "flex flex-col items-center px-4 py-8"}`}>
-      {!c && (
-        <span className="empty-medallion" aria-hidden="true">
-          {props.icon}
-        </span>
-      )}
+      {!c && (<span className="empty-medallion" aria-hidden="true"> {props.icon} </span>)}
       <p className={`text-sm ${c ? "font-medium" : "mt-3 font-semibold"}`}>{props.title}</p>
-      {props.hint && (
-        <p className="mx-auto mt-1 max-w-65 text-xs text-dim">
-          {props.hint}
-        </p>
-      )}
+      {props.hint && (<p className="mx-auto mt-1 max-w-65 text-xs text-dim"> {props.hint} </p>)}
       {props.actionLabel && props.onAction && (
         <Button
           variant={c ? "ghost" : "primary"}
@@ -173,8 +158,7 @@ export interface ToastNotice {
   onAction?: () => void;
 }
 
-/** Typed toast (success / error / info) with an optional action
- *  button — 撤销 after a delete, 重试 after a failure. */
+/** Typed toast (success / error / info) with an optional action button — 撤销 after a delete, 重试 after a failure. */
 export function Toast(props: {
   notice: ToastNotice;
   leaving: boolean;

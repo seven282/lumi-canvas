@@ -1,6 +1,5 @@
-// Component state matrix （组件状态矩阵， v1.2.9 split from
-// UiDesign): per element type, which of 默认/按下/禁用 exist on the
-// board and which are missing, in the walkthrough tab.
+// Component state matrix （组件状态矩阵): per element type, which of 默认/按下/禁用 exist on the board and which are missing, in
+// the walkthrough tab.
 import { LayoutGrid } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { EmptyState } from "../ui/Feedback";

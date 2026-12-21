@@ -1,20 +1,17 @@
-// Current-shot summary (v1.6.67): media state, duration and
-// role in one row — the shot tab's default content, replacing
-// the stacked analysis blocks that buried the tracks.
+// Current-shot summary: media state, duration and role in one row — the shot tab's default content, replacing the
+// stacked analysis blocks that buried the tracks.
 import { Play } from "lucide-react";
 import { Button } from "../../ui/Button";
-import type { CanvasNode } from "../../../lib/types";
+import type { CanvasNode, StringMap } from "../../../lib/types";
 import { shotSeqLabel } from "../../../lib/node-utils";
-import {
-  resolveShotMedia, shotRoleOf, SHOT_ROLE_LABEL,
-} from "../../../lib/shot-media";
+import { resolveShotMedia, shotRoleOf, SHOT_ROLE_LABEL } from "../../../lib/shot-media";
 
 export function TimelineInspector(props: {
   shot: CanvasNode | null;
   index: number;
   thumb: string | null;
   readOnly: boolean;
-  onUpdateShotData: (shot: CanvasNode, patch: Record<string, string>) => void;
+  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
 }) {
   const { shot } = props;
   if (!shot) {

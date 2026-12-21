@@ -1,12 +1,12 @@
 import { audioDurationOf, formatDuration } from "../../../lib/node-utils";
 import { dialogueFit, parseVolumeDb, audioMixHint } from "../../../lib/video";
-import { type Dispatch, type SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
-import { type CanvasNode } from "../../../lib/types";
+import type { CanvasNode, StringMap } from "../../../lib/types";
 
 export function AudioMixSection(props: {
   audioMixOpen: boolean;
-  data: Record<string, string>;
+  data: StringMap;
   node: CanvasNode;
   setAudioMixOpen: Dispatch<SetStateAction<boolean>>;
 }) {

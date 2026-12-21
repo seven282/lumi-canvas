@@ -1,6 +1,5 @@
-// Timeline header + tab toolbar (v1.6.67 split): fixed 44px
-// bar with shot count, total time, media summary, preview,
-// panel-height cycle and close; tabs stay one row below.
+// Timeline header + tab toolbar: fixed 44px bar with shot count, total time, media summary, preview, panel-height
+// cycle and close; tabs stay one row below.
 import { ChevronDown, ChevronUp, Film, Maximize, Play, X } from "lucide-react";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { Button, IconButton, ToggleChip } from "../../ui/Button";
@@ -15,12 +14,8 @@ export const TIMELINE_TABS: [TimelineTab, string][] = [
   ["smooth", "流畅"], ["export", "导出"],
 ];
 
-const HEIGHT_LABEL: Record<TimelineHeight, string> = {
-  collapsed: "收起", half: "半屏", full: "全屏",
-};
-const HEIGHT_NEXT: Record<TimelineHeight, TimelineHeight> = {
-  collapsed: "half", half: "full", full: "collapsed",
-};
+const HEIGHT_LABEL: Record<TimelineHeight, string> = { collapsed: "收起", half: "半屏", full: "全屏", };
+const HEIGHT_NEXT: Record<TimelineHeight, TimelineHeight> = { collapsed: "half", half: "full", full: "collapsed", };
 
 export function TimelineHeader(props: {
   shotCount: number;

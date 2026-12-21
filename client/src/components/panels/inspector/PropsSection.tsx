@@ -1,20 +1,21 @@
 import { CARD_COLORS } from "../../../lib/tokens";
-import { type FieldDef, type CanvasNode } from "../../../lib/types";
-import { type Dispatch, type SetStateAction } from "react";
+import type { FieldDef, CanvasNode, StringMap } from "../../../lib/types";
+
 import { InspectorSection } from "./InspectorSection";
 
 import { Select, Input } from "../../ui/Input";
 import { SwatchButton } from "../../ui/Button";
+import type { SetCardData, Setter } from "../../../lib/app-shared";
 export function PropsSection(props: {
   categoryField: FieldDef | null;
   color: string;
-  data: Record<string, string>;
+  data: StringMap;
   imageOptions: CanvasNode[];
   node: CanvasNode;
   propsOpen: boolean;
-  setColor: Dispatch<SetStateAction<string>>;
-  setData: Dispatch<SetStateAction<Record<string, string>>>;
-  setPropsOpen: Dispatch<SetStateAction<boolean>>;
+  setColor: Setter<string>;
+  setData: SetCardData;
+  setPropsOpen: Setter<boolean>;
 }) {
   const { categoryField, color, data, imageOptions, node, propsOpen, setColor, setData, setPropsOpen } = props;
   return (
@@ -31,11 +32,7 @@ export function PropsSection(props: {
               <Select variant="compact" aria-label={categoryField.label} className="w-23 shrink-0" value={data.category ?? categoryField.options[0]?.value ?? ""} onChange={(e) =>
                   setData((d) => ({ ...d, category: e.target.value }))
                 }>
-                {categoryField.options.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
+                {categoryField.options.map((o) => (<option key={o.value} value={o.value}> {o.label} </option>))}
               </Select>
             )}
             <Input variant="compact" aria-label="标签，用空格分隔" className="min-w-0 flex-1" value={data.tags ?? ""} placeholder="标签，空格分隔" onChange={(e) => setData((d) => ({ ...d, tags: e.target.value }))} />
@@ -51,10 +48,7 @@ export function PropsSection(props: {
                 aria-pressed={color === key}
                 onClick={() => setColor(key)}
                 size={24}
-                style={{
-                  background: hex,
-                  borderColor: color === key ? "var(--text)" : "transparent",
-                }}
+                style={{ background: hex, borderColor: color === key ? "var(--text)" : "transparent", }}
               />
             ))}
           </div>
@@ -70,11 +64,7 @@ export function PropsSection(props: {
                   setData((d) => ({ ...d, coverNodeId: e.target.value }))
                 }>
                 <option value="">不用封面</option>
-                {imageOptions.map((n) => (
-                  <option key={n.id} value={String(n.id)}>
-                    {n.title || "未命名图片"}
-                  </option>
-                ))}
+                {imageOptions.map((n) => (<option key={n.id} value={String(n.id)}> {n.title || "未命名图片"} </option>))}
               </Select>
             </div>
           )}

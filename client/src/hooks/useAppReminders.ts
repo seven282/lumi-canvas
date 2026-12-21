@@ -2,17 +2,9 @@ import { useState } from "react";
 import { cardReminders, reminderSnoozed, type CalendarCard } from "../lib/card-calendar";
 import { todayKey } from "../lib/card-due";
 import { backupReminder, backupSnoozeUntil } from "../lib/backup-reminder";
-import {
-  readBackupReminderDays,
-  readBackupSnoozeUntil,
-  readCardReminderSnooze,
-  writeBackupSnoozeUntil,
-  writeCardReminderSnooze,
-} from "../lib/prefs";
+import { readBackupReminderDays, readBackupSnoozeUntil, readCardReminderSnooze, writeBackupSnoozeUntil, writeCardReminderSnooze } from "../lib/prefs";
 
-/** Backup + card-due reminder banners (v1.6.17, split out of
- *  App.tsx so the composition layer stays under its line ratchet).
- *  Dismissing either snoozes it until tomorrow. */
+/** Backup + card-due reminder banners. Dismissing either snoozes it until tomorrow. */
 export function useAppReminders({ nodes, autoBackup, showNotice }: {
   nodes: CalendarCard[];
   autoBackup: { enabled: boolean; lastAt: number };
@@ -36,13 +28,7 @@ export function useAppReminders({ nodes, autoBackup, showNotice }: {
     backupReminderLabel: backup.due ? backup.label : null,
     cardReminderLabel:
       card.label && !reminderSnoozed(readCardReminderSnooze()) ? card.label : null,
-    dismissBackupReminder: snooze(
-      () => writeBackupSnoozeUntil(backupSnoozeUntil(Date.now())),
-      "明天再提醒备份",
-    ),
-    dismissCardReminder: snooze(
-      () => writeCardReminderSnooze(todayKey()),
-      "明天再提醒卡片截止",
-    ),
+    dismissBackupReminder: snooze(() => writeBackupSnoozeUntil(backupSnoozeUntil(Date.now())), "明天再提醒备份",),
+    dismissCardReminder: snooze(() => writeCardReminderSnooze(todayKey()), "明天再提醒卡片截止",),
   };
 }

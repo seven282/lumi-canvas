@@ -1,10 +1,9 @@
-// Timeline preview (v1.4.0 split from TimelinePanel.tsx;
-// subject panel moved to SubjectPanel.tsx in v1.4.4).
+// Timeline preview.
 import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation";
 import { ICON_SIZE } from "../../lib/tokens";
 import { clamp, parseDurationSeconds } from "../../lib/primitives";
 import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl } from "../../lib/node-utils";
-import { type CanvasEdge, type CanvasNode } from "../../lib/types";
+import type { CanvasEdge, CanvasNode } from "../../lib/types";
 import { parseVolumeDb } from "../../lib/video";
 import { resolveShotMedia } from "../../lib/shot-media";
 import { easedProgress, keyframeEasingOf } from "../../lib/timeline-keyframes";
@@ -151,5 +150,4 @@ export function TimelinePreview(props: {
   );
 }
 
-/** Card-search navigation state, owned by the canvas so it
- *  outlives the asset panel (see the floating capsule). */
+/** Card-search navigation state, owned by the canvas so it outlives the asset panel (see the floating capsule). */

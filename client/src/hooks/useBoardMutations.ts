@@ -1,5 +1,5 @@
-// Component engineering (v1.3.3): board mutations split verbatim from
-// useBoardActions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
+// Component engineering: board mutations split verbatim from useBoardActions.ts — see docs/COMPONENTS.md. Behaviour
+// unchanged.
 import { api } from "../api";
 import { patchBoardData, patchOrRefetch, upsertBoardEdges } from "../lib/board-patch";
 import type { CanvasNode } from "../lib/types";
@@ -16,11 +16,9 @@ export function useBoardMutations(props: BoardActionsProps) {
     showError, showHistory, showNotice, syncQuery, undo, undoDelete,
     animateViewport, canvasRef, viewport,
   } = props;
-  // Local cache patch (review 151, lib/board-patch): every
-  // mutation below patches the cached board + workspace counts
-  // from what the server returned; invalidateBoard survives
-  // only as the no-cache fallback. revDelta mirrors the server
-  // rev bump (one per content write) so undo CAS stays exact.
+  // Local cache patch: every mutation below patches the cached board + workspace counts from what the server
+  // returned; invalidateBoard survives only as the no-cache fallback. revDelta mirrors the server rev bump (one per
+  // content write) so undo CAS stays exact.
   const patchBoardNodes = (
     patches: Map<number, Partial<CanvasNode>>,
     revDelta = 1,
@@ -45,10 +43,8 @@ export function useBoardMutations(props: BoardActionsProps) {
     onError: (_e, args) =>
       showError("新建卡片失败，内容没丢", () => createNode.mutate(args)),
   });
-  // Review11 P0: the server requires a version stamp on
-  // content (title/data) edits; inject the freshest known
-  // stamp centrally so every caller is CAS-guarded without
-  // each call site remembering. Geometry-only edits stay
+  // Review11 P0: the server requires a version stamp on content (title/data) edits; inject the freshest known stamp
+  // centrally so every caller is CAS-guarded without each call site remembering. Geometry-only edits stay
   // stamp-free (drags never conflict).
   const stampOf = (id: number) =>
     lastSavedUpdatedAtRef.current.get(id) ??
@@ -68,10 +64,8 @@ export function useBoardMutations(props: BoardActionsProps) {
       );
     },
     onSuccess: (result, args) => {
-      // Queued offline edits have not bumped the server rev yet
-      // (runEdit resolves with the expected stamp, injected or
-      // explicit); replay does. Check before recording the new
-      // stamp so stampOf still yields the pre-save one.
+      // Queued offline edits have not bumped the server rev yet (runEdit resolves with the expected stamp, injected
+      // or explicit); replay does. Check before recording the new stamp so stampOf still yields the pre-save one.
       const queued =
         !result.updatedAt ||
         result.updatedAt === (args.expectedUpdatedAt ?? stampOf(args.id));
@@ -95,33 +89,23 @@ export function useBoardMutations(props: BoardActionsProps) {
         });
         return;
       }
-      showError(message || "保存失败，内容还在", () =>
-        updateNode.mutate(args),
-      );
+      showError(message || "保存失败，内容还在", () => updateNode.mutate(args),);
     },
   });
   const deleteNode = useMutation({
     mutationFn: (id: number) =>
-      runEdit("deleteNode", { id }, "删除卡片", () => api.deleteNode({ id }), {
-        ok: true as const, deleted: true,
-      }),
+      runEdit("deleteNode", { id }, "删除卡片", () => api.deleteNode({ id }), { ok: true as const, deleted: true, }),
     onSuccess: (result, id) => {
       if (selectedId === id) setSelectedId(null);
       if (connectFromId === id) setConnectFromId(null);
       if (!result.deleted) {
-        // Review #428: another device already deleted it. Remove
-        // the stale local copy, but do not offer a fake undo or
-        // bump the cached board rev.
+        // Review #428: another device already deleted it. Remove the stale local copy, but do not offer a fake undo
+        // or bump the cached board rev.
         showNotice("这张卡已在其他设备删除", { kind: "info" });
-        patchOrRefetch(
-          patchBoard, invalidateBoard, { removeNodeIds: [id] }, 0,
-        );
+        patchOrRefetch(patchBoard, invalidateBoard, { removeNodeIds: [id] }, 0,);
         return;
       }
-      showNotice("已移入回收站", {
-        actionLabel: "撤销",
-        onAction: () => undoDelete([id]),
-      });
+      showNotice("已移入回收站", { actionLabel: "撤销", onAction: () => undoDelete([id]), });
       patchOrRefetch(patchBoard, invalidateBoard, { removeNodeIds: [id] });
     },
     onError: (_e, id) => showError("删除失败", () => deleteNode.mutate(id)),
@@ -171,43 +155,28 @@ export function useBoardMutations(props: BoardActionsProps) {
         args as Record<string, unknown>,
         "连线",
         () => api.createEdge(args),
-        {
-          id: -1, created: false,
-          edge: { id: -1, fromId: args.fromId, toId: args.toId, label: args.label ?? "" },
-        },
+        { id: -1, created: false, edge: { id: -1, fromId: args.fromId, toId: args.toId, label: args.label ?? "" }, },
       ),
     onSuccess: ({ id, edge, created }) => {
       // The new edge draws itself from source to target, then the
       // draw class comes off so selection dashes work normally.
       setFreshEdgeId(id);
-      window.setTimeout(
-        () => setFreshEdgeId((cur) => (cur === id ? null : cur)),
-        520,
-      );
+      window.setTimeout(() => setFreshEdgeId((cur) => (cur === id ? null : cur)), 520,);
       if (id > 0) showNotice("连上了");
-      // The server returns the stored edge (default label
-      // included), so the patch is exact; a duplicate edge or a
+      // The server returns the stored edge (default label included), so the patch is exact; a duplicate edge or a
       // queued offline edit bumps no rev.
       const patched = id > 0 &&
-        applyBoardPatch(
-          (old) => upsertBoardEdges(old, [edge]),
-          created ? 1 : 0,
-        );
+        applyBoardPatch((old) => upsertBoardEdges(old, [edge]), created ? 1 : 0,);
       if (!patched) invalidateBoard("no-cache-fallback");
     },
     onError: (_e, args) => showError("连线失败", () => createEdge.mutate(args)),
   });
   const deleteEdge = useMutation({
     mutationFn: (id: number) =>
-      runEdit("deleteEdge", { id }, "删除连线", () => api.deleteEdge({ id }), {
-        ok: true as const, deleted: true,
-      }),
+      runEdit("deleteEdge", { id }, "删除连线", () => api.deleteEdge({ id }), { ok: true as const, deleted: true, }),
     onSuccess: (_d, id) => {
       setSelectedEdgeId(null);
-      showNotice("连线已删除", {
-        actionLabel: "撤销",
-        onAction: () => undo(),
-      });
+      showNotice("连线已删除", { actionLabel: "撤销", onAction: () => undo(), });
       patchOrRefetch(patchBoard, invalidateBoard, { removeEdgeIds: [id] });
     },
     onError: (_e, id) => showError("删除连线失败", () => deleteEdge.mutate(id)),
@@ -223,9 +192,7 @@ export function useBoardMutations(props: BoardActionsProps) {
       }]]) });
     },
     onError: (e, args) =>
-      showError(e instanceof Error ? e.message : "上传失败", () =>
-        uploadImage.mutate(args),
-      ),
+      showError(e instanceof Error ? e.message : "上传失败", () => uploadImage.mutate(args),),
   });
 
   const generateFromCard = useMutation({
@@ -240,16 +207,10 @@ export function useBoardMutations(props: BoardActionsProps) {
       patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node], edges: [edge] });
       attachGeneratedThumbnail(node.id, node.imageBlobKey, node.imageUrl, (patch) =>
         patchOrRefetch(patchBoard, invalidateBoard, { nodePatches: new Map([[node.id, patch]]) }));
-      window.setTimeout(
-        () => revealSpot(node.x, node.y, node.w, node.h),
-        60,
-      );
+      window.setTimeout(() => revealSpot(node.x, node.y, node.w, node.h), 60,);
     },
     onError: (e, args) =>
-      showError(
-        e instanceof Error ? e.message : "生成失败，请换个描述再试",
-        () => generateFromCard.mutate(args),
-      ),
+      showError(e instanceof Error ? e.message : "生成失败，请换个描述再试", () => generateFromCard.mutate(args),),
     onSettled: () => setGeneratingId(null),
   });
 
@@ -257,9 +218,7 @@ export function useBoardMutations(props: BoardActionsProps) {
     mutationFn: (raw: Parameters<typeof api.batchUpdateNodes>[0]) => {
       const args = {
         updates: raw.updates.map((u) =>
-          (u.title !== undefined || u.data) && !u.expectedUpdatedAt
-            ? { ...u, expectedUpdatedAt: stampOf(u.id) }
-            : u,
+          (u.title !== undefined || u.data) && !u.expectedUpdatedAt ? { ...u, expectedUpdatedAt: stampOf(u.id) } : u,
         ),
       };
       return runEdit(
@@ -289,10 +248,7 @@ export function useBoardMutations(props: BoardActionsProps) {
     onError: (e, args) => {
       const message = e instanceof Error ? e.message : "";
       if (/已在其他/.test(message)) {
-        showNotice(message, {
-          kind: "error", actionLabel: "刷新看最新版",
-          onAction: () => void boardQuery.refetch(),
-        });
+        showNotice(message, { kind: "error", actionLabel: "刷新看最新版", onAction: () => void boardQuery.refetch(), });
         return;
       }
       showError("批量移动保存失败", () => batchUpdateNodes.mutate(args));
@@ -314,9 +270,7 @@ export function useBoardMutations(props: BoardActionsProps) {
       }
       if (result.deleted <= 0) {
         showNotice("这些卡已在其他设备删除", { kind: "info" });
-        patchOrRefetch(
-          patchBoard, invalidateBoard, { removeNodeIds: ids }, 0,
-        );
+        patchOrRefetch(patchBoard, invalidateBoard, { removeNodeIds: ids }, 0,);
         return;
       }
       const partial = result.deleted < ids.length;
@@ -324,10 +278,7 @@ export function useBoardMutations(props: BoardActionsProps) {
         partial
           ? `已把 ${result.deleted} 张卡移入回收站，其余已在其他设备删除`
           : `已把 ${result.deleted} 张卡移入回收站`,
-        {
-          actionLabel: "撤销",
-          onAction: () => undoDelete(ids),
-        },
+        { actionLabel: "撤销", onAction: () => undoDelete(ids), },
       );
       patchOrRefetch(patchBoard, invalidateBoard, { removeNodeIds: ids });
     },
@@ -357,13 +308,7 @@ export function useBoardMutations(props: BoardActionsProps) {
     onSuccess: (_d, args) => {
       showNotice("连线标签已保存");
       const patched = applyBoardPatch((old) =>
-        old
-          ? {
-              ...old,
-              edges: old.edges.map((e) =>
-                e.id === args.id ? { ...e, label: args.label } : e),
-            }
-          : null, 1);
+        old ? { ...old, edges: old.edges.map((e) => e.id === args.id ? { ...e, label: args.label } : e), } : null, 1);
       if (!patched) invalidateBoard("no-cache-fallback");
     },
     onError: (_e, args) =>
@@ -374,10 +319,7 @@ export function useBoardMutations(props: BoardActionsProps) {
     const rect = el?.getBoundingClientRect();
     const cx = (rect?.width ?? 800) / 2;
     const cy = (rect?.height ?? 600) / 2;
-    return {
-      x: (cx - viewport.x) / viewport.k,
-      y: (cy - viewport.y) / viewport.k,
-    };
+    return { x: (cx - viewport.x) / viewport.k, y: (cy - viewport.y) / viewport.k, };
   }, [viewport]);
 
   // New cards used to land on top of each other at the centre;
@@ -399,9 +341,7 @@ export function useBoardMutations(props: BoardActionsProps) {
       const sy = y * viewport.k + viewport.y;
       const bottomInset = rect.width < 640 ? 150 : 24;
       if (
-        sx < 16 ||
-        sy < 84 ||
-        sx + w * viewport.k > rect.width - 16 ||
+        sx < 16 || sy < 84 || sx + w * viewport.k > rect.width - 16 ||
         sy + h * viewport.k > rect.height - bottomInset
       ) {
         // Glide to the new card so the user sees where it landed.

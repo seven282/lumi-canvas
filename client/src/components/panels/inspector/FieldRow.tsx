@@ -1,18 +1,18 @@
-// Inspector field row （字段组独立， v1.2.4 split from
+// Inspector field row （字段组独立 split from
 import { Copy } from "lucide-react";
 import { ICON_SIZE } from "../../../lib/tokens";
-import type { Dispatch, SetStateAction } from "react";
-import { copyText } from "../../../lib/app-shared";
-import type { FieldDef } from "../../../lib/types";
+
+import { copyText, type ShowNotice, type SetCardData } from "../../../lib/app-shared";
+import type { FieldDef, StringMap } from "../../../lib/types";
 
 import { Button } from "../../ui/Button";
 import { Select, Input, Textarea } from "../../ui/Input";
 export function FieldRow(props: {
   field: FieldDef;
-  data: Record<string, string>;
-  setData: Dispatch<SetStateAction<Record<string, string>>>;
+  data: StringMap;
+  setData: SetCardData;
   locked: boolean;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
 }) {
   const { field: f, data, setData, locked } = props;
   const disabled = locked && (f.key === "prompt" || f.key === "negative");
@@ -40,11 +40,7 @@ export function FieldRow(props: {
       </div>
       {f.type === "select" && f.options ? (
         <Select variant="compact" id={`field-${f.key}`} aria-label={f.label} disabled={disabled} className="mt-1" value={data[f.key] ?? f.options[0]?.value ?? ""} onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))}>
-          {f.options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
+          {f.options.map((o) => (<option key={o.value} value={o.value}> {o.label} </option>))}
         </Select>
       ) : f.rows ? (
         <Textarea variant="compact" id={`field-${f.key}`} aria-label={f.label} disabled={disabled} className="mt-1" rows={f.rows} value={data[f.key] ?? ""} placeholder={f.placeholder} onChange={(e) => setData((d) => ({ ...d, [f.key]: e.target.value }))} />

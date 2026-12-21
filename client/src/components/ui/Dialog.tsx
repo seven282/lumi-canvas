@@ -1,21 +1,18 @@
-// Unified dialog base: DialogShell + DialogPanel +
-// DialogHeader own all sheet chrome (bottom sheet on
-// phones, centred card on desktop, safe-area, guards).
+// Unified dialog base: DialogShell + DialogPanel + DialogHeader own all sheet chrome (bottom sheet on phones,
+// centred card on desktop, safe-area, guards).
 import { X } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { IconButton } from "./Button";
 import { isTopmostDialog } from "../../lib/polish";
 
-// Keyboard contract: Esc closes the topmost dialog only,
-// Tab trapped, focus in on open / back on close.
+// Keyboard contract: Esc closes the topmost dialog only, Tab trapped, focus in on open / back on close.
 const dialogStack: number[] = [];
 let nextDialogId = 1;
 
 const FOCUSABLE = "button,[href],input,select,textarea,[tabindex]";
 
-/** Keyboard contract as a hook for full-screen surfaces
- *  that cannot use DialogShell. Attach ref to the root. */
+/** Keyboard contract as a hook for full-screen surfaces that cannot use DialogShell. Attach ref to the root. */
 export function useDialogKeyboard(
   onClose: () => void,
   opts?: { enabled?: boolean; closeOnEscape?: boolean },
@@ -31,8 +28,7 @@ export function useDialogKeyboard(
     dialogStack.push(id);
     const shell = shellRef.current;
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    // Land focus inside unless the dialog already placed it
-    // (autoFocus inputs keep theirs).
+    // Land focus inside unless the dialog already placed it (autoFocus inputs keep theirs).
     if (shell && !shell.contains(document.activeElement)) {
       // Focus a typing field, else the panel (never ✕).
       const first =
@@ -47,17 +43,13 @@ export function useDialogKeyboard(
         e.stopPropagation();
         propsRef.current.onClose();
       } else if (e.key === "Tab" && shell) {
-        const items = Array.from(
-          shell.querySelectorAll<HTMLElement>(FOCUSABLE),
-        ).filter((el) => el.offsetParent !== null && !el.hasAttribute("disabled") && el.tabIndex >= 0);
+        const items = Array.from(shell.querySelectorAll<HTMLElement>(FOCUSABLE),).filter((el) => el.offsetParent !== null && !el.hasAttribute("disabled") && el.tabIndex >= 0);
         const first = items[0];
         const last = items[items.length - 1];
         if (!first || !last) return;
         const at = document.activeElement as HTMLElement;
         const inside = items.includes(at);
-        const wrap = e.shiftKey
-          ? (!inside || at === first) && last
-          : (!inside || at === last) && first;
+        const wrap = e.shiftKey ? (!inside || at === first) && last : (!inside || at === last) && first;
         if (wrap) {
           e.preventDefault();
           wrap.focus({ preventScroll: true });
@@ -85,9 +77,7 @@ export function DialogShell(props: {
   leaving?: boolean;
   children: ReactNode;
 }) {
-  const shellRef = useDialogKeyboard(props.onClose, {
-    closeOnEscape: props.closeOnEscape,
-  });
+  const shellRef = useDialogKeyboard(props.onClose, { closeOnEscape: props.closeOnEscape, });
 
   return (
     <div
@@ -100,9 +90,8 @@ export function DialogShell(props: {
   );
 }
 
-/** Panel owns titleId; header <h2> carries it, panel points
- *  aria-labelledby at it — accessible name = visible title.
- *  `label` is the fallback for control headers. */
+/** Panel owns titleId; header <h2> carries it, panel points aria-labelledby at it — accessible name = visible
+ *  title. `label` is the fallback for control headers. */
 const DialogTitleContext = createContext<{
   titleId: string;
   descId: string;
@@ -117,12 +106,10 @@ const PANEL_SIZES = {
   "6xl": "max-w-6xl",
 } as const;
 
-/** The sheet: `scroll` long content, `column` own scroll
- *  region, `roomy`/`compact`/`flush` padding. No hand-rolled
+/** The sheet: `scroll` long content, `column` own scroll region, `roomy`/`compact`/`flush` padding. No hand-rolled
  *  sheets. */
 export function DialogPanel(props: {
-  /** Accessible name fallback; omit when DialogHeader has a
-   *  title — the panel is then named by that title. */
+  /** Accessible name fallback; omit when DialogHeader has a title — the panel is then named by that title. */
   label?: string;
   size?: keyof typeof PANEL_SIZES;
   scroll?: boolean;
@@ -145,9 +132,7 @@ export function DialogPanel(props: {
         ? "dialog-pad-compact px-4 pb-safe-offset-4 pt-4 sm:px-5"
         : "dialog-pad px-5 pb-safe-offset-5 pt-5";
   return (
-    <DialogTitleContext.Provider
-      value={{ titleId, descId, registerDesc: setHasDesc }}
-    >
+    <DialogTitleContext.Provider value={{ titleId, descId, registerDesc: setHasDesc }} >
     <div
       role="dialog"
       aria-modal="true"
@@ -163,9 +148,8 @@ export function DialogPanel(props: {
           : "r-t-xl sm:r-xl"
       } ${pad}`}
       style={{
-        // Review #409: every panel caps at 92% by default;
-        // non-column/flush panels scroll instead of clipping
-        // on small screens.
+        // Review #409: every panel caps at 92% by default; non-column/flush panels scroll instead of clipping on
+        // small screens.
         maxHeight: props.maxHeight ?? "92%",
       }}
       onClick={(e) => e.stopPropagation()}
@@ -176,8 +160,8 @@ export function DialogPanel(props: {
   );
 }
 
-/** Fixed dialog top bar (sticky). `children` replaces the
- *  title block for control headers; `flush` matches panels. */
+/** Fixed dialog top bar (sticky). `children` replaces the title block for control headers; `flush` matches panels.
+ */
 export function DialogHeader(props: {
   title?: ReactNode;
   subtitle?: ReactNode;
@@ -189,10 +173,7 @@ export function DialogHeader(props: {
   const titleCtx = useContext(DialogTitleContext);
   const hasSubtitle = props.subtitle != null && !props.children;
   const registerDesc = titleCtx?.registerDesc;
-  useEffect(() => {
-    registerDesc?.(hasSubtitle);
-    return () => registerDesc?.(false);
-  }, [registerDesc, hasSubtitle]);
+  useEffect(() => { registerDesc?.(hasSubtitle); return () => registerDesc?.(false); }, [registerDesc, hasSubtitle]);
   return (
     <div
       className={`dialog-header ${props.flush ? "dialog-header-flush" : ""} flex shrink-0 items-start justify-between gap-2`}

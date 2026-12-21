@@ -15,14 +15,15 @@ import { Field } from "../ui/Form";
 import { defaultDesign, FRAME_PRESETS, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { parseDesign } from "../../lib/ui-design-io";
 import { UiElementView } from "./UiPreview";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
 const FIELDS = actionFields<typeof Actions>();
 
 /** AI one-sentence UI generation dialog (creates a new UI card). */
 export function UiGenerateDialog(props: {
   onCreated: (title: string, design: UiDesign) => void;
-  onClose: () => void;
-  showNotice: (t: string) => void;
+  onClose: VoidFn;
+  showNotice: ShowNotice;
 }) {
   const [instruction, setInstruction] = useState("");
   const [preset, setPreset] = useState("phone");
@@ -108,15 +109,14 @@ export interface PrototypeScreen {
   design: UiDesign;
 }
 
-/** Prototype preview (Figma Present): tap hotspots to jump between UI
- *  boards. Hotspots come from elements' 点击跳转 targets; canvas
- *  connections between UI boards appear as flow chips under the frame
- *  so a linked flow is walkable even before hotspots are set. */
+/** Prototype preview (Figma Present): tap hotspots to jump between UI boards. Hotspots come from elements' 点击跳转
+ *  targets; canvas connections between UI boards appear as flow chips under the frame so a linked flow is walkable
+ *  even before hotspots are set. */
 export function PrototypePreview(props: {
   screens: PrototypeScreen[];
   startNodeId: number;
   flowEdges: { fromId: number; toId: number; label: string }[];
-  onClose: () => void;
+  onClose: VoidFn;
   onLocate: (nodeId: number) => void;
 }) {
   const [stack, setStack] = useState<number[]>([props.startNodeId]);

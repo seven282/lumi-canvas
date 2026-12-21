@@ -2,18 +2,18 @@ import { ANIMATABLE_KINDS } from "../../../lib/anim-export";
 import { animLabel, animSettingsOf } from "../../../lib/animation";
 import { hasCardImage } from "../../../lib/card-layers";
 import { ImageAnimSection } from "../AnimSections";
-import { type InspectorProps } from "../Inspector";
-import { type Dispatch, type SetStateAction } from "react";
+import type { InspectorProps } from "../Inspector";
+import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
-import { type CanvasNode } from "../../../lib/types";
+import type { CanvasNode, StringMap } from "../../../lib/types";
 
 export function AnimInspectorSection(input: {
   animOpen: boolean;
-  data: Record<string, string>;
+  data: StringMap;
   node: CanvasNode;
   props: InspectorProps;
   setAnimOpen: Dispatch<SetStateAction<boolean>>;
-  setData: Dispatch<SetStateAction<Record<string, string>>>;
+  setData: Dispatch<SetStateAction<StringMap>>;
   title: string;
 }) {
   const { animOpen, data, node, props, setAnimOpen, setData, title } = input;

@@ -1,7 +1,6 @@
-// Layers panel props (leaf type module, review #350 v1.6.54:
-// breaks the LayerEditor <-> LayersPanel type cycle).
+// Layers panel props (leaf type module, review #350 breaks the LayerEditor <-> LayersPanel type cycle).
 import type { BuiltinLayerState, OverlayLayer } from "../../lib/card-layers";
-import type { CanvasNode } from "../../lib/types";
+import type { CanvasNode, StringMap } from "../../lib/types";
 
 export interface LayersPanelProps {
   nodes: CanvasNode[]; // top-first, for the card list
@@ -15,7 +14,7 @@ export interface LayersPanelProps {
   onDeleteOverlay: (node: CanvasNode, layerId: string) => void;
   onDuplicateOverlay: (node: CanvasNode, layerId: string) => void;
   onReorderCardLayers: (node: CanvasNode, topFirstIds: string[]) => void;
-  onSaveCardText: (node: CanvasNode, dataPatch: Record<string, string>, title?: string) => void;
+  onSaveCardText: (node: CanvasNode, dataPatch: StringMap, title?: string) => void;
   onPickImage: (node: CanvasNode) => void;
   onCutout: (node: CanvasNode) => void;
   onEditImageText: (node: CanvasNode) => void;

@@ -1,5 +1,4 @@
-// UI editor AI tab （一句话改稿/品评， v1.4.0 split from
-// UiDesign.tsx): same editor state object as the left panel.
+// UI editor AI tab （一句话改稿/品评): same editor state object as the left panel.
 import type { ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { Sparkles, Wand2 } from "lucide-react";

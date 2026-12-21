@@ -1,15 +1,9 @@
-// UI design left panel (v1.3.9 review split): component library +
-// layer tree, split verbatim out of UiDesign.tsx so every source
-// file stays under the 700-line cap. Receives the editor hook state.
+import type { ShowNotice } from "../../lib/app-shared";
+// UI design left panel: component library + layer tree, split verbatim out of UiDesign.tsx so every source file
+// stays under the 700-line cap. Receives the editor hook state.
 import { Eye, EyeOff, Lock, LockOpen } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
-import {
-UI_COMPONENTS,
-UI_ELEMENT_TYPES,
-insertComponent,
-makeElement,
-type UiElementType,
-} from "../../lib/ui-design";
+import { UI_COMPONENTS, UI_ELEMENT_TYPES, insertComponent, makeElement, type UiElementType } from "../../lib/ui-design";
 import { iconGroups } from "../../lib/ui-glyphs";
 import type { useUiDesignEditor } from "../../hooks/useUiDesignEditor";
 import { Button, IconButton, RowButton, TileButton, ToggleChip } from "../ui/Button";
@@ -24,7 +18,7 @@ const ELEMENT_LABELS: Record<UiElementType, string> = {
 
 export function UiDesignLeftPanel(props: {
   ed: ReturnType<typeof useUiDesignEditor>;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
 }) {
   const {
     design, selected, selectedId, setSelectedId, leftTab, setLeftTab,

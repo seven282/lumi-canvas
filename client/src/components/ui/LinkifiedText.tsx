@@ -1,4 +1,4 @@
-// LinkifiedText (v1.3.5): the one renderer for links inside
+// LinkifiedText: the one renderer for links inside
 import { isOpenableLink, splitLinkSegments } from "../../lib/link-safety";
 import { Pressable } from "./Button";
 
@@ -40,9 +40,7 @@ export function LinkifiedText({
           <a
             key={i}
             href={segment.href}
-            {...(external
-              ? { target: "_blank", rel: "noopener noreferrer" }
-              : {})}
+            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             className="cursor-pointer break-all text-accent underline underline-offset-2"
             onPointerDown={(e) => e.stopPropagation()}
             onDoubleClick={(e) => e.stopPropagation()}

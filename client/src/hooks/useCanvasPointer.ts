@@ -2,10 +2,7 @@
 import { clamp } from "../lib/primitives";
 import { snapDelta } from "../lib/canvas-snap";
 import { useCanvasZoom } from "./useCanvasZoom";
-import {
-  type CanvasDrag, type CanvasPointerProps, makePanDrag,
-  useEdgeAutoScroll, useLongPressMenu,
-} from "./useCanvasPointerAux";
+import { type CanvasDrag, type CanvasPointerProps, makePanDrag, useEdgeAutoScroll, useLongPressMenu } from "./useCanvasPointerAux";
 import { useCoalescedDragMove } from "./useCoalescedDragMove";
 import { makePinchRegister } from "./usePinchRegister";
 import { recordGapUse } from "../lib/prefs";
@@ -31,13 +28,8 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   // Last snap label recorded; one drag records a gap once.
   const recordedSnapRef = useRef<string | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
-  const pinchRef = useRef<{
-    dist: number;
-    mid: { x: number; y: number };
-    startViewport: Viewport;
-  } | null>(null);
-  // rAF-coalesced viewport writes (item 11): pan/pinch needs only
-  // the latest position per frame; flushed on pointer-up.
+  const pinchRef = useRef<{ dist: number; mid: { x: number; y: number }; startViewport: Viewport; } | null>(null);
+  // rAF-coalesced viewport writes: pan/pinch needs only the latest position per frame; flushed on pointer-up.
   const pendingViewportRef = useRef<Viewport | null>(null);
   const viewportRafRef = useRef(0);
   const flushViewport = () => {
@@ -59,19 +51,12 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       const rect = canvasRef.current?.getBoundingClientRect();
       const sx = clientX - (rect?.left ?? 0);
       const sy = clientY - (rect?.top ?? 0);
-      return {
-        x: (sx - viewport.x) / viewport.k,
-        y: (sy - viewport.y) / viewport.k,
-        sx,
-        sy,
-      };
+      return { x: (sx - viewport.x) / viewport.k, y: (sy - viewport.y) / viewport.k, sx, sy, };
     },
     [viewport],
   );
 
-  const { zoomStep } = useCanvasZoom({
-    animateViewport, cancelViewportAnim, canvasRef, setViewport, viewportRef,
-  });
+  const { zoomStep } = useCanvasZoom({ animateViewport, cancelViewportAnim, canvasRef, setViewport, viewportRef, });
 
   const startPan = (e: ReactPointerEvent<HTMLDivElement>) => {
     setPanning(true);
@@ -107,9 +92,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
         atX: snapped.atX, atY: snapped.atY, measures: snapped.measures,
       });
       // Spacing memory: a held 间距 snap teaches the preferred gap.
-      const snapLabel = [snapped.labelX, snapped.labelY].find((l) =>
-        l?.startsWith("间距 "),
-      );
+      const snapLabel = [snapped.labelX, snapped.labelY].find((l) => l?.startsWith("间距 "),);
       if (snapLabel && snapLabel !== recordedSnapRef.current) {
         recordedSnapRef.current = snapLabel;
         recordGapUse(Number(snapLabel.slice(3)));
@@ -130,8 +113,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     [nodes, lockedGuides],
   );
 
-  // One drag-move application, ≤once/frame, flushed on
-  // pointer-up; returns overrides for the commit.
+  // One drag-move application, ≤once/frame, flushed on pointer-up; returns overrides for the commit.
   function applyDragMove(clientX: number, clientY: number) {
     const drag = dragRef.current;
     if (!drag) return null;
@@ -152,11 +134,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       const maxX = Math.max(box.x1, box.x2);
       const minY = Math.min(box.y1, box.y2);
       const maxY = Math.max(box.y1, box.y2);
-      const hit = nodes
-        .filter(
-          (n) =>
-            n.x < maxX && n.x + n.w > minX && n.y < maxY && n.y + n.h > minY,
-        )
+      const hit = nodes .filter((n) => n.x < maxX && n.x + n.w > minX && n.y < maxY && n.y + n.h > minY,)
         .map((n) => n.id);
       setSelection([...drag.baseSelection, ...hit]);
     } else if (drag.type === "node") {
@@ -171,11 +149,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       let w = clamp(drag.startNode.w + dx / k, minW, maxW);
       let h =
         node?.kind === "text"
-          ? measureTextHeight(
-              node.data.text ?? "",
-              w,
-              textStyleOf(node.data),
-            )
+          ? measureTextHeight(node.data.text ?? "", w, textStyleOf(node.data),)
           : clamp(drag.startNode.h + dy / k, minH, maxH);
       // Snap the right/bottom edges to neighbouring cards.
       const threshold = 8 / k;
@@ -220,8 +194,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   const dragMove = useCoalescedDragMove((x, y) => applyDragMove(x, y));
   const { stopEdgeScroll, ensureEdgeScroll } = useEdgeAutoScroll({
     dragRef, canvasRef, setViewport,
-    // Edge-scroll tick applies the latest position itself; the
-    // coalesced pending move is the same point, drop it.
+    // Edge-scroll tick applies the latest position itself; the coalesced pending move is the same point, drop it.
     applyNodeDrag: (x, y) => { dragMove.clearPending(); applyNodeDrag(x, y); },
   });
 
@@ -247,11 +220,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     if (registerPointer(e)) return;
     // Blank mouse drag = marquee; hand/space/middle/touch = pan.
     const wantPan =
-      readOnly ||
-      handToolRef.current ||
-      spaceDownRef.current ||
-      e.button === 1 ||
-      e.pointerType === "touch" ||
+      readOnly || handToolRef.current || spaceDownRef.current || e.button === 1 || e.pointerType === "touch" ||
       e.pointerType === "pen";
     if (wantPan) {
       startPan(e);
@@ -310,11 +279,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     }
     if (connectFromId != null && connectFromId !== node.id) {
       if (activeBoardId != null) {
-        createEdge.mutate({
-          boardId: activeBoardId,
-          fromId: connectFromId,
-          toId: node.id,
-        });
+        createEdge.mutate({ boardId: activeBoardId, fromId: connectFromId, toId: node.id, });
       }
       setConnectFromId(null);
       setSelectedId(node.id);
@@ -432,8 +397,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     };
   };
 
-  // Review11: connect preview coalesced to one rect read +
-  // state write per frame (was per pointermove event).
+  // Review11: connect preview coalesced to one rect read + state write per frame (was per pointermove event).
   const previewMove = useCoalescedDragMove((clientX, clientY) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     setPointerWorld({
@@ -457,11 +421,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
         const start = pinchRef.current.startViewport;
         const startMidX = pinchRef.current.mid.x - (rect?.left ?? 0);
         const startMidY = pinchRef.current.mid.y - (rect?.top ?? 0);
-        const k = clamp(
-          start.k * (dist / Math.max(1, pinchRef.current.dist)),
-          0.12,
-          2.5,
-        );
+        const k = clamp(start.k * (dist / Math.max(1, pinchRef.current.dist)), 0.12, 2.5,);
         const wx = (startMidX - start.x) / start.k;
         const wy = (startMidY - start.y) / start.k;
         scheduleViewport({ k, x: midX - wx * k, y: midY - wy * k });
@@ -475,10 +435,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
     if (
       longPressRef.current &&
-      Math.hypot(
-        e.clientX - longPressRef.current.x,
-        e.clientY - longPressRef.current.y,
-      ) > 12
+      Math.hypot(e.clientX - longPressRef.current.x, e.clientY - longPressRef.current.y,) > 12
     ) {
       cancelLongPress();
     }
@@ -494,15 +451,10 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       drag.lastMoveAt = now;
     }
     if (drag.type === "pan") {
-      scheduleViewport({
-        ...drag.startViewport,
-        x: drag.startViewport.x + dx,
-        y: drag.startViewport.y + dy,
-      });
+      scheduleViewport({ ...drag.startViewport, x: drag.startViewport.x + dx, y: drag.startViewport.y + dy, });
     }
     else {
-      // Marquee / node / resize: coalesce to one application per
-      // frame; pointer-up flushes the final position (item 8).
+      // Marquee / node / resize: coalesce to one application per frame; pointer-up flushes the final position.
       dragMove.schedule(e.clientX, e.clientY);
       if (drag.type === "node") ensureEdgeScroll();
     }
@@ -550,10 +502,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       setConnectFromId(null);
     }
     if (
-      drag.type === "pan" &&
-      drag.moved &&
-      !prefersReducedMotion() &&
-      performance.now() - drag.lastMoveAt < 90
+      drag.type === "pan" && drag.moved && !prefersReducedMotion() && performance.now() - drag.lastMoveAt < 90
     ) {
       let vx = clamp(drag.velX, -2.2, 2.2);
       let vy = clamp(drag.velY, -2.2, 2.2);

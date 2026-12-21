@@ -1,4 +1,4 @@
-// Automatic backup (review item 100), split from useExports:
+// Automatic backup, split from useExports
 import { useEffect, useRef } from "react";
 import { boardStateKey } from "../lib/app-shared";
 import type { AutoBackupPrefs } from "../lib/prefs";
@@ -31,8 +31,8 @@ export function useAutoBackup(props: {
   } = props;
   const autoBackupRef = useRef(autoBackup);
   autoBackupRef.current = autoBackup;
-  // Latest state for the interval (v1.6.4): the old closure froze
-  // at the last nodes.length change and backed up the OLD canvas.
+  // Latest state for the interval: the old closure froze at the last nodes.length change and backed up the OLD
+  // canvas.
   const backupStateRef = useRef({ activeBoard, activeBoardId, edges, exportBusy, exportZip, nodes, readOnly, serverNodes });
   backupStateRef.current = { activeBoard, activeBoardId, edges, exportBusy, exportZip, nodes, readOnly, serverNodes }; // latest
   useEffect(() => {
@@ -46,14 +46,11 @@ export function useAutoBackup(props: {
       if (Date.now() - cfg.lastAt < cfg.intervalMin * 60_000) return;
       // Failed attempts retry after 10 minutes, not every tick.
       if (Date.now() - (cfg.lastAttemptAt ?? 0) < 10 * 60_000 && (cfg.lastErrorAt ?? 0) > cfg.lastAt) return;
-      // Idle/battery gate + size cap (item 19): skip while hidden
-      // or low-battery/not-charging; next minute tick retries.
+      // Idle/battery gate + size cap: skip while hidden or low-battery/not-charging; next minute tick retries.
       if (document.hidden) return;
       const start = () => {
-        // Bookkeeping after success only (item 100): lastAt/
-        // lastKey used to be written before packing, so a failed
-        // or oversized pack still read as "backed up" and the
-        // same board state never retried.
+        // Bookkeeping after success only: lastAt/ lastKey used to be written before packing, so a failed or
+        // oversized pack still read as "backed up" and the same board state never retried.
         showNotice("自动备份：正在把资产包 ZIP 下载到你的设备（默认下载文件夹）");
         void s
           .exportZip(undefined, { directDownload: true, maxImageBytes: 150 * 1024 * 1024 })
@@ -61,19 +58,10 @@ export function useAutoBackup(props: {
             const now = Date.now();
             const current = autoBackupRef.current;
             if (ok) {
-              saveAutoBackup({
-                ...current,
-                lastAt: now,
-                lastKey: key,
-                lastAttemptAt: now,
-              });
+              saveAutoBackup({ ...current, lastAt: now, lastKey: key, lastAttemptAt: now, });
               logClient("自动备份", `「${s.activeBoard?.name ?? "项目"}」资产包 ZIP 已下载到设备`);
             } else {
-              saveAutoBackup({
-                ...current,
-                lastAttemptAt: now,
-                lastErrorAt: now,
-              });
+              saveAutoBackup({ ...current, lastAttemptAt: now, lastErrorAt: now, });
               logClient("自动备份失败", `「${s.activeBoard?.name ?? "项目"}」资产包没打包成功，稍后自动重试`);
               showNotice("自动备份没成功，稍后会自动重试；也可以在数据与备份里手动备份", { kind: "error" });
             }
@@ -83,9 +71,7 @@ export function useAutoBackup(props: {
         getBattery?: () => Promise<{ charging: boolean; level: number }>;
       };
       if (nav.getBattery) {
-        void nav.getBattery()
-          .then((b) => { if (b.charging || b.level > 0.2) start(); })
-          .catch(start);
+        void nav.getBattery() .then((b) => { if (b.charging || b.level > 0.2) start(); }) .catch(start);
       } else start();
     };
     const timer = window.setInterval(check, 60_000);

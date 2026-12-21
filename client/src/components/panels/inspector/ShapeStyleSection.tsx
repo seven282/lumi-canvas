@@ -1,17 +1,17 @@
 import { shapeStyleOf, type ShapeStyle, shapeStyleData, SHAPE_TYPES } from "../../../lib/card-layers";
 import { TEXT_COLORS } from "../../../lib/text-style";
 import { CONTENT_SHAPE_FILL, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
-import { type Dispatch, type SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { Slider } from "../../ui/Toggles";
 import { SwatchButton, ToggleChip } from "../../ui/Button";
 import { SwatchColorInput } from "../../ui/Input";
-import { type CanvasNode } from "../../../lib/types";
+import type { CanvasNode, StringMap } from "../../../lib/types";
 
 export function ShapeStyleSection(props: {
-  data: Record<string, string>;
+  data: StringMap;
   node: CanvasNode;
-  setData: Dispatch<SetStateAction<Record<string, string>>>;
+  setData: Dispatch<SetStateAction<StringMap>>;
   setTextStyleOpen: Dispatch<SetStateAction<boolean>>;
   textStyleOpen: boolean;
 }) {

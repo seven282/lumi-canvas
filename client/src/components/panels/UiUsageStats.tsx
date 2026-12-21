@@ -1,5 +1,4 @@
-// Component usage stats （组件使用统计， v1.3.0) in the UI editor
-// walkthrough tab: share bars per element type plus the types this
+// Component usage stats （组件使用统计) in the UI editor walkthrough tab: share bars per element type plus the types this
 // screen never uses, so bloat and gaps read at a glance.
 import { uiUsageStats } from "../../lib/ui-usage";
 import type { UiDesign } from "../../lib/ui-design";

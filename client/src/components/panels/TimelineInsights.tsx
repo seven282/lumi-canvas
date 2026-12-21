@@ -2,17 +2,11 @@
 import { useState } from "react";
 import { Chip } from "../ui/Form";
 import type { CanvasNode } from "../../lib/types";
-import {
-emotionCurve,
-emotionPolyline,
-emotionSummary,
-} from "../../lib/emotion-curve";
-import {
-EXPORT_NAMING_RULES,
-type ExportNamingKey,
-} from "../../lib/export-naming";
+import { emotionCurve, emotionPolyline, emotionSummary } from "../../lib/emotion-curve";
+import { EXPORT_NAMING_RULES, type ExportNamingKey } from "../../lib/export-naming";
 import { readExportNaming, writeExportNaming } from "../../lib/prefs";
 import { exportFileName } from "../../lib/save-file";
+import type { ShowNotice } from "../../lib/app-shared";
 
 const W = 560;
 const H = 72;
@@ -98,7 +92,7 @@ export function EmotionCurve(props: {
 
 export function ExportNamingPicker(props: {
   boardName: string;
-  showNotice?: (text: string) => void;
+  showNotice?: ShowNotice;
 }) {
   const [rule, setRule] = useState<ExportNamingKey>(readExportNaming);
   const pick = (next: ExportNamingKey) => {

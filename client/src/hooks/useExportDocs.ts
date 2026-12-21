@@ -1,16 +1,15 @@
-// Component engineering (v1.3.3): document exports split verbatim from
-// useExports.ts — see docs/COMPONENTS.md. Behaviour unchanged.
+// Component engineering: document exports split verbatim from useExports.ts — see docs/COMPONENTS.md. Behaviour
+// unchanged.
 import { copyText, type ExportScope } from "../lib/app-shared";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
-import { stripLeadingTitle } from "../lib/primitives";
-import { parseDurationSeconds } from "../lib/primitives";
+import { stripLeadingTitle, parseDurationSeconds } from "../lib/primitives";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData } from "../lib/export-pack";
 import { KIND_META } from "../lib/kind-meta";
 import { linkedOfKind, audioLabel, frameMembers, summaryLines, sortedShots } from "../lib/node-utils";
 import { buildStoryboardBatchZip } from "../lib/storyboard-export";
 import { characterPack, shotVideoPrompt, frameTitlesOf, adapterPack, editShotsOf } from "../lib/prompt-pack";
 import { exportFileName, saveTextFile, saveNoticeText, saveBlob } from "../lib/save-file";
-import { type CanvasNode } from "../lib/types";
+import type { CanvasNode } from "../lib/types";
 import { shotTimeRanges, buildSrt, buildEditList, buildEdl, buildFcpxml, buildOtio, buildXmeml, buildQcReport, qcSummary } from "../lib/video";
 import { buildAss, subtitleCuesOf, subtitleFontSize, subtitleStyleOf, translationCoverage } from "../lib/timeline-keyframes";
 import { useCallback } from "react";
@@ -131,9 +130,7 @@ export function useExportDocs(props: ExportsProps) {
       filename,
       "application/json;charset=utf-8",
     );
-    const adapterCount = useNodes.filter(
-      (n) => n.kind === "ipadapter" || n.kind === "instantid",
-    ).length;
+    const adapterCount = useNodes.filter((n) => n.kind === "ipadapter" || n.kind === "instantid",).length;
     showNotice(
       saveNoticeText(
         result,
@@ -153,11 +150,7 @@ export function useExportDocs(props: ExportsProps) {
       return;
     }
     const filename = exportFileName(baseName, "资产清单", "csv");
-    const result = await saveTextFile(
-      buildCsv(useNodes, linkedCharactersOf),
-      filename,
-      "text/csv;charset=utf-8",
-    );
+    const result = await saveTextFile(buildCsv(useNodes, linkedCharactersOf), filename, "text/csv;charset=utf-8",);
     showNotice(saveNoticeText(result, `共 ${useNodes.length} 张卡`));
   }, [activeBoard, nodes, linkedCharactersOf, showNotice]);
 
@@ -174,10 +167,7 @@ export function useExportDocs(props: ExportsProps) {
       filename,
       "text/csv;charset=utf-8",
     );
-    const totalSec = shots.reduce(
-      (sum, s) => sum + parseDurationSeconds(s.data.duration),
-      0,
-    );
+    const totalSec = shots.reduce((sum, s) => sum + parseDurationSeconds(s.data.duration), 0,);
     showNotice(
       saveNoticeText(
         result,
@@ -195,20 +185,14 @@ export function useExportDocs(props: ExportsProps) {
     }
     const filename = exportFileName(activeBoard.name, "逐镜提示词包", "txt");
     const result = await saveTextFile(
-      buildShotPromptPack(
-        activeBoard.name,
-        nodes,
-        linkedCharactersOf,
-        linkedPromptsOf,
-        edges,
-      ),
+      buildShotPromptPack(activeBoard.name, nodes, linkedCharactersOf, linkedPromptsOf, edges,),
       filename,
       "text/plain;charset=utf-8",
     );
     showNotice(saveNoticeText(result, "按镜号逐段粘贴到视频工具"));
   }, [activeBoard, nodes, linkedCharactersOf, linkedPromptsOf, showNotice]);
 
-  /** 分镜批量导出 (v1.2.5): one ZIP, built in lib/storyboard-export. */
+  /** 分镜批量导出: one ZIP, built in lib/storyboard-export. */
   const exportStoryboardBatch = useCallback(async () => {
     if (!activeBoard) return;
     const pack = await buildStoryboardBatchZip({
@@ -266,15 +250,11 @@ export function useExportDocs(props: ExportsProps) {
       return;
     }
     const filename = exportFileName(activeBoard.name, "剪辑清单", "txt");
-    const result = await saveTextFile(
-      buildEditList(activeBoard.name, shots),
-      filename,
-      "text/plain;charset=utf-8",
-    );
+    const result = await saveTextFile(buildEditList(activeBoard.name, shots), filename, "text/plain;charset=utf-8",);
     showNotice(saveNoticeText(result, "视频/字幕/音频三轨，按时间码在剪映里对齐"));
   }, [activeBoard, nodes, edges, linkedCharactersOf, showNotice]);
 
-  /** 剪辑交接导出共用：EDL (v1.6.28) / FCPXML (v1.6.39) / OTIO (v1.6.45) / FCP7 XML (v1.6.47)。 */
+  /** 剪辑交接导出共用：EDL / FCPXML / OTIO / FCP7 XML。 */
   const exportEditDoc = useCallback(
     async (label: string, ext: string, mime: string,
       build: typeof buildEdl, notice: string) => {
@@ -331,9 +311,7 @@ export function useExportDocs(props: ExportsProps) {
       filename,
       "application/json;charset=utf-8",
     );
-    showNotice(
-      saveNoticeText(result, "在导出菜单里选「导入项目 JSON」可恢复"),
-    );
+    showNotice(saveNoticeText(result, "在导出菜单里选「导入项目 JSON」可恢复"),);
   }, [activeBoard, nodes, edges, showNotice]);
   return { linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow, exportCsv, exportStoryboard, exportShotPack, exportStoryboardBatch, exportSubtitles, exportSubtitlesAss, exportEditList, exportEdl, exportFcpxml, exportOtio, exportXmeml, exportQcReport, exportProjectJson };
 }

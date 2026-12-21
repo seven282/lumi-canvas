@@ -1,6 +1,5 @@
-// Global search palette (Ctrl/Cmd+K): cards, prompts, tags, projects
-// and commands in one place. Query syntax lives in lib/core
-// (parseSearchQuery) and is shared with the asset-list search.
+// Global search palette (Ctrl/Cmd+K): cards, prompts, tags, projects and commands in one place. Query syntax lives
+// in lib/core (parseSearchQuery) and is shared with the asset-list search.
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -64,12 +63,9 @@ export function GlobalSearch(props: {
     } catch { /* best-effort */ }
   }, []);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  useEffect(() => {
-    inputRef.current?.focus({ preventScroll: true });
-  }, []);
-  // #393: cross-board hits come from server search (debounced
-  // q, limit 120) — opening search no longer pulls the whole
-  // library (up to 5000 rows) into the browser.
+  useEffect(() => { inputRef.current?.focus({ preventScroll: true }); }, []);
+  // #393: cross-board hits come from server search (debounced q, limit 120) — opening search no longer pulls the
+  // whole library (up to 5000 rows) into the browser.
   const debouncedQ = useDebouncedValue(query.trim());
   const library = useQuery({
     queryKey: ["library-search", debouncedQ],
@@ -164,9 +160,7 @@ export function GlobalSearch(props: {
         }));
       if (recentItems.length > 0)
         out.push({ label: "最近使用", items: recentItems });
-      const frequent = props.nodes
-        .filter((n) => isFavorite(n) || isPinned(n))
-        .slice(0, 6)
+      const frequent = props.nodes .filter((n) => isFavorite(n) || isPinned(n)) .slice(0, 6)
         .map((n) =>
           nodeItem(
             n,
@@ -200,11 +194,7 @@ export function GlobalSearch(props: {
       .map((hit) => {
         const n = byId.get(hit.id);
         if (!n) return null;
-        return {
-          n,
-          score: hit.score,
-          snippet: hit.snippet || (summaryLines(n)[0] ?? ""),
-        };
+        return { n, score: hit.score, snippet: hit.snippet || (summaryLines(n)[0] ?? ""), };
       })
       .filter((x): x is NonNullable<typeof x> => x != null);
     if (scored.length > 0) {
@@ -286,8 +276,7 @@ export function GlobalSearch(props: {
           <div className="flex min-w-0 flex-1 items-center gap-2">
           <Search size={ICON_SIZE.md} className="shrink-0 text-accent" />
           <Input variant="bare" ref={inputRef} aria-label="全局搜索与命令面板：卡片、标签、项目、命令" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
-              // IME composition: Enter/arrows belong to the candidate
-              // window, not to search navigation (v1.5.5).
+              // IME composition: Enter/arrows belong to the candidate window, not to search navigation.
               if (e.nativeEvent.isComposing) return;
               if (e.key === "ArrowDown") {
                 e.preventDefault();
@@ -370,9 +359,7 @@ export function GlobalSearch(props: {
                           <span
                             className="flex h-9 w-9 shrink-0 items-center justify-center r-sm"
                             style={{
-                              background: item.colorKey
-                                ? tintOf(item.colorKey, 0.15)
-                                : "var(--surface-2)",
+                              background: item.colorKey ? tintOf(item.colorKey, 0.15) : "var(--surface-2)",
                               color: item.colorKey
                                 ? (CARD_COLORS[item.colorKey] ?? "var(--dim)")
                                 : "var(--dim)",

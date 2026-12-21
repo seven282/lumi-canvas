@@ -1,8 +1,6 @@
-// Timeline tracks (v1.6.67): ruler + playhead, video clips
-// with media badges, join chips between clips, then
-// subtitle/audio/join rows — all on the shared
-// timeline-geometry widths. Drag to reorder; no arrow buttons
-// or repeated join text inside clips.
+// Timeline tracks: ruler + playhead, video clips with media badges, join chips between clips, then
+// subtitle/audio/join rows — all on the shared timeline-geometry widths. Drag to reorder; no arrow buttons or
+// repeated join text inside clips.
 import { useState, type ReactNode } from "react";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { Clapperboard, Play } from "lucide-react";
@@ -80,9 +78,7 @@ export function TimelineTracks(props: {
               </At>
             ))}
           </div>
-          {playhead !== null && (
-            <At className="tl-playhead" left={playhead} />
-          )}
+          {playhead !== null && (<At className="tl-playhead" left={playhead} />)}
           <div className="relative flex gap-2" role="group" aria-label="视频轨">
             {props.shown.map(({ shot, i, thumb, meta, media }) => {
               const active = props.selectedId === shot.id;

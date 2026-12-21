@@ -1,6 +1,5 @@
-// Ops tab （运行状态， v1.4.0 split from DataPanel.tsx): canvas
-// performance, service health, generation/AI counts and the
-// anomaly log. Rendered by DataPanel when tab === "ops".
+// Ops tab （运行状态): canvas performance, service health, generation/AI counts and the anomaly log. Rendered by
+// DataPanel when tab === "ops".
 import { formatNumber, localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";
 import { api } from "../../api";
@@ -13,9 +12,8 @@ import { Coins, Gauge, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { frameStats, type FrameStats } from "../../lib/perf-profile";
 
-/** 画布性能剖析 (v1.4.0): 3s rAF frame sampling while the user
- *  pans/zooms, verdict from lib/perf-profile. Same 运行状态 entry
- *  as the static perf card above — no second menu. */
+/** 画布性能剖析: 3s rAF frame sampling while the user pans/zooms, verdict from lib/perf-profile. Same 运行状态 entry as the
+ *  static perf card above — no second menu. */
 function PerfProfile(props: {
   smoothMode: boolean;
   onToggleSmoothMode: (on: boolean) => void;
@@ -24,12 +22,7 @@ function PerfProfile(props: {
   const [result, setResult] = useState<FrameStats | null>(null);
   const [longTasks, setLongTasks] = useState<number | null>(null);
   const rafRef = useRef<number | null>(null);
-  useEffect(
-    () => () => {
-      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
-    },
-    [],
-  );
+  useEffect(() => () => { if (rafRef.current != null) cancelAnimationFrame(rafRef.current); }, [],);
   const start = () => {
     if (profiling) return;
     setProfiling(true);
@@ -37,9 +30,7 @@ function PerfProfile(props: {
     let longCount = 0;
     let observer: PerformanceObserver | null = null;
     try {
-      observer = new PerformanceObserver((list) => {
-        longCount += list.getEntries().length;
-      });
+      observer = new PerformanceObserver((list) => { longCount += list.getEntries().length; });
       observer.observe({ entryTypes: ["longtask"] });
     } catch {
       observer = null;
@@ -67,8 +58,7 @@ function PerfProfile(props: {
       }
     };
     rafRef.current = requestAnimationFrame(tick);
-    // rAF can be throttled (background tab / older WebView):
-    // finish on time with whatever frames were sampled.
+    // rAF can be throttled (background tab / older WebView): finish on time with whatever frames were sampled.
     window.setTimeout(finish, 3200);
   };
   return (
@@ -114,8 +104,7 @@ function PerfProfile(props: {
   );
 }
 
-/** 生成成本统计 (v1.4.0): counts in 生成次数 from the generations
- *  table — no invented money figure. */
+/** 生成成本统计: counts in 生成次数 from the generations table — no invented money figure. */
 function GenerationCost() {
   const statsQuery = useQuery({
     queryKey: ["generation-stats"],
@@ -137,9 +126,7 @@ function GenerationCost() {
       {statsQuery.isError && (
         <EmptyState compact title="生成统计没读出来" actionLabel="重新读取" actionAriaLabel="重新读取生成成本统计" onAction={() => void statsQuery.refetch()} />
       )}
-      {data && data.total === 0 && (
-        <EmptyState inline title="还没有生成记录" />
-      )}
+      {data && data.total === 0 && (<EmptyState inline title="还没有生成记录" />)}
       {data && data.total > 0 && (
         <>
           <div className="mt-2 grid grid-cols-4 gap-2 text-center text-label">
@@ -185,11 +172,7 @@ function GenerationCost() {
               ))}
             </ul>
           )}
-          {data.truncated && (
-            <p className="mt-1.5 text-xs text-dim">
-              记录超过 10000 次，趋势与排行按最近 10000 次统计，累计为总数。
-            </p>
-          )}
+          {data.truncated && (<p className="mt-1.5 text-xs text-dim"> 记录超过 10000 次，趋势与排行按最近 10000 次统计，累计为总数。 </p>)}
         </>
       )}
     </div>
@@ -209,16 +192,8 @@ export function OpsTab(props: {
   onToggleSmoothMode: (on: boolean) => void;
   onDetectDuplicates: () => void;
 }) {
-  const opsQuery = useQuery({
-    queryKey: ["ops"],
-    queryFn: () => api.listOps({ limit: 80 }),
-    retry: 1,
-  });
-  const healthQuery = useQuery({
-    queryKey: ["health"],
-    queryFn: () => api.getHealth({}),
-    retry: 1,
-  });
+  const opsQuery = useQuery({ queryKey: ["ops"], queryFn: () => api.listOps({ limit: 80 }), retry: 1, });
+  const healthQuery = useQuery({ queryKey: ["health"], queryFn: () => api.getHealth({}), retry: 1, });
   const localOps = (() => {
     try {
       return parseOpsLog(window.localStorage.getItem("canvas-ops-log-v1"));
@@ -343,9 +318,7 @@ export function OpsTab(props: {
               {opsQuery.isError && (
                 <EmptyState compact title="运行记录没读出来" hint="画布数据不受影响。" actionLabel="重新读取" actionAriaLabel="重新读取运行记录" onAction={() => void opsQuery.refetch()} />
               )}
-              {!opsQuery.isPending &&
-                !opsQuery.isError &&
-                (opsQuery.data?.entries.length ?? 0) === 0 && (
+              {!opsQuery.isPending && !opsQuery.isError && (opsQuery.data?.entries.length ?? 0) === 0 && (
                   <EmptyState compact title="还没有异常记录" />
                 )}
               <ul className="mt-2 divide-y divide-border">
@@ -371,9 +344,7 @@ export function OpsTab(props: {
                       </span>
                     </p>
                     <p className="mt-0.5 text-xs text-dim">
-                      {new Date(entry.createdAt).toLocaleString(localeTag(), {
-                        hour12: false,
-                      })}
+                      {new Date(entry.createdAt).toLocaleString(localeTag(), { hour12: false, })}
                     </p>
                   </li>
                 ))}

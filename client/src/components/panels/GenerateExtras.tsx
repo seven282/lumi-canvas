@@ -1,18 +1,8 @@
-// Generate panel extras （模板变量 / 风格与构图预设， v1.2.5 split
-// from AiPanels): suffix-preset folds and template-variable inputs,
-// shared shape so style and composition behave identically.
+// Generate panel extras （模板变量 / 风格与构图预设): suffix-preset folds and template-variable inputs, shared shape so style
+// and composition behave identically.
 import { STYLE_PRESETS, activeStylePreset, applyStylePreset } from "../../lib/style-presets";
-import {
-COMPOSITION_PRESETS,
-activeCompositionPreset,
-applyCompositionPreset,
-type TemplateVar,
-} from "../../lib/prompt-template";
-import {
-STYLE_TRANSFER_PRESETS,
-activeStyleTransfer,
-applyStyleTransfer,
-} from "../../lib/style-transfer";
+import { COMPOSITION_PRESETS, activeCompositionPreset, applyCompositionPreset, type TemplateVar } from "../../lib/prompt-template";
+import { STYLE_TRANSFER_PRESETS, activeStyleTransfer, applyStyleTransfer } from "../../lib/style-transfer";
 import { Button } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Chip } from "../ui/Form";
@@ -43,9 +33,7 @@ export function TemplateVarsField(props: {
           <Input variant="bare" aria-label={`模板变量 ${v.name}`} value={props.values[v.name] ?? ""} onChange={(e) => props.onChange(v.name, e.target.value)} placeholder={v.defaultValue ? `默认：${v.defaultValue}` : `填${v.name}`} className="min-w-0 flex-1 rounded-full border border-transparent bg-surface px-3 py-1.5 text-label outline-none placeholder:text-dim focus:border-accent" />
         </label>
       ))}
-      {props.missing.length > 0 && (
-        <p className="text-xs text-warning">还差：{props.missing.join("、")}</p>
-      )}
+      {props.missing.length > 0 && (<p className="text-xs text-warning">还差：{props.missing.join("、")}</p>)}
     </div>
   );
 }

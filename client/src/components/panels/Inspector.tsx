@@ -1,5 +1,5 @@
 
-import { memo } from "react";
+import { memo, type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { hasCardImage } from "../../lib/card-layers";
 import { isDraftFresh, sanitizeDraft } from "../../lib/reliability";
@@ -8,7 +8,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "../../lib/prefs";
 
 import { CARD_COLORS, tintOf, ICON_SIZE } from "../../lib/tokens";
-import { type CanvasNode, type FieldDef, type Kind } from "../../lib/types";
+import type { CanvasNode, FieldDef, Kind, StringMap } from "../../lib/types";
 import { designSummary } from "../../lib/ui-design";
 
 import { Button, IconButton } from "../ui/Button";
@@ -16,7 +16,6 @@ import { Input } from "../ui/Input";
 
 import { parseDesign } from "../../lib/ui-design-io";
 import { LayoutDashboard, X } from "lucide-react";
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 
 import { AudioMixSection } from "./inspector/AudioMixSection";
@@ -31,9 +30,9 @@ import { PropsSection } from "./inspector/PropsSection";
 import { ShapeStyleSection } from "./inspector/ShapeStyleSection";
 import { TextStyleSection } from "./inspector/TextStyleSection";
 import { FieldRow } from "./inspector/FieldRow";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
-/** Up-front fields per kind; rest fold into 「更多设定」.
- *  Adapters show all. `category` joins the 分类/标签 row. */
+/** Up-front fields per kind; rest fold into 「更多设定」. Adapters show all. `category` joins the 分类/标签 row. */
 export const PRIMARY_FIELDS: Partial<Record<Kind, string[]>> = {
   text: ["text"],
   shape: ["label"],
@@ -57,23 +56,23 @@ export interface InspectorProps {
   linkedPrompts: CanvasNode[];
   linkedAudio: CanvasNode[];
   onToggleShotLink: (target: CanvasNode) => void;
-  onVideoPack: () => void;
-  onOpenUiDesign: () => void;
-  onPickLottie: () => void;
+  onVideoPack: VoidFn;
+  onOpenUiDesign: VoidFn;
+  onPickLottie: VoidFn;
   memberCount: number;
   width: number;
   onWidthChange: (w: number) => void;
   registerFlush: (fn: (() => Promise<boolean>) | null) => void;
-  onClose: () => void;
+  onClose: VoidFn;
   onSave: (patch: {
     title?: string;
-    data: Record<string, string>;
+    data: StringMap;
     color: string;
   }) => Promise<void>;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
   onSelectNode: (id: number) => void;
   allNodes: CanvasNode[];
-  onCreateAngleSlots: () => Promise<Record<string, string>>;
+  onCreateAngleSlots: () => Promise<StringMap>;
   focusSection?: { section: "frames" | "anim"; nonce: number } | null;
 }
 
@@ -81,7 +80,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   const { node } = props;
   const meta = KIND_META[node.kind];
   const [title, setTitle] = useState(node.title);
-  const [data, setData] = useState<Record<string, string>>({ ...node.data });
+  const [data, setData] = useState<StringMap>({ ...node.data });
   const [color, setColor] = useState(node.color);
   const [baseline, setBaseline] = useState(() =>
     JSON.stringify({ title: node.title, data: node.data, color: node.color }),
@@ -89,8 +88,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   const [saveState, setSaveState] = useState<
     "saved" | "pending" | "saving" | "error"
   >("saved");
-  // Groups open by default, fold from title rows. Actions
-  // live on the card top bar; this panel edits properties.
+  // Groups open by default, fold from title rows. Actions live on the card top bar; this panel edits properties.
   const [propsOpen, setPropsOpen] = useState(true);
   const [textStyleOpen, setTextStyleOpen] = useState(true);
   const [moreFieldsOpen, setMoreFieldsOpen] = useState(false);
@@ -120,8 +118,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   const dirty =
     JSON.stringify({ title: title.trim(), data, color }) !== baseline;
 
-  // Auto-save (debounced; header shows state). flushSave()
-  // is awaited before server-side reads and on unmount.
+  // Auto-save (debounced; header shows state). flushSave() is awaited before server-side reads and on unmount.
   const stateRef = useRef({ title, data, color, baseline });
   stateRef.current = { title, data, color, baseline };
   const propsRef = useRef(props);
@@ -132,11 +129,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
       return savePromiseRef.current.then(() => flushSave());
     }
     const cur = stateRef.current;
-    const snapshot = JSON.stringify({
-      title: cur.title.trim(),
-      data: cur.data,
-      color: cur.color,
-    });
+    const snapshot = JSON.stringify({ title: cur.title.trim(), data: cur.data, color: cur.color, });
     if (snapshot === cur.baseline) return Promise.resolve(true);
     setSaveState("saving");
     const base = JSON.parse(cur.baseline) as { title: string };
@@ -164,11 +157,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
     return p.then((ok) => {
       if (!ok) return false;
       const now = stateRef.current;
-      const nowSnap = JSON.stringify({
-        title: now.title.trim(),
-        data: now.data,
-        color: now.color,
-      });
+      const nowSnap = JSON.stringify({ title: now.title.trim(), data: now.data, color: now.color, });
       return nowSnap === snapshot ? true : flushSave();
     });
   }, []);
@@ -180,10 +169,9 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
     return () => window.clearTimeout(t);
   }, [dirty, title, data, color, flushSave]);
 
-  /* Crash recovery: unsaved edits persist as a local draft the moment
-     they diverge, so an abnormal close (WebView killed, battery,
-     crash) loses nothing. The draft clears once the save lands;
-     reopening the card restores a fresh draft and autosaves it. */
+  /* Crash recovery: unsaved edits persist as a local draft the moment they diverge, so an abnormal close (WebView
+     killed, battery, crash) loses nothing. The draft clears once the save lands; reopening the card restores a
+     fresh draft and autosaves it. */
   const draftKey = `canvas-draft-${node.id}`;
   const draftRestoredRef = useRef(false);
   useEffect(() => {
@@ -212,8 +200,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   }, []);
   const draftPersistArmedRef = useRef(false);
   useEffect(() => {
-    // First run is the pre-restore render: don't delete the draft
-    // the restore effect just read.
+    // First run is the pre-restore render: don't delete the draft the restore effect just read.
     if (!draftPersistArmedRef.current) {
       draftPersistArmedRef.current = true;
       return undefined;
@@ -227,13 +214,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
         try {
           window.localStorage.setItem(
             draftKey,
-            JSON.stringify({
-              title,
-              data,
-              color,
-              baseline,
-              savedAt: Date.now(),
-            }),
+            JSON.stringify({ title, data, color, baseline, savedAt: Date.now(), }),
           );
         } catch {
           /* quota */
@@ -248,11 +229,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   useEffect(() => {
     const onHide = () => {
       const cur = stateRef.current;
-      const snapshot = JSON.stringify({
-        title: cur.title.trim(),
-        data: cur.data,
-        color: cur.color,
-      });
+      const snapshot = JSON.stringify({ title: cur.title.trim(), data: cur.data, color: cur.color, });
       if (snapshot === cur.baseline) return;
       try {
         window.localStorage.setItem(
@@ -285,16 +262,11 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   const registerFlush = props.registerFlush;
   useEffect(() => {
     registerFlush(flushSave);
-    // No unregister on unmount: the replacing panel awaits
-    // flushInspector(); flushSave is idempotent once saved.
+    // No unregister on unmount: the replacing panel awaits flushInspector(); flushSave is idempotent once saved.
   }, [registerFlush, flushSave]);
 
   // Adopt outside changes when no unsaved edits in flight.
-  const nodeSnapshot = JSON.stringify({
-    title: node.title,
-    data: node.data,
-    color: node.color,
-  });
+  const nodeSnapshot = JSON.stringify({ title: node.title, data: node.data, color: node.color, });
   useEffect(() => {
     if (dirty || nodeSnapshot === baseline) return;
     setTitle(node.title);
@@ -305,9 +277,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
 
   const locked =
     (node.kind === "character" || node.kind === "subject") && data.locked === "1";
-  const imageOptions = props.allNodes.filter(
-    (n) => n.id !== node.id && hasCardImage(n) && n.kind !== "frame",
-  );
+  const imageOptions = props.allNodes.filter((n) => n.id !== node.id && hasCardImage(n) && n.kind !== "frame",);
   const nodeTitle = (raw: string | undefined) => {
     const id = Number(raw);
     if (!Number.isFinite(id) || id <= 0) return null;
@@ -317,33 +287,21 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   const categoryField = meta.fields.find((f) => f.key === "category") ?? null;
   const primaryKeys = PRIMARY_FIELDS[node.kind];
   const primaryFields = primaryKeys
-    ? primaryKeys
-        .map((k) => meta.fields.find((f) => f.key === k))
-        .filter((f): f is FieldDef => f != null)
+    ? primaryKeys .map((k) => meta.fields.find((f) => f.key === k)) .filter((f): f is FieldDef => f != null)
     : meta.fields.filter((f) => f.key !== "category");
   const secondaryFields = primaryKeys
     ? meta.fields.filter(
         (f) =>
           f.key !== "category" &&
           !primaryKeys.includes(f.key) &&
-          // Image cards: no 说明/提示词 fields; stored values
-          // still feed generation.
+          // Image cards: no 说明/提示词 fields; stored values still feed generation.
           !(node.kind === "image" && (f.key === "caption" || f.key === "prompt")),
       )
     : [];
-  const secondaryFilled = secondaryFields.filter((f) =>
-    (data[f.key] ?? "").trim(),
-  ).length;
+  const secondaryFilled = secondaryFields.filter((f) => (data[f.key] ?? "").trim(),).length;
 
   const renderField = (f: FieldDef) => (
-    <FieldRow
-      key={f.key}
-      field={f}
-      data={data}
-      setData={setData}
-      locked={locked}
-      showNotice={props.showNotice}
-    />
+    <FieldRow key={f.key} field={f} data={data} setData={setData} locked={locked} showNotice={props.showNotice} />
   );
 
   return (
@@ -390,10 +348,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
       <div className="flex items-center gap-2 border-b border-border px-3.5 py-2.5">
         <span
           className="flex h-8 w-8 shrink-0 items-center justify-center r-sm"
-          style={{
-            background: tintOf(color, 0.16),
-            color: CARD_COLORS[color] ?? CARD_COLORS.orange,
-          }}
+          style={{ background: tintOf(color, 0.16), color: CARD_COLORS[color] ?? CARD_COLORS.orange, }}
         >
           {meta.icon}
         </span>
@@ -474,5 +429,4 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   );
 }, chromePropsEqual);
 
-/** Generate panel (card top-bar 生成 icon only): instruction,
- *  orientation, generate, small options, history below. */
+/** Generate panel (card top-bar 生成 icon only): instruction, orientation, generate, small options, history below. */

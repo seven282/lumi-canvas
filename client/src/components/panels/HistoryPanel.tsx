@@ -8,7 +8,7 @@ import { imageExt } from "../../lib/image-canvas";
 import { KIND_META } from "../../lib/kind-meta";
 import { summaryLines, tagsOf } from "../../lib/node-utils";
 import { saveBlob, saveNoticeText } from "../../lib/save-file";
-import { type CanvasNode, type Kind } from "../../lib/types";
+import type { CanvasNode, Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { EmptyState, SkeletonRows, Spinner } from "../ui/Feedback";
@@ -67,10 +67,7 @@ export function HistoryPanel(props: {
     setPreviewBusy(-1);
     setPreviewError("");
     try {
-      const [a, b] = await Promise.all([
-        api.getSnapshotPreview({ id: aId }),
-        api.getSnapshotPreview({ id: bId }),
-      ]);
+      const [a, b] = await Promise.all([api.getSnapshotPreview({ id: aId }), api.getSnapshotPreview({ id: bId }),]);
       const [older, newer] = a.snapshot.createdAt <= b.snapshot.createdAt ? [a, b] : [b, a];
       setPairDiff({
         aName: older.snapshot.name || "旧版本",
@@ -228,9 +225,7 @@ export function HistoryPanel(props: {
               </span>
             </div>
             <p className="mt-1 text-xs text-dim">
-              {new Date(snap.createdAt).toLocaleString(localeTag(), {
-                hour12: false,
-              })}{" "}
+              {new Date(snap.createdAt).toLocaleString(localeTag(), { hour12: false, })}{" "}
               · {snap.nodeCount} 张卡 · {snap.edgeCount} 条连线
             </p>
             <div className="mt-2 flex gap-1.5">
@@ -311,13 +306,8 @@ export function ImagePreview(props: {
   onExportPng?: (n: CanvasNode) => void;
   onNotice?: (text: string) => void;
 }) {
-  const sorted = [...props.nodes].sort(
-    (a, b) => a.y - b.y || a.x - b.x || a.z - b.z,
-  );
-  const index = Math.max(
-    0,
-    sorted.findIndex((n) => n.id === props.currentId),
-  );
+  const sorted = [...props.nodes].sort((a, b) => a.y - b.y || a.x - b.x || a.z - b.z,);
+  const index = Math.max(0, sorted.findIndex((n) => n.id === props.currentId),);
   const node = sorted[index] ?? null;
   const step = useCallback(
     (delta: number) => {
@@ -457,10 +447,7 @@ export function ImagePreview(props: {
         )}
       </div>
       {promptText.trim() && (
-        <div
-          className="mx-auto w-full max-w-3xl px-4 pb-safe-offset-4"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="mx-auto w-full max-w-3xl px-4 pb-safe-offset-4" onClick={(e) => e.stopPropagation()} >
           <p className="max-h-24 overflow-y-auto whitespace-pre-wrap break-words rounded-card bg-solid-fill p-3 text-label leading-relaxed text-on-solid">
             {promptText}
           </p>

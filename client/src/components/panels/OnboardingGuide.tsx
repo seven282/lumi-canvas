@@ -4,8 +4,7 @@ import { ICON_SIZE } from "../../lib/tokens";
 import { Button, TextButton } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 
-/** Three-step onboarding: 建卡 → 连线 → 生成. Shown once, skippable,
- *  reopenable from help and the empty canvas. */
+/** Three-step onboarding: 建卡 → 连线 → 生成. Shown once, skippable, reopenable from help and the empty canvas. */
 export function OnboardingGuide(props: {
   step: number;
   onStep: (n: number) => void;

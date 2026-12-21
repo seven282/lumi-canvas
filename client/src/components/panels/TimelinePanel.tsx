@@ -1,23 +1,20 @@
-// Timeline shell (v1.6.67): bottom editor panel — fixed
-// header/toolbar, tab content scrolls in the middle, tracks
-// pinned at the bottom and always visible. Header/Inspector/
-// Tracks/ExportPreflight live in panels/timeline/.
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
+// Timeline shell: bottom editor panel — fixed header/toolbar, tab content scrolls in the middle, tracks pinned at
+// the bottom and always visible. Header/Inspector/ Tracks/ExportPreflight live in panels/timeline/.
 import { animLabel, animSettingsOf } from "../../lib/animation";
 import { ICON_SIZE } from "../../lib/tokens";
 import { parseDurationSeconds } from "../../lib/primitives";
 import { buildAdjacency, linkedFromAdjacency } from "../../lib/node-utils";
 import { hasCardImage } from "../../lib/card-layers";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { type CanvasEdge, type CanvasNode } from "../../lib/types";
+import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types";
 import { shotTimeRanges } from "../../lib/video";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/Feedback";
 import { AdvancedFold } from "../ui/Controls";
 import { trackWindow } from "../../lib/timeline-window";
 import { clipWidths } from "../../lib/timeline-geometry";
-import {
-  resolveShotMedia, summarizeShotMedia,
-} from "../../lib/shot-media";
+import { resolveShotMedia, summarizeShotMedia } from "../../lib/shot-media";
 import type { FilmSegment } from "../../lib/video-batch";
 import { TimelineShotControls } from "./TimelineShotControls";
 import { TextToFilmDialog } from "./TextToFilmDialog";
@@ -29,9 +26,7 @@ import { TimelineDeps } from "./TimelineDeps";
 import { TimelineVoice } from "./TimelineVoice";
 import { TimelineCheck } from "./TimelineCheck";
 import { TimelineSmooth } from "./TimelineSmooth";
-import {
-  TimelineHeader, type TimelineHeight, type TimelineTab,
-} from "./timeline/TimelineHeader";
+import { TimelineHeader, type TimelineHeight, type TimelineTab } from "./timeline/TimelineHeader";
 import { TimelineInspector } from "./timeline/TimelineInspector";
 import { TimelineTracks } from "./timeline/TimelineTracks";
 import { Clapperboard, Plus } from "lucide-react";
@@ -59,25 +54,25 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
   readOnly: boolean;
   onSelect: (shot: CanvasNode) => void;
   onReorder: (ordered: CanvasNode[]) => void;
-  onPreview: () => void;
-  onExportSrt: () => void;
-  onExportAss: () => void;
-  onUpdateShotData: (shot: CanvasNode, patch: Record<string, string>) => void;
+  onPreview: VoidFn;
+  onExportSrt: VoidFn;
+  onExportAss: VoidFn;
+  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
   onApplySubtitleStyle: (styleKey: string) => void;
   onApplySubtitleSize: (sizeKey: string) => void;
-  onExportEditList: () => void;
-  onExportStoryboardBatch: () => void;
+  onExportEditList: VoidFn;
+  onExportStoryboardBatch: VoidFn;
   onApplyMusic: (targets: CanvasNode[], soundLine: string) => void;
-  onGenerateShots: () => void;
-  onVideoGenShots: () => void;
-  onExportFilm: () => void;
+  onGenerateShots: VoidFn;
+  onVideoGenShots: VoidFn;
+  onExportFilm: VoidFn;
   filmExporting: boolean;
   boardName: string;
-  showNotice: (t: string) => void;
-  onAddShot: () => void;
+  showNotice: ShowNotice;
+  onAddShot: VoidFn;
   onCreateFilmShots: (segments: FilmSegment[]) => void;
-  onBatchShotData: (updates: { shot: CanvasNode; patch: Record<string, string> }[]) => void;
-  onClose: () => void;
+  onBatchShotData: (updates: { shot: CanvasNode; patch: StringMap }[]) => void;
+  onClose: VoidFn;
 }) {
   const [trackWin, setTrackWin] = useState({ left: 0, width: 0 });
   const [showFilm, setShowFilm] = useState(false);

@@ -1,4 +1,4 @@
-// Unified toggle controls (v1.5.1): Switch / Checkbox / Radio /
+// Unified toggle controls: Switch / Checkbox / Radio /
 import type { ReactNode, Ref } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { Check } from "lucide-react";
@@ -125,10 +125,9 @@ export function Radio(props: {
   );
 }
 
-/** Slider: native range with the shared .ui-slider spec (track,
- *  thumb, hit height) from styles/components-*.css. Controlled via
- *  `value`, or uncontrolled via `defaultValue` + `ref` for the
- *  animation-preview scrubber (driven imperatively per frame). */
+/** Slider: native range with the shared.ui-slider spec (track, thumb, hit height) from styles/components-*.css.
+ *  Controlled via `value`, or uncontrolled via `defaultValue` + `ref` for the animation-preview scrubber (driven
+ *  imperatively per frame). */
 export function Slider(props: {
   value?: number;
   defaultValue?: number;

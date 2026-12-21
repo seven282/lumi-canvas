@@ -1,5 +1,4 @@
-// Prompt score （提示词评分， v1.2.9 split from AiPanels): score,
-// grade and the missing dimensions, live under the instruction box.
+// Prompt score （提示词评分): score, grade and the missing dimensions, live under the instruction box.
 import { Gauge } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { scorePrompt } from "../../lib/prompt-score";

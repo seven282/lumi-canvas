@@ -1,16 +1,11 @@
-// Generate-panel seed/preset/history state (review 163 split
-// from AiPanels.tsx): prompt history + favorites, seed reuse
-// and parameter presets, all device-local. Behaviour unchanged.
+// Generate-panel seed/preset/history state: prompt history + favorites, seed reuse and parameter presets, all
+// device-local. Behaviour unchanged.
 import { useState } from "react";
-import {
-  normalizeSeed, presetNameOf, type GenPreset,
-} from "../lib/generation-presets";
+import { normalizeSeed, presetNameOf, type GenPreset } from "../lib/generation-presets";
 import type { GenStrength } from "../lib/gen-strength";
-import {
-  readGenPresets, readLastSeed, readPromptFavorites,
-  readPromptHistory, recordPromptUse, saveGenPreset, writeLastSeed,
-} from "../lib/prefs";
+import { readGenPresets, readLastSeed, readPromptFavorites, readPromptHistory, recordPromptUse, saveGenPreset, writeLastSeed } from "../lib/prefs";
 import type { CanvasNode } from "../lib/types";
+import type { ShowNotice } from "../lib/app-shared";
 
 export function useGenPresets(deps: {
   node: CanvasNode;
@@ -22,7 +17,7 @@ export function useGenPresets(deps: {
   setOrientation: (v: "portrait" | "square" | "landscape") => void;
   setUseReference: (v: boolean) => void;
   setStrength: (v: GenStrength) => void;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
 }) {
   const {
     node, genInstruction, orientation, useReference, strength,
@@ -38,9 +33,8 @@ export function useGenPresets(deps: {
     }
     if (normalizeSeed(seed)) writeLastSeed(seed);
   };
-  // Seed reuse + parameter presets （种子复用 / 参数预设）: the seed
-  // starts from the card's recorded genSeed, presets live on this
-  // device and bundle instruction + orientation + seed + reference.
+  // Seed reuse + parameter presets （种子复用 / 参数预设）: the seed starts from the card's recorded genSeed, presets live on
+  // this device and bundle instruction + orientation + seed + reference.
   const [seed, setSeed] = useState(() => normalizeSeed(node.data.genSeed));
   const [presets, setPresets] = useState<GenPreset[]>(() => readGenPresets());
   const lastSeed = readLastSeed();

@@ -1,6 +1,5 @@
-// UI design tokens tab （令牌页签， v1.3.0 split from UiDesign):
-// theme presets, live preview, colour tokens + contrast report,
-// radius/font/space sliders, iOS type scale, copy tokens CSS.
+// UI design tokens tab （令牌页签): theme presets, live preview, colour tokens + contrast report, radius/font/space
+// sliders, iOS type scale, copy tokens CSS.
 import { IOS_TYPE_SCALE, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { exportTokens } from "../../lib/ui-design-export";
 import { contrastReport } from "../../lib/ui-critique";
@@ -8,6 +7,7 @@ import { contrastReport } from "../../lib/ui-critique";
 import { Button, ToggleChip } from "../ui/Button";
 import { ColorInput, Input } from "../ui/Input";
 import { Slider } from "../ui/Toggles";
+import type { ShowNotice } from "../../lib/app-shared";
 export const TOKEN_LABELS: [keyof UiDesign["theme"], string][] = [
   ["primary", "主色"], ["onPrimary", "主色上文字"], ["bg", "背景"], ["surface", "表面"],
   ["surface2", "次表面"], ["text", "文字"], ["muted", "次要文字"], ["border", "描边"],
@@ -18,7 +18,7 @@ export function UiTokensTab(props: {
   design: UiDesign;
   commit: (design: UiDesign) => void;
   setDesign: (design: UiDesign) => void;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
   downloadText: (filename: string, text: string, mime?: string) => void;
 }) {
   const { design, commit, setDesign, showNotice, downloadText } = props;

@@ -1,4 +1,4 @@
-// Component engineering (v1.3.4): layer colour swatches + type
+// Component engineering: layer colour swatches + type
 import type { CardLayerType } from "../../lib/card-layers";
 import { TEXT_COLORS } from "../../lib/text-style";
 import { CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";

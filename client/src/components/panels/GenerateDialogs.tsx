@@ -5,7 +5,7 @@ import { ANGLE_DEFS } from "../../lib/generation-presets";
 import { VIEW_PRESETS } from "../../lib/image-refine";
 import { referencePayloadFor } from "../../lib/image-tools";
 import { parseAnnotations } from "../../lib/image-hash-annotations";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { attachGeneratedThumbnail } from "../../lib/generated-thumbnail";
 import { Button, TileButton, ToggleChip } from "../ui/Button";
@@ -15,6 +15,7 @@ import { Spinner } from "../ui/Feedback";
 import { Check, LayoutGrid, Loader2, Play, RefreshCw, Square } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
 // ---- Round 4 components: AI story project / variant picker /
 // image editor / trash-activity-backup panel ----
@@ -33,8 +34,8 @@ export { BatchEditDialog } from "./BatchEditDialog";
 export function MultiAngleDialog(props: {
   node: CanvasNode;
   referenceNode: CanvasNode | null;
-  onClose: () => void;
-  onCreateSlots: () => void;
+  onClose: VoidFn;
+  onCreateSlots: VoidFn;
   onRun: (angleKeys: string[]) => void;
 }) {
   const [picked, setPicked] = useState<string[]>(["front", "side", "back"]);
@@ -91,8 +92,8 @@ export function VariantPicker(props: {
   referenceNode: CanvasNode | null;
   initialInstruction: string;
   locked: boolean;
-  onClose: () => void;
-  showNotice: (t: string) => void;
+  onClose: VoidFn;
+  showNotice: ShowNotice;
   invalidate: (reason: string) => void;
   patchBoard: PatchBoard;
   onPlaced: (id: number) => void;
@@ -110,9 +111,7 @@ export function VariantPicker(props: {
 
   const runOne = useCallback(
     async (index: number) => {
-      setSlots((prev) =>
-        prev.map((s, i) => (i === index ? { ...s, status: "loading" } : s)),
-      );
+      setSlots((prev) => prev.map((s, i) => (i === index ? { ...s, status: "loading" } : s)),);
       try {
         const r = await api.generateVariant({
           sourceNodeId: node.id,
@@ -122,21 +121,13 @@ export function VariantPicker(props: {
         });
         setSlots((prev) =>
           prev.map((s, i) =>
-            i === index
-              ? {
-                  status: "done",
-                  generationId: r.generationId,
-                  imageUrl: r.imageUrl,
-                }
-              : s,
+            i === index ? { status: "done", generationId: r.generationId, imageUrl: r.imageUrl, } : s,
           ),
         );
         setSelected((cur) => cur ?? index);
         return true;
       } catch {
-        setSlots((prev) =>
-          prev.map((s, i) => (i === index ? { status: "error" } : s)),
-        );
+        setSlots((prev) => prev.map((s, i) => (i === index ? { status: "error" } : s)),);
         return false;
       }
     },
@@ -148,9 +139,7 @@ export function VariantPicker(props: {
     cancelRef.current = false;
     setSelected(null);
     setCompareIds([]);
-    setSlots(
-      Array.from({ length: count }, () => ({ status: "waiting" as const })),
-    );
+    setSlots(Array.from({ length: count }, () => ({ status: "waiting" as const })),);
     setRunning(true);
     let ok = 0;
     for (let i = 0; i < count; i++) {
@@ -158,8 +147,7 @@ export function VariantPicker(props: {
       if (await runOne(i)) ok += 1;
     }
     setRunning(false);
-    // Candidates live in generation history only (151): the
-    // board did not change, so nothing refetches.
+    // Candidates live in generation history only (151): the board did not change, so nothing refetches.
     props.showNotice(
       cancelRef.current
         ? `已取消，生成了 ${ok} 版候选`
@@ -177,15 +165,11 @@ export function VariantPicker(props: {
       x: Math.round(node.x + node.w + 64 + col * 300),
       y: Math.round(node.y + row * 370),
     });
-    patchOrRefetch(props.patchBoard, props.invalidate, {
-        nodes: [placed], edges: edge ? [edge] : [],
-      });
+    patchOrRefetch(props.patchBoard, props.invalidate, { nodes: [placed], edges: edge ? [edge] : [], });
     attachGeneratedThumbnail(placed.id, placed.imageBlobKey, placed.imageUrl,
       (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
         { nodePatches: new Map([[placed.id, patch]]) }));
-    setSlots((prev) =>
-      prev.map((s, i) => (i === index ? { ...s, placed: true } : s)),
-    );
+    setSlots((prev) => prev.map((s, i) => (i === index ? { ...s, placed: true } : s)),);
     return placed;
   };
 
@@ -236,10 +220,7 @@ export function VariantPicker(props: {
     if (!slot?.generationId) return;
     setBusyAction(true);
     try {
-      const applied = await api.applyGeneration({
-        generationId: slot.generationId,
-        nodeId: node.id,
-      });
+      const applied = await api.applyGeneration({ generationId: slot.generationId, nodeId: node.id, });
       patchOrRefetch(props.patchBoard, props.invalidate, {
           nodePatches: new Map([[node.id, {
             imageUrl: applied.imageUrl, thumbUrl: null,
@@ -376,12 +357,7 @@ export function VariantPicker(props: {
                       }
                     }}
                     variant="surface" className="w-full aspect-[4/5] rounded-card opacity-70"
-                    style={{
-                      boxShadow:
-                        selected === i
-                          ? "0 0 0 2.5px var(--accent)"
-                          : undefined,
-                    }}
+                    style={{ boxShadow: selected === i ? "0 0 0 2.5px var(--accent)" : undefined, }}
                   >
                     {slot.status === "done" && slot.imageUrl ? (
                       <img

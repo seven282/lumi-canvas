@@ -1,5 +1,4 @@
-// v1.3.9 review split: state + canvas ops live in
-// hooks/usePngExport.ts; this file keeps only the dialog JSX.
+// v1.3.9 review split: state + canvas ops live in hooks/usePngExport.ts; this file keeps only the dialog JSX.
 import { formatMeta } from "../../lib/image-format";
 import { ICON_SIZE } from "../../lib/tokens";
 import { FormatPicker, WatermarkFold } from "./PngExportExtras";
@@ -46,15 +45,8 @@ export function PngExportDialog(props: PngExportDialogProps) {
           </ToggleChip>
         </div>
 
-        <div
-          className="relative mt-3 max-h-[44vh] overflow-auto rounded-card"
-          style={previewBgStyle}
-        >
-          <div
-            ref={wrapRef}
-            className="relative mx-auto"
-            style={{ width: previewWidth }}
-          >
+        <div className="relative mt-3 max-h-[44vh] overflow-auto rounded-card" style={previewBgStyle} >
+          <div ref={wrapRef} className="relative mx-auto" style={{ width: previewWidth }} >
             {mode === "transparent" ? (
               <canvas
                 ref={canvasRef}
@@ -103,9 +95,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 onPointerDown={(e) => {
                   const info = pointerInfo(e);
                   if (!info) return;
-                  (e.currentTarget as HTMLDivElement).setPointerCapture(
-                    e.pointerId,
-                  );
+                  (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId,);
                   paintingRef.current = null;
                   paintTo(info.imageX, info.imageY);
                 }}
@@ -194,10 +184,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
             原图已透明，自动去掉残留白边和脚下阴影
           </p>
         )}
-        {mode === "transparent" &&
-          result &&
-          !result.alreadyTransparent &&
-          result.coverage > 0.97 && (
+        {mode === "transparent" && result && !result.alreadyTransparent && result.coverage > 0.97 && (
             <p className="mt-1.5 text-xs leading-relaxed text-warning">
               背景几乎没去掉：展开高级设置调高「去除强度」，或用擦除笔刷。
             </p>
@@ -215,9 +202,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 <div className="min-w-0 flex-1">
                   <CutoutSlider
                     label="去除强度"
-                    valueLabel={String(
-                      tolerance ?? result?.toleranceUsed ?? 36,
-                    )}
+                    valueLabel={String(tolerance ?? result?.toleranceUsed ?? 36,)}
                     min={10}
                     max={90}
                     step={1}
@@ -393,11 +378,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
             disabled={!img || busy != null || (mode === "transparent" && !result)}
             onClick={() => void download()}
           >
-            {busy === "download" ? (
-              <Spinner size={ICON_SIZE.sm} />
-            ) : (
-              <Download size={ICON_SIZE.sm} />
-            )}
+            {busy === "download" ? (<Spinner size={ICON_SIZE.sm} />) : (<Download size={ICON_SIZE.sm} />)}
             {busy === "download"
               ? "导出中…"
               : mode === "transparent" && format !== "jpeg"

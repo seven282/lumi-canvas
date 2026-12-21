@@ -7,10 +7,9 @@ import { nextSearchHitId } from "../lib/search-hits";
 import { imageAverageHash, hashDistance } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
 import { isHidden } from "../lib/node-utils";
-import { type CanvasNode, type DuplicateGroup } from "../lib/types";
+import type { CanvasNode, DuplicateGroup, CanvasEdge } from "../lib/types";
 import { duplicateGroupInfo } from "../lib/asset-compare";
 import { applyNodeEdgePatch } from "../lib/board-patch";
-import { type CanvasEdge } from "../lib/types";
 import { DUPLICATE_NEAR_DISTANCE } from "../lib/constants";
 import { useCallback, useEffect } from "react";
 import type { BoardActionsProps } from "./useBoardActions";
@@ -52,10 +51,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
       const byBlob = new Map<string, CanvasNode[]>();
       for (const n of imageNodes) {
         if (!n.imageBlobKey) continue;
-        byBlob.set(n.imageBlobKey, [
-          ...(byBlob.get(n.imageBlobKey) ?? []),
-          n,
-        ]);
+        byBlob.set(n.imageBlobKey, [...(byBlob.get(n.imageBlobKey) ?? []), n,]);
       }
       const sharedBlobIds = new Set<number>();
       for (const group of byBlob.values()) {
@@ -98,9 +94,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
         .filter((g) => g.length > 1)
         .map((nodes) => {
           const ids = new Set(nodes.map((n) => n.id));
-          const distances = pairDistances
-            .filter((p) => ids.has(p.a) && ids.has(p.b))
-            .map((p) => p.d);
+          const distances = pairDistances .filter((p) => ids.has(p.a) && ids.has(p.b)) .map((p) => p.d);
           const info = duplicateGroupInfo({
             hasSharedBlob: nodes.some((n) => sharedBlobIds.has(n.id)),
             minHashDistance: distances.length ? Math.min(...distances) : null,
@@ -129,8 +123,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     [activeBoardId],
   );
 
-  // Merge duplicates into keeper: tags/fields merged, edges
-  // rewired (deduped, no self-loops), extras to trash.
+  // Merge duplicates into keeper: tags/fields merged, edges rewired (deduped, no self-loops), extras to trash.
   const mergeDuplicateGroup = useCallback(
     async (group: CanvasNode[], keeperId: number) => {
       const keeper = group.find((n) => n.id === keeperId) ?? group[0];
@@ -141,8 +134,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
       try {
         const merged = mergeDuplicateData(keeper.data, extras.map((n) => n.data));
         const { updatedAt: keeperUpdatedAt } = await api.updateNode({ id: keeper.id, data: merged });
-        // Local patch bookkeeping (151): rewired edges in,
-        // incident edges + extra cards out, keeper data merged.
+        // Local patch bookkeeping (151): rewired edges in, incident edges + extra cards out, keeper data merged.
         const rewired: CanvasEdge[] = [];
         let revDelta = 1;
         const extraIds = new Set(extras.map((n) => n.id));
@@ -166,16 +158,12 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
         }
         await api.deleteNodes({ ids: extras.map((n) => n.id), boardId: activeBoardId });
         revDelta += 1;
-        setDuplicateGroups((prev) =>
-          prev ? prev.filter((g) => g.nodes !== group) : prev,
-        );
+        setDuplicateGroups((prev) => prev ? prev.filter((g) => g.nodes !== group) : prev,);
         const patched = patchBoard(
           (old) => applyNodeEdgePatch(old, {
             removeNodeIds: extras.map((n) => n.id),
             edges: rewired,
-            nodePatches: new Map([[keeper.id, {
-              data: merged, updatedAt: keeperUpdatedAt,
-            }]]),
+            nodePatches: new Map([[keeper.id, { data: merged, updatedAt: keeperUpdatedAt, }]]),
           }),
           revDelta,
         );
@@ -184,8 +172,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
         showNotice(`已合并到「${keeper.title || "未命名"}」：标签、字段和连线都保留，多余 ${extras.length} 张进了回收站`);
       } catch {
         showNotice("合并失败，卡片还在，请再试一次", { kind: "error" });
-        // Retained full refetch (151): a mid-merge failure may
-        // have landed some steps; only the server knows which.
+        // Retained full refetch (151): a mid-merge failure may have landed some steps; only the server knows which.
         invalidateBoard("merge-partial-failure");
       } finally {
         setDuplicateMerging(false);
@@ -197,10 +184,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
   const focusNode = useCallback(
     (node: CanvasNode) => {
       if (isHidden(node)) {
-        updateNode.mutate({
-          id: node.id,
-          data: { ...node.data, hidden: "" },
-        });
+        updateNode.mutate({ id: node.id, data: { ...node.data, hidden: "" }, });
       }
       const el = canvasRef.current;
       if (!el) return;
@@ -217,10 +201,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
       setSelectedId(node.id);
       setSelectedEdgeId(null);
       setHighlightId(node.id);
-      window.setTimeout(
-        () => setHighlightId((cur) => (cur === node.id ? null : cur)),
-        1900,
-      );
+      window.setTimeout(() => setHighlightId((cur) => (cur === node.id ? null : cur)), 1900,);
     },
     [viewport.k, animateViewport, setSelectedId, updateNode],
   );
@@ -239,15 +220,10 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
           kind: node.kind,
           ts: Date.now(),
         },
-        ...prev.filter(
-          (r) => !(r.boardId === activeBoardId && r.nodeId === node.id),
-        ),
+        ...prev.filter((r) => !(r.boardId === activeBoardId && r.nodeId === node.id),),
       ].slice(0, 12);
       try {
-        window.localStorage.setItem(
-          "canvas-recent-cards",
-          JSON.stringify(next),
-        );
+        window.localStorage.setItem("canvas-recent-cards", JSON.stringify(next),);
       } catch {
         /* best-effort */
       }
@@ -255,8 +231,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     });
   }, [selectedId, activeBoardId]);
 
-  // Cross-board jump from global search: switch board, then focus
-  // the card once its board data has landed.
+  // Cross-board jump from global search: switch board, then focus the card once its board data has landed.
   useEffect(() => {
     const pending = pendingFocusRef.current;
     if (!pending || pending.boardId !== activeBoardId) return;
@@ -284,8 +259,7 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     [activeBoardId, nodeById, focusNode, setSelectedId],
   );
 
-  // Step search hits with smooth focus; on phones close the
-  // asset panel first, capsule carries navigation.
+  // Step search hits with smooth focus; on phones close the asset panel first, capsule carries navigation.
   const stepCardSearch = (delta: number) => {
     if (!cardSearchNav || cardSearchNav.boardId !== activeBoardId) return;
     const liveIds = cardSearchNav.hitIds.filter((id) => nodeById.has(id));

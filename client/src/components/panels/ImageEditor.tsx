@@ -3,8 +3,8 @@ import { fontPresetOf } from "../../lib/card-layers";
 
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
 import { CONTENT_BRAND, ICON_SIZE } from "../../lib/tokens";
-import { type CanvasNode } from "../../lib/types";
-import { type PatchBoard } from "../../lib/board-patch";
+import type { CanvasNode } from "../../lib/types";
+import type { PatchBoard } from "../../lib/board-patch";
 import { OverlayShapeSvg } from "../canvas/OverlaySvg";
 import { Button, IconButton, SwatchButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -14,6 +14,7 @@ import { Slider } from "../ui/Toggles";
 import { Crop, Eraser, Paintbrush, PenLine, Sparkles, Trash2, Type } from "lucide-react";
 import { useImageEditor } from "../../hooks/useImageEditor";
 import { ImageTextPanel } from "./ImageTextPanel";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 export { CutoutSlider } from "./CutoutSlider";
 export type { BrushStroke } from "../../hooks/useImageEditor";
 
@@ -21,8 +22,8 @@ export interface ImageEditorProps {
   node: CanvasNode;
   locked: boolean;
   initialTab?: "crop" | "upscale" | "annotate" | "text" | "paint" | "inpaint";
-  onClose: () => void;
-  showNotice: (t: string) => void;
+  onClose: VoidFn;
+  showNotice: ShowNotice;
   invalidate: (reason: string) => void;
   patchBoard: PatchBoard;
   onSelectNode: (id: number) => void;
@@ -84,12 +85,7 @@ export function ImageEditor(props: ImageEditorProps) {
                 alt={`${node.title || "图片"}编辑预览`}
                 draggable={false}
                 className="absolute"
-                style={{
-                  left: rect.x,
-                  top: rect.y,
-                  width: rect.w,
-                  height: rect.h,
-                }} loading="lazy" decoding="async" />
+                style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, }} loading="lazy" decoding="async" />
               <div
                 aria-label={
                   tab === "crop"
@@ -172,8 +168,7 @@ export function ImageEditor(props: ImageEditorProps) {
                   </div>
                 )}
                 {tab === "text" &&
-                  shapeLayers
-                    .filter((l) => !l.hidden)
+                  shapeLayers .filter((l) => !l.hidden)
                     .map((layer) => (
                       <div
                         key={layer.id}
@@ -199,11 +194,7 @@ export function ImageEditor(props: ImageEditorProps) {
                           setSelectedShapeId(layer.id);
                           setSelectedLayerId(null);
                           const { fx, fy } = toFraction(e);
-                          shapeDragRef.current = {
-                            id: layer.id,
-                            dx: layer.x - fx,
-                            dy: layer.y - fy,
-                          };
+                          shapeDragRef.current = { id: layer.id, dx: layer.x - fx, dy: layer.y - fy, };
                           (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
                         }}
                         onPointerMove={(e) => {
@@ -249,10 +240,7 @@ export function ImageEditor(props: ImageEditorProps) {
                             : 0,
                           borderRadius: fontPx * 0.32,
                           background: layer.bg
-                            ? hexToRgba(
-                                layer.bg,
-                                layer.bg === CONTENT_BRAND ? 0.92 : 0.55,
-                              )
+                            ? hexToRgba(layer.bg, layer.bg === CONTENT_BRAND ? 0.92 : 0.55,)
                             : "transparent",
                           color: layer.color,
                           fontSize: fontPx,
@@ -260,9 +248,7 @@ export function ImageEditor(props: ImageEditorProps) {
                           fontWeight: layer.bold ? 700 : 400,
                           lineHeight: TEXT_LINE_HEIGHT,
                           textAlign: layer.align,
-                          textShadow: layer.stroke
-                            ? textStrokeShadow(layer.color, fontPx)
-                            : undefined,
+                          textShadow: layer.stroke ? textStrokeShadow(layer.color, fontPx) : undefined,
                           outline:
                             layer.id === selectedLayerId
                               ? "1.5px dashed var(--accent)"
@@ -273,23 +259,14 @@ export function ImageEditor(props: ImageEditorProps) {
                           e.stopPropagation();
                           setSelectedLayerId(layer.id);
                           const { fx, fy } = toFraction(e);
-                          layerDragRef.current = {
-                            id: layer.id,
-                            dx: layer.x - fx,
-                            dy: layer.y - fy,
-                          };
-                          (e.currentTarget as HTMLDivElement).setPointerCapture(
-                            e.pointerId,
-                          );
+                          layerDragRef.current = { id: layer.id, dx: layer.x - fx, dy: layer.y - fy, };
+                          (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId,);
                         }}
                         onPointerMove={(e) => {
                           const drag = layerDragRef.current;
                           if (!drag || drag.id !== layer.id) return;
                           const { fx, fy } = toFraction(e);
-                          patchLayer(layer.id, {
-                            x: clamp(fx + drag.dx, 0, 1),
-                            y: clamp(fy + drag.dy, 0, 1),
-                          });
+                          patchLayer(layer.id, { x: clamp(fx + drag.dx, 0, 1), y: clamp(fy + drag.dy, 0, 1), });
                         }}
                         onPointerUp={() => {
                           layerDragRef.current = null;
@@ -369,10 +346,7 @@ export function ImageEditor(props: ImageEditorProps) {
                 onClick={() => {
                   setAspect(value);
                   if (value && iw > 0 && ih > 0) {
-                    setCrop((c) => ({
-                      ...c,
-                      h: clamp((c.w * iw) / (value * ih), 0.03, 1 - c.y),
-                    }));
+                    setCrop((c) => ({ ...c, h: clamp((c.w * iw) / (value * ih), 0.03, 1 - c.y), }));
                   }
                 }}
                 active={aspect === value} size="sm" className="py-1.5 text-label"
@@ -397,18 +371,12 @@ export function ImageEditor(props: ImageEditorProps) {
                       {i + 1}
                     </span>
                     <Input variant="compact" aria-label={`标注 ${i + 1} 的意见`} className="min-w-0 flex-1" value={a.note} placeholder="这里要改什么，如：手太长了，改短" onChange={(e) =>
-                        setAnnotations((prev) =>
-                          prev.map((x, j) =>
-                            j === i ? { ...x, note: e.target.value } : x,
-                          ),
-                        )
+                        setAnnotations((prev) => prev.map((x, j) => j === i ? { ...x, note: e.target.value } : x,),)
                       } />
                     <IconButton
                       aria-label={`删除标注 ${i + 1}`}
                       onClick={() =>
-                        setAnnotations((prev) =>
-                          prev.filter((_, j) => j !== i),
-                        )
+                        setAnnotations((prev) => prev.filter((_, j) => j !== i),)
                       }
                       variant="danger" className="shrink-0 justify-center text-danger"
                     >

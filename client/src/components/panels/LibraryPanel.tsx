@@ -1,5 +1,5 @@
-// Component engineering (v1.3.4): cross-project asset library
-import { memo } from "react";
+// Component engineering: cross-project asset library
+import { memo, useEffect, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type ApiResponse, api } from "../../api";
@@ -12,7 +12,6 @@ import { Input } from "../ui/Input";
 import { AssetsHeader } from "./BoardMenu";
 import { useQuery } from "@tanstack/react-query";
 import { Library, Search, SlidersHorizontal } from "lucide-react";
-import { useEffect, useState } from "react";
 
 export type LibraryItem = ApiResponse<typeof api, "listLibrary">["items"][number];
 
@@ -30,32 +29,23 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
   const [category, setCategory] = useState("全部");
   const [showFilters, setShowFilters] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(60);
-  // Server-side search/category/paging (item 66): plain terms go
-  // to the server (title/data LIKE), #tag/-exclude syntax stays
-  // a client refinement over the returned page. Page size grows
-  // with 显示更多 instead of pulling 600 rows up front.
+  // Server-side search/category/paging: plain terms go to the server (title/data LIKE), #tag/-exclude syntax stays
+  // a client refinement over the returned page. Page size grows with 显示更多 instead of pulling 600 rows up front.
   const [pageLimit, setPageLimit] = useState(120);
-  // Review11: debounce server search (was one listLibrary per
-  // keystroke) and keep the previous page while fetching.
+  // Review11: debounce server search (was one listLibrary per keystroke) and keep the previous page while fetching.
   const [debouncedQuery, setDebouncedQuery] = useState("");
   useEffect(() => {
     const t = window.setTimeout(() => setDebouncedQuery(query), 250);
     return () => window.clearTimeout(t);
   }, [query]);
-  const serverQ = debouncedQuery
-    .split(/\s+/)
-    .filter((t) => t && !t.startsWith("-"))
+  const serverQ = debouncedQuery .split(/\s+/) .filter((t) => t && !t.startsWith("-"))
     .map((t) => t.replace(/^#/, ""))
     .join(" ")
     .slice(0, 60);
   const library = useQuery({
     queryKey: ["library", serverQ, category, pageLimit],
     queryFn: () =>
-      api.listLibrary({
-        q: serverQ,
-        category: category === "全部" ? "" : category,
-        limit: pageLimit,
-      }),
+      api.listLibrary({ q: serverQ, category: category === "全部" ? "" : category, limit: pageLimit, }),
     retry: 1,
     placeholderData: (prev) => prev,
   });
@@ -90,10 +80,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
       <div className="border-b border-border px-3 py-2.5">
         <div className="flex items-center gap-1.5">
           <div className="relative min-w-0 flex-1">
-            <Search
-              size={ICON_SIZE.sm}
-              className="ui-icon-inset"
-            />
+            <Search size={ICON_SIZE.sm} className="ui-icon-inset" />
             <Input
               aria-label="搜索资产"
               value={query}
@@ -165,10 +152,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                 key={item.id}
                 draggable={!props.readOnly}
                 onDragStart={(e) => {
-                  e.dataTransfer.setData(
-                    "application/x-canvas-library",
-                    String(item.id),
-                  );
+                  e.dataTransfer.setData("application/x-canvas-library", String(item.id),);
                   e.dataTransfer.effectAllowed = "copy";
                 }}
                 className="overflow-hidden rounded-xl bg-surface-2"
@@ -187,9 +171,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                 )}
                 <div className="p-1.5">
                   <p className="flex items-center gap-1 truncate text-xs font-medium">
-                    {item.favorite && (
-                      <FavoriteStar size={ICON_SIZE.xs} className="shrink-0" />
-                    )}
+                    {item.favorite && (<FavoriteStar size={ICON_SIZE.xs} className="shrink-0" />)}
                     <span className="truncate" title={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>{item.title || "未命名"}</span>
                   </p>
                   <p className="mt-0.5 truncate text-xs text-dim" title={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`}>

@@ -1,16 +1,15 @@
-// @引用 picker (v1.4.4): list shown while typing @ in the AI chat
-// composer — subjects/characters first, @名 shown for subjects.
+// @引用 picker: list shown while typing @ in the AI chat composer — subjects/characters first, @名 shown for subjects.
 import { KIND_META } from "../../lib/kind-meta";
 import { ICON_SIZE } from "../../lib/tokens";
 import { mentionNameOf, type MentionCandidate } from "../../lib/at-mention";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode, NodeMap } from "../../lib/types";
 import { X } from "lucide-react";
 import { EmptyState } from "../ui/Feedback";
 import { IconButton, RowButton } from "../ui/Button";
 
 export function MentionPicker(props: {
   candidates: MentionCandidate[];
-  nodesById: Map<number, CanvasNode>;
+  nodesById: NodeMap;
   onPick: (candidate: MentionCandidate) => void;
 }) {
   if (props.candidates.length === 0) {

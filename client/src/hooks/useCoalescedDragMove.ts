@@ -1,13 +1,10 @@
-// rAF-coalesced drag move (v1.6.34 split from
-// useCanvasPointerAux.ts for the file-size gate; item 47).
+// rAF-coalesced drag move.
 import { useCallback, useEffect, useRef } from "react";
 
-/** rAF-coalesced drag-move application (review item 8): node drag /
- *  marquee / resize used to run the full derivation on every
- *  pointermove (up to 120Hz); now only the latest position per
- *  frame is applied, like pan/pinch already were. flush() applies
- *  the pending position synchronously (pointer-up) and returns the
- *  overrides it computed, so the commit never reads stale state. */
+/** rAF-coalesced drag-move application: node drag / marquee / resize used to run the full derivation on every
+ *  pointermove (up to 120Hz); now only the latest position per frame is applied, like pan/pinch already were.
+ *  flush() applies the pending position synchronously (pointer-up) and returns the overrides it computed, so the
+ *  commit never reads stale state. */
 export function useCoalescedDragMove<T>(
   apply: (clientX: number, clientY: number) => T,
 ) {

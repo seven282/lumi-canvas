@@ -1,5 +1,4 @@
-// Debounced value for server search inputs (review #393):
-// typing must not fire one listLibrary per keystroke.
+// Debounced value for server search inputs: typing must not fire one listLibrary per keystroke.
 import { useEffect, useState } from "react";
 
 export function useDebouncedValue(value: string, ms = 200): string {

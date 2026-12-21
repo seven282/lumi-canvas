@@ -31,10 +31,7 @@ export function Minimap(props: {
   const viewW = props.canvasW / props.viewport.k;
   const viewH = props.canvasH / props.viewport.k;
   const { scale, ox, oy } = layout;
-  const selectedSet = useMemo(
-    () => new Set(props.selectedIds),
-    [props.selectedIds],
-  );
+  const selectedSet = useMemo(() => new Set(props.selectedIds), [props.selectedIds],);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { selectedId } = props;
   useEffect(() => {
@@ -112,12 +109,7 @@ export function Minimap(props: {
         <span
           aria-hidden="true"
           className="absolute rounded-md border border-dim"
-          style={{
-            left: ox + viewX * scale,
-            top: oy + viewY * scale,
-            width: viewW * scale,
-            height: viewH * scale,
-          }}
+          style={{ left: ox + viewX * scale, top: oy + viewY * scale, width: viewW * scale, height: viewH * scale, }}
         />
       </Pressable>
     </div>

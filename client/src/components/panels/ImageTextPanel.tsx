@@ -1,6 +1,6 @@
-// Image editor text panel (v1.3.9 review split): shape/text layer
-// controls, split verbatim out of ImageEditor.tsx so every source
-// file stays under the 700-line cap. Receives the editor hook state.
+import type { ShowNotice } from "../../lib/app-shared";
+// Image editor text panel: shape/text layer controls, split verbatim out of ImageEditor.tsx so every source file
+// stays under the 700-line cap. Receives the editor hook state.
 import { FONT_PRESETS, MAX_OVERLAY_LAYERS, SHAPE_TYPES, newOverlayLayer } from "../../lib/card-layers";
 import { IMAGE_TEXT_PRESETS } from "../../lib/image-hash-annotations";
 import { TEXT_COLORS } from "../../lib/text-style";
@@ -14,7 +14,7 @@ import { SwatchColorInput, Textarea } from "../ui/Input";
 import { Slider } from "../ui/Toggles";
 export function ImageTextPanel(props: {
   ed: ReturnType<typeof useImageEditor>;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
 }) {
   const { tab, textLayers, setTextLayers, shapeLayers, setShapeLayers, selectedShapeId, setSelectedShapeId, setSelectedLayerId, selectedLayer, patchLayer } = props.ed;
   return (
@@ -87,9 +87,7 @@ export function ImageTextPanel(props: {
                 <IconButton
                   aria-label="删除这段文字"
                   onClick={() => {
-                    setTextLayers((prev) =>
-                      prev.filter((l) => l.id !== selectedLayer.id),
-                    );
+                    setTextLayers((prev) => prev.filter((l) => l.id !== selectedLayer.id),);
                     setSelectedLayerId(null);
                   }}
                   variant="danger" className="shrink-0 justify-center text-danger"
@@ -114,9 +112,7 @@ export function ImageTextPanel(props: {
                   aria-label={selectedLayer.bold ? "取消加粗" : "加粗"}
                   aria-pressed={selectedLayer.bold}
                   onClick={() =>
-                    patchLayer(selectedLayer.id, {
-                      bold: !selectedLayer.bold,
-                    })
+                    patchLayer(selectedLayer.id, { bold: !selectedLayer.bold, })
                   }
                   variant="toggle" active={selectedLayer.bold} className="justify-center"
                 >
@@ -126,9 +122,7 @@ export function ImageTextPanel(props: {
                   aria-label={selectedLayer.stroke ? "关闭描边" : "开启描边"}
                   aria-pressed={selectedLayer.stroke}
                   onClick={() =>
-                    patchLayer(selectedLayer.id, {
-                      stroke: !selectedLayer.stroke,
-                    })
+                    patchLayer(selectedLayer.id, { stroke: !selectedLayer.stroke, })
                   }
                   active={selectedLayer.stroke} size="md" className="px-3.5 py-2 text-label"
                 >
@@ -140,9 +134,7 @@ export function ImageTextPanel(props: {
                   大小
                 </span>
                 <Slider label="文字大小" min={0.02} max={0.18} step={0.002} value={selectedLayer.size} onChange={(v) =>
-                    patchLayer(selectedLayer.id, {
-                      size: v,
-                    })
+                    patchLayer(selectedLayer.id, { size: v, })
                   } />
               </div>
               <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="文字字体">
@@ -183,17 +175,12 @@ export function ImageTextPanel(props: {
                   <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-on-solid"
 
                     title="自定义文字颜色"
-                    style={{
-                      background:
-                        SWATCH_RAINBOW,
-                    }}
+                    style={{ background: SWATCH_RAINBOW, }}
 
                       aria-label="自定义文字颜色"
                       value={selectedLayer.color}
                       onChange={(e) =>
-                        patchLayer(selectedLayer.id, {
-                          color: e.target.value,
-                        })
+                        patchLayer(selectedLayer.id, { color: e.target.value, })
                       }
                     >
                     +

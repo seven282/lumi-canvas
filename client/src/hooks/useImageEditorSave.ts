@@ -7,20 +7,15 @@ import type { ImageEditorProps } from "../components/panels/ImageEditor";
 
 export function makeEditorPatchers(props: ImageEditorProps) {
   const { node } = props;
-  // Link a freshly created card back to its source. Failure is
-  // partial success (card exists, provenance link missing), so
-  // callers fold it into their closing notice instead of the
-  // link silently not existing.
+  // Link a freshly created card back to its source. Failure is partial success (card exists, provenance link
+  // missing), so callers fold it into their closing notice instead of the link silently not existing.
   const linkNewCard = async (
     fromId: number, toId: number, label: string,
   ): Promise<{ linked: boolean; edge: CanvasEdge | null; created: boolean }> => {
-    const link = await api
-      .createEdge({ boardId: node.boardId, fromId, toId, label })
-      .catch(() => null);
+    const link = await api .createEdge({ boardId: node.boardId, fromId, toId, label }) .catch(() => null);
     return { linked: link != null, edge: link?.edge ?? null, created: link?.created ?? false };
   };
-  // Land an editor result locally (151): created card + its
-  // uploaded image + provenance edge in one cache patch.
+  // Land an editor result locally (151): created card + its uploaded image + provenance edge in one cache patch.
   const patchCreatedCard = (
     created: CanvasNode,
     uploaded: Awaited<ReturnType<typeof api.uploadImage>> | null,

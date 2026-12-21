@@ -1,6 +1,5 @@
-// Lower timeline tracks (v1.6.60 split from TimelinePanel):
-// subtitle / audio / picture-in-picture rows aligned under
-// the video track, same windowing spacers.
+// Lower timeline tracks: subtitle / audio / picture-in-picture rows aligned under the video track, same windowing
+// spacers.
 import { AudioLines } from "lucide-react";
 import { parseDurationSeconds } from "../../lib/primitives";
 import { waveformPeaks } from "../../lib/node-utils";

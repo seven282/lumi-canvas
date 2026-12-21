@@ -1,10 +1,10 @@
 import { api } from "../api";
-import { boardStateKey, type BoardStateSnapshot } from "../lib/app-shared";
+import { boardStateKey, type BoardStateSnapshot, type ShowNotice, type LogClient } from "../lib/app-shared";
 import { t } from "../lib/i18n";
 import { errorMessageOf } from "../lib/observability";
-import { type UseQueryResult, type QueryClient } from "@tanstack/react-query";
+import type { UseQueryResult, QueryClient } from "@tanstack/react-query";
 import { useRef, useEffect, type RefObject } from "react";
-import { type CanvasNode, type CanvasEdge } from "../lib/types";
+import type { CanvasNode, CanvasEdge } from "../lib/types";
 
 /** Consecutive failures before the user is told (one transient
  *  network blip retries silently next cycle instead of alarming). */
@@ -15,10 +15,10 @@ export function useAutoSnapshots(props: {
   boardQuery: UseQueryResult<{ nodes: CanvasNode[]; edges: CanvasEdge[]; }, Error>;
   edges: CanvasEdge[];
   lastStateRef: RefObject<{ boardId: number; key: string; state: BoardStateSnapshot; } | null>;
-  logClient: (action: string, detail: string) => void;
+  logClient: LogClient;
   queryClient: QueryClient;
   serverNodes: CanvasNode[];
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; } | undefined) => void;
+  showNotice: ShowNotice;
 }) {
   const { activeBoardId, boardQuery, edges, lastStateRef, logClient, queryClient, serverNodes, showNotice } = props;
   // ---- Automatic version snapshots ---
@@ -54,12 +54,9 @@ export function useAutoSnapshots(props: {
           autoSnapKeyRef.current = key;
           failStreakRef.current = 0;
           notifiedRef.current = false;
-          // List refresh only: a failure here leaves a stale list
-          // until the panel reopens, it does not lose the snapshot,
-          // so it must not count toward the failure streak.
-          void queryClient
-            .invalidateQueries({ queryKey: ["snapshots", activeBoardId] })
-            .catch(() => undefined);
+          // List refresh only: a failure here leaves a stale list until the panel reopens, it does not lose the
+          // snapshot, so it must not count toward the failure streak.
+          void queryClient .invalidateQueries({ queryKey: ["snapshots", activeBoardId] }) .catch(() => undefined);
         })
         .catch((e: unknown) => {
           failStreakRef.current += 1;
@@ -93,10 +90,9 @@ export function useAutoSnapshots(props: {
       attempt(last.key, 5);
     }, 5 * 60_000);
     return () => window.clearInterval(timer);
-    // edges/serverNodes are read only for the opening snapshot key;
-    // re-running on every board change would reset the 5-minute
-    // timer and starve it. logClient/showNotice are stable enough
-    // (board-scoped / useCallback) and listed for correctness.
+    // edges/serverNodes are read only for the opening snapshot key; re-running on every board change would reset
+    // the 5-minute timer and starve it. logClient/showNotice are stable enough (board-scoped / useCallback) and
+    // listed for correctness.
   }, [activeBoardId, boardQuery.isPending, boardQuery.isError, logClient, showNotice]);
 
 }

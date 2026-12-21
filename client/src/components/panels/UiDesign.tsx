@@ -1,6 +1,5 @@
-// UI design mode UI: live frame preview on the canvas card + a
-// Figma-style editor dialog (component library / layer tree /
-// inspector / theme tokens / AI generate-revise-critique / export).
+// UI design mode UI: live frame preview on the canvas card + a Figma-style editor dialog (component library / layer
+// tree / inspector / theme tokens / AI generate-revise-critique / export).
 import type { PointerEvent as ReactPointerEvent } from "react"; import { ICON_SIZE } from "../../lib/tokens";
 import { ArrowDown, ArrowUp, Copy, LayoutDashboard, Trash2, X } from "lucide-react";
 import { useUiDesignEditor, type UiDesignEditorProps } from "../../hooks/useUiDesignEditor";
@@ -213,22 +212,15 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     ))}
                   </ChipRow>
                   {(() => {
-                    const active = variantsForType(selected.type).find(
-                      (v) => v.key === activeVariantKey(selected),
-                    );
+                    const active = variantsForType(selected.type).find((v) => v.key === activeVariantKey(selected),);
                     if (!active) return null;
-                    const sameType = design.elements.filter(
-                      (e) => !e.locked && active.types.includes(e.type),
-                    ).length;
+                    const sameType = design.elements.filter((e) => !e.locked && active.types.includes(e.type),).length;
                     if (sameType < 2) return null;
                     return (
                       <Button variant="ghost" size="sm" className="w-full"
                         aria-label={`把变体「${active.label}」套用到全部 ${sameType} 个同类元素`}
                         onClick={() => {
-                          const result = applyVariantToSameType(
-                            designRef.current.elements,
-                            active,
-                          );
+                          const result = applyVariantToSameType(designRef.current.elements, active,);
                           if (result.changed === 0) {
                             props.showNotice("同类元素已经都是这个变体了");
                             return;
@@ -342,9 +334,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
             downloadText={downloadText}
           />
         )}
-        {rightTab === "ai" && (
-          <UiDesignAiTab ed={ed} renderFindings={renderFindings} />
-        )}
+        {rightTab === "ai" && (<UiDesignAiTab ed={ed} renderFindings={renderFindings} />)}
         {rightTab === "checklist" && (
           <div className="space-y-3">
             <UiFlowCheck
@@ -358,9 +348,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
             <UiChecklistPanel design={design} readOnly={props.readOnly} onChange={commit} />
           </div>
         )}
-        {rightTab === "export" && (
-          <UiExportTab design={design} downloadText={downloadText} />
-        )}
+        {rightTab === "export" && (<UiExportTab design={design} downloadText={downloadText} />)}
       </div>
     </div>
   );
@@ -418,9 +406,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           pressed={previewDark}
           onClick={() => setPreviewDark((v) => !v)}
         />
-        {previewDark && (
-          <span role="status" className="text-xs text-dim">暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来</span>
-        )}
+        {previewDark && (<span role="status" className="text-xs text-dim">暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来</span>)}
         <span className="ml-1 text-xs font-medium text-dim">栅格</span>
         {UI_GRID_PRESETS.map((preset) => (
           <Chip
@@ -482,9 +468,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           className={`${reviewMode || mobileView === "canvas" ? "flex" : "hidden"} canvas-dots dot-grid-22 relative min-w-0 flex-1 items-start justify-center overflow-auto p-6 sm:flex`}
           onPointerDown={() => setSelectedId(null)}>
           <div className="relative shrink-0 shadow-panel"
-            style={{
-              width: previewW * scale, height: design.frame.h * scale,
-            }}>
+            style={{ width: previewW * scale, height: design.frame.h * scale, }}>
             <div className="absolute left-0 top-0 overflow-hidden"
               style={{
                 width: previewW, height: design.frame.h,

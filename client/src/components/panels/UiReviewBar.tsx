@@ -1,5 +1,4 @@
-// Design review bar （设计评审模式， v1.3.2): shown at the editor's
-// bottom in review mode (editing panels hidden) — score, verdict,
+// Design review bar （设计评审模式): shown at the editor's bottom in review mode (editing panels hidden) — score, verdict,
 // findings walk (tap to locate the element), and 评审报告 export.
 import { localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -8,13 +7,14 @@ import { ClipboardCheck, Download } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
 import { buildReviewReport, uiReview } from "../../lib/ui-review";
 import { Button, RowButton } from "../ui/Button";
+import type { ShowNotice } from "../../lib/app-shared";
 
 export function UiReviewBar(props: {
   design: UiDesign;
   title: string;
   onSelectElement: (id: string) => void;
   downloadText: (filename: string, text: string, mime?: string) => void;
-  showNotice: (text: string) => void;
+  showNotice: ShowNotice;
 }) {
   const review = uiReview(props.design);
   const [index, setIndex] = useState(0);
@@ -47,11 +47,7 @@ export function UiReviewBar(props: {
           onClick={() => {
             props.downloadText(
               `${props.title || props.design.name || "ui-design"}-评审报告.md`,
-              buildReviewReport(
-                props.design,
-                props.title,
-                new Date().toLocaleDateString(localeTag()),
-              ),
+              buildReviewReport(props.design, props.title, new Date().toLocaleDateString(localeTag()),),
               "text/markdown",
             );
             props.showNotice("评审报告已导出");

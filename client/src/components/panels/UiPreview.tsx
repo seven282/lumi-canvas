@@ -1,7 +1,6 @@
-// UI design element rendering （v1.2.3 split from UiDesign.tsx):
-// how one design element and a whole frame preview paint, shared
-// by the canvas card, the editor stage and the prototype player.
-import { type CSSProperties } from "react";
+// UI design element rendering （v1.2.3 split from UiDesign.tsx): how one design element and a whole frame preview
+// paint, shared by the canvas card, the editor stage and the prototype player.
+import type { CSSProperties } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { Bell, Calendar, Camera, Check, ChevronDown, CirclePlay, Clock, Download, File, Folder, Grid2x2, Heart, Home, Image as ImageIcon, Inbox, LayoutDashboard, Activity, ChevronRight, MapPin, MessageSquare, Moon, Music, Play, Plus, Search, Settings, Share2, Shield, ShoppingBag, Star, TrendingUp, User, Video, Zap } from "lucide-react";
 import { resolveColor, type UiDesign, type UiElement } from "../../lib/ui-design";

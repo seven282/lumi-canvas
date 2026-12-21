@@ -1,11 +1,10 @@
-// Layer editor (v1.3.9 review split): per-layer controls inside the
-// layers panel, split verbatim out of LayersPanel.tsx so every
-// source file stays under the 700-line cap.
+// Layer editor: per-layer controls inside the layers panel, split verbatim out of LayersPanel.tsx so every source
+// file stays under the 700-line cap.
 import { BLEND_MODES, type CardLayer, FONT_PRESETS, SHAPE_TYPES, builtinStateOf, hasCardImage, shapeStyleOf } from "../../lib/card-layers";
 import { ICON_SIZE } from "../../lib/tokens";
 import { contrastRatio } from "../../lib/primitives";
 import { primaryTextFieldOf } from "../../lib/node-utils";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { FIELDS } from "../../lib/fields";
 import { LayerSwatches } from "./LayerSwatches";
@@ -53,9 +52,7 @@ export function LayerEditor(props: {
             }}
             className="min-w-0 flex-1 rounded-full border border-transparent bg-surface-2 px-2.5 py-1.5 text-label text-text outline-none focus:border-accent"
           >
-            {BLEND_MODES.map((m) => (
-              <option key={m.key} value={m.key}>{m.label}</option>
-            ))}
+            {BLEND_MODES.map((m) => (<option key={m.key} value={m.key}>{m.label}</option>))}
           </Select>
         </label>
       </div>
@@ -67,9 +64,7 @@ export function LayerEditor(props: {
             else props.onPatchOverlay(card, layer.id, { shadow });
           }} />
       </label>
-      {layer.locked && (
-        <p className="text-xs text-dim">这一层已锁定，点锁图标解锁后才能改。</p>
-      )}
+      {layer.locked && (<p className="text-xs text-dim">这一层已锁定，点锁图标解锁后才能改。</p>)}
 
       {layer.id === "background" && (
         <>

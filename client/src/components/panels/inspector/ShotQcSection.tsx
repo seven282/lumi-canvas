@@ -4,18 +4,18 @@ import { suggestedShotDuration, voiceAlignment } from "../../../lib/voice-align"
 import { planSubtitleFix, shotQcChecks, qcSummary } from "../../../lib/video";
 import { planQcAutofill } from "../../../lib/shot-pipeline";
 import { hasCardImage } from "../../../lib/card-layers";
-import { type InspectorProps } from "../Inspector";
-import { type Dispatch, type SetStateAction } from "react";
+import type { InspectorProps } from "../Inspector";
+import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
-import { type CanvasNode } from "../../../lib/types";
+import type { CanvasNode, StringMap } from "../../../lib/types";
 import { Button, ToggleChip } from "../../ui/Button";
 
 export function ShotQcSection(input: {
-  data: Record<string, string>;
+  data: StringMap;
   node: CanvasNode;
   props: InspectorProps;
   qcOpen: boolean;
-  setData: Dispatch<SetStateAction<Record<string, string>>>;
+  setData: Dispatch<SetStateAction<StringMap>>;
   setQcOpen: Dispatch<SetStateAction<boolean>>;
 }) {
   const { data, node, props, qcOpen, setData, setQcOpen } = input;
@@ -50,9 +50,7 @@ export function ShotQcSection(input: {
                 <Button variant="primary" size="sm" className="mb-2 w-full"
                   aria-label="一键补齐镜头质检缺项：景别运镜光线节拍主体引用首尾帧负面词"
                   onClick={() => {
-                    const subject = props.allNodes.find(
-                      (n) => n.kind === "subject" || n.kind === "character",
-                    );
+                    const subject = props.allNodes.find((n) => n.kind === "subject" || n.kind === "character",);
                     const plan = planQcAutofill(data, {
                       linkedSubjects: props.linkedCharacters.length,
                       subjectCandidateId: subject?.id ?? null,
@@ -115,18 +113,11 @@ export function ShotQcSection(input: {
                 ))}
               </ul>
               {(() => {
-                // 配音对齐 + 镜头时长建议： linked voice audio is
-                // the witness, dialogue estimate is the fallback.
-                const audioSec = Math.max(
-                  0,
-                  ...props.linkedAudio.map((a) => audioDurationOf(a)),
-                );
+                // 配音对齐 + 镜头时长建议： linked voice audio is the witness, dialogue estimate is the fallback.
+                const audioSec = Math.max(0, ...props.linkedAudio.map((a) => audioDurationOf(a)),);
                 const shotSec = parseDurationSeconds(data.duration);
                 const align = voiceAlignment(shotSec, audioSec);
-                const suggestion = suggestedShotDuration({
-                  dialogue: data.dialogue,
-                  audioSec,
-                });
+                const suggestion = suggestedShotDuration({ dialogue: data.dialogue, audioSec, });
                 return (
                   <div className="mt-3 rounded-card bg-surface-2 px-3 py-2.5">
                     <p className="text-xs font-semibold">配音对齐</p>

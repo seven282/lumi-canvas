@@ -1,6 +1,5 @@
-// Shot duration distribution + voice script export （镜头时长分布 /
-// 配音稿导出， v1.3.1): bucket bars over the timeline's durations
-// and a readable 配音稿 (txt / Markdown) in shot order.
+// Shot duration distribution + voice script export （镜头时长分布 / 配音稿导出): bucket bars over the timeline's durations and
+// a readable 配音稿 (txt / Markdown) in shot order.
 import { localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";
 import { useState } from "react";
@@ -12,17 +11,16 @@ import { buildVoiceScript } from "../../lib/voice-script";
 import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
 import type { CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
+import type { ShowNotice } from "../../lib/app-shared";
 
 export function TimelineVoice(props: {
   shots: CanvasNode[];
   boardName: string;
-  showNotice: (text: string) => void;
+  showNotice: ShowNotice;
 }) {
   const [exporting, setExporting] = useState<string | null>(null);
   if (props.shots.length === 0) return null;
-  const dist = durationDistribution(
-    props.shots.map((s) => parseDurationSeconds(s.data.duration)),
-  );
+  const dist = durationDistribution(props.shots.map((s) => parseDurationSeconds(s.data.duration)),);
   const maxCount = Math.max(1, ...dist.buckets.map((b) => b.count));
   const exportScript = async (format: "txt" | "md") => {
     setExporting(format);

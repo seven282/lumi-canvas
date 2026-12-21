@@ -1,19 +1,11 @@
-// Pointer aux hooks (v1.3.9 review split): touch long-press menu
+// Pointer aux hooks: touch long-press menu
 import type { MenuKey } from "./useCanvasUiState";
-import { type ContextMenuState } from "../lib/app-shared";
+import type { ContextMenuState, AddNodeFn, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, SetIdState, SetBoolState, Setter, BoardChromeProps } from "../lib/app-shared";
 import { edgeScrollSpeed, smoothVelocity } from "../lib/layout-smart";
-import { type CanvasNode, type SnapGuides, type Viewport } from "../lib/types";
-import { type LockedGuide } from "../lib/canvas-groups";
-import { type UseMutationResult } from "@tanstack/react-query";
-import {
-useCallback,
-useEffect,
-useRef,
-type Dispatch,
-type PointerEvent as ReactPointerEvent,
-type RefObject,
-type SetStateAction,
-} from "react";
+import type { CanvasNode, SnapGuides, Viewport, NodeMap } from "../lib/types";
+import type { LockedGuide } from "../lib/canvas-groups";
+import type { UseMutationResult } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, type Dispatch, type PointerEvent as ReactPointerEvent, type RefObject, type SetStateAction } from "react";
 
 /** In-flight pointer drag shared by the canvas pointer hooks. */
 export interface CanvasDrag {
@@ -43,13 +35,11 @@ export interface CanvasDrag {
   viaHand?: boolean;
 }
 
-/** Props of useCanvasPointer (v1.4.0: moved here so the main
- *  hook file stays under the 600-line cap). */
-export interface CanvasPointerProps {
-  activeBoardId: number | null;
-  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+/** Props of useCanvasPointer. */
+export interface CanvasPointerProps extends BoardChromeProps {
+  addNode: AddNodeFn;
   animateViewport: (target: Viewport, baseMs?: number) => void;
-  batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
+  batchUpdateNodes: BatchUpdateNodesMutation;
   cancelViewportAnim: () => void;
   canvasRef: RefObject<HTMLDivElement | null>;
   closeMenus: (except?: MenuKey | undefined) => void;
@@ -57,30 +47,27 @@ export interface CanvasPointerProps {
   createEdge: UseMutationResult<{ id: number; }, Error, { boardId: number; fromId: number; toId: number; label?: string | undefined; }, unknown>;
   handToolRef: RefObject<boolean>;
   lockedGuides: LockedGuide[];
-  nodeById: Map<number, CanvasNode>;
-  nodes: CanvasNode[];
+  nodeById: NodeMap;
   overrides: Record<number, { x: number; y: number; w: number; h: number; }>;
   readOnly: boolean;
   selectedIds: number[];
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
-  setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
-  setDraggingId: Dispatch<SetStateAction<number | null>>;
-  setLayoutAnimating: Dispatch<SetStateAction<boolean>>;
+  setConnectFromId: SetIdState;
+  setContextMenu: Setter<ContextMenuState | null>;
+  setDraggingId: SetIdState;
+  setLayoutAnimating: SetBoolState;
   setMarquee: Dispatch<SetStateAction<{ x1: number; y1: number; x2: number; y2: number; } | null>>;
   setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
-  setPanning: Dispatch<SetStateAction<boolean>>;
+  setPanning: SetBoolState;
   setPointerWorld: Dispatch<SetStateAction<{ x: number; y: number; } | null>>;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setSelectedId: (id: number | null) => void;
-  setSelectedIdState: Dispatch<SetStateAction<number | null>>;
+  setSelectedEdgeId: SetIdState;
+  setSelectedIdState: SetIdState;
   setSelection: (ids: number[], primary?: number | null | undefined) => void;
-  setSnapGuides: Dispatch<SetStateAction<SnapGuides>>;
-  setTextToolArmed: Dispatch<SetStateAction<boolean>>;
-  setViewport: Dispatch<SetStateAction<Viewport>>;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  setSnapGuides: Setter<SnapGuides>;
+  setTextToolArmed: SetBoolState;
+  setViewport: Setter<Viewport>;
   spaceDownRef: RefObject<boolean>;
   textToolArmed: boolean;
-  updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
+  updateNode: UpdateNodeMutation;
   viewport: Viewport;
   viewportAnimRef: RefObject<number | null>;
   viewportRef: RefObject<Viewport>;
@@ -91,27 +78,22 @@ export function useLongPressMenu(args: {
   readOnly: boolean;
   screenToWorld: (clientX: number, clientY: number) => { x: number; y: number };
   selectedIds: number[];
-  setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
-  setDraggingId: Dispatch<SetStateAction<number | null>>;
+  setContextMenu: Setter<ContextMenuState | null>;
+  setDraggingId: SetIdState;
   setMarquee: Dispatch<
     SetStateAction<{ x1: number; y1: number; x2: number; y2: number } | null>
   >;
-  setPanning: Dispatch<SetStateAction<boolean>>;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setSelectedId: (id: number | null) => void;
-  setSelectedIdState: Dispatch<SetStateAction<number | null>>;
+  setPanning: SetBoolState;
+  setSelectedEdgeId: SetIdState;
+  setSelectedId: SetSelectedId;
+  setSelectedIdState: SetIdState;
 }) {
   const {
     dragRef, readOnly, screenToWorld, selectedIds, setContextMenu,
     setDraggingId, setMarquee, setPanning, setSelectedEdgeId,
     setSelectedId, setSelectedIdState,
   } = args;
-  const longPressRef = useRef<{
-    timer: number;
-    x: number;
-    y: number;
-    fired: boolean;
-  } | null>(null);
+  const longPressRef = useRef<{ timer: number; x: number; y: number; fired: boolean; } | null>(null);
 
   const cancelLongPress = useCallback(() => {
     if (longPressRef.current) {
@@ -168,16 +150,15 @@ export function useLongPressMenu(args: {
 export function useEdgeAutoScroll(args: {
   dragRef: RefObject<CanvasDrag | null>;
   canvasRef: RefObject<HTMLDivElement | null>;
-  setViewport: Dispatch<SetStateAction<Viewport>>;
+  setViewport: Setter<Viewport>;
   applyNodeDrag: (clientX: number, clientY: number) => void;
 }) {
   const { dragRef, canvasRef, setViewport, applyNodeDrag } = args;
   const edgeScrollRef = useRef<number | null>(null);
 
-  // so cards can be carried further than one screen on a phone.
-  // requestAnimationFrame + eased target speed + velocity smoothing:
-  // entering the edge zone starts gentle, pushing deeper goes faster,
-  // leaving the zone glides to a stop instead of lurching.
+  // so cards can be carried further than one screen on a phone. requestAnimationFrame + eased target speed +
+  // velocity smoothing: entering the edge zone starts gentle, pushing deeper goes faster, leaving the zone glides
+  // to a stop instead of lurching.
   const edgeVelRef = useRef({ vx: 0, vy: 0, last: 0 });
   const stopEdgeScroll = useCallback(() => {
     if (edgeScrollRef.current != null) {
@@ -238,7 +219,7 @@ export function useEdgeAutoScroll(args: {
   return { stopEdgeScroll, ensureEdgeScroll };
 }
 
-/** Pan-drag record factory (v1.4.0 split from useCanvasPointer). */
+/** Pan-drag record factory. */
 export function makePanDrag(args: {
   pointerId: number;
   clientX: number;

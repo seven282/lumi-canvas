@@ -2,9 +2,10 @@ import { api } from "../api";
 import { KIND_META } from "../lib/kind-meta";
 import { formatDuration } from "../lib/node-utils";
 import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
-import { type CanvasNode } from "../lib/types";
+import type { CanvasNode, StringMap } from "../lib/types";
 import { fileToBase64 } from "@hatch/space-sdk/client";
 import { useCallback, type RefObject } from "react";
+import type { ShowNotice, SetSelectedId, InvalidateBoard, RevealSpot } from "../lib/app-shared";
 
 export function useAudioUpload(props: {
   activeBoardId: number | null;
@@ -12,12 +13,12 @@ export function useAudioUpload(props: {
   audioTargetRef: RefObject<number | null>;
   centerWorld: () => { x: number; y: number; };
   findFreeSpot: (w: number, h: number, center: { x: number; y: number; }) => { x: number; y: number; };
-  invalidateBoard: (reason: string) => void;
+  invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
   markFreshNode: (id: number) => void;
-  revealSpot: (x: number, y: number, w: number, h: number) => void;
-  setSelectedId: (id: number | null) => void;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  revealSpot: RevealSpot;
+  setSelectedId: SetSelectedId;
+  showNotice: ShowNotice;
 }) {
   const {
     activeBoardId, audioInputRef, audioTargetRef, centerWorld, findFreeSpot, invalidateBoard, patchBoard,
@@ -107,7 +108,7 @@ export function useAudioUpload(props: {
         const { dataBase64, mimeType } = await fileToBase64(file);
         // Some Android pickers report no MIME type; infer from the
         // extension so the server's magic-byte check sees the truth.
-        const extMime: Record<string, string> = {
+        const extMime: StringMap = {
           mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4",
           ogg: "audio/ogg", aac: "audio/aac", flac: "audio/flac",
           webm: "audio/webm",

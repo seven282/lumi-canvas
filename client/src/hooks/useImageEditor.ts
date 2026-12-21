@@ -1,6 +1,5 @@
-// Component engineering (v1.3.3): image-editor state + canvas ops
-// split verbatim from ImageEditor.tsx — see docs/COMPONENTS.md.
-// Behaviour unchanged; the component keeps only the dialog JSX.
+// Component engineering: image-editor state + canvas ops split verbatim from ImageEditor.tsx — see
+// docs/COMPONENTS.md. Behaviour unchanged; the component keeps only the dialog JSX.
 import { api } from "../api";
 import { fetchRequired } from "../lib/export-fetch";
 import { upscaleCanvas, upscaleCanvasAsync } from "../lib/anim-export";
@@ -35,9 +34,7 @@ export function useImageEditor(props: ImageEditorProps) {
   const [crop, setCrop] = useState({ x: 0.1, y: 0.1, w: 0.8, h: 0.8 });
   const [aspect, setAspect] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
-  const [annotations, setAnnotations] = useState<Annotation[]>(() =>
-    parseAnnotations(node.data),
-  );
+  const [annotations, setAnnotations] = useState<Annotation[]>(() => parseAnnotations(node.data),);
   const [draft, setDraft] = useState<Annotation | null>(null);
   const [strokes, setStrokes] = useState<BrushStroke[]>([]);
   const [brushColor, setBrushColor] = useState(CONTENT_BRAND);
@@ -81,15 +78,11 @@ export function useImageEditor(props: ImageEditorProps) {
   const shapeDragRef = useRef<{ id: string; dx: number; dy: number } | null>(null);
   const [selectedLayerId, setSelectedLayerId] = useState<number | null>(null);
   const layerSeqRef = useRef(100);
-  const layerDragRef = useRef<{ id: number; dx: number; dy: number } | null>(
-    null,
-  );
+  const layerDragRef = useRef<{ id: number; dx: number; dy: number } | null>(null,);
   const selectedLayer =
     textLayers.find((l) => l.id === selectedLayerId) ?? null;
   const patchLayer = (id: number, patch: Partial<ImageTextLayer>) =>
-    setTextLayers((prev) =>
-      prev.map((l) => (l.id === id ? { ...l, ...patch } : l)),
-    );
+    setTextLayers((prev) => prev.map((l) => (l.id === id ? { ...l, ...patch } : l)),);
   const dragRef = useRef<{
     mode: "move" | "resize" | "new" | "annotate";
     startFx: number;
@@ -184,12 +177,7 @@ export function useImageEditor(props: ImageEditorProps) {
       return;
     }
     if (tab === "annotate") {
-      dragRef.current = {
-        mode: "annotate",
-        startFx: fx,
-        startFy: fy,
-        startBox: { x: fx, y: fy, w: 0, h: 0 },
-      };
+      dragRef.current = { mode: "annotate", startFx: fx, startFy: fy, startBox: { x: fx, y: fy, w: 0, h: 0 }, };
       setDraft({ x: fx, y: fy, w: 0, h: 0, note: "" });
       return;
     }
@@ -287,17 +275,7 @@ export function useImageEditor(props: ImageEditorProps) {
     canvas.height = Math.max(1, Math.round(crop.h * ih));
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    ctx.drawImage(
-      img,
-      crop.x * iw,
-      crop.y * ih,
-      crop.w * iw,
-      crop.h * ih,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
+    ctx.drawImage(img, crop.x * iw, crop.y * ih, crop.w * iw, crop.h * ih, 0, 0, canvas.width, canvas.height,);
     return canvas;
   };
 
@@ -355,13 +333,8 @@ export function useImageEditor(props: ImageEditorProps) {
       return;
     }
     const existingOrder = cardLayersOf(node).map((l) => l.id);
-    const kept = existingOrder.filter(
-      (id) => !id.startsWith("ov-") || overlays.some((o) => o.id === id),
-    );
-    const order = [
-      ...kept,
-      ...overlays.map((o) => o.id).filter((id) => !kept.includes(id)),
-    ];
+    const kept = existingOrder.filter((id) => !id.startsWith("ov-") || overlays.some((o) => o.id === id),);
+    const order = [...kept, ...overlays.map((o) => o.id).filter((id) => !kept.includes(id)),];
     setBusy(true);
     try {
       if (mode === "self") {
@@ -528,18 +501,14 @@ export function useImageEditor(props: ImageEditorProps) {
       }
       props.onClose();
     } catch (e) {
-      props.showNotice(
-        e instanceof Error ? e.message : "保存图片失败，请再试一次",
-      );
+      props.showNotice(e instanceof Error ? e.message : "保存图片失败，请再试一次",);
     } finally {
       setBusy(false);
     }
   };
 
   const saveAnnotations = (makeComment: boolean) =>
-    saveEditorAnnotations({
-      props, annotations, busy, setBusy, linkNewCard, makeComment,
-    });
+    saveEditorAnnotations({ props, annotations, busy, setBusy, linkNewCard, makeComment, });
   return {
     node,
     tab, setTab, upscaleOnly, img, setImg, loadError, setLoadError, stageSize, setStageSize, stageRef, crop, setCrop, aspect, setAspect, busy, setBusy, annotations, setAnnotations, draft, setDraft, strokes, setStrokes, brushColor, setBrushColor, brushSize, setBrushSize, brushErase, setBrushErase, maskStrokes, setMaskStrokes, inpaintText, setInpaintText, inpaintError, setInpaintError, paintingRef, textLayers, setTextLayers, shapeLayers, setShapeLayers, selectedShapeId, setSelectedShapeId, shapeDragRef, selectedLayerId, setSelectedLayerId, layerSeqRef, layerDragRef, selectedLayer, patchLayer, dragRef, iw, ih, scale, rect, toFraction, applyAspect, onStagePointerDown, onStagePointerMove, onStagePointerUp, paintStrokes, buildCanvas, tabLabel, saveEditorLayers, applyImage, saveAnnotations,

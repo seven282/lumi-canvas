@@ -1,28 +1,27 @@
 // Generation queue hook — see docs/COMPONENTS.md.
 import { api } from "../api";
-import { type GenJob, type BatchGenState, GENERATABLE_KINDS } from "../lib/app-shared";
-import { shouldAutoRetryGeneration } from "../lib/generation-queue";
+import { type GenJob, type BatchGenState, GENERATABLE_KINDS, type ShowNotice, type InvalidateBoard, type LogClient, type SetBoolState, type SetIdState, type Setter } from "../lib/app-shared";
+import { shouldAutoRetryGeneration, generationPriorityLabel, prioritizeGenerationTargets } from "../lib/generation-queue";
 import { classifyGenerationFailure } from "../lib/generation-failure";
-import { generationPriorityLabel, prioritizeGenerationTargets } from "../lib/generation-queue";
 import { batchVariantJobs } from "../lib/style-presets";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
-import { type CanvasEdge, type CanvasNode } from "../lib/types";
+import type { CanvasEdge, CanvasNode, NodeMap } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { attachGeneratedThumbnail } from "../lib/generated-thumbnail";
-import { useCallback, useRef, type RefObject, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useRef, type RefObject } from "react";
 
 export function useGenerationQueue(props: {
   batchCancelRef: RefObject<boolean>; batchGen: BatchGenState | null;
   batchSkipRef: RefObject<Set<string>>; edges: CanvasEdge[];
-  invalidateBoard: (reason: string) => void; patchBoard: PatchBoard;
-  logClient: (action: string, detail: string) => void;
-  markFreshNode: (id: number) => void; nodeById: Map<number, CanvasNode>;
-  nodes: CanvasNode[]; setBatchGen: Dispatch<SetStateAction<BatchGenState | null>>;
-  setGeneratingId: Dispatch<SetStateAction<number | null>>;
-  setQueueExpanded: Dispatch<SetStateAction<boolean>>;
-  setQueueNow: Dispatch<SetStateAction<number>>;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  invalidateBoard: InvalidateBoard; patchBoard: PatchBoard;
+  logClient: LogClient;
+  markFreshNode: (id: number) => void; nodeById: NodeMap;
+  nodes: CanvasNode[]; setBatchGen: Setter<BatchGenState | null>;
+  setGeneratingId: SetIdState;
+  setQueueExpanded: SetBoolState;
+  setQueueNow: Setter<number>;
+  showNotice: ShowNotice;
 }) {
   const {
     batchCancelRef, batchGen, batchSkipRef, edges, invalidateBoard, patchBoard, logClient,
@@ -98,8 +97,7 @@ export function useGenerationQueue(props: {
           } catch (firstError) {
             const message = firstError instanceof Error ? firstError.message : "";
             if (batchCancelRef.current || !shouldAutoRetryGeneration(message, 0)) throw firstError;
-            // Transient failure: one automatic retry after a short
-            // backoff, visible in the queue as 第 2 次尝试.
+            // Transient failure: one automatic retry after a short backoff, visible in the queue as 第 2 次尝试.
             setBatchGen((prev) => prev
               ? { ...prev, items: prev.items.map((it) => it.key === job.key ? { ...it, attempts: 1 } : it) }
               : prev);
@@ -109,8 +107,7 @@ export function useGenerationQueue(props: {
           }
           results.set(job.key, r.node.id);
           markFreshNode(r.node.id);
-          // Land each result locally as it arrives (151) —
-          // the queue used to refetch the whole board per job.
+          // Land each result locally as it arrives (151) — the queue used to refetch the whole board per job.
           patchOrRefetch(patchBoard, invalidateBoard, { nodes: [r.node], edges: [r.edge] });
           attachGeneratedThumbnail(r.node.id, r.node.imageBlobKey, r.node.imageUrl,
             (patch) => patchOrRefetch(patchBoard, invalidateBoard,
@@ -118,9 +115,7 @@ export function useGenerationQueue(props: {
           patchItem(job.key, "done");
         } catch (error) {
           failed.push({ id: job.nodeId, title: job.title });
-          const failure = classifyGenerationFailure(
-            error instanceof Error ? error.message : "",
-          );
+          const failure = classifyGenerationFailure(error instanceof Error ? error.message : "",);
           setBatchGen((prev) => prev
             ? { ...prev, items: prev.items.map((it) => it.key === job.key
                 ? { ...it, status: "failed" as const, errorLabel: failure.label, errorHint: failure.hint, errorFallback: failure.fallbackHint }
@@ -138,11 +133,8 @@ export function useGenerationQueue(props: {
 
   const runBatchGenerate = useCallback(
     async (targets: CanvasNode[]) => {
-      // Priority order: pinned → favourite → characters/subjects
-      // before shots, so the important art lands first.
-      const queue = prioritizeGenerationTargets(
-        targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),
-      );
+      // Priority order: pinned → favourite → characters/subjects before shots, so the important art lands first.
+      const queue = prioritizeGenerationTargets(targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),);
       if (queue.length === 0) {
         showNotice("选中的卡里没有可生成的（人物/镜头/参考图/提示词）");
         return;
@@ -174,13 +166,11 @@ export function useGenerationQueue(props: {
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
 
-  // Batch variants （批量变体）: every selected card fans out into
-  // directed variations (composition / light / ...) in one queue.
+  // Batch variants （批量变体）: every selected card fans out into directed variations (composition / light /...) in one
+  // queue.
   const runBatchVariants = useCallback(
     async (targets: CanvasNode[]) => {
-      const queue = prioritizeGenerationTargets(
-        targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),
-      );
+      const queue = prioritizeGenerationTargets(targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),);
       if (queue.length === 0) {
         showNotice("选中的卡里没有可生成的（人物/镜头/参考图/提示词）");
         return;
@@ -189,9 +179,7 @@ export function useGenerationQueue(props: {
         showNotice("生成队列正在跑，等这一批跑完");
         return;
       }
-      const jobs = batchVariantJobs(
-        queue.map((n) => ({ id: n.id, title: n.title || KIND_META[n.kind].label })),
-      );
+      const jobs = batchVariantJobs(queue.map((n) => ({ id: n.id, title: n.title || KIND_META[n.kind].label })),);
       const results = await runGenerationQueue(
         "批量变体",
         jobs.map((job) => ({
