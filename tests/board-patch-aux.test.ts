@@ -5,6 +5,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   patchBoardData,
+  patchOrRefetch,
   removeBoardEdges,
   removeBoardNodes,
   upsertBoardEdges,
@@ -96,5 +97,26 @@ describe("subject-aux 解析（条目 60）", () => {
     expect(parseRefIdList("3,1,3,0,-2,abc,2,9")).toEqual([3, 1, 2]);
     expect(parseRefIdList(undefined)).toEqual([]);
     expect(parseRefIdList("")).toEqual([]);
+  });
+});
+
+describe("patchOrRefetch (v1.6.55)", () => {
+  test("patches locally when cached, refetch fallback only without cache", () => {
+    const reasons: string[] = [];
+    const invalidate = (r: string) => reasons.push(r);
+    let cached: BoardData | undefined = board();
+    const patchBoard = (fn: (old: BoardData | undefined) => BoardData | null, rev = 0) => {
+      const next = fn(cached);
+      if (!cached || !next) return false;
+      cached = { ...next, rev: next.rev + rev };
+      return true;
+    };
+    patchOrRefetch(patchBoard, invalidate, { nodes: [node(4)] });
+    expect(cached!.nodes.map((n) => n.id)).toEqual([1, 2, 3, 4]);
+    expect(cached!.rev).toBe(8);
+    expect(reasons).toEqual([]);
+    cached = undefined;
+    patchOrRefetch(patchBoard, invalidate, { removeNodeIds: [1] }, 2);
+    expect(reasons).toEqual(["no-cache-fallback"]);
   });
 });

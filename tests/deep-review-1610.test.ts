@@ -251,7 +251,7 @@ describe("v1.6.14/15 touch, keyboard, components", () => {
       "useDialogKeyboard(props.onClose",
     );
     expect(read("client/src/styles/chrome.css")).toContain(
-      "button { min-height: var(--touch); }",
+      "button, .menu-item,",
     );
   });
 
@@ -266,9 +266,9 @@ describe("v1.6.14/15 touch, keyboard, components", () => {
 });
 
 describe("v1.6.16 perf/docs/pagination", () => {
-  test("API docs cover every action file (74 actions)", () => {
+  test("API docs cover every action file (75 actions)", () => {
     const api = read("docs/API.md");
-    expect(api).toContain("共 74 个 action");
+    expect(api).toContain("共 75 个 action");
     for (const name of ["generateUiDesign", "listBookmarks", "saveSubjectAsset"]) {
       expect(api).toContain(name);
     }

@@ -20,7 +20,6 @@ import {
   presetNameOf,
   randomSeed,
   removeGenPreset,
-  seedPromptSuffix,
   upsertGenPreset,
 } from "../client/src/lib/generation-presets";
 import {
@@ -96,12 +95,10 @@ describe("grouping + locked guides", () => {
 });
 
 describe("seed reuse + presets", () => {
-  test("seed normalisation and prompt suffix", () => {
+  test("seed normalisation", () => {
     expect(normalizeSeed(" 0042 ")).toBe("42");
     expect(normalizeSeed("abc")).toBe("");
     expect(normalizeSeed(undefined)).toBe("");
-    expect(seedPromptSuffix("42")).toBe(", seed: 42");
-    expect(seedPromptSuffix("")).toBe("");
     expect(randomSeed(() => 0.5)).toBe("1073741823");
   });
 

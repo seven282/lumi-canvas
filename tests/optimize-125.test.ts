@@ -19,6 +19,7 @@ import {
   templateVarsOf,
 } from "../client/src/lib/prompt-template";
 import {
+  drawWatermark,
   normalizeWatermark,
   watermarkAnchor,
   watermarkFontPx,
@@ -133,6 +134,29 @@ describe("watermark geometry", () => {
     expect(a.x).toBeLessThan(1000);
     expect(a.y).toBeLessThan(800);
     expect(watermarkAnchor("center", 1000, 800, 36)).toEqual({ x: 500, y: 400 });
+    expect(watermarkAnchor("bottom-left", 1000, 800, 36).x).toBeLessThan(500);
+    expect(watermarkAnchor("top-right", 1000, 800, 36).y).toBeLessThan(400);
+    expect(watermarkAnchor("tile", 1000, 800, 36)).toEqual({ x: 500, y: 400 });
+  });
+  test("drawWatermark burns single + tile marks, empty is a no-op", () => {
+    const calls: string[] = [];
+    const ctx = {
+      save: () => calls.push("save"), restore: () => calls.push("restore"),
+      translate: () => calls.push("translate"), rotate: () => calls.push("rotate"),
+      fillText: (t: string) => calls.push(`text:${t}`),
+    } as unknown as CanvasRenderingContext2D;
+    drawWatermark(ctx, 1000, 800, { text: "lumi", position: "bottom-right", opacity: 45 });
+    expect(calls).toEqual(["save", "text:lumi", "restore"]);
+    calls.length = 0;
+    drawWatermark(ctx, 1000, 800, { text: "lumi", position: "tile", opacity: 45 });
+    expect(calls[0]).toBe("save");
+    expect(calls).toContain("translate");
+    expect(calls.filter((c) => c === "text:lumi").length).toBeGreaterThan(1);
+    expect(calls[calls.length - 1]).toBe("restore");
+    calls.length = 0;
+    drawWatermark(ctx, 1000, 800, { text: "  ", position: "center", opacity: 45 });
+    drawWatermark(ctx, 0, 800, { text: "lumi", position: "center", opacity: 45 });
+    expect(calls).toEqual([]);
   });
 });
 

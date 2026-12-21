@@ -36,6 +36,7 @@ import type { Ctx } from "@hatch/space-sdk";
 export const VIEWER_READ_ACTIONS = new Set([
   "getWorkspace",
   "getBoard",
+  "getBoardViewport",
   "getSnapshotPreview",
   "getSyncStatus",
   "getHealth",

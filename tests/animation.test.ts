@@ -10,7 +10,7 @@ import {
   animSettingsOf,
   animSettingsToData,
   animTransform,
-  encodeGif,
+  createGifEncoder,
   exportDurationSec,
   extractWebpFramePayload,
   muxAnimatedWebp,
@@ -130,6 +130,18 @@ function solidFrame(w: number, h: number, rgba: [number, number, number, number]
     data[i + 3] = rgba[3];
   }
   return { rgba: data, width: w, height: h, delayMs };
+}
+
+
+// encodeGif wrapper retired v1.6.55 (dead export); tests drive
+// the production streaming encoder directly.
+function encodeGif(frames: GifFrameInput[], opts: { loop: boolean }): Uint8Array {
+  const enc = createGifEncoder({
+    width: frames[0]!.width, height: frames[0]!.height, loop: opts.loop,
+    sampleFrames: frames.map((f) => f.rgba),
+  });
+  for (const f of frames) enc.addFrame(f.rgba, f.delayMs);
+  return enc.finish();
 }
 
 describe("GIF encoder", () => {

@@ -6,7 +6,7 @@
 // boundary validation (lengths, enums, defaults, the
 // optimistic-lock datetime refine) is tested with the handler,
 // exactly as the runtime invokes it. Coverage is counted by
-// action name and asserted at the measured 74 of 74 at the
+// action name and asserted at the measured 75 of 75 at the
 // bottom (fix 280): the AI/generation actions run against
 // injected fakes (ctx.tool.generate_media, ctx.inference,
 // ctx.agent.spawnTask, setByokFetchForTest) instead of a live
@@ -550,12 +550,48 @@ describe("integration: AI actions with fake inference (item 59)", () => {
 });
 
 
+describe("integration: getBoardViewport rect paging (v1.6.55)", () => {
+  test("rect intersection, paging, incident edges, totals, bad rect/board", async () => {
+    const ctx = makeCtx();
+    const { id: boardId } = await call(Actions.createBoard, ctx, { name: "视口" });
+    const mk = (title: string, x: number, y: number) =>
+      call(Actions.createNode, ctx, {
+        boardId, kind: "note", title, x, y, w: 200, h: 200,
+        color: "orange", data: {},
+      });
+    const a = await mk("内", 0, 0);
+    const b = await mk("边上", 900, 0); // intersects maxX=1000
+    const far = await mk("外", 5000, 5000);
+    await call(Actions.createEdge, ctx, { boardId, fromId: a.node.id, toId: far.node.id });
+    await call(Actions.createEdge, ctx, { boardId, fromId: a.node.id, toId: b.node.id });
+    const page1 = await call(Actions.getBoardViewport, ctx, {
+      boardId, minX: 0, minY: 0, maxX: 1000, maxY: 1000, limit: 1, offset: 0,
+    });
+    expect([page1.totalInRect, page1.totalNodes, page1.totalEdges]).toEqual([2, 3, 2]);
+    expect(page1.nodes).toHaveLength(1);
+    expect(page1.rev).toBeGreaterThan(0);
+    const page2 = await call(Actions.getBoardViewport, ctx, {
+      boardId, minX: 0, minY: 0, maxX: 1000, maxY: 1000, limit: 1, offset: 1,
+    });
+    const ids = [...page1.nodes, ...page2.nodes].map((n: { id: number }) => n.id);
+    expect(new Set(ids).size).toBe(2);
+    expect(ids).not.toContain(far.node.id);
+    // Incident edges: page holding card a sees both edges.
+    const all = await call(Actions.getBoardViewport, ctx, { boardId, minX: 0, minY: 0, maxX: 1000, maxY: 1000 });
+    expect(all.edges).toHaveLength(2);
+    const empty = await call(Actions.getBoardViewport, ctx, { boardId, minX: -9000, minY: -9000, maxX: -8000, maxY: -8000 });
+    expect([empty.nodes.length, empty.totalInRect]).toEqual([0, 0]);
+    await expect(call(Actions.getBoardViewport, ctx, { boardId, minX: 100, minY: 0, maxX: 0, maxY: 100 })).rejects.toThrow();
+    await expect(call(Actions.getBoardViewport, ctx, { boardId: 999999, minX: 0, minY: 0, maxX: 100, maxY: 100 })).rejects.toThrow();
+  });
+});
+
 registerGenerationCases({ call, makeCtx, seedBoard, PNG_1PX });
 
 describe("integration: action coverage count (fix 280)", () => {
-  test("all 74 of 74 actions exercised through schema + handler (floor only rises)", () => {
+  test("all 75 of 75 actions exercised through schema + handler (floor only rises)", () => {
     const total = Object.keys(Actions).length;
-    expect(total).toBe(74);
-    expect(coveredActions.size).toBeGreaterThanOrEqual(74);
+    expect(total).toBe(75);
+    expect(coveredActions.size).toBeGreaterThanOrEqual(75);
   });
 });

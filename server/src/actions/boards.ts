@@ -1,12 +1,14 @@
 // Boards actions (split from actions.ts; see docs/COMPONENTS.md).
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { coordSchema, dataInSchema, payloadWithinBudget, remapDataRefs, zOrderSchema } from "../core";
 import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, okResponse, edgeOut, fullNodeSchema, fullEdgeSchema, captureBoardPayload, replaceBoardStateInternal, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention, batchWithBoardCountCap } from "../shared";
 import { idSchema, boardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
 import { isReadOnlyViewer } from "../viewer-guard";
+const BOARD_GONE = "这个项目不存在了，可能已在其他设备删除。";
+
 export const boardActions = {
   getWorkspace: defineAction({
     description: "列出所有项目画布；还没有项目时自动建一个空项目。",
@@ -86,7 +88,7 @@ export const boardActions = {
         .where(eq(schema.boards.id, args.id))
         .returning({ id: schema.boards.id });
       if (renamed.length === 0) {
-        throw new Error("这个项目不存在了，可能已在其他设备删除。");
+        throw new Error(BOARD_GONE);
       }
       await logActivity(ctx, args.id, "项目改名", `改名为「${args.name}」`);
       ctx.invalidateQueries();
@@ -220,7 +222,7 @@ export const boardActions = {
       // empty board with rev=0, indistinguishable from a real
       // empty project (getSyncStatus already throws).
       if (!boardRow) {
-        throw new Error("这个项目不存在了，可能已在其他设备删除。");
+        throw new Error(BOARD_GONE);
       }
       const totalNodes = nodeTotal?.n ?? nodeRows.length;
       const totalEdges = edgeTotal?.n ?? edgeRows.length;
@@ -236,6 +238,84 @@ export const boardActions = {
           toId: e.toId,
           label: e.label ?? "",
         })),
+      };
+    },
+  }),
+  getBoardViewport: defineAction({
+    description:
+      "按世界坐标范围分页读取画布一角的卡片与连线（平移增量同步用；整板读取仍走 getBoard）。",
+    request: z.object({
+      boardId: idSchema,
+      minX: coordSchema,
+      minY: coordSchema,
+      maxX: coordSchema,
+      maxY: coordSchema,
+      limit: z.number().int().min(1).max(1000).default(500),
+      offset: z.number().int().min(0).max(100000).default(0),
+    }).refine((v) => v.minX <= v.maxX && v.minY <= v.maxY),
+    response: z.object({
+      nodes: z.array(nodeOut),
+      // Edges incident to this page's cards (either endpoint),
+      // so a merged slice never references a card the client
+      // has not seen in some page of the same rect.
+      edges: z.array(edgeOut),
+      rev: z.number(),
+      // Cards intersecting the rect (all pages) vs board totals:
+      // the client pages until offset+nodes reaches totalInRect
+      // before it may treat absence as deletion (reconcile).
+      totalInRect: z.number(),
+      totalNodes: z.number(),
+      totalEdges: z.number(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const inRect = and(
+        eq(schema.nodes.boardId, args.boardId),
+        lt(schema.nodes.x, args.maxX),
+        gt(sql`${schema.nodes.x} + ${schema.nodes.w}`, args.minX),
+        lt(schema.nodes.y, args.maxY),
+        gt(sql`${schema.nodes.y} + ${schema.nodes.h}`, args.minY),
+      );
+      const [[rectTotal], [nodeTotal], [edgeTotal], nodeRows, [boardRow]] =
+        await Promise.all([
+          db.select({ n: count() }).from(schema.nodes).where(inRect),
+          db.select({ n: count() }).from(schema.nodes)
+            .where(eq(schema.nodes.boardId, args.boardId)),
+          db.select({ n: count() }).from(schema.edges)
+            .where(eq(schema.edges.boardId, args.boardId)),
+          db.select().from(schema.nodes).where(inRect)
+            .orderBy(asc(schema.nodes.z), asc(schema.nodes.id))
+            .limit(args.limit ?? 500).offset(args.offset ?? 0),
+          db.select({ rev: schema.boards.rev }).from(schema.boards)
+            .where(eq(schema.boards.id, args.boardId)).limit(1),
+        ]);
+      if (!boardRow) {
+        throw new Error(BOARD_GONE);
+      }
+      const pageIds = nodeRows.map((n) => n.id);
+      const edgeRows = pageIds.length === 0 ? [] : await db
+        .select().from(schema.edges)
+        .where(and(
+          eq(schema.edges.boardId, args.boardId),
+          or(
+            inArray(schema.edges.fromId, pageIds),
+            inArray(schema.edges.toId, pageIds),
+          ),
+        ))
+        .orderBy(asc(schema.edges.id))
+        .limit(MAX_BOARD_EDGES);
+      return {
+        nodes: await nodesToOut(ctx, nodeRows),
+        edges: edgeRows.map((e) => ({
+          id: e.id,
+          fromId: e.fromId,
+          toId: e.toId,
+          label: e.label ?? "",
+        })),
+        rev: boardRow.rev,
+        totalInRect: rectTotal?.n ?? nodeRows.length,
+        totalNodes: nodeTotal?.n ?? nodeRows.length,
+        totalEdges: edgeTotal?.n ?? edgeRows.length,
       };
     },
   }),
