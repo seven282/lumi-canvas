@@ -1,4 +1,3 @@
-// Card-kind registry entry type (leaf module, review #350 breaks kind-meta <-> kind-meta-adapter type cycle).
 import type { ReactNode } from "react";
 import type { FieldDef, StringMap } from "./types";
 

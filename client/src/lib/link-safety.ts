@@ -82,7 +82,6 @@ const TRAILING_PUNCT = /[.,;:!?]+$/;
 
 function trimToken(token: string): string {
 let out = token.replace(TRAILING_PUNCT, "");
-// Drop closing brackets the sentence added, keep balanced ones that belong to the URL itself (…/wiki/A_(b)).
 for (const [open, close] of [["(", ")"], ["[", "]"], ["{", "}"]] as const) {
 while (
 out.endsWith(close) &&

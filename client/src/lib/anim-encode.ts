@@ -1,9 +1,7 @@
-// GIF89a / animated WebP encoders: pure byte encoders, re-exported by animation.ts so importers keep one entry. No
 // DOM, no React.
 
 // ---- GIF89a encoder ---
 // Median-cut palette (255 colours + 1 transparent index), full-frame
-// disposal-to-background so transparent stickers composite cleanly,
 // NETSCAPE2.0 loop extension. Written from the GIF89a spec; no
 // dependency, runs on the phone.
 
@@ -184,7 +182,6 @@ export function muxAnimatedWebp(
   vp8x.set(u24(opts.height - 1), 7);
   chunks.push(chunk("VP8X", vp8x));
 
-  // ANIM: transparent background (BGRA), loop count 0 = forever.
   const anim = new Uint8Array(6);
   const loopCount = opts.loop ? 0 : 1;
   anim[4] = loopCount & 0xff;

@@ -9,8 +9,6 @@ import { fileToBase64 } from "@hatch/space-sdk/client";
 import { loadImageElement, parseAnnotations } from "./image-hash-annotations";
 import { CONTENT_PAPER } from "./tokens";
 
-// Image upload processing: large photos downscale/compress in-browser before upload, thumbnail alongside (cards
-// render it, previews load full). Transparent PNGs stay PNG; GIFs keep animation (thumbnail from first frame).
 export interface ProcessedImage {
   dataBase64: string;
   mimeType: string;
@@ -91,7 +89,6 @@ export async function referencePayloadFor(
       ctx.fillStyle = CONTENT_PAPER;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      // 参考图标注： burn the numbered circles into this copy so the vision description can tie each note to its spot.
       if (marks.length) drawAnnotationMarks(ctx, canvas.width, canvas.height, marks);
       const out = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
       if (!out) return undefined;

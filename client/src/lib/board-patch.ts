@@ -1,4 +1,3 @@
-// Local board-cache patching: apply edits to the cached board instead of refetching. Untouched nodes keep identity
 // (memo/history/offline cache share references).
 import type { Board, BoardData, CanvasEdge, CanvasNode } from "./types";
 

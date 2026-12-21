@@ -1,4 +1,3 @@
-// Lottie support: import JSON onto a card, preset -> Lottie file, player reference for exported code. Pure, tested.
 
 import { escapeHtml, isRecord } from "./primitives";
 import { animPresetOf, animProgressAt, animTransform, exportDurationSec, type AnimSettings } from "./animation";
@@ -55,7 +54,6 @@ export function sanitizeLottie(value: unknown): {
   data: unknown; expressions: number; externalAssets: number;
 } {
   let expressions = 0, externalAssets = 0, nodes = 0;
-  // Fix 264: past depth/node budget, drop subtree (never raw).
   const walk = (v: unknown, depth: number): unknown => {
     if (v == null || typeof v !== "object") return v;
     if (depth > 64 || ++nodes > 200_000) return null;
@@ -156,7 +154,6 @@ export function lottieSummaryOf(data: Record<string, string>): string {
   return bits.join(" · ");
 }
 
-// Preset -> Lottie: one image layer keyframed from the same preset math as GIF export, 30fps, dense sampling.
 
 type Keyframe = {
   t: number;

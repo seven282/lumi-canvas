@@ -1,4 +1,3 @@
-// Streaming GIF encoder (perf item 20), split from anim-encode
 import { lzwEncode, medianCutPalette, type Rgb } from "./anim-encode";
 
 export interface GifStreamEncoder {

@@ -61,7 +61,6 @@ export function reduceLottiePlayback(
       return {
         ...state,
         reducedMotion: event.value,
-        // A fresh reduced-motion request outranks an earlier manual play; dropping to auto lets autoplay resume
         // when the setting is turned back off. Manual pause stays manual.
         intent:
           event.value && state.intent === "play" ? "auto" : state.intent,

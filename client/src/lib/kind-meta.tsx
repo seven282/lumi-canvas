@@ -1,4 +1,3 @@
-// Card-kind registry: label, icon, default size/colour/title and the property-form fields for every card kind.
 // Single source used by the toolbar, asset list, inspector, search and exports (docs/COMPONENTS.md).
 import { AudioLines, CirclePlay, Clapperboard, FileText, Fingerprint, Frame, ImagePlus, LayoutDashboard, MessageSquarePlus, PersonStanding, Shapes, StickyNote, Type } from "lucide-react";
 import { ICON_SIZE, CONTENT_INK, CONTENT_SHAPE_FILL } from "./tokens";

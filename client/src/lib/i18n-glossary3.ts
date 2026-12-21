@@ -2,7 +2,7 @@
 export const GLOSSARY_C = `
 的=|了=|把=|被=|将=will|已=already|已经=already|正在=|正=|会=will|可以=can|可=can|能=can|不能=cannot|不会=will not|不要=do not
 别=do not|没=no|没有=none|无=none|不=not|不是=is not|是=is|有=has|还有=also|也=also|都=all|只=only|仅=only|就=|还=still|再=again
-先=first|后=after|之后=afterwards|或者=or|或=or|和=and|与=and|及=and|但=but|若=if|则=then|这=this|这个=this|这些=these|那=that
+先=first|后=after|之后=afterwards|或者=or|或=or|和=and|与=and|但=but|若=if|则=then|这=this|这个=this|这些=these|那=that
 这里=here|哪=which|哪个=which|什么=what|怎么=how|几=several|每个=each|每=each|所有=all|任何=any|任意=any|一=a|一个=a|一张=a|一次=once
 一下=|一点=a little|里=in|里面=inside|内=inside|外=outside|旁边=beside|之间=between|中间=middle|当前=current|现在=now
 马上=right away|立即=immediately|随时=any time|一直=always|有时=sometimes|很=very|更=more|最=most|比较=relatively|略=slightly

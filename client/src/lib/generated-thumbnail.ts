@@ -1,5 +1,3 @@
-// Review #437: attach a client-derived thumbnail to an AI generated image. Fire-and-forget: the card already shows
-// the full image; the thumb only makes later renders cheap. A stale imageBlobKey is refused server-side, so a slow
 // thumb never lands on a newer picture.
 import { api } from "../api";
 import { fetchRequired } from "./export-fetch";

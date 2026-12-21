@@ -5,7 +5,6 @@ import { sanitizeFileBase } from "./primitives";
 import { loadImageElement } from "./image-hash-annotations";
 import type { Kind } from "./types";
 
-// Picture animation rendering (DOM side): draw frames, encode GIF/WebP/MP4-or-WebM on-device. Math in animation.ts.
 
 export const ANIMATABLE_KINDS: Kind[] = ["image", "character", "subject", "shot"];
 
@@ -117,7 +116,6 @@ export async function renderAnimatedBlob(
 
     const plan = animFramePlan(settings, format);
     if (format === "gif") {
-      // Streaming encode: palette from two samples, one frame at a time. Blob worker first; failure re-runs on the
       // main thread with yields.
       const drawAt = (i: number) => {
         const elapsed = (i / plan.count) * plan.durationSec;

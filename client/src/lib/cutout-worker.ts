@@ -1,12 +1,9 @@
-// Cutout worker offload (code-review item 26): see cutout.ts for the pixel engine. Helpers are exported from
 // cutout.ts solely so they can be serialised into the Blob worker here.
 import { blurAlphaOnce, clampNum, colorDistance, cutoutFromPixels, dilateAlpha, erodeAlpha, fillSmallHoles, medianOf, peelGroundShadow, peelStickerOutline, refineAlphaEdge, removeSpeckles, type CutoutOptions, type CutoutResult } from "./cutout";
 
-// ---- Worker offload (code-review item 26) ---
 // cutoutFromPixels is several synchronous passes over up to ~3.2M
 // pixels; on the main thread every slider tick froze the UI on old
 // phones. Same Blob-worker pattern as lib/gif-worker: serialise the
-// pure helpers + engine into a worker, probe with a real round-trip,
 // and ANY failure (CSP, old WebView, minifier renaming) falls back
 // to the identical main-thread computation. Never throws.
 

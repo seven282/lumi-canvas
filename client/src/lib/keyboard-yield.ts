@@ -61,7 +61,6 @@ export function shouldYieldNativeKey(
     return true;
   }
   if (!isInteractiveTarget(info)) return false;
-  // A focused card keeps arrow-key nudging (canvas behaviour); its own handler owns Space/Enter selection, Tab
   // moves on to the next focusable element natively.
   if (info.isCard && key.startsWith("Arrow")) return false;
   return true;

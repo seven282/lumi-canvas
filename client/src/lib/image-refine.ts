@@ -127,7 +127,6 @@ export function splitLayerPixels(
     subject[o + 1] = rgba[o + 1] ?? 0;
     subject[o + 2] = rgba[o + 2] ?? 0;
     subject[o + 3] = Math.round(a * (rgba[o + 3] ?? 255));
-    // Background keeps the original where the subject is absent and fades to the backdrop colour under the subject.
     background[o] = Math.round((rgba[o] ?? 0) * (1 - a) + bg[0] * a);
     background[o + 1] = Math.round((rgba[o + 1] ?? 0) * (1 - a) + bg[1] * a);
     background[o + 2] = Math.round((rgba[o + 2] ?? 0) * (1 - a) + bg[2] * a);

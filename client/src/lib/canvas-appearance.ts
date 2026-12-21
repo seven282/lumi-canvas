@@ -47,7 +47,6 @@ export function batchStackPatches(
   const others = all.filter((n) => !targetIds.has(n.id));
   if (others.length === 0) return [];
   const ordered = [...targets].sort((a, b) => a.z - b.z || a.id - b.id);
-  // Already entirely above/below everything else: keep the existing z gaps instead of rewriting them for nothing.
   if (
     mode === "front" && Math.min(...ordered.map((n) => n.z)) > Math.max(...others.map((n) => n.z))
   ) {

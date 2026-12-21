@@ -1,4 +1,3 @@
-// Generation failure classification: turn a raw error message into a category + a next step the user can act on,
 // shown per job in the generation queue instead of a bare 失败.
 
 export type GenerationFailureKind =

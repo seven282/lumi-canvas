@@ -1,4 +1,3 @@
-// Kanban board view （看板视图): the same cards grouped by their status mark into workflow columns. Pure grouping here;
 // the dialog renders it and moves cards by writing data.status.
 import { CARD_STATUSES, cardStatusOf, type CardStatusKey } from "./card-status";
 import { compareByDue, dueState, overdueCards, todayKey } from "./card-due";

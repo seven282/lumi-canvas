@@ -1,4 +1,3 @@
-// Edge routing with obstacle avoidance: connections route around cards instead of crossing them.
 
 export interface EdgeRect {
   x: number;
@@ -60,8 +59,6 @@ export function routeEdge(
     dir,
     avoided: 0,
   };
-  // Corridor: the horizontal span between the anchors, padded. A card blocks only if the straight anchor-to-anchor
-  // line passes through it (sampled at the card's centre x) — cards merely near the line keep the plain curve.
   const loX = Math.min(x1, x2);
   const hiX = Math.max(x1, x2);
   if (hiX - loX < 40) return plain;

@@ -8,28 +8,12 @@ export interface AiProviderPreset {
   defaultModel: string;
 }
 
-export const AI_PROVIDER_PRESETS: AiProviderPreset[] = [
-  { key: "openai", label: "OpenAI", baseUrl: "https://api.openai.com/v1", modelHint: "如 gpt-4o-mini", defaultModel: "gpt-4o-mini" },
-  { key: "deepseek", label: "DeepSeek", baseUrl: "https://api.deepseek.com", modelHint: "如 deepseek-chat", defaultModel: "deepseek-chat" },
-  { key: "qwen", label: "通义千问", baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", modelHint: "如 qwen-plus", defaultModel: "qwen-plus" },
-  { key: "kimi", label: "Kimi", baseUrl: "https://api.moonshot.cn/v1", modelHint: "如 moonshot-v1-8k", defaultModel: "moonshot-v1-8k" },
-  { key: "zhipu", label: "智谱 GLM", baseUrl: "https://open.bigmodel.cn/api/paas/v4", modelHint: "如 glm-4-flash", defaultModel: "glm-4-flash" },
-  { key: "openrouter", label: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1", modelHint: "如 openai/gpt-4o-mini", defaultModel: "openai/gpt-4o-mini" },
-  { key: "custom", label: "自定义", baseUrl: "", modelHint: "填服务商给的模型名", defaultModel: "" },
-];
+export const AI_PROVIDER_PRESETS: AiProviderPreset[] = ([["openai","OpenAI","https://api.openai.com/v1","如 gpt-4o-mini","gpt-4o-mini"],["deepseek","DeepSeek","https://api.deepseek.com","如 deepseek-chat","deepseek-chat"],["qwen","通义千问","https://dashscope.aliyuncs.com/compatible-mode/v1","如 qwen-plus","qwen-plus"],["kimi","Kimi","https://api.moonshot.cn/v1","如 moonshot-v1-8k","moonshot-v1-8k"],["zhipu","智谱 GLM","https://open.bigmodel.cn/api/paas/v4","如 glm-4-flash","glm-4-flash"],["openrouter","OpenRouter","https://openrouter.ai/api/v1","如 openai/gpt-4o-mini","openai/gpt-4o-mini"],["custom","自定义","","填服务商给的模型名",""]] as [string,string,string,string,string][]).map(([key,label,baseUrl,modelHint,defaultModel])=>({key,label,baseUrl,modelHint,defaultModel}));
 
 /** Image-to-video vendors: same config table and settings dialog as chat models; the composer picker filters these
  *  out, the timeline 图生视频 dialog lists only these. Base URLs are the vendor roots the server adapters append their
  *  native paths to — all editable. */
-export const VIDEO_PROVIDER_PRESETS: AiProviderPreset[] = [
-  { key: "kling", label: "可灵 Kling · 视频", baseUrl: "https://api.klingai.com", modelHint: "Key 填 AK:SK 或静态 API Key", defaultModel: "kling-v2-1" },
-  { key: "seedance", label: "即梦 Seedance · 视频", baseUrl: "https://ark.cn-beijing.volces.com", modelHint: "火山方舟控制台开通的模型 ID", defaultModel: "doubao-seedance-2-0-260128" },
-  { key: "vidu", label: "Vidu · 视频", baseUrl: "https://api.vidu.cn", modelHint: "如 viduq2 / viduq2-pro", defaultModel: "viduq2" },
-  { key: "wanxiang", label: "通义万相 · 视频", baseUrl: "https://dashscope.aliyuncs.com", modelHint: "如 wan2.6-i2v-flash（不收主体参考图）", defaultModel: "wan2.6-i2v-flash" },
-  { key: "hailuo", label: "海螺 Hailuo · 视频", baseUrl: "https://api.minimaxi.com", modelHint: "如 MiniMax-Hailuo-02（S2V 才收参考图）", defaultModel: "MiniMax-Hailuo-02" },
-  { key: "veo", label: "Veo · 视频", baseUrl: "https://generativelanguage.googleapis.com/v1beta", modelHint: "Gemini API Key，参考图需 8 秒", defaultModel: "veo-3.1-generate-preview" },
-  { key: "custom-video", label: "自定义视频", baseUrl: "", modelHint: "OpenAI 兼容 /videos/generations 形状", defaultModel: "" },
-];
+export const VIDEO_PROVIDER_PRESETS: AiProviderPreset[] = ([["kling","可灵 Kling · 视频","https://api.klingai.com","Key 填 AK:SK 或静态 API Key","kling-v2-1"],["seedance","即梦 Seedance · 视频","https://ark.cn-beijing.volces.com","火山方舟控制台开通的模型 ID","doubao-seedance-2-0-260128"],["vidu","Vidu · 视频","https://api.vidu.cn","如 viduq2 / viduq2-pro","viduq2"],["wanxiang","通义万相 · 视频","https://dashscope.aliyuncs.com","如 wan2.6-i2v-flash（不收主体参考图）","wan2.6-i2v-flash"],["hailuo","海螺 Hailuo · 视频","https://api.minimaxi.com","如 MiniMax-Hailuo-02（S2V 才收参考图）","MiniMax-Hailuo-02"],["veo","Veo · 视频","https://generativelanguage.googleapis.com/v1beta","Gemini API Key，参考图需 8 秒","veo-3.1-generate-preview"],["custom-video","自定义视频","","OpenAI 兼容 /videos/generations 形状",""]] as [string,string,string,string,string][]).map(([key,label,baseUrl,modelHint,defaultModel])=>({key,label,baseUrl,modelHint,defaultModel}));
 
 export const isVideoProviderKey = (key: string): boolean =>
   VIDEO_PROVIDER_PRESETS.some((p) => p.key === key);

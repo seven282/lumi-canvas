@@ -1,4 +1,3 @@
-// Inline Blob-worker attempt for GIF encoding (perf review item 20):
 import { lzwEncode, medianCutPalette } from "./anim-encode";
 import { createGifEncoder } from "./gif-stream";
 

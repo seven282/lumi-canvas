@@ -30,7 +30,6 @@ export function alignCards(
     case "top": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round(minY) }));
     case "bottom": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round(maxY - c.h) }));
     case "middle-y": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round((minY + maxY) / 2 - c.h / 2) }));
-    // 双轴居中: one step to the selection bounding-box centre on both axes — exactly the center-x x and the middle-y y,
     // same reference box.
     case "center-both": return cards.map((c) => ({
       id: c.id,

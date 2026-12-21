@@ -57,8 +57,6 @@ export function shapeStyleData(style: ShapeStyle): StringMap {
   };
 }
 
-// Card-internal layers （卡内图层）: 图层 belongs to ONE card (background/image/text/shapes/stroke); canvas-wide card
-// stacking is the separate 卡片列表. Built-in layer state in data.layerState; user overlays in data.layers (movable,
 // never burned into the image; export merges them); order (bottom-first) in data.layerOrder.
 
 export type CardLayerType = "background" | "image" | "text" | "shape" | "stroke";

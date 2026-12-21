@@ -43,7 +43,6 @@ export function parseDurationSeconds(raw: string | undefined): number {
     return Number.isFinite(first) ? Math.min(first, MAX_DURATION_SEC) : 0;
   }
   let total = withUnit.reduce((sum, t) => sum + t.value * (DURATION_UNIT_SEC[t.unit ?? ""] ?? 0), 0,);
-  // Trailing bare number after 分 / 时 reads as the next smaller unit: "1分30" = 1m30s, "1小时30" = 1h30m. After 秒 it is
   // ambiguous (frames?) and ignored.
   const last = tokens[tokens.length - 1];
   const prev = tokens[tokens.length - 2];

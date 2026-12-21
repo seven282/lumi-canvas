@@ -141,7 +141,6 @@ export async function renderCanvasPng(
     }
   }
 
-  // Load card images as blobs first so the canvas stays untainted. at most 5 fetch+decodes at once, thumbnail first
   // (full image only as fallback), decoded near the drawn size instead of holding every original in memory.
   const images = new Map<number, { src: CanvasImageSource; w: number; h: number }>();
   const objectUrls: string[] = [];
@@ -452,7 +451,6 @@ export async function renderCanvasPng(
     ctx.restore();
     ctx.restore();
 
-    // Title above the card only, like the canvas top label — the card body starts straight with its content.
     ctx.save();
     ctx.fillStyle = dim;
     ctx.font = `500 12px ${fontFamily}`;

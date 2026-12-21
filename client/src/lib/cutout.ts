@@ -1,4 +1,3 @@
-// Cutout pixel engine: pure RGBA-in/alpha-out background removal.
 // No DOM — canvas wrappers live in the export hooks.
 import { clampNum } from "./primitives";
 import { colorDistance, medianOf } from "./cutout-color";
@@ -423,7 +422,6 @@ export function cutoutFromPixels(
   const refined = refineAlphaEdge(alpha, w, h, opts.shrink, opts.feather);
   alpha.set(refined);
 
-  // Colour decontamination: un-blend the backdrop out of semi-transparent edge pixels so no white halo remains.
   if (opts.decontaminate > 0.01) {
     const strength = clampNum(opts.decontaminate, 0, 1);
     for (let idx = 0; idx < n; idx++) {

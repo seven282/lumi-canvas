@@ -1,4 +1,3 @@
-// Chrome/panel memo comparator: ignore callback props (render-affecting state also arrives as data props); small
 // plain objects compare by value. Stops pan/zoom re-rendering the tree.
 type Props = Record<string, unknown>;
 

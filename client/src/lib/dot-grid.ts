@@ -1,5 +1,4 @@
 // Dot-grid layer geometry: dots on their own oversized layer so
-// pan/zoom transforms it instead of repainting a background.
 export const DOT_LAYER_INSET = 160;
 
 export function dotGridLayer(

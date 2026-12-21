@@ -71,7 +71,6 @@ export function snapDelta(
       best.y = { adjust, guide, label, bias };
     }
   };
-  // Locked reference guides （参考线锁定） snap with priority (bias < 1 wins near-ties against card alignment).
   for (const guide of lockedGuides) {
     if (guide.axis === "x") {
       for (const anchor of anchorsX) {
@@ -83,8 +82,6 @@ export function snapDelta(
       }
     }
   }
-  // Candidate prefilter: a card can only influence the result if an x-anchor is within snap range of the drag box
-  // (alignment/spacing on X), a y-anchor is (Y), or it sits within the 480px gap-measure range. Everything else is
   // skipped in both passes below — exact superset, results unchanged.
   const maxGap = Math.max(...gapCandidates);
   const candidates = nodes.filter((o) => {

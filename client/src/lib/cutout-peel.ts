@@ -1,4 +1,3 @@
-// Cutout peel passes: sticker outline, ground shadow, interior-hole protection. Pure alpha-in/out; serialised into
 // the Blob worker — helpers must stay self-contained.
 import { clampNum } from "./primitives";
 import { colorDistance } from "./cutout-color";
@@ -88,9 +87,7 @@ export function peelGroundShadow(
     }
   }
   if (opaque === 0 || bottom < 0) return;
-  // Ground shadow sits under the feet: lower 45% of the subject.
   const bandTop = top + Math.floor((bottom - top + 1) * 0.55);
-  // Warm contact shadow between the feet reaches saturation ~45; subject fur/feet sit far above that, so the window
   // can open this wide in the lower band only.
   const maxSat = 20 + 28 * clampNum(strength, 0, 1);
   const shadowLike = (idx: number): boolean => {
@@ -101,7 +98,6 @@ export function peelGroundShadow(
     const b = src[p + 2] ?? 0;
     const mn = Math.min(r, g, b);
     if (Math.max(r, g, b) - mn > maxSat) return false;
-    // Semi-transparent grey residue at any brightness, or an opaque shadow core that is grey but not near-black
     // (near-black opaque = shoe / dark foot, keep it).
     return (alpha[idx] ?? 0) < 0.95 || mn >= 110;
   };
@@ -213,7 +209,6 @@ export function fillSmallHoles(
       }
     }
     if (hole.length > maxHole) continue;
-    // A larger hole whose colour is the backdrop itself is a real gap (between the feet, under an arm), not eaten
     // subject — leave it transparent.
     if (hole.length > 256) {
       let distSum = 0;

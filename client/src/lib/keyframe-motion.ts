@@ -71,13 +71,7 @@ export const removePropKeyframe = (raw: string | undefined, t: number) =>
 
 /* ---- Cubic bezier easing (graph-editor handles) ---- */
 export interface Bezier { x1: number; y1: number; x2: number; y2: number }
-export const BEZIER_PRESETS: { key: string; label: string; bezier: Bezier }[] = [
-  { key: "linear", label: "线性", bezier: { x1: 0, y1: 0, x2: 1, y2: 1 } },
-  { key: "ease-in", label: "缓入", bezier: { x1: 0.42, y1: 0, x2: 1, y2: 1 } },
-  { key: "ease-out", label: "缓出", bezier: { x1: 0, y1: 0, x2: 0.58, y2: 1 } },
-  { key: "ease-in-out", label: "缓入缓出", bezier: { x1: 0.42, y1: 0, x2: 0.58, y2: 1 } },
-  { key: "s-curve", label: "S 曲线", bezier: { x1: 0.65, y1: 0, x2: 0.35, y2: 1 } },
-];
+export const BEZIER_PRESETS = ([["linear","线性",0,0,1,1],["ease-in","缓入",0.42,0,1,1],["ease-out","缓出",0,0,0.58,1],["ease-in-out","缓入缓出",0.42,0,0.58,1],["s-curve","S 曲线",0.65,0,0.35,1]] as [string,string,number,number,number,number][]).map(([key,label,x1,y1,x2,y2])=>({key,label,bezier:{x1,y1,x2,y2}}));
 export function bezierOf(data: StringMap): Bezier {
   const parts = (data.bezier ?? "").split(",").map(Number);
   if (parts.length === 4 && parts.every(Number.isFinite)) {
@@ -163,12 +157,7 @@ export function parseSpeedKeyframes(raw: string | undefined): SpeedKeyframe[] {
 }
 export const serializeSpeedKeyframes = (frames: SpeedKeyframe[]): string =>
   frames.length ? JSON.stringify([...frames].sort((a, b) => a.t - b.t)) : "";
-export const SPEED_PRESETS: { key: string; label: string; frames: SpeedKeyframe[] }[] = [
-  { key: "slow-fast-slow", label: "慢-快-慢", frames: [{ t: 0, speed: 0.6 }, { t: 50, speed: 1.6 }, { t: 100, speed: 0.6 }] },
-  { key: "ramp-in", label: "渐入加速", frames: [{ t: 0, speed: 0.5 }, { t: 100, speed: 1.5 }] },
-  { key: "ramp-out", label: "渐出减速", frames: [{ t: 0, speed: 1.5 }, { t: 100, speed: 0.5 }] },
-  { key: "normal", label: "匀速", frames: [] },
-];
+export const SPEED_PRESETS = ([["slow-fast-slow","慢-快-慢",[[0,0.6],[50,1.6],[100,0.6]]],["ramp-in","渐入加速",[[0,0.5],[100,1.5]]],["ramp-out","渐出减速",[[0,1.5],[100,0.5]]],["normal","匀速",[]]] as [string,string,[number,number][]][]).map(([key,label,frames])=>({key,label,frames:frames.map(([t,speed])=>({t,speed}))}));
 export function sampleSpeed(frames: SpeedKeyframe[], t: number): number {
   if (!frames.length) return 1;
   const at = clamp(t, 0, 100);
@@ -216,18 +205,8 @@ export function snapKeyframeT(
 }
 
 /* ---- PiP / mask transition presets （画中画 + 蒙版） ---- */
-// Default join (v1.6.62 去翻页感）: dissolve+zoom, then circle;
 // directional wipes = page turn, optional-only, listed last.
-export const PIP_TRANSITIONS = [
-  { key: "cut", label: "硬切·动作匹配（默认）" },
-  { key: "cross", label: "交叉溶解" },
-  { key: "dissolve", label: "叠化+缩放" },
-  { key: "mask-circle", label: "圆形扩散" },
-  { key: "pip-zoom", label: "画中画缩放" },
-  { key: "pip-fade", label: "画中画淡入" },
-  { key: "mask-linear", label: "线性蒙版擦除（可选）" },
-  { key: "mask-diagonal", label: "斜切蒙版（可选）" },
-] as const;
+export const PIP_TRANSITIONS = ([["cut", "硬切·动作匹配（默认）"], ["cross", "交叉溶解"], ["dissolve", "叠化+缩放"], ["mask-circle", "圆形扩散"], ["pip-zoom", "画中画缩放"], ["pip-fade", "画中画淡入"], ["mask-linear", "线性蒙版擦除（可选）"], ["mask-diagonal", "斜切蒙版（可选）"]] as const).map(([key,label])=>({key,label}));
 /** Directional wipes: sweep one way across the frame, the page-turn feel — opt-in only, QC suggests circle. */
 export const DIRECTIONAL_TRANSITIONS: readonly string[] = ["mask-linear", "mask-diagonal",];
 export const isDirectionalTransition = (key: string): boolean =>
@@ -255,11 +234,7 @@ export const cutOffsetOf = (data: StringMap): number => {
   return Number.isFinite(v) && data.cutOffset?.trim()
     ? clamp(v, -1, 1) : 0;
 };
-export const TRANS_ALIGNS = [
-  { key: "center", label: "居中切点" },
-  { key: "start", label: "始于切点" },
-  { key: "end", label: "终于切点" },
-] as const;
+export const TRANS_ALIGNS = ([["center", "居中切点"], ["start", "始于切点"], ["end", "终于切点"]] as const).map(([key,label])=>({key,label}));
 export type TransAlign = (typeof TRANS_ALIGNS)[number]["key"];
 export const transAlignOf = (data: StringMap): TransAlign =>
   data.transAlign === "start" || data.transAlign === "end"
@@ -345,7 +320,6 @@ export function smoothIssues(
   const issues: SmoothIssue[] = [];
   shots.forEach((shot, i) => {
     const d = shot.data;
-    // 去闪烁： brightness peak / character-size jump across the join flickers even under a dissolve; align to previous.
     if (i > 0) {
       const prev = shots[i - 1]!.data;
       const b = brightnessOf(d); const pb = brightnessOf(prev);

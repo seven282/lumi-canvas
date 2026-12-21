@@ -45,9 +45,9 @@ export const BATCH_VARIANT_COUNT = 2;
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.6.71";
+export const APP_VERSION = "1.6.72";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "审查13轮剩余8项接管：类型环清零、墓碑宽限删图、首开最近切片、覆盖与断言棘轮";
+  "多轨剪辑器节点：预览/三轨/智能字幕/片段重拍与框选重生成";

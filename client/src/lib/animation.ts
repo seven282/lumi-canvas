@@ -31,21 +31,7 @@ export interface AnimPreset {
   fit: "camera" | "contain";
 }
 
-export const ANIM_PRESETS: AnimPreset[] = [
-  { key: "none", label: "无动画", hint: "静态图片", group: "镜头", loop: "loop", easing: "smooth", fit: "contain" },
-  { key: "kenburns", label: "推拉摇移", hint: "缓慢推近并横移，照片变视频", group: "镜头", loop: "pingpong", easing: "smooth", fit: "camera" },
-  { key: "zoom-in", label: "推近", hint: "镜头慢慢推向主体", group: "镜头", loop: "pingpong", easing: "smooth", fit: "camera" },
-  { key: "zoom-out", label: "拉远", hint: "从特写拉开到全景", group: "镜头", loop: "pingpong", easing: "smooth", fit: "camera" },
-  { key: "pan", label: "摇移", hint: "镜头左右横扫画面", group: "镜头", loop: "pingpong", easing: "smooth", fit: "camera" },
-  { key: "breathe", label: "呼吸", hint: "轻轻起伏，活着的感觉", group: "表情", loop: "loop", easing: "smooth", fit: "contain" },
-  { key: "float", label: "浮动", hint: "上下飘浮带一点摆动", group: "表情", loop: "loop", easing: "smooth", fit: "contain" },
-  { key: "bounce", label: "弹跳", hint: "落地压扁、腾空拉长", group: "表情", loop: "loop", easing: "smooth", fit: "contain" },
-  { key: "wiggle", label: "摇摆", hint: "左右晃头，卖萌专用", group: "表情", loop: "loop", easing: "smooth", fit: "contain" },
-  { key: "heartbeat", label: "心跳", hint: "咚咚两下放大", group: "表情", loop: "loop", easing: "smooth", fit: "contain" },
-  { key: "shake", label: "抖动", hint: "气到发抖，耷拉眼专用", group: "表情", loop: "loop", easing: "linear", fit: "contain" },
-  { key: "spin", label: "旋转", hint: "整圈转一圈", group: "表情", loop: "loop", easing: "linear", fit: "contain" },
-  { key: "flash", label: "闪烁", hint: "明暗闪两下，提醒注意", group: "表情", loop: "loop", easing: "smooth", fit: "contain" },
-];
+export const ANIM_PRESETS: AnimPreset[] = ([["none","无动画","静态图片","镜头","loop","smooth","contain"],["kenburns","推拉摇移","缓慢推近并横移，照片变视频","镜头","pingpong","smooth","camera"],["zoom-in","推近","镜头慢慢推向主体","镜头","pingpong","smooth","camera"],["zoom-out","拉远","从特写拉开到全景","镜头","pingpong","smooth","camera"],["pan","摇移","镜头左右横扫画面","镜头","pingpong","smooth","camera"],["breathe","呼吸","轻轻起伏，活着的感觉","表情","loop","smooth","contain"],["float","浮动","上下飘浮带一点摆动","表情","loop","smooth","contain"],["bounce","弹跳","落地压扁、腾空拉长","表情","loop","smooth","contain"],["wiggle","摇摆","左右晃头，卖萌专用","表情","loop","smooth","contain"],["heartbeat","心跳","咚咚两下放大","表情","loop","smooth","contain"],["shake","抖动","气到发抖，耷拉眼专用","表情","loop","linear","contain"],["spin","旋转","整圈转一圈","表情","loop","linear","contain"],["flash","闪烁","明暗闪两下，提醒注意","表情","loop","smooth","contain"]] as [AnimPresetKey,string,string,AnimPreset["group"],AnimLoop,AnimEasing,AnimPreset["fit"]][]).map(([key,label,hint,group,loop,easing,fit])=>({key,label,hint,group,loop,easing,fit}));
 
 export function animPresetOf(key: string | undefined): AnimPreset {
   return ANIM_PRESETS.find((p) => p.key === key) ?? ANIM_PRESETS[0]!;

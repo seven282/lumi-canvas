@@ -1,4 +1,3 @@
-// Merged-film export: canvas-render shots segment by segment (camera, transition, subtitle), mix linked audio via
 // WebAudio, record MP4/WebM. Plan math: lib/shot-pipeline.ts.
 import { loadImageElement } from "./image-hash-annotations";
 import { fetchRequired } from "./export-fetch";
@@ -140,7 +139,6 @@ export async function exportMergedFilm(
   if (!streamFn || typeof MediaRecorder === "undefined") {
     throw new Error("这个浏览器不支持录制成片，换 Chrome/Edge 再试");
   }
-  // Audio mix: decode each linked clip, schedule at its aligned start with gain + fades into the recording stream.
   let audioCtx: AudioContext | null = null;
   const tracks: MediaStreamTrack[] = [
     ...streamFn.call(canvas, Math.max(...shots.map((x) => exportFpsOf(x.data)), 30)).getVideoTracks(),
@@ -203,7 +201,6 @@ export async function exportMergedFilm(
     const segData = shotById.get(seg.shotId)?.data ?? {};
     const bezier = bezierOf(segData);
     const propFrames = parsePropKeyframes(segData.propKeyframes);
-    // Speed curve remaps source time; property keyframes run on output time so the authored move keeps its timing.
     const sourceProgress = remapSpeedProgress(parseSpeedKeyframes(segData.speedKeyframes), progress,);
     const kf = samplePropKeyframe(propFrames, progress * 100, bezier);
     const camera = segData.camera ?? "";
@@ -243,7 +240,6 @@ export async function exportMergedFilm(
         );
       }
     }
-    // Join (v1.6.62 去翻页感 + v1.6.63 去闪烁）: default true cross-dissolve 0.45s — incoming drawn first, outgoing fades
     // over it with weight 1-e, so brightness never peaks mid-join. Circle/mask opt-in; hard cut joins unblended.
     const next = plan.segments[(idx === -1 ? plan.segments.length - 1 : idx) + 1];
     const remain = seg.durationSec - local;
@@ -338,7 +334,6 @@ export async function exportMergedFilm(
         }
       }
     }
-    // Frame interpolation: blend the previous rendered frame under the current one (frame-mix) at the export fps,
     // so fast moves gain in-between steps instead of juddering.
     if (frameInterpOn(segData) && prevCtx) {
       if (hasPrev) {

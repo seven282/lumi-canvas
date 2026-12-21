@@ -5,7 +5,6 @@ import { translateText } from "./i18n";
  *  quotes), never the title itself. Exported for tests. */
 export function translateAttr(value: string): string {
   // 「标题」 is how aria-labels embed user titles (播放「小鹿」, 图层「封面」，已锁定): keep the quoted span verbatim — only the quote
-  // marks become English ones — and translate the frame around it. An unmatched 「 protects to end of string.
   if (value.includes("「")) {
     return value
       .split(/(「[^」]*」|「[\s\S]*$)/)
