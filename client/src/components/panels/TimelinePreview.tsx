@@ -6,7 +6,8 @@ import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl } from "../../l
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { parseVolumeDb } from "../../lib/video";
 import { ChevronLeft, ChevronRight, Clapperboard, Pause, Play, X } from "lucide-react";
-import { useDialogKeyboard, Button, IconButton } from "../ui";
+import { useDialogKeyboard } from "../ui/Dialog";
+import { Button, IconButton } from "../ui/Button";
 import { useEffect, useRef, useState } from "react";
 
 /** Timeline preview: plays shots in order — image, subtitle, linked audio. */

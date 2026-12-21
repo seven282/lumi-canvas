@@ -10,7 +10,8 @@ import { ChevronDown, Eye, EyeOff, GripVertical, Layers, Lock, LockOpen, Plus, X
 import { useEffect, useState } from "react";
 import { LAYER_TYPE_LABEL, layerTypeIcon } from "./LayerSwatches";
 import { LayerEditor } from "./LayerEditor";
-import { Button, EmptyState, IconButton, RowButton, ToggleChip } from "../ui";
+import { Button, IconButton, RowButton, ToggleChip } from "../ui/Button";
+import { EmptyState } from "../ui/Feedback";
 
 /** Layers panel, two scopes like the big tools:
  *  - one card selected: 图层 = that card's internal stack
@@ -187,7 +188,7 @@ export function LayersPanel(props: LayersPanelProps) {
                         <span className={`block truncate text-label font-medium ${layer.hidden ? "text-dim line-through" : ""}`} title={layer.name} data-i18n-ignore>
                           {layer.name}
                         </span>
-                        <span className="block truncate text-caption text-dim">
+                        <span className="block truncate text-xs text-dim">
                           {LAYER_TYPE_LABEL[layer.type]}
                           {layer.builtin ? "" : " · 添加层"}
                           {layer.hidden ? " · 已隐藏" : ""}
@@ -299,7 +300,7 @@ export function LayersPanel(props: LayersPanelProps) {
                     <span className={`block truncate text-label font-medium ${isHidden(n) ? "text-dim line-through" : ""}`} title={n.title || KIND_META[n.kind].label} data-i18n-ignore={n.title ? true : undefined}>
                       {n.title || KIND_META[n.kind].label}
                     </span>
-                    <span className="block truncate text-caption text-dim">
+                    <span className="block truncate text-xs text-dim">
                       {KIND_META[n.kind].label}{isPinned(n) ? " · 置顶" : ""}{isHidden(n) ? " · 已隐藏" : ""}{isLayerLocked(n) ? " · 已锁定" : ""}
                     </span>
                   </span>

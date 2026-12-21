@@ -27,14 +27,17 @@ import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import { readGenStrength, writeGenStrength } from "../../lib/prefs";
 import { type CanvasNode } from "../../lib/types";
 import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
-import { Button, AdvancedFold, Chip, EmptyState, Select, Spinner, Input, IconButton } from "../ui";
+import { Button, IconButton } from "../ui/Button";
+import { AdvancedFold } from "../ui/Controls";
+import { Chip } from "../ui/Form";
+import { EmptyState, Spinner } from "../ui/Feedback";
+import { Select, Input } from "../ui/Input";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
 import { useGenPresets } from "../../hooks/useGenPresets";
-
 /** Generate panel: opens only from the card top-bar 生成 icon.
  *  Instruction + orientation + the one generate button, with
  *  多版本 / 换到本卡 / 扩写提示词 as small options and the

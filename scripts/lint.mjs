@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { checkSizes } from "./lint-sizes.mjs";
 import { checkImportCycles } from "./lint-graph.mjs";
 import { checkCopyHonesty } from "./lint-copy.mjs";
+import { checkCountRatchets } from "./lint-ratchets.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 
@@ -50,7 +51,7 @@ const BANNED = [
 // File-size ratchets: only ever lowered. App/composition and the
 // split modules stay split; new code goes in a new module.
 const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
-  ["client/src/lib/canvas-png.ts", 600], ["client/src/lib/image-tools.ts", 597], ["server/src/core.ts", 595],
+  ["client/src/lib/canvas-png.ts", 530], ["client/src/lib/image-tools.ts", 460], // review #349 split ["server/src/core.ts", 595],
   ["client/src/components/canvas/cards/CardTopBar.tsx", 573], ["client/src/hooks/useImageEditorSave.ts", 145],
   ["client/src/hooks/useImportFile.ts", 140], ["client/src/hooks/useGenPresets.ts", 75],
   ["server/src/actions/nodes-edges.ts", 147], ["server/src/actions/generation-place.ts", 232], // v1.6.48 rev/source guards
@@ -684,7 +685,7 @@ for (const [type, component] of [
     const bigFiles = srcFiles.filter(
       (f) => readSrc(f).split("\n").length - 1 > 550,
     ).length;
-    ratchet("near-cap-files", bigFiles, 9,
+    ratchet("near-cap-files", bigFiles, 7, // review #349: canvas-png/image-tools 拆分后
       ">550 行源文件成簇，拆分后下调棘轮，不要只防增长不促拆分");
   }
   // boards.rev bump must commit in the same batch as the main
@@ -715,7 +716,7 @@ for (const [type, component] of [
   }
 
   // Item 38: 11px caption is for badges/labels, not body copy.
-  ratchet("caption-ratchet", count(clientText, /text-caption/g), 149, // review11: 说明段升 text-xs/label 后实测
+  ratchet("caption-ratchet", count(clientText, /text-caption/g), 109, // review #342: 正文/段落标签升 text-xs 后实测
     "text-caption 只给徽章/角标，表单标签与说明用 text-xs/text-label");
 
   // Item 36: truncated text needs a title with the full text
@@ -833,35 +834,7 @@ for (const [type, component] of [
       fail("docs/ENGINEERING.md", 0, "doc-numbers", `关键数字「${w}」与门禁脚本不一致，同步文档或脚本`);
   }
 
-  // Review item 17: source-string assertions (readFileSync in
-  // tests) may only shrink; new coverage is behaviour tests.
-  // Cap 105 is a merge recalibration point, then only down.
-  {
-    const testFiles = walk("tests").filter((f) => /\.tsx?$/.test(f));
-    const reads = testFiles.reduce(
-      (n, f) => n + count(readSrc(f), /readFileSync/g), 0);
-    ratchet("source-assertions", reads, 103, // review11 copy-honesty behaviour
-      "tests 里 readFileSync 源码断言只降不升，新覆盖写行为测试（tests/behavior-*.test.tsx）");
-  }
-
-  // Review11 (#338): server user-facing Chinese is outside the
-  // client i18n gate; ratchet zh lines + zh throws only-down
-  // until error codes + client mapping replace them.
-  {
-    const serverFiles = srcFiles.filter((f) => f.startsWith("server/src/"));
-    let zhLines = 0;
-    let zhThrows = 0;
-    for (const f of serverFiles) {
-      for (const line of readSrc(f).split("\n")) {
-        if (/[\u4e00-\u9fff]/.test(line)) zhLines += 1;
-        if (line.includes("throw new Error") && /[\u4e00-\u9fff]/.test(line)) zhThrows += 1;
-      }
-    }
-    ratchet("server-zh-lines", zhLines, 621,
-      "server 中文行只降不升，用户可见文案迁错误码+客户端映射");
-    ratchet("server-zh-throws", zhThrows, 121,
-      "server 中文 throw 只降不升，用户可见文案迁错误码+客户端映射");
-  }
+  checkCountRatchets({ walk, readSrc, ratchet, count, clientText, srcFiles, fail });
 
   // Item 24: no eslint-plugin-react-hooks is installed and CI
   // cannot install file: dependencies, so the 24 dead
@@ -980,7 +953,7 @@ for (const [type, component] of [
         }
       }
     }
-    ratchet("test-only-exports", testOnlyExports, 20, // review11 wired ICON_SIZE/DUR_MS/formatDate
+    ratchet("test-only-exports", testOnlyExports, 11, // review #352 wired overdue/formatNumber/clearDecodeCache etc
       "仅测试引用的导出只降不升：删死 API 或接上生产使用方（测试钩子注明用途）");
   }
 }

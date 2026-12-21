@@ -2,7 +2,8 @@
 // AiChatComposer.tsx): write-back / create-shots / save-note.
 import { copyText } from "../../lib/app-shared";
 import { type CanvasNode } from "../../lib/types";
-import { Button, Spinner } from "../ui";
+import { Button } from "../ui/Button";
+import { Spinner } from "../ui/Feedback";
 import { Clapperboard } from "lucide-react";
 
 export interface AiChatResultData {
@@ -49,7 +50,7 @@ export function AiChatResult(props: {
                   {m.reply}
                 </p>
               )}
-              <p className="mt-1 text-right text-caption text-dim">
+              <p className="mt-1 text-right text-xs text-dim">
                 {m.note}
               </p>
             </div>

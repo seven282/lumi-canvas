@@ -136,6 +136,7 @@ export async function placeAuxCards(
             thumbBlobKey: sql<string | null>`${row.thumbBlobKey}`.as("thumbBlobKey"),
             createdAt: sql<number>`${now.getTime()}`.as("createdAt"),
             updatedAt: sql<number>`${now.getTime()}`.as("updatedAt"),
+            searchText: sql<string>`''`.as("searchText"), // trigger fills (0017)
           }).from(schema.nodes).where(subjectStill).limit(1),
         ),
         db.insert(schema.edges).select(

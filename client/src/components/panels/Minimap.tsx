@@ -10,7 +10,7 @@ import { colorOf, isHidden } from "../../lib/node-utils";
 import { CONTENT_SHAPE_FILL } from "../../lib/tokens";
 import type { CanvasNode, Viewport } from "../../lib/types";
 import { useEffect, useMemo, useRef } from "react";
-import { Pressable } from "../ui";
+import { Pressable } from "../ui/Button";
 
 export function Minimap(props: {
   nodes: CanvasNode[];

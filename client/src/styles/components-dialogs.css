@@ -84,7 +84,7 @@ select[aria-invalid="true"] {
 }
 .ui-field-error {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--s1);
   font-size: var(--text-xs);
   font-weight: 500;
   line-height: 1.4;

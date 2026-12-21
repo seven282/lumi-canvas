@@ -5,7 +5,8 @@
 import { hasCardImage } from "./card-layers";
 import { makeZipBlobAsync } from "./zip-async";
 import type { ZipPartEntry } from "./zip-async";
-import { canvasToPngBlob, loadImageElement } from "./image-tools";
+import { canvasToPngBlob } from "./image-tools";
+import { loadImageElement } from "./image-hash-annotations";
 import { sanitizeFileBase } from "./primitives";
 import {
 exportFileName,

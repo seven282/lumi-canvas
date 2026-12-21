@@ -7,7 +7,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, Check, SquarePen, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
-import { Button, EmptyState, SkeletonRows, Input, IconButton, RowButton, MenuPanel } from "../ui";
+import { Button, IconButton, RowButton } from "../ui/Button";
+import { EmptyState, SkeletonRows } from "../ui/Feedback";
+import { Input } from "../ui/Input";
+import { MenuPanel } from "../ui/Menu";
 
 /** Saved viewport bookmarks hanging off the zoom cluster. */
 export function BookmarkMenu(props: {

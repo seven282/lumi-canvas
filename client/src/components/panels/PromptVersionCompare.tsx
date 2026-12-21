@@ -8,7 +8,9 @@ import {
 comparePromptVersions,
 promptVersionCandidates,
 } from "../../lib/prompt-versions";
-import { Button, AdvancedFold, Chip } from "../ui";
+import { Button } from "../ui/Button";
+import { AdvancedFold } from "../ui/Controls";
+import { Chip } from "../ui/Form";
 
 export function PromptVersionCompare(props: {
   instruction: string;

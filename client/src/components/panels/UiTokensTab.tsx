@@ -5,7 +5,9 @@ import { IOS_TYPE_SCALE, THEME_PRESETS, type UiDesign } from "../../lib/ui-desig
 import { exportTokens } from "../../lib/ui-design-export";
 import { contrastReport } from "../../lib/ui-critique";
 
-import { Button, ColorInput, Input, Slider, ToggleChip } from "../ui";
+import { Button, ToggleChip } from "../ui/Button";
+import { ColorInput, Input } from "../ui/Input";
+import { Slider } from "../ui/Toggles";
 export const TOKEN_LABELS: [keyof UiDesign["theme"], string][] = [
   ["primary", "主色"], ["onPrimary", "主色上文字"], ["bg", "背景"], ["surface", "表面"],
   ["surface2", "次表面"], ["text", "文字"], ["muted", "次要文字"], ["border", "描边"],
@@ -66,7 +68,7 @@ export function UiTokensTab(props: {
   </div>
 
   <div className="flex flex-col gap-2">
-    <p className="text-caption font-semibold text-dim">颜色（点色块选，或直接改色值）</p>
+    <p className="text-xs font-semibold text-dim">颜色（点色块选，或直接改色值）</p>
     {TOKEN_LABELS.map(([key, label]) => (
       <div key={key} className="flex items-center gap-2.5 text-sm">
         <ColorInput aria-label={`${label}颜色`} className="h-9 w-12 shrink-0 cursor-pointer r-sm border border-border bg-transparent p-0.5"
@@ -85,7 +87,7 @@ export function UiTokensTab(props: {
       </div>
     ))}
     <div className="flex flex-col gap-1 pt-1" aria-label="无障碍对比度报告">
-      <p className="text-caption font-semibold text-dim">无障碍对比度（WCAG AA）</p>
+      <p className="text-xs font-semibold text-dim">无障碍对比度（WCAG AA）</p>
       {contrastReport(design).map(({ label, ratio, need, pass }) => (
         <p key={label} className="flex items-center gap-2 text-label">
           <span className="flex-1 text-dim">{label}对比度</span>
@@ -99,7 +101,7 @@ export function UiTokensTab(props: {
   </div>
 
   <div className="flex flex-col gap-3">
-    <p className="text-caption font-semibold text-dim">圆角 / 字号 / 间距（拖动实时预览）</p>
+    <p className="text-xs font-semibold text-dim">圆角 / 字号 / 间距（拖动实时预览）</p>
     {([
       ["圆角", design.theme.radius, 0, 32, (v: number) => ({ radius: v })],
       ["基础字号", design.theme.fontSize, 11, 22, (v: number) => ({ fontSize: v })],
@@ -123,7 +125,7 @@ export function UiTokensTab(props: {
   </div>
 
   <div className="flex flex-col gap-1">
-    <p className="text-caption font-semibold text-dim">iOS 字阶（导出令牌同名）</p>
+    <p className="text-xs font-semibold text-dim">iOS 字阶（导出令牌同名）</p>
     {IOS_TYPE_SCALE.map((scale) => (
       <p key={scale.key} className="flex items-baseline gap-2">
         <span className="w-19 shrink-0 text-caption tabular-nums text-dim">{scale.label} {scale.size}</span>

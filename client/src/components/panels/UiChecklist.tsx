@@ -7,7 +7,7 @@ designChecklist,
 toggleChecklistItem,
 } from "../../lib/ui-checklist";
 import type { UiDesign } from "../../lib/ui-design";
-import { Checkbox } from "../ui";
+import { Checkbox } from "../ui/Toggles";
 
 export function UiChecklistPanel(props: {
   design: UiDesign;

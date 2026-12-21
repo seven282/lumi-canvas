@@ -12,7 +12,12 @@ WATERMARK_POSITIONS,
 type WatermarkPosition,
 } from "../../lib/watermark";
 import type { CanvasNode } from "../../lib/types";
-import { Button, Chip, DialogHeader, DialogPanel, DialogShell, Spinner, Input, Slider } from "../ui";
+import { Button } from "../ui/Button";
+import { Chip } from "../ui/Form";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { Spinner } from "../ui/Feedback";
+import { Input } from "../ui/Input";
+import { Slider } from "../ui/Toggles";
 
 export function BatchWatermarkDialog(props: {
   targets: CanvasNode[];

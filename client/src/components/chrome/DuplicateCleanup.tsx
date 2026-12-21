@@ -6,7 +6,7 @@ import { CopyCheck, X } from "lucide-react";
 import { type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode, type CanvasEdge, type DuplicateGroup } from "../../lib/types";
 import { diffCardVersions, diffSummary } from "../../lib/asset-compare";
-import { Button, IconButton, TileButton, ToggleChip } from "../ui";
+import { Button, IconButton, TileButton, ToggleChip } from "../ui/Button";
 
 export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
   deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
@@ -108,7 +108,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                                 className={`h-18 w-18 rounded-xl object-cover ${keeperId === n.id ? "ring-2 ring-accent" : ""}`}
                               />
                             )}
-                            <span className="mt-1 block truncate text-caption text-dim" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
+                            <span className="mt-1 block truncate text-xs text-dim" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
                               {n.title || "未命名"}
                             </span>
                           </TileButton>

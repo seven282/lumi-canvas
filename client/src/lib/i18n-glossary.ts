@@ -34,15 +34,15 @@ export const GLOSSARY_A = `
 侧面=Side|背面=Back|俯视=Top view|仰视=Low angle|运动方向=Motion direction|左=Left|右=Right|上=Up|下=Down|中=Medium
 大=Large|小=Small|高=High|低=Low|宽=Wide|窄=Narrow|横版=Landscape|竖版=Portrait|方形=Square|圆形=Circle
 矩形=Rectangle|圆角=Rounded corners|描边=Stroke|无描边=No stroke|填充=Fill|无填充=No fill|无背景=No background|颜色=Colour|字号=Font size|加粗=Bold
-字体=Font|行高=Line height|字距=Letter spacing|透明度=Opacity|不透明度=Opacity|阴影=Shadow|模糊=Blur|旋转=Rotate|翻转=Flip|裁剪=Crop
+字体=Font|字距=Letter spacing|透明度=Opacity|不透明度=Opacity|阴影=Shadow|模糊=Blur|旋转=Rotate|翻转=Flip|裁剪=Crop
 抠图=Cutout|水印=Watermark|压缩=Compress|批量=Batch|生成=Generate|生成中=Generating|生成图=Generated image|生成队列=Generation queue|生成历史=Generation history|出图=Generate image
 重新生成=Regenerate|生成失败=Generation failed|队列=Queue|负面提示词=Negative prompt|模板=Template|卡片模板=Card templates|一句话 AI 建项目=Build a project with AI|与 AI 对话=Chat with AI|和 Muse 说点什么=Ask Muse anything
-发送=Send|停止=Stop|重试=Retry|重新读取=Reload|失败=Failed|成功=Success|错误=Error|警告=Warning|提示=Tip|注意=Note
+发送=Send|重试=Retry|重新读取=Reload|失败=Failed|成功=Success|错误=Error|警告=Warning|提示=Tip|注意=Note
 信息=Info|通过=Passed|需修复=Needs fixing|未检=Not checked|待处理=Pending|已解决=Resolved|未定=TBD|无图=No image|定位=Locate|跳转=Go to
 返回=Back|下一步=Next|上一步=Previous|继续=Continue|跳过=Skip|开始=Start|结束=End|暂停=Pause|播放=Play|录制=Record
 今天=Today|明天=Tomorrow|逾期=Overdue|截止日期=Due date|日期=Date|时间=Time|分钟=minutes|秒=seconds|小时=hours|天=days
 重要=Important|普通=Normal|进度=Progress|完成度=Completion|任务=Task|清单=Checklist|检查=Check|质检=QC|质检结论=QC result|走查=Review
-数据=Data|备份=Backup|恢复=Restore|快照=Snapshot|自动快照=Auto snapshot|恢复前备份=Pre-restore backup|清空=Clear|清空回收站=Empty trash|日志=Log|记录=Record
-历史=History|最近使用=Recently used|使用次数=Uses|统计=Statistics|性能=Performance|流畅模式=Smooth mode|帧率=Frame rate|卡顿=Jank|存储=Storage|占用=Used
+数据=Data|备份=Backup|恢复=Restore|快照=Snapshot|自动快照=Auto snapshot|恢复前备份=Pre-restore backup|清空=Clear|清空回收站=Empty trash|记录=Record
+历史=History|最近使用=Recently used|使用次数=Uses|统计=Statistics|性能=Performance|流畅模式=Smooth mode|帧率=Frame rate|卡顿=Jank|占用=Used
 清理=Clean up|重复=Duplicates|健康=Health|安全=Security|权限=Permissions|只读模式=Read-only mode
 `;

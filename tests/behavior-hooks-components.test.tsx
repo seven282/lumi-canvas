@@ -25,16 +25,14 @@ import {
   writeJson,
   writeSavedBoardId,
 } from "../client/src/lib/prefs";
-import {
-  Button,
-  EmptyState,
-  Field,
-  Input,
-  LinkifiedText,
-  MenuItem,
-  Segmented,
-  Switch,
-} from "../client/src/components/ui";
+import { Button } from "../client/src/components/ui/Button";
+import { EmptyState } from "../client/src/components/ui/Feedback";
+import { Field } from "../client/src/components/ui/Form";
+import { Input } from "../client/src/components/ui/Input";
+import { LinkifiedText } from "../client/src/components/ui/LinkifiedText";
+import { MenuItem } from "../client/src/components/ui/Menu";
+import { Segmented } from "../client/src/components/ui/Controls";
+import { Switch } from "../client/src/components/ui/Toggles";
 import type { CanvasEdge, CanvasNode } from "../client/src/lib/types";
 
 const node = (id: number): CanvasNode =>

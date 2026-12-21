@@ -14,14 +14,17 @@ export const CARD_STATUSES = [
 
 export type CardStatusKey = (typeof CARD_STATUSES)[number]["key"];
 
+export function isCardStatusKey(value: string): value is CardStatusKey {
+  return CARD_STATUSES.some((s) => s.key === value);
+}
+
 export function cardStatusOf(
   data: Record<string, string>,
 ): (typeof CARD_STATUSES)[number] | null {
-  return CARD_STATUSES.find((s) => s.key === data.status) ?? null;
-}
-
-export function isCardStatusKey(value: string): value is CardStatusKey {
-  return CARD_STATUSES.some((s) => s.key === value);
+  const status = data.status ?? "";
+  return isCardStatusKey(status)
+    ? CARD_STATUSES.find((s) => s.key === status) ?? null
+    : null;
 }
 
 /** Next state when the badge is tapped: 未标记→待做→…→已完成→未标记. */

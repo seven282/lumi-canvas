@@ -39,14 +39,12 @@
   --shadow-lg: 0 8px 28px rgb(20 20 30 / 0.16);
   --shadow-xl: 0 12px 36px rgb(20 20 30 / 0.18), 0 2px 8px rgb(20 20 30 / 0.1);
   --shadow-2xl: 0 20px 52px rgb(20 20 30 / 0.24), 0 4px 14px rgb(20 20 30 / 0.14);
-  /* 4pt spacing grid: every p-/m-/gap- step is a multiple. */
-  --spacing: 4px;
-  --touch: 44px; /* HIG minimum touch target (review11) */
-  /* Semantic colour utilities (v1.6.44 bundle trim): the six
-     most-repeated arbitrary var() colour classes (dim ×485…)
-     become text-dim / bg-surface-2 / border-border…; the
-     theme-dependent values stay in :root/.theme-dark below,
-     these aliases only name the utility. */
+  /* 4pt spacing grid (--sN = N*4px, review #343). */
+  --spacing: 4px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
+  --s5: 20px; --s6: 24px; --s7: 28px; --s8: 32px; --s9: 36px;
+  --s10: 40px; --s13: 52px; --s24: 96px; --touch: 44px;
+  /* Semantic colour utilities (v1.6.44): text-dim etc.;
+     theme values stay in :root/.theme-dark below. */
   --color-dim: var(--dim); --color-surface: var(--surface); --color-surface-2: var(--surface-2);
   --color-accent: var(--accent); --color-danger: var(--danger); --color-border: var(--border);
   /* Review11: every semantic colour utility registered;

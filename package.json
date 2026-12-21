@@ -6,9 +6,7 @@
     "lottie-web": "file:/home/hatch/workspace/space-deps/wu-xian-hua-bu-gong-zuo-tai/baf86f60f0bc9063e35d3dccc8a32b2f7262b440260cca77d25564baaff9f74330f6893aa567050b05c9bdea34b79baa630d54444407a1f0fe8d5a5d8c1bfcc2.tgz",
     "lucide-react": "file:/home/hatch/workspace/space-deps/wu-xian-hua-bu-gong-zuo-tai/dbcbef5279ca43f741c22090b70270ed06ae62713bc9dd82ca9e2d4d3269be0957e043296df95c74182b813a17da3ef507762fba02bf347dc119493e13fa7f17.tgz",
     "react": "19.2.5",
-    "react-dom": "19.2.5",
-    "recharts": "2.15.3",
-    "zod": "4.4.3"
+    "react-dom": "19.2.5"
   },
   "devDependencies": {
     "@types/bun": "1.4.2",
@@ -27,5 +25,7 @@
     "build:server": "cd server && bun build ./src/actions.ts --target=bun --outfile=./dist/actions.js",
     "typecheck": "bun x tsc --noEmit -p client/tsconfig.json && bun x tsc --noEmit -p server/tsconfig.json"
   },
-  "type": "module"
+  "type": "module",
+  "version": "1.6.52",
+  "license": "AGPL-3.0-only OR LicenseRef-Commercial"
 }

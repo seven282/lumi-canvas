@@ -2,7 +2,8 @@ import { waveformPeaks, audioDurationOf, formatDuration } from "../../../lib/nod
 import { AudioLines, Lock, Pause, Play } from "lucide-react";
 import { type RefObject, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { type CanvasNode } from "../../../lib/types";
-import { FavoriteStar, IconButton } from "../../ui";
+import { FavoriteStar } from "../../ui/Feedback";
+import { IconButton } from "../../ui/Button";
 
 export function AudioCardBody(props: {
   audioDur: number;

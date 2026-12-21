@@ -4,7 +4,7 @@
 // the shot; the naming rule shapes every export filename and
 // previews itself with a real example.
 import { useState } from "react";
-import { Chip } from "../ui";
+import { Chip } from "../ui/Form";
 import type { CanvasNode } from "../../lib/types";
 import {
 emotionCurve,

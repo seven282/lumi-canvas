@@ -1,7 +1,9 @@
 // PNG export extras （水印预览 + 格式转换， v1.2.7 split from
 // PngExportDialog): watermark text/position/opacity fold and the
 // PNG/JPEG/WebP format picker with lossy quality.
-import { AdvancedFold, Input, ToggleChip } from "../ui";
+import { AdvancedFold } from "../ui/Controls";
+import { Input } from "../ui/Input";
+import { ToggleChip } from "../ui/Button";
 import { CutoutSlider } from "./CutoutSlider";
 import {
 WATERMARK_POSITIONS,

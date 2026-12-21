@@ -5,7 +5,10 @@
 import { useState } from "react";
 import { FlaskConical } from "lucide-react";
 import { comparePrompts } from "../../lib/prompt-ab";
-import { Button, AdvancedFold, Spinner, Textarea } from "../ui";
+import { Button } from "../ui/Button";
+import { AdvancedFold } from "../ui/Controls";
+import { Spinner } from "../ui/Feedback";
+import { Textarea } from "../ui/Input";
 import { FIELDS } from "../../lib/fields";
 
 export function PromptAbTest(props: {

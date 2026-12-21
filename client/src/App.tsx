@@ -280,7 +280,7 @@ export function App() {
     <div
       data-app-mounted="true"
       data-panning={panning ? "1" : undefined}
-      className="app-shell relative flex overflow-hidden bg-bg text-text"
+      className="app-shell flex overflow-hidden bg-bg text-text"
     >
       <AssetColumn
         edges={edges}

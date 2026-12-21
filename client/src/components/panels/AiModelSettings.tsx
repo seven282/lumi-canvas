@@ -8,8 +8,11 @@ import { FIELDS } from "../../lib/fields";
 import { AI_MODEL_CHANGED_EVENT, AI_PROVIDER_PRESETS, aiProviderPreset,
   applyProviderPreset, rememberedAiModelId, rememberAiModelId,
 } from "../../lib/ai-models";
-import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState,
-  IconButton, Input, Select, SkeletonRows, TextButton, Field as FormField } from "../ui";
+import { Button, IconButton, TextButton } from "../ui/Button";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { EmptyState, SkeletonRows } from "../ui/Feedback";
+import { Input, Select } from "../ui/Input";
+import { Field as FormField } from "../ui/Form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAiModels, type AiModelConfig } from "./AiModelPicker";
 export { AiModelPicker, useAiModels, type AiModelConfig } from "./AiModelPicker";
@@ -197,7 +200,7 @@ export function AiModelSettings(props: {
     const first = (["name", "baseUrl", "model", "apiKey"] as Field[]).find(
       (f) => errors[f],
     );
-    if (first) fieldRefs.current[first]?.focus();
+    if (first) fieldRefs.current[first]?.focus({ preventScroll: true });
   }
   function closeDraft() {
     setDraft(null);

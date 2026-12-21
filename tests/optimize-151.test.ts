@@ -3,7 +3,7 @@
 // native checkbox replaced, native range/select share one CSS
 // spec. Source guards keep new surfaces from re-rolling their own.
 import { describe, expect, test } from "bun:test";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -23,9 +23,8 @@ describe("统一开关/勾选组件", () => {
     for (const name of ["Switch", "Checkbox", "Radio", "Slider"]) {
       expect(toggles).toContain(`export function ${name}`);
     }
-    expect(read("client/src/components/ui/index.ts")).toContain(
-      'export { Switch, Checkbox, Radio, Slider } from "./Toggles"',
-    );
+    // Review #350: no barrel; consumers import Toggles directly.
+    expect(read("client/src/components/ui/index.ts")).not.toContain("from \"./");
   });
 
   test("开关 HIG 几何：51x31 轨道、27 旋钮、44 触控高", () => {

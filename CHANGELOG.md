@@ -4,6 +4,58 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.52] - 2026-12-21
+
+### 代码审查第 11 轮续攻：13 项部分逐项推进
+
+- #368 资产搜索真落地：迁移 0017 新增 `search_text`
+  投影列（title+category/tags/alias/prompt/description/
+  voice），DB 触发器维护（任何写入路径不漏）+ 索引，
+  listLibrary 改查窄列不再逐行 json_extract 全 data；
+  rows 与 count 并行（模板列表同）。
+- #364 拖拽：nodeById 增量对账（未变保身份、拖拽只
+  patch 一项）、连线障碍物拖拽期冻结、visibleEdges 不再
+  逐帧重算；nodes 数组本身仍逐帧新建（React 不可变），
+  如实保留部分。
+- #365 时间线：打开时平移不再重渲染 dock（viewport
+  只服务小地图、此时隐藏）；三轨 >36 镜窗口虚拟化
+  （spacer 保滚动宽度精确，ScrollRow 量化上报窗口）。
+- #350 ui barrel 清零：121 文件改直引
+  `components/ui/<模块>`，index.ts 空桩 + lint 零容忍
+  （快照推送删不了远端文件）；type SCC 仍 13、
+  server/shared 出口未拆，保留部分。
+- #349 拆 canvas-png（597→527，纯函数移
+  canvas-png-scale）与 image-tools（594→458，哈希/标注
+  移 image-hash-annotations），near-cap 棘轮 9→7。
+- #348 lint 再拆 lint-ratchets（966 行）；6 个门禁模块
+  加 JSDoc 类型并纳入 checkJs typecheck
+  （scripts/tsconfig.json，本地+CI 同跑）；lint 主体
+  仍正则非 AST、其余 scripts 未全纳入，保留部分。
+- #342 caption 149→109（正文/段落标签/字幕音频轨升
+  text-xs，徽章保留）；#343 间距 px 字面 135→76
+  （4pt 倍数改 var(--sN) 间距令牌、44px 改
+  var(--touch)），棘轮同步下调。
+- #352 仅测试引用导出 20→11（接线 overdueCards/
+  formatNumber/clearDecodeCache/isCardStatusKey，删
+  BOOKMARK_NAME_CAP 与 layerZOf/prototypeTargets/
+  classifyDuplicatePair/depSummary 死 API）；#346 源码断言
+  103→94（拖拽接线/chrome memo/甘特入口断言迁入
+  lint 门禁）；#345 新增行为测试（node-index/
+  timeline-window/memo/kanban/card-status），覆盖率
+  下限按实测上调，15% 目标与 DOM 事件层仍未达。
+- 平台限制不变不标完成：#347 CI 类型 shim+旧
+  workflow 豁免（需用户粘贴新版工作流）、#367 首包
+  单文件（平台单包，预算靠门禁守；本轮净增代码实测
+  CSS 101,690B、JS gzip 484,453、源码 2,746,263B，
+  预算小步 css 101→102KB、gzip js 482→486KB、
+  total 500→504KB、源码 2.74→2.75MB 并注明）。
+- 同步修复：package.json 的 version/license 被脚手架
+  剥离且残留 recharts/zod 已随 v1.6.51 分片推上远端，
+  本轮恢复 version/license、清残留依赖再推送。
+- 本地全门禁 + 旧 workflow 口径干净 CI 模拟 exit 0
+  后同步 GitHub，托管 CI 新 run 待查、不预判。
+  旧安卓/Windows 真机仍未确认。
+
 ## [1.6.51] - 2026-12-21
 
 ### 代码审查第 11 轮接管执行：39 项落地 26、部分 13

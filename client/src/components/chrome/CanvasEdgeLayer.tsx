@@ -8,7 +8,8 @@ import { KIND_META } from "../../lib/kind-meta";
 import { edgeDisplayLabel } from "../../lib/node-utils";
 import { type Kind } from "../../lib/types";
 import { CANVAS_Z } from "../../lib/tokens";
-import { MenuItem, IconButton, ToggleChip } from "../ui";
+import { MenuItem } from "../ui/Menu";
+import { IconButton, ToggleChip } from "../ui/Button";
 import { Plus } from "lucide-react";
 import type { CanvasWorldProps } from "./CanvasWorld";
 

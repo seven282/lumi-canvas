@@ -41,7 +41,9 @@ const realSdkTypes = join(root, "node_modules/@hatch/space-sdk/dist/index.d.ts")
 if (existsSync(realSdkTypes)) {
   runTsc(["-p", "client/tsconfig.json"], "client");
   runTsc(["-p", "server/tsconfig.json"], "server");
-  console.log("typecheck 通过：client + server 全量（真实 SDK 类型）");
+  // Review #348: gate-script modules typecheck too (checkJs).
+  runTsc(["-p", "scripts/tsconfig.json"], "scripts");
+  console.log("typecheck 通过：client + server 全量（真实 SDK 类型）+ scripts 门禁模块");
 } else {
   ensureSdkStub(root);
   const subsetConfig = join(root, ".typecheck-tsconfig.json");
@@ -75,6 +77,7 @@ if (existsSync(realSdkTypes)) {
   }, null, 2) + "\n");
   try {
     runTsc(["-p", ".typecheck-tsconfig.json"], "server + client 全量（sdk-type-shim）");
+    runTsc(["-p", "scripts/tsconfig.json"], "scripts");
   } finally {
     rmSync(subsetConfig, { force: true });
   }

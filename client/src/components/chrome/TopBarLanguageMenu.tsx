@@ -7,7 +7,7 @@
 import { Languages } from "lucide-react";
 import { setLocale, t } from "../../lib/i18n";
 import { useLocale } from "../../hooks/useLocale";
-import { MenuItem } from "../ui";
+import { MenuItem } from "../ui/Menu";
 
 export function TopBarLanguageMenu() {
   const locale = useLocale();

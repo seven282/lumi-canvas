@@ -8,7 +8,10 @@ import { kanbanColumns, kanbanMoveTarget, kanbanSummary } from "../../lib/kanban
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState } from "../../lib/card-due";
 import type { CardStatusKey } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
-import { Button, DateField, DialogHeader, DialogPanel, DialogShell, EmptyState, IconButton, RowButton } from "../ui";
+import { Button, IconButton, RowButton } from "../ui/Button";
+import { DateField } from "../ui/DateField";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { EmptyState } from "../ui/Feedback";
 import { useState } from "react";
 
 export function KanbanBoard(props: {

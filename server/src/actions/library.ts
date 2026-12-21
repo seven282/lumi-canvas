@@ -31,17 +31,18 @@ export const libraryActions = {
       // newest 100 rows then filtering in memory let one class
       // crowd out the other.
       const notBundle = sql`coalesce(json_extract(${schema.cardTemplates.data}, '$.subjectAsset'), '') <> '1'`;
-      const rows = await db.select({
-        id: schema.cardTemplates.id, name: schema.cardTemplates.name,
-        kind: schema.cardTemplates.kind, title: schema.cardTemplates.title,
-        imageBlobKey: schema.cardTemplates.imageBlobKey,
-        thumbBlobKey: schema.cardTemplates.thumbBlobKey,
-        updatedAt: schema.cardTemplates.updatedAt,
-      }).from(schema.cardTemplates).where(notBundle)
-        .orderBy(desc(schema.cardTemplates.updatedAt), desc(schema.cardTemplates.id))
-        .limit(args.limit ?? 100).offset(args.offset ?? 0);
-      const [totalRow] = await db.select({ n: count() })
-        .from(schema.cardTemplates).where(notBundle);
+      const [rows, [totalRow]] = await Promise.all([
+        db.select({
+          id: schema.cardTemplates.id, name: schema.cardTemplates.name,
+          kind: schema.cardTemplates.kind, title: schema.cardTemplates.title,
+          imageBlobKey: schema.cardTemplates.imageBlobKey,
+          thumbBlobKey: schema.cardTemplates.thumbBlobKey,
+          updatedAt: schema.cardTemplates.updatedAt,
+        }).from(schema.cardTemplates).where(notBundle)
+          .orderBy(desc(schema.cardTemplates.updatedAt), desc(schema.cardTemplates.id))
+          .limit(args.limit ?? 100).offset(args.offset ?? 0),
+        db.select({ n: count() }).from(schema.cardTemplates).where(notBundle),
+      ]);
       const urls = await resolveBlobUrls(ctx,
         rows.map((r) => r.thumbBlobKey ?? r.imageBlobKey));
       return {
@@ -234,18 +235,15 @@ export const libraryActions = {
         : notInArray(schema.nodes.kind, ["frame", "comment", "note", "shape", "text"]);
       const filters = [kindFilter];
       if (args.q) {
-        // Review11: field-scoped LIKE instead of scanning the
-        // whole data JSON (uiDesign blobs made every keystroke
-        // scan megabytes); searchable fields only.
+        // Review #368: LIKE the trigger-maintained search_text
+        // projection (title + category/tags/alias/prompt/
+        // description/voice, migration 0017) — one narrow
+        // column instead of seven json_extract calls over the
+        // whole data blob per row per keystroke.
         const needle = `%${args.q.replace(/[%_\\]/g, "\\$&")}%`;
-        const fieldLike = (key: string) =>
-          sql`coalesce(json_extract(${schema.nodes.data}, ${"$." + key}), '') LIKE ${needle} ESCAPE '\\'`;
-        filters.push(or(
-          sql`${schema.nodes.title} LIKE ${needle} ESCAPE '\\'`,
-          fieldLike("category"), fieldLike("tags"),
-          fieldLike("alias"), fieldLike("prompt"),
-          fieldLike("description"), fieldLike("voice"),
-        )!);
+        filters.push(
+          sql`${schema.nodes.searchText} LIKE ${needle} ESCAPE '\\'`,
+        );
       }
       if (args.category) {
         // Explicit data.category wins; cards without one fall
@@ -269,18 +267,21 @@ export const libraryActions = {
       const where = and(...filters);
       // Summary columns only (item 66): geometry/z/createdAt
       // never leave the server for a list row.
-      const rows = await db.select({
-        id: schema.nodes.id, boardId: schema.nodes.boardId,
-        kind: schema.nodes.kind, title: schema.nodes.title,
-        color: schema.nodes.color, data: schema.nodes.data,
-        imageBlobKey: schema.nodes.imageBlobKey,
-        thumbBlobKey: schema.nodes.thumbBlobKey,
-        updatedAt: schema.nodes.updatedAt,
-      }).from(schema.nodes).where(where)
-        .orderBy(desc(schema.nodes.updatedAt), desc(schema.nodes.id))
-        .limit(args.limit ?? 120).offset(args.offset ?? 0);
-      const [totalRow] = await db.select({ n: count() })
-        .from(schema.nodes).where(where);
+      // Rows + total in parallel (review #368): the count used
+      // to wait for the page query, doubling search latency.
+      const [rows, [totalRow]] = await Promise.all([
+        db.select({
+          id: schema.nodes.id, boardId: schema.nodes.boardId,
+          kind: schema.nodes.kind, title: schema.nodes.title,
+          color: schema.nodes.color, data: schema.nodes.data,
+          imageBlobKey: schema.nodes.imageBlobKey,
+          thumbBlobKey: schema.nodes.thumbBlobKey,
+          updatedAt: schema.nodes.updatedAt,
+        }).from(schema.nodes).where(where)
+          .orderBy(desc(schema.nodes.updatedAt), desc(schema.nodes.id))
+          .limit(args.limit ?? 120).offset(args.offset ?? 0),
+        db.select({ n: count() }).from(schema.nodes).where(where),
+      ]);
       // Board names for this page only (review 142).
       const pageBoardIds = [...new Set(rows.map((r) => r.boardId))];
       const boardRows = pageBoardIds.length === 0 ? [] : await db
