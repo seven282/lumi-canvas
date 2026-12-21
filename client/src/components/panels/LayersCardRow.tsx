@@ -1,7 +1,7 @@
 // One card-list row in the layers panel: memoised so drag-over state changes re-render only the rows whose
 // selected/dragging/over flags actually flip, not the whole 5000-card list.
 import { memo } from "react";
-import { ChevronDown, Eye, EyeOff, GripVertical, Lock, LockOpen } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, GripVertical, Lock, LockOpen, ChevronUp } from "lucide-react";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, isHidden, isLayerLocked, isPinned } from "../../lib/node-utils";
@@ -9,7 +9,6 @@ import { tintOf, ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { IconButton, RowButton } from "../ui/Button";
-import { ChevronUpIcon } from "./TimelinePanel";
 
 export interface LayersCardRowProps {
   node: CanvasNode;
@@ -67,7 +66,7 @@ export const LayersCardRow = memo(function LayersCardRow(props: LayersCardRowPro
       {!props.readOnly && (
         <>
           <IconButton aria-label={`把卡片「${n.title || "未命名"}」上移一层`} title="上移一层" onClick={() => props.onMove(n, -1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
-            <ChevronUpIcon />
+            <ChevronUp size={ICON_SIZE.sm} />
           </IconButton>
           <IconButton aria-label={`把卡片「${n.title || "未命名"}」下移一层`} title="下移一层" onClick={() => props.onMove(n, 1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
             <ChevronDown size={ICON_SIZE.sm} />

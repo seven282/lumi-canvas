@@ -26,7 +26,7 @@ export function ExportPreflight(props: {
   return createPortal(
     <div className="fixed inset-0 z-dialog">
       <DialogShell onClose={props.onClose}>
-        <DialogPanel label="导出预检" scroll maxHeight="92%">
+        <DialogPanel label="导出预检" size="3xl" scroll maxHeight="92%">
           <DialogHeader title="导出预检"
             subtitle={`真视频 ${pf.video} · 图片动画 ${pf.image}` +
               (pf.missing > 0 ? ` · 缺失 ${pf.missing}` : "") +

@@ -3,8 +3,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { colorOf } from "../../lib/node-utils";
 
 import { tintOf, ICON_SIZE } from "../../lib/tokens";
-import { ChevronUpIcon } from "./TimelinePanel";
-import { ChevronDown, Eye, EyeOff, GripVertical, Layers, Lock, LockOpen, Plus, X } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, GripVertical, Layers, Lock, LockOpen, Plus, X, ChevronUp } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LAYER_TYPE_LABEL, layerTypeIcon } from "./LayerSwatches";
 import { LayerEditor } from "./LayerEditor";
@@ -205,7 +204,7 @@ export function LayersPanel(props: LayersPanelProps) {
                     {!props.readOnly && (
                       <>
                         <IconButton aria-label={`把图层「${layer.name}」上移一层`} data-tooltip-text="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
-                          <ChevronUpIcon />
+                          <ChevronUp size={ICON_SIZE.sm} />
                         </IconButton>
                         <IconButton aria-label={`把图层「${layer.name}」下移一层`} data-tooltip-text="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
                           <ChevronDown size={ICON_SIZE.sm} />
