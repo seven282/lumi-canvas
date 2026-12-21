@@ -4,6 +4,33 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.82] - 2026-12-21
+
+### 滑杆缩小 / 真视频回填 / AI 底部共存
+
+- 滑杆：专用令牌 `--slider-thumb` 16px / dense 14px，命中
+  高度与视觉尺寸分离；粗指针 44px 规则排除 range，由
+  `.ui-slider` 定义高度。编辑器检查器/音量/时间线缩放/
+  调节默认 dense，检查器数值框改 dense 变体收窄；Slider
+  的宽度 className（w-20/w-24）不再被 flex-1 覆盖。Web 与
+  App 同一组件层，其余面板滑杆同步 16px 拇指。
+- 真视频：媒体状态拆为 video-ready / key-unresolved /
+  image-animation / missing，hasVideo 仅在可播放 URL 非空
+  时为真；只有 genVideoKey、URL 未解析时回退导入视频，
+  否则标「视频地址未解析」，不再在封面图上标已验收。
+  `attachFinalFilm` 无逐镜片段（且卡上无既有片段）的镜头
+  不再标已生成验收，旧误标清除；manifest 逐镜读回
+  genVideoKey/genVideoUrl/时长与 verified，markedShots 为
+  真验收数。卡面、媒体池、素材预览、监视器、时间线、
+  预检、导出统一 `resolveShotMedia`；editorClips 传关联
+  首帧 poster；监视器与卡面显示真视频/图片动画标识。
+- AI 助手：Web、竖屏与横屏 App 统一底部锚定，横屏不再切
+  右侧栏；桌面为底部右侧大抽屉，高度拖拽把手全尺寸可用，
+  输入框固定抽屉底部。底部共存：删 ZoomBar 的 aiOpen
+  隐藏，AI 打开时底栏、小地图、引导提示保持可见——手机
+  预留底栏条与小地图缺口，桌面抽屉限宽避开左下簇，引导
+  移至顶部；底栏 44px 触控不压小。
+
 ## [1.6.81] - 2026-12-21
 
 ### 剪辑窗重构（五区 / 单一几何 / 画幅推导）
