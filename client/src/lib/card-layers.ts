@@ -18,14 +18,7 @@ export function hasCardImage(node: LayerNodeInput): boolean {
   return !!node.imageUrl && node.kind !== "audio" && node.kind !== "lottie";
 }
 
-export const SHAPE_TYPES = [
-  { key: "rect", label: "矩形" },
-  { key: "ellipse", label: "圆形" },
-  { key: "triangle", label: "三角" },
-  { key: "diamond", label: "菱形" },
-  { key: "line", label: "线条" },
-  { key: "arrow", label: "箭头" },
-] as const;
+export const SHAPE_TYPES = ([["rect", "矩形"], ["ellipse", "圆形"], ["triangle", "三角"], ["diamond", "菱形"], ["line", "线条"], ["arrow", "箭头"]] as const).map(([key, label]) => ({ key, label }));
 
 export interface ShapeStyle {
   shapeType: string;

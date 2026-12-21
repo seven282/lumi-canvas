@@ -2,85 +2,174 @@
 // camera language, placeholders and sentence tails. Same packed
 // format and rules as i18n-glossary.ts (docs/I18N.md).
 export const GLOSSARY_F = `
-指=point|焦=focus|值=value|搜=search|眼=eye|漫=anime|平=flat|渐=gradually|尾=end|减=reduce
-真=real|缓=slow|偏=lean|绘=draw|插=insert|似=like|残=remaining|板=board|垫=pad|说=say
-快=fast|压=press|作=work|此=this|横=horizontal|计=count|声=sound|语=language|暂=temporary|装=install
-家=home|离=away|潮=tide|灯=light|毛绒=plush|清晰=clear|错=wrong|测=test|歌=song|交付=deliver
-聊=chat|作者=author|骤=step|极=extreme|剖析=profile|抠=cut out|细=fine|便=convenient|意=meaning|始终=always
-云=cloud|措辞=wording|弯曲=curved|倍=times|质量=quality|序=order|播=play|记账=bookkeeping|双轴=dual-axis|剧情=plot
-随=follow|逗=tease|末尾=end|送伞=give an umbrella|达=reach|纵=vertical|明细=details|清零=reset to zero|门=door|笑=smile
-口=mouth|皮克斯=Pixar|复现=reproduce|演=act|拍=shoot|运=move|仰拍=low-angle shot|俯拍=high-angle shot|肩=shoulder|轴=axis
-废弃=deprecated|法=method|说话=speaking|偏移=offset|惹毛=annoy|由=by|避=avoid|否=no|较=compare|心=heart
-拦截=intercept|敏感=sensitive|姓=surname|足=enough|夜晚=night|午=noon|橙=orange|玫红=rose|红=red|蓝=blue
-引=lead|常=often|明=bright|阅=read|曝=expose|摄影=photography|黏土=clay|国风=Chinese style|水墨=ink wash|风=style
-购物=shopping|溢=overflow|懂=understand|态=state|团聚=reunion|轻=light|紧=tight|悬疑=suspense|追=chase|稀疏=sparse
-欢快=cheerful|轻盈=light|尤克里里=ukulele|抒情=lyrical|奶奶=grandma|热血=passionate|混=mix|感=feel|怕=fear|明显=obvious
-滚滚=rolling|维=dimension|通=through|束=bundle|靠=lean on|侵=intrude|姿势=pose|顺=smooth|韩=Korean|副=deputy
-剧=drama|歌曲=song|覆盖=cover|逆=reverse|概览=overview|记住=remember|说清=spell out|知道=know|总=total|专业=professional
-金额=amount|访问=visit|购买=buy|充值=top up|提现=withdraw|体验=experience|耳朵=ears|基准=baseline|着=|官=official
-噪声=noise|注=note|效果=effect|清楚=clear|精简=concise|语气=tone|帮=help|创意=idea|抖=shake|竖=vertical
-通道=channel|拿=take|增=increase|裁=crop|羽化=feather|烧录=burn in|灵=spirit|岛=island|住=live|剪贴=cut and paste
-依=by|互=mutual|含=include|记=record|联网=online|防刷=anti-abuse|算=count|执=execute|针=needle|柱状=column
-间=between|环=ring|移=move|围=surround|支=support|保证=ensure|裁掉=crop out|损=loss|笔=pen|粗细=thickness
-累计=cumulative|触=touch|目=eye|吧=|参=join|工=work|敛=collect|冷静=calm|笑起来=when smiling|酒窝=dimples
-口头禅=catchphrase|助手想的=suggested by the assistant|写回=write back|写实=realistic|日系=Japanese|动漫=anime|同款=same style|表演=performance|预留=reserved|双语=bilingual
-中文在上=Chinese on top|英文在下=English below|平视=eye level|过肩=over-the-shoulder|主观视角=subjective view|鸟瞰=bird's-eye view|街灯=street light|湿地面=wet ground|反光=reflections|焦段=focal length
-广角=wide angle|长焦=telephoto|推门=push the door|回头=look back|定格=freeze frame|连续性=continuity|朝镜头=toward camera|远离镜头=away from camera|静止=still|相邻=adjacent
-跳轴=cross the axis|渐强=swell|单音=single notes|静默=silence|叠化=dissolve|甩镜=whip pan|遮挡=occlusion|漂移=drift|下一版=next version|想法=ideas
-待办=to-dos|灵感=inspiration|署名=credit|可选=optional|导演=director|环境声=ambience|片尾=end credits|说话人=speaker|全片=whole film|中途=midway
-相对=relative to|晚=late|清=clear|偏好=preference|数值=value|声音=sound|指向=point to|快速=quickly|横向=horizontal
-双击打开=double-click to open|减少=reduce|压力=pressure|残留=residue|歌曲名=song title|灯光=lighting|准备=prepare|支付=pay
-插画=illustration|相似=similar|体=body|件=item|解=solve|星=star|公=public|差=difference|显=show|密=dense
-掉=drop|生=life|乱=messy|贴=stick|效=effect|理=reason|所=place|复=repeat|断=break|黄=yellow
-夜=night|房=room|客=guest|室=room|户=household|金=gold|青=cyan|紫=purple|暗=dark|匀=even
-预=pre-|期=period|欢=joy|挤=crowded|抱=hug|木=wood|提=mention|品=item|独=alone|弱=weak
-适=fit|气=air|免=free|简=simple|剩=remaining|义=meaning|接=connect|链=link|账=bill|今=today
-业=industry|领=lead|界=boundary|烧=burn|防=prevent|滑=slide|合=fit|话=words|盖=cover|擦=wipe
-软糯=soft and chewy|童声=child voice|语速=speech rate|软乎乎=soft and fluffy|那件=that one|黑=black|失=lose|写清外貌服装气质，上传或生成定妆图；之后每集用同一张卡。=Describe the look and outfit, add a final-look image, reuse the same card every episode.|镜头写场景动作运镜，人物连到镜头，复制自动带人物提示词。=Write scene, action and camera move; link the character to the shot.|点生成新图落回画布；点导出带走资产包与分镜表。=Generate to drop new images on the canvas; export the asset pack and shot list.
-双击空白处也能建卡。=Double-click empty space to create a card.|点连线标签可改字或删线。=Click a connector label to rename or delete it.|离线中，编辑存本机=Offline — edits saved on this device|联网自动同步=syncs when back online|点顶栏属性填写外观与参考图…=Use Properties in the top bar to add looks and references…|点顶栏属性填写外貌服装…=Use Properties in the top bar to describe the look…|点顶栏属性填写场景运镜…=Use Properties in the top bar to write scene and camera…|点顶栏属性写意见…=Use Properties in the top bar to add notes…|点顶栏属性编辑内容…=Use Properties in the top bar to edit…|选择参考图文件=Choose a reference image
-选择音频文件=Choose an audio file|选择 Lottie JSON 动画文件=Choose a Lottie JSON file|批量选择要导入的图片音频或 Lottie 文件=Choose files to import|选择要导入的整个文件夹=Choose a folder to import|选择要导入的项目 JSON 文件=Choose a project JSON file|资产管理：画布资产与全部资产=Assets: canvas and all projects|资产管理：画布资产=Assets: canvas|资产管理：全部资产=Assets: all projects|抓手工具：按住拖动画布=Hand tool: drag to pan|文字工具：点画布任意位置输入文字=Text tool: click anywhere to type
-图形工具：矩形、圆形、线条、箭头=Shape tool: rectangle, circle, line, arrow|无限画布：选择工具拖空白框选，抓手工具或按住空格拖动画布，滚轮或双指缩放，拖动卡片移动位置=Infinite canvas: drag empty space to select, hold Space to pan, scroll or pinch to zoom|重新连接=Reconnect|立即同步离线编辑=Sync now|演示模式=Present|逐张走卡=Card by card|状态分列=By status|截止排期=By due date|排期依赖=Dependencies
-可导入 DaVinci Resolve / Premiere 对齐镜头=Import into DaVinci Resolve / Premiere to align the shots|更多格式里导出，导入剪辑软件对齐镜头。=Export from More formats, import into your editor to align shots.|剪辑 EDL=Edit EDL|可导入 Final Cut Pro / DaVinci Resolve 对齐镜头=Import into Final Cut Pro / DaVinci Resolve to align the shots|更多格式导出，FCP/Resolve 对齐镜头。=Export from More formats, align shots in FCP/Resolve.|剪辑 FCPXML=Edit FCPXML|剪辑 OTIO=Edit OTIO|可导入 Resolve / Premiere 对齐镜头=Import into Resolve / Premiere to align the shots|更多格式导出，Resolve/Premiere 对齐镜头。=Export from More formats, align shots in Resolve/Premiere.|剪辑 FCP7 XML=Edit FCP7 XML|可导入 Premiere / Resolve 对齐镜头=Import into Premiere / Resolve to align the shots|更多格式导出，Premiere/Resolve 对齐镜头。=Export from More formats, align shots in Premiere/Resolve.|连线到另一张卡=Connect to another card|把人物资产摊在画布上=Spread your character assets on the canvas|再点一张卡片，就把它们连起来=Click another card to connect them
-抓手模式，点选择退出=Hand mode — click Select to exit|把所选卡片编成一组，整组选中一起拖动=Group the selected cards so they select and drag together|解散所选卡片所在的编组=Ungroup the selected cards|先不刷=Not now|防崩坏=Anti-distortion|必须修=Must fix|棋盘格=Checkerboard|局部修补=Spot repair|打磨=Polish|粗=Bold
-键盘选中卡后，顶栏、图层方向键和属性面板都可用键盘操作；焦点环在深浅主题下都可见。=With a card selected by keyboard, the top bar, layer arrow keys and properties panel are all keyboard-operable; the focus ring stays visible in both themes.|还没找到相似的卡，给卡片补标题或标签后推荐会更准。=No similar cards yet — add a title or tags for better recommendations.|越高风格越浓烈夸张，越低越朴素克制。默认 50 不加额外要求。=Higher is bolder and more exaggerated, lower is plainer and restrained. 50 adds nothing extra.|恢复后消失（当前新增）=Gone after restore (added since)|涂抹区域要变成什么，如：换成一顶红色帽子=What should the painted area become, e.g. a red hat|补回笔刷，在图上涂抹补回被误删的主体=Restore brush — paint over the image to bring back the subject|暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来=Dark preview — your saved theme is unchanged; hard-coded colours will not follow, which exposes them|已拦截不安全链接：只允许打开 http/https、邮箱和电话链接=Blocked an unsafe link: only http/https, email and phone links may open|图层内容太多了，先删掉一层或缩短文字再保存=Too much layer content — delete a layer or shorten the text, then save|测量中=Measuring
-浏览器不提供=Not provided by the browser|近 14 天（柱下为日期）=Last 14 days (dates under bars)|拥抱=Hug|胜利=Victory|陪伴=Companionship|奔跑=Running|希望=Hope|眼泪=Tears|秘密=Secret|想念=Longing
-回忆=Memory|孤单=Lonely|平静=Calm|低沉=Low|青柠=Lime|靛=Indigo|石板灰=Slate grey|鼠尾草=Sage|宋体=Songti|楷体=Kaiti
-客厅=Living room|卧室=Bedroom|厨房=Kitchen|办公室=Office|公园=Park|难过=Sad|走路=Walking|最终=Final|派对=Party|战斗=Battle
-比赛=Match|梦=Dream|粉=Pink|绿=Green|平铺=Tile|中央=Centre|网页文件=Web file|未知错误=Unknown error|首屏加载=First paint|所属分组=Group
-经典白字黑边=Classic white text, black outline|醒目黄字=Bold yellow text|线性=Linear|特大=Extra large|黑场=Black|欢迎回来=Welcome back|免费开始=Start free|待发货=Awaiting shipment|热门=Popular|钱包余额卡=Wallet balance card
-专辑封面=Album cover|星级=Star rating|喜欢=Like|媒体=Media|收件箱=Inbox|时钟=Clock|要返工=Needs rework|幽灵按钮=Ghost button|赋能=Empower|颠覆式=Disruptive
-快捷键总览=Shortcuts overview|看板、日历与甘特=Board, calendar and Gantt|更多里切看板日历甘特。=Switch board, calendar and Gantt under More.|低频格式收在更多格式。=Low-frequency formats live under More formats.|分层显隐锁定排序，导出自动合并。=Show, hide, lock and reorder layers; export merges them.|剪刀抠透明图，超清 2 倍放大。=Cut out transparent images; 2x super-resolution upscale.|视觉层级一扫能懂=Visual hierarchy readable at a glance|大标题副题=Heading and subtitle|副标题补充说明，让访客三秒内知道这是什么、能做什么。=A subtitle that tells visitors in three seconds what this is and does.|摘要三行以内，勾起阅读兴趣，不重复标题信息。=A summary within three lines that hooks interest without repeating the title.
-系统今晚 23:00 维护=Maintenance tonight at 23:00|团队晨会=Team standup|健身=Workout|另=another|摊=spread|们=|择=choose|编=group|散=disperse|刷=refresh
-深=deep|浅=light|崩=collapse|坏=bad|录=record|准=accurate|觉=feel|现=now|额外=extra|消=disappear
-量=amount|柱=bar|误=by mistake|局=part|暖=warm|卖=sell|员=worker|夕=eve
-送=deliver|学=learn|菜=dish|嫌弃=disdain|探=peek|磨=polish|商店=shop|必须=must|电话=phone|挨=next to
-缩=shrink|沙=sand|柠=lemon|墨=ink|石=stone|灰=grey|纸=paper|雾=mist|鼠=mouse|宋=Song
-楷=Kai|查=check|映射=mapping|材质=material|意思=meaning|故事=story|草案=draft|纹理=texture|联=link|拥=hug
-胜=win|利=benefit|陪=accompany|伴=companion|奔=run|希=hope|望=hope|玩=play|泪=tear|逃=flee
-秘=secret|念=miss|忆=recall|孤=alone|惊=surprise|老=old|静=quiet|沉=sink|立=stand|力=power
-结=end|泄=leak|属=belong|当=when|反=reverse|稳=stable|刻=moment|隐=hidden|览=overview|甘特=Gantt
-频=frequency|传=transfer|般=general|降=lower|绕=orbit|解决=solve|赞=like|季=season|吉他=guitar|琴=piano
-派=party|哨=whistle|曲=tune|奏=play|战=battle|斗=fight|冲=charge|赛=race|铜=copper|弓=bow
-轮廓=outline|影=shadow|知=know|首=first|考虑=consider|良=good|拾=tidy|肢=limb|杂=messy|建筑=building
-温馨=warm|简洁=concise|单薄=thin|对称=symmetric|央=centre|网=web|母=mother|符号=symbol|赶=rush|喘=breathe
-止=stop|久=long|众=public|册=album|厅=room|卧=bedroom|厨=kitchen|办=office|园=park|难=hard
-路=road|终=end|场=field|扫=scan|题=title|迎=welcome|访客=visitor|费=fee|货=goods|热=hot
-钱=money|团=team|晨=morning|健=fitness|勾=hook|级=level|地址=address|唯一=only|厂=factory|廉价=cheap
+指=point|焦=focus|值=value|搜=search|眼=eye|漫=anime|平=flat|渐=gradually|尾=end|减=reduce|真=real|缓=slow|偏=lean|绘=draw
+插=insert|似=like|残=remaining|板=board|垫=pad|说=say|快=fast|压=press|作=work|此=this|横=horizontal|计=count|声=sound
+语=language|暂=temporary|装=install|家=home|离=away|潮=tide|灯=light|毛绒=plush|清晰=clear|错=wrong|测=test|歌=song
+交付=deliver|聊=chat|作者=author|骤=step|极=extreme|剖析=profile|抠=cut out|细=fine|便=convenient|意=meaning|始终=always
+云=cloud|措辞=wording|弯曲=curved|倍=times|质量=quality|序=order|播=play|记账=bookkeeping|双轴=dual-axis|剧情=plot|随=follow
+逗=tease|末尾=end|送伞=give an umbrella|达=reach|纵=vertical|明细=details|清零=reset to zero|门=door|笑=smile|口=mouth
+皮克斯=Pixar|复现=reproduce|演=act|拍=shoot|运=move|仰拍=low-angle shot|俯拍=high-angle shot|肩=shoulder|轴=axis
+废弃=deprecated|法=method|说话=speaking|偏移=offset|惹毛=annoy|由=by|避=avoid|否=no|较=compare|心=heart|拦截=intercept
+敏感=sensitive|姓=surname|足=enough|夜晚=night|午=noon|橙=orange|玫红=rose|红=red|蓝=blue|引=lead|常=often|明=bright|阅=read
+曝=expose|摄影=photography|黏土=clay|国风=Chinese style|水墨=ink wash|风=style|购物=shopping|溢=overflow|懂=understand
+态=state|团聚=reunion|轻=light|紧=tight|悬疑=suspense|追=chase|稀疏=sparse|欢快=cheerful|轻盈=light|尤克里里=ukulele|抒情=lyrical
+奶奶=grandma|热血=passionate|混=mix|感=feel|怕=fear|明显=obvious|滚滚=rolling|维=dimension|通=through|束=bundle|靠=lean on
+侵=intrude|姿势=pose|顺=smooth|韩=Korean|副=deputy|剧=drama|歌曲=song|覆盖=cover|逆=reverse|概览=overview|记住=remember
+说清=spell out|知道=know|总=total|专业=professional|金额=amount|访问=visit|购买=buy|充值=top up|提现=withdraw|体验=experience
+耳朵=ears|基准=baseline|着=|官=official|噪声=noise|注=note|效果=effect|清楚=clear|精简=concise|语气=tone|帮=help|创意=idea|抖=shake
+竖=vertical|通道=channel|拿=take|增=increase|裁=crop|羽化=feather|烧录=burn in|灵=spirit|岛=island|住=live|剪贴=cut and paste
+依=by|互=mutual|含=include|记=record|联网=online|防刷=anti-abuse|算=count|执=execute|针=needle|柱状=column|间=between|环=ring
+移=move|围=surround|支=support|保证=ensure|裁掉=crop out|损=loss|笔=pen|粗细=thickness|累计=cumulative|触=touch|目=eye|吧=
+参=join|工=work|敛=collect|冷静=calm|笑起来=when smiling|酒窝=dimples|口头禅=catchphrase|助手想的=suggested by the assistant
+写回=write back|写实=realistic|日系=Japanese|动漫=anime|同款=same style|表演=performance|预留=reserved|双语=bilingual
+中文在上=Chinese on top|英文在下=English below|平视=eye level|过肩=over-the-shoulder|主观视角=subjective view
+鸟瞰=bird's-eye view|街灯=street light|湿地面=wet ground|反光=reflections|焦段=focal length|广角=wide angle|长焦=telephoto
+推门=push the door|回头=look back|定格=freeze frame|连续性=continuity|朝镜头=toward camera|远离镜头=away from camera|静止=still
+相邻=adjacent|跳轴=cross the axis|渐强=swell|单音=single notes|静默=silence|叠化=dissolve|甩镜=whip pan|遮挡=occlusion
+漂移=drift|下一版=next version|想法=ideas|待办=to-dos|灵感=inspiration|署名=credit|可选=optional|导演=director|环境声=ambience
+片尾=end credits|说话人=speaker|全片=whole film|中途=midway|相对=relative to|晚=late|清=clear|偏好=preference|数值=value
+声音=sound|指向=point to|快速=quickly|横向=horizontal|双击打开=double-click to open|减少=reduce|压力=pressure|残留=residue
+歌曲名=song title|灯光=lighting|准备=prepare|支付=pay|插画=illustration|相似=similar|体=body|件=item|解=solve|星=star|公=public
+差=difference|显=show|密=dense|掉=drop|生=life|乱=messy|贴=stick|效=effect|理=reason|所=place|复=repeat|断=break|黄=yellow
+夜=night|房=room|客=guest|室=room|户=household|金=gold|青=cyan|紫=purple|暗=dark|匀=even|预=pre-|期=period|欢=joy|挤=crowded
+抱=hug|木=wood|提=mention|品=item|独=alone|弱=weak|适=fit|气=air|免=free|简=simple|剩=remaining|义=meaning|接=connect
+链=link|账=bill|今=today|业=industry|领=lead|界=boundary|烧=burn|防=prevent|滑=slide|合=fit|话=words|盖=cover|擦=wipe
+软糯=soft and chewy|童声=child voice|语速=speech rate|软乎乎=soft and fluffy|那件=that one|黑=black|失=lose
+写清外貌服装气质，上传或生成定妆图；之后每集用同一张卡。=Describe the look and outfit, add a final-look image, reuse the same card every episode.
+镜头写场景动作运镜，人物连到镜头，复制自动带人物提示词。=Write scene, action and camera move; link the character to the shot.
+点生成新图落回画布；点导出带走资产包与分镜表。=Generate to drop new images on the canvas; export the asset pack and shot list.
+双击空白处也能建卡。=Double-click empty space to create a card.
+点连线标签可改字或删线。=Click a connector label to rename or delete it.|离线中，编辑存本机=Offline — edits saved on this device
+联网自动同步=syncs when back online|点顶栏属性填写外观与参考图…=Use Properties in the top bar to add looks and references…
+点顶栏属性填写外貌服装…=Use Properties in the top bar to describe the look…
+点顶栏属性填写场景运镜…=Use Properties in the top bar to write scene and camera…
+点顶栏属性写意见…=Use Properties in the top bar to add notes…|点顶栏属性编辑内容…=Use Properties in the top bar to edit…
+选择参考图文件=Choose a reference image|选择音频文件=Choose an audio file|选择 Lottie JSON 动画文件=Choose a Lottie JSON file
+批量选择要导入的图片音频或 Lottie 文件=Choose files to import|选择要导入的整个文件夹=Choose a folder to import
+选择要导入的项目 JSON 文件=Choose a project JSON file|资产管理：画布资产与全部资产=Assets: canvas and all projects
+资产管理：画布资产=Assets: canvas|资产管理：全部资产=Assets: all projects|抓手工具：按住拖动画布=Hand tool: drag to pan
+文字工具：点画布任意位置输入文字=Text tool: click anywhere to type|图形工具：矩形、圆形、线条、箭头=Shape tool: rectangle, circle, line, arrow
+无限画布：选择工具拖空白框选，抓手工具或按住空格拖动画布，滚轮或双指缩放，拖动卡片移动位置=Infinite canvas: drag empty space to select, hold Space to pan, scroll or pinch to zoom
+重新连接=Reconnect|立即同步离线编辑=Sync now|演示模式=Present|逐张走卡=Card by card|状态分列=By status|截止排期=By due date
+排期依赖=Dependencies
+可导入 DaVinci Resolve / Premiere 对齐镜头=Import into DaVinci Resolve / Premiere to align the shots
+更多格式里导出，导入剪辑软件对齐镜头。=Export from More formats, import into your editor to align shots.|剪辑 EDL=Edit EDL
+可导入 Final Cut Pro / DaVinci Resolve 对齐镜头=Import into Final Cut Pro / DaVinci Resolve to align the shots
+更多格式导出，FCP/Resolve 对齐镜头。=Export from More formats, align shots in FCP/Resolve.|剪辑 FCPXML=Edit FCPXML
+剪辑 OTIO=Edit OTIO|可导入 Resolve / Premiere 对齐镜头=Import into Resolve / Premiere to align the shots
+更多格式导出，Resolve/Premiere 对齐镜头。=Export from More formats, align shots in Resolve/Premiere.
+剪辑 FCP7 XML=Edit FCP7 XML|可导入 Premiere / Resolve 对齐镜头=Import into Premiere / Resolve to align the shots
+更多格式导出，Premiere/Resolve 对齐镜头。=Export from More formats, align shots in Premiere/Resolve.
+连线到另一张卡=Connect to another card|把人物资产摊在画布上=Spread your character assets on the canvas
+再点一张卡片，就把它们连起来=Click another card to connect them|抓手模式，点选择退出=Hand mode — click Select to exit
+把所选卡片编成一组，整组选中一起拖动=Group the selected cards so they select and drag together
+解散所选卡片所在的编组=Ungroup the selected cards|先不刷=Not now|防崩坏=Anti-distortion|必须修=Must fix|棋盘格=Checkerboard
+局部修补=Spot repair|打磨=Polish|粗=Bold
+键盘选中卡后，顶栏、图层方向键和属性面板都可用键盘操作；焦点环在深浅主题下都可见。=With a card selected by keyboard, the top bar, layer arrow keys and properties panel are all keyboard-operable; the focus ring stays visible in both themes.
+还没找到相似的卡，给卡片补标题或标签后推荐会更准。=No similar cards yet — add a title or tags for better recommendations.
+越高风格越浓烈夸张，越低越朴素克制。默认 50 不加额外要求。=Higher is bolder and more exaggerated, lower is plainer and restrained. 50 adds nothing extra.
+恢复后消失（当前新增）=Gone after restore (added since)
+涂抹区域要变成什么，如：换成一顶红色帽子=What should the painted area become, e.g. a red hat
+补回笔刷，在图上涂抹补回被误删的主体=Restore brush — paint over the image to bring back the subject
+暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来=Dark preview — your saved theme is unchanged; hard-coded colours will not follow, which exposes them
+已拦截不安全链接：只允许打开 http/https、邮箱和电话链接=Blocked an unsafe link: only http/https, email and phone links may open
+图层内容太多了，先删掉一层或缩短文字再保存=Too much layer content — delete a layer or shorten the text, then save|测量中=Measuring
+浏览器不提供=Not provided by the browser|近 14 天（柱下为日期）=Last 14 days (dates under bars)|拥抱=Hug|胜利=Victory
+陪伴=Companionship|奔跑=Running|希望=Hope|眼泪=Tears|秘密=Secret|想念=Longing|回忆=Memory|孤单=Lonely|平静=Calm|低沉=Low|青柠=Lime
+靛=Indigo|石板灰=Slate grey|鼠尾草=Sage|宋体=Songti|楷体=Kaiti|客厅=Living room|卧室=Bedroom|厨房=Kitchen|办公室=Office|公园=Park
+难过=Sad|走路=Walking|最终=Final|派对=Party|战斗=Battle|比赛=Match|梦=Dream|粉=Pink|绿=Green|平铺=Tile|中央=Centre|网页文件=Web file
+未知错误=Unknown error|首屏加载=First paint|所属分组=Group|经典白字黑边=Classic white text, black outline|醒目黄字=Bold yellow text
+线性=Linear|特大=Extra large|黑场=Black|欢迎回来=Welcome back|免费开始=Start free|待发货=Awaiting shipment|热门=Popular
+钱包余额卡=Wallet balance card|专辑封面=Album cover|星级=Star rating|喜欢=Like|媒体=Media|收件箱=Inbox|时钟=Clock|要返工=Needs rework
+幽灵按钮=Ghost button|赋能=Empower|颠覆式=Disruptive|快捷键总览=Shortcuts overview|看板、日历与甘特=Board, calendar and Gantt
+更多里切看板日历甘特。=Switch board, calendar and Gantt under More.
+低频格式收在更多格式。=Low-frequency formats live under More formats.
+分层显隐锁定排序，导出自动合并。=Show, hide, lock and reorder layers; export merges them.
+剪刀抠透明图，超清 2 倍放大。=Cut out transparent images; 2x super-resolution upscale.
+视觉层级一扫能懂=Visual hierarchy readable at a glance|大标题副题=Heading and subtitle
+副标题补充说明，让访客三秒内知道这是什么、能做什么。=A subtitle that tells visitors in three seconds what this is and does.
+摘要三行以内，勾起阅读兴趣，不重复标题信息。=A summary within three lines that hooks interest without repeating the title.
+系统今晚 23:00 维护=Maintenance tonight at 23:00|团队晨会=Team standup|健身=Workout|另=another|摊=spread|们=|择=choose|编=group
+散=disperse|刷=refresh|深=deep|浅=light|崩=collapse|坏=bad|录=record|准=accurate|觉=feel|现=now|额外=extra|消=disappear
+量=amount|柱=bar|误=by mistake|局=part|暖=warm|卖=sell|员=worker|夕=eve|送=deliver|学=learn|菜=dish|嫌弃=disdain|探=peek
+磨=polish|商店=shop|必须=must|电话=phone|挨=next to|缩=shrink|沙=sand|柠=lemon|墨=ink|石=stone|灰=grey|纸=paper|雾=mist
+鼠=mouse|宋=Song|楷=Kai|查=check|映射=mapping|材质=material|意思=meaning|故事=story|草案=draft|纹理=texture|联=link|拥=hug|胜=win
+利=benefit|陪=accompany|伴=companion|奔=run|希=hope|望=hope|玩=play|泪=tear|逃=flee|秘=secret|念=miss|忆=recall|孤=alone
+惊=surprise|老=old|静=quiet|沉=sink|立=stand|力=power|结=end|泄=leak|属=belong|当=when|反=reverse|稳=stable|刻=moment
+隐=hidden|览=overview|甘特=Gantt|频=frequency|传=transfer|般=general|降=lower|绕=orbit|解决=solve|赞=like|季=season
+吉他=guitar|琴=piano|派=party|哨=whistle|曲=tune|奏=play|战=battle|斗=fight|冲=charge|赛=race|铜=copper|弓=bow|轮廓=outline
+影=shadow|知=know|首=first|考虑=consider|良=good|拾=tidy|肢=limb|杂=messy|建筑=building|温馨=warm|简洁=concise|单薄=thin
+对称=symmetric|央=centre|网=web|母=mother|符号=symbol|赶=rush|喘=breathe|止=stop|久=long|众=public|册=album|厅=room
+卧=bedroom|厨=kitchen|办=office|园=park|难=hard|路=road|终=end|场=field|扫=scan|题=title|迎=welcome|访客=visitor|费=fee
+货=goods|热=hot|钱=money|团=team|晨=morning|健=fitness|勾=hook|级=level|地址=address|唯一=only|厂=factory|廉价=cheap
 宝=treasure|腔=tone|喜=like|媒=media|箱=box|钟=clock|返=return|幽=ghost|动作表情=Action and expression
-有点长，删掉重复形容，主体要求放前面=A bit long — cut repeated adjectives and put the subject requirements first|禁=no|情=feeling|容=content|听=listen|响度=loudness|其=its|往=toward|仍=still|均匀=even
-交替=alternate|跃=jump|拖沓=dragging|铺=tile|转文字描述=to text description|锁定只是防改=lock only protects from edits|意见拼进提示词=notes go into the prompt|连线没连上，可手动连=the connector could not be created — connect it manually
-条连线没连上，可手动连=connectors could not be created — connect them manually|正在打包 ZIP=Packing ZIP|提示词都在 ZIP 里，但有=The prompts are in the ZIP, but|张图没读出来没打包=images could not be read and were not packed|槽位没写回=the slot link was not written back|生成好了，但槽位没写回，图片都在画布上，可手动挂到槽位=Generated, but the slot link was not written back. The images are on the canvas — attach them to the slots manually|UI 设计保存失败，改动可能没存上，请重新打开检查=Saving the UI design failed — your changes may not be stored. Reopen it to check|主体库没读出来=Subject library failed to load|主体资产包没读出来=Subject packs failed to load|主体还在，可能是网络问题。=Your subjects are still there — it may be a network issue.
-主体包还在，可能是网络问题。=Your subject packs are still there — it may be a network issue.|重新读取主体库=Reload the subject library|重新读取主体资产包=Reload subject packs|其他项目资产没读出来=Assets from other projects failed to load|本项目结果还能搜，可能是网络问题。=Results in this project still work — it may be a network issue.|重新读取其他项目资产=Reload assets from other projects|其他项目资产还没读出来，先重新读取，或清掉重搜本项目。=Assets from other projects have not loaded yet — reload them, or clear the search to look in this project.|生成历史没读出来=Generation history failed to load|记录还在，可能是网络问题。=Your records are still there — it may be a network issue.|双许可：AGPL-3.0 + 商用授权（闭源/SaaS 商用须单独授权）=Dual license: AGPL-3.0 + commercial license (closed-source/SaaS commercial use needs a separate license)
-AI 模型=AI models|AI 模型设置=AI model settings|关闭 AI 模型设置=Close AI model settings|厂商=Vendor|模型名称=Model name|如 DeepSeek 日常=e.g. DeepSeek daily|接口地址（Base URL）=Base URL|接口地址=Base URL|粘贴服务商给的 Key=Paste the key from your provider|测试连接=Test connection
-取消编辑模型=Cancel editing model|先给这个模型起个名字。=Give this model a name first.|先填接口地址（Base URL）。=Enter the base URL first.|先填模型名。=Enter the model name first.|先填 API Key 再保存。=Enter the API key before saving.|模型配置已删除，Key 一并删掉=Model config deleted, key included|保存失败，请再试一次=Save failed, please retry|删除失败，请再试一次=Delete failed, please retry|测试失败，请再试一次=Test failed, please retry|选择 AI 模型=Choose AI model
-内置模型=Built-in model|通义千问=Qwen|智谱 GLM=Zhipu GLM|填服务商给的模型名=Model name from your provider|如 gpt-4o-mini=e.g. gpt-4o-mini|如 deepseek-chat=e.g. deepseek-chat|如 qwen-plus=e.g. qwen-plus|如 moonshot-v1-8k=e.g. moonshot-v1-8k|如 glm-4-flash=e.g. glm-4-flash
-如 openai/gpt-4o-mini=e.g. openai/gpt-4o-mini|对话里配自己的模型，失败回落内置。=Configure your own model in the chat; failures fall back to the built-in one.|已回复=replied|服务端=server|只存在=only stored|自己的模型，失败回落内置=Your own model, built-in fallback|使用中=In use|已切换到这个模型=Switched to this model|显示 Key=Show key|隐藏 Key=Hide key
-再想想=Keep it|取消删除模型=Cancel deleting model|确认删除模型=Confirm deleting model|确定删除这个模型？Key 一并删掉，不能恢复。=Delete this model? The key goes with it and cannot be recovered.|模型已保存，已切换到这个模型=Model saved and switched to it|接口地址必须用 https，Key 不能明文传输。=The base URL must use https so the key is never sent in plain text.|接口地址格式不对，应是 https://… 的完整地址。=That base URL is malformed — it should be a full https://… address.|已保存（=Saved (|），留空不改=), leave blank to keep|添加自己的模型=Add your own model
-模型读取失败 · 重试=Models failed to load · Retry|清空全部 Key=Clear all keys|确认清空全部 Key？配置保留，Key 全部抹掉。=Clear every key? Configs stay, keys are wiped.|确认清空=Clear all|取消清空=Cancel clearing|放弃未保存的修改？=Discard unsaved changes?|放弃修改=Discard|继续编辑=Keep editing|使用厂商默认地址=Use vendor default URL|改地址后重新填 Key=Re-enter the key after changing the URL
-Key 已清空，重新填=Key was cleared — enter it again|改地址后需重新填 Key 才能测试或保存，避免已存的 Key 被发到新地址。=Re-enter the key after changing the URL before testing or saving, so the stored key is never sent to a new address.|卡片上下文将发送到=Card context will be sent to|，确认无误再点一次保存。=— tap Save again to confirm.|模型没读出来=Models failed to load|配置还在，可能是网络问题。=Your configs are still there — it may be a network issue.|选厂商或填自定义的 OpenAI 兼容地址、模型名和 Key。=Pick a vendor or enter a custom OpenAI-compatible URL, model name and key.|已配=Configured|全部 Key 已清空，配置保留=All keys cleared, configs kept|清空失败，请再试一次=Clear failed, please retry
-自有模型拒绝了 Key，已回落内置=Your model rejected the key; fell back to built-in|自有模型响应超时，已回落内置=Your model timed out; fell back to built-in|自有模型返回格式不对，已回落内置=Your model returned an unexpected format; fell back to built-in|自有模型配置不存在了，已回落内置=Your model config is gone; fell back to built-in|自有模型没连上，已回落内置=Your model was unreachable; fell back to built-in|发到主对话=, sent to the main chat|模型写好，检查后写回卡片=model — review before writing back|正在读取已配置的模型=Loading configured models|还没有配置自己的模型=No own model configured yet
-演示模式：隐藏工具栏，逐张走卡片=Presentation mode: hide the toolbar and step through cards|暂不刷新，继续看当前版=Not now — keep viewing this version|首尾帧：挂首帧图和尾帧图=First/last frames: attach the first and last frame images|已移入回收站，可恢复=Moved to trash — you can restore it|已彻底删除，图片一并清理=Deleted forever, images cleaned up too|先填场景或动作，再复制=Fill in the scene or action first, then copy|用模板新建失败，请再试一次=Could not create from the template — please try again|正在录制短片，保持这个页面打开…=Recording a clip — keep this page open…|同类元素已经都是这个变体了=Elements like this already use this variant|语义化标签 + CSS 变量，双击预览、可直接改=Semantic tags + CSS variables; double-click to preview, edit directly
-，联网自动同步=, and sync automatically when back online|只读预览中，点击退出只读=Read-only preview on — tap to exit|刷新画布到最新版=Refresh the canvas to the latest version|优化=optimize|语义化=semantic|转化率=conversion rate|几乎=almost
+有点长，删掉重复形容，主体要求放前面=A bit long — cut repeated adjectives and put the subject requirements first|禁=no|情=feeling
+容=content|听=listen|响度=loudness|其=its|往=toward|仍=still|均匀=even|交替=alternate|跃=jump|拖沓=dragging|铺=tile
+转文字描述=to text description|锁定只是防改=lock only protects from edits|意见拼进提示词=notes go into the prompt
+连线没连上，可手动连=the connector could not be created — connect it manually
+条连线没连上，可手动连=connectors could not be created — connect them manually|正在打包 ZIP=Packing ZIP
+提示词都在 ZIP 里，但有=The prompts are in the ZIP, but|张图没读出来没打包=images could not be read and were not packed
+槽位没写回=the slot link was not written back
+生成好了，但槽位没写回，图片都在画布上，可手动挂到槽位=Generated, but the slot link was not written back. The images are on the canvas — attach them to the slots manually
+UI 设计保存失败，改动可能没存上，请重新打开检查=Saving the UI design failed — your changes may not be stored. Reopen it to check
+主体库没读出来=Subject library failed to load|主体资产包没读出来=Subject packs failed to load
+主体还在，可能是网络问题。=Your subjects are still there — it may be a network issue.
+主体包还在，可能是网络问题。=Your subject packs are still there — it may be a network issue.
+重新读取主体库=Reload the subject library|重新读取主体资产包=Reload subject packs
+其他项目资产没读出来=Assets from other projects failed to load
+本项目结果还能搜，可能是网络问题。=Results in this project still work — it may be a network issue.
+重新读取其他项目资产=Reload assets from other projects
+其他项目资产还没读出来，先重新读取，或清掉重搜本项目。=Assets from other projects have not loaded yet — reload them, or clear the search to look in this project.
+生成历史没读出来=Generation history failed to load
+记录还在，可能是网络问题。=Your records are still there — it may be a network issue.
+双许可：AGPL-3.0 + 商用授权（闭源/SaaS 商用须单独授权）=Dual license: AGPL-3.0 + commercial license (closed-source/SaaS commercial use needs a separate license)
+AI 模型=AI models|AI 模型设置=AI model settings|关闭 AI 模型设置=Close AI model settings|厂商=Vendor|模型名称=Model name
+如 DeepSeek 日常=e.g. DeepSeek daily|接口地址（Base URL）=Base URL|接口地址=Base URL
+粘贴服务商给的 Key=Paste the key from your provider|测试连接=Test connection|取消编辑模型=Cancel editing model
+先给这个模型起个名字。=Give this model a name first.|先填接口地址（Base URL）。=Enter the base URL first.
+先填模型名。=Enter the model name first.|先填 API Key 再保存。=Enter the API key before saving.
+模型配置已删除，Key 一并删掉=Model config deleted, key included|保存失败，请再试一次=Save failed, please retry
+删除失败，请再试一次=Delete failed, please retry|测试失败，请再试一次=Test failed, please retry|选择 AI 模型=Choose AI model
+内置模型=Built-in model|通义千问=Qwen|智谱 GLM=Zhipu GLM|填服务商给的模型名=Model name from your provider
+如 gpt-4o-mini=e.g. gpt-4o-mini|如 deepseek-chat=e.g. deepseek-chat|如 qwen-plus=e.g. qwen-plus
+如 moonshot-v1-8k=e.g. moonshot-v1-8k|如 glm-4-flash=e.g. glm-4-flash
+如 openai/gpt-4o-mini=e.g. openai/gpt-4o-mini
+对话里配自己的模型，失败回落内置。=Configure your own model in the chat; failures fall back to the built-in one.|已回复=replied
+服务端=server|只存在=only stored|自己的模型，失败回落内置=Your own model, built-in fallback|使用中=In use
+已切换到这个模型=Switched to this model|显示 Key=Show key|隐藏 Key=Hide key|再想想=Keep it|取消删除模型=Cancel deleting model
+确认删除模型=Confirm deleting model
+确定删除这个模型？Key 一并删掉，不能恢复。=Delete this model? The key goes with it and cannot be recovered.
+模型已保存，已切换到这个模型=Model saved and switched to it
+接口地址必须用 https，Key 不能明文传输。=The base URL must use https so the key is never sent in plain text.
+接口地址格式不对，应是 https://… 的完整地址。=That base URL is malformed — it should be a full https://… address.|已保存（=Saved (
+），留空不改=), leave blank to keep|添加自己的模型=Add your own model|模型读取失败 · 重试=Models failed to load · Retry
+清空全部 Key=Clear all keys|确认清空全部 Key？配置保留，Key 全部抹掉。=Clear every key? Configs stay, keys are wiped.
+确认清空=Clear all|取消清空=Cancel clearing|放弃未保存的修改？=Discard unsaved changes?|放弃修改=Discard|继续编辑=Keep editing
+使用厂商默认地址=Use vendor default URL|改地址后重新填 Key=Re-enter the key after changing the URL
+Key 已清空，重新填=Key was cleared — enter it again
+改地址后需重新填 Key 才能测试或保存，避免已存的 Key 被发到新地址。=Re-enter the key after changing the URL before testing or saving, so the stored key is never sent to a new address.
+卡片上下文将发送到=Card context will be sent to|，确认无误再点一次保存。=— tap Save again to confirm.|模型没读出来=Models failed to load
+配置还在，可能是网络问题。=Your configs are still there — it may be a network issue.
+选厂商或填自定义的 OpenAI 兼容地址、模型名和 Key。=Pick a vendor or enter a custom OpenAI-compatible URL, model name and key.
+已配=Configured|全部 Key 已清空，配置保留=All keys cleared, configs kept|清空失败，请再试一次=Clear failed, please retry
+自有模型拒绝了 Key，已回落内置=Your model rejected the key; fell back to built-in
+自有模型响应超时，已回落内置=Your model timed out; fell back to built-in
+自有模型返回格式不对，已回落内置=Your model returned an unexpected format; fell back to built-in
+自有模型配置不存在了，已回落内置=Your model config is gone; fell back to built-in
+自有模型没连上，已回落内置=Your model was unreachable; fell back to built-in|发到主对话=, sent to the main chat
+模型写好，检查后写回卡片=model — review before writing back|正在读取已配置的模型=Loading configured models
+还没有配置自己的模型=No own model configured yet
+演示模式：隐藏工具栏，逐张走卡片=Presentation mode: hide the toolbar and step through cards
+暂不刷新，继续看当前版=Not now — keep viewing this version
+首尾帧：挂首帧图和尾帧图=First/last frames: attach the first and last frame images
+已移入回收站，可恢复=Moved to trash — you can restore it|已彻底删除，图片一并清理=Deleted forever, images cleaned up too
+先填场景或动作，再复制=Fill in the scene or action first, then copy
+用模板新建失败，请再试一次=Could not create from the template — please try again
+正在录制短片，保持这个页面打开…=Recording a clip — keep this page open…
+同类元素已经都是这个变体了=Elements like this already use this variant
+语义化标签 + CSS 变量，双击预览、可直接改=Semantic tags + CSS variables; double-click to preview, edit directly
+，联网自动同步=, and sync automatically when back online|只读预览中，点击退出只读=Read-only preview on — tap to exit
+刷新画布到最新版=Refresh the canvas to the latest version|优化=optimize|语义化=semantic|转化率=conversion rate|几乎=almost
 这么=this|要么=either|只读预览=Read-only preview
 选中卡看卡内图层；现在是全部卡片的叠放顺序。=Select a card to see its layers; this is the stacking order of all cards.
 拖行调顺序，点图层改内容；导出时自动合并。=Drag rows to reorder, tap a layer to edit; export merges them.
@@ -100,10 +189,9 @@ Key 已清空，重新填=Key was cleared — enter it again|改地址后需重�
 涂抹区域后写要求，只换涂抹处。=Paint an area and describe the change; only that area is replaced.
 拆成主体层和背景层，可单独换背景。=Splits into subject and background layers; swap the background on its own.
 把音频连到镜头，时间线与字幕自动带上=Link audio to a shot; timeline and subtitles include it automatically
-音量等在更多设定里改。=Volume and more live in More settings.
-加载更多模板=Load more templates
-加载更多主体资产包=Load more subject packs
-加载更多回收站项目=Load more trash items
-跨项目资产共=Cross-project assets: |件，只载入了前= items, only the first |件，搜不到时去资产库里找。= loaded; if search misses, check the asset library.|个主体（共= subjects (of |件资产，只载入前= assets, only the first |张无效卡已跳过= invalid cards skipped|个非文本字段已跳过= non-text fields skipped|条无效连线已跳过= invalid links skipped|正在打包图片=Packing images
-|代码审查剩余项续攻：core 拆完、AST lint、令牌收尾=Review follow-ups: core split done, AST lint, token cleanup
-`;
+音量等在更多设定里改。=Volume and more live in More settings.|加载更多模板=Load more templates
+加载更多主体资产包=Load more subject packs|加载更多回收站项目=Load more trash items|跨项目资产共=Cross-project assets:
+件，只载入了前=items, only the first|件，搜不到时去资产库里找。=loaded; if search misses, check the asset library.
+个主体（共=subjects (of|件资产，只载入前=assets, only the first|张无效卡已跳过=invalid cards skipped
+个非文本字段已跳过=non-text fields skipped|条无效连线已跳过=invalid links skipped|正在打包图片=Packing images
+代码审查剩余项续攻：core 拆完、AST lint、令牌收尾=Review follow-ups: core split done, AST lint, token cleanup`;

@@ -3,7 +3,7 @@
 // provenance linking, local cache landing of editor results
 // (151), and annotation saving. Behaviour unchanged.
 import { api } from "../api";
-import { applyNodeEdgePatch } from "../lib/board-patch";
+import { applyNodeEdgePatch, patchOrRefetch } from "../lib/board-patch";
 import type { Annotation } from "../lib/image-hash-annotations";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
 import type { ImageEditorProps } from "../components/panels/ImageEditor";
@@ -54,8 +54,7 @@ export function makeEditorPatchers(props: ImageEditorProps) {
     extraEdges: CanvasEdge[] = [],
     extraRev = 0,
   ) => {
-    if (!props.patchBoard(
-      (old) => applyNodeEdgePatch(old, {
+    patchOrRefetch(props.patchBoard, props.invalidate, {
         nodes: extraNodes,
         edges: extraEdges,
         nodePatches: new Map([[node.id, {
@@ -64,9 +63,7 @@ export function makeEditorPatchers(props: ImageEditorProps) {
           thumbBlobKey: uploaded.thumbBlobKey,
           updatedAt: uploaded.updatedAt,
         }]]),
-      }),
-      1 + extraRev,
-    )) props.invalidate("no-cache-fallback");
+      }, 1 + extraRev);
   };
   return { linkNewCard, patchCreatedCard, patchSelfUpload };
 }
@@ -119,14 +116,11 @@ export async function saveEditorAnnotations(deps: {
         commentEdge = link.edge;
         if (link.created) revDelta += 1;
       }
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodes: commentCard ? [commentCard] : [],
           edges: commentEdge ? [commentEdge] : [],
           nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        }),
-        revDelta,
-      )) props.invalidate("no-cache-fallback");
+        }, revDelta);
       props.showNotice(
         annotations.length > 0
           ? `已保存 ${annotations.length} 处标注${makeComment ? (commentLinked ? "，批注卡已连上" : "，批注卡已建，但连线没连上，可手动连") : ""}`

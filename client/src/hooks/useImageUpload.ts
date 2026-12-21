@@ -1,6 +1,6 @@
 import { api } from "../api";
 import { classifyImportFile } from "../lib/import-files";
-import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { processImageFile } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { type UseMutationResult } from "@tanstack/react-query";
@@ -71,9 +71,7 @@ export function useImageUpload(props: {
         markFreshNode(node.id);
         // Card lands locally now; the upload mutation patches
         // its image in when it returns (151).
-        if (!patchBoard((old) => applyNodeEdgePatch(old, { nodes: [node] }), 1)) {
-          invalidateBoard("no-cache-fallback");
-        }
+        patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node] });
       }
       uploadImage.mutate({
         nodeId: target,

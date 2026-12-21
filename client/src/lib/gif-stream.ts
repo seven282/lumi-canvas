@@ -5,7 +5,6 @@
 import {
   lzwEncode,
   medianCutPalette,
-  type GifFrameInput,
   type Rgb,
 } from "./anim-encode";
 
@@ -127,17 +126,5 @@ export function createGifEncoder(opts: {
       return out;
     },
   };
-}
-
-export function encodeGif(frames: GifFrameInput[], opts: { loop: boolean }): Uint8Array {
-  if (frames.length === 0) throw new Error("没有可编码的帧");
-  const enc = createGifEncoder({
-    width: frames[0]!.width,
-    height: frames[0]!.height,
-    loop: opts.loop,
-    sampleFrames: frames.map((f) => f.rgba),
-  });
-  for (const f of frames) enc.addFrame(f.rgba, f.delayMs);
-  return enc.finish();
 }
 

@@ -42,16 +42,7 @@ export function batchRenameTitles(
 
 /** Card colour marks （颜色标记）: palette keys in display order with
  *  human labels. Keys mirror CARD_COLORS in lib/tokens. */
-export const COLOR_MARKS = [
-  { key: "orange", label: "橙" },
-  { key: "rose", label: "玫红" },
-  { key: "sand", label: "沙金" },
-  { key: "lime", label: "青柠" },
-  { key: "teal", label: "青" },
-  { key: "blue", label: "蓝" },
-  { key: "indigo", label: "靛" },
-  { key: "violet", label: "紫" },
-] as const;
+export const COLOR_MARKS = ([["orange", "橙"], ["rose", "玫红"], ["sand", "沙金"], ["lime", "青柠"], ["teal", "青"], ["blue", "蓝"], ["indigo", "靛"], ["violet", "紫"]] as const).map(([key, label]) => ({ key, label }));
 
 export function isColorMark(key: string): boolean {
   return COLOR_MARKS.some((c) => c.key === key);

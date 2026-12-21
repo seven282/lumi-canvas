@@ -2,7 +2,7 @@
 // split from AiChatComposer.tsx). Lands locally in one cache
 // patch (151); behaviour unchanged.
 import { api } from "../api";
-import { applyNodeEdgePatch, type PatchBoard } from "./board-patch";
+import { type PatchBoard, patchOrRefetch } from "./board-patch";
 import { KIND_META } from "./kind-meta";
 import type { CanvasNode } from "./types";
 
@@ -42,12 +42,9 @@ export async function saveAiResultAsNote(deps: {
         })
         .catch(() => null);
       const linked = link != null;
-      if (!props.patchBoard(
-        (old) => applyNodeEdgePatch(old, {
+      patchOrRefetch(props.patchBoard, props.invalidate, {
           nodes: [created], edges: link ? [link.edge] : [],
-        }),
-        link?.created ? 2 : 1,
-      )) props.invalidate("no-cache-fallback");
+        }, link?.created ? 2 : 1);
       props.showNotice(
         linked
           ? "已存为便签卡，连在这张卡旁边"

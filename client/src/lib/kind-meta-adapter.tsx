@@ -1,7 +1,7 @@
 // IP-Adapter / InstantID card-kind entries (v1.4.0 split from
 // kind-meta.tsx): spread into KIND_META there, one registry.
 import { Blend, ScanFace } from "lucide-react";
-import type { KindMetaEntry } from "./kind-meta-entry";
+import { F, type KindMetaEntry } from "./kind-meta-entry";
 
 export const ADAPTER_KIND_META: Record<"ipadapter" | "instantid", KindMetaEntry> = {
 ipadapter: {
@@ -29,17 +29,14 @@ key: "preset",
 label: "模型预设 preset",
 placeholder: "",
 type: "select",
-options: [
-{ value: "PLUS (high strength)", label: "PLUS（高强度，推荐）" },
-{ value: "PLUS FACE (portraits)", label: "PLUS FACE（人像脸部）" },
-{ value: "STANDARD (medium strength)", label: "STANDARD（中等强度）" },
-{ value: "VIT-G (medium strength)", label: "VIT-G（中等强度）" },
-{ value: "LIGHT - SD1.5 only (low strength)", label: "LIGHT（仅 SD1.5，低强度）" },
-{
-value: "FULL FACE - SD1.5 only (portraits stronger)",
-label: "FULL FACE（仅 SD1.5，强脸部）",
-},
-],
+options: ([
+["PLUS (high strength)", "PLUS（高强度，推荐）"],
+["PLUS FACE (portraits)", "PLUS FACE（人像脸部）"],
+["STANDARD (medium strength)", "STANDARD（中等强度）"],
+["VIT-G (medium strength)", "VIT-G（中等强度）"],
+["LIGHT - SD1.5 only (low strength)", "LIGHT（仅 SD1.5，低强度）"],
+["FULL FACE - SD1.5 only (portraits stronger)", "FULL FACE（仅 SD1.5，强脸部）"],
+] as const).map(([value, label]) => ({ value, label })),
 hint: "对应 ComfyUI 里 IPAdapter Unified Loader 的 preset，模型文件需按插件要求命名。",
 },
 {
@@ -124,7 +121,7 @@ key: "checkpoint",
 label: "底模 checkpoint 文件名",
 placeholder: "如 sd_xl_base_1.0.safetensors；留空导出占位名",
 },
-{ key: "seed", label: "种子 seed", placeholder: "42", type: "number", min: 0, step: 1 },
+F("seed", "种子 seed", "42", { type: "number", min: 0, step: 1 }),
 {
 key: "steps",
 label: "步数 steps",
@@ -143,7 +140,7 @@ min: 0,
 max: 30,
 step: 0.1,
 },
-{ key: "note", label: "备注", placeholder: "ComfyUI 里控制什么：脸 / 服装 / 风格…", rows: 2 },
+F("note", "备注", "ComfyUI 里控制什么：脸 / 服装 / 风格…", { rows: 2 }),
 ],
 },
 instantid: {
@@ -258,7 +255,7 @@ key: "controlNetFile",
 label: "IdentityNet 模型（models/controlnet）",
 placeholder: "diffusion_pytorch_model.safetensors",
 },
-{ key: "seed", label: "种子 seed", placeholder: "42", type: "number", min: 0, step: 1 },
+F("seed", "种子 seed", "42", { type: "number", min: 0, step: 1 }),
 {
 key: "steps",
 label: "步数 steps",
@@ -277,7 +274,7 @@ min: 0,
 max: 30,
 step: 0.1,
 },
-{ key: "note", label: "备注", placeholder: "锁谁的脸、注意事项…", rows: 2 },
+F("note", "备注", "锁谁的脸、注意事项…", { rows: 2 }),
 ],
 },
 };

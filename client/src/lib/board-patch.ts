@@ -205,3 +205,18 @@ export function applyBoardCachePatch(
   }
   return true;
 }
+
+/** Patch-or-refetch (v1.6.55): the structural-change idiom
+ *  every mutation flow repeated — patch the cached board, and
+ *  only when there is no cache fall back to a whole-board
+ *  refetch. One home for the fallback reason string. */
+export function patchOrRefetch(
+  patchBoard: PatchBoard,
+  invalidate: (reason: string) => void,
+  change: Parameters<typeof applyNodeEdgePatch>[1],
+  revDelta = 1,
+): void {
+  if (!patchBoard((old) => applyNodeEdgePatch(old, change), revDelta)) {
+    invalidate("no-cache-fallback");
+  }
+}

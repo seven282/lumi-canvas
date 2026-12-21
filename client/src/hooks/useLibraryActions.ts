@@ -9,7 +9,7 @@ import { sortedShots, nodeW, SLOT_DEFS, frameMembers, isLayerLocked } from "../l
 import { preferredGap, readNumberingRule, recordGapUse } from "../lib/prefs";
 import { numberingPreview, shotLabelAt, shotNumberAt } from "../lib/shot-numbering";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
-import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useCallback, type RefObject, type Dispatch, type SetStateAction } from "react";
 
@@ -79,10 +79,7 @@ export function useLibraryActions(props: {
         });
         setSelectedId(node.id);
         markFreshNode(node.id);
-        if (!patchBoard(
-          (old) => applyNodeEdgePatch(old, { nodes: [node, ...auxNodes], edges: auxEdges }),
-          1,
-        )) invalidateBoard("no-cache-fallback");
+        patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node, ...auxNodes], edges: auxEdges });
         showNotice(`已把「${node.title || "资产"}」放进当前画布`);
       } catch (e) {
         showNotice(e instanceof Error ? e.message : "放入画布失败，请再试一次");
@@ -109,12 +106,9 @@ export function useLibraryActions(props: {
           toId: selected.id,
         });
         markFreshNode(node.id);
-        if (!patchBoard(
-          (old) => applyNodeEdgePatch(old, {
+        patchOrRefetch(patchBoard, invalidateBoard, {
             nodes: [node, ...auxNodes], edges: [...auxEdges, edge],
-          }),
-          created ? 2 : 1,
-        )) invalidateBoard("no-cache-fallback");
+          }, created ? 2 : 1);
         showNotice(`主体「${node.title || "主体"}」已引用到「${selected.title || "镜头"}」，生成时自动拼入一致性提示词`);
       } catch (e) {
         showNotice(e instanceof Error ? e.message : "引用主体失败，请再试一次", { kind: "error" });
@@ -135,10 +129,7 @@ export function useLibraryActions(props: {
         });
         setSelectedId(node.id);
         markFreshNode(node.id);
-        if (!patchBoard(
-          (old) => applyNodeEdgePatch(old, { nodes: [node, ...auxNodes], edges: auxEdges }),
-          1,
-        )) invalidateBoard("no-cache-fallback");
+        patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node, ...auxNodes], edges: auxEdges });
         showNotice(`主体「${node.title || "主体"}」已整包放入（辅助图 ${auxCount} 张已挂好）`);
       } catch (e) {
         showNotice(e instanceof Error ? e.message : "放入主体资产包失败，请再试一次", { kind: "error" });
@@ -197,15 +188,12 @@ export function useLibraryActions(props: {
           data: { ...character.data, ...patch },
         });
         revDelta += 1;
-        if (!patchBoard(
-          (old) => applyNodeEdgePatch(old, {
+        patchOrRefetch(patchBoard, invalidateBoard, {
             nodes: createdNodes, edges: createdEdges,
             nodePatches: new Map([[character.id, {
               data: { ...character.data, ...patch }, updatedAt,
             }]]),
-          }),
-          revDelta,
-        )) invalidateBoard("no-cache-fallback");
+          }, revDelta);
         showNotice(
           `多角度资产槽已建好（${missing.map((m) => m.label).join("、")}），把对应图片上传到槽位卡上`,
         );
@@ -257,14 +245,11 @@ export function useLibraryActions(props: {
           const { updatedAt } = await api.updateNode({ id: source.id, data: { ...source.data, ...slotPatch } });
           // Generated cards already patched in by the queue;
           // only the slot write-back lands here (151).
-          if (!patchBoard(
-            (old) => applyNodeEdgePatch(old, {
+          patchOrRefetch(patchBoard, invalidateBoard, {
               nodePatches: new Map([[source.id, {
                 data: { ...source.data, ...slotPatch }, updatedAt,
               }]]),
-            }),
-            1,
-          )) invalidateBoard("no-cache-fallback");
+            });
         } catch {
           slotWriteFailed = true;
         }
@@ -340,10 +325,7 @@ export function useLibraryActions(props: {
         setSelectedId(node.id);
         markFreshNode(node.id);
         revealSpot(node.x, node.y, node.w, node.h);
-        if (!patchBoard(
-          (old) => applyNodeEdgePatch(old, { nodes: [node], edges: [edge] }),
-          created ? 2 : 1,
-        )) invalidateBoard("no-cache-fallback");
+        patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node], edges: [edge] }, created ? 2 : 1);
         showNotice("批注卡已连到这张卡，写下修改意见吧");
       } catch {
         showNotice("加批注失败，请再试一次");

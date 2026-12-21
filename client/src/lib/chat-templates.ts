@@ -27,13 +27,10 @@ export interface ChatTemplate {
 export const CHAT_TEMPLATE_CONTEXTS: {
   key: ChatTemplateContext;
   label: string;
-}[] = [
-  { key: "image", label: "改图" },
-  { key: "shot", label: "镜头" },
-  { key: "ui", label: "UI" },
-  { key: "prompt", label: "提示词" },
-  { key: "general", label: "通用" },
-];
+}[] = ([
+  ["image", "改图"], ["shot", "镜头"], ["ui", "UI"],
+  ["prompt", "提示词"], ["general", "通用"],
+] as [ChatTemplateContext, string][]).map(([key, label]) => ({ key, label }));
 
 // Tuple catalogue [id, context, label, text]: 32 entries stay
 // compact in the bundle (JS budget is tight, see check-bundle).

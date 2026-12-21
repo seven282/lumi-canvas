@@ -34,13 +34,6 @@ export function randomSeed(rand: () => number = Math.random): string {
   return String(Math.floor(rand() * 2_147_483_647));
 }
 
-/** The prompt suffix that carries the seed into generation and
- *  exports; empty when no seed is set. */
-export function seedPromptSuffix(seed: string | undefined): string {
-  const s = normalizeSeed(seed);
-  return s ? `, seed: ${s}` : "";
-}
-
 /** Default preset name from its contents, so saving is one tap. */
 export function presetNameOf(preset: Omit<GenPreset, "name">): string {
   const head = preset.instruction.trim().slice(0, 10);

@@ -8,7 +8,7 @@ import { batchVariantJobs } from "../lib/style-presets";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
-import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { useCallback, useRef, type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export function useGenerationQueue(props: {
@@ -110,10 +110,7 @@ export function useGenerationQueue(props: {
           markFreshNode(r.node.id);
           // Land each result locally as it arrives (151) —
           // the queue used to refetch the whole board per job.
-          if (!patchBoard(
-            (old) => applyNodeEdgePatch(old, { nodes: [r.node], edges: [r.edge] }),
-            1,
-          )) invalidateBoard("no-cache-fallback");
+          patchOrRefetch(patchBoard, invalidateBoard, { nodes: [r.node], edges: [r.edge] });
           patchItem(job.key, "done");
         } catch (error) {
           failed.push({ id: job.nodeId, title: job.title });

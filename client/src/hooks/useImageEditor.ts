@@ -13,7 +13,7 @@ import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } f
 import type { ImageEditorProps } from "../components/panels/ImageEditor";
 import { paintBrushStrokes, type BrushStroke } from "../lib/brush-paint";
 
-import { applyNodeEdgePatch } from "../lib/board-patch";
+import { patchOrRefetch } from "../lib/board-patch";
 import { makeEditorPatchers, saveEditorAnnotations } from "./useImageEditorSave";
 
 export type { BrushStroke } from "../lib/brush-paint";
@@ -366,12 +366,9 @@ export function useImageEditor(props: ImageEditorProps) {
       if (mode === "self") {
         const data = { ...node.data, layers: serialized, layerOrder: JSON.stringify(order) };
         const { updatedAt } = await api.updateNode({ id: node.id, data });
-        if (!props.patchBoard(
-          (old) => applyNodeEdgePatch(old, {
+        patchOrRefetch(props.patchBoard, props.invalidate, {
             nodePatches: new Map([[node.id, { data, updatedAt }]]),
-          }),
-          1,
-        )) props.invalidate("no-cache-fallback");
+          });
         props.showNotice("已保存为独立图层，不烧进原图；在图层面板可再改，导出时自动合并");
       } else {
         const res = await fetch(node.imageUrl ?? "");

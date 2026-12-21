@@ -3,7 +3,7 @@ import { type ShapeStyle, shapeStyleOf, shapeStyleData } from "../lib/card-layer
 import { KIND_META } from "../lib/kind-meta";
 import { sortedShots } from "../lib/node-utils";
 import { type CanvasEdge, type CanvasNode } from "../lib/types";
-import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
+import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { type UseMutationResult } from "@tanstack/react-query";
 import { useCallback } from "react";
 
@@ -60,10 +60,7 @@ export function useTimelineActions(props: {
         if (existing) {
           const { deleted } = await api.deleteEdge({ id: existing.id });
           showNotice(`已取消引用「${target.title || KIND_META[target.kind].label}」`);
-          if (!patchBoard(
-            (old) => applyNodeEdgePatch(old, { removeEdgeIds: [existing.id] }),
-            deleted ? 1 : 0,
-          )) invalidateBoard("no-cache-fallback");
+          patchOrRefetch(patchBoard, invalidateBoard, { removeEdgeIds: [existing.id] }, deleted ? 1 : 0);
         } else {
           const { edge, created } = await api.createEdge({ boardId: activeBoardId, fromId: target.id, toId: shot.id });
           showNotice(
@@ -71,10 +68,7 @@ export function useTimelineActions(props: {
               ? `音频「${target.title || "音频"}」已连到这一镜，导出分镜会带上`
               : `主体「${target.title || "主体"}」已引用到这一镜，生成时自动拼入一致性提示词`,
           );
-          if (!patchBoard(
-            (old) => applyNodeEdgePatch(old, { edges: [edge] }),
-            created ? 1 : 0,
-          )) invalidateBoard("no-cache-fallback");
+          patchOrRefetch(patchBoard, invalidateBoard, { edges: [edge] }, created ? 1 : 0);
         }
       } catch {
         showNotice("操作失败，请再试一次", { kind: "error" });

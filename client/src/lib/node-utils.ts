@@ -46,22 +46,17 @@ export function isLayerLocked(node: CanvasNode): boolean {
 }
 
 /** Main editable text field per kind, for the 文字 layer editor. */
+const PRIMARY_TEXT: Partial<Record<Kind, [string, string]>> = {
+  text: ["text", "文字内容"], note: ["text", "便签内容"],
+  comment: ["text", "批注内容"], prompt: ["prompt", "提示词"],
+  image: ["caption", "图片说明"], character: ["appearance", "外貌"],
+  subject: ["appearance", "外观"], shot: ["scene", "场景"],
+  frame: ["note", "分组说明"], audio: ["note", "说明"],
+  lottie: ["note", "说明"], shape: ["label", "图形内文字"],
+};
 export function primaryTextFieldOf(kind: Kind): { key: string; label: string } {
-  switch (kind) {
-    case "text": return { key: "text", label: "文字内容" };
-    case "note": return { key: "text", label: "便签内容" };
-    case "comment": return { key: "text", label: "批注内容" };
-    case "prompt": return { key: "prompt", label: "提示词" };
-    case "image": return { key: "caption", label: "图片说明" };
-    case "character": return { key: "appearance", label: "外貌" };
-    case "subject": return { key: "appearance", label: "外观" };
-    case "shot": return { key: "scene", label: "场景" };
-    case "frame": return { key: "note", label: "分组说明" };
-    case "audio": return { key: "note", label: "说明" };
-    case "lottie": return { key: "note", label: "说明" };
-    case "shape": return { key: "label", label: "图形内文字" };
-    default: return { key: "note", label: "备注" };
-  }
+  const [key, label] = PRIMARY_TEXT[kind] ?? ["note", "备注"];
+  return { key, label };
 }
 
 export function rotationOf(node: CanvasNode): number {
