@@ -1,20 +1,5 @@
-// Leaf card-kind enum (review #419).
+// Leaf card-kind enum (review #419), kinds from ./kinds (#501).
 import { z } from "@hatch/space-sdk";
-
-export const kindSchema = z.enum([
-  "text",
-  "character",
-  "image",
-  "prompt",
-  "shot",
-  "note",
-  "ipadapter",
-  "instantid",
-  "frame",
-  "comment",
-  "shape",
-  "audio",
-  "subject",
-  "ui",
-  "lottie",
-]);
+import { NODE_KINDS } from "./kinds";
+export { NODE_KINDS, type NodeKind } from "./kinds";
+export const kindSchema = z.enum(NODE_KINDS);

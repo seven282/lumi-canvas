@@ -395,7 +395,7 @@ export const clampDataJson = (raw: string): string =>
 export const DATA_REF_ID_KEYS = [
   "firstFrameId", "lastFrameId", "slotFront", "slotSide",
   "slotBack", "slotExpressions", "coverNodeId", "generatedFrom",
-  "extendedFrom",
+  "extendedFrom", "sourceShotId",
 ] as const;
 
 /** Rewrite board-local id references in card data through idMap.
@@ -415,6 +415,14 @@ export function remapDataRefs(
     const mapped = Number.isInteger(old) ? idMap.get(old) : undefined;
     if (mapped != null) out[key] = String(mapped);
     else if (!(keepIds?.has(old) ?? false)) delete out[key];
+  }
+  // #481: a copied group must not merge with the original group:
+  // mint a fresh group id keyed by the first new card id (members
+  // copied together share it). Trash restore (keepIds) keeps it.
+  if (out.groupId && !(keepIds && keepIds.size > 0)) {
+    const first = idMap.values().next().value;
+    if (first != null) out.groupId = `g${first}-${out.groupId}`.slice(0, 64);
+    else delete out.groupId;
   }
   if (out.refIds) {
     const mapped = out.refIds
@@ -437,6 +445,20 @@ export function remapDataRefs(
  *  start unlocked so they can be positioned freely. Snapshot,
  *  trash and board-import restores keep the flag — same cards
  *  coming back, not new copies. */
+/** Internal placement/identity fields that must not travel in a
+ *  subject pack or a single-card copy (#481/#482). */
+export const INTERNAL_DATA_KEYS = [
+  "groupId", "sourceShotId", "coverNodeId", "refIds",
+  "layerLocked", "generatedFrom", "extendedFrom",
+  "firstFrameId", "lastFrameId",
+] as const;
+export function stripInternalData(
+  data: Record<string, string>,
+): Record<string, string> {
+  const out = stripServerOwnedData(data);
+  for (const k of INTERNAL_DATA_KEYS) delete out[k];
+  return out;
+}
 export function stripCardLock(
   data: Record<string, string>,
 ): Record<string, string> {

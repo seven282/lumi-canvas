@@ -324,7 +324,7 @@ export const boardActions = {
     }).refine((v) => payloadWithinBudget({ nodes: v.nodes, edges: v.edges }), {
       message: "导入数据太大了（超过 16MB），先拆分项目再导入。",
     }),
-    response: z.object({ id: z.number(), nodeCount: z.number(), droppedEdges: z.number() }),
+    response: z.object({ id: z.number(), nodeCount: z.number(), droppedEdges: z.number(), idMap: z.array(z.object({ from: z.number(), to: z.number() })) }),
     async handler(ctx, args) {
       await enforceRateLimit(ctx, "board-write", "importBoard", null);
       const db = ctx.db<typeof schema>();
@@ -390,7 +390,7 @@ export const boardActions = {
         `「${args.name}」（${idMap.size} 张卡）`,
       );
       ctx.invalidateQueries();
-      return { id: boardId, nodeCount: idMap.size, droppedEdges };
+      return { id: boardId, nodeCount: idMap.size, droppedEdges, idMap: [...idMap].map(([from, to]) => ({ from, to })) };
     },
   }),
 };

@@ -12,6 +12,7 @@ import { ByokError, byokErrorCode, callByokChat, extractJsonObject, type ByokErr
 import { isOwnerViewer } from "../viewer-guard";
 import { byokPrivileged, byokResolveFn } from "../byok-resolve";
 import { renameDigest, renamePlan } from "../ai-rename";
+import { aiContextLines } from "../ai-context";
 
 export const aiActions = {
   aiAssist: defineAction({
@@ -73,14 +74,7 @@ export const aiActions = {
               .from(schema.nodes)
               .where(inArray(schema.nodes.id, [...linkedIds]))
           : [];
-      const skipKeys = new Set([
-        "locked", "favorite", "pinned", "coverNodeId", "tags",
-        "slotFront", "slotSide", "slotBack", "slotExpressions",
-        "firstFrameId", "lastFrameId", "generatedFrom", "annotations", "uiDesign", "layers", "layerOrder",
-      ]);
-      const fieldLines = Object.entries(d)
-        .filter(([k, v]) => v.trim() && !skipKeys.has(k))
-        .map(([k, v]) => `- ${k}：${v.slice(0, 600)}`);
+      const fieldLines = aiContextLines(d);
       const context = [
         `卡片类型：${KIND_LABELS[node.kind] ?? node.kind}`,
         `卡片名称：${node.title || "未命名"}`,

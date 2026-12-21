@@ -16,7 +16,7 @@ import { kindSchema } from "./shared-board-state";
 export { NodeNotFoundError, getNodeRow, getNodeRowOrNull, type NodeRow } from "./node-row";
 import type { NodeRow } from "./node-row";
 
-import { KIND_LABELS, boardNameOf, logActivity } from "./shared-ops";
+import { KIND_LABELS, boardNameOf, logActivity, recordOps } from "./shared-ops";
 import { resolveBlobUrls } from "./shared-blobs";
 
 export {
@@ -305,6 +305,7 @@ export async function createSnapshotInternal(
       stalePayloads.flatMap((r) => extractBlobKeysTolerant(r.payload)),
       "createSnapshotInternal",
     );
+    await recordOps(ctx, "slow", "snapshot", "snapshot-budget", boardId, `pruned=${stale.length}`);
     await logActivity(ctx, boardId, "清理旧版本",
       `按保留上限（自动 ${SNAPSHOT_RETENTION.auto} / 手动 ${SNAPSHOT_RETENTION.manual} / 恢复前 ${SNAPSHOT_RETENTION["before-restore"]}，总计 ≤64MB）清理了 ${stale.length} 个旧版本快照`);
   }

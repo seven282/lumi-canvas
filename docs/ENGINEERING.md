@@ -83,10 +83,10 @@ re-export 兼容导入，拆完同轮下调棘轮。
   + `noUnusedLocals/Parameters` + `verbatimModuleSyntax` 等
   全开，client/server 共用。
 - `any` 清零（v1.1.0 修掉最后一处），lint 防扩散。
-- 服务端边界：81 个 action 全部有 Zod request/response
+- 服务端边界：83 个 action 全部有 Zod request/response
   schema（冒烟测试守卫），坐标/数据/blob key 有边界校验。
   集成测试经每个 action 自己的 request schema 解析后调
-  handler（与运行时一致），覆盖 81/81 个 action（生成类
+  handler（与运行时一致），覆盖 81/83 个 action（生成类
   用可注入假实现：generate_media/inference/spawnTask/
   BYOK fetch，含源卡生成中被删与失败清理路径）；底部
   覆盖断言下限 81 只升不降。

@@ -77,7 +77,16 @@ export const boardViewportActions = {
       if (!boardRow) {
         throw new Error(BOARD_GONE);
       }
-      const pageIds = nodeRows.map((n) => n.id);
+      // #505 byte cap per chunk: a page of fat cards (layers/uiDesign
+      // JSON) must not blow the response; client pages by offset.
+      const BYTE_CAP = 2_000_000;
+      let bytes = 0; let cut = nodeRows.length;
+      for (let i = 0; i < nodeRows.length; i++) {
+        bytes += (nodeRows[i]?.data.length ?? 0) + 400;
+        if (bytes > BYTE_CAP && i > 0) { cut = i; break; }
+      }
+      const pageRows = nodeRows.slice(0, cut);
+      const pageIds = pageRows.map((n) => n.id);
       const excludeEdgeIds = args.excludeEdgeIds ?? [];
       const incidentWhere = and(
         eq(schema.edges.boardId, args.boardId),
@@ -104,7 +113,7 @@ export const boardViewportActions = {
               .then((rows) => rows[0]?.n ?? 0),
           ]);
       return {
-        nodes: await nodesToOut(ctx, nodeRows),
+        nodes: await nodesToOut(ctx, pageRows),
         edges: edgeRows.map((e) => ({
           id: e.id,
           fromId: e.fromId,

@@ -4,7 +4,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange, payloadWithinBudget, preserveServerOwnedData, stripServerOwnedData } from "../core";
+import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange, payloadWithinBudget, preserveServerOwnedData, stripInternalData, stripServerOwnedData } from "../core";
 import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoardStatement, touchBoardsStatement, getNodeRow, getNodeRowOrNull, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, batchWithBoardCapacity, pruneRetention } from "../shared";
 import { idSchema, optionalIdSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
@@ -232,7 +232,7 @@ export const nodeActions = {
           h: src.h,
           z: src.kind === "frame" ? Math.min(src.z, 1) : src.z + 1,
           color: src.color.slice(0, 20),
-          data: JSON.stringify(stripServerOwnedData(JSON.parse(clampDataJson(src.data)) as Record<string, string>)),
+          data: JSON.stringify(stripInternalData(JSON.parse(clampDataJson(src.data)) as Record<string, string>)),
           imageBlobKey: src.imageBlobKey,
           thumbBlobKey: src.thumbBlobKey,
         }).returning() as BatchItem<"sqlite">,

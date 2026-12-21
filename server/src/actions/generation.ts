@@ -302,6 +302,42 @@ export const generationActions = {
       };
     },
   }),
+  listBoardGenerations: defineAction({
+    description: "List board-wide generation history (cross-card, newest first) for locate/restore.",
+    request: z.object({
+      boardId: idSchema,
+      limit: z.number().int().min(1).max(500).default(60),
+      offset: z.number().int().min(0).max(100000).default(0),
+    }),
+    response: z.object({
+      generations: z.array(z.object({
+        id: z.number(), instruction: z.string(), imageUrl: z.string().nullable(),
+        sourceNodeId: z.number().nullable(), resultNodeId: z.number().nullable(),
+        createdAt: z.string(),
+      })),
+      total: z.number(),
+    }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const rows = await db.select().from(schema.generations)
+        .where(eq(schema.generations.boardId, args.boardId))
+        .orderBy(desc(schema.generations.createdAt), desc(schema.generations.id))
+        .limit(args.limit ?? 60).offset(args.offset ?? 0);
+      const [totalRow] = await db.select({ n: count() })
+        .from(schema.generations)
+        .where(eq(schema.generations.boardId, args.boardId));
+      const urls = await resolveBlobUrls(ctx, rows.map((r) => r.imageBlobKey));
+      return {
+        total: totalRow?.n ?? rows.length,
+        generations: rows.map((r) => ({
+          id: r.id, instruction: r.instruction,
+          imageUrl: urls.get(r.imageBlobKey) ?? null,
+          sourceNodeId: r.sourceNodeId, resultNodeId: r.resultNodeId,
+          createdAt: r.createdAt.toISOString(),
+        })),
+      };
+    },
+  }),
   generationStats: defineAction({
     description:
       "生成成本统计：按生成次数汇总今天/近7天/近30天、方向、近14天趋势与项目排行（不估算金额）。",

@@ -6,7 +6,7 @@ import type { Ctx } from "@hatch/space-sdk";
 import { asc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
-import { clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, parseData } from "./core";
+import { clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, parseData, SERVER_OWNED_DATA_KEYS } from "./core";
 import { assertBoardExists } from "./payload-repair";
 import { boardRevGuardStatement } from "./board-guard";
 import { MAX_BOARD_EDGES, MAX_BOARD_NODES } from "./shared-blobs";
@@ -152,6 +152,18 @@ export async function replaceBoardStateInternal(
     db.delete(schema.nodes).where(eq(schema.nodes.boardId, boardId)),
   ];
   for (const n of payload.nodes) {
+    // #502 server-owned fields in a client payload must look like
+    // server stamps (blob-key shaped / known status), else strip:
+    // undo of a real state passes, forged pointers do not.
+    const data = { ...n.data };
+    for (const k of SERVER_OWNED_DATA_KEYS) {
+      const v = data[k];
+      if (v == null || v === "") continue;
+      const ok = k === "genStatus"
+        ? ["queued", "running", "succeeded", "failed", "ready", "已生成"].includes(v)
+        : /^[A-Za-z0-9][A-Za-z0-9._/-]{0,200}$/.test(v) && !v.includes("..");
+      if (!ok) delete data[k];
+    }
     statements.push(
       db.insert(schema.nodes).values({
         id: n.id,
@@ -164,7 +176,7 @@ export async function replaceBoardStateInternal(
         h: n.h,
         z: n.z,
         color: n.color,
-        data: JSON.stringify(n.data),
+        data: JSON.stringify(data),
         imageBlobKey: n.imageBlobKey,
         thumbBlobKey: n.thumbBlobKey ?? null,
         updatedAt: new Date(),

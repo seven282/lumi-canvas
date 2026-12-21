@@ -125,6 +125,49 @@ export const mediaActions = {
       };
     },
   }),
+  importNodeVideo: defineAction({
+    description: "Restore a backed-up real video onto a shot card (ZIP import, magic-byte checked).",
+    request: z.object({
+      nodeId: idSchema,
+      dataBase64: z.string().min(1).max(34_000_000),
+      mimeType: z.enum(["video/mp4", "video/webm"]),
+    }),
+    response: z.object({ videoUrl: z.string(), updatedAt: z.string() }),
+    async handler(ctx, args) {
+      const node = await getNodeRow(ctx, args.nodeId);
+      await enforceRateLimit(ctx, "upload", "importNodeVideo", node.boardId);
+      const bytes = decodeBase64Strict(args.dataBase64);
+      if (!bytes || bytes.byteLength > 24 * 1024 * 1024) {
+        throw new Error("Video too large or corrupt (24MB cap); shot skipped.");
+      }
+      const isMp4 = bytes.length > 12 && String.fromCharCode(...bytes.slice(4, 8)) === "ftyp";
+      const isWebm = bytes.length > 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3;
+      if ((args.mimeType === "video/mp4" && !isMp4) || (args.mimeType === "video/webm" && !isWebm)) {
+        throw new Error("Not a valid video file; restore refused.");
+      }
+      const data = await strictNodeData(ctx, node);
+      const ext = args.mimeType === "video/webm" ? "webm" : "mp4";
+      const key = `gen-video/import-${args.nodeId}-${crypto.randomUUID()}.${ext}`;
+      await ctx.blobs.put(key, bytes, { contentType: args.mimeType });
+      const oldKey = data.genVideoKey;
+      let updatedAt: Date;
+      try {
+        updatedAt = await casUpdateNodeAndTouchBoard(ctx, node, {
+          data: JSON.stringify(clampData({
+            ...data, genVideoKey: key, genStatus: "succeeded",
+            genVideoProvider: "import", genVideoAt: new Date().toISOString(),
+          })),
+        });
+      } catch (err) {
+        await discardBlob(ctx, key);
+        throw err;
+      }
+      if (oldKey && oldKey !== key) await deleteBlobIfUnreferenced(ctx, oldKey);
+      await logActivity(ctx, node.boardId, "import-video", node.title);
+      ctx.invalidateQueries();
+      return { videoUrl: await ctx.blobs.getUrl(key), updatedAt: updatedAt.toISOString() };
+    },
+  }),
   setNodeThumbnail: defineAction({
     description: "给 AI 生成图补一张客户端生成的缩略图（原图仍是生成图）。",
     request: z.object({

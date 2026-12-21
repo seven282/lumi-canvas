@@ -1,5 +1,6 @@
 import { check, foreignKey, index, integer, real, sqliteTable, text, unique, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
+import { NODE_KINDS } from "./kinds";
 
 // FK/CHECK model (v1.6.32, migration 0011 — see
 // docs/MIGRATIONS.md): nodes/edges belong to a board and
@@ -16,23 +17,7 @@ import { sql } from "drizzle-orm";
 // connection (getHealth reports it) — action code maintains
 // the same invariants explicitly either way.
 
-const NODE_KINDS = [
-  "text",
-  "character",
-  "image",
-  "prompt",
-  "shot",
-  "note",
-  "ipadapter",
-  "instantid",
-  "frame",
-  "comment",
-  "shape",
-  "audio",
-  "subject",
-  "ui",
-  "lottie",
-] as const;
+
 
 export const boards = sqliteTable("boards", {
   id: integer("id").primaryKey({ autoIncrement: true }),

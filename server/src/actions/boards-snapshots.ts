@@ -37,8 +37,9 @@ export const boardSnapshotActions = {
   getSnapshotPreview: defineAction({
     description:
       "读取某个版本快照的预览（卡片清单、缩略图、内容哈希），用于恢复前与当前画布或另一版本对比，不改变画布。",
-    request: z.object({ id: idSchema }),
+    request: z.object({ id: idSchema, limit: z.number().int().min(1).max(2000).default(500), offset: z.number().int().min(0).max(100000).default(0) }),
     response: z.object({
+      totalNodes: z.number(),
       snapshot: snapshotOut,
       nodes: z.array(z.object({
         id: z.number(), kind: kindSchema, title: z.string(),
@@ -68,9 +69,11 @@ export const boardSnapshotActions = {
       } catch {
         throw new Error("这个版本的数据损坏，无法预览。");
       }
-      const urls = await resolveBlobUrls(ctx, payload.nodes.flatMap(
+      // #510 paginate preview nodes; blob URLs only for the page.
+      const page = payload.nodes.slice(args.offset ?? 0, (args.offset ?? 0) + (args.limit ?? 500));
+      const urls = await resolveBlobUrls(ctx, page.flatMap(
         (n) => [n.imageBlobKey, n.thumbBlobKey]));
-      const nodes = payload.nodes.map((n) => ({
+      const nodes = page.map((n) => ({
         id: n.id, kind: n.kind, title: n.title,
         x: n.x, y: n.y, w: n.w, h: n.h,
         hash: stableDataHash(n.data),
@@ -78,7 +81,7 @@ export const boardSnapshotActions = {
         imageUrl: n.imageBlobKey ? urls.get(n.imageBlobKey) ?? null : null,
         thumbUrl: n.thumbBlobKey ? urls.get(n.thumbBlobKey) ?? null : null,
       }));
-      return { snapshot: snapshotToOut(snap), nodes, edgeCount: payload.edges.length };
+      return { totalNodes: payload.nodes.length, snapshot: snapshotToOut(snap), nodes, edgeCount: payload.edges.length };
     },
   }),
   createSnapshot: defineAction({

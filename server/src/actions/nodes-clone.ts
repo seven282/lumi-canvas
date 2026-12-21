@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, coordSchema, dataInSchema, deltaSchema, payloadWithinBudget, remapDataRefs, stripCardLock, stripServerOwnedData } from "../core";
-import { assertBoardExists, kindSchema, nodeOut, edgeOut, type NodeRow, nodeToOut, touchBoardStatement, fullNodeSchema, KIND_LABELS, logActivity, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity, batchWithBoardCapacity, enforceRateLimit } from "../shared";
+import { assertBoardExists, kindSchema, nodeOut, edgeOut, type NodeRow, nodeToOut, touchBoardStatement, fullNodeSchema, KIND_LABELS, logActivity, logActivityStatement, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextNodeId, nextEdgeId, assertBoardCapacity, batchWithBoardCapacity, enforceRateLimit } from "../shared";
 import { idSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 /** Clone-local key (fix 270): sourceId only keys the id remap,
@@ -126,10 +126,11 @@ export const nodeCloneActions = {
       // Cards + edges + rev bump in ONE batch (fix 267), behind
       // the atomic capacity guard (fix 275).
       statements.push(touchBoardStatement(ctx, args.boardId));
+      // #503 audit row lands in the same batch as the clone.
+      statements.push(logActivityStatement(ctx, args.boardId, "批量复制", `复制了 ${created.length} 张卡`));
       await batchWithBoardCapacity(
         ctx, args.boardId, args.nodes.length, createdEdges.length,
         statements);
-      await logActivity(ctx, args.boardId, "批量复制", `复制了 ${created.length} 张卡`);
       ctx.invalidateQueries();
       return {
         nodes: await Promise.all(created.map((r) => nodeToOut(ctx, r))),

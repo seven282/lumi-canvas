@@ -4,7 +4,7 @@
 import { defineAction, z } from "@hatch/space-sdk";
 import { count, desc, eq, inArray, sql } from "drizzle-orm";
 import * as schema from "../schema";
-import { clampCardH, clampCardW, clampData, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
+import { clampCardH, clampCardW, clampData, clampTitle, coordSchema, parseData, stripCardLockJson, stripInternalData } from "../core";
 import { assertBoardExists, nodeOut, edgeOut, nodeToOut, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity, batchWithTemplateCap, nextNodeId } from "../shared";
 import type { BatchItem } from "drizzle-orm/batch";
 import { parseAuxImages, parseRefIdList, placeAuxCards, type AuxImage } from "./subject-aux";
@@ -33,7 +33,7 @@ export const subjectAssetActions = {
           : [];
       });
       await assertTemplateCapacity(ctx);
-      const rest = { ...data }; delete rest.refIds;
+      const rest = stripInternalData(data); // #482 no board-local identity in packs
       const [insertedRows] = await batchWithTemplateCap(ctx, [
         db.insert(schema.cardTemplates).values({
           name: (node.title || "未命名主体").slice(0, 60), kind: "subject",
@@ -111,7 +111,8 @@ export const subjectAssetActions = {
       const data = parseData(stripCardLockJson(tpl.data));
       const auxImages = parseAuxImages(data.auxImages);
       await assertBoardCapacity(ctx, args.boardId, 1 + auxImages.length, auxImages.length);
-      delete data.subjectAsset; delete data.auxImages; delete data.refIds;
+      delete data.subjectAsset; delete data.auxImages;
+      const cleanData = stripInternalData(data);
       const siblings = await db.select({ z: schema.nodes.z }).from(schema.nodes)
         .where(eq(schema.nodes.boardId, args.boardId));
       const zTop = siblings.reduce((m, s2) => Math.max(m, s2.z), 0);
@@ -120,7 +121,7 @@ export const subjectAssetActions = {
       // used to leave a half-placed subject and retry duplicated.
       const subjectId = await nextNodeId(ctx);
       const now = new Date();
-      const subjectData = { ...data };
+      const subjectData = { ...cleanData };
       const placed = await placeAuxCards(ctx, {
         boardId: args.boardId, subjectId, subjectTitle: tpl.title,
         subjectData, x: args.x, y: args.y, subjectW: tpl.w,

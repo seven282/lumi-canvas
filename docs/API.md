@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 81 个 action，按域拆分：
+共 83 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -66,6 +66,7 @@
 | Action | 说明 |
 | --- | --- |
 | `uploadImage` | 把用户上传的图片存为卡片的参考图。 |
+| `importNodeVideo` | Restore a backed-up real video onto a shot card (ZIP import, magic-byte checked). |
 | `setNodeThumbnail` | 给 AI 生成图补一张客户端生成的缩略图（原图仍是生成图）。 |
 | `uploadAudio` | 把用户上传的音频存到音频卡上（配音/音效/配乐），带时长与波形峰值。 |
 | `uploadLottie` | 把用户上传的 Lottie JSON 动画存到 Lottie 卡上，校验格式并记录帧率/时长/图层数。 |
@@ -78,6 +79,7 @@
 | `generateImage` | 按提示词 AI 生成一张人物参考图，存到卡片上。 |
 | `generateFromCard` | 从人物/镜头/参考图/提示词卡直接 AI 生成一张新图，结果自动落回画布成新卡并记入生成历史。 |
 | `listGenerations` | 列出一张卡的 AI 生成历史（新到旧），可对比挑选（分页，含总数）。 |
+| `listBoardGenerations` | List board-wide generation history (cross-card, newest first) for locate/restore. |
 | `generationStats` | 生成成本统计：按生成次数汇总今天/近7天/近30天、方向、近14天趋势与项目排行（不估算金额）。 |
 
 ## 生成结果落卡（`server/src/actions/generation-place.ts`）

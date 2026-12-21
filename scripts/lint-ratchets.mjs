@@ -1,25 +1,20 @@
 import { checkWiring } from "./lint-wiring.mjs";
+const SOURCE_TOCONTAIN_CAP = 788, BARE_INPUT_CAP = 0, TYPE_ESCAPE_CAP = 27; // measured, only down
 /** @param {{walk:(d:string)=>string[],readSrc:(f:string)=>string,ratchet:(r:string,n:number,cap:number,d:string)=>void,count:(t:string,re:RegExp)=>number,clientText:string,srcFiles:string[],fail:(f:string,l:number,r:string,d:string)=>void}} ctx */
-
-export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, srcFiles, fail }) {
-  // Review item 17: source-string assertions only shrink.
+export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, srcFiles, fail }) { // Review item 17: source-string assertions only shrink.
   {
     const testFiles = walk("tests").filter((f) => /\.tsx?$/.test(f));
-    const reads = testFiles.reduce(
-      (n, f) => n + count(readSrc(f), /readFileSync/g), 0);
+    const reads = testFiles.reduce((n, f) => n + count(readSrc(f), /readFileSync/g), 0);
     ratchet("source-assertions", reads, 2, // #422 v1.6.70 all tests via shared source-read, 65->2
       "tests 里 readFileSync 源码断言只降不升，新覆盖写行为测试（tests/behavior-*.test.tsx）");
-    const testText = testFiles.map(readSrc).join("\n"); // #459
-    const srcToContain = testFiles.filter((f) => readSrc(f).includes("readFileSync")).reduce((n, f) => n + count(readSrc(f), /\.toContain\(/g), 0);
+    const testText = testFiles.map(readSrc).join("\n"); // #459 // #484 real count: source-read helper files count too, not // only direct readFileSync files (that undercounted badly).
+    const srcToContain = testFiles.filter((f) => /readFileSync|from "\.\/source-read"/.test(readSrc(f))).reduce((n, f) => n + count(readSrc(f), /\.toContain\(/g), 0);
     ratchet("tautology-assertions", count(testText, /expect\(\s*true\s*\)/g), 0, "恒真断言禁止，写真实行为断言");
-    ratchet("source-tocontain", srcToContain, 500, "读源码文件的 toContain 只降不升，新覆盖写行为测试");
-  }
-  // Review #350: no ui barrel imports; direct module imports.
+    ratchet("source-tocontain", srcToContain, SOURCE_TOCONTAIN_CAP, "读源码文件的 toContain 只降不升，新覆盖写行为测试");
+  } // Review #350: no ui barrel imports; direct module imports.
   ratchet("ui-barrel-imports",
     count(clientText, /from "[^"]*components\/ui"|from "(?:\.\.\/)+ui"|from "\.\/ui"/g), 0,
-    "ui 组件直引 components/ui/<模块>，不要经 barrel");
-
-  // Review11 (#338): server Chinese lines/throws only-down.
+    "ui 组件直引 components/ui/<模块>，不要经 barrel"); // Review11 (#338): server Chinese lines/throws only-down.
   {
     const serverFiles = srcFiles.filter((f) => f.startsWith("server/src/"));
     let zhLines = 0;
@@ -34,8 +29,7 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
       "server 中文行只降不升，用户可见文案迁错误码+客户端映射");
     ratchet("server-zh-throws", zhThrows, 121,
       "server 中文 throw 只降不升，用户可见文案迁错误码+客户端映射");
-  }
-  // Review #424: bare fetch only in fetchRequired/templates.
+  } // Review #424: bare fetch only in fetchRequired/templates.
   {
     let bareFetch = 0;
     for (const f of srcFiles.filter((x) => x.startsWith("client/src/"))) {
@@ -44,8 +38,7 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
     }
     ratchet("bare-fetch", bareFetch, 0,
       "客户端请求统一走 fetchRequired，空 URL 不得 fetch 页面本身");
-  }
-  // Review #412: glossary keys unique (first-wins loading).
+  } // Review #412: glossary keys unique (first-wins loading).
   {
     const seen = new Set(); let dupes = 0;
     for (const f of srcFiles.filter((x) => /i18n-glossary\d*\.ts$/.test(x))) {
@@ -55,11 +48,18 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
       }
     }
     ratchet("glossary-duplicate-keys", dupes, 0, "i18n 字典键不得重复（先出现者生效）");
-  }
-  // #411/#449/#451: Spinner/Badge/Divider primitives; minHeight:0 exemptions only.
+  } // #411/#449/#451: Spinner/Badge/Divider primitives; minHeight:0 exemptions only.
   ratchet("handwritten-spinner", count(clientText, /<Spinner[\s>]/g), 14, "手写 Spinner 只降不升：按钮用 loading，非按钮用 LoadingState");
   ratchet("handwritten-badge", count(clientText, /rounded-full[^"\n]*text-caption|text-caption[^"\n]*rounded-full/g), 8, "手写胶囊只降不升：用 ui/Feedback Badge（余编号圆点/依赖胶囊/原语本身）");
   ratchet("handwritten-divider", count(clientText, /[hw]-px[^"\n]*bg-border/g), 0, "手写分隔线清零：用 ui/Feedback Divider");
-  ratchet("inline-min-height-0", count(clientText, /minHeight:\s*0\b/g), 2, "内联 minHeight:0 只降不升：触控目标不得豁免 44px（余画布端口/原型覆盖层）");
+  ratchet("inline-min-height-0", count(clientText, /minHeight:\s*0\b/g), 2, "内联 minHeight:0 只降不升：触控目标不得豁免 44px（余画布端口/原型覆盖层）"); // #498 bare native inputs outside ui/ only shrink.
+  {
+    let bare = 0;
+    for (const f of srcFiles.filter((x) => x.startsWith("client/src/") && !x.includes("components/ui/") && !x.endsWith("lib/ui-design-export.ts"))) {
+      bare += count(readSrc(f), /<input[\s>]/g);
+    }
+    ratchet("bare-input", bare, BARE_INPUT_CAP, "原生 input 收敛到 ui/Input（文件选择等隐藏 input 除外需登记）");
+  } // #508 type escapes only shrink.
+  ratchet("type-escapes", count(clientText, /as any\b|as unknown\b/g), TYPE_ESCAPE_CAP, "as any/as unknown 只降不升，用类型守卫替代");
   checkWiring({ readSrc, fail, clientFiles: srcFiles.filter((f) => f.startsWith("client/src/")) });
 }
