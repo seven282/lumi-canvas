@@ -1,9 +1,7 @@
-/* Design tokens — single source for colour/type/radius/
-   shadow/spacing/motion/status. JS mirror: lib/tokens.ts.
-   Raw hex/px live only here (check-tokens). */
+/* Design tokens — single source for colour/type/radius/ shadow/spacing/motion/status. JS mirror: lib/tokens.ts. Raw
+   hex/px live only here (check-tokens). */
 @theme {
-  /* Type scale: caption 11px is the floor (badges only);
-     label = dense rows, body = reading, title = headlines. */
+  /* Type scale: caption 11px is the floor (badges only); label = dense rows, body = reading, title = headlines. */
   --text-caption: 11px; --text-caption--line-height: 14px;
   --text-xs: 12px; --text-xs--line-height: 16px;
   --text-label: 13px; --text-label--line-height: 18px;
@@ -15,8 +13,7 @@
   --text-title: 22px; --text-title--line-height: 28px;
   --text-2xl: 24px; --text-2xl--line-height: 32px;
   --text-3xl: 30px; --text-3xl--line-height: 36px;
-  /* Radius scale: xs ticks, sm chips, md inputs, card
-     blocks, lg menus, xl dialogs. In @theme so rounded-*
+  /* Radius scale: xs ticks, sm chips, md inputs, card blocks, lg menus, xl dialogs. In @theme so rounded-*
      utilities and r-* aliases share values. */
   --radius-micro: 4px;
   --radius-xs: 6px;
@@ -40,14 +37,10 @@
   --s5: 20px; --s6: 24px; --s7: 28px; --s8: 32px; --s9: 36px;
   --s10: 40px; --s13: 52px; --s24: 96px; --touch: 44px;
   --s05: 2px; --s15: 6px; --s25: 10px; --s35: 14px; --s55: 22px; --s125: 5px; --s225: 9px; --s37: 148px; --s160: 640px;
-  /* Canvas chrome geometry (v1.6.68): one edge/content-top/
-     bottom-stack contract for top bar, rail, banners, panels,
-     minimap, timeline and bottom capsules. The shell already
-     sits inside the host header/bottom padding, so these are
-     plain spacing tokens — no second safe-area offset inside.
-     --chrome-viewport-h is the host-visible shell height for
-     menu ceilings that cannot use a percentage of their
-     (small) positioned parent. */
+  /* Canvas chrome geometry: one edge/content-top/ bottom-stack contract for top bar, rail, banners, panels,
+     minimap, timeline and bottom capsules. The shell already sits inside the host header/bottom padding, so these
+     are plain spacing tokens — no second safe-area offset inside. --chrome-viewport-h is the host-visible shell
+     height for menu ceilings that cannot use a percentage of their (small) positioned parent. */
   --chrome-edge: var(--s3);
   --chrome-bar-h: var(--s10);
   --chrome-content-top: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s5));
@@ -97,8 +90,7 @@
   --shadow-panel: 0 12px 36px rgba(20, 20, 30, 0.14), 0 2px 8px rgba(20, 20, 30, 0.08);
   --shadow-node: 0 10px 28px rgba(20, 20, 30, 0.13), 0 1px 4px rgba(20, 20, 30, 0.08);
   --radius: 14px;
-  /* Solid-surface ink: on photos/scrims/dark bars — white
-     in both themes, named by role. */
+  /* Solid-surface ink: on photos/scrims/dark bars — white in both themes, named by role. */
   --on-solid: #ffffff;
   --on-solid-dim: rgba(255, 255, 255, 0.72);
   --on-solid-faint: rgba(255, 255, 255, 0.55);
@@ -130,13 +122,11 @@
   --shadow-thumb: 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-inset-line: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
   --shadow-text: 0 1px 4px rgba(0, 0, 0, 0.6);
-  /* Motion: one signature easing, decelerate to enter,
-     accelerate to exit; cards alone get a 3% overshoot. */
+  /* Motion: one signature easing, decelerate to enter, accelerate to exit; cards alone get a 3% overshoot. */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
-  /* Durations: micro hover/press, standard menus, panel
-     sheets, exit faster than enter. Glide/loops named apart. */
+  /* Durations: micro hover/press, standard menus, panel sheets, exit faster than enter. Glide/loops named apart. */
   --dur-micro: 120ms;
   --dur-standard: 220ms;
   --dur-panel: 320ms;
@@ -148,8 +138,7 @@
   --dur-highlight: 950ms;
   --delay-tooltip: 450ms;
   --delay-stagger: 60ms;
-  /* Layer scale: one stacking order (cards in CANVAS_Z
-     world). Markup uses z-* utilities, never bare numbers. */
+  /* Layer scale: one stacking order (cards in CANVAS_Z world). Markup uses z-* utilities, never bare numbers. */
   --z-raised: 10;
   --z-sticky: 20;
   --z-rail: 30;
@@ -193,8 +182,7 @@
   /* Badge fills (272): deepened hues, white text >= WCAG AA 4.5:1. */
   --status-todo-fill: #6b6b72; --status-doing-fill: #0878c8; --status-review-fill: #b45309; --status-done-fill: #047857;
   --due-overdue-fill: #c81e1e; --due-today-fill: #b45309; --due-soon-fill: #a16207; --due-later-fill: #6b6b72;
-  /* Category icon hues (export menu / left rail / empty state):
-     one set, deepened for light surfaces. */
+  /* Category icon hues (export menu / left rail / empty state): one set, deepened for light surfaces. */
   --cat-orange: #ea580c;
   --cat-rose: #d94f70;
   --cat-violet: #7c5cd6;
@@ -210,8 +198,7 @@
   --cat-teal-soft: rgba(13, 148, 136, 0.14);
   --cat-green-soft: rgba(77, 124, 15, 0.16);
 }
-/* Immersive layout: full-screen canvas, floating chrome.
-   Theme class on <html> is the single source (boot script
+/* Immersive layout: full-screen canvas, floating chrome. Theme class on <html> is the single source (boot script
    sets it pre-paint); colours exist once per theme. */
 :root.theme-dark {
   color-scheme: dark;

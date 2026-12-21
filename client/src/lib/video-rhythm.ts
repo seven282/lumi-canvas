@@ -29,9 +29,7 @@ export function analyzeShotRhythm(durations: number[]): RhythmReport {
   const sorted = [...clean].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   const median =
-    sorted.length % 2 === 1
-      ? (sorted[mid] ?? avg)
-      : ((sorted[mid - 1] ?? avg) + (sorted[mid] ?? avg)) / 2;
+    sorted.length % 2 === 1 ? (sorted[mid] ?? avg) : ((sorted[mid - 1] ?? avg) + (sorted[mid] ?? avg)) / 2;
   const longest = Math.max(...clean);
   const shortest = Math.min(...clean);
   const variance =
@@ -78,11 +76,9 @@ interface PreflightNode {
   imageBlobKey?: string | null;
 }
 
-/** Scan a board for export blockers. Only real gaps count: a shot
- *  with no picture and no linked frame, a character/subject with
- *  no final image, a prompt card with an empty prompt, a shot
- *  missing its duration. Hidden cards are skipped (they are not
- *  part of the deliverable). */
+/** Scan a board for export blockers. Only real gaps count: a shot with no picture and no linked frame, a
+ *  character/subject with no final image, a prompt card with an empty prompt, a shot missing its duration. Hidden
+ *  cards are skipped (they are not part of the deliverable). */
 export function exportPreflight(
   nodes: PreflightNode[],
   linkedImageIds: Set<number> = new Set(),

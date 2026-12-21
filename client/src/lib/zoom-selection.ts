@@ -1,4 +1,4 @@
-// Zoom to selection (v1.6.0): fit viewport to selected cards.
+// Zoom to selection: fit viewport to selected cards.
 import { clamp } from "./primitives";
 import type { Viewport } from "./types";
 
@@ -22,9 +22,8 @@ export interface ZoomBounds {
   maxY: number;
 }
 
-/** Bounding box of the rects, or null when there is nothing to
- *  frame (empty selection, or every rect non-finite). Negative
- *  w/h normalise instead of inverting the box. */
+/** Bounding box of the rects, or null when there is nothing to frame (empty selection, or every rect non-finite).
+ *  Negative w/h normalise instead of inverting the box. */
 export function selectionBounds(rects: ZoomRect[]): ZoomBounds | null {
   let bounds: ZoomBounds | null = null;
   for (const r of rects) {
@@ -45,9 +44,8 @@ export function selectionBounds(rects: ZoomRect[]): ZoomBounds | null {
   return bounds;
 }
 
-/** Chrome insets the framed box must clear: header pills on top,
- *  left rail / asset column on the sides, dock + zoom below.
- *  These insets are the margin around the framed selection. */
+/** Chrome insets the framed box must clear: header pills on top, left rail / asset column on the sides, dock + zoom
+ *  below. These insets are the margin around the framed selection. */
 export function chromeInsets(viewWidth: number): {
   side: number;
   top: number;
@@ -57,11 +55,9 @@ export function chromeInsets(viewWidth: number): {
   return { side: narrow ? 76 : 88, top: 84, bottom: narrow ? 96 : 72 };
 }
 
-/** Viewport that centres `bounds` inside the chrome insets at
- *  the largest zoom that still frames it, clamped to
- *  [ZOOM_MIN_K, maxK]. Null when the view is too small to frame
- *  anything (same 80px floor fitAll has always used). A
- *  degenerate zero-size box zooms to maxK, centred on the point. */
+/** Viewport that centres `bounds` inside the chrome insets at the largest zoom that still frames it, clamped to
+ *  [ZOOM_MIN_K, maxK]. Null when the view is too small to frame anything (same 80px floor fitAll has always used).
+ *  A degenerate zero-size box zooms to maxK, centred on the point. */
 export function viewportForBounds(
   bounds: ZoomBounds,
   view: { width: number; height: number },

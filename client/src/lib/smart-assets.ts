@@ -1,5 +1,4 @@
-// Smart tags + similar-card ranking, derived on the fly —
-// never written back (user tags stay as typed).
+// Smart tags + similar-card ranking, derived on the fly — never written back (user tags stay as typed).
 
 export interface SmartAssetNode {
   id: number;
@@ -72,9 +71,7 @@ export function smartTagCounts(
       counts.set(tag, (counts.get(tag) ?? 0) + 1);
     }
   }
-  return [...counts.entries()]
-    .filter(([, count]) => count >= 2)
-    .map(([tag, count]) => ({ tag, count }))
+  return [...counts.entries()] .filter(([, count]) => count >= 2) .map(([tag, count]) => ({ tag, count }))
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "zh-CN"))
     .slice(0, limit);
 }
@@ -113,8 +110,7 @@ export function similarNodes<T extends SmartAssetNode>(
       reasons.push("标题相近");
     }
     if (node.kind === target.kind) score += 1;
-    // Multi-signal: subject/collection/lineage/prompt overlap,
-    // each with its reason label.
+    // Multi-signal: subject/collection/lineage/prompt overlap, each with its reason label.
     const subjectOf = (n: SmartAssetNode) =>
       (n.data.subjectName || n.data.atName || "").trim();
     if (subjectOf(target) && subjectOf(node) === subjectOf(target)) {
@@ -147,13 +143,10 @@ export function similarNodes<T extends SmartAssetNode>(
     if (target.color && node.color === target.color) score += 1;
     if (score > 1) scored.push({ node, score, reasons });
   }
-  return scored
-    .sort((a, b) => b.score - a.score || a.node.id - b.node.id)
-    .slice(0, limit);
+  return scored .sort((a, b) => b.score - a.score || a.node.id - b.node.id) .slice(0, limit);
 }
 
-/** Smart grouping: favourites, then per-tag groups (≥2,
- *  first match only), rest 其他. Kind/有图 never group. */
+/** Smart grouping: favourites, then per-tag groups (≥2, first match only), rest 其他. Kind/有图 never group. */
 export function smartGroupsOf<T extends SmartAssetNode>(
   nodes: T[],
 ): { label: string; nodes: T[] }[] {
@@ -178,9 +171,7 @@ export function smartGroupsOf<T extends SmartAssetNode>(
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"))
     .map(([tag]) => tag);
   for (const tag of groupTags) {
-    const members = nodes.filter(
-      (n) => !placed.has(n.id) && smartTagsOf(n).includes(tag),
-    );
+    const members = nodes.filter((n) => !placed.has(n.id) && smartTagsOf(n).includes(tag),);
     if (members.length < 2) continue;
     groups.push({ label: `智能 · ${tag}`, nodes: members });
     for (const n of members) placed.add(n.id);
@@ -190,8 +181,7 @@ export function smartGroupsOf<T extends SmartAssetNode>(
   return groups;
 }
 
-/** Batch-tag suggestions: tags ≥half the selection shares,
- *  minus hand-carried ones. */
+/** Batch-tag suggestions: tags ≥half the selection shares, minus hand-carried ones. */
 export function suggestedBatchTags(
   nodes: SmartAssetNode[],
   limit = 6,
@@ -205,19 +195,14 @@ export function suggestedBatchTags(
     }
   }
   const alreadyAll = (tag: string) =>
-    nodes.every((n) =>
-      (n.data.tags ?? "").split(/\s+/).includes(tag),
-    );
-  return [...counts.entries()]
-    .filter(([, count]) => count * 2 >= nodes.length)
-    .map(([tag]) => tag)
+    nodes.every((n) => (n.data.tags ?? "").split(/\s+/).includes(tag),);
+  return [...counts.entries()] .filter(([, count]) => count * 2 >= nodes.length) .map(([tag]) => tag)
     .filter((tag) => !alreadyAll(tag))
     .sort((a, b) => a.localeCompare(b, "zh-CN"))
     .slice(0, limit);
 }
 
-/** Usage: connection degree + slot/frame references.
- *  Derived, never stored. */
+/** Usage: connection degree + slot/frame references. Derived, never stored. */
 export function assetUsageCounts(
   nodes: SmartAssetNode[],
   edges: { fromId: number; toId: number }[],
@@ -243,8 +228,7 @@ export function assetUsageCounts(
 
 export type AssetSortMode = "default" | "usage" | "recent";
 
-/** Sort by usage or last edit; ties by title. "default"
- *  untouched. */
+/** Sort by usage or last edit; ties by title. "default" untouched. */
 export function sortAssets<T extends SmartAssetNode & { updatedAt?: string }>(
   nodes: T[],
   mode: AssetSortMode,

@@ -1,4 +1,4 @@
-// Critique finding leaf type (#396): extracted from
+// Critique finding leaf type: extracted from
 export interface UiFinding {
   id: string;
   severity: "high" | "medium" | "low";

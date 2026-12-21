@@ -1,4 +1,4 @@
-// Subtitle timing tweak （字幕时间轴微调， v1.3.2): per-shot cue
+// Subtitle timing tweak （字幕时间轴微调): per-shot cue
 
 export const SUB_OFFSET_MIN = -3;
 export const SUB_OFFSET_MAX = 3;
@@ -12,15 +12,12 @@ export function subOffsetOf(data: Record<string, string>): number {
 }
 
 export function serializeSubOffset(value: number): string {
-  const clamped = Math.round(
-    Math.min(SUB_OFFSET_MAX, Math.max(SUB_OFFSET_MIN, value)) * 10,
-  ) / 10;
+  const clamped = Math.round(Math.min(SUB_OFFSET_MAX, Math.max(SUB_OFFSET_MIN, value)) * 10,) / 10;
   return clamped === 0 ? "" : String(clamped);
 }
 
-/** Shift a cue by the offset: never before 0, never shorter than
- *  0.4s, and the end moves with the start (same reading length)
- *  unless that would pass the shot end by more than the offset. */
+/** Shift a cue by the offset: never before 0, never shorter than 0.4s, and the end moves with the start (same
+ *  reading length) unless that would pass the shot end by more than the offset. */
 export function applySubOffset(
   range: { start: number; end: number },
   offset: number,

@@ -1,4 +1,4 @@
-// Design-token export, enhanced （设计令牌导出增强， v1.3.0): the
+// Design-token export, enhanced （设计令牌导出增强): the
 import { IOS_LAYOUT, IOS_TYPE_SCALE, type UiDesign } from "./ui-design";
 
 export interface TokenEntry {
@@ -26,9 +26,7 @@ export function tokenEntries(design: UiDesign): TokenEntry[] {
   ];
   const px = (n: number) => `${Math.round(n * 100) / 100}px`;
   return [
-    ...colors.map(([name, value]): TokenEntry => ({
-      name, value, type: "color", group: "color",
-    })),
+    ...colors.map(([name, value]): TokenEntry => ({ name, value, type: "color", group: "color", })),
     { name: "radius-card", value: px(IOS_LAYOUT.radiusCard), type: "dimension", group: "radius" },
     { name: "radius-button", value: px(IOS_LAYOUT.radiusButton), type: "dimension", group: "radius" },
     { name: "radius-search", value: px(IOS_LAYOUT.radiusSearch), type: "dimension", group: "radius" },

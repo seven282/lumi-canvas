@@ -9,8 +9,7 @@
   outline: none;
 }
 .ui-input::placeholder { color: var(--dim); }
-/* #383 coarse 16px rule lives unlayered in chrome.css:
-   inside @layer components it lost to text-* utilities. */
+/* #383 coarse 16px rule lives unlayered in chrome.css: inside @layer components it lost to text-* utilities. */
 .ui-input:focus {
   border-color: var(--accent);
   background: var(--surface);
@@ -39,11 +38,8 @@
     background-color var(--dur-micro) var(--ease-standard);
 }
 
-/* Slider (ui/Slider): 4px track, 20px white thumb with hairline
-   + shadow, 32px hit height (HIG slider geometry, Figma-density
-   panels). Owned by the component class since v1.6.23, not the
-   element, so a raw type="range" outside the library gets no
-   chrome (lint ratchet). */
+/* Slider (ui/Slider): 4px track, 20px white thumb with hairline + shadow, 32px hit height (HIG slider geometry,
+   Figma-density panels). */
 .ui-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -88,10 +84,8 @@
 .ui-slider:disabled {
   cursor: not-allowed;
 }
-/* Select (ui/Select, v1.6.22): one chevron, room for it, no
-   native chrome variance between Android WebView / Windows /
-   iOS. Owned by the component class, not the element, so a raw
-   <select> outside the library gets no chrome (lint ratchet). */
+/* Select (ui/Select): one chevron, room for it, no native chrome variance between Android WebView / Windows / iOS.
+ */
 .ui-select {
   -webkit-appearance: none;
   appearance: none;

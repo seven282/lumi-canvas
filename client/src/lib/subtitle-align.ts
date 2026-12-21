@@ -1,15 +1,13 @@
-// Subtitle smart alignment (v1.4.5, researched batch 3): long
-// dialogue splits into readable cues timed by reading length,
-// and shot durations can be aligned to their dialogue in one tap.
+// Subtitle smart alignment: long dialogue splits into readable cues timed by reading length, and shot durations can
+// be aligned to their dialogue in one tap.
 import { estimateSpeechSeconds } from "./video-audio";
 
 /* ---- Subtitle alignment （智能字幕对齐） --- */
 
 const CUE_MAX_CHARS = 16;
 
-/** Split one dialogue line into readable cues: break on sentence
- *  punctuation first, then hard-wrap over-long runs, then merge
- *  stubs into their neighbour so no cue flashes by. */
+/** Split one dialogue line into readable cues: break on sentence punctuation first, then hard-wrap over-long runs,
+ *  then merge stubs into their neighbour so no cue flashes by. */
 export function splitDialogueCues(text: string): string[] {
   const clean = text.trim().replace(/\s+/g, " ");
   if (!clean) return [];
@@ -71,8 +69,6 @@ export function misalignedShots<T extends { data: Record<string, string> }>(
     if (!dialogue) return [];
     const nextSec = alignedDurationSec(dialogue);
     const current = durationOf(shot);
-    return current > 0 && current >= nextSec - 0.5
-      ? []
-      : [{ shot, nextSec }];
+    return current > 0 && current >= nextSec - 0.5 ? [] : [{ shot, nextSec }];
   });
 }

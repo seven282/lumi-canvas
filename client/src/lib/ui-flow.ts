@@ -74,12 +74,8 @@ export function uiFlowReport(
   const broken = links.filter((l) => l.broken);
   const selfLoops = links.filter((l) => l.selfLoop);
   const hiddenLinks = links.filter((l) => l.hidden && !l.broken);
-  const unreachable = boards.filter(
-    (b) => b.nodeId !== startNodeId && (depthOf.get(b.nodeId) ?? -1) === -1,
-  );
-  const hasOut = new Set(
-    links.filter((l) => !l.broken && !l.hidden && !l.selfLoop).map((l) => l.fromNodeId),
-  );
+  const unreachable = boards.filter((b) => b.nodeId !== startNodeId && (depthOf.get(b.nodeId) ?? -1) === -1,);
+  const hasOut = new Set(links.filter((l) => !l.broken && !l.hidden && !l.selfLoop).map((l) => l.fromNodeId),);
   const deadEnds = boards.filter(
     (b) => boards.length > 1 && !hasOut.has(b.nodeId) && (depthOf.get(b.nodeId) ?? -1) >= 0,
   );
@@ -87,9 +83,7 @@ export function uiFlowReport(
   const unlinkedButtons = (start?.design.elements ?? [])
     .filter(
       (el) =>
-        !el.hidden &&
-        el.linkNodeId <= 0 &&
-        (el.type === "button" || el.type === "tabs"),
+        !el.hidden && el.linkNodeId <= 0 && (el.type === "button" || el.type === "tabs"),
     )
     .map((el) => ({ elementId: el.id, name: el.name || el.text || el.type }));
   const problems =

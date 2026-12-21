@@ -1,16 +1,6 @@
 // Critique helpers + one-tap fixes (v1.4.0 split from
 import { CONTENT_BLACK, CONTENT_INK, CONTENT_IOS_BLUE, CONTENT_IOS_BLUE_DARK, CONTENT_PAPER } from "./tokens";
-import {
-  HEX,
-  IOS_LAYOUT,
-  IOS_TYPE_SCALE,
-  TOKEN_KEYS,
-  resolveColor,
-  safeHex,
-  type ThemeColorKey,
-  type UiDesign,
-  type UiElement,
-} from "./ui-design";
+import { HEX, IOS_LAYOUT, IOS_TYPE_SCALE, TOKEN_KEYS, resolveColor, safeHex, type ThemeColorKey, type UiDesign, type UiElement } from "./ui-design";
 import { fontHierarchyIssues } from "./ui-font";
 import type { UiFinding } from "./ui-critique-types";
 
@@ -36,8 +26,7 @@ export function isIndigoPurple(hex: string): boolean {
   hue = (hue * 60 + 360) % 360;
   return hue >= 238 && hue <= 292;
 }
-/** Vanity / placeholder copy: numbers and phrases with no source,
- *  the filler real products never ship. */
+/** Vanity / placeholder copy: numbers and phrases with no source, the filler real products never ship. */
 const SLOP_COPY = [
   "99.99%", "99.9%", "10x", "100x", "50k+", "行业领先", "业界领先",
   "极致体验", "赋能", "一站式", "全方位", "颠覆式", "重新定义",
@@ -78,20 +67,15 @@ export interface SpacingIssue {
 
 const SPACING_SCALE = [8, 12, 16, 20, 24, 32];
 
-/** Component spacing check （组件间距检查， v1.2.2): neighbours
- *  closer than 8pt are too tight, and a column whose stacked gaps
- *  disagree by 8pt+ breaks rhythm. Contained elements (text
- *  inside a card) never count — the neighbour must end before the
- *  element starts — and the system tab-bar zone is exempt. */
+/** Component spacing check （组件间距检查): neighbours closer than 8pt are too tight, and a column whose stacked gaps
+ *  disagree by 8pt+ breaks rhythm. Contained elements (text inside a card) never count — the neighbour must end
+ *  before the element starts — and the system tab-bar zone is exempt. */
 export function spacingIssues(design: UiDesign): SpacingIssue[] {
   const phone = design.frame.w <= 430;
   const visible = design.elements.filter(
     (e) =>
-      !e.hidden &&
-      e.type !== "divider" &&
-      e.w < design.frame.w &&
-      // Tab-bar zone is system-placed (icon over label, 2pt apart
-      // by design) — not the designer's spacing to fix.
+      !e.hidden && e.type !== "divider" && e.w < design.frame.w &&
+      // Tab-bar zone is system-placed (icon over label, 2pt apart by design) — not the designer's spacing to fix.
       !(phone && e.y >= design.frame.h - IOS_LAYOUT.tabBarTotalH),
   );
   const issues: SpacingIssue[] = [];
@@ -119,9 +103,8 @@ export function spacingIssues(design: UiDesign): SpacingIssue[] {
       flagged.add(e.id);
     }
   }
-  // Inconsistent column gaps: same left edge (within 4pt), stacked
-  // with 8..48pt gaps that disagree by 8pt or more. The median
-  // gap (snapped to the scale) is the standard for the outliers.
+  // Inconsistent column gaps: same left edge (within 4pt), stacked with 8..48pt gaps that disagree by 8pt or more.
+  // The median gap (snapped to the scale) is the standard for the outliers.
   const columns = new Map<number, UiElement[]>();
   for (const e of visible) {
     const key = Math.round(e.x / 4);
@@ -142,9 +125,7 @@ export function spacingIssues(design: UiDesign): SpacingIssue[] {
     const median = values[Math.floor(values.length / 2)] ?? 16;
     if ((values[values.length - 1] ?? 0) - (values[0] ?? 0) < 8) continue;
     const standard =
-      SPACING_SCALE.reduce((best, s) =>
-        Math.abs(s - median) < Math.abs(best - median) ? s : best,
-      );
+      SPACING_SCALE.reduce((best, s) => Math.abs(s - median) < Math.abs(best - median) ? s : best,);
     for (const { el, gap } of gaps) {
       if (Math.abs(gap - standard) >= 8 && !flagged.has(el.id)) {
         issues.push({ targetId: el.id, axis: "y", gap, standard });
@@ -154,8 +135,8 @@ export function spacingIssues(design: UiDesign): SpacingIssue[] {
   }
   return issues;
 }
-/** Apply a finding's one-tap fix. Returns a new design. Global
- *  fixes (theme / whole-screen) need no target element. */
+/** Apply a finding's one-tap fix. Returns a new design. Global fixes (theme / whole-screen) need no target element.
+ */
 export function applyFindingFix(design: UiDesign, finding: UiFinding): UiDesign {
   if (!finding.fix) return design;
   const margin = design.frame.w >= 1000 ? 32 : IOS_LAYOUT.margin;
@@ -226,9 +207,7 @@ export function applyFindingFix(design: UiDesign, finding: UiFinding): UiDesign 
       return {
         ...design,
         theme: { ...design.theme, radius: Math.min(design.theme.radius, 12) },
-        elements: design.elements.map((e) => (
-          e.radius >= 24 && e.radius < 999 ? { ...e, radius: 16 } : e
-        )),
+        elements: design.elements.map((e) => (e.radius >= 24 && e.radius < 999 ? { ...e, radius: 16 } : e)),
       };
     case "tokenize-colors": {
       const nearest = (hex: string): ThemeColorKey => {
@@ -315,16 +294,11 @@ export function applyFindingFix(design: UiDesign, finding: UiFinding): UiDesign 
         return [{ ...e, color: dark ? CONTENT_INK : CONTENT_PAPER }];
       }
       case "strip-emoji":
-        return [{
-          ...e,
-          text: stripEmojiText(e.text),
-          items: e.items.map(stripEmojiText),
-        }];
+        return [{ ...e, text: stripEmojiText(e.text), items: e.items.map(stripEmojiText), }];
       case "strip-copy": {
         const text = stripSlopCopy(e.text);
         const items = e.items.map(stripSlopCopy).filter(Boolean);
-        // Nothing real left: drop the element rather than leave a
-        // blank box (undo in the editor brings it back).
+        // Nothing real left: drop the element rather than leave a blank box (undo in the editor brings it back).
         if (!text && items.length === 0 && e.type !== "table") return [];
         return [{ ...e, text, items: items.length ? items : e.items }];
       }
@@ -337,15 +311,9 @@ export function applyFindingFix(design: UiDesign, finding: UiFinding): UiDesign 
           : { ...e, x: Math.min(e.x + delta, Math.max(0, design.frame.w - e.w)) }];
       }
       case "font-hierarchy": {
-        const issue = fontHierarchyIssues(design).find(
-          (i) => i.targetId === e.id,
-        );
+        const issue = fontHierarchyIssues(design).find((i) => i.targetId === e.id,);
         if (!issue) return [e];
-        return [{
-          ...e,
-          fontSize: issue.fixSize,
-          weight: issue.fixWeight ?? e.weight,
-        }];
+        return [{ ...e, fontSize: issue.fixSize, weight: issue.fixWeight ?? e.weight, }];
       }
       case "sentence-case": {
         const t = e.text.trim();

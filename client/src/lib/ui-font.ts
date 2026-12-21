@@ -1,14 +1,8 @@
 // UI font hierarchy + dark-mode preview （字体层级检查 / 暗色
-import {
-THEME_PRESETS,
-type UiDesign,
-type UiElement,
-} from "./ui-design";
+import { THEME_PRESETS, type UiDesign, type UiElement } from "./ui-design";
 
-/** One font-hierarchy problem （字体层级检查， v1.2.3): the screen
- *  has no title level, or two levels sit 1pt apart and read as a
- *  mistake rather than a hierarchy. `fixSize`/`fixWeight` are the
- *  one-tap repair. */
+/** One font-hierarchy problem （字体层级检查): the screen has no title level, or two levels sit 1pt apart and read as a
+ *  mistake rather than a hierarchy. `fixSize`/`fixWeight` are the one-tap repair. */
 export interface FontHierarchyIssue {
   targetId: string;
   title: string;
@@ -20,9 +14,7 @@ export interface FontHierarchyIssue {
 export function fontHierarchyIssues(
   design: UiDesign,
 ): FontHierarchyIssue[] {
-  const texts = design.elements.filter(
-    (e) => !e.hidden && e.type === "text" && e.text.trim().length > 0,
-  );
+  const texts = design.elements.filter((e) => !e.hidden && e.type === "text" && e.text.trim().length > 0,);
   const issues: FontHierarchyIssue[] = [];
   if (texts.length < 3) return issues;
   const sorted = [...texts].sort((a, b) => b.fontSize - a.fontSize);
@@ -60,12 +52,9 @@ export function fontHierarchyIssues(
   return issues;
 }
 
-/** Dark-mode preview （暗色模式预览， v1.2.3): the same design
- *  rendered with the iOS dark token set, keeping the design's own
- *  radius / base size / spacing. Preview only — the saved design
- *  is untouched, so toggling back is lossless. Elements with
- *  hard-coded hex colours stay as-is, which is exactly what the
- *  preview is meant to expose. */
+/** Dark-mode preview （暗色模式预览): the same design rendered with the iOS dark token set, keeping the design's own
+ *  radius / base size / spacing. Preview only — the saved design is untouched, so toggling back is lossless.
+ *  Elements with hard-coded hex colours stay as-is, which is exactly what the preview is meant to expose. */
 export function darkPreviewDesign(design: UiDesign): UiDesign {
   const dark = THEME_PRESETS.find((t) => t.key === "ios-dark");
   if (!dark) return design;
@@ -80,13 +69,10 @@ export function darkPreviewDesign(design: UiDesign): UiDesign {
   };
 }
 
-/** True when the design already uses a dark background, so the
- *  preview toggle can label itself honestly. */
+/** True when the design already uses a dark background, so the preview toggle can label itself honestly. */
 export function isDarkDesign(design: UiDesign): boolean {
   const hex = design.theme.bg;
   if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return false;
-  const [r, g, b] = [1, 3, 5].map(
-    (i) => parseInt(hex.slice(i, i + 2), 16) / 255,
-  ) as [number, number, number];
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255,) as [number, number, number];
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.35;
 }

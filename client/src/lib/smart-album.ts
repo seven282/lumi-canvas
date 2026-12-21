@@ -1,4 +1,4 @@
-// Smart albums （智能相册， v1.3.4): image-bearing cards grouped by
+// Smart albums （智能相册): image-bearing cards grouped by
 
 export interface AlbumNode {
   id: number;
@@ -23,9 +23,8 @@ const BUCKETS: { key: SmartAlbum["key"]; label: string; maxAgeDays: number }[] =
   { key: "earlier", label: "更早", maxAgeDays: Number.POSITIVE_INFINITY },
 ];
 
-/** Albums for a board's picture cards, newest first inside each.
- *  Cards without an image, or with a missing/broken date, land in
- *  更早 only when they have a picture at all. */
+/** Albums for a board's picture cards, newest first inside each. Cards without an image, or with a missing/broken
+ *  date, land in 更早 only when they have a picture at all. */
 export function smartAlbums(nodes: AlbumNode[], nowMs: number): SmartAlbum[] {
   const startOfToday = new Date(nowMs);
   startOfToday.setHours(0, 0, 0, 0);
@@ -45,19 +44,11 @@ export function smartAlbums(nodes: AlbumNode[], nowMs: number): SmartAlbum[] {
     byBucket.set(bucket.key, list);
   }
   return BUCKETS.flatMap((bucket) => {
-    const members = (byBucket.get(bucket.key) ?? []).sort(
-      (a, b) => b.t - a.t || b.id - a.id,
-    );
+    const members = (byBucket.get(bucket.key) ?? []).sort((a, b) => b.t - a.t || b.id - a.id,);
     if (members.length === 0) return [];
     const nodeIds = members.map((m) => m.id);
     return [
-      {
-        key: bucket.key,
-        label: bucket.label,
-        nodeIds,
-        coverIds: nodeIds.slice(0, 4),
-        count: nodeIds.length,
-      },
+      { key: bucket.key, label: bucket.label, nodeIds, coverIds: nodeIds.slice(0, 4), count: nodeIds.length, },
     ];
   });
 }

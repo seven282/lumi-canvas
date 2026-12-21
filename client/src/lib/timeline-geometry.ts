@@ -1,7 +1,5 @@
-// Timeline geometry (v1.6.67): every track (video/subtitle/
-// audio/transition) and the ruler share one width rule — clip
-// width is strictly proportional to duration, clamped only so
-// a 1s clip stays tappable and a 30s clip cannot hog the row.
+// Timeline geometry: every track (video/subtitle/ audio/transition) and the ruler share one width rule — clip width
+// is strictly proportional to duration, clamped only so a 1s clip stays tappable and a 30s clip cannot hog the row.
 import { clamp } from "./primitives";
 
 export const PX_PER_SEC = 44;
@@ -36,8 +34,7 @@ export function trackWidth(widths: number[]): number {
     TRACK_GAP * (widths.length - 1);
 }
 
-/** Ruler ticks: one per clip start plus the end, labelled by
- *  the caller with formatTimecode. */
+/** Ruler ticks: one per clip start plus the end, labelled by the caller with formatTimecode. */
 export function rulerTicks(
   durations: number[],
   widths: number[],

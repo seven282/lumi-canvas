@@ -1,4 +1,4 @@
-// Shot numbering rules （镜头编号规则， v1.2.7): one-tap
+// Shot numbering rules （镜头编号规则): one-tap
 
 export interface ShotNumberingRule {
   /** Label prefix, e.g. "S" -> S01. Letters/digits, max 4. */
@@ -11,12 +11,7 @@ export interface ShotNumberingRule {
   step: number;
 }
 
-export const DEFAULT_NUMBERING: ShotNumberingRule = {
-  prefix: "",
-  pad: 1,
-  start: 1,
-  step: 1,
-};
+export const DEFAULT_NUMBERING: ShotNumberingRule = { prefix: "", pad: 1, start: 1, step: 1, };
 
 export const NUMBERING_PRESETS: {
   key: string;

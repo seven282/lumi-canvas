@@ -1,5 +1,4 @@
-// Lucide icon node table for UI code export (review #420:
-// split out of ui-design-export.ts near-cap file).
+// Lucide icon node table for UI code export.
 type IconNode = readonly [string, Readonly<Record<string, string>>];
 export const UI_ICON_NODES: Record<string, readonly IconNode[]> = {
   search: [["circle", { cx: "11", cy: "11", r: "8" }], ["path", { d: "m21 21-4.3-4.3" }]],
@@ -54,8 +53,8 @@ const UI_ICON_ALIASES: Record<string, string> = {
   house: "home", "trending-up": "chart", "message-square": "message",
   "grid-2x2": "grid", "layout-dashboard": "layout", "chevron-right": "chevron",
 };
-/** Canonical icon name for export; unknown names fall back to star,
- *  exactly like the canvas preview (ICONS[e.icon] ?? Star). */
+/** Canonical icon name for export; unknown names fall back to star, exactly like the canvas preview
+ *  (ICONS[e.icon]?? Star). */
 export function uiIconName(name: string): string {
   const key = name.trim().toLowerCase();
   if (UI_ICON_NODES[key]) return key;

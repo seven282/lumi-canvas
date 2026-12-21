@@ -1,9 +1,5 @@
-// Component usage stats （组件使用统计， v1.3.0): what this screen is
-import {
-UI_ELEMENT_TYPES,
-type UiDesign,
-type UiElementType,
-} from "./ui-design";
+// Component usage stats （组件使用统计): what this screen is
+import { UI_ELEMENT_TYPES, type UiDesign, type UiElementType } from "./ui-design";
 
 export const UI_ELEMENT_LABELS: Record<UiElementType, string> = {
   box: "容器", text: "文字", button: "按钮", input: "输入框", image: "图片",
@@ -47,9 +43,7 @@ export function uiUsageStats(design: UiDesign): UiUsageStats {
       share: total === 0 ? 0 : Math.round(((counts.get(type) ?? 0) / total) * 1000) / 10,
     }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "zh-CN"));
-  const unusedLabels = UI_ELEMENT_TYPES.filter(
-    (t) => (counts.get(t) ?? 0) === 0,
-  ).map((t) => UI_ELEMENT_LABELS[t]);
+  const unusedLabels = UI_ELEMENT_TYPES.filter((t) => (counts.get(t) ?? 0) === 0,).map((t) => UI_ELEMENT_LABELS[t]);
   const hiddenCount = design.elements.filter((e) => e.hidden).length;
   const lockedCount = design.elements.filter((e) => e.locked).length;
   const unnamedCount = design.elements.filter((e) => !e.name.trim()).length;

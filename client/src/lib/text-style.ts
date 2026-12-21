@@ -1,5 +1,4 @@
-// Text-card styling: presets, colours, style <-> node.data mapping and
-// content-derived height measurement.
+// Text-card styling: presets, colours, style <-> node.data mapping and content-derived height measurement.
 import { clamp } from "./primitives";
 import { taskStats } from "./task-list";
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER, CONTENT_SWATCHES } from "./tokens";
@@ -92,8 +91,7 @@ export function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
-/** Stroke colour contrasts with the fill: dark outline on light
- *  text, light outline on dark text. */
+/** Stroke colour contrasts with the fill: dark outline on light text, light outline on dark text. */
 export function strokeColorFor(color: string): string {
   const m = /^#([0-9a-f]{6})$/i.exec(color.trim());
   if (!m || !m[1]) return CONTENT_BLACK;
@@ -103,8 +101,8 @@ export function strokeColorFor(color: string): string {
   return lum > 150 ? CONTENT_BLACK : CONTENT_PAPER;
 }
 
-/** DOM text outline via layered shadows (keeps the fill intact,
- *  unlike -webkit-text-stroke which eats into glyphs). */
+/** DOM text outline via layered shadows (keeps the fill intact, unlike -webkit-text-stroke which eats into glyphs).
+ */
 export function textStrokeShadow(color: string, fontSize: number): string {
   const sc = strokeColorFor(color);
   const d = Math.max(1, fontSize / 18);
@@ -126,9 +124,8 @@ export function textStrokeShadow(color: string, fontSize: number): string {
 }
 
 let measureCtx: CanvasRenderingContext2D | null = null;
-/** Wrapped line count for text at a card width (CJK breaks anywhere,
- *  Latin prefers spaces) — mirrors the DOM rendering closely enough
- *  to size the box; the card clips nothing because height follows. */
+/** Wrapped line count for text at a card width (CJK breaks anywhere, Latin prefers spaces) — mirrors the DOM
+ *  rendering closely enough to size the box; the card clips nothing because height follows. */
 export function measureTextHeight(
   text: string,
   width: number,
@@ -165,8 +162,7 @@ export function measureTextHeight(
       if (!rest) break;
     }
   }
-  // Task lists of 2+ render a done/total progress line under the
-  // items (v1.5.0) — reserve its height so it never clips.
+  // Task lists of 2+ render a done/total progress line under the items — reserve its height so it never clips.
   if (taskStats(text).total >= 2) lines += 1;
   return Math.max(minH, Math.ceil(lines * lineH + TEXT_PAD_Y * 2));
 }

@@ -1,5 +1,4 @@
-// Timeline track windowing (#365): slice + spacers keep the
-// scroll width exact; panel windows only above a threshold.
+// Timeline track windowing: slice + spacers keep the scroll width exact; panel windows only above a threshold.
 export interface TrackWindow {
   start: number;
   end: number; // exclusive
@@ -40,9 +39,6 @@ export function trackWindow(
   let rendered = 0;
   for (let i = start; i < end; i++) rendered += (widths[i] ?? 0) + gap;
   if (end > start) rendered -= gap;
-  const rightSpacer = Math.max(
-    0,
-    total - leftSpacer - rendered - (end < widths.length ? gap : 0),
-  );
+  const rightSpacer = Math.max(0, total - leftSpacer - rendered - (end < widths.length ? gap : 0),);
   return { start, end, leftSpacer, rightSpacer };
 }

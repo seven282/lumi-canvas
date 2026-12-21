@@ -36,9 +36,7 @@ export function safeAreaZones(frame: { w: number; h: number }): SafeZone[] {
   ];
 }
 
-const INTERACTIVE = new Set([
-  "button", "input", "toggle", "checkbox", "select", "tabs", "icon",
-]);
+const INTERACTIVE = new Set(["button", "input", "toggle", "checkbox", "select", "tabs", "icon",]);
 
 export function isInteractiveElement(el: UiElement): boolean {
   return INTERACTIVE.has(el.type);
@@ -69,11 +67,7 @@ export interface TouchIssue {
 
 export function touchTargetIssues(design: UiDesign): TouchIssue[] {
   const min = IOS_LAYOUT.touchTarget;
-  return design.elements
-    .filter(
-      (el) =>
-        !el.hidden && isInteractiveElement(el) && (el.w < min || el.h < min),
-    )
+  return design.elements .filter((el) => !el.hidden && isInteractiveElement(el) && (el.w < min || el.h < min),)
     .map((el) => ({
       id: el.id,
       name: el.name,

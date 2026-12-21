@@ -1,4 +1,4 @@
-// Subtitle QC + one-tap fix (v1.6.59): the burned-in text a
+// Subtitle QC + one-tap fix: the burned-in text a
 import { cleanText as clean } from "./primitives";
 import { estimateSpeechSeconds } from "./video-audio";
 import type { CardData, QcCheck } from "./video";

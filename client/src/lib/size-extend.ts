@@ -56,8 +56,7 @@ export function extendedFrame(
   return { w, h };
 }
 
-/** Strip a previous size suffix so re-extending does not stack
- *  「· 小红书 3:4 · 抖音 9:16」 titles. */
+/** Strip a previous size suffix so re-extending does not stack 「· 小红书 3:4 · 抖音 9:16」 titles. */
 export function baseTitleOf(title: string): string {
   let base = title.trim();
   for (const preset of SIZE_EXTEND_PRESETS) {
@@ -67,30 +66,22 @@ export function baseTitleOf(title: string): string {
   return base || "未命名";
 }
 
-/** Plan every copy: columns = sizes, rows = source cards, grid
- *  starting right of the selection bounding box. Unknown preset
- *  keys are ignored; no sizes or no sources plans nothing.
- *  `templateFromFirst` templates colour/tags/collection from the
- *  first source onto all copies. */
+/** Plan every copy: columns = sizes, rows = source cards, grid starting right of the selection bounding box.
+ *  Unknown preset keys are ignored; no sizes or no sources plans nothing. `templateFromFirst` templates
+ *  colour/tags/collection from the first source onto all copies. */
 export function sizeExtendPlan(
   sources: ExtendSource[],
   presetKeys: string[],
   opts: { templateFromFirst?: boolean } = {},
 ): ExtendCopy[] {
-  const presets = presetKeys
-    .map(sizeExtendPreset)
-    .filter((p): p is SizeExtendPreset => p != null);
+  const presets = presetKeys .map(sizeExtendPreset) .filter((p): p is SizeExtendPreset => p != null);
   if (sources.length === 0 || presets.length === 0) return [];
   const first = sources[0] as ExtendSource;
   const originX = Math.max(...sources.map((s) => s.x + s.w)) + 72;
   const originY = Math.min(...sources.map((s) => s.y));
   const gap = 40;
-  const colW = presets.map((preset) =>
-    Math.max(...sources.map((s) => extendedFrame(s, preset).w)),
-  );
-  const rowH = sources.map((s) =>
-    Math.max(...presets.map((preset) => extendedFrame(s, preset).h)),
-  );
+  const colW = presets.map((preset) => Math.max(...sources.map((s) => extendedFrame(s, preset).w)),);
+  const rowH = sources.map((s) => Math.max(...presets.map((preset) => extendedFrame(s, preset).h)),);
   const copies: ExtendCopy[] = [];
   sources.forEach((source, row) => {
     const y = originY + rowH.slice(0, row).reduce((a, b) => a + b + gap, 0);
@@ -129,9 +120,7 @@ export function sizeExtendSummary(
   sourceCount: number,
   presetKeys: string[],
 ): string {
-  const labels = presetKeys
-    .map(sizeExtendPreset)
-    .filter((p): p is SizeExtendPreset => p != null)
+  const labels = presetKeys .map(sizeExtendPreset) .filter((p): p is SizeExtendPreset => p != null)
     .map((p) => p.label);
   if (sourceCount === 0 || labels.length === 0) return "先选平台尺寸";
   return `${sourceCount} 张卡 × ${labels.length} 个尺寸（${labels.join("、")}）= ${sourceCount * labels.length} 张副本，排在选区右侧，原卡不动`;

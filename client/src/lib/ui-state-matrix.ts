@@ -1,11 +1,5 @@
 // Component state matrix + export preflight （组件状态矩阵 /
-import {
-UI_ELEMENT_STATES,
-UI_STATE_LABELS,
-type UiDesign,
-type UiElementState,
-type UiElementType,
-} from "./ui-design";
+import { UI_ELEMENT_STATES, UI_STATE_LABELS, type UiDesign, type UiElementState, type UiElementType } from "./ui-design";
 import { safeAreaIntrusions, touchTargetIssues } from "./ui-safe-area";
 
 const TYPE_LABELS: Partial<Record<UiElementType, string>> = {
@@ -45,9 +39,7 @@ export function stateMatrix(design: UiDesign): StateMatrixRow[] {
     row.counts[el.state] += 1;
   }
   for (const row of rows.values()) {
-    row.missing = STATEFUL.includes(row.type)
-      ? UI_ELEMENT_STATES.filter((s) => row.counts[s] === 0)
-      : [];
+    row.missing = STATEFUL.includes(row.type) ? UI_ELEMENT_STATES.filter((s) => row.counts[s] === 0) : [];
   }
   return [...rows.values()].sort((a, b) => b.total - a.total);
 }
@@ -79,9 +71,7 @@ export function exportPreflight(design: UiDesign): PreflightIssue[] {
     issues.push({ key: "empty", severity: "error", label: "画板为空", detail: "没有可导出的元素" });
     return issues;
   }
-  const out = visible.filter(
-    (e) => e.x < 0 || e.y < 0 || e.x + e.w > design.frame.w || e.y + e.h > design.frame.h,
-  );
+  const out = visible.filter((e) => e.x < 0 || e.y < 0 || e.x + e.w > design.frame.w || e.y + e.h > design.frame.h,);
   if (out.length > 0) {
     issues.push({
       key: "out-of-frame", severity: "error", label: "元素超出画板",
@@ -95,9 +85,7 @@ export function exportPreflight(design: UiDesign): PreflightIssue[] {
       detail: `${unnamed.length} 个，导出代码里会是默认名`,
     });
   }
-  const emptyText = visible.filter(
-    (e) => (e.type === "text" || e.type === "button") && !e.text.trim(),
-  );
+  const emptyText = visible.filter((e) => (e.type === "text" || e.type === "button") && !e.text.trim(),);
   if (emptyText.length > 0) {
     issues.push({
       key: "empty-text", severity: "warn", label: "文字为空",
@@ -132,10 +120,7 @@ export function exportPreflight(design: UiDesign): PreflightIssue[] {
   }
   const gaps = stateMatrix(design).filter((r) => r.missing.length > 0);
   if (gaps.length > 0) {
-    issues.push({
-      key: "state-gaps", severity: "warn", label: "组件状态不全",
-      detail: stateMatrixSummary(design),
-    });
+    issues.push({ key: "state-gaps", severity: "warn", label: "组件状态不全", detail: stateMatrixSummary(design), });
   }
   return issues;
 }

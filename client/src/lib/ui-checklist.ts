@@ -18,13 +18,8 @@ export function designChecklist(
   manual: Record<string, boolean>,
 ): ChecklistItem[] {
   const visible = design.elements.filter((e) => !e.hidden);
-  const smallTargets = visible.filter(
-    (e) => INTERACTIVE.has(e.type) && (e.h < 44 || e.w < 44),
-  );
-  const emptyText = visible.filter(
-    (e) =>
-      ["text", "button", "input", "badge"].includes(e.type) && !e.text.trim(),
-  );
+  const smallTargets = visible.filter((e) => INTERACTIVE.has(e.type) && (e.h < 44 || e.w < 44),);
+  const emptyText = visible.filter((e) => ["text", "button", "input", "badge"].includes(e.type) && !e.text.trim(),);
   const contrast = contrastReport(design);
   const contrastFail = contrast.filter((c) => !c.pass);
   const noted = design.elements.filter((e) => e.note.trim()).length;
@@ -89,13 +84,7 @@ export function designChecklist(
   ];
   return [
     ...auto,
-    ...manualItems.map(([key, label, detail]) => ({
-      key,
-      label,
-      detail,
-      auto: false,
-      pass: manual[key] === true,
-    })),
+    ...manualItems.map(([key, label, detail]) => ({ key, label, detail, auto: false, pass: manual[key] === true, })),
   ];
 }
 
@@ -105,11 +94,7 @@ export function checklistProgress(items: ChecklistItem[]): {
   percent: number;
 } {
   const done = items.filter((i) => i.pass).length;
-  return {
-    done,
-    total: items.length,
-    percent: items.length ? Math.round((done / items.length) * 100) : 0,
-  };
+  return { done, total: items.length, percent: items.length ? Math.round((done / items.length) * 100) : 0, };
 }
 
 /** Toggle one manual item, returning the next persisted record. */

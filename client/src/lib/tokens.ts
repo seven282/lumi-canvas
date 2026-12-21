@@ -1,10 +1,10 @@
+import type { StringMap } from "./types";
 // Design tokens (JS side): card palette, icon sizes, motion
 // durations. CSS side in styles/tokens.css — keep in step.
 
-/** Card type palette: deeper, less saturated so type badges read as
- *  labels, not stickers, in both themes. Colour only sorts; the
- *  card title/image carries the emphasis. */
-export const CARD_COLORS: Record<string, string> = {
+/** Card type palette: deeper, less saturated so type badges read as labels, not stickers, in both themes. Colour
+ *  only sorts; the card title/image carries the emphasis. */
+export const CARD_COLORS: StringMap = {
   orange: "#e85d04",
   lime: "#6d9c2e",
   blue: "#2f8fc4",
@@ -15,10 +15,9 @@ export const CARD_COLORS: Record<string, string> = {
   indigo: "#5b63c9",
 };
 
-/** Same palette as rgb triplets for rgba() tints. color mix would
- *  be tidier, but older Android WebViews drop it, leaving cards
- *  see-through. */
-export const CARD_COLOR_RGB: Record<string, string> = {
+/** Same palette as rgb triplets for rgba() tints. color mix would be tidier, but older Android WebViews drop it,
+ *  leaving cards see-through. */
+export const CARD_COLOR_RGB: StringMap = {
   orange: "232,93,4",
   lime: "109,156,46",
   blue: "47,143,196",
@@ -34,15 +33,14 @@ export function tintOf(colorKey: string, alpha: number): string {
   return `rgba(${CARD_COLOR_RGB[colorKey] ?? CARD_COLOR_RGB.orange}, ${alpha})`;
 }
 
-/** Colour-picker swatch chrome, defined once. Picker data,
- *  not theme colours — stays literal. */
+/** Colour-picker swatch chrome, defined once. Picker data, not theme colours — stays literal. */
 export const SWATCH_RAINBOW =
   "conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444)";
 export const SWATCH_NONE =
   "linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%)";
 
-/** Stored-content default colours: written into card data, so
- *  they must stay literal hex (exports read them back). */
+/** Stored-content default colours: written into card data, so they must stay literal hex (exports read them back).
+ */
 export const CONTENT_BRAND = "#f96302";
 export const CONTENT_INK = "#17171a";
 export const CONTENT_PAPER = "#ffffff";
@@ -58,12 +56,10 @@ export const CONTENT_SWATCHES = [
 /** iOS system blue pair for UI-design critique fixes. */
 export const CONTENT_IOS_BLUE = "#007aff";
 export const CONTENT_IOS_BLUE_DARK = "#0a84ff";
-/** Transparent-preview checker + dark preview backdrop
- *  (usePngExport): preview chrome, not theme surfaces. */
+/** Transparent-preview checker + dark preview backdrop (usePngExport): preview chrome, not theme surfaces. */
 export const CONTENT_CHECKER = "#d6d6dc";
 export const CONTENT_PREVIEW_DARK = "#17171c";
-/** Boot crash palette: inline-styled in main.tsx so it
- *  survives a broken stylesheet; a test asserts these match
+/** Boot crash palette: inline-styled in main.tsx so it survives a broken stylesheet; a test asserts these match
  *  styles/tokens.css. */
 export const CRASH_THEME = {
   dark: {
@@ -76,25 +72,17 @@ export const CRASH_THEME = {
   },
 } as const;
 /** Canvas appearance preset backgrounds (lib/canvas-appearance). */
-export const CONTENT_CANVAS_BG: Record<string, string> = {
+export const CONTENT_CANVAS_BG: StringMap = {
   ink: "#17181c", slate: "#2b3038", paper: "#f4f1ea",
   mist: "#dfe8f2", sage: "#e2ead9",
 };
 
-/** Icon size ladder 13/15/17/22 (Lucide only). 12/14/16/18
- *  are legacy off-ladder, ratcheted in check-tokens.mjs;
- *  larger size={} is avatar/button geometry. New call
- *  sites use a ladder value. */
-export const ICON_SIZE = {
-  xs: 13,
-  sm: 15,
-  md: 17,
-  lg: 22,
-} as const;
+/** Icon size ladder 13/15/17/22 (Lucide only). 12/14/16/18 are legacy off-ladder, ratcheted in check-tokens.mjs;
+ *  larger size={} is avatar/button geometry. New call sites use a ladder value. */
+export const ICON_SIZE = { xs: 13, sm: 15, md: 17, lg: 22, } as const;
 
-/** Light-theme fallbacks for canvas code reading CSS vars:
- *  must match styles/tokens.css :root exactly. */
-export const LIGHT_TOKEN_FALLBACK: Record<string, string> = {
+/** Light-theme fallbacks for canvas code reading CSS vars: must match styles/tokens.css:root exactly. */
+export const LIGHT_TOKEN_FALLBACK: StringMap = {
   "--canvas": "#ececee",
   "--dot": "#c6c6cd",
   "--surface": CONTENT_PAPER,
@@ -105,8 +93,7 @@ export const LIGHT_TOKEN_FALLBACK: Record<string, string> = {
   "--edge": "#82828e",
 };
 
-/** Canvas-world stacking: overlays in named bands far above
- *  card z. Shell chrome uses CSS --z-*; the two never
+/** Canvas-world stacking: overlays in named bands far above card z. Shell chrome uses CSS --z-*; the two never
  *  interleave (world is its own stacking context). */
 export const CANVAS_Z = {
   guide: 5,
@@ -117,12 +104,6 @@ export const CANVAS_Z = {
   selection: 300000,
 } as const;
 
-/** Motion durations (ms), JS mirror of the CSS --dur-* tokens
- *  for code that schedules around an animation. */
-export const DUR_MS = {
-  micro: 120,
-  standard: 220,
-  panel: 320,
-  exit: 180,
-} as const;
+/** Motion durations (ms), JS mirror of the CSS --dur-* tokens for code that schedules around an animation. */
+export const DUR_MS = { micro: 120, standard: 220, panel: 320, exit: 180, } as const;
 

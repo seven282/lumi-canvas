@@ -1,4 +1,4 @@
-// UI component variant library + responsive breakpoints (v1.2.0).
+// UI component variant library + responsive breakpoints.
 import type { UiDesign, UiElement, UiElementType } from "./ui-design";
 
 export interface UiVariant {
@@ -55,9 +55,8 @@ export const UI_BREAKPOINTS: UiBreakpoint[] = [
   { key: "desktop", label: "桌面 1280", width: 1280 },
 ];
 
-/** Elements that would overflow a breakpoint width (right edge past
- *  the preview, hidden ones excluded) — the honest check a
- *  responsive preview exists for. */
+/** Elements that would overflow a breakpoint width (right edge past the preview, hidden ones excluded) — the honest
+ *  check a responsive preview exists for. */
 export function breakpointOverflow(
   elements: Pick<UiElement, "x" | "w" | "hidden">[],
   width: number,
@@ -65,10 +64,9 @@ export function breakpointOverflow(
   return elements.filter((e) => !e.hidden && e.x + e.w > width + 0.5).length;
 }
 
-/** Apply one variant to every element of the same type(s) at once
- *  （变体一键套用）: restyle all buttons/cards in a single tap instead
- *  of element by element. Locked elements are left alone. Returns
- *  the next elements plus how many actually changed. */
+/** Apply one variant to every element of the same type(s) at once （变体一键套用）: restyle all buttons/cards in a single
+ *  tap instead of element by element. Locked elements are left alone. Returns the next elements plus how many
+ *  actually changed. */
 export function applyVariantToSameType(
   elements: UiElement[],
   variant: UiVariant,
@@ -78,9 +76,7 @@ export function applyVariantToSameType(
     if (element.locked || !variant.types.includes(element.type)) {
       return element;
     }
-    const differs = Object.entries(variant.patch).some(
-      ([key, value]) => element[key as keyof UiElement] !== value,
-    );
+    const differs = Object.entries(variant.patch).some(([key, value]) => element[key as keyof UiElement] !== value,);
     if (!differs) return element;
     changed += 1;
     return { ...element, ...variant.patch };
@@ -88,11 +84,9 @@ export function applyVariantToSameType(
   return { elements: next, changed };
 }
 
-/** A copy of the design fitted to a breakpoint width for export
- *  （断点导出）: geometry and type scale by width/frame-width so the
- *  exported HTML really is the phone/tablet/desktop layout, while
- *  the saved design keeps its own frame. Font sizes floor at 10pt
- *  so scaled-down text stays readable. */
+/** A copy of the design fitted to a breakpoint width for export （断点导出）: geometry and type scale by
+ *  width/frame-width so the exported HTML really is the phone/tablet/desktop layout, while the saved design keeps
+ *  its own frame. Font sizes floor at 10pt so scaled-down text stays readable. */
 export function designAtBreakpoint(design: UiDesign, width: number): UiDesign {
   if (!Number.isFinite(width) || width <= 0 || design.frame.w <= 0) {
     return design;

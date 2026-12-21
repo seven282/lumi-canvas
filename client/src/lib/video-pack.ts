@@ -1,10 +1,9 @@
-// One-click video pack for a shot （单镜视频包， v1.2.5 split from
+// One-click video pack for a shot （单镜视频包 split from
 import { api } from "../api";
 import { fetchRequired } from "./export-fetch";
 import { hasCardImage } from "../lib/card-layers";
-import { makeZipBlobAsync } from "../lib/zip-async";
+import { makeZipBlobAsync, type ZipPartEntry } from "../lib/zip-async";
 import { sanitizeFileBase } from "../lib/primitives";
-import type { ZipPartEntry } from "../lib/zip-async";
 import { referenceNodeFor, referencePayloadFor } from "../lib/image-tools";
 import { shotVideoPrompt } from "../lib/prompt-pack";
 import { saveBlob, saveNoticeText } from "../lib/save-file";
@@ -12,6 +11,7 @@ import type { CanvasEdge, CanvasNode } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "./board-patch";
 import { videoModelOf } from "../lib/video";
 import { attachGeneratedThumbnail } from "./generated-thumbnail";
+import type { ShowNotice, StringMap } from "./app-shared";
 
 export async function exportVideoPackFile(args: {
   shot: CanvasNode;
@@ -21,7 +21,7 @@ export async function exportVideoPackFile(args: {
   invalidateBoard: (reason: string) => void;
   patchBoard: PatchBoard;
   logClient: (action: string, detail: string) => void;
-  showNotice: (text: string) => void;
+  showNotice: ShowNotice;
 }): Promise<void> {
   const { shot } = args;
   if (args.exportBusy) { args.showNotice("正在导出，等一下再点"); return; }
@@ -33,7 +33,7 @@ export async function exportVideoPackFile(args: {
   };
   let first = frameNode(shot.data.firstFrameId);
   let last = frameNode(shot.data.lastFrameId);
-  const dataPatch: Record<string, string> = {};
+  const dataPatch: StringMap = {};
   const generated: CanvasNode[] = [];
   const generatedEdges: CanvasEdge[] = [];
   try {
@@ -76,9 +76,7 @@ export async function exportVideoPackFile(args: {
       const { updatedAt } = await api.updateNode({ id: shot.id, data: { ...shot.data, ...dataPatch } });
       patchOrRefetch(args.patchBoard, args.invalidateBoard, {
           nodes: generated, edges: generatedEdges,
-          nodePatches: new Map([[shot.id, {
-            data: { ...shot.data, ...dataPatch }, updatedAt,
-          }]]),
+          nodePatches: new Map([[shot.id, { data: { ...shot.data, ...dataPatch }, updatedAt, }]]),
         }, generated.length + 1);
     }
   } catch (e) {

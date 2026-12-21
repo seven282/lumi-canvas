@@ -1,12 +1,6 @@
-// FCP7 XML (xmeml) export (v1.6.47): Premiere/DaVinci handoff.
+// FCP7 XML (xmeml) export: Premiere/DaVinci handoff.
 import { cleanText as clean } from "./primitives";
-import {
-  DISSOLVE_FRAMES,
-  EDL_FPS,
-  edlShotFrames,
-  isDissolveTransition,
-  type EdlShot,
-} from "./video-edl";
+import { DISSOLVE_FRAMES, EDL_FPS, edlShotFrames, isDissolveTransition, type EdlShot } from "./video-edl";
 import { escapeXml, shotName, shotNote } from "./video-fcpxml";
 
 export interface XmemlShot extends EdlShot {
@@ -21,9 +15,8 @@ const rate = (indent: string) => [
   `${indent}</rate>`,
 ];
 
-/** Marker comment: card note + transition line (shotNote, as
- * the FCPXML/OTIO handoffs carry it) plus the dialogue, so a
- * hard-cut transition and the spoken line survive the import. */
+/** Marker comment: card note + transition line (shotNote, as the FCPXML/OTIO handoffs carry it) plus the dialogue,
+ *  so a hard-cut transition and the spoken line survive the import. */
 function markerComment(shot: XmemlShot): string {
   const lines: string[] = [];
   if (shotNote(shot)) lines.push(shotNote(shot));
@@ -32,14 +25,10 @@ function markerComment(shot: XmemlShot): string {
   return lines.join("\n");
 }
 
-/** Build an xmeml version 5 document. Clipitems accumulate
- * shot by shot at 25fps with the EDL duration rules (no
- * duration = 3s, at least one frame); in/out run from zero
- * per shot, start/end place it on the timeline. A dissolve
- * transition to the next shot becomes a centered Cross
- * Dissolve <transitionitem> clamped to the shorter neighbour;
- * other transitions stay in the marker. Empty shot list
- * returns "". */
+/** Build an xmeml version 5 document. Clipitems accumulate shot by shot at 25fps with the EDL duration rules (no
+ *  duration = 3s, at least one frame); in/out run from zero per shot, start/end place it on the timeline. A
+ *  dissolve transition to the next shot becomes a centered Cross Dissolve <transitionitem> clamped to the shorter
+ *  neighbour; other transitions stay in the marker. Empty shot list returns "". */
 export function buildXmeml(boardName: string, shots: XmemlShot[]): string {
   if (shots.length === 0) return "";
   const project = clean(boardName) || "UNTITLED";
@@ -120,8 +109,7 @@ export function buildXmeml(boardName: string, shots: XmemlShot[]): string {
     offset += dur;
     const next = frames[i + 1];
     if (next != null && isDissolveTransition(shot.data.transition)) {
-      // Centered on the cut, clamped so it never outruns
-      // either neighbouring shot.
+      // Centered on the cut, clamped so it never outruns either neighbouring shot.
       const dissolve = Math.min(DISSOLVE_FRAMES, dur, next);
       const start = offset - Math.floor(dissolve / 2);
       lines.push(

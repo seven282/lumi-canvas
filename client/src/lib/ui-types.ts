@@ -1,4 +1,4 @@
-// UI element leaf types (#396): extracted from ui-design.ts so
+// UI element leaf types: extracted from ui-design.ts so
 export const UI_ELEMENT_TYPES = [
   "box", "text", "button", "input", "image", "icon", "divider", "badge",
   "avatar", "toggle", "checkbox", "select", "tabs", "table", "chart", "card",
@@ -31,12 +31,9 @@ export interface UiElement {
   state: UiElementState;
   /** Prototype jump target node id; 0 = no jump. */
   linkNodeId: number;
-  /** Component note （组件注释）: intent / handoff remark, exported
-   *  as a code comment and design.json props.note. */
+  /** Component note （组件注释）: intent / handoff remark, exported as a code comment and design.json props.note. */
   note: string;
 }
 export const UI_ELEMENT_STATES = ["default", "pressed", "disabled"] as const;
 export type UiElementState = (typeof UI_ELEMENT_STATES)[number];
-export const UI_STATE_LABELS: Record<UiElementState, string> = {
-  default: "默认", pressed: "按下", disabled: "禁用",
-};
+export const UI_STATE_LABELS: Record<UiElementState, string> = { default: "默认", pressed: "按下", disabled: "禁用", };

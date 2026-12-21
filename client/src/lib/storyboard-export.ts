@@ -1,12 +1,11 @@
-// Storyboard batch export （分镜批量导出， v1.2.5 split from
-import { makeZipBlobAsync } from "./zip-async";
+// Storyboard batch export （分镜批量导出 split from
+import { makeZipBlobAsync, type ZipPartEntry } from "./zip-async";
 import { fetchRequired } from "./export-fetch";
 import { parseDurationSeconds } from "./primitives";
-import type { ZipPartEntry } from "./zip-async";
 import { buildShotPromptPack, buildStoryboardCsv } from "./export-pack";
 import { storyboardPackManifest, suggestMusic } from "./music-suggest";
 import { shotImageNode, sortedShots } from "./node-utils";
-import type { CanvasEdge, CanvasNode } from "./types";
+import type { CanvasEdge, CanvasNode, StringMap } from "./types";
 
 export async function buildStoryboardBatchZip(args: {
   boardName: string;
@@ -18,16 +17,10 @@ export async function buildStoryboardBatchZip(args: {
   const { boardName, nodes, edges } = args;
   const shots = sortedShots(nodes);
   if (shots.length === 0) return null;
-  const music = suggestMusic(
-    shots,
-    shots.map((s) => parseDurationSeconds(s.data.duration)),
-  );
+  const music = suggestMusic(shots, shots.map((s) => parseDurationSeconds(s.data.duration)),);
   const enc = new TextEncoder();
   const manifest = storyboardPackManifest(
-    shots.map((s) => ({
-      title: s.title,
-      hasImage: !!(s.imageUrl || shotImageNode(s, nodes, edges)?.imageUrl),
-    })),
+    shots.map((s) => ({ title: s.title, hasImage: !!(s.imageUrl || shotImageNode(s, nodes, edges)?.imageUrl), })),
   );
   const notes = [
     `# ${boardName} · 分镜说明`, "",
@@ -42,7 +35,7 @@ export async function buildStoryboardBatchZip(args: {
       `- 转场：${s.data.transition || "叠化"}`, "",
     ]),
   ].join("\n");
-  const textByName: Record<string, string> = {
+  const textByName: StringMap = {
     "分镜说明.md": notes,
     "分镜表.csv": buildStoryboardCsv(nodes, args.linkedCharactersOf, args.linkedPromptsOf, edges),
     "逐镜提示词包.txt": buildShotPromptPack(boardName, nodes, args.linkedCharactersOf, args.linkedPromptsOf, edges),

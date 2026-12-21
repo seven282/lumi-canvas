@@ -1,4 +1,4 @@
-// CMX3600 EDL export (v1.6.28): one event per shot in storyboard
+// CMX3600 EDL export: one event per shot in storyboard
 
 export interface EdlShot {
   seqLabel: string;
@@ -21,9 +21,7 @@ const oneLine = (v: string | undefined) =>
 /** Shared with the FCPXML export so both handoffs agree. */
 export function edlShotFrames(durationSec: number): number {
   const sec =
-    Number.isFinite(durationSec) && durationSec > 0
-      ? durationSec
-      : FALLBACK_SEC;
+    Number.isFinite(durationSec) && durationSec > 0 ? durationSec : FALLBACK_SEC;
   return Math.max(1, Math.round(sec * EDL_FPS));
 }
 
@@ -40,9 +38,8 @@ function edlTimecode(totalFrames: number): string {
   return `${pad(h)}:${pad(m)}:${pad(s)}:${pad(f)}`;
 }
 
-/** Reel name: safe characters from the shot label (or title),
- * capped at the CMX3600 8 chars; purely numeric labels get a
- * SHOT prefix, nothing usable falls back to AX. */
+/** Reel name: safe characters from the shot label (or title), capped at the CMX3600 8 chars; purely numeric labels
+ *  get a SHOT prefix, nothing usable falls back to AX. */
 function reelName(shot: EdlShot): string {
   const safe = (v: string) => v.replace(/[^A-Za-z0-9_-]/g, "");
   let reel = safe(oneLine(shot.seqLabel)) || safe(oneLine(shot.title));
@@ -56,9 +53,8 @@ const DISSOLVE_RE = /叠化|淡入淡出|dissolve|crossfade/i;
 export const isDissolveTransition = (transition: string | undefined) =>
   DISSOLVE_RE.test(transition ?? "");
 
-/** Build a CMX3600 EDL. Record timecodes accumulate shot by
- * shot; source timecodes start at zero per shot and run the
- * shot's length. Empty shot list returns "". */
+/** Build a CMX3600 EDL. Record timecodes accumulate shot by shot; source timecodes start at zero per shot and run
+ *  the shot's length. Empty shot list returns "". */
 export function buildEdl(boardName: string, shots: EdlShot[]): string {
   if (shots.length === 0) return "";
   const lines: string[] = [

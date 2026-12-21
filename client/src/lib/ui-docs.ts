@@ -1,11 +1,5 @@
-// Component documentation export （组件文档导出， v1.2.7):
-import {
-IOS_TYPE_SCALE,
-UI_STATE_LABELS,
-type UiDesign,
-type UiElement,
-type UiElementType,
-} from "./ui-design";
+// Component documentation export （组件文档导出):
+import { IOS_TYPE_SCALE, UI_STATE_LABELS, type UiDesign, type UiElement, type UiElementType } from "./ui-design";
 
 export const UI_TYPE_LABELS: Record<UiElementType, string> = {
   box: "容器", text: "文本", button: "按钮", input: "输入框",

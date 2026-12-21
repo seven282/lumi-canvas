@@ -1,5 +1,4 @@
-/* Shared controls (review 163 split 3/5): buttons, pills,
-   chips, toggles, tiles, empty states, skeletons. */
+/* Shared controls: buttons, pills, chips, toggles, tiles, empty states, skeletons. */
 @layer components {
 /* Shared controls (new surfaces use these; older ones already match) */
 .ui-btn {
@@ -15,8 +14,7 @@
 }
 .ui-btn-surface { background: var(--surface); color: var(--text); }
 .ui-btn-danger { background: var(--danger); color: var(--on-solid); }
-/* Batch 4 (v1.6.25) pill surfaces: soft-danger retry/delete,
-   dark-preview overlay, floating glass capsule. */
+/* Batch 4 pill surfaces: soft-danger retry/delete, dark-preview overlay, floating glass capsule. */
 .ui-btn-dangerSoft { background: var(--danger-soft); color: var(--danger); }
 @media (hover: hover) { .ui-btn-dangerSoft:hover { filter: brightness(0.97); } }
 .ui-btn-glass {
@@ -27,8 +25,7 @@
   box-shadow: var(--shadow-panel);
   color: var(--text);
 }
-/* Dense panel-row pill (v1.6.24): the one sm spec behind the
-   px-2.5/px-3 + py-1/py-1.5 + text-xs/[13px] strings. */
+/* Dense panel-row pill: the one sm spec behind the px-2.5/px-3 + py-1/py-1.5 + text-xs/[13px] strings. */
 .ui-btn:disabled { opacity: 0.5; }
 .ui-chip {
   display: inline-flex;
@@ -108,8 +105,7 @@
 .ui-row-surface { background: var(--surface-2); }
 .ui-chip-on-accentSoft, .ui-row-accentSoft { background: var(--accent-soft); color: var(--accent); }
 .ui-row-selected { background: var(--surface-2); font-weight: 500; }
-/* Toggle geometry: exact iOS sizes in the spec; state
-   colours in markup, motion on tokens. */
+/* Toggle geometry: exact iOS sizes in the spec; state colours in markup, motion on tokens. */
 .ui-switch-hit { width: 59px; }
 .ui-switch-track {
   width: 51px;
@@ -138,8 +134,7 @@
   height: 11px;
   transition: background-color var(--dur-micro) var(--ease-standard);
 }
-/* Static surfaces (placeholder/checkerboard/dot grid);
-   dynamic values stay inline. */
+/* Static surfaces (placeholder/checkerboard/dot grid); dynamic values stay inline. */
 .img-blur-placeholder {
   position: absolute;
   left: 0;
@@ -217,8 +212,7 @@
   background: var(--accent-soft);
   color: var(--accent);
 }
-/* Loading skeleton: shimmering placeholder cards while a big
-   project opens, instead of a lone spinner. */
+/* Loading skeleton: shimmering placeholder cards while a big project opens, instead of a lone spinner. */
 @keyframes skeleton-shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
@@ -240,8 +234,7 @@
   background: var(--accent-soft);
 }
 
-/* Shared hover surfaces (v1.6.44 merge of identical rules; at
-   layer end so they still win over .ui-icon-btn:hover). */
+/* Shared hover surfaces. */
 @media (hover: hover) {
   .ui-btn-ghost:hover, .ui-btn-surface:hover, .ui-icon-surface:hover,
   .ui-icon-toggle:hover, .ui-row-surface:hover, .ui-tile-surface:hover { background: var(--border); }

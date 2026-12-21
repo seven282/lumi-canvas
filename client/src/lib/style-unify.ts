@@ -1,4 +1,4 @@
-// Batch style unification （批量风格统一， v1.3.2): re-render every
+// Batch style unification （批量风格统一): re-render every
 import { STYLE_TRANSFER_PRESETS, type StyleTransferPreset } from "./style-transfer";
 
 export const STYLE_UNIFY_PRESETS: StyleTransferPreset[] = STYLE_TRANSFER_PRESETS;
@@ -15,9 +15,8 @@ export interface StyleUnifyJob {
   titleOverride: string;
 }
 
-/** One job per target card for the chosen unified style. The
- *  instruction pins series consistency (same palette / line /
- *  lighting across the batch) on top of the transfer directive. */
+/** One job per target card for the chosen unified style. The instruction pins series consistency (same palette /
+ *  line / lighting across the batch) on top of the transfer directive. */
 export function styleUnifyJobs(
   targets: { id: number; title: string }[],
   presetKey: string,

@@ -51,10 +51,7 @@ export function tooltipsEnabled(): boolean {
 
 export function setTooltipsEnabled(next: boolean): void {
   enabled = next;
-  writeTooltipPref(
-    typeof window !== "undefined" ? window.localStorage : null,
-    next,
-  );
+  writeTooltipPref(typeof window !== "undefined" ? window.localStorage : null, next,);
   if (typeof document !== "undefined") {
     document.documentElement.dataset.tooltips = next ? "on" : "off";
     if (!next) hideTip();
@@ -108,10 +105,7 @@ function placeTip(target: HTMLElement, text: string): void {
   const tipRect = el.getBoundingClientRect();
   const margin = 8;
   let left = rect.left + rect.width / 2 - tipRect.width / 2;
-  left = Math.max(
-    margin,
-    Math.min(left, window.innerWidth - tipRect.width - margin),
-  );
+  left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin),);
   // Above by default; below when there is no room (top bar buttons).
   let top = rect.top - tipRect.height - margin;
   if (top < margin) top = rect.bottom + margin;
@@ -153,8 +147,7 @@ function targetOf(event: Event): HTMLElement | null {
   return el;
 }
 
-/** Install once at app start. Safe on old WebViews: plain DOM APIs,
- *  no new CSS features in the critical path. */
+/** Install once at app start. Safe on old WebViews: plain DOM APIs, no new CSS features in the critical path. */
 export function installTooltips(): void {
   if (installed || typeof document === "undefined") return;
   installed = true;
@@ -207,8 +200,7 @@ export function installTooltips(): void {
     },
     true,
   );
-  // Press/scroll dismisses; touch hold SHOWS the tip (no
-  // hover on touch).
+  // Press/scroll dismisses; touch hold SHOWS the tip (no hover on touch).
   let longPressTimer: number | null = null;
   let longPressTarget: HTMLElement | null = null;
   let longPressFired = false;
@@ -259,8 +251,7 @@ export function installTooltips(): void {
   );
   document.addEventListener("pointerup", cancelLongPress, true);
   document.addEventListener("pointercancel", cancelLongPress, true);
-  // The release click after a fired long-press must not trigger
-  // the button the user was only reading about.
+  // The release click after a fired long-press must not trigger the button the user was only reading about.
   document.addEventListener(
     "click",
     (event) => {
@@ -274,8 +265,7 @@ export function installTooltips(): void {
   );
   document.addEventListener("scroll", hideTip, true);
   window.addEventListener("resize", hideTip);
-  // Review #414: Esc dismisses the tip (and CSS rail/zoom
-  // tips via a suppress flag) until the pointer moves again.
+  // Review #414: Esc dismisses the tip (and CSS rail/zoom tips via a suppress flag) until the pointer moves again.
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     hideTip();

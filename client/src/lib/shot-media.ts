@@ -1,7 +1,5 @@
-// Shot role + media resolution (v1.6.67): one rule set for
-// card face, timeline, preview and export. A reference/cover/
-// final card is never a timeline shot; a generated clip always
-// beats the first-frame image animation, never the reverse.
+// Shot role + media resolution: one rule set for card face, timeline, preview and export. A reference/cover/ final
+// card is never a timeline shot; a generated clip always beats the first-frame image animation, never the reverse.
 import { parseDurationSeconds } from "./primitives";
 
 export type ShotRole = "timeline" | "reference" | "cover" | "final";
@@ -21,9 +19,8 @@ export interface ShotLike {
 
 const ROLES: ShotRole[] = ["timeline", "reference", "cover", "final"];
 
-/** Role of a shot card. Explicit data.shotRole wins; legacy
- *  cards fall back to finalFilm / the weekend reference import
- *  key / a 分镜参考 title so old boards heal without a rewrite. */
+/** Role of a shot card. Explicit data.shotRole wins; legacy cards fall back to finalFilm / the weekend reference
+ *  import key / a 分镜参考 title so old boards heal without a rewrite. */
 export function shotRoleOf(shot: ShotLike): ShotRole {
   const role = (shot.data.shotRole ?? "").trim() as ShotRole;
   if (ROLES.includes(role)) return role;
@@ -66,8 +63,7 @@ export interface ShotMedia {
   hasVideo: boolean;
 }
 
-/** Resolve what a shot plays: verified/generated clip >
- *  imported clip > first-frame image animation > missing.
+/** Resolve what a shot plays: verified/generated clip > imported clip > first-frame image animation > missing.
  *  `imageUrl` is the resolved first-frame/subject picture. */
 export function resolveShotMedia(
   shot: ShotLike,

@@ -1,4 +1,4 @@
-// Voice-over script export （配音稿导出， v1.3.1): the dialogue in
+// Voice-over script export （配音稿导出): the dialogue in
 import { dialogueChars, dialogueSeconds } from "./dialogue-stats";
 
 export interface VoiceScriptShot {

@@ -1,5 +1,4 @@
-// UI design mode: one card = one frame, design.json in
-// node.data.uiDesign. Pure logic (unit-tested); rendering in
+// UI design mode: one card = one frame, design.json in node.data.uiDesign. Pure logic (unit-tested); rendering in
 // UiDesign.tsx. Component library in lib/ui-components.ts.
 import { E, UI_COMPONENTS } from "./ui-components";
 import { clampNum } from "./primitives";
@@ -39,9 +38,8 @@ export const FRAME_PRESETS = [
   { key: "square", label: "方形 800×800", w: 800, h: 800 },
 ] as const;
 
-/* iOS layout constants live in lib/ui-layout.ts (leaf module,
-   breaks the ui-design <-> ui-components value cycle) and are
-   re-exported above; the iOS type scale stays here. */
+/* iOS layout constants live in lib/ui-layout.ts (leaf module, breaks the ui-design <-> ui-components value cycle)
+   and are re-exported above; the iOS type scale stays here. */
 
 /** iOS text styles (Dynamic Type default sizes): name, size, weight. */
 export const IOS_TYPE_SCALE = [
@@ -129,8 +127,7 @@ export function makeElement(partial: Partial<UiElement> & { type: UiElementType 
     table: { name: "表格", w: 340, h: 180, items: ["名称", "数量", "状态"], rows: [["示例一", "12", "完成"], ["示例二", "8", "进行中"]] },
     chart: { name: "图表", w: 320, h: 180, data: [32, 54, 41, 68, 59, 82], chartKind: "bar" },
     card: { name: "卡片", w: 300, h: 140, fill: "surface", text: "卡片标题\n卡片说明文字" },
-    // Lottie placeholder: text carries the animation file name the
-    // exported code loads (animation.json by default).
+    // Lottie placeholder: text carries the animation file name the exported code loads (animation.json by default).
     lottie: { name: "Lottie 动画", w: 260, h: 200, fill: "surface2", text: "animation.json", align: "center" },
   };
   const d = defaults[partial.type];
@@ -190,8 +187,7 @@ export function defaultDesign(presetKey = "phone", themeKey = "ios-light"): UiDe
   return { version: 1, name: "UI 设计", frame: { preset: preset.key, w: preset.w, h: preset.h }, theme: { ...theme }, elements: els };
 }
 
-/** iOS tab bar element group at a given y: partials from
-    lib/ui-layout.ts completed with makeElement defaults. */
+/** iOS tab bar element group at a given y: partials from lib/ui-layout.ts completed with makeElement defaults. */
 export function iosTabBarElements(W: number, y0: number): UiElement[] {
   return tabBarPartials(W, y0).map((part) => makeElement(part));
 }
@@ -202,8 +198,7 @@ export function insertComponent(design: UiDesign, key: string, atY?: number): Ui
   if (!def) return design;
   const parts = def.build(design.frame.w);
   const groupH = Math.max(...parts.map((p) => (p.y ?? 0) + (p.h ?? 40)), 40);
-  // A phone tab bar owns the bottom 83pt: new modules land above it,
-  // not on top of it.
+  // A phone tab bar owns the bottom 83pt: new modules land above it, not on top of it.
   const tabBarTop = design.frame.h - IOS_LAYOUT.tabBarTotalH;
   const hasTabBar = design.frame.w <= 430
     && design.elements.some((e) => e.y >= tabBarTop && e.x === 0 && e.w >= design.frame.w);
@@ -222,8 +217,7 @@ export function designSummary(design: UiDesign): string {
   return `画板 ${design.frame.w}×${design.frame.h} · ${design.elements.length} 个元素`;
 }
 
-/** State variants: 默认/按下/禁用 row under the original;
- *  copies keep prototype link off. */
+/** State variants: 默认/按下/禁用 row under the original; copies keep prototype link off. */
 export function addStateVariants(design: UiDesign, elementId: string): UiDesign {
   const src = design.elements.find((e) => e.id === elementId);
   if (!src) return design;

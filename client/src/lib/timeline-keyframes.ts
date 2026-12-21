@@ -1,5 +1,4 @@
-// Timeline keyframes (percent marks, data.keyframes) +
-// subtitle style presets (data.subtitleStyle, ASS export).
+// Timeline keyframes (percent marks, data.keyframes) + subtitle style presets (data.subtitleStyle, ASS export).
 import { applySubOffset, subOffsetOf } from "./subtitle-timing";
 import { splitDialogueCues } from "./subtitle-align";
 import { estimateSpeechSeconds } from "./video-audio";
@@ -8,27 +7,21 @@ export const KEYFRAME_STOPS = [0, 25, 50, 75, 100] as const;
 
 export function parseKeyframes(raw: string | undefined): number[] {
   if (!raw) return [];
-  const values = raw
-    .split(/[,\s]+/)
-    .map((s) => Number(s))
+  const values = raw .split(/[,\s]+/) .map((s) => Number(s))
     .filter((n) => Number.isFinite(n) && n >= 0 && n <= 100)
     .map((n) => Math.round(n));
   return [...new Set(values)].sort((a, b) => a - b);
 }
 
 export function serializeKeyframes(frames: number[]): string {
-  return [...new Set(frames.map((n) => Math.round(n)))]
-    .filter((n) => n >= 0 && n <= 100)
-    .sort((a, b) => a - b)
+  return [...new Set(frames.map((n) => Math.round(n)))] .filter((n) => n >= 0 && n <= 100) .sort((a, b) => a - b)
     .join(",");
 }
 
 /** Toggle one stop; returns the next serialized value. */
 export function toggleKeyframe(raw: string | undefined, stop: number): string {
   const frames = parseKeyframes(raw);
-  const next = frames.includes(stop)
-    ? frames.filter((f) => f !== stop)
-    : [...frames, stop];
+  const next = frames.includes(stop) ? frames.filter((f) => f !== stop) : [...frames, stop];
   return serializeKeyframes(next);
 }
 
@@ -111,8 +104,7 @@ export interface AssCue {
   end: number;
   text: string;
   speaker?: string;
-  /** English translation （字幕翻译预留 v1.2.7): exported as the
-   *  second line under the Chinese when present. */
+  /** English translation （字幕翻译预留 v1.2.7): exported as the second line under the Chinese when present. */
   translation?: string;
 }
 
@@ -169,17 +161,10 @@ export function subtitleCuesOf(
     const translation = (shot.data.dialogueEn ?? "").trim();
     const timed = applySubOffset(range, subOffsetOf(shot.data));
     const speaker = linkedVoice?.data.speaker?.trim();
-    // Long lines split into cues by reading length; a
-    // translated line stays one cue (pair never desyncs).
+    // Long lines split into cues by reading length; a translated line stays one cue (pair never desyncs).
     const pieces = translation ? [text] : splitDialogueCues(text);
     if (pieces.length <= 1) {
-      return [{
-        start: timed.start,
-        end: timed.end,
-        text,
-        speaker,
-        ...(translation ? { translation } : {}),
-      }];
+      return [{ start: timed.start, end: timed.end, text, speaker, ...(translation ? { translation } : {}), }];
     }
     const weights = pieces.map((p) => Math.max(estimateSpeechSeconds(p), 0.4));
     const totalWeight = weights.reduce((sum, w) => sum + w, 0);
@@ -187,15 +172,8 @@ export function subtitleCuesOf(
     let cursor = timed.start;
     return pieces.map((piece, pieceIndex) => {
       const isLast = pieceIndex === pieces.length - 1;
-      const end = isLast
-        ? timed.start + span
-        : cursor + (span * (weights[pieceIndex] ?? 0.4)) / totalWeight;
-      const cue = {
-        start: Math.round(cursor * 100) / 100,
-        end: Math.round(end * 100) / 100,
-        text: piece,
-        speaker,
-      };
+      const end = isLast ? timed.start + span : cursor + (span * (weights[pieceIndex] ?? 0.4)) / totalWeight;
+      const cue = { start: Math.round(cursor * 100) / 100, end: Math.round(end * 100) / 100, text: piece, speaker, };
       cursor = end;
       return cue;
     });
@@ -208,9 +186,7 @@ export const KEYFRAME_EASINGS = ([["linear", "线性"], ["ease-in", "缓入"], [
 export type KeyframeEasing = (typeof KEYFRAME_EASINGS)[number]["key"];
 
 export function keyframeEasingOf(raw: string | undefined): KeyframeEasing {
-  return KEYFRAME_EASINGS.some((e) => e.key === raw)
-    ? (raw as KeyframeEasing)
-    : "ease-in-out";
+  return KEYFRAME_EASINGS.some((e) => e.key === raw) ? (raw as KeyframeEasing) : "ease-in-out";
 }
 
 export function keyframeEasingLabel(raw: string | undefined): string {
@@ -218,8 +194,7 @@ export function keyframeEasingLabel(raw: string | undefined): string {
   return KEYFRAME_EASINGS.find((e) => e.key === key)?.label ?? "缓入缓出";
 }
 
-/** Eased progress for a linear t in [0,1] — the curve the preview
- *  and the edit list both describe. */
+/** Eased progress for a linear t in [0,1] — the curve the preview and the edit list both describe. */
 export function easedProgress(t: number, easing: KeyframeEasing): number {
   const x = Math.min(1, Math.max(0, t));
   switch (easing) {
@@ -250,13 +225,11 @@ export function subtitleFontSize(
   return size ? size.fontSize : fallback;
 }
 
-/** Transition presets stored as data.transition text;
- *  dissolve is the default join (v1.6.62 去翻页感：叠化/圆形
+/** Transition presets stored as data.transition text; dissolve is the default join (v1.6.62 去翻页感：叠化/圆形
  *  扩散优先，线性擦除降为可选，硬切须明选）。 */
 export const TRANSITION_PRESETS = ([["cut", "硬切·动作匹配"], ["cross", "交叉溶解"], ["dissolve", "叠化"], ["circle", "圆形扩散"], ["fade", "淡入淡出"], ["match", "匹配剪辑"], ["push-in", "推镜转场"], ["pull-out", "拉镜转场"], ["flash", "闪白"], ["black", "黑场"], ["linear", "线性擦除（可选）"]] as const).map(([key, label]) => ({ key, label }));
 
-/** Which preset a stored transition string matches (exact label),
- *  or null for a hand-written transition. */
+/** Which preset a stored transition string matches (exact label), or null for a hand-written transition. */
 export function transitionPresetOf(
   raw: string | undefined,
 ): (typeof TRANSITION_PRESETS)[number] | null {

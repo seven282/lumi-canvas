@@ -3,8 +3,7 @@
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
     min-height: 2rem;
   }
-  /* Document never scrolls (regions internal), or focusing
-     a sheet scrolls the shell and clips the top bar. */
+  /* Document never scrolls (regions internal), or focusing a sheet scrolls the shell and clips the top bar. */
   html, body, #root {
     height: 100%;
     overscroll-behavior: none;
@@ -18,8 +17,7 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  /* Hidden scrollbars everywhere; scrolling untouched,
-     edge fade is the "more below" affordance. */
+  /* Hidden scrollbars everywhere; scrolling untouched, edge fade is the "more below" affordance. */
   * {
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -38,10 +36,8 @@
   }
 }
 
-/* Host-root anchoring (v1.6.68): fill the SDK root's padded
-   content box; html-prefixed selectors outrank its unlayered
-   overflow:auto/full-height rules, whose extra header height
-   let focus scroll-margin shift the whole frame up. */
+/* Host-root anchoring: fill the SDK root's padded content box; html-prefixed selectors outrank its unlayered
+   overflow:auto/full-height rules, whose extra header height let focus scroll-margin shift the whole frame up. */
 html [data-generated-space-root] {
   overflow: hidden;
   overscroll-behavior: none;
@@ -85,11 +81,9 @@ html .hatch-space-root[data-hatch-space-root] {
 
 .no-touch-action { touch-action: none; }
 
-/* Older WebViews ignore independent translate/rotate
-   (Tailwind v4 output). Redo with classic transform AND
-   switch the independent property off, or modern browsers
-   apply both. Unlayered to beat @layer utilities. Only
-   variants in use are listed — add lines for new ones. */
+/* Older WebViews ignore independent translate/rotate (Tailwind v4 output). Redo with classic transform AND switch
+   the independent property off, or modern browsers apply both. Unlayered to beat @layer utilities. Only variants in
+   use are listed — add lines for new ones. */
 .-translate-x-1\/2 { translate: none; transform: translateX(-50%); }
 .-translate-y-1\/2 { translate: none; transform: translateY(-50%); }
 .rotate-45 { rotate: none; transform: rotate(45deg); }

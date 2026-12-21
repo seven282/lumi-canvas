@@ -1,5 +1,4 @@
-/* Canvas chrome (review 163 split 4/5): menus, card top bar,
-   strips, scroll fades. */
+/* Canvas chrome: menus, card top bar, strips, scroll fades. */
 @layer components {
 /* One menu spec everywhere: width/radius/padding/rows. */
 .field-label { font-size: var(--text-xs); line-height: var(--s4); font-weight: 500; color: var(--dim); }
@@ -93,8 +92,7 @@
   background: var(--accent);
 }
 
-/* Card top bar: dark capsule, theme-independent; 更多 menu
-   and multi-select bar share the spec. */
+/* Card top bar: dark capsule, theme-independent; 更多 menu and multi-select bar share the spec. */
 .dark-bar {
   background: var(--bar-bg);
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
@@ -196,9 +194,8 @@
   height: 0;
 }
 
-/* Scroll-edge fade via scroll timeline; engines without
-   it show no fade. Mask box expanded 48px so the glass
-   shadow is not clipped (mask-clip: no-clip). */
+/* Scroll-edge fade via scroll timeline; engines without it show no fade. Mask box expanded 48px so the glass shadow
+   is not clipped (mask-clip: no-clip). */
 @property --scroll-fade-top {
   syntax: "<length>";
   inherits: false;

@@ -1,4 +1,4 @@
-// UI layout grid system （栅格系统， v1.2.7): column grid over
+// UI layout grid system （栅格系统): column grid over
 import type { UiDesign, UiElement } from "./ui-design";
 
 export interface UiGridSpec {
@@ -26,8 +26,7 @@ export interface GridColumn {
   w: number;
 }
 
-/** Column geometry for a frame width. Margin/gutter shrink on
- *  narrow frames so columns never go negative. */
+/** Column geometry for a frame width. Margin/gutter shrink on narrow frames so columns never go negative. */
 export function gridColumns(frameW: number, spec: UiGridSpec): GridColumn[] {
   const cols = Math.max(0, Math.round(spec.columns));
   if (cols === 0 || frameW <= 0) return [];
@@ -36,14 +35,10 @@ export function gridColumns(frameW: number, spec: UiGridSpec): GridColumn[] {
   const inner = frameW - margin * 2;
   const colW = (inner - gutter * (cols - 1)) / cols;
   if (colW <= 0) return [];
-  return Array.from({ length: cols }, (_, i) => ({
-    x: margin + i * (colW + gutter),
-    w: colW,
-  }));
+  return Array.from({ length: cols }, (_, i) => ({ x: margin + i * (colW + gutter), w: colW, }));
 }
 
-/** Every x a snapped element edge may land on (column starts and
- *  ends), sorted. */
+/** Every x a snapped element edge may land on (column starts and ends), sorted. */
 export function gridEdges(frameW: number, spec: UiGridSpec): number[] {
   const edges = new Set<number>();
   for (const col of gridColumns(frameW, spec)) {
@@ -66,9 +61,8 @@ function nearestEdge(edges: number[], value: number): number {
   return best;
 }
 
-/** Snap one element's left and right edges to the nearest column
- *  edges (width follows). Elements narrower than a gutter keep
- *  their width and only move. */
+/** Snap one element's left and right edges to the nearest column edges (width follows). Elements narrower than a
+ *  gutter keep their width and only move. */
 export function snapElementToGrid(
   el: UiElement,
   frameW: number,
@@ -90,20 +84,15 @@ export function snapDesignToGrid(
   return {
     ...design,
     elements: design.elements.map((el) =>
-      el.locked || el.hidden
-        ? el
-        : snapElementToGrid(el, design.frame.w, spec),
+      el.locked || el.hidden ? el : snapElementToGrid(el, design.frame.w, spec),
     ),
   };
 }
 
-/** How many visible, unlocked elements sit off the grid (either
- *  edge more than 2pt from a column edge). */
+/** How many visible, unlocked elements sit off the grid (either edge more than 2pt from a column edge). */
 export function offGridCount(design: UiDesign, spec: UiGridSpec): number {
   const edges = gridEdges(design.frame.w, spec);
   if (edges.length === 0) return 0;
   const near = (v: number) => edges.some((e) => Math.abs(e - v) <= 2);
-  return design.elements.filter(
-    (el) => !el.hidden && !el.locked && (!near(el.x) || !near(el.x + el.w)),
-  ).length;
+  return design.elements.filter((el) => !el.hidden && !el.locked && (!near(el.x) || !near(el.x + el.w)),).length;
 }

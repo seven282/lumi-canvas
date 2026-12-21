@@ -1,22 +1,8 @@
 // UI design critique: deterministic HIG + anti-slop rubric
 // and one-tap fixes. Imported directly (no re-export cycle).
-import {
-HEX,
-IOS_FONT_SIZES,
-IOS_LAYOUT,
-IOS_TYPE_SCALE,
-resolveColor,
-type UiDesign,
-type UiElement,
-} from "./ui-design";
+import { HEX, IOS_FONT_SIZES, IOS_LAYOUT, IOS_TYPE_SCALE, resolveColor, type UiDesign, type UiElement } from "./ui-design";
 import { fontHierarchyIssues } from "./ui-font";
-import {
-hasEmoji,
-isIndigoPurple,
-slopCopyIn,
-spacingIssues,
-uiContrast,
-} from "./ui-critique-fix";
+import { hasEmoji, isIndigoPurple, slopCopyIn, spacingIssues, uiContrast } from "./ui-critique-fix";
 export {
   applyFindingFix,
   spacingIssues,
@@ -106,8 +92,7 @@ export function critiqueDesign(design: UiDesign): UiFinding[] {
     add({ severity: "low", title: "字号阶梯过多", detail: `用了 ${sizes.size} 种字号，建议收敛到 iOS 字阶的 4–5 级。`, targetId: null, fix: null });
   }
 
-  // Spacing: <8pt neighbours read as one blob; disagreeing
-  // column gaps break rhythm.
+  // Spacing: <8pt neighbours read as one blob; disagreeing column gaps break rhythm.
   for (const issue of spacingIssues(design).slice(0, 6)) {
     const el = visible.find((e) => e.id === issue.targetId);
     if (!el) continue;
@@ -239,8 +224,7 @@ export function critiqueDesign(design: UiDesign): UiFinding[] {
     .slice(0, 32);
 }
 
-/** Contrast report: theme token pairs vs WCAG AA
- *  (4.5:1 body, 3:1 large/controls). */
+/** Contrast report: theme token pairs vs WCAG AA (4.5:1 body, 3:1 large/controls). */
 export interface ContrastRow {
   label: string;
   ratio: number;

@@ -1,6 +1,5 @@
 /* App chrome: rail, tooltips, asset column, capsule. */
-/* Shared chrome geometry (v1.6.68): slots derive from
-   tokens.css --chrome-*; no one-off safe-area utilities. */
+/* Shared chrome geometry: slots derive from tokens.css --chrome-*; no one-off safe-area utilities. */
 :root { --chrome-viewport-h: calc(100vh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px))); }
 @supports (height: 100dvh) {
   :root { --chrome-viewport-h: calc(100dvh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px))); }
@@ -49,8 +48,7 @@
   top: 50%;
   transform: translateY(-50%) translateX(-4px);
 }
-/* Tooltip trigger: hover after --delay-tooltip, focus
-   instant, touch never, data-tooltips="off" suppresses. */
+/* Tooltip trigger: hover after --delay-tooltip, focus instant, touch never, data-tooltips="off" suppresses. */
 @media (hover: hover) {
   html:not([data-tooltips="off"]) .tool-rail-btn:hover .tool-tip {
     opacity: 1;
@@ -188,11 +186,9 @@
 
 /* Touch targets: 44px on coarse pointers only. */
 @media (pointer: coarse) {
-  /* Dense slots keep visual width; centred ::after expands
-     hit area to 44x44. Centres stay unambiguous. */
+  /* Dense slots keep visual width; centred::after expands hit area to 44x44. Centres stay unambiguous. */
   .ui-icon-btn:not(.ui-icon-dense), .tool-rail-btn, .ui-icon-plain { width: var(--touch); height: var(--touch); }
-  /* Review #410: dense controls reach a real 44px width on
-     coarse pointers (visual slot grows; dense rows scroll or
+  /* Review #410: dense controls reach a real 44px width on coarse pointers (visual slot grows; dense rows scroll or
      shrink their label instead of overlapping hit areas). */
   .ui-icon-btn.ui-icon-dense {
     position: relative;
@@ -213,11 +209,9 @@
     height: var(--touch);
     transform: translate(-50%, -50%);
   }
-  /* #383: 16px on coarse pointers incl. bare inputs, so iOS
-     never auto-zooms on focus. Unlayered on purpose: the
-     components-layer copy lost to text-sm/text-body
-     utilities. Inline fontSize (text-card WYSIWYG) still
-     wins and stays exempt. */
+  /* #383: 16px on coarse pointers incl. bare inputs, so iOS never auto-zooms on focus. Unlayered on purpose: the
+     components-layer copy lost to text-sm/text-body utilities. Inline fontSize (text-card WYSIWYG) still wins and
+     stays exempt. */
   .ui-input, textarea, select,
   input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]) {
     font-size: var(--text-base);
@@ -229,19 +223,16 @@
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   summary { min-height: var(--touch); }
-  /* Raw buttons reach 44px height on coarse pointers
-     (height only — width would reflow dense rows). */
+  /* Raw buttons reach 44px height on coarse pointers (height only — width would reflow dense rows). */
 }
 
-/* Main chrome 44px touch targets, coarse pointers only.
- * Zoom segments stay 40px visual (9x44 overflows phones);
- * ::after expands hit width to 44px. */
+/* Main chrome 44px touch targets, coarse pointers only. Zoom segments stay 40px visual (9x44 overflows
+   phones);::after expands hit width to 44px. */
 @media (pointer: coarse) {
   .chrome-zoom button {
     position: relative;
     min-height: var(--touch);
-    /* Zoom segments keep 32px visual width so the bar and
-       the AI capsule share a 390px phone row; ::after above
+    /* Zoom segments keep 32px visual width so the bar and the AI capsule share a 390px phone row;::after above
        expands hit width to 44px. */
     min-width: var(--s8);
     width: var(--s8);

@@ -1,4 +1,4 @@
-// UI icon library + spacing ruler （图标库 / 间距标尺， v1.2.4).
+// UI icon library + spacing ruler （图标库 / 间距标尺).
 
 export interface UiIconEntry {
   name: string;
@@ -71,13 +71,11 @@ export interface GapMeasure {
   below: number | null;
   /** Smallest neighbour gap overall, null when isolated. */
   nearest: number | null;
-  /** True when every measured gap is a whole multiple of the
-   *  theme spacing step (the ruler's pass mark). */
+  /** True when every measured gap is a whole multiple of the theme spacing step (the ruler's pass mark). */
   onScale: boolean;
 }
 
-/** Measure the selected element's spacing: frame offsets plus the
- *  nearest overlapping neighbour on each side. */
+/** Measure the selected element's spacing: frame offsets plus the nearest overlapping neighbour on each side. */
 export function measureGaps(
   selected: RectLike,
   elements: RectLike[],
@@ -106,13 +104,9 @@ export function measureGaps(
       if (gapBelow >= 0) below = below == null ? gapBelow : Math.min(below, gapBelow);
     }
   }
-  const gaps = [left, right, above, below].filter(
-    (g): g is number => g != null,
-  );
+  const gaps = [left, right, above, below].filter((g): g is number => g != null,);
   const safeStep = step > 0 ? step : 8;
-  const onScale = [selected.x, selected.y, ...gaps].every(
-    (v) => Math.round(v) % safeStep === 0,
-  );
+  const onScale = [selected.x, selected.y, ...gaps].every((v) => Math.round(v) % safeStep === 0,);
   return {
     frameLeft: Math.round(selected.x),
     frameTop: Math.round(selected.y),

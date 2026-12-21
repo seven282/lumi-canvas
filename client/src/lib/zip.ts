@@ -1,10 +1,8 @@
-// Component engineering (v1.3.4): store-only ZIP writer split
-// verbatim from lib/core.ts — see docs/COMPONENTS.md.
-// Behaviour unchanged; core.ts re-exports it.
+// Component engineering: store-only ZIP writer split verbatim from lib/core.ts — see docs/COMPONENTS.md. Behaviour
+// unchanged; core.ts re-exports it.
 
-// Minimal store-only ZIP writer (no compression: card images are
-// already PNG/JPEG/WebP, text entries are small). Keeps the export
-// dependency-free and works in older WebViews.
+// Minimal store-only ZIP writer (no compression: card images are already PNG/JPEG/WebP, text entries are small).
+// Keeps the export dependency-free and works in older WebViews.
 export interface ZipEntry {
   name: string;
   data: Uint8Array;
@@ -39,9 +37,7 @@ export function makeZipBlob(entries: ZipEntry[]): Blob {
   const dosTime =
     (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
   const dosDate =
-    ((Math.max(1980, now.getFullYear()) - 1980) << 9) |
-    ((now.getMonth() + 1) << 5) |
-    now.getDate();
+    ((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
   const chunks: BlobPart[] = [];
   const central: BlobPart[] = [];
   let offset = 0;
@@ -79,18 +75,13 @@ export function makeZipBlob(entries: ZipEntry[]): Blob {
 
     offset += 30 + nameBytes.length + entry.data.length;
   }
-  const centralSize = central.reduce(
-    (sum, part) => sum + (part as Uint8Array).length,
-    0,
-  );
+  const centralSize = central.reduce((sum, part) => sum + (part as Uint8Array).length, 0,);
   const end = new DataView(new ArrayBuffer(22));
   end.setUint32(0, 0x06054b50, true);
   end.setUint16(8, entries.length, true);
   end.setUint16(10, entries.length, true);
   end.setUint32(12, centralSize, true);
   end.setUint32(16, offset, true);
-  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {
-    type: "application/zip",
-  });
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: "application/zip", });
 }
 

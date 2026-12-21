@@ -1,5 +1,4 @@
-// UI component library: the 30 insertable element-group
-// modules. ui-design.ts re-exports this module.
+// UI component library: the 30 insertable element-group modules. ui-design.ts re-exports this module.
 import { IOS_LAYOUT, iosTabBarElements } from "./ui-layout";
 import type { UiElement } from "./ui-types";
 

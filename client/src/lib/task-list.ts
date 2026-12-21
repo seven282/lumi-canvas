@@ -1,4 +1,4 @@
-// Task-list lines in text cards (v1.5.0): a line like
+// Task-list lines in text cards: a line like
 
 export interface TaskLine {
   /** Leading whitespace before the bullet, kept verbatim. */
@@ -24,10 +24,8 @@ export function parseTaskLine(line: string): TaskLine | null {
   };
 }
 
-/** Toggle the task marker on one line of `text` (0-based line
- *  index). Non-task lines and out-of-range indexes return the
- *  text unchanged. The bullet, indent and label are preserved;
- *  only [ ] <-> [x] flips. */
+/** Toggle the task marker on one line of `text` (0-based line index). Non-task lines and out-of-range indexes
+ *  return the text unchanged. The bullet, indent and label are preserved; only [ ] <-> [x] flips. */
 export function toggleTaskLine(text: string, lineIndex: number): string {
   const lines = text.split("\n");
   const line = lines[lineIndex];

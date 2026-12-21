@@ -1,5 +1,4 @@
-/* Timeline editor (v1.6.67): ruler, playhead, join chips and
-   media badges. Tokens only — no raw colour/shadow/radius. */
+/* Timeline editor: ruler, playhead, join chips and media badges. Tokens only — no raw colour/shadow/radius. */
 .tl-ruler { position: relative; height: calc(var(--spacing)*4.5); }
 .tl-tick {
   position: absolute; top: 0; transform: translateX(-50%);

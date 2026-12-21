@@ -1,6 +1,5 @@
 /* Motion system: keyframes + entrance/exit classes. */
-/* Only transform/opacity/box-shadow animate (older Android
-   WebViews: no standalone translate/scale, no color mix).
+/* Only transform/opacity/box-shadow animate (older Android WebViews: no standalone translate/scale, no color mix).
    Entrances decelerate; exits ~65% of entrance time. */
 
 /* Press feedback scale 0.97; inline transforms win. */
@@ -130,8 +129,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
   transform-origin: 0 0;
 }
 
-/* Help dialog: sheet on phones, centred scale-in on desktop;
-   backdrop fades in step (secondary layer). */
+/* Help dialog: sheet on phones, centred scale-in on desktop; backdrop fades in step (secondary layer). */
 .inspector-in, .dialog-in { animation: sheet-in var(--dur-panel) var(--ease-enter) both; }
 .inspector-out, .dialog-out { animation: sheet-out var(--dur-exit) var(--ease-exit) both; }
 @media (min-width: 640px) {
@@ -191,11 +189,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
   from { opacity: 0; transform: translateY(8px); }
 }
 .stagger-in { animation: stagger-in var(--dur-standard) var(--ease-enter) both; }
-/* Fixed stagger steps (empty-state choreography): delay in
-   --delay-stagger units, no inline ms literals. Dynamic lists
-   use lib/motion staggerDelay() for the same rhythm. Doubled
-   class beats later-layer animation shorthands (.skeleton in
-   components.css) that would reset the delay to 0. */
+/* Fixed stagger steps (empty-state choreography): delay in --delay-stagger units, no inline ms literals. Dynamic
+   lists use lib/motion staggerDelay() for the same rhythm. Doubled class beats later-layer animation shorthands
+   (.skeleton in components.css) that would reset the delay to 0. */
 @keyframes link-grow {
   from { transform: scaleX(0); opacity: 0; }
 }
@@ -231,8 +227,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px var(--accent-s
 .edge-flow {
   animation: edge-flow var(--dur-flow) linear infinite;
 }
-/* A just-connected edge draws itself from source to target
-   (pathLength=1 normalises the dash math for any curve). */
+/* A just-connected edge draws itself from source to target (pathLength=1 normalises the dash math for any curve).
+ */
 @keyframes edge-draw {
   from { stroke-dashoffset: 1; }
 }

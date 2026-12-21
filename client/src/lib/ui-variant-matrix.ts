@@ -1,4 +1,4 @@
-// Component variant matrix （组件变体矩阵， v1.3.2): per element
+// Component variant matrix （组件变体矩阵): per element
 import type { UiDesign, UiElementType } from "./ui-design";
 import { UI_VARIANTS, activeVariantKey } from "./ui-variants";
 import { UI_ELEMENT_LABELS } from "./ui-usage";

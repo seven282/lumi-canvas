@@ -1,13 +1,8 @@
-// Video production logic （镜头/音频/图片/时间线/质检）: shot briefs,
-// per-model prompt formats, written QC per shot. Pure functions,
-// shared by inspector, timeline and exports.
+// Video production logic （镜头/音频/图片/时间线/质检）: shot briefs, per-model prompt formats, written QC per shot. Pure
+// functions, shared by inspector, timeline and exports.
 
 import { cleanText as clean } from "./primitives";
-import {
-keyframeEasingLabel,
-keyframeTimeSec,
-parseKeyframes,
-} from "./timeline-keyframes";
+import { keyframeEasingLabel, keyframeTimeSec, parseKeyframes } from "./timeline-keyframes";
 import { keyframePromptLine, parseKeyframeNotes } from "./video-batch";
 import { smoothSummaryLine } from "./keyframe-motion";
 
@@ -65,7 +60,7 @@ transition: string;
 negative: string;
 firstFrame?: string;
 lastFrame?: string;
-/** Multi-keyframe line (v1.4.5), empty when no stops set. */
+/** Multi-keyframe line, empty when no stops set. */
 keyframes: string;
 /** Hand-written prompt on the card, if any. */
 prompt: string;
@@ -275,8 +270,7 @@ durationSec: number;
 prevDirection?: string;
 prevLighting?: string;
 prevScene?: string;
-/** Continuity context (v1.6.59): previous shot's anchor /
- *  last frame, and whether a next shot follows this one. */
+/** Continuity context: previous shot's anchor / last frame, and whether a next shot follows this one. */
 prevVisualAnchor?: string;
 prevLastFrameId?: string;
 hasNext?: boolean;
@@ -308,9 +302,7 @@ hint: clean(data.camera)
 key: "lighting",
 label: "光线",
 status: clean(data.lighting)? "ok": "warn",
-hint: clean(data.lighting)
-? clean(data.lighting)
-: "没写光线：时间、光源、软硬，光线最决定电影感",
+hint: clean(data.lighting) ? clean(data.lighting) : "没写光线：时间、光源、软硬，光线最决定电影感",
 },
 {
 key: "duration",
@@ -377,10 +369,7 @@ hint: dir,
 });
 }
 if (
-ctx.prevScene &&
-clean(data.scene) &&
-ctx.prevScene === clean(data.scene) &&
-ctx.prevLighting &&
+ctx.prevScene && clean(data.scene) && ctx.prevScene === clean(data.scene) && ctx.prevLighting &&
 clean(data.lighting) &&
 ctx.prevLighting!== clean(data.lighting)
 ) {
@@ -417,8 +406,7 @@ lastFrame?: string;
 animation?: string;
 }
 
-/** 剪映草稿式清单： three aligned tracks with timecodes, so the edit
-* can be rebuilt in any editor shot by shot. */
+/** 剪映草稿式清单： three aligned tracks with timecodes, so the edit can be rebuilt in any editor shot by shot. */
 export function buildEditList(boardName: string, shots: EditShot[]): string {
 const ranges = shotTimeRanges(shots.map((s) => s.durationSec));
 const total = ranges.length? ranges[ranges.length - 1]!.end: 0;

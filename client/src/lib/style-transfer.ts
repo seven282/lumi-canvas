@@ -1,4 +1,4 @@
-// Style-transfer presets （风格迁移预设， v1.3.1): unlike the style
+// Style-transfer presets （风格迁移预设): unlike the style
 
 export interface StyleTransferPreset {
   key: string;

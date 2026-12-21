@@ -1,5 +1,4 @@
-// Dialogue timing / subtitles / audio mix (v1.4.0 split from
-// video.ts): pure functions, re-exported by video.ts.
+// Dialogue timing / subtitles / audio mix: pure functions, re-exported by video.ts.
 import { cleanText as clean } from "./primitives";
 import type { CardData } from "./video";
 
@@ -45,8 +44,8 @@ hint: `台词约需 ${speechSec} 秒，镜头 ${durationSec} 秒，几乎说满�
 return { speechSec, level: "fits", hint: `台词约需 ${speechSec} 秒，镜头 ${durationSec} 秒，说得完`};
 }
 
-/** Cumulative [start, end) ranges for shots in storyboard order.
-* Shots without a duration count as `fallbackSec`. */
+/** Cumulative [start, end) ranges for shots in storyboard order. Shots without a duration count as `fallbackSec`.
+ */
 export function shotTimeRanges(
 durationsSec: number[],
 fallbackSec = 3,
@@ -61,9 +60,7 @@ return range;
 }
 
 export function formatTimecode(sec: number): string {
-// Round once in tenths so carry propagates: 59.96s is 01:00,
-// never 00:59.10 (v1.6.21; the old per-field rounding could
-// produce a two-digit tenth). Non-finite / negative → 00:00.
+// Round once in tenths so carry propagates: 59.96s is 01:00, never 00:59.10. Non-finite / negative → 00:00.
 if (!Number.isFinite(sec) || sec <= 0) return "00:00";
 const tenths = Math.round(sec * 10);
 const m = Math.floor(tenths / 600);

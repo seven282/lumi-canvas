@@ -24,9 +24,8 @@ export function activeStylePreset(instruction: string): StylePreset | null {
   return STYLE_PRESETS.find((p) => instruction.includes(p.suffix)) ?? null;
 }
 
-/** Apply a style preset: strip any previous preset suffix (and the
- *  separator that joined it), then append the new one. Applying the
- *  active preset again removes it (toggle). */
+/** Apply a style preset: strip any previous preset suffix (and the separator that joined it), then append the new
+ *  one. Applying the active preset again removes it (toggle). */
 export function applyStylePreset(
   instruction: string,
   preset: StylePreset,
@@ -60,10 +59,8 @@ export interface BatchVariantJob {
   axisLabel: string;
 }
 
-/** Fan targets out into `perCard` variant jobs each. Axes rotate by
- *  card index so a batch does not produce the same variation for
- *  every card, and titles carry the axis so results are tellable
- *  apart on the canvas. */
+/** Fan targets out into `perCard` variant jobs each. Axes rotate by card index so a batch does not produce the same
+ *  variation for every card, and titles carry the axis so results are tellable apart on the canvas. */
 export function batchVariantJobs(
   targets: { id: number; title: string }[],
   perCard: number = BATCH_VARIANT_COUNT,

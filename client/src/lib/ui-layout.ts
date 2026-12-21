@@ -1,8 +1,7 @@
 // iOS layout constants + tab-bar element partials (extracted
 
-/* iOS design spec (apple-design skill / Apple HIG): layout
-   constants. Components and AI generation follow the same spec
-   so a generated screen reads as native iOS. */
+/* iOS design spec (apple-design skill / Apple HIG): layout constants. Components and AI generation follow the same
+   spec so a generated screen reads as native iOS. */
 export const IOS_LAYOUT = {
   margin: 16, // layout margin (16/20)
   safeTop: 59, // Dynamic Island safe area
@@ -19,9 +18,8 @@ export const IOS_LAYOUT = {
   radiusSearch: 10,
 } as const;
 
-/** Structural partial of a UI element (ui-design's UiElement
- *  adds defaults via makeElement). Kept local so this module
- *  stays a leaf with no imports. */
+/** Structural partial of a UI element (ui-design's UiElement adds defaults via makeElement). Kept local so this
+ *  module stays a leaf with no imports. */
 export interface UiElementPartial {
   type:
     | "box"
@@ -57,9 +55,8 @@ export interface UiElementPartial {
   icon?: string;
 }
 
-/** iOS tab bar element group at a given y (49pt bar + 34pt safe
-    area, hairline on top, filled-style icon + 11pt label, home
-    indicator), as partials for makeElement / component builds. */
+/** iOS tab bar element group at a given y (49pt bar + 34pt safe area, hairline on top, filled-style icon + 11pt
+ *  label, home indicator), as partials for makeElement / component builds. */
 export function iosTabBarElements(W: number, y0: number): UiElementPartial[] {
   const tabs = [
     { icon: "home", label: "首页" },

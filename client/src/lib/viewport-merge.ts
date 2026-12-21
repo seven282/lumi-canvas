@@ -1,6 +1,5 @@
-// Viewport incremental sync (v1.6.55): first load stays
-import type { ApiResponse } from "../api";
-import type { api } from "../api";
+// Viewport incremental sync: first load stays
+import type { ApiResponse, api } from "../api";
 import { applyNodeEdgePatch } from "./board-patch";
 import type { BoardData, CanvasNode, Viewport } from "./types";
 
@@ -40,10 +39,8 @@ export function nodeIntersectsRect(
     node.y < rect.maxY && node.y + node.h > rect.minY;
 }
 
-/** Fetch gate (pure, behaviour-tested): never mid-pan /
- *  mid-mutation / with overrides or queued edits in flight
- *  (a merge must not overwrite unseen local work), offline,
- *  pre-load, or inside the last fetched rect. */
+/** Fetch gate (pure, behaviour-tested): never mid-pan / mid-mutation / with overrides or queued edits in flight (a
+ *  merge must not overwrite unseen local work), offline, pre-load, or inside the last fetched rect. */
 export function shouldFetchViewport(args: {
   boardId: number | null;
   lastBoardId: number | null;
@@ -63,9 +60,8 @@ export function shouldFetchViewport(args: {
     !rectContains(args.lastRect, args.visibleRect);
 }
 
-/** Page through one rect until every card in it has been read
- *  (complete=true) or the page cap hits (complete=false: the
- *  caller may upsert but must not treat absence as deletion). */
+/** Page through one rect until every card in it has been read (complete=true) or the page cap hits (complete=false:
+ *  the caller may upsert but must not treat absence as deletion). */
 export async function fetchViewportSlice(
   fetchPage: (offset: number) => Promise<ViewportSlice>,
   pageSize = 500,
@@ -102,12 +98,10 @@ function sameNode(a: CanvasNode, b: CanvasNode): boolean {
     JSON.stringify(a.data) === JSON.stringify(b.data);
 }
 
-/** Reconcile one fetched rect into the cached board: slice
- *  cards upsert (unchanged keep identity); complete=true also
- *  drops rect cards/edges absent from the slice (deleted or
- *  moved out elsewhere) and dangling edges; slice edges land
- *  only when both endpoints exist. Totals come from the
- *  slice, rev never does. No change => the old object. */
+/** Reconcile one fetched rect into the cached board: slice cards upsert (unchanged keep identity); complete=true
+ *  also drops rect cards/edges absent from the slice (deleted or moved out elsewhere) and dangling edges; slice
+ *  edges land only when both endpoints exist. Totals come from the slice, rev never does. No change => the old
+ *  object. */
 export function mergeViewportSlice(
   old: BoardData,
   slice: ViewportSlice,
@@ -117,19 +111,12 @@ export function mergeViewportSlice(
   const sliceIds = new Set(slice.nodes.map((n) => n.id));
   const oldById = new Map(old.nodes.map((n) => [n.id, n]));
   const removeNodeIds = complete
-    ? old.nodes
-        .filter((n) => !sliceIds.has(n.id) && nodeIntersectsRect(n, rect))
-        .map((n) => n.id)
+    ? old.nodes .filter((n) => !sliceIds.has(n.id) && nodeIntersectsRect(n, rect)) .map((n) => n.id)
     : [];
   const removed = new Set(removeNodeIds);
-  const finalIds = new Set(
-    [...oldById.keys()].filter((id) => !removed.has(id)),
-  );
+  const finalIds = new Set([...oldById.keys()].filter((id) => !removed.has(id)),);
   for (const n of slice.nodes) finalIds.add(n.id);
-  const nodes = slice.nodes.filter((n) => {
-    const cur = oldById.get(n.id);
-    return !cur || !sameNode(cur, n);
-  });
+  const nodes = slice.nodes.filter((n) => { const cur = oldById.get(n.id); return !cur || !sameNode(cur, n); });
   const sliceEdgeIds = new Set(slice.edges.map((e) => e.id));
   const oldEdgeById = new Map(old.edges.map((e) => [e.id, e]));
   const removeEdgeIds = complete
@@ -147,9 +134,7 @@ export function mergeViewportSlice(
       cur.label !== e.label;
   });
   const totalNodes = Math.max(slice.totalNodes, finalIds.size);
-  const merged = applyNodeEdgePatch(old, {
-    removeNodeIds, removeEdgeIds, nodes, edges,
-  }) ?? old;
+  const merged = applyNodeEdgePatch(old, { removeNodeIds, removeEdgeIds, nodes, edges, }) ?? old;
   const totalEdges = Math.max(slice.totalEdges, merged.edges.length);
   if (merged === old && totalNodes === old.totalNodes &&
       totalEdges === old.totalEdges) return old;

@@ -1,9 +1,6 @@
-// Video batch (v1.4.5, researched plan batch 3): multi-keyframe
+// Video batch: multi-keyframe
 import { alignedDurationSec } from "./subtitle-align";
-import {
-keyframeEasingLabel,
-parseKeyframes,
-} from "./timeline-keyframes";
+import { keyframeEasingLabel, parseKeyframes } from "./timeline-keyframes";
 
 export {
   alignedDurationSec,
@@ -20,8 +17,7 @@ export const KEYFRAME_PRESETS = [
   { key: "five", label: "五关键帧", stops: [0, 25, 50, 75, 100] },
 ] as const;
 
-/** Per-stop descriptions live in data.keyframeNotes as JSON
- *  {"0":"起始状态","50":"中段动作"}; junk reads as empty. */
+/** Per-stop descriptions live in data.keyframeNotes as JSON {"0":"起始状态","50":"中段动作"}; junk reads as empty. */
 export function parseKeyframeNotes(
   raw: string | undefined,
 ): Record<number, string> {
@@ -35,11 +31,7 @@ export function parseKeyframeNotes(
     for (const [key, value] of Object.entries(parsed)) {
       const stop = Number(key);
       if (
-        Number.isFinite(stop) &&
-        stop >= 0 &&
-        stop <= 100 &&
-        typeof value === "string" &&
-        value.trim()
+        Number.isFinite(stop) && stop >= 0 && stop <= 100 && typeof value === "string" && value.trim()
       ) {
         notes[Math.round(stop)] = value.trim().slice(0, 120);
       }
@@ -97,14 +89,10 @@ export interface FilmSegment {
 
 const SEGMENT_MAX_CHARS = 42;
 
-/** Split a script into shots: blank-line paragraphs first, long
- *  paragraphs by sentence, each segment timed from its reading
- *  length. Speaker prefixes （小鹿：…) stay on the dialogue. */
+/** Split a script into shots: blank-line paragraphs first, long paragraphs by sentence, each segment timed from its
+ *  reading length. Speaker prefixes （小鹿：…) stay on the dialogue. */
 export function splitScriptToShots(script: string): FilmSegment[] {
-  const paragraphs = script
-    .split(/\n\s*\n/)
-    .map((p) => p.trim().replace(/\s*\n\s*/g, ""))
-    .filter(Boolean);
+  const paragraphs = script .split(/\n\s*\n/) .map((p) => p.trim().replace(/\s*\n\s*/g, "")) .filter(Boolean);
   const segments: string[] = [];
   for (const paragraph of paragraphs) {
     if (paragraph.length <= SEGMENT_MAX_CHARS) {
@@ -129,10 +117,7 @@ export function splitScriptToShots(script: string): FilmSegment[] {
     }
     if (buffer) segments.push(buffer);
   }
-  return segments.slice(0, 60).map((dialogue) => ({
-    dialogue,
-    durationSec: alignedDurationSec(dialogue) || 3,
-  }));
+  return segments.slice(0, 60).map((dialogue) => ({ dialogue, durationSec: alignedDurationSec(dialogue) || 3, }));
 }
 
 export function filmSummary(segments: FilmSegment[]): string {

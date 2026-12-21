@@ -1,7 +1,5 @@
-/* Component utilities: radius/layer/motion/layout @utility,
-   unlayered; import order preserves the cascade. */
-/* Component specs for components/ui primitives: buttons, menus,
-   dark bars, inputs, empty states, skeletons. */
+/* Component utilities: radius/layer/motion/layout @utility, unlayered; import order preserves the cascade. */
+/* Component specs for components/ui primitives: buttons, menus, dark bars, inputs, empty states, skeletons. */
 
 /* r-* utilities bind --radius-* tokens. */
 @utility r-sm { border-radius: var(--radius-sm); }
@@ -10,8 +8,7 @@
 @utility r-xl { border-radius: var(--radius-xl); }
 @utility r-t-xl { border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
 
-/* Layer utilities name the layer; numbers in tokens.css.
-   Bare z-40/z-[60] banned by check-tokens. */
+/* Layer utilities name the layer; numbers in tokens.css. Bare z-40/z-[60] banned by check-tokens. */
 @utility z-raised { z-index: var(--z-raised); }
 @utility z-sticky { z-index: var(--z-sticky); }
 @utility z-rail { z-index: var(--z-rail); }
@@ -24,8 +21,8 @@
 @utility z-toast { z-index: var(--z-toast); }
 @utility z-stage { z-index: var(--z-stage); }
 
-/* Motion utilities on duration/easing tokens; Tailwind
-   transition-* defaults banned. Reduced motion in motion.css. */
+/* Motion utilities on duration/easing tokens; Tailwind transition-* defaults banned. Reduced motion in motion.css.
+ */
 @utility trans { transition-property: color, background-color, border-color, opacity, transform, box-shadow; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-standard); }
 @utility trans-opacity { transition-property: opacity; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-standard); }
 @utility trans-transform { transition-property: transform; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-standard); }
@@ -35,8 +32,7 @@
 @utility dur-standard { transition-duration: var(--dur-standard); }
 @utility dur-panel { transition-duration: var(--dur-panel); }
 
-/* Layout ceilings named once. Heights derive from the
-   host-visible shell height (--chrome-viewport-h, vh fallback
+/* Layout ceilings named once. Heights derive from the host-visible shell height (--chrome-viewport-h, vh fallback
    in chrome.css), never raw viewport height alone. */
 @utility max-w-gutter { max-width: calc(100% - var(--s4)); }
 @utility max-w-gutter-vw { max-width: calc(100vw - var(--s6)); }
@@ -53,8 +49,7 @@
 @utility grid-cols-compare { grid-template-columns: 64px 1fr 1fr; }
 @utility w-indent { width: calc(100% - var(--s5)); }
 
-/* Panel text/row specs named once; values mirror the
-   Tailwind utilities they replace. */
+/* Panel text/row specs named once; values mirror the Tailwind utilities they replace. */
 .ui-hint, .ui-hint-mt, .ui-hint-mt2 { font-size: var(--text-xs); line-height: 1.625; color: var(--dim); }
 .ui-hint-mt { margin-top: var(--s15); }
 .ui-hint-mt2 { margin-top: var(--s2); }

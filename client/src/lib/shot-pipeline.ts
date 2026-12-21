@@ -1,18 +1,18 @@
-// Shot pipeline plans (v1.6.57): QC autofill, per-shot
-// generation queue, merged-film export planning. Pure; DOM side
-// in lib/film-export.ts. Shots generate/accept one by one.
+// Shot pipeline plans: QC autofill, per-shot generation queue, merged-film export planning. Pure; DOM side in
+// lib/film-export.ts. Shots generate/accept one by one.
 import { parseDurationSeconds } from "./primitives";
 import { parseVolumeDb } from "./video-audio";
+import type { StringMap } from "./types";
 
 export interface PipelineShot {
   id: number;
   title: string;
-  data: Record<string, string>;
+  data: StringMap;
 }
 export interface PipelineAudio {
   id: number;
   title: string;
-  data: Record<string, string>;
+  data: StringMap;
   /** Shot this audio is linked to (timeline alignment). */
   shotId: number;
   url: string | null;
@@ -22,23 +22,22 @@ export const STANDARD_NEGATIVE =
   "deformed hands, extra limbs, extra characters, morphing face, " +
   "changing proportions, subtitles, text, logo, watermark";
 
-/** One-click QC autofill: suggest values only for empty fields,
- *  never overwrite what the user wrote. Subject linking and
- *  frame hanging are returned as suggestions for the caller to
- *  apply (edge creation / firstFrameId) when candidates exist. */
+/** One-click QC autofill: suggest values only for empty fields, never overwrite what the user wrote. Subject
+ *  linking and frame hanging are returned as suggestions for the caller to apply (edge creation / firstFrameId)
+ *  when candidates exist. */
 export function planQcAutofill(
-  data: Record<string, string>,
+  data: StringMap,
   ctx: {
     linkedSubjects: number;
     subjectCandidateId?: number | null;
     imageNodeId?: number | null;
   },
 ): {
-  patch: Record<string, string>;
+  patch: StringMap;
   linkSubjectId: number | null;
   filled: string[];
 } {
-  const patch: Record<string, string> = {};
+  const patch: StringMap = {};
   const filled: string[] = [];
   const fill = (key: string, label: string, value: string) => {
     if (!(data[key] ?? "").trim() && value) {
@@ -84,9 +83,7 @@ export function planQcAutofill(
     filled.push("尾帧");
   }
   const linkSubjectId =
-    ctx.linkedSubjects === 0 && ctx.subjectCandidateId
-      ? ctx.subjectCandidateId
-      : null;
+    ctx.linkedSubjects === 0 && ctx.subjectCandidateId ? ctx.subjectCandidateId : null;
   if (linkSubjectId) filled.push("主体引用");
   return { patch, linkSubjectId, filled };
 }
@@ -99,10 +96,8 @@ export interface ShotGenJob {
   orientation: "portrait";
 }
 
-/** Per-shot generation queue: one independent job per shot in
- *  storyboard order, skipping shots already accepted （质检
- *  通过） so re-running the pipeline only redoes unchecked /
- *  needs-fix shots. Never one whole-film job. */
+/** Per-shot generation queue: one independent job per shot in storyboard order, skipping shots already accepted （质检
+ *  通过） so re-running the pipeline only redoes unchecked / needs-fix shots. Never one whole-film job. */
 export function planShotGeneration(shots: PipelineShot[]): {
   jobs: ShotGenJob[];
   skippedPassed: number;
@@ -144,16 +139,14 @@ export interface FilmSegment {
   subtitle: string;
   /** Transition into the next segment. */
   transition: string;
-  /** Cross-dissolve into next segment, seconds (0.45 default,
-   *  0.4-0.5 explicit; 0 for an explicit hard cut). */
+  /** Cross-dissolve into next segment, seconds (0.45 default, 0.4-0.5 explicit; 0 for an explicit hard cut). */
   crossfadeSec: number;
   /** Subtitle window shift (字幕跟随切点偏移）, seconds. */
   subtitleShiftSec: number;
 }
-/** Join crossfade: explicit frames field wins (clamped to
- *  the 6-8 frame house range), hard cut opts out, otherwise
+/** Join crossfade: explicit frames field wins (clamped to the 6-8 frame house range), hard cut opts out, otherwise
  *  the default 7-frame dissolve smooths every join. */
-export function crossfadeSecOf(data: Record<string, string>): number {
+export function crossfadeSecOf(data: StringMap): number {
   // Default join is a hard cut on action match; a blend only
   // when the user picks one (preset / transition text / frames).
   const trans = (data.trans ?? data.transition ?? "").trim();
@@ -180,10 +173,8 @@ export interface FilmAudioClip {
   category: string;
 }
 
-/** Merged-film plan: segments in storyboard order with
- *  transitions + dialogue subtitles, audio clips aligned to
- *  their linked shot's start (+ startAt offset) with mix gain
- *  (配乐 defaults -18dB under dialogue, effects -6dB) and
+/** Merged-film plan: segments in storyboard order with transitions + dialogue subtitles, audio clips aligned to
+ *  their linked shot's start (+ startAt offset) with mix gain (配乐 defaults -18dB under dialogue, effects -6dB) and
  *  fades parsed from the audio card. */
 export function planFilmExport(
   shots: PipelineShot[],
@@ -223,14 +214,9 @@ export function planFilmExport(
       audioId: audio.id,
       title: audio.title,
       url: audio.url,
-      // Sound bridge (J-cut): effects/voice start 0.2s before
-      // their shot so the ear crosses the cut first; music
+      // Sound bridge (J-cut): effects/voice start 0.2s before their shot so the ear crosses the cut first; music
       // beds keep their planned start.
-      startSec: Math.max(
-        0,
-        (startByShot.get(audio.shotId) ?? 0) + offset -
-          (category === "配乐" ? 0 : 0.2),
-      ),
+      startSec: Math.max(0, (startByShot.get(audio.shotId) ?? 0) + offset - (category === "配乐" ? 0 : 0.2),),
       gainDb: parseVolumeDb(audio.data.volume) ?? (category === "配乐" ? -18 : -6),
       fadeInSec: fadeIn ? Number(fadeIn[1]) : category === "配乐" ? 0.8 : 0,
       fadeOutSec: fadeOut ? Number(fadeOut[1]) : category === "配乐" ? 1.2 : 0,

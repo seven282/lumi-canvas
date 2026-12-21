@@ -11,9 +11,8 @@ export interface VoiceAlignment {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Compare a shot's duration with its linked voice audio. Within
- *  half a second either way counts as aligned — tighter than
- *  that is frame-chasing a planning number. */
+/** Compare a shot's duration with its linked voice audio. Within half a second either way counts as aligned —
+ *  tighter than that is frame-chasing a planning number. */
 export function voiceAlignment(
   shotSec: number,
   audioSec: number,
@@ -62,9 +61,8 @@ export interface DurationSuggestion {
   hint: string;
 }
 
-/** Suggested duration: linked audio + 0.6s of head/tail room,
- *  else estimated speech + 0.8s, rounded up to whole seconds
- *  (video models take whole-second durations), minimum 2s. */
+/** Suggested duration: linked audio + 0.6s of head/tail room, else estimated speech + 0.8s, rounded up to whole
+ *  seconds (video models take whole-second durations), minimum 2s. */
 export function suggestedShotDuration(input: {
   dialogue?: string;
   audioSec?: number;
