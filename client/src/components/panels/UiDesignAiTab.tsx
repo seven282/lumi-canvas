@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { Sparkles, Wand2 } from "lucide-react";
 import { Button } from "../ui/Button";
-import { Spinner } from "../ui/Feedback";
 import { Textarea } from "../ui/Input";
 import { Field } from "../ui/Form";
 import { FIELDS } from "../../lib/fields";
@@ -20,14 +19,14 @@ export function UiDesignAiTab(props: {
             <Field label="一句话改稿">
               <Textarea variant="dense" {...FIELDS.reviseUiDesign.instruction} aria-label="AI 改稿要求" rows={3} value={aiText} placeholder="如：改成记账 App 首页，主色换绿色，加本月支出图表和底部标签栏" error={aiError || undefined} onChange={(e) => { setAiText(e.target.value); setAiError(""); }} />
             </Field>
-            <Button variant="primary"  aria-label="AI 改稿" disabled={!aiText.trim() || aiBusy != null}
+            <Button variant="primary"  aria-label="AI 改稿" disabled={!aiText.trim() || aiBusy != null} loading={aiBusy === "revise"}
               onClick={() => void runAiRevise()}>
-              {aiBusy === "revise" ? <Spinner size={ICON_SIZE.sm} /> : <Wand2 size={ICON_SIZE.sm} />}
+              <Wand2 size={ICON_SIZE.sm} />
               AI 改稿
             </Button>
-            <Button variant="ghost"  aria-label="AI 品评" disabled={aiBusy != null}
+            <Button variant="ghost"  aria-label="AI 品评" disabled={aiBusy != null} loading={aiBusy === "critique"}
               onClick={() => void runAiCritique()}>
-              {aiBusy === "critique" ? <Spinner size={ICON_SIZE.sm} /> : <Sparkles size={ICON_SIZE.sm} />}
+              <Sparkles size={ICON_SIZE.sm} />
               AI 品评
             </Button>
             <Button variant="ghost"  aria-label="规则品评检查"  onClick={runCritique}>

@@ -1,10 +1,11 @@
-import { memo, type RefObject } from "react";
+import { memo, useState, type RefObject } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import type { ExportScope, ShowNotice, AddNodeFn, SetSelectedId, SetIdState, SetBoolState, Setter, VoidFn } from "../../lib/app-shared";
 import { APP_VERSION, APP_RELEASE_NOTE } from "../../lib/constants";
 import { GlobalSearch } from "../panels/GlobalSearch";
 import { OnboardingGuide } from "../panels/OnboardingGuide";
 import { Toast, type ToastNotice } from "../ui/Feedback";
+import { Button, TextButton } from "../ui/Button";
 import { ShortcutPanel } from "./ShortcutPanel";
 import { nextGridDensity, type GridDensity } from "../../lib/shortcuts";
 import { nextCanvasBg } from "../../lib/canvas-appearance";
@@ -78,8 +79,25 @@ export const TailOverlays = memo(function TailOverlays(props: {
     showMinimap, showNotice, showSearch, showShortcuts, smoothMode, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg,
     tidyLayout, toggleSmoothMode,
   } = props;
+  // Review #454: one-time non-modal hint; the guide itself only
+  // opens on click (empty canvas / help keep their entries).
+  const [guideHint, setGuideHint] = useState(() => {
+    try { return window.localStorage.getItem("canvas-guide-v1") !== "done"; }
+    catch { return false; }
+  });
+  const dismissGuideHint = () => { setGuideHint(false); finishGuide(); };
   return (
     <>
+        {guideHint && !opening && !showGuide && (
+          <div role="status" className="glass-panel absolute bottom-24 left-1/2 z-banner flex w-fit max-w-gutter -translate-x-1/2 items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-sm shadow-xl">
+            <span className="whitespace-nowrap">第一次来？三步上手</span>
+            <Button variant="primary" size="sm" aria-label="看三步新手引导"
+              onClick={() => { setGuideHint(false); setGuideStep(0); setShowGuide(true); }}>
+              看引导
+            </Button>
+            <TextButton tone="dim" size="sm" aria-label="关闭新手提示" onClick={dismissGuideHint}>知道了</TextButton>
+          </div>
+        )}
         {/* Notice: typed toast, optional 撤销/重试 action */}
         {notice && (<Toast notice={notice} leaving={noticeLeaving} onDismiss={dismissNotice} />)}
 

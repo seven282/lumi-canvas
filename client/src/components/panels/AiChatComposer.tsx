@@ -6,7 +6,6 @@ import { KIND_META } from "../../lib/kind-meta";
 import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { ScrollRow } from "../ui/ScrollRow";
-import { Spinner } from "../ui/Feedback";
 import { Textarea } from "../ui/Input";
 import { IconButton, ToggleChip } from "../ui/Button";
 import { useMutation } from "@tanstack/react-query";
@@ -446,11 +445,11 @@ export function AiChatComposer(props: {
               : "发送到对话"
           }
           title="发送 Enter"
-          disabled={!canSend}
+          disabled={!canSend} loading={send.isPending}
           onClick={() => send.mutate()}
           variant="toggle" size={40} active={canSend} className="shrink-0 justify-center min-h-0"
         >
-          {send.isPending ? (<Spinner size={ICON_SIZE.md} />) : (<ArrowUp size={ICON_SIZE.md} />)}
+          <ArrowUp size={ICON_SIZE.md} />
         </IconButton>
       </div>
       {error && (<p className="mt-1.5 px-3 text-label text-danger">{error}</p>)}

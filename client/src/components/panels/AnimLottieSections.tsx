@@ -1,5 +1,6 @@
 // Lottie sections: player + inspector section,
 import { sanitizeFileBase } from "../../lib/primitives";
+import { Badge } from "../ui/Feedback";
 import { ICON_SIZE } from "../../lib/tokens";
 import { fetchRequired } from "../../lib/export-fetch";
 import { LOTTIE_SPEEDS, type LottieLoop, type LottieSettings, buildLottieHtmlPage, lottieSettingsOf, lottieSettingsToData, lottieSummaryOf, parseLottieJson } from "../../lib/lottie";
@@ -9,7 +10,6 @@ import { useLottiePlayback } from "../../hooks/useLottiePlayback";
 import { loadLottiePlayer } from "../../lib/lottie-player";
 import { Button, IconButton } from "../ui/Button";
 import { Segmented } from "../ui/Controls";
-import { Spinner } from "../ui/Feedback";
 import { CirclePlay, Download, Pause, Play, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ShowNotice, VoidFn } from "../../lib/app-shared";
@@ -192,9 +192,9 @@ export function LottieSection(props: {
             还没上传动画，点下面「上传 Lottie JSON」
           </div>
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-overlay px-2 py-0.5 text-caption font-medium text-on-solid">
+        <Badge tone="overlay" className="absolute left-2 top-2">
           {lottieSummaryOf(props.data)}
-        </span>
+        </Badge>
       </div>
       <div className="mt-2 flex items-center gap-2">
         <IconButton
@@ -228,17 +228,17 @@ export function LottieSection(props: {
         <Button variant="ghost" size="sm" className="gap-1"
           aria-label="导出 Lottie JSON 文件"
           disabled={!props.node.imageUrl || busy != null}
-          onClick={() => void runExport("json")}
+          onClick={() => void runExport("json")} loading={busy === "json"}
         >
-          {busy === "json" ? <Spinner size={ICON_SIZE.sm} /> : <Download size={ICON_SIZE.sm} />}
+          <Download size={ICON_SIZE.sm} />
           Lottie JSON
         </Button>
         <Button variant="ghost" size="sm" className="gap-1"
           aria-label="导出 HTML 播放页（内嵌动画，引用 lottie-web 播放器）"
           disabled={!props.node.imageUrl || busy != null}
-          onClick={() => void runExport("html")}
+          onClick={() => void runExport("html")} loading={busy === "html"}
         >
-          {busy === "html" ? <Spinner size={ICON_SIZE.sm} /> : <Download size={ICON_SIZE.sm} />}
+          <Download size={ICON_SIZE.sm} />
           HTML 播放页
         </Button>
       </div>

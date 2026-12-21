@@ -1,4 +1,5 @@
 import type { ShowNotice } from "../../lib/app-shared";
+import { Divider } from "../ui/Feedback";
 // Image editor text panel: shape/text layer controls, split verbatim out of ImageEditor.tsx so every source file
 // stays under the 700-line cap. Receives the editor hook state.
 import { FONT_PRESETS, MAX_OVERLAY_LAYERS, SHAPE_TYPES, newOverlayLayer } from "../../lib/card-layers";
@@ -107,7 +108,7 @@ export function ImageTextPanel(props: {
                     {preset.label}
                   </Button>
                 ))}
-                <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-border" />
+                <Divider vertical />
                 <IconButton
                   aria-label={selectedLayer.bold ? "取消加粗" : "加粗"}
                   aria-pressed={selectedLayer.bold}

@@ -3,7 +3,7 @@ import { copyText, type ShowNotice, type VoidFn } from "../../lib/app-shared";
 import { ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
-import { LoadingState, Spinner } from "../ui/Feedback";
+import { LoadingState } from "../ui/Feedback";
 import { Clapperboard } from "lucide-react";
 
 export interface AiChatResultData {
@@ -99,10 +99,10 @@ export function AiChatResult(props: {
                   aiResult.shots.length > 0 && (
                     <Button variant="primary" size="sm" className="min-h-0 gap-1"
                       aria-label="创建 AI 拆出的镜头卡"
-                      disabled={aiCreatingShots}
+                      disabled={aiCreatingShots} loading={aiCreatingShots}
                       onClick={() => void createAiShots()}
                     >
-                      {aiCreatingShots ? (<Spinner size={ICON_SIZE.xs} />) : (<Clapperboard size={ICON_SIZE.xs} />)}
+                      <Clapperboard size={ICON_SIZE.xs} />
                       创建 {aiResult.shots.length} 张镜头卡
                     </Button>
                   )}

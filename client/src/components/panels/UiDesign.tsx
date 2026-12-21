@@ -1,3 +1,4 @@
+import { Badge } from "../ui/Feedback";
 // UI design mode UI: live frame preview on the canvas card + a Figma-style editor dialog (component library / layer
 // tree / inspector / theme tokens / AI generate-revise-critique / export).
 import type { PointerEvent as ReactPointerEvent } from "react"; import { ICON_SIZE } from "../../lib/tokens";
@@ -69,9 +70,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
         <span className={f.severity === "high" ? "text-danger" : f.severity === "medium" ? "text-warning" : "text-dim"}>
           {f.severity === "high" ? "重要" : f.severity === "medium" ? "建议" : "打磨"}
         </span>
-        <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${f.category === "slop" ? "bg-warning-soft text-warning" : "bg-info-soft text-info"}`}>
-          {f.category === "slop" ? "AI 味" : "HIG"}
-        </span>
+        <Badge tone={f.category === "slop" ? "warning" : "info"}>{f.category === "slop" ? "AI 味" : "HIG"}</Badge>
         <span>{f.title}</span>
       </p>
       <p className="mt-1 text-label leading-relaxed text-dim">{f.detail}</p>
@@ -498,7 +497,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     onClick={(e) => e.stopPropagation()}
                   >
                     {el.linkNodeId > 0 && (
-                      <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-selection text-caption font-bold text-on-solid">→</span>
+                      <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-selection-fill text-caption font-bold text-on-solid">→</span>
                     )}
                     {selectedId === el.id && !el.locked && !props.readOnly && (
                       <span aria-hidden="true"

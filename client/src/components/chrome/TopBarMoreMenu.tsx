@@ -116,6 +116,8 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
             role="menuitem"
             aria-label="智能整理"
             aria-expanded={showTidyMenu}
+            disabled={duplicateBusy}
+            aria-busy={duplicateBusy || undefined}
             onClick={() => setShowTidyMenu((v) => !v)}
           >
             {duplicateBusy ? (

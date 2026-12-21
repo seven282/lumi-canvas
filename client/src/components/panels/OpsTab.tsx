@@ -5,7 +5,7 @@ import { ICON_SIZE } from "../../lib/tokens";
 import { api } from "../../api";
 import { parseOpsLog, perfAssessment, summarizeOps } from "../../lib/reliability";
 import { Button } from "../ui/Button";
-import { EmptyState, SkeletonRows } from "../ui/Feedback";
+import { Badge, EmptyState, SkeletonRows } from "../ui/Feedback";
 import { Switch } from "../ui/Toggles";
 import { useQuery } from "@tanstack/react-query";
 import { Coins, Gauge, Play } from "lucide-react";
@@ -66,9 +66,9 @@ function PerfProfile(props: {
       <p className="ui-panel-title">
         <Play size={ICON_SIZE.md} className="text-accent" /> 性能剖析
         {result && (
-          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${result.level === "high" ? "bg-danger-soft text-danger" : result.level === "warn" ? "bg-warning-soft text-warning" : "bg-success-soft text-success"}`}>
+          <Badge tone={result.level === "high" ? "danger" : result.level === "warn" ? "warning" : "success"}>
             {result.level === "high" ? "卡顿" : result.level === "warn" ? "略卡" : "流畅"}
-          </span>
+          </Badge>
         )}
       </p>
       <p className="mt-1 text-xs leading-relaxed text-dim">
@@ -110,6 +110,8 @@ function GenerationCost() {
     queryKey: ["generation-stats"],
     queryFn: () =>
       api.generationStats({ tzOffsetMin: -new Date().getTimezoneOffset() }),
+    // 477: remount/focus must not re-aggregate; generation mutation invalidates.
+    staleTime: 5 * 60_000,
     retry: 1,
   });
   const data = statsQuery.data;
@@ -222,9 +224,9 @@ export function OpsTab(props: {
                   <div aria-label="画布性能" className="mb-2 rounded-card bg-surface-2 p-3.5">
                     <p className="ui-panel-title">
                       <Gauge size={ICON_SIZE.md} className="text-accent" /> 画布性能
-                      <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${assessment.level === "high" ? "bg-danger-soft text-danger" : assessment.level === "warn" ? "bg-warning-soft text-warning" : "bg-success-soft text-success"}`}>
+                      <Badge tone={assessment.level === "high" ? "danger" : assessment.level === "warn" ? "warning" : "success"}>
                         {assessment.level === "high" ? "偏重" : assessment.level === "warn" ? "略重" : "流畅"}
-                      </span>
+                      </Badge>
                     </p>
                     <div className="mt-2 grid grid-cols-2 gap-2 text-label">
                       <p>打开耗时<br /><span className="ui-num">{props.perf.openMs != null ? `${props.perf.openMs} ms` : "测量中…"}</span></p>

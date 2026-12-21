@@ -8,7 +8,7 @@ import { KIND_META } from "../../lib/kind-meta";
 import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "../../lib/prefs";
 
 import { CARD_COLORS, tintOf, ICON_SIZE } from "../../lib/tokens";
-import type { CanvasNode, FieldDef, Kind, StringMap } from "../../lib/types";
+import type { FieldDef, Kind, StringMap } from "../../lib/types";
 import { designSummary } from "../../lib/ui-design";
 
 import { Button, IconButton } from "../ui/Button";
@@ -30,7 +30,8 @@ import { PropsSection } from "./inspector/PropsSection";
 import { ShapeStyleSection } from "./inspector/ShapeStyleSection";
 import { TextStyleSection } from "./inspector/TextStyleSection";
 import { FieldRow } from "./inspector/FieldRow";
-import type { ShowNotice, VoidFn } from "../../lib/app-shared";
+import type { InspectorProps } from "./inspector/InspectorProps";
+export type { InspectorProps } from "./inspector/InspectorProps";
 
 /** Up-front fields per kind; rest fold into 「更多设定」. Adapters show all. `category` joins the 分类/标签 row. */
 export const PRIMARY_FIELDS: Partial<Record<Kind, string[]>> = {
@@ -49,32 +50,7 @@ export const PRIMARY_FIELDS: Partial<Record<Kind, string[]>> = {
   ui: ["note"],
 };
 
-export interface InspectorProps {
-  leaving: boolean;
-  node: CanvasNode;
-  linkedCharacters: CanvasNode[];
-  linkedPrompts: CanvasNode[];
-  linkedAudio: CanvasNode[];
-  onToggleShotLink: (target: CanvasNode) => void;
-  onVideoPack: VoidFn;
-  onOpenUiDesign: VoidFn;
-  onPickLottie: VoidFn;
-  memberCount: number;
-  width: number;
-  onWidthChange: (w: number) => void;
-  registerFlush: (fn: (() => Promise<boolean>) | null) => void;
-  onClose: VoidFn;
-  onSave: (patch: {
-    title?: string;
-    data: StringMap;
-    color: string;
-  }) => Promise<void>;
-  showNotice: ShowNotice;
-  onSelectNode: (id: number) => void;
-  allNodes: CanvasNode[];
-  onCreateAngleSlots: () => Promise<StringMap>;
-  focusSection?: { section: "frames" | "anim"; nonce: number } | null;
-}
+
 
 export const Inspector = memo(function Inspector(props: InspectorProps) {
   const { node } = props;

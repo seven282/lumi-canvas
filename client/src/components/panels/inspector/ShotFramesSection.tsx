@@ -4,7 +4,7 @@ import { hasCardImage } from "../../../lib/card-layers";
 import { audioDurationOf, formatDuration } from "../../../lib/node-utils";
 import { shotVideoPrompt, frameTitlesOf } from "../../../lib/prompt-pack";
 import { videoModelOf, formatModelPrompt, shotPartsOf } from "../../../lib/video";
-import type { InspectorProps } from "../Inspector";
+import type { InspectorProps } from "./InspectorProps";
 import { Fingerprint, Check, AudioLines, Copy, Clapperboard } from "lucide-react";
 
 import { InspectorSection } from "./InspectorSection";

@@ -1,4 +1,5 @@
 import type { MenuKey } from "../../hooks/useCanvasUiState";
+import { Divider } from "../ui/Feedback";
 import { memo, useEffect, useRef, type RefObject } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { SHAPE_TYPES } from "../../lib/card-layers";
@@ -105,7 +106,7 @@ export const LeftRail = memo(function LeftRail(props: {
             <Hand size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">抓手 H</span>
           </IconButton>
-          <span aria-hidden="true" className="mx-auto my-1 h-px w-5 shrink-0 bg-border" />
+          <Divider className="mx-auto w-5" />
           <IconButton variant="rail"
             type="button"
             aria-label="文字工具：点画布任意位置输入文字"
@@ -206,7 +207,7 @@ export const LeftRail = memo(function LeftRail(props: {
             <Frame size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">分组框</span>
           </IconButton>
-          <span aria-hidden="true" className="mx-auto my-1 h-px w-5 shrink-0 bg-border" />
+          <Divider className="mx-auto w-5" />
           <IconButton variant="rail" type="button" aria-label="上传参考图" onClick={() => pickImageFor(null)}>
             <Upload size={ICON_SIZE.md} strokeWidth={1.8} />
             <span className="tool-tip" aria-hidden="true">上传</span>

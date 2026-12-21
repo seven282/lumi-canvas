@@ -1,6 +1,6 @@
 import { lottieSummaryOf } from "../../../lib/lottie";
 import { LottieSection } from "../AnimSections";
-import type { InspectorProps } from "../Inspector";
+import type { InspectorProps } from "./InspectorProps";
 import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import type { CanvasNode, StringMap } from "../../../lib/types";

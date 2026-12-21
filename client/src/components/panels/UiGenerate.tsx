@@ -2,22 +2,19 @@
 import { useEffect, useRef, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronLeft, Sparkles, Wand2, X } from "lucide-react";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
-import type { Actions } from "../../../../server/src/actions";
+import { FIELDS } from "../../lib/fields";
 
 import { api } from "../../api";
 import { Button, IconButton, Pressable, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, useDialogKeyboard } from "../ui/Dialog";
 import { ScrollRow } from "../ui/ScrollRow";
 import { Select, Textarea } from "../ui/Input";
-import { Spinner } from "../ui/Feedback";
 import { Field } from "../ui/Form";
 import { defaultDesign, FRAME_PRESETS, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
 import { parseDesign } from "../../lib/ui-design-io";
 import { UiElementView } from "./UiPreview";
 import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
-const FIELDS = actionFields<typeof Actions>();
 
 /** AI one-sentence UI generation dialog (creates a new UI card). */
 export function UiGenerateDialog(props: {
@@ -88,9 +85,9 @@ export function UiGenerateDialog(props: {
             </Select>
           </Field>
         </div>
-        <Button variant="primary" className="mt-5 w-full"  aria-label="开始生成 UI" disabled={busy}
+        <Button variant="primary" className="mt-5 w-full"  aria-label="开始生成 UI" disabled={busy} loading={busy}
           onClick={() => void run()}>
-          {busy ? <Spinner size={ICON_SIZE.md} /> : <Wand2 size={ICON_SIZE.md} />}
+          <Wand2 size={ICON_SIZE.md} />
           {busy ? "生成中…" : "生成界面"}
         </Button>
         <p className="mt-3 text-center text-xs text-dim">按 iOS 规范生成，生成后在编辑器继续改。</p>

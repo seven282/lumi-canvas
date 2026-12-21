@@ -1,7 +1,7 @@
 import { SLOT_DEFS } from "../../../lib/node-utils";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { SUBJECT_AUX_MAX, parseRefIds, toggleRefId } from "../../../lib/subject-asset";
-import type { InspectorProps } from "../Inspector";
+import type { InspectorProps } from "./InspectorProps";
 import { Lock, Check, ImagePlus } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
@@ -74,7 +74,7 @@ export function LockSection(input: {
                         >
                           <img src={img.thumbUrl ?? img.imageUrl ?? ""} alt="" loading="lazy" decoding="async" className="h-14 w-full bg-surface-2 object-cover" />
                           {active && (
-                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-selection text-on-solid"><Check size={ICON_SIZE.xs} /></span>
+                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-selection-fill text-on-solid"><Check size={ICON_SIZE.xs} /></span>
                           )}
                           <span className="block truncate px-1 py-1 text-xs font-medium" title={img.title || "未命名"} data-i18n-ignore={img.title ? true : undefined}>{img.title || "未命名"}</span>
                         </TileButton>

@@ -375,10 +375,10 @@ export function PngExportDialog(props: PngExportDialogProps) {
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant="primary" className="flex-1"
             aria-label={`下载这张 ${formatMeta(format).label}`}
-            disabled={!img || busy != null || (mode === "transparent" && !result)}
+            disabled={!img || busy != null || (mode === "transparent" && !result)} loading={busy === "download"}
             onClick={() => void download()}
           >
-            {busy === "download" ? (<Spinner size={ICON_SIZE.sm} />) : (<Download size={ICON_SIZE.sm} />)}
+            <Download size={ICON_SIZE.sm} />
             {busy === "download"
               ? "导出中…"
               : mode === "transparent" && format !== "jpeg"

@@ -11,7 +11,7 @@ import { saveBlob, saveNoticeText } from "../../lib/save-file";
 import type { CanvasNode, Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
-import { EmptyState, SkeletonRows, Spinner } from "../ui/Feedback";
+import { Badge, EmptyState, SkeletonRows } from "../ui/Feedback";
 import { ScrollRow } from "../ui/ScrollRow";
 import { useDialogKeyboard } from "../ui/Dialog";
 import { Input } from "../ui/Input";
@@ -143,7 +143,7 @@ export function HistoryPanel(props: {
       </form>
       {compareIds.length === 2 && (
         <div className="px-4 pt-2.5">
-          <Button variant="primary" className="w-full"  aria-label="对比所选两个版本" disabled={previewBusy != null}
+          <Button variant="primary" className="w-full"  aria-label="对比所选两个版本" disabled={previewBusy != null} loading={previewBusy === -1}
             onClick={() => void comparePair()}
             >
             <GitCompare size={ICON_SIZE.sm} /> {previewBusy === -1 ? "对比中…" : "对比所选两个版本"}
@@ -211,15 +211,7 @@ export function HistoryPanel(props: {
             style={{ animationDelay: staggerDelay(Math.min(i * 0.5, 3.5)) }}
           >
             <div className="flex items-center gap-2">
-              <span
-                className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${
-                  snap.kind === "manual"
-                    ? "bg-accent-soft text-accent"
-                    : "bg-surface-2 text-dim"
-                }`}
-              >
-                {kindLabel(snap.kind)}
-              </span>
+              <Badge tone={snap.kind === "manual" ? "accent" : "neutral"} className="shrink-0">{kindLabel(snap.kind)}</Badge>
               <span className="min-w-0 flex-1 truncate text-sm font-medium" title={snap.name || kindLabel(snap.kind)} data-i18n-ignore={snap.name ? true : undefined}>
                 {snap.name || kindLabel(snap.kind)}
               </span>
@@ -231,10 +223,11 @@ export function HistoryPanel(props: {
             <div className="mt-2 flex gap-1.5">
               <Button variant="surface" size="sm" className="gap-1"
                 aria-label={`预览对比版本 ${snap.name || snap.id}`}
+                loading={previewBusy === snap.id}
                 disabled={previewBusy != null}
                 onClick={() => void loadPreview(snap.id)}
               >
-                {previewBusy === snap.id ? <Spinner size={ICON_SIZE.xs} /> : <Eye size={ICON_SIZE.xs} />}
+                <Eye size={ICON_SIZE.xs} />
                 预览对比
               </Button>
               <ToggleChip

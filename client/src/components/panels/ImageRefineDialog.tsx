@@ -13,7 +13,6 @@ import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { Button, RowButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Segmented } from "../ui/Controls";
-import { Spinner } from "../ui/Feedback";
 import { Textarea } from "../ui/Input";
 import { Copy, Grid2x2, Layers, Rotate3d, ScanSearch, Wand2 } from "lucide-react";
 import { useState } from "react";
@@ -288,11 +287,11 @@ export function ImageRefineDialog(props: {
             </p>
             {!result ? (
               <Button variant="primary" className="mt-3 w-full"
-                aria-label="开始提示词反推"
+                aria-label="开始提示词反推" loading={busy === "reverse"}
                 disabled={busy != null}
                 onClick={() => void runReverse()}
               >
-                {busy === "reverse" ? <Spinner size={ICON_SIZE.sm} /> : <Wand2 size={ICON_SIZE.sm} />}
+                <Wand2 size={ICON_SIZE.sm} />
                 {busy === "reverse" ? "正在看图反推…" : "反推这张图的提示词"}
               </Button>
             ) : (
@@ -399,11 +398,11 @@ export function ImageRefineDialog(props: {
               切成单卡排在原图右侧，并连回原图。
             </p>
             <Button variant="primary" className="mt-3 w-full"
-              aria-label={`按${grid.label}切分并落卡`}
+              aria-label={`按${grid.label}切分并落卡`} loading={busy?.startsWith("grid") ?? false}
               disabled={busy != null}
               onClick={() => void runGrid()}
             >
-              {busy?.startsWith("grid") ? <Spinner size={ICON_SIZE.sm} /> : <Grid2x2 size={ICON_SIZE.sm} />}
+              <Grid2x2 size={ICON_SIZE.sm} />
               {busy?.startsWith("grid") ? `切分落卡中 ${busy.slice(5)}…` : `切成 ${grid.cols * grid.rows} 张卡`}
             </Button>
           </div>
@@ -440,11 +439,11 @@ export function ImageRefineDialog(props: {
               拆成主体层和背景层，可单独换背景。
             </p>
             <Button variant="primary" className="mt-3 w-full"
-              aria-label="拆成主体层和背景层并落卡"
+              aria-label="拆成主体层和背景层并落卡" loading={busy === "layers"}
               disabled={busy != null}
               onClick={() => void runLayers()}
             >
-              {busy === "layers" ? <Spinner size={ICON_SIZE.sm} /> : <Layers size={ICON_SIZE.sm} />}
+              <Layers size={ICON_SIZE.sm} />
               {busy === "layers" ? "正在拆图层…" : "拆成主体层 + 背景层"}
             </Button>
           </div>

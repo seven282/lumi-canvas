@@ -1,7 +1,7 @@
 // Export menu row: icon tile + title/subtitle + format tag.
 import type { ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
-import { Spinner } from "../ui/Feedback";
+import { Badge, Spinner } from "../ui/Feedback";
 import { RowButton } from "../ui/Button";
 
 export function ExportMenuItem(props: {
@@ -22,7 +22,8 @@ export function ExportMenuItem(props: {
   return (
     <RowButton
       aria-label={props.ariaLabel ?? `导出${props.title}`}
-      disabled={props.disabled}
+      disabled={props.disabled || props.busy}
+      aria-busy={props.busy || undefined}
       onClick={props.onClick}
       size="sm" className="w-full rounded-card px-2.5 py-1.5 focus-visible:bg-surface-2"
     >
@@ -37,9 +38,9 @@ export function ExportMenuItem(props: {
         <span className="flex items-center gap-1.5 text-sm font-medium leading-snug">
           <span className="truncate" title={props.title}>{props.title}</span>
           {props.badge && (
-            <span className="shrink-0 rounded-full bg-accent-soft px-1.5 py-px text-caption font-semibold text-accent">
+            <Badge tone="accent" size="xs" className="shrink-0 font-semibold">
               {props.badge}
-            </span>
+            </Badge>
           )}
         </span>
         {props.subtitle && (

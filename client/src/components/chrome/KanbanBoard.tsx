@@ -9,7 +9,7 @@ import type { CanvasNode } from "../../lib/types";
 import { Button, IconButton, RowButton } from "../ui/Button";
 import { DateField } from "../ui/DateField";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
-import { EmptyState } from "../ui/Feedback";
+import { Badge, EmptyState } from "../ui/Feedback";
 import { useState } from "react";
 
 export function KanbanBoard(props: {
@@ -65,9 +65,9 @@ export function KanbanBoard(props: {
                     {column.cards.length}
                   </span>
                   {column.overdueCount > 0 && (
-                    <span className="rounded-full bg-danger-soft px-1.5 py-0.5 text-caption font-semibold text-danger">
+                    <Badge tone="danger" size="xs" className="font-semibold">
                       逾期 {column.overdueCount}
-                    </span>
+                    </Badge>
                   )}
                 </header>
                 <ul className="scroll-fade-y flex flex-col gap-1.5 overflow-y-auto">

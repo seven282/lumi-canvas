@@ -142,7 +142,7 @@ export function AiModelSettings(props: {
         setFieldErrors(mapped);
         focusFirst(mapped);
       } else setError(message);
-      if (/已被别处修改/.test(message)) refresh();
+      if (/已被别处修改|版本信息缺失/.test(message)) refresh();
     },
   });
   const remove = useMutation({

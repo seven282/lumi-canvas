@@ -3,7 +3,6 @@ import { ICON_SIZE } from "../../lib/tokens";
 import type { Board } from "../../lib/types";
 import { Button, IconButton, RowButton, TileButton } from "../ui/Button";
 import { MenuDivider, MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
-import { Spinner } from "../ui/Feedback";
 import { Input } from "../ui/Input";
 import { useMutation } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Bot, Check, ChevronDown, LayoutGrid, PenLine, Plus, Trash2, X } from "lucide-react";
@@ -323,9 +322,9 @@ export function BoardMenu(props: {
           <Input variant="compact" autoFocus aria-label="新画布名称" {...FIELDS.createBoard.name} value={newName} placeholder="名称，不填为未命名项目" onChange={(e) => setNewName(e.target.value)} />
           <Button variant="primary" className="mt-2 w-full"
             type="submit"
-            disabled={create.isPending}
+            disabled={create.isPending} loading={create.isPending}
           >
-            {create.isPending ? (<Spinner size={ICON_SIZE.sm} />) : (<Plus size={ICON_SIZE.sm} />)}
+            <Plus size={ICON_SIZE.sm} />
             空白画布
           </Button>
           <RowButton

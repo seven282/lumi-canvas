@@ -2,7 +2,7 @@ import { ANIMATABLE_KINDS } from "../../../lib/anim-export";
 import { animLabel, animSettingsOf } from "../../../lib/animation";
 import { hasCardImage } from "../../../lib/card-layers";
 import { ImageAnimSection } from "../AnimSections";
-import type { InspectorProps } from "../Inspector";
+import type { InspectorProps } from "./InspectorProps";
 import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import type { CanvasNode, StringMap } from "../../../lib/types";

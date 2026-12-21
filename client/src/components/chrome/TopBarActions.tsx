@@ -3,7 +3,6 @@ import { Download, Eye, Moon, MoreHorizontal, Presentation, Search, Sun, Undo2 }
 import { ICON_SIZE } from "../../lib/tokens";
 import { t } from "../../lib/i18n";
 import { IconButton, ToggleChip } from "../ui/Button";
-import { Spinner } from "../ui/Feedback";
 import type { TopBarActionsProps } from "./TopBarProps";
 
 export function TopBarActions(props: TopBarActionsProps) {
@@ -103,6 +102,7 @@ export function TopBarActions(props: TopBarActionsProps) {
                   : "导出"
             }
             disabled={readOnlyManual}
+            loading={exportBusy != null}
             onClick={() => {
               closeMenus("export");
               closePanels();
@@ -111,7 +111,7 @@ export function TopBarActions(props: TopBarActionsProps) {
             }}
             className={showExportMenu ? "bg-surface-2" : ""}
           >
-            {exportBusy ? <Spinner size={ICON_SIZE.md} /> : <Download size={ICON_SIZE.md} />}
+            <Download size={ICON_SIZE.md} />
           </IconButton>
           {exportMenu}
         </div>

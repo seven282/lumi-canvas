@@ -2,6 +2,7 @@
 // subtitle/audio/join rows — all on the shared timeline-geometry widths. Drag to reorder; no arrow buttons or
 // repeated join text inside clips.
 import { useState, type ReactNode } from "react";
+import { Badge } from "../../ui/Feedback";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { Clapperboard, Play } from "lucide-react";
 import { TileButton } from "../../ui/Button";
@@ -122,9 +123,9 @@ export function TimelineTracks(props: {
                           <Clapperboard size={ICON_SIZE.lg} />
                         </span>
                       )}
-                      <span className="absolute left-1.5 top-1.5 rounded-full bg-overlay px-1.5 py-0.5 text-caption font-semibold tabular-nums text-on-solid">
+                      <Badge tone="overlay" size="xs" className="absolute left-1.5 top-1.5 font-semibold tabular-nums">
                         镜 {shotSeqLabel(shot, i)}
-                      </span>
+                      </Badge>
                       {verdict && verdict !== "未检" && verdict !== "通过" && (
                         <span className={`absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-caption font-semibold text-on-solid ${
                           verdict === "通过" ? "bg-success"
@@ -132,9 +133,9 @@ export function TimelineTracks(props: {
                           {verdict}
                         </span>
                       )}
-                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-overlay px-1.5 py-0.5 text-caption tabular-nums text-on-solid">
+                      <Badge tone="overlay" size="xs" className="absolute bottom-1.5 left-1.5 tabular-nums">
                         {formatTimecode(props.starts[i] ?? 0)}
-                      </span>
+                      </Badge>
                       <span className="tl-media-badge"
                         data-video={media.hasVideo ? "1" : "0"}
                         data-status={media.status}>

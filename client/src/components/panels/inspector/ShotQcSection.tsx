@@ -4,7 +4,7 @@ import { suggestedShotDuration, voiceAlignment } from "../../../lib/voice-align"
 import { planSubtitleFix, shotQcChecks, qcSummary } from "../../../lib/video";
 import { planQcAutofill } from "../../../lib/shot-pipeline";
 import { hasCardImage } from "../../../lib/card-layers";
-import type { InspectorProps } from "../Inspector";
+import type { InspectorProps } from "./InspectorProps";
 import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import type { CanvasNode, StringMap } from "../../../lib/types";

@@ -1,3 +1,4 @@
+import { Badge } from "../ui/Feedback";
 // UI design tokens tab （令牌页签): theme presets, live preview, colour tokens + contrast report, radius/font/space
 // sliders, iOS type scale, copy tokens CSS.
 import { IOS_TYPE_SCALE, THEME_PRESETS, type UiDesign } from "../../lib/ui-design";
@@ -92,9 +93,7 @@ export function UiTokensTab(props: {
         <p key={label} className="flex items-center gap-2 text-label">
           <span className="flex-1 text-dim">{label}对比度</span>
           <span className="tabular-nums font-medium">{ratio.toFixed(1)}:1</span>
-          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${pass ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}>
-            {pass ? "达标" : `低于 ${need}:1`}
-          </span>
+          <Badge tone={pass ? "success" : "danger"}>{pass ? "达标" : `低于 ${need}:1`}</Badge>
         </p>
       ))}
     </div>

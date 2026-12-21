@@ -11,7 +11,7 @@ import { attachGeneratedThumbnail } from "../../lib/generated-thumbnail";
 import { Button, TileButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Input } from "../ui/Input";
-import { Spinner } from "../ui/Feedback";
+import { Badge, Spinner } from "../ui/Feedback";
 import { Check, LayoutGrid, Loader2, Play, RefreshCw, Square } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
@@ -387,10 +387,10 @@ export function VariantPicker(props: {
                       </span>
                     )}
                   </TileButton>
-                  <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-overlay px-1.5 py-0.5 text-caption font-medium text-on-solid">
+                  <Badge tone="overlay" size="xs" className="pointer-events-none absolute left-1.5 top-1.5">
                     {i + 1}
                     {slot.placed ? " · 已放回" : ""}
-                  </span>
+                  </Badge>
                   {selected === i && slot.status === "done" && (
                     <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-on-accent">
                       <Check size={ICON_SIZE.sm} />

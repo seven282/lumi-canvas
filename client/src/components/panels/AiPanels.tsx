@@ -365,20 +365,20 @@ export function GeneratePanel(props: {
             <Button variant="ghost" size="sm" className="gap-1 text-accent"
               aria-label="AI 生成并换到这张卡上"
               title="生成并换图"
-              disabled={generate.isPending || !referencePrompt() || locked}
+              disabled={generate.isPending || !referencePrompt() || locked} loading={generate.isPending}
               onClick={() => { rememberInstruction(); generate.mutate(); }}
             >
-              {generate.isPending ? (<Spinner size={ICON_SIZE.xs} />) : (<RefreshCw size={ICON_SIZE.xs} />)}
+              <RefreshCw size={ICON_SIZE.xs} />
               {generate.isPending ? "生成中…" : "换到本卡"}
             </Button>
           )}
           {node.kind === "character" && (
             <Button variant="ghost" size="sm" className="gap-1 text-accent"
               aria-label="AI 扩写英文提示词"
-              disabled={expand.isPending || locked}
+              disabled={expand.isPending || locked} loading={expand.isPending}
               onClick={() => expand.mutate()}
             >
-              {expand.isPending ? (<Spinner size={ICON_SIZE.xs} />) : (<Wand2 size={ICON_SIZE.xs} />)}
+              <Wand2 size={ICON_SIZE.xs} />
               {expand.isPending ? "扩写中…" : "扩写提示词"}
             </Button>
           )}

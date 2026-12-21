@@ -3,8 +3,6 @@ import { fontPresetOf } from "../../lib/card-layers";
 
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
 import { CONTENT_BRAND, ICON_SIZE } from "../../lib/tokens";
-import type { CanvasNode } from "../../lib/types";
-import type { PatchBoard } from "../../lib/board-patch";
 import { OverlayShapeSvg } from "../canvas/OverlaySvg";
 import { Button, IconButton, SwatchButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -14,20 +12,12 @@ import { Slider } from "../ui/Toggles";
 import { Crop, Eraser, Paintbrush, PenLine, Sparkles, Trash2, Type } from "lucide-react";
 import { useImageEditor } from "../../hooks/useImageEditor";
 import { ImageTextPanel } from "./ImageTextPanel";
-import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 export { CutoutSlider } from "./CutoutSlider";
+import type { ImageEditorProps } from "./ImageEditorProps";
+export type { ImageEditorProps } from "./ImageEditorProps";
 export type { BrushStroke } from "../../hooks/useImageEditor";
 
-export interface ImageEditorProps {
-  node: CanvasNode;
-  locked: boolean;
-  initialTab?: "crop" | "upscale" | "annotate" | "text" | "paint" | "inpaint";
-  onClose: VoidFn;
-  showNotice: ShowNotice;
-  invalidate: (reason: string) => void;
-  patchBoard: PatchBoard;
-  onSelectNode: (id: number) => void;
-}
+
 
 export function ImageEditor(props: ImageEditorProps) {
   const ed = useImageEditor(props);
@@ -310,7 +300,7 @@ export function ImageEditor(props: ImageEditorProps) {
                         boxShadow: "0 0 0 1.5px rgba(255,255,255,0.85)",
                       }}
                     >
-                      <span className="absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-caption font-semibold text-on-solid">
+                      <span className="absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-danger-fill text-caption font-semibold text-on-solid">
                         {i + 1}
                       </span>
                     </div>
@@ -367,7 +357,7 @@ export function ImageEditor(props: ImageEditorProps) {
               <ul className="mt-2 space-y-1.5">
                 {annotations.map((a, i) => (
                   <li key={i} className="flex items-center gap-1.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger text-caption font-semibold text-on-solid">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger-fill text-caption font-semibold text-on-solid">
                       {i + 1}
                     </span>
                     <Input variant="compact" aria-label={`标注 ${i + 1} 的意见`} className="min-w-0 flex-1" value={a.note} placeholder="这里要改什么，如：手太长了，改短" onChange={(e) =>

@@ -9,7 +9,7 @@ import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile } from "../..
 import type { CanvasNode, StringMap } from "../../lib/types";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { Segmented } from "../ui/Controls";
-import { Spinner } from "../ui/Feedback";
+import { Badge, Spinner } from "../ui/Feedback";
 import { Slider } from "../ui/Toggles";
 import { CirclePlay, Download, Pause, Play, RotateCcw, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -212,9 +212,9 @@ export function ImageAnimSection(props: {
             className="absolute inset-0 h-full w-full object-contain p-[3%]"
             draggable={false} loading="lazy" decoding="async" />
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-overlay px-2 py-0.5 text-caption font-medium text-on-solid">
+        <Badge tone="overlay" className="absolute left-2 top-2">
           {animLabel(s) ?? "静态图片 · 选预设开始动"}
-        </span>
+        </Badge>
       </div>
       <div className="mt-2 flex items-center gap-2">
         <IconButton
@@ -347,6 +347,7 @@ export function ImageAnimSection(props: {
           <Button variant="ghost" size="sm" className="gap-1"
             key={format}
             aria-label={`导出${label}`}
+            aria-busy={exporting === format || undefined}
             disabled={s.preset === "none" || exporting != null}
             onClick={() => void runExport(format)}
           >
@@ -364,9 +365,9 @@ export function ImageAnimSection(props: {
         <Button variant="ghost" size="sm" className="gap-1"
           aria-label="导出 Lottie JSON（预设转关键帧，图片内嵌）"
           disabled={s.preset === "none" || exporting != null}
-          onClick={() => void runLottieExport()}
+          onClick={() => void runLottieExport()} loading={exporting === "lottie"}
         >
-          {exporting === "lottie" ? (<Spinner size={ICON_SIZE.sm} />) : (<CirclePlay size={ICON_SIZE.sm} />)}
+          <CirclePlay size={ICON_SIZE.sm} />
           Lottie JSON
         </Button>
       </div>

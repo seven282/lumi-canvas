@@ -3,7 +3,7 @@ import { ICON_SIZE } from "../../lib/tokens";
 import { api } from "../../api";
 import { Button, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
-import { EmptyState, SkeletonRows, Spinner } from "../ui/Feedback";
+import { Badge, EmptyState, SkeletonRows } from "../ui/Feedback";
 import { Switch } from "../ui/Toggles";
 import { OpsTab } from "./OpsTab";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -171,15 +171,7 @@ export function DataPanel(props: {
                 {trashItems.map((item) => (
                   <li key={item.id} className="ui-soft-card" >
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${
-                          item.kind === "board"
-                            ? "bg-accent-soft text-accent"
-                            : "bg-surface text-dim"
-                        }`}
-                      >
-                        {item.kind === "board" ? "整个项目" : "卡片"}
-                      </span>
+                      <Badge tone={item.kind === "board" ? "accent" : "neutral"} className="shrink-0">{item.kind === "board" ? "整个项目" : "卡片"}</Badge>
                       <span className="min-w-0 flex-1 truncate text-sm font-medium" title={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>
                         {item.title || "未命名"}
                       </span>
@@ -407,10 +399,10 @@ export function DataPanel(props: {
               </div>
               <Button variant="primary" className="mt-3 w-full"
                 aria-label="立即备份资产包 ZIP"
-                disabled={props.backupBusy || props.readOnly}
+                disabled={props.backupBusy || props.readOnly} loading={props.backupBusy}
                 onClick={props.onBackupNow}
               >
-                {props.backupBusy ? (<Spinner size={ICON_SIZE.sm} />) : (<Archive size={ICON_SIZE.sm} />)}
+                <Archive size={ICON_SIZE.sm} />
                 立即备份（下载资产包 ZIP）
               </Button>
             </>

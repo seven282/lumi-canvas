@@ -1,5 +1,6 @@
 // Top bar: project identity on
 import { memo } from "react";
+import { Divider } from "../ui/Feedback";
 import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronDown, History, LayoutGrid } from "lucide-react";
 import { localeTag } from "../../lib/i18n";
@@ -64,7 +65,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
             }}
           />
         )}
-        <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-border" />
+        <Divider vertical className="h-5" />
         <IconButton
           variant="plain"
           type="button"

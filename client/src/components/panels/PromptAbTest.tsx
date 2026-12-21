@@ -5,7 +5,6 @@ import { FlaskConical } from "lucide-react";
 import { comparePrompts } from "../../lib/prompt-ab";
 import { Button } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
-import { Spinner } from "../ui/Feedback";
 import { Textarea } from "../ui/Input";
 import { FIELDS } from "../../lib/fields";
 
@@ -57,10 +56,10 @@ export function PromptAbTest(props: {
         </p>
         <Button variant="ghost"
           aria-label="A B 各生成一张对比"
-          disabled={!canRun}
+          disabled={!canRun} loading={props.busy}
           onClick={() => props.onRun(instructionB.trim())}
         >
-          {props.busy ? <Spinner size={ICON_SIZE.sm} /> : <FlaskConical size={ICON_SIZE.sm} />}
+          <FlaskConical size={ICON_SIZE.sm} />
           A / B 各生成一张
         </Button>
       </div>

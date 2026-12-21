@@ -8,7 +8,6 @@ import { TRANSLATE_TARGETS, canTranslate, defaultTranslateTarget, translateTarge
 import { Button } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Chip } from "../ui/Form";
-import { Spinner } from "../ui/Feedback";
 import { copyText, type ShowNotice } from "../../lib/app-shared";
 
 export function PromptTranslate(props: {
@@ -48,10 +47,9 @@ export function PromptTranslate(props: {
           ))}
           <Button variant="primary" size="sm" className="gap-1"
             aria-label={`翻译当前提示词为${translateTargetLabel(effectiveTarget)}`}
-            disabled={translate.isPending}
+            disabled={translate.isPending} loading={translate.isPending}
             onClick={() => translate.mutate()}
           >
-            {translate.isPending ? <Spinner size={ICON_SIZE.xs} /> : null}
             {translate.isPending ? "翻译中…" : "翻译"}
           </Button>
         </div>
