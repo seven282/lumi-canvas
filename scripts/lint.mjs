@@ -532,8 +532,11 @@ checkInteractionAndNative({ root, srcFiles, fail });
   const cssFiles = walk("client/src/styles").filter((f) => f.endsWith(".css"));
   const cssText = cssFiles.map(readSrc).join("\n");
   /** @param {string} text @param {RegExp} re */ const count = (text, re) => (text.match(re) ?? []).length;
+  const ratchetNames = new Set(); // #521 duplicate names unfindable
   /** @param {string} rule @param {number} actual @param {number} cap @param {string} hint */
   const ratchet = (rule, actual, cap, hint) => {
+    if (ratchetNames.has(rule)) fail("scripts/lint.mjs", 0, "ratchet-duplicate", `棘轮规则名重复：${rule}`);
+    ratchetNames.add(rule);
     if (actual > cap) {
       fail("client/src", 0, rule, `${actual} 处超过棘轮上限 ${cap}：${hint}`);
     }
@@ -544,12 +547,10 @@ checkInteractionAndNative({ root, srcFiles, fail });
   // Item 15: modern CSS that old WebViews silently drop.
   // color-mix/:has are decorative-only at these counts; dvh must
   // keep a vh fallback (checked per file below).
-  ratchet("css-compat", count(cssText, /color-mix/g), 1,
-    "color-mix 老 WebView 静默失效，关键布局用 rgba/var 回退");
-  ratchet("css-compat", count(cssText, /:has\(/g), 0,
-    ":has 老 WebView 静默失效，不要新增");
-  ratchet("css-compat", count(clientText, /dvh/g), 0,
-    "tsx 内联 dvh 无 vh 回退，改用带回退的 CSS 类");
+  ratchet("css-color-mix", count(cssText, /color-mix/g), 0, "color-mix 老 WebView 静默失效，用 rgba/var");
+  ratchet("css-has", count(cssText, /:has\(/g), 0, ":has 老 WebView 静默失效，不要新增");
+  ratchet("css-opacity-modifier", count(clientText, /\b(?:bg|text|border|ring|fill|stroke)-[a-zA-Z0-9_-]+\/[0-9]+\b/g), 0, "透明度修饰符编译为 color-mix，老 WebView 失效，改 *-soft/overlay 令牌");
+  ratchet("css-dvh", count(clientText, /dvh/g), 0, "tsx 内联 dvh 无 vh 回退，改带回退的 CSS 类");
   for (const file of cssFiles) {
     const text = readSrc(file);
     if (/dvh/.test(text) && !/(?<![a-z])vh/.test(text.replace(/dvh/g, ""))) {
@@ -583,14 +584,14 @@ checkInteractionAndNative({ root, srcFiles, fail });
 
   // Item 35: raw rgba()/hsla() strings bypass the token gate
   // (category colours must follow the theme via --cat-*).
-  ratchet("rgba-token", count(clientText, /rgba?\(|hsla?\(/g), 33,
+  ratchet("rgba-token", count(clientText, /rgba?\(|hsla?\(/g), 25,
     "原始 rgba/hsla 改用 var(--cat-*/--overlay/…) 令牌；动态用户色需注释说明");
 
   // Native title= tooltips are unreachable on touch (no
   // hover); truncated text / icon explanations migrate to
   // ui/Tooltip or an inspector full-text entry. Ratcheted
   // from the measured count, only down.
-  ratchet("title-tooltip", count(clientText, /\btitle=/g), 338, // +1 SwatchColorInput title passthrough; long-press now reaches it on touch
+  ratchet("title-tooltip", count(clientText, /\btitle=/g), 336, // +1 SwatchColorInput title passthrough; long-press now reaches it on touch
     "title= 触摸端不可达，截断全文/图标说明改 ui/Tooltip（长按/聚焦）或详情入口");
   // Menu panels hand-assembled outside ui/Menu (glass-panel +
   // menu-panel + origin + z + animation combos drift).
@@ -647,7 +648,7 @@ checkInteractionAndNative({ root, srcFiles, fail });
   }
 
   // Item 38: 11px caption is for badges/labels, not body copy.
-  ratchet("caption-ratchet", count(clientText, /text-caption/g), 42, // review #342 v1.6.54: 标签/说明/输入升 text-xs，余为徽章/角标/数字
+  ratchet("caption-ratchet", count(clientText, /text-caption/g), 18, // review #342 v1.6.54: 标签/说明/输入升 text-xs，余为徽章/角标/数字
     "text-caption 只给徽章/角标，表单标签与说明用 text-xs/text-label");
 
   // Item 36: truncated text needs a title with the full text
@@ -773,8 +774,7 @@ checkInteractionAndNative({ root, srcFiles, fail });
   // guarded by the TypeScript AST (scripts/lint-ast.mjs, regex
   // fallback without typescript) and the dead disable comment
   // must not come back.
-  ratchet("hooks-deps", count(clientText, /exhaustive-deps/g), 0,
-    "无 react-hooks 插件在查，这条禁用注释是死注释，不要加回");
+  ratchet("hooks-deps-comment", count(clientText, /exhaustive-deps/g), 0, "无 react-hooks 插件，禁用注释是死注释");
   checkHooksDeps({ clientFiles, readSrc, fail, ratchet });
 
   checkImportCycles({ srcFiles, readSrc, fail, ratchet });

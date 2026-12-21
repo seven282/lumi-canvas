@@ -8,7 +8,7 @@
    blur and the fade masks switch off; desktop fine pointers keep
    the full glass. Lives in glass.css (last layer) so it wins over
    the base/components definitions at equal specificity. Solid
-   --surface replaces the translucent --panel (no color-mix: old
+   --surface replaces the translucent --panel (no colour mixing: old
    WebViews drop it silently). One merged selector list per rule
    (v1.6.44: the three identical downgrade copies collapsed). */
 /* Scrolling menus: lighter blur (item 95); coarse drops it. */

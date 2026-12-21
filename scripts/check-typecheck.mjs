@@ -38,7 +38,10 @@ if (existsSync(realSdkTypes)) {
   runTsc(["-p", "server/tsconfig.json"], "server");
   // Review #348: gate-script modules typecheck too (checkJs).
   runTsc(["-p", "scripts/tsconfig.json"], "scripts");
-  console.log("typecheck 通过：client + server 全量（真实 SDK 类型）+ scripts 门禁模块");
+  // Review16 #513: tests typecheck too (bun test only transpiles;
+  // 114 errors hid here, incl. wrong component props).
+  runTsc(["-p", "tests/tsconfig.json"], "tests");
+  console.log("typecheck 通过：client + server + tests 全量（真实 SDK 类型）+ scripts 门禁模块");
 } else {
   ensureSdkStub(root);
   const subsetConfig = join(root, ".typecheck-tsconfig.json");
@@ -68,16 +71,16 @@ if (existsSync(realSdkTypes)) {
     extends: "./tsconfig.base.json",
     compilerOptions: { lib: ["ES2022", "DOM"], jsx: "react-jsx",
       types: ["bun-types"], noEmit: true, incremental: false, paths },
-    include: ["server/src/**/*", "client/src/**/*"],
+    include: ["server/src/**/*", "client/src/**/*", "tests/**/*"],
   }, null, 2) + "\n");
   try {
-    runTsc(["-p", ".typecheck-tsconfig.json"], "server + client 全量（sdk-type-shim）");
+    runTsc(["-p", ".typecheck-tsconfig.json"], "server + client + tests 全量（sdk-type-shim）");
     runTsc(["-p", "scripts/tsconfig.json"], "scripts");
   } finally {
     rmSync(subsetConfig, { force: true });
   }
   console.log(
-    "typecheck 通过（CI）：server + client 全量源码；" +
+    "typecheck 通过（CI）：server + client + tests 全量源码；" +
       `使用 shim：${shimsUsed.join("、")}；` +
       "真实 SDK 类型精度在本地/pre-commit 运行（React 类型为 gate-deps 装齐的真实 @types）",
   );

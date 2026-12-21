@@ -3,11 +3,11 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { coordSchema, dataInSchema, payloadWithinBudget, remapDataRefs, stripServerOwnedData, zOrderSchema } from "../core";
-import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, okResponse, edgeOut, fullNodeSchema, fullEdgeSchema, captureBoardPayload, replaceBoardStateInternal, logActivity, enforceRateLimit, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention, batchWithBoardCountCap } from "../shared";
+import { coordSchema, dataInSchema, payloadWithinBudget, remapDataRefs, stripServerOwnedData, zOrderSchema, BOARD_GONE_MSG } from "../core";
+import { kindSchema, nodeOut, boardOut, nodesToOut, recordOps, okResponse, edgeOut, fullNodeSchema, fullEdgeSchema, captureBoardState, replaceBoardStateInternal, logActivity, enforceRateLimit, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, pruneRetention, batchWithBoardCountCap } from "../shared";
 import { idSchema, boardNameSchema, cardWidthSchema, cardHeightSchema, titleSchema } from "../validation";
 import { isReadOnlyViewer } from "../viewer-guard";
-const BOARD_GONE = "这个项目不存在了，可能已在其他设备删除。";
+const BOARD_GONE = BOARD_GONE_MSG;
 
 export const boardActions = {
   getWorkspace: defineAction({
@@ -109,7 +109,7 @@ export const boardActions = {
         .limit(1);
       // Idempotent delete, honestly reported (item 58).
       if (!board) return { ok: true, deleted: false };
-      const payload = await captureBoardPayload(ctx, args.id);
+      const { payload, rev: capturedRev } = await captureBoardState(ctx, args.id);
       // Blobs, snapshots, generations and bookmarks stay: restoring
       // from the trash reattaches them. Purge cleans them up.
       // v1.6.13: trash insert + board deletion in one batch.
@@ -124,7 +124,9 @@ export const boardActions = {
       // EXISTS, board delete via returning). A concurrent
       // delete that won makes this batch a no-op reporting
       // deleted:false — no duplicate whole-project trash entry.
-      const boardExists = sql`EXISTS (SELECT 1 FROM boards WHERE id = ${args.id})`;
+      // #512: conditional on the captured rev too — an edit that
+      // landed after capture must not be trashed unseen.
+      const boardExists = sql`EXISTS (SELECT 1 FROM boards WHERE id = ${args.id} AND rev = ${capturedRev})`;
       const results = await db.batch([
         db.insert(schema.trashItems).select(
           db.select({
@@ -137,7 +139,7 @@ export const boardActions = {
             nodeCount: sql<number>`${payload.nodes.length}`.as("nodeCount"),
             createdAt: sql<number>`${Date.now()}`.as("createdAt"),
           }).from(schema.boards)
-            .where(eq(schema.boards.id, args.id)).limit(1),
+            .where(and(eq(schema.boards.id, args.id), eq(schema.boards.rev, capturedRev))).limit(1),
         ),
         db.update(schema.snapshots)
           .set({ boardId: null, detachedBoardId: args.id })
@@ -152,11 +154,16 @@ export const boardActions = {
           .where(and(eq(schema.edges.boardId, args.id), boardExists)),
         db.delete(schema.nodes)
           .where(and(eq(schema.nodes.boardId, args.id), boardExists)),
-        db.delete(schema.boards).where(eq(schema.boards.id, args.id))
+        db.delete(schema.boards).where(and(eq(schema.boards.id, args.id), eq(schema.boards.rev, capturedRev)))
           .returning({ id: schema.boards.id }),
       ]);
       const gone = Array.isArray(results) ? results[results.length - 1] : null;
       if (!Array.isArray(gone) || gone.length === 0) {
+        const [still] = await db.select({ id: schema.boards.id })
+          .from(schema.boards).where(eq(schema.boards.id, args.id)).limit(1);
+        if (still) {
+          throw new Error("画布刚被其他设备更新，未删除。刷新看最新版再删。");
+        }
         ctx.invalidateQueries();
         return { ok: true, deleted: false };
       }

@@ -3,11 +3,11 @@
 import { defineAction, z } from "@hatch/space-sdk";
 import { and, asc, count, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import * as schema from "../schema";
-import { coordSchema } from "../core";
+import { coordSchema, BOARD_GONE_MSG, BOARD_BUSY_MSG } from "../core";
 import { nodeOut, edgeOut, nodesToOut, MAX_BOARD_EDGES } from "../shared";
 import { idSchema } from "../validation";
 
-const BOARD_GONE = "这个项目不存在了，可能已在其他设备删除。";
+const BOARD_GONE = BOARD_GONE_MSG;
 
 export const boardViewportActions = {
   getBoardViewport: defineAction({
@@ -59,6 +59,14 @@ export const boardViewportActions = {
         lt(schema.nodes.y, args.maxY),
         gt(sql`${schema.nodes.y} + ${schema.nodes.h}`, args.minY),
       );
+      // #530 rev sandwich: rev before and after the slice reads;
+      // a concurrent edit retries instead of returning a slice
+      // whose rev does not describe its rows (reconcile would
+      // treat absence as deletion at the wrong rev).
+      for (let attempt = 0; ; attempt++) {
+      const [revBefore] = await db.select({ rev: schema.boards.rev })
+        .from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
+      if (!revBefore) throw new Error(BOARD_GONE);
       const [[rectTotal], [nodeTotal], [edgeTotal], nodeRows, [boardRow]] =
         await Promise.all([
           db.select({ n: count() }).from(schema.nodes).where(inRect),
@@ -112,6 +120,12 @@ export const boardViewportActions = {
               .where(incidentWhere)
               .then((rows) => rows[0]?.n ?? 0),
           ]);
+      const [revAfter] = await db.select({ rev: schema.boards.rev })
+        .from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
+      if (!boardRow || !revAfter || revAfter.rev !== revBefore.rev) {
+        if (attempt >= 2) throw new Error(BOARD_BUSY_MSG);
+        continue;
+      }
       return {
         nodes: await nodesToOut(ctx, pageRows),
         edges: edgeRows.map((e) => ({
@@ -127,5 +141,6 @@ export const boardViewportActions = {
         totalIncidentEdges: incidentTotal,
         edgesTruncated: incidentTotal > edgeRows.length,
       };
+      }
     },
   }),};

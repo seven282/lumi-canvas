@@ -287,6 +287,7 @@ export const importCardActions = {
       const blobKeys: string[] = [];
       try {
         const statements: BatchItem<"sqlite">[] = [];
+        let newEdgeCount = 0;
         let createIndex = 0;
         for (const card of args.cards) {
           const target = targetOf(card);
@@ -362,6 +363,7 @@ export const importCardActions = {
                 (e.fromId === fromId && e.toId === id) ||
                 (e.fromId === id && e.toId === fromId));
               if (!edge) {
+                newEdgeCount += 1; // #528 counted for the capacity guard
                 statements.push(db.insert(schema.edges).values({
                   boardId: args.boardId, fromId, toId: id,
                   label: card.linkLabel ?? "",
@@ -387,7 +389,7 @@ export const importCardActions = {
           ) as BatchItem<"sqlite">,
         );
         await batchWithBoardCapacity(
-          ctx, args.boardId, toCreate.length, 0, statements,
+          ctx, args.boardId, toCreate.length, newEdgeCount, statements,
         );
       } catch (err) {
         for (const key of blobKeys) await discardBlob(ctx, key);

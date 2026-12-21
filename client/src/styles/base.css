@@ -89,3 +89,6 @@ html .hatch-space-root[data-hatch-space-root] {
 .rotate-45 { rotate: none; transform: rotate(45deg); }
 .rotate-180 { rotate: none; transform: rotate(180deg); }
 
+
+/* #539 old WebView: preflight placeholder uses colour mixing; pin a token. */
+::placeholder { color: var(--dim); opacity: 1; }

@@ -56,6 +56,7 @@
   --color-accent-soft: var(--accent-soft); --color-bar-danger: var(--bar-danger); --color-bg: var(--bg);
   --color-cat-green: var(--cat-green); --color-cat-indigo: var(--cat-indigo); --color-cat-orange: var(--cat-orange);
   --color-cat-rose: var(--cat-rose); --color-cat-teal: var(--cat-teal); --color-cat-violet: var(--cat-violet);
+  --color-cat-sky: var(--cat-sky); --color-cat-amber: var(--cat-amber);
   --color-danger-soft: var(--danger-soft); --color-danger-fill: var(--danger-fill); --color-selection-fill: var(--selection-fill); --color-edge: var(--edge); --color-favorite: var(--favorite);
   --color-info: var(--info); --color-info-soft: var(--info-soft); --color-on-accent: var(--on-accent);
   --color-on-solid: var(--on-solid); --color-on-solid-dim: var(--on-solid-dim); --color-on-solid-faint: var(--on-solid-faint);
@@ -149,7 +150,7 @@
   --z-menu: 55;
   --z-dialog-nested: 56;
   --z-toast: 60;
-  --z-stage: 70;
+  --z-stage: 58; /* below toast(60): stage covers canvas, never notices (#514) */
   --z-tooltip: 200;
   --space-surface: var(--surface);
   --space-surface-alt: var(--surface-2);
@@ -190,6 +191,7 @@
   --cat-indigo: #6366f1;
   --cat-sky: #0284c7;
   --cat-teal: #0d9488;
+  --cat-amber: #b45309; /* 5.02:1 on white */
   --cat-green: #4d7c0f; /* 4.99:1 on white (was #65a30d, 3.09:1) */
   --cat-orange-soft: rgba(234, 88, 12, 0.14);
   --cat-rose-soft: rgba(217, 79, 112, 0.14);
@@ -254,6 +256,7 @@
   --cat-rose: #fb7185;
   --cat-violet: #a78bfa;
   --cat-indigo: #818cf8;
+  --cat-amber: #fbbf24;
   --cat-sky: #38bdf8;
   --cat-teal: #2dd4bf;
   --cat-green: #a3e635;

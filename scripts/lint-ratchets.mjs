@@ -10,6 +10,8 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
     const testText = testFiles.map(readSrc).join("\n"); // #459 // #484 real count: source-read helper files count too, not // only direct readFileSync files (that undercounted badly).
     const srcToContain = testFiles.filter((f) => /readFileSync|from "\.\/source-read"/.test(readSrc(f))).reduce((n, f) => n + count(readSrc(f), /\.toContain\(/g), 0);
     ratchet("tautology-assertions", count(testText, /expect\(\s*true\s*\)/g), 0, "恒真断言禁止，写真实行为断言");
+    ratchet("tests-any", count(testText, /as any\b|: any\b|<any>/g), 40, "#513 tests any 只降不升，用 action-call 泛型");
+    ratchet("tests-ts-suppress", count(testText, /@ts-ignore|@ts-nocheck/g), 0, "tests 禁止 @ts-ignore/@ts-nocheck");
     ratchet("source-tocontain", srcToContain, SOURCE_TOCONTAIN_CAP, "读源码文件的 toContain 只降不升，新覆盖写行为测试");
   } // Review #350: no ui barrel imports; direct module imports.
   ratchet("ui-barrel-imports",
@@ -25,10 +27,8 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
         if (line.includes("throw new Error") && /[\u4e00-\u9fff]/.test(line)) zhThrows += 1;
       }
     }
-    ratchet("server-zh-lines", zhLines, 621,
-      "server 中文行只降不升，用户可见文案迁错误码+客户端映射");
-    ratchet("server-zh-throws", zhThrows, 121,
-      "server 中文 throw 只降不升，用户可见文案迁错误码+客户端映射");
+    ratchet("server-zh-lines", zhLines, 621, "server 中文行只降不升，文案迁错误码+客户端映射");
+    ratchet("server-zh-throws", zhThrows, 109, "server 中文 throw 只降不升，文案迁错误码+客户端映射");
   } // Review #424: bare fetch only in fetchRequired/templates.
   {
     let bareFetch = 0;
