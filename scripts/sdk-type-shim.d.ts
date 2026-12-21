@@ -303,6 +303,7 @@ export declare function createActionClient<
 };
 
 export declare function fileToBase64(file: Blob): Promise<{ dataBase64: string; mimeType: string }>;
+export declare function bytesToBase64(bytes: Uint8Array): string;
 export declare function setFailureNoticeText(text: string | (() => string)): void;
 export declare const spaceQueryClient: any;
 
