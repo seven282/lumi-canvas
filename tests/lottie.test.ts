@@ -16,7 +16,7 @@ import {
   placeholderLottie,
   LOTTIE_PLAYER_CDN,
 } from "../client/src/lib/lottie";
-import { resolveCodeExportTarget } from "../client/src/lib/core";
+import { resolveCodeExportTarget } from "../client/src/lib/export-target";
 import { defaultDesign, insertComponent, makeElement } from "../client/src/lib/ui-design";
 import { parseDesign, serializeDesign } from "../client/src/lib/ui-design-io";
 import { codeExportFiles, exportHtml, exportReact } from "../client/src/lib/ui-design-export";

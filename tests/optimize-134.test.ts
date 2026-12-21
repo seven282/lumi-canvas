@@ -13,7 +13,7 @@ import {
 } from "../client/src/lib/prompt-structured";
 import { albumSummary, smartAlbums } from "../client/src/lib/smart-album";
 import { snapDelta, type SnapDrag, type SnapNode } from "../client/src/lib/canvas-snap";
-import { contrastRatio } from "../client/src/lib/core";
+import { contrastRatio } from "../client/src/lib/primitives";
 
 const read = (path: string) =>
   readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -143,7 +143,7 @@ describe("工程：审查拆分护栏", () => {
       "client/src/hooks/useCanvasPointer.ts",
       "client/src/components/panels/UiDesign.tsx",
       "server/src/shared.ts",
-      "client/src/lib/core.ts",
+      "client/src/lib/search-hits.ts",
       "client/src/lib/ui-design.ts",
       "client/src/components/panels/AssetPanels.tsx",
     ]) {

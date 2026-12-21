@@ -82,8 +82,9 @@ describe("272 badge fill contrast (WCAG AA, white text)", () => {
   const fills = [...css.matchAll(/--(?:status|due)-[a-z]+-fill:\s*(#[0-9a-f]{6})/gi)]
     .map((m) => m[1] as string);
   test("both themes define status+due fills", () => {
-    // 5 status + 4 due, light and dark.
-    expect(fills).toHaveLength(18);
+    // Used fills only (v1.6.54): unused none-fill removed,
+    // dark values identical to light inherit :root.
+    expect(fills).toHaveLength(14);
   });
   test("every fill clears 4.5:1 against white", () => {
     for (const hex of fills) {

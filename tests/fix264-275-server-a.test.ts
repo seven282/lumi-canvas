@@ -8,7 +8,7 @@ import { Database } from "bun:sqlite";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { applyMigrations } from "./migration-harness";
 import { Actions } from "../server/src/actions";
-import { sanitizeLottie } from "../server/src/core";
+import { sanitizeLottie } from "../server/src/media-sniff";
 import { sanitizeLottie as clientSanitize } from "../client/src/lib/lottie";
 import {
   pruneRetention, sweepOrphanBlobs, MAX_BOARDS,

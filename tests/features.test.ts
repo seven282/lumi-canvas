@@ -4,7 +4,10 @@
 import { describe, expect, test } from "bun:test";
 import { batchRenameTitles } from "../client/src/lib/batch-edit";
 import { blendCanvas, blendCss, blendModeOf, cardLayersOf, curvedTextLayout, fontPresetOf, newOverlayLayer, parseOverlayLayers, serializeOverlayLayers } from "../client/src/lib/card-layers";
-import { ANGLE_DEFS, batchTags, commandMatches, contrastRatio } from "../client/src/lib/core";
+import { ANGLE_DEFS } from "../client/src/lib/generation-presets";
+import { batchTags } from "../client/src/lib/batch-edit";
+import { commandMatches } from "../client/src/lib/search-hits";
+import { contrastRatio } from "../client/src/lib/primitives";
 import {
   batchTitleSchema,
   referenceImageSchema,

@@ -51,8 +51,11 @@ describe("Release workflow", () => {
 });
 
 describe("Dependabot + safety invariants", () => {
-  test("weekly npm + actions updates, grouped, Shanghai time", () => {
-    expect(dependabot).toContain('package-ecosystem: "npm"');
+  test("weekly actions updates only, grouped, Shanghai time", () => {
+    // npm ecosystem off (v1.6.54): file: deps break the
+    // updater (Updates #7); actions major ignored (PR #1).
+    expect(dependabot).not.toContain('package-ecosystem: "npm"');
+    expect(dependabot).toContain("version-update:semver-major");
     expect(dependabot).toContain('package-ecosystem: "github-actions"');
     expect(dependabot).toContain('interval: "weekly"');
     expect(dependabot).toContain('timezone: "Asia/Shanghai"');

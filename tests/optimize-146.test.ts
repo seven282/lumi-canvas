@@ -152,7 +152,7 @@ describe("入口与版本（防重复入口 / 防漏同步）", () => {
   });
   test("版本四处一致（以 VERSION 为准）", () => {
     const version = read("VERSION").trim();
-    expect(read("client/src/lib/core.ts")).toContain(`APP_VERSION = "${version}"`);
+    expect(read("client/src/lib/constants.ts")).toContain(`APP_VERSION = "${version}"`);
     expect(read("README.md")).toContain(`version-${version}`);
     expect(read("CHANGELOG.md")).toContain(`## [${version}]`);
     expect(JSON.parse(read("package.json")).version).toBe(version);

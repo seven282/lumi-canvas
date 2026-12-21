@@ -169,7 +169,7 @@ describe("接线：一个功能一个入口（时间线）", () => {
     expect(num(budget?.[2])).toBeLessThanOrEqual(102_000);
     expect(num(budget?.[3])).toBeLessThanOrEqual(1_714_000);
     const version = read("VERSION").trim();
-    expect(read("client/src/lib/core.ts")).toContain(`APP_VERSION = "${version}"`);
+    expect(read("client/src/lib/constants.ts")).toContain(`APP_VERSION = "${version}"`);
     expect(read("README.md")).toContain(`version-${version}`);
     expect(read("CHANGELOG.md")).toContain(`## [${version}]`);
   });

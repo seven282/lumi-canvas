@@ -134,7 +134,7 @@ describe("接线：一个功能一个入口", () => {
 
   test("版本全处一致（以 VERSION 为准）", () => {
     const version = read("VERSION").trim();
-    expect(read("client/src/lib/core.ts")).toContain(`APP_VERSION = "${version}"`);
+    expect(read("client/src/lib/constants.ts")).toContain(`APP_VERSION = "${version}"`);
     expect(read("README.md")).toContain(`version-${version}`);
     expect(read("CHANGELOG.md")).toContain(`## [${version}]`);
   });

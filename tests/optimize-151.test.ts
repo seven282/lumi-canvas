@@ -42,7 +42,7 @@ describe("统一开关/勾选组件", () => {
   test("勾选/单选 22px 盒、整行 >=44、焦点环、禁用只淡盒", () => {
     const toggles = read("client/src/components/ui/Toggles.tsx");
     expect(toggles.match(/ui-check-box/g)?.length).toBe(2);
-    expect((["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"))).toContain("width: 22px");
+    expect((["components-utilities", "components-dialogs", "components-controls", "components-chrome", "components-forms"].map((n) => read(`client/src/styles/${n}.css`)).join("\n"))).toContain("width: var(--s55)");
     expect(toggles.match(/min-h-11/g)?.length).toBeGreaterThanOrEqual(2);
     expect(toggles).toContain("peer-focus-visible:outline");
     expect(toggles).toContain("sr-only");

@@ -3,7 +3,7 @@
 // 参考图标注 (annotation circles ride into generation + export) and
 // 批量压缩 (batch re-encode ZIP with honest size reporting).
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   annotationNoteLines,
@@ -53,8 +53,8 @@ describe("工程：行数上限（v1.4.0 再收紧到 600）", () => {
   });
 
   test("拆出的新模块存在且原文件再导出/引用（不回填）", () => {
-    // Review11: core barrel deleted; reliability imported directly.
-    expect(read("client/src/lib/core.ts")).not.toContain("export * from");
+    // Review #350 v1.6.54: lib/core.ts split by domain and deleted.
+    expect(existsSync(new URL("../client/src/lib/core.ts", import.meta.url))).toBe(false);
     expect(read("client/src/lib/ui-design.ts")).toContain(
       'from "./ui-components"',
     );

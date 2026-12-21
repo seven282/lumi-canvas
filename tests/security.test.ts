@@ -2,17 +2,8 @@
 // (server/src/core.ts): upload magic bytes, strict base64,
 // coordinate/data/blob-key bounds. Run: bun test tests
 import { describe, expect, test } from "bun:test";
-import {
-  audioFamilyOf,
-  blobKeySchema,
-  coordSchema,
-  dataInSchema,
-  decodeBase64Strict,
-  deltaSchema,
-  sniffAudioMime,
-  sniffImageMime,
-  zOrderSchema,
-} from "../server/src/core";
+import { audioFamilyOf, decodeBase64Strict, sniffAudioMime, sniffImageMime } from "../server/src/media-sniff";
+import { blobKeySchema, coordSchema, dataInSchema, deltaSchema, zOrderSchema } from "../server/src/core";
 
 const bytes = (...vals: number[]) => new Uint8Array(vals);
 const ascii = (s: string) => new TextEncoder().encode(s);

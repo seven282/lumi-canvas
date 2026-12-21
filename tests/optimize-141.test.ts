@@ -164,7 +164,7 @@ describe("对话模板库：接线与版本", () => {
   test("版本全处一致（以 VERSION 为准）", () => {
     const version = read("VERSION").trim();
     expect(version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(read("client/src/lib/core.ts")).toContain(
+    expect(read("client/src/lib/constants.ts")).toContain(
       `APP_VERSION = "${version}"`,
     );
     expect(read("README.md")).toContain(`version-${version}`);

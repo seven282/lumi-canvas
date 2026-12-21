@@ -54,7 +54,7 @@ describe("CI 修复：包体积预算不再钉死旧字符串", () => {
 describe("版本全处一致（以 VERSION 为准，v1.4.4 起动态校验）", () => {
   test("VERSION / APP_VERSION / README / CHANGELOG / package.json", () => {
     const version = read("VERSION").trim();
-    expect(read("client/src/lib/core.ts")).toContain(
+    expect(read("client/src/lib/constants.ts")).toContain(
       `APP_VERSION = "${version}"`,
     );
     expect(read("README.md")).toContain(`version-${version}`);
