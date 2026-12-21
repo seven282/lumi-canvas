@@ -412,7 +412,7 @@ checkInteractionAndNative({ root, srcFiles, fail });
       const eq = pair.indexOf("=");
       if (eq <= 0) continue;
       const zh = pair.slice(0, eq).trim();
-      if (!/^[\u4e00-\u9fff]/.test(zh) || dict.has(zh)) continue;
+      if (!/[\u4e00-\u9fff]/.test(zh) || dict.has(zh)) continue; // "@资产" symbol keys exact-match at runtime
       dict.set(zh, pair.slice(eq + 1).trim());
       if (zh.length > maxPhrase) maxPhrase = zh.length;
     }
