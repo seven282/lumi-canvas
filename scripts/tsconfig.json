@@ -1,0 +1,1 @@
+{"compilerOptions":{"checkJs":true,"incremental":false,"lib":["ES2022"],"types":["bun-types"]},"extends":"../tsconfig.base.json","include":["lint-ratchets.mjs","lint-copy.mjs","lint-sizes.mjs","lint-graph.mjs","check-tokens-extra.mjs","workflow-shape.mjs"]}

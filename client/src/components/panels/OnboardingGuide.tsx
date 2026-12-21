@@ -1,6 +1,7 @@
 // Three-step onboarding panel (see below).
 import { Link2, PersonStanding, Sparkles } from "lucide-react";
-import { Button, DialogHeader, DialogPanel, DialogShell, TextButton } from "../ui";
+import { Button, TextButton } from "../ui/Button";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 
 /** Three-step onboarding: 建卡 → 连线 → 生成. Shown once, skippable,
  *  reopenable from help and the empty canvas. */

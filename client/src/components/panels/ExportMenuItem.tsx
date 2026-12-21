@@ -1,6 +1,7 @@
 // Export menu row: icon tile + title/subtitle + format tag.
 import type { ReactNode } from "react";
-import { Spinner, RowButton } from "../ui";
+import { Spinner } from "../ui/Feedback";
+import { RowButton } from "../ui/Button";
 
 export function ExportMenuItem(props: {
   icon: ReactNode;

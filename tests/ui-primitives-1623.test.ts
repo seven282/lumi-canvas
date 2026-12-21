@@ -38,8 +38,6 @@ describe("ui primitives batch 2 (Input variants / Slider / FileInput)", () => {
     for (const variant of ["field", "pill", "compact", "dense", "bare"]) {
       expect(input).toContain(`"${variant}"`);
     }
-    const barrel = read("client/src/components/ui/index.ts");
-    expect(barrel).toContain("FileInput");
     const docs = read("docs/COMPONENTS.md");
     expect(docs).toContain("`FileInput`");
     expect(docs).toContain("compact");

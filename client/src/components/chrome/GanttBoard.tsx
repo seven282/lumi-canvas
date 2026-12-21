@@ -17,7 +17,11 @@ import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import { KIND_META } from "../../lib/kind-meta";
 import type { CanvasNode } from "../../lib/types";
-import { Button, DateField, DialogHeader, DialogPanel, DialogShell, EmptyState, Select, IconButton, RowButton, TextButton, ToggleChip } from "../ui";
+import { Button, IconButton, RowButton, TextButton, ToggleChip } from "../ui/Button";
+import { DateField } from "../ui/DateField";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { EmptyState } from "../ui/Feedback";
+import { Select } from "../ui/Input";
 import { useMemo, useState } from "react";
 
 export function GanttBoard(props: {

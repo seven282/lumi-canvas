@@ -9,7 +9,7 @@ import { ChevronDown, History, LayoutGrid } from "lucide-react";
 import { localeTag } from "../../lib/i18n";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { BoardMenu } from "../panels/BoardMenu";
-import { IconButton, ToggleChip } from "../ui";
+import { IconButton, ToggleChip } from "../ui/Button";
 import { TopBarActions } from "./TopBarActions";
 import { TopBarExportMenu } from "./TopBarExportMenu";
 import { TopBarMoreMenu } from "./TopBarMoreMenu";

@@ -2,7 +2,9 @@ import { TEXT_PAD_Y, TEXT_PAD_X, TEXT_LINE_HEIGHT, textStrokeShadow, type TextSt
 import { useRef, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { type NodeCardProps } from "../NodeCard";
 import { type CanvasNode } from "../../../lib/types";
-import { LinkifiedText, Textarea, Pressable } from "../../ui";
+import { LinkifiedText } from "../../ui/LinkifiedText";
+import { Textarea } from "../../ui/Input";
+import { Pressable } from "../../ui/Button";
 import { parseTaskLine, taskStats, toggleTaskLine } from "../../../lib/task-list";
 import { isLayerLocked } from "../../../lib/node-utils";
 import { Check } from "lucide-react";

@@ -6,7 +6,11 @@
 // matching group open so hits are never hidden behind a fold.
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState, HelpSection, Input } from "../ui";
+import { Button } from "../ui/Button";
+import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
+import { EmptyState } from "../ui/Feedback";
+import { HelpSection } from "../ui/Controls";
+import { Input } from "../ui/Input";
 import { MousePointerClick, Search } from "lucide-react";
 import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { HELP_GROUPS, countHelpItems, filterHelpGroups } from "../../lib/help-content";

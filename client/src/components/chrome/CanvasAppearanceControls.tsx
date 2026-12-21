@@ -3,7 +3,7 @@
 // preferences, switchable here and from the command palette.
 import { CANVAS_BG_PRESETS } from "../../lib/canvas-appearance";
 import { GRID_DENSITIES, type GridDensity } from "../../lib/shortcuts";
-import { ToggleChip } from "../ui";
+import { ToggleChip } from "../ui/Button";
 
 export function CanvasAppearanceControls(props: {
   gridDensity: GridDensity;

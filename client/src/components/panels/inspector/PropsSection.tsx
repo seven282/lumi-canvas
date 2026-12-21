@@ -3,7 +3,8 @@ import { type FieldDef, type CanvasNode } from "../../../lib/types";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 
-import { Select, Input, SwatchButton } from "../../ui";
+import { Select, Input } from "../../ui/Input";
+import { SwatchButton } from "../../ui/Button";
 export function PropsSection(props: {
   categoryField: FieldDef | null;
   color: string;

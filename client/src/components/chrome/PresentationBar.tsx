@@ -9,7 +9,7 @@ import {
 presentationLabel,
 presentationProgress,
 } from "../../lib/presentation";
-import { IconButton } from "../ui";
+import { IconButton } from "../ui/Button";
 
 export const PresentationBar = memo(function PresentationBar(props: {
   index: number;
@@ -58,7 +58,7 @@ export const PresentationBar = memo(function PresentationBar(props: {
             }}
           />
         </div>
-        <p className="pt-0.5 text-center text-caption tabular-nums text-dim">
+        <p className="pt-0.5 text-center text-xs tabular-nums text-dim">
           {presentationLabel(props.index, props.total)} · 方向键翻页 · Esc 退出
         </p>
       </div>

@@ -1,7 +1,7 @@
 // Unit tests for the pure canvas core (client/src/lib/core.ts).
 // Run: bun test tests
 import { describe, expect, test } from "bun:test";
-import { cardLayersOf, layerZOf, parseOverlayLayers, serializeOverlayLayers, shapeStyleOf, type LayerNodeInput } from "../client/src/lib/card-layers";
+import { cardLayersOf, parseOverlayLayers, serializeOverlayLayers, shapeStyleOf, type LayerNodeInput } from "../client/src/lib/card-layers";
 import { clamp, csvCell, escapeHtml, parseDurationSeconds, parseTags, safeColor, sanitizeFileBase } from "../client/src/lib/primitives";
 import { crc32, makeZipBlob } from "../client/src/lib/zip";
 import { cutoutFromPixels, CUTOUT_DEFAULTS } from "../client/src/lib/cutout";
@@ -123,8 +123,6 @@ describe("card-internal layers", () => {
   test("image card default stack: background < image < text < stroke", () => {
     const layers = cardLayersOf(node("image", {}, "blob:x"));
     expect(layers.map((l) => l.id)).toEqual(["background", "image", "text", "stroke"]);
-    expect(layerZOf(node("image", {}, "blob:x"), "stroke")).toBe(4);
-    expect(layerZOf(node("image", {}, "blob:x"), "nope")).toBe(1);
   });
   test("text card has no image/stroke layers; audio never counts as image", () => {
     expect(cardLayersOf(node("text")).map((l) => l.id)).toEqual(["background", "text"]);

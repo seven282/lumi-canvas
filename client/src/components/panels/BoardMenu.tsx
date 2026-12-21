@@ -1,6 +1,9 @@
 import { api } from "../../api"; import { staggerDelay } from "../../lib/motion";
 import { type Board } from "../../lib/types";
-import { Button, MenuDivider, MenuGroup, MenuItem, Spinner, Input, IconButton, RowButton, TileButton, MenuPanel } from "../ui";
+import { Button, IconButton, RowButton, TileButton } from "../ui/Button";
+import { MenuDivider, MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
+import { Spinner } from "../ui/Feedback";
+import { Input } from "../ui/Input";
 import { useMutation } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Bot, Check, ChevronDown, LayoutGrid, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";

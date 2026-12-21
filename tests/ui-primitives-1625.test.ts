@@ -54,7 +54,6 @@ describe("ui primitives batch 4 (button family complete, native button zero)", (
     ]) {
       expect(button).toContain(name);
     }
-    const barrel = read("client/src/components/ui/index.ts");
     const docs = read("docs/COMPONENTS.md");
     for (const name of [
       "Pressable",
@@ -64,7 +63,6 @@ describe("ui primitives batch 4 (button family complete, native button zero)", (
       "TileButton",
       "TextButton",
     ]) {
-      expect(barrel).toContain(name);
       expect(docs).toContain(name);
     }
   });

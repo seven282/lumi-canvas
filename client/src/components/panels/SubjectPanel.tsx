@@ -1,11 +1,11 @@
-// Subject library （主体库， v1.4.4 split from TimelinePreview.tsx):
-// saved subject bundles （主图+辅助图+音色） on top, then every
-// subject/character across projects.
+// Subject library （主体库）: bundles on top, then subjects.
 import { api, fetchAllLibrary } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { subjectBundleSummary } from "../../lib/subject-asset";
 import { SafeImage } from "../canvas/SafeImage";
-import { Button, EmptyState, Input, SkeletonRows } from "../ui";
+import { Button } from "../ui/Button";
+import { EmptyState, SkeletonRows } from "../ui/Feedback";
+import { Input } from "../ui/Input";
 import { AssetsHeader } from "./BoardMenu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fingerprint, Package, Plus, Search, Trash2 } from "lucide-react";

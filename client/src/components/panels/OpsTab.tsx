@@ -1,10 +1,12 @@
 // Ops tab （运行状态， v1.4.0 split from DataPanel.tsx): canvas
 // performance, service health, generation/AI counts and the
 // anomaly log. Rendered by DataPanel when tab === "ops".
-import { localeTag } from "../../lib/i18n";
+import { formatNumber, localeTag } from "../../lib/i18n";
 import { api } from "../../api";
 import { parseOpsLog, perfAssessment, summarizeOps } from "../../lib/reliability";
-import { Button, EmptyState, SkeletonRows, Switch } from "../ui";
+import { Button } from "../ui/Button";
+import { EmptyState, SkeletonRows } from "../ui/Feedback";
+import { Switch } from "../ui/Toggles";
 import { useQuery } from "@tanstack/react-query";
 import { Coins, Gauge, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -251,8 +253,8 @@ export function OpsTab(props: {
                     </p>
                     <div className="mt-2 grid grid-cols-2 gap-2 text-label">
                       <p>打开耗时<br /><span className="font-semibold tabular-nums">{props.perf.openMs != null ? `${props.perf.openMs} ms` : "测量中…"}</span></p>
-                      <p>卡片 / 图片卡<br /><span className="font-semibold tabular-nums">{props.perf.nodeCount} / {props.perf.imageCount} 张</span></p>
-                      <p>当前渲染<br /><span className="font-semibold tabular-nums">{props.perf.visibleCount} 张</span><span className="text-dim">（画布外不渲染）</span></p>
+                      <p>卡片 / 图片卡<br /><span className="font-semibold tabular-nums">{formatNumber(props.perf.nodeCount)} / {formatNumber(props.perf.imageCount)} 张</span></p>
+                      <p>当前渲染<br /><span className="font-semibold tabular-nums">{formatNumber(props.perf.visibleCount)} 张</span><span className="text-dim">（画布外不渲染）</span></p>
                       <p>页面内存<br /><span className="font-semibold tabular-nums">{heapUsedMb != null ? `${Math.round(heapUsedMb)} MB` : "浏览器不提供"}</span>{deviceMemoryGb != null && <span className="text-dim"> · 设备约 {deviceMemoryGb}GB</span>}</p>
                     </div>
                     {assessment.reasons.length > 0 && (

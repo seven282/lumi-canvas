@@ -5,7 +5,7 @@ import { clamp } from "../lib/primitives";
 import { hasCardImage } from "../lib/card-layers";
 import { mergeDuplicateData } from "../lib/reliability";
 import { nextSearchHitId } from "../lib/core";
-import { imageAverageHash, hashDistance } from "../lib/image-tools";
+import { imageAverageHash, hashDistance } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
 import { isHidden } from "../lib/node-utils";
 import { type CanvasNode, type DuplicateGroup } from "../lib/types";

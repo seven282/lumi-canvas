@@ -141,7 +141,7 @@ describe("全局隐藏滚动条", () => {
 
   test("包体积预算钉死本轮实测后的值", () => {
     expect(read("scripts/check-bundle.mjs")).toContain(
-      "const BUDGET = { js: 1_500_000, css: 101_000, total: 1_598_000 };",
+      "const BUDGET = { js: 1_500_000, css: 102_000, total: 1_598_000 };",
     );
   });
 

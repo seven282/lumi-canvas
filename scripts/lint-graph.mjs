@@ -1,12 +1,13 @@
 // Import-cycle gate (review11 split from lint.mjs): value
 // cycles zero-tolerance, type-inclusive SCCs ratcheted.
+/** @param {{srcFiles:string[],readSrc:(f:string)=>string,fail:(f:string,l:number,r:string,d:string)=>void,ratchet:(r:string,n:number,cap:number,d:string)=>void}} ctx */
 export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
   // Item 25: value-import cycles (type-only imports are erased
   // and do not count). Zero tolerance: extract a leaf module
   // (like lib/ui-layout.ts) instead of cycling.
   {
-    const graph = new Map();
-    const resolveRel = (from, spec) => {
+    /** @type {Map<string,string[]>} */ const graph = new Map();
+    /** @param {string} from @param {string} spec */ const resolveRel = (from, spec) => {
       const parts = from.split("/").slice(0, -1);
       for (const seg of spec.split("/")) {
         if (seg === "..") parts.pop();
@@ -18,13 +19,13 @@ export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
       }
       return null;
     };
-    const typeGraph = new Map();
+    /** @type {Map<string,string[]>} */ const typeGraph = new Map();
     for (const file of srcFiles) {
       const text = readSrc(file);
-      const deps = new Set();
-      const typeDeps = new Set();
-      const specs = [];
-      const typeSpecs = [];
+      /** @type {Set<string>} */ const deps = new Set();
+      /** @type {Set<string>} */ const typeDeps = new Set();
+      /** @type {(string|undefined)[]} */ const specs = [];
+      /** @type {(string|undefined)[]} */ const typeSpecs = [];
       for (const m of text.matchAll(
         /import\s+(type\s+)?(?:\{([^}]*)\}|[\w$]+|\*\s+as\s+[\w$]+)?\s*(?:,\s*\{([^}]*)\})?\s*from\s+"(\.[^"]+)"/g,
       )) {
@@ -38,17 +39,17 @@ export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
       for (const m of text.matchAll(
         /export\s+(type\s+)?\{([^}]*)\}\s*from\s+"(\.[^"]+)"/g,
       )) {
-        const named = m[2].split(",").map((s) => s.trim()).filter(Boolean);
+        const named = (m[2] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
         const typeOnly = !!m[1] ||
           (named.length > 0 && named.every((s) => s.startsWith("type ")));
         (typeOnly ? typeSpecs : specs).push(m[3]);
         if (!typeOnly) typeSpecs.push(m[3]);
       }
-      for (const spec of specs) {
+      for (const spec of specs) { if (!spec) continue;
         const target = resolveRel(file, spec);
         if (target && target !== file) deps.add(target);
       }
-      for (const spec of typeSpecs) {
+      for (const spec of typeSpecs) { if (!spec) continue;
         const target = resolveRel(file, spec);
         if (target && target !== file) typeDeps.add(target);
       }
@@ -56,13 +57,13 @@ export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
       typeGraph.set(file, [...typeDeps]);
     }
     // Tarjan SCC; any component with >1 file is a value cycle.
-    const countSccs = (g, onCycle) => {
-    const index = new Map();
-    const low = new Map();
-    const onStack = new Set();
-    const stack = [];
+    /** @param {Map<string,string[]>} g @param {(scc:string[])=>void} onCycle */ const countSccs = (g, onCycle) => {
+    /** @type {Map<string,number>} */ const index = new Map();
+    /** @type {Map<string,number>} */ const low = new Map();
+    /** @type {Set<string>} */ const onStack = new Set();
+    /** @type {string[]} */ const stack = [];
     let counter = 0;
-    const strongConnect = (v) => {
+    /** @param {string} v */ const strongConnect = (v) => {
       index.set(v, counter);
       low.set(v, counter);
       counter += 1;
@@ -71,18 +72,18 @@ export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
       for (const w of g.get(v) ?? []) {
         if (!index.has(w)) {
           strongConnect(w);
-          low.set(v, Math.min(low.get(v), low.get(w)));
+          low.set(v, Math.min(low.get(v) ?? 0, low.get(w) ?? 0));
         } else if (onStack.has(w)) {
-          low.set(v, Math.min(low.get(v), index.get(w)));
+          low.set(v, Math.min(low.get(v) ?? 0, index.get(w) ?? 0));
         }
       }
       if (low.get(v) === index.get(v)) {
-        const scc = [];
-        let w;
+        /** @type {string[]} */ const scc = [];
+        /** @type {string|undefined} */ let w;
         do {
           w = stack.pop();
-          onStack.delete(w);
-          scc.push(w);
+          if (w) onStack.delete(w);
+          if (w) scc.push(w);
         } while (w !== v);
         if (scc.length > 1) onCycle(scc);
       }
@@ -94,7 +95,7 @@ export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
     return cycles;
     };
     countSccs(graph, (scc) => {
-      fail(scc[0], 0, "import-cycle",
+      fail(scc[0] ?? "", 0, "import-cycle",
         `值导入循环：${scc.sort().join(" <-> ")}，抽叶子模块断环`);
     });
     // Review11: type-inclusive SCCs ratcheted only-down (value

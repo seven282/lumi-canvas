@@ -4,7 +4,8 @@
 // present so async data never shifts layout.
 import { api, type ApiResponse } from "../../api";
 import { AI_MODEL_CHANGED_EVENT, rememberedAiModelId, rememberAiModelId } from "../../lib/ai-models";
-import { Select, TextButton } from "../ui";
+import { Select } from "../ui/Input";
+import { TextButton } from "../ui/Button";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 

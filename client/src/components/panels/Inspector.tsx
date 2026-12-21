@@ -11,7 +11,8 @@ import { CARD_COLORS, tintOf } from "../../lib/tokens";
 import { type CanvasNode, type FieldDef, type Kind } from "../../lib/types";
 import { designSummary } from "../../lib/ui-design";
 
-import { Button, IconButton, Input } from "../ui";
+import { Button, IconButton } from "../ui/Button";
+import { Input } from "../ui/Input";
 
 import { parseDesign } from "../../lib/ui-design-io";
 import { LayoutDashboard, X } from "lucide-react";

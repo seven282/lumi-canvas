@@ -4,7 +4,8 @@
 import { formatDate, localeTag } from "../../lib/i18n";
 import { Image as ImageIcon } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
-import { Button, ScrollRow, TileButton, ToggleChip } from "../ui";
+import { Button, TileButton, ToggleChip } from "../ui/Button";
+import { ScrollRow } from "../ui/ScrollRow";
 
 export interface GenerationItem {
   id: number;

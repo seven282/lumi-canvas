@@ -3,7 +3,7 @@
 // only when their function is picked — never on selection.
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
-import { IconButton } from "../ui";
+import { IconButton } from "../ui/Button";
 
 export const SIDE_PANEL_CLS =
   "glass-panel absolute inset-x-0 bottom-0 z-panel flex max-h-[68%] flex-col r-t-xl sm:inset-x-auto sm:bottom-19 sm:right-4 sm:top-19 sm:max-h-none sm:w-85 sm:r-xl";

@@ -94,16 +94,3 @@ export function dependentsOf<T extends DepCard>(cards: T[], cardId: number): T[]
 }
 
 /** Board-level summary line for the gantt header. */
-export function depSummary(cards: DepCard[]): string {
-  const withDeps = cards.filter((c) => dependsOnOf(c).length > 0);
-  if (withDeps.length === 0) return "还没有卡片依赖，在每行右侧添加前置卡";
-  const blocked = withDeps.filter((c) => depStateOf(cards, c).blocked).length;
-  const missing = withDeps.reduce(
-    (sum, c) => sum + depStateOf(cards, c).missingIds.length,
-    0,
-  );
-  const parts = [`${withDeps.length} 张卡有前置依赖`];
-  if (blocked > 0) parts.push(`${blocked} 张被前置卡挡住`);
-  if (missing > 0) parts.push(`${missing} 个前置卡已删除`);
-  return parts.join(" · ");
-}

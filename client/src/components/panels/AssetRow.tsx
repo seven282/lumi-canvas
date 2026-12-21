@@ -11,7 +11,8 @@ import { type AssetSortMode } from "../../lib/smart-assets";
 import { type CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { Eye, EyeOff, Maximize, Sparkles } from "lucide-react";
-import { FavoriteStar, IconButton, RowButton } from "../ui";
+import { FavoriteStar } from "../ui/Feedback";
+import { IconButton, RowButton } from "../ui/Button";
 
 // Memoised (fix 284): props are narrowed to per-row values
 // (isCurrentHit / isSimilar / frameMemberCount instead of the

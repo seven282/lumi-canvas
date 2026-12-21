@@ -17,7 +17,7 @@ import {
   pngExportScale,
   PNG_MAX_AREA,
   PNG_MAX_SIDE,
-} from "../client/src/lib/canvas-png";
+} from "../client/src/lib/canvas-png-scale";
 import {
   depCandidates,
   depStateOf,

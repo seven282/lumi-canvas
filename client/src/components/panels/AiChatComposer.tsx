@@ -5,7 +5,10 @@ import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { applyNodeEdgePatch, type PatchBoard } from "../../lib/board-patch";
-import { ScrollRow, Spinner, Textarea, IconButton, ToggleChip } from "../ui";
+import { ScrollRow } from "../ui/ScrollRow";
+import { Spinner } from "../ui/Feedback";
+import { Textarea } from "../ui/Input";
+import { IconButton, ToggleChip } from "../ui/Button";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowUp, Bot, Settings2, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -62,7 +65,7 @@ export function AiChatComposer(props: {
   }, [props.refs, single]);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }, []);
   // Capsule input: one line tall as a pill, grows with the text
   // (up to a cap, then scrolls) so the capsule shape adapts.
@@ -108,7 +111,7 @@ export function AiChatComposer(props: {
       setInput("");
       at.clear();
       setError("");
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
     },
     onError: (e) => setError(e instanceof Error ? e.message : "发送失败，请再试一次"),
   });
@@ -279,7 +282,7 @@ export function AiChatComposer(props: {
   const fillInput = (text: string) => {
     setInput(text);
     setError("");
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   };
   const placeholder =
     activeRefs.length === 1

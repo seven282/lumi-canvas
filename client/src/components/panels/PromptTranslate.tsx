@@ -13,7 +13,10 @@ defaultTranslateTarget,
 translateTargetLabel,
 type TranslateTarget,
 } from "../../lib/prompt-translate";
-import { Button, AdvancedFold, Chip, Spinner } from "../ui";
+import { Button } from "../ui/Button";
+import { AdvancedFold } from "../ui/Controls";
+import { Chip } from "../ui/Form";
+import { Spinner } from "../ui/Feedback";
 import { copyText } from "../../lib/app-shared";
 
 export function PromptTranslate(props: {

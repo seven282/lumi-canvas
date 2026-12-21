@@ -73,11 +73,18 @@ export const nodes = sqliteTable("nodes", {
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
+  /** Search projection (migration 0017, review #368): title +
+   *  searchable data fields, maintained by DB triggers on every
+   *  insert/title/data update so no writer can forget it.
+   *  listLibrary LIKEs this narrow column instead of running
+   *  json_extract over the whole data blob per row. */
+  searchText: text("search_text").notNull().default(""),
 }, (table) => [
   index("idx_nodes_board").on(table.boardId, table.z, table.id),
   // Review 168 (migration 0015): newest-card / sync lookups.
   index("idx_nodes_board_updated").on(table.boardId, table.updatedAt),
   index("idx_nodes_kind_updated").on(table.kind, table.updatedAt, table.id),
+  index("idx_nodes_search_text").on(table.searchText),
   index("idx_nodes_image_blob").on(table.imageBlobKey),
   index("idx_nodes_thumb_blob").on(table.thumbBlobKey),
   // Target of the edges composite FKs (same-board endpoints).

@@ -4,8 +4,7 @@ import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { okResponse, type BoardPayload, logActivity, trashOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, batchWithBoardCapacity } from "../shared";
-import { remapDataRefs } from "../core";
-import { idSchema } from "../validation";
+import { remapDataRefs } from "../core"; import { idSchema } from "../validation";
 export const opsTrashActions = {
   listTrash: defineAction({
     description: "列出回收站里的已删除卡片与项目，新到旧，可恢复或彻底删除。",
@@ -179,6 +178,7 @@ export const opsTrashActions = {
               thumbBlobKey: sql<string | null>`${n.thumbBlobKey ?? null}`.as("thumbBlobKey"),
               createdAt: sql<number>`${restoreNow}`.as("createdAt"),
               updatedAt: sql<number>`${restoreNow}`.as("updatedAt"),
+              searchText: sql<string>`''`.as("searchText"), // trigger fills (0017)
             }).from(schema.trashItems).where(trashStill).limit(1),
           ),
         );

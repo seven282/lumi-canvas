@@ -5,7 +5,7 @@
 // aria-checked + Check, same spec as the language row.
 import type { ReactNode } from "react";
 import { CalendarDays, ChartGantt, Check, Presentation, SquareKanban } from "lucide-react";
-import { MenuItem } from "../ui";
+import { MenuItem } from "../ui/Menu";
 import type { BoardView } from "./BoardDialogs";
 
 export function TopBarViewMenu(props: {

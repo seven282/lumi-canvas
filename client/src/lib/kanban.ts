@@ -2,7 +2,7 @@
 // their status mark into workflow columns. Pure grouping here; the
 // dialog renders it and moves cards by writing data.status.
 import { CARD_STATUSES, cardStatusOf, type CardStatusKey } from "./card-status";
-import { compareByDue, dueState, todayKey } from "./card-due";
+import { compareByDue, dueState, overdueCards, todayKey } from "./card-due";
 
 export type KanbanColumnKey = CardStatusKey | "none";
 
@@ -81,9 +81,7 @@ export function kanbanSummary(
 ): KanbanSummary {
   const cards = nodes.filter((n) => n.kind !== "frame");
   const done = cards.filter((n) => cardStatusOf(n.data)?.key === "done").length;
-  const overdue = cards.filter(
-    (n) => n.data.status !== "done" && dueState(n.data, today) === "overdue",
-  ).length;
+  const overdue = overdueCards(nodes, today).length;
   const dueToday = cards.filter(
     (n) => n.data.status !== "done" && dueState(n.data, today) === "today",
   ).length;

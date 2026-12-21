@@ -2,7 +2,7 @@ import { MessageSquarePlus } from "lucide-react";
 import { memo, type ReactElement } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
-import { Button } from "../ui";
+import { Button } from "../ui/Button";
 
 // Memoised (fix 283): viewport lives in App state, so pan/zoom
 // re-rendered App every frame and this subtree (inspector /

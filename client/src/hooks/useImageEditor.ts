@@ -6,7 +6,8 @@ import { upscaleCanvas, upscaleCanvasAsync } from "../lib/anim-export";
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER } from "../lib/tokens";
 import { MAX_OVERLAY_LAYERS, type OverlayLayer, cardLayersOf, parseOverlayLayers, serializeOverlayLayers, overlayDefaults } from "../lib/card-layers";
 import { clamp } from "../lib/primitives";
-import { type Annotation, type ImageTextLayer, blobToBase64, canvasToUpload, loadImageElement, parseAnnotations, referencePayloadFor } from "../lib/image-tools";
+import { blobToBase64, canvasToUpload, referencePayloadFor } from "../lib/image-tools";
+import { type Annotation, type ImageTextLayer, loadImageElement, parseAnnotations } from "../lib/image-hash-annotations";
 
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import type { ImageEditorProps } from "../components/panels/ImageEditor";

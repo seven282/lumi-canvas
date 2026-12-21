@@ -8,7 +8,7 @@
 // repair. Brush edits live in an override layer, so moving a slider
 // recomputes the cutout without losing the repair work.
 
-import { Slider } from "../ui";
+import { Slider } from "../ui/Toggles";
 
 export function CutoutSlider(props: {
   label: string;

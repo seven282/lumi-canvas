@@ -46,10 +46,18 @@ export function useCanvasDerived(props: {
   // edgePath used to filter ALL nodes for EVERY edge on EVERY render
   // (O(E x N) allocations per drag frame). routeEdge's corridor test
   // already excludes the two endpoints, so one shared list is exact.
-  const edgeObstacles = useMemo(
-    () => nodes.filter((n) => !isHidden(n)),
-    [nodes],
-  );
+  // During a drag the obstacle set is frozen at drag start
+  // (review #364): recomputing it per frame changed its
+  // identity, which recreated edgePath and re-routed every
+  // visible edge. Detours refresh on drop, as the path cache
+  // already documented.
+  const obstaclesRef = useRef<CanvasNode[]>([]);
+  const edgeObstacles = useMemo(() => {
+    if (draggingId == null) {
+      obstaclesRef.current = nodes.filter((n) => !isHidden(n));
+    }
+    return obstaclesRef.current;
+  }, [nodes, draggingId]);
   // Edge-path cache (item 11): the edge layer asks for the same
   // path 3x per render (hit area, stroke, label/insert), and
   // routeEdge scans every obstacle. Cache per (edge, endpoint
@@ -234,11 +242,18 @@ export function useCanvasDerived(props: {
       });
     }
   }, [activeBoardId, opening, perfNow.level]);
+  // nodeById identity changes per drag frame; reading it via
+  // ref keeps visibleEdges from recomputing O(E) per frame
+  // (review #364). Hidden state cannot change mid-drag, and
+  // visibleNodes identity drives real visibility changes.
+  const nodeByIdRef = useRef(nodeById);
+  nodeByIdRef.current = nodeById;
   const visibleEdges = useMemo(() => {
+    const byId = nodeByIdRef.current;
     if (!culling) {
       return edges.filter((edge) => {
-        const ha = nodeById.get(edge.fromId);
-        const hb = nodeById.get(edge.toId);
+        const ha = byId.get(edge.fromId);
+        const hb = byId.get(edge.toId);
         return !((ha && isHidden(ha)) || (hb && isHidden(hb)));
       });
     }
@@ -246,12 +261,12 @@ export function useCanvasDerived(props: {
     // the memoized visible set instead of re-testing geometry.
     const visibleIds = new Set(visibleNodes.map((n) => n.id));
     return edges.filter((edge) => {
-      const ha = nodeById.get(edge.fromId);
-      const hb = nodeById.get(edge.toId);
+      const ha = byId.get(edge.fromId);
+      const hb = byId.get(edge.toId);
       if ((ha && isHidden(ha)) || (hb && isHidden(hb))) return false;
       return visibleIds.has(edge.fromId) || visibleIds.has(edge.toId);
     });
-  }, [edges, nodeById, culling, visibleNodes]);
+  }, [edges, culling, visibleNodes]);
 
   // Jimeng edge "+" : insert a new card between the two ends of a
   // connection — the old edge is replaced by two edges through it.

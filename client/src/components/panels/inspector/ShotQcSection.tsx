@@ -6,7 +6,7 @@ import { type InspectorProps } from "../Inspector";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import { type CanvasNode } from "../../../lib/types";
-import { Button, ToggleChip } from "../../ui";
+import { Button, ToggleChip } from "../../ui/Button";
 
 export function ShotQcSection(input: {
   data: Record<string, string>;
