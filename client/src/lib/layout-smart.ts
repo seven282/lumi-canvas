@@ -1,10 +1,5 @@
-// Canvas layout engine (v1.2.1): align / distribute / smart
-// distribute / snap spacing, split out of lib/core.ts (core
-// re-exports everything here so existing imports hold).
+// Canvas layout engine: align/distribute/snap spacing.
 // Pure logic, unit-tested; no DOM, no React.
-
-/* ---- Big-factory round: align / distribute / snap / queue / diff /
-   duplicate merge / performance (pure logic, unit-tested) ---- */
 
 export type AlignMode =
   | "left" | "center-x" | "right"
@@ -225,7 +220,6 @@ export function smoothVelocity(current: number, target: number, dtMs: number): n
 
 /** Common spacing values a drag snaps to (8pt grid family). */
 export const SNAP_GAPS = [8, 16, 24, 32, 40, 48, 64] as const;
-
 
 /** Nearest spot to `center` where a w×h card overlaps no existing
  *  card (frames excluded); spirals out in 64px rings. */

@@ -402,7 +402,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
         ))}
       </div>
       {!reviewMode && (<div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border bg-surface px-3 py-1.5" role="group" aria-label="响应式断点预览">
-        <span className="text-caption font-medium text-dim">断点预览</span>
+        <span className="text-xs font-medium text-dim">断点预览</span>
         {UI_BREAKPOINTS.map((bp) => (
           <Chip
             key={bp.key}
@@ -421,7 +421,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
         {previewDark && (
           <span role="status" className="text-xs text-dim">暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来</span>
         )}
-        <span className="ml-1 text-caption font-medium text-dim">栅格</span>
+        <span className="ml-1 text-xs font-medium text-dim">栅格</span>
         {UI_GRID_PRESETS.map((preset) => (
           <Chip
             key={preset.key}

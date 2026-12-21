@@ -1,8 +1,5 @@
-// Shared primitives (v1.2.2 split from lib/core.ts): the tiny
-// pure helpers every other lib module builds on — clamp, colour
-// sanitising, filename/HTML/CSV escaping, tag + duration parsing.
-// core.ts re-exports everything here so existing imports hold;
-// new modules import from here directly (no cycles).
+// Shared primitives: tiny pure helpers (clamp, colour sanitising,
+// escaping, tag/duration parsing). Import directly, no barrel.
 
 export function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
@@ -82,3 +79,53 @@ export function parseTags(raw: string | undefined): string[] {
 }
 
 export { parseDurationSeconds } from "./duration";
+
+/** A card's title lives only above the card （顶部标题）; the card body
+ *  and every export show content alone. Older / AI-written cards
+ *  often repeat the title as the body's first line (plain, a
+ *  Markdown heading, bold, or with a trailing colon / role note) —
+ *  strip that one line so the title never appears twice. Anything
+ *  else is returned untouched, and stored data is never rewritten:
+ *  this is display/export normalisation only. */
+export function stripLeadingTitle(
+  text: string | undefined,
+  title: string | undefined,
+): string {
+  const body = text ?? "";
+  const t = (title ?? "").trim();
+  if (!t || !body.trim()) return body;
+  const lines = body.split("\n");
+  const firstIdx = lines.findIndex((l) => l.trim());
+  if (firstIdx < 0) return body;
+  const first = (lines[firstIdx] ?? "")
+    .trim()
+    .replace(/^#{1,6}\s+/, "")
+    .replace(/^(?:\*\*|__)(.+)(?:\*\*|__)$/, "$1")
+    .trim()
+    .replace(/[:：]$/, "")
+    .trim();
+  const isTitleLine =
+    first === t ||
+    (first.startsWith(t) && /^[（(].*[）)]$/.test(first.slice(t.length).trim()));
+  if (!isTitleLine) return body;
+  return lines
+    .slice(firstIdx + 1)
+    .join("\n")
+    .replace(/^\n+/, "");
+}
+
+// ---- Contrast (WCAG relative luminance) -----------------------------
+export function contrastRatio(fg: string, bg: string): number {
+  const lum = (hex: string) => {
+    const m = hex.replace("#", "");
+    const full = m.length === 3 ? m.split("").map((c) => c + c).join("") : m;
+    const chan = (i: number) => {
+      const v = parseInt(full.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * chan(0) + 0.7152 * chan(2) + 0.0722 * chan(4);
+  };
+  const a = lum(fg); const b = lum(bg);
+  const [hi, lo] = a >= b ? [a, b] : [b, a];
+  return (hi + 0.05) / (lo + 0.05);
+}

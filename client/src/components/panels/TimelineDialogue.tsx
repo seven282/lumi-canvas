@@ -98,7 +98,7 @@ export function TimelineDialogue(props: {
         </Button>
       </p>
       {stats.totalChars > 0 && (
-        <div className="flex flex-wrap gap-x-2 gap-y-0.5 pt-1 text-caption tabular-nums text-dim">
+        <div className="flex flex-wrap gap-x-2 gap-y-0.5 pt-1 text-xs tabular-nums text-dim">
           {stats.perShot
             .filter((s) => s.chars > 0)
             .map((s) => (

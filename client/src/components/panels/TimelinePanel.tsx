@@ -288,7 +288,7 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
                       <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 前移`} disabled={i === 0} onClick={() => props.onMove(shot, -1)} size={28} width={32} shape="square" className="justify-center">
                         <ChevronLeft size={15} />
                       </IconButton>
-                      <span aria-hidden="true" className="truncate text-caption text-dim" title={i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}>
+                      <span aria-hidden="true" className="truncate text-xs text-dim" title={i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}>
                         {i < props.shots.length - 1 ? `转场 ${shot.data.transition || "硬切"}` : `${i + 1}/${props.shots.length}`}
                       </span>
                       <IconButton aria-label={`把镜 ${shotSeqLabel(shot, i)} 后移`} disabled={i === props.shots.length - 1} onClick={() => props.onMove(shot, 1)} size={28} width={32} shape="square" className="justify-center">

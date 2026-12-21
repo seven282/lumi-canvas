@@ -13,7 +13,6 @@ export const TRANSLATE_TARGETS = [
 
 export type TranslateTarget = (typeof TRANSLATE_TARGETS)[number]["key"];
 
-
 /** Rough script detection: CJK / kana / hangul share of letters. */
 export function detectPromptLanguage(
   text: string,

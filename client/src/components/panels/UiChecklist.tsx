@@ -48,7 +48,7 @@ export function UiChecklistPanel(props: {
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium">
               {item.label}
-              <span className="ml-1.5 text-caption font-normal text-dim">
+              <span className="ml-1.5 text-xs font-normal text-dim">
                 {item.auto ? "自动" : "手动"}
               </span>
             </span>

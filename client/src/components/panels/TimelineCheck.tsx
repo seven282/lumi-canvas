@@ -126,7 +126,7 @@ export function TimelineCheck(props: {
                       <span className="font-medium text-danger"> · {row.issues.join("、")}</span>
                     )}
                   </RowButton>
-                  <span className="shrink-0 text-caption tabular-nums text-dim">
+                  <span className="shrink-0 text-xs tabular-nums text-dim">
                     {formatTimecode(ranges[i]?.start ?? 0)}
                   </span>
                 </li>

@@ -118,7 +118,7 @@ export function UiTokensTab(props: {
         <div key={label} className="flex flex-col items-center gap-1">
           <span aria-hidden="true" className="block rounded-micro bg-accent-soft"
             style={{ width: Math.max(4, design.theme.space * mult), height: Math.max(4, design.theme.space * mult) }} />
-          <span className="text-caption tabular-nums text-dim">{label} {Math.round(design.theme.space * mult)}</span>
+          <span className="text-xs tabular-nums text-dim">{label} {Math.round(design.theme.space * mult)}</span>
         </div>
       ))}
     </div>
@@ -128,7 +128,7 @@ export function UiTokensTab(props: {
     <p className="text-xs font-semibold text-dim">iOS 字阶（导出令牌同名）</p>
     {IOS_TYPE_SCALE.map((scale) => (
       <p key={scale.key} className="flex items-baseline gap-2">
-        <span className="w-19 shrink-0 text-caption tabular-nums text-dim">{scale.label} {scale.size}</span>
+        <span className="w-19 shrink-0 text-xs tabular-nums text-dim">{scale.label} {scale.size}</span>
         <span style={{ fontSize: Math.min(scale.size, 28), fontWeight: scale.weight, lineHeight: 1.3 }}>健康 Health</span>
       </p>
     ))}

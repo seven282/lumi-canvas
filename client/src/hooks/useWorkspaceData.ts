@@ -9,7 +9,7 @@ import {
 import { type Board, type CanvasEdge, type CanvasNode } from "../lib/types";
 import { usePresence } from "./usePresence";
 import { fetchAllPages } from "../lib/paging";
-import { reconcileNodeIndex } from "../lib/node-index";
+import { reconcileNodeIndex, reconcileNodes, type NodesCache } from "../lib/node-index";
 import { clearDecodeCache } from "../lib/image-cache";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useCallback, useMemo, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
@@ -418,16 +418,15 @@ export function useWorkspaceData(props: {
     wasOnlineRef.current = isOnline;
   }, [isOnline]);
 
-  const nodes = useMemo(
-    () =>
-      serverNodes
-        .filter((n) => !pendingDeleteIds.has(n.id))
-        .map((n) => {
-          const o = overrides[n.id];
-          return o ? { ...n, ...o } : n;
-        }),
-    [serverNodes, overrides, pendingDeleteIds],
-  );
+  // Incremental visible list (#364): drag frames patch only the
+  // overridden entries; see lib/node-index reconcileNodes.
+  const nodesCacheRef = useRef<NodesCache | null>(null);
+  const nodes = useMemo(() => {
+    nodesCacheRef.current = reconcileNodes(
+      nodesCacheRef.current, serverNodes, overrides, pendingDeleteIds,
+    );
+    return nodesCacheRef.current.nodes;
+  }, [serverNodes, overrides, pendingDeleteIds]);
   // Incremental index (review #364): drag frames patch one
   // entry instead of rebuilding the whole map; unchanged
   // entry sets keep the previous map identity.

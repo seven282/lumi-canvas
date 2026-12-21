@@ -26,7 +26,6 @@ export function templateVarsOf(text: string): TemplateVar[] {
   }));
 }
 
-
 /** Fill placeholders from values, falling back to each default.
  *  A variable with neither stays visible as {{name}} so the user
  *  notices before generating instead of silently dropping it. */

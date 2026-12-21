@@ -55,7 +55,7 @@ export function AdvancedFold(props: {
         <SlidersHorizontal size={15} className="shrink-0" />
         {label}
         {props.hint && (
-          <span className="min-w-0 flex-1 truncate text-right text-caption font-normal" title={props.hint}>
+          <span className="min-w-0 flex-1 truncate text-right text-xs font-normal" title={props.hint}>
             {props.hint}
           </span>
         )}

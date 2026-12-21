@@ -4,7 +4,7 @@ import { api } from "../api";
 import { clamp } from "../lib/primitives";
 import { hasCardImage } from "../lib/card-layers";
 import { mergeDuplicateData } from "../lib/reliability";
-import { nextSearchHitId } from "../lib/core";
+import { nextSearchHitId } from "../lib/search-hits";
 import { imageAverageHash, hashDistance } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
 import { isHidden } from "../lib/node-utils";

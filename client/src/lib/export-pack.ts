@@ -2,7 +2,7 @@
   // storyboard CSV / shot prompt pack, all from the same card summaries.
 import { localeTag } from "./i18n";
 import { csvCell, parseDurationSeconds } from "./primitives";
-import { stripLeadingTitle } from "./core";
+import { stripLeadingTitle } from "./primitives";
 import { KIND_META } from "./kind-meta";
 import {
 audioLabel, edgeDisplayLabel,
@@ -282,7 +282,6 @@ export function buildProjectData(
     })),
   };
 }
-
 
 export function buildCsv(
   nodes: CanvasNode[],

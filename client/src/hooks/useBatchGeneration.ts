@@ -121,6 +121,5 @@ export function useBatchGeneration(props: {
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
 
-
   return { runBatchOutpaint, runPromptAb, runBatchStyleUnify };
 }

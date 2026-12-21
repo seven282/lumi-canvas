@@ -1,7 +1,5 @@
-// Card-internal layers + shape/text styles (v1.2.2 split from
-// lib/core.ts): shape style, overlay/builtin layers, blend modes,
-// font presets and curved-text layout. Pure logic, unit-tested;
-// core.ts re-exports everything here so existing imports hold.
+// Card-internal layers + shape/text styles: shape style,
+// overlay/builtin layers, blend modes, font presets, curved text.
 import { MAX_OVERLAY_LAYERS } from "./constants";
 import { clamp, safeColor } from "./primitives";
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_INK, CONTENT_PAPER, CONTENT_SHAPE_FILL } from "./tokens";
@@ -177,7 +175,6 @@ export function newOverlayLayer(type: "text" | "shape", count: number): OverlayL
     y: type === "text" ? clamp(0.85 - (count % 3) * 0.05, 0.1, 0.95) : clamp(0.5 + (count % 3) * 0.04, 0.1, 0.9),
   };
 }
-
 
 /** Parse caches (v1.5.4): cardLayersOf runs for every visible card
  *  on every render (drag frames included) and used to JSON.parse
@@ -402,7 +399,6 @@ export function cardLayerOf(node: LayerNodeInput, id: string): CardLayer | null 
 export function builtinStateOf(node: LayerNodeInput, id: string): BuiltinLayerState {
   return parseLayerState(node.data)[id] ?? {};
 }
-
 
 // ---- Blend modes, fonts, curved text (layer effects) ---------------
 export const BLEND_MODES = [

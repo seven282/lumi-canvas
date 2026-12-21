@@ -1,11 +1,5 @@
-// Search index (v1.2.0 split from lib/core.ts): normalised
-// per-card text built once per board change, ranked query over it.
-// Pure logic, unit-tested via core re-export.
-
-/* Search index: normalised per-card text built once per board change
-   (useMemo), so each keystroke is a scan over pre-lowercased strings
-   instead of re-joining every field of every card. Ranking keeps the
-   old order: title prefix > title > tags > kind > fields. */
+/* Search index: normalised per-card text built once per board
+   change; ranking title prefix > title > tags > kind > fields. */
 export interface SearchIndexEntry {
   id: number;
   title: string;

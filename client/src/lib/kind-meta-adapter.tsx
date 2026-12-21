@@ -1,7 +1,7 @@
 // IP-Adapter / InstantID card-kind entries (v1.4.0 split from
 // kind-meta.tsx): spread into KIND_META there, one registry.
 import { Blend, ScanFace } from "lucide-react";
-import type { KindMetaEntry } from "./kind-meta";
+import type { KindMetaEntry } from "./kind-meta-entry";
 
 export const ADAPTER_KIND_META: Record<"ipadapter" | "instantid", KindMetaEntry> = {
 ipadapter: {

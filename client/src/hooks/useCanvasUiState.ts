@@ -481,7 +481,6 @@ export function useCanvasUiState() {
     [showNotice],
   );
 
-
   /** Pin a card's edges as locked reference guides （参考线锁定）. */
   const lockGuidesFor = useCallback(
     (node: CanvasNode) => {

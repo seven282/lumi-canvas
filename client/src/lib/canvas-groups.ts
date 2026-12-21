@@ -100,7 +100,6 @@ export interface LockedGuide {
   pos: number;
 }
 
-
 /** Guides pinned from a card: its left/right edges (vertical
  *  lines) and top/bottom edges (horizontal lines). */
 export function guidesFromRect(rect: {

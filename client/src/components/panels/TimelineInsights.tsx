@@ -88,7 +88,7 @@ export function EmotionCurve(props: {
           );
         })}
       </svg>
-      <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-caption text-dim">
+      <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-dim">
         {points.map((point, i) => (
           <span key={i} className="tabular-nums">
             {i + 1}镜 {point.label}
@@ -118,7 +118,7 @@ export function ExportNamingPicker(props: {
       role="group"
       aria-label="导出命名规则"
     >
-      <span className="text-caption font-medium text-dim">
+      <span className="text-xs font-medium text-dim">
         导出命名
       </span>
       {EXPORT_NAMING_RULES.map((item) => (
@@ -130,7 +130,7 @@ export function ExportNamingPicker(props: {
           onClick={() => pick(item.key)}
         />
       ))}
-      <span role="status" className="text-caption tabular-nums text-dim">
+      <span role="status" className="text-xs tabular-nums text-dim">
         如 {exportFileName(props.boardName || "未命名项目", "分镜表", "csv", rule)}
       </span>
     </div>

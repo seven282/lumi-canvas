@@ -8,6 +8,7 @@
 import {
 initialLottiePlayback,
 lottieIsPlaying,
+lottiePauseReason,
 reduceLottiePlayback,
 } from "../lib/lottie-playback";
 import { prefersReducedMotion } from "../lib/motion";
@@ -76,5 +77,5 @@ export function useLottiePlayback() {
   }, [host]);
 
   const toggle = useCallback(() => dispatch({ type: "toggle" }), []);
-  return { playing: lottieIsPlaying(state), toggle, observeRef: setHost };
+  return { playing: lottieIsPlaying(state), pauseReason: lottiePauseReason(state), toggle, observeRef: setHost };
 }

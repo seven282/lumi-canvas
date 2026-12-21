@@ -5,7 +5,6 @@ import { copyTextCompat } from "./compat";
 /** Copy with old-WebView fallback (lib/compat.ts, v1.6.1). */
 export const copyText = copyTextCompat;
 
-
 export const GENERATABLE_KINDS: Kind[] = ["subject", "character", "shot", "image", "prompt"];
 
 export interface BoardStateSnapshot {

@@ -11,8 +11,8 @@ import { requestSaveTarget, saveBlob, saveNoticeText } from "../lib/save-file";
 import { drawWatermark, normalizeWatermark, type WatermarkPosition } from "../lib/watermark";
 import { canvasToFormatBlob, filenameForFormat, formatMeta, type ImageFormat } from "../lib/image-format";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
-import type { PngExportDialogProps } from "../components/panels/PngExportDialog";
 import { applyNodeEdgePatch } from "../lib/board-patch";
+import type { PngExportDialogProps } from "../components/panels/PngExportProps";
 import { CONTENT_CHECKER, CONTENT_PAPER, CONTENT_PREVIEW_DARK } from "../lib/tokens";
 export function usePngExport(props: PngExportDialogProps) {
   const { node } = props;

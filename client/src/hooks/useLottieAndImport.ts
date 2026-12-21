@@ -1,6 +1,6 @@
 import { api } from "../api";
 import { fetchLottieText } from "../components/panels/AnimSections";
-import { planImportBatch, importGridSpot } from "../lib/core";
+import { planImportBatch, importGridSpot } from "../lib/import-files";
 import { sanitizeFileBase } from "../lib/primitives";
 import { KIND_META } from "../lib/kind-meta";
 import { parseLottieJson, buildLottieHtmlPage, lottieSettingsOf } from "../lib/lottie";

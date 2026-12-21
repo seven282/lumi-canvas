@@ -409,7 +409,6 @@ export function placeholderLottie(name = "animation"): Record<string, unknown> {
 // One Lottie card exported as a page: animation JSON embedded,
 // player referenced from CDN (the standard lottie-web embed).
 
-
 export function buildLottieHtmlPage(opts: {
   title: string;
   animationJson: string;

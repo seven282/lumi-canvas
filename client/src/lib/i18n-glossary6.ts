@@ -105,5 +105,5 @@ Key 已清空，重新填=Key was cleared — enter it again|改地址后需重�
 加载更多主体资产包=Load more subject packs
 加载更多回收站项目=Load more trash items
 跨项目资产共=Cross-project assets: |件，只载入了前= items, only the first |件，搜不到时去资产库里找。= loaded; if search misses, check the asset library.|个主体（共= subjects (of |件资产，只载入前= assets, only the first |张无效卡已跳过= invalid cards skipped|个非文本字段已跳过= non-text fields skipped|条无效连线已跳过= invalid links skipped|正在打包图片=Packing images
-|修复托管 CI 的 BYOK 特权模块解析，门禁全绿=Fixed hosted CI BYOK privileged module resolution; all gates green
+|代码审查剩余项续攻：core 拆完、AST lint、令牌收尾=Review follow-ups: core split done, AST lint, token cleanup
 `;

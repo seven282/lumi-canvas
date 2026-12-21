@@ -15,7 +15,6 @@ export interface ErrorReport {
   durationMs: number;
 }
 
-
 /** Session-scoped reporter: same message once, hard cap overall. */
 export function createErrorReporter(
   send: (report: ErrorReport) => void,

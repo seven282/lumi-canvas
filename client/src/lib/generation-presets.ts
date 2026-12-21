@@ -1,13 +1,9 @@
 // Generation seed reuse + parameter presets （种子复用 / 参数
-// 预设保存， v1.2.3). The hosted image model takes no seed
-// parameter, so the seed is recorded on the card (data.genSeed),
-// written into the composed prompt, and remembered per device —
-// reusing the same seed with the same instruction and reference
-// is the closest reproducible recipe this pipeline offers, and
-// the recipe travels with prompt-pack / ComfyUI exports where a
-// real seed field exists. Presets bundle instruction +
-// orientation + seed + reference toggle under a name, saved on
-// this device (prefs.ts).
+// 预设， v1.2.3). The hosted model takes no seed parameter, so
+// the seed is recorded on the card (data.genSeed), written into
+// the prompt and remembered per device; it travels with
+// prompt-pack / ComfyUI exports where a real seed field exists.
+// Presets bundle instruction + orientation + seed + reference.
 
 import { GEN_PRESETS_CAP } from "./constants";
 export { GEN_PRESETS_CAP };
@@ -24,7 +20,6 @@ export interface GenPreset {
   referenceWeight?: number;
   styleStrength?: number;
 }
-
 
 /** Normalise a typed seed: digits only, up to 10 of them (the
  *  ComfyUI seed range), empty stays empty (= no seed). */
@@ -175,3 +170,12 @@ export function compareGenPresets(
     differs: va !== vb,
   }));
 }
+
+// Multi-angle generation presets.
+export const ANGLE_DEFS = [
+  { key: "front", label: "正面", slot: "slotFront", instruction: "front view, facing the camera straight on, full body, character turnaround sheet style, plain clean background" },
+  { key: "side", label: "侧面", slot: "slotSide", instruction: "side profile view, facing left, full body, character turnaround sheet style, plain clean background" },
+  { key: "back", label: "背面", slot: "slotBack", instruction: "back view, seen from behind, full body, character turnaround sheet style, plain clean background" },
+  { key: "top", label: "俯视", slot: "", instruction: "top-down high angle view looking down at the character, full body, plain clean background" },
+  { key: "expressions", label: "表情集", slot: "slotExpressions", instruction: "expression sheet, same character head in a 3x3 grid with nine different expressions, plain clean background" },
+] as const;

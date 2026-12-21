@@ -1,7 +1,7 @@
 // Component engineering (v1.3.3): UI code exports split verbatim from
 // useExports.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { parseDesign } from "../lib/ui-design-io";
-import { resolveCodeExportTarget, buildImagePageHtml } from "../lib/core";
+import { resolveCodeExportTarget, buildImagePageHtml } from "../lib/export-target";
 import { makeZipBlobAsync } from "../lib/zip-async";
 import { sanitizeFileBase } from "../lib/primitives";
 import type { ZipEntry } from "../lib/zip";

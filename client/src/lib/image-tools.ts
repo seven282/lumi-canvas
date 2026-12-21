@@ -199,7 +199,6 @@ export async function processImageFile(file: File): Promise<ProcessedImage> {
   }
 }
 
-
 export async function canvasToUpload(canvas: HTMLCanvasElement): Promise<{
   dataBase64: string;
   mimeType: string;
@@ -268,8 +267,7 @@ export async function canvasToUpload(canvas: HTMLCanvasElement): Promise<{
  * whatever differs from the border colour. The export dialog adds
  * brush repair （擦除 / 补回） on top of this alpha.
  */
-/** DOM wrapper: rasterise the image, then run the pure pixel
- *  engine (lib/core.ts, unit-tested) over the result. */
+/** DOM wrapper: rasterise, then run the pure cutout engine. */
 export function computeCutout(
   img: HTMLImageElement,
   opts: CutoutOptions,

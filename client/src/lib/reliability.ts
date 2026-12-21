@@ -1,9 +1,5 @@
-// Reliability engine (v1.3.9 review split): offline queue, retry
-// policy, crash-draft expiry, ops log, board diff, duplicate merge
-// and perf assessment — split verbatim out of lib/core.ts so every
-// source file stays under the 700-line cap. core.ts re-exports this
-// module; existing imports hold. Pure logic, unit-tested in
-// tests/reliability.test.ts.
+// Reliability engine: offline queue, retry policy, crash-draft
+// expiry, ops log, board diff, duplicate merge, perf assessment.
 import { OFFLINE_QUEUE_CAP, OPS_LOG_CAP } from "./constants";
 import { parseTags } from "./primitives";
 
@@ -34,7 +30,6 @@ export interface OfflineQueueEntry {
   queuedAt: number;
   label: string;
 }
-
 
 /** Enqueue with coalescing: repeated edits of the same card collapse
  *  into the newest payload (position drags / typing bursts offline
@@ -241,7 +236,6 @@ export function summarizeOps(log: OpsLogEntry[]): {
     slowestMs: log.reduce((m, e) => Math.max(m, e.durationMs), 0),
   };
 }
-
 
 /** Stable content hash of a card's data record (sorted keys, FNV-1a).
  *  The server computes the same hash for snapshot previews so the

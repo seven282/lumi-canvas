@@ -1,7 +1,8 @@
 // Pure per-card helpers shared by canvas, panels, search and exports:
 // colour/tags/flags, shot ordering, frame membership, edge labels and
 // the one-line summary every surface shows for a card.
-import { isCardLocked, stripLeadingTitle } from "./core";
+import { isCardLocked } from "./card-lock";
+import { stripLeadingTitle } from "./primitives";
 import { parseTags } from "./primitives";
 import { lottieSummaryOf } from "./lottie";
 import { CARD_COLORS, CONTENT_BRAND } from "./tokens";
@@ -39,11 +40,10 @@ export function isLocked(node: CanvasNode): boolean {
 /** Layer lock （卡片锁定）: card can be selected but not dragged
  *  or resized until unlocked from the card top bar. Deleting a
  *  locked card still follows the normal trash flow (recoverable).
- *  Flag + batch rules live in lib/core (unit-tested). */
+ *  Flag + batch rules live in lib/card-lock (unit-tested). */
 export function isLayerLocked(node: CanvasNode): boolean {
   return isCardLocked(node.data);
 }
-
 
 /** Main editable text field per kind, for the 文字 layer editor. */
 export function primaryTextFieldOf(kind: Kind): { key: string; label: string } {
@@ -63,7 +63,6 @@ export function primaryTextFieldOf(kind: Kind): { key: string; label: string } {
     default: return { key: "note", label: "备注" };
   }
 }
-
 
 export function rotationOf(node: CanvasNode): number {
   const v = Number(node.data.rotation);
@@ -88,7 +87,6 @@ export function waveformPeaks(node: CanvasNode): number[] {
   // Deterministic placeholder bars for an empty audio card.
   return Array.from({ length: 40 }, (_, i) => 18 + ((i * 37) % 55));
 }
-
 
 
 export const SLOT_DEFS = [
@@ -137,7 +135,6 @@ export function shotSeqLabel(node: CanvasNode, index: number): string {
   const n = Number.isFinite(seq) && seq > 0 ? seq : index + 1;
   return String(n).padStart(2, "0");
 }
-
 
 /** Cards whose centre sits inside a frame belong to that group. */
 export function frameMembers(frame: CanvasNode, nodes: CanvasNode[]): CanvasNode[] {

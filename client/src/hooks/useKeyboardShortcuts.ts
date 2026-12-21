@@ -1,6 +1,6 @@
 import type { MenuKey } from "./useCanvasUiState";
 import { type BoardStateSnapshot, type ContextMenuState } from "../lib/app-shared";
-import { classifyImportFile } from "../lib/core";
+import { classifyImportFile } from "../lib/import-files";
 import { KIND_META } from "../lib/kind-meta";
 import { frameMembers, isLayerLocked } from "../lib/node-utils";
 import { type UseMutationResult } from "@tanstack/react-query";

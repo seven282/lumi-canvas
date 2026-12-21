@@ -2,7 +2,6 @@
 // (review #349): scale caps, bounded concurrency, corridor
 // obstacle lookup. Unit-tested without a DOM.
 
-
 /** Export canvas caps (review 154): side ≤4096 AND area ≤4096×2048
  *  (~33MB RGBA) — a square board used to reach 4096² (~67MB) and
  *  OOM old phones. `capped` tells the caller to warn the user the

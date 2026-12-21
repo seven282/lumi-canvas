@@ -20,7 +20,6 @@ export function patchBoardData(
   };
 }
 
-
 /** Insert-or-replace nodes by id (create/duplicate/clone results),
  *  so a mutation that already returned the node does not need a
  *  full-board refetch (code-review item 9). Null = no cache. */

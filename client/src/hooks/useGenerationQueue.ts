@@ -1,7 +1,7 @@
 // Generation queue hook — see docs/COMPONENTS.md.
 import { api } from "../api";
 import { type GenJob, type BatchGenState, GENERATABLE_KINDS } from "../lib/app-shared";
-import { shouldAutoRetryGeneration } from "../lib/core";
+import { shouldAutoRetryGeneration } from "../lib/generation-queue";
 import { classifyGenerationFailure } from "../lib/generation-failure";
 import { generationPriorityLabel, prioritizeGenerationTargets } from "../lib/generation-queue";
 import { batchVariantJobs } from "../lib/style-presets";
@@ -213,7 +213,6 @@ export function useGenerationQueue(props: {
     },
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
-
 
   return { runGenerationQueue, runBatchGenerate, runBatchVariants };
 }

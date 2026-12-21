@@ -122,7 +122,7 @@ export function LockSection(input: {
                           <ImagePlus size={17} />
                         </span>
                       )}
-                      <span className="block py-1 text-caption font-medium">
+                      <span className="block py-1 text-xs font-medium">
                         {slot.label}
                         {target ? "" : " · 空"}
                       </span>

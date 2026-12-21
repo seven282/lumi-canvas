@@ -5,7 +5,7 @@
 // that explains the interception via toast instead of navigating.
 // Pointer events stop here so clicking a link never drags or
 // re-selects the card underneath.
-import { splitLinkSegments } from "../../lib/link-safety";
+import { isOpenableLink, splitLinkSegments } from "../../lib/link-safety";
 import { Pressable } from "./Button";
 
 export const BLOCKED_LINK_NOTICE =
@@ -23,7 +23,7 @@ export function LinkifiedText({
     <>
       {segments.map((segment, i) => {
         if (segment.type === "text") return <span key={i}>{segment.text}</span>;
-        if (segment.kind === "blocked" || !segment.href) {
+        if (!isOpenableLink(segment.href) || !segment.href) {
           return (
             <Pressable
               key={i}

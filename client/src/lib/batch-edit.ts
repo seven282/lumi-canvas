@@ -110,3 +110,14 @@ export function batchResizePatches(
     return { id: t.id, w: clampSize(w, 40), h: clampSize(h, 24) };
   });
 }
+
+// ---- Batch tags (rename/resize/color live in lib/batch-edit) ----
+export function batchTags(existing: string[], add: string[], remove: string[]): string[] {
+  const drop = new Set(remove);
+  const out: string[] = [];
+  for (const t of [...existing, ...add]) {
+    const tag = t.trim().slice(0, 24);
+    if (tag && !drop.has(tag) && !out.includes(tag)) out.push(tag);
+  }
+  return out.slice(0, 12);
+}

@@ -12,7 +12,6 @@ export function loadImageElement(src: string): Promise<HTMLImageElement> {
   });
 }
 
-
 // Perceptual average-hash for duplicate-image detection: same picture
 // uploaded twice (or lightly recompressed) hashes nearly identically.
 export async function imageAverageHash(url: string): Promise<string | null> {
@@ -55,7 +54,6 @@ export function hashDistance(a: string, b: string): number {
   }
   return d;
 }
-
 
 // ---- Image editing helpers (crop / annotate / upscale) ----
 

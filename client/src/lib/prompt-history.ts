@@ -7,7 +7,6 @@
 // (the same field the inspector, prompt pack, ComfyUI workflow
 // and video prompts already read).
 
-
 import { PROMPT_FAVORITES_CAP, PROMPT_HISTORY_CAP } from "./constants";
 export { PROMPT_FAVORITES_CAP, PROMPT_HISTORY_CAP };
 /** Most-recent-first, de-duplicated (case-insensitive), capped.

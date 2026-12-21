@@ -1,27 +1,16 @@
 // Card-kind registry: label, icon, default size/colour/title and the
 // property-form fields for every card kind. Single source used by the
 // toolbar, asset list, inspector, search and exports (docs/COMPONENTS.md).
-import type { ReactNode } from "react";
 import {
 AudioLines, CirclePlay, Clapperboard, FileText, Fingerprint,
 Frame, ImagePlus, LayoutDashboard, MessageSquarePlus, PersonStanding,
 Shapes, StickyNote, Type,
 } from "lucide-react";
 import { VIDEO_MODELS } from "./video";
-import type { FieldDef, Kind } from "./types";
+import type { Kind } from "./types";
 import { ADAPTER_KIND_META } from "./kind-meta-adapter";
+import type { KindMetaEntry } from "./kind-meta-entry";
 import { CONTENT_INK, CONTENT_SHAPE_FILL } from "./tokens";
-
-export interface KindMetaEntry {
-label: string;
-icon: ReactNode;
-w: number;
-h: number;
-color: string;
-defaultTitle: string;
-defaultData?: Record<string, string>;
-fields: FieldDef[];
-}
 
 export const KIND_META: Record<Kind, KindMetaEntry> = {
 text: {

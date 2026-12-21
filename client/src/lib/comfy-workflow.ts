@@ -48,7 +48,6 @@ export function oneOf(raw: string | undefined, options: string[], fallback: stri
   return options.includes(v) ? v : fallback;
 }
 
-
 export function buildComfyWorkflow(
   boardName: string,
   nodes: CanvasNode[],

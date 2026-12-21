@@ -22,7 +22,7 @@ export function UiSafeAreaControls(props: {
   const touchIssues = touchTargetIssues(props.design).length;
   return (
     <>
-      <span className="ml-1 text-caption font-medium text-dim">
+      <span className="ml-1 text-xs font-medium text-dim">
         安全区
       </span>
       <Chip

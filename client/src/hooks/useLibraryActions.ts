@@ -1,6 +1,6 @@
 import { api } from "../api";
 import { type ExportScope, type GenJob, type BatchGenState } from "../lib/app-shared";
-import { ANGLE_DEFS } from "../lib/core";
+import { ANGLE_DEFS } from "../lib/generation-presets";
 import { clamp, sanitizeFileBase } from "../lib/primitives";
 import { type AlignMode, planAlign } from "../lib/layout-smart";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
@@ -216,7 +216,6 @@ export function useLibraryActions(props: {
     },
     [activeBoardId, nodeById, invalidateBoard, patchBoard, showNotice],
   );
-
 
   /** True multi-angle generation: one referenced generation per
    *  chosen view （正/侧/背/俯视/表情集）, landing as titled cards and

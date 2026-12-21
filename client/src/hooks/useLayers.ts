@@ -1,4 +1,4 @@
-import { cardLockBatchTarget } from "../lib/core";
+import { cardLockBatchTarget } from "../lib/card-lock";
 import { type BuiltinLayerState, parseLayerState, type OverlayLayer, parseOverlayLayers, serializeOverlayLayers, MAX_OVERLAY_LAYERS, newOverlayLayer, cardLayersOf } from "../lib/card-layers";
 import { clamp } from "../lib/primitives";
 import { isPinned, isLayerLocked } from "../lib/node-utils";

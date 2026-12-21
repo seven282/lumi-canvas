@@ -1,5 +1,5 @@
 import { api } from "../api";
-import { classifyImportFile } from "../lib/core";
+import { classifyImportFile } from "../lib/import-files";
 import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import { processImageFile } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";

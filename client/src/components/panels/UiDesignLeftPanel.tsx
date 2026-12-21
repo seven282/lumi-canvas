@@ -106,8 +106,8 @@ export function UiDesignLeftPanel(props: {
               <RowButton  aria-label={`选中图层「${el.name}」`} variant="bare" title={`${el.name} ${ELEMENT_LABELS[el.type]}`} className="flex-1 min-w-0 truncate"
                 onClick={() => { setSelectedId(el.id); setMobileView("canvas"); }}>
                 {el.name}
-                <span className="ml-1.5 text-caption font-normal text-dim">{ELEMENT_LABELS[el.type]}</span>
-                {el.note.trim() && <span className="ml-1.5 text-caption font-normal text-accent" title={el.note}>注</span>}
+                <span className="ml-1.5 text-xs font-normal text-dim">{ELEMENT_LABELS[el.type]}</span>
+                {el.note.trim() && <span className="ml-1.5 text-xs font-normal text-accent" title={el.note}>注</span>}
               </RowButton>
               <IconButton  aria-label={`${el.hidden ? "显示" : "隐藏"}图层「${el.name}」`} size={24} shape="square" className="shrink-0"
                 onClick={() => patchElement(el.id, { hidden: !el.hidden })}>
