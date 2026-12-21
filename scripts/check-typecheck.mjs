@@ -29,7 +29,7 @@ if (!existsSync(tscBin)) {
   process.exit(0);
 }
 
-function runTsc(args, label) {
+/** @param {string[]} args @param {string} label */ function runTsc(args, label) {
   const run = spawnSync("bun", [tscBin, "--noEmit", ...args], { cwd: root, stdio: "inherit" });
   if (run.status !== 0) {
     console.error(`typecheck 未通过：${label}`);
@@ -47,7 +47,7 @@ if (existsSync(realSdkTypes)) {
 } else {
   ensureSdkStub(root);
   const subsetConfig = join(root, ".typecheck-tsconfig.json");
-  const paths = {
+  /** @type {Record<string,string[]>} */ const paths = {
     "@hatch/space-sdk": ["./scripts/sdk-type-shim.d.ts"],
     "@hatch/space-sdk/client": ["./scripts/sdk-type-shim.d.ts"],
     "@hatch/space-sdk/fields": ["./scripts/sdk-type-shim.d.ts"],
@@ -57,7 +57,7 @@ if (existsSync(realSdkTypes)) {
   // Legacy-workflow CI (CI #216): map each absent type
   // package to its in-repo shim; installed = real types.
   const shimsUsed = ["sdk-type-shim"];
-  const TYPE_SHIMS = [
+  /** @type {[string,Record<string,string>][]} */ const TYPE_SHIMS = [
     ["@types/react", { react: "./scripts/react-type-shim.d.ts",
       "react/jsx-runtime": "./scripts/react-type-shim.d.ts" }],
     ["@types/react-dom", { "react-dom": "./scripts/react-dom-type-shim.d.ts",
@@ -67,7 +67,7 @@ if (existsSync(realSdkTypes)) {
   for (const [pkg, map] of TYPE_SHIMS) {
     if (existsSync(join(root, `node_modules/${pkg}/package.json`))) continue;
     for (const [spec, shim] of Object.entries(map)) paths[spec] = [shim];
-    shimsUsed.push(`${Object.values(map)[0].split("/").pop()}（${pkg} 未安装）`);
+    shimsUsed.push(`${(Object.values(map)[0] ?? "").split("/").pop()}（${pkg} 未安装）`);
   }
   writeFileSync(subsetConfig, JSON.stringify({
     extends: "./tsconfig.base.json",

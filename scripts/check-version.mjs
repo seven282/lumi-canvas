@@ -1,5 +1,5 @@
 // Version consistency: VERSION, package.json, APP_VERSION in
-// client/src/lib/core.ts, the newest CHANGELOG heading and the
+// client/src/lib/constants.ts, the newest CHANGELOG heading and the
 // README version badges (Chinese README.md + English
 // README.en.md, v1.6.38) must agree, so every release syncs
 // both GitHub READMEs. Also guards README facts that drifted
@@ -9,19 +9,19 @@
 // the carry rule stated as 满 100 / "carries at 100".
 import { readdirSync, readFileSync } from "node:fs";
 
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+/** @param {string} path */ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const version = read("VERSION").trim();
 const pkg = JSON.parse(read("package.json"));
 const readme = read("README.md");
 const readmeEn = read("README.en.md");
-const badge = (text) => text.match(/badge\/version-(\d+\.\d+\.\d+)-/)?.[1];
+/** @param {string} text */ const badge = (text) => text.match(/badge\/version-(\d+\.\d+\.\d+)-/)?.[1];
 
 const found = {
   VERSION: version,
   // package.json is rewritten by the Space runtime on build and
   // may carry no version locally; when present it must match.
   ...(pkg.version ? { "package.json": pkg.version } : {}),
-  APP_VERSION: read("client/src/lib/core.ts").match(/APP_VERSION = "([^"]+)"/)?.[1],
+  APP_VERSION: read("client/src/lib/constants.ts").match(/APP_VERSION = "([^"]+)"/)?.[1],
   "CHANGELOG 最新条目": read("CHANGELOG.md").match(/^## \[([^\]]+)\]/m)?.[1],
   "README 版本徽章": badge(readme),
   "README.en 版本徽章": badge(readmeEn),
@@ -92,7 +92,7 @@ if (problems.length > 0) {
   const domains = readdirSync(new URL("../server/src/actions", import.meta.url))
     .filter((f) => f.endsWith(".ts"))
     .map((f) => f.replace(/\.ts$/, ""));
-  for (const [label, text] of [["README", readme], ["README.en", readmeEn]]) {
+  for (const [label, text] of /** @type {[string,string][]} */ ([["README", readme], ["README.en", readmeEn]])) {
     for (const d of domains) {
       if (!text.includes(d)) {
         problems.push(`${label} 架构清单漏域文件 ${d}（actions/ 实际 ${domains.length} 个）`);

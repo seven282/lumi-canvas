@@ -20,7 +20,6 @@ export interface XmemlShot extends EdlShot {
   data: { transition?: string; note?: string; dialogue?: string };
 }
 
-
 /** <rate> block at the shared 25fps, non-drop-frame. */
 const rate = (indent: string) => [
   `${indent}<rate>`,

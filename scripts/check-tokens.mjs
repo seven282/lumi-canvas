@@ -37,7 +37,7 @@ for (const name of readdirSync(stylesDir).filter((f) => f.endsWith(".css"))) {
     problems.push(`${name}: ${m[1]}: ${m[2]} 是字面值，改用 var(--text-…) / var(--radius-…)`);
   }
   for (const m of text.matchAll(/\bbox-shadow:\s*([^;]*\brgba?\([^;]*);/g)) {
-    problems.push(`${name}: box-shadow 含原始色 ${m[1].trim()}，改用 var(--shadow-…)`);
+    problems.push(`${name}: box-shadow 含原始色 ${(m[1] ?? "").trim()}，改用 var(--shadow-…)`);
   }
   // Layer + motion literals belong to the token scales (v1.6.30).
   const bare = text.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -52,13 +52,13 @@ for (const name of readdirSync(stylesDir).filter((f) => f.endsWith(".css"))) {
 // Component layer (v1.6.29): no raw hex, no Tailwind palette
 // colours, no arbitrary font sizes, no rounded-2xl/3xl (the
 // radius scale tops out at xl; cards are rounded-card).
-function walk(dir) {
+/** @param {string} dir @returns {string[]} */ function walk(dir) {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
     return e.isDirectory() ? walk(rel) : [rel];
   });
 }
-const BANNED_COMPONENT = [
+/** @type {[RegExp,string][]} */ const BANNED_COMPONENT = [
   [/#[0-9a-fA-F]{6}\b/g, "原始色值，改用 var(--…) 令牌或 lib/tokens.ts 的 CONTENT_* 常量"],
   [
     /\b(?:bg|text|border|ring|fill|stroke|from|to|via)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d+)?(?:\/\d+)?\b/g,
@@ -205,7 +205,7 @@ console.log(`令牌覆盖通过：tokens.css 定义 ${tokenCount} 个色值，�
 // holds no keyframes, and motion.css keyframes animate only
 // compositor-friendly properties (transform/opacity/box-shadow),
 // which older Android WebViews handle without jank.
-const readStyle = (name) => readFileSync(join(stylesDir, name), "utf8");
+/** @param {string} name */ const readStyle = (name) => readFileSync(join(stylesDir, name), "utf8");
 const layerProblems = [];
 const indexCss = readStyle("index.css");
 const order = [
@@ -215,7 +215,7 @@ const order = [
   "components-forms.css", "chrome.css",
 ];
 const positions = order.map((name) => indexCss.indexOf(`./${name}`));
-if (positions.some((pos) => pos < 0) || positions.some((pos, i) => i > 0 && pos < positions[i - 1])) {
+if (positions.some((pos) => pos < 0) || positions.some((pos, i) => i > 0 && pos < (positions[i - 1] ?? 0))) {
   layerProblems.push("index.css 导入顺序必须是 tokens -> base -> motion -> components-* -> chrome");
 }
 const tokensCss = readStyle("tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");

@@ -11,10 +11,11 @@ import { checkSizes } from "./lint-sizes.mjs";
 import { checkImportCycles } from "./lint-graph.mjs";
 import { checkCopyHonesty } from "./lint-copy.mjs";
 import { checkCountRatchets } from "./lint-ratchets.mjs";
+import { checkHooksDeps } from "./lint-ast.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 
-function walk(dir) {
+/** @param {string} dir @returns {string[]} */ function walk(dir) {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
     return e.isDirectory() ? walk(rel) : [rel];
@@ -26,11 +27,11 @@ const srcFiles = [
   ...walk("server/src"),
 ].filter((f) => /\.(ts|tsx)$/.test(f));
 
-const problems = [];
-const fail = (file, line, rule, detail) =>
+/** @type {string[]} */ const problems = [];
+/** @param {string} file @param {number} line @param {string} rule @param {string} detail */ const fail = (file, line, rule, detail) =>
   problems.push(`${file}:${line} [${rule}] ${detail}`);
 
-const BANNED = [
+/** @type {[RegExp,string,string][]} */ const BANNED = [
   [/:\s*any\b|as\s+any\b|<any>|\bany\[\]|Array<any>|Record<[^>]*,\s*any>/, "no-any", "禁止 any，用精确类型或 unknown + 收窄"],
   [/@ts-ignore|@ts-nocheck/, "no-ts-suppress", "禁止 @ts-ignore/@ts-nocheck"],
   [/\bconsole\.(log|debug|info|warn|error)\s*\(/, "no-console", "禁止 console，错误走运行状态日志（reportOps）"],
@@ -50,7 +51,7 @@ const BANNED = [
 
 // File-size ratchets: only ever lowered. App/composition and the
 // split modules stay split; new code goes in a new module.
-const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
+/** @type {[string,number][]} */ const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
   ["client/src/lib/canvas-png.ts", 530], ["client/src/lib/image-tools.ts", 460], // review #349 split ["server/src/core.ts", 595],
   ["client/src/components/canvas/cards/CardTopBar.tsx", 573], ["client/src/hooks/useImageEditorSave.ts", 145],
   ["client/src/hooks/useImportFile.ts", 140], ["client/src/hooks/useGenPresets.ts", 75],
@@ -58,11 +59,10 @@ const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
   ["server/src/actions/ops-trash.ts", 335], ["client/src/lib/ai-chat-note.ts", 62], // v1.6.48 restore guard
   ["client/src/App.tsx", 565], // v1.6.17 useAppReminders split
   ["client/src/hooks/useAppReminders.ts", 60], // v1.6.17
-  ["client/src/lib/core.ts", 420], // v1.3.9 reliability split
   ["client/src/lib/ui-design.ts", 365], // v1.3.9 ui-components split
   ["client/src/lib/ui-design-export.ts", 579], // v1.6.44 ratchet to measured (wc 578, lint counts split)
   ["client/src/lib/layout-smart.ts", 250],
-  ["client/src/lib/primitives.ts", 90],
+  ["client/src/lib/primitives.ts", 135], // #350 core.ts deleted; stripLeadingTitle/contrastRatio merged here
   ["client/src/lib/card-layers.ts", 480],
   ["client/src/lib/ui-critique.ts", 395],
   ["client/src/lib/edge-routing.ts", 170],
@@ -323,7 +323,7 @@ const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
 // every source file is under 600 lines (largest 599), so every
 // directory cap is 600. A file that wants to grow past 600 splits
 // into a new module.
-const DIR_CAPS = [
+/** @type {[string,number][]} */ const DIR_CAPS = [
   ["client/src/components/", 600],
   ["client/src/hooks/", 600],
   ["client/src/lib/", 600],
@@ -403,7 +403,7 @@ const stylesText = ["base", "motion", "components-utilities", "components-dialog
   "components-controls", "components-chrome", "components-forms", "chrome"]
   .map((name) => readFileSync(join(root, `client/src/styles/${name}.css`), "utf8"))
   .join("\n");
-for (const [needle, detail] of [
+for (const [needle = "", detail] of /** @type {[string,string][]} */ ([
   [":focus-visible", "键盘焦点环"],
   ["button:disabled", "禁用态"],
   ['[aria-busy="true"]', "加载态"],
@@ -411,7 +411,7 @@ for (const [needle, detail] of [
   ["prefers-reduced-motion", "减动效"],
   ["pointer: coarse", "粗指针触控区"],
   ["min-height: var(--touch)", "44px 触控目标（--touch 令牌）"],
-]) {
+])) {
   if (!stylesText.includes(needle)) {
     fail("client/src/styles", 0, "interaction-states", `缺少${detail}全局规则（${needle}）`);
   }
@@ -419,7 +419,7 @@ for (const [needle, detail] of [
 
 // Native-control ratchet: raw controls outside components/ui
 // reached zero; zero-tolerance guard (main.tsx crash UI exempt).
-const NATIVE_CAPS = [
+/** @type {[string,number][]} */ const NATIVE_CAPS = [
   ["button", 0], // v1.6.25 batch 4: all 259 -> button family
   ["input", 0], // v1.6.23 batch 2: all -> Input/Slider/FileInput
   ["textarea", 0], // v1.6.23 batch 2: all -> Textarea
@@ -487,12 +487,12 @@ for (const [type, component] of [
       if (zh.length > maxPhrase) maxPhrase = zh.length;
     }
   }
-  const translate = (text) => {
+  /** @param {string} text */ const translate = (text) => {
     if (dict.has(text.trim())) return dict.get(text.trim());
     let out = "";
     let i = 0;
     while (i < text.length) {
-      const ch = text[i];
+      const ch = text[i] ?? "";
       if (/[\u4e00-\u9fff]/.test(ch)) {
         let hit = "";
         for (let len = Math.min(maxPhrase, text.length - i); len >= 1; len--) {
@@ -514,7 +514,7 @@ for (const [type, component] of [
       if (!v.includes("${")) strings.add(v);
     }
     for (const m of text.matchAll(/>\s*([^<>{}\n]*[\u4e00-\u9fff][^<>{}\n]*)\s*</g)) {
-      strings.add(m[1].trim());
+      strings.add((m[1] ?? "").trim());
     }
   }
   // Template-string fragments (interpolation round): strings
@@ -596,12 +596,13 @@ for (const [type, component] of [
 // the same change that improves the count). They exist so known
 // debt cannot silently grow while it is being paid down.
 {
-  const readSrc = (f) => readFileSync(join(root, f), "utf8");
+  /** @param {string} f */ const readSrc = (f) => readFileSync(join(root, f), "utf8");
   const clientFiles = srcFiles.filter((f) => f.startsWith("client/src/"));
   const clientText = clientFiles.map(readSrc).join("\n");
   const cssFiles = walk("client/src/styles").filter((f) => f.endsWith(".css"));
   const cssText = cssFiles.map(readSrc).join("\n");
-  const count = (text, re) => (text.match(re) ?? []).length;
+  /** @param {string} text @param {RegExp} re */ const count = (text, re) => (text.match(re) ?? []).length;
+  /** @param {string} rule @param {number} actual @param {number} cap @param {string} hint */
   const ratchet = (rule, actual, cap, hint) => {
     if (actual > cap) {
       fail("client/src", 0, rule, `${actual} 处超过棘轮上限 ${cap}：${hint}`);
@@ -635,9 +636,9 @@ for (const [type, component] of [
     for (;;) {
       const m = text.match(/@media[^{]*hover\s*:\s*hover[^{]*\{/);
       if (!m) { rest += text; break; }
-      rest += text.slice(0, m.index);
+      rest += text.slice(0, m.index ?? 0);
       let depth = 1;
-      let i = m.index + m[0].length;
+      let i = (m.index ?? 0) + m[0].length;
       while (i < text.length && depth > 0) {
         if (text[i] === "{") depth += 1;
         else if (text[i] === "}") depth -= 1;
@@ -685,7 +686,7 @@ for (const [type, component] of [
     const bigFiles = srcFiles.filter(
       (f) => readSrc(f).split("\n").length - 1 > 550,
     ).length;
-    ratchet("near-cap-files", bigFiles, 7, // review #349: canvas-png/image-tools 拆分后
+    ratchet("near-cap-files", bigFiles, 6, // review #349 v1.6.54: server core media-sniff 拆分后
       ">550 行源文件成簇，拆分后下调棘轮，不要只防增长不促拆分");
   }
   // boards.rev bump must commit in the same batch as the main
@@ -716,7 +717,7 @@ for (const [type, component] of [
   }
 
   // Item 38: 11px caption is for badges/labels, not body copy.
-  ratchet("caption-ratchet", count(clientText, /text-caption/g), 109, // review #342: 正文/段落标签升 text-xs 后实测
+  ratchet("caption-ratchet", count(clientText, /text-caption/g), 42, // review #342 v1.6.54: 标签/说明/输入升 text-xs，余为徽章/角标/数字
     "text-caption 只给徽章/角标，表单标签与说明用 text-xs/text-label");
 
   // Item 36: truncated text needs a title with the full text
@@ -743,7 +744,7 @@ for (const [type, component] of [
   // pass through verbatim, so source is the honest check).
   {
     const baseCss = readSrc("client/src/styles/base.css");
-    for (const [selector, off, redo] of [
+    for (const [selector = "", off = "", redo = ""] of [
       [".-translate-x-1\\/2", "translate: none", "transform: translateX(-50%)"],
       [".-translate-y-1\\/2", "translate: none", "transform: translateY(-50%)"],
       [".rotate-45", "rotate: none", "transform: rotate(45deg)"],
@@ -799,7 +800,7 @@ for (const [type, component] of [
 
   // Review11: barrel deleted; refs import core's own symbols.
   ratchet("core-barrel",
-    count(clientText, /from "(?:\.\/core|(?:\.\.\/)+lib\/core)"/g), 23,
+    count(clientText, /from "(?:\.\/core|(?:\.\.\/)+lib\/core)"/g), 0, // #350 v1.6.54 core.ts deleted
     "不要从 lib/core barrel 导入，改引具体子模块（primitives/card-layers/reliability…）");
   ratchet("fake-tablist", count(clientText, /role="tab(list)?"/g), 0,
     "视图切换用 role=group + aria-pressed，不要无 tabpanel 的 tablist"); // review11
@@ -811,7 +812,7 @@ for (const [type, component] of [
   {
     const doc = readSrc("docs/ENGINEERING.md");
     const bundle = readSrc("scripts/check-bundle.mjs");
-    const num = (re) => Number((bundle.match(re)?.[1] ?? "0").replace(/_/g, ""));
+    /** @param {RegExp} re */ const num = (re) => Number((bundle.match(re)?.[1] ?? "0").replace(/_/g, ""));
     const want = [
       `JS ≤${num(/BUDGET = \{ js: ([\d_]+)/) / 1e6}MB`,
       `CSS ≤${num(/BUDGET = \{ js: [\d_]+, css: ([\d_]+)/) / 1000}KB`,
@@ -836,52 +837,13 @@ for (const [type, component] of [
 
   checkCountRatchets({ walk, readSrc, ratchet, count, clientText, srcFiles, fail });
 
-  // Item 24: no eslint-plugin-react-hooks is installed and CI
-  // cannot install file: dependencies, so the 24 dead
-  // exhaustive-deps disable comments were deleted and this
-  // heuristic guards the deps arrays instead: useCallback/
-  // useMemo without a deps array are pointless (zero tolerance),
-  // duplicate deps are always a mistake, useEffect without deps
-  // is capped at the one intentional every-render effect, and
-  // the dead disable comment must not come back.
+  // Item 24 + #348: no react-hooks plugin; deps arrays are
+  // guarded by the TypeScript AST (scripts/lint-ast.mjs, regex
+  // fallback without typescript) and the dead disable comment
+  // must not come back.
   ratchet("hooks-deps", count(clientText, /exhaustive-deps/g), 0,
     "无 react-hooks 插件在查，这条禁用注释是死注释，不要加回");
-  const stripCode = (text) =>
-    text
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/\/\/[^\n]*/g, "")
-      .replace(/"(?:[^"\\]|\\.)*"/g, '""')
-      .replace(/'(?:[^'\\]|\\.)*'/g, "''")
-      .replace(/`(?:[^`\\]|\\.)*`/g, "``");
-  let effectNoDeps = 0;
-  for (const file of clientFiles) {
-    const text = stripCode(readSrc(file));
-    for (const name of ["useEffect", "useCallback", "useMemo"]) {
-      for (const m of text.matchAll(new RegExp(`\\b${name}\\s*\\(`, "g"))) {
-        let depth = 1;
-        let i = m.index + m[0].length;
-        const start = i;
-        while (i < text.length && depth > 0) {
-          if (text[i] === "(") depth += 1;
-          else if (text[i] === ")") depth -= 1;
-          i += 1;
-        }
-        const body = text.slice(start, i - 1).trim();
-        const deps = body.match(/,\s*\[([^\]]*)\]\s*,?\s*$/s);
-        if (!deps) {
-          if (name === "useEffect") effectNoDeps += 1;
-          else fail(file, 0, "hooks-deps", `${name} 缺依赖数组（无意义的 memo）`);
-        } else {
-          const items = deps[1].split(",").map((s) => s.trim()).filter(Boolean);
-          if (new Set(items).size !== items.length) {
-            fail(file, 0, "hooks-deps", `${name} 依赖数组有重复项`);
-          }
-        }
-      }
-    }
-  }
-  ratchet("hooks-deps", effectNoDeps, 1,
-    "useEffect 无依赖数组每帧都跑，新增需写明理由并下调棘轮");
+  checkHooksDeps({ clientFiles, readSrc, fail, ratchet });
 
   checkImportCycles({ srcFiles, readSrc, fail, ratchet });
   checkCopyHonesty({ srcFiles, readSrc, fail });
@@ -926,12 +888,12 @@ for (const [type, component] of [
       const names = [];
       for (const m of text.matchAll(
         /export\s+(?:const|function|class|let)\s+([A-Za-z_$][\w$]*)/g,
-      )) names.push(m[1]);
+      )) names.push(m[1] ?? "");
       for (const m of text.matchAll(/export\s*\{([^}]+)\}(?!\s*from)/g)) {
-        for (const part of m[1].split(",")) {
+        for (const part of (m[1] ?? "").split(",")) {
           const name = part.trim();
           if (name && !name.startsWith("type ")) {
-            names.push(name.split(" as ").pop().trim());
+            names.push((name.split(" as ").pop() ?? "").trim());
           }
         }
       }
@@ -953,7 +915,7 @@ for (const [type, component] of [
         }
       }
     }
-    ratchet("test-only-exports", testOnlyExports, 11, // review #352 wired overdue/formatNumber/clearDecodeCache etc
+    ratchet("test-only-exports", testOnlyExports, 6, // #352 v1.6.54 wired link/format/lottie/easing/numbering
       "仅测试引用的导出只降不升：删死 API 或接上生产使用方（测试钩子注明用途）");
   }
 }

@@ -35,15 +35,15 @@ import { join } from "node:path";
 import { ensureSdkStub } from "./sdk-stub.mjs";
 
 const FLOOR = { lines: 80, funcs: 81 };
-const LOW_FILE_CAP = 19; // core files under 50% lines, only down
+const LOW_FILE_CAP = 15; // v1.6.54 measured 15 // core files under 50% lines, only down
 const TIER_ENFORCE = true; // v1.6.35 (items 16/93/144): tiers ratchet like core
-const TIER_FLOORS = {
-  // v1.6.52 measured 8.68/8.32, 8.20/6.08, 10.04/14.72,
+/** @type {Record<string,{lines:number,funcs:number}>} */ const TIER_FLOORS = {
+  // v1.6.54 measured 9.22/8.40, 8.94/6.19, 10.05/14.72,
   // 94.27/92.94. CI #217: hooks lines 1.60 local vs 1.32
   // on the runner (same files/bun) — floors keep >0.5
   // margin under measured, never hug it.
-  "components+hooks": { lines: 8.1, funcs: 7.8 },
-  components: { lines: 7.6, funcs: 5.5 },
+  "components+hooks": { lines: 8.6, funcs: 7.8 },
+  components: { lines: 8.3, funcs: 5.6 },
   hooks: { lines: 9.4, funcs: 14 },
   "server/actions": { lines: 90, funcs: 88 },
 };
@@ -87,18 +87,18 @@ const coreFiles = readdirSync(libDir)
       )
     );
   });
-coreFiles.push("server/src/core.ts", "server/src/validation.ts");
+coreFiles.push("server/src/core.ts", "server/src/validation.ts", "server/src/media-sniff.ts"); // #349 split, same tier
 
-function walk(dir) {
+/** @param {string} dir @returns {string[]} */ function walk(dir) {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
     return e.isDirectory() ? walk(rel) : [rel];
   });
 }
-const isSource = (f) => /\.tsx?$/.test(f);
+/** @param {string} f */ const isSource = (f) => /\.tsx?$/.test(f);
 
 // One tier: full enumeration, line-weighted, missing = 0%.
-function measure(files) {
+/** @param {string[]} files */ function measure(files) {
   let totalWeight = 0;
   let weightedLines = 0;
   let weightedFuncs = 0;
@@ -140,14 +140,14 @@ if (core.low.length > LOW_FILE_CAP) {
 // Enforced tiers: same measurement, floors recorded above.
 const compFiles = walk("client/src/components").filter(isSource);
 const hookFiles = walk("client/src/hooks").filter(isSource);
-const tiers = [
+/** @type {[string,ReturnType<typeof measure>][]} */ const tiers = [
   ["components+hooks", measure([...compFiles, ...hookFiles])],
   ["components", measure(compFiles)],
   ["hooks", measure(hookFiles)],
   ["server/actions", measure(walk("server/src/actions").filter(isSource))],
 ];
 for (const [name, tier] of tiers) {
-  const floor = TIER_FLOORS[name];
+  const floor = TIER_FLOORS[name] ?? { lines: 0, funcs: 0 };
   if (tier.lines < floor.lines || tier.funcs < floor.funcs) {
     const msg =
       `${name} 覆盖率低于记录下限：行 ${tier.lines.toFixed(2)}%（≥${floor.lines}）、` +
@@ -182,7 +182,7 @@ console.log(
     `低覆盖文件 ${core.low.length}/${LOW_FILE_CAP}`,
 );
 for (const [name, tier] of tiers) {
-  const floor = TIER_FLOORS[name];
+  const floor = TIER_FLOORS[name] ?? { lines: 0, funcs: 0 };
   console.log(
     `覆盖率报表 ${name}（${tier.files} 文件全枚举${TIER_ENFORCE ? "" : "，只报不拦"}）：` +
       `行 ${tier.lines.toFixed(2)}%、函数 ${tier.funcs.toFixed(2)}%（记录下限 ${floor.lines}/${floor.funcs}），` +

@@ -16,7 +16,7 @@
    its placement below. */
 .tool-tip, .zoom-tip {
   position: absolute;
-  padding: 5px 10px;
+  padding: var(--s125) var(--s25);
   border-radius: var(--radius-control);
   background: var(--tooltip-bg);
   color: var(--tooltip-fg);
@@ -55,8 +55,8 @@
 .app-tooltip {
   position: fixed;
   z-index: var(--z-tooltip);
-  max-width: 260px;
-  padding: 5px 10px;
+  max-width: calc(var(--spacing)*65);
+  padding: var(--s125) var(--s25);
   border-radius: var(--radius-control);
   background: var(--tooltip-bg);
   color: var(--tooltip-fg);
@@ -72,7 +72,7 @@
    bottom-left capsule, name floats above the button on hover /
    keyboard focus, same spec as the rail tooltips. */
 .zoom-tip {
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + var(--s25));
   left: 50%;
   transform: translateX(-50%) translateY(3px);
 }
@@ -99,7 +99,7 @@
 /* Floating property panel width (drag-resizable, remembered) */
 @media (min-width: 640px) {
   .inspector-float {
-    width: var(--insp-w, 320px);
+    width: var(--insp-w, calc(var(--spacing)*80));
     max-width: calc(100vw - var(--s8));
   }
 }
@@ -121,12 +121,12 @@
 }
 @media (min-width: 640px) {
   @keyframes asset-column-in {
-    from { margin-left: -340px; }
+    from { margin-left: calc(var(--spacing)*-85); }
     to { margin-left: 0; }
   }
   @keyframes asset-column-out {
     from { margin-left: 0; }
-    to { margin-left: -340px; }
+    to { margin-left: calc(var(--spacing)*-85); }
   }
 }
 .asset-column-in {

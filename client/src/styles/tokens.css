@@ -39,10 +39,12 @@
   --shadow-lg: 0 8px 28px rgb(20 20 30 / 0.16);
   --shadow-xl: 0 12px 36px rgb(20 20 30 / 0.18), 0 2px 8px rgb(20 20 30 / 0.1);
   --shadow-2xl: 0 20px 52px rgb(20 20 30 / 0.24), 0 4px 14px rgb(20 20 30 / 0.14);
-  /* 4pt spacing grid (--sN = N*4px, review #343). */
+  /* 4pt spacing grid (--sN = N*4px; --sN5 = N.5*4px half
+     steps, review #343). */
   --spacing: 4px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
   --s5: 20px; --s6: 24px; --s7: 28px; --s8: 32px; --s9: 36px;
   --s10: 40px; --s13: 52px; --s24: 96px; --touch: 44px;
+  --s05: 2px; --s15: 6px; --s25: 10px; --s35: 14px; --s55: 22px; --s125: 5px; --s225: 9px; --s37: 148px; --s160: 640px;
   /* Semantic colour utilities (v1.6.44): text-dim etc.;
      theme values stay in :root/.theme-dark below. */
   --color-dim: var(--dim); --color-surface: var(--surface); --color-surface-2: var(--surface-2);
@@ -199,7 +201,7 @@
   --due-soon: #a16207;
   --due-later: #8e8e93;
   /* Badge fills (272): deepened hues, white text >= WCAG AA 4.5:1. */
-  --status-todo-fill: #6b6b72; --status-doing-fill: #0878c8; --status-review-fill: #b45309; --status-done-fill: #047857; --status-none-fill: #6b6b72;
+  --status-todo-fill: #6b6b72; --status-doing-fill: #0878c8; --status-review-fill: #b45309; --status-done-fill: #047857;
   --due-overdue-fill: #c81e1e; --due-today-fill: #b45309; --due-soon-fill: #a16207; --due-later-fill: #6b6b72;
   /* Category icon hues (export menu / left rail / empty state):
      one set, deepened for light surfaces. */
@@ -274,8 +276,8 @@
   --due-soon: #ffd60a;
   --due-later: #98989f;
   /* Badge fills, dark (fix 272): white text >= 4.5:1. */
-  --status-todo-fill: #6b6b72; --status-doing-fill: #0b6cb4; --status-review-fill: #a85a06; --status-done-fill: #1a7a43; --status-none-fill: #6b6b72;
-  --due-overdue-fill: #d92d20; --due-today-fill: #a85a06; --due-soon-fill: #8a6d00; --due-later-fill: #6b6b72;
+  --status-doing-fill: #0b6cb4; --status-review-fill: #a85a06; --status-done-fill: #1a7a43;
+  --due-overdue-fill: #d92d20; --due-today-fill: #a85a06; --due-soon-fill: #8a6d00;
   --cat-orange: #ff8a3d;
   --cat-rose: #fb7185;
   --cat-violet: #a78bfa;

@@ -103,12 +103,12 @@ const BUDGET = { js: 1_500_000, css: 102_000, total: 1_598_000 };
 // js 482->486KB, total 500->504KB, CSS holds; down only.
 const GZIP_BUDGET = { js: 486_000, css: 19_000, total: 504_000 };
 
-const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
+/** @param {number} n */ const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
 // Per-directory source report: where the single bundle's weight
 // lives, so a budget failure points at a directory instead of a
 // mystery. Printed always (also in CI without a build).
-function dirBytes(dir) {
+/** @param {string} dir @returns {number} */ function dirBytes(dir) {
   let total = 0;
   for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
     const rel = `${dir}/${entry.name}`;
@@ -129,10 +129,10 @@ console.log(
 );
 const libFiles = readdirSync(join(root, "client/src/lib"))
   .map((name) => [name, statSync(join(root, "client/src/lib", name)).size])
-  .sort((a, b) => b[1] - a[1])
+  .sort((a, b) => Number(b[1]) - Number(a[1]))
   .slice(0, 5);
 console.log(
-  "lib 最大文件：" + libFiles.map(([n, s]) => `${n} ${fmt(s)}`).join(" · "),
+  "lib 最大文件：" + libFiles.map(([n, s]) => `${n} ${fmt(Number(s))}`).join(" · "),
 );
 // Module-size Top 10 across client/src (bundle round): the
 // SDK build inlines dynamic import() into one bundle, so
@@ -141,7 +141,7 @@ console.log(
 // (Lottie precedent), not by lazy chunks. The Top list is
 // printed every run so weight regressions name their file;
 // gzip budgets above only ever ratchet down.
-function walkFiles(dir) {
+/** @param {string} dir @returns {string[]} */ function walkFiles(dir) {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
     return e.isDirectory() ? walkFiles(rel) : [rel];
@@ -150,11 +150,11 @@ function walkFiles(dir) {
 const topModules = walkFiles("client/src")
   .filter((f) => /\.(ts|tsx|css)$/.test(f))
   .map((f) => [f.replace("client/src/", ""), statSync(join(root, f)).size])
-  .sort((a, b) => b[1] - a[1])
+  .sort((a, b) => Number(b[1]) - Number(a[1]))
   .slice(0, 10);
 console.log(
   "模块体积 Top10：" +
-    topModules.map(([n, s]) => `${n} ${fmt(s)}`).join(" · "),
+    topModules.map(([n, s]) => `${n} ${fmt(Number(s))}`).join(" · "),
 );
 
 if (!existsSync(assetsDir)) {

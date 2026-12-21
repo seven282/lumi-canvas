@@ -3,7 +3,6 @@
 import { cleanText as clean } from "./primitives";
 import type { CardData } from "./video";
 
-
 /* ---- Dialogue timing （台词配音 / 字幕时间轴） ---------------------- */
 
 /** Rough speakable duration: ~4.2 Chinese chars/sec at a natural

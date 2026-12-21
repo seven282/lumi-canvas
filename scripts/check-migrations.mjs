@@ -47,7 +47,7 @@ const pending = [];
 for (const [table, index] of created) {
   const dropIndex = dropped.get(table);
   if (dropIndex !== undefined) {
-    if (dropIndex < index + 2 && !GRANDFATHERED.has(files[index])) {
+    if (dropIndex < index + 2 && !GRANDFATHERED.has(files[index] ?? "")) {
       problems.push(
         `${table} 在 ${files[index]} 建、${files[dropIndex]} 就 DROP：备份表至少保留一个完整迁移周期（跨版本升级链里未经验证即删=回滚窗口为零），删备份放到再下一条迁移`,
       );

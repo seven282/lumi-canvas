@@ -34,7 +34,6 @@ export function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-
 /** Rational time at the shared 25fps, e.g. 63 frames = "63/25s". */
 const time = (frames: number) => `${frames}/${EDL_FPS}s`;
 

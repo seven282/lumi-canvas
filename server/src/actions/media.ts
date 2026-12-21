@@ -1,7 +1,8 @@
 // Component engineering (v1.0.0): media actions, split verbatim
 // from server/src/actions.ts — see docs/COMPONENTS.md. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
-import { audioFamilyOf, clampData, decodeBase64Strict, IMAGE_MIMES, parseDataStrict, sanitizeLottie, sniffAudioMime, sniffImageMime } from "../core";
+import { audioFamilyOf, decodeBase64Strict, IMAGE_MIMES, sanitizeLottie, sniffAudioMime, sniffImageMime } from "../media-sniff";
+import { clampData, parseDataStrict } from "../core";
 import { getNodeRow, KIND_LABELS, logActivity, recordOps, enforceRateLimit, deleteBlobIfUnreferenced, discardBlob, casUpdateNodeAndTouchBoard } from "../shared";
 import { idSchema } from "../validation";
 

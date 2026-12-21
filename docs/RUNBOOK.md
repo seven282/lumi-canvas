@@ -41,7 +41,7 @@
 
 1. 改代码 → `bun scripts/check.mjs` 全绿。
 2. 升版本四处一致：`VERSION`、`package.json`、
-   `client/src/lib/core.ts` 的 `APP_VERSION`、`CHANGELOG.md`
+   `client/src/lib/constants.ts` 的 `APP_VERSION`、`CHANGELOG.md`
    （check-version 守卫）。
 3. 同步源码到 GitHub 私有仓库 `seven282/lumi-canvas`，
    打 `vX.Y.Z` tag（须与 `VERSION` 一致），Release

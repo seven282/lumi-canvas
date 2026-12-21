@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | CI | `.github/workflows/ci.yml` | 推送 `main`、提 PR、手动 | 跑全部生产门禁：版本一致性、lint、令牌覆盖、format、依赖卫生、工作流护栏、API 文档新鲜度、包体积预算、测试 + 覆盖率。只读权限，同一分支新推送取消旧运行 |
 | Release | `.github/workflows/release.yml` | 推送 `vX.Y.Z` tag | 先校验 tag 与 `VERSION` 一致，再跑全部生产门禁，然后取 `CHANGELOG.md` 对应小节作说明，用 GitHub 自带 `gh` 发布 Release（已存在则更新说明，可重跑） |
-| Dependabot | `.github/dependabot.yml` | 每周一 09:00（上海时间） | npm 与 GitHub Actions 依赖更新 PR；minor/patch 合并成一个 PR，major 单独提、人工确认 |
+| Dependabot | `.github/dependabot.yml` | 每周一 09:00（上海时间） | 只更新 GitHub Actions 的 minor/patch（合并一个 PR）；major 忽略、人工确认。npm 生态停用：`file:` 绝对路径依赖在 GitHub 上不存在、updater 解析即红（Updates #7），且门禁清单钉版，npm 升级走人工轮次 |
 
 说明：
 

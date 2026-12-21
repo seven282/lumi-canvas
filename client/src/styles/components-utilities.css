@@ -80,8 +80,8 @@
 @utility max-h-menu { max-height: calc(100vh - var(--s24) - env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - var(--s24) - env(safe-area-inset-bottom, 0px)); }
 @utility max-h-context { max-height: calc(100vh - var(--s8)); }
 @utility max-h-rail {
-  max-height: calc(100vh - 148px);
-  max-height: calc(100dvh - 148px);
+  max-height: calc(100vh - var(--s37));
+  max-height: calc(100dvh - var(--s37));
 }
 /* Menu ceilings (code-review 15): vh first so older WebViews
    that drop dvh still cap the menu instead of overflowing. */
@@ -90,8 +90,8 @@
   max-height: 86dvh;
 }
 @utility max-h-select-menu {
-  max-height: min(82vh, 640px);
-  max-height: min(82dvh, 640px);
+  max-height: min(82vh, var(--s160));
+  max-height: min(82dvh, var(--s160));
 }
 
 /* Named shadows that are not on the xs–2xl elevation scale:

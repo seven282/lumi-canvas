@@ -113,8 +113,8 @@ git config core.hooksPath .githooks
   函数 ≥81%，低于 50% 行覆盖的核心文件数棘轮只减不增
   且每轮列明文件名。其余档同法全枚举并强制下限
   （评审 144，2026-12-20 实测后抬升）：
-  components+hooks 行 ≥8.1%、函数 ≥7.8%；
-  components 行 ≥7.6%、函数 ≥5.5%；
+  components+hooks 行 ≥8.6%、函数 ≥7.8%；
+  components 行 ≥8.3%、函数 ≥5.6%；
   hooks 行 ≥9.4%、函数 ≥14%；
   server/actions 行 ≥90%、函数 ≥88%（v1.6.52 组件/hooks 行为
   测试轮实测后上调，长期目标 components+hooks ≥40%）。旧的 90/90 是

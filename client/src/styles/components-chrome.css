@@ -7,24 +7,24 @@
    titles and item rows, so low-frequency actions hide in one
    predictable place instead of crowding the canvas edges. */
 .field-label { font-size: var(--text-xs); line-height: var(--s4); font-weight: 500; color: var(--dim); }
-.wrap-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wrap-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s15); }
 .menu-panel {
-  width: min(272px, calc(100vw - var(--s6)));
+  width: min(calc(var(--spacing)*68), calc(100vw - var(--s6)));
   border-radius: var(--radius-lg);
   padding: var(--s2);
 }
 .menu-panel-wide {
-  width: min(304px, calc(100vw - var(--s6)));
+  width: min(calc(var(--spacing)*76), calc(100vw - var(--s6)));
 }
 .menu-group {
-  padding: 10px 10px var(--s1);
+  padding: var(--s25) var(--s25) var(--s1);
   font-size: var(--text-caption);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--dim);
 }
 .menu-group:first-child {
-  padding-top: 6px;
+  padding-top: var(--s15);
 }
 .menu-item {
   transition:
@@ -33,9 +33,9 @@
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 10px;
+  gap: var(--s25);
   border-radius: var(--radius-md);
-  padding: 9px 10px;
+  padding: var(--s225) var(--s25);
   text-align: left;
   font-size: var(--text-sm);
   line-height: 1.3;
@@ -57,7 +57,7 @@
   white-space: nowrap;
 }
 .menu-subitem {
-  padding-left: 38px;
+  padding-left: calc(var(--spacing)*9.5);
   font-size: var(--text-label);
   color: var(--dim);
 }
@@ -67,7 +67,7 @@
   }
 }
 .menu-divider {
-  margin: 6px 10px;
+  margin: var(--s15) var(--s25);
   height: 1px;
   background: var(--border);
 }
@@ -87,7 +87,7 @@
   top: 0;
   bottom: 0;
   left: 0;
-  width: 2px;
+  width: var(--s05);
   background: transparent;
   transition: background-color var(--dur-micro) var(--ease-standard);
 }
@@ -115,9 +115,9 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 5px;
+  gap: var(--s125);
   height: var(--s9);
-  padding: 0 10px;
+  padding: 0 var(--s25);
   border-radius: var(--radius-sm);
   font-size: var(--text-label);
   font-weight: 500;
@@ -146,7 +146,7 @@
   flex-shrink: 0;
   width: 1px;
   height: var(--s5);
-  margin: 0 3px;
+  margin: 0 calc(var(--spacing)*0.75);
   background: var(--bar-hover-strong);
 }
 .dark-menu {

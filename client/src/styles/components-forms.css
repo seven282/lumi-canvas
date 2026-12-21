@@ -19,7 +19,7 @@
 }
 .ui-input-field {
   border-radius: var(--radius-card);
-  padding: 10px 14px;
+  padding: var(--s25) var(--s35);
 }
 .ui-input-compact {
   border-radius: var(--radius-row);
@@ -30,12 +30,12 @@
 }
 .ui-input-dense {
   border-radius: var(--radius-sm);
-  padding: 6px 10px;
+  padding: var(--s15) var(--s25);
 }
 .ui-input-pill {
   border-radius: var(--radius-full);
-  padding-top: 6px;
-  padding-bottom: 6px;
+  padding-top: var(--s15);
+  padding-bottom: var(--s15);
   padding-right: var(--s3);
   transition: border-color var(--dur-micro) var(--ease-standard),
     background-color var(--dur-micro) var(--ease-standard);

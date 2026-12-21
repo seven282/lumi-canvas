@@ -8,7 +8,7 @@
 import { spawnSync } from "node:child_process";
 
 const root = new URL("..", import.meta.url).pathname;
-const steps = [
+/** @type {[string,string[]][]} */ const steps = [
   ["版本一致性", ["scripts/check-version.mjs"]],
   ["lint", ["scripts/lint.mjs"]],
   ["typecheck", ["scripts/check-typecheck.mjs"]],

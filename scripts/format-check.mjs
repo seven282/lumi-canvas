@@ -17,7 +17,7 @@ import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
 const fix = process.argv.includes("--fix");
 
-function walk(dir) {
+/** @param {string} dir @returns {string[]} */ function walk(dir) {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
     if (e.isDirectory()) {

@@ -21,7 +21,6 @@ export interface OtioShot extends EdlShot {
   data: { transition?: string; note?: string };
 }
 
-
 /** RationalTime.1 at the shared 25fps, integer frames. */
 const rationalTime = (frames: number) => ({
   OTIO_SCHEMA: "RationalTime.1",

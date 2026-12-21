@@ -12,15 +12,17 @@
 import { existsSync, readFileSync } from "node:fs";
 import { EXPECTED_PACKS, isLegacyWorkflow, packSpecs } from "./workflow-shape.mjs";
 
-const read = (path) => {
+/** @param {string} path */ const read = (path) => {
   const url = new URL(`../${path}`, import.meta.url);
   return existsSync(url) ? readFileSync(url, "utf8") : "";
 };
 
-const problems = [];
+/** @type {string[]} */ const problems = [];
+/** @param {string} file @param {string} text @param {string} needle @param {string} why */
 const need = (file, text, needle, why) => {
   if (!text.includes(needle)) problems.push(`${file}: 缺「${needle}」（${why}）`);
 };
+/** @param {string} file @param {string} text @param {string} needle @param {string} why */
 const ban = (file, text, needle, why) => {
   if (text.includes(needle)) problems.push(`${file}: 禁止「${needle}」（${why}）`);
 };
@@ -31,7 +33,7 @@ const gateDeps = read(".github/actions/gate-deps/action.yml");
 const dependabot = read(".github/dependabot.yml");
 const doc = read("docs/WORKFLOWS.md");
 
-const FILES = [[".github/workflows/ci.yml", ci], [".github/workflows/release.yml", release],
+/** @type {[string,string][]} */ const FILES = [[".github/workflows/ci.yml", ci], [".github/workflows/release.yml", release],
   [".github/dependabot.yml", dependabot], ["docs/WORKFLOWS.md", doc]];
 for (const [file, text] of FILES) {
   if (!text) problems.push(`${file}: 文件不存在或为空`);
@@ -58,7 +60,8 @@ need(".github/workflows/release.yml", release, "CHANGELOG.md", "说明取自 CHA
 need(".github/workflows/release.yml", release, "gh release", "用自带 gh 发布");
 ban(".github/workflows/release.yml", release, "softprops/", "不引入第三方发布 action");
 
-need(".github/dependabot.yml", dependabot, 'package-ecosystem: "npm"', "npm 依赖更新");
+ban(".github/dependabot.yml", dependabot, 'package-ecosystem: "npm"', "npm updater 解析不了 file: 依赖（Updates #7）");
+need(".github/dependabot.yml", dependabot, "version-update:semver-major", "actions major 人工确认（PR #1）");
 need(".github/dependabot.yml", dependabot, 'package-ecosystem: "github-actions"', "Actions 更新");
 need(".github/dependabot.yml", dependabot, 'interval: "weekly"', "每周更新");
 need(".github/dependabot.yml", dependabot, 'timezone: "Asia/Shanghai"', "上海时间周一上午");
@@ -68,7 +71,7 @@ need(".github/dependabot.yml", dependabot, "groups:", "minor/patch 合并 PR 降
 // (pack set pinned in workflow-shape.mjs); canonical
 // workflows use it, carry no packs, pin actions to full
 // SHAs. Legacy CI exempted from those two checks only.
-const legacyFiles = [];
+/** @type {string[]} */ const legacyFiles = [];
 if (!gateDeps) {
   problems.push(".github/actions/gate-deps/action.yml: 文件不存在或为空（两工作流共用安装步骤）");
 } else if (JSON.stringify(packSpecs(gateDeps)) !== JSON.stringify(EXPECTED_PACKS)) {
@@ -86,7 +89,7 @@ for (const [file, text] of FILES.slice(0, 2)) {
     problems.push(`${file}: 工作流内不得再复制 npm pack 清单，统一走 gate-deps composite`);
   }
   for (const m of text.matchAll(/uses:\s*([\w.-]+\/[\w./-]+)@(\S+)/g)) {
-    if (!/^[0-9a-f]{40}$/.test(m[2])) {
+    if (!/^[0-9a-f]{40}$/.test(m[2] ?? "")) {
       problems.push(`${file}: ${m[1]}@${m[2]} 未钉全长 commit SHA（标签可被移动，Dependabot 负责更新 SHA）`);
     }
   }

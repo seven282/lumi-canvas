@@ -13,17 +13,16 @@ export function checkSpacingAndContrast(problems, stylesDir) {
   // spacing uses calc(var(--spacing)*n) or a registered
   // optical-correction comment.
   {
-    const SPACING_PX_MAX = 76; // review #343: 4pt multiples -> calc(var(--spacing)*n), 44px -> var(--touch)
+    const SPACING_PX_MAX = 9; // #343 v1.6.54: hairlines+odd sizes; @media/border excluded
     let spacingPx = 0;
     for (const name of readdirSync(stylesDir).filter(
       (f) => f.endsWith(".css") && f !== "tokens.css",
     )) {
-      const bare = readFileSync(join(stylesDir, name), "utf8").replace(
-        /\/\*[\s\S]*?\*\//g,
-        "",
-      );
+      const bare = readFileSync(join(stylesDir, name), "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/@media[^{]*\{/g, "@media {");
       for (const m of bare.matchAll(
-        /\b(?:padding|margin|gap|row-gap|column-gap|inset|top|left|right|bottom|width|height|min-width|min-height|max-width|max-height)\s*:[^;]*/g,
+        /(?<![-\w])(?:padding|margin|gap|row-gap|column-gap|inset|top|left|right|bottom|width|height|min-width|min-height|max-width|max-height)(?:-[a-z]+)?\s*:[^;}]+/g,
       )) {
         spacingPx += (m[0].match(/\d+(?:\.\d+)?px/g) ?? []).filter(
           (v) => Number.parseFloat(v) !== 0,

@@ -70,7 +70,6 @@ export function uiContrast(a: string, b: string): number {
 
 
 
-
 /** One spacing problem: `targetId` sits `gap`pt from its nearest
  *  neighbour along `axis`; `standard` is the gap it should have. */
 export interface SpacingIssue {

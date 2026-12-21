@@ -18,7 +18,6 @@ import { keyframePromptLine, parseKeyframeNotes } from "./video-batch";
 
 export type CardData = Record<string, string>;
 
-
 import { dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "./video-audio";
 export * from "./video-audio";
 export * from "./video-edl";

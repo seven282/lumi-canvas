@@ -1,7 +1,9 @@
 // Round "工程化 + 体验收尾": batch/folder import planning,
 // generation auto-retry + cost hint, app version.
 import { describe, expect, test } from "bun:test";
-import { APP_VERSION, classifyImportFile, generationCostHint, importGridSpot, planImportBatch, shouldAutoRetryGeneration } from "../client/src/lib/core";
+import { APP_VERSION } from "../client/src/lib/constants";
+import { classifyImportFile, importGridSpot, planImportBatch } from "../client/src/lib/import-files";
+import { generationCostHint, shouldAutoRetryGeneration } from "../client/src/lib/generation-queue";
 
 describe("batch import classification", () => {
   test("mime first, extension fallback for empty mime", () => {
@@ -59,7 +61,7 @@ describe("generation retry + cost hint", () => {
 
 describe("recent searches", () => {
   test("push dedupes case-insensitively, newest first, capped", async () => {
-    const { pushRecentSearch } = await import("../client/src/lib/core");
+    const { pushRecentSearch } = await import("../client/src/lib/search-hits");
     const { RECENT_SEARCH_CAP } = await import("../client/src/lib/constants");
     let list: string[] = [];
     list = pushRecentSearch(list, "小鹿 定稿");
@@ -73,13 +75,13 @@ describe("recent searches", () => {
   });
 
   test("blank and command queries are never recorded", async () => {
-    const { pushRecentSearch } = await import("../client/src/lib/core");
+    const { pushRecentSearch } = await import("../client/src/lib/search-hits");
     expect(pushRecentSearch(["a"], "   ")).toEqual(["a"]);
     expect(pushRecentSearch(["a"], "> 导出")).toEqual(["a"]);
   });
 
   test("parse drops malformed persisted data", async () => {
-    const { parseRecentSearches } = await import("../client/src/lib/core");
+    const { parseRecentSearches } = await import("../client/src/lib/search-hits");
     expect(parseRecentSearches(null)).toEqual([]);
     expect(parseRecentSearches("not json")).toEqual([]);
     expect(parseRecentSearches('{"a":1}')).toEqual([]);
@@ -89,7 +91,7 @@ describe("recent searches", () => {
 
 describe("search result navigation", () => {
   test("hits order by canvas reading order (y, then x, then id)", async () => {
-    const { orderSearchHits } = await import("../client/src/lib/core");
+    const { orderSearchHits } = await import("../client/src/lib/search-hits");
     const hits = [
       { id: 3, x: 0, y: 300 },
       { id: 1, x: 500, y: 0 },
@@ -103,7 +105,7 @@ describe("search result navigation", () => {
   });
 
   test("stepping wraps at both ends; first step lands on an end", async () => {
-    const { stepSearchHitIndex } = await import("../client/src/lib/core");
+    const { stepSearchHitIndex } = await import("../client/src/lib/search-hits");
     expect(stepSearchHitIndex(-1, 12, 1)).toBe(0);
     expect(stepSearchHitIndex(-1, 12, -1)).toBe(11);
     expect(stepSearchHitIndex(0, 12, 1)).toBe(1);
@@ -119,7 +121,7 @@ describe("search result navigation", () => {
 
   test("no hits: step is -1, next id is null, label is 0/0", async () => {
     const { stepSearchHitIndex, nextSearchHitId, searchHitCountLabel } =
-      await import("../client/src/lib/core");
+      await import("../client/src/lib/search-hits");
     expect(stepSearchHitIndex(-1, 0, 1)).toBe(-1);
     expect(stepSearchHitIndex(0, 0, -1)).toBe(-1);
     expect(nextSearchHitId([], null, 1)).toBeNull();
@@ -128,7 +130,7 @@ describe("search result navigation", () => {
   });
 
   test("next id walks the ordered ids and wraps", async () => {
-    const { nextSearchHitId } = await import("../client/src/lib/core");
+    const { nextSearchHitId } = await import("../client/src/lib/search-hits");
     const ids = [2, 4, 1, 3];
     expect(nextSearchHitId(ids, null, 1)).toBe(2);
     expect(nextSearchHitId(ids, null, -1)).toBe(3);
@@ -141,7 +143,7 @@ describe("search result navigation", () => {
   });
 
   test("count label is 0-based before the first jump", async () => {
-    const { searchHitCountLabel } = await import("../client/src/lib/core");
+    const { searchHitCountLabel } = await import("../client/src/lib/search-hits");
     expect(searchHitCountLabel(-1, 12)).toBe("0/12");
     expect(searchHitCountLabel(0, 12)).toBe("1/12");
     expect(searchHitCountLabel(2, 12)).toBe("3/12");

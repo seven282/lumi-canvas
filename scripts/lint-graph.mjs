@@ -102,7 +102,7 @@ export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
     // cycles stay zero above; type cycles still couple modules).
     let typeSccs = 0;
     countSccs(typeGraph, () => { typeSccs += 1; });
-    ratchet("type-scc", typeSccs, 13, // measured review11
+    ratchet("type-scc", typeSccs, 10, // v1.6.54: 3 leaf-type extractions broke 3 SCCs
       "含类型导入的 SCC 只降不升，抽叶子类型模块断环");
   }
 }

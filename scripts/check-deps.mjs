@@ -10,7 +10,7 @@ import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
-function walk(dir) {
+/** @param {string} dir @returns {string[]} */ function walk(dir) {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
     return e.isDirectory() ? walk(rel) : [rel];
@@ -28,7 +28,7 @@ const corpus = [
   .join("\n");
 
 // Used without an import specifier naming the package.
-const IMPLICIT = {
+/** @type {Record<string,string>} */ const IMPLICIT = {
   "react-dom": "main.tsx createRoot (react-dom/client)",
   tailwindcss: "SDK client build (tailwind plugin)",
   "tailwindcss-safe-area": "styles safe-area utilities",
@@ -37,7 +37,7 @@ const IMPLICIT = {
   "@types/react": "React types",
   "@types/react-dom": "ReactDOM types",
 };
-const BANNED = {
+/** @type {Record<string,string>} */ const BANNED = {
   recharts: "模板残留，画布无图表库需求（v1.1.0 移除）",
   zod: "z 统一从 @hatch/space-sdk 导入，不直连 zod（v1.1.0 移除）",
 };

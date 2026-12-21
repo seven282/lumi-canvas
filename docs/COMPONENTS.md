@@ -66,7 +66,7 @@ client/src/
                            useGenerationQueue 生成队列 / useReliability
                            离线重试 / useHistory 撤销 / useLayers 图层 /
                            usePresence …）
-  lib/                     纯逻辑与数据（core / primitives 基础原语 /
+  lib/                     纯逻辑与数据（primitives 基础原语 /
                            card-layers 卡内图层与样式 / ui-critique
                            规范检查与对比度 / edge-routing 连线避让 /
                            selection-stats 框选统计 / prompt-history
@@ -341,7 +341,7 @@ hooks 不再内联重复声明同一形状。
 - 服务端按域再细：书签视角动作独立为
   `server/src/actions/bookmarks.ts`，`library.ts` 只留
   模板与资产库。
-- 工具函数归档（纯逻辑一域一文件，core 只转发）：
+- 工具函数归档（纯逻辑一域一文件，v1.6.54 起 lib/core.ts 已按域拆完删除）：
   `lib/batch-edit.ts`（批量重命名/颜色/尺寸）、
   `lib/prompt-template.ts`（模板变量/构图预设）、
   `lib/watermark.ts`（水印几何/绘制）、

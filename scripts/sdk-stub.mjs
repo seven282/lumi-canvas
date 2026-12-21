@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+/** @param {string} dir @param {string} name @param {string} entry */
 function stubModule(dir, name, entry) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "package.json"), JSON.stringify({
@@ -16,7 +17,7 @@ function stubModule(dir, name, entry) {
   writeFileSync(join(dir, "index.ts"), entry);
 }
 
-export function ensureSdkStub(root) {
+/** @param {string} root */ export function ensureSdkStub(root) {
   let made = false;
   const dir = join(root, "node_modules/@hatch/space-sdk");
   const sdkPkg = join(dir, "package.json");
@@ -31,15 +32,15 @@ export function ensureSdkStub(root) {
       'export { createActionClient, fileToBase64 } from "../../../tests/sdk-shim.ts";\n');
     // Stub fields macro: same FIELDS.<action>.<field> shape
     // with empty attrs; limits asserted locally, not faked.
-    const fields = {};
-    const walk = (d) => readdirSync(join(root, d), { withFileTypes: true })
+    /** @type {Record<string,Record<string,object>>} */ const fields = {};
+    /** @type {(d:string)=>string[]} */ const walk = (d) => readdirSync(join(root, d), { withFileTypes: true })
       .flatMap((e) => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
     for (const file of walk("client/src")) {
       if (!/\.tsx?$/.test(file)) continue;
       const text = readFileSync(join(root, file), "utf8");
       for (const m of text.matchAll(/\bFIELDS\.(\w+)\.(\w+)/g)) {
-        fields[m[1]] ??= {};
-        fields[m[1]][m[2]] = {};
+        const act = m[1] ?? ""; const fld = m[2] ?? "";
+        (fields[act] ??= {})[fld] = {};
       }
     }
     writeFileSync(join(dir, "fields.ts"),
