@@ -381,6 +381,9 @@ export function clampData(
 export const SERVER_OWNED_DATA_KEYS = [
   "genVideoKey", "genVideoTaskId", "genVideoProvider",
   "genVideoAt", "importKey", "finalFilm",
+  // Generation state (v1.6.67): stamped by video actions only.
+  "genStatus", "genTaskId", "genError", "genUpdatedAt", "genIdempotencyKey",
+  "genVideoW", "genVideoH",
 ] as const;
 export function stripServerOwnedData(
   data: Record<string, string>,

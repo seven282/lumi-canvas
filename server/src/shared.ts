@@ -8,11 +8,13 @@ import * as schema from "./schema";
 import { nextUpdatedAt, parseData } from "./core";
 import { assertBoardExists, extractBlobKeysTolerant } from "./payload-repair";
 export { assertBoardExists, parseBoardPayloadTolerant } from "./payload-repair";
-export { assertBoardCapacity, assertTemplateCapacity, casUpdateNode, pruneRetention, RETENTION_CAPS, touchBoardStatement, touchBoardsStatement, boardCapacityGuardStatement, batchWithBoardCapacity, boardCountGuardStatement, batchWithBoardCountCap, assertBoardCountCapacity, templateCountGuardStatement, batchWithTemplateCap, MAX_BOARDS, MAX_BOOKMARKS_PER_BOARD, templateBlobKeys, reclaimBlobs, detachedCleanup, sweepOrphanBlobs, type PruneResult } from "./board-guard";
+export { assertBoardCapacity, boardRevGuardStatement, assertTemplateCapacity, casUpdateNode, pruneRetention, RETENTION_CAPS, touchBoardStatement, touchBoardsStatement, boardCapacityGuardStatement, batchWithBoardCapacity, boardCountGuardStatement, batchWithBoardCountCap, assertBoardCountCapacity, templateCountGuardStatement, batchWithTemplateCap, MAX_BOARDS, MAX_BOOKMARKS_PER_BOARD, templateBlobKeys, reclaimBlobs, detachedCleanup, sweepOrphanBlobs, type PruneResult } from "./board-guard";
 import { detachedCleanup, reclaimBlobs } from "./board-guard";
 import { captureBoardPayload, rowToFull } from "./shared-board-state";
 export { kindSchema, fullNodeSchema, fullEdgeSchema, captureBoardPayload, replaceBoardStateInternal, rowToFull, type FullNode, type FullEdge, type BoardPayload } from "./shared-board-state";
 import { kindSchema } from "./shared-board-state";
+export { NodeNotFoundError, getNodeRow, getNodeRowOrNull, type NodeRow } from "./node-row";
+import type { NodeRow } from "./node-row";
 
 import { KIND_LABELS, boardNameOf, logActivity } from "./shared-ops";
 import { resolveBlobUrls } from "./shared-blobs";
@@ -58,9 +60,6 @@ export const boardOut = z.object({
   updatedAt: z.string(),
 });
 
-// searchText is a DB-maintained projection (0017), never
-// part of the wire/payload row shape.
-export type NodeRow = Omit<typeof schema.nodes.$inferSelect, "searchText">;
 
 
 export async function nodeToOut(
@@ -126,17 +125,6 @@ export async function casUpdateNodeAndTouchBoard(
     );
   }
   return now;
-}
-
-export async function getNodeRow(ctx: Ctx, id: number): Promise<NodeRow> {
-  const [row] = await ctx
-    .db<typeof schema>()
-    .select()
-    .from(schema.nodes)
-    .where(eq(schema.nodes.id, id))
-    .limit(1);
-  if (!row) throw new Error("这张卡片不存在了，可能已被删除。");
-  return row;
 }
 
 export const okResponse = z.object({ ok: z.literal(true) });
@@ -305,7 +293,18 @@ export async function createSnapshotInternal(
   }
   const stale = all.filter((r) => !keep.has(r.id)).map((r) => r.id);
   if (stale.length > 0) {
+    // Review #431: collect payload blob keys BEFORE deleting the
+    // snapshot rows; reclaim only keys no live row references.
+    const stalePayloads = await db
+      .select({ payload: schema.snapshots.payload })
+      .from(schema.snapshots)
+      .where(inArray(schema.snapshots.id, stale));
     await db.delete(schema.snapshots).where(inArray(schema.snapshots.id, stale));
+    await reclaimBlobs(
+      ctx,
+      stalePayloads.flatMap((r) => extractBlobKeysTolerant(r.payload)),
+      "createSnapshotInternal",
+    );
     await logActivity(ctx, boardId, "清理旧版本",
       `按保留上限（自动 ${SNAPSHOT_RETENTION.auto} / 手动 ${SNAPSHOT_RETENTION.manual} / 恢复前 ${SNAPSHOT_RETENTION["before-restore"]}，总计 ≤64MB）清理了 ${stale.length} 个旧版本快照`);
   }
@@ -330,7 +329,16 @@ export async function createSnapshotInternal(
       globalBytes -= a.payloadBytes;
     }
     if (drop.length > 0) {
+      const dropPayloads = await db
+        .select({ payload: schema.snapshots.payload })
+        .from(schema.snapshots)
+        .where(inArray(schema.snapshots.id, drop));
       await db.delete(schema.snapshots).where(inArray(schema.snapshots.id, drop));
+      await reclaimBlobs(
+        ctx,
+        dropPayloads.flatMap((r) => extractBlobKeysTolerant(r.payload)),
+        "createSnapshotInternal",
+      );
       prunedTotal += drop.length;
     }
   }

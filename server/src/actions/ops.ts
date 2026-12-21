@@ -91,10 +91,11 @@ export const opsActions = {
         .limit(31);
       if (recent.length >= 30) return { ok: true };
       await recordOps(ctx, "rate", "client-act", "logClientActivity", args.boardId, "");
-      const viewer = !!ctx.viewer && !isOwnerViewer(ctx);
-      await logActivity(ctx, args.boardId,
-        viewer ? `访客·${args.action}`.slice(0, 40) : args.action,
-        args.detail);
+      // Review #432: visitors may not write the formal activity
+      // log at all (arbitrary action/detail forged entries and
+      // flushed real history). Their hits stay in ops rate rows.
+      if (!!ctx.viewer && !isOwnerViewer(ctx)) return { ok: true };
+      await logActivity(ctx, args.boardId, args.action, args.detail);
       return { ok: true };
     },
   }),
@@ -240,11 +241,9 @@ export const opsActions = {
       const [nodeCount] = await db.select({ n: count() }).from(schema.nodes);
       let foreignKeys = false;
       try {
-        // Review11: ask the connection to enforce FKs (a no-op
-        // if the runtime scopes connections per request; the
-        // board-capacity guard maintains the invariant either
-        // way), then report the real state and warn if off.
-        await db.run(sql`PRAGMA foreign_keys = ON`);
+        // Review #433: health is read-only. It reports the
+        // connection's real FK state without issuing a PRAGMA
+        // write on every poll.
         const row: unknown = await db.get(sql`PRAGMA foreign_keys`);
         const value =
           typeof row === "object" && row !== null
@@ -257,8 +256,18 @@ export const opsActions = {
         foreignKeys = false;
       }
       if (!foreignKeys) {
-        await recordOps(ctx, "error", "", "getHealth", null,
-          "foreign_keys 未开启：FK 级联不强制，靠 action 守卫维持不变量");
+        const recent = await db.select({ id: schema.opsLog.id })
+          .from(schema.opsLog)
+          .where(and(
+            eq(schema.opsLog.kind, "error"),
+            eq(schema.opsLog.action, "getHealth"),
+            gt(schema.opsLog.createdAt, new Date(Date.now() - 3_600_000)),
+          ))
+          .limit(1);
+        if (recent.length === 0) {
+          await recordOps(ctx, "error", "", "getHealth", null,
+            "foreign_keys 未开启：FK 级联不强制，靠 action 守卫维持不变量");
+        }
       }
       return {
         ok: true,

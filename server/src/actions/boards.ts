@@ -188,10 +188,21 @@ export const boardActions = {
     async handler(ctx, args) {
       const startedAt = Date.now();
       const db = ctx.db<typeof schema>();
-      // Five reads in parallel (review 152): serial awaits made
-      // whole-board reload latency the SUM of every query.
-      const [[nodeTotal], [edgeTotal], nodeRows, edgeRows, [boardRow]] =
-        await Promise.all([
+      // Review #430: rev sandwich. Read rev, then the board
+      // rows in parallel, then rev again; every content write
+      // bumps rev, so equal revs prove rows+rev are one
+      // snapshot. A concurrent edit retries instead of
+      // returning rows from one version labelled with another.
+      let nodeTotal: { n: number } | undefined;
+      let edgeTotal: { n: number } | undefined;
+      let nodeRows: (typeof schema.nodes.$inferSelect)[] = [];
+      let edgeRows: (typeof schema.edges.$inferSelect)[] = [];
+      let boardRow: { rev: number } | undefined;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const [before] = await db.select({ rev: schema.boards.rev })
+          .from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
+        if (!before) throw new Error(BOARD_GONE);
+        const [[nt], [et], nr, er] = await Promise.all([
           db.select({ n: count() }).from(schema.nodes)
             .where(eq(schema.nodes.boardId, args.boardId)),
           db.select({ n: count() }).from(schema.edges)
@@ -204,9 +215,19 @@ export const boardActions = {
             .where(eq(schema.edges.boardId, args.boardId))
             .orderBy(asc(schema.edges.id))
             .limit(MAX_BOARD_EDGES),
-          db.select({ rev: schema.boards.rev }).from(schema.boards)
-            .where(eq(schema.boards.id, args.boardId)).limit(1),
         ]);
+        const [after] = await db.select({ rev: schema.boards.rev })
+          .from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
+        if (!after) throw new Error(BOARD_GONE);
+        nodeTotal = nt; edgeTotal = et;
+        nodeRows = nr;
+        edgeRows = er;
+        boardRow = after;
+        if (before.rev === after.rev) break;
+        if (attempt === 2) {
+          throw new Error("画布正在其他设备修改，读取已暂停。刷新看最新版。");
+        }
+      }
       const nodes = await nodesToOut(ctx, nodeRows);
       // Cost visibility for big boards without flooding ops_log on
       // every read: only large/slow getBoard calls are recorded.

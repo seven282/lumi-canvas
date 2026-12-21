@@ -5,7 +5,7 @@ import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampDataJson, clampTitle, coordSchema, dataInSchema, parseData, batchTitleSchema, zOrderSchema, optimisticLockConflict, nextUpdatedAt, expectedUpdatedAtSchema, lockedPromptChange, payloadWithinBudget, preserveServerOwnedData, stripServerOwnedData } from "../core";
-import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoardStatement, touchBoardsStatement, getNodeRow, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, batchWithBoardCapacity, pruneRetention } from "../shared";
+import { assertBoardExists, kindSchema, nodeOut, nodeToOut, touchBoardStatement, touchBoardsStatement, getNodeRow, getNodeRowOrNull, okResponse, KIND_LABELS, logActivity, recordOps, prepareTrashNodes, MAX_BOARD_NODES, assertBoardCapacity, batchWithBoardCapacity, pruneRetention } from "../shared";
 import { idSchema, optionalIdSchema, cardWidthSchema, cardHeightSchema, titleDefaultSchema } from "../validation";
 
 export const nodeActions = {
@@ -100,7 +100,7 @@ export const nodeActions = {
       if ((args.title !== undefined || data) && !expectedUpdatedAt) {
         throw new Error("保存缺少版本信息，为避免覆盖其他设备的修改已暂停。刷新画布看最新版再编辑。");
       }
-      const beforeRow = await getNodeRow(ctx, id).catch(() => null);
+      const beforeRow = await getNodeRowOrNull(ctx, id);
       // v1.6.12: saving a deleted card used to update zero rows
       // and still return ok — the edit vanished silently.
       if (!beforeRow) {
@@ -134,7 +134,7 @@ export const nodeActions = {
       // Locked card refuses prompt changes until unlocked (v1.6.3:
       // omitting/clearing the flag in the payload cannot bypass).
       if (data) {
-        const existing = await getNodeRow(ctx, id).catch(() => null);
+        const existing = await getNodeRowOrNull(ctx, id);
         if (existing && (existing.kind === "character" || existing.kind === "subject") && lockedPromptChange(parseData(existing.data), data)) {
           throw new Error("这张卡已锁定一致性提示词，先在面板里解锁再修改。");
         }
@@ -512,12 +512,15 @@ export const nodeActions = {
           const trashed = await prepareTrashNodes(ctx, boardIds, boardId, allIds);
           if (trashed.statement) statements.push(trashed.statement);
           titles.push(trashed.title);
-          for (const id of boardIds) {
-            statements.push(db.delete(schema.edges).where(and(
-              eq(schema.edges.boardId, boardId),
-              or(eq(schema.edges.fromId, id), eq(schema.edges.toId, id)),
-              guard)));
-          }
+          // Review #443: one IN-list edge delete per board, not
+          // one statement per card (5000-card batches stay small).
+          statements.push(db.delete(schema.edges).where(and(
+            eq(schema.edges.boardId, boardId),
+            or(
+              inArray(schema.edges.fromId, boardIds),
+              inArray(schema.edges.toId, boardIds),
+            ),
+            guard)));
         }
         statements.push(db.update(schema.boards)
           .set({ updatedAt: new Date(), rev: sql`${schema.boards.rev} + 1` })

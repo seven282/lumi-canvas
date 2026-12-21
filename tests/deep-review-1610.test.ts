@@ -2,6 +2,7 @@
 // CI/rate-limit, data integrity, CAS state, atomic trash,
 // touch/keyboard, component adoption, perf/docs/pagination.
 import { describe, expect, test } from "bun:test";
+import { read } from "./source-read";
 import { Database } from "bun:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -11,7 +12,7 @@ import { isLegacyWorkflow } from "../scripts/workflow-shape.mjs";
 import { z } from "./sdk-shim";
 
 const root = join(import.meta.dir, "..");
-const read = (rel: string) => readFileSync(join(root, rel), "utf8");
+
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyAction = { handler: (ctx: any, args: any) => Promise<any> };
@@ -266,9 +267,9 @@ describe("v1.6.14/15 touch, keyboard, components", () => {
 });
 
 describe("v1.6.16 perf/docs/pagination", () => {
-  test("API docs cover every action file (80 actions)", () => {
+  test("API docs cover every action file (81 actions)", () => {
     const api = read("docs/API.md");
-    expect(api).toContain("共 80 个 action");
+    expect(api).toContain("共 81 个 action");
     for (const name of ["generateUiDesign", "listBookmarks", "saveSubjectAsset"]) {
       expect(api).toContain(name);
     }

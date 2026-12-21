@@ -11,9 +11,11 @@
 import { defineAction, z, type Ctx } from "@hatch/space-sdk";
 import { eq } from "drizzle-orm";
 import * as schema from "../schema";
-import { clampData, parseData, parseDataStrict } from "../core";
+import { clampData, parseData } from "../core";
+import { stampGenState, strictData } from "../video-state";
 import {
   assertBoardExists,
+  boardRevGuardStatement,
   casUpdateNodeAndTouchBoard,
   deleteBlobIfUnreferenced,
   discardBlob,
@@ -36,12 +38,14 @@ import {
   type VideoImage,
 } from "../video-byok";
 
-const VERIFIED = "已生成验收";
+const VERIFIED = "已生成验收"; const GEN_RUNNING = "生成中"; const GEN_FAILED = "生成失败"; const GEN_DONE = "已生成";
 function assertOwner(ctx: Ctx) {
   if (!isOwnerViewer(ctx))
     throw new Error("video:owner-only");
 }
 
+/** Persist generation state on the shot card (v1.6.67);
+ *  fields are server-owned (core.ts) against forgery. */
 const imageIn = z.object({
   base64: z.string().min(16).max(6_000_000),
   mime: z.string().max(40),
@@ -89,6 +93,7 @@ export const videoGenActions = {
       firstFrame: imageIn,
       lastFrame: imageIn.nullable().default(null),
       refs: z.array(imageIn).max(3).default([]),
+      idempotencyKey: z.string().regex(/^[A-Za-z0-9._-]{8,120}$/).optional(),
     }),
     response: z.object({
       taskId: z.string(),
@@ -112,16 +117,78 @@ export const videoGenActions = {
         lastFrame: args.lastFrame ? checkedImage(args.lastFrame) : null,
         refs: args.refs.map(checkedImage),
       };
-      const request = await adapter.create(config, input);
-      const payload = await callVideoVendor(config, request, {
-        resolveFn: byokResolveFn(ctx),
+      // Review #427: reserve the paid submission BEFORE calling
+      // the vendor. The placeholder CAS lands on the version we
+      // read, so concurrent duplicate clicks cannot both create
+      // paid tasks; a retry with the same key either returns the
+      // recorded task or reports submit-unknown instead of
+      // paying twice when the vendor response was lost.
+      const idempotencyKey = args.idempotencyKey ?? crypto.randomUUID();
+      const existingData = strictData(node);
+      if (existingData.genIdempotencyKey === idempotencyKey) {
+        if (existingData.genTaskId) {
+          return {
+            taskId: existingData.genTaskId,
+            provider: existingData.genVideoProvider || row.provider,
+            supportsRefs: adapter.supportsRefs,
+            note: "",
+          };
+        }
+        throw new Error("video:submit-unknown");
+      }
+      await casUpdateNodeAndTouchBoard(ctx, node, {
+        data: JSON.stringify(clampData({
+          ...existingData,
+          genStatus: GEN_RUNNING,
+          genTaskId: "",
+          genError: "",
+          genIdempotencyKey: idempotencyKey,
+          genVideoProvider: row.provider,
+          genUpdatedAt: new Date().toISOString(),
+        })),
       });
-      const rawTaskId = adapter.parseCreate(payload);
-      // Kling polls on the endpoint that created the task.
-      const taskId =
-        row.provider === "kling" && input.refs.length > 0
-          ? `multi:${rawTaskId}`
-          : rawTaskId;
+      let taskId = "";
+      let submitUnknown = false;
+      try {
+        const request = await adapter.create(config, input);
+        let payload: unknown;
+        try {
+          payload = await callVideoVendor(config, request, {
+            resolveFn: byokResolveFn(ctx),
+          });
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "";
+          // Timeout / unreachable may mean the vendor accepted
+          // the paid task but the response never arrived.
+          submitUnknown =
+            message === "video:timeout" || message === "video:unreachable";
+          throw err;
+        }
+        let rawTaskId: string;
+        try {
+          rawTaskId = adapter.parseCreate(payload);
+        } catch (err) {
+          submitUnknown = true;
+          throw err;
+        }
+        taskId =
+          row.provider === "kling" && input.refs.length > 0
+            ? `multi:${rawTaskId}`
+            : rawTaskId;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "video:gen-failed";
+        await stampGenState(ctx, node.id, {
+          genStatus: submitUnknown ? GEN_RUNNING : GEN_FAILED,
+          genTaskId: "",
+          genError: submitUnknown ? "video:submit-unknown" : message.slice(0, 300),
+          genIdempotencyKey: submitUnknown ? idempotencyKey : "",
+        }).catch(() => undefined);
+        throw submitUnknown ? new Error("video:submit-unknown") : err;
+      }
+      await stampGenState(ctx, node.id, { genStatus: GEN_RUNNING,
+        genTaskId: taskId, genVideoTaskId: taskId, genError: "",
+        genIdempotencyKey: idempotencyKey,
+        genVideoProvider: row.provider });
       await logActivity(
         ctx,
         node.boardId,
@@ -156,7 +223,7 @@ export const videoGenActions = {
       assertOwner(ctx);
       await enforceRateLimit(ctx, "ai", "pollShotVideo", null);
       const node = await getNodeRow(ctx, args.nodeId);
-      const data = parseDataStrict(node.data) ?? {};
+      const data = strictData(node);
       // Repeat poll after success: already downloaded + stamped.
       if (data.genVideoTaskId === args.taskId && data.genVideoKey) {
         return {
@@ -175,10 +242,17 @@ export const videoGenActions = {
         { resolveFn },
       );
       const poll = adapter.parsePoll(payload);
-      if (poll.status === "running")
+      if (poll.status === "running") {
+        if (data.genStatus !== GEN_RUNNING || data.genTaskId !== args.taskId)
+          await stampGenState(ctx, node.id,
+            { genStatus: GEN_RUNNING, genTaskId: args.taskId, genError: "" });
         return { status: "running" as const, error: "", videoUrl: "" };
-      if (poll.status === "failed")
+      }
+      if (poll.status === "failed") {
+        await stampGenState(ctx, node.id, { genStatus: GEN_FAILED,
+          genTaskId: args.taskId, genError: poll.error.slice(0, 300) });
         return { status: "failed" as const, error: poll.error, videoUrl: "" };
+      }
       let videoUrl =
         poll.status === "succeeded" ? poll.videoUrl : "";
       if (poll.status === "succeeded-file") {
@@ -201,9 +275,9 @@ export const videoGenActions = {
       });
       const ext = clip.contentType === "video/webm" ? "webm" : "mp4";
       const key = `gen-video/${node.id}-${Date.now()}.${ext}`;
-      await ctx.blobs.put(key, clip.bytes, { contentType: clip.contentType });
       const fresh = await getNodeRow(ctx, args.nodeId);
-      const freshData = parseDataStrict(fresh.data) ?? {};
+      const freshData = strictData(fresh);
+      await ctx.blobs.put(key, clip.bytes, { contentType: clip.contentType });
       try {
         await casUpdateNodeAndTouchBoard(ctx, fresh, {
         data: JSON.stringify(
@@ -211,6 +285,8 @@ export const videoGenActions = {
             ...freshData,
             genVideoKey: key,
             genVideoTaskId: args.taskId,
+            genTaskId: args.taskId, genStatus: GEN_DONE, genError: "",
+            genUpdatedAt: new Date().toISOString(),
             genVideoProvider: row.provider,
             genVideoAt: new Date().toISOString(),
           }),
@@ -223,6 +299,7 @@ export const videoGenActions = {
       }
       if (freshData.genVideoKey && freshData.genVideoKey !== key)
         await deleteBlobIfUnreferenced(ctx, freshData.genVideoKey);
+      ctx.invalidateQueries();
       await logActivity(
         ctx,
         node.boardId,
@@ -265,6 +342,17 @@ export const videoGenActions = {
       created: z.boolean(),
       markedShots: z.number(),
       videoUrl: z.string(),
+      // Verifiable manifest (v1.6.67): what actually landed.
+      manifest: z.object({
+        final: z.object({
+          nodeId: z.number(), title: z.string(),
+          attached: z.boolean(),
+        }),
+        shots: z.array(z.object({
+          nodeId: z.number(), title: z.string(),
+          clipAttached: z.boolean(),
+        })),
+      }),
     }),
     async handler(ctx, args) {
       assertOwner(ctx);
@@ -278,14 +366,33 @@ export const videoGenActions = {
       if (bytes.byteLength > 20 * 1024 * 1024)
         throw new Error("video:too-big");
       const db = ctx.db<typeof schema>();
+      const [board] = await db.select({ rev: schema.boards.rev })
+        .from(schema.boards).where(eq(schema.boards.id, args.boardId)).limit(1);
+      if (!board) throw new Error("video:board-gone");
       const rows = await db.select().from(schema.nodes)
         .where(eq(schema.nodes.boardId, args.boardId));
-      const existing = rows.find(
+      const existingMatches = rows.filter(
         (r) => parseData(r.data).importKey === args.importKey,
       );
+      if (existingMatches.length > 1)
+        throw new Error("video:duplicate-import");
+      const existing = existingMatches[0];
+      const existingData = existing ? strictData(existing) : {};
+      if (new Set(args.shotTitles).size !== args.shotTitles.length)
+        throw new Error("video:duplicate-shot");
       const shots = args.shotTitles.map((title) => {
-        const shot = rows.find((r) => r.title === title && r.kind === "shot");
+        const matches = rows.filter(
+          (r) => r.title === title && r.kind === "shot",
+        );
+        if (matches.length > 1)
+          throw new Error(`video:duplicate-shot:${title}`);
+        const shot = matches[0];
         if (!shot) throw new Error(`video:shot-missing:${title}`);
+        const d = strictData(shot);
+        if (d.shotRole === "reference" || d.shotRole === "cover" ||
+            d.importKey === "lumi-weekend-shot" ||
+            title.includes("分镜参考"))
+          throw new Error(`video:shot-not-timeline:${title}`);
         return shot;
       });
       // Validate every clip before any put: a bad clip must
@@ -302,9 +409,10 @@ export const videoGenActions = {
       const now = new Date();
       const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
       const key = `gen-video/final-${args.boardId}-${args.importKey}-${stamp}.mp4`;
+      const shotData = new Map(shots.map((shot) => [shot.id, strictData(shot)]));
       const oldKeys = [
-        existing ? parseData(existing.data).genVideoKey : undefined,
-        ...shots.map((shot) => parseData(shot.data).genVideoKey),
+        existingData.genVideoKey,
+        ...shots.map((shot) => shotData.get(shot.id)?.genVideoKey),
       ].filter((k): k is string => Boolean(k));
       const newKeys = [key];
       await ctx.blobs.put(key, bytes, { contentType: "video/mp4" });
@@ -319,9 +427,12 @@ export const videoGenActions = {
       const statements: BatchItem<"sqlite">[] = [];
       try {
         const finalData = clampData({
-          ...(existing ? parseData(existing.data) : {}),
+          ...existingData,
           importKey: args.importKey,
           finalFilm: "1",
+          shotRole: "final",
+          genError: "",
+          genUpdatedAt: now.toISOString(),
           duration: String(args.durationSec),
           genVideoKey: key,
           genVideoProvider: "agent",
@@ -347,13 +458,16 @@ export const videoGenActions = {
           }) as BatchItem<"sqlite">);
         }
         shots.forEach((shot, i) => {
-          const data = parseData(shot.data);
+          const data = shotData.get(shot.id) ?? {};
           const clipKey = clipKeys.get(shot.title);
           statements.push(db.update(schema.nodes).set({
             data: JSON.stringify(clampData({
               ...data,
               seq: data.seq || String(i + 1),
+              shotRole: "timeline",
               genStatus: VERIFIED,
+              genError: "",
+              genUpdatedAt: now.toISOString(),
               genFinalFilm: args.title,
               ...(clipKey ? {
                 genVideoKey: clipKey,
@@ -377,6 +491,9 @@ export const videoGenActions = {
           }).where(eq(schema.nodes.id, shot.id)) as BatchItem<"sqlite">);
         });
         statements.push(touchBoardStatement(ctx, args.boardId) as BatchItem<"sqlite">);
+        statements.unshift(boardRevGuardStatement(
+          ctx, args.boardId, board.rev,
+        ) as BatchItem<"sqlite">);
         const [first, ...rest] = statements;
         if (first) await db.batch([first, ...rest]);
       } catch (err) {
@@ -393,6 +510,13 @@ export const videoGenActions = {
         created: !existing,
         markedShots: shots.length,
         videoUrl: await ctx.blobs.getUrl(key),
+        manifest: {
+          final: { nodeId: finalId, title: args.title, attached: true },
+          shots: shots.map((shot) => ({
+            nodeId: shot.id, title: shot.title,
+            clipAttached: clipKeys.has(shot.title),
+          })),
+        },
       };
     },
   }),
@@ -403,7 +527,7 @@ export const videoGenActions = {
     response: z.object({ url: z.string() }),
     async handler(ctx, args) {
       const node = await getNodeRow(ctx, args.nodeId);
-      const data = parseDataStrict(node.data) ?? {};
+      const data = strictData(node);
       if (!data.genVideoKey?.startsWith("gen-video/")) return { url: "" };
       return { url: await ctx.blobs.getUrl(data.genVideoKey).catch(() => "") };
     },

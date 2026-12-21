@@ -113,14 +113,70 @@ export const mediaActions = {
       await logActivity(
         ctx,
         node.boardId,
-        "上传图片",
-        `给「${node.title || KIND_LABELS[node.kind] || "卡片"}」换了图片`,
+        "上传图片", `给「${node.title || KIND_LABELS[node.kind] || "卡片"}」换了图片`,
       );
       ctx.invalidateQueries();
       return {
         imageUrl: await ctx.blobs.getUrl(key),
         thumbUrl: thumbKey ? await ctx.blobs.getUrl(thumbKey) : null,
         imageBlobKey: key,
+        thumbBlobKey: thumbKey,
+        updatedAt: updatedAt.toISOString(),
+      };
+    },
+  }),
+  setNodeThumbnail: defineAction({
+    description: "给 AI 生成图补一张客户端生成的缩略图（原图仍是生成图）。",
+    request: z.object({
+      nodeId: idSchema,
+      imageBlobKey: z.string().min(1).max(300),
+      thumbBase64: z.string().min(1).max(2_000_000),
+      thumbMimeType: z.string().max(60),
+    }),
+    response: z.object({
+      thumbUrl: z.string().nullable(),
+      thumbBlobKey: z.string().nullable(),
+      updatedAt: z.string().nullable(),
+    }),
+    async handler(ctx, args) {
+      // Review #437: generated images landed thumb-less, so
+      // every card/minimap/list render loaded the full image.
+      // The client derives a 480px thumb from the generated
+      // image and attaches it here; CAS on imageBlobKey means
+      // a stale thumb can never land on a newer picture.
+      if (!/^image\/(png|jpeg|webp)$/.test(args.thumbMimeType)) {
+        throw new Error(IMAGE_MIME_ERROR);
+      }
+      const node = await getNodeRow(ctx, args.nodeId);
+      await enforceRateLimit(ctx, "upload", "setNodeThumbnail", node.boardId);
+      if (node.imageBlobKey !== args.imageBlobKey) {
+        return { thumbUrl: null, thumbBlobKey: null, updatedAt: null };
+      }
+      const thumbBytes = decodeBase64Strict(args.thumbBase64);
+      if (!thumbBytes || thumbBytes.byteLength > 1024 * 1024 ||
+          sniffImageMime(thumbBytes) !== args.thumbMimeType) {
+        throw new Error(IMAGE_DATA_ERROR);
+      }
+      const ext = args.thumbMimeType.split("/")[1] ?? "webp";
+      const thumbKey = `nodes/${args.nodeId}/thumb-${crypto.randomUUID()}.${ext}`;
+      await ctx.blobs.put(thumbKey, thumbBytes, { contentType: args.thumbMimeType });
+      const oldThumbKey = node.thumbBlobKey;
+      let updatedAt: Date;
+      try {
+        const fresh = await getNodeRow(ctx, args.nodeId);
+        if (fresh.imageBlobKey !== args.imageBlobKey) {
+          await discardBlob(ctx, thumbKey);
+          return { thumbUrl: null, thumbBlobKey: null, updatedAt: null };
+        }
+        updatedAt = await casUpdateNodeAndTouchBoard(ctx, fresh, { thumbBlobKey: thumbKey });
+      } catch (err) {
+        await discardBlob(ctx, thumbKey);
+        throw err;
+      }
+      if (oldThumbKey !== thumbKey) await deleteBlobIfUnreferenced(ctx, oldThumbKey);
+      ctx.invalidateQueries();
+      return {
+        thumbUrl: await ctx.blobs.getUrl(thumbKey),
         thumbBlobKey: thumbKey,
         updatedAt: updatedAt.toISOString(),
       };

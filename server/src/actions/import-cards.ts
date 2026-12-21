@@ -13,15 +13,18 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { clampData, dataInSchema, parseData } from "../core";
+import {
+  clampData, dataInSchema, parseData, parseDataStrict,
+  preserveServerOwnedData, stripServerOwnedData,
+} from "../core";
 import {
   audioFamilyOf, decodeBase64Strict, IMAGE_DATA_ERROR,
   IMAGE_MIME_ERROR, IMAGE_MIMES, IMAGE_SIZE_ERROR,
   sniffAudioMime, sniffImageMime,
 } from "../media-sniff";
 import {
-  assertBoardExists, batchWithBoardCapacity, discardBlob,
-  enforceRateLimit, kindSchema, logActivity, nextNodeId,
+  assertBoardExists, batchWithBoardCapacity, boardRevGuardStatement,
+  discardBlob, enforceRateLimit, kindSchema, logActivity, nextNodeId,
   touchBoardStatement,
 } from "../shared";
 import {
@@ -48,7 +51,7 @@ export function planImportRow(
   });
 }
 
-const MSG = { tooBig: "一次导入的文件太大了，分批导入。", dup: "导入清单里有重复的 importKey，无法导入。", missing: "不在这个画布上，无法导入。", borrow: "借图的卡", noImage: "还没有图片，不能借图。", first: "首帧卡", last: "尾帧卡", link: "连线来源", audioCard: "是音频/Lottie 卡，不能带图片导入。", notAudio: "不是音频卡，不能带音频导入。", audioData: "音频数据损坏，或格式和扩展名对不上。", audioSize: "音频太大了，请选 20MB 以内的文件。" };
+const MSG = { tooBig: "一次导入的文件太大了，分批导入。", dup: "导入清单里有重复的 importKey，无法导入。", missing: "不在这个画布上，无法导入。", borrow: "借图的卡", noImage: "还没有图片，不能借图。", first: "首帧卡", last: "尾帧卡", link: "连线来源", audioCard: "是音频/Lottie 卡，不能带图片导入。", notAudio: "不是音频卡，不能带音频导入。", audioData: "音频数据损坏，或格式和扩展名对不上。", audioSize: "音频太大了，请选 20MB 以内的文件。", gone: "这个项目不存在了，可能已在其他设备删除。", dupKey: "张卡共用 importKey，无法确定要更新哪张，已暂停导入。先改掉重复卡再重试。", dupTitle: "张同名卡，无法确定引用哪张，已暂停导入。先改名再重试。", update: "要更新的卡", corrupt: "的存量数据已损坏，为避免清掉真视频与生成状态，已暂停导入。", conflict: "导入期间画布刚在其他设备修改，为避免覆盖已整批暂停。刷新后重试导入。" };
 const fail: (m: string) => never = (m) => { throw new Error(m); };
 const refTitleSchema = z.string().trim().min(1).max(120).optional();
 const importCardSchema = z.object({
@@ -100,6 +103,15 @@ export const importCardActions = {
       const keys = args.cards.map((c) => c.importKey);
       if (new Set(keys).size !== keys.length) fail(MSG.dup);
       const db = ctx.db<typeof schema>();
+      // Review #428: capture the board rev before reading cards;
+      // the same rev guard rides first in the write batch, so a
+      // concurrent edit aborts the whole import atomically.
+      const [board] = await db
+        .select({ rev: schema.boards.rev })
+        .from(schema.boards)
+        .where(eq(schema.boards.id, args.boardId))
+        .limit(1);
+      if (!board) fail(MSG.gone);
       const existing = await db
         .select({
           id: schema.nodes.id, title: schema.nodes.title,
@@ -114,10 +126,37 @@ export const importCardActions = {
         .where(eq(schema.nodes.boardId, args.boardId));
       const byKey = new Map<string, (typeof existing)[number]>();
       const byTitle = new Map<string, (typeof existing)[number]>();
+      const titleCounts = new Map<string, number>();
+      const keyCounts = new Map<string, number>();
       for (const row of existing) {
         const key = parseData(row.data).importKey;
-        if (key && keys.includes(key)) byKey.set(key, row);
+        if (key && keys.includes(key)) {
+          keyCounts.set(key, (keyCounts.get(key) ?? 0) + 1);
+          byKey.set(key, row);
+        }
+        titleCounts.set(row.title, (titleCounts.get(row.title) ?? 0) + 1);
         if (!byTitle.has(row.title)) byTitle.set(row.title, row);
+      }
+      for (const [key, count] of keyCounts) {
+        if (count > 1) {
+          fail(`${count} ${MSG.dupKey} (${key})`);
+        }
+      }
+      const batchTitleCounts = new Map<string, number>();
+      for (const card of args.cards) {
+        batchTitleCounts.set(
+          card.title, (batchTitleCounts.get(card.title) ?? 0) + 1,
+        );
+      }
+      const uniqueTitle = (title: string, what: string) => {
+        const existingCount = titleCounts.get(title) ?? 0;
+        if (existingCount > 1) {
+          fail(`${what}「${title}」${existingCount} ${MSG.dupTitle}`);
+        }
+        return existingCount === 1 ? byTitle.get(title) : undefined;
+      };
+      for (const card of args.cards) {
+        if (card.matchTitle) uniqueTitle(card.matchTitle, MSG.update);
       }
       const targetOf = (card: (typeof args.cards)[number]) =>
         byKey.get(card.importKey) ??
@@ -126,14 +165,23 @@ export const importCardActions = {
       // typo'd title cannot leave a half-imported batch behind.
       const resolveTitle = (title: string | undefined, what: string) => {
         if (!title) return undefined;
-        const row = byTitle.get(title);
+        const row = uniqueTitle(title, what);
         if (!row) fail(`${what}「${title}」${MSG.missing}`);
         return row;
       };
       for (const card of args.cards) {
         const imageFrom = resolveTitle(card.imageFromTitle, MSG.borrow); if (imageFrom && !imageFrom.imageBlobKey) fail(`「${card.imageFromTitle}」${MSG.noImage}`);
         resolveTitle(card.firstFrameTitle, MSG.first); resolveTitle(card.lastFrameTitle, MSG.last);
-        if (card.linkFromTitle && !byTitle.has(card.linkFromTitle) && !args.cards.some((c) => c.title === card.linkFromTitle)) fail(`${MSG.link}「${card.linkFromTitle}」${MSG.missing}`);
+        if (card.linkFromTitle) {
+          const existingCount = titleCounts.get(card.linkFromTitle) ?? 0;
+          const batchCount = batchTitleCounts.get(card.linkFromTitle) ?? 0;
+          if (existingCount + batchCount === 0) {
+            fail(`${MSG.link}「${card.linkFromTitle}」${MSG.missing}`);
+          }
+          if (existingCount + batchCount > 1) {
+            fail(`${MSG.link}「${card.linkFromTitle}」${existingCount + batchCount} ${MSG.dupTitle}`);
+          }
+        }
       }
       // Validate every file before any write (same magic-byte
       // rules as single uploads).
@@ -179,10 +227,17 @@ export const importCardActions = {
       }
       const idByTitle = new Map<string, number>();
       for (const row of existing) {
-        if (!idByTitle.has(row.title)) idByTitle.set(row.title, row.id);
+        if ((titleCounts.get(row.title) ?? 0) === 1) {
+          idByTitle.set(row.title, row.id);
+        }
       }
       for (const card of args.cards) {
-        idByTitle.set(card.title, idByKey.get(card.importKey) ?? 0);
+        if (
+          (titleCounts.get(card.title) ?? 0) === 0 &&
+          (batchTitleCounts.get(card.title) ?? 0) === 1
+        ) {
+          idByTitle.set(card.title, idByKey.get(card.importKey) ?? 0);
+        }
       }
       const existingEdges = await db
         .select({
@@ -213,12 +268,25 @@ export const importCardActions = {
             blobKeys.push(imageBlobKey);
             thumbBlobKey = null;
           } else if (card.imageFromTitle) {
-            const from = byTitle.get(card.imageFromTitle);
+            const from = uniqueTitle(card.imageFromTitle, MSG.borrow);
             imageBlobKey = from?.imageBlobKey ?? null;
             thumbBlobKey = from?.thumbBlobKey ?? null;
           }
+          // Review #429: imports cannot forge server-owned
+          // generation/video identity. Updates preserve the
+          // stored values; new cards start with none.
+          let baseData: Record<string, string>;
+          if (target) {
+            const existingData = parseDataStrict(target.data);
+            if (existingData == null) {
+              fail(`「${target.title}」${MSG.corrupt}`);
+            }
+            baseData = preserveServerOwnedData(existingData, card.data);
+          } else {
+            baseData = stripServerOwnedData(card.data);
+          }
           const data = clampData({
-            ...card.data,
+            ...baseData,
             importKey: card.importKey,
             ...(card.firstFrameTitle
               ? { firstFrameId: String(idByTitle.get(card.firstFrameTitle) ?? "") }
@@ -275,11 +343,24 @@ export const importCardActions = {
         statements.push(
           touchBoardStatement(ctx, args.boardId) as BatchItem<"sqlite">,
         );
+        statements.unshift(
+          boardRevGuardStatement(
+            ctx, args.boardId, board.rev,
+          ) as BatchItem<"sqlite">,
+        );
         await batchWithBoardCapacity(
           ctx, args.boardId, toCreate.length, 0, statements,
         );
       } catch (err) {
         for (const key of blobKeys) await discardBlob(ctx, key);
+        const [nowBoard] = await db
+          .select({ rev: schema.boards.rev })
+          .from(schema.boards)
+          .where(eq(schema.boards.id, args.boardId))
+          .limit(1);
+        if (!nowBoard || nowBoard.rev !== board.rev) {
+          fail(MSG.conflict);
+        }
         throw err;
       }
       const updated = args.cards.filter(

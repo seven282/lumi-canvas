@@ -6,7 +6,7 @@ import { and, eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampData, coordSchema, referenceImageSchema } from "../core";
-import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextNodeId, nodeOut, nodeToOut, getNodeRow, okResponse, composeGeneration, referencePromptSuffix, logActivity, touchBoardStatement, enforceRateLimit, pruneRetention, discardBlob, reclaimBlobs, batchWithBoardCapacity } from "../shared";
+import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextNodeId, nodeOut, nodeToOut, getNodeRow, getNodeRowOrNull, okResponse, composeGeneration, referencePromptSuffix, logActivity, touchBoardStatement, enforceRateLimit, pruneRetention, discardBlob, reclaimBlobs, batchWithBoardCapacity } from "../shared";
 import { idSchema, instructionSchema } from "../validation";
 
 export const generationPlaceActions = {
@@ -64,7 +64,7 @@ export const generationPlaceActions = {
         createdAt: now, updatedAt: now,
       };
       const sourceRow = gen.sourceNodeId != null
-        ? await getNodeRow(ctx, gen.sourceNodeId).catch(() => null)
+        ? await getNodeRowOrNull(ctx, gen.sourceNodeId)
         : null;
       const statements: BatchItem<"sqlite">[] = [db.insert(schema.nodes).values(row)];
       let placedEdge: { id: number; fromId: number; toId: number; label: string } | null = null;
@@ -195,7 +195,7 @@ export const generationPlaceActions = {
       const media = await ctx.tool.generate_media(prompt.slice(0, 3000), {
         orientation: composed.orientation,
       });
-      const freshSource = await getNodeRow(ctx, args.sourceNodeId).catch(() => null);
+      const freshSource = await getNodeRowOrNull(ctx, args.sourceNodeId);
       if (!freshSource) {
         await discardBlob(ctx, media.blobKey);
         throw new Error("源卡片在生成期间被删除了，候选图已清理。");

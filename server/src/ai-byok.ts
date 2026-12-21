@@ -93,7 +93,11 @@ export function isNonGlobalIpv4(nums: number[]): boolean {
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 0 && c === 0) ||
     (a === 192 && b === 0 && c === 2) ||
+    (a === 192 && b === 12 && c === 109) ||
+    (a === 192 && b === 31 && c === 196) ||
+    (a === 192 && b === 52 && c === 193) ||
     (a === 192 && b === 88 && c === 99) ||
+    (a === 192 && b === 175 && c === 48) ||
     (a === 192 && b === 168) ||
     (a === 198 && (b === 18 || b === 19)) ||
     (a === 198 && b === 51 && c === 100) ||
@@ -146,6 +150,14 @@ export function isNonGlobalIpv6(groups: number[]): boolean {
   if ((g0 & 0xe000) !== 0x2000) return true;
   if (g0 === 0x2001 && g1 === 0x0db8) return true;
   if (g0 === 0x2001 && g1 === 0) return true;
+  // Benchmarking 2001:2::/48, AMT 2001:3::/32, AS112
+  // 2001:4:112::/48, ORCHID 2001:20::/28, Drone ID
+  // 2001:3? covered above; documentation handled by db8.
+  if (g0 === 0x2001 && g1 === 2 && g2 === 0) return true;
+  if (g0 === 0x2001 && g1 === 3) return true;
+  if (g0 === 0x2001 && g1 === 4 && g2 === 0x0112) return true;
+  if (g0 === 0x2001 && (g1 & 0xfff0) === 0x20) return true;
+  if (g0 === 0x2620 && g1 === 0x004f && g2 === 0x8000) return true;
   if (g0 === 0x2002)
     return isNonGlobalIpv4([g1 >> 8, g1 & 255, g2 >> 8, g2 & 255]);
   return false;

@@ -169,14 +169,14 @@ describe("133 Lottie sanitisation", () => {
 });
 
 describe("134 logClientActivity bounded + attributed", () => {
-  test("viewer rows marked, unknown board dropped, 30/min cap", async () => {
+  test("viewer rows refused (#432), unknown board dropped, 30/min cap", async () => {
     const owner = makeCtx();
     const { boardId } = await seed(owner.ctx);
     const viewerCtx = { ...owner.ctx, viewer: viewViewer };
     await call(Actions.logClientActivity, viewerCtx, { boardId, action: "导出", detail: "x" });
     await call(Actions.logClientActivity, viewerCtx, { boardId: 999999, action: "伪造", detail: "x" });
     const entries = (await call(Actions.listActivity, owner.ctx, { boardId })).entries;
-    expect(entries.some((e: { action: string }) => e.action.startsWith("访客·"))).toBe(true);
+    expect(entries.some((e: { action: string }) => e.action.startsWith("访客·"))).toBe(false);
     const all = (await call(Actions.listActivity, owner.ctx, {})).entries;
     expect(all.some((e: { action: string }) => e.action.includes("伪造"))).toBe(false);
     for (let i = 0; i < 40; i++) {

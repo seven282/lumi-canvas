@@ -99,13 +99,34 @@ export async function discardBlob(
   await ctx.blobs.delete(key).catch(() => undefined);
 }
 
+const blobDeleteChains = new Map<string, Promise<void>>();
+
 export async function deleteBlobIfUnreferenced(
   ctx: Ctx,
   key: string | null | undefined,
 ): Promise<void> {
   if (!key) return;
-  if (await isBlobReferenced(ctx, key)) return;
-  await ctx.blobs.delete(key).catch(() => undefined);
+  // Review #434 workaround: the platform offers no CAS/claim
+  // spanning DB references and blob deletion, so serialize
+  // same-key deletes in this isolate and re-check references
+  // immediately before deleting. A reference created in the
+  // final check->delete window on another isolate can still
+  // race; the orphan sweep remains the backstop.
+  const run = async () => {
+    if (await isBlobReferenced(ctx, key)) return;
+    if (await isBlobReferenced(ctx, key)) return;
+    await ctx.blobs.delete(key).catch(() => undefined);
+  };
+  const chained = (blobDeleteChains.get(key) ?? Promise.resolve())
+    .then(run, run);
+  blobDeleteChains.set(key, chained);
+  try {
+    await chained;
+  } finally {
+    if (blobDeleteChains.get(key) === chained) {
+      blobDeleteChains.delete(key);
+    }
+  }
 }
 
 /** Next free explicit id for a table, so multi-row writes (import /

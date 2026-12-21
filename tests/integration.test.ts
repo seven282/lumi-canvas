@@ -468,6 +468,11 @@ describe("integration: library/templates/subject/media (item 23)", () => {
       nodeId: img.node.id, dataBase64: PNG_1PX, mimeType: "image/png",
     });
     expect(uploaded.imageUrl).toContain("blob://");
+    const thumb = await call(Actions.setNodeThumbnail, ctx, {
+      nodeId: img.node.id, imageBlobKey: uploaded.imageBlobKey,
+      thumbBase64: PNG_1PX, thumbMimeType: "image/png",
+    });
+    expect(thumb.thumbUrl).toContain("blob://");
     await call(Actions.clearImage, ctx, { nodeId: img.node.id });
 
     const audio = await mk("audio", "音频卡", 400);
@@ -587,9 +592,9 @@ registerGenerationCases({ call, makeCtx, seedBoard, PNG_1PX });
 registerVideoGenCases({ call, makeCtx, PNG_1PX });
 
 describe("integration: action coverage count (fix 280)", () => {
-  test("all 80 of 80 actions exercised through schema + handler (floor only rises)", () => {
+  test("all 81 of 81 actions exercised through schema + handler (floor only rises)", () => {
     const total = Object.keys(Actions).length;
-    expect(total).toBe(80);
-    expect(coveredActions.size).toBeGreaterThanOrEqual(80);
+    expect(total).toBe(81);
+    expect(coveredActions.size).toBeGreaterThanOrEqual(81);
   });
 });

@@ -78,7 +78,7 @@ describe("路径3 时间线图文成片", () => {
   });
   test("时间线开关与面板关闭按钮 aria 不重名", () => {
     const zoom = read("client/src/components/chrome/ZoomBar.tsx");
-    const panel = read("client/src/components/panels/TimelinePanel.tsx");
+    const panel = read("client/src/components/panels/timeline/TimelineHeader.tsx");
     expect(zoom).toContain("收起时间线面板");
     expect(panel).toContain('aria-label="关闭时间线"');
   });
@@ -96,9 +96,9 @@ describe("路径4 UI 导出代码", () => {
   });
   test("更多工具菜单固定定位，顶部项不被裁出视口（探针 P1）", () => {
     const rail = read("client/src/components/chrome/LeftRail.tsx");
-    expect(rail).toContain("left-16 top-16");
+    expect(rail).toContain("chrome-rail-menu"); // shared --chrome-* geometry (v1.6.68)
     expect(rail).toContain("<MenuPanel"); // panel shell unified in ui/Menu (absolute inside)
-    expect(rail).toContain("max-h-rail-menu"); // vh fallback + dvh (code-review 15)
+    expect(rail).toContain("max-h-rail-menu"); // host-visible shell height ceiling
     expect(rail).not.toContain("absolute bottom-0 left-full");
   });
 });

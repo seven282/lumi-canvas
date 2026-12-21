@@ -47,11 +47,11 @@ describe("全局隐藏滚动条", () => {
     expect(base).toContain("overscroll-behavior: contain");
     expect(base).toContain('[role="dialog"]');
     // No overflow suppression on scroll regions snuck in with
-    // the hidden bars; only the document itself is locked
-    // (canvas app — focusing a bottom sheet must not scroll
-    // the shell and clip the top bar / banners).
+    // the hidden bars; only the document and the two host roots
+    // are locked (v1.6.68 — focusing a bottom sheet must not
+    // scroll the shell and clip the top bar / banners).
     expect(base).toContain("html, body { overflow: hidden; }");
-    expect(base.match(/overflow: hidden/g)).toHaveLength(1);
+    expect(base.match(/overflow: hidden/g)).toHaveLength(3);
   });
 
   test("边缘渐隐由滚动时间线驱动，不滚/到底不淡、无支持不淡", () => {
@@ -103,7 +103,7 @@ describe("全局隐藏滚动条", () => {
       ["client/src/components/chrome/KanbanBoard.tsx", "scroll-fade-y"],
       ["client/src/components/chrome/GanttBoard.tsx", "scroll-fade-y"],
       ["client/src/components/chrome/CalendarBoard.tsx", "scroll-fade-y"],
-      ["client/src/components/panels/TimelinePanel.tsx", "ScrollRow"],
+      ["client/src/components/panels/timeline/TimelineTracks.tsx", "ScrollRow"],
       // v1.6.21: every horizontal strip fades via the one
       // ScrollRow; no site writes the fade itself any more.
       ["client/src/components/panels/AiChatComposer.tsx", "ScrollRow"],

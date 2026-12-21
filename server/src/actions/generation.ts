@@ -5,7 +5,7 @@ import { and, count, desc, eq, inArray } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampData, clampTitle, parseDataStrict, referenceImageSchema } from "../core";
-import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, getNodeRow, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, recordOps, touchBoardStatement, enforceRateLimit, resolveBlobUrls, pruneRetention, discardBlob, batchWithBoardCapacity } from "../shared";
+import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, getNodeRow, getNodeRowOrNull, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, recordOps, touchBoardStatement, enforceRateLimit, resolveBlobUrls, pruneRetention, discardBlob, batchWithBoardCapacity } from "../shared";
 import { idSchema, instructionSchema, orientationSchema } from "../validation";
 import { aggregateGenerationStats } from "../generation-stats";
 
@@ -53,7 +53,7 @@ export const generationActions = {
       // meanwhile must survive, and a deleted card must not
       // report success. CAS on the fresh updatedAt + returning.
       const db = ctx.db<typeof schema>();
-      const fresh = await getNodeRow(ctx, args.nodeId).catch(() => null);
+      const fresh = await getNodeRowOrNull(ctx, args.nodeId);
       if (!fresh) {
         await discardBlob(ctx, media.blobKey);
         throw new Error("这张卡在生成期间被删除了，生成图已清理。");
@@ -153,7 +153,7 @@ export const generationActions = {
       });
       // Re-read after generation (fix 7): a source/board deleted
       // meanwhile must not leave an orphan card/edge/history.
-      const freshSource = await getNodeRow(ctx, args.sourceNodeId).catch(() => null);
+      const freshSource = await getNodeRowOrNull(ctx, args.sourceNodeId);
       if (!freshSource) {
         await discardBlob(ctx, media.blobKey);
         throw new Error("源卡片在生成期间被删除了，生成图已清理。");

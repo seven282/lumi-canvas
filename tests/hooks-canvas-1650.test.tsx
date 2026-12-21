@@ -198,13 +198,10 @@ describe("useTimelineActions 分镜顺序与形状样式", () => {
     expect(batch).toHaveLength(1);
   });
 
-  test("moveShotInTimeline swaps neighbours, stops at the ends", () => {
+  test("drag reorder is the only move path (v1.6.67 arrows removed)", () => {
     const { api, batch } = setup();
-    api.moveShotInTimeline(shots[0]!, 1);
-    expect(batch).toHaveLength(1);
-    api.moveShotInTimeline(shots[0]!, -1);
-    api.moveShotInTimeline(shots[2]!, 1);
-    api.moveShotInTimeline(node({ id: 999, kind: "shot" }), 1);
+    expect("moveShotInTimeline" in api).toBe(false);
+    api.reorderShots([shots[1]!, shots[0]!, shots[2]!]);
     expect(batch).toHaveLength(1);
   });
 
