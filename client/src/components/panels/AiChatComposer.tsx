@@ -308,7 +308,7 @@ export function AiChatComposer(props: {
       ref={sheetRef}
       aria-label="AI助手"
       style={{ "--ai-sheet-h": `${sheetFrac * 100}%` } as React.CSSProperties}
-      className={`ai-sheet chrome-side-panel glass-panel absolute z-panel flex flex-col px-3 pb-3 pt-1 text-text ${
+      className={`ai-sheet chrome-side-panel glass-panel absolute z-panel flex flex-col px-3 pb-3 pt-0 text-text ${
         props.leaving ? "menu-up-out leaving" : "menu-up-in"
       } origin-bottom`}
     >
@@ -316,12 +316,9 @@ export function AiChatComposer(props: {
         aria-label={`拖动调整AI助手高度，当前${sheetLabel(sheetFrac)}`}
         aria-valuemin={36} aria-valuemax={92}
         aria-valuenow={Math.round(sheetFrac * 100)}
-        className="mx-auto flex h-7 w-24 shrink-0 cursor-grab touch-none items-center justify-center"
+        className="mx-auto h-3 w-24 shrink-0 cursor-grab touch-none"
         onPointerDown={onHandleDown}
-        onKeyDown={(e) => onHandleKey(e.key)}>
-        <span aria-hidden="true"
-          className="h-1.5 w-12 rounded-full bg-dim" />
-      </div>
+        onKeyDown={(e) => onHandleKey(e.key)} />
       <div className="flex items-center gap-1.5 px-1">
         <Sparkles size={ICON_SIZE.sm} className="shrink-0 text-info" />
         <p className="min-w-0 flex-1 truncate text-label font-medium" title="AI助手" data-tooltip-text="AI助手">

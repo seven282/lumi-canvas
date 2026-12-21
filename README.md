@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.6.84-blue)
+![版本](https://img.shields.io/badge/version-1.6.85-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -35,6 +35,7 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
 
 - 多项目无限画布：平移/缩放、框选多选、分组、对齐吸附、
   书签视角、小地图、全局搜索、命令面板
+- AI 助手弹窗顶部去白条、标题上移，拖动热区不可见保留
 - 卡片翻转：图片/形状卡水平/垂直翻转（Shift+H/V，多选绕
   选区中心镜像，文字不镜像），画布与 PNG 导出一致
 - 15 种卡片：文字、人物、图片、提示词、镜头、备注、主体、

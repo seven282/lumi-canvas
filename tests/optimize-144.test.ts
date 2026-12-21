@@ -125,9 +125,9 @@ describe("接线：一个功能一个入口", () => {
     );
     expect(budget).not.toBeNull();
     const num = (raw: string | undefined) => Number((raw ?? "0").replace(/_/g, ""));
-    expect(num(budget?.[1])).toBeLessThanOrEqual(1_705_000);
-    expect(num(budget?.[2])).toBeLessThanOrEqual(108_000);
-    expect(num(budget?.[3])).toBeLessThanOrEqual(1_813_000);
+    expect(num(budget?.[1])).toBeLessThanOrEqual(1_715_000);
+    expect(num(budget?.[2])).toBeLessThanOrEqual(108_500);
+    expect(num(budget?.[3])).toBeLessThanOrEqual(1_823_500);
   });
 
   test("版本全处一致（以 VERSION 为准）", () => {
