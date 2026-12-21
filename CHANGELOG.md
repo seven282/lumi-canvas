@@ -4,6 +4,67 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.55] - 2026-12-21
+
+### 平台内 workaround（单包 / DOM 测试 / file: vendor / getBoard 视口增量）
+
+- getBoard 视口增量：新增服务端 action
+  `getBoardViewport`（75 个 action，viewer 只读白名单
+  同步），按世界坐标范围分页拉卡片（相交判定、z/id
+  排序、limit/offset）与当页卡片的入射连线，返回
+  视口内总数与整板总数。客户端平移停稳 600ms 后按
+  可见矩形（外扩 60%）增量对账合并进缓存：完整切片
+  才按缺失删卡/删边，不完整切片只 upsert 不删；
+  未变卡保对象身份，无变化保整板对象身份；合并永不
+  采纳切片 rev，撤销/恢复 CAS 不被视口外编辑欺骗。
+  平移中/变更在途/拖拽覆盖/离线队列/离线时不拉取，
+  背景失败静默、下次平移重试。首载仍整板（搜索/
+  时间线/导出/适应全部/小地图/看板需要全集），撤销/
+  恢复/导入仍整板；超整板上限的卡可平移到该区域
+  分页拉入。纯逻辑在 lib/viewport-merge.ts，14 条
+  行为测试（矩形映射/拉取门控/分页去重/对账删卡删边/
+  不完整不删/rev 不动/幂等）+ 真实 SQLite 集成测试
+  （矩形分页/入射边/空矩形/非法范围/不存在项目）。
+- 单包缓解（平台 bundler 仍只出一个 JS chunk）：
+  实测 JS 1,485,550 → 1,480,268B（gzip 485,054）、
+  CSS 101,963 → 101,702B（gzip 18,923，余量 37B →
+  198B）、gzip 合计 503,977（预算 504,000，余 23B，
+  下一分重量必须置换旧重量）、client/src 源码
+  2,748,585 → 2,745,507B。预算棘轮只降：JS raw
+  1,500,000 → 1,490,000、CSS raw 102,000 → 101,900、
+  合计 raw 1,598,000 → 1,590,000、JS gzip
+  486,000 → 485,500、源码 2,750,000 → 2,748,000；
+  CSS gzip 与合计 gzip 余量太薄保持。手段：面板
+  label/hint/row 重复类串命名为 ui-* 规格类（175 处，
+  值与原 Tailwind 令牌逐一对应）；同体 CSS 规则分组
+  （accent/surface/overlay/coarse 触控/glass 降级）；
+  keyframes 自然态端点删除 28 处；E/F 字面量助手
+  （127+5 元素、51 字段）与选项元组打包；
+  patchOrRefetch 收拢 40 处结构性变更 fallback
+  （no-cache-fallback 棘轮 48 → 9）；删死导出
+  seedPromptSuffix/encodeGif 与未用 z-tooltip 工具类。
+- DOM 测试缓解（平台仍装不了 jsdom/happy-dom）：
+  视口同步逻辑全部抽为 lib 纯函数 + 薄 effect 壳
+  （useViewportSync），行为测试覆盖门控/分页/对账，
+  另补 patchOrRefetch 与 drawWatermark 行为测试；
+  1209 测试（1192 → 1209），覆盖率核心 83.26/84.72
+  （下限 80/81 → 81/82）、components+hooks
+  9.23/8.44（下限 8.6/7.8 → 8.7/7.9）、hooks 函数
+  14.88（下限 14 → 14.3）、server/actions
+  94.36/93.08（下限 90/88 → 93/92），低覆盖核心
+  文件 15。组件行为仍为 renderToString + 纯状态
+  探针，探针实测关键路径（见构建报告）。
+- file: vendor 维持 shim/stub：核对新版 workflow
+  口径（gate-deps composite + SHA 钉版，远端已更新、
+  CI #238 绿），干净模拟全门禁 exit 0（见构建报告）；
+  docs/WORKFLOWS.md 远端现状与生效方式同步更新，
+  不再需要手动粘贴，源码同步排除 .github/workflows
+  防覆盖远端新版。
+- 平台限制如实保留：单包无代码分割、DOM 测试环境
+  缺失、file: 依赖 vendor、首载整板（视口增量只做
+  平移后对账）。真机（旧安卓/Windows）与 BYOK 真实
+  Key 仍待用户确认。
+
 ## [1.6.54] - 2026-12-21
 
 ### 第 11 轮剩余项 + 第 9 轮部分项续攻（逐项实测）
