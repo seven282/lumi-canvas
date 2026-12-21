@@ -14,7 +14,7 @@ import type { PngExportDialogProps } from "./PngExportProps";
 
 export function PngExportDialog(props: PngExportDialogProps) {
   const {
-    node, img, loadError, mode, setMode, size, setSize, tolerance, setTolerance, feather, setFeather, shrink, setShrink, decontam, setDecontam, stripOutline, setStripOutline, trim, setTrim, brushTool, setBrushTool, brushSize, setBrushSize, previewBg, setPreviewBg, zoom, setZoom, wmText, setWmText, wmPos, setWmPos, wmOpacity, setWmOpacity, format, setFormat, quality, setQuality, watermark, computing, busy, result, hasPaint, cursor, setCursor, canvasRef, paintingRef, wrapRef, paintTo, pointerInfo, brushActive, download, saveAsCard, clearPaint, previewWidth, previewBgStyle,
+    node, img, loadError, mode, setMode, size, setSize, tolerance, setTolerance, feather, setFeather, shrink, setShrink, decontam, setDecontam, stripOutline, setStripOutline, stripShadow, setStripShadow, trim, setTrim, brushTool, setBrushTool, brushSize, setBrushSize, previewBg, setPreviewBg, zoom, setZoom, wmText, setWmText, wmPos, setWmPos, wmOpacity, setWmOpacity, format, setFormat, quality, setQuality, watermark, computing, busy, result, hasPaint, cursor, setCursor, canvasRef, paintingRef, wrapRef, paintTo, pointerInfo, brushActive, download, saveAsCard, clearPaint, previewWidth, previewBgStyle,
   } = usePngExport(props);
   return (
     <DialogShell onClose={props.onClose}>
@@ -190,7 +190,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
 
         {mode === "transparent" && result?.alreadyTransparent && (
           <p className="mt-2 text-xs text-dim">
-            原图已透明，只去掉残留的白色描边
+            原图已透明，自动去掉残留白边和脚下阴影
           </p>
         )}
         {mode === "transparent" &&
@@ -243,9 +243,15 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 onChange={setFeather}
               />
               <CutoutSlider
-                label="收边去白圈"
-                valueLabel={`${shrink}px`}
-                min={0}
+                label="边缘收缩/扩张"
+                valueLabel={
+                  shrink > 0
+                    ? `收 ${shrink}px`
+                    : shrink < 0
+                      ? `扩 ${-shrink}px`
+                      : "0px"
+                }
+                min={-2}
                 max={4}
                 step={0.5}
                 value={shrink}
@@ -269,6 +275,14 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 active={stripOutline} size="sm"
               >
                 去贴纸描边{stripOutline ? "（开）" : "（关）"}
+              </ToggleChip>
+              <ToggleChip
+                aria-label="去脚下阴影：去掉主体脚下的地面阴影和残留灰影"
+                aria-pressed={stripShadow}
+                onClick={() => setStripShadow((v) => !v)}
+                active={stripShadow} size="sm"
+              >
+                去脚下阴影{stripShadow ? "（开）" : "（关）"}
               </ToggleChip>
             </div>
 

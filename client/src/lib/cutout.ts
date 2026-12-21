@@ -1,14 +1,19 @@
 // Cutout pixel engine: pure RGBA-in/alpha-out background removal.
 // No DOM — canvas wrappers live in the export hooks.
 import { clampNum } from "./primitives";
+import { colorDistance, medianOf } from "./cutout-color";
+import { fillSmallHoles, peelGroundShadow, peelStickerOutline } from "./cutout-peel";
 export { clampNum } from "./primitives";
+export { colorDistance, medianOf } from "./cutout-color";
+export { fillSmallHoles, peelGroundShadow, peelStickerOutline } from "./cutout-peel";
 
 export interface CutoutOptions {
   /** Colour distance treated as backdrop; -1 = auto from border spread. */
   tolerance: number;
   /** Alpha blur in px, 0..3. */
   feather: number;
-  /** Alpha erosion in px （收边去白圈）, 0..4. */
+  /** Alpha erosion in px （收边去白圈）, -2..4; negative dilates
+   *  （扩张补回被吃掉的边缘）. */
   shrink: number;
   /** Halo colour removal strength, 0..1. Also drives how pale /
    *  desaturated a pixel may be and still count as sticker outline. */
@@ -17,6 +22,12 @@ export interface CutoutOptions {
    *  ring: bright low-saturation pixels connected to the background
    *  are removed with it, enclosed whites stay. */
   stripOutline: boolean;
+  /** Peel the soft ground shadow under the subject's feet
+   *  （脚下阴影）: low-saturation grey connected to the background
+   *  in the lower part of the subject, including the dark
+   *  semi-transparent residue baked into already-transparent
+   *  PNGs. Saturated subject colours stop the flood. */
+  stripShadow: boolean;
 }
 
 export interface CutoutResult {
@@ -42,34 +53,8 @@ export const CUTOUT_DEFAULTS: CutoutOptions = {
   shrink: 2,
   decontaminate: 1,
   stripOutline: true,
+  stripShadow: true,
 };
-
-export function medianOf(values: number[]): number {
-  if (values.length === 0) return 255;
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)] ?? 255;
-}
-
-/** Perceptual-ish colour distance (redmean / 3, so a grey step of
- *  36 reads as ~36, matching the old tolerance slider's scale). */
-export function colorDistance(
-  r: number,
-  g: number,
-  b: number,
-  tr: number,
-  tg: number,
-  tb: number,
-): number {
-  const rm = (r + tr) / 2;
-  const dr = r - tr;
-  const dg = g - tg;
-  const db = b - tb;
-  return (
-    Math.sqrt(
-      (2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db,
-    ) / 3
-  );
-}
 
 export function erodeAlpha(
   alpha: Float32Array,
@@ -98,6 +83,42 @@ export function erodeAlpha(
         const yy = clampNum(y + dy, 0, h - 1);
         const v = tmp[yy * w + x] ?? 0;
         if (v < m) m = v;
+      }
+      out[y * w + x] = m;
+    }
+  }
+  return out;
+}
+
+/** Alpha dilation （扩张）: max filter, the inverse of erodeAlpha,
+ *  for recovering edge pixels the matte ate into. */
+export function dilateAlpha(
+  alpha: Float32Array,
+  w: number,
+  h: number,
+  radius: number,
+): Float32Array {
+  const tmp = new Float32Array(alpha.length);
+  const out = new Float32Array(alpha.length);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      let m = 0;
+      for (let dx = -radius; dx <= radius; dx++) {
+        const xx = clampNum(x + dx, 0, w - 1);
+        const v = alpha[row + xx] ?? 0;
+        if (v > m) m = v;
+      }
+      tmp[row + x] = m;
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let m = 0;
+      for (let dy = -radius; dy <= radius; dy++) {
+        const yy = clampNum(y + dy, 0, h - 1);
+        const v = tmp[yy * w + x] ?? 0;
+        if (v > m) m = v;
       }
       out[y * w + x] = m;
     }
@@ -144,12 +165,15 @@ export function refineAlphaEdge(
   feather: number,
 ): Float32Array {
   let current = alpha;
-  if (shrink > 0.01) {
-    const whole = Math.floor(shrink);
-    const frac = shrink - whole;
-    const base = whole > 0 ? erodeAlpha(current, w, h, whole) : current;
+  if (Math.abs(shrink) > 0.01) {
+    // Positive shrinks (erode), negative expands (dilate).
+    const morph = shrink > 0 ? erodeAlpha : dilateAlpha;
+    const amount = Math.abs(shrink);
+    const whole = Math.floor(amount);
+    const frac = amount - whole;
+    const base = whole > 0 ? morph(current, w, h, whole) : current;
     if (frac > 0.01) {
-      const more = erodeAlpha(current, w, h, whole + 1);
+      const more = morph(current, w, h, whole + 1);
       const blended = new Float32Array(current.length);
       for (let i = 0; i < blended.length; i++) {
         blended[i] = (base[i] ?? 0) * (1 - frac) + (more[i] ?? 0) * frac;
@@ -226,73 +250,6 @@ export function removeSpeckles(
       alpha[i] = 0;
     }
   }
-}
-
-/** Peel the white sticker outline + grey shadow ring off the
- *  subject. Floods from every background pixel (alpha < 0.05)
- *  through bright, low-saturation pixels — white outline, pale
- *  anti-alias fringe, grey shadow — and zeroes them. Saturated
- *  subject colours stop the flood, and enclosed whites (eye
- *  whites, tears, cream dots) are never reached. Strength widens
- *  the brightness / saturation window. Safety net: if the peel
- *  would eat more than 35% of the opaque pixels the subject
- *  itself is probably white/grey, so the peel is reverted. */
-export function peelStickerOutline(
-  alpha: Float32Array,
-  src: Uint8ClampedArray,
-  w: number,
-  h: number,
-  strength: number,
-): void {
-  const n = w * h;
-  const minBright = 235 - 85 * clampNum(strength, 0, 1);
-  const maxSat = 12 + 30 * clampNum(strength, 0, 1);
-  const outlineLike = (idx: number): boolean => {
-    const p = idx * 4;
-    const r = src[p] ?? 0;
-    const g = src[p + 1] ?? 0;
-    const b = src[p + 2] ?? 0;
-    const mn = Math.min(r, g, b);
-    return mn >= minBright && Math.max(r, g, b) - mn <= maxSat;
-  };
-  let opaque = 0;
-  for (let i = 0; i < n; i++) if ((alpha[i] ?? 0) >= 0.05) opaque++;
-  if (opaque === 0) return;
-  const backup = new Float32Array(alpha);
-  const seen = new Uint8Array(n);
-  const queue = new Int32Array(n);
-  let head = 0;
-  let tail = 0;
-  for (let i = 0; i < n; i++) {
-    if ((alpha[i] ?? 0) < 0.05) {
-      seen[i] = 1;
-      queue[tail++] = i;
-    }
-  }
-  let peeled = 0;
-  while (head < tail) {
-    const idx = queue[head++] ?? 0;
-    const x = idx % w;
-    const y = Math.floor(idx / w);
-    const neighbours = [
-      x > 0 ? idx - 1 : -1,
-      x < w - 1 ? idx + 1 : -1,
-      y > 0 ? idx - w : -1,
-      y < h - 1 ? idx + w : -1,
-    ];
-    for (const nb of neighbours) {
-      if (nb < 0 || seen[nb]) continue;
-      if ((alpha[nb] ?? 0) < 0.05 || outlineLike(nb)) {
-        seen[nb] = 1;
-        queue[tail++] = nb;
-        if ((alpha[nb] ?? 0) >= 0.05) {
-          alpha[nb] = 0;
-          peeled++;
-        }
-      }
-    }
-  }
-  if (peeled > opaque * 0.35) alpha.set(backup);
 }
 
 export function cutoutFromPixels(
@@ -488,6 +445,16 @@ export function cutoutFromPixels(
   if (opts.stripOutline) {
     peelStickerOutline(alpha, src, w, h, opts.decontaminate);
   }
+  if (opts.stripShadow) {
+    peelGroundShadow(alpha, src, w, h, opts.decontaminate);
+  }
+  fillSmallHoles(alpha, src, w, h, bg);
+  // Solid interior: near-opaque pixels (the 254/255 alpha baked
+  // into exported PNGs) become fully opaque so the subject never
+  // looks washed out on a dark backdrop.
+  for (let i = 0; i < n; i++) {
+    if ((alpha[i] ?? 0) >= 0.93) alpha[i] = 1;
+  }
   removeSpeckles(alpha, w, h);
   const refined = refineAlphaEdge(alpha, w, h, opts.shrink, opts.feather);
   alpha.set(refined);
@@ -504,7 +471,10 @@ export function cutoutFromPixels(
         rgba[p + 1] = 0;
         rgba[p + 2] = 0;
       } else if (a < 0.999) {
-        const blend = strength * clampNum(a * 3, 0, 1);
+        // Un-blend almost fully even at low alpha: a faint pixel
+        // that keeps its near-white RGB is exactly the white
+        // fringe seen on dark backdrops.
+        const blend = strength * clampNum(a * 6, 0.85, 1);
         for (let c = 0; c < 3; c++) {
           const observed = src[p + c] ?? 0;
           const unblended = (observed - (1 - a) * (bg[c] ?? 255)) / a;

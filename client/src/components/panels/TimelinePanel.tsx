@@ -53,6 +53,9 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
   onExportEditList: () => void;
   onExportStoryboardBatch: () => void;
   onApplyMusic: (targets: CanvasNode[], soundLine: string) => void;
+  onGenerateShots: () => void;
+  onExportFilm: () => void;
+  filmExporting: boolean;
   boardName: string;
   showNotice: (t: string) => void;
   onAddShot: () => void;
@@ -137,6 +140,21 @@ export const TimelinePanel = memo(function TimelinePanel(props: {
               onClick={props.onExportStoryboardBatch}
             >
               分镜批量导出
+            </Button>
+            {!props.readOnly && (
+              <Button variant="ghost" size="sm" className="shrink-0 gap-1"
+                aria-label="逐镜单独生成：每镜独立排队生成，已通过的跳过，只重出未检和需修复的镜"
+                onClick={props.onGenerateShots}
+              >
+                逐镜生成
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" className="shrink-0 gap-1"
+              aria-label="合并导出成片：转场字幕配乐音效混音导出"
+              disabled={props.filmExporting}
+              onClick={props.onExportFilm}
+            >
+              {props.filmExporting ? "合并导出中…" : "合并导出成片"}
             </Button>
             <Button variant="primary" size="sm" className="shrink-0 gap-1"
               aria-label="预览播放时间线"

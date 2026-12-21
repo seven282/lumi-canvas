@@ -194,4 +194,25 @@ Key 已清空，重新填=Key was cleared — enter it again
 件，只载入了前=items, only the first|件，搜不到时去资产库里找。=loaded; if search misses, check the asset library.
 个主体（共=subjects (of|件资产，只载入前=assets, only the first|张无效卡已跳过=invalid cards skipped
 个非文本字段已跳过=non-text fields skipped|条无效连线已跳过=invalid links skipped|正在打包图片=Packing images
-代码审查剩余项续攻：core 拆完、AST lint、令牌收尾=Review follow-ups: core split done, AST lint, token cleanup`;
+代码审查剩余项续攻：core 拆完、AST lint、令牌收尾=Review follow-ups: core split done, AST lint, token cleanup
+去脚下阴影：去掉主体脚下的地面阴影和残留灰影=Remove ground shadow: strip the shadow under the subject and grey residue
+去脚下阴影=Remove ground shadow|边缘收缩/扩张=Edge shrink/expand|原图已透明，自动去掉残留白边和脚下阴影=Already transparent — leftover fringe and ground shadow are removed automatically
+剪刀抠透明图：自动去白边/脚下阴影，羽化收缩扩张、笔刷修补、三底预览，批量打包 ZIP；超清 2 倍放大。=Cut out transparent images: auto fringe/ground-shadow removal, feather/shrink/expand, brush repair, three-backdrop preview, batch ZIP; 2x upscale.
+收 =Shrink |扩 =Expand |
+一键补齐缺项=Fill missing items|一键补齐镜头质检缺项：景别运镜光线节拍主体引用首尾帧负面词=Fill shot QC gaps: size, camera, lighting, beats, subject link, frames, negative
+逐镜生成=Generate per shot|逐镜单独生成：每镜独立排队生成，已通过的跳过，只重出未检和需修复的镜=Generate shots one by one: each shot queues independently, accepted shots skip, only unchecked/needs-fix re-run
+合并导出成片=Export merged film|合并导出成片：转场字幕配乐音效混音导出=Export merged film with transitions, subtitles and audio mix|合并导出中…=Exporting film…
+
+逐镜生成：=Per-shot generation: |镜已质检通过，无需重出=shots already passed QC, nothing to redo
+逐镜生成完成=Per-shot generation done |镜=shots|已通过的=accepted|镜跳过=shots skipped|逐镜验收后标质检结论，需修复的只重出该镜=accept each shot and mark its QC verdict; re-run only the shot that needs fixing
+合并导出失败，请再试一次=Merged export failed, please try again|镜合并=shots merged|秒 · 转场字幕配乐音效已混音=sec · transitions, subtitles and audio mixed
+已补齐：=Filled: |，保存后质检更新=, QC updates after saving|没有可自动补齐的项，主体/首帧请手动挂=Nothing to auto-fill; link subject/frame manually
+这个浏览器不支持录制成片，换 Chrome/Edge 再试=This browser cannot record film; try Chrome/Edge|还没有镜头卡，先建镜头再合并导出=No shot cards yet; create shots before merged export
+
+夜晚，暖色 practical 光源（软光），背景压暗=Night, warm practical light (soft), background dimmed
+黄昏，低角度暖色侧光（软光），长投影=Dusk, low warm side light (soft), long shadows
+白天，左侧大窗柔光（软光），影棚级柔和补光=Daytime, soft window light from the left (soft), studio fill
+起势=opening|软光=soft light
+
+剪刀抠透明图，去白边脚下阴影；超清 2 倍。=Cut out transparent images, remove fringe and ground shadow; 2x upscale.
+`;

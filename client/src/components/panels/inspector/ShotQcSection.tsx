@@ -2,6 +2,8 @@ import { parseDurationSeconds } from "../../../lib/primitives";
 import { audioDurationOf, sortedShots } from "../../../lib/node-utils";
 import { suggestedShotDuration, voiceAlignment } from "../../../lib/voice-align";
 import { shotQcChecks, qcSummary } from "../../../lib/video";
+import { planQcAutofill } from "../../../lib/shot-pipeline";
+import { hasCardImage } from "../../../lib/card-layers";
 import { type InspectorProps } from "../Inspector";
 import { type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
@@ -41,6 +43,34 @@ export function ShotQcSection(input: {
               open={qcOpen}
               onToggle={() => setQcOpen((o) => !o)}
             >
+              {(sum.warn > 0 || sum.missing > 0) && (
+                <Button variant="primary" size="sm" className="mb-2 w-full"
+                  aria-label="一键补齐镜头质检缺项：景别运镜光线节拍主体引用首尾帧负面词"
+                  onClick={() => {
+                    const subject = props.allNodes.find(
+                      (n) => n.kind === "subject" || n.kind === "character",
+                    );
+                    const plan = planQcAutofill(data, {
+                      linkedSubjects: props.linkedCharacters.length,
+                      subjectCandidateId: subject?.id ?? null,
+                      imageNodeId: hasCardImage(node) ? node.id : null,
+                    });
+                    if (Object.keys(plan.patch).length > 0) {
+                      setData((d) => ({ ...d, ...plan.patch }));
+                    }
+                    if (plan.linkSubjectId && subject) {
+                      props.onToggleShotLink(subject);
+                    }
+                    props.showNotice(
+                      plan.filled.length > 0
+                        ? `已补齐：${plan.filled.join("、")}，保存后质检更新`
+                        : "没有可自动补齐的项，主体/首帧请手动挂",
+                    );
+                  }}
+                >
+                  一键补齐缺项
+                </Button>
+              )}
               <ul className="space-y-1.5">
                 {checks.map((c) => (
                   <li key={c.key} className="flex items-start gap-2 text-label leading-relaxed">

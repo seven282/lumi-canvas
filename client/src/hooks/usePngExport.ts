@@ -26,9 +26,8 @@ export function usePngExport(props: PngExportDialogProps) {
   const [feather, setFeather] = useState(CUTOUT_DEFAULTS.feather);
   const [shrink, setShrink] = useState(CUTOUT_DEFAULTS.shrink);
   const [decontam, setDecontam] = useState(100);
-  const [stripOutline, setStripOutline] = useState(
-    CUTOUT_DEFAULTS.stripOutline,
-  );
+  const [stripOutline, setStripOutline] = useState(CUTOUT_DEFAULTS.stripOutline);
+  const [stripShadow, setStripShadow] = useState(CUTOUT_DEFAULTS.stripShadow);
   const [trim, setTrim] = useState(true);
   const [brushTool, setBrushTool] = useState<"none" | "erase" | "restore">(
     "none",
@@ -94,6 +93,7 @@ export function usePngExport(props: PngExportDialogProps) {
         shrink,
         decontaminate: decontam / 100,
         stripOutline,
+        stripShadow,
       }).then((res) => {
       if (cancelled) return;
       if (
@@ -110,7 +110,7 @@ export function usePngExport(props: PngExportDialogProps) {
       });
     }, 160);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [img, mode, tolerance, feather, shrink, decontam, stripOutline]);
+  }, [img, mode, tolerance, feather, shrink, decontam, stripOutline, stripShadow]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -374,6 +374,6 @@ export function usePngExport(props: PngExportDialogProps) {
         : { background: CONTENT_PAPER };
 
   return {
-    node, img, loadError, mode, setMode, size, setSize, tolerance, setTolerance, feather, setFeather, shrink, setShrink, decontam, setDecontam, stripOutline, setStripOutline, trim, setTrim, brushTool, setBrushTool, brushSize, setBrushSize, previewBg, setPreviewBg, zoom, setZoom, wmText, setWmText, wmPos, setWmPos, wmOpacity, setWmOpacity, format, setFormat, quality, setQuality, watermark, computing, busy, result, hasPaint, cursor, setCursor, canvasRef, paintingRef, wrapRef, paintTo, pointerInfo, brushActive, download, saveAsCard, clearPaint, previewWidth, previewBgStyle,
+    node, img, loadError, mode, setMode, size, setSize, tolerance, setTolerance, feather, setFeather, shrink, setShrink, decontam, setDecontam, stripOutline, setStripOutline, stripShadow, setStripShadow, trim, setTrim, brushTool, setBrushTool, brushSize, setBrushSize, previewBg, setPreviewBg, zoom, setZoom, wmText, setWmText, wmPos, setWmPos, wmOpacity, setWmOpacity, format, setFormat, quality, setQuality, watermark, computing, busy, result, hasPaint, cursor, setCursor, canvasRef, paintingRef, wrapRef, paintTo, pointerInfo, brushActive, download, saveAsCard, clearPaint, previewWidth, previewBgStyle,
   };
 }
