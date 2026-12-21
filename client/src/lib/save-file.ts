@@ -46,6 +46,7 @@ const SAVE_FILE_TYPES: Record<string, { description: string; mime: string }> =
     txt: { description: "文本文档", mime: "text/plain" },
     csv: { description: "CSV 表格", mime: "text/csv" },
     json: { description: "JSON 数据", mime: "application/json" },
+    canvas: { description: "JSON Canvas", mime: "application/json" },
     html: { description: "网页文件", mime: "text/html" },
     css: { description: "CSS 样式", mime: "text/css" },
     tsx: { description: "React 组件", mime: "text/plain" },

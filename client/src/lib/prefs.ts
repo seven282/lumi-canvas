@@ -55,8 +55,15 @@ export function readJson(key: string): unknown {
 }
 
 /** JSON write via safeSet. */
-export function writeJson(key: string, value: unknown): void {
-  safeSet(key, JSON.stringify(value));
+/** Returns false when storage refused (quota/private mode) so
+ * callers can say so instead of claiming a save (#524). */
+export function writeJson(key: string, value: unknown): boolean {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function readSavedBoardId(): number | null {

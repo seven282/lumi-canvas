@@ -35,14 +35,44 @@ export const SKILLS: Skill[] = [
   }),
 ];
 export interface CustomSkill { id: string; name: string; prompt: string; mode: AssistantMode }
+export const CUSTOM_SKILL_MAX = 50;
+export const CUSTOM_SKILL_NAME_MAX = 40;
+export const CUSTOM_SKILL_PROMPT_MAX = 2000;
+/** #524 strict shape: bounded trimmed fields, known mode,
+ * unique ids; malformed rows drop instead of rendering. */
 export function parseCustomSkills(raw: string | null): CustomSkill[] {
   try {
     const v = JSON.parse(raw ?? "[]") as unknown;
     if (!Array.isArray(v)) return [];
-    return v.filter((x): x is CustomSkill =>
-      !!x && typeof x === "object" && typeof (x as CustomSkill).name === "string"
-      && typeof (x as CustomSkill).prompt === "string").slice(0, 50);
+    const modes = new Set<string>(ASSISTANT_MODES.map(([m]) => m));
+    const seen = new Set<string>();
+    const out: CustomSkill[] = [];
+    for (const x of v) {
+      if (!x || typeof x !== "object") continue;
+      const r = x as Record<string, unknown>;
+      const id = typeof r.id === "string" ? r.id.slice(0, 80) : "";
+      const name = typeof r.name === "string" ? r.name.trim().slice(0, CUSTOM_SKILL_NAME_MAX) : "";
+      const prompt = typeof r.prompt === "string" ? r.prompt.trim().slice(0, CUSTOM_SKILL_PROMPT_MAX) : "";
+      const mode = typeof r.mode === "string" && modes.has(r.mode) ? r.mode as AssistantMode : "create";
+      if (!id || !name || !prompt || seen.has(id)) continue;
+      seen.add(id);
+      out.push({ id, name, prompt, mode });
+      if (out.length >= CUSTOM_SKILL_MAX) break;
+    }
+    return out;
   } catch { return []; }
+}
+/** Create-form validation shared by UI and tests (#524). */
+export function validateCustomSkill(
+  name: string, prompt: string, existing: CustomSkill[],
+): string {
+  if (!name.trim()) return "技能名称不能为空";
+  if (name.trim().length > CUSTOM_SKILL_NAME_MAX) return `技能名称最多 ${CUSTOM_SKILL_NAME_MAX} 字`;
+  if (!prompt.trim()) return "技能提示词不能为空";
+  if (prompt.trim().length > CUSTOM_SKILL_PROMPT_MAX) return `技能提示词最多 ${CUSTOM_SKILL_PROMPT_MAX} 字`;
+  if (existing.length >= CUSTOM_SKILL_MAX) return `我的技能最多 ${CUSTOM_SKILL_MAX} 个，先删掉不用的`;
+  if (existing.some((s) => s.name === name.trim())) return "已有同名技能，换个名称";
+  return "";
 }
 export function filterSkills(skills: Skill[], q: string, mode: AssistantMode, tab: string, favs: string[], mine: string[]): Skill[] {
   const needle = q.trim().toLowerCase();
