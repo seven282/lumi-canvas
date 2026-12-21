@@ -1,7 +1,7 @@
 import { TEXT_PAD_Y, TEXT_PAD_X, TEXT_LINE_HEIGHT, textStrokeShadow, type TextStyle } from "../../../lib/text-style";
 import { useRef, type CSSProperties, type Dispatch, type SetStateAction } from "react";
-import { type NodeCardProps } from "../NodeCard";
-import { type CanvasNode } from "../../../lib/types";
+import type { NodeCardProps } from "../NodeCard";
+import type { CanvasNode } from "../../../lib/types";
 import { LinkifiedText } from "../../ui/LinkifiedText";
 import { Textarea } from "../../ui/Input";
 import { Pressable } from "../../ui/Button";
@@ -20,7 +20,7 @@ export function TextCardBody(input: {
   zOf: (id: string) => number;
 }) {
   const { layerVis, node, props, setTextDraft, textDraft, textStyle, zOf } = input;
-  // Esc = cancel (v1.5.5): blur after Esc must not commit the draft.
+  // Esc = cancel: blur after Esc must not commit the draft.
   const cancelledRef = useRef(false);
   return (
     <>
@@ -57,10 +57,7 @@ export function TextCardBody(input: {
                 textAlign: textStyle.align,
                 color: textStyle.color || "var(--text)",
                 textShadow: textStyle.stroke
-                  ? textStrokeShadow(
-                      textStyle.color || CONTENT_PAPER,
-                      textStyle.fontSize,
-                    )
+                  ? textStrokeShadow(textStyle.color || CONTENT_PAPER, textStyle.fontSize,)
                   : undefined,
                 caretColor: "var(--accent)",
               }} />
@@ -79,10 +76,7 @@ export function TextCardBody(input: {
                   : "var(--dim)",
                 textShadow:
                   textStyle.stroke && (node.data.text ?? "").trim()
-                    ? textStrokeShadow(
-                        textStyle.color || CONTENT_PAPER,
-                        textStyle.fontSize,
-                      )
+                    ? textStrokeShadow(textStyle.color || CONTENT_PAPER, textStyle.fontSize,)
                     : undefined,
               }}
             >
@@ -91,9 +85,7 @@ export function TextCardBody(input: {
                   text={node.data.text ?? ""}
                   disabled={props.readOnly || isLayerLocked(node)}
                   onToggle={(lineIndex) =>
-                    props.onCommitText(
-                      toggleTaskLine(node.data.text ?? "", lineIndex),
-                    )
+                    props.onCommitText(toggleTaskLine(node.data.text ?? "", lineIndex),)
                   }
                   onBlocked={props.onNotice}
                 />
@@ -106,13 +98,10 @@ export function TextCardBody(input: {
   );
 }
 
-/** Card text with task-list lines (v1.5.0): "- [ ] 事项" renders
- *  as a checkbox + label, done items struck through and dimmed;
- *  tapping the box rewrites that line's marker through the same
- *  commit path as inline editing (undo/sync unchanged). Plain
- *  lines keep the exact LinkifiedText rendering, links inside a
- *  task label stay tappable without toggling, and a small
- *  done/total count sits under lists of 2+ items. */
+/** Card text with task-list lines: "- [ ] 事项" renders as a checkbox + label, done items struck through and dimmed;
+ *  tapping the box rewrites that line's marker through the same commit path as inline editing (undo/sync
+ *  unchanged). Plain lines keep the exact LinkifiedText rendering, links inside a task label stay tappable without
+ *  toggling, and a small done/total count sits under lists of 2+ items. */
 function TaskListText(props: {
   text: string;
   disabled: boolean;

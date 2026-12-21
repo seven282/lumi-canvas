@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, type RefObject } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { queueEtaMs, formatDurationMs } from "../../lib/reliability";
@@ -6,8 +6,7 @@ import { generationCostHint } from "../../lib/generation-queue";
 import { Button, IconButton } from "../ui/Button";
 import { Spinner } from "../ui/Feedback";
 import { Check, ChevronDown, Square, RefreshCw, X, AlertTriangle, Clock } from "lucide-react";
-import { type RefObject, type Dispatch, type SetStateAction } from "react";
-import { type GenJob, type BatchGenState } from "../../lib/app-shared";
+import type { BatchGenState, RunGenerationQueueFn, SetBoolState, Setter } from "../../lib/app-shared";
 
 export const GenerationQueue = memo(function GenerationQueue(props: {
   batchCancelRef: RefObject<boolean>;
@@ -15,9 +14,9 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
   batchSkipRef: RefObject<Set<string>>;
   queueExpanded: boolean;
   queueNow: number;
-  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number> | null>;
-  setBatchGen: Dispatch<SetStateAction<BatchGenState | null>>;
-  setQueueExpanded: Dispatch<SetStateAction<boolean>>;
+  runGenerationQueue: RunGenerationQueueFn;
+  setBatchGen: Setter<BatchGenState | null>;
+  setQueueExpanded: SetBoolState;
 }) {
   const { batchCancelRef, batchGen, batchSkipRef, queueExpanded, queueNow, runGenerationQueue, setBatchGen, setQueueExpanded } = props;
   return (

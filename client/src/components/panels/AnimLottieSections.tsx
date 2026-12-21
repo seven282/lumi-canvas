@@ -1,10 +1,10 @@
-// Lottie sections (v1.3.9 review split): player + inspector section,
+// Lottie sections: player + inspector section,
 import { sanitizeFileBase } from "../../lib/primitives";
 import { ICON_SIZE } from "../../lib/tokens";
 import { fetchRequired } from "../../lib/export-fetch";
 import { LOTTIE_SPEEDS, type LottieLoop, type LottieSettings, buildLottieHtmlPage, lottieSettingsOf, lottieSettingsToData, lottieSummaryOf, parseLottieJson } from "../../lib/lottie";
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../../lib/save-file";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode, StringMap } from "../../lib/types";
 import { useLottiePlayback } from "../../hooks/useLottiePlayback";
 import { loadLottiePlayer } from "../../lib/lottie-player";
 import { Button, IconButton } from "../ui/Button";
@@ -12,23 +12,21 @@ import { Segmented } from "../ui/Controls";
 import { Spinner } from "../ui/Feedback";
 import { CirclePlay, Download, Pause, Play, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
 export interface LottieAnimHandle {
-  play: () => void;
-  pause: () => void;
-  destroy: () => void;
+  play: VoidFn;
+  pause: VoidFn;
+  destroy: VoidFn;
   setSpeed: (n: number) => void;
   setDirection: (d: number) => void;
-  addEventListener: (name: string, cb: () => void) => void;
+  addEventListener: (name: string, cb: VoidFn) => void;
 }
 export const lottieTextCache = new Map<string, Promise<string>>();
 export function fetchLottieText(url: string): Promise<string> {
   let p = lottieTextCache.get(url);
   if (!p) {
-    p = fetchRequired(url).then(async (res) => {
-      if (!res.ok) throw new Error("fetch failed");
-      return res.text();
-    });
+    p = fetchRequired(url).then(async (res) => { if (!res.ok) throw new Error("fetch failed"); return res.text(); });
     p.catch(() => lottieTextCache.delete(url));
     lottieTextCache.set(url, p);
   }
@@ -48,9 +46,8 @@ export function LottiePlayer(props: {
   const loop = props.settings.loop;
   const speed = props.settings.speed;
   const playing = props.playing;
-  // Latest intent, read when the async load lands: a pause from
-  // reduced motion / off-screen / background that arrives while
-  // the JSON is still loading must not autoplay on arrival.
+  // Latest intent, read when the async load lands: a pause from reduced motion / off-screen / background that
+  // arrives while the JSON is still loading must not autoplay on arrival.
   const playingRef = useRef(playing);
   playingRef.current = playing;
   const speedRef = useRef(speed);
@@ -63,8 +60,7 @@ export function LottiePlayer(props: {
       try {
         const [text, player] = await Promise.all([
           fetchLottieText(url),
-          // Player loads on demand from CDN (lib/lottie-player):
-          // the single-file platform bundle inlines dynamic
+          // Player loads on demand from CDN (lib/lottie-player): the single-file platform bundle inlines dynamic
           // import(), so bundling lottie-web taxed every open.
           loadLottiePlayer(),
         ]);
@@ -107,9 +103,7 @@ export function LottiePlayer(props: {
     // speed/playing are applied by the effects below, no remount.
   }, [url, loop]);
 
-  useEffect(() => {
-    animRef.current?.setSpeed(speed);
-  }, [speed]);
+  useEffect(() => { animRef.current?.setSpeed(speed); }, [speed]);
   useEffect(() => {
     const anim = animRef.current;
     if (!anim) return;
@@ -127,19 +121,17 @@ export function LottiePlayer(props: {
   return <div ref={hostRef} aria-hidden="true" className={props.className} />;
 }
 
-/** Lottie 属性区：大预览 + 播放/速度/循环 + 导出 JSON / HTML
- *  播放页 / 替换文件。Settings autosave with the inspector. */
+/** Lottie 属性区：大预览 + 播放/速度/循环 + 导出 JSON / HTML 播放页 / 替换文件。Settings autosave with the inspector. */
 export function LottieSection(props: {
   node: CanvasNode;
   title: string;
-  data: Record<string, string>;
-  onPatch: (patch: Record<string, string>) => void;
-  onPickLottie: () => void;
-  showNotice: (t: string) => void;
+  data: StringMap;
+  onPatch: (patch: StringMap) => void;
+  onPickLottie: VoidFn;
+  showNotice: ShowNotice;
 }) {
   const s = lottieSettingsOf(props.data);
-  // Same autoplay policy as the canvas card (v1.4.2): reduced
-  // motion / off-screen / background pause + resume, manual pause
+  // Same autoplay policy as the canvas card: reduced motion / off-screen / background pause + resume, manual pause
   // stays paused — lib/lottie-playback.ts via useLottiePlayback.
   const { playing, toggle, observeRef } = useLottiePlayback();
   const [busy, setBusy] = useState<"json" | "html" | null>(null);

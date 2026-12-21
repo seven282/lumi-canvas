@@ -1,14 +1,13 @@
-// CanvasWorld props leaf type (#396): extracted from
+// CanvasWorld props leaf type: extracted from
 import type { Dispatch, PointerEvent, RefObject, SetStateAction } from "react";
 import type { UseMutationResult } from "@tanstack/react-query";
-import type { ContextMenuState, ExportScope } from "../../lib/app-shared";
+import type { ContextMenuState, ExportScope, SetIdState, ExportZipFn, SetStringState, NodeFn, Setter, BoardChromeProps } from "../../lib/app-shared";
 import type { OverlayLayer, ShapeStyle } from "../../lib/card-layers";
 import type { LockedGuide } from "../../lib/canvas-groups";
 import type { TextStyle } from "../../lib/text-style";
-import type { CanvasEdge, CanvasNode, SnapGuides, Viewport } from "../../lib/types";
+import type { CanvasEdge, CanvasNode, SnapGuides, Viewport, NodeMap } from "../../lib/types";
 
-export interface CanvasWorldProps {
-  activeBoardId: number | null;
+export interface CanvasWorldProps extends BoardChromeProps {
   activeLayerId: string | null;
   canvasSize: { w: number; h: number; };
   commitTextEdit: (node: CanvasNode, raw: string) => void;
@@ -28,7 +27,7 @@ export interface CanvasWorldProps {
   exportLottieCard: (node: CanvasNode, format?: "json" | "html") => Promise<void>;
   exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
   exportWorkflow: (scope?: ExportScope | undefined) => Promise<void>;
-  exportZip: (scope?: ExportScope | undefined, opts?: { directDownload?: boolean | undefined; } | undefined) => Promise<boolean>;
+  exportZip: ExportZipFn;
   flushInspector: () => Promise<boolean>;
   freshEdgeId: number | null;
   freshNodeId: number | null;
@@ -41,8 +40,7 @@ export interface CanvasWorldProps {
   layoutAnimating: boolean;
   marquee: { x1: number; y1: number; x2: number; y2: number; } | null;
   moveLayer: (node: CanvasNode, mode: "top" | "up" | "down" | "bottom") => void;
-  nodeById: Map<number, CanvasNode>;
-  nodes: CanvasNode[];
+  nodeById: NodeMap;
   onNodePointerDown: (e: PointerEvent<HTMLDivElement>, node: CanvasNode) => void;
   onResizePointerDown: (e: PointerEvent<HTMLDivElement>, node: CanvasNode) => void;
   onResizeBy: (node: CanvasNode, dw: number, dh: number) => void;
@@ -63,28 +61,26 @@ export interface CanvasWorldProps {
   selectedEdgeId: number | null;
   selectedId: number | null;
   selectedIds: number[];
-  setAngleNodeId: Dispatch<SetStateAction<number | null>>;
-  setRefineNodeId: Dispatch<SetStateAction<number | null>>;
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
-  setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
-  setEdgeInsertId: Dispatch<SetStateAction<number | null>>;
-  setEdgeLabelDraft: Dispatch<SetStateAction<string>>;
-  setEditingTextId: Dispatch<SetStateAction<number | null>>;
+  setAngleNodeId: SetIdState;
+  setRefineNodeId: SetIdState;
+  setConnectFromId: SetIdState;
+  setContextMenu: Setter<ContextMenuState | null>;
+  setEdgeInsertId: SetIdState;
+  setEdgeLabelDraft: SetStringState;
+  setEditingTextId: SetIdState;
   setInspectorFocus: Dispatch<SetStateAction<{ nodeId: number; section: "frames" | "anim"; nonce: number; } | null>>;
   setOpenPanel: Dispatch<SetStateAction<{ kind: "generate" | "inspector"; nodeId: number; } | null>>;
-  setPreviewId: Dispatch<SetStateAction<number | null>>;
-  setPrototypeStartId: Dispatch<SetStateAction<number | null>>;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setSelectedId: (id: number | null) => void;
-  setSelectedIdState: Dispatch<SetStateAction<number | null>>;
-  setUiEditorId: Dispatch<SetStateAction<number | null>>;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  setPreviewId: SetIdState;
+  setPrototypeStartId: SetIdState;
+  setSelectedEdgeId: SetIdState;
+  setSelectedIdState: SetIdState;
+  setUiEditorId: SetIdState;
   snapGuides: SnapGuides;
   spaceDownRef: RefObject<boolean>;
   staggerBoardId: number | null;
   toggleFavorite: (targets: CanvasNode[]) => void;
-  toggleLayerLock: (node: CanvasNode) => void;
-  toggleLock: (node: CanvasNode) => void;
+  toggleLayerLock: NodeFn;
+  toggleLock: NodeFn;
   togglePin: (targets: CanvasNode[]) => void;
   updateEdgeLabel: UseMutationResult<{ ok: true; }, Error, { id: number; label: string; }, unknown>;
   updateShapeStyle: (node: CanvasNode, patch: Partial<ShapeStyle>) => void;

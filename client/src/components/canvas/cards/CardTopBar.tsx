@@ -38,12 +38,8 @@ export function CardTopBar(input: CardTopBarProps) {
           style={{
             transform: `translateX(calc(-50% + ${barShift / props.viewportK}px)) scale(${barCounter})`,
             transformOrigin: barFlipped ? "50% 0" : "50% 100%",
-            marginBottom: barFlipped
-              ? undefined
-              : (isText ? 10 : 30) / clamp(props.viewportK, 0.35, 2.5),
-            marginTop: barFlipped
-              ? 10 / clamp(props.viewportK, 0.35, 2.5)
-              : undefined,
+            marginBottom: barFlipped ? undefined : (isText ? 10 : 30) / clamp(props.viewportK, 0.35, 2.5),
+            marginTop: barFlipped ? 10 / clamp(props.viewportK, 0.35, 2.5) : undefined,
           }}
           onPointerDown={(e) => e.stopPropagation()}
           onWheel={(e) => e.stopPropagation()}
@@ -53,10 +49,7 @@ export function CardTopBar(input: CardTopBarProps) {
             role="toolbar"
             aria-label="卡片操作"
             className="dark-bar node-toolbar-in relative flex items-center gap-0.5 whitespace-nowrap rounded-card p-1"
-            style={{
-              maxWidth:
-                (props.canvasW - 80) / (props.viewportK * barCounter),
-            }}
+            style={{ maxWidth: (props.canvasW - 80) / (props.viewportK * barCounter), }}
           >
             <ScrollRow label="卡片操作" tone="dark" size="sm" className="min-w-0 flex-1" contentClassName="items-center gap-0.5">
               {isText && (
@@ -82,10 +75,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     title="减小字号"
                     iconOnly
                     onClick={() =>
-                      props.onTextStyle({
-                        fontSize: clamp(textStyle.fontSize - 2, 12, 96),
-                        preset: "",
-                      })
+                      props.onTextStyle({ fontSize: clamp(textStyle.fontSize - 2, 12, 96), preset: "", })
                     }
                   >
                     <Minus size={ICON_SIZE.sm} />
@@ -102,10 +92,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     title="加大字号"
                     iconOnly
                     onClick={() =>
-                      props.onTextStyle({
-                        fontSize: clamp(textStyle.fontSize + 2, 12, 96),
-                        preset: "",
-                      })
+                      props.onTextStyle({ fontSize: clamp(textStyle.fontSize + 2, 12, 96), preset: "", })
                     }
                   >
                     <Plus size={ICON_SIZE.sm} />
@@ -168,9 +155,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     <span
                       aria-hidden="true"
                       className="h-4.5 w-4.5 rounded-full border border-solid-border"
-                      style={{
-                        background: textStyle.color || "var(--text)",
-                      }}
+                      style={{ background: textStyle.color || "var(--text)", }}
                     />
                   </DarkBarButton>
                   <DarkBarButton
@@ -202,10 +187,7 @@ export function CardTopBar(input: CardTopBarProps) {
                     title="描边（压图更清楚）"
 
                     onClick={() =>
-                      props.onTextStyle({
-                        stroke: !textStyle.stroke,
-                        preset: "",
-                      })
+                      props.onTextStyle({ stroke: !textStyle.stroke, preset: "", })
                     }
                   >
                     描边

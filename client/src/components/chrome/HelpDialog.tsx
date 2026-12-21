@@ -1,5 +1,5 @@
-// Help dialog (v1.6.20 layout): content is data in
-import { memo } from "react";
+// Help dialog: content is data in
+import { memo, useEffect, useMemo, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Button } from "../ui/Button";
@@ -8,22 +8,20 @@ import { EmptyState } from "../ui/Feedback";
 import { HelpSection } from "../ui/Controls";
 import { Input } from "../ui/Input";
 import { MousePointerClick, Search } from "lucide-react";
-import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { HELP_GROUPS, countHelpItems, filterHelpGroups } from "../../lib/help-content";
 import { APP_RELEASE_NOTE, APP_VERSION } from "../../lib/constants";
+import type { SetBoolState, Setter } from "../../lib/app-shared";
 
 export const HelpDialog = memo(function HelpDialog(props: {
   helpPresence: { mounted: boolean; leaving: boolean; };
-  setGuideStep: Dispatch<SetStateAction<number>>;
-  setShowGuide: Dispatch<SetStateAction<boolean>>;
-  setShowHelp: Dispatch<SetStateAction<boolean>>;
-  setShowSearch: Dispatch<SetStateAction<boolean>>;
+  setGuideStep: Setter<number>;
+  setShowGuide: SetBoolState;
+  setShowHelp: SetBoolState;
+  setShowSearch: SetBoolState;
 }) {
   const { helpPresence, setGuideStep, setShowGuide, setShowHelp, setShowSearch } = props;
   const [query, setQuery] = useState("");
-  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
-    () => new Set([HELP_GROUPS[0]?.id ?? ""]),
-  );
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set([HELP_GROUPS[0]?.id ?? ""]),);
   // Every open starts clean: no stale query, first group expanded.
   useEffect(() => {
     if (helpPresence.mounted && !helpPresence.leaving) {
@@ -35,13 +33,9 @@ export const HelpDialog = memo(function HelpDialog(props: {
   const searching = query.trim().length > 0;
   const groups = useMemo(() => filterHelpGroups(query), [query]);
   const hitCount = countHelpItems(groups);
-  // While searching, every matching group opens so hits are
-  // never hidden behind a fold (the user can still fold one;
-  // the next keystroke reopens matches). Clearing the query
-  // restores the default: first group only.
-  useEffect(() => {
-    if (searching) setOpenGroups(new Set(groups.map((g) => g.id)));
-  }, [searching, groups]);
+  // While searching, every matching group opens so hits are never hidden behind a fold (the user can still fold
+  // one; the next keystroke reopens matches). Clearing the query restores the default: first group only.
+  useEffect(() => { if (searching) setOpenGroups(new Set(groups.map((g) => g.id))); }, [searching, groups]);
   const resetToFirstGroup = () =>
     setOpenGroups(new Set([HELP_GROUPS[0]?.id ?? ""]));
 
@@ -90,10 +84,7 @@ export const HelpDialog = memo(function HelpDialog(props: {
                 </Button>
               </div>
               <div className="relative mt-4">
-                <Search
-                  size={ICON_SIZE.sm}
-                  className="ui-icon-inset"
-                />
+                <Search size={ICON_SIZE.sm} className="ui-icon-inset" />
                 <Input
                   aria-label="搜索帮助"
                   variant="pill"

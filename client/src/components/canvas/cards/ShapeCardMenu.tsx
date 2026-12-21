@@ -6,8 +6,8 @@ import { MenuItem, MenuPanel } from "../../ui/Menu";
 import { Slider } from "../../ui/Toggles";
 import { SwatchButton } from "../../ui/Button";
 import { Circle, Triangle, Diamond, MoveUpRight, Minus, Square } from "lucide-react";
-import { type Dispatch, type SetStateAction } from "react";
-import { type NodeCardProps } from "../NodeCard";
+import type { Dispatch, SetStateAction } from "react";
+import type { NodeCardProps } from "../NodeCard";
 
 export function ShapeCardMenu(input: {
   barFlipped: boolean;

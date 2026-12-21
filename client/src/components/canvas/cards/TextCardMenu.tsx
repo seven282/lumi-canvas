@@ -3,8 +3,8 @@ import { SwatchColorInput } from "../../ui/Input";
 import { MenuItem, MenuPanel } from "../../ui/Menu";
 import { SwatchButton } from "../../ui/Button";
 import { CONTENT_BRAND, CONTENT_MIST, CONTENT_PAPER, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
-import { type Dispatch, type SetStateAction } from "react";
-import { type NodeCardProps } from "../NodeCard";
+import type { Dispatch, SetStateAction } from "react";
+import type { NodeCardProps } from "../NodeCard";
 
 export function TextCardMenu(input: {
   barFlipped: boolean;
@@ -30,10 +30,7 @@ export function TextCardMenu(input: {
                 tone="dark" layer="rail" flipUp={barFlipped} className={`left-0 whitespace-normal ${
                   barFlipped ? "bottom-full mb-1.5" : "top-full mt-1.5"
                 }`}
-                style={{
-                  width: 232,
-                  transformOrigin: barFlipped ? "0 100%" : "0 0",
-                }}
+                style={{ width: 232, transformOrigin: barFlipped ? "0 100%" : "0 0", }}
               >
                 {textMenu === "preset" &&
                   TEXT_PRESETS.map((preset) => (
@@ -46,10 +43,7 @@ export function TextCardMenu(input: {
 
                       onClick={() => {
                         setTextMenu(null);
-                        props.onTextStyle({
-                          ...preset.style,
-                          preset: preset.key,
-                        });
+                        props.onTextStyle({ ...preset.style, preset: preset.key, });
                       }}
                     >
                       <span
@@ -57,19 +51,13 @@ export function TextCardMenu(input: {
                         className="flex h-9 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg"
                         style={{
                           background: preset.style.bg
-                            ? hexToRgba(
-                                preset.style.bg,
-                                preset.key === "annotation" ? 0.92 : 0.55,
-                              )
+                            ? hexToRgba(preset.style.bg, preset.key === "annotation" ? 0.92 : 0.55,)
                             : "rgba(255,255,255,0.08)",
                           color: preset.style.color || CONTENT_MIST,
                           fontSize: Math.min(20, preset.style.fontSize),
                           fontWeight: preset.style.bold ? 700 : 400,
                           textShadow: preset.style.stroke
-                            ? textStrokeShadow(
-                                preset.style.color || CONTENT_PAPER,
-                                16,
-                              )
+                            ? textStrokeShadow(preset.style.color || CONTENT_PAPER, 16,)
                             : undefined,
                         }}
                       >
@@ -90,9 +78,7 @@ export function TextCardMenu(input: {
                           textMenu === "color" ? "跟随主题颜色" : "无背景"
                         }
                         aria-pressed={
-                          textMenu === "color"
-                            ? !textStyle.color
-                            : !textStyle.bg
+                          textMenu === "color" ? !textStyle.color : !textStyle.bg
                         }
                         title={textMenu === "color" ? "跟随主题" : "无背景"}
                         onClick={() => {
@@ -104,10 +90,7 @@ export function TextCardMenu(input: {
                           );
                         }}
                         size={32} className="justify-center min-h-0 h-8 border text-caption text-on-solid border-solid-border"
-                        style={{
-                          background:
-                            SWATCH_NONE,
-                        }}
+                        style={{ background: SWATCH_NONE, }}
                       >
                         {textMenu === "color" ? "自" : ""}
                       </SwatchButton>
@@ -118,9 +101,7 @@ export function TextCardMenu(input: {
                             textMenu === "color" ? "文字颜色" : "背景色"
                           } ${hex}`}
                           aria-pressed={
-                            (textMenu === "color"
-                              ? textStyle.color
-                              : textStyle.bg) === hex
+                            (textMenu === "color" ? textStyle.color : textStyle.bg) === hex
                           }
                           onClick={() => {
                             setTextMenu(null);
@@ -134,9 +115,7 @@ export function TextCardMenu(input: {
                           style={{
                             background: hex,
                             borderColor:
-                              (textMenu === "color"
-                                ? textStyle.color
-                                : textStyle.bg) === hex
+                              (textMenu === "color" ? textStyle.color : textStyle.bg) === hex
                                 ? "var(--on-solid)"
                                 : "var(--solid-border)",
                           }}
@@ -145,10 +124,7 @@ export function TextCardMenu(input: {
                       <SwatchColorInput labelClassName="h-8 w-8 border border-solid-border text-label text-on-solid"
 
                         title="自定义颜色"
-                        style={{
-                          background:
-                            SWATCH_RAINBOW,
-                        }}
+                        style={{ background: SWATCH_RAINBOW, }}
 
                           aria-label={
                             textMenu === "color"
@@ -156,9 +132,7 @@ export function TextCardMenu(input: {
                               : "自定义背景色"
                           }
                           value={
-                            (textMenu === "color"
-                              ? textStyle.color
-                              : textStyle.bg) || CONTENT_BRAND
+                            (textMenu === "color" ? textStyle.color : textStyle.bg) || CONTENT_BRAND
                           }
                           onChange={(e) =>
                             props.onTextStyle(

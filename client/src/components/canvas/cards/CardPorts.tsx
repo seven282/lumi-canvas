@@ -1,6 +1,5 @@
-// Connection ports （连线端口， v1.2.5 split from NodeCard): hidden
-// until hover / selection / connecting, so an invisible control
-// never sits on the canvas edge.
+// Connection ports （连线端口): hidden until hover / selection / connecting, so an invisible control never sits on the
+// canvas edge.
 import { KIND_META } from "../../../lib/kind-meta";
 import { colorOf } from "../../../lib/node-utils";
 import type { CanvasNode } from "../../../lib/types";
@@ -38,10 +37,7 @@ export function CardPorts(props: {
           onPointerDown={(e) => e.stopPropagation()}
           onClick={props.onConnect}
           className="port no-press port-visible absolute top-1/2 z-raised flex items-center justify-center rounded-full bg-transparent"
-          style={{
-            right: 0, width: hit, height: hit, minHeight: 0,
-            transform: "translate(50%, -50%)",
-          }}
+          style={{ right: 0, width: hit, height: hit, minHeight: 0, transform: "translate(50%, -50%)", }}
         >
           <span
             aria-hidden="true"
@@ -56,11 +52,7 @@ export function CardPorts(props: {
         <span
           aria-hidden="true"
           className="port absolute top-1/2 z-raised h-3.5 w-3.5 rounded-full border-2 bg-surface"
-          style={{
-            right: 0,
-            borderColor: colorOf(node),
-            transform: "translate(50%, -50%)",
-          }}
+          style={{ right: 0, borderColor: colorOf(node), transform: "translate(50%, -50%)", }}
         />
       )}
     </>

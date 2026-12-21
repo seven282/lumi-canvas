@@ -4,15 +4,9 @@ import { ICON_SIZE } from "../../lib/tokens";
 import { Keyboard } from "lucide-react";
 import { Button, Pressable } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
-import {
-DEFAULT_SHORTCUTS,
-SHORTCUT_ACTIONS,
-isDefaultShortcuts,
-rebindShortcut,
-type ShortcutAction,
-type ShortcutBindings,
-} from "../../lib/shortcuts";
+import { DEFAULT_SHORTCUTS, SHORTCUT_ACTIONS, isDefaultShortcuts, rebindShortcut, type ShortcutAction, type ShortcutBindings } from "../../lib/shortcuts";
 import { readShortcuts, writeShortcuts } from "../../lib/prefs";
+import type { ShowNotice } from "../../lib/app-shared";
 
 const FIXED_ROWS: [string, string][] = [
   ["Ctrl / Cmd + K", "全局搜索与命令面板（输入 > 只看命令）"],
@@ -32,7 +26,7 @@ const FIXED_ROWS: [string, string][] = [
 
 export function ShortcutPanel(props: {
   onClose: () => void;
-  showNotice: (text: string) => void;
+  showNotice: ShowNotice;
 }) {
   const [bindings, setBindings] = useState<ShortcutBindings>(readShortcuts);
   const [listening, setListening] = useState<ShortcutAction | null>(null);
@@ -93,10 +87,7 @@ export function ShortcutPanel(props: {
         </p>
         <dl className="mt-2 space-y-1 text-sm">
           {SHORTCUT_ACTIONS.map((action) => (
-            <div
-              key={action.key}
-              className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2"
-            >
+            <div key={action.key} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2" >
               <dt className="min-w-0 flex-1 text-dim">
                 {action.label}
               </dt>
@@ -106,25 +97,17 @@ export function ShortcutPanel(props: {
                   aria-pressed={listening === action.key}
                   onClick={() => {
                     setError("");
-                    setListening(
-                      listening === action.key ? null : action.key,
-                    );
+                    setListening(listening === action.key ? null : action.key,);
                   }}
                   className={`kbd min-w-16 ${listening === action.key ? "outline-2 outline-accent" : ""}`}
                 >
-                  {listening === action.key
-                    ? "按一个键…"
-                    : bindings[action.key].toUpperCase()}
+                  {listening === action.key ? "按一个键…" : bindings[action.key].toUpperCase()}
                 </Pressable>
               </dd>
             </div>
           ))}
         </dl>
-        {error && (
-          <p role="alert" className="mt-2 text-xs text-danger">
-            {error}
-          </p>
-        )}
+        {error && (<p role="alert" className="mt-2 text-xs text-danger"> {error} </p>)}
         {!isDefaultShortcuts(bindings) && (
           <Button variant="ghost" size="sm" className="mt-2"
             aria-label="恢复默认快捷键"
@@ -135,10 +118,7 @@ export function ShortcutPanel(props: {
         )}
         <dl className="mt-4 space-y-1 text-sm">
           {FIXED_ROWS.map(([key, desc]) => (
-            <div
-              key={key}
-              className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2"
-            >
+            <div key={key} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2" >
               <dt className="w-44 shrink-0">
                 <span className="kbd">{key}</span>
               </dt>

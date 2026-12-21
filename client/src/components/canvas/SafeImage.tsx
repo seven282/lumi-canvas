@@ -5,9 +5,8 @@ import { Image as ImageIcon, RefreshCw } from "lucide-react";
 import { isDecoded, markDecoded } from "../../lib/image-cache";
 import { Button } from "../ui/Button";
 
-/** Image with automatic retry: transient network drops reload the
- *  picture (cache-busted, twice, backing off) instead of leaving a
- *  broken tile; a persistent failure offers a manual retry. */
+/** Image with automatic retry: transient network drops reload the picture (cache-busted, twice, backing off)
+ *  instead of leaving a broken tile; a persistent failure offers a manual retry. */
 export function SafeImage(props: {
   src: string;
   alt: string;
@@ -22,8 +21,7 @@ export function SafeImage(props: {
 }) {
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
-  // Already-decoded tiles (panned back into view) paint instantly,
-  // no placeholder crossfade again.
+  // Already-decoded tiles (panned back into view) paint instantly, no placeholder crossfade again.
   const [loaded, setLoaded] = useState(() => isDecoded(props.src));
   const timerRef = useRef<number | undefined>(undefined);
   useEffect(() => {
@@ -84,10 +82,7 @@ export function SafeImage(props: {
           setFailed(true);
           return;
         }
-        timerRef.current = window.setTimeout(
-          () => setAttempt((a) => a + 1),
-          700 * (attempt + 1),
-        );
+        timerRef.current = window.setTimeout(() => setAttempt((a) => a + 1), 700 * (attempt + 1),);
       }}
     />
   );

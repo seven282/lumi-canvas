@@ -1,4 +1,4 @@
-// Kanban board dialog （看板视图， v1.3.0): cards grouped by status
+// Kanban board dialog （看板视图): cards grouped by status
 import { ChevronLeft, ChevronRight, SquareKanban } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { KIND_META } from "../../lib/kind-meta";
@@ -22,8 +22,7 @@ export function KanbanBoard(props: {
 }) {
   const columns = kanbanColumns(props.nodes);
   const summary = kanbanSummary(props.nodes);
-  // Review 155: each column renders in slices (150, like the
-  // asset list) instead of every card at once.
+  // each column renders in slices (150, like the asset list) instead of every card at once.
   const [limits, setLimits] = useState<Record<string, number>>({});
   const limitOf = (key: string) => limits[key] ?? 150;
   return (
@@ -77,10 +76,7 @@ export function KanbanBoard(props: {
                     const left = kanbanMoveTarget(node.data, -1);
                     const right = kanbanMoveTarget(node.data, 1);
                     return (
-                      <li
-                        key={node.id}
-                        className="rounded-xl bg-surface p-2 shadow-sm"
-                      >
+                      <li key={node.id} className="rounded-xl bg-surface p-2 shadow-sm" >
                         <RowButton
                           aria-label={`定位到卡片 ${node.title || KIND_META[node.kind].label}`}
                           variant="bare" className="min-w-0 w-full gap-1.5"
@@ -96,12 +92,7 @@ export function KanbanBoard(props: {
                         {dueLabel(node.data) && (
                           <p
                             className="mt-1 text-xs font-semibold"
-                            style={{
-                              color:
-                                state === "none"
-                                  ? undefined
-                                  : DUE_STATE_COLORS[state],
-                            }}
+                            style={{ color: state === "none" ? undefined : DUE_STATE_COLORS[state], }}
                           >
                             {dueLabel(node.data)}
                           </p>
@@ -144,10 +135,7 @@ export function KanbanBoard(props: {
                       <Button variant="ghost" size="sm" className="w-full text-dim hover:text-text"
                         aria-label={`显示更多${column.label}卡片`}
                         onClick={() =>
-                          setLimits((prev) => ({
-                            ...prev,
-                            [column.key]: limitOf(column.key) + 150,
-                          }))
+                          setLimits((prev) => ({ ...prev, [column.key]: limitOf(column.key) + 150, }))
                         }
                       >
                         显示更多（已显示 {limitOf(column.key)} / 共 {column.cards.length} 张）

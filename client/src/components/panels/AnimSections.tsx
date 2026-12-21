@@ -6,13 +6,14 @@ import { CONTENT_BLACK, CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import { loadImageElement } from "../../lib/image-hash-annotations";
 import { buildImageLottie } from "../../lib/lottie";
 import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile } from "../../lib/save-file";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode, StringMap } from "../../lib/types";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { Segmented } from "../ui/Controls";
 import { Spinner } from "../ui/Feedback";
 import { Slider } from "../ui/Toggles";
 import { CirclePlay, Download, Pause, Play, RotateCcw, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ShowNotice } from "../../lib/app-shared";
 
 export {
   LottiePlayer,
@@ -22,17 +23,15 @@ export {
   type LottieAnimHandle,
 } from "./AnimLottieSections";
 
-/** 图片动画 panel (Jimeng 图生视频 / CapCut 动效 pattern): preset
- *  grid, live preview with play/scrub, duration/speed/loop/intensity,
- *  on-device GIF / animated WebP / MP4 export, and a one-click
- *  sticker recipe for expression cards. Settings live in the card's
- *  data record and autosave with the rest of the inspector. */
+/** 图片动画 panel (Jimeng 图生视频 / CapCut 动效 pattern): preset grid, live preview with play/scrub,
+ *  duration/speed/loop/intensity, on-device GIF / animated WebP / MP4 export, and a one-click sticker recipe for
+ *  expression cards. Settings live in the card's data record and autosave with the rest of the inspector. */
 export function ImageAnimSection(props: {
   node: CanvasNode;
   title: string;
-  data: Record<string, string>;
-  onPatch: (patch: Record<string, string>) => void;
-  showNotice: (t: string) => void;
+  data: StringMap;
+  onPatch: (patch: StringMap) => void;
+  showNotice: ShowNotice;
 }) {
   const s = animSettingsOf(props.data);
   const settingsRef = useRef(s);
@@ -92,9 +91,7 @@ export function ImageAnimSection(props: {
   }, [playing, s.preset, apply]);
 
   // Parameter edits while paused update the preview frame at once.
-  useEffect(() => {
-    if (!playing) apply(elapsedRef.current);
-  });
+  useEffect(() => { if (!playing) apply(elapsedRef.current); });
 
   const patch = (next: AnimSettings) => props.onPatch(animSettingsToData(next));
   const pickPreset = (key: AnimSettings["preset"]) => {
@@ -369,11 +366,7 @@ export function ImageAnimSection(props: {
           disabled={s.preset === "none" || exporting != null}
           onClick={() => void runLottieExport()}
         >
-          {exporting === "lottie" ? (
-            <Spinner size={ICON_SIZE.sm} />
-          ) : (
-            <CirclePlay size={ICON_SIZE.sm} />
-          )}
+          {exporting === "lottie" ? (<Spinner size={ICON_SIZE.sm} />) : (<CirclePlay size={ICON_SIZE.sm} />)}
           Lottie JSON
         </Button>
       </div>

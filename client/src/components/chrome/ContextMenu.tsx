@@ -1,6 +1,6 @@
-import { memo } from "react";
+import { memo, type RefObject } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { GENERATABLE_KINDS, type ContextMenuState, type ExportScope } from "../../lib/app-shared";
+import { GENERATABLE_KINDS, type ContextMenuState, type ExportScope, type ShowNotice, type AddNodeFn, type SetSelectedId, type SetIdState, type ExportZipFn, type SetBoolState, type SetStringState, type NodeFn, type Setter, type VoidFn } from "../../lib/app-shared";
 import { clamp } from "../../lib/primitives";
 import { hasCardImage } from "../../lib/card-layers";
 import { referencePayloadFor, referenceNodeFor } from "../../lib/image-tools";
@@ -9,55 +9,54 @@ import { isFavorite, isPinned, isLayerLocked } from "../../lib/node-utils";
 import { cardStatusOf, nextCardStatus, type CardStatusKey } from "../../lib/card-status";
 import { dueLabel, duePresets } from "../../lib/card-due";
 import { ContextMenuItem, MenuPanel } from "../ui/Menu";
-import { type UseMutationResult } from "@tanstack/react-query";
-import { type RefObject, type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode, type CanvasEdge } from "../../lib/types";
+import type { UseMutationResult } from "@tanstack/react-query";
+import type { CanvasNode, CanvasEdge, NodeMap } from "../../lib/types";
 
 export const ContextMenu = memo(function ContextMenu(props: {
   addCommentFor: (target: CanvasNode) => Promise<void>;
-  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+  addNode: AddNodeFn;
   canvasRef: RefObject<HTMLDivElement | null>;
   canvasSize: { w: number; h: number; };
   contextMenu: ContextMenuState | null;
   copyNodePack: (node: CanvasNode) => Promise<void>;
   createFrameAround: (targets: CanvasNode[]) => void;
   deleteEdge: UseMutationResult<{ ok: true; }, Error, number, unknown>;
-  deleteSelection: () => void;
+  deleteSelection: VoidFn;
   detectDuplicates: () => Promise<void>;
-  duplicateSelection: () => void;
+  duplicateSelection: VoidFn;
   edges: CanvasEdge[];
   exportTransparentZip: (targets: CanvasNode[]) => Promise<void>;
-  exportZip: (scope?: ExportScope | undefined, opts?: { directDownload?: boolean | undefined; } | undefined) => Promise<boolean>;
+  exportZip: ExportZipFn;
   fitAll: (animate?: boolean) => void;
   generateFromCard: UseMutationResult<{ node: CanvasNode; generationId: number; referenceUsed: boolean; }, Error, { sourceNodeId: number; instruction?: string | undefined; orientation?: "square" | "landscape" | "portrait" | undefined; reference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; styleReference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; styleRefWeight?: number | undefined; titleOverride?: string | undefined; }, void>;
   groupScopeOf: (frame: CanvasNode) => ExportScope;
-  lockGuidesFor: (node: CanvasNode) => void;
-  clearLockedGuides: () => void;
+  lockGuidesFor: NodeFn;
+  clearLockedGuides: VoidFn;
   lockedGuideCount: number;
   moveLayer: (node: CanvasNode, mode: "top" | "up" | "down" | "bottom") => void;
-  nodeById: Map<number, CanvasNode>;
+  nodeById: NodeMap;
   nodes: CanvasNode[];
   openImageEditor: (id: number, tab?: "text" | "crop" | "upscale" | "annotate") => void;
   openPngExport: (id: number, mode?: "transparent" | "original") => void;
-  pasteClipboard: () => void;
+  pasteClipboard: VoidFn;
   pickImageFor: (nodeId: number | null) => void;
   runBatchGenerate: (targets: CanvasNode[]) => Promise<void>;
   selectedIds: number[];
   selectedNodes: CanvasNode[];
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
-  setContextMenu: Dispatch<SetStateAction<ContextMenuState | null>>;
-  setDataPanel: Dispatch<SetStateAction<"trash" | "activity" | "backup" | "ops" | null>>;
-  setPreviewId: Dispatch<SetStateAction<number | null>>;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setSelectedId: (id: number | null) => void;
+  setConnectFromId: SetIdState;
+  setContextMenu: Setter<ContextMenuState | null>;
+  setDataPanel: Setter<"trash" | "activity" | "backup" | "ops" | null>;
+  setPreviewId: SetIdState;
+  setSelectedEdgeId: SetIdState;
+  setSelectedId: SetSelectedId;
   setSelection: (ids: number[], primary?: number | null | undefined) => void;
-  setShowStory: Dispatch<SetStateAction<boolean>>;
-  setVariantInstruction: Dispatch<SetStateAction<string>>;
-  setVariantNodeId: Dispatch<SetStateAction<number | null>>;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  setShowStory: SetBoolState;
+  setVariantInstruction: SetStringState;
+  setVariantNodeId: SetIdState;
+  showNotice: ShowNotice;
   tidyLayout: (mode?: "type" | "grid" | "rows") => void;
   toggleFavorite: (targets: CanvasNode[]) => void;
-  toggleLayerLock: (node: CanvasNode) => void;
+  toggleLayerLock: NodeFn;
   togglePin: (targets: CanvasNode[]) => void;
   setCardStatus: (targets: CanvasNode[], status: CardStatusKey | "") => void;
   setCardDue: (targets: CanvasNode[], due: string) => void;
@@ -93,14 +92,12 @@ export const ContextMenu = memo(function ContextMenu(props: {
               scroll className="max-h-context overflow-y-auto"
               style={{
                 left: clamp(
-                  contextMenu.x -
-                    (canvasRef.current?.getBoundingClientRect().left ?? 0),
+                  contextMenu.x - (canvasRef.current?.getBoundingClientRect().left ?? 0),
                   8,
                   Math.max(8, canvasSize.w - 280),
                 ),
                 top: clamp(
-                  contextMenu.y -
-                    (canvasRef.current?.getBoundingClientRect().top ?? 0),
+                  contextMenu.y - (canvasRef.current?.getBoundingClientRect().top ?? 0),
                   8,
                   Math.max(8, canvasSize.h - 360),
                 ),
@@ -109,9 +106,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
             >
               {(() => {
                 const targetNode =
-                  contextMenu.nodeId != null
-                    ? (nodeById.get(contextMenu.nodeId) ?? null)
-                    : null;
+                  contextMenu.nodeId != null ? (nodeById.get(contextMenu.nodeId) ?? null) : null;
                 const close = () => setContextMenu(null);
                 const at = { x: contextMenu.worldX, y: contextMenu.worldY };
                 if (contextMenu.edgeId != null) {
@@ -147,13 +142,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}
                       </p>
                       {hasCardImage(targetNode) && !multi && (
-                        <ContextMenuItem
-                          label="放大预览图片"
-                          onClick={() => {
-                            setPreviewId(targetNode.id);
-                            close();
-                          }}
-                        />
+                        <ContextMenuItem label="放大预览图片" onClick={() => { setPreviewId(targetNode.id); close(); }} />
                       )}
                       {!multi &&
                         (targetNode.kind === "character" ||
@@ -210,10 +199,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           }}
                         />
                       )}
-                      {multi &&
-                        selectedNodes.some((n) =>
-                          GENERATABLE_KINDS.includes(n.kind),
-                        ) && (
+                      {multi && selectedNodes.some((n) => GENERATABLE_KINDS.includes(n.kind),) && (
                           <ContextMenuItem
                             label="批量出图所选卡片"
                             onClick={() => {
@@ -222,8 +208,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                             }}
                           />
                         )}
-                      {multi &&
-                        selectedNodes.some((n) => hasCardImage(n)) && (
+                      {multi && selectedNodes.some((n) => hasCardImage(n)) && (
                           <ContextMenuItem
                             label="批量导出透明 PNG（ZIP）"
                             onClick={() => {
@@ -233,13 +218,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           />
                         )}
                       {!multi && targetNode.kind !== "comment" && (
-                        <ContextMenuItem
-                          label="加批注"
-                          onClick={() => {
-                            void addCommentFor(targetNode);
-                            close();
-                          }}
-                        />
+                        <ContextMenuItem label="加批注" onClick={() => { void addCommentFor(targetNode); close(); }} />
                       )}
                       {!multi && (
                         <ContextMenuItem
@@ -265,9 +244,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                             : "取消收藏"
                         }
                         onClick={() => {
-                          toggleFavorite(
-                            multi ? selectedNodes : [targetNode],
-                          );
+                          toggleFavorite(multi ? selectedNodes : [targetNode],);
                           close();
                         }}
                       />
@@ -295,9 +272,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           label="框成一组"
                           hint="F"
                           onClick={() => {
-                            createFrameAround(
-                              multi ? selectedNodes : [targetNode],
-                            );
+                            createFrameAround(multi ? selectedNodes : [targetNode],);
                             close();
                           }}
                         />
@@ -334,10 +309,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                       <ContextMenuItem
                         label={`状态标记：${cardStatusOf(targetNode.data)?.label ?? "未标记"}（点按切换）`}
                         onClick={() => {
-                          setCardStatus(
-                            multi ? selectedNodes : [targetNode],
-                            nextCardStatus(targetNode.data),
-                          );
+                          setCardStatus(multi ? selectedNodes : [targetNode], nextCardStatus(targetNode.data),);
                           close();
                         }}
                       />
@@ -449,21 +421,9 @@ export const ContextMenu = memo(function ContextMenu(props: {
                             onClick={() => { clearLockedGuides(); close(); }}
                           />
                         )}
-                        <ContextMenuItem
-                          label="检测重复图片"
-                          onClick={() => {
-                            void detectDuplicates();
-                            close();
-                          }}
-                        />
+                        <ContextMenuItem label="检测重复图片" onClick={() => { void detectDuplicates(); close(); }} />
                         <div aria-hidden="true" className="mx-2 my-1 h-px bg-border" />
-                        <ContextMenuItem
-                          label="一句话 AI 建项目"
-                          onClick={() => {
-                            setShowStory(true);
-                            close();
-                          }}
-                        />
+                        <ContextMenuItem label="一句话 AI 建项目" onClick={() => { setShowStory(true); close(); }} />
                         <ContextMenuItem
                           label="回收站"
                           onClick={() => {

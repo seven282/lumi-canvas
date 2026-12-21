@@ -1,17 +1,10 @@
-// Batch watermark dialog （批量打水印， v1.3.1): one mark for every
-// selected picture, exported as a ZIP of PNGs. Opens only from the
-// multi-select bar's 更多 menu; canvas originals are never changed.
+// Batch watermark dialog （批量打水印): one mark for every selected picture, exported as a ZIP of PNGs. Opens only from
+// the multi-select bar's 更多 menu; canvas originals are never changed.
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { Stamp } from "lucide-react";
-import {
-exportBatchWatermark,
-watermarkTargets,
-} from "../../lib/batch-watermark";
-import {
-WATERMARK_POSITIONS,
-type WatermarkPosition,
-} from "../../lib/watermark";
+import { exportBatchWatermark, watermarkTargets } from "../../lib/batch-watermark";
+import { WATERMARK_POSITIONS, type WatermarkPosition } from "../../lib/watermark";
 import type { CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Form";
@@ -19,12 +12,13 @@ import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Spinner } from "../ui/Feedback";
 import { Input } from "../ui/Input";
 import { Slider } from "../ui/Toggles";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
 export function BatchWatermarkDialog(props: {
   targets: CanvasNode[];
   boardName: string;
-  onClose: () => void;
-  showNotice: (text: string) => void;
+  onClose: VoidFn;
+  showNotice: ShowNotice;
 }) {
   const images = watermarkTargets(props.targets);
   const [text, setText] = useState("");

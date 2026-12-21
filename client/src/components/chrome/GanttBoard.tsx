@@ -1,37 +1,32 @@
-// Gantt dialog （甘特图 + 卡片依赖， v1.3.2): scheduled cards as
+// Gantt dialog （甘特图 + 卡片依赖): scheduled cards as
 import { ChartGantt, Diamond, Link2, X } from "lucide-react";
 import { serializeDeps } from "../../lib/card-deps";
 import { depIndexOf } from "../../lib/card-deps-index";
 import { ganttModel, ganttRangeLabel, startOf } from "../../lib/card-gantt";
-import {
-criticalPath,
-isMilestone,
-milestonePatch,
-milestoneState,
-} from "../../lib/card-critical";
+import { criticalPath, isMilestone, milestonePatch, milestoneState } from "../../lib/card-critical";
 import { dueOf, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import { KIND_META } from "../../lib/kind-meta";
-import type { CanvasNode } from "../../lib/types";
+import type { CanvasNode, StringMap } from "../../lib/types";
 import { Button, IconButton, RowButton, TextButton, ToggleChip } from "../ui/Button";
 import { DateField } from "../ui/DateField";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { EmptyState } from "../ui/Feedback";
 import { Select } from "../ui/Input";
 import { useMemo, useState } from "react";
+import type { ShowNotice, NodeFn } from "../../lib/app-shared";
 
 export function GanttBoard(props: {
   nodes: CanvasNode[];
   readOnly: boolean;
   onClose: () => void;
-  onLocate: (node: CanvasNode) => void;
-  onSetData: (node: CanvasNode, patch: Record<string, string>) => void;
-  showNotice: (text: string) => void;
+  onLocate: NodeFn;
+  onSetData: (node: CanvasNode, patch: StringMap) => void;
+  showNotice: ShowNotice;
 }) {
   const today = todayKey();
   const model = ganttModel(props.nodes, today);
-  // Review 155: render in slices like the asset list (150) and
-  // answer every row's dependency questions from one index.
+  // render in slices like the asset list (150) and answer every row's dependency questions from one index.
   const [visibleLimit, setVisibleLimit] = useState(150);
   const depIndex = useMemo(() => depIndexOf(props.nodes), [props.nodes]);
   const visibleRows = model.rows.slice(0, visibleLimit);
@@ -48,9 +43,8 @@ export function GanttBoard(props: {
       />
     </span>
   );
-  // Header subtitle: live stats only. The "还没有…" guidance
-  // sentences the summary libs return stay out of the header —
-  // the empty state below says the next step in one line.
+  // Header subtitle: live stats only. The "还没有…" guidance sentences the summary libs return stay out of the header
+  // — the empty state below says the next step in one line.
   const subtitle = [
     model.rows.length && model.summary,
     critical.ids.size && critical.summary,
@@ -115,11 +109,7 @@ export function GanttBoard(props: {
                             被「{dep.blockers.map(titleOf).join("、")}」挡住
                           </span>
                         )}
-                        {waiting.length > 0 && (
-                          <span className="text-xs text-dim">
-                            {waiting.length} 张卡等它
-                          </span>
-                        )}
+                        {waiting.length > 0 && (<span className="text-xs text-dim"> {waiting.length} 张卡等它 </span>)}
                         {critical.ids.has(node.id) && (
                           <span className="rounded-full bg-danger-soft px-2 py-0.5 text-caption font-medium text-danger">
                             关键路径
@@ -220,9 +210,7 @@ export function GanttBoard(props: {
                                 }}
                               >
                                 <option value="">+ 前置卡</option>
-                                {candidates.map((c) => (
-                                  <option key={c.id} value={c.id}>{titleOf(c)}</option>
-                                ))}
+                                {candidates.map((c) => (<option key={c.id} value={c.id}>{titleOf(c)}</option>))}
                               </Select>
                             )}
                           </span>
@@ -260,9 +248,7 @@ export function GanttBoard(props: {
                   </li>
                 ))}
               </ul>
-              {model.unscheduled.length > 20 && (
-                <p className="py-1 text-xs text-dim">只列前 20 张，其余在日历视图排期。</p>
-              )}
+              {model.unscheduled.length > 20 && (<p className="py-1 text-xs text-dim">只列前 20 张，其余在日历视图排期。</p>)}
             </>
           )}
         </div>

@@ -19,15 +19,9 @@ export function AssetHealth(props: {
   onStatusFilter: (next: StatusFilter) => void;
   onFocus: (node: CanvasNode) => void;
 }) {
-  const health = projectHealth(props.nodes, props.edges, (n) =>
-    tagsOf(n as CanvasNode),
-  );
-  const covers = smartCoverCandidates(props.nodes, props.edges, (n) =>
-    tagsOf(n as CanvasNode),
-  );
-  const [coverId, setCoverId] = useState<number | null>(() =>
-    readBoardCover(props.boardId),
-  );
+  const health = projectHealth(props.nodes, props.edges, (n) => tagsOf(n as CanvasNode),);
+  const covers = smartCoverCandidates(props.nodes, props.edges, (n) => tagsOf(n as CanvasNode),);
+  const [coverId, setCoverId] = useState<number | null>(() => readBoardCover(props.boardId),);
   const coverNode =
     props.nodes.find((n) => n.id === coverId && n.imageUrl) ??
     props.nodes.find((n) => n.id === covers[0]?.nodeId) ??
@@ -130,9 +124,7 @@ export function AssetHealth(props: {
             aria-pressed={props.statusFilter === entry.key}
             disabled={entry.count === 0}
             onClick={() =>
-              props.onStatusFilter(
-                props.statusFilter === entry.key ? null : entry.key,
-              )
+              props.onStatusFilter(props.statusFilter === entry.key ? null : entry.key,)
             }
             active={props.statusFilter === entry.key} size="xs" className="gap-1 px-2.5 py-1 text-xs text-dim"
           >

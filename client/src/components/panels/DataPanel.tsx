@@ -10,31 +10,25 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Activity, Archive, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { nextPageLimit } from "../../lib/paging";
-import {
-BACKUP_REMINDER_OPTIONS,
-backupReminder,
-} from "../../lib/backup-reminder";
-import {
-readBackupReminderDays,
-readBackupSnoozeUntil,
-writeBackupReminderDays,
-} from "../../lib/prefs";
+import { BACKUP_REMINDER_OPTIONS, backupReminder } from "../../lib/backup-reminder";
+import { readBackupReminderDays, readBackupSnoozeUntil, writeBackupReminderDays } from "../../lib/prefs";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
 export function DataPanel(props: {
   tab: "trash" | "activity" | "backup" | "ops";
   onTab: (tab: "trash" | "activity" | "backup" | "ops") => void;
-  onClose: () => void;
+  onClose: VoidFn;
   activeBoardId: number | null;
   activeBoardName: string;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
   invalidate: (reason: string) => void;
   onSwitchBoard: (id: number) => void;
   autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastErrorAt?: number };
   onAutoBackupChange: (patch: { enabled?: boolean; intervalMin?: number }) => void;
-  onBackupNow: () => void;
+  onBackupNow: VoidFn;
   backupBusy: boolean;
   offlineQueueCount: number;
-  onSyncNow: () => void;
+  onSyncNow: VoidFn;
   perf: {
     openMs: number | null;
     nodeCount: number;
@@ -43,15 +37,14 @@ export function DataPanel(props: {
     smoothMode: boolean;
   };
   onToggleSmoothMode: (on: boolean) => void;
-  onDetectDuplicates: () => void;
-  /** Read-only preview (item 99): destructive/backup actions
-   *  hide; viewing trash/activity/ops stays available. */
+  onDetectDuplicates: VoidFn;
+  /** Read-only preview: destructive/backup actions hide; viewing trash/activity/ops stays available. */
   readOnly: boolean;
 }) {
   const [confirmPurgeId, setConfirmPurgeId] = useState<number | null>(null);
   const [confirmEmpty, setConfirmEmpty] = useState(false);
   const [activityScope, setActivityScope] = useState<"board" | "all">("board");
-  // Backup reminder （备份提醒， v1.3.0): interval stored per device.
+  // Backup reminder （备份提醒): interval stored per device.
   const [reminderDays, setReminderDays] = useState<number>(readBackupReminderDays);
   const reminderState = backupReminder({
     intervalDays: reminderDays,
@@ -61,8 +54,7 @@ export function DataPanel(props: {
     now: Date.now(),
   });
 
-  // Fix 276: trash pages on demand so items 101-200 can be
-  // restored/purged individually, not only via 清空.
+  // Fix 276: trash pages on demand so items 101-200 can be restored/purged individually, not only via 清空.
   const [trashLimit, setTrashLimit] = useState(100);
   const trashQuery = useQuery({
     queryKey: ["trash", trashLimit],
@@ -73,9 +65,7 @@ export function DataPanel(props: {
   const activityQuery = useQuery({
     queryKey: ["activity", activityScope, props.activeBoardId],
     queryFn: () =>
-      api.listActivity({
-        boardId: activityScope === "board" ? props.activeBoardId : null,
-      }),
+      api.listActivity({ boardId: activityScope === "board" ? props.activeBoardId : null, }),
     enabled: props.tab === "activity",
     retry: 1,
   });
@@ -85,8 +75,7 @@ export function DataPanel(props: {
     onSuccess: ({ boardId, nodeCount, kind, droppedNodes, droppedEdges }) => {
       setConfirmPurgeId(null);
       void trashQuery.refetch();
-      // Retained full refetch (151): trash restore reattaches
-      // whole card sets / boards server-side.
+      // Retained full refetch (151): trash restore reattaches whole card sets / boards server-side.
       props.invalidate("trash-restore");
       if (boardId !== props.activeBoardId) props.onSwitchBoard(boardId);
       props.showNotice(
@@ -111,9 +100,8 @@ export function DataPanel(props: {
     onError: (e) => props.showNotice(e instanceof Error ? e.message : "彻底删除失败，请再试一次"),
   });
   const empty = useMutation({
-    // Server purges at most 200 per call (item 102); keep
-    // calling while progress is made, stop on failures so a
-    // stuck entry cannot loop forever.
+    // Server purges at most 200 per call; keep calling while progress is made, stop on failures so a stuck entry
+    // cannot loop forever.
     mutationFn: async () => {
       let purged = 0;
       let failed = 0;
@@ -181,10 +169,7 @@ export function DataPanel(props: {
               )}
               <ul className="mt-2 space-y-2">
                 {trashItems.map((item) => (
-                  <li
-                    key={item.id}
-                    className="ui-soft-card"
-                  >
+                  <li key={item.id} className="ui-soft-card" >
                     <div className="flex items-center gap-2">
                       <span
                         className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${
@@ -202,9 +187,7 @@ export function DataPanel(props: {
                     <p className="mt-1 text-xs text-dim">
                       {item.nodeCount} 张卡
                       {item.boardName ? ` · 来自「${item.boardName}」` : ""} ·{" "}
-                      {new Date(item.createdAt).toLocaleString(localeTag(), {
-                        hour12: false,
-                      })}
+                      {new Date(item.createdAt).toLocaleString(localeTag(), { hour12: false, })}
                     </p>
                     {!props.readOnly && (
                     <div className="mt-2 flex gap-2">
@@ -315,9 +298,7 @@ export function DataPanel(props: {
                       )}
                     </p>
                     <p className="mt-0.5 text-xs text-dim">
-                      {new Date(entry.createdAt).toLocaleString(localeTag(), {
-                        hour12: false,
-                      })}
+                      {new Date(entry.createdAt).toLocaleString(localeTag(), { hour12: false, })}
                       {activityScope === "all" && entry.boardName
                         ? ` · 「${entry.boardName}」`
                         : ""}
@@ -384,10 +365,7 @@ export function DataPanel(props: {
                 <p className="mt-2.5 text-xs text-dim">
                   上次成功备份：
                   {props.autoBackup.lastAt > 0
-                    ? new Date(props.autoBackup.lastAt).toLocaleString(
-                        localeTag(),
-                        { hour12: false },
-                      )
+                    ? new Date(props.autoBackup.lastAt).toLocaleString(localeTag(), { hour12: false },)
                     : "还没有"}
                 </p>
               </div>
@@ -432,11 +410,7 @@ export function DataPanel(props: {
                 disabled={props.backupBusy || props.readOnly}
                 onClick={props.onBackupNow}
               >
-                {props.backupBusy ? (
-                  <Spinner size={ICON_SIZE.sm} />
-                ) : (
-                  <Archive size={ICON_SIZE.sm} />
-                )}
+                {props.backupBusy ? (<Spinner size={ICON_SIZE.sm} />) : (<Archive size={ICON_SIZE.sm} />)}
                 立即备份（下载资产包 ZIP）
               </Button>
             </>

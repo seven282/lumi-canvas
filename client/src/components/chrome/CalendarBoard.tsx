@@ -1,16 +1,9 @@
-// Calendar dialog （日历视图， v1.3.1): deadlines as a month grid.
+// Calendar dialog （日历视图): deadlines as a month grid.
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { KIND_META } from "../../lib/kind-meta";
-import {
-calendarMonth,
-calendarSummary,
-monthKeyOf,
-monthLabel,
-shiftMonth,
-undatedCards,
-} from "../../lib/card-calendar";
+import { calendarMonth, calendarSummary, monthKeyOf, monthLabel, shiftMonth, undatedCards } from "../../lib/card-calendar";
 import { DUE_STATE_COLORS, dueLabel, dueOf, dueState, todayKey } from "../../lib/card-due";
 import { cardStatusOf } from "../../lib/card-status";
 import type { CanvasNode } from "../../lib/types";
@@ -148,9 +141,7 @@ export function CalendarBoard(props: {
               <ul className="mt-1.5 flex flex-col gap-1.5">
                 {undated.slice(0, 20).map((n) => row(n, "assign"))}
               </ul>
-              {undated.length > 20 && (
-                <p className="py-1 text-xs text-dim">只列前 20 张，其余在画布上右键设截止日期。</p>
-              )}
+              {undated.length > 20 && (<p className="py-1 text-xs text-dim">只列前 20 张，其余在画布上右键设截止日期。</p>)}
             </>
           )}
         </div>

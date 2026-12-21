@@ -7,7 +7,7 @@ import { COLOR_MARKS } from "../../lib/batch-edit";
 import { assetUsageCounts, similarNodes, smartGroupsOf, sameNodeContent, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
 import { assetListMarkdown, collectionCounts, collectionOf } from "../../lib/collections";
 import { exportStamp, saveNoticeText, saveTextFile } from "../../lib/save-file";
-import { type CanvasEdge, type CanvasNode, type Kind } from "../../lib/types";
+import type { CanvasEdge, CanvasNode, Kind } from "../../lib/types";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { Chip } from "../ui/Form";
 import { EmptyState } from "../ui/Feedback";
@@ -22,8 +22,7 @@ import { smartAlbums, type SmartAlbum } from "../../lib/smart-album";
 import { cardStatusOf } from "../../lib/card-status";
 import { ChevronDown, ChevronUp, Download, FolderHeart, Layers, Search, SlidersHorizontal, Sparkles, Star, X } from "lucide-react";
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from "react";
-/** Card-search navigation state, owned by the canvas so it
- *  outlives the asset panel (see the floating capsule). */
+/** Card-search navigation state, owned by the canvas so it outlives the asset panel (see the floating capsule). */
 export interface CardSearchNav {
   boardId: number | null;
   query: string;
@@ -58,15 +57,13 @@ export function AssetList(props: {
   const [showFilters, setShowFilters] = useState(false);
   const [similarForId, setSimilarForId] = useState<number | null>(null);
   const [smartGroup, setSmartGroup] = useState(false);
-  // Smart albums （智能相册）: picture cards by time; picking one
-  // filters this same list to its pictures.
+  // Smart albums （智能相册）: picture cards by time; picking one filters this same list to its pictures.
   const [albumView, setAlbumView] = useState(false);
   const [albumFilter, setAlbumFilter] = useState<SmartAlbum | null>(null);
   const [cleanupFilter, setCleanupFilter] = useState<CleanupSuggestion | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(null);
   const [sortMode, setSortMode] = useState<AssetSortMode>("default");
-  // #392: geometry-only changes (drag frames) reuse the
-  // previous node array for derivations — content identity
+  // #392: geometry-only changes (drag frames) reuse the previous node array for derivations — content identity
   // (id/title/kind/color/data ref/image) is what they read.
   const stableRef = useRef<CanvasNode[]>(props.nodes);
   const stableNodes = useMemo(() => {
@@ -119,11 +116,9 @@ export function AssetList(props: {
     if (albumFilter && !albumFilter.nodeIds.includes(n.id)) return false;
     return matchedIds == null || matchedIds.has(n.id);
   }), [props.nodes, kindFilter, tagFilter, favOnly, collectionFilter, colorFilter, cleanupFilter, statusFilter, albumFilter, matchedIds]);
-  // Search-result navigation: while searching, the visible hits
-  // (search + active filters) form the walk list, in canvas reading
-  // order. Report it up so prev/next works from the panel and from
-  // the floating capsule after the panel closes; the current hit
-  // survives list changes as long as it is still a hit.
+  // Search-result navigation: while searching, the visible hits (search + active filters) form the walk list, in
+  // canvas reading order. Report it up so prev/next works from the panel and from the floating capsule after the
+  // panel closes; the current hit survives list changes as long as it is still a hit.
   const searchHits = useMemo(() => (query.trim() ? orderSearchHits(filtered) : []), [query, filtered]);
   const searchHitIds = searchHits.map((n) => n.id);
   const searchHitKey = searchHitIds.join(",");
@@ -151,9 +146,7 @@ export function AssetList(props: {
     }));
   }, [query, searchHitKey, boardId, onSearchNavChange]);
   const currentHitId =
-    props.searchNav && props.searchNav.boardId === props.boardId
-      ? props.searchNav.currentId
-      : null;
+    props.searchNav && props.searchNav.boardId === props.boardId ? props.searchNav.currentId : null;
   const currentHitIndex =
     currentHitId == null ? -1 : searchHitIds.indexOf(currentHitId);
   // Keep the current hit's row in view while stepping.
@@ -169,16 +162,13 @@ export function AssetList(props: {
   const shown = useMemo(() => sortAssets(filtered, sortMode, usageCounts).slice(0, visibleLimit), [filtered, sortMode, usageCounts, visibleLimit]);
   const frames = useMemo(() => shown.filter((n) => n.kind === "frame"), [shown]);
   const smartGroups = useMemo(() => (smartGroup ? smartGroupsOf(shown) : []), [smartGroup, shown]);
-  // Review 156: one frameMembersById sweep (memoised on the node
-  // list + shown ids) instead of rescanning every node per frame
+  // one frameMembersById sweep (memoised on the node list + shown ids) instead of rescanning every node per frame
   // for groupedIds and again per frame while rendering.
   const shownIdsKey = shown.map((n) => n.id).join(",");
   const grouping = useMemo(() => {
     const shownIds = shownIdsKey ? shownIdsKey.split(",").map(Number) : [];
     const byId = new Map(props.nodes.map((n) => [n.id, n]));
-    const shownNodes = shownIds
-      .map((id) => byId.get(id))
-      .filter((n): n is CanvasNode => n != null);
+    const shownNodes = shownIds .map((id) => byId.get(id)) .filter((n): n is CanvasNode => n != null);
     return groupShownByFrame(props.nodes, shownNodes);
   }, [props.nodes, shownIdsKey]);
   const membersOf = (frame: CanvasNode) =>
@@ -218,10 +208,7 @@ export function AssetList(props: {
       />
       <div className="flex items-center gap-1.5 px-3 pt-2.5">
         <div className="relative min-w-0 flex-1">
-          <Search
-            size={ICON_SIZE.sm}
-            className="ui-icon-inset"
-          />
+          <Search size={ICON_SIZE.sm} className="ui-icon-inset" />
           <Input
             aria-label="搜索卡片"
             variant="pill" className="pl-9"
@@ -229,8 +216,7 @@ export function AssetList(props: {
             placeholder="搜索节点（空格分词，#标签，-排除）…"
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
-              // Enter walks the hits (Shift+Enter backwards), like
-              // find-in-page. Never hijack Enter while an IME is
+              // Enter walks the hits (Shift+Enter backwards), like find-in-page. Never hijack Enter while an IME is
               // composing — that Enter confirms the candidate.
               if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
               if (!query.trim() || searchHits.length === 0) return;
@@ -372,9 +358,7 @@ export function AssetList(props: {
         >
           <Download size={11} /> 批量导出当前列表 {filtered.length} 张
         </Button>
-        {exportMsg && (
-          <span role="status" className="w-full text-xs text-dim">{exportMsg}</span>
-        )}
+        {exportMsg && (<span role="status" className="w-full text-xs text-dim">{exportMsg}</span>)}
         <TagCloud
           entries={tagEntries}
           activeTag={tagFilter}

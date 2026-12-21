@@ -1,5 +1,4 @@
-// One asset-list row (v1.4.0 split from AssetPanels.tsx):
-// thumbnail/icon, title, summary, similar/preview/hide/fav.
+// One asset-list row: thumbnail/icon, title, summary, similar/preview/hide/fav.
 import { localeTag } from "../../lib/i18n"; import { staggerDelay } from "../../lib/motion";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
@@ -7,17 +6,15 @@ import { colorOf, isFavorite, isHidden, summaryLines, tagsOf } from "../../lib/n
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { tintOf, ICON_SIZE } from "../../lib/tokens";
-import { type AssetSortMode } from "../../lib/smart-assets";
-import { type CanvasNode } from "../../lib/types";
+import type { AssetSortMode } from "../../lib/smart-assets";
+import type { CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { Eye, EyeOff, Maximize, Sparkles } from "lucide-react";
 import { FavoriteStar } from "../ui/Feedback";
 import { IconButton, RowButton } from "../ui/Button";
 
-// Memoised (fix 284): props are narrowed to per-row values
-// (isCurrentHit / isSimilar / frameMemberCount instead of the
-// whole node list + ids) so chromePropsEqual can actually skip
-// unchanged rows when the panel re-renders.
+// Memoised (fix 284): props are narrowed to per-row values (isCurrentHit / isSimilar / frameMemberCount instead of
+// the whole node list + ids) so chromePropsEqual can actually skip unchanged rows when the panel re-renders.
 export const AssetRow = memo(function AssetRow(props: {
   node: CanvasNode;
   index: number;
@@ -67,9 +64,7 @@ export const AssetRow = memo(function AssetRow(props: {
             <span className={`truncate ${isHidden(n) ? "text-dim line-through" : ""}`} title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
               {n.title || "未命名"}
             </span>
-            {isFavorite(n) && (
-              <FavoriteStar size={ICON_SIZE.xs} className="shrink-0" />
-            )}
+            {isFavorite(n) && (<FavoriteStar size={ICON_SIZE.xs} className="shrink-0" />)}
           </span>
           <span className="ui-trunc-dim" title={`${n.kind === "frame" ? `${frameMemberCount} 张卡` : (summaryLines(n)[0] ?? "还没填内容")}${isHidden(n) ? " · 已隐藏" : ""}${tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}${sortMode === "usage" ? ` · 使用 ${usageCount} 次` : ""}${sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString(localeTag())}` : ""}`}>
             {n.kind === "frame"

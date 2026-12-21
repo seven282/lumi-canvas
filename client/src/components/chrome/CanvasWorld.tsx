@@ -1,15 +1,14 @@
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { clamp } from "../../lib/primitives"; import { hasCardImage } from "../../lib/card-layers";
 import { FIELDS } from "../../lib/fields";
 import { isPinned, frameMembers, frameMembersById, slotFilledCount, sortedShots } from "../../lib/node-utils";
 import { CANVAS_Z, ICON_SIZE } from "../../lib/tokens";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
 import { NodeCard } from "../canvas/NodeCard";
 import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
 import type { CanvasWorldProps } from "./canvas-world-props";
 import { Trash2 } from "lucide-react";
-import { useMemo } from "react";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 const EMPTY_REFS: string[] = [];
@@ -29,10 +28,8 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
     toggleLayerLock, toggleLock, togglePin, updateEdgeLabel, updateShapeStyle, updateTextStyle,
     viewport, visibleNodes,
   } = props;
-  // Per-card derived data once per data change (v1.6.5): these
-  // used to run inside every card render — O(cards x shots) per pan.
-  // Split (item 11): board-wide derivations depend only on the
-  // node set; only the visible sort follows the viewport.
+  // Per-card derived data once per data change: these used to run inside every card render — O(cards x shots) per
+  // pan. Split: board-wide derivations depend only on the node set; only the visible sort follows the viewport.
   const derived = useMemo(() => {
     const shotIndexById = new Map(sortedShots(nodes).map((n, i) => [n.id, i]));
     const membersByFrame = frameMembersById(nodes);
@@ -52,8 +49,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
     [visibleNodes],
   );
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
-  // Quantized zoom for non-primary cards (item 12): label scale
-  // and image threshold are fine at 0.05 steps, memo survives.
+  // Quantized zoom for non-primary cards: label scale and image threshold are fine at 0.05 steps, memo survives.
   const quantizedK = Math.round(viewport.k / 0.05) * 0.05;
   return (
     <>
@@ -185,10 +181,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                 onPointerDown={(e) => e.stopPropagation()}
                 onSubmit={(e) => {
                   e.preventDefault();
-                  updateEdgeLabel.mutate({
-                    id: selectedEdge.id,
-                    label: edgeLabelDraft.trim(),
-                  });
+                  updateEdgeLabel.mutate({ id: selectedEdge.id, label: edgeLabelDraft.trim(), });
                 }}
                 className="glass-panel absolute flex items-center gap-1 rounded-full p-1"
                 style={{
@@ -233,14 +226,10 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                     return cover && hasCardImage(cover) ? (cover.thumbUrl ?? cover.imageUrl ?? null) : null;
                   })()}
                   slotCount={
-                    node.kind === "character"
-                      ? (derived.slotCountById.get(node.id) ?? 0)
-                      : null
+                    node.kind === "character" ? (derived.slotCountById.get(node.id) ?? 0) : null
                   }
                   shotIndex={
-                    node.kind === "shot"
-                      ? (derived.shotIndexById.get(node.id) ?? -1)
-                      : null
+                    node.kind === "shot" ? (derived.shotIndexById.get(node.id) ?? -1) : null
                   }
                   connectSource={node.id === connectFromId}
                   connectTarget={connectFromId != null && connectFromId !== node.id}
@@ -254,9 +243,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   enterDelay={
                     node.id === freshNodeId
                       ? 0
-                      : staggerBoardId != null && staggerBoardId === activeBoardId
-                        ? Math.min(i * 0.5, 4.5)
-                        : null
+                      : staggerBoardId != null && staggerBoardId === activeBoardId ? Math.min(i * 0.5, 4.5) : null
                   }
                   onNotice={showNotice}
                   onPointerDown={(e) => onNodePointerDown(e, node)}
@@ -264,9 +251,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   onResizeBy={(dw, dh) => props.onResizeBy(node, dw, dh)}
                   onCopy={() => void copyNodePack(node)}
                   onDuplicate={() =>
-                    void flushInspector().then(() =>
-                      duplicateNode.mutate(node.id),
-                    )
+                    void flushInspector().then(() => duplicateNode.mutate(node.id),)
                   }
                   onConnect={() => {
                     setConnectFromId(node.id);
@@ -289,28 +274,18 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   onOpenPrototype={() => setPrototypeStartId(node.id)}
                   onOpenFrames={() => {
                     setOpenPanel({ kind: "inspector", nodeId: node.id });
-                    setInspectorFocus({
-                      nodeId: node.id,
-                      section: "frames",
-                      nonce: Date.now(),
-                    });
+                    setInspectorFocus({ nodeId: node.id, section: "frames", nonce: Date.now(), });
                   }}
                   onOpenAnim={() => {
                     setOpenPanel({ kind: "inspector", nodeId: node.id });
-                    setInspectorFocus({
-                      nodeId: node.id,
-                      section: "anim",
-                      nonce: Date.now(),
-                    });
+                    setInspectorFocus({ nodeId: node.id, section: "anim", nonce: Date.now(), });
                   }}
                   inspectorOpen={
-                    openPanel?.kind === "inspector" &&
-                    openPanel.nodeId === node.id
+                    openPanel?.kind === "inspector" && openPanel.nodeId === node.id
                   }
                   onToggleInspector={() =>
                     setOpenPanel((panel) =>
-                      panel?.kind === "inspector" &&
-                      panel.nodeId === node.id
+                      panel?.kind === "inspector" && panel.nodeId === node.id
                         ? null
                         : { kind: "inspector", nodeId: node.id },
                     )
@@ -324,10 +299,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   }
                   onDeleteGroupContents={() => {
                     const members = frameMembers(node, nodes);
-                    deleteNodes.mutate([
-                      node.id,
-                      ...members.map((m) => m.id),
-                    ]);
+                    deleteNodes.mutate([node.id, ...members.map((m) => m.id),]);
                   }}
                   onPickImage={() => pickImageFor(node.id)}
                   onRemoveImage={() => removeNodeImage.mutate(node.id)}
@@ -357,8 +329,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   generating={generatingId === node.id}
                   onGenerate={() =>
                     setOpenPanel((panel) =>
-                      panel?.kind === "generate" &&
-                      panel.nodeId === node.id
+                      panel?.kind === "generate" && panel.nodeId === node.id
                         ? null
                         : { kind: "generate", nodeId: node.id },
                     )
@@ -390,7 +361,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   onContextMenu={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    // Read-only: select only, never open the mutating menu (v1.5.5).
+                    // Read-only: select only, never open the mutating menu.
                     if (readOnly) {
                       setSelectedId(node.id);
                       return;

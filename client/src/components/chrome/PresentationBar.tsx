@@ -1,15 +1,10 @@
-// Presentation mode bar （画布演示模式， v1.2.9): chrome hides, this
-// bottom bar walks the board card by card. Arrow keys / space step,
-// Esc exits; touch targets stay thumb-sized on phones.
-import { memo } from "react";
+// Presentation mode bar （画布演示模式): chrome hides, this bottom bar walks the board card by card. Arrow keys / space
+// step, Esc exits; touch targets stay thumb-sized on phones.
+import { memo, useEffect } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { useEffect } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import {
-presentationLabel,
-presentationProgress,
-} from "../../lib/presentation";
+import { presentationLabel, presentationProgress } from "../../lib/presentation";
 import { IconButton } from "../ui/Button";
 import { ProgressBar } from "../ui/Feedback";
 

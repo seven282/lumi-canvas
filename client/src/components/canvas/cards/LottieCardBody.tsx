@@ -3,8 +3,8 @@ import { ICON_SIZE } from "../../../lib/tokens";
 import { LottiePlayer } from "../../panels/AnimSections";
 import { CirclePlay, Lock, Pause, Play } from "lucide-react";
 import { useLottiePlayback } from "../../../hooks/useLottiePlayback";
-import { type CSSProperties } from "react";
-import { type CanvasNode } from "../../../lib/types";
+import type { CSSProperties } from "react";
+import type { CanvasNode } from "../../../lib/types";
 import { FavoriteStar } from "../../ui/Feedback";
 import { IconButton } from "../../ui/Button";
 
@@ -15,8 +15,7 @@ export function LottieCardBody(props: {
   node: CanvasNode;
 }) {
   const { favorite, layerLocked, layerVis, node } = props;
-  // Autoplay policy (v1.4.2): reduced motion / off-screen /
-  // background pause + resume, manual pause stays paused — see
+  // Autoplay policy: reduced motion / off-screen / background pause + resume, manual pause stays paused — see
   // lib/lottie-playback.ts. The button below is the only control.
   const { playing: lottiePlaying, pauseReason, toggle, observeRef } = useLottiePlayback();
   return (

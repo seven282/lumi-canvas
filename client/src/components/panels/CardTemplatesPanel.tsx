@@ -1,9 +1,8 @@
-// Card templates panel + assets header (v1.4.0 split from
-// BoardMenu.tsx): re-exported by BoardMenu.tsx.
+// Card templates panel + assets header: re-exported by BoardMenu.tsx.
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
 import { KIND_META } from "../../lib/kind-meta";
-import { type CanvasNode } from "../../lib/types";
+
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { Button, IconButton, RowButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -12,20 +11,19 @@ import { nextPageLimit } from "../../lib/paging";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, Trash2, X } from "lucide-react";
+import type { ShowNotice, NodeFn, VoidFn } from "../../lib/app-shared";
 
-/** Saved card templates （更多工具 → 卡片模板）: click one to drop
- *  it on the current canvas, trash to delete the template. */
+/** Saved card templates （更多工具 → 卡片模板）: click one to drop it on the current canvas, trash to delete the template. */
 export function CardTemplatesPanel(props: {
   activeBoardId: number | null;
   templateSpot: () => { x: number; y: number };
-  onApplied: (node: CanvasNode) => void;
-  onClose: () => void;
+  onApplied: NodeFn;
+  onClose: VoidFn;
   invalidate: (reason: string) => void;
   patchBoard: PatchBoard;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
 }) {
-  // Fix 276: page grows on demand (LibraryPanel pattern); the
-  // subtitle always shows 已显示/总数 instead of passing the
+  // Fix 276: page grows on demand (LibraryPanel pattern); the subtitle always shows 已显示/总数 instead of passing the
   // first page off as the whole library.
   const [pageLimit, setPageLimit] = useState(100);
   const templatesQuery = useQuery({
@@ -150,7 +148,7 @@ export function AssetsHeader(props: {
   tab: "list" | "library" | "subjects";
   onTabChange: (tab: "list" | "library" | "subjects") => void;
   countLabel: string;
-  onClose?: () => void;
+  onClose?: VoidFn;
 }) {
   return (
     <div className="border-b border-border px-3 pb-2.5 pt-safe-offset-3">

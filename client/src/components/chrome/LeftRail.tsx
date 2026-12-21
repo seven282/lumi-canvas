@@ -1,16 +1,16 @@
 import type { MenuKey } from "../../hooks/useCanvasUiState";
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef, type RefObject } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { SHAPE_TYPES } from "../../lib/card-layers";
 import { CONTENT_BRAND, CONTENT_INK, CONTENT_SHAPE_FILL, ICON_SIZE } from "../../lib/tokens";
 import { IconButton } from "../ui/Button";
 import { MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
 import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRight, Minus, Square, FileText, Image as ImageIcon, PersonStanding, Clapperboard, Link2, Frame, Upload, MoreHorizontal, Fingerprint, LayoutDashboard, Sparkles, AudioLines, CirclePlay, Files, FolderUp, LayoutTemplate, StickyNote, MessageSquarePlus, Blend, ScanFace } from "lucide-react";
-import { type RefObject, type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
+import type { ShowNotice, AddNodeFn, SetIdState, SetBoolState } from "../../lib/app-shared";
 
 export const LeftRail = memo(function LeftRail(props: {
-  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+  addNode: AddNodeFn;
   batchInputRef: RefObject<HTMLInputElement | null>;
   closeMenus: (except?: MenuKey | undefined) => void;
   closePanels: () => void;
@@ -25,15 +25,15 @@ export const LeftRail = memo(function LeftRail(props: {
   readOnly: boolean;
   selected: CanvasNode | null;
   selectedNodes: CanvasNode[];
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
+  setConnectFromId: SetIdState;
   setHandTool: (v: boolean) => void;
-  setShowMoreTools: Dispatch<SetStateAction<boolean>>;
-  setShowShapeMenu: Dispatch<SetStateAction<boolean>>;
-  setShowTemplates: Dispatch<SetStateAction<boolean>>;
-  setShowUiGenerate: Dispatch<SetStateAction<boolean>>;
-  setTextToolArmed: Dispatch<SetStateAction<boolean>>;
+  setShowMoreTools: SetBoolState;
+  setShowShapeMenu: SetBoolState;
+  setShowTemplates: SetBoolState;
+  setShowUiGenerate: SetBoolState;
+  setTextToolArmed: SetBoolState;
   showMoreTools: boolean;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  showNotice: ShowNotice;
   showShapeMenu: boolean;
   textToolArmed: boolean;
 }) {
@@ -45,8 +45,7 @@ export const LeftRail = memo(function LeftRail(props: {
     setTextToolArmed, showMoreTools, showNotice, showShapeMenu, textToolArmed,
   } = props;
   const railRef = useRef<HTMLElement | null>(null);
-  // Opening or resizing returns the rail to its first tool;
-  // otherwise a prior internal scroll can hide 选择/抓手 with
+  // Opening or resizing returns the rail to its first tool; otherwise a prior internal scroll can hide 选择/抓手 with
   // no visible scrollbar to explain where they went.
   useEffect(() => {
     if (readOnly) return;

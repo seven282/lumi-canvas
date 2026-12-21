@@ -1,11 +1,10 @@
-import { memo } from "react";
+import { memo, type Dispatch, type SetStateAction } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { duplicateKeeperScore } from "../../lib/reliability";
-import { type UseMutationResult } from "@tanstack/react-query";
+import type { UseMutationResult } from "@tanstack/react-query";
 import { CopyCheck, X } from "lucide-react";
-import { type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode, type CanvasEdge, type DuplicateGroup } from "../../lib/types";
+import type { CanvasNode, CanvasEdge, DuplicateGroup } from "../../lib/types";
 import { diffCardVersions, diffSummary } from "../../lib/asset-compare";
 import { Button, IconButton, TileButton, ToggleChip } from "../ui/Button";
 
@@ -56,8 +55,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
               ) : (
                 duplicateGroups.map((dupGroup, gi) => {
                   const group = dupGroup.nodes;
-                  // Precomputed once per group render instead of
-                  // scanning every edge for every card in the sort.
+                  // Precomputed once per group render instead of scanning every edge for every card in the sort.
                   const edgeCounts = new Map<number, number>();
                   for (const e of edges) {
                     edgeCounts.set(e.fromId, (edgeCounts.get(e.fromId) ?? 0) + 1);
@@ -71,10 +69,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                   )[0];
                   const keeperId = duplicateKeeper[gi] ?? suggested?.id ?? group[0]?.id;
                   return (
-                  <div
-                    key={gi}
-                    className="mb-3 rounded-card bg-surface-2 p-3"
-                  >
+                  <div key={gi} className="mb-3 rounded-card bg-surface-2 p-3" >
                     <p className="field-label">
                       第 {gi + 1} 组 · {group.length} 张 · {dupGroup.label} · 相似度 {dupGroup.similarity}% · 点「保留」选合并到哪张
                     </p>
@@ -138,9 +133,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                       onClick={() => {
                         const extras = group.filter((n) => n.id !== keeperId).map((n) => n.id);
                         deleteNodes.mutate(extras);
-                        setDuplicateGroups((prev) =>
-                          prev ? prev.filter((_, i) => i !== gi) : prev,
-                        );
+                        setDuplicateGroups((prev) => prev ? prev.filter((_, i) => i !== gi) : prev,);
                       }}
                     >
                       不合并，直接删其余 {group.length - 1} 张

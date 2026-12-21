@@ -1,14 +1,8 @@
-// Batch compress dialog （批量压缩， v1.3.9): preset recipes or manual
+// Batch compress dialog （批量压缩): preset recipes or manual
 import { useRef, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { Minimize2 } from "lucide-react";
-import {
-COMPRESS_MAX_EDGES,
-COMPRESS_PRESETS,
-compressTargets,
-exportBatchCompress,
-type CompressSettings,
-} from "../../lib/batch-compress";
+import { COMPRESS_MAX_EDGES, COMPRESS_PRESETS, compressTargets, exportBatchCompress, type CompressSettings } from "../../lib/batch-compress";
 import { IMAGE_FORMATS, imageFormatOf } from "../../lib/image-format";
 import type { CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
@@ -16,12 +10,13 @@ import { Chip } from "../ui/Form";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Spinner } from "../ui/Feedback";
 import { Slider } from "../ui/Toggles";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
 export function BatchCompressDialog(props: {
   targets: CanvasNode[];
   boardName: string;
-  onClose: () => void;
-  showNotice: (text: string) => void;
+  onClose: VoidFn;
+  showNotice: ShowNotice;
 }) {
   const images = compressTargets(props.targets);
   const [settings, setSettings] = useState<CompressSettings>(

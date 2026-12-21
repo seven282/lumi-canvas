@@ -1,6 +1,5 @@
-import { memo } from "react";
+import { memo, type RefObject } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { type RefObject } from "react";
 import { FileInput } from "../ui/Input";
 
 export const FileInputs = memo(function FileInputs(props: {

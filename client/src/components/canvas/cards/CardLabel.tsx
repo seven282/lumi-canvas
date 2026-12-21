@@ -1,6 +1,5 @@
-// Card title label （卡片标题 + 颜色标记色点， v1.2.5 split from
-// NodeCard): the name above the card's top-left corner, with the
-// colour-mark dot so batch colour marks read at a glance.
+// Card title label （卡片标题 + 颜色标记色点): the name above the card's top-left corner, with the colour-mark dot so batch
+// colour marks read at a glance.
 import { clamp } from "../../../lib/primitives";
 import { KIND_META } from "../../../lib/kind-meta";
 import { colorOf } from "../../../lib/node-utils";
@@ -34,11 +33,7 @@ export function CardLabel(props: {
     >
       <span
         className="shrink-0 rounded-full"
-        style={{
-          width: fontSize * 0.62,
-          height: fontSize * 0.62,
-          background: colorOf(node),
-        }}
+        style={{ width: fontSize * 0.62, height: fontSize * 0.62, background: colorOf(node), }}
       />
       <span
         className="flex shrink-0 items-center"

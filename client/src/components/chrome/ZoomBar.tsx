@@ -2,40 +2,41 @@ import type { MenuKey } from "../../hooks/useCanvasUiState";
 import { ICON_SIZE } from "../../lib/tokens";
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { type Viewport } from "../../lib/types";
+import type { Viewport } from "../../lib/types";
 import { BookmarkMenu } from "../panels/BookmarkMenu";
 import { MenuDivider, MenuItem, MenuPanel } from "../ui/Menu";
 import { IconButton, ToggleChip } from "../ui/Button";
 import { Undo2, Redo2, Check, Maximize, Focus, Film, Layers, Map as MapIcon, Bookmark } from "lucide-react";
-import { type Dispatch, type SetStateAction } from "react";
+
+import type { ShowNotice, SetBoolState, VoidFn } from "../../lib/app-shared";
 
 export const ZoomBar = memo(function ZoomBar(props: {
   activeBoardId: number | null;
   animateViewport: (target: Viewport, baseMs?: number) => void;
   bookmarksPresence: { mounted: boolean; leaving: boolean; };
   closeMenus: (except?: MenuKey | undefined) => void;
-  closePanels: () => void;
+  closePanels: VoidFn;
   fitAll: (animate?: boolean) => void;
-  zoomToSelection: () => void;
+  zoomToSelection: VoidFn;
   canRedo: boolean;
   canUndo: boolean;
   historyBusy: boolean;
-  redo: () => void;
-  setShowAssets: Dispatch<SetStateAction<boolean>>;
-  setShowBookmarks: Dispatch<SetStateAction<boolean>>;
-  setShowLayers: Dispatch<SetStateAction<boolean>>;
-  setShowTimeline: Dispatch<SetStateAction<boolean>>;
+  redo: VoidFn;
+  setShowAssets: SetBoolState;
+  setShowBookmarks: SetBoolState;
+  setShowLayers: SetBoolState;
+  setShowTimeline: SetBoolState;
   showBookmarks: boolean;
   showLayers: boolean;
   showMinimap: boolean;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  showNotice: ShowNotice;
   showTimeline: boolean;
-  toggleMinimap: () => void;
-  undo: () => void;
+  toggleMinimap: VoidFn;
+  undo: VoidFn;
   viewport: Viewport;
   zoomStep: (factor: number) => void;
   showZoomMenu: boolean;
-  setShowZoomMenu: Dispatch<SetStateAction<boolean>>;
+  setShowZoomMenu: SetBoolState;
 }) {
   const {
     activeBoardId, animateViewport, bookmarksPresence, closeMenus, closePanels, fitAll, zoomToSelection,
@@ -90,10 +91,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
                 aria-label="缩放菜单"
                 className="bottom-full left-0 mb-2 w-42 origin-bottom-left"
               >
-                <MenuItem
-                  role="menuitem"
-                  onClick={() => { setShowZoomMenu(false); fitAll(); }}
-                >
+                <MenuItem role="menuitem" onClick={() => { setShowZoomMenu(false); fitAll(); }} >
                   <Maximize size={ICON_SIZE.sm} className="shrink-0 text-dim" />
                   <span className="flex-1">适应全部</span>
                 </MenuItem>

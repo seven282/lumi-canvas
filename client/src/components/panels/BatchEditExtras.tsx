@@ -1,6 +1,5 @@
-// Batch dialog extras (v1.4.6 split from BatchEditDialog):
-// 批量套版/尺寸延展 section + AI 重命名 block inside 智能命名.
-// State and mutations stay in the dialog; this only renders.
+// Batch dialog extras: 批量套版/尺寸延展 section + AI 重命名 block inside 智能命名. State and mutations stay in the dialog; this
+// only renders.
 import { SIZE_EXTEND_PRESETS, sizeExtendSummary } from "../../lib/size-extend";
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Toggles";

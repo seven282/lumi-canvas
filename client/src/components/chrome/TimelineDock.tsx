@@ -1,44 +1,43 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, useState, type RefObject } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { sortedShots } from "../../lib/node-utils";
 import { planShotGeneration } from "../../lib/shot-pipeline";
 import { useFilmExport } from "../../hooks/useFilmExport";
 import { ExportPreflight } from "../panels/timeline/ExportPreflight";
-import type { GenJob } from "../../lib/app-shared";
-import { type CanvasEdge, type CanvasNode, type Viewport } from "../../lib/types";
+import type { ShowNotice, AddNodeFn, LogClient, RunGenerationQueueFn, SetBoolState, NodeFn } from "../../lib/app-shared";
+import type { CanvasEdge, CanvasNode, Viewport, StringMap } from "../../lib/types";
 import { Minimap } from "../panels/Minimap";
 import { TimelinePanel, TimelinePreview } from "../panels/TimelinePanel";
 import { VideoGenDialog } from "../panels/VideoGenDialog";
-import { type RefObject, type Dispatch, type SetStateAction } from "react";
 
 export const TimelineDock = memo(function TimelineDock(props: {
-  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+  addNode: AddNodeFn;
   animateViewport: (target: Viewport, baseMs?: number) => void;
   canvasRef: RefObject<HTMLDivElement | null>;
   canvasSize: { w: number; h: number; };
   edges: CanvasEdge[];
   exportEditList: () => Promise<void>;
   exportStoryboardBatch: () => Promise<void>;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
   boardName: string;
   exportSubtitles: () => Promise<void>;
   exportSubtitlesAss: () => Promise<void>;
-  updateNode: { mutate: (args: { id: number; data: Record<string, string> }) => void };
-  batchUpdateNodes: { mutate: (args: { updates: { id: number; data: Record<string, string> }[] }) => void };
-  focusNode: (node: CanvasNode) => void;
+  updateNode: { mutate: (args: { id: number; data: StringMap }) => void };
+  batchUpdateNodes: { mutate: (args: { updates: { id: number; data: StringMap }[] }) => void };
+  focusNode: NodeFn;
   nodes: CanvasNode[];
   readOnly: boolean;
   reorderShots: (ordered: CanvasNode[]) => void;
   selectedId: number | null;
   selectedIds: number[];
-  setShowTimeline: Dispatch<SetStateAction<boolean>>;
-  setTimelinePreview: Dispatch<SetStateAction<boolean>>;
+  setShowTimeline: SetBoolState;
+  setTimelinePreview: SetBoolState;
   showMinimap: boolean;
   showTimeline: boolean;
   timelinePreview: boolean;
   viewport: Viewport;
-  runGenerationQueue: (label: string, jobs: GenJob[]) => Promise<Map<string, number> | null>;
-  logClient: (action: string, detail: string) => void;
+  runGenerationQueue: RunGenerationQueueFn;
+  logClient: LogClient;
 }) {
   const {
     addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList, exportStoryboardBatch, showNotice,
@@ -47,9 +46,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
     timelinePreview, viewport, runGenerationQueue, logClient,
   } = props;
   const shots = useMemo(() => sortedShots(nodes), [nodes]);
-  const film = useFilmExport({
-    shots, nodes, edges, boardName, showNotice, logClient,
-  });
+  const film = useFilmExport({ shots, nodes, edges, boardName, showNotice, logClient, });
   const [showVideoGen, setShowVideoGen] = useState(false);
   // Pipeline: per-shot generation queue (accepted shots skip,
   // only unchecked / needs-fix re-run — never whole-film).
@@ -84,17 +81,11 @@ export const TimelineDock = memo(function TimelineDock(props: {
               updateNode.mutate({ id: shot.id, data: { ...shot.data, ...patch } })}
             onApplySubtitleStyle={(styleKey) =>
               batchUpdateNodes.mutate({
-                updates: shots.map((s) => ({
-                  id: s.id,
-                  data: { ...s.data, subtitleStyle: styleKey },
-                })),
+                updates: shots.map((s) => ({ id: s.id, data: { ...s.data, subtitleStyle: styleKey }, })),
               })}
             onApplySubtitleSize={(sizeKey) =>
               batchUpdateNodes.mutate({
-                updates: shots.map((s) => ({
-                  id: s.id,
-                  data: { ...s.data, subtitleSize: sizeKey },
-                })),
+                updates: shots.map((s) => ({ id: s.id, data: { ...s.data, subtitleSize: sizeKey }, })),
               })}
             onExportEditList={() => void exportEditList()}
             onExportStoryboardBatch={() => void exportStoryboardBatch()}
@@ -113,10 +104,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
             onAddShot={() => addNode("shot")}
             onBatchShotData={(updates) =>
               batchUpdateNodes.mutate({
-                updates: updates.map(({ shot, patch }) => ({
-                  id: shot.id,
-                  data: { ...shot.data, ...patch },
-                })),
+                updates: updates.map(({ shot, patch }) => ({ id: shot.id, data: { ...shot.data, ...patch }, })),
               })}
             onCreateFilmShots={(segments) => {
               const shotsNow = shots;
@@ -124,12 +112,8 @@ export const TimelineDock = memo(function TimelineDock(props: {
                 (max, shot) => Math.max(max, Number(shot.data.seq) || 0),
                 shotsNow.length,
               );
-              const startX = shotsNow.length
-                ? Math.min(...shotsNow.map((shot) => shot.x))
-                : 0;
-              const startY = shotsNow.length
-                ? Math.max(...shotsNow.map((shot) => shot.y + shot.h)) + 60
-                : 0;
+              const startX = shotsNow.length ? Math.min(...shotsNow.map((shot) => shot.x)) : 0;
+              const startY = shotsNow.length ? Math.max(...shotsNow.map((shot) => shot.y + shot.h)) + 60 : 0;
               segments.forEach((segment, i) => {
                 addNode(
                   "shot",
@@ -209,6 +193,4 @@ export const TimelineDock = memo(function TimelineDock(props: {
         )}
     </>
   );
-}, makeChromePropsEqual({
-  ignoreViewportIf: (p) => p.showTimeline === true,
-}));
+}, makeChromePropsEqual({ ignoreViewportIf: (p) => p.showTimeline === true, }));

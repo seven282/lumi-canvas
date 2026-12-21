@@ -1,6 +1,6 @@
 import type { CardLayer, ShapeStyle } from "../../../lib/card-layers";
 import { ShapeSvg } from "../OverlaySvg";
-import { type CanvasNode } from "../../../lib/types";
+import type { CanvasNode } from "../../../lib/types";
 
 export function ShapeCardBody(props: {
   layerMap: Map<string, CardLayer>;

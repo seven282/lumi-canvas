@@ -1,4 +1,4 @@
-// Top-bar 更多 menu, language row (review item 88): one row
+// Top-bar 更多 menu, language row: one row
 import { Languages } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { setLocale, t } from "../../lib/i18n";

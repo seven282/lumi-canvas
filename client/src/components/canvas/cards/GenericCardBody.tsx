@@ -8,8 +8,8 @@ import { LinkifiedText } from "../../ui/LinkifiedText";
 import { SafeImage } from "../SafeImage";
 import { Lock, Pin, Play, ImagePlus, PenLine } from "lucide-react";
 import { useRef, type RefObject, type CSSProperties, type ReactNode } from "react";
-import { type NodeCardProps } from "../NodeCard";
-import { type FieldDef, type CanvasNode } from "../../../lib/types";
+import type { NodeCardProps } from "../NodeCard";
+import type { FieldDef, CanvasNode, StringMap } from "../../../lib/types";
 
 export function GenericCardBody(input: {
   animWrapRef: RefObject<HTMLDivElement | null>;
@@ -21,16 +21,14 @@ export function GenericCardBody(input: {
   layerLocked: boolean;
   layerVis: (id: string) => CSSProperties;
   lines: string[];
-  meta: { label: string; icon: ReactNode; w: number; h: number; color: string; defaultTitle: string; defaultData?: Record<string, string> | undefined; fields: FieldDef[]; };
+  meta: { label: string; icon: ReactNode; w: number; h: number; color: string; defaultTitle: string; defaultData?: StringMap | undefined; fields: FieldDef[]; };
   node: CanvasNode;
   props: NodeCardProps;
   tags: string[];
 }) {
   const { animWrapRef, cardAnimLabel, favorite, hasImage, hasMeta, isFrame, layerLocked, layerVis, lines, meta, node, props, tags } = input;
-  // Thumb/full hysteresis (item 12): crossing one threshold used
-  // to flip src back and forth during pinch zoom, re-decoding the
-  // original each time. Upgrade above 560px on screen, downgrade
-  // only below 480px.
+  // Thumb/full hysteresis: crossing one threshold used to flip src back and forth during pinch zoom, re-decoding
+  // the original each time. Upgrade above 560px on screen, downgrade only below 480px.
   const fullResRef = useRef(false);
   const screenW = node.w * props.viewportK;
   if (screenW > 560) fullResRef.current = true;
@@ -75,9 +73,7 @@ export function GenericCardBody(input: {
               角度 {props.slotCount}/4
             </span>
           )}
-          {isPinned(node) && (
-            <Pin size={ICON_SIZE.xs} className="shrink-0 text-accent" aria-label="已置顶" />
-          )}
+          {isPinned(node) && (<Pin size={ICON_SIZE.xs} className="shrink-0 text-accent" aria-label="已置顶" />)}
           {node.kind === "ipadapter" && (
             <span className="ml-auto tabular-nums">权重 {node.data.weight || "0.8"}</span>
           )}
@@ -86,9 +82,7 @@ export function GenericCardBody(input: {
               强度 {node.data.ipWeight || "0.8"} / {node.data.cnStrength || "0.8"}
             </span>
           )}
-          {isFrame && (
-            <span className="tabular-nums">{props.memberCount} 张卡</span>
-          )}
+          {isFrame && (<span className="tabular-nums">{props.memberCount} 张卡</span>)}
           {node.kind === "comment" && (
             <span
               className={`ml-auto shrink-0 rounded-full px-2 py-0.5 font-semibold ${
@@ -100,12 +94,8 @@ export function GenericCardBody(input: {
               {node.data.status === "done" ? "已解决" : "待处理"}
             </span>
           )}
-          {favorite && (
-            <FavoriteStar size={ICON_SIZE.xs} label="已收藏" className="ml-auto shrink-0" />
-          )}
-          {props.connectSource && (
-            <span className="ml-auto font-medium text-accent">连线中…</span>
-          )}
+          {favorite && (<FavoriteStar size={ICON_SIZE.xs} label="已收藏" className="ml-auto shrink-0" />)}
+          {props.connectSource && (<span className="ml-auto font-medium text-accent">连线中…</span>)}
         </div>
         )}
         {node.kind === "shot" && node.genVideoUrl && (
@@ -210,10 +200,7 @@ export function GenericCardBody(input: {
             </p>
           )}
           {node.kind === "shot" &&
-            (node.data.firstFrameId ||
-              node.data.lastFrameId ||
-              node.data.model ||
-              node.data.genStatus ||
+            (node.data.firstFrameId || node.data.lastFrameId || node.data.model || node.data.genStatus ||
               (node.data.qcVerdict && node.data.qcVerdict !== "未检")) && (
               <div className="mt-2 flex flex-wrap gap-1">
                 {node.data.genStatus && (

@@ -1,6 +1,6 @@
 import { api } from "../../api"; import { staggerDelay } from "../../lib/motion";
 import { ICON_SIZE } from "../../lib/tokens";
-import { type Board } from "../../lib/types";
+import type { Board } from "../../lib/types";
 import { Button, IconButton, RowButton, TileButton } from "../ui/Button";
 import { MenuDivider, MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
 import { Spinner } from "../ui/Feedback";
@@ -9,30 +9,24 @@ import { useMutation } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Bot, Check, ChevronDown, LayoutGrid, PenLine, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
-import {
-nextBoardAfterArchive,
-partitionBoards,
-toggleArchivedBoard,
-} from "../../lib/board-archive";
+import { nextBoardAfterArchive, partitionBoards, toggleArchivedBoard } from "../../lib/board-archive";
 import { readArchivedBoards, writeArchivedBoards } from "../../lib/prefs";
 import { PROJECT_TEMPLATES, type ProjectTemplateKey } from "../../lib/project-templates";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
-/** Project popup, Jimeng-style: just the project list + 新建画布.
- *  Rename is inline (pencil beside the name, or double-click it);
- *  creating expands in place (blank / one-sentence AI / project
- *  templates). Card templates live in 更多工具 → 卡片模板 and
- *  trash / activity / backup in the top-right 更多 menu — one
- *  function, one entry. */
+/** Project popup, Jimeng-style: just the project list + 新建画布. Rename is inline (pencil beside the name, or
+ *  double-click it); creating expands in place (blank / one-sentence AI / project templates). Card templates live
+ *  in 更多工具 → 卡片模板 and trash / activity / backup in the top-right 更多 menu — one function, one entry. */
 export function BoardMenu(props: {
   leaving: boolean;
   boards: Board[];
   activeId: number | null;
   onSwitch: (id: number) => void;
-  onClose: () => void;
+  onClose: VoidFn;
   // Project create/rename/delete only stale the list (151).
-  invalidateWorkspace: () => void;
-  showNotice: (t: string) => void;
-  onOpenStory: () => void;
+  invalidateWorkspace: VoidFn;
+  showNotice: ShowNotice;
+  onOpenStory: VoidFn;
 }) {
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -40,8 +34,7 @@ export function BoardMenu(props: {
   const [draft, setDraft] = useState("");
   const [renameError, setRenameError] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
-  // Project archive （项目归档， v1.3.0): folded-away finished
-  // projects, per device; the open board never hides.
+  // Project archive （项目归档): folded-away finished projects, per device; the open board never hides.
   const [archivedIds, setArchivedIds] = useState<number[]>(readArchivedBoards);
   const [showArchived, setShowArchived] = useState(false);
   const { active: activeBoards, archived: archivedBoards } = partitionBoards(
@@ -140,11 +133,7 @@ export function BoardMenu(props: {
         {activeBoards.map((b, i) => {
           const isActive = b.id === props.activeId;
           return (
-            <li
-              key={b.id}
-              className="stagger-in"
-              style={{ animationDelay: staggerDelay(Math.min(i * 0.5, 3)) }}
-            >
+            <li key={b.id} className="stagger-in" style={{ animationDelay: staggerDelay(Math.min(i * 0.5, 3)) }} >
               {editingId === b.id ? (
                 <form
                   className="flex flex-wrap items-center gap-1 px-1 py-0.5"
@@ -204,12 +193,7 @@ export function BoardMenu(props: {
                       <LayoutGrid size={ICON_SIZE.sm} />
                     </span>
                     <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
-                    {isActive && (
-                      <Check
-                        size={ICON_SIZE.md}
-                        className="shrink-0 text-accent"
-                      />
-                    )}
+                    {isActive && (<Check size={ICON_SIZE.md} className="shrink-0 text-accent" />)}
                   </RowButton>
                   <IconButton
                     aria-label={`重命名项目 ${b.name}`}
@@ -341,11 +325,7 @@ export function BoardMenu(props: {
             type="submit"
             disabled={create.isPending}
           >
-            {create.isPending ? (
-              <Spinner size={ICON_SIZE.sm} />
-            ) : (
-              <Plus size={ICON_SIZE.sm} />
-            )}
+            {create.isPending ? (<Spinner size={ICON_SIZE.sm} />) : (<Plus size={ICON_SIZE.sm} />)}
             空白画布
           </Button>
           <RowButton
@@ -368,10 +348,7 @@ export function BoardMenu(props: {
                 aria-label={`用${label}模板新建项目：${desc}，${cardCount} 张预置卡`}
                 disabled={createFromTemplate.isPending}
                 onClick={() =>
-                  createFromTemplate.mutate({
-                    template,
-                    name: newName.trim() || label,
-                  })
+                  createFromTemplate.mutate({ template, name: newName.trim() || label, })
                 }
                 variant="surface" className="rounded-card px-2 py-2.5 hover:bg-border"
               >

@@ -1,19 +1,7 @@
 // Chat template library （对话模板库）: quick chips above the
-import {
-CHAT_TEMPLATE_CONTEXTS,
-quickTemplates,
-resolveTemplates,
-templatesForContext,
-type ChatTemplate,
-type ChatTemplateContext,
-} from "../../lib/chat-templates";
+import { CHAT_TEMPLATE_CONTEXTS, quickTemplates, resolveTemplates, templatesForContext, type ChatTemplate, type ChatTemplateContext } from "../../lib/chat-templates";
 import { ICON_SIZE } from "../../lib/tokens";
-import {
-readChatTemplateFavorites,
-readChatTemplateRecents,
-recordChatTemplateUse,
-toggleChatTemplateFavoriteStored,
-} from "../../lib/prefs";
+import { readChatTemplateFavorites, readChatTemplateRecents, recordChatTemplateUse, toggleChatTemplateFavoriteStored } from "../../lib/prefs";
 import { LayoutTemplate, Star } from "lucide-react";
 import { ScrollRow } from "../ui/ScrollRow";
 import { IconButton, RowButton, ToggleChip } from "../ui/Button";
@@ -25,16 +13,12 @@ export function ChatTemplateLibrary(props: {
 }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<ChatTemplateContext>(props.context);
-  const [favorites, setFavorites] = useState<string[]>(
-    readChatTemplateFavorites,
-  );
+  const [favorites, setFavorites] = useState<string[]>(readChatTemplateFavorites,);
   const [recents, setRecents] = useState<string[]>(readChatTemplateRecents);
 
   // The library follows the referenced card: selecting a shot card
   // opens the 镜头 group, a UI card the UI group, and so on.
-  useEffect(() => {
-    setTab(props.context);
-  }, [props.context]);
+  useEffect(() => { setTab(props.context); }, [props.context]);
 
   const pick = (tpl: ChatTemplate) => {
     setRecents(recordChatTemplateUse(tpl.id));
@@ -46,9 +30,7 @@ export function ChatTemplateLibrary(props: {
 
   const quick = quickTemplates(props.context, favorites, recents);
   const favoriteTpls = resolveTemplates(favorites);
-  const recentTpls = resolveTemplates(
-    recents.filter((id) => !favorites.includes(id)),
-  );
+  const recentTpls = resolveTemplates(recents.filter((id) => !favorites.includes(id)),);
 
   const row = (tpl: ChatTemplate) => {
     const fav = favorites.includes(tpl.id);
@@ -105,9 +87,7 @@ export function ChatTemplateLibrary(props: {
             onClick={() => pick(tpl)}
             size="sm" className="shrink-0 min-h-0"
           >
-            {favorites.includes(tpl.id) && (
-              <Star size={11} fill="currentColor" className="text-accent" />
-            )}
+            {favorites.includes(tpl.id) && (<Star size={11} fill="currentColor" className="text-accent" />)}
             {tpl.label}
           </ToggleChip>
         ))}
@@ -141,10 +121,7 @@ export function ChatTemplateLibrary(props: {
           <div className="scroll-fade-y max-h-64 overflow-y-auto pb-1">
             {section("收藏", favoriteTpls)}
             {section("最近使用", recentTpls)}
-            {section(
-              CHAT_TEMPLATE_CONTEXTS.find((c) => c.key === tab)?.label ?? "",
-              templatesForContext(tab),
-            )}
+            {section(CHAT_TEMPLATE_CONTEXTS.find((c) => c.key === tab)?.label ?? "", templatesForContext(tab),)}
           </div>
         </div>
       )}

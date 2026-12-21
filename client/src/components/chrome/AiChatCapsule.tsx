@@ -1,9 +1,8 @@
-import { memo } from "react";
+import { memo, type Dispatch, type SetStateAction } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Sparkles } from "lucide-react";
-import { type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
 import { Pressable } from "../ui/Button";
 
 export const AiChatCapsule = memo(function AiChatCapsule(props: {
@@ -37,9 +36,7 @@ export const AiChatCapsule = memo(function AiChatCapsule(props: {
             {selectedImageRefs.length > 0 ? (
               <img
                 src={
-                  selectedImageRefs[0]?.thumbUrl ??
-                  selectedImageRefs[0]?.imageUrl ??
-                  ""
+                  selectedImageRefs[0]?.thumbUrl ?? selectedImageRefs[0]?.imageUrl ?? ""
                 }
                 alt=""
                 className="h-6 w-6 shrink-0 rounded-full bg-surface-2 object-cover" loading="lazy" decoding="async" />

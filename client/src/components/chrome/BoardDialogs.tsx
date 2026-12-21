@@ -1,13 +1,14 @@
-// Board-view dialogs （看板 / 日历 / 批量水印 / 批量压缩， v1.3.1
+// Board-view dialogs （看板 / 日历 / 批量水印 / 批量压缩
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import type { CardStatusKey } from "../../lib/card-status";
-import type { CanvasNode } from "../../lib/types";
+import type { CanvasNode, StringMap } from "../../lib/types";
 import { BatchCompressDialog } from "./BatchCompressDialog";
 import { BatchWatermarkDialog } from "./BatchWatermarkDialog";
 import { CalendarBoard } from "./CalendarBoard";
 import { KanbanBoard } from "./KanbanBoard";
 import { GanttBoard } from "./GanttBoard";
+import type { ShowNotice, NodeFn, VoidFn } from "../../lib/app-shared";
 
 export type BoardView = "kanban" | "calendar" | "gantt" | null;
 export type BatchImageTool = {
@@ -21,13 +22,13 @@ export const BoardDialogs = memo(function BoardDialogs(props: {
   nodes: CanvasNode[];
   readOnly: boolean;
   boardName: string;
-  onCloseBoardView: () => void;
-  onCloseBatchImageTool: () => void;
-  onLocate: (node: CanvasNode) => void;
+  onCloseBoardView: VoidFn;
+  onCloseBatchImageTool: VoidFn;
+  onLocate: NodeFn;
   onSetStatus: (node: CanvasNode, status: CardStatusKey | "") => void;
   onSetDue: (node: CanvasNode, due: string) => void;
-  onSetData: (node: CanvasNode, patch: Record<string, string>) => void;
-  showNotice: (text: string) => void;
+  onSetData: (node: CanvasNode, patch: StringMap) => void;
+  showNotice: ShowNotice;
 }) {
   const tool = props.batchImageTool;
   return (

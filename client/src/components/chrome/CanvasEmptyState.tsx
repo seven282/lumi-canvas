@@ -1,23 +1,23 @@
-import { memo } from "react";
+import { memo, type RefObject } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Button, TextButton } from "../ui/Button";
 import { LoadingState } from "../ui/Feedback";
 import { PersonStanding, ImagePlus, Clapperboard, Upload, Bot } from "lucide-react";
-import { type RefObject, type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
+import type { AddNodeFn, SetBoolState, Setter } from "../../lib/app-shared";
 
 export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
-  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+  addNode: AddNodeFn;
   batchInputRef: RefObject<HTMLInputElement | null>;
   nodes: CanvasNode[];
   openError: boolean;
   opening: boolean;
   pickImageFor: (nodeId: number | null) => void;
   retryOpen: () => void;
-  setGuideStep: Dispatch<SetStateAction<number>>;
-  setShowGuide: Dispatch<SetStateAction<boolean>>;
-  setShowStory: Dispatch<SetStateAction<boolean>>;
+  setGuideStep: Setter<number>;
+  setShowGuide: SetBoolState;
+  setShowStory: SetBoolState;
   slowOpen: boolean;
 }) {
   const { addNode, batchInputRef, nodes, openError, opening, pickImageFor, retryOpen, setGuideStep, setShowGuide, setShowStory, slowOpen } = props;
@@ -97,12 +97,8 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
                 aria-hidden="true"
               >
                 <div className="skeleton h-36 w-24 sm:h-44 sm:w-32" />
-                <div
-                  className="skeleton h-44 w-28 sm:h-56 sm:w-40 delay-step-25"
-                />
-                <div
-                  className="skeleton hidden h-32 w-24 sm:block sm:h-40 sm:w-32 delay-step-5"
-                />
+                <div className="skeleton h-44 w-28 sm:h-56 sm:w-40 delay-step-25" />
+                <div className="skeleton hidden h-32 w-24 sm:block sm:h-40 sm:w-32 delay-step-5" />
               </div>
               <LoadingState label="打开画布中…" />
               {slowOpen && (
@@ -110,10 +106,7 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
                   <p className="max-w-xs text-xs leading-relaxed text-dim">
                     打开得有点慢，可能是网络不稳。可以再等一下，或点下面重新加载。
                   </p>
-                  <Button
-                    onClick={retryOpen}
-                    variant="glass" size="sm" className="px-4 py-2 text-sm"
-                  >
+                  <Button onClick={retryOpen} variant="glass" size="sm" className="px-4 py-2 text-sm" >
                     重新加载
                   </Button>
                 </>
@@ -126,9 +119,7 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
               <p className="max-w-xs text-sm leading-relaxed text-dim">
                 可能是网络问题，你的卡片都还在。点重新加载再试一次。
               </p>
-              <Button variant="primary"
-                onClick={retryOpen}
-              >
+              <Button variant="primary" onClick={retryOpen} >
                 重新加载
               </Button>
             </div>

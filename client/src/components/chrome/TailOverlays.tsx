@@ -1,27 +1,25 @@
-import { memo } from "react";
+import { memo, type RefObject } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { type ExportScope } from "../../lib/app-shared";
+import type { ExportScope, ShowNotice, AddNodeFn, SetSelectedId, SetIdState, SetBoolState, Setter, VoidFn } from "../../lib/app-shared";
 import { APP_VERSION, APP_RELEASE_NOTE } from "../../lib/constants";
 import { GlobalSearch } from "../panels/GlobalSearch";
 import { OnboardingGuide } from "../panels/OnboardingGuide";
-import { Toast } from "../ui/Feedback";
-import type { ToastNotice } from "../ui/Feedback";
+import { Toast, type ToastNotice } from "../ui/Feedback";
 import { ShortcutPanel } from "./ShortcutPanel";
 import { nextGridDensity, type GridDensity } from "../../lib/shortcuts";
 import { nextCanvasBg } from "../../lib/canvas-appearance";
-import { type RefObject, type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
 
 export const TailOverlays = memo(function TailOverlays(props: {
   activeBoardId: number | null;
-  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+  addNode: AddNodeFn;
   batchInputRef: RefObject<HTMLInputElement | null>;
   boards: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; }[];
-  dismissNotice: () => void;
+  dismissNotice: VoidFn;
   exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
-  finishGuide: () => void;
+  finishGuide: VoidFn;
   fitAll: (animate?: boolean) => void;
-  zoomToSelection: () => void;
+  zoomToSelection: VoidFn;
   folderInputRef: RefObject<HTMLInputElement | null>;
   guideStep: number;
   handTool: boolean;
@@ -35,29 +33,29 @@ export const TailOverlays = memo(function TailOverlays(props: {
   readOnly: boolean;
   recentCards: { boardId: number; nodeId: number; title: string; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; ts: number; }[];
   selected: CanvasNode | null;
-  setBoardId: Dispatch<SetStateAction<number | null>>;
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
-  setDataPanel: Dispatch<SetStateAction<"trash" | "activity" | "backup" | "ops" | null>>;
-  setGuideStep: Dispatch<SetStateAction<number>>;
+  setBoardId: SetIdState;
+  setConnectFromId: SetIdState;
+  setDataPanel: Setter<"trash" | "activity" | "backup" | "ops" | null>;
+  setGuideStep: Setter<number>;
   setHandTool: (v: boolean) => void;
-  setPrototypeStartId: Dispatch<SetStateAction<number | null>>;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setSelectedId: (id: number | null) => void;
-  setShowAssets: Dispatch<SetStateAction<boolean>>;
-  setShowGuide: Dispatch<SetStateAction<boolean>>;
-  setShowHelp: Dispatch<SetStateAction<boolean>>;
-  setShowHistory: Dispatch<SetStateAction<boolean>>;
-  setShowLayers: Dispatch<SetStateAction<boolean>>;
-  setShowMinimap: Dispatch<SetStateAction<boolean>>;
-  setShowSearch: Dispatch<SetStateAction<boolean>>;
-  setShowShortcuts: Dispatch<SetStateAction<boolean>>;
-  setShowTimeline: Dispatch<SetStateAction<boolean>>;
-  setShowUiGenerate: Dispatch<SetStateAction<boolean>>;
-  setTextToolArmed: Dispatch<SetStateAction<boolean>>;
-  setTheme: Dispatch<SetStateAction<"dark" | "light">>;
+  setPrototypeStartId: SetIdState;
+  setSelectedEdgeId: SetIdState;
+  setSelectedId: SetSelectedId;
+  setShowAssets: SetBoolState;
+  setShowGuide: SetBoolState;
+  setShowHelp: SetBoolState;
+  setShowHistory: SetBoolState;
+  setShowLayers: SetBoolState;
+  setShowMinimap: SetBoolState;
+  setShowSearch: SetBoolState;
+  setShowShortcuts: SetBoolState;
+  setShowTimeline: SetBoolState;
+  setShowUiGenerate: SetBoolState;
+  setTextToolArmed: SetBoolState;
+  setTheme: Setter<"dark" | "light">;
   showGuide: boolean;
   showMinimap: boolean;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  showNotice: ShowNotice;
   showSearch: boolean;
   showShortcuts: boolean;
   smoothMode: boolean;
@@ -83,9 +81,7 @@ export const TailOverlays = memo(function TailOverlays(props: {
   return (
     <>
         {/* Notice: typed toast, optional 撤销/重试 action */}
-        {notice && (
-          <Toast notice={notice} leaving={noticeLeaving} onDismiss={dismissNotice} />
-        )}
+        {notice && (<Toast notice={notice} leaving={noticeLeaving} onDismiss={dismissNotice} />)}
 
         {/* Onboarding guide */}
         {showGuide && !opening && (
@@ -101,12 +97,7 @@ export const TailOverlays = memo(function TailOverlays(props: {
           />
         )}
 
-        {showShortcuts && (
-          <ShortcutPanel
-            onClose={() => setShowShortcuts(false)}
-            showNotice={showNotice}
-          />
-        )}
+        {showShortcuts && (<ShortcutPanel onClose={() => setShowShortcuts(false)} showNotice={showNotice} />)}
 
         {/* Global search palette */}
         {showSearch && (

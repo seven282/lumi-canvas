@@ -1,9 +1,8 @@
-// Bookmark menu （书签视角， v1.2.9 split from AssetPanels): saved
-// viewport bookmarks hanging off the zoom cluster — save, rename,
-// jump, delete. AssetPanels re-exports it so callers are unchanged.
+// Bookmark menu （书签视角): saved viewport bookmarks hanging off the zoom cluster — save, rename, jump, delete.
+// AssetPanels re-exports it so callers are unchanged.
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
-import { type Viewport } from "../../lib/types";
+import type { Viewport } from "../../lib/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, Check, SquarePen, Trash2, X } from "lucide-react";
 import { useState } from "react";
@@ -12,6 +11,7 @@ import { Button, IconButton, RowButton } from "../ui/Button";
 import { EmptyState, SkeletonRows } from "../ui/Feedback";
 import { Input } from "../ui/Input";
 import { MenuPanel } from "../ui/Menu";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
 /** Saved viewport bookmarks hanging off the zoom cluster. */
 export function BookmarkMenu(props: {
@@ -19,8 +19,8 @@ export function BookmarkMenu(props: {
   boardId: number;
   viewport: Viewport;
   onJump: (v: Viewport) => void;
-  onClose: () => void;
-  showNotice: (t: string) => void;
+  onClose: VoidFn;
+  showNotice: ShowNotice;
 }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
@@ -31,9 +31,7 @@ export function BookmarkMenu(props: {
   });
   const bookmarks = bookmarksQuery.data?.bookmarks ?? [];
   const invalidate = () =>
-    void queryClient.invalidateQueries({
-      queryKey: ["bookmarks", props.boardId],
-    });
+    void queryClient.invalidateQueries({ queryKey: ["bookmarks", props.boardId], });
   const create = useMutation({
     mutationFn: () =>
       api.createBookmark({
@@ -87,13 +85,7 @@ export function BookmarkMenu(props: {
           <X size={ICON_SIZE.sm} />
         </IconButton>
       </div>
-      <form
-        className="flex gap-1.5 px-1"
-        onSubmit={(e) => {
-          e.preventDefault();
-          create.mutate();
-        }}
-      >
+      <form className="flex gap-1.5 px-1" onSubmit={(e) => { e.preventDefault(); create.mutate(); }} >
         <Input variant="pill" aria-label="书签视角名称" value={name} {...FIELDS.createBookmark.name} onChange={(e) => setName(e.target.value)} placeholder={`视角 ${bookmarks.length + 1}（可改名）`} className="min-w-0 flex-1 pl-3" />
         <Button variant="primary" className="shrink-0"
           type="submit"

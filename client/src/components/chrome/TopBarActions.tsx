@@ -1,4 +1,4 @@
-// Top-bar right capsule (review items 80-84/90/91): extracted
+// Top-bar right capsule: extracted
 import { Download, Eye, Moon, MoreHorizontal, Presentation, Search, Sun, Undo2 } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { t } from "../../lib/i18n";
@@ -79,8 +79,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           aria-pressed={showSearch}
           title="搜索 Ctrl+K"
           onClick={() => {
-            // Opening search closes transient menus (item 92) —
-            // it used to stack over an open 更多/导出 menu.
+            // Opening search closes transient menus — it used to stack over an open 更多/导出 menu.
             closeMenus();
             setShowSearch(true);
           }}

@@ -2,11 +2,7 @@
 import { Sparkles, X } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { Button, ToggleChip } from "../ui/Button";
-import {
-tagCloudFontSize,
-type CleanupSuggestion,
-type TagCloudEntry,
-} from "../../lib/asset-insights";
+import { tagCloudFontSize, type CleanupSuggestion, type TagCloudEntry } from "../../lib/asset-insights";
 
 export function TagCloud(props: {
   entries: TagCloudEntry[];
@@ -75,9 +71,7 @@ export function CleanupSuggestions(props: {
             aria-pressed={props.activeKey === suggestion.key}
             title={suggestion.hint}
             onClick={() =>
-              props.onPick(
-                props.activeKey === suggestion.key ? null : suggestion,
-              )
+              props.onPick(props.activeKey === suggestion.key ? null : suggestion,)
             }
             active={props.activeKey === suggestion.key} size="xs" className="px-2.5 py-1 text-xs text-dim"
           >

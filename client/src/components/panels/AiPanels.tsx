@@ -2,14 +2,8 @@ import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
 import { referencePayloadFor } from "../../lib/image-tools";
 import { NEGATIVE_GROUPS, negativeTermsOf, toggleNegativeTerm } from "../../lib/prompt-history";
-import {
-deleteGenPreset,
-togglePromptFavoriteStored,
-} from "../../lib/prefs";
-import {
-normalizeSeed,
-randomSeed,
-} from "../../lib/generation-presets";
+import { deleteGenPreset, togglePromptFavoriteStored, readGenStrength, writeGenStrength } from "../../lib/prefs";
+import { normalizeSeed, randomSeed } from "../../lib/generation-presets";
 import { KIND_META } from "../../lib/kind-meta";
 import { fillTemplate, missingTemplateVars, templateVarsOf } from "../../lib/prompt-template";
 import { SuffixPresetFolds, TemplateVarsField } from "./GenerateExtras";
@@ -25,8 +19,7 @@ import { GenerateReference } from "./GenerateReference";
 import { genOrientationOf } from "../../lib/gen-size";
 import { recipeOfGeneration, recipeSummary } from "../../lib/gen-reuse";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
-import { readGenStrength, writeGenStrength } from "../../lib/prefs";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode, StringMap } from "../../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { attachGeneratedThumbnail } from "../../lib/generated-thumbnail";
 import { Button, IconButton } from "../ui/Button";
@@ -40,20 +33,19 @@ import { LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
 import { useGenPresets } from "../../hooks/useGenPresets";
-/** Generate panel: opens only from the card top-bar 生成 icon.
- *  Instruction + orientation + the one generate button, with
- *  多版本 / 换到本卡 / 扩写提示词 as small options and the
- *  generation history below — everything generation in one place,
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
+/** Generate panel: opens only from the card top-bar 生成 icon. Instruction + orientation + the one generate button,
+ *  with 多版本 / 换到本卡 / 扩写提示词 as small options and the generation history below — everything generation in one place,
  *  nothing duplicated in the property panel. */
 export function GeneratePanel(props: {
   leaving: boolean;
   node: CanvasNode;
   generating: boolean;
-  onClose: () => void;
+  onClose: VoidFn;
   flushBefore: () => Promise<boolean>;
   invalidate: (reason: string) => void;
   patchBoard: PatchBoard;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
   referenceNode: CanvasNode | null;
   styleCandidates: CanvasNode[];
   onGenerateFromCard: (
@@ -75,7 +67,7 @@ export function GeneratePanel(props: {
   const [genInstruction, setGenInstruction] = useState("");
   // Template variables （提示词模板变量）: {{变量}} / {{变量:默认值}}
   // in the instruction render one input each; generation fills them.
-  const [varValues, setVarValues] = useState<Record<string, string>>({});
+  const [varValues, setVarValues] = useState<StringMap>({});
   const templateVars = templateVarsOf(genInstruction);
   const [strength, setStrengthState] = useState<GenStrength>(readGenStrength);
   const setStrength = (next: GenStrength) => { setStrengthState(next); writeGenStrength(next); };
@@ -103,9 +95,7 @@ export function GeneratePanel(props: {
       await props.flushBefore();
       const data = { ...node.data, negative: toggleNegativeTerm(node.data.negative, term) };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      patchOrRefetch(props.patchBoard, props.invalidate, {
-          nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        });
+      patchOrRefetch(props.patchBoard, props.invalidate, { nodePatches: new Map([[node.id, { data, updatedAt }]]), });
     } catch {
       props.showNotice("负向词保存失败，请再试一次");
     }
@@ -128,9 +118,7 @@ export function GeneratePanel(props: {
       return { data, updatedAt };
     },
     onSuccess: ({ data, updatedAt }) => {
-      patchOrRefetch(props.patchBoard, props.invalidate, {
-          nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        });
+      patchOrRefetch(props.patchBoard, props.invalidate, { nodePatches: new Map([[node.id, { data, updatedAt }]]), });
       props.showNotice("提示词已扩写并保存到卡片");
     },
     onError: (e) =>
@@ -201,16 +189,10 @@ export function GeneratePanel(props: {
   const selectedGen = generations.find((g) => g.id === selectedGenId) ?? null;
   const placeGeneration = useMutation({
     mutationFn: (generationId: number) =>
-      api.placeGeneration({
-        generationId,
-        x: node.x + node.w + 56,
-        y: node.y + node.h + 40,
-      }),
+      api.placeGeneration({ generationId, x: node.x + node.w + 56, y: node.y + node.h + 40, }),
     onSuccess: ({ node: placed, edge }) => {
       props.showNotice("已放回画布");
-      patchOrRefetch(props.patchBoard, props.invalidate, {
-          nodes: [placed], edges: edge ? [edge] : [],
-        });
+      patchOrRefetch(props.patchBoard, props.invalidate, { nodes: [placed], edges: edge ? [edge] : [], });
       attachGeneratedThumbnail(placed.id, placed.imageBlobKey, placed.imageUrl,
         (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
           { nodePatches: new Map([[placed.id, patch]]) }));
@@ -253,9 +235,7 @@ export function GeneratePanel(props: {
       await props.flushBefore();
       const data = { ...node.data, [key]: String(resultNodeId) };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      patchOrRefetch(props.patchBoard, props.invalidate, {
-          nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        });
+      patchOrRefetch(props.patchBoard, props.invalidate, { nodePatches: new Map([[node.id, { data, updatedAt }]]), });
       props.showNotice(key === "firstFrameId" ? "已设为首帧" : "已设为尾帧");
     } catch {
       props.showNotice("设置失败，请再试一次");
@@ -317,9 +297,7 @@ export function GeneratePanel(props: {
             className="w-19 shrink-0 rounded-full border border-transparent bg-surface-2 px-2.5 py-2 text-label outline-none focus:border-accent"
             value={orientation}
             onChange={(e) =>
-              setOrientation(
-                e.target.value as "portrait" | "square" | "landscape",
-              )
+              setOrientation(e.target.value as "portrait" | "square" | "landscape",)
             }
           >
             <option value="portrait">竖版</option>
@@ -378,9 +356,7 @@ export function GeneratePanel(props: {
                 props.showNotice(`先填模板变量：${missingVars.join("、")}`);
                 return;
               }
-              void props
-                .flushBefore()
-                .then(() => props.onOpenVariants(effectiveInstruction.trim()));
+              void props .flushBefore() .then(() => props.onOpenVariants(effectiveInstruction.trim()));
             }}
           >
             <LayoutGrid size={ICON_SIZE.xs} /> 多版本 4 / 9
@@ -392,11 +368,7 @@ export function GeneratePanel(props: {
               disabled={generate.isPending || !referencePrompt() || locked}
               onClick={() => { rememberInstruction(); generate.mutate(); }}
             >
-              {generate.isPending ? (
-                <Spinner size={ICON_SIZE.xs} />
-              ) : (
-                <RefreshCw size={ICON_SIZE.xs} />
-              )}
+              {generate.isPending ? (<Spinner size={ICON_SIZE.xs} />) : (<RefreshCw size={ICON_SIZE.xs} />)}
               {generate.isPending ? "生成中…" : "换到本卡"}
             </Button>
           )}
@@ -406,11 +378,7 @@ export function GeneratePanel(props: {
               disabled={expand.isPending || locked}
               onClick={() => expand.mutate()}
             >
-              {expand.isPending ? (
-                <Spinner size={ICON_SIZE.xs} />
-              ) : (
-                <Wand2 size={ICON_SIZE.xs} />
-              )}
+              {expand.isPending ? (<Spinner size={ICON_SIZE.xs} />) : (<Wand2 size={ICON_SIZE.xs} />)}
               {expand.isPending ? "扩写中…" : "扩写提示词"}
             </Button>
           )}

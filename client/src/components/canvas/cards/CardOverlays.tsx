@@ -3,10 +3,10 @@ import { clamp } from "../../../lib/primitives";
 import { colorOf } from "../../../lib/node-utils";
 import { CONTENT_BLACK, CONTENT_BRAND } from "../../../lib/tokens";
 import { hexToRgba, strokeColorFor, TEXT_LINE_HEIGHT, textStrokeShadow } from "../../../lib/text-style";
-import { type NodeCardProps } from "../NodeCard";
+import type { NodeCardProps } from "../NodeCard";
 import { OverlayShapeSvg, CurvedTextSvg } from "../OverlaySvg";
-import { type PointerEvent as ReactPointerEvent, type CSSProperties, type RefObject, type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode } from "../../../lib/types";
+import type { PointerEvent as ReactPointerEvent, CSSProperties, RefObject, Dispatch, SetStateAction } from "react";
+import type { CanvasNode } from "../../../lib/types";
 
 export function CardOverlays(input: {
   cardLayers: CardLayer[];
@@ -45,9 +45,7 @@ export function CardOverlays(input: {
               if (props.readOnly || ov.locked || !props.primary) return;
               e.stopPropagation();
               props.onSelectLayer(ov.id, false);
-              overlayDragRef.current = {
-                id: ov.id, mode, startX: e.clientX, startY: e.clientY, orig: ov,
-              };
+              overlayDragRef.current = { id: ov.id, mode, startX: e.clientX, startY: e.clientY, orig: ov, };
               setOverlayDrag({ id: ov.id, x: ov.x, y: ov.y, w: ov.w, h: ov.h });
               (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
             };
@@ -78,9 +76,7 @@ export function CardOverlays(input: {
                         padding: ov.bg
                           ? `${fontPx * 0.28}px ${fontPx * 0.45}px`
                           : "2px 4px",
-                        background: ov.bg
-                          ? hexToRgba(ov.bg, ov.bg === CONTENT_BRAND ? 0.92 : 0.55)
-                          : "transparent",
+                        background: ov.bg ? hexToRgba(ov.bg, ov.bg === CONTENT_BRAND ? 0.92 : 0.55) : "transparent",
                         color: ov.color,
                         fontSize: fontPx,
                         fontFamily: fontPresetOf(ov.font).family,
@@ -90,9 +86,7 @@ export function CardOverlays(input: {
                         textAlign: ov.align,
                         whiteSpace: "pre-wrap" as const,
                         wordBreak: "break-word" as const,
-                        textShadow: ov.textStroke
-                          ? textStrokeShadow(ov.color, fontPx)
-                          : undefined,
+                        textShadow: ov.textStroke ? textStrokeShadow(ov.color, fontPx) : undefined,
                       }
                     : { width: `${w * 100}%`, height: `${h * 100}%` }),
                 }}
@@ -121,10 +115,7 @@ export function CardOverlays(input: {
                   const d = overlayDragRef.current;
                   overlayDragRef.current = null;
                   if (d && d.id === ov.id && overlayDrag) {
-                    props.onMoveOverlay(
-                      ov.id, overlayDrag.x, overlayDrag.y,
-                      overlayDrag.w, overlayDrag.h,
-                    );
+                    props.onMoveOverlay(ov.id, overlayDrag.x, overlayDrag.y, overlayDrag.w, overlayDrag.h,);
                   }
                   setOverlayDrag(null);
                 }}

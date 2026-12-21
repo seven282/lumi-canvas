@@ -1,11 +1,7 @@
-// Top-bar 更多 menu (review items 80/86-89/97/99): slimmed
+// Top-bar 更多 menu: slimmed
 import { useMemo, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
-import {
-  ChevronDown, Archive, Eye, HelpCircle, History, Keyboard,
-  MessageSquareText, Moon, Palette, Redo2, Sun,
-  WandSparkles,
-} from "lucide-react";
+import { ChevronDown, Archive, Eye, HelpCircle, History, Keyboard, MessageSquareText, Moon, Palette, Redo2, Sun, WandSparkles } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { sortedShots } from "../../lib/node-utils";
 import { writeNumberingRule } from "../../lib/prefs";
@@ -32,12 +28,8 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
   } = props;
   const [showTooltips, setShowTooltips] = useState(() => tooltipsEnabled());
   const [showAppearance, setShowAppearance] = useState(false);
-  // One sorted pass per render (item 97): the batch-generate row
-  // used to call sortedShots twice (targets + count).
-  const shots = useMemo(
-    () => (showTidyMenu ? sortedShots(nodes) : []),
-    [showTidyMenu, nodes],
-  );
+  // One sorted pass per render: the batch-generate row used to call sortedShots twice (targets + count).
+  const shots = useMemo(() => (showTidyMenu ? sortedShots(nodes) : []), [showTidyMenu, nodes],);
   const backupFailed =
     (autoBackup.lastErrorAt ?? 0) > autoBackup.lastAt;
   const dataHint =

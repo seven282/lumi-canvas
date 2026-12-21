@@ -3,7 +3,7 @@ import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
-import { type CanvasEdge, type CanvasNode } from "../../lib/types";
+import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { ScrollRow } from "../ui/ScrollRow";
 import { Spinner } from "../ui/Feedback";
@@ -21,9 +21,9 @@ import { MentionChips, MentionPicker } from "./MentionPicker";
 import { AiModelPicker, AiModelSettings } from "./AiModelSettings";
 import { fellBackNotice } from "../../lib/ai-models";
 import { saveAiResultAsNote } from "../../lib/ai-chat-note";
+import type { ShowNotice } from "../../lib/app-shared";
 
-/** Composer: selected pictures as reference chips, @引用
- *  picks any card, templates above input. Send hands words +
+/** Composer: selected pictures as reference chips, @引用 picks any card, templates above input. Send hands words +
  *  originals to main chat; results return as new cards. */
 export function AiChatComposer(props: {
   leaving: boolean;
@@ -39,7 +39,7 @@ export function AiChatComposer(props: {
   flushBefore: () => Promise<boolean>;
   invalidate: (reason: string) => void;
   patchBoard: PatchBoard;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
   onSelectNode: (id: number) => void;
 }) {
   const [input, setInput] = useState("");
@@ -51,19 +51,14 @@ export function AiChatComposer(props: {
 
   // Removed chip stays removed while selected.
   useEffect(() => {
-    const live = new Set([
-      ...props.refs.map((n) => n.id),
-      ...(single ? [single.id] : []),
-    ]);
+    const live = new Set([...props.refs.map((n) => n.id), ...(single ? [single.id] : []),]);
     setDismissedIds((prev) => {
       const next = prev.filter((id) => live.has(id));
       return next.length === prev.length ? prev : next;
     });
   }, [props.refs, single]);
 
-  useEffect(() => {
-    inputRef.current?.focus({ preventScroll: true });
-  }, []);
+  useEffect(() => { inputRef.current?.focus({ preventScroll: true }); }, []);
   // Capsule input: one line tall as a pill, grows with the text
   // (up to a cap, then scrolls) so the capsule shape adapts.
   useEffect(() => {
@@ -73,8 +68,7 @@ export function AiChatComposer(props: {
     el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
   }, [input]);
   const activeRefs = props.refs.filter((n) => !dismissedIds.includes(n.id));
-  // One selected card drives the quick tags; removing its chip (or
-  // its picture reference) drops that context too.
+  // One selected card drives the quick tags; removing its chip (or its picture reference) drops that context too.
   const aiNode = single && !dismissedIds.includes(single.id) ? single : null;
   const nodeChip = aiNode && !hasCardImage(aiNode) ? aiNode : null;
 
@@ -85,9 +79,7 @@ export function AiChatComposer(props: {
   const [showModelSettings, setShowModelSettings] = useState(false);
   const [aiCreatingShots, setAiCreatingShots] = useState(false);
   const singleId = single?.id ?? null;
-  useEffect(() => {
-    setAiResult(null);
-  }, [singleId]);
+  useEffect(() => { setAiResult(null); }, [singleId]);
 
   const send = useMutation({
     mutationFn: () =>
@@ -117,15 +109,9 @@ export function AiChatComposer(props: {
   const aiAssist = useMutation({
     mutationFn: async (mode: "rewrite-prompt" | "dialogue" | "split-shots" | "ask") => {
       if (!aiNode) throw new Error("先选中一张卡");
-      // The assistant reads the card server-side; save first so it
-      // sees what is on screen.
+      // The assistant reads the card server-side; save first so it sees what is on screen.
       await props.flushBefore();
-      return api.aiAssist({
-        nodeId: aiNode.id,
-        mode,
-        instruction: input.trim(),
-        modelId: activeModelId,
-      });
+      return api.aiAssist({ nodeId: aiNode.id, mode, instruction: input.trim(), modelId: activeModelId, });
     },
     onSuccess: (r, mode) => {
       if (aiNode)
@@ -138,14 +124,12 @@ export function AiChatComposer(props: {
       e instanceof Error ? e.message : "AI 助手失败，请再试一次"),
   });
 
-  const saveData = async (node: CanvasNode, patch: Record<string, string>, notice: string) => {
+  const saveData = async (node: CanvasNode, patch: StringMap, notice: string) => {
     try {
       await props.flushBefore();
       const data = { ...node.data, ...patch };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      patchOrRefetch(props.patchBoard, props.invalidate, {
-          nodePatches: new Map([[node.id, { data, updatedAt }]]),
-        });
+      patchOrRefetch(props.patchBoard, props.invalidate, { nodePatches: new Map([[node.id, { data, updatedAt }]]), });
       props.showNotice(notice);
     } catch {
       props.showNotice("写回失败，请再试一次");
@@ -381,17 +365,11 @@ export function AiChatComposer(props: {
             excludeIds={[...activeRefs.map((r) => r.id), ...(nodeChip ? [nodeChip.id] : [])]}
             onRemove={at.remove}
           />
-          {activeRefs.length > 12 && (
-            <span className="self-center text-xs text-dim">
-              一次最多带 12 张
-            </span>
-          )}
+          {activeRefs.length > 12 && (<span className="self-center text-xs text-dim"> 一次最多带 12 张 </span>)}
         </div>
       )}
 
-      {at.pickerOpen && (
-        <MentionPicker candidates={at.candidates} nodesById={at.nodesById} onPick={at.pick} />
-      )}
+      {at.pickerOpen && (<MentionPicker candidates={at.candidates} nodesById={at.nodesById} onPick={at.pick} />)}
 
       {/* Prompt chips above the input (v1.4.9, Jimeng/ChatGPT
           pattern): template library (v1.4.1, grouped by the
@@ -399,10 +377,7 @@ export function AiChatComposer(props: {
           horizontally scrolling row each; picking a template
           fills the input below for editing before send. */}
       <ChatTemplateLibrary
-        context={chatTemplateContextOf(
-          aiNode?.kind ?? null,
-          activeRefs.length > 0,
-        )}
+        context={chatTemplateContextOf(aiNode?.kind ?? null, activeRefs.length > 0,)}
         onPick={fillInput}
       />
 
@@ -458,10 +433,7 @@ export function AiChatComposer(props: {
               }
             }
             if (
-              e.key === "Enter" &&
-              !e.shiftKey &&
-              !e.nativeEvent.isComposing &&
-              canSend
+              e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && canSend
             ) {
               e.preventDefault();
               send.mutate();
@@ -478,16 +450,10 @@ export function AiChatComposer(props: {
           onClick={() => send.mutate()}
           variant="toggle" size={40} active={canSend} className="shrink-0 justify-center min-h-0"
         >
-          {send.isPending ? (
-            <Spinner size={ICON_SIZE.md} />
-          ) : (
-            <ArrowUp size={ICON_SIZE.md} />
-          )}
+          {send.isPending ? (<Spinner size={ICON_SIZE.md} />) : (<ArrowUp size={ICON_SIZE.md} />)}
         </IconButton>
       </div>
-      {error && (
-        <p className="mt-1.5 px-3 text-label text-danger">{error}</p>
-      )}
+      {error && (<p className="mt-1.5 px-3 text-label text-danger">{error}</p>)}
       {showModelSettings && (
         <AiModelSettings onClose={() => setShowModelSettings(false)}
           showNotice={props.showNotice} />

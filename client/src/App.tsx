@@ -1,8 +1,7 @@
 import { setFailureNoticeText } from "@hatch/space-sdk/client";
 import { t } from "./lib/i18n";
 import { useLocale } from "./hooks/useLocale";
-// App.tsx is the composition layer only: primitives, panels,
-// hooks, lib logic and tokens live in their own modules
+// App.tsx is the composition layer only: primitives, panels, hooks, lib logic and tokens live in their own modules
 // (docs/COMPONENTS.md).
 
 import { collectDroppedFiles } from "./lib/drop-files";
@@ -117,8 +116,7 @@ export function App() {
     showBoards, showBookmarks, showExportMenu, showHelp, showMoreTools, showNotice,
     showTopMore,
   });
-  // Pan-settle viewport merge (v1.6.55): visible rect re-read
-  // + reconcile; whole-board load/undo/import unchanged.
+  // Pan-settle viewport merge: visible rect re-read + reconcile; whole-board load/undo/import unchanged.
   useViewportSync({
     activeBoardId, boardLoaded: boardQuery.data != null, canvasSize,
     hasOverrides: Object.keys(overrides).length > 0, isOnline, mutating,
@@ -315,9 +313,7 @@ export function App() {
           }}
           onDrop={(e) => {
             const dropped = Array.from(e.dataTransfer.files ?? []);
-            const hasItems = Array.from(e.dataTransfer.items ?? []).some(
-              (it) => it.kind === "file",
-            );
+            const hasItems = Array.from(e.dataTransfer.items ?? []).some((it) => it.kind === "file",);
             if ((dropped.length > 0 || hasItems) && !readOnly) {
               e.preventDefault();
               const spot = screenToWorld(e.clientX, e.clientY);
@@ -376,8 +372,7 @@ export function App() {
             style={{
               transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.k})`,
               transformOrigin: "0 0",
-              // Promote only while panning (item 7); a permanent
-              // will-change would pin a huge layer on old phones.
+              // Promote only while panning; a permanent will-change would pin a huge layer on old phones.
               willChange: panning ? "transform" : undefined,
             }}
           >

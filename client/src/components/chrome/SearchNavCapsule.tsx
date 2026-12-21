@@ -1,10 +1,9 @@
-import { memo } from "react";
+import { memo, type Dispatch, type SetStateAction } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { searchHitCountLabel } from "../../lib/search-hits";
-import { type CardSearchNav } from "../panels/AssetPanels";
+import type { CardSearchNav } from "../panels/AssetPanels";
 import { Search, ChevronUp, ChevronDown, X } from "lucide-react";
-import { type Dispatch, type SetStateAction } from "react";
 import { IconButton } from "../ui/Button";
 
 export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
@@ -20,9 +19,7 @@ export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
         {/* Card-search navigation capsule: after a jump closes the
             asset panel (phones) or the user closes it (desktop),
             prev/next + hit count stay reachable over the canvas. */}
-        {cardSearchNav &&
-          !assetsPresence.mounted &&
-          cardSearchNav.boardId === activeBoardId &&
+        {cardSearchNav && !assetsPresence.mounted && cardSearchNav.boardId === activeBoardId &&
           cardSearchNav.hitIds.length > 0 && (
             <div
               role="group"
@@ -38,9 +35,7 @@ export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
                   className="shrink-0 tabular-nums opacity-80"
                 >
                   {searchHitCountLabel(
-                    cardSearchNav.currentId == null
-                      ? -1
-                      : cardSearchNav.hitIds.indexOf(cardSearchNav.currentId),
+                    cardSearchNav.currentId == null ? -1 : cardSearchNav.hitIds.indexOf(cardSearchNav.currentId),
                     cardSearchNav.hitIds.length,
                   )}
                 </span>

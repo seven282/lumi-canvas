@@ -2,19 +2,16 @@ import { MessageSquarePlus } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { memo, type ReactElement } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { type CanvasEdge, type CanvasNode } from "../../lib/types";
+import type { CanvasEdge, CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
 
-// Memoised (fix 283): viewport lives in App state, so pan/zoom
-// re-rendered App every frame and this subtree (inspector /
-// generate / AI panels) re-rendered with it. chromePropsEqual
-// ignores the render* callbacks, so App also passes every data
-// value those closures read (nodes/edges/selection/inspector
-// node+width/generating/refs/readOnly) as props below — a real
-// change to any of them busts the memo, a pan frame does not.
+// Memoised (fix 283): viewport lives in App state, so pan/zoom re-rendered App every frame and this subtree
+// (inspector / generate / AI panels) re-rendered with it. chromePropsEqual ignores the render* callbacks, so App
+// also passes every data value those closures read (nodes/edges/selection/inspector
+// node+width/generating/refs/readOnly) as props below — a real change to any of them busts the memo, a pan frame
+// does not.
 export const RightPanels = memo(function RightPanels(props: {
-  // Data the render* closures read (see above); flat props so
-  // chromePropsEqual compares each by identity/value.
+  // Data the render* closures read (see above); flat props so chromePropsEqual compares each by identity/value.
   activeBoardId: number | null;
   edges: CanvasEdge[];
   generatingId: number | null;

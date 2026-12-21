@@ -1,27 +1,27 @@
-// Component engineering (v1.0.0): extracted from App.tsx — see docs/COMPONENTS.md.
+// Component engineering: extracted from App.tsx — see docs/COMPONENTS.md.
 import type { MenuKey } from "../../hooks/useCanvasUiState"; import { makeChromePropsEqual } from "../../lib/memo-chrome";
-import { GENERATABLE_KINDS } from "../../lib/app-shared"; import { clamp } from "../../lib/primitives"; import { hasCardImage } from "../../lib/card-layers";
+import { GENERATABLE_KINDS, type SetBoolState, type Setter, type VoidFn } from "../../lib/app-shared"; import { clamp } from "../../lib/primitives"; import { hasCardImage } from "../../lib/card-layers";
 import type { AlignMode } from "../../lib/layout-smart";
 import { isLayerLocked } from "../../lib/node-utils";
 import { KIND_META } from "../../lib/kind-meta";
 import { selectionStats } from "../../lib/selection-stats";
-import { type BatchDialogMode, type CanvasNode, type Viewport } from "../../lib/types";
-import { groupIdOf } from "../../lib/canvas-groups"; import { type CardStatusKey } from "../../lib/card-status";
+import type { BatchDialogMode, CanvasNode, Viewport } from "../../lib/types";
+import { groupIdOf } from "../../lib/canvas-groups"; import type { CardStatusKey } from "../../lib/card-status";
 import { CANVAS_Z, ICON_SIZE } from "../../lib/tokens";
 import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
 import { DarkBarButton } from "../ui/Button";
 import { MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
 import { ScrollRow } from "../ui/ScrollRow";
 import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, Crosshair, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
-import { memo, type CSSProperties, type ReactNode, type RefObject, type Dispatch, type SetStateAction } from "react";
+import { memo, type CSSProperties, type ReactNode, type RefObject } from "react";
 export const MultiSelectBar = memo(function MultiSelectBar(props: {
   alignSelection: (mode: AlignMode) => void;
   batchBarRef: RefObject<HTMLDivElement | null>;
   canvasSize: { w: number; h: number; };
   closeMenus: (except?: MenuKey | undefined) => void;
   createFrameAround: (targets: CanvasNode[]) => void;
-  deleteSelection: () => void;
-  duplicateSelection: () => void;
+  deleteSelection: VoidFn;
+  duplicateSelection: VoidFn;
   groupSelection: (targets: CanvasNode[]) => void;
   ungroupSelection: (targets: CanvasNode[]) => void;
   exportAnimatedZip: (targets: CanvasNode[]) => Promise<void>;
@@ -33,10 +33,10 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
   runBatchStyleUnify: (targets: CanvasNode[], presetKey: string) => Promise<void>;
   selectedIds: number[];
   selectedNodes: CanvasNode[];
-  setBatchDialog: Dispatch<SetStateAction<BatchDialogMode | null>>;
+  setBatchDialog: Setter<BatchDialogMode | null>;
   setSelectedId: (id: number | null) => void;
-  setShowBatchAlign: Dispatch<SetStateAction<boolean>>;
-  setShowBatchMore: Dispatch<SetStateAction<boolean>>;
+  setShowBatchAlign: SetBoolState;
+  setShowBatchMore: SetBoolState;
   showBatchAlign: boolean;
   showBatchMore: boolean;
   toggleFavorite: (targets: CanvasNode[]) => void;
@@ -61,36 +61,25 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                 bounding box and following it (edge avoidance like
                 the single bar). 批量出图 / 批量导出 / 分组 / 对齐 /
                 删除直达，复制、收藏、置顶收进「更多」。 */}
-            {!readOnly &&
-              selectedIds.length > 1 &&
-              selectedNodes.length > 1 &&
+            {!readOnly && selectedIds.length > 1 && selectedNodes.length > 1 &&
               (() => {
                 const minX = Math.min(...selectedNodes.map((n) => n.x));
                 const minY = Math.min(...selectedNodes.map((n) => n.y));
-                const maxX = Math.max(
-                  ...selectedNodes.map((n) => n.x + n.w),
-                );
-                const maxY = Math.max(
-                  ...selectedNodes.map((n) => n.y + n.h),
-                );
+                const maxX = Math.max(...selectedNodes.map((n) => n.x + n.w),);
+                const maxY = Math.max(...selectedNodes.map((n) => n.y + n.h),);
                 const k = viewport.k;
                 const counter = clamp(1 / k, 0.4, 3.5);
                 const cx = (minX + maxX) / 2;
                 const screenCx = cx * k + viewport.x;
                 const half = Math.min(190, Math.max(0, (canvasSize.w - 80) / 2));
                 const shift =
-                  clamp(
-                    screenCx,
-                    half + 72,
-                    Math.max(half + 72, canvasSize.w - half - 8),
-                  ) - screenCx;
+                  clamp(screenCx, half + 72, Math.max(half + 72, canvasSize.w - half - 8),) - screenCx;
                 const flipped =
                   minY * k + viewport.y < 72 &&
                   maxY * k + viewport.y < canvasSize.h - 64;
                 const menuStyle = {
                   width: 224,
-                  // Tall menus (align has 10 items) must stay on a
-                  // phone screen: cap height and scroll inside.
+                  // Tall menus (align has 10 items) must stay on a phone screen: cap height and scroll inside.
                   overflowY: "auto",
                   transformOrigin: flipped ? "100% 100%" : "100% 0",
                 } as CSSProperties;
@@ -122,8 +111,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                       <ScrollRow label="批量操作" tone="dark" size="sm" className="min-w-0 flex-1" contentClassName="items-center gap-0.5">
                         {(() => {
                           const stats = selectionStats(selectedNodes);
-                          const kinds = stats.byKind
-                            .slice(0, 3)
+                          const kinds = stats.byKind .slice(0, 3)
                             .map(({ kind, count }) => `${KIND_META[kind as keyof typeof KIND_META]?.label ?? kind} ${count}`)
                             .join(" · ");
                           return (
@@ -136,9 +124,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             </span>
                           );
                         })()}
-                        {selectedNodes.some((n) =>
-                          GENERATABLE_KINDS.includes(n.kind),
-                        ) && (
+                        {selectedNodes.some((n) => GENERATABLE_KINDS.includes(n.kind),) && (
                           <DarkBarButton
                             type="button"
                             aria-label="批量出图所选卡片"
@@ -241,9 +227,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                         )}
                       </div>
                       {(() => {
-                        const allLocked = selectedNodes.every((n) =>
-                          isLayerLocked(n),
-                        );
+                        const allLocked = selectedNodes.every((n) => isLayerLocked(n),);
                         return (
                           <DarkBarButton
                             type="button"
@@ -261,11 +245,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             iconOnly className="shrink-0"
                             onClick={() => toggleLayerLocks(selectedNodes)}
                           >
-                            {allLocked ? (
-                              <Lock size={ICON_SIZE.md} />
-                            ) : (
-                              <LockOpen size={ICON_SIZE.md} />
-                            )}
+                            {allLocked ? (<Lock size={ICON_SIZE.md} />) : (<LockOpen size={ICON_SIZE.md} />)}
                           </DarkBarButton>
                         );
                       })()}

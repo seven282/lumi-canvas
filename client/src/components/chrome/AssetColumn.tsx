@@ -4,21 +4,21 @@ import type { BuiltinLayerState, OverlayLayer } from "../../lib/card-layers";
 import { AssetList, LibraryPanel, type CardSearchNav } from "../panels/AssetPanels";
 import { LayersPanel } from "../panels/LayersPanel";
 import { SubjectPanel } from "../panels/TimelinePanel";
-import { type Dispatch, type SetStateAction } from "react";
-import { type CanvasEdge, type CanvasNode } from "../../lib/types";
+import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types";
+import type { AddNodeFn, SetBoolState, SetIdState, NodeFn, Setter } from "../../lib/app-shared";
 
 export const AssetColumn = memo(function AssetColumn(props: {
   edges: CanvasEdge[];
   activeBoardId: number | null;
   activeLayerId: string | null;
-  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+  addNode: AddNodeFn;
   addOverlayLayer: (node: CanvasNode, type: "text" | "shape") => void;
   assetsPresence: { mounted: boolean; leaving: boolean; };
   assetsTab: "list" | "library" | "subjects";
   cardSearchNav: CardSearchNav | null;
   deleteOverlayLayer: (node: CanvasNode, layerId: string) => void;
   duplicateOverlayLayer: (node: CanvasNode, layerId: string) => void;
-  focusNode: (node: CanvasNode) => void;
+  focusNode: NodeFn;
   insertFromLibrary: (sourceNodeId: number, at?: { x: number; y: number; } | undefined) => Promise<void>;
   insertSubjectAndLink: (sourceNodeId: number) => Promise<void>;
   applySubjectAsset: (assetId: number) => Promise<void>;
@@ -33,21 +33,21 @@ export const AssetColumn = memo(function AssetColumn(props: {
   readOnly: boolean;
   reorderCardLayers: (node: CanvasNode, topFirstIds: string[]) => void;
   reorderLayersTopFirst: (topFirst: CanvasNode[]) => void;
-  saveCardLayerData: (node: CanvasNode, dataPatch: Record<string, string>, extra?: { title?: string | undefined; color?: string | undefined; } | undefined) => void;
+  saveCardLayerData: (node: CanvasNode, dataPatch: StringMap, extra?: { title?: string | undefined; color?: string | undefined; } | undefined) => void;
   selected: CanvasNode | null;
   selectedId: number | null;
   selectedIds: number[];
-  setActiveLayerId: Dispatch<SetStateAction<string | null>>;
-  setAssetsTab: Dispatch<SetStateAction<"list" | "library" | "subjects">>;
-  setCardSearchNav: Dispatch<SetStateAction<CardSearchNav | null>>;
-  setPreviewId: Dispatch<SetStateAction<number | null>>;
-  setShowAssets: Dispatch<SetStateAction<boolean>>;
-  setShowLayers: Dispatch<SetStateAction<boolean>>;
+  setActiveLayerId: Setter<string | null>;
+  setAssetsTab: Setter<"list" | "library" | "subjects">;
+  setCardSearchNav: Setter<CardSearchNav | null>;
+  setPreviewId: SetIdState;
+  setShowAssets: SetBoolState;
+  setShowLayers: SetBoolState;
   showLayers: boolean;
   stepCardSearch: (delta: number) => void;
   toggleFavorite: (targets: CanvasNode[]) => void;
-  toggleHidden: (node: CanvasNode) => void;
-  toggleLayerLock: (node: CanvasNode) => void;
+  toggleHidden: NodeFn;
+  toggleLayerLock: NodeFn;
 }) {
   const {
     edges, activeBoardId, activeLayerId, addNode, addOverlayLayer, assetsPresence, assetsTab,

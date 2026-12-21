@@ -1,7 +1,7 @@
 import { UiDesignPreview } from "../../panels/UiPreview";
 import { parseDesign } from "../../../lib/ui-design-io";
-import { type CSSProperties } from "react";
-import { type CanvasNode } from "../../../lib/types";
+import type { CSSProperties } from "react";
+import type { CanvasNode } from "../../../lib/types";
 
 export function UiCardBody(props: {
   layerVis: (id: string) => CSSProperties;

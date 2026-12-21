@@ -8,31 +8,23 @@ import { useEffect, useState } from "react";
 
 export type AiModelConfig =
   ApiResponse<typeof api, "listAiModels">["models"][number];
-/** Shared query (item 129): tiny, rarely changes. */
+/** Shared query: tiny, rarely changes. */
 export function useAiModels() {
-  return useQuery({
-    queryKey: ["ai-models"],
-    queryFn: () => api.listAiModels({}),
-    staleTime: 5 * 60_000,
-  });
+  return useQuery({ queryKey: ["ai-models"], queryFn: () => api.listAiModels({}), staleTime: 5 * 60_000, });
 }
-/** Composer model row: always present (placeholder / retry /
- *  add-entry / picker) so async data never shifts layout. */
+/** Composer model row: always present (placeholder / retry / add-entry / picker) so async data never shifts layout.
+ */
 export function AiModelPicker(props: {
   onModelChange: (id: number | null) => void;
   onOpenSettings?: () => void;
 }) {
   const [modelId, setModelId] = useState<number | null>(rememberedAiModelId);
   const modelsQuery = useAiModels();
-  const models = (modelsQuery.data?.models ?? []).filter(
-    (m) => !isVideoProviderKey(m.provider),
-  );
+  const models = (modelsQuery.data?.models ?? []).filter((m) => !isVideoProviderKey(m.provider),);
   const activeId =
     modelId != null && models.some((m) => m.id === modelId) ? modelId : null;
   const { onModelChange } = props;
-  useEffect(() => {
-    onModelChange(activeId);
-  }, [activeId, onModelChange]);
+  useEffect(() => { onModelChange(activeId); }, [activeId, onModelChange]);
   useEffect(() => {
     const sync = () => setModelId(rememberedAiModelId());
     window.addEventListener(AI_MODEL_CHANGED_EVENT, sync);
@@ -62,11 +54,7 @@ export function AiModelPicker(props: {
           }}
           className="min-w-0 flex-1">
           <option value="">内置模型</option>
-          {models.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name} · {m.model}
-            </option>
-          ))}
+          {models.map((m) => (<option key={m.id} value={m.id}> {m.name} · {m.model} </option>))}
         </Select>
       )}
     </div>

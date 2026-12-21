@@ -1,17 +1,18 @@
 import type { ShapeStyle, CardLayer } from "../../../lib/card-layers";
 
-import { type TextStyle } from "../../../lib/text-style";
+import type { TextStyle } from "../../../lib/text-style";
 
-import { type NodeCardProps } from "../NodeCard";
+import type { NodeCardProps } from "../NodeCard";
 
-import { type CSSProperties, type RefObject, type ReactNode, type Dispatch, type SetStateAction } from "react";
+import type { CSSProperties, RefObject, ReactNode } from "react";
 import { GenericCardBody } from "./GenericCardBody";
 import { UiCardBody } from "./UiCardBody";
 import { TextCardBody } from "./TextCardBody";
 import { LottieCardBody } from "./LottieCardBody";
 import { AudioCardBody } from "./AudioCardBody";
 import { ShapeCardBody } from "./ShapeCardBody";
-import { type FieldDef, type CanvasNode } from "../../../lib/types";
+import type { FieldDef, CanvasNode, StringMap } from "../../../lib/types";
+import type { Setter } from "../../../lib/app-shared";
 
 export interface CardBodyProps {
   animWrapRef: RefObject<HTMLDivElement | null>;
@@ -33,13 +34,13 @@ export interface CardBodyProps {
   layerMap: Map<string, CardLayer>;
   layerVis: (id: string) => CSSProperties;
   lines: string[];
-  meta: { label: string; icon: ReactNode; w: number; h: number; color: string; defaultTitle: string; defaultData?: Record<string, string> | undefined; fields: FieldDef[]; };
+  meta: { label: string; icon: ReactNode; w: number; h: number; color: string; defaultTitle: string; defaultData?: StringMap | undefined; fields: FieldDef[]; };
   node: CanvasNode;
   props: NodeCardProps;
-  setAudioDur: Dispatch<SetStateAction<number>>;
-  setAudioPlaying: Dispatch<SetStateAction<boolean>>;
-  setAudioTime: Dispatch<SetStateAction<number>>;
-  setTextDraft: Dispatch<SetStateAction<string>>;
+  setAudioDur: Setter<number>;
+  setAudioPlaying: Setter<boolean>;
+  setAudioTime: Setter<number>;
+  setTextDraft: Setter<string>;
   shapeStyle: ShapeStyle;
   strokeLayer: CardLayer | undefined;
   tags: string[];
@@ -68,9 +69,7 @@ export function CardBody(input: CardBodyProps) {
             setAudioTime={setAudioTime}
           />
         ) : isLottie ? (
-          <LottieCardBody
-            favorite={favorite} layerLocked={layerLocked} layerVis={layerVis} node={node}
-          />
+          <LottieCardBody favorite={favorite} layerLocked={layerLocked} layerVis={layerVis} node={node} />
         ) : isText ? (
           <TextCardBody layerVis={layerVis} node={node} props={props} setTextDraft={setTextDraft} textDraft={textDraft} textStyle={textStyle} zOf={zOf} />
         ) : isUi ? (

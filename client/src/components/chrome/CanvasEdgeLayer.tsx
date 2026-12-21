@@ -1,12 +1,11 @@
-// Canvas edge layer (v1.3.9 review split): edge paths, relation
-// labels and the "+" insert menu, split verbatim out of
-// CanvasWorld.tsx so every source file stays under the 700-line cap.
+// Canvas edge layer: edge paths, relation labels and the "+" insert menu, split verbatim out of CanvasWorld.tsx so
+// every source file stays under the 700-line cap.
 import { memo } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { clamp } from "../../lib/primitives";
 import { KIND_META } from "../../lib/kind-meta";
 import { edgeDisplayLabel } from "../../lib/node-utils";
-import { type Kind } from "../../lib/types";
+import type { Kind } from "../../lib/types";
 import { CANVAS_Z, ICON_SIZE } from "../../lib/tokens";
 import { MenuItem } from "../ui/Menu";
 import { IconButton, ToggleChip } from "../ui/Button";
@@ -53,9 +52,7 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
             className="pointer-events-auto cursor-pointer"
             onPointerDown={(e) => {
               if (
-                handToolRef.current ||
-                spaceDownRef.current ||
-                e.button === 1
+                handToolRef.current || spaceDownRef.current || e.button === 1
               )
                 return; // bubble to canvas: pan, don't select
               e.stopPropagation();
@@ -94,9 +91,7 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
             className={
               isSel
                 ? "edge-flow"
-                : edge.id === freshEdgeId
-                  ? "edge-draw"
-                  : undefined
+                : edge.id === freshEdgeId ? "edge-draw" : undefined
             }
             markerEnd="url(#edge-arrow)"
           />
@@ -129,11 +124,7 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
   {visibleEdges.map((edge) => {
     const g = edgePath(edge);
     if (!g || edge.id === selectedEdgeId) return null;
-    const label = edgeDisplayLabel(
-      edge,
-      nodeById.get(edge.fromId),
-      nodeById.get(edge.toId),
-    );
+    const label = edgeDisplayLabel(edge, nodeById.get(edge.fromId), nodeById.get(edge.toId),);
     if (!label) return null;
     return (
       <ToggleChip
@@ -163,17 +154,11 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
   {!readOnly &&
     visibleEdges.map((edge) => {
       const active =
-        edge.id === selectedEdgeId ||
-        edge.fromId === selectedId ||
-        edge.toId === selectedId;
+        edge.id === selectedEdgeId || edge.fromId === selectedId || edge.toId === selectedId;
       if (!active) return null;
       const g = edgePath(edge);
       if (!g) return null;
-      const label = edgeDisplayLabel(
-        edge,
-        nodeById.get(edge.fromId),
-        nodeById.get(edge.toId),
-      );
+      const label = edgeDisplayLabel(edge, nodeById.get(edge.fromId), nodeById.get(edge.toId),);
       const counter = clamp(1 / viewport.k, 0.4, 3.5);
       return (
         <div
@@ -193,9 +178,7 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
             aria-expanded={edgeInsertId === edge.id}
             title="在连线中间插入新卡"
             onClick={() =>
-              setEdgeInsertId((cur) =>
-                cur === edge.id ? null : edge.id,
-              )
+              setEdgeInsertId((cur) => cur === edge.id ? null : edge.id,)
             }
             variant="bordered" size={24} className="min-h-0"
           >

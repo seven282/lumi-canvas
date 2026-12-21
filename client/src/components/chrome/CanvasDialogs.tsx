@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { boardStateKey, type ExportScope } from "../../lib/app-shared";
+import { boardStateKey, type ShowNotice, type AddNodeFn, type UpdateNodeMutation, type BatchUpdateNodesMutation, type SetSelectedId, type SetIdState, type InvalidateBoard, type LogClient, type RevealSpot, type ExportZipFn, type SetBoolState, type IdFn, type NodeFn, type Setter, type VoidFn } from "../../lib/app-shared";
 import { stableDataHash, type OfflineQueueEntry } from "../../lib/reliability";
 import { hasCardImage } from "../../lib/card-layers";
 import { referenceNodeFor } from "../../lib/image-tools";
@@ -13,43 +13,42 @@ import { ImageEditor } from "../panels/ImageEditor";
 import { ImageRefineDialog } from "../panels/ImageRefineDialog";
 import { PngExportDialog } from "../panels/PngExportDialog";
 import { UiDesignEditor, serializeDesign, UiGenerateDialog, PrototypePreview, parseDesign } from "../panels/UiDesign";
-import { type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
-import { type Dispatch, type SetStateAction } from "react";
+import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { collectionCounts } from "../../lib/collections";
-import { type BatchDialogMode, type CanvasNode, type CanvasEdge } from "../../lib/types";
+import type { BatchDialogMode, CanvasNode, CanvasEdge, StringMap, NodeMap } from "../../lib/types";
 import type { AutoBackupPrefs } from "../../lib/prefs";
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 
 export const CanvasDialogs = memo(function CanvasDialogs(props: {
   activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
   activeBoardId: number | null;
-  addNode: (kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie", at?: { x: number; y: number; } | undefined, opts?: { data?: Record<string, string> | undefined; w?: number | undefined; h?: number | undefined; title?: string | undefined; } | undefined) => void;
+  addNode: AddNodeFn;
   angleNodeId: number | null;
   refineNodeId: number | null;
-  setRefineNodeId: Dispatch<SetStateAction<number | null>>;
+  setRefineNodeId: SetIdState;
   autoBackup: AutoBackupPrefs;
   batchDialog: BatchDialogMode | null;
-  batchUpdateNodes: UseMutationResult<{ ok: true; }, Error, { updates: { id: number; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; title?: string | undefined; color?: "orange" | "lime" | "blue" | "rose" | "violet" | "sand" | "teal" | "indigo" | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }[]; }, unknown>;
+  batchUpdateNodes: BatchUpdateNodesMutation;
   boardOpenMs: number | null;
   centerWorld: () => { x: number; y: number; };
   copyNodePack: (node: CanvasNode) => Promise<void>;
-  createAngleSlots: (character: CanvasNode) => Promise<Record<string, string>>;
+  createAngleSlots: (character: CanvasNode) => Promise<StringMap>;
   createSnapshot: UseMutationResult<{ snapshot: { id: number; boardId: number; name: string; kind: "auto" | "manual" | "before-restore"; nodeCount: number; edgeCount: number; createdAt: string; }; created: boolean; }, Error, string, unknown>;
   dataPanel: "trash" | "activity" | "backup" | "ops" | null;
   deleteSnapshot: UseMutationResult<{ ok: true; deleted: boolean; }, Error, number, unknown>;
   detectDuplicates: () => Promise<void>;
   edges: CanvasEdge[];
   exportBusy: string | null;
-  exportZip: (scope?: ExportScope | undefined, opts?: { directDownload?: boolean | undefined; } | undefined) => Promise<boolean>;
-  focusNode: (node: CanvasNode) => void;
+  exportZip: ExportZipFn;
+  focusNode: NodeFn;
   imageEditId: number | null;
   imageEditTab: "text" | "crop" | "upscale" | "annotate";
-  invalidateBoard: (reason: string) => void;
-  invalidateWorkspace: () => void;
+  invalidateBoard: InvalidateBoard;
+  invalidateWorkspace: VoidFn;
   patchBoard: PatchBoard;
-  logClient: (action: string, detail: string) => void;
-  markFreshNode: (id: number) => void;
-  nodeById: Map<number, CanvasNode>;
+  logClient: LogClient;
+  markFreshNode: IdFn;
+  nodeById: NodeMap;
   nodes: CanvasNode[];
   offlineQueue: OfflineQueueEntry[];
   openImageEditor: (id: number, tab?: "text" | "crop" | "upscale" | "annotate") => void;
@@ -61,29 +60,29 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
   readOnly: boolean;
   replayQueue: () => Promise<void>;
   restoreSnapshot: UseMutationResult<{ nodeCount: number; edgeCount: number; }, Error, number, unknown>;
-  revealSpot: (x: number, y: number, w: number, h: number) => void;
+  revealSpot: RevealSpot;
   runMultiAngle: (source: CanvasNode, angleKeys: string[]) => Promise<void>;
   saveAutoBackup: (next: AutoBackupPrefs) => void;
   selectedNodes: CanvasNode[];
   serverNodes: CanvasNode[];
-  setAngleNodeId: Dispatch<SetStateAction<number | null>>;
-  setBatchDialog: Dispatch<SetStateAction<BatchDialogMode | null>>;
-  setBoardId: Dispatch<SetStateAction<number | null>>;
-  setDataPanel: Dispatch<SetStateAction<"trash" | "activity" | "backup" | "ops" | null>>;
-  setImageEditId: Dispatch<SetStateAction<number | null>>;
-  setPngExportId: Dispatch<SetStateAction<number | null>>;
-  setPreviewId: Dispatch<SetStateAction<number | null>>;
-  setPrototypeStartId: Dispatch<SetStateAction<number | null>>;
-  setSelectedEdgeId: Dispatch<SetStateAction<number | null>>;
-  setSelectedId: (id: number | null) => void;
-  setShowHistory: Dispatch<SetStateAction<boolean>>;
-  setShowStory: Dispatch<SetStateAction<boolean>>;
-  setShowTemplates: Dispatch<SetStateAction<boolean>>;
-  setShowUiGenerate: Dispatch<SetStateAction<boolean>>;
-  setUiEditorId: Dispatch<SetStateAction<number | null>>;
-  setVariantNodeId: Dispatch<SetStateAction<number | null>>;
+  setAngleNodeId: SetIdState;
+  setBatchDialog: Setter<BatchDialogMode | null>;
+  setBoardId: SetIdState;
+  setDataPanel: Setter<"trash" | "activity" | "backup" | "ops" | null>;
+  setImageEditId: SetIdState;
+  setPngExportId: SetIdState;
+  setPreviewId: SetIdState;
+  setPrototypeStartId: SetIdState;
+  setSelectedEdgeId: SetIdState;
+  setSelectedId: SetSelectedId;
+  setShowHistory: SetBoolState;
+  setShowStory: SetBoolState;
+  setShowTemplates: SetBoolState;
+  setShowUiGenerate: SetBoolState;
+  setUiEditorId: SetIdState;
+  setVariantNodeId: SetIdState;
   showHistory: boolean;
-  showNotice: (text: string, opts?: { kind?: "success" | "error" | "info" | undefined; actionLabel?: string | undefined; onAction?: (() => void) | undefined; } | undefined) => void;
+  showNotice: ShowNotice;
   showStory: boolean;
   showTemplates: boolean;
   smoothMode: boolean;
@@ -91,7 +90,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
   snapshotsQuery: UseQueryResult<{ snapshots: { id: number; boardId: number; name: string; kind: "auto" | "manual" | "before-restore"; nodeCount: number; edgeCount: number; createdAt: string; }[]; total: number; }, Error>;
   toggleSmoothMode: (on: boolean) => void;
   uiEditorId: number | null;
-  updateNode: UseMutationResult<{ ok: true; updatedAt: string; }, Error, { id: number; title?: string | undefined; x?: number | undefined; y?: number | undefined; w?: number | undefined; h?: number | undefined; z?: number | undefined; color?: string | undefined; data?: Record<string, string> | undefined; expectedUpdatedAt?: string | undefined; }, unknown>;
+  updateNode: UpdateNodeMutation;
   variantInstruction: string;
   variantNodeId: number | null;
   visibleNodes: CanvasNode[];
@@ -148,12 +147,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
               focusNode(n);
             }}
             onEdit={
-              readOnly
-                ? undefined
-                : (n) => {
-                    setPreviewId(null);
-                    openImageEditor(n.id);
-                  }
+              readOnly ? undefined : (n) => { setPreviewId(null); openImageEditor(n.id); }
             }
             onExportPng={(n) => {
               setPreviewId(null);
@@ -313,9 +307,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
               saveAutoBackup({ ...autoBackup, ...patch })
             }
             onBackupNow={() => {
-              // Success-only bookkeeping (item 100), same as
-              // auto-backup: a failed pack must not read as
-              // backed up.
+              // Success-only bookkeeping, same as auto-backup: a failed pack must not read as backed up.
               void exportZip().then((ok) => {
                 const now = Date.now();
                 if (ok) {
@@ -330,11 +322,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
                   });
                   logClient("手动备份", `「${activeBoard?.name ?? "项目"}」资产包 ZIP 已下载到设备`);
                 } else {
-                  saveAutoBackup({
-                    ...autoBackup,
-                    lastAttemptAt: now,
-                    lastErrorAt: now,
-                  });
+                  saveAutoBackup({ ...autoBackup, lastAttemptAt: now, lastErrorAt: now, });
                   logClient("手动备份失败", `「${activeBoard?.name ?? "项目"}」资产包没打包成功`);
                 }
               });
@@ -423,11 +411,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
           <PrototypePreview
             screens={nodes
               .filter((n) => n.kind === "ui")
-              .map((n) => ({
-                nodeId: n.id,
-                title: n.title || "UI 画板",
-                design: parseDesign(n.data.uiDesign),
-              }))}
+              .map((n) => ({ nodeId: n.id, title: n.title || "UI 画板", design: parseDesign(n.data.uiDesign), }))}
             startNodeId={prototypeStartId}
             flowEdges={edges
               .filter((e) =>

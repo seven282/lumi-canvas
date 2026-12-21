@@ -1,11 +1,8 @@
-// AI 模型设置 (BYOK): own models for chat + video. Key is
-// write-only (masked hint); dirty drafts confirm discard.
+// AI 模型设置 (BYOK): own models for chat + video. Key is write-only (masked hint); dirty drafts confirm discard.
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
 import { FIELDS } from "../../lib/fields";
-import { AI_MODEL_CHANGED_EVENT, AI_PROVIDER_PRESETS, VIDEO_PROVIDER_PRESETS,
-  aiProviderPreset, applyProviderPreset, rememberedAiModelId, rememberAiModelId, videoErrorText,
-} from "../../lib/ai-models";
+import { AI_MODEL_CHANGED_EVENT, AI_PROVIDER_PRESETS, VIDEO_PROVIDER_PRESETS, aiProviderPreset, applyProviderPreset, rememberedAiModelId, rememberAiModelId, videoErrorText } from "../../lib/ai-models";
 import { Button, IconButton, TextButton } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { EmptyState, SkeletonRows } from "../ui/Feedback";
@@ -17,6 +14,7 @@ export { AiModelPicker, useAiModels, type AiModelConfig } from "./AiModelPicker"
 import { Check, Eye, EyeOff, Pencil, Plus, Trash2, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 interface Draft {
   id: number | null;
   version: number | null;
@@ -71,8 +69,8 @@ function serverFieldError(message: string): FieldErrors {
   return {};
 }
 export function AiModelSettings(props: {
-  onClose: () => void;
-  showNotice: (t: string) => void;
+  onClose: VoidFn;
+  showNotice: ShowNotice;
 }) {
   const queryClient = useQueryClient();
   const modelsQuery = useAiModels();
@@ -85,7 +83,7 @@ export function AiModelSettings(props: {
   const [showKey, setShowKey] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState<(() => void) | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState<(VoidFn) | null>(null);
   const [confirmHost, setConfirmHost] = useState("");
   const [activeId, setActiveId] = useState<number | null>(rememberedAiModelId);
   const autoOpened = useRef(false);
@@ -115,8 +113,7 @@ export function AiModelSettings(props: {
     window.addEventListener(AI_MODEL_CHANGED_EVENT, sync);
     return () => window.removeEventListener(AI_MODEL_CHANGED_EVENT, sync);
   }, []);
-  // Form opens below the list: scroll to it; focus name only
-  // on fine pointers (no keyboard jump on touch).
+  // Form opens below the list: scroll to it; focus name only on fine pointers (no keyboard jump on touch).
   useEffect(() => {
     if (!draft) return;
     formRef.current?.scrollIntoView({ block: "nearest" });
@@ -131,11 +128,7 @@ export function AiModelSettings(props: {
         model: d.model.trim(), apiKey: d.apiKey.trim(),
       }),
     onSuccess: (r, d) => {
-      setModels(
-        d.id == null
-          ? [...models, r.model]
-          : models.map((m) => (m.id === r.model.id ? r.model : m)),
-      );
+      setModels(d.id == null ? [...models, r.model] : models.map((m) => (m.id === r.model.id ? r.model : m)),);
       closeDraft();
       if (d.id == null) {
         rememberAiModelId(r.model.id);
@@ -174,10 +167,7 @@ export function AiModelSettings(props: {
   });
   const test = useMutation({
     mutationFn: (d: Draft) =>
-      api.testAiModel({
-        id: d.id, baseUrl: d.baseUrl.trim(),
-        model: d.model.trim(), apiKey: d.apiKey.trim(),
-      }),
+      api.testAiModel({ id: d.id, baseUrl: d.baseUrl.trim(), model: d.model.trim(), apiKey: d.apiKey.trim(), }),
     onSuccess: (r, d) => {
       if (!draftRef.current || fingerprint(draftRef.current) !== fingerprint(d)) return;
       setTestNote({
@@ -187,17 +177,12 @@ export function AiModelSettings(props: {
     },
     onError: (e, d) => {
       if (!draftRef.current || fingerprint(draftRef.current) !== fingerprint(d)) return;
-      setTestNote({
-        ok: false,
-        text: e instanceof Error ? e.message : "测试失败，请再试一次",
-      });
+      setTestNote({ ok: false, text: e instanceof Error ? e.message : "测试失败，请再试一次", });
     },
   });
   const busy = save.isPending || remove.isPending || test.isPending || clearKeys.isPending;
   function focusFirst(errors: FieldErrors) {
-    const first = (["name", "baseUrl", "model", "apiKey"] as Field[]).find(
-      (f) => errors[f],
-    );
+    const first = (["name", "baseUrl", "model", "apiKey"] as Field[]).find((f) => errors[f],);
     if (first) fieldRefs.current[first]?.focus({ preventScroll: true });
   }
   function closeDraft() {
@@ -332,9 +317,7 @@ export function AiModelSettings(props: {
                 onClick={(e) => openDraft(emptyDraft(), e.currentTarget)}>
                 <Plus size={ICON_SIZE.sm} /> 添加模型
               </Button>
-              {models.length >= 10 && (
-                <span className="text-xs text-dim">已配 {models.length}/12 个</span>
-              )}
+              {models.length >= 10 && (<span className="text-xs text-dim">已配 {models.length}/12 个</span>)}
               {models.some((m) => m.keyHint) && !confirmClear && (
                 <TextButton tone="danger" className="ml-auto" disabled={busy}
                   aria-label="清空全部 Key" onClick={() => setConfirmClear(true)}>
@@ -386,14 +369,10 @@ export function AiModelSettings(props: {
                 value={draft.provider}
                 onChange={(e) => patch(applyProviderPreset(draft, e.target.value))}>
                 <optgroup label="对话模型">
-                  {AI_PROVIDER_PRESETS.map((p) => (
-                    <option key={p.key} value={p.key}>{p.label}</option>
-                  ))}
+                  {AI_PROVIDER_PRESETS.map((p) => (<option key={p.key} value={p.key}>{p.label}</option>))}
                 </optgroup>
                 <optgroup label="图生视频模型">
-                  {VIDEO_PROVIDER_PRESETS.map((p) => (
-                    <option key={p.key} value={p.key}>{p.label}</option>
-                  ))}
+                  {VIDEO_PROVIDER_PRESETS.map((p) => (<option key={p.key} value={p.key}>{p.label}</option>))}
                 </optgroup>
               </Select>
             </FormField>
@@ -474,9 +453,7 @@ export function AiModelSettings(props: {
                 卡片上下文将发送到 {confirmHost}，确认无误再点一次保存。
               </p>
             )}
-            {error && (
-              <p className="text-sm text-danger" role="alert">{error}</p>
-            )}
+            {error && (<p className="text-sm text-danger" role="alert">{error}</p>)}
             {testNote && (
               <p className={`flex items-start gap-1.5 text-sm ${
                   testNote.ok ? "text-success" : "text-danger"

@@ -1,8 +1,7 @@
-// AI chat sent-log + assistant result (v1.4.0 split from
-// AiChatComposer.tsx): write-back / create-shots / save-note.
-import { copyText } from "../../lib/app-shared";
+// AI chat sent-log + assistant result: write-back / create-shots / save-note.
+import { copyText, type ShowNotice, type VoidFn } from "../../lib/app-shared";
 import { ICON_SIZE } from "../../lib/tokens";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
 import { LoadingState, Spinner } from "../ui/Feedback";
 import { Clapperboard } from "lucide-react";
@@ -31,10 +30,10 @@ export function AiChatResult(props: {
   aiResult: AiChatResultData | null;
   aiNode: CanvasNode | null;
   aiCreatingShots: boolean;
-  writeBackAi: () => void;
+  writeBackAi: VoidFn;
   createAiShots: () => Promise<void>;
   saveAiAsNote: () => Promise<void>;
-  showNotice: (t: string) => void;
+  showNotice: ShowNotice;
 }) {
   const { sentLog, aiResult, aiNode, aiCreatingShots, writeBackAi, createAiShots, saveAiAsNote, showNotice } = props;
   return (
@@ -56,9 +55,7 @@ export function AiChatResult(props: {
               </p>
             </div>
           ))}
-          {props.aiPending && (
-            <LoadingState label="AI 正在看这张卡…" className="text-xs" />
-          )}
+          {props.aiPending && (<LoadingState label="AI 正在看这张卡…" className="text-xs" />)}
           {aiResult && aiNode && aiResult.nodeId === aiNode.id && (
             <div className="rounded-card bg-surface-2 p-2.5">
               {aiResult.text && (
@@ -105,11 +102,7 @@ export function AiChatResult(props: {
                       disabled={aiCreatingShots}
                       onClick={() => void createAiShots()}
                     >
-                      {aiCreatingShots ? (
-                        <Spinner size={ICON_SIZE.xs} />
-                      ) : (
-                        <Clapperboard size={ICON_SIZE.xs} />
-                      )}
+                      {aiCreatingShots ? (<Spinner size={ICON_SIZE.xs} />) : (<Clapperboard size={ICON_SIZE.xs} />)}
                       创建 {aiResult.shots.length} 张镜头卡
                     </Button>
                   )}
@@ -124,11 +117,7 @@ export function AiChatResult(props: {
                     <Button variant="surface" size="sm" className="min-h-0"
                       aria-label="复制 AI 结果"
                       onClick={() =>
-                        void copyText(aiResult.text).then((ok) =>
-                          showNotice(
-                            ok ? "已复制" : "复制失败，请手动选中",
-                          ),
-                        )
+                        void copyText(aiResult.text).then((ok) => showNotice(ok ? "已复制" : "复制失败，请手动选中",),)
                       }
                     >
                       复制

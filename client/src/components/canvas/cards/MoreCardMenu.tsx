@@ -4,9 +4,10 @@ import { isPinned } from "../../../lib/node-utils";
 import { FavoriteStar } from "../../ui/Feedback";
 import { MenuItem, MenuDivider, MenuGroup, MenuPanel } from "../../ui/Menu";
 import { Expand, WandSparkles, Copy, Link2, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
-import { type Dispatch, type SetStateAction } from "react";
-import { type NodeCardProps } from "../NodeCard";
-import { type CanvasNode } from "../../../lib/types";
+
+import type { NodeCardProps } from "../NodeCard";
+import type { CanvasNode } from "../../../lib/types";
+import type { SetBoolState } from "../../../lib/app-shared";
 
 export function MoreCardMenu(input: {
   menuUp: boolean;
@@ -24,9 +25,9 @@ export function MoreCardMenu(input: {
   moreOpen: boolean;
   node: CanvasNode;
   props: NodeCardProps;
-  setConfirmDelete: Dispatch<SetStateAction<boolean>>;
-  setConfirmDeleteGroup: Dispatch<SetStateAction<boolean>>;
-  setMoreOpen: Dispatch<SetStateAction<boolean>>;
+  setConfirmDelete: SetBoolState;
+  setConfirmDeleteGroup: SetBoolState;
+  setMoreOpen: SetBoolState;
 }) {
   const {
     menuUp, menuMaxH, confirmDelete, confirmDeleteGroup, copyInBar, favorite, hasImage,
@@ -42,11 +43,7 @@ export function MoreCardMenu(input: {
                   tone="dark" layer="rail" flipUp={menuUp} className={`right-0 overflow-y-auto whitespace-normal ${
                     menuUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
                   }`}
-                  style={{
-                    width: 224,
-                    maxHeight: menuMaxH,
-                    transformOrigin: menuUp ? "100% 100%" : "100% 0",
-                  }}
+                  style={{ width: 224, maxHeight: menuMaxH, transformOrigin: menuUp ? "100% 100%" : "100% 0", }}
                 >
                   {hasCardImage(node) && (
                     <MenuItem type="button" role="menuitem" aria-label="放大预览图片"  onClick={() => { setMoreOpen(false); props.onPreview(); }}>

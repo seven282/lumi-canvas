@@ -1,10 +1,8 @@
-// Batch edit dialog （批量重命名/智能命名/标签/收藏夹/颜色/尺寸，
-// v1.3.2 split from GenerateDialogs): one dialog, one mode at a
-// time; patch building stays in lib/batch-edit + lib/smart-name.
+// Batch edit dialog （批量重命名/智能命名/标签/收藏夹/颜色/尺寸): one dialog, one mode at a time; patch building stays in
+// lib/batch-edit + lib/smart-name.
 import { useState } from "react";
-import { batchTags } from "../../lib/batch-edit";
+import { batchTags, COLOR_MARKS, batchRenameTitles, batchResizePatches, colorMarkPatches, type BatchResizeMode } from "../../lib/batch-edit";
 import { parseTags } from "../../lib/primitives";
-import { COLOR_MARKS, batchRenameTitles, batchResizePatches, colorMarkPatches, type BatchResizeMode } from "../../lib/batch-edit";
 import { CARD_COLORS } from "../../lib/tokens";
 import { tagsOf } from "../../lib/node-utils";
 import { suggestedBatchTags } from "../../lib/smart-assets";
@@ -12,9 +10,9 @@ import { collectionPatches } from "../../lib/collections";
 import { smartNamePlan, smartNameSummary } from "../../lib/smart-name";
 import { sizeExtendPlan } from "../../lib/size-extend";
 import { AiRenameBlock, ExtendSection } from "./BatchEditExtras";
-import { nodeToFull } from "../../lib/app-shared";
+import { nodeToFull, type VoidFn } from "../../lib/app-shared";
 import { api } from "../../api";
-import type { BatchDialogMode, CanvasNode } from "../../lib/types";
+import type { BatchDialogMode, CanvasNode, StringMap } from "../../lib/types";
 import { Button, SwatchButton } from "../ui/Button";
 import { Chip, Field } from "../ui/Form";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -25,10 +23,10 @@ export function BatchEditDialog(props: {
   nodes: CanvasNode[];
   /** Existing collection names on this board （收藏夹）. */
   collections?: string[];
-  onClose: () => void;
-  /** 尺寸延展落卡后通知外层刷新 + 提示 (v1.4.6). */
+  onClose: VoidFn;
+  /** 尺寸延展落卡后通知外层刷新 + 提示. */
   onExtended?: (created: CanvasNode[]) => void;
-  onApply: (updates: { id: number; title?: string; data?: Record<string, string>; color?: "orange" | "lime" | "blue" | "rose" | "violet" | "sand" | "teal" | "indigo"; w?: number; h?: number }[]) => void;
+  onApply: (updates: { id: number; title?: string; data?: StringMap; color?: "orange" | "lime" | "blue" | "rose" | "violet" | "sand" | "teal" | "indigo"; w?: number; h?: number }[]) => void;
 }) {
   const [prefix, setPrefix] = useState("");
   const [suffix, setSuffix] = useState("");

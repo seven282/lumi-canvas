@@ -1,11 +1,10 @@
-import { memo } from "react";
+import { memo, type Dispatch, type SetStateAction } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import { type OfflineQueueEntry } from "../../lib/reliability";
+import type { OfflineQueueEntry } from "../../lib/reliability";
 import { KIND_META } from "../../lib/kind-meta";
 import { Archive, AlertTriangle, BellRing, X, WifiOff } from "lucide-react";
-import { type Dispatch, type SetStateAction } from "react";
-import { type CanvasNode } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
 import { Button, IconButton } from "../ui/Button";
 
 export const CanvasBanners = memo(function CanvasBanners(props: {
@@ -19,17 +18,16 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
   setTextToolArmed: Dispatch<SetStateAction<boolean>>;
   textToolArmed: boolean;
   usingCache: boolean;
-  /** Backup reminder （备份提醒， v1.3.0): label when due, else null. */
+  /** Backup reminder （备份提醒): label when due, else null. */
   backupReminderLabel: string | null;
   onOpenBackup: () => void;
   onDismissBackupReminder: () => void;
-  /** Card reminder （卡片提醒， v1.3.1): label when due, else null. */
+  /** Card reminder （卡片提醒): label when due, else null. */
   cardReminderLabel: string | null;
   onOpenCalendar: () => void;
   onDismissCardReminder: () => void;
-  /** Sync conflict （同步冲突）: server card count when another
-   *  device updated the board, else null. Lives in this stack
-   *  (review 149) instead of its own absolute anchor. */
+  /** Sync conflict （同步冲突）: server card count when another device updated the board, else null. Lives in this stack
+   *  instead of its own absolute anchor. */
   syncConflictNodeCount: number | null;
   syncConflictUpdatedAt: string;
   onSyncRefresh: () => void;
@@ -41,9 +39,8 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
     !isOnline || usingCache || offlineQueue.length > 0 ||
     backupReminderLabel != null || cardReminderLabel != null;
   if (!anyBanner) return null;
-  // One vertical stack for every banner (review 149): sync
-  // conflict first, then offline, connect/text hints, reminders.
-  // The stack shares the chrome content-top slot (v1.6.68).
+  // One vertical stack for every banner: sync conflict first, then offline, connect/text hints, reminders. The
+  // stack shares the chrome content-top slot.
   return (
     <div className="chrome-banner-stack absolute left-2 right-2 z-banner-stack mx-auto flex w-fit max-w-gutter flex-col items-center gap-2">
         {syncConflictNodeCount != null && (

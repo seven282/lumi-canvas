@@ -1,4 +1,4 @@
-// Top bar (review items 80-85/90/91/94): project identity on
+// Top bar: project identity on
 import { memo } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { ChevronDown, History, LayoutGrid } from "lucide-react";

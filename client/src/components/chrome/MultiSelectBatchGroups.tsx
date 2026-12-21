@@ -1,6 +1,5 @@
-// Multi-select batch groups （状态标记/批量扩图/批量风格统一/生成
-// 尺寸， v1.3.2 split from MultiSelectBar): the preset-driven
-// groups at the bottom of the 更多 menu, one entry each.
+// Multi-select batch groups （状态标记/批量扩图/批量风格统一/生成 尺寸): the preset-driven groups at the bottom of the 更多 menu, one
+// entry each.
 import { Expand, Palette, Scaling, X } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { CARD_STATUSES, type CardStatusKey } from "../../lib/card-status";
