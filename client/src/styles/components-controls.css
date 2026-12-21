@@ -13,7 +13,7 @@
   line-height: 1.25;
 }
 .ui-btn-surface { background: var(--surface); color: var(--text); }
-.ui-btn-danger { background: var(--danger); color: var(--on-solid); }
+.ui-btn-danger { background: var(--danger-fill); color: var(--on-solid); }
 /* Batch 4 pill surfaces: soft-danger retry/delete, dark-preview overlay, floating glass capsule. */
 .ui-btn-dangerSoft { background: var(--danger-soft); color: var(--danger); }
 @media (hover: hover) { .ui-btn-dangerSoft:hover { filter: brightness(0.97); } }

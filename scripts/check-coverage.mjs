@@ -14,7 +14,11 @@
 //   ratcheted (only ever lowered), so no single file can
 //   quietly collapse while the average holds.
 // Floors ratchet only up as coverage improves, never lower
-// a floor to make a red build green.
+// a floor to make a red build green. 455-458/461: enumeration
+// fixed for `export async function` (9 lib files/1487 lines were
+// invisible), server-all + total tiers added (App/main/privileged
+// included), pure-type/props files listed by name instead of
+// silently excluded; every tier prints its gap to the 95% target.
 // Tiers (items 16/144): components+hooks, components and
 // hooks alone, and server/actions are enumerated the same
 // way instead of being invisible. Floors are enforced and
@@ -29,18 +33,21 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ensureSdkStub } from "./sdk-stub.mjs";
 
-const FLOOR = { lines: 83.6, funcs: 84.9 }; // #394 v1.6.61 measured 84.19/85.46, floor = measured-0.5
-const LOW_FILE_CAP = 15; // v1.6.54 measured 15 // core files under 50% lines, only down
+const FLOOR = { lines: 84.8, funcs: 85.7 }; // 456/457 measured 85.33/86.26 (async files in + pack tests), floor = measured-0.5
+const LOW_FILE_CAP = 15; // 457: pack/canvas tests brought 22 -> 15; only down
 const TIER_ENFORCE = true; // v1.6.35 (items 16/93/144): tiers ratchet like core
 /** @type {Record<string,{lines:number,funcs:number}>} */ const TIER_FLOORS = {
   // CI #217 variance ate a hugging margin — floors keep >0.5
   // under measured. #394 v1.6.61: 8.89/8.11, 8.53/5.87,
   // 9.98/14.74, 94.21/94.54 — component/hook tiers sit <0.5
   // above floors, so they hold; only core stepped up.
-  "components+hooks": { lines: 9.4, funcs: 8.2 }, // #418 v1.6.68 measured 9.98/8.79
-  components: { lines: 9.4, funcs: 6.3 }, // measured 10.05/6.92
-  hooks: { lines: 9.4, funcs: 14.3 },
-  "server/actions": { lines: 93, funcs: 92 },
+  "components+hooks": { lines: 11.3, funcs: 9.6 }, // #418 v1.6.71 measured 11.87/10.14
+  components: { lines: 11.9, funcs: 8.1 }, // #418 v1.6.71 measured 12.46/8.62
+  hooks: { lines: 9.5, funcs: 14.3 }, // 455 measured 10.06/14.84
+  "server/actions": { lines: 93.5, funcs: 95 }, // 458 measured 94.04/97.27
+  "server-all": { lines: 91.7, funcs: 92.5 }, // 458 measured 92.25/93.02
+  total: { lines: 48.1, funcs: 47.9 }, // 455 measured 48.67/48.47, gap to 95 disclosed
+  entry: { lines: 0, funcs: 0 }, // App/main/privileged: report-only until DOM tests
 };
 const root = new URL("..", import.meta.url).pathname;
 
@@ -76,7 +83,7 @@ const coreFiles = readdirSync(libDir)
     // punish a file for being types.
     const text = readFileSync(join(root, file), "utf8");
     return (
-      /export\s+(const|function|class|let)\b/.test(text) ||
+      /export\s+(async\s+)?(const|function|class|let)\b/.test(text) ||
       /export\s*\{[^}]*\}(?!\s*from)/.test(
         text.replace(/export\s+type\s*\{[^}]*\}/g, ""),
       )
@@ -136,14 +143,24 @@ if (core.low.length > LOW_FILE_CAP) {
 // Type-only modules excluded from tiers too (review #419:
 // leaf props types have nothing to cover).
 /** @param {string} f */ const hasRuntime = (f) =>
-  /export\s+(const|function|class|let)\b/.test(readFileSync(join(root, f), "utf8"));
+  f === "client/src/main.tsx" || // entry: side effects, no exports
+  /export\s+(async\s+)?(const|function|class|let)\b/.test(readFileSync(join(root, f), "utf8"));
 const compFiles = walk("client/src/components").filter(isSource).filter(hasRuntime);
 const hookFiles = walk("client/src/hooks").filter(isSource).filter(hasRuntime);
+const allSource = [...walk("client/src"), ...walk("server/src")].filter(isSource);
+const runtimeFiles = allSource.filter(hasRuntime);
+// 461: pure-type/props files are named in the report, not silently dropped.
+const pureTypeFiles = allSource.filter((f) => !hasRuntime(f));
+if (runtimeFiles.length + pureTypeFiles.length !== allSource.length)
+  problems.push("覆盖率枚举断言失败：运行时+纯类型 != 全部源码文件");
 /** @type {[string,ReturnType<typeof measure>][]} */ const tiers = [
   ["components+hooks", measure([...compFiles, ...hookFiles])],
   ["components", measure(compFiles)],
   ["hooks", measure(hookFiles)],
   ["server/actions", measure(walk("server/src/actions").filter(isSource))],
+  ["server-all", measure(walk("server/src").filter(isSource).filter(hasRuntime))],
+  ["total", measure(runtimeFiles)],
+  ["entry", measure(["client/src/App.tsx", "client/src/main.tsx", "server/src/privileged.ts"])],
 ];
 for (const [name, tier] of tiers) {
   const floor = TIER_FLOORS[name] ?? { lines: 0, funcs: 0 };
@@ -184,7 +201,7 @@ for (const [name, tier] of tiers) {
   const floor = TIER_FLOORS[name] ?? { lines: 0, funcs: 0 };
   console.log(
     `覆盖率报表 ${name}（${tier.files} 文件全枚举${TIER_ENFORCE ? "" : "，只报不拦"}）：` +
-      `行 ${tier.lines.toFixed(2)}%、函数 ${tier.funcs.toFixed(2)}%（记录下限 ${floor.lines}/${floor.funcs}），` +
+      `行 ${tier.lines.toFixed(2)}%、函数 ${tier.funcs.toFixed(2)}%（记录下限 ${floor.lines}/${floor.funcs}，距95%差 ${(95 - tier.lines).toFixed(2)}pp），` +
       `低于 50% 的文件 ${tier.low.length} 个`,
   );
   if (tier.low.length) console.log(`  ${name} 低覆盖文件（<50% 行）：${tier.low.join("、")}`);
@@ -195,3 +212,6 @@ if (core.low.length > 0) {
 if (core.missing.length > 0) {
   console.log(`未被测试触达（按 0% 计）：${core.missing.join("、")}`);
 }
+
+console.log(`纯类型/props 文件（${pureTypeFiles.length} 个，无运行时代码，契约靠 typecheck+报表披露）：${pureTypeFiles.join("、")}`);
+console.log(`枚举断言：运行时 ${runtimeFiles.length} + 纯类型 ${pureTypeFiles.length} = 源码 ${allSource.length}`);

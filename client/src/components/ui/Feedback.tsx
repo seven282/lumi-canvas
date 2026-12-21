@@ -1,5 +1,5 @@
 // Unified feedback pieces: spinner, skeletons, empty state, favourite star, toast. One shape each, everywhere.
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { AlertTriangle, Check, Info, Loader2, Star, X } from "lucide-react";
 import { Button, IconButton } from "./Button";
@@ -21,6 +21,24 @@ export function FavoriteStar(props: {
       className={`${filled ? "fill-favorite text-favorite" : "fill-none"}${props.className ? ` ${props.className}` : ""}`}
     />
   );
+}
+
+
+const BADGE_TONES = {
+  neutral: "bg-surface-2 text-dim", accent: "bg-accent-soft text-accent",
+  success: "bg-success-soft text-success", warning: "bg-warning-soft text-warning",
+  danger: "bg-danger-soft text-danger", info: "bg-info-soft text-info",
+  overlay: "bg-overlay text-on-solid", accentSolid: "bg-accent text-on-accent",
+} as const;
+export type BadgeTone = keyof typeof BADGE_TONES;
+/** Read-only pill badge; layout/position via className. */
+export function Badge({ tone = "neutral", size = "sm", className = "", ...rest }:
+  HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTone; size?: "xs" | "sm" }) {
+  return <span {...rest} className={`inline-flex items-center gap-1 rounded-full text-caption font-medium ${size === "xs" ? "px-1.5 py-px" : "px-2 py-0.5"} ${BADGE_TONES[tone]}${className ? ` ${className}` : ""}`} />;
+}
+/** Hairline divider; length/visibility via className. */
+export function Divider({ vertical = false, className = "" }: { vertical?: boolean; className?: string }) {
+  return <span aria-hidden="true" className={`${vertical ? "mx-0.5 h-4 w-px" : "my-1 h-px"} shrink-0 bg-border${className ? ` ${className}` : ""}`} />;
 }
 
 /** Loading spinner — the one spinning icon in the app. Review #411: every hand-written spinner carries status
@@ -171,7 +189,7 @@ export function Toast(props: {
       aria-live={notice.kind === "error" ? "assertive" : "polite"}
       className={`${props.leaving ? "toast-out leaving" : "toast-in"} absolute bottom-38 left-2 right-2 z-toast mx-auto flex w-fit max-w-gutter items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-sm font-medium shadow-xl sm:bottom-24 ${
         notice.kind === "error"
-          ? "bg-danger text-on-solid"
+          ? "bg-danger-fill text-on-solid"
           : "bg-text text-bg"
       }`}
     >

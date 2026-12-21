@@ -16,9 +16,14 @@
 | `renameBoard` | 给项目画布改名。 |
 | `deleteBoard` | 删除一个项目画布；整项目先进回收站，可恢复，彻底删除才清图片。 |
 | `getBoard` | 读取一个画布的全部卡片与连线。 |
-| `getBoardViewport` | 按世界坐标范围分页读取画布一角的卡片与连线（平移增量同步用；整板读取仍走 getBoard）。 |
 | `replaceBoardState` | 把画布恢复成一份完整状态（撤销/重做用，保留卡片 id 与图片）。 |
 | `importBoard` | 导入导出的项目 JSON，新建一个项目画布并恢复卡片与连线（图片不随 JSON 导入，需按资产包重新上传）。 |
+
+## 视口切片（`server/src/actions/boards-viewport.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `getBoardViewport` | 按世界坐标范围分页读取画布一角的卡片与连线（平移增量同步用；整板读取仍走 getBoard）。 |
 
 ## 版本快照（`server/src/actions/boards-snapshots.ts`）
 

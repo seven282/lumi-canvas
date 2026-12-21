@@ -3,6 +3,7 @@
 // ops-trash). This entry only merges them — docs/COMPONENTS.md.
 import type { ActionsModule } from "@hatch/space-sdk";
 import { boardActions } from "./actions/boards";
+import { boardViewportActions } from "./actions/boards-viewport";
 import { boardSnapshotActions } from "./actions/boards-snapshots";
 import { nodeActions } from "./actions/nodes";
 import { nodeEdgeActions } from "./actions/nodes-edges";
@@ -24,7 +25,7 @@ import { guardActions } from "./viewer-guard";
 // Viewer-role guard (item 64): view-role connections are
 // refused write actions server-side; see viewer-guard.ts.
 export const Actions = guardActions({
-  ...boardActions, ...boardSnapshotActions, ...nodeActions, ...nodeEdgeActions,
+  ...boardActions, ...boardViewportActions, ...boardSnapshotActions, ...nodeActions, ...nodeEdgeActions,
   ...nodeCloneActions, ...mediaActions, ...generationActions,
   ...generationPlaceActions, ...libraryActions, ...aiActions,
   ...opsActions, ...opsTrashActions, ...bookmarkActions,

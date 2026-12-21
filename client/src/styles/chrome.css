@@ -200,15 +200,7 @@
     min-width: var(--touch);
     min-height: var(--touch);
   }
-  .chrome-zoom button::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: var(--touch);
-    height: var(--touch);
-    transform: translate(-50%, -50%);
-  }
+  /* Zoom segments are real 44px boxes below; no ::after hit expansion (adjacent segments overlapped). */
   /* #383: 16px on coarse pointers incl. bare inputs, so iOS never auto-zooms on focus. Unlayered on purpose: the
      components-layer copy lost to text-sm/text-body utilities. Inline fontSize (text-card WYSIWYG) still wins and
      stays exempt. */
@@ -226,16 +218,13 @@
   /* Raw buttons reach 44px height on coarse pointers (height only — width would reflow dense rows). */
 }
 
-/* Main chrome 44px touch targets, coarse pointers only. Zoom segments stay 40px visual (9x44 overflows
-   phones);::after expands hit width to 44px. */
+/* Main chrome 44px touch targets, coarse pointers only. Zoom segments are real 44px boxes (undo/redo hide on phones, so the bar fits). */
 @media (pointer: coarse) {
   .chrome-zoom button {
     position: relative;
     min-height: var(--touch);
-    /* Zoom segments keep 32px visual width so the bar and the AI capsule share a 390px phone row;::after above
-       expands hit width to 44px. */
-    min-width: var(--s8);
-    width: var(--s8);
+    min-width: var(--touch);
+    width: var(--touch);
   }
-  .chrome-zoom .tabular-nums { width: auto; min-width: var(--s10); }
+  .chrome-zoom .tabular-nums { width: auto; min-width: var(--touch); }
 }

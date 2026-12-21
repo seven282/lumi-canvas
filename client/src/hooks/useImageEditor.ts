@@ -10,7 +10,7 @@ import { blobToBase64, canvasToUpload, referencePayloadFor } from "../lib/image-
 import { type Annotation, type ImageTextLayer, loadImageElement, parseAnnotations } from "../lib/image-hash-annotations";
 
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
-import type { ImageEditorProps } from "../components/panels/ImageEditor";
+import type { ImageEditorProps } from "../components/panels/ImageEditorProps";
 import { paintBrushStrokes, type BrushStroke } from "../lib/brush-paint";
 
 import { patchOrRefetch } from "../lib/board-patch";

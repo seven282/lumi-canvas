@@ -66,8 +66,7 @@ export type IconButtonVariant =
   | "toolbar";
 export type IconButtonSize = 16 | 24 | 28 | 32 | 36 | 40 | 44;
 
-/** Icon-only button, one spec per surface. `size` = desktop box px (36); under 36 is dense (coarse pointers keep
- *  width, 44px min-height applies). `active` is visual; `filled` = solid accent fill (orthogonal to variant);
+/** Icon-only button, one spec per surface. `size` = desktop box px (36); under 36 is dense (coarse pointers get a real 44px box, incl. size 16). `active` is visual; `filled` = solid accent fill (orthogonal to variant);
  *  callers keep aria-pressed/expanded. Always aria-label. */
 export function IconButton({
   variant = "ghost",
@@ -103,7 +102,7 @@ export function IconButton({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      style={{ "--ib-size": `${size}px`, ...(size === 16 ? { minHeight: 0 } : {}), ...(width ? { width } : {}), ...style } as React.CSSProperties}
+      style={{ "--ib-size": `${size}px`, ...(width ? { width } : {}), ...style } as React.CSSProperties}
       className={`${base}${
         shape !== "round" ? ` ui-icon-${shape}` : ""
       }${size < 36 || variant === "toolbar" ? " ui-icon-dense" : ""}${

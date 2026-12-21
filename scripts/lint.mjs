@@ -245,7 +245,7 @@ const srcFiles = [
   ["client/src/components/panels/PromptStructured.tsx", 60],
   ["client/src/components/panels/SmartAlbumGrid.tsx", 80],
   ["server/src/shared.ts", 560], // v1.3.9 shared-generation split
-  ["server/src/shared-ops.ts", 118], // review11 rate-limit split
+  ["server/src/shared-ops.ts", 118], ["server/src/shared-ops-record.ts", 79], // review14 ops split
   // v1.3.9 review splits: the ten >700-line files split under the
   // new 700 cap; new modules ratcheted at birth.
   ["client/src/lib/reliability.ts", 405],
@@ -452,7 +452,7 @@ checkInteractionAndNative({ root, srcFiles, fail });
   // interpolated Chinese templates had no English-mode
   // coverage guarantee. Split on ${...} and check each
   // Chinese fragment against the glossary; dirty fragments
-  // are ratcheted (measured 62 when this landed, only down).
+  // are ratcheted (62 at landing, paid to 0 in #447; stay 0).
   const fragments = new Set();
   for (const file of srcFiles) {
     if (!file.startsWith("client/src/") || /i18n/.test(file)) continue;
@@ -469,7 +469,7 @@ checkInteractionAndNative({ root, srcFiles, fail });
   for (const frag of fragments) {
     if (/[\u4e00-\u9fff]/.test(translate(frag))) dirtyFragments += 1;
   }
-  const DIRTY_FRAGMENT_CAP = 62;
+  const DIRTY_FRAGMENT_CAP = 0;
   if (dirtyFragments > DIRTY_FRAGMENT_CAP) {
     fail(
       "client/src/lib/i18n-glossary.ts",
@@ -616,7 +616,7 @@ checkInteractionAndNative({ root, srcFiles, fail });
     const bigFiles = srcFiles.filter(
       (f) => readSrc(f).split("\n").length - 1 > 550,
     ).length;
-    ratchet("near-cap-files", bigFiles, 6, // review #349 v1.6.54: server core media-sniff 拆分后
+    ratchet("near-cap-files", bigFiles, 0, // #420 v1.6.70 App/CardTopBar split under 550, 2->0
       ">550 行源文件成簇，拆分后下调棘轮，不要只防增长不促拆分");
   }
   // boards.rev bump must commit in the same batch as the main

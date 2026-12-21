@@ -1,6 +1,6 @@
 // Dialogue timing / subtitles / audio mix: pure functions, re-exported by video.ts.
 import { cleanText as clean } from "./primitives";
-import type { CardData } from "./video";
+import type { CardData } from "./video-types";
 
 /* ---- Dialogue timing （台词配音 / 字幕时间轴） --- */
 

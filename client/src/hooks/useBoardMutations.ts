@@ -7,7 +7,7 @@ import { findFreeSpotNear } from "../lib/layout-smart"; import { attachGenerated
 import { useMutation } from "@tanstack/react-query";
 import { useSnapshotMutations } from "./useSnapshotMutations";
 import { useCallback } from "react";
-import type { BoardActionsProps } from "./useBoardActions";
+import type { BoardActionsProps } from "./board-actions-props";
 export function useBoardMutations(props: BoardActionsProps) {
   const {
     activeBoardId, boardQuery, connectFromId, flushInspector, invalidateBoard, patchBoard, lastSavedUpdatedAtRef,
@@ -211,7 +211,10 @@ export function useBoardMutations(props: BoardActionsProps) {
     },
     onError: (e, args) =>
       showError(e instanceof Error ? e.message : "生成失败，请换个描述再试", () => generateFromCard.mutate(args),),
-    onSettled: () => setGeneratingId(null),
+    onSettled: () => {
+      setGeneratingId(null);
+      void queryClient.invalidateQueries({ queryKey: ["generation-stats"] });
+    },
   });
 
   const batchUpdateNodes = useMutation({

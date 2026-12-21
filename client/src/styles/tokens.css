@@ -56,7 +56,7 @@
   --color-accent-soft: var(--accent-soft); --color-bar-danger: var(--bar-danger); --color-bg: var(--bg);
   --color-cat-green: var(--cat-green); --color-cat-indigo: var(--cat-indigo); --color-cat-orange: var(--cat-orange);
   --color-cat-rose: var(--cat-rose); --color-cat-teal: var(--cat-teal); --color-cat-violet: var(--cat-violet);
-  --color-danger-soft: var(--danger-soft); --color-edge: var(--edge); --color-favorite: var(--favorite);
+  --color-danger-soft: var(--danger-soft); --color-danger-fill: var(--danger-fill); --color-selection-fill: var(--selection-fill); --color-edge: var(--edge); --color-favorite: var(--favorite);
   --color-info: var(--info); --color-info-soft: var(--info-soft); --color-on-accent: var(--on-accent);
   --color-on-solid: var(--on-solid); --color-on-solid-dim: var(--on-solid-dim); --color-on-solid-faint: var(--on-solid-faint);
   --color-overlay: var(--overlay); --color-overlay-soft: var(--overlay-soft); --color-overlay-strong: var(--overlay-strong);
@@ -160,6 +160,7 @@
 /* One visual spec for light + dark. */
 :root {
   --danger: #c81e1e;
+  --danger-fill: #c81e1e; /* white text >=4.5:1 */
   --danger-soft: rgba(220, 38, 38, 0.1);
   --success: #047857;
   --success-soft: rgba(5, 150, 105, 0.12);
@@ -220,6 +221,7 @@
   --shadow-panel: 0 16px 44px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.4);
   --shadow-node: 0 14px 36px rgba(0, 0, 0, 0.5), 0 1px 5px rgba(0, 0, 0, 0.35);
   --danger: #f87171;
+  --danger-fill: #d92d20; /* darker fill: white text >=4.5:1 on dark too */
   --danger-soft: rgba(248, 113, 113, 0.14);
   --success: #34d399;
   --success-soft: rgba(52, 211, 153, 0.14);

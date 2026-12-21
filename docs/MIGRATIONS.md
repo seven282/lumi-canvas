@@ -141,3 +141,4 @@ UNION ALL SELECT 'view_bookmarks', COUNT(*) FROM view_bookmarks v
 - 0016（ai_models 名称唯一）：重名模型静默改名去重，无备份表、不可逆；改名后可在模型设置里改回（审查 #389 记录）。
 - 0018（ai_models 去重安全网，审查 #436）：0016 的 `name (id)` 改名可能与既有同名二次撞名；0018 用双 id 后缀 + NOT EXISTS 守卫再去重一遍并 `CREATE UNIQUE INDEX IF NOT EXISTS`，存量库无重名时为 no-op。
 - 0017（search_text 触发器）：新增列+触发器维护搜索投影，删触发器/列即回滚。
+- 0019（审查14 #465/#467/#469/#470）：activity_log 加 actor_role/actor_kind；edges 加 (board_id,from_id)/(board_id,to_id) 索引；删 idx_nodes_search_text（B-tree 帮不了 LIKE %词%，列与触发器保留，FTS5 trigram 另行评估）；nodes/card_templates/snapshots/trash_items/ai_models 表重建加几何/JSON/计数/provider CHECK（存量先钳制归一、原样进 *_bak_20261221，0021 起删备份）；boards.rev>=0 用触发器强制（重建 boards 会级联子表 FK，故不重建）。回滚 SQL 见迁移文件头。

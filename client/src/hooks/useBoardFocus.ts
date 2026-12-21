@@ -12,7 +12,7 @@ import { duplicateGroupInfo } from "../lib/asset-compare";
 import { applyNodeEdgePatch } from "../lib/board-patch";
 import { DUPLICATE_NEAR_DISTANCE } from "../lib/constants";
 import { useCallback, useEffect } from "react";
-import type { BoardActionsProps } from "./useBoardActions";
+import type { BoardActionsProps } from "./board-actions-props";
 import type { useBoardMutations } from "./useBoardMutations";
 import type { useBoardLayout } from "./useBoardLayout";
 

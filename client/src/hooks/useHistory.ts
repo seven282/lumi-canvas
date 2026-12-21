@@ -29,8 +29,25 @@ export function snapshotBytes(state: BoardStateSnapshot): number {
   return total;
 }
 
-/** Retained-char budget per stack (~24M worst case); steps shed whole, never truncated — kept undo stays exact. */
+/** Shared past+future budget (475; was per-stack ~48M); steps shed whole. */
 export const HISTORY_BYTE_BUDGET = 24_000_000;
+/** Coarse-pointer / low-memory devices get a smaller shared budget. Pure. */
+export function historyBudgetFor(coarse: boolean, deviceMemory?: number): number {
+  return coarse || (deviceMemory != null && deviceMemory <= 4)
+    ? 10_000_000 : HISTORY_BYTE_BUDGET;
+}
+/** Trim both stacks to the shared budget, oldest first; lone step kept. */
+export function trimHistoryStacks(
+  past: readonly BoardStateSnapshot[], future: readonly BoardStateSnapshot[],
+  budget: number,
+): [BoardStateSnapshot[], BoardStateSnapshot[]] {
+  let p = [...past]; let f = [...future];
+  const total = () => [...p, ...f].reduce((s, x) => s + snapshotBytes(x), 0);
+  while (p.length + f.length > 1 && total() > budget) {
+    if (p.length > 0) p = p.slice(1); else f = f.slice(1);
+  }
+  return [p, f];
+}
 
 /** Push capped by steps + bytes; newest step always kept. */
 export function pushHistorySnapshot(
@@ -69,6 +86,12 @@ export function useHistory(props: {
     showNotice,
   } = props;
   // Undo/redo: observed changes push the previous state (bursts ~900ms coalesce). Restore is exact, ids included.
+  const budgetRef = useRef(historyBudgetFor(
+    typeof window !== "undefined" &&
+      (window.matchMedia?.("(pointer: coarse)").matches ?? false),
+    typeof navigator !== "undefined"
+      ? (navigator as { deviceMemory?: number }).deviceMemory : undefined,
+  ));
   const pastRef = useRef<BoardStateSnapshot[]>([]);
   const futureRef = useRef<BoardStateSnapshot[]>([]);
   const lastStateRef = useRef<{ boardId: number; key: string; state: BoardStateSnapshot; } | null>(null);
@@ -87,6 +110,8 @@ export function useHistory(props: {
     if (activeBoardId == null || boardQuery.isPending || boardQuery.isError) {
       return;
     }
+    // 472: truncated slice is no baseline (undo must not replay it).
+    if (boardQuery.data?.truncated) { lastStateRef.current = null; return; }
     const state: BoardStateSnapshot = { nodes: serverNodes, edges };
     const key = boardStateKey(state);
     const last = lastStateRef.current;
@@ -111,8 +136,10 @@ export function useHistory(props: {
     }
     const now = Date.now();
     if (now >= coalesceUntilRef.current) {
-      pastRef.current = pushHistorySnapshot(pastRef.current, last.state);
+      pastRef.current = pushHistorySnapshot(pastRef.current, last.state, budgetRef.current);
       futureRef.current = [];
+      [pastRef.current, futureRef.current] =
+        trimHistoryStacks(pastRef.current, futureRef.current, budgetRef.current);
       bumpHistory();
     }
     coalesceUntilRef.current = now + 900;
@@ -175,7 +202,9 @@ export function useHistory(props: {
     if (!target || !last || historyBusy) return;
     if (last.boardId !== activeBoardId) return;
     pastRef.current = pastRef.current.slice(0, -1);
-    futureRef.current = pushHistorySnapshot(futureRef.current, last.state);
+    futureRef.current = pushHistorySnapshot(futureRef.current, last.state, budgetRef.current);
+    [pastRef.current, futureRef.current] =
+      trimHistoryStacks(pastRef.current, futureRef.current, budgetRef.current);
     bumpHistory();
     void applyHistoryState(target, "undo");
   }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);
@@ -186,7 +215,9 @@ export function useHistory(props: {
     if (!target || !last || historyBusy) return;
     if (last.boardId !== activeBoardId) return;
     futureRef.current = futureRef.current.slice(0, -1);
-    pastRef.current = pushHistorySnapshot(pastRef.current, last.state);
+    pastRef.current = pushHistorySnapshot(pastRef.current, last.state, budgetRef.current);
+    [pastRef.current, futureRef.current] =
+      trimHistoryStacks(pastRef.current, futureRef.current, budgetRef.current);
     bumpHistory();
     void applyHistoryState(target, "redo");
   }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);

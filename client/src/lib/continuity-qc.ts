@@ -1,6 +1,6 @@
 // Join continuity QC: transition, visual anchor, first/last-frame handoff, cut timing.
 import { cleanText as clean } from "./primitives";
-import type { CardData, QcCheck, ShotQcContext } from "./video";
+import type { CardData, QcCheck, ShotQcContext } from "./video-types";
 
 export function continuityChecks(
 data: CardData,

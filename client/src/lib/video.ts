@@ -6,7 +6,8 @@ import { keyframeEasingLabel, keyframeTimeSec, parseKeyframes } from "./timeline
 import { keyframePromptLine, parseKeyframeNotes } from "./video-batch";
 import { smoothSummaryLine } from "./keyframe-motion";
 
-export type CardData = Record<string, string>;
+import type { CardData, QcCheck, ShotQcContext } from "./video-types";
+export type { CardData, QcCheck, ShotQcContext } from "./video-types";
 
 import { dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "./video-audio";
 import { subtitleChecks } from "./subtitle-qc";
@@ -201,12 +202,6 @@ return [...head,...tail].join("；");
 
 /* ---- Image consistency / frame linking （图片一致性） --- */
 
-export interface QcCheck {
-key: string;
-label: string;
-status: "ok" | "warn" | "missing";
-hint: string;
-}
 
 export function imageConsistencyChecks(data: CardData, hasImage: boolean): QcCheck[] {
 const role = clean(data.frameRole) || clean(data.category);
@@ -261,20 +256,6 @@ return `参考「${title || "参考图"}」：${subject}；生成时逐字复用
 
 /* ---- Shot QC + continuity （质检清单） --- */
 
-export interface ShotQcContext {
-linkedSubjects: number;
-hasFirstFrame: boolean;
-hasLastFrame: boolean;
-durationSec: number;
-/** Previous shot's screen direction, for the join check. */
-prevDirection?: string;
-prevLighting?: string;
-prevScene?: string;
-/** Continuity context: previous shot's anchor / last frame, and whether a next shot follows this one. */
-prevVisualAnchor?: string;
-prevLastFrameId?: string;
-hasNext?: boolean;
-}
 
 const OPPOSITE: Record<string, string> = {
 "左→右": "右→左",

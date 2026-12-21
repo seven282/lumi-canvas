@@ -1,7 +1,7 @@
 // Subtitle QC + one-tap fix: the burned-in text a
 import { cleanText as clean } from "./primitives";
 import { estimateSpeechSeconds } from "./video-audio";
-import type { CardData, QcCheck } from "./video";
+import type { CardData, QcCheck } from "./video-types";
 
 /** Dialogue as spoken: strips speaker + "字幕后期加：" wrappers. */
 export function spokenLine(dialogue: string): string {

@@ -1,13 +1,14 @@
 import { api } from "../api";
 import { type OfflineQueueEntry, parseOfflineQueue } from "../lib/reliability";
 import { writeSavedBoardId } from "../lib/prefs";
-import { parseOfflineCache, shouldLoadOfflineCache, type OfflineCache } from "../lib/offline-cache";
+import { offlineCacheCapFor, parseOfflineCache, shouldLoadOfflineCache, type OfflineCache } from "../lib/offline-cache";
+import { isBigBoard, sliceToBoardData } from "../lib/viewport-merge";
 import type { Board, CanvasEdge, CanvasNode, NodeMap } from "../lib/types";
 import { usePresence } from "./usePresence";
 import { fetchAllPages } from "../lib/paging";
 import { reconcileNodeIndex, reconcileNodes, type NodesCache } from "../lib/node-index";
 import { clearDecodeCache } from "../lib/image-cache";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useRef, useCallback, useMemo, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 import type { ShowNotice, SetBoolState, SetIdState } from "../lib/app-shared";
 
@@ -48,7 +49,7 @@ export function useWorkspaceData(props: {
   const {
     boardId, boardOpenMs, boardOpenStartRef, connectFromId, isOnline, mutating,
     openPanel, overrides, readOnlyManual, selectedId, selectedIds, setBoardId,
-    setBoardOpenMs, setOpenPanel, setOverrides, setShowGuide, showAiChat, showAssets,
+    setBoardOpenMs, setOpenPanel, setOverrides, showAiChat, showAssets,
     showBoards, showBookmarks, showExportMenu, showHelp, showMoreTools, showNotice,
     showTopMore,
   } = props;
@@ -144,16 +145,43 @@ export function useWorkspaceData(props: {
   useEffect(() => {
     if (activeBoardId != null) {
       writeSavedBoardId(activeBoardId);
+      // 472: size for cold-start slice-first.
+      try { window.localStorage.setItem("canvas-board-count",
+        `${activeBoardId}:${activeBoard?.nodeCount ?? 0}`); } catch { /* best-effort */ }
       if (boardId !== activeBoardId) setBoardId(activeBoardId);
     }
-  }, [activeBoardId, boardId]);
+  }, [activeBoardId, boardId, activeBoard?.nodeCount]);
 
   // Cold start in parallel: getBoard starts from the saved id alongside getWorkspace; a stale id switches to the
   // first board once the list lands.
   const queryBoardId = activeBoardId ?? boardId;
+  const queryClient = useQueryClient();
+  // 472: big board slice-first, fill behind (read-only until then).
+  const [fillingBoardId, setFillingBoardId] = useState<number | null>(null);
   const boardQuery = useQuery({
     queryKey: ["board", queryBoardId],
-    queryFn: () => api.getBoard({ boardId: queryBoardId ?? 0 }),
+    queryFn: async () => {
+      const id = queryBoardId ?? 0;
+      let known = activeBoard?.id === id ? activeBoard.nodeCount : null;
+      if (known == null) {
+        try {
+          const [sid, count] = (window.localStorage.getItem("canvas-board-count") ?? "").split(":");
+          if (Number(sid) === id) known = Number(count);
+        } catch { /* storage unavailable: whole-board path */ }
+      }
+      if (!isBigBoard(known) || queryClient.getQueryData(["board", id]))
+        return api.getBoard({ boardId: id });
+      const slice = await api.getBoardViewport({ boardId: id,
+        minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
+        limit: 300, offset: 0, recentFirst: true });
+      setFillingBoardId(id);
+      void api.getBoard({ boardId: id }).then((full) => {
+        const cur = queryClient.getQueryData<{ rev: number }>(["board", id]);
+        if (cur?.rev === slice.rev) queryClient.setQueryData(["board", id], full);
+      }).catch(() => undefined)
+        .finally(() => setFillingBoardId((v) => (v === id ? null : v)));
+      return sliceToBoardData(slice);
+    },
     enabled: queryBoardId != null,
     ...BOARD_QUERY_OPTIONS,
     retry: 1,
@@ -201,13 +229,14 @@ export function useWorkspaceData(props: {
   useEffect(() => {
     const data = boardQuery.data;
     if (!data?.truncated || activeBoardId == null) return;
+    if (fillingBoardId === activeBoardId) return; // 472 slice, fill in flight
     if (truncatedWarnedRef.current === activeBoardId) return;
     truncatedWarnedRef.current = activeBoardId;
     showNotice(
       `这个项目太大了（共 ${data.totalNodes} 张卡 / ${data.totalEdges} 条连线），只加载了前 ${data.nodes.length} 张卡。先拆分项目再继续编辑，避免没加载的卡被覆盖。`,
       { kind: "error" },
     );
-  }, [boardQuery.data, activeBoardId, showNotice]);
+  }, [boardQuery.data, activeBoardId, showNotice, fillingBoardId]);
   const syncQuery = useQuery({
     queryKey: ["sync", activeBoardId],
     queryFn: () => api.getSyncStatus({ boardId: activeBoardId ?? 0 }),
@@ -243,7 +272,7 @@ export function useWorkspaceData(props: {
     !usingCache &&
     (workspace.isPending || (activeBoardId != null && boardQuery.isPending));
   const openError = rawOpenError && !usingCache;
-  const readOnly = readOnlyManual || usingCache;
+  const readOnly = readOnlyManual || usingCache || fillingBoardId === activeBoardId;
   const [slowOpen, setSlowOpen] = useState(false);
   useEffect(() => {
     if (!opening) {
@@ -253,19 +282,7 @@ export function useWorkspaceData(props: {
     const t = window.setTimeout(() => setSlowOpen(true), 6000);
     return () => window.clearTimeout(t);
   }, [opening]);
-  // First open: three-step guide; help can reopen it.
-  const guideCheckedRef = useRef(false);
-  useEffect(() => {
-    if (opening || openError || guideCheckedRef.current) return;
-    guideCheckedRef.current = true;
-    try {
-      if (window.localStorage.getItem("canvas-guide-v1") !== "done") {
-        setShowGuide(true);
-      }
-    } catch {
-      /* storage unavailable: no guide, no nagging */
-    }
-  }, [opening, openError]);
+  // Review #454: no auto modal on first open; TailOverlays shows a one-time non-modal hint, guide opens on click.
   const retryOpen = useCallback(() => {
     void workspace.refetch();
     if (activeBoardId != null) void boardQuery.refetch();
@@ -289,14 +306,18 @@ export function useWorkspaceData(props: {
   const cacheWrittenRevRef = useRef<string>("");
   useEffect(() => {
     if (!workspace.data || !boardQuery.data || activeBoardId == null) return;
+    if (boardQuery.data.truncated) return; // 472 slice must not pose as whole
     // #400: same board rev already cached — skip the whole stringify/write; coarse pointers wait for a 5s lull.
     const revKey = `${activeBoardId}:${boardQuery.data.rev}:${workspace.data.boards.length}`;
     if (cacheWrittenRevRef.current === revKey) return;
     const boardsSnapshot = workspace.data.boards;
     const boardSnapshot = boardQuery.data;
+    const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
     const write = () => {
-      // Review #444: hidden/idle/timer may all fire for one rev; only the first actually stringifies and writes.
+      // Review #444: idle/timer may both fire for one rev; only the first writes.
+      // 476: never serialize while hidden; visible again re-schedules below.
       if (cacheWrittenRevRef.current === revKey) return;
+      if (document.visibilityState === "hidden") return;
       try {
         const slimBoard = {
           ...boardSnapshot,
@@ -314,7 +335,7 @@ export function useWorkspaceData(props: {
           boardData: slimBoard,
           savedAt: Date.now(),
         });
-        if (serialized.length > 2_500_000) {
+        if (serialized.length > offlineCacheCapFor(coarse)) {
           cacheWrittenRevRef.current = revKey;
           window.localStorage.removeItem("canvas-offline-cache");
           if (!cacheCapNotifiedRef.current) {
@@ -333,7 +354,6 @@ export function useWorkspaceData(props: {
       }
     };
     let idleId = 0;
-    const coarse = window.matchMedia?.("(pointer: coarse)").matches;
     const timer = window.setTimeout(() => {
       if (typeof window.requestIdleCallback === "function") {
         idleId = window.requestIdleCallback(write, { timeout: 2000 });
@@ -341,18 +361,16 @@ export function useWorkspaceData(props: {
         write();
       }
     }, coarse ? 5000 : 800);
-    const onHidden = () => {
-      if (document.visibilityState === "hidden") write();
-    };
-    document.addEventListener("visibilitychange", onHidden);
+    const onVisible = () => { if (document.visibilityState === "visible") write(); };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onHidden);
+      document.removeEventListener("visibilitychange", onVisible);
       if (idleId && typeof window.cancelIdleCallback === "function") {
         window.cancelIdleCallback(idleId);
       }
     };
-  }, [workspace.data, boardQuery.data, activeBoardId]);
+  }, [workspace.data, boardQuery.data, activeBoardId, showNotice]);
 
   // Back online: refresh everything so cache mode lifts itself.
   const wasOnlineRef = useRef(isOnline);

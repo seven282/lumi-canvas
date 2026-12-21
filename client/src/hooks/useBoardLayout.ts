@@ -9,7 +9,7 @@ import { textStyleOf, measureTextHeight, type TextStyle, textStyleData } from ".
 import type { CanvasNode, Kind, StringMap } from "../lib/types";
 import { FIT_ALL_MAX_K, selectionBounds, viewportForBounds, zoomToSelectionViewport } from "../lib/zoom-selection";
 import { useCallback } from "react";
-import type { BoardActionsProps } from "./useBoardActions";
+import type { BoardActionsProps } from "./board-actions-props";
 import type { useBoardMutations } from "./useBoardMutations";
 
 export function useBoardLayout(props: BoardActionsProps & { mutations: ReturnType<typeof useBoardMutations> }) {

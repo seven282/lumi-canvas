@@ -1,4 +1,3 @@
-// Count ratchets split from lint.mjs (review #348). Caps only lowered.
 import { checkWiring } from "./lint-wiring.mjs";
 /** @param {{walk:(d:string)=>string[],readSrc:(f:string)=>string,ratchet:(r:string,n:number,cap:number,d:string)=>void,count:(t:string,re:RegExp)=>number,clientText:string,srcFiles:string[],fail:(f:string,l:number,r:string,d:string)=>void}} ctx */
 
@@ -8,8 +7,12 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
     const testFiles = walk("tests").filter((f) => /\.tsx?$/.test(f));
     const reads = testFiles.reduce(
       (n, f) => n + count(readSrc(f), /readFileSync/g), 0);
-    ratchet("source-assertions", reads, 65, // #422 5 more files to shared source-read, 74→65
+    ratchet("source-assertions", reads, 2, // #422 v1.6.70 all tests via shared source-read, 65->2
       "tests 里 readFileSync 源码断言只降不升，新覆盖写行为测试（tests/behavior-*.test.tsx）");
+    const testText = testFiles.map(readSrc).join("\n"); // #459
+    const srcToContain = testFiles.filter((f) => readSrc(f).includes("readFileSync")).reduce((n, f) => n + count(readSrc(f), /\.toContain\(/g), 0);
+    ratchet("tautology-assertions", count(testText, /expect\(\s*true\s*\)/g), 0, "恒真断言禁止，写真实行为断言");
+    ratchet("source-tocontain", srcToContain, 500, "读源码文件的 toContain 只降不升，新覆盖写行为测试");
   }
   // Review #350: no ui barrel imports; direct module imports.
   ratchet("ui-barrel-imports",
@@ -48,14 +51,15 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
     for (const f of srcFiles.filter((x) => /i18n-glossary\d*\.ts$/.test(x))) {
       for (const entry of (readSrc(f).split("`")[1] ?? "").split(/[|\n]/)) {
         const eq = entry.indexOf("="); if (eq <= 0) continue;
-        const key = entry.slice(0, eq);
-        if (seen.has(key)) dupes += 1; else seen.add(key);
+        const key = entry.slice(0, eq); if (seen.has(key)) dupes += 1; else seen.add(key);
       }
     }
     ratchet("glossary-duplicate-keys", dupes, 0, "i18n 字典键不得重复（先出现者生效）");
   }
-  // Review #411: hand-written Spinner only shrinks.
-  ratchet("handwritten-spinner", count(clientText, /<Spinner[\s>]/g), 36,
-    "手写 Spinner 只降不升：按钮用 loading，非按钮用 LoadingState");
+  // #411/#449/#451: Spinner/Badge/Divider primitives; minHeight:0 exemptions only.
+  ratchet("handwritten-spinner", count(clientText, /<Spinner[\s>]/g), 14, "手写 Spinner 只降不升：按钮用 loading，非按钮用 LoadingState");
+  ratchet("handwritten-badge", count(clientText, /rounded-full[^"\n]*text-caption|text-caption[^"\n]*rounded-full/g), 8, "手写胶囊只降不升：用 ui/Feedback Badge（余编号圆点/依赖胶囊/原语本身）");
+  ratchet("handwritten-divider", count(clientText, /[hw]-px[^"\n]*bg-border/g), 0, "手写分隔线清零：用 ui/Feedback Divider");
+  ratchet("inline-min-height-0", count(clientText, /minHeight:\s*0\b/g), 2, "内联 minHeight:0 只降不升：触控目标不得豁免 44px（余画布端口/原型覆盖层）");
   checkWiring({ readSrc, fail, clientFiles: srcFiles.filter((f) => f.startsWith("client/src/")) });
 }

@@ -102,7 +102,7 @@ export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
     // cycles stay zero above; type cycles still couple modules).
     /** @type {string[][]} */ const sccList = [];
     countSccs(typeGraph, (scc) => { sccList.push(scc.sort()); });
-    ratchet("type-scc", sccList.length, 6,
+    ratchet("type-scc", sccList.length, 0, // #419 v1.6.70 leaf props/payload types, SCC 6->0
       `含类型导入的 SCC 只降不升，抽叶子类型模块断环：${sccList.map((s) => s.join("+")).join(" | ")}`);
   }
 }

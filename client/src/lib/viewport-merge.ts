@@ -1,4 +1,4 @@
-// Viewport incremental sync: first load stays
+// Viewport incremental sync + big-board first slice (472/473).
 import type { ApiResponse, api } from "../api";
 import { applyNodeEdgePatch } from "./board-patch";
 import type { BoardData, CanvasNode, Viewport } from "./types";
@@ -63,7 +63,7 @@ export function shouldFetchViewport(args: {
 /** Page through one rect until every card in it has been read (complete=true) or the page cap hits (complete=false:
  *  the caller may upsert but must not treat absence as deletion). */
 export async function fetchViewportSlice(
-  fetchPage: (offset: number) => Promise<ViewportSlice>,
+  fetchPage: (offset: number, excludeEdgeIds: number[]) => Promise<ViewportSlice>,
   pageSize = 500,
   maxPages = 4,
 ): Promise<{ slice: ViewportSlice; complete: boolean }> {
@@ -72,8 +72,12 @@ export async function fetchViewportSlice(
   const nodes: ViewportSlice["nodes"] = [];
   const edges: ViewportSlice["edges"] = [];
   let slice: ViewportSlice | null = null;
+  let edgesTruncated = false;
   for (let page = 0; page < maxPages; page++) {
-    const next = await fetchPage(page * pageSize);
+    // Review14 #467: tell the server which edges earlier
+    // pages already delivered so it does not re-send them.
+    const next = await fetchPage(page * pageSize, [...edgeIds]);
+    if (next.edgesTruncated) edgesTruncated = true;
     // Totals/rev from the freshest page win.
     slice = { ...next, nodes, edges };
     for (const n of next.nodes) {
@@ -83,9 +87,14 @@ export async function fetchViewportSlice(
       if (!edgeIds.has(e.id)) { edgeIds.add(e.id); slice.edges.push(e); }
     }
     if (next.nodes.length === 0 || nodeIds.size >= next.totalInRect) {
-      return { slice, complete: nodeIds.size >= next.totalInRect };
+      // Edge truncation (review14 #467) also blocks the
+      // deletion reconcile: absent edges may just be unreturned.
+      if (slice) slice = { ...slice, edgesTruncated };
+      return { slice: slice as ViewportSlice,
+        complete: nodeIds.size >= next.totalInRect && !edgesTruncated };
     }
   }
+  if (slice) slice = { ...slice, edgesTruncated };
   return { slice: slice as ViewportSlice, complete: false };
 }
 
@@ -119,11 +128,14 @@ export function mergeViewportSlice(
   const nodes = slice.nodes.filter((n) => { const cur = oldById.get(n.id); return !cur || !sameNode(cur, n); });
   const sliceEdgeIds = new Set(slice.edges.map((e) => e.id));
   const oldEdgeById = new Map(old.edges.map((e) => [e.id, e]));
+  // Review14 #467: when the server truncated the incident
+  // edge set, absence proves nothing — only dangling edges
+  // (endpoint card gone) may be reconciled away.
   const removeEdgeIds = complete
     ? old.edges
         .filter((e) =>
           !sliceEdgeIds.has(e.id) &&
-          ((sliceIds.has(e.fromId) && sliceIds.has(e.toId)) ||
+          ((!slice.edgesTruncated && sliceIds.has(e.fromId) && sliceIds.has(e.toId)) ||
             !finalIds.has(e.fromId) || !finalIds.has(e.toId)))
         .map((e) => e.id)
     : [];
@@ -143,4 +155,30 @@ export function mergeViewportSlice(
     truncated: totalNodes > merged.nodes.length ||
       totalEdges > merged.edges.length,
   };
+}
+
+/** 472: slice-first threshold. */
+export const BIG_BOARD_NODES = 400; // #440 slice-first from 400 cards
+export const isBigBoard = (nodeCount: number | null | undefined): boolean =>
+  (nodeCount ?? 0) > BIG_BOARD_NODES;
+/** Slice as board data, truncated until fill lands. */
+export function sliceToBoardData(slice: ViewportSlice): BoardData {
+  return { nodes: slice.nodes, edges: slice.edges, rev: slice.rev,
+    totalNodes: slice.totalNodes, totalEdges: slice.totalEdges,
+    truncated: slice.totalNodes > slice.nodes.length ||
+      slice.totalEdges > slice.edges.length } as BoardData;
+}
+export interface ViewportSeed { boardId: number | null; rect: WorldRect | null; seededRev: number | null }
+const INF_RECT: WorldRect = { minX: -1e9, minY: -1e9, maxX: 1e9, maxY: 1e9 };
+/** 473: seed lastRect from whole-board load; rev move shrinks seed to the
+ *  expanded rect so next pan-out reconciles; truncated never seeds. */
+export function nextViewportSeed(last: ViewportSeed, args: {
+  boardId: number; boardRev: number; wholeBoard: boolean; expandedRect: WorldRect;
+}): ViewportSeed {
+  if (!args.wholeBoard) return last;
+  if (last.boardId !== args.boardId)
+    return { boardId: args.boardId, rect: INF_RECT, seededRev: args.boardRev };
+  if (last.seededRev != null && last.seededRev !== args.boardRev)
+    return { boardId: args.boardId, rect: args.expandedRect, seededRev: args.boardRev };
+  return last;
 }

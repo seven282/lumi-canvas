@@ -1,6 +1,6 @@
 // Pan-settle viewport sync: thin effect shell over
 import { api } from "../api";
-import { fetchViewportSlice, mergeViewportSlice, shouldFetchViewport, visibleWorldRect, type WorldRect } from "../lib/viewport-merge";
+import { fetchViewportSlice, mergeViewportSlice, nextViewportSeed, shouldFetchViewport, visibleWorldRect, type ViewportSeed } from "../lib/viewport-merge";
 import type { BoardData, Viewport } from "../lib/types";
 import { useEffect, useRef } from "react";
 import type { QueryClient } from "@tanstack/react-query";
@@ -9,6 +9,8 @@ import type { QueryClient } from "@tanstack/react-query";
 export function useViewportSync(props: {
   activeBoardId: number | null;
   boardLoaded: boolean;
+  boardRev: number;
+  boardTruncated: boolean;
   canvasSize: { w: number; h: number };
   hasOverrides: boolean;
   isOnline: boolean;
@@ -19,13 +21,19 @@ export function useViewportSync(props: {
   viewport: Viewport;
 }) {
   const {
-    activeBoardId, boardLoaded, canvasSize, hasOverrides, isOnline,
+    activeBoardId, boardLoaded, boardRev, boardTruncated, canvasSize, hasOverrides, isOnline,
     mutating, panning, queryClient, queuedEdits, viewport,
   } = props;
-  const lastRef = useRef<{ boardId: number | null; rect: WorldRect | null }>({ boardId: null, rect: null, });
+  const lastRef = useRef<ViewportSeed>({ boardId: null, rect: null, seededRev: null });
   const boardRef = useRef(activeBoardId);
   boardRef.current = activeBoardId;
   useEffect(() => {
+    // 473: seed from the whole-board load instead of re-fetching its slice.
+    if (activeBoardId != null && boardLoaded)
+      lastRef.current = nextViewportSeed(lastRef.current, {
+        boardId: activeBoardId, boardRev, wholeBoard: !boardTruncated,
+        expandedRect: visibleWorldRect(viewport, canvasSize),
+      });
     const visibleRect = visibleWorldRect(viewport, canvasSize, 0);
     if (
       !shouldFetchViewport({
@@ -49,12 +57,12 @@ export function useViewportSync(props: {
       void (async () => {
         try {
           const { slice, complete } = await fetchViewportSlice(
-            (offset) =>
-              api.getBoardViewport({ boardId, ...rect, limit: 500, offset, }),
+            (offset, excludeEdgeIds) =>
+              api.getBoardViewport({ boardId, ...rect, limit: 500, offset, excludeEdgeIds }),
             500,
           );
           if (boardRef.current !== boardId) return;
-          lastRef.current = { boardId, rect };
+          lastRef.current = { boardId, rect, seededRev: null };
           queryClient.setQueryData<BoardData>(["board", boardId], (old) =>
             old ? mergeViewportSlice(old, slice, rect, complete) : old,
           );
@@ -65,7 +73,7 @@ export function useViewportSync(props: {
     }, 600);
     return () => window.clearTimeout(timer);
   }, [
-    activeBoardId, boardLoaded, canvasSize, hasOverrides, isOnline,
+    activeBoardId, boardLoaded, boardRev, boardTruncated, canvasSize, hasOverrides, isOnline,
     mutating, panning, queryClient, queuedEdits, viewport,
   ]);
 }

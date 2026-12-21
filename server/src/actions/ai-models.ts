@@ -11,7 +11,8 @@
 import { defineAction, z } from "@hatch/space-sdk";
 import { and, asc, eq, sql } from "drizzle-orm";
 import * as schema from "../schema";
-import { enforceRateLimit } from "../shared";
+import { enforceRateLimit, logActivity, logActivityStatement } from "../shared";
+import type { BatchItem } from "drizzle-orm/batch";
 import { idSchema } from "../validation";
 import {
   callByokChat,
@@ -27,6 +28,15 @@ import type { Ctx } from "@hatch/space-sdk";
 const MODEL_GONE = "这个模型配置不存在了，刷新后再试。";
 const NAME_TAKEN = "已经有一个同名的模型了，换个名字好区分。";
 const MAX_MODELS = "最多配置 12 个模型，先删掉不用的。";
+
+/** Audit detail for BYOK changes (review14 #465): model
+ *  name/provider/host only — never the key, never the full
+ *  base URL path/query. */
+function auditDetail(name: string, provider: string, baseUrl: string, model: string): string {
+  let host = "";
+  try { host = new URL(baseUrl).host; } catch { host = ""; }
+  return `「${name}」${provider} ${host} ${model}`.slice(0, 200);
+}
 
 function assertOwner(ctx: Ctx) {
   if (!isOwnerViewer(ctx))
@@ -89,7 +99,8 @@ export const aiModelActions = {
       "保存一个自有 AI 模型配置（预设厂商或自定义 OpenAI 兼容地址/模型名/Key）；编辑时 Key 留空表示不改，Key 只存服务端不回传，带 version 做并发冲突校验。",
     request: z.object({
       id: idSchema.nullable().default(null),
-      /** CAS counter from listAiModels; null = legacy caller. */
+      /** CAS counter from listAiModels; required on update
+       *  (review14 #463), null only when creating. */
       version: z.number().int().positive().nullable().default(null),
       ...configFields,
     }),
@@ -105,6 +116,11 @@ export const aiModelActions = {
       if (isDuplicateModelName(all, args.name, args.id))
         throw new Error(NAME_TAKEN);
       if (args.id != null) {
+        // Review14 #463: an update without version used to CAS
+        // against the just-read current version, which always
+        // hits — silently overwriting another device's save.
+        if (args.version == null)
+          throw new Error("配置版本信息缺失，刷新后再试，你这次的修改没有保存。");
         const [existing] = await db
           .select()
           .from(schema.aiModels)
@@ -116,8 +132,14 @@ export const aiModelActions = {
           throw new Error("改接口地址要重新填 Key，避免已存的 Key 被发到新地址。");
         if (!existing.apiKey && !args.apiKey)
           throw new Error("这个模型的 Key 已清空，先重新填 Key 再保存。");
-        const [row] = await db
-          .update(schema.aiModels)
+        // Audit rides the same batch (review14 #465), guarded
+        // by the same CAS condition so a lost race logs nothing.
+        const audit = logActivityStatement(ctx, null, "修改AI模型",
+          auditDetail(args.name, args.provider, checked.url, args.model),
+          sql`EXISTS (SELECT 1 FROM ai_models WHERE id = ${args.id} AND version = ${args.version} AND NOT EXISTS (SELECT 1 FROM ai_models WHERE lower(name) = lower(${args.name}) AND id <> ${args.id}))`);
+        const batchResults = await db.batch([
+          audit,
+          db.update(schema.aiModels)
           .set({
             name: args.name,
             provider: args.provider,
@@ -130,13 +152,15 @@ export const aiModelActions = {
           .where(
             and(
               eq(schema.aiModels.id, args.id),
-              eq(schema.aiModels.version, args.version ?? existing.version),
+              eq(schema.aiModels.version, args.version),
               // Review11: rename cannot race another rename into
               // a duplicate name (unique index 0016 is the backstop).
               sql`NOT EXISTS (SELECT 1 FROM ai_models WHERE lower(name) = lower(${args.name}) AND id <> ${args.id})`,
             ),
           )
-          .returning();
+          .returning() as BatchItem<"sqlite">,
+        ]);
+        const [row] = batchResults[1] as ModelRow[];
         if (!row) {
           const rows = await db
             .select({ id: schema.aiModels.id, name: schema.aiModels.name })
@@ -153,19 +177,27 @@ export const aiModelActions = {
       // Conditional insert: cap + duplicate name enforced in the
       // same statement, so concurrent saves cannot slip past.
       const now = Date.now();
-      const inserted = (await db.all(sql`
-        INSERT INTO ai_models
-          (name, provider, base_url, model, api_key, version,
-           created_at, updated_at)
-        SELECT ${args.name}, ${args.provider}, ${checked.url},
-               ${args.model}, ${args.apiKey}, 1, ${now}, ${now}
-        WHERE (SELECT COUNT(*) FROM ai_models) < 12
-          AND NOT EXISTS (
-            SELECT 1 FROM ai_models
-            WHERE lower(name) = lower(${args.name}))
-        RETURNING id, name, provider, base_url, model, api_key,
-                  version, created_at, updated_at
-      `)) as Record<string, unknown>[];
+      const audit = logActivityStatement(ctx, null, "新增AI模型",
+        auditDetail(args.name, args.provider, checked.url, args.model),
+        sql`(SELECT COUNT(*) FROM ai_models) < 12 AND NOT EXISTS (SELECT 1 FROM ai_models WHERE lower(name) = lower(${args.name}))`);
+      const insertResults = await db.batch([
+        audit,
+        db.insert(schema.aiModels).select(
+          db.select({
+            id: sql<number>`NULL`.as("id"),
+            name: sql<string>`${args.name}`.as("name"),
+            provider: sql<string>`${args.provider}`.as("provider"),
+            baseUrl: sql<string>`${checked.url}`.as("baseUrl"),
+            model: sql<string>`${args.model}`.as("model"),
+            apiKey: sql<string>`${args.apiKey}`.as("apiKey"),
+            version: sql<number>`1`.as("version"),
+            createdAt: sql<number>`${now}`.as("createdAt"),
+            updatedAt: sql<number>`${now}`.as("updatedAt"),
+          }).from(sql`(SELECT 1 AS one)`)
+            .where(sql`(SELECT COUNT(*) FROM ai_models) < 12 AND NOT EXISTS (SELECT 1 FROM ai_models WHERE lower(name) = lower(${args.name}))`),
+        ).returning() as BatchItem<"sqlite">,
+      ]);
+      const inserted = insertResults[1] as ModelRow[];
       const raw = inserted[0];
       if (!raw) {
         const rows = await db
@@ -175,19 +207,7 @@ export const aiModelActions = {
           throw new Error(MAX_MODELS);
         throw new Error(NAME_TAKEN);
       }
-      return {
-        model: toOut({
-          id: Number(raw.id),
-          name: String(raw.name),
-          provider: String(raw.provider),
-          baseUrl: String(raw.base_url),
-          model: String(raw.model),
-          apiKey: String(raw.api_key),
-          version: Number(raw.version),
-          createdAt: new Date(Number(raw.created_at)),
-          updatedAt: new Date(Number(raw.updated_at)),
-        }),
-      };
+      return { model: toOut(raw) };
     },
   }),
   deleteAiModel: defineAction({
@@ -196,11 +216,20 @@ export const aiModelActions = {
     response: z.object({ ok: z.literal(true) }),
     async handler(ctx, args): Promise<{ ok: true }> {
       assertOwner(ctx);
-      const deleted = await ctx
-        .db<typeof schema>()
-        .delete(schema.aiModels)
-        .where(eq(schema.aiModels.id, args.id))
-        .returning({ id: schema.aiModels.id });
+      const db = ctx.db<typeof schema>();
+      const [existing] = await db.select().from(schema.aiModels)
+        .where(eq(schema.aiModels.id, args.id));
+      if (!existing) throw new Error(MODEL_GONE);
+      const audit = logActivityStatement(ctx, null, "删除AI模型",
+        auditDetail(existing.name, existing.provider, existing.baseUrl, existing.model),
+        sql`EXISTS (SELECT 1 FROM ai_models WHERE id = ${args.id})`);
+      const results = await db.batch([
+        audit,
+        db.delete(schema.aiModels)
+          .where(eq(schema.aiModels.id, args.id))
+          .returning({ id: schema.aiModels.id }) as BatchItem<"sqlite">,
+      ]);
+      const deleted = results[1] as { id: number }[];
       if (deleted.length === 0)
         throw new Error(MODEL_GONE);
       return { ok: true };
@@ -213,15 +242,23 @@ export const aiModelActions = {
     response: z.object({ cleared: z.number() }),
     async handler(ctx) {
       assertOwner(ctx);
-      const rows = await ctx
-        .db<typeof schema>()
-        .update(schema.aiModels)
-        .set({
-          apiKey: "",
-          version: sql`${schema.aiModels.version} + 1`,
-          updatedAt: new Date(),
-        })
-        .returning({ id: schema.aiModels.id });
+      const db = ctx.db<typeof schema>();
+      const keyed = await db.select({ id: schema.aiModels.id })
+        .from(schema.aiModels)
+        .where(sql`${schema.aiModels.apiKey} <> ''`);
+      const audit = logActivityStatement(ctx, null, "清空AI模型Key",
+        `清空 ${keyed.length} 个模型的 Key`);
+      const results = await db.batch([
+        audit,
+        db.update(schema.aiModels)
+          .set({
+            apiKey: "",
+            version: sql`${schema.aiModels.version} + 1`,
+            updatedAt: new Date(),
+          })
+          .returning({ id: schema.aiModels.id }) as BatchItem<"sqlite">,
+      ]);
+      const rows = results[1] as { id: number }[];
       return { cleared: rows.length };
     },
   }),
@@ -243,6 +280,8 @@ export const aiModelActions = {
     async handler(ctx, args) {
       assertOwner(ctx);
       await enforceRateLimit(ctx, "ai", "testAiModel", null);
+      let auditName = "";
+      let auditProvider = "";
       let config = {
         baseUrl: args.baseUrl,
         model: args.model,
@@ -259,12 +298,17 @@ export const aiModelActions = {
           .from(schema.aiModels)
           .where(eq(schema.aiModels.id, args.id));
         if (!row) throw new Error(MODEL_GONE);
-        if (isVideoProvider(row.provider))
+        auditName = row.name;
+        auditProvider = row.provider;
+        if (isVideoProvider(row.provider)) {
+          await logActivity(ctx, null, "测试AI模型",
+            `${auditDetail(row.name, row.provider, row.baseUrl, row.model)} 视频模型不做对话测试`);
           return {
             ok: false,
             message: "video:no-chat-test",
             latencyMs: 0,
           };
+        }
         if (!row.apiKey)
           throw new Error("这个模型的 Key 已清空，先重新填 Key 再测试。");
         const wanted = validateBaseUrl(config.baseUrl || row.baseUrl);
@@ -284,12 +328,16 @@ export const aiModelActions = {
           maxTokens: 8,
           resolveFn: byokResolveFn(ctx),
         });
+        await logActivity(ctx, null, "测试AI模型",
+          `${auditDetail(auditName, auditProvider, config.baseUrl, config.model)} 连接成功`);
         return {
           ok: true,
           message: "连接成功，这个模型可以用于对话。",
           latencyMs: Date.now() - started,
         };
       } catch (e) {
+        await logActivity(ctx, null, "测试AI模型",
+          `${auditDetail(auditName, auditProvider, config.baseUrl, config.model)} 连接失败`);
         return {
           ok: false,
           message: e instanceof Error ? e.message : "连接失败，请检查配置。",

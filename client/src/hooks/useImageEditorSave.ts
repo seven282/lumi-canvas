@@ -3,7 +3,7 @@ import { api } from "../api";
 import { applyNodeEdgePatch, patchOrRefetch } from "../lib/board-patch";
 import type { Annotation } from "../lib/image-hash-annotations";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
-import type { ImageEditorProps } from "../components/panels/ImageEditor";
+import type { ImageEditorProps } from "../components/panels/ImageEditorProps";
 
 export function makeEditorPatchers(props: ImageEditorProps) {
   const { node } = props;
