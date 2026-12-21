@@ -6,6 +6,7 @@ import { loadImageElement } from "./image-hash-annotations";
 import { canvasToFormatBlob, formatMeta, type ImageFormat } from "./image-format";
 import { sanitizeFileBase } from "./primitives";
 import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "./save-file";
+import { drawFlippedImage, flipStateOf } from "./card-flip";
 
 export interface CompressTarget {
   kind: string;
@@ -153,7 +154,7 @@ export async function exportBatchCompress(
       canvas.height = size.height;
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("canvas failed");
-      ctx.drawImage(img, 0, 0, size.width, size.height);
+      drawFlippedImage(ctx, img, 0, 0, size.width, size.height, flipStateOf(node.data));
       const encoded = await canvasToFormatBlob(canvas, settings.format, settings.quality,);
       if (!encoded) throw new Error("encode failed");
       // WebP encode can silently fall back to PNG on older WebViews:

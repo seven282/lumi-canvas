@@ -14,6 +14,7 @@ import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } f
 import { applyNodeEdgePatch } from "../lib/board-patch";
 import type { PngExportDialogProps } from "../components/panels/PngExportProps";
 import { CONTENT_CHECKER, CONTENT_PAPER, CONTENT_PREVIEW_DARK } from "../lib/tokens";
+import { drawFlippedImage, flipStateOf, flippedCanvas, mirrorBBox } from "../lib/card-flip";
 export function usePngExport(props: PngExportDialogProps) {
   const { node } = props;
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -166,9 +167,13 @@ export function usePngExport(props: PngExportDialogProps) {
     if (!wrap || !result) return null;
     const rect = wrap.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return null;
+    const flip = flipStateOf(node.data);
+    const rawX = ((e.clientX - rect.left) / rect.width) * result.width;
+    const rawY = ((e.clientY - rect.top) / rect.height) * result.height;
     return {
-      imageX: ((e.clientX - rect.left) / rect.width) * result.width,
-      imageY: ((e.clientY - rect.top) / rect.height) * result.height,
+      // Preview shows the card flipped; brush coords map back.
+      imageX: flip.h ? result.width - rawX : rawX,
+      imageY: flip.v ? result.height - rawY : rawY,
       cssX: e.clientX - rect.left,
       cssY: e.clientY - rect.top,
       brushCss: (brushSize / result.width) * rect.width,
@@ -188,7 +193,7 @@ export function usePngExport(props: PngExportDialogProps) {
       if (!ctx) return null;
       if (!cardLayerOf(node, "image")?.hidden) {
         ctx.globalAlpha = cardLayerOf(node, "image")?.opacity ?? 1;
-        ctx.drawImage(img, 0, 0);
+        drawFlippedImage(ctx, img, 0, 0, canvas.width, canvas.height, flipStateOf(node.data));
         ctx.globalAlpha = 1;
       }
       // Added text/shape layers merge here, at export only.
@@ -197,12 +202,13 @@ export function usePngExport(props: PngExportDialogProps) {
       return resizeCanvasToLongEdge(canvas, longEdge);
     }
     if (!result) return null;
-    let canvas = cutoutToCanvas(result, overrideRef.current);
+    const flip = flipStateOf(node.data);
+    let canvas = flippedCanvas(cutoutToCanvas(result, overrideRef.current), flip);
     const octx = canvas.getContext("2d");
     if (octx) drawOverlaysOnCanvas(octx, node, 0, 0, canvas.width, canvas.height);
     if (trim) {
       const bbox = cutoutBBox(result, overrideRef.current);
-      if (bbox) canvas = cropCanvas(canvas, bbox, 8);
+      if (bbox) canvas = cropCanvas(canvas, mirrorBBox(bbox, result.width, result.height, flip), 8);
     }
     if (!ignoreSize) {
       const wctx = canvas.getContext("2d");

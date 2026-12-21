@@ -9,6 +9,7 @@ import { TEXT_LINE_HEIGHT, TEXT_PAD_X, TEXT_PAD_Y, hexToRgba, strokeColorFor, te
 import { CONTENT_PAPER, LIGHT_TOKEN_FALLBACK, tintOf } from "./tokens";
 import type { CanvasEdge, CanvasNode } from "./types";
 import { corridorObstacles, mapWithConcurrency, pngExportScale } from "./canvas-png-scale";
+import { drawFlippedImage, flipStateOf } from "./card-flip";
 /** Yield to the next frame so a big-board draw loop cannot freeze the page in one long task. */
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => {
@@ -236,6 +237,9 @@ export async function renderCanvasPng(
       ctx.globalAlpha = st.opacity;
       ctx.translate(x + w / 2, y + h / 2);
       ctx.rotate((st.rotation * Math.PI) / 180);
+      // Flip mirrors the shape only (canvas order: rotate, then scale).
+      const shapeFlip = flipStateOf(node.data);
+      ctx.scale(shapeFlip.h ? -1 : 1, shapeFlip.v ? -1 : 1);
       ctx.translate(-w / 2, -h / 2);
       ctx.fillStyle = st.fill || "transparent";
       ctx.strokeStyle = st.stroke || "transparent";
@@ -269,15 +273,20 @@ export async function renderCanvasPng(
         ctx.fillStyle = st.stroke || st.fill;
         ctx.fill();
       }
+      ctx.restore();
+      // Shape label never mirrors (readable text), rotation only.
       if (!textL2?.hidden && (node.data.label ?? "").trim()) {
+        ctx.save();
         ctx.globalAlpha = st.opacity * (textL2?.opacity ?? 1);
+        ctx.translate(x + w / 2, y + h / 2);
+        ctx.rotate((st.rotation * Math.PI) / 180);
         ctx.fillStyle = text;
         ctx.font = `600 15px ${fontFamily}`;
         ctx.textAlign = "center";
-        ctx.fillText(truncateToWidth(ctx, node.data.label ?? "", w - 24), w / 2, h / 2 + 5);
+        ctx.fillText(truncateToWidth(ctx, node.data.label ?? "", w - 24), 0, 5);
         ctx.textAlign = "left";
+        ctx.restore();
       }
-      ctx.restore();
       drawOverlaysOnCanvas(ctx, node, x, y, w, h);
       continue;
     }
@@ -418,7 +427,7 @@ export async function renderCanvasPng(
         const fit = Math.min(w / img.w, imgH / img.h);
         const dw = img.w * fit;
         const dh = img.h * fit;
-        ctx.drawImage(img.src, x + (w - dw) / 2, imgTop + (imgH - dh) / 2, dw, dh);
+        drawFlippedImage(ctx, img.src, x + (w - dw) / 2, imgTop + (imgH - dh) / 2, dw, dh, flipStateOf(node.data));
       } else {
         roundRectPath(ctx, x + 14, imgTop, w - 28, imgH, 12);
         ctx.fillStyle = surface2;

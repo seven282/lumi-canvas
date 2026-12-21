@@ -9,6 +9,7 @@ import { SkeletonBlock, Spinner } from "../ui/Feedback";
 import { CutoutSlider } from "./CutoutSlider";
 import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
 import { usePngExport } from "../../hooks/usePngExport";
+import { flipClassName } from "../../lib/card-flip";
 import type { PngExportDialogProps } from "./PngExportProps";
 
 export function PngExportDialog(props: PngExportDialogProps) {
@@ -51,14 +52,14 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 ref={canvasRef}
                 role="img"
                 aria-label={`${node.title || "图片"}抠图预览`}
-                className="block h-auto w-full"
+                className={`block h-auto w-full ${flipClassName(node.data)}`}
               />
             ) : img ? (
               <img
                 src={img.src}
                 alt={`${node.title || "图片"}原图预览`}
                 draggable={false}
-                className="block h-auto w-full" loading="lazy" decoding="async" />
+                className={`block h-auto w-full ${flipClassName(node.data)}`} loading="lazy" decoding="async" />
             ) : null}
             {watermark.text && (
               <div aria-label={`水印预览：${watermark.text}`} className="pointer-events-none absolute inset-0 overflow-hidden">

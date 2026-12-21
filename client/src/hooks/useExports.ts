@@ -3,6 +3,7 @@ import { renderAnimatedBlob } from "../lib/anim-export";
 import { animSettingsOf, STICKER_SETTINGS, animPresetOf } from "../lib/animation";
 import type { ExportScope } from "../lib/app-shared";
 import { renderCanvasPng } from "../lib/canvas-png";
+import { flipStateOf, flippedCanvas } from "../lib/card-flip";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
 import { sanitizeFileBase } from "../lib/primitives";
 import type { ZipEntry } from "../lib/zip";
@@ -345,6 +346,7 @@ export function useExports(props: ExportsProps) {
             let canvas = cutoutToCanvas(cutout);
             const bbox = cutoutBBox(cutout);
             if (bbox) canvas = cropCanvas(canvas, bbox, 8);
+            canvas = flippedCanvas(canvas, flipStateOf(node.data));
             const png = await canvasToPngBlob(canvas);
             if (!png) throw new Error("png failed");
             const base = `${String(i + 1).padStart(2, "0")}-${sanitizeFileBase(node.title || KIND_META[node.kind].label, "图片")}-透明`;
@@ -416,7 +418,7 @@ export function useExports(props: ExportsProps) {
               settings = STICKER_SETTINGS;
               defaulted++;
             }
-            const { blob } = await renderAnimatedBlob(node.imageUrl, settings, "gif");
+            const { blob } = await renderAnimatedBlob(node.imageUrl, settings, "gif", undefined, flipStateOf(node.data));
             const base = `${String(i + 1).padStart(2, "0")}-${sanitizeFileBase(node.title || KIND_META[node.kind].label, "图片")}-${animPresetOf(settings.preset).label}`;
             let name = `${base}.gif`;
             let suffix = 2;

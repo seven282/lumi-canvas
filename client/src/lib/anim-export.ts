@@ -4,6 +4,7 @@ import { createGifWorkerEncoder } from "./gif-worker";
 import { sanitizeFileBase } from "./primitives";
 import { loadImageElement } from "./image-hash-annotations";
 import type { Kind } from "./types";
+import type { FlipState } from "./card-flip";
 
 
 export const ANIMATABLE_KINDS: Kind[] = ["image", "character", "subject", "shot"];
@@ -23,6 +24,7 @@ export function drawAnimFrame(
   progress: number,
   w: number,
   h: number,
+  flip?: FlipState,
 ): void {
   ctx.clearRect(0, 0, w, h);
   if (settings.bg !== "transparent") {
@@ -44,7 +46,7 @@ export function drawAnimFrame(
   ctx.globalAlpha = tr.opacity;
   ctx.translate(w / 2 + tr.tx * w, h / 2 + tr.ty * h);
   ctx.rotate((tr.rotateDeg * Math.PI) / 180);
-  ctx.scale(tr.scaleX, tr.scaleY);
+  ctx.scale(tr.scaleX * (flip?.h ? -1 : 1), tr.scaleY * (flip?.v ? -1 : 1));
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
@@ -59,6 +61,7 @@ export async function renderAnimatedBlob(
   settings: AnimSettings,
   format: AnimExportFormat,
   onProgress?: (pct: number) => void,
+  flip?: FlipState,
 ): Promise<{ blob: Blob; ext: string }> {
   const res = await fetchRequired(imageUrl);
   if (!res.ok) throw new Error("图片读取失败，确认这张卡的图片能打开");
@@ -93,13 +96,13 @@ export async function renderAnimatedBlob(
       const chunks: Blob[] = [];
       recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
       const stopped = new Promise<void>((resolve) => { recorder.onstop = () => resolve(); });
-      drawAnimFrame(ctx, img, settings, animProgressAt(0, settings), w, h);
+      drawAnimFrame(ctx, img, settings, animProgressAt(0, settings), w, h, flip);
       recorder.start(200);
       const start = performance.now();
       await new Promise<void>((resolve) => {
         const tick = () => {
           const elapsed = (performance.now() - start) / 1000;
-          drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h);
+          drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h, flip);
           onProgress?.(Math.min(100, Math.round((elapsed / durationSec) * 100)));
           if (elapsed >= durationSec) resolve();
           else window.requestAnimationFrame(tick);
@@ -119,7 +122,7 @@ export async function renderAnimatedBlob(
       // main thread with yields.
       const drawAt = (i: number) => {
         const elapsed = (i / plan.count) * plan.durationSec;
-        drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h);
+        drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h, flip);
         return ctx.getImageData(0, 0, w, h).data;
       };
       const samples = [drawAt(0)];
@@ -158,7 +161,7 @@ export async function renderAnimatedBlob(
     const payloads: { payload: Uint8Array; durationMs: number }[] = [];
     for (let i = 0; i < plan.count; i++) {
       const elapsed = (i / plan.count) * plan.durationSec;
-      drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h);
+      drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h, flip);
       const still = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.92),);
       if (!still || still.type !== "image/webp") {
         throw new Error("这个浏览器不能编码 WebP，改导出 GIF 动图");

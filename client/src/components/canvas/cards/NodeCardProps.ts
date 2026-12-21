@@ -4,6 +4,7 @@ import type { CanvasNode } from "../../../lib/types";
 import type { ShapeStyle } from "../../../lib/card-layers";
 import type { TextStyle } from "../../../lib/text-style";
 import type { StudioActionFn } from "../../../lib/studio";
+import type { FlipAxis } from "../../../lib/card-flip";
 
 export interface NodeCardProps {
   node: CanvasNode;
@@ -53,6 +54,7 @@ export interface NodeCardProps {
   onRemoveImage: () => void;
   onSaveTemplate: () => void;
   onTogglePin: () => void;
+  onFlip: (axis: FlipAxis) => void;
   onLayerAction: (mode: "top" | "up" | "down" | "bottom") => void;
   onToggleLayerLock: () => void;
   onShapeStyle: (patch: Partial<ShapeStyle>) => void;

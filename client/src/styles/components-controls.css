@@ -139,6 +139,11 @@
   transition: background-color var(--dur-micro) var(--ease-standard);
 }
 /* Static surfaces (placeholder/checkerboard/dot grid); dynamic values stay inline. */
+/* Card flip (v1.6.84): picture/shape layer mirrors, text never. */
+.flip-h { transform: scaleX(-1); }
+.flip-v { transform: scaleY(-1); }
+.flip-hv { transform: scale(-1, -1); }
+
 .img-blur-placeholder {
   position: absolute;
   left: 0;

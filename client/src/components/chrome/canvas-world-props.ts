@@ -7,6 +7,7 @@ import type { LockedGuide } from "../../lib/canvas-groups";
 import type { TextStyle } from "../../lib/text-style";
 import type { CanvasEdge, CanvasNode, SnapGuides, Viewport, NodeMap } from "../../lib/types";
 import type { StudioActionFn } from "../../lib/studio";
+import type { FlipAxis } from "../../lib/card-flip";
 
 export interface CanvasWorldProps extends BoardChromeProps {
   activeLayerId: string | null;
@@ -83,6 +84,7 @@ export interface CanvasWorldProps extends BoardChromeProps {
   toggleLayerLock: NodeFn;
   toggleLock: NodeFn;
   togglePin: (targets: CanvasNode[]) => void;
+  flipSelection: (axis: FlipAxis, targets?: CanvasNode[]) => void;
   updateEdgeLabel: UseMutationResult<{ ok: true; }, Error, { id: number; label: string; }, unknown>;
   updateShapeStyle: (node: CanvasNode, patch: Partial<ShapeStyle>) => void;
   updateTextStyle: (node: CanvasNode, patch: Partial<TextStyle>) => void;

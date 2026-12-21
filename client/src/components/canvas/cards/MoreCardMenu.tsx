@@ -1,9 +1,10 @@
 import { hasCardImage } from "../../../lib/card-layers";
+import { canFlipKind, isFlipLocked } from "../../../lib/card-flip";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { isPinned } from "../../../lib/node-utils";
 import { FavoriteStar } from "../../ui/Feedback";
 import { MenuItem, MenuDivider, MenuGroup, MenuPanel } from "../../ui/Menu";
-import { Expand, WandSparkles, Copy, Link2, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin } from "lucide-react";
+import { Expand, WandSparkles, Copy, Link2, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin, FlipHorizontal2, FlipVertical2 } from "lucide-react";
 
 import type { NodeCardProps } from "./NodeCardProps";
 import type { CanvasNode } from "../../../lib/types";
@@ -110,6 +111,20 @@ export function MoreCardMenu(input: {
                     <BookmarkPlus size={ICON_SIZE.sm} className="shrink-0" /> {node.kind === "subject" ? "存为主体资产包" : "存为模板"}
 
                   </MenuItem>
+                  {canFlipKind(node.kind) && (
+                    <>
+                      <MenuDivider />
+                      <MenuGroup>翻转</MenuGroup>
+                      <MenuItem type="button" role="menuitem" aria-label="水平翻转这张卡" disabled={isFlipLocked(node)} onClick={() => { setMoreOpen(false); props.onFlip("h"); }}>
+                        <FlipHorizontal2 size={ICON_SIZE.sm} className="shrink-0" /> 水平翻转
+                        <span className="menu-hint">{isFlipLocked(node) ? "已锁定" : "Shift+H"}</span>
+                      </MenuItem>
+                      <MenuItem type="button" role="menuitem" aria-label="垂直翻转这张卡" disabled={isFlipLocked(node)} onClick={() => { setMoreOpen(false); props.onFlip("v"); }}>
+                        <FlipVertical2 size={ICON_SIZE.sm} className="shrink-0" /> 垂直翻转
+                        <span className="menu-hint">{isFlipLocked(node) ? "已锁定" : "Shift+V"}</span>
+                      </MenuItem>
+                    </>
+                  )}
                   <MenuDivider />
                   <MenuGroup>卡片层级</MenuGroup>
                   <MenuItem type="button" role="menuitem" aria-label="卡片移到最上层"  onClick={() => { setMoreOpen(false); props.onLayerAction("top"); }}>

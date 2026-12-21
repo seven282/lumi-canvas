@@ -7,6 +7,7 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
 import type { CanvasNode, NodeMap } from "../lib/types";
 import { isMinimapToggleKey, shortcutActionOf } from "../lib/shortcuts";
+import { type FlipAxis, flipKeyAxis } from "../lib/card-flip";
 import { nextFocusZone, shouldYieldNativeKey, type FocusZone, type KeyTargetInfo } from "../lib/keyboard-yield";
 import { readShortcuts } from "../lib/prefs";
 
@@ -21,6 +22,7 @@ export function useKeyboardShortcuts(props: {
   deleteSelection: VoidFn;
   duplicateSelection: VoidFn;
   finishGuide: VoidFn;
+  flipSelection: (axis: FlipAxis) => void;
   fitAll: (animate?: boolean) => void;
   zoomToSelection: VoidFn;
   toggleMinimap: VoidFn;
@@ -85,7 +87,7 @@ export function useKeyboardShortcuts(props: {
 }) {
   const {
     batchUpdateNodes, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -237,6 +239,15 @@ export function useKeyboardShortcuts(props: {
       const key = e.key.toLowerCase();
       // Plain tool keys never fire behind a dialog/menu.
       if ((keyInfo.inDialog || keyInfo.inMenu) && !mod) return;
+      // Shift+H / Shift+V flip the selection (v1.6.84). Before tool
+      // keys: Shift+H would otherwise read as plain H (hand tool).
+      // Typing returned above; dialog/menu focus returns just above.
+      const flipAxis = flipKeyAxis(e);
+      if (flipAxis) {
+        e.preventDefault();
+        if (!e.repeat) flipSelection(flipAxis);
+        return;
+      }
       // Custom tool keys: resolved per press so a rebind in the shortcut panel applies immediately.
       const toolAction = mod ? null : shortcutActionOf(readShortcuts(), e.key);
       if (
@@ -378,7 +389,7 @@ export function useKeyboardShortcuts(props: {
     openPanel,
     selectedIds, selectedEdgeId,
     selectedNodes, nodeById, undo, redo, copySelectionToClipboard,
-    pasteClipboard, duplicateSelection, deleteSelection, createFrameAround,
+    pasteClipboard, duplicateSelection, deleteSelection, createFrameAround, flipSelection,
     zoomStep, fitAll, zoomToSelection, toggleMinimap, batchUpdateNodes, deleteEdge, setSelection,
     setSelectedId, showNotice,
   ]);

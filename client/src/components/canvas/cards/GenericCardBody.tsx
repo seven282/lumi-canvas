@@ -1,4 +1,5 @@
 import { parseAnnotations } from "../../../lib/image-hash-annotations";
+import { flipClassName } from "../../../lib/card-flip";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { shotSeqLabel, isLocked, isPinned } from "../../../lib/node-utils";
 import { videoModelOf } from "../../../lib/video";
@@ -121,6 +122,8 @@ export function GenericCardBody(input: {
           (props.coverUrl || node.imageUrl ? (
             <div className={`relative min-h-0 flex-1 overflow-hidden bg-surface-2 ${hasMeta ? "mt-2.5" : ""}`} style={layerVis("image")}>
               <div ref={animWrapRef} className="absolute inset-0">
+                {/* Flip mirrors the picture only; card text stays readable. */}
+                <div className={`absolute inset-0 ${flipClassName(node.data)}`}>
                 <SafeImage
                   src={props.coverUrl ?? (node.imageUrl && node.thumbUrl && useFullRes
                     ? node.imageUrl
@@ -129,6 +132,7 @@ export function GenericCardBody(input: {
                   alt={`${node.title || meta.label}参考图`}
                   className="absolute inset-0 h-full w-full object-contain"
                 />
+                </div>
               </div>
               {shotMedia && !shotMedia.hasVideo && (
                 <span className="pointer-events-none absolute left-2 top-2 z-raised rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-dim">

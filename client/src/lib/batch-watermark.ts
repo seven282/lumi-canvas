@@ -7,6 +7,7 @@ import { loadImageElement } from "./image-hash-annotations";
 import { sanitizeFileBase } from "./primitives";
 import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "./save-file";
 import { drawWatermark, normalizeWatermark, type WatermarkSettings } from "./watermark";
+import { drawFlippedImage, flipStateOf } from "./card-flip";
 
 export interface WatermarkTarget {
   kind: string;
@@ -71,7 +72,7 @@ export async function exportBatchWatermark(
       canvas.height = img.naturalHeight || img.height;
       const ctx = canvas.getContext("2d");
       if (!ctx || canvas.width === 0) throw new Error("canvas failed");
-      ctx.drawImage(img, 0, 0);
+      drawFlippedImage(ctx, img, 0, 0, canvas.width, canvas.height, flipStateOf(node.data));
       drawWatermark(ctx, canvas.width, canvas.height, mark);
       const blob = await canvasToPngBlob(canvas);
       if (!blob) throw new Error("encode failed");

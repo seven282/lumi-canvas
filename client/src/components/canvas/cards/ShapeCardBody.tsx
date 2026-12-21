@@ -1,5 +1,6 @@
 import type { CardLayer, ShapeStyle } from "../../../lib/card-layers";
 import { ShapeSvg } from "../OverlaySvg";
+import { flipClassName } from "../../../lib/card-flip";
 import type { CanvasNode } from "../../../lib/types";
 
 export function ShapeCardBody(props: {
@@ -14,7 +15,7 @@ export function ShapeCardBody(props: {
     <>
           <div className="relative h-full w-full">
             {!layerMap.get("shape")?.hidden && (
-              <div aria-hidden="true" className="absolute inset-0" style={{ zIndex: zOf("shape") }}>
+              <div aria-hidden="true" className={`absolute inset-0 ${flipClassName(node.data)}`} style={{ zIndex: zOf("shape") }}>
                 <ShapeSvg node={node} mode="fill" opacity={(layerMap.get("shape")?.opacity ?? 1) * shapeStyle.opacity} />
               </div>
             )}
@@ -24,7 +25,7 @@ export function ShapeCardBody(props: {
               </div>
             )}
             {!strokeLayer?.hidden && (
-              <div aria-hidden="true" className="absolute inset-0" style={{ zIndex: zOf("stroke") }}>
+              <div aria-hidden="true" className={`absolute inset-0 ${flipClassName(node.data)}`} style={{ zIndex: zOf("stroke") }}>
                 <ShapeSvg node={node} mode="stroke" opacity={(strokeLayer?.opacity ?? 1) * shapeStyle.opacity} />
               </div>
             )}

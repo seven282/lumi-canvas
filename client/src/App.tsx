@@ -198,7 +198,7 @@ export function App() {
   });
   const {
     numberShots, insertFromLibrary, insertSubjectAndLink, applySubjectAsset, createAngleSlots, runMultiAngle, createFrameAround,
-    addCommentFor, groupScopeOf, alignSelection,
+    addCommentFor, groupScopeOf, alignSelection, flipSelection,
   } = useLibraryActions({
     activeBoardId, addNode, batchCancelRef, batchGen, batchUpdateNodes, centerWorld,
     createNode, edges, invalidateBoard, patchBoard, logClient, markFreshNode, nodeById,
@@ -210,7 +210,7 @@ export function App() {
   });
   useKeyboardShortcuts({
     batchUpdateNodes, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole, flipSelection,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -276,7 +276,7 @@ export function App() {
           setPreviewId, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setSelectedIdState, setUiEditorId, showNotice,
           snapGuides, spaceDownRef, staggerBoardId, toggleFavorite, toggleLayerLock, toggleLock, togglePin,
           updateEdgeLabel, updateShapeStyle, updateTextStyle, viewport, visibleEdges, visibleNodes, onStudioAction,
-          alignSelection, batchBarRef, closeMenus, createFrameAround, deleteSelection, duplicateSelection, exportAnimatedZip,
+          alignSelection, flipSelection, batchBarRef, closeMenus, createFrameAround, deleteSelection, duplicateSelection, exportAnimatedZip,
           groupSelection, ungroupSelection, exportTransparentZip, runBatchGenerate, runBatchVariants, runBatchOutpaint, runBatchStyleUnify,
           selectedNodes, setBatchDialog, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore, stackSelection,
           toggleLayerLocks, setCardStatus, setGenSize, addNode, batchInputRef, openError, opening,

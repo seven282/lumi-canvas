@@ -45,9 +45,9 @@ export const BATCH_VARIANT_COUNT = 2;
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.6.83";
+export const APP_VERSION = "1.6.84";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "滑杆缩小、真视频回填、AI 底部共存";
+  "卡片水平/垂直翻转（Shift+H/V）";

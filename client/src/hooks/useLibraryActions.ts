@@ -3,6 +3,7 @@ import type { ExportScope, BatchGenState, ShowNotice, AddNodeFn, UpdateNodeMutat
 import { ANGLE_DEFS } from "../lib/generation-presets";
 import { clamp, sanitizeFileBase } from "../lib/primitives";
 import { type AlignMode, planAlign } from "../lib/layout-smart";
+import { type FlipAxis, planFlip } from "../lib/card-flip";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { sortedShots, nodeW, SLOT_DEFS, frameMembers, isLayerLocked } from "../lib/node-utils";
@@ -377,5 +378,43 @@ export function useLibraryActions(props: {
     [selectedNodes, nodeById, batchUpdateNodes, showNotice],
   );
 
-  return { numberShots, insertFromLibrary, insertSubjectAndLink, applySubjectAsset, createAngleSlots, runMultiAngle, createFrameAround, addCommentFor, groupScopeOf, alignSelection };
+  /** Flip （翻转）: single card toggles its picture/shape mirror;
+   *  multi mirrors positions around the selection centre (planFlip).
+   *  One batch save, so undo/redo treats it as one step. */
+  const flipSelection = useCallback(
+    (axis: FlipAxis, targets?: CanvasNode[]) => {
+      const cards = targets ?? selectedNodes;
+      const plan = planFlip(cards, axis, readOnly);
+      const label = axis === "h" ? "水平翻转" : "垂直翻转";
+      if (plan.blocked) {
+        showNotice(
+          plan.blocked === "readonly"
+            ? "只读模式不能翻转，先退出只读"
+            : plan.blocked === "locked"
+              ? "卡片已锁定，解锁后再翻转"
+              : plan.blocked === "empty"
+                ? "先选中一张图片卡或形状卡再翻转"
+                : "这张卡不能翻转，图片卡和形状卡可以",
+        );
+        return;
+      }
+      setOverrides((prev) => {
+        const next = { ...prev };
+        for (const u of plan.updates) {
+          if (u.x == null && u.y == null) continue;
+          const n = nodeById.get(u.id);
+          if (n) next[u.id] = { x: u.x ?? n.x, y: u.y ?? n.y, w: n.w, h: n.h };
+        }
+        return next;
+      });
+      batchUpdateNodes.mutate({ updates: plan.updates });
+      showNotice(
+        `已${label}${cards.length > 1 ? ` ${cards.length} 张卡` : ""}` +
+          (plan.skippedLocked > 0 ? `；${plan.skippedLocked} 张锁定卡没动` : ""),
+      );
+    },
+    [selectedNodes, readOnly, nodeById, batchUpdateNodes, setOverrides, showNotice],
+  );
+
+  return { numberShots, insertFromLibrary, insertSubjectAndLink, applySubjectAsset, createAngleSlots, runMultiAngle, createFrameAround, addCommentFor, groupScopeOf, alignSelection, flipSelection };
 }

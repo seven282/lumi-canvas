@@ -1,4 +1,5 @@
 import { type AnimExportFormat, animFileName, animOutputSize, renderAnimatedBlob } from "../../lib/anim-export";
+import { flipStateOf } from "../../lib/card-flip";
 import { fetchRequired } from "../../lib/export-fetch";
 import { ANIM_PRESETS, ANIM_SIZES, ANIM_SPEEDS, type AnimBg, type AnimEasing, type AnimLoop, type AnimSettings, STICKER_SETTINGS, animCssTransform, animLabel, animPresetOf, animProgressAt, animSettingsOf, animSettingsToData, animTransform, cycleSec, exportDurationSec } from "../../lib/animation";
 import { clipSeconds } from "../../lib/primitives";
@@ -120,7 +121,7 @@ export function ImageAnimSection(props: {
       if (format === "video") props.showNotice("正在录制短片，保持这个页面打开…");
       const { blob, ext } = await renderAnimatedBlob(props.node.imageUrl, st, format, (p) =>
         setPct((prev) => (p === prev ? prev : p)),
-      );
+      flipStateOf(props.node.data));
       const result = await saveBlob(blob, animFileName(props.title, st, ext), target);
       props.showNotice(
         saveNoticeText(result, `${animLabel(st) ?? ""} · 长边 ${st.size}px`),

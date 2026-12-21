@@ -10,6 +10,7 @@ import { summaryLines, tagsOf } from "../../lib/node-utils";
 import { saveBlob, saveNoticeText } from "../../lib/save-file";
 import type { CanvasNode, Kind } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
+import { flipClassName } from "../../lib/card-flip";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { Badge, EmptyState, SkeletonRows } from "../ui/Feedback";
 import { ScrollRow } from "../ui/ScrollRow";
@@ -413,6 +414,8 @@ export function ImagePreview(props: {
         className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-2 sm:px-16"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Preview matches the canvas: a flipped card previews flipped. */}
+        <div className={`flex max-h-full max-w-full ${flipClassName(node.data)}`}>
         <SafeImage
           priority
           src={node.imageUrl ?? ""}
@@ -420,6 +423,7 @@ export function ImagePreview(props: {
           alt={`${node.title || KIND_META[node.kind].label}大图预览`}
           className="dialog-in max-h-full max-w-full rounded-card object-contain shadow-2xl"
         />
+        </div>
         {sorted.length > 1 && (
           <>
             <IconButton

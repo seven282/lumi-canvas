@@ -2,6 +2,7 @@
 import type { MenuKey } from "../../hooks/useCanvasUiState"; import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { GENERATABLE_KINDS, type SetBoolState, type Setter, type VoidFn } from "../../lib/app-shared"; import { clamp } from "../../lib/primitives"; import { hasCardImage } from "../../lib/card-layers";
 import type { AlignMode } from "../../lib/layout-smart";
+import type { FlipAxis } from "../../lib/card-flip";
 import { isLayerLocked } from "../../lib/node-utils";
 import { KIND_META } from "../../lib/kind-meta";
 import { selectionStats } from "../../lib/selection-stats";
@@ -12,10 +13,11 @@ import { MultiSelectBatchGroups } from "./MultiSelectBatchGroups";
 import { DarkBarButton } from "../ui/Button";
 import { MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
 import { ScrollRow } from "../ui/ScrollRow";
-import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, Crosshair, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
+import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, Crosshair, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, FlipHorizontal2, FlipVertical2, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
 import { memo, type CSSProperties, type ReactNode, type RefObject } from "react";
 export const MultiSelectBar = memo(function MultiSelectBar(props: {
   alignSelection: (mode: AlignMode) => void;
+  flipSelection: (axis: FlipAxis) => void;
   batchBarRef: RefObject<HTMLDivElement | null>;
   canvasSize: { w: number; h: number; };
   closeMenus: (except?: MenuKey | undefined) => void;
@@ -49,7 +51,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
   viewport: Viewport;
 }) {
   const {
-    alignSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection,
+    alignSelection, flipSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection,
     duplicateSelection, exportAnimatedZip, exportTransparentZip, groupSelection, readOnly, runBatchGenerate, runBatchVariants, runBatchOutpaint, runBatchStyleUnify, selectedIds,
     selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign,
     showBatchMore, toggleFavorite, toggleLayerLocks, togglePin, stackSelection, setCardStatus, setGenSize, onBatchImageTool, ungroupSelection, viewport,
@@ -211,6 +213,15 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                                 {icon} {label}
                               </MenuItem>
                             ))}
+                            <MenuGroup>翻转</MenuGroup>
+                            <MenuItem type="button" role="menuitem" aria-label="水平翻转所选卡片" onClick={() => { setShowBatchAlign(false); flipSelection("h"); }}>
+                              <FlipHorizontal2 size={ICON_SIZE.sm} className="shrink-0" /> 水平翻转
+                              <span className="menu-hint">Shift+H</span>
+                            </MenuItem>
+                            <MenuItem type="button" role="menuitem" aria-label="垂直翻转所选卡片" onClick={() => { setShowBatchAlign(false); flipSelection("v"); }}>
+                              <FlipVertical2 size={ICON_SIZE.sm} className="shrink-0" /> 垂直翻转
+                              <span className="menu-hint">Shift+V</span>
+                            </MenuItem>
                             <MenuGroup>分布与等距排列</MenuGroup>
                             {([
                               ["distribute-x", "横向等距分布", <AlignHorizontalDistributeCenter key="dx" size={ICON_SIZE.sm} className="shrink-0" />],

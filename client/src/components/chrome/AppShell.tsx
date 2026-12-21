@@ -68,7 +68,7 @@ export function CanvasStage(p: StageProps) {
     setSelectedId, setSelectedIdState, setUiEditorId, showNotice, snapGuides, spaceDownRef,
     staggerBoardId, toggleFavorite, toggleLayerLock, toggleLock, togglePin, updateEdgeLabel,
     updateShapeStyle, updateTextStyle, viewport, visibleEdges, visibleNodes, onStudioAction,
-    alignSelection, batchBarRef, closeMenus, createFrameAround, deleteSelection, duplicateSelection,
+    alignSelection, flipSelection, batchBarRef, closeMenus, createFrameAround, deleteSelection, duplicateSelection,
     exportAnimatedZip, groupSelection, ungroupSelection, exportTransparentZip, runBatchGenerate, runBatchVariants,
     runBatchOutpaint, runBatchStyleUnify, selectedNodes, setBatchDialog, setShowBatchAlign, setShowBatchMore,
     showBatchAlign, showBatchMore, stackSelection, toggleLayerLocks, setCardStatus, setGenSize,
@@ -169,14 +169,14 @@ export function CanvasStage(p: StageProps) {
           selectCardLayer, selectedEdge, selectedEdgeGeom, selectedEdgeId, selectedId, selectedIds, setAngleNodeId, setRefineNodeId,
           setConnectFromId, setContextMenu, setEdgeInsertId, setEdgeLabelDraft, setEditingTextId, setInspectorFocus, setOpenPanel, setPreviewId,
           setPrototypeStartId, setSelectedEdgeId, setSelectedId, setSelectedIdState, setUiEditorId, showNotice, snapGuides, spaceDownRef,
-          staggerBoardId, toggleFavorite, toggleLayerLock, toggleLock, togglePin, updateEdgeLabel, updateShapeStyle, updateTextStyle,
+          staggerBoardId, toggleFavorite, toggleLayerLock, toggleLock, togglePin, flipSelection, updateEdgeLabel, updateShapeStyle, updateTextStyle,
           viewport, visibleEdges, visibleNodes, onStudioAction,
         }}
         onResizeBy={(node, dw, dh) => updateNode.mutate({ id: node.id, w: Math.min(3000, Math.max(40, node.w + dw)), h: Math.min(3000, Math.max(24, node.h + dh)) })}
       />
       <MultiSelectBar
         {...{
-          alignSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection, duplicateSelection, exportAnimatedZip,
+          alignSelection, flipSelection, batchBarRef, canvasSize, closeMenus, createFrameAround, deleteSelection, duplicateSelection, exportAnimatedZip,
           groupSelection, ungroupSelection, exportTransparentZip, readOnly, runBatchGenerate, runBatchVariants, runBatchOutpaint, runBatchStyleUnify,
           selectedIds, selectedNodes, setBatchDialog, setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore,
           stackSelection, toggleFavorite, toggleLayerLocks, togglePin, setCardStatus, setGenSize, viewport,
