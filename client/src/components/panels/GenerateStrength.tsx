@@ -16,7 +16,7 @@ function StrengthSlider(props: {
         <span className="tabular-nums text-dim">{props.value} · {strengthLabel(props.value)}</span>
       </span>
       <Slider min={0} max={100} step={5} value={props.value} disabled={props.disabled} label={`${props.label}，当前 ${props.value}`} onChange={(v) => props.onChange(v)} className="mt-1 w-full disabled:opacity-40" />
-      <span className="text-caption leading-relaxed text-dim">{props.hint}</span>
+      <span className="text-xs leading-relaxed text-dim">{props.hint}</span>
     </label>
   );
 }
@@ -68,7 +68,7 @@ export function StrengthSliders(props: {
               <option key={n.id} value={n.id}>{n.title || "未命名图片"}</option>
             ))}
           </Select>
-          <span className="text-caption leading-relaxed text-dim">转成画风文字描述，只借画风不借主体，可与主体参考图同用。</span>
+          <span className="text-xs leading-relaxed text-dim">转成画风文字描述，只借画风不借主体，可与主体参考图同用。</span>
         </label>
         {props.styleRefId != null && (
           <StrengthSlider

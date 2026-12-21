@@ -178,7 +178,7 @@ export function ImageTextPanel(props: {
                       }}
                     />
                   ))}
-                  <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-[var(--on-solid)]"
+                  <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-on-solid"
 
                     title="自定义文字颜色"
                     style={{

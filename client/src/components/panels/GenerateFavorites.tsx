@@ -126,7 +126,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
           {compareGenPresets(chosen[0], chosen[1]).map((row) => (
             <div
               key={row.key}
-              className={`grid grid-cols-compare gap-2 px-2.5 py-1.5 ${row.differs ? "bg-[var(--accent-soft)] font-medium" : "text-dim"}`}
+              className={`grid grid-cols-compare gap-2 px-2.5 py-1.5 ${row.differs ? "bg-accent-soft font-medium" : "text-dim"}`}
             >
               <span>{row.label}</span>
               <span className="min-w-0 break-words">{row.a}</span>

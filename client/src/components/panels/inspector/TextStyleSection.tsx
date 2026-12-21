@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { textStyleOf, type TextStyle, textStyleData, TEXT_PRESETS, TEXT_COLORS } from "../../../lib/text-style";
 import { Bold, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
 import { CONTENT_BLACK, CONTENT_BRAND, SWATCH_NONE, SWATCH_RAINBOW } from "../../../lib/tokens";
@@ -129,7 +127,7 @@ export function TextStyleSection(props: {
                     {TEXT_COLORS.map((hex) =>
                       swatch(hex, "color", `文字颜色 ${hex}`),
                     )}
-                    <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-[var(--on-solid)]"
+                    <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-on-solid"
 
                       title="自定义文字颜色"
                       style={{
@@ -156,7 +154,7 @@ export function TextStyleSection(props: {
                     {TEXT_COLORS.map((hex) =>
                       swatch(hex, "bg", `背景色 ${hex}`),
                     )}
-                    <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-[var(--on-solid)]"
+                    <SwatchColorInput labelClassName="h-7 w-7 border border-border text-label text-on-solid"
 
                       title="自定义背景色"
                       style={{

@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 // v1.3.9 review split: state + canvas ops live in
 // hooks/usePngExport.ts; this file keeps only the dialog JSX.
 import { formatMeta } from "../../lib/image-format";
@@ -37,10 +35,9 @@ export function PngExportDialog(props: PngExportDialogProps) {
           closeLabel="关闭导出 PNG"
         />
 
-        <div className="mt-3 flex gap-1.5" role="tablist" aria-label="导出模式">
+        <div className="mt-3 flex gap-1.5" role="group" aria-label="导出模式">
           <ToggleChip
-            role="tab"
-            aria-selected={mode === "transparent"}
+            aria-pressed={mode === "transparent"}
             aria-label="透明 PNG 精细抠图"
             onClick={() => setMode("transparent")}
             active={mode === "transparent"} size="md" className="flex-1"
@@ -48,8 +45,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
             <ScissorsLineDashed size={15} /> 透明 PNG
           </ToggleChip>
           <ToggleChip
-            role="tab"
-            aria-selected={mode === "original"}
+            aria-pressed={mode === "original"}
             aria-label="原图 PNG 带背景"
             onClick={() => setMode("original")}
             active={mode === "original"} size="md" className="flex-1"
@@ -86,11 +82,11 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 {watermark.position === "tile" ? (
                   <div className="absolute inset-[-30%] grid grid-cols-3 items-center justify-items-center" style={{ transform: "rotate(-24deg)", opacity: watermark.opacity / 100 }}>
                     {Array.from({ length: 9 }).map((_, i) => (
-                      <span key={i} className="text-shadow whitespace-nowrap text-sm font-semibold text-[var(--on-solid)]">{watermark.text}</span>
+                      <span key={i} className="text-shadow whitespace-nowrap text-sm font-semibold text-on-solid">{watermark.text}</span>
                     ))}
                   </div>
                 ) : (
-                  <span className="text-shadow absolute whitespace-nowrap text-sm font-semibold text-[var(--on-solid)]"
+                  <span className="text-shadow absolute whitespace-nowrap text-sm font-semibold text-on-solid"
                     style={{
                       opacity: watermark.opacity / 100,
                       ...(watermark.position === "bottom-right" ? { right: 12, bottom: 10 }
@@ -138,7 +134,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 {cursor && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute rounded-full border-2 border-accent bg-[var(--accent-soft)]"
+                    className="pointer-events-none absolute rounded-full border-2 border-accent bg-accent-soft"
                     style={{
                       left: cursor.x - cursor.d / 2,
                       top: cursor.y - cursor.d / 2,
@@ -156,7 +152,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
             <SkeletonBlock label="加载图片中…" className="h-48" />
           ))}
           {computing && (
-            <p className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full bg-[var(--overlay)] px-2.5 py-1 text-xs font-medium text-[var(--on-solid)]">
+            <p className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full bg-overlay px-2.5 py-1 text-xs font-medium text-on-solid">
               <Spinner size={13} /> 精细抠图中…
             </p>
           )}
@@ -210,12 +206,12 @@ export function PngExportDialog(props: PngExportDialogProps) {
           result &&
           !result.alreadyTransparent &&
           result.coverage > 0.97 && (
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--warning)]">
+            <p className="mt-1.5 text-xs leading-relaxed text-warning">
               背景几乎没去掉：展开高级设置调高「去除强度」，或用擦除笔刷。
             </p>
           )}
         {mode === "transparent" && result && result.coverage < 0.03 && (
-          <p className="mt-1.5 text-xs leading-relaxed text-[var(--warning)]">
+          <p className="mt-1.5 text-xs leading-relaxed text-warning">
             主体快被去没了：展开高级设置调低「去除强度」，或用补回笔刷。
           </p>
         )}

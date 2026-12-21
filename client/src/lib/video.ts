@@ -8,6 +8,7 @@
 // before it ships. Pure functions only — unit-tested in
 // tests/video.test.ts, shared by the inspector, timeline and exports.
 
+import { cleanText as clean } from "./primitives";
 import {
 keyframeEasingLabel,
 keyframeTimeSec,
@@ -17,7 +18,6 @@ import { keyframePromptLine, parseKeyframeNotes } from "./video-batch";
 
 export type CardData = Record<string, string>;
 
-const clean = (v: string | undefined) => (v?? "").trim();
 
 import { dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "./video-audio";
 export * from "./video-audio";

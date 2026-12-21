@@ -1,7 +1,7 @@
 // Subject library （主体库， v1.4.4 split from TimelinePreview.tsx):
 // saved subject bundles （主图+辅助图+音色） on top, then every
 // subject/character across projects.
-import { api } from "../../api";
+import { api, fetchAllLibrary } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { subjectBundleSummary } from "../../lib/subject-asset";
 import { SafeImage } from "../canvas/SafeImage";
@@ -16,11 +16,11 @@ function SubjectRow(props: {
   summary?: string; accent?: boolean; children?: ReactNode;
 }) {
   return (
-    <div className={`mb-1.5 flex items-center gap-2.5 rounded-card p-2 ${props.accent ? "bg-[var(--accent-soft)]" : "bg-surface-2"}`}>
+    <div className={`mb-1.5 flex items-center gap-2.5 rounded-card p-2 ${props.accent ? "bg-accent-soft" : "bg-surface-2"}`}>
       {props.imageUrl ? (
         <SafeImage src={props.imageUrl} alt="" compact className="h-14 w-14 shrink-0 rounded-xl object-cover" />
       ) : (
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-accent"><Fingerprint size={22} /></span>
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Fingerprint size={22} /></span>
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold" title={props.title} data-i18n-ignore={props.title !== "未命名主体" ? true : undefined}>{props.title}</span>
@@ -49,7 +49,7 @@ export function SubjectPanel(props: {
 }) {
   const [query, setQuery] = useState("");
   const queryClient = useQueryClient();
-  const library = useQuery({ queryKey: ["library"], queryFn: () => api.listLibrary({}) });
+  const library = useQuery({ queryKey: ["library"], queryFn: fetchAllLibrary });
   // Fix 276: bundles page on demand with 已显示/总数.
   const [bundleLimit, setBundleLimit] = useState(100);
   const bundles = useQuery({ queryKey: ["subjectAssets", bundleLimit], queryFn: () => api.listSubjectAssets({ limit: bundleLimit }) });
@@ -68,7 +68,7 @@ export function SubjectPanel(props: {
       aria-label="主体库"
       className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-85`}
     >
-      <AssetsHeader tab={props.tab} onTabChange={props.onTabChange} countLabel={`${items.length} 个主体`} onClose={props.onClose} />
+      <AssetsHeader tab={props.tab} onTabChange={props.onTabChange} countLabel={library.data?.truncated ? `${items.length} 个主体（共 ${library.data.total} 件资产，只载入前 ${library.data.items.length}）` : `${items.length} 个主体`} onClose={props.onClose} />
       <div className="flex items-center gap-1.5 px-3 pt-2.5">
         <div className="relative min-w-0 flex-1">
           <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim" />

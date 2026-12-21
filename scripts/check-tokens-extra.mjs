@@ -1,0 +1,67 @@
+// Spacing-literal ratchet + contrast floor (review11 split
+// from check-tokens.mjs; same rules, own module).
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+export function checkSpacingAndContrast(problems, stylesDir) {
+  // CSS spacing literals (spacing-token round): tokens.css
+  // declares --spacing:4px 4pt grid, but component/chrome/base
+  // stylesheets still carry raw px in padding/margin/gap/size/
+  // position declarations (measured 156 literals when this
+  // landed, tokens.css excluded). Ratcheted only down: new
+  // spacing uses calc(var(--spacing)*n) or a registered
+  // optical-correction comment.
+  {
+    const SPACING_PX_MAX = 135; // review11: 44px touch geometry -> var(--touch)
+    let spacingPx = 0;
+    for (const name of readdirSync(stylesDir).filter(
+      (f) => f.endsWith(".css") && f !== "tokens.css",
+    )) {
+      const bare = readFileSync(join(stylesDir, name), "utf8").replace(
+        /\/\*[\s\S]*?\*\//g,
+        "",
+      );
+      for (const m of bare.matchAll(
+        /\b(?:padding|margin|gap|row-gap|column-gap|inset|top|left|right|bottom|width|height|min-width|min-height|max-width|max-height)\s*:[^;]*/g,
+      )) {
+        spacingPx += (m[0].match(/\d+(?:\.\d+)?px/g) ?? []).filter(
+          (v) => Number.parseFloat(v) !== 0,
+        ).length;
+      }
+    }
+    if (spacingPx > SPACING_PX_MAX) {
+      problems.push(
+        `CSS 间距/尺寸 px 字面 ${spacingPx} 处超过棘轮 ${SPACING_PX_MAX}：改用 calc(var(--spacing)*n) 4pt 网格，光学校正须注释理由`,
+      );
+    }
+  }
+
+  // Contrast floor (review11): --edge / --status-none are sole
+  // identification cues, so >=3:1 vs canvas+surface in both themes.
+  {
+    const css = readFileSync(join(stylesDir, "tokens.css"), "utf8");
+    const [lightCss, darkCss = ""] = css.split(":root.theme-dark");
+    const tokenOf = (block, name) =>
+      block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
+    const lum = (hex) => {
+      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const ratio = (a, b) => {
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    for (const [label, block] of [["浅色", lightCss], ["深色", darkCss]]) {
+      for (const fg of ["edge", "status-none"]) {
+        for (const bg of ["canvas", "surface", "surface-2"]) {
+          const f = tokenOf(block, fg) ?? tokenOf(lightCss, fg);
+          const b = tokenOf(block, bg) ?? tokenOf(lightCss, bg);
+          if (f && b && ratio(f, b) < 3) {
+            problems.push(`${label} --${fg} ${f} 对 --${bg} ${b} 对比度 ${ratio(f, b).toFixed(2)}:1 < 3:1`);
+          }
+        }
+      }
+    }
+  }
+}

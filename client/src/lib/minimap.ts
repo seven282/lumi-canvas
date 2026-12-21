@@ -29,10 +29,19 @@ export function minimapLayout(input: {
   const viewX = -v.x / v.k;
   const viewY = -v.y / v.k;
   const pad = input.pad ?? 80;
-  const minX = Math.min(viewX, ...nodes.map((n) => n.x)) - pad;
-  const minY = Math.min(viewY, ...nodes.map((n) => n.y)) - pad;
-  const maxX = Math.max(viewX + viewW, ...nodes.map((n) => n.x + n.w)) + pad;
-  const maxY = Math.max(viewY + viewH, ...nodes.map((n) => n.y + n.h)) + pad;
+  // Review11: nodes-only bbox, single pass — pan no longer
+  // rescales/redraws the map; no spread into Math.min.
+  let minX = viewX, minY = viewY, maxX = viewX + viewW, maxY = viewY + viewH;
+  if (nodes.length > 0) {
+    minX = Infinity; minY = Infinity; maxX = -Infinity; maxY = -Infinity;
+    for (const n of nodes) {
+      if (n.x < minX) minX = n.x;
+      if (n.y < minY) minY = n.y;
+      if (n.x + n.w > maxX) maxX = n.x + n.w;
+      if (n.y + n.h > maxY) maxY = n.y + n.h;
+    }
+  }
+  minX -= pad; minY -= pad; maxX += pad; maxY += pad;
   const scale = Math.min(W / (maxX - minX), H / (maxY - minY));
   return {
     scale,

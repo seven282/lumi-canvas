@@ -9,6 +9,7 @@
 // storage in server actions. Everything here is unit-tested in
 // tests/lottie.test.ts.
 
+import { escapeHtml } from "./primitives";
 import {
 animPresetOf,
 animProgressAt,
@@ -408,13 +409,6 @@ export function placeholderLottie(name = "animation"): Record<string, unknown> {
 // One Lottie card exported as a page: animation JSON embedded,
 // player referenced from CDN (the standard lottie-web embed).
 
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 export function buildLottieHtmlPage(opts: {
   title: string;

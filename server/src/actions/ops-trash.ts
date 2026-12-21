@@ -1,5 +1,4 @@
-// Trash actions (review 163 split from ops.ts): list /
-// restore / purge deleted cards and boards. Behaviour unchanged.
+// Trash actions: list / restore / purge deleted cards and boards.
 import { defineAction, z } from "@hatch/space-sdk";
 import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
@@ -7,7 +6,6 @@ import * as schema from "../schema";
 import { okResponse, type BoardPayload, logActivity, trashOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, batchWithBoardCapacity } from "../shared";
 import { remapDataRefs } from "../core";
 import { idSchema } from "../validation";
-
 export const opsTrashActions = {
   listTrash: defineAction({
     description: "列出回收站里的已删除卡片与项目，新到旧，可恢复或彻底删除。",
@@ -102,6 +100,7 @@ export const opsTrashActions = {
           }).from(schema.trashItems).where(trashStill).limit(1),
         );
       let targetBoardId: number;
+      let boardPreExisted = false;
       if (item.kind === "board") {
         targetBoardId = await nextBoardId(ctx);
         statements.push(boardInsert(
@@ -137,6 +136,7 @@ export const opsTrashActions = {
                 .limit(1)
             : [];
         if (existing[0]) {
+          boardPreExisted = true;
           targetBoardId = existing[0].id;
         } else {
           targetBoardId = await nextBoardId(ctx);
@@ -239,8 +239,8 @@ export const opsTrashActions = {
       // existing board cannot race past the caps; a board
       // recreated in this same batch is payload-bounded.
       const results = await batchWithBoardCapacity(
-        ctx, targetBoardId, payload.nodes.length,
-        validEdges.length, statements);
+        ctx, targetBoardId, payload.nodes.length, validEdges.length,
+        statements, { requireBoard: boardPreExisted });
       const gone = Array.isArray(results) ? results[results.length - 1] : null;
       if (!Array.isArray(gone) || gone.length === 0) {
         throw new Error("回收站里没有这一项了，可能已在其他设备恢复或彻底删除。");

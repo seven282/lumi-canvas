@@ -500,4 +500,5 @@ export async function purgeTrashInternal(
 
 
 // v1.3.4 split: activity/ops/rate-limit live in shared-ops.ts.
-export { KIND_LABELS, boardNameOf, logActivity, recordOps, enforceRateLimit } from "./shared-ops";
+export { KIND_LABELS, boardNameOf, logActivity, recordOps } from "./shared-ops";
+export { enforceRateLimit } from "./shared-rate";

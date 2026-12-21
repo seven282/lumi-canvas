@@ -104,7 +104,7 @@ export function TimelineDialogue(props: {
             .map((s) => (
               <span
                 key={s.index}
-                className={s.over ? "font-semibold text-[var(--warning)]" : undefined}
+                className={s.over ? "font-semibold text-warning" : undefined}
                 title={
                   s.over
                     ? `台词约 ${s.seconds.toFixed(1)} 秒，超过镜头 ${s.durationSec} 秒`

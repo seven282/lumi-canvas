@@ -47,24 +47,41 @@ export function useBoardMutations(props: BoardActionsProps) {
     onError: (_e, args) =>
       showError("新建卡片失败，内容没丢", () => createNode.mutate(args)),
   });
+  // Review11 P0: the server requires a version stamp on
+  // content (title/data) edits; inject the freshest known
+  // stamp centrally so every caller is CAS-guarded without
+  // each call site remembering. Geometry-only edits stay
+  // stamp-free (drags never conflict).
+  const stampOf = (id: number) =>
+    lastSavedUpdatedAtRef.current.get(id) ??
+    nodes.find((n) => n.id === id)?.updatedAt;
   const updateNode = useMutation({
-    mutationFn: (args: Parameters<typeof api.updateNode>[0]) =>
-      runEdit(
+    mutationFn: (raw: Parameters<typeof api.updateNode>[0]) => {
+      const args =
+        (raw.title !== undefined || raw.data) && !raw.expectedUpdatedAt
+          ? { ...raw, expectedUpdatedAt: stampOf(raw.id) }
+          : raw;
+      return runEdit(
         "updateNode",
         args as Record<string, unknown>,
         "保存卡片",
         () => api.updateNode(args),
         { ok: true as const, updatedAt: args.expectedUpdatedAt ?? "" },
-      ),
+      );
+    },
     onSuccess: (result, args) => {
+      // Queued offline edits have not bumped the server rev yet
+      // (runEdit resolves with the expected stamp, injected or
+      // explicit); replay does. Check before recording the new
+      // stamp so stampOf still yields the pre-save one.
+      const queued =
+        !result.updatedAt ||
+        result.updatedAt === (args.expectedUpdatedAt ?? stampOf(args.id));
       if (result.updatedAt) {
         lastSavedUpdatedAtRef.current.set(args.id, result.updatedAt);
       }
       const { id, expectedUpdatedAt: _expected, ...rest } = args;
       const patch: Partial<CanvasNode> = { ...rest, ...(result.updatedAt ? { updatedAt: result.updatedAt } : {}) };
-      // Queued offline edits have not bumped the server rev yet
-      // (runEdit resolves with the expected stamp); replay does.
-      const queued = !result.updatedAt || result.updatedAt === args.expectedUpdatedAt;
       if (!patchBoardNodes(new Map([[id, patch]]), queued ? 0 : 1)) {
         invalidateBoard("no-cache-fallback");
       }
@@ -238,14 +255,22 @@ export function useBoardMutations(props: BoardActionsProps) {
   });
 
   const batchUpdateNodes = useMutation({
-    mutationFn: (args: Parameters<typeof api.batchUpdateNodes>[0]) =>
-      runEdit(
+    mutationFn: (raw: Parameters<typeof api.batchUpdateNodes>[0]) => {
+      const args = {
+        updates: raw.updates.map((u) =>
+          (u.title !== undefined || u.data) && !u.expectedUpdatedAt
+            ? { ...u, expectedUpdatedAt: stampOf(u.id) }
+            : u,
+        ),
+      };
+      return runEdit(
         "batchUpdateNodes",
         args as Record<string, unknown>,
         "批量保存",
         () => api.batchUpdateNodes(args),
         { ok: true as const },
-      ),
+      );
+    },
     onSuccess: (result, args) => {
       const updatedAt = (result as { updatedAt?: string }).updatedAt;
       const patches = new Map<number, Partial<CanvasNode>>();

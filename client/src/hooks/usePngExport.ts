@@ -1,11 +1,9 @@
-// PNG export state + canvas ops (v1.3.9 review split): split
-// verbatim out of PngExportDialog.tsx so every source file stays
-// under the 700-line cap; the component keeps only the dialog JSX.
+// PNG export state + canvas ops (split from PngExportDialog).
 import { api } from "../api";
 import { CUTOUT_DEFAULTS, type CutoutResult } from "../lib/cutout";
 import { cardLayerOf } from "../lib/card-layers";
 import { sanitizeFileBase } from "../lib/primitives";
-import { canvasToUpload, computeCutout, cropCanvas, cutoutBBox, cutoutToCanvas, loadImageElement, resizeCanvasToLongEdge, writeCutoutPixels } from "../lib/image-tools";
+import { canvasToUpload, computeCutoutAsync, cropCanvas, cutoutBBox, cutoutToCanvas, loadImageElement, resizeCanvasToLongEdge, writeCutoutPixels } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { drawOverlaysOnCanvas } from "../lib/overlay-canvas";
 import { requestSaveTarget, saveBlob, saveNoticeText } from "../lib/save-file";
@@ -15,7 +13,6 @@ import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } f
 import type { PngExportDialogProps } from "../components/panels/PngExportDialog";
 import { applyNodeEdgePatch } from "../lib/board-patch";
 import { CONTENT_CHECKER, CONTENT_PAPER, CONTENT_PREVIEW_DARK } from "../lib/tokens";
-
 export function usePngExport(props: PngExportDialogProps) {
   const { node } = props;
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -88,14 +85,17 @@ export function usePngExport(props: PngExportDialogProps) {
   useEffect(() => {
     if (!img || mode !== "transparent") return;
     setComputing(true);
+    let cancelled = false;
     const timer = window.setTimeout(() => {
-      const res = computeCutout(img, {
+      // Review11: Worker pixel engine; stale slider results drop.
+      void computeCutoutAsync(img, {
         tolerance: tolerance ?? -1,
         feather,
         shrink,
         decontaminate: decontam / 100,
         stripOutline,
-      });
+      }).then((res) => {
+      if (cancelled) return;
       if (
         !overrideRef.current ||
         overrideRef.current.length !== res.width * res.height
@@ -107,8 +107,9 @@ export function usePngExport(props: PngExportDialogProps) {
       }
       setResult(res);
       setComputing(false);
+      });
     }, 160);
-    return () => window.clearTimeout(timer);
+    return () => { cancelled = true; window.clearTimeout(timer); };
   }, [img, mode, tolerance, feather, shrink, decontam, stripOutline]);
 
   useEffect(() => {

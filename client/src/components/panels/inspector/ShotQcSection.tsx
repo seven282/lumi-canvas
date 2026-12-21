@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { parseDurationSeconds } from "../../../lib/primitives";
 import { audioDurationOf, sortedShots } from "../../../lib/node-utils";
 import { suggestedShotDuration, voiceAlignment } from "../../../lib/voice-align";
@@ -50,10 +48,10 @@ export function ShotQcSection(input: {
                       aria-hidden="true"
                       className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
                         c.status === "ok"
-                          ? "bg-[var(--success-soft)] text-[var(--success)]"
+                          ? "bg-success-soft text-success"
                           : c.status === "warn"
-                            ? "bg-[var(--warning-soft)] text-[var(--warning)]"
-                            : "bg-[var(--danger-soft)] text-danger"
+                            ? "bg-warning-soft text-warning"
+                            : "bg-danger-soft text-danger"
                       }`}
                     >
                       {c.status === "ok" ? "✓" : c.status === "warn" ? "!" : "✗"}

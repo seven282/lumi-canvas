@@ -50,7 +50,7 @@ export function useDialogKeyboard(
       const first =
         shell.querySelector<HTMLElement>("[autofocus],input,textarea,select") ??
         shell.querySelector<HTMLElement>("[role=dialog]");
-      first?.focus();
+      first?.focus({ preventScroll: true });
     }
     const onKey = (e: KeyboardEvent) => {
       if (!isTopmostDialog(dialogStack, id)) return;
@@ -72,7 +72,7 @@ export function useDialogKeyboard(
           : (!inside || at === last) && first;
         if (wrap) {
           e.preventDefault();
-          wrap.focus();
+          wrap.focus({ preventScroll: true });
         }
       }
     };
@@ -105,7 +105,7 @@ export function DialogShell(props: {
   return (
     <div
       ref={shellRef}
-      className={`${props.leaving ? "backdrop-out leaving" : "backdrop-in"} dialog-backdrop absolute inset-0 z-dialog flex items-end justify-center bg-[var(--overlay)] backdrop-blur-sm sm:items-center sm:p-6`}
+      className={`${props.leaving ? "backdrop-out leaving" : "backdrop-in"} dialog-backdrop absolute inset-0 z-dialog flex items-end justify-center bg-overlay backdrop-blur-sm sm:items-center sm:p-6`}
       onClick={props.onClose}
     >
       {props.children}

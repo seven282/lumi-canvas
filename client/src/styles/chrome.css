@@ -189,14 +189,14 @@
    desktop chrome: menu rows, dialog buttons and the card top bar
    grow to 44px tall on touch devices only. */
 @media (pointer: coarse) {
-  .menu-item { min-height: 44px; }
-  .ui-btn { min-height: 44px; }
+  .menu-item { min-height: var(--touch); }
+  .ui-btn { min-height: var(--touch); }
   /* Dense icon slots (batch 4, size < 36 / toolbar) keep their
      visual width so list rows do not reflow; a transparent
      centred ::after expands the hit area to 44x44 (code-review
      32) — same for colour swatches under 44px. Adjacent hit
      areas may overlap by a few px; centres stay unambiguous. */
-  .ui-icon-btn:not(.ui-icon-dense) { width: 44px; height: 44px; }
+  .ui-icon-btn:not(.ui-icon-dense) { width: var(--touch); height: var(--touch); }
   .ui-icon-btn.ui-icon-dense,
   .ui-swatch:not(.ui-swatch-44) { position: relative; }
   .ui-icon-btn.ui-icon-dense::after,
@@ -205,25 +205,25 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 44px;
-    height: 44px;
+    width: var(--touch);
+    height: var(--touch);
     transform: translate(-50%, -50%);
   }
-  .dark-bar-btn { height: 44px; }
-  .dark-bar-icon { width: 44px; }
+  .dark-bar-btn { height: var(--touch); }
+  .dark-bar-icon { width: var(--touch); }
   /* v1.3.4 HIG walk: form controls + summaries reach 44px on
      touch; filter chips grow to 36px (dense rows stay scannable,
      primary/icon/menu targets above already meet 44). */
   input:not([type="checkbox"]):not([type="radio"]),
   select,
-  summary { min-height: 44px; }
-  .ui-chip { min-height: 44px; }
+  summary { min-height: var(--touch); }
+  .ui-chip { min-height: var(--touch); }
   /* v1.6.14: raw buttons outside the ui/ library (card menus,
      preview bars, editor headers — 92 measured under 44px)
      reach the HIG minimum on coarse pointers too. Height only:
      forcing 44px width on text buttons would reflow dense rows;
      icon buttons already get width from .ui-icon-btn above. */
-  button { min-height: 44px; }
+  button { min-height: var(--touch); }
 }
 
 /* Main chrome touch targets (v1.6.8, code-review P1): the top
@@ -235,12 +235,12 @@
  * capsule); height is the full 44px and a transparent ::after
  * expands each segment's hit width to 44px (code-review 32). */
 @media (pointer: coarse) {
-  .tool-rail-btn { width: 44px; height: 44px; }
-  .ui-icon-plain { width: 44px; height: 44px; }
-  .chrome-top button { min-height: 44px; }
+  .tool-rail-btn { width: var(--touch); height: var(--touch); }
+  .ui-icon-plain { width: var(--touch); height: var(--touch); }
+  .chrome-top button { min-height: var(--touch); }
   .chrome-zoom button {
     position: relative;
-    min-height: 44px;
+    min-height: var(--touch);
     min-width: 40px;
   }
   .chrome-zoom button::after {
@@ -248,8 +248,8 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 44px;
-    height: 44px;
+    width: var(--touch);
+    height: var(--touch);
     transform: translate(-50%, -50%);
   }
 }

@@ -2,19 +2,8 @@
 // diff, duplicate merge, queue ETA, performance assessment, UI
 // component states + prototype links.
 import { describe, expect, test } from "bun:test";
-import {
-  alignCards,
-  diffBoardStates,
-  duplicateKeeperScore,
-  edgeScrollSpeed,
-  formatDurationMs,
-  mergeDuplicateData,
-  perfAssessment,
-  queueEtaMs,
-  smoothVelocity,
-  stableDataHash,
-  type BoardDiffNode,
-} from "../client/src/lib/core";
+import { alignCards, edgeScrollSpeed, smoothVelocity } from "../client/src/lib/layout-smart";
+import { diffBoardStates, duplicateKeeperScore, formatDurationMs, mergeDuplicateData, perfAssessment, queueEtaMs, stableDataHash, type BoardDiffNode } from "../client/src/lib/reliability";
 import { addStateVariants, defaultDesign, makeElement, prototypeTargets } from "../client/src/lib/ui-design";
 import { parseDesign, serializeDesign } from "../client/src/lib/ui-design-io";
 import { exportHtml, exportReact } from "../client/src/lib/ui-design-export";

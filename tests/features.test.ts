@@ -2,22 +2,9 @@
 // effects (blend/shadow/font/curve), batch rename/tags, command
 // palette, contrast — pure logic + action-boundary schemas.
 import { describe, expect, test } from "bun:test";
-import {
-  ANGLE_DEFS,
-  batchRenameTitles,
-  batchTags,
-  blendCanvas,
-  blendCss,
-  blendModeOf,
-  cardLayersOf,
-  commandMatches,
-  contrastRatio,
-  curvedTextLayout,
-  fontPresetOf,
-  newOverlayLayer,
-  parseOverlayLayers,
-  serializeOverlayLayers,
-} from "../client/src/lib/core";
+import { batchRenameTitles } from "../client/src/lib/batch-edit";
+import { blendCanvas, blendCss, blendModeOf, cardLayersOf, curvedTextLayout, fontPresetOf, newOverlayLayer, parseOverlayLayers, serializeOverlayLayers } from "../client/src/lib/card-layers";
+import { ANGLE_DEFS, batchTags, commandMatches, contrastRatio } from "../client/src/lib/core";
 import {
   batchTitleSchema,
   referenceImageSchema,

@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { cardLockBatchTarget } from "../lib/core";
 import { type BuiltinLayerState, parseLayerState, type OverlayLayer, parseOverlayLayers, serializeOverlayLayers, MAX_OVERLAY_LAYERS, newOverlayLayer, cardLayersOf } from "../lib/card-layers";
 import { clamp } from "../lib/primitives";

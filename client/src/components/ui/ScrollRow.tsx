@@ -105,7 +105,7 @@ export function ScrollRow(props: {
       disabled={!enabled}
       onClick={() => page(dir)}
       className={`relative min-h-0 self-center after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] ${
-        props.tone === "dark" ? "border border-[var(--solid-border)] text-[var(--on-solid)]" : ""
+        props.tone === "dark" ? "border border-solid-border text-on-solid" : ""
       } ${enabled ? "" : "pointer-events-none opacity-0"}`}
     >
       {dir < 0 ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}

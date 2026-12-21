@@ -53,7 +53,7 @@ export function FormatPicker(props: {
         </div>
       )}
       {props.format === "jpeg" && props.transparentMode && (
-        <p className="mt-1.5 text-xs text-[var(--warning)]">
+        <p className="mt-1.5 text-xs text-warning">
           JPEG 没有透明通道，抠好的透明底会垫成白色；要透明请选 PNG 或 WebP。
         </p>
       )}

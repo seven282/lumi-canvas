@@ -30,9 +30,9 @@ export function UiDesignLeftPanel(props: {
   } = props.ed;
   return (
   <div className="flex min-h-0 flex-1 flex-col">
-    <div className="flex gap-1 p-2" role="tablist" aria-label="左侧面板">
+    <div className="flex gap-1 p-2" role="group" aria-label="左侧面板">
       {(["components", "layers"] as const).map((tab) => (
-        <ToggleChip key={tab}  role="tab" aria-selected={leftTab === tab}
+        <ToggleChip key={tab} aria-pressed={leftTab === tab}
           active={leftTab === tab} size="sm" className="flex-1 py-1.5 text-label"
           onClick={() => setLeftTab(tab)}>
           {tab === "components" ? "组件库" : `图层 ${design.elements.length}`}
@@ -45,7 +45,7 @@ export function UiDesignLeftPanel(props: {
           <p className="px-1 pb-1 pt-2 text-caption font-semibold text-dim">基础元素</p>
           <div className="flex flex-wrap gap-1.5">
             {UI_ELEMENT_TYPES.map((type) => (
-              <Button variant="ghost" size="sm" className="hover:bg-[var(--accent-soft)]" key={type}  aria-label={`添加${ELEMENT_LABELS[type]}`}
+              <Button variant="ghost" size="sm" className="hover:bg-accent-soft" key={type}  aria-label={`添加${ELEMENT_LABELS[type]}`}
                 onClick={() => {
                   const bottom = design.elements.reduce((m, e) => Math.max(m, e.y + e.h), 0);
                   const el = makeElement({ type, x: 16, y: Math.min(bottom + 16, Math.max(16, design.frame.h - 120)) });
@@ -65,7 +65,7 @@ export function UiDesignLeftPanel(props: {
                   <ToggleChip key={icon.name}
                     aria-label={selected?.type === "icon" ? `把选中图标换成${icon.label}` : `插入图标：${icon.label}`}
                     aria-pressed={selected?.type === "icon" && selected.icon === icon.name}
-                    active={selected?.type === "icon" && selected.icon === icon.name} size="xs" className="px-2.5 py-1 font-semibold text-xs hover:bg-[var(--accent-soft)]"
+                    active={selected?.type === "icon" && selected.icon === icon.name} size="xs" className="px-2.5 py-1 font-semibold text-xs hover:bg-accent-soft"
                     onClick={() => {
                       if (selected?.type === "icon" && !selected.locked) {
                         patchElement(selected.id, { icon: icon.name, name: `${icon.label}图标` });
@@ -88,7 +88,7 @@ export function UiDesignLeftPanel(props: {
               <div className="grid grid-cols-2 gap-1.5">
                 {UI_COMPONENTS.filter((c) => c.group === group).map((c) => (
                   <TileButton key={c.key}  aria-label={`插入组件：${c.label}`}
-                    variant="surface" className="px-2.5 py-2.5 text-label hover:bg-[var(--accent-soft)]"
+                    variant="surface" className="px-2.5 py-2.5 text-label hover:bg-accent-soft"
                     onClick={() => { commit(insertComponent(design, c.key)); props.showNotice(`已插入「${c.label}」，拖动调整位置`); }}>
                     {c.label}
                   </TileButton>
@@ -101,7 +101,7 @@ export function UiDesignLeftPanel(props: {
         <div className="flex flex-col gap-0.5 pt-1">
           {[...design.elements].reverse().map((el) => (
             <div key={el.id}
-              className={`flex items-center gap-1 r-sm px-2 py-1.5 text-label ${selectedId === el.id ? "bg-[var(--accent-soft)] font-semibold" : "hover:bg-surface-2"}`}>
+              className={`flex items-center gap-1 r-sm px-2 py-1.5 text-label ${selectedId === el.id ? "bg-accent-soft font-semibold" : "hover:bg-surface-2"}`}>
               <RowButton  aria-label={`选中图层「${el.name}」`} variant="bare" title={`${el.name} ${ELEMENT_LABELS[el.type]}`} className="flex-1 min-w-0 truncate"
                 onClick={() => { setSelectedId(el.id); setMobileView("canvas"); }}>
                 {el.name}

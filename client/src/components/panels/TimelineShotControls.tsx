@@ -81,7 +81,7 @@ export function TimelineShotControls(props: {
                         keyframeNotes: withKeyframeNote(selectedShot.data.keyframeNotes, stop, e.target.value),
                       });
                     }
-                  }} className="w-28 rounded-full border border-border bg-surface px-2 py-1 text-caption text-[var(--text)] outline-none focus:border-accent" />
+                  }} className="w-28 rounded-full border border-border bg-surface px-2 py-1 text-caption text-text outline-none focus:border-accent" />
               </label>
             );
           })}

@@ -31,7 +31,8 @@ import {
   toggleKeyframe,
 } from "../client/src/lib/timeline-keyframes";
 import { makeElement } from "../client/src/lib/ui-design";
-import { CUTOUT_DEFAULTS, buildSearchIndex, searchIndexQuery } from "../client/src/lib/core";
+import { CUTOUT_DEFAULTS } from "../client/src/lib/cutout";
+import { buildSearchIndex, searchIndexQuery } from "../client/src/lib/search-index";
 import { cutoutFromPixels } from "../client/src/lib/cutout";
 
 describe("image decode cache", () => {

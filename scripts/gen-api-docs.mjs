@@ -8,6 +8,7 @@ import { join } from "node:path";
 const root = new URL("..", import.meta.url).pathname;
 const DOMAINS = [
   ["boards", "项目与版本"],
+  ["boards-snapshots", "版本快照"],
   ["nodes", "卡片"],
   ["nodes-edges", "卡片连线"],
   ["nodes-clone", "卡片复制与连线插入"],

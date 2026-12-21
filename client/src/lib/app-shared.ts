@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CanvasEdge, type CanvasNode, type Kind } from "./types";
 import type { referencePayloadFor } from "./image-tools";
 import { copyTextCompat } from "./compat";

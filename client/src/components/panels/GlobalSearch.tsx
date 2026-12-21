@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useQuery } from "@tanstack/react-query";
 import { Clock, Keyboard, Layers, Search, Sparkles, Star } from "lucide-react";
 import { emptyQuerySuggestions, querySuggestions } from "../../lib/search-suggest";
-import { api } from "../../api";
+import { fetchAllLibrary } from "../../api";
 import { buildSearchIndex, matchesAllTerms, searchIndexQuery } from "../../lib/search-index";
 import { commandMatches, parseRecentSearches, pushRecentSearch } from "../../lib/core";
 import { hasCardImage } from "../../lib/card-layers";
@@ -61,11 +61,11 @@ export function GlobalSearch(props: {
   }, []);
   const inputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }, []);
   const library = useQuery({
     queryKey: ["library"],
-    queryFn: () => api.listLibrary({}),
+    queryFn: fetchAllLibrary,
     retry: 1,
   });
   const boardName = useCallback(
@@ -268,7 +268,7 @@ export function GlobalSearch(props: {
   let rowIndex = -1;
   return (
     <div
-      className="backdrop-in absolute inset-0 z-dialog flex items-start justify-center bg-[var(--overlay-soft)] px-3 pt-18 backdrop-blur-sm sm:pt-[9vh]"
+      className="backdrop-in absolute inset-0 z-dialog flex items-start justify-center bg-overlay-soft px-3 pt-18 backdrop-blur-sm sm:pt-[9vh]"
       onClick={props.onClose}
     >
       <DialogPanel label="全局搜索" size="xl" column flush maxHeight="76%">
@@ -293,6 +293,11 @@ export function GlobalSearch(props: {
           </div>
         </DialogHeader>
         <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
+          {library.data?.truncated && (
+            <p className="px-2.5 pb-1 pt-2 text-xs text-dim">
+              跨项目资产共 {library.data.total} 件，只载入了前 {library.data.items.length} 件，搜不到时去资产库里找。
+            </p>
+          )}
           {library.isError && (
             <EmptyState compact title="其他项目资产没读出来" hint="本项目结果还能搜，可能是网络问题。" actionLabel="重新读取" actionAriaLabel="重新读取其他项目资产" onAction={() => void library.refetch()} />
           )}
@@ -376,7 +381,7 @@ export function GlobalSearch(props: {
                         </span>
                       </RowButton>
                       {item.insertId != null && !props.readOnly && (
-                        <Button variant="ghost" size="sm" className="min-h-0 shrink-0 text-accent hover:bg-[var(--accent-soft)]"
+                        <Button variant="ghost" size="sm" className="min-h-0 shrink-0 text-accent hover:bg-accent-soft"
                           aria-label={`把「${item.title}」放入当前画布`}
                           onClick={() => {
                             const id = item.insertId;

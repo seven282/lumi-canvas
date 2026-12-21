@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
 import { boardStateKey, type BoardStateSnapshot } from "../lib/app-shared";
 import { t } from "../lib/i18n";

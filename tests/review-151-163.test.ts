@@ -327,7 +327,7 @@ describe("163 components.css 按域拆分 + 棘轮", () => {
   });
 
   test("lint 登记 CSS 棘轮且上限只降", () => {
-    const lint = read("scripts/lint.mjs");
+    const lint = read("scripts/lint-sizes.mjs"); // review11 split
     for (const part of parts) {
       expect(lint).toContain(`client/src/styles/${part}`);
     }

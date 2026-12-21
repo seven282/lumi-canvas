@@ -1,5 +1,4 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
+// Canvas pointer interaction (see docs/COMPONENTS.md).
 import { clamp } from "../lib/primitives";
 import { snapDelta } from "../lib/canvas-snap";
 import { useCanvasZoom } from "./useCanvasZoom";
@@ -8,6 +7,7 @@ import {
   useEdgeAutoScroll, useLongPressMenu,
 } from "./useCanvasPointerAux";
 import { useCoalescedDragMove } from "./useCoalescedDragMove";
+import { makePinchRegister } from "./usePinchRegister";
 import { recordGapUse } from "../lib/prefs";
 import { prefersReducedMotion } from "../lib/motion";
 import { isLayerLocked, frameMembersById } from "../lib/node-utils";
@@ -228,6 +228,13 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     applyNodeDrag: (x, y) => { dragMove.clearPending(); applyNodeDrag(x, y); },
   });
 
+  const registerPointer = makePinchRegister({
+    pointersRef, pinchRef, dragRef, viewport, viewportRef,
+    cancelLongPress, stopEdgeScroll, clearDragPending: dragMove.clearPending,
+    flushViewport, setOverrides, setDraggingId, setPanning, setMarquee,
+    setSnapGuides,
+  });
+
   const onCanvasPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button === 2) return; // context menu
     if (textToolArmed && !readOnly) {
@@ -240,25 +247,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     closeMenus();
     cancelViewportAnim();
     (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
-    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointersRef.current.size === 2) {
-      cancelLongPress();
-      stopEdgeScroll();
-      const pts = [...pointersRef.current.values()];
-      const [a, b] = pts;
-      if (a && b) {
-        pinchRef.current = {
-          dist: Math.hypot(a.x - b.x, a.y - b.y),
-          mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-          startViewport: viewport,
-        };
-      }
-      dragRef.current = null;
-      dragMove.clearPending();
-      setPanning(false);
-      setMarquee(null);
-      return;
-    }
+    if (registerPointer(e)) return;
     // Figma-style: mouse drag on blank = marquee select; hand tool /
     // space / middle button / touch drag = pan. Shift adds to selection.
     const wantPan =
@@ -292,6 +281,10 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     if (e.pointerType === "mouse" && e.button === 2) return;
     e.stopPropagation();
     setContextMenu(null);
+    if (pointersRef.current.size >= 1) {
+      try { canvasRef.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      if (registerPointer(e)) return;
+    }
     if (textToolArmed && !readOnly) {
       setTextToolArmed(false);
       const w = screenToWorld(e.clientX, e.clientY);
@@ -403,6 +396,10 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     node: CanvasNode,
   ) => {
     e.stopPropagation();
+    if (pointersRef.current.size >= 1) {
+      try { canvasRef.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      if (registerPointer(e)) return;
+    }
     if (handToolRef.current || spaceDownRef.current || e.button === 1) {
       const canvas = canvasRef.current;
       if (canvas) {
@@ -440,14 +437,17 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     };
   };
 
+  // Review11: connect preview coalesced to one rect read +
+  // state write per frame (was per pointermove event).
+  const previewMove = useCoalescedDragMove((clientX, clientY) => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    setPointerWorld({
+      x: (clientX - (rect?.left ?? 0) - viewport.x) / viewport.k,
+      y: (clientY - (rect?.top ?? 0) - viewport.y) / viewport.k,
+    });
+  });
   const onCanvasPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (connectFromId != null) {
-      const rect = canvasRef.current?.getBoundingClientRect();
-      setPointerWorld({
-        x: (e.clientX - (rect?.left ?? 0) - viewport.x) / viewport.k,
-        y: (e.clientY - (rect?.top ?? 0) - viewport.y) / viewport.k,
-      });
-    }
+    if (connectFromId != null) previewMove.schedule(e.clientX, e.clientY);
     if (pointersRef.current.has(e.pointerId)) {
       pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }

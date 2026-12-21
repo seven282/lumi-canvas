@@ -2,10 +2,11 @@
 // false. Entrances run 220–320ms; exits ~180ms (65–75% rule).
 import { useEffect, useState } from "react";
 import { prefersReducedMotion } from "../lib/motion";
+import { DUR_MS } from "../lib/tokens";
 
 export function usePresence(
   open: boolean,
-  exitMs = 190,
+  exitMs: number = DUR_MS.exit,
 ): { mounted: boolean; leaving: boolean } {
   const [mounted, setMounted] = useState(open);
   const [leaving, setLeaving] = useState(false);

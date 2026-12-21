@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { audioDurationOf, formatDuration } from "../../../lib/node-utils";
 import { dialogueFit, parseVolumeDb, audioMixHint } from "../../../lib/video";
 import { type Dispatch, type SetStateAction } from "react";

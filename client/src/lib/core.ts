@@ -1,35 +1,9 @@
-// Pure canvas core: export targets, batch helpers, ZIP/offline/
-// ops/perf engines and search-hit ordering. No DOM, no React —
-// everything here is unit-tested in tests/ (bun test). Primitives
-// and card layers split into lib/primitives.ts /
-// lib/card-layers.ts in v1.2.2 (cutout / search-index /
-// layout-smart earlier; reliability engine split in v1.3.9);
-// all are re-exported here so existing imports hold.
-//
-// @deprecated barrel (review item 36): this file re-exports 13
-// submodules and is imported from ~97 places, so touching any
-// submodule recompiles/reviews the whole graph. New code must
-// import the concrete submodule directly (./primitives,
-// ./card-layers, ./reliability, ...); scripts/lint.mjs
-// ratchets the existing reference count down file by file.
-// The re-exports stay until the count reaches zero.
-
-export * from "./primitives";
-export * from "./card-layers";
-export * from "./cutout";
-export * from "./search-index";
-export * from "./layout-smart";
-export * from "./batch-edit";
-export * from "./shortcuts";
-export * from "./gen-strength";
-export * from "./image-format";
-export * from "./shot-numbering";
-export * from "./zip";
-export * from "./zip-async";
-export * from "./reliability";
-import { IMPORT_BATCH_CAP, MAX_AUTO_RETRIES, OFFLINE_QUEUE_CAP, OPS_LOG_CAP, RECENT_SEARCH_CAP, SLOW_OP_MS } from "./constants";
+// Pure canvas core: export targets, batch helpers, search-hit
+// ordering. No DOM, no React — unit-tested in tests/. Review11:
+// the 13-submodule barrel is gone; import primitives/card-layers/
+// reliability/etc. directly, this file only owns its own symbols.
+import { IMPORT_BATCH_CAP, RECENT_SEARCH_CAP } from "./constants";
 import { escapeHtml } from "./primitives";
-export { IMPORT_BATCH_CAP, MAX_AUTO_RETRIES, OFFLINE_QUEUE_CAP, OPS_LOG_CAP, RECENT_SEARCH_CAP, SLOW_OP_MS };
 
 /** A card's title lives only above the card （顶部标题）; the card body
  *  and every export show content alone. Older / AI-written cards
@@ -205,7 +179,7 @@ export function contrastRatio(fg: string, bg: string): number {
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.6.50";
+export const APP_VERSION = "1.6.51";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */

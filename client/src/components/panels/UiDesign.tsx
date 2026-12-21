@@ -67,10 +67,10 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
   const renderFindings = () => findings.map((f) => (
     <div key={f.id} className="r-md bg-surface-2 p-3">
       <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">
-        <span className={f.severity === "high" ? "text-danger" : f.severity === "medium" ? "text-[var(--warning)]" : "text-dim"}>
+        <span className={f.severity === "high" ? "text-danger" : f.severity === "medium" ? "text-warning" : "text-dim"}>
           {f.severity === "high" ? "重要" : f.severity === "medium" ? "建议" : "打磨"}
         </span>
-        <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${f.category === "slop" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--info-soft)] text-[var(--info)]"}`}>
+        <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${f.category === "slop" ? "bg-warning-soft text-warning" : "bg-info-soft text-info"}`}>
           {f.category === "slop" ? "AI 味" : "HIG"}
         </span>
         <span>{f.title}</span>
@@ -87,9 +87,9 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
 
   const rightPanel = (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex gap-1 p-2" role="tablist" aria-label="右侧面板">
+      <div className="flex gap-1 p-2" role="group" aria-label="右侧面板">
         {([["props", "属性"], ["tokens", "令牌"], ["ai", "AI"], ["checklist", "走查"], ["export", "导出"]] as const).map(([tab, label]) => (
-          <ToggleChip key={tab}  role="tab" aria-selected={rightTab === tab}
+          <ToggleChip key={tab} aria-pressed={rightTab === tab}
             active={rightTab === tab} size="sm" className="flex-1 px-2 py-1.5 text-label"
             onClick={() => setRightTab(tab)}>
             {label}
@@ -117,7 +117,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                 const fmt = (v: number | null) => (v == null ? "—" : `${v}pt`);
                 return (
                   <div aria-label="间距标尺" className="rounded-row bg-surface-2 px-3 py-2 text-xs leading-relaxed text-dim">
-                    <p className="font-semibold text-[var(--text)]">
+                    <p className="font-semibold text-text">
                       间距标尺 · 基准 {Math.round(design.theme.space)}pt{gaps.onScale ? " · 已对齐阶梯" : " · 未对齐阶梯"}
                     </p>
                     <p>距画板左 {gaps.frameLeft}pt · 上 {gaps.frameTop}pt；邻居左 {fmt(gaps.left)} · 右 {fmt(gaps.right)} · 上 {fmt(gaps.above)} · 下 {fmt(gaps.below)}{gaps.nearest != null ? `；最近 ${gaps.nearest}pt` : ""}</p>
@@ -272,7 +272,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     <option value={selected.linkNodeId}>已删除的画板（{selected.linkNodeId}）</option>
                   )}
                 </Select>
-                <span className="text-caption font-normal leading-relaxed">
+                <span className="text-xs font-normal leading-relaxed">
                   {(props.flowTargets ?? []).length === 0
                     ? "再建一张画板并连线，即可选跳转目标。"
                     : "选中卡点顶栏「原型」预览，点这个元素就跳到目标画板；画板间的连线也会出现在流程条里。"}
@@ -367,7 +367,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
 
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`UI 设计编辑器：${props.title}`}
-      className="fixed inset-0 z-stage flex flex-col bg-[var(--bg)]">
+      className="fixed inset-0 z-stage flex flex-col bg-bg">
       <header className="flex shrink-0 items-center gap-2 border-b border-border bg-surface px-3 py-2">
         <LayoutDashboard size={17} className="shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
@@ -392,9 +392,9 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           <X size={17} />
         </IconButton>
       </header>
-      <div className="flex shrink-0 gap-1 border-b border-border bg-surface p-1.5 sm:hidden" role="tablist" aria-label="编辑器视图">
+      <div className="flex shrink-0 gap-1 border-b border-border bg-surface p-1.5 sm:hidden" role="group" aria-label="编辑器视图">
         {([["left", "组件/图层"], ["canvas", "画板"], ["right", "属性/AI"]] as const).map(([view, label]) => (
-          <ToggleChip key={view}  role="tab" aria-selected={mobileView === view}
+          <ToggleChip key={view} aria-pressed={mobileView === view}
             active={mobileView === view} size="sm" className="flex-1 px-2 py-1.5 text-label"
             onClick={() => setMobileView(view)}>
             {label}
@@ -514,11 +514,11 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     onClick={(e) => e.stopPropagation()}
                   >
                     {el.linkNodeId > 0 && (
-                      <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--selection)] text-caption font-bold text-[var(--on-solid)]">→</span>
+                      <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-selection text-caption font-bold text-on-solid">→</span>
                     )}
                     {selectedId === el.id && !el.locked && !props.readOnly && (
                       <span aria-hidden="true"
-                        className="absolute -bottom-2 -right-2 block h-5 w-5 cursor-nwse-resize touch-none rounded-full border-2 border-[var(--on-solid)] bg-[var(--selection)]"
+                        className="absolute -bottom-2 -right-2 block h-5 w-5 cursor-nwse-resize touch-none rounded-full border-2 border-on-solid bg-selection"
                         onPointerDown={(e) => onElementPointerDown(e as unknown as ReactPointerEvent<HTMLDivElement>, el, "resize")}
                         onPointerMove={onElementPointerMove as unknown as React.PointerEventHandler<HTMLSpanElement>}
                         onPointerUp={onElementPointerUp}

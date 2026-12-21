@@ -6,28 +6,17 @@
      badges/annotations only, nothing renders smaller. label =
      dense rows/menus, body = reading text, title = empty-state
      and sheet headlines. xs/sm/base… keep the Tailwind steps. */
-  --text-caption: 11px;
-  --text-caption--line-height: 14px;
-  --text-xs: 12px;
-  --text-xs--line-height: 16px;
-  --text-label: 13px;
-  --text-label--line-height: 18px;
-  --text-sm: 14px;
-  --text-sm--line-height: 20px;
-  --text-body: 15px;
-  --text-body--line-height: 22px;
-  --text-base: 16px;
-  --text-base--line-height: 24px;
-  --text-lg: 18px;
-  --text-lg--line-height: 28px;
-  --text-xl: 20px;
-  --text-xl--line-height: 28px;
-  --text-title: 22px;
-  --text-title--line-height: 28px;
-  --text-2xl: 24px;
-  --text-2xl--line-height: 32px;
-  --text-3xl: 30px;
-  --text-3xl--line-height: 36px;
+  --text-caption: 11px; --text-caption--line-height: 14px;
+  --text-xs: 12px; --text-xs--line-height: 16px;
+  --text-label: 13px; --text-label--line-height: 18px;
+  --text-sm: 14px; --text-sm--line-height: 20px;
+  --text-body: 15px; --text-body--line-height: 22px;
+  --text-base: 16px; --text-base--line-height: 24px;
+  --text-lg: 18px; --text-lg--line-height: 28px;
+  --text-xl: 20px; --text-xl--line-height: 28px;
+  --text-title: 22px; --text-title--line-height: 28px;
+  --text-2xl: 24px; --text-2xl--line-height: 32px;
+  --text-3xl: 30px; --text-3xl--line-height: 36px;
   /* Radius scale: xs = ticks, sm = chips/thumbs, md = inputs,
      card = cards/panel blocks, lg = menus, xl = dialogs/sheets.
      Declared here (not :root) so rounded-* utilities and the
@@ -52,17 +41,28 @@
   --shadow-2xl: 0 20px 52px rgb(20 20 30 / 0.24), 0 4px 14px rgb(20 20 30 / 0.14);
   /* 4pt spacing grid: every p-/m-/gap- step is a multiple. */
   --spacing: 4px;
+  --touch: 44px; /* HIG minimum touch target (review11) */
   /* Semantic colour utilities (v1.6.44 bundle trim): the six
      most-repeated arbitrary var() colour classes (dim ×485…)
      become text-dim / bg-surface-2 / border-border…; the
      theme-dependent values stay in :root/.theme-dark below,
      these aliases only name the utility. */
-  --color-dim: var(--dim);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-accent: var(--accent);
-  --color-danger: var(--danger);
-  --color-border: var(--border);
+  --color-dim: var(--dim); --color-surface: var(--surface); --color-surface-2: var(--surface-2);
+  --color-accent: var(--accent); --color-danger: var(--danger); --color-border: var(--border);
+  /* Review11: every semantic colour utility registered;
+     arbitrary var() colour classes are ratcheted to zero. */
+  --color-accent-soft: var(--accent-soft); --color-bar-danger: var(--bar-danger); --color-bg: var(--bg);
+  --color-cat-green: var(--cat-green); --color-cat-indigo: var(--cat-indigo); --color-cat-orange: var(--cat-orange);
+  --color-cat-rose: var(--cat-rose); --color-cat-teal: var(--cat-teal); --color-cat-violet: var(--cat-violet);
+  --color-danger-soft: var(--danger-soft); --color-edge: var(--edge); --color-favorite: var(--favorite);
+  --color-info: var(--info); --color-info-soft: var(--info-soft); --color-on-accent: var(--on-accent);
+  --color-on-solid: var(--on-solid); --color-on-solid-dim: var(--on-solid-dim); --color-on-solid-faint: var(--on-solid-faint);
+  --color-overlay: var(--overlay); --color-overlay-soft: var(--overlay-soft); --color-overlay-strong: var(--overlay-strong);
+  --color-selection: var(--selection); --color-solid-border: var(--solid-border); --color-solid-border-strong: var(--solid-border-strong);
+  --color-solid-fill: var(--solid-fill); --color-solid-fill-hover: var(--solid-fill-hover); --color-solid-fill-strong: var(--solid-fill-strong);
+  --color-stage: var(--stage); --color-stage-overlay: var(--stage-overlay); --color-success: var(--success);
+  --color-success-soft: var(--success-soft); --color-switch-thumb: var(--switch-thumb); --color-text: var(--text);
+  --color-warning: var(--warning); --color-warning-soft: var(--warning-soft);
 }
 :root {
   color-scheme: light dark;
@@ -84,7 +84,7 @@
      brand accent so a selected card reads instantly. */
   --selection: #0878c8;
   --on-accent: #ffffff;
-  --edge: #a8a8b3;
+  --edge: #82828e; /* >=3.2:1 on canvas/surface (review11) */
   --shadow-panel: 0 12px 36px rgba(20, 20, 30, 0.14), 0 2px 8px rgba(20, 20, 30, 0.08);
   --shadow-node: 0 10px 28px rgba(20, 20, 30, 0.13), 0 1px 4px rgba(20, 20, 30, 0.08);
   --radius: 14px;
@@ -246,7 +246,7 @@
   --selection: #0d99ff;
   --accent-soft: rgba(255, 122, 26, 0.15);
   --on-accent: #1d0e00;
-  --edge: #5c5c66;
+  --edge: #767682; /* >=3.1:1 on dark surfaces (review11) */
   --shadow-panel: 0 16px 44px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.4);
   --shadow-node: 0 14px 36px rgba(0, 0, 0, 0.5), 0 1px 5px rgba(0, 0, 0, 0.35);
   --danger: #f87171;
@@ -270,7 +270,7 @@
   --status-doing: #0d99ff;
   --status-review: #ff9f0a;
   --status-done: #30d158;
-  --status-none: #48484a;
+  --status-none: #7d7d85; /* >=3.4:1 on dark surfaces (review11) */
   --due-overdue: #ff453a;
   --due-today: #ff9f0a;
   --due-soon: #ffd60a;

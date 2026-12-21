@@ -35,7 +35,7 @@ export function ExportMenuItem(props: {
         <span className="flex items-center gap-1.5 text-sm font-medium leading-snug">
           <span className="truncate" title={props.title}>{props.title}</span>
           {props.badge && (
-            <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-1.5 py-px text-caption font-semibold text-accent">
+            <span className="shrink-0 rounded-full bg-accent-soft px-1.5 py-px text-caption font-semibold text-accent">
               {props.badge}
             </span>
           )}

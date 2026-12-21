@@ -31,7 +31,8 @@ import {
   critiqueDesign,
   spacingIssues,
 } from "../client/src/lib/ui-critique";
-import { clamp as clampViaCore, cardLayersOf } from "../client/src/lib/core";
+import { clamp as clampViaCore } from "../client/src/lib/primitives";
+import { cardLayersOf } from "../client/src/lib/card-layers";
 import { clamp } from "../client/src/lib/primitives";
 
 describe("edge avoidance + marquee stats", () => {

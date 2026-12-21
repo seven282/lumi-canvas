@@ -47,7 +47,7 @@ export function PromptVersionCompare(props: {
             <p className="font-medium">{diff.summary}</p>
             {diff.added.length > 0 && (
               <p className="mt-1">
-                <span className="font-semibold text-[var(--success)]">＋新增</span>{" "}
+                <span className="font-semibold text-success">＋新增</span>{" "}
                 {diff.added.join("、")}
               </p>
             )}

@@ -22,7 +22,7 @@ export function PromptScore(props: { text: string }) {
         </span>
       </p>
       {result.suggestions.length > 0 && (
-        <p className="pt-0.5 text-caption leading-relaxed text-dim">
+        <p className="pt-0.5 text-xs leading-relaxed text-dim">
           还可以补：{result.suggestions.join("；")}
         </p>
       )}

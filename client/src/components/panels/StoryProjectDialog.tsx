@@ -54,7 +54,7 @@ export function StoryProjectDialog(props: {
           }} error={storyError || undefined} placeholder="如：一只怕黑的小鹿在雨夜给迷路的小女孩送伞，最后发现星星一直陪着它" />
         <div className="mt-2 flex flex-wrap gap-1.5">
           {examples.map((ex) => (
-            <Button variant="ghost" size="sm" className="text-dim hover:text-[var(--text)]"
+            <Button variant="ghost" size="sm" className="text-dim hover:text-text"
               key={ex}
               aria-label={`用示例梗概：${ex}`}
               onClick={() => setStory(ex)}

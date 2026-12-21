@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
 import { type OpsLogEntry, parseOpsLog, appendOpsLog, type OfflineAction, type OfflineQueueEntry, enqueueOffline, isRetryableFailure, retryDelayMs } from "../lib/reliability";
 import { MAX_AUTO_RETRIES, SLOW_OP_MS } from "../lib/constants";

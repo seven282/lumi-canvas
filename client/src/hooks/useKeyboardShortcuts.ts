@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import type { MenuKey } from "./useCanvasUiState";
 import { type BoardStateSnapshot, type ContextMenuState } from "../lib/app-shared";
 import { classifyImportFile } from "../lib/core";
@@ -118,7 +116,7 @@ export function useKeyboardShortcuts(props: {
       // claims them only from canvas focus with no overlay open
       // (lib/keyboard-yield.ts shouldYieldNativeKey).
       const interactiveEl = target?.closest?.(
-        'button,a[href],input,textarea,select,summary,[contenteditable="true"],[role="button"],[role="link"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="tab"],[role="checkbox"],[role="radio"],[role="switch"],[role="slider"],[role="spinbutton"],[role="listbox"],[role="option"],[role="combobox"],[role="textbox"],[role="searchbox"]',
+        'button,a[href],input,textarea,select,summary,[contenteditable="true"],[role="button"],[role="link"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="checkbox"],[role="radio"],[role="switch"],[role="slider"],[role="spinbutton"],[role="listbox"],[role="option"],[role="combobox"],[role="textbox"],[role="searchbox"]',
       ) as HTMLElement | null | undefined;
       const keyInfo: KeyTargetInfo = {
         tagName: interactiveEl?.tagName ?? target?.tagName,

@@ -92,6 +92,14 @@ export const nodeActions = {
       args,
     ): Promise<{ ok: true; updatedAt: string }> {
       const { id, data, expectedUpdatedAt, ...rest } = args;
+      // Review11 P0: content edits (title/data) must carry the
+      // version stamp — omitting it used to bypass CAS and
+      // silently overwrite a newer edit. Geometry/color only
+      // may omit it (drags never conflict). The client injects
+      // the stamp centrally in useBoardMutations.
+      if ((args.title !== undefined || data) && !expectedUpdatedAt) {
+        throw new Error("保存缺少版本信息，为避免覆盖其他设备的修改已暂停。刷新画布看最新版再编辑。");
+      }
       const beforeRow = await getNodeRow(ctx, id).catch(() => null);
       // v1.6.12: saving a deleted card used to update zero rows
       // and still return ok — the edit vanished silently.
@@ -321,6 +329,10 @@ export const nodeActions = {
       // Reject garbage timestamps even if a caller bypassed the
       // request schema: NaN would poison the whole batch.
       for (const u of updates) {
+        // Review11 P0 (batch twin): title/data updates need a stamp.
+        if ((u.title !== undefined || u.data) && !u.expectedUpdatedAt) {
+          throw new Error("批量保存缺少版本信息，为避免覆盖其他设备的修改已暂停。刷新画布看最新版再操作。");
+        }
         if (u.expectedUpdatedAt && !Number.isFinite(Date.parse(u.expectedUpdatedAt))) {
           throw new Error("版本时间戳不合法，请刷新画布再保存。");
         }

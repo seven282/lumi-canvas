@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api";
 
 import { ANGLE_DEFS } from "../../lib/core";
@@ -408,12 +406,12 @@ export function VariantPicker(props: {
                       </span>
                     )}
                   </TileButton>
-                  <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-[var(--overlay)] px-1.5 py-0.5 text-caption font-medium text-[var(--on-solid)]">
+                  <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-overlay px-1.5 py-0.5 text-caption font-medium text-on-solid">
                     {i + 1}
                     {slot.placed ? " · 已放回" : ""}
                   </span>
                   {selected === i && slot.status === "done" && (
-                    <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-[var(--on-accent)]">
+                    <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-on-accent">
                       <Check size={15} />
                     </span>
                   )}
@@ -424,7 +422,7 @@ export function VariantPicker(props: {
                       onClick={() => setCompareIds((prev) =>
                         prev.includes(i) ? prev.filter((x) => x !== i) : [...prev.slice(-1), i],
                       )}
-                      active={compareIds.includes(i)} tone="selection" inactive="overlay" size="xs" className={`absolute bottom-1.5 right-1.5 px-2 py-1 font-semibold text-caption bg-[var(--overlay)] ${compareIds.includes(i) ? "" : "bg-[var(--overlay)]"}`}
+                      active={compareIds.includes(i)} tone="selection" inactive="overlay" size="xs" className={`absolute bottom-1.5 right-1.5 px-2 py-1 font-semibold text-caption bg-overlay ${compareIds.includes(i) ? "" : "bg-overlay"}`}
                     >
                       对比
                     </ToggleChip>

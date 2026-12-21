@@ -1,8 +1,8 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { animLabel, animSettingsOf } from "../../lib/animation";
 import { clamp, parseDurationSeconds } from "../../lib/primitives";
-import { linkedOfKind, shotImageNode, shotSeqLabel, shotThumbUrl, waveformPeaks } from "../../lib/node-utils";
+import { buildAdjacency, linkedFromAdjacency, shotSeqLabel, waveformPeaks } from "../../lib/node-utils";
+import { hasCardImage } from "../../lib/card-layers";
+import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type CanvasEdge, type CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "../../lib/video";
 import { SafeImage } from "../canvas/SafeImage";
@@ -19,7 +19,7 @@ import { TimelineDeps } from "./TimelineDeps";
 import { TimelineVoice } from "./TimelineVoice";
 import { TimelineCheck } from "./TimelineCheck";
 import { AudioLines, ChevronLeft, ChevronRight, Clapperboard, Film, Play, Plus, X } from "lucide-react";
-import { useState } from "react";
+import { memo, useMemo, useState } from "react";
 
 export function ChevronUpIcon() {
   return (
@@ -32,7 +32,7 @@ export function ChevronUpIcon() {
 /** The card whose picture represents a shot on the timeline: the
  *  shot's own image, else its first frame, else a linked subject /
  *  character / image card. Its animation settings ride along. */
-export function TimelinePanel(props: {
+export const TimelinePanel = memo(function TimelinePanel(props: {
   shots: CanvasNode[];
   nodes: CanvasNode[];
   edges: CanvasEdge[];
@@ -66,6 +66,24 @@ export function TimelinePanel(props: {
   );
   const unchecked = props.shots.filter((x) => !x.data.qcVerdict || x.data.qcVerdict === "未检").length;
   const needsFix = props.shots.filter((x) => x.data.qcVerdict === "需修复").length;
+  // Review11: one adjacency index for all three tracks.
+  const shotLinks = useMemo(() => {
+    const adj = buildAdjacency(props.nodes, props.edges);
+    const byId = new Map(props.nodes.map((n) => [n.id, n]));
+    return new Map(props.shots.map((shot) => {
+      const frame = byId.get(Number(shot.data.firstFrameId));
+      const src = hasCardImage(shot) ? shot
+        : frame && hasCardImage(frame) ? frame
+        : linkedFromAdjacency(adj, shot.id, ["subject", "character", "image"])
+            .find((n) => hasCardImage(n)) ?? null;
+      return [shot.id, {
+        thumb: src ? (src.thumbUrl ?? src.imageUrl) : null,
+        src,
+        subjects: linkedFromAdjacency(adj, shot.id, ["subject", "character"]),
+        audios: linkedFromAdjacency(adj, shot.id, ["audio"]),
+      }];
+    }));
+  }, [props.shots, props.nodes, props.edges]);
   return (
     <>
     <section
@@ -172,8 +190,8 @@ export function TimelinePanel(props: {
           <div className="flex gap-2" role="group" aria-label="视频轨">
             {props.shots.map((shot, i) => {
               const dur = parseDurationSeconds(shot.data.duration);
-              const thumb = shotThumbUrl(shot, props.nodes, props.edges);
-              const subjects = linkedOfKind(props.nodes, props.edges, shot.id, ["subject", "character"]);
+              const thumb = shotLinks.get(shot.id)?.thumb ?? null;
+              const subjects = shotLinks.get(shot.id)?.subjects ?? [];
               const active = props.selectedId === shot.id;
               const verdict = shot.data.qcVerdict;
               const shotMeta = [
@@ -181,7 +199,7 @@ export function TimelinePanel(props: {
                 shot.data.camera,
                 subjects.map((x) => x.title || "主体").join("、"),
                 (() => {
-                  const src = shotImageNode(shot, props.nodes, props.edges);
+                  const src = shotLinks.get(shot.id)?.src ?? null;
                   const label = src ? animLabel(animSettingsOf(src.data)) : null;
                   return label ? `动画 ${label}` : "";
                 })(),
@@ -208,7 +226,7 @@ export function TimelinePanel(props: {
                     props.onReorder(list);
                     setDragId(null);
                   }}
-                  className={`shrink-0 overflow-hidden rounded-card border ${active ? "border-[var(--selection)]" : "border-border"} bg-surface ${dragId === shot.id ? "opacity-50" : ""}`}
+                  className={`shrink-0 overflow-hidden rounded-card border ${active ? "border-selection" : "border-border"} bg-surface ${dragId === shot.id ? "opacity-50" : ""}`}
                   style={{ width: widths[i] }}
                 >
                   <TileButton
@@ -222,26 +240,26 @@ export function TimelinePanel(props: {
                       ) : (
                         <span className="flex h-full items-center justify-center text-dim"><Clapperboard size={22} /></span>
                       )}
-                      <span className="absolute left-1.5 top-1.5 rounded-full bg-[var(--overlay)] px-1.5 py-0.5 text-caption font-semibold tabular-nums text-[var(--on-solid)]">
+                      <span className="absolute left-1.5 top-1.5 rounded-full bg-overlay px-1.5 py-0.5 text-caption font-semibold tabular-nums text-on-solid">
                         镜 {shotSeqLabel(shot, i)}
                       </span>
                       {verdict && verdict !== "未检" && (
-                        <span className={`absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-caption font-semibold text-[var(--on-solid)] ${verdict === "通过" ? "bg-[var(--success)]" : verdict === "需修复" ? "bg-[var(--warning)]" : "bg-danger"}`}>
+                        <span className={`absolute right-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-caption font-semibold text-on-solid ${verdict === "通过" ? "bg-success" : verdict === "需修复" ? "bg-warning" : "bg-danger"}`}>
                           {verdict}
                         </span>
                       )}
-                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[var(--overlay)] px-1.5 py-0.5 text-caption tabular-nums text-[var(--on-solid)]">
+                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-overlay px-1.5 py-0.5 text-caption tabular-nums text-on-solid">
                         {formatTimecode(ranges[i]?.start ?? 0)}
                       </span>
                       {dur > 0 && (
-                        <span className="absolute bottom-1.5 right-1.5 rounded-full bg-[var(--overlay)] px-1.5 py-0.5 text-caption tabular-nums text-[var(--on-solid)]">{shot.data.duration}</span>
+                        <span className="absolute bottom-1.5 right-1.5 rounded-full bg-overlay px-1.5 py-0.5 text-caption tabular-nums text-on-solid">{shot.data.duration}</span>
                       )}
                       {parseKeyframes(shot.data.keyframes).map((stop) => (
                         <span
                           key={stop}
                           aria-hidden="true"
                           title={`关键帧 ${stop}%`}
-                          className="absolute bottom-1 h-2 w-2 rotate-45 bg-accent ring-1 ring-[var(--on-solid)]"
+                          className="absolute bottom-1 h-2 w-2 rotate-45 bg-accent ring-1 ring-on-solid"
                           style={{ left: `calc(${stop}% - 4px)` }}
                         />
                       ))}
@@ -278,8 +296,8 @@ export function TimelinePanel(props: {
                   className={`flex h-6 shrink-0 items-center overflow-hidden rounded-lg px-2 text-caption leading-tight ${
                     shot.data.dialogue
                       ? fit.level === "over"
-                        ? "bg-[var(--danger-soft)] text-danger"
-                        : "bg-surface-2 text-[var(--text)]"
+                        ? "bg-danger-soft text-danger"
+                        : "bg-surface-2 text-text"
                       : "bg-surface-2 text-dim opacity-60"
                   }`}
                   title={shot.data.dialogue ? `${shot.data.dialogue}（${fit.hint}）` : "无台词"}
@@ -291,14 +309,14 @@ export function TimelinePanel(props: {
           </div>
           <div className="mt-1.5 flex gap-2" role="group" aria-label="音频轨">
             {props.shots.map((shot, i) => {
-              const audios = linkedOfKind(props.nodes, props.edges, shot.id, ["audio"]);
+              const audios = shotLinks.get(shot.id)?.audios ?? [];
               return (
                 <div
                   key={shot.id}
                   style={{ width: widths[i] }}
                   className={`flex h-6 shrink-0 items-center gap-1 overflow-hidden rounded-lg px-2 text-caption leading-tight ${
                     audios.length
-                      ? "bg-[var(--success-soft)] text-[var(--text)]"
+                      ? "bg-success-soft text-text"
                       : "bg-surface-2 text-dim opacity-60"
                   }`}
                   title={audios.length ? audios.map((a) => audioMixHint(a.data)).join("；") : "还没连音频卡"}
@@ -352,7 +370,7 @@ export function TimelinePanel(props: {
     )}
     </>
   );
-}
+}, chromePropsEqual);
 
 export { TimelinePreview } from "./TimelinePreview";
 export { SubjectPanel } from "./SubjectPanel";

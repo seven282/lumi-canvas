@@ -26,9 +26,13 @@ describe("toast 文案统一", () => {
       expect(noticeKindOf(text)).toBe("error");
     }
   });
-  test("成功与引导文案保持确认样式", () => {
-    for (const text of ["已保存", "已复制 3 张卡，Ctrl+V 粘贴", "先选一张卡再导出"]) {
+  test("成功是确认样式，引导文案是 info（review11）", () => {
+    for (const text of ["已保存", "已复制 3 张卡，Ctrl+V 粘贴"]) {
       expect(noticeKindOf(text)).toBe("success");
+      expect(isErrorNoticeText(text)).toBe(false);
+    }
+    for (const text of ["先选一张卡再导出", "再点一张卡片，就把它们连起来", "卡已锁定，先解锁"]) {
+      expect(noticeKindOf(text)).toBe("info");
       expect(isErrorNoticeText(text)).toBe(false);
     }
   });

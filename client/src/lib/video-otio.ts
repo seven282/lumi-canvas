@@ -7,6 +7,7 @@
 // the shot name would be lost). Pure function, re-exported by
 // video.ts; the export menu （更多格式 → 剪辑 OTIO) is the
 // only entry point.
+import { cleanText as clean } from "./primitives";
 import {
   DISSOLVE_FRAMES,
   EDL_FPS,
@@ -20,7 +21,6 @@ export interface OtioShot extends EdlShot {
   data: { transition?: string; note?: string };
 }
 
-const clean = (v: string | undefined) => (v ?? "").trim();
 
 /** RationalTime.1 at the shared 25fps, integer frames. */
 const rationalTime = (frames: number) => ({

@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type FieldDef } from "../../../lib/types";
 import { type ReactElement, type Dispatch, type SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";

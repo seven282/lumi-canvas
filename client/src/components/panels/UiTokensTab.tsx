@@ -90,7 +90,7 @@ export function UiTokensTab(props: {
         <p key={label} className="flex items-center gap-2 text-label">
           <span className="flex-1 text-dim">{label}对比度</span>
           <span className="tabular-nums font-medium">{ratio.toFixed(1)}:1</span>
-          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${pass ? "bg-[var(--success-soft)] text-[var(--success)]" : "bg-[var(--danger-soft)] text-danger"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${pass ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}>
             {pass ? "达标" : `低于 ${need}:1`}
           </span>
         </p>
@@ -114,7 +114,7 @@ export function UiTokensTab(props: {
     <div aria-label="间距阶梯" className="flex items-end gap-2 pt-1">
       {([["xs", 0.5], ["sm", 1], ["md", 2], ["lg", 3], ["xl", 4], ["2xl", 6]] as const).map(([label, mult]) => (
         <div key={label} className="flex flex-col items-center gap-1">
-          <span aria-hidden="true" className="block rounded-micro bg-[var(--accent-soft)]"
+          <span aria-hidden="true" className="block rounded-micro bg-accent-soft"
             style={{ width: Math.max(4, design.theme.space * mult), height: Math.max(4, design.theme.space * mult) }} />
           <span className="text-caption tabular-nums text-dim">{label} {Math.round(design.theme.space * mult)}</span>
         </div>

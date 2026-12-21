@@ -189,7 +189,7 @@ export function BatchEditDialog(props: {
                   aria-pressed={colorKey === mark.key}
                   title={mark.label}
                   onClick={() => setColorKey(mark.key)}
-                  size={44} className={colorKey === mark.key ? "ring-2 ring-[var(--selection)] ring-offset-2 ring-offset-[var(--surface)]" : ""}
+                  size={44} className={colorKey === mark.key ? "ring-2 ring-selection ring-offset-2 ring-offset-surface" : ""}
                   style={{ background: CARD_COLORS[mark.key] }}>
                   {mark.label}
                 </SwatchButton>

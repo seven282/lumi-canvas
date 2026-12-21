@@ -4,6 +4,7 @@
 // carrying its duration and notes — no invented media paths.
 // Pure function, re-exported by video.ts; the export menu
 // （更多格式 → 剪辑 FCPXML) is the only entry point.
+import { cleanText as clean } from "./primitives";
 import {
   DISSOLVE_FRAMES,
   EDL_FPS,
@@ -33,7 +34,6 @@ export function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-const clean = (v: string | undefined) => (v ?? "").trim();
 
 /** Rational time at the shared 25fps, e.g. 63 frames = "63/25s". */
 const time = (frames: number) => `${frames}/${EDL_FPS}s`;

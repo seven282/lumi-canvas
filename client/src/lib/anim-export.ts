@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type AnimSettings, animFramePlan, animPresetOf, animProgressAt, animTransform, createGifEncoder, exportDurationSec, extractWebpFramePayload, muxAnimatedWebp } from "./animation";
 import { createGifWorkerEncoder } from "./gif-worker";
 import { sanitizeFileBase } from "./primitives";

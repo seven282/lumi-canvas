@@ -66,7 +66,7 @@ export function UiReviewBar(props: {
               current.severity === "high"
                 ? "text-danger"
                 : current.severity === "medium"
-                  ? "text-[var(--warning)]"
+                  ? "text-warning"
                   : "text-dim"
             }`}
           >

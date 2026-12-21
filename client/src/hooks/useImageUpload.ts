@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
 import { classifyImportFile } from "../lib/core";
 import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";

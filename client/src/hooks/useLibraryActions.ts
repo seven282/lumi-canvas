@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
 import { type ExportScope, type GenJob, type BatchGenState } from "../lib/app-shared";
 import { ANGLE_DEFS } from "../lib/core";

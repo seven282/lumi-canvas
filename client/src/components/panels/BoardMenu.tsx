@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../../api"; import { staggerDelay } from "../../lib/motion";
 import { type Board } from "../../lib/types";
 import { Button, MenuDivider, MenuGroup, MenuItem, Spinner, Input, IconButton, RowButton, TileButton, MenuPanel } from "../ui";
@@ -376,7 +374,7 @@ export function BoardMenu(props: {
                 <span className="block text-label font-medium leading-snug">
                   {label}
                 </span>
-                <span className="mt-0.5 block text-caption leading-snug text-dim">
+                <span className="mt-0.5 block text-xs leading-snug text-dim">
                   {desc} · {cardCount} 卡
                 </span>
               </TileButton>

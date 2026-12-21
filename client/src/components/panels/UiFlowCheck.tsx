@@ -43,9 +43,9 @@ export function UiFlowCheck(props: {
                     key={board.nodeId}
                     className={`rounded-xl p-2 text-xs ${
                       board.nodeId === props.nodeId
-                        ? "bg-[var(--accent-soft)] font-semibold"
+                        ? "bg-accent-soft font-semibold"
                         : col.depth === -1
-                          ? "bg-[var(--danger-soft)]"
+                          ? "bg-danger-soft"
                           : "bg-surface"
                     }`}
                   >

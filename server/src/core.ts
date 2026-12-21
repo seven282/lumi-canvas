@@ -379,11 +379,10 @@ export interface RateDecision {
 
 /** Pure sliding-window decision over hit timestamps (ms). */
 export function rateLimitDecision(
-  bucket: string,
-  hitTimesMs: number[],
-  nowMs: number,
+  bucket: string, hitTimesMs: number[], nowMs: number,
+  limitOverride?: { perMinute: number; perHour: number },
 ): RateDecision {
-  const limit = RATE_LIMITS[bucket];
+  const limit = limitOverride ?? RATE_LIMITS[bucket];
   if (!limit) return { allowed: true, retryAfterSec: 0, window: null };
   const minuteHits = hitTimesMs.filter((t) => nowMs - t < 60_000);
   if (minuteHits.length >= limit.perMinute) {

@@ -35,7 +35,7 @@ export function UiExportTab(props: {
         <RowButton
           key={label}
           aria-label={label}
-          variant="accentSoft" size="lg" className="px-3.5 py-3 hover:bg-[var(--accent-soft)] r-md"
+          variant="accentSoft" size="lg" className="px-3.5 py-3 hover:bg-accent-soft r-md"
           onClick={run}
         >
           <Download size={17} className="shrink-0 text-accent" />

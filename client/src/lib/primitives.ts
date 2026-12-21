@@ -53,6 +53,10 @@ export function sanitizeFileBase(name: string, fallback: string): string {
     : cleaned;
 }
 
+/** Trimmed optional text (review11: one copy for the five
+ *  video-export modules that each defined it). */
+export const cleanText = (v: string | undefined) => (v ?? "").trim();
+
 export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")

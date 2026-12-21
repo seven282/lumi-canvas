@@ -73,6 +73,8 @@ export const fullEdgeSchema = z.object({
   fromId: idSchema,
   toId: idSchema,
   label: z.string().max(60).default(""),
+}).refine((e) => e.fromId !== e.toId, {
+  message: "连线不能连接卡片自己。",
 });
 export type FullNode = z.infer<typeof fullNodeSchema>;
 export type FullEdge = z.infer<typeof fullEdgeSchema>;
@@ -150,7 +152,21 @@ export async function replaceBoardStateInternal(
     throw new Error("恢复数据里有重复的卡片，无法恢复。");
   }
   const nodeIdSet = new Set(nodeIds);
+  // Review11: pre-validate edge shape with actionable errors
+  // instead of letting DB constraints surface raw.
+  if (new Set(edgeIds).size !== edgeIds.length) {
+    throw new Error("恢复数据里有重复的连线，无法恢复。");
+  }
+  const edgePairs = new Set<string>();
   for (const e of payload.edges) {
+    if (e.fromId === e.toId) {
+      throw new Error("恢复数据里有连线连接卡片自己，无法恢复。");
+    }
+    const pair = e.fromId < e.toId ? `${e.fromId}:${e.toId}` : `${e.toId}:${e.fromId}`;
+    if (edgePairs.has(pair)) {
+      throw new Error("恢复数据里有重复的连线，无法恢复。");
+    }
+    edgePairs.add(pair);
     if (!nodeIdSet.has(e.fromId) || !nodeIdSet.has(e.toId)) {
       throw new Error("恢复数据里的连线指向不存在的卡片，无法恢复。");
     }

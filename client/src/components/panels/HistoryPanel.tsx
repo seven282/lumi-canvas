@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { localeTag } from "../../lib/i18n"; import { staggerDelay } from "../../lib/motion";
 import { type ApiResponse, api } from "../../api";
 import { type BoardDiffNode, diffBoardStates } from "../../lib/reliability";
@@ -85,9 +83,9 @@ export function HistoryPanel(props: {
   }) => (
     <div className="mt-2 space-y-1.5 text-label leading-relaxed">
       <p className="flex flex-wrap gap-1.5">
-        <span className="rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-xs font-medium text-[var(--success)]">{labels.added} {diff.added.length}</span>
-        <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-xs font-medium text-danger">{labels.removed} {diff.removed.length}</span>
-        <span className="rounded-full bg-[var(--warning-soft)] px-2 py-0.5 text-xs font-medium text-[var(--warning)]">内容改动 {diff.changed.length}</span>
+        <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">{labels.added} {diff.added.length}</span>
+        <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">{labels.removed} {diff.removed.length}</span>
+        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">内容改动 {diff.changed.length}</span>
         <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-dim">仅移动/缩放 {diff.moved.length}</span>
         <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-dim">没变 {diff.unchanged}</span>
       </p>
@@ -213,7 +211,7 @@ export function HistoryPanel(props: {
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${
                   snap.kind === "manual"
-                    ? "bg-[var(--accent-soft)] text-accent"
+                    ? "bg-accent-soft text-accent"
                     : "bg-surface-2 text-dim"
                 }`}
               >
@@ -341,18 +339,18 @@ export function ImagePreview(props: {
       role="dialog"
       aria-modal="true"
       aria-label={`图片预览：${node.title || "未命名"}`}
-      className="backdrop-in absolute inset-0 z-dialog flex flex-col bg-[var(--stage-overlay)] backdrop-blur-sm"
+      className="backdrop-in absolute inset-0 z-dialog flex flex-col bg-stage-overlay backdrop-blur-sm"
       onClick={props.onClose}
     >
       <div
-        className="flex items-center gap-2 px-4 pb-2 pt-safe-offset-3 text-[var(--on-solid)]"
+        className="flex items-center gap-2 px-4 pb-2 pt-safe-offset-3 text-on-solid"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="min-w-0 flex-1">
           <p className="truncate text-body font-semibold tracking-tight" title={node.title || "未命名"} data-i18n-ignore={node.title ? true : undefined}>
             {node.title || "未命名"}
           </p>
-          <p className="text-xs text-[var(--on-solid-dim)]">
+          <p className="text-xs text-on-solid-dim">
             {KIND_META[node.kind].label} · {index + 1} / {sorted.length}
             {tagsOf(node).length > 0 ? ` · ${tagsOf(node).join(" ")}` : ""}
           </p>
@@ -457,7 +455,7 @@ export function ImagePreview(props: {
           className="mx-auto w-full max-w-3xl px-4 pb-safe-offset-4"
           onClick={(e) => e.stopPropagation()}
         >
-          <p className="max-h-24 overflow-y-auto whitespace-pre-wrap break-words rounded-card bg-[var(--solid-fill)] p-3 text-label leading-relaxed text-[var(--on-solid)]">
+          <p className="max-h-24 overflow-y-auto whitespace-pre-wrap break-words rounded-card bg-solid-fill p-3 text-label leading-relaxed text-on-solid">
             {promptText}
           </p>
         </div>

@@ -319,4 +319,9 @@ export const aiModels = sqliteTable("ai_models", {
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
-});
+}, (table) => [
+  // Review11: name uniqueness is a DB constraint (migration
+  // 0016), not just an insert-path check — concurrent renames
+  // cannot land duplicates.
+  uniqueIndex("ai_models_name_lower_unique").on(sql`lower(${table.name})`),
+]);

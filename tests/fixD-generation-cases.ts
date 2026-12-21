@@ -249,6 +249,7 @@ describe("integration: generation/AI/BYOK with fakes (fix 280)", () => {
     const ui = await mk("ui", "健康首页", 0);
     await call(Actions.updateNode, ctx, {
       id: ui.node.id, data: { uiDesign: made.designJson },
+      expectedUpdatedAt: ui.node.updatedAt,
     });
     const revised = await call(Actions.reviseUiDesign, ctx, {
       nodeId: ui.node.id, instruction: "标题改大一点",

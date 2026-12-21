@@ -183,7 +183,7 @@ describe("v1.6.12 CAS + no false success", () => {
     });
     await call(Actions.deleteNode, ctx, { id: a.node.id });
     await expect(
-      call(Actions.updateNode, ctx, { id: a.node.id, title: "ghost" }),
+      call(Actions.updateNode, ctx, { id: a.node.id, title: "ghost", expectedUpdatedAt: a.node.updatedAt }),
     ).rejects.toThrow("不存在");
     await expect(
       call(Actions.renameBoard, ctx, { id: 424242, name: "ghost" }),
@@ -251,7 +251,7 @@ describe("v1.6.14/15 touch, keyboard, components", () => {
       "useDialogKeyboard(props.onClose",
     );
     expect(read("client/src/styles/chrome.css")).toContain(
-      "button { min-height: 44px; }",
+      "button { min-height: var(--touch); }",
     );
   });
 

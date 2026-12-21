@@ -13,6 +13,7 @@
 // do not. No allowlist left.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { checkSpacingAndContrast } from "./check-tokens-extra.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const stylesDir = join(root, "client/src/styles");
@@ -74,6 +75,10 @@ const BANNED_COMPONENT = [
   [/(?<![\w.-])transition(?:-[a-z]+)?(?=[\s"`])/g, "Tailwind transition 默认曲线，改用 trans/trans-colors/trans-opacity/trans-transform/trans-all/trans-width"],
   [/\bshadow-\[/g, "任意阴影，改用 shadow-xs…2xl/shadow-panel/shadow-drop/shadow-inset-line"],
   [/\bbg-\[rgba?\(/g, "原始 rgba 背景，改用语义令牌（--overlay/--success-soft…）"],
+  // Review11: semantic colours are registered utilities now
+  // (text-warning / bg-accent-soft…); arbitrary var() colour
+  // classes stay at zero.
+  [/\b(?:bg|text|border|ring|fill|stroke)-\[var\(--[\w-]+\)\]/g, "任意 var() 色类，改用已注册的语义色工具类（text-warning/bg-accent-soft…）"],
   [/zIndex:\s*\d+/g, "裸 zIndex 数字，画布世界用 lib/tokens CANVAS_Z，壳层用 z-* 工具类"],
   // Static inline styles belong in component classes; inline is
   // for dynamic values only (positions, user colours, progress).
@@ -185,37 +190,7 @@ for (const file of [
   }
 }
 
-// CSS spacing literals (spacing-token round): tokens.css
-// declares --spacing:4px 4pt grid, but component/chrome/base
-// stylesheets still carry raw px in padding/margin/gap/size/
-// position declarations (measured 156 literals when this
-// landed, tokens.css excluded). Ratcheted only down: new
-// spacing uses calc(var(--spacing)*n) or a registered
-// optical-correction comment.
-{
-  const SPACING_PX_MAX = 156;
-  let spacingPx = 0;
-  for (const name of readdirSync(stylesDir).filter(
-    (f) => f.endsWith(".css") && f !== "tokens.css",
-  )) {
-    const bare = readFileSync(join(stylesDir, name), "utf8").replace(
-      /\/\*[\s\S]*?\*\//g,
-      "",
-    );
-    for (const m of bare.matchAll(
-      /\b(?:padding|margin|gap|row-gap|column-gap|inset|top|left|right|bottom|width|height|min-width|min-height|max-width|max-height)\s*:[^;]*/g,
-    )) {
-      spacingPx += (m[0].match(/\d+(?:\.\d+)?px/g) ?? []).filter(
-        (v) => Number.parseFloat(v) !== 0,
-      ).length;
-    }
-  }
-  if (spacingPx > SPACING_PX_MAX) {
-    problems.push(
-      `CSS 间距/尺寸 px 字面 ${spacingPx} 处超过棘轮 ${SPACING_PX_MAX}：改用 calc(var(--spacing)*n) 4pt 网格，光学校正须注释理由`,
-    );
-  }
-}
+checkSpacingAndContrast(problems, stylesDir);
 
 if (problems.length > 0) {
   console.error("令牌覆盖未通过：");

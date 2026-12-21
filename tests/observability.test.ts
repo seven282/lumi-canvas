@@ -1,7 +1,7 @@
 // Observability + log desensitization (v1.1.0): redaction rules
 // (client/server mirrors), error-reporter dedupe/cap, slow boot.
 import { describe, expect, test } from "bun:test";
-import { appendOpsLog, redactLogText as redactClient } from "../client/src/lib/core";
+import { appendOpsLog, redactLogText as redactClient } from "../client/src/lib/reliability";
 import { redactLogText as redactServer } from "../server/src/core";
 import {
   createErrorReporter,

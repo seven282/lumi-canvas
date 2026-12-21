@@ -6,6 +6,7 @@
 // that keeps its timeline slot and shot name, with no invented
 // media path. Pure function, re-exported by video.ts; the
 // export menu （更多格式 → 剪辑 FCP7 XML) is the only entry point.
+import { cleanText as clean } from "./primitives";
 import {
   DISSOLVE_FRAMES,
   EDL_FPS,
@@ -19,7 +20,6 @@ export interface XmemlShot extends EdlShot {
   data: { transition?: string; note?: string; dialogue?: string };
 }
 
-const clean = (v: string | undefined) => (v ?? "").trim();
 
 /** <rate> block at the shared 25fps, non-drop-frame. */
 const rate = (indent: string) => [

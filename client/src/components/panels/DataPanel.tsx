@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { localeTag } from "../../lib/i18n";
 import { api } from "../../api";
 import { Button, DialogHeader, DialogPanel, DialogShell, EmptyState, SkeletonRows, Spinner, Switch, ToggleChip } from "../ui";
@@ -153,12 +151,11 @@ export function DataPanel(props: {
     <DialogShell onClose={props.onClose}>
       <DialogPanel label="回收站、操作记录、自动备份与运行状态" size="lg" column maxHeight="88%">
         <DialogHeader onClose={props.onClose} closeLabel="关闭数据面板">
-          <div className="flex min-w-0 flex-1 gap-1.5" role="tablist" aria-label="数据">
+          <div className="flex min-w-0 flex-1 gap-1.5" role="group" aria-label="数据">
             {tabs.map(([key, label, ariaLabel, Icon]) => (
               <ToggleChip
                 key={key}
-                role="tab"
-                aria-selected={props.tab === key}
+                aria-pressed={props.tab === key}
                 aria-label={ariaLabel}
                 onClick={() => props.onTab(key)}
                 active={props.tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-label"
@@ -189,7 +186,7 @@ export function DataPanel(props: {
                       <span
                         className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${
                           item.kind === "board"
-                            ? "bg-[var(--accent-soft)] text-accent"
+                            ? "bg-accent-soft text-accent"
                             : "bg-surface text-dim"
                         }`}
                       >
@@ -342,7 +339,7 @@ export function DataPanel(props: {
             <>
               <div className="rounded-card bg-surface-2 p-3.5">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={17} className="text-[var(--success)]" />
+                  <ShieldCheck size={17} className="text-success" />
                   <p className="flex-1 text-sm font-semibold">
                     自动备份到导出包
                   </p>

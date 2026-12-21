@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
 import { renderAnimatedBlob } from "../lib/anim-export";
 import { animSettingsOf, STICKER_SETTINGS, animPresetOf } from "../lib/animation";
@@ -12,7 +10,8 @@ import { makeZipBlobAsync, type ZipPartEntry } from "../lib/zip-async"; import {
 import { CUTOUT_DEFAULTS } from "../lib/cutout";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData, buildPromptsText } from "../lib/export-pack";
 import { imageExt } from "../lib/image-canvas";
-import { loadImageElement, computeCutout, cutoutToCanvas, cutoutBBox, cropCanvas, canvasToPngBlob } from "../lib/image-tools";
+import { fetchExportImages } from "../lib/export-fetch";
+import { loadImageElement, computeCutoutAsync, cutoutToCanvas, cutoutBBox, cropCanvas, canvasToPngBlob } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import { exportVideoPackFile } from "../lib/video-pack";
 import { type PatchBoard } from "../lib/board-patch";
@@ -124,44 +123,41 @@ export function useExports(props: ExportsProps) {
       const imageFileByNodeId = new Map<number, string>();
       const usedNames = new Set<string>();
       let failed = 0;
+      const fetched = await fetchExportImages(
+        imageNodes.map((n) => n.imageUrl),
+        (done, total) => showNotice(`正在打包图片 ${done}/${total}…`),
+      );
       for (let i = 0; i < imageNodes.length; i++) {
         const node = imageNodes[i];
+        const got = fetched[i];
         if (!node) continue;
-        showNotice(`正在打包图片 ${i + 1}/${imageNodes.length}…`);
-        try {
-          const res = await fetch(node.imageUrl ?? "");
-          if (!res.ok) throw new Error("fetch failed");
-          const bytes = await res.blob();
-          imageBytesTotal += bytes.size;
-          if (opts?.maxImageBytes != null && imageBytesTotal > opts.maxImageBytes) {
-            throw new Error("auto-backup-too-large");
-          }
-          const isAudio = node.kind === "audio";
-          const isLottie = node.kind === "lottie";
-          const folder = isLottie ? "lottie" : isAudio ? "audio" : "images";
-          const ext = isLottie
-            ? "json"
-            : isAudio
-              ? ((node.data.fileName ?? "").split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3"
-              : imageExt(res.headers.get("content-type") ?? "", node.imageUrl ?? "");
-          const base = `${String(i + 1).padStart(2, "0")}-${sanitizeFileBase(node.title || KIND_META[node.kind].label, isLottie ? "Lottie动画" : isAudio ? "音频" : "图片")}`;
-          let name = `${folder}/${base}.${ext}`;
-          let suffix = 2;
-          while (usedNames.has(name)) {
-            name = `${folder}/${base}-${suffix}.${ext}`;
-            suffix++;
-          }
-          usedNames.add(name);
-          imageEntries.push({ name, data: bytes });
-          imageFileByNodeId.set(node.id, name);
-        } catch (err) {
-          // Size cap aborts the whole pack (item 100): swallowing
-          // it here produced a partial ZIP reported as success.
-          if (err instanceof Error && err.message === "auto-backup-too-large") {
-            throw err;
-          }
+        if (!got) {
           failed++;
+          continue;
         }
+        const bytes = got.bytes;
+        imageBytesTotal += bytes.size;
+        if (opts?.maxImageBytes != null && imageBytesTotal > opts.maxImageBytes) {
+          throw new Error("auto-backup-too-large"); // item 100: no partial ZIP
+        }
+        const isAudio = node.kind === "audio";
+        const isLottie = node.kind === "lottie";
+        const folder = isLottie ? "lottie" : isAudio ? "audio" : "images";
+        const ext = isLottie
+          ? "json"
+          : isAudio
+            ? ((node.data.fileName ?? "").split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3"
+            : imageExt(got.contentType, node.imageUrl ?? "");
+        const base = `${String(i + 1).padStart(2, "0")}-${sanitizeFileBase(node.title || KIND_META[node.kind].label, isLottie ? "Lottie动画" : isAudio ? "音频" : "图片")}`;
+        let name = `${folder}/${base}.${ext}`;
+        let suffix = 2;
+        while (usedNames.has(name)) {
+          name = `${folder}/${base}-${suffix}.${ext}`;
+          suffix++;
+        }
+        usedNames.add(name);
+        imageEntries.push({ name, data: bytes });
+        imageFileByNodeId.set(node.id, name);
       }
       const stamp = exportStamp();
       const readme = [
@@ -359,7 +355,7 @@ export function useExports(props: ExportsProps) {
             const blob = await res.blob();
             objectUrl = URL.createObjectURL(blob);
             const imgEl = await loadImageElement(objectUrl);
-            const cutout = computeCutout(imgEl, CUTOUT_DEFAULTS);
+            const cutout = await computeCutoutAsync(imgEl, CUTOUT_DEFAULTS);
             let canvas = cutoutToCanvas(cutout);
             const bbox = cutoutBBox(cutout);
             if (bbox) canvas = cropCanvas(canvas, bbox, 8);

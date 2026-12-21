@@ -388,7 +388,7 @@ describe("270 payload budgets + negative clone sourceId", () => {
     const ctx = makeCtx();
     const { boardId, nodes } = await boardWithNodes(ctx, ["甲"]);
     await call(Actions.batchUpdateNodes, ctx, {
-      updates: [{ id: nodes[0].id, x: 42, data: { note: "ok" } }],
+      updates: [{ id: nodes[0].id, x: 42, data: { note: "ok" }, expectedUpdatedAt: nodes[0].updatedAt }],
     });
     const board = await call(Actions.getBoard, ctx, { boardId });
     expect(board.nodes[0].x).toBe(42);

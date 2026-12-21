@@ -30,11 +30,11 @@ export function UiDesignAiTab(props: {
             <Button variant="ghost"  aria-label="规则品评检查"  onClick={runCritique}>
               规则检查（iOS HIG + 去 AI 味）
             </Button>
-            {aiSummary && <p className="r-md bg-[var(--accent-soft)] p-3 text-sm leading-relaxed">{aiSummary}</p>}
+            {aiSummary && <p className="r-md bg-accent-soft p-3 text-sm leading-relaxed">{aiSummary}</p>}
             {aiFindings.map((f, i) => (
               <div key={i} className="r-md bg-surface-2 p-3">
                 <p className="text-sm font-semibold">
-                  <span className={f.severity === "high" ? "text-danger" : f.severity === "medium" ? "text-[var(--warning)]" : "text-dim"}>
+                  <span className={f.severity === "high" ? "text-danger" : f.severity === "medium" ? "text-warning" : "text-dim"}>
                     {f.severity === "high" ? "重要" : f.severity === "medium" ? "建议" : "打磨"}
                   </span>{" "}{f.title}
                 </p>

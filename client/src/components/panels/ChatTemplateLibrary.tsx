@@ -126,14 +126,13 @@ export function ChatTemplateLibrary(props: {
           <ScrollRow
             label="模板分组"
             regionLabel="模板分组"
-            role="tablist"
+            role="group"
             contentClassName="gap-1 px-1 pt-1"
           >
             {CHAT_TEMPLATE_CONTEXTS.map((c) => (
               <ToggleChip
                 key={c.key}
-                role="tab"
-                aria-selected={tab === c.key}
+                aria-pressed={tab === c.key}
                 aria-label={`模板分组：${c.label}`}
                 onClick={() => setTab(c.key)}
                 active={tab === c.key} size="xs" className="shrink-0 min-h-0 h-7 px-2.5 text-xs"

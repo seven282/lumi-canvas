@@ -257,6 +257,7 @@ describe("140 subject bundle atomic + real CAS", () => {
     // Give aux an image key + hang it on the subject.
     await call(Actions.updateNode, ctx, {
       id: subject.node.id, data: { refIds: String(aux.node.id) },
+      expectedUpdatedAt: subject.node.updatedAt,
     });
     const saved = await call(Actions.saveSubjectAsset, ctx, { nodeId: subject.node.id });
     // Aux had no image blob, so bundle has 0 aux; apply still atomic.
@@ -315,7 +316,7 @@ describe("1642 coverage: retention/aux/stats/sync paths", () => {
     const subject = await mk("主体", "subject");
     const aux = await mk("辅助", "image");
     sqlite.query("UPDATE nodes SET image_blob_key = 'aux.png' WHERE id = ?").run(aux.node.id);
-    await call(Actions.updateNode, ctx, { id: subject.node.id, data: { refIds: String(aux.node.id) } });
+    await call(Actions.updateNode, ctx, { id: subject.node.id, data: { refIds: String(aux.node.id) }, expectedUpdatedAt: subject.node.updatedAt });
     const saved = await call(Actions.saveSubjectAsset, ctx, { nodeId: subject.node.id });
     expect(saved.auxCount).toBe(1);
     const applied = await call(Actions.applySubjectAsset, ctx, { assetId: saved.id, boardId, x: 600, y: 0 });

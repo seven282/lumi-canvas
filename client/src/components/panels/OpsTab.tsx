@@ -74,7 +74,7 @@ function PerfProfile(props: {
       <p className="flex items-center gap-1.5 text-sm font-semibold">
         <Play size={17} className="text-accent" /> 性能剖析
         {result && (
-          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${result.level === "high" ? "bg-[var(--danger-soft)] text-danger" : result.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${result.level === "high" ? "bg-danger-soft text-danger" : result.level === "warn" ? "bg-warning-soft text-warning" : "bg-success-soft text-success"}`}>
             {result.level === "high" ? "卡顿" : result.level === "warn" ? "略卡" : "流畅"}
           </span>
         )}
@@ -245,7 +245,7 @@ export function OpsTab(props: {
                   <div aria-label="画布性能" className="mb-2 rounded-card bg-surface-2 p-3.5">
                     <p className="flex items-center gap-1.5 text-sm font-semibold">
                       <Gauge size={17} className="text-accent" /> 画布性能
-                      <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${assessment.level === "high" ? "bg-[var(--danger-soft)] text-danger" : assessment.level === "warn" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${assessment.level === "high" ? "bg-danger-soft text-danger" : assessment.level === "warn" ? "bg-warning-soft text-warning" : "bg-success-soft text-success"}`}>
                         {assessment.level === "high" ? "偏重" : assessment.level === "warn" ? "略重" : "流畅"}
                       </span>
                     </p>

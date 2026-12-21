@@ -23,7 +23,7 @@ export function UiPreflight(props: { design: UiDesign }) {
       </p>
       {issues.map((issue) => (
         <p key={issue.key} className="pt-1 text-xs leading-relaxed text-dim">
-          <span className={issue.severity === "error" ? "font-semibold text-danger" : "font-semibold text-[var(--warning)]"}>
+          <span className={issue.severity === "error" ? "font-semibold text-danger" : "font-semibold text-warning"}>
             {issue.severity === "error" ? "必须修" : "建议"} · {issue.label}
           </span>
           ：{issue.detail}

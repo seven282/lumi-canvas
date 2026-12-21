@@ -1,7 +1,7 @@
 // Generation history strip （生成历史， v1.3.1 split from AiPanels):
 // thumbnails, two-up compare, place/apply/frame/delete actions.
 // State and mutations stay in the generate panel; this renders.
-import { localeTag } from "../../lib/i18n";
+import { formatDate, localeTag } from "../../lib/i18n";
 import { Image as ImageIcon } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
 import { Button, ScrollRow, TileButton, ToggleChip } from "../ui";
@@ -92,7 +92,7 @@ export function GenerationHistory(props: {
                           ? <img src={g.imageUrl} alt={`对比生成图 ${g.instruction || g.id}`} className="h-36 w-full rounded-xl bg-surface object-contain" loading="lazy" decoding="async" />
                           : <div className="flex h-36 items-center justify-center rounded-xl bg-surface text-xs text-dim">图片已失效</div>}
                         <figcaption className="mt-1 truncate text-center text-caption text-dim" title={g.instruction || "生成图"} data-i18n-ignore={g.instruction ? true : undefined}>
-                          {g.instruction || "生成图"} · {new Date(g.createdAt).toLocaleDateString(localeTag())}
+                          {g.instruction || "生成图"} · {formatDate(new Date(g.createdAt))}
                         </figcaption>
                         <div className="mt-1 flex gap-1">
                           <Button variant="surface" size="sm" className="flex-1"  aria-label={`把对比图 ${g.instruction || g.id} 放回画布`}

@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CutoutOptions, type CutoutResult, cutoutFromPixels } from "./cutout";
 import { clamp } from "./primitives";
 import { hasCardImage } from "./card-layers";

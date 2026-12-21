@@ -17,7 +17,7 @@ export function SidePanelHeader(props: {
 }) {
   return (
     <div className="flex items-center gap-2 border-b border-border px-3.5 py-2.5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center r-sm bg-[var(--accent-soft)] text-accent">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center r-sm bg-accent-soft text-accent">
         {props.icon}
       </span>
       <p className="min-w-0 flex-1 truncate text-sm font-medium" title={props.subtitle ? `${props.title} · ${props.subtitle}` : props.title}>

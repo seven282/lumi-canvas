@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CardSearchNav } from "../components/panels/AssetPanels";
 import { type ToastNotice } from "../components/ui";
 import { type ContextMenuState, type BoardStateSnapshot, type BatchGenState } from "../lib/app-shared";

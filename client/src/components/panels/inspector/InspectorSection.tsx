@@ -1,5 +1,4 @@
 // Component engineering (v1.0.0): extracted verbatim from Inspector.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { ChevronDown } from "lucide-react";
 import { type ReactNode } from "react";
 import { RowButton } from "../../ui";

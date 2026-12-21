@@ -3,6 +3,7 @@
 // share, split out of shared.ts by responsibility (item 76).
 import type { Ctx } from "@hatch/space-sdk";
 import { and, asc, count, eq, inArray, ne, sql } from "drizzle-orm";
+import { unionAll } from "drizzle-orm/sqlite-core";
 import * as schema from "./schema";
 import {
   MAX_BOARD_EDGES, MAX_BOARD_NODES, deleteBlobIfUnreferenced,
@@ -142,6 +143,7 @@ export function boardCapacityGuardStatement(
   boardId: number,
   addNodes: number,
   addEdges = 0,
+  requireBoard = true,
 ) {
   const db = ctx.db<typeof schema>();
   const over: ReturnType<typeof sql>[] = [];
@@ -151,18 +153,26 @@ export function boardCapacityGuardStatement(
   if (addEdges > 0) {
     over.push(sql`(SELECT COUNT(*) FROM edges WHERE board_id = ${boardId}) + ${addEdges} > ${MAX_BOARD_EDGES}`);
   }
-  return db.insert(schema.boards).select(
-    db.select({
-      id: schema.boards.id, name: schema.boards.name,
-      rev: schema.boards.rev, createdAt: schema.boards.createdAt,
-      updatedAt: schema.boards.updatedAt,
-    }).from(schema.boards)
-      .where(and(
-        eq(schema.boards.id, boardId),
-        over.length ? sql`(${sql.join(over, sql` OR `)})` : sql`0`,
-      ))
-      .limit(1),
-  );
+  // Review11 (FK): the guard also aborts when the board no
+  // longer exists, so a concurrent board delete between the
+  // friendly pre-check and this batch cannot leave orphan
+  // cards/edges when the runtime leaves foreign_keys OFF.
+  // Two identical guard rows PK-collide with each other, which
+  // aborts even when the boards table is empty (the old
+  // select-from-boards form produced no row then). Callers
+  // creating the board in the same batch pass requireBoard
+  // false — their payload schema bounds the counts instead.
+  const cond = sql`(${requireBoard
+    ? sql`NOT EXISTS (SELECT 1 FROM boards WHERE id = ${boardId})`
+    : sql`0`}${over.length ? sql` OR (${sql.join(over, sql` OR `)})` : sql``})`;
+  const row = () => db.select({
+    id: sql<number>`${boardId}`.as("id"),
+    name: sql<string>`''`.as("name"),
+    rev: sql<number>`0`.as("rev"),
+    createdAt: sql<number>`0`.as("created_at"),
+    updatedAt: sql<number>`0`.as("updated_at"),
+  }).from(sql`(SELECT 1 AS one)` as never).where(cond);
+  return db.insert(schema.boards).select(unionAll(row(), row() as never));
 }
 
 /** Run statements as one batch behind the capacity guard;
@@ -174,17 +184,27 @@ export async function batchWithBoardCapacity(
   addNodes: number,
   addEdges: number,
   statements: BatchItem<"sqlite">[],
+  opts: { requireBoard?: boolean } = {},
 ): Promise<unknown[]> {
   const db = ctx.db<typeof schema>();
   const guard = boardCapacityGuardStatement(
-    ctx, boardId, addNodes, addEdges) as BatchItem<"sqlite">;
+    ctx, boardId, addNodes, addEdges,
+    opts.requireBoard ?? true) as BatchItem<"sqlite">;
   try {
     const results = await db.batch([guard, ...statements]);
     return Array.isArray(results) ? results.slice(1) : [];
   } catch (err) {
-    // Throws the cap message when the board really is full;
-    // otherwise the original failure is the real one.
+    // Friendly translation: cap message when really full,
+    // board-gone message when the FK guard aborted; otherwise
+    // the original failure is the real one.
     await assertBoardCapacity(ctx, boardId, addNodes, addEdges);
+    if (opts.requireBoard ?? true) {
+      const [board] = await db.select({ id: schema.boards.id })
+        .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
+      if (!board) {
+        throw new Error("这个项目不存在了，可能已在其他设备删除。刷新看最新版。");
+      }
+    }
     throw err;
   }
 }

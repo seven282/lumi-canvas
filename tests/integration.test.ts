@@ -131,6 +131,7 @@ describe("integration: board -> cards -> edge -> snapshot -> trash -> restore", 
 
     await call(Actions.updateNode, ctx, {
       id: a.node.id, title: "小鹿lumi · 定稿", x: 40,
+      expectedUpdatedAt: a.node.updatedAt,
     });
     const after = await call(Actions.getBoard, ctx, { boardId });
     const moved = after.nodes.find(

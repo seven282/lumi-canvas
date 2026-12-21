@@ -1,7 +1,5 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
-import { type OfflineQueueEntry, parseOfflineQueue } from "../lib/core";
+import { type OfflineQueueEntry, parseOfflineQueue } from "../lib/reliability";
 import { writeSavedBoardId } from "../lib/prefs";
 import {
   parseOfflineCache,
@@ -176,10 +174,16 @@ export function useWorkspaceData(props: {
     }
   }, [activeBoardId, boardId]);
 
+  // Review11: cold start in parallel — the saved board id is
+  // known before the workspace list lands, so getBoard starts
+  // alongside getWorkspace instead of after every page. Once
+  // the list lands activeBoardId validates ownership; a stale
+  // saved id just switches the query key to the first board.
+  const queryBoardId = activeBoardId ?? boardId;
   const boardQuery = useQuery({
-    queryKey: ["board", activeBoardId],
-    queryFn: () => api.getBoard({ boardId: activeBoardId ?? 0 }),
-    enabled: activeBoardId != null,
+    queryKey: ["board", queryBoardId],
+    queryFn: () => api.getBoard({ boardId: queryBoardId ?? 0 }),
+    enabled: queryBoardId != null,
     ...BOARD_QUERY_OPTIONS,
     retry: 1,
   });
@@ -275,7 +279,8 @@ export function useWorkspaceData(props: {
     !!boardQuery.data &&
     serverNewestMs > localNewestMs + 3000 &&
     syncQuery.data.updatedAt !== syncDismissedAt;
-  const rawOpenError = workspace.isError || boardQuery.isError;
+  const rawOpenError =
+    workspace.isError || (boardQuery.isError && !workspace.isPending);
   const usingCache =
     offlineCache != null &&
     !boardQuery.data &&

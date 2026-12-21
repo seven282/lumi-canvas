@@ -11,9 +11,8 @@ import { LOTTIE_PLAYER_CDN, placeholderLottie } from "./lottie";
    variables in :root (change one variable, the whole screen follows),
    one named CSS class per element with a comment, and a header that
    explains how to edit. */
-export function escapeHtmlText(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
+export { escapeHtml as escapeHtmlText } from "./primitives";
+import { escapeHtml as escapeHtmlText } from "./primitives";
 /** Names interpolated into exported comments (HTML/CSS/JSX/JS headers)
  *  must not break out of the comment: strip angle brackets, newlines
  *  and comment terminators. */

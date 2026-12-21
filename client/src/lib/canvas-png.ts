@@ -1,6 +1,4 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
-import { builtinStateOf, cardLayerOf, hasCardImage, shapeStyleOf } from "./core";
+import { builtinStateOf, cardLayerOf, hasCardImage, shapeStyleOf } from "./card-layers";
 import { roundRectPath, truncateToWidth, wrapToLines } from "./image-canvas";
 import { routeEdge } from "./edge-routing";
 import { KIND_META } from "./kind-meta";

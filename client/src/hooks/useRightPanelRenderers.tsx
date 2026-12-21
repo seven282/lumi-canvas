@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { GeneratePanel } from "../components/panels/AiPanels";
 import { AiChatComposer } from "../components/panels/AiChatComposer";
 import { Inspector } from "../components/panels/Inspector";

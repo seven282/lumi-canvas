@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { lottieSummaryOf } from "../../../lib/lottie";
 import { LottieSection } from "../AnimSections";
 import { type InspectorProps } from "../Inspector";

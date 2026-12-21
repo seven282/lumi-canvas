@@ -240,6 +240,11 @@ export const opsActions = {
       const [nodeCount] = await db.select({ n: count() }).from(schema.nodes);
       let foreignKeys = false;
       try {
+        // Review11: ask the connection to enforce FKs (a no-op
+        // if the runtime scopes connections per request; the
+        // board-capacity guard maintains the invariant either
+        // way), then report the real state and warn if off.
+        await db.run(sql`PRAGMA foreign_keys = ON`);
         const row: unknown = await db.get(sql`PRAGMA foreign_keys`);
         const value =
           typeof row === "object" && row !== null
@@ -250,6 +255,10 @@ export const opsActions = {
         foreignKeys = Number(value) === 1;
       } catch {
         foreignKeys = false;
+      }
+      if (!foreignKeys) {
+        await recordOps(ctx, "error", "", "getHealth", null,
+          "foreign_keys 未开启：FK 级联不强制，靠 action 守卫维持不变量");
       }
       return {
         ok: true,

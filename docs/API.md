@@ -17,12 +17,17 @@
 | `deleteBoard` | 删除一个项目画布；整项目先进回收站，可恢复，彻底删除才清图片。 |
 | `getBoard` | 读取一个画布的全部卡片与连线。 |
 | `replaceBoardState` | 把画布恢复成一份完整状态（撤销/重做用，保留卡片 id 与图片）。 |
+| `importBoard` | 导入导出的项目 JSON，新建一个项目画布并恢复卡片与连线（图片不随 JSON 导入，需按资产包重新上传）。 |
+
+## 版本快照（`server/src/actions/boards-snapshots.ts`）
+
+| Action | 说明 |
+| --- | --- |
 | `listSnapshots` | 列出一个项目的版本快照（自动/手动），新到旧。 |
 | `getSnapshotPreview` | 读取某个版本快照的预览（卡片清单、缩略图、内容哈希），用于恢复前与当前画布或另一版本对比，不改变画布。 |
 | `createSnapshot` | 给当前画布存一个版本快照；自动快照会去重并按间隔节流。 |
 | `restoreSnapshot` | 把画布恢复到某个版本快照；恢复前会自动备份当前状态。 |
 | `deleteSnapshot` | 删除一个版本快照。 |
-| `importBoard` | 导入导出的项目 JSON，新建一个项目画布并恢复卡片与连线（图片不随 JSON 导入，需按资产包重新上传）。 |
 
 ## 卡片（`server/src/actions/nodes.ts`）
 

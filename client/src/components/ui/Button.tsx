@@ -11,6 +11,7 @@
 // genuinely one-off (ports, minimap, hotspots).
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { Loader2 } from "lucide-react";
+import { ICON_SIZE } from "../../lib/tokens";
 
 type NativeButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   ref?: Ref<HTMLButtonElement>;
@@ -59,7 +60,7 @@ export function Button({
       }`}
       {...rest}
     >
-      {loading && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+      {loading && <Loader2 size={ICON_SIZE.sm} className="animate-spin" aria-hidden="true" />}
       {children}
     </button>
   );
@@ -136,7 +137,7 @@ export function IconButton({
       {...rest}
     >
       {loading ? (
-        <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+        <Loader2 size={ICON_SIZE.md} className="animate-spin" aria-hidden="true" />
       ) : (
         children
       )}
@@ -183,7 +184,7 @@ export type ToggleChipSize = "xs" | "sm" | "md" | "lg";
  *  active-vs-inactive spec behind the hand-written template
  *  class strings (chipBtn / segBtn / tabBtn helpers, deleted
  *  in batch 4). `active` is visual only — callers keep
- *  aria-pressed / aria-selected / role="tab" semantics.
+ *  aria-pressed semantics (review11: no fake tablist).
  *  `inactive` picks the resting surface: surface-2 (default),
  *  surface (on surface-2 panels), transparent (segmented track)
  *  or overlay (dark chrome). Layout (flex-1 / shrink-0 /

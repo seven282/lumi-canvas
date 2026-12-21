@@ -186,7 +186,7 @@ describe("UI 系统补齐 v1.6.30", () => {
     // Coarse-pointer 44px targets (HIG) stay in chrome.css.
     const chrome = read("client/src/styles/chrome.css");
     expect(chrome).toContain("@media (pointer: coarse)");
-    expect(chrome).toContain("min-height: 44px");
+    expect(chrome).toContain("min-height: var(--touch)");
     // Icon-only controls carry accessible names (audit sample:
     // the count stays in the hundreds, never near zero).
     let aria = 0;

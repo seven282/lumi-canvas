@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type CardSearchNav } from "../components/panels/AssetPanels";
 import { type BoardData, type CanvasEdge, type CanvasNode, type DuplicateGroup, type Viewport } from "../lib/types";
 import { type PatchBoard } from "../lib/board-patch";

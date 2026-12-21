@@ -53,9 +53,8 @@ describe("工程：行数上限（v1.4.0 再收紧到 600）", () => {
   });
 
   test("拆出的新模块存在且原文件再导出/引用（不回填）", () => {
-    expect(read("client/src/lib/core.ts")).toContain(
-      'export * from "./reliability"',
-    );
+    // Review11: core barrel deleted; reliability imported directly.
+    expect(read("client/src/lib/core.ts")).not.toContain("export * from");
     expect(read("client/src/lib/ui-design.ts")).toContain(
       'from "./ui-components"',
     );

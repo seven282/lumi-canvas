@@ -206,8 +206,8 @@ describe("交互状态与 HIG 走查", () => {
   });
   test("粗指针触控区：主控件与芯片 44px", () => {
     expect(styles).toContain("pointer: coarse");
-    expect(styles).toContain("min-height: 44px");
-    expect(styles).toContain(".ui-chip { min-height: 44px; }");
+    expect(styles).toContain("min-height: var(--touch)");
+    expect(styles).toContain(".ui-chip { min-height: var(--touch); }");
   });
   test("浅色主题小字对比度 ≥4.5、选中蓝 ≥3（令牌实测）", () => {
     const tokens = read("client/src/styles/tokens.css");

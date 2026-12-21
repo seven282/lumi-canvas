@@ -118,7 +118,7 @@ export const LIGHT_TOKEN_FALLBACK: Record<string, string> = {
   "--text": CONTENT_INK,
   "--dim": "#5f5f69",
   "--border": "rgba(20,20,25,0.09)",
-  "--edge": "#a8a8b3",
+  "--edge": "#82828e",
 };
 
 /** Canvas-world stacking (v1.6.30): cards stack by their own z

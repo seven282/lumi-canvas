@@ -40,7 +40,7 @@ export function UiVariantMatrix(props: { design: UiDesign }) {
           ))}
         </ul>
       )}
-      <p className="pt-1 text-caption leading-relaxed text-dim">
+      <p className="pt-1 text-xs leading-relaxed text-dim">
         {variantMatrixSummary(props.design)}
       </p>
     </div>

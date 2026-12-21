@@ -7,6 +7,9 @@
 // file-size + native-control ratchets, only ever lowered.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { checkSizes } from "./lint-sizes.mjs";
+import { checkImportCycles } from "./lint-graph.mjs";
+import { checkCopyHonesty } from "./lint-copy.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 
@@ -240,7 +243,7 @@ const RATCHETS = [ // review 163: explicit ratchets for >550 + split files first
   ["client/src/components/panels/PromptStructured.tsx", 60],
   ["client/src/components/panels/SmartAlbumGrid.tsx", 80],
   ["server/src/shared.ts", 560], // v1.3.9 shared-generation split
-  ["server/src/shared-ops.ts", 170],
+  ["server/src/shared-ops.ts", 118], // review11 rate-limit split
   // v1.3.9 review splits: the ten >700-line files split under the
   // new 700 cap; new modules ratcheted at birth.
   ["client/src/lib/reliability.ts", 405],
@@ -406,17 +409,15 @@ for (const [needle, detail] of [
   ['[aria-invalid="true"]', "错误态"],
   ["prefers-reduced-motion", "减动效"],
   ["pointer: coarse", "粗指针触控区"],
-  ["min-height: 44px", "44px 触控目标"],
+  ["min-height: var(--touch)", "44px 触控目标（--touch 令牌）"],
 ]) {
   if (!stylesText.includes(needle)) {
     fail("client/src/styles", 0, "interaction-states", `缺少${detail}全局规则（${needle}）`);
   }
 }
 
-// Native-control ratchet: raw button/input/select/textarea
-// outside components/ui reached zero (ui library covers all);
-// the ratchet stays as a zero-tolerance guard. main.tsx
-// error-boundary buttons are out of scope (app-crash render).
+// Native-control ratchet: raw controls outside components/ui
+// reached zero; zero-tolerance guard (main.tsx crash UI exempt).
 const NATIVE_CAPS = [
   ["button", 0], // v1.6.25 batch 4: all 259 -> button family
   ["input", 0], // v1.6.23 batch 2: all -> Input/Slider/FileInput
@@ -606,54 +607,7 @@ for (const [type, component] of [
     }
   };
 
-  // Item 27: CSS line-count ratchet (review 163: components-*).
-  const CSS_CAPS = {
-    "client/src/styles/base.css": 104, // item 10 rotate/translate overrides
-    "client/src/styles/chrome.css": 255,
-    "client/src/styles/glass.css": 66, // item 40: glass downgrade split from chrome.css
-    "client/src/styles/components-utilities.css": 111, "client/src/styles/components-dialogs.css": 98,
-    "client/src/styles/components-controls.css": 277, "client/src/styles/components-chrome.css": 350,
-    "client/src/styles/components-forms.css": 105, // review 163 split, measured sizes
-    "client/src/styles/index.css": 11,
-    "client/src/styles/motion.css": 328, // v1.6.44 ratchet to measured
-    "client/src/styles/tokens.css": 304, // v1.6.44 theme-light dedup + semantic colours
-  };
-  for (const file of cssFiles) {
-    const cap = CSS_CAPS[file];
-    const lines = readSrc(file).split("\n").length - 1;
-    if (cap === undefined) {
-      fail(file, 0, "css-size", "新 CSS 文件先在 lint.mjs 登记行数棘轮");
-    } else if (lines > cap) {
-      fail(file, lines, "css-size", `${lines} 行超过棘轮上限 ${cap}，按域拆分而不是继续堆`);
-    }
-  }
-
-  // Item 37: gate scripts join the line-count ratchet too;
-  // caps are current sizes plus small headroom, only down.
-  const SCRIPT_CAPS = {
-    "scripts/check-bundle.mjs": 240,
-    "scripts/check-coverage.mjs": 197,
-    "scripts/check-deps.mjs": 92,
-    "scripts/check-migrations.mjs": 89,
-    "scripts/check-tokens.mjs": 265,
-    "scripts/check-typecheck.mjs": 103,
-    "scripts/check-version.mjs": 108,
-    "scripts/check-workflows.mjs": 115,
-    "scripts/check.mjs": 34,
-    "scripts/format-check.mjs": 87,
-    "scripts/gen-api-docs.mjs": 92,
-    "scripts/lint.mjs": 1094,
-    "scripts/sdk-stub.mjs": 63, "scripts/workflow-shape.mjs": 51,
-  };
-  for (const file of walk("scripts").filter((f) => f.endsWith(".mjs"))) {
-    const cap = SCRIPT_CAPS[file];
-    const lines = readSrc(file).split("\n").length - 1;
-    if (cap === undefined) {
-      fail(file, 0, "script-size", "新门禁脚本先在 lint.mjs 登记行数棘轮");
-    } else if (lines > cap) {
-      fail(file, lines, "script-size", `${lines} 行超过棘轮上限 ${cap}，拆规则模块而不是继续堆`);
-    }
-  }
+  checkSizes({ cssFiles, walk, readSrc, fail });
 
   // Item 15: modern CSS that old WebViews silently drop.
   // color-mix/:has are decorative-only at these counts; dvh must
@@ -761,7 +715,7 @@ for (const [type, component] of [
   }
 
   // Item 38: 11px caption is for badges/labels, not body copy.
-  ratchet("caption-ratchet", count(clientText, /text-caption/g), 154, // v1.6.48 说明句升 text-xs 后实测
+  ratchet("caption-ratchet", count(clientText, /text-caption/g), 149, // review11: 说明段升 text-xs/label 后实测
     "text-caption 只给徽章/角标，表单标签与说明用 text-xs/text-label");
 
   // Item 36: truncated text needs a title with the full text
@@ -842,10 +796,12 @@ for (const [type, component] of [
       "focus-visible:outline-none 须同元素带 focus-visible:ring-* 补偿，或删掉保留全局焦点环");
   }
 
-  // Review 162: core barrel refs 97 -> 26; cap 28, only down.
+  // Review11: barrel deleted; refs import core's own symbols.
   ratchet("core-barrel",
-    count(clientText, /from "(?:\.\/core|(?:\.\.\/)+lib\/core)"/g), 28,
+    count(clientText, /from "(?:\.\/core|(?:\.\.\/)+lib\/core)"/g), 23,
     "不要从 lib/core barrel 导入，改引具体子模块（primitives/card-layers/reliability…）");
+  ratchet("fake-tablist", count(clientText, /role="tab(list)?"/g), 0,
+    "视图切换用 role=group + aria-pressed，不要无 tabpanel 的 tablist"); // review11
   // Review 157: labels via ui Field; hand-written label = 0.
   ratchet("field-label",
     count(clientText, /<label[^>]*className="[^"]*flex flex-col gap-1/g), 0,
@@ -866,6 +822,10 @@ for (const [type, component] of [
     const cov = readSrc("scripts/check-coverage.mjs");
     for (const m of cov.matchAll(/"?([\w+/]+)"?: \{ lines: ([\d.]+), funcs: ([\d.]+) \}/g))
       want.push(`${m[1]} 行 ≥${m[2]}%、函数 ≥${m[3]}%`);
+    const appLines = readSrc("client/src/App.tsx").split("\n").length - 1;
+    if (!readSrc("docs/COMPONENTS.md").includes(`组合层（${appLines} 行）`))
+      fail("docs/COMPONENTS.md", 0, "doc-numbers",
+        `App.tsx 行数与文档不一致（实际 ${appLines}），同步文档`);
     const actions = walk("server/src/actions").filter((f) => f.endsWith(".ts"))
       .reduce((n, f) => n + count(readSrc(f), /defineAction\(\{/g), 0);
     want.push(`${actions} 个 action`);
@@ -880,8 +840,27 @@ for (const [type, component] of [
     const testFiles = walk("tests").filter((f) => /\.tsx?$/.test(f));
     const reads = testFiles.reduce(
       (n, f) => n + count(readSrc(f), /readFileSync/g), 0);
-    ratchet("source-assertions", reads, 105,
+    ratchet("source-assertions", reads, 103, // review11 copy-honesty behaviour
       "tests 里 readFileSync 源码断言只降不升，新覆盖写行为测试（tests/behavior-*.test.tsx）");
+  }
+
+  // Review11 (#338): server user-facing Chinese is outside the
+  // client i18n gate; ratchet zh lines + zh throws only-down
+  // until error codes + client mapping replace them.
+  {
+    const serverFiles = srcFiles.filter((f) => f.startsWith("server/src/"));
+    let zhLines = 0;
+    let zhThrows = 0;
+    for (const f of serverFiles) {
+      for (const line of readSrc(f).split("\n")) {
+        if (/[\u4e00-\u9fff]/.test(line)) zhLines += 1;
+        if (line.includes("throw new Error") && /[\u4e00-\u9fff]/.test(line)) zhThrows += 1;
+      }
+    }
+    ratchet("server-zh-lines", zhLines, 621,
+      "server 中文行只降不升，用户可见文案迁错误码+客户端映射");
+    ratchet("server-zh-throws", zhThrows, 121,
+      "server 中文 throw 只降不升，用户可见文案迁错误码+客户端映射");
   }
 
   // Item 24: no eslint-plugin-react-hooks is installed and CI
@@ -931,88 +910,8 @@ for (const [type, component] of [
   ratchet("hooks-deps", effectNoDeps, 1,
     "useEffect 无依赖数组每帧都跑，新增需写明理由并下调棘轮");
 
-  // Item 25: value-import cycles (type-only imports are erased
-  // and do not count). Zero tolerance: extract a leaf module
-  // (like lib/ui-layout.ts) instead of cycling.
-  {
-    const graph = new Map();
-    const resolveRel = (from, spec) => {
-      const parts = from.split("/").slice(0, -1);
-      for (const seg of spec.split("/")) {
-        if (seg === "..") parts.pop();
-        else if (seg !== ".") parts.push(seg);
-      }
-      const base = parts.join("/");
-      for (const cand of [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`]) {
-        if (srcFiles.includes(cand)) return cand;
-      }
-      return null;
-    };
-    for (const file of srcFiles) {
-      const text = readSrc(file);
-      const deps = new Set();
-      const specs = [];
-      for (const m of text.matchAll(
-        /import\s+(type\s+)?(?:\{([^}]*)\}|[\w$]+|\*\s+as\s+[\w$]+)?\s*(?:,\s*\{([^}]*)\})?\s*from\s+"(\.[^"]+)"/g,
-      )) {
-        if (m[1]) continue;
-        const named = `${m[2] ?? ""},${m[3] ?? ""}`
-          .split(",").map((s) => s.trim()).filter(Boolean);
-        if (named.length > 0 && named.every((s) => s.startsWith("type "))) continue;
-        specs.push(m[4]);
-      }
-      for (const m of text.matchAll(
-        /export\s+(type\s+)?\{([^}]*)\}\s*from\s+"(\.[^"]+)"/g,
-      )) {
-        if (m[1]) continue;
-        const named = m[2].split(",").map((s) => s.trim()).filter(Boolean);
-        if (named.length > 0 && named.every((s) => s.startsWith("type "))) continue;
-        specs.push(m[3]);
-      }
-      for (const spec of specs) {
-        const target = resolveRel(file, spec);
-        if (target && target !== file) deps.add(target);
-      }
-      graph.set(file, [...deps]);
-    }
-    // Tarjan SCC; any component with >1 file is a value cycle.
-    const index = new Map();
-    const low = new Map();
-    const onStack = new Set();
-    const stack = [];
-    let counter = 0;
-    const strongConnect = (v) => {
-      index.set(v, counter);
-      low.set(v, counter);
-      counter += 1;
-      stack.push(v);
-      onStack.add(v);
-      for (const w of graph.get(v) ?? []) {
-        if (!index.has(w)) {
-          strongConnect(w);
-          low.set(v, Math.min(low.get(v), low.get(w)));
-        } else if (onStack.has(w)) {
-          low.set(v, Math.min(low.get(v), index.get(w)));
-        }
-      }
-      if (low.get(v) === index.get(v)) {
-        const scc = [];
-        let w;
-        do {
-          w = stack.pop();
-          onStack.delete(w);
-          scc.push(w);
-        } while (w !== v);
-        if (scc.length > 1) {
-          fail(scc[0], 0, "import-cycle",
-            `值导入循环：${scc.sort().join(" <-> ")}，抽叶子模块断环`);
-        }
-      }
-    };
-    for (const file of srcFiles) {
-      if (!index.has(file)) strongConnect(file);
-    }
-  }
+  checkImportCycles({ srcFiles, readSrc, fail, ratchet });
+  checkCopyHonesty({ srcFiles, readSrc, fail });
 
   // Item 29 + scope round: unused value exports in lib,
   // components, hooks + server (outside the action registry,
@@ -1081,7 +980,7 @@ for (const [type, component] of [
         }
       }
     }
-    ratchet("test-only-exports", testOnlyExports, 23,
+    ratchet("test-only-exports", testOnlyExports, 20, // review11 wired ICON_SIZE/DUR_MS/formatDate
       "仅测试引用的导出只降不升：删死 API 或接上生产使用方（测试钩子注明用途）");
   }
 }

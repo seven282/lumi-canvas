@@ -43,7 +43,7 @@ export function UiChecklistPanel(props: {
               checklist: toggleChecklistItem(props.design.checklist ?? {}, item.key),
             })
           }
-          className={`r-md p-3 ${item.pass ? "bg-[var(--success-soft)]" : "bg-surface-2"}`}
+          className={`r-md p-3 ${item.pass ? "bg-success-soft" : "bg-surface-2"}`}
         >
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium">

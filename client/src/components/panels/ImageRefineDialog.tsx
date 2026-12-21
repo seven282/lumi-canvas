@@ -11,7 +11,7 @@ import { copyText as copyTextCompat } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/cutout";
 import { GRID_PRESETS, VIEW_PRESETS, cleanReversePrompt, gridTiles,
   splitLayerPixels, tileCardPositions, type ReversePromptResult } from "../../lib/image-refine";
-import { canvasToUpload, computeCutout, loadImageElement,
+import { canvasToUpload, computeCutoutAsync, loadImageElement,
   referencePayloadFor } from "../../lib/image-tools";
 import { isLocked } from "../../lib/node-utils";
 import { type CanvasNode } from "../../lib/types";
@@ -231,7 +231,7 @@ export function ImageRefineDialog(props: {
       const img = await loadSourceImage(node);
       // 1400px cap: full-size PNG layers can exceed the upload
       // limit on photo-like art; layer cards stay crisp at 1400.
-      const cutout = computeCutout(img, CUTOUT_DEFAULTS, 1400);
+      const cutout = await computeCutoutAsync(img, CUTOUT_DEFAULTS, 1400);
       const { subject, background } = splitLayerPixels(cutout.rgba, cutout.alpha, cutout.bg);
       const toCanvas = (pixels: Uint8ClampedArray) => {
         const canvas = document.createElement("canvas");
@@ -290,12 +290,11 @@ export function ImageRefineDialog(props: {
           onClose={props.onClose}
           closeLabel="关闭图片精修"
         />
-        <div className="mt-3 flex gap-1.5" role="tablist" aria-label="图片精修工具">
+        <div className="mt-3 flex gap-1.5" role="group" aria-label="图片精修工具">
           {TABS.map(({ key, label, icon: Icon }) => (
             <ToggleChip
               key={key}
-              role="tab"
-              aria-selected={tab === key}
+              aria-pressed={tab === key}
               aria-label={label}
               onClick={() => setTab(key)}
               active={tab === key} size="xs" className="flex-1 justify-center gap-1 px-1 py-2 whitespace-nowrap text-xs text-label"
@@ -395,7 +394,7 @@ export function ImageRefineDialog(props: {
                 }}
               >
                 {Array.from({ length: grid.cols * grid.rows }, (_, i) => (
-                  <div key={i} className="border border-[var(--solid-border-strong)] shadow-inset-line" />
+                  <div key={i} className="border border-solid-border-strong shadow-inset-line" />
                 ))}
               </div>
               </div>

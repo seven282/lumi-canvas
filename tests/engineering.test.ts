@@ -1,14 +1,7 @@
 // Round "工程化 + 体验收尾": batch/folder import planning,
 // generation auto-retry + cost hint, app version.
 import { describe, expect, test } from "bun:test";
-import {
-  APP_VERSION,
-  classifyImportFile,
-  generationCostHint,
-  importGridSpot,
-  planImportBatch,
-  shouldAutoRetryGeneration,
-} from "../client/src/lib/core";
+import { APP_VERSION, classifyImportFile, generationCostHint, importGridSpot, planImportBatch, shouldAutoRetryGeneration } from "../client/src/lib/core";
 
 describe("batch import classification", () => {
   test("mime first, extension fallback for empty mime", () => {
@@ -66,7 +59,8 @@ describe("generation retry + cost hint", () => {
 
 describe("recent searches", () => {
   test("push dedupes case-insensitively, newest first, capped", async () => {
-    const { pushRecentSearch, RECENT_SEARCH_CAP } = await import("../client/src/lib/core");
+    const { pushRecentSearch } = await import("../client/src/lib/core");
+    const { RECENT_SEARCH_CAP } = await import("../client/src/lib/constants");
     let list: string[] = [];
     list = pushRecentSearch(list, "小鹿 定稿");
     list = pushRecentSearch(list, "  镜头   一 ");

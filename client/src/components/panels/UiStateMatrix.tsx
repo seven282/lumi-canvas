@@ -47,7 +47,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
                     {row.counts[s] || "—"}
                   </td>
                 ))}
-                <td className="py-0.5 text-right text-[var(--warning)]">
+                <td className="py-0.5 text-right text-warning">
                   {row.missing.map((s) => UI_STATE_LABELS[s]).join("、")}
                 </td>
               </tr>
@@ -55,7 +55,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
           </tbody>
         </table>
       )}
-      <p className="pt-1 text-caption leading-relaxed text-dim">
+      <p className="pt-1 text-xs leading-relaxed text-dim">
         {stateMatrixSummary(props.design)}
       </p>
     </div>

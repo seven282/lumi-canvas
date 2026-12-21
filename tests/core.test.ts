@@ -1,31 +1,11 @@
 // Unit tests for the pure canvas core (client/src/lib/core.ts).
 // Run: bun test tests
 import { describe, expect, test } from "bun:test";
-import {
-  buildImagePageHtml,
-  cardLockBatchTarget,
-  isCardLocked,
-  withoutCardLock,
-  cardLayersOf,
-  clamp,
-  crc32,
-  csvCell,
-  cutoutFromPixels,
-  CUTOUT_DEFAULTS,
-  escapeHtml,
-  layerZOf,
-  makeZipBlob,
-  parseDurationSeconds,
-  parseOverlayLayers,
-  parseTags,
-  resolveCodeExportTarget,
-  safeColor,
-  sanitizeFileBase,
-  serializeOverlayLayers,
-  shapeStyleOf,
-  stripLeadingTitle,
-  type LayerNodeInput,
-} from "../client/src/lib/core";
+import { cardLayersOf, layerZOf, parseOverlayLayers, serializeOverlayLayers, shapeStyleOf, type LayerNodeInput } from "../client/src/lib/card-layers";
+import { clamp, csvCell, escapeHtml, parseDurationSeconds, parseTags, safeColor, sanitizeFileBase } from "../client/src/lib/primitives";
+import { crc32, makeZipBlob } from "../client/src/lib/zip";
+import { cutoutFromPixels, CUTOUT_DEFAULTS } from "../client/src/lib/cutout";
+import { buildImagePageHtml, cardLockBatchTarget, isCardLocked, withoutCardLock, resolveCodeExportTarget, stripLeadingTitle } from "../client/src/lib/core";
 
 describe("clamp / parseTags / parseDurationSeconds", () => {
   test("clamp bounds both sides", () => {

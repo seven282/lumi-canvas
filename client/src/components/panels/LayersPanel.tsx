@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type BuiltinLayerState, type CardLayer, MAX_OVERLAY_LAYERS, type OverlayLayer, hasCardImage, parseOverlayLayers, cardLayersOf } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import { colorOf, isHidden, isLayerLocked, isPinned } from "../../lib/node-utils";
@@ -170,7 +168,7 @@ export function LayersPanel(props: LayersPanelProps) {
                     setDragId(null);
                     setOverId(null);
                   }}
-                  className={`rounded-xl ${active ? "bg-[var(--accent-soft)]" : "hover:bg-surface-2"} ${overId === layer.id && dragId !== layer.id ? "shadow-drop" : ""} ${dragId === layer.id ? "opacity-50" : ""}`}
+                  className={`rounded-xl ${active ? "bg-accent-soft" : "hover:bg-surface-2"} ${overId === layer.id && dragId !== layer.id ? "shadow-drop" : ""} ${dragId === layer.id ? "opacity-50" : ""}`}
                 >
                   <div className="flex w-full items-center gap-0.5 pr-1">
                     <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-dim">
@@ -280,7 +278,7 @@ export function LayersPanel(props: LayersPanelProps) {
                   setListDragId(null);
                   setListOverId(null);
                 }}
-                className={`flex w-full items-center gap-0.5 rounded-xl pr-1 ${props.selectedId === n.id ? "bg-[var(--accent-soft)]" : "hover:bg-surface-2"} ${listOverId === n.id && listDragId !== n.id ? "shadow-drop" : ""} ${listDragId === n.id ? "opacity-50" : ""}`}
+                className={`flex w-full items-center gap-0.5 rounded-xl pr-1 ${props.selectedId === n.id ? "bg-accent-soft" : "hover:bg-surface-2"} ${listOverId === n.id && listDragId !== n.id ? "shadow-drop" : ""} ${listDragId === n.id ? "opacity-50" : ""}`}
               >
                 <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-dim">
                   <GripVertical size={15} />

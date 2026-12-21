@@ -82,7 +82,7 @@ async function seed(ctx: ReturnType<typeof makeCtx>) {
     boardId, kind: "character", title: "小鹿", x: 0, y: 0, w: 272, h: 340,
     color: "orange", data: {},
   });
-  return { boardId, nodeId: a.node.id as number };
+  return { boardId, nodeId: a.node.id as number, updatedAt: a.node.updatedAt as string };
 }
 
 describe("review round 2: whole-board rev lock (item 40)", () => {
@@ -150,7 +150,7 @@ describe("review round 2: batch guard + media CAS (items 41/42)", () => {
     const board = await call(Actions.getBoard, ctx, { boardId });
     const stale = board.nodes.find((n: { id: number }) => n.id === nodeId);
     // Concurrent edit moves nodeId's updatedAt.
-    await call(Actions.updateNode, ctx, { id: nodeId, title: "并发改名" });
+    await call(Actions.updateNode, ctx, { id: nodeId, title: "并发改名", expectedUpdatedAt: stale.updatedAt });
     await expect(
       call(Actions.batchUpdateNodes, ctx, {
         updates: [
@@ -247,9 +247,10 @@ describe("review round 2: retention + snapshot bytes + bak gate (62/63/77)", () 
 
   test("snapshot payloadBytes counts UTF-8 bytes", async () => {
     const ctx = makeCtx();
-    const { boardId, nodeId } = await seed(ctx);
+    const { boardId, nodeId, updatedAt } = await seed(ctx);
     await call(Actions.updateNode, ctx, {
       id: nodeId, data: { prompt: "小鹿".repeat(500) },
+      expectedUpdatedAt: updatedAt,
     });
     await call(Actions.createSnapshot, ctx, {
       boardId, name: "字节", kind: "manual", minIntervalMinutes: 0,

@@ -38,7 +38,7 @@ export const AssetRow = memo(function AssetRow(props: {
     <div
       key={n.id}
       id={`asset-row-${n.id}`}
-      className={`${query ? "" : "stagger-in"} flex w-full items-center gap-0.5 rounded-xl pr-1 hover:bg-surface-2 ${isCurrentHit ? "bg-[var(--accent-soft)]" : ""} ${indent ? "ml-5 w-indent" : ""}`}
+      className={`${query ? "" : "stagger-in"} flex w-full items-center gap-0.5 rounded-xl pr-1 hover:bg-surface-2 ${isCurrentHit ? "bg-accent-soft" : ""} ${indent ? "ml-5 w-indent" : ""}`}
       style={query ? undefined : { animationDelay: staggerDelay(Math.min(i * 0.5, 3.5)) }}
     >
       <RowButton

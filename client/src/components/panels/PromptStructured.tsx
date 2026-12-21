@@ -28,7 +28,7 @@ export function PromptStructured(props: {
             className="flex min-w-0 flex-col gap-1 text-label font-medium text-dim"
           >
             {field.label}
-            <Input variant="dense" aria-label={`结构化提示词：${field.label}`} value={fields[field.key]} placeholder={field.placeholder} onChange={(e) => setField(field.key, e.target.value)} className="min-w-0 text-[var(--text)]" />
+            <Input variant="dense" aria-label={`结构化提示词：${field.label}`} value={fields[field.key]} placeholder={field.placeholder} onChange={(e) => setField(field.key, e.target.value)} className="min-w-0 text-text" />
           </label>
         ))}
       </div>

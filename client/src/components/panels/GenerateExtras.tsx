@@ -41,7 +41,7 @@ export function TemplateVarsField(props: {
         </label>
       ))}
       {props.missing.length > 0 && (
-        <p className="text-xs text-[var(--warning)]">还差：{props.missing.join("、")}</p>
+        <p className="text-xs text-warning">还差：{props.missing.join("、")}</p>
       )}
     </div>
   );

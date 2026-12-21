@@ -12,7 +12,7 @@ import { Button, EmptyState, FavoriteStar, Input, SkeletonRows, IconButton, Togg
 import { AssetsHeader } from "./BoardMenu";
 import { useQuery } from "@tanstack/react-query";
 import { Library, Search, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export type LibraryItem = ApiResponse<typeof api, "listLibrary">["items"][number];
 
@@ -35,7 +35,14 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
   // a client refinement over the returned page. Page size grows
   // with 显示更多 instead of pulling 600 rows up front.
   const [pageLimit, setPageLimit] = useState(120);
-  const serverQ = query
+  // Review11: debounce server search (was one listLibrary per
+  // keystroke) and keep the previous page while fetching.
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedQuery(query), 250);
+    return () => window.clearTimeout(t);
+  }, [query]);
+  const serverQ = debouncedQuery
     .split(/\s+/)
     .filter((t) => t && !t.startsWith("-"))
     .map((t) => t.replace(/^#/, ""))
@@ -50,6 +57,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
         limit: pageLimit,
       }),
     retry: 1,
+    placeholderData: (prev) => prev,
   });
   const items: LibraryItem[] = library.data?.items ?? [];
   const total = library.data?.total ?? items.length;
@@ -200,7 +208,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
             ))}
           </div>
           {(visible.length > visibleLimit || items.length < total) && (
-            <Button variant="ghost" size="sm" className="mt-3 w-full text-dim hover:text-[var(--text)]"
+            <Button variant="ghost" size="sm" className="mt-3 w-full text-dim hover:text-text"
               aria-label="显示更多资产"
               onClick={() => {
                 setVisibleLimit((v) => v + 60);

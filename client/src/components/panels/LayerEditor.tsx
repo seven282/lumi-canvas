@@ -47,7 +47,7 @@ export function LayerEditor(props: {
               if (layer.builtin) props.onPatchBuiltin(card, layer.id, { blend: e.target.value });
               else props.onPatchOverlay(card, layer.id, { blend: e.target.value });
             }}
-            className="min-w-0 flex-1 rounded-full border border-transparent bg-surface-2 px-2.5 py-1.5 text-label text-[var(--text)] outline-none focus:border-accent"
+            className="min-w-0 flex-1 rounded-full border border-transparent bg-surface-2 px-2.5 py-1.5 text-label text-text outline-none focus:border-accent"
           >
             {BLEND_MODES.map((m) => (
               <option key={m.key} value={m.key}>{m.label}</option>
@@ -208,7 +208,7 @@ export function LayerEditor(props: {
             onPick={(color) => props.onPatchOverlay(card, ov.id, { color })}
           />
           {ov.bg && contrastRatio(ov.color, ov.bg) < 3 && (
-            <p className="rounded-xl bg-[var(--warning-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--warning)]">
+            <p className="rounded-xl bg-warning-soft px-2.5 py-1.5 text-xs font-medium text-warning">
               文字和背景对比度只有 {contrastRatio(ov.color, ov.bg).toFixed(1)}:1，看着费劲，建议换深一点或浅一点的颜色。
             </p>
           )}

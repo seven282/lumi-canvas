@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
@@ -430,7 +428,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
             <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-dim">
               <span
                 aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${saveState === "saved" ? "bg-[var(--success)]" : "save-dot-busy bg-[var(--warning)]"}`}
+                className={`h-1.5 w-1.5 rounded-full ${saveState === "saved" ? "bg-success" : "save-dot-busy bg-warning"}`}
               />
               {saveState === "saved"
                 ? "已保存"

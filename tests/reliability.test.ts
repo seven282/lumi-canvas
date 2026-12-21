@@ -3,22 +3,9 @@
 // locking (server core). These pin the decision logic the App and
 // actions wire into network/DB calls.
 import { describe, expect, test } from "bun:test";
-import {
-  appendOpsLog,
-  buildSearchIndex,
-  enqueueOffline,
-  isDraftFresh,
-  isRetryableFailure,
-  matchesAllTerms,
-  OFFLINE_QUEUE_CAP,
-  parseOfflineQueue,
-  parseOpsLog,
-  parseSearchQuery,
-  retryDelayMs,
-  searchIndexQuery,
-  summarizeOps,
-  type OfflineQueueEntry,
-} from "../client/src/lib/core";
+import { appendOpsLog, enqueueOffline, isDraftFresh, isRetryableFailure, parseOfflineQueue, parseOpsLog, retryDelayMs, summarizeOps, type OfflineQueueEntry } from "../client/src/lib/reliability";
+import { buildSearchIndex, matchesAllTerms, parseSearchQuery, searchIndexQuery } from "../client/src/lib/search-index";
+import { OFFLINE_QUEUE_CAP } from "../client/src/lib/constants";
 import {
   expectedUpdatedAtSchema,
   optimisticLockConflict,

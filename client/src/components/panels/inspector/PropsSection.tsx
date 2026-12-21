@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { CARD_COLORS } from "../../../lib/tokens";
 import { type FieldDef, type CanvasNode } from "../../../lib/types";
 import { type Dispatch, type SetStateAction } from "react";

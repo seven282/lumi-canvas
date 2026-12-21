@@ -1,7 +1,7 @@
 // Unified feedback pieces: spinner, skeletons, empty state,
 // favourite star, toast. One shape each, everywhere (v1.6.29).
 import type { ReactNode } from "react";
-import { AlertTriangle, Check, Loader2, Star, X } from "lucide-react";
+import { AlertTriangle, Check, Info, Loader2, Star, X } from "lucide-react";
 import { Button, IconButton } from "./Button";
 
 /** Favourite star — filled amber (--favorite) when on, outline
@@ -18,7 +18,7 @@ export function FavoriteStar(props: {
       size={props.size ?? 13}
       aria-label={props.label}
       aria-hidden={props.label ? undefined : true}
-      className={`${filled ? "fill-[var(--favorite)] text-[var(--favorite)]" : "fill-none"}${props.className ? ` ${props.className}` : ""}`}
+      className={`${filled ? "fill-favorite text-favorite" : "fill-none"}${props.className ? ` ${props.className}` : ""}`}
     />
   );
 }
@@ -141,12 +141,14 @@ export function Toast(props: {
       aria-live={notice.kind === "error" ? "assertive" : "polite"}
       className={`${props.leaving ? "toast-out leaving" : "toast-in"} absolute bottom-38 left-2 right-2 z-toast mx-auto flex w-fit max-w-gutter items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-sm font-medium shadow-xl sm:bottom-24 ${
         notice.kind === "error"
-          ? "bg-danger text-[var(--on-solid)]"
-          : "bg-[var(--text)] text-[var(--bg)]"
+          ? "bg-danger text-on-solid"
+          : "bg-text text-bg"
       }`}
     >
       {notice.kind === "error" ? (
         <AlertTriangle size={15} className="toast-check shrink-0" />
+      ) : notice.kind === "info" ? (
+        <Info size={15} className="toast-check shrink-0" />
       ) : (
         <Check size={15} className="toast-check shrink-0" />
       )}
@@ -162,7 +164,7 @@ export function Toast(props: {
             act?.();
           }}
           className={`shrink-0 text-sm font-semibold ${
-            notice.kind === "error" ? "bg-[var(--solid-fill-hover)] text-[var(--on-solid)] hover:bg-[var(--solid-fill-strong)]" : ""
+            notice.kind === "error" ? "bg-solid-fill-hover text-on-solid hover:bg-solid-fill-strong" : ""
           }`}
         >
           {notice.actionLabel}
@@ -175,7 +177,7 @@ export function Toast(props: {
         onClick={props.onDismiss}
         className={`min-h-0 ${
           notice.kind === "error"
-            ? "text-[var(--on-solid)]"
+            ? "text-on-solid"
             : "bg-transparent opacity-70 hover:bg-transparent hover:opacity-100"
         }`}
       >

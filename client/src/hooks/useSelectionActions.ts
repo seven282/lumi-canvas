@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { type BoardStateSnapshot, nodeToFull } from "../lib/app-shared";
 import { hasCardImage } from "../lib/card-layers";
 import { withoutCardLock } from "../lib/core";

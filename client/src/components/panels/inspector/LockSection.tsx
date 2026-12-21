@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { SLOT_DEFS } from "../../../lib/node-utils";
 import { SUBJECT_AUX_MAX, parseRefIds, toggleRefId } from "../../../lib/subject-asset";
 import { type InspectorProps } from "../Inspector";
@@ -76,7 +74,7 @@ export function LockSection(input: {
                         >
                           <img src={img.thumbUrl ?? img.imageUrl ?? ""} alt="" loading="lazy" decoding="async" className="h-14 w-full bg-surface-2 object-cover" />
                           {active && (
-                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--selection)] text-[var(--on-solid)]"><Check size={13} /></span>
+                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-selection text-on-solid"><Check size={13} /></span>
                           )}
                           <span className="block truncate px-1 py-1 text-caption font-medium" title={img.title || "未命名"} data-i18n-ignore={img.title ? true : undefined}>{img.title || "未命名"}</span>
                         </TileButton>

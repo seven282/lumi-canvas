@@ -40,7 +40,7 @@
   `actionFields` macro（按源码 `FIELDS.*` 用法生成
   同形空属性对象，限值仍由本地真实 macro 守）。
   v1.6.37 改动了两个工作流文件的安装步骤。
-- 远端现状（v1.6.50 / CI #217）：仓库里仍是旧版
+- 远端现状（v1.6.51，托管 CI 待查）：仓库里仍是旧版
   ci.yml/release.yml（内联 11 包安装清单、actions 用
   标签、未装 @types/react/@types/react-dom/csstype），
   gate-deps composite 已随源码同步进仓库但旧工作流
@@ -60,7 +60,9 @@
   1.32% vs 本地/干净模拟 1.60%，同文件集同 bun
   版本，属 runner 方差吃掉贴线余量）；v1.6.50 真补
   hooks 行为测试把实测抬到 9.32/14.12 并上调下限
-  棘轮（8/12），余量不再贴线。
+  棘轮（8/12），余量不再贴线。v1.6.51（审查 11 轮）
+  本地全门禁 + 旧 workflow 口径干净模拟均绿后同步，
+  托管 CI 新 run 结果以 Actions 页面为准，不预判。
 - Bun 版本在工作流里固定（与 `package.json` 的
   `packageManager` 对齐），不用 `latest`，保证 CI 与
   本地结果一致。

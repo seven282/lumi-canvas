@@ -1,7 +1,7 @@
 // Library actions: card templates + asset library (bookmarks split
 // to ./bookmarks.ts in v1.2.5) — see docs/COMPONENTS.md.
 import { defineAction, z } from "@hatch/space-sdk";
-import { and, count, desc, eq, inArray, like, notInArray, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import * as schema from "../schema";
 import { clampCardH, clampCardW, clampCoord, clampData, clampDataJson, clampTitle, coordSchema, parseData, stripCardLockJson } from "../core";
 import { assertBoardExists, kindSchema, nextBoardId, nextEdgeId, nextNodeId, nodeOut, edgeOut, nodeToOut, touchBoardStatement, getNodeRow, logActivity, resolveBlobUrls, assertBoardCapacity, assertTemplateCapacity, batchWithBoardCapacity, batchWithBoardCountCap, batchWithTemplateCap, templateBlobKeys, reclaimBlobs } from "../shared";
@@ -234,10 +234,17 @@ export const libraryActions = {
         : notInArray(schema.nodes.kind, ["frame", "comment", "note", "shape", "text"]);
       const filters = [kindFilter];
       if (args.q) {
+        // Review11: field-scoped LIKE instead of scanning the
+        // whole data JSON (uiDesign blobs made every keystroke
+        // scan megabytes); searchable fields only.
         const needle = `%${args.q.replace(/[%_\\]/g, "\\$&")}%`;
+        const fieldLike = (key: string) =>
+          sql`coalesce(json_extract(${schema.nodes.data}, ${"$." + key}), '') LIKE ${needle} ESCAPE '\\'`;
         filters.push(or(
-          like(schema.nodes.title, needle),
-          like(schema.nodes.data, needle),
+          sql`${schema.nodes.title} LIKE ${needle} ESCAPE '\\'`,
+          fieldLike("category"), fieldLike("tags"),
+          fieldLike("alias"), fieldLike("prompt"),
+          fieldLike("description"), fieldLike("voice"),
         )!);
       }
       if (args.category) {

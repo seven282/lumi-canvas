@@ -1,8 +1,8 @@
 // Dialogue timing / subtitles / audio mix (v1.4.0 split from
 // video.ts): pure functions, re-exported by video.ts.
+import { cleanText as clean } from "./primitives";
 import type { CardData } from "./video";
 
-const clean = (v: string | undefined) => (v ?? "").trim();
 
 /* ---- Dialogue timing （台词配音 / 字幕时间轴） ---------------------- */
 

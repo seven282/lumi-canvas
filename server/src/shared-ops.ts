@@ -1,11 +1,9 @@
-// Component engineering (v1.3.4): kind labels, activity log,
-// observability + rate limiting split verbatim from shared.ts —
-// see docs/COMPONENTS.md. Behaviour unchanged; shared.ts
-// re-exports these so action imports hold.
+// Kind labels, activity log, observability (split from
+// shared.ts; re-exported there so action imports hold).
 import type { Ctx } from "@hatch/space-sdk";
-import { and, asc, count, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import * as schema from "./schema";
-import { RATE_LIMITS, rateLimitDecision, redactLogText } from "./core";
+import { redactLogText } from "./core";
 
 export const KIND_LABELS: Record<string, string> = {
   text: "文字",
@@ -115,53 +113,4 @@ export async function recordOps(
   } catch {
     /* observability must never break editing */
   }
-}
-
-export async function enforceRateLimit(
-  ctx: Ctx,
-  bucket: string,
-  action: string,
-  boardId: number | null,
-): Promise<void> {
-  const limit = RATE_LIMITS[bucket];
-  if (!limit) return;
-  const now = Date.now();
-  let hits: number[] = [];
-  try {
-    const rows = await ctx
-      .db<typeof schema>()
-      .select({ createdAt: schema.opsLog.createdAt })
-      .from(schema.opsLog)
-      .where(
-        and(
-          eq(schema.opsLog.kind, "rate"),
-          eq(schema.opsLog.bucket, bucket),
-          gt(schema.opsLog.createdAt, new Date(now - 3_600_000)),
-        ),
-      );
-    hits = rows.map((r) => r.createdAt.getTime());
-  } catch {
-    return; // log unavailable: fail open for the owner, never lock them out
-  }
-  const decision = rateLimitDecision(bucket, hits, now);
-  if (!decision.allowed) {
-    await recordOps(
-      ctx,
-      "rate-rejected",
-      bucket,
-      action,
-      boardId,
-      `${limit.label}触发限流（${decision.window === "minute" ? "每分钟" : "每小时"}上限），${decision.retryAfterSec} 秒后可重试`,
-    );
-    await logActivity(
-      ctx,
-      boardId,
-      "触发限流",
-      `${limit.label}太频繁，请等 ${decision.retryAfterSec} 秒再试`,
-    );
-    throw new Error(
-      `${limit.label}太频繁了，请等 ${decision.retryAfterSec} 秒再试（防刷保护，内容没丢）。`,
-    );
-  }
-  await recordOps(ctx, "rate", bucket, action, boardId, "");
 }

@@ -125,11 +125,20 @@ export const aiModelActions = {
             and(
               eq(schema.aiModels.id, args.id),
               eq(schema.aiModels.version, args.version ?? existing.version),
+              // Review11: rename cannot race another rename into
+              // a duplicate name (unique index 0016 is the backstop).
+              sql`NOT EXISTS (SELECT 1 FROM ai_models WHERE lower(name) = lower(${args.name}) AND id <> ${args.id})`,
             ),
           )
           .returning();
-        if (!row)
+        if (!row) {
+          const rows = await db
+            .select({ id: schema.aiModels.id, name: schema.aiModels.name })
+            .from(schema.aiModels);
+          if (isDuplicateModelName(rows, args.name, args.id))
+            throw new Error("已经有一个同名的模型了，换个名字好区分。");
           throw new Error("配置已被别处修改，刷新后再试，你这次的修改没有保存。");
+        }
         return { model: toOut(row) };
       }
       if (!args.apiKey) throw new Error("先填 API Key 再保存。");

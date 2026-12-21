@@ -75,11 +75,11 @@ describe("keyboard: native keys belong to the focused control", () => {
 describe("touch targets: main chrome reaches 44px on coarse pointers", () => {
   const css = read("client/src/styles/chrome.css");
   test("rail, plain icon, top bar and zoom capsule rules exist", () => {
-    expect(css).toContain(".tool-rail-btn { width: 44px; height: 44px; }");
-    expect(css).toContain(".ui-icon-plain { width: 44px; height: 44px; }");
-    expect(css).toContain(".chrome-top button { min-height: 44px; }");
+    expect(css).toContain(".tool-rail-btn { width: var(--touch); height: var(--touch); }");
+    expect(css).toContain(".ui-icon-plain { width: var(--touch); height: var(--touch); }");
+    expect(css).toContain(".chrome-top button { min-height: var(--touch); }");
     expect(css).toContain(".chrome-zoom button");
-    expect(css).toContain("min-height: 44px");
+    expect(css).toContain("min-height: var(--touch)");
   });
   test("containers carry the chrome classes", () => {
     expect(read("client/src/components/chrome/TopBar.tsx")).toContain("chrome-top");

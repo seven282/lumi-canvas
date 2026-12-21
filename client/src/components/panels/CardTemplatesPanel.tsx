@@ -105,7 +105,7 @@ export function CardTemplatesPanel(props: {
                         className="h-10 w-10 shrink-0 rounded-lg object-cover"
                       />
                     ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-accent">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
                         {KIND_META[tpl.kind].icon}
                       </span>
                     )}
@@ -172,13 +172,12 @@ export function AssetsHeader(props: {
         )}
       </div>
       <div
-        role="tablist"
+        role="group"
         aria-label="资产范围"
         className="mt-1.5 flex gap-1 rounded-full bg-surface-2 p-0.5"
       >
         <ToggleChip
-          role="tab"
-          aria-selected={props.tab === "list"}
+          aria-pressed={props.tab === "list"}
           aria-label="画布资产"
           active={props.tab === "list"} tone="surface" inactive="transparent" size="sm" className="flex-1"
           onClick={() => props.onTabChange("list")}
@@ -186,8 +185,7 @@ export function AssetsHeader(props: {
           画布资产
         </ToggleChip>
         <ToggleChip
-          role="tab"
-          aria-selected={props.tab === "library"}
+          aria-pressed={props.tab === "library"}
           aria-label="全部资产"
           active={props.tab === "library"} tone="surface" inactive="transparent" size="sm" className="flex-1"
           onClick={() => props.onTabChange("library")}
@@ -195,8 +193,7 @@ export function AssetsHeader(props: {
           全部资产
         </ToggleChip>
         <ToggleChip
-          role="tab"
-          aria-selected={props.tab === "subjects"}
+          aria-pressed={props.tab === "subjects"}
           aria-label="主体库"
           active={props.tab === "subjects"} tone="surface" inactive="transparent" size="sm" className="flex-1"
           onClick={() => props.onTabChange("subjects")}

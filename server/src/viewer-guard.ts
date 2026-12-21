@@ -97,9 +97,26 @@ export function isReadOnlyViewer(ctx: Ctx): boolean {
   return role !== "use" && role !== "edit";
 }
 
-export function assertViewerMayRun(ctx: Ctx, actionName: string): void {
+export function assertViewerMayRun(
+  ctx: Ctx,
+  actionName: string,
+  args?: unknown,
+): void {
   if (isReadOnlyViewer(ctx) && !VIEWER_READ_ACTIONS.has(actionName)) {
     throw new Error("你只有查看权限，不能修改这个画布。");
+  }
+  // Review11: cross-project reads are scoped for read-only
+  // viewers — listActivity without a boardId would leak every
+  // project's titles (the reason listTrash/listOps were
+  // removed from the whitelist). Templates/library/workspace
+  // stay readable: the share view renders them, and they carry
+  // no deleted-content or ops detail (SECURITY.md matrix).
+  if (
+    isReadOnlyViewer(ctx) &&
+    actionName === "listActivity" &&
+    (args as { boardId?: unknown } | undefined)?.boardId == null
+  ) {
+    throw new Error("查看权限只能看当前项目的操作记录。");
   }
   if (
     ctx.viewer &&
@@ -126,7 +143,7 @@ export function guardActions<T extends Record<string, ActionLike>>(
     wrapped[name] = {
       ...action,
       handler: async (ctx: Ctx, args: never) => {
-        assertViewerMayRun(ctx, name);
+        assertViewerMayRun(ctx, name, args);
         return action.handler(ctx, args);
       },
     };

@@ -1,6 +1,5 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
-import { buildSearchIndex, orderSearchHits, searchHitCountLabel, searchIndexQuery } from "../../lib/core";
+import { buildSearchIndex, searchIndexQuery } from "../../lib/search-index";
+import { orderSearchHits, searchHitCountLabel } from "../../lib/core";
 import { KIND_META } from "../../lib/kind-meta";
 import { frameMembers, groupShownByFrame, isFavorite, tagsOf } from "../../lib/node-utils";
 import { CARD_COLORS } from "../../lib/tokens";
@@ -275,7 +274,7 @@ export function AssetList(props: {
               className="min-w-0 flex-1 text-xs text-dim"
             >
               命中{" "}
-              <span className="font-medium tabular-nums text-[var(--text)]">
+              <span className="font-medium tabular-nums text-text">
                 {searchHitCountLabel(currentHitIndex, searchHits.length)}
               </span>
               <span className="hidden sm:inline"> · 回车跳下一个，Shift+回车跳上一个</span>
@@ -464,7 +463,7 @@ export function AssetList(props: {
         </div>
       )}
       {albumFilter && !albumView && (
-        <div className="mx-3 mt-2 flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] py-1 pl-3 pr-1 text-xs font-medium">
+        <div className="mx-3 mt-2 flex items-center gap-1.5 rounded-full bg-accent-soft py-1 pl-3 pr-1 text-xs font-medium">
           <span className="min-w-0 flex-1 truncate" title={`相册 · ${albumFilter.label}（${albumFilter.count} 张图）`}>
             相册 · {albumFilter.label}（{albumFilter.count} 张图）
           </span>
@@ -553,7 +552,7 @@ export function AssetList(props: {
         )}
       </div>
       {!albumView && filtered.length > visibleLimit && (
-        <Button variant="ghost" size="sm" className="mx-3 mb-3 text-dim hover:text-[var(--text)]"
+        <Button variant="ghost" size="sm" className="mx-3 mb-3 text-dim hover:text-text"
           aria-label="显示更多卡片"
           onClick={() => setVisibleLimit((v) => v + 150)}
         >

@@ -1,5 +1,3 @@
-// Component engineering round 3 (v0.11.0): extracted verbatim
-// from App.tsx — see docs/COMPONENTS.md. Behaviour unchanged.
 import { clamp } from "../../lib/primitives";
 import { fontPresetOf } from "../../lib/card-layers";
 
@@ -56,12 +54,11 @@ export function ImageEditor(props: ImageEditorProps) {
         />
 
         {!upscaleOnly && (
-        <div className="mt-3 flex gap-1.5" role="tablist" aria-label="图片编辑工具">
+        <div className="mt-3 flex gap-1.5" role="group" aria-label="图片编辑工具">
           {tabs.map(([key, label, Icon]) => (
             <ToggleChip
               key={key}
-              role="tab"
-              aria-selected={tab === key}
+              aria-pressed={tab === key}
               aria-label={label}
               onClick={() => setTab(key)}
               active={tab === key} size="md" className="flex-1 justify-center gap-1 px-2 py-2 text-label"
@@ -167,7 +164,7 @@ export function ImageEditor(props: ImageEditorProps) {
                       boxShadow: "0 0 0 9999px rgba(0,0,0,0.45)",
                     }}
                   >
-                    <span className="absolute -bottom-2 -right-2 h-5 w-5 rounded-full border-2 border-[var(--on-solid)] bg-accent" />
+                    <span className="absolute -bottom-2 -right-2 h-5 w-5 rounded-full border-2 border-on-solid bg-accent" />
                   </div>
                 )}
                 {tab === "text" &&
@@ -332,7 +329,7 @@ export function ImageEditor(props: ImageEditorProps) {
                         boxShadow: "0 0 0 1.5px rgba(255,255,255,0.85)",
                       }}
                     >
-                      <span className="absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-caption font-semibold text-[var(--on-solid)]">
+                      <span className="absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-caption font-semibold text-on-solid">
                         {i + 1}
                       </span>
                     </div>
@@ -393,7 +390,7 @@ export function ImageEditor(props: ImageEditorProps) {
               <ul className="mt-2 space-y-1.5">
                 {annotations.map((a, i) => (
                   <li key={i} className="flex items-center gap-1.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger text-caption font-semibold text-[var(--on-solid)]">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger text-caption font-semibold text-on-solid">
                       {i + 1}
                     </span>
                     <Input variant="compact" aria-label={`标注 ${i + 1} 的意见`} className="min-w-0 flex-1" value={a.note} placeholder="这里要改什么，如：手太长了，改短" onChange={(e) =>

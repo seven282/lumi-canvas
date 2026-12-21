@@ -10,7 +10,7 @@ import {
   smartDistribute,
   snapGapCandidates,
 } from "../client/src/lib/layout-smart";
-import { alignCards as alignViaCore } from "../client/src/lib/core";
+import { alignCards as alignViaCore } from "../client/src/lib/layout-smart";
 import {
   generationPriorityLabel,
   prioritizeGenerationTargets,

@@ -36,7 +36,7 @@ export function Switch(props: {
         }}
       >
         <span
-          className="ui-switch-knob absolute rounded-full bg-[var(--switch-thumb)]"
+          className="ui-switch-knob absolute rounded-full bg-switch-thumb"
           style={{ left: props.checked ? 22 : 2 }}
         />
       </span>
@@ -75,8 +75,8 @@ export function Checkbox(props: {
         aria-hidden="true"
         className={`ui-check-box flex shrink-0 items-center justify-center rounded-xs ${props.align === "start" ? "mt-0.5" : ""} ${props.disabled ? "opacity-50" : ""} peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
           props.checked
-            ? "border-transparent bg-accent text-[var(--on-accent)]"
-            : "border-[var(--edge)] bg-surface text-transparent"
+            ? "border-transparent bg-accent text-on-accent"
+            : "border-edge bg-surface text-transparent"
         }`}
       >
         <Check size={15} strokeWidth={3.5} />
@@ -116,7 +116,7 @@ export function Radio(props: {
         className={`ui-check-box flex shrink-0 items-center justify-center rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
           props.checked
             ? "border-accent bg-surface"
-            : "border-[var(--edge)] bg-surface"
+            : "border-edge bg-surface"
         }`}
       >
         <span

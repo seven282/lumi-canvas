@@ -24,11 +24,19 @@ export function Minimap(props: {
   const W = 116;
   const H = 76;
   const { nodes } = props;
-  const layout = minimapLayout({
-    width: W, height: H, viewport: props.viewport,
-    canvasW: props.canvasW, canvasH: props.canvasH, nodes,
-  });
-  const { scale, ox, oy, viewX, viewY, viewW, viewH } = layout;
+  // Scale/origin memoised on nodes; pan moves only the frame.
+  const layout = useMemo(
+    () => minimapLayout({
+      width: W, height: H, viewport: props.viewport,
+      canvasW: props.canvasW, canvasH: props.canvasH, nodes,
+    }),
+    [nodes, props.canvasW, props.canvasH],
+  );
+  const viewX = -props.viewport.x / props.viewport.k;
+  const viewY = -props.viewport.y / props.viewport.k;
+  const viewW = props.canvasW / props.viewport.k;
+  const viewH = props.canvasH / props.viewport.k;
+  const { scale, ox, oy } = layout;
   const selectedSet = useMemo(
     () => new Set(props.selectedIds),
     [props.selectedIds],
@@ -95,7 +103,7 @@ export function Minimap(props: {
           props.onJump(w.x, w.y);
         }}
         onKeyDown={(e) => {
-          const jump = minimapKeyJump(layout, e.key);
+          const jump = minimapKeyJump({ ...layout, viewX, viewY, viewW, viewH }, e.key);
           if (!jump) return;
           e.preventDefault();
           props.onJump(jump.x, jump.y);

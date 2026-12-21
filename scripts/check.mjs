@@ -2,10 +2,9 @@
 // lint, typecheck, format, dependency hygiene, API-docs
 // freshness, bundle budget and the full test suite with
 // coverage floor. This is what the pre-commit hook and CI run.
-// Typecheck is full client+server where the real SDK types are
-// installed, and an honestly-labelled server core/validation
-// subset in CI (SDK is file:-only there) — see
-// scripts/check-typecheck.mjs.
+// Typecheck is full client+server: real SDK types locally,
+// in-repo React/SDK type shims in CI (SDK is file:-only there)
+// — see scripts/check-typecheck.mjs.
 import { spawnSync } from "node:child_process";
 
 const root = new URL("..", import.meta.url).pathname;

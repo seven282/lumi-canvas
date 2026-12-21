@@ -90,7 +90,7 @@ export function TimelineDeps(props: {
                 ))
               )}
               {row.gaps.length > 0 && row.dependsOn.length > 0 && (
-                <span className="font-medium text-[var(--warning)]">
+                <span className="font-medium text-warning">
                   {row.gaps.join("；")}
                 </span>
               )}
@@ -128,9 +128,9 @@ export function TimelineDeps(props: {
                 }}
               >
                 {item.pass ? (
-                  <CheckCircle2 size={15} className="shrink-0 text-[var(--success)]" />
+                  <CheckCircle2 size={15} className="shrink-0 text-success" />
                 ) : (
-                  <CircleAlert size={15} className="shrink-0 text-[var(--warning)]" />
+                  <CircleAlert size={15} className="shrink-0 text-warning" />
                 )}
                 <span className="shrink-0 font-semibold">{item.label}</span>
                 <span className="min-w-0 flex-1 text-dim">

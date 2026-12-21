@@ -33,7 +33,7 @@ export function PromptAbTest(props: {
               key={side.key}
               className={`rounded-xl p-2.5 ${
                 comparison.winner === side.key
-                  ? "bg-[var(--accent-soft)]"
+                  ? "bg-accent-soft"
                   : "bg-surface-2"
               }`}
             >
@@ -43,7 +43,7 @@ export function PromptAbTest(props: {
                   {side.score.grade}
                 </span>
               </p>
-              <p className="mt-0.5 text-caption leading-relaxed text-dim">
+              <p className="mt-0.5 text-xs leading-relaxed text-dim">
                 {side.onlyHits.length > 0
                   ? `独有：${side.onlyHits.join("、")}`
                   : side.instruction

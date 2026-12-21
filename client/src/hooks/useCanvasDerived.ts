@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { api } from "../api";
 import { perfAssessment } from "../lib/reliability";
 import { hasCardImage } from "../lib/card-layers";
@@ -67,9 +65,14 @@ export function useCanvasDerived(props: {
       const b = nodeById.get(edge.toId);
       if (!a || !b) return null;
       const cache = edgePathCacheRef.current;
+      // Review11: during a drag the node array identity changes
+      // per frame; clearing here re-routed every edge O(E x N).
+      // Endpoint geometry is in the key, so dragged-endpoint
+      // edges recompute and the rest hit; obstacle detours
+      // refresh on drop when the cache resets.
       if (cache.nodes !== nodes) {
         cache.nodes = nodes;
-        cache.map.clear();
+        if (draggingId == null) cache.map.clear();
       }
       const key = [
         edge.id, a.x, a.y, a.w, a.h, b.x, b.y, b.w, b.h,
@@ -91,7 +94,7 @@ export function useCanvasDerived(props: {
         dir: routed.dir,
       };
     },
-    [nodeById, nodes, edgeObstacles],
+    [nodeById, nodes, edgeObstacles, draggingId],
   );
 
   const selectedEdge =

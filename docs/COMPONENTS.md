@@ -7,7 +7,7 @@
 
 ```
 client/src/
-  App.tsx                  组合层（508 行）：hooks 调用顺序 + 页面拼装，
+  App.tsx                  组合层（561 行）：hooks 调用顺序 + 页面拼装，
                            不再放组件与逻辑（护栏上限 600 行）
   components/
     ui/                    基础组件库（只写一份，全站复用）

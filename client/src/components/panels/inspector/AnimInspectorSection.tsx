@@ -1,5 +1,3 @@
-// Component engineering (v1.0.0): extracted verbatim from App.tsx
-// — see docs/COMPONENTS.md. Behaviour unchanged.
 import { ANIMATABLE_KINDS } from "../../../lib/anim-export";
 import { animLabel, animSettingsOf } from "../../../lib/animation";
 import { hasCardImage } from "../../../lib/card-layers";

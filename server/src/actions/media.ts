@@ -62,7 +62,7 @@ export const mediaActions = {
         throw new Error("这个文件不是有效的图片，或格式和扩展名对不上。");
       }
       const ext = args.mimeType.split("/")[1] ?? "png";
-      const key = `nodes/${args.nodeId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const key = `nodes/${args.nodeId}/${crypto.randomUUID()}.${ext}`;
       await ctx.blobs.put(key, bytes, { contentType: args.mimeType });
       // Thumbnail generated client-side so cards render a small image
       // and only the preview loads the full-size one.
@@ -79,10 +79,17 @@ export const mediaActions = {
           sniffImageMime(thumbBytes) === args.thumbMimeType
         ) {
           const text2 = args.thumbMimeType.split("/")[1] ?? "webp";
-          thumbKey = `nodes/${args.nodeId}/thumb-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${text2}`;
-          await ctx.blobs.put(thumbKey, thumbBytes, {
-            contentType: args.thumbMimeType,
-          });
+          thumbKey = `nodes/${args.nodeId}/thumb-${crypto.randomUUID()}.${text2}`;
+          try {
+            await ctx.blobs.put(thumbKey, thumbBytes, {
+              contentType: args.thumbMimeType,
+            });
+          } catch (err) {
+            // Review11: a failed thumb put must not orphan the
+            // just-stored main image.
+            await discardBlob(ctx, key);
+            throw err;
+          }
         }
       }
       const oldImageKey = node.imageBlobKey;
@@ -158,11 +165,11 @@ export const mediaActions = {
       }
       const ext = (args.fileName.split(".").pop() || sniffed.split("/")[1] || "mp3")
         .toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) || "mp3";
-      const key = `nodes/${args.nodeId}/audio-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      await ctx.blobs.put(key, bytes, { contentType: sniffed });
-      // Merge only the audio keys; CAS on updatedAt proves the
-      // rest of data is still what we read (item 42).
+      // Review11: validate stored data BEFORE storing the blob,
+      // so corrupt data cannot leave an orphan behind.
       const data = clampData({ ...(await strictNodeData(ctx, node)), fileName: args.fileName, durationSec: args.durationSec, waveform: args.waveform });
+      const key = `nodes/${args.nodeId}/audio-${crypto.randomUUID()}.${ext}`;
+      await ctx.blobs.put(key, bytes, { contentType: sniffed });
       const oldKey = node.imageBlobKey;
       const oldThumbKey = node.thumbBlobKey;
       let updatedAt: Date;
@@ -235,12 +242,14 @@ export const mediaActions = {
       // the page context — stored XSS for board viewers.
       const clean = sanitizeLottie(parsed);
       const cleanBytes = new TextEncoder().encode(JSON.stringify(clean.data));
-      const key = `nodes/${args.nodeId}/lottie-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`;
+      // Review11: strict stored-data check before the blob put.
+      const existingData = await strictNodeData(ctx, node);
+      const key = `nodes/${args.nodeId}/lottie-${crypto.randomUUID()}.json`;
       await ctx.blobs.put(key, cleanBytes, { contentType: "application/json" });
       const oldKey = node.imageBlobKey;
       const oldThumbKey = node.thumbBlobKey;
       const data = clampData({
-        ...(await strictNodeData(ctx, node)),
+        ...existingData,
         fileName: args.fileName,
         lottieFr: String(fr),
         lottieDuration: ((op - ip) / fr).toFixed(2),

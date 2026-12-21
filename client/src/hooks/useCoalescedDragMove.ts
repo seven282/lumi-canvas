@@ -8,9 +8,8 @@ import { useCallback, useEffect, useRef } from "react";
  *  frame is applied, like pan/pinch already were. flush() applies
  *  the pending position synchronously (pointer-up) and returns the
  *  overrides it computed, so the commit never reads stale state. */
-export function useCoalescedDragMove(
-  apply: (clientX: number, clientY: number) =>
-    Record<number, { x: number; y: number; w: number; h: number }> | null,
+export function useCoalescedDragMove<T>(
+  apply: (clientX: number, clientY: number) => T,
 ) {
   const pendingRef = useRef<{ x: number; y: number } | null>(null);
   const rafRef = useRef(0);

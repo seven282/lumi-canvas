@@ -327,6 +327,26 @@ export function linkedOfKind(nodes: CanvasNode[], edges: CanvasEdge[], id: numbe
   }
   return nodes.filter((n) => ids.has(n.id) && kinds.includes(n.kind));
 }
+
+/** Adjacency index (review11): timeline tracks used to scan
+ *  nodes+edges per shot per track — O(S x (N+E)). Build once. */
+export function buildAdjacency(nodes: CanvasNode[], edges: CanvasEdge[]): Map<number, CanvasNode[]> {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const adj = new Map<number, CanvasNode[]>();
+  const push = (from: number, to: number) => {
+    const target = byId.get(to);
+    if (!target) return;
+    const list = adj.get(from);
+    if (list) list.push(target); else adj.set(from, [target]);
+  };
+  for (const e of edges) { push(e.fromId, e.toId); push(e.toId, e.fromId); }
+  return adj;
+}
+export function linkedFromAdjacency(
+  adj: Map<number, CanvasNode[]>, id: number, kinds: Kind[],
+): CanvasNode[] {
+  return (adj.get(id) ?? []).filter((n) => kinds.includes(n.kind));
+}
 export function audioLabel(n: CanvasNode): string {
   const dur = audioDurationOf(n);
   return `${n.title || "音频"}${n.data.category ? `（${n.data.category}` : ""}${dur > 0 ? `${n.data.category ? " · " : "（"}${formatDuration(dur)}` : ""}${n.data.category || dur > 0 ? "）" : ""}${n.data.fileName ? ` · ${n.data.fileName}` : ""}`;
