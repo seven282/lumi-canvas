@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   clampSheet, dragSheet, SHEET_DEFAULT, sheetShouldClose, snapSheet,
 } from "../lib/ai-sheet";
@@ -10,12 +10,18 @@ import { safeGet, writeJson } from "../lib/prefs";
  *  closes back to the canvas. */
 export function useAiSheet(onClose: () => void) {
   const [sheetFrac, setSheetFrac] = useState(() =>
-    clampSheet(Number(safeGet("canvas-ai-sheet-h")) || SHEET_DEFAULT));
+    clampSheet(Number(safeGet("canvas-ai-sheet-h-v2")) || SHEET_DEFAULT));
   const sheetRef = useRef<HTMLElement | null>(null);
+  // Phone minimap sits above the sheet via this var.
+  useEffect(() => {
+    const r = document.documentElement;
+    r.style.setProperty("--ai-sheet-h", `${sheetFrac * 100}%`);
+    return () => { r.style.removeProperty("--ai-sheet-h"); };
+  }, [sheetFrac]);
   const applySheet = (f: number) => {
     const v = snapSheet(f);
     setSheetFrac(v);
-    writeJson("canvas-ai-sheet-h", v);
+    writeJson("canvas-ai-sheet-h-v2", v);
   };
   const onHandleDown = (e: PointerEvent) => {
     e.preventDefault();

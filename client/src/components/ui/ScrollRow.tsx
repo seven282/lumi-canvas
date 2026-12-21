@@ -70,17 +70,17 @@ export function ScrollRow(props: {
   const arrow = (dir: -1 | 1, enabled: boolean) => (
     <IconButton
       variant={props.tone === "dark" ? "overlay" : "bordered"}
-      size={props.size === "sm" ? 32 : 36}
+      size={props.size === "sm" ? 28 : 32}
       aria-label={`${props.label}向${dir < 0 ? "左" : "右"}翻页`}
       aria-hidden={!enabled}
       tabIndex={enabled ? undefined : -1}
       disabled={!enabled}
       onClick={() => page(dir)}
-      className={`relative min-h-0 self-center after:absolute after:-inset-y-1 after:inset-x-0 after:content-[''] ${
+      className={`row-arrow relative min-h-0 self-center after:absolute after:-inset-1.5 after:content-[''] ${
         props.tone === "dark" ? "border border-solid-border text-on-solid" : ""
       } ${enabled ? "" : "pointer-events-none opacity-0"}`}
     >
-      {dir < 0 ? <ChevronLeft size={ICON_SIZE.md} /> : <ChevronRight size={ICON_SIZE.md} />}
+      {dir < 0 ? <ChevronLeft size={ICON_SIZE.sm} /> : <ChevronRight size={ICON_SIZE.sm} />}
     </IconButton>
   );
 
@@ -93,7 +93,7 @@ export function ScrollRow(props: {
         aria-label={props.regionLabel}
         onScroll={syncEdges}
         className={`no-scrollbar scroll-fade-x flex min-w-0 flex-1 overflow-x-auto ${
-          props.contentClassName ?? "items-center gap-2"
+          props.contentClassName ?? "items-center gap-1.5 py-1"
         }`}
       >
         {props.children}

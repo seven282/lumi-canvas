@@ -112,8 +112,8 @@ export function ComposerBar(props: {
       <span className="relative shrink-0">
         <IconButton aria-label="添加：本地上传、素材库、粘贴文本、引用选中卡"
           data-tooltip-text="添加"
-          aria-haspopup="menu" aria-expanded={showPlus} size={44}
-          className="justify-center" onClick={() => setShowPlus(!showPlus)}>
+          aria-haspopup="menu" aria-expanded={showPlus} size={36}
+          className="ai-tb" onClick={() => setShowPlus(!showPlus)}>
           <Plus size={ICON_SIZE.md} /></IconButton>
         {showPlus && (
           <span role="menu" aria-label="添加菜单"
@@ -133,7 +133,7 @@ export function ComposerBar(props: {
         }} />
       <IconButton aria-label="技能：打开技能面板" data-tooltip-text="技能"
         aria-expanded={props.showSkills} active={props.showSkills}
-        size={44} className="shrink-0 justify-center"
+        size={36} className="ai-tb"
         onClick={props.onToggleSkills}>
         <Wand2 size={ICON_SIZE.md} /></IconButton>
       {!props.readOnly && (
@@ -141,14 +141,14 @@ export function ComposerBar(props: {
           onOpenSettings={props.onOpenModelSettings} />
       )}
       <IconButton aria-label="@资产：引用角色场景道具分镜音频"
-        data-tooltip-text="@资产" size={44}
-        className="shrink-0 justify-center" onClick={props.onOpenAssets}>
+        data-tooltip-text="@资产" size={36}
+        className="ai-tb" onClick={props.onOpenAssets}>
         <AtSign size={ICON_SIZE.md} /></IconButton>
-      <span className="min-w-0 flex-1" />
+      <span className="flex-1" />
       <IconButton aria-label={props.sendLabel} data-tooltip-text={props.sendLabel}
         disabled={!props.canSend} loading={props.sending}
-        onClick={props.onSend} variant="toggle" size={44}
-        active={props.canSend} className="shrink-0 justify-center">
+        onClick={props.onSend} variant="toggle" size={36}
+        active={props.canSend} className="ai-tb">
         <ArrowUp size={ICON_SIZE.md} />
       </IconButton>
     </div>

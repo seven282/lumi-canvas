@@ -33,15 +33,15 @@ export function AiModelPicker(props: {
   }, []);
   const pick = (id: number | null) => { setModelId(id); rememberAiModelId(id); setOpen(false); };
   if (modelsQuery.isPending)
-    return <span className="skeleton h-11 w-11 shrink-0" aria-hidden="true" />;
+    return <span className="skeleton ai-tb h-9 w-9 shrink-0" aria-hidden="true" />;
   if (modelsQuery.isError) return (
     <IconButton aria-label="模型读取失败 · 重试" data-tooltip-text="模型读取失败 · 重试"
-      size={44} className="shrink-0 justify-center text-danger"
+      size={36} className="ai-tb text-danger"
       onClick={() => void modelsQuery.refetch()}>
       <Bot size={ICON_SIZE.md} /></IconButton>);
   if (models.length === 0) return (
     <IconButton aria-label="添加自己的模型" data-tooltip-text="添加自己的模型"
-      size={44} className="shrink-0 justify-center"
+      size={36} className="ai-tb"
       onClick={props.onOpenSettings}>
       <Bot size={ICON_SIZE.md} /></IconButton>);
   const currentLabel = `模型：${active ? active.name : "内置模型"}，点击切换`;
@@ -49,7 +49,7 @@ export function AiModelPicker(props: {
     <span className="relative shrink-0">
       <IconButton aria-haspopup="menu" aria-expanded={open} active={open}
         aria-label={currentLabel} data-tooltip-text={currentLabel}
-        size={44} className="justify-center"
+        size={36} className="ai-tb"
         onClick={() => setOpen(!open)}>
         <Bot size={ICON_SIZE.md} />
       </IconButton>

@@ -42,6 +42,8 @@
   /* Slider geometry (v1.6.82): visual thumb 16/14px dense, hit height separate. */
   --slider-thumb: 16px; --slider-thumb-dense: 14px; --slider-track: 4px;
   --slider-hit: 32px; --slider-hit-dense: 24px;
+  /* AI sheet (v1.6.83): 480px cap, 36px chips. */
+  --ai-sheet-max-w: calc(var(--spacing) * 120); --ai-chip-h: var(--s9);
   --s05: 2px; --s15: 6px; --s25: 10px; --s35: 14px; --s55: 22px; --s125: 5px; --s225: 9px; --s37: 148px; --s160: 640px;
   /* Canvas chrome geometry: one edge/content-top/ bottom-stack contract for top bar, rail, banners, panels,
      minimap, timeline and bottom capsules. The shell already sits inside the host header/bottom padding, so these

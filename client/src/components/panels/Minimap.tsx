@@ -77,7 +77,7 @@ export function Minimap(props: {
     ctx.globalAlpha = 1;
   }, [nodes, selectedId, selectedSet, scale, ox, oy]);
   return (
-    <div className={`chrome-minimap glass-panel absolute rounded-xl p-1 opacity-90 trans-opacity hover:opacity-100 sm:opacity-70 ${props.raised ? "z-dialog" : "z-rail"}`}>
+    <div className={`chrome-minimap glass-panel absolute rounded-xl p-1 opacity-90 trans-opacity hover:opacity-100 sm:opacity-70 ${props.raised ? "mini-raised z-dialog" : "z-rail"}`}>
       <Pressable
         aria-label="小地图：点击或拖动跳转到画布位置，方向键步进"
         title="小地图"

@@ -2,8 +2,8 @@
 // (collapsed / half / full) as fractions of the host container
 // height — never dynamic viewport units, so old Android WebViews and the on-screen
 // keyboard only compress the sheet, never shift its bottom.
-export const SHEET_SNAPS = [0.32, 0.5, 0.92] as const;
-export const SHEET_DEFAULT = 0.5;
+export const SHEET_SNAPS = [0.36, 0.62, 0.92] as const;
+export const SHEET_DEFAULT = 0.62;
 export const clampSheet = (f: number) =>
   Math.max(0.2, Math.min(0.96, Number.isFinite(f) ? f : SHEET_DEFAULT));
 export function snapSheet(f: number): number {
@@ -17,4 +17,4 @@ export const dragSheet = (startFrac: number, dy: number,
 /** Released below the collapsed stop: close back to the canvas. */
 export const sheetShouldClose = (f: number) => f < 0.26;
 export const sheetLabel = (f: number) =>
-  f >= 0.8 ? "全屏" : f >= 0.42 ? "半屏" : "收起";
+  f >= 0.8 ? "全屏" : f >= 0.5 ? "半屏" : "收起";

@@ -69,7 +69,7 @@ export function AiChatComposer(props: {
     const el = inputRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
   }, [input]);
   const activeRefs = props.refs.filter((n) => !dismissedIds.includes(n.id));
   const aiNode = single && !dismissedIds.includes(single.id) ? single : null;
@@ -308,15 +308,15 @@ export function AiChatComposer(props: {
       ref={sheetRef}
       aria-label="AI助手"
       style={{ "--ai-sheet-h": `${sheetFrac * 100}%` } as React.CSSProperties}
-      className={`ai-sheet chrome-side-panel glass-panel absolute z-panel flex flex-col p-3 text-text ${
+      className={`ai-sheet chrome-side-panel glass-panel absolute z-panel flex flex-col px-3 pb-3 pt-1 text-text ${
         props.leaving ? "menu-up-out leaving" : "menu-up-in"
       } origin-bottom`}
     >
       <div role="slider" tabIndex={0}
         aria-label={`拖动调整AI助手高度，当前${sheetLabel(sheetFrac)}`}
-        aria-valuemin={32} aria-valuemax={92}
+        aria-valuemin={36} aria-valuemax={92}
         aria-valuenow={Math.round(sheetFrac * 100)}
-        className="mx-auto flex min-h-11 w-24 shrink-0 cursor-grab touch-none items-center justify-center"
+        className="mx-auto flex h-7 w-24 shrink-0 cursor-grab touch-none items-center justify-center"
         onPointerDown={onHandleDown}
         onKeyDown={(e) => onHandleKey(e.key)}>
         <span aria-hidden="true"
@@ -334,26 +334,26 @@ export function AiChatComposer(props: {
             </span>
           )}
         </p>
-        <IconButton aria-label="新对话" size={44} className="shrink-0 justify-center"
+        <IconButton aria-label="新对话" size={36} className="ai-cb"
             onClick={() => { setSentLog([]); setInput(""); setAiResult(null); setError(""); setSkill(null); setUploads([]); }}>
             <Plus size={ICON_SIZE.sm} /></IconButton>
-        <IconButton aria-label="历史对话" size={44} className="shrink-0 justify-center"
+        <IconButton aria-label="历史对话" size={36} className="ai-cb"
             onClick={() => setShowHistory(!showHistory)}>
             <History size={ICON_SIZE.sm} /></IconButton>
         {!props.readOnly && (
-          <IconButton aria-label="AI 模型设置" size={44}
-            className="shrink-0 justify-center" onClick={() => setShowModelSettings(true)}>
+          <IconButton aria-label="AI 模型设置" size={36}
+            className="ai-cb" onClick={() => setShowModelSettings(true)}>
             <Settings2 size={ICON_SIZE.sm} /></IconButton>
         )}
         <IconButton aria-label="收起AI助手" onClick={props.onClose}
-          size={44} className="shrink-0 justify-center">
+          size={36} className="ai-cb">
           <X size={ICON_SIZE.md} />
         </IconButton>
       </div>
 
-      <ScrollRow label="工作模式" className="mt-1.5 px-1">
+      <ScrollRow label="工作模式">
         {ASSISTANT_MODES.map(([key, label]) => (
-          <ToggleChip key={key} size="sm" active={mode === key} className="shrink-0"
+          <ToggleChip key={key} size="sm" active={mode === key} className="ai-mc shrink-0"
             aria-label={`模式${label}`} onClick={() => switchMode(key)}>{label}</ToggleChip>
         ))}
       </ScrollRow>
@@ -367,13 +367,13 @@ export function AiChatComposer(props: {
             ))}
         </div>
       )}
-      <div className="scroll-fade-y mt-2 min-h-0 flex-1 overflow-y-auto px-1" aria-label="当前模式工作流">
+      <div className="scroll-fade-y mt-1 min-h-0 flex-1 overflow-y-auto px-1" aria-label="当前模式工作流">
         <div className="flex flex-col gap-1.5">
           {SKILLS.filter((sk) => sk.mode === mode).slice(0, 4).map((sk) => (
             <Pressable key={sk.id} type="button"
               aria-label={`工作流「${sk.name}」：${sk.desc}，点击填入输入框不发送`}
               onClick={() => pickSkill(sk)}
-              className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-left">
+              className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-2 px-3 py-1.5 text-left">
               <span className="min-w-0 flex-1">
                 <span className="block overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium">{sk.name}</span>
                 <span className="block overflow-hidden text-ellipsis whitespace-nowrap text-xs text-dim">{sk.desc}</span>
@@ -407,7 +407,7 @@ export function AiChatComposer(props: {
           fills the input below for editing before send. */}
 
       {aiNode && !props.readOnly && (
-        <ScrollRow label="AI 快捷标签" className="mt-2 px-1">
+        <ScrollRow label="AI 快捷标签">
           {(
             [
               [
@@ -426,7 +426,7 @@ export function AiChatComposer(props: {
                 title="画布内生成"
                 disabled={aiAssist.isPending}
                 onClick={() => aiAssist.mutate(mode)}
-                size="sm" className="shrink-0 min-h-0"
+                size="sm" className="ai-mc shrink-0"
               >
                 <Bot size={ICON_SIZE.xs} className="text-info" />
                 {label}
@@ -438,7 +438,7 @@ export function AiChatComposer(props: {
       {/* Capsule input (theme-adapted): pill shell in the panel's
           own surface tones, send button nested in its right end,
           focus ring follows the capsule instead of a rectangle. */}
-      <div className="ai-capsule relative mt-2 flex flex-col gap-1 r-xl border border-border bg-surface-2 p-1.5">
+      <div className="ai-capsule mt-2 flex min-w-0 w-full flex-col gap-1 r-xl border border-border bg-surface-2 p-1.5">
         <ComposerChips skill={skill} uploads={uploads}
           onRemoveSkill={() => setSkill(null)}
           onRemoveUpload={(i) => setUploads((prev) => prev.filter((_, j) => j !== i))} />
@@ -466,7 +466,7 @@ export function AiChatComposer(props: {
               e.preventDefault();
               send.mutate();
             }
-          }} placeholder={placeholder} className="capsule-input max-h-32 min-w-0 w-full resize-none overflow-y-auto bg-transparent px-2.5 py-2 text-sm leading-relaxed text-text outline-none placeholder:text-dim" />
+          }} placeholder={placeholder} className="capsule-input max-h-24 min-w-0 w-full resize-none overflow-y-auto bg-transparent px-2.5 py-1.5 text-sm text-text outline-none placeholder:text-dim" />
         <ComposerBar readOnly={props.readOnly} canSend={canSend}
           sending={send.isPending} showSkills={showSkills}
           sendLabel={activeRefs.length > 0
