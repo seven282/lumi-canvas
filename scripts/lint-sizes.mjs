@@ -10,7 +10,7 @@ export function checkSizes({ cssFiles, walk, readSrc, fail }) {
     "client/src/styles/components-utilities.css": 111, "client/src/styles/components-dialogs.css": 98,
     "client/src/styles/components-controls.css": 277, "client/src/styles/components-chrome.css": 350,
     "client/src/styles/components-forms.css": 105, // review 163 split, measured sizes
-    "client/src/styles/index.css": 11,
+    "client/src/styles/index.css": 12, "client/src/styles/a11y.css": 34, "client/src/styles/timeline.css": 43,
     "client/src/styles/motion.css": 328, // v1.6.44 ratchet to measured
     "client/src/styles/tokens.css": 303, // v1.6.44 theme-light dedup + semantic colours
   };
@@ -38,9 +38,9 @@ export function checkSizes({ cssFiles, walk, readSrc, fail }) {
     "scripts/check.mjs": 34,
     "scripts/format-check.mjs": 87,
     "scripts/gen-api-docs.mjs": 93,
-    "scripts/lint.mjs": 930, // #348 AST hooks-deps split out
+    "scripts/lint.mjs": 860, "scripts/lint-interaction.mjs": 80, // #426 interaction/native split out
     "scripts/sdk-stub.mjs": 63, "scripts/workflow-shape.mjs": 53,
-    "scripts/check-tokens-extra.mjs": 68, "scripts/lint-ast.mjs": 80, "scripts/lint-wiring.mjs": 49, "scripts/lint-sizes.mjs": 54, "scripts/lint-graph.mjs": 108, "scripts/lint-copy.mjs": 26, "scripts/lint-ratchets.mjs": 65,
+    "scripts/check-tokens-extra.mjs": 68, "scripts/lint-ast.mjs": 80, "scripts/lint-hooks-missing.mjs": 99, "scripts/lint-wiring.mjs": 49, "scripts/lint-sizes.mjs": 54, "scripts/lint-graph.mjs": 108, "scripts/lint-copy.mjs": 26, "scripts/lint-ratchets.mjs": 65,
   };
   for (const file of walk("scripts").filter((f) => f.endsWith(".mjs"))) {
     const cap = SCRIPT_CAPS[file];

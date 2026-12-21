@@ -9,6 +9,7 @@ import type { CanvasEdge, CanvasNode, Kind } from "./types";
 import { designSummary } from "./ui-design";
 import { hasCardImage } from "./card-layers";
 import { parseDesign } from "./ui-design-io";
+import { isTimelineShot } from "./shot-media";
 
 export function colorOf(node: CanvasNode): string {
 return CARD_COLORS[node.color] ?? CARD_COLORS.orange ?? CONTENT_BRAND;
@@ -102,13 +103,13 @@ export function slotFilledCount(
   }).length;
 }
 
-/** Shots in storyboard order: 镜号 first, then reading position.
- *  Final-film cards (data.finalFilm) are the merged result, not a
- *  timeline shot — excluding them keeps the timeline total and
- *  the per-shot generation queue from double-counting (v1.6.59). */
+/** Timeline shots in storyboard order: 镜号 first, then reading
+ *  position. Only role=timeline counts (v1.6.67): reference /
+ *  cover / final cards never enter the timeline, per-shot
+ *  generation, preview, QC counts or merged export. */
 export function sortedShots(nodes: CanvasNode[]): CanvasNode[] {
   return nodes
-    .filter((n) => n.kind === "shot" && n.data.finalFilm !== "1")
+    .filter((n) => isTimelineShot(n))
     .slice()
     .sort((a, b) => {
       const sa = Number(a.data.seq);

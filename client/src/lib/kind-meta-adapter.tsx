@@ -1,12 +1,13 @@
 // IP-Adapter / InstantID card-kind entries (v1.4.0 split from
 // kind-meta.tsx): spread into KIND_META there, one registry.
 import { Blend, ScanFace } from "lucide-react";
+import { ICON_SIZE } from "./tokens";
 import { F, type KindMetaEntry } from "./kind-meta-entry";
 
 export const ADAPTER_KIND_META: Record<"ipadapter" | "instantid", KindMetaEntry> = {
 ipadapter: {
 label: "IP-Adapter",
-icon: <Blend size={15} />,
+icon: <Blend size={ICON_SIZE.sm} />,
 w: 288,
 h: 400,
 color: "teal",
@@ -145,7 +146,7 @@ F("note", "备注", "ComfyUI 里控制什么：脸 / 服装 / 风格…", { rows
 },
 instantid: {
 label: "InstantID",
-icon: <ScanFace size={15} />,
+icon: <ScanFace size={ICON_SIZE.sm} />,
 w: 288,
 h: 400,
 color: "indigo",

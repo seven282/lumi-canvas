@@ -69,6 +69,7 @@ function ensureTip(): HTMLDivElement {
   if (tipEl) return tipEl;
   const el = document.createElement("div");
   el.className = "app-tooltip";
+  el.id = "app-tooltip";
   el.setAttribute("role", "tooltip");
   el.style.display = "none";
   document.body.appendChild(el);
@@ -81,6 +82,15 @@ function hideTip(): void {
     window.clearTimeout(showTimer);
     showTimer = null;
   }
+  // Review #414: unlink the describedby we added on show.
+  if (currentTarget) {
+    const described = currentTarget.getAttribute("aria-describedby");
+    if (described) {
+      const rest = described.split(/\s+/).filter((id) => id && id !== "app-tooltip");
+      if (rest.length) currentTarget.setAttribute("aria-describedby", rest.join(" "));
+      else currentTarget.removeAttribute("aria-describedby");
+    }
+  }
   currentTarget = null;
   if (tipEl) tipEl.style.display = "none";
 }
@@ -88,6 +98,11 @@ function hideTip(): void {
 function placeTip(target: HTMLElement, text: string): void {
   const el = ensureTip();
   el.textContent = text;
+  const described = target.getAttribute("aria-describedby");
+  if (!described?.split(/\s+/).includes("app-tooltip")) {
+    target.setAttribute("aria-describedby",
+      described ? `${described} app-tooltip` : "app-tooltip");
+  }
   el.style.display = "block";
   const rect = target.getBoundingClientRect();
   const tipRect = el.getBoundingClientRect();
@@ -259,4 +274,16 @@ export function installTooltips(): void {
   );
   document.addEventListener("scroll", hideTip, true);
   window.addEventListener("resize", hideTip);
+  // Review #414: Esc dismisses the tip (and CSS rail/zoom
+  // tips via a suppress flag) until the pointer moves again.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    hideTip();
+    document.documentElement.dataset.tipsSuppressed = "1";
+  }, true);
+  document.addEventListener("pointermove", () => {
+    if (document.documentElement.dataset.tipsSuppressed) {
+      delete document.documentElement.dataset.tipsSuppressed;
+    }
+  }, true);
 }

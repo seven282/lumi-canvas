@@ -1,12 +1,31 @@
 /* App chrome: rail, tooltips, asset column, capsule. */
-/* Left rail floats over canvas; asset column shifts it. */
+/* Shared chrome geometry (v1.6.68): slots derive from
+   tokens.css --chrome-*; no one-off safe-area utilities. */
+:root { --chrome-viewport-h: calc(100vh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px))); }
+@supports (height: 100dvh) {
+  :root { --chrome-viewport-h: calc(100dvh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px))); }
+}
+@media (min-width: 640px) { :root { --chrome-edge: var(--s4); } }
+.chrome-top { top: 0; padding: var(--chrome-edge) var(--chrome-edge) 0; }
+.chrome-content-top, .chrome-banner-stack { top: var(--chrome-content-top); }
+.chrome-bottom-left { bottom: var(--chrome-edge); left: var(--chrome-edge); }
+.chrome-bottom-right { bottom: var(--chrome-edge); right: var(--chrome-edge); }
+.chrome-minimap { bottom: var(--chrome-minimap-bottom); left: var(--chrome-edge); }
+.chrome-timeline { bottom: var(--chrome-timeline-bottom); }
+.chrome-search { bottom: var(--chrome-search-bottom); }
+.chrome-presentation { bottom: calc(var(--chrome-edge) + var(--s1)); }
+@media (min-width: 640px) {
+  .chrome-side-panel { top: var(--chrome-content-top); right: var(--chrome-edge); bottom: var(--chrome-bottom-stack); }
+  .chrome-presentation { bottom: calc(var(--chrome-edge) + var(--s2)); }
+}
+/* Rail ceiling is % of actual canvas height (host-safe). */
 .tool-rail {
-  left: var(--s3);
+  top: var(--chrome-content-top); left: var(--chrome-edge);
+  max-height: calc(100% - var(--chrome-content-top) - var(--chrome-bottom-stack));
+  overscroll-behavior: contain;
   transition: left var(--dur-panel) var(--ease-standard);
 }
-@media (min-width: 640px) {
-  .tool-rail { left: var(--s4); }
-}
+.chrome-rail-menu { top: var(--chrome-content-top); left: calc(var(--chrome-edge) + calc(var(--spacing) * 13)); }
 /* Rail/zoom tooltips: shared spec, placement below. */
 .tool-tip, .zoom-tip {
   position: absolute;
@@ -172,19 +191,18 @@
   /* Dense slots keep visual width; centred ::after expands
      hit area to 44x44. Centres stay unambiguous. */
   .ui-icon-btn:not(.ui-icon-dense), .tool-rail-btn, .ui-icon-plain { width: var(--touch); height: var(--touch); }
-  .ui-icon-btn.ui-icon-dense,
-  .ui-swatch:not(.ui-swatch-44) { position: relative; }
-  .ui-icon-btn.ui-icon-dense::after,
-  .ui-swatch:not(.ui-swatch-44)::after {
-    /* Review #380: width only +8px so adjacent dense buttons'
-       hit areas never overlap and steal each other's taps. */
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: calc(100% + var(--spacing) * 2);
-    height: var(--touch);
-    transform: translate(-50%, -50%);
+  /* Review #410: dense controls reach a real 44px width on
+     coarse pointers (visual slot grows; dense rows scroll or
+     shrink their label instead of overlapping hit areas). */
+  .ui-icon-btn.ui-icon-dense {
+    position: relative;
+    min-width: var(--touch);
+    width: var(--touch);
+  }
+  .ui-swatch:not(.ui-swatch-44) {
+    position: relative;
+    min-width: var(--touch);
+    min-height: var(--touch);
   }
   .chrome-zoom button::after {
     content: "";
@@ -222,6 +240,11 @@
   .chrome-zoom button {
     position: relative;
     min-height: var(--touch);
-    min-width: var(--s10);
+    /* Zoom segments keep 32px visual width so the bar and
+       the AI capsule share a 390px phone row; ::after above
+       expands hit width to 44px. */
+    min-width: var(--s8);
+    width: var(--s8);
   }
+  .chrome-zoom .tabular-nums { width: auto; min-width: var(--s10); }
 }

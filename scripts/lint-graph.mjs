@@ -100,9 +100,9 @@ export function checkImportCycles({ srcFiles, readSrc, fail, ratchet }) {
     });
     // Review11: type-inclusive SCCs ratcheted only-down (value
     // cycles stay zero above; type cycles still couple modules).
-    let typeSccs = 0;
-    countSccs(typeGraph, () => { typeSccs += 1; });
-    ratchet("type-scc", typeSccs, 7, // #396: 3 more leaf-type extractions (ui-types/ui-critique-types/canvas-world-props)
-      "含类型导入的 SCC 只降不升，抽叶子类型模块断环");
+    /** @type {string[][]} */ const sccList = [];
+    countSccs(typeGraph, (scc) => { sccList.push(scc.sort()); });
+    ratchet("type-scc", sccList.length, 6,
+      `含类型导入的 SCC 只降不升，抽叶子类型模块断环：${sccList.map((s) => s.join("+")).join(" | ")}`);
   }
 }

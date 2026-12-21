@@ -139,4 +139,5 @@ UNION ALL SELECT 'view_bookmarks', COUNT(*) FROM view_bookmarks v
 ```
 
 - 0016（ai_models 名称唯一）：重名模型静默改名去重，无备份表、不可逆；改名后可在模型设置里改回（审查 #389 记录）。
+- 0018（ai_models 去重安全网，审查 #436）：0016 的 `name (id)` 改名可能与既有同名二次撞名；0018 用双 id 后缀 + NOT EXISTS 守卫再去重一遍并 `CREATE UNIQUE INDEX IF NOT EXISTS`，存量库无重名时为 no-op。
 - 0017（search_text 触发器）：新增列+触发器维护搜索投影，删触发器/列即回滚。

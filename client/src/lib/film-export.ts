@@ -2,6 +2,7 @@
 // segment (camera, transition, subtitle), mix linked audio via
 // WebAudio, record MP4/WebM. Plan math: lib/shot-pipeline.ts.
 import { loadImageElement } from "./image-hash-annotations";
+import { fetchRequired } from "./export-fetch";
 import {
   planFilmExport,
   type PipelineAudio,
@@ -71,18 +72,44 @@ function drawSubtitle(ctx: CanvasRenderingContext2D, text: string) {
   ctx.fillText(text, x, y + 24);
 }
 
+export interface FilmExportOptions {
+  /** video: every shot must be a real clip. image: ignore
+   *  clips. mixed: clips where present, image fallback listed
+   *  in preflight. A clip that fails to load is an error
+   *  naming the shot in video/mixed — never a silent swap. */
+  mode?: "video" | "image" | "mixed";
+  signal?: AbortSignal;
+}
+
 export async function exportMergedFilm(
   shots: FilmExportShot[],
   audios: PipelineAudio[],
   onProgress?: (pct: number) => void,
-): Promise<{ blob: Blob; ext: string; totalSec: number }> {
+  opts: FilmExportOptions = {},
+): Promise<{ blob: Blob; ext: string; totalSec: number;
+  videoCount: number; imageCount: number }> {
+  const mode = opts.mode ?? "mixed";
+  const checkAbort = () => {
+    if (opts.signal?.aborted) throw new Error("导出已取消");
+  };
   const plan = planFilmExport(shots, audios);
   if (plan.segments.length === 0) throw new Error("还没有镜头卡，先建镜头再合并导出");
+  if (mode === "video") {
+    const missing = shots.filter((x) => !x.videoUrl);
+    if (missing.length > 0)
+      throw new Error(
+        `真视频成片缺 ${missing.length} 镜：${missing.map((x) => x.title || "未命名镜头").join("、")}，先逐镜生成再导出`);
+  }
   const images = new Map<number, HTMLImageElement>();
   for (const shot of shots) {
-    if (!shot.imageUrl) continue;
-    const res = await fetch(shot.imageUrl);
-    if (!res.ok) continue;
+    checkAbort();
+    const needsImage = mode === "image" || !shot.videoUrl;
+    if (!needsImage) continue;
+    if (!shot.imageUrl)
+      throw new Error(`「${shot.title || "未命名镜头"}」没有首帧图，无法导出这一镜`);
+    const res = await fetchRequired(shot.imageUrl);
+    if (!res.ok)
+      throw new Error(`「${shot.title || "未命名镜头"}」首帧图读取失败（${res.status}），刷新画布再试`);
     const url = URL.createObjectURL(await res.blob());
     try {
       images.set(shot.id, await loadImageElement(url));
@@ -90,27 +117,30 @@ export async function exportMergedFilm(
       URL.revokeObjectURL(url);
     }
   }
-  // Generated clips: muted <video> per shot, synced to segment;
-  // image animation is the fallback.
   const videos = new Map<number, HTMLVideoElement>();
-  for (const shot of shots) {
-    if (!shot.videoUrl) continue;
-    try {
-      const res = await fetch(shot.videoUrl);
-      if (!res.ok) continue;
-      const video = document.createElement("video");
-      video.muted = true;
-      video.playsInline = true;
-      video.preload = "auto";
-      video.src = URL.createObjectURL(await res.blob());
-      await new Promise<void>((resolve) => {
-        video.onloadeddata = () => resolve();
-        video.onerror = () => resolve();
-        setTimeout(resolve, 4000);
-      });
-      if (video.videoWidth) videos.set(shot.id, video);
-    } catch {
-      // Unreadable clip: fall back to the image animation.
+  if (mode !== "image") {
+    for (const shot of shots) {
+      checkAbort();
+      if (!shot.videoUrl) continue;
+      try {
+        const res = await fetchRequired(shot.videoUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        video.src = URL.createObjectURL(await res.blob());
+        await new Promise<void>((resolve, reject) => {
+          video.onloadeddata = () => resolve();
+          video.onerror = () => reject(new Error("解码失败"));
+          setTimeout(() => reject(new Error("读取超时")), 8000);
+        });
+        if (!video.videoWidth) throw new Error("解码失败");
+        videos.set(shot.id, video);
+      } catch (e) {
+        throw new Error(
+          `「${shot.title || "未命名镜头"}」真视频读取失败（${e instanceof Error ? e.message : "未知错误"}），未用图片替代；只重出这一镜再导出`);
+      }
     }
   }
   const canvas = document.createElement("canvas");
@@ -136,7 +166,7 @@ export async function exportMergedFilm(
     tracks.push(...dest.stream.getAudioTracks());
     for (const clip of plan.audioClips) {
       try {
-        const res = await fetch(clip.url);
+        const res = await fetchRequired(clip.url);
         if (!res.ok) continue;
         const buffer = await audioCtx.decodeAudioData(await res.arrayBuffer());
         const source = audioCtx.createBufferSource();
@@ -379,9 +409,14 @@ export async function exportMergedFilm(
   };
   drawAt(0);
   recorder.start(200);
+  try {
   const start = performance.now();
-  await new Promise<void>((resolve) => {
+  await new Promise<void>((resolve, reject) => {
     const tick = () => {
+      if (opts.signal?.aborted) {
+        reject(new Error("导出已取消"));
+        return;
+      }
       const elapsed = (performance.now() - start) / 1000;
       drawAt(elapsed);
       onProgress?.(
@@ -392,13 +427,17 @@ export async function exportMergedFilm(
     };
     window.requestAnimationFrame(tick);
   });
-  recorder.stop();
-  await stopped;
+  } finally {
+    if (recorder.state !== "inactive") recorder.stop();
+    await stopped;
+  }
   for (const video of videos.values()) video.pause();
   if (audioCtx) await audioCtx.close().catch(() => undefined);
   return {
     blob: new Blob(chunks, { type: mime.split(";")[0] }),
     ext: mime.includes("mp4") ? "mp4" : "webm",
     totalSec: plan.totalSec,
+    videoCount: videos.size,
+    imageCount: shots.length - videos.size,
   };
 }

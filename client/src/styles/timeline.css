@@ -1,0 +1,43 @@
+/* Timeline editor (v1.6.67): ruler, playhead, join chips and
+   media badges. Tokens only — no raw colour/shadow/radius. */
+.tl-ruler { position: relative; height: calc(var(--spacing)*4.5); }
+.tl-tick {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font-size: var(--text-caption); color: var(--dim);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tl-tick::after {
+  content: ""; position: absolute; left: 50%;
+  top: calc(var(--spacing)*3.5);
+  width: calc(var(--spacing)*0.25); height: var(--s1);
+  background: var(--border);
+}
+.tl-playhead {
+  position: absolute; top: 0; bottom: 0;
+  width: calc(var(--spacing)*0.5);
+  background: var(--accent); pointer-events: none;
+  z-index: var(--z-raised);
+}
+.tl-trans-chip {
+  position: absolute; transform: translate(-50%, -50%);
+  z-index: var(--z-raised); max-width: calc(var(--spacing)*19);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-radius: var(--radius-full);
+  background: var(--surface-2); color: var(--dim);
+  font-size: var(--text-caption);
+  padding: calc(var(--spacing)*0.25) calc(var(--spacing)*1.5);
+  border: calc(var(--spacing)*0.25) solid var(--border);
+}
+.tl-media-badge {
+  position: absolute; right: calc(var(--spacing)*1.5);
+  bottom: calc(var(--spacing)*1.5); z-index: var(--z-raised);
+  display: inline-flex; align-items: center;
+  gap: calc(var(--spacing)*0.75);
+  border-radius: var(--radius-full);
+  font-size: var(--text-caption); font-weight: 600;
+  padding: calc(var(--spacing)*0.25) calc(var(--spacing)*1.75);
+  background: var(--overlay); color: var(--on-solid);
+}
+.tl-media-badge[data-video="1"] { background: var(--success); }
+.tl-media-badge[data-status="failed"] { background: var(--danger); }
+.tl-media-badge[data-status="running"] { background: var(--warning); }

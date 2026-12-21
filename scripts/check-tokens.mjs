@@ -146,7 +146,7 @@ const SIZE_ALLOWLIST = new Set([
   10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 28, 32, 36, 40, 44,
 ]);
 const OFF_LADDER_ICON_SIZES = new Set([12, 14, 16, 18, 19, 20]);
-const OFF_LADDER_MAX = 16; // review 161: measured 6, all in parallel-edited files; ladder normalised elsewhere
+const OFF_LADDER_MAX = 9; // review #415: ladder literals tokenised (577 sites), measured 9
 let offLadder = 0;
 for (const file of walk("client/src").filter((f) => f.endsWith(".tsx"))) {
   const text = readFileSync(join(root, file), "utf8");
@@ -156,6 +156,8 @@ for (const file of walk("client/src").filter((f) => f.endsWith(".tsx"))) {
       problems.push(
         `${file}: size={${size}} 不在尺寸白名单内，图标走 ICON_SIZE 阶梯（13/15/17/22）`,
       );
+    } else if ([13, 15, 17, 22].includes(size)) {
+      problems.push(`${file}: size={${size}} 阶梯值须写 ICON_SIZE 令牌（#415）`);
     } else if (OFF_LADDER_ICON_SIZES.has(size)) {
       offLadder += 1;
     }

@@ -1,5 +1,6 @@
 // One-click video pack for a shot （单镜视频包， v1.2.5 split from
 import { api } from "../api";
+import { fetchRequired } from "./export-fetch";
 import { hasCardImage } from "../lib/card-layers";
 import { makeZipBlobAsync } from "../lib/zip-async";
 import { sanitizeFileBase } from "../lib/primitives";
@@ -10,6 +11,7 @@ import { saveBlob, saveNoticeText } from "../lib/save-file";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "./board-patch";
 import { videoModelOf } from "../lib/video";
+import { attachGeneratedThumbnail } from "./generated-thumbnail";
 
 export async function exportVideoPackFile(args: {
   shot: CanvasNode;
@@ -46,6 +48,9 @@ export async function exportVideoPackFile(args: {
         titleOverride: `${shot.title || "镜头"} · 首帧`,
       });
       first = r.node;
+      attachGeneratedThumbnail(r.node.id, r.node.imageBlobKey, r.node.imageUrl,
+        (patch) => patchOrRefetch(args.patchBoard, args.invalidateBoard,
+          { nodePatches: new Map([[r.node.id, patch]]) }));
       generated.push(r.node);
       generatedEdges.push(r.edge);
       dataPatch.firstFrameId = String(r.node.id);
@@ -60,6 +65,9 @@ export async function exportVideoPackFile(args: {
         titleOverride: `${shot.title || "镜头"} · 尾帧`,
       });
       last = r.node;
+      attachGeneratedThumbnail(r.node.id, r.node.imageBlobKey, r.node.imageUrl,
+        (patch) => patchOrRefetch(args.patchBoard, args.invalidateBoard,
+          { nodePatches: new Map([[r.node.id, patch]]) }));
       generated.push(r.node);
       generatedEdges.push(r.edge);
       dataPatch.lastFrameId = String(r.node.id);
@@ -100,7 +108,7 @@ export async function exportVideoPackFile(args: {
   const addImage = async (node: CanvasNode | null, name: string) => {
     if (!node?.imageUrl) return;
     try {
-      const res = await fetch(node.imageUrl);
+      const res = await fetchRequired(node.imageUrl);
       if (!res.ok) { missingImages += 1; return; }
       const blob = await res.blob();
       const ext = blob.type.includes("jpeg") ? "jpg" : blob.type.includes("webp") ? "webp" : "png";

@@ -232,7 +232,7 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `NodeCard` | 画布卡片（按 kind 渲染） | `components/canvas/NodeCard.tsx` |
 | `Inspector` | 右侧属性面板 | `components/panels/Inspector.tsx` |
 | `GeneratePanel` / `AiChatComposer` | 生成面板 / AI 对话输入 | `components/panels/AiPanels.tsx` |
-| `LayersPanel` / `TimelinePanel` / `AssetList` | 图层 / 时间线 / 资产列表 | `components/panels/` |
+| `LayersPanel` / `TimelinePanel` / `AssetList` | 图层 / 时间线（Shell，Header/Inspector/Tracks/ExportPreflight 在 `panels/timeline/`）/ 资产列表 | `components/panels/` |
 | `ImageEditor` / `PngExportDialog` / `DataPanel` | 图片编辑 / PNG 导出 / 数据面板 | `components/panels/` |
 | `FIELDS` | 表单字段限制（镜像服务端 schema，唯一来源） | `lib/fields.ts` |
 | `TopBar` / `LeftRail` / `ZoomBar` | 顶栏 / 左侧工具栏 / 缩放栏 | `components/chrome/` |
@@ -641,3 +641,16 @@ AnimSections 701 也在列），逐个拆到 700 内，lint 目录上限
   + OpsTab 展示（按生成次数，不估算金额）。
 - 包体积预算收紧：CSS 110KB→90KB、合计 1.66MB→1.64MB，
   JS 守 1.55MB。
+
+## 壳层几何统一（v1.6.68）
+
+- 画布外框锚定宿主根容器的 padded content box（`base.css`），
+  不再 `fixed + 100dvh` 绕过宿主顶栏/底栏占位；生成根与
+  hatch 根封死滚动。
+- `lib/shell-layout.ts` 只负责根滚动复位（focus / dialog /
+  visualViewport / resize 后）与 chrome 几何契约；面板和侧栏
+  内部滚动不归它管。
+- 顶栏、侧栏、横幅、侧面板、小地图、时间线、底栏与 AI 胶囊
+  共用 `tokens.css` 的 `--chrome-*` 几何令牌和 `chrome.css`
+  的槽位类；侧栏高度按画布实际高度百分比计算，打开/缩放时
+  回到首个工具。

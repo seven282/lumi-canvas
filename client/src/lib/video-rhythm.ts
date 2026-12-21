@@ -1,5 +1,6 @@
 // Shot rhythm analysis + export preflight （镜头节奏分析 / 导出
 
+import { isTimelineShot } from "./shot-media";
 export interface RhythmReport {
   shotCount: number;
   totalSec: number;
@@ -91,7 +92,7 @@ export function exportPreflight(
     if (node.data.hidden === "1") continue;
     const title = node.title || "未命名";
     const hasImage = Boolean(node.imageBlobKey) || linkedImageIds.has(node.id);
-    if (node.kind === "shot") {
+    if (isTimelineShot(node)) {
       if (!hasImage && !node.data.firstFrameId) {
         issues.push({ nodeId: node.id, title, problem: "镜头还没有画面/首帧" });
       }

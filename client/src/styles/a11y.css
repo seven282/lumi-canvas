@@ -1,0 +1,27 @@
+/* Accessibility adaptations (reviews #414/#416). */
+/* Review #414: Esc suppresses CSS tips until pointer moves. */
+html[data-tips-suppressed="1"] .tool-tip,
+html[data-tips-suppressed="1"] .zoom-tip { opacity: 0 !important; }
+
+/* Review #416: forced-colors, contrast, transparency. */
+@media (forced-colors: active) {
+  .app-tooltip, .tool-tip, .zoom-tip {
+    border: 1px solid CanvasText;
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .glass-panel { border: 1px solid CanvasText; box-shadow: none; }
+  .ui-icon-active, .ui-chip-on-accent {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 1px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
+}

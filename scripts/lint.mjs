@@ -12,6 +12,7 @@ import { checkImportCycles } from "./lint-graph.mjs";
 import { checkCopyHonesty } from "./lint-copy.mjs";
 import { checkCountRatchets } from "./lint-ratchets.mjs";
 import { checkHooksDeps } from "./lint-ast.mjs";
+import { checkInteractionAndNative } from "./lint-interaction.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 
@@ -318,6 +319,7 @@ const srcFiles = [
   ["client/src/hooks/useLocale.ts", 20],
   ["client/src/components/panels/AiModelSettings.tsx", 540], // review 163 split, measured 531
   ["client/src/components/panels/AiModelPicker.tsx", 80], // review 163 split-out, measured 73
+  ["client/src/lib/shell-layout.ts", 160], // v1.6.68 host-root scroll guard + chrome geometry
 ];
 // v1.4.0: the review split list is done again at the tighter cap —
 // every source file is under 600 lines (largest 599), so every
@@ -395,79 +397,7 @@ for (const file of srcFiles) {
   }
 }
 
-// Interaction-state gate (v1.3.4, anti-slop 8-state + HIG walk):
-// the global state rules must stay defined once in the stylesheets
-// — visible keyboard focus, disabled, loading (aria-busy), error
-// (aria-invalid), reduced motion and coarse-pointer 44px targets.
-const stylesText = ["base", "motion", "components-utilities", "components-dialogs",
-  "components-controls", "components-chrome", "components-forms", "chrome"]
-  .map((name) => readFileSync(join(root, `client/src/styles/${name}.css`), "utf8"))
-  .join("\n");
-for (const [needle = "", detail] of /** @type {[string,string][]} */ ([
-  [":focus-visible", "键盘焦点环"],
-  ["button:disabled", "禁用态"],
-  ['[aria-busy="true"]', "加载态"],
-  ['[aria-invalid="true"]', "错误态"],
-  ["prefers-reduced-motion", "减动效"],
-  ["pointer: coarse", "粗指针触控区"],
-  ["min-height: var(--touch)", "44px 触控目标（--touch 令牌）"],
-])) {
-  if (!stylesText.includes(needle)) {
-    fail("client/src/styles", 0, "interaction-states", `缺少${detail}全局规则（${needle}）`);
-  }
-}
-
-// Native-control ratchet: raw controls outside components/ui
-// reached zero; zero-tolerance guard (main.tsx crash UI exempt).
-/** @type {[string,number][]} */ const NATIVE_CAPS = [
-  ["button", 0], // v1.6.25 batch 4: all 259 -> button family
-  ["input", 0], // v1.6.23 batch 2: all -> Input/Slider/FileInput
-  ["textarea", 0], // v1.6.23 batch 2: all -> Textarea
-  ["select", 0], // v1.6.22: all 18 -> Select
-];
-const nativeScope = srcFiles.filter(
-  (f) =>
-    (f.startsWith("client/src/components/") &&
-      !f.startsWith("client/src/components/ui/")) ||
-    f === "client/src/App.tsx",
-);
-for (const [tag, cap] of NATIVE_CAPS) {
-  const re = new RegExp(`<${tag}\\b`, "g");
-  let count = 0;
-  for (const file of nativeScope) {
-    count += (readFileSync(join(root, file), "utf8").match(re) ?? []).length;
-  }
-  if (count > cap) {
-    fail(
-      "client/src/components",
-      0,
-      "native-control-ratchet",
-      `原生 <${tag}> ${count} 处超过棘轮上限 ${cap}，用 components/ui 组件，不要新增原生控件`,
-    );
-  }
-}
-for (const [type, component] of [
-  ["color", "ColorInput"],
-  ["range", "Slider"],
-  ["file", "FileInput"],
-]) {
-  let count = 0;
-  for (const file of nativeScope) {
-    count += (
-      readFileSync(join(root, file), "utf8").match(
-        new RegExp(`type="${type}"`, "g"),
-      ) ?? []
-    ).length;
-  }
-  if (count > 0) {
-    fail(
-      "client/src/components",
-      0,
-      "native-control-ratchet",
-      `原生 type="${type}" ${count} 处，统一用 ui 的 ${component}`,
-    );
-  }
-}
+checkInteractionAndNative({ root, srcFiles, fail });
 
 // Bilingual coverage gate: every hard-coded Chinese UI string
 // must be translatable by the glossary (or a t() message), so
@@ -822,6 +752,8 @@ for (const [type, component] of [
       `合计 ≤${num(/GZIP_BUDGET = \{ js: [\d_]+, css: [\d_]+, total: ([\d_]+)/) / 1000}KB`,
     ];
     const cov = readSrc("scripts/check-coverage.mjs");
+    const coreFloor = cov.match(/FLOOR = \{ lines: ([\d.]+), funcs: ([\d.]+) \}/); // #425 core floor too
+    if (coreFloor) want.push(`行 ≥${coreFloor[1]}%`, `函数 ≥${coreFloor[2]}%`);
     for (const m of cov.matchAll(/"?([\w+/]+)"?: \{ lines: ([\d.]+), funcs: ([\d.]+) \}/g))
       want.push(`${m[1]} 行 ≥${m[2]}%、函数 ≥${m[3]}%`);
     const appLines = readSrc("client/src/App.tsx").split("\n").length - 1;

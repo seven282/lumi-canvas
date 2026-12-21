@@ -1,4 +1,5 @@
 import { type CutoutOptions, type CutoutResult, cutoutFromPixels } from "./cutout";
+import { fetchRequired } from "./export-fetch";
 import { clamp } from "./primitives";
 import { hasCardImage } from "./card-layers";
 import { cutoutFromPixelsAsync } from "./cutout-worker";
@@ -81,7 +82,7 @@ export async function referencePayloadFor(
   const cached = referencePayloadCache.get(key);
   if (cached) return cached;
   try {
-    const res = await fetch(ref.imageUrl);
+    const res = await fetchRequired(ref.imageUrl);
     if (!res.ok) return undefined;
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);

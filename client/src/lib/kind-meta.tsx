@@ -6,6 +6,7 @@ AudioLines, CirclePlay, Clapperboard, FileText, Fingerprint,
 Frame, ImagePlus, LayoutDashboard, MessageSquarePlus, PersonStanding,
 Shapes, StickyNote, Type,
 } from "lucide-react";
+import { ICON_SIZE } from "./tokens";
 import { VIDEO_MODELS } from "./video";
 import type { Kind } from "./types";
 import { ADAPTER_KIND_META } from "./kind-meta-adapter";
@@ -15,7 +16,7 @@ import { CONTENT_INK, CONTENT_SHAPE_FILL } from "./tokens";
 export const KIND_META: Record<Kind, KindMetaEntry> = {
 text: {
 label: "文字",
-icon: <Type size={15} />,
+icon: <Type size={ICON_SIZE.sm} />,
 w: 340,
 h: 64,
 color: "blue",
@@ -36,7 +37,7 @@ F("text", "文字内容", "输入文字，支持换行", { rows: 3}),
 },
 character: {
 label: "人物",
-icon: <PersonStanding size={15} />,
+icon: <PersonStanding size={ICON_SIZE.sm} />,
 w: 272,
 h: 392,
 color: "orange",
@@ -88,7 +89,7 @@ rows: 2,
 },
 image: {
 label: "参考图",
-icon: <ImagePlus size={15} />,
+icon: <ImagePlus size={ICON_SIZE.sm} />,
 w: 264,
 h: 330,
 color: "violet",
@@ -121,7 +122,7 @@ F("frameLink", "首尾帧衔接提示", "从什么状态动到什么状态、视
 },
 prompt: {
 label: "提示词",
-icon: <FileText size={15} />,
+icon: <FileText size={ICON_SIZE.sm} />,
 w: 280,
 h: 250,
 color: "blue",
@@ -141,12 +142,20 @@ options: ["提示词", "风格", "运镜", "负面词"].map((v) => ({ value: v, 
 },
 shot: {
 label: "镜头",
-icon: <Clapperboard size={15} />,
+icon: <Clapperboard size={ICON_SIZE.sm} />,
 w: 288,
 h: 330,
 color: "lime",
 defaultTitle: "镜头 01",
+defaultData: { shotRole: "timeline" },
 fields: [
+{ key: "shotRole", label: "镜头角色", placeholder: "", type: "select",
+  options: [
+    { value: "timeline", label: "分镜（进时间线）" },
+    { value: "reference", label: "参考（不进时间线）" },
+    { value: "cover", label: "封面（不进时间线）" },
+  ],
+  hint: "参考/封面不计入时长、生成与导出；成片卡由回填生成。" },
 F("seq", "镜号（分镜顺序）", "如：1；整理菜单可一键按位置编号", { type: "number", min: 1, step: 1 }),
 {
 key: "shotSize",
@@ -256,7 +265,7 @@ F("qcNote", "质检备注", "如：尾 2 秒脸漂移，下一版只改负面词
 },
 note: {
 label: "便签",
-icon: <StickyNote size={15} />,
+icon: <StickyNote size={ICON_SIZE.sm} />,
 w: 240,
 h: 190,
 color: "sand",
@@ -268,7 +277,7 @@ F("text", "内容", "想法、待办、灵感…", { rows: 6}),
 ...ADAPTER_KIND_META,
 comment: {
 label: "批注",
-icon: <MessageSquarePlus size={15} />,
+icon: <MessageSquarePlus size={ICON_SIZE.sm} />,
 w: 252,
 h: 200,
 color: "rose",
@@ -289,7 +298,7 @@ F("author", "署名（可选）", "如：导演 / 自己"),
 },
 shape: {
 label: "图形",
-icon: <Shapes size={15} />,
+icon: <Shapes size={ICON_SIZE.sm} />,
 w: 240,
 h: 160,
 color: "blue",
@@ -310,7 +319,7 @@ F("label", "图形内文字", "如：重点 / 区域 A（可留空）", { rows: 
 },
 audio: {
 label: "音频",
-icon: <AudioLines size={15} />,
+icon: <AudioLines size={ICON_SIZE.sm} />,
 w: 300,
 h: 190,
 color: "teal",
@@ -335,7 +344,7 @@ F("beatPoint", "节拍点", "如：鼓点落在回头那一帧"),
 },
 subject: {
 label: "主体",
-icon: <Fingerprint size={15} />,
+icon: <Fingerprint size={ICON_SIZE.sm} />,
 w: 288,
 h: 420,
 color: "orange",
@@ -361,7 +370,7 @@ F("consistency", "一致性备注", "比例规则、种子 seed、参考图编�
 },
 ui: {
 label: "UI 设计",
-icon: <LayoutDashboard size={15} />,
+icon: <LayoutDashboard size={ICON_SIZE.sm} />,
 w: 390,
 h: 844,
 color: "indigo",
@@ -372,7 +381,7 @@ F("note", "设计说明", "这个界面给谁用、解决什么问题…", { row
 },
 lottie: {
 label: "Lottie 动画",
-icon: <CirclePlay size={15} />,
+icon: <CirclePlay size={ICON_SIZE.sm} />,
 w: 280,
 h: 300,
 color: "rose",
@@ -392,7 +401,7 @@ hint: "资产库里按这个分类找；速度与循环在属性面板的 Lottie
 },
 frame: {
 label: "分组框",
-icon: <Frame size={15} />,
+icon: <Frame size={ICON_SIZE.sm} />,
 w: 760,
 h: 560,
 color: "blue",

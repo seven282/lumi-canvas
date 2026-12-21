@@ -1,14 +1,5 @@
-// Workflow guard (v1.3.7): workflows are generated locally
-// and pasted by hand (GitHub App has no Workflows
-// permission); this gate keeps the copies safe: CI
-// read-only, Release the only writer, no
-// pull_request_target, Bun pinned, tag matches VERSION,
-// Dependabot weekly. Legacy remote workflows (v1.6.49,
-// CI #216): in CI only, an exact legacy fingerprint
-// (scripts/workflow-shape.mjs) is exempted from the
-// composite / SHA-pin checks with a loud warning while
-// every safety check still applies; local runs and any
-// fingerprint drift are checked strictly (canonical).
+// Workflow guard: CI read-only, Release sole writer, Bun
+// pinned, legacy fingerprint exempted in CI only.
 import { existsSync, readFileSync } from "node:fs";
 import { EXPECTED_PACKS, isLegacyWorkflow, packSpecs } from "./workflow-shape.mjs";
 
@@ -51,6 +42,12 @@ ban(".github/workflows/ci.yml", ci, "contents: write", "CI 不写仓库");
 need(".github/workflows/ci.yml", ci, "concurrency:", "新推送取消旧运行");
 need(".github/workflows/ci.yml", ci, "timeout-minutes:", "防挂死占额度");
 need(".github/workflows/ci.yml", ci, "bun scripts/check.mjs", "与本地同一套门禁");
+// Review #421: CI cannot equal local gates (file: SDK, real
+// bundle budget); the summary must keep disclosing both gaps
+// so a green CI is never read as full equivalence.
+need(".github/workflows/ci.yml", ci, "CI 未覆盖（明示）", "摘要明示 CI 与本地门禁的差距");
+need(".github/workflows/ci.yml", ci, "真实 SDK 类型精度", "明示 shim 类型精度缺口");
+need(".github/workflows/ci.yml", ci, "真实包体积预算", "明示包体积预算缺口");
 
 need(".github/workflows/release.yml", release, 'tags: ["v*.*.*"]', "tag 触发");
 need(".github/workflows/release.yml", release, "contents: write", "发布 Release 需写权限");

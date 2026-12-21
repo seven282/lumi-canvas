@@ -37,8 +37,8 @@ const TIER_ENFORCE = true; // v1.6.35 (items 16/93/144): tiers ratchet like core
   // under measured. #394 v1.6.61: 8.89/8.11, 8.53/5.87,
   // 9.98/14.74, 94.21/94.54 — component/hook tiers sit <0.5
   // above floors, so they hold; only core stepped up.
-  "components+hooks": { lines: 8.7, funcs: 7.9 },
-  components: { lines: 8.3, funcs: 5.6 },
+  "components+hooks": { lines: 9.4, funcs: 8.2 }, // #418 v1.6.68 measured 9.98/8.79
+  components: { lines: 9.4, funcs: 6.3 }, // measured 10.05/6.92
   hooks: { lines: 9.4, funcs: 14.3 },
   "server/actions": { lines: 93, funcs: 92 },
 };
@@ -133,8 +133,12 @@ if (core.low.length > LOW_FILE_CAP) {
 }
 
 // Enforced tiers: same measurement, floors recorded above.
-const compFiles = walk("client/src/components").filter(isSource);
-const hookFiles = walk("client/src/hooks").filter(isSource);
+// Type-only modules excluded from tiers too (review #419:
+// leaf props types have nothing to cover).
+/** @param {string} f */ const hasRuntime = (f) =>
+  /export\s+(const|function|class|let)\b/.test(readFileSync(join(root, f), "utf8"));
+const compFiles = walk("client/src/components").filter(isSource).filter(hasRuntime);
+const hookFiles = walk("client/src/hooks").filter(isSource).filter(hasRuntime);
 /** @type {[string,ReturnType<typeof measure>][]} */ const tiers = [
   ["components+hooks", measure([...compFiles, ...hookFiles])],
   ["components", measure(compFiles)],

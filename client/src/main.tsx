@@ -14,6 +14,7 @@ import { readTheme } from "./lib/prefs";
 import { translateText } from "./lib/i18n";
 import { CRASH_THEME } from "./lib/tokens";
 import { installI18n } from "./lib/i18n-dom";
+import { installShellScrollGuard } from "./lib/shell-layout";
 import "./styles/index.css";
 
 // Observability: uncaught errors / unhandled rejections and a slow
@@ -30,6 +31,9 @@ const reportError = createErrorReporter((report) => {
 installGlobalErrorReporting(reportError);
 installI18n();
 installTooltips();
+// The host root owns header/bottom offsets; keep it unscrolled
+// so focus and dialogs cannot shift the whole canvas frame.
+installShellScrollGuard();
 
 const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");
 if (!rootEl) {
@@ -72,8 +76,9 @@ class BootErrorBoundary extends Component<
     return (
       <div
         style={{
-          position: "fixed",
-          inset: 0,
+          position: "relative",
+          width: "100%",
+          height: "100%",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",

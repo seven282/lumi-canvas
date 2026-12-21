@@ -1,5 +1,6 @@
 // Storyboard batch export （分镜批量导出， v1.2.5 split from
 import { makeZipBlobAsync } from "./zip-async";
+import { fetchRequired } from "./export-fetch";
 import { parseDurationSeconds } from "./primitives";
 import type { ZipPartEntry } from "./zip-async";
 import { buildShotPromptPack, buildStoryboardCsv } from "./export-pack";
@@ -59,7 +60,7 @@ export async function buildStoryboardBatchZip(args: {
       (shot ? shotImageNode(shot, nodes, edges)?.imageUrl : null);
     if (!url) continue;
     try {
-      const res = await fetch(url);
+      const res = await fetchRequired(url);
       if (!res.ok) continue;
       const blob = await res.blob();
       const ext = blob.type.includes("jpeg")

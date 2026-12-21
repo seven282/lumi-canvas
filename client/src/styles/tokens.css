@@ -40,6 +40,22 @@
   --s5: 20px; --s6: 24px; --s7: 28px; --s8: 32px; --s9: 36px;
   --s10: 40px; --s13: 52px; --s24: 96px; --touch: 44px;
   --s05: 2px; --s15: 6px; --s25: 10px; --s35: 14px; --s55: 22px; --s125: 5px; --s225: 9px; --s37: 148px; --s160: 640px;
+  /* Canvas chrome geometry (v1.6.68): one edge/content-top/
+     bottom-stack contract for top bar, rail, banners, panels,
+     minimap, timeline and bottom capsules. The shell already
+     sits inside the host header/bottom padding, so these are
+     plain spacing tokens — no second safe-area offset inside.
+     --chrome-viewport-h is the host-visible shell height for
+     menu ceilings that cannot use a percentage of their
+     (small) positioned parent. */
+  --chrome-edge: var(--s3);
+  --chrome-bar-h: var(--s10);
+  --chrome-content-top: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s5));
+  --chrome-bottom-stack: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s5));
+  --chrome-minimap-bottom: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s2));
+  --chrome-timeline-bottom: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s3));
+  --chrome-search-bottom: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s5));
+  --chrome-viewport-h: calc(100vh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)));
   /* Semantic colour utilities; values in :root below. */
   --color-dim: var(--dim); --color-surface: var(--surface); --color-surface-2: var(--surface-2);
   --color-accent: var(--accent); --color-danger: var(--danger); --color-border: var(--border);
@@ -158,7 +174,7 @@
   --danger-soft: rgba(220, 38, 38, 0.1);
   --success: #047857;
   --success-soft: rgba(5, 150, 105, 0.12);
-  --warning: #b45309;
+  --warning: #92400e;
   --warning-soft: rgba(217, 119, 6, 0.14);
   --info: #0369a1;
   --info-soft: rgba(2, 132, 199, 0.12);
@@ -265,4 +281,10 @@
   color-scheme: light;
   --favorite: #b45309; /* 5.02:1 on white (shared #f59e0b is 2.15:1) */
   --panel: rgba(255, 255, 255, 0.88);
+}
+
+/* Review #416: stronger dim/border under prefers-contrast. */
+@media (prefers-contrast: more) {
+  :root { --dim: #3f3f46; --border: rgba(0, 0, 0, 0.32); }
+  :root.theme-dark { --dim: #d4d4d8; --border: rgba(255, 255, 255, 0.36); }
 }

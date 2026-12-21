@@ -2,6 +2,7 @@
 // image-tools (review #349): perceptual hash for duplicate
 // detection, annotation parsing, image text presets.
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER } from "./tokens";
+import { fetchRequired } from "./export-fetch";
 
 export function loadImageElement(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -16,7 +17,7 @@ export function loadImageElement(src: string): Promise<HTMLImageElement> {
 // uploaded twice (or lightly recompressed) hashes nearly identically.
 export async function imageAverageHash(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url);
+    const res = await fetchRequired(url);
     if (!res.ok) return null;
     const blob = await res.blob();
     const objectUrl = URL.createObjectURL(blob);

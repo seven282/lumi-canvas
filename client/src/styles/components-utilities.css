@@ -35,27 +35,15 @@
 @utility dur-standard { transition-duration: var(--dur-standard); }
 @utility dur-panel { transition-duration: var(--dur-panel); }
 
-/* Layout ceilings named once (gutter/menu/context/rail;
-   vh first, dvh where supported). */
+/* Layout ceilings named once. Heights derive from the
+   host-visible shell height (--chrome-viewport-h, vh fallback
+   in chrome.css), never raw viewport height alone. */
 @utility max-w-gutter { max-width: calc(100% - var(--s4)); }
 @utility max-w-gutter-vw { max-width: calc(100vw - var(--s6)); }
-/* Menu height (item 95): vh fallback, then dvh + safe area. */
-@utility max-h-menu { max-height: calc(100vh - var(--s24) - env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - var(--s24) - env(safe-area-inset-bottom, 0px)); }
-@utility max-h-context { max-height: calc(100vh - var(--s8)); }
-@utility max-h-rail {
-  max-height: calc(100vh - var(--s37));
-  max-height: calc(100dvh - var(--s37));
-}
-/* Menu ceilings (code-review 15): vh first so older WebViews
-   that drop dvh still cap the menu instead of overflowing. */
-@utility max-h-rail-menu {
-  max-height: 86vh;
-  max-height: 86dvh;
-}
-@utility max-h-select-menu {
-  max-height: min(82vh, var(--s160));
-  max-height: min(82dvh, var(--s160));
-}
+@utility max-h-menu { max-height: calc(var(--chrome-viewport-h) - var(--s24)); }
+@utility max-h-context { max-height: calc(var(--chrome-viewport-h) - var(--s8)); }
+@utility max-h-rail-menu { max-height: calc(var(--chrome-viewport-h) * 0.86); }
+@utility max-h-select-menu { max-height: min(calc(var(--chrome-viewport-h) * 0.82), var(--s160)); }
 
 /* Named shadows off the elevation scale. */
 @utility shadow-panel { box-shadow: var(--shadow-panel); }

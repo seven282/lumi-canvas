@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 80 个 action，按域拆分：
+共 81 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -61,6 +61,7 @@
 | Action | 说明 |
 | --- | --- |
 | `uploadImage` | 把用户上传的图片存为卡片的参考图。 |
+| `setNodeThumbnail` | 给 AI 生成图补一张客户端生成的缩略图（原图仍是生成图）。 |
 | `uploadAudio` | 把用户上传的音频存到音频卡上（配音/音效/配乐），带时长与波形峰值。 |
 | `uploadLottie` | 把用户上传的 Lottie JSON 动画存到 Lottie 卡上，校验格式并记录帧率/时长/图层数。 |
 | `clearImage` | 移除卡片上的参考图（不删其他卡片共用的图片）。 |
