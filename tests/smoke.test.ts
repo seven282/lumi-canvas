@@ -30,8 +30,8 @@ describe("boot smoke", () => {
 
   test("App is composition: chrome + hooks, no inline panels", () => {
     const app = read("client/src/App.tsx");
-    expect(app).toContain('data-app-mounted="true"');
-    expect(app).toContain("./components/chrome/TopBar");
+    expect(read("client/src/components/chrome/AppShell.tsx")).toContain('data-app-mounted="true"');
+    expect(app).toContain("./components/chrome/AppShell");
     expect(app).toContain("./hooks/useCanvasUiState");
   });
 });

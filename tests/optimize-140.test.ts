@@ -26,7 +26,7 @@ describe("工程：600 行上限", () => {
     for (const f of files) {
       expect(read(f).split("\n").length - 1, f).toBeLessThanOrEqual(600);
     }
-    const lint = read("scripts/lint.mjs");
+    const lint = read("scripts/lint-file-ratchets.mjs"); // #521 ratchets split out of lint.mjs
     expect(lint).toContain('["client/src/components/", 600]');
     expect(lint).toContain('["client/src/hooks/", 600]');
     expect(lint).toContain('["client/src/lib/", 600]');
