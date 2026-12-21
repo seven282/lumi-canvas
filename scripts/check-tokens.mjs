@@ -194,7 +194,7 @@ console.log(`令牌覆盖通过：tokens.css 定义 ${tokenCount} 个色值，�
 /** @param {string} name */ const readStyle = (name) => readFileSync(join(stylesDir, name), "utf8");
 const layerProblems = [];
 const indexCss = readStyle("index.css");
-const order = ["tokens.css", "base.css", "motion.css", "components-utilities.css", "components-dialogs.css", "components-controls.css", "components-chrome.css", "components-forms.css", "chrome.css", "timeline.css", "glass.css", "a11y.css"];
+const order = ["tokens.css", "base.css", "motion.css", "components-utilities.css", "components-dialogs.css", "components-controls.css", "components-chrome.css", "components-forms.css", "chrome.css", "glass.css", "a11y.css"];
 const positions = order.map((name) => indexCss.indexOf(`./${name}`));
 if (positions.some((pos) => pos < 0) || positions.some((pos, i) => i > 0 && pos < (positions[i - 1] ?? 0))) {
   layerProblems.push("index.css 导入顺序必须是 tokens -> base -> motion -> components-* -> chrome -> timeline -> glass -> a11y（glass 关 backdrop、a11y forced-colors 须靠后）");

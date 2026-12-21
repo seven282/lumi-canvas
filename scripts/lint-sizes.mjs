@@ -10,7 +10,7 @@ export function checkSizes({ cssFiles, walk, readSrc, fail }) {
     "client/src/styles/components-utilities.css": 111, "client/src/styles/components-dialogs.css": 98,
     "client/src/styles/components-controls.css": 277, "client/src/styles/components-chrome.css": 350,
     "client/src/styles/components-forms.css": 105, // review 163 split, measured sizes
-    "client/src/styles/index.css": 12, "client/src/styles/a11y.css": 34, "client/src/styles/timeline.css": 43,
+    "client/src/styles/index.css": 12, "client/src/styles/a11y.css": 34,
     "client/src/styles/motion.css": 328, // v1.6.44 ratchet to measured
     "client/src/styles/tokens.css": 303, // v1.6.44 theme-light dedup + semantic colours
   };

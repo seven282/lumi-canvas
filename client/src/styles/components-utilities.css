@@ -79,3 +79,6 @@
 .ui-trunc-dim { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-icon-inset { pointer-events: none; position: absolute; left: var(--s3); top: 50%; transform: translateY(-50%); color: var(--dim); }
 .ui-soft-card { border-radius: var(--radius-card); background: var(--surface-2); padding: var(--s3); }
+/* Colour-picker swatch chrome (static; was inline style). */
+.swatch-none { background: var(--swatch-none); }
+.swatch-rainbow { background: var(--swatch-rainbow); }

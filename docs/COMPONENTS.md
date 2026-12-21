@@ -45,7 +45,7 @@ client/src/
     panels/                面板组件（Inspector 属性 / AiPanels 生成 /
                            AiChatComposer AI 对话 / UiPreview UI 元素
                            渲染与预览 / BoardMenu 项目菜单 / LayersPanel
-                           图层 / TimelinePanel 时间线 / AssetPanels
+                           图层 / AssetPanels
                            资产与书签 / HistoryPanel 历史 / AnimSections
                            动画与 Lottie / GenerateDialogs 生成弹窗 /
                            ImageEditor 图片编辑 / PngExportDialog /
@@ -232,7 +232,8 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `NodeCard` | 画布卡片（按 kind 渲染） | `components/canvas/NodeCard.tsx` |
 | `Inspector` | 右侧属性面板 | `components/panels/Inspector.tsx` |
 | `GeneratePanel` / `AiChatComposer` | 生成面板 / AI 对话输入 | `components/panels/AiPanels.tsx` |
-| `LayersPanel` / `TimelinePanel` / `AssetList` | 图层 / 时间线（Shell，Header/Inspector/Tracks/ExportPreflight 在 `panels/timeline/`）/ 资产列表 | `components/panels/` |
+| `LayersPanel` / `AssetList` | 图层 / 资产列表 | `components/panels/` |
+| `EditorWorkspace` 五区 | 剪辑窗壳（顶栏/媒体池/节目监视器/检查器/全宽时间线）；MediaPool/ProgramMonitor/EditorInspector/EditorTimeline/EditorToolsDialog + usePlayback + lib/editor-model（画幅推导/角色过滤/单一线性几何/吸附/裁剪）；质检配乐字幕流畅导出在工具大弹窗，无内嵌第二时间线 | `components/editor/` + `components/chrome/EditorWorkspace.tsx` |
 | `ImageEditor` / `PngExportDialog` / `DataPanel` | 图片编辑 / PNG 导出 / 数据面板 | `components/panels/` |
 | `FIELDS` | 表单字段限制（镜像服务端 schema，唯一来源） | `lib/fields.ts` |
 | `TopBar` / `LeftRail` / `ZoomBar` | 顶栏 / 左侧工具栏 / 缩放栏 | `components/chrome/` |

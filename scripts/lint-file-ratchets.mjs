@@ -75,7 +75,6 @@ import { join } from "node:path";
   // v1.2.8 splits + domain modules stay split; caps tightened.
   ["client/src/components/panels/GenerateDialogs.tsx", 470], // v1.3.2 BatchEditDialog split
   ["client/src/components/panels/AssetPanels.tsx", 567], // v1.6.44 ratchet to measured (wc 571)
-  ["client/src/components/panels/TimelinePanel.tsx", 309],
   ["client/src/components/panels/StoryProjectDialog.tsx", 130],
   ["client/src/components/panels/GenerateFavorites.tsx", 159],
   ["client/src/components/panels/AssetInsights.tsx", 110],

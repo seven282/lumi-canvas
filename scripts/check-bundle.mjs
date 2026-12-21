@@ -2,23 +2,8 @@
 // Platform fact (v1.3.3): SDK buildClient has no code- splitting and Bun inlines dynamic import() into the single
 // bundle, so lazy dialogs cannot shrink first paint; weight is fought by deleting/deduping. Early steps v1.3.0-v1.3.9
 // (JS 1.40->1.55MB as features landed) are in CHANGELOG.
-// held 1.55MB. v1.4.1: / v1.4.2: / v1.4.3: / v1.4.4: / v1.4.5: / v1.4.6: steps in CHANGELOG.
-// panel, old hard-coded chips removed, catalogue tuple-compacted); JS measured 1.553MB, over by 3.2KB with no dead weight left to
-// displace, so JS budget 1.55MB -> 1.56MB; CSS/total held. dialog + pure lib) + Lottie playback policy landed; JS
-// measured 1.570MB, over by 10.5KB with the single-bundle platform fact unchanged, so JS budget 1.56MB -> 1.58MB and
-// total 1.64MB -> 1.66MB; CSS held at 90KB (measured ~82KB).
-// tests/optimize-140.test.ts pinned the old "js: 1_550_000"
-// string and that file was not synced with the budget raise;
-// the old test now parses BUDGET and guards caps, and the exact
-// current values are pinned in tests/optimize-143.test.ts.
-// 1.58->1.60MB, total 1.66->1.69MB (CSS held 90KB); exact
-// pins in optimize-144/145/146, older rounds guard caps.
-// scroll-timeline edge fade on 45+ surfaces) measured JS
-// 1.601MB / CSS 91.2KB / total 1.692MB, over by 1.2/1.2/2.4KB
-// after combining the entrance-animation rules; budgets
-// JS 1.60MB -> 1.61MB, CSS 90KB -> 92KB, total 1.69MB ->
-// 1.702MB, same single-bundle platform fact. Exact pin moved
-// to optimize-152, older rounds guard caps only.
+// Budget steps v1.4.1: v1.4.2: v1.4.3: v1.4.4: v1.4.5: v1.4.6: .. v1.6.24 (JS 1.55->1.61MB) in CHANGELOG;
+// exact current pin in tests/optimize-146, older rounds guard caps.
 // v1.6.25: last 259 native buttons moved to the ui button
 // family; specs moved from JS class strings into components-*.css,
 // measured JS 1,570,394B (-44KB) / CSS 95,096B (+3.1KB over),
@@ -75,7 +60,11 @@ const assetsDir = join(root, "client/dist/assets");
 // displace). Step JS 1.5565->1.5735MB, CSS ->103.4KB.
 // v1.6.68 round-13 net-add, measured JS 1,582,901 / CSS 105,074
 // v1.6.74 raise measured JS 1,602,634; v1.6.78 JSON Canvas+skill dialog JS 1,645,776
-const BUDGET = { js: 1_650_000, css: 108_000, total: 1_758_000 };
+// v1.6.81 editor five-zone refactor: old timeline panel etc.
+// deleted (~37KB) but pool/monitor/inspector/tools net-add;
+// measured JS 1,700,599 / total 1,808,420. Small step up,
+// CSS holds; down only from here.
+const BUDGET = { js: 1_705_000, css: 108_000, total: 1_813_000 };
 // Gzip budgets (review item 18): what the phone actually
 // downloads/parses over the wire. Set from the measured build
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
@@ -110,7 +99,7 @@ const BUDGET = { js: 1_650_000, css: 108_000, total: 1_758_000 };
 // after glossary displacement. Small step js 512->515KB,
 // total 531->534KB, CSS holds; down only from here.
 // v1.6.67: step js 515->518KB, css ->19.3KB, total ->537.3KB.
-const GZIP_BUDGET = { js: 550_000, css: 20_500, total: 570_000 }; // #516 ratchet down: measured JS gzip 549,131 (BoardDialogs lazy; platform inlines dynamic import, weight fought by dedupe + Top10 report above)
+const GZIP_BUDGET = { js: 566_000, css: 20_500, total: 586_000 }; // v1.6.81 measured JS gzip 563,007 / total 583,059 after editor refactor; small step, down only
 
 /** @param {number} n */ const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
@@ -186,7 +175,7 @@ if (!existsSync(assetsDir)) {
   // displaced by dedupe; ratchet to 2,748,000.
   // v1.6.60: measured 2,811,535B; step to 2,814,000.
   // v1.6.67: measured 2,818,236B; step to 2,820,000.
-  const SOURCE_BUDGET = 2_940_000; // v1.6.79 review round 16; measured 2,933,269
+  const SOURCE_BUDGET = 2_965_000; // v1.6.81 editor refactor + AI sheet net-add after deleting old timeline panel (~37KB); measured 2,960,064, small step, down only
   const sourceBytes = dirBytes("client/src");
   if (sourceBytes > SOURCE_BUDGET) {
     console.error(

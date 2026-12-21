@@ -10,7 +10,6 @@
 .chrome-bottom-left { bottom: var(--chrome-edge); left: var(--chrome-edge); }
 .chrome-bottom-right { bottom: var(--chrome-edge); right: var(--chrome-edge); }
 .chrome-minimap { bottom: var(--chrome-minimap-bottom); left: var(--chrome-edge); }
-.chrome-timeline { bottom: var(--chrome-timeline-bottom); }
 .chrome-search { bottom: var(--chrome-search-bottom); }
 .chrome-presentation { bottom: calc(var(--chrome-edge) + var(--s1)); }
 @media (min-width: 640px) {
@@ -227,4 +226,29 @@
     width: var(--touch);
   }
   .chrome-zoom .tabular-nums { width: auto; min-width: var(--touch); }
+}
+
+/* AI assistant sheet (v1.6.81): phones get a bottom sheet pinned
+   to the host container bottom (safe-area padding, top radius,
+   height = --ai-sheet-h of the container, no dynamic viewport units — keyboard
+   compresses the middle, bottom never moves). Wide or landscape
+   hosts get the right sidebar instead. */
+.ai-sheet {
+  left: 0; right: 0; bottom: 0; top: auto;
+  height: var(--ai-sheet-h, 50%);
+  max-height: 96%;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding-bottom: calc(var(--s3) + max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)));
+  overscroll-behavior: contain;
+}
+@media (min-width: 640px), (orientation: landscape) and (max-height: 600px) {
+  .ai-sheet {
+    left: auto; right: var(--chrome-edge);
+    top: var(--chrome-content-top);
+    bottom: var(--chrome-bottom-stack);
+    height: auto; max-height: none;
+    width: min(calc(var(--spacing) * 105), 92vw);
+    border-radius: var(--radius-xl);
+    padding-bottom: var(--s3);
+  }
 }
