@@ -113,7 +113,7 @@ describe("duplicate merge", () => {
     expect(merged.caption).toBe("说明");
     expect(merged.style).toBe("水彩");
     expect(merged.favorite).toBe("1");
-    expect(merged.tags.split(" ").sort()).toEqual(["定稿", "新标签", "表情包"].sort());
+    expect((merged.tags ?? "").split(" ").sort()).toEqual(["定稿", "新标签", "表情包"].sort());
   });
   test("keeper score prefers information-rich copy", () => {
     const rich = duplicateKeeperScore({ title: "小鹿定稿", data: { tags: "a b", prompt: "x", favorite: "1" }, edgeCount: 2 });

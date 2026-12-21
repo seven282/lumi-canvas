@@ -119,7 +119,7 @@ describe("对话框 chips 行左右翻页箭头", () => {
 
   test("对话框两行 chips 都用 ScrollRow，不再裸横滑 (v1.6.21)", () => {
     const library = read("client/src/components/panels/SkillPanel.tsx");
-    expect(library).toContain('<ScrollRow label="技能筛选"');
+    expect(library).toContain('<ScrollRow label="技能分类"');
     const composer = read("client/src/components/panels/AiChatComposer.tsx");
     expect(composer).toContain('<ScrollRow label="AI 快捷标签"');
     // The old bare scrolling row in the composer is gone.

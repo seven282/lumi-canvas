@@ -7,6 +7,7 @@ import { describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { applyMigrations } from "./migration-harness";
+import { callAction } from "./action-call";
 import { Actions } from "../server/src/actions";
 import { sanitizeLottie } from "../server/src/media-sniff";
 import { sanitizeLottie as clientSanitize } from "../client/src/lib/lottie";
@@ -65,14 +66,7 @@ function makeCtx(viewer?: unknown) {
   return { ctx, sqlite, blobs };
 }
 
-type AnyAction = {
-  request: { parse: (args: unknown) => never };
-  handler: (ctx: never, args: never) => Promise<never>;
-};
-const call = async (action: unknown, ctx: unknown, args: unknown) => {
-  const a = action as AnyAction;
-  return a.handler(ctx as never, a.request.parse(args));
-};
+const call = callAction;
 
 const nodeArgs = (boardId: number, title = "卡") => ({
   boardId, kind: "note", title, x: 0, y: 0, w: 240, h: 200,
@@ -332,7 +326,7 @@ describe("440 recentFirst cold-start slice", () => {
       boardId, minX: -100000, minY: -100000, maxX: 100000, maxY: 100000,
       limit: 1, offset: 0, recentFirst: true,
     });
-    expect(slice.nodes[0].id).toBe(first.node.id);
+    expect(slice.nodes[0]?.id).toBe(first.node.id);
     expect(slice.totalNodes).toBe(2);
   });
 

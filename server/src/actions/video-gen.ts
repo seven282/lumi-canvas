@@ -21,6 +21,7 @@ import {
   discardBlob,
   enforceRateLimit,
   getNodeRow,
+  MAX_BOARD_NODES,
   logActivity,
   nextNodeId,
   touchBoardStatement,
@@ -414,14 +415,24 @@ export const videoGenActions = {
         existingData.genVideoKey,
         ...shots.map((shot) => shotData.get(shot.id)?.genVideoKey),
       ].filter((k): k is string => Boolean(k));
+      // #527 capacity: creating the final-film card respects the
+      // whole-board cap like every other create path.
+      if (!existing && rows.length >= MAX_BOARD_NODES) throw new Error("video:board-full");
       const newKeys = [key];
-      await ctx.blobs.put(key, bytes, { contentType: "video/mp4" });
       const clipKeys = new Map<string, string>();
-      for (const [i, clip] of args.shotClips.entries()) {
-        const clipKey = `gen-video/${args.boardId}-${args.importKey}-shot${i + 1}-${stamp}.mp4`;
-        await ctx.blobs.put(clipKey, clipBytesList[i]!, { contentType: "video/mp4" });
-        clipKeys.set(clip.title, clipKey);
-        newKeys.push(clipKey);
+      try {
+        await ctx.blobs.put(key, bytes, { contentType: "video/mp4" });
+        for (const [i, clip] of args.shotClips.entries()) {
+          const clipKey = `gen-video/${args.boardId}-${args.importKey}-shot${i + 1}-${stamp}.mp4`;
+          newKeys.push(clipKey);
+          await ctx.blobs.put(clipKey, clipBytesList[i]!, { contentType: "video/mp4" });
+          clipKeys.set(clip.title, clipKey);
+        }
+      } catch (err) {
+        // #527 puts were outside the cleanup try: a failed clip
+        // put orphaned the final film blob.
+        for (const k of newKeys) await discardBlob(ctx, k);
+        throw err;
       }
       const finalId = existing?.id ?? (await nextNodeId(ctx));
       const statements: BatchItem<"sqlite">[] = [];

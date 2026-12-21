@@ -74,7 +74,7 @@ describe("画布：卡片截止日期", () => {
     ]);
   });
   test("逾期清单排除已完成与框，排序有日期在前", () => {
-    const nodes = [
+    const nodes: { kind: string; data: Record<string, string> }[] = [
       { kind: "shot", data: { due: "2026-12-10", status: "doing" } },
       { kind: "shot", data: { due: "2026-12-01", status: "done" } },
       { kind: "frame", data: { due: "2026-12-01" } },
@@ -228,7 +228,7 @@ describe("UI：组件使用统计与令牌导出增强", () => {
 });
 
 describe("视频：镜头依赖图与成片检查清单", () => {
-  const nodes = [
+  const nodes: { id: number; kind: string; title: string; data: Record<string, string> }[] = [
     { id: 1, kind: "shot", title: "开场", data: { dialogue: "你好呀" } },
     { id: 2, kind: "shot", title: "特写", data: {} },
     { id: 3, kind: "character", title: "小鹿", data: {} },

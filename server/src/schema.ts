@@ -74,6 +74,8 @@ export const nodes = sqliteTable("nodes", {
   index("idx_nodes_board").on(table.boardId, table.z, table.id),
   // Review 168 (migration 0015): newest-card / sync lookups.
   index("idx_nodes_board_updated").on(table.boardId, table.updatedAt),
+  // Review16 #537 (0022): viewport rect COUNT/slice by x,y.
+  index("idx_nodes_board_xy").on(table.boardId, table.x, table.y),
   index("idx_nodes_kind_updated").on(table.kind, table.updatedAt, table.id),
   // Review14 #470: idx_nodes_search_text dropped (0019) — a
   // B-tree on the long projection cannot serve LIKE %term%;

@@ -244,7 +244,7 @@ describe("UI：设计评审模式", () => {
 });
 
 describe("视频：镜头清单核对", () => {
-  const shots = [
+  const shots: { id: number; title: string; data: Record<string, string> }[] = [
     { id: 1, title: "开场", data: { seq: "1", seqLabel: "01", shotChecked: "1" } },
     { id: 2, title: "开场", data: { seq: "2", seqLabel: "02" } },
     { id: 3, title: "", data: { seq: "4", seqLabel: "04" } },

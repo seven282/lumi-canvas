@@ -96,7 +96,7 @@ describe("画中画/蒙版预设与掉帧质检", () => {
   });
 
   test("掉帧质检：补帧/模糊/变速/帧率/锚帧，一键修复补丁齐全", () => {
-    const shots = [
+    const shots: { id: number; title: string; data: Record<string, string> }[] = [
       { id: 1, title: "推近", data: {
         duration: "3 秒", camera: "快速推近", pipTransition: "mask-linear",
         speedKeyframes: JSON.stringify([{ t: 40, speed: 0.5 }, { t: 45, speed: 1.8 }]),
@@ -163,7 +163,7 @@ describe("去闪烁质检 (v1.6.63)", () => {
     expect(brightnessOf({})).toBeNull();
     expect(charScaleOf({ shotSize: "全身中景，人物居中占画面高约 60%" })).toBe(60);
     expect(charScaleOf({ charScale: "45", shotSize: "占 60%" })).toBe(45);
-    const shots = [
+    const shots: { id: number; title: string; data: Record<string, string> }[] = [
       { id: 1, title: "a", data: { duration: "3", brightness: "80", charScale: "60" } },
       { id: 2, title: "b", data: { duration: "3", brightness: "50", charScale: "35" } },
     ];
@@ -200,7 +200,7 @@ describe("转场微调 + 构图锁定 (v1.6.64)", () => {
     expect(transDurOf(changed)).toBe(1.2);
   });
   test("构图锁定偏移/缺位置/手柄不足质检一键修复", () => {
-    const shots = [
+    const shots: { id: number; title: string; data: Record<string, string> }[] = [
       { id: 1, title: "a", data: { duration: "3", charX: "50", charY: "55", tailHandle: "0.1" } },
       { id: 2, title: "b", data: { duration: "3", charX: "75", charY: "55", compLock: "1" } },
       { id: 3, title: "c", data: { duration: "3", compLock: "1" } },
@@ -216,7 +216,7 @@ describe("防变形质检 (v1.6.65)", () => {
   test("安全框/推近上限/动作分级/绑定矛盾/变形质检", () => {
     expect(pushCapOf({})).toBe(5);
     expect(pushCapOf({ pushCap: "99" })).toBe(15);
-    const shots = [
+    const shots: { id: number; title: string; data: Record<string, string> }[] = [
       { id: 1, title: "a", data: { duration: "3", charX: "5", charY: "50",
         charScale: "92", camera: "推近", pushCap: "12",
         actionLevel: "大幅", subjectBound: "1", deformCheck: "变形",
@@ -233,7 +233,7 @@ describe("防变形质检 (v1.6.65)", () => {
 
 describe("背景统一检查 (v1.6.66)", () => {
   test("双层框线警告 + 背景色不一致一键对齐", () => {
-    const shots = [
+    const shots: { id: number; title: string; data: Record<string, string> }[] = [
       { id: 1, title: "a", data: { duration: "3", bgColor: "#fff4e2" } },
       { id: 2, title: "b", data: { duration: "3", bgColor: "#ffffff", bgFrame: "双层" } },
     ];

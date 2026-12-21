@@ -176,20 +176,20 @@ describe("287 crash theme matches tokens.css", () => {
   const token = (block: string, name: string) =>
     new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, "i").exec(block)?.[1]?.toLowerCase();
   test("dark values mirror the dark token block", () => {
-    expect(CRASH_THEME.dark.bg).toBe(token(darkBlock, "--bg"));
-    expect(CRASH_THEME.dark.text).toBe(token(darkBlock, "--text"));
-    expect(CRASH_THEME.dark.dim).toBe(token(darkBlock, "--dim"));
-    expect(CRASH_THEME.dark.accent).toBe(token(darkBlock, "--accent"));
-    expect(CRASH_THEME.dark.onAccent).toBe(token(darkBlock, "--on-accent"));
-    expect(CRASH_THEME.dark.surface).toBe(token(darkBlock, "--surface-2"));
+    expect(token(darkBlock, "--bg")).toBe(CRASH_THEME.dark.bg);
+    expect(token(darkBlock, "--text")).toBe(CRASH_THEME.dark.text);
+    expect(token(darkBlock, "--dim")).toBe(CRASH_THEME.dark.dim);
+    expect(token(darkBlock, "--accent")).toBe(CRASH_THEME.dark.accent);
+    expect(token(darkBlock, "--on-accent")).toBe(CRASH_THEME.dark.onAccent);
+    expect(token(darkBlock, "--surface-2")).toBe(CRASH_THEME.dark.surface);
   });
   test("light values mirror the root token block", () => {
     const lightBlock = css.slice(0, css.indexOf(":root.theme-dark"));
-    expect(CRASH_THEME.light.bg).toBe(token(lightBlock, "--bg"));
-    expect(CRASH_THEME.light.text).toBe(token(lightBlock, "--text"));
-    expect(CRASH_THEME.light.dim).toBe(token(lightBlock, "--dim"));
-    expect(CRASH_THEME.light.accent).toBe(token(lightBlock, "--accent"));
-    expect(CRASH_THEME.light.surface).toBe(token(lightBlock, "--surface"));
+    expect(token(lightBlock, "--bg")).toBe(CRASH_THEME.light.bg);
+    expect(token(lightBlock, "--text")).toBe(CRASH_THEME.light.text);
+    expect(token(lightBlock, "--dim")).toBe(CRASH_THEME.light.dim);
+    expect(token(lightBlock, "--accent")).toBe(CRASH_THEME.light.accent);
+    expect(token(lightBlock, "--surface")).toBe(CRASH_THEME.light.surface);
   });
   test("no raw hex left in main/hooks colour sites", () => {
     for (const rel of [

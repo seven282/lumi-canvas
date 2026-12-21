@@ -3,7 +3,7 @@ import { defineAction, z } from "@hatch/space-sdk";
 import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { okResponse, type BoardPayload, logActivity, trashOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, batchWithBoardCapacity } from "../shared";
+import { okResponse, type BoardPayload, logActivity, trashOut, parseBoardPayloadTolerant, purgeTrashInternal, MAX_BOARD_NODES, MAX_BOARD_EDGES, nextBoardId, nextNodeId, nextEdgeId, batchWithBoardCapacity, boardCountGuardStatement, assertBoardCountCapacity } from "../shared";
 import { remapDataRefs } from "../core"; import { idSchema } from "../validation";
 export const opsTrashActions = {
   listTrash: defineAction({
@@ -25,9 +25,7 @@ export const opsTrashActions = {
         .orderBy(desc(schema.trashItems.createdAt), desc(schema.trashItems.id))
         .limit(args.limit ?? 100)
         .offset(args.offset ?? 0);
-      const [totalRow] = await db
-        .select({ n: count() })
-        .from(schema.trashItems);
+      const [totalRow] = await db.select({ n: count() }).from(schema.trashItems);
       return {
         total: totalRow?.n ?? rows.length,
         items: rows.map((r) => ({
@@ -238,9 +236,18 @@ export const opsTrashActions = {
       // Atomic capacity guard (fix 275): restoring into an
       // existing board cannot race past the caps; a board
       // recreated in this same batch is payload-bounded.
-      const results = await batchWithBoardCapacity(
-        ctx, targetBoardId, payload.nodes.length, validEdges.length,
-        statements, { requireBoard: boardPreExisted });
+      // #529 recreating a board respects the project ceiling
+      // atomically (count guard first in the same batch).
+      if (!boardPreExisted) statements.unshift(boardCountGuardStatement(ctx) as BatchItem<"sqlite">);
+      let results: unknown[];
+      try {
+        results = await batchWithBoardCapacity(ctx, targetBoardId,
+          payload.nodes.length, validEdges.length, statements,
+          { requireBoard: boardPreExisted });
+      } catch (err) {
+        if (!boardPreExisted) await assertBoardCountCapacity(ctx);
+        throw err;
+      }
       const gone = Array.isArray(results) ? results[results.length - 1] : null;
       if (!Array.isArray(gone) || gone.length === 0) {
         throw new Error("回收站里没有这一项了，可能已在其他设备恢复或彻底删除。");
@@ -268,24 +275,16 @@ export const opsTrashActions = {
     request: z.object({ id: idSchema }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
-      const [item] = await ctx
-        .db<typeof schema>()
-        .select({ title: schema.trashItems.title })
-        .from(schema.trashItems)
-        .where(eq(schema.trashItems.id, args.id))
-        .limit(1);
+      const [item] = await ctx.db<typeof schema>()
+        .select({ title: schema.trashItems.title }).from(schema.trashItems)
+        .where(eq(schema.trashItems.id, args.id)).limit(1);
       // Honest result (review item 104): a missing entry is an
       // error, not a logged false success.
       const purged = await purgeTrashInternal(ctx, args.id);
       if (!purged) {
         throw new Error("回收站里没有这一项了，可能已在其他设备彻底删除。");
       }
-      await logActivity(
-        ctx,
-        null,
-        "彻底删除",
-        `回收站「${item?.title ?? ""}」`,
-      );
+      await logActivity(ctx, null, "彻底删除", `回收站「${item?.title ?? ""}」`);
       ctx.invalidateQueries();
       return { ok: true };
     },
@@ -293,11 +292,7 @@ export const opsTrashActions = {
   emptyTrash: defineAction({
     description: "清空回收站（单次最多 200 项，remaining>0 时再调用续跑），全部彻底删除，无法再恢复。",
     request: z.object({}),
-    response: z.object({
-      purged: z.number(),
-      failed: z.number(),
-      remaining: z.number(),
-    }),
+    response: z.object({ purged: z.number(), failed: z.number(), remaining: z.number() }),
     async handler(ctx) {
       // Batched purge (review item 102): one call handles at most
       // 200 entries and reports purged/failed/remaining, so a big
@@ -308,11 +303,8 @@ export const opsTrashActions = {
         .select({ n: count() })
         .from(schema.trashItems);
       const total = totalRow?.n ?? 0;
-      const rows = await db
-        .select({ id: schema.trashItems.id })
-        .from(schema.trashItems)
-        .orderBy(asc(schema.trashItems.id))
-        .limit(200);
+      const rows = await db.select({ id: schema.trashItems.id })
+        .from(schema.trashItems).orderBy(asc(schema.trashItems.id)).limit(200);
       let purged = 0;
       let failed = 0;
       for (const r of rows) {

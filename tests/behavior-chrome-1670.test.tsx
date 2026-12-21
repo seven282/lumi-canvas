@@ -73,14 +73,14 @@ describe("ui Feedback/Controls/Form/Input/Menu", () => {
     expect(renderToString(<Divider vertical />)).toContain("w-px");
     expect(renderToString(<Spinner />)).toContain('role="status"');
     expect(renderToString(<LoadingState label="加载中" />)).toContain("加载中");
-    const bar = renderToString(<ProgressBar value={0.5} label="进度" />);
+    const bar = renderToString(<ProgressBar pct={50} label="进度" />);
     expect(bar).toContain('role="progressbar"');
     expect(renderToString(<SkeletonRows rows={2} label="骨架" />)).toContain("骨架");
     expect(renderToString(<SkeletonBlock label="块" />)).toContain("块");
     expect(renderToString(<EmptyState title="暂无" hint="先建一张卡" />)).toContain("暂无");
     expect(renderToString(<Toast notice={{ text: "已保存", kind: "success" }} leaving={false} onDismiss={noop} />)).toContain("已保存");
-    expect(renderToString(<FavoriteStar active />)).toContain("svg");
-    expect(renderToString(<FavoriteStar active={false} />)).toContain("svg");
+    expect(renderToString(<FavoriteStar filled />)).toContain("svg");
+    expect(renderToString(<FavoriteStar filled={false} />)).toContain("svg");
   });
   test("Controls/Form 渲染标签与选中态", () => {
     const seg = renderToString(
@@ -105,19 +105,19 @@ describe("ui Feedback/Controls/Form/Input/Menu", () => {
     );
     expect(menu).toContain("打开");
     expect(menu).toContain("删除");
-    expect(renderToString(<ScrollRow aria-label="横滚"><span>一</span><span>二</span></ScrollRow>)).toContain("一");
+    expect(renderToString(<ScrollRow label="横滚"><span>一</span><span>二</span></ScrollRow>)).toContain("一");
     expect(renderToString(<Switch checked label="锁定" onChange={noop} />)).toContain('aria-checked="true"');
     expect(renderToString(<Checkbox checked={false} label="含参考" onChange={noop} />)).toContain("含参考");
     expect(renderToString(<Radio checked label="横屏" name="ori" onChange={noop} />)).toContain("横屏");
-    expect(renderToString(<Slider aria-label="强度" min={0} max={1} step={0.1} value={0.5} onChange={noop} />)).toContain('type="range"');
-    expect(renderToString(<DateField label="截止" value="2026-12-25" onChange={noop} />)).toContain("12月25日");
+    expect(renderToString(<Slider label="强度" min={0} max={1} step={0.1} value={0.5} onChange={noop} />)).toContain('type="range"');
+    expect(renderToString(<DateField ariaLabel="截止" value="2026-12-25" onChange={noop} />)).toContain("12月25日");
   });
   test("LinkifiedText 只链 http(s)，Dialog 三件套", () => {
-    const html = renderToString(<LinkifiedText text="见 https://example.com/a 与 javascript:alert(1)" onNotice={noop} />);
+    const html = renderToString(<LinkifiedText text="见 https://example.com/a 与 javascript:alert(1)" onBlocked={noop} />);
     expect(html).toContain('href="https://example.com/a"');
     expect(html).not.toContain('href="javascript:');
     const dlg = renderToString(
-      <DialogShell onClose={noop}><DialogPanel aria-label="设置"><DialogHeader title="设置" onClose={noop} />体</DialogPanel></DialogShell>,
+      <DialogShell onClose={noop}><DialogPanel aria-label="设置"><DialogHeader title="设置" closeLabel="关闭" onClose={noop} />体</DialogPanel></DialogShell>,
     );
     expect(dlg).toContain("设置");
     expect(dlg).toContain("体");

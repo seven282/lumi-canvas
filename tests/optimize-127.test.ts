@@ -126,11 +126,11 @@ describe("generation strength", () => {
     expect(strengthLabel(100)).toBe("很强");
   });
   test("apply is idempotent and strip removes phrases", () => {
-    const once = applyGenStrength("小鹿", { referenceWeight: 100, styleStrength: 90 }, true);
-    const twice = applyGenStrength(once, { referenceWeight: 100, styleStrength: 90 }, true);
+    const once = applyGenStrength("小鹿", { referenceWeight: 100, styleStrength: 90, styleRefWeight: 50 }, true);
+    const twice = applyGenStrength(once, { referenceWeight: 100, styleStrength: 90, styleRefWeight: 50 }, true);
     expect(twice).toBe(once);
     expect(stripGenStrength(once)).toBe("小鹿");
-    const changed = applyGenStrength(once, { referenceWeight: 10, styleStrength: 50 }, true);
+    const changed = applyGenStrength(once, { referenceWeight: 10, styleStrength: 50, styleRefWeight: 50 }, true);
     expect(changed).toContain("loose inspiration");
     expect(changed).not.toContain("exactly");
   });
@@ -264,7 +264,7 @@ describe("shot numbering rules", () => {
 });
 
 describe("bilingual subtitles", () => {
-  const shots = [
+  const shots: { durationSec: number; data: Record<string, string>; audios: { data: Record<string, string> }[] }[] = [
     { durationSec: 3, data: { dialogue: "你好，小鹿", dialogueEn: "Hello, Lumi" }, audios: [] },
     { durationSec: 3, data: { dialogue: "走吧" }, audios: [] },
     { durationSec: 3, data: {}, audios: [] },

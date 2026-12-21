@@ -276,7 +276,7 @@ describe("stripLeadingTitle （卡内双重标题）", () => {
 });
 
 describe("resolveCodeExportTarget （选中导出不偷换卡）", () => {
-  const ui = { id: 1, kind: "ui", title: "健康 App 首页", imageUrl: null };
+  const ui: { id: number; kind: string; title: string; imageUrl: string | null } = { id: 1, kind: "ui", title: "健康 App 首页", imageUrl: null };
   const ui2 = { id: 2, kind: "ui", title: "数据页", imageUrl: null };
   const visual = { id: 3, kind: "image", title: "青禾健康 · 首页视觉稿", imageUrl: "/img/3" };
   const note = { id: 4, kind: "note", title: "方案说明", imageUrl: null };

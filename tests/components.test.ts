@@ -341,4 +341,10 @@ describe("tokens and icons are single-source", () => {
       expect(read(file).includes("<svg")).toBe(false);
     }
   });
+  test("API Key 无眼睛切换，始终遮蔽不回显 (v1.6.78)", () => {
+    const src = read("client/src/components/panels/AiModelSettings.tsx");
+    expect(src.includes("showKey")).toBe(false);
+    expect(src.includes("EyeOff")).toBe(false);
+    expect(src.includes('type="password"')).toBe(true);
+  });
 });

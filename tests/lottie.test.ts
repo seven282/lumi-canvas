@@ -162,7 +162,7 @@ describe("HTML player page", () => {
 
 describe("selected-card export target", () => {
   test("selected Lottie card exports itself, never another frame", () => {
-    const ui = { id: 1, kind: "ui", title: "首页", imageUrl: null };
+    const ui: { id: number; kind: string; title: string; imageUrl: string | null } = { id: 1, kind: "ui", title: "首页", imageUrl: null };
     const lot = { id: 2, kind: "lottie", title: "加载", imageUrl: "/blob/x.json" };
     expect(resolveCodeExportTarget([lot], [ui])).toEqual({
       mode: "selected-lottie",

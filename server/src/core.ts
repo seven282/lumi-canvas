@@ -1,4 +1,8 @@
 // Pure server core: input validation at the action boundary.
+/** Shared user-facing board errors (#512/#521: one zh line each,
+ * reused instead of re-typed per action file). */
+export const BOARD_GONE_MSG = "这个项目不存在了，可能已在其他设备删除。";
+export const BOARD_BUSY_MSG = "画布正在被其他设备编辑，稍等几秒再试。";
 // No DB, no ctx — everything here is unit/security-tested in
 // tests/ (bun test). actions.ts wires these into handlers.
 import { z } from "@hatch/space-sdk";

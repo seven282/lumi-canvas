@@ -11,7 +11,7 @@ export { assertBoardExists, parseBoardPayloadTolerant } from "./payload-repair";
 export { assertBoardCapacity, boardRevGuardStatement, assertTemplateCapacity, casUpdateNode, pruneRetention, RETENTION_CAPS, touchBoardStatement, touchBoardsStatement, boardCapacityGuardStatement, batchWithBoardCapacity, boardCountGuardStatement, batchWithBoardCountCap, assertBoardCountCapacity, templateCountGuardStatement, batchWithTemplateCap, MAX_BOARDS, MAX_BOOKMARKS_PER_BOARD, templateBlobKeys, reclaimBlobs, detachedCleanup, sweepOrphanBlobs, type PruneResult } from "./board-guard";
 import { detachedCleanup, reclaimBlobs } from "./board-guard";
 import { captureBoardPayload, rowToFull } from "./shared-board-state";
-export { kindSchema, fullNodeSchema, fullEdgeSchema, captureBoardPayload, replaceBoardStateInternal, rowToFull, type FullNode, type FullEdge, type BoardPayload } from "./shared-board-state";
+export { kindSchema, fullNodeSchema, fullEdgeSchema, captureBoardPayload, captureBoardState, replaceBoardStateInternal, rowToFull, type FullNode, type FullEdge, type BoardPayload } from "./shared-board-state";
 import { kindSchema } from "./shared-board-state";
 export { NodeNotFoundError, getNodeRow, getNodeRowOrNull, type NodeRow } from "./node-row";
 import type { NodeRow } from "./node-row";

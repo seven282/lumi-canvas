@@ -176,7 +176,7 @@ describe("BYOK action 行为 v1.6.41", () => {
     const saved = await call(aiModelActions.saveAiModel, ctx, config());
     const seen: { url: string; body: string }[] = [];
     setByokFetchForTest(async (url, init) => {
-      seen.push({ url, body: init.body });
+      seen.push({ url, body: init.body ?? "" });
       return {
         ok: true, status: 200,
         json: async () => ({ choices: [{ message: { content: "pong" } }] }),

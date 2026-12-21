@@ -91,7 +91,7 @@ describe("useCanvasDerived 可见性裁剪与连线几何", () => {
         setEdgeLabelDraft: () => {},
         setSelectedEdgeId: () => {},
         setSelectedId: () => {},
-        showNotice: (t) => notices.push(t),
+        showNotice: (t: string) => notices.push(t),
         smoothMode: false,
         toggleSmoothMode: () => {},
         viewport: { x: 0, y: 0, k: 1 },

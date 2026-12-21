@@ -7,6 +7,7 @@ import { describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { applyMigrations } from "./migration-harness";
+import { callAction } from "./action-call";
 import { Actions } from "../server/src/actions";
 import { placeAuxCards } from "../server/src/actions/subject-aux";
 
@@ -91,18 +92,7 @@ function racingCtx(base: Ctx): Ctx {
   return { ...base, db: () => db as never };
 }
 
-type AnyAction = {
-  request: { parse: (args: unknown) => never };
-  handler: (ctx: never, args: never) => Promise<never>;
-};
-const call = async (
-  action: unknown,
-  ctx: unknown,
-  args: unknown,
-): Promise<any> => {
-  const a = action as AnyAction;
-  return a.handler(ctx as never, a.request.parse(args));
-};
+const call = callAction;
 
 const nodeArgs = (boardId: number, title: string, x = 0) => ({
   boardId, kind: "note", title, x, y: 0, w: 260, h: 200,
@@ -153,7 +143,7 @@ describe("267 rev bump rides in the same batch as the write", () => {
     expect(inserted.edges).toHaveLength(2);
     expect(await revOf(ctx, boardId)).toBe(6);
 
-    const labelEdgeId = inserted.edges[0].id;
+    const labelEdgeId = inserted.edges[0]!.id;
     const delEdge = await call(Actions.deleteEdge, ctx, { id: labelEdgeId });
     expect(delEdge.deleted).toBe(true);
     expect(await revOf(ctx, boardId)).toBe(7);
@@ -205,8 +195,8 @@ describe("268 concurrent delete/restore cannot duplicate", () => {
     const { boardId, nodes } = await boardWithNodes(ctx, ["甲", "乙"]);
     const race = racingCtx(ctx);
     const [r1, r2] = await Promise.all([
-      call(Actions.deleteNode, race, { id: nodes[0].id }),
-      call(Actions.deleteNode, race, { id: nodes[0].id }),
+      call(Actions.deleteNode, race, { id: nodes[0]!.id }),
+      call(Actions.deleteNode, race, { id: nodes[0]!.id }),
     ]);
     expect([r1.deleted, r2.deleted].sort()).toEqual([false, true]);
     const trash = await call(Actions.listTrash, ctx, {});
@@ -218,7 +208,7 @@ describe("268 concurrent delete/restore cannot duplicate", () => {
   test("double deleteNodes: loser reports 0 after retry, one trash entry", async () => {
     const ctx = makeCtx();
     const { nodes } = await boardWithNodes(ctx, ["甲", "乙", "丙"]);
-    const ids = [nodes[0].id, nodes[1].id];
+    const ids = [nodes[0]!.id, nodes[1]!.id];
     const race = racingCtx(ctx);
     const [r1, r2] = await Promise.all([
       call(Actions.deleteNodes, race, { ids }),
@@ -246,11 +236,11 @@ describe("268 concurrent delete/restore cannot duplicate", () => {
     const ctx = makeCtx();
     const { boardId, nodes } = await boardWithNodes(ctx, ["甲", "乙"]);
     await call(Actions.createEdge, ctx, {
-      boardId, fromId: nodes[0].id, toId: nodes[1].id,
+      boardId, fromId: nodes[0]!.id, toId: nodes[1]!.id,
     });
     await call(Actions.deleteBoard, ctx, { id: boardId });
     const trash = await call(Actions.listTrash, ctx, {});
-    const trashId = trash.items[0].id;
+    const trashId = trash.items[0]!.id;
     const race = racingCtx(ctx);
     const settled = await Promise.allSettled([
       call(Actions.restoreTrash, race, { id: trashId }),
@@ -272,7 +262,7 @@ describe("269 placeAuxCards leaves no orphans on CAS loss", () => {
   test("subject edited between read and batch: throws, no aux cards/edges", async () => {
     const ctx = makeCtx();
     const { boardId, nodes } = await boardWithNodes(ctx, ["主体"]);
-    const subject = nodes[0];
+    const subject = nodes[0]!;
     // Wrap batch: land a concurrent subject edit first.
     const realDb = ctx.db() as unknown as Record<string, unknown>;
     const runBatch = realDb.batch as (s: unknown[]) => Promise<unknown>;
@@ -313,7 +303,7 @@ describe("269 placeAuxCards leaves no orphans on CAS loss", () => {
     const { boardId, nodes } = await boardWithNodes(ctx, ["主体"]);
     const before = await revOf(ctx, boardId);
     const placed = await placeAuxCards(ctx as never, {
-      boardId, subjectId: nodes[0].id, subjectTitle: "主体",
+      boardId, subjectId: nodes[0]!.id, subjectTitle: "主体",
       subjectData: {}, x: 0, y: 0, subjectW: 260, zBase: 10,
       auxImages: [{ title: "辅助", imageBlobKey: "aux/1.png", thumbBlobKey: null }],
       touchBoardId: boardId,
@@ -323,8 +313,8 @@ describe("269 placeAuxCards leaves no orphans on CAS loss", () => {
     expect(board.nodes).toHaveLength(2);
     expect(board.edges).toHaveLength(1);
     expect(board.rev).toBe(before + 1);
-    const subject = board.nodes.find((n: any) => n.id === nodes[0].id);
-    expect(subject.data.refIds).toBe(String(placed.auxNodes[0].id));
+    const subject = board.nodes.find((n) => n.id === nodes[0]?.id);
+    expect(subject?.data.refIds).toBe(String(placed.auxNodes[0]?.id));
   });
 });
 
@@ -332,7 +322,7 @@ describe("270 payload budgets + negative clone sourceId", () => {
   test("cloneNodes accepts negative temp sourceIds (size-extend contract)", async () => {
     const ctx = makeCtx();
     const { boardId, nodes } = await boardWithNodes(ctx, ["原卡"]);
-    const src = nodes[0];
+    const src = nodes[0]!;
     const full = {
       id: src.id, kind: src.kind, title: src.title, x: src.x, y: src.y,
       w: src.w, h: src.h, z: src.z, color: src.color, data: {},
@@ -350,12 +340,12 @@ describe("270 payload budgets + negative clone sourceId", () => {
     });
     expect(cloned.nodes).toHaveLength(2);
     expect(cloned.edges).toHaveLength(1);
-    expect(cloned.edges[0].fromId).toBe(cloned.nodes[0].id);
-    expect(cloned.edges[0].toId).toBe(cloned.nodes[1].id);
+    expect(cloned.edges[0]!.fromId).toBe(cloned.nodes[0]!.id);
+    expect(cloned.edges[0]!.toId).toBe(cloned.nodes[1]!.id);
     expect(await revOf(ctx, boardId)).toBe(before + 1);
     // Zero stays invalid.
     expect(() =>
-      (Actions.cloneNodes as AnyAction).request.parse({
+      Actions.cloneNodes.request.parse({
         boardId, nodes: [{ ...full, sourceId: 0 }], edges: [],
       }),
     ).toThrow();
@@ -367,7 +357,7 @@ describe("270 payload budgets + negative clone sourceId", () => {
       id: i + 1, data: { uiDesign: big },
     }));
     expect(() =>
-      (Actions.batchUpdateNodes as AnyAction).request.parse({ updates }),
+      Actions.batchUpdateNodes.request.parse({ updates }),
     ).toThrow();
   });
 
@@ -378,7 +368,7 @@ describe("270 payload budgets + negative clone sourceId", () => {
       z: 1, color: "orange", data: { uiDesign: big },
     }));
     expect(() =>
-      (Actions.importBoard as AnyAction).request.parse({
+      Actions.importBoard.request.parse({
         name: "导入", nodes, edges: [],
       }),
     ).toThrow();
@@ -388,9 +378,9 @@ describe("270 payload budgets + negative clone sourceId", () => {
     const ctx = makeCtx();
     const { boardId, nodes } = await boardWithNodes(ctx, ["甲"]);
     await call(Actions.batchUpdateNodes, ctx, {
-      updates: [{ id: nodes[0].id, x: 42, data: { note: "ok" }, expectedUpdatedAt: nodes[0].updatedAt }],
+      updates: [{ id: nodes[0]!.id, x: 42, data: { note: "ok" }, expectedUpdatedAt: nodes[0]!.updatedAt }],
     });
     const board = await call(Actions.getBoard, ctx, { boardId });
-    expect(board.nodes[0].x).toBe(42);
+    expect(board.nodes[0]!.x).toBe(42);
   });
 });

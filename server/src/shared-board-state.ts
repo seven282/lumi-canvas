@@ -6,7 +6,7 @@ import type { Ctx } from "@hatch/space-sdk";
 import { asc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
-import { clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, parseData, SERVER_OWNED_DATA_KEYS } from "./core";
+import { clampCardH, clampCardW, clampCoord, clampData, clampTitle, clampZOrder, parseData, SERVER_OWNED_DATA_KEYS, BOARD_GONE_MSG, BOARD_BUSY_MSG } from "./core";
 import { assertBoardExists } from "./payload-repair";
 import { boardRevGuardStatement } from "./board-guard";
 import { MAX_BOARD_EDGES, MAX_BOARD_NODES } from "./shared-blobs";
@@ -43,7 +43,21 @@ export async function captureBoardPayload(
   ctx: Ctx,
   boardId: number,
 ): Promise<BoardPayload> {
+  return (await captureBoardState(ctx, boardId)).payload;
+}
+
+/** #512 rev sandwich: rev read before AND after the node/edge
+ * reads; a concurrent edit in between retries (bounded) instead
+ * of snapshotting/trashing a torn half-old half-new board. */
+export async function captureBoardState(
+  ctx: Ctx,
+  boardId: number,
+): Promise<{ payload: BoardPayload; rev: number }> {
   const db = ctx.db<typeof schema>();
+  for (let attempt = 0; ; attempt++) {
+  const [before] = await db.select({ rev: schema.boards.rev })
+    .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
+  if (!before) throw new Error(BOARD_GONE_MSG);
   // Bounded capture (review 141): fetch cap+1 and refuse a board
   // past the whole-board limits instead of serialising an
   // unbounded payload into a snapshot/trash row (truncated
@@ -63,13 +77,25 @@ export async function captureBoardPayload(
       `这个项目超过整板上限（${MAX_BOARD_NODES} 张卡 / ${MAX_BOARD_EDGES} 条连线），无法完整保存版本。先拆分项目再操作。`,
     );
   }
+  const [after] = await db.select({ rev: schema.boards.rev })
+    .from(schema.boards).where(eq(schema.boards.id, boardId)).limit(1);
+  if (!after || after.rev !== before.rev) {
+    if (attempt >= 2) {
+      throw new Error(BOARD_BUSY_MSG);
+    }
+    continue;
+  }
   return {
-    nodes: nodeRows.map(rowToFull),
-    edges: edgeRows.map((e) => ({
-      id: e.id, fromId: e.fromId, toId: e.toId,
-      label: (e.label ?? "").slice(0, 60),
-    })),
+    rev: before.rev,
+    payload: {
+      nodes: nodeRows.map(rowToFull),
+      edges: edgeRows.map((e) => ({
+        id: e.id, fromId: e.fromId, toId: e.toId,
+        label: (e.label ?? "").slice(0, 60),
+      })),
+    },
   };
+  }
 }
 
 /**

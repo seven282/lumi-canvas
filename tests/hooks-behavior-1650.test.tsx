@@ -14,7 +14,7 @@ import { usePresentation } from "../client/src/hooks/usePresentation";
 import { useCanvasZoom } from "../client/src/hooks/useCanvasZoom";
 import { useCoalescedDragMove } from "../client/src/hooks/useCoalescedDragMove";
 import { useLayers } from "../client/src/hooks/useLayers";
-import type { CanvasEdge, CanvasNode } from "../client/src/lib/types";
+import type { CanvasNode } from "../client/src/lib/types";
 
 function probe<T>(useHook: () => T): T {
   let captured: T | undefined;
@@ -36,9 +36,6 @@ function node(patch: Partial<CanvasNode>): CanvasNode {
     ...patch,
   } as CanvasNode;
 }
-
-const edge = (id: number, fromId: number, toId: number): CanvasEdge =>
-  ({ id, boardId: 1, fromId, toId, label: "" }) as CanvasEdge;
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
@@ -220,7 +217,7 @@ describe("useLayers 图层顺序/锁定/卡内图层", () => {
     const batch: unknown[] = [];
     const updates: unknown[] = [];
     const notices: string[] = [];
-    const selected: unknown[] = [];
+    const selected: [string, unknown][] = [];
     const api = probe(() =>
       useLayers({
         batchUpdateNodes: { mutate: (v: unknown) => batch.push(v) } as never,

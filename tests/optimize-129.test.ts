@@ -56,7 +56,7 @@ import {
 } from "../server/src/validation";
 
 describe("画布：卡片状态标记与演示模式", () => {
-  const node = (kind: string, status = "") => ({
+  const node = (kind: string, status = ""): { kind: string; data: Record<string, string> } => ({
     kind,
     data: status ? { status } : {},
   });
@@ -145,7 +145,7 @@ describe("生成：提示词评分与批量改尺寸", () => {
     expect(genOrientationOf({})).toBeNull();
   });
   test("批量改尺寸：比例对、面积近似、未知预设不动", () => {
-    const targets = [
+    const targets: { id: number; w: number; h: number; data: Record<string, string> }[] = [
       { id: 1, w: 300, h: 300, data: { tags: "夜景" } },
       { id: 2, w: 200, h: 400, data: {} },
     ];
@@ -270,7 +270,7 @@ describe("视频：镜头清单打印版与台词字数统计", () => {
     expect(dialogueChars("")).toBe(0);
   });
   test("统计汇总：总字数、超时镜、最长镜", () => {
-    const shots = [
+    const shots: { title: string; data: Record<string, string> }[] = [
       { title: "开场", data: { dialogue: "早上好呀", duration: "3" } },
       { title: "长台词", data: { dialogue: "这是一句很长很长的台词需要说很久很久", duration: "2" } },
       { title: "无台词", data: { duration: "4" } },

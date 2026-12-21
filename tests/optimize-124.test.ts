@@ -32,7 +32,6 @@ import {
   exportPreflight,
 } from "../client/src/lib/video-rhythm";
 import {
-  DUPLICATE_NEAR_DISTANCE,
   GEN_PRESETS_CAP,
   INSPECTOR_DEFAULT_W,
 } from "../client/src/lib/constants";
