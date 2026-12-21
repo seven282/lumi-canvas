@@ -30,8 +30,9 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
   // Duplicate detection: shared blobs, then perceptual hash.
   const detectDuplicates = useCallback(async () => {
     const imageNodes = nodes.filter((n) => hasCardImage(n));
+    const scope = boardQuery.data?.truncated ? "（只检测已加载视口）" : "";
     if (imageNodes.length < 2) {
-      showNotice("图片卡还不到两张，没有可检测的重复");
+      showNotice(`图片卡还不到两张，没有可检测的重复${scope}`);
       return;
     }
     setDuplicateBusy(true);
@@ -105,13 +106,13 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
       setDuplicateGroups(dupes);
       showNotice(
         dupes.length > 0
-          ? `发现 ${dupes.length} 组重复图片，面板里可清理`
-          : "没有发现重复图片",
+          ? `发现 ${dupes.length} 组重复图片，面板里可清理${scope}`
+          : `没有发现重复图片${scope}`,
       );
     } finally {
       setDuplicateBusy(false);
     }
-  }, [nodes, showNotice]);
+  }, [nodes, showNotice, boardQuery.data?.truncated]);
 
   const logClient = useCallback(
     (action: string, detail: string) => {
@@ -178,29 +179,30 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     [activeBoardId, duplicateMerging, edges, invalidateBoard, patchBoard, logClient, showNotice],
   );
 
-  const focusNode = useCallback(
-    (node: CanvasNode) => {
-      if (isHidden(node)) {
-        updateNode.mutate({ id: node.id, data: { ...node.data, hidden: "" }, });
-      }
+  const focusBox = useCallback(
+    (box: Pick<CanvasNode, "x" | "y" | "w" | "h">, id: number) => {
       const el = canvasRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const k = clamp(viewport.k, 0.7, 1.1);
-      animateViewport({
-        k,
-        x: rect.width / 2 - (node.x + node.w / 2) * k,
-        // Phones: sheet covers bottom ~62%; centre in strip.
-        y:
-          (window.innerWidth < 640 ? rect.height * 0.2 : rect.height / 2) -
-          (node.y + node.h / 2) * k,
-      });
-      setSelectedId(node.id);
+      animateViewport({ k,
+        x: rect.width / 2 - (box.x + box.w / 2) * k,
+        y: (window.innerWidth < 640 ? rect.height * 0.2 : rect.height / 2) -
+          (box.y + box.h / 2) * k });
+      setSelectedId(id);
       setSelectedEdgeId(null);
-      setHighlightId(node.id);
-      window.setTimeout(() => setHighlightId((cur) => (cur === node.id ? null : cur)), 1900,);
+      setHighlightId(id);
+      window.setTimeout(() => setHighlightId((cur) => (cur === id ? null : cur)), 1900,);
     },
-    [viewport.k, animateViewport, setSelectedId, updateNode],
+    [viewport.k, animateViewport, setSelectedId],
+  );
+  const focusNode = useCallback(
+    (node: CanvasNode) => {
+      if (isHidden(node))
+        updateNode.mutate({ id: node.id, data: { ...node.data, hidden: "" }, });
+      focusBox(node, node.id);
+    },
+    [focusBox, updateNode],
   );
 
   // 最近使用 for the search palette's empty-query view.
@@ -228,32 +230,44 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     });
   }, [selectedId, activeBoardId]);
 
-  // Cross-board jump from global search: switch board, then focus the card once its board data has landed.
+  // Search jump via geometry so pan sync loads non-resident card.
   useEffect(() => {
     const pending = pendingFocusRef.current;
-    if (!pending || pending.boardId !== activeBoardId) return;
+    if (!pending || pending.boardId !== activeBoardId || boardQuery.isPending) return;
     const node = nodeById.get(pending.nodeId);
-    if (!node) return;
-    pendingFocusRef.current = null;
-    const t = window.setTimeout(() => focusNode(node), 80);
-    return () => window.clearTimeout(t);
-  }, [activeBoardId, nodeById, focusNode]);
+    if (node) {
+      pendingFocusRef.current = null;
+      const t = window.setTimeout(() => focusNode(node), 80);
+      return () => window.clearTimeout(t);
+    }
+    if (pending.box && !pending.moved) {
+      pending.moved = true;
+      focusBox(pending.box, pending.nodeId);
+    } else if (!pending.box) {
+      pendingFocusRef.current = null;
+      showNotice("这张卡不在已加载视口，搜到后点资产结果可定位", { kind: "info" });
+    }
+  }, [activeBoardId, nodeById, focusNode, focusBox, boardQuery.isPending, showNotice]);
 
   const jumpToCard = useCallback(
-    (boardId: number, nodeId: number) => {
+    (boardId: number, nodeId: number, box?: Pick<CanvasNode, "x" | "y" | "w" | "h">) => {
       setShowSearch(false);
       if (boardId === activeBoardId) {
         const node = nodeById.get(nodeId);
         if (node) focusNode(node);
+        else if (box) {
+          pendingFocusRef.current = { boardId, nodeId, box, moved: true };
+          focusBox(box, nodeId);
+        } else showNotice("这张卡不在已加载视口，搜到后点资产结果可定位", { kind: "info" });
         return;
       }
-      pendingFocusRef.current = { boardId, nodeId };
+      pendingFocusRef.current = { boardId, nodeId, box };
       setBoardId(boardId);
       setSelectedId(null);
       setSelectedEdgeId(null);
       setConnectFromId(null);
     },
-    [activeBoardId, nodeById, focusNode, setSelectedId],
+    [activeBoardId, nodeById, focusNode, focusBox, setSelectedId, showNotice],
   );
 
   // Step search hits with smooth focus; on phones close the asset panel first, capsule carries navigation.
@@ -281,7 +295,8 @@ export function useBoardFocus(props: BoardActionsProps & { mutations: ReturnType
     if (nodes.length > 0) {
       setStaggerBoardId(activeBoardId);
       const t = window.setTimeout(() => setStaggerBoardId(null), 900);
-      const raf = requestAnimationFrame(() => fitAll(false));
+      const raf = boardQuery.data?.truncated ? 0
+        : requestAnimationFrame(() => fitAll(false));
       return () => {
         window.clearTimeout(t);
         cancelAnimationFrame(raf);

@@ -41,7 +41,7 @@ export function GlobalSearch(props: {
   recent: { boardId: number; nodeId: number; title: string; kind: Kind; ts: number }[];
   readOnly: boolean;
   onClose: () => void;
-  onJump: (boardId: number, nodeId: number) => void;
+  onJump: (boardId: number, nodeId: number, box?: Pick<CanvasNode, "x" | "y" | "w" | "h">) => void;
   onSwitchBoard: (boardId: number) => void;
   onInsert: (libraryId: number) => void;
   commands: { label: string; keywords: string; run: () => void }[];
@@ -211,7 +211,7 @@ export function GlobalSearch(props: {
       if (smart.length > 0) out.push({ label: "智能建议", items: smart });
     }
     const others = (library.data?.items ?? [])
-      .filter((item) => item.boardId !== props.activeBoardId)
+      .filter((item) => item.boardId !== props.activeBoardId || !byId.has(item.id))
       .filter((item) =>
         matchesAllTerms(
           [item.title, item.boardName, item.category, item.tags, item.summary].join(" "),
@@ -229,12 +229,12 @@ export function GlobalSearch(props: {
           subtitle: `${KIND_META[item.kind].label} · ${item.boardName}${item.summary ? ` · ${item.summary.slice(0, 40)}` : ""}`,
           icon: KIND_META[item.kind].icon,
           imageUrl: item.imageUrl,
-          run: () => props.onJump(item.boardId, item.id),
-          insertId: item.id,
+          run: () => props.onJump(item.boardId, item.id, item),
+          insertId: item.boardId === props.activeBoardId ? undefined : item.id,
         }),
       );
     if (others.length > 0)
-      out.push({ label: "其他项目资产（点开跳转原卡）", items: others });
+      out.push({ label: "资产（点开跳转原卡）", items: others });
     const boardHits = props.boards
       .filter((b) => matchesAllTerms(b.name, q, ""))
       .map(

@@ -2,8 +2,8 @@ import { api } from "../api";
 import { type OfflineQueueEntry, parseOfflineQueue } from "../lib/reliability";
 import { writeSavedBoardId } from "../lib/prefs";
 import { offlineCacheCapFor, parseOfflineCache, shouldLoadOfflineCache, type OfflineCache } from "../lib/offline-cache";
-import { BOARD_FILL_MAX_BYTES, BOARD_FILL_MAX_NODES, fetchBoardPaged, isBigBoard, sliceToBoardData } from "../lib/viewport-merge";
-import type { Board, CanvasEdge, CanvasNode, NodeMap } from "../lib/types";
+import { fetchViewportSlice, isBigBoard, mergeViewportSlice, recordViewportPerf, sliceToBoardData, visibleWorldRect } from "../lib/viewport-merge";
+import type { Board, BoardData, CanvasEdge, CanvasNode, NodeMap, Viewport } from "../lib/types";
 import { usePresence } from "./usePresence";
 import { fetchAllPages } from "../lib/paging";
 import { reconcileNodeIndex, reconcileNodes, type NodesCache } from "../lib/node-index";
@@ -45,14 +45,19 @@ export function useWorkspaceData(props: {
   showMoreTools: boolean;
   showNotice: ShowNotice;
   showTopMore: boolean;
+  viewport: Viewport;
+  canvasSize: { w: number; h: number };
+  setViewport: Dispatch<SetStateAction<Viewport>>;
 }) {
   const {
     boardId, boardOpenMs, boardOpenStartRef, connectFromId, isOnline, mutating,
     openPanel, overrides, readOnlyManual, selectedId, selectedIds, setBoardId,
     setBoardOpenMs, setOpenPanel, setOverrides, showAiChat, showAssets,
     showBoards, showBookmarks, showExportMenu, showHelp, showMoreTools, showNotice,
-    showTopMore,
+    showTopMore, viewport, canvasSize, setViewport,
   } = props;
+  const viewRef = useRef({ viewport, canvasSize });
+  viewRef.current = { viewport, canvasSize };
   const [offlineQueue, setOfflineQueue] = useState<OfflineQueueEntry[]>(() => {
     try {
       return parseOfflineQueue(window.localStorage.getItem("canvas-offline-queue-v1"),);
@@ -155,65 +160,51 @@ export function useWorkspaceData(props: {
   // first board once the list lands.
   const queryBoardId = activeBoardId ?? boardId;
   const queryClient = useQueryClient();
-  // 472: big board slice-first, fill behind (read-only until then).
-  // #517 fill is paged (not one getBoard payload), capped by
-  // nodes/bytes, and aborted on board switch; above the cap the
-  // board stays viewport-incremental (pan sync + on-demand export).
-  const [fillingBoardId, setFillingBoardId] = useState<number | null>(null);
-  const fillAbortRef = useRef<{ boardId: number; ctrl: AbortController } | null>(null);
-  useEffect(() => {
-    // 切板取消: a fill for a board no longer active stops paging.
-    if (fillAbortRef.current && fillAbortRef.current.boardId !== activeBoardId) {
-      fillAbortRef.current.ctrl.abort();
-      fillAbortRef.current = null;
-      setFillingBoardId((v) => (v === activeBoardId ? v : null));
-    }
-  }, [activeBoardId]);
-  useEffect(() => () => fillAbortRef.current?.ctrl.abort(), []);
+  // 大板全量视口化: viewport only, pan increments, far evict; no background fill.
   const boardQuery = useQuery({
     queryKey: ["board", queryBoardId],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const id = queryBoardId ?? 0;
       let known = activeBoard?.id === id ? activeBoard.nodeCount : null;
       if (known == null) {
         try {
           const [sid, count] = (window.localStorage.getItem("canvas-board-count") ?? "").split(":");
           if (Number(sid) === id && Number.isFinite(Number(count))) known = Number(count);
-        } catch { /* storage unavailable: slice probe below */ }
+        } catch { /* storage unavailable: anchor probe below */ }
       }
-      // Known-small or already-cached boards keep the whole-board
-      // path (refetch reconcile after mutations needs it).
       if (known != null && !isBigBoard(known)) return api.getBoard({ boardId: id });
-      if (queryClient.getQueryData(["board", id])) return api.getBoard({ boardId: id });
-      // Big or unknown size: slice first — the slice itself reports
-      // totalNodes, so unknown never goes straight to whole-board.
-      const slice = await api.getBoardViewport({ boardId: id,
+      const cached = queryClient.getQueryData<BoardData>(["board", id]);
+      const { viewport: vp, canvasSize: size } = viewRef.current;
+      if (cached && !cached.truncated) return api.getBoard({ boardId: id });
+      if (cached?.truncated) {
+        // Viewport refetch: visible rect merge, never whole board.
+        const rect = visibleWorldRect(vp, size);
+        const { slice, complete } = await fetchViewportSlice(
+          (offset, excludeEdgeIds) => api.getBoardViewport(
+            { boardId: id, ...rect, limit: 500, offset, excludeEdgeIds }),
+          4, signal);
+        if (slice.rev < cached.rev) return cached;
+        return mergeViewportSlice(cached, slice, rect, complete);
+      }
+      // Anchor card reports total; small boards take whole path.
+      const anchor = await api.getBoardViewport({ boardId: id,
         minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
-        limit: 300, offset: 0, recentFirst: true });
-      const sliceData = sliceToBoardData(slice);
-      if (!sliceData.truncated) return sliceData; // probe was complete
-      if (!isBigBoard(slice.totalNodes)) return api.getBoard({ boardId: id });
-      if (slice.totalNodes > BOARD_FILL_MAX_NODES) return sliceData; // capped: viewport-incremental
-      fillAbortRef.current?.ctrl.abort();
-      const ctrl = new AbortController();
-      fillAbortRef.current = { boardId: id, ctrl };
-      setFillingBoardId(id);
-      void fetchBoardPaged(
-        (offset, excludeEdgeIds) => api.getBoardViewport({ boardId: id,
-          minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
-          limit: 300, offset, recentFirst: true, excludeEdgeIds }),
-        { initial: slice, signal: ctrl.signal,
-          maxNodes: BOARD_FILL_MAX_NODES, maxBytes: BOARD_FILL_MAX_BYTES },
-      ).then(({ data, complete }) => {
-        if (!complete || ctrl.signal.aborted) return; // capped/rev-moved: slice + warning
-        const cur = queryClient.getQueryData<{ rev: number }>(["board", id]);
-        if (cur?.rev === slice.rev) queryClient.setQueryData(["board", id], data);
-      }).catch(() => undefined) // aborted / page failed: slice stays, pan sync continues
-        .finally(() => {
-          if (fillAbortRef.current?.ctrl === ctrl) fillAbortRef.current = null;
-          setFillingBoardId((v) => (v === id ? null : v));
-        });
-      return sliceData;
+        limit: 1, offset: 0, recentFirst: true });
+      if (!isBigBoard(anchor.totalNodes)) return api.getBoard({ boardId: id });
+      const first = anchor.nodes[0];
+      const k = Math.min(1, Math.max(0.35, vp.k || 1));
+      const centred: Viewport = first
+        ? { k, x: size.w / 2 - (first.x + first.w / 2) * k,
+            y: size.h / 2 - (first.y + first.h / 2) * k }
+        : vp;
+      if (first) setViewport(centred);
+      const rect = visibleWorldRect(centred, size);
+      const { slice } = await fetchViewportSlice(
+        (offset, excludeEdgeIds) => api.getBoardViewport(
+          { boardId: id, ...rect, limit: 500, offset, excludeEdgeIds }),
+        4, signal);
+      recordViewportPerf({ firstScreenCards: slice.nodes.length });
+      return sliceToBoardData(slice);
     },
     enabled: queryBoardId != null,
     ...BOARD_QUERY_OPTIONS,
@@ -261,14 +252,13 @@ export function useWorkspaceData(props: {
   useEffect(() => {
     const data = boardQuery.data;
     if (!data?.truncated || activeBoardId == null) return;
-    if (fillingBoardId === activeBoardId) return; // 472 slice, fill in flight
     if (truncatedWarnedRef.current === activeBoardId) return;
     truncatedWarnedRef.current = activeBoardId;
     showNotice(
-      `这个项目太大了（共 ${data.totalNodes} 张卡 / ${data.totalEdges} 条连线），只加载了前 ${data.nodes.length} 张卡。先拆分项目再继续编辑，避免没加载的卡被覆盖。`,
-      { kind: "error" },
+      `大项目已按视口加载（共 ${data.totalNodes} 张卡，当前 ${data.nodes.length} 张）：平移缩放自动增量加载，导出/全选时分页拉全。`,
+      { kind: "info" },
     );
-  }, [boardQuery.data, activeBoardId, showNotice, fillingBoardId]);
+  }, [boardQuery.data, activeBoardId, showNotice]);
   const syncQuery = useQuery({
     queryKey: ["sync", activeBoardId],
     queryFn: () => api.getSyncStatus({ boardId: activeBoardId ?? 0 }),
@@ -305,7 +295,7 @@ export function useWorkspaceData(props: {
     !usingCache &&
     (workspace.isPending || (activeBoardId != null && boardQuery.isPending));
   const openError = rawOpenError && !usingCache;
-  const readOnly = readOnlyManual || usingCache || fillingBoardId === activeBoardId;
+  const readOnly = readOnlyManual || usingCache;
   const [slowOpen, setSlowOpen] = useState(false);
   useEffect(() => {
     if (!opening) {

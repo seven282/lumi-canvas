@@ -222,6 +222,7 @@ export const libraryActions = {
           imageUrl: z.string().nullable(),
           summary: z.string(),
           updatedAt: z.string(),
+          x: z.number(), y: z.number(), w: z.number(), h: z.number(),
         }),
       ),
       total: z.number(),
@@ -274,6 +275,7 @@ export const libraryActions = {
           id: schema.nodes.id, boardId: schema.nodes.boardId,
           kind: schema.nodes.kind, title: schema.nodes.title,
           color: schema.nodes.color, data: schema.nodes.data,
+          x: schema.nodes.x, y: schema.nodes.y, w: schema.nodes.w, h: schema.nodes.h,
           imageBlobKey: schema.nodes.imageBlobKey,
           thumbBlobKey: schema.nodes.thumbBlobKey,
           updatedAt: schema.nodes.updatedAt,
@@ -339,6 +341,7 @@ export const libraryActions = {
               : null,
           summary,
           updatedAt: r.updatedAt.toISOString(),
+          x: r.x, y: r.y, w: r.w, h: r.h,
         });
       }
       return { items, total: totalRow?.n ?? items.length };
