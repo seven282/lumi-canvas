@@ -6,7 +6,7 @@ import {
   IDENTITY_KF, bezierOf, bezierY, parsePropKeyframes,
   parseSpeedKeyframes, pipPlanAt, pipTransitionOf, PIP_TRANSITIONS,
   brightnessOf, charScaleOf, cutOffsetOf,
-  handleOf, isDirectionalTransition, transAlignOf,
+  handleOf, isDirectionalTransition, pushCapOf, transAlignOf,
   transDurOf, transFeatherOf,
   TRANSITION_SEC, remapSpeedProgress,
   samplePropKeyframe, sampleSpeed, serializePropKeyframes,
@@ -209,5 +209,24 @@ describe("转场微调 + 构图锁定 (v1.6.64)", () => {
     expect(labels).toContain("构图未锁定");
     expect(labels).toContain("构图锁定缺角色位置");
     expect(labels).toContain("尾冗余帧手柄不足");
+  });
+});
+
+describe("防变形质检 (v1.6.65)", () => {
+  test("安全框/推近上限/动作分级/绑定矛盾/变形质检", () => {
+    expect(pushCapOf({})).toBe(5);
+    expect(pushCapOf({ pushCap: "99" })).toBe(15);
+    const shots = [
+      { id: 1, title: "a", data: { duration: "3", charX: "5", charY: "50",
+        charScale: "92", camera: "推近", pushCap: "12",
+        actionLevel: "大幅", subjectBound: "1", deformCheck: "变形",
+        negative: "模糊" } },
+      { id: 2, title: "b", data: { duration: "3", deformCheck: "未检" } },
+    ];
+    const labels = smoothIssues(shots).map((i) => i.label).join(" ");
+    for (const k of ["安全框警告", "贴边易裁切", "推近上限 12%",
+      "大幅动作叠推近", "主体绑定矛盾", "变形质检未过",
+      "未做变形质检", "负面词缺防变形"])
+      expect(labels).toContain(k);
   });
 });

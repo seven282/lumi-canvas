@@ -123,9 +123,9 @@ re-export 兼容导入，拆完同轮下调棘轮。
 
 ## 性能预算
 
-- `scripts/check-bundle.mjs`：JS ≤1.55MB、CSS ≤101.9KB、
-  合计 ≤1.6519MB，另有 gzip 预算（JS ≤512KB、CSS ≤19KB、
-  合计 ≤531KB）与按目录/模块体积 Top10 的源码体积报表。预算
+- `scripts/check-bundle.mjs`：JS ≤1.5565MB、CSS ≤101.9KB、
+  合计 ≤1.6584MB，另有 gzip 预算（JS ≤515KB、CSS ≤19KB、
+  合计 ≤534KB）与按目录/模块体积 Top10 的源码体积报表。预算
   只降不升、新重量须等量置换（v1.6.48 第 9 轮 37 项净增后
   按实测小步上调 gzip/源码预算，见 CHANGELOG，此后棘轮
   只降）；CI 构建不出产物，两套

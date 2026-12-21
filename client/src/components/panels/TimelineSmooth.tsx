@@ -9,7 +9,7 @@ import {
   BEZIER_PRESETS, EXPORT_FPS, IDENTITY_KF, PIP_TRANSITIONS,
   SPEED_PRESETS, TRANS_ALIGNS, bezierOf, cutOffsetOf,
   exportFpsOf, frameInterpOn, motionBlurOn,
-  parsePropKeyframes, parseSpeedKeyframes, pipTransitionOf,
+  parsePropKeyframes, parseSpeedKeyframes, pipTransitionOf, pushCapOf,
   removePropKeyframe, samplePropKeyframe, sampleSpeed,
   serializeBezier, serializePropKeyframes,
   serializeSpeedKeyframes, smoothIssues, snapKeyframeT,
@@ -299,6 +299,13 @@ export function TimelineSmooth(props: {
                 默认转场应用全部
               </Button>
             </div>
+          </div>
+          <div className="flex items-center gap-2" aria-label="防变形">
+            <span className="ui-label shrink-0">推近上限</span>
+            <Slider label="运镜推近上限百分比" value={pushCapOf(data)}
+              min={0} max={15} step={1}
+              onChange={(v) => patch({ pushCap: String(Math.round(v)) })} />
+            <span className="text-xs text-dim">{pushCapOf(data)}%</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="流畅开关">
             {([

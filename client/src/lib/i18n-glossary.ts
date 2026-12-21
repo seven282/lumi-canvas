@@ -11,7 +11,7 @@ export const GLOSSARY_A = `
 退出只读预览=Exit read-only preview|只读=Read-only|预览=Preview|切换浅色主题=Switch to light theme|切换深色主题=Switch to dark theme
 主题=Theme|深色=Dark|浅色=Light|工具提示=Tooltips|开=On|关=Off|已开启=On|已关闭=Off|禁用=Disable|智能整理=Smart tidy|整理=Tidy
 按类型分列=Columns by type|按类型横排=Rows by type|镜头一键编号=Number shots|编号规则=Numbering rule|全部镜头批量出图=Generate all shots
-检测重复图片=Find duplicate images|重复图片=Duplicate images|回收站=Trash|操作记录=Activity log|自动备份=Auto backup|视口增量同步=Viewport sync|平移后只同步视口，撤销/导入仍整板。=Panning syncs only the viewport; undo/import stay whole-board.|运行状态=Status
+检测重复图片=Find duplicate images|重复图片=Duplicate images|回收站=Trash|操作记录=Activity log|自动备份=Auto backup|视口增量同步=Viewport sync|平移后只同步视口，撤销/导入仍整板。=Panning syncs only viewport; undo/import stay whole-board.|运行状态=Status
 待同步=Pending sync|已同步=Synced|离线=Offline|在线=Online|画布偏重=Canvas is heavy|张卡=cards|项=items|个=items|条=items
 适应全部卡片=Fit all cards|适应=Fit|缩放=Zoom|放大=Zoom in|缩小=Zoom out|比例=Zoom level|平移=Pan|拖动=Drag|拖拽=Drag|滚动=Scroll
 双击=Double-click|点击=Click|右键=Right-click|长按=Long-press|框选=Marquee select|多选=Multi-select|对齐=Align

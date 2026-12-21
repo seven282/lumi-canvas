@@ -329,6 +329,11 @@ export const exportFpsOf = (data: Record<string, string>): number => {
   const fps = Number(data.exportFps);
   return (EXPORT_FPS as readonly number[]).includes(fps) ? fps : 30;
 };
+export const pushCapOf = (data: Record<string, string>): number => {
+  const v = Number(data.pushCap);
+  return Number.isFinite(v) && data.pushCap?.trim()
+    ? clamp(v, 0, 15) : 5;
+};
 export const frameInterpOn = (data: Record<string, string>) =>
   data.frameInterp === "1";
 export const motionBlurOn = (data: Record<string, string>) =>
@@ -428,6 +433,29 @@ export function smoothIssues(
         fix: { pipTransition: "mask-circle" },
       });
     }
+    // 防变形： safe-frame edge warning.
+    const add = (label: string, fix: Record<string, string>) =>
+      issues.push({ shotId: shot.id, label: `镜 ${i + 1} ${label}`, fix });
+    const spos = charPosOf(d);
+    if (spos && (spos.x < 15 || spos.x > 85 || spos.y < 12 || spos.y > 88))
+      add("主体贴边，安全框警告", { charX: String(clamp(spos.x, 20, 80)),
+        charY: String(clamp(spos.y, 18, 82)) });
+    const csc = charScaleOf(d);
+    if (csc !== null && csc > 85)
+      add(`主体占比 ${csc}%，贴边易裁切变形`, { charScale: "75" });
+    if (/推/.test(d.camera ?? "") && pushCapOf(d) > 8)
+      add(`推近上限 ${pushCapOf(d)}%，过大易变形`, { pushCap: "5" });
+    if (d.actionLevel === "大幅" && /推/.test(d.camera ?? ""))
+      add("大幅动作叠推近，易变形", { pushCap: "3" });
+    if (d.subjectBound === "1" && !(d.subjectRef ?? "").trim())
+      add("主体绑定矛盾：已绑定但无主体引用", { subjectBound: "" });
+    if (d.deformCheck === "变形")
+      add("变形质检未过（耳朵/鹿角/斑点）", { deformCheck: "待重生成" });
+    else if (d.deformCheck === "未检")
+      add("未做变形质检（耳朵/鹿角/斑点）", { deformCheck: "待检" });
+    if ((d.negative ?? "").trim() && !/变形/.test(d.negative ?? ""))
+      add("负面词缺防变形约束",
+        { negative: `${d.negative}，变形，多余肢体，斑点错位` });
     if (d.compLock === "1" && !charPosOf(d)) {
       issues.push({ shotId: shot.id,
         label: `镜 ${i + 1} 构图锁定缺角色位置`,

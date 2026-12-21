@@ -10,7 +10,7 @@ import {
 import {
   bezierOf, cutOffsetOf, exportFpsOf, frameInterpOn, handleOf,
   motionBlurOn, parsePropKeyframes, parseSpeedKeyframes,
-  pipPlanAt, pipTransitionOf, remapSpeedProgress,
+  pipPlanAt, pipTransitionOf, pushCapOf, remapSpeedProgress,
   samplePropKeyframe, transAlignOf, transFeatherOf,
   type PipTransition,
 } from "./keyframe-motion";
@@ -210,10 +210,11 @@ export async function exportMergedFilm(
     );
     const kf = samplePropKeyframe(propFrames, progress * 100, bezier);
     const camera = segData.camera ?? "";
+    const push = pushCapOf(segData) / 100;
     const scale = (/推近|推/.test(camera)
-      ? 1.02 + 0.08 * sourceProgress
+      ? 1 + push * sourceProgress
       : /拉远|拉/.test(camera)
-        ? 1.1 - 0.08 * sourceProgress
+        ? 1 + push - push * sourceProgress
         : 1.04) * kf.scale;
     const dx = /晃|摇/.test(camera)
       ? 7 * Math.sin(elapsed * 2 * Math.PI * 6) * (1 - progress * 0.6)
