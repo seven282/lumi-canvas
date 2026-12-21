@@ -82,6 +82,7 @@ export function TextCardBody(input: {
             >
               {(node.data.text ?? "").trim() ? (
                 <TaskListText
+                  viewportK={props.viewportK}
                   text={node.data.text ?? ""}
                   disabled={props.readOnly || isLayerLocked(node)}
                   onToggle={(lineIndex) =>
@@ -103,6 +104,7 @@ export function TextCardBody(input: {
  *  unchanged). Plain lines keep the exact LinkifiedText rendering, links inside a task label stay tappable without
  *  toggling, and a small done/total count sits under lists of 2+ items. */
 function TaskListText(props: {
+  viewportK: number;
   text: string;
   disabled: boolean;
   onToggle: (lineIndex: number) => void;
@@ -119,7 +121,7 @@ function TaskListText(props: {
         const task = parseTaskLine(line);
         if (!task) {
           return (
-            <div key={i} style={{ minHeight: `${TEXT_LINE_HEIGHT}em` }}>
+            <div key={i} className="min-h-[1.3em]">
               <LinkifiedText text={line} onBlocked={props.onBlocked} />
             </div>
           );
@@ -141,13 +143,18 @@ function TaskListText(props: {
                 e.stopPropagation();
                 props.onToggle(i);
               }}
-              className={`mt-[0.18em] flex [font-size:inherit] h-[1.05em] min-h-0 w-[1.05em] shrink-0 items-center justify-center rounded-[0.3em] border disabled:opacity-50 ${
+              // #499 counter-scale: hit area stays >=44px on screen
+              // at any zoom; the visual box stays 1.05em.
+              style={{ width: Math.max(18, 44 / Math.max(props.viewportK, 0.1)), height: Math.max(18, 44 / Math.max(props.viewportK, 0.1)), margin: `${-Math.max(0, (44 / Math.max(props.viewportK, 0.1) - 18) / 2)}px 0` }}
+              className={`flex [font-size:inherit] shrink-0 items-start justify-center disabled:opacity-50 ${
                 task.done
                   ? "border-transparent bg-accent text-on-accent"
-                  : "border-edge bg-surface text-transparent"
+                  : ""
               }`}
             >
-              <Check size="0.85em" strokeWidth={3} aria-hidden="true" />
+              <span className={`mt-[0.18em] flex h-[1.05em] w-[1.05em] items-center justify-center rounded-[0.3em] border ${task.done ? "border-transparent bg-accent text-on-accent" : "border-edge bg-surface text-transparent"}`}>
+                <Check size="0.85em" strokeWidth={3} aria-hidden="true" />
+              </span>
             </Pressable>
             <span
               className={`min-w-0 flex-1 ${task.done ? "line-through opacity-55" : ""}`}

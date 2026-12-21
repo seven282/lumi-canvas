@@ -52,7 +52,7 @@ export function HistoryPanel(props: {
     setPreviewBusy(id);
     setPreviewError("");
     try {
-      const data = await api.getSnapshotPreview({ id });
+      const data = await api.getSnapshotPreview({ id, limit: 2000 });
       setPreview(data);
       setPairDiff(null);
     } catch (e) {
@@ -67,7 +67,7 @@ export function HistoryPanel(props: {
     setPreviewBusy(-1);
     setPreviewError("");
     try {
-      const [a, b] = await Promise.all([api.getSnapshotPreview({ id: aId }), api.getSnapshotPreview({ id: bId }),]);
+      const [a, b] = await Promise.all([api.getSnapshotPreview({ id: aId, limit: 2000 }), api.getSnapshotPreview({ id: bId, limit: 2000 }),]);
       const [older, newer] = a.snapshot.createdAt <= b.snapshot.createdAt ? [a, b] : [b, a];
       setPairDiff({
         aName: older.snapshot.name || "旧版本",

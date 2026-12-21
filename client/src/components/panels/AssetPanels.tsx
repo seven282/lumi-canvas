@@ -32,8 +32,8 @@ export interface CardSearchNav {
 }
 export function AssetList(props: {
   leaving: boolean;
-  tab: "list" | "library" | "subjects";
-  onTabChange: (tab: "list" | "library" | "subjects") => void;
+  tab: "list" | "library" | "subjects" | "history";
+  onTabChange: (tab: "list" | "library" | "subjects" | "history") => void;
   nodes: CanvasNode[];
   edges: CanvasEdge[];
   boardId: number | null;

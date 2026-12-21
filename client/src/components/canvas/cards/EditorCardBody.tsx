@@ -34,6 +34,11 @@ export function EditorCardBody(props: {
   const [range, setRange] = useState<[number, number]>([0, 3]);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const sel = clips.find((c) => c.shot.id === selId) ?? clips[0] ?? null;
+  // #506 three tracks render a window around the selection only
+  // (long films used to mount every clip three times).
+  const selIdx = Math.max(0, clips.findIndex((c) => c.shot.id === sel?.shot.id));
+  const winStart = Math.max(0, Math.min(selIdx - 20, Math.max(0, clips.length - 60)));
+  const winClips = clips.slice(winStart, winStart + 60);
   const selShotId = sel?.shot.id;
   const selDur = sel?.dur;
   useEffect(() => {
@@ -69,7 +74,7 @@ export function EditorCardBody(props: {
         {label}
       </span>
       <div className="flex min-w-0 flex-1 gap-1">
-        {clips.map((c) => (
+        {winClips.map((c) => (
           <Pressable key={c.shot.id} type="button"
             aria-label={`${label}片段 ${c.index + 1} ${render(c)}`}
             aria-pressed={sel?.shot.id === c.shot.id}
@@ -91,7 +96,7 @@ export function EditorCardBody(props: {
           多轨剪辑器 · {clips.length} 镜 · {fmt(total)}
         </span>
         <Button size="sm" variant="ghost" disabled={props.readOnly}
-          aria-label="智能字幕：识别台词生成带时间字幕"
+          aria-label="智能字幕：按台词生成带时间字幕（非语音识别）"
           onClick={() => props.onAction("smart-subtitles")}>
           <Captions size={ICON_SIZE.sm} /> 智能字幕
         </Button>
@@ -151,7 +156,7 @@ export function EditorCardBody(props: {
         <span className="text-xs text-dim">{fmt(time)} / {fmt(total)}</span>
         <div className="relative h-6 min-w-0 flex-1" role="group"
           aria-label="时间标尺">
-          {clips.map((c) => (
+          {winClips.map((c) => (
             <span key={c.shot.id}
               className="absolute top-0 border-l border-border pl-1 text-xs text-dim"
               style={{ left: `${total ? (c.start / total) * 100 : 0}%` }}>
@@ -163,6 +168,11 @@ export function EditorCardBody(props: {
             style={{ left: `${total ? (time / total) * 100 : 0}%` }} />
         </div>
       </div>
+      {clips.length === 0 ? (
+        <p className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-dim">
+          还没有镜头：点上方「上轨」新建片段，或先在画布建镜头卡再回来剪辑。
+        </p>
+      ) : (<>
       {track("视频", (c) =>
         `${c.index + 1} · ${c.media.label} · ${c.dur}秒`,
         "bg-accent-soft text-text")}
@@ -170,12 +180,16 @@ export function EditorCardBody(props: {
         "bg-surface-2 text-text")}
       {track("音频", (c) => c.audio || "未连音频",
         "bg-success-soft text-text")}
+      {clips.length > winClips.length && (
+        <p className="text-caption text-dim">轨道窗口 {winStart + 1}–{winStart + winClips.length} / 共 {clips.length} 镜，选中片段自动跟随</p>
+      )}
+      </>)}
       {sel && (
         <div className="flex flex-wrap items-center gap-1.5">
           {([
             ["reshoot", "重拍", RefreshCw],
             ["replace", "换素材", Replace],
-            ["subtitles", "识别字幕", Captions],
+            ["subtitles", "按台词字幕", Captions],
             ["separate-audio", "分离音频", Volume2],
           ] as const).map(([a, label, Icon]) => (
             <ToggleChip key={a} size="sm" disabled={props.readOnly}

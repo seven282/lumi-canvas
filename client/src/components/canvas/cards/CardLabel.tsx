@@ -18,8 +18,7 @@ export function CardLabel(props: {
   return (
     <div
       aria-hidden="true"
-      title={`颜色标记：${colorMarkLabel(node.color)}`}
-      className={`pointer-events-none absolute bottom-full left-0 flex max-w-full items-center truncate ${
+      className={`pointer-events-none absolute bottom-full left-0 flex max-w-full items-center overflow-hidden ${
         props.primary
           ? "font-semibold text-text"
           : "font-medium text-dim"
@@ -31,6 +30,7 @@ export function CardLabel(props: {
       }}
     >
       <span
+        aria-label={`颜色标记：${colorMarkLabel(node.color)}`}
         className="shrink-0 rounded-full"
         style={{ width: fontSize * 0.62, height: fontSize * 0.62, background: colorOf(node), }}
       />

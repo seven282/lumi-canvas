@@ -144,8 +144,8 @@ export function CardTemplatesPanel(props: {
 /** Shared header for the merged 资产 panel: title, 本项目/跨项目
  *  segmented tabs, close. Both tabs render at the same spot/size. */
 export function AssetsHeader(props: {
-  tab: "list" | "library" | "subjects";
-  onTabChange: (tab: "list" | "library" | "subjects") => void;
+  tab: "list" | "library" | "subjects" | "history";
+  onTabChange: (tab: "list" | "library" | "subjects" | "history") => void;
   countLabel: string;
   onClose?: VoidFn;
 }) {
@@ -196,6 +196,14 @@ export function AssetsHeader(props: {
           onClick={() => props.onTabChange("subjects")}
         >
           主体库
+        </ToggleChip>
+        <ToggleChip
+          aria-pressed={props.tab === "history"}
+          aria-label="生成历史"
+          active={props.tab === "history"} tone="surface" inactive="transparent" size="sm" className="flex-1"
+          onClick={() => props.onTabChange("history")}
+        >
+          历史
         </ToggleChip>
       </div>
     </div>

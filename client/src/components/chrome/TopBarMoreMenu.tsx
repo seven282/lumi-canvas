@@ -12,7 +12,7 @@ import { Spinner } from "../ui/Feedback";
 import { CanvasAppearanceControls } from "./CanvasAppearanceControls";
 import { TopBarLanguageMenu } from "./TopBarLanguageMenu";
 import { TopBarViewMenu } from "./TopBarViewMenu";
-import type { TopBarMoreMenuProps } from "./TopBarProps";
+import type { TopBarMoreMenuProps } from "./TopBarPropsMenus";
 
 export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
   const {

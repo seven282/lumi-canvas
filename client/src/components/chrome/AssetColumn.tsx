@@ -2,6 +2,7 @@ import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import type { BuiltinLayerState, OverlayLayer } from "../../lib/card-layers";
 import { AssetList, LibraryPanel, type CardSearchNav } from "../panels/AssetPanels";
+import { GenerationHistoryPanel } from "../panels/GenerationHistoryPanel";
 import { LayersPanel } from "../panels/LayersPanel";
 import { SubjectPanel } from "../panels/TimelinePanel";
 import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types";
@@ -14,7 +15,7 @@ export const AssetColumn = memo(function AssetColumn(props: {
   addNode: AddNodeFn;
   addOverlayLayer: (node: CanvasNode, type: "text" | "shape") => void;
   assetsPresence: { mounted: boolean; leaving: boolean; };
-  assetsTab: "list" | "library" | "subjects";
+  assetsTab: "list" | "library" | "subjects" | "history";
   cardSearchNav: CardSearchNav | null;
   deleteOverlayLayer: (node: CanvasNode, layerId: string) => void;
   duplicateOverlayLayer: (node: CanvasNode, layerId: string) => void;
@@ -38,7 +39,7 @@ export const AssetColumn = memo(function AssetColumn(props: {
   selectedId: number | null;
   selectedIds: number[];
   setActiveLayerId: Setter<string | null>;
-  setAssetsTab: Setter<"list" | "library" | "subjects">;
+  setAssetsTab: Setter<"list" | "library" | "subjects" | "history">;
   setCardSearchNav: Setter<CardSearchNav | null>;
   setPreviewId: SetIdState;
   setShowAssets: SetBoolState;
@@ -99,7 +100,23 @@ export const AssetColumn = memo(function AssetColumn(props: {
         />
       )}
       {assetsPresence.mounted &&
-        (assetsTab === "subjects" ? (
+        (assetsTab === "history" ? (
+          <GenerationHistoryPanel
+            leaving={assetsPresence.leaving}
+            tab={assetsTab}
+            onTabChange={setAssetsTab}
+            boardId={activeBoardId}
+            nodes={nodes}
+            readOnly={readOnly}
+            onFocus={(n) => {
+              if (window.innerWidth < 640) {
+                setShowAssets(false);
+                window.setTimeout(() => focusNode(n), 230);
+              } else focusNode(n);
+            }}
+            onClose={() => setShowAssets(false)}
+          />
+        ) : assetsTab === "subjects" ? (
           <SubjectPanel
             leaving={assetsPresence.leaving}
             tab={assetsTab}

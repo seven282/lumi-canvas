@@ -3,7 +3,7 @@ import { Download, Eye, Moon, MoreHorizontal, Presentation, Search, Sun, Undo2 }
 import { ICON_SIZE } from "../../lib/tokens";
 import { t } from "../../lib/i18n";
 import { IconButton, ToggleChip } from "../ui/Button";
-import type { TopBarActionsProps } from "./TopBarProps";
+import type { TopBarActionsProps } from "./TopBarPropsMenus";
 
 export function TopBarActions(props: TopBarActionsProps) {
   const {

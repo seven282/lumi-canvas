@@ -445,7 +445,7 @@ export function App() {
           cardReminderLabel={reminders.cardReminderLabel}
           onDismissCardReminder={reminders.dismissCardReminder}
           syncConflictNodeCount={syncConflict && syncQuery.data ? syncQuery.data.nodeCount : null} syncConflictUpdatedAt={syncQuery.data?.updatedAt ?? ""}
-          onSyncRefresh={() => { setSyncDismissedAt(syncQuery.data?.updatedAt ?? ""); void boardQuery.refetch(); void syncQuery.refetch(); showNotice("已刷新到最新版"); }} onSyncDismiss={() => setSyncDismissedAt(syncQuery.data?.updatedAt ?? "")}
+          onSyncRefresh={async () => { const [b, s2] = await Promise.all([boardQuery.refetch(), syncQuery.refetch()]); if (b.isError || s2.isError) { showNotice("刷新失败，画布仍是旧版，检查网络后再试", { kind: "error" }); return; } setSyncDismissedAt(s2.data?.updatedAt ?? syncQuery.data?.updatedAt ?? ""); showNotice("已刷新到最新版"); }} onSyncDismiss={() => setSyncDismissedAt(syncQuery.data?.updatedAt ?? "")}
         />
         <LeftRail
           {...{

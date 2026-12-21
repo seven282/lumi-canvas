@@ -18,8 +18,8 @@ export type LibraryItem = ApiResponse<typeof api, "listLibrary">["items"][number
 /** Cross-project asset library: search, filter by category, drag in. */
 export const LibraryPanel = memo(function LibraryPanel(props: {
   leaving: boolean;
-  tab: "list" | "library" | "subjects";
-  onTabChange: (tab: "list" | "library" | "subjects") => void;
+  tab: "list" | "library" | "subjects" | "history";
+  onTabChange: (tab: "list" | "library" | "subjects" | "history") => void;
   activeBoardId: number | null;
   readOnly: boolean;
   onInsert: (id: number) => void;

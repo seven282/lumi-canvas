@@ -22,13 +22,21 @@ export interface LottieAnimHandle {
   setDirection: (d: number) => void;
   addEventListener: (name: string, cb: VoidFn) => void;
 }
+const LOTTIE_CACHE_MAX = 24;
 export const lottieTextCache = new Map<string, Promise<string>>();
 export function fetchLottieText(url: string): Promise<string> {
   let p = lottieTextCache.get(url);
-  if (!p) {
-    p = fetchRequired(url).then(async (res) => { if (!res.ok) throw new Error("fetch failed"); return res.text(); });
-    p.catch(() => lottieTextCache.delete(url));
-    lottieTextCache.set(url, p);
+  if (p) { // LRU touch (#485): unbounded cache pinned every JSON.
+    lottieTextCache.delete(url); lottieTextCache.set(url, p);
+    return p;
+  }
+  p = fetchRequired(url).then(async (res) => { if (!res.ok) throw new Error("fetch failed"); return res.text(); });
+  p.catch(() => lottieTextCache.delete(url));
+  lottieTextCache.set(url, p);
+  while (lottieTextCache.size > LOTTIE_CACHE_MAX) {
+    const oldest = lottieTextCache.keys().next().value;
+    if (oldest == null) break;
+    lottieTextCache.delete(oldest);
   }
   return p;
 }

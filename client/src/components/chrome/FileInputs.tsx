@@ -50,7 +50,7 @@ export const FileInputs = memo(function FileInputs(props: {
           e.target.value = "";
           if (files.length > 0) void importFiles(files);
         }} />
-      <FileInput ref={importInputRef} accept=".json,application/json" aria-label="选择要导入的项目 JSON 文件" onChange={(e) => {
+      <FileInput ref={importInputRef} accept=".json,.zip,application/json,application/zip" aria-label="选择要导入的项目 JSON 或资产包 ZIP 文件" onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (file) void onImportFile(file);

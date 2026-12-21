@@ -5,7 +5,7 @@ import { Button, RowButton } from "../ui/Button";
 import { MenuDivider, MenuPanel } from "../ui/Menu";
 import { ChevronDown, Archive, Image as ImageIcon, CirclePlay, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck, Workflow } from "lucide-react";
 
-import type { TopBarExportMenuProps } from "./TopBarProps";
+import type { TopBarExportMenuProps } from "./TopBarPropsMenus";
 
 export function TopBarExportMenu(props: TopBarExportMenuProps) {
   const {

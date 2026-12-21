@@ -37,8 +37,8 @@ function SubjectRow(props: {
  *  insert into this canvas or reference straight onto the selected shot. */
 export function SubjectPanel(props: {
   leaving: boolean;
-  tab: "list" | "library" | "subjects";
-  onTabChange: (tab: "list" | "library" | "subjects") => void;
+  tab: "list" | "library" | "subjects" | "history";
+  onTabChange: (tab: "list" | "library" | "subjects" | "history") => void;
   readOnly: boolean;
   selectedShotTitle: string | null;
   onInsert: (id: number) => void;

@@ -56,7 +56,6 @@ export function CardTopBar(input: CardTopBarProps) {
                     aria-label="图形类型：矩形、圆形、三角、菱形、线条、箭头"
                     aria-haspopup="menu"
                     aria-expanded={shapeMenu === "type"}
-                    title="图形类型"
                     iconOnly
                     onClick={() => setShapeMenu((m) => (m === "type" ? null : "type"))}
                   >
