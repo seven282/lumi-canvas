@@ -18,7 +18,7 @@ import { useRightPanelRenderers } from "./hooks/useRightPanelRenderers"; import 
 import { useAutoSnapshots } from "./hooks/useAutoSnapshots"; import { useWorkspaceData } from "./hooks/useWorkspaceData";
 import { useViewportSync } from "./hooks/useViewportSync"; import { useCanvasUiState } from "./hooks/useCanvasUiState";
 import { usePresentation } from "./hooks/usePresentation"; import { useMenuArrowKeys } from "./hooks/useMenuArrowKeys";
-import { useAppReminders } from "./hooks/useAppReminders"; import { useStudioActions, type VideoFocus } from "./hooks/useStudioActions";
+import { useAppReminders } from "./hooks/useAppReminders"; import { useSelectAllWhole } from "./hooks/useSelectAllWhole"; import { useStudioActions, type VideoFocus } from "./hooks/useStudioActions";
 setFailureNoticeText(() => t("actionFailed"));
 
 export function App() {
@@ -75,7 +75,7 @@ export function App() {
     openPanel, overrides, readOnlyManual, selectedId, selectedIds, setBoardId,
     setBoardOpenMs, setOpenPanel, setOverrides, setShowGuide, showAiChat, showAssets,
     showBoards, showBookmarks, showExportMenu, showHelp, showMoreTools, showNotice,
-    showTopMore,
+    showTopMore, viewport, canvasSize, setViewport,
   });
   useViewportSync({
     activeBoardId, boardLoaded: boardQuery.data != null,
@@ -83,6 +83,8 @@ export function App() {
     boardTruncated: boardQuery.data?.truncated ?? false, canvasSize,
     hasOverrides: Object.keys(overrides).length > 0, isOnline, mutating,
     panning, queryClient, queuedEdits: offlineQueue.length, viewport,
+    keepIds: [...selectedIds, editingTextId, draggingId, connectFromId,
+      openPanel?.nodeId].filter((v): v is number => v != null),
   });
   const {
     invalidateBoard, invalidateWorkspace, patchBoard, runEdit, replayQueue, lastSavedUpdatedAtRef, markFreshNode,
@@ -203,9 +205,12 @@ export function App() {
     nodes, readOnly, revealSpot, runGenerationQueue, selected, selectedNodes,
     setOverrides, setSelectedId, showNotice, updateNode,
   });
+  const selectAllWhole = useSelectAllWhole({
+    activeBoardId, boardData: boardQuery.data, nodes, queryClient, setSelection, showNotice,
+  });
   useKeyboardShortcuts({
     batchUpdateNodes, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -307,7 +312,7 @@ export function App() {
           selectedImageRefs, addCommentFor, aiPresence, generatePresence, inspectorPresence, renderAiChat, renderGeneratePanel,
           renderInspector, contextMenu, copyNodePack, deleteEdge, deleteSelection, duplicateSelection, exportTransparentZip,
           generateFromCard, groupScopeOf, lockGuidesFor, clearLockedGuides, moveLayer, nodeById, openImageEditor,
-          pasteClipboard, setPreviewId, setSelection, setVariantInstruction, setVariantNodeId, toggleFavorite, toggleLayerLock,
+          pasteClipboard, setPreviewId, setSelection, selectAllWhole, setVariantInstruction, setVariantNodeId, toggleFavorite, toggleLayerLock,
           togglePin, setCardStatus, setCardDue, uploadSpotRef, batchCancelRef, batchGen, batchSkipRef,
           queueExpanded, queueNow, setBatchGen, setQueueExpanded, deleteNodes, duplicateGroups, duplicateKeeper,
           duplicateMerging, mergeDuplicateGroup, setDuplicateGroups, setDuplicateKeeper, angleNodeId, refineNodeId, setRefineNodeId,

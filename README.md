@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.6.79-blue)
+![版本](https://img.shields.io/badge/version-1.6.80-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -49,6 +49,11 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   跟随系统，用户卡片内容不译，日期数字按语言格式化
 - 性能剖析：运行状态里 3 秒帧采样算 FPS/P95/卡顿帧，
   给流畅模式建议；与画布性能、生成成本统计同一入口
+- 大板全量视口化：超过 400 张卡只加载当前视口与相关连线，
+  平移/缩放增量加载、远卡淘汰（常驻上限 900，选中/编辑/
+  拖拽不丢）；导出/全选/撤销确需整板时分页拉全并可取消，
+  切板中止旧请求，不再后台整板回填；小板保持整板直读。
+  运行状态显示首屏/平移增量/淘汰/整板分页/取消指标
 
 ### AI 生成
 

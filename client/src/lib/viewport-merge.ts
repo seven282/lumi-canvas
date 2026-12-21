@@ -6,8 +6,7 @@ import type { BoardData, CanvasNode, Viewport } from "./types";
 export type ViewportSlice = ApiResponse<typeof api, "getBoardViewport">;
 export interface WorldRect { minX: number; minY: number; maxX: number; maxY: number }
 
-/** World rect on screen, expanded by `margin` of its own size
- *  per side so small pans stay inside the last fetched rect. */
+/** Screen world rect expanded by margin per side. */
 export function visibleWorldRect(
   viewport: Viewport,
   size: { w: number; h: number },
@@ -39,8 +38,7 @@ export function nodeIntersectsRect(
     node.y < rect.maxY && node.y + node.h > rect.minY;
 }
 
-/** Fetch gate (pure, behaviour-tested): never mid-pan / mid-mutation / with overrides or queued edits in flight (a
- *  merge must not overwrite unseen local work), offline, pre-load, or inside the last fetched rect. */
+/** Fetch gate: never mid-pan/mutation/overrides/queue/offline or inside last rect. */
 export function shouldFetchViewport(args: {
   boardId: number | null;
   lastBoardId: number | null;
@@ -60,12 +58,11 @@ export function shouldFetchViewport(args: {
     !rectContains(args.lastRect, args.visibleRect);
 }
 
-/** Page through one rect until every card in it has been read (complete=true) or the page cap hits (complete=false:
- *  the caller may upsert but must not treat absence as deletion). */
+/** Page one rect; complete=false means upsert only, absence is not deletion. */
 export async function fetchViewportSlice(
   fetchPage: (offset: number, excludeEdgeIds: number[]) => Promise<ViewportSlice>,
-  pageSize = 500,
   maxPages = 4,
+  signal?: AbortSignal,
 ): Promise<{ slice: ViewportSlice; complete: boolean }> {
   const nodeIds = new Set<number>();
   const edgeIds = new Set<number>();
@@ -73,11 +70,18 @@ export async function fetchViewportSlice(
   const edges: ViewportSlice["edges"] = [];
   let slice: ViewportSlice | null = null;
   let edgesTruncated = false;
+  let rev: number | null = null;
+  let received = 0;
   for (let page = 0; page < maxPages; page++) {
-    // pages already delivered so it does not re-send them.
-    const next = await fetchPage(page * pageSize, [...edgeIds]);
+    if (signal?.aborted) throw new Error("viewport-fetch-aborted");
+    const next = await fetchPage(received, [...edgeIds]);
+    received += next.nodes.length;
+    if (signal?.aborted) throw new Error("viewport-fetch-aborted");
+    // Rev moved mid-paging: upsert only.
+    if (rev == null) rev = next.rev;
+    else if (next.rev !== rev) edgesTruncated = true;
     if (next.edgesTruncated) edgesTruncated = true;
-    // Totals/rev from the freshest page win.
+
     slice = { ...next, nodes, edges };
     for (const n of next.nodes) {
       if (!nodeIds.has(n.id)) { nodeIds.add(n.id); slice.nodes.push(n); }
@@ -86,7 +90,7 @@ export async function fetchViewportSlice(
       if (!edgeIds.has(e.id)) { edgeIds.add(e.id); slice.edges.push(e); }
     }
     if (next.nodes.length === 0 || nodeIds.size >= next.totalInRect) {
-      // deletion reconcile: absent edges may just be unreturned.
+
       if (slice) slice = { ...slice, edgesTruncated };
       return { slice: slice as ViewportSlice,
         complete: nodeIds.size >= next.totalInRect && !edgesTruncated };
@@ -105,10 +109,7 @@ function sameNode(a: CanvasNode, b: CanvasNode): boolean {
     JSON.stringify(a.data) === JSON.stringify(b.data);
 }
 
-/** Reconcile one fetched rect into the cached board: slice cards upsert (unchanged keep identity); complete=true
- *  also drops rect cards/edges absent from the slice (deleted or moved out elsewhere) and dangling edges; slice
- *  edges land only when both endpoints exist. Totals come from the slice, rev never does. No change => the old
- *  object. */
+/** Merge rect slice; complete also reconciles absent rect cards/edges. Rev never from slice. */
 export function mergeViewportSlice(
   old: BoardData,
   slice: ViewportSlice,
@@ -126,8 +127,7 @@ export function mergeViewportSlice(
   const nodes = slice.nodes.filter((n) => { const cur = oldById.get(n.id); return !cur || !sameNode(cur, n); });
   const sliceEdgeIds = new Set(slice.edges.map((e) => e.id));
   const oldEdgeById = new Map(old.edges.map((e) => [e.id, e]));
-  // edge set, absence proves nothing — only dangling edges
-  // (endpoint card gone) may be reconciled away.
+  // Truncated edge set: only dangling edges reconcile away.
   const removeEdgeIds = complete
     ? old.edges
         .filter((e) =>
@@ -154,26 +154,17 @@ export function mergeViewportSlice(
   };
 }
 
-/** 472: slice-first threshold. */
-export const BIG_BOARD_NODES = 400; // #440 slice-first from 400 cards
+export const BIG_BOARD_NODES = 400;
 export const isBigBoard = (nodeCount: number | null | undefined): boolean =>
   (nodeCount ?? 0) > BIG_BOARD_NODES;
-/** Slice as board data, truncated until fill lands. */
+
 export function sliceToBoardData(slice: ViewportSlice): BoardData {
   return { nodes: slice.nodes, edges: slice.edges, rev: slice.rev,
     totalNodes: slice.totalNodes, totalEdges: slice.totalEdges,
     truncated: slice.totalNodes > slice.nodes.length ||
       slice.totalEdges > slice.edges.length } as BoardData;
 }
-/** #517 background fill caps: above these the board stays in
- *  viewport-incremental mode (pan sync merges visible rects; export
- *  pulls the whole board on demand) instead of resident whole-board
- *  payload + JSON parse on an old phone. */
-export const BOARD_FILL_MAX_NODES = 3000;
-export const BOARD_FILL_MAX_BYTES = 32 * 1024 * 1024;
-
-/** Rough resident-size estimate: data string payload + fixed overhead
- *  per card. Deliberately cheap (no JSON.stringify of fat cards). */
+/** Cheap resident-size estimate. */
 export function estimateNodesBytes(nodes: readonly CanvasNode[]): number {
   let bytes = 0;
   for (const n of nodes) {
@@ -254,6 +245,7 @@ export async function fetchBoardPaged(
   while (received < totalInRect || rev == null) {
     if (opts.signal?.aborted) throw new Error("board-fill-aborted");
     const page = await fetchPage(received, [...edgeIds]);
+    recordViewportPerf({ wholePages: 1 });
     if (opts.signal?.aborted) throw new Error("board-fill-aborted");
     if (!absorb(page)) return finish(false); // rev moved mid-fill
     if (opts.maxNodes != null && totalNodes > opts.maxNodes) return finish(true);
@@ -263,10 +255,57 @@ export async function fetchBoardPaged(
   return finish(false);
 }
 
+/** Resident cap in viewport mode. */
+export const VIEWPORT_RESIDENT_CAP = 900;
+
+/** Drop resident cards far outside `rect` (expanded 1.5x) when
+ *  over cap; keepIds (selected/editing/dragging/connecting)
+ *  never evict. Totals preserved, truncated set, dangling
+ *  edges dropped. No change => the old object. */
+export function evictFarNodes(
+  data: BoardData, rect: WorldRect, keepIds: ReadonlySet<number>,
+  cap = VIEWPORT_RESIDENT_CAP,
+): BoardData {
+  if (data.nodes.length <= cap) return data;
+  const w = rect.maxX - rect.minX; const h = rect.maxY - rect.minY;
+  const far: WorldRect = { minX: rect.minX - w * 0.5, minY: rect.minY - h * 0.5,
+    maxX: rect.maxX + w * 0.5, maxY: rect.maxY + h * 0.5 };
+  let nodes = data.nodes.filter((n) => keepIds.has(n.id) || nodeIntersectsRect(n, far));
+  if (nodes.length > cap) {
+    const cx = (rect.minX + rect.maxX) / 2, cy = (rect.minY + rect.maxY) / 2;
+    const rank = (n: CanvasNode) => keepIds.has(n.id) ? -1
+      : (n.x + n.w / 2 - cx) ** 2 + (n.y + n.h / 2 - cy) ** 2;
+    const keep = new Set([...nodes].sort((a, b) => rank(a) - rank(b)).slice(0, cap).map((n) => n.id));
+    nodes = nodes.filter((n) => keep.has(n.id));
+  }
+  if (nodes.length === data.nodes.length) return data;
+  const ids = new Set(nodes.map((n) => n.id));
+  const edges = data.edges.filter((e) => ids.has(e.fromId) && ids.has(e.toId));
+  recordViewportPerf({ evicted: data.nodes.length - nodes.length });
+  return { ...data, nodes, edges, truncated: true };
+}
+
+/** Whole-pull plan: page in, or say too-big past cap. */
+export const WHOLE_PULL_MAX_NODES = 10000;
+export const wholePullPlan = (totalNodes: number): "resident" | "page" | "too-big" =>
+  totalNodes <= BIG_BOARD_NODES ? "resident"
+    : totalNodes <= WHOLE_PULL_MAX_NODES ? "page" : "too-big";
+
+/** Viewport metrics for 运行状态 + tests. */
+export interface ViewportPerf {
+  firstScreenCards: number; panCards: number; evicted: number;
+  wholePages: number; cancels: number;
+}
+const perf: ViewportPerf = { firstScreenCards: 0, panCards: 0, evicted: 0, wholePages: 0, cancels: 0 };
+export function recordViewportPerf(patch: Partial<ViewportPerf>): void {
+  for (const k of Object.keys(patch) as (keyof ViewportPerf)[])
+    perf[k] = k === "firstScreenCards" ? (patch[k] ?? 0) : perf[k] + (patch[k] ?? 0);
+}
+export const getViewportPerf = (): ViewportPerf => ({ ...perf });
+
 export interface ViewportSeed { boardId: number | null; rect: WorldRect | null; seededRev: number | null }
 const INF_RECT: WorldRect = { minX: -1e9, minY: -1e9, maxX: 1e9, maxY: 1e9 };
-/** 473: seed lastRect from whole-board load; rev move shrinks seed to the
- *  expanded rect so next pan-out reconciles; truncated never seeds. */
+/** Seed lastRect from whole-board load; truncated never seeds. */
 export function nextViewportSeed(last: ViewportSeed, args: {
   boardId: number; boardRev: number; wholeBoard: boolean; expandedRect: WorldRect;
 }): ViewportSeed {
