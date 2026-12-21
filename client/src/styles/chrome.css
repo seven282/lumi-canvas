@@ -211,7 +211,7 @@
   .dark-bar-icon { width: var(--touch); }
   /* Form controls 44px on touch; chips 36px. */
   button, .menu-item,
-  input:not([type="checkbox"]):not([type="radio"]),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   select,
   summary { min-height: var(--touch); }
   /* Raw buttons reach 44px height on coarse pointers (height only — width would reflow dense rows). */
@@ -228,27 +228,28 @@
   .chrome-zoom .tabular-nums { width: auto; min-width: var(--touch); }
 }
 
-/* AI assistant sheet (v1.6.81): phones get a bottom sheet pinned
-   to the host container bottom (safe-area padding, top radius,
-   height = --ai-sheet-h of the container, no dynamic viewport units — keyboard
-   compresses the middle, bottom never moves). Wide or landscape
-   hosts get the right sidebar instead. */
+/* AI assistant (v1.6.82): bottom-anchored at every size, never a right
+   sidebar; height = --ai-sheet-h (drag handle). Bottom-left cluster
+   coexists: phones reserve bar strip + minimap notch, mid hosts sit
+   above the bar, desktop drawer clears the whole left cluster. */
 .ai-sheet {
   left: 0; right: 0; bottom: 0; top: auto;
-  height: var(--ai-sheet-h, 50%);
-  max-height: 96%;
+  height: var(--ai-sheet-h, 50%); max-height: 96%;
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  padding-bottom: calc(var(--s3) + max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)));
+  padding-bottom: calc(var(--chrome-bottom-stack) +
+    max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)));
   overscroll-behavior: contain;
 }
-@media (min-width: 640px), (orientation: landscape) and (max-height: 600px) {
-  .ai-sheet {
-    left: auto; right: var(--chrome-edge);
-    top: var(--chrome-content-top);
+@media (max-width: 639px) { .ai-sheet .ai-capsule { margin-left: calc(var(--spacing) * 31); } }
+@media (min-width: 640px) {
+  .ai-sheet { left: auto; right: var(--chrome-edge); top: auto;
     bottom: var(--chrome-bottom-stack);
-    height: auto; max-height: none;
-    width: min(calc(var(--spacing) * 105), 92vw);
-    border-radius: var(--radius-xl);
-    padding-bottom: var(--s3);
-  }
+    width: min(calc(var(--spacing) * 110), calc(100% - var(--spacing) * 37));
+    max-height: calc(100% - var(--chrome-bottom-stack) - var(--s3));
+    border-radius: var(--radius-xl); padding-bottom: var(--s3); }
+}
+@media (min-width: 1024px) {
+  .ai-sheet { bottom: var(--chrome-edge);
+    width: min(calc(var(--spacing) * 140), calc(100% - var(--spacing) * 125));
+    max-height: 96%; }
 }

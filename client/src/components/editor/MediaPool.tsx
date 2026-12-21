@@ -71,7 +71,7 @@ export function MediaPool(props: {
             {([["adjBright", "亮度"], ["adjContrast", "对比度"],
               ["adjSat", "饱和度"]] as const).map(([k, label]) => (
               <label key={k} className="flex items-center gap-2">{label}
-                <Slider label={`${label}调节`} min={0.5} max={1.5}
+                <Slider dense label={`${label}调节`} min={0.5} max={1.5}
                   step={0.05} value={Number(sel.shot.data[k]) || 1}
                   onChange={(v) => props.onUpdateShotData(sel.shot,
                     { [k]: String(v) })} />
@@ -86,7 +86,7 @@ export function MediaPool(props: {
         ) : (
           <div className="grid grid-cols-2 gap-1.5">
             {items.map((n) => {
-              const media = n.kind === "shot"
+              const media = n.kind === "shot" || n.kind === "image"
                 ? resolveShotMedia(n) : null;
               const thumb = media?.poster ?? n.thumbUrl ?? n.imageUrl;
               const dur = n.data.duration ?? "";

@@ -20,6 +20,7 @@ import { subjectAssetActions } from "./actions/subject-assets";
 import { aiModelActions } from "./actions/ai-models";
 import { importCardActions } from "./actions/import-cards";
 import { videoGenActions } from "./actions/video-gen";
+import { videoFinalActions } from "./actions/video-final";
 import { guardActions } from "./viewer-guard";
 
 // Viewer-role guard (item 64): view-role connections are
@@ -30,5 +31,5 @@ export const Actions = guardActions({
   ...generationPlaceActions, ...libraryActions, ...aiActions,
   ...opsActions, ...opsTrashActions, ...bookmarkActions,
   ...subjectAssetActions, ...aiModelActions, ...importCardActions,
-  ...videoGenActions,
+  ...videoGenActions, ...videoFinalActions,
 }) satisfies ActionsModule;

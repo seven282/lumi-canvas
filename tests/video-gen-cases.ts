@@ -228,6 +228,48 @@ export function registerVideoGenCases({ call, makeCtx, PNG_1PX }: Deps) {
         boardId, kind: "shot", title: "周末短片 · 分镜参考", x: 0, y: 900,
         w: 320, h: 420, color: "pink", data: { duration: "12" },
       });
+      // v1.6.82: no per-shot clips = no shot may claim 已验收;
+      // manifest readback carries key/url/duration per shot.
+      const bare = await call(Actions.attachFinalFilm, ctx, {
+        ...args, importKey: "bare-final", shotClips: [],
+      });
+      expect(bare.markedShots).toBe(2); // clips from prior run remain
+      const fresh = await call(Actions.createBoard, ctx, { name: "裸回填" });
+      for (const title of ["镜A", "镜B"]) {
+        await call(Actions.createNode, ctx, {
+          boardId: fresh.id, kind: "shot", title, x: 0, y: 0,
+          w: 320, h: 420, color: "pink", data: { duration: "3" },
+        });
+      }
+      const noClips = await call(Actions.attachFinalFilm, ctx, {
+        boardId: fresh.id, importKey: "no-clips", title: "成片",
+        durationSec: 6, note: "", shotTitles: ["镜A", "镜B"],
+        shotClips: [], videoBase64,
+      });
+      expect(noClips.markedShots).toBe(0);
+      expect(noClips.manifest.shots.every(
+        (x: { verified: boolean; genVideoKey: string }) =>
+          !x.verified && x.genVideoKey === "")).toBe(true);
+      expect(noClips.manifest.final.genVideoKey).toContain("gen-video/");
+      expect(noClips.manifest.final.genVideoUrl).toBeTruthy();
+      const oneClip = await call(Actions.attachFinalFilm, ctx, {
+        boardId: fresh.id, importKey: "no-clips", title: "成片",
+        durationSec: 6, note: "", shotTitles: ["镜A", "镜B"],
+        shotClips: [{ title: "镜A", videoBase64 }], videoBase64,
+      });
+      expect(oneClip.markedShots).toBe(1);
+      expect(oneClip.manifest.shots[0]).toMatchObject({
+        verified: true, clipAttached: true, durationSec: 3 });
+      expect(oneClip.manifest.shots[0].genVideoUrl).toBeTruthy();
+      expect(oneClip.manifest.shots[1].verified).toBe(false);
+      const freshBoard = await call(Actions.getBoard, ctx,
+        { boardId: fresh.id });
+      const freshShots = freshBoard.nodes.filter(
+        (n: { kind: string; data: Record<string, string> }) =>
+          n.kind === "shot" && n.data.finalFilm !== "1");
+      expect(freshShots.map(
+        (n: { data: Record<string, string> }) => n.data.genStatus))
+        .toEqual(["已生成验收", ""]);
       await expect(call(Actions.attachFinalFilm, ctx, {
         ...args, importKey: "ref-guard",
         shotTitles: ["周末短片 · 分镜参考"], shotClips: [],

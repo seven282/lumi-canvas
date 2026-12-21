@@ -53,6 +53,7 @@ export function EditorToolsDialog(props: {
               props.shots.map((s) => resolveShotMedia(s)));
             return `${props.shots.length} 镜 · 真视频 ${sum.video}` +
               ` · 图片动画 ${sum.image}` +
+              (sum.unresolved ? ` · 地址未解析 ${sum.unresolved}` : "") +
               (sum.missing ? ` · 缺失 ${sum.missing}` : "");
           })()}
           onClose={props.onClose} closeLabel="关闭工具" />

@@ -3,6 +3,10 @@ import { clipSeconds } from "./primitives";
 
 export type ShotRole = "timeline" | "reference" | "cover" | "final";
 export type ShotMediaKind = "video" | "image" | "missing";
+/** Playability, split from the persisted gen status (v1.6.82):
+ *  a clip key whose URL never resolved is NOT a playable video. */
+export type ShotMediaState = "video-ready" | "key-unresolved"
+  | "image-animation" | "missing";
 export type ShotMediaSource = "generated" | "imported" | "image" | "none";
 export type ShotGenStatus =
   | "verified" | "ready" | "running" | "failed" | "pending";
@@ -52,6 +56,7 @@ export function shotGenStatusOf(data: Record<string, string>): ShotGenStatus {
 
 export interface ShotMedia {
   kind: ShotMediaKind;
+  state: ShotMediaState;
   source: ShotMediaSource;
   status: ShotGenStatus;
   /** Badge copy: 已验收/真视频/图片动画/生成中/失败/待生成. */
@@ -64,8 +69,12 @@ export interface ShotMedia {
   width: number; height: number; aspect: number;
 }
 
-/** Resolve what a shot plays: verified/generated clip > imported clip > first-frame image animation > missing.
- *  `imageUrl` is the resolved first-frame/subject picture. */
+/** Resolve what a shot plays: playable generated clip > imported
+ *  clip > first-frame image animation > missing. hasVideo is true
+ *  ONLY with a non-empty playable URL; a genVideoKey whose URL did
+ *  not resolve falls back to the imported clip, else surfaces as
+ *  key-unresolved (never 已验收/真视频 over a poster). `imageUrl`
+ *  is the resolved first-frame/subject picture. */
 export function resolveShotMedia(
   shot: ShotLike,
   imageUrl?: string | null,
@@ -74,8 +83,8 @@ export function resolveShotMedia(
   const status = shotGenStatusOf(data);
   const poster = imageUrl ?? shot.thumbUrl ?? shot.imageUrl ?? null;
   const durationSec = clipSeconds(data) || 3;
-  const genUrl = shot.genVideoUrl ||
-    (data.genVideoKey ? data.genVideoUrl : null) || null;
+  const genUrl = (shot.genVideoUrl ?? "").trim() ||
+    (data.genVideoKey ? (data.genVideoUrl ?? "").trim() : "") || null;
   const imported = (data.importedVideoUrl ?? "").trim() || null;
   const width = Number(data.genVideoW) || Number(data.mediaW) ||
     Number(data.imageW) || 0;
@@ -83,36 +92,46 @@ export function resolveShotMedia(
     Number(data.imageH) || 0;
   const dims = { width, height,
     aspect: width > 0 && height > 0 ? width / height : 0 };
-  if (genUrl || data.genVideoKey) {
+  if (genUrl) {
     return {
-      kind: "video", source: "generated", status,
+      kind: "video", state: "video-ready", source: "generated", status,
       label: status === "verified" ? "已验收" : "真视频",
       url: genUrl, poster, durationSec, hasVideo: true, ...dims,
     };
   }
   if (imported) {
     return {
-      kind: "video", source: "imported", status,
+      kind: "video", state: "video-ready", source: "imported", status,
       label: "真视频", url: imported, poster, durationSec,
       hasVideo: true, ...dims,
     };
   }
+  if (data.genVideoKey) {
+    return {
+      kind: poster ? "image" : "missing", state: "key-unresolved",
+      source: poster ? "image" : "none", status,
+      label: "视频地址未解析", url: poster, poster, durationSec,
+      hasVideo: false, ...dims,
+    };
+  }
   if (status === "running" || status === "failed") {
     return {
-      kind: poster ? "image" : "missing", source: poster ? "image" : "none",
+      kind: poster ? "image" : "missing",
+      state: poster ? "image-animation" : "missing",
+      source: poster ? "image" : "none",
       status, label: status === "running" ? "生成中" : "失败",
       url: poster, poster, durationSec, hasVideo: false, ...dims,
     };
   }
   if (poster) {
     return {
-      kind: "image", source: "image", status,
+      kind: "image", state: "image-animation", source: "image", status,
       label: "图片动画", url: poster, poster, durationSec,
       hasVideo: false, ...dims,
     };
   }
   return {
-    kind: "missing", source: "none", status,
+    kind: "missing", state: "missing", source: "none", status,
     label: "待生成", url: null, poster: null, durationSec,
     hasVideo: false, ...dims,
   };
@@ -120,16 +139,18 @@ export function resolveShotMedia(
 
 export interface ShotMediaSummary {
   total: number; video: number; image: number; missing: number;
+  unresolved: number;
   running: number; failed: number; totalSec: number;
 }
 
 export function summarizeShotMedia(list: ShotMedia[]): ShotMediaSummary {
   const out: ShotMediaSummary = {
-    total: list.length, video: 0, image: 0, missing: 0,
+    total: list.length, video: 0, image: 0, missing: 0, unresolved: 0,
     running: 0, failed: 0, totalSec: 0,
   };
   for (const m of list) {
     out.totalSec += m.durationSec;
+    if (m.state === "key-unresolved") out.unresolved++;
     if (m.hasVideo) out.video++;
     else if (m.kind === "image") out.image++;
     else out.missing++;
