@@ -104,14 +104,14 @@ describe("fetchViewportSlice 分页", () => {
   test("page cap hit: incomplete, absence must not delete", async () => {
     const { slice: s, complete } = await fetchViewportSlice(
       async (offset) => slice([node({ id: offset + 1 })], [], { totalInRect: 99 }),
-      1, 2,
+      2,
     );
     expect(complete).toBe(false);
     expect(s.nodes).toHaveLength(2);
   });
   test("empty rect completes immediately", async () => {
     const { complete } = await fetchViewportSlice(
-      async () => slice([], [], { totalInRect: 0 }), 500,
+      async () => slice([], [], { totalInRect: 0 }),
     );
     expect(complete).toBe(true);
   });

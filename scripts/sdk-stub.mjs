@@ -29,7 +29,7 @@ function stubModule(dir, name, entry) {
     stubModule(dir, "@hatch/space-sdk",
       'export * from "../../../tests/sdk-shim.ts";\n');
     writeFileSync(join(dir, "client.ts"),
-      'export { bytesToBase64, createActionClient, fileToBase64 } from "../../../tests/sdk-shim.ts";\n');
+      'export { bytesToBase64, createActionClient, fileToBase64, setFailureNoticeText, spaceQueryClient } from "../../../tests/sdk-shim.ts";\n');
     // Stub fields macro: same FIELDS.<action>.<field> shape
     // with empty attrs; limits asserted locally, not faked.
     /** @type {Record<string,Record<string,object>>} */ const fields = {};

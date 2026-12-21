@@ -27,9 +27,8 @@ import { useImportFile } from "./useImportFile";
 import type { ExportsProps } from "./useExportsProps";
 export type { ExportsProps } from "./useExportsProps";
 import { mapWithConcurrency } from "../lib/canvas-png-scale";
-import { fetchBoardPaged } from "../lib/viewport-merge";
+import { fetchBoardPaged, wholePullPlan } from "../lib/viewport-merge";
 import type { CanvasEdge } from "../lib/types";
-
 
 export function useExports(props: ExportsProps) {
   const {
@@ -40,11 +39,7 @@ export function useExports(props: ExportsProps) {
   const { linkedCharactersOf, linkedPromptsOf } = docs;
   const code = useExportCode(props);
 
-  // #517 export truly needs the whole board: when the resident board
-  // is a truncated slice (capped fill), page the rest in on demand
-  // instead of silently exporting a partial pack. Queued offline
-  // deletes (serverNodes longer than nodes) keep the local view so
-  // deleted cards never resurrect into an export.
+  // Export pages whole board in; queued deletes keep local view.
   const ensureWholeBoard = useCallback(async (
     scope?: ExportScope,
   ): Promise<{ nodes: CanvasNode[]; edges: CanvasEdge[] }> => {
@@ -53,14 +48,16 @@ export function useExports(props: ExportsProps) {
         serverNodes.length !== nodes.length) {
       return { nodes, edges };
     }
-    showNotice("项目较大，正在分页读取整板再导出…");
+    if (wholePullPlan(activeBoard.nodeCount) === "too-big")
+      showNotice(`项目共 ${activeBoard.nodeCount} 张卡，整板导出将分页读取，可能较慢…`);
+    else showNotice("项目较大，正在分页读取整板再导出…");
     const { data, complete } = await fetchBoardPaged(
       (offset, excludeEdgeIds) => api.getBoardViewport({ boardId: activeBoard.id,
         minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
         limit: 500, offset, excludeEdgeIds }),
     );
     if (complete) return { nodes: data.nodes, edges: data.edges };
-    // Dense edges / cards outside the rect: whole-board fallback.
+
     const full = await api.getBoard({ boardId: activeBoard.id });
     return { nodes: full.nodes, edges: full.edges };
   }, [activeBoard, nodes, edges, serverNodes, showNotice]);

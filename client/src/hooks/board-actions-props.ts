@@ -1,6 +1,6 @@
 // instead of useBoardActions, breaking the type SCC.
 import type { CardSearchNav } from "../components/panels/AssetPanels";
-import type { BoardData, CanvasEdge, DuplicateGroup, Viewport, NodeMap } from "../lib/types";
+import type { BoardData, CanvasEdge, CanvasNode, DuplicateGroup, Viewport, NodeMap } from "../lib/types";
 import type { PatchBoard } from "../lib/board-patch";
 import type { UseQueryResult, QueryClient } from "@tanstack/react-query";
 import type { RefObject, Dispatch, SetStateAction } from "react";
@@ -21,7 +21,7 @@ export interface BoardActionsProps extends BoardChromeProps {
   lastSavedUpdatedAtRef: RefObject<Map<number, string>>;
   markFreshNode: (id: number) => void;
   nodeById: NodeMap;
-  pendingFocusRef: RefObject<{ boardId: number; nodeId: number; } | null>;
+  pendingFocusRef: RefObject<{ boardId: number; nodeId: number; box?: Pick<CanvasNode, "x" | "y" | "w" | "h">; moved?: boolean; } | null>;
   queryClient: QueryClient;
   runEdit: <T>(action: "updateNode" | "deleteNode" | "createEdge" | "deleteEdge" | "updateEdgeLabel" | "batchUpdateNodes" | "deleteNodes", args: Record<string, unknown>, label: string, fn: () => Promise<T>, queuedResult: T) => Promise<T>;
   selectedId: number | null;
