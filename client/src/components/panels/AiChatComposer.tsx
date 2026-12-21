@@ -7,18 +7,20 @@ import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { ScrollRow } from "../ui/ScrollRow";
 import { Textarea } from "../ui/Input";
-import { IconButton, ToggleChip } from "../ui/Button";
+import { Button, IconButton, Pressable, ToggleChip } from "../ui/Button";
+import { fileToBase64 } from "@hatch/space-sdk/client";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowUp, Bot, Plus, Settings2, Sparkles, Wand2, X } from "lucide-react";
+import { Bot, ChevronRight, History, Plus, Settings2, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 import { AiChatResult, type AiChatResultData } from "./AiChatResult";
 import { SkillPanel } from "./SkillPanel";
-import { ASSISTANT_MODES, type AssistantMode } from "../../lib/studio-skills";
+import { ASSISTANT_MODES, SKILLS, type AssistantMode, type Skill } from "../../lib/studio-skills";
 import { safeGet, writeJson } from "../../lib/prefs";
 import { useAtMention } from "../../hooks/useAtMention";
-import { MentionChips, MentionPicker } from "./MentionPicker";
-import { AiModelPicker, AiModelSettings } from "./AiModelSettings";
+import { MentionPicker } from "./MentionPicker";
+import { AiModelSettings } from "./AiModelSettings";
+import { ComposerBar, ComposerChips, RefChips } from "./AiComposerBar";
 import { fellBackNotice } from "../../lib/ai-models";
 import { saveAiResultAsNote } from "../../lib/ai-chat-note";
 import type { ShowNotice } from "../../lib/app-shared";
@@ -82,6 +84,32 @@ export function AiChatComposer(props: {
     return ASSISTANT_MODES.some(([k]) => k === saved) ? (saved as AssistantMode) : "create";
   });
   const [showSkills, setShowSkills] = useState(false);
+  const [skill, setSkill] = useState<Skill | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [uploads, setUploads] = useState<{ name: string; thumb: string | null; nodeId: number | null }[]>([]);
+  const pickSkill = (sk: Skill) => {
+    setSkill(sk); setShowSkills(false); fillInput(sk.prompt);
+  };
+  const onUpload = async (file: File) => {
+    if (!file.type.startsWith("image/") || props.boardId == null) {
+      setUploads((u) => [...u, { name: file.name, thumb: null, nodeId: null }]);
+      return;
+    }
+    try {
+      const { dataBase64, mimeType } = await fileToBase64(file);
+      const { node } = await api.createNode({
+        boardId: props.boardId, kind: "image",
+        title: file.name.slice(0, 80), x: 0, y: 0, w: 288, h: 300,
+        color: "lime", data: {},
+      });
+      const up = await api.uploadImage({ nodeId: node.id, dataBase64, mimeType });
+      props.invalidate("ai-upload");
+      setUploads((u) => [...u, { name: file.name, thumb: up.thumbUrl ?? up.imageUrl, nodeId: node.id }]);
+      props.showNotice("图片已落到画布并引用到输入框");
+    } catch {
+      setError("上传失败，请再试一次");
+    }
+  };
   const switchMode = (next: AssistantMode) => { setMode(next); writeJson("canvas-assistant-mode", next); };
   const singleId = single?.id ?? null;
   useEffect(() => { setAiResult(null); }, [singleId]);
@@ -90,9 +118,9 @@ export function AiChatComposer(props: {
     mutationFn: () =>
       api.sendToChat({
         boardId: props.boardId ?? 0,
-        nodeIds: [...new Set([...activeRefs.map((n) => n.id), ...at.imageIds])].slice(0, 12),
+        nodeIds: [...new Set([...activeRefs.map((n) => n.id), ...at.imageIds, ...uploads.flatMap((u) => u.nodeId ? [u.nodeId] : [])])].slice(0, 12),
         contextNodeId: nodeChip?.id ?? at.context?.id ?? null,
-        instruction: input.trim(),
+        instruction: [skill ? `【技能：${skill.name}】` : "", input.trim(), ...uploads.filter((u) => !u.nodeId).map((u) => `（附件：${u.name}）`)].filter(Boolean).join("\n"),
         modelId: activeModelId,
       }),
     onSuccess: ({ count, reply, engine, fellBack, fellBackReason }) => {
@@ -116,7 +144,7 @@ export function AiChatComposer(props: {
       if (!aiNode) throw new Error("先选中一张卡");
       // The assistant reads the card server-side; save first so it sees what is on screen.
       await props.flushBefore();
-      return api.aiAssist({ nodeId: aiNode.id, mode, instruction: input.trim(), modelId: activeModelId, });
+      return api.aiAssist({ nodeId: aiNode.id, mode, instruction: [skill ? `【技能：${skill.name}】` : "", input.trim(), ...uploads.filter((u) => !u.nodeId).map((u) => `（附件：${u.name}）`)].filter(Boolean).join("\n"), modelId: activeModelId, });
     },
     onSuccess: (r, mode) => {
       if (aiNode)
@@ -274,7 +302,7 @@ export function AiChatComposer(props: {
   return (
     <aside
       aria-label="AI助手"
-      className={`chrome-bottom-right glass-panel absolute inset-x-3 z-panel r-xl p-3 sm:inset-x-auto sm:w-105 text-text ${
+      className={`chrome-side-panel glass-panel absolute inset-x-3 bottom-3 top-14 z-panel flex flex-col r-xl p-3 text-text sm:inset-x-auto sm:w-105 ${
         props.leaving ? "menu-up-out leaving" : "menu-up-in"
       } origin-bottom-right`}
     >
@@ -282,7 +310,7 @@ export function AiChatComposer(props: {
         <Sparkles size={ICON_SIZE.sm} className="shrink-0 text-info" />
         <p className="min-w-0 flex-1 truncate text-label font-medium" title="AI助手">
           AI助手
-          {(activeRefs.length > 0 || nodeChip) && (
+      {(activeRefs.length > 0 || nodeChip) && (
             <span className="ui-hint-inline">
               {activeRefs.length > 0
                 ? `已引用 ${activeRefs.length} 张图`
@@ -290,22 +318,19 @@ export function AiChatComposer(props: {
             </span>
           )}
         </p>
-        <IconButton aria-label="新对话" size={36} className="shrink-0 justify-center"
-            onClick={() => { setSentLog([]); setInput(""); setAiResult(null); setError(""); }}>
+        <IconButton aria-label="新对话" size={44} className="shrink-0 justify-center"
+            onClick={() => { setSentLog([]); setInput(""); setAiResult(null); setError(""); setSkill(null); setUploads([]); }}>
             <Plus size={ICON_SIZE.sm} /></IconButton>
-        <IconButton aria-label="技能与工具" size={36} className="shrink-0 justify-center"
-            onClick={() => setShowSkills(!showSkills)}>
-            <Wand2 size={ICON_SIZE.sm} /></IconButton>
+        <IconButton aria-label="历史对话" size={44} className="shrink-0 justify-center"
+            onClick={() => setShowHistory(!showHistory)}>
+            <History size={ICON_SIZE.sm} /></IconButton>
         {!props.readOnly && (
-          <IconButton aria-label="AI 模型设置" title="AI 模型设置" size={36}
+          <IconButton aria-label="AI 模型设置" size={44}
             className="shrink-0 justify-center" onClick={() => setShowModelSettings(true)}>
             <Settings2 size={ICON_SIZE.sm} /></IconButton>
         )}
-        <IconButton
-          aria-label="关闭AI助手"
-          onClick={props.onClose}
-          size={32} className="shrink-0 justify-center min-h-0"
-        >
+        <IconButton aria-label="收起AI助手" onClick={props.onClose}
+          size={44} className="shrink-0 justify-center">
           <X size={ICON_SIZE.md} />
         </IconButton>
       </div>
@@ -316,9 +341,31 @@ export function AiChatComposer(props: {
             aria-label={`模式${label}`} onClick={() => switchMode(key)}>{label}</ToggleChip>
         ))}
       </ScrollRow>
-      {!props.readOnly && <AiModelPicker onModelChange={setActiveModelId}
-        onOpenSettings={() => setShowModelSettings(true)} />}
 
+      {showHistory && (
+        <div className="mt-2 px-1" aria-label="历史对话列表">
+          {sentLog.length === 0
+            ? <p className="text-xs text-dim">还没有发送记录</p>
+            : sentLog.map((log, i) => (
+              <p key={i} className="overflow-hidden text-ellipsis whitespace-nowrap py-1 text-xs text-dim">{log.text} · {log.note}</p>
+            ))}
+        </div>
+      )}
+      <div className="scroll-fade-y mt-2 min-h-0 flex-1 overflow-y-auto px-1" aria-label="当前模式工作流">
+        <div className="flex flex-col gap-1.5">
+          {SKILLS.filter((sk) => sk.mode === mode).slice(0, 4).map((sk) => (
+            <Pressable key={sk.id} type="button"
+              aria-label={`工作流「${sk.name}」：${sk.desc}，点击填入输入框不发送`}
+              onClick={() => pickSkill(sk)}
+              className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-left">
+              <span className="min-w-0 flex-1">
+                <span className="block overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium">{sk.name}</span>
+                <span className="block overflow-hidden text-ellipsis whitespace-nowrap text-xs text-dim">{sk.desc}</span>
+              </span>
+              <ChevronRight size={ICON_SIZE.sm} className="shrink-0 text-dim" />
+            </Pressable>
+          ))}
+        </div>
       <AiChatResult
         sentLog={sentLog}
         aiPending={aiAssist.isPending}
@@ -330,62 +377,11 @@ export function AiChatComposer(props: {
         saveAiAsNote={saveAiAsNote}
         showNotice={props.showNotice}
       />
+      </div>
 
-      {(activeRefs.length > 0 || nodeChip || at.mentioned.length > 0) && (
-        <div className="mt-2 flex flex-wrap gap-1.5 px-1">
-          {activeRefs.map((n) => (
-            <span
-              key={n.id}
-              className="flex min-w-0 items-center gap-1.5 rounded-full bg-surface-2 py-1 pl-1 pr-1"
-            >
-              <img
-                src={n.thumbUrl ?? n.imageUrl ?? ""}
-                alt={n.title || "引用的图"}
-                className="h-9 w-9 shrink-0 rounded-full bg-surface object-cover" loading="lazy" decoding="async" />
-              <span className="max-w-32 truncate text-label text-text" title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
-                {n.title || "未命名"}
-              </span>
-              <IconButton
-                aria-label={`去掉引用「${n.title || "未命名"}」`}
-                title="去掉这张引用"
-                onClick={() =>
-                  setDismissedIds((prev) => [...prev, n.id])
-                }
-                size={24} className="shrink-0 justify-center min-h-0 text-dim hover:bg-border"
-              >
-                <X size={ICON_SIZE.xs} />
-              </IconButton>
-            </span>
-          ))}
-          {nodeChip && (
-            <span className="flex min-w-0 items-center gap-1.5 rounded-full bg-surface-2 py-1.5 pl-3 pr-1">
-              <span className="shrink-0 text-dim">
-                {KIND_META[nodeChip.kind].icon}
-              </span>
-              <span className="max-w-40 truncate text-label text-text" title={nodeChip.title || KIND_META[nodeChip.kind].label} data-i18n-ignore={nodeChip.title ? true : undefined}>
-                {nodeChip.title || KIND_META[nodeChip.kind].label}
-              </span>
-              <IconButton
-                aria-label={`去掉引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」`}
-                title="去掉这张引用"
-                onClick={() =>
-                  setDismissedIds((prev) => [...prev, nodeChip.id])
-                }
-                size={24} className="shrink-0 justify-center min-h-0 text-dim hover:bg-border"
-              >
-                <X size={ICON_SIZE.xs} />
-              </IconButton>
-            </span>
-          )}
-          <MentionChips
-            mentioned={at.mentioned}
-            excludeIds={[...activeRefs.map((r) => r.id), ...(nodeChip ? [nodeChip.id] : [])]}
-            onRemove={at.remove}
-          />
-          {activeRefs.length > 12 && (<span className="self-center text-xs text-dim"> 一次最多带 12 张 </span>)}
-        </div>
-      )}
-
+      <RefChips activeRefs={activeRefs} nodeChip={nodeChip}
+        mentioned={at.mentioned} onRemoveMention={at.remove}
+        onDismiss={(id) => setDismissedIds((prev) => [...prev, id])} />
       {at.pickerOpen && (<MentionPicker candidates={at.candidates} nodesById={at.nodesById} onPick={at.pick} />)}
 
       {/* Prompt chips above the input (v1.4.9, Jimeng/ChatGPT
@@ -393,7 +389,7 @@ export function AiChatComposer(props: {
           referenced card's kind) + AI quick actions, one
           horizontally scrolling row each; picking a template
           fills the input below for editing before send. */}
-      {showSkills && <SkillPanel mode={mode} onPick={fillInput} />}
+      {showSkills && <SkillPanel mode={mode} onPick={pickSkill} />}
 
       {aiNode && !props.readOnly && (
         <ScrollRow label="AI 快捷标签" className="mt-2 px-1">
@@ -427,7 +423,10 @@ export function AiChatComposer(props: {
       {/* Capsule input (theme-adapted): pill shell in the panel's
           own surface tones, send button nested in its right end,
           focus ring follows the capsule instead of a rectangle. */}
-      <div className="ai-capsule mt-2 flex items-end gap-1.5 r-xl border border-border bg-surface-2 py-1.5 pl-4 pr-1.5">
+      <div className="ai-capsule relative mt-2 flex flex-col gap-1 r-xl border border-border bg-surface-2 p-1.5">
+        <ComposerChips skill={skill} uploads={uploads}
+          onRemoveSkill={() => setSkill(null)}
+          onRemoveUpload={(i) => setUploads((prev) => prev.filter((_, j) => j !== i))} />
         <Textarea variant="bare" ref={inputRef} aria-label="给 Muse 的话，选中图片会自动带上引用" {...FIELDS.sendToChat.instruction} rows={1} value={input} onChange={(e) => {
             setInput(e.target.value);
             setError("");
@@ -452,22 +451,35 @@ export function AiChatComposer(props: {
               e.preventDefault();
               send.mutate();
             }
-          }} placeholder={placeholder} className="capsule-input max-h-32 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-2 text-sm leading-relaxed text-text outline-none placeholder:text-dim" />
-        <IconButton
-          aria-label={
-            activeRefs.length > 0
-              ? `发送到对话，带上 ${Math.min(activeRefs.length, 12)} 张引用图`
-              : "发送到对话"
-          }
-          title="发送 Enter"
-          disabled={!canSend} loading={send.isPending}
-          onClick={() => send.mutate()}
-          variant="toggle" size={40} active={canSend} className="shrink-0 justify-center min-h-0"
-        >
-          <ArrowUp size={ICON_SIZE.md} />
-        </IconButton>
+          }} placeholder={placeholder} className="capsule-input max-h-32 min-w-0 w-full resize-none overflow-y-auto bg-transparent px-2.5 py-2 text-sm leading-relaxed text-text outline-none placeholder:text-dim" />
+        <ComposerBar readOnly={props.readOnly} canSend={canSend}
+          sending={send.isPending} showSkills={showSkills}
+          sendLabel={activeRefs.length > 0
+            ? `发送到对话，带上 ${Math.min(activeRefs.length, 12)} 张引用图`
+            : "发送到对话"}
+          onToggleSkills={() => setShowSkills(!showSkills)}
+          onModelChange={setActiveModelId}
+          onOpenModelSettings={() => setShowModelSettings(true)}
+          onUpload={(f) => void onUpload(f)}
+          onOpenAssets={() => { fillInput(`${input}@`); at.onInputChange(`${input}@`, input.length + 1); }}
+          onPasteText={() => {
+            void navigator.clipboard?.readText().then(
+              (t) => { if (t) fillInput(input ? `${input}\n${t}` : t); },
+              () => setError("读不到剪贴板，请长按输入框粘贴"));
+          }}
+          onRefSelected={() => {
+            if (single) setDismissedIds((prev) => prev.filter((id) => id !== single.id));
+            else setError("先在画布选中一张卡");
+          }}
+          onSend={() => send.mutate()} />
       </div>
-      {error && (<p className="mt-1.5 px-3 text-label text-danger">{error}</p>)}
+      {error && (
+        <p className="mt-1.5 flex items-center gap-2 px-3 text-label text-danger">
+          {error}
+          {canSend && <Button size="sm" variant="ghost" aria-label="重试发送"
+            onClick={() => send.mutate()}>重试</Button>}
+        </p>
+      )}
       {showModelSettings && (
         <AiModelSettings onClose={() => setShowModelSettings(false)}
           showNotice={props.showNotice} />
