@@ -45,9 +45,9 @@ export const BATCH_VARIANT_COUNT = 2;
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.6.73";
+export const APP_VERSION = "1.6.74";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具统一面板";
+  "剧本节点与发布检查；删除明文备份表";

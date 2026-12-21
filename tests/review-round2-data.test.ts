@@ -241,15 +241,8 @@ describe("review round 2: retention + snapshot bytes + bak gate (62/63/77)", () 
     const rows = ctx.sqlite
       .query("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%\\_bak\\_%' ESCAPE '\\'")
       .all() as Array<{ name: string }>;
-    // Review14 #469: 0019's rebuild backups stay for one full
-    // migration cycle (drop in 0021+, check-migrations gate);
-    // anything older must already be gone.
-    expect(rows.map((r) => r.name).sort()).toEqual([
-      "ai_models_bak_20261221", "boards_bak_20261221",
-      "card_templates_bak_20261221", "edges_bak_20261221",
-      "nodes_bak_20261221", "snapshots_bak_20261221",
-      "trash_items_bak_20261221",
-    ]);
+    // #478: 0021 drops all *_bak_* incl. plaintext BYOK copies.
+    expect(rows).toEqual([]);
     const cols = ctx.sqlite.query("PRAGMA table_info(boards)").all() as Array<{ name: string }>;
     expect(cols.map((c) => c.name)).toContain("rev");
   });

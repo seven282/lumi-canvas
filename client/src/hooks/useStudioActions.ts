@@ -9,6 +9,7 @@ import { SUBTITLE_STYLES, subtitleStyleOf } from "../lib/timeline-keyframes";
 import type { CanvasNode, StringMap } from "../lib/types";
 import type { ShowNotice } from "../lib/app-shared";
 import { patchOrRefetch, type PatchBoard } from "../lib/board-patch";
+import { parseScriptAssets, publishCheck, scriptDoctor, splitScriptShots } from "../lib/script";
 
 export interface VideoFocus { shotId: number; nonce: number }
 
@@ -93,6 +94,55 @@ export function useStudioActions(props: {
           props.setSelectedId(created.id);
           props.showNotice(action === "backflow"
             ? "剪辑结果已回流画布成片卡" : "新片段已上轨");
+        } catch { props.showNotice("操作失败，请再试一次"); }
+      })();
+      return;
+    }
+    if (action.startsWith("script-") || action === "publish-check" || action === "previs") {
+      const body = node.data.scriptBody || node.data.text || "";
+      void (async () => {
+        try {
+          const mk = async (kind: "note" | "character" | "shot", title: string, i: number, data: StringMap) => {
+            const { node: created } = await api.createNode({
+              boardId: node.boardId, kind, title,
+              x: Math.round(node.x + node.w + 64), y: Math.round(node.y + i * 220),
+              w: 288, h: 200, color: "lime", data,
+            });
+            return created;
+          };
+          let created: CanvasNode[] = [];
+          if (action === "script-doctor") {
+            created = [await mk("note", "剧本医生报告", 0, {
+              text: scriptDoctor(body).map((d) => `${d.area}：${d.ok ? "✓" : "!"} ${d.note}`).join("\n"),
+            })];
+          } else if (action === "script-assets") {
+            const a = parseScriptAssets(body);
+            const names = [...a.characters.map((n) => ["character", n] as const),
+              ...a.scenes.map((n) => ["note", `场景 · ${n}`] as const),
+              ...a.props.map((n) => ["note", `道具 · ${n}`] as const)];
+            if (!names.length) { props.showNotice("未解析到资产，先在正文写角色：/场景：/道具："); return; }
+            for (let i = 0; i < names.length; i++) {
+              const [kind, title] = names[i]!;
+              created.push(await mk(kind, title, i, { text: "跨集复用资产，确认后再批量生成" }));
+            }
+          } else if (action === "script-shots" || action === "previs") {
+            const rows = splitScriptShots(body);
+            if (!rows.length) { props.showNotice("正文为空，先写剧本正文"); return; }
+            for (let i = 0; i < rows.length; i++) {
+              created.push(await mk("shot", rows[i]!.title, i, {
+                seq: String(i + 1), dialogue: rows[i]!.dialogue, duration: "3 秒",
+                shotSize: "中景", camera: "固定机位",
+                scene: action === "previs" ? "低成本预演：先看节奏再逐镜生成" : "",
+              }));
+            }
+          } else {
+            created = [await mk("note", "发布检查", 0, {
+              text: publishCheck(shots).map((d) => `${d.area}：${d.ok ? "✓" : "!"} ${d.note}`).join("\n"),
+            })];
+          }
+          patchOrRefetch(props.patchBoard, props.invalidateBoard, { nodes: created }, created.length);
+          if (created[0]) props.setSelectedId(created[0].id);
+          props.showNotice(`已落回画布 ${created.length} 张卡`);
         } catch { props.showNotice("操作失败，请再试一次"); }
       })();
       return;

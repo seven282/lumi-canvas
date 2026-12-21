@@ -10,6 +10,7 @@ import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRig
 import type { CanvasNode } from "../../lib/types";
 import type { ShowNotice, AddNodeFn, SetIdState, SetBoolState } from "../../lib/app-shared";
 import { EDITOR_NODE } from "../../lib/studio";
+import { SCRIPT_NODE } from "../../lib/script";
 
 export const LeftRail = memo(function LeftRail(props: {
   addNode: AddNodeFn;
@@ -243,6 +244,10 @@ export const LeftRail = memo(function LeftRail(props: {
                       <MenuItem type="button" role="menuitem" aria-label="新建多轨剪辑器节点" onClick={() => { setShowMoreTools(false); addNode("frame", undefined, EDITOR_NODE); }}>
                         <Clapperboard size={ICON_SIZE.md} className="shrink-0 text-accent" /> 多轨剪辑器
                         <span className="menu-hint">预览 · 视频/字幕/音频轨</span>
+                      </MenuItem>
+                      <MenuItem type="button" role="menuitem" aria-label="新建剧本节点" onClick={() => { setShowMoreTools(false); addNode("text", undefined, SCRIPT_NODE); }}>
+                        <Clapperboard size={ICON_SIZE.md} className="shrink-0 text-accent" /> 剧本
+                        <span className="menu-hint">设定 · 大纲 · 正文</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建主体卡"  onClick={() => { setShowMoreTools(false); addNode("subject"); }}>
                         <Fingerprint size={ICON_SIZE.md} className="shrink-0 text-accent" /> 主体
