@@ -211,7 +211,7 @@ export function LottieSection(props: {
         >
           {playing ? <Pause size={ICON_SIZE.sm} /> : <Play size={ICON_SIZE.sm} />}
         </IconButton>
-        <span className="min-w-0 flex-1 truncate text-xs text-dim" title={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}>
+        <span className="min-w-0 flex-1 truncate text-xs text-dim" title={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"} data-tooltip-text={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}>
           {props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}
           {props.data.lottieW && props.data.lottieH
             ? ` · ${props.data.lottieW}×${props.data.lottieH}`

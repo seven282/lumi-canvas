@@ -39,7 +39,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
           }}
           active={showBoards} tone="surface" inactive="transparent" size="sm" className="max-w-[24vw] justify-start text-left sm:max-w-60"
         >
-          <span className="truncate text-body font-semibold tracking-tight" title={activeBoard?.name ?? (openError ? "没打开" : "加载中…")} data-i18n-ignore={activeBoard?.name ? true : undefined}>
+          <span className="truncate text-body font-semibold tracking-tight" title={activeBoard?.name ?? (openError ? "没打开" : "加载中…")} data-tooltip-text={activeBoard?.name ?? (openError ? "没打开" : "加载中…")} data-i18n-ignore={activeBoard?.name ? true : undefined}>
             {activeBoard?.name ?? (openError ? "没打开" : "加载中…")}
           </span>
           <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate shrink-0 text-dim" />

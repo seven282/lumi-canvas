@@ -96,7 +96,7 @@ export function LayersPanel(props: LayersPanelProps) {
     >
       <div className="flex items-center gap-2 border-b border-border px-3 pb-2.5 pt-safe-offset-3">
         <Layers size={ICON_SIZE.md} className="shrink-0 text-accent" />
-        <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-tight" title={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`}>
+        <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-tight" title={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`} data-tooltip-text={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`}>
           {showCard && card ? (
             <>
               图层
@@ -190,7 +190,7 @@ export function LayersPanel(props: LayersPanelProps) {
                         {layerTypeIcon(layer.type)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className={`block truncate text-label font-medium ${layer.hidden ? "text-dim line-through" : ""}`} title={layer.name} data-i18n-ignore>
+                        <span className={`block truncate text-label font-medium ${layer.hidden ? "text-dim line-through" : ""}`} title={layer.name} data-tooltip-text={layer.name} data-i18n-ignore>
                           {layer.name}
                         </span>
                         <span className="ui-trunc-dim">
@@ -204,10 +204,10 @@ export function LayersPanel(props: LayersPanelProps) {
                     </RowButton>
                     {!props.readOnly && (
                       <>
-                        <IconButton aria-label={`把图层「${layer.name}」上移一层`} title="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
+                        <IconButton aria-label={`把图层「${layer.name}」上移一层`} data-tooltip-text="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
                           <ChevronUpIcon />
                         </IconButton>
-                        <IconButton aria-label={`把图层「${layer.name}」下移一层`} title="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
+                        <IconButton aria-label={`把图层「${layer.name}」下移一层`} data-tooltip-text="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
                           <ChevronDown size={ICON_SIZE.sm} />
                         </IconButton>
                       </>
@@ -215,7 +215,7 @@ export function LayersPanel(props: LayersPanelProps) {
                     <IconButton
                       aria-label={`${layer.locked ? "解锁" : "锁定"}图层「${layer.name}」`}
                       aria-pressed={layer.locked}
-                      title={layer.locked ? "解锁这一层" : "锁定这一层，防误改"}
+                      data-tooltip-text={layer.locked ? "解锁这一层" : "锁定这一层，防误改"}
                       disabled={props.readOnly}
                       onClick={() => toggleLayerFlag(layer, "locked")}
                       variant="row" size={32} width={28} shape="square" active={layer.locked} className="ui-icon-center"
@@ -225,7 +225,7 @@ export function LayersPanel(props: LayersPanelProps) {
                     <IconButton
                       aria-label={`${layer.hidden ? "显示" : "隐藏"}图层「${layer.name}」`}
                       aria-pressed={layer.hidden}
-                      title={layer.hidden ? "显示这一层" : "隐藏这一层"}
+                      data-tooltip-text={layer.hidden ? "显示这一层" : "隐藏这一层"}
                       disabled={props.readOnly}
                       onClick={() => toggleLayerFlag(layer, "hidden")}
                       variant="row" size={32} width={28} shape="square" className="ui-icon-center"

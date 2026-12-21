@@ -354,8 +354,8 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
       <header className="flex shrink-0 items-center gap-2 border-b border-border bg-surface px-3 py-2">
         <LayoutDashboard size={ICON_SIZE.md} className="shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold" title={props.title || design.name} data-i18n-ignore={props.title ? true : undefined}>{props.title || design.name}</p>
-          <p className="truncate text-xs text-dim" title={`${designSummary(design)} · ${saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}`}>
+          <p className="truncate text-sm font-semibold" title={props.title || design.name} data-tooltip-text={props.title || design.name} data-i18n-ignore={props.title ? true : undefined}>{props.title || design.name}</p>
+          <p className="truncate text-xs text-dim" title={`${designSummary(design)} · ${saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}`} data-tooltip-text={`${designSummary(design)} · ${saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}`}>
             {designSummary(design)} · {saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}
           </p>
         </div>

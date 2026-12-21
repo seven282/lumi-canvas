@@ -170,7 +170,7 @@ export function DataPanel(props: {
                   <li key={item.id} className="ui-soft-card" >
                     <div className="flex items-center gap-2">
                       <Badge tone={item.kind === "board" ? "accent" : "neutral"} className="shrink-0">{item.kind === "board" ? "整个项目" : "卡片"}</Badge>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium" title={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium" title={item.title || "未命名"} data-tooltip-text={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>
                         {item.title || "未命名"}
                       </span>
                     </div>
@@ -257,7 +257,7 @@ export function DataPanel(props: {
                     aria-label={scope === "board" ? "只看当前项目记录" : "看全部项目记录"}
                     aria-pressed={activityScope === scope}
                     onClick={() => setActivityScope(scope)}
-                    active={activityScope === scope} size="sm" title={label} className="truncate max-w-[60%] py-1.5 text-label"
+                    active={activityScope === scope} size="sm" title={label} data-tooltip-text={label} className="truncate max-w-[60%] py-1.5 text-label"
                   >
                     {label}
                   </ToggleChip>

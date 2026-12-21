@@ -125,7 +125,7 @@ export function BoardMenu(props: {
     <MenuPanel
       data-popup
       aria-label="项目菜单"
-      wide scroll leaving={props.leaving} className="left-0 top-full mt-2 max-h-menu origin-top-left overflow-y-auto"
+      wide scroll leaving={props.leaving} className="left-0 top-full mt-2 max-h-menu origin-top-left overflow-y-auto scroll-fade-y"
     >
       <MenuGroup>项目</MenuGroup>
       <ul className="scroll-fade-y max-h-64 overflow-y-auto">
@@ -170,7 +170,7 @@ export function BoardMenu(props: {
                       isActive ? `当前项目 ${b.name}` : `切换到项目 ${b.name}`
                     }
                     aria-current={isActive || undefined}
-                    title={isActive ? `${b.name}（双击改名）` : b.name}
+                    data-tooltip-text={isActive ? `${b.name}（双击改名）` : b.name}
                     onClick={() => {
                       if (!isActive) props.onSwitch(b.id);
                     }}
@@ -191,12 +191,12 @@ export function BoardMenu(props: {
                     >
                       <LayoutGrid size={ICON_SIZE.sm} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
+                    <span className="min-w-0 flex-1 truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>
                     {isActive && (<Check size={ICON_SIZE.md} className="shrink-0 text-accent" />)}
                   </RowButton>
                   <IconButton
                     aria-label={`重命名项目 ${b.name}`}
-                    title="改名"
+                    data-tooltip-text="改名"
                     onClick={() => startRename(b)}
                     variant="ghost" size={36} shape="square"
                   >
@@ -208,7 +208,7 @@ export function BoardMenu(props: {
                         ? `取消归档项目 ${b.name}`
                         : `归档项目 ${b.name}`
                     }
-                    title={
+                    data-tooltip-text={
                       archivedIds.includes(b.id)
                         ? "取消归档"
                         : "归档（收起，不删除）"
@@ -234,7 +234,7 @@ export function BoardMenu(props: {
                     ) : (
                       <IconButton
                         aria-label={`删除项目 ${b.name}`}
-                        title="删除项目（进回收站）"
+                        data-tooltip-text="删除项目（进回收站）"
                         onClick={() => setConfirmDeleteId(b.id)}
                         variant="dangerHover" size={36} shape="square"
                       >
@@ -277,11 +277,11 @@ export function BoardMenu(props: {
                     >
                       <LayoutGrid size={ICON_SIZE.sm} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
+                    <span className="min-w-0 flex-1 truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>
                   </RowButton>
                   <IconButton
                     aria-label={`取消归档项目 ${b.name}`}
-                    title="取消归档"
+                    data-tooltip-text="取消归档"
                     onClick={() => toggleArchive(b)}
                     variant="ghost" size={36} shape="square"
                   >

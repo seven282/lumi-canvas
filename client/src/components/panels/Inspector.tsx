@@ -281,7 +281,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
   return (
     <aside
       aria-label={`编辑${meta.label}卡片`}
-      className={`glass-panel inspector-float ${props.leaving ? "inspector-out leaving" : "inspector-in"} chrome-side-panel absolute inset-x-0 bottom-0 z-panel flex max-h-[62%] flex-col r-t-xl sm:inset-x-auto sm:max-h-none sm:r-xl`}
+      className={`glass-panel inspector-float ${props.leaving ? "inspector-out leaving" : "inspector-in"} chrome-side-panel absolute inset-x-0 bottom-0 z-panel flex max-h-sheet-sm flex-col r-t-xl sm:inset-x-auto sm:max-h-none sm:r-xl`}
       style={{ "--insp-w": `${props.width}px` } as CSSProperties}
     >
       {/* Drag to resize (desktop); double-click resets. */}

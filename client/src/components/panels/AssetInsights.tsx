@@ -59,7 +59,7 @@ export function CleanupSuggestions(props: {
             aria-label="清除清理筛选"
             onClick={() => props.onPick(null)}
           >
-            <X size={11} /> 清除
+            <X size={ICON_SIZE.badge} /> 清除
           </Button>
         )}
       </p>

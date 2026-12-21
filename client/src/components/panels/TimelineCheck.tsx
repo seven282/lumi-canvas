@@ -109,7 +109,7 @@ export function TimelineCheck(props: {
                   />
                   <RowButton
                     aria-label={`定位到镜 ${row.seqLabel}「${row.title || "未命名镜头"}」`}
-                    variant="bare" size="xs" title={`镜 ${row.seqLabel} ${row.title || "未命名镜头"}${row.issues.length > 0 ? ` · ${row.issues.join("、")}` : ""}`} className="flex-1 min-w-0 truncate text-xs"
+                    variant="bare" size="xs" title={`镜 ${row.seqLabel} ${row.title || "未命名镜头"}${row.issues.length > 0 ? ` · ${row.issues.join("、")}` : ""}`} data-tooltip-text={`镜 ${row.seqLabel} ${row.title || "未命名镜头"}${row.issues.length > 0 ? ` · ${row.issues.join("、")}` : ""}`} className="flex-1 min-w-0 truncate text-xs"
                     onClick={() => props.onSelect(shot)}
                   >
                     <span className="ui-num">镜 {row.seqLabel}</span>{" "}
@@ -143,7 +143,7 @@ export function TimelineCheck(props: {
               const range = ranges[i];
               return (
                 <li key={shot.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface-2 px-2 py-1.5">
-                  <span className="min-w-0 flex-1 truncate text-xs" title={`镜 ${shotSeqLabel(shot, i)} ${dialogue} · ${formatTimecode((range?.start ?? 0) + offset)} · ${subOffsetLabel(offset)}`}>
+                  <span className="min-w-0 flex-1 truncate text-xs" title={`镜 ${shotSeqLabel(shot, i)} ${dialogue} · ${formatTimecode((range?.start ?? 0) + offset)} · ${subOffsetLabel(offset)}`} data-tooltip-text={`镜 ${shotSeqLabel(shot, i)} ${dialogue} · ${formatTimecode((range?.start ?? 0) + offset)} · ${subOffsetLabel(offset)}`}>
                     <span className="ui-num">镜 {shotSeqLabel(shot, i)}</span>{" "}
                     {dialogue}
                     <span className="text-dim">

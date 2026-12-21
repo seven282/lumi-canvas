@@ -105,7 +105,7 @@ export function HistoryPanel(props: {
   return (
     <aside
       aria-label="版本历史"
-      className="chrome-content-top glass-panel list-in absolute inset-x-3 z-panel flex max-h-[80%] flex-col r-xl sm:inset-x-auto sm:right-4 sm:w-95"
+      className="chrome-content-top glass-panel list-in absolute inset-x-3 z-panel flex max-h-sheet-lg flex-col r-xl sm:inset-x-auto sm:right-4 sm:w-95"
     >
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <History size={ICON_SIZE.md} className="text-accent" />
@@ -152,7 +152,7 @@ export function HistoryPanel(props: {
       )}
       {previewError && <p className="px-4 pt-2 text-label text-danger">{previewError}</p>}
       {(preview || pairDiff) && (
-        <div aria-label="版本对比结果" className="mx-3 mt-2.5 max-h-[42%] shrink-0 overflow-y-auto rounded-card bg-surface-2 p-3">
+        <div aria-label="版本对比结果" className="mx-3 mt-2.5 max-h-sheet-xs shrink-0 overflow-y-auto scroll-fade-y rounded-card bg-surface-2 p-3">
           {pairDiff ? (
             <>
               <p className="ui-panel-title">
@@ -212,7 +212,7 @@ export function HistoryPanel(props: {
           >
             <div className="flex items-center gap-2">
               <Badge tone={snap.kind === "manual" ? "accent" : "neutral"} className="shrink-0">{kindLabel(snap.kind)}</Badge>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium" title={snap.name || kindLabel(snap.kind)} data-i18n-ignore={snap.name ? true : undefined}>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium" title={snap.name || kindLabel(snap.kind)} data-tooltip-text={snap.name || kindLabel(snap.kind)} data-i18n-ignore={snap.name ? true : undefined}>
                 {snap.name || kindLabel(snap.kind)}
               </span>
             </div>
@@ -336,7 +336,7 @@ export function ImagePreview(props: {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-semibold tracking-tight" title={node.title || "未命名"} data-i18n-ignore={node.title ? true : undefined}>
+          <p className="truncate text-body font-semibold tracking-tight" title={node.title || "未命名"} data-tooltip-text={node.title || "未命名"} data-i18n-ignore={node.title ? true : undefined}>
             {node.title || "未命名"}
           </p>
           <p className="text-xs text-on-solid-dim">
@@ -441,7 +441,7 @@ export function ImagePreview(props: {
       </div>
       {promptText.trim() && (
         <div className="mx-auto w-full max-w-3xl px-4 pb-safe-offset-4" onClick={(e) => e.stopPropagation()} >
-          <p className="max-h-24 overflow-y-auto whitespace-pre-wrap break-words rounded-card bg-solid-fill p-3 text-label leading-relaxed text-on-solid">
+          <p className="max-h-24 overflow-y-auto scroll-fade-y whitespace-pre-wrap break-words rounded-card bg-solid-fill p-3 text-label leading-relaxed text-on-solid">
             {promptText}
           </p>
         </div>

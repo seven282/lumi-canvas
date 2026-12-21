@@ -11,6 +11,7 @@ import { SafeImage } from "../canvas/SafeImage";
 import { Eye, EyeOff, Maximize, Sparkles } from "lucide-react";
 import { FavoriteStar } from "../ui/Feedback";
 import { IconButton, RowButton } from "../ui/Button";
+import { Tooltip } from "../ui/Tooltip";
 
 // the whole node list + ids) so chromePropsEqual can actually skip unchanged rows when the panel re-renders.
 export const AssetRow = memo(function AssetRow(props: {
@@ -58,13 +59,15 @@ export const AssetRow = memo(function AssetRow(props: {
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1 truncate text-label font-medium">
-            <span className={`truncate ${isHidden(n) ? "text-dim line-through" : ""}`} title={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
-              {n.title || "未命名"}
-            </span>
+          <span className="flex items-center gap-1 truncate text-label font-medium" title={n.title || "未命名"}>
+            <Tooltip text={n.title || "未命名"}>
+              <span className={`truncate ${isHidden(n) ? "text-dim line-through" : ""}`} data-i18n-ignore={n.title ? true : undefined}>
+                {n.title || "未命名"}
+              </span>
+            </Tooltip>
             {isFavorite(n) && (<FavoriteStar size={ICON_SIZE.xs} className="shrink-0" />)}
           </span>
-          <span className="ui-trunc-dim" title={`${n.kind === "frame" ? `${frameMemberCount} 张卡` : (summaryLines(n)[0] ?? "还没填内容")}${isHidden(n) ? " · 已隐藏" : ""}${tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}${sortMode === "usage" ? ` · 使用 ${usageCount} 次` : ""}${sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString(localeTag())}` : ""}`}>
+          <span className="ui-trunc-dim" data-tooltip-text={`${n.kind === "frame" ? `${frameMemberCount} 张卡` : (summaryLines(n)[0] ?? "还没填内容")}${isHidden(n) ? " · 已隐藏" : ""}${tagsOf(n).length > 0 ? ` · ${tagsOf(n).join(" ")}` : ""}${sortMode === "usage" ? ` · 使用 ${usageCount} 次` : ""}${sortMode === "recent" && n.updatedAt ? ` · ${new Date(n.updatedAt).toLocaleDateString(localeTag())}` : ""}`}>
             {n.kind === "frame"
               ? `${frameMemberCount} 张卡`
               : (summaryLines(n)[0] ?? "还没填内容")}
@@ -78,7 +81,7 @@ export const AssetRow = memo(function AssetRow(props: {
       <IconButton
         aria-label={`看与${n.title || "未命名"}相似的卡`}
         aria-pressed={isSimilar}
-        title="相似推荐"
+        data-tooltip-text="相似推荐"
         onClick={() => onToggleSimilar(n.id)}
         variant="row" width={32} shape="square" active={isSimilar} className="ui-icon-center"
       >
@@ -96,7 +99,7 @@ export const AssetRow = memo(function AssetRow(props: {
       <IconButton
         aria-label={`${isHidden(n) ? "显示" : "隐藏"}${n.title || "未命名"}`}
         aria-pressed={isHidden(n)}
-        title={isHidden(n) ? "显示这张卡" : "隐藏这张卡"}
+        data-tooltip-text={isHidden(n) ? "显示这张卡" : "隐藏这张卡"}
         onClick={() => onToggleHidden(n)}
         variant="row" width={32} shape="square" className="ui-icon-center"
       >

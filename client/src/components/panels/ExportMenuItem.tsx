@@ -36,7 +36,7 @@ export function ExportMenuItem(props: {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-sm font-medium leading-snug">
-          <span className="truncate" title={props.title}>{props.title}</span>
+          <span className="truncate" title={props.title} data-tooltip-text={props.title}>{props.title}</span>
           {props.badge && (
             <Badge tone="accent" size="xs" className="shrink-0 font-semibold">
               {props.badge}
@@ -44,7 +44,7 @@ export function ExportMenuItem(props: {
           )}
         </span>
         {props.subtitle && (
-          <span className="mt-0.5 block truncate text-xs leading-snug text-dim" title={props.subtitle}>
+          <span className="mt-0.5 block truncate text-xs leading-snug text-dim" title={props.subtitle} data-tooltip-text={props.subtitle}>
             {props.subtitle}
           </span>
         )}

@@ -130,7 +130,7 @@ export function BookmarkMenu(props: {
                 className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
               >
                 <Bookmark size={ICON_SIZE.sm} className="shrink-0 text-accent" />
-                <span className="min-w-0 flex-1 truncate" title={b.name} data-i18n-ignore>{b.name}</span>
+                <span className="min-w-0 flex-1 truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>
                 <span className="shrink-0 text-xs tabular-nums text-dim">
                   {Math.round(b.k * 100)}%
                 </span>

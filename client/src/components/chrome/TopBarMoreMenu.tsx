@@ -47,7 +47,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
       data-popup
       role="menu"
       aria-label="更多菜单"
-      scroll leaving={topMorePresence.leaving} className="right-0 top-full mt-2 max-h-menu origin-top-right overflow-y-auto"
+      scroll leaving={topMorePresence.leaving} className="right-0 top-full mt-2 max-h-menu origin-top-right overflow-y-auto scroll-fade-y"
     >
       <MenuGroup>画布</MenuGroup>
       <MenuItem

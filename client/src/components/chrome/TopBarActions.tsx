@@ -25,7 +25,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           active
           aria-label={t("readOnlyExitLabel")}
           aria-pressed={true}
-          title={t("readOnlyExitLabel")}
+          data-tooltip-text={t("readOnlyExitLabel")}
           onClick={() => {
             setReadOnly(false);
             showNotice("已退出只读，可以编辑了");
@@ -41,7 +41,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           variant="plain"
           type="button"
           aria-label="撤销"
-          title="撤销（Ctrl+Z）"
+          data-tooltip-text="撤销（Ctrl+Z）"
           disabled={!canUndo || historyBusy}
           onClick={undo}
           className="sm:hidden"
@@ -52,7 +52,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           variant="plain"
           type="button"
           aria-label="演示模式：隐藏工具栏，逐张走卡片"
-          title="演示模式"
+          data-tooltip-text="演示模式"
           onClick={() => {
             closeMenus();
             onStartPresentation();
@@ -65,7 +65,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           variant="plain"
           type="button"
           aria-label={themeLabel}
-          title={themeLabel}
+          data-tooltip-text={themeLabel}
           onClick={onToggleTheme}
           className="hidden sm:flex"
         >
@@ -76,7 +76,7 @@ export function TopBarActions(props: TopBarActionsProps) {
           type="button"
           aria-label="全局搜索"
           aria-pressed={showSearch}
-          title="搜索 Ctrl+K"
+          data-tooltip-text="搜索 Ctrl+K"
           onClick={() => {
             // Opening search closes transient menus — it used to stack over an open 更多/导出 menu.
             closeMenus();
@@ -94,7 +94,7 @@ export function TopBarActions(props: TopBarActionsProps) {
             aria-label={exportBusy ? "导出中…" : "导出"}
             aria-haspopup="menu"
             aria-expanded={showExportMenu}
-            title={
+            data-tooltip-text={
               readOnlyManual
                 ? "只读预览中不能导出，先退出只读"
                 : exportBusy
@@ -123,7 +123,7 @@ export function TopBarActions(props: TopBarActionsProps) {
             aria-label="更多"
             aria-haspopup="menu"
             aria-expanded={showTopMore}
-            title="更多"
+            data-tooltip-text="更多"
             onClick={() => {
               closeMenus("topMore");
               closePanels();

@@ -441,7 +441,7 @@ export function GeneratePanel(props: {
                   <IconButton
                     aria-label={`删除参数预设：${preset.name}`}
                     onClick={() => setPresets(deleteGenPreset(preset.name))}
-                    size={24} className="justify-center"
+                    size={ICON_SIZE.xl} className="justify-center"
                   >
                     ×
                   </IconButton>

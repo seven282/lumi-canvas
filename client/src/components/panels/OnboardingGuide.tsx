@@ -14,19 +14,19 @@ export function OnboardingGuide(props: {
 }) {
   const steps = [
     {
-      icon: <PersonStanding size={26} />,
+      icon: <PersonStanding size={ICON_SIZE.xl} />,
       title: "第一步：建人物卡",
       body: "写清外貌服装气质，上传或生成定妆图；之后每集用同一张卡。",
       tip: "双击空白处也能建卡。",
     },
     {
-      icon: <Link2 size={26} />,
+      icon: <Link2 size={ICON_SIZE.xl} />,
       title: "第二步：连到镜头卡",
       body: "镜头写场景动作运镜，人物连到镜头，复制自动带人物提示词。",
       tip: "点连线标签可改字或删线。",
     },
     {
-      icon: <Sparkles size={26} />,
+      icon: <Sparkles size={ICON_SIZE.xl} />,
       title: "第三步：生成与导出",
       body: "点生成新图落回画布；点导出带走资产包与分镜表。",
       tip: "Ctrl+K 全局搜索。",

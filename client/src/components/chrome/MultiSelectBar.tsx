@@ -118,7 +118,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             <span
                               className="shrink-0 px-2 text-xs font-medium text-on-solid-dim"
                               aria-label={`已选 ${stats.total} 张：${kinds}${stats.withImage ? `，有图 ${stats.withImage} 张` : ""}，范围 ${stats.width} 乘 ${stats.height}`}
-                              title={`框选统计：${kinds} · 有图 ${stats.withImage} · 收藏 ${stats.favorites} · 范围 ${stats.width}×${stats.height}`}
+                              data-tooltip-text={`框选统计：${kinds} · 有图 ${stats.withImage} · 收藏 ${stats.favorites} · 范围 ${stats.width}×${stats.height}`}
                             >
                               已选 {stats.total} 张{kinds ? ` · ${kinds}` : ""}
                             </span>
@@ -128,7 +128,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                           <DarkBarButton
                             type="button"
                             aria-label="批量出图所选卡片"
-                            title="批量出图"
+                            data-tooltip-text="批量出图"
                             iconOnly
                             onClick={() =>
                               void runBatchGenerate(selectedNodes)
@@ -141,7 +141,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                           <DarkBarButton
                             type="button"
                             aria-label="批量导出透明 PNG 打包 ZIP"
-                            title="批量抠图"
+                            data-tooltip-text="批量抠图"
                             iconOnly
                             onClick={() =>
                               void exportTransparentZip(selectedNodes)
@@ -154,7 +154,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                           <DarkBarButton
                             type="button"
                             aria-label="批量导出动态表情包 GIF 打包 ZIP"
-                            title="批量表情包"
+                            data-tooltip-text="批量表情包"
                             iconOnly
                             onClick={() =>
                               void exportAnimatedZip(selectedNodes)
@@ -166,7 +166,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                         <DarkBarButton
                           type="button"
                           aria-label="把所选卡片框成一组"
-                          title="框成一组"
+                          data-tooltip-text="框成一组"
                           iconOnly
                           onClick={() => createFrameAround(selectedNodes)}
                         >
@@ -183,7 +183,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                           aria-label="对齐所选卡片"
                           aria-haspopup="menu"
                           aria-expanded={showBatchAlign}
-                          title="对齐 / 等距分布"
+                          data-tooltip-text="对齐 / 等距分布"
                           iconOnly
                           onClick={() => {
                             closeMenus("batch");
@@ -237,7 +237,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                                 : "锁定所选卡片，防误拖"
                             }
                             aria-pressed={allLocked}
-                            title={
+                            data-tooltip-text={
                               allLocked
                                 ? "所选卡片已锁定，点全部解锁"
                                 : "锁定所选卡片（防误拖/缩放）"
@@ -252,7 +252,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                       <DarkBarButton
                         type="button"
                         aria-label="删除所选卡片"
-                        title="删除"
+                        data-tooltip-text="删除"
                         iconOnly className="shrink-0 text-bar-danger"
                         onClick={() => deleteSelection()}
                       >
@@ -264,7 +264,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                           aria-label="更多批量操作"
                           aria-haspopup="menu"
                           aria-expanded={showBatchMore}
-                          title="更多"
+                          data-tooltip-text="更多"
                           iconOnly
                           onClick={() => {
                             closeMenus("batch");
@@ -340,7 +340,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                       <DarkBarButton
                         type="button"
                         aria-label="取消多选"
-                        title="取消多选"
+                        data-tooltip-text="取消多选"
                         iconOnly className="shrink-0"
                         onClick={() => setSelectedId(null)}
                       >

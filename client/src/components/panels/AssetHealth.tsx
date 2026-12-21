@@ -83,12 +83,12 @@ export function AssetHealth(props: {
             className="h-11 w-14 shrink-0 rounded-lg object-cover"
           />
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1 truncate text-xs font-semibold" title={`${coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：${coverNode.title || "未命名"}`}>
+            <p className="flex items-center gap-1 truncate text-xs font-semibold" title={`${coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：${coverNode.title || "未命名"}`} data-tooltip-text={`${coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：${coverNode.title || "未命名"}`}>
               <ImageIcon size={ICON_SIZE.xs} className="shrink-0 text-accent" />
               {coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：
               {coverNode.title || "未命名"}
             </p>
-            <p className="truncate text-xs text-dim" title={coverReason?.reasons.join(" · ") ?? "你选定的封面"}>
+            <p className="truncate text-xs text-dim" title={coverReason?.reasons.join(" · ") ?? "你选定的封面"} data-tooltip-text={coverReason?.reasons.join(" · ") ?? "你选定的封面"}>
               {coverReason?.reasons.join(" · ") ?? "你选定的封面"}
             </p>
           </div>

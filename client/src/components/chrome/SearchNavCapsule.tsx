@@ -28,7 +28,7 @@ export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
             >
               <span className="flex min-w-0 items-center gap-1.5 pl-2.5 text-label">
                 <Search size={ICON_SIZE.sm} className="shrink-0 opacity-70" />
-                <span className="max-w-27.5 truncate" title={cardSearchNav.query} data-i18n-ignore>{cardSearchNav.query}</span>
+                <span className="max-w-27.5 truncate" title={cardSearchNav.query} data-tooltip-text={cardSearchNav.query} data-i18n-ignore>{cardSearchNav.query}</span>
                 <span
                   role="status"
                   aria-label={`第 ${Math.max(0, cardSearchNav.hitIds.indexOf(cardSearchNav.currentId ?? -1) + 1)} 个命中，共 ${cardSearchNav.hitIds.length} 个`}

@@ -53,7 +53,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
         <div className="chrome-zoom chrome-bottom-left glass-panel absolute z-panel flex items-center gap-0 rounded-full p-0.5">
           <IconButton
             aria-label="撤销"
-            title="撤销（Ctrl+Z）"
+            data-tooltip-text="撤销（Ctrl+Z）"
             disabled={!canUndo || historyBusy}
             variant="toolbar" size={32} className="hidden sm:flex justify-center min-h-0"
             onClick={undo}
@@ -62,7 +62,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
           </IconButton>
           <IconButton
             aria-label="重做"
-            title="重做（Ctrl+Shift+Z）"
+            data-tooltip-text="重做（Ctrl+Shift+Z）"
             disabled={!canRedo || historyBusy}
             variant="toolbar" size={32} className="hidden sm:flex justify-center min-h-0"
             onClick={redo}
@@ -79,7 +79,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
               aria-label={`缩放比例 ${Math.round(viewport.k * 100)}%，打开缩放菜单`}
               aria-haspopup="menu"
               aria-expanded={showZoomMenu}
-              title="缩放菜单"
+              data-tooltip-text="缩放菜单"
               active={showZoomMenu} inactive="transparent" size="xs" className="min-w-10 tabular-nums"
               onClick={() => { closeMenus("zoom"); setShowZoomMenu((v) => !v); }}
             >
@@ -113,7 +113,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
           <Divider vertical />
           <IconButton
             aria-label="适应全部卡片"
-            title="适应全部"
+            data-tooltip-text="适应全部"
             variant="toolbar" size={32} className="justify-center min-h-0"
             onClick={() => fitAll()}
           >
@@ -121,7 +121,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
           </IconButton>
           <IconButton
             aria-label="缩放至选区"
-            title="缩放至选区"
+            data-tooltip-text="缩放至选区"
             variant="toolbar" size={32} className="justify-center min-h-0"
             onClick={() => zoomToSelection()}
           >

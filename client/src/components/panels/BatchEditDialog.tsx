@@ -138,7 +138,7 @@ export function BatchEditDialog(props: {
             {!aiPlan && (
             <ul className="max-h-48 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-surface-2 p-3 text-label">
               {smartPlan.slice(0, 12).map((p) => (
-                <li key={p.id} className="truncate" title={`${p.from || "未命名"}${p.changed ? ` → ${p.to}` : `（${p.reason}）`}`}>
+                <li key={p.id} className="truncate" title={`${p.from || "未命名"}${p.changed ? ` → ${p.to}` : `（${p.reason}）`}`} data-tooltip-text={`${p.from || "未命名"}${p.changed ? ` → ${p.to}` : `（${p.reason}）`}`}>
                   <span className="text-dim">{p.from || "未命名"}</span>
                   {p.changed ? <> → <span className="font-medium">{p.to}</span></> : <span className="text-dim">（{p.reason}）</span>}
                 </li>
@@ -175,7 +175,7 @@ export function BatchEditDialog(props: {
             </div>
             <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-surface-2 p-3 text-label">
               {props.nodes.slice(0, 8).map((n, i) => (
-                <li key={n.id} className="truncate" title={`${n.title || "未命名"} → ${titles[i] ?? ""}`}><span className="text-dim">{n.title || "未命名"}</span> → {titles[i]}</li>
+                <li key={n.id} className="truncate" title={`${n.title || "未命名"} → ${titles[i] ?? ""}`} data-tooltip-text={`${n.title || "未命名"} → ${titles[i] ?? ""}`}><span className="text-dim">{n.title || "未命名"}</span> → {titles[i]}</li>
               ))}
               {props.nodes.length > 8 && <li className="text-dim">…共 {props.nodes.length} 张</li>}
             </ul>
@@ -212,7 +212,7 @@ export function BatchEditDialog(props: {
             )}
             <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-surface-2 p-3 text-label">
               {props.nodes.slice(0, 8).map((n, i) => (
-                <li key={n.id} className="truncate" title={`${n.title || "未命名"} ${Math.round(n.w)}×${Math.round(n.h)} → ${resized[i]?.w ?? ""}×${resized[i]?.h ?? ""}`}><span className="text-dim">{n.title || "未命名"} {Math.round(n.w)}×{Math.round(n.h)}</span> → {resized[i]?.w}×{resized[i]?.h}</li>
+                <li key={n.id} className="truncate" title={`${n.title || "未命名"} ${Math.round(n.w)}×${Math.round(n.h)} → ${resized[i]?.w ?? ""}×${resized[i]?.h ?? ""}`} data-tooltip-text={`${n.title || "未命名"} ${Math.round(n.w)}×${Math.round(n.h)} → ${resized[i]?.w ?? ""}×${resized[i]?.h ?? ""}`}><span className="text-dim">{n.title || "未命名"} {Math.round(n.w)}×{Math.round(n.h)}</span> → {resized[i]?.w}×{resized[i]?.h}</li>
               ))}
               {props.nodes.length > 8 && <li className="text-dim">…共 {props.nodes.length} 张</li>}
             </ul>

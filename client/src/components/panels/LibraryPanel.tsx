@@ -89,7 +89,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
           <IconButton
             aria-label="筛选：分类"
             aria-expanded={showFilters}
-            title="筛选"
+            data-tooltip-text="筛选"
             onClick={() => setShowFilters((v) => !v)}
             active={showFilters} className="relative shrink-0 justify-center"
           >
@@ -123,7 +123,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
         ) : visible.length === 0 ? (
           items.length === 0 ? (
             <EmptyState
-              icon={<Library size={24} />}
+              icon={<Library size={ICON_SIZE.xl} />}
               title="资产库还是空的"
               hint="在任意项目建人物卡、上传参考图，这里就会自动汇总，之后跨项目一键复用。"
               actionLabel="关闭，去建卡"
@@ -131,7 +131,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
             />
           ) : (
             <EmptyState
-              icon={<Search size={24} />}
+              icon={<Search size={ICON_SIZE.xl} />}
               title="没有符合的资产"
               hint="换个关键词，或者清掉分类筛选再看。"
               actionLabel="清除搜索和分类"
@@ -153,7 +153,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                   e.dataTransfer.effectAllowed = "copy";
                 }}
                 className="overflow-hidden rounded-xl bg-surface-2"
-                title="拖到画布上放入"
+                data-tooltip-text="拖到画布上放入"
               >
                 {item.imageUrl ? (
                   <SafeImage
@@ -169,9 +169,9 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                 <div className="p-1.5">
                   <p className="flex items-center gap-1 truncate text-xs font-medium">
                     {item.favorite && (<FavoriteStar size={ICON_SIZE.xs} className="shrink-0" />)}
-                    <span className="truncate" title={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>{item.title || "未命名"}</span>
+                    <span className="truncate" title={item.title || "未命名"} data-tooltip-text={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>{item.title || "未命名"}</span>
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-dim" title={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`}>
+                  <p className="mt-0.5 truncate text-xs text-dim" title={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`} data-tooltip-text={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`}>
                     {item.category} · {item.boardName}
                     {item.boardId === props.activeBoardId ? "（本项目）" : ""}
                   </p>

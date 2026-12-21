@@ -22,13 +22,13 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 data-popup
                 role="menu"
                 aria-label="导出菜单"
-                wide scroll leaving={exportPresence.leaving} className="right-0 top-full mt-2 max-h-menu origin-top-right overflow-y-auto"
+                wide scroll leaving={exportPresence.leaving} className="right-0 top-full mt-2 max-h-menu origin-top-right overflow-y-auto scroll-fade-y"
               >
                 {/* Slim export menu (Figma/Jimeng spec): one scope line,
                     common exports only; low-frequency formats fold under
                     更多格式. Selection is the code-export scope. */}
                 <div className="flex items-center gap-2 px-2.5 pb-0.5 pt-2">
-                  <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight" title={`导出「${activeBoard?.name ?? "项目"}」 · ${nodes.length} 张卡`}>
+                  <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight" title={`导出「${activeBoard?.name ?? "项目"}」 · ${nodes.length} 张卡`} data-tooltip-text={`导出「${activeBoard?.name ?? "项目"}」 · ${nodes.length} 张卡`}>
                     导出「{activeBoard?.name ?? "项目"}」
                     <span className="ui-hint-inline">{nodes.length} 张卡</span>
                   </p>
@@ -42,7 +42,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 <p
                   className="truncate px-2.5 pb-1.5 text-xs text-dim"
                   role="status"
-                  title={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 只导这张卡` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
+                  title={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 只导这张卡` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`} data-tooltip-text={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 只导这张卡` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
                 >
                   {exportSelection.length === 0
                     ? "未选中 · 代码导出全部 UI 画板，其余导出整项目"
@@ -210,7 +210,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                   <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-dim">
                     <MoreHorizontal size={ICON_SIZE.md} />
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium leading-snug" title="更多格式">
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium leading-snug" title="更多格式" data-tooltip-text="更多格式">
                     更多格式
                   </span>
                   <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate shrink-0 text-dim" />

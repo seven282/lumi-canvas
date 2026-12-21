@@ -59,12 +59,12 @@ export function AiChatResult(props: {
           {aiResult && aiNode && aiResult.nodeId === aiNode.id && (
             <div className="rounded-card bg-surface-2 p-2.5">
               {aiResult.text && (
-                <p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-label leading-relaxed text-text">
+                <p className="max-h-48 overflow-y-auto scroll-fade-y whitespace-pre-wrap break-words text-label leading-relaxed text-text">
                   {aiResult.text}
                 </p>
               )}
               {aiResult.shots.length > 0 && (
-                <ul className="mt-1.5 max-h-48 space-y-1 overflow-y-auto text-label leading-relaxed text-text">
+                <ul className="mt-1.5 max-h-48 space-y-1 overflow-y-auto scroll-fade-y text-label leading-relaxed text-text">
                   {aiResult.shots.map((shot, i) => (
                     <li key={i}>
                       <span className="font-medium">{shot.title}</span>

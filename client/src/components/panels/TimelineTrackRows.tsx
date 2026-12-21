@@ -6,6 +6,7 @@ import type { CanvasNode } from "../../lib/types";
 import { audioMixHint, dialogueFit, parseVolumeDb } from "../../lib/video";
 import { resamplePeaks } from "../../lib/timeline-keyframes";
 import { PIP_TRANSITIONS, pipTransitionOf } from "../../lib/keyframe-motion";
+import { ICON_SIZE } from "../../lib/tokens";
 
 function Spacer(props: { width: number }) {
   if (props.width <= 0) return null;
@@ -62,7 +63,7 @@ export function TimelineTrackRows(props: {
               }`}
               title={audios.length ? audios.map((a) => audioMixHint(a.data)).join("；") : "还没连音频卡"}
             >
-              <AudioLines size={11} className="shrink-0" />
+              <AudioLines size={ICON_SIZE.badge} className="shrink-0" />
               {audios[0] && (audios[0].data.waveform ?? "").split(",").filter(Boolean).length >= 8 && (
                 <span aria-hidden="true" className="flex h-4 shrink-0 items-center gap-px" title={`音频波形：${audios[0].title || "音频"}`}>
                   {resamplePeaks(waveformPeaks(audios[0]), 18).map((peak, bi) => (

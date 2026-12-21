@@ -52,7 +52,7 @@ export function SmartAlbumGrid(props: {
                 ))}
             </span>
             <span className="flex items-baseline justify-between gap-1 px-1 pb-0.5 pt-1.5">
-              <span className="truncate text-label font-semibold" title={album.label}>{album.label}</span>
+              <span className="truncate text-label font-semibold" title={album.label} data-tooltip-text={album.label}>{album.label}</span>
               <span className="shrink-0 text-xs text-dim">{album.count} 张</span>
             </span>
           </TileButton>

@@ -43,7 +43,7 @@ function SkillCard(props: {
         className="flex min-h-11 flex-col gap-1.5 text-left">
         <SkillCover skill={s} />
         <span className="flex items-start gap-1">
-          <span className="min-w-0 flex-1 truncate text-label font-medium" title={s.name}>{s.name}</span>
+          <span className="min-w-0 flex-1 truncate text-label font-medium" title={s.name} data-tooltip-text={s.name}>{s.name}</span>
           <span className="shrink-0 text-xs text-dim">{s.status}</span>
         </span>
         <span className="line-clamp-2 text-xs leading-relaxed text-dim">{s.desc}</span>

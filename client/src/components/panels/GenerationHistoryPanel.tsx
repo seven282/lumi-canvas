@@ -51,7 +51,7 @@ export function GenerationHistoryPanel(props: {
     >
       <AssetsHeader tab={props.tab} onTabChange={props.onTabChange}
         countLabel={total ? `共 ${total} 条` : ""} onClose={props.onClose} />
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div className="min-h-0 flex-1 overflow-y-auto scroll-fade-y p-3">
         {query.isPending ? (
           <SkeletonRows rows={4} label="读取生成历史中" />
         ) : query.isError ? (
@@ -68,8 +68,8 @@ export function GenerationHistoryPanel(props: {
                 ?? (g.sourceNodeId != null ? byId.get(g.sourceNodeId) : undefined);
               return (
                 <li key={g.id} className="flex items-center gap-2 rounded-card bg-surface-2 p-2">
-                  {g.imageUrl ? (
-                    <img src={g.imageUrl} alt="" loading="lazy" decoding="async"
+                  {(g.thumbUrl ?? g.imageUrl) ? (
+                    <img src={(g.thumbUrl ?? g.imageUrl) as string} alt="" loading="lazy" decoding="async"
                       className="h-12 w-12 shrink-0 rounded-lg object-cover" />
                   ) : (
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface text-dim">
@@ -77,7 +77,7 @@ export function GenerationHistoryPanel(props: {
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-label" title={g.instruction || "生成图"}>
+                    <span className="block truncate text-label" title={g.instruction || "生成图"} data-tooltip-text={g.instruction || "生成图"}>
                       {g.instruction || "生成图"}
                     </span>
                     <span className="block text-caption text-dim">

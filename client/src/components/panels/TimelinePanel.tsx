@@ -40,9 +40,9 @@ export function ChevronUpIcon() {
 }
 
 const HEIGHT_CLASS: Record<TimelineHeight, string> = {
-  collapsed: "max-h-[46%]",
-  half: "max-h-[64%]",
-  full: "max-h-[94%]",
+  collapsed: "max-h-sheet-xs",
+  half: "max-h-sheet-sm",
+  full: "max-h-sheet-xl",
 };
 
 export const TimelinePanel = memo(function TimelinePanel(props: {

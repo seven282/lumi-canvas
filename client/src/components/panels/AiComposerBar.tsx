@@ -28,7 +28,7 @@ export function ComposerChips(props: {
       {props.skill && (
         <span className="flex items-center gap-1 rounded-full bg-accent-soft py-1 pl-2.5 pr-1 text-xs">
           <Wand2 size={ICON_SIZE.xs} /> {props.skill.name}
-          <IconButton aria-label={`去掉技能「${props.skill.name}」`} size={24}
+          <IconButton aria-label={`去掉技能「${props.skill.name}」`} size={ICON_SIZE.xl}
             className="shrink-0 justify-center min-h-0" onClick={props.onRemoveSkill}>
             <X size={ICON_SIZE.xs} /></IconButton>
         </span>
@@ -39,7 +39,7 @@ export function ComposerChips(props: {
             ? <img src={u.thumb} alt={u.name} className="h-7 w-7 shrink-0 rounded-full object-cover" loading="lazy" decoding="async" />
             : <span className="pl-2">附件</span>}
           <span className="max-w-28 overflow-hidden text-ellipsis whitespace-nowrap">{u.name}</span>
-          <IconButton aria-label={`去掉附件「${u.name}」`} size={24}
+          <IconButton aria-label={`去掉附件「${u.name}」`} size={ICON_SIZE.xl}
             className="shrink-0 justify-center min-h-0"
             onClick={() => props.onRemoveUpload(i)}>
             <X size={ICON_SIZE.xs} /></IconButton>
@@ -67,7 +67,7 @@ export function RefChips(props: {
         : <span className="shrink-0 pl-2 text-dim">{KIND_META[n.kind].icon}</span>}
       <span className="max-w-32 overflow-hidden text-ellipsis whitespace-nowrap text-label text-text"
         title={label} data-i18n-ignore={n.title ? true : undefined}>{label}</span>
-      <IconButton aria-label={`去掉引用「${label}」`} size={24}
+      <IconButton aria-label={`去掉引用「${label}」`} size={ICON_SIZE.xl}
         className="shrink-0 justify-center min-h-0 text-dim hover:bg-border"
         onClick={() => props.onDismiss(n.id)}>
         <X size={ICON_SIZE.xs} /></IconButton>

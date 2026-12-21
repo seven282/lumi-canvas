@@ -81,7 +81,7 @@ export function TimelineSmooth(props: {
   const py = (y: number) => (1 - y) * H;
   return (
     <div className="space-y-3 px-3.5 pb-2 pt-1" aria-label="关键帧与流畅">
-      <p className="truncate text-xs text-dim" title={shot.title || "未命名镜头"}>
+      <p className="truncate text-xs text-dim" title={shot.title || "未命名镜头"} data-tooltip-text={shot.title || "未命名镜头"}>
         当前镜：<span className="font-medium text-text">{shot.title || "未命名镜头"}</span>
         （点下方轨道卡切换镜头）
       </p>
@@ -354,7 +354,7 @@ export function TimelineSmooth(props: {
         {issues.length > 0 && (
           <ul className="space-y-0.5 pt-1 text-xs text-dim">
             {issues.slice(0, 8).map((issue, i) => (
-              <li key={i} className="truncate" title={issue.label}>· {issue.label}</li>
+              <li key={i} className="truncate" title={issue.label} data-tooltip-text={issue.label}>· {issue.label}</li>
             ))}
             {issues.length > 8 && <li>· 其余 {issues.length - 8} 处一键修复一并处理</li>}
           </ul>

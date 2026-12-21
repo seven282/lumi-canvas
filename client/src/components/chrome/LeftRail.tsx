@@ -73,7 +73,7 @@ export const LeftRail = memo(function LeftRail(props: {
         <nav
           ref={railRef}
           aria-label="添加卡片"
-          className="glass-panel tool-rail no-scrollbar absolute z-rail flex flex-col gap-0 overflow-y-auto rounded-card p-1"
+          className="glass-panel tool-rail no-scrollbar absolute z-rail flex flex-col gap-0 overflow-y-auto scroll-fade-y rounded-card p-1"
         >
           <IconButton variant="rail"
             type="button"
@@ -238,11 +238,12 @@ export const LeftRail = memo(function LeftRail(props: {
                       data-popup
                       role="menu"
                       aria-label="更多工具菜单"
-                      scroll leaving={moreToolsPresence.leaving} className="chrome-rail-menu max-h-rail-menu origin-top-left overflow-y-auto"
+                      scroll leaving={moreToolsPresence.leaving} className="chrome-rail-menu max-h-rail-menu origin-top-left overflow-y-auto scroll-fade-y"
                     >
+                      {/* #544 menu rule: 添加类图标统一 cat-* 分类色（每项一色相），适配器统一 text-dim；每项一行 menu-hint。 */}
                       <MenuGroup>添加</MenuGroup>
                       <MenuItem type="button" role="menuitem" aria-label="新建多轨剪辑器节点" onClick={() => { setShowMoreTools(false); addNode("frame", undefined, EDITOR_NODE); }}>
-                        <Film size={ICON_SIZE.md} className="shrink-0 text-accent" /> 多轨剪辑器
+                        <Film size={ICON_SIZE.md} className="shrink-0 text-cat-violet" /> 多轨剪辑器
                         <span className="menu-hint">预览 · 视频/字幕/音频轨</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建剧本节点" onClick={() => { setShowMoreTools(false); addNode("text", undefined, SCRIPT_NODE); }}>
@@ -250,7 +251,7 @@ export const LeftRail = memo(function LeftRail(props: {
                         <span className="menu-hint">设定 · 大纲 · 正文 · AI助手短剧模式生成</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建主体卡"  onClick={() => { setShowMoreTools(false); addNode("subject"); }}>
-                        <Fingerprint size={ICON_SIZE.md} className="shrink-0 text-accent" /> 主体
+                        <Fingerprint size={ICON_SIZE.md} className="shrink-0 text-cat-rose" /> 主体
                         <span className="menu-hint">多参考图 · 转文字描述</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建 UI 设计画板"  onClick={() => { setShowMoreTools(false); addNode("ui"); }}>
@@ -258,7 +259,7 @@ export const LeftRail = memo(function LeftRail(props: {
                         <span className="menu-hint">画板 · 组件 · 令牌</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="AI 一句话生成 UI 界面"  onClick={() => { closeMenus(); setShowUiGenerate(true); }}>
-                        <Sparkles size={ICON_SIZE.md} className="shrink-0 text-accent" /> AI 生成 UI
+                        <Sparkles size={ICON_SIZE.md} className="shrink-0 text-cat-sky" /> AI 生成 UI
                         <span className="menu-hint">一句话出界面</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="上传音频新建音频卡"  onClick={() => { setShowMoreTools(false); pickAudioFor(null); }}>
@@ -270,31 +271,35 @@ export const LeftRail = memo(function LeftRail(props: {
                         <span className="menu-hint">导入 JSON · 画布播放</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="批量导入图片音频 Lottie"  onClick={() => { setShowMoreTools(false); batchInputRef.current?.click(); }}>
-                        <Files size={ICON_SIZE.md} className="shrink-0 text-accent" /> 批量导入
+                        <Files size={ICON_SIZE.md} className="shrink-0 text-cat-green" /> 批量导入
                         <span className="menu-hint">多选图片 / 音频 / Lottie</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="导入整个文件夹"  onClick={() => { setShowMoreTools(false); folderInputRef.current?.click(); }}>
-                        <FolderUp size={ICON_SIZE.md} className="shrink-0 text-accent" /> 导入文件夹
+                        <FolderUp size={ICON_SIZE.md} className="shrink-0 text-cat-amber" /> 导入文件夹
                         <span className="menu-hint">整文件夹资产一次进画布</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="打开卡片模板"  onClick={() => { closeMenus(); setShowTemplates(true); }}>
-                        <LayoutTemplate size={ICON_SIZE.md} className="shrink-0 text-accent" /> 卡片模板
+                        <LayoutTemplate size={ICON_SIZE.md} className="shrink-0 text-cat-orange" /> 卡片模板
                         <span className="menu-hint">存好的卡一键复用</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建便签"  onClick={() => { setShowMoreTools(false); addNode("note"); }}>
-                        <StickyNote size={ICON_SIZE.md} className="shrink-0 text-dim" /> 便签
+                        <StickyNote size={ICON_SIZE.md} className="shrink-0 text-cat-amber" /> 便签
+                        <span className="menu-hint">随手记 · 不进成片</span>
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建批注卡"  onClick={() => { setShowMoreTools(false); addNode("comment"); }}>
-                        <MessageSquarePlus size={ICON_SIZE.md} className="shrink-0 text-dim" /> 批注
+                        <MessageSquarePlus size={ICON_SIZE.md} className="shrink-0 text-cat-sky" /> 批注
+                        <span className="menu-hint">评论 · 标记待改</span>
 
                       </MenuItem>
                       <MenuGroup>适配器（ComfyUI）</MenuGroup>
                       <MenuItem type="button" role="menuitem" aria-label="新建 IP-Adapter 节点"  onClick={() => { setShowMoreTools(false); addNode("ipadapter"); }}>
-                        <Blend size={ICON_SIZE.md} className="shrink-0 text-cat-teal" /> IP-Adapter
+                        <Blend size={ICON_SIZE.md} className="shrink-0 text-dim" /> IP-Adapter
+                        <span className="menu-hint">参考图风格迁移</span>
 
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建 InstantID 节点"  onClick={() => { setShowMoreTools(false); addNode("instantid"); }}>
-                        <ScanFace size={ICON_SIZE.md} className="shrink-0 text-cat-indigo" /> InstantID
+                        <ScanFace size={ICON_SIZE.md} className="shrink-0 text-dim" /> InstantID
+                        <span className="menu-hint">人脸一致性</span>
 
                       </MenuItem>
                     </MenuPanel>

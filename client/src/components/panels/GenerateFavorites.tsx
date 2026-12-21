@@ -31,7 +31,7 @@ export function PromptHistoryFavorites(props: {
           aria-label="提示词收藏"
         >
           <span className="flex items-center gap-0.5 text-xs font-medium text-dim">
-            <FavoriteStar size={11} /> 收藏
+            <FavoriteStar size={ICON_SIZE.badge} /> 收藏
           </span>
           {props.favorites.slice(0, 8).map((entry) => (
             <Chip
@@ -110,8 +110,8 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
         >
           <div className="grid grid-cols-compare gap-2 px-2.5 py-1.5 font-semibold">
             <span className="text-dim">参数</span>
-            <span className="min-w-0 truncate" title={chosen[0].name} data-i18n-ignore>{chosen[0].name}</span>
-            <span className="min-w-0 truncate" title={chosen[1].name} data-i18n-ignore>{chosen[1].name}</span>
+            <span className="min-w-0 truncate" title={chosen[0].name} data-tooltip-text={chosen[0].name} data-i18n-ignore>{chosen[0].name}</span>
+            <span className="min-w-0 truncate" title={chosen[1].name} data-tooltip-text={chosen[1].name} data-i18n-ignore>{chosen[1].name}</span>
           </div>
           {compareGenPresets(chosen[0], chosen[1]).map((row) => (
             <div

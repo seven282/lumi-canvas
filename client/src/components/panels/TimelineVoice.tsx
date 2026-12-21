@@ -92,7 +92,7 @@ export function TimelineVoice(props: {
                 opacity: bucket.count ? 0.45 + bucket.share * 0.55 : 0.15,
               }}
             />
-            <span className="w-full truncate text-center text-xs text-dim" title={bucket.label}>
+            <span className="w-full truncate text-center text-xs text-dim" title={bucket.label} data-tooltip-text={bucket.label}>
               {bucket.label}
             </span>
           </div>

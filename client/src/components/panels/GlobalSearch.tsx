@@ -300,7 +300,7 @@ export function GlobalSearch(props: {
           )}
           {flat.length === 0 ? (
             <EmptyState
-              icon={<Search size={24} />}
+              icon={<Search size={ICON_SIZE.xl} />}
               title={`没有找到「${query.trim()}」`}
               hint={
                 library.isPending
@@ -367,7 +367,7 @@ export function GlobalSearch(props: {
                           </span>
                         )}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium" title={item.title} data-i18n-ignore>
+                          <span className="block truncate text-sm font-medium" title={item.title} data-tooltip-text={item.title} data-i18n-ignore>
                             {item.title}
                           </span>
                           <span className="ui-trunc-dim" title={item.subtitle}>

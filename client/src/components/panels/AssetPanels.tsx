@@ -222,11 +222,11 @@ export function AssetList(props: {
         <IconButton
           aria-label="筛选：类型、收藏与标签"
           aria-expanded={showFilters}
-          title="筛选"
+          data-tooltip-text="筛选"
           onClick={() => setShowFilters((v) => !v)}
           active={showFilters} className="relative shrink-0 justify-center"
         >
-          <SlidersHorizontal size={16} />
+          <SlidersHorizontal size={ICON_SIZE.md} />
           {(kindFilter !== "all" || tagFilter != null || favOnly || collectionFilter != null) && (
             <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
           )}
@@ -257,21 +257,21 @@ export function AssetList(props: {
           )}
           <IconButton
             aria-label="上一个命中卡片"
-            title="上一个"
+            data-tooltip-text="上一个"
             disabled={searchHits.length === 0}
             onClick={() => props.onSearchNavStep(-1)}
             size={44} className="shrink-0 justify-center"
           >
-            <ChevronUp size={18} />
+            <ChevronUp size={ICON_SIZE.md} />
           </IconButton>
           <IconButton
             aria-label="下一个命中卡片"
-            title="下一个命中（回车）"
+            data-tooltip-text="下一个命中（回车）"
             disabled={searchHits.length === 0}
             onClick={() => props.onSearchNavStep(1)}
             size={44} className="shrink-0 justify-center"
           >
-            <ChevronDown size={18} />
+            <ChevronDown size={ICON_SIZE.md} />
           </IconButton>
         </div>
       )}
@@ -306,7 +306,7 @@ export function AssetList(props: {
           onClick={() => setFavOnly((v) => !v)}
           active={favOnly} tone="warning" size="xs" className="gap-1 px-2.5 py-1 text-xs"
         >
-          <Star size={11} fill={favOnly ? "currentColor" : "none"} /> 收藏
+          <Star size={ICON_SIZE.badge} fill={favOnly ? "currentColor" : "none"} /> 收藏
           {favCount > 0 ? ` ${favCount}` : ""}
         </ToggleChip>
         {COLOR_MARKS.filter((mark) => colorsPresent.has(mark.key)).map((mark) => (
@@ -331,7 +331,7 @@ export function AssetList(props: {
             }
             active={collectionFilter === name} size="xs" className="gap-1 px-2.5 py-1 text-xs text-dim"
           >
-            <FolderHeart size={11} /> {name} {count}
+            <FolderHeart size={ICON_SIZE.badge} /> {name} {count}
           </ToggleChip>
         ))}
         <Button variant="ghost" size="sm" className="gap-1 text-accent"
@@ -350,7 +350,7 @@ export function AssetList(props: {
             ).then((result) => setExportMsg(saveNoticeText(result, `共 ${filtered.length} 张卡`)));
           }}
         >
-          <Download size={11} /> 批量导出当前列表 {filtered.length} 张
+          <Download size={ICON_SIZE.badge} /> 批量导出当前列表 {filtered.length} 张
         </Button>
         {exportMsg && (<span role="status" className="w-full text-xs text-dim">{exportMsg}</span>)}
         <TagCloud
@@ -410,11 +410,11 @@ export function AssetList(props: {
         <div aria-label={`与「${similarFor.title || "未命名"}」相似的卡`} className="mx-3 mt-2 rounded-card bg-surface-2 px-3 py-2">
           <div className="flex items-center gap-1.5">
             <Sparkles size={ICON_SIZE.xs} className="shrink-0 text-accent" />
-            <p className="min-w-0 flex-1 truncate text-xs font-semibold" title={`与「${similarFor.title || "未命名"}」相似`}>
+            <p className="min-w-0 flex-1 truncate text-xs font-semibold" title={`与「${similarFor.title || "未命名"}」相似`} data-tooltip-text={`与「${similarFor.title || "未命名"}」相似`}>
               与「{similarFor.title || "未命名"}」相似
             </p>
             <IconButton  aria-label="关闭相似推荐" onClick={() => setSimilarForId(null)}
-              variant="row" size={24} className="ui-icon-center">
+              variant="row" size={ICON_SIZE.xl} className="ui-icon-center">
               <X size={ICON_SIZE.xs} />
             </IconButton>
           </div>
@@ -425,7 +425,7 @@ export function AssetList(props: {
               {similar.map(({ node, reasons }) => (
                 <Button variant="surface" size="sm" className="max-w-full truncate" key={node.id}
                   aria-label={`定位到相似卡「${node.title || "未命名"}」${reasons.length ? `（${reasons.join("，")}）` : ""}`}
-                  title={reasons.join("，")}
+                  title={node.title || "未命名"} data-tooltip-text={reasons.join("，")}
                   onClick={() => props.onFocus(node)}
                   >
                   {node.title || "未命名"}
@@ -437,13 +437,13 @@ export function AssetList(props: {
       )}
       {albumFilter && !albumView && (
         <div className="mx-3 mt-2 flex items-center gap-1.5 rounded-full bg-accent-soft py-1 pl-3 pr-1 text-xs font-medium">
-          <span className="min-w-0 flex-1 truncate" title={`相册 · ${albumFilter.label}（${albumFilter.count} 张图）`}>
+          <span className="min-w-0 flex-1 truncate" title={`相册 · ${albumFilter.label}（${albumFilter.count} 张图）`} data-tooltip-text={`相册 · ${albumFilter.label}（${albumFilter.count} 张图）`}>
             相册 · {albumFilter.label}（{albumFilter.count} 张图）
           </span>
           <IconButton
             aria-label="退出相册筛选，看全部资产"
             onClick={() => setAlbumFilter(null)}
-            variant="row" size={24} className="ui-icon-center"
+            variant="row" size={ICON_SIZE.xl} className="ui-icon-center"
           >
             <X size={ICON_SIZE.xs} />
           </IconButton>
@@ -464,7 +464,7 @@ export function AssetList(props: {
         {filtered.length === 0 &&
           (props.nodes.length === 0 ? (
             <EmptyState
-              icon={<Layers size={24} />}
+              icon={<Layers size={ICON_SIZE.xl} />}
               title="画布还是空的"
               hint="建第一张人物卡后，这里会按分组汇总画布资产，点任意一行就能飞过去。"
               actionLabel="新建人物卡"
@@ -472,7 +472,7 @@ export function AssetList(props: {
             />
           ) : (
             <EmptyState
-              icon={<Search size={24} />}
+              icon={<Search size={ICON_SIZE.xl} />}
               title="没有符合的卡"
               hint="换个关键词，或者清掉类型 / 标签 / 收藏筛选再看。"
               actionLabel="清除全部筛选"

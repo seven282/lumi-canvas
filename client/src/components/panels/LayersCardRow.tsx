@@ -56,7 +56,7 @@ export const LayersCardRow = memo(function LayersCardRow(props: LayersCardRowPro
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-label font-medium ${hidden ? "text-dim line-through" : ""}`} title={n.title || KIND_META[n.kind].label} data-i18n-ignore={n.title ? true : undefined}>
+          <span className={`block truncate text-label font-medium ${hidden ? "text-dim line-through" : ""}`} title={n.title || KIND_META[n.kind].label} data-tooltip-text={n.title || KIND_META[n.kind].label} data-i18n-ignore={n.title ? true : undefined}>
             {n.title || KIND_META[n.kind].label}
           </span>
           <span className="ui-trunc-dim">

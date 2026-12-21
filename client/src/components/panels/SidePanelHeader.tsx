@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { IconButton } from "../ui/Button";
 
 export const SIDE_PANEL_CLS =
-  "chrome-side-panel glass-panel absolute inset-x-0 bottom-0 z-panel flex max-h-[68%] flex-col r-t-xl sm:inset-x-auto sm:max-h-none sm:w-85 sm:r-xl";
+  "chrome-side-panel glass-panel absolute inset-x-0 bottom-0 z-panel flex max-h-sheet-md flex-col r-t-xl sm:inset-x-auto sm:max-h-none sm:w-85 sm:r-xl";
 
 export function SidePanelHeader(props: {
   icon: ReactNode;
@@ -19,7 +19,7 @@ export function SidePanelHeader(props: {
       <span className="flex h-8 w-8 shrink-0 items-center justify-center r-sm bg-accent-soft text-accent">
         {props.icon}
       </span>
-      <p className="min-w-0 flex-1 truncate text-sm font-medium" title={props.subtitle ? `${props.title} · ${props.subtitle}` : props.title}>
+      <p className="min-w-0 flex-1 truncate text-sm font-medium" title={props.subtitle ? `${props.title} · ${props.subtitle}` : props.title} data-tooltip-text={props.subtitle ? `${props.title} · ${props.subtitle}` : props.title}>
         {props.title}
         <span className="ui-hint-inline">
           {props.subtitle}

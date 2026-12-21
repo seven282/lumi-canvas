@@ -308,7 +308,7 @@ export function AiChatComposer(props: {
     >
       <div className="flex items-center gap-1.5 px-1">
         <Sparkles size={ICON_SIZE.sm} className="shrink-0 text-info" />
-        <p className="min-w-0 flex-1 truncate text-label font-medium" title="AI助手">
+        <p className="min-w-0 flex-1 truncate text-label font-medium" title="AI助手" data-tooltip-text="AI助手">
           AI助手
       {(activeRefs.length > 0 || nodeChip) && (
             <span className="ui-hint-inline">

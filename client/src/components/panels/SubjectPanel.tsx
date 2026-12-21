@@ -23,8 +23,8 @@ function SubjectRow(props: {
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Fingerprint size={ICON_SIZE.lg} /></span>
       )}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold" title={props.title} data-i18n-ignore={props.title !== "未命名主体" ? true : undefined}>{props.title}</span>
-        <span className="ui-trunc-dim" title={props.sub}>{props.sub}</span>
+        <span className="block truncate text-sm font-semibold" title={props.title} data-tooltip-text={props.title} data-i18n-ignore={props.title !== "未命名主体" ? true : undefined}>{props.title}</span>
+        <span className="ui-trunc-dim" data-tooltip-text={props.sub}>{props.sub}</span>
         {props.summary != null && (
           <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-dim">{props.summary}</span>
         )}

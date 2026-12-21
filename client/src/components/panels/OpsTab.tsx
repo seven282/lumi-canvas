@@ -166,7 +166,7 @@ function GenerationCost() {
             <ul className="mt-1.5 space-y-0.5 text-label text-dim">
               {data.byBoard.map((b) => (
                 <li key={b.boardId} className="flex justify-between gap-2">
-                  <span className="min-w-0 truncate" title={`「${b.boardName}」`} data-i18n-ignore>「{b.boardName}」</span>
+                  <span className="min-w-0 truncate" title={`「${b.boardName}」`} data-tooltip-text={`「${b.boardName}」`} data-i18n-ignore>「{b.boardName}」</span>
                   <span className="shrink-0 tabular-nums">{b.count} 次</span>
                 </li>
               ))}
