@@ -57,6 +57,8 @@ const MESSAGES = {
     zh: "小地图：点击或拖动跳转，方向键平移（Shift 加大步长），+/- 缩放，Esc 关闭",
     en: "Minimap: click or drag to jump, arrow keys pan (Shift for a larger step), +/- zoom, Esc closes",
   },
+  dotLottieNotice: { zh: ".lottie 是压缩打包格式，暂不能直接导入；请在 LottieFiles 导出 Lottie JSON（.json）后再导入", en: ".lottie is a packaged (zipped) format and can't be imported directly yet — export Lottie JSON (.json) from LottieFiles, then import that" },
+  dotLottieSkipped: { zh: "个 .lottie 未导入（压缩包格式，请导出 Lottie JSON）", en: ".lottie file(s) skipped (packaged format — export Lottie JSON instead)" },
   autoSnapshotFailed: {
     zh: "自动快照连续失败，版本历史可能没更新；内容还在，可在历史面板手动建版本。",
     en: "Auto snapshots keep failing, so version history may be stale. Your content is safe — you can create a version manually in the history panel.",

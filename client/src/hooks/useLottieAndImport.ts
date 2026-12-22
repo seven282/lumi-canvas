@@ -1,6 +1,7 @@
 import { api } from "../api";
 import { fetchLottieText } from "../components/panels/AnimSections";
-import { planImportBatch, importGridSpot } from "../lib/import-files";
+import { planImportBatch, importGridSpot, isDotLottieFile } from "../lib/import-files";
+import { t } from "../lib/i18n";
 import { sanitizeFileBase } from "../lib/primitives";
 import { KIND_META } from "../lib/kind-meta";
 import { parseLottieJson, buildLottieHtmlPage, lottieSettingsOf } from "../lib/lottie";
@@ -47,6 +48,10 @@ export function useLottieAndImport(props: {
       file: File,
       opts?: { spot?: { x: number; y: number }; quiet?: boolean },
     ): Promise<boolean> => {
+      if (isDotLottieFile(file.name)) {
+        if (!opts?.quiet) showNotice(t("dotLottieNotice"), { kind: "error" });
+        return false;
+      }
       if (!/\.json$/i.test(file.name) && file.type !== "application/json") {
         if (!opts?.quiet) showNotice("请选择 Lottie JSON 文件（AE Bodymovin / LottieFiles 导出的 .json）");
         return false;
@@ -129,7 +134,7 @@ export function useLottieAndImport(props: {
       if (importingRef.current) { showNotice("正在导入上一批，等它跑完"); return; }
       const plan = planImportBatch(files);
       if (plan.accepted.length === 0) {
-        showNotice("没有可导入的文件（支持图片、音频、Lottie JSON）", { kind: "error" });
+        showNotice(plan.dotLottie > 0 ? t("dotLottieNotice") : "没有可导入的文件（支持图片、音频、Lottie JSON）", { kind: "error" });
         return;
       }
       importingRef.current = true;
@@ -156,8 +161,9 @@ export function useLottieAndImport(props: {
         importingRef.current = false;
       }
       // No whole-board refetch (151): each file patched its own card into the cache as it landed.
-      if (total > 1 || plan.skipped > 0 || plan.overflow > 0) {
+      if (total > 1 || plan.skipped > 0 || plan.overflow > 0 || plan.dotLottie > 0) {
         const extra = [
+          plan.dotLottie > 0 ? `${plan.dotLottie} ${t("dotLottieSkipped")}` : "",
           plan.skipped > 0 ? `跳过 ${plan.skipped} 个不支持的文件` : "",
           plan.overflow > 0 ? `超过单批上限，${plan.overflow} 个没导入（分批再拖）` : "",
           ok < total ? `${total - ok} 个导入失败` : "",

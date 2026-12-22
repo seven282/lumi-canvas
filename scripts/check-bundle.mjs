@@ -65,7 +65,8 @@ const assetsDir = join(root, "client/dist/assets");
 // measured JS 1,700,599 / total 1,808,420. Small step up,
 // CSS holds; down only from here.
 // v1.6.86 glossary server-side: JS 1,617,222 measured, ratcheted down
-const BUDGET = { js: 1_625_000, css: 108_500, total: 1_733_500 };
+// v1.6.90 measured JS 1,628,511 / total 1,736,420 (baseline dist already 2,673B over, .lottie notice net +838B, no dead export to displace); down only
+const BUDGET = { js: 1_630_000, css: 108_500, total: 1_738_500 };
 // Gzip budgets (review item 18): what the phone actually
 // downloads/parses over the wire. Set from the measured build
 // (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and

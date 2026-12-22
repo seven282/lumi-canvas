@@ -5,6 +5,8 @@ import { KIND_META } from "../lib/kind-meta";
 import { parseStoredZip, backfillZipAssets } from "../lib/zip-import";
 import type { Kind, StringMap } from "../lib/types";
 import { parseJsonCanvas, JSON_CANVAS_MAX_BYTES } from "../lib/json-canvas";
+import { isDotLottieFile } from "../lib/import-files";
+import { t } from "../lib/i18n";
 import type { SetIdState, ShowNotice, Setter } from "../lib/app-shared";
 const IMPORT_MAX_NODES = 5000, IMPORT_MAX_EDGES = 10000, IMPORT_MAX_BYTES = 20 * 1024 * 1024;
 
@@ -22,6 +24,7 @@ export function useImportFile(props: {
       if (exportBusy) return;
       setExportBusy("import");
       try {
+        if (isDotLottieFile(file.name)) throw new Error(t("dotLottieNotice"));
         if (/\.canvas$/i.test(file.name)) {
           if (file.size > JSON_CANVAS_MAX_BYTES) throw new Error(`JSON Canvas 太大（${(file.size / 1048576).toFixed(1)}MB），上限 20MB，已拒绝导入，未新建画布`);
           const doc = parseJsonCanvas(await file.text());

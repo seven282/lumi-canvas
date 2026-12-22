@@ -1,6 +1,6 @@
 import type { MenuKey } from "./useCanvasUiState";
 import type { BoardStateSnapshot, ContextMenuState, ShowNotice, BatchUpdateNodesMutation, SetSelectedId, SetIdState, RevealSpot, SetBoolState, Setter, VoidFn } from "../lib/app-shared";
-import { classifyImportFile } from "../lib/import-files";
+import { classifyImportFile, isDotLottieFile } from "../lib/import-files";
 import { KIND_META } from "../lib/kind-meta";
 import { frameMembers, isLayerLocked } from "../lib/node-utils";
 import type { UseMutationResult } from "@tanstack/react-query";
@@ -359,7 +359,7 @@ export function useKeyboardShortcuts(props: {
         return;
       }
       const pasted = Array.from(e.clipboardData?.files ?? []).filter(
-        (f) => classifyImportFile(f.name, f.type) != null,
+        (f) => classifyImportFile(f.name, f.type) != null || isDotLottieFile(f.name),
       );
       if (pasted.length > 0) {
         e.preventDefault();

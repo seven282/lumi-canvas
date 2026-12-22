@@ -31,12 +31,12 @@ export const FileInputs = memo(function FileInputs(props: {
           e.target.value = "";
           if (file) void onAudioChosen(file);
         }} />
-      <FileInput ref={lottieInputRef} accept=".json,application/json" aria-label="选择 Lottie JSON 动画文件" onChange={(e) => {
+      <FileInput ref={lottieInputRef} accept=".json,.lottie,application/json" aria-label="选择 Lottie JSON 动画文件" onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (file) void onLottieChosen(file);
         }} />
-      <FileInput ref={batchInputRef} multiple accept="image/png,image/jpeg,image/webp,image/gif,audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm,.json,application/json" aria-label="批量选择要导入的图片音频或 Lottie 文件" onChange={(e) => {
+      <FileInput ref={batchInputRef} multiple accept="image/png,image/jpeg,image/webp,image/gif,audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm,.json,.lottie,application/json" aria-label="批量选择要导入的图片音频或 Lottie 文件" onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
           e.target.value = "";
           if (files.length > 0) void importFiles(files);
