@@ -4,6 +4,32 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.92] - 2026-12-22
+
+### Esc / 系统中断取消进行中的手势
+
+- 审计拖拽/框选/连线/平移的 Escape 与旧 WebView API：
+  此前拖卡/缩放/框选/平移中按 Esc 只会关面板或清选
+  区，手势本身不取消，松手仍提交移动；系统
+  pointercancel（来电/手势接管）同样走提交路径。
+  Intl.Segmenter/structuredClone 无直用，visualViewport/
+  ResizeObserver/IntersectionObserver/requestIdleCallback/
+  randomUUID 均有守卫；三处 matchMedia 直用改走已守卫
+  的 prefersReducedMotion。
+- 现在 Esc 先取消进行中的手势并回滚：拖卡/缩放清
+  拖拽预览（已保存位置不动、松手不提交）、平移/双指
+  还原视角、框选还原拖前选区、连线待选直接解除；
+  无手势时 Esc 仍按原顺序关面板，输入框/弹窗内 Esc
+  含义不变。pointercancel 同样取消不提交。帮助
+  「画布操作」补 Esc 取消拖拽。不新增入口、不改数据，
+  锁定/只读行为不变。新增 9 项单测。
+- 预算只降不升：去重 pointer-capture/track 与
+  matchMedia 置换新增逻辑，JS 实测 1,629,808B（上限
+  1,630,000B）、合计 1,737,717B（上限 1,738,500B），
+  与上轮持平，预算不变；清理 scaffold 重新引入的
+  recharts/zod 残留与被剥离的 package.json
+  version/license。
+
 ## [1.6.91] - 2026-12-22
 
 ### 导出共享图片解码（同图多卡只解码一次）

@@ -2,7 +2,7 @@
 import { clamp } from "../lib/primitives";
 import { snapDelta } from "../lib/canvas-snap";
 import { useCanvasZoom } from "./useCanvasZoom";
-import { type CanvasDrag, type CanvasPointerProps, makePanDrag, useEdgeAutoScroll, useLongPressMenu } from "./useCanvasPointerAux";
+import { type CanvasDrag, type CanvasPointerProps, capturePointer, gestureCancelPlan, makePanDrag, useEdgeAutoScroll, useLongPressMenu } from "./useCanvasPointerAux";
 import { useCoalescedDragMove } from "./useCoalescedDragMove";
 import { makePinchRegister } from "./usePinchRegister";
 import { recordGapUse } from "../lib/prefs";
@@ -28,6 +28,8 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   // Last snap label recorded; one drag records a gap once.
   const recordedSnapRef = useRef<string | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const cap = (e: ReactPointerEvent<HTMLDivElement>) => capturePointer(canvasRef.current, e.pointerId);
+  const track = (e: ReactPointerEvent<HTMLDivElement>) => pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
   const pinchRef = useRef<{ dist: number; mid: { x: number; y: number }; startViewport: Viewport; } | null>(null);
   const pendingViewportRef = useRef<Viewport | null>(null);
   const viewportRafRef = useRef(0);
@@ -214,7 +216,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     setContextMenu(null);
     closeMenus();
     cancelViewportAnim();
-    (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+    cap(e);
     if (registerPointer(e)) return;
     // Blank mouse drag = marquee; hand/space/middle/touch = pan.
     const wantPan =
@@ -245,7 +247,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     e.stopPropagation();
     setContextMenu(null);
     if (pointersRef.current.size >= 1) {
-      try { canvasRef.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      cap(e);
       if (registerPointer(e)) return;
     }
     if (textToolArmed && !readOnly) {
@@ -257,20 +259,14 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     if (readOnly) {
       setSelectedId(node.id);
       setSelectedEdgeId(null);
-      const canvas = canvasRef.current;
-      if (canvas) {
-        try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
-      }
-      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      cap(e);
+      track(e);
       startPan(e);
       return;
     }
     if (handToolRef.current || spaceDownRef.current || e.button === 1) {
-      const canvas = canvasRef.current;
-      if (canvas) {
-        try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
-      }
-      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      cap(e);
+      track(e);
       startPan(e);
       startLongPress(e, node);
       return;
@@ -308,15 +304,8 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     cancelViewportAnim();
     setLayoutAnimating(false);
     setDraggingId(node.id);
-    const canvas = canvasRef.current;
-    if (canvas) {
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch {
-        /* pointer already released */
-      }
-    }
-    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    cap(e);
+    track(e);
     // Drag set: the whole multi-selection, plus frame members (locked layers stay).
     const baseIds =
       selectedIds.includes(node.id) || e.shiftKey || e.metaKey || e.ctrlKey
@@ -355,15 +344,12 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   ) => {
     e.stopPropagation();
     if (pointersRef.current.size >= 1) {
-      try { canvasRef.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      cap(e);
       if (registerPointer(e)) return;
     }
     if (handToolRef.current || spaceDownRef.current || e.button === 1) {
-      const canvas = canvasRef.current;
-      if (canvas) {
-        try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
-      }
-      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      cap(e);
+      track(e);
       startPan(e);
       return;
     }
@@ -374,15 +360,8 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     cancelViewportAnim();
     setLayoutAnimating(false);
     setDraggingId(node.id);
-    const canvas = canvasRef.current;
-    if (canvas) {
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch {
-        /* ignore */
-      }
-    }
-    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    cap(e);
+    track(e);
     dragRef.current = {
       type: "resize", pointerId: e.pointerId, startClientX: e.clientX,
       startClientY: e.clientY, startViewport: viewport, nodeId: node.id,
@@ -402,10 +381,39 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       y: (clientY - (rect?.top ?? 0) - viewport.y) / viewport.k,
     });
   });
+  // Escape/pointercancel: roll the gesture back (gestureCancelPlan)
+  // instead of committing on release; false when idle.
+  const cancelGesture = (): boolean => {
+    const drag = dragRef.current;
+    const plan = gestureCancelPlan(drag, connectFromId != null, pinchRef.current != null);
+    if (!plan) return false;
+    cancelLongPress();
+    stopEdgeScroll();
+    dragMove.clearPending();
+    previewMove.clearPending();
+    if (viewportRafRef.current) window.cancelAnimationFrame(viewportRafRef.current);
+    viewportRafRef.current = 0;
+    pendingViewportRef.current = null;
+    const [clearConnect, restoreViewport, overrideIds, selection] = plan;
+    if (restoreViewport)
+      setViewport(pinchRef.current?.startViewport ?? drag?.startViewport ?? viewport);
+    if (overrideIds.length > 0)
+      setOverrides((prev) => { const next = { ...prev }; for (const id of overrideIds) delete next[id]; return next; });
+    if (selection) setSelection(selection);
+    if (clearConnect) { setConnectFromId(null); setPointerWorld(null); }
+    dragRef.current = null;
+    pinchRef.current = null;
+    setPanning(false);
+    setDraggingId(null);
+    setMarquee(null);
+    setSnapGuides(EMPTY_SNAP_GUIDES);
+    return true;
+  };
+
   const onCanvasPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (connectFromId != null) previewMove.schedule(e.clientX, e.clientY);
     if (pointersRef.current.has(e.pointerId)) {
-      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      track(e);
     }
     if (pinchRef.current && pointersRef.current.size >= 2) {
       const pts = [...pointersRef.current.values()];
@@ -457,6 +465,14 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   };
 
   const endPointer = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.type === "pointercancel") {
+      // System took the pointer: cancel, never commit.
+      pointersRef.current.delete(e.pointerId);
+      if (dragRef.current || pinchRef.current) cancelGesture();
+      else { cancelLongPress(); setPanning(false); }
+      if (pointersRef.current.size === 0) setDraggingId(null);
+      return;
+    }
     flushViewport();
     stopEdgeScroll();
     // Apply final position; overrides drive the commit.
@@ -466,18 +482,12 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     }
     const flushed = dragMove.flush();
     const effectiveOverrides = flushed ? { ...overrides, ...flushed } : overrides;
-    if (longPressRef.current?.fired) {
-      setPanning(false);
-      cancelLongPress();
-      pointersRef.current.delete(e.pointerId);
-      if (pointersRef.current.size < 2) pinchRef.current = null;
-      if (pointersRef.current.size === 0) setDraggingId(null);
-      return;
-    }
+    const longPressFired = longPressRef.current?.fired;
     cancelLongPress();
     pointersRef.current.delete(e.pointerId);
     if (pointersRef.current.size < 2) pinchRef.current = null;
     if (pointersRef.current.size === 0) setDraggingId(null);
+    if (longPressFired) { setPanning(false); return; }
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     dragRef.current = null;
@@ -534,5 +544,5 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     }
   };
 
-  return { screenToWorld, zoomStep, onCanvasPointerDown, onNodePointerDown, onResizePointerDown, onCanvasPointerMove, endPointer };
+  return { screenToWorld, zoomStep, onCanvasPointerDown, onNodePointerDown, onResizePointerDown, onCanvasPointerMove, endPointer, cancelGesture };
 }

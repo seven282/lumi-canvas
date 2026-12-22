@@ -13,6 +13,7 @@ import { readShortcuts } from "../lib/prefs";
 
 export function useKeyboardShortcuts(props: {
   batchUpdateNodes: BatchUpdateNodesMutation;
+  cancelGesture: () => boolean;
   clipboardRef: RefObject<BoardStateSnapshot | null>;
   closeMenus: (except?: MenuKey | undefined) => void;
   contextMenu: ContextMenuState | null;
@@ -86,7 +87,7 @@ export function useKeyboardShortcuts(props: {
   zoomStep: (factor: number) => void;
 }) {
   const {
-    batchUpdateNodes, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
+    batchUpdateNodes, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
     deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
@@ -145,6 +146,10 @@ export function useKeyboardShortcuts(props: {
         return;
       }
       if (e.key === "Escape") {
+        // An in-flight drag/connect cancels first: Escape must not
+        // close a panel while the gesture still commits on release.
+        // Typing/dialog focus keeps its own Escape meaning.
+        if (!typing && !keyInfo.inDialog && cancelGesture()) return;
         if (showShortcuts) setShowShortcuts(false);
         else if (textToolArmed) setTextToolArmed(false);
         else if (showSearch) setShowSearch(false);

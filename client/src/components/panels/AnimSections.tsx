@@ -3,6 +3,7 @@ import { flipStateOf } from "../../lib/card-flip";
 import { fetchRequired } from "../../lib/export-fetch";
 import { ANIM_PRESETS, ANIM_SIZES, ANIM_SPEEDS, type AnimBg, type AnimEasing, type AnimLoop, type AnimSettings, STICKER_SETTINGS, animCssTransform, animLabel, animPresetOf, animProgressAt, animSettingsOf, animSettingsToData, animTransform, cycleSec, exportDurationSec } from "../../lib/animation";
 import { clipSeconds } from "../../lib/primitives";
+import { prefersReducedMotion } from "../../lib/motion";
 import { CONTENT_BLACK, CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import { loadImageElement } from "../../lib/image-hash-annotations";
 import { buildImageLottie } from "../../lib/lottie";
@@ -37,9 +38,7 @@ export function ImageAnimSection(props: {
   const s = animSettingsOf(props.data);
   const settingsRef = useRef(s);
   settingsRef.current = s;
-  const reducedMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion = prefersReducedMotion();
   const [playing, setPlaying] = useState(!reducedMotion);
   const [exporting, setExporting] = useState<AnimExportFormat | "lottie" | null>(null);
   const [pct, setPct] = useState(0);

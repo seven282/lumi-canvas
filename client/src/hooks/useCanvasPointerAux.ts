@@ -248,3 +248,27 @@ export function makePanDrag(args: {
     autoDy: 0,
   };
 }
+/** Capture on the canvas; old WebViews throw on released pointers. */
+export function capturePointer(el: HTMLElement | null, id: number) {
+  try { el?.setPointerCapture(id); } catch { /* released */ } }
+
+/** Escape/pointercancel plan (v1.6.92): [clearConnect,
+ *  restoreViewport, overrideIds, selection] to roll back, null
+ *  when idle (Escape then closes panels). Node/resize clear
+ *  drag overrides, pan/node restore viewport, marquee restores
+ *  pre-drag selection, armed connect just disarms. */
+export type GestureCancelPlan = [boolean, boolean, number[], number[] | null];
+export function gestureCancelPlan(
+  drag: Pick<CanvasDrag, "type" | "dragIds" | "baseSelection"> | null,
+  connectArmed: boolean,
+  pinching = false,
+): GestureCancelPlan | null {
+  if (pinching) return [false, true, [], null];
+  if (!drag) return connectArmed ? [true, false, [], null] : null;
+  return [
+    false,
+    drag.type === "pan" || drag.type === "node",
+    drag.dragIds,
+    drag.type === "marquee" ? drag.baseSelection : null,
+  ];
+}

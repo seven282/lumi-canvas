@@ -1,6 +1,7 @@
 // paging), page by most of a screenful, hide when all fits.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
+import { prefersReducedMotion } from "../../lib/motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { IconButton } from "./Button";
 
@@ -62,7 +63,7 @@ export function ScrollRow(props: {
   const page = (dir: -1 | 1) => {
     const el = scrollRef.current;
     if (!el) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)",).matches;
+    const reduced = prefersReducedMotion();
     el.scrollBy({ left: dir * Math.max(160, el.clientWidth * 0.8), behavior: reduced ? "auto" : "smooth", });
   };
 

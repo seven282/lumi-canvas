@@ -100,7 +100,7 @@ describe("对话框 chips 行左右翻页箭头", () => {
     // Arrows page by most of a screenful, smooth unless reduced motion.
     expect(controls).toContain("el.scrollBy({");
     expect(controls).toContain("el.clientWidth * 0.8");
-    expect(controls).toContain("prefers-reduced-motion");
+    expect(controls).toContain("prefersReducedMotion()"); // v1.6.92 guarded helper
     // Arrows render only on overflow; at an end the arrow
     // keeps its slot invisible so the row never jumps.
     expect(controls).toContain("showArrows && arrow(-1, edges.left)");

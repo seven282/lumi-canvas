@@ -1,5 +1,5 @@
 
-import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation"; import { staggerDelay } from "../../lib/motion";
+import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation"; import { prefersReducedMotion, staggerDelay } from "../../lib/motion";
 import { type OverlayLayer, blendCss, builtinStateOf, cardLayersOf, shapeStyleOf } from "../../lib/card-layers";
 import { clamp } from "../../lib/primitives";
 
@@ -137,7 +137,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
     if (!el) return;
     if (
       !animActive ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      prefersReducedMotion()
     ) {
       el.style.transform = "";
       el.style.opacity = "";

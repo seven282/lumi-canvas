@@ -119,7 +119,7 @@ export function App() {
   useAutoSnapshots({ activeBoardId, boardQuery, edges, lastStateRef, logClient, queryClient, serverNodes, showNotice });
   const {
     screenToWorld, zoomStep, onCanvasPointerDown, onNodePointerDown, onResizePointerDown, onCanvasPointerMove,
-    endPointer,
+    endPointer, cancelGesture,
   } = useCanvasPointer({
     activeBoardId, addNode, animateViewport, batchUpdateNodes, cancelViewportAnim, canvasRef,
     closeMenus, connectFromId, createEdge, handToolRef, lockedGuides, nodeById, nodes,
@@ -209,7 +209,7 @@ export function App() {
     activeBoardId, boardData: boardQuery.data, nodes, queryClient, setSelection, showNotice,
   });
   useKeyboardShortcuts({
-    batchUpdateNodes, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
+    batchUpdateNodes, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
     deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole, flipSelection,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
