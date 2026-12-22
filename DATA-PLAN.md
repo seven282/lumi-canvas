@@ -338,3 +338,16 @@
   user's known GitHub account seven282). Repo visibility change
   (private -> public) and repo sync are outside the artifact
   source and remain for the user/main agent on GitHub.
+
+## FilmCraft handoff (v1.6.89, 2026-12-22)
+
+- Source: https://github.com/storytold/filmcraft (user-supplied),
+  official docs/web.md and packaging/web hosting guide read
+  2026-12-22; latest release v0.21.1 (alpha) with
+  filmcraft-web-0.21.1.zip verified via GitHub API.
+- Same-origin hosting verification failed on this platform
+  (single bundle, sandboxed blobs; see docs/FILMCRAFT.md), so
+  link mode ships: OTIO/FCPXML/SRT/media handoff pack, official
+  release link, final MP4/WebM import back to the final card.
+  No FilmCraft code or assets are bundled or redistributed;
+  attribution in NOTICE.

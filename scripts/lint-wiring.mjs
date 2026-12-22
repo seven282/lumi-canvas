@@ -64,6 +64,7 @@ export function checkWiring({ readSrc, fail, clientFiles, serverFiles = [] }) {
       "client/src/components/chrome/ShortcutPanel.tsx", // help text
       "client/src/components/editor/EditorTimeline.tsx", // separate editor surface
     ]],
+    ["专业剪辑", "专业剪辑 FilmCraft 交接", ["client/src/components/chrome/EditorWorkspace.tsx"]], // sole pro entry
     ["打开UI编辑器", "打开 UI 设计编辑器", ["client/src/components/canvas/cards/CardTopBar.tsx"]],
     ["导出原图", "导出这张卡的图片为原图 PNG", ["client/src/components/canvas/cards/CardTopBar.tsx"]],
     ["位置锁定", "锁定位置（防误拖", ["client/src/components/canvas/cards/CardTopBarTail.tsx"]],

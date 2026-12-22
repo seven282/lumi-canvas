@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.88-blue)
+![version](https://img.shields.io/badge/version-1.6.89-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -142,7 +142,10 @@ and code/workflow export in one place.
   role-filtered, rectangular clips trim on both edges with
   roll/ripple, split, ripple-delete, snap and link, transitions
   edit at the cut; QC/music/subtitle/smooth/export live in one
-  large tools dialog — no second embedded timeline
+  large tools dialog — no second embedded timeline; the
+  Professional editing button hands off to FilmCraft (link
+  mode: OTIO/FCPXML/subtitles/media pack, final import back;
+  hosting verification in docs/FILMCRAFT.md)
 - Smooth tools add
   property keyframes (position/scale/rotate/opacity/mask),
   a bezier easing graph editor, speed-curve keyframes,

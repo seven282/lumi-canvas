@@ -4,6 +4,25 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.89] - 2026-12-22
+
+### 专业剪辑 FilmCraft 交接（链接模式降级）
+
+- 先验证同源托管：FilmCraft 官方 `?host=parent` 桥接
+  需同源 iframe 托管其静态 Web 包（约 13MB WASM、
+  application/wasm、压缩/长缓存、OPFS、简中字体资产）；
+  本平台单包构建 + blob sandbox 无法独立同源托管，
+  验证不通过（记录 docs/FILMCRAFT.md）。按批准的失败
+  分支不删轻量剪辑（保留分镜确认），不长期双模式：
+  托管条件成立后复验，全部成功才替换并下调预算。
+- 剪辑工作区顶栏唯一「专业剪辑」入口：导出交接包
+  （OTIO + FCPXML + SRT + media/ 逐镜视频/图/音频 +
+  双语 README + NOTICE，缺失素材明示）、打开官方
+  FilmCraft v0.21.1（alpha 锁定）发布页、导入 MP4/WebM
+  成片（≤24MB，服务端魔数校验）回流成片卡；交接未
+  回流时关闭有离开提醒。归属见根目录 NOTICE，不用
+  第三方品牌。新增 3 项单测。
+
 ## [1.6.88] - 2026-12-22
 
 ### 小地图键盘导航与焦点恢复

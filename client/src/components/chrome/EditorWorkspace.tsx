@@ -17,6 +17,7 @@ import { ICON_SIZE } from "../../lib/tokens";
 import type { CanvasEdge, CanvasNode, StringMap }
   from "../../lib/types";
 import { EditorInspector } from "../editor/EditorInspector";
+import { FilmCraftDialog } from "../editor/FilmCraftDialog";
 import { EditorTimeline } from "../editor/EditorTimeline";
 import { EditorToolsDialog } from "../editor/EditorToolsDialog";
 import { MediaPool } from "../editor/MediaPool";
@@ -55,6 +56,7 @@ export function EditorWorkspace(props: {
   const [fit, setFit] = useState<FitMode>("contain");
   const [volume, setVolume] = useState(0.8);
   const [showTools, setShowTools] = useState(false);
+  const [showFilmCraft, setShowFilmCraft] = useState(false);
   const [previewNode, setPreviewNode] = useState<CanvasNode | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const sel = clips.find((c) => c.shot.id === props.selectedId) ??
@@ -156,6 +158,9 @@ export function EditorWorkspace(props: {
           disabled={!props.canRedo} onClick={props.onRedo}>
           <Redo2 size={ICON_SIZE.md} /></IconButton>
         <Button size="sm" variant="ghost"
+          aria-label="专业剪辑 FilmCraft 交接" onClick={() => setShowFilmCraft(true)}>
+          专业剪辑</Button>
+        <Button size="sm" variant="ghost"
           aria-label="打开 AI 助手剪辑模式" onClick={props.onOpenAi}>
           <Sparkles size={ICON_SIZE.xs} /> AI 助手</Button>
         <Button size="sm" variant="primary"
@@ -225,6 +230,13 @@ export function EditorWorkspace(props: {
           if (node) applyMaterial(node);
         }}
         onTransition={(c) => pickClip(c.shot.id, c.start, "trans")} />
+      {showFilmCraft && (
+        <FilmCraftDialog boardName={props.boardName}
+          shots={props.shots} nodes={props.nodes} edges={props.edges}
+          editorNode={props.editorNode} readOnly={props.readOnly}
+          showNotice={props.showNotice}
+          onClose={() => setShowFilmCraft(false)} />
+      )}
       {showTools && (
         <EditorToolsDialog shots={props.shots} nodes={props.nodes}
           edges={props.edges} boardName={props.boardName}

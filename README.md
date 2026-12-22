@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.6.88-blue)
+![版本](https://img.shields.io/badge/version-1.6.89-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -105,7 +105,9 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   三轨与切点标记共用一套线性几何，播放以视频时间为准；
   媒体池按角色过滤，矩形片段左右裁剪、Roll/Ripple、分割、
   波纹删除、吸附联动，转场在切点编辑；质检/配乐/字幕/
-  流畅/导出收进工具大弹窗，不再内嵌第二套时间线
+  流畅/导出收进工具大弹窗，不再内嵌第二套时间线；顶栏
+  「专业剪辑」交接 FilmCraft（链接模式：OTIO/FCPXML/字幕/
+  素材包，成片导入回流；同源托管验证记录 docs/FILMCRAFT.md）
 - 流畅工具：属性关键帧（位置/缩放/旋转/透明度/蒙版）、
   贝塞尔缓动曲线编辑、速度关键帧曲线变速、吸附切点、
   画中画轨与蒙版转场预设、补帧/运动模糊开关、导出帧率
