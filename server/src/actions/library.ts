@@ -369,7 +369,6 @@ export const libraryActions = {
     }),
     async handler(ctx, args) {
       await assertBoardExists(ctx, args.boardId);
-      await assertBoardCapacity(ctx, args.boardId, 1);
       const db = ctx.db<typeof schema>();
       const src = await getNodeRow(ctx, args.sourceNodeId);
       const siblings = await db
@@ -385,61 +384,48 @@ export const libraryActions = {
       ]) {
         delete data[key];
       }
-      const [insertedRows] = await batchWithBoardCapacity(
-        ctx, args.boardId, 1, 0, [
-        db.insert(schema.nodes).values({
-          boardId: args.boardId,
-          kind: src.kind, title: clampTitle(src.title),
-          x: Math.round(args.x), y: Math.round(args.y),
-          w: clampCardW(src.w), h: clampCardH(src.h),
-          z:
-            src.kind === "frame"
-              ? 0
-              : siblings.reduce((m, s2) => Math.max(m, s2.z), 0) + 1,
-          color: src.color.slice(0, 20),
-          data: JSON.stringify(clampData(stripServerOwnedData(data))),
-          imageBlobKey: src.imageBlobKey,
-          thumbBlobKey: src.thumbBlobKey,
-        }).returning() as BatchItem<"sqlite">,
-        // Rev bump in the same batch (fix 267); the aux landing
-        // below carries its own same-batch touch.
-        touchBoardStatement(ctx, args.boardId) as BatchItem<"sqlite">,
-      ]);
-      const row = (insertedRows as (typeof schema.nodes.$inferSelect)[])?.[0];
-      if (!row) throw new Error("放入画布失败，请再试一次。");
-      let auxNodes: Awaited<ReturnType<typeof placeAuxCards>>["auxNodes"] = [];
-      let auxEdges: Awaited<ReturnType<typeof placeAuxCards>>["edges"] = [];
-      //  refIds
+      // Review18 #595: subject + aux + edges + refIds + rev bump
+      // land in ONE batch (pre-assigned id, like applySubjectAsset).
+      // The old insert-then-place-then-manual-delete rollback left
+      // a half-placed subject (rev already bumped) when the
+      // rollback itself failed or the process died mid-way.
+      let auxImages: AuxImage[] = [];
       if (src.kind === "subject") {
         const auxIds = parseRefIdList(parseData(src.data).refIds);
         const auxRows = auxIds.length
           ? await db.select().from(schema.nodes).where(inArray(schema.nodes.id, auxIds))
           : [];
         const byId = new Map(auxRows.map((r) => [r.id, r]));
-        const auxImages: AuxImage[] = auxIds.flatMap((id) => {
+        auxImages = auxIds.flatMap((id) => {
           const aux = byId.get(id);
           return aux && aux.boardId === src.boardId && aux.imageBlobKey && aux.kind !== "audio"
             ? [{ title: aux.title, imageBlobKey: aux.imageBlobKey, thumbBlobKey: aux.thumbBlobKey }]
             : [];
         });
-        let auxCount = 0;
-        try {
-          const placed = await placeAuxCards(ctx, {
-            boardId: args.boardId, subjectId: row.id, subjectTitle: src.title,
-            subjectData: data, x: args.x, y: args.y, subjectW: src.w,
-            zBase: row.z + 1, auxImages, touchBoardId: args.boardId,
-          });
-          auxCount = placed.count;
-          auxNodes = placed.auxNodes;
-          auxEdges = placed.edges;
-        } catch (err) {
-          // No half-placed subject (review 140): roll the subject
-          // card back so a retry does not duplicate it.
-          await db.delete(schema.nodes).where(eq(schema.nodes.id, row.id));
-          throw err;
-        }
-        if (auxCount > 0) row.data = (await getNodeRow(ctx, row.id)).data;
       }
+      await assertBoardCapacity(ctx, args.boardId, 1 + auxImages.length, auxImages.length);
+      const subjectId = await nextNodeId(ctx);
+      const now = new Date();
+      const z = src.kind === "frame"
+        ? 0 : siblings.reduce((m, s2) => Math.max(m, s2.z), 0) + 1;
+      const placed = await placeAuxCards(ctx, {
+        boardId: args.boardId, subjectId, subjectTitle: src.title,
+        subjectData: stripServerOwnedData(data), x: args.x, y: args.y, subjectW: src.w,
+        zBase: z + 1, auxImages, touchBoardId: args.boardId,
+        subjectInsert: db.insert(schema.nodes).values({
+          id: subjectId,
+          boardId: args.boardId, kind: src.kind, title: clampTitle(src.title),
+          x: Math.round(args.x), y: Math.round(args.y),
+          w: clampCardW(src.w), h: clampCardH(src.h), z,
+          color: src.color.slice(0, 20),
+          data: JSON.stringify(clampData(stripServerOwnedData(data))),
+          imageBlobKey: src.imageBlobKey, thumbBlobKey: src.thumbBlobKey,
+          createdAt: now, updatedAt: now,
+        }),
+      });
+      const row = await getNodeRow(ctx, subjectId);
+      const auxNodes = placed.auxNodes;
+      const auxEdges = placed.edges;
       await logActivity(ctx, args.boardId, "资产库放入", `「${src.title || "未命名"}」`);
       ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["card-templates"], ["subjectAssets"], ["library"], ["activity"]] });
       return { node: await nodeToOut(ctx, row), auxNodes, edges: auxEdges };

@@ -262,6 +262,13 @@ export const videoGenActions = {
       }
       const clip = await downloadVideo(videoUrl, {
         headers: adapter.downloadHeaders?.(config),
+        // #584: first hop must be the configured vendor origin or
+        // Veo's official host before the key header is attached.
+        allowedOrigins: [
+          ...(() => { try { return [new URL(config.baseUrl).origin]; }
+            catch { return []; } })(),
+          "https://generativelanguage.googleapis.com",
+        ],
         resolveFn,
       });
       const ext = clip.contentType === "video/webm" ? "webm" : "mp4";

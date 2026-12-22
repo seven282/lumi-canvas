@@ -375,6 +375,9 @@ export const SERVER_OWNED_DATA_KEYS = [
   // Generation state (v1.6.67): stamped by video actions only.
   "genStatus", "genTaskId", "genError", "genUpdatedAt", "genIdempotencyKey",
   "genVideoW", "genVideoH",
+  // Review18 #594: subject bundle identity + aux key list are
+  // server-stamped; client writes/copies must not forge them.
+  "subjectAsset", "auxImages",
 ] as const;
 export function stripServerOwnedData(
   data: Record<string, string>,
@@ -462,6 +465,10 @@ export const INTERNAL_DATA_KEYS = [
   "firstFrameId", "lastFrameId",
   // Review17 #565: slot refs are board-local card ids too.
   "slotFront", "slotSide", "slotBack", "slotExpressions",
+  // Review18 #594: bundle identity + aux blob keys are minted by
+  // saveSubjectAsset from real aux cards only; a forged copy in
+  // card data must not travel into a template/bundle.
+  "auxImages", "subjectAsset",
 ] as const;
 export function stripInternalData(
   data: Record<string, string>,

@@ -45,34 +45,18 @@ export function checkWiring({ readSrc, fail, clientFiles, serverFiles = [] }) {
   // visible entry. A second file carrying the label must be
   // registered here with its mutual-exclusion / accelerator /
   // separate-surface reason, or lint goes red.
-  /** @type {[string,string,string[]][]} */ const ENTRY_REGISTRY = [
-    ["撤销", 'aria-label="撤销"', [
-      "client/src/components/chrome/ZoomBar.tsx", // sole canvas entry
-      "client/src/components/chrome/EditorWorkspace.tsx", // separate editor surface
-      "client/src/components/panels/UiDesign.tsx", // separate UI-editor surface
-    ]],
+  /** @type [string,string,string[] ][] */ const ENTRY_REGISTRY = [
+    ["撤销", 'aria-label="撤销"', ["client/src/components/chrome/ZoomBar.tsx", "client/src/components/chrome/EditorWorkspace.tsx", "client/src/components/panels/UiDesign.tsx"]], // canvas / editor / UI-editor surfaces
     ["检测重复图片", "检测重复图片", ["client/src/components/panels/OpsTab.tsx"]],
-    ["一句话AI建项目", "一句话 AI 建项目", [
-      "client/src/components/panels/BoardMenu.tsx", // sole entry
-      "client/src/components/chrome/CanvasEmptyState.tsx", // context: empty canvas only
-      "client/src/components/panels/StoryProjectDialog.tsx", // dialog title, not an entry
-    ]],
-    ["适应全部", "适应全部", [
-      "client/src/components/chrome/ZoomBar.tsx", // sole visible entry
-      "client/src/components/chrome/ContextMenu.tsx", // accelerator: right-click at point
-      "client/src/components/chrome/TailOverlays.tsx", // accelerator: command palette
-      "client/src/components/chrome/ShortcutPanel.tsx", // help text
-      "client/src/components/editor/EditorTimeline.tsx", // separate editor surface
-    ]],
-    ["专业剪辑", "专业剪辑 FilmCraft 交接", ["client/src/components/chrome/EditorWorkspace.tsx"]], // sole pro entry
+    ["一句话AI建项目", "一句话 AI 建项目", ["client/src/components/panels/BoardMenu.tsx", "client/src/components/chrome/CanvasEmptyState.tsx", "client/src/components/panels/StoryProjectDialog.tsx"]], // entry / empty-canvas context / dialog title
+    ["适应全部", "适应全部", ["client/src/components/chrome/ZoomBar.tsx", "client/src/components/chrome/ContextMenu.tsx", "client/src/components/chrome/TailOverlays.tsx", "client/src/components/chrome/ShortcutPanel.tsx", "client/src/components/editor/EditorTimeline.tsx"]], // entry / accelerators / help / editor
+    ["专业剪辑", "专业剪辑 FilmCraft 交接", ["client/src/components/chrome/EditorWorkspace.tsx"]],
     ["打开UI编辑器", "打开 UI 设计编辑器", ["client/src/components/canvas/cards/CardTopBar.tsx"]],
     ["导出原图", "导出这张卡的图片为原图 PNG", ["client/src/components/canvas/cards/CardTopBar.tsx"]],
     ["位置锁定", "锁定位置（防误拖", ["client/src/components/canvas/cards/CardTopBarTail.tsx"]],
-    ["复制提示词", "复制提示词", [
-      "client/src/components/canvas/cards/CardTopBar.tsx", // bar XOR more-menu (copyInBar)
-      "client/src/components/canvas/cards/MoreCardMenu.tsx",
-      "client/src/components/panels/HistoryPanel.tsx", // history row copy, different object
-    ]],
+    ["重做", 'aria-label="重做"', ["client/src/components/chrome/ZoomBar.tsx", "client/src/components/chrome/EditorWorkspace.tsx", "client/src/components/panels/UiDesign.tsx"]], // canvas / editor / UI-editor surfaces
+    ["版本历史", 'aria-label="版本历史"', ["client/src/components/chrome/TopBar.tsx", "client/src/components/chrome/TopBarMoreMenu.tsx", "client/src/components/panels/HistoryPanel.tsx"]], // desktop / mobile XOR / panel title
+    ["复制提示词", "复制提示词", ["client/src/components/canvas/cards/CardTopBar.tsx", "client/src/components/canvas/cards/MoreCardMenu.tsx", "client/src/components/panels/HistoryPanel.tsx"]], // bar XOR menu / history row
   ];
   for (const [name, needle, allowed] of ENTRY_REGISTRY) {
     for (const file of clientFiles) {

@@ -106,6 +106,11 @@ export async function downloadVideo(
   videoUrl: string,
   opts: {
     headers?: Record<string, string>;
+    /** Review18 #584: key headers ride ONLY when the first hop's
+     *  origin is in this set (vendor base origin / official host).
+     *  A vendor response pointing elsewhere downloads headerless —
+     *  the API key must never follow an arbitrary https URL. */
+    allowedOrigins?: string[];
     resolveFn?: (host: string) => Promise<string[]>;
     fetchFn?: typeof fetch;
   } = {},
@@ -121,7 +126,8 @@ export async function downloadVideo(
   // (https + blocked host + DNS) BEFORE the request is sent,
   // and vendor key headers never cross an origin boundary.
   let current = parsed;
-  let headers = opts.headers ?? {};
+  let headers = opts.allowedOrigins?.includes(parsed.origin)
+    ? (opts.headers ?? {}) : {};
   let response: Response | null = null;
   for (let hop = 0; hop <= 3; hop++) {
     if (current.protocol !== "https:" || isBlockedHost(current.hostname))

@@ -14,6 +14,7 @@ import { checkCopyHonesty } from "./lint-copy.mjs";
 import { checkCountRatchets } from "./lint-ratchets.mjs";
 import { checkHooksDeps } from "./lint-ast.mjs";
 import { checkInteractionAndNative } from "./lint-interaction.mjs";
+import { checkCompat } from "./lint-compat.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 
@@ -263,6 +264,7 @@ checkInteractionAndNative({ root, srcFiles, fail });
   };
 
   checkSizes({ cssFiles, walk, readSrc, fail });
+  checkCompat({ root, readSrc, clientFiles, clientText, ratchet, count, fail });
 
   // Item 15: modern CSS that old WebViews silently drop.
   // color-mix/:has are decorative-only at these counts; dvh must
@@ -371,19 +373,20 @@ checkInteractionAndNative({ root, srcFiles, fail });
   ratchet("caption-ratchet", count(clientText, /text-caption/g), 18, // review #342 v1.6.54: 标签/说明/输入升 text-xs，余为徽章/角标/数字
     "text-caption 只给徽章/角标，表单标签与说明用 text-xs/text-label");
 
-  // Item 36: truncated text needs a title with the full text
-  // nearby (heuristic: title= within 400 chars of truncate).
+  // Item 36 + review18 #607: truncated text needs the full text
+  // nearby (title= or data-tooltip-text within 400 chars).
+  // Covers truncate AND its bypasses text-ellipsis/ui-trunc-dim.
   let truncateNoTitle = 0;
   for (const file of clientFiles) {
     const text = readSrc(file);
-    for (const m of text.matchAll(/\btruncate\b/g)) {
+    for (const m of text.matchAll(/\btruncate\b|text-ellipsis|ui-trunc-dim/g)) {
       const near = text.slice(Math.max(0, m.index - 400), m.index + 400);
-      if (!near.includes("title=")) truncateNoTitle += 1;
+      if (!near.includes("title=") && !near.includes("data-tooltip-text"))
+        truncateNoTitle += 1;
     }
   }
-  // Review 158: title= sweep done, measured 0 — zero tolerance.
   ratchet("truncate-title", truncateNoTitle, 0,
-    "truncate 容器加 title=全文，截断后看不到全称");
+    "截断容器加 title=/data-tooltip-text 全文，截断后看不到全称");
 
   // Review item 10: Tailwind v4 translate/rotate utilities use
   // the independent `translate`/`rotate` properties, which old
@@ -400,6 +403,7 @@ checkInteractionAndNative({ root, srcFiles, fail });
       [".-translate-y-1\\/2", "translate: none", "transform: translateY(-50%)"],
       [".rotate-45", "rotate: none", "transform: rotate(45deg)"],
       [".rotate-180", "rotate: none", "transform: rotate(180deg)"],
+      [".scale-110", "scale: none", "transform: scale(1.1)"],
     ]) {
       const at = baseCss.indexOf(`${selector} {`);
       const rule = at === -1 ? "" : baseCss.slice(at, baseCss.indexOf("}", at));

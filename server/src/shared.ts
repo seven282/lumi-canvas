@@ -61,8 +61,9 @@ export async function nodeToOut(
   ctx: Ctx,
   row: NodeRow,
   urls?: Map<string, string | null>,
+  preParsed?: Record<string, string>,
 ): Promise<z.infer<typeof nodeOut>> {
-  const data = parseData(row.data);
+  const data = preParsed ?? parseData(row.data);
   const resolved = urls ?? (await resolveBlobUrls(ctx, [row.imageBlobKey, row.thumbBlobKey, data.genVideoKey]));
   return {
     id: row.id, boardId: row.boardId, kind: row.kind, title: row.title,
@@ -79,10 +80,13 @@ export async function nodeToOut(
 /** Whole-board variant: one deduped, concurrency-capped blob-URL
  *  resolution for every card instead of 2 serial getUrl per card. */
 export async function nodesToOut(ctx: Ctx, rows: NodeRow[]) {
+  // Review18 #617: parse each row's data ONCE and hand it to
+  // nodeToOut (was twice per row on every board read).
+  const parsed = rows.map((r) => parseData(r.data));
   const urls = await resolveBlobUrls(
-    ctx, rows.flatMap((r) => [r.imageBlobKey, r.thumbBlobKey, parseData(r.data).genVideoKey]),
+    ctx, rows.flatMap((r, i) => [r.imageBlobKey, r.thumbBlobKey, parsed[i]?.genVideoKey]),
   );
-  return Promise.all(rows.map((r) => nodeToOut(ctx, r, urls)));
+  return Promise.all(rows.map((r, i) => nodeToOut(ctx, r, urls, parsed[i])));
 }
 
 /** CAS node write + board rev bump in ONE batch (fix 267):

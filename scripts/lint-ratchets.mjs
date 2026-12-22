@@ -1,5 +1,4 @@
-import { checkWiring } from "./lint-wiring.mjs";
-const SOURCE_TOCONTAIN_CAP = 788, BARE_INPUT_CAP = 0, TYPE_ESCAPE_CAP = 34; // #522 client+server as any/unknown/never measured 34 // measured, only down
+import { checkWiring } from "./lint-wiring.mjs"; const SOURCE_TOCONTAIN_CAP = 788, BARE_INPUT_CAP = 0, TYPE_ESCAPE_CAP = 19; // #522 client+server as any/unknown/never measured 34 // measured, only down
 /** @param {{walk:(d:string)=>string[],readSrc:(f:string)=>string,ratchet:(r:string,n:number,cap:number,d:string)=>void,count:(t:string,re:RegExp)=>number,clientText:string,serverText:string,srcFiles:string[],fail:(f:string,l:number,r:string,d:string)=>void}} ctx */
 export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, serverText, srcFiles, fail }) { // Review item 17: source-string assertions only shrink.
   {
@@ -10,7 +9,7 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
     const testText = testFiles.map(readSrc).join("\n"); // #459 // #484 real count: source-read helper files count too, not // only direct readFileSync files (that undercounted badly).
     const srcToContain = testFiles.filter((f) => /readFileSync|from "\.\/source-read"/.test(readSrc(f))).reduce((n, f) => n + count(readSrc(f), /\.toContain\(/g), 0);
     ratchet("tautology-assertions", count(testText, /expect\(\s*true\s*\)/g), 0, "恒真断言禁止，写真实行为断言");
-    ratchet("tests-any", count(testText, /as any\b|: any\b|<any>/g), 40, "#513 tests any 只降不升，用 action-call 泛型");
+    ratchet("tests-any", count(testText, /as any\b|: any\b|<any>/g), 31, "#513 tests any 只降不升，用 action-call 泛型");
     ratchet("tests-ts-suppress", count(testText, /@ts-ignore|@ts-nocheck/g), 0, "tests 禁止 @ts-ignore/@ts-nocheck");
     ratchet("source-tocontain", srcToContain, SOURCE_TOCONTAIN_CAP, "读源码文件的 toContain 只降不升，新覆盖写行为测试");
   } // Review #350: no ui barrel imports; direct module imports.
@@ -40,9 +39,9 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
     }
     ratchet("glossary-duplicate-keys", dupes, 0, "i18n 字典键不得重复（先出现者生效）");
   } // #411/#449/#451: Spinner/Badge/Divider primitives; minHeight:0 exemptions only.
-  ratchet("handwritten-spinner", count(clientText, /<Spinner[\s>]/g), 14, "手写 Spinner 只降不升：按钮用 loading，非按钮用 LoadingState");
-  ratchet("handwritten-badge", count(clientText, /rounded-full[^"\n]*text-caption|text-caption[^"\n]*rounded-full/g), 8, "手写胶囊只降不升：用 ui/Feedback Badge（余编号圆点/依赖胶囊/原语本身）");
-  ratchet("handwritten-divider", count(clientText, /[hw]-px[^"\n]*bg-border/g), 0, "手写分隔线清零：用 ui/Feedback Divider");
+  ratchet("handwritten-spinner", count(clientText, /<Spinner[\s>]/g), 11, "手写 Spinner 只降不升：按钮用 loading，非按钮用 LoadingState（review18 付 3）");
+  ratchet("handwritten-badge", count(clientText, /rounded-full[^"\n]*text-caption|text-caption[^"\n]*rounded-full/g), 7, "手写胶囊只降不升：用 ui/Feedback Badge（余编号圆点/依赖胶囊/原语本身）");
+  ratchet("pressable-menuitem", count(clientText, /<Pressable[^>]*role="menuitem"/g), 0, "菜单行用 ui/MenuItem，不手拼 Pressable 规格（review18 #610）"); ratchet("handwritten-divider", count(clientText, /[hw]-px[^"\n]*bg-border/g), 0, "手写分隔线清零：用 ui/Feedback Divider");
   ratchet("inline-min-height-0", count(clientText, /minHeight:\s*0\b/g), 2, "内联 minHeight:0 只降不升：触控目标不得豁免 44px（余画布端口/原型覆盖层）"); // #498 bare native inputs outside ui/ only shrink.
   {
     let bare = 0;
@@ -61,5 +60,6 @@ export function checkCountRatchets({ walk, readSrc, ratchet, count, clientText, 
         if (!/overflow-(?:y|x)-auto|overflow-auto/.test(seg) || seg.includes("scroll-fade")) continue;
         if (!FADE_EXEMPT.some(([name, mark]) => f.endsWith(name ?? "") && seg.includes(mark ?? ""))) noFade += 1; }
     ratchet("overflow-no-fade", noFade, 0, "滚动区无 scroll-fade 边缘渐隐：补 scroll-fade-y/x，或登记豁免理由"); }
-  checkWiring({ readSrc, fail, clientFiles: srcFiles.filter((f) => f.startsWith("client/src/")), serverFiles: srcFiles.filter((f) => f.startsWith("server/src/")) });
+  { let zhLines = 0; // #608 tsx zh lines only shrink for (const f of srcFiles.filter((x) => x.endsWith(".tsx"))) for (const line of readSrc(f).split("\n")) if (/[\u4e00-\u9fff]/.test(line)) zhLines += 1;
+    ratchet("tsx-zh-lines", zhLines, 3659, "tsx 硬编码中文行只降不升，新长文案走 t() 或整句登记词典"); } checkWiring({ readSrc, fail, clientFiles: srcFiles.filter((f) => f.startsWith("client/src/")), serverFiles: srcFiles.filter((f) => f.startsWith("server/src/")) });
 }

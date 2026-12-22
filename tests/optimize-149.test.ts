@@ -31,7 +31,7 @@ describe("对话框：提示词在输入框上面", () => {
     // hidden scrollbar + fade live in ui/ScrollRow).
     expect(lib).toContain("<ScrollRow");
     expect(read("client/src/components/ui/ScrollRow.tsx")).toContain(
-      "no-scrollbar scroll-fade-x flex min-w-0 flex-1 overflow-x-auto",
+      "no-scrollbar scroll-fade-x flex u-mf overflow-x-auto",
     );
     expect(lib).not.toContain("flex flex-wrap items-center gap-1.5");
     expect(lib).toContain('<ToggleChip');

@@ -18,12 +18,19 @@ export const privilegedContracts = definePrivilegedContracts({
   },
 });
 
+/** DNS answer cap (review18 #590): contract max 64, truncation
+ *  is explicit and unit-tested; resolution failure throws in
+ *  the handler (never an empty allow-list). */
+export function capAddresses(rows: { address: string }[]): string[] {
+  return rows.map((row) => row.address).slice(0, 64);
+}
+
 export const privilegedHandlers = definePrivilegedHandlers(
   privilegedContracts,
   {
     resolveHost: async ({ host }) => {
       const rows = await lookup(host, { all: true });
-      return { addresses: rows.map((row) => row.address).slice(0, 64) };
+      return { addresses: capAddresses(rows) };
     },
   },
 );

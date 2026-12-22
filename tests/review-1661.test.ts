@@ -58,6 +58,7 @@ describe("审查执行 v1.6.61", () => {
       fetchFn,
       resolveFn: async () => ["93.184.216.34"],
       headers: { Authorization: "Bearer secret" },
+      allowedOrigins: ["https://vendor.example.com"],
     });
     expect(out.contentType).toContain("mp4");
     expect(seen).toEqual(["Bearer secret", null]);

@@ -349,7 +349,7 @@ export async function readJsonCapped(response: FetchResponse): Promise<unknown> 
       offset += chunk.byteLength;
     }
     try {
-      return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+      const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes)); return parsed;
     } catch {
       return null;
     }
@@ -359,7 +359,7 @@ export async function readJsonCapped(response: FetchResponse): Promise<unknown> 
     if (text.length > MAX_RESPONSE_BYTES)
       throw new ByokError("shape", TOO_LARGE, response.status);
     try {
-      return JSON.parse(text) as unknown;
+      const parsed: unknown = JSON.parse(text); return parsed;
     } catch {
       return null;
     }

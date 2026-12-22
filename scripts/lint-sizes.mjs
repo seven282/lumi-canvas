@@ -40,7 +40,7 @@ export function checkSizes({ cssFiles, walk, readSrc, fail }) {
     "scripts/gen-api-docs.mjs": 93,
     "scripts/lint.mjs": 600, "scripts/lint-interaction.mjs": 80, // #426 interaction/native split out
     "scripts/sdk-stub.mjs": 63, "scripts/workflow-shape.mjs": 53,
-    "scripts/check-tokens-extra.mjs": 68, "scripts/lint-ast.mjs": 80, "scripts/lint-hooks-missing.mjs": 99, "scripts/lint-wiring.mjs": 96, "scripts/lint-sizes.mjs": 64, "scripts/lint-graph.mjs": 108, "scripts/lint-copy.mjs": 26, "scripts/lint-ratchets.mjs": 65, "scripts/lint-file-ratchets.mjs": 360,
+    "scripts/check-tokens-extra.mjs": 68, "scripts/lint-ast.mjs": 80, "scripts/lint-hooks-missing.mjs": 99, "scripts/lint-wiring.mjs": 96, "scripts/lint-sizes.mjs": 64, "scripts/lint-graph.mjs": 108, "scripts/lint-copy.mjs": 26, "scripts/lint-ratchets.mjs": 65, "scripts/lint-file-ratchets.mjs": 360, "scripts/lint-compat.mjs": 60,
   };
   for (const file of walk("scripts").filter((f) => f.endsWith(".mjs"))) {
     const cap = SCRIPT_CAPS[file];
@@ -54,7 +54,7 @@ export function checkSizes({ cssFiles, walk, readSrc, fail }) {
 
   // 460: >500-line source files ratchet (measured 11, only down): splitting
   // App/panels is the way under, growing a 13th file past 500 is not.
-  const OVER_500_CAP = 11; // #420 v1.6.71 CardTopBar split under 500
+  const OVER_500_CAP = 10; // review18 measured 10; only down
   const over500 = [...walk("client/src"), ...walk("server/src")]
     .filter((f) => /\.tsx?$/.test(f))
     .filter((f) => readSrc(f).split("\n").length - 1 > 500);

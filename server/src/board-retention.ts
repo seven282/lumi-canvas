@@ -1,6 +1,7 @@
 // Retention pruning (split from board-guard.ts, #546).
 import type { Ctx } from "@hatch/space-sdk";
-import { asc, count, eq, inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { selectStaleRetention } from "./board-retention-select";
 import * as schema from "./schema";
 import { extractBlobKeysTolerant } from "./payload-repair";
 import { logActivity } from "./shared-ops";
@@ -33,30 +34,8 @@ export async function pruneRetention(
   // evict another project's trash/history. Whole-board trash
   // entries are exempt from auto-prune. Templates stay global
   // (save paths refuse at cap instead of pruning).
-  let stale: (typeof target.$inferSelect)[] = [];
-  if (table === "cardTemplates") {
-    const [row] = await db.select({ n: count() }).from(target);
-    const excess = (row?.n ?? 0) - cap;
-    if (excess > 0) {
-      stale = await db.select().from(target)
-        .orderBy(asc(target.createdAt), asc(target.id))
-        .limit(excess);
-    }
-  } else {
-    const rows = await db.select().from(target)
-      .orderBy(asc(target.createdAt), asc(target.id));
-    const buckets = new Map<string, typeof rows>();
-    for (const r of rows as { boardId?: number | null; detachedBoardId?: number | null; kind?: string }[]) {
-      if (table === "trashItems" && r.kind === "board") continue;
-      const key = String(r.boardId ?? r.detachedBoardId ?? "global");
-      const list = buckets.get(key) ?? [];
-      list.push(r as typeof rows[number]);
-      buckets.set(key, list);
-    }
-    for (const list of buckets.values()) {
-      if (list.length > cap) stale.push(...list.slice(0, list.length - cap));
-    }
-  }
+  const stale = await selectStaleRetention(ctx, table, cap) as
+    (typeof target.$inferSelect)[];
   {
     if (stale.length > 0) {
       const blobKeys: string[] = [];

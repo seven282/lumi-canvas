@@ -17,10 +17,12 @@ import {
 
 const root = join(import.meta.dir, "..");
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyAction = { handler: (ctx: any, args: any) => Promise<any> };
-const call = (action: unknown, ctx: unknown, args: unknown) =>
-  (action as AnyAction).handler(ctx, args);
+// Typed direct handler call (review18: no any): response type
+// flows from the action definition.
+const call = async <R>(
+  action: { handler: (ctx: never, args: never) => Promise<R> },
+  ctx: unknown, args: unknown,
+): Promise<R> => action.handler(ctx as never, args as never);
 
 function makeCtx(hooks: {
   onGenerate?: () => void | Promise<void>;
@@ -131,7 +133,7 @@ describe("fix 1: batchUpdateNodes optimistic lock", () => {
       }),
     ).rejects.toThrow();
     const board = await call(Actions.getBoard, ctx, { boardId: a.node.boardId });
-    const stamp = board.nodes[0].updatedAt;
+    const stamp = board.nodes[0]!.updatedAt;
     await call(Actions.batchUpdateNodes, ctx, {
       updates: [
         { id: a.node.id, title: "第一版", expectedUpdatedAt: stamp },
@@ -139,7 +141,7 @@ describe("fix 1: batchUpdateNodes optimistic lock", () => {
       ],
     });
     const after = await call(Actions.getBoard, ctx, { boardId: a.node.boardId });
-    expect(after.nodes[0].title).toBe("第二版");
+    expect(after.nodes[0]!.title).toBe("第二版");
   });
 
   test("race between pre-check and batch: guarded 0 rows throws, no success log", async () => {
@@ -160,14 +162,14 @@ describe("fix 1: batchUpdateNodes optimistic lock", () => {
       call(Actions.batchUpdateNodes, ctx, {
         updates: [{
           id: a.node.id, title: "旧版本标题",
-          expectedUpdatedAt: board.nodes[0].updatedAt,
+          expectedUpdatedAt: board.nodes[0]!.updatedAt,
         }],
       }),
     ).rejects.toThrow(/其他设备/);
     const logs = rows(ctx, "SELECT action FROM activity_log");
     expect(logs.some((l) => l.action === "批量编辑")).toBe(false);
     const after = await call(Actions.getBoard, ctx, { boardId });
-    expect(after.nodes[0].title).toBe("竞态卡");
+    expect(after.nodes[0]!.title).toBe("竞态卡");
   });
 });
 
@@ -188,8 +190,8 @@ describe("fix 3: server-produced data clamped, tolerant restore", () => {
       }],
       edges: [], dx: 10_000, dy: -10_000,
     });
-    expect(cloned.nodes[0].x).toBe(100_000);
-    expect(cloned.nodes[0].y).toBe(-100_000);
+    expect(cloned.nodes[0]!.x).toBe(100_000);
+    expect(cloned.nodes[0]!.y).toBe(-100_000);
   });
 
   test("trash restore repairs out-of-bounds payload; purge extracts blobs loosely", async () => {
@@ -209,12 +211,12 @@ describe("fix 3: server-produced data clamped, tolerant restore", () => {
        VALUES (${boardId}, '甲', 'nodes', '旧卡', '${payload.replaceAll("'", "''")}', 1, ${Date.now()})`,
     );
     const trash = await call(Actions.listTrash, ctx, {});
-    const restored = await call(Actions.restoreTrash, ctx, { id: trash.items[0].id });
+    const restored = await call(Actions.restoreTrash, ctx, { id: trash.items[0]!.id });
     const board = await call(Actions.getBoard, ctx, { boardId: restored.boardId });
     expect(board.nodes).toHaveLength(1);
-    expect(board.nodes[0].title.length).toBeLessThanOrEqual(80);
-    expect(board.nodes[0].x).toBe(100_000);
-    expect(board.nodes[0].data.prompt.length).toBeLessThanOrEqual(4000);
+    expect(board.nodes[0]!.title.length).toBeLessThanOrEqual(80);
+    expect(board.nodes[0]!.x).toBe(100_000);
+    expect(board.nodes[0]!.data.prompt!.length).toBeLessThanOrEqual(4000);
 
     // Corrupt-by-strict-schema payload still purges its blob.
     const badPayload = JSON.stringify({
@@ -225,7 +227,7 @@ describe("fix 3: server-produced data clamped, tolerant restore", () => {
        VALUES (${boardId}, '甲', 'nodes', '坏卡', '${badPayload}', 1, ${Date.now()})`,
     );
     const trash2 = await call(Actions.listTrash, ctx, {});
-    await call(Actions.purgeTrash, ctx, { id: trash2.items[0].id });
+    await call(Actions.purgeTrash, ctx, { id: trash2.items[0]!.id });
     // #434: purge tombstones; sweep after grace really deletes.
     expect(ctx.deletedBlobs).not.toContain("img/leak.png");
     await sweepBlobTombstones(ctx as never, Date.now() + BLOB_TOMBSTONE_GRACE_MS + 1);
@@ -244,7 +246,7 @@ describe("fix 3: server-produced data clamped, tolerant restore", () => {
     const placed = await call(Actions.placeGeneration, ctx, {
       generationId: genId, x: 0, y: 0,
     });
-    expect(placed.node.data.prompt.length).toBeLessThanOrEqual(4000);
+    expect(placed.node.data.prompt!.length).toBeLessThanOrEqual(4000);
   });
 });
 
@@ -300,8 +302,8 @@ describe("fix 4: remapDataRefs on re-id paths", () => {
       edges: [],
     });
     const board = await call(Actions.getBoard, ctx, { boardId: imported.id });
-    const imgNew = board.nodes.find((n: { title: string }) => n.title === "图");
-    const subNew = board.nodes.find((n: { title: string }) => n.title === "主体");
+    const imgNew = board.nodes.find((n: { title: string }) => n.title === "图")!;
+    const subNew = board.nodes.find((n: { title: string }) => n.title === "主体")!;
     expect(subNew.data.refIds).toBe(String(imgNew.id));
     await expect(
       call(Actions.importBoard, ctx, {
@@ -327,10 +329,10 @@ describe("fix 4: remapDataRefs on re-id paths", () => {
       ids: [img.node.id, subject.node.id], boardId,
     });
     const trash = await call(Actions.listTrash, ctx, {});
-    await call(Actions.restoreTrash, ctx, { id: trash.items[0].id });
+    await call(Actions.restoreTrash, ctx, { id: trash.items[0]!.id });
     const board = await call(Actions.getBoard, ctx, { boardId });
-    const sub = board.nodes.find((n: { title: string }) => n.title === "主体");
-    const imgNew = board.nodes.find((n: { title: string }) => n.title === "辅助图");
+    const sub = board.nodes.find((n: { title: string }) => n.title === "主体")!;
+    const imgNew = board.nodes.find((n: { title: string }) => n.title === "辅助图")!;
     expect(sub.data.refIds).toBe(`${imgNew.id},${keep.node.id}`);
   });
 });
@@ -414,9 +416,9 @@ describe("fix 7: generation CAS / atomicity / blob cleanup", () => {
       nodeId: a.node.id, prompt: "a deer", orientation: "portrait", seed: "42",
     });
     const board = await call(Actions.getBoard, ctx, { boardId });
-    expect(board.nodes[0].data.prompt).toBe("生成期间的编辑");
-    expect(board.nodes[0].data.genSeed).toBe("42");
-    expect(board.nodes[0].imageBlobKey).toBeTruthy();
+    expect(board.nodes[0]!.data.prompt).toBe("生成期间的编辑");
+    expect(board.nodes[0]!.data.genSeed).toBe("42");
+    expect(board.nodes[0]!.imageBlobKey).toBeTruthy();
     expect(rows(ctx, "SELECT id FROM generations")).toHaveLength(1);
   });
 

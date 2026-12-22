@@ -14,10 +14,12 @@ import { z } from "./sdk-shim";
 const root = join(import.meta.dir, "..");
 
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyAction = { handler: (ctx: any, args: any) => Promise<any> };
-const call = (action: unknown, ctx: unknown, args: unknown) =>
-  (action as AnyAction).handler(ctx, args);
+// Typed direct handler call (review18: no any): response type
+// flows from the action definition.
+const call = async <R>(
+  action: { handler: (ctx: never, args: never) => Promise<R> },
+  ctx: unknown, args: unknown,
+): Promise<R> => action.handler(ctx as never, args as never);
 
 function makeCtx() {
   const sqlite = new Database(":memory:");
@@ -157,8 +159,8 @@ describe("v1.6.11 data integrity", () => {
       edges: [],
     });
     const board = await call(Actions.getBoard, ctx, { boardId: imported.id });
-    expect(board.nodes[0].id).not.toBe(b.node.id);
-    expect(board.nodes[0].id).toBeGreaterThan(b.node.id);
+    expect(board.nodes[0]!.id).not.toBe(b.node.id);
+    expect(board.nodes[0]!.id).toBeGreaterThan(b.node.id);
     expect(a.node.id).toBeLessThan(b.node.id);
   });
 
@@ -199,7 +201,7 @@ describe("v1.6.12 CAS + no false success", () => {
       color: "orange", data: {},
     });
     const board = await call(Actions.getBoard, ctx, { boardId });
-    const fresh = board.nodes[0].updatedAt as string;
+    const fresh = board.nodes[0]!.updatedAt as string;
     const saved = await call(Actions.updateNode, ctx, {
       id: a.node.id, title: "b", expectedUpdatedAt: fresh,
     });
@@ -225,7 +227,7 @@ describe("v1.6.13 atomic trash", () => {
     expect(board.nodes).toHaveLength(0);
     const trash = await call(Actions.listTrash, ctx, {});
     expect(trash.total).toBe(1);
-    const restored = await call(Actions.restoreTrash, ctx, { id: trash.items[0].id });
+    const restored = await call(Actions.restoreTrash, ctx, { id: trash.items[0]!.id });
     expect(restored.nodeCount).toBe(1);
     // Source guard: trash insert rides the delete batch.
     expect(read("server/src/actions/nodes.ts")).toContain("prepareTrashNodes");

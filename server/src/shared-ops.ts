@@ -1,5 +1,5 @@
 import type { Ctx } from "@hatch/space-sdk";
-import { asc, count, eq, inArray, lt, sql } from "drizzle-orm";
+import { asc, count, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "./schema";
 import { redactLogText } from "./core";
@@ -78,12 +78,20 @@ export async function logActivity(
       Date.now() - ACTIVITY_RETENTION_DAYS * 86_400_000);
     await db.delete(schema.activityLog)
       .where(lt(schema.activityLog.createdAt, cutoff));
-    const [totalRow] = await db.select({ n: count() }).from(schema.activityLog);
+    // Review18 #592: retention cap is PER BOARD bucket (null =
+    // global bucket) — one project's burst must not evict another
+    // project's audit trail. Age cutoff above stays global.
+    const inBucket = boardId == null
+      ? isNull(schema.activityLog.boardId)
+      : eq(schema.activityLog.boardId, boardId);
+    const [totalRow] = await db.select({ n: count() })
+      .from(schema.activityLog).where(inBucket);
     const total = totalRow?.n ?? 0;
     if (total > ACTIVITY_RETENTION_MAX + 500) {
       const stale = await db
         .select({ id: schema.activityLog.id })
         .from(schema.activityLog)
+        .where(inBucket)
         .orderBy(asc(schema.activityLog.id))
         .limit(total - ACTIVITY_RETENTION_MAX);
       if (stale.length > 0) {

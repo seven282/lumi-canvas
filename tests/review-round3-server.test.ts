@@ -14,10 +14,12 @@ import { nextUpdatedAt } from "../server/src/core";
 
 const root = join(import.meta.dir, "..");
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyAction = { handler: (ctx: any, args: any) => Promise<any> };
-const call = (action: unknown, ctx: unknown, args: unknown) =>
-  (action as AnyAction).handler(ctx, args);
+// Typed direct handler call (review18: no any): response type
+// flows from the action definition.
+const call = async <R>(
+  action: { handler: (ctx: never, args: never) => Promise<R> },
+  ctx: unknown, args: unknown,
+): Promise<R> => action.handler(ctx as never, args as never);
 
 function makeCtx(hooks: { beforeBatch?: () => boolean | void } = {}) {
   const sqlite = new Database(":memory:");
@@ -101,7 +103,7 @@ describe("item 101: batchUpdateNodes conflict is all-or-nothing", () => {
     victimId = b.node.id;
     const board = await call(Actions.getBoard, ctx, { boardId });
     const stampOf = (id: number) =>
-      board.nodes.find((n: { id: number }) => n.id === id).updatedAt;
+      board.nodes.find((n: { id: number }) => n.id === id)!.updatedAt;
     await expect(
       call(Actions.batchUpdateNodes, ctx, {
         updates: [
@@ -130,7 +132,7 @@ describe("item 101: batchUpdateNodes conflict is all-or-nothing", () => {
     victimId = b.node.id;
     const board = await call(Actions.getBoard, ctx, { boardId });
     const stampOf = (id: number) =>
-      board.nodes.find((n: { id: number }) => n.id === id).updatedAt;
+      board.nodes.find((n: { id: number }) => n.id === id)!.updatedAt;
     await expect(
       call(Actions.batchUpdateNodes, ctx, {
         updates: [
@@ -141,7 +143,7 @@ describe("item 101: batchUpdateNodes conflict is all-or-nothing", () => {
     ).rejects.toThrow(/整批未保存/);
     const after = await call(Actions.getBoard, ctx, { boardId });
     expect(after.nodes).toHaveLength(1);
-    expect(after.nodes[0].title).toBe("卡A");
+    expect(after.nodes[0]!.title).toBe("卡A");
   });
 });
 
@@ -187,7 +189,7 @@ describe("items 102/103/104: trash purge honesty and batching", () => {
     await call(Actions.deleteBoard, ctx, { id: boardId });
     const trash = await call(Actions.listTrash, ctx, {});
     expect(trash.items).toHaveLength(1);
-    await call(Actions.purgeTrash, ctx, { id: trash.items[0].id });
+    await call(Actions.purgeTrash, ctx, { id: trash.items[0]!.id });
     expect(rows(ctx, "SELECT * FROM trash_items")).toHaveLength(0);
     expect(rows(ctx,
       `SELECT * FROM snapshots WHERE detached_board_id = ${boardId}`))
@@ -219,7 +221,7 @@ describe("items 105/106: updatedAt monotonicity and getBoard totals", () => {
     );
     await call(Actions.clearImage, ctx, { nodeId: a.node.id });
     const board = await call(Actions.getBoard, ctx, { boardId });
-    expect(Date.parse(board.nodes[0].updatedAt)).toBe(futureMs + 1);
+    expect(Date.parse(board.nodes[0]!.updatedAt)).toBe(futureMs + 1);
   });
 
   test("getBoard reports totals and truncated:false on a normal board", async () => {

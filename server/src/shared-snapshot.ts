@@ -1,12 +1,11 @@
 // Snapshot domain (split from shared.ts, #546).
 import { z, type Ctx } from "@hatch/space-sdk";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import * as schema from "./schema";
 import { assertBoardExists, extractBlobKeysTolerant } from "./payload-repair";
 import { reclaimBlobs } from "./board-blob-reclaim";
 import { captureBoardState } from "./shared-board-state";
 import { logActivity, recordOps } from "./shared-ops";
-
 export const snapshotOut = z.object({
   id: z.number(),
   boardId: z.number(),
@@ -16,7 +15,6 @@ export const snapshotOut = z.object({
   edgeCount: z.number(),
   createdAt: z.string(),
 });
-
 /** Same FNV-1a stable hash as client stableDataHash (lib/core.ts), so
  *  snapshot previews diff against the live board by content. */
 export function stableDataHash(data: Record<string, string>): string {
@@ -31,9 +29,7 @@ export function stableDataHash(data: Record<string, string>): string {
   for (const k of keys) { mix(k); mix("\u0000"); mix(data[k] ?? ""); mix("\u0001"); }
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
-
 export type SnapshotRow = typeof schema.snapshots.$inferSelect;
-
 export type SnapshotMeta = Pick<
   SnapshotRow, "id" | "boardId" | "detachedBoardId" | "name" | "kind" | "nodeCount" | "edgeCount" | "createdAt"
 >;
@@ -58,7 +54,6 @@ export function snapshotToOut(row: SnapshotMeta): z.infer<typeof snapshotOut> {
     createdAt: row.createdAt.toISOString(),
   };
 }
-
 /** Dedupe key stored in snapshots.payload_hash (review 141):
  *  two independent FNV-1a lanes (forward + reverse, different
  *  seeds) + length — a single 32-bit hash collision used to
@@ -88,7 +83,6 @@ const utf8Encoder = new TextEncoder();
 export function utf8Bytes(text: string): number {
   return utf8Encoder.encode(text).length;
 }
-
 export async function createSnapshotInternal(
   ctx: Ctx,
   boardId: number,
@@ -107,6 +101,19 @@ export async function createSnapshotInternal(
   const payloadBytes = utf8Bytes(payloadJson);
   // Single-snapshot cap for EVERY kind (review 141): auto and
   // before-restore used to write payloads far past the budget.
+  // Review18 #593: manual snapshots never join global pruning,
+  // so their combined size gets a global soft cap — refuse a new
+  // manual version past it instead of growing without bound.
+  // (before-restore is a safety net and stays exempt.)
+  if (kind === "manual") {
+    const [manualRow] = await db
+      .select({ total: sql<number>`coalesce(sum(${schema.snapshots.payloadBytes}), 0)`.as("total") })
+      .from(schema.snapshots)
+      .where(ne(schema.snapshots.kind, "auto"));
+    if ((manualRow?.total ?? 0) + payloadBytes > SNAPSHOT_GLOBAL_MAX_BYTES) {
+      throw new Error("手动/恢复前版本总计已达 192MB 上限，先删掉一些旧的手动版本再保存新版本。");
+    }
+  }
   if (payloadBytes > SNAPSHOT_MAX_TOTAL_BYTES) {
     throw new Error(
       "这个项目的数据太大了，单个版本快照超过 64MB 上限。先拆分项目或删掉一些大字段卡再保存版本。",
@@ -192,8 +199,7 @@ export async function createSnapshotInternal(
       "createSnapshotInternal",
     );
     await recordOps(ctx, "slow", "snapshot", "snapshot-budget", boardId, `pruned=${stale.length}`);
-    await logActivity(ctx, boardId, "清理旧版本",
-      `按保留上限（自动 ${SNAPSHOT_RETENTION.auto} / 手动 ${SNAPSHOT_RETENTION.manual} / 恢复前 ${SNAPSHOT_RETENTION["before-restore"]}，总计 ≤64MB）清理了 ${stale.length} 个旧版本快照`);
+    await logActivity(ctx, boardId, "清理旧版本", `按保留上限（自动 ${SNAPSHOT_RETENTION.auto} / 手动 ${SNAPSHOT_RETENTION.manual} / 恢复前 ${SNAPSHOT_RETENTION["before-restore"]}，总计 ≤64MB）清理了 ${stale.length} 个旧版本快照`);
   }
   // Global budget: sum payload_bytes across boards (metadata
   // only); prune oldest auto snapshots until under it.
@@ -204,16 +210,21 @@ export async function createSnapshotInternal(
   let globalBytes = sumRow?.total ?? 0;
   if (globalBytes > SNAPSHOT_GLOBAL_MAX_BYTES) {
     const autos = await db
-      .select({ id: schema.snapshots.id, payloadBytes: schema.snapshots.payloadBytes })
+      .select({ id: schema.snapshots.id, payloadBytes: schema.snapshots.payloadBytes,
+        boardId: schema.snapshots.boardId,
+        detachedBoardId: schema.snapshots.detachedBoardId })
       .from(schema.snapshots)
       .where(eq(schema.snapshots.kind, "auto"))
       .orderBy(asc(schema.snapshots.createdAt), asc(schema.snapshots.id));
     const drop: number[] = [];
+    const dropByBoard = new Map<number, number>();
     for (const a of autos) {
       if (globalBytes <= SNAPSHOT_GLOBAL_MAX_BYTES) break;
       if (a.id === row.id) continue;
       drop.push(a.id);
       globalBytes -= a.payloadBytes;
+      const owner = a.boardId ?? a.detachedBoardId;
+      if (owner != null) dropByBoard.set(owner, (dropByBoard.get(owner) ?? 0) + 1);
     }
     if (drop.length > 0) {
       const dropPayloads = await db
@@ -227,12 +238,15 @@ export async function createSnapshotInternal(
         "createSnapshotInternal",
       );
       prunedTotal += drop.length;
+      // Review18 #593: every affected project sees WHY its auto
+      // versions vanished, in its own activity log.
+      for (const [owner, n] of dropByBoard) {
+        await logActivity(ctx, owner, "清理旧版本", `全库版本总计超过 192MB 上限，清理了本项目最旧的 ${n} 个自动版本快照（手动版本不受影响）`);
+      }
     }
   }
   return { snapshot: snapshotToOut(row), created: true, pruned: prunedTotal };
 }
-
-
 /**
  * Move cards into the recycle bin before they are deleted, with the
  * edges touching them, so a restore brings back pictures and links.

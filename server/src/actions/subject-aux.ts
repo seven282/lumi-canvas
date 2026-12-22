@@ -5,7 +5,7 @@ import type { Ctx } from "@hatch/space-sdk";
 import { and, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { clampCoord, clampData, clampTitle, parseData } from "../core";
+import { blobKeySchema, clampCoord, clampData, clampTitle, parseData } from "../core";
 import { assertBoardCapacity, batchWithBoardCapacity, getNodeRow, nextEdgeId, nextNodeId, nodesToOut, touchBoardStatement, type NodeRow } from "../shared";
 
 /**  (v1.4.4): aux blob keys JSON in data.auxImages. */
@@ -16,14 +16,18 @@ export function parseAuxImages(raw: string | undefined): AuxImage[] {
     const v: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(v)) return [];
     return v
+      // Review18 #594: aux keys pass the same blobKeySchema shape
+      // gate as every other blob reference; forged/oversized keys
+      // are dropped, never landed as image cards.
       .filter((a): a is AuxImage =>
         typeof a === "object" && a != null &&
-        typeof (a as AuxImage).imageBlobKey === "string" && !!(a as AuxImage).imageBlobKey)
+        blobKeySchema.safeParse((a as AuxImage).imageBlobKey).success)
       .slice(0, SUBJECT_AUX_MAX)
       .map((a) => ({
         title: String(a.title ?? "").slice(0, 80),
         imageBlobKey: a.imageBlobKey,
-        thumbBlobKey: typeof a.thumbBlobKey === "string" ? a.thumbBlobKey : null,
+        thumbBlobKey: blobKeySchema.safeParse(a.thumbBlobKey).success
+          ? a.thumbBlobKey : null,
       }));
   } catch { return []; }
 }
