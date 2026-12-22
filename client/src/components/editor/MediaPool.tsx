@@ -55,7 +55,7 @@ function MediaPoolInner(props: {
                 {(sel.shot.data.transitionIn ?? "") === v ? " ✓" : ""}
               </Button>
             ))}
-            <p className="text-xs text-dim">
+            <p className="u-xs-dim">
               转场在切点标记上编辑，不占轨道；导出预检会列出。</p>
           </div>
         ) : tab === "filter" && sel ? (
@@ -71,10 +71,10 @@ function MediaPoolInner(props: {
             ))}
           </div>
         ) : tab === "adjust" && sel ? (
-          <div className="flex flex-col gap-2 text-xs text-dim">
+          <div className="flex flex-col gap-2 u-xs-dim">
             {([["adjBright", "亮度"], ["adjContrast", "对比度"],
               ["adjSat", "饱和度"]] as const).map(([k, label]) => (
-              <label key={k} className="flex items-center gap-2">{label}
+              <label key={k} className="u-row2">{label}
                 <Slider dense label={`${label}调节`} min={0.5} max={1.5}
                   step={0.05} value={Number(sel.shot.data[k]) || 1}
                   onChange={(v) => props.onUpdateShotData(sel.shot,
@@ -85,7 +85,7 @@ function MediaPoolInner(props: {
             ))}
           </div>
         ) : items.length === 0 ? (
-          <p className="text-xs text-dim">
+          <p className="u-xs-dim">
             这一类还没有素材，先在画布上建卡。</p>
         ) : (
           <div className="grid grid-cols-2 gap-1.5">
@@ -114,13 +114,13 @@ function MediaPoolInner(props: {
                         decoding="async"
                         className="aspect-video w-full object-cover" />
                     ) : (
-                      <span className="flex aspect-video w-full items-center justify-center text-xs text-dim">
+                      <span className="flex aspect-video w-full u-cc u-xs-dim">
                         {n.kind === "audio" ? "音频" : "无封面"}</span>
                     )}
                     <span className="w-full overflow-hidden text-ellipsis whitespace-nowrap px-1.5 pt-1 text-xs"
                       data-i18n-ignore title={n.title || n.kind}>
                       {n.title || n.kind}</span>
-                    <span className="px-1.5 pb-1 text-xs text-dim">
+                    <span className="px-1.5 pb-1 u-xs-dim">
                       {media ? `${media.label} · ` : ""}
                       {n.kind === "shot"
                         ? `${SHOT_ROLE_LABEL[shotRoleOf(n)]} · ` : ""}
@@ -139,9 +139,9 @@ function MediaPoolInner(props: {
             })}
           </div>
         )}
-        {items.length > visibleLimit && tab !== "trans" && tab !== "filter" && tab !== "adjust" && (
+        {items.length > visibleLimit && visibleLimit < 600 && tab !== "trans" && tab !== "filter" && tab !== "adjust" && (
           <Button size="sm" variant="ghost" aria-label={`显示更多素材（还有 ${items.length - visibleLimit} 个）`}
-            onClick={() => setVisibleLimit((v) => v + 60)}>
+            onClick={() => setVisibleLimit((v) => Math.min(600, v + 60))}>
             显示更多（{visibleLimit}/{items.length}）
           </Button>
         )}

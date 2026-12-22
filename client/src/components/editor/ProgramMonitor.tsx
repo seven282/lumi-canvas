@@ -5,7 +5,7 @@
 import {
   ChevronLeft, ChevronRight, Maximize, Pause, Play, Volume2,
 } from "lucide-react";
-import type { RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { ASPECTS, type AspectInfo, type AspectKey }
   from "../../lib/editor-model";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -32,19 +32,43 @@ export function ProgramMonitor(props: {
   const pvUrl = pvMedia?.url ?? pv?.imageUrl ?? pv?.thumbUrl;
   const fitCls = props.fit === "cover" ? "object-cover"
     : "object-contain";
+  // #585: no container-query units (old WebView drops them and
+  // the stage collapses). Measure the stage box in JS instead;
+  // ResizeObserver where present, window resize as fallback.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageSize, setStageSize] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const measure = () => setStageSize((prev) => {
+      const w = el.clientWidth, h = el.clientHeight;
+      return prev.w === w && prev.h === h ? prev : { w, h };
+    });
+    measure();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(measure);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  const stageW = stageSize.w > 0 && stageSize.h > 0
+    ? Math.min(stageSize.w, stageSize.h * props.aspect.ratio) : 0;
   return (
-    <main className="flex min-w-0 flex-1 flex-col gap-1 p-2">
-      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-card bg-stage [container-type:size]">
+    <main className="flex u-mf flex-col gap-1 p-2">
+      <div ref={stageRef} className="relative flex min-h-0 flex-1 u-cc overflow-hidden rounded-card bg-stage">
         <div aria-label={`节目监视器 ${props.aspect.key}`}
           className="relative max-h-full overflow-hidden bg-stage"
           style={{ aspectRatio: String(props.aspect.ratio),
-            width: `min(100cqw, calc(100cqh * ${props.aspect.ratio}))` }}>
+            width: stageW > 0 ? `${stageW}px` : "100%",
+            height: stageW > 0 ? undefined : "100%" }}>
           {props.fit === "blur" && (sel?.media.poster ?? pvUrl) && (
             <img src={sel?.media.poster ?? pvUrl ?? ""} alt=""
               aria-hidden="true"
               className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" loading="lazy" decoding="async" />
           )}
-          <div className="absolute inset-0 flex items-center justify-center"
+          <div className="absolute inset-0 flex u-cc"
             style={{ filter: sel ? filterCss(sel.shot.data) : "none",
               transform: sel
                 ? `scale(${sel.shot.data.frameScale || 1}) translate(${sel.shot.data.frameX || 0}%, ${sel.shot.data.frameY || 0}%)`
@@ -121,7 +145,7 @@ export function ProgramMonitor(props: {
           <ChevronRight size={ICON_SIZE.md} /></IconButton>
         <span className="text-xs tabular-nums text-dim">
           {fmt(props.time)} / {fmt(props.total)}</span>
-        <label className="flex items-center gap-1 text-xs text-dim">
+        <label className="flex items-center gap-1 u-xs-dim">
           <Volume2 size={ICON_SIZE.xs} />
           <Slider dense label="预览音量" min={0} max={1} step={0.05}
             value={props.volume} className="w-20"

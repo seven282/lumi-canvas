@@ -11,7 +11,7 @@ import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile } from "../..
 import type { CanvasNode, StringMap } from "../../lib/types";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { Segmented } from "../ui/Controls";
-import { Badge, Spinner } from "../ui/Feedback";
+import { Badge } from "../ui/Feedback";
 import { Slider } from "../ui/Toggles";
 import { CirclePlay, Download, Pause, Play, RotateCcw, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -215,7 +215,7 @@ export function ImageAnimSection(props: {
           {animLabel(s) ?? "静态图片 · 选预设开始动"}
         </Badge>
       </div>
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-2 u-row2">
         <IconButton
           aria-label={playing ? "暂停动画预览" : "播放动画预览"}
           disabled={s.preset === "none"}
@@ -242,7 +242,7 @@ export function ImageAnimSection(props: {
         >
           <RotateCcw size={ICON_SIZE.sm} />
         </IconButton>
-        <div className="relative min-w-0 flex-1">
+        <div className="relative u-mf">
           <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-surface-2">
             <div ref={fillRef} className="h-full w-0 rounded-full bg-accent" />
           </div>
@@ -284,14 +284,14 @@ export function ImageAnimSection(props: {
         </div>
       ))}
 
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 u-row2">
         <span className="ui-field-label">时长</span>
         <Slider label="动画单次时长（秒）" min={0.4} max={6} step={0.1} value={s.durationSec} onChange={(v) => patch({ ...s, durationSec: v })} />
         <span className="w-16 shrink-0 text-right text-xs tabular-nums text-dim">
           {s.durationSec.toFixed(1)}秒/次
         </span>
       </div>
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-2 u-row2">
         <span className="ui-field-label">幅度</span>
         <Slider label="动画幅度" min={0} max={100} step={1} value={Math.round(s.intensity * 100)} onChange={(v) => patch({ ...s, intensity: v / 100 })} />
         <span className="w-16 shrink-0 text-right text-xs tabular-nums text-dim">
@@ -343,18 +343,14 @@ export function ImageAnimSection(props: {
             ["video", "MP4 短片"],
           ] as [AnimExportFormat, string][]
         ).map(([format, label]) => (
-          <Button variant="ghost" size="sm" className="gap-1"
+          <Button variant="ghost" size="sm" className="gap-1" loading={exporting === format}
             key={format}
             aria-label={`导出${label}`}
             aria-busy={exporting === format || undefined}
             disabled={s.preset === "none" || exporting != null}
             onClick={() => void runExport(format)}
           >
-            {exporting === format ? (
-              <>
-                <Spinner size={ICON_SIZE.sm} /> {pct}%
-              </>
-            ) : (
+            {exporting === format ? `${pct}%` : (
               <>
                 <Download size={ICON_SIZE.sm} /> {label}
               </>

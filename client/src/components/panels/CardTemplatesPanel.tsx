@@ -102,15 +102,15 @@ export function CardTemplatesPanel(props: {
                         className="h-10 w-10 shrink-0 rounded-lg object-cover"
                       />
                     ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                      <span className="flex h-10 w-10 shrink-0 u-cc rounded-lg bg-accent-soft text-accent">
                         {KIND_META[tpl.kind].icon}
                       </span>
                     )}
-                    <span className="min-w-0 flex-1">
+                    <span className="u-mf">
                       <span className="block truncate font-medium" title={tpl.name} data-tooltip-text={tpl.name} data-i18n-ignore>
                         {tpl.name}
                       </span>
-                      <span className="block text-xs text-dim">
+                      <span className="block u-xs-dim">
                         {KIND_META[tpl.kind].label}卡
                       </span>
                     </span>
@@ -151,7 +151,7 @@ export function AssetsHeader(props: {
 }) {
   return (
     <div className="border-b border-border px-3 pb-2.5 pt-safe-offset-3">
-      <div className="flex items-center gap-2">
+      <div className="u-row2">
         <h2 className="flex-1 text-body font-semibold tracking-tight">
           资产管理
           <span className="ui-hint-inline">

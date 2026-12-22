@@ -25,7 +25,7 @@ import { attachGeneratedThumbnail } from "../../lib/generated-thumbnail";
 import { Button, IconButton } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Chip } from "../ui/Form";
-import { EmptyState, Spinner } from "../ui/Feedback";
+import { EmptyState } from "../ui/Feedback";
 import { Select, Input } from "../ui/Input";
 import { SIDE_PANEL_CLS, SidePanelHeader } from "./SidePanelHeader";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -304,7 +304,7 @@ export function GeneratePanel(props: {
             <option value="square">方形</option>
             <option value="landscape">横版</option>
           </Select>
-          <Button variant="primary" className="min-w-0 flex-1"
+          <Button variant="primary" className="u-mf"
             aria-label={
               node.kind === "shot"
                 ? "生成分镜图"
@@ -312,7 +312,7 @@ export function GeneratePanel(props: {
                   ? "生成新表情"
                   : "生成新图"
             }
-            disabled={props.generating}
+            disabled={props.generating} loading={props.generating}
             onClick={() => {
               if (missingVars.length > 0) {
                 props.showNotice(`先填模板变量：${missingVars.join("、")}`);
@@ -326,11 +326,7 @@ export function GeneratePanel(props: {
                 );
             }}
           >
-            {props.generating ? (
-              <>
-                <Spinner size={ICON_SIZE.sm} /> 生成中…
-              </>
-            ) : (
+            {props.generating ? "生成中…" : (
               <>
                 <Sparkles size={ICON_SIZE.sm} />
                 {node.kind === "shot"
@@ -348,7 +344,7 @@ export function GeneratePanel(props: {
           onToggle={() => setUseReference((v) => !v)}
         />
         <AdvancedFold label="多版本/换到本卡" hint="选">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="u-wrap15">
           <Button variant="ghost" size="sm" className="gap-1 text-accent"
             aria-label="多版本生成九宫格挑选"
             onClick={() => {
@@ -416,8 +412,8 @@ export function GeneratePanel(props: {
         </AdvancedFold>
         <AdvancedFold label="种子与参数预设" hint={normalizeSeed(seed) ? `种子 ${normalizeSeed(seed)}` : "随机"}>
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5">
-              <Input variant="pill" aria-label="生成种子 seed，留空为随机" inputMode="numeric" value={seed} onChange={(e) => setSeed(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="种子 seed（留空随机）" className="min-w-0 flex-1 pl-3" />
+            <div className="u-row15">
+              <Input variant="pill" aria-label="生成种子 seed，留空为随机" inputMode="numeric" value={seed} onChange={(e) => setSeed(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="种子 seed（留空随机）" className="u-mf pl-3" />
               <Chip label="随机" ariaLabel="随机生成一个种子" pressed={false} onClick={() => setSeed(randomSeed())} />
               {lastSeed && lastSeed !== normalizeSeed(seed) && (
                 <Chip label={`复用上次 ${lastSeed}`} ariaLabel={`复用上次的种子 ${lastSeed}`} pressed={false} onClick={() => setSeed(lastSeed)} />

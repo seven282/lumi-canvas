@@ -10,7 +10,8 @@ import type { Skill } from "../../lib/studio-skills";
 import type { CanvasNode } from "../../lib/types";
 import { KIND_META } from "../../lib/kind-meta";
 import { MentionChips } from "./MentionPicker";
-import { IconButton, Pressable } from "../ui/Button";
+import { IconButton } from "../ui/Button";
+import { MenuItem } from "../ui/Menu";
 import { FileInput } from "../ui/Input";
 import { AiModelPicker } from "./AiModelSettings";
 
@@ -24,7 +25,7 @@ export function ComposerChips(props: {
 }) {
   if (!props.skill && props.uploads.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-1.5 px-1 pt-1" aria-label="已选技能与附件">
+    <div className="u-wrap15 px-1 pt-1" aria-label="已选技能与附件">
       {props.skill && (
         <span className="flex items-center gap-1 rounded-full bg-accent-soft py-1 pl-2.5 pr-1 text-xs">
           <Wand2 size={ICON_SIZE.xs} /> {props.skill.name}
@@ -38,7 +39,7 @@ export function ComposerChips(props: {
           {u.thumb
             ? <img src={u.thumb} alt={u.name} className="h-7 w-7 shrink-0 rounded-full object-cover" loading="lazy" decoding="async" />
             : <span className="pl-2">附件</span>}
-          <span className="max-w-28 overflow-hidden text-ellipsis whitespace-nowrap">{u.name}</span>
+          <span className="max-w-28 truncate" title={u.name}>{u.name}</span>
           <IconButton aria-label={`去掉附件「${u.name}」`} size={ICON_SIZE.xl}
             className="shrink-0 justify-center min-h-0"
             onClick={() => props.onRemoveUpload(i)}>
@@ -74,7 +75,7 @@ export function RefChips(props: {
     </span>
   );
   return (
-    <div className="mt-2 flex flex-wrap gap-1.5 px-1">
+    <div className="mt-2 u-wrap15 px-1">
       {props.activeRefs.map((n) => chip(n, n.title || "未命名"))}
       {props.nodeChip && chip(props.nodeChip,
         props.nodeChip.title || KIND_META[props.nodeChip.kind].label)}
@@ -83,7 +84,7 @@ export function RefChips(props: {
           ...(props.nodeChip ? [props.nodeChip.id] : [])]}
         onRemove={props.onRemoveMention} />
       {props.activeRefs.length > 12 && (
-        <span className="self-center text-xs text-dim">一次最多带 12 张</span>)}
+        <span className="self-center u-xs-dim">一次最多带 12 张</span>)}
     </div>
   );
 }
@@ -103,9 +104,8 @@ export function ComposerBar(props: {
   const [showPlus, setShowPlus] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const item = (label: string, aria: string, fn: () => void) => (
-    <Pressable type="button" role="menuitem" aria-label={aria}
-      className="min-h-11 rounded-lg px-2 text-left text-sm hover:bg-surface-2"
-      onClick={() => { setShowPlus(false); fn(); }}>{label}</Pressable>
+    <MenuItem type="button" role="menuitem" aria-label={aria}
+      onClick={() => { setShowPlus(false); fn(); }}>{label}</MenuItem>
   );
   return (
     <div className="flex items-center gap-1">

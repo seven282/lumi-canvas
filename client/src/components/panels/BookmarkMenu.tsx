@@ -85,7 +85,7 @@ export function BookmarkMenu(props: {
         </IconButton>
       </div>
       <form className="flex gap-1.5 px-1" onSubmit={(e) => { e.preventDefault(); create.mutate(); }} >
-        <Input variant="pill" aria-label="书签视角名称" value={name} {...FIELDS.createBookmark.name} onChange={(e) => setName(e.target.value)} placeholder={`视角 ${bookmarks.length + 1}（可改名）`} className="min-w-0 flex-1 pl-3" />
+        <Input variant="pill" aria-label="书签视角名称" value={name} {...FIELDS.createBookmark.name} onChange={(e) => setName(e.target.value)} placeholder={`视角 ${bookmarks.length + 1}（可改名）`} className="u-mf pl-3" />
         <Button variant="primary" className="shrink-0"
           type="submit"
           aria-label="保存当前视角"
@@ -110,13 +110,13 @@ export function BookmarkMenu(props: {
             <div key={b.id} className="flex items-center gap-1">
               {editingId === b.id ? (
                 <form
-                  className="flex min-w-0 flex-1 items-center gap-1"
+                  className="flex u-mf items-center gap-1"
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (draftName.trim()) rename.mutate({ id: b.id, name: draftName.trim() });
                   }}
                 >
-                  <Input variant="pill" aria-label={`书签「${b.name}」的新名称`} value={draftName} {...FIELDS.renameBookmark.name} autoFocus onChange={(e) => setDraftName(e.target.value)} className="min-w-0 flex-1 pl-3" />
+                  <Input variant="pill" aria-label={`书签「${b.name}」的新名称`} value={draftName} {...FIELDS.renameBookmark.name} autoFocus onChange={(e) => setDraftName(e.target.value)} className="u-mf pl-3" />
                   <IconButton type="submit" aria-label="保存书签新名称" disabled={rename.isPending || !draftName.trim()}
                     variant="accent" size={32} className="shrink-0 justify-center">
                     <Check size={ICON_SIZE.sm} />
@@ -129,8 +129,8 @@ export function BookmarkMenu(props: {
                 onClick={() => props.onJump({ x: b.x, y: b.y, k: b.k })}
                 className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
               >
-                <Bookmark size={ICON_SIZE.sm} className="shrink-0 text-accent" />
-                <span className="min-w-0 flex-1 truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>
+                <Bookmark size={ICON_SIZE.sm} className="u-ic-ac" />
+                <span className="u-mf truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>
                 <span className="shrink-0 text-xs tabular-nums text-dim">
                   {Math.round(b.k * 100)}%
                 </span>

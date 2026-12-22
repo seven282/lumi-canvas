@@ -25,12 +25,12 @@ export function TemplateVarsField(props: {
     );
   }
   return (
-    <div className="mt-2 space-y-1.5 rounded-card bg-surface-2 p-2.5" aria-label="提示词模板变量">
+    <div className="mt-2 space-y-1.5 u-card2 p-2.5" aria-label="提示词模板变量">
       <p className="ui-label">模板变量 · 填好再生成，模板本身会进历史方便复用</p>
       {props.vars.map((v) => (
-        <label key={v.name} className="flex items-center gap-2 text-label">
+        <label key={v.name} className="u-row2 text-label">
           <span className="w-20 shrink-0 truncate font-medium" title={v.name} data-tooltip-text={v.name} data-i18n-ignore>{v.name}</span>
-          <Input variant="bare" aria-label={`模板变量 ${v.name}`} value={props.values[v.name] ?? ""} onChange={(e) => props.onChange(v.name, e.target.value)} placeholder={v.defaultValue ? `默认：${v.defaultValue}` : `填${v.name}`} className="min-w-0 flex-1 rounded-full border border-transparent bg-surface px-3 py-1.5 text-label outline-none placeholder:text-dim focus:border-accent" />
+          <Input variant="bare" aria-label={`模板变量 ${v.name}`} value={props.values[v.name] ?? ""} onChange={(e) => props.onChange(v.name, e.target.value)} placeholder={v.defaultValue ? `默认：${v.defaultValue}` : `填${v.name}`} className="u-mf rounded-full border border-transparent bg-surface px-3 py-1.5 text-label outline-none placeholder:text-dim focus:border-accent" />
         </label>
       ))}
       {props.missing.length > 0 && (<p className="text-xs text-warning">还差：{props.missing.join("、")}</p>)}
@@ -46,7 +46,7 @@ export function SuffixPresetFolds(props: {
   return (
     <>
       <AdvancedFold label="风格预设库" hint={activeStylePreset(instruction)?.label ?? "套用"}>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="风格预设库">
+        <div className="u-wrap15" role="group" aria-label="风格预设库">
           {STYLE_PRESETS.map((preset) => (
             <Chip
               key={preset.key}
@@ -62,7 +62,7 @@ export function SuffixPresetFolds(props: {
         </p>
       </AdvancedFold>
       <AdvancedFold label="风格迁移预设" hint={activeStyleTransfer(instruction)?.label ?? "换画风"}>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="风格迁移预设">
+        <div className="u-wrap15" role="group" aria-label="风格迁移预设">
           {STYLE_TRANSFER_PRESETS.map((preset) => (
             <Chip
               key={preset.key}
@@ -78,7 +78,7 @@ export function SuffixPresetFolds(props: {
         </p>
       </AdvancedFold>
       <AdvancedFold label="构图预设" hint={activeCompositionPreset(instruction)?.label ?? "特写/全身"}>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="构图预设">
+        <div className="u-wrap15" role="group" aria-label="构图预设">
           {COMPOSITION_PRESETS.map((preset) => (
             <Chip
               key={preset.key}

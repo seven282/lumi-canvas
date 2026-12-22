@@ -12,7 +12,7 @@ export function TagCloud(props: {
   if (props.entries.length === 0) return null;
   return (
     <div
-      className="flex w-full flex-wrap items-baseline gap-x-2 gap-y-1 rounded-card bg-surface-2 px-3 py-2"
+      className="flex w-full flex-wrap items-baseline gap-x-2 gap-y-1 u-card2 px-3 py-2"
       role="group"
       aria-label="标签云：字越大，用这个标签的卡越多"
     >
@@ -43,16 +43,16 @@ export function CleanupSuggestions(props: {
 }) {
   if (props.suggestions.length === 0) {
     return (
-      <p className="flex w-full items-center gap-1.5 text-xs text-dim">
-        <Sparkles size={ICON_SIZE.xs} className="shrink-0 text-accent" />
+      <p className="flex w-full items-center gap-1.5 u-xs-dim">
+        <Sparkles size={ICON_SIZE.xs} className="u-ic-ac" />
         智能清理：没发现未命名、空内容或重复标题，资产很整齐。
       </p>
     );
   }
   return (
     <div className="w-full space-y-1" role="group" aria-label="智能清理建议">
-      <p className="flex items-center gap-1.5 text-xs font-medium text-dim">
-        <Sparkles size={ICON_SIZE.xs} className="shrink-0 text-accent" />
+      <p className="u-row15 text-xs font-medium text-dim">
+        <Sparkles size={ICON_SIZE.xs} className="u-ic-ac" />
         智能清理建议（点一条只看这类卡，不会自动删）
         {props.activeKey && (
           <Button variant="ghost" size="sm" className="gap-0.5 text-accent"
@@ -63,7 +63,7 @@ export function CleanupSuggestions(props: {
           </Button>
         )}
       </p>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="u-wrap15">
         {props.suggestions.map((suggestion) => (
           <ToggleChip
             key={suggestion.key}
@@ -73,7 +73,7 @@ export function CleanupSuggestions(props: {
             onClick={() =>
               props.onPick(props.activeKey === suggestion.key ? null : suggestion,)
             }
-            active={props.activeKey === suggestion.key} size="xs" className="px-2.5 py-1 text-xs text-dim"
+            active={props.activeKey === suggestion.key} size="xs" className="px-2.5 py-1 u-xs-dim"
           >
             {suggestion.label} {suggestion.nodeIds.length}
           </ToggleChip>

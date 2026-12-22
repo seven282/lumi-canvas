@@ -17,12 +17,13 @@ import { editShotsOf } from "../../lib/prompt-pack";
 import { fetchRequired } from "../../lib/export-fetch";
 import { linkedOfKind } from "../../lib/node-utils";
 import { sanitizeFileBase } from "../../lib/primitives";
-import { saveBlob, saveNoticeText } from "../../lib/save-file";
+import { requestSaveTarget, saveNoticeText } from "../../lib/save-file";
+import { mapWithConcurrency } from "../../lib/canvas-png-scale";
 import { subtitleCuesOf } from "../../lib/timeline-keyframes";
 import { ICON_SIZE } from "../../lib/tokens";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
 import { buildFcpxml, buildOtio, buildSrt, shotTimeRanges } from "../../lib/video";
-import { makeZipBlobAsync, type ZipPartEntry } from "../../lib/zip-async";
+import { saveZipEntries, type ZipPartEntry } from "../../lib/zip-async";
 import { Button } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { FileInput } from "../ui/Input";
@@ -49,6 +50,13 @@ export function FilmCraftDialog(props: {
   };
   const exportPack = async () => {
     if (busy) return;
+    // Review18 #600: save target inside the click gesture.
+    const filename = `${sanitizeFileBase(props.boardName, "lumi")}-filmcraft-handoff.zip`;
+    const target = await requestSaveTarget(filename);
+    if (target.kind === "cancelled") {
+      props.showNotice(saveNoticeText({ status: "cancelled", filename }));
+      return;
+    }
     setBusy("pack");
     try {
       const byId = new Map(props.nodes.map((n) => [n.id, n]));
@@ -67,31 +75,42 @@ export function FilmCraftDialog(props: {
       const cues = subtitleCuesOf(shots, shotTimeRanges(shots.map((s) => s.durationSec)));
       if (cues.length) entries.push({ name: "subtitles.srt", data: enc.encode(buildSrt(cues)) });
       // Media: per-shot real video first, else its image; linked
-      // audio alongside. Fetch failures are listed, never faked.
-      let media = 0;
-      const missing: string[] = [];
+      // audio alongside. Review18 #613: fetch at concurrency 4,
+      // assemble by index so names/order/missing stay identical.
+      // Fetch failures are listed, never faked.
+      const jobs: { name: string; url: string; miss: string }[] = [];
       for (const [i, s] of shots.entries()) {
         const tag = String(i + 1).padStart(2, "0");
         const url = s.node.genVideoUrl ?? s.node.imageUrl;
         const ext = s.node.genVideoUrl ? "mp4" : "png";
-        if (url) {
-          try {
-            const r = await fetchRequired(url);
-            if (!r.ok) throw new Error(String(r.status));
-            entries.push({ name: `media/${tag}-${sanitizeFileBase(s.title, "shot")}.${ext}`, data: await r.blob() });
-            media += 1;
-          } catch { missing.push(`${tag} ${s.title}`); }
-        } else missing.push(`${tag} ${s.title}（无视频/图）`);
+        if (url) jobs.push({
+          name: `media/${tag}-${sanitizeFileBase(s.title, "shot")}.${ext}`,
+          url, miss: `${tag} ${s.title}`,
+        });
+        else jobs.push({ name: "", url: "", miss: `${tag} ${s.title}（无视频/图）` });
         for (const a of linkedOfKind(props.nodes, props.edges, s.node.id, ["audio"])) {
           if (!a.imageUrl) continue;
-          try {
-            const r = await fetchRequired(a.imageUrl);
-            if (!r.ok) throw new Error(String(r.status));
-            entries.push({ name: `media/${tag}-audio-${sanitizeFileBase(a.title, "audio")}.mp3`, data: await r.blob() });
-            media += 1;
-          } catch { missing.push(`${tag} 音频 ${a.title}`); }
+          jobs.push({
+            name: `media/${tag}-audio-${sanitizeFileBase(a.title, "audio")}.mp3`,
+            url: a.imageUrl, miss: `${tag} 音频 ${a.title}`,
+          });
         }
       }
+      const fetched = await mapWithConcurrency(jobs, 4, async (job) => {
+        if (!job.url) return null;
+        try {
+          const r = await fetchRequired(job.url);
+          if (!r.ok) throw new Error(String(r.status));
+          return await r.blob();
+        } catch { return null; }
+      });
+      let media = 0;
+      const missing: string[] = [];
+      jobs.forEach((job, i) => {
+        const blob = fetched[i];
+        if (blob) { entries.push({ name: job.name, data: blob }); media += 1; }
+        else missing.push(job.miss);
+      });
       entries.push(
         { name: "README.md", data: enc.encode(filmcraftHandoffReadme(props.boardName, shots.length, media)) },
         { name: "NOTICE.txt", data: enc.encode(`${FILMCRAFT_NOTICE}\n`) },
@@ -99,8 +118,7 @@ export function FilmCraftDialog(props: {
       if (missing.length) {
         entries.push({ name: "missing-media.txt", data: enc.encode(missing.join("\n")) });
       }
-      const zip = await makeZipBlobAsync(entries);
-      const result = await saveBlob(zip, `${sanitizeFileBase(props.boardName, "lumi")}-filmcraft-handoff.zip`);
+      const result = await saveZipEntries(entries, filename, target);
       setDirty(true);
       props.showNotice(saveNoticeText(result,
         `交接包 ${shots.length}镜·素材${media}` +
@@ -188,7 +206,7 @@ export function FilmCraftDialog(props: {
                 onClick={() => setConfirmLeave(false)}>留在这里</Button>
             </div>
           )}
-          <p className="text-xs text-dim">
+          <p className="u-xs-dim">
             FilmCraft 开源（MIT OR Apache-2.0，alpha）；简体中文界面需
             官方包内字体，Web 版 WebGPU 优先、WebGL2 回退。
             源码与归属：<LinkifiedText text={FILMCRAFT_REPO_URL} />

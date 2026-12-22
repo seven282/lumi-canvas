@@ -179,7 +179,7 @@ export function BoardMenu(props: {
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-dim"
+                      className="flex h-8 w-8 shrink-0 u-cc rounded-lg bg-surface-2 text-dim"
                       style={
                         isActive
                           ? {
@@ -191,8 +191,8 @@ export function BoardMenu(props: {
                     >
                       <LayoutGrid size={ICON_SIZE.sm} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>
-                    {isActive && (<Check size={ICON_SIZE.md} className="shrink-0 text-accent" />)}
+                    <span className="u-mf truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>
+                    {isActive && (<Check size={ICON_SIZE.md} className="u-ic-ac" />)}
                   </RowButton>
                   <IconButton
                     aria-label={`重命名项目 ${b.name}`}
@@ -273,11 +273,11 @@ export function BoardMenu(props: {
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-dim"
+                      className="flex h-8 w-8 shrink-0 u-cc rounded-lg bg-surface-2 text-dim"
                     >
                       <LayoutGrid size={ICON_SIZE.sm} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>
+                    <span className="u-mf truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>
                   </RowButton>
                   <IconButton
                     aria-label={`取消归档项目 ${b.name}`}
@@ -305,7 +305,7 @@ export function BoardMenu(props: {
         <span className="flex-1 font-medium">新建画布</span>
         <Plus
           size={ICON_SIZE.md}
-          className={`shrink-0 text-dim trans-transform dur-standard ${
+          className={`u-ic-dim trans-transform dur-standard ${
             creating ? "rotate-45" : ""
           }`}
         />
@@ -332,7 +332,7 @@ export function BoardMenu(props: {
             onClick={props.onOpenStory}
             variant="accentSoft" size="lg" className="w-full mt-2 rounded-card py-2.5"
           >
-            <Bot size={ICON_SIZE.md} className="shrink-0 text-accent" />
+            <Bot size={ICON_SIZE.md} className="u-ic-ac" />
             <span className="text-sm font-semibold text-accent">
               一句话 AI 建项目
             </span>

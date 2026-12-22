@@ -52,13 +52,13 @@ export const AssetRow = memo(function AssetRow(props: {
           />
         ) : (
           <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center r-sm"
+            className="flex h-9 w-9 shrink-0 u-cc r-sm"
             style={{ background: tintOf(n.color, 0.16), color: colorOf(n) }}
           >
             {KIND_META[n.kind].icon}
           </span>
         )}
-        <span className="min-w-0 flex-1">
+        <span className="u-mf">
           <span className="flex items-center gap-1 truncate text-label font-medium" title={n.title || "未命名"}>
             <Tooltip text={n.title || "未命名"}>
               <span className={`truncate ${isHidden(n) ? "text-dim line-through" : ""}`} data-i18n-ignore={n.title ? true : undefined}>

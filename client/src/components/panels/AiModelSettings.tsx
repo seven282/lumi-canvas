@@ -274,8 +274,8 @@ export function AiModelSettings(props: {
           )}
           {models.map((m) => (
             <div key={m.id}
-              className="flex items-center gap-2 rounded-card bg-surface-2 px-3 py-2">
-              <div className="min-w-0 flex-1">
+              className="u-row2 u-card2 px-3 py-2">
+              <div className="u-mf">
                 <p className="truncate text-sm font-medium" data-i18n-ignore
                   title={`${m.name} · ${m.model}`}>
                   {m.name}
@@ -283,7 +283,7 @@ export function AiModelSettings(props: {
                     {aiProviderPreset(m.provider).label} · {m.model}
                   </span>
                 </p>
-                <p className="truncate text-xs text-dim" data-i18n-ignore
+                <p className="truncate u-xs-dim" data-i18n-ignore
                   title={`${m.baseUrl} · Key ${m.keyHint || "未保存"}`}>
                   {m.baseUrl} · Key {m.keyHint || "未保存"}
                 </p>
@@ -315,7 +315,7 @@ export function AiModelSettings(props: {
                 onClick={(e) => openDraft(emptyDraft(), e.currentTarget)}>
                 <Plus size={ICON_SIZE.sm} /> 添加模型
               </Button>
-              {models.length >= 10 && (<span className="text-xs text-dim">已配 {models.length}/12 个</span>)}
+              {models.length >= 10 && (<span className="u-xs-dim">已配 {models.length}/12 个</span>)}
               {models.some((m) => m.keyHint) && !confirmClear && (
                 <TextButton tone="danger" className="ml-auto" disabled={busy}
                   aria-label="清空全部 Key" onClick={() => setConfirmClear(true)}>
@@ -326,7 +326,7 @@ export function AiModelSettings(props: {
           )}
           {confirmClear && (
             <div className="flex flex-wrap items-center gap-2 rounded-card bg-danger-soft px-3 py-2">
-              <p className="min-w-0 flex-1 text-sm text-danger">
+              <p className="u-mf text-sm text-danger">
                 确认清空全部 Key？配置保留，Key 全部抹掉。
               </p>
               <Button variant="danger" size="sm" aria-label="确认清空全部 Key"
@@ -342,7 +342,7 @@ export function AiModelSettings(props: {
           )}
           {confirmDiscard && (
             <div className="flex flex-wrap items-center gap-2 rounded-card bg-danger-soft px-3 py-2" role="alert">
-              <p className="min-w-0 flex-1 text-sm text-danger">
+              <p className="u-mf text-sm text-danger">
                 放弃未保存的修改？
               </p>
               <Button variant="danger" size="sm" aria-label="确认放弃修改"
@@ -458,7 +458,7 @@ export function AiModelSettings(props: {
             )}
             {confirmDelete && draft.id != null ? (
               <div className="flex flex-wrap items-center gap-2 rounded-card bg-danger-soft px-3 py-2">
-                <p className="min-w-0 flex-1 text-sm text-danger">
+                <p className="u-mf text-sm text-danger">
                   确定删除这个模型？Key 一并删掉，不能恢复。
                 </p>
                 <Button variant="danger" size="sm" aria-label="确认删除模型"

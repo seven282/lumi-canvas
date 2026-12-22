@@ -106,7 +106,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
       {chosen.length === 2 && chosen[0] && chosen[1] && (
         <div
           aria-label={`参数对比：${chosen[0].name} 与 ${chosen[1].name}`}
-          className="overflow-hidden rounded-card bg-surface-2 text-xs"
+          className="overflow-hidden u-card2 text-xs"
         >
           <div className="grid grid-cols-compare gap-2 px-2.5 py-1.5 font-semibold">
             <span className="text-dim">参数</span>
@@ -123,7 +123,7 @@ export function PresetCompare(props: { presets: GenPreset[] }) {
               <span className="min-w-0 break-words">{row.b}</span>
             </div>
           ))}
-          <p className="px-2.5 py-1.5 text-xs text-dim">
+          <p className="px-2.5 py-1.5 u-xs-dim">
             高亮行是两个配方不一样的地方，套用前先看这里。
           </p>
         </div>

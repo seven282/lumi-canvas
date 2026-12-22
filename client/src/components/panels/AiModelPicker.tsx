@@ -1,12 +1,12 @@
 // AI model picker + shared models query.
 import { api, type ApiResponse } from "../../api";
 import { AI_MODEL_CHANGED_EVENT, isVideoProviderKey, rememberedAiModelId, rememberAiModelId } from "../../lib/ai-models";
-import { IconButton, Pressable } from "../ui/Button";
+import { IconButton } from "../ui/Button";
+import { MenuItem } from "../ui/Menu";
 import { Bot } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-
 export type AiModelConfig = ApiResponse<typeof api, "listAiModels">["models"][number];
 /** Shared query: tiny, rarely changes. */
 export function useAiModels() {
@@ -56,24 +56,23 @@ export function AiModelPicker(props: {
       {open && (
         <span role="menu" aria-label="选择 AI 模型"
           className="absolute bottom-full left-0 z-menu mb-1 flex w-56 flex-col rounded-xl border border-border bg-surface p-1 shadow-lg">
-          <span className="overflow-hidden text-ellipsis whitespace-nowrap px-2 pb-1 pt-1.5 text-xs text-dim">
+          <span className="truncate px-2 pb-1 pt-1.5 u-xs-dim"
+            title={active ? `当前模型：${active.name} · ${active.model}` : "当前模型：内置模型"}>
             当前模型：{active ? `${active.name} · ${active.model}` : "内置模型"}
           </span>
-          <Pressable type="button" role="menuitem" aria-label="使用内置模型"
-            onClick={() => pick(null)}
-            className="min-h-11 rounded-lg px-2 text-left text-sm hover:bg-surface-2">
+          <MenuItem type="button" role="menuitem" aria-label="使用内置模型"
+            onClick={() => pick(null)}>
             内置模型{activeId == null ? " ✓" : ""}
-          </Pressable>
+          </MenuItem>
           {models.map((m) => (
-            <Pressable key={m.id} type="button" role="menuitem"
+            <MenuItem key={m.id} type="button" role="menuitem"
               aria-label={`使用模型 ${m.name}`}
+              title={`${m.name} · ${m.model}`}
               onClick={() => pick(m.id)}
-              className="min-h-11 overflow-hidden text-ellipsis whitespace-nowrap rounded-lg px-2 text-left text-sm hover:bg-surface-2">
+              className="truncate">
               {m.name} · {m.model}{activeId === m.id ? " ✓" : ""}
-            </Pressable>
+            </MenuItem>
           ))}
         </span>
       )}
-    </span>
-  );
-}
+    </span>); }

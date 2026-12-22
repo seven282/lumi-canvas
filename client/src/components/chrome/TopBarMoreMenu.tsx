@@ -71,7 +71,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           );
         }}
       >
-        <Eye size={ICON_SIZE.md} className="shrink-0 text-dim" />
+        <Eye size={ICON_SIZE.md} className="u-ic-dim" />
         只读预览
       </MenuItem>
       )}
@@ -94,7 +94,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           onOpenHistory();
         }}
       >
-        <History size={ICON_SIZE.md} className="shrink-0 text-dim" />
+        <History size={ICON_SIZE.md} className="u-ic-dim" />
         版本历史
       </MenuItem>
       {!readOnly && (
@@ -109,9 +109,9 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
             onClick={() => setShowTidyMenu((v) => !v)}
           >
             {duplicateBusy ? (
-              <Spinner size={ICON_SIZE.md} className="shrink-0 text-dim" />
+              <Spinner size={ICON_SIZE.md} className="u-ic-dim" />
             ) : (
-              <WandSparkles size={ICON_SIZE.md} className="shrink-0 text-dim" />
+              <WandSparkles size={ICON_SIZE.md} className="u-ic-dim" />
             )}
             智能整理
             <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate menu-hint" />
@@ -194,7 +194,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           setDataPanel(lastDataTab);
         }}
       >
-        <Archive size={ICON_SIZE.md} className="shrink-0 text-dim" />
+        <Archive size={ICON_SIZE.md} className="u-ic-dim" />
         {t("dataAndBackup")}
         <span className="menu-hint">{dataHint}</span>
       </MenuItem>
@@ -210,9 +210,9 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
         }}
       >
         {theme === "dark" ? (
-          <Sun size={ICON_SIZE.md} className="shrink-0 text-dim" />
+          <Sun size={ICON_SIZE.md} className="u-ic-dim" />
         ) : (
-          <Moon size={ICON_SIZE.md} className="shrink-0 text-dim" />
+          <Moon size={ICON_SIZE.md} className="u-ic-dim" />
         )}
         {theme === "dark" ? "浅色主题" : "深色主题"}
       </MenuItem>
@@ -223,7 +223,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
         aria-expanded={showAppearance}
         onClick={() => setShowAppearance((v) => !v)}
       >
-        <Palette size={ICON_SIZE.md} className="shrink-0 text-dim" />
+        <Palette size={ICON_SIZE.md} className="u-ic-dim" />
         {t("canvasAppearance")}
         <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate menu-hint" />
       </MenuItem>
@@ -249,7 +249,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           setTooltipsEnabled(next);
         }}
       >
-        <MessageSquareText size={ICON_SIZE.md} className="shrink-0 text-dim" />
+        <MessageSquareText size={ICON_SIZE.md} className="u-ic-dim" />
         显示工具提示
         <span className="menu-hint">{showTooltips ? "开" : "关"}</span>
       </MenuItem>
@@ -263,7 +263,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           onOpenShortcuts();
         }}
       >
-        <Keyboard size={ICON_SIZE.md} className="shrink-0 text-dim" />
+        <Keyboard size={ICON_SIZE.md} className="u-ic-dim" />
         快捷键
         <span className="menu-hint">?</span>
       </MenuItem>
@@ -276,7 +276,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
           onOpenHelp();
         }}
       >
-        <HelpCircle size={ICON_SIZE.md} className="shrink-0 text-dim" />
+        <HelpCircle size={ICON_SIZE.md} className="u-ic-dim" />
         使用帮助
       </MenuItem>
     </MenuPanel>

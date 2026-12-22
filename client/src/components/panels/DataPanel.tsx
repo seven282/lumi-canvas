@@ -140,7 +140,7 @@ export function DataPanel(props: {
     <DialogShell onClose={props.onClose}>
       <DialogPanel label="回收站、操作记录、自动备份与运行状态" size="lg" column maxHeight="88%">
         <DialogHeader onClose={props.onClose} closeLabel="关闭数据面板">
-          <div className="flex min-w-0 flex-1 gap-1.5" role="group" aria-label="数据">
+          <div className="flex u-mf gap-1.5" role="group" aria-label="数据">
             {tabs.map(([key, label, ariaLabel, Icon]) => (
               <ToggleChip
                 key={key}
@@ -168,13 +168,13 @@ export function DataPanel(props: {
               <ul className="mt-2 space-y-2">
                 {trashItems.map((item) => (
                   <li key={item.id} className="ui-soft-card" >
-                    <div className="flex items-center gap-2">
+                    <div className="u-row2">
                       <Badge tone={item.kind === "board" ? "accent" : "neutral"} className="shrink-0">{item.kind === "board" ? "整个项目" : "卡片"}</Badge>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium" title={item.title || "未命名"} data-tooltip-text={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>
+                      <span className="u-mf truncate text-sm font-medium" title={item.title || "未命名"} data-tooltip-text={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>
                         {item.title || "未命名"}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-dim">
+                    <p className="mt-1 u-xs-dim">
                       {item.nodeCount} 张卡
                       {item.boardName ? ` · 来自「${item.boardName}」` : ""} ·{" "}
                       {new Date(item.createdAt).toLocaleString(localeTag(), { hour12: false, })}
@@ -219,7 +219,7 @@ export function DataPanel(props: {
                 </Button>
               )}
               {props.readOnly && trashItems.length > 0 && (
-                <p className="mt-3 text-xs text-dim">
+                <p className="mt-3 u-xs-dim">
                   只读预览中：可以看回收站，恢复和彻底删除要先退出只读。
                 </p>
               )}
@@ -245,7 +245,7 @@ export function DataPanel(props: {
 
           {props.tab === "activity" && (
             <>
-              <div className="flex items-center gap-1.5">
+              <div className="u-row15">
                 {(
                   [
                     ["board", `当前项目${props.activeBoardName ? `「${props.activeBoardName}」` : ""}`],
@@ -271,7 +271,7 @@ export function DataPanel(props: {
                 <EmptyState compact title="还没有操作记录" />
               )}
               {activityTotal > entries.length && (
-                <p className="mt-2 text-xs text-dim">
+                <p className="mt-2 u-xs-dim">
                   只显示最近 {entries.length} 条，共 {activityTotal} 条。
                 </p>
               )}
@@ -287,7 +287,7 @@ export function DataPanel(props: {
                         </span>
                       )}
                     </p>
-                    <p className="mt-0.5 text-xs text-dim">
+                    <p className="mt-0.5 u-xs-dim">
                       {new Date(entry.createdAt).toLocaleString(localeTag(), { hour12: false, })}
                       {activityScope === "all" && entry.boardName
                         ? ` · 「${entry.boardName}」`
@@ -311,8 +311,8 @@ export function DataPanel(props: {
 
           {props.tab === "backup" && (
             <>
-              <div className="rounded-card bg-surface-2 p-3.5">
-                <div className="flex items-center gap-2">
+              <div className="u-card2 p-3.5">
+                <div className="u-row2">
                   <ShieldCheck size={ICON_SIZE.md} className="text-success" />
                   <p className="flex-1 text-sm font-semibold">
                     自动备份到导出包
@@ -326,10 +326,10 @@ export function DataPanel(props: {
                     }
                   />
                 </div>
-                <p className="mt-1.5 text-xs text-dim">
+                <p className="mt-1.5 u-xs-dim">
                   有改动时自动下载资产包 ZIP（画布打开时）
                 </p>
-                <div className="mt-3 flex items-center gap-1.5">
+                <div className="mt-3 u-row15">
                   <span className="field-label">
                     间隔
                   </span>
@@ -352,14 +352,14 @@ export function DataPanel(props: {
                     上次自动备份失败，稍后会自动重试；成功前不会记为已备份。
                   </p>
                 )}
-                <p className="mt-2.5 text-xs text-dim">
+                <p className="mt-2.5 u-xs-dim">
                   上次成功备份：
                   {props.autoBackup.lastAt > 0
                     ? new Date(props.autoBackup.lastAt).toLocaleString(localeTag(), { hour12: false },)
                     : "还没有"}
                 </p>
               </div>
-              <div className="mt-3 rounded-card bg-surface-2 p-3.5">
+              <div className="mt-3 u-card2 p-3.5">
                 <p className="text-sm font-semibold">备份提醒</p>
                 <p className="mt-1 text-xs leading-relaxed text-dim">
                   {props.autoBackup.enabled

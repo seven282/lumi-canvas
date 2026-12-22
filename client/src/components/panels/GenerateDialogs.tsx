@@ -49,7 +49,7 @@ export function MultiAngleDialog(props: {
           onClose={props.onClose}
           closeLabel="关闭多角度生成"
         />
-        <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="三视图预设">
+        <div className="mt-4 u-wrap15" role="group" aria-label="三视图预设">
           {VIEW_PRESETS.map((preset) => (
             <ToggleChip key={preset.key}  aria-label={`套用预设：${preset.label}（${preset.desc}）`}
               aria-pressed={preset.angleKeys.length === picked.length && preset.angleKeys.every((k) => picked.includes(k))}
@@ -270,7 +270,7 @@ export function VariantPicker(props: {
               : "如：夜景，暖色灯光"
           }
         />
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3 u-row2">
           <span className="field-label">版本数</span>
           {([4, 9] as const).map((n) => (
             <ToggleChip
@@ -307,21 +307,21 @@ export function VariantPicker(props: {
 
         {slots.length > 0 && (
           <>
-            <p className="mt-3 text-xs text-dim" role="status">
+            <p className="mt-3 u-xs-dim" role="status">
               {running
                 ? `生成中 ${doneCount}/${slots.length}，逐张排队…`
                 : `已生成 ${doneCount}/${slots.length} 版，点一张选中`}
             </p>
-            <p className="mt-1 text-xs text-dim">点候选图右下角「对比」选两版并排看，再选优放回。</p>
+            <p className="mt-1 u-xs-dim">点候选图右下角「对比」选两版并排看，再选优放回。</p>
             {compareIds.length === 2 && (
-              <div aria-label="两版候选并排对比" className="mt-2 grid grid-cols-2 gap-2 rounded-card bg-surface-2 p-2">
+              <div aria-label="两版候选并排对比" className="mt-2 grid grid-cols-2 gap-2 u-card2 p-2">
                 {compareIds.map((ci) => {
                   const slot = slots[ci];
                   if (!slot?.imageUrl) return null;
                   return (
                     <figure key={ci} className="min-w-0">
                       <img src={slot.imageUrl} alt={`第 ${ci + 1} 版对比大图`} className="aspect-[4/5] w-full rounded-xl object-cover" loading="lazy" decoding="async" />
-                      <figcaption className="mt-1.5 flex items-center gap-1.5">
+                      <figcaption className="mt-1.5 u-row15">
                         <span className="flex-1 text-center text-xs font-medium">第 {ci + 1} 版{selected === ci ? " · 已选" : ""}</span>
                         <ToggleChip  aria-label={`对比后选第 ${ci + 1} 版`}
                           aria-pressed={selected === ci}
@@ -367,7 +367,7 @@ export function VariantPicker(props: {
                         decoding="async"
                       />
                     ) : (
-                      <span className="flex h-full flex-col items-center justify-center gap-1.5 text-xs text-dim">
+                      <span className="flex h-full flex-col u-cc gap-1.5 u-xs-dim">
                         {slot.status === "error" ? (
                           <>
                             <RefreshCw size={ICON_SIZE.md} className="text-danger" />
@@ -391,7 +391,7 @@ export function VariantPicker(props: {
                     {slot.placed ? " · 已放回" : ""}
                   </Badge>
                   {selected === i && slot.status === "done" && (
-                    <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-on-accent">
+                    <span className="pointer-events-none absolute right-1.5 top-1.5 flex h-6 w-6 u-cc rounded-full bg-accent text-on-accent">
                       <Check size={ICON_SIZE.sm} />
                     </span>
                   )}

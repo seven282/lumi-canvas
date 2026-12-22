@@ -72,6 +72,13 @@ export function AssetList(props: {
   const usageCounts = useMemo(() => assetUsageCounts(stableNodes, props.edges), [stableNodes, props.edges]);
   // Big boards: render in slices so opening the list stays instant.
   const [visibleLimit, setVisibleLimit] = useState(150);
+  // #614: a new board/filter starts from the first slice again;
+  // the cap keeps thousands of rows out of the DOM on old phones.
+  const filterKey = [props.boardId, query, kindFilter, tagFilter, favOnly,
+    collectionFilter, colorFilter, cleanupFilter?.key, statusFilter,
+    albumFilter?.key].join("|");
+  const [limitKey, setLimitKey] = useState(filterKey);
+  if (limitKey !== filterKey) { setLimitKey(filterKey); setVisibleLimit(150); }
   const order: Kind[] = ["frame", "ui", "text", "shape", "subject", "character", "audio", "lottie", "ipadapter", "instantid", "shot", "prompt", "image", "comment", "note"];
   const allTags = useMemo(() => [...new Set(stableNodes.flatMap((n) => tagsOf(n)))].sort((a, b) => a.localeCompare(b, "zh-CN")), [stableNodes]);
   const favCount = useMemo(() => stableNodes.filter((n) => isFavorite(n)).length, [stableNodes]);
@@ -200,8 +207,8 @@ export function AssetList(props: {
         countLabel={`节点 ${props.nodes.length}`}
         onClose={props.onClose}
       />
-      <div className="flex items-center gap-1.5 px-3 pt-2.5">
-        <div className="relative min-w-0 flex-1">
+      <div className="u-row15 px-3 pt-2.5">
+        <div className="relative u-mf">
           <Search size={ICON_SIZE.sm} className="ui-icon-inset" />
           <Input
             aria-label="搜索卡片"
@@ -239,14 +246,14 @@ export function AssetList(props: {
           className="flex items-center gap-1 px-3 pt-1.5"
         >
           {searchHits.length === 0 ? (
-            <p role="status" className="min-w-0 flex-1 text-xs leading-relaxed text-dim">
+            <p role="status" className="u-mf text-xs leading-relaxed text-dim">
               没有命中「{query.trim()}」的卡片，换个关键词，或清掉筛选再试
             </p>
           ) : (
             <p
               role="status"
               aria-label={`第 ${currentHitIndex + 1} 个命中，共 ${searchHits.length} 个`}
-              className="min-w-0 flex-1 text-xs text-dim"
+              className="u-mf u-xs-dim"
             >
               命中{" "}
               <span className="font-medium tabular-nums text-text">
@@ -276,7 +283,7 @@ export function AssetList(props: {
         </div>
       )}
       {showFilters && (
-      <div className="flex flex-wrap gap-1.5 px-3 pt-2">
+      <div className="u-wrap15 px-3 pt-2">
         <ToggleChip
           aria-label="筛选全部类型"
           aria-pressed={kindFilter === "all"}
@@ -295,7 +302,7 @@ export function AssetList(props: {
               onClick={() =>
                 setKindFilter((cur) => (cur === kind ? "all" : kind))
               }
-              active={kindFilter === kind} size="xs" className="px-2.5 py-1 text-xs text-dim"
+              active={kindFilter === kind} size="xs" className="px-2.5 py-1 u-xs-dim"
             >
               {KIND_META[kind].label}
             </ToggleChip>
@@ -329,7 +336,7 @@ export function AssetList(props: {
             onClick={() =>
               setCollectionFilter((cur) => (cur === name ? null : name))
             }
-            active={collectionFilter === name} size="xs" className="gap-1 px-2.5 py-1 text-xs text-dim"
+            active={collectionFilter === name} size="xs" className="gap-1 px-2.5 py-1 u-xs-dim"
           >
             <FolderHeart size={ICON_SIZE.badge} /> {name} {count}
           </ToggleChip>
@@ -352,7 +359,7 @@ export function AssetList(props: {
         >
           <Download size={ICON_SIZE.badge} /> 批量导出当前列表 {filtered.length} 张
         </Button>
-        {exportMsg && (<span role="status" className="w-full text-xs text-dim">{exportMsg}</span>)}
+        {exportMsg && (<span role="status" className="w-full u-xs-dim">{exportMsg}</span>)}
         <TagCloud
           entries={tagEntries}
           activeTag={tagFilter}
@@ -407,10 +414,10 @@ export function AssetList(props: {
       </div>
       )}
       {similarFor && (
-        <div aria-label={`与「${similarFor.title || "未命名"}」相似的卡`} className="mx-3 mt-2 rounded-card bg-surface-2 px-3 py-2">
-          <div className="flex items-center gap-1.5">
-            <Sparkles size={ICON_SIZE.xs} className="shrink-0 text-accent" />
-            <p className="min-w-0 flex-1 truncate text-xs font-semibold" title={`与「${similarFor.title || "未命名"}」相似`} data-tooltip-text={`与「${similarFor.title || "未命名"}」相似`}>
+        <div aria-label={`与「${similarFor.title || "未命名"}」相似的卡`} className="mx-3 mt-2 u-card2 px-3 py-2">
+          <div className="u-row15">
+            <Sparkles size={ICON_SIZE.xs} className="u-ic-ac" />
+            <p className="u-mf truncate text-xs font-semibold" title={`与「${similarFor.title || "未命名"}」相似`} data-tooltip-text={`与「${similarFor.title || "未命名"}」相似`}>
               与「{similarFor.title || "未命名"}」相似
             </p>
             <IconButton  aria-label="关闭相似推荐" onClick={() => setSimilarForId(null)}
@@ -419,9 +426,9 @@ export function AssetList(props: {
             </IconButton>
           </div>
           {similar.length === 0 ? (
-            <p className="pt-1 text-xs text-dim">还没找到相似的卡，给卡片补标题或标签后推荐会更准。</p>
+            <p className="pt-1 u-xs-dim">还没找到相似的卡，给卡片补标题或标签后推荐会更准。</p>
           ) : (
-            <div className="flex flex-wrap gap-1.5 pt-1.5">
+            <div className="u-wrap15 pt-1.5">
               {similar.map(({ node, reasons }) => (
                 <Button variant="surface" size="sm" className="max-w-full truncate" key={node.id}
                   aria-label={`定位到相似卡「${node.title || "未命名"}」${reasons.length ? `（${reasons.join("，")}）` : ""}`}
@@ -436,8 +443,8 @@ export function AssetList(props: {
         </div>
       )}
       {albumFilter && !albumView && (
-        <div className="mx-3 mt-2 flex items-center gap-1.5 rounded-full bg-accent-soft py-1 pl-3 pr-1 text-xs font-medium">
-          <span className="min-w-0 flex-1 truncate" title={`相册 · ${albumFilter.label}（${albumFilter.count} 张图）`} data-tooltip-text={`相册 · ${albumFilter.label}（${albumFilter.count} 张图）`}>
+        <div className="mx-3 mt-2 u-row15 rounded-full bg-accent-soft py-1 pl-3 pr-1 text-xs font-medium">
+          <span className="u-mf truncate" title={`相册 · ${albumFilter.label}（${albumFilter.count} 张图）`} data-tooltip-text={`相册 · ${albumFilter.label}（${albumFilter.count} 张图）`}>
             相册 · {albumFilter.label}（{albumFilter.count} 张图）
           </span>
           <IconButton
@@ -524,10 +531,10 @@ export function AssetList(props: {
           </>
         )}
       </div>
-      {!albumView && filtered.length > visibleLimit && (
+      {!albumView && filtered.length > visibleLimit && visibleLimit < 600 && (
         <Button variant="ghost" size="sm" className="mx-3 mb-3 text-dim hover:text-text"
           aria-label="显示更多卡片"
-          onClick={() => setVisibleLimit((v) => v + 150)}
+          onClick={() => setVisibleLimit((v) => Math.min(600, v + 150))}
         >
           显示更多（已显示 {visibleLimit} / 共 {filtered.length} 张）
         </Button>

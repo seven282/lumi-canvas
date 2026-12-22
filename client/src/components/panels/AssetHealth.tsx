@@ -37,12 +37,12 @@ export function AssetHealth(props: {
   return (
     <div className="w-full space-y-2">
       <div
-        className="rounded-card bg-surface-2 px-3 py-2"
+        className="u-card2 px-3 py-2"
         role="group"
         aria-label={`项目健康度 ${health.score} 分，${health.grade}`}
       >
         <p className="ui-row-title">
-          <HeartPulse size={ICON_SIZE.xs} className="shrink-0 text-accent" />
+          <HeartPulse size={ICON_SIZE.xs} className="u-ic-ac" />
           项目健康度 {health.score} 分 · {health.grade}
           {health.progress != null && (
             <span className="font-normal text-dim">
@@ -71,7 +71,7 @@ export function AssetHealth(props: {
       </div>
       {coverNode?.imageUrl && (
         <div
-          className="flex items-center gap-2.5 rounded-card bg-surface-2 px-3 py-2"
+          className="u-row2.5 u-card2 px-3 py-2"
           role="group"
           aria-label="智能封面"
         >
@@ -82,17 +82,17 @@ export function AssetHealth(props: {
             decoding="async"
             className="h-11 w-14 shrink-0 rounded-lg object-cover"
           />
-          <div className="min-w-0 flex-1">
+          <div className="u-mf">
             <p className="flex items-center gap-1 truncate text-xs font-semibold" title={`${coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：${coverNode.title || "未命名"}`} data-tooltip-text={`${coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：${coverNode.title || "未命名"}`}>
-              <ImageIcon size={ICON_SIZE.xs} className="shrink-0 text-accent" />
+              <ImageIcon size={ICON_SIZE.xs} className="u-ic-ac" />
               {coverId === coverNode.id ? "项目封面" : "智能封面推荐"}：
               {coverNode.title || "未命名"}
             </p>
-            <p className="truncate text-xs text-dim" title={coverReason?.reasons.join(" · ") ?? "你选定的封面"} data-tooltip-text={coverReason?.reasons.join(" · ") ?? "你选定的封面"}>
+            <p className="truncate u-xs-dim" title={coverReason?.reasons.join(" · ") ?? "你选定的封面"} data-tooltip-text={coverReason?.reasons.join(" · ") ?? "你选定的封面"}>
               {coverReason?.reasons.join(" · ") ?? "你选定的封面"}
             </p>
           </div>
-          <Button variant="surface" size="sm" className="shrink-0 text-accent"
+          <Button variant="surface" size="sm" className="u-ic-ac"
             aria-label={`定位到封面卡「${coverNode.title || "未命名"}」`}
             onClick={() => props.onFocus(coverNode)}
           >
@@ -126,7 +126,7 @@ export function AssetHealth(props: {
             onClick={() =>
               props.onStatusFilter(props.statusFilter === entry.key ? null : entry.key,)
             }
-            active={props.statusFilter === entry.key} size="xs" className="gap-1 px-2.5 py-1 text-xs text-dim"
+            active={props.statusFilter === entry.key} size="xs" className="gap-1 px-2.5 py-1 u-xs-dim"
           >
             <span
               aria-hidden="true"

@@ -50,14 +50,14 @@ export function AiChatResult(props: {
                   {m.reply}
                 </p>
               )}
-              <p className="mt-1 text-right text-xs text-dim">
+              <p className="mt-1 text-right u-xs-dim">
                 {m.note}
               </p>
             </div>
           ))}
           {props.aiPending && (<LoadingState label="AI 正在看这张卡…" className="text-xs" />)}
           {aiResult && aiNode && aiResult.nodeId === aiNode.id && (
-            <div className="rounded-card bg-surface-2 p-2.5">
+            <div className="u-card2 p-2.5">
               {aiResult.text && (
                 <p className="max-h-48 overflow-y-auto scroll-fade-y whitespace-pre-wrap break-words text-label leading-relaxed text-text">
                   {aiResult.text}
@@ -77,7 +77,7 @@ export function AiChatResult(props: {
                   ))}
                 </ul>
               )}
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="mt-2 u-wrap15">
                 {((aiResult.mode === "rewrite-prompt" &&
                   aiNode.kind !== "ipadapter" &&
                   aiNode.kind !== "instantid" &&

@@ -319,9 +319,9 @@ export function AiChatComposer(props: {
         className="mx-auto h-3 w-24 shrink-0 cursor-grab touch-none"
         onPointerDown={onHandleDown}
         onKeyDown={(e) => onHandleKey(e.key)} />
-      <div className="flex items-center gap-1.5 px-1">
+      <div className="u-row15 px-1">
         <Sparkles size={ICON_SIZE.sm} className="shrink-0 text-info" />
-        <p className="min-w-0 flex-1 truncate text-label font-medium" title="AI助手" data-tooltip-text="AI助手">
+        <p className="u-mf truncate text-label font-medium" title="AI助手" data-tooltip-text="AI助手">
           AI助手
       {(activeRefs.length > 0 || nodeChip) && (
             <span className="ui-hint-inline">
@@ -358,9 +358,9 @@ export function AiChatComposer(props: {
       {showHistory && (
         <div className="mt-2 px-1" aria-label="历史对话列表">
           {sentLog.length === 0
-            ? <p className="text-xs text-dim">还没有发送记录</p>
+            ? <p className="u-xs-dim">还没有发送记录</p>
             : sentLog.map((log, i) => (
-              <p key={i} className="overflow-hidden text-ellipsis whitespace-nowrap py-1 text-xs text-dim">{log.text} · {log.note}</p>
+              <p key={i} className="truncate py-1 u-xs-dim" title={`${log.text} · ${log.note}`}>{log.text} · {log.note}</p>
             ))}
         </div>
       )}
@@ -371,11 +371,11 @@ export function AiChatComposer(props: {
               aria-label={`工作流「${sk.name}」：${sk.desc}，点击填入输入框不发送`}
               onClick={() => pickSkill(sk)}
               className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-2 px-3 py-1.5 text-left">
-              <span className="min-w-0 flex-1">
-                <span className="block overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium">{sk.name}</span>
-                <span className="block overflow-hidden text-ellipsis whitespace-nowrap text-xs text-dim">{sk.desc}</span>
+              <span className="u-mf">
+                <span className="block truncate text-sm font-medium" title={sk.name}>{sk.name}</span>
+                <span className="block truncate u-xs-dim" title={sk.desc}>{sk.desc}</span>
               </span>
-              <ChevronRight size={ICON_SIZE.sm} className="shrink-0 text-dim" />
+              <ChevronRight size={ICON_SIZE.sm} className="u-ic-dim" />
             </Pressable>
           ))}
         </div>
@@ -486,7 +486,7 @@ export function AiChatComposer(props: {
           onSend={() => send.mutate()} />
       </div>
       {error && (
-        <p className="mt-1.5 flex items-center gap-2 px-3 text-label text-danger">
+        <p className="mt-1.5 u-row2 px-3 text-label text-danger">
           {error}
           {canSend && <Button size="sm" variant="ghost" aria-label="重试发送"
             onClick={() => send.mutate()}>重试</Button>}

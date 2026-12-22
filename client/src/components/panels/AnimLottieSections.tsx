@@ -120,7 +120,7 @@ export function LottiePlayer(props: {
 
   if (failed) {
     return (
-      <div className={`flex items-center justify-center px-3 text-center text-xs text-dim ${props.className ?? ""}`}>
+      <div className={`flex u-cc px-3 text-center u-xs-dim ${props.className ?? ""}`}>
         动画加载失败，点顶栏上传图标重新选文件
       </div>
     );
@@ -193,7 +193,7 @@ export function LottieSection(props: {
             className="absolute inset-0 [&>svg]:h-full [&>svg]:w-full"
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-1.5 px-4 text-center text-xs text-dim">
+          <div className="flex h-full flex-col u-cc gap-1.5 px-4 text-center u-xs-dim">
             <CirclePlay size={ICON_SIZE.lg} strokeWidth={1.6} />
             还没上传动画，点下面「上传 Lottie JSON」
           </div>
@@ -202,7 +202,7 @@ export function LottieSection(props: {
           {lottieSummaryOf(props.data)}
         </Badge>
       </div>
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-2 u-row2">
         <IconButton
           aria-label={playing ? "暂停 Lottie 预览" : "播放 Lottie 预览"}
           disabled={!props.node.imageUrl}
@@ -211,7 +211,7 @@ export function LottieSection(props: {
         >
           {playing ? <Pause size={ICON_SIZE.sm} /> : <Play size={ICON_SIZE.sm} />}
         </IconButton>
-        <span className="min-w-0 flex-1 truncate text-xs text-dim" title={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"} data-tooltip-text={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}>
+        <span className="u-mf truncate u-xs-dim" title={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"} data-tooltip-text={props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}>
           {props.data.fileName || "AE Bodymovin / LottieFiles 导出的 .json"}
           {props.data.lottieW && props.data.lottieH
             ? ` · ${props.data.lottieW}×${props.data.lottieH}`

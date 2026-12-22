@@ -68,7 +68,7 @@ export function EditorToolsDialog(props: {
         </div>
         {tab === "qc" && (<>
           {!props.readOnly && (
-            <div className="flex flex-wrap gap-1.5 pt-2" role="group"
+            <div className="u-wrap15 pt-2" role="group"
               aria-label="镜头生成">
               <Button variant="ghost" size="sm"
                 aria-label="逐镜单独生成：已通过的跳过，只重出未检和需修复的镜"
@@ -101,7 +101,7 @@ export function EditorToolsDialog(props: {
                 {" "}· 最长第 {rhythm.longestIndex + 1} 镜 {rhythm.longestSec}s
                 {" "}— {rhythm.verdict}</p>
               <div aria-label="配乐建议"
-                className="flex flex-wrap items-center gap-2 pt-1 text-xs text-dim">
+                className="flex flex-wrap items-center gap-2 pt-1 u-xs-dim">
                 <span>配乐建议：{music.mood} · {music.style} ·
                   {" "}{music.bpm} BPM · {music.instruments}
                   （{music.reason}）</span>
@@ -137,7 +137,7 @@ export function EditorToolsDialog(props: {
           )}
         </>)}
         {tab === "subtitle" && (<>
-          <p className="pt-2 text-xs text-dim">
+          <p className="pt-2 u-xs-dim">
             字幕按台词派生，非语音识别；可批量校对后导出 SRT / ASS。</p>
           <TimelineDialogue shots={props.shots} nodes={props.nodes}
             edges={props.edges} boardName={props.boardName}
@@ -168,7 +168,7 @@ export function EditorToolsDialog(props: {
             showNotice={props.showNotice} />
         )}
         {tab === "export" && (<>
-          <div className="flex flex-wrap gap-1.5 pt-2" role="group"
+          <div className="u-wrap15 pt-2" role="group"
             aria-label="导出">
             <Button variant="primary" size="sm"
               aria-label="合并导出成片：先预检逐镜来源，再按所选模式导出"

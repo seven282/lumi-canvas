@@ -90,7 +90,7 @@ export function EditorTimeline(props: {
     render: (c: EditorClip) => React.ReactNode) => (
     <div className="flex items-stretch" role="group"
       aria-label={`${label}轨`}>
-      <span className="sticky left-0 z-raised flex w-16 shrink-0 items-center gap-0.5 bg-bg text-xs text-dim">
+      <span className="sticky left-0 z-raised flex w-16 shrink-0 items-center gap-0.5 bg-bg u-xs-dim">
         <span className="w-7 shrink-0 overflow-hidden whitespace-nowrap">{label}</span>
         <IconButton size={ICON_SIZE.xl}
           aria-label={`${locked[type] ? "解锁" : "锁定"}${label}轨`}
@@ -186,7 +186,7 @@ export function EditorTimeline(props: {
         if (id) props.onDropNode(id);
       }}>
       <div className="flex flex-wrap items-center gap-1.5 pb-1">
-        <span className="text-xs text-dim">
+        <span className="u-xs-dim">
           时间线 · {clips.length} 镜 · {fmt(total)}</span>
         <ToggleChip size="sm" active={props.snap} aria-pressed={props.snap}
           aria-label="吸附片段边界" onClick={props.onSnap}>
@@ -204,7 +204,7 @@ export function EditorTimeline(props: {
             if (c) props.onDeleteClip(c.shot);
           }}>
           <Trash2 size={ICON_SIZE.md} /></IconButton>
-        <label className="flex items-center gap-1 text-xs text-dim">缩放
+        <label className="flex items-center gap-1 u-xs-dim">缩放
           <Slider dense label="时间线缩放" min={16} max={160} step={4}
             value={px} className="w-24" onChange={props.onPx} />
         </label>
@@ -214,7 +214,7 @@ export function EditorTimeline(props: {
           适应全部</ToggleChip>
       </div>
       {clips.length === 0 ? (
-        <p className="pb-2 text-xs text-dim">
+        <p className="pb-2 u-xs-dim">
           还没有镜头：返回画布建镜头卡，或用 AI 助手短剧模式拆分镜。</p>
       ) : (
         <ScrollRow label="多轨时间线" regionLabel="多轨时间线轨道"
@@ -234,7 +234,7 @@ export function EditorTimeline(props: {
                 }}>
                 {rulerTicks(total, px).map((tick) => (
                   <span key={tick.t}
-                    className="absolute top-0 border-l border-border pl-1 text-xs text-dim"
+                    className="absolute top-0 border-l border-border pl-1 u-xs-dim"
                     style={{ left: tick.x }}>{fmt(tick.t)}</span>
                 ))}
               </div>
@@ -245,12 +245,12 @@ export function EditorTimeline(props: {
                   {c.media.poster && (
                     <img src={c.media.poster} alt="" loading="lazy" decoding="async"
                       className="h-8 w-10 shrink-0 rounded-sm object-cover" />)}
-                  <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
+                  <span className="min-w-0 truncate" title={`${c.index + 1} · ${c.media.label} · ${c.dur}秒`}>
                     {c.index + 1} · {c.media.label} · {c.dur}秒</span>
                 </span>
               ))}
               {track("字幕", "subtitle", "bg-surface-2 text-text", (c) => (
-                <span className="flex h-full items-center overflow-hidden text-ellipsis whitespace-nowrap">
+                <span className="flex h-full items-center truncate" title={c.subtitle || "无字幕"}>
                   {c.subtitle || "无字幕"}</span>
               ))}
               {track("音频", "audio", "bg-success-soft text-text", (c) => {
@@ -267,7 +267,7 @@ export function EditorTimeline(props: {
                         ))}
                       </span>
                     ) : null}
-                    <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
+                    <span className="min-w-0 truncate" title={c.audio || "未连音频"}>
                       {c.audio || "未连音频"}{bars.length ? "" : " · 无波形数据"}</span>
                   </span>
                 );

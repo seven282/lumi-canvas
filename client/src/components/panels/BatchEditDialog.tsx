@@ -136,7 +136,7 @@ export function BatchEditDialog(props: {
             <AiRenameBlock nodeCount={props.nodes.length} aiPlan={aiPlan} aiBusy={aiBusy} aiError={aiError}
               onClearPlan={() => setAiPlan(null)} onRunAiRename={() => void runAiRename()} />
             {!aiPlan && (
-            <ul className="max-h-48 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-surface-2 p-3 text-label">
+            <ul className="max-h-48 space-y-1 scroll-fade-y overflow-y-auto u-card2 p-3 text-label">
               {smartPlan.slice(0, 12).map((p) => (
                 <li key={p.id} className="truncate" title={`${p.from || "未命名"}${p.changed ? ` → ${p.to}` : `（${p.reason}）`}`} data-tooltip-text={`${p.from || "未命名"}${p.changed ? ` → ${p.to}` : `（${p.reason}）`}`}>
                   <span className="text-dim">{p.from || "未命名"}</span>
@@ -149,31 +149,31 @@ export function BatchEditDialog(props: {
           </div>
         ) : props.mode === "rename" ? (
           <div className="mt-4 space-y-2.5">
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="重命名方式">
+            <div className="u-wrap15" role="group" aria-label="重命名方式">
               <Chip label="前缀加编号" ariaLabel="重命名方式：前缀加编号" pressed={renameMode === "prefix"} onClick={() => setRenameMode("prefix")} />
               <Chip label="原名加编号" ariaLabel="重命名方式：保留原名加编号" pressed={renameMode === "append"} onClick={() => setRenameMode("append")} />
             </div>
             <div className="flex gap-2">
-              <Input variant="compact" aria-label="新名前缀" value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder="前缀，如：小鹿表情" disabled={renameMode === "append"} className="min-w-0 flex-1" />
-              <Input variant="compact" aria-label="新名后缀" value={suffix} onChange={(e) => setSuffix(e.target.value)} placeholder="后缀，如：定稿" className="min-w-0 flex-1" />
+              <Input variant="compact" aria-label="新名前缀" value={prefix} onChange={(e) => setPrefix(e.target.value)} placeholder="前缀，如：小鹿表情" disabled={renameMode === "append"} className="u-mf" />
+              <Input variant="compact" aria-label="新名后缀" value={suffix} onChange={(e) => setSuffix(e.target.value)} placeholder="后缀，如：定稿" className="u-mf" />
             </div>
             <div className="flex gap-2">
-              <label className="flex min-w-0 flex-1 flex-col gap-1 text-label font-medium text-dim">起始编号
+              <label className="flex u-mf flex-col gap-1 text-label font-medium text-dim">起始编号
                 <Input variant="compact" aria-label="起始编号" type="number" min={0} max={999} value={start} onChange={(e) => setStart(Number(e.target.value) || 0)} />
               </label>
-              <label className="flex min-w-0 flex-1 flex-col gap-1 text-label font-medium text-dim">步长
+              <label className="flex u-mf flex-col gap-1 text-label font-medium text-dim">步长
                 <Input variant="compact" aria-label="编号步长" type="number" min={1} max={99} value={step} onChange={(e) => setStep(Math.max(1, Number(e.target.value) || 1))} />
               </label>
-              <label className="flex min-w-0 flex-1 flex-col gap-1 text-label font-medium text-dim">位数
+              <label className="flex u-mf flex-col gap-1 text-label font-medium text-dim">位数
                 <Input variant="compact" aria-label="编号位数" type="number" min={1} max={6} value={pad} onChange={(e) => setPad(Math.min(6, Math.max(1, Number(e.target.value) || 2)))} />
               </label>
             </div>
-            <p className="text-xs text-dim">或者用查找替换（填了查找就按替换走）：</p>
+            <p className="u-xs-dim">或者用查找替换（填了查找就按替换走）：</p>
             <div className="flex gap-2">
-              <Input variant="compact" aria-label="查找文字" value={find} onChange={(e) => setFind(e.target.value)} placeholder="查找" className="min-w-0 flex-1" />
-              <Input variant="compact" aria-label="替换文字" value={replace} onChange={(e) => setReplace(e.target.value)} placeholder="替换为" className="min-w-0 flex-1" />
+              <Input variant="compact" aria-label="查找文字" value={find} onChange={(e) => setFind(e.target.value)} placeholder="查找" className="u-mf" />
+              <Input variant="compact" aria-label="替换文字" value={replace} onChange={(e) => setReplace(e.target.value)} placeholder="替换为" className="u-mf" />
             </div>
-            <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-surface-2 p-3 text-label">
+            <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto u-card2 p-3 text-label">
               {props.nodes.slice(0, 8).map((n, i) => (
                 <li key={n.id} className="truncate" title={`${n.title || "未命名"} → ${titles[i] ?? ""}`} data-tooltip-text={`${n.title || "未命名"} → ${titles[i] ?? ""}`}><span className="text-dim">{n.title || "未命名"}</span> → {titles[i]}</li>
               ))}
@@ -199,7 +199,7 @@ export function BatchEditDialog(props: {
           </div>
         ) : props.mode === "resize" ? (
           <div className="mt-4 space-y-2.5">
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="尺寸调整方式">
+            <div className="u-wrap15" role="group" aria-label="尺寸调整方式">
               {([["scale", "等比缩放"], ["width", "统一宽度"], ["height", "统一高度"], ["same", "与第一张同尺寸"]] as [BatchResizeMode, string][]).map(([mode, label]) => (
                 <Chip key={mode} label={label} ariaLabel={`尺寸调整方式：${label}`} pressed={resizeMode === mode}
                   onClick={() => { setResizeMode(mode); setResizeValue(mode === "scale" ? 120 : mode === "width" ? 280 : 320); }} />
@@ -210,7 +210,7 @@ export function BatchEditDialog(props: {
                 <Input variant="compact" aria-label={resizeMode === "scale" ? "缩放百分比" : resizeMode === "width" ? "目标宽度" : "目标高度"} type="number" min={resizeMode === "scale" ? 10 : 40} max={resizeMode === "scale" ? 300 : 3000} value={resizeValue} onChange={(e) => setResizeValue(Number(e.target.value) || 0)} />
               </Field>
             )}
-            <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-surface-2 p-3 text-label">
+            <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto u-card2 p-3 text-label">
               {props.nodes.slice(0, 8).map((n, i) => (
                 <li key={n.id} className="truncate" title={`${n.title || "未命名"} ${Math.round(n.w)}×${Math.round(n.h)} → ${resized[i]?.w ?? ""}×${resized[i]?.h ?? ""}`} data-tooltip-text={`${n.title || "未命名"} ${Math.round(n.w)}×${Math.round(n.h)} → ${resized[i]?.w ?? ""}×${resized[i]?.h ?? ""}`}><span className="text-dim">{n.title || "未命名"} {Math.round(n.w)}×{Math.round(n.h)}</span> → {resized[i]?.w}×{resized[i]?.h}</li>
               ))}

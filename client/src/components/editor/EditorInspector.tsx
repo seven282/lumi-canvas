@@ -23,7 +23,7 @@ function Num(props: { label: string; value: number; min: number;
   max: number; step: number; disabled: boolean;
   onChange: (v: number) => void }) {
   return (
-    <label className="flex items-center gap-1.5 text-xs text-dim">
+    <label className="u-row15 u-xs-dim">
       <span className="w-14 shrink-0">{props.label}</span>
       <Slider dense label={props.label} min={props.min} max={props.max}
         step={props.step} value={props.value}
@@ -48,7 +48,7 @@ function EditorInspectorInner(props: {
 }) {
   const sel = props.sel;
   if (!sel)
-    return <p className="p-3 text-xs text-dim">
+    return <p className="p-3 u-xs-dim">
       先在画布建镜头卡，再回来剪辑。</p>;
   const d = sel.shot.data; const ro = props.readOnly;
   const patch = (p: StringMap) => props.onUpdateShotData(sel.shot, p);
@@ -65,7 +65,7 @@ function EditorInspectorInner(props: {
             onClick={() => props.onSelType(k)}>{label}</ToggleChip>
         ))}
       </div>
-      <p className="text-xs text-dim" data-i18n-ignore>
+      <p className="u-xs-dim" data-i18n-ignore>
         片段 {sel.index + 1} · {sel.shot.title || "未命名"} ·
         {" "}{sel.media.label} · {sel.dur} 秒
         {sel.media.width > 0
@@ -118,7 +118,7 @@ function EditorInspectorInner(props: {
         <Num label="字号" value={num("subtitleFontPx", 13)} min={10}
           max={32} step={1} disabled={ro}
           onChange={(v) => patch({ subtitleFontPx: String(v) })} />
-        <label className="flex items-center gap-2 text-xs text-dim">
+        <label className="u-row2 u-xs-dim">
           颜色
           <ColorInput aria-label="字幕颜色"
             value={d.subtitleColor || DEFAULT_SUBTITLE_COLOR} disabled={ro}
@@ -136,7 +136,7 @@ function EditorInspectorInner(props: {
         <Num label="消失（秒）" value={num("subtitleEndSec", sel.dur)}
           min={0.1} max={sel.dur + 5} step={0.1} disabled={ro}
           onChange={(v) => patch({ subtitleEndSec: String(v) })} />
-        <label className="flex items-center gap-2 text-xs text-dim">
+        <label className="u-row2 u-xs-dim">
           样式
           <Select aria-label="字幕样式" disabled={ro}
             value={d.subtitleStyle || "classic"}
@@ -167,7 +167,7 @@ function EditorInspectorInner(props: {
           }}>清空重识别（按台词）</Button>
       </>)}
       {props.selType === "audio" && (<>
-        <p className="text-xs text-dim">{sel.audio || "未连音频"}</p>
+        <p className="u-xs-dim">{sel.audio || "未连音频"}</p>
         <Num label="音量" value={num("audioVolume", 0.8)} min={0} max={1}
           step={0.05} disabled={ro}
           onChange={(v) => patch({ audioVolume: String(v) })} />
@@ -189,7 +189,7 @@ function EditorInspectorInner(props: {
           <Volume2 size={ICON_SIZE.xs} /> 分离音频卡（非人声分离）</Button>
       </>)}
       {props.selType === "trans" && (<>
-        <p className="text-xs text-dim">
+        <p className="u-xs-dim">
           切点转场（片段 {sel.index + 1} 前），默认硬切。</p>
         <div className="flex flex-wrap gap-1" role="group"
           aria-label="转场类型">
@@ -205,7 +205,7 @@ function EditorInspectorInner(props: {
         <Num label="转场时长" value={num("transitionDurSec", 0.45)}
           min={0.1} max={2} step={0.05} disabled={ro}
           onChange={(v) => patch({ transitionDurSec: String(v) })} />
-        <label className="flex items-center gap-2 text-xs text-dim">
+        <label className="u-row2 u-xs-dim">
           方向
           <Select aria-label="转场方向" disabled={ro}
             value={d.transitionDir || "center"}
@@ -215,7 +215,7 @@ function EditorInspectorInner(props: {
             <option value="end">终于切点</option>
           </Select>
         </label>
-        <label className="flex items-center gap-2 text-xs text-dim">
+        <label className="u-row2 u-xs-dim">
           缓动
           <Select aria-label="转场缓动" disabled={ro}
             value={d.transitionEase || "ease"}

@@ -27,11 +27,11 @@ export function AiRenameBlock(props: {
           >
           {props.aiBusy ? "AI 起名中…" : props.aiPlan ? "AI 重新起名" : "AI 重命名"}
         </Button>
-        {props.nodeCount > 30 && <span className="text-xs text-dim">AI 一次最多 30 张，先处理前 30 张</span>}
+        {props.nodeCount > 30 && <span className="u-xs-dim">AI 一次最多 30 张，先处理前 30 张</span>}
       </div>
       {props.aiError && <p role="alert" className="text-xs text-danger">{props.aiError}</p>}
       {props.aiPlan && (
-        <ul className="max-h-48 space-y-1 scroll-fade-y overflow-y-auto rounded-card bg-surface-2 p-3 text-label" aria-label="AI 重命名预览">
+        <ul className="max-h-48 space-y-1 scroll-fade-y overflow-y-auto u-card2 p-3 text-label" aria-label="AI 重命名预览">
           {props.aiPlan.slice(0, 12).map((p) => (
             <li key={p.id} className="truncate" title={`${p.from || "未命名"} → ${p.to}`} data-tooltip-text={`${p.from || "未命名"} → ${p.to}`}><span className="text-dim">{p.from || "未命名"}</span> → <span className="font-medium">{p.to}</span></li>
           ))}
@@ -56,7 +56,7 @@ export function ExtendSection(props: {
       <p className="ui-hint">
         选尺寸延展副本到选区右侧，原卡不动。
       </p>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="平台尺寸选择">
+      <div className="u-wrap15" role="group" aria-label="平台尺寸选择">
         {SIZE_EXTEND_PRESETS.map((preset) => (
           <Chip key={preset.key} label={preset.label} ariaLabel={`延展尺寸：${preset.label}`}
             pressed={props.extendKeys.includes(preset.key)}
@@ -67,7 +67,7 @@ export function ExtendSection(props: {
         onChange={props.onTemplateFirst} className="text-label">
         <span>批量套版：以第一张「{props.firstTitle || "未命名"}」为版式源，把它的颜色标记、标签、收藏夹套到所有副本</span>
       </Checkbox>
-      <p className="rounded-card bg-surface-2 px-3 py-2 text-label">{sizeExtendSummary(props.nodeCount, props.extendKeys)}</p>
+      <p className="u-card2 px-3 py-2 text-label">{sizeExtendSummary(props.nodeCount, props.extendKeys)}</p>
       {props.extendError && <p role="alert" className="text-xs text-danger">{props.extendError}</p>}
     </div>
   );
