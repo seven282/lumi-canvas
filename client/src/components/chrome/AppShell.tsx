@@ -335,7 +335,7 @@ export function OverlayLayer(p: OverlayProps) {
     {...{
       addNode, animateViewport, canvasRef, canvasSize, edges, batchUpdateNodes, exportEditList, exportStoryboardBatch,
       showNotice, exportSubtitles, exportSubtitlesAss, focusNode, nodes, updateNode, readOnly, reorderShots,
-      selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline, timelinePreview, viewport,
+      selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, toggleMinimap, zoomStep, showTimeline, timelinePreview, viewport,
       runGenerationQueue, logClient, videoFocus, mutating, canUndo, canRedo, deleteNodes,
     }}
     onUndo={() => void undo()} onRedo={() => void redo()} setSelectedId={setSelectedId}

@@ -57,23 +57,39 @@ export function minimapToWorld(
   return { x: (px - layout.ox) / layout.scale, y: (py - layout.oy) / layout.scale, };
 }
 
-/** Arrow-key jump: step the view centre half a viewport that way. Returns null for keys that are not arrows. */
+/** Arrow-key jump: step the view centre half a viewport that
+ *  way (Shift: a full viewport). Null for non-arrow keys. */
 export function minimapKeyJump(
   layout: MinimapLayout,
   key: string,
+  shift = false,
 ): { x: number; y: number } | null {
   const cx = layout.viewX + layout.viewW / 2;
   const cy = layout.viewY + layout.viewH / 2;
+  const f = shift ? 1 : 0.5;
   switch (key) {
-    case "ArrowLeft":
-      return { x: cx - layout.viewW / 2, y: cy };
-    case "ArrowRight":
-      return { x: cx + layout.viewW / 2, y: cy };
-    case "ArrowUp":
-      return { x: cx, y: cy - layout.viewH / 2 };
-    case "ArrowDown":
-      return { x: cx, y: cy + layout.viewH / 2 };
-    default:
-      return null;
+    case "ArrowLeft": return { x: cx - layout.viewW * f, y: cy };
+    case "ArrowRight": return { x: cx + layout.viewW * f, y: cy };
+    case "ArrowUp": return { x: cx, y: cy - layout.viewH * f };
+    case "ArrowDown": return { x: cx, y: cy + layout.viewH * f };
+    default: return null;
   }
+}
+
+/** +/- zoom while the minimap is focused (same 1.25 step as the
+ *  global zoom keys; "=" / "_" are the unshifted keycaps). */
+export function minimapZoomFactor(key: string): number | null {
+  if (key === "+" || key === "=") return 1.25;
+  if (key === "-" || key === "_") return 1 / 1.25;
+  return null;
+}
+
+/** Where focus lands after Esc / Alt+M closes a focused minimap:
+ *  back on its toggle button, else the canvas (phone hides the
+ *  toggle), else nowhere. */
+export function minimapFocusReturn(
+  toggleVisible: boolean,
+  canvasAvailable: boolean,
+): "toggle" | "canvas" | null {
+  return toggleVisible ? "toggle" : canvasAvailable ? "canvas" : null;
 }

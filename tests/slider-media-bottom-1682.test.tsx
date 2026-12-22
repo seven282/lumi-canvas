@@ -96,7 +96,8 @@ describe("AI 底部锚定与共存", () => {
     const html = renderToString(
       <Minimap raised nodes={[node({})]} canvasW={800} canvasH={600}
         viewport={{ x: 0, y: 0, k: 1 }} selectedId={null}
-        selectedIds={[]} onJump={() => undefined} />);
+        selectedIds={[]} onJump={() => undefined}
+        onZoom={() => undefined} onClose={() => undefined} />);
     expect(html).toMatch(/z-dialog/);
     expect(html).toMatch(/小地图/);
   });

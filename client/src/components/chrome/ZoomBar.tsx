@@ -153,6 +153,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
             <span className="zoom-tip" aria-hidden="true">图层</span>
           </IconButton>
           <IconButton
+            data-minimap-toggle
             aria-label={showMinimap ? "关闭小地图" : "打开小地图"}
             aria-pressed={showMinimap}
             variant="toolbar" size={32} active={showMinimap} className="relative zoom-tip-btn hidden justify-center min-h-0 sm:flex"

@@ -1,5 +1,9 @@
 // Canvas minimap: card blocks + viewport frame, click/drag or
-import { minimapKeyJump, minimapLayout, minimapToWorld } from "../../lib/minimap";
+// keyboard (arrows pan, Shift = full viewport, +/- zoom,
+// Esc / Alt+M closes and returns focus to the toggle).
+import { minimapFocusReturn, minimapKeyJump, minimapLayout, minimapToWorld, minimapZoomFactor } from "../../lib/minimap";
+import { isMinimapToggleKey } from "../../lib/shortcuts";
+import { t } from "../../lib/i18n";
 import { colorOf, isHidden } from "../../lib/node-utils";
 import { CONTENT_SHAPE_FILL } from "../../lib/tokens";
 import type { CanvasNode, Viewport } from "../../lib/types";
@@ -16,6 +20,10 @@ export function Minimap(props: {
   /** AI sheet open: minimap paints above it, never hidden. */
   raised?: boolean;
   onJump: (worldX: number, worldY: number) => void;
+  /** +/- while focused; navigation only, allowed read-only. */
+  onZoom: (factor: number) => void;
+  /** Esc / Alt+M while focused (focus returns to the toggle). */
+  onClose: () => void;
 }) {
   const W = 116;
   const H = 76;
@@ -76,11 +84,29 @@ export function Minimap(props: {
     }
     ctx.globalAlpha = 1;
   }, [nodes, selectedId, selectedSet, scale, ox, oy]);
+  // Close from the keyboard: unmounting the focused minimap
+  // would drop focus to <body>, so hand it back to the toggle
+  // button (phone hides it — then the canvas takes focus).
+  const closeAndReturnFocus = () => {
+    props.onClose();
+    requestAnimationFrame(() => {
+      const toggle = document.querySelector<HTMLElement>("[data-minimap-toggle]");
+      const canvas = document.querySelector<HTMLElement>('[role="application"]');
+      const target = minimapFocusReturn(
+        toggle != null && toggle.offsetParent != null,
+        canvas != null,
+      );
+      const el = target === "toggle" ? toggle : target === "canvas" ? canvas : null;
+      if (el === canvas && canvas) canvas.tabIndex = -1;
+      el?.focus({ preventScroll: true });
+    });
+  };
   return (
-    <div className={`chrome-minimap glass-panel absolute rounded-xl p-1 opacity-90 trans-opacity hover:opacity-100 sm:opacity-70 ${props.raised ? "mini-raised z-dialog" : "z-rail"}`}>
+    <div role="group" aria-label={t("minimapLabel")} className={`chrome-minimap glass-panel absolute rounded-xl p-1 opacity-90 trans-opacity hover:opacity-100 sm:opacity-70 ${props.raised ? "mini-raised z-dialog" : "z-rail"}`}>
       <Pressable
-        aria-label="小地图：点击或拖动跳转到画布位置，方向键步进"
-        title="小地图"
+        aria-label={t("minimapHint")}
+        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - Escape Alt+M"
+        title={t("minimapLabel")}
         className="no-press relative block cursor-pointer overflow-hidden rounded-lg bg-surface-2"
         style={{ width: W, height: H, touchAction: "none" }}
         onPointerDown={(e) => {
@@ -96,10 +122,32 @@ export function Minimap(props: {
           props.onJump(w.x, w.y);
         }}
         onKeyDown={(e) => {
-          const jump = minimapKeyJump({ ...layout, viewX, viewY, viewW, viewH }, e.key);
-          if (!jump) return;
-          e.preventDefault();
-          props.onJump(jump.x, jump.y);
+          // Only while focused here, so inputs/dialogs/menus keep
+          // their keys. Ctrl/Cmd/Alt combos stay global (Alt+M
+          // excepted: it closes, like Esc).
+          const altM = isMinimapToggleKey({ altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, code: e.code, isComposing: e.nativeEvent.isComposing });
+          if (altM || (e.key === "Escape" && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeAndReturnFocus();
+            return;
+          }
+          if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
+          const jump = minimapKeyJump({ ...layout, viewX, viewY, viewW, viewH }, e.key, e.shiftKey);
+          if (jump) {
+            e.preventDefault();
+            e.stopPropagation();
+            props.onJump(jump.x, jump.y);
+            return;
+          }
+          const factor = minimapZoomFactor(e.key);
+          if (factor != null) {
+            // stopPropagation: the global +/- zoom must not
+            // fire a second step for the same press.
+            e.preventDefault();
+            e.stopPropagation();
+            props.onZoom(factor);
+          }
         }}
       >
         <canvas

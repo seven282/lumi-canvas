@@ -52,6 +52,11 @@ const MESSAGES = {
     zh: "刚才的操作没成功，内容还在，请再试一次。",
     en: "That action did not go through. Your content is safe — please try again.",
   },
+  minimapLabel: { zh: "小地图导航", en: "Minimap navigation" },
+  minimapHint: {
+    zh: "小地图：点击或拖动跳转，方向键平移（Shift 加大步长），+/- 缩放，Esc 关闭",
+    en: "Minimap: click or drag to jump, arrow keys pan (Shift for a larger step), +/- zoom, Esc closes",
+  },
   autoSnapshotFailed: {
     zh: "自动快照连续失败，版本历史可能没更新；内容还在，可在历史面板手动建版本。",
     en: "Auto snapshots keep failing, so version history may be stale. Your content is safe — you can create a version manually in the history panel.",

@@ -4,7 +4,7 @@ import { sortedShots } from "../../lib/node-utils";
 import { planShotGeneration } from "../../lib/shot-pipeline";
 import { useFilmExport } from "../../hooks/useFilmExport";
 import { ExportPreflight } from "../panels/timeline/ExportPreflight";
-import type { ShowNotice, AddNodeFn, LogClient, RunGenerationQueueFn, SetBoolState, NodeFn } from "../../lib/app-shared";
+import type { ShowNotice, AddNodeFn, LogClient, RunGenerationQueueFn, SetBoolState, NodeFn, VoidFn } from "../../lib/app-shared";
 import type { CanvasEdge, CanvasNode, Viewport, StringMap } from "../../lib/types";
 import { Minimap } from "../panels/Minimap";
 import { TimelinePreview } from "../panels/TimelinePreview";
@@ -35,6 +35,8 @@ export const TimelineDock = memo(function TimelineDock(props: {
   setShowTimeline: SetBoolState;
   setTimelinePreview: SetBoolState;
   showMinimap: boolean;
+  toggleMinimap: VoidFn;
+  zoomStep: (factor: number) => void;
   showTimeline: boolean;
   timelinePreview: boolean;
   viewport: Viewport;
@@ -53,7 +55,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
   const {
     addNode, animateViewport, canvasRef, canvasSize, edges, exportEditList, exportStoryboardBatch, showNotice,
     exportSubtitles, exportSubtitlesAss, boardName, updateNode, batchUpdateNodes, focusNode, nodes, readOnly, reorderShots,
-    selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, showTimeline,
+    selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, toggleMinimap, zoomStep, showTimeline,
     timelinePreview, viewport, runGenerationQueue, logClient, videoFocus, mutating, canUndo, canRedo, onUndo, onRedo, setSelectedId, onOpenAi, onStudioAction, editorNode, deleteNodes,
   } = props;
   const shots = useMemo(() => sortedShots(nodes), [nodes]);
@@ -196,6 +198,8 @@ export const TimelineDock = memo(function TimelineDock(props: {
             canvasH={canvasSize.h}
             selectedId={selectedId}
             selectedIds={selectedIds}
+            onZoom={zoomStep}
+            onClose={toggleMinimap}
             onJump={(wx, wy) => {
               const el = canvasRef.current;
               if (!el) return;
