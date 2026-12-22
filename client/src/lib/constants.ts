@@ -15,6 +15,8 @@ export const MAX_OVERLAY_LAYERS = 12;
 export const DECODE_CACHE_CAP = 160;
 /** Recent-search entries in the command palette. */
 export const RECENT_SEARCH_CAP = 8;
+/** Recent-command entries in the command palette. */
+export const RECENT_COMMAND_CAP = 6;
 /** Files accepted in one batch import. */
 export const IMPORT_BATCH_CAP = 60;
 /** Offline edit queue entries before the oldest are dropped. */
@@ -45,9 +47,9 @@ export const BATCH_VARIANT_COUNT = 2;
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.6.86";
+export const APP_VERSION = "1.6.87";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "审查17：入口去重、权限与保留上限修复";
+  "命令面板：最近命令置顶";

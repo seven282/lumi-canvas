@@ -1,5 +1,5 @@
 // Command-palette matching, recent searches and search-hit navigation .
-import { RECENT_SEARCH_CAP } from "./constants";
+import { RECENT_COMMAND_CAP, RECENT_SEARCH_CAP } from "./constants";
 
 // ---- Command palette filtering ---
 export function commandMatches(query: string, label: string, keywords: string): boolean {
@@ -40,6 +40,67 @@ export function parseRecentSearches(raw: string | null): string[] {
     if (out.length >= RECENT_SEARCH_CAP) break;
   }
   return out;
+}
+
+/** Recent commands for the palette (v1.6.87): newest first, de-duplicated by label, capped. Labels are the
+ *  identity — a command that no longer exists is filtered out at render time, never an error. */
+export function pushRecentCommand(list: string[], rawLabel: string): string[] {
+  const label = rawLabel.trim();
+  if (!label) return list;
+  return [label, ...list.filter((l) => l !== label)].slice(0, RECENT_COMMAND_CAP);
+}
+
+/** Parse the persisted recent-command list; malformed entries (non-JSON, non-array, non-string / blank /
+ *  duplicate) are dropped instead of breaking the palette. */
+export function parseRecentCommands(raw: string | null): string[] {
+  if (!raw) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const out: string[] = [];
+  for (const entry of parsed) {
+    if (typeof entry !== "string") continue;
+    const label = entry.trim();
+    if (!label || out.includes(label)) continue;
+    out.push(label);
+    if (out.length >= RECENT_COMMAND_CAP) break;
+  }
+  return out;
+}
+
+/** Split commands for the empty-query palette: still-existing recent commands first (recent order), then
+ *  the remaining commands in their fixed order capped — a command never appears in both groups. */
+export function splitRecentCommands<T extends { label: string }>(
+  recentLabels: string[],
+  commands: readonly T[],
+  restCap: number,
+): { recent: T[]; rest: T[] } {
+  const byLabel = new Map(commands.map((c) => [c.label, c]));
+  const recent: T[] = [];
+  for (const label of recentLabels) {
+    const cmd = byLabel.get(label);
+    if (cmd && !recent.includes(cmd)) recent.push(cmd);
+  }
+  const recentSet = new Set(recent);
+  return { recent, rest: commands.filter((c) => !recentSet.has(c)).slice(0, restCap) };
+}
+
+/** Order matched commands for a query: recently used first (recent order), the rest keep their order. */
+export function orderCommandsByRecent<T extends { label: string }>(
+  commands: readonly T[],
+  recentLabels: string[],
+): T[] {
+  const rank = new Map(recentLabels.map((label, i) => [label, i]));
+  return [...commands].sort((a, b) => {
+    const ra = rank.get(a.label);
+    const rb = rank.get(b.label);
+    if (ra == null || rb == null) return ra == null ? (rb == null ? 0 : 1) : -1;
+    return ra - rb;
+  });
 }
 
 /* Search-result navigation for the asset list's card search （搜索卡片）: hits are walked in canvas reading order
