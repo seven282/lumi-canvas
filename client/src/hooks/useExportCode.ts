@@ -2,11 +2,11 @@
 import { parseDesign, toSkillDesignJson } from "../lib/ui-design-io";
 import { fetchRequired } from "../lib/export-fetch";
 import { resolveCodeExportTarget, buildImagePageHtml } from "../lib/export-target";
-import { makeZipBlobAsync } from "../lib/zip-async";
+import { saveZipEntries } from "../lib/zip-async";
 import { sanitizeFileBase } from "../lib/primitives";
 import type { ZipEntry } from "../lib/zip";
 import { blobToBase64 } from "../lib/image-tools";
-import { exportFileName, saveTextFile, saveNoticeText, requestSaveTarget, exportStamp, saveBlob } from "../lib/save-file";
+import { exportFileName, saveTextFile, saveNoticeText, requestSaveTarget, exportStamp } from "../lib/save-file";
 import type { CanvasNode } from "../lib/types";
 import { exportHtml as exportUiHtml, exportReact as exportUiReact, exportTokens as exportUiTokens, codeExportFiles } from "../lib/ui-design-export";
 import { useCallback, useMemo } from "react";
@@ -145,7 +145,7 @@ export function useExportCode(props: ExportsProps) {
           return;
         }
         setExportBusy("uicode");
-        const result = await saveBlob(await makeZipBlobAsync(entries), filename, target);
+        const result = await saveZipEntries(entries, filename, target);
         showNotice(saveNoticeText(result, `${frames.length} 个画板，每画板一个文件夹，代码可直接编辑`));
       } catch {
         showNotice("导出代码失败，请再试一次");

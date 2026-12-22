@@ -7,6 +7,8 @@ export interface SnapDrag {
   dragIds: number[];
   startPositions: Record<number, { x: number; y: number; w: number; h: number }>;
   startViewport: { k: number };
+  /** Preferred gap read once at drag start (#615). */
+  gap?: number;
 }
 
 export interface SnapNode {
@@ -53,7 +55,7 @@ export function snapDelta(
   } = { x: null, y: null };
   // The remembered gap competes with a head start (bias < 1), so
   // near-ties land on the spacing this user actually uses.
-  const gapCandidates = snapGapCandidates(preferredGap());
+  const gapCandidates = snapGapCandidates(drag.gap ?? preferredGap());
   const remembered = gapCandidates[0];
   const considerX = (adjust: number, guide: number, label: string, bias = 1) => {
     if (

@@ -19,7 +19,7 @@ export function Switch(props: {
       aria-label={props.label}
       disabled={props.disabled}
       onClick={() => props.onChange(!props.checked)}
-      className="ui-switch-hit flex h-11 shrink-0 items-center justify-center"
+      className="ui-switch-hit flex h-11 shrink-0 u-cc"
     >
       <span
         aria-hidden="true"
@@ -63,7 +63,7 @@ export function Checkbox(props: {
       />
       <span
         aria-hidden="true"
-        className={`ui-check-box flex shrink-0 items-center justify-center rounded-xs ${props.align === "start" ? "mt-0.5" : ""} ${props.disabled ? "opacity-50" : ""} peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
+        className={`ui-check-box flex shrink-0 u-cc rounded-xs ${props.align === "start" ? "mt-0.5" : ""} ${props.disabled ? "opacity-50" : ""} peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
           props.checked
             ? "border-transparent bg-accent text-on-accent"
             : "border-edge bg-surface text-transparent"
@@ -103,7 +103,7 @@ export function Radio(props: {
       />
       <span
         aria-hidden="true"
-        className={`ui-check-box flex shrink-0 items-center justify-center rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
+        className={`ui-check-box flex shrink-0 u-cc rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
           props.checked
             ? "border-accent bg-surface"
             : "border-edge bg-surface"

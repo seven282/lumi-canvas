@@ -43,7 +43,7 @@ export function parseInspectorDraft(raw: string | null): InspectorDraft | null {
   if (!raw) return null;
   let parsed: unknown;
   try {
-    parsed = JSON.parse(raw) as unknown;
+    parsed = JSON.parse(raw);
   } catch {
     return null;
   }
@@ -143,7 +143,7 @@ export function parseOfflineCache(raw: string | null): OfflineCache | null {
   if (!raw) return null;
   let parsed: unknown;
   try {
-    parsed = JSON.parse(raw) as unknown;
+    parsed = JSON.parse(raw);
   } catch {
     return null;
   }

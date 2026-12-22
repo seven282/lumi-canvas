@@ -7,7 +7,7 @@ import { flipStateOf, flippedCanvas } from "../lib/card-flip";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
 import { sanitizeFileBase } from "../lib/primitives";
 import type { ZipEntry } from "../lib/zip";
-import { makeZipBlobAsync, type ZipPartEntry } from "../lib/zip-async"; import { hasCardImage } from "../lib/card-layers";
+import { saveZipEntries, type ZipPartEntry } from "../lib/zip-async"; import { hasCardImage } from "../lib/card-layers";
 import { CUTOUT_DEFAULTS } from "../lib/cutout";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData, buildPromptsText } from "../lib/export-pack";
 import { imageExt } from "../lib/image-canvas";
@@ -23,14 +23,13 @@ import { shotTimeRanges, buildSrt, buildEditList, buildQcReport } from "../lib/v
 import { resolveShotMedia } from "../lib/shot-media";
 import { useCallback } from "react";
 import { useExportDocs } from "./useExportDocs";
+import { useWholeBoard, WHOLE_BOARD_INCOMPLETE } from "./useWholeBoard";
 import { useExportCode } from "./useExportCode";
 import { useAutoBackup } from "./useAutoBackup";
 import { useImportFile } from "./useImportFile";
 import type { ExportsProps } from "./useExportsProps";
 export type { ExportsProps } from "./useExportsProps";
 import { mapWithConcurrency } from "../lib/canvas-png-scale";
-import { fetchBoardPaged, wholePullPlan } from "../lib/viewport-merge";
-import type { CanvasEdge } from "../lib/types";
 
 export function useExports(props: ExportsProps) {
   const {
@@ -41,28 +40,7 @@ export function useExports(props: ExportsProps) {
   const { linkedCharactersOf, linkedPromptsOf } = docs;
   const code = useExportCode(props);
 
-  // Export pages whole board in; queued deletes keep local view.
-  const ensureWholeBoard = useCallback(async (
-    scope?: ExportScope,
-  ): Promise<{ nodes: CanvasNode[]; edges: CanvasEdge[] }> => {
-    if (scope) return { nodes: scope.nodes, edges: scope.edges };
-    if (!activeBoard || nodes.length >= activeBoard.nodeCount ||
-        serverNodes.length !== nodes.length) {
-      return { nodes, edges };
-    }
-    if (wholePullPlan(activeBoard.nodeCount) === "too-big")
-      showNotice(`项目共 ${activeBoard.nodeCount} 张卡，整板导出将分页读取，可能较慢…`);
-    else showNotice("项目较大，正在分页读取整板再导出…");
-    const { data, complete } = await fetchBoardPaged(
-      (offset, excludeEdgeIds) => api.getBoardViewport({ boardId: activeBoard.id,
-        minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
-        limit: 500, offset, excludeEdgeIds }),
-    );
-    if (complete) return { nodes: data.nodes, edges: data.edges };
-
-    const full = await api.getBoard({ boardId: activeBoard.id });
-    return { nodes: full.nodes, edges: full.edges };
-  }, [activeBoard, nodes, edges, serverNodes, showNotice]);
+  const ensureWholeBoard = useWholeBoard(props);
 
   const exportCanvasPng = useCallback(async (scope?: ExportScope) => {
     if (!activeBoard || exportBusy) return;
@@ -82,6 +60,7 @@ export function useExports(props: ExportsProps) {
     showNotice("正在生成画布图片…");
     try {
       const whole = await ensureWholeBoard(scope);
+      if (!whole.complete) { showNotice(WHOLE_BOARD_INCOMPLETE); return; }
       let downscaledNote = "";
       const blob = await renderCanvasPng(baseName, whole.nodes, whole.edges, {
         onDownscaled: (w, h) => {
@@ -117,6 +96,7 @@ export function useExports(props: ExportsProps) {
     setExportBusy("zip");
     try {
       const whole = await ensureWholeBoard(scope);
+      if (!whole.complete) { showNotice(WHOLE_BOARD_INCOMPLETE); return false; }
       useNodes = whole.nodes;
       useEdges = whole.edges;
       const enc = new TextEncoder();
@@ -129,8 +109,9 @@ export function useExports(props: ExportsProps) {
       // #534 fetch at concurrency 4 (was serial await per asset);
       // naming/entries still process in index order below, so file
       // names and order are unchanged. Progress is throttled.
-      // Entries remain Blob parts resident until the zip is built
-      // (no streaming writer in save-file yet — see report).
+      // Review18 #588: entries stream to the picker writable one
+      // by one (saveZipEntries drops each part after writing);
+      // download fallback still collects — large packs warn.
       const fetchOne = fetchExportBlob;
       const reportImages = makeThrottledProgress(showNotice, "图片", imageNodes.length);
       let imagesDone = 0;
@@ -271,7 +252,7 @@ export function useExports(props: ExportsProps) {
           data: enc.encode(JSON.stringify(buildComfyWorkflow(baseName, useNodes, useEdges), null, 2),),
         },
       ];
-      const result = await saveBlob(await makeZipBlobAsync([...textEntries, ...imageEntries]), filename, target,);
+      const result = await saveZipEntries([...textEntries, ...imageEntries], filename, target);
       if (result.status === "cancelled") {
         showNotice(saveNoticeText(result));
         return false;
@@ -281,9 +262,11 @@ export function useExports(props: ExportsProps) {
       showNotice(
         saveNoticeText(
           result,
-          failed > 0
+          (failed > 0
             ? `但有 ${failed} 张图片没打包成功`
-            : `含 ${imageEntries.length} 张图片`,
+            : `含 ${imageEntries.length} 张图片`)
+          + (!result.streamed && result.bytes > 64 * 1024 * 1024
+            ? "；大包建议在桌面端导出并选文件夹保存" : ""),
         ),
       );
       // A pack missing images is not a successful backup.
@@ -365,7 +348,7 @@ export function useExports(props: ExportsProps) {
           showNotice("批量抠图失败，确认图片能打开后再试");
           return;
         }
-        const result = await saveBlob(await makeZipBlobAsync(entries), filename, target);
+        const result = await saveZipEntries(entries, filename, target);
         logClient("批量导出透明PNG", `${entries.length} 张 · ${result.filename}`);
         showNotice(
           saveNoticeText(
@@ -438,7 +421,7 @@ export function useExports(props: ExportsProps) {
           showNotice("批量动图失败，确认图片能打开后再试");
           return;
         }
-        const result = await saveBlob(await makeZipBlobAsync(entries), filename, target);
+        const result = await saveZipEntries(entries, filename, target);
         logClient("批量导出动态表情包", `${entries.length} 张 · ${result.filename}`);
         showNotice(
           saveNoticeText(

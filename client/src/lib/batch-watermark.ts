@@ -1,10 +1,10 @@
 // Batch watermark export （批量打水印): the single-card
 import { hasCardImage } from "./card-layers";
-import { makeZipBlobAsync, type ZipPartEntry } from "./zip-async";
+import { saveZipEntries, type ZipPartEntry } from "./zip-async";
 import { canvasToPngBlob } from "./image-tools";
 import { sharedExportImages } from "./image-hash-annotations";
 import { sanitizeFileBase } from "./primitives";
-import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "./save-file";
+import { exportFileName, requestSaveTarget, saveNoticeText } from "./save-file";
 import { drawWatermark, normalizeWatermark, type WatermarkSettings } from "./watermark";
 import { drawFlippedImage, flipStateOf } from "./card-flip";
 
@@ -83,7 +83,7 @@ export async function exportBatchWatermark(
   shared.disposeAll();
   if (entries.length === 0) return "水印导出失败，图片没读出来，请再试一次";
   onProgress("正在打包 ZIP…");
-  const result = await saveBlob(await makeZipBlobAsync(entries), filename, target);
+  const result = await saveZipEntries(entries, filename, target);
   return saveNoticeText(
     result,
     `共 ${entries.length} 张带「${mark.text}」水印${failed ? `，${failed} 张失败跳过` : ""}，原图没动`,

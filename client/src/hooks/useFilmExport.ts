@@ -42,12 +42,18 @@ export function useFilmExport(props: {
 
   const downloadFinal = async () => {
     if (!finalUrl) return;
+    const filename = exportFileName(
+      props.boardName || "画布", "成片", "mp4");
+    // #600: picker inside the click, before the fetch.
+    const target = await requestSaveTarget(filename);
+    if (target.kind === "cancelled") {
+      props.showNotice(saveNoticeText({ status: "cancelled", filename }));
+      return;
+    }
     try {
       const res = await fetchRequired(finalUrl);
       if (!res.ok) throw new Error(`成片读取失败（${res.status}）`);
-      const filename = exportFileName(
-        props.boardName || "画布", "成片", "mp4");
-      const result = await saveBlob(await res.blob(), filename);
+      const result = await saveBlob(await res.blob(), filename, target);
       props.showNotice(saveNoticeText(result, "已有完整成片"));
     } catch (e) {
       props.showNotice(e instanceof Error ? e.message : "成片下载失败，请再试一次");
@@ -95,7 +101,10 @@ export function useFilmExport(props: {
       props.logClient("合并导出成片",
         `${EXPORT_MODE_LABEL[mode]} · 真视频 ${film.videoCount} · 图片 ${film.imageCount} · ${film.totalSec} 秒`);
       props.showNotice(saveNoticeText(result,
-        `${EXPORT_MODE_LABEL[mode]} · 真视频 ${film.videoCount} 镜 · 图片动画 ${film.imageCount} 镜 · ${film.totalSec} 秒`));
+        `${EXPORT_MODE_LABEL[mode]} · 真视频 ${film.videoCount} 镜 · 图片动画 ${film.imageCount} 镜 · ${film.totalSec} 秒`
+        + (film.audioWarnings.length
+          ? `；警告：${film.audioWarnings.length} 条音频没混入（${film.audioWarnings.slice(0, 3).join("、")}），成片对应段无声`
+          : "")));
       setOpen(false);
     } catch (e) {
       props.showNotice(e instanceof Error ? e.message : "合并导出失败，请再试一次");

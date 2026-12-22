@@ -2,11 +2,11 @@
 import { api } from "../api";
 import { fetchRequired } from "./export-fetch";
 import { hasCardImage } from "../lib/card-layers";
-import { makeZipBlobAsync, type ZipPartEntry } from "../lib/zip-async";
+import { saveZipEntries, type ZipPartEntry } from "../lib/zip-async";
 import { sanitizeFileBase } from "../lib/primitives";
 import { referenceNodeFor, referencePayloadFor } from "../lib/image-tools";
 import { shotVideoPrompt } from "../lib/prompt-pack";
-import { saveBlob, saveNoticeText } from "../lib/save-file";
+import { requestSaveTarget, saveNoticeText } from "../lib/save-file";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "./board-patch";
 import { videoModelOf } from "../lib/video";
@@ -25,6 +25,14 @@ export async function exportVideoPackFile(args: {
 }): Promise<void> {
   const { shot } = args;
   if (args.exportBusy) { args.showNotice("正在导出，等一下再点"); return; }
+  // Review18 #600: save target inside the click gesture, before
+  // frame generation/packing eats the transient activation.
+  const filename = `${sanitizeFileBase(shot.title || "镜头", "镜头")}-视频包.zip`;
+  const target = await requestSaveTarget(filename);
+  if (target.kind === "cancelled") {
+    args.showNotice(saveNoticeText({ status: "cancelled", filename }));
+    return;
+  }
   const byId = new Map(args.nodes.map((n) => [n.id, n]));
   const frameNode = (raw: string | undefined) => {
     const id = Number(raw);
@@ -119,8 +127,7 @@ export async function exportVideoPackFile(args: {
   for (const c of linked) {
     if (hasCardImage(c)) await addImage(c, `参考图-${sanitizeFileBase(c.title || "主体", "主体")}`);
   }
-  const filename = `${sanitizeFileBase(shot.title || "镜头", "镜头")}-视频包.zip`;
-  const result = await saveBlob(await makeZipBlobAsync(entries), filename);
+  const result = await saveZipEntries(entries, filename, target);
   args.logClient("导出视频包", `${shot.title || "镜头"} · ${entries.length} 个文件${missingImages ? ` · ${missingImages} 张图没打包` : ""}`);
   args.showNotice(saveNoticeText(result, missingImages
     ? `提示词都在 ZIP 里，但有 ${missingImages} 张图没读出来没打包`

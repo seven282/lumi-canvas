@@ -73,7 +73,7 @@ export async function exportMergedFilm(
   onProgress?: (pct: number) => void,
   opts: FilmExportOptions = {},
 ): Promise<{ blob: Blob; ext: string; totalSec: number;
-  videoCount: number; imageCount: number }> {
+  videoCount: number; imageCount: number; audioWarnings: string[] }> {
   const mode = opts.mode ?? "mixed";
   const checkAbort = () => {
     if (opts.signal?.aborted) throw new Error("导出已取消");
@@ -186,6 +186,11 @@ export async function exportMergedFilm(
   const tracks: MediaStreamTrack[] = [
     ...streamFn.call(canvas, Math.max(...shots.map((x) => exportFpsOf(x.data)), 30)).getVideoTracks(),
   ];
+  // Review18 #587: audio failures are explicit warnings in the
+  // result, never a silent mute behind a success notice.
+  const audioWarnings: string[] = [];
+  if (plan.audioClips.length > 0 && typeof AudioContext === "undefined")
+    audioWarnings.push(...plan.audioClips.map((c) => c.title || "音频"));
   if (plan.audioClips.length > 0 && typeof AudioContext !== "undefined") {
     audioCtx = new AudioContext();
     const dest = audioCtx.createMediaStreamDestination();
@@ -193,7 +198,7 @@ export async function exportMergedFilm(
     for (const clip of plan.audioClips) {
       try {
         const res = await fetchRequired(clip.url);
-        if (!res.ok) continue;
+        if (!res.ok) { audioWarnings.push(clip.title || "音频"); continue; }
         const buffer = await audioCtx.decodeAudioData(await res.arrayBuffer());
         const source = audioCtx.createBufferSource();
         source.buffer = buffer;
@@ -212,7 +217,9 @@ export async function exportMergedFilm(
         source.connect(gain).connect(dest);
         source.start(t0);
       } catch {
-        // One unreadable clip must not sink the whole export.
+        // One unreadable clip must not sink the whole export,
+        // but it is named in the result warnings (#587).
+        audioWarnings.push(clip.title || "音频");
       }
     }
   }
@@ -424,6 +431,7 @@ export async function exportMergedFilm(
     totalSec: plan.totalSec,
     videoCount: videos.size,
     imageCount: shots.length - videos.size,
+    audioWarnings,
   };
   } finally {
     releaseVideos();

@@ -93,7 +93,7 @@ export function ScrollRow(props: {
         role={props.role}
         aria-label={props.regionLabel}
         onScroll={syncEdges}
-        className={`no-scrollbar scroll-fade-x flex min-w-0 flex-1 overflow-x-auto ${
+        className={`no-scrollbar scroll-fade-x flex u-mf overflow-x-auto ${
           props.contentClassName ?? "items-center gap-1.5 py-1"
         }`}
       >

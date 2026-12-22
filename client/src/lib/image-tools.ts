@@ -110,13 +110,19 @@ export async function referencePayloadFor(
 }
 
 export async function processImageFile(file: File): Promise<ProcessedImage> {
-  const original = await fileToBase64(file);
+  // Review18 #599: decode first, base64 last. The original bytes
+  // become a base64 string ONLY when the uncompressed file is
+  // actually kept (no resize / GIF / fallback) — a big photo no
+  // longer holds base64 + bitmap + canvas at once on old phones.
+  let originalCache: Awaited<ReturnType<typeof fileToBase64>> | null = null;
+  const original = async () =>
+    (originalCache ??= await fileToBase64(file));
   const url = URL.createObjectURL(file);
   try {
     const img = await loadImageElement(url);
     const iw = img.naturalWidth;
     const ih = img.naturalHeight;
-    if (!iw || !ih) return { ...original, note: "" };
+    if (!iw || !ih) return { ...(await original()), note: "" };
     const render = async (
       maxDim: number,
       mime: string,
@@ -160,14 +166,14 @@ export async function processImageFile(file: File): Promise<ProcessedImage> {
         ? { thumbBase64: await blobToBase64(thumbBlob), thumbMimeType: thumbBlob.type || thumbMime, }
         : {};
     if (file.type === "image/gif") {
-      return { ...original, ...thumb, note: "" };
+      return { ...(await original()), ...thumb, note: "" };
     }
     const needsResize = Math.max(iw, ih) > 1920 || file.size > 2_500_000;
-    if (!needsResize) return { ...original, ...thumb, note: "" };
+    if (!needsResize) return { ...(await original()), ...thumb, note: "" };
     const mainMime = hasAlpha ? "image/png" : "image/webp";
     const mainBlob = await render(1920, mainMime, 0.88);
     if (!mainBlob || mainBlob.size >= file.size) {
-      return { ...original, ...thumb, note: "" };
+      return { ...(await original()), ...thumb, note: "" };
     }
     const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)}MB`;
     return {
@@ -177,7 +183,7 @@ export async function processImageFile(file: File): Promise<ProcessedImage> {
       note: `图片已压缩 ${mb(file.size)} → ${mb(mainBlob.size)}，`,
     };
   } catch {
-    return { ...original, note: "" };
+    return { ...(await original()), note: "" };
   } finally {
     URL.revokeObjectURL(url);
   }

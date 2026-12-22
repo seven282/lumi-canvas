@@ -5,7 +5,7 @@ import { useCanvasZoom } from "./useCanvasZoom";
 import { type CanvasDrag, type CanvasPointerProps, capturePointer, gestureCancelPlan, makePanDrag, useEdgeAutoScroll, useLongPressMenu } from "./useCanvasPointerAux";
 import { useCoalescedDragMove } from "./useCoalescedDragMove";
 import { makePinchRegister } from "./usePinchRegister";
-import { recordGapUse } from "../lib/prefs";
+import { preferredGap, recordGapUse } from "../lib/prefs";
 import { prefersReducedMotion } from "../lib/motion";
 import { isLayerLocked, frameMembersById } from "../lib/node-utils";
 import { measureTextHeight, textStyleOf } from "../lib/text-style";
@@ -333,6 +333,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       dragIds, startPositions, baseSelection: selectedIds, additive: false,
       moved: false, lastClientX: e.clientX, lastClientY: e.clientY,
       lastMoveAt: performance.now(), velX: 0, velY: 0, autoDx: 0, autoDy: 0,
+      gap: preferredGap(), // read once at drag start (#615)
     };
     startLongPress(e, node);
     // No auto bring-to-front; clicking must not reshuffle z.

@@ -1,21 +1,39 @@
 import { bytesToBase64 } from "@hatch/space-sdk/client";
 // Stored-zip reader for our own asset packs (#493): entries are
 // uncompressed (zip-async), so local headers walk directly.
+/** Review18 #596 guards: entry count cap, duplicate names
+ *  rejected (a second 项目数据.json must not shadow the first),
+ *  declared sizes checked against remaining bytes, non-stored
+ *  entries refused explicitly. Entries are subarray views on
+ *  the one buffer — no per-entry copy doubling residency. */
+export const ZIP_IMPORT_MAX_ENTRIES = 12000;
 export function parseStoredZip(buf: ArrayBuffer): Map<string, Uint8Array> {
   const view = new DataView(buf);
   const bytes = new Uint8Array(buf);
   const out = new Map<string, Uint8Array>();
   let off = 0;
   while (off + 30 <= buf.byteLength && view.getUint32(off, true) === 0x04034b50) {
+    if (out.size >= ZIP_IMPORT_MAX_ENTRIES)
+      throw new Error(`资产包条目超过 ${ZIP_IMPORT_MAX_ENTRIES} 个上限，已拒绝导入`);
     const method = view.getUint16(off + 8, true);
     const size = view.getUint32(off + 18, true);
     const nameLen = view.getUint16(off + 26, true);
     const extraLen = view.getUint16(off + 28, true);
-    const name = new TextDecoder().decode(bytes.slice(off + 30, off + 30 + nameLen));
+    if (nameLen === 0 || nameLen > 1024)
+      throw new Error("资产包条目名不合法，已拒绝导入");
     const dataStart = off + 30 + nameLen + extraLen;
-    if (method === 0) out.set(name, bytes.slice(dataStart, dataStart + size));
+    if (dataStart > buf.byteLength || size > buf.byteLength - dataStart)
+      throw new Error("资产包已损坏（条目大小超出文件），已拒绝导入");
+    const name = new TextDecoder().decode(bytes.subarray(off + 30, off + 30 + nameLen));
+    if (method !== 0)
+      throw new Error(`资产包条目「${name}」是压缩存储，本导入只支持 lumi 导出的未压缩资产包`);
+    if (out.has(name))
+      throw new Error(`资产包有重名条目「${name}」，已拒绝导入，避免项目数据被顶替`);
+    out.set(name, bytes.subarray(dataStart, dataStart + size));
     off = dataStart + size;
   }
+  if (out.size === 0)
+    throw new Error("这不是 lumi 导出的资产包（没有可读条目），已拒绝导入");
   return out;
 }
 const IMAGE_MIME_BY_EXT: Record<string, string> = {

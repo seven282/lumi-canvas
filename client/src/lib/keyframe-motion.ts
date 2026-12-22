@@ -36,7 +36,7 @@ function cleanKf(raw: unknown): PropKeyframe | null {
 export function parsePropKeyframes(raw: string | undefined): PropKeyframe[] {
   if (!raw) return [];
   try {
-    const list = JSON.parse(raw) as unknown;
+    const list: unknown = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
     const byT = new Map<number, PropKeyframe>();
     for (const item of list) {
@@ -139,7 +139,7 @@ export interface SpeedKeyframe { t: number; speed: number }
 export function parseSpeedKeyframes(raw: string | undefined): SpeedKeyframe[] {
   if (!raw) return [];
   try {
-    const list = JSON.parse(raw) as unknown;
+    const list: unknown = JSON.parse(raw);
     if (!Array.isArray(list)) return [];
     const byT = new Map<number, SpeedKeyframe>();
     for (const item of list) {

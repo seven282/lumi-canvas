@@ -33,6 +33,7 @@ export interface CanvasDrag {
   /** Pan started via hand tool / space / middle button: a click
    *  without movement must not deselect (Figma hand behaviour). */
   viaHand?: boolean;
+  gap?: number; // preferred snap gap, read once at drag start (#615)
 }
 
 /** Props of useCanvasPointer. */

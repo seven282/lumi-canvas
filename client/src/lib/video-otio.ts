@@ -1,4 +1,4 @@
-// OpenTimelineIO export:.otio handoff for DaVinci/ Premiere; dissolve joins become symmetric Transitions.
+// OpenTimelineIO (.otio) handoff for DaVinci/ Premiere; dissolve joins become symmetric Transitions.
 import { cleanText as clean } from "./primitives";
 import { DISSOLVE_FRAMES, EDL_FPS, edlShotFrames, isDissolveTransition, type EdlShot } from "./video-edl";
 import { shotName, shotNote } from "./video-fcpxml";
@@ -8,6 +8,7 @@ export interface OtioShot extends EdlShot {
 }
 
 /** RationalTime.1 at the shared 25fps, integer frames. */
+const emptyList = (): unknown[] => [];
 const rationalTime = (frames: number) => ({ OTIO_SCHEMA: "RationalTime.1", rate: EDL_FPS, value: frames, });
 
 /** TimeRange.1 starting at zero, the shot's own length. */
@@ -44,7 +45,7 @@ function clipOf(shot: OtioShot, frames: number) {
           },
         ]
       : [],
-    effects: [] as unknown[],
+    effects: emptyList(),
     metadata: { lumi_canvas: lumi },
   };
 }
@@ -86,8 +87,8 @@ export function buildOtio(boardName: string, shots: OtioShot[]): string {
       OTIO_SCHEMA: "Stack.1",
       name: "tracks",
       source_range: null,
-      markers: [] as unknown[],
-      effects: [] as unknown[],
+      markers: emptyList(),
+      effects: emptyList(),
       metadata: {},
       children: [
         {
@@ -95,8 +96,8 @@ export function buildOtio(boardName: string, shots: OtioShot[]): string {
           name: "V1",
           kind: "Video",
           source_range: null,
-          markers: [] as unknown[],
-          effects: [] as unknown[],
+          markers: emptyList(),
+          effects: emptyList(),
           metadata: {},
           children,
         },

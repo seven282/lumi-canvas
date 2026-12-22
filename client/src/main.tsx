@@ -8,7 +8,7 @@ import { createErrorReporter, installGlobalErrorReporting, slowBootReport } from
 import { installTooltips } from "./lib/tooltip";
 import { readTheme } from "./lib/prefs";
 import { translateText } from "./lib/i18n";
-import { CRASH_THEME } from "./lib/tokens";
+import { clearBootCaches, crashThemeOf, requireRootEl } from "./lib/boot-crash";
 import { installI18n } from "./lib/i18n-dom";
 import { installShellScrollGuard } from "./lib/shell-layout";
 import "./styles/index.css";
@@ -29,10 +29,8 @@ installTooltips();
 // so focus and dialogs cannot shift the whole canvas frame.
 installShellScrollGuard();
 
-const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");
-if (!rootEl) {
-  throw new Error("missing generated space root element");
-}
+const rootEl = requireRootEl(
+  document.querySelector<HTMLElement>("[data-generated-space-root]"));
 
 // instead of an empty screen. Inline styles on purpose — this must render even if the stylesheet is part of what
 // went wrong.
@@ -49,8 +47,7 @@ class BootErrorBoundary extends Component<
   override render(): ReactNode {
     if (!this.state.failed) return this.props.children;
     // stylesheet is what broke, values test-locked to tokens.css. Same parser as the app (prefs.readTheme).
-    const dark = readTheme() !== "light";
-    const crash = dark ? CRASH_THEME.dark : CRASH_THEME.light;
+    const crash = crashThemeOf(readTheme());
     const btn = {
       marginTop: 6,
       border: "none",
@@ -92,12 +89,7 @@ class BootErrorBoundary extends Component<
         <button
           type="button"
           onClick={() => {
-            try {
-              window.localStorage.removeItem("canvas-offline-cache");
-              window.localStorage.removeItem("canvas-tool-usage");
-            } catch {
-              /* storage may be unavailable; reload anyway */
-            }
+            clearBootCaches(window.localStorage);
             window.location.reload();
           }}
           style={{ ...btn, marginTop: 0, background: crash.surface, color: crash.text, }}

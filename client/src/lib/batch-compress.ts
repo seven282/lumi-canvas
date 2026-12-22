@@ -1,10 +1,10 @@
 // Batch compress export （批量压缩): every selected picture
 import { hasCardImage } from "./card-layers";
-import { makeZipBlobAsync, type ZipPartEntry } from "./zip-async";
+import { saveZipEntries, type ZipPartEntry } from "./zip-async";
 import { sharedExportImages } from "./image-hash-annotations";
 import { canvasToFormatBlob, formatMeta, type ImageFormat } from "./image-format";
 import { sanitizeFileBase } from "./primitives";
-import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "./save-file";
+import { exportFileName, requestSaveTarget, saveNoticeText } from "./save-file";
 import { drawFlippedImage, flipStateOf } from "./card-flip";
 
 export interface CompressTarget {
@@ -163,7 +163,7 @@ export async function exportBatchCompress(
               /\.[a-z0-9]+$/i,
               `.${formatMeta(encoded.format).ext}`,
             );
-      // Blob part, not bytes: makeZipBlobAsync CRCs it in yielding
+      // Blob part, not bytes: saveZipEntries CRCs it in yielding
       // slices, so big batches never sit in the JS heap at once.
       if (afterBytes + encoded.blob.size > COMPRESS_MAX_TOTAL_BYTES) {
         shared.disposeAll();
@@ -182,7 +182,7 @@ export async function exportBatchCompress(
   if (signal?.aborted) return "已取消批量压缩";
   if (entries.length === 0) return "压缩导出失败，图片没读出来，请再试一次";
   onProgress("正在打包 ZIP…");
-  const result = await saveBlob(await makeZipBlobAsync(entries), filename, target);
+  const result = await saveZipEntries(entries, filename, target);
   const saved = savedPercent(beforeBytes, afterBytes);
   return saveNoticeText(
     result,

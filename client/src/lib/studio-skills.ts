@@ -42,7 +42,7 @@ export const CUSTOM_SKILL_PROMPT_MAX = 2000;
  * unique ids; malformed rows drop instead of rendering. */
 export function parseCustomSkills(raw: string | null): CustomSkill[] {
   try {
-    const v = JSON.parse(raw ?? "[]") as unknown;
+    const v: unknown = JSON.parse(raw ?? "[]");
     if (!Array.isArray(v)) return [];
     const modes = new Set<string>(ASSISTANT_MODES.map(([m]) => m));
     const seen = new Set<string>();

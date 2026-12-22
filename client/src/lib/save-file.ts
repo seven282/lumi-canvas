@@ -8,8 +8,9 @@ import { buildExportFileName, exportNamingOf, type ExportNamingKey } from "./exp
 interface SaveFileHandleLike {
   name: string;
   createWritable(): Promise<{
-    write(data: Blob): Promise<void>;
+    write(data: Blob | Uint8Array): Promise<void>;
     close(): Promise<void>;
+    abort?: () => Promise<void>;
   }>;
 }
 interface SavePickerOptions {
@@ -114,6 +115,24 @@ export async function saveBlob(
   }
   anchorDownload(blob, filename);
   return { status: "downloaded", filename };
+}
+
+/** Review18 #588: streaming writer over a picker target — large
+ *  packs write entry by entry and release each part instead of
+ *  holding the whole ZIP Blob in memory. Null = download fallback
+ *  (caller collects parts, then saveBlob). */
+export async function openSaveWriter(target: SaveTarget): Promise<{
+  write(data: Blob | Uint8Array): Promise<void>;
+  close(): Promise<void>;
+  abort(): Promise<void>;
+} | null> {
+  if (target.kind !== "picker") return null;
+  const writable = await target.handle.createWritable();
+  return {
+    write: (data) => writable.write(data),
+    close: () => writable.close(),
+    abort: async () => { await writable.abort?.().catch(() => {}); },
+  };
 }
 
 export async function saveTextFile(

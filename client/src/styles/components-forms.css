@@ -40,7 +40,7 @@
 
 /* Slider (ui/Slider, v1.6.82): 4px track, 16px thumb (14 dense),
    hit height from --slider-hit* — visual size and touch area are
-   separate; coarse-pointer 44px rule excludes range (chrome.css). */
+   separate; coarse pointers get the full 44px hit height below. */
 .ui-slider {
   -webkit-appearance: none; appearance: none;
   height: var(--slider-hit); background: transparent; cursor: pointer;
@@ -73,6 +73,7 @@
   border: 0.5px solid var(--border); box-shadow: var(--shadow-sm);
 }
 .ui-slider:disabled { cursor: not-allowed; }
+@media (pointer: coarse) { .ui-slider, .ui-slider-dense { height: var(--touch); } }
 /* Select (ui/Select): one chevron, room for it, no native chrome variance between Android WebView / Windows / iOS.
  */
 .ui-select {

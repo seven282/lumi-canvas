@@ -50,8 +50,8 @@ export function ContextMenuItem(props: {
       onClick={props.onClick}
       className={`w-full ${props.danger ? "text-danger" : ""}`}
     >
-      <span className="min-w-0 flex-1 truncate" title={props.label} data-tooltip-text={props.label}>{props.label}</span>
-      {props.hint && (<span className="shrink-0 text-xs text-dim"> {props.hint} </span>)}
+      <span className="u-mf truncate" title={props.label} data-tooltip-text={props.label}>{props.label}</span>
+      {props.hint && (<span className="shrink-0 u-xs-dim"> {props.hint} </span>)}
     </RowButton>
   );
 }

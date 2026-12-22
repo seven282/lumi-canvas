@@ -48,7 +48,7 @@ export function readJson(key: string): unknown {
   const raw = safeGet(key);
   if (raw == null) return null;
   try {
-    return JSON.parse(raw) as unknown;
+    const parsed: unknown = JSON.parse(raw); return parsed;
   } catch {
     return null;
   }

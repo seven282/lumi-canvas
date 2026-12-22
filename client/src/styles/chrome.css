@@ -240,7 +240,8 @@
 .ai-mc { height: var(--ai-chip-h); min-height: var(--ai-chip-h); }
 .ai-mc::after, .ai-cb::after { content: ""; position: absolute; inset: calc(var(--s1) * -1) 0; }
 @media (pointer: coarse) {
-  .ai-sheet .ai-cb { width: var(--s9); height: var(--s9); min-height: var(--s9); }
+  .ai-sheet .ai-cb { width: var(--touch); height: var(--touch); min-height: var(--touch); }
+  .ai-sheet .ai-cb::after { inset: 0; }
   .ai-capsule .ai-tb { width: var(--touch); height: var(--touch); }
   .ui-icon-btn.row-arrow { width: var(--s8); height: var(--s8); min-height: var(--s8); } }
 @media (max-width: 639px) { .mini-raised { bottom: min(calc(var(--ai-sheet-h, 62%) + var(--s2)), calc(100% - var(--spacing) * 36)); } }
