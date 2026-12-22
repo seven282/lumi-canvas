@@ -41,13 +41,13 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
             aria-label="生成队列"
             className="chrome-content-top glass-panel banner-in absolute left-2 right-2 z-panel mx-auto w-105 max-w-gutter r-lg px-4 py-3"
           >
-            <div className="flex items-center gap-2.5">
+            <div className="u-row2.5">
               {batchGen.finished ? (
                 <Check size={ICON_SIZE.md} className="shrink-0 text-success" />
               ) : (
-                <Spinner size={ICON_SIZE.md} className="shrink-0 text-accent" />
+                <Spinner size={ICON_SIZE.md} className="u-ic-ac" />
               )}
-              <p className="min-w-0 flex-1 text-sm font-medium">
+              <p className="u-mf text-sm font-medium">
                 {batchGen.finished
                   ? batchGen.cancelled
                     ? `${batchGen.label}已取消（${batchGen.items.filter((i) => i.status === "done").length}/${batchGen.total} 完成）`
@@ -109,16 +109,16 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
             {queueExpanded && (
               <ul className="scroll-fade-y mt-2 max-h-44 space-y-0.5 overflow-y-auto" aria-label="生成队列明细">
                 {batchGen.items.map((it, idx) => (
-                  <li key={it.key} className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-label hover:bg-surface-2">
+                  <li key={it.key} className="u-row2 rounded-xl px-2 py-1.5 text-label hover:bg-surface-2">
                     <span className="w-5 shrink-0 text-center text-xs tabular-nums text-dim">{idx + 1}</span>
                     {it.status === "running"
-                      ? <Spinner size={ICON_SIZE.sm} className="shrink-0 text-accent" />
+                      ? <Spinner size={ICON_SIZE.sm} className="u-ic-ac" />
                       : it.status === "done"
                         ? <Check size={ICON_SIZE.sm} className="shrink-0 text-success" />
                         : it.status === "failed"
                           ? <AlertTriangle size={ICON_SIZE.sm} className="shrink-0 text-danger" />
-                          : <Clock size={ICON_SIZE.sm} className="shrink-0 text-dim" />}
-                    <span className="min-w-0 flex-1">
+                          : <Clock size={ICON_SIZE.sm} className="u-ic-dim" />}
+                    <span className="u-mf">
                       <span className="block truncate" title={it.title} data-tooltip-text={it.title} data-i18n-ignore>
                         {it.title}
                         {it.priority && (
@@ -149,7 +149,7 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
                       </Button>
                     )}
                     {batchGen.finished && it.status === "failed" && (
-                      <Button variant="ghost" size="sm" className="shrink-0 text-accent"
+                      <Button variant="ghost" size="sm" className="u-ic-ac"
                         aria-label={`重试失败任务「${it.title}」`}
                         onClick={() => void runGenerationQueue(`${batchGen.label}重试`, [{
                           key: it.key, nodeId: it.nodeId, title: it.title,

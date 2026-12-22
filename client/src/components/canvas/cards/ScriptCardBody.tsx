@@ -13,7 +13,7 @@ export function ScriptCardBody(props: {
   const section = (label: string, text: string) => (
     <div>
       <p className="text-label font-medium">{label}</p>
-      <p className="mt-0.5 line-clamp-3 whitespace-pre-wrap text-xs text-dim">
+      <p className="mt-0.5 line-clamp-3 whitespace-pre-wrap u-xs-dim">
         {text || "在属性里填写"}
       </p>
     </div>
@@ -23,7 +23,7 @@ export function ScriptCardBody(props: {
       {section("故事设定", node.data.scriptSetting ?? "")}
       {section("分集大纲", node.data.scriptOutline ?? "")}
       {section("正文", body)}
-      <p className="text-xs text-dim">
+      <p className="u-xs-dim">
         角色 {assets.characters.length} · 场景 {assets.scenes.length} · 道具 {assets.props.length}
         {" · "}{doctor.map((d) => `${d.area}${d.ok ? "✓" : "!"}`).join(" ")}
       </p>

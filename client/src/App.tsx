@@ -261,7 +261,7 @@ export function App() {
       />
       {/* Canvas area: chrome floats above it (top bar / left rail /
           on-demand right panels / zoom / AI capsule). */}
-      <main className="relative min-w-0 flex-1">
+      <main className="relative u-mf">
         <CanvasStage
           {...{
           activeBoardId, activeLayerId, canvasSize, commitTextEdit, connectFromId, connectPreview, copyNodePack,

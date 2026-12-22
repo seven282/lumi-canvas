@@ -35,7 +35,7 @@ export function CardPorts(props: {
           title="拉出连线"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={props.onConnect}
-          className="port no-press port-visible absolute top-1/2 z-raised flex items-center justify-center rounded-full bg-transparent"
+          className="port no-press port-visible absolute top-1/2 z-raised flex u-cc rounded-full bg-transparent"
           style={{ right: 0, width: hit, height: hit, minHeight: 0, transform: "translate(50%, -50%)", }}
         >
           <span

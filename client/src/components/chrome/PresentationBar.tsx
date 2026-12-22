@@ -39,7 +39,7 @@ export const PresentationBar = memo(function PresentationBar(props: {
       >
         <ChevronLeft size={ICON_SIZE.md} />
       </IconButton>
-      <div className="min-w-0 flex-1">
+      <div className="u-mf">
         <p className="truncate text-center text-label font-semibold" title={props.title || "未命名"} data-tooltip-text={props.title || "未命名"} data-i18n-ignore={props.title ? true : undefined}>
           {props.title || "未命名"}
         </p>

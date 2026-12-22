@@ -103,7 +103,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
             onStudioAction={(a, shot, range) => {
               if (editorNode) onStudioAction(a, editorNode, shot, range);
             }}
-            onExport={film.openPreflight} onOpenAi={onOpenAi}
+            onExport={film.openPreflight} onOpenAi={onOpenAi} aiOpen={props.aiOpen}
             showNotice={showNotice}
             tools={{
               edges,

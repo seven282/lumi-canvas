@@ -20,8 +20,8 @@ export function LottieCardBody(props: {
   return (
     <>
           <div className="flex h-full flex-col px-3.5 pb-3 pt-3">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-dim" style={layerVis("text")}>
-              <CirclePlay size={ICON_SIZE.xs} className="shrink-0 text-accent" />
+            <div className="u-row15 text-xs font-medium text-dim" style={layerVis("text")}>
+              <CirclePlay size={ICON_SIZE.xs} className="u-ic-ac" />
               <span className="truncate" title={node.data.category || "Lottie 动画"} data-tooltip-text={node.data.category || "Lottie 动画"}>{node.data.category || "Lottie 动画"}</span>
               {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={ICON_SIZE.badge} /> 卡片锁定</span>}
               {favorite && <FavoriteStar size={ICON_SIZE.xs} label="已收藏" className="ml-auto shrink-0" />}
@@ -35,7 +35,7 @@ export function LottieCardBody(props: {
                   className="absolute inset-0 [&>svg]:h-full [&>svg]:w-full"
                 />
               ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3 text-center text-xs text-dim">
+                <div className="flex h-full flex-col u-cc gap-1.5 px-3 text-center u-xs-dim">
                   <CirclePlay size={ICON_SIZE.lg} strokeWidth={1.6} />
                   选中后点顶栏上传图标，放 Lottie JSON
                 </div>
@@ -55,7 +55,7 @@ export function LottieCardBody(props: {
               >
                 {lottiePlaying ? <Pause size={ICON_SIZE.md} /> : <Play size={ICON_SIZE.md} />}
               </IconButton>
-              <span className="min-w-0 flex-1 truncate text-xs text-dim" title={pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"} data-tooltip-text={pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}>
+              <span className="u-mf truncate u-xs-dim" title={pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"} data-tooltip-text={pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}>
                 {pauseReason === "reduced-motion" && node.imageUrl ? "系统减少动态已暂停，点播放可手动播放" : node.imageUrl ? lottieSummaryOf(node.data) : "AE / LottieFiles 导出的 .json"}
               </span>
             </div>

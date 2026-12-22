@@ -25,18 +25,18 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
     <>
           {/* Empty state */}
           {!opening && !openError && nodes.length === 0 && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 pb-28 pt-16 sm:pb-0">
+            <div className="pointer-events-none absolute inset-0 flex u-cc px-5 pb-28 pt-16 sm:pb-0">
               <div className="pointer-events-auto flex w-full max-w-md flex-col items-center text-center">
                 <div className="flex items-center" aria-hidden="true">
-                  <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium">
+                  <span className="glass-panel stagger-in u-row15 rounded-xl px-3 py-2 text-xs font-medium">
                     <PersonStanding size={ICON_SIZE.sm} className="text-accent" /> 人物卡
                   </span>
                   <span className="empty-link w-7 border-t border-dashed border-edge delay-step-15" />
-                  <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium delay-step-25">
+                  <span className="glass-panel stagger-in u-row15 rounded-xl px-3 py-2 text-xs font-medium delay-step-25">
                     <ImagePlus size={ICON_SIZE.sm} className="text-cat-violet" /> 参考图
                   </span>
                   <span className="empty-link w-7 border-t border-dashed border-edge delay-step-4" />
-                  <span className="glass-panel stagger-in flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium delay-step-5">
+                  <span className="glass-panel stagger-in u-row15 rounded-xl px-3 py-2 text-xs font-medium delay-step-5">
                     <Clapperboard size={ICON_SIZE.sm} className="text-cat-green" /> 镜头卡
                   </span>
                 </div>
@@ -66,7 +66,7 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
                     <Bot size={ICON_SIZE.sm} /> 一句话 AI 建项目
                   </Button>
                 </div>
-                <p className="stagger-in mt-5 flex items-center gap-2 text-xs text-dim delay-step-5">
+                <p className="stagger-in mt-5 u-row2 u-xs-dim delay-step-5">
                   <TextButton
                     tone="dim" size="sm"
                     aria-label="批量导入资产"
@@ -91,7 +91,7 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
           )}
 
           {opening && !openError && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
+            <div className="absolute inset-0 flex flex-col u-cc gap-4 px-6 text-center">
               <div
                 className="flex items-end gap-3"
                 aria-hidden="true"
@@ -114,7 +114,7 @@ export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
             </div>
           )}
           {openError && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
+            <div className="absolute inset-0 flex flex-col u-cc gap-3 px-6 text-center">
               <p className="text-base font-medium">画布没打开</p>
               <p className="max-w-xs text-sm leading-relaxed text-dim">
                 可能是网络问题，你的卡片都还在。点重新加载再试一次。

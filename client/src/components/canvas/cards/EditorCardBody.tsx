@@ -30,12 +30,12 @@ export function EditorCardBody(props: {
   return (
     <div className="flex h-full min-h-0 flex-col gap-2 p-3"
       onPointerDown={(e) => e.stopPropagation()}>
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-card bg-surface-2">
+      <div className="relative min-h-0 flex-1 overflow-hidden u-card2">
         {cover ? (
           <img src={cover} alt="剪辑封面预览"
             className="h-full w-full object-contain" loading="lazy" decoding="async" />
         ) : (
-          <p className="flex h-full items-center justify-center text-sm text-dim">
+          <p className="flex h-full u-cc text-sm text-dim">
             {clips.length ? "镜头还没有素材" : "先在画布上加镜头卡"}
           </p>
         )}
@@ -43,9 +43,9 @@ export function EditorCardBody(props: {
           {clips.length} 镜 · {fmt(total)}
         </span>
       </div>
-      <div className="flex items-center gap-2">
-        <Film size={ICON_SIZE.sm} className="shrink-0 text-accent" />
-        <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-xs text-dim">
+      <div className="u-row2">
+        <Film size={ICON_SIZE.sm} className="u-ic-ac" />
+        <span className="u-mf truncate u-xs-dim" title={`真视频 ${video} · 图片动画 ${image}`}>
           真视频 {video} · 图片动画 {image}
           {clips.length - video - image > 0
             ? ` · 缺失 ${clips.length - video - image}` : ""}

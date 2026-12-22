@@ -47,7 +47,7 @@ export function CardTopBar(input: CardTopBarProps) {
             className="dark-bar node-toolbar-in relative flex items-center gap-0.5 whitespace-nowrap rounded-card p-1"
             style={{ maxWidth: (props.canvasW - 80) / (props.viewportK * barCounter), }}
           >
-            <ScrollRow label="卡片操作" tone="dark" size="sm" className="min-w-0 flex-1" contentClassName="items-center gap-0.5">
+            <ScrollRow label="卡片操作" tone="dark" size="sm" className="u-mf" contentClassName="items-center gap-0.5">
               <CardTopBarTextGroup {...input} />
               {isShape && (
                 <>

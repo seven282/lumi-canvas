@@ -89,7 +89,7 @@ export function ShortcutPanel(props: {
         <dl className="mt-2 space-y-1 text-sm">
           {SHORTCUT_ACTIONS.map((action) => (
             <div key={action.key} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-surface-2" >
-              <dt className="min-w-0 flex-1 text-dim">
+              <dt className="u-mf text-dim">
                 {action.label}
               </dt>
               <dd className="shrink-0">
@@ -123,7 +123,7 @@ export function ShortcutPanel(props: {
               <dt className="w-44 shrink-0">
                 <span className="kbd">{key}</span>
               </dt>
-              <dd className="min-w-0 flex-1 text-dim">{desc}</dd>
+              <dd className="u-mf text-dim">{desc}</dd>
             </div>
           ))}
         </dl>

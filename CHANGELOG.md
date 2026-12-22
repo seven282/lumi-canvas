@@ -4,6 +4,49 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.93] - 2026-12-22
+
+### 代码审查第 18 轮（35 项批准修复）
+
+- 数据/安全：整板导出（项目 JSON/文档/画布 PNG/ZIP）截断态
+  分页拉全，拉不全拒绝导出不产残缺备份；Veo 下载首跳验
+  origin，key 不发往厂商返回的任意 https；auxImages 内嵌
+  blobKey 过形状门禁，subjectAsset/auxImages 进服务端
+  身份字段不随复制旅行；insertFromLibrary 主体+辅助图+
+  连线一次 batch 原子落地；retention/审计/快照预算按
+  项目分桶，manual 快照全局 192MB 软上限拒绝新建，全局
+  裁剪逐项目写审计；ZIP 导入条目数/重名/压缩条目守卫；
+  nodesToOut 每行只解析一次 data。
+- 导出/性能：资产包等 ZIP 流式写出（保存选择器在点击
+  手势内先取，Windows 不丢手势），逐条目释放；FilmCraft
+  交接包素材 4 并发拉取保序；图生视频轮询关对话框即停、
+  失败退避、同任务去重；图片导入大图不再先全量 base64；
+  成片音频混入失败点名警告不再静默无声；小地图 rAF
+  合并重绘、拖拽吸附间隔拖拽开始读一次、资产/素材列表
+  visibleLimit 按项目/筛选重置封顶。
+- 兼容/无障碍：节目监视器容器查询单位改 JS 量测（旧
+  WebView 回退）；Slider 与 AI 头部图标钮粗指针 44px；
+  全屏剪辑区 aria-modal+焦点陷阱/恢复；lint 新增容器
+  单位/transform 回退/触控/根目录白名单/截断 tooltip/
+  入口登记（12 项）/MenuItem/tsx 中文行只降棘轮；手写
+  Spinner 14→11、Badge 8→7、类型逃逸 34→19、tests any
+  40→31、>500 行文件 10 个封顶、根目录调试残留删除。
+- 覆盖率改 bun lcov 可执行行/函数口径（未触达文件 0%+
+  估计分母披露），单文件下限扩到 board-cas/
+  shared-snapshot。实测（lcov 可执行行/函数）：总量
+  53.96%/71.25%（距 95% 差 41.04pp，未达标）、核心
+  84.58%/91.97%、components 22.61%/24.14%、hooks
+  26.95%/33.98%、server/actions 94.34%/97.66%、
+  server-all 92.81%/91.20%、entry 72.67%/14.29%；
+  下限按实测-0.5 重置只升不降，分批补测继续。1510
+  项测试全过，新增 10 项行为测试（无源码字符串断言）。
+- 预算只降不升：重复 utility 规格迁 CSS 命名类置换
+  新增逻辑，JS 实测 1,627,757B（上限 1,630,000B）、
+  CSS 108,430B（上限 108,500B），gzip 预算内，预算
+  不变；清理 scaffold 重新引入的 recharts/zod 声明与
+  被剥离的 package.json version/license（bun.lock 与
+  file: 依赖残留同步时清理）。
+
 ## [1.6.92] - 2026-12-22
 
 ### Esc / 系统中断取消进行中的手势

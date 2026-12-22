@@ -49,14 +49,14 @@ export function BatchCompressDialog(props: {
       <DialogPanel compact scroll maxHeight="92%">
         <DialogHeader
           title={<>
-            <Minimize2 size={ICON_SIZE.md} className="shrink-0 text-accent" />
+            <Minimize2 size={ICON_SIZE.md} className="u-ic-ac" />
             批量压缩
           </>}
           subtitle={`所选 ${props.targets.length} 张 · ${images.length} 张有图 · 打包 ZIP，原图不动`}
           onClose={props.onClose}
           closeLabel="关闭批量压缩"
         />
-        <p className="mt-1 text-xs text-dim">JPEG 不保留透明（垫白底），透明图选 WebP/PNG。</p>
+        <p className="mt-1 u-xs-dim">JPEG 不保留透明（垫白底），透明图选 WebP/PNG。</p>
         <div className="ui-chip-row-lg" role="group" aria-label="批量压缩预设">
           {COMPRESS_PRESETS.map((preset) => (
             <Chip
@@ -73,7 +73,7 @@ export function BatchCompressDialog(props: {
           ))}
         </div>
         <div className="ui-chip-row" role="group" aria-label="批量压缩长边上限">
-          <span className="text-xs text-dim">长边</span>
+          <span className="u-xs-dim">长边</span>
           {COMPRESS_MAX_EDGES.map((edge) => (
             <Chip
               key={edge.label}
@@ -85,7 +85,7 @@ export function BatchCompressDialog(props: {
           ))}
         </div>
         <div className="ui-chip-row" role="group" aria-label="批量压缩格式">
-          <span className="text-xs text-dim">格式</span>
+          <span className="u-xs-dim">格式</span>
           {IMAGE_FORMATS.map((format) => (
             <Chip
               key={format.key}
@@ -96,7 +96,7 @@ export function BatchCompressDialog(props: {
             />
           ))}
         </div>
-        <label className="mt-3 flex items-center gap-2 text-xs text-dim">
+        <label className="mt-3 u-row2 u-xs-dim">
           质量 {settings.quality}
           <Slider min={40} max={98} step={1} value={settings.quality} disabled={settings.format === "png"} label="批量压缩质量" onChange={(v) => patch({ quality: v })} />
         </label>

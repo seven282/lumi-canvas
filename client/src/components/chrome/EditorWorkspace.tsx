@@ -26,6 +26,7 @@ import {
   fmt, type EditorTools, type FitMode, type SelType,
 } from "../editor/shared";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
+import { useDialogKeyboard } from "../ui/Dialog";
 
 export function EditorWorkspace(props: {
   shots: CanvasNode[]; nodes: CanvasNode[]; edges: CanvasEdge[];
@@ -40,7 +41,7 @@ export function EditorWorkspace(props: {
   onBatchShotData: (u: { shot: CanvasNode; patch: StringMap }[]) => void;
   onStudioAction: (a: StudioAction, shot?: CanvasNode,
     range?: [number, number]) => void;
-  onExport: () => void; onOpenAi: () => void;
+  onExport: () => void; onOpenAi: () => void; aiOpen?: boolean;
   showNotice: (msg: string) => void;
   tools: EditorTools;
 }) {
@@ -58,7 +59,10 @@ export function EditorWorkspace(props: {
   const [showTools, setShowTools] = useState(false);
   const [showFilmCraft, setShowFilmCraft] = useState(false);
   const [previewNode, setPreviewNode] = useState<CanvasNode | null>(null);
-  const rootRef = useRef<HTMLDivElement | null>(null);
+  // AI sheet lives outside this dialog: pause the trap while
+  // it is open so Tab is not pulled back into the editor.
+  const rootRef = useDialogKeyboard(props.onClose,
+    { enabled: !props.aiOpen, skipRestoreWhenDisabled: true });
   const sel = clips.find((c) => c.shot.id === props.selectedId) ??
     clips[0] ?? null;
   const aspect = useMemo(() => deriveProjectAspect(
@@ -137,18 +141,18 @@ export function EditorWorkspace(props: {
     (side === "mat" ? "border-r border-border md:w-60"
       : "border-l border-border md:w-64");
   return (
-    <div ref={rootRef} role="dialog" aria-label="独立剪辑工作区"
+    <div ref={rootRef} role="dialog" aria-modal="true" tabIndex={-1} aria-label="独立剪辑工作区"
       className="fixed inset-0 z-dialog flex flex-col bg-bg text-text">
       <header className="flex min-h-11 items-center gap-1.5 border-b border-border px-2 py-1">
         <IconButton size={44} aria-label="返回画布（保留位置与选中）"
           onClick={props.onClose}>
           <ArrowLeft size={ICON_SIZE.md} /></IconButton>
-        <Film size={ICON_SIZE.sm} className="shrink-0 text-accent" />
-        <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-label font-medium">
+        <Film size={ICON_SIZE.sm} className="u-ic-ac" />
+        <span className="u-mf truncate text-label font-medium" title={`${props.boardName || "剪辑"} · ${clips.length} 镜`}>
           {props.boardName || "剪辑"} · {clips.length} 镜 · {fmt(total)}
           {" "}· {aspect.key}
         </span>
-        <span className="hidden text-xs text-dim sm:inline"
+        <span className="hidden u-xs-dim sm:inline"
           aria-label="保存状态">
           {props.mutating ? "保存中…" : "已保存"}</span>
         <IconButton size={44} aria-label="撤销"
@@ -176,7 +180,7 @@ export function EditorWorkspace(props: {
             onPickClip={(id, start) => pickClip(id, start, "video")}
             onUpdateShotData={props.onUpdateShotData} />
         </aside>
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex u-mf flex-col">
           <ProgramMonitor sel={sel} previewNode={previewNode}
             aspect={aspect} fit={fit} onFit={setFit}
             onAspect={onAspect} safe={safe}

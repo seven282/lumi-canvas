@@ -31,7 +31,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
             aria-label="重复图片检测结果"
             className="chrome-content-top glass-panel list-in absolute inset-x-3 z-panel flex max-h-sheet-md flex-col r-xl sm:inset-x-auto sm:right-4 sm:w-90"
           >
-            <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+            <div className="u-row2 border-b border-border px-4 py-3">
               <CopyCheck size={ICON_SIZE.md} className="text-cat-rose" />
               <h2 className="flex-1 text-body font-semibold tracking-tight">
                 重复图片
@@ -68,7 +68,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                   )[0];
                   const keeperId = duplicateKeeper[gi] ?? suggested?.id ?? group[0]?.id;
                   return (
-                  <div key={gi} className="mb-3 rounded-card bg-surface-2 p-3" >
+                  <div key={gi} className="mb-3 u-card2 p-3" >
                     <p className="field-label">
                       第 {gi + 1} 组 · {group.length} 张 · {dupGroup.label} · 相似度 {dupGroup.similarity}% · 点「保留」选合并到哪张
                     </p>
@@ -103,7 +103,7 @@ export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
                                 className={`h-18 w-18 rounded-xl object-cover ${keeperId === n.id ? "ring-2 ring-accent" : ""}`}
                               />
                             )}
-                            <span className="mt-1 block truncate text-xs text-dim" title={n.title || "未命名"} data-tooltip-text={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
+                            <span className="mt-1 block truncate u-xs-dim" title={n.title || "未命名"} data-tooltip-text={n.title || "未命名"} data-i18n-ignore={n.title ? true : undefined}>
                               {n.title || "未命名"}
                             </span>
                           </TileButton>

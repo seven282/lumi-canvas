@@ -41,7 +41,7 @@ export function GenericCardBody(input: {
     <>
           <>
         {hasMeta && (
-        <div className="flex items-center gap-1.5 px-3.5 pt-3 text-xs font-medium text-dim" style={layerVis("text")}>
+        <div className="u-row15 px-3.5 pt-3 text-xs font-medium text-dim" style={layerVis("text")}>
           {(node.kind === "character" || node.kind === "subject") && node.data.role && (
             <span className="truncate" title={node.data.role} data-tooltip-text={node.data.role}>{node.data.role}</span>
           )}
@@ -76,7 +76,7 @@ export function GenericCardBody(input: {
               角度 {props.slotCount}/4
             </span>
           )}
-          {isPinned(node) && (<Pin size={ICON_SIZE.xs} className="shrink-0 text-accent" aria-label="已置顶" />)}
+          {isPinned(node) && (<Pin size={ICON_SIZE.xs} className="u-ic-ac" aria-label="已置顶" />)}
           {node.kind === "ipadapter" && (
             <span className="ml-auto tabular-nums">权重 {node.data.weight || "0.8"}</span>
           )}
@@ -146,7 +146,7 @@ export function GenericCardBody(input: {
               )}
             </div>
           ) : (
-            <div data-i18n-force className={`mx-3.5 flex min-h-22 flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border bg-surface-2 px-3 text-center text-xs text-dim ${hasMeta ? "mt-2.5" : "mt-3.5"}`} style={layerVis("image")}>
+            <div data-i18n-force className={`mx-3.5 flex min-h-22 flex-1 flex-col u-cc gap-1.5 rounded-xl border border-dashed border-border bg-surface-2 px-3 text-center u-xs-dim ${hasMeta ? "mt-2.5" : "mt-3.5"}`} style={layerVis("image")}>
               <ImagePlus size={ICON_SIZE.lg} strokeWidth={1.6} />
               {node.kind === "subject"
                 ? "点顶栏上传主体图或生成"
@@ -169,7 +169,7 @@ export function GenericCardBody(input: {
           </div>
         )}
         {props.generating && (
-          <div data-i18n-force className="mx-3.5 mt-2.5 flex items-center gap-2 rounded-xl bg-accent-soft px-3 py-2 text-xs font-medium text-accent">
+          <div data-i18n-force className="mx-3.5 mt-2.5 u-row2 rounded-xl bg-accent-soft px-3 py-2 text-xs font-medium text-accent">
             <Spinner size={ICON_SIZE.sm} />
             AI 生成中…
           </div>

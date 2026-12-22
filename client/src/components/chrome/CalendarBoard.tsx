@@ -31,18 +31,18 @@ export function CalendarBoard(props: {
     const state = dueState(node.data, today);
     const status = cardStatusOf(node.data);
     return (
-      <li key={node.id} className="flex items-center gap-2 rounded-xl bg-surface p-2 shadow-sm">
+      <li key={node.id} className="u-row2 rounded-xl bg-surface p-2 shadow-sm">
         <RowButton
           aria-label={`定位到卡片 ${node.title || KIND_META[node.kind].label}`}
           variant="bare" className="flex-1 min-w-0 gap-1.5"
           onClick={() => props.onLocate(node)}
         >
-          <span className="shrink-0 text-dim">{KIND_META[node.kind].icon}</span>
-          <span className="min-w-0 flex-1">
+          <span className="u-ic-dim">{KIND_META[node.kind].icon}</span>
+          <span className="u-mf">
             <span className="block truncate text-label font-medium" title={node.title || KIND_META[node.kind].label} data-tooltip-text={node.title || KIND_META[node.kind].label} data-i18n-ignore={node.title ? true : undefined}>
               {node.title || KIND_META[node.kind].label}
             </span>
-            <span className="block text-xs text-dim">
+            <span className="block u-xs-dim">
               {status ? `${status.label} · ` : ""}
               {dueLabel(node.data, today) || "未排期"}
             </span>
@@ -60,7 +60,7 @@ export function CalendarBoard(props: {
           />
         )}
         {!props.readOnly && action === "assign" && (
-          <Button variant="ghost" size="sm" className="shrink-0 text-accent"
+          <Button variant="ghost" size="sm" className="u-ic-ac"
             aria-label={`把 ${node.title || "卡片"} 排到 ${selectedDay}`}
             onClick={() => props.onSetDue(node, selectedDay)}
           >
@@ -76,7 +76,7 @@ export function CalendarBoard(props: {
         <DialogHeader
           title={
             <>
-              <CalendarDays size={ICON_SIZE.md} className="shrink-0 text-accent" />
+              <CalendarDays size={ICON_SIZE.md} className="u-ic-ac" />
               日历视图
             </>
           }
@@ -84,7 +84,7 @@ export function CalendarBoard(props: {
           onClose={props.onClose}
           closeLabel="关闭日历视图"
         />
-        <div className="mt-3 flex items-center gap-1.5">
+        <div className="mt-3 u-row15">
           <IconButton  aria-label="上个月"
             variant="surface" size={32} className="justify-center"
             onClick={() => setMonth((m) => shiftMonth(m, -1))}>
@@ -113,7 +113,7 @@ export function CalendarBoard(props: {
               aria-label={`${day.key}${day.isToday ? "，今天" : ""}，${day.cards.length} 张卡${day.overdueCount ? `，${day.overdueCount} 张逾期` : ""}`}
               aria-pressed={selectedDay === day.key}
               onClick={() => setSelectedDay(day.key)}
-              variant={selectedDay === day.key ? "accent" : day.isToday ? "accentSoft" : "surface"} className={`flex min-h-11.5 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-label ${day.inMonth ? "" : "opacity-40"}`}
+              variant={selectedDay === day.key ? "accent" : day.isToday ? "accentSoft" : "surface"} className={`flex min-h-11.5 flex-col u-cc gap-0.5 rounded-xl px-0.5 py-1 text-label ${day.inMonth ? "" : "opacity-40"}`}
             >
               <span className="tabular-nums">{day.day}</span>
               {day.cards.length > 0 && (
@@ -141,7 +141,7 @@ export function CalendarBoard(props: {
               <ul className="mt-1.5 flex flex-col gap-1.5">
                 {undated.slice(0, 20).map((n) => row(n, "assign"))}
               </ul>
-              {undated.length > 20 && (<p className="py-1 text-xs text-dim">只列前 20 张，其余在画布上右键设截止日期。</p>)}
+              {undated.length > 20 && (<p className="py-1 u-xs-dim">只列前 20 张，其余在画布上右键设截止日期。</p>)}
             </>
           )}
         </div>

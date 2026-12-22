@@ -33,7 +33,7 @@ export function SafeImage(props: {
   if (!props.src || failed) {
     return (
       <div
-        className={`${props.className ?? ""} flex flex-col items-center justify-center gap-1.5 bg-surface-2 px-2 text-center text-dim`}
+        className={`${props.className ?? ""} flex flex-col u-cc gap-1.5 bg-surface-2 px-2 text-center text-dim`}
         style={{ minHeight: props.compact ? 40 : 120 }}
         role="img"
         aria-label={props.alt || "图片没加载出来"}

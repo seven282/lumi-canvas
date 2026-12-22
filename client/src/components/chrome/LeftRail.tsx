@@ -293,12 +293,12 @@ export const LeftRail = memo(function LeftRail(props: {
                       </MenuItem>
                       <MenuGroup>适配器（ComfyUI）</MenuGroup>
                       <MenuItem type="button" role="menuitem" aria-label="新建 IP-Adapter 节点"  onClick={() => { setShowMoreTools(false); addNode("ipadapter"); }}>
-                        <Blend size={ICON_SIZE.md} className="shrink-0 text-dim" /> IP-Adapter
+                        <Blend size={ICON_SIZE.md} className="u-ic-dim" /> IP-Adapter
                         <span className="menu-hint">参考图风格迁移</span>
 
                       </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建 InstantID 节点"  onClick={() => { setShowMoreTools(false); addNode("instantid"); }}>
-                        <ScanFace size={ICON_SIZE.md} className="shrink-0 text-dim" /> InstantID
+                        <ScanFace size={ICON_SIZE.md} className="u-ic-dim" /> InstantID
                         <span className="menu-hint">人脸一致性</span>
 
                       </MenuItem>

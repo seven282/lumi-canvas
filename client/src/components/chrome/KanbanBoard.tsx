@@ -31,7 +31,7 @@ export function KanbanBoard(props: {
         <DialogHeader
           title={
             <>
-              <SquareKanban size={ICON_SIZE.md} className="shrink-0 text-accent" />
+              <SquareKanban size={ICON_SIZE.md} className="u-ic-ac" />
               看板视图
             </>
           }
@@ -50,9 +50,9 @@ export function KanbanBoard(props: {
               <section
                 key={column.key}
                 aria-label={`${column.label}列，共 ${column.cards.length} 张`}
-                className="flex min-w-0 flex-col self-start rounded-card bg-surface-2 p-2"
+                className="flex min-w-0 flex-col self-start u-card2 p-2"
               >
-                <header className={`flex items-center gap-1.5 px-1 pt-0.5 ${column.cards.length ? "pb-2" : "pb-0.5"}`}>
+                <header className={`u-row15 px-1 pt-0.5 ${column.cards.length ? "pb-2" : "pb-0.5"}`}>
                   <span
                     aria-hidden="true"
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -82,10 +82,10 @@ export function KanbanBoard(props: {
                           variant="bare" className="min-w-0 w-full gap-1.5"
                           onClick={() => props.onLocate(node)}
                         >
-                          <span className="shrink-0 text-dim">
+                          <span className="u-ic-dim">
                             {KIND_META[node.kind].icon}
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-label font-medium" title={node.title || KIND_META[node.kind].label} data-tooltip-text={node.title || KIND_META[node.kind].label} data-i18n-ignore={node.title ? true : undefined}>
+                          <span className="u-mf truncate text-label font-medium" title={node.title || KIND_META[node.kind].label} data-tooltip-text={node.title || KIND_META[node.kind].label} data-i18n-ignore={node.title ? true : undefined}>
                             {node.title || KIND_META[node.kind].label}
                           </span>
                         </RowButton>
@@ -111,7 +111,7 @@ export function KanbanBoard(props: {
                             </IconButton>
                             <DateField
                               ariaLabel={`设置 ${node.title || "卡片"} 的截止日期`}
-                              className="min-w-0 flex-1 justify-center"
+                              className="u-mf justify-center"
                               value={dueOf(node.data)}
                               onChange={(v) => props.onSetDue(node, v)}
                             />

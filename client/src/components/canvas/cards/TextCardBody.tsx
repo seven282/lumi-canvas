@@ -152,12 +152,12 @@ function TaskListText(props: {
                   : ""
               }`}
             >
-              <span className={`mt-[0.18em] flex h-[1.05em] w-[1.05em] items-center justify-center rounded-[0.3em] border ${task.done ? "border-transparent bg-accent text-on-accent" : "border-edge bg-surface text-transparent"}`}>
+              <span className={`mt-[0.18em] flex h-[1.05em] w-[1.05em] u-cc rounded-[0.3em] border ${task.done ? "border-transparent bg-accent text-on-accent" : "border-edge bg-surface text-transparent"}`}>
                 <Check size="0.85em" strokeWidth={3} aria-hidden="true" />
               </span>
             </Pressable>
             <span
-              className={`min-w-0 flex-1 ${task.done ? "line-through opacity-55" : ""}`}
+              className={`u-mf ${task.done ? "line-through opacity-55" : ""}`}
             >
               <LinkifiedText text={task.label} onBlocked={props.onBlocked} />
             </span>

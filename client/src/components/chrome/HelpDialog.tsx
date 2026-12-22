@@ -98,7 +98,7 @@ export const HelpDialog = memo(function HelpDialog(props: {
                 />
               </div>
               {searching && (
-                <p className="mt-2 text-xs text-dim" role="status">
+                <p className="mt-2 u-xs-dim" role="status">
                   {hitCount > 0 ? `找到 ${hitCount} 条` : "没有匹配的帮助条目"}
                 </p>
               )}
@@ -151,10 +151,10 @@ export const HelpDialog = memo(function HelpDialog(props: {
               )}
               {/* 关于 (item 87): version lives here instead of a
                   更多 menu row that only toasted it. */}
-              <p className="mt-4 text-center text-xs text-dim">
+              <p className="mt-4 text-center u-xs-dim">
                 无限画布工作台 v{APP_VERSION} · 本版：{APP_RELEASE_NOTE}
               </p>
-              <p className="mt-1 text-center text-xs text-dim">
+              <p className="mt-1 text-center u-xs-dim">
                 © 2026 Junyu Ning · 双许可：AGPL-3.0 + 商用授权（闭源/SaaS 商用须单独授权）
               </p>
             </DialogPanel>

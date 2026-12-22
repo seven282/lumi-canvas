@@ -20,7 +20,7 @@ export function ShapeCardBody(props: {
               </div>
             )}
             {(node.data.label ?? "").trim() && shapeStyle.shapeType !== "line" && shapeStyle.shapeType !== "arrow" && (
-              <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center px-4 text-center text-body font-semibold" style={{ color: "var(--text)", zIndex: zOf("text"), opacity: layerMap.get("text")?.opacity ?? 1, visibility: layerMap.get("text")?.hidden ? "hidden" : "visible" }}>
+              <div aria-hidden="true" className="absolute inset-0 flex u-cc px-4 text-center text-body font-semibold" style={{ color: "var(--text)", zIndex: zOf("text"), opacity: layerMap.get("text")?.opacity ?? 1, visibility: layerMap.get("text")?.hidden ? "hidden" : "visible" }}>
                 {node.data.label}
               </div>
             )}

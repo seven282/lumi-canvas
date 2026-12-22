@@ -28,6 +28,10 @@ export function GanttBoard(props: {
   const model = ganttModel(props.nodes, today);
   // render in slices like the asset list (150) and answer every row's dependency questions from one index.
   const [visibleLimit, setVisibleLimit] = useState(150);
+  // #614: new board starts from the first slice; cap 600 rows.
+  const boardKey = props.nodes[0]?.boardId ?? 0;
+  const [limitKey, setLimitKey] = useState(boardKey);
+  if (limitKey !== boardKey) { setLimitKey(boardKey); setVisibleLimit(150); }
   // 474: picker mounts per clicked row only (search, ≤50), not rows×cards.
   const [pickerFor, setPickerFor] = useState<number | null>(null);
   const [pickerQuery, setPickerQuery] = useState("");
@@ -37,7 +41,7 @@ export function GanttBoard(props: {
   const milestones = milestoneState(props.nodes, today);
   const titleOf = (node: CanvasNode) => node.title || KIND_META[node.kind].label;
   const dateInput = (node: CanvasNode, field: "start" | "due", value: string) => (
-    <span className="flex items-center gap-1 text-xs text-dim">
+    <span className="flex items-center gap-1 u-xs-dim">
       {field === "start" ? "开始" : "截止"}
       <DateField
         ariaLabel={`改 ${titleOf(node)} 的${field === "start" ? "开始" : "截止"}日期`}
@@ -60,7 +64,7 @@ export function GanttBoard(props: {
         <DialogHeader
           title={
             <>
-              <ChartGantt size={ICON_SIZE.md} className="shrink-0 text-accent" />
+              <ChartGantt size={ICON_SIZE.md} className="u-ic-ac" />
               甘特图
             </>
           }
@@ -98,7 +102,7 @@ export function GanttBoard(props: {
                           variant="bare" className="min-w-0 gap-1.5"
                           onClick={() => props.onLocate(node)}
                         >
-                          <span className="shrink-0 text-dim">{KIND_META[node.kind].icon}</span>
+                          <span className="u-ic-dim">{KIND_META[node.kind].icon}</span>
                           <span className="max-w-45 truncate text-label font-medium" title={titleOf(node)} data-tooltip-text={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
                         </RowButton>
                         <span className="ui-num-dim">
@@ -111,7 +115,7 @@ export function GanttBoard(props: {
                             被「{dep.blockers.map(titleOf).join("、")}」挡住
                           </Badge>
                         )}
-                        {waiting.length > 0 && (<span className="text-xs text-dim"> {waiting.length} 张卡等它 </span>)}
+                        {waiting.length > 0 && (<span className="u-xs-dim"> {waiting.length} 张卡等它 </span>)}
                         {critical.ids.has(node.id) && (
                           <Badge tone="danger">
                             关键路径
@@ -163,7 +167,7 @@ export function GanttBoard(props: {
                             里程碑
                           </ToggleChip>
                           <span className="flex flex-wrap items-center gap-1">
-                            <Link2 size={ICON_SIZE.xs} className="shrink-0 text-dim" aria-hidden="true" />
+                            <Link2 size={ICON_SIZE.xs} className="u-ic-dim" aria-hidden="true" />
                             {dep.deps.map((d) => (
                               <span key={d.id} className="flex items-center gap-0.5 rounded-full bg-surface-2 py-0.5 pl-2 pr-1 text-caption">
                                 先做「{titleOf(d)}」
@@ -218,7 +222,7 @@ export function GanttBoard(props: {
                                       <RowButton
                                         key={c.id} variant="bare"
                                         aria-label={`把 ${titleOf(c)} 设为 ${titleOf(node)} 的前置卡`}
-                                        className="overflow-hidden text-ellipsis whitespace-nowrap px-2 py-1 text-left text-xs"
+                                        className="truncate px-2 py-1 text-left text-xs" title={titleOf(c)}
                                         onClick={() => {
                                           setPickerFor(null);
                                           props.onSetData(node, { dependsOn: serializeDeps([...dep.deps.map((x) => x.id), c.id]) });
@@ -238,10 +242,10 @@ export function GanttBoard(props: {
                   );
                 })}
               </ul>
-              {model.rows.length > visibleLimit && (
+              {model.rows.length > visibleLimit && visibleLimit < 600 && (
                 <Button variant="ghost" size="sm" className="mt-2 w-full text-dim hover:text-text"
                   aria-label="显示更多甘特行"
-                  onClick={() => setVisibleLimit((v) => v + 150)}
+                  onClick={() => setVisibleLimit((v) => Math.min(600, v + 150))}
                 >
                   显示更多（已显示 {visibleLimit} / 共 {model.rows.length} 张）
                 </Button>
@@ -259,14 +263,14 @@ export function GanttBoard(props: {
                       variant="bare" className="flex-1 min-w-0 gap-1.5"
                       onClick={() => props.onLocate(node)}
                     >
-                      <span className="shrink-0 text-dim">{KIND_META[node.kind].icon}</span>
+                      <span className="u-ic-dim">{KIND_META[node.kind].icon}</span>
                       <span className="truncate text-label font-medium" title={titleOf(node)} data-tooltip-text={titleOf(node)} data-i18n-ignore={node.title ? true : undefined}>{titleOf(node)}</span>
                     </RowButton>
                     {!props.readOnly && dateInput(node, "due", "")}
                   </li>
                 ))}
               </ul>
-              {model.unscheduled.length > 20 && (<p className="py-1 text-xs text-dim">只列前 20 张，其余在日历视图排期。</p>)}
+              {model.unscheduled.length > 20 && (<p className="py-1 u-xs-dim">只列前 20 张，其余在日历视图排期。</p>)}
             </>
           )}
         </div>
