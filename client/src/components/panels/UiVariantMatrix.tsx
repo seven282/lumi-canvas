@@ -9,12 +9,12 @@ export function UiVariantMatrix(props: { design: UiDesign }) {
   const rows = variantMatrix(props.design);
   return (
     <div
-      className="rounded-card bg-surface-2 px-3 py-2.5"
+      className="u-card2 px-3 py-2.5"
       role="group"
       aria-label="组件变体矩阵"
     >
       <p className="ui-row-title">
-        <Shapes size={ICON_SIZE.xs} className="shrink-0 text-accent" />
+        <Shapes size={ICON_SIZE.xs} className="u-ic-ac" />
         组件变体矩阵
       </p>
       {rows.length === 0 ? (

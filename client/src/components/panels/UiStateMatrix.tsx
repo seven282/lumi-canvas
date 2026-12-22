@@ -9,12 +9,12 @@ export function UiStateMatrix(props: { design: UiDesign }) {
   const rows = stateMatrix(props.design);
   return (
     <div
-      className="rounded-card bg-surface-2 px-3 py-2.5"
+      className="u-card2 px-3 py-2.5"
       role="group"
       aria-label="组件状态矩阵"
     >
       <p className="ui-row-title">
-        <LayoutGrid size={ICON_SIZE.xs} className="shrink-0 text-accent" />
+        <LayoutGrid size={ICON_SIZE.xs} className="u-ic-ac" />
         组件状态矩阵
       </p>
       {rows.length === 0 ? (

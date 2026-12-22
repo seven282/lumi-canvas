@@ -52,7 +52,7 @@ export function ChipRow(props: {
   return (
     <div>
       <p className="pb-1.5 text-xs font-medium text-dim">{props.label}</p>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={props.label}>
+      <div className="u-wrap15" role="group" aria-label={props.label}>
         {props.children}
       </div>
     </div>

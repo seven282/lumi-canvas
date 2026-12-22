@@ -57,8 +57,8 @@ export function TimelineVoice(props: {
   return (
     <div className="px-3.5 pt-2" role="group" aria-label="镜头时长分布与配音稿导出">
       <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-dim">
-        <BarChart3 size={ICON_SIZE.xs} className="shrink-0 text-accent" />
-        <span className="min-w-0 flex-1">
+        <BarChart3 size={ICON_SIZE.xs} className="u-ic-ac" />
+        <span className="u-mf">
           时长分布：{dist.verdict}
           {dist.unsetCount > 0 ? `（${dist.unsetCount} 镜没填时长）` : ""}
         </span>
@@ -70,7 +70,7 @@ export function TimelineVoice(props: {
           <AudioLines size={ICON_SIZE.xs} />
           {exporting === "txt" ? "导出中…" : "配音稿 TXT"}
         </Button>
-        <Button variant="ghost" size="sm" className="shrink-0 text-accent"
+        <Button variant="ghost" size="sm" className="u-ic-ac"
           aria-label="导出配音稿 Markdown"
           disabled={exporting != null}
           onClick={() => void exportScript("md")}
@@ -80,7 +80,7 @@ export function TimelineVoice(props: {
       </p>
       <div className="mt-1.5 flex items-end gap-2" aria-label="各时长区间镜头数">
         {dist.buckets.map((bucket) => (
-          <div key={bucket.label} className="flex min-w-0 flex-1 flex-col items-center gap-0.5">
+          <div key={bucket.label} className="flex u-mf flex-col items-center gap-0.5">
             <span className="ui-num-dim">
               {bucket.count} 镜
             </span>
@@ -92,7 +92,7 @@ export function TimelineVoice(props: {
                 opacity: bucket.count ? 0.45 + bucket.share * 0.55 : 0.15,
               }}
             />
-            <span className="w-full truncate text-center text-xs text-dim" title={bucket.label} data-tooltip-text={bucket.label}>
+            <span className="w-full truncate text-center u-xs-dim" title={bucket.label} data-tooltip-text={bucket.label}>
               {bucket.label}
             </span>
           </div>

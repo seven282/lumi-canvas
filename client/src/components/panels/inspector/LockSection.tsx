@@ -32,7 +32,7 @@ export function LockSection(input: {
             open={lockOpen}
             onToggle={() => setLockOpen((o) => !o)}
           >
-            <div className="flex items-center gap-2">
+            <div className="u-row2">
               <Lock size={ICON_SIZE.sm} className={locked ? "text-accent" : "text-dim"} />
               <p className="flex-1 text-sm font-semibold">
                 {locked ? "已锁定参考图与一致性提示词" : "锁定参考图与一致性提示词"}
@@ -74,7 +74,7 @@ export function LockSection(input: {
                         >
                           <img src={img.thumbUrl ?? img.imageUrl ?? ""} alt="" loading="lazy" decoding="async" className="h-14 w-full bg-surface-2 object-cover" />
                           {active && (
-                            <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-selection-fill text-on-solid"><Check size={ICON_SIZE.xs} /></span>
+                            <span className="absolute right-1 top-1 flex h-5 w-5 u-cc rounded-full bg-selection-fill text-on-solid"><Check size={ICON_SIZE.xs} /></span>
                           )}
                           <span className="block truncate px-1 py-1 text-xs font-medium" title={img.title || "未命名"} data-tooltip-text={img.title || "未命名"} data-i18n-ignore={img.title ? true : undefined}>{img.title || "未命名"}</span>
                         </TileButton>
@@ -116,7 +116,7 @@ export function LockSection(input: {
                           className="h-14 w-full object-cover"
                         />
                       ) : (
-                        <span className="flex h-14 items-center justify-center text-dim">
+                        <span className="flex h-14 u-cc text-dim">
                           <ImagePlus size={ICON_SIZE.md} />
                         </span>
                       )}
@@ -130,14 +130,14 @@ export function LockSection(input: {
               </div>
               <div className="mt-2 space-y-2">
                 {SLOT_DEFS.map((slot) => (
-                  <div key={slot.key} className="flex items-center gap-2">
+                  <div key={slot.key} className="u-row2">
                     <label
                       className="w-14 shrink-0 text-xs font-medium text-dim"
                       htmlFor={`slot-${slot.key}`}
                     >
                       {slot.label}槽
                     </label>
-                    <Select variant="compact" id={`slot-${slot.key}`} aria-label={`选择${slot.label}资产槽图片卡`} className="min-w-0 flex-1" value={data[slot.key] ?? ""} onChange={(e) =>
+                    <Select variant="compact" id={`slot-${slot.key}`} aria-label={`选择${slot.label}资产槽图片卡`} className="u-mf" value={data[slot.key] ?? ""} onChange={(e) =>
                         setData((d) => ({ ...d, [slot.key]: e.target.value }))
                       }>
                       <option value="">未填（{slot.hint}）</option>

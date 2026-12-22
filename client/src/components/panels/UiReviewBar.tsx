@@ -34,11 +34,11 @@ export function UiReviewBar(props: {
       aria-label="设计评审"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <ClipboardCheck size={ICON_SIZE.sm} className="shrink-0 text-accent" />
+        <ClipboardCheck size={ICON_SIZE.sm} className="u-ic-ac" />
         <span className="text-sm font-semibold tabular-nums">
           评审 {review.score} 分 · {review.grade}
         </span>
-        <span className="min-w-0 flex-1 text-xs leading-relaxed text-dim">
+        <span className="u-mf text-xs leading-relaxed text-dim">
           {review.verdict}
         </span>
         <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-accent"
@@ -91,7 +91,7 @@ export function UiReviewBar(props: {
           </Button>
         </div>
       ) : (
-        <p className="mt-1 text-xs text-dim">规则问题清零，走查清单在右侧「走查」页签逐项确认。</p>
+        <p className="mt-1 u-xs-dim">规则问题清零，走查清单在右侧「走查」页签逐项确认。</p>
       )}
     </div>
   );

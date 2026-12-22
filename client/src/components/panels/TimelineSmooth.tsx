@@ -81,7 +81,7 @@ export function TimelineSmooth(props: {
   const py = (y: number) => (1 - y) * H;
   return (
     <div className="space-y-3 px-3.5 pb-2 pt-1" aria-label="关键帧与流畅">
-      <p className="truncate text-xs text-dim" title={shot.title || "未命名镜头"} data-tooltip-text={shot.title || "未命名镜头"}>
+      <p className="truncate u-xs-dim" title={shot.title || "未命名镜头"} data-tooltip-text={shot.title || "未命名镜头"}>
         当前镜：<span className="font-medium text-text">{shot.title || "未命名镜头"}</span>
         （点下方轨道卡切换镜头）
       </p>
@@ -105,8 +105,8 @@ export function TimelineSmooth(props: {
             ))}
           </div>
           <div aria-label="属性关键帧编辑">
-            <div className="flex items-center gap-2">
-              <Diamond size={ICON_SIZE.xs} className="shrink-0 text-accent" />
+            <div className="u-row2">
+              <Diamond size={ICON_SIZE.xs} className="u-ic-ac" />
               <span className="ui-label shrink-0">关键帧位置 {t}%</span>
               <Slider label="关键帧位置百分比" value={playhead} min={0} max={100} step={1}
                 onChange={seek} />
@@ -137,7 +137,7 @@ export function TimelineSmooth(props: {
             )}
             <div className="grid gap-x-4 gap-y-1 pt-1 sm:grid-cols-2">
               {PROPS.map((prop) => (
-                <label key={prop.key} className="flex items-center gap-2 text-xs text-dim">
+                <label key={prop.key} className="u-row2 u-xs-dim">
                   <span className="w-14 shrink-0">{prop.label}</span>
                   <Slider label={`${prop.label}（${t}% 处）`} value={current[prop.key]}
                     min={prop.min} max={prop.max} step={prop.step}
@@ -148,7 +148,7 @@ export function TimelineSmooth(props: {
                 </label>
               ))}
             </div>
-            <p className="pt-0.5 text-xs text-dim">拖滑杆改值，点「打点」写入该位置；两点之间按下方贝塞尔曲线插值。</p>
+            <p className="pt-0.5 u-xs-dim">拖滑杆改值，点「打点」写入该位置；两点之间按下方贝塞尔曲线插值。</p>
           </div>
           <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
             <div aria-label="缓动贝塞尔曲线编辑">
@@ -190,8 +190,8 @@ export function TimelineSmooth(props: {
                     onClick={() => patch({ speedKeyframes: serializeSpeedKeyframes(preset.frames) })} />
                 ))}
               </div>
-              <div className="flex items-center gap-2 pt-1.5">
-                <span className="shrink-0 text-xs text-dim">{t}% 速度</span>
+              <div className="u-row2 pt-1.5">
+                <span className="shrink-0 u-xs-dim">{t}% 速度</span>
                 <Slider label={`${t}% 处速度倍率`} value={speedDraft} min={0.25} max={3} step={0.05}
                   onChange={setSpeedDraft} />
                 <span className="w-12 shrink-0 text-right text-xs tabular-nums">{speedDraft.toFixed(2)}×</span>
@@ -217,7 +217,7 @@ export function TimelineSmooth(props: {
                   ))}
                 </div>
               )}
-              <p className="pt-0.5 text-xs text-dim">点速度点删除；变速过渡拉 S 形，建议至少 10 帧。</p>
+              <p className="pt-0.5 u-xs-dim">点速度点删除；变速过渡拉 S 形，建议至少 10 帧。</p>
             </div>
           </div>
           <div className="wrap-row" role="group" aria-label="切点转场预设">
@@ -230,7 +230,7 @@ export function TimelineSmooth(props: {
             ))}
           </div>
           <div className="space-y-1" aria-label="转场微调">
-            <div className="flex items-center gap-2">
+            <div className="u-row2">
               <span className="ui-label shrink-0">转场时长</span>
               <Slider label="转场时长秒" value={transDurOf(data)}
                 min={0.1} max={2} step={0.05}
@@ -243,22 +243,22 @@ export function TimelineSmooth(props: {
                   if (Number.isFinite(ms))
                     patch({ transDur: String(Math.min(2, Math.max(0.1, ms / 1000))) });
                 }} />
-              <span className="text-xs text-dim">ms</span>
+              <span className="u-xs-dim">ms</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="u-row2">
               <span className="ui-label shrink-0">羽化</span>
               <Slider label="转场羽化百分比"
                 value={Math.round((transFeatherOf(data) ?? 0.18) * 100)}
                 min={0} max={50} step={1}
                 onChange={(v) => patch({ transFeather: String(Math.round(v)) })} />
-              <span className="text-xs text-dim">
+              <span className="u-xs-dim">
                 {Math.round((transFeatherOf(data) ?? 0.18) * 100)}%
               </span>
               <span className="ui-label shrink-0">切点偏移</span>
               <Slider label="切点偏移秒" value={cutOffsetOf(data)}
                 min={-1} max={1} step={0.05}
                 onChange={(v) => patch({ cutOffset: v.toFixed(2) })} />
-              <span className="text-xs text-dim">
+              <span className="u-xs-dim">
                 {cutOffsetOf(data).toFixed(2)}s
               </span>
             </div>
@@ -286,12 +286,12 @@ export function TimelineSmooth(props: {
               </Button>
             </div>
           </div>
-          <div className="flex items-center gap-2" aria-label="防变形">
+          <div className="u-row2" aria-label="防变形">
             <span className="ui-label shrink-0">推近上限</span>
             <Slider label="运镜推近上限百分比" value={pushCapOf(data)}
               min={0} max={15} step={1}
               onChange={(v) => patch({ pushCap: String(Math.round(v)) })} />
-            <span className="text-xs text-dim">{pushCapOf(data)}%</span>
+            <span className="u-xs-dim">{pushCapOf(data)}%</span>
             <span className="ui-label shrink-0">背景色</span>
             <ColorInput aria-label="背景色"
               value={/^#[0-9a-f]{6}$/i.test(data.bgColor ?? "")
@@ -325,8 +325,8 @@ export function TimelineSmooth(props: {
       )}
       <div aria-label="掉帧质检" className="rounded-xl bg-surface-2 px-3 py-2">
         <p className="flex flex-wrap items-center gap-2 text-xs">
-          <Sparkles size={ICON_SIZE.xs} className="shrink-0 text-accent" />
-          <span className="min-w-0 flex-1">
+          <Sparkles size={ICON_SIZE.xs} className="u-ic-ac" />
+          <span className="u-mf">
             掉帧质检：{issues.length === 0
               ? "全部镜头流畅设置齐全，未发现掉帧风险"
               : `${issues.length} 处风险（补帧/运动模糊/变速过渡/帧率/切点锚帧）`}
@@ -352,7 +352,7 @@ export function TimelineSmooth(props: {
           )}
         </p>
         {issues.length > 0 && (
-          <ul className="space-y-0.5 pt-1 text-xs text-dim">
+          <ul className="space-y-0.5 pt-1 u-xs-dim">
             {issues.slice(0, 8).map((issue, i) => (
               <li key={i} className="truncate" title={issue.label} data-tooltip-text={issue.label}>· {issue.label}</li>
             ))}

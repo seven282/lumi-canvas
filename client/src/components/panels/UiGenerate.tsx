@@ -54,7 +54,7 @@ export function UiGenerateDialog(props: {
         <DialogHeader
           title={
             <>
-              <Sparkles size={ICON_SIZE.md} className="shrink-0 text-accent" />
+              <Sparkles size={ICON_SIZE.md} className="u-ic-ac" />
               AI 生成 UI 界面
             </>
           }
@@ -64,7 +64,7 @@ export function UiGenerateDialog(props: {
         <Field label="一句话描述界面" className="mt-4">
           <Textarea variant="compact" {...FIELDS.generateUiDesign.instruction} aria-label="界面描述" rows={3} value={instruction} placeholder="如：健康 App 首页，iOS 风格，大标题、步数卡、趋势图、底部标签栏" error={instructionError || undefined} onChange={(e) => { setInstruction(e.target.value); setInstructionError(""); }} />
         </Field>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-2 u-wrap15">
           {examples.map((ex) => (
             <Button variant="ghost" size="sm" key={ex}  aria-label={`示例：${ex}`}
               onClick={() => setInstruction(ex)}>
@@ -89,7 +89,7 @@ export function UiGenerateDialog(props: {
           <Wand2 size={ICON_SIZE.md} />
           {busy ? "生成中…" : "生成界面"}
         </Button>
-        <p className="mt-3 text-center text-xs text-dim">按 iOS 规范生成，生成后在编辑器继续改。</p>
+        <p className="mt-3 text-center u-xs-dim">按 iOS 规范生成，生成后在编辑器继续改。</p>
       </DialogPanel>
     </div>
   );
@@ -153,7 +153,7 @@ export function PrototypePreview(props: {
           onClick={() => setStack((prev) => prev.slice(0, -1))}>
           <ChevronLeft size={ICON_SIZE.md} />
         </IconButton>
-        <div className="min-w-0 flex-1">
+        <div className="u-mf">
           <p className="truncate text-sm font-semibold" title={screen.title || design.name} data-tooltip-text={screen.title || design.name} data-i18n-ignore={screen.title ? true : undefined}>{screen.title || design.name}</p>
           <p className="truncate text-xs text-on-solid-faint">
             原型预览 · 第 {stack.length} 屏{hotspots.length > 0 ? ` · ${hotspots.length} 个可点区域（蓝框）` : " · 还没设置点击跳转"}
@@ -170,7 +170,7 @@ export function PrototypePreview(props: {
           <X size={ICON_SIZE.md} />
         </IconButton>
       </header>
-      <div ref={stageRef} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+      <div ref={stageRef} className="relative flex min-h-0 flex-1 u-cc overflow-hidden">
         <div className="relative shrink-0 overflow-hidden shadow-2xl"
           style={{
             width: design.frame.w * scale, height: design.frame.h * scale,

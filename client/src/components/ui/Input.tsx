@@ -163,7 +163,7 @@ export function SwatchColorInput({
 }) {
   return (
     <label
-      className={`swatch-color-input relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full ${labelClassName}`}
+      className={`swatch-color-input relative flex shrink-0 cursor-pointer u-cc overflow-hidden rounded-full ${labelClassName}`}
       title={title}
       style={style}
     >

@@ -24,7 +24,7 @@ export function UiTokensTab(props: {
   const { design, commit, setDesign, showNotice, downloadText } = props;
   return (
 <div className="flex flex-col gap-4 pt-1">
-  <div className="flex flex-wrap gap-1.5">
+  <div className="u-wrap15">
     {THEME_PRESETS.map((preset) => {
       const active = design.theme.primary === preset.theme.primary
         && design.theme.bg === preset.theme.bg
@@ -70,7 +70,7 @@ export function UiTokensTab(props: {
   <div className="flex flex-col gap-2">
     <p className="text-xs font-semibold text-dim">颜色（点色块选，或直接改色值）</p>
     {TOKEN_LABELS.map(([key, label]) => (
-      <div key={key} className="flex items-center gap-2.5 text-sm">
+      <div key={key} className="u-row2.5 text-sm">
         <ColorInput aria-label={`${label}颜色`} className="h-9 w-12 shrink-0 cursor-pointer r-sm border border-border bg-transparent p-0.5"
           value={design.theme[key] as string}
           onChange={(e) => setDesign({ ...design, theme: { ...design.theme, [key]: e.target.value } })} />
@@ -89,7 +89,7 @@ export function UiTokensTab(props: {
     <div className="flex flex-col gap-1 pt-1" aria-label="无障碍对比度报告">
       <p className="text-xs font-semibold text-dim">无障碍对比度（WCAG AA）</p>
       {contrastReport(design).map(({ label, ratio, need, pass }) => (
-        <p key={label} className="flex items-center gap-2 text-label">
+        <p key={label} className="u-row2 text-label">
           <span className="flex-1 text-dim">{label}对比度</span>
           <span className="tabular-nums font-medium">{ratio.toFixed(1)}:1</span>
           <Badge tone={pass ? "success" : "danger"}>{pass ? "达标" : `低于 ${need}:1`}</Badge>
@@ -105,7 +105,7 @@ export function UiTokensTab(props: {
       ["基础字号", design.theme.fontSize, 11, 22, (v: number) => ({ fontSize: v })],
       ["间距基准", design.theme.space, 2, 16, (v: number) => ({ space: v })],
     ] as const).map(([label, value, min, max, patch]) => (
-      <label key={label} className="flex items-center gap-2.5 text-sm">
+      <label key={label} className="u-row2.5 text-sm">
         <span className="w-18 shrink-0">{label}</span>
         <Slider label={label} min={min} max={max} step={1} value={Math.round(value)} onChange={(v) => setDesign({ ...design, theme: { ...design.theme, ...patch(v) } })} />
         <span className="w-13 shrink-0 text-right text-xs tabular-nums text-dim">{Math.round(value)}pt</span>

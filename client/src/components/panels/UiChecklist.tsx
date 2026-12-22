@@ -12,7 +12,7 @@ export function UiChecklistPanel(props: {
   const progress = checklistProgress(items);
   return (
     <div className="flex flex-col gap-2 pt-1" aria-label="设计走查清单">
-      <div className="flex items-center gap-2">
+      <div className="u-row2">
         <p className="flex-1 text-sm font-semibold">
           走查进度 {progress.done}/{progress.total}
         </p>
@@ -39,7 +39,7 @@ export function UiChecklistPanel(props: {
           }
           className={`r-md p-3 ${item.pass ? "bg-success-soft" : "bg-surface-2"}`}
         >
-          <span className="min-w-0 flex-1">
+          <span className="u-mf">
             <span className="block text-sm font-medium">
               {item.label}
               <span className="ml-1.5 text-xs font-normal text-dim">

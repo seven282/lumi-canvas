@@ -68,12 +68,12 @@ export function ExportPreflight(props: {
                 ? (row.media.poster ? "image" : "missing") : row.use;
               return (
                 <div key={row.shotId}
-                  className="flex items-center gap-2 rounded-card bg-surface-2 px-3 py-2">
+                  className="u-row2 u-card2 px-3 py-2">
                   {use === "video"
                     ? <Film size={ICON_SIZE.sm} className="shrink-0 text-success" />
                     : <ImageIcon size={ICON_SIZE.sm} className={`shrink-0 ${
                         use === "missing" ? "text-danger" : "text-dim"}`} />}
-                  <div className="min-w-0 flex-1">
+                  <div className="u-mf">
                     <p className="truncate text-sm font-medium" data-i18n-ignore
                       title={row.title || "未命名镜头"}>
                       镜 {String(i + 1).padStart(2, "0")} · {row.title || "未命名镜头"}

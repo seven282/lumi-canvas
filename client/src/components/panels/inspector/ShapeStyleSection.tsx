@@ -59,7 +59,7 @@ export function ShapeStyleSection(props: {
             );
             return (
               <InspectorSection title="图形样式" hint={SHAPE_TYPES.find((t) => t.key === style.shapeType)?.label} open={textStyleOpen} onToggle={() => setTextStyleOpen((o) => !o)}>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="u-wrap15">
                   {SHAPE_TYPES.map((t) => (
                     <ToggleChip
                       key={t.key}

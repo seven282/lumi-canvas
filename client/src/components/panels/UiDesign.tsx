@@ -162,7 +162,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
               </div>
               <div>
                 <p className="pb-1.5 text-xs font-medium text-dim">iOS 字阶</p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="u-wrap15">
                   {IOS_TYPE_SCALE.map((scale) => (
                     <ToggleChip key={scale.key}
                       aria-label={`应用字阶：${scale.label} ${scale.size}pt`}
@@ -268,7 +268,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
               <Field label={<>不透明度 {Math.round(selected.opacity * 100)}%</>}>
                 <Slider label="不透明度" min={5} max={100} value={Math.round(selected.opacity * 100)} onChange={(v) => patchElement(selected.id, { opacity: v / 100 }, false)} />
               </Field>
-              <div className="flex flex-wrap gap-1.5 pt-1">
+              <div className="u-wrap15 pt-1">
                 <Button variant="ghost" size="sm" className="gap-1"  aria-label="上移一层"
                   onClick={() => {
                     const idx = design.elements.findIndex((e) => e.id === selected.id);
@@ -352,10 +352,10 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`UI 设计编辑器：${props.title}`}
       className="fixed inset-0 z-stage flex flex-col bg-bg">
       <header className="flex shrink-0 items-center gap-2 border-b border-border bg-surface px-3 py-2">
-        <LayoutDashboard size={ICON_SIZE.md} className="shrink-0 text-accent" />
-        <div className="min-w-0 flex-1">
+        <LayoutDashboard size={ICON_SIZE.md} className="u-ic-ac" />
+        <div className="u-mf">
           <p className="truncate text-sm font-semibold" title={props.title || design.name} data-tooltip-text={props.title || design.name} data-i18n-ignore={props.title ? true : undefined}>{props.title || design.name}</p>
-          <p className="truncate text-xs text-dim" title={`${designSummary(design)} · ${saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}`} data-tooltip-text={`${designSummary(design)} · ${saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}`}>
+          <p className="truncate u-xs-dim" title={`${designSummary(design)} · ${saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}`} data-tooltip-text={`${designSummary(design)} · ${saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}`}>
             {designSummary(design)} · {saveState === "saved" ? "已保存" : saveState === "error" ? "保存失败" : "保存中…"}
           </p>
         </div>
@@ -401,7 +401,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           pressed={previewDark}
           onClick={() => setPreviewDark((v) => !v)}
         />
-        {previewDark && (<span role="status" className="text-xs text-dim">暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来</span>)}
+        {previewDark && (<span role="status" className="u-xs-dim">暗色预览中，保存的主题不变；写死颜色的元素不会跟随，正好暴露出来</span>)}
         <span className="ml-1 text-xs font-medium text-dim">栅格</span>
         {UI_GRID_PRESETS.map((preset) => (
           <Chip
@@ -414,7 +414,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
         ))}
         {gridSpec.columns > 0 && (
           <>
-            <span role="status" className="text-xs text-dim">
+            <span role="status" className="u-xs-dim">
               {offGridCount(design, gridSpec) > 0
                 ? `${offGridCount(design, gridSpec)} 个元素未对齐栅格`
                 : "全部元素已对齐栅格"}
@@ -460,7 +460,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
           {leftPanel}
         </aside>
         <div ref={stageRef}
-          className={`${reviewMode || mobileView === "canvas" ? "flex" : "hidden"} canvas-dots dot-grid-22 relative min-w-0 flex-1 items-start justify-center overflow-auto p-6 sm:flex`}
+          className={`${reviewMode || mobileView === "canvas" ? "flex" : "hidden"} canvas-dots dot-grid-22 relative u-mf items-start justify-center overflow-auto p-6 sm:flex`}
           onPointerDown={() => setSelectedId(null)}>
           <div className="relative shrink-0 shadow-panel"
             style={{ width: previewW * scale, height: design.frame.h * scale, }}>
@@ -493,7 +493,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     onClick={(e) => e.stopPropagation()}
                   >
                     {el.linkNodeId > 0 && (
-                      <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-selection-fill text-caption font-bold text-on-solid">→</span>
+                      <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 w-5 u-cc rounded-full bg-selection-fill text-caption font-bold text-on-solid">→</span>
                     )}
                     {selectedId === el.id && !el.locked && !props.readOnly && (
                       <span aria-hidden="true"
@@ -519,7 +519,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
               )}
               <UiSafeAreaOverlay design={design} previewW={previewW} showSafeArea={showSafeArea} showTouchCheck={showTouchCheck} />
               {design.elements.length === 0 && (
-                <div className="flex h-full items-center justify-center p-8 text-center text-sm" style={{ color: previewDesign.theme.muted }}>
+                <div className="flex h-full u-cc p-8 text-center text-sm" style={{ color: previewDesign.theme.muted }}>
                   空画板：从组件库插入模块，或在 AI 页一句话生成。
                 </div>
               )}

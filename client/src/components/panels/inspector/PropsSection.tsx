@@ -28,7 +28,7 @@ export function PropsSection(props: {
           open={propsOpen}
           onToggle={() => setPropsOpen((o) => !o)}
         >
-          <div className="flex items-center gap-1.5">
+          <div className="u-row15">
             {categoryField?.options && (
               <Select variant="compact" aria-label={categoryField.label} className="w-23 shrink-0" value={data.category ?? categoryField.options[0]?.value ?? ""} onChange={(e) =>
                   setData((d) => ({ ...d, category: e.target.value }))
@@ -36,7 +36,7 @@ export function PropsSection(props: {
                 {categoryField.options.map((o) => (<option key={o.value} value={o.value}> {o.label} </option>))}
               </Select>
             )}
-            <Input variant="compact" aria-label="标签，用空格分隔" className="min-w-0 flex-1" value={data.tags ?? ""} placeholder="标签，空格分隔" onChange={(e) => setData((d) => ({ ...d, tags: e.target.value }))} />
+            <Input variant="compact" aria-label="标签，用空格分隔" className="u-mf" value={data.tags ?? ""} placeholder="标签，空格分隔" onChange={(e) => setData((d) => ({ ...d, tags: e.target.value }))} />
           </div>
           <div className="ui-row-gap-sm">
             <span className="ui-field-label">
@@ -61,7 +61,7 @@ export function PropsSection(props: {
               >
                 封面图
               </label>
-              <Select variant="compact" id="field-cover" aria-label="选择卡片封面图" title="覆盖显示" className="min-w-0 flex-1" value={data.coverNodeId ?? ""} onChange={(e) =>
+              <Select variant="compact" id="field-cover" aria-label="选择卡片封面图" title="覆盖显示" className="u-mf" value={data.coverNodeId ?? ""} onChange={(e) =>
                   setData((d) => ({ ...d, coverNodeId: e.target.value }))
                 }>
                 <option value="">不用封面</option>

@@ -14,7 +14,7 @@ import { EmptyState } from "../ui/Feedback";
 import { Select } from "../ui/Input";
 import { AiModelSettings, useAiModels } from "./AiModelSettings";
 import { useQueryClient } from "@tanstack/react-query";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ShowNotice, VoidFn } from "../../lib/app-shared";
 
@@ -34,6 +34,8 @@ async function imagePayload(url: string): Promise<{ base64: string; mime: string
   return { base64: bytesToBase64(bytes), mime: blob.type || "image/png" };
 }
 
+const activePolls = new Set<string>();
+
 export function VideoGenDialog(props: {
   focusShotId?: number | null;
   shots: CanvasNode[];
@@ -51,11 +53,20 @@ export function VideoGenDialog(props: {
   const [running, setRunning] = useState(false);
   const [showModelSettings, setShowModelSettings] = useState(false);
   const stopRef = useRef(false);
+  // Review18 #598: unmount stops polling (no setState/requests
+  // after close, no double poll on reopen).
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; stopRef.current = true; };
+  }, []);
   const idempotencyRef = useRef(new Map<number, string>());
   const queryClient = useQueryClient();
   const adjacency = useMemo(() => buildAdjacency(props.nodes, props.edges), [props.nodes, props.edges],);
-  const setShot = (id: number, state: ShotState) =>
-    setStates((prev) => ({ ...prev, [id]: state }));
+  const setShot = (id: number, state: ShotState) => {
+    if (mountedRef.current)
+      setStates((prev) => ({ ...prev, [id]: state }));
+  };
 
   const frameNode = (shot: CanvasNode, key: string) => {
     const node = props.nodes.find((n) => n.id === Number(shot.data[key]));
@@ -65,11 +76,34 @@ export function VideoGenDialog(props: {
   // URL, then the board is invalidated so the canvas reads it back.
   const pollTask = async (shot: CanvasNode, taskId: string): Promise<boolean> => {
     if (!activeModel) return false;
+    // #598 same-task dedupe across dialog instances.
+    if (activePolls.has(taskId)) {
+      setShot(shot.id, { status: "running", note: "已在等待这一镜，不重复轮询…" });
+      return false;
+    }
+    activePolls.add(taskId);
     try {
       setShot(shot.id, { status: "running", note: "生成中，逐镜等待…" });
+      let delayMs = 8000;
+      let transientFailures = 0;
       for (let i = 0; i < 75 && !stopRef.current; i++) {
-        await new Promise((r) => setTimeout(r, 8000));
-        const poll = await api.pollShotVideo({ modelId: activeModel.id, nodeId: shot.id, taskId, });
+        await new Promise((r) => setTimeout(r, delayMs));
+        if (stopRef.current) break;
+        let poll;
+        try {
+          poll = await api.pollShotVideo({ modelId: activeModel.id, nodeId: shot.id, taskId, });
+        } catch (e) {
+          // #598 transient failure: back off 8→16→32s, retry a
+          // few times before declaring the shot failed.
+          transientFailures += 1;
+          if (transientFailures > 3) throw e;
+          delayMs = Math.min(32_000, 8000 * 2 ** transientFailures);
+          setShot(shot.id, { status: "running",
+            note: `网络抖动，${delayMs / 1000} 秒后重试等待…` });
+          continue;
+        }
+        transientFailures = 0;
+        delayMs = 8000;
         if (poll.status === "succeeded") {
           setShot(shot.id, { status: "succeeded", videoUrl: poll.videoUrl });
           await queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] === "board", });
@@ -84,6 +118,8 @@ export function VideoGenDialog(props: {
         error: videoErrorText(e instanceof Error ? e.message : "生成失败，只重出这一镜。"),
       });
       return false;
+    } finally {
+      activePolls.delete(taskId);
     }
   };
 
@@ -200,7 +236,7 @@ export function VideoGenDialog(props: {
             </div>
           ) : (
             <>
-              <div className="mt-3 flex items-center gap-2">
+              <div className="mt-3 u-row2">
                 <span className="shrink-0 text-label text-dim">视频模型</span>
                 <Select
                   variant="compact"
@@ -226,12 +262,12 @@ export function VideoGenDialog(props: {
                   const resumeTask = persisted === "running"
                     ? shot.data.genTaskId || shot.data.genVideoTaskId : "";
                   return (
-                    <div key={shot.id} className="flex items-center gap-2 rounded-card bg-surface-2 px-3 py-2" >
-                      <div className="min-w-0 flex-1">
+                    <div key={shot.id} className="u-row2 u-card2 px-3 py-2" >
+                      <div className="u-mf">
                         <p className="truncate text-sm font-medium" data-i18n-ignore title={shot.title || "未命名镜头"} data-tooltip-text={shot.title || "未命名镜头"}>
                           {shot.title || "未命名镜头"}
                         </p>
-                        <p className="text-xs text-dim">
+                        <p className="u-xs-dim">
                           {state.status === "running"
                             ? state.note
                             : state.status === "succeeded"

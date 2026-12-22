@@ -34,10 +34,10 @@ export function UiExportTab(props: {
           variant="accentSoft" size="lg" className="px-3.5 py-3 hover:bg-accent-soft r-md"
           onClick={run}
         >
-          <Download size={ICON_SIZE.md} className="shrink-0 text-accent" />
+          <Download size={ICON_SIZE.md} className="u-ic-ac" />
           <span className="min-w-0">
             <span className="block text-sm font-semibold">{label}</span>
-            <span className="block text-xs text-dim">{hint}</span>
+            <span className="block u-xs-dim">{hint}</span>
           </span>
         </RowButton>
       ))}

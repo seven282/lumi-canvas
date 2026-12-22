@@ -52,7 +52,7 @@ export function TextStyleSection(props: {
                 open={textStyleOpen}
                 onToggle={() => setTextStyleOpen((o) => !o)}
               >
-                <div className="flex flex-wrap gap-1.5">
+                <div className="u-wrap15">
                   {TEXT_PRESETS.map((preset) => (
                     <ToggleChip
                       key={preset.key}
@@ -67,7 +67,7 @@ export function TextStyleSection(props: {
                     </ToggleChip>
                   ))}
                 </div>
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-3 u-row2">
                   <span className="ui-field-label">
                     字号
                   </span>
@@ -115,7 +115,7 @@ export function TextStyleSection(props: {
                     描边
                   </ToggleChip>
                 </div>
-                <div className="mt-3 flex items-center gap-1.5">
+                <div className="mt-3 u-row15">
                   <span className="ui-field-label">
                     颜色
                   </span>

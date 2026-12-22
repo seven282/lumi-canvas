@@ -38,7 +38,7 @@ export function UiDesignLeftPanel(props: {
       {leftTab === "components" ? (
         <>
           <p className="px-1 pb-1 pt-2 text-xs font-semibold text-dim">基础元素</p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="u-wrap15">
             {UI_ELEMENT_TYPES.map((type) => (
               <Button variant="ghost" size="sm" className="hover:bg-accent-soft" key={type}  aria-label={`添加${ELEMENT_LABELS[type]}`}
                 onClick={() => {
@@ -54,8 +54,8 @@ export function UiDesignLeftPanel(props: {
           <p className="px-1 pb-1 pt-3 text-xs font-semibold text-dim">图标库{selected?.type === "icon" ? "（点选替换选中图标）" : "（点选插入）"}</p>
           {iconGroups().map(({ group, icons }) => (
             <div key={group} className="pb-1">
-              <p className="px-1 pb-1 text-xs text-dim">{group}</p>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label={`图标库：${group}`}>
+              <p className="px-1 pb-1 u-xs-dim">{group}</p>
+              <div className="u-wrap15" role="group" aria-label={`图标库：${group}`}>
                 {icons.map((icon) => (
                   <ToggleChip key={icon.name}
                     aria-label={selected?.type === "icon" ? `把选中图标换成${icon.label}` : `插入图标：${icon.label}`}

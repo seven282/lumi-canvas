@@ -17,7 +17,7 @@ export function UiPreflight(props: { design: UiDesign }) {
         {issues.some((i) => i.severity === "error") ? (
           <TriangleAlert size={ICON_SIZE.sm} className="shrink-0 text-danger" />
         ) : (
-          <ShieldCheck size={ICON_SIZE.sm} className="shrink-0 text-accent" />
+          <ShieldCheck size={ICON_SIZE.sm} className="u-ic-ac" />
         )}
         {preflightVerdict(issues)}
       </p>

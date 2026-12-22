@@ -146,7 +146,7 @@ export function TimelineShotControls(props: {
                 }}
               />
             ) : (
-              <span className="text-xs text-dim">台词都说得完，长句导出自动拆条</span>
+              <span className="u-xs-dim">台词都说得完，长句导出自动拆条</span>
             )}
           </div>
         );

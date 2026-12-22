@@ -71,7 +71,7 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
       const total = e.data.reduce((a, b) => a + b, 0) || 1;
       const pct = Math.round(((e.data[0] ?? 0) / total) * 100);
       inner = (
-        <div className="flex h-full items-center justify-center">
+        <div className="flex h-full u-cc">
           <div style={{ width: 120, height: 120, borderRadius: "50%", background: `conic-gradient(${series} ${pct}%, ${t.surface2} 0)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <div style={{ width: 76, height: 76, borderRadius: "50%", background: t.surface, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{pct}%</div>
           </div>
@@ -109,7 +109,7 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
     style.display = "flex"; style.alignItems = "center";
   } else if (e.type === "checkbox") {
     inner = (
-      <span className="inline-flex items-center gap-2">
+      <span className="inline-u-row2">
         <span style={{ width: 22, height: 22, borderRadius: 6, border: `1px solid ${t.border}`, background: e.checked ? t.primary : "transparent", color: "var(--on-solid)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>{e.checked ? "✓" : ""}</span>
         {e.text}
       </span>
@@ -129,7 +129,7 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
   } else if (e.type === "icon") {
     const Icon = ICONS[e.icon] ?? Star;
     inner = (
-      <div className="flex h-full items-center justify-center">
+      <div className="flex h-full u-cc">
         <Icon size={Math.max(14, Math.min(e.w, e.h) * 0.62)} strokeWidth={1.9} />
       </div>
     );

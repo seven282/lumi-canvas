@@ -15,7 +15,7 @@ export function Segmented<T extends string | number>(props: {
   return (
     <div className="ui-row-gap">
       <span className="ui-field-label">{props.label}</span>
-      <div className="flex min-w-0 flex-1 gap-1" role="group" aria-label={props.label}>
+      <div className="flex u-mf gap-1" role="group" aria-label={props.label}>
         {props.options.map((o) => (
           <ToggleChip
             key={String(o.value)}
@@ -24,7 +24,7 @@ export function Segmented<T extends string | number>(props: {
             aria-pressed={props.value === o.value}
             disabled={props.disabled}
             onClick={() => props.onChange(o.value)}
-            className="min-h-9 min-w-0 flex-1 truncate" title={o.label} data-tooltip-text={o.label}
+            className="min-h-9 u-mf truncate" title={o.label} data-tooltip-text={o.label}
           >
             {o.label}
           </ToggleChip>
@@ -54,7 +54,7 @@ export function AdvancedFold(props: {
         <SlidersHorizontal size={ICON_SIZE.sm} className="shrink-0" />
         {label}
         {props.hint && (
-          <span className="min-w-0 flex-1 truncate text-right text-xs font-normal" title={props.hint} data-tooltip-text={props.hint}>
+          <span className="u-mf truncate text-right text-xs font-normal" title={props.hint} data-tooltip-text={props.hint}>
             {props.hint}
           </span>
         )}
@@ -77,9 +77,9 @@ export function HelpSection(props: {
   return (
     <details className="help-section" open={props.open} onToggle={(e) => props.onToggle?.(e.currentTarget.open)} >
       <summary className="flex min-h-11 items-center gap-2 py-2.5 font-medium">
-        <span className="min-w-0 flex-1">{props.title}</span>
+        <span className="u-mf">{props.title}</span>
         {props.hint && (<span className="shrink-0 text-xs font-normal text-dim"> {props.hint} </span>)}
-        <ChevronDown size={ICON_SIZE.sm} className="help-chevron shrink-0 text-dim" />
+        <ChevronDown size={ICON_SIZE.sm} className="help-chevron u-ic-dim" />
       </summary>
       {props.children}
     </details>

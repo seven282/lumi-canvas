@@ -69,7 +69,7 @@ export function LoadingState(props: { label: string; className?: string }) {
     <p
       role="status"
       aria-busy="true"
-      className={`flex items-center gap-2 text-sm text-dim${props.className ? ` ${props.className}` : ""}`}
+      className={`u-row2 text-sm text-dim${props.className ? ` ${props.className}` : ""}`}
     >
       <Spinner size={ICON_SIZE.sm} label={props.label} />
       {props.label}
@@ -100,7 +100,7 @@ export function SkeletonRows(props: { rows?: number; label: string }) {
   return (
     <div role="status" aria-label={props.label} className="space-y-2 p-3">
       {Array.from({ length: props.rows ?? 3 }, (_, i) => (
-        <div key={i} className="flex items-center gap-2.5">
+        <div key={i} className="u-row2.5">
           <div className="skeleton h-9 w-9 shrink-0" />
           <div className="flex-1 space-y-1.5">
             {[72 - i * 14, 44 - i * 8].map((w) => (
@@ -119,7 +119,7 @@ export function SkeletonBlock(props: { label: string; className?: string }) {
     <div
       role="status"
       aria-label={props.label}
-      className={`skeleton flex items-center justify-center gap-2 text-sm text-dim${props.className ? ` ${props.className}` : ""}`}
+      className={`skeleton flex u-cc gap-2 text-sm text-dim${props.className ? ` ${props.className}` : ""}`}
     >
       <Spinner size={ICON_SIZE.md} /> {props.label}
     </div>

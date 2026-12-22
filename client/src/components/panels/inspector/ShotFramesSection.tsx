@@ -60,7 +60,7 @@ export function ShotFramesSection(input: {
                         />
                       </TileButton>
                     ) : (
-                      <div className="flex h-20 items-center justify-center rounded-xl border border-dashed border-border bg-surface-2 text-xs text-dim">
+                      <div className="flex h-20 u-cc rounded-xl border border-dashed border-border bg-surface-2 u-xs-dim">
                         还没挂{label}
                       </div>
                     )}
@@ -88,7 +88,7 @@ export function ShotFramesSection(input: {
               {props.allNodes.filter((n) => n.kind === "subject" || n.kind === "character").length === 0 ? (
                 <EmptyState inline title="还没有主体卡，先建一张。" />
               ) : (
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="mt-1.5 u-wrap15">
                   {props.allNodes .filter((n) => n.kind === "subject" || n.kind === "character")
                     .map((c) => {
                       const active = props.linkedCharacters.some((x) => x.id === c.id);
@@ -103,7 +103,7 @@ export function ShotFramesSection(input: {
                           {hasCardImage(c) ? (
                             <img src={c.thumbUrl ?? c.imageUrl ?? ""} alt="" className="h-6 w-6 rounded-full object-cover" loading="lazy" decoding="async" />
                           ) : (
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface text-dim"><Fingerprint size={ICON_SIZE.xs} /></span>
+                            <span className="flex h-6 w-6 u-cc rounded-full bg-surface text-dim"><Fingerprint size={ICON_SIZE.xs} /></span>
                           )}
                           {c.title || "未命名"}
                           {active && <Check size={ICON_SIZE.xs} />}
@@ -118,7 +118,7 @@ export function ShotFramesSection(input: {
               {props.allNodes.filter((n) => n.kind === "audio").length === 0 ? (
                 <EmptyState inline title="还没有音频卡，先上传。" />
               ) : (
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="mt-1.5 u-wrap15">
                   {props.allNodes .filter((n) => n.kind === "audio")
                     .map((a) => {
                       const active = props.linkedAudio.some((x) => x.id === a.id);

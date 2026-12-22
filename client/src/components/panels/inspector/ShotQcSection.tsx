@@ -95,7 +95,7 @@ export function ShotQcSection(input: {
                   <li key={c.key} className="flex items-start gap-2 text-label leading-relaxed">
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 u-cc rounded-full text-caption font-bold ${
                         c.status === "ok"
                           ? "bg-success-soft text-success"
                           : c.status === "warn"
@@ -119,7 +119,7 @@ export function ShotQcSection(input: {
                 const align = voiceAlignment(shotSec, audioSec);
                 const suggestion = suggestedShotDuration({ dialogue: data.dialogue, audioSec, });
                 return (
-                  <div className="mt-3 rounded-card bg-surface-2 px-3 py-2.5">
+                  <div className="mt-3 u-card2 px-3 py-2.5">
                     <p className="text-xs font-semibold">配音对齐</p>
                     <p
                       role="status"

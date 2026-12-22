@@ -32,7 +32,7 @@ export function ImageQcSection(props: {
                   <li key={c.key} className="flex items-start gap-2 text-label leading-relaxed">
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 u-cc rounded-full text-caption font-bold ${
                         c.status === "ok"
                           ? "bg-success-soft text-success"
                           : c.status === "warn"

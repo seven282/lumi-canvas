@@ -14,12 +14,14 @@ const FOCUSABLE = "button,[href],input,select,textarea,[tabindex]";
 /** Keyboard contract as a hook for full-screen surfaces that cannot use DialogShell. Attach ref to the root. */
 export function useDialogKeyboard(
   onClose: () => void,
-  opts?: { enabled?: boolean; closeOnEscape?: boolean },
+  opts?: { enabled?: boolean; closeOnEscape?: boolean; skipRestoreWhenDisabled?: boolean },
 ) {
   const shellRef = useRef<HTMLDivElement>(null);
   const propsRef = useRef({ onClose, closeOnEscape: opts?.closeOnEscape });
   propsRef.current = { onClose, closeOnEscape: opts?.closeOnEscape };
   const enabled = opts?.enabled !== false;
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
 
   useEffect(() => {
     if (!enabled) return;
@@ -32,7 +34,8 @@ export function useDialogKeyboard(
       // Focus a typing field, else the panel (never ✕).
       const first =
         shell.querySelector<HTMLElement>("[autofocus],input,textarea,select") ??
-        shell.querySelector<HTMLElement>("[role=dialog]");
+        shell.querySelector<HTMLElement>("[role=dialog]") ??
+        (shell.getAttribute("role") === "dialog" ? shell : null);
       first?.focus({ preventScroll: true });
     }
     const onKey = (e: KeyboardEvent) => {
@@ -59,7 +62,8 @@ export function useDialogKeyboard(
     return () => {
       window.removeEventListener("keydown", onKey, true);
       dialogStack.splice(dialogStack.indexOf(id), 1);
-      if (previouslyFocused && document.contains(previouslyFocused)) {
+      const paused = !enabledRef.current && opts?.skipRestoreWhenDisabled;
+      if (!paused && previouslyFocused && document.contains(previouslyFocused)) {
         previouslyFocused.focus({ preventScroll: true });
       }
     };
@@ -182,7 +186,7 @@ export function DialogHeader(props: {
         <div className="min-w-0">
           <h2
             id={titleCtx?.titleId}
-            className="flex items-center gap-2 truncate text-lg font-semibold tracking-tight"
+            className="u-row2 truncate text-lg font-semibold tracking-tight"
             title={typeof props.title === "string" ? props.title : undefined} data-tooltip-text={typeof props.title === "string" ? props.title : undefined}
           >
             {props.title}
@@ -190,7 +194,7 @@ export function DialogHeader(props: {
           {props.subtitle != null && (
             <p
               id={titleCtx?.descId}
-              className="mt-0.5 truncate text-xs text-dim"
+              className="mt-0.5 truncate u-xs-dim"
               title={typeof props.subtitle === "string" ? props.subtitle : undefined} data-tooltip-text={typeof props.subtitle === "string" ? props.subtitle : undefined}
             >
               {props.subtitle}

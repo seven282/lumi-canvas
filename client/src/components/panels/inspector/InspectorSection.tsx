@@ -22,11 +22,11 @@ export function InspectorSection(props: {
       >
         <span className="shrink-0 text-label font-semibold">{props.title}</span>
         {props.hint && (
-          <span className="min-w-0 flex-1 truncate text-right text-xs text-dim" title={props.hint} data-tooltip-text={props.hint}>
+          <span className="u-mf truncate text-right u-xs-dim" title={props.hint} data-tooltip-text={props.hint}>
             {props.hint}
           </span>
         )}
-        <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate shrink-0 text-dim" />
+        <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate u-ic-dim" />
       </RowButton>
       {props.open && <div className="pb-3">{props.children}</div>}
     </section>

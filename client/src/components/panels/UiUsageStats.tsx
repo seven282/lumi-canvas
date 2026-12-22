@@ -13,11 +13,11 @@ export function UiUsageStats(props: { design: UiDesign }) {
       {stats.rows.length > 0 && (
         <ul className="mt-2.5 flex flex-col gap-1.5">
           {stats.rows.map((row) => (
-            <li key={row.type} className="flex items-center gap-2 text-label">
+            <li key={row.type} className="u-row2 text-label">
               <span className="w-18 shrink-0 truncate" title={row.label} data-tooltip-text={row.label}>{row.label}</span>
               <span
                 aria-hidden="true"
-                className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-border"
+                className="h-2 u-mf overflow-hidden rounded-full bg-border"
               >
                 <span
                   className="block h-full rounded-full bg-accent"
@@ -37,7 +37,7 @@ export function UiUsageStats(props: { design: UiDesign }) {
         </p>
       )}
       {(stats.lockedCount > 0 || stats.hiddenCount > 0) && (
-        <p className="mt-1 text-xs text-dim">
+        <p className="mt-1 u-xs-dim">
           锁定 {stats.lockedCount} 个 · 隐藏 {stats.hiddenCount} 个（隐藏的不进导出）
         </p>
       )}

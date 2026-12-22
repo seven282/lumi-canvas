@@ -18,7 +18,7 @@ export function FieldRow(props: {
   const disabled = locked && (f.key === "prompt" || f.key === "negative");
   return (
     <div className="mt-3" title={f.hint}>
-      <div className="flex items-center gap-2">
+      <div className="u-row2">
         <label
           className="flex-1 text-xs font-medium text-dim"
           htmlFor={`field-${f.key}`}
