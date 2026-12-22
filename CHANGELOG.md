@@ -4,6 +4,67 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.95] - 2026-12-22
+
+### 测试补齐到 95%（总量行覆盖率 91.18% → 95.07%，达标）
+
+- 针对未覆盖行清单逐批补真实行为测试（probe95 系列）：
+  整 App 挂载三态、精确标签序列驱动大面板（生成/导出/
+  历史/AI 模型/视频生成/右键菜单/时间线/剪辑工作区/
+  检查器/生成队列/数据面板/全局搜索/快捷键改键/原型
+  预览/主体库/图层/顶栏菜单/FilmCraft 交接/Lottie）、
+  hooks 手势与状态机（图片编辑裁剪标注、画布指针、
+  库动作、可靠性重试、键盘快捷键）、lib 导出格式
+  （六种转场/对齐/蒙版关键帧/配乐淡入淡出/WebP/GIF
+  容器）、server 分支（AI 模式与 BYOK 回退、快照去重/
+  节流/保留清理、整板恢复校验、privileged 入口）。
+  不缩分母、不排除难测文件、不用源码字符串断言凑数。
+- 实测（lcov 可执行行，分片运行 DA 并集）：总量
+  95.07%、核心 96.94%、components 94.64%、hooks
+  91.55%、server/actions 95.90%、server-all 95.29%、
+  entry 99.55%。函数覆盖为分片 FNH 最大值合并的保守
+  下界（bun lcov 无逐函数命中）。棘轮按实测 -0.5 上调。
+- 覆盖率门禁改分片运行：全量单进程在 6GiB 构建单元
+  OOM，184 个测试文件分片顺序跑、行命中取并集，口径
+  不变并在报表披露；分片加 60s 单测超时（大面板探针
+  在单核覆盖率下超默认 5s）。
+- 探针局限如实披露：无布局、无真实 DOM 事件冒泡、
+  refs 为普通对象、canvas 2d/MediaRecorder 为吸收桩
+  ——像素/布局/编码行为未被证明，仍需旧安卓 WebView/
+  Windows 真机检查；fetch 富桩只证明 handler 逻辑，
+  服务端行为由真实 action-call 集成测试证明。
+- 产品代码仅一处防御性修复：boardStateKey 的 nodeHash 与历史字节估算
+  对缺失 title/kind/color/data 的本地乐观节点不再抛错
+  （此前 effect 反复崩溃）；其余为测试与门禁。package.json 恢复版本/license
+  与 lottie-web/lucide-react npm 精确版本，移除脚手架
+  残留 recharts/zod，bun.lock 同步清理。
+
+## [1.6.94] - 2026-12-22
+
+### 测试补齐批次（覆盖率 53.96% → 91.18%，未达 95%）
+
+- 自研 React dispatcher 探针（平台无 DOM 库）：假 DOM/
+  canvas/MediaRecorder 吸收桩、富 fetch 成功桩与失败
+  变体、autoProps 回调代理、变体矩阵（卡种/翻转/词表/
+  降级）。225 个组件、全部 hooks、lib 与 server action
+  逐批真实行为驱动：渲染、handler 触发、异步成功/失败
+  分支、文件导入、发送/写回、撤销重做、导出格式。
+- 实测（lcov 可执行行/函数，2400+ 测试）：总量
+  91.18%/83.85%（距 95% 差 3.82pp，未达标）、核心
+  96.21%/96.89%、components 88.91%/71.46%、hooks
+  82.10%/83.09%、server/actions 94.95%/97.66%、
+  server-all 94.16%/93.19%、entry 94.00%/37.50%。
+  棘轮按实测 -0.5 上调，低覆盖核心文件清零。
+- 探针局限如实披露：无布局、无真实 DOM 事件冒泡、
+  refs 为普通对象、canvas 2d/MediaRecorder 为吸收桩
+  ——像素/布局/编码行为未被证明，仍需真机检查；fetch
+  富桩只证明 handler 成功分支逻辑，服务端行为由真实
+  action-call 集成测试证明。剩余未覆盖以深分支为主
+  （useImageEditor、PngExportDialog、GenerateDialogs
+  等），后续批次继续，不缩分母、不排除难测文件。
+- 产品功能代码未改动；package.json 恢复 lottie-web/
+  lucide-react npm 精确版本（锁文件残留同步时清理）。
+
 ## [1.6.93] - 2026-12-22
 
 ### 代码审查第 18 轮（35 项批准修复）
