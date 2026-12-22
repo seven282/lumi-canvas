@@ -49,7 +49,7 @@ export function ImageTextPanel(props: {
             <div className="mb-2.5 space-y-2">
               <p className="field-label">图形填充颜色（拖动图形移动位置）</p>
               <div className="flex items-start gap-2">
-                <div className="min-w-0 flex-1">
+                <div className="u-mf">
                   <LayerSwatches
                     label="图形层填充颜色"
                     value={shapeLayers.find((l) => l.id === selectedShapeId)?.fill ?? ""}
@@ -75,7 +75,7 @@ export function ImageTextPanel(props: {
             </div>
           )}
           {!selectedLayer ? (
-            <p className="text-xs text-dim">
+            <p className="u-xs-dim">
               点图片加字，拖动移位；导出时自动合并。
             </p>
           ) : (
@@ -83,7 +83,7 @@ export function ImageTextPanel(props: {
               <div className="flex items-start gap-1.5">
                 <Textarea variant="compact" aria-label="图片文字内容" rows={2} value={selectedLayer.text} placeholder="输入文字，支持换行" onChange={(e) =>
                     patchLayer(selectedLayer.id, { text: e.target.value })
-                  } className="min-w-0 flex-1 resize-none" />
+                  } className="u-mf resize-none" />
                 <IconButton
                   aria-label="删除这段文字"
                   onClick={() => {
@@ -137,7 +137,7 @@ export function ImageTextPanel(props: {
                     patchLayer(selectedLayer.id, { size: v, })
                   } />
               </div>
-              <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="文字字体">
+              <div className="mt-2.5 u-wrap15" role="group" aria-label="文字字体">
                 {FONT_PRESETS.map((f) => (
                   <ToggleChip key={f.key}  aria-label={`字体：${f.label}`} aria-pressed={(selectedLayer.font ?? "sans") === f.key}
                     onClick={() => patchLayer(selectedLayer.id, { font: f.key })}

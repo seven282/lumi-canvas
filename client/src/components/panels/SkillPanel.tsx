@@ -21,12 +21,12 @@ const CAT_ICON: Record<string, typeof Shapes> = {
   "3D导演": Box, "智能剪辑": Scissors,
 };
 const CAT_COLOR = ["text-cat-orange", "text-cat-violet", "text-cat-teal", "text-cat-indigo", "text-cat-rose", "text-cat-green"];
-const coverColor = (s: Skill) => CAT_COLOR[(SKILL_CATEGORIES.indexOf(s.cat as never) + CAT_COLOR.length) % CAT_COLOR.length] ?? "text-cat-orange";
+const coverColor = (s: Skill) => CAT_COLOR[(SKILL_CATEGORIES.findIndex((c) => c === s.cat) + CAT_COLOR.length) % CAT_COLOR.length] ?? "text-cat-orange";
 
 function SkillCover(props: { skill: Skill; tall?: boolean }) {
   const Icon = CAT_ICON[props.skill.cat] ?? Shapes;
   return (
-    <span aria-hidden="true" className={`flex ${props.tall ? "h-28" : "h-20"} items-center justify-center rounded-card bg-surface`}>
+    <span aria-hidden="true" className={`flex ${props.tall ? "h-28" : "h-20"} u-cc rounded-card bg-surface`}>
       <Icon size={32} className={coverColor(props.skill)} />
     </span>
   );
@@ -43,14 +43,14 @@ function SkillCard(props: {
         className="flex min-h-11 flex-col gap-1.5 text-left">
         <SkillCover skill={s} />
         <span className="flex items-start gap-1">
-          <span className="min-w-0 flex-1 truncate text-label font-medium" title={s.name} data-tooltip-text={s.name}>{s.name}</span>
-          <span className="shrink-0 text-xs text-dim">{s.status}</span>
+          <span className="u-mf truncate text-label font-medium" title={s.name} data-tooltip-text={s.name}>{s.name}</span>
+          <span className="shrink-0 u-xs-dim">{s.status}</span>
         </span>
         <span className="line-clamp-2 text-xs leading-relaxed text-dim">{s.desc}</span>
-        <span className="text-xs text-dim">输入：{s.need}</span>
+        <span className="u-xs-dim">输入：{s.need}</span>
       </Pressable>
-      <span className="mt-auto flex items-center gap-1.5">
-        <Button size="sm" variant="primary" className="min-w-0 flex-1" aria-label={`使用技能「${s.name}」`}
+      <span className="mt-auto u-row15">
+        <Button size="sm" variant="primary" className="u-mf" aria-label={`使用技能「${s.name}」`}
           onClick={props.onUse}>使用</Button>
         <IconButton size={36} className="shrink-0 justify-center" aria-label={`收藏技能「${s.name}」`}
           aria-pressed={props.fav} onClick={props.onFav}>
@@ -68,10 +68,10 @@ function SkillDetail(props: { skill: Skill; fav: boolean; onUse: () => void; onF
       <SkillCover skill={s} tall />
       <p className="text-base font-semibold">{s.name}</p>
       <p className="text-sm leading-relaxed text-dim">{s.desc}</p>
-      <p className="text-xs text-dim">输入要求：{s.need} · {s.cat} · {s.status}</p>
-      <p className="rounded-card bg-surface-2 px-3 py-2 text-xs leading-relaxed text-dim">{s.prompt}</p>
+      <p className="u-xs-dim">输入要求：{s.need} · {s.cat} · {s.status}</p>
+      <p className="u-card2 px-3 py-2 text-xs leading-relaxed text-dim">{s.prompt}</p>
       <div className="flex gap-1.5">
-        <Button size="sm" variant="primary" className="min-w-0 flex-1" aria-label={`套用技能「${s.name}」`}
+        <Button size="sm" variant="primary" className="u-mf" aria-label={`套用技能「${s.name}」`}
           onClick={props.onUse}>套用到输入框</Button>
         <IconButton size={36} className="shrink-0 justify-center" aria-label={`收藏技能「${s.name}」`}
           aria-pressed={props.fav} onClick={props.onFav}>
@@ -87,7 +87,7 @@ function SkillCreateForm(props: { onCreate: (name: string, prompt: string) => st
   const [prompt, setPrompt] = useState("");
   const [error, setError] = useState("");
   return (
-    <div className="flex flex-col gap-1.5 rounded-card bg-surface-2 p-2.5">
+    <div className="flex flex-col gap-1.5 u-card2 p-2.5">
       <Input aria-label="技能名称" placeholder="技能名称" value={name} maxLength={CUSTOM_SKILL_NAME_MAX}
         onChange={(e) => { setName(e.target.value); setError(""); }} />
       <Textarea aria-label="技能提示词" placeholder="技能提示词" rows={2} value={prompt} maxLength={CUSTOM_SKILL_PROMPT_MAX}
@@ -168,9 +168,9 @@ export function SkillPickerDialog(props: {
             subtitle={view === "store" ? "挑一个，使用后填入输入框" : "选技能，套用到输入框"}
             onClose={props.onClose} closeLabel="关闭技能" />
           <div className="mt-2 flex shrink-0 flex-wrap items-center gap-1.5">
-            <Search size={ICON_SIZE.sm} className="shrink-0 text-dim" />
+            <Search size={ICON_SIZE.sm} className="u-ic-dim" />
             <Input aria-label="搜索技能" placeholder="搜索技能" value={q}
-              onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1" />
+              onChange={(e) => setQ(e.target.value)} className="u-mf" />
             <Button size="sm" variant="ghost" aria-label={view === "store" ? "返回技能" : "打开技能商店"}
               onClick={() => setView(view === "store" ? "picker" : "store")}>
               <Store size={ICON_SIZE.sm} />{view === "store" ? "返回技能" : "技能商店"}
@@ -213,7 +213,7 @@ export function SkillPickerDialog(props: {
               </>
             )}
           </div>
-          <p className="mt-2 flex shrink-0 items-center gap-1 text-xs text-dim">
+          <p className="mt-2 flex shrink-0 items-center gap-1 u-xs-dim">
             <User size={ICON_SIZE.xs} />我的技能与收藏存在本机 · 功能注册表 {FEATURE_REGISTRY.length} 项
           </p>
         </DialogPanel>

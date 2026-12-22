@@ -5,7 +5,7 @@ import { Button, ToggleChip } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Checkbox } from "../ui/Toggles";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
-import { SkeletonBlock, Spinner } from "../ui/Feedback";
+import { LoadingState, SkeletonBlock } from "../ui/Feedback";
 import { CutoutSlider } from "./CutoutSlider";
 import { Download, Eraser, Image as ImageIcon, Paintbrush, ScissorsLineDashed } from "lucide-react";
 import { usePngExport } from "../../hooks/usePngExport";
@@ -129,14 +129,12 @@ export function PngExportDialog(props: PngExportDialogProps) {
             )}
           </div>
           {!img && (loadError ? (
-            <p className="flex h-48 items-center justify-center text-sm text-dim">图片加载失败</p>
+            <p className="flex h-48 u-cc text-sm text-dim">图片加载失败</p>
           ) : (
             <SkeletonBlock label="加载图片中…" className="h-48" />
           ))}
           {computing && (
-            <p className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full bg-overlay px-2.5 py-1 text-xs font-medium text-on-solid">
-              <Spinner size={ICON_SIZE.xs} /> 精细抠图中…
-            </p>
+            <LoadingState label="精细抠图中…" className="absolute right-2 top-2 rounded-full bg-overlay px-2.5 py-1 text-xs font-medium text-on-solid" />
           )}
         </div>
 
@@ -180,7 +178,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
         </div>
 
         {mode === "transparent" && result?.alreadyTransparent && (
-          <p className="mt-2 text-xs text-dim">
+          <p className="mt-2 u-xs-dim">
             原图已透明，自动去掉残留白边和脚下阴影
           </p>
         )}
@@ -198,8 +196,8 @@ export function PngExportDialog(props: PngExportDialogProps) {
         {mode === "transparent" && (
           <AdvancedFold label="抠图高级设置" hint="滑杆/描边/笔刷">
             <div className="grid gap-2.5 sm:grid-cols-2">
-              <div className="flex items-center gap-1.5">
-                <div className="min-w-0 flex-1">
+              <div className="u-row15">
+                <div className="u-mf">
                   <CutoutSlider
                     label="去除强度"
                     valueLabel={String(tolerance ?? result?.toleranceUsed ?? 36,)}

@@ -61,7 +61,7 @@ export function GenerationHistory(props: {
                       className="h-12 w-12 object-cover"
                     />
                   ) : (
-                    <span className="flex h-12 w-12 items-center justify-center bg-surface-2 text-dim">
+                    <span className="flex h-12 w-12 u-cc bg-surface-2 text-dim">
                       <ImageIcon size={ICON_SIZE.md} />
                     </span>
                   )}
@@ -80,7 +80,7 @@ export function GenerationHistory(props: {
               ))}
             </ScrollRow>
             {props.compareGenIds.length === 2 && (
-              <div aria-label="两张生成图并排对比" className="mt-2 rounded-card bg-surface-2 p-2">
+              <div aria-label="两张生成图并排对比" className="mt-2 u-card2 p-2">
                 <p className="pb-1.5 text-xs font-medium text-dim">并排对比选优</p>
                 <div className="grid grid-cols-2 gap-2">
                   {props.compareGenIds.map((gid) => {
@@ -90,8 +90,8 @@ export function GenerationHistory(props: {
                       <figure key={gid} className="min-w-0">
                         {g.imageUrl
                           ? <img src={g.imageUrl} alt={`对比生成图 ${g.instruction || g.id}`} className="h-36 w-full rounded-xl bg-surface object-contain" loading="lazy" decoding="async" />
-                          : <div className="flex h-36 items-center justify-center rounded-xl bg-surface text-xs text-dim">图片已失效</div>}
-                        <figcaption className="mt-1 truncate text-center text-xs text-dim" title={g.instruction || "生成图"} data-tooltip-text={g.instruction || "生成图"} data-i18n-ignore={g.instruction ? true : undefined}>
+                          : <div className="flex h-36 u-cc rounded-xl bg-surface u-xs-dim">图片已失效</div>}
+                        <figcaption className="mt-1 truncate text-center u-xs-dim" title={g.instruction || "生成图"} data-tooltip-text={g.instruction || "生成图"} data-i18n-ignore={g.instruction ? true : undefined}>
                           {g.instruction || "生成图"} · {formatDate(new Date(g.createdAt))}
                         </figcaption>
                         <div className="mt-1 flex gap-1">
@@ -126,11 +126,11 @@ export function GenerationHistory(props: {
                         alt="当前卡片图"
                         className="h-24 w-full rounded-xl bg-surface-2 object-contain" loading="lazy" decoding="async" />
                     ) : (
-                      <div className="flex h-24 items-center justify-center rounded-xl bg-surface-2 text-xs text-dim">
+                      <div className="flex h-24 u-cc rounded-xl bg-surface-2 u-xs-dim">
                         本卡暂无图
                       </div>
                     )}
-                    <figcaption className="mt-1 text-center text-xs text-dim">
+                    <figcaption className="mt-1 text-center u-xs-dim">
                       本卡当前图
                     </figcaption>
                   </figure>
@@ -141,11 +141,11 @@ export function GenerationHistory(props: {
                         alt="选中的生成图"
                         className="h-24 w-full rounded-xl bg-surface-2 object-contain" loading="lazy" decoding="async" />
                     ) : (
-                      <div className="flex h-24 items-center justify-center rounded-xl bg-surface-2 text-xs text-dim">
+                      <div className="flex h-24 u-cc rounded-xl bg-surface-2 u-xs-dim">
                         图片已失效
                       </div>
                     )}
-                    <figcaption className="mt-1 truncate text-center text-xs text-dim" title={selectedGen.instruction || "生成图"} data-tooltip-text={selectedGen.instruction || "生成图"} data-i18n-ignore={selectedGen.instruction ? true : undefined}>
+                    <figcaption className="mt-1 truncate text-center u-xs-dim" title={selectedGen.instruction || "生成图"} data-tooltip-text={selectedGen.instruction || "生成图"} data-i18n-ignore={selectedGen.instruction ? true : undefined}>
                       {selectedGen.instruction || "生成图"} ·{" "}
                       {new Date(selectedGen.createdAt).toLocaleDateString(localeTag(),)}
                     </figcaption>

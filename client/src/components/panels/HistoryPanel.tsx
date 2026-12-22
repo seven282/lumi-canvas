@@ -86,7 +86,7 @@ export function HistoryPanel(props: {
     added: string; removed: string;
   }) => (
     <div className="mt-2 space-y-1.5 text-label leading-relaxed">
-      <p className="flex flex-wrap gap-1.5">
+      <p className="u-wrap15">
         <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">{labels.added} {diff.added.length}</span>
         <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">{labels.removed} {diff.removed.length}</span>
         <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">内容改动 {diff.changed.length}</span>
@@ -108,7 +108,7 @@ export function HistoryPanel(props: {
       aria-label="版本历史"
       className="chrome-content-top glass-panel list-in absolute inset-x-3 z-panel flex max-h-sheet-lg flex-col r-xl sm:inset-x-auto sm:right-4 sm:w-95"
     >
-      <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+      <div className="u-row2 border-b border-border px-4 py-3">
         <History size={ICON_SIZE.md} className="text-accent" />
         <h2 className="flex-1 text-body font-semibold tracking-tight">
           版本历史
@@ -134,7 +134,7 @@ export function HistoryPanel(props: {
           setName("");
         }}
       >
-        <Input variant="pill" aria-label="新版本名称" value={name} {...FIELDS.createSnapshot.name} onChange={(e) => setName(e.target.value)} placeholder="版本名，如：定稿前备份" className="min-w-0 flex-1 pl-3.5" />
+        <Input variant="pill" aria-label="新版本名称" value={name} {...FIELDS.createSnapshot.name} onChange={(e) => setName(e.target.value)} placeholder="版本名，如：定稿前备份" className="u-mf pl-3.5" />
         <Button variant="primary" className="shrink-0"
           type="submit"
           disabled={props.saving}
@@ -153,7 +153,7 @@ export function HistoryPanel(props: {
       )}
       {previewError && <p className="px-4 pt-2 text-label text-danger">{previewError}</p>}
       {(preview || pairDiff) && (
-        <div aria-label="版本对比结果" className="mx-3 mt-2.5 max-h-sheet-xs shrink-0 overflow-y-auto scroll-fade-y rounded-card bg-surface-2 p-3">
+        <div aria-label="版本对比结果" className="mx-3 mt-2.5 max-h-sheet-xs shrink-0 overflow-y-auto scroll-fade-y u-card2 p-3">
           {pairDiff ? (
             <>
               <p className="ui-panel-title">
@@ -211,13 +211,13 @@ export function HistoryPanel(props: {
             className="stagger-in rounded-card px-2.5 py-2.5 hover:bg-surface-2"
             style={{ animationDelay: staggerDelay(Math.min(i * 0.5, 3.5)) }}
           >
-            <div className="flex items-center gap-2">
+            <div className="u-row2">
               <Badge tone={snap.kind === "manual" ? "accent" : "neutral"} className="shrink-0">{kindLabel(snap.kind)}</Badge>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium" title={snap.name || kindLabel(snap.kind)} data-tooltip-text={snap.name || kindLabel(snap.kind)} data-i18n-ignore={snap.name ? true : undefined}>
+              <span className="u-mf truncate text-sm font-medium" title={snap.name || kindLabel(snap.kind)} data-tooltip-text={snap.name || kindLabel(snap.kind)} data-i18n-ignore={snap.name ? true : undefined}>
                 {snap.name || kindLabel(snap.kind)}
               </span>
             </div>
-            <p className="mt-1 text-xs text-dim">
+            <p className="mt-1 u-xs-dim">
               {new Date(snap.createdAt).toLocaleString(localeTag(), { hour12: false, })}{" "}
               · {snap.nodeCount} 张卡 · {snap.edgeCount} 条连线
             </p>
@@ -333,10 +333,10 @@ export function ImagePreview(props: {
       onClick={props.onClose}
     >
       <div
-        className="flex items-center gap-2 px-4 pb-2 pt-safe-offset-3 text-on-solid"
+        className="u-row2 px-4 pb-2 pt-safe-offset-3 text-on-solid"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="min-w-0 flex-1">
+        <div className="u-mf">
           <p className="truncate text-body font-semibold tracking-tight" title={node.title || "未命名"} data-tooltip-text={node.title || "未命名"} data-i18n-ignore={node.title ? true : undefined}>
             {node.title || "未命名"}
           </p>
@@ -411,7 +411,7 @@ export function ImagePreview(props: {
         </IconButton>
       </div>
       <div
-        className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-2 sm:px-16"
+        className="relative flex min-h-0 flex-1 u-cc px-2 pb-2 sm:px-16"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Preview matches the canvas: a flipped card previews flipped. */}

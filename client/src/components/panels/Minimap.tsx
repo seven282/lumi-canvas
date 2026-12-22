@@ -44,7 +44,11 @@ export function Minimap(props: {
   const selectedSet = useMemo(() => new Set(props.selectedIds), [props.selectedIds],);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { selectedId } = props;
+  const selectionRef = useRef<{ theme: string; color: string } | null>(null);
   useEffect(() => {
+    // #616: coalesce per-frame node updates into one rAF redraw.
+    let raf = 0;
+    const draw = () => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -55,9 +59,13 @@ export function Minimap(props: {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const selection =
-      getComputedStyle(canvas).getPropertyValue("--selection").trim() ||
-      CONTENT_SHAPE_FILL;
+    const theme = document.documentElement.className;
+    if (selectionRef.current?.theme !== theme) {
+      selectionRef.current = { theme, color:
+        getComputedStyle(canvas).getPropertyValue("--selection").trim() ||
+        CONTENT_SHAPE_FILL };
+    }
+    const selection = selectionRef.current.color;
     for (const n of nodes) {
       const x = ox + n.x * scale;
       const y = oy + n.y * scale;
@@ -83,6 +91,9 @@ export function Minimap(props: {
       }
     }
     ctx.globalAlpha = 1;
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
   }, [nodes, selectedId, selectedSet, scale, ox, oy]);
   // Close from the keyboard: unmounting the focused minimap
   // would drop focus to <body>, so hand it back to the toggle

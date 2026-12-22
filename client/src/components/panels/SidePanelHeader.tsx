@@ -15,11 +15,11 @@ export function SidePanelHeader(props: {
   closeLabel: string;
 }) {
   return (
-    <div className="flex items-center gap-2 border-b border-border px-3.5 py-2.5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center r-sm bg-accent-soft text-accent">
+    <div className="u-row2 border-b border-border px-3.5 py-2.5">
+      <span className="flex h-8 w-8 shrink-0 u-cc r-sm bg-accent-soft text-accent">
         {props.icon}
       </span>
-      <p className="min-w-0 flex-1 truncate text-sm font-medium" title={props.subtitle ? `${props.title} · ${props.subtitle}` : props.title} data-tooltip-text={props.subtitle ? `${props.title} · ${props.subtitle}` : props.title}>
+      <p className="u-mf truncate text-sm font-medium" title={props.subtitle ? `${props.title} · ${props.subtitle}` : props.title} data-tooltip-text={props.subtitle ? `${props.title} · ${props.subtitle}` : props.title}>
         {props.title}
         <span className="ui-hint-inline">
           {props.subtitle}

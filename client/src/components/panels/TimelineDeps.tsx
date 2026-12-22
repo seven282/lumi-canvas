@@ -21,11 +21,11 @@ function Fold(props: {
         aria-expanded={open}
         aria-label={`${open ? "收起" : "展开"}${props.label}`}
         onClick={() => setOpen((o) => !o)}
-        variant="bare" size="xs" className="w-full gap-1.5 py-1 text-xs text-dim"
+        variant="bare" size="xs" className="w-full gap-1.5 py-1 u-xs-dim"
       >
         <Network size={ICON_SIZE.xs} className="shrink-0" />
         {props.label}
-        <span className="min-w-0 flex-1 truncate font-normal" title={props.summary} data-tooltip-text={props.summary}>
+        <span className="u-mf truncate font-normal" title={props.summary} data-tooltip-text={props.summary}>
           {props.summary}
         </span>
         <ChevronDown size={ICON_SIZE.sm} className="chevron-rotate shrink-0" />
@@ -122,7 +122,7 @@ export function TimelineDeps(props: {
                   <CircleAlert size={ICON_SIZE.sm} className="shrink-0 text-warning" />
                 )}
                 <span className="shrink-0 font-semibold">{item.label}</span>
-                <span className="min-w-0 flex-1 text-dim">
+                <span className="u-mf text-dim">
                   {item.detail}
                 </span>
               </RowButton>

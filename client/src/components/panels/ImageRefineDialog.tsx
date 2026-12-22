@@ -327,7 +327,7 @@ export function ImageRefineDialog(props: {
                   />
                 </label>
                 {result.styleTags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5" aria-label="风格标签">
+                  <div className="u-wrap15" aria-label="风格标签">
                     {result.styleTags.map((tag) => (
                       <span key={tag} className="rounded-full bg-surface-2 px-2 py-1 text-xs">
                         {tag}
@@ -356,7 +356,7 @@ export function ImageRefineDialog(props: {
 
         {tab === "grid" && (
           <div className="mt-4">
-            <div className="flex justify-center overflow-hidden rounded-card bg-surface-2">
+            <div className="flex justify-center overflow-hidden u-card2">
               <div className="relative">
               {node.imageUrl && (
                 <img src={node.thumbUrl ?? node.imageUrl} alt={`${title}宫格切分预览`} className="block max-h-64 w-auto max-w-full" draggable={false} loading="lazy" decoding="async" />
@@ -423,7 +423,7 @@ export function ImageRefineDialog(props: {
                 }}
                 variant="surface" size="lg" className="w-full rounded-card gap-3 px-4 py-3"
               >
-                <Rotate3d size={ICON_SIZE.md} className="shrink-0 text-accent" />
+                <Rotate3d size={ICON_SIZE.md} className="u-ic-ac" />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">{preset.label}</span>
                   <span className="ui-trunc-dim" title={preset.desc}>{preset.desc}</span>

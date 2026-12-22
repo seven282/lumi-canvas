@@ -93,9 +93,9 @@ export function LayersPanel(props: LayersPanelProps) {
       aria-label={showCard ? "卡内图层" : "卡片列表"}
       className="asset-column asset-column-in relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-80"
     >
-      <div className="flex items-center gap-2 border-b border-border px-3 pb-2.5 pt-safe-offset-3">
-        <Layers size={ICON_SIZE.md} className="shrink-0 text-accent" />
-        <h2 className="min-w-0 flex-1 truncate text-body font-semibold tracking-tight" title={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`} data-tooltip-text={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`}>
+      <div className="u-row2 border-b border-border px-3 pb-2.5 pt-safe-offset-3">
+        <Layers size={ICON_SIZE.md} className="u-ic-ac" />
+        <h2 className="u-mf truncate text-body font-semibold tracking-tight" title={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`} data-tooltip-text={showCard && card ? `图层 ${card.title || KIND_META[card.kind].label} · ${layers.length} 层` : `卡片列表 ${props.nodes.length} 张卡 · 上面盖下面`}>
           {showCard && card ? (
             <>
               图层
@@ -176,7 +176,7 @@ export function LayersPanel(props: LayersPanelProps) {
                   className={`rounded-xl ${active ? "bg-accent-soft" : "hover:bg-surface-2"} ${overId === layer.id && dragId !== layer.id ? "shadow-drop" : ""} ${dragId === layer.id ? "opacity-50" : ""}`}
                 >
                   <div className="flex w-full items-center gap-0.5 pr-1">
-                    <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-dim">
+                    <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab u-cc text-dim">
                       <GripVertical size={ICON_SIZE.sm} />
                     </span>
                     <RowButton
@@ -185,10 +185,10 @@ export function LayersPanel(props: LayersPanelProps) {
                       onClick={() => props.onActiveLayer(active ? null : layer.id)}
                       variant="bare" className="flex-1 min-w-0 rounded-xl px-1 py-1.5"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control" style={{ background: tintOf(card.color, 0.16), color: colorOf(card) }}>
+                      <span className="flex h-8 w-8 shrink-0 u-cc rounded-control" style={{ background: tintOf(card.color, 0.16), color: colorOf(card) }}>
                         {layerTypeIcon(layer.type)}
                       </span>
-                      <span className="min-w-0 flex-1">
+                      <span className="u-mf">
                         <span className={`block truncate text-label font-medium ${layer.hidden ? "text-dim line-through" : ""}`} title={layer.name} data-tooltip-text={layer.name} data-i18n-ignore>
                           {layer.name}
                         </span>

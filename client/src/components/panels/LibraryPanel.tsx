@@ -30,6 +30,12 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
   const [showFilters, setShowFilters] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(60);
   const [pageLimit, setPageLimit] = useState(120);
+  // #614: board/query/category change resets the slice; cap 600.
+  const limitKey = `${props.activeBoardId}|${query}|${category}`;
+  const [seenLimitKey, setSeenLimitKey] = useState(limitKey);
+  if (seenLimitKey !== limitKey) {
+    setSeenLimitKey(limitKey); setVisibleLimit(60); setPageLimit(120);
+  }
   const [debouncedQuery, setDebouncedQuery] = useState("");
   useEffect(() => {
     const t = window.setTimeout(() => setDebouncedQuery(query), 250);
@@ -75,8 +81,8 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
         onClose={props.onClose}
       />
       <div className="border-b border-border px-3 py-2.5">
-        <div className="flex items-center gap-1.5">
-          <div className="relative min-w-0 flex-1">
+        <div className="u-row15">
+          <div className="relative u-mf">
             <Search size={ICON_SIZE.sm} className="ui-icon-inset" />
             <Input
               aria-label="搜索资产"
@@ -100,7 +106,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
           </IconButton>
         </div>
         {showFilters && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-2 u-wrap15">
           {categories.map((c) => (
             <ToggleChip
               key={c}
@@ -162,7 +168,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                     className="h-16 w-full bg-surface object-cover"
                   />
                 ) : (
-                  <div className="flex h-16 items-center justify-center bg-surface text-dim">
+                  <div className="flex h-16 u-cc bg-surface text-dim">
                     {KIND_META[item.kind].icon}
                   </div>
                 )}
@@ -171,7 +177,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
                     {item.favorite && (<FavoriteStar size={ICON_SIZE.xs} className="shrink-0" />)}
                     <span className="truncate" title={item.title || "未命名"} data-tooltip-text={item.title || "未命名"} data-i18n-ignore={item.title ? true : undefined}>{item.title || "未命名"}</span>
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-dim" title={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`} data-tooltip-text={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`}>
+                  <p className="mt-0.5 truncate u-xs-dim" title={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`} data-tooltip-text={`${item.category} · ${item.boardName}${item.boardId === props.activeBoardId ? "（本项目）" : ""}`}>
                     {item.category} · {item.boardName}
                     {item.boardId === props.activeBoardId ? "（本项目）" : ""}
                   </p>
@@ -186,12 +192,12 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
               </div>
             ))}
           </div>
-          {(visible.length > visibleLimit || items.length < total) && (
+          {visibleLimit < 600 && (visible.length > visibleLimit || items.length < total) && (
             <Button variant="ghost" size="sm" className="mt-3 w-full text-dim hover:text-text"
               aria-label="显示更多资产"
               onClick={() => {
-                setVisibleLimit((v) => v + 60);
-                if (items.length < total) setPageLimit((v) => v + 120);
+                setVisibleLimit((v) => Math.min(600, v + 60));
+                if (items.length < total) setPageLimit((v) => Math.min(600, v + 120));
               }}
             >
               显示更多（已显示 {Math.min(visibleLimit, visible.length)} / 共 {total} 件）

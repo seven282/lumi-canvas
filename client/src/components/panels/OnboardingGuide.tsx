@@ -62,7 +62,7 @@ export function OnboardingGuide(props: {
           </p>
         </div>
         <div
-          className="mt-6 flex items-center justify-center gap-1.5"
+          className="mt-6 flex u-cc gap-1.5"
           aria-hidden="true"
         >
           {steps.map((_, i) => (
@@ -77,7 +77,7 @@ export function OnboardingGuide(props: {
             />
           ))}
         </div>
-        <div className="mt-5 flex items-center gap-2">
+        <div className="mt-5 u-row2">
           <TextButton
             aria-label="跳过引导，直接开始"
             onClick={props.onSkip}

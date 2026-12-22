@@ -78,7 +78,7 @@ export function EmotionCurve(props: {
           );
         })}
       </svg>
-      <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-dim">
+      <div className="flex flex-wrap gap-x-2 gap-y-0.5 u-xs-dim">
         {points.map((point, i) => (
           <span key={i} className="tabular-nums">
             {i + 1}镜 {point.label}

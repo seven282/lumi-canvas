@@ -8,12 +8,12 @@ export function PromptScore(props: { text: string }) {
   const result = scorePrompt(props.text);
   return (
     <div
-      className="mt-2 rounded-card bg-surface-2 px-3 py-2"
+      className="mt-2 u-card2 px-3 py-2"
       role="group"
       aria-label={`提示词评分 ${result.score} 分，${result.grade}`}
     >
       <p className="ui-row-title">
-        <Gauge size={ICON_SIZE.xs} className="shrink-0 text-accent" />
+        <Gauge size={ICON_SIZE.xs} className="u-ic-ac" />
         提示词评分 {result.score} 分 · {result.grade}
         <span className="font-normal text-dim">
           {result.dimensions

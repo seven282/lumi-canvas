@@ -22,7 +22,7 @@ export function MentionPicker(props: {
     <div
       role="listbox"
       aria-label="@引用选择"
-      className="scroll-fade-y mt-2 max-h-56 overflow-y-auto rounded-card bg-surface-2 p-1.5"
+      className="scroll-fade-y mt-2 max-h-56 overflow-y-auto u-card2 p-1.5"
     >
       {props.candidates.map((c) => {
         const node = props.nodesById.get(c.id);
@@ -45,11 +45,11 @@ export function MentionPicker(props: {
                 className="h-9 w-9 shrink-0 rounded-lg object-cover" loading="lazy" decoding="async"
               />
             ) : (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-dim">
+              <span className="flex h-9 w-9 shrink-0 u-cc rounded-lg bg-surface text-dim">
                 {meta?.icon}
               </span>
             )}
-            <span className="min-w-0 flex-1">
+            <span className="u-mf">
               <span className="block truncate text-sm font-medium" title={`@${name}`} data-tooltip-text={`@${name}`} data-i18n-ignore>@{name}</span>
               <span className="ui-trunc-dim" title={`${meta?.label ?? ""}${c.alias && c.title ? ` · ${c.title}` : ""}${c.kind === "subject" ? " · 带主图+辅助图" : ""}`}>
                 {meta?.label}

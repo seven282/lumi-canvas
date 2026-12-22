@@ -54,9 +54,9 @@ export function PromptTranslate(props: {
           </Button>
         </div>
         {result && (
-          <div className="rounded-card bg-surface-2 p-2.5 text-xs leading-relaxed">
+          <div className="u-card2 p-2.5 text-xs leading-relaxed">
             <p className="break-words">{result}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-2 u-wrap15">
               <Button variant="surface" size="sm" className="text-accent"
                 aria-label="用译文替换当前提示词"
                 onClick={() => {

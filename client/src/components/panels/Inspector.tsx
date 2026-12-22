@@ -155,7 +155,7 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
     try {
       const raw = window.localStorage.getItem(draftKey);
       if (!raw) return;
-      const draft = sanitizeDraft(JSON.parse(raw) as unknown);
+      const rawDraft: unknown = JSON.parse(raw); const draft = sanitizeDraft(rawDraft);
       if (!isDraftFresh(draft.savedAt ?? 0, Date.now())) {
         window.localStorage.removeItem(draftKey);
         return;
@@ -319,14 +319,14 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
           window.addEventListener("pointerup", onUp);
         }}
       />
-      <div className="flex items-center gap-2 border-b border-border px-3.5 py-2.5">
+      <div className="u-row2 border-b border-border px-3.5 py-2.5">
         <span
-          className="flex h-8 w-8 shrink-0 items-center justify-center r-sm"
+          className="flex h-8 w-8 shrink-0 u-cc r-sm"
           style={{ background: tintOf(color, 0.16), color: CARD_COLORS[color] ?? CARD_COLORS.orange, }}
         >
           {meta.icon}
         </span>
-        <p className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-medium">
+        <p className="flex u-mf items-center gap-1.5 text-sm font-medium">
           {meta.label}卡
           {saveState === "error" ? (
             <Button

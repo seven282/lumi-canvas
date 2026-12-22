@@ -67,16 +67,16 @@ export function GenerationHistoryPanel(props: {
               const target = (g.resultNodeId != null ? byId.get(g.resultNodeId) : undefined)
                 ?? (g.sourceNodeId != null ? byId.get(g.sourceNodeId) : undefined);
               return (
-                <li key={g.id} className="flex items-center gap-2 rounded-card bg-surface-2 p-2">
+                <li key={g.id} className="u-row2 u-card2 p-2">
                   {(g.thumbUrl ?? g.imageUrl) ? (
                     <img src={(g.thumbUrl ?? g.imageUrl) as string} alt="" loading="lazy" decoding="async"
                       className="h-12 w-12 shrink-0 rounded-lg object-cover" />
                   ) : (
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface text-dim">
+                    <span className="flex h-12 w-12 shrink-0 u-cc rounded-lg bg-surface text-dim">
                       <History size={ICON_SIZE.md} />
                     </span>
                   )}
-                  <span className="min-w-0 flex-1">
+                  <span className="u-mf">
                     <span className="block truncate text-label" title={g.instruction || "生成图"} data-tooltip-text={g.instruction || "生成图"}>
                       {g.instruction || "生成图"}
                     </span>

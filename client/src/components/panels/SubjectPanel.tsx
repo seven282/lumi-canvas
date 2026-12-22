@@ -16,13 +16,13 @@ function SubjectRow(props: {
   summary?: string; accent?: boolean; children?: ReactNode;
 }) {
   return (
-    <div className={`mb-1.5 flex items-center gap-2.5 rounded-card p-2 ${props.accent ? "bg-accent-soft" : "bg-surface-2"}`}>
+    <div className={`mb-1.5 u-row2.5 rounded-card p-2 ${props.accent ? "bg-accent-soft" : "bg-surface-2"}`}>
       {props.imageUrl ? (
         <SafeImage src={props.imageUrl} alt="" compact className="h-14 w-14 shrink-0 rounded-xl object-cover" />
       ) : (
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Fingerprint size={ICON_SIZE.lg} /></span>
+        <span className="flex h-14 w-14 shrink-0 u-cc rounded-xl bg-accent-soft text-accent"><Fingerprint size={ICON_SIZE.lg} /></span>
       )}
-      <span className="min-w-0 flex-1">
+      <span className="u-mf">
         <span className="block truncate text-sm font-semibold" title={props.title} data-tooltip-text={props.title} data-i18n-ignore={props.title !== "未命名主体" ? true : undefined}>{props.title}</span>
         <span className="ui-trunc-dim" data-tooltip-text={props.sub}>{props.sub}</span>
         {props.summary != null && (
@@ -69,8 +69,8 @@ export function SubjectPanel(props: {
       className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-85`}
     >
       <AssetsHeader tab={props.tab} onTabChange={props.onTabChange} countLabel={library.data && library.data.total > items.length ? `${items.length} 个主体（共 ${library.data.total} 个，缩小关键词更准）` : `${items.length} 个主体`} onClose={props.onClose} />
-      <div className="flex items-center gap-1.5 px-3 pt-2.5">
-        <div className="relative min-w-0 flex-1">
+      <div className="u-row15 px-3 pt-2.5">
+        <div className="relative u-mf">
           <Search size={ICON_SIZE.sm} className="ui-icon-inset" />
           <Input
             aria-label="搜索主体"
@@ -92,7 +92,7 @@ export function SubjectPanel(props: {
         )}
         {(bundles.data?.assets.length ?? 0) > 0 && (
           <>
-            <p className="flex items-center gap-1.5 px-2 pb-1.5 pt-1 text-xs font-semibold text-dim">
+            <p className="u-row15 px-2 pb-1.5 pt-1 text-xs font-semibold text-dim">
               <Package size={ICON_SIZE.xs} /> 主体资产包 <span className="font-normal">已显示 {bundles.data?.assets.length ?? 0} / 共 {bundlesTotal}</span>
             </p>
             {bundles.data?.assets.map((a) => (
@@ -140,7 +140,7 @@ export function SubjectPanel(props: {
         ))}
       </div>
       {props.selectedShotTitle && (
-        <p className="border-t border-border px-3.5 py-2.5 text-xs text-dim">
+        <p className="border-t border-border px-3.5 py-2.5 u-xs-dim">
           当前镜头「{props.selectedShotTitle}」：点「引用到镜头」直接连上，生成自动带主体提示词。
         </p>
       )}

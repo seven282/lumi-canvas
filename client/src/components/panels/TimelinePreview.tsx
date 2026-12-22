@@ -79,7 +79,7 @@ export function TimelinePreview(props: {
   const playVideo = media.hasVideo && media.url;
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="时间线预览" className="absolute inset-0 z-dialog flex flex-col bg-stage-overlay dialog-backdrop backdrop-blur-sm">
-      <div className="flex items-center gap-2 px-4 pt-safe-offset-3 text-on-solid">
+      <div className="u-row2 px-4 pt-safe-offset-3 text-on-solid">
         <p className="flex-1 truncate text-sm font-semibold" title={`镜 ${shotSeqLabel(shot, index)} · ${shot.title || "未命名镜头"} ${index + 1}/${props.shots.length}${subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}${index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "叠化"}` : ""}`} data-tooltip-text={`镜 ${shotSeqLabel(shot, index)} · ${shot.title || "未命名镜头"} ${index + 1}/${props.shots.length}${subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}${index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "叠化"}` : ""}`}>
           镜 {shotSeqLabel(shot, index)} · {shot.title || "未命名镜头"}
           <span className="ml-2 text-xs font-normal text-on-solid-dim">{index + 1}/{props.shots.length}{subjects.length ? ` · ${subjects.map((x) => x.title || "主体").join("、")}` : ""}{index < props.shots.length - 1 ? ` · 转场 ${shot.data.transition || "叠化"}` : ""}</span>
@@ -114,7 +114,7 @@ export function TimelinePreview(props: {
                 : undefined
             } loading="lazy" decoding="async" />
         ) : (
-          <div className="flex h-full items-center justify-center text-on-solid-faint"><Clapperboard size={44} /></div>
+          <div className="flex h-full u-cc text-on-solid-faint"><Clapperboard size={44} /></div>
         )}
         {(shot.data.dialogue ?? "").trim() && (
           <p className="absolute inset-x-4 bottom-5 mx-auto w-fit max-w-[92%] rounded-xl bg-overlay-strong px-4 py-2 text-center text-base font-semibold leading-snug text-on-solid">
@@ -124,7 +124,7 @@ export function TimelinePreview(props: {
       </div>
       <div className="px-4 pb-safe-offset-4">
         <ProgressBar pct={easedProgress(elapsed / shotDur, keyframeEasingOf(shot.data.keyframeEasing)) * 100} label="预览进度" />
-        <div className="mt-3 flex items-center justify-center gap-2">
+        <div className="mt-3 flex u-cc gap-2">
           <IconButton aria-label="上一镜" disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))} variant="overlayStrong" size={40} className="justify-center bg-solid-fill">
             <ChevronLeft size={ICON_SIZE.md} />
           </IconButton>

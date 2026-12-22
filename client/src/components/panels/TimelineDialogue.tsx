@@ -74,8 +74,8 @@ export function TimelineDialogue(props: {
   return (
     <div className="px-3.5 pt-2" role="group" aria-label="台词字数统计">
       <p className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-dim">
-        <MessageSquareText size={ICON_SIZE.xs} className="shrink-0 text-accent" />
-        <span className="min-w-0 flex-1">台词统计：{stats.summary}</span>
+        <MessageSquareText size={ICON_SIZE.xs} className="u-ic-ac" />
+        <span className="u-mf">台词统计：{stats.summary}</span>
         <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-accent"
           aria-label="导出镜头清单打印版 HTML"
           disabled={printing}

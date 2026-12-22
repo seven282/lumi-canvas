@@ -60,7 +60,7 @@ function PerfProfile(props: {
     window.setTimeout(finish, 3200);
   };
   return (
-    <div aria-label="画布性能剖析" className="mb-2 rounded-card bg-surface-2 p-3.5">
+    <div aria-label="画布性能剖析" className="mb-2 u-card2 p-3.5">
       <p className="ui-panel-title">
         <Play size={ICON_SIZE.md} className="text-accent" /> 性能剖析
         {result && (
@@ -121,7 +121,7 @@ function GenerationCost() {
   const orientationLabel = (o: string) =>
     o === "portrait" ? "竖版" : o === "landscape" ? "横版" : o === "square" ? "方图" : o;
   return (
-    <div aria-label="生成成本统计" className="mb-2 rounded-card bg-surface-2 p-3.5">
+    <div aria-label="生成成本统计" className="mb-2 u-card2 p-3.5">
       <p className="ui-panel-title">
         <Coins size={ICON_SIZE.md} className="text-accent" /> 生成成本统计
         <span className="text-xs font-normal text-dim">按生成次数计</span>
@@ -142,13 +142,13 @@ function GenerationCost() {
             ] as const).map(([label, value]) => (
               <p key={label} className="rounded-xl bg-surface px-1 py-2">
                 <span className="block text-base font-semibold tabular-nums">{value}</span>
-                <span className="text-xs text-dim">{label} 次</span>
+                <span className="u-xs-dim">{label} 次</span>
               </p>
             ))}
           </div>
           <div aria-label="近 14 天生成趋势" className="mt-3 flex h-16 items-end gap-1">
             {data.byDay.map((d) => (
-              <div key={d.day} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+              <div key={d.day} className="flex u-mf flex-col items-center gap-1">
                 <span className="ui-num-dim">{d.count > 0 ? d.count : ""}</span>
                 <div
                   className="w-full rounded-t-micro bg-accent"
@@ -158,7 +158,7 @@ function GenerationCost() {
               </div>
             ))}
           </div>
-          <p className="mt-1 text-xs text-dim">近 14 天（柱下为日期）</p>
+          <p className="mt-1 u-xs-dim">近 14 天（柱下为日期）</p>
           {data.byOrientation.length > 0 && (
             <p className="mt-2 text-label">
               {data.byOrientation
@@ -176,7 +176,7 @@ function GenerationCost() {
               ))}
             </ul>
           )}
-          {data.truncated && (<p className="mt-1.5 text-xs text-dim"> 记录超过 10000 次，趋势与排行按最近 10000 次统计，累计为总数。 </p>)}
+          {data.truncated && (<p className="mt-1.5 u-xs-dim"> 记录超过 10000 次，趋势与排行按最近 10000 次统计，累计为总数。 </p>)}
         </>
       )}
     </div>
@@ -223,7 +223,7 @@ export function OpsTab(props: {
                   heapUsedMb, heapLimitMb, deviceMemoryGb,
                 });
                 return (
-                  <div aria-label="画布性能" className="mb-2 rounded-card bg-surface-2 p-3.5">
+                  <div aria-label="画布性能" className="mb-2 u-card2 p-3.5">
                     <p className="ui-panel-title">
                       <Gauge size={ICON_SIZE.md} className="text-accent" /> 画布性能
                       <Badge tone={assessment.level === "high" ? "danger" : assessment.level === "warn" ? "warning" : "success"}>
@@ -244,8 +244,8 @@ export function OpsTab(props: {
                     <div className="ui-row-gap">
                       <Switch checked={props.perf.smoothMode} label="流畅模式开关"
                         onChange={(v) => props.onToggleSmoothMode(v)} />
-                      <p className="min-w-0 flex-1 text-label">
-                        流畅模式<span className="block text-xs text-dim">画布外的卡更早卸载、图片渐进加载（先缩略图后大图）</span>
+                      <p className="u-mf text-label">
+                        流畅模式<span className="block u-xs-dim">画布外的卡更早卸载、图片渐进加载（先缩略图后大图）</span>
                       </p>
                     </div>
                     {assessment.level !== "ok" && (
@@ -262,7 +262,7 @@ export function OpsTab(props: {
               <GenerationCost />
               <div className="grid grid-cols-2 gap-2" role="status" aria-label="运行状态概览">
                 <div className="ui-soft-card">
-                  <p className="text-xs text-dim">服务状态</p>
+                  <p className="u-xs-dim">服务状态</p>
                   <p className="mt-1 text-sm font-semibold">
                     {healthQuery.isPending
                       ? "检查中…"
@@ -280,7 +280,7 @@ export function OpsTab(props: {
                   )}
                 </div>
                 <div className="ui-soft-card">
-                  <p className="text-xs text-dim">待同步离线编辑</p>
+                  <p className="u-xs-dim">待同步离线编辑</p>
                   <p className="mt-1 text-sm font-semibold">
                     {props.offlineQueueCount} 项
                   </p>
@@ -294,23 +294,23 @@ export function OpsTab(props: {
                   )}
                 </div>
                 <div className="ui-soft-card">
-                  <p className="text-xs text-dim">近 1 小时生成 / AI</p>
+                  <p className="u-xs-dim">近 1 小时生成 / AI</p>
                   <p className="mt-1 text-sm font-semibold">
                     {opsQuery.data
                       ? `${opsQuery.data.counts.generateLastHour} 次生成 · ${opsQuery.data.counts.aiLastHour} 次 AI`
                       : "—"}
                   </p>
-                  <p className="mt-0.5 text-xs text-dim">
+                  <p className="mt-0.5 u-xs-dim">
                     防刷上限：每分钟 60 次
                   </p>
                 </div>
                 <div className="ui-soft-card">
-                  <p className="text-xs text-dim">本机记录</p>
+                  <p className="u-xs-dim">本机记录</p>
                   <p className="mt-1 text-sm font-semibold">
                     错误 {localSummary.errors} · 慢操作 {localSummary.slow} ·
                     离线排队 {localSummary.offline}
                   </p>
-                  <p className="mt-0.5 text-xs text-dim">
+                  <p className="mt-0.5 u-xs-dim">
                     保存冲突 {localSummary.conflicts} 次
                     {localSummary.slowestMs > 0
                       ? ` · 最慢 ${(localSummary.slowestMs / 1000).toFixed(1)} 秒`
@@ -347,7 +347,7 @@ export function OpsTab(props: {
                           : ""}
                       </span>
                     </p>
-                    <p className="mt-0.5 text-xs text-dim">
+                    <p className="mt-0.5 u-xs-dim">
                       {new Date(entry.createdAt).toLocaleString(localeTag(), { hour12: false, })}
                     </p>
                   </li>

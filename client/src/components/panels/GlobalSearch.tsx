@@ -304,8 +304,8 @@ export function GlobalSearch(props: {
     >
       <DialogPanel label="全局搜索" size="xl" column flush maxHeight="76%">
         <DialogHeader flush onClose={props.onClose} closeLabel="关闭全局搜索">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-          <Search size={ICON_SIZE.md} className="shrink-0 text-accent" />
+          <div className="flex u-mf items-center gap-2">
+          <Search size={ICON_SIZE.md} className="u-ic-ac" />
           <Input variant="bare" ref={inputRef} aria-label="全局搜索与命令面板：卡片、标签、项目、命令" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
               // IME composition: Enter/arrows belong to the candidate window, not to search navigation.
               if (e.nativeEvent.isComposing) return;
@@ -319,12 +319,12 @@ export function GlobalSearch(props: {
                 e.preventDefault();
                 runItem(flat[active]);
               }
-            }} placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…" className="min-w-0 flex-1 bg-transparent text-body shadow-none outline-none placeholder:text-dim" />
+            }} placeholder="搜卡片（空格分词，#标签，-排除），或 > 执行命令…" className="u-mf bg-transparent text-body shadow-none outline-none placeholder:text-dim" />
           </div>
         </DialogHeader>
         <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
           {library.data && library.data.total > library.data.items.length && (
-            <p className="px-2.5 pb-1 pt-2 text-xs text-dim">
+            <p className="px-2.5 pb-1 pt-2 u-xs-dim">
               跨项目命中 {library.data.total} 件，只显示前 {library.data.items.length} 件，缩小关键词更准。
             </p>
           )}
@@ -388,7 +388,7 @@ export function GlobalSearch(props: {
                           />
                         ) : (
                           <span
-                            className="flex h-9 w-9 shrink-0 items-center justify-center r-sm"
+                            className="flex h-9 w-9 shrink-0 u-cc r-sm"
                             style={{
                               background: item.colorKey ? tintOf(item.colorKey, 0.15) : "var(--surface-2)",
                               color: item.colorKey
@@ -399,7 +399,7 @@ export function GlobalSearch(props: {
                             {item.icon}
                           </span>
                         )}
-                        <span className="min-w-0 flex-1">
+                        <span className="u-mf">
                           <span className="block truncate text-sm font-medium" title={item.title} data-tooltip-text={item.title} data-i18n-ignore>
                             {item.title}
                           </span>
@@ -409,7 +409,7 @@ export function GlobalSearch(props: {
                         </span>
                       </RowButton>
                       {item.insertId != null && !props.readOnly && (
-                        <Button variant="ghost" size="sm" className="min-h-0 shrink-0 text-accent hover:bg-accent-soft"
+                        <Button variant="ghost" size="sm" className="min-h-0 u-ic-ac hover:bg-accent-soft"
                           aria-label={`把「${item.title}」放入当前画布`}
                           onClick={() => {
                             const id = item.insertId;
@@ -426,13 +426,13 @@ export function GlobalSearch(props: {
             ))
           )}
           {q && library.isPending && flat.length > 0 && (
-            <p className="flex items-center gap-2 px-3 py-2 text-xs text-dim">
+            <p className="u-row2 px-3 py-2 u-xs-dim">
               <Spinner size={ICON_SIZE.xs} />
               正在汇总其他项目资产…
             </p>
           )}
         </div>
-        <div className="hidden items-center gap-3 border-t border-border px-4 py-2 text-xs text-dim sm:flex">
+        <div className="hidden items-center gap-3 border-t border-border px-4 py-2 u-xs-dim sm:flex">
           <span className="flex items-center gap-1">
             <Keyboard size={ICON_SIZE.xs} /> <span className="kbd">↑</span>
             <span className="kbd">↓</span> 选择

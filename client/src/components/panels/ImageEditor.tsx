@@ -300,7 +300,7 @@ export function ImageEditor(props: ImageEditorProps) {
                         boxShadow: "0 0 0 1.5px rgba(255,255,255,0.85)",
                       }}
                     >
-                      <span className="absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-danger-fill text-caption font-semibold text-on-solid">
+                      <span className="absolute -left-2 -top-2 flex h-5 w-5 u-cc rounded-full bg-danger-fill text-caption font-semibold text-on-solid">
                         {i + 1}
                       </span>
                     </div>
@@ -309,7 +309,7 @@ export function ImageEditor(props: ImageEditorProps) {
             </>
           )}
           {!img && (loadError ? (
-            <p className="flex h-full items-center justify-center text-sm text-dim">图片加载失败</p>
+            <p className="flex h-full u-cc text-sm text-dim">图片加载失败</p>
           ) : (
             <SkeletonBlock label="加载图片中…" className="h-full" />
           ))}
@@ -350,17 +350,17 @@ export function ImageEditor(props: ImageEditorProps) {
         {tab === "annotate" && (
           <div className="mt-3">
             {annotations.length === 0 ? (
-              <p className="text-xs text-dim">
+              <p className="u-xs-dim">
                 在图上拖一圈，再写意见。
               </p>
             ) : (
               <ul className="mt-2 space-y-1.5">
                 {annotations.map((a, i) => (
-                  <li key={i} className="flex items-center gap-1.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger-fill text-caption font-semibold text-on-solid">
+                  <li key={i} className="u-row15">
+                    <span className="flex h-5 w-5 shrink-0 u-cc rounded-full bg-danger-fill text-caption font-semibold text-on-solid">
                       {i + 1}
                     </span>
-                    <Input variant="compact" aria-label={`标注 ${i + 1} 的意见`} className="min-w-0 flex-1" value={a.note} placeholder="这里要改什么，如：手太长了，改短" onChange={(e) =>
+                    <Input variant="compact" aria-label={`标注 ${i + 1} 的意见`} className="u-mf" value={a.note} placeholder="这里要改什么，如：手太长了，改短" onChange={(e) =>
                         setAnnotations((prev) => prev.map((x, j) => j === i ? { ...x, note: e.target.value } : x,),)
                       } />
                     <IconButton

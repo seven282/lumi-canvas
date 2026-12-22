@@ -56,7 +56,7 @@ export function TextToFilmDialog(props: {
           文案（空行分段，每段一镜；长段按句拆）
         </label>
         <Textarea variant="bare" id="text-to-film-script" aria-label="图文成片文案" value={script} onChange={(e) => setScript(e.target.value)} rows={7} placeholder={"小鹿推开木门，探出头来。\n\n等我一下，马上就好！"} className="mt-1.5 w-full resize-y rounded-card border border-border bg-surface px-3 py-2.5 text-sm leading-relaxed outline-none focus:border-accent" />
-        <p aria-label="拆镜预览摘要" className="pt-2 text-xs text-dim">
+        <p aria-label="拆镜预览摘要" className="pt-2 u-xs-dim">
           {filmSummary(segments)}
           {segments.length > 0 && props.existingShots > 0
             ? `，接在现有 ${props.existingShots} 镜之后`
@@ -69,13 +69,13 @@ export function TextToFilmDialog(props: {
                 <span className="shrink-0 font-semibold tabular-nums text-dim">
                   镜 {props.existingShots + i + 1}
                 </span>
-                <span className="min-w-0 flex-1 truncate" title={segment.dialogue} data-tooltip-text={segment.dialogue} data-i18n-ignore>{segment.dialogue}</span>
+                <span className="u-mf truncate" title={segment.dialogue} data-tooltip-text={segment.dialogue} data-i18n-ignore>{segment.dialogue}</span>
                 <span className="shrink-0 tabular-nums text-dim">
                   {segment.durationSec} 秒
                 </span>
               </li>
             ))}
-            {segments.length > 8 && (<li className="px-2.5 text-xs text-dim"> 还有 {segments.length - 8} 镜… </li>)}
+            {segments.length > 8 && (<li className="px-2.5 u-xs-dim"> 还有 {segments.length - 8} 镜… </li>)}
           </ol>
         )}
         <div className="flex justify-end gap-2 pt-4">

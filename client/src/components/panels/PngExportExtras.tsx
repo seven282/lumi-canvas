@@ -29,7 +29,7 @@ export function FormatPicker(props: {
             {f.label}
           </ToggleChip>
         ))}
-        <span className="text-xs text-dim">
+        <span className="u-xs-dim">
           {props.format === "png"
             ? "无损，保留透明"
             : props.format === "jpeg"

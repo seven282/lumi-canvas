@@ -36,7 +36,7 @@ export function PromptVersionCompare(props: {
           ))}
         </div>
         {old && diff && (
-          <div className="rounded-card bg-surface-2 p-2.5 text-xs leading-relaxed">
+          <div className="u-card2 p-2.5 text-xs leading-relaxed">
             <p className="font-medium">{diff.summary}</p>
             {diff.added.length > 0 && (
               <p className="mt-1">

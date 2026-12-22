@@ -39,8 +39,8 @@ export function LayerEditor(props: {
         <span className="w-14 shrink-0">透明度 {Math.round(layer.opacity * 100)}%</span>
         <Slider label={`图层「${layer.name}」透明度`} min={5} max={100} step={1} value={Math.round(layer.opacity * 100)} disabled={locked} onChange={(v) => setLayerOpacity(layer, v / 100)} />
       </label>
-      <div className="flex items-center gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-dim">
+      <div className="u-row2">
+        <label className="flex u-mf items-center gap-2 text-xs font-medium text-dim">
           <span className="shrink-0">混合模式</span>
           <Select
             aria-label={`图层「${layer.name}」混合模式`}
@@ -50,7 +50,7 @@ export function LayerEditor(props: {
               if (layer.builtin) props.onPatchBuiltin(card, layer.id, { blend: e.target.value });
               else props.onPatchOverlay(card, layer.id, { blend: e.target.value });
             }}
-            className="min-w-0 flex-1 rounded-full border border-transparent bg-surface-2 px-2.5 py-1.5 text-label text-text outline-none focus:border-accent"
+            className="u-mf rounded-full border border-transparent bg-surface-2 px-2.5 py-1.5 text-label text-text outline-none focus:border-accent"
           >
             {BLEND_MODES.map((m) => (<option key={m.key} value={m.key}>{m.label}</option>))}
           </Select>
@@ -64,7 +64,7 @@ export function LayerEditor(props: {
             else props.onPatchOverlay(card, layer.id, { shadow });
           }} />
       </label>
-      {layer.locked && (<p className="text-xs text-dim">这一层已锁定，点锁图标解锁后才能改。</p>)}
+      {layer.locked && (<p className="u-xs-dim">这一层已锁定，点锁图标解锁后才能改。</p>)}
 
       {layer.id === "background" && (
         <>
@@ -86,7 +86,7 @@ export function LayerEditor(props: {
           ) : (
             <EmptyState inline title="这张卡还没有图片" />
           )}
-          <div className="flex flex-wrap gap-1.5">
+          <div className="u-wrap15">
             <ToggleChip aria-label={hasCardImage(card) ? "替换这张卡的图片" : "上传图片到这张卡"} disabled={locked} onClick={() => props.onPickImage(card)} active={false} size="sm">
               <Upload size={ICON_SIZE.xs} /> {hasCardImage(card) ? "换图" : "上传图片"}
             </ToggleChip>
@@ -128,7 +128,7 @@ export function LayerEditor(props: {
 
       {layer.id === "shape" && layer.builtin && (
         <div className="space-y-2">
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="图形类型">
+          <div className="u-wrap15" role="group" aria-label="图形类型">
             {SHAPE_TYPES.map((t) => (
               <ToggleChip
                 key={t.key}
@@ -219,7 +219,7 @@ export function LayerEditor(props: {
             noneLabel="无背景"
             onPick={(color) => props.onPatchOverlay(card, ov.id, { bg: color })}
           />
-          <div className="flex flex-wrap gap-1.5">
+          <div className="u-wrap15">
             <ToggleChip aria-label="文字层加粗" aria-pressed={ov.bold} disabled={locked} onClick={() => props.onPatchOverlay(card, ov.id, { bold: !ov.bold })} active={ov.bold} size="sm">
               <Bold size={ICON_SIZE.xs} /> 加粗
             </ToggleChip>
@@ -245,7 +245,7 @@ export function LayerEditor(props: {
               </ToggleChip>
             ))}
           </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="文字字体">
+          <div className="u-wrap15" role="group" aria-label="文字字体">
             {FONT_PRESETS.map((f) => (
               <ToggleChip key={f.key}  aria-label={`字体：${f.label}`} aria-pressed={ov.font === f.key} disabled={locked}
                 onClick={() => props.onPatchOverlay(card, ov.id, { font: f.key })}
@@ -270,13 +270,13 @@ export function LayerEditor(props: {
             noneLabel="自动"
             onPick={(color) => props.onPatchOverlay(card, ov.id, { strokeTextColor: color })}
           />
-          <p className="text-xs text-dim">在卡片上拖动这段文字移动位置；导出图片时自动合并，不烧进原图。</p>
+          <p className="u-xs-dim">在卡片上拖动这段文字移动位置；导出图片时自动合并，不烧进原图。</p>
         </div>
       )}
 
       {ov && ov.type === "shape" && (
         <div className="space-y-2">
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="图形层类型">
+          <div className="u-wrap15" role="group" aria-label="图形层类型">
             {SHAPE_TYPES.map((t) => (
               <ToggleChip
                 key={t.key}
@@ -314,7 +314,7 @@ export function LayerEditor(props: {
             <span className="w-14 shrink-0">高度 {Math.round(ov.h * 100)}%</span>
             <Slider label="图形层高度" min={5} max={110} step={1} value={Math.round(ov.h * 100)} disabled={locked} onChange={(v) => props.onPatchOverlay(card, ov.id, { h: v / 100 })} />
           </label>
-          <p className="text-xs text-dim">在卡片上拖动图形移动，拖右下角缩放；导出时自动合并。</p>
+          <p className="u-xs-dim">在卡片上拖动图形移动，拖右下角缩放；导出时自动合并。</p>
         </div>
       )}
 

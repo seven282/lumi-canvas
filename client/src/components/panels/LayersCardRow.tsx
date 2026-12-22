@@ -39,7 +39,7 @@ export const LayersCardRow = memo(function LayersCardRow(props: LayersCardRowPro
       onDrop={(e) => { e.preventDefault(); props.onDrop(n.id); }}
       className={`flex w-full items-center gap-0.5 rounded-xl pr-1 ${props.selected ? "bg-accent-soft" : "hover:bg-surface-2"} ${props.over ? "shadow-drop" : ""} ${props.dragging ? "opacity-50" : ""}`}
     >
-      <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab items-center justify-center text-dim">
+      <span aria-hidden="true" className="flex h-9 w-5 shrink-0 cursor-grab u-cc text-dim">
         <GripVertical size={ICON_SIZE.sm} />
       </span>
       <RowButton
@@ -50,11 +50,11 @@ export const LayersCardRow = memo(function LayersCardRow(props: LayersCardRowPro
         {hasCardImage(n) ? (
           <SafeImage src={n.thumbUrl ?? n.imageUrl ?? ""} alt="" compact className="h-8 w-8 shrink-0 rounded-lg object-cover" />
         ) : (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control" style={{ background: tintOf(n.color, 0.16), color: colorOf(n) }}>
+          <span className="flex h-8 w-8 shrink-0 u-cc rounded-control" style={{ background: tintOf(n.color, 0.16), color: colorOf(n) }}>
             {KIND_META[n.kind].icon}
           </span>
         )}
-        <span className="min-w-0 flex-1">
+        <span className="u-mf">
           <span className={`block truncate text-label font-medium ${hidden ? "text-dim line-through" : ""}`} title={n.title || KIND_META[n.kind].label} data-tooltip-text={n.title || KIND_META[n.kind].label} data-i18n-ignore={n.title ? true : undefined}>
             {n.title || KIND_META[n.kind].label}
           </span>
