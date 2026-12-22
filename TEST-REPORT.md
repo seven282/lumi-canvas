@@ -6,6 +6,27 @@
 > 覆盖率口径与预算见 `docs/ENGINEERING.md`，实时结果跑
 > `bun scripts/check.mjs`。
 
+> **v1.6.95 覆盖率批次（2026-12-22）**：probe95 精确
+> 序列补齐，总量行覆盖率 91.18% → 95.07%（lcov 可执行
+> 行、分片 DA 并集口径，达 95%）；核心 96.94%、
+> components 94.64%、hooks 91.55%、server/actions
+> 95.90%、server-all 95.29%、entry 99.55%。函数覆盖为
+> 分片 FNH 最大值合并的保守下界。探针局限同下：无
+> 布局/真实冒泡、refs 为普通对象、canvas/MediaRecorder
+> 吸收桩，像素/布局/编码仍需真机检查。实时数字跑
+> `bun scripts/check-coverage.mjs`。
+>
+> **v1.6.94 覆盖率批次（2026-12-22）**：自研 React
+> dispatcher 探针补齐组件/hooks/lib/server 行为测试，
+> 总量行覆盖率 53.96% → 91.18%（lcov 可执行行口径，
+> 距 95% 差 3.82pp，未达标）。探针局限：无布局、无真实
+> DOM 事件冒泡、refs 为普通对象、canvas 2d/
+> MediaRecorder 为吸收桩——像素/布局/编码行为未被
+> 证明，仍需旧安卓 WebView/Windows 真机检查；fetch
+> 富桩只证明 handler 成功分支，服务端行为由真实
+> action-call 集成测试证明。实时数字跑
+> `bun scripts/check-coverage.mjs`。
+
 日期：2026-12-18 · 范围：无限画布工作台（client + server actions）
 方法：按 shipwright 12 阶段审计；能修的当场修，修完跑测试。
 画布运行在 Space 运行时里：无自有 HTTP 层/CI/部署管线，相关阶段

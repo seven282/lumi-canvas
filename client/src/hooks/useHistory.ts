@@ -21,8 +21,8 @@ export function pushHistoryStep<T>(
 export function snapshotBytes(state: BoardStateSnapshot): number {
   let total = state.edges.length * 48;
   for (const n of state.nodes) {
-    total += 160 + n.title.length;
-    for (const v of Object.values(n.data)) total += v.length + 24;
+    total += 160 + (n.title?.length ?? 0);
+    for (const v of Object.values(n.data ?? {})) total += String(v ?? "").length + 24;
   }
   return total;
 }

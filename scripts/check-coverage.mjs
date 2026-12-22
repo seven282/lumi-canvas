@@ -4,57 +4,34 @@
 // Files bun never loaded count 0% with an executable-line
 // estimate as denominator (disclosed). Per-tier floors ratchet
 // from measurements; gap to 95% printed every run.
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ensureSdkStub } from "./sdk-stub.mjs";
-const FLOOR = { lines: 84.0, funcs: 91.4 }; // review18 lcov measured 84.58/91.97, floor = measured-0.5 (口径变更重置)
-const LOW_FILE_CAP = 13; // review18 measured 13 low core files; only down
+import { runShardedCoverage } from "./coverage-shards.mjs";
+const FLOOR = { lines: 96.4, funcs: 92.3 }; // v1.6.95 sharded measured 96.94/92.80, floor = measured-0.5 (funcs = conservative shard-max lower bound)
+const LOW_FILE_CAP = 0; // v1.6.94 measured 0 low core files; only down
 const TIER_ENFORCE = true; // v1.6.35 (items 16/93/144): tiers ratchet like core
 /** @type {Record<string,{lines:number,funcs:number}>} */ const TIER_FLOORS = {
-  // Review18 lcov executable-line口径 measured: comp+hooks
-  // 23.69/27.71, components 22.61/24.14, hooks 26.95/33.98,
-  // server/actions 94.34/97.66, server-all 92.81/91.20,
-  // total 53.96/71.25, entry 72.67/14.29. Floors = measured
-  // -0.5; total lines gap to 95% is 41.04pp — NOT met,
-  // disclosed every run, batched test work continues.
-  "components+hooks": { lines: 23.1, funcs: 27.2 },
-  components: { lines: 22.1, funcs: 23.6 },
-  hooks: { lines: 26.4, funcs: 33.4 },
-  "server/actions": { lines: 93.8, funcs: 97.1 },
-  "server-all": { lines: 92.3, funcs: 90.7 },
-  total: { lines: 53.4, funcs: 70.7 },
-  entry: { lines: 72.1, funcs: 13.7 },
+  // v1.6.95 probe95 batch, sharded DA-union measured:
+  // comp+hooks 93.88/78.80, components 94.65/76.15, hooks
+  // 91.55/86.67, server/actions 95.90/92.19, server-all
+  // 95.29/88.69, total 95.08/84.45 (lines >= 95% met),
+  // entry 99.55/56.25. Floors = measured -0.5. Function
+  // figures are shard-max lower bounds (see coverage-shards).
+  "components+hooks": { lines: 93.3, funcs: 78.3 },
+  components: { lines: 94.1, funcs: 75.6 },
+  hooks: { lines: 91.0, funcs: 86.1 },
+  "server/actions": { lines: 95.4, funcs: 91.6 },
+  "server-all": { lines: 94.7, funcs: 88.1 },
+  total: { lines: 94.5, funcs: 83.9 },
+  entry: { lines: 99.0, funcs: 55.7 },
 };
 const root = new URL("..", import.meta.url).pathname;
 // CI cannot install @hatch/space-sdk (file: dependency); stub
 // it with tests/sdk-shim.ts before the test graph resolves.
 // No-op when the real SDK is installed (local / Space runtime).
 ensureSdkStub(root);
-const covDir = mkdtempSync(join(tmpdir(), "lumi-cov-"));
-const run = spawnSync("bun", ["test", "--coverage", "--coverage-reporter=lcov", `--coverage-dir=${covDir}`, "tests"], {
-  cwd: root,
-  encoding: "utf8",
-});
-const out = `${run.stdout ?? ""}\n${run.stderr ?? ""}`;
-process.stdout.write(out);
-if (run.status !== 0) {
-  console.error("测试未通过，覆盖率门槛不单独放行");
-  process.exit(run.status ?? 1);
-}
-// Parse lcov: per-file LF/LH (executable lines) + FNF/FNH.
-const reported = new Map();
-try {
-  const lcov = readFileSync(join(covDir, "lcov.info"), "utf8");
-  for (const rec of lcov.split("end_of_record")) {
-    const sf = /^SF:(.+)$/m.exec(rec)?.[1]?.trim();
-    if (!sf) continue;
-    const num = (/** @type {string} */ k) => Number(new RegExp(`^${k}:(\\d+)`, "m").exec(rec)?.[1] ?? 0);
-    reported.set(sf, { lf: num("LF"), lh: num("LH"), fnf: num("FNF"), fnh: num("FNH") });
-  }
-} finally { rmSync(covDir, { recursive: true, force: true }); }
+const { reported, testFileCount } = runShardedCoverage(root);
 for (const row of reported.values()) {
   row.lines = row.lf ? (row.lh / row.lf) * 100 : 100;
   row.funcs = row.fnf ? (row.fnh / row.fnf) * 100 : 100;
@@ -175,9 +152,9 @@ for (const [name, tier] of tiers) {
 // key-handling contract; the actions-tier average must not be
 // able to mask it collapsing.
 /** @type {[string,{lines:number,funcs:number}][]} */ const SINGLE_FLOORS = [
-  ["server/src/actions/ai-models.ts", { lines: 85, funcs: 80 }],
-  ["server/src/board-cas.ts", { lines: 90, funcs: 90 }],
-  ["server/src/shared-snapshot.ts", { lines: 67, funcs: 76 }],
+  ["server/src/actions/ai-models.ts", { lines: 93.9, funcs: 99 }],
+  ["server/src/board-cas.ts", { lines: 99, funcs: 74.5 }], // funcs shard-max lower bound (measured 100/75)
+  ["server/src/shared-snapshot.ts", { lines: 78.4, funcs: 76.4 }],
 ];
 for (const [file, floor] of SINGLE_FLOORS) {
   const cov = reported.get(file);
@@ -210,3 +187,4 @@ if (core.low.length) console.log(`低覆盖核心文件（<50% 行，逐个补�
 if (core.missing.length) console.log(`未被测试触达（按 0% 计）：${core.missing.join("、")}`);
 console.log(`纯类型/props 文件（${pureTypeFiles.length} 个，契约靠 typecheck+报表披露）：${pureTypeFiles.map((f) => `${f} ${readFileSync(join(root, f), "utf8").split("\n").length}行`).join("、")}`);
 console.log(`枚举断言：运行时 ${runtimeFiles.length} + 纯类型 ${pureTypeFiles.length} = 源码 ${allSource.length}`);
+console.log(`分片口径：${testFileCount} 个测试文件分片运行、DA 行命中取并集（行覆盖精确）；函数覆盖为各分片 FNH 最大值合并的保守下界（bun lcov 无逐函数命中）`);

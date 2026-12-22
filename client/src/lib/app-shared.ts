@@ -128,13 +128,13 @@ function nodeHash(n: CanvasNode): HashPair {
     return hit;
   }
   boardStateKeyCacheStats.misses += 1;
-  const keys = Object.keys(n.data).sort();
+  const keys = Object.keys(n.data ?? {}).sort();
   const fields = [
-    String(n.id), n.kind, n.title,
+    String(n.id), n.kind ?? "", n.title ?? "",
     String(n.x), String(n.y), String(n.w), String(n.h),
-    n.color, n.imageBlobKey ?? "", String(keys.length),
+    n.color ?? "", n.imageBlobKey ?? "", String(keys.length),
   ];
-  for (const k of keys) fields.push(k, n.data[k] ?? "");
+  for (const k of keys) fields.push(k, String(n.data[k] ?? ""));
   const pair = hashFields(fields);
   nodeHashCache.set(n, pair);
   return pair;

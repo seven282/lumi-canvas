@@ -9,6 +9,10 @@
 // makes a direct `bun test` in a fresh clone self-heal too.
 // When the real SDK is installed both calls are no-ops.
 import { ensureSdkStub } from "../scripts/sdk-stub.mjs";
+// Probe fetch wrapper first: client/src/api.ts captures
+// globalThis.fetch at load (via i18n below), and probe tests
+// route it to the rich stub while a fake DOM is installed.
+import "./probe-media";
 
 ensureSdkStub(new URL("..", import.meta.url).pathname);
 

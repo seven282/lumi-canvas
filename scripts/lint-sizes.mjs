@@ -28,7 +28,7 @@ export function checkSizes({ cssFiles, walk, readSrc, fail }) {
   // caps are current sizes plus small headroom, only down.
   /** @type {Record<string,number>} */ const SCRIPT_CAPS = {
     "scripts/check-bundle.mjs": 240,
-    "scripts/check-coverage.mjs": 217,
+    "scripts/check-coverage.mjs": 190, "scripts/coverage-shards.mjs": 63, // v1.6.95 split
     "scripts/check-deps.mjs": 92,
     "scripts/check-migrations.mjs": 89,
     "scripts/check-tokens.mjs": 240, // review11 spacing/contrast split out
