@@ -1,8 +1,7 @@
 // Batch compress export （批量压缩): every selected picture
 import { hasCardImage } from "./card-layers";
-import { fetchRequired } from "./export-fetch";
 import { makeZipBlobAsync, type ZipPartEntry } from "./zip-async";
-import { loadImageElement } from "./image-hash-annotations";
+import { sharedExportImages } from "./image-hash-annotations";
 import { canvasToFormatBlob, formatMeta, type ImageFormat } from "./image-format";
 import { sanitizeFileBase } from "./primitives";
 import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "./save-file";
@@ -129,25 +128,23 @@ export async function exportBatchCompress(
     return saveNoticeText({ status: "cancelled", filename });
   }
   const names = compressEntryNames(images.map((n) => n.title), settings.format,);
+  const shared = sharedExportImages(images.map((n) => n.imageUrl ?? ""));
   const entries: ZipPartEntry[] = [];
   let failed = 0;
   let beforeBytes = 0;
   let afterBytes = 0;
   for (let i = 0; i < images.length; i++) {
-    if (signal?.aborted) return "已取消批量压缩";
+    if (signal?.aborted) { shared.disposeAll(); return "已取消批量压缩"; }
     const node = images[i];
     if (!node?.imageUrl) continue;
     onProgress(`正在压缩 ${i + 1}/${images.length}：${node.title || "图片"}…`);
     await new Promise((resolve) => window.setTimeout(resolve, 30));
-    let objectUrl = "";
     try {
-      const res = await fetchRequired(node.imageUrl);
-      if (!res.ok) throw new Error("fetch failed");
-      const original = await res.blob();
-      if (beforeBytes + original.size > COMPRESS_MAX_TOTAL_BYTES)
+      const { img, size: originalSize } = await shared.load(node.imageUrl);
+      if (beforeBytes + originalSize > COMPRESS_MAX_TOTAL_BYTES) {
+        shared.disposeAll();
         return `批量压缩总量超过 ${formatBytes(COMPRESS_MAX_TOTAL_BYTES)} 上限，先分批导出`;
-      objectUrl = URL.createObjectURL(original);
-      const img = await loadImageElement(objectUrl);
+      }
       const size = scaledSize(img.naturalWidth || img.width, img.naturalHeight || img.height, settings.maxEdge,);
       const canvas = document.createElement("canvas");
       canvas.width = size.width;
@@ -168,17 +165,20 @@ export async function exportBatchCompress(
             );
       // Blob part, not bytes: makeZipBlobAsync CRCs it in yielding
       // slices, so big batches never sit in the JS heap at once.
-      if (afterBytes + encoded.blob.size > COMPRESS_MAX_TOTAL_BYTES)
+      if (afterBytes + encoded.blob.size > COMPRESS_MAX_TOTAL_BYTES) {
+        shared.disposeAll();
         return `批量压缩总量超过 ${formatBytes(COMPRESS_MAX_TOTAL_BYTES)} 上限，先分批导出`;
+      }
       entries.push({ name, data: encoded.blob });
-      beforeBytes += original.size;
+      beforeBytes += originalSize;
       afterBytes += encoded.blob.size;
     } catch {
       failed++;
     } finally {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      shared.release(node.imageUrl);
     }
   }
+  shared.disposeAll();
   if (signal?.aborted) return "已取消批量压缩";
   if (entries.length === 0) return "压缩导出失败，图片没读出来，请再试一次";
   onProgress("正在打包 ZIP…");

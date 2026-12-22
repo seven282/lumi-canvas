@@ -1,9 +1,8 @@
 // Batch watermark export （批量打水印): the single-card
 import { hasCardImage } from "./card-layers";
-import { fetchRequired } from "./export-fetch";
 import { makeZipBlobAsync, type ZipPartEntry } from "./zip-async";
 import { canvasToPngBlob } from "./image-tools";
-import { loadImageElement } from "./image-hash-annotations";
+import { sharedExportImages } from "./image-hash-annotations";
 import { sanitizeFileBase } from "./primitives";
 import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "./save-file";
 import { drawWatermark, normalizeWatermark, type WatermarkSettings } from "./watermark";
@@ -54,6 +53,7 @@ export async function exportBatchWatermark(
     return saveNoticeText({ status: "cancelled", filename });
   }
   const names = watermarkEntryNames(images.map((n) => n.title));
+  const shared = sharedExportImages(images.map((n) => n.imageUrl ?? ""));
   const entries: ZipPartEntry[] = [];
   let failed = 0;
   for (let i = 0; i < images.length; i++) {
@@ -61,12 +61,8 @@ export async function exportBatchWatermark(
     if (!node?.imageUrl) continue;
     onProgress(`正在打水印 ${i + 1}/${images.length}：${node.title || "图片"}…`);
     await new Promise((resolve) => window.setTimeout(resolve, 30));
-    let objectUrl = "";
     try {
-      const res = await fetchRequired(node.imageUrl);
-      if (!res.ok) throw new Error("fetch failed");
-      objectUrl = URL.createObjectURL(await res.blob());
-      const img = await loadImageElement(objectUrl);
+      const { img } = await shared.load(node.imageUrl);
       const canvas = document.createElement("canvas");
       canvas.width = img.naturalWidth || img.width;
       canvas.height = img.naturalHeight || img.height;
@@ -81,9 +77,10 @@ export async function exportBatchWatermark(
     } catch {
       failed++;
     } finally {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      shared.release(node.imageUrl);
     }
   }
+  shared.disposeAll();
   if (entries.length === 0) return "水印导出失败，图片没读出来，请再试一次";
   onProgress("正在打包 ZIP…");
   const result = await saveBlob(await makeZipBlobAsync(entries), filename, target);

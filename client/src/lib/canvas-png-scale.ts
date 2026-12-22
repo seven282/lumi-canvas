@@ -40,6 +40,73 @@ export async function mapWithConcurrency<T, R>(
   return out;
 }
 
+/** Shared decode for one export (v1.6.91): the same key — same
+ *  image at the same decode size — fetches and decodes once
+ *  however many cards use it (Excalidraw #13106 direction).
+ *  `keys` lists every planned use up front; the value is
+ *  disposed when its last use releases it, so a unique image
+ *  still frees right after its one use and the batch memory
+ *  peak does not grow. disposeAll frees the rest on abort,
+ *  including a decode still in flight. A failed decode is
+ *  not cached: the next use retries. Pure scheduling —
+ *  decode/dispose are injected, unit-tested without a DOM. */
+export function createSharedDecode<T>(
+  keys: readonly string[],
+  decode: (key: string) => Promise<T>,
+  dispose: (value: T) => void,
+) {
+  const left = new Map<string, number>();
+  for (const k of keys) left.set(k, (left.get(k) ?? 0) + 1);
+  const entries = new Map<
+    string,
+    { promise: Promise<T>; value?: T; done: boolean }
+  >();
+  const maybeDispose = (key: string) => {
+    const e = entries.get(key);
+    if (!e || !e.done || (left.get(key) ?? 0) > 0) return;
+    entries.delete(key);
+    if (e.value !== undefined) dispose(e.value);
+  };
+  return {
+    load(key: string): Promise<T> {
+      let e = entries.get(key);
+      if (!e) {
+        const entry = { promise: decode(key), done: false } as {
+          promise: Promise<T>;
+          value?: T;
+          done: boolean;
+        };
+        e = entry;
+        entries.set(key, entry);
+        entry.promise.then(
+          (v) => {
+            entry.value = v;
+            entry.done = true;
+            maybeDispose(key);
+          },
+          () => {
+            if (entries.get(key) === entry) entries.delete(key);
+          },
+        );
+      }
+      return e.promise;
+    },
+    release(key: string): void {
+      left.set(key, Math.max(0, (left.get(key) ?? 1) - 1));
+      maybeDispose(key);
+    },
+    disposeAll(): void {
+      for (const [key, e] of entries) {
+        left.set(key, 0);
+        if (e.done) {
+          if (e.value !== undefined) dispose(e.value);
+        } else void e.promise.then(dispose, () => undefined);
+      }
+      entries.clear();
+    },
+  };
+}
+
 /** Obstacle candidates for one edge from nodes pre-sorted by centre x: binary-search the anchor corridor instead of
  *  filtering every card per edge — O(log N + corridor) not O(N). routeEdge still applies its exact blocker test to
  *  these. Pure. */

@@ -11,9 +11,9 @@ import { makeZipBlobAsync, type ZipPartEntry } from "../lib/zip-async"; import {
 import { CUTOUT_DEFAULTS } from "../lib/cutout";
 import { buildMarkdownPack, buildCsv, buildStoryboardCsv, buildShotPromptPack, buildProjectData, buildPromptsText } from "../lib/export-pack";
 import { imageExt } from "../lib/image-canvas";
-import { fetchExportBlob, fetchRequired, makeThrottledProgress } from "../lib/export-fetch";
+import { fetchExportBlob, makeThrottledProgress } from "../lib/export-fetch";
 import { computeCutoutAsync, cutoutToCanvas, cutoutBBox, cropCanvas, canvasToPngBlob } from "../lib/image-tools";
-import { loadImageElement } from "../lib/image-hash-annotations";
+import { sharedExportImages } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
 import { exportVideoPackFile } from "../lib/video-pack";
 import { editShotsOf } from "../lib/prompt-pack";
@@ -325,6 +325,8 @@ export function useExports(props: ExportsProps) {
         return;
       }
       setExportBusy("cutout-zip");
+      // v1.6.91: cards sharing an image decode it once.
+      const shared = sharedExportImages(imageNodes.map((n) => n.imageUrl ?? ""));
       try {
         const entries: ZipPartEntry[] = [];
         const usedNames = new Set<string>();
@@ -335,13 +337,8 @@ export function useExports(props: ExportsProps) {
           showNotice(`正在精细抠图 ${i + 1}/${imageNodes.length}：${node.title || "图片"}…`);
           // Let the progress notice paint before the heavy pixel work.
           await new Promise((resolve) => window.setTimeout(resolve, 30));
-          let objectUrl = "";
           try {
-            const res = await fetchRequired(node.imageUrl ?? "");
-            if (!res.ok) throw new Error("fetch failed");
-            const blob = await res.blob();
-            objectUrl = URL.createObjectURL(blob);
-            const imgEl = await loadImageElement(objectUrl);
+            const { img: imgEl } = await shared.load(node.imageUrl ?? "");
             const cutout = await computeCutoutAsync(imgEl, CUTOUT_DEFAULTS);
             let canvas = cutoutToCanvas(cutout);
             const bbox = cutoutBBox(cutout);
@@ -361,7 +358,7 @@ export function useExports(props: ExportsProps) {
           } catch {
             failed++;
           } finally {
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            shared.release(node.imageUrl ?? "");
           }
         }
         if (entries.length === 0) {
@@ -379,6 +376,7 @@ export function useExports(props: ExportsProps) {
           ),
         );
       } finally {
+        shared.disposeAll();
         setExportBusy(null);
       }
     },
@@ -402,6 +400,7 @@ export function useExports(props: ExportsProps) {
         return;
       }
       setExportBusy("anim-zip");
+      const shared = sharedExportImages(imageNodes.map((n) => n.imageUrl ?? ""));
       try {
         const entries: ZipPartEntry[] = [];
         const usedNames = new Set<string>();
@@ -418,7 +417,8 @@ export function useExports(props: ExportsProps) {
               settings = STICKER_SETTINGS;
               defaulted++;
             }
-            const { blob } = await renderAnimatedBlob(node.imageUrl, settings, "gif", undefined, flipStateOf(node.data));
+            const { img } = await shared.load(node.imageUrl);
+            const { blob } = await renderAnimatedBlob(node.imageUrl, settings, "gif", undefined, flipStateOf(node.data), img);
             const base = `${String(i + 1).padStart(2, "0")}-${sanitizeFileBase(node.title || KIND_META[node.kind].label, "图片")}-${animPresetOf(settings.preset).label}`;
             let name = `${base}.gif`;
             let suffix = 2;
@@ -430,6 +430,8 @@ export function useExports(props: ExportsProps) {
             entries.push({ name, data: blob });
           } catch {
             failed++;
+          } finally {
+            shared.release(node.imageUrl);
           }
         }
         if (entries.length === 0) {
@@ -451,6 +453,7 @@ export function useExports(props: ExportsProps) {
           ),
         );
       } finally {
+        shared.disposeAll();
         setExportBusy(null);
       }
     },

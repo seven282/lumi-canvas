@@ -55,19 +55,27 @@ export function drawAnimFrame(
 
 export type AnimExportFormat = "gif" | "webp" | "video";
 
-/** Render an animated file; video MP4 where supported, else WebM — ext always tells the truth. */
+/** Render an animated file; video MP4 where supported, else WebM — ext always tells the truth.
+ *  `preloaded` (batch export, v1.6.91) reuses the caller's shared
+ *  decode instead of fetching+decoding the same image again;
+ *  the caller keeps ownership and releases it. */
 export async function renderAnimatedBlob(
   imageUrl: string,
   settings: AnimSettings,
   format: AnimExportFormat,
   onProgress?: (pct: number) => void,
   flip?: FlipState,
+  preloaded?: HTMLImageElement,
 ): Promise<{ blob: Blob; ext: string }> {
-  const res = await fetchRequired(imageUrl);
-  if (!res.ok) throw new Error("图片读取失败，确认这张卡的图片能打开");
-  const objectUrl = URL.createObjectURL(await res.blob());
+  let objectUrl = "";
   try {
-    const img = await loadImageElement(objectUrl);
+    let img = preloaded;
+    if (!img) {
+      const res = await fetchRequired(imageUrl);
+      if (!res.ok) throw new Error("图片读取失败，确认这张卡的图片能打开");
+      objectUrl = URL.createObjectURL(await res.blob());
+      img = await loadImageElement(objectUrl);
+    }
     const { w, h } = animOutputSize(img, settings);
     const canvas = document.createElement("canvas");
     canvas.width = w;
@@ -181,7 +189,7 @@ export async function renderAnimatedBlob(
     onProgress?.(100);
     return { blob: new Blob([webp.buffer as ArrayBuffer], { type: "image/webp" }), ext: "webp" };
   } finally {
-    URL.revokeObjectURL(objectUrl);
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
   }
 }
 

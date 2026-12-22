@@ -2,6 +2,7 @@
 // annotation parsing, image text presets.
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER } from "./tokens";
 import { fetchRequired } from "./export-fetch";
+import { createSharedDecode } from "./canvas-png-scale";
 
 export function loadImageElement(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -10,6 +11,35 @@ export function loadImageElement(src: string): Promise<HTMLImageElement> {
     img.onerror = () => reject(new Error("image load failed"));
     img.src = src;
   });
+}
+
+/** One export's shared full-size decodes (v1.6.91): pass every
+ *  target URL (duplicates included); cards sharing an image
+ *  reuse one fetch+decode, released after its last use —
+ *  call release(url) after each card and disposeAll() when
+ *  the export ends or aborts. Pixels are the untouched
+ *  original decode, so batch output is unchanged. */
+export function sharedExportImages(urls: readonly string[]) {
+  return createSharedDecode(
+    urls,
+    async (url) => {
+      const res = await fetchRequired(url);
+      if (!res.ok) throw new Error("fetch failed");
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      try {
+        return {
+          img: await loadImageElement(objectUrl),
+          objectUrl,
+          size: blob.size,
+        };
+      } catch (e) {
+        URL.revokeObjectURL(objectUrl);
+        throw e;
+      }
+    },
+    (v) => URL.revokeObjectURL(v.objectUrl),
+  );
 }
 
 // Perceptual average-hash for duplicate-image detection: same picture

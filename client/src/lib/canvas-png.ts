@@ -8,7 +8,7 @@ import { exportStamp } from "./save-file";
 import { TEXT_LINE_HEIGHT, TEXT_PAD_X, TEXT_PAD_Y, hexToRgba, strokeColorFor, textBgAlpha, textStyleOf } from "./text-style";
 import { CONTENT_PAPER, LIGHT_TOKEN_FALLBACK, tintOf } from "./tokens";
 import type { CanvasEdge, CanvasNode } from "./types";
-import { corridorObstacles, mapWithConcurrency, pngExportScale } from "./canvas-png-scale";
+import { corridorObstacles, createSharedDecode, mapWithConcurrency, pngExportScale } from "./canvas-png-scale";
 import { drawFlippedImage, flipStateOf } from "./card-flip";
 /** Yield to the next frame so a big-board draw loop cannot freeze the page in one long task. */
 function nextFrame(): Promise<void> {
@@ -142,44 +142,61 @@ export async function renderCanvasPng(
     }
   }
 
-  // (full image only as fallback), decoded near the drawn size instead of holding every original in memory.
-  const images = new Map<number, { src: CanvasImageSource; w: number; h: number }>();
-  const objectUrls: string[] = [];
-  const loadOne = async (n: CanvasNode) => {
-    const urls = [n.thumbUrl, n.imageUrl].filter((u, i, all): u is string => !!u && all.indexOf(u) === i,);
-    for (const src of urls) {
-      try {
-        const res = await fetchRequired(src);
-        if (!res.ok) continue;
-        const blob = await res.blob();
-        const targetW = Math.max(1, Math.round(n.w * scale));
-        if (typeof createImageBitmap === "function") {
-          try {
-            const bmp = await createImageBitmap(blob, { resizeWidth: targetW, resizeQuality: "high", });
-            images.set(n.id, { src: bmp, w: bmp.width, h: bmp.height });
-            return;
-          } catch {
-            /* fall through to the <img> path */
+  // Thumb first (full image only as fallback), decoded near the drawn
+  // size. v1.6.91: cards sharing an image at the same drawn width share
+  // one fetch+decode (key = width + URL chain: identical bitmap/pixels).
+  type Decoded = { src: CanvasImageSource; w: number; h: number; url?: string } | null;
+  const imageNodes = nodes.filter((n) => hasCardImage(n));
+  const urlsOf = (n: CanvasNode) =>
+    [n.thumbUrl, n.imageUrl].filter((u, i, all): u is string => !!u && all.indexOf(u) === i,);
+  const keyOf = (n: CanvasNode) =>
+    `${Math.max(1, Math.round(n.w * scale))}|${urlsOf(n).join("|")}`;
+  const repByKey = new Map<string, CanvasNode>();
+  for (const n of imageNodes)
+    if (!repByKey.has(keyOf(n))) repByKey.set(keyOf(n), n);
+  const shared = createSharedDecode<Decoded>(
+    imageNodes.map(keyOf),
+    async (key) => {
+      const n = repByKey.get(key) as CanvasNode;
+      const targetW = Math.max(1, Math.round(n.w * scale));
+      for (const src of urlsOf(n)) {
+        try {
+          const res = await fetchRequired(src);
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          if (typeof createImageBitmap === "function") {
+            try {
+              const bmp = await createImageBitmap(blob, { resizeWidth: targetW, resizeQuality: "high", });
+              return { src: bmp, w: bmp.width, h: bmp.height };
+            } catch {
+              /* fall through to the <img> path */
+            }
           }
+          const url = URL.createObjectURL(blob);
+          const img = await new Promise<HTMLImageElement | null>((resolve) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => resolve(null);
+            el.src = url;
+          });
+          if (img) return { src: img, w: img.naturalWidth, h: img.naturalHeight, url };
+          URL.revokeObjectURL(url);
+        } catch {
+          /* try the next URL; card renders without its image */
         }
-        const url = URL.createObjectURL(blob);
-        objectUrls.push(url);
-        const img = await new Promise<HTMLImageElement | null>((resolve) => {
-          const el = new Image();
-          el.onload = () => resolve(el);
-          el.onerror = () => resolve(null);
-          el.src = url;
-        });
-        if (img) {
-          images.set(n.id, { src: img, w: img.naturalWidth, h: img.naturalHeight });
-          return;
-        }
-      } catch {
-        /* try the next URL; card renders without its image */
       }
-    }
-  };
-  await mapWithConcurrency(nodes.filter((n) => hasCardImage(n)), 5, loadOne,);
+      return null;
+    },
+    (v) => {
+      if (!v) return;
+      if (v.url) URL.revokeObjectURL(v.url);
+      if (typeof ImageBitmap !== "undefined" && v.src instanceof ImageBitmap) v.src.close();
+    },
+  );
+  const images = new Map<number, Decoded>();
+  await mapWithConcurrency(imageNodes, 5, async (n) => {
+    images.set(n.id, await shared.load(keyOf(n)));
+  });
 
   const sorted = [...nodes].sort((a, b) => a.z - b.z);
   let drawnCards = 0;
@@ -478,10 +495,8 @@ export async function renderCanvasPng(
     }
   }
 
-  for (const url of objectUrls) URL.revokeObjectURL(url);
-  for (const img of images.values()) {
-    if (typeof ImageBitmap !== "undefined" && img.src instanceof ImageBitmap) img.src.close();
-  }
+  for (const n of imageNodes) shared.release(keyOf(n)); // last closes once
+  shared.disposeAll();
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"),);
   if (!blob) throw new Error("生成图片失败，请再试一次");
   return blob;

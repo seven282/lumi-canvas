@@ -87,18 +87,27 @@ export async function exportMergedFilm(
         `真视频成片缺 ${missing.length} 镜：${missing.map((x) => x.title || "未命名镜头").join("、")}，先逐镜生成再导出`);
   }
   const images = new Map<number, HTMLImageElement>();
+  // v1.6.91: shots sharing a first frame decode it once.
+  const byUrl = new Map<string, HTMLImageElement>();
   for (const shot of shots) {
     checkAbort();
     const needsImage = mode === "image" || !shot.videoUrl;
     if (!needsImage) continue;
     if (!shot.imageUrl)
       throw new Error(`「${shot.title || "未命名镜头"}」没有首帧图，无法导出这一镜`);
+    const cached = byUrl.get(shot.imageUrl);
+    if (cached) {
+      images.set(shot.id, cached);
+      continue;
+    }
     const res = await fetchRequired(shot.imageUrl);
     if (!res.ok)
       throw new Error(`「${shot.title || "未命名镜头"}」首帧图读取失败（${res.status}），刷新画布再试`);
     const url = URL.createObjectURL(await res.blob());
     try {
-      images.set(shot.id, await loadImageElement(url));
+      const img = await loadImageElement(url);
+      byUrl.set(shot.imageUrl, img);
+      images.set(shot.id, img);
     } finally {
       URL.revokeObjectURL(url);
     }
