@@ -47,9 +47,9 @@ export const BATCH_VARIANT_COUNT = 2;
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.7.0";
+export const APP_VERSION = "1.7.1";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "导出共享图片解码：同图多卡只解码一次";
+  "编辑器五区重构：页签不裁、字幕安全区、时间线适应全部";

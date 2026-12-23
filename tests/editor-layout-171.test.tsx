@@ -1,0 +1,215 @@
+// v1.7.1 editor layout: five fixed zones, pinned inspector
+// tabs, one aspect control, subtitle safe area, timeline
+// fit-all against measured width, equal-duration equal-width
+// clips, media-pool list rows. Behaviour, not snapshots.
+import { describe, expect, test } from "bun:test";
+import { renderToString } from "react-dom/server";
+import { EditorWorkspace }
+  from "../client/src/components/chrome/EditorWorkspace";
+import { EditorInspector }
+  from "../client/src/components/editor/EditorInspector";
+import { EditorTimeline }
+  from "../client/src/components/editor/EditorTimeline";
+import { MediaPool }
+  from "../client/src/components/editor/MediaPool";
+import { ProgramMonitor }
+  from "../client/src/components/editor/ProgramMonitor";
+import {
+  clipRect, fitPxPerSec, rulerTicks, stageBoxSize,
+  subtitleBottomPct, TIMELINE_END_PAD, TRACK_HEAD_W,
+} from "../client/src/lib/editor-model";
+import { drawSubtitle } from "../client/src/lib/film-export";
+import { editorClips } from "../client/src/lib/studio";
+import type { CanvasNode } from "../client/src/lib/types";
+
+const node = (patch: Partial<CanvasNode>): CanvasNode => ({
+  id: 1, boardId: 1, kind: "shot", title: "镜", x: 0, y: 0,
+  w: 288, h: 300, z: 1, color: "lime", data: {},
+  imageUrl: null, thumbUrl: null, genVideoUrl: null,
+  createdAt: "", updatedAt: "", ...patch,
+} as CanvasNode);
+const shots = [1, 2, 3, 4].map((i) => node({
+  id: i, title: `周末短片 0${i} · 打招呼（图生视频）`,
+  genVideoUrl: `v${i}.mp4`, thumbUrl: `p${i}.png`,
+  data: { seq: String(i), duration: "3",
+    dialogue: "周末愉快，lumi 先去玩啦",
+    genVideoW: "720", genVideoH: "1280" },
+}));
+const tools = {
+  edges: [], onExportSrt: () => {}, onExportAss: () => {},
+  onExportEditList: () => {}, onExportStoryboardBatch: () => {},
+  onGenerateShots: () => {}, onVideoGenShots: () => {},
+  onAddShot: () => {}, onPreview: () => {},
+  onBatchShotData: () => {}, onApplyMusic: () => {},
+  onCreateFilmShots: () => {}, onDeleteClip: () => {},
+};
+const workspace = () => renderToString(
+  <EditorWorkspace shots={shots} nodes={shots} edges={[]}
+    boardName="小鹿lumi"
+    editorNode={node({ id: 99, kind: "frame",
+      data: { cardType: "editor", projectAspect: "16:9" } })}
+    selectedId={4} readOnly={false} mutating={false}
+    canUndo canRedo onUndo={() => {}} onRedo={() => {}}
+    onClose={() => {}} onSelect={() => {}} onReorder={() => {}}
+    onUpdateShotData={() => {}} onUpdateNodeData={() => {}}
+    onBatchShotData={() => {}} onStudioAction={() => {}}
+    onExport={() => {}} onOpenAi={() => {}}
+    showNotice={() => {}} tools={tools} />);
+
+describe("时间线适应全部真适应", () => {
+  test("12 秒全长在实测宽度内完整可见，含轨道头与末尾留白", () => {
+    for (const avail of [1208, 800, 390]) {
+      const px = fitPxPerSec(12, avail)!;
+      expect(px).toBeGreaterThan(0);
+      expect(TRACK_HEAD_W + 12 * px + TIMELINE_END_PAD)
+        .toBeLessThanOrEqual(avail);
+    }
+    // Long timelines fit below the old 16px/s floor.
+    expect(fitPxPerSec(120, 800)!).toBeLessThan(16);
+    expect(fitPxPerSec(0, 800)).toBeNull();
+    expect(fitPxPerSec(12, 50)).toBeNull();
+  });
+
+  test("等时长等宽，标尺刻度与片段起点对齐", () => {
+    const px = fitPxPerSec(12, 1208)!;
+    const widths = [0, 3, 6, 9].map((s) => clipRect(s, 3, px).width);
+    expect(new Set(widths).size).toBe(1);
+    const ticks = rulerTicks(12, px);
+    expect(ticks[ticks.length - 1]).toEqual({ t: 12, x: 12 * px });
+    for (const s of [0, 3, 6, 9])
+      expect(clipRect(s, 3, px).left).toBe(s * px);
+  });
+
+  test("时间线渲染：末刻度、播放头、单行截断、无波形长文案", () => {
+    const clips = editorClips(shots, shots);
+    const px = fitPxPerSec(12, 1208)!;
+    const html = renderToString(
+      <EditorTimeline clips={clips} nodes={shots} total={12}
+        time={12} selId={4} selType="video" readOnly={false}
+        px={px} onPx={() => {}} snap link
+        onSnap={() => {}} onLink={() => {}}
+        onSeek={() => {}} onPick={() => {}} onReorder={() => {}}
+        shots={shots} onUpdateShotData={() => {}}
+        onBatchShotData={() => {}} onSplit={() => {}}
+        onDeleteClip={() => {}} onDropNode={() => {}}
+        onTransition={() => {}} />);
+    expect(html).toContain("00:12");
+    expect(html).toContain("-translate-x-full");
+    expect(html).toContain('data-testid="playhead"');
+    expect(html).toContain(`left:${TRACK_HEAD_W + 12 * px}px`);
+    expect(html).not.toContain("无波形数据");
+    expect(html).toContain("truncate whitespace-nowrap");
+    expect(html).toContain("适应全部");
+    // No hard-coded 720px fit guess left in the render path.
+    expect(html).not.toContain("720 / total");
+  });
+});
+
+describe("五区布局收口与面板折叠", () => {
+  test("左右窄栏可折叠，中区与时间线不溢出", () => {
+    const html = workspace();
+    expect(html).toContain('aria-label="折叠素材区"');
+    expect(html).toContain('aria-label="折叠属性区"');
+    expect(html).toContain("md:w-52");
+    expect(html).toContain("md:w-60");
+    expect(html).toContain("min-h-0 min-w-0 flex-1 overflow-hidden");
+    expect(html).not.toContain("专业剪辑");
+  });
+
+  test("检查器页签吸顶在滚动区外，按钮分组两列", () => {
+    const clips = editorClips(shots, shots);
+    const html = renderToString(
+      <EditorInspector sel={clips[3]!} selType="video"
+        onSelType={() => {}} readOnly={false} time={12}
+        onUpdateShotData={() => {}} onStudioAction={() => {}}
+        onDeleteClip={() => {}} onOpenTools={() => {}} />);
+    const tabsAt = html.indexOf('aria-label="属性类型"');
+    const scrollAt = html.indexOf("overflow-y-auto");
+    expect(tabsAt).toBeGreaterThan(-1);
+    expect(scrollAt).toBeGreaterThan(tabsAt);
+    expect(html).toContain("shrink-0 px-2 pt-2");
+    expect(html).toContain("grid grid-cols-2 gap-1");
+    expect(html).toContain("whitespace-nowrap");
+    // First slider row keeps its full label on one line.
+    expect(html).toContain("时长（秒）");
+  });
+});
+
+describe("预览：比例唯一、填高、字幕安全区", () => {
+  test("舞台按限制维度填满", () => {
+    // Height-limited: vertical clip frame fills stage height.
+    expect(stageBoxSize(900, 500, 9 / 16).h).toBe(500);
+    // Width-limited 16:9: fills width, height from ratio.
+    const box = stageBoxSize(800, 600, 16 / 9);
+    expect(box.w).toBe(800);
+    expect(box.h).toBeCloseTo(450);
+    expect(stageBoxSize(0, 600, 1)).toEqual({ w: 0, h: 0 });
+  });
+
+  test("画幅控制只出现一处分组", () => {
+    const html = workspace();
+    expect(html.split('aria-label="项目画幅"').length - 1).toBe(1);
+    for (const key of ["9:16", "3:4", "1:1", "4:3", "16:9"])
+      expect(html.split(`aria-label="画幅 ${key}"`).length - 1)
+        .toBe(1);
+  });
+
+  test("字幕进安全区、深描边、无背景条", () => {
+    expect(subtitleBottomPct({})).toBe(8);
+    expect(subtitleBottomPct({ subtitleBottomPct: "3" })).toBe(6);
+    expect(subtitleBottomPct({ subtitleBottomPct: "20" })).toBe(20);
+    const clips = editorClips(shots, shots);
+    const html = renderToString(
+      <ProgramMonitor sel={clips[3]!} previewNode={null}
+        aspect={{ key: "16:9", ratio: 16 / 9, width: 0,
+          height: 0, source: "stored" }}
+        fit="contain" onFit={() => {}} onAspect={() => {}}
+        safe={false} onSafe={() => {}} playing={false}
+        time={12} total={12} onToggle={() => {}}
+        onSeek={() => {}} volume={0.8} onVolume={() => {}}
+        videoRef={{ current: null }}
+        onFullscreen={() => {}} readOnly={false} />);
+    const at = html.indexOf("周末愉快，lumi 先去玩啦");
+    const span = html.slice(html.lastIndexOf("<span", at), at);
+    expect(span).toContain("bottom:8%");
+    expect(span).toContain("text-shadow");
+    expect(span).not.toContain("bg-");
+  });
+
+  test("导出字幕同安全区同描边，不画背景条", () => {
+    const drawn: [string, number, number][] = [];
+    const ctx = {
+      font: "", fillStyle: "", strokeStyle: "", lineWidth: 0,
+      lineJoin: "", textBaseline: "", shadowColor: "",
+      shadowBlur: 0, shadowOffsetY: 0,
+      measureText: (t: string) => ({ width: t.length * 20 }),
+      save: () => {}, restore: () => {},
+      beginPath: () => {}, roundRect: () => {}, fill: () => {},
+      strokeText: (t: string, x: number, y: number) =>
+        drawn.push([t, x, y]),
+      fillText: () => {},
+    };
+    drawSubtitle(
+      ctx as unknown as CanvasRenderingContext2D, "周末愉快");
+    // Bottom edge at 8% of 1280, text centre 22px above it.
+    expect(drawn[0]![2]).toBeCloseTo(1280 * 0.92 - 22);
+    expect(ctx.lineWidth).toBeGreaterThanOrEqual(11);
+  });
+});
+
+describe("左侧分镜列表行单行", () => {
+  test("缩略图+标题+时长一行，文字截断不换行", () => {
+    const clips = editorClips(shots, shots);
+    const html = renderToString(
+      <MediaPool nodes={shots} sel={clips[3]!} clips={clips}
+        readOnly={false} onPreviewNode={() => {}}
+        onApply={() => {}} onPickClip={() => {}}
+        onUpdateShotData={() => {}} />);
+    expect(html).toContain("flex flex-col gap-0.5");
+    expect(html).not.toContain("grid grid-cols-2 gap-1.5");
+    expect(html).toContain("block truncate text-xs");
+    expect(html).toContain("whitespace-nowrap");
+    expect(html).toContain("h-11 w-8 shrink-0");
+    expect(html).toContain("p1.png");
+  });
+});

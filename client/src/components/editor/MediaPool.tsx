@@ -1,5 +1,6 @@
-// Media pool (v1.6.81): role-filtered thumbnail grid. Reference
-// and final-film cards never mix into the shot pool; double-click
+// Media pool: role-filtered LIST rows (thumbnail + title +
+// duration/status on one line, never wrapping). Reference and
+// final-film cards never mix into the shot pool; double-click
 // previews in the monitor, + / drag applies to the playhead clip.
 import { Plus } from "lucide-react";
 import { memo, useState } from "react";
@@ -9,6 +10,7 @@ import { resolveShotMedia, SHOT_ROLE_LABEL, shotRoleOf }
 import { ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode, StringMap } from "../../lib/types";
 import { Button, IconButton, Pressable, ToggleChip } from "../ui/Button";
+import { ScrollRow } from "../ui/ScrollRow";
 import { Slider } from "../ui/Toggles";
 import { FILTERS, TRANSITIONS, type EditorClip } from "./shared";
 
@@ -35,17 +37,19 @@ function MediaPoolInner(props: {
   const visibleItems = items.slice(0, visibleLimit);
   const sel = props.sel;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 p-2">
-      <div className="flex flex-wrap gap-1" role="group" aria-label="素材分类">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 overflow-hidden p-2">
+      <ScrollRow label="素材分类" regionLabel="素材分类" role="group"
+        arrows={false} className="shrink-0"
+        contentClassName="items-center gap-1 [&>*]:shrink-0 [--scroll-fade-left:0px]">
         {TABS.map(([k, label]) => (
           <ToggleChip key={k} size="sm" active={tab === k}
             aria-pressed={tab === k} aria-label={`素材分类 ${label}`}
             onClick={() => { setTab(k); setVisibleLimit(60); }}>{label}</ToggleChip>
         ))}
-      </div>
+      </ScrollRow>
       <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto">
         {tab === "trans" && sel ? (
-          <div className="flex flex-col gap-1">
+          <div className="grid grid-cols-2 gap-1">
             {TRANSITIONS.map((v) => (
               <Button key={v || "none"} size="sm" variant="ghost"
                 aria-label={`转场 ${v || "硬切"}：加在片段 ${sel.index + 1} 前`}
@@ -56,11 +60,11 @@ function MediaPoolInner(props: {
                 {(sel.shot.data.transitionIn ?? "") === v ? " ✓" : ""}
               </Button>
             ))}
-            <p className="u-xs-dim">
+            <p className="col-span-2 u-xs-dim">
               转场在切点标记上编辑，不占轨道；导出预检会列出。</p>
           </div>
         ) : tab === "filter" && sel ? (
-          <div className="flex flex-col gap-1">
+          <div className="grid grid-cols-2 gap-1">
             {Object.entries(FILTERS).map(([k, label]) => (
               <Button key={k || "none"} size="sm" variant="ghost"
                 aria-label={`滤镜 ${label}：片段 ${sel.index + 1}`}
@@ -89,7 +93,7 @@ function MediaPoolInner(props: {
           <p className="u-xs-dim">
             这一类还没有素材，先在画布上建卡。</p>
         ) : (
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="flex flex-col gap-0.5">
             {visibleItems.map((n) => {
               const media = n.kind === "shot"
                 ? resolveShotMedia(n) : null;
@@ -97,11 +101,17 @@ function MediaPoolInner(props: {
               // clip shows 缺失, never an image stand-in.
               const thumb = media?.hasVideo ? media.poster : null;
               const dur = n.data.duration ?? "";
+              const status = media
+                ? (media.hasVideo ? media.label
+                  : `缺失 · ${media.label}`)
+                : n.kind === "audio" ? "音频" : "字幕文本";
+              const active = sel?.shot.id === n.id;
               return (
                 <div key={n.id}
-                  className="relative overflow-hidden rounded-lg bg-surface-2">
+                  className={`flex items-center gap-1 overflow-hidden rounded-lg ${active ? "bg-surface-2 ring-1 ring-accent" : ""}`}>
                   <Pressable type="button" draggable={!props.readOnly}
                     aria-label={`素材 ${n.title || n.kind}，双击预览，可拖到时间线`}
+                    aria-pressed={active}
                     onClick={() => n.kind === "shot" &&
                       shotRoleOf(n) === "timeline"
                       ? props.onPickClip(n.id,
@@ -111,30 +121,35 @@ function MediaPoolInner(props: {
                     onDoubleClick={() => props.onPreviewNode(n)}
                     onDragStart={(e) =>
                       e.dataTransfer.setData("text/plain", String(n.id))}
-                    className="flex min-h-11 w-full flex-col text-left">
+                    className="flex min-h-11 min-w-0 u-mf items-center gap-2 px-1.5 py-1 text-left">
                     {thumb ? (
                       <img src={thumb} alt="" loading="lazy"
                         decoding="async"
-                        className="aspect-video w-full object-cover" />
+                        className="h-11 w-8 shrink-0 rounded object-cover" />
                     ) : (
-                      <span className="flex aspect-video w-full u-cc u-xs-dim">
+                      <span className="flex h-11 w-8 shrink-0 u-cc rounded bg-surface-2 px-0.5 text-center u-xs-dim">
                         {n.kind === "audio" ? "音频"
-                          : n.kind === "text" ? "字幕文本"
-                          : `缺失 · ${media?.label ?? "待生成"}`}</span>
+                          : n.kind === "text" ? "文本" : "缺失"}</span>
                     )}
-                    <span className="w-full overflow-hidden text-ellipsis whitespace-nowrap px-1.5 pt-1 text-xs"
-                      data-i18n-ignore title={n.title || n.kind}>
-                      {n.title || n.kind}</span>
-                    <span className="px-1.5 pb-1 u-xs-dim">
-                      {media ? `${media.hasVideo ? media.label
-                        : `缺失 · ${media.label}`} · ` : ""}
-                      {n.kind === "shot"
-                        ? `${SHOT_ROLE_LABEL[shotRoleOf(n)]} · ` : ""}
-                      {dur}</span>
+                    <span className="min-w-0 u-mf">
+                      <span className="block truncate text-xs"
+                        data-i18n-ignore title={n.title || n.kind}>
+                        {n.title || n.kind}</span>
+                      <span className="block truncate u-xs-dim"
+                        title={`${status}${n.kind === "shot" ? ` · ${SHOT_ROLE_LABEL[shotRoleOf(n)]}` : ""}`}>
+                        {status}
+                        {n.kind === "shot"
+                          ? ` · ${SHOT_ROLE_LABEL[shotRoleOf(n)]}` : ""}
+                      </span>
+                    </span>
+                    {dur && (
+                      <span className="shrink-0 whitespace-nowrap u-xs-dim">
+                        {dur}</span>
+                    )}
                   </Pressable>
                   {!props.readOnly && sel && n.kind !== "shot" && (
-                    <IconButton size={44} variant="surface"
-                      className="absolute right-0.5 top-0.5"
+                    <IconButton size={36} variant="surface"
+                      className="shrink-0"
                       aria-label={`把素材 ${n.title || n.kind} 加到播放头片段 ${sel.index + 1}`}
                       onClick={() => props.onApply(n)}>
                       <Plus size={ICON_SIZE.sm} />

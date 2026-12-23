@@ -116,6 +116,30 @@ export const poolItems = (nodes: CanvasNode[], tab: PoolTab) =>
 /* Track head must fit label + lock + eye/mute buttons
  * (28 + 24 + 24 + gaps); 64 clipped the track names. */
 export const TRACK_HEAD_W = 88;
+/** Breathing room after the last clip so its ring, the final
+ *  ruler label and the playhead at total are never clipped. */
+export const TIMELINE_END_PAD = 14;
+/** px/sec that fits the WHOLE timeline (track head + end pad
+ *  included) in the measured container width. Floored so the
+ *  fitted width never exceeds the container by rounding.
+ *  Returns null when nothing measurable / no duration. */
+export function fitPxPerSec(total: number, availWidth: number):
+  number | null {
+  const inner = availWidth - TRACK_HEAD_W - TIMELINE_END_PAD;
+  if (!(total > 0) || !(inner > 0)) return null;
+  return Math.max(4, Math.min(160,
+    Math.floor((inner / total) * 10) / 10));
+}
+/** Program-monitor frame box inside the measured stage: the
+ *  project aspect fills whichever stage dimension limits it
+ *  (height-limited stages get a full-height frame). */
+export function stageBoxSize(availW: number, availH: number,
+  ratio: number): { w: number; h: number } {
+  if (!(availW > 0) || !(availH > 0) || !(ratio > 0))
+    return { w: 0, h: 0 };
+  const w = Math.min(availW, availH * ratio);
+  return { w, h: w / ratio };
+}
 export const timeToX = (t: number, px: number) => t * px;
 export const xToTime = (x: number, px: number) => x / px;
 export const clipRect = (start: number, dur: number, px: number) =>
@@ -173,9 +197,26 @@ export function realWaveform(n: CanvasNode | undefined): number[] {
 }
 
 export const DEFAULT_SUBTITLE_COLOR = CONTENT_PAPER;
+/** Subtitle safe area: the text block's bottom edge sits this
+ *  far above the frame bottom by default, and never closer
+ *  than SUBTITLE_MIN_BOTTOM_PCT — preview and export share
+ *  the same numbers so white text never hugs the frame edge. */
+export const SUBTITLE_SAFE_BOTTOM_PCT = 8;
+export const SUBTITLE_MIN_BOTTOM_PCT = 6;
+/** Effective subtitle bottom %: a stored choice wins, but the
+ *  legacy 3% default (and anything under the safe floor) is
+ *  lifted into the safe area without rewriting stored data. */
+export function subtitleBottomPct(data: StringMap): number {
+  const stored = Number(data.subtitleBottomPct);
+  if (!(stored > 0)) return SUBTITLE_SAFE_BOTTOM_PCT;
+  return Math.max(SUBTITLE_MIN_BOTTOM_PCT, Math.min(60, stored));
+}
 /** Subtitle rendering shared by preview + export: text only,
- *  NO background bar — readability from outline/shadow. */
+ *  NO background bar — readability from a deep outline/shadow
+ *  that stays legible on a white frame. */
 export const SUBTITLE_TEXT_SHADOW =
-  `0 1px 2px ${CONTENT_BLACK}d9, 0 0 6px ${CONTENT_BLACK}a6, ` +
-  `1px 0 0 ${CONTENT_BLACK}8c, -1px 0 0 ${CONTENT_BLACK}8c, ` +
-  `0 1px 0 ${CONTENT_BLACK}8c, 0 -1px 0 ${CONTENT_BLACK}8c`;
+  `0 1px 2px ${CONTENT_BLACK}, 0 0 7px ${CONTENT_BLACK}d9, ` +
+  `1px 0 0 ${CONTENT_BLACK}, -1px 0 0 ${CONTENT_BLACK}, ` +
+  `0 1px 0 ${CONTENT_BLACK}, 0 -1px 0 ${CONTENT_BLACK}, ` +
+  `1px 1px 0 ${CONTENT_BLACK}d9, -1px -1px 0 ${CONTENT_BLACK}d9, ` +
+  `1px -1px 0 ${CONTENT_BLACK}d9, -1px 1px 0 ${CONTENT_BLACK}d9`;

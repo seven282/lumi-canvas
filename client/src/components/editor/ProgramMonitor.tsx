@@ -1,18 +1,22 @@
-// Program monitor (v1.6.81): the stage box carries the project
-// aspect-ratio, so a vertical project is centred with side bars
-// and never cropped by a landscape frame. Fit modes: contain
-// (default) / cover / blurred background.
+// Program monitor: the stage box carries the project
+// aspect-ratio and fills the limiting stage dimension, so a
+// vertical clip in a landscape project still fills the frame
+// height. Aspect + fit controls live in ONE grouped row under
+// the transport (never split across wrapped rows). Fit modes:
+// contain (default) / cover / blurred background.
 import {
   ChevronLeft, ChevronRight, Maximize, Pause, Play, Volume2,
 } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import {
-  ASPECTS, SUBTITLE_TEXT_SHADOW, type AspectInfo, type AspectKey,
+  ASPECTS, SUBTITLE_TEXT_SHADOW, stageBoxSize, subtitleBottomPct,
+  type AspectInfo, type AspectKey,
 }
   from "../../lib/editor-model";
 import { CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode } from "../../lib/types";
 import { IconButton, ToggleChip } from "../ui/Button";
+import { ScrollRow } from "../ui/ScrollRow";
 import { Slider } from "../ui/Toggles";
 import { resolveShotMedia } from "../../lib/shot-media";
 import { filterCss, fmt, type EditorClip, type FitMode } from "./shared";
@@ -57,16 +61,16 @@ export function ProgramMonitor(props: {
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, []);
-  const stageW = stageSize.w > 0 && stageSize.h > 0
-    ? Math.min(stageSize.w, stageSize.h * props.aspect.ratio) : 0;
+  const stageBox = stageBoxSize(stageSize.w, stageSize.h,
+    props.aspect.ratio);
   return (
     <main className="flex min-h-0 min-w-0 u-mf flex-col gap-1 overflow-hidden p-2">
-      <div ref={stageRef} className="relative flex min-h-0 flex-1 u-cc overflow-hidden rounded-card bg-stage">
+      <div ref={stageRef} className="relative flex min-h-0 min-w-0 flex-1 u-cc overflow-hidden rounded-card bg-stage">
         <div aria-label={`节目监视器 ${props.aspect.key}`}
-          className="relative max-h-full max-w-full overflow-hidden bg-stage"
+          className="relative max-h-full max-w-full shrink-0 overflow-hidden bg-stage"
           style={{ aspectRatio: String(props.aspect.ratio),
-            width: stageW > 0 ? `${stageW}px` : "100%",
-            height: stageW > 0 ? undefined : "100%" }}>
+            width: stageBox.w > 0 ? `${stageBox.w}px` : "100%",
+            height: stageBox.h > 0 ? `${stageBox.h}px` : "100%" }}>
           {props.fit === "blur" &&
             (pvUrl ?? (sel?.media.hasVideo ? sel.media.url : null)) && (
             <video aria-hidden="true" muted playsInline
@@ -115,7 +119,8 @@ export function ProgramMonitor(props: {
               style={{ fontSize: `${Number(sel.shot.data.subtitleFontPx) || 13}px`,
                 color: sel.shot.data.subtitleColor || CONTENT_PAPER,
                 textShadow: SUBTITLE_TEXT_SHADOW,
-                bottom: `${Number(sel.shot.data.subtitleBottomPct) || 3}%` }}>
+                WebkitTextStroke: "0.5px rgba(0,0,0,0.9)",
+                bottom: `${subtitleBottomPct(sel.shot.data)}%` }}>
               {sel.subtitle}</span>
           )}
           {pv && (
@@ -133,7 +138,8 @@ export function ProgramMonitor(props: {
           )}
         </div>
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-1">
+      <ScrollRow label="播放控制" arrows={false} className="shrink-0"
+        contentClassName="items-center gap-1 [&>*]:shrink-0 [--scroll-fade-left:0px]">
         <IconButton size={44} aria-label="上一镜"
           onClick={() => props.onSeek(
             Math.max(0, (sel?.start ?? 0) - 0.01))}>
@@ -147,34 +153,46 @@ export function ProgramMonitor(props: {
           onClick={() => props.onSeek(
             Math.min(props.total, (sel?.start ?? 0) + (sel?.dur ?? 0)))}>
           <ChevronRight size={ICON_SIZE.md} /></IconButton>
-        <span className="text-xs tabular-nums text-dim">
+        <span className="shrink-0 text-xs tabular-nums text-dim">
           {fmt(props.time)} / {fmt(props.total)}</span>
-        <label className="flex items-center gap-1 u-xs-dim">
+        <label className="flex shrink-0 items-center gap-1 u-xs-dim">
           <Volume2 size={ICON_SIZE.xs} />
           <Slider dense label="预览音量" min={0} max={1} step={0.05}
-            value={props.volume} className="w-20"
+            value={props.volume} className="w-16"
             onChange={props.onVolume} />
         </label>
+        <span className="u-mf" />
         <ToggleChip size="sm" active={props.safe}
           aria-pressed={props.safe} aria-label="安全框"
           onClick={props.onSafe}>安全框</ToggleChip>
-        {ASPECTS.map((a) => (
-          <ToggleChip key={a.key} size="sm"
-            active={props.aspect.key === a.key}
-            aria-pressed={props.aspect.key === a.key}
-            aria-label={`画幅 ${a.key}`}
-            onClick={() => props.onAspect(a.key)}>{a.key}</ToggleChip>
-        ))}
-        {([["contain", "完整显示"], ["cover", "填满裁切"],
-          ["blur", "模糊背景"]] as const).map(([k, label]) => (
-          <ToggleChip key={k} size="sm" active={props.fit === k}
-            aria-pressed={props.fit === k} aria-label={`画面适配 ${label}`}
-            onClick={() => props.onFit(k)}>{label}</ToggleChip>
-        ))}
         <IconButton size={44} aria-label="全屏预览"
           onClick={props.onFullscreen}>
           <Maximize size={ICON_SIZE.md} /></IconButton>
-      </div>
+      </ScrollRow>
+      <ScrollRow label="画幅与适配" arrows={false} className="shrink-0"
+        contentClassName="items-center gap-1 [&>*]:shrink-0 [--scroll-fade-left:0px]">
+        <span className="shrink-0 u-xs-dim">画幅</span>
+        <span className="flex shrink-0 items-center gap-1" role="group"
+          aria-label="项目画幅">
+          {ASPECTS.map((a) => (
+            <ToggleChip key={a.key} size="sm"
+              active={props.aspect.key === a.key}
+              aria-pressed={props.aspect.key === a.key}
+              aria-label={`画幅 ${a.key}`}
+              onClick={() => props.onAspect(a.key)}>{a.key}</ToggleChip>
+          ))}
+        </span>
+        <span className="flex shrink-0 items-center gap-1" role="group"
+          aria-label="画面适配">
+          {([["contain", "完整显示"], ["cover", "填满裁切"],
+            ["blur", "模糊背景"]] as const).map(([k, label]) => (
+            <ToggleChip key={k} size="sm" active={props.fit === k}
+              aria-pressed={props.fit === k}
+              aria-label={`画面适配 ${label}`}
+              onClick={() => props.onFit(k)}>{label}</ToggleChip>
+          ))}
+        </span>
+      </ScrollRow>
     </main>
   );
 }

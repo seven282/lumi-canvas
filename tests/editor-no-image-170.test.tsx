@@ -73,7 +73,7 @@ describe("专业剪辑入口已移除、预览不溢出", () => {
     expect(html).not.toContain("专业剪辑");
     expect(html).not.toContain("FilmCraft");
     expect(html).not.toContain("回流成片卡");
-    expect(html).toContain("min-h-0 flex-1 overflow-hidden");
+    expect(html).toContain("min-h-0 min-w-0 flex-1 overflow-hidden");
     expect(html).toContain("min-h-0 min-w-0");
     // Aspect follows the first real-video clip (9:16).
     expect(html).toContain("9:16");

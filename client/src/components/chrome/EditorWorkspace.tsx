@@ -1,10 +1,14 @@
-// Independent editing workspace (full-screen, v1.6.81 five-zone
-// refactor): top bar | media pool | program monitor | inspector |
-// full-width timeline. Layout logic follows pro editors (pool /
-// monitor / inspector / timeline separation); no third-party UI
-// assets or copy. Components live in components/editor/.
+// Independent editing workspace (full-screen, five fixed
+// zones): top bar | media pool | program monitor | inspector |
+// full-width timeline. Side panels are narrow and collapsible,
+// the monitor fills the middle, the timeline keeps a fixed
+// height; every zone closes with min-h/min-w-0 + overflow
+// hidden so no zone can spill over another. Layout logic only
+// (pool / monitor / inspector / timeline separation, as in
+// open-source editors); original implementation, no foreign
+// code/UI/copy. Components live in components/editor/.
 import {
-  ArrowLeft, Film, Redo2, Sparkles, Undo2,
+  ArrowLeft, Film, PanelLeft, PanelRight, Redo2, Sparkles, Undo2,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePlayback } from "../../hooks/usePlayback";
@@ -49,6 +53,7 @@ export function EditorWorkspace(props: {
   const total = clips.reduce((s, c) => s + c.dur, 0);
   const [selType, setSelType] = useState<SelType>("video");
   const [drawer, setDrawer] = useState<"" | "mat" | "props">("");
+  const [collapsed, setCollapsed] = useState({ mat: false, props: false });
   const [px, setPx] = useState(56);
   const [snap, setSnap] = useState(true);
   const [link, setLink] = useState(true);
@@ -134,14 +139,15 @@ export function EditorWorkspace(props: {
   };
   const asideCls = (side: "mat" | "props") =>
     `${drawer === side
-      ? `absolute inset-y-0 ${side === "mat" ? "left-0" : "right-0"} z-panel flex w-72 bg-surface shadow-lg`
-      : "hidden"} min-h-0 flex-col md:flex md:shrink-0 ` +
-    (side === "mat" ? "border-r border-border md:w-60"
-      : "border-l border-border md:w-64");
+      ? `absolute inset-y-0 ${side === "mat" ? "left-0" : "right-0"} z-panel flex w-72 max-w-[85vw] bg-surface shadow-lg`
+      : "hidden"} min-h-0 min-w-0 flex-col overflow-hidden ` +
+    (collapsed[side] ? "md:hidden " : "md:flex md:shrink-0 ") +
+    (side === "mat" ? "border-r border-border md:w-52"
+      : "border-l border-border md:w-60");
   return (
     <div ref={rootRef} role="dialog" aria-modal="true" tabIndex={-1} aria-label="独立剪辑工作区"
-      className="fixed inset-0 z-dialog flex flex-col bg-bg text-text">
-      <header className="flex min-h-11 items-center gap-1.5 border-b border-border px-2 py-1">
+      className="fixed inset-0 z-dialog flex flex-col overflow-hidden bg-bg text-text">
+      <header className="flex min-h-11 shrink-0 items-center gap-1.5 overflow-hidden border-b border-border px-2 py-1">
         <IconButton size={44} aria-label="返回画布（保留位置与选中）"
           onClick={props.onClose}>
           <ArrowLeft size={ICON_SIZE.md} /></IconButton>
@@ -159,6 +165,18 @@ export function EditorWorkspace(props: {
         <IconButton size={44} aria-label="重做"
           disabled={!props.canRedo} onClick={props.onRedo}>
           <Redo2 size={ICON_SIZE.md} /></IconButton>
+        <IconButton size={44} className="hidden md:inline-flex"
+          aria-label={collapsed.mat ? "展开素材区" : "折叠素材区"}
+          aria-pressed={collapsed.mat}
+          onClick={() => setCollapsed(
+            { ...collapsed, mat: !collapsed.mat })}>
+          <PanelLeft size={ICON_SIZE.md} /></IconButton>
+        <IconButton size={44} className="hidden md:inline-flex"
+          aria-label={collapsed.props ? "展开属性区" : "折叠属性区"}
+          aria-pressed={collapsed.props}
+          onClick={() => setCollapsed(
+            { ...collapsed, props: !collapsed.props })}>
+          <PanelRight size={ICON_SIZE.md} /></IconButton>
         <Button size="sm" variant="ghost"
           aria-label="打开 AI 助手剪辑模式" onClick={props.onOpenAi}>
           <Sparkles size={ICON_SIZE.xs} /> AI 助手</Button>
@@ -166,7 +184,7 @@ export function EditorWorkspace(props: {
           aria-label="导出：先预检逐镜来源" onClick={props.onExport}>
           导出</Button>
       </header>
-      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
         <aside aria-label="素材区" className={asideCls("mat")}>
           <MediaPool nodes={props.nodes} sel={sel} clips={clips}
             readOnly={props.readOnly}

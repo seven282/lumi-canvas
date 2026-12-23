@@ -1,16 +1,18 @@
-// Editor timeline (v1.6.81): ONE linear geometry — fixed track
-// heads, then ruler / playhead / video / subtitle / audio /
-// cut marks all positioned by timeToX(t, pxPerSec).
-// Rectangular clips, both-edge trim (ripple), cut-point roll,
-// snap + link toggles, full-height playhead.
+// Editor timeline: ONE linear geometry — fixed track heads,
+// then ruler / playhead / video / subtitle / audio / cut marks
+// all positioned by timeToX(t, pxPerSec), so equal durations
+// are equal widths and ruler/clips/playhead always align.
+// Default zoom fits the whole timeline in the measured width
+// (fitPxPerSec); manual zoom opts out until 适应全部 is hit.
 import {
   Eye, EyeOff, Link2, Lock, Magnet, Scissors, Trash2, Unlock,
   Volume2, VolumeX,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  clipRect, realWaveform, rollTrim, rulerTicks, snapPoints,
-  snapTime, timeToX, TRACK_HEAD_W, trimDur, xToTime,
+  clipRect, fitPxPerSec, realWaveform, rollTrim, rulerTicks,
+  snapPoints, snapTime, timeToX, TIMELINE_END_PAD, TRACK_HEAD_W,
+  trimDur, xToTime,
 } from "../../lib/editor-model";
 import { resamplePeaks } from "../../lib/timeline-keyframes";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -42,7 +44,40 @@ export function EditorTimeline(props: {
   const [muted, setMuted] = useState(false);
   const [snapX, setSnapX] = useState<number | null>(null);
   const dragId = useRef<number | null>(null);
-  const width = Math.max(320, timeToX(total, px));
+  const width = Math.max(120, timeToX(total, px));
+  // Fit-all against the MEASURED section width (never a
+  // hard-coded guess): default + resize + total changes refit
+  // until the user zooms by hand; 适应全部 re-arms fitting.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [availW, setAvailW] = useState(0);
+  const userZoomedRef = useRef(false);
+  const onPxRef = useRef(props.onPx);
+  onPxRef.current = props.onPx;
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const measure = () => setAvailW((prev) =>
+      prev === el.clientWidth ? prev : el.clientWidth);
+    measure();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(measure);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  useEffect(() => {
+    if (userZoomedRef.current) return;
+    const fit = fitPxPerSec(total, availW - 16);
+    if (fit != null && Math.abs(fit - px) > 0.05)
+      onPxRef.current(fit);
+  }, [availW, total, px]);
+  const fitAll = () => {
+    userZoomedRef.current = false;
+    const fit = fitPxPerSec(total, availW - 16);
+    if (fit != null) props.onPx(fit);
+  };
   const seekAt = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     let t = xToTime(e.clientX - r.left, px);
@@ -113,7 +148,7 @@ export function EditorTimeline(props: {
               : <Eye size={ICON_SIZE.xs} />}</IconButton>
         )}
       </span>
-      <div className="relative h-12 shrink-0" style={{ width }}>
+      <div className="relative h-10 shrink-0" style={{ width }}>
         {!hidden[type] && clips.map((c) => {
           const r = clipRect(c.start, c.dur, px);
           const selected = props.selId === c.shot.id;
@@ -179,15 +214,16 @@ export function EditorTimeline(props: {
   const audioNodeOf = (c: EditorClip) => props.nodes.find((n) =>
     n.kind === "audio" && Number(n.data.sourceShotId) === c.shot.id);
   return (
-    <section aria-label="多轨时间线"
-      className="shrink-0 border-t border-border px-2 pb-safe pt-1"
+    <section ref={sectionRef} aria-label="多轨时间线"
+      className="min-w-0 shrink-0 overflow-hidden border-t border-border px-2 pb-safe pt-1"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         const id = Number(e.dataTransfer.getData("text/plain"));
         if (id) props.onDropNode(id);
       }}>
-      <div className="flex flex-wrap items-center gap-1.5 pb-1">
-        <span className="u-xs-dim">
+      <ScrollRow label="时间线工具" arrows={false}
+        className="shrink-0 pb-1" contentClassName="items-center gap-1.5 [&>*]:shrink-0 [--scroll-fade-left:0px]">
+        <span className="shrink-0 whitespace-nowrap u-xs-dim">
           时间线 · {clips.length} 镜 · {fmt(total)}</span>
         <ToggleChip size="sm" active={props.snap} aria-pressed={props.snap}
           aria-label="吸附片段边界" onClick={props.onSnap}>
@@ -205,26 +241,30 @@ export function EditorTimeline(props: {
             if (c) props.onDeleteClip(c.shot);
           }}>
           <Trash2 size={ICON_SIZE.md} /></IconButton>
-        <label className="flex items-center gap-1 u-xs-dim">缩放
-          <Slider dense label="时间线缩放" min={16} max={160} step={4}
-            value={px} className="w-24" onChange={props.onPx} />
+        <label className="flex shrink-0 items-center gap-1 u-xs-dim">缩放
+          <Slider dense label="时间线缩放" min={4} max={160} step={1}
+            value={px} className="w-20"
+            onChange={(v) => {
+              userZoomedRef.current = true;
+              props.onPx(v);
+            }} />
         </label>
         <ToggleChip size="sm" aria-label="适应全部时间线"
-          onClick={() => props.onPx(total > 0
-            ? Math.max(16, Math.min(160, 720 / total)) : 56)}>
+          onClick={fitAll}>
           适应全部</ToggleChip>
-      </div>
+      </ScrollRow>
       {clips.length === 0 ? (
         <p className="pb-2 u-xs-dim">
           还没有镜头：返回画布建镜头卡，或用 AI 助手短剧模式拆分镜。</p>
       ) : (
         <ScrollRow label="多轨时间线" regionLabel="多轨时间线轨道"
-          arrows={false} className="pb-1" contentClassName="block">
-          <div className="relative" style={{ width: width + TRACK_HEAD_W }}>
+          arrows={false} className="pb-1" contentClassName="block [--scroll-fade-left:0px]">
+          <div className="relative"
+            style={{ width: width + TRACK_HEAD_W + TIMELINE_END_PAD }}>
             <div className="flex">
               <span className="sticky left-0 z-raised shrink-0 bg-bg"
                 style={{ width: TRACK_HEAD_W }} />
-              <div className="relative h-6 shrink-0 cursor-pointer"
+              <div className="relative h-5 shrink-0 cursor-pointer"
                 style={{ width }} role="slider" tabIndex={0}
                 aria-label="时间标尺播放头" aria-valuemin={0}
                 aria-valuemax={total}
@@ -236,18 +276,18 @@ export function EditorTimeline(props: {
                 }}>
                 {rulerTicks(total, px).map((tick) => (
                   <span key={tick.t}
-                    className="absolute top-0 border-l border-border pl-1 u-xs-dim"
+                    className={`absolute top-0 whitespace-nowrap border-l border-border pl-1 u-xs-dim ${tick.t >= total ? "-translate-x-full pr-1" : ""}`}
                     style={{ left: tick.x }}>{fmt(tick.t)}</span>
                 ))}
               </div>
             </div>
             <div className="flex flex-col gap-1">
               {track("视频", "video", "bg-accent-soft text-text", (c) => (
-                <span className="flex h-full items-center gap-1">
+                <span className="flex h-full min-w-0 items-center gap-1">
                   {c.media.hasVideo && c.media.poster && (
                     <img src={c.media.poster} alt="" loading="lazy" decoding="async"
-                      className="h-8 w-10 shrink-0 rounded-sm object-cover" />)}
-                  <span className="min-w-0 truncate"
+                      className="h-7 w-9 shrink-0 rounded-sm object-cover" />)}
+                  <span className="min-w-0 truncate whitespace-nowrap"
                     title={`${c.index + 1} · ${c.media.hasVideo ? c.media.label : `缺失 · ${c.media.label}`} · ${c.dur}秒`}>
                     {c.index + 1} · {c.media.hasVideo
                       ? c.media.label
@@ -255,25 +295,31 @@ export function EditorTimeline(props: {
                 </span>
               ))}
               {track("字幕", "subtitle", "bg-surface-2 text-text", (c) => (
-                <span className="flex h-full items-center truncate" title={c.subtitle || "无字幕"}>
-                  {c.subtitle || "无字幕"}</span>
+                <span className="flex h-full min-w-0 items-center">
+                  <span className="min-w-0 truncate whitespace-nowrap"
+                    title={c.subtitle || "无字幕"}>
+                    {c.subtitle || "无字幕"}</span>
+                </span>
               ))}
               {track("音频", "audio", "bg-success-soft text-text", (c) => {
                 const raw = realWaveform(audioNodeOf(c));
-                const bars = raw.length ? resamplePeaks(raw, 24) : [];
+                const bars = raw.length ? resamplePeaks(raw, 48) : [];
                 return (
-                  <span className="flex h-full items-center gap-1">
+                  <span className="flex h-full min-w-0 items-center gap-1"
+                    title={c.audio || "未连音频"}>
                     {bars.length ? (
                       <span aria-hidden="true"
-                        className="flex h-6 shrink-0 items-center gap-px">
+                        className="flex h-6 min-w-0 u-mf items-center justify-between gap-px overflow-hidden">
                         {bars.map((b, i) => (
-                          <span key={i} className="w-0.5 bg-success"
+                          <span key={i} className="w-0.5 shrink-0 bg-success"
                             style={{ height: `${Math.max(8, Math.min(100, b))}%` }} />
                         ))}
                       </span>
-                    ) : null}
-                    <span className="min-w-0 truncate" title={c.audio || "未连音频"}>
-                      {c.audio || "未连音频"}{bars.length ? "" : " · 无波形数据"}</span>
+                    ) : (
+                      <span className="min-w-0 truncate whitespace-nowrap"
+                        title={c.audio || "未连音频"}>
+                        {c.audio || "未连音频"}</span>
+                    )}
                   </span>
                 );
               })}

@@ -1,4 +1,7 @@
 // WebAudio, record MP4/WebM. Plan math: lib/shot-pipeline.ts.
+import {
+  SUBTITLE_SAFE_BOTTOM_PCT, subtitleBottomPct,
+} from "./editor-model";
 import { fetchRequired } from "./export-fetch";
 import { CONTENT_BLACK, CONTENT_PAPER } from "./tokens";
 import { mapWithConcurrency } from "./canvas-png-scale";
@@ -44,23 +47,25 @@ function drawCover(
 }
 
 /** Subtitle text only — NO background bar (same rendering
- *  rule as the editor preview): outline + shadow carry
- *  readability over any frame. */
+ *  rule as the editor preview): deep outline + shadow carry
+ *  readability over any frame, and the text block's bottom
+ *  edge sits inside the shared subtitle safe area. */
 export function drawSubtitle(
   ctx: CanvasRenderingContext2D, text: string, color?: string,
+  bottomPct: number = SUBTITLE_SAFE_BOTTOM_PCT,
 ) {
   if (!text) return;
   ctx.font = "600 44px sans-serif";
   const tw = ctx.measureText(text).width;
   const x = (W - tw) / 2;
-  const y = H - 166;
+  const y = H * (1 - bottomPct / 100) - 22;
   ctx.save();
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
-  ctx.strokeStyle = `${CONTENT_BLACK}b8`;
-  ctx.lineWidth = 9;
-  ctx.shadowColor = `${CONTENT_BLACK}a6`;
-  ctx.shadowBlur = 10;
+  ctx.strokeStyle = `${CONTENT_BLACK}e6`;
+  ctx.lineWidth = 11;
+  ctx.shadowColor = `${CONTENT_BLACK}d9`;
+  ctx.shadowBlur = 12;
   ctx.shadowOffsetY = 3;
   ctx.strokeText(text, x, y);
   ctx.shadowBlur = 0;
@@ -378,7 +383,7 @@ export async function exportMergedFilm(
       ? plan.segments.length - 1 : idx) - 1];
     drawSubtitle(ctx, local < seg.subtitleShiftSec && prevForSub
       ? prevForSub.subtitle : seg.subtitle,
-      segData.subtitleColor);
+      segData.subtitleColor, subtitleBottomPct(segData));
   };
   drawAt(0);
   recorder.start(200);

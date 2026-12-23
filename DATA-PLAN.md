@@ -351,3 +351,14 @@
   release link, final MP4/WebM import back to the final card.
   No FilmCraft code or assets are bundled or redistributed;
   attribution in NOTICE.
+
+## Editor layout references (v1.7.1, 2026-12-23)
+
+- Read-only layout research named in the approved brief:
+  https://github.com/OpenCut-app/opencut-classic ,
+  https://github.com/openvideodev/react-video-editor ,
+  https://github.com/ncounterspecialist/twick ,
+  https://github.com/omni-media/omniclip , WebAV (WebCodecs
+  engine SDK). Only zone-layout logic was borrowed; the
+  editor is an original implementation — no foreign editor
+  embedded, no foreign code/UI/copy copied, no new dependency.
