@@ -1,7 +1,11 @@
 // Shim drift gate (#421): source SDK names must exist in both shims;
-// real SDK exports checked locally when installed.
+// real SDK exports checked locally when installed. CI #408:
+// every FIELDS.<action>.<field> key client/src spreads must
+// exist in the test shim table, the lib/fields Pick list and
+// the generated CI stub — a missing key renders undefined.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { checkFieldsDrift } from "./check-fields-drift.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 /** @param {string} rel */ const read = (rel) => readFileSync(join(root, rel), "utf8");
@@ -65,6 +69,8 @@ for (const [name, file] of used) {
   }
 }
 
+const fieldsUsedCount = checkFieldsDrift({ walk, read, problems });
+
 const distDir = join(root, "node_modules/@hatch/space-sdk/dist");
 let realNote = "真实 SDK 未安装（CI）：只查源码用名 ⊆ 双 shim";
 if (existsSync(join(distDir, "index.d.ts"))) {
@@ -94,6 +100,7 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `shim 漂移门禁通过：源码用 SDK 名 ${used.size} 个 ⊆ 类型 shim + 测试 shim；${realNote}。` +
+  `shim 漂移门禁通过：源码用 SDK 名 ${used.size} 个 ⊆ 类型 shim + 测试 shim；` +
+    `FIELDS 键 ${fieldsUsedCount} 个 ⊆ shim 表 + Pick + 生成 stub（含旧 stub 刷新）；${realNote}。` +
     "剩余缺口：shim 类型形状为近似、真实包体积预算仍只在本地守（CI 跑源码体积近似）。",
 );

@@ -3,6 +3,7 @@ import {
   clampSheet, dragSheet, SHEET_DEFAULT, sheetShouldClose, snapSheet,
 } from "../lib/ai-sheet";
 import { safeGet, writeJson } from "../lib/prefs";
+import { keyboardInsetPx } from "../lib/visual-viewport";
 
 /** AI assistant bottom-sheet state (phones): height as a
  *  fraction of the host container, remembered across opens;
@@ -25,8 +26,13 @@ export function useAiSheet(onClose: () => void) {
   };
   const onHandleDown = (e: PointerEvent) => {
     e.preventDefault();
-    const containerH =
+    // Drag fraction maps to the visible height: with the soft
+    // keyboard open the sheet sits on --kb-inset, so the covered
+    // strip must not count (no visualViewport -> inset 0).
+    const parentH =
       sheetRef.current?.parentElement?.clientHeight || window.innerHeight;
+    const containerH = Math.max(1, parentH -
+      keyboardInsetPx(window.innerHeight, window.visualViewport));
     const y0 = e.clientY;
     const f0 = sheetFrac;
     const move = (ev: globalThis.PointerEvent) =>

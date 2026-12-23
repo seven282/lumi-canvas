@@ -4,8 +4,9 @@
 // on npm) yet tests reach it transitively (core/validation
 // `{ z }`, TopBar, BYOK). Stubs forward to tests/sdk-shim.ts
 // only when the real SDK is absent; production untouched.
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { writeFieldsStub } from "./sdk-fields-stub.mjs";
 
 /** @param {string} dir @param {string} name @param {string} entry */
 function stubModule(dir, name, entry) {
@@ -30,22 +31,15 @@ function stubModule(dir, name, entry) {
       'export * from "../../../tests/sdk-shim.ts";\n');
     writeFileSync(join(dir, "client.ts"),
       'export { bytesToBase64, createActionClient, fileToBase64, setFailureNoticeText, spaceQueryClient } from "../../../tests/sdk-shim.ts";\n');
-    // Stub fields macro: same FIELDS.<action>.<field> shape
-    // with empty attrs; limits asserted locally, not faked.
-    /** @type {Record<string,Record<string,object>>} */ const fields = {};
-    /** @type {(d:string)=>string[]} */ const walk = (d) => readdirSync(join(root, d), { withFileTypes: true })
-      .flatMap((e) => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
-    for (const file of walk("client/src")) {
-      if (!/\.tsx?$/.test(file)) continue;
-      const text = readFileSync(join(root, file), "utf8");
-      for (const m of text.matchAll(/\bFIELDS\.(\w+)\.(\w+)/g)) {
-        const act = m[1] ?? ""; const fld = m[2] ?? "";
-        (fields[act] ??= {})[fld] = {};
-      }
-    }
-    writeFileSync(join(dir, "fields.ts"),
-      `export function actionFields() { return ${JSON.stringify(fields)}; }\n`);
+    writeFieldsStub(root, dir);
     made = true;
+  } else if (ci) {
+    // CI #408: an existing stub from an earlier gate step /
+    // cache must not keep a stale fields table — FIELDS keys
+    // added since it was generated rendered as undefined.
+    // Refresh fields.ts on every call; return value still
+    // reports only whether the stub was newly created.
+    writeFieldsStub(root, dir);
   }
   // "@space/privileged": locally tsconfig paths map it to the
   // generated contract. CI #225: that file IS in the repo but

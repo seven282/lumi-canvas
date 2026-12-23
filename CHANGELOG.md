@@ -4,6 +4,76 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.97] - 2026-12-23
+
+### 软键盘 / visualViewport 可见区（审计后修复确有问题）
+
+- 审计结论（改前代码证据）：`installShellScrollGuard`
+  已监听 visualViewport resize/scroll、window resize、
+  focusin 并重置根滚动，LeftRail 同步回顶；但没有任何
+  键盘 inset——`.app-shell` 高 100%、AI 抽屉
+  `bottom:0` + 高度 %、底部栏/小地图/搜索胶囊/演示栏
+  `bottom: var(--chrome-*)`、手机侧面板 `bottom-0` +
+  `max-h-sheet-*`、底部弹窗 `items-end` 全部锚布局视口
+  底部。软键盘只缩 visualViewport、布局视口不变时
+  （安卓常见），上述底部件被键盘遮挡；`100dvh` 只跟
+  浏览器工具栏、不含键盘，菜单高度上限同样偏高。
+  旧 WebView 无 visualViewport 时已有可选链守卫。
+- 修复：纯逻辑 `keyboardInsetPx(innerHeight, visual)`
+  按完整可见矩形算被遮条
+  （innerHeight - height - offsetTop，tldraw 同方向）；
+  无 visualViewport/非有限几何/捏合缩放 scale≠1 回退
+  0，上限 80% 防异常矩形，<2px 视为舍入。守卫在原有
+  rAF 合并的 resize/scroll/focusin（新增 focusout）里
+  发布 `--kb-inset`，cleanup 移除变量与全部监听。
+- 消费端只加 inset、不改布局结构/入口：AI 抽屉
+  bottom 与高度上限、底部栏/小地图/搜索/演示栏、
+  手机侧面板 bottom + `max-h-sheet-*` 上限、手机
+  底部弹窗 padding-bottom、工具栏 max-height、
+  `--chrome-viewport-h` 菜单上限；AI 抽屉拖动手势
+  分数改按可见高度。键盘关闭/桌面 inset=0，
+  v1.6.83 用户确认的 Web 底部对齐不变。
+- 未改：viewport meta 不加
+  `interactive-widget=resizes-content`（宿主 iframe
+  行为未知、旧 WebView 忽略，JS inset 已覆盖且可测）；
+  不加 bottom 过渡动画（跟随 visualViewport 事件逐帧
+  贴合，避免滞后跳动）；顶栏/左栏锚顶部不受键盘影响，
+  只收工具栏高度上限。无文案变化，中英/帮助无需同步。
+- 新增 `tests/visual-viewport-1697.test.ts`：键盘开/关、
+  offsetTop、无 visualViewport 回退、scale/上限、守卫
+  发布/清理监听、CSS 消费契约。全量门禁 check.mjs
+  绿：2820 项测试，总量行覆盖率 95.08%、核心 96.94%
+  （棘轮已在实测-0.5 口径，无需调整；预算未抬）。
+  package.json 恢复
+  version/license 与 lottie-web/lucide-react npm 精确
+  版本、移除 recharts/zod，bun.lock 恢复远端干净版。
+- 版本说明：本轮任务基线写 v1.6.95→1.6.96，但本地
+  已有未同步的 v1.6.96（CI #408 修复），故本轮升
+  1.6.97，同步时两轮一并推送。真机待检查：旧安卓
+  打开 AI 助手点输入框弹键盘时底部是否贴合、关键盘
+  是否恢复；Windows 桌面 AI 底部对齐是否不变。
+
+## [1.6.96] - 2026-12-23
+
+### 修 CI #408 红：FIELDS 键在 CI shim 下为 undefined
+
+- 根因：CI 装不了真实 SDK，`actionFields` 宏走 shim/stub；
+  shim 表返回空对象、已有 stub 的 fields.ts 不刷新，
+  `FIELDS.renameBoard.name` 与
+  `FIELDS.createProjectFromStory.story` 渲染时为
+  undefined（probe-chrome-a renderErrors），本地真 SDK
+  不暴露。产品代码与行为不变。
+- `tests/sdk-shim.ts` 的 actionFields 补齐 client/src
+  实际展开的全部 19 个 FIELDS 键（空属性，限值仍本地
+  断言）；`scripts/sdk-stub.mjs` 每次调用都刷新已有
+  stub 的 fields.ts，旧缓存不再缺新键。
+- shim 漂移门禁扩到 FIELDS 全键：源码用键 ⊆ shim 表 +
+  lib/fields Pick + 功能性生成的 stub（含旧 stub 刷新
+  探针）；新增两条回归测试钉住 CI #408 两键与刷新路径。
+- package.json 恢复 version/license 与
+  lottie-web/lucide-react npm 精确版本，移除脚手架残留
+  recharts/zod（与 v1.6.95 同类清理）。
+
 ## [1.6.95] - 2026-12-22
 
 ### 测试补齐到 95%（总量行覆盖率 91.18% → 95.07%，达标）

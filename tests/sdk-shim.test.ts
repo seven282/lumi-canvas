@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ensureSdkStub } from "../scripts/sdk-stub.mjs";
-import { createActionClient, fileToBase64, z } from "./sdk-shim";
+import { actionFields, createActionClient, fileToBase64, z } from "./sdk-shim";
 
 
 describe("sdk shim string/number semantics", () => {
@@ -141,7 +141,7 @@ describe("sdk shim drift guard", () => {
     // call covers direct `bun test` in a fresh clone.
     expect(stub).toContain("createActionClient");
     expect(stub).toContain("./fields");
-    expect(stub).toContain("actionFields");
+    expect(read("scripts/sdk-fields-stub.mjs")).toContain("actionFields");
     expect(read("scripts/check-coverage.mjs")).toContain("ensureSdkStub");
     expect(read("tests/preload.ts")).toContain("ensureSdkStub");
     expect(read("bunfig.toml")).toContain('preload = ["./tests/preload.ts"]');
@@ -179,6 +179,51 @@ describe("sdk shim drift guard", () => {
       writeFileSync(join(sdk, "package.json"), JSON.stringify({ name: "@hatch/space-sdk", version: "1.0.0" }));
       expect(ensureSdkStub(tmp)).toBe(false);
       expect(existsSync(join(tmp, "node_modules/@space/privileged"))).toBe(false);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  // CI #408 regression: probe-chrome-a renderErrors —
+  // FIELDS.renameBoard.name / createProjectFromStory.story
+  // were undefined in CI because the shim actionFields
+  // returned {}. Every key client/src spreads must exist;
+  // scripts/check-shim-drift.mjs enforces the full set.
+  test("actionFields shim carries every FIELDS key (CI #408)", () => {
+    const table = actionFields();
+    expect(table.renameBoard?.name).toEqual({});
+    expect(table.createProjectFromStory?.story).toEqual({});
+    expect(table.createProjectFromStory?.name).toEqual({});
+    expect(Object.keys(table).sort()).toEqual([
+      "createBoard", "createBookmark", "createProjectFromStory",
+      "createSnapshot", "expandPrompt", "generateFromCard",
+      "generateUiDesign", "generateVariant", "renameBoard",
+      "renameBookmark", "reviseUiDesign", "saveAiModel",
+      "sendToChat", "updateEdgeLabel", "updateNode",
+    ]);
+  });
+
+  test("existing stub refreshes stale fields.ts (CI #408)", async () => {
+    const tmp = mkdtempSync(join(tmpdir(), "lumi-sdk-stub-"));
+    try {
+      mkdirSync(join(tmp, "client/src"), { recursive: true });
+      writeFileSync(join(tmp, "client/src/a.ts"), "FIELDS.renameBoard.name;\n");
+      expect(ensureSdkStub(tmp)).toBe(true);
+      const fieldsPath = join(tmp, "node_modules/@hatch/space-sdk/fields.ts");
+      type FieldsModule = {
+        actionFields: () => Record<string, Record<string, object>>;
+      };
+      const first = await import(`${fieldsPath}?v=1`) as FieldsModule;
+      expect(first.actionFields().renameBoard?.name).toEqual({});
+      expect(first.actionFields().createProjectFromStory).toBeUndefined();
+      // New FIELDS key added after the stub was generated:
+      // a repeat call (later gate step / cache) must refresh.
+      writeFileSync(join(tmp, "client/src/a.ts"),
+        "FIELDS.renameBoard.name;\nFIELDS.createProjectFromStory.story;\n");
+      expect(ensureSdkStub(tmp)).toBe(false);
+      const refreshed = await import(`${fieldsPath}?v=2`) as FieldsModule;
+      expect(refreshed.actionFields().createProjectFromStory?.story)
+        .toEqual({});
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }

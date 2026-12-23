@@ -40,11 +40,11 @@
 @utility max-h-context { max-height: calc(var(--chrome-viewport-h) - var(--s8)); }
 @utility max-h-rail-menu { max-height: calc(var(--chrome-viewport-h) * 0.86); }
 @utility max-h-select-menu { max-height: min(calc(var(--chrome-viewport-h) * 0.82), var(--s160)); }
-@utility max-h-sheet-xs { max-height: var(--sheet-h-xs); }
-@utility max-h-sheet-sm { max-height: var(--sheet-h-sm); }
-@utility max-h-sheet-md { max-height: var(--sheet-h-md); }
-@utility max-h-sheet-lg { max-height: var(--sheet-h-lg); }
-@utility max-h-sheet-xl { max-height: var(--sheet-h-xl); }
+@utility max-h-sheet-xs { max-height: min(var(--sheet-h-xs), calc(100% - var(--kb-inset, 0px))); }
+@utility max-h-sheet-sm { max-height: min(var(--sheet-h-sm), calc(100% - var(--kb-inset, 0px))); }
+@utility max-h-sheet-md { max-height: min(var(--sheet-h-md), calc(100% - var(--kb-inset, 0px))); }
+@utility max-h-sheet-lg { max-height: min(var(--sheet-h-lg), calc(100% - var(--kb-inset, 0px))); }
+@utility max-h-sheet-xl { max-height: min(var(--sheet-h-xl), calc(100% - var(--kb-inset, 0px))); }
 
 /* Named shadows off the elevation scale. */
 @utility shadow-panel { box-shadow: var(--shadow-panel); }

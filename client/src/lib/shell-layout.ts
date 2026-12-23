@@ -1,5 +1,9 @@
 // visual-viewport changes must never leave that root scrolled, or the top bar/rail/bottom chrome drift as one
-// shifted frame.
+// shifted frame. The guard also publishes --kb-inset (v1.6.97): the layout-viewport bottom strip the soft
+// keyboard (or other visual-viewport shrink) currently covers, so bottom-anchored chrome can sit on the
+// visible bottom instead of under the keyboard. Desktop/no-keyboard inset is 0, preserving v1.6.83 alignment.
+
+import { keyboardInsetPx } from "./visual-viewport";
 
 export interface ShellRect {
   top: number;
@@ -55,6 +59,11 @@ export function resetShellScroll(
   return corrected;
 }
 
+function publishKeyboardInset(): void {
+  const inset = keyboardInsetPx(window.innerHeight, window.visualViewport);
+  document.documentElement.style?.setProperty("--kb-inset", `${inset}px`);
+}
+
 function isShellScrollTarget(target: EventTarget | null): boolean {
   if (target === document || target === window) return true;
   if (!(target instanceof Element)) return false;
@@ -92,13 +101,14 @@ export function installShellScrollGuard(): () => void {
   let frame = 0;
   const resetSoon = () => {
     if (frame) cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => { frame = 0; resetShellScroll(); repairChromeGeometry(); });
+    frame = requestAnimationFrame(() => { frame = 0; publishKeyboardInset(); resetShellScroll(); repairChromeGeometry(); });
   };
   const onScroll = (event: Event) => {
     if (isShellScrollTarget(event.target)) resetShellScroll();
   };
   document.addEventListener("scroll", onScroll, true);
   document.addEventListener("focusin", resetSoon, true);
+  document.addEventListener("focusout", resetSoon, true);
   window.addEventListener("resize", resetSoon);
   window.addEventListener("orientationchange", resetSoon);
   window.visualViewport?.addEventListener("resize", resetSoon);
@@ -108,6 +118,8 @@ export function installShellScrollGuard(): () => void {
     if (frame) cancelAnimationFrame(frame);
     document.removeEventListener("scroll", onScroll, true);
     document.removeEventListener("focusin", resetSoon, true);
+    document.removeEventListener("focusout", resetSoon, true);
+    document.documentElement.style?.removeProperty("--kb-inset");
     window.removeEventListener("resize", resetSoon);
     window.removeEventListener("orientationchange", resetSoon);
     window.visualViewport?.removeEventListener("resize", resetSoon);

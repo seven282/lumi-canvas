@@ -407,6 +407,29 @@ export const spaceQueryClient = {
   setQueryData: () => undefined,
   invalidateQueries: async () => undefined,
 };
+// CI #408: the fields macro may resolve to this shim instead
+// of the generated stub fields.ts (bun version / exports
+// resolution differs), so actionFields must carry every
+// FIELDS.<action>.<field> key client/src spreads — returning
+// {} made FIELDS.renameBoard.name undefined at render.
+// scripts/check-shim-drift.mjs enforces completeness against
+// the real usages; empty attrs, limits asserted locally.
 export function actionFields(): Record<string, Record<string, object>> {
-  return {};
+  return {
+    createBoard: { name: {} },
+    createBookmark: { name: {} },
+    createProjectFromStory: { name: {}, story: {} },
+    createSnapshot: { name: {} },
+    expandPrompt: { name: {} },
+    generateFromCard: { instruction: {} },
+    generateUiDesign: { instruction: {} },
+    generateVariant: { instruction: {} },
+    renameBoard: { name: {} },
+    renameBookmark: { name: {} },
+    reviseUiDesign: { instruction: {} },
+    saveAiModel: { apiKey: {}, baseUrl: {}, model: {}, name: {} },
+    sendToChat: { instruction: {} },
+    updateEdgeLabel: { label: {} },
+    updateNode: { title: {} },
+  };
 }

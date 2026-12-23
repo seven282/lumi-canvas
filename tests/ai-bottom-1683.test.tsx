@@ -14,9 +14,9 @@ const hasNot = (src: string, sub: string) => expect(src.includes(sub)).toBe(fals
 describe("Web 底边与底部栏同一水平", () => {
   test(">=640 与 .chrome-bottom-left 同为 --chrome-edge，不悬浮 bottom-stack", () => {
     has(chrome,
-      ".chrome-bottom-left { bottom: var(--chrome-edge);");
+      ".chrome-bottom-left { bottom: calc(var(--chrome-edge) + var(--kb-inset, 0px));");
     const web = sheet.slice(sheet.indexOf("@media (min-width: 640px)"));
-    has(web, "bottom: var(--chrome-edge);");
+    has(web, "bottom: calc(var(--chrome-edge) + var(--kb-inset, 0px));");
     hasNot(web, "bottom: var(--chrome-bottom-stack)");
     hasNot(sheet, "@media (min-width: 1024px)");
   });
@@ -26,7 +26,7 @@ describe("Web 底边与底部栏同一水平", () => {
       "--ai-sheet-max-w: calc(var(--spacing) * 120)");
     has(sheet,
       "width: min(var(--ai-sheet-max-w), calc(100% - calc(var(--spacing) * 76)))");
-    has(sheet, "height: var(--ai-sheet-h, 62%)");
+    has(sheet, "height: min(var(--ai-sheet-h, 62%), calc(100% - var(--kb-inset, 0px)))");
     has(composer, "onPointerDown={onHandleDown}");
   });
 });
