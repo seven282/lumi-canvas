@@ -651,7 +651,7 @@ AnimSections 701 也在列），逐个拆到 700 内，lint 目录上限
 - `lib/shell-layout.ts` 只负责根滚动复位（focus / dialog /
   visualViewport / resize 后）与 chrome 几何契约；面板和侧栏
   内部滚动不归它管。软键盘被遮条由 `lib/visual-viewport.ts`
-  纯逻辑计算、守卫发布 `--kb-inset`，底部槽位统一加该 inset
+  纯逻辑计算、守卫发布 `--kb`，底部槽位统一加该 inset
   （v1.6.97，键盘关闭/桌面为 0）。
 - 顶栏、侧栏、横幅、侧面板、小地图、时间线、底栏与 AI 胶囊
   共用 `tokens.css` 的 `--chrome-*` 几何令牌和 `chrome.css`
