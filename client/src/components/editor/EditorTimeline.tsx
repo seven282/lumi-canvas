@@ -15,6 +15,7 @@ import {
   trimDur, xToTime,
 } from "../../lib/editor-model";
 import { resamplePeaks } from "../../lib/timeline-keyframes";
+import { observeResize } from "../../lib/compat";
 import { ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode, StringMap } from "../../lib/types";
 import { IconButton, Pressable, ToggleChip } from "../ui/Button";
@@ -59,13 +60,7 @@ export function EditorTimeline(props: {
     const measure = () => setAvailW((prev) =>
       prev === el.clientWidth ? prev : el.clientWidth);
     measure();
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(measure);
-      ro.observe(el);
-      return () => ro.disconnect();
-    }
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    return observeResize(el, measure);
   }, []);
   useEffect(() => {
     if (userZoomedRef.current) return;

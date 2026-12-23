@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"; import { api } from "../api";
 import { makeElement, type UiDesign, type UiElement } from "../lib/ui-design"; import { parseDesign, serializeDesign } from "../lib/ui-design-io";
 import { UI_BREAKPOINTS, breakpointOverflow } from "../lib/ui-variants";
+import { capturePointer } from "../lib/compat";
 import { applyFindingFix, critiqueDesign, type UiFinding } from "../lib/ui-critique";
 import { darkPreviewDesign } from "../lib/ui-font";
 import { gridPresetOf } from "../lib/ui-grid";
@@ -155,7 +156,7 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     setSelectedId(el.id);
     if (el.locked) return;
     dragRef.current = { id: el.id, mode, startX: e.clientX, startY: e.clientY, orig: el };
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    capturePointer(e.currentTarget as HTMLElement, e.pointerId);
   };
   const onElementPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;

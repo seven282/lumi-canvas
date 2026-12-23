@@ -1,4 +1,5 @@
 // Unified tooltips: 450ms hover delay, instant on focus,
+import { browserStorage } from "./compat";
 
 export const TOOLTIP_DELAY_MS = 450;
 export const TOOLTIP_LONG_PRESS_MS = 500;
@@ -53,7 +54,7 @@ export function tooltipsEnabled(): boolean {
 
 export function setTooltipsEnabled(next: boolean): void {
   enabled = next;
-  writeTooltipPref(typeof window !== "undefined" ? window.localStorage : null, next,);
+  writeTooltipPref(browserStorage(), next);
   if (typeof document !== "undefined") {
     document.documentElement.dataset.tooltips = next ? "on" : "off";
     if (!next) hideTip();
@@ -152,7 +153,7 @@ function targetOf(event: Event): HTMLElement | null {
 export function installTooltips(): void {
   if (installed || typeof document === "undefined") return;
   installed = true;
-  enabled = readTooltipPref(window.localStorage);
+  enabled = readTooltipPref(browserStorage());
   document.documentElement.dataset.tooltips = enabled ? "on" : "off";
 
   document.addEventListener(

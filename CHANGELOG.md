@@ -4,6 +4,48 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.4] - 2026-12-23
+
+### 旧浏览器/WebView 新 API 无守卫审计与修复
+
+- 全文审计（client 为准，server 跑 Bun 不受 WebView 影响）：
+  未使用 Intl.Segmenter、structuredClone（仅测试）、
+  Array.at/findLast/toSorted/toReversed/toSpliced、
+  Object.hasOwn（仅 server）、Promise.withResolvers、
+  String.replaceAll（仅测试）、replaceChildren、dialog
+  showModal、CSS.supports/escape、OffscreenCanvas、
+  CompressionStream、navigator.share、document.fonts、
+  checkVisibility、popover/inert、AbortSignal.timeout/any
+  （仅 server）；已守卫或有回退：crypto.randomUUID、
+  IntersectionObserver、visualViewport、showSaveFilePicker、
+  createImageBitmap、matchMedia、requestIdleCallback、
+  navigator.vibrate、Worker（Blob worker 三处均主线程回退）、
+  MediaRecorder/captureStream、AudioContext（webkit 回退）、
+  PerformanceObserver（try/catch）、showPicker、
+  requestFullscreen 存在性、dvh（@supports + vh 回退）、
+  backdrop-filter/mask-image（-webkit 前缀齐）、
+  AbortController、TextEncoder、createObjectURL、canvas
+  toBlob、scrollIntoView/focus 选项、Intl 日期/数字格式、
+  localStorage（prefs safeGet/safeSet 与各处 try/catch）。
+  下轮勿重复审计以上项；新增直用由 lint-compat 棘轮拦截。
+- 修复真实无守卫点（统一收口 lib/compat，特性检测+
+  等价回退，无新依赖、无新入口）：AI 助手粘贴在
+  navigator.clipboard 缺失时 `?.readText().then` 同步崩溃，
+  改 readClipboardText 返回 null 走原错误提示；令牌 CSS
+  复制改走 copyTextCompat（clipboard→execCommand→下载）；
+  setPointerCapture 七处未守卫（指针已释放抛
+  NotFoundError 断拖动）统一 capturePointer；ResizeObserver
+  六处统一 observeResize（无 RO 回退 window
+  resize/orientationchange，画布/图片编辑器两处此前连
+  初始尺寸都不量）；tooltip 与崩溃页 localStorage
+  getter 本身抛错（沙箱 iframe）改 browserStorage；
+  全屏补 webkit 前缀与旧版 undefined 返回；Blob
+  arrayBuffer/text（导入/导出/Lottie/音频/参考图/ZIP
+  CRC/WebP）补 FileReader 回退；AudioContext.close()
+  旧版返回 undefined 时 `.catch` 抛错改 closeQuietly。
+- 新增 compat 回退测试 13 项（模拟 API 缺失/部分实现/
+  抛错/拒绝）；lint-compat 新增直用棘轮防回归。
+
 ## [1.7.3] - 2026-12-23
 
 ### 外链打开与 action gating 一致性审计

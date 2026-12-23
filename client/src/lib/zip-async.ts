@@ -1,4 +1,5 @@
 import { crc32Update } from "./zip";
+import { blobArrayBuffer } from "./compat";
 import { openSaveWriter, saveBlob, type SaveResult, type SaveTarget } from "./save-file";
 
 export interface ZipPartEntry {
@@ -19,7 +20,7 @@ export async function crc32Chunked(
   for (let off = 0; off < total; off += SLICE) {
     const slice =
       data instanceof Blob
-        ? new Uint8Array(await data.slice(off, Math.min(total, off + SLICE)).arrayBuffer(),)
+        ? new Uint8Array(await blobArrayBuffer(data.slice(off, Math.min(total, off + SLICE))),)
         : data.subarray(off, Math.min(total, off + SLICE));
     crc = crc32Update(crc, slice);
     if (off + SLICE < total) await yieldUi();

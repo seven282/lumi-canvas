@@ -2,6 +2,7 @@ import { type AnimSettings, animFramePlan, animPresetOf, animProgressAt, animTra
 import { fetchRequired } from "./export-fetch";
 import { createGifWorkerEncoder } from "./gif-worker";
 import { sanitizeFileBase } from "./primitives";
+import { blobArrayBuffer } from "./compat";
 import { loadImageElement } from "./image-hash-annotations";
 import type { Kind } from "./types";
 import type { FlipState } from "./card-flip";
@@ -174,7 +175,7 @@ export async function renderAnimatedBlob(
       if (!still || still.type !== "image/webp") {
         throw new Error("这个浏览器不能编码 WebP，改导出 GIF 动图");
       }
-      const payload = extractWebpFramePayload(new Uint8Array(await still.arrayBuffer()));
+      const payload = extractWebpFramePayload(new Uint8Array(await blobArrayBuffer(still)));
       if (!payload) throw new Error("WebP 编码失败，改导出 GIF 动图");
       payloads.push({ payload, durationMs: plan.delayMs });
       onProgress?.(Math.round(((i + 1) / plan.count) * 95));

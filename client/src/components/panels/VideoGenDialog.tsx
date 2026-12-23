@@ -5,6 +5,7 @@ import { bytesToBase64 } from "@hatch/space-sdk/client";
 import { isVideoProviderKey, videoErrorText } from "../../lib/ai-models";
 import { buildAdjacency, linkedFromAdjacency, shotImageNode } from "../../lib/node-utils";
 import { clipSeconds } from "../../lib/primitives";
+import { blobArrayBuffer } from "../../lib/compat";
 import { resolveShotMedia, shotGenStatusOf } from "../../lib/shot-media";
 import { STANDARD_NEGATIVE } from "../../lib/shot-pipeline";
 import type { CanvasEdge, CanvasNode } from "../../lib/types";
@@ -30,7 +31,7 @@ async function imagePayload(url: string): Promise<{ base64: string; mime: string
   const blob = await res.blob();
   if (blob.size > 4_500_000)
     throw new Error("参考图超过 4.5MB，先在图片编辑里压缩再生成。");
-  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const bytes = new Uint8Array(await blobArrayBuffer(blob));
   return { base64: bytesToBase64(bytes), mime: blob.type || "image/png" };
 }
 

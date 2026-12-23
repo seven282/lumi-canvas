@@ -17,6 +17,7 @@ import { AiChatResult, type AiChatResultData } from "./AiChatResult";
 import { SkillPickerDialog } from "./SkillPanel";
 import { ASSISTANT_MODES, SKILLS, type AssistantMode, type Skill } from "../../lib/studio-skills";
 import { safeGet, writeJson } from "../../lib/prefs";
+import { readClipboardText } from "../../lib/compat";
 import { sheetLabel } from "../../lib/ai-sheet";
 import { useAiSheet } from "../../hooks/useAiSheet";
 import { useAtMention } from "../../hooks/useAtMention";
@@ -480,9 +481,10 @@ export function AiChatComposer(props: {
           onUpload={(f) => void onUpload(f)}
           onOpenAssets={() => { fillInput(`${input}@`); at.onInputChange(`${input}@`, input.length + 1); }}
           onPasteText={() => {
-            void navigator.clipboard?.readText().then(
-              (t) => { if (t) fillInput(input ? `${input}\n${t}` : t); },
-              () => setError("读不到剪贴板，请长按输入框粘贴"));
+            void readClipboardText().then((t) => {
+              if (t) fillInput(input ? `${input}\n${t}` : t);
+              else if (t === null) setError("读不到剪贴板，请长按输入框粘贴");
+            });
           }}
           onRefSelected={() => {
             if (single) setDismissedIds((prev) => prev.filter((id) => id !== single.id));

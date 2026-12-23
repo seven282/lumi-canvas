@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
+import { observeResize } from "../../lib/compat";
 import { ChevronLeft, Sparkles, Wand2, X } from "lucide-react";
 import { FIELDS } from "../../lib/fields";
 
@@ -126,10 +127,7 @@ export function PrototypePreview(props: {
     if (!el) return;
     const update = () => setBox({ w: el.clientWidth, h: el.clientHeight });
     update();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
+    return observeResize(el, update);
   }, []);
   if (!screen) return null;
   const { design } = screen;

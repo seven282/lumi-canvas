@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { api } from "../api";
 import { clamp } from "../lib/primitives";
+import { blobArrayBuffer, blobText } from "../lib/compat";
 import { KIND_META } from "../lib/kind-meta";
 import { parseStoredZip, backfillZipAssets } from "../lib/zip-import";
 import type { Kind, StringMap } from "../lib/types";
@@ -27,7 +28,7 @@ export function useImportFile(props: {
         if (isDotLottieFile(file.name)) throw new Error(t("dotLottieNotice"));
         if (/\.canvas$/i.test(file.name)) {
           if (file.size > JSON_CANVAS_MAX_BYTES) throw new Error(`JSON Canvas 太大（${(file.size / 1048576).toFixed(1)}MB），上限 20MB，已拒绝导入，未新建画布`);
-          const doc = parseJsonCanvas(await file.text());
+          const doc = parseJsonCanvas(await blobText(file));
           const name = file.name.replace(/\.canvas$/i, "").slice(0, 60) || "导入的 JSON Canvas";
           const { id, nodeCount, droppedEdges } = await api.importBoard({ name, nodes: doc.nodes, edges: doc.edges });
           setBoardId(id); setSelectedId(null); setSelectedEdgeId(null); setConnectFromId(null); invalidateWorkspace();
@@ -40,7 +41,7 @@ export function useImportFile(props: {
         let projectText: string | null = null;
         if (/\.zip$/i.test(file.name) || file.type === "application/zip") {
           if (file.size > 200 * 1024 * 1024) throw new Error("资产包 ZIP 太大（上限 200MB），已拒绝导入");
-          zipEntries = parseStoredZip(await file.arrayBuffer());
+          zipEntries = parseStoredZip(await blobArrayBuffer(file));
           const jsonEntry = [...zipEntries].find(([n]) => n.endsWith("项目数据.json"));
           if (!jsonEntry) throw new Error("这个 ZIP 里没有项目数据.json，不是资产包");
           projectText = new TextDecoder().decode(jsonEntry[1]);
@@ -48,7 +49,7 @@ export function useImportFile(props: {
         if (!zipEntries && file.size > IMPORT_MAX_BYTES) {
           throw new Error(`项目 JSON 太大（${(file.size / 1048576).toFixed(1)}MB），上限 20MB，已拒绝导入`);
         }
-        const parsed: unknown = JSON.parse(projectText ?? (await file.text()));
+        const parsed: unknown = JSON.parse(projectText ?? (await blobText(file)));
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
           throw new Error("这个文件不是导出的项目 JSON");
         }

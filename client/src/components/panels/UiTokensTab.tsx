@@ -8,6 +8,7 @@ import { Button, ToggleChip } from "../ui/Button";
 import { ColorInput, Input } from "../ui/Input";
 import { Slider } from "../ui/Toggles";
 import type { ShowNotice } from "../../lib/app-shared";
+import { copyTextCompat } from "../../lib/compat";
 export const TOKEN_LABELS: [keyof UiDesign["theme"], string][] = [
   ["primary", "主色"], ["onPrimary", "主色上文字"], ["bg", "背景"], ["surface", "表面"],
   ["surface2", "次表面"], ["text", "文字"], ["muted", "次要文字"], ["border", "描边"],
@@ -135,13 +136,10 @@ export function UiTokensTab(props: {
   <Button variant="ghost"  aria-label="复制设计令牌 CSS"
     onClick={() => {
       const css = exportTokens(design);
-      if (navigator.clipboard?.writeText) {
-        void navigator.clipboard.writeText(css)
-          .then(() => showNotice("令牌 CSS 已复制"))
-          .catch(() => downloadText("tokens.css", css, "text/css"));
-      } else {
-        downloadText("tokens.css", css, "text/css");
-      }
+      void copyTextCompat(css).then((ok) => {
+        if (ok) showNotice("令牌 CSS 已复制");
+        else downloadText("tokens.css", css, "text/css");
+      });
     }}>
     复制令牌 CSS
   </Button>

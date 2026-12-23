@@ -1,4 +1,5 @@
 import { formatMeta } from "../../lib/image-format";
+import { capturePointer } from "../../lib/compat";
 import { ICON_SIZE } from "../../lib/tokens";
 import { FormatPicker, WatermarkFold } from "./PngExportExtras";
 import { Button, ToggleChip } from "../ui/Button";
@@ -95,7 +96,7 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 onPointerDown={(e) => {
                   const info = pointerInfo(e);
                   if (!info) return;
-                  (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId,);
+                  capturePointer(e.currentTarget as HTMLDivElement, e.pointerId);
                   paintingRef.current = null;
                   paintTo(info.imageX, info.imageY);
                 }}

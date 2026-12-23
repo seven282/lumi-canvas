@@ -1,4 +1,5 @@
 import { clamp } from "../../lib/primitives";
+import { capturePointer } from "../../lib/compat";
 import { fontPresetOf } from "../../lib/card-layers";
 
 import { TEXT_COLORS, TEXT_LINE_HEIGHT, hexToRgba, textStrokeShadow } from "../../lib/text-style";
@@ -185,7 +186,7 @@ export function ImageEditor(props: ImageEditorProps) {
                           setSelectedLayerId(null);
                           const { fx, fy } = toFraction(e);
                           shapeDragRef.current = { id: layer.id, dx: layer.x - fx, dy: layer.y - fy, };
-                          (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+                          capturePointer(e.currentTarget as HTMLDivElement, e.pointerId);
                         }}
                         onPointerMove={(e) => {
                           const drag = shapeDragRef.current;
@@ -250,7 +251,7 @@ export function ImageEditor(props: ImageEditorProps) {
                           setSelectedLayerId(layer.id);
                           const { fx, fy } = toFraction(e);
                           layerDragRef.current = { id: layer.id, dx: layer.x - fx, dy: layer.y - fy, };
-                          (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId,);
+                          capturePointer(e.currentTarget as HTMLDivElement, e.pointerId);
                         }}
                         onPointerMove={(e) => {
                           const drag = layerDragRef.current;

@@ -1,5 +1,6 @@
 import { type OverlayLayer, blendCss, fontPresetOf, type CardLayer, type BuiltinLayerState } from "../../../lib/card-layers";
 import { clamp } from "../../../lib/primitives";
+import { capturePointer } from "../../../lib/compat";
 import { colorOf } from "../../../lib/node-utils";
 import { CONTENT_BLACK, CONTENT_BRAND } from "../../../lib/tokens";
 import { hexToRgba, strokeColorFor, TEXT_LINE_HEIGHT, textStrokeShadow } from "../../../lib/text-style";
@@ -47,7 +48,7 @@ export function CardOverlays(input: {
               props.onSelectLayer(ov.id, false);
               overlayDragRef.current = { id: ov.id, mode, startX: e.clientX, startY: e.clientY, orig: ov, };
               setOverlayDrag({ id: ov.id, x: ov.x, y: ov.y, w: ov.w, h: ov.h });
-              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+              capturePointer(e.currentTarget as HTMLElement, e.pointerId);
             };
             return (
               <div

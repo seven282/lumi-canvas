@@ -9,6 +9,16 @@ export function checkCompat({ root, readSrc, clientFiles, clientText, ratchet, c
   ratchet("transform-variant", count(clientText,
     /(?:hover|focus|active|sm|md|lg|dark):-?(?:translate|rotate|scale)-|(?:translate|rotate|scale)-\[/g), 0,
     "变体/任意值 transform 工具类无经典回退，改内联 transform");
+  // v1.7.4 new-API audit: guarded paths live in lib/compat;
+  // direct use elsewhere reintroduces old-WebView crashes.
+  const outsideCompat = clientFiles
+    .filter((f) => f !== "client/src/lib/compat.ts").map(readSrc).join("\n");
+  ratchet("compat-direct-api", count(outsideCompat,
+    /navigator\.clipboard|\.setPointerCapture\(|new ResizeObserver/g), 0,
+    "clipboard/setPointerCapture/ResizeObserver 直用无守卫，改 lib/compat helper");
+  ratchet("compat-new-api", count(outsideCompat,
+    /Intl\.Segmenter|structuredClone|findLast|toSorted|toReversed|toSpliced|Object\.hasOwn|Promise\.withResolvers|replaceChildren|showModal|CSS\.supports|OffscreenCanvas|AbortSignal\.(timeout|any)|\.replaceAll\(/g), 0,
+    "新 API 旧 WebView 缺失即崩，先在 lib/compat 加特性检测+回退再用");
   const baseCss = readSrc("client/src/styles/base.css");
   const used = new Set();
   for (const file of clientFiles.filter((f) => f.endsWith(".tsx")))

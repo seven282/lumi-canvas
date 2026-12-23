@@ -1,6 +1,7 @@
 import { api } from "../api";
 import { KIND_META } from "../lib/kind-meta";
 import { formatDuration } from "../lib/node-utils";
+import { blobArrayBuffer, closeQuietly } from "../lib/compat";
 import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import type { CanvasNode, StringMap } from "../lib/types";
 import { fileToBase64 } from "@hatch/space-sdk/client";
@@ -48,7 +49,7 @@ export function useAudioUpload(props: {
         let durationSec = 0;
         let waveform = "";
         try {
-          const buf = await file.arrayBuffer();
+          const buf = await blobArrayBuffer(file);
           const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
           if (AC) {
             const ac = new AC();
@@ -66,7 +67,7 @@ export function useAudioUpload(props: {
               peaks.push(Math.max(4, Math.round(max * 100)));
             }
             waveform = peaks.join(",");
-            void ac.close().catch(() => undefined); // best-effort context teardown; peaks already extracted
+            void closeQuietly(ac); // best-effort teardown; peaks already extracted
           }
         } catch {
           /* waveform is best-effort */

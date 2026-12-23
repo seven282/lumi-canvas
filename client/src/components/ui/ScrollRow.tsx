@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { prefersReducedMotion } from "../../lib/motion";
+import { observeResize } from "../../lib/compat";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { IconButton } from "./Button";
 
@@ -54,10 +55,8 @@ export function ScrollRow(props: {
   useLayoutEffect(syncEdges);
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(syncEdges);
-    ro.observe(el);
-    return () => ro.disconnect();
+    if (!el) return;
+    return observeResize(el, syncEdges);
   }, []);
 
   const page = (dir: -1 | 1) => {

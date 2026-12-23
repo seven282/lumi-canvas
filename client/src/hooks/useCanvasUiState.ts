@@ -3,6 +3,7 @@ import type { ToastNotice } from "../components/ui/Feedback";
 import type { ContextMenuState, BoardStateSnapshot, BatchGenState, VoidFn } from "../lib/app-shared";
 import { clamp } from "../lib/primitives";
 import { prefersReducedMotion } from "../lib/motion";
+import { observeResize } from "../lib/compat";
 import { noticeKindOf, noticeStayMs } from "../lib/polish";
 import { readCanvasBg, writeCanvasBg, readGridDensity, readLockedGuides, readSavedBoardId, readSavedInspectorWidth, INSPECTOR_MIN_W, INSPECTOR_MAX_W, writeGridDensity, writeLockedGuides, writeSavedInspectorWidth, readTheme, writeTheme, readMinimap, writeMinimap, readSmoothMode, writeSmoothMode, readAutoBackup, writeAutoBackup, type AutoBackupPrefs } from "../lib/prefs";
 import type { GridDensity } from "../lib/shortcuts";
@@ -304,13 +305,11 @@ export function useCanvasUiState() {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = canvasRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
+    if (!el) return;
     const update = () =>
       setCanvasSize({ w: el.clientWidth, h: el.clientHeight });
     update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
+    return observeResize(el, update);
   }, []);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const audioInputRef = useRef<HTMLInputElement | null>(null);

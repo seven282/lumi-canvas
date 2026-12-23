@@ -9,6 +9,7 @@ import { installTooltips } from "./lib/tooltip";
 import { readTheme } from "./lib/prefs";
 import { translateText } from "./lib/i18n";
 import { clearBootCaches, crashThemeOf, requireRootEl } from "./lib/boot-crash";
+import { browserStorage } from "./lib/compat";
 import { installI18n } from "./lib/i18n-dom";
 import { installShellScrollGuard } from "./lib/shell-layout";
 import "./styles/index.css";
@@ -89,7 +90,7 @@ class BootErrorBoundary extends Component<
         <button
           type="button"
           onClick={() => {
-            clearBootCaches(window.localStorage);
+            clearBootCaches(browserStorage());
             window.location.reload();
           }}
           style={{ ...btn, marginTop: 0, background: crash.surface, color: crash.text, }}

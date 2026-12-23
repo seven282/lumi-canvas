@@ -19,6 +19,7 @@ import { IconButton, ToggleChip } from "../ui/Button";
 import { ScrollRow } from "../ui/ScrollRow";
 import { Slider } from "../ui/Toggles";
 import { resolveShotMedia } from "../../lib/shot-media";
+import { observeResize } from "../../lib/compat";
 import { filterCss, fmt, type EditorClip, type FitMode } from "./shared";
 
 export function ProgramMonitor(props: {
@@ -42,7 +43,7 @@ export function ProgramMonitor(props: {
     : "object-contain";
   // #585: no container-query units (old WebView drops them and
   // the stage collapses). Measure the stage box in JS instead;
-  // ResizeObserver where present, window resize as fallback.
+  // observeResize: ResizeObserver where present, window resize fallback.
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState({ w: 0, h: 0 });
   useEffect(() => {
@@ -53,13 +54,7 @@ export function ProgramMonitor(props: {
       return prev.w === w && prev.h === h ? prev : { w, h };
     });
     measure();
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(measure);
-      ro.observe(el);
-      return () => ro.disconnect();
-    }
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    return observeResize(el, measure);
   }, []);
   const stageBox = stageBoxSize(stageSize.w, stageSize.h,
     props.aspect.ratio);

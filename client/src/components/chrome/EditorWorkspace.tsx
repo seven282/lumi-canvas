@@ -18,6 +18,7 @@ import {
 import { clampRange, editorClips, type StudioAction }
   from "../../lib/studio";
 import { ICON_SIZE } from "../../lib/tokens";
+import { requestFullscreenCompat } from "../../lib/compat";
 import type { CanvasEdge, CanvasNode, StringMap }
   from "../../lib/types";
 import { EditorInspector } from "../editor/EditorInspector";
@@ -203,11 +204,9 @@ export function EditorWorkspace(props: {
             onSeek={seek} volume={volume} onVolume={setVolume}
             videoRef={pb.videoRef} readOnly={props.readOnly}
             onFullscreen={() => {
-              const el = rootRef.current;
-              if (el?.requestFullscreen)
-                void el.requestFullscreen().catch(() =>
-                  props.showNotice("当前环境不支持全屏"));
-              else props.showNotice("当前环境不支持全屏");
+              void requestFullscreenCompat(rootRef.current).then((ok) => {
+                if (!ok) props.showNotice("当前环境不支持全屏");
+              });
             }} />
           <span className="flex gap-1 px-2 pb-1 md:hidden">
             <ToggleChip size="sm" active={drawer === "mat"}

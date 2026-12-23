@@ -3,6 +3,7 @@ import {
   SUBTITLE_SAFE_BOTTOM_PCT, subtitleBottomPct,
 } from "./editor-model";
 import { fetchRequired } from "./export-fetch";
+import { closeQuietly } from "./compat";
 import { CONTENT_BLACK, CONTENT_PAPER } from "./tokens";
 import { mapWithConcurrency } from "./canvas-png-scale";
 import { planFilmExport, type PipelineAudio, type PipelineShot } from "./shot-pipeline";
@@ -407,7 +408,7 @@ export async function exportMergedFilm(
     if (recorder.state !== "inactive") recorder.stop();
     await stopped;
   }
-  if (audioCtx) await audioCtx.close().catch(() => undefined);
+  await closeQuietly(audioCtx);
   return {
     blob: new Blob(chunks, { type: mime.split(";")[0] }),
     ext: mime.includes("mp4") ? "mp4" : "webm",

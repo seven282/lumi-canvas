@@ -4,6 +4,7 @@
 import { minimapFocusReturn, minimapKeyJump, minimapLayout, minimapToWorld, minimapZoomFactor } from "../../lib/minimap";
 import { isMinimapToggleKey } from "../../lib/shortcuts";
 import { t } from "../../lib/i18n";
+import { capturePointer } from "../../lib/compat";
 import { colorOf, isHidden } from "../../lib/node-utils";
 import { CONTENT_SHAPE_FILL } from "../../lib/tokens";
 import type { CanvasNode, Viewport } from "../../lib/types";
@@ -121,7 +122,7 @@ export function Minimap(props: {
         className="no-press relative block cursor-pointer overflow-hidden rounded-lg bg-surface-2"
         style={{ width: W, height: H, touchAction: "none" }}
         onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
+          capturePointer(e.currentTarget, e.pointerId);
           const rect = e.currentTarget.getBoundingClientRect();
           const w = minimapToWorld(layout, e.clientX - rect.left, e.clientY - rect.top);
           props.onJump(w.x, w.y);

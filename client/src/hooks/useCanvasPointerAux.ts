@@ -249,9 +249,9 @@ export function makePanDrag(args: {
     autoDy: 0,
   };
 }
-/** Capture on the canvas; old WebViews throw on released pointers. */
-export function capturePointer(el: HTMLElement | null, id: number) {
-  try { el?.setPointerCapture(id); } catch { /* released */ } }
+/** Capture on the canvas; old WebViews throw on released
+ *  pointers (lib/compat capturePointer, re-exported for callers). */
+export { capturePointer } from "../lib/compat";
 
 /** Escape/pointercancel plan (v1.6.92): [clearConnect,
  *  restoreViewport, overrideIds, selection] to roll back, null

@@ -6,6 +6,7 @@ import { upscaleCanvas, upscaleCanvasAsync } from "../lib/anim-export";
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER } from "../lib/tokens";
 import { MAX_OVERLAY_LAYERS, type OverlayLayer, cardLayersOf, parseOverlayLayers, serializeOverlayLayers, overlayDefaults } from "../lib/card-layers";
 import { clamp } from "../lib/primitives";
+import { capturePointer, observeResize } from "../lib/compat";
 import { blobToBase64, canvasToUpload, referencePayloadFor } from "../lib/image-tools";
 import { type Annotation, type ImageTextLayer, loadImageElement, parseAnnotations } from "../lib/image-hash-annotations";
 
@@ -111,13 +112,11 @@ export function useImageEditor(props: ImageEditorProps) {
   }, [node.imageUrl]);
   useEffect(() => {
     const el = stageRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
+    if (!el) return;
     const update = () =>
       setStageSize({ w: el.clientWidth, h: el.clientHeight });
     update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
+    return observeResize(el, update);
   }, []);
   const iw = img?.naturalWidth ?? 0;
   const ih = img?.naturalHeight ?? 0;
@@ -143,7 +142,7 @@ export function useImageEditor(props: ImageEditorProps) {
   };
   const onStagePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!img || busy) return;
-    (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+    capturePointer(e.currentTarget as HTMLDivElement, e.pointerId);
     const { fx, fy } = toFraction(e);
     if (tab === "text") {
       layerSeqRef.current += 1;

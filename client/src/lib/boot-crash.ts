@@ -14,8 +14,9 @@ export const BOOT_CACHE_KEYS = [
 ] as const;
 
 export function clearBootCaches(
-  storage: Pick<Storage, "removeItem">,
+  storage: Pick<Storage, "removeItem"> | null | undefined,
 ): void {
+  if (!storage) return;
   for (const key of BOOT_CACHE_KEYS) {
     try {
       storage.removeItem(key);

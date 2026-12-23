@@ -3,6 +3,7 @@ import { fetchLottieText } from "../components/panels/AnimSections";
 import { planImportBatch, importGridSpot, isDotLottieFile } from "../lib/import-files";
 import { t } from "../lib/i18n";
 import { sanitizeFileBase } from "../lib/primitives";
+import { blobText } from "../lib/compat";
 import { KIND_META } from "../lib/kind-meta";
 import { parseLottieJson, buildLottieHtmlPage, lottieSettingsOf } from "../lib/lottie";
 import { requestSaveTarget, saveNoticeText, saveTextFile } from "../lib/save-file";
@@ -61,7 +62,7 @@ export function useLottieAndImport(props: {
         return false;
       }
       try {
-        const text = await file.text();
+        const text = await blobText(file);
         const parsed = parseLottieJson(text);
         if (!parsed.ok) {
           if (!opts?.quiet) showNotice(parsed.error, { kind: "error" });

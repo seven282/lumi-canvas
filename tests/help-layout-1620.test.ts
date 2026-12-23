@@ -113,8 +113,9 @@ describe("对话框 chips 行左右翻页箭头", () => {
     expect(controls).toContain('向${dir < 0 ? "左" : "右"}翻页');
     expect(controls).toContain("ChevronLeft");
     expect(controls).toContain("ChevronRight");
-    // Ends re-sync on resize / content change, not just scroll.
-    expect(controls).toContain("ResizeObserver");
+    // Ends re-sync on resize / content change, not just scroll
+    // (v1.7.4: via compat observeResize, window-resize fallback).
+    expect(controls).toContain("observeResize(el, syncEdges)");
   });
 
   test("对话框两行 chips 都用 ScrollRow，不再裸横滑 (v1.6.21)", () => {
