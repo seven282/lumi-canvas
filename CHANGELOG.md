@@ -4,6 +4,40 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.99] - 2026-12-23
+
+### 修 CI #413 红：覆盖率下限与 CI bun 版本口径不一致
+
+- 先排除同步缺失：本地源码与远端 HEAD 4174558 逐文件
+  blob hash 对照，833 个远端文件与本地完全一致（仅
+  package.json/bun.lock 本地被 scaffold 残留污染，已按
+  远端干净版恢复），186 个测试文件远端齐全，无残留
+  文件待删。CI 实际 2823 项测试全过（分片汇总），
+  不是少跑文件。
+- 根因实证：隔离 CI 模拟（833 文件干净副本 + 仅
+  gate-deps 依赖 + SDK stub）用 CI 钉死的 bun 1.3.10
+  精确复现 #413 数字（total 行 87.34%、components
+  82.61%、server/actions 89.11%）；同一环境换本地
+  bun 1.4.4，total 95.03%、components 94.61%、
+  hooks 91.34%、server/actions 95.90%，全部下限
+  通过。差异在 lcov 口径：1.3.10 把 interface/参数
+  类型等类型标注行也计为可执行 DA 行（恒 0 命中，
+  如 CutoutSlider 类型行、backup-reminder 接口行），
+  分母膨胀约 8%；下限是按 1.4.4 口径测量的，在
+  1.3.10 口径下补任何行为探针都打不到类型行、
+  不可能达标。UiDesign.tsx 在探针分片实测约 93%，
+  不是低覆盖文件。
+- 修复：CI/Release 工作流 bun-version 与
+  package.json packageManager 一并对齐本地工具链
+  1.4.4；check-workflows 护栏与 workflows 测试钉死
+  新版，并新增防漂移回归（packageManager、工作流
+  钉版、实际运行 bun 版本三者必须一致；以后升级
+  bun 须同轮重测覆盖率下限）。覆盖率下限与分母
+  口径不变，不删功能、不动用户资产。
+- 真机待检查；托管 CI 待同步后核对（工作流文件
+  需经有 Workflows 权限的通道落地，见
+  docs/WORKFLOWS.md）。
+
 ## [1.6.98] - 2026-12-23
 
 ### 修 CI #409 红：FIELDS macro 在 CI 求值为不完整表

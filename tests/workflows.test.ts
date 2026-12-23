@@ -64,8 +64,24 @@ describe("Dependabot + safety invariants", () => {
       expect(text).not.toContain("pull_request_target");
       expect(text).not.toContain("bun-version: latest");
     }
-    expect(ci).toContain("bun-version: 1.3.10");
-    expect(release).toContain("bun-version: 1.3.10");
+    expect(ci).toContain("bun-version: 1.4.4");
+    expect(release).toContain("bun-version: 1.4.4");
+  });
+
+  test("Bun pin matches packageManager and the running toolchain (v1.6.99)", () => {
+    // CI #413 root cause: floors were measured with local
+    // bun 1.4.4 lcov, but CI pinned 1.3.10 whose lcov counts
+    // type-annotation lines as executable DA rows (0 hits),
+    // inflating every denominator ~8% (total 87.34% vs
+    // 95.03% in the same isolated CI simulation). The pin,
+    // packageManager and the bun running the gate must be
+    // one version; upgrading bun means re-measuring floors
+    // in the same round, never silently drifting.
+    const pkg = JSON.parse(read("package.json")) as {
+      packageManager?: string;
+    };
+    expect(pkg.packageManager).toBe("bun@1.4.4");
+    expect(Bun.version).toBe("1.4.4");
   });
 
   test("check-workflows gate is wired into check.mjs and passes", () => {

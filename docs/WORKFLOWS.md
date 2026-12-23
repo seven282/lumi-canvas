@@ -54,7 +54,13 @@
   不预判。
 - Bun 版本在工作流里固定（与 `package.json` 的
   `packageManager` 对齐），不用 `latest`，保证 CI 与
-  本地结果一致。
+  本地结果一致。v1.6.99 起钉 1.4.4（与本地工具链
+  一致）：旧钉 1.3.10 的 lcov 把类型标注行计入可
+  执行分母，覆盖率口径与本地测量下限不一致，CI
+  #413 因此全红（total 87.34% vs 同环境 1.4.4 的
+  95.03%）。本地 ci.yml/release.yml 已改 1.4.4，
+  远端两文件须经浏览器同步改 `bun-version: 1.4.4`
+  后 CI 才能变绿；升级 bun 时同轮重测覆盖率下限。
 - CI 只有只读权限；只有 Release 工作流能写仓库。
   不使用 `pull_request_target`。
 

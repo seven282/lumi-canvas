@@ -76,7 +76,7 @@ if (!gateDeps) {
 }
 for (const [file, text] of FILES.slice(0, 2)) {
   need(file, text, 'BUNDLE_BUDGET_SKIP: "1"', "CI 包体积跳过须显式声明");
-  need(file, text, "bun-version: 1.3.10", "Bun 固定版本，与本地一致");
+  need(file, text, "bun-version: 1.4.4", "Bun 固定版本，与本地/packageManager 一致（1.3.10 lcov 把类型行计入分母，覆盖率口径不同，v1.6.99）");
   if (process.env.CI && isLegacyWorkflow(text)) {
     legacyFiles.push(file);
     continue;
