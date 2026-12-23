@@ -50,7 +50,6 @@ export function checkWiring({ readSrc, fail, clientFiles, serverFiles = [] }) {
     ["检测重复图片", "检测重复图片", ["client/src/components/panels/OpsTab.tsx"]],
     ["一句话AI建项目", "一句话 AI 建项目", ["client/src/components/panels/BoardMenu.tsx", "client/src/components/chrome/CanvasEmptyState.tsx", "client/src/components/panels/StoryProjectDialog.tsx"]], // entry / empty-canvas context / dialog title
     ["适应全部", "适应全部", ["client/src/components/chrome/ZoomBar.tsx", "client/src/components/chrome/ContextMenu.tsx", "client/src/components/chrome/TailOverlays.tsx", "client/src/components/chrome/ShortcutPanel.tsx", "client/src/components/editor/EditorTimeline.tsx"]], // entry / accelerators / help / editor
-    ["专业剪辑", "专业剪辑 FilmCraft 交接", ["client/src/components/chrome/EditorWorkspace.tsx"]],
     ["打开UI编辑器", "打开 UI 设计编辑器", ["client/src/components/canvas/cards/CardTopBar.tsx"]],
     ["导出原图", "导出这张卡的图片为原图 PNG", ["client/src/components/canvas/cards/CardTopBar.tsx"]],
     ["位置锁定", "锁定位置（防误拖", ["client/src/components/canvas/cards/CardTopBarTail.tsx"]],

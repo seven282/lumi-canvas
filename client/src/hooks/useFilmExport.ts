@@ -3,8 +3,8 @@ import { useMemo, useRef, useState } from "react";
 import { fetchRequired } from "../lib/export-fetch";
 import { api } from "../api";
 import { exportMergedFilm } from "../lib/film-export";
-import { buildPreflight, defaultExportMode, EXPORT_MODE_LABEL, EXPORT_MODE_SUFFIX, type ExportMode } from "../lib/export-preflight";
-import { buildAdjacency, linkedFromAdjacency, shotImageNode } from "../lib/node-utils";
+import { buildPreflight } from "../lib/export-preflight";
+import { buildAdjacency, linkedFromAdjacency } from "../lib/node-utils";
 import { resolveShotMedia, shotRoleOf } from "../lib/shot-media";
 import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "../lib/save-file";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
@@ -19,15 +19,14 @@ export function useFilmExport(props: {
   logClient: (action: string, detail: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<ExportMode>("mixed");
   const [exporting, setExporting] = useState(false);
   const [progress, setProgress] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
+  // Real video only: no first-frame image is resolved into
+  // the export, a clip without video stays 缺失.
   const media = useMemo(
-    () => props.shots.map((shot) => resolveShotMedia(
-      shot, shotImageNode(shot, props.nodes, props.edges)?.imageUrl ?? null,
-    )),
-    [props.shots, props.nodes, props.edges],
+    () => props.shots.map((shot) => resolveShotMedia(shot)),
+    [props.shots],
   );
   const preflight = useMemo(() => buildPreflight(props.shots, media), [props.shots, media],);
   const finalNode = props.nodes.find((n) =>
@@ -36,7 +35,6 @@ export function useFilmExport(props: {
 
   const openPreflight = () => {
     if (props.shots.length === 0) return;
-    setMode(defaultExportMode(media));
     setOpen(true);
   };
 
@@ -61,9 +59,9 @@ export function useFilmExport(props: {
   };
 
   const exportFilm = async () => {
-    if (exporting || !preflight.canExport(mode)) return;
+    if (exporting || !preflight.canExport()) return;
     const filename = exportFileName(
-      props.boardName || "画布", EXPORT_MODE_SUFFIX[mode], "mp4");
+      props.boardName || "画布", "真视频成片", "mp4");
     const target = await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
       props.showNotice(saveNoticeText({ status: "cancelled", filename }));
@@ -83,9 +81,8 @@ export function useFilmExport(props: {
       const film = await exportMergedFilm(
         await Promise.all(props.shots.map(async (shot, i) => ({
           id: shot.id, title: shot.title, data: shot.data,
-          imageUrl: shotImageNode(shot, props.nodes, props.edges)?.imageUrl ?? null,
           // Unified resolution; only a key-unresolved shot retries
-          // the server URL lookup before falling back to image.
+          // the server URL lookup. No image fallback exists.
           videoUrl: media[i]?.hasVideo ? media[i].url
             : media[i]?.state === "key-unresolved"
               ? (await api.getShotVideoUrl({ nodeId: shot.id })
@@ -94,14 +91,14 @@ export function useFilmExport(props: {
         }))),
         audios,
         setProgress,
-        { mode, signal: controller.signal },
+        { signal: controller.signal },
       );
       const actualName = filename.replace(/\.mp4$/, `.${film.ext}`);
       const result = await saveBlob(film.blob, actualName, target);
       props.logClient("合并导出成片",
-        `${EXPORT_MODE_LABEL[mode]} · 真视频 ${film.videoCount} · 图片 ${film.imageCount} · ${film.totalSec} 秒`);
+        `真视频成片 · 真视频 ${film.videoCount} · ${film.totalSec} 秒`);
       props.showNotice(saveNoticeText(result,
-        `${EXPORT_MODE_LABEL[mode]} · 真视频 ${film.videoCount} 镜 · 图片动画 ${film.imageCount} 镜 · ${film.totalSec} 秒`
+        `真视频成片 · 真视频 ${film.videoCount} 镜 · ${film.totalSec} 秒`
         + (film.audioWarnings.length
           ? `；警告：${film.audioWarnings.length} 条音频没混入（${film.audioWarnings.slice(0, 3).join("、")}），成片对应段无声`
           : "")));
@@ -115,7 +112,7 @@ export function useFilmExport(props: {
   };
 
   return {
-    open, mode, setMode, exporting, progress, preflight,
+    open, exporting, progress, preflight,
     finalTitle: finalNode?.title ?? null,
     openPreflight, exportFilm, downloadFinal,
     cancelExport: () => abortRef.current?.abort(),

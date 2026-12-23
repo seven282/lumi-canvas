@@ -51,7 +51,6 @@ function withDom<T>(fn: () => Promise<T>): Promise<T> {
 const shot = (id: number, patch: Record<string, string> = {}) => ({
   id,
   title: `镜头${id}`,
-  imageUrl: PNG_DATA,
   videoUrl: null,
   data: {
     seq: String(id), duration: "0.2", dialogue: `台词${id}`,
@@ -61,43 +60,44 @@ const shot = (id: number, patch: Record<string, string> = {}) => ({
   },
 });
 
-describe("film-export 成片合并", () => {
-  test("图片模式合并两镜并报进度", async () => {
+describe("film-export 成片合并（只认真视频）", () => {
+  test("真视频合并两镜并报进度", async () => {
     await withDom(async () => {
       const progress: number[] = [];
       const result = await exportMergedFilm(
-        [shot(1), shot(2)],
+        [{ ...shot(1), videoUrl: "blob:probe/clip1" },
+         { ...shot(2), videoUrl: "blob:probe/clip2" }],
         [{
           id: 10, title: "配音", shotId: 1, url: "blob:probe/audio",
           data: { duration: "0.2" },
         }],
         (pct) => progress.push(pct),
-        { mode: "image" },
       );
       expect(result.blob).toBeInstanceOf(Blob);
-      expect(result.imageCount).toBe(2);
+      expect(result.videoCount).toBe(2);
       expect(result.totalSec).toBeGreaterThan(0);
       expect(progress.length).toBeGreaterThan(0);
     });
   }, 30000);
 
-  test("真视频模式缺 clip 明确报错、空镜头报错、取消报错", async () => {
+  test("缺 clip 标缺失报错（不用图片顶替）、空镜头报错、取消报错", async () => {
     await withDom(async () => {
       await expect(
-        exportMergedFilm([shot(1)], [], undefined, { mode: "video" }),
-      ).rejects.toThrow("真视频");
+        exportMergedFilm([shot(1)], []),
+      ).rejects.toThrow("缺失，不用图片顶替");
       await expect(exportMergedFilm([], [])).rejects.toThrow("镜头");
       const ctl = new AbortController();
       ctl.abort();
       await expect(
-        exportMergedFilm([shot(1)], [], undefined, {
-          mode: "image", signal: ctl.signal,
-        }),
+        exportMergedFilm(
+          [{ ...shot(1), videoUrl: "blob:probe/clip" }], [],
+          undefined, { signal: ctl.signal },
+        ),
       ).rejects.toThrow("取消");
     });
   }, 30000);
 
-  test("混合模式带 clip 与关键帧数据", async () => {
+  test("带 clip 与关键帧数据合并", async () => {
     await withDom(async () => {
       const result = await exportMergedFilm(
         [
@@ -108,14 +108,12 @@ describe("film-export 成片合并", () => {
             }),
             videoUrl: "blob:probe/clip",
           },
-          shot(2),
+          { ...shot(2), videoUrl: "blob:probe/clip2" },
         ],
         [],
-        undefined,
-        { mode: "mixed" },
       );
       expect(result.blob).toBeInstanceOf(Blob);
-      expect(result.videoCount + result.imageCount).toBe(2);
+      expect(result.videoCount).toBe(2);
     });
   }, 30000);
 });

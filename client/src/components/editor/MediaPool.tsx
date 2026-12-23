@@ -12,9 +12,10 @@ import { Button, IconButton, Pressable, ToggleChip } from "../ui/Button";
 import { Slider } from "../ui/Toggles";
 import { FILTERS, TRANSITIONS, type EditorClip } from "./shared";
 
+// Shots / audio / subtitle text only — images stay in the
+// canvas asset area and never enter the editor pool.
 const TABS: [PoolTab, string][] = [
-  ["shot", "分镜"], ["reference", "参考"], ["final", "成片"],
-  ["image", "视频/图片"], ["audio", "音频"], ["text", "文本"],
+  ["shot", "分镜"], ["audio", "音频"], ["text", "文本"],
   ["trans", "转场"], ["filter", "特效/滤镜"], ["adjust", "调节"],
 ];
 
@@ -90,9 +91,11 @@ function MediaPoolInner(props: {
         ) : (
           <div className="grid grid-cols-2 gap-1.5">
             {visibleItems.map((n) => {
-              const media = n.kind === "shot" || n.kind === "image"
+              const media = n.kind === "shot"
                 ? resolveShotMedia(n) : null;
-              const thumb = media?.poster ?? n.thumbUrl ?? n.imageUrl;
+              // Poster only for a real-video clip; a missing
+              // clip shows 缺失, never an image stand-in.
+              const thumb = media?.hasVideo ? media.poster : null;
               const dur = n.data.duration ?? "";
               return (
                 <div key={n.id}
@@ -115,13 +118,16 @@ function MediaPoolInner(props: {
                         className="aspect-video w-full object-cover" />
                     ) : (
                       <span className="flex aspect-video w-full u-cc u-xs-dim">
-                        {n.kind === "audio" ? "音频" : "无封面"}</span>
+                        {n.kind === "audio" ? "音频"
+                          : n.kind === "text" ? "字幕文本"
+                          : `缺失 · ${media?.label ?? "待生成"}`}</span>
                     )}
                     <span className="w-full overflow-hidden text-ellipsis whitespace-nowrap px-1.5 pt-1 text-xs"
                       data-i18n-ignore title={n.title || n.kind}>
                       {n.title || n.kind}</span>
                     <span className="px-1.5 pb-1 u-xs-dim">
-                      {media ? `${media.label} · ` : ""}
+                      {media ? `${media.hasVideo ? media.label
+                        : `缺失 · ${media.label}`} · ` : ""}
                       {n.kind === "shot"
                         ? `${SHOT_ROLE_LABEL[shotRoleOf(n)]} · ` : ""}
                       {dur}</span>

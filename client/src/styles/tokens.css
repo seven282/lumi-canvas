@@ -39,8 +39,8 @@
   --hairline: 1px; --spacing: 4px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
   --s5: 20px; --s6: 24px; --s7: 28px; --s8: 32px; --s9: 36px;
   --s10: 40px; --s13: 52px; --s24: 96px; --touch: 44px;
-  /* Slider geometry (v1.6.82): visual thumb 16/14px dense, hit height separate. */
-  --slider-thumb: 16px; --slider-thumb-dense: 14px; --slider-track: 4px;
+  /* Slider geometry: one small 12px thumb (dense shares it), hit height separate. */
+  --slider-thumb: 12px; --slider-thumb-dense: 12px; --slider-track: 4px;
   --slider-hit: 32px; --slider-hit-dense: 24px;
   /* AI sheet (v1.6.83): 480px cap, 36px chips. */
   --ai-sheet-max-w: calc(var(--spacing) * 120); --ai-chip-h: var(--s9);

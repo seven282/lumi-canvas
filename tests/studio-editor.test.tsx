@@ -60,7 +60,7 @@ describe("多轨剪辑器节点", () => {
         data: { cardType: "editor" } })} shots={four} nodes={four}
         readOnly={false} onAction={() => {}} onSelectShot={() => {}} />).replaceAll("<!-- -->", "");
     // 4 shots x 3s recomputed from clips = 00:12 everywhere
-    for (const text of ["4 镜 · 00:12", "真视频 4", "图片动画 0", "打开剪辑"])
+    for (const text of ["4 镜 · 00:12", "真视频 4", "缺失 0", "打开剪辑"])
       expect(html).toContain(text);
     expect(html).not.toContain("视频轨");
   });
@@ -110,15 +110,19 @@ describe("多轨剪辑器节点", () => {
       "视频轨", "字幕轨", "音频轨", "4 镜 · 00:12", "AI 助手",
       "安全框", "吸附", "联动", "时间线缩放", "视频属性", "字幕属性",
       "音频属性", "转场属性", "节目监视器 9:16", "完整显示",
-      "素材分类 分镜", "素材分类 参考", "素材分类 成片",
+      "素材分类 分镜", "素材分类 音频", "素材分类 文本",
       "切点转场", "波纹删除", "00:00", "00:12",
     ]) expect(html).toContain(text);
-    // Reference/final never mix into the shot pool (default tab).
+    // Reference/final/images never enter the editor pool;
+    // no 专业剪辑 entry in the header.
     expect(html).not.toContain("分镜参考");
     expect(html).not.toContain("周末短片 · 成片");
+    expect(html).not.toContain("专业剪辑");
+    expect(html).not.toContain("素材分类 参考");
+    expect(html).not.toContain("视频/图片");
     // One linear geometry: clip 1 at left:0, playhead at head+0.
     expect(html).toContain("left:0;");
-    expect(html).toContain("left:64px");
+    expect(html).toContain("left:88px");
     // No second timeline embedded.
     expect(html).not.toContain("更多工具");
   });

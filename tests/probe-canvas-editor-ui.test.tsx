@@ -45,7 +45,6 @@ import { UiCardBody } from "../client/src/components/canvas/cards/UiCardBody";
 import { EditorInspector } from "../client/src/components/editor/EditorInspector";
 import { EditorTimeline } from "../client/src/components/editor/EditorTimeline";
 import { EditorToolsDialog } from "../client/src/components/editor/EditorToolsDialog";
-import { FilmCraftDialog } from "../client/src/components/editor/FilmCraftDialog";
 import { MediaPool } from "../client/src/components/editor/MediaPool";
 import { ProgramMonitor } from "../client/src/components/editor/ProgramMonitor";
 
@@ -122,7 +121,6 @@ const CASES: [string, unknown][] = [
   ["EditorInspector", EditorInspector],
   ["EditorTimeline", EditorTimeline],
   ["EditorToolsDialog", EditorToolsDialog],
-  ["FilmCraftDialog", FilmCraftDialog],
   ["MediaPool", MediaPool],
   ["ProgramMonitor", ProgramMonitor],
 ];

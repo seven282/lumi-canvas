@@ -199,7 +199,7 @@ describe("useStudioActions 全部动作", () => {
     "separate-audio", "range-regen", "smart-subtitles",
     "subtitle-style", "script-doctor", "script-assets",
     "script-shots", "publish-check", "previs", "trim", "split",
-    "move-left", "move-right", "add-shot", "backflow",
+    "move-left", "move-right", "add-shot",
   ];
   test("每个动作 × 镜头/剧本节点", async () => {
     const nodes = richNodes();
@@ -233,7 +233,7 @@ describe("useStudioActions 全部动作", () => {
       await flush(4);
       dispose();
     }
-    expect(ACTIONS.length).toBe(19);
+    expect(ACTIONS.length).toBe(18);
   }, 30000);
 });
 

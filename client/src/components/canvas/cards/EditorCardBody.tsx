@@ -25,8 +25,9 @@ export function EditorCardBody(props: {
   // workspace and timeline header).
   const total = clips.reduce((s, c) => s + c.dur, 0);
   const video = clips.filter((c) => c.media.hasVideo).length;
-  const image = clips.filter((c) => !c.media.hasVideo && c.media.poster).length;
-  const cover = clips.find((c) => c.media.poster)?.media.poster ?? null;
+  const missing = clips.length - video;
+  const cover = clips.find((c) => c.media.hasVideo && c.media.poster)
+    ?.media.poster ?? null;
   return (
     <div className="flex h-full min-h-0 flex-col gap-2 p-3"
       onPointerDown={(e) => e.stopPropagation()}>
@@ -45,10 +46,9 @@ export function EditorCardBody(props: {
       </div>
       <div className="u-row2">
         <Film size={ICON_SIZE.sm} className="u-ic-ac" />
-        <span className="u-mf truncate u-xs-dim" title={`真视频 ${video} · 图片动画 ${image}`}>
-          真视频 {video} · 图片动画 {image}
-          {clips.length - video - image > 0
-            ? ` · 缺失 ${clips.length - video - image}` : ""}
+        <span className="u-mf truncate u-xs-dim"
+          title={`真视频 ${video} · 缺失 ${missing}`}>
+          真视频 {video} · 缺失 {missing}
         </span>
         <Button size="sm" variant="primary"
           aria-label="打开剪辑：进入独立剪辑工作区"

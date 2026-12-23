@@ -1,5 +1,5 @@
-// Lib behaviour batch (v1.6.95): film-export transition
-// variants + audio fades + video mode + errors, image-tools
+// Lib behaviour batch: film-export transition variants +
+// audio fades + real-video-only errors, image-tools
 // reference resolution + big-file compression, save-file
 // picker paths, anim-export WebP frames.
 import { describe, expect, test } from "bun:test";
@@ -27,8 +27,7 @@ const shot = (id: number, patch: Record<string, string> = {},
   extra: Record<string, unknown> = {}) => ({
   id,
   title: `镜头${id}`,
-  imageUrl: PNG_DATA as string | null,
-  videoUrl: null as string | null,
+  videoUrl: `blob:probe/clip${id}` as string | null,
   data: {
     seq: String(id), duration: "0.3", dialogue: `台词${id}`,
     transition: "叠化", transDur: "0.2",
@@ -47,10 +46,10 @@ describe("film-export 转场变体", () => {
       await withDom(async () => {
         const result = await exportMergedFilm(
           [shot(1, { transition }), shot(2)],
-          [], undefined, { mode: "image" },
+          [],
         );
         expect(result.blob).toBeInstanceOf(Blob);
-        expect(result.imageCount).toBe(2);
+        expect(result.videoCount).toBe(2);
       });
     }, 60000);
   }
@@ -70,9 +69,9 @@ describe("film-export 转场变体", () => {
           shot(2, { transAlign: "center", frameInterp: "1" }),
           shot(3, { transAlign: "end" }),
         ],
-        [], undefined, { mode: "image" },
+        [],
       );
-      expect(result.imageCount).toBe(3);
+      expect(result.videoCount).toBe(3);
     });
   }, 60000);
 
@@ -90,45 +89,40 @@ describe("film-export 转场变体", () => {
             data: { duration: "0.3" },
           },
         ],
-        undefined, { mode: "image" },
       );
       expect(result.blob).toBeInstanceOf(Blob);
     });
   }, 60000);
 
-  test("真视频模式合并、缺首帧/缺视频报错", async () => {
+  test("真视频合并、缺视频标缺失报错", async () => {
     await withDom(async () => {
       const result = await exportMergedFilm(
         [
           shot(1, {}, { videoUrl: "blob:probe/clip1" }),
           shot(2, {}, { videoUrl: "blob:probe/clip2" }),
         ],
-        [], undefined, { mode: "mixed" },
+        [],
       );
       expect(result.videoCount).toBe(2);
       await expect(exportMergedFilm(
-        [shot(1, {}, { imageUrl: null })], [], undefined,
-        { mode: "image" },
-      )).rejects.toThrow("没有首帧图");
+        [shot(1, {}, { videoUrl: null })], [],
+      )).rejects.toThrow("缺失，不用图片顶替");
       await expect(exportMergedFilm(
-        [shot(1)], [], undefined, { mode: "video" },
-      )).rejects.toThrow("真视频成片缺");
-      await expect(exportMergedFilm(
-        [], [], undefined, { mode: "image" },
+        [], [],
       )).rejects.toThrow("还没有镜头卡");
     });
   }, 60000);
 
-  test("首帧读取失败报错、取消导出", async () => {
+  test("真视频读取失败报错、取消导出", async () => {
     await withDom(async () => {
       const g = globalThis as unknown as Record<string, unknown>;
       const realFetch = g.fetch;
       g.fetch = async () => new Response("no", { status: 404 });
       try {
         await expect(exportMergedFilm(
-          [shot(1, {}, { imageUrl: "https://x.test/a.png" })],
-          [], undefined, { mode: "image" },
-        )).rejects.toThrow("首帧图读取失败");
+          [shot(1, {}, { videoUrl: "https://x.test/a.mp4" })],
+          [],
+        )).rejects.toThrow("真视频读取失败");
       } finally { g.fetch = realFetch; }
     });
     await withDom(async () => {
@@ -136,7 +130,7 @@ describe("film-export 转场变体", () => {
       ctrl.abort();
       await expect(exportMergedFilm(
         [shot(1)], [], undefined,
-        { mode: "image", signal: ctrl.signal },
+        { signal: ctrl.signal },
       )).rejects.toThrow("导出已取消");
     });
   }, 60000);

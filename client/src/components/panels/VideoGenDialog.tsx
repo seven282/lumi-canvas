@@ -229,7 +229,7 @@ export function VideoGenDialog(props: {
               <EmptyState
                 compact
                 title="还没有配置视频模型"
-                hint="填自己的视频模型 Key 后逐镜生成；无 Key 可用图片动画合并导出。"
+                hint="填自己的视频模型 Key 后逐镜生成；缺真视频的镜标缺失，不用图片顶替。"
                 actionLabel="去配置模型"
                 onAction={() => setShowModelSettings(true)}
               />

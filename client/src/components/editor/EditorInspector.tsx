@@ -67,7 +67,8 @@ function EditorInspectorInner(props: {
       </div>
       <p className="u-xs-dim" data-i18n-ignore>
         片段 {sel.index + 1} · {sel.shot.title || "未命名"} ·
-        {" "}{sel.media.label} · {sel.dur} 秒
+        {" "}{sel.media.hasVideo ? sel.media.label
+          : `缺失 · ${sel.media.label}`} · {sel.dur} 秒
         {sel.media.width > 0
           ? ` · ${sel.media.width}×${sel.media.height}` : ""}</p>
       {props.selType === "video" && (<>
@@ -230,10 +231,6 @@ function EditorInspectorInner(props: {
       <div className="mt-auto flex flex-col gap-1 border-t border-border pt-2">
         <Button size="sm" variant="ghost" aria-label="打开质检配乐字幕工具"
           onClick={props.onOpenTools}>质检 / 配乐 / 字幕工具</Button>
-        <Button size="sm" variant="ghost" disabled={ro}
-          aria-label="剪辑结果回流画布成片卡"
-          onClick={() => props.onStudioAction("backflow")}>
-          结果回流成片卡</Button>
         <Button size="sm" variant="dangerSoft" disabled={ro}
           aria-label={`波纹删除片段 ${sel.index + 1}`}
           onClick={() => props.onDeleteClip(sel.shot)}>

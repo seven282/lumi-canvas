@@ -135,7 +135,10 @@ describe("shared export decode (v1.6.91)", () => {
     }
     const anim = readSource("client/src/lib/anim-export.ts");
     expect(count(anim, /preloaded\?: HTMLImageElement/g)).toBe(1);
+    // v1.7.0: film export is real-video only — no image
+    // decode path remains to share.
     const film = readSource("client/src/lib/film-export.ts");
-    expect(count(film, /byUrl\.get\(shot\.imageUrl\)/g)).toBe(1);
+    expect(count(film, /loadImageElement/g)).toBe(0);
+    expect(count(film, /shot\.imageUrl/g)).toBe(0);
   });
 });

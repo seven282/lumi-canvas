@@ -19,13 +19,21 @@ const portrait = (id: number) => node({ id, data: {
   duration: "3 秒", genVideoW: "720", genVideoH: "1280" } });
 
 describe("项目画幅推导", () => {
-  test("竖屏成片/分镜推导 9:16，不再硬编码 16:9", () => {
-    const shots = [1, 2, 3, 4].map(portrait);
+  test("新项目画幅跟随首个真视频片段，成片卡不决定画幅", () => {
+    const shots = [1, 2, 3, 4].map((id) => node({ id,
+      genVideoUrl: "v", data: { duration: "3 秒",
+        genVideoW: "720", genVideoH: "1280" } }));
     expect(deriveProjectAspect(null, shots, shots).key).toBe("9:16");
+    expect(deriveProjectAspect(null, shots, shots).source)
+      .toBe("first-video");
     const final = node({ id: 9, data: { shotRole: "final",
       genVideoW: "1920", genVideoH: "1080" } });
     expect(deriveProjectAspect(null, shots, [...shots, final]).key)
-      .toBe("16:9");
+      .toBe("9:16");
+    // First clip missing video: next real-video clip decides.
+    const mixed = [portrait(1), ...shots.slice(1)];
+    expect(deriveProjectAspect(null, mixed, mixed).source)
+      .toBe("first-video");
     expect(deriveProjectAspect({ projectAspect: "1:1" }, shots, shots)
       .key).toBe("1:1");
     expect(deriveProjectAspect(null, [], []).key).toBe("16:9");
@@ -47,7 +55,7 @@ describe("项目画幅推导", () => {
 });
 
 describe("媒体池角色过滤", () => {
-  test("参考/成片不进分镜池", () => {
+  test("图片/参考/成片不进剪辑池，只收分镜/音频/文本", () => {
     const nodes = [
       portrait(1),
       node({ id: 2, title: "周末短片 · 分镜参考",
@@ -58,9 +66,13 @@ describe("媒体池角色过滤", () => {
       node({ id: 6, kind: "text" }),
     ];
     expect(poolItems(nodes, "shot").map((n) => n.id)).toEqual([1]);
-    expect(poolItems(nodes, "reference").map((n) => n.id)).toEqual([2]);
-    expect(poolItems(nodes, "final").map((n) => n.id)).toEqual([3]);
+    expect(poolRole(nodes[1]!)).toBeNull();
+    expect(poolRole(nodes[2]!)).toBeNull();
     expect(poolRole(nodes[3]!)).toBe("audio");
+    expect(poolRole(nodes[4]!)).toBeNull();
+    expect(poolRole(nodes[5]!)).toBe("text");
+    expect(poolRole(node({ kind: "subject" }))).toBeNull();
+    expect(poolRole(node({ kind: "character" }))).toBeNull();
     expect(poolRole(node({ kind: "frame" }))).toBeNull();
   });
 });

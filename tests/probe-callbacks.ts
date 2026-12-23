@@ -79,7 +79,7 @@ export const CALLBACK_NAMES = (
   "setSeenLimitKey setSelType setSelected setSelectedDay setSelectedEdgeId setSelectedGenId setSelectedId setSelectedIdState " +
   "setSelectedIds setSelectedLayerId setSelectedShapeId setSelection setSelectionRange setSentLog setSettings setShapeLayers " +
   "setShapeMenu setSheetFrac setShot setShotExtraOpen setShowAiChat setShowAppearance setShowArchived setShowAssets " +
-  "setShowBatchAlign setShowBatchMore setShowBoards setShowBookmarks setShowExportMenu setShowExportMore setShowFilm setShowFilmCraft " +
+  "setShowBatchAlign setShowBatchMore setShowBoards setShowBookmarks setShowExportMenu setShowExportMore setShowFilm " +
   "setShowFilters setShowGuide setShowHelp setShowHistory setShowLayers setShowMinimap setShowModelSettings setShowMore " +
   "setShowMoreTools setShowPlus setShowSafeArea setShowSearch setShowShapeMenu setShowShortcuts setShowSkills setShowStory " +
   "setShowTemplates setShowTidyMenu setShowTimeline setShowTools setShowTooltips setShowTopMore setShowTouchCheck setShowUiGenerate " +

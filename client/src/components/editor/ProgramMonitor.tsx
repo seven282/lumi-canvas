@@ -6,9 +6,11 @@ import {
   ChevronLeft, ChevronRight, Maximize, Pause, Play, Volume2,
 } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { ASPECTS, type AspectInfo, type AspectKey }
+import {
+  ASPECTS, SUBTITLE_TEXT_SHADOW, type AspectInfo, type AspectKey,
+}
   from "../../lib/editor-model";
-import { ICON_SIZE } from "../../lib/tokens";
+import { CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode } from "../../lib/types";
 import { IconButton, ToggleChip } from "../ui/Button";
 import { Slider } from "../ui/Toggles";
@@ -29,7 +31,9 @@ export function ProgramMonitor(props: {
   const sel = props.sel;
   const pv = props.previewNode;
   const pvMedia = pv ? resolveShotMedia(pv) : null;
-  const pvUrl = pvMedia?.url ?? pv?.imageUrl ?? pv?.thumbUrl;
+  // Editor preview is real video only: an image node (or a
+  // shot without a clip) previews as 缺失, never as a picture.
+  const pvUrl = pvMedia?.hasVideo ? pvMedia.url : null;
   const fitCls = props.fit === "cover" ? "object-cover"
     : "object-contain";
   // #585: no container-query units (old WebView drops them and
@@ -56,17 +60,19 @@ export function ProgramMonitor(props: {
   const stageW = stageSize.w > 0 && stageSize.h > 0
     ? Math.min(stageSize.w, stageSize.h * props.aspect.ratio) : 0;
   return (
-    <main className="flex u-mf flex-col gap-1 p-2">
+    <main className="flex min-h-0 min-w-0 u-mf flex-col gap-1 overflow-hidden p-2">
       <div ref={stageRef} className="relative flex min-h-0 flex-1 u-cc overflow-hidden rounded-card bg-stage">
         <div aria-label={`节目监视器 ${props.aspect.key}`}
-          className="relative max-h-full overflow-hidden bg-stage"
+          className="relative max-h-full max-w-full overflow-hidden bg-stage"
           style={{ aspectRatio: String(props.aspect.ratio),
             width: stageW > 0 ? `${stageW}px` : "100%",
             height: stageW > 0 ? undefined : "100%" }}>
-          {props.fit === "blur" && (sel?.media.poster ?? pvUrl) && (
-            <img src={sel?.media.poster ?? pvUrl ?? ""} alt=""
-              aria-hidden="true"
-              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" loading="lazy" decoding="async" />
+          {props.fit === "blur" &&
+            (pvUrl ?? (sel?.media.hasVideo ? sel.media.url : null)) && (
+            <video aria-hidden="true" muted playsInline
+              preload="metadata"
+              src={pvUrl ?? sel?.media.url ?? undefined}
+              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
           )}
           <div className="absolute inset-0 flex u-cc"
             style={{ filter: sel ? filterCss(sel.shot.data) : "none",
@@ -79,10 +85,8 @@ export function ProgramMonitor(props: {
                   poster={pvMedia.poster ?? undefined} controls
                   className={`h-full w-full ${fitCls}`} playsInline
                   aria-label={`素材预览 ${pv.title || pv.kind}`} />
-              ) : pvUrl ? (
-                <img src={pvUrl} alt={`素材预览 ${pv.title || pv.kind}`}
-                  className={`h-full w-full ${fitCls}`} loading="lazy" decoding="async" />
-              ) : <p className="text-sm text-dim">该素材无画面</p>
+              ) : <p className="text-sm text-dim">
+                缺失：该素材没有真视频，图片不进剪辑</p>
             ) : sel?.media.kind === "video" && sel.media.url ? (
               <video ref={props.videoRef} key={sel.shot.id}
                 src={sel.media.url}
@@ -90,14 +94,11 @@ export function ProgramMonitor(props: {
                 className={`h-full w-full ${fitCls}`} playsInline
                 preload="metadata"
                 aria-label={`预览片段 ${sel.index + 1}`} />
-            ) : sel?.media.poster ? (
-              <img src={sel.media.poster}
-                alt={`片段 ${sel.index + 1} 预览`}
-                className={`h-full w-full ${fitCls}`}
-                loading="lazy" decoding="async" />
             ) : (
-              <p className="text-sm text-dim">
-                {sel ? "这一镜还没有素材" : "还没有镜头卡"}</p>
+              <p className="px-4 text-center text-sm text-dim">
+                {sel
+                  ? `缺失：片段 ${sel.index + 1} 还没有真视频，不用图片顶替`
+                  : "还没有镜头卡"}</p>
             )}
           </div>
           {props.safe && (<>
@@ -109,9 +110,11 @@ export function ProgramMonitor(props: {
               className="pointer-events-none absolute inset-y-0 right-0 w-[14%] bg-danger-soft opacity-40" />
           </>)}
           {!pv && sel?.subtitle && (
-            <span data-i18n-ignore className="absolute inset-x-3 bottom-2 overflow-hidden text-ellipsis whitespace-nowrap rounded-lg bg-surface px-2 py-1 text-center text-xs"
+            <span data-i18n-ignore
+              className="pointer-events-none absolute left-1/2 w-max max-w-[92%] -translate-x-1/2 overflow-hidden text-ellipsis whitespace-nowrap text-center font-semibold"
               style={{ fontSize: `${Number(sel.shot.data.subtitleFontPx) || 13}px`,
-                color: sel.shot.data.subtitleColor || undefined,
+                color: sel.shot.data.subtitleColor || CONTENT_PAPER,
+                textShadow: SUBTITLE_TEXT_SHADOW,
                 bottom: `${Number(sel.shot.data.subtitleBottomPct) || 3}%` }}>
               {sel.subtitle}</span>
           )}
@@ -123,13 +126,14 @@ export function ProgramMonitor(props: {
           {!pv && sel && (
             <span className="absolute left-2 top-2 rounded bg-surface px-2 py-0.5 text-xs font-semibold"
               aria-label={`片段媒体状态 ${sel.media.label}`}>
-              {sel.media.hasVideo ? "真视频" : sel.media.label}
+              {sel.media.hasVideo ? "真视频"
+                : `缺失 · ${sel.media.label}`}
               {sel.media.hasVideo && sel.media.label !== "真视频"
                 ? ` · ${sel.media.label}` : ""}</span>
           )}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex shrink-0 flex-wrap items-center gap-1">
         <IconButton size={44} aria-label="上一镜"
           onClick={() => props.onSeek(
             Math.max(0, (sel?.start ?? 0) - 0.01))}>

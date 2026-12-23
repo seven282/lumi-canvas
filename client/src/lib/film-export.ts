@@ -1,13 +1,13 @@
 // WebAudio, record MP4/WebM. Plan math: lib/shot-pipeline.ts.
-import { loadImageElement } from "./image-hash-annotations";
 import { fetchRequired } from "./export-fetch";
+import { CONTENT_BLACK, CONTENT_PAPER } from "./tokens";
 import { mapWithConcurrency } from "./canvas-png-scale";
 import { planFilmExport, type PipelineAudio, type PipelineShot } from "./shot-pipeline";
 import { bezierOf, cutOffsetOf, exportFpsOf, frameInterpOn, handleOf, motionBlurOn, parsePropKeyframes, parseSpeedKeyframes, pipPlanAt, pipTransitionOf, pushCapOf, remapSpeedProgress, samplePropKeyframe, transAlignOf, transFeatherOf, type PipTransition } from "./keyframe-motion";
 
 export interface FilmExportShot extends PipelineShot {
-  imageUrl: string | null;
-  /** BYOK generated clip: preferred over the image animation for this segment when present. */
+  /** Real clip only: a shot without one blocks the export,
+   *  an image never substitutes for it. */
   videoUrl?: string | null;
 }
 
@@ -19,13 +19,13 @@ interface LayerTransform {
 }
 function drawCover(
   ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement | HTMLVideoElement,
+  img: HTMLVideoElement,
   scale: number,
   dx: number,
   tr: LayerTransform = {},
 ) {
-  const iw = img instanceof HTMLVideoElement ? img.videoWidth : img.naturalWidth;
-  const ih = img instanceof HTMLVideoElement ? img.videoHeight : img.naturalHeight;
+  const iw = img.videoWidth;
+  const ih = img.videoHeight;
   if (!iw || !ih) return;
   const s = Math.max(W / iw, H / ih) * scale;
   const dw = iw * s;
@@ -43,27 +43,35 @@ function drawCover(
   ctx.restore();
 }
 
-function drawSubtitle(ctx: CanvasRenderingContext2D, text: string) {
+/** Subtitle text only — NO background bar (same rendering
+ *  rule as the editor preview): outline + shadow carry
+ *  readability over any frame. */
+export function drawSubtitle(
+  ctx: CanvasRenderingContext2D, text: string, color?: string,
+) {
   if (!text) return;
   ctx.font = "600 44px sans-serif";
   const tw = ctx.measureText(text).width;
   const x = (W - tw) / 2;
-  const y = H - 190;
-  ctx.globalAlpha = 0.82;
-  ctx.fillStyle = "#3c2a1c";
-  ctx.beginPath();
-  ctx.roundRect(x - 28, y - 18, tw + 56, 84, 34);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = "#fffaf0";
+  const y = H - 166;
+  ctx.save();
   ctx.textBaseline = "middle";
-  ctx.fillText(text, x, y + 24);
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = `${CONTENT_BLACK}b8`;
+  ctx.lineWidth = 9;
+  ctx.shadowColor = `${CONTENT_BLACK}a6`;
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 3;
+  ctx.strokeText(text, x, y);
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.fillStyle = /^#[0-9a-f]{6}$/i.test(color ?? "")
+    ? color! : CONTENT_PAPER;
+  ctx.fillText(text, x, y);
+  ctx.restore();
 }
 
 export interface FilmExportOptions {
-  /** video: every shot must be a real clip. image: ignore clips. mixed: clips where present, image fallback listed
-   *  in preflight. A clip that fails to load is an error naming the shot in video/mixed — never a silent swap. */
-  mode?: "video" | "image" | "mixed";
   signal?: AbortSignal;
 }
 
@@ -73,45 +81,16 @@ export async function exportMergedFilm(
   onProgress?: (pct: number) => void,
   opts: FilmExportOptions = {},
 ): Promise<{ blob: Blob; ext: string; totalSec: number;
-  videoCount: number; imageCount: number; audioWarnings: string[] }> {
-  const mode = opts.mode ?? "mixed";
+  videoCount: number; audioWarnings: string[] }> {
   const checkAbort = () => {
     if (opts.signal?.aborted) throw new Error("导出已取消");
   };
   const plan = planFilmExport(shots, audios);
   if (plan.segments.length === 0) throw new Error("还没有镜头卡，先建镜头再合并导出");
-  if (mode === "video") {
-    const missing = shots.filter((x) => !x.videoUrl);
-    if (missing.length > 0)
-      throw new Error(
-        `真视频成片缺 ${missing.length} 镜：${missing.map((x) => x.title || "未命名镜头").join("、")}，先逐镜生成再导出`);
-  }
-  const images = new Map<number, HTMLImageElement>();
-  // v1.6.91: shots sharing a first frame decode it once.
-  const byUrl = new Map<string, HTMLImageElement>();
-  for (const shot of shots) {
-    checkAbort();
-    const needsImage = mode === "image" || !shot.videoUrl;
-    if (!needsImage) continue;
-    if (!shot.imageUrl)
-      throw new Error(`「${shot.title || "未命名镜头"}」没有首帧图，无法导出这一镜`);
-    const cached = byUrl.get(shot.imageUrl);
-    if (cached) {
-      images.set(shot.id, cached);
-      continue;
-    }
-    const res = await fetchRequired(shot.imageUrl);
-    if (!res.ok)
-      throw new Error(`「${shot.title || "未命名镜头"}」首帧图读取失败（${res.status}），刷新画布再试`);
-    const url = URL.createObjectURL(await res.blob());
-    try {
-      const img = await loadImageElement(url);
-      byUrl.set(shot.imageUrl, img);
-      images.set(shot.id, img);
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
+  const missing = shots.filter((x) => !x.videoUrl);
+  if (missing.length > 0)
+    throw new Error(
+      `真视频成片缺 ${missing.length} 镜（缺失，不用图片顶替）：${missing.map((x) => x.title || "未命名镜头").join("、")}，先逐镜生成再导出`);
   const videos = new Map<number, HTMLVideoElement>();
   const allVideoEls: HTMLVideoElement[] = [];
   const videoUrls: string[] = [];
@@ -130,7 +109,7 @@ export async function exportMergedFilm(
     for (const u of videoUrls) URL.revokeObjectURL(u);
     videoUrls.length = 0;
   };
-  if (mode !== "image") {
+  {
     // #535 prefetch at most 3 clips at once (was serial fetch+decode
     // per shot); failures keep shot order for the error message.
     const clipShots = shots.filter((s) => s.videoUrl);
@@ -263,11 +242,11 @@ export async function exportMergedFilm(
       ? segData.bgColor! : "#fff4e2";
     ctx.fillRect(0, 0, W, H);
     const clip = videos.get(seg.shotId);
-    const img = images.get(seg.shotId);
-    const source = clip ?? img;
+    const source = clip;
     const drawSource = (tr: LayerTransform, atScale: number) => {
       if (!source) return;
-      drawCover(ctx, source, clip ? kf.scale : atScale, dx, tr);
+      void atScale;
+      drawCover(ctx, source, kf.scale, dx, tr);
     };
     if (clip) {
       // Redundant-frame handles trim the usable source window.
@@ -308,8 +287,7 @@ export async function exportMergedFilm(
     const joining = next && fadeSec > 0 && outWin > 0 &&
       remainEff < outWin;
     const nextClip = joining ? videos.get(next.shotId) : undefined;
-    const nextSource = joining
-      ? nextClip ?? images.get(next.shotId) : undefined;
+    const nextSource = joining ? nextClip : undefined;
     const rawPlan = joining
       ? pipPlanAt(pip, align === "center" ? (outWin - remainEff) / fadeSec : 1 - remainEff / fadeSec, bezier)
       : null;
@@ -318,7 +296,7 @@ export async function exportMergedFilm(
       ? { ...rawPlan, feather: featherOverride } : rawPlan;
     const dissolving = Boolean(plan2 && nextSource && pip === "cross" && !/淡|闪白|甩镜|遮挡/.test(seg.transition));
     if (dissolving && plan2 && nextSource) {
-      drawCover(ctx, nextSource, plan2.scale * (nextClip ? 1 : 1.04), 0);
+      drawCover(ctx, nextSource, plan2.scale, 0);
     }
     drawSource(
       { dx: kf.x, dy: kf.y, rotate: kf.rotate,
@@ -329,11 +307,11 @@ export async function exportMergedFilm(
     if (joining && plan2 && !dissolving) {
       if (!/淡|闪白|甩镜|遮挡/.test(seg.transition) && nextSource) {
         if (plan2.maskKind === "none" || !layerCtx) {
-          drawCover(ctx, nextSource, plan2.scale * (nextClip ? 1 : 1.04), 0,
+          drawCover(ctx, nextSource, plan2.scale, 0,
             { opacity: plan2.opacity });
         } else {
           layerCtx.clearRect(0, 0, W, H);
-          drawCover(layerCtx, nextSource, nextClip ? 1 : 1.04, 0);
+          drawCover(layerCtx, nextSource, 1, 0);
           layerCtx.globalCompositeOperation = "destination-in";
           const feather = plan2.feather;
           if (plan2.maskKind === "circle") {
@@ -358,7 +336,7 @@ export async function exportMergedFilm(
         }
       } else if (/淡|闪白/.test(seg.transition)) {
         ctx.globalAlpha = plan2.opacity;
-        ctx.fillStyle = seg.transition.includes("闪白") ? "#ffffff" : "#000000";
+        ctx.fillStyle = seg.transition.includes("闪白") ? CONTENT_PAPER : CONTENT_BLACK;
         ctx.fillRect(0, 0, W, H);
         ctx.globalAlpha = 1;
       }
@@ -376,8 +354,7 @@ export async function exportMergedFilm(
       if (inWin > 0 && local < inWin && prevPip !== "cut") {
         const pIn = prevAlign === "start" ? local / prevSeg.crossfadeSec : 0.5 + local / prevSeg.crossfadeSec;
         const inPlan = pipPlanAt(prevPip, pIn, bezierOf(prevData));
-        const prevSource = videos.get(prevSeg.shotId) ??
-          images.get(prevSeg.shotId);
+        const prevSource = videos.get(prevSeg.shotId);
         if (prevSource && inPlan.maskKind === "none") {
           drawCover(ctx, prevSource, 1.04, 0,
             { opacity: 1 - inPlan.opacity });
@@ -400,7 +377,8 @@ export async function exportMergedFilm(
     const prevForSub = plan.segments[(idx === -1
       ? plan.segments.length - 1 : idx) - 1];
     drawSubtitle(ctx, local < seg.subtitleShiftSec && prevForSub
-      ? prevForSub.subtitle : seg.subtitle);
+      ? prevForSub.subtitle : seg.subtitle,
+      segData.subtitleColor);
   };
   drawAt(0);
   recorder.start(200);
@@ -430,7 +408,6 @@ export async function exportMergedFilm(
     ext: mime.includes("mp4") ? "mp4" : "webm",
     totalSec: plan.totalSec,
     videoCount: videos.size,
-    imageCount: shots.length - videos.size,
     audioWarnings,
   };
   } finally {

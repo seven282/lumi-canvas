@@ -11,7 +11,7 @@ export type StudioAction =
   | "separate-audio" | "range-regen" | "smart-subtitles"
   | "subtitle-style" | "script-doctor" | "script-assets"
   | "script-shots" | "publish-check" | "previs" | "trim" | "split"
-  | "move-left" | "move-right" | "add-shot" | "backflow";
+  | "move-left" | "move-right" | "add-shot";
 export type StudioActionFn = (
   action: StudioAction, node: CanvasNode,
   shot?: CanvasNode, range?: [number, number],
@@ -41,15 +41,13 @@ export function editorClips(
       audioByShot.set(sid, [...(audioByShot.get(sid) ?? []),
         n.title || "音频"]);
   }
-  const byId = new Map(nodes.map((n) => [n.id, n]));
   let start = 0;
   return shots.map((shot, index) => {
     const dur = clipSeconds(shot.data) || 3;
-    // Poster = linked first-frame card when the shot itself has
-    // no image, so monitor/timeline never show a blank clip.
-    const frame = byId.get(Number(shot.data.firstFrameId));
-    const poster = shot.thumbUrl ?? shot.imageUrl ??
-      frame?.thumbUrl ?? frame?.imageUrl ?? null;
+    // No image backfill: a linked first-frame card never
+    // becomes the clip picture. The shot's own thumb is only
+    // the real-video poster; a clip without video is missing.
+    const poster = shot.thumbUrl ?? shot.imageUrl ?? null;
     const clip: EditorClip = {
       shot, index, start, dur,
       media: resolveShotMedia(shot, poster),

@@ -153,10 +153,9 @@ export const TimelineDock = memo(function TimelineDock(props: {
         )}
         {film.open && (
           <ExportPreflight
-            preflight={film.preflight} mode={film.mode}
+            preflight={film.preflight}
             exporting={film.exporting} progress={film.progress}
             finalTitle={film.finalTitle}
-            onMode={film.setMode}
             onExport={() => void film.exportFilm()}
             onCancelExport={film.cancelExport}
             onDownloadFinal={() => void film.downloadFinal()}

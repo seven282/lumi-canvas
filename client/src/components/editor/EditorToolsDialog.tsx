@@ -52,9 +52,8 @@ export function EditorToolsDialog(props: {
             const sum = summarizeShotMedia(
               props.shots.map((s) => resolveShotMedia(s)));
             return `${props.shots.length} 镜 · 真视频 ${sum.video}` +
-              ` · 图片动画 ${sum.image}` +
-              (sum.unresolved ? ` · 地址未解析 ${sum.unresolved}` : "") +
-              (sum.missing ? ` · 缺失 ${sum.missing}` : "");
+              ` · 缺失 ${sum.image + sum.missing}` +
+              (sum.unresolved ? ` · 地址未解析 ${sum.unresolved}` : "");
           })()}
           onClose={props.onClose} closeLabel="关闭工具" />
         <div className="mt-2 flex flex-wrap gap-1" role="group"
@@ -171,7 +170,7 @@ export function EditorToolsDialog(props: {
           <div className="u-wrap15 pt-2" role="group"
             aria-label="导出">
             <Button variant="primary" size="sm"
-              aria-label="合并导出成片：先预检逐镜来源，再按所选模式导出"
+              aria-label="合并导出成片：先预检逐镜来源，只认真视频"
               onClick={props.onExportFilm}>合并导出成片</Button>
             <Button variant="ghost" size="sm" aria-label="导出字幕 SRT"
               onClick={props.tools.onExportSrt}>字幕 SRT</Button>

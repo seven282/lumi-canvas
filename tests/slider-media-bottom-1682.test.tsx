@@ -50,13 +50,14 @@ describe("真视频状态拆分", () => {
     ]);
     expect(sum).toMatchObject({ video: 1, unresolved: 1, image: 1 });
   });
-  test("editorClips 传关联首帧 poster", () => {
+  test("editorClips 不回填关联首帧图片", () => {
     const frame = node({ id: 9, kind: "image",
       imageUrl: "frame.png", thumbUrl: "frame-t.png" });
     const shot = node({ id: 2,
       data: { duration: "3", firstFrameId: "9" } });
     const clips = editorClips([shot], [shot, frame]);
-    expect(clips[0]!.media.poster).toBe("frame-t.png");
+    expect(clips[0]!.media.poster).toBeNull();
+    expect(clips[0]!.media.hasVideo).toBe(false);
   });
 });
 
@@ -75,7 +76,7 @@ describe("滑杆 dense 与固定宽度", () => {
   });
   test("令牌与粗指针排除 range", () => {
     const tokens = read("client/src/styles/tokens.css");
-    expect(tokens).toMatch(/--slider-thumb: 16px; --slider-thumb-dense: 14px/);
+    expect(tokens).toMatch(/--slider-thumb: 12px; --slider-thumb-dense: 12px/);
     const chrome = read("client/src/styles/chrome.css");
     expect(chrome).toMatch(/input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):not\(\[type="range"\]\)/);
     const forms = read("client/src/styles/components-forms.css");

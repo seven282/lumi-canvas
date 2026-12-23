@@ -110,7 +110,7 @@ const VIDEO_ERRORS: Record<string, string> = {
   "bad-image": "参考图格式不对，只支持 PNG/JPEG/WebP 图片。",
   "model-gone": "这个模型配置不存在了，刷新后再试。",
   "not-video-model": "选的不是视频模型，在 AI 模型设置里添加视频模型。",
-  "no-key": "这个视频模型还没有保存 Key，先补填；没有 Key 时可用图片动画兜底。",
+  "no-key": "这个视频模型还没有保存 Key，先补填再逐镜生成真视频。",
   "not-shot": "只能给镜头卡生成视频。",
   "no-refs-note": "这个厂商不收主体参考图，已用首帧 + 主体文字描述生成；真参考图可选可灵/Seedance/Vidu/Veo。",
   "no-download-channel": "服务商返回了文件 ID 但没有下载通道。",

@@ -1,5 +1,5 @@
 // Precise panel sequences (v1.6.95): TimelineDock editor
-// workspace full drive (tools, drawers, FilmCraft, material
+// workspace full drive (tools, drawers, material
 // apply), Inspector focus section + save states.
 import { describe, expect, test } from "bun:test";
 import {
@@ -10,7 +10,7 @@ import { TimelineDock } from "../client/src/components/chrome/TimelineDock";
 import { Inspector } from "../client/src/components/panels/Inspector";
 
 describe("TimelineDock 剪辑工作区", () => {
-  test("素材/属性抽屉、工具、专业剪辑、逐项驱动", async () => {
+  test("素材/属性抽屉、工具逐项驱动（无专业剪辑入口）", async () => {
     const shots = [1, 2, 3].map((i) =>
       makeNode({
         id: 50 + i, kind: "shot", title: `镜头${i}`,
@@ -53,10 +53,6 @@ describe("TimelineDock 剪辑工作区", () => {
       await wait(m.probe, 200);
       await clickAllButtons(m.probe);
       await wait(m.probe, 200);
-      await clickLabel(m.probe, "专业剪辑");
-      await wait(m.probe, 150);
-      await clickAllButtons(m.probe);
-      await wait(m.probe, 150);
     } finally { m.dispose(); }
   }, 120000);
 });

@@ -38,9 +38,10 @@
     background-color var(--dur-micro) var(--ease-standard);
 }
 
-/* Slider (ui/Slider, v1.6.82): 4px track, 16px thumb (14 dense),
-   hit height from --slider-hit* — visual size and touch area are
-   separate; coarse pointers get the full 44px hit height below. */
+/* Slider (ui/Slider): 4px track, one small 12px thumb
+   (dense shares it), hit height from --slider-hit* — visual
+   size and touch area are separate; coarse pointers get the
+   full 44px hit height below. */
 .ui-slider {
   -webkit-appearance: none; appearance: none;
   height: var(--slider-hit); background: transparent; cursor: pointer;

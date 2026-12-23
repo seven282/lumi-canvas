@@ -79,7 +79,6 @@ import { TailOverlays } from "../client/src/components/chrome/TailOverlays";
 import { TopBarActions } from "../client/src/components/chrome/TopBarActions";
 import { TopBarMoreMenu } from "../client/src/components/chrome/TopBarMoreMenu";
 import { EditorInspector } from "../client/src/components/editor/EditorInspector";
-import { FilmCraftDialog } from "../client/src/components/editor/FilmCraftDialog";
 
 const CASES: [string, unknown][] = [
   ["Button", Button],
@@ -156,7 +155,6 @@ const CASES: [string, unknown][] = [
   ["TopBarActions", TopBarActions],
   ["TopBarMoreMenu", TopBarMoreMenu],
   ["EditorInspector", EditorInspector],
-  ["FilmCraftDialog", FilmCraftDialog],
 ];
 
 const VARIANTS: [string, () => Record<string, unknown>][] = [

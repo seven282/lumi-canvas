@@ -17,7 +17,6 @@ import { ICON_SIZE } from "../../lib/tokens";
 import type { CanvasEdge, CanvasNode, StringMap }
   from "../../lib/types";
 import { EditorInspector } from "../editor/EditorInspector";
-import { FilmCraftDialog } from "../editor/FilmCraftDialog";
 import { EditorTimeline } from "../editor/EditorTimeline";
 import { EditorToolsDialog } from "../editor/EditorToolsDialog";
 import { MediaPool } from "../editor/MediaPool";
@@ -57,7 +56,6 @@ export function EditorWorkspace(props: {
   const [fit, setFit] = useState<FitMode>("contain");
   const [volume, setVolume] = useState(0.8);
   const [showTools, setShowTools] = useState(false);
-  const [showFilmCraft, setShowFilmCraft] = useState(false);
   const [previewNode, setPreviewNode] = useState<CanvasNode | null>(null);
   // AI sheet lives outside this dialog: pause the trap while
   // it is open so Tab is not pulled back into the editor.
@@ -111,9 +109,9 @@ export function EditorWorkspace(props: {
     } else if (node.kind === "shot") {
       props.showNotice("分镜素材已在时间线上，拖动片段排序");
     } else {
-      props.onUpdateShotData(sel.shot, { firstFrameId: String(node.id) });
-      props.showNotice(
-        `素材「${node.title}」已设为片段 ${sel.index + 1} 首帧`);
+      // Images stay in the canvas asset area: never applied
+      // into the editor, never backfilled as a clip/final.
+      props.showNotice("图片留在画布资产区，不进剪辑");
     }
   };
   const linkedUpdate = (shot: CanvasNode, patch: StringMap) => {
@@ -162,16 +160,13 @@ export function EditorWorkspace(props: {
           disabled={!props.canRedo} onClick={props.onRedo}>
           <Redo2 size={ICON_SIZE.md} /></IconButton>
         <Button size="sm" variant="ghost"
-          aria-label="专业剪辑 FilmCraft 交接" onClick={() => setShowFilmCraft(true)}>
-          专业剪辑</Button>
-        <Button size="sm" variant="ghost"
           aria-label="打开 AI 助手剪辑模式" onClick={props.onOpenAi}>
           <Sparkles size={ICON_SIZE.xs} /> AI 助手</Button>
         <Button size="sm" variant="primary"
           aria-label="导出：先预检逐镜来源" onClick={props.onExport}>
           导出</Button>
       </header>
-      <div className="relative flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
         <aside aria-label="素材区" className={asideCls("mat")}>
           <MediaPool nodes={props.nodes} sel={sel} clips={clips}
             readOnly={props.readOnly}
@@ -180,7 +175,7 @@ export function EditorWorkspace(props: {
             onPickClip={(id, start) => pickClip(id, start, "video")}
             onUpdateShotData={props.onUpdateShotData} />
         </aside>
-        <div className="flex u-mf flex-col">
+        <div className="flex min-h-0 min-w-0 u-mf flex-col overflow-hidden">
           <ProgramMonitor sel={sel} previewNode={previewNode}
             aspect={aspect} fit={fit} onFit={setFit}
             onAspect={onAspect} safe={safe}
@@ -234,13 +229,6 @@ export function EditorWorkspace(props: {
           if (node) applyMaterial(node);
         }}
         onTransition={(c) => pickClip(c.shot.id, c.start, "trans")} />
-      {showFilmCraft && (
-        <FilmCraftDialog boardName={props.boardName}
-          shots={props.shots} nodes={props.nodes} edges={props.edges}
-          editorNode={props.editorNode} readOnly={props.readOnly}
-          showNotice={props.showNotice}
-          onClose={() => setShowFilmCraft(false)} />
-      )}
       {showTools && (
         <EditorToolsDialog shots={props.shots} nodes={props.nodes}
           edges={props.edges} boardName={props.boardName}

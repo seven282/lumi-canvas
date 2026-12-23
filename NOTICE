@@ -2,12 +2,3 @@ lumi canvas
 Copyright (c) 2026 Junyu Ning
 Licensed under AGPL-3.0-only OR LicenseRef-Commercial (see LICENSE).
 
-Third-party attribution
------------------------
-FilmCraft is an open-source non-linear video editor
-(MIT OR Apache-2.0), copyright the FilmCraft contributors.
-Source and releases: https://github.com/storytold/filmcraft
-lumi canvas links to FilmCraft and exchanges files with it
-(OTIO/FCPXML/SRT/media handoff, finished-file import); it does
-not bundle, redistribute, or rebrand FilmCraft. The handoff
-targets FilmCraft v0.21.1 (alpha).

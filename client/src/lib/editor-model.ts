@@ -2,9 +2,9 @@
 // roles, ONE linear time geometry shared by ruler / playhead /
 // tracks / transition marks, snapping and trim maths. Pure and
 // unit-tested; components only render what this computes.
-import { CONTENT_PAPER } from "./tokens";
+import { CONTENT_BLACK, CONTENT_PAPER } from "./tokens";
 import { genSizeOf } from "./gen-size";
-import { shotRoleOf } from "./shot-media";
+import { resolveShotMedia, shotRoleOf } from "./shot-media";
 import type { CanvasNode, StringMap } from "./types";
 
 export const ASPECTS = [
@@ -62,23 +62,27 @@ export function mediaDims(data: StringMap):
   return null;
 }
 
-/** Project aspect: stored editor choice wins, else final-film
- *  card, else majority of timeline shots, else 16:9. */
+/** Project aspect: a stored editor choice wins (existing
+ *  projects never change under the user), else the FIRST
+ *  real-video clip's dimensions, else majority of timeline
+ *  shots, else 16:9. Final/reference cards never set it. */
 export function deriveProjectAspect(
   editorData: StringMap | null, shots: CanvasNode[],
   nodes: CanvasNode[],
 ): AspectInfo {
   const stored = aspectOf(editorData?.projectAspect);
   if (stored) return stored;
-  const final = nodes.find((n) => n.kind === "shot" &&
-    shotRoleOf(n) === "final");
+  void nodes;
   const fromNode = (n: CanvasNode | undefined, source: string) => {
     const d = n ? mediaDims(n.data) : null;
     return d ? { key: nearestAspect(d.width / d.height),
       ratio: d.width / d.height, ...d, source } : null;
   };
-  const fin = fromNode(final, "final");
-  if (fin) return fin;
+  for (const shot of shots) {
+    if (!resolveShotMedia(shot).hasVideo) continue;
+    const first = fromNode(shot, "first-video");
+    if (first) return first;
+  }
   const votes = new Map<AspectKey, { n: number; info: AspectInfo }>();
   for (const s of shots) {
     const info = fromNode(s, "shots");
@@ -92,15 +96,15 @@ export function deriveProjectAspect(
 }
 
 /* ---- media pool roles ---- */
-export type PoolTab = "shot" | "reference" | "final" | "image" |
-  "audio" | "text" | "trans" | "filter" | "adjust";
+export type PoolTab = "shot" | "audio" | "text" |
+  "trans" | "filter" | "adjust";
+/** The editor pool takes timeline shots / audio / subtitle
+ *  text only. Images (image/subject/character and reference/
+ *  cover/final shot cards) stay in the canvas asset area and
+ *  never enter the editor or backfill a clip/final card. */
 export function poolRole(n: CanvasNode): PoolTab | null {
-  if (n.kind === "shot") {
-    const r = shotRoleOf(n);
-    return r === "timeline" ? "shot" : r === "final" ? "final"
-      : "reference";
-  }
-  if (["image", "subject", "character"].includes(n.kind)) return "image";
+  if (n.kind === "shot")
+    return shotRoleOf(n) === "timeline" ? "shot" : null;
   if (n.kind === "audio") return "audio";
   if (n.kind === "text") return "text";
   return null;
@@ -109,7 +113,9 @@ export const poolItems = (nodes: CanvasNode[], tab: PoolTab) =>
   nodes.filter((n) => poolRole(n) === tab);
 
 /* ---- one linear time geometry ---- */
-export const TRACK_HEAD_W = 64;
+/* Track head must fit label + lock + eye/mute buttons
+ * (28 + 24 + 24 + gaps); 64 clipped the track names. */
+export const TRACK_HEAD_W = 88;
 export const timeToX = (t: number, px: number) => t * px;
 export const xToTime = (x: number, px: number) => x / px;
 export const clipRect = (start: number, dur: number, px: number) =>
@@ -167,3 +173,9 @@ export function realWaveform(n: CanvasNode | undefined): number[] {
 }
 
 export const DEFAULT_SUBTITLE_COLOR = CONTENT_PAPER;
+/** Subtitle rendering shared by preview + export: text only,
+ *  NO background bar — readability from outline/shadow. */
+export const SUBTITLE_TEXT_SHADOW =
+  `0 1px 2px ${CONTENT_BLACK}d9, 0 0 6px ${CONTENT_BLACK}a6, ` +
+  `1px 0 0 ${CONTENT_BLACK}8c, -1px 0 0 ${CONTENT_BLACK}8c, ` +
+  `0 1px 0 ${CONTENT_BLACK}8c, 0 -1px 0 ${CONTENT_BLACK}8c`;

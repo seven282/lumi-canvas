@@ -120,8 +120,9 @@ export function Radio(props: {
   );
 }
 
-/** Slider: native range, shared .ui-slider spec (16px thumb,
- *  14px `dense` for editor/panel rows; hit height separate).
+/** Slider: native range, shared .ui-slider spec (one small
+ *  12px thumb everywhere incl. `dense`; hit height separate
+ *  and unchanged, so dragging stays easy).
  *  A width className (w-20/w-24/w-full) replaces the default
  *  flex-1 instead of being overridden by it (v1.6.82). */
 export function Slider(props: {

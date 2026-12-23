@@ -90,8 +90,9 @@ export function EditorTimeline(props: {
     render: (c: EditorClip) => React.ReactNode) => (
     <div className="flex items-stretch" role="group"
       aria-label={`${label}轨`}>
-      <span className="sticky left-0 z-raised flex w-16 shrink-0 items-center gap-0.5 bg-bg u-xs-dim">
-        <span className="w-7 shrink-0 overflow-hidden whitespace-nowrap">{label}</span>
+      <span className="sticky left-0 z-raised flex shrink-0 items-center gap-0.5 bg-bg u-xs-dim"
+        style={{ width: TRACK_HEAD_W }}>
+        <span className="w-8 shrink-0 whitespace-nowrap">{label}</span>
         <IconButton size={ICON_SIZE.xl}
           aria-label={`${locked[type] ? "解锁" : "锁定"}${label}轨`}
           aria-pressed={!!locked[type]}
@@ -221,7 +222,8 @@ export function EditorTimeline(props: {
           arrows={false} className="pb-1" contentClassName="block">
           <div className="relative" style={{ width: width + TRACK_HEAD_W }}>
             <div className="flex">
-              <span className="sticky left-0 z-raised w-16 shrink-0 bg-bg" />
+              <span className="sticky left-0 z-raised shrink-0 bg-bg"
+                style={{ width: TRACK_HEAD_W }} />
               <div className="relative h-6 shrink-0 cursor-pointer"
                 style={{ width }} role="slider" tabIndex={0}
                 aria-label="时间标尺播放头" aria-valuemin={0}
@@ -242,11 +244,14 @@ export function EditorTimeline(props: {
             <div className="flex flex-col gap-1">
               {track("视频", "video", "bg-accent-soft text-text", (c) => (
                 <span className="flex h-full items-center gap-1">
-                  {c.media.poster && (
+                  {c.media.hasVideo && c.media.poster && (
                     <img src={c.media.poster} alt="" loading="lazy" decoding="async"
                       className="h-8 w-10 shrink-0 rounded-sm object-cover" />)}
-                  <span className="min-w-0 truncate" title={`${c.index + 1} · ${c.media.label} · ${c.dur}秒`}>
-                    {c.index + 1} · {c.media.label} · {c.dur}秒</span>
+                  <span className="min-w-0 truncate"
+                    title={`${c.index + 1} · ${c.media.hasVideo ? c.media.label : `缺失 · ${c.media.label}`} · ${c.dur}秒`}>
+                    {c.index + 1} · {c.media.hasVideo
+                      ? c.media.label
+                      : `缺失 · ${c.media.label}`} · {c.dur}秒</span>
                 </span>
               ))}
               {track("字幕", "subtitle", "bg-surface-2 text-text", (c) => (

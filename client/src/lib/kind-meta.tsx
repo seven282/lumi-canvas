@@ -143,7 +143,7 @@ fields: [
     { value: "reference", label: "参考（不进时间线）" },
     { value: "cover", label: "封面（不进时间线）" },
   ],
-  hint: "参考/封面不计入时长、生成与导出；成片卡由回填生成。" },
+  hint: "参考/封面不计入时长、生成与导出；图片不进剪辑、不回填。" },
 F("seq", "镜号（分镜顺序）", "如：1；整理菜单可一键按位置编号", { type: "number", min: 1, step: 1 }),
 {
 key: "shotSize",

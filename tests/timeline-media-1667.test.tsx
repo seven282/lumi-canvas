@@ -11,9 +11,8 @@ import {
   summarizeShotMedia,
 } from "../client/src/lib/shot-media";
 import { sortedShots } from "../client/src/lib/node-utils";
-import {
-  buildPreflight, defaultExportMode,
-} from "../client/src/lib/export-preflight";
+import { buildPreflight }
+  from "../client/src/lib/export-preflight";
 import type { CanvasNode } from "../client/src/lib/types";
 
 function node(partial: Partial<CanvasNode>): CanvasNode {
@@ -112,7 +111,7 @@ describe("统一媒体解析 (v1.6.67)", () => {
   });
 });
 
-describe("导出预检三模式 (v1.6.67)", () => {
+describe("导出预检只认真视频 (v1.7.0)", () => {
   const shots = [1, 2, 3, 4].map((i) => ({
     id: i, title: `镜${i}`, data: { duration: "3" },
   }));
@@ -123,31 +122,27 @@ describe("导出预检三模式 (v1.6.67)", () => {
       data: { duration: "3" },
     }), "i.png"));
 
-  test("all-video board: 真视频 mode allowed, default is video", () => {
+  test("all-video board exports", () => {
     const pf = buildPreflight(shots, mediaOf(4));
     expect(pf.video).toBe(4);
-    expect(pf.image).toBe(0);
+    expect(pf.missing).toBe(0);
     expect(pf.totalSec).toBe(12);
-    expect(pf.canExport("video")).toBe(true);
-    expect(defaultExportMode(mediaOf(4))).toBe("video");
+    expect(pf.canExport()).toBe(true);
   });
 
-  test("missing clip blocks 真视频， mixed lists the fallback", () => {
+  test("missing clip is 缺失 and blocks — image never substitutes", () => {
     const pf = buildPreflight(shots, mediaOf(3));
-    expect(pf.canExport("video")).toBe(false);
+    expect(pf.canExport()).toBe(false);
     expect(pf.blockers.map((r) => r.shotId)).toEqual([4]);
-    expect(pf.canExport("mixed")).toBe(true);
-    expect(pf.canExport("image")).toBe(true);
-    expect(pf.rows[3]!.use).toBe("image");
-    expect(defaultExportMode(mediaOf(3))).toBe("mixed");
+    expect(pf.rows[3]!.use).toBe("missing");
+    expect(pf.missing).toBe(1);
   });
 
-  test("no media at all blocks every mode", () => {
+  test("no media at all blocks export", () => {
     const pf = buildPreflight(shots, shots.map(() =>
       resolveShotMedia(node({ data: { duration: "3" } }), null)));
-    expect(pf.canExport("video")).toBe(false);
-    expect(pf.canExport("mixed")).toBe(false);
-    expect(pf.canExport("image")).toBe(false);
+    expect(pf.canExport()).toBe(false);
+    expect(pf.missing).toBe(4);
   });
 });
 
@@ -173,7 +168,7 @@ describe("时间线组件渲染 (v1.6.81 单一几何)", () => {
     // playhead full-height at track-head 64 + 672 = 736.
     expect(html).toContain("left:0;");
     expect(html).toContain("left:672px");
-    expect(html).toContain("left:736px");
+    expect(html).toContain("left:760px");
     expect(html).toContain("00:00");
     expect(html).toContain("00:12");
     expect(html).toContain("视频轨");

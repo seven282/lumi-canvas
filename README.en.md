@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.99-blue)
+![version](https://img.shields.io/badge/version-1.7.0-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -126,26 +126,27 @@ and code/workflow export in one place.
   transitions, voiceover script and subtitle timeline, final-cut
   checklist; shot roles (timeline/reference/cover/final) count
   separately — reference and final cards never enter the timeline
-- Export preflight: merged export lists real video / image
-  animation / missing per shot first, with real-video, image
-  and mixed modes; a missing clip is never silently swapped
-  for an image, and timeline/preview play the real clips
+- Export preflight: merged export lists real video / missing
+  per shot first and accepts real video only; a missing clip
+  is marked missing and blocks export — never swapped for an
+  image. Timeline/preview play the real clips; subtitles have
+  no background bar (outline/shadow only)
 - Multi-keyframe shots: first/last, three- and five-keyframe
   presets, each frame describable, carried into generation
   prompts and edit lists automatically
 - Five-zone editing workspace (media pool / program monitor /
   inspector / full-width timeline): project aspect derives from
-  real final/shot dimensions and persists on the editor card,
+  the first real-video clip's dimensions, persisted on the card,
   vertical projects centre uncropped (fit/fill/blur, safe
   areas); ruler, playhead, three tracks and cut marks share one
-  linear geometry and playback follows video time; the pool is
-  role-filtered, rectangular clips trim on both edges with
+  linear geometry and playback follows video time; the pool
+  takes shots/audio/text only (images stay in the canvas asset
+  area — never into the editor, never backfilled as clips or
+  final cards), rectangular clips trim on both edges with
   roll/ripple, split, ripple-delete, snap and link, transitions
   edit at the cut; QC/music/subtitle/smooth/export live in one
-  large tools dialog — no second embedded timeline; the
-  Professional editing button hands off to FilmCraft (link
-  mode: OTIO/FCPXML/subtitles/media pack, final import back;
-  hosting verification in docs/FILMCRAFT.md)
+  large tools dialog — no second embedded timeline;
+  OTIO/FCPXML/SRT live under Export
 - Smooth tools add
   property keyframes (position/scale/rotate/opacity/mask),
   a bezier easing graph editor, speed-curve keyframes,

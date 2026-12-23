@@ -58,40 +58,20 @@ export function useStudioActions(props: {
       props.showNotice(`字幕样式「${next.label}」已应用全片 ${shots.length} 镜`);
       return;
     }
-    if (action === "add-shot" || action === "backflow") {
-      const total = shots.reduce((sum, x) =>
-        sum + (Number.parseFloat(x.data.duration ?? "") || 3), 0);
-      const final = props.nodes.find((n) =>
-        n.kind === "shot" && n.data.shotRole === "final");
+    if (action === "add-shot") {
       void (async () => {
         try {
-          if (action === "backflow" && final) {
-            props.updateNode.mutate({ id: final.id, data: {
-              ...final.data, duration: `${total} 秒`,
-              dialogue: shots.map((x) => x.data.dialogue)
-                .filter(Boolean).join(" "),
-            } });
-            props.setSelectedId(final.id);
-            props.showNotice("剪辑结果已回流成片卡");
-            return;
-          }
           const { node: created } = await api.createNode({
             boardId: node.boardId, kind: "shot",
-            title: action === "backflow" ? "成片 · 剪辑器结果"
-              : `镜头 ${String(shots.length + 1).padStart(2, "0")}`,
+            title: `镜头 ${String(shots.length + 1).padStart(2, "0")}`,
             x: Math.round(node.x + node.w + 64),
             y: Math.round(node.y + shots.length * 24),
             w: 288, h: 300, color: "lime",
-            data: action === "backflow"
-              ? { shotRole: "final", duration: `${total} 秒`,
-                  dialogue: shots.map((x) => x.data.dialogue)
-                    .filter(Boolean).join(" ") }
-              : { seq: String(shots.length + 1), duration: "3 秒" },
+            data: { seq: String(shots.length + 1), duration: "3 秒" },
           });
           patchOrRefetch(props.patchBoard, props.invalidateBoard, { nodes: [created] });
           props.setSelectedId(created.id);
-          props.showNotice(action === "backflow"
-            ? "剪辑结果已回流画布成片卡" : "新片段已上轨");
+          props.showNotice("新片段已上轨");
         } catch { props.showNotice("操作失败，请再试一次"); }
       })();
       return;
