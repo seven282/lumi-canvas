@@ -93,3 +93,5 @@
 .u-row15 { display: flex; align-items: center; gap: var(--s15); }
 .u-wrap15 { display: flex; flex-wrap: wrap; gap: var(--s15); }
 .u-xs-dim { font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--dim); }
+.u-kids0 > * { flex-shrink: 0; }
+.u-fl0 { --scroll-fade-left: 0px; }

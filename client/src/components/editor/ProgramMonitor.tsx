@@ -139,7 +139,7 @@ export function ProgramMonitor(props: {
         </div>
       </div>
       <ScrollRow label="播放控制" arrows={false} className="shrink-0"
-        contentClassName="items-center gap-1 [&>*]:shrink-0 [--scroll-fade-left:0px]">
+        contentClassName="items-center gap-1 u-kids0 u-fl0">
         <IconButton size={44} aria-label="上一镜"
           onClick={() => props.onSeek(
             Math.max(0, (sel?.start ?? 0) - 0.01))}>
@@ -170,7 +170,7 @@ export function ProgramMonitor(props: {
           <Maximize size={ICON_SIZE.md} /></IconButton>
       </ScrollRow>
       <ScrollRow label="画幅与适配" arrows={false} className="shrink-0"
-        contentClassName="items-center gap-1 [&>*]:shrink-0 [--scroll-fade-left:0px]">
+        contentClassName="items-center gap-1 u-kids0 u-fl0">
         <span className="shrink-0 u-xs-dim">画幅</span>
         <span className="flex shrink-0 items-center gap-1" role="group"
           aria-label="项目画幅">

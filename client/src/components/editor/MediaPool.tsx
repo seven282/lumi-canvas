@@ -40,7 +40,7 @@ function MediaPoolInner(props: {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 overflow-hidden p-2">
       <ScrollRow label="素材分类" regionLabel="素材分类" role="group"
         arrows={false} className="shrink-0"
-        contentClassName="items-center gap-1 [&>*]:shrink-0 [--scroll-fade-left:0px]">
+        contentClassName="items-center gap-1 u-kids0 u-fl0">
         {TABS.map(([k, label]) => (
           <ToggleChip key={k} size="sm" active={tab === k}
             aria-pressed={tab === k} aria-label={`素材分类 ${label}`}

@@ -222,7 +222,7 @@ export function EditorTimeline(props: {
         if (id) props.onDropNode(id);
       }}>
       <ScrollRow label="时间线工具" arrows={false}
-        className="shrink-0 pb-1" contentClassName="items-center gap-1.5 [&>*]:shrink-0 [--scroll-fade-left:0px]">
+        className="shrink-0 pb-1" contentClassName="items-center gap-1.5 u-kids0 u-fl0">
         <span className="shrink-0 whitespace-nowrap u-xs-dim">
           时间线 · {clips.length} 镜 · {fmt(total)}</span>
         <ToggleChip size="sm" active={props.snap} aria-pressed={props.snap}
@@ -258,7 +258,7 @@ export function EditorTimeline(props: {
           还没有镜头：返回画布建镜头卡，或用 AI 助手短剧模式拆分镜。</p>
       ) : (
         <ScrollRow label="多轨时间线" regionLabel="多轨时间线轨道"
-          arrows={false} className="pb-1" contentClassName="block [--scroll-fade-left:0px]">
+          arrows={false} className="pb-1" contentClassName="block u-fl0">
           <div className="relative"
             style={{ width: width + TRACK_HEAD_W + TIMELINE_END_PAD }}>
             <div className="flex">
@@ -276,8 +276,11 @@ export function EditorTimeline(props: {
                 }}>
                 {rulerTicks(total, px).map((tick) => (
                   <span key={tick.t}
-                    className={`absolute top-0 whitespace-nowrap border-l border-border pl-1 u-xs-dim ${tick.t >= total ? "-translate-x-full pr-1" : ""}`}
-                    style={{ left: tick.x }}>{fmt(tick.t)}</span>
+                    className="absolute top-0 whitespace-nowrap border-l border-border pl-1 u-xs-dim"
+                    style={{ left: tick.x,
+                      transform: tick.t >= total
+                        ? "translateX(-100%)" : undefined }}>
+                    {fmt(tick.t)}</span>
                 ))}
               </div>
             </div>

@@ -28,7 +28,7 @@ function Num(props: { label: string; value: number; min: number;
   max: number; step: number; disabled: boolean;
   onChange: (v: number) => void }) {
   return (
-    <label className="flex min-h-8 items-center gap-1.5 u-xs-dim">
+    <label className="flex items-center gap-1.5 u-xs-dim">
       <span className="w-16 shrink-0 truncate whitespace-nowrap"
         title={props.label}>{props.label}</span>
       <Slider dense label={props.label} min={props.min} max={props.max}
@@ -64,7 +64,7 @@ function EditorInspectorInner(props: {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <div className="shrink-0 px-2 pt-2">
         <ScrollRow label="属性类型" regionLabel="属性类型" role="group"
-          arrows={false} contentClassName="items-center gap-1 [&>*]:shrink-0 [--scroll-fade-left:0px]">
+          arrows={false} contentClassName="items-center gap-1 u-kids0 u-fl0">
           {([["video", "视频"], ["subtitle", "字幕"], ["audio", "音频"],
             ["trans", "转场"]] as const).map(([k, label]) => (
             <ToggleChip key={k} size="sm" active={props.selType === k}
@@ -81,7 +81,7 @@ function EditorInspectorInner(props: {
           {sel.media.width > 0
             ? ` · ${sel.media.width}×${sel.media.height}` : ""}</p>
       </div>
-      <div className="scroll-fade-y flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2 pt-1 [&>*]:shrink-0">
+      <div className="scroll-fade-y flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2 pt-1 u-kids0">
       {props.selType === "video" && (<>
         <Num label="时长（秒）" value={sel.dur} min={0.5} max={60}
           step={0.1} disabled={ro}

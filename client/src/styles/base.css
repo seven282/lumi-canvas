@@ -85,7 +85,6 @@ html .hatch-space-root[data-hatch-space-root] {
    the independent property off, or modern browsers apply both. Unlayered to beat @layer utilities. Only variants in
    use are listed — add lines for new ones. */
 .-translate-x-1\/2 { translate: none; transform: translateX(-50%); }
-.-translate-x-full { translate: none; transform: translateX(-100%); }
 .-translate-y-1\/2 { translate: none; transform: translateY(-50%); }
 .rotate-45 { rotate: none; transform: rotate(45deg); }
 .rotate-180 { rotate: none; transform: rotate(180deg); }

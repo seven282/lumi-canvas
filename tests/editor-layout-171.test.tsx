@@ -94,7 +94,7 @@ describe("时间线适应全部真适应", () => {
         onDeleteClip={() => {}} onDropNode={() => {}}
         onTransition={() => {}} />);
     expect(html).toContain("00:12");
-    expect(html).toContain("-translate-x-full");
+    expect(html).toContain("translateX(-100%)");
     expect(html).toContain('data-testid="playhead"');
     expect(html).toContain(`left:${TRACK_HEAD_W + 12 * px}px`);
     expect(html).not.toContain("无波形数据");
@@ -212,4 +212,118 @@ describe("左侧分镜列表行单行", () => {
     expect(html).toContain("h-11 w-8 shrink-0");
     expect(html).toContain("p1.png");
   });
+});
+
+import { autoProps, el, mount } from "./probe-harness";
+import { commonProps, seedQueries } from "./probe-fixtures";
+import { overridesFor } from "./probe-variants";
+
+describe("五区交互（探针挂载）", () => {
+  test("左右面板可折叠展开，检查器页签可切换，时间线适应全部", async () => {
+    const { probe, dispose } = mount(
+      <EditorWorkspace shots={shots} nodes={shots} edges={[]}
+        boardName="小鹿lumi"
+        editorNode={node({ id: 99, kind: "frame",
+          data: { cardType: "editor", projectAspect: "16:9" } })}
+        selectedId={4} readOnly={false} mutating={false}
+        canUndo canRedo onUndo={() => {}} onRedo={() => {}}
+        onClose={() => {}} onSelect={() => {}} onReorder={() => {}}
+        onUpdateShotData={() => {}} onUpdateNodeData={() => {}}
+        onBatchShotData={() => {}} onStudioAction={() => {}}
+        onExport={() => {}} onOpenAi={() => {}}
+        showNotice={() => {}} tools={tools} />, seedQueries);
+    try {
+      expect(probe.renderErrors).toEqual([]);
+      const byLabel = (label: string) => (h: { props: Record<string, unknown> }) =>
+        h.props["aria-label"] === label;
+      expect(await probe.fire(byLabel("折叠素材区"))).toBe(true);
+      expect(probe.findHost(byLabel("展开素材区"))).toBeTruthy();
+      expect(String(probe.findHost(byLabel("素材区"))?.props.className))
+        .toContain("md:hidden");
+      expect(await probe.fire(byLabel("展开素材区"))).toBe(true);
+      expect(await probe.fire(byLabel("折叠属性区"))).toBe(true);
+      expect(probe.findHost(byLabel("展开属性区"))).toBeTruthy();
+      expect(await probe.fire(byLabel("展开属性区"))).toBe(true);
+      // Inspector tabs pinned and switchable.
+      expect(await probe.fire(byLabel("字幕属性"))).toBe(true);
+      expect(probe.findHost(byLabel("字幕文本"))).toBeTruthy();
+      expect(await probe.fire(byLabel("适应全部时间线"))).toBe(true);
+      expect(probe.text()).toContain("00:12");
+      for (const tab of ["音频属性", "转场属性", "视频属性"])
+        expect(await probe.fire(byLabel(tab))).toBe(true);
+      expect(await probe.fire(byLabel("画幅 9:16"))).toBe(true);
+      // Aspect persists through onUpdateNodeData (noop here),
+      // so the derived frame stays at the stored 16:9.
+      expect(probe.findHost(byLabel("节目监视器 16:9"))).toBeTruthy();
+      expect(await probe.fire(byLabel("画面适配 填满裁切")))
+        .toBe(true);
+      for (const label of ["素材分类 音频", "素材分类 文本",
+        "素材分类 分镜"])
+        await probe.fire(byLabel(label));
+      expect(probe.handlerErrors).toEqual([]);
+    } finally {
+      dispose();
+    }
+  });
+
+  test("编辑器五组件富状态触发全部交互无错误", async () => {
+    const cases: [string, unknown][] = [
+      ["EditorWorkspace", EditorWorkspace],
+      ["EditorTimeline", EditorTimeline],
+      ["EditorInspector", EditorInspector],
+      ["MediaPool", MediaPool],
+      ["ProgramMonitor", ProgramMonitor],
+    ];
+    for (const [name, component] of cases) {
+      const { props } = autoProps({
+        ...commonProps(), ...overridesFor(name),
+      });
+      const { probe, dispose } = mount(
+        el(component, props), seedQueries);
+      try {
+        expect(probe.renderErrors).toEqual([]);
+        await probe.fireAll(3);
+        expect(probe.handlerErrors).toEqual([]);
+        expect(probe.renderErrors).toEqual([]);
+      } finally {
+        dispose();
+      }
+    }
+  });
+  test("检查器四页签与素材池六分类逐个挂载触发", async () => {
+    const clips = editorClips(shots, shots);
+    for (const selType of ["video", "subtitle", "audio", "trans"]) {
+      const { props } = autoProps({
+        ...commonProps(), ...overridesFor("EditorInspector"),
+        sel: clips[3], selType, readOnly: false, time: 1,
+      });
+      const { probe, dispose } = mount(
+        el(EditorInspector, props), seedQueries);
+      try {
+        expect(probe.renderErrors).toEqual([]);
+        await probe.fireAll(2);
+        expect(probe.handlerErrors).toEqual([]);
+      } finally {
+        dispose();
+      }
+    }
+    const { props } = autoProps({
+      ...commonProps(), ...overridesFor("MediaPool"),
+      nodes: shots, sel: clips[3], clips, readOnly: false,
+    });
+    const pool = mount(el(MediaPool, props), seedQueries);
+    try {
+      for (const label of ["分镜", "音频", "文本", "转场",
+        "特效/滤镜", "调节"]) {
+        await pool.probe.fire(
+          (h) => h.props["aria-label"] === `素材分类 ${label}`);
+        await pool.probe.fireAll(1);
+      }
+      expect(pool.probe.handlerErrors).toEqual([]);
+      expect(pool.probe.renderErrors).toEqual([]);
+    } finally {
+      pool.dispose();
+    }
+  });
+
 });

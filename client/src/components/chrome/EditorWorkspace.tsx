@@ -139,7 +139,7 @@ export function EditorWorkspace(props: {
   };
   const asideCls = (side: "mat" | "props") =>
     `${drawer === side
-      ? `absolute inset-y-0 ${side === "mat" ? "left-0" : "right-0"} z-panel flex w-72 max-w-[85vw] bg-surface shadow-lg`
+      ? `absolute inset-y-0 ${side === "mat" ? "left-0" : "right-0"} z-panel flex w-72 bg-surface shadow-lg`
       : "hidden"} min-h-0 min-w-0 flex-col overflow-hidden ` +
     (collapsed[side] ? "md:hidden " : "md:flex md:shrink-0 ") +
     (side === "mat" ? "border-r border-border md:w-52"
