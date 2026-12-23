@@ -42,13 +42,15 @@ export const ZoomBar = memo(function ZoomBar(props: {
    *  reserved strip (v1.6.82 coexistence, never hidden). */
   aiOpen?: boolean;
   onOpenAi?: () => void;
+  /** Read-only: undo/redo disabled, bookmarks jump-only (v1.7.3 audit). */
+  readOnly?: boolean;
 }) {
   const {
     activeBoardId, animateViewport, bookmarksPresence, closeMenus, closePanels, fitAll, zoomToSelection,
     canRedo, canUndo, historyBusy, redo, setShowAssets, setShowBookmarks,
     setShowLayers, setShowTimeline, showBookmarks, showLayers, showMinimap, showNotice,
     showTimeline, toggleMinimap, undo, viewport, zoomStep, showZoomMenu, setShowZoomMenu,
-    aiOpen, onOpenAi,
+    aiOpen, onOpenAi, readOnly,
   } = props;
   const [showMore, setShowMore] = useState(false);
   return (
@@ -60,7 +62,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
           <IconButton
             aria-label="撤销"
             data-tooltip-text="撤销（Ctrl+Z）"
-            disabled={!canUndo || historyBusy}
+            disabled={!canUndo || historyBusy || readOnly}
             variant="toolbar" size={32} className="flex justify-center min-h-0"
             onClick={undo}
           >
@@ -69,7 +71,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
           <IconButton
             aria-label="重做"
             data-tooltip-text="重做（Ctrl+Shift+Z）"
-            disabled={!canRedo || historyBusy}
+            disabled={!canRedo || historyBusy || readOnly}
             variant="toolbar" size={32} className="flex justify-center min-h-0"
             onClick={redo}
           >
@@ -224,6 +226,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
               }}
               onClose={() => setShowBookmarks(false)}
               showNotice={showNotice}
+              readOnly={readOnly}
             />
           )}
         </div>

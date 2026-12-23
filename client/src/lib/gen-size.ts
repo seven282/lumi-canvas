@@ -24,14 +24,15 @@ export function genOrientationOf(
 export const clampSize = (v: number, lo: number) =>
   Math.round(Math.min(3000, Math.max(lo, v)));
 
-/** Patches for a batch size change: data.genSize + reshaped frame. Unknown preset keys change nothing. */
+/** Patches for a batch size change: data.genSize + reshaped frame. Unknown preset keys change nothing.
+ *  Layer-locked cards （防误拖/缩放） are skipped, same as drag/resize/nudge/flip/align/tidy (v1.7.3 audit). */
 export function genSizePatches(
   targets: { id: number; w: number; h: number; data: StringMap }[],
   key: string,
 ): { id: number; w: number; h: number; data: StringMap }[] {
   const preset = genSizeOf(key);
   if (!preset) return [];
-  return targets.map((t) => {
+  return targets.filter((t) => t.data.layerLocked !== "1").map((t) => {
     const area = Math.max(40 * 24, t.w * t.h);
     const w = clampSize(Math.sqrt(area * preset.ratio), 40);
     const h = clampSize(w / preset.ratio, 24);

@@ -327,7 +327,7 @@ export function OverlayLayer(p: OverlayProps) {
       activeBoardId, animateViewport, bookmarksPresence, closeMenus, closePanels, fitAll, zoomToSelection, canRedo,
       canUndo, historyBusy, redo, setShowAssets, setShowBookmarks, setShowLayers, setShowTimeline, showBookmarks,
       showLayers, showMinimap, showNotice, showTimeline, toggleMinimap, undo, viewport, zoomStep,
-      showZoomMenu, setShowZoomMenu,
+      showZoomMenu, setShowZoomMenu, readOnly,
     }}
     aiOpen={showAiChat} onOpenAi={() => setShowAiChat(true)}
   />

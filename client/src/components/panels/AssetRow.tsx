@@ -29,8 +29,10 @@ export const AssetRow = memo(function AssetRow(props: {
   onPreview: (n: CanvasNode) => void;
   onToggleHidden: (n: CanvasNode) => void;
   onToggleFavorite: (n: CanvasNode) => void;
+  /** Read-only: hide favorite/hidden toggles (v1.7.3 audit). */
+  readOnly?: boolean;
 }) {
-  const { node: n, index: i, indent = false, query, isCurrentHit, isSimilar, onToggleSimilar, sortMode, usageCount, frameMemberCount, onFocus, onPreview, onToggleHidden, onToggleFavorite } = props;
+  const { node: n, index: i, indent = false, query, isCurrentHit, isSimilar, onToggleSimilar, sortMode, usageCount, frameMemberCount, onFocus, onPreview, onToggleHidden, onToggleFavorite, readOnly } = props;
   return (
     <div
       key={n.id}
@@ -96,6 +98,7 @@ export const AssetRow = memo(function AssetRow(props: {
           <Maximize size={ICON_SIZE.sm} />
         </IconButton>
       )}
+      {!readOnly && (<>
       <IconButton
         aria-label={`${isHidden(n) ? "显示" : "隐藏"}${n.title || "未命名"}`}
         aria-pressed={isHidden(n)}
@@ -113,6 +116,7 @@ export const AssetRow = memo(function AssetRow(props: {
       >
         <FavoriteStar size={ICON_SIZE.sm} filled={isFavorite(n)} />
       </IconButton>
+      </>)}
     </div>
   );
 }, chromePropsEqual);

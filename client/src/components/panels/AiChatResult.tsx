@@ -34,8 +34,10 @@ export function AiChatResult(props: {
   createAiShots: () => Promise<void>;
   saveAiAsNote: () => Promise<void>;
   showNotice: ShowNotice;
+  /** Read-only: copy only, no write-back/create/note (v1.7.3 audit). */
+  readOnly?: boolean;
 }) {
-  const { sentLog, aiResult, aiNode, aiCreatingShots, writeBackAi, createAiShots, saveAiAsNote, showNotice } = props;
+  const { sentLog, aiResult, aiNode, aiCreatingShots, writeBackAi, createAiShots, saveAiAsNote, showNotice, readOnly } = props;
   return (
     <>
       {(sentLog.length > 0 || aiResult || props.aiPending) && (
@@ -78,7 +80,7 @@ export function AiChatResult(props: {
                 </ul>
               )}
               <div className="mt-2 u-wrap15">
-                {((aiResult.mode === "rewrite-prompt" &&
+                {!readOnly && ((aiResult.mode === "rewrite-prompt" &&
                   aiNode.kind !== "ipadapter" &&
                   aiNode.kind !== "instantid" &&
                   aiNode.kind !== "frame") ||
@@ -95,7 +97,7 @@ export function AiChatResult(props: {
                       写回卡片
                     </Button>
                   )}
-                {aiResult.mode === "split-shots" &&
+                {!readOnly && aiResult.mode === "split-shots" &&
                   aiResult.shots.length > 0 && (
                     <Button variant="primary" size="sm" className="min-h-0 gap-1"
                       aria-label="创建 AI 拆出的镜头卡"
@@ -108,12 +110,14 @@ export function AiChatResult(props: {
                   )}
                 {aiResult.text.trim() && (
                   <>
+                    {!readOnly && (
                     <Button variant="surface" size="sm" className="min-h-0"
                       aria-label="把 AI 结果存为便签卡"
                       onClick={() => void saveAiAsNote()}
                     >
                       存为便签
                     </Button>
+                    )}
                     <Button variant="surface" size="sm" className="min-h-0"
                       aria-label="复制 AI 结果"
                       onClick={() =>

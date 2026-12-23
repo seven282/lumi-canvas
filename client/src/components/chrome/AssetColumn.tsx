@@ -160,6 +160,7 @@ export const AssetColumn = memo(function AssetColumn(props: {
             }}
             onToggleFavorite={(n) => toggleFavorite([n])}
             onToggleHidden={(n) => toggleHidden(n)}
+            readOnly={readOnly}
             onCreateCharacter={() => {
               setShowAssets(false);
               if (!readOnly) addNode("character");

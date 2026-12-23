@@ -3,6 +3,7 @@
 import { clamp, isRecord, sanitizeFileBase } from "./primitives";
 import { CARD_COLORS } from "./tokens";
 import { resolveShotMedia } from "./shot-media";
+import { classifyLink } from "./link-safety";
 import type { CanvasEdge, CanvasNode, Kind, StringMap } from "./types";
 const JSON_CANVAS_MAX_NODES = 5000, JSON_CANVAS_MAX_EDGES = 10000;
 export const JSON_CANVAS_MAX_BYTES = 20 * 1024 * 1024;
@@ -27,10 +28,22 @@ function textBody(n: CanvasNode): string {
   if (n.kind === "text" && body) return clip(body, 4000);
   return clip([title ? `# ${title}` : "", body].filter(Boolean).join("\n\n") || title || "未命名", 4000);
 }
+/** JSON Canvas link nodes carry web URLs only: judge through the
+ *  one link-safety policy (v1.7.3 audit), then keep http/https. */
+function webUrlOf(raw: string): string | null {
+  const verdict = classifyLink(raw);
+  return verdict.kind === "external" &&
+    (verdict.scheme === "https" || verdict.scheme === "http") &&
+    verdict.href && !/\s/.test(verdict.href)
+    ? verdict.href
+    : null;
+}
 function linkUrlOf(n: CanvasNode): string | null {
-  const raw = [n.data.url, n.data.link, n.data.href, n.data.text]
-    .map((v) => (v ?? "").trim()).find((v) => /^https?:\/\/\S+$/i.test(v));
-  return raw ?? null;
+  for (const v of [n.data.url, n.data.link, n.data.href, n.data.text]) {
+    const url = webUrlOf((v ?? "").trim());
+    if (url) return url;
+  }
+  return null;
 }
 function fileNameOf(n: CanvasNode): string | null {
   const named = (n.data.fileName || n.data.imageName || "").trim(), base = sanitizeFileBase(n.title, "card");
@@ -101,9 +114,9 @@ function importNode(raw: Record<string, unknown>, id: number, z: number): JsonCa
     const url = str(raw.url).trim(); if (!url) return null;
     let title = "链接";
     try { title = new URL(url).hostname || title; } catch { /* keep default */ }
-    const safe = /^https?:\/\/\S+$/i.test(url);
+    const safeUrl = webUrlOf(url);
     return { ...geo, kind: "note", title: clip(title, 80),
-      data: { text: clip(url, 4000), ...(safe ? { url } : {}) } };
+      data: { text: clip(url, 4000), ...(safeUrl ? { url: safeUrl } : {}) } };
   }
   if (type === "file") {
     const file = str(raw.file).trim(); if (!file) return null;

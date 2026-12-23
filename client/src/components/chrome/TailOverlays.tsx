@@ -139,30 +139,33 @@ export const TailOverlays = memo(function TailOverlays(props: {
               setShowSearch(false);
               void insertFromLibrary(id);
             }}
-            commands={[
-              { label: "新建 UI 设计画板", keywords: "ui design figma huaban jiemian 设计 界面 画板", run: () => addNode("ui") },
+            // Read-only gate (v1.7.3 audit): mutating commands leave
+            // the palette entirely, matching the hidden left rail /
+            // top-bar tidy entries; view/copy commands stay.
+            commands={([
+              { mutating: true, label: "新建 UI 设计画板", keywords: "ui design figma huaban jiemian 设计 界面 画板", run: () => addNode("ui") },
               { label: "原型预览（多画板流程跳转）", keywords: "prototype yuanxing liucheng tiaozhuan 原型 流程 跳转 预览", run: () => {
                 const first = selected?.kind === "ui" ? selected : nodes.find((n) => n.kind === "ui");
                 if (first) setPrototypeStartId(first.id);
                 else showNotice("先建一张 UI 设计卡");
               } },
-              { label: "AI 一句话生成 UI 界面", keywords: "ui ai generate figma jiemian 生成 界面", run: () => setShowUiGenerate(true) },
-              { label: "新建主体卡", keywords: "subject zhuti 新建", run: () => addNode("subject") },
-              { label: "新建人物卡", keywords: "character renwu 新建", run: () => addNode("character") },
-              { label: "新建镜头卡", keywords: "shot jingtou 视频 新建", run: () => addNode("shot") },
-              { label: "新建文字卡", keywords: "text wenzi 新建", run: () => addNode("text") },
-              { label: "导入 Lottie 动画", keywords: "lottie donghua json bodymovin 动画 导入", run: () => pickLottieFor(null) },
+              { mutating: true, label: "AI 一句话生成 UI 界面", keywords: "ui ai generate figma jiemian 生成 界面", run: () => setShowUiGenerate(true) },
+              { mutating: true, label: "新建主体卡", keywords: "subject zhuti 新建", run: () => addNode("subject") },
+              { mutating: true, label: "新建人物卡", keywords: "character renwu 新建", run: () => addNode("character") },
+              { mutating: true, label: "新建镜头卡", keywords: "shot jingtou 视频 新建", run: () => addNode("shot") },
+              { mutating: true, label: "新建文字卡", keywords: "text wenzi 新建", run: () => addNode("text") },
+              { mutating: true, label: "导入 Lottie 动画", keywords: "lottie donghua json bodymovin 动画 导入", run: () => pickLottieFor(null) },
               { label: "打开图层面板", keywords: "layers tuceng", run: () => { setShowAssets(false); setShowTimeline(false); setShowLayers(true); } },
               { label: "打开资产管理", keywords: "assets zichan", run: () => { setShowLayers(false); setShowTimeline(false); setShowAssets(true); } },
               { label: showMinimap ? "关闭小地图" : "打开小地图", keywords: "minimap xiaoditu", run: () => setShowMinimap((v) => !v) },
               { label: theme === "dark" ? "切换浅色主题" : "切换深色主题", keywords: "theme zhuti dark light", run: () => setTheme((t) => (t === "dark" ? "light" : "dark")) },
               { label: "适应全部卡片", keywords: "fit quanbu 缩放", run: () => fitAll() },
               { label: "缩放至选区", keywords: "zoom selection xuanqu xuanzhong suofang shift+2 缩放 选区 选中", run: () => zoomToSelection() },
-              { label: "智能整理布局", keywords: "tidy zhengli 布局", run: () => tidyLayout() },
+              { mutating: true, label: "智能整理布局", keywords: "tidy zhengli 布局", run: () => tidyLayout() },
               { label: "导出 Markdown", keywords: "export daochu markdown", run: () => exportMarkdown() },
               { label: handTool ? "切换到选择工具" : "切换到抓手工具（拖动画布）", keywords: "hand grab pan zhuashou tuodong pingyi 抓手 平移", run: () => { const next = !handTool; setHandTool(next); if (next) { setConnectFromId(null); setTextToolArmed(false); } } },
-              { label: "批量导入资产（多选图片/音频/Lottie）", keywords: "batch import piliang daoru 批量 导入 上传", run: () => batchInputRef.current?.click() },
-              { label: "导入整个文件夹", keywords: "folder import wenjianjia 文件夹 导入", run: () => folderInputRef.current?.click() },
+              { mutating: true, label: "批量导入资产（多选图片/音频/Lottie）", keywords: "batch import piliang daoru 批量 导入 上传", run: () => batchInputRef.current?.click() },
+              { mutating: true, label: "导入整个文件夹", keywords: "folder import wenjianjia 文件夹 导入", run: () => folderInputRef.current?.click() },
               { label: "打开时间线", keywords: "timeline shijianxian 时间线 镜头", run: () => { setShowAssets(false); setShowLayers(false); setShowTimeline(true); } },
               { label: "版本历史", keywords: "history versions banben 版本 历史 快照", run: () => setShowHistory(true) },
               { label: "回收站", keywords: "trash huishouzhan 回收站 删除 恢复", run: () => setDataPanel("trash") },
@@ -174,7 +177,7 @@ export const TailOverlays = memo(function TailOverlays(props: {
               { label: "切换画布网格密度", keywords: "grid wangge midu dianzhen 网格 密度 点阵", run: () => { const next = nextGridDensity(gridDensity); setGridDensity(next); showNotice(`画布网格：${next === "off" ? "关闭" : next === "dense" ? "细密" : next === "sparse" ? "稀疏" : "标准"}`); } },
               { label: "切换画布背景色", keywords: "background beijingse huabu yanse 背景色 画布 颜色", run: () => { const next = nextCanvasBg(canvasBg); setCanvasBg(next.key); showNotice(`画布背景：${next.label}`); } },
               { label: "使用帮助", keywords: "help bangzhu", run: () => setShowHelp(true) },
-            ]}
+            ] as { label: string; keywords: string; run: () => void; mutating?: boolean }[]).filter((c) => !readOnly || !c.mutating)}
           />
         )}
     </>

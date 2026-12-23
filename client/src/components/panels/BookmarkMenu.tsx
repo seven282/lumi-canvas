@@ -20,6 +20,8 @@ export function BookmarkMenu(props: {
   onJump: (v: Viewport) => void;
   onClose: VoidFn;
   showNotice: ShowNotice;
+  /** Read-only: jump only, no save/rename/delete (v1.7.3 audit). */
+  readOnly?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
@@ -84,6 +86,7 @@ export function BookmarkMenu(props: {
           <X size={ICON_SIZE.sm} />
         </IconButton>
       </div>
+      {!props.readOnly && (
       <form className="flex gap-1.5 px-1" onSubmit={(e) => { e.preventDefault(); create.mutate(); }} >
         <Input variant="pill" aria-label="书签视角名称" value={name} {...FIELDS.createBookmark.name} onChange={(e) => setName(e.target.value)} placeholder={`视角 ${bookmarks.length + 1}（可改名）`} className="u-mf pl-3" />
         <Button variant="primary" className="shrink-0"
@@ -94,6 +97,7 @@ export function BookmarkMenu(props: {
           保存当前
         </Button>
       </form>
+      )}
       <div className="scroll-fade-y mt-2 max-h-56 overflow-y-auto">
         {bookmarksQuery.isPending ? (
           <SkeletonRows rows={2} label="读取书签中" />
@@ -135,6 +139,7 @@ export function BookmarkMenu(props: {
                   {Math.round(b.k * 100)}%
                 </span>
               </RowButton>
+              {!props.readOnly && (<>
               <IconButton
                 aria-label={`给书签「${b.name}」改名`}
                 onClick={() => { setEditingId(b.id); setDraftName(b.name); }}
@@ -150,6 +155,7 @@ export function BookmarkMenu(props: {
               >
                 <Trash2 size={ICON_SIZE.sm} />
               </IconButton>
+              </>)}
               </>
               )}
             </div>

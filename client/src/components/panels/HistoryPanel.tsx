@@ -37,6 +37,8 @@ export function HistoryPanel(props: {
   onRestore: (id: number) => void;
   onDelete: (id: number) => void;
   currentNodes: BoardDiffNode[];
+  /** Read-only: preview/compare only, no save/restore/delete (v1.7.3 audit). */
+  readOnly?: boolean;
 }) {
   const [name, setName] = useState("");
   const [confirmRestoreId, setConfirmRestoreId] = useState<number | null>(null);
@@ -126,6 +128,7 @@ export function HistoryPanel(props: {
           <X size={ICON_SIZE.md} />
         </IconButton>
       </div>
+      {!props.readOnly && (
       <form
         className="flex gap-2 px-4 pt-3"
         onSubmit={(e) => {
@@ -142,6 +145,7 @@ export function HistoryPanel(props: {
           {props.saving ? "保存中…" : "保存版本"}
         </Button>
       </form>
+      )}
       {compareIds.length === 2 && (
         <div className="px-4 pt-2.5">
           <Button variant="primary" className="w-full"  aria-label="对比所选两个版本" disabled={previewBusy != null} loading={previewBusy === -1}
@@ -182,12 +186,14 @@ export function HistoryPanel(props: {
               {diffLines(diffBoardStates(preview.nodes, props.currentNodes), {
                 added: "恢复后消失（当前新增）", removed: "恢复后回来",
               })}
+              {!props.readOnly && (
               <Button variant="primary" className="mt-2.5 w-full"  aria-label={`恢复到预览的版本 ${preview.snapshot.name || preview.snapshot.id}`}
                 disabled={props.restoring}
                 onClick={() => props.onRestore(preview.snapshot.id)}
                 >
                 {props.restoring ? "恢复中…" : "恢复到这个版本（先自动备份当前）"}
               </Button>
+              )}
             </>
           ) : null}
           <Button variant="surface" size="sm" className="mt-1.5 w-full text-dim"  aria-label="关闭版本对比结果"
@@ -242,6 +248,7 @@ export function HistoryPanel(props: {
                 {compareIds.includes(snap.id) ? "已选入对比" : "选入对比"}
               </ToggleChip>
             </div>
+            {!props.readOnly && (
             <div className="mt-1.5 flex gap-2">
               {confirmRestoreId === snap.id ? (
                 <Button variant="primary" size="sm" className="flex-1"
@@ -282,6 +289,7 @@ export function HistoryPanel(props: {
                 </IconButton>
               )}
             </div>
+            )}
           </div>
         ))}
       </div>

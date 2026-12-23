@@ -63,6 +63,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
               setShowBoards(false);
               setShowStory(true);
             }}
+            readOnly={props.readOnly}
           />
         )}
         <Divider vertical className="h-5" />

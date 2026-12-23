@@ -253,10 +253,14 @@ export function useSelectionActions(props: {
   const setGenSize = useCallback(
     (targets: CanvasNode[], key: string) => {
       const patches = genSizePatches(targets, key);
-      if (patches.length === 0) return;
+      if (patches.length === 0) {
+        if (targets.length > 0) showNotice("所选卡都锁定了位置，解锁后再改生成尺寸");
+        return;
+      }
       for (const patch of patches) updateNode.mutate(patch);
+      const skipped = targets.length - patches.length;
       showNotice(
-        `已把 ${patches.length} 张卡的生成尺寸设为 ${genSizeOf(key)?.label}，卡片比例已同步，生成面板会按这个方向出图`,
+        `已把 ${patches.length} 张卡的生成尺寸设为 ${genSizeOf(key)?.label}，卡片比例已同步，生成面板会按这个方向出图${skipped > 0 ? `；${skipped} 张锁定卡未改` : ""}`,
       );
     },
     [updateNode, showNotice],

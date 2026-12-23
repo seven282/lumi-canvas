@@ -70,13 +70,14 @@ export interface BatchResizeOptions {
 
 /** Batch resize patches （尺寸批量调整）: scale keeps each card's ratio, width/height pin one side and scale the other,
  *  same makes every card match the first target's size. Sizes clamp to the server batch limits (w>=40, h>=24, both
- *  <=3000). */
+ *  <=3000). Layer-locked cards （防误拖/缩放） are skipped, same as drag/resize/nudge/flip/align/tidy (v1.7.3 audit);
+ *  a locked first card still lends its size as the "same" reference (reading is not resizing). */
 export function batchResizePatches(
-  targets: { id: number; w: number; h: number }[],
+  targets: { id: number; w: number; h: number; data?: Record<string, string> }[],
   opts: BatchResizeOptions,
 ): { id: number; w: number; h: number }[] {
   const first = targets[0];
-  return targets.map((t) => {
+  return targets.filter((t) => t.data?.layerLocked !== "1").map((t) => {
     let w = t.w;
     let h = t.h;
     if (opts.mode === "scale") {

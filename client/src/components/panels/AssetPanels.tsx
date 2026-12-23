@@ -46,6 +46,7 @@ export function AssetList(props: {
   onToggleFavorite: (n: CanvasNode) => void;
   onToggleHidden: (n: CanvasNode) => void;
   onCreateCharacter: () => void;
+  readOnly?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState<Kind | "all">("all");
@@ -193,6 +194,7 @@ export function AssetList(props: {
       onPreview={props.onPreview}
       onToggleHidden={props.onToggleHidden}
       onToggleFavorite={props.onToggleFavorite}
+      readOnly={props.readOnly}
     />
   );
 

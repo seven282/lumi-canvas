@@ -125,6 +125,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
             onSaveManual={(name) => createSnapshot.mutate(name)}
             onRestore={(id) => restoreSnapshot.mutate(id)}
             onDelete={(id) => deleteSnapshot.mutate(id)}
+            readOnly={readOnly}
             currentNodes={nodes.map((n) => ({
               id: n.id, title: n.title, kind: n.kind,
               x: n.x, y: n.y, w: n.w, h: n.h,
@@ -157,7 +158,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
         )}
 
         {/* One-sentence AI project */}
-        {showStory && (
+        {showStory && !readOnly && (
           <StoryProjectDialog
             onClose={() => setShowStory(false)}
             showNotice={showNotice}
@@ -176,7 +177,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
         )}
 
         {/* Multi-variant picker */}
-        {variantNodeId != null &&
+        {variantNodeId != null && !readOnly &&
           (() => {
             const target = nodeById.get(variantNodeId);
             if (!target) return null;
@@ -195,7 +196,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
             );
           })()}
 
-        {batchDialog && selectedNodes.length > 1 && (
+        {batchDialog && !readOnly && selectedNodes.length > 1 && (
           <BatchEditDialog
             mode={batchDialog}
             nodes={selectedNodes}
@@ -214,7 +215,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
             }}
           />
         )}
-        {angleNodeId != null && (() => {
+        {angleNodeId != null && !readOnly && (() => {
           const target = nodeById.get(angleNodeId);
           if (!target) return null;
           return (
@@ -229,7 +230,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
         })()}
 
         {/* 图片精修 (v1.4.2): 反推 / 宫格 / 三视图预设 / 拆图层 */}
-        {refineNodeId != null && (() => {
+        {refineNodeId != null && !readOnly && (() => {
           const target = nodeById.get(refineNodeId);
           if (!target || !target.imageUrl) return null;
           return (
@@ -357,6 +358,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
               revealSpot(node.x, node.y, node.w, node.h);
             }}
             onClose={() => setShowTemplates(false)}
+            readOnly={readOnly}
             invalidate={invalidateBoard}
             patchBoard={patchBoard}
             showNotice={showNotice}
@@ -389,7 +391,7 @@ export const CanvasDialogs = memo(function CanvasDialogs(props: {
             showNotice={showNotice}
           />
         )}
-        {showUiGenerate && (
+        {showUiGenerate && !readOnly && (
           <UiGenerateDialog
             onCreated={(title, design) => {
               setShowUiGenerate(false);

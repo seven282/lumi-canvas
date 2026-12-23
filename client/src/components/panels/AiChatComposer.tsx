@@ -95,6 +95,10 @@ export function AiChatComposer(props: {
     setSkill(sk); setShowSkills(false); fillInput(sk.prompt);
   };
   const onUpload = async (file: File) => {
+    if (props.readOnly && file.type.startsWith("image/")) {
+      props.showNotice("只读模式不能上传落卡，先退出只读");
+      return;
+    }
     if (!file.type.startsWith("image/") || props.boardId == null) {
       setUploads((u) => [...u, { name: file.name, thumb: null, nodeId: null }]);
       return;
@@ -389,6 +393,7 @@ export function AiChatComposer(props: {
         createAiShots={createAiShots}
         saveAiAsNote={saveAiAsNote}
         showNotice={props.showNotice}
+        readOnly={props.readOnly}
       />
       </div>
 

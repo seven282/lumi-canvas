@@ -26,6 +26,8 @@ export function BoardMenu(props: {
   invalidateWorkspace: VoidFn;
   showNotice: ShowNotice;
   onOpenStory: VoidFn;
+  /** Read-only: switch/archive only, no create/rename/delete/story (v1.7.3 audit). */
+  readOnly?: boolean;
 }) {
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -174,7 +176,7 @@ export function BoardMenu(props: {
                     onClick={() => {
                       if (!isActive) props.onSwitch(b.id);
                     }}
-                    onDoubleClick={() => startRename(b)}
+                    onDoubleClick={() => { if (!props.readOnly) startRename(b); }}
                     variant={isActive ? "selected" : "plain"} className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
                   >
                     <span
@@ -194,6 +196,7 @@ export function BoardMenu(props: {
                     <span className="u-mf truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>
                     {isActive && (<Check size={ICON_SIZE.md} className="u-ic-ac" />)}
                   </RowButton>
+                  {!props.readOnly && (
                   <IconButton
                     aria-label={`重命名项目 ${b.name}`}
                     data-tooltip-text="改名"
@@ -202,6 +205,7 @@ export function BoardMenu(props: {
                   >
                     <PenLine size={ICON_SIZE.sm} />
                   </IconButton>
+                  )}
                   <IconButton
                     aria-label={
                       archivedIds.includes(b.id)
@@ -222,7 +226,7 @@ export function BoardMenu(props: {
                       <Archive size={ICON_SIZE.sm} />
                     )}
                   </IconButton>
-                  {props.boards.length > 1 &&
+                  {!props.readOnly && props.boards.length > 1 &&
                     (confirmDeleteId === b.id ? (
                       <Button
                         aria-label={`确认删除项目 ${b.name}`}
@@ -294,6 +298,7 @@ export function BoardMenu(props: {
         </>
       )}
 
+      {!props.readOnly && (<>
       <MenuDivider />
       <MenuItem
         type="button"
@@ -362,6 +367,7 @@ export function BoardMenu(props: {
           </div>
         </form>
       )}
+      </>)}
     </MenuPanel>
   );
 }

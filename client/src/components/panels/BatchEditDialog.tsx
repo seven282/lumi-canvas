@@ -211,9 +211,13 @@ export function BatchEditDialog(props: {
               </Field>
             )}
             <ul className="max-h-36 space-y-1 scroll-fade-y overflow-y-auto u-card2 p-3 text-label">
-              {props.nodes.slice(0, 8).map((n, i) => (
-                <li key={n.id} className="truncate" title={`${n.title || "未命名"} ${Math.round(n.w)}×${Math.round(n.h)} → ${resized[i]?.w ?? ""}×${resized[i]?.h ?? ""}`} data-tooltip-text={`${n.title || "未命名"} ${Math.round(n.w)}×${Math.round(n.h)} → ${resized[i]?.w ?? ""}×${resized[i]?.h ?? ""}`}><span className="text-dim">{n.title || "未命名"} {Math.round(n.w)}×{Math.round(n.h)}</span> → {resized[i]?.w}×{resized[i]?.h}</li>
-              ))}
+              {props.nodes.slice(0, 8).map((n) => {
+                const r = resized.find((p) => p.id === n.id);
+                const label = r ? `${r.w}×${r.h}` : "已锁定，不改";
+                return (
+                <li key={n.id} className="truncate" title={`${n.title || "未命名"} ${Math.round(n.w)}×${Math.round(n.h)} → ${label}`} data-tooltip-text={`${n.title || "未命名"} ${Math.round(n.w)}×${Math.round(n.h)} → ${label}`}><span className="text-dim">{n.title || "未命名"} {Math.round(n.w)}×{Math.round(n.h)}</span> → {label}</li>
+                );
+              })}
               {props.nodes.length > 8 && <li className="text-dim">…共 {props.nodes.length} 张</li>}
             </ul>
           </div>

@@ -22,6 +22,8 @@ export function CardTemplatesPanel(props: {
   invalidate: (reason: string) => void;
   patchBoard: PatchBoard;
   showNotice: ShowNotice;
+  /** Read-only: browse only, no apply/delete (v1.7.3 audit). */
+  readOnly?: boolean;
 }) {
   // first page off as the whole library.
   const [pageLimit, setPageLimit] = useState(100);
@@ -89,7 +91,7 @@ export function CardTemplatesPanel(props: {
                 <li key={tpl.id} className="flex items-center gap-1">
                   <RowButton
                     aria-label={`把模板 ${tpl.name} 放到当前画布`}
-                    disabled={applyTemplate.isPending || props.activeBoardId == null}
+                    disabled={applyTemplate.isPending || props.activeBoardId == null || props.readOnly}
                     onClick={() => applyTemplate.mutate(tpl.id)}
                     className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
                   >
@@ -115,6 +117,7 @@ export function CardTemplatesPanel(props: {
                       </span>
                     </span>
                   </RowButton>
+                  {!props.readOnly && (
                   <IconButton
                     aria-label={`删除模板 ${tpl.name}`}
                     onClick={() => deleteTemplate.mutate(tpl.id)}
@@ -122,6 +125,7 @@ export function CardTemplatesPanel(props: {
                   >
                     <Trash2 size={ICON_SIZE.sm} />
                   </IconButton>
+                  )}
                 </li>
               ))}
             </ul>
