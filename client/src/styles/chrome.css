@@ -1,25 +1,25 @@
 /* App chrome: rail, tooltips, asset column, capsule. */
 /* Shared chrome geometry: slots derive from tokens.css --chrome-*; no one-off safe-area utilities. */
-:root { --chrome-viewport-h: calc(100vh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)) - var(--kb-inset, 0px)); }
+:root { --chrome-viewport-h: calc(100vh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)) - var(--kb, 0px)); }
 @supports (height: 100dvh) {
-  :root { --chrome-viewport-h: calc(100dvh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)) - var(--kb-inset, 0px)); }
+  :root { --chrome-viewport-h: calc(100dvh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)) - var(--kb, 0px)); }
 }
 @media (min-width: 640px) { :root { --chrome-edge: var(--s4); } }
 .chrome-top { top: 0; padding: var(--chrome-edge) var(--chrome-edge) 0; }
 .chrome-content-top, .chrome-banner-stack { top: var(--chrome-content-top); }
-.chrome-bottom-left { bottom: calc(var(--chrome-edge) + var(--kb-inset, 0px)); left: var(--chrome-edge); }
-.chrome-bottom-right { bottom: calc(var(--chrome-edge) + var(--kb-inset, 0px)); right: var(--chrome-edge); }
-.chrome-minimap { bottom: calc(var(--chrome-minimap-bottom) + var(--kb-inset, 0px)); left: var(--chrome-edge); }
-.chrome-search { bottom: calc(var(--chrome-search-bottom) + var(--kb-inset, 0px)); }
-.chrome-presentation { bottom: calc(var(--chrome-edge) + var(--s1) + var(--kb-inset, 0px)); }
+.chrome-bottom-left, .chrome-bottom-right { bottom: var(--chrome-bottom); }
+.chrome-bottom-left { left: var(--chrome-edge); } .chrome-bottom-right { right: var(--chrome-edge); }
+.chrome-minimap { bottom: var(--chrome-minimap-bottom); left: var(--chrome-edge); }
+.chrome-search { bottom: var(--chrome-search-bottom); }
+.chrome-presentation { bottom: calc(var(--chrome-bottom) + var(--s1)); }
 @media (min-width: 640px) {
-  .chrome-side-panel { top: var(--chrome-content-top); right: var(--chrome-edge); bottom: calc(var(--chrome-bottom-stack) + var(--kb-inset, 0px)); }
-  .chrome-presentation { bottom: calc(var(--chrome-edge) + var(--s2) + var(--kb-inset, 0px)); }
+  .chrome-side-panel { top: var(--chrome-content-top); right: var(--chrome-edge); bottom: calc(var(--chrome-bottom-stack) + var(--kb, 0px)); }
+  .chrome-presentation { bottom: calc(var(--chrome-bottom) + var(--s2)); }
 }
 /* Rail ceiling is % of actual canvas height (host-safe). */
 .tool-rail {
   top: var(--chrome-content-top); left: var(--chrome-edge);
-  max-height: calc(100% - var(--chrome-content-top) - var(--chrome-bottom-stack) - var(--kb-inset, 0px));
+  max-height: calc(100% - var(--chrome-content-top) - var(--chrome-bottom-stack) - var(--kb, 0px));
   overscroll-behavior: contain;
   transition: left var(--dur-panel) var(--ease-standard);
 }
@@ -230,8 +230,8 @@
 
 /* AI assistant (v1.6.83): Web shares the zoom-bar baseline,
    capped 480px clear of the left cluster; phone capsule full width. */
-.ai-sheet { left: 0; right: 0; bottom: var(--kb-inset, 0px);
-  height: min(var(--ai-sheet-h, 62%), calc(100% - var(--kb-inset, 0px)));
+.ai-sheet { left: 0; right: 0; bottom: var(--kb, 0px);
+  height: min(var(--ai-sheet-h, 62%), var(--sheet-cap));
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   padding-bottom: calc(var(--chrome-bottom-stack) - var(--s1) + max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)));
  }
@@ -244,12 +244,12 @@
   .ai-sheet .ai-cb::after { inset: 0; }
   .ai-capsule .ai-tb { width: var(--touch); height: var(--touch); }
   .ui-icon-btn.row-arrow { width: var(--s8); height: var(--s8); min-height: var(--s8); } }
-@media (max-width: 639px) { .mini-raised { bottom: min(calc(var(--ai-sheet-h, 62%) + var(--s2) + var(--kb-inset, 0px)), calc(100% - var(--spacing) * 36)); } }
-@media (min-width: 640px) { .ai-sheet { left: auto; right: var(--chrome-edge); top: auto; bottom: calc(var(--chrome-edge) + var(--kb-inset, 0px));
+@media (max-width: 639px) { .mini-raised { bottom: min(calc(var(--ai-sheet-h, 62%) + var(--s2) + var(--kb, 0px)), calc(100% - var(--spacing) * 36)); } }
+@media (min-width: 640px) { .ai-sheet { left: auto; right: var(--chrome-edge); top: auto; bottom: var(--chrome-bottom);
   width: min(var(--ai-sheet-max-w), calc(100% - calc(var(--spacing) * 76)));
-  max-height: calc(100% - var(--chrome-edge) - var(--s3) - var(--kb-inset, 0px)); border-radius: var(--radius-xl); padding-bottom: var(--s3); } }
+  max-height: calc(100% - var(--chrome-edge) - var(--s3) - var(--kb, 0px)); border-radius: var(--radius-xl); padding-bottom: var(--s3); } }
 
 /* Soft keyboard (v1.6.97): phone bottom sheets/dialogs sit on the
-   visible bottom (--kb-inset from lib/shell-layout); 0 when closed. */
-@media (max-width: 639px) { .chrome-side-panel { bottom: var(--kb-inset, 0px); }
-  .dialog-backdrop { padding-bottom: var(--kb-inset, 0px); } }
+   visible bottom (--kb from lib/shell-layout); 0 when closed. */
+@media (max-width: 639px) { .chrome-side-panel { bottom: var(--kb, 0px); }
+  .dialog-backdrop { padding-bottom: var(--kb, 0px); } }

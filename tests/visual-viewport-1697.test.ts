@@ -52,7 +52,7 @@ describe("keyboardInsetPx (v1.6.97)", () => {
   });
 });
 
-describe("guard publishes --kb-inset (v1.6.97)", () => {
+describe("guard publishes --kb (v1.6.97)", () => {
   test("open -> inset, close -> 0, cleanup removes var + listeners", () => {
     const vars = new Map<string, string>();
     const docListeners = new Map<string, () => void>();
@@ -105,24 +105,24 @@ describe("guard publishes --kb-inset (v1.6.97)", () => {
     }
     try {
       const cleanup = installShellScrollGuard();
-      expect(vars.get("--kb-inset")).toBe("0px");
+      expect(vars.get("--kb")).toBe("0px");
       // Keyboard opens: visual viewport shrinks, layout does not.
       visual.height = 470;
       vvListeners.get("resize")?.();
-      expect(vars.get("--kb-inset")).toBe("330px");
+      expect(vars.get("--kb")).toBe("330px");
       // Burst of resize/scroll events coalesces through rAF and
       // republishes the latest rect (keyboard animation frames).
       visual.height = 460;
       vvListeners.get("resize")?.();
       vvListeners.get("scroll")?.();
       winListeners.get("resize")?.();
-      expect(vars.get("--kb-inset")).toBe("340px");
+      expect(vars.get("--kb")).toBe("340px");
       // Keyboard closes.
       visual.height = 800;
       docListeners.get("focusout")?.();
-      expect(vars.get("--kb-inset")).toBe("0px");
+      expect(vars.get("--kb")).toBe("0px");
       cleanup();
-      expect(vars.has("--kb-inset")).toBe(false);
+      expect(vars.has("--kb")).toBe(false);
       expect(docListeners.size).toBe(0);
       expect(winListeners.size).toBe(0);
       expect(vvListeners.size).toBe(0);
@@ -176,9 +176,9 @@ describe("guard publishes --kb-inset (v1.6.97)", () => {
     }
     try {
       const cleanup = installShellScrollGuard();
-      expect(vars.get("--kb-inset")).toBe("0px");
+      expect(vars.get("--kb")).toBe("0px");
       cleanup();
-      expect(vars.has("--kb-inset")).toBe(false);
+      expect(vars.has("--kb")).toBe(false);
     } finally {
       for (const [name, descriptor] of saved) {
         if (descriptor) Object.defineProperty(globalThis, name, descriptor);
@@ -188,24 +188,25 @@ describe("guard publishes --kb-inset (v1.6.97)", () => {
   });
 });
 
-describe("bottom chrome consumes --kb-inset (v1.6.97)", () => {
+describe("bottom chrome consumes --kb (v1.6.97)", () => {
   test("AI sheet, bottom bars, sheets, dialogs lift by the inset", () => {
     const chrome = read("client/src/styles/chrome.css");
     const utils = read("client/src/styles/components-utilities.css");
     const sheet = read("client/src/hooks/useAiSheet.ts");
+    const tokens = read("client/src/styles/tokens.css");
     const required: [string, string][] = [
-      [chrome, ".chrome-bottom-left { bottom: calc(var(--chrome-edge) + var(--kb-inset, 0px));"],
-      [chrome, ".chrome-bottom-right { bottom: calc(var(--chrome-edge) + var(--kb-inset, 0px));"],
-      [chrome, ".chrome-minimap { bottom: calc(var(--chrome-minimap-bottom) + var(--kb-inset, 0px));"],
-      [chrome, ".chrome-search { bottom: calc(var(--chrome-search-bottom) + var(--kb-inset, 0px));"],
-      [chrome, ".ai-sheet { left: 0; right: 0; bottom: var(--kb-inset, 0px);"],
-      [chrome, "height: min(var(--ai-sheet-h, 62%), calc(100% - var(--kb-inset, 0px)));"],
-      [chrome, ".chrome-side-panel { bottom: var(--kb-inset, 0px); }"],
-      [chrome, ".dialog-backdrop { padding-bottom: var(--kb-inset, 0px); }"],
+      [chrome, ".chrome-bottom-left, .chrome-bottom-right { bottom: var(--chrome-bottom);"],
+      [chrome, ".chrome-minimap { bottom: var(--chrome-minimap-bottom);"],
+      [chrome, ".chrome-search { bottom: var(--chrome-search-bottom);"],
+      [tokens, "--chrome-bottom: calc(var(--chrome-edge) + var(--kb, 0px));"],
+      [chrome, ".ai-sheet { left: 0; right: 0; bottom: var(--kb, 0px);"],
+      [chrome, "height: min(var(--ai-sheet-h, 62%), var(--sheet-cap));"],
+      [chrome, ".chrome-side-panel { bottom: var(--kb, 0px); }"],
+      [chrome, ".dialog-backdrop { padding-bottom: var(--kb, 0px); }"],
       [chrome, "100dvh - var(--header-height, 0px)"],
       [sheet, "keyboardInsetPx(window.innerHeight, window.visualViewport)"],
       ...["xs", "sm", "md", "lg", "xl"].map((n): [string, string] =>
-        [utils, `max-height: min(var(--sheet-h-${n}), calc(100% - var(--kb-inset, 0px)));`]),
+        [utils, `max-height: min(var(--sheet-h-${n}), var(--sheet-cap));`]),
     ];
     const missing = required.filter(([src, sub]) => !src.includes(sub))
       .map(([, sub]) => sub);

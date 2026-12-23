@@ -89,7 +89,7 @@ describe("AI 底部锚定与共存", () => {
     const chrome = read("client/src/styles/chrome.css");
     const sheet = chrome.slice(chrome.indexOf(".ai-sheet"));
     expect(sheet).not.toMatch(/orientation: landscape|top: var\(--chrome-content-top\)/);
-    expect(sheet).toMatch(/@media \(min-width: 640px\)[\s\S]*bottom: calc\(var\(--chrome-edge\) \+ var\(--kb-inset, 0px\)\)/);
+    expect(sheet).toMatch(/@media \(min-width: 640px\)[\s\S]*bottom: var\(--chrome-bottom\)/);
     expect(sheet).not.toMatch(/margin-left: calc\(var\(--spacing\) \* 31\)/);
   });
   test("小地图 raised 时在抽屉之上", () => {

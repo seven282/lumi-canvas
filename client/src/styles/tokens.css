@@ -53,9 +53,10 @@
   --chrome-bar-h: var(--s10);
   --chrome-content-top: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s5));
   --chrome-bottom-stack: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s5));
-  --chrome-minimap-bottom: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s2));
-  --chrome-search-bottom: calc(var(--chrome-edge) + var(--chrome-bar-h) + var(--s5));
-  --chrome-viewport-h: calc(100vh - var(--header-height, 0px) - max(var(--bottom-padding, 0px), env(safe-area-inset-bottom, 0px)) - var(--kb-inset, 0px));
+  --chrome-bottom: calc(var(--chrome-edge) + var(--kb, 0px));
+  --chrome-minimap-bottom: calc(var(--chrome-bottom) + var(--chrome-bar-h) + var(--s2));
+  --chrome-search-bottom: calc(var(--chrome-bottom) + var(--chrome-bar-h) + var(--s5));
+  --sheet-cap: calc(100% - var(--kb, 0px));
   /* Mobile bottom-sheet heights (#543): one scale, no per-panel arbitrary %. xs timeline-collapsed, sm inspector,
      md side panels, lg history, xl timeline-full. Utilities: max-h-sheet-* (components-utilities). */
   --sheet-h-xs: 46%; --sheet-h-sm: 62%; --sheet-h-md: 74%; --sheet-h-lg: 86%; --sheet-h-xl: 94%;

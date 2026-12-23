@@ -1,7 +1,7 @@
 // Soft-keyboard visible-rect math (v1.6.97): how much of the
 // layout viewport's bottom the keyboard currently covers.
 // Split from shell-layout.ts (file-size ratchet); the guard
-// there publishes this as --kb-inset for bottom chrome.
+// there publishes this as --kb for bottom chrome.
 
 export interface VisualViewportLike {
   height: number;

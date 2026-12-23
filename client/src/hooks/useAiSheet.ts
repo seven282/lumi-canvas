@@ -27,7 +27,7 @@ export function useAiSheet(onClose: () => void) {
   const onHandleDown = (e: PointerEvent) => {
     e.preventDefault();
     // Drag fraction maps to the visible height: with the soft
-    // keyboard open the sheet sits on --kb-inset, so the covered
+    // keyboard open the sheet sits on --kb, so the covered
     // strip must not count (no visualViewport -> inset 0).
     const parentH =
       sheetRef.current?.parentElement?.clientHeight || window.innerHeight;

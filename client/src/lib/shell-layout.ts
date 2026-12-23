@@ -1,5 +1,5 @@
 // visual-viewport changes must never leave that root scrolled, or the top bar/rail/bottom chrome drift as one
-// shifted frame. The guard also publishes --kb-inset (v1.6.97): the layout-viewport bottom strip the soft
+// shifted frame. The guard also publishes --kb (v1.6.97): the layout-viewport bottom strip the soft
 // keyboard (or other visual-viewport shrink) currently covers, so bottom-anchored chrome can sit on the
 // visible bottom instead of under the keyboard. Desktop/no-keyboard inset is 0, preserving v1.6.83 alignment.
 
@@ -61,7 +61,7 @@ export function resetShellScroll(
 
 function publishKeyboardInset(): void {
   const inset = keyboardInsetPx(window.innerHeight, window.visualViewport);
-  document.documentElement.style?.setProperty("--kb-inset", `${inset}px`);
+  document.documentElement.style?.setProperty("--kb", `${inset}px`);
 }
 
 function isShellScrollTarget(target: EventTarget | null): boolean {
@@ -119,7 +119,7 @@ export function installShellScrollGuard(): () => void {
     document.removeEventListener("scroll", onScroll, true);
     document.removeEventListener("focusin", resetSoon, true);
     document.removeEventListener("focusout", resetSoon, true);
-    document.documentElement.style?.removeProperty("--kb-inset");
+    document.documentElement.style?.removeProperty("--kb");
     window.removeEventListener("resize", resetSoon);
     window.removeEventListener("orientationchange", resetSoon);
     window.visualViewport?.removeEventListener("resize", resetSoon);

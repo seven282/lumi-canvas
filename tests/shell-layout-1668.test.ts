@@ -193,7 +193,7 @@ describe("shell anchoring contract (v1.6.68)", () => {
       ".chrome-side-panel", ".tool-rail",
     ]) expect(chrome).toContain(slot);
     expect(chrome).toContain(
-      "max-height: calc(100% - var(--chrome-content-top) - var(--chrome-bottom-stack) - var(--kb-inset, 0px));",
+      "max-height: calc(100% - var(--chrome-content-top) - var(--chrome-bottom-stack) - var(--kb, 0px));",
     );
     const slots: [string, string][] = [
       ["client/src/components/chrome/TopBar.tsx", "chrome-top"],
