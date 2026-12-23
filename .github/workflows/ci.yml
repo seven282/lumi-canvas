@@ -39,7 +39,7 @@ jobs:
         with:
           # 与 package.json 的 packageManager 对齐，固定版本
           # 保证 CI 与本地结果一致，不用 latest 漂移。
-          bun-version: 1.3.10
+          bun-version: 1.4.4
       - name: 安装门禁依赖（共用 composite，清单见 .github/actions/gate-deps）
         uses: ./.github/actions/gate-deps
       - name: 生产门禁（版本/lint/typecheck/format/依赖/工作流/文档/测试/覆盖率）
