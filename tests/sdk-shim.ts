@@ -296,23 +296,51 @@ export function defineAction<T>(spec: T): T {
   return spec;
 }
 
-/** `/client` subpath: action client factory (v1.6.37). The
- *  behaviour tests render TopBar, whose import graph reaches
- *  client/src/api.ts; without this export the stub module
- *  failed to load in CI. Tests render with injected props and
- *  must never call the real API there, so any property access
- *  throws loudly instead of silently succeeding. */
-export function createActionClient(): Record<string, never> {
+/** `/client` subpath: action client factory (v1.6.37; fetch
+ *  contract v1.6.98). Probe tests drive components that call
+ *  api.* and route them through the fetch wrapper installed
+ *  by tests/preload.ts (rich stub while a fake DOM is active,
+ *  real fetch otherwise) — the same path the real SDK client
+ *  takes locally. The old throw-on-access proxy made every
+ *  such probe fail only in CI (probe-composer send sequence,
+ *  useAutoSnapshots), a shard after the FIELDS failure.
+ *  Mirror the real contract: POST {action,args,actionCallId}
+ *  to ./actions, resolve body.data, throw on error bodies. */
+export function createActionClient(): Record<
+  string, (args?: unknown) => Promise<unknown>
+> {
+  const fetchImpl = globalThis.fetch;
   return new Proxy(
     {},
     {
       get(_target, prop) {
-        throw new Error(
-          `sdk-shim: api.${String(prop)} called in CI test render`,
-        );
+        if (typeof prop !== "string" ||
+            prop === "then" || prop === "catch" || prop === "finally") {
+          return undefined;
+        }
+        return async (args?: unknown) => {
+          const response = await fetchImpl("./actions", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              action: prop,
+              args: args ?? {},
+              actionCallId: `sdk-shim-${prop}`,
+            }),
+          });
+          const body = await response.json() as {
+            data?: unknown; error?: unknown;
+          };
+          if (!response.ok || (body && body.error)) {
+            throw new Error(
+              `sdk-shim: action ${prop} error: ${String(body?.error ?? response.status)}`,
+            );
+          }
+          return body?.data;
+        };
       },
     },
-  ) as Record<string, never>;
+  ) as Record<string, (args?: unknown) => Promise<unknown>>;
 }
 
 /** Privileged contracts (v1.6.46): descriptor shape mirrors the

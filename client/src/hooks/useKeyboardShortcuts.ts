@@ -223,7 +223,7 @@ export function useKeyboardShortcuts(props: {
         }
         return;
       }
-      if (e.key === "Enter" && !typing && !yieldNative && selectedId != null && previewId == null) {
+      if (e.key === "Enter" && !typing && !yieldNative && !readOnly && selectedId != null && previewId == null) {
         e.preventDefault();
         setOpenPanel({ kind: "inspector", nodeId: selectedId });
         return;
@@ -257,10 +257,31 @@ export function useKeyboardShortcuts(props: {
       const toolAction = mod ? null : shortcutActionOf(readShortcuts(), e.key);
       if (
         readOnly &&
+        toolAction != null &&
         toolAction !== "zoomIn" &&
         toolAction !== "zoomOut" &&
         toolAction !== "fit"
       ) {
+        return;
+      }
+      // Read-only gate (v1.6.98 audit): chrome hides every
+      // mutating entry in read-only (top bar / multi-select /
+      // context menu / left rail; export disabled in manual
+      // read-only), but the old tool-key gate above also
+      // silently swallowed non-mutating copy/select-all, and
+      // Enter opened the mutating inspector. Mutating keys
+      // now stop here with a notice; non-mutating keys stay
+      // live (copy, select-all, zoom, fit, search, minimap,
+      // external links). Flip/import gate internally.
+      const mutatingKey =
+        (mod && ["z", "y", "v", "d"].includes(key)) ||
+        ((e.key === "Delete" || e.key === "Backspace") &&
+          !keyInfo.inDialog && !keyInfo.inMenu) ||
+        (e.key.startsWith("Arrow") && !yieldNative &&
+          selectedNodes.length > 0);
+      if (readOnly && mutatingKey) {
+        e.preventDefault();
+        if (!e.repeat) showNotice("只读模式不能改卡，先退出只读");
         return;
       }
       if (mod && key === "z" && !e.shiftKey) {

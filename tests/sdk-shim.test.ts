@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ensureSdkStub } from "../scripts/sdk-stub.mjs";
 import { actionFields, createActionClient, fileToBase64, z } from "./sdk-shim";
+import { FIELDS, withFieldDefaults } from "../client/src/lib/fields";
 
 
 describe("sdk shim string/number semantics", () => {
@@ -229,9 +230,62 @@ describe("sdk shim drift guard", () => {
     }
   });
 
-  test("createActionClient stub throws on any api access (v1.6.37)", () => {
-    const api = createActionClient() as Record<string, unknown>;
-    expect(() => api.getBoard).toThrow("sdk-shim");
+  // CI #409 follow-up: probe tests call api.* through the
+  // preload fetch wrapper; the shim client must speak the
+  // real POST {action,args} -> body.data contract instead of
+  // throwing on access (probe-composer / useAutoSnapshots
+  // failed only in CI, one shard after the FIELDS failure).
+  test("createActionClient shim speaks fetch contract (v1.6.98)", async () => {
+    const seen: { url: string; body: string }[] = [];
+    const savedFetch = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init?: { body?: string }) => {
+      seen.push({ url: String(url), body: String(init?.body ?? "") });
+      return {
+        ok: true, status: 200,
+        json: async () => ({ data: { reply: "探针回复" } }),
+      };
+    }) as typeof fetch;
+    try {
+      const api = createActionClient();
+      expect(await api.sendToChat?.({ instruction: "hi" }))
+        .toEqual({ reply: "探针回复" });
+      expect(seen[0]?.url).toBe("./actions");
+      expect(JSON.parse(seen[0]?.body ?? "{}")).toMatchObject({
+        action: "sendToChat", args: { instruction: "hi" },
+      });
+      globalThis.fetch = (async () => ({
+        ok: false, status: 500,
+        json: async () => ({ error: "boom" }),
+      })) as unknown as typeof fetch;
+      await expect(createActionClient().getBoard?.())
+        .rejects.toThrow("sdk-shim: action getBoard error: boom");
+    } finally {
+      globalThis.fetch = savedFetch;
+    }
+  });
+
+  // CI #409: pinned CI bun macro-evaluates the stub fields
+  // module to an incomplete table; lib/fields must fill
+  // missing actions/fields so spreads never read undefined.
+  test("withFieldDefaults fills broken macro tables (CI #409)", () => {
+    expect(withFieldDefaults(undefined, ["name"])).toEqual({ name: {} });
+    expect(withFieldDefaults({}, ["name", "story"]))
+      .toEqual({ name: {}, story: {} });
+    expect(withFieldDefaults(
+      { name: undefined } as unknown as Record<string, object>,
+      ["name"],
+    )).toEqual({ name: {} });
+    const real = { name: { maxLength: 80 } };
+    expect(withFieldDefaults(real, ["name"])).toEqual(real);
+    // The live FIELDS table carries every spread key.
+    expect(FIELDS.renameBoard.name).toBeDefined();
+    expect(FIELDS.createProjectFromStory.story).toBeDefined();
+    expect(FIELDS.createProjectFromStory.name).toBeDefined();
+    for (const [action, fields] of Object.entries(FIELDS)) {
+      for (const [field, attrs] of Object.entries(fields)) {
+        expect(attrs, `${action}.${field}`).toBeDefined();
+      }
+    }
   });
 
   test("fileToBase64 matches the SDK client contract", async () => {

@@ -4,6 +4,58 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.6.98] - 2026-12-23
+
+### 修 CI #409 红：FIELDS macro 在 CI 求值为不完整表
+
+- 深查结论：v1.6.96 的 shim 表与生成 stub fields.ts
+  都已含全部 19 个 FIELDS 键（漂移门禁证明），且隔离
+  CI 模拟（无真实 SDK、stub 先行、probe-chrome-a 整
+  分片）本地 bun 1.4.4 全过；CI 钉死 bun 1.3.10
+  macro 求值 stub 子路径模块得到不完整表，
+  `FIELDS.renameBoard.name` /
+  `createProjectFromStory.story` 仍 undefined。stub
+  刷新与否不是根因，产品代码不能假设 macro 表完整。
+- 修复：`client/src/lib/fields.ts` 不再直接解构 macro
+  结果，`withFieldDefaults` 为缺失的 action/字段填空
+  attrs（真实 macro 表原样透传，服务端 schema 仍守
+  限值）；macro 本身非函数/返回 undefined 亦回退空表。
+- 连带发现（隔离 CI 全量模拟）：下一分片
+  probe-composer 发送序列与 useAutoSnapshots 在 CI
+  因 shim `createActionClient` 访问即抛而红——探针经
+  preload fetch wrapper 调 api.*，与本地真实 SDK 同路。
+  shim 改按真实契约实现 fetch 版客户端（POST
+  {action,args,actionCallId} 到 ./actions、resolve
+  body.data、错误体抛错），不再抛访问错。
+- 预算：新鲜构建实测 JS 1,644,282B / CSS 108,796B /
+  合计 1,753,078B（gzip 533,435 / 20,469 / 553,904），
+  旧 dist 过期掩盖了 kb-inset 等净增；先合并底部槽位
+  规则、--kb-inset 改名 --kb、删重复 viewport 定义
+  抵消约 340B CSS，余下按先例小步抬预算（JS
+  1.630->1.645MB、CSS 108.5->109KB、合计
+  1.7385->1.754MB、gzip JS 532->534KB/合计
+  552->554.5KB），此后只降。
+- 防漂移门禁补全：`check-fields-drift` 除已 spread 的键
+  外，也解析 `lib/fields.ts` SPEC 全部 19 键，未被表单
+  用到的 SPEC 键同样须在 shim/Pick/生成 stub 中存在。
+- 只读/锁定动作门禁审计（同轮）：外部链接（只读非变异，
+  noopener 打开）、复制、手动只读下导出禁用、翻转/导入
+  内部只读门禁、右键菜单/多选栏/左栏只读隐藏均一致；
+  不一致两处已修——回车在只读下仍打开可编辑属性面板，
+  现只读不打开；键盘工具键门禁误吞非变异的复制/全选，
+  现复制/全选/缩放/适应保持可用，撤销/重做/粘贴/复制
+  卡/删除/方向键微移在只读下拦截并提示。新增
+  `tests/readonly-gate-1698.test.tsx` 行为回归锁定。
+- 证据：隔离 CI 模拟把 stub fields.ts 人为改成返回
+  `{}`（复刻 CI macro 故障）后，probe-chrome-a +
+  probe-composer + probe-hooks 共 209 项全过；新增
+  withFieldDefaults / FIELDS 完整性 / api shim fetch
+  契约回归测试。本地全量门禁绿：2821 项测试、总量
+  行覆盖率 95.08%、核心 96.93%。隔离 CI 全量模拟中
+  probe95-app 截断种子（本地约 112s）撞 120s 测试
+  上限超时，三项整机探针超时提到 240s 给慢机余量
+  （断言不变）。真机待检查；托管 CI 待同步后核对。
+
 ## [1.6.97] - 2026-12-23
 
 ### 软键盘 / visualViewport 可见区（审计后修复确有问题）

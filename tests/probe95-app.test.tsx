@@ -89,7 +89,7 @@ describe("App 整机探针驱动", () => {
     const probe = await driveApp();
     expect(probe.hosts.length).toBeGreaterThan(50);
     expect(probe.text().length).toBeGreaterThan(0);
-  }, 120000);
+  }, 240000); // CI 慢机余量：截断种子本地约 112s，120s 上限在隔离 CI 超时（v1.6.98）
 
   test("截断大项目 + 同步冲突种子", async () => {
     const nodes = richNodes();
@@ -106,7 +106,7 @@ describe("App 整机探针驱动", () => {
     };
     const probe = await driveApp(seed, 2);
     expect(probe.hosts.length).toBeGreaterThan(50);
-  }, 120000);
+  }, 240000); // CI 慢机余量：截断种子本地约 112s，120s 上限在隔离 CI 超时（v1.6.98）
 
   test("空画布种子", async () => {
     const seed = (qc: QueryClient) => {
@@ -122,5 +122,5 @@ describe("App 整机探针驱动", () => {
     };
     const probe = await driveApp(seed, 2);
     expect(probe.hosts.length).toBeGreaterThan(20);
-  }, 120000);
+  }, 240000); // CI 慢机余量：截断种子本地约 112s，120s 上限在隔离 CI 超时（v1.6.98）
 });
