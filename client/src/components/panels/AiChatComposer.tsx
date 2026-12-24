@@ -8,7 +8,7 @@ import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
 import { ScrollRow } from "../ui/ScrollRow";
 import { Textarea } from "../ui/Input";
 import { Button, IconButton, Pressable, ToggleChip } from "../ui/Button";
-import { fileToBase64 } from "@hatch/space-sdk/client";
+import { classifyImportFile, imageUploadProblem } from "../../lib/import-files"; import { processImageFile } from "../../lib/image-tools";
 import { useMutation } from "@tanstack/react-query";
 import { Bot, ChevronRight, History, Plus, Settings2, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -96,22 +96,23 @@ export function AiChatComposer(props: {
     setSkill(sk); setShowSkills(false); fillInput(sk.prompt);
   };
   const onUpload = async (file: File) => {
-    if (props.readOnly && file.type.startsWith("image/")) {
-      props.showNotice("只读模式不能上传落卡，先退出只读");
-      return;
-    }
-    if (!file.type.startsWith("image/") || props.boardId == null) {
+    // Classify first: empty-MIME .png must not slip past read-only.
+    const isImage = classifyImportFile(file.name, file.type) === "image";
+    if (props.readOnly && isImage) { props.showNotice("只读模式不能上传落卡，先退出只读"); return; }
+    if (!isImage || props.boardId == null) {
       setUploads((u) => [...u, { name: file.name, thumb: null, nodeId: null }]);
       return;
     }
     try {
-      const { dataBase64, mimeType } = await fileToBase64(file);
-      const { node } = await api.createNode({
-        boardId: props.boardId, kind: "image",
-        title: file.name.slice(0, 80), x: 0, y: 0, w: 288, h: 300,
-        color: "lime", data: {},
-      });
-      const up = await api.uploadImage({ nodeId: node.id, dataBase64, mimeType });
+      // Same compress + pre-card guard as canvas upload (v1.7.5).
+      const processed = await processImageFile(file);
+      const problem = imageUploadProblem(processed.dataBase64, processed.mimeType);
+      if (problem) { setError(problem); return; }
+      const { dataBase64, mimeType } = processed;
+      const { node } = await api.createNode({ boardId: props.boardId, kind: "image",
+        title: file.name.slice(0, 80), x: 0, y: 0, w: 288, h: 300, color: "lime", data: {} });
+      const up = await api.uploadImage({ nodeId: node.id, dataBase64, mimeType,
+        thumbBase64: processed.thumbBase64, thumbMimeType: processed.thumbMimeType });
       props.invalidate("ai-upload");
       setUploads((u) => [...u, { name: file.name, thumb: up.thumbUrl ?? up.imageUrl, nodeId: node.id }]);
       props.showNotice("图片已落到画布并引用到输入框");

@@ -47,9 +47,9 @@ export const BATCH_VARIANT_COUNT = 2;
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.7.4";
+export const APP_VERSION = "1.7.5";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "旧 WebView 新 API 守卫：剪贴板/指针捕获/尺寸观察/全屏/文件读取缺失时回退不崩";
+  "导入守卫一致性：不支持格式/超限/魔数不符在落卡前拒绝，不留空卡";

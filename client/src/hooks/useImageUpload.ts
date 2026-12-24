@@ -1,5 +1,5 @@
 import { api } from "../api";
-import { classifyImportFile } from "../lib/import-files";
+import { classifyImportFile, imageUploadProblem } from "../lib/import-files";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { processImageFile } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
@@ -38,13 +38,20 @@ export function useImageUpload(props: {
     file: File,
     opts?: { spot?: { x: number; y: number }; quiet?: boolean },
   ): Promise<boolean> => {
-    if (!file.type.startsWith("image/") && classifyImportFile(file.name, file.type) !== "image") {
-      if (!opts?.quiet) showNotice("请选择图片文件");
+    if (classifyImportFile(file.name, file.type) !== "image") {
+      if (!opts?.quiet) showNotice("只支持 PNG、JPEG、WebP 或 GIF 图片。");
       return false;
     }
     try {
       const processed = await processImageFile(file);
       const { dataBase64, mimeType } = processed;
+      // Reject oversize / renamed files before any card lands;
+      // the server checks the same things after creation.
+      const problem = imageUploadProblem(dataBase64, mimeType);
+      if (problem) {
+        if (!opts?.quiet) showNotice(problem, { kind: "error" });
+        return false;
+      }
       if (processed.note && !opts?.quiet) showNotice(`${processed.note}正在上传…`);
       let target = uploadTargetRef.current;
       if (target == null) {
@@ -73,13 +80,19 @@ export function useImageUpload(props: {
         // Card lands locally now; the upload mutation patches its image in when it returns (151).
         patchOrRefetch(patchBoard, invalidateBoard, { nodes: [node] });
       }
-      uploadImage.mutate({
-        nodeId: target,
-        dataBase64,
-        mimeType,
-        thumbBase64: processed.thumbBase64,
-        thumbMimeType: processed.thumbMimeType,
-      });
+      // Await so batch counts are honest: a failed upload is
+      // not "imported" (the mutation's onError shows retry).
+      try {
+        await uploadImage.mutateAsync({
+          nodeId: target,
+          dataBase64,
+          mimeType,
+          thumbBase64: processed.thumbBase64,
+          thumbMimeType: processed.thumbMimeType,
+        });
+      } catch {
+        return false;
+      }
       return true;
     } catch {
       if (!opts?.quiet) showNotice("读取图片失败，请换一张试试");

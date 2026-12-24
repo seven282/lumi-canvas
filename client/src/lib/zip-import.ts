@@ -1,4 +1,8 @@
 import { bytesToBase64 } from "@hatch/space-sdk/client";
+import {
+  IMPORT_AUDIO_MAX_BYTES, IMPORT_IMAGE_MAX_BYTES,
+  IMPORT_LOTTIE_MAX_BYTES, IMPORT_VIDEO_MAX_BYTES,
+} from "./import-files";
 // Stored-zip reader for our own asset packs (#493): entries are
 // uncompressed (zip-async), so local headers walk directly.
 /** Review18 #596 guards: entry count cap, duplicate names
@@ -36,6 +40,18 @@ export function parseStoredZip(buf: ArrayBuffer): Map<string, Uint8Array> {
     throw new Error("这不是 lumi 导出的资产包（没有可读条目），已拒绝导入");
   return out;
 }
+/** The 项目数据.json entry, capped like a plain project JSON
+ *  import (20MB): a 200MB ZIP must not smuggle an unbounded
+ *  JSON parse past the plain-file guard (v1.7.5 audit). */
+export const ZIP_PROJECT_JSON_MAX_BYTES = 20 * 1024 * 1024;
+export function zipProjectJsonText(entries: Map<string, Uint8Array>): string {
+  const entry = [...entries].find(([n]) => n.endsWith("项目数据.json"));
+  if (!entry) throw new Error("这个 ZIP 里没有项目数据.json，不是资产包");
+  if (entry[1].byteLength > ZIP_PROJECT_JSON_MAX_BYTES)
+    throw new Error("资产包里的项目数据.json 太大（上限 20MB），已拒绝导入，未新建画布");
+  return new TextDecoder().decode(entry[1]);
+}
+
 const IMAGE_MIME_BY_EXT: Record<string, string> = {
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
   webp: "image/webp", gif: "image/gif",
@@ -67,7 +83,15 @@ export async function backfillZipAssets(
     const ext = (n.imageFile.split(".").pop() ?? "").toLowerCase();
     if (n.imageFile && !img) failed++;
     else if (img) {
-      try {
+      // Per-entry cap before base64: one huge entry must not
+      // blow memory only for the server to reject it after.
+      const cap = n.kind === "audio" || n.imageFile.startsWith("audio/")
+        ? IMPORT_AUDIO_MAX_BYTES
+        : n.kind === "lottie" || n.imageFile.startsWith("lottie/")
+          ? IMPORT_LOTTIE_MAX_BYTES
+          : IMPORT_IMAGE_MAX_BYTES;
+      if (img.byteLength > cap) { failed++; }
+      else try {
         if (n.kind === "audio" || n.imageFile.startsWith("audio/")) {
           const mime = AUDIO_MIME_BY_EXT[ext];
           if (!mime || !uploadAudio) throw new Error("unsupported audio");
@@ -85,7 +109,8 @@ export async function backfillZipAssets(
     }
     const vid = n.videoFile ? entries.get(n.videoFile) : undefined;
     if (n.videoFile && !vid) failed++;
-    if (vid) {
+    if (vid && vid.byteLength > IMPORT_VIDEO_MAX_BYTES) failed++;
+    else if (vid) {
       try {
         await importVideo(targetId, bytesToBase64(vid),
           n.videoFile.endsWith(".webm") ? "video/webm" : "video/mp4");

@@ -1,6 +1,6 @@
 import { api } from "../api";
 import { fetchLottieText } from "../components/panels/AnimSections";
-import { planImportBatch, importGridSpot, isDotLottieFile } from "../lib/import-files";
+import { planImportBatch, importGridSpot, isDotLottieFile, IMPORT_LOTTIE_MAX_BYTES } from "../lib/import-files";
 import { t } from "../lib/i18n";
 import { sanitizeFileBase } from "../lib/primitives";
 import { blobText } from "../lib/compat";
@@ -57,7 +57,7 @@ export function useLottieAndImport(props: {
         if (!opts?.quiet) showNotice("请选择 Lottie JSON 文件（AE Bodymovin / LottieFiles 导出的 .json）");
         return false;
       }
-      if (file.size > 8 * 1024 * 1024) {
+      if (file.size > IMPORT_LOTTIE_MAX_BYTES) {
         if (!opts?.quiet) showNotice("Lottie 文件太大了，请选 8MB 以内的 JSON");
         return false;
       }

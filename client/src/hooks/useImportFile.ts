@@ -3,7 +3,7 @@ import { api } from "../api";
 import { clamp } from "../lib/primitives";
 import { blobArrayBuffer, blobText } from "../lib/compat";
 import { KIND_META } from "../lib/kind-meta";
-import { parseStoredZip, backfillZipAssets } from "../lib/zip-import";
+import { parseStoredZip, backfillZipAssets, zipProjectJsonText } from "../lib/zip-import";
 import type { Kind, StringMap } from "../lib/types";
 import { parseJsonCanvas, JSON_CANVAS_MAX_BYTES } from "../lib/json-canvas";
 import { isDotLottieFile } from "../lib/import-files";
@@ -42,9 +42,7 @@ export function useImportFile(props: {
         if (/\.zip$/i.test(file.name) || file.type === "application/zip") {
           if (file.size > 200 * 1024 * 1024) throw new Error("资产包 ZIP 太大（上限 200MB），已拒绝导入");
           zipEntries = parseStoredZip(await blobArrayBuffer(file));
-          const jsonEntry = [...zipEntries].find(([n]) => n.endsWith("项目数据.json"));
-          if (!jsonEntry) throw new Error("这个 ZIP 里没有项目数据.json，不是资产包");
-          projectText = new TextDecoder().decode(jsonEntry[1]);
+          projectText = zipProjectJsonText(zipEntries);
         }
         if (!zipEntries && file.size > IMPORT_MAX_BYTES) {
           throw new Error(`项目 JSON 太大（${(file.size / 1048576).toFixed(1)}MB），上限 20MB，已拒绝导入`);

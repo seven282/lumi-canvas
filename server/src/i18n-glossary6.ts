@@ -274,4 +274,11 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 整板读取不完整，已取消导出，避免备份残缺。检查网络后重试。=Whole-board read incomplete; export cancelled to avoid a partial backup. Check the network and retry.|项目较大，正在分页读取整板再导出…=Large project; paging in the whole board before exporting…|项目共=Project has |张卡，整板导出将分页读取，可能较慢…= cards; whole-board export will page in, may be slow…|大包建议在桌面端导出并选文件夹保存=large pack: export on desktop and pick a folder|警告：=Warning: |条音频没混入（= audio clips not mixed in (|），成片对应段无声=); those segments are silent|资产包条目超过=Asset pack entries exceed |个上限，已拒绝导入= cap; import refused|资产包条目名不合法，已拒绝导入=Asset pack entry name invalid; import refused|资产包已损坏（条目大小超出文件），已拒绝导入=Asset pack corrupt (entry size beyond file); import refused|资产包条目「=Asset pack entry "|」是压缩存储，本导入只支持 lumi 导出的未压缩资产包=" is compressed; only uncompressed lumi packs import|资产包有重名条目「=Asset pack has duplicate entry "|」，已拒绝导入，避免项目数据被顶替="; import refused so project data cannot be shadowed|项目已建好=project created|修好资产包后重新导入或在卡上手动补图=fix the pack and re-import, or add images on cards manually|网络抖动，=Network hiccup; retrying in |秒后重试等待…=s…|已在等待这一镜，不重复轮询…=Already waiting on this shot; not polling twice…|无字幕=No subtitles|未连音频=No audio linked|审查18：整板导出与数据安全修复=Review 18: whole-board export and data-safety fixes
 只读平移缩放看图复制，不改卡；演示逐张走卡。=Read-only pans, zooms, views and copies without editing; presentation walks card by card.
 旧 WebView 新 API 守卫：剪贴板/指针捕获/尺寸观察/全屏/文件读取缺失时回退不崩=Old-WebView API guards: clipboard, pointer capture, resize, fullscreen and file reads fall back instead of crashing
+导入守卫一致性：不支持格式/超限/魔数不符在落卡前拒绝，不留空卡=Import guard consistency: unsupported, oversize or mismatched files are rejected before landing, no empty cards
+只支持 PNG、JPEG、WebP 或 GIF 图片。=Only PNG, JPEG, WebP or GIF images are supported.
+图片太大了，请选 12MB 以内的图片。=Image too large; pick one under 12MB.
+图片数据损坏，或格式和扩展名对不上。=Image data is corrupt, or the format does not match the extension.
+只支持音频文件（MP3、WAV、M4A、OGG 等）。=Only audio files are supported (MP3, WAV, M4A, OGG, etc.).
+这个文件不是有效的音频，或格式和扩展名对不上。=This file is not valid audio, or the format does not match the extension.
+资产包里的项目数据.json 太大（上限 20MB），已拒绝导入，未新建画布=The project JSON inside the asset pack is too large (20MB cap); import refused, no board created
 `;

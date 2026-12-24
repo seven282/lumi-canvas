@@ -1,5 +1,6 @@
 import { api } from "../api";
 import { KIND_META } from "../lib/kind-meta";
+import { audioFamilyOfMime, audioUploadProblem, classifyImportFile, IMPORT_AUDIO_MAX_BYTES } from "../lib/import-files";
 import { formatDuration } from "../lib/node-utils";
 import { blobArrayBuffer, closeQuietly } from "../lib/compat";
 import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
@@ -35,11 +36,11 @@ export function useAudioUpload(props: {
       file: File,
       opts?: { spot?: { x: number; y: number }; quiet?: boolean },
     ): Promise<boolean> => {
-      if (!file.type.startsWith("audio/") && !/\.(mp3|wav|m4a|ogg|aac|flac|webm)$/i.test(file.name)) {
+      if (classifyImportFile(file.name, file.type) !== "audio") {
         if (!opts?.quiet) showNotice("请选择音频文件（MP3、WAV、M4A、OGG 等）");
         return false;
       }
-      if (file.size > 20 * 1024 * 1024) {
+      if (file.size > IMPORT_AUDIO_MAX_BYTES) {
         if (!opts?.quiet) showNotice("音频太大了，请选 20MB 以内的文件");
         return false;
       }
@@ -83,6 +84,26 @@ export function useAudioUpload(props: {
             el.src = objectUrl;
           });
         }
+        // Magic-byte guard before any card lands (renamed
+        // files used to leave an empty audio card behind).
+        const extMime: StringMap = {
+          mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4",
+          ogg: "audio/ogg", aac: "audio/aac", flac: "audio/flac",
+          webm: "audio/webm",
+        };
+        const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+        // A picker MIME outside the audio families (video/webm
+        // for a webm voice note) falls back to the extension so
+        // the magic check sees a declarable type.
+        const declaredMime = audioFamilyOfMime(file.type)
+          ? file.type
+          : extMime[ext] || file.type || "audio/mpeg";
+        const head = new Uint8Array(await blobArrayBuffer(file.slice(0, 16)));
+        const problem = audioUploadProblem(head, declaredMime);
+        if (problem) {
+          if (!opts?.quiet) showNotice(problem, { kind: "error" });
+          return false;
+        }
         let target = audioTargetRef.current;
         let created: CanvasNode | null = null;
         if (target == null) {
@@ -109,18 +130,10 @@ export function useAudioUpload(props: {
           markFreshNode(node.id);
         }
         const { dataBase64, mimeType } = await fileToBase64(file);
-        // Some Android pickers report no MIME type; infer from the
-        // extension so the server's magic-byte check sees the truth.
-        const extMime: StringMap = {
-          mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4",
-          ogg: "audio/ogg", aac: "audio/aac", flac: "audio/flac",
-          webm: "audio/webm",
-        };
-        const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
         const uploaded = await api.uploadAudio({
           nodeId: target,
           dataBase64,
-          mimeType: mimeType || file.type || extMime[ext] || "audio/mpeg",
+          mimeType: audioFamilyOfMime(mimeType) ? mimeType : declaredMime,
           fileName: file.name.slice(0, 120),
           durationSec: durationSec ? durationSec.toFixed(1) : "",
           waveform,

@@ -24,14 +24,21 @@ export async function collectDroppedFiles(dt: DataTransfer): Promise<File[]> {
     if (entry.isDirectory) {
       const reader = (entry as FileSystemDirectoryEntry).createReader();
       for (;;) {
+        if (out.length >= 400) break;
         const batch = await new Promise<FileSystemEntry[]>((resolve) =>
           reader.readEntries(resolve, () => resolve([])),
         );
-        if (batch.length === 0) break;
-        for (const child of batch) await walk(child, depth + 1);
+        if (batch.length === 0 || out.length >= 400) break;
+        for (const child of batch) {
+          if (out.length >= 400) break;
+          await walk(child, depth + 1);
+        }
       }
     }
   };
-  for (const entry of entries) await walk(entry, 0);
+  for (const entry of entries) {
+    if (out.length >= 400) break;
+    await walk(entry, 0);
+  }
   return out;
 }
