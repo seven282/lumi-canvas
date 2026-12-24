@@ -281,4 +281,5 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 只支持音频文件（MP3、WAV、M4A、OGG 等）。=Only audio files are supported (MP3, WAV, M4A, OGG, etc.).
 这个文件不是有效的音频，或格式和扩展名对不上。=This file is not valid audio, or the format does not match the extension.
 资产包里的项目数据.json 太大（上限 20MB），已拒绝导入，未新建画布=The project JSON inside the asset pack is too large (20MB cap); import refused, no board created
+导入守卫补齐钩子行为测试，CI 覆盖率门禁恢复=Import guards gain hook behaviour tests; CI coverage gate restored
 `;
