@@ -1,8 +1,5 @@
 // Adjustable editor layout (v1.7.7): panel sizes, collapsed
 // state, which content each side slot shows, and one-tap
-// presets. Layout is VIEW state: persisted locally, never in
-// undo. Phones keep the fixed stack + drawers (no free
-// layout on old Android WebViews).
 export type PanelContent =
   | "pool" | "preview" | "inspector" | "timeline"
   | "keyframe" | "script";

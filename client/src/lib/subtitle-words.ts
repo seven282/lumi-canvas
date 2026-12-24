@@ -1,8 +1,5 @@
 // Chinese subtitle word segmentation (v1.7.7): word-level
 // line breaking + karaoke highlight timing. Segmenter
-// where the WebView has it, guarded fallback otherwise
-// (old Android: punctuation/character chunking, never a
-// crash). Pure and unit-tested.
 import { wordSegments } from "./compat";
 
 export interface SubWord { text: string; start: number; end: number }

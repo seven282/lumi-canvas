@@ -1,9 +1,5 @@
 // Integer-tick editor time (v1.7.7): every clip start /
 // duration / cut / subtitle / transition time is an integer
-// tick internally; floats exist only at display/export edges.
-// TICKS_PER_SEC is divisible by every common frame rate
-// (24/25/30/48/50/60/120) and by 44.1kHz audio, so frame
-// snapping is exact integer maths with ONE rounding rule.
 export const TICKS_PER_SEC = 705_600;
 export const EDITOR_FPS = 30;
 

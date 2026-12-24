@@ -1,10 +1,5 @@
 // Editor command layer (v1.7.7): every edit — toolbar,
 // inspector, drag, AI assistant — is ONE command validated
-// here against the clip document. A command either commits
-// as a single batch update (one undo step) or is rejected
-// whole with a human reason; no half-applied state, and a
-// no-change command records nothing. Pure: callers apply
-// `updates` through the existing batch mutation.
 import { clipSeconds } from "./duration";
 import {
   durationFieldOf, quantizeSec, secToTicks, snapSecToFrame,

@@ -9,7 +9,7 @@ linked freely, with AI generation, timeline preview, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.7.7-blue)
+![version](https://img.shields.io/badge/version-1.7.8-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -146,7 +146,7 @@ and code/workflow export in one place.
   roll/ripple, split, ripple-delete, snap and link, transitions
   edit at the cut; QC/music/subtitle/smooth/export live in one
   large tools dialog — no second embedded timeline;
-  OTIO/FCPXML/SRT live under Export. v1.7.7 adds icon-only
+  OTIO/FCPXML/SRT live under Export. v1.7.8 adds icon-only
   chrome with tooltips, adjustable layout presets, integer-tick
   time with a command layer (AI edits share it, undoable),
   draggable transition segments, animation try-preview,

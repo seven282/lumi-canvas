@@ -1,7 +1,5 @@
 // Editor AI + speech (v1.7.7): AI edits dispatch through
 // the same command layer as the UI (source-tagged, undoable);
-// ASR/TTS go through the owner's BYOK endpoint server-side,
-// honestly unavailable without a configured key.
 import { useState } from "react";
 import { bytesToBase64 } from "@hatch/space-sdk/client";
 import { api } from "../api";

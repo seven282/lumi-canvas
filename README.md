@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.7.7-blue)
+![版本](https://img.shields.io/badge/version-1.7.8-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -108,7 +108,7 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   Roll/Ripple、分割、波纹删除、吸附联动，转场在切点
   编辑；质检/配乐/字幕/流畅/导出收进工具大弹窗，不再
   内嵌第二套时间线；OTIO/FCPXML/SRT 在「导出」里。
-  v1.7.7 图标化工具栏（悬停/长按看名称）、可调布局与
+  v1.7.8 图标化工具栏（悬停/长按看名称）、可调布局与
   预设、整数 tick 精确时间与命令层（AI 同命令可撤销）、
   转场片段拖动、动画预设试看、中文分词逐词高亮，
   自动字幕/配音走自己的模型 Key
