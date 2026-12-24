@@ -196,7 +196,13 @@ export function observeResize(el: Element, cb: () => void): () => void {
  *  storage-disabled WebViews, before any getItem try/catch runs. */
 export function browserStorage(): Storage | null {
   try {
-    return typeof window === "undefined" ? null : window.localStorage;
+    if (typeof window === "undefined") return null;
+    const storage = window.localStorage;
+    // A present-but-broken storage object (sandboxed frame,
+    // storage-disabled WebView) must read as absent, not crash
+    // on the first getItem.
+    return storage && typeof storage.getItem === "function"
+      ? storage : null;
   } catch {
     return null;
   }

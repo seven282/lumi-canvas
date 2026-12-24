@@ -47,9 +47,9 @@ export const BATCH_VARIANT_COUNT = 2;
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.7.8";
+export const APP_VERSION = "1.7.9";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "编辑器图标化与可调布局，整数 tick 命令层，AI 同命令剪辑";
+  "覆盖率补齐 95%：动画/命令/播放/菜单/成片导出行为测试";

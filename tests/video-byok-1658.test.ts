@@ -7,9 +7,11 @@ import { describe, expect, test } from "bun:test";
 import {
   VIDEO_ADAPTERS,
   callVideoVendor,
+  downloadVideo,
   isVideoProvider,
   type VideoGenInput,
 } from "../server/src/video-byok";
+import { ByokError } from "../server/src/ai-byok";
 import { VIDEO_PROVIDER_PRESETS, isVideoProviderKey } from "../client/src/lib/ai-models";
 
 const img = (tag: string) => ({ base64: `QUJD${tag}`, mime: "image/png" });
@@ -199,5 +201,146 @@ describe("图生视频适配层 v1.6.58", () => {
     expect(seenAuth).toBe("Bearer sk-test-key");
     expect(seenBody).toContain(input.refs[0]!.base64);
     expect(adapter.parseCreate(payload)).toBe("task-1");
+  });
+});
+
+describe("视频厂商守卫调用错误路径", () => {
+  const config = {
+    baseUrl: "https://video.example.com/v1",
+    model: "m", apiKey: "sk-test",
+  };
+  const req = {
+    url: "https://video.example.com/v1/videos",
+    method: "POST" as const,
+    headers: { Authorization: "Bearer sk-test" },
+    body: "{}",
+  };
+  const jsonRes = (status: number) => ({
+    ok: status < 300, status,
+    headers: { get: () => "application/json" },
+    text: async () => JSON.stringify({ id: "t1" }),
+    json: async () => ({ id: "t1" }),
+  });
+
+  test("无 Key / 坏地址在请求前拒绝", async () => {
+    let calls = 0;
+    const fetchFn = async () => { calls++; return jsonRes(200); };
+    await expect(callVideoVendor(
+      { ...config, apiKey: "  " }, req, { fetchFn },
+    )).rejects.toThrow("video:no-key");
+    await expect(callVideoVendor(
+      { ...config, baseUrl: "http://video.example.com" },
+      req, { fetchFn },
+    )).rejects.toBeInstanceOf(ByokError);
+    expect(calls).toBe(0);
+  });
+
+  test("超时/中断/连不上映射为可行动错误码", async () => {
+    const boom = (name: string) => async () => {
+      const e = new Error(name);
+      e.name = name;
+      throw e;
+    };
+    await expect(callVideoVendor(config, req,
+      { fetchFn: boom("TimeoutError") }))
+      .rejects.toThrow("video:timeout");
+    await expect(callVideoVendor(config, req,
+      { fetchFn: boom("AbortError") }))
+      .rejects.toThrow("video:timeout");
+    await expect(callVideoVendor(config, req,
+      { fetchFn: boom("TypeError") }))
+      .rejects.toThrow("video:unreachable");
+  });
+
+  test("401/403 是 auth、其余是 http，状态码保留", async () => {
+    for (const [status, code] of
+      [[401, "auth"], [403, "auth"], [500, "http"]] as const) {
+      const err = await callVideoVendor(config, req, {
+        fetchFn: async () => jsonRes(status),
+      }).catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(ByokError);
+      expect((err as ByokError).code).toBe(code);
+      expect((err as ByokError).status).toBe(status);
+      expect((err as Error).message).not.toContain("sk-test");
+    }
+  });
+});
+
+describe("成片下载守卫错误路径", () => {
+  const resolveFn = async () => ["93.184.216.34"];
+  const mp4 = () => {
+    const b = new Uint8Array(16);
+    b.set([0, 0, 0, 24], 0);
+    b.set([102, 116, 121, 112], 4);
+    return b;
+  };
+
+  test("坏 URL / 非 https / 内网在请求前拒绝", async () => {
+    let calls = 0;
+    const fetchFn = (async () => {
+      calls++;
+      return new Response(mp4(), { status: 200 });
+    }) as unknown as typeof fetch;
+    await expect(downloadVideo("不是地址",
+      { fetchFn, resolveFn })).rejects.toThrow("video:bad-url");
+    await expect(downloadVideo("http://vendor.example.com/v.mp4",
+      { fetchFn, resolveFn })).rejects.toThrow("video:unsafe-url");
+    await expect(downloadVideo("https://127.0.0.1/v.mp4",
+      { fetchFn, resolveFn })).rejects.toThrow("video:unsafe-url");
+    expect(calls).toBe(0);
+  });
+
+  test("重定向无 location / 超过跳数拒绝", async () => {
+    const noLoc = (async () =>
+      new Response(null, { status: 302 })) as unknown as typeof fetch;
+    await expect(downloadVideo(
+      "https://vendor.example.com/v.mp4",
+      { fetchFn: noLoc, resolveFn },
+    )).rejects.toThrow("video:redirect-unsafe");
+    let hops = 0;
+    const loop = (async () => {
+      hops++;
+      return new Response(null, {
+        status: 302,
+        headers: { location: "https://vendor.example.com/next" },
+      });
+    }) as unknown as typeof fetch;
+    await expect(downloadVideo(
+      "https://vendor.example.com/v.mp4",
+      { fetchFn: loop, resolveFn },
+    )).rejects.toThrow("video:redirect-unsafe");
+    expect(hops).toBe(4);
+  });
+
+  test("下载失败状态与非视频魔数拒绝，WebM 放行", async () => {
+    const fail = (async () =>
+      new Response("no", { status: 502 })) as unknown as typeof fetch;
+    await expect(downloadVideo(
+      "https://vendor.example.com/v.mp4",
+      { fetchFn: fail, resolveFn },
+    )).rejects.toThrow("video:download-failed:502");
+    const down = (async () => {
+      throw new Error("socket");
+    }) as unknown as typeof fetch;
+    await expect(downloadVideo(
+      "https://vendor.example.com/v.mp4",
+      { fetchFn: down, resolveFn },
+    )).rejects.toThrow("video:download-failed");
+    const html = (async () =>
+      new Response("<html>not video</html>",
+        { status: 200 })) as unknown as typeof fetch;
+    await expect(downloadVideo(
+      "https://vendor.example.com/v.mp4",
+      { fetchFn: html, resolveFn },
+    )).rejects.toThrow("video:not-video");
+    const webm = new Uint8Array(
+      [0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4]);
+    const ok = (async () =>
+      new Response(webm, { status: 200 })) as unknown as typeof fetch;
+    const out = await downloadVideo(
+      "https://vendor.example.com/v.webm",
+      { fetchFn: ok, resolveFn });
+    expect(out.contentType).toBe("video/webm");
+    expect(out.bytes.length).toBe(8);
   });
 });

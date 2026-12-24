@@ -11,6 +11,8 @@ import { callAction } from "./action-call";
 import { Actions } from "../server/src/actions";
 import { setByokFetchForTest } from "../server/src/ai-byok";
 import { capAddresses, privilegedHandlers } from "../server/src/privileged";
+import { selectStaleRetention } from
+  "../server/src/board-retention-select";
 
 function makeCtx(viewer: unknown = { role: "owner", isOwner: true }) {
   const sqlite = new Database(":memory:");
@@ -291,3 +293,78 @@ describe("privileged DNS", () => {
     expect(out.addresses.length).toBeGreaterThan(0);
   });
 });
+
+function makeDb() {
+  const sqlite = new Database(":memory:");
+  applyMigrations(sqlite);
+  const db = drizzle(sqlite);
+  return { sqlite, ctx: { db: () => db } as never };
+}
+
+describe("retention 过期行选择", () => {
+  test("cardTemplates 超上限只取最旧 excess 行", async () => {
+    const { sqlite, ctx } = makeDb();
+    for (let i = 1; i <= 5; i++)
+      sqlite.exec(
+        `INSERT INTO card_templates
+           (name, kind, created_at, updated_at)
+         VALUES ('模板${i}', 'shot', ${1000 + i}, ${1000 + i})`);
+    const stale = await selectStaleRetention(
+      ctx, "cardTemplates", 3);
+    expect(stale.map((r) => r.name)).toEqual(["模板1", "模板2"]);
+    expect(await selectStaleRetention(ctx, "cardTemplates", 5))
+      .toEqual([]);
+    expect(await selectStaleRetention(ctx, "cardTemplates", 99))
+      .toEqual([]);
+  });
+
+  test("trashItems 按项目分桶、整板行不参与", async () => {
+    const { sqlite, ctx } = makeDb();
+    sqlite.exec(
+      `INSERT INTO boards (id, name, created_at, updated_at)
+       VALUES (1, '甲', 1, 1), (2, '乙', 1, 1)`);
+    // Board 1: 4 node rows (cap 2 -> 2 stale) + 1 board row
+    // (excluded). Board 2: 2 rows (at cap). Null bucket: 3.
+    let t = 1000;
+    const ins = (board: string, kind: string, title: string) =>
+      sqlite.exec(
+        `INSERT INTO trash_items
+           (board_id, kind, title, payload, created_at)
+         VALUES (${board}, '${kind}', '${title}', '{}', ${t++})`);
+    ins("1", "nodes", "甲1"); ins("1", "nodes", "甲2");
+    ins("1", "nodes", "甲3"); ins("1", "nodes", "甲4");
+    ins("1", "board", "整板");
+    ins("2", "nodes", "乙1"); ins("2", "nodes", "乙2");
+    ins("NULL", "nodes", "无1"); ins("NULL", "nodes", "无2");
+    ins("NULL", "nodes", "无3");
+    const stale = await selectStaleRetention(ctx, "trashItems", 2);
+    expect(stale.map((r) => r.title).sort())
+      .toEqual(["无1", "甲1", "甲2"]);
+    // Payload rides along only for rows being deleted.
+    expect(stale[0]?.payload).toBe("{}");
+  });
+
+  test("generations 按 board/detached 合并分桶", async () => {
+    const { sqlite, ctx } = makeDb();
+    sqlite.exec(
+      `INSERT INTO boards (id, name, created_at, updated_at)
+       VALUES (1, '甲', 1, 1)`);
+    let t = 2000;
+    const ins = (board: string, detached: string, key: string) =>
+      sqlite.exec(
+        `INSERT INTO generations
+           (board_id, detached_board_id, image_blob_key,
+            instruction, created_at)
+         VALUES (${board}, ${detached}, '${key}', '画小鹿', ${t++})`);
+    // Bucket 1 (live + detached reattach to same bucket): 3.
+    ins("1", "NULL", "g1"); ins("NULL", "1", "g2");
+    ins("1", "NULL", "g3");
+    // Null bucket: 2 (at cap 2, none stale).
+    ins("NULL", "NULL", "g4"); ins("NULL", "NULL", "g5");
+    const stale = await selectStaleRetention(ctx, "generations", 2);
+    expect(stale.map((r) => r.imageBlobKey)).toEqual(["g1"]);
+    expect(await selectStaleRetention(ctx, "generations", 3))
+      .toEqual([]);
+  });
+});
+

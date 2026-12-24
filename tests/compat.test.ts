@@ -275,6 +275,13 @@ describe("旧 WebView 新 API 守卫 v1.7.4", () => {
     await withGlobal("window", { localStorage: storage }, () => {
       expect(browserStorage()).toBe(storage as unknown as Storage);
     });
+    // Present but broken (no getItem): reads as absent.
+    await withGlobal("window", { localStorage: {} }, () => {
+      expect(browserStorage()).toBeNull();
+    });
+    await withGlobal("window", { localStorage: null }, () => {
+      expect(browserStorage()).toBeNull();
+    });
     expect(() => clearBootCaches(null)).not.toThrow();
     expect(() => clearBootCaches(undefined)).not.toThrow();
   });

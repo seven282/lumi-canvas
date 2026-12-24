@@ -459,3 +459,135 @@ describe("图片编辑落卡补丁", () => {
     }
   });
 });
+
+describe("命令层 speed/subtitle/transition/AI 解析", () => {
+  const docs = clipDocsOf([1, 2, 3].map((i) => shot(i)));
+
+  test("roll 滚过头整笔拒绝", () => {
+    const r = runEditCommand(docs,
+      { type: "roll", clipId: 2, deltaSec: 2.8 });
+    expect(r.ok).toBe(false);
+    expect(r.updates).toEqual([]);
+    expect(r.reason).toContain("too short");
+    const back = runEditCommand(docs,
+      { type: "roll", clipId: 2, deltaSec: -2.8 });
+    expect(back.ok).toBe(false);
+  });
+
+  test("speed 区间校验与落值", () => {
+    const ok = runEditCommand(docs,
+      { type: "speed", clipId: 1, speed: 1.5 });
+    expect(ok.ok).toBe(true);
+    expect(ok.updates[0]?.patch.clipSpeed).toBe("1.5");
+    for (const speed of [0.1, 3.5, Number.NaN]) {
+      const bad = runEditCommand(docs,
+        { type: "speed", clipId: 1, speed });
+      expect(bad.ok).toBe(false);
+      expect(bad.reason).toContain("0.25–3");
+    }
+    expect(runEditCommand(docs,
+      { type: "speed", clipId: 1, speed: 0.25 }).ok).toBe(true);
+    expect(runEditCommand(docs,
+      { type: "speed", clipId: 1, speed: 3 }).ok).toBe(true);
+  });
+
+  test("subtitle 时间窗校验（补丁与存量合并判断）", () => {
+    const ok = runEditCommand(docs, {
+      type: "subtitle", clipId: 1,
+      patch: { subtitleStartSec: "0.5", subtitleEndSec: "2.5" },
+    });
+    expect(ok.ok).toBe(true);
+    expect(ok.updates[0]?.patch.subtitleEndSec).toBe("2.5");
+    for (const patch of [
+      { subtitleStartSec: "-1", subtitleEndSec: "2" },
+      { subtitleStartSec: "2", subtitleEndSec: "2" },
+      { subtitleStartSec: "0", subtitleEndSec: "99" },
+    ]) {
+      const bad = runEditCommand(docs,
+        { type: "subtitle", clipId: 1, patch });
+      expect(bad.ok).toBe(false);
+      expect(bad.reason).toContain("Subtitle");
+    }
+    // Stored window participates when the patch is partial.
+    const stored = clipDocsOf([shot(1,
+      { subtitleStartSec: "2.5", subtitleEndSec: "2.8" })]);
+    expect(runEditCommand(stored, {
+      type: "subtitle", clipId: 1,
+      patch: { subtitleEndSec: "2" },
+    }).ok).toBe(false);
+  });
+
+  test("transition 时长校验与 patch 直通", () => {
+    const ok = runEditCommand(docs, {
+      type: "transition", clipId: 2,
+      patch: { transition: "叠化", transitionDurSec: "0.6" },
+    });
+    expect(ok.ok).toBe(true);
+    expect(ok.updates[0]?.patch.transition).toBe("叠化");
+    for (const dur of ["0.05", "2.5", "abc"]) {
+      expect(runEditCommand(docs, {
+        type: "transition", clipId: 2,
+        patch: { transitionDurSec: dur },
+      }).ok).toBe(false);
+    }
+    const patch = runEditCommand(docs, {
+      type: "patch", clipId: 3, patch: { clipAnimIn: "fade-in" },
+    });
+    expect(patch.ok).toBe(true);
+    expect(patch.updates[0]?.patch.clipAnimIn).toBe("fade-in");
+    // Same value again is a noop (no undo step).
+    const withAnim = clipDocsOf([shot(1,
+      { clipAnimIn: "fade-in" })]);
+    expect(runEditCommand(withAnim, {
+      type: "patch", clipId: 1, patch: { clipAnimIn: "fade-in" },
+    }).noop).toBe(true);
+  });
+
+  test("move 同位 noop、越界钳制", () => {
+    expect(runEditCommand(docs,
+      { type: "move", clipId: 2, toIndex: 1 }).noop).toBe(true);
+    const clamped = runEditCommand(docs,
+      { type: "move", clipId: 1, toIndex: 99 });
+    expect(clamped.updates.find((u) => u.id === 1)?.patch.seq)
+      .toBe("3");
+    const negative = runEditCommand(docs,
+      { type: "move", clipId: 3, toIndex: -5 });
+    expect(negative.updates.find((u) => u.id === 3)?.patch.seq)
+      .toBe("1");
+  });
+
+  test("parseAiCommands 全类型与坏输入", () => {
+    const cmds = parseAiCommands(JSON.stringify([
+      { type: "speed", clipId: 1, speed: 2 },
+      { type: "move", clipId: 2, toIndex: 0 },
+      { type: "subtitle", clipId: 1,
+        patch: { subtitleText: "你好", subtitleEndSec: 2.5,
+          nested: { x: 1 }, flag: true } },
+      { type: "transition", clipId: 2,
+        patch: { transitionDurSec: "0.6" } },
+      { type: "patch", clipId: 3, patch: { clipSpeed: "1.25" } },
+      { type: "trim", clipId: "x", durSec: 2 },
+      { type: "unknown", clipId: 1 },
+      null, "junk", 42,
+      { type: "subtitle", clipId: 1, patch: "nope" },
+    ]));
+    expect(cmds.map((c) => c.type)).toEqual(
+      ["speed", "move", "subtitle", "transition", "patch"]);
+    const sub = cmds[2];
+    expect(sub?.type === "subtitle" && sub.patch)
+      .toEqual({ subtitleText: "你好", subtitleEndSec: "2.5" });
+    // Parsed commands face the same validation as UI commands.
+    for (const c of cmds)
+      expect(runEditCommand(docs, c, "ai").source).toBe("ai");
+    expect(parseAiCommands("[{\"type\":")).toEqual([]);
+    expect(parseAiCommands("```json\n{\"not\":\"array\"}\n```"))
+      .toEqual([]);
+    expect(parseAiCommands("")).toEqual([]);
+    // Cap: at most 24 commands per reply.
+    const many = parseAiCommands(JSON.stringify(
+      Array.from({ length: 30 }, (_, i) => (
+        { type: "trim", clipId: i + 1, durSec: 2 }))));
+    expect(many.length).toBe(24);
+  });
+});
+
