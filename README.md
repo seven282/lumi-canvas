@@ -7,7 +7,7 @@
 AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.7.6-blue)
+![版本](https://img.shields.io/badge/version-1.7.7-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -107,7 +107,11 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
   剪辑、不回填成片段或成片卡），矩形片段左右裁剪、
   Roll/Ripple、分割、波纹删除、吸附联动，转场在切点
   编辑；质检/配乐/字幕/流畅/导出收进工具大弹窗，不再
-  内嵌第二套时间线；OTIO/FCPXML/SRT 在「导出」里
+  内嵌第二套时间线；OTIO/FCPXML/SRT 在「导出」里。
+  v1.7.7 图标化工具栏（悬停/长按看名称）、可调布局与
+  预设、整数 tick 精确时间与命令层（AI 同命令可撤销）、
+  转场片段拖动、动画预设试看、中文分词逐词高亮，
+  自动字幕/配音走自己的模型 Key
 - 流畅工具：属性关键帧（位置/缩放/旋转/透明度/蒙版）、
   贝塞尔缓动曲线编辑、速度关键帧曲线变速、吸附切点、
   画中画轨与蒙版转场预设、补帧/运动模糊开关、导出帧率
@@ -164,7 +168,7 @@ server/src/
                        nodes-clone/nodes-edges/media/generation/
                        generation-place/library/ai/ai-ui/bookmarks/
                        subject-assets/subject-aux/ops/ops-trash/
-                       ai-models/import-cards/video-gen/video-final/i18n，共 84 个 action），viewer 角色
+                       ai-models/import-cards/video-gen/video-final/i18n，共 85 个 action），viewer 角色
                        写守卫在此包裹
   schema.ts            Drizzle 数据模型（见下）
   shared*.ts / core.ts 校验、限流、日志脱敏与服务端纯逻辑
@@ -201,7 +205,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 - **文件上限**：全仓源文件 ≤600 行，目录护栏同步收紧
   到 600，棘轮只降不升。
 - **类型安全**：TypeScript strict + noUncheckedIndexedAccess
-  等全开；84 个 action 全部有 Zod 请求/响应 schema，
+  等全开；85 个 action 全部有 Zod 请求/响应 schema，
   客户端经 `client/src/api.ts` 类型化调用。
 - **安全**：上传魔数校验、坐标/blob key 边界校验、导出转义
   与 CSV 公式注入中和、外链打开策略（只允许 http/https/
@@ -231,7 +235,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 | --- | --- |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | 生产工程化总览（规范/类型/覆盖率/预算/安全/可观测） |
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | 组件工程化规范（目录、组件库、令牌、护栏、拆分记录） |
-| [`docs/API.md`](docs/API.md) | API 文档（自动生成，84 个 action，勿手改） |
+| [`docs/API.md`](docs/API.md) | API 文档（自动生成，85 个 action，勿手改） |
 | [`docs/I18N.md`](docs/I18N.md) | 中英文双语实现与词表维护 |
 | [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md) | 数据库迁移模型（外键/CHECK/乐观锁） |
 | [`docs/E2E.md`](docs/E2E.md) | 端到端路径与行为测试说明 |

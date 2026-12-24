@@ -31,3 +31,17 @@ export interface EditorTools {
   edges: { id: number; fromId: number; toId: number }[];
 }
 export type { EditorClip, StudioAction };
+
+/** Proxy preview quality: full / half / quarter frame. */
+export type ProxyQuality = "full" | "half" | "quarter";
+export const PROXY_LABEL: Record<ProxyQuality, string> = {
+  full: "全", half: "半", quarter: "四分之一",
+};
+/** Clip-type colour pair classes (tokens.css --ed-*): pool
+ *  cards and timeline clips of one type share the colour. */
+export const TYPE_CLS: Record<string, string> = {
+  video: "bg-ed-video-soft text-ed-video",
+  subtitle: "bg-ed-subtitle-soft text-ed-subtitle",
+  audio: "bg-ed-audio-soft text-ed-audio",
+  trans: "bg-ed-trans-soft text-ed-trans",
+};

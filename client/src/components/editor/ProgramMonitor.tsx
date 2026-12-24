@@ -1,18 +1,23 @@
-// Program monitor: the stage box carries the project
-// aspect-ratio and fills the limiting stage dimension, so a
-// vertical clip in a landscape project still fills the frame
-// height. Aspect + fit controls live in ONE grouped row under
-// the transport (never split across wrapped rows). Fit modes:
-// contain (default) / cover / blurred background.
+// Program monitor (v1.7.7 icon chrome): aspect fills the
+// limiting stage dimension; transport is icon-only (frame
+// step / solid play-pause / proxy quality / fullscreen),
+// numbers stay (aspect, fps, timecode). Subtitle sits in
+// the safe area with NO background bar, word-highlighted.
 import {
-  ChevronLeft, ChevronRight, Maximize, Pause, Play, Volume2,
+  Crop, Droplets, Frame, Gauge, Maximize, Maximize2, Pause,
+  Play, Proportions, SkipBack, SkipForward, StepBack,
+  StepForward, Volume2,
 } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { animStyleAt, clipAnimStyle } from "../../lib/editor-anim";
 import {
   ASPECTS, SUBTITLE_TEXT_SHADOW, stageBoxSize, subtitleBottomPct,
   type AspectInfo, type AspectKey,
-}
-  from "../../lib/editor-model";
+} from "../../lib/editor-model";
+import { EDITOR_FPS, FRAME_SEC, timecodeSec }
+  from "../../lib/editor-tick";
+import { activeWordIndex, wordTimings }
+  from "../../lib/subtitle-words";
 import { CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode } from "../../lib/types";
 import { IconButton, ToggleChip } from "../ui/Button";
@@ -20,7 +25,10 @@ import { ScrollRow } from "../ui/ScrollRow";
 import { Slider } from "../ui/Toggles";
 import { resolveShotMedia } from "../../lib/shot-media";
 import { observeResize } from "../../lib/compat";
-import { filterCss, fmt, type EditorClip, type FitMode } from "./shared";
+import {
+  filterCss, fmt, PROXY_LABEL, type EditorClip, type FitMode,
+  type ProxyQuality,
+} from "./shared";
 
 export function ProgramMonitor(props: {
   sel: EditorClip | null; previewNode: CanvasNode | null;
@@ -32,20 +40,19 @@ export function ProgramMonitor(props: {
   volume: number; onVolume: (v: number) => void;
   videoRef: RefObject<HTMLVideoElement | null>;
   onFullscreen: () => void; readOnly: boolean;
+  proxy?: ProxyQuality; onProxy?: (q: ProxyQuality) => void;
+  /** Animation preset being try-previewed ("" = none). */
+  tryAnim?: string;
 }) {
   const sel = props.sel;
   const pv = props.previewNode;
   const pvMedia = pv ? resolveShotMedia(pv) : null;
-  // Editor preview is real video only: an image node (or a
-  // shot without a clip) previews as 缺失, never as a picture.
   const pvUrl = pvMedia?.hasVideo ? pvMedia.url : null;
   const fitCls = props.fit === "cover" ? "object-cover"
     : "object-contain";
-  // #585: no container-query units (old WebView drops them and
-  // the stage collapses). Measure the stage box in JS instead;
-  // observeResize: ResizeObserver where present, window resize fallback.
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState({ w: 0, h: 0 });
+  const [tryPhase, setTryPhase] = useState(0);
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -56,10 +63,44 @@ export function ProgramMonitor(props: {
     measure();
     return observeResize(el, measure);
   }, []);
+  // Try-preview loops the preset on the monitor until cleared.
+  useEffect(() => {
+    if (!props.tryAnim) return;
+    const t0 = Date.now();
+    const id = window.setInterval(() =>
+      setTryPhase(((Date.now() - t0) % 1200) / 1200), 50);
+    return () => window.clearInterval(id);
+  }, [props.tryAnim]);
   const stageBox = stageBoxSize(stageSize.w, stageSize.h,
     props.aspect.ratio);
+  const localSec = sel ? props.time - sel.start : 0;
+  const anim = props.tryAnim
+    ? animStyleAt(props.tryAnim, tryPhase)
+    : sel ? clipAnimStyle(sel.shot.data, localSec, sel.dur)
+      : { transform: "none", opacity: 1 };
+  const subStart = Number(sel?.shot.data.subtitleStartSec) || 0.2;
+  const subEnd = Number(sel?.shot.data.subtitleEndSec) ||
+    (sel?.dur ?? 0);
+  const words = sel?.subtitle
+    ? wordTimings(sel.subtitle, subStart, subEnd) : [];
+  const activeWord = activeWordIndex(words, localSec);
+  const proxy = props.proxy ?? "half";
+  const cycleProxy = () => props.onProxy?.(
+    proxy === "full" ? "half"
+      : proxy === "half" ? "quarter" : "full");
+  const proxyScale = proxy === "full" ? 1
+    : proxy === "half" ? 0.5 : 0.25;
   return (
-    <main className="flex min-h-0 min-w-0 u-mf flex-col gap-1 overflow-hidden p-2">
+    <main className="flex min-h-0 min-w-0 u-mf flex-col gap-1 overflow-hidden bg-surface p-2">
+      <div className="flex shrink-0 items-center gap-2 px-1">
+        <span className="text-xs tabular-nums text-dim">
+          {props.aspect.width > 0
+            ? `${props.aspect.width}×${props.aspect.height}`
+            : props.aspect.key} · {EDITOR_FPS}fps</span>
+        <span className="u-mf" />
+        <span className="text-xs tabular-nums text-dim">
+          {timecodeSec(props.time)} / {fmt(props.total)}</span>
+      </div>
       <div ref={stageRef} className="relative flex min-h-0 min-w-0 flex-1 u-cc overflow-hidden rounded-card bg-stage">
         <div aria-label={`节目监视器 ${props.aspect.key}`}
           className="relative max-h-full max-w-full shrink-0 overflow-hidden bg-stage"
@@ -75,9 +116,8 @@ export function ProgramMonitor(props: {
           )}
           <div className="absolute inset-0 flex u-cc"
             style={{ filter: sel ? filterCss(sel.shot.data) : "none",
-              transform: sel
-                ? `scale(${sel.shot.data.frameScale || 1}) translate(${sel.shot.data.frameX || 0}%, ${sel.shot.data.frameY || 0}%)`
-                : undefined }}>
+              opacity: anim.opacity,
+              transform: `${anim.transform} scale(${sel?.shot.data.frameScale || 1}) translate(${sel?.shot.data.frameX || 0}%, ${sel?.shot.data.frameY || 0}%)` }}>
             {pv ? (
               pvMedia?.hasVideo && pvMedia.url ? (
                 <video key={pv.id} src={pvMedia.url}
@@ -91,7 +131,11 @@ export function ProgramMonitor(props: {
                 src={sel.media.url}
                 poster={sel.media.poster ?? undefined}
                 className={`h-full w-full ${fitCls}`} playsInline
-                preload="metadata"
+                preload={proxy === "full" ? "auto" : "metadata"}
+                style={proxyScale < 1 ? {
+                  imageRendering: "auto",
+                  filter: `blur(${proxy === "quarter" ? 0.4 : 0.15}px)`,
+                } : undefined}
                 aria-label={`预览片段 ${sel.index + 1}`} />
             ) : (
               <p className="px-4 text-center text-sm text-dim">
@@ -109,14 +153,17 @@ export function ProgramMonitor(props: {
               className="pointer-events-none absolute inset-y-0 right-0 w-[14%] bg-danger-soft opacity-40" />
           </>)}
           {!pv && sel?.subtitle && (
-            <span data-i18n-ignore
+            <span data-i18n-ignore aria-label={sel.subtitle}
               className="pointer-events-none absolute left-1/2 w-max max-w-[92%] -translate-x-1/2 overflow-hidden text-ellipsis whitespace-nowrap text-center font-semibold"
               style={{ fontSize: `${Number(sel.shot.data.subtitleFontPx) || 13}px`,
                 color: sel.shot.data.subtitleColor || CONTENT_PAPER,
                 textShadow: SUBTITLE_TEXT_SHADOW,
                 WebkitTextStroke: "0.5px rgba(0,0,0,0.9)",
                 bottom: `${subtitleBottomPct(sel.shot.data)}%` }}>
-              {sel.subtitle}</span>
+              {words.length ? words.map((w, i) => (
+                <span key={i} className={i === activeWord
+                  ? "text-accent" : undefined}>{w.text}</span>
+              )) : sel.subtitle}</span>
           )}
           {pv && (
             <span className="absolute left-2 top-2 rounded bg-surface px-2 py-0.5 text-xs">
@@ -136,37 +183,60 @@ export function ProgramMonitor(props: {
       <ScrollRow label="播放控制" arrows={false} className="shrink-0"
         contentClassName="items-center gap-1 u-kids0 u-fl0">
         <IconButton size={44} aria-label="上一镜"
+          data-tooltip-text="上一镜"
           onClick={() => props.onSeek(
             Math.max(0, (sel?.start ?? 0) - 0.01))}>
-          <ChevronLeft size={ICON_SIZE.md} /></IconButton>
+          <SkipBack size={ICON_SIZE.md} /></IconButton>
+        <IconButton size={44} aria-label="上一帧"
+          data-tooltip-text="上一帧 ←"
+          onClick={() => props.onSeek(props.time - FRAME_SEC)}>
+          <StepBack size={ICON_SIZE.md} /></IconButton>
         <IconButton size={44}
           aria-label={props.playing ? "暂停预览" : "播放预览"}
+          data-tooltip-text={props.playing
+            ? "暂停预览 Space" : "播放预览 Space"}
           onClick={props.onToggle}>
-          {props.playing ? <Pause size={ICON_SIZE.md} />
-            : <Play size={ICON_SIZE.md} />}</IconButton>
+          {props.playing
+            ? <Pause size={ICON_SIZE.md} fill="currentColor" />
+            : <Play size={ICON_SIZE.md} fill="currentColor" />}
+        </IconButton>
+        <IconButton size={44} aria-label="下一帧"
+          data-tooltip-text="下一帧 →"
+          onClick={() => props.onSeek(props.time + FRAME_SEC)}>
+          <StepForward size={ICON_SIZE.md} /></IconButton>
         <IconButton size={44} aria-label="下一镜"
+          data-tooltip-text="下一镜"
           onClick={() => props.onSeek(
             Math.min(props.total, (sel?.start ?? 0) + (sel?.dur ?? 0)))}>
-          <ChevronRight size={ICON_SIZE.md} /></IconButton>
+          <SkipForward size={ICON_SIZE.md} /></IconButton>
         <span className="shrink-0 text-xs tabular-nums text-dim">
           {fmt(props.time)} / {fmt(props.total)}</span>
         <label className="flex shrink-0 items-center gap-1 u-xs-dim">
-          <Volume2 size={ICON_SIZE.xs} />
+          <Volume2 size={ICON_SIZE.xs} aria-hidden="true" />
           <Slider dense label="预览音量" min={0} max={1} step={0.05}
             value={props.volume} className="w-16"
             onChange={props.onVolume} />
         </label>
         <span className="u-mf" />
-        <ToggleChip size="sm" active={props.safe}
+        <IconButton size={36} active={props.safe}
           aria-pressed={props.safe} aria-label="安全框"
-          onClick={props.onSafe}>安全框</ToggleChip>
+          data-tooltip-text="安全框" onClick={props.onSafe}>
+          <Frame size={ICON_SIZE.sm} /></IconButton>
+        <ToggleChip size="sm" aria-label="代理清晰度"
+          aria-pressed={proxy !== "full"}
+          data-tooltip-text={`代理清晰度 ${PROXY_LABEL[proxy]}`}
+          onClick={cycleProxy}>
+          <Gauge size={ICON_SIZE.xs} />{PROXY_LABEL[proxy]}
+        </ToggleChip>
         <IconButton size={44} aria-label="全屏预览"
+          data-tooltip-text="全屏预览"
           onClick={props.onFullscreen}>
           <Maximize size={ICON_SIZE.md} /></IconButton>
       </ScrollRow>
       <ScrollRow label="画幅与适配" arrows={false} className="shrink-0"
         contentClassName="items-center gap-1 u-kids0 u-fl0">
-        <span className="shrink-0 u-xs-dim">画幅</span>
+        <Proportions size={ICON_SIZE.xs} aria-hidden="true"
+          className="shrink-0 text-dim" />
         <span className="flex shrink-0 items-center gap-1" role="group"
           aria-label="项目画幅">
           {ASPECTS.map((a) => (
@@ -179,12 +249,17 @@ export function ProgramMonitor(props: {
         </span>
         <span className="flex shrink-0 items-center gap-1" role="group"
           aria-label="画面适配">
-          {([["contain", "完整显示"], ["cover", "填满裁切"],
-            ["blur", "模糊背景"]] as const).map(([k, label]) => (
-            <ToggleChip key={k} size="sm" active={props.fit === k}
+          {([["contain", "完整显示", Maximize2],
+            ["cover", "填满裁切", Crop],
+            ["blur", "模糊背景", Droplets]] as const)
+            .map(([k, label, Icon]) => (
+            <IconButton key={k} size={36} active={props.fit === k}
               aria-pressed={props.fit === k}
               aria-label={`画面适配 ${label}`}
-              onClick={() => props.onFit(k)}>{label}</ToggleChip>
+              data-tooltip-text={label}
+              onClick={() => props.onFit(k)}>
+              <Icon size={ICON_SIZE.sm} />
+            </IconButton>
           ))}
         </span>
       </ScrollRow>
