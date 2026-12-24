@@ -171,3 +171,63 @@ describe("Templates/Inspector/ImageEditor 序列", () => {
     }, undefined, 4);
   }, 120000);
 });
+
+import { renderToString } from "react-dom/server";
+import {
+  AiEditDialog, KeyframePanel, ScriptPanel,
+} from "../client/src/components/editor/EditorPanels";
+import { editorClips } from "../client/src/lib/studio";
+
+describe("编辑器面板渲染", () => {
+  test("字幕稿/关键帧/AI 弹窗", () => {
+    const nodes = richNodes();
+    const shots = nodes.filter((n) => n.kind === "shot");
+    const clips = editorClips(shots, nodes);
+    expect(renderToString(
+      <ScriptPanel clips={clips} readOnly={false}
+        onUpdateShotData={() => {}} />,
+    )).toContain("字幕稿");
+    expect(renderToString(
+      <KeyframePanel sel={clips[0] ?? null} readOnly={false}
+        onUpdateShotData={() => {}} />,
+    )).toContain("变速");
+    expect(renderToString(
+      <AiEditDialog text="" busy={false} error=""
+        onText={() => {}} onClose={() => {}}
+        onRun={() => {}} onOpenAi={() => {}} />,
+    )).toContain("AI 剪辑");
+  });
+});
+
+import { EditorTimeline } from
+  "../client/src/components/editor/EditorTimeline";
+import { MediaPool } from
+  "../client/src/components/editor/MediaPool";
+import { ProgramMonitor } from
+  "../client/src/components/editor/ProgramMonitor";
+import { EditorInspector } from
+  "../client/src/components/editor/EditorInspector";
+
+describe("编辑器四区驱动", () => {
+  test("时间线/素材/监视器/检查器按钮真实点击", async () => {
+    const nodes = richNodes();
+    const shots = nodes.filter((n) => n.kind === "shot");
+    const clips = editorClips(shots, nodes);
+    const extra = {
+      clips, nodes, shots, total: 12, time: 1,
+      selId: clips[0]?.shot.id ?? null, selType: "clip",
+      sel: clips[0] ?? null, previewNode: shots[0] ?? null,
+      readOnly: false, px: 56, snap: true, link: true,
+      aspect: { key: "16:9", label: "16:9", w: 16, h: 9 },
+      fit: "contain", safe: true, playing: false,
+      proxy: "half", anim: null,
+    };
+    await drive95("EditorTimeline", EditorTimeline, extra,
+      undefined, 3);
+    await drive95("MediaPool", MediaPool, extra, undefined, 3);
+    await drive95("ProgramMonitor", ProgramMonitor, extra,
+      undefined, 3);
+    await drive95("EditorInspector", EditorInspector, extra,
+      undefined, 3);
+  }, 120000);
+});

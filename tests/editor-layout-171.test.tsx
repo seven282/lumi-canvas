@@ -110,8 +110,9 @@ describe("五区布局收口与面板折叠", () => {
     const html = workspace();
     expect(html).toContain('aria-label="折叠素材区"');
     expect(html).toContain('aria-label="折叠属性区"');
-    expect(html).toContain("md:w-52");
-    expect(html).toContain("md:w-60");
+    expect(html).toContain("width:208px");
+    expect(html).toContain("width:240px");
+    expect(html).toContain("拖动调整素材区宽度");
     expect(html).toContain("min-h-0 min-w-0 flex-1 overflow-hidden");
     expect(html).not.toContain("专业剪辑");
   });
@@ -128,9 +129,9 @@ describe("五区布局收口与面板折叠", () => {
     expect(tabsAt).toBeGreaterThan(-1);
     expect(scrollAt).toBeGreaterThan(tabsAt);
     expect(html).toContain("shrink-0 px-2 pt-2");
-    expect(html).toContain("grid grid-cols-2 gap-1");
-    expect(html).toContain("whitespace-nowrap");
-    // First slider row keeps its full label on one line.
+    expect(html).toContain("grid grid-cols-4 gap-1");
+    expect(html).toContain("truncate pt-1.5");
+    // First slider row label lives in tooltip/aria (icon chrome).
     expect(html).toContain("时长（秒）");
   });
 });
@@ -169,8 +170,8 @@ describe("预览：比例唯一、填高、字幕安全区", () => {
         onSeek={() => {}} volume={0.8} onVolume={() => {}}
         videoRef={{ current: null }}
         onFullscreen={() => {}} readOnly={false} />);
-    const at = html.indexOf("周末愉快，lumi 先去玩啦");
-    const span = html.slice(html.lastIndexOf("<span", at), at);
+    const at = html.indexOf("bottom:8%");
+    const span = html.slice(html.lastIndexOf("<span", at), at + 20);
     expect(span).toContain("bottom:8%");
     expect(span).toContain("text-shadow");
     expect(span).not.toContain("bg-");
@@ -197,19 +198,18 @@ describe("预览：比例唯一、填高、字幕安全区", () => {
   });
 });
 
-describe("左侧分镜列表行单行", () => {
-  test("缩略图+标题+时长一行，文字截断不换行", () => {
+describe("左侧分镜缩略图网格单行名", () => {
+  test("缩略图网格+时长角标+单行名截断", () => {
     const clips = editorClips(shots, shots);
     const html = renderToString(
       <MediaPool nodes={shots} sel={clips[3]!} clips={clips}
         readOnly={false} onPreviewNode={() => {}}
         onApply={() => {}} onPickClip={() => {}}
         onUpdateShotData={() => {}} />);
-    expect(html).toContain("flex flex-col gap-0.5");
-    expect(html).not.toContain("grid grid-cols-2 gap-1.5");
-    expect(html).toContain("block truncate text-xs");
-    expect(html).toContain("whitespace-nowrap");
-    expect(html).toContain("h-11 w-8 shrink-0");
+    expect(html).toContain("grid grid-cols-2 gap-1.5");
+    expect(html).toContain("block truncate px-1.5 pt-1 text-xs");
+    expect(html).toContain("h-14 w-full object-cover");
+    expect(html).toContain('data-tooltip-text="分镜"');
     expect(html).toContain("p1.png");
   });
 });

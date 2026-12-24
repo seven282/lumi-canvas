@@ -199,3 +199,121 @@ describe("useImageEditor 保存与应用", () => {
     }
   }, 60000);
 });
+
+import { makeEditorPatchers } from
+  "../client/src/hooks/useImageEditorSave";
+
+describe("makeEditorPatchers 落卡", () => {
+  test("link/patchCreated/patchSelf 真实回调", async () => {
+    const patches: unknown[] = [];
+    await mountHook95(useImageEditor as Fn, editorProps());
+    setProbeFetch(async () => ({ data: {
+      edge: { id: 9, boardId: 1, fromId: 1, toId: 2, label: "源" },
+      created: true,
+    } }));
+    const p = makeEditorPatchers({
+      node, locked: false,
+      onClose: () => {}, showNotice: () => {},
+      invalidate: () => {},
+      patchBoard: ((fn: (old: unknown) => unknown) => {
+        patches.push(fn({
+          nodes: richNodes(), edges: [], rev: 1,
+          totalNodes: 4, totalEdges: 0, truncated: false,
+        }));
+        return true;
+      }) as never,
+      onSelectNode: () => {},
+    });
+    const link = await p.linkNewCard(1, 2, "源");
+    expect(link.linked).toBe(true);
+    p.patchCreatedCard(node, null, link);
+    p.patchSelfUpload({
+      imageUrl: "./blobs/x", thumbUrl: null,
+      imageBlobKey: "k", thumbBlobKey: null, updatedAt: "",
+    } as never);
+    expect(patches.length).toBe(2);
+    setProbeFetch(null);
+  });
+});
+
+import { useStudioActions } from
+  "../client/src/hooks/useStudioActions";
+import { usePresence } from "../client/src/hooks/usePresence";
+import { el, flush, mount, runTimers } from "./probe-harness";
+
+describe("演播室动作与退出动画", () => {
+  test("studio actions 真实回调", async () => {
+    const h = await mountHook95(
+      useStudioActions as Fn,
+      { nodes: richNodes(), readOnly: false },
+    );
+    const run = h.value() as unknown as
+      ReturnType<typeof useStudioActions>;
+    const nodes = richNodes();
+    const shotNode = nodes.find((n) => n.kind === "shot") ?? node;
+    run("open-timeline", shotNode);
+    run("smart-subtitles", shotNode);
+    run("subtitle-style", shotNode);
+    run("publish-check", shotNode);
+    run("move-right", shotNode, shotNode);
+    expect(h.notices.length).toBeGreaterThan(0);
+    h.dispose();
+  });
+  test("usePresence 关闭后卸载", async () => {
+    let open = true;
+    let state = "";
+    function Probe() {
+      const p = usePresence(open, 10);
+      state = `${p.mounted}/${p.leaving}`;
+      return el("div", {});
+    }
+    const { probe, dispose } = mount(el(Probe, {}));
+    try {
+      await flush(); probe.render();
+      expect(state).toBe("true/false");
+      open = false;
+      probe.render();
+      await flush(); probe.render();
+      runTimers();
+      await flush(); probe.render();
+      expect(state).toBe("false/false");
+    } finally {
+      dispose();
+    }
+  });
+});
+
+import { saveEditorAnnotations } from
+  "../client/src/hooks/useImageEditorSave";
+
+describe("saveEditorAnnotations", () => {
+  test("busy 时直接返回；空标注诚实提示", async () => {
+    const notices: string[] = [];
+    const props = {
+      node, locked: false,
+      onClose: () => {},
+      showNotice: (m: string) => notices.push(m),
+      invalidate: () => {},
+      patchBoard: (() => true) as never,
+      onSelectNode: () => {},
+    };
+    await saveEditorAnnotations({
+      props, annotations: [], busy: true,
+      setBusy: () => {},
+      linkNewCard: async () => ({
+        linked: false, edge: null, created: false,
+      }),
+      makeComment: false,
+    });
+    expect(notices).toEqual([]);
+    await saveEditorAnnotations({
+      props, annotations: [], busy: false,
+      setBusy: () => {},
+      linkNewCard: async () => ({
+        linked: false, edge: null, created: false,
+      }),
+      makeComment: false,
+    });
+    expect(notices.length).toBeGreaterThan(0);
+  });
+});

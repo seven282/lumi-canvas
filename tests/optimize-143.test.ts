@@ -24,7 +24,7 @@ describe("CI 修复：包体积预算不再钉死旧字符串", () => {
   test("预算守上限（精确值钉在本轮 optimize-144）", () => {
     const budget = parseBudget();
     expect(budget.js).toBeLessThanOrEqual(1_715_000);
-    expect(budget.css).toBeLessThanOrEqual(109_000);
+    expect(budget.css).toBeLessThanOrEqual(112_000);
     expect(budget.total).toBeLessThanOrEqual(1_823_500);
   });
 

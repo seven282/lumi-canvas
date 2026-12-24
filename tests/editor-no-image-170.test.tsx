@@ -124,8 +124,9 @@ describe("字幕无背景条", () => {
     expect(html).toContain("text-shadow");
     expect(SUBTITLE_TEXT_SHADOW).toContain("#000000");
     // The subtitle span carries no bg-* class.
-    const at = html.indexOf("大家好，我是小鹿 lumi");
-    const span = html.slice(html.lastIndexOf("<span", at), at);
+    const at = html.indexOf('aria-label="大家好，我是小鹿 lumi"');
+    const span = html.slice(html.lastIndexOf("<span", at),
+      html.indexOf(">", at));
     expect(span).not.toContain("bg-");
     expect(span).toContain("max-w-[92%]");
   });

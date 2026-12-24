@@ -29,6 +29,7 @@ import { useBoardMutations } from "../client/src/hooks/useBoardMutations";
 import { useCanvasDerived } from "../client/src/hooks/useCanvasDerived";
 import { useCanvasPointer } from "../client/src/hooks/useCanvasPointer";
 import { useEdgeAutoScroll, useLongPressMenu } from "../client/src/hooks/useCanvasPointerAux";
+import { useEditorAi } from "../client/src/hooks/useEditorAi";
 import { useCanvasUiState } from "../client/src/hooks/useCanvasUiState";
 import { useCanvasZoom } from "../client/src/hooks/useCanvasZoom";
 import { useCoalescedDragMove } from "../client/src/hooks/useCoalescedDragMove";
@@ -289,6 +290,7 @@ const HOOKS: [string, HookFn][] = [
   ["useCanvasPointer", useCanvasPointer as HookFn],
   ["useCanvasUiState", (() => useCanvasUiState()) as HookFn],
   ["useCanvasZoom", useCanvasZoom as HookFn],
+  ["useEditorAi", useEditorAi as HookFn],
   ["useExportCode", useExportCode as HookFn],
   ["useExportDocs", useExportDocs as HookFn],
   ["useExports", useExports as HookFn],
@@ -475,5 +477,48 @@ describe("hooks 探针（特殊签名）", () => {
     expect(typeof state.setBoardId).toBe("function");
     expect(state.viewport).toBeDefined();
     expect(Array.isArray(state.selectedIds)).toBe(true);
+  });
+});
+
+import { makeEditorPatchers, saveEditorAnnotations } from
+  "../client/src/hooks/useImageEditorSave";
+import { setProbeFetch as setFetch177 } from "./probe-harness";
+
+describe("图片编辑落卡补丁", () => {
+  test("link/patchCreated/patchSelf/annotations", async () => {
+    const nodes = richNodes();
+    const node = nodes.find((n) => n.kind === "image") ?? nodes[0]!;
+    const patches: unknown[] = [];
+    const props = {
+      node, locked: false,
+      onClose: () => {}, showNotice: () => {},
+      invalidate: () => {},
+      patchBoard: ((fn: (old: unknown) => unknown) => {
+        patches.push(fn({
+          nodes, edges: [], rev: 1, totalNodes: nodes.length,
+          totalEdges: 0, truncated: false,
+        }));
+        return true;
+      }) as never,
+      onSelectNode: () => {},
+    };
+    setFetch177(async () => ({ data: {
+      edge: { id: 9, boardId: 1, fromId: 1, toId: 2, label: "源" },
+      created: true,
+    } }));
+    const p = makeEditorPatchers(props);
+    const link = await p.linkNewCard(1, 2, "源");
+    p.patchCreatedCard(node, null, link);
+    p.patchSelfUpload({
+      imageUrl: "./blobs/x", thumbUrl: null,
+      imageBlobKey: "k", thumbBlobKey: null, updatedAt: "",
+    } as never);
+    await saveEditorAnnotations({
+      props, annotations: [], busy: false,
+      setBusy: () => {}, linkNewCard: p.linkNewCard,
+      makeComment: false,
+    });
+    expect(patches.length).toBe(2);
+    setFetch177(null);
   });
 });
