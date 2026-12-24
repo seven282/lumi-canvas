@@ -282,4 +282,15 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 这个文件不是有效的音频，或格式和扩展名对不上。=This file is not valid audio, or the format does not match the extension.
 资产包里的项目数据.json 太大（上限 20MB），已拒绝导入，未新建画布=The project JSON inside the asset pack is too large (20MB cap); import refused, no board created
 导入守卫补齐钩子行为测试，CI 覆盖率门禁恢复=Import guards gain hook behaviour tests; CI coverage gate restored
+编辑器图标化与可调布局，整数 tick 命令层，AI 同命令剪辑=Icon editor, adjustable layout, integer-tick commands, AI edits share them
+剪辑布局=Editing layout|字幕布局=Subtitle layout|关键帧布局=Keyframe layout|恢复默认布局=Reset layout|切换面板内容=Switch panel content|面板显示=Panel shows|字幕稿=Subtitle script|时间线固定在底部，可拖高=Timeline is pinned at the bottom; drag to resize
+拖动调整素材区宽度=Drag to resize materials|拖动调整属性区宽度=Drag to resize properties|拖动调整时间线高度=Drag to resize timeline
+添加片段=Add clip|吸附播放头=Snap to playhead|视频轨更多=Video track more|字幕轨更多=Subtitle track more|音频轨更多=Audio track more|只看此轨=Solo this track|取消独看此轨=Unsolo track|重置轨道状态=Reset track state
+代理清晰度=Proxy quality|四分之一=Quarter
+入场动画=In animation|出场动画=Out animation|循环动画=Loop animation|上浮入场=Rise in|推近入场=Zoom in|滑入=Slide in|下沉出场=Sink out|拉远出场=Zoom out|脉冲=Pulse|点预设先在预览试看，点加号才落到片段=Tap a preset to try it in preview; tap + to apply|试看=Try preview|应用到片段=Apply to clip|加到当前片段=Add to current clip
+时长与速度=Duration and speed|关键帧与变速曲线=Keyframes and speed curve|在播放头打关键帧=Set keyframe at playhead|属性关键帧在检查器视频页打点；变速曲线导出时生效=Set property keyframes in the inspector; the speed curve applies on export
+自动字幕：用自己的模型接口识别（需配置）=Auto subtitles via your own model (setup needed)|配音合成：用自己的模型接口生成（需配置）=Voice synthesis via your own model (setup needed)|自动字幕不可用：先在 AI 助手里配置自己的模型 Key=Auto subtitles unavailable: configure your model key in AI Assistant|配音合成不可用：先在 AI 助手里配置自己的模型 Key=Voice synthesis unavailable: configure your model key in AI Assistant
+AI 剪辑=AI editing|AI 剪辑要求=AI edit request|执行 AI 剪辑=Run AI edit|关闭 AI 剪辑=Close AI editing|AI 发同一套编辑命令，违规会被拒绝，每步可撤销=AI sends the same edit commands; invalid ones are rejected, every step undoable|AI 没有给出可执行的剪辑命令=AI gave no executable edit commands|AI 剪辑失败，请再试一次=AI edit failed, try again
+图标化工具栏悬停看名称；只认真视频，图片不进剪辑=Icon toolbar, hover for names; real video only, images stay out|编辑器分隔条可拖，面板可切换内容，剪辑/字幕/关键帧预设一键换，布局会记住=Drag dividers, switch panel content, one-tap presets, layout remembered|重置=Reset|同命令校验，可撤销=Same command checks, undoable|先写 AI 剪辑要求=Write the AI edit request first|第一镜前没有切点可滚=No cut before the first clip|字幕时间要在片段内且出现早于消失=Subtitle times must sit inside the clip, start before end|切点滚太远，有一镜会短于最小时长=Roll too far: a clip would go under minimum duration|AI 发同一套编辑命令，违规会被拒绝，每步可撤销。=AI sends the same edit commands; invalid ones are rejected, every step undoable.
+AI 剪辑与语音=AI editing and voice|AI 发编辑命令可撤销；自动字幕/配音用自己的模型 Key，无 Key 不可用=AI edit commands are undoable; ASR/TTS use your model key
 `;

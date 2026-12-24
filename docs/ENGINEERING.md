@@ -76,10 +76,10 @@ App 装配层与 server shared/board-guard 已按此拆分。
   + `noUnusedLocals/Parameters` + `verbatimModuleSyntax` 等
   全开，client/server 共用。
 - `any` 清零（v1.1.0 修掉最后一处），lint 防扩散。
-- 服务端边界：84 个 action 全部有 Zod request/response
+- 服务端边界：85 个 action 全部有 Zod request/response
   schema（冒烟测试守卫），坐标/数据/blob key 有边界校验。
   集成测试经每个 action 自己的 request schema 解析后调
-  handler（与运行时一致），覆盖 84/84 个 action（生成类
+  handler（与运行时一致），覆盖 85/85 个 action（生成类
   用可注入假实现：generate_media/inference/spawnTask/
   BYOK fetch，含源卡生成中被删与失败清理路径）；底部
   覆盖断言下限 83 只升不降。
@@ -120,9 +120,9 @@ App 装配层与 server shared/board-guard 已按此拆分。
 
 ## 性能预算
 
-- `scripts/check-bundle.mjs`：JS ≤1.645MB、CSS ≤109KB、
-  合计 ≤1.754MB，另有 gzip 预算（JS ≤534KB、CSS ≤20.5KB、
-  合计 ≤554.5KB；v1.6.86 英文词表移服务端按需下发，首包实测后棘轮下调）与按目录/模块体积 Top10 的源码体积报表。预算
+- `scripts/check-bundle.mjs`：JS ≤1.68MB、CSS ≤112KB、
+  合计 ≤1.792MB，另有 gzip 预算（JS ≤542KB、CSS ≤21.5KB、
+  合计 ≤563.5KB；v1.7.7 编辑器完整方案功能增加抬升，实测见 CHANGELOG）与按目录/模块体积 Top10 的源码体积报表。预算
   只降不升、新重量须等量置换（v1.6.48 第 9 轮 37 项净增后
   按实测小步上调 gzip/源码预算，见 CHANGELOG，此后棘轮
   只降）；CI 构建不出产物，两套

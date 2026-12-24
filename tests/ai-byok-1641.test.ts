@@ -176,7 +176,7 @@ describe("BYOK action 行为 v1.6.41", () => {
     const saved = await call(aiModelActions.saveAiModel, ctx, config());
     const seen: { url: string; body: string }[] = [];
     setByokFetchForTest(async (url, init) => {
-      seen.push({ url, body: init.body ?? "" });
+      seen.push({ url, body: typeof init.body === "string" ? init.body : "" });
       return {
         ok: true, status: 200,
         json: async () => ({ choices: [{ message: { content: "pong" } }] }),
@@ -211,6 +211,69 @@ describe("BYOK action 行为 v1.6.41", () => {
     const denied = await byokChatReply(ctx as never, saved.model.id, "hi");
     expect(denied.fellBackReason).toBe("auth");
     expect(denied.reply).toBe("");
+  });
+
+  test("编辑器语音：ASR/TTS 走官方路由，无 Key/空文案诚实拒绝", async () => {
+    const base = await makeCtx(OWNER);
+    const blobs = new Map<string, Uint8Array>();
+    const ctx = { ...base, blobs: {
+      put: async (k: string, b: Uint8Array) => { blobs.set(k, b); },
+      getUrl: async (k: string) => `blob://${k}`,
+    } };
+    const saved = await call(aiModelActions.saveAiModel, ctx, config({
+      baseUrl: "https://api.openai.com/v1/chat/completions",
+      model: "whisper-1",
+    }));
+    const seen: string[] = [];
+    setByokFetchForTest(async (url) => {
+      seen.push(url);
+      if (url.endsWith("/audio/transcriptions"))
+        return { ok: true, status: 200,
+          json: async () => ({ text: "大家好，我是小鹿" }) };
+      return { ok: true, status: 200, json: async () => ({}),
+        arrayBuffer: async () =>
+          new Uint8Array([1, 2, 3]).buffer as ArrayBuffer };
+    });
+    const asr = await call(aiModelActions.editorSpeech, ctx, {
+      kind: "asr", modelId: saved.model.id, text: "",
+      audioBase64: Buffer.from("clip").toString("base64"),
+      audioMime: "video/mp4",
+    });
+    expect(asr.text).toBe("大家好，我是小鹿");
+    expect(seen[0]).toBe(
+      "https://api.openai.com/v1/audio/transcriptions");
+    const tts = await call(aiModelActions.editorSpeech, ctx, {
+      kind: "tts", modelId: saved.model.id, text: "大家好",
+    });
+    expect(tts.audioUrl).toContain("blob://tts-");
+    expect(seen[1]).toBe("https://api.openai.com/v1/audio/speech");
+    expect([...blobs.values()][0]?.length).toBe(3);
+    await expect(call(aiModelActions.editorSpeech, ctx, {
+      kind: "tts", modelId: saved.model.id, text: "  ",
+    })).rejects.toThrow("先写字幕");
+    await expect(call(aiModelActions.editorSpeech, ctx, {
+      kind: "asr", modelId: saved.model.id, text: "",
+    })).rejects.toThrow("没有可识别");
+    await expect(call(aiModelActions.editorSpeech, ctx, {
+      kind: "tts", modelId: 9999, text: "你好",
+    })).rejects.toThrow();
+    setByokFetchForTest(async () => ({
+      ok: false, status: 500, json: async () => ({}),
+    }));
+    await expect(call(aiModelActions.editorSpeech, ctx, {
+      kind: "tts", modelId: saved.model.id, text: "大家好",
+    })).rejects.toThrow("speech endpoint 500");
+    setByokFetchForTest(async () => ({
+      ok: true, status: 200, json: async () => ({ text: "" }),
+      arrayBuffer: async () => new ArrayBuffer(0),
+    }));
+    await expect(call(aiModelActions.editorSpeech, ctx, {
+      kind: "asr", modelId: saved.model.id, text: "",
+      audioBase64: Buffer.from("clip").toString("base64"),
+    })).rejects.toThrow("没有返回字幕");
+    await expect(call(aiModelActions.editorSpeech, ctx, {
+      kind: "tts", modelId: saved.model.id, text: "大家好",
+    })).rejects.toThrow("音频不合规");
   });
 });
 
