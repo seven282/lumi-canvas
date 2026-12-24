@@ -1,0 +1,78 @@
+name: Artifact Cleanup
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '仅打印将删除的 artifacts，不实际删除'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete artifacts older than 7 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          cutoff="$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)"
+          latest_main_run_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')"
+          echo "dry_run=${DRY_RUN}"
+          echo "cutoff (UTC, created before this): ${cutoff}"
+          echo "latest successful main run id (its artifacts are kept): ${latest_main_run_id:-none}"
+
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[]' > artifacts.jsonl
+
+          jq -c --arg cutoff "$cutoff" --arg latest "$latest_main_run_id" '
+            select(.expired == false)
+            | select(.created_at < $cutoff)
+            | select(((.workflow_run.id // 0) | tostring) != $latest)
+          ' artifacts.jsonl > candidates.jsonl
+
+          count="$(wc -l < candidates.jsonl | tr -d ' ')"
+          total_bytes="$(jq -s '[.[].size_in_bytes] | add // 0' candidates.jsonl)"
+          total_mb="$(awk -v b="$total_bytes" 'BEGIN { printf "%.2f", b / 1048576 }')"
+
+          echo "Artifacts to delete: ${count}"
+          echo "Total size: ${total_bytes} bytes (${total_mb} MiB)"
+          jq -r '"id=\(.id) name=\(.name) size_in_bytes=\(.size_in_bytes) created_at=\(.created_at) workflow_run_id=\(.workflow_run.id // "none")"' candidates.jsonl
+
+          {
+            echo "### Artifact cleanup"
+            echo "- dry_run: \`${DRY_RUN}\`"
+            echo "- cutoff (UTC): \`${cutoff}\`"
+            echo "- latest successful main run kept: \`${latest_main_run_id:-none}\`"
+            echo "- artifacts to delete: **${count}**"
+            echo "- total size: **${total_bytes} bytes (${total_mb} MiB)**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "dry_run=true: nothing was deleted."
+            exit 0
+          fi
+
+          failures=0
+          while IFS= read -r id; do
+            [ -n "$id" ] || continue
+            echo "Deleting artifact ${id} ..."
+            if ! gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}"; then
+              echo "::warning::Failed to delete artifact ${id}"
+              failures=$((failures + 1))
+            fi
+          done < <(jq -r '.id' candidates.jsonl)
+
+          if [ "$failures" -ne 0 ]; then
+            echo "::error::${failures} artifact deletion(s) failed."
+            exit 1
+          fi
+          echo "Deleted ${count} artifact(s), ${total_bytes} bytes (${total_mb} MiB)."
