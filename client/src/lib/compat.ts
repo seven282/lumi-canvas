@@ -306,3 +306,20 @@ export async function closeQuietly(
     /* teardown best-effort */
   }
 }
+
+/** Word segmentation where the WebView supports it (v1.7.7
+ *  subtitle words); null on old Android so callers fall back
+ *  to punctuation/character chunking instead of crashing. */
+export function wordSegments(text: string): string[] | null {
+  try {
+    const ctor = Reflect.get(Intl, "Segmenter") as
+      (new (locale: string, opts: { granularity: string }) =>
+        { segment(t: string): Iterable<{ segment: string }> })
+      | undefined;
+    if (!ctor) return null;
+    const seg = new ctor("zh", { granularity: "word" });
+    return [...seg.segment(text)].map((s) => s.segment);
+  } catch {
+    return null;
+  }
+}

@@ -113,9 +113,9 @@ export const poolItems = (nodes: CanvasNode[], tab: PoolTab) =>
   nodes.filter((n) => poolRole(n) === tab);
 
 /* ---- one linear time geometry ---- */
-/* Track head must fit label + lock + eye/mute buttons
- * (28 + 24 + 24 + gaps); 64 clipped the track names. */
-export const TRACK_HEAD_W = 88;
+/* Track head fits type icon + lock + eye/mute + more
+ * (icon chrome, v1.7.7). */
+export const TRACK_HEAD_W = 104;
 /** Breathing room after the last clip so its ring, the final
  *  ruler label and the playhead at total are never clipped. */
 export const TIMELINE_END_PAD = 14;
