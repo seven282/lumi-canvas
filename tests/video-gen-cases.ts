@@ -40,7 +40,7 @@ export function registerVideoGenCases({ call, makeCtx, PNG_1PX }: Deps) {
           json: async () => value,
         });
         if (init.method === "POST") {
-          createBody = init.body ?? "";
+          createBody = typeof init.body === "string" ? init.body : "";
           expect(init.headers.Authorization).toBe("Bearer sk-video-test");
           return json({ id: "task-9" });
         }

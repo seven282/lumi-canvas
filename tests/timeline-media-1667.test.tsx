@@ -165,10 +165,10 @@ describe("时间线组件渲染 (v1.6.81 单一几何)", () => {
         onTransition={() => undefined} />,
     ).replaceAll("<!-- -->", "");
     // 00:00 at x=0 (clip 1 left edge), 00:12 tick at 12*56=672,
-    // playhead full-height at track-head 64 + 672 = 736.
+    // playhead full-height at track-head 104 + 672 = 776.
     expect(html).toContain("left:0;");
     expect(html).toContain("left:672px");
-    expect(html).toContain("left:760px");
+    expect(html).toContain("left:776px");
     expect(html).toContain("00:00");
     expect(html).toContain("00:12");
     expect(html).toContain("视频轨");

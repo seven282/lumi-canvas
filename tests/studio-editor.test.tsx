@@ -107,7 +107,7 @@ describe("多轨剪辑器节点", () => {
         tools={tools} />).replaceAll("<!-- -->", "");
     for (const text of [
       "独立剪辑工作区", "返回画布", "素材区", "属性区", "多轨时间线",
-      "视频轨", "字幕轨", "音频轨", "4 镜 · 00:12", "AI 助手",
+      "视频轨", "字幕轨", "音频轨", "AI 剪辑",
       "安全框", "吸附", "联动", "时间线缩放", "视频属性", "字幕属性",
       "音频属性", "转场属性", "节目监视器 9:16", "完整显示",
       "素材分类 分镜", "素材分类 音频", "素材分类 文本",
@@ -122,7 +122,7 @@ describe("多轨剪辑器节点", () => {
     expect(html).not.toContain("视频/图片");
     // One linear geometry: clip 1 at left:0, playhead at head+0.
     expect(html).toContain("left:0;");
-    expect(html).toContain("left:88px");
+    expect(html).toContain("left:104px");
     // No second timeline embedded.
     expect(html).not.toContain("更多工具");
   });

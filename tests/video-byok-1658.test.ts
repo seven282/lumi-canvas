@@ -184,7 +184,7 @@ describe("图生视频适配层 v1.6.58", () => {
     const payload = await callVideoVendor(config("seedance"), req, {
       fetchFn: async (url, init) => {
         seenUrl = url;
-        seenBody = init.body ?? "";
+        seenBody = typeof init.body === "string" ? init.body : "";
         seenAuth = init.headers.Authorization ?? "";
         return {
           ok: true,
