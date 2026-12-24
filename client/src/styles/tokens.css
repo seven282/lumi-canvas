@@ -77,6 +77,9 @@
   --color-stage: var(--stage); --color-stage-overlay: var(--stage-overlay); --color-success: var(--success);
   --color-success-soft: var(--success-soft); --color-switch-thumb: var(--switch-thumb); --color-text: var(--text);
   --color-warning: var(--warning); --color-warning-soft: var(--warning-soft);
+  --color-ed-well: /* editor ladder + type pairs (v1.7.7) */ var(--ed-well); --color-ed-card: var(--ed-card); --color-ed-input: var(--ed-input); --color-ed-track: var(--ed-track); --color-ed-track-alt: var(--ed-track-alt);
+  --color-ed-video: var(--ed-video); --color-ed-video-soft: var(--ed-video-soft); --color-ed-subtitle: var(--ed-subtitle); --color-ed-subtitle-soft: var(--ed-subtitle-soft);
+  --color-ed-audio: var(--ed-audio); --color-ed-audio-soft: var(--ed-audio-soft); --color-ed-trans: var(--ed-trans); --color-ed-trans-soft: var(--ed-trans-soft);
 }
 :root {
   color-scheme: light dark;
@@ -211,6 +214,9 @@
   --cat-sky-soft: rgba(2, 132, 199, 0.14);
   --cat-teal-soft: rgba(13, 148, 136, 0.14);
   --cat-green-soft: rgba(77, 124, 15, 0.16);
+  --ed-well: /* editor ladder light */ #e2e2e6; --ed-card: #ffffff; --ed-input: #f4f4f6; --ed-track: #e8e8ec; --ed-track-alt: #dedee3;
+  --ed-video: #0277bd; --ed-video-soft: rgba(2, 119, 189, 0.16); --ed-subtitle: #c2185b; --ed-subtitle-soft: rgba(194, 24, 91, 0.14);
+  --ed-audio: #2e7d32; --ed-audio-soft: rgba(46, 125, 50, 0.15); --ed-trans: #6a4fc4; --ed-trans-soft: rgba(106, 79, 196, 0.15);
 }
 /* Immersive layout: full-screen canvas, floating chrome. Theme class on <html> is the single source (boot script
    sets it pre-paint); colours exist once per theme. */
@@ -278,6 +284,9 @@
   --cat-sky-soft: rgba(56, 189, 248, 0.14);
   --cat-teal-soft: rgba(45, 212, 191, 0.14);
   --cat-green-soft: rgba(163, 230, 53, 0.16);
+  --ed-well: /* editor ladder dark */ #141417; --ed-card: #26262d; --ed-input: #2e2e36; --ed-track: #17171b; --ed-track-alt: #1c1c21;
+  --ed-video: #4fc3f7; --ed-video-soft: rgba(79, 195, 247, 0.18); --ed-subtitle: #f48fb1; --ed-subtitle-soft: rgba(244, 143, 177, 0.16);
+  --ed-audio: #81c784; --ed-audio-soft: rgba(129, 199, 132, 0.16); --ed-trans: #b39ddb; --ed-trans-soft: rgba(179, 157, 219, 0.18);
 }
 /* .theme-light overrides only what differs from :root. */
 :root.theme-light {
