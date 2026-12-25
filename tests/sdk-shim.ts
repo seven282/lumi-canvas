@@ -430,11 +430,12 @@ export function bytesToBase64(bytes: Uint8Array): string {
   }
   return btoa(binary);
 }
-export const spaceQueryClient = {
-  getQueryData: () => undefined,
-  setQueryData: () => undefined,
-  invalidateQueries: async () => undefined,
-};
+// Real QueryClient: main.tsx hands this to QueryClientProvider
+// and useIsMutating() calls getMutationCache() — a hand stub
+// crashed App render in CI (BootErrorBoundary swallowed it,
+// hooks coverage dipped). react-query is a gate-deps package.
+import { QueryClient } from "@tanstack/react-query";
+export const spaceQueryClient = new QueryClient();
 // CI #408: the fields macro may resolve to this shim instead
 // of the generated stub fields.ts (bun version / exports
 // resolution differs), so actionFields must carry every

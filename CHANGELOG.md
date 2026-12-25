@@ -24,7 +24,9 @@
 - 测试夹具里的假密钥串改拼接构造，门禁不设豁免。
 - CI #496-#501 失败定位：check.mjs 失败时把失败步与关键行写进 CI 摘要+注解；
   根因 hooks 函数覆盖 86.09% 差记录下限 86.1% 0.01pp（新 hook 未入探针清单），
-  useFlowMutations 加入 hooks 探针（富/alt/空/失败 fetch 四态真实驱动），不降下限。
+  useFlowMutations 加入 hooks 探针（富/alt/空/失败 fetch 四态真实驱动），不降下限；
+  SDK shim 的 spaceQueryClient 换真实 QueryClient（手写 stub 缺 getMutationCache，
+  CI 里 App 渲染被 BootErrorBoundary 吞错、hooks 覆盖被拉低）。
 - 2,743 个测试通过，总行覆盖 95.45%（不缩分母）；
   预算未抬。旧 Android/Windows 真机待检查。
 
