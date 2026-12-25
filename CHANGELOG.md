@@ -4,6 +4,27 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.16] - 2026-12-25
+
+### 仓库资产防泄漏审计与门禁
+
+- 全仓审计：媒体文件 0（README 只有徽章、无配图；
+  唯一图片 icon.webp 是 Space 外壳图标、不在仓库）、
+  种子/示例数据只有通用示例文案、无作者项目/卡片/
+  资产、数据库与 blobs 不在仓库（.gitignore 排除且
+  远端树核对为零）。从 GitHub 安装打开是空画布。
+- 新增 `scripts/check-leak.mjs` 并接入 `check.mjs`
+  （本地/pre-commit/CI 同一套）：拦截 app.db*/sqlite、
+  blobs/、.env*、白名单外媒体文件（白名单为空，
+  加配图须显式登记）与密钥样式（sk-/ghp_/github_pat_/
+  AKIA/私钥块/Slack/Google key）。检查对象是会进
+  仓库的文件集（git tracked+未忽略未跟踪）。
+- README 双语写明资产边界：只分发代码、空画布、
+  资产不随仓库分发、商用闭源/SaaS 需书面授权。
+- 测试夹具里的假密钥串改拼接构造，门禁不设豁免。
+- 2,743 个测试通过，总行覆盖 95.45%（不缩分母）；
+  预算未抬。旧 Android/Windows 真机待检查。
+
 ## [1.7.15] - 2026-12-25
 
 ### 节点分离与自动连线

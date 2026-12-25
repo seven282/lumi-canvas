@@ -15,6 +15,7 @@ const root = new URL("..", import.meta.url).pathname;
   ["令牌覆盖", ["scripts/check-tokens.mjs"]],
   ["format", ["scripts/format-check.mjs"]],
   ["依赖卫生", ["scripts/check-deps.mjs"]],
+  ["资产防泄漏", ["scripts/check-leak.mjs"]],
   ["工作流护栏", ["scripts/check-workflows.mjs"]],
   ["shim 漂移", ["scripts/check-shim-drift.mjs"]],
   ["迁移备份表", ["scripts/check-migrations.mjs"]],

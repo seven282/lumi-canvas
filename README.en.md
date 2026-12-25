@@ -9,7 +9,7 @@ linked freely, with AI generation, card-face playback, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.7.15-blue)
+![version](https://img.shields.io/badge/version-1.7.16-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -20,6 +20,16 @@ and code/workflow export in one place.
 > `APP_VERSION` and `CHANGELOG.md` by
 > `scripts/check-version.mjs`; see
 > [`CHANGELOG.md`](CHANGELOG.md) for release history.
+
+> **Asset boundary**: this repository ships code only.
+> Installing from GitHub opens an **empty canvas** — projects,
+> cards, images and videos live in each Space's own database
+> and blobs and are **not distributed with the repository**;
+> no author assets are in the tree (`scripts/check-leak.mjs`
+> gates database/blobs/.env/non-allowlisted media/secret
+> shapes, locally and in CI). Closed-source or SaaS commercial
+> use needs a separate written commercial license (see
+> "License").
 
 ## Contents
 

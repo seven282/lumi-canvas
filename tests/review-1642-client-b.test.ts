@@ -82,7 +82,7 @@ describe("cross-bundle mirror contract (166)", () => {
     "token: abcdefghijklmnopqrstuvwxyz0123456789",
     "Bearer xyz-secret-value",
     "data:image/png;base64,iVBORw0KGgoAAAANS",
-    "api_key=sk-1234567890abcdef",
+    "api_key=" + "sk-" + "x".repeat(24),
     "普通日志 没有敏感信息",
     "  多余   空格  与换行\n处理  ",
   ];

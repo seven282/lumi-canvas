@@ -7,7 +7,7 @@
 AI 生成、卡面播放、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.7.15-blue)
+![版本](https://img.shields.io/badge/version-1.7.16-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -17,6 +17,14 @@ AI 生成、卡面播放、资产包与代码/工作流导出，一处完成。
 > 画布内 `APP_VERSION`、`CHANGELOG.md` 由
 > `scripts/check-version.mjs` 强制一致）；变更记录见
 > [`CHANGELOG.md`](CHANGELOG.md)。
+
+> **资产边界**：本仓库只分发代码。从 GitHub 安装打开的是
+> **空画布**——项目、卡片、图片、视频等用户资产存放在
+> 各自 Space 的数据库与 blobs 里，**不随仓库分发**，
+> 仓库里没有作者的资产文件（`scripts/check-leak.mjs`
+> 门禁拦截数据库/blobs/.env/白名单外媒体/密钥样式，
+> 本地与 CI 同跑）。商用闭源/SaaS 须另行取得书面商用
+> 授权（见「许可证」）。
 
 ## 目录
 
