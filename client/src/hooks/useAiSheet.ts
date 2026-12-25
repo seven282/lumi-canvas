@@ -4,6 +4,7 @@ import {
 } from "../lib/ai-sheet";
 import { safeGet, writeJson } from "../lib/prefs";
 import { keyboardInsetPx } from "../lib/visual-viewport";
+import { windowPointerDrag } from "../lib/pointer-press";
 
 /** AI assistant bottom-sheet state (phones): height as a
  *  fraction of the host container, remembered across opens;
@@ -37,15 +38,11 @@ export function useAiSheet(onClose: () => void) {
     const f0 = sheetFrac;
     const move = (ev: globalThis.PointerEvent) =>
       setSheetFrac(dragSheet(f0, ev.clientY - y0, containerH));
-    const up = (ev: globalThis.PointerEvent) => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
+    windowPointerDrag(move, (ev) => {
       const f = dragSheet(f0, ev.clientY - y0, containerH);
       if (sheetShouldClose(f)) onClose();
       else applySheet(f);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    }, () => applySheet(f0)); // cancel: pre-drag height, no close
   };
   const onHandleKey = (key: string) => {
     if (key === "ArrowUp") applySheet(sheetFrac + 0.2);

@@ -4,6 +4,7 @@
 // edits dispatched through the command layer so UI and AI
 // share validation. Layout is view state, never in undo.
 import type { UpdateShotDataFn, OnBatchShotDataFn, NoticeFn, IdFn } from "../../lib/app-shared";
+import { windowPointerDrag } from "../../lib/pointer-press";
 import {
   ArrowLeft, Captions, Check, Clapperboard, Diamond, Download,
   Film, LayoutGrid, PanelLeft, PanelRight, RotateCcw, Sparkles,
@@ -214,21 +215,14 @@ export function EditorWorkspace(props: {
     const start = e.clientX; const startY = e.clientY;
     const base = layout[axis];
     const move = (ev: PointerEvent) => {
-      const delta = axis === "timelineH"
-        ? startY - ev.clientY
-        : axis === "poolW" ? ev.clientX - start
-          : start - ev.clientX;
+      const delta = axis === "timelineH" ? startY - ev.clientY
+        : axis === "poolW" ? ev.clientX - start : start - ev.clientX;
       setLayout({ ...layout, [axis]: base + delta });
     };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    windowPointerDrag(move, () => {},
+      () => setLayout({ ...layout, [axis]: base }));
   };
-  const panelSwitcher = (slot: "left" | "right" | "center",
-    current: PanelContent) => (
+  const panelSwitcher = (slot: "left" | "right" | "center", current: PanelContent) => (
     <span className="relative shrink-0">
       <IconButton size={28} aria-label="切换面板内容"
         data-tooltip-text="切换面板内容"

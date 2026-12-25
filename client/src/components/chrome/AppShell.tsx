@@ -118,8 +118,13 @@ export function CanvasStage(p: StageProps) {
     onPointerMove={onCanvasPointerMove}
     onPointerUp={endPointer}
     onPointerCancel={endPointer}
+    onLostPointerCapture={endPointer}
     onDoubleClick={(e) => {
       if (readOnly || handToolRef.current) return;
+      // Only blank canvas opens the create menu, not chrome.
+      if ((e.target as Element).closest(
+        "button, [role='button'], a, input, textarea, select, [contenteditable]",
+      )) return;
       const w = screenToWorld(e.clientX, e.clientY);
       setContextMenu({
         x: e.clientX,

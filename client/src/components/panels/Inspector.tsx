@@ -6,6 +6,7 @@ import { isDraftFresh, sanitizeDraft } from "../../lib/reliability";
 import { KIND_META } from "../../lib/kind-meta";
 
 import { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W } from "../../lib/prefs";
+import { windowPointerDrag } from "../../lib/pointer-press";
 
 import { CARD_COLORS, tintOf, ICON_SIZE } from "../../lib/tokens";
 import type { FieldDef, Kind, StringMap } from "../../lib/types";
@@ -311,12 +312,8 @@ export const Inspector = memo(function Inspector(props: InspectorProps) {
           const startW = props.width;
           const onMove = (ev: PointerEvent) =>
             props.onWidthChange(startW + (startX - ev.clientX));
-          const onUp = () => {
-            window.removeEventListener("pointermove", onMove);
-            window.removeEventListener("pointerup", onUp);
-          };
-          window.addEventListener("pointermove", onMove);
-          window.addEventListener("pointerup", onUp);
+          windowPointerDrag(onMove, () => {},
+            () => props.onWidthChange(startW));
         }}
       />
       <div className="u-row2 border-b border-border px-3.5 py-2.5">

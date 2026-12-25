@@ -109,9 +109,8 @@ export function PngExportDialog(props: PngExportDialogProps) {
                 onPointerUp={() => {
                   paintingRef.current = null;
                 }}
-                onPointerCancel={() => {
-                  paintingRef.current = null;
-                }}
+                onPointerCancel={() => { paintingRef.current = null; }}
+                onLostPointerCapture={() => { paintingRef.current = null; }}
                 onPointerLeave={() => setCursor(null)}
               >
                 {cursor && (

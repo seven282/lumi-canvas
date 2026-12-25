@@ -160,6 +160,34 @@ describe("useCanvasPointer 手势序列", () => {
     dispose();
   }, 30000);
 
+  test("指针捕获落在被按的卡片而非画布祖先（双击不被重定向）", async () => {
+    // Regression: capturing to the canvas retargeted dblclick to
+    // the canvas create-menu handler, so double-clicking a text
+    // card never opened inline editing.
+    const nodes = richNodes();
+    const canvasCaptured: number[] = [];
+    const cardCaptured: number[] = [];
+    const { value, dispose } = await mountHook(
+      useCanvasPointer as HookFn,
+      { canvasRef: { current: {
+        setPointerCapture: (id: number) => canvasCaptured.push(id),
+        addEventListener: () => {}, removeEventListener: () => {},
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 1200, height: 800 }),
+      } } },
+    );
+    const fn = (name: string) =>
+      value[name] as (...args: unknown[]) => unknown;
+    fn("onNodePointerDown")(ptr(200, 200, {
+      currentTarget: {
+        setPointerCapture: (id: number) => cardCaptured.push(id),
+      },
+    }), nodes[2]);
+    fn("endPointer")(ptr(200, 200));
+    expect(cardCaptured).toEqual([1]);
+    expect(canvasCaptured).toEqual([]);
+    dispose();
+  }, 30000);
+
   test("连线模式与文本工具与只读", async () => {
     const nodes = richNodes();
     for (const extra of [

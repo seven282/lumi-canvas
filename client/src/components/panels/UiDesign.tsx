@@ -49,6 +49,7 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
     findings,
     commit, patchElement, fit, undo, redo,
     onElementPointerDown, onElementPointerMove, onElementPointerUp,
+    onElementPointerCancel,
     runCritique, applyFix,
   } = ed;
   const numField = (label: string, value: number, onChange: (v: number) => void) => (
@@ -489,7 +490,8 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
                     onPointerDown={(e) => onElementPointerDown(e, el, "move")}
                     onPointerMove={onElementPointerMove}
                     onPointerUp={onElementPointerUp}
-                    onPointerCancel={onElementPointerUp}
+                    onPointerCancel={onElementPointerCancel}
+                    onLostPointerCapture={onElementPointerCancel}
                     onClick={(e) => e.stopPropagation()}
                   >
                     {el.linkNodeId > 0 && (

@@ -45,6 +45,8 @@ export function CardOverlays(input: {
             ) => {
               if (props.readOnly || ov.locked || !props.primary) return;
               e.stopPropagation();
+              // Double-click second press: no overlay drag.
+              if ((e.detail ?? 0) >= 2) return;
               props.onSelectLayer(ov.id, false);
               overlayDragRef.current = { id: ov.id, mode, startX: e.clientX, startY: e.clientY, orig: ov, };
               setOverlayDrag({ id: ov.id, x: ov.x, y: ov.y, w: ov.w, h: ov.h });
@@ -120,10 +122,8 @@ export function CardOverlays(input: {
                   }
                   setOverlayDrag(null);
                 }}
-                onPointerCancel={() => {
-                  overlayDragRef.current = null;
-                  setOverlayDrag(null);
-                }}
+                onPointerCancel={() => { overlayDragRef.current = null; setOverlayDrag(null); }}
+                onLostPointerCapture={() => { overlayDragRef.current = null; setOverlayDrag(null); }}
                 onDoubleClick={(e) => {
                   if (!props.primary) return;
                   e.stopPropagation();

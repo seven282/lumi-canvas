@@ -28,7 +28,7 @@ export function ImageEditor(props: ImageEditorProps) {
     inpaintError, setInpaintError, textLayers, shapeLayers, setShapeLayers,
     selectedShapeId, setSelectedShapeId, shapeDragRef, selectedLayerId, setSelectedLayerId,
     layerDragRef, patchLayer, iw, ih, rect, toFraction, onStagePointerDown,
-    onStagePointerMove, onStagePointerUp, tabLabel, applyImage, saveAnnotations,
+    onStagePointerMove, onStagePointerUp, onStagePointerCancel, tabLabel, applyImage, saveAnnotations,
   } = ed;
   const tabs = [
     ["crop", "裁剪", Crop],
@@ -38,6 +38,18 @@ export function ImageEditor(props: ImageEditorProps) {
     ["annotate", "圈注", PenLine],
   ] as const;
 
+  // Cancelled layer drags restore the origin.
+  const cancelShapeDrag = () => {
+    const drag = shapeDragRef.current;
+    shapeDragRef.current = null;
+    if (drag) setShapeLayers((prev) => prev.map((l) =>
+      l.id === drag.id ? { ...l, x: drag.ox, y: drag.oy } : l));
+  };
+  const cancelLayerDrag = () => {
+    const drag = layerDragRef.current;
+    layerDragRef.current = null;
+    if (drag) patchLayer(drag.id, { x: drag.ox, y: drag.oy });
+  };
   return (
     <DialogShell onClose={props.onClose}>
       <DialogPanel label={`${upscaleOnly ? "超清" : "编辑图片"}：${node.title || "未命名"}`} size="xl" scroll maxHeight="92%">
@@ -104,7 +116,8 @@ export function ImageEditor(props: ImageEditorProps) {
                 onPointerDown={onStagePointerDown}
                 onPointerMove={onStagePointerMove}
                 onPointerUp={onStagePointerUp}
-                onPointerCancel={onStagePointerUp}
+                onPointerCancel={onStagePointerCancel}
+                onLostPointerCapture={onStagePointerCancel}
               >
 
         {(tab === "paint" || tab === "inpaint") && (
@@ -184,7 +197,7 @@ export function ImageEditor(props: ImageEditorProps) {
                           setSelectedShapeId(layer.id);
                           setSelectedLayerId(null);
                           const { fx, fy } = toFraction(e);
-                          shapeDragRef.current = { id: layer.id, dx: layer.x - fx, dy: layer.y - fy, };
+                          shapeDragRef.current = { id: layer.id, dx: layer.x - fx, dy: layer.y - fy, ox: layer.x, oy: layer.y, };
                           capturePointer(e.currentTarget as HTMLDivElement, e.pointerId);
                         }}
                         onPointerMove={(e) => {
@@ -200,7 +213,8 @@ export function ImageEditor(props: ImageEditorProps) {
                           );
                         }}
                         onPointerUp={() => { shapeDragRef.current = null; }}
-                        onPointerCancel={() => { shapeDragRef.current = null; }}
+                        onPointerCancel={cancelShapeDrag}
+                        onLostPointerCapture={cancelShapeDrag}
                       >
                         <OverlayShapeSvg layer={layer} wPx={layer.w * rect.w} hPx={layer.h * rect.h} />
                       </div>
@@ -249,7 +263,7 @@ export function ImageEditor(props: ImageEditorProps) {
                           e.stopPropagation();
                           setSelectedLayerId(layer.id);
                           const { fx, fy } = toFraction(e);
-                          layerDragRef.current = { id: layer.id, dx: layer.x - fx, dy: layer.y - fy, };
+                          layerDragRef.current = { id: layer.id, dx: layer.x - fx, dy: layer.y - fy, ox: layer.x, oy: layer.y, };
                           capturePointer(e.currentTarget as HTMLDivElement, e.pointerId);
                         }}
                         onPointerMove={(e) => {
@@ -261,9 +275,8 @@ export function ImageEditor(props: ImageEditorProps) {
                         onPointerUp={() => {
                           layerDragRef.current = null;
                         }}
-                        onPointerCancel={() => {
-                          layerDragRef.current = null;
-                        }}
+                        onPointerCancel={cancelLayerDrag}
+                        onLostPointerCapture={cancelLayerDrag}
                       >
                         {layer.text || "输入文字"}
                       </div>

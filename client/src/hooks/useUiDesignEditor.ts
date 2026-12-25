@@ -166,23 +166,28 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
     if (!d) return;
     const dx = (e.clientX - d.startX) / scale;
     const dy = (e.clientY - d.startY) / scale;
-    if (d.mode === "move") {
+    if (d.mode === "move")
       patchElement(d.id, { x: Math.round(d.orig.x + dx), y: Math.round(d.orig.y + dy) }, false);
-    } else {
-      patchElement(d.id, { w: Math.max(8, Math.round(d.orig.w + dx)), h: Math.max(4, Math.round(d.orig.h + dy)), }, false);
-    }
+    else patchElement(d.id, { w: Math.max(8, Math.round(d.orig.w + dx)),
+      h: Math.max(4, Math.round(d.orig.h + dy)) }, false);
   };
   const onElementPointerUp = () => {
     if (!dragRef.current) return;
     dragRef.current = null;
     pastRef.current = [...pastRef.current.slice(-49), designRef.current];
   };
+  // Cancel: restore element, no history push.
+  const onElementPointerCancel = () => {
+    const d = dragRef.current;
+    if (!d) return;
+    dragRef.current = null;
+    patchElement(d.id, { x: d.orig.x, y: d.orig.y, w: d.orig.w, h: d.orig.h }, false);
+  };
   const runCritique = () => {
     const list = critiqueDesign(designRef.current);
     setFindings(list);
-    if (list.length === 0) {
-      props.showNotice("检查通过：iOS 规范和去 AI 味都干净");
-    } else {
+    if (list.length === 0) props.showNotice("检查通过：iOS 规范和去 AI 味都干净");
+    else {
       const hig = list.filter((f) => f.category === "hig").length;
       const slop = list.length - hig;
       props.showNotice(`检查发现 ${list.length} 条（HIG ${hig} · AI 味 ${slop}），逐条可一键修复`);
@@ -230,16 +235,14 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
   };
   return {
     design, setDesign, designRef, selected, selectedId, setSelectedId,
-    leftTab, setLeftTab, rightTab, setRightTab,
-    mobileView, setMobileView, scale, setScale,
+    leftTab, setLeftTab, rightTab, setRightTab, mobileView, setMobileView, scale, setScale,
     breakpointKey, setBreakpointKey, breakpoint, previewW, overflowCount,
     previewDark, setPreviewDark, previewDesign,
-    gridKey, setGridKey, gridSpec,
-    showSafeArea, setShowSafeArea, showTouchCheck, setShowTouchCheck,
+    gridKey, setGridKey, gridSpec, showSafeArea, setShowSafeArea, showTouchCheck, setShowTouchCheck,
     reviewMode, setReviewMode, saveState, stageRef,
     aiText, setAiText, aiError, setAiError, aiBusy, aiFindings, aiSummary, findings,
     commit, patchElement, fit, undo, redo,
-    onElementPointerDown, onElementPointerMove, onElementPointerUp,
+    onElementPointerDown, onElementPointerMove, onElementPointerUp, onElementPointerCancel,
     runCritique, applyFix, runAiRevise, runAiCritique,
   };
 }

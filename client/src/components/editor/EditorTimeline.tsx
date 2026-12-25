@@ -10,6 +10,7 @@ import {
   Scissors, Trash2, Undo2, Unlock, Volume2, VolumeX, ZoomIn,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { windowPointerDrag } from "../../lib/pointer-press";
 import {
   clipRect, fitPxPerSec, realWaveform, rollTrim, rulerTicks,
   snapPoints, snapTime, timeToX, TIMELINE_END_PAD, TRACK_HEAD_W,
@@ -122,12 +123,13 @@ export function EditorTimeline(props: {
               (Number(c.shot.data.trimInSec) || 0) + delta)) });
       }
     };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    const trimIn0 = c.shot.data.trimInSec ?? "0";
+    windowPointerDrag(move, () => {}, () => {
+      if (edge === "l" && prev) props.onBatchShotData([
+        { shot: prev.shot, patch: { duration: `${prev.dur} 秒` } },
+        { shot: c.shot, patch: { duration: `${d0} 秒`, trimInSec: trimIn0 } }]);
+      else props.onUpdateShotData(c.shot, { duration: `${d0} 秒`, trimInSec: trimIn0 });
+    });
   };
   /** Transition as a segment: body drag picks alignment,
    *  edge drag resizes duration. Default stays hard cut. */
@@ -152,12 +154,9 @@ export function EditorTimeline(props: {
             : delta > 0.15 ? "start" : "center" });
       }
     };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    const dir0 = c.shot.data.transitionDir || "center";
+    windowPointerDrag(move, () => {}, () =>
+      props.onUpdateShotData(c.shot, { transitionDurSec: String(dur0), transitionDir: dir0 }));
   };
   const track = (label: string, type: SelType,
     render: (c: EditorClip) => React.ReactNode) => {

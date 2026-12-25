@@ -2,6 +2,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Diamond, Gauge, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { clipSeconds } from "../../lib/primitives";
+import { windowPointerDrag } from "../../lib/pointer-press";
 import type { CanvasNode, StringMap } from "../../lib/types";
 import { BEZIER_PRESETS, EXPORT_FPS, IDENTITY_KF, PIP_TRANSITIONS, SPEED_PRESETS, TRANS_ALIGNS, bezierOf, cutOffsetOf, exportFpsOf, frameInterpOn, motionBlurOn, parsePropKeyframes, parseSpeedKeyframes, pipTransitionOf, pushCapOf, removePropKeyframe, samplePropKeyframe, sampleSpeed, serializeBezier, serializePropKeyframes, serializeSpeedKeyframes, smoothIssues, snapKeyframeT, transAlignOf, transDurOf, transFeatherOf, upsertPropKeyframe, type Bezier, type PropKeyframe } from "../../lib/keyframe-motion";
 import { Button } from "../ui/Button";
@@ -67,12 +68,9 @@ export function TimelineSmooth(props: {
       const next: Bezier = which === "p1" ? { ...bezier, x1: x, y1: y } : { ...bezier, x2: x, y2: y };
       patch({ bezier: serializeBezier(next), keyframeEasing: "custom" });
     };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    const easing0 = data.keyframeEasing ?? "";
+    windowPointerDrag(move, () => {}, () =>
+      patch({ bezier: serializeBezier(bezier), keyframeEasing: easing0 }));
     e.preventDefault();
   };
   const W = 200;

@@ -76,10 +76,10 @@ export function useImageEditor(props: ImageEditorProps) {
     parseOverlayLayers(node.data).filter((l) => l.type === "shape"),
   );
   const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
-  const shapeDragRef = useRef<{ id: string; dx: number; dy: number } | null>(null);
+  const shapeDragRef = useRef<{ id: string; dx: number; dy: number; ox: number; oy: number } | null>(null);
   const [selectedLayerId, setSelectedLayerId] = useState<number | null>(null);
   const layerSeqRef = useRef(100);
-  const layerDragRef = useRef<{ id: number; dx: number; dy: number } | null>(null,);
+  const layerDragRef = useRef<{ id: number; dx: number; dy: number; ox: number; oy: number } | null>(null,);
   const selectedLayer =
     textLayers.find((l) => l.id === selectedLayerId) ?? null;
   const patchLayer = (id: number, patch: Partial<ImageTextLayer>) =>
@@ -89,6 +89,7 @@ export function useImageEditor(props: ImageEditorProps) {
     startFx: number;
     startFy: number;
     startBox: { x: number; y: number; w: number; h: number };
+    prevCrop: { x: number; y: number; w: number; h: number };
   } | null>(null);
   useEffect(() => {
     let objectUrl = "";
@@ -176,7 +177,7 @@ export function useImageEditor(props: ImageEditorProps) {
       return;
     }
     if (tab === "annotate") {
-      dragRef.current = { mode: "annotate", startFx: fx, startFy: fy, startBox: { x: fx, y: fy, w: 0, h: 0 }, };
+      dragRef.current = { mode: "annotate", startFx: fx, startFy: fy, startBox: { x: fx, y: fy, w: 0, h: 0 }, prevCrop: crop, };
       setDraft({ x: fx, y: fy, w: 0, h: 0, note: "" });
       return;
     }
@@ -191,6 +192,7 @@ export function useImageEditor(props: ImageEditorProps) {
       startFx: fx,
       startFy: fy,
       startBox: inside || nearCorner ? crop : { x: fx, y: fy, w: 0.01, h: 0.01 },
+      prevCrop: crop,
     };
     if (!inside && !nearCorner) {
       setCrop(applyAspect({ x: fx, y: fy, w: 0.01, h: 0.01 }));
@@ -243,6 +245,19 @@ export function useImageEditor(props: ImageEditorProps) {
     }
   };
 
+  const onStagePointerCancel = () => {
+    const stroke = paintingRef.current;
+    paintingRef.current = null;
+    if (stroke) {
+      setStrokes((prev) => prev.filter((s) => s !== stroke));
+      setMaskStrokes((prev) => prev.filter((s) => s !== stroke));
+    }
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (!drag) return;
+    if (drag.mode === "annotate") setDraft(null);
+    else setCrop(drag.prevCrop);
+  };
   const onStagePointerUp = () => {
     paintingRef.current = null;
     const drag = dragRef.current;
@@ -510,6 +525,6 @@ export function useImageEditor(props: ImageEditorProps) {
     saveEditorAnnotations({ props, annotations, busy, setBusy, linkNewCard, makeComment, });
   return {
     node,
-    tab, setTab, upscaleOnly, img, setImg, loadError, setLoadError, stageSize, setStageSize, stageRef, crop, setCrop, aspect, setAspect, busy, setBusy, annotations, setAnnotations, draft, setDraft, strokes, setStrokes, brushColor, setBrushColor, brushSize, setBrushSize, brushErase, setBrushErase, maskStrokes, setMaskStrokes, inpaintText, setInpaintText, inpaintError, setInpaintError, paintingRef, textLayers, setTextLayers, shapeLayers, setShapeLayers, selectedShapeId, setSelectedShapeId, shapeDragRef, selectedLayerId, setSelectedLayerId, layerSeqRef, layerDragRef, selectedLayer, patchLayer, dragRef, iw, ih, scale, rect, toFraction, applyAspect, onStagePointerDown, onStagePointerMove, onStagePointerUp, paintStrokes, buildCanvas, tabLabel, saveEditorLayers, applyImage, saveAnnotations,
+    tab, setTab, upscaleOnly, img, setImg, loadError, setLoadError, stageSize, setStageSize, stageRef, crop, setCrop, aspect, setAspect, busy, setBusy, annotations, setAnnotations, draft, setDraft, strokes, setStrokes, brushColor, setBrushColor, brushSize, setBrushSize, brushErase, setBrushErase, maskStrokes, setMaskStrokes, inpaintText, setInpaintText, inpaintError, setInpaintError, paintingRef, textLayers, setTextLayers, shapeLayers, setShapeLayers, selectedShapeId, setSelectedShapeId, shapeDragRef, selectedLayerId, setSelectedLayerId, layerSeqRef, layerDragRef, selectedLayer, patchLayer, dragRef, iw, ih, scale, rect, toFraction, applyAspect, onStagePointerDown, onStagePointerMove, onStagePointerUp, onStagePointerCancel, paintStrokes, buildCanvas, tabLabel, saveEditorLayers, applyImage, saveAnnotations,
   };
 }

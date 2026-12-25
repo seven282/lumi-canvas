@@ -69,6 +69,7 @@ export const CanvasEdgeLayer = memo(function CanvasEdgeLayer(props: CanvasWorldP
               setSelectedEdgeId(edge.id);
               setSelectedId(null);
             }}
+            onDoubleClick={(e) => e.stopPropagation()}
             onContextMenu={(e) => {
               e.preventDefault();
               e.stopPropagation();
