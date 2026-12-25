@@ -173,7 +173,7 @@
 | Action | 说明 |
 | --- | --- |
 | `listAiModels` | 列出已配置的自有 AI 模型（BYOK）：名称、厂商、接口地址、模型名与掩码 Key 提示，不返回 Key 本身。 |
-| `saveAiModel` | 保存一个自有 AI 模型配置（预设厂商或自定义 OpenAI 兼容地址/模型名/Key）；编辑时 Key 留空表示不改，Key 只存服务端不回传，带 version 做并发冲突校验。 |
+| `saveAiModel` | 保存一个自有 AI 模型配置（填自己的 Key，只存自己空间的服务端、遮蔽显示不回显，作者看不到；公开版只支持预设厂商官方固定地址，原版可自定义 OpenAI 兼容地址）；编辑时 Key 留空表示不改，带 version 做并发冲突校验。 |
 | `deleteAiModel` | 删除一个自有 AI 模型配置，连同服务端保存的 Key 一起删掉。 |
 | `clearAiModelKeys` | 一键清空全部自有 AI 模型的 Key（配置保留，Key 抹掉）；Key 明文存服务端数据库，怀疑泄露时用它全部作废。 |
 | `testAiModel` | 测试自有 AI 模型连接：用填好的地址/模型名/Key（或已保存配置）发一条最小请求，返回是否连通与耗时。 |

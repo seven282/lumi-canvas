@@ -7,7 +7,6 @@ import type { IdFn } from "../../lib/app-shared";
 import { ArrowUp, AtSign, Plus, Wand2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
-import { PUBLIC_BUILD } from "../../lib/flavor";
 import type { Skill } from "../../lib/studio-skills";
 import type { CanvasNode } from "../../lib/types";
 import { KIND_META } from "../../lib/kind-meta";
@@ -138,7 +137,7 @@ export function ComposerBar(props: {
         size={36} className="ai-tb"
         onClick={props.onToggleSkills}>
         <Wand2 size={ICON_SIZE.md} /></IconButton>
-      {!props.readOnly && !PUBLIC_BUILD && (
+      {!props.readOnly && (
         <AiModelPicker onModelChange={props.onModelChange}
           onOpenSettings={props.onOpenModelSettings} />
       )}

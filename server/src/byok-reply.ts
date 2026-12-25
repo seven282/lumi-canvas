@@ -12,6 +12,7 @@ import { ByokError, byokErrorCode, callByokChat, type ByokErrorCode } from "./ai
 import { recordOps } from "./shared-ops";
 import { isOwnerViewer } from "./viewer-guard";
 import { byokResolveFn } from "./byok-resolve";
+import { resolveProviderBaseUrl } from "./provider-presets";
 export { byokPrivileged } from "./byok-resolve";
 
 type ByokReply =
@@ -34,7 +35,10 @@ export async function byokChatReply(
     return { reply: "", engine: "内置模型", fellBackReason: "config-gone" };
   const started = Date.now();
   try {
-    const reply = await callByokChat(config, prompt, {
+    const reply = await callByokChat(
+      { ...config,
+        baseUrl: resolveProviderBaseUrl(config.provider, config.baseUrl) },
+      prompt, {
       timeoutMs: 120_000,
       resolveFn: byokResolveFn(ctx),
     });

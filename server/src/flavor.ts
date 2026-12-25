@@ -1,17 +1,16 @@
-// Build flavor (v1.7.17, public edition): server twin of
+// Build flavor (v1.7.18, public edition): server twin of
 // client/src/lib/flavor.ts. scripts/make-public.mjs flips both
-// to true in the generated public tree and excludes the
-// secret-handling modules there; the guard in viewer-guard.ts
-// refuses BYOK/sendToChat actions whenever this is true, so a
-// public deployment cannot accept or spend a visitor's key
-// even if a stale client calls the action directly.
+// to true in the generated public tree. The public edition
+// keeps BYOK config and sendToChat — each user fills in their
+// own key (stored only in their own Space, masked, never
+// echoed) and sends to their own chat — but drops the custom
+// baseUrl: only preset vendors at fixed official addresses,
+// enforced in provider-presets.ts on save/test/call. The
+// original edition keeps custom baseUrl.
 export const PUBLIC_BUILD = false;
 
-/** Actions that exist only in the original edition: BYOK model
- *  config (key entry, custom baseUrl, key spend) and
- *  sendToChat (spawns the owner's agent). The public edition
- *  copies prompt text instead and has no key surface at all. */
-export const PUBLIC_BLOCKED_ACTIONS = new Set([
-  "listAiModels", "saveAiModel", "deleteAiModel",
-  "clearAiModelKeys", "testAiModel", "sendToChat",
-]);
+/** Actions blocked in the public edition. Empty since
+ *  v1.7.18: BYOK/sendToChat are restored with the preset
+ *  official-address whitelist instead of being refused.
+ *  Kept so viewer-guard and the gate have one list to check. */
+export const PUBLIC_BLOCKED_ACTIONS = new Set<string>([]);

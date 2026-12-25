@@ -14,7 +14,6 @@ import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { EmptyState } from "../ui/Feedback";
 import { Select } from "../ui/Input";
 import { AiModelSettings } from "./AiModelSettings";
-import { PUBLIC_BUILD } from "../../lib/flavor";
 import { useAiModels } from "./AiModelPicker";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -231,12 +230,10 @@ export function VideoGenDialog(props: {
             <div className="mt-4">
               <EmptyState
                 compact
-                title={PUBLIC_BUILD ? "公开版不带视频生成" : "还没有配置视频模型"}
-                hint={PUBLIC_BUILD
-                  ? "公开版没有填密钥入口：复制分镜提示词到你的视频工具生成，再把成片传回画布。缺真视频的镜标缺失，不用图片顶替。"
-                  : "填自己的视频模型 Key 后逐镜生成；缺真视频的镜标缺失，不用图片顶替。"}
-                actionLabel={PUBLIC_BUILD ? undefined : "去配置模型"}
-                onAction={PUBLIC_BUILD ? undefined : () => setShowModelSettings(true)}
+                title="还没有配置视频模型"
+                hint="填你自己的视频模型 Key 后逐镜生成，Key 只存在你自己的空间、服务端遮蔽不回显；缺真视频的镜标缺失，不用图片顶替。"
+                actionLabel="去配置模型"
+                onAction={() => setShowModelSettings(true)}
               />
             </div>
           ) : (
@@ -353,7 +350,7 @@ export function VideoGenDialog(props: {
           )}
         </DialogPanel>
       </DialogShell>
-      {showModelSettings && !PUBLIC_BUILD && (
+      {showModelSettings && (
         <AiModelSettings
           onClose={() => setShowModelSettings(false)}
           showNotice={props.showNotice}

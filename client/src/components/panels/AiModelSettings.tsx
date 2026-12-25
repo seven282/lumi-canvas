@@ -13,6 +13,7 @@ import { Check, Pencil, Plus, Trash2, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ShowNotice, VoidFn } from "../../lib/app-shared";
+import { PUBLIC_BUILD } from "../../lib/flavor";
 interface Draft {
   id: number | null;
   version: number | null;
@@ -26,6 +27,14 @@ interface Draft {
 type Field = "name" | "baseUrl" | "model" | "apiKey";
 type FieldErrors = Partial<Record<Field, string>>;
 const KEY_REQUIRED_MESSAGE = "先填 API Key 再保存。";
+// Public edition: preset vendors only, fixed official
+// addresses — no custom baseUrl entry at all (v1.7.18).
+const CHAT_PRESETS = PUBLIC_BUILD
+  ? AI_PROVIDER_PRESETS.filter((p) => p.key !== "custom")
+  : AI_PROVIDER_PRESETS;
+const VIDEO_PRESETS = PUBLIC_BUILD
+  ? VIDEO_PROVIDER_PRESETS.filter((p) => p.key !== "custom-video")
+  : VIDEO_PROVIDER_PRESETS;
 const ADDRESS_CHANGED_MESSAGE = "改地址后需重新填 Key 才能保存。";
 const emptyDraft = (): Draft => {
   const preset = aiProviderPreset("deepseek");
@@ -253,7 +262,7 @@ export function AiModelSettings(props: {
       <DialogPanel label="AI 模型设置" size="lg" column maxHeight="94%">
         <DialogHeader
           title="AI 模型"
-          subtitle="自己的模型，失败回落内置"
+          subtitle={PUBLIC_BUILD ? "填你自己的 Key，只存你自己的空间" : "自己的模型，失败回落内置"}
           onClose={requestClose}
           closeLabel="关闭 AI 模型设置"
         />
@@ -268,7 +277,9 @@ export function AiModelSettings(props: {
           )}
           {modelsQuery.isSuccess && models.length === 0 && !draft && (
             <EmptyState compact title="还没有配置自己的模型"
-              hint="选厂商或填自定义的 OpenAI 兼容地址、模型名和 Key。"
+              hint={PUBLIC_BUILD
+                ? "选预设厂商，填你自己的模型名和 Key；接口地址是厂商官方固定地址，Key 只存在你自己的空间、作者看不到。"
+                : "选厂商或填自定义的 OpenAI 兼容地址、模型名和 Key。"}
               actionLabel="添加模型" onAction={() => openDraft(emptyDraft())} />
           )}
           {models.map((m) => (
@@ -366,10 +377,10 @@ export function AiModelSettings(props: {
                 value={draft.provider}
                 onChange={(e) => patch(applyProviderPreset(draft, e.target.value))}>
                 <optgroup label="对话模型">
-                  {AI_PROVIDER_PRESETS.map((p) => (<option key={p.key} value={p.key}>{p.label}</option>))}
+                  {CHAT_PRESETS.map((p) => (<option key={p.key} value={p.key}>{p.label}</option>))}
                 </optgroup>
                 <optgroup label="图生视频模型">
-                  {VIDEO_PROVIDER_PRESETS.map((p) => (<option key={p.key} value={p.key}>{p.label}</option>))}
+                  {VIDEO_PRESETS.map((p) => (<option key={p.key} value={p.key}>{p.label}</option>))}
                 </optgroup>
               </Select>
             </FormField>
@@ -382,8 +393,8 @@ export function AiModelSettings(props: {
                 placeholder="如 DeepSeek 日常"
                 enterKeyHint="next" autoComplete="off" />
             </FormField>
-            <FormField label="接口地址（Base URL）">
-              <Input variant="compact" aria-label="接口地址" disabled={busy}
+            <FormField label={PUBLIC_BUILD ? "接口地址（厂商官方，固定）" : "接口地址（Base URL）"}>
+              <Input variant="compact" aria-label="接口地址" disabled={busy || PUBLIC_BUILD}
                 ref={(el) => { fieldRefs.current.baseUrl = el; }}
                 {...FIELDS.saveAiModel.baseUrl}
                 value={draft.baseUrl} error={fieldErrors.baseUrl}
@@ -392,7 +403,7 @@ export function AiModelSettings(props: {
                 inputMode="url" autoCapitalize="off" autoCorrect="off"
                 enterKeyHint="next" autoComplete="off" />
             </FormField>
-            {showDefaultAddress && preset && (
+            {!PUBLIC_BUILD && showDefaultAddress && preset && (
               <TextButton aria-label="使用厂商默认地址" disabled={busy}
                 onClick={() => patch({ baseUrl: preset.baseUrl })}>
                 使用厂商默认地址
@@ -433,9 +444,9 @@ export function AiModelSettings(props: {
               </p>
             )}
             <p className="ui-hint">
-              Key 以明文存服务端数据库（平台无密钥托管），不回传页面，
-              导出/备份不含它。选自有模型时，卡片标题、内容与连线上下文
-              会发往该地址；失败回落内置时同一内容再发内置模型。
+              {PUBLIC_BUILD
+                ? "填你自己的密钥：只存在你自己的空间里（明文存该空间的服务端数据库，平台无密钥托管），作者看不到；服务端保存后遮蔽显示、不回显原文，导出/备份不含它。接口地址固定为厂商官方地址，选自有模型时卡片上下文只发往该官方地址；失败回落内置时同一内容再发内置模型。"
+                : "Key 以明文存服务端数据库（平台无密钥托管），不回传页面，导出/备份不含它。选自有模型时，卡片标题、内容与连线上下文会发往该地址；失败回落内置时同一内容再发内置模型。"}
             </p>
             {confirmHost && (
               <p className="text-sm text-danger" role="alert">

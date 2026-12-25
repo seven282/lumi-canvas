@@ -1,4 +1,8 @@
-// BYOK AI model presets: vendor
+// BYOK AI model presets: vendor presets at fixed official
+// addresses. Public edition (v1.7.18) offers only these — no
+// custom baseUrl; the server whitelist in
+// server/src/provider-presets.ts mirrors this list.
+import { PUBLIC_BUILD } from "./flavor";
 interface AiProviderPreset {
   key: string;
   label: string;
@@ -48,8 +52,9 @@ export function applyProviderPreset<T extends AiModelDraftFields>(
   return {
     ...draft,
     provider: key,
-    baseUrl:
-      key === "custom"
+    baseUrl: PUBLIC_BUILD
+      ? preset.baseUrl
+      : key === "custom"
         ? draft.baseUrl
         : untouched(draft.baseUrl, [previous.baseUrl]) ? preset.baseUrl : draft.baseUrl,
     name: untouched(draft.name, [previous.label]) && key !== "custom" ? preset.label : draft.name,

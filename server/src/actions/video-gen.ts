@@ -21,6 +21,7 @@ import { idSchema } from "../validation";
 import { decodeBase64Strict, sniffImageMime } from "../media-sniff";
 import { isOwnerViewer } from "../viewer-guard";
 import { byokPrivileged, byokResolveFn } from "../byok-resolve";
+import { resolveProviderBaseUrl } from "../provider-presets";
 import {
   VIDEO_ADAPTERS,
   callVideoVendor,
@@ -64,7 +65,10 @@ async function videoConfig(ctx: Ctx, modelId: number) {
     throw new Error("video:no-key");
   return {
     row,
-    config: { baseUrl: row.baseUrl, model: row.model, apiKey: row.apiKey },
+    config: {
+      baseUrl: resolveProviderBaseUrl(row.provider, row.baseUrl),
+      model: row.model, apiKey: row.apiKey,
+    },
     adapter: VIDEO_ADAPTERS[row.provider]!,
   };
 }

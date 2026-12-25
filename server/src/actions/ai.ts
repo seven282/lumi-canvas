@@ -11,6 +11,7 @@ import { aiUiActions } from "./ai-ui";
 import { ByokError, byokErrorCode, callByokChat, extractJsonObject, type ByokErrorCode } from "../ai-byok";
 import { isOwnerViewer } from "../viewer-guard";
 import { byokPrivileged, byokResolveFn } from "../byok-resolve";
+import { resolveProviderBaseUrl } from "../provider-presets";
 import { renameDigest, renamePlan } from "../ai-rename";
 import { aiContextLines } from "../ai-context";
 
@@ -156,7 +157,8 @@ export const aiActions = {
           const started = Date.now();
           try {
             const raw = await callByokChat(
-              config,
+              { ...config, baseUrl: resolveProviderBaseUrl(
+                config.provider, config.baseUrl) },
               `${prompt}\n\n只输出一个 JSON 对象，不要解释、不要代码块：{"text":"…","shots":[{"title":"","scene":"","action":"","camera":"","dialogue":"","duration":"","shotSize":"","angle":"","lighting":"","beats":""}]}（shots 按任务要求填或空数组）`,
               { timeoutMs: 120_000, resolveFn: byokResolveFn(ctx) },
             );

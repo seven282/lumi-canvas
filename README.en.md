@@ -9,7 +9,7 @@ linked freely, with AI generation, card-face playback, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.7.17-blue)
+![version](https://img.shields.io/badge/version-1.7.18-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -31,12 +31,15 @@ and code/workflow export in one place.
 > use needs a separate written commercial license (see
 > "License").
 >
-> **Two editions**: the original keeps BYOK (your own model
-> key) and sendToChat; the public edition is generated from
-> the same code by `scripts/make-public.mjs` — no key-entry
-> UI, secret-handling code physically excluded, sendToChat
-> becomes copy-prompt, and it opens on an empty canvas. See
-> [`docs/PUBLIC.md`](docs/PUBLIC.md).
+> **Two editions**: the shipped model config is empty — no
+> one's key is prefilled. The original BYOK allows a custom
+> base URL; the public edition, generated from the same code
+> by `scripts/make-public.mjs`, keeps BYOK config (your own
+> key, stored only in your own Space, masked server-side and
+> never echoed, invisible to the author) but only preset
+> vendors at fixed official addresses — no custom base URL —
+> and sendToChat goes to your own chat. It opens on an empty
+> canvas. See [`docs/PUBLIC.md`](docs/PUBLIC.md).
 
 ## Contents
 

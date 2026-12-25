@@ -23,10 +23,14 @@ import {
 import { isOwnerViewer } from "../viewer-guard";
 import { byokPrivileged, byokResolveFn } from "../byok-resolve";
 import { isVideoProvider } from "../video-byok";
+import {
+  assertProviderBaseUrl,
+  assertWhitelistedBaseUrl,
+} from "../provider-presets";
+import { PUBLIC_BUILD } from "../flavor";
 import type { Ctx } from "@hatch/space-sdk";
 
-const MODEL_GONE = "这个模型配置不存在了，刷新后再试。";
-const NAME_TAKEN = "已经有一个同名的模型了，换个名字好区分。";
+const MODEL_GONE = "这个模型配置不存在了，刷新后再试。"; const NAME_TAKEN = "已经有一个同名的模型了，换个名字好区分。";
 const MAX_MODELS = "最多配置 12 个模型，先删掉不用的。";
 
 /** Audit detail for BYOK changes (review14 #465): model
@@ -96,7 +100,7 @@ export const aiModelActions = {
   }),
   saveAiModel: defineAction({
     description:
-      "保存一个自有 AI 模型配置（预设厂商或自定义 OpenAI 兼容地址/模型名/Key）；编辑时 Key 留空表示不改，Key 只存服务端不回传，带 version 做并发冲突校验。",
+      "保存一个自有 AI 模型配置（填自己的 Key，只存自己空间的服务端、遮蔽显示不回显，作者看不到；公开版只支持预设厂商官方固定地址，原版可自定义 OpenAI 兼容地址）；编辑时 Key 留空表示不改，带 version 做并发冲突校验。",
     request: z.object({
       id: idSchema.nullable().default(null),
       /** CAS counter from listAiModels; required on update
@@ -107,7 +111,11 @@ export const aiModelActions = {
     response: z.object({ model: modelOut }),
     async handler(ctx, args) {
       assertOwner(ctx);
-      const checked = validateBaseUrl(args.baseUrl);
+      // Public edition: preset vendors at fixed official
+      // addresses only — custom baseUrl is refused here even
+      // if a stale/custom client sends one (v1.7.18).
+      const checked = validateBaseUrl(
+        assertProviderBaseUrl(args.provider, args.baseUrl));
       if (!checked.ok) throw new Error(checked.error);
       const db = ctx.db<typeof schema>();
       const all = await db
@@ -311,16 +319,23 @@ export const aiModelActions = {
         }
         if (!row.apiKey)
           throw new Error("这个模型的 Key 已清空，先重新填 Key 再测试。");
-        const wanted = validateBaseUrl(config.baseUrl || row.baseUrl);
+        const wanted = validateBaseUrl(assertProviderBaseUrl(
+          row.provider, config.baseUrl || row.baseUrl));
         if (!wanted.ok) throw new Error(wanted.error);
-        if (wanted.url !== row.baseUrl)
+        // Public edition: wanted.url is the official address,
+        // the only place the stored key may go.
+        if (!PUBLIC_BUILD && wanted.url !== row.baseUrl)
           throw new Error("改了接口地址，先填 Key 再测试，避免已存的 Key 被发到新地址。");
         config = {
-          baseUrl: row.baseUrl,
+          baseUrl: wanted.url,
           model: config.model || row.model,
           apiKey: row.apiKey,
         };
       }
+      // Unsaved draft / fresh key: public edition only tests
+      // against a whitelisted official address.
+      config = { ...config,
+        baseUrl: assertWhitelistedBaseUrl(config.baseUrl) };
       const started = Date.now();
       try {
         await callByokChat(config, "ping", {

@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react"; import { FIELDS } from "../
 import { AiChatResult, type AiChatResultData } from "./AiChatResult"; import { SkillPickerDialog } from "./SkillPanel";
 import { ASSISTANT_MODES, SKILLS, type AssistantMode, type Skill } from "../../lib/studio-skills";
 import { safeGet, writeJson } from "../../lib/prefs";
-import { copyTextCompat, readClipboardText } from "../../lib/compat"; import { PUBLIC_BUILD } from "../../lib/flavor";
+import { readClipboardText } from "../../lib/compat"; import { PUBLIC_BUILD } from "../../lib/flavor";
 import { sheetLabel } from "../../lib/ai-sheet";
 import { useAiSheet } from "../../hooks/useAiSheet";
 import { useAtMention } from "../../hooks/useAtMention";
@@ -118,12 +118,9 @@ export function AiChatComposer(props: {
 
   const send = useMutation({
     mutationFn: async () => {
-      // Public edition: copy prompt text instead of sendToChat.
-      if (PUBLIC_BUILD) {
-        const text = [skill ? `【技能：${skill.name}】` : "", input.trim()].filter(Boolean).join("\n");
-        if (!await copyTextCompat(text)) throw new Error("复制失败，手动选中文字复制");
-        return { count: 0, reply: "", engine: "", fellBack: false, fellBackReason: "" };
-      }
+      // Both editions send via sendToChat: in the public
+      // edition it goes to the user's own chat, never the
+      // author's (copy below says so where they tap send).
       return api.sendToChat({
         boardId: props.boardId ?? 0,
         nodeIds: [...new Set([...activeRefs.map((n) => n.id), ...at.imageIds, ...uploads.flatMap((u) => u.nodeId ? [u.nodeId] : [])])].slice(0, 12),
@@ -133,12 +130,12 @@ export function AiChatComposer(props: {
       });
     },
     onSuccess: ({ count, reply, engine, fellBack, fellBackReason }) => {
-      const note = PUBLIC_BUILD ? "提示词已复制，粘贴到你的 AI 工具里用"
-        : reply ? `${engine} 已回复`
-        : fellBack ? fellBackNotice(fellBackReason, "发到主对话")
-        : count > 0 ? `已发到主对话 · 带 ${count} 张图引用，改好放回画布新卡`
-        : nodeChip ? `已发到主对话 · 引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」`
-        : "已发到主对话，去对话里看回复";
+      const where = PUBLIC_BUILD ? "你自己的聊天" : "主对话";
+      const note = reply ? `${engine} 已回复`
+        : fellBack ? fellBackNotice(fellBackReason, `发到${where}`)
+        : count > 0 ? `已发到${where} · 带 ${count} 张图引用，改好放回画布新卡`
+        : nodeChip ? `已发到${where} · 引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」`
+        : `已发到${where}，去对话里看回复`;
       setSentLog((prev) => [...prev, { text: input.trim(), note, reply: reply || undefined }].slice(-3));
       setInput("");
       at.clear();
@@ -343,7 +340,7 @@ export function AiChatComposer(props: {
         <IconButton aria-label="历史对话" size={36} className="ai-cb"
             onClick={() => setShowHistory(!showHistory)}>
             <History size={ICON_SIZE.sm} /></IconButton>
-        {!props.readOnly && !PUBLIC_BUILD && (
+        {!props.readOnly && (
           <IconButton aria-label="AI 模型设置" size={36}
             className="ai-cb" onClick={() => setShowModelSettings(true)}>
             <Settings2 size={ICON_SIZE.sm} /></IconButton>
@@ -473,10 +470,9 @@ export function AiChatComposer(props: {
           }} placeholder={placeholder} className="capsule-input max-h-24 min-w-0 w-full resize-none overflow-y-auto bg-transparent px-2.5 py-1.5 text-sm text-text outline-none placeholder:text-dim" />
         <ComposerBar readOnly={props.readOnly} canSend={canSend}
           sending={send.isPending} showSkills={showSkills}
-          sendLabel={PUBLIC_BUILD ? "复制提示词"
-            : activeRefs.length > 0
-              ? `发送到对话，带上 ${Math.min(activeRefs.length, 12)} 张引用图`
-              : "发送到对话"}
+          sendLabel={activeRefs.length > 0
+            ? `发送到${PUBLIC_BUILD ? "你自己的聊天" : "对话"}，带上 ${Math.min(activeRefs.length, 12)} 张引用图`
+            : PUBLIC_BUILD ? "发送到你自己的聊天" : "发送到对话"}
           onToggleSkills={() => setShowSkills(!showSkills)}
           onModelChange={setActiveModelId}
           onOpenModelSettings={() => setShowModelSettings(true)}
@@ -494,6 +490,8 @@ export function AiChatComposer(props: {
           }}
           onSend={() => send.mutate()} />
       </div>
+      {PUBLIC_BUILD && (<p className="mt-1.5 px-1 u-xs-dim">
+        发送会发到你自己的 Muse 聊天，不会发给作者；模型 Key 填你自己的，只存在你自己的空间。</p>)}
       {error && (
         <p className="mt-1.5 u-row2 px-3 text-label text-danger">
           {error}
@@ -504,7 +502,7 @@ export function AiChatComposer(props: {
       {showSkills && (
         <SkillPickerDialog mode={mode} onPick={pickSkill} onClose={() => setShowSkills(false)} />
       )}
-      {showModelSettings && !PUBLIC_BUILD && (
+      {showModelSettings && (
         <AiModelSettings onClose={() => setShowModelSettings(false)}
           showNotice={props.showNotice} />
       )}
