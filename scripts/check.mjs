@@ -1,5 +1,4 @@
-// One-command production gate (v1.1.0): version consistency,
-// lint, typecheck, format, dependency hygiene, API-docs
+// One-command production gate (v1.1.0): version consistency, lint,
 // freshness, bundle budget and the full test suite with coverage
 // floor. This is what the pre-commit hook and CI run.
 // Typecheck is full client+server: real SDK types locally,
