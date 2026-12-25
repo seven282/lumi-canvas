@@ -121,8 +121,8 @@ App 装配层与 server shared/board-guard 已按此拆分。
 ## 性能预算
 
 - `scripts/check-bundle.mjs`：JS ≤1.68MB、CSS ≤112KB、
-  合计 ≤1.792MB，另有 gzip 预算（JS ≤542KB、CSS ≤21.5KB、
-  合计 ≤563.5KB；v1.7.7 编辑器完整方案功能增加抬升，实测见 CHANGELOG）与按目录/模块体积 Top10 的源码体积报表。预算
+  合计 ≤1.792MB，另有 gzip 预算（JS ≤544KB、CSS ≤21.5KB、
+  合计 ≤565KB；v1.7.10 去冗余后新鲜构建实测小步，理由见 check-bundle 与 CHANGELOG）与按目录/模块体积 Top10 的源码体积报表。预算
   只降不升、新重量须等量置换（v1.6.48 第 9 轮 37 项净增后
   按实测小步上调 gzip/源码预算，见 CHANGELOG，此后棘轮
   只降）；CI 构建不出产物，两套
